@@ -16,10 +16,11 @@ def main():
  # No ARCore/CameraX/Google dependency is added to this module.
  sources=sorted(str(x)for x in (MODULE/'android/src/main/java').rglob('*.kt'))
  java=str(MODULE/'android/src/main/java/org/walkthu/nativebasalt/NativeBatch.java')
- core=[str(MODULE/'android/src/main/java/expo/modules/walkthunativebasalt'/x)for x in ['OwnerGate.kt','ProcessStat.kt']]+[str(MODULE/'controls/NativeHostControls.kt')]
+ core=[str(MODULE/'android/src/main/java/expo/modules/walkthunativebasalt'/x)for x in ['OwnerGate.kt','ProcessStat.kt','OperationDeadline.kt']]+[str(MODULE/'controls/NativeHostControls.kt')]
  stdlib=next(x for x in compiler if '/kotlin-stdlib/'in x)
  kotlin=[str(JDK/'bin/java'),'-Xmx768m','-cp',':'.join(compiler),'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-jvm-target','17','-no-stdlib','-no-reflect']
  commands=[{'label':'source-controls','cap_s':10,'argv':['/workspace/scratch/rgbd-odometry-venv/bin/python',str(HERE/'source_controls.py')]},
+  {'label':'publication-controls','cap_s':10,'argv':['/workspace/scratch/rgbd-odometry-venv/bin/python',str(MODULE/'controls/PublicationControls.py')]},
   {'label':'javac-exact-facade','cap_s':20,'argv':[str(JDK/'bin/javac'),'-J-Xmx256m','-h','{OUT}/headers','-d','{OUT}/java',java]},
   {'label':'compile-authored-core','cap_s':50,'argv':kotlin+['-classpath',stdlib,'-d','{OUT}/core']+core},
   {'label':'run-authored-core','cap_s':10,'argv':[str(JDK/'bin/java'),'-Xmx256m','-cp','{OUT}/core:'+stdlib,'expo.modules.walkthunativebasalt.NativeHostControlsKt']}]
@@ -35,9 +36,9 @@ def main():
  plan={'schema':'native-basalt-android-host-source-api-plan/v1','status':'frozen-unrun-awaiting-resource-lease','module_root':str(MODULE),
   'cpu':2,'whole_cap_s':240,'work_cap_s':220,'outer':'timeout --signal=TERM --kill-after=5s 235s; shell time -p',
   'owned_rss_bytes':1342177280,'physical_estimate_bytes':1610612736,'java_compiler_heap_bytes':805306368,
-  'memory_scope':'sampled owned RSS plus explicit helper engineering estimate; not cgroup reservation or hard aggregate cap',
+  'memory_scope':'sampled launcher plus owned descendants RSS; physical forecast additionally includes helper/kernel engineering margin, not a reservation',
   'tmp_reserve_bytes':536870912,'overlay_reserve_bytes':134217728,'output_cap_bytes':16777216,
-  'counts':{'source_control_groups':5,'authored_core_controls':18,'java_header_comparisons':1,'android_expo_api_variants':2},
+  'counts':{'source_control_groups':5,'authored_core_controls':20,'authored_publication_controls':4,'java_header_comparisons':1,'android_expo_api_variants':2},
   'reviewed_generated_header_sha256':sha(HEADER),'reviewed_java_sha256':sha(REVIEWED),
   'runtime_scope':'JVM/source compilation only; no service, Binder, ELF, NDK, sensor or estimator execution',
   'commands':commands,'inputs':inputs}

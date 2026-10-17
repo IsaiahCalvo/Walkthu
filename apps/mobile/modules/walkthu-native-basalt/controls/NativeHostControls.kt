@@ -26,5 +26,7 @@ fun main() {
   test("foreign-completion-poisons") { val g=active(); g.admit("owner-a","epoch-a",2,"submit",900); denied{g.complete("owner-b","epoch-a",2,"submit")} }
   test("proc-stat-names-with-spaces-and-parentheses") { val fields=MutableList(20){"0"}; fields[0]="S"; fields[19]="9007199254740993"; check(ProcessStat.startTicks("123 (space ) name) "+fields.joinToString(" "))=="9007199254740993") }
   test("malformed-process-evidence-is-unknown-not-absent") { var failed=false; try { ProcessStat.startTicks("unsupported") } catch(_: IllegalArgumentException){failed=true}; check(failed) }
-  check(passed==18); println("NATIVE_HOST_CONTROLS 18/18")
+  test("bind-and-create-share-one-five-second-budget") { var t=100L; val d=OperationDeadline(5000){t}; t=5000; check(d.remaining()==100L); t=5099; check(d.remaining()==1L); t=5100; denied{d.remaining()} }
+  test("fulfilled-wait-observed-late-still-fails") { var t=100L; val d=OperationDeadline(5000){t}; t=5099; d.remaining(); val alreadyFulfilled=true; t=5101; check(alreadyFulfilled); denied{d.remaining()} }
+  check(passed==20); println("NATIVE_HOST_CONTROLS 20/20")
 }

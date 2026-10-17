@@ -61,7 +61,7 @@ class NativeBasaltService : Service() {
           try {
             val operation = b.getString("operation") ?: error("missing-operation")
             if(operation == "create") require(attempted.compareAndSet(false,true)) { "one-attempt-per-process" }
-            gate.admit(owner,b.getString("epoch") ?: "",id,operation,if(operation == "create") NativeWire.INIT_MS else NativeWire.RPC_MS)
+            gate.admit(owner,b.getString("epoch") ?: "",id,operation,if(operation == "create") NativeWire.INIT_MS else NativeWire.RPC_MS,b.getLong("deadlineElapsedRealtimeMs",0))
             // Receipt only: no pixels/IMU have reached native and no backend watermark is asserted.
             send(peer,NativeWire.ACK,header(owner,id))
             main.postDelayed(object : Runnable { override fun run() {

@@ -24,7 +24,8 @@ internal class NativeBasaltClient(private val context: Context, private val with
   private var sequence = 0L
   private var servicePid = -1
   private var serviceStartTicks: String? = null
-  private data class Pending(val id: Long, val operation: String, val sent: Long, val deadline: Long,
+  private var initialization: OperationDeadline? = null
+  private data class Pending(val id: Long, val operation: String, val budget: OperationDeadline,
     val requestHash: String, val result: CompletableFuture<Map<String,Any?>> = CompletableFuture(),
     var acknowledged: Boolean = false, var reply: ByteArray? = null, var bodySeen: Boolean = false,
     var done: Boolean = false, var nativeFailed: Boolean = false, var sourceProvenance: String? = null)
@@ -52,15 +53,22 @@ internal class NativeBasaltClient(private val context: Context, private val with
   fun connect() {
     check(Looper.myLooper() != Looper.getMainLooper()) { "blocking-client-off-main-only" }
     synchronized(this) {
-      check(!retired && !bound)
+      check(!retired && !bound && initialization == null)
+      initialization = OperationDeadline(NativeWire.INIT_MS,SystemClock::elapsedRealtime)
       bound = context.bindService(Intent(context,NativeBasaltService::class.java),connection,Context.BIND_AUTO_CREATE)
       if(!bound) poison("bind-unavailable")
     }
-    try { hello.get(NativeWire.INIT_MS,TimeUnit.MILLISECONDS) } catch(e: Exception) { poison("bind-deadline-or-unavailable"); throw e }
+    try {
+      val budget = initialization ?: error("missing-init-deadline")
+      hello.get(budget.remaining(),TimeUnit.MILLISECONDS)
+      budget.remaining() // A completed future observed late must not reopen the budget.
+    } catch(e: Exception) { poison("bind-deadline-or-unavailable"); throw e }
   }
   fun call(operation: String, payload: String): Map<String,Any?> {
     check(Looper.myLooper() != Looper.getMainLooper()) { "blocking-client-off-main-only" }
     require(operation in setOf("create","submit","pump","close"))
+    val budget = if(operation == "create") initialization ?: error("missing-init-deadline") else OperationDeadline(NativeWire.RPC_MS,SystemClock::elapsedRealtime)
+    budget.remaining()
     val bytes = payload.toByteArray(Charsets.UTF_8)
     require(bytes.size in 1..NativeWire.MAX_REQUEST)
     val request: Pending
@@ -68,11 +76,10 @@ internal class NativeBasaltClient(private val context: Context, private val with
     try {
       synchronized(this) {
         check(!retired && !peerDead && pending == null && hello.isDone && !hello.isCompletedExceptionally)
-        val now = SystemClock.elapsedRealtime()
-        val budget = if(operation == "create") NativeWire.INIT_MS else NativeWire.RPC_MS
-        request = Pending(++sequence,operation,now,now+budget,NativeWire.sha(bytes)); pending = request
+        budget.remaining()
+        request = Pending(++sequence,operation,budget,NativeWire.sha(bytes)); pending = request
         peer!!.send(Message.obtain(null,NativeWire.CALL).also {
-          it.replyTo = callback; it.data = header(request.id).apply { putString("operation",operation); putParcelable("pipe",pipes[0]) }
+          it.replyTo = callback; it.data = header(request.id).apply { putString("operation",operation); putLong("deadlineElapsedRealtimeMs",budget.deadline); putParcelable("pipe",pipes[0]) }
         })
         pipes[0].close()
       }
@@ -80,7 +87,8 @@ internal class NativeBasaltClient(private val context: Context, private val with
         try { ParcelFileDescriptor.AutoCloseOutputStream(pipes[1]).use { it.write(bytes) } }
         catch(_: Exception) { poison("input-pipe-failed") }
       }
-      val result = request.result.get(maxOf(1,request.deadline-SystemClock.elapsedRealtime()),TimeUnit.MILLISECONDS)
+      val result = request.result.get(request.budget.remaining(),TimeUnit.MILLISECONDS)
+      request.budget.remaining() // Includes scheduler delay between completion and observing get().
       if(operation == "close" || result["nativeFailed"] == true) {
         // Actual Binder death, separately bounded, is not inferred from native destroy or unbind.
         val exitDeadline = SystemClock.elapsedRealtime() + NativeWire.EXIT_MS
@@ -108,15 +116,16 @@ internal class NativeBasaltClient(private val context: Context, private val with
       require(message.sendingUid == Process.myUid() && b.getString("protocol") == NativeWire.PROTOCOL && b.getString("owner") == owner)
       if(retired) { (b.getParcelable("pipe") as? ParcelFileDescriptor)?.close(); return }
       if(message.what == NativeWire.READY) {
+        initialization?.remaining() ?: error("missing-init-deadline")
         require(epoch == null && b.getLong("id",-1) == 0L && b.getInt("pid") != Process.myPid())
         servicePid = b.getInt("pid"); serviceStartTicks = NativeWire.label(b.getString("startTicks") ?: error("missing-start-tick"))
         require(ProcessEvidence.read(servicePid) == serviceStartTicks) { "service-process-witness-mismatch" }
-        epoch = NativeWire.label(b.getString("epoch") ?: error("missing-epoch")); hello.complete(Unit); return
+        epoch = NativeWire.label(b.getString("epoch") ?: error("missing-epoch"))
+        initialization!!.remaining(); hello.complete(Unit); return
       }
       require(b.getString("epoch") == epoch)
       val p = pending ?: error("unsolicited-response")
-      val now = SystemClock.elapsedRealtime()
-      require(b.getLong("id",-1) == p.id && now >= p.sent && now < p.deadline) { "late-stale-or-clock-rollback" }
+      require(b.getLong("id",-1) == p.id) { "stale-request-id" }; p.budget.remaining()
       when(message.what) {
         NativeWire.ACK -> { require(!p.acknowledged); p.acknowledged = true }
         NativeWire.BODY -> {
@@ -145,8 +154,7 @@ internal class NativeBasaltClient(private val context: Context, private val with
   private fun complete(p: Pending) {
     val raw = p.reply ?: return
     if(!p.done) return
-    val now = SystemClock.elapsedRealtime()
-    require(now >= p.sent && now < p.deadline) { "reply-observed-after-deadline" }
+    p.budget.remaining()
     pending = null
     p.result.complete(mapOf("status" to if(p.nativeFailed) "retired" else "completed",
       "protocol" to NativeWire.PROTOCOL,"owner" to owner,"processEpoch" to epoch,"requestId" to p.id.toString(),

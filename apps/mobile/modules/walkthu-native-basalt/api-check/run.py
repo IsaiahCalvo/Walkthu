@@ -20,10 +20,37 @@ def processes():
   except FileNotFoundError:continue
  return result
 
+def publish_checked(out,receipt,observe,save=write,emit=None):
+ """Exit 0 requires checks AFTER receipt, post-write artifact and terminal stdout.
+ File/stdout timestamps are honest lower bounds; external actual exit/duration is mandatory.
+ """
+ if emit is None:emit=lambda value:print(json.dumps(value),flush=True)
+ try:
+  before=observe();receipt['final_before_publication']=before;receipt['wall_s_lower_bound']=before['wall_s']
+  receipt['observation_scope']='lower-bound before publication; success additionally requires post-stdout checks and actual exit 0'
+  receipt['actual_exit0_and_external_duration_required']=True
+  save(out/'receipt.json',receipt)
+  post=observe()
+  save(out/'post-write-observation.json',{'status':receipt['status'],'observation':post,'receipt_write_completed':True,'actual_exit0_still_required':True})
+  terminal=observe()
+  emit({'status':receipt['status'],'receipt':str(out/'receipt.json'),'wall_s_lower_bound':terminal['wall_s'],
+    'remaining_owned':terminal['remaining_owned'],'actual_exit0_required':True})
+  observe() # Includes final stdout and every prior publication operation in the exit decision.
+  return 0 if receipt['status']=='passed'else 1
+ except BaseException as e:
+  receipt['status']='failed';receipt['publication_or_terminal_error']=str(e)[:300]
+  try:save(out/'receipt.json',receipt)
+  except BaseException:pass
+  try:emit({'status':'failed','receipt':str(out/'receipt.json'),'terminal_failure':str(e)[:300],'actual_exit_code':1})
+  except BaseException:pass
+  return 1
+
 def main():
- started=time.monotonic();a=argparse.ArgumentParser();a.add_argument('--plan',required=True);a.add_argument('--minor-reserve-bytes',required=True,type=int);args=a.parse_args()
- plan=json.loads(pathlib.Path(args.plan).read_text()); out=pathlib.Path('/tmp/walkthu-native-basalt-android-host-external')/str(uuid.uuid4());out.mkdir(parents=True)
- receipt={'schema':'native-basalt-android-host-api-check/v1','status':'failed','id':out.name,'phases':[],'remaining_owned':None,'group_absence':None,'runtime_executed':False}
+ started=time.monotonic();a=argparse.ArgumentParser();a.add_argument('--plan',required=True);a.add_argument('--expected-plan-sha256',required=True);a.add_argument('--minor-reserve-bytes',required=True,type=int);args=a.parse_args()
+ plan_bytes=pathlib.Path(args.plan).read_bytes();plan_sha=hashlib.sha256(plan_bytes).hexdigest()
+ if plan_sha!=args.expected_plan_sha256:raise RuntimeError('source-plan-hash-mismatch')
+ plan=json.loads(plan_bytes); out=pathlib.Path('/tmp/walkthu-native-basalt-android-host-external')/str(uuid.uuid4());out.mkdir(parents=True)
+ receipt={'schema':'native-basalt-android-host-api-check/v1','status':'failed','id':out.name,'phases':[],'remaining_owned':None,'group_absence':None,'runtime_executed':False,'source_plan_sha256':plan_sha}
  pins=plan['inputs']; groups=[]; tracked={}; current=None; initial=None; own_peak=0; shared_peak=0
  def owned():
   allp=processes(); selected={pid:v for pid,v in allp.items()if (pid in tracked and v['start']==tracked[pid])or v['ppid']==os.getpid()or v['group']in groups}
@@ -40,32 +67,33 @@ def main():
     pid,_,_=os.wait4(-1,os.WNOHANG)
     if pid==0:break
    except ChildProcessError:break
- def guard():
+ def guard(final=False):
   nonlocal own_peak,shared_peak
-  x=stats();o=owned();rss=sum(v['rss']for v in o.values());own_peak=max(own_peak,rss);shared_peak=max(shared_peak,x['conservative_bytes'])
+  x=stats();o=owned();rss=sum(v['rss']for v in o.values())+processes()[os.getpid()]['rss'];own_peak=max(own_peak,rss);shared_peak=max(shared_peak,x['conservative_bytes'])
   if x['conservative_bytes']>LIMIT or x['oom']!=initial['oom']or x['oom_kill']!=initial['oom_kill']:raise RuntimeError('shared-memory-or-oom-guard')
   if rss>plan['owned_rss_bytes']or x['tmp_free']<512*1024**2 or x['overlay_free']<128*1024**2:raise RuntimeError('owned-memory-or-disk-guard')
   if sum(f.stat().st_size for f in out.rglob('*') if f.is_file())>16*1024**2:raise RuntimeError('output-cap')
-  if time.monotonic()-started>plan['work_cap_s']:raise RuntimeError('work-cap')
+  if time.monotonic()-started >= (plan['whole_cap_s'] if final else plan['work_cap_s']):raise RuntimeError('whole-cap' if final else 'work-cap')
   return x
- def verify():
+ def verify(final=False):
   for path,meta in pins.items():
    p=pathlib.Path(path)
    if str(p.resolve())!=meta['realpath']or p.stat().st_size!=meta['bytes']or digest(p)!=meta['sha256']:raise RuntimeError('input-guard:'+p.name)
+   if initial is not None:guard(final=final)
  try:
   assert ctypes.CDLL(None,use_errno=True).prctl(36,1,0,0,0)==0,'subreaper-unavailable'
-  os.sched_setaffinity(0,{plan['cpu']});receipt['affinity']=sorted(os.sched_getaffinity(0));verify()
+  os.sched_setaffinity(0,{plan['cpu']});receipt['affinity']=sorted(os.sched_getaffinity(0))
   initial=stats();receipt['initial_resources']=initial
   assert initial['oom']==0 and initial['oom_kill']==0,'historical-oom-not-zero'
   assert initial['conservative_bytes']+plan['physical_estimate_bytes']+args.minor_reserve_bytes<LIMIT,'admission-memory'
-  guard()
+  verify();guard()
   source=pathlib.Path(plan['module_root'])
   for name,value in [('missing',''),('injected','0'*64)]:
    d=out/name;d.mkdir();(d/'BuildConfig.java').write_text('package expo.modules.walkthunativebasalt; public final class BuildConfig { '+''.join('public static final String '+k+'="'+value+'";'for k in ['NATIVE_BASALT_ARM64_SHA256','NATIVE_BASALT_X86_64_SHA256','NATIVE_BASALT_SOURCE_RECEIPT_SHA256'])+' }')
   for command in plan['commands']:
    guard();argv=[v.replace('{OUT}',str(out))for v in command['argv']];phase={'label':command['label'],'argv':argv,'status':'started'};receipt['phases'].append(phase)
    with (out/(command['label']+'.stdout')).open('wb')as stdout,(out/(command['label']+'.stderr')).open('wb')as stderr:
-    current=subprocess.Popen(argv,stdout=stdout,stderr=stderr,start_new_session=True);groups.append(current.pid);phase['group']=current.pid;t=time.monotonic()
+    current=subprocess.Popen(argv,stdout=stdout,stderr=stderr,start_new_session=True,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'});groups.append(current.pid);phase['group']=current.pid;t=time.monotonic()
     while True:
      pid,status,usage=os.wait4(current.pid,os.WNOHANG)
      if pid:
@@ -98,12 +126,16 @@ def main():
    if initial is not None:
     final=stats();receipt['final_resources']=final
     if final['conservative_bytes']>LIMIT or final['oom']!=initial['oom']or final['oom_kill']!=initial['oom_kill']:receipt['status']='failed'
-   verify();receipt['source_final_held']=True
+   verify(final=True);guard(final=True);receipt['source_final_held']=True
   except BaseException as e:receipt['status']='failed';receipt['final_error']=str(e)[:300]
-  receipt.update(wall_s=time.monotonic()-started,owned_rss_sampled_peak_bytes=own_peak,shared_conservative_sampled_peak_bytes=shared_peak,
+  receipt.update(owned_rss_sampled_peak_bytes=own_peak,shared_conservative_sampled_peak_bytes=shared_peak,
    native_library_loaded=False,service_launched=False,binder_runtime_qualified=False)
-  if receipt['wall_s']>=plan['whole_cap_s']:receipt['status']='failed';receipt['cap_error']='whole-cap'
-  write(out/'receipt.json',receipt)
-  print(json.dumps({'status':receipt['status'],'receipt':str(out/'receipt.json'),'wall_s':receipt['wall_s'],'remaining_owned':receipt['remaining_owned']}),flush=True)
- return 0 if receipt['status']=='passed'else 1
+ def terminal_observe():
+  x=guard(final=True);reap();remaining=owned();allp=processes()
+  absence={str(g):not any(v['group']==g for v in allp.values())for g in groups}
+  if remaining or not all(absence.values()):raise RuntimeError('terminal-owned-or-group-remains')
+  elapsed=time.monotonic()-started
+  if elapsed>=plan['whole_cap_s']:raise RuntimeError('terminal-whole-cap')
+  return {'wall_s':elapsed,'resources':x,'remaining_owned':[],'group_absence':absence}
+ return publish_checked(out,receipt,terminal_observe)
 if __name__=='__main__':raise SystemExit(main())

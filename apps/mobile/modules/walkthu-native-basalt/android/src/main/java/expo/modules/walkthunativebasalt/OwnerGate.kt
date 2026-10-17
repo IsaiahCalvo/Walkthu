@@ -11,7 +11,7 @@ internal class OwnerGate(val epoch: String, private val clock: () -> Long) {
   private var pending: Long? = null
   private var sent = 0L
   private var deadline = 0L
-  @Synchronized fun admit(who: String, expectedEpoch: String, id: Long, operation: String, budgetMs: Long) {
+  @Synchronized fun admit(who: String, expectedEpoch: String, id: Long, operation: String, budgetMs: Long, absoluteDeadline: Long? = null) {
     check(phase != Phase.RETIRED) { "retired" }
     fun reject(message: String): Nothing { poison(message); error(message) }
     if (expectedEpoch != epoch || id != sequence + 1 || pending != null) reject("stale-epoch-sequence-or-one-flight")
@@ -23,7 +23,9 @@ internal class OwnerGate(val epoch: String, private val clock: () -> Long) {
       if (operation == "close") phase = Phase.CLOSING
       else if (operation != "submit" && operation != "pump") reject("unknown-operation")
     }
-    sequence = id; pending = id; sent = clock(); deadline = sent + budgetMs
+    sequence = id; pending = id; sent = clock()
+    deadline = absoluteDeadline ?: (sent + budgetMs)
+    if(deadline <= sent || deadline > sent + budgetMs) reject("invalid-or-expired-deadline")
   }
   @Synchronized fun complete(who: String, expectedEpoch: String, id: Long, operation: String) {
     val now = clock()
