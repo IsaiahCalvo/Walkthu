@@ -1,0 +1,178 @@
+{
+  "protocol": "walkthu-accepted-budget-controls-plan/v1",
+  "status": "source-frozen-pure-controls-only-no-raw-or-GT",
+  "consumer_root": "/workspace/scratch/indoor-basalt-native-quality",
+  "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "esbuild": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+  "tsc": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+  "pins": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/verify.py",
+      "bytes": 1005,
+      "sha256": "e0292ffc31b50de4526fca492f77db0c1c4a7d3e2d8bc41bcdfac19a068b0fc0"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/model-quality.ts",
+      "bytes": 23789,
+      "sha256": "f51991acc141255f75f8fb9de4ec0818f24f4965c93aabaf828ed1ebb6f61587"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/proof.ts",
+      "bytes": 8744,
+      "sha256": "a89ad2ec17b4c265e9cba427b2d4847f465ccf7a5a63219d9e8fa38a652fb72d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/LICENSE",
+      "bytes": 1077,
+      "sha256": "d3445d2041955cbd21c5b75b814fe60dcfa93f1b340f939c855ded27ab5725fc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/fixtures.ts",
+      "bytes": 6567,
+      "sha256": "bb5a47b1c7c774a1f785138ccbd4c20569ff8e0231eda6ecfd23917c30c5223a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derive.py",
+      "bytes": 4765,
+      "sha256": "642763f08350cd4dc5616f636788a20a10f9d278b5face3c1291d4e166c408c7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.ts",
+      "bytes": 6652,
+      "sha256": "4eac81e66cef0dcc15f2d9551140532be1f5005351bd6780ae334e4028cfe315"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/derivation.json",
+      "bytes": 4533,
+      "sha256": "27f249bb61012742d0107e3250d5baa16a941699e35865c0abf2dbe1b7ae8cde"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/checks.py",
+      "bytes": 11735,
+      "sha256": "eefe85d97ffc3af7e5a185a64c870e281cd7b33e2376fc915aecd6cede06096a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.ts",
+      "bytes": 19258,
+      "sha256": "1b27defd4ce3784b087c058b78af4503529a138e1a33d176a52e0df54117e120"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.test.ts",
+      "bytes": 11349,
+      "sha256": "001a5981963c2ba9a94a6514653a23015396d85a205a826ad6e15209d374f9e3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.patch",
+      "bytes": 3971,
+      "sha256": "152d9ab729570074ae5409a5614fde320d7948432459b6d6652d8e308e3b42a5"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/model-quality.patch",
+      "bytes": 1431,
+      "sha256": "554debbc121e7414267751abc5e7e31577508c4884d1fb7af37d8cfd19632be9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/fixtures.ts",
+      "bytes": 6125,
+      "sha256": "affaaa4cff0a7e43b72a3ca23e0317b2b46718a2d6eb06e207cae1d69c3f67d7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "bytes": 17836,
+      "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "bytes": 124827920,
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+      "bytes": 11407472,
+      "sha256": "0c6588b092a2c291a72bab90659f3c9e0e25e0fe59c9ac12b4dae4d945e5548c"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+      "bytes": 267,
+      "sha256": "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/variant/experiments/basalt-generic-native-worker/provider.ts",
+      "bytes": 18786,
+      "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/model-quality.ts",
+      "bytes": 23810,
+      "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+    }
+  ],
+  "tool_stat": {
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node": {
+      "st_dev": 27,
+      "st_ino": 1844065,
+      "st_size": 124827920,
+      "st_mtime_ns": 1790150208000000000
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild": {
+      "st_dev": 27,
+      "st_ino": 701003,
+      "st_size": 11407472,
+      "st_mtime_ns": 1791930140256614803
+    },
+    "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js": {
+      "st_dev": 27,
+      "st_ino": 1068639,
+      "st_size": 267,
+      "st_mtime_ns": 1791930113256750306
+    },
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12": {
+      "st_dev": 27,
+      "st_ino": 9223372036854862023,
+      "st_size": 30894944,
+      "st_mtime_ns": 1791399883000000000
+    }
+  },
+  "analysis_additional_forecast_bytes": 536870912,
+  "concurrent_forecast_bytes": 536870912,
+  "phase_caps_s": {
+    "work": 100,
+    "reverse": 5,
+    "bundle": 20,
+    "controls": 40,
+    "types": 35,
+    "cleanup": 10,
+    "post": 10,
+    "whole": 120
+  },
+  "controlsExpected": 49,
+  "resource": {
+    "cpu": 0,
+    "NodeHeapBytes": 402653184,
+    "sumOwnedRssSampleStopBytes": 536870912,
+    "cgroupConservativeStopBytes": 16106127360,
+    "tmpReserveBytes": 536870912,
+    "overlayReserveBytes": 134217728,
+    "outputStopBytes": 67108864,
+    "sampleSeconds": 0.5,
+    "memoryForecastIsNotQuota": true
+  },
+  "restrictions": {
+    "GTRead": false,
+    "savedRowsRead": false,
+    "estimatorOrWasmExecution": false,
+    "appOrOldPolicyWrites": false
+  },
+  "requiresSeparatelyFrozenNumericalPlanAndLease": true
+}

@@ -1,0 +1,89 @@
+{
+  "protocol": "accepted-budget-reversible-source/v1",
+  "records": [
+    {
+      "name": "provider",
+      "source": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/worker/variant/experiments/basalt-generic-native-worker/provider.ts",
+      "sourceSha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1",
+      "targetSha256": "1b27defd4ce3784b087c058b78af4503529a138e1a33d176a52e0df54117e120",
+      "changes": [
+        {
+          "from": "export const BASALT_OBSERVED_MODULE_SHA256",
+          "to": "import {POLICY,type OwnedOptimizerProof,type OptimizerEvidence} from \"./proof\";\nexport const BASALT_OBSERVED_MODULE_SHA256",
+          "count": 1
+        },
+        {
+          "from": "qualificationBasis: \"explicit-unmeasured-Basalt-model-and-current-graph-lineage\"",
+          "to": "qualificationBasis: \"explicit-unmeasured-Basalt-all-accepted-exact-budget-and-current-graph-lineage/v1\"",
+          "count": 2
+        },
+        {
+          "from": "export type BasaltConditionalCandidate = Readonly<{",
+          "to": "export type BasaltConditionalCandidate = Readonly<{\n  qualificationPolicy: typeof POLICY; optimizerAdmission: OptimizerEvidence;",
+          "count": 1
+        },
+        {
+          "from": "export type BasaltProviderResult = Readonly<{",
+          "to": "export type BasaltProviderResult = Readonly<{\n  qualificationPolicy: typeof POLICY;",
+          "count": 1
+        },
+        {
+          "from": "export function createBasaltProviderState(ownerInput: BasaltProviderOwner, declarationInput: BasaltExperimentalDeclaration)",
+          "to": "export function createAcceptedBudgetProviderState(ownerInput: BasaltProviderOwner, declarationInput: BasaltExperimentalDeclaration, proof: OwnedOptimizerProof)",
+          "count": 1
+        },
+        {
+          "from": "    return Object.freeze({ lineagePolicy: BASALT_LINEAGE_POLICY, state, reason, candidate, resetRequired:",
+          "to": "    return Object.freeze({ qualificationPolicy: POLICY, lineagePolicy: BASALT_LINEAGE_POLICY, state, reason, candidate, resetRequired:",
+          "count": 1
+        },
+        {
+          "from": "      if (own(d, \"target_ns\")",
+          "to": "      proof.checkCurrent(d,input.expectedTargetNs,capture);\n      if (own(d, \"target_ns\")",
+          "count": 1
+        },
+        {
+          "from": "      instance = epoch; lastTarget = target; lastConsumed = consumed; lastEmission = emission; lastCapture = capture;\n      if (!originalVisualSupport)",
+          "to": "      const optimizerAdmission=proof.optimizer(d,iterations,rejected,converged,terminated,sourceReason,linearizations);\n      instance = epoch; lastTarget = target; lastConsumed = consumed; lastEmission = emission; lastCapture = capture;\n      if (!originalVisualSupport)",
+          "count": 1
+        },
+        {
+          "from": "      if (!converged) return unsupported(\"optimizer-not-converged\");\n",
+          "to": "",
+          "count": 1
+        },
+        {
+          "from": "      const candidate: BasaltConditionalCandidate = Object.freeze({\n        lineagePolicy:",
+          "to": "      const candidate: BasaltConditionalCandidate = Object.freeze({\n        qualificationPolicy:POLICY,optimizerAdmission,\n        lineagePolicy:",
+          "count": 1
+        }
+      ],
+      "reverseByteExact": true,
+      "sourceNotWritten": true
+    },
+    {
+      "name": "model-quality",
+      "source": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/model-quality.ts",
+      "sourceSha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292",
+      "targetSha256": "f51991acc141255f75f8fb9de4ec0818f24f4965c93aabaf828ed1ebb6f61587",
+      "changes": [
+        {
+          "from": "import type { BasaltConditionalCandidate } from '../../packages/shared/src/indoor/basalt-provider-state';",
+          "to": "import type { BasaltConditionalCandidate } from './provider';",
+          "count": 1
+        },
+        {
+          "from": "candidate.qualificationBasis === 'explicit-unmeasured-Basalt-model-and-current-graph-lineage'",
+          "to": "candidate.qualificationBasis === 'explicit-unmeasured-Basalt-all-accepted-exact-budget-and-current-graph-lineage/v1'",
+          "count": 1
+        }
+      ],
+      "reverseByteExact": true,
+      "sourceNotWritten": true
+    }
+  ],
+  "geometryMathChanged": false,
+  "thresholdsChanged": false,
+  "newPolicyOnly": true,
+  "runtimeOrTestsExecuted": false
+}

@@ -1,0 +1,12 @@
+--- /workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/model-quality.ts
++++ model-quality.ts
+@@ -2,3 +2,3 @@
+ // Explicit opt-in model compatibility. This module never creates a pose or changes a provider gate.
+-import type { BasaltConditionalCandidate } from '../../packages/shared/src/indoor/basalt-provider-state';
++import type { BasaltConditionalCandidate } from './provider';
+ import { clock, copyOwned, decodeGeometricPacket, digest, integer, need, object, text } from '../../packages/shared/src/indoor/basalt-geometric-quality-packet';
+@@ -174,3 +174,3 @@
+     for (const key of ['physicalUp', 'reportedErrorM', 'walkingHeading', 'physicalFloor', 'geometricInlierVerification', 'visualObservability', 'sameWorldRecoveryQualified']) need(candidate[key] === null, 'provider physical authority promotion');
+-    need(candidate.qualification === 'conditional' && candidate.qualificationBasis === 'explicit-unmeasured-Basalt-model-and-current-graph-lineage', 'unchanged conditional model declaration required');
++    need(candidate.qualification === 'conditional' && candidate.qualificationBasis === 'explicit-unmeasured-Basalt-all-accepted-exact-budget-and-current-graph-lineage/v1', 'unchanged conditional model declaration required');
+     for (const key of ['xM', 'yM', 'upM']) need(typeof candidate[key] === 'number' && Number.isFinite(candidate[key]), 'finite unchanged candidate required');
