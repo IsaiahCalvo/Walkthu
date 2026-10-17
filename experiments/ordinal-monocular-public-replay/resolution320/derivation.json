@@ -1,0 +1,107 @@
+{
+  "files": [
+    {
+      "bytes": 2210,
+      "derived": "producer.test.py",
+      "derived_sha256": "9e8f512fb66e018a877d584c3c22418e8b0f07bc1243d9366a8301add851af83",
+      "edits": [
+        {
+          "after": "320",
+          "before": "160",
+          "count": 2
+        },
+        {
+          "after": "240",
+          "before": "120",
+          "count": 2
+        },
+        {
+          "after": "K[2],159.5",
+          "before": "K[2],79.5",
+          "count": 1
+        },
+        {
+          "after": "K[5],119.5",
+          "before": "K[5],59.5",
+          "count": 1
+        },
+        {
+          "after": "76800",
+          "before": "19200",
+          "count": 1
+        }
+      ],
+      "reverse_exact": true,
+      "source": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.test.py",
+      "source_sha256": "ed1f2f5bf1c8b6952e364443b341315f5735058967a22327eff74e3806986a00"
+    },
+    {
+      "bytes": 5314,
+      "derived": "local-feature-port.test.cjs",
+      "derived_sha256": "67639f616df829a9db8f7432b3293fb000a5e27e8756abc11fe79fef6604a075",
+      "edits": [
+        {
+          "after": "require('./local-feature-port.cjs')",
+          "before": "require('./local-feature-port')",
+          "count": 1
+        },
+        {
+          "after": "320",
+          "before": "160",
+          "count": 2
+        },
+        {
+          "after": "240",
+          "before": "120",
+          "count": 2
+        }
+      ],
+      "reverse_exact": true,
+      "source": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.test.js",
+      "source_sha256": "dee08f8dc935e0f3ba2934caef46e8fb94e6c0a84365e3d4455b7ea6cb9ed9b9"
+    },
+    {
+      "bytes": 3842,
+      "derived": "producer.py",
+      "derived_sha256": "6ea42f4f46d499825e9c6c963f03ae83246b56f3f00cc8b5e60d42ce1f152745",
+      "edits": [
+        {
+          "after": "320",
+          "before": "160",
+          "count": 5
+        },
+        {
+          "after": "240",
+          "before": "120",
+          "count": 5
+        }
+      ],
+      "reverse_exact": true,
+      "source": "/tmp/walkthu-native-basalt-async/experiments/ordinal-monocular-public-replay/producer.py",
+      "source_sha256": "b590defb09974aabc456117a5eb50e8fb1db905655aba144178f6b78426360a2"
+    },
+    {
+      "bytes": 6039,
+      "derived": "local-feature-port.cjs",
+      "derived_sha256": "8e62bf3efd5d43484718816410d65296ad07af40852d8a47017f623818907292",
+      "edits": [
+        {
+          "after": "'walkthu-provided-public-local-feature-read/320x240-v1'",
+          "before": "'walkthu-go-local-feature-read/v1'",
+          "count": 1
+        },
+        {
+          "after": "m.width !== 320 || m.height !== 240",
+          "before": "m.width !== 160 || m.height !== 120",
+          "count": 1
+        }
+      ],
+      "reverse_exact": true,
+      "source": "/tmp/walkthu-native-basalt-async/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+      "source_sha256": "d0e80f246b3b9c84c64ddf708fffc3c5b71be61c827af8d2317bd4f50dc9e15b"
+    }
+  ],
+  "original_producer_and_Go_port_unchanged": true,
+  "schema": "ordinal-public-resolution320-source-inverse/v1",
+  "thresholds_and_tracker_math_changed": false
+}
