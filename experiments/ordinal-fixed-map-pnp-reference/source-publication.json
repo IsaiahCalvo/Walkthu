@@ -1,0 +1,85 @@
+{
+  "schema": "walkthu-fixedmap-PnP-reference-source-only-publication/v1",
+  "status": "UNRUN-NULL-future27-proof",
+  "plan": {
+    "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/plan.json",
+    "bytes": 20259,
+    "sha256": "ed4673e16b5e69f2994fab2f1adf9b3c244935595c5799766abb372e1d0e3fd0"
+  },
+  "sources": [
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/LICENSE",
+      "bytes": 1234,
+      "sha256": "a81924be0e958932510481e5392671ef7ad19a2b9f48e9fea9c5406288f3cf57"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/README.md",
+      "bytes": 6337,
+      "sha256": "4f170f38bcebe57c7fa5ce9ac02926cba9c71d33e14ad0ddf938712ce0703086"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/THIRD_PARTY.md",
+      "bytes": 480,
+      "sha256": "8d55f96b20788c368ff8d4e8d2cf5ab326d556c040ae4ca34b5559d17d6b6616"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/common.py",
+      "bytes": 14854,
+      "sha256": "5f662c231d12ac1cd2a7b16da525024cd68d19ccf6d3ba6c15e2551eb0ce6451"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/controls_owner.py",
+      "bytes": 8116,
+      "sha256": "ccd4e0921c50f773634f878716ffd68c564b51a401fd2630fa489b859745c02e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/geometry.py",
+      "bytes": 1805,
+      "sha256": "d7f8beedb4f77f739cb9bae65024e64ee555a6c683637c0a3310aeebbae9240b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/portable.mjs",
+      "bytes": 2093,
+      "sha256": "84b12aa03dce3df668b377bc289d9709d6f809ae2f2ecc2cd610848cacca80fd"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/reference.py",
+      "bytes": 4065,
+      "sha256": "b4a428c147d0867f69821c1b4fcea0123895de6041556cd9c63527bf90ce6e9e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/run.py",
+      "bytes": 11047,
+      "sha256": "613e32b740e0be5da9e88a9e19620246799c93dd61a838f0943a48587d2f3601"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/score.py",
+      "bytes": 5463,
+      "sha256": "2679dd084240046cb0aa7be447700330baa29b9fc52e6aa9b789a4f420917b32"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/seal_inputs.mjs",
+      "bytes": 3326,
+      "sha256": "d121d72204c0f9c5d2e05c3c6150cadd0e45c8c74bab70ec4480ad07f409feae"
+    },
+    {
+      "path": "/workspace/scratch/indoor-basalt-generic-native-worker/experiments/ordinal-fixed-map-pnp-reference/test_seals.py",
+      "bytes": 2789,
+      "sha256": "361ef1b2bdeaa69934029131d634731c4fef3e9aa04e5f6ae83da6cae798b04b"
+    }
+  ],
+  "PythonAST_only": [
+    "common.py",
+    "controls_owner.py",
+    "geometry.py",
+    "reference.py",
+    "run.py",
+    "score.py",
+    "test_seals.py"
+  ],
+  "cached_binary_or_pixel_or_map_bodies_read": false,
+  "tracking_source_only_read": true,
+  "actualNumericExecution": false,
+  "actual27proof": null,
+  "sourceSceneComparisonActual": "dcb7fe02; no reusedPnPqualification"
+}
