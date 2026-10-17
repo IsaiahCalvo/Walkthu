@@ -27,3 +27,16 @@ This experiment does not attest that a UI event represented a real physical
 confirmation or that a software camera model describes the phone lens. It
 exposes conditional gauge geometry, not a qualified physical location. No app
 mount, browser/native capture, public image or owner phone run is claimed.
+
+## Live composition (new source only)
+
+`live-session.mjs` composes the producer-bound live feature port with this owner,
+so the flow contains one tracker rather than parallel maps. Explicit physical
+level and fix/reset commands require the exact captured current owner. Frame
+replacement, loss, reentry, hostile/async callbacks and teardown withdraw the
+captured session. Events expose only volatile conditional camera gauge and
+future plan projections; snapshots cannot replay a current position or ticket.
+Source scope must come from pipeline construction, with a separately explicit
+processing declaration. There is no default K, initial-pose fabrication or
+metre/up protocol conversion. These new composition bytes have not run and are
+not included in the earlier37 pass. No application or remote bridge is mounted.
