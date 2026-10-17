@@ -1,0 +1,44 @@
+{
+  "base_sha256": "b3783a1db329db78f95455c3c529d270115ac785e22a01cc2cc587b1c726e591",
+  "changes": [
+    {
+      "new": "Finish D8/packaging ONLY for exact already-compiled dual smoke classes",
+      "old": "Build a NEW combined ABI1 Service + standalone JNIv2 smoke APK"
+    },
+    {
+      "new": "assert plan[\"production_v2_gate_or_registry_modified\"] is False\n    assert admission[\"resume_only\"] is True\n    assert admission[\"compiled_classes_sha256\"] == plan[\"compiled_classes\"][\"sha256\"]\n    assert admission[\"predecessor_failure_receipt_sha256\"] == plan[\"predecessor_failure_receipt\"][\"sha256\"]",
+      "old": "assert plan[\"production_v2_gate_or_registry_modified\"] is False"
+    },
+    {
+      "new": "for name in [\"tmp\", \"assets\", \"dex\"]:",
+      "old": "for name in [\"tmp\", \"assets\", \"java\", \"kotlin\", \"dex\"]:"
+    },
+    {
+      "removed_compile_block_sha256": "f2e46e7d2a433a01c58ebaf2e33d3a19584a4c5b2666e40b85f9d7aadf5c2589",
+      "replacement": "        predecessor_raw = pathlib.Path(plan[\"predecessor_failure_receipt\"][\"path\"]).read_bytes()\n        assert hashlib.sha256(predecessor_raw).hexdigest() == plan[\"predecessor_failure_receipt\"][\"sha256\"]\n        predecessor = json.loads(predecessor_raw)\n        assert predecessor[\"status\"] == \"failed\" and predecessor[\"error\"] == \"child-cap:d8\"\n        assert predecessor[\"remaining_owned\"] == [] and all(predecessor[\"group_absence\"].values())\n        assert predecessor.get(\"final_source_error\") is None\n        assert [(p[\"label\"], p.get(\"exit_code\")) for p in predecessor[\"phases\"][:2]] == [(\"javac\", 0), (\"kotlin\", 0)]\n        assert predecessor[\"plan_sha256\"] == plan[\"predecessor_plan_sha256\"]\n        receipt[\"resume_predecessor\"] = {\"failed_receipt_sha256\": plan[\"predecessor_failure_receipt\"][\"sha256\"],\n            \"compiled_classes_sha256\": plan[\"compiled_classes\"][\"sha256\"],\n            \"javac_or_Kotlin_repeated\": False, \"original_D8_70s_cap_failure_preserved\": True}\n        for item in plan[\"resume_assets\"]:\n            relative = pathlib.PurePosixPath(item[\"asset_relative\"])\n            assert not relative.is_absolute() and \"..\" not in relative.parts\n            target = out / \"assets\" / relative\n            target.parent.mkdir(parents=True, exist_ok=True)\n            shutil.copyfile(item[\"path\"], target)\n        classes = out / \"classes.jar\"\n        shutil.copyfile(plan[\"compiled_classes\"][\"path\"], classes)\n        assert digest(classes) == plan[\"compiled_classes\"][\"sha256\"]\n        jdk = pathlib.Path(plan[\"jdk\"]); tools = pathlib.Path(plan[\"build_tools\"])\n        command(\"d8\", [str(jdk / \"bin/java\"), \"-Xmx768m\", \"-cp\", str(tools / \"lib/d8.jar\"), \"com.android.tools.r8.D8\", \"--min-api\", \"28\",\n                       \"--lib\", plan[\"android_jar\"], \"--output\", str(out / \"dex\"), str(classes), plan[\"stdlib\"]], 150)\n"
+    },
+    {
+      "new": "            groups.append(current.pid)\n            raw_stat = pathlib.Path(\"/proc\", str(current.pid), \"stat\").read_text()\n            fields = raw_stat[raw_stat.rfind(\")\") + 2:].split()\n            phase.update(pid=current.pid, process_group=int(fields[2]), start_ticks=fields[19],\n                         observation_scope=\"sampled owned-process ledger; not a hardRSS quota\", peak_sampled_owned_rss_bytes=0)",
+      "old": "            groups.append(current.pid)"
+    },
+    {
+      "new": "                observation = owned()\n                self_rss = int(pathlib.Path(\"/proc/self/statm\").read_text().split()[1]) * os.sysconf(\"SC_PAGE_SIZE\")\n                sampled_rss = self_rss + sum(p[\"rss\"] for p in observation.values())\n                phase[\"peak_sampled_owned_rss_bytes\"] = max(phase[\"peak_sampled_owned_rss_bytes\"], sampled_rss)\n                phase[\"latest_process_sample\"] = {\"elapsed_s\": time.monotonic() - at, \"shared\": resource_state(),\n                    \"owned\": [{\"pid\": pid, **data} for pid, data in observation.items()]}\n                if time.monotonic() - phase.get(\"last_progress_save_s\", 0) >= 2:\n                    phase[\"last_progress_save_s\"] = time.monotonic()\n                    save(out / \"progress.json\", {\"schema\": \"walkthu-dual-finish-progress/v1\", \"status\": \"running-not-terminal-proof\",\n                        \"plan_sha256\": args.plan_sha256, \"phases\": receipt[\"phases\"], \"elapsed_s_lower_bound\": time.monotonic() - started})\n                if time.monotonic() - at >= cap:\n                    phase.update(status=\"failed-cap\", declared_cap_s=cap, elapsed_s_at_cap=time.monotonic() - at)\n                    raise TimeoutError(\"child-cap:\" + label)",
+      "old": "                assert time.monotonic() - at < cap, \"child-cap:\" + label"
+    },
+    {
+      "new": "            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at, status=\"returned\")",
+      "old": "            phase.update(exit_code=current.returncode, wall_s=time.monotonic() - at)"
+    },
+    {
+      "new": "                try:\n                    current.wait(timeout=2)\n                    receipt[\"phases\"][-1][\"cleanup_observed_returncode\"] = current.returncode",
+      "old": "                try: current.wait(timeout=2)"
+    },
+    {
+      "new": "        try:\n            verify(final=True)\n            receipt[\"post_source_guard_returned\"] = True",
+      "old": "        try: verify(final=True)"
+    }
+  ],
+  "compiler_or_Android_executed": false,
+  "derived_sha256": "97acdb177da0b9ae8cdcdb3b5c6490dfeee7770f473dae7c89232e39749c273f",
+  "schema": "walkthu-dual-finish-source-derivation/v1"
+}
