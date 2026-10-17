@@ -139,51 +139,14 @@ body {
   overflow: hidden;
 }
 
-.app-scrollbar {
-  scrollbar-color: rgba(154, 160, 166, 0.38) transparent;
-  scrollbar-width: thin;
-}
-
-.app-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.app-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.app-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(154, 160, 166, 0.26);
-  border-radius: 999px;
-}
-
-.app-scrollbar:hover::-webkit-scrollbar-thumb {
-  background: rgba(154, 160, 166, 0.42);
-}
-
-.notes-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(154, 160, 166, 0.32) transparent;
-}
-
-.notes-scrollbar::-webkit-scrollbar {
-  width: 3px;
-}
-
-.notes-scrollbar::-webkit-scrollbar-button {
+/* Survey hides native tracks and paints a fading overlay without taking layout width. */
+*, *::before, *::after { scrollbar-width: none; -ms-overflow-style: none; }
+::-webkit-scrollbar { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb, ::-webkit-scrollbar-corner {
   display: none;
-  height: 0;
-  width: 0;
-}
-
-.notes-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
-
-.notes-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(154, 160, 166, 0.3);
-  border-radius: 999px;
-}
+.hub-overlay-scroll-thumb { --border-strong: var(--border-2); }
 
 /* ─────────────────────────────────────────────────────────────────────────
    Phase 03.5-02 — TipTap extension surfaces
@@ -391,4 +354,10 @@ body {
   --border: var(--border-1);
   --border-strong: var(--border-2);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+.viewer-editorial [data-annotation-text],
+.viewer-editorial [data-annotation-editor] {
+  font-family: Helvetica, Arial, sans-serif !important;
+  letter-spacing: normal !important;
 }

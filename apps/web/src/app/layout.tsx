@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
+import { SurveyScrollbars } from "@/components/viewer/survey/survey-scrollbars";
 import DevLogger from "@/components/dev/dev-logger";
 import "./globals.css";
 
@@ -45,6 +46,7 @@ export default async function RootLayout({
         suppressHydrationWarning
         className="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
       >
+        <SurveyScrollbars />
         {user ? (
           <TabShellWrapper user={user}>{children}</TabShellWrapper>
         ) : (

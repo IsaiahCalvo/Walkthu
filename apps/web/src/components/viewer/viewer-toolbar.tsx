@@ -8,17 +8,7 @@ import {
   type WalkthroughStrokeSelectionStyle,
 } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "./viewer-active-state";
-import {
-  ERASER_MAX_RADIUS_PX,
-  ERASER_MIN_RADIUS_PX,
-  HIGHLIGHTER_COLOR_PRESETS,
-  HIGHLIGHTER_WIDTH_PRESETS,
-  PEN_COLOR_PRESETS,
-  PEN_WIDTH_PRESETS,
-  getStrokeStyleStore,
-  useStrokeStyles,
-  type EraserMode,
-} from "./stroke-layer/stroke-style-store";
+import { useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
 import type { ShapeToolId } from "./stroke-layer/shape-geometry";
 import {
@@ -606,78 +596,18 @@ function UndoRedoControls({
   );
 }
 
-function StrokeStyleFlyout({
-  activeTool,
-  activeWalkthroughId,
-  ownsActiveViewer,
-  selectedStyle,
-}: {
-  activeTool: ToolId;
-  activeWalkthroughId: string | null;
-  ownsActiveViewer: boolean;
+function StrokeStyleFlyout({ activeWalkthroughId, ownsActiveViewer, selectedStyle }: {
+  activeTool: ToolId; activeWalkthroughId: string | null; ownsActiveViewer: boolean;
   selectedStyle: WalkthroughStrokeSelectionStyle | null;
 }) {
-  const styles = useStrokeStyles();
-  const store = getStrokeStyleStore();
-  const selected = activeTool === "select";
-  const inkTool = selected
-    ? (selectedStyle?.kind ?? null)
-    : activeTool === "highlighter"
-      ? "highlighter"
-      : "pen";
-  const applyInk = (patch: { color?: string; widthPx?: number }) => {
-    if (selected) {
-      if (selectedStyle && ownsActiveViewer && activeWalkthroughId) {
-        dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
-          walkthroughId: activeWalkthroughId,
-          patch,
-        });
-      }
-      return;
-    }
-    if (inkTool === "pen") store.setPenStyle(patch);
-    else store.setHighlighterStyle(patch);
-  };
-
-  return (
-    <div
-      data-testid="stroke-style-panel"
-      data-panel-tool={activeTool}
-      className="flex min-w-[168px] items-center gap-3 px-2"
-    >
-      {activeTool === "eraser" ? (
-        <EraserControls
-          radiusPx={styles.eraser.radiusPx}
-          mode={styles.eraser.mode}
-          onChange={(patch) => store.setEraserSettings(patch)}
-        />
-      ) : selected && !selectedStyle ? (
-        <span className="text-[11px] text-[var(--text-muted)]">
-          Select a stroke
-        </span>
-      ) : inkTool ? (
-        <InkControls
-          label={
-            selected
-              ? "Selected stroke"
-              : inkTool === "pen"
-                ? "Pen"
-                : "Highlighter"
-          }
-          colors={withCurrentValue(
-            inkTool === "pen" ? PEN_COLOR_PRESETS : HIGHLIGHTER_COLOR_PRESETS,
-            selectedStyle?.color,
-          )}
-          widths={withCurrentValue(
-            inkTool === "pen" ? PEN_WIDTH_PRESETS : HIGHLIGHTER_WIDTH_PRESETS,
-            selectedStyle?.widthPx,
-          )}
-          current={selectedStyle ?? styles[inkTool]}
-          onChange={applyInk}
-        />
-      ) : null}
-    </div>
-  );
+  if (!selectedStyle) return null;
+  return <div data-testid="stroke-style-panel">
+    <AnnotationToolDock activeTool={selectedStyle.tool ?? selectedStyle.kind} placement="command-bar"
+      styleOverride={{ ...selectedStyle, opacity: selectedStyle.opacity ?? 1 }}
+      onStyleChange={patch => {
+        if (ownsActiveViewer && activeWalkthroughId) dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId: activeWalkthroughId, patch });
+      }} />
+  </div>;
 }
 
 function useSelectedStrokeStyle(
@@ -706,109 +636,4 @@ function useSelectedStrokeStyle(
     selectionState?.walkthroughId === walkthroughId
     ? selectionState.style
     : null;
-}
-
-function withCurrentValue<T extends string | number>(
-  values: ReadonlyArray<T>,
-  current: T | undefined,
-): ReadonlyArray<T> {
-  return current === undefined || values.includes(current)
-    ? values
-    : [current, ...values];
-}
-
-function InkControls({
-  label,
-  colors,
-  widths,
-  current,
-  onChange,
-}: {
-  label: string;
-  colors: ReadonlyArray<string>;
-  widths: ReadonlyArray<number>;
-  current: { color: string; widthPx: number };
-  onChange: (patch: { color?: string; widthPx?: number }) => void;
-}) {
-  return (
-    <>
-      <span className="text-[11px] text-[var(--text-muted)]">{label}</span>
-      <div className="flex items-center gap-1.5">
-        {colors.map((color) => (
-          <button
-            key={color}
-            type="button"
-            aria-label={`Ink color ${color}`}
-            aria-pressed={color === current.color}
-            data-stroke-color={color}
-            onClick={() => onChange({ color })}
-            className={`h-6 w-6 rounded-full border ${color === current.color ? "border-[var(--accent)] ring-1 ring-[var(--accent)]" : "border-[var(--border-2)]"}`}
-            style={{ backgroundColor: color }}
-          />
-        ))}
-      </div>
-      <div className="flex gap-1">
-        {widths.map((widthPx) => (
-          <button
-            key={widthPx}
-            type="button"
-            aria-label={`Stroke width ${widthPx} pixels`}
-            aria-pressed={widthPx === current.widthPx}
-            data-stroke-width={widthPx}
-            onClick={() => onChange({ widthPx })}
-            className={`h-7 flex-1 rounded-[2px] border text-[11px] transition-colors ${
-              widthPx === current.widthPx
-                ? "border-[var(--accent)] bg-[var(--bg-elev-2)] text-[var(--accent)]"
-                : "border-transparent text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
-            }`}
-          >
-            {widthPx}px
-          </button>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function EraserControls({
-  radiusPx,
-  mode,
-  onChange,
-}: {
-  radiusPx: number;
-  mode: EraserMode;
-  onChange: (patch: { radiusPx?: number; mode?: EraserMode }) => void;
-}) {
-  return (
-    <>
-      <div className="flex gap-1">
-        {(["partial", "entire"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-label={`${value === "partial" ? "Partial" : "Whole"} erase mode`}
-            data-eraser-mode={value}
-            onClick={() => onChange({ mode: value })}
-            className={`h-7 flex-1 rounded-[2px] text-[11px] ${mode === value ? "bg-[var(--bg-elev-2)] text-[var(--accent)]" : "text-[var(--text-muted)]"}`}
-          >
-            {value === "partial" ? "Partial" : "Whole"}
-          </button>
-        ))}
-      </div>
-      <label className="text-[11px] text-[var(--text-muted)]">
-        Size · {Math.round(radiusPx)}px
-        <input
-          aria-label="Eraser size"
-          type="range"
-          min={ERASER_MIN_RADIUS_PX}
-          max={ERASER_MAX_RADIUS_PX}
-          value={radiusPx}
-          onChange={(event) =>
-            onChange({ radiusPx: Number(event.target.value) })
-          }
-          className="w-full accent-[var(--accent)]"
-        />
-      </label>
-    </>
-  );
 }

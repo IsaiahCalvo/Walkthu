@@ -49,10 +49,10 @@ describe("WalkthroughMount", () => {
         "blob:walk-1-preview",
       ),
     );
-    expect(
+    await waitFor(() => expect(
       window.__walkthroughPayloadRegistry?.get("walk-1")?.floors[0]
         ?.floor_assets[0]?.preview?.url,
-    ).toBe("blob:walk-1-preview");
+    ).toBe("blob:walk-1-preview"));
     expect(
       fetchMock.mock.calls.filter(([url]) =>
         String(url).endsWith("/first-page-preview"),

@@ -6,9 +6,10 @@ import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
 
 const createAnnotationAction = vi.fn();
+const mutateSavedAnnotationsAction = vi.fn();
 vi.mock("@/app/actions/annotation-actions", () => ({
   createAnnotationAction: (...args: unknown[]) => createAnnotationAction(...args),
-  mutateSavedAnnotationsAction: vi.fn(),
+  mutateSavedAnnotationsAction: (...args: unknown[]) => mutateSavedAnnotationsAction(...args),
 }));
 
 describe("StrokeLayer shapes", () => {
@@ -175,6 +176,7 @@ describe("StrokeLayer shapes", () => {
       document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
     );
     fireEvent.pointerDown(svg!, { pointerId: 9, clientX: 180, clientY: 120 });
+    fireEvent.pointerUp(svg!, { pointerId: 9, clientX: 180, clientY: 120 });
     const input = await screen.findByRole("textbox", { name: "Text annotation" });
     fireEvent.change(input, { target: { value: "Room 201" } });
     fireEvent.blur(input);
@@ -183,6 +185,24 @@ describe("StrokeLayer shapes", () => {
     const payload = createAnnotationAction.mock.calls[0]![0].stroke;
     expect(payload.text).toEqual({ kind: "text", value: "Room 201", fontSizePx: 16 });
     expect(payload.geometry.segments[0]).toHaveLength(5);
+  });
+
+  it("deletes an existing text box when its contents are cleared", async () => {
+    mutateSavedAnnotationsAction.mockImplementation(async input => ({ ok: true, mutationId: input.mutationId, annotations: input.operations.map((operation: { annotationId: string }) => ({ id: operation.annotationId, revision: 2, deletedAt: "2026-10-17T00:00:00Z", updatedAt: "2026-10-17T00:00:00Z" })) }));
+    const points = [{ xPct: 0.1, yPct: 0.2 }, { xPct: 0.4, yPct: 0.2 }, { xPct: 0.4, yPct: 0.4 }, { xPct: 0.1, yPct: 0.4 }, { xPct: 0.1, yPct: 0.2 }];
+    const id = "12121212-1212-4212-8212-121212121212";
+    render(<ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+      <div data-testid="viewer-viewport"><div data-page-key="floor-1:0" />
+        <StrokeLayer walkthroughId="walkthrough-1" floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]} pageCount={{ "floor-1": 1 }} activeTool="select"
+          annotationsByPage={{ "floor-1:0": [{ id, walkthrough_id: "walkthrough-1", floor_id: "floor-1", pageIndex: 0, kind: "pen", revision: 1, updated_at: "2026-10-17T00:00:00Z", stroke: { points, geometry: { type: "centerline", segments: [points] }, color: "#000000", opacity: 1, widthPx: 1, text: { kind: "text", value: "Old label", fontSizePx: 16 } } }] }} />
+      </div></ViewerActiveStateProvider>);
+    const hit = await waitFor(() => { const node = document.querySelector(`[data-stroke-hit-segment="${id}:0"]`); expect(node).not.toBeNull(); return node!; });
+    fireEvent.doubleClick(hit);
+    const input = await screen.findByRole("textbox", { name: "Text annotation" });
+    fireEvent.change(input, { target: { value: "" } });
+    fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    expect(mutateSavedAnnotationsAction.mock.calls[0]![0].operations).toEqual([{ type: "delete", annotationId: id, expectedRevision: 1 }]);
   });
 
   it("does not persist a degenerate shape drag", async () => {

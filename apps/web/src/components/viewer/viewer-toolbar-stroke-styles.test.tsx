@@ -38,10 +38,11 @@ describe("viewer saved-stroke style controls", () => {
         selection: { kind: "pen", color: "#000000", widthPx: 2 },
       });
     });
-    fireEvent.click(screen.getByRole("button", { name: "Ink color #ef4444" }));
+    fireEvent.click(screen.getByRole("button", { name: "Color" }));
+    fireEvent.click(screen.getByRole("button", { name: "#FF0000" }));
     expect(listener).toHaveBeenCalledWith({
       walkthroughId: "walk-a",
-      patch: { color: "#ef4444" },
+      patch: { color: "#FF0000", opacity: 1 },
     });
     remove();
   });
@@ -66,15 +67,15 @@ describe("viewer saved-stroke style controls", () => {
         selection: { kind: "highlighter", color: "#22d3ee", widthPx: 20 },
       });
     });
-    expect(screen.getByText("Selected stroke")).not.toBeNull();
+    expect(screen.getByTestId("stroke-style-panel")).not.toBeNull();
     expect(
-      screen.getByRole("button", { name: "Ink color #22d3ee" }),
+      screen.getByRole("button", { name: "Color" }),
     ).not.toBeNull();
     expect(
       screen
-        .getByRole("button", { name: "Stroke width 20 pixels" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
+        .getByRole("button", { name: "Width: 20 pt" })
+        .getAttribute("aria-haspopup"),
+    ).toBe("listbox");
 
     rerender(
       <ViewerActiveStateProvider
@@ -92,12 +93,12 @@ describe("viewer saved-stroke style controls", () => {
         <ViewerToolbar activeTool="select" onToolChange={() => {}} />
       </ViewerActiveStateProvider>,
     );
-    expect(screen.getByText("Selected stroke")).not.toBeNull();
+    expect(screen.getByTestId("stroke-style-panel")).not.toBeNull();
     expect(
       screen
-        .getByRole("button", { name: "Ink color #22d3ee" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
+        .getByRole("button", { name: "Color" })
+        .querySelector("span")?.style.background,
+    ).toBe("rgb(34, 211, 238)");
   });
 
   it("moves eraser controls out of the side toolbar and hides mutation styles in readonly", () => {

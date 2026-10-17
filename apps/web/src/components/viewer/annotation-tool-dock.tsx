@@ -6,6 +6,7 @@ import {
   ERASER_MIN_RADIUS_PX,
   getStrokeStyleStore,
   useStrokeStyles,
+  type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
 import { isShapeTool, type ShapeToolId } from "./stroke-layer/shape-geometry";
 import { SurveyColorControl } from "./survey/survey-color-control";
@@ -18,6 +19,8 @@ import type { ToolId } from "./viewer-toolbar";
 type AnnotationToolDockProps = {
   activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout"> | ShapeToolId;
   placement?: "floating" | "command-bar";
+  styleOverride?: StrokeToolStyle;
+  onStyleChange?: (patch: Partial<StrokeToolStyle>) => void;
 };
 
 const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72];
@@ -42,14 +45,14 @@ function StyleControl({ value, onChange }: { value: typeof LINE_STYLES[number]; 
     renderOption={option => <><span className="annotation-dropdown__sample">{lineSample(option.value as typeof value)}</span><span>{option.label}</span></>} />;
 }
 
-export function AnnotationToolDock({ activeTool, placement = "floating" }: AnnotationToolDockProps) {
+export function AnnotationToolDock({ activeTool, placement = "floating", styleOverride, onStyleChange }: AnnotationToolDockProps) {
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
   const rootClass = `survey-controls ${placement === "command-bar"
     ? "flex min-w-max items-center gap-2"
     : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"}`;
 
-  if (activeTool === "eraser") return <div data-testid="annotation-tool-dock" className={rootClass}>
+  if (activeTool === "eraser") return <div data-rich-text-toolbar="" data-testid="annotation-tool-dock" className={rootClass}>
     <button type="button" aria-label="Partial erase" aria-pressed={styles.eraser.mode === "partial"} onClick={() => store.setEraserSettings({ mode: "partial" })} className="h-5 rounded px-2 text-[11px] text-[var(--text-secondary)] aria-pressed:bg-[var(--surface-hover)] aria-pressed:text-[var(--accent)]">Partial</button>
     <button type="button" aria-label="Whole erase" aria-pressed={styles.eraser.mode === "entire"} onClick={() => store.setEraserSettings({ mode: "entire" })} className="h-5 rounded px-2 text-[11px] text-[var(--text-secondary)] aria-pressed:bg-[var(--surface-hover)] aria-pressed:text-[var(--accent)]">Whole</button>
     <AnnotationSizeControl value={styles.eraser.radiusPx} label="Eraser size" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX}
@@ -58,9 +61,9 @@ export function AnnotationToolDock({ activeTool, placement = "floating" }: Annot
   </div>;
 
   const kind = activeTool === "highlighter" ? "highlighter" : activeTool === "text" || activeTool === "callout" ? "text" : "pen";
-  const style = styles[kind];
-  const change = kind === "highlighter" ? store.setHighlighterStyle : kind === "text" ? store.setTextStyle : store.setPenStyle;
-  return <div data-testid="annotation-tool-dock" className={rootClass}>
+  const style = styleOverride ?? styles[kind];
+  const change = onStyleChange ?? (kind === "highlighter" ? store.setHighlighterStyle : kind === "text" ? store.setTextStyle : store.setPenStyle);
+  return <div data-rich-text-toolbar="" data-testid="annotation-tool-dock" className={rootClass}>
     <SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color, opacity) => change({ color, opacity })} above={placement !== "command-bar"} />
     {kind === "text" ? <FontSizeControl value={style.widthPx} onChange={widthPx => change({ widthPx })} />
       : <AnnotationSizeControl value={style.widthPx} label="Width" min={1} max={200} decimals={1}

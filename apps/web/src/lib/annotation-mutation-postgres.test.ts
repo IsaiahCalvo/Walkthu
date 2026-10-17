@@ -1051,6 +1051,33 @@ describe("KAL-352 annotation create and restore migration", () => {
   });
 });
 
+describe("Survey annotation storage parity", () => {
+  it("creates, edits, deletes and restores text through the authenticated mutation RPC", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    const points = [{ xPct: 0.1, yPct: 0.2 }, { xPct: 0.4, yPct: 0.2 }, { xPct: 0.4, yPct: 0.4 }, { xPct: 0.1, yPct: 0.4 }, { xPct: 0.1, yPct: 0.2 }];
+    const stroke = { ...canonicalStroke, points, geometry: { type: "centerline", segments: [points] }, text: { kind: "text", value: "Room 201", fontSizePx: 16 } };
+    expect(await mutate(database, PERSONAL_WALKTHROUGH, mutationId(601), [create(CREATED, FLOOR, stroke)])).toMatchObject({ annotations: [{ id: CREATED }] });
+    const edited = { ...stroke, text: { ...stroke.text, value: "Room 202", fontSizePx: 24 } };
+    expect(await mutate(database, PERSONAL_WALKTHROUGH, mutationId(602), [update(CREATED, 1, edited)])).toMatchObject({ annotations: [{ id: CREATED }] });
+    expect(await mutate(database, PERSONAL_WALKTHROUGH, mutationId(603), [{ type: "delete", annotationId: CREATED, expectedRevision: 2 }])).toMatchObject({ annotations: [{ id: CREATED }] });
+    expect(await mutate(database, PERSONAL_WALKTHROUGH, mutationId(604), [{ type: "restore", annotationId: CREATED, expectedRevision: 3 }])).toMatchObject({ annotations: [{ id: CREATED }] });
+    const saved = await database.query<{ stroke: typeof edited }>("select stroke from public.annotations where id = $1", [CREATED]);
+    expect(saved.rows[0]?.stroke).toEqual(edited);
+  });
+
+  it("accepts styled shapes but rejects malformed text/style payloads without writing", async () => {
+    const database = await deployedDatabase();
+    await becomeAuthenticated(database, OWNER);
+    const points = [{ xPct: 0.1, yPct: 0.2 }, { xPct: 0.4, yPct: 0.4 }];
+    const stroke = { ...canonicalStroke, points, geometry: { type: "centerline", segments: [points] }, shape: { kind: "line" }, lineStyle: "dashed" };
+    expect(await mutate(database, PERSONAL_WALKTHROUGH, mutationId(610), [create(CREATED, FLOOR, stroke)])).toMatchObject({ annotations: [{ id: CREATED }] });
+    for (const [index, invalid] of [{ ...stroke, lineStyle: "invalid" }, { ...stroke, text: { kind: "text", value: "", fontSizePx: 16 } }, { ...stroke, text: { kind: "text", value: "test", fontSizePx: 201 } }].entries()) {
+      await expect(mutate(database, PERSONAL_WALKTHROUGH, mutationId(611 + index), [update(CREATED, 1, invalid)])).rejects.toMatchObject({ code: "22023" });
+    }
+  });
+});
+
 function migrationFileName(): string | undefined {
   return readdirSync(join(repoRoot, "supabase/migrations")).find((name) =>
     name.endsWith("_kal_351_annotation_mutation_contract.sql"),
@@ -1124,6 +1151,9 @@ async function deployedDatabase(): Promise<PGlite> {
       "utf8",
     ),
   );
+  const surveyMigration = readdirSync(join(repoRoot, "supabase/migrations")).find(name => name.endsWith("_survey_annotation_text_and_line_style.sql"));
+  if (!surveyMigration) throw new Error("Survey annotation validator migration missing");
+  await database.exec(readFileSync(join(repoRoot, "supabase/migrations", surveyMigration), "utf8"));
   return database;
 }
 

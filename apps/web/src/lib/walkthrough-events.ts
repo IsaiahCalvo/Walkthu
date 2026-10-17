@@ -78,8 +78,11 @@ type WalkthroughPdfAnnotationSelectionPayload =
 
 export type WalkthroughStrokeSelectionStyle = {
   kind: "pen" | "highlighter";
+  tool?: "pen" | "highlighter" | "text" | "callout" | "shape-line" | "shape-arrow" | "shape-rect" | "shape-ellipse";
   color: string;
   widthPx: number;
+  opacity?: number;
+  lineStyle?: "solid" | "dashed" | "dotted";
 };
 
 export type WalkthroughBrowserEventPayloads = {
@@ -114,7 +117,7 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;
-    patch: { color?: string; widthPx?: number };
+    patch: { color?: string; widthPx?: number; opacity?: number; lineStyle?: "solid" | "dashed" | "dotted" };
   };
   "walkthrough.stroke.selectionStyle.changed": {
     walkthroughId: string;

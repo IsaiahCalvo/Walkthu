@@ -332,6 +332,7 @@ export function normalizeAnnotationStroke(
   }
   if (value.text !== undefined) {
     if (
+      value.shape !== undefined ||
       !isRecord(value.text) ||
       !hasOnlyKeys(value.text, ["kind", "value", "fontSizePx"]) ||
       (value.text.kind !== "text" && value.text.kind !== "callout") ||

@@ -13,6 +13,9 @@ const common = {
 } as const;
 
 describe("shapeDraftStroke", () => {
+  it("preserves the selected opacity in saved shapes", () => {
+    expect(shapeDraftStroke({ ...common, tool: "shape-rect", opacity: 0.35 })?.opacity).toBe(0.35);
+  });
   it.each(["shape-line", "shape-arrow", "shape-rect", "shape-ellipse"] as const)(
     "produces bounded canonical %s geometry for reverse drags",
     (tool) => {

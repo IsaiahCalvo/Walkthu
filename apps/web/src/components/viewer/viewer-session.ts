@@ -34,6 +34,8 @@ export function isToolId(value: unknown): value is ToolId {
     value === "pen" ||
     value === "highlighter" ||
     value === "eraser" ||
+    value === "text" ||
+    value === "callout" ||
     value === "shape-rect" ||
     value === "shape-ellipse" ||
     value === "shape-line" ||

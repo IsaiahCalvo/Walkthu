@@ -34,6 +34,7 @@ export function shapeDraftStroke({
   pageHeight,
   color,
   widthPx,
+  opacity = 1,
   lineStyle = "solid",
 }: {
   tool: ShapeToolId;
@@ -44,6 +45,7 @@ export function shapeDraftStroke({
   pageHeight: number;
   color: string;
   widthPx: number;
+  opacity?: number;
   lineStyle?: "solid" | "dashed" | "dotted";
 }): AnnotationStroke | null {
   if (!validPage(pageWidth, pageHeight) || !validPoint(start) || !validPoint(end)) {
@@ -88,7 +90,7 @@ export function shapeDraftStroke({
     points: segments[0]!,
     geometry: { type: "centerline", segments },
     color,
-    opacity: 1,
+    opacity,
     widthPx,
     lineStyle,
     shape: { kind },
