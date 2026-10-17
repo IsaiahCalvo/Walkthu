@@ -1,0 +1,46 @@
+{
+  "schema": "heading-actual-tool-observation/v1",
+  "exec_session": 13301,
+  "actual_tool_exit": 0,
+  "bash_reserved_time_p": {
+    "real_s": 20.94,
+    "user_s": 15.85,
+    "sys_s": 4.86
+  },
+  "terminal": {
+    "status": "passed",
+    "actual_inner_exit": 0,
+    "publisher_exit": 0,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "whole_cap_s": 180,
+    "postpublication_wall_s_lower_bound": 20.85393813299015,
+    "publication": {
+      "receipt": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/owner/receipt.json",
+      "sha256": "587b6499a684322162402b176f03d70a6c8ffa5e06b385f11804e82c4fb6e2a1",
+      "inner_receipt_verified": true,
+      "job_passed": true
+    },
+    "phase_observations": {
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 18.128245975007303,
+        "deadline_s_from_start": 150.0,
+        "within_declared_phase": true
+      },
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 19.383330634009326,
+        "deadline_s_from_start": 31.27101772700553,
+        "within_declared_phase": true
+      }
+    }
+  }
+}

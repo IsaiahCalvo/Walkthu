@@ -1,0 +1,36 @@
+{
+  "schema": "heading-private-external-inventory/v1",
+  "raw_bodies_copied_to_git": false,
+  "files": {
+    "source-input.json": {
+      "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/source-input.json",
+      "bytes": 262946,
+      "sha256": "a5bf5c50d766017f7f650688d2b3fc13ca6299d8adca36667ed37964b369ea53"
+    },
+    "engine-input.json": {
+      "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/engine-input.json",
+      "bytes": 263411,
+      "sha256": "dcdf89899401a20c3679c9c717e1785a6eebfecde7c9308127c28bfefc0a33a5"
+    },
+    "engine-predictions.json": {
+      "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/engine-predictions.json",
+      "bytes": 1391983,
+      "sha256": "a9162b0b0ef30a5a30c478d5ed685a952bec48bfedde9db975f11c1a168cd9de"
+    },
+    "selection-seal.json": {
+      "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/selection-seal.json",
+      "bytes": 1110,
+      "sha256": "f75231f18e5eb3c373a1a0915da8002434269b423105234a5c5ae4125e5fe134"
+    },
+    "prediction-completion-seal.json": {
+      "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/prediction-completion-seal.json",
+      "bytes": 1338,
+      "sha256": "1670bd2037dfc1df932ebba3749d3509e71843181e4f3fd2e519e6ac7a6474b9"
+    },
+    "private-error-trace.json": {
+      "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/private-error-trace.json",
+      "bytes": 73158,
+      "sha256": "5faef2f4ac4a269a6291661a5ab4804510408a143dec57a79ef3d2acf20c202c"
+    }
+  }
+}

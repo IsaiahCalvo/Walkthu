@@ -1,0 +1,160 @@
+{
+  "schema": "walkthu-GNU-carry-heading-worker/v1",
+  "stage": "actual",
+  "status": "passed",
+  "child_exit": 0,
+  "source_unchanged": true,
+  "steps": [
+    {
+      "name": "strict-types",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "--target",
+        "ES2022",
+        "--module",
+        "commonjs",
+        "--moduleResolution",
+        "node",
+        "--esModuleInterop",
+        "--types",
+        "node",
+        "--typeRoots",
+        "/workspace/scratch/indoor-runtime/node_modules/@types",
+        "--lib",
+        "ES2022,DOM",
+        "/workspace/scratch/native-source-capability/experiments/native-basalt-carry-heading-qualification-v1/heading.ts",
+        "/workspace/scratch/native-source-capability/experiments/native-basalt-carry-heading-qualification-v1/experiment.ts",
+        "/workspace/scratch/native-source-capability/experiments/native-basalt-carry-heading-qualification-v1/heading.test.ts"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 474731,
+      "observed_wall_s": 9.268055157008348
+    },
+    {
+      "name": "bundle",
+      "argv": [
+        "/workspace/scratch/indoor-runtime/node_modules/esbuild/bin/esbuild",
+        "/workspace/scratch/native-source-capability/experiments/native-basalt-carry-heading-qualification-v1/experiment.ts",
+        "--bundle",
+        "--platform=node",
+        "--target=node22",
+        "--format=cjs",
+        "--outfile=/workspace/scratch/native-basalt-carry-heading-external/actual-v1/experiment.cjs",
+        "--metafile=/workspace/scratch/native-basalt-carry-heading-external/actual-v1/bundle.meta.json"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 474791,
+      "observed_wall_s": 0.06796705498709343
+    },
+    {
+      "name": "seal-source-selection",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/experiment.cjs",
+        "select",
+        "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/source-input.json",
+        "a5bf5c50d766017f7f650688d2b3fc13ca6299d8adca36667ed37964b369ea53",
+        "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/selection-seal.json"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 474794,
+      "observed_wall_s": 0.2314680400013458
+    },
+    {
+      "name": "shipped-engine-and-camera-axis-baseline",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=384",
+        "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/experiment.cjs",
+        "engine",
+        "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/engine-input.json",
+        "dcdf89899401a20c3679c9c717e1785a6eebfecde7c9308127c28bfefc0a33a5",
+        "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/engine-predictions.json"
+      ],
+      "status": "passed",
+      "exit_code": 0,
+      "pid": 474801,
+      "observed_wall_s": 0.4611836909898557
+    }
+  ],
+  "estimator_executed": false,
+  "reference_oracle_access_started": true,
+  "reference_metric_access_started": true,
+  "GT_orientation_parsed_or_used": false,
+  "physical_up_qualified": false,
+  "physical_floor_qualified": false,
+  "actual_bundle_inputs": 5,
+  "selection_seal_before_reference": {
+    "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/selection-seal.json",
+    "realpath": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/selection-seal.json",
+    "bytes": 1110,
+    "sha256": "f75231f18e5eb3c373a1a0915da8002434269b423105234a5c5ae4125e5fe134"
+  },
+  "reference_oracle_opened": true,
+  "reference_oracle_metadata": {
+    "reference_rows": 16541,
+    "requested_targets": 2,
+    "available": 2,
+    "max_bracket_ns": 8333000,
+    "orientation_fields_parsed": 0,
+    "extrapolation": false,
+    "clock_offset_fit": false
+  },
+  "prediction_sealed_before_metric_reference": {
+    "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/prediction-completion-seal.json",
+    "realpath": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/prediction-completion-seal.json",
+    "bytes": 1338,
+    "sha256": "1670bd2037dfc1df932ebba3749d3509e71843181e4f3fd2e519e6ac7a6474b9"
+  },
+  "reference_metric_opened": true,
+  "reference_metric_metadata": {
+    "reference_rows": 16541,
+    "requested_targets": 601,
+    "available": 601,
+    "max_bracket_ns": 8333000,
+    "orientation_fields_parsed": 0,
+    "extrapolation": false,
+    "clock_offset_fit": false
+  },
+  "queries": 601,
+  "source_proof_pre_post_held": true,
+  "source_input": {
+    "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/source-input.json",
+    "realpath": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/source-input.json",
+    "bytes": 262946,
+    "sha256": "a5bf5c50d766017f7f650688d2b3fc13ca6299d8adca36667ed37964b369ea53"
+  },
+  "selection_seal": {
+    "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/selection-seal.json",
+    "realpath": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/selection-seal.json",
+    "bytes": 1110,
+    "sha256": "f75231f18e5eb3c373a1a0915da8002434269b423105234a5c5ae4125e5fe134"
+  },
+  "prediction_seal": {
+    "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/prediction-completion-seal.json",
+    "realpath": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/prediction-completion-seal.json",
+    "bytes": 1338,
+    "sha256": "1670bd2037dfc1df932ebba3749d3509e71843181e4f3fd2e519e6ac7a6474b9"
+  },
+  "private_error_trace": {
+    "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/private-error-trace.json",
+    "realpath": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/private-error-trace.json",
+    "bytes": 73158,
+    "sha256": "5faef2f4ac4a269a6291661a5ab4804510408a143dec57a79ef3d2acf20c202c"
+  },
+  "aggregate": {
+    "path": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/aggregate.json",
+    "realpath": "/workspace/scratch/native-basalt-carry-heading-external/actual-v1/aggregate.json",
+    "bytes": 3046,
+    "sha256": "9702736d8cdf7355241a74a43bda29add7b96d610d8cb739c1aee215fc24f3cd"
+  }
+}
