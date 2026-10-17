@@ -1,0 +1,93 @@
+{
+  "schema": "walkthu-streaming-tracker-independent-source-review/v1",
+  "status": "SOURCE-ACK-no-concrete-blocker",
+  "reviewer": "monocular_odometry",
+  "recorded_utc": "2026-10-17T08:11:49.902119+00:00",
+  "reviewed_source": {
+    "tracker": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "bytes": 11800,
+      "sha256": "fb022d16f73b5337f3f576a4776635819b10a5187a491391a76cb4f7038bf72d",
+      "source_only": true
+    },
+    "reviewed_third_view": {
+      "path": "/workspace/scratch/native-source-capability/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "bytes": 10291,
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
+      "source_only": true
+    },
+    "candidate_geometry": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "bytes": 6092,
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
+      "source_only": true
+    },
+    "materialized_third_view": {
+      "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "bytes": 10291,
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
+      "source_only": true
+    }
+  },
+  "reviewed_findings": [
+    {
+      "source": "tracker",
+      "lines": [
+        70,
+        100
+      ],
+      "finding": "Two internal owners consume the same actual chronological current frame. Seed current/model equality and an earlier anchor are checked; caller cannot inject a map."
+    },
+    {
+      "source": "tracker",
+      "lines": [
+        102,
+        119
+      ],
+      "finding": "PnP uses only existing map points whose verified read ordinal and request sequence precede current. It runs before pruning, checking or inserting landmarks."
+    },
+    {
+      "source": "tracker",
+      "lines": [
+        124,
+        149
+      ],
+      "finding": "Birth pairs exclude current map IDs. Future checks occur after independently admitted old-map PnP; inserted points are marked verified at current check frame and cannot authorize that frame."
+    },
+    {
+      "source": "reviewed_third_view",
+      "lines": [
+        65,
+        96
+      ],
+      "finding": "Original local WeakMap ticket, full owner/world/model scope and numeric model must match. Check ordinal must be strictly later than birth."
+    },
+    {
+      "source": "tracker",
+      "lines": [
+        52,
+        75
+      ],
+      "finding": "Loss, failure and close are sticky; no reseed path. Reentrant raw input retires owners; full frame owner checks retirement before lineage commit."
+    },
+    {
+      "source": "tracker",
+      "lines": [
+        138,
+        149
+      ],
+      "finding": "Map is capped at80; candidate geometry bounds pending at80. Frame and received-call caps remain4096 and8192."
+    }
+  ],
+  "evidence_limits": [
+    "Read-only source review: no module imports, tests, numerical computation, camera inputs or runtime execution.",
+    "At the original review snapshot, the tracker sibling third-view directory was absent. That was an assembly observation, not a code defect or a runtime result.",
+    "After parent reported normal materialization at bd67fb75 and sparse add, the materialized source now exists and has the same reviewed third-view SHA. No assembled import or execution was performed.",
+    "Third-view ticket API deliberately permits repeated pure checks; ticket possession alone does not certify independently admitted check pose or authorize map insertion. The consuming tracker ordering supplies that separation.",
+    "Source-reviewed ordering is not actual integration or numerical test qualification.",
+    "Hardware, calibration, native acquisition, metric scale/position, physical up and walking heading remain unknown/unqualified."
+  ],
+  "root_or_product_files_edited": false,
+  "controls_executed": false,
+  "numerical_execution": false
+}
