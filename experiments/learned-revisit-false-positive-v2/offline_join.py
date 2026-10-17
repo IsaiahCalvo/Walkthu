@@ -31,6 +31,11 @@ def join(decisions, categories, predictions, expected=1374):
                 d['physical_revisit_qualified'] is not False or d['automatic_fix_authorized'] is not False):
             raise ValueError('exact-sealed-query-state-category-join')
         seen.add(key)
+        if ((p['status'] != 'candidate' and
+             (d['state'] != 'original-abstention' or c['guard_confidence'] != 'original-abstention')) or
+                (p['status'] == 'candidate' and c['guard_confidence'] == 'withdrawn' and
+                 d['state'] != 'prior-clique-withdrawn')):
+            raise ValueError('sealed-abstention-or-withdrawal-cannot-be-promoted')
         category = c['offline_reference_category']; totals[category] += 1
         cells[(category, d['state'])] += 1
         if p['status'] == 'candidate' and category == 'provided-reference-negative':
@@ -74,6 +79,8 @@ def main():
     body = (here/'join-plan.json').read_bytes(); p = json.loads(body)
     if not a.execute or hashlib.sha256(body).hexdigest() != a.plan_sha256:
         raise ValueError('explicit-separate-postseal-lease-and-plan-required')
+    if p['schema'] != 'walkthu-delayed-revisit-sealed-category-join-plan/v2' or p['released'] is not False:
+        raise ValueError('prospective-plan-external-release-required')
     if set(p['inputs']) != {'new_decisions', 'new_seal', 'new_observation', 'new_tool', 'old_categories', 'old_predictions'}:
         raise ValueError('no-reference-trajectory-or-sensor-argument')
     def read(key):

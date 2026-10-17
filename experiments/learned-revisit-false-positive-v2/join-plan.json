@@ -61,7 +61,7 @@
   },
   "schema": "walkthu-delayed-revisit-sealed-category-join-plan/v2",
   "sources": {
-    "offline_join.py": "94780b1a6f0659e576119abb8caca5bfd199bdf1e6c773cf7492a8f882d46882",
+    "offline_join.py": "13394ff3cd47fddb3139bb18c3887d128e81e1c5970aa8549870e6bfe86dc741",
     "test_join.py": "33523b8ba15a453779f11bb2ce78112b4a249c54b1bc7e67c3238bfd646f0d41"
   }
 }
