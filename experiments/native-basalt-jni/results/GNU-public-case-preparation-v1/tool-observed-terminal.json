@@ -1,0 +1,11 @@
+{
+  "provenance": "Agent serialization of actual session22094 stdout and tool exit0, not byte-exact stream/runner terminalfile",
+  "actual_exit_code": 0,
+  "status": "passed-public-case-preparation-only",
+  "receipt_sha256": "0a17da06d4fc23e1bb05cd8bfe2bfcb8e0bd8f0705ced20e389ce49c25a82fde",
+  "post_publication_s_lower_bound": 15.043408508994617,
+  "cumulative_post_publication_s_lower_bound": 15.043409798003267,
+  "GNU_time_real_s_rounded": 15.15,
+  "conservative_phase_charge_s": 15.16,
+  "actual_exit_tail_exact_duration_unknown": true
+}
