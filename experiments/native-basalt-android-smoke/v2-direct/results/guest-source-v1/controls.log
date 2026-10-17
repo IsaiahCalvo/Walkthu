@@ -1,0 +1,20 @@
+test_cleanup_changed_second_raw_log_holds (controls.CleanupDeltaControls.test_cleanup_changed_second_raw_log_holds) ... ok
+test_cleanup_missing_logcat_holds (controls.CleanupDeltaControls.test_cleanup_missing_logcat_holds) ... ok
+test_cleanup_missing_second_journal_holds (controls.CleanupDeltaControls.test_cleanup_missing_second_journal_holds) ... ok
+test_cleanup_original_ownership_and_process_guards_preserved_exactly (controls.CleanupDeltaControls.test_cleanup_original_ownership_and_process_guards_preserved_exactly) ... ok
+test_cleanup_same_generated_block_accepts_both_saved_journals (controls.CleanupDeltaControls.test_cleanup_same_generated_block_accepts_both_saved_journals) ... ok
+test_actual_small_source_overlay_ast_and_full_growth_guards (controls.OverlayControls.test_actual_small_source_overlay_ast_and_full_growth_guards) ... ok
+test_both_exact_independent_journals_and_logcat (controls.RetentionControls.test_both_exact_independent_journals_and_logcat) ... ok
+test_empty_journal_holds_cleanup (controls.RetentionControls.test_empty_journal_holds_cleanup) ... ok
+test_failed_instrumentation_without_success_digest_can_be_retained (controls.RetentionControls.test_failed_instrumentation_without_success_digest_can_be_retained) ... ok
+test_first_exception_still_attempts_second_and_logcat (controls.RetentionControls.test_first_exception_still_attempts_second_and_logcat) ... ok
+test_logcat_failure_holds_both_exact_journals (controls.RetentionControls.test_logcat_failure_holds_both_exact_journals) ... ok
+test_second_journal_denial_holds_cleanup (controls.RetentionControls.test_second_journal_denial_holds_cleanup) ... ok
+test_wrong_guest_digest_holds_cleanup (controls.RetentionControls.test_wrong_guest_digest_holds_cleanup) ... ok
+test_wrong_instrumentation_digest_holds_cleanup (controls.RetentionControls.test_wrong_instrumentation_digest_holds_cleanup) ... ok
+test_wrong_package_refused_before_any_command (controls.RetentionControls.test_wrong_package_refused_before_any_command) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.144s
+
+OK
