@@ -1,0 +1,79 @@
+{
+  "schema": "walkthu-independent-GNU-front-witness-source-review/v1",
+  "status": "SOURCE_ACK_CONTROLS_AND_BUILD_ONLY",
+  "reviewed_commit": "e2358b35d33d49a03bfaa96cac3b23aa259dbf63",
+  "source_plan_sha256": "3c13229b7e0891a5a6a3c52376b2cf9b92ab967bedb10f4991cfca3d2caeaa14",
+  "execution_plan_sha256": "1e51b83315d6b3cc704cf5827eede6d86b24f823d4c584e32f1c588cff636157",
+  "method": "Read-only selected source, original actual Ninja metadata, and small receipt/plan fields; exact selected bytes compared to Git. No project imports, tests, compiler, current object/header/tool body hashes, ELF loading or raw case/vector/pose/reference records.",
+  "resolved_findings": [
+    {
+      "issue": "Worker compiler flag stayed False on a build exception after real compiler commands.",
+      "fix": "Before build invocation outcome is unknown. Finally reconciles durable build command evidence/hash; failed partial work never claims False. Reconciliation error denies nominal pass."
+    },
+    {
+      "issue": "Owner source was separately hashed then reopened for exec; metadata likewise separately verified then reopened for parsing.",
+      "fix": "Actual captured owner buffer is hashed and compiled; captured metadata buffer is hashed and parsed. Large immutable files retain streaming identity checks."
+    }
+  ],
+  "reviewed_properties": [
+    "19 actual GNU objects and853 selected core-header identities bind exact original source/object/actual depfile and compiler argv/signatures; no core legacy ABI wrapper dependency permitted. No NDK/WASM object reuse.",
+    "Actual pinned Ninja22-object edge and literal link options are now asserted by verify_link_recipe; independently checked actual current edge matches original cohort order and flags.",
+    "Three fresh consumer/backend/frontend units preserve original literal options/include order/defines except declared source/output and v2 include additions. New preprocessor closures for all3 occur before any3 compile. Each actual .d must equal admitted preflight.",
+    "Every22 actual linked object must appear in exact order; old ABI1 glue rejects; every trace input must be admitted, and link.d paths must be trace inputs or actual new ELF.",
+    "New GNU artifact is verified as ELF64 little-endian x86 executable by file header only. This is neither shared-library nor loader/runtime/Android evidence.",
+    "Canonical preparation is reexecuted from pinned reversible source. Generated sources/headers are current-hashed and rechecked; source/header/object/tool/alias guards run before and after.",
+    "Outer pinned v4 owner verifies actual inner worker receipt hash, passed status, child_exit0 and source identity; subreaper owns descendant cleanup and bounds publication/tail. Worker final source/write exceptions yield failed worker exit.",
+    "Fresh output, interpreter/helpers/entry sources, environment sanitization, stage-specific AS/CPU and prospective output/shared-growth forecasts remain explicit. Samples are not an OS reservation or own-RSS quota."
+  ],
+  "limits_and_required_next_steps": [
+    "24 authored metadata controls remain UNRUN by reviewer. Their actual receipt/terminal/tool0 is required before separately released build.",
+    "Build has900s whole (840work+30cleanup+20publication+10tail),2GiB childAS and2.5GiB forecast plus explicit other future growth; controls60s with512MiB childAS/896MiB forecast. Actual resources and owned cleanup must pass.",
+    "Current input snapshot975 is not actual build admission; worker must freshly verify all frozen source/object/header/tool/link bodies and resolved aliases.",
+    "Complete actual caller tool exit/wall and terminal/publication evidence remain necessary; prepublication lower bounds never become measured full outer time.",
+    "Saved601 qualifier adapter is NOT reviewed or acknowledged here. Before runtime: freeze independent current creation/model/context/gray/frontend/target/consumed correlation and601 call/retirement counts. Raw proof cursor may continue after sticky policy loss; policy must never be recreated or reinvoked.",
+    "No strict geometry/model compatibility, candidate count, carry/heading/physical/native qualification or default promotion follows from this source ACK.",
+    "Historical failed v2 whole137/190 and zombie/RSSUNKNOWN remain unchanged; saved55 completion is not GNU build/replay."
+  ],
+  "source_pins": {
+    "experiments/native-basalt-gnu-front-witness/reuse.py": {
+      "bytes": 9276,
+      "sha256": "4e8dbc4e2f556f1e1f4b745c947a674109aa5edf9bead21e75e54edad9310f34"
+    },
+    "experiments/native-basalt-gnu-front-witness/plan.py": {
+      "bytes": 9313,
+      "sha256": "6f78372eb45cbfbae292d6d9d91f056a96dedffdc600464b5a0a09c9533896cf"
+    },
+    "experiments/native-basalt-gnu-front-witness/consumer.cpp": {
+      "bytes": 311,
+      "sha256": "f4ef9bae9d32fd3b5710d201d8445e4856ba2badbf1a5d8a0ea3b3db9e37de6a"
+    },
+    "experiments/native-basalt-gnu-front-witness/test_reuse.py": {
+      "bytes": 7483,
+      "sha256": "1f6f58835f0110bd9e7ec7fe2256687ccc72fcea117bc34079c8ee9df8b2e539"
+    },
+    "experiments/native-basalt-gnu-front-witness/build_worker.py": {
+      "bytes": 9397,
+      "sha256": "f90d437c2cccbffd9d2150e204aa552b6b03f014851c37c033f87022aede9903"
+    },
+    "experiments/native-basalt-gnu-front-witness/run.py": {
+      "bytes": 8855,
+      "sha256": "66703f4afb6c6b31ed30f6db690344beeca73f75dda9088234386c3da1e47ebf"
+    },
+    "experiments/native-basalt-gnu-front-witness/execution_plan.py": {
+      "bytes": 4447,
+      "sha256": "c255c2b5af9d6e2234b822664bb11715f6cee66a15638e3bd337a7a6d2014871"
+    },
+    "experiments/native-basalt-gnu-front-witness/README.md": {
+      "bytes": 8228,
+      "sha256": "adbdc152f88551170bd0653bad3396e8d77d4e2e7c528a6186caf63addb6bc49"
+    },
+    "experiments/native-basalt-gnu-front-witness/source-plan-v4.json": {
+      "bytes": 471712,
+      "sha256": "3c13229b7e0891a5a6a3c52376b2cf9b92ab967bedb10f4991cfca3d2caeaa14"
+    },
+    "experiments/native-basalt-gnu-front-witness/execution-plan-v2.json": {
+      "bytes": 8656,
+      "sha256": "1e51b83315d6b3cc704cf5827eede6d86b24f823d4c584e32f1c588cff636157"
+    }
+  }
+}
