@@ -1,0 +1,22 @@
+{
+  "HEAD": "760b2cf63e0b95c8d5cdcf33fac7080c7e39eb9d",
+  "source_leaves_verified": 36,
+  "source_or_TU_pin_mismatches": [],
+  "actual_TUs": 22,
+  "unique_TUs": 22,
+  "original_math_TUs": 14,
+  "all_original_math_in_planned_TUs": true,
+  "authored_controls_defined_unrun": 17,
+  "stage_authored_count": 17,
+  "plan_sha256": {
+    "plan.json": "f3fa55029368a713337d92d571bab380a8824da5961853ee1676e5741e7c11bb",
+    "dependency-plan.json": "cd367f4cbe8d0a47eb3e40951832474e877c62f8748ec3eee7bcff768ef15a37",
+    "host-build-plan.json": "2b0a9e70b5c4ef5a919552ce02d7aee46c8d3720459e6d68cc3cd4d16be1d858",
+    "case-preparation-plan.json": "1a205138fbfeb06452ca73ee3fa2b2891de63cab324f6edd271d7b57fcffad9f",
+    "case-run-plan.json": "d4f0477646bbacbcc7738483f275f6f93dbafb3d654689a85d47786dcea3ec94"
+  },
+  "stage_parent_references_match": true,
+  "actual_compiler_keepdepfile": true,
+  "compiler_tests_decoders_estimators_executed": false,
+  "source_recovery_note": "Durable clean760b2cf6 already contained the requested amendments when a repeated patch was attempted; no duplicate source edit was made. Git and saved source plans are authoritative."
+}
