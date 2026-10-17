@@ -1,0 +1,12 @@
+{
+  "schema": "walkthu-Level2-authored-controls-tool-observation/v1",
+  "actual_tool_exit": 0,
+  "actual_tool_wall_s": 0.640599863,
+  "checked_terminal_s": 0.5569094110105652,
+  "source_commit": "3ef60a63",
+  "test_methods": 6,
+  "AST_files": 14,
+  "scope": "pure authored parsers and AST only; no guest, SDK, native, models, artifacts, real Level1 proof or journal",
+  "CPU1_released": true,
+  "publication_during_followup_source_only": true
+}

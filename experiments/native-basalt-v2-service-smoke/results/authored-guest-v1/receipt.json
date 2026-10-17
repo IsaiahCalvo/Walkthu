@@ -1,0 +1,87 @@
+{
+  "schema": "walkthu-Level2-authored-controls-actual/v1",
+  "status": "passed",
+  "plan_sha256": "c6700e2d3af89c227d84788ce769b29eb52e86f7b94ae1b4eb83cf46ded1684d",
+  "source_commit": "3ef60a63",
+  "output": "/tmp/walkthu-v2-service-guest-controls-d40e88f71a0746b0b1a729fe80814d6d",
+  "source_pre_held": true,
+  "source_post_held": true,
+  "samples": [
+    {
+      "elapsed_s": 0.10252935800235718,
+      "conservative_bytes": 11074547712,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539619328,
+        "/workspace": 1096114176
+      }
+    },
+    {
+      "elapsed_s": 0.5542073410179,
+      "conservative_bytes": 11075923968,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539615232,
+        "/workspace": 1096114176
+      }
+    },
+    {
+      "elapsed_s": 0.5554312050226144,
+      "conservative_bytes": 11075923968,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539615232,
+        "/workspace": 1096114176
+      }
+    }
+  ],
+  "runtime_or_builder_or_SDK_or_genuine_Level1_execution": false,
+  "helper_controls_expected": 6,
+  "AST_checks": [
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/build.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/bind_guest.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/collector.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/journal_audit.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/prepare_guest.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/prepare_publication.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/publish.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/run_guest.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/run_publisher.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/service_parser.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/guest/test_controls.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/level1.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/prepare.py",
+    "/workspace/scratch/indoor-final-gate-v12/experiments/native-basalt-v2-service-smoke/test_level1.py"
+  ],
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_controls"
+  ],
+  "actual_exit": 0,
+  "group_absent": true,
+  "python": {
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "realpath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "dynamic_DSO_closure": "UNKNOWN/not-qualified"
+  },
+  "child_pid": 459146,
+  "test_wall_s": 0.3961066580086481,
+  "elapsed_before_receipt_s": 0.5554376200016122
+}

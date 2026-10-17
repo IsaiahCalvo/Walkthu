@@ -1,0 +1,11 @@
+test_changed_count_or_scope_refused (test_controls.ParserControls.test_changed_count_or_scope_refused) ... ok
+test_duplicate_and_nonfinite_private_JSON_refused (test_controls.ParserControls.test_duplicate_and_nonfinite_private_JSON_refused) ... ok
+test_duplicate_terminal_or_field_refused (test_controls.ParserControls.test_duplicate_terminal_or_field_refused) ... ok
+test_exact_marker_parser_not_a_runtime_proof (test_controls.ParserControls.test_exact_marker_parser_not_a_runtime_proof) ... ok
+test_foreign_Level1_digest_refused (test_controls.ParserControls.test_foreign_Level1_digest_refused) ... ok
+test_source_clock_remains_canonical_int64 (test_controls.ParserControls.test_source_clock_remains_canonical_int64) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
