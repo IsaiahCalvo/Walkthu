@@ -74,7 +74,7 @@ plan = {'schema': 'provided-streaming320-real185-owned-plan/v1',
         'same_raw_pixel_and_feature_comparison_with_prior_frontend185_required': True,
         'actual_bootstrap_solver_call_counter_or_per_frame_timing_available': False,
         'complete_OS_stdlib_DSO_attestation': None,
-        'anticipated_minor_reserve_bytes': 3489660928,
+        'anticipated_minor_reserve_bytes': 268435456,
         'commands': [
             {'label': 'entrySyntax7', 'cap_s': 15, 'argv': [python, '-B', str(R / 'syntax.py'), '{OUT}']},
             {'label': 'prerequisites12', 'cap_s': 15, 'argv': [python, '-B', str(R / 'commands.py'), 'admission', '{OUT}']},
