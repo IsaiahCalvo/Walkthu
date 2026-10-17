@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """MIT. Metadata/source-only NEW candidate binding after separately admitted base preparation."""
-import argparse,hashlib,json,uuid
+import argparse,hashlib,json,math,uuid
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 
@@ -11,6 +11,15 @@ def read_json(path,expected):
 def pin(path):
     p=Path(path).absolute();raw=p.read_bytes()
     return {'path':str(p),'realpath':str(p.resolve(strict=True)),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+def complete_API_budget(summary,tool):
+    reported=summary['actual_Bash_time_p_s']
+    if type(reported)not in (int,float)or not math.isfinite(reported)or not 0<=reported<360:
+        raise ValueError('actual-complete-Bash-API-budget-required')
+    return {'complete_Bash_reported_seconds':reported,'reported_resolution_seconds':.01,
+        'scope':'Bash time -p around the entire observer invocation, including startup/postchecks/publication; reported to hundredths.',
+        'legacy_partial_observer_interval_seconds':tool.get('actual_whole_s'),
+        'legacy_partial_scope':'After-import observer prelaunch through child wait only; diagnostic, not budget admission.'}
+
 def join_tested_sources(plan,tested):
     prefix=str(Path(plan['source_root']).absolute())+'/'
     selected=[p for p in plan['inputs']if p['path'].startswith(prefix)and Path(p['path']).suffix in ('.kt','.java')]
@@ -37,8 +46,9 @@ def main():
     summary=read_json(evidence/'summary.json',publication['files']['summary.json']['sha256'])
     tool=read_json(evidence/'caller-tool-observation.json',publication['files']['caller-tool-observation.json']['sha256'])
     receipt=read_json(evidence/'receipt.json',publication['files']['receipt.json']['sha256'])
+    timing=complete_API_budget(summary,tool)
     if (summary['actual_tool_exit']!=0 or summary['actual_API_scenarios']!=2 or tool['actual_runner_exit']!=0
-        or tool['status']!='passed'or not 0<tool['actual_whole_s']<360 or tool['source_pre_post_held']is not True
+        or tool['status']!='passed'or tool['source_pre_post_held']is not True
         or receipt['status']!='passed'or receipt['source_final_held']is not True or receipt['remaining_owned']!=[]
         or not all(receipt['group_absence'].values())or not all(v==0 for v in tool['resources_after']['events'].values())):
         raise ValueError('actual-cached-API-source-evidence-required-no-runtime-inference')
@@ -53,7 +63,7 @@ def main():
         status='UNRELEASED-new-source-binding-requires-root-source-audit-and-build-lease',
         output_root='/workspace/scratch/native-basalt-android-smoke-external/model-directory-'+uuid.uuid4().hex,
         candidate_builder=builder,candidate_root=str(HERE),proposed_bounds=derivation['candidate_bounds'],
-        actual_cached_API_publication_sha256=a.API_publication_sha256,actual_tested_selected_production_sources_sha256=joined,Android_execution=False)
+        actual_cached_API_publication_sha256=a.API_publication_sha256,actual_cached_API_timing=timing,actual_tested_selected_production_sources_sha256=joined,Android_execution=False)
     plan['inputs']+=own+pins+[pin(a.base_plan),pin(evidence/'publication.json')]
     plan['inputs']=list({p['path']:p for p in plan['inputs']}.values())
     with Path(a.output).open('x')as out:out.write(json.dumps(plan,indent=2,sort_keys=True)+'\n')

@@ -20,6 +20,7 @@ def main():
     if hashlib.sha256(raw).hexdigest()!=a.expected_plan_sha256:raise ValueError('exact-control-plan-required')
     plan=json.loads(raw)
     if plan['schema']!='walkthu-NEW-smoke-candidate-source-controls/v1':raise ValueError('control-plan-schema')
+    if plan.get('selected_method')!='Controls.test_complete_Bash_budget_overrides_short_partial'or plan.get('authored_methods')!=1:raise ValueError('only-new-targeted-budget-control')
     if plan['bounds']!={'whole_s':20,'address_space_bytes':128*MIB,'other_forecast_bytes':256*MIB,'output_bytes':MIB,'workspace_floor_bytes':128*MIB,'tmp_floor_bytes':512*MIB}:
         raise ValueError('exact-control-bounds')
     if {Path(p).name for p in plan['inputs']}!=NAMES or len(plan['inputs'])!=len(NAMES):raise ValueError('exact-source-closure')
@@ -57,22 +58,22 @@ def main():
     def stop(signum,_frame):raise TimeoutError('external-signal:'+str(signum))
     signal.signal(signal.SIGTERM,stop)
     try:
-        sys.path.insert(0,str(HERE));sys.argv=[str(HERE/'controls.py')]
+        sys.path.insert(0,str(HERE));sys.argv=[str(HERE/'controls.py'),plan['selected_method']]
         with contextlib.redirect_stdout(capture),contextlib.redirect_stderr(capture):
             try:runpy.run_path(str(HERE/'controls.py'),run_name='__main__')
             except SystemExit as exc:code=0 if exc.code in (None,0)else int(exc.code)
         guard()
     except BaseException as exc:error=type(exc).__name__+': '+str(exc)[:300]
     post=sources();after=guard();elapsed=time.monotonic()-started
-    result={'schema':'walkthu-NEW-smoke-six-source-controls-result/v1','status':'passed'if code==0 and error is None and pre==post else'failed',
-        'actual_control_exit':code,'error':error,'identity':identity,'actual_checked_whole_s_lower_bound':elapsed,
+    result={'schema':'walkthu-NEW-smoke-targeted-budget-control-result/v1','status':'passed'if code==0 and error is None and pre==post else'failed',
+        'actual_control_exit':code,'error':error,'identity':identity,'actual_checked_control_body_s_lower_bound':elapsed,'observer_clock_scope':'Inside main after imports; excludes startup and remaining result writes/source checks/stdout. Complete outer Bash duration and exit required.',
         'whole_cap_s':20,'source_pre_sha256':pre,'source_post_sha256':post,'source_pre_post_held':pre==post,
         'plan_pre_post_bytes_held':Path(a.plan).read_bytes()==raw,'events_before':baseline['events'],'resources_before':baseline,'resources_after':after,
-        'authored_methods':6,'control_output':capture.getvalue(),'external_actual_exit_duration_and_group_absence_required':True,
+        'authored_methods':1,'selected_method':plan['selected_method'],'control_output':capture.getvalue(),'external_actual_exit_duration_and_group_absence_required':True,
         'SDK_or_AVD_or_compiler_or_preparer_or_guest_executed':False}
     if len(result['control_output'].encode())>MIB//2:raise RuntimeError('control-text-cap')
     destination=out/'receipt.json';destination.write_text(json.dumps(result,indent=2,sort_keys=True)+'\n');sources();guard()
-    print(json.dumps({'status':result['status'],'receipt':str(destination),'receipt_sha256':hashlib.sha256(destination.read_bytes()).hexdigest(),'identity':identity,'actual_whole_s_lower_bound':time.monotonic()-started}),flush=True)
+    print(json.dumps({'status':result['status'],'receipt':str(destination),'receipt_sha256':hashlib.sha256(destination.read_bytes()).hexdigest(),'identity':identity,'control_body_s_lower_bound':time.monotonic()-started}),flush=True)
     sources();guard() # Includes receipt and final stdout in the actual exit decision.
     return 0 if result['status']=='passed'else 1
 if __name__=='__main__':raise SystemExit(main())

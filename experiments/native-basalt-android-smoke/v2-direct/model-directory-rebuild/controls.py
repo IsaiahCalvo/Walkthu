@@ -2,7 +2,7 @@
 """Source/guard controls only. UNRUN; never executes a compiler or SDK tool."""
 import ast,difflib,hashlib,json,unittest
 from pathlib import Path
-from bind_candidate import join_tested_sources
+from bind_candidate import join_tested_sources,complete_API_budget
 from build_guards import child_environment,temporary_argv,finish_observed,JAVA_ENV_FLAGS
 HERE=Path(__file__).resolve().parent
 class Controls(unittest.TestCase):
@@ -48,4 +48,14 @@ class Controls(unittest.TestCase):
         with self.assertRaises(ValueError):join_tested_sources(plan,tested)
         tested.pop(items[-1]['path'])
         with self.assertRaises(ValueError):join_tested_sources(plan,tested)
+    def test_complete_Bash_budget_overrides_short_partial(self):
+        partial={'actual_whole_s':1.0}
+        actual=complete_API_budget({'actual_Bash_time_p_s':199.86},partial)
+        self.assertEqual(actual['complete_Bash_reported_seconds'],199.86)
+        self.assertEqual(actual['reported_resolution_seconds'],.01)
+        self.assertEqual(actual['legacy_partial_observer_interval_seconds'],1.)
+        for late_or_unknown in (360.,360.25,-.01,float('nan'),float('inf'),True,'199.86',None):
+            with self.assertRaises(ValueError):complete_API_budget({'actual_Bash_time_p_s':late_or_unknown},partial)
+        self.assertEqual(complete_API_budget({'actual_Bash_time_p_s':0},partial)['complete_Bash_reported_seconds'],0)
+        self.assertEqual(complete_API_budget({'actual_Bash_time_p_s':359.99},partial)['complete_Bash_reported_seconds'],359.99)
 if __name__=='__main__':unittest.main()
