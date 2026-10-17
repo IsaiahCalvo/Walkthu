@@ -1,0 +1,53 @@
+{
+  "schema": "walkthu-independent-GNU-front-witness-source-review/v1",
+  "status": "STABLE_REUSE_RECIPE_REVIEW_ONLY_FINAL_OWNER_ADAPTER_PENDING",
+  "reviewed_commit": "23d24aae035ad3273233ef987635d6720da693d1",
+  "historical_snapshot_only": true,
+  "checks": [
+    "Actual pinned original Ninja22-object link edge independently matches proposed compiler-index order; reused core positions1..19.",
+    "Actual saved link flags are O1/DNDEBUG/no-undefined/pthread/ldl, matching planned GNU executable link.",
+    "19 GNU cohort requires successful saved GNU build/dependency evidence, actual linked object identity and per-TU source/header/depfile/ordered argv metadata. Any core legacy wrapper-header dependency is rejected.",
+    "Three fresh GNU TUs preserve old literal compiler operands/options with explicit additional v2 include roots and source/output substitutions; no JNI/NDK/WASM objects are reused.",
+    "New preflight/actual compiler depfile sets, current source/object/header/tool/link identities and full22 link closure are declared mandatory future guards. Current-input preparation explicitly is not build admission.",
+    "Included canonical v2 consumer hashes sealed model/gray/derivation files, separates original diagnostics from protocol stdout and preserves actual create/creation/submit/pump/close call sequence.",
+    "601 independent raw proof cursor vs sticky retired policy must remain separate; README forbids policy recreation/reinvocation and false full601 retirement after early policy loss. Final implementation pending."
+  ],
+  "findings": [],
+  "recommendation": "Carry actual Ninja edge/options equality into final executable admission. Current equality confirmed; owner is adding explicit guard in next source delta.",
+  "pending": [
+    "Bounded executable owner with actual exit/final source/resource/publication/cleanup checks.",
+    "Independent creation/context/model/current frame and actual consumed joins in new saved601 adapter; exact full601 calls/raw retirement and causal prefix comparisons.",
+    "Current tool/object/header/link body identities are not established by source review."
+  ],
+  "limits": [
+    "No project imports, tests, compiler, SDK/estimator execution, large body hashes, raw sensor/reference/pose reads.",
+    "No future GNU build, replay, strict/geometry/model-AND positive or carry/heading/native/physical promotion acknowledged.",
+    "Pinned old executables f932/bbaec are executables, not reusable shared libraries. Historical failed v2 whole137/190/zombie/RSSUNKNOWN evidence is unchanged."
+  ],
+  "source_pins": {
+    "experiments/native-basalt-gnu-front-witness/reuse.py": {
+      "bytes": 8168,
+      "sha256": "bdda450b2e732cf15b1f21ce4533341beab27d8177d095dff4ef86afe4d194d0"
+    },
+    "experiments/native-basalt-gnu-front-witness/plan.py": {
+      "bytes": 9158,
+      "sha256": "2e0df5bce6c2d5d0b872c96dcb43c13c33a8aebf559b78caa10d1fd30d75ba06"
+    },
+    "experiments/native-basalt-gnu-front-witness/consumer.cpp": {
+      "bytes": 311,
+      "sha256": "f4ef9bae9d32fd3b5710d201d8445e4856ba2badbf1a5d8a0ea3b3db9e37de6a"
+    },
+    "experiments/native-basalt-gnu-front-witness/test_reuse.py": {
+      "bytes": 5834,
+      "sha256": "4f7f575440c2d539eaa3bd8814300afe7bc3327b34adc536a0aa45023e753b77"
+    },
+    "experiments/native-basalt-gnu-front-witness/README.md": {
+      "bytes": 6130,
+      "sha256": "d1e4ea5e973aa1e2f995a86dfbab5825232014ec129aee3bad3d995175a842e3"
+    },
+    "experiments/native-basalt-gnu-front-witness/source-plan-v2.json": {
+      "bytes": 465947,
+      "sha256": "2eb5cbf0a41513f221e477b350be8a5781d380af5aaeb47f70643b2d19b2f92f"
+    }
+  }
+}
