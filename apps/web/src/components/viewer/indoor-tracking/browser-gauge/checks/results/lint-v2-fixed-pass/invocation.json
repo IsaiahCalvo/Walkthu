@@ -1,0 +1,9 @@
+{
+  "externalDirectory": "/tmp/browser-gauge-lint-controls-v2-fixed",
+  "toolSession": 13168,
+  "terminalChunk": "9db2d7",
+  "toolExit": 0,
+  "bashRealSeconds": 13.56,
+  "supervisorAbsentPostcheck": true,
+  "evidenceLimit": "Authored controls and actual local ESLint only; no genuine emitted Next Worker/browser/device qualification. Combined RSS supervisor+owned Node group sampled; external Bash/timeout identity UNKNOWN. Pre/post source held, OOM counters unchanged, known executable process groups empty. Full verify/types/build pending parent integration."
+}

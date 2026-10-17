@@ -1,0 +1,9 @@
+{
+  "externalDirectory": "/tmp/browser-gauge-runtime-controls-v5-external-vendor",
+  "toolSession": 86381,
+  "terminalChunk": "3f96ce",
+  "toolExit": 0,
+  "bashRealSeconds": 2.21,
+  "supervisorAbsentPostcheck": true,
+  "evidenceLimit": "Authored controls and actual local ESLint only; no genuine emitted Next Worker/browser/device qualification. Combined RSS supervisor+owned Node group sampled; external Bash/timeout identity UNKNOWN. Pre/post source held, OOM counters unchanged, known executable process groups empty. Full verify/types/build pending parent integration."
+}

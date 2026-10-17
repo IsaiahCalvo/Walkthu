@@ -1,0 +1,9 @@
+{
+  "externalDirectory": "/tmp/browser-gauge-vitest-controls-v4-presentation",
+  "toolSession": 5042,
+  "terminalChunk": "c60fb0",
+  "toolExit": 0,
+  "bashRealSeconds": 22.71,
+  "supervisorAbsentPostcheck": true,
+  "evidenceLimit": "Authored controls and actual local ESLint only; no genuine emitted Next Worker/browser/device qualification. Combined RSS supervisor+owned Node group sampled; external Bash/timeout identity UNKNOWN. Pre/post source held, OOM counters unchanged, known executable process groups empty. Full verify/types/build pending parent integration."
+}

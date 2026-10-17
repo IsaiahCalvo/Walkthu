@@ -12,7 +12,7 @@ export function createBrowserGaugeController(options: BrowserGaugeOptions): Brow
   const heldOwner = JSON.stringify(options.owner), schedule = options.schedule ?? setTimeout, cancel = options.cancel ?? clearTimeout;
   let worker: BrowserGaugeWorker | null = null, source: CameraObservationSource | null = null;
   let pending: { id: string; op: string; revision: number } | null = null, timer: ReturnType<typeof setTimeout> | null = null;
-  let closed = false, serial = 0, generation = 0, controlRevision = 0, latestCallback = -1, latestReceipt = -1, deliveredCallback = -1, deliveredReceipt = -1;
+  let closed = false, serial = 0, generation = 0, controlRevision = 0, latestReceipt = -1, deliveredCallback = -1, deliveredReceipt = -1;
   let lastNow: number | null = null;
   let level: string | null = null, sentLevel: string | null | undefined, resetPending = false;
   let view: BrowserGaugeState = { state: "off", reason: "camera-not-started", canConfirmCurrent: false, currentSource: null,
@@ -86,7 +86,7 @@ export function createBrowserGaugeController(options: BrowserGaugeOptions): Brow
       if (source) withdraw("browser-camera-source-replaced");
       try {
         worker = options.createWorker?.() ?? new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-        source = next; latestCallback = -1; latestReceipt = -1; sentLevel = undefined;
+        source = next; latestReceipt = -1; sentLevel = undefined;
         const capturedWorker = worker, capturedSource = source, capturedGeneration = ++generation;
         const active = () => !closed && worker === capturedWorker && source === capturedSource && generation === capturedGeneration;
         worker.onmessage = event => { if (active()) received(event.data); };
@@ -101,7 +101,7 @@ export function createBrowserGaugeController(options: BrowserGaugeOptions): Brow
     deliver(frame, observations) {
       if (!current()) { withdraw("browser-camera-owner-changed"); return; }
       if (!source || frame.epoch !== source.epoch || frame.frameId !== source.frameId || frame.imageTransformId !== source.imageTransformId) { withdraw("browser-camera-source-conflict"); return; }
-      latestCallback = frame.callbackSequence; latestReceipt = frame.receiptClock.value;
+      latestReceipt = frame.receiptClock.value;
       publish({ canConfirmCurrent: false, currentSource: null, point: null });
       if (pending) { publish({ droppedWhileBusy: view.droppedWhileBusy + 1 }); return; }
       const at = now(); if (at === null) return;
@@ -123,7 +123,7 @@ export function createBrowserGaugeController(options: BrowserGaugeOptions): Brow
     sourceLost: withdraw,
     invalidateCurrent(reason) {
       controlRevision++;
-      latestCallback = -1; latestReceipt = -1;
+      latestReceipt = -1;
       publish({ state: "waiting", reason, canConfirmCurrent: false, currentSource: null, point: null });
     },
     snapshot() {

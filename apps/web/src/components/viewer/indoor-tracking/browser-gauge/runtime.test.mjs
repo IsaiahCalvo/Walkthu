@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createBrowserGaugeRuntime, BROWSER_GAUGE_PROTOCOL } from './runtime.mjs';
+import { BROWSER_GAUGE_LICENSE_NOTICES, installBrowserGaugeLicenseNotices } from './license-notices.mjs';
 import { BROWSER_KERNEL_SHA256 } from './processing-id.mjs';
 const owner = Object.freeze({ ownerId:'authored',walkthroughId:'walk',sessionId:'s',ownerEpoch:'owner-1' });
 const source = Object.freeze({protocol:'walkthu-browser-camera-source/v1',epoch:'browser-e',frameId:'browser-image',imageTransformId:'authored-letterbox',
@@ -35,13 +36,15 @@ function frame(n,coordinates=[]){
 const page=(x,y)=>({documentId:'doc',assetId:'revision-1',pageIndex:0,width:1000,height:1000,xPct:x,yPct:y});
 function primed(){const f=fixture();f.send('level',{level:'ground'});f.send('frame',frame(0));f.send('frame',frame(1,points(I,[0,0,0])));const seed=f.send('frame',frame(2,points(R,[.7,.04,.03])));assert.equal(seed.tracking?.phase,'provisional-seed',JSON.stringify({reason:seed.reason,phase:seed.tracking?.phase}));return f;}
 
-test('isolated kernel source graph is exact inverse with only truthful browser provenance changes',()=>{
+test('isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases',()=>{
  const manifest=JSON.parse(readFileSync(new URL('./kernel/sources.json',import.meta.url)));
- for(const row of manifest.rows){let body=readFileSync(new URL('./kernel/'+row.source,import.meta.url),'utf8');
+ for(const row of manifest.rows){let body=readFileSync(new URL(row.storage==='repository-vendor'?'../../../../../../../'+row.repositoryPath:'./kernel/'+row.source,import.meta.url),'utf8');
   assert.equal(createHash('sha256').update(body).digest('hex'),row.derivedSha256);
   for(const[a,b]of row.replacements)body=body.replace(b,a);
   assert.equal(createHash('sha256').update(body).digest('hex'),row.originalSha256);}
- assert.equal(manifest.rows.filter(r=>r.replacements.length).length,1);assert.equal(manifest.numericalChanges,false);
+ assert.deepEqual(manifest.rows.filter(r=>r.storage==='repository-vendor').map(r=>r.source),['ordinal-monocular-vo/vendor/jsfeat-linalg.cjs','visual-features/vendor/jsfeat-selected.cjs']);
+ assert.equal(manifest.rows.filter(r=>r.replacements.length).length,5);assert.equal(manifest.numericalChanges,false);
+ for(const row of manifest.rows)for(const[before,after]of row.replacements)assert.ok(row.source==='ordinal-monocular-streaming-bootstrap/frame-owner.mjs'||before.includes('vendor/')&&after.includes('/experiments/')&&after.endsWith(".cjs'"),'only exact vendor import aliases or browser owner provenance may differ');
 });
 test('browser source cannot use Go protocol, Expo receipt or a mismatched independently held model',()=>{
  for(const change of [{source:{...source,receiptClockId:'expo-js-performance'}},{model:{...model,width:160,height:120}}]){
@@ -85,4 +88,14 @@ test('foreign feature stream, frame grid, raw buffer and owner are rejected befo
  for(const mutate of[v=>v.observations.streamId='other',v=>v.observations.provenance.width=160,v=>v.frame.data=new Uint8Array(1)]){
   const f=fixture(),v=frame(0);mutate(v);assert.equal(f.send('frame',v).kind,'withdrawn');}
  const f=fixture();assert.equal(f.send('level',{owner:{...owner,ownerEpoch:'foreign'},level:'ground'}).kind,'withdrawn');
+});
+
+test('Worker distribution notice installation retains every complete source license verbatim',()=>{
+ const scope={};installBrowserGaugeLicenseNotices(scope);assert.equal(scope.walkthuBrowserGaugeLicenseNotices,BROWSER_GAUGE_LICENSE_NOTICES);
+ assert.ok(Object.isFrozen(BROWSER_GAUGE_LICENSE_NOTICES));assert.ok(BROWSER_GAUGE_LICENSE_NOTICES.length>=5);
+ for(const notice of BROWSER_GAUGE_LICENSE_NOTICES){assert.equal(createHash('sha256').update(notice.text).digest('hex'),notice.sha256);
+  for(const path of notice.sources)assert.equal(readFileSync(new URL(path,import.meta.url),'utf8'),notice.text);}
+ const descriptor=Object.getOwnPropertyDescriptor(scope,'walkthuBrowserGaugeLicenseNotices');
+ assert.equal(descriptor.writable,false);assert.equal(descriptor.configurable,false);
+ assert.throws(()=>{scope.walkthuBrowserGaugeLicenseNotices=[];});
 });

@@ -1,0 +1,37 @@
+✔ isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases (11.011659ms)
+✔ browser source cannot use Go protocol, Expo receipt or a mismatched independently held model (8.195846ms)
+✔ real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets (440.132491ms)
+✔ three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses (507.929959ms)
+✔ original source read ordinals and exact skipped counts survive dropped worker deliveries (1.285261ms)
+✔ an annotation on another page cannot silently reuse an old current ticket or register a different page (200.37664ms)
+✔ unknown/lost current source withdraws usable confirmation and never adds a future seed to an earlier I-am-here (200.81026ms)
+✔ foreign feature stream, frame grid, raw buffer and owner are rejected before new authority (1.860427ms)
+✖ Worker distribution notice installation retains every complete source license verbatim (4.92963ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1665.206859
+
+✖ failing tests:
+
+test at apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:93:1
+✖ Worker distribution notice installation retains every complete source license verbatim (4.92963ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:98:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

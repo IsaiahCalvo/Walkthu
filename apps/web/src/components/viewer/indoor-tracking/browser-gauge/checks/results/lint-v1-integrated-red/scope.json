@@ -1,0 +1,6 @@
+{
+  "origin": "Independent actual integrated main lint before this source fix",
+  "rootHead": "2c4c0dc3ab0413b4e13256e4ecaff86ac6419264",
+  "actualResult": "6errors/64warnings; source held. Two original vendor array constructors, one synchronous effect setter, three render ref reads. Full evidence retained without edits.",
+  "fixPolicy": "Reuse original exact repository vendor bytes with declared import inverses; event/poll-owned scoped React presentation, no rule waiver or mathematical change."
+}

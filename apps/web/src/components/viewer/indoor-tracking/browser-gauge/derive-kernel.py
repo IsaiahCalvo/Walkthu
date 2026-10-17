@@ -1,35 +1,71 @@
 # SPDX-License-Identifier: MIT
-"""Copy exact local geometry; only provenance literals differ in the browser owner."""
+"""Derive a frozen geometry graph; only protocol/receipt/import paths differ."""
 from pathlib import Path
-import hashlib,json,re
-ROOT=Path('/workspace/scratch/indoor-runtime/experiments')
+import hashlib,json,os,re,subprocess
 HERE=Path(__file__).resolve().parent
-replacements={
- 'ordinal-monocular-streaming-bootstrap/frame-owner.mjs':[
-  ["'walkthu-go-monocular-ordinal/v1'", "'walkthu-browser-monocular-ordinal/v1'"],
-  ["'expo-js-performance'", "'browser-performance-receipt'"]],
-}
+REPOSITORY=HERE.parents[6]
+BASE='41b2fdafe35390f5207e0542fb2627df4419e9a6'
+EXTERNAL={'ordinal-monocular-vo/vendor/jsfeat-linalg.cjs','visual-features/vendor/jsfeat-selected.cjs'}
+PROVENANCE={'ordinal-monocular-streaming-bootstrap/frame-owner.mjs':[
+ ["'walkthu-go-monocular-ordinal/v1'", "'walkthu-browser-monocular-ordinal/v1'"],
+ ["'expo-js-performance'", "'browser-performance-receipt'"]]}
+def original(relative):
+ return subprocess.run(['git','-C',str(REPOSITORY),'show',f'{BASE}:experiments/{relative}'],check=True,stdout=subprocess.PIPE).stdout
 def sha(body):return hashlib.sha256(body).hexdigest()
 seen=set();rows=[]
-def copy(path):
- path=path.resolve()
- if path in seen:return
- seen.add(path)
- relative=path.relative_to(ROOT);source=path.read_bytes();body=source.decode()
- for before,after in replacements.get(str(relative),[]):
+def copy(relative):
+ relative=str(Path(relative))
+ if relative in seen:return
+ seen.add(relative)
+ source=original(relative)
+ destination=HERE/'kernel'/relative
+ directory=str(Path(relative).parent)
+ names=subprocess.run(['git','-C',str(REPOSITORY),'ls-tree','--name-only',f'{BASE}:experiments/{directory}'],check=True,stdout=subprocess.PIPE,text=True).stdout.splitlines()
+ for name in names:
+  if 'LICENSE' in name or 'NOTICE' in name:
+   destination.parent.mkdir(parents=True,exist_ok=True)
+   (destination.parent/name).write_bytes(original(str(Path(directory)/name)))
+ if relative in EXTERNAL:
+  external=REPOSITORY/'experiments'/relative
+  assert external.read_bytes()==source,('external vendor differs from frozen base',relative)
+  rows.append({'source':relative,'storage':'repository-vendor','repositoryPath':'experiments/'+relative,'originalSha256':sha(source),'derivedSha256':sha(source),'replacements':[],'exactInverse':True})
+  copied=HERE/'kernel'/relative
+  if copied.exists():copied.unlink()
+  return
+ body=source.decode();replacements=list(PROVENANCE.get(relative,[]));imports=[]
+ destination=HERE/'kernel'/relative
+ for imported in re.findall(r"(?:from\s*|import\s*)['\"]([^'\"]+)['\"]",body):
+  if not imported.startswith('.'):continue
+  target=os.path.normpath(str(Path(relative).parent/imported));imports.append(target)
+  if target in EXTERNAL:
+   replacement=os.path.relpath(REPOSITORY/'experiments'/target,destination.parent)
+   replacements.append(["'"+imported+"'","'"+replacement+"'"])
+ for before,after in replacements:
   assert body.count(before)==1,(relative,before)
   body=body.replace(before,after)
- destination=HERE/'kernel'/relative;destination.parent.mkdir(parents=True,exist_ok=True);destination.write_text(body)
+ destination.parent.mkdir(parents=True,exist_ok=True);destination.write_text(body)
  restored=body
- for before,after in replacements.get(str(relative),[]):restored=restored.replace(after,before)
+ for before,after in replacements:restored=restored.replace(after,before)
  assert restored.encode()==source
- rows.append({'source':str(relative),'originalSha256':sha(source),'derivedSha256':sha(body.encode()),'replacements':replacements.get(str(relative),[]),'exactInverse':True})
- for license in [*path.parent.glob('*LICENSE*'),*path.parent.glob('*NOTICE*')]:
-  target=destination.parent/license.name;target.write_bytes(license.read_bytes())
- for imported in re.findall(r"(?:from\s*|import\s*)['\"]([^'\"]+)['\"]",body):
-  if imported.startswith('.'):copy(path.parent/imported)
-copy(ROOT/'ordinal-monocular-plan-session/session.mjs')
-(HERE/'kernel/sources.json').write_text(json.dumps({'schema':'walkthu-browser-kernel-exact-provenance-derivation/v1','baseCommit':'41b2fdafe35390f5207e0542fb2627df4419e9a6','numericalChanges':False,'hashScope':'Derived geometry kernel modules only; does not hash or attest browser camera capture, frontend, adapter, host controller or Worker runtime wrapper. Full runtime/source guards are separate.','rows':sorted(rows,key=lambda r:r['source'])},indent=2)+'\n')
+ rows.append({'source':relative,'storage':'derived-kernel','originalSha256':sha(source),'derivedSha256':sha(body.encode()),'replacements':replacements,'exactInverse':True})
+ for imported in imports:copy(imported)
+copy('ordinal-monocular-plan-session/session.mjs')
+manifest={'schema':'walkthu-browser-kernel-exact-provenance-import-derivation/v2','baseCommit':BASE,'numericalChanges':False,
+ 'hashScope':'Derived geometry kernel modules and exact external repository vendor bodies only; does not hash or attest browser camera capture, frontend, adapter, host controller or Worker runtime wrapper. Full runtime/source guards are separate.',
+ 'importPolicy':'Original repository JSfeat vendor files are reused byte-for-byte through explicit relative graph aliases. Only import specifiers and browser owner provenance literals differ from frozen originals.',
+ 'rows':sorted(rows,key=lambda r:r['source'])}
+(HERE/'kernel/sources.json').write_text(json.dumps(manifest,indent=2)+'\n')
 identity=sha((HERE/'kernel/sources.json').read_bytes())
 (HERE/'processing-id.mjs').write_text('// SPDX-License-Identifier: MIT\nexport const BROWSER_KERNEL_SHA256 = '+json.dumps(identity)+';\n')
-print(json.dumps({'modules':len(rows),'allExactInverse':True,'numericalExecution':False}))
+print(json.dumps({'modules':len(rows),'externalVendorBodies':len(EXTERNAL),'allExactInverse':True,'numericalExecution':False}))
+
+# Retained files alone are not distributed by Next. Materialize complete notice
+# strings referenced by the Worker entry, so minification cannot drop the texts.
+notices={}
+for file in sorted((HERE/'kernel').rglob('*')):
+ if file.is_file() and ('LICENSE' in file.name or 'NOTICE' in file.name):
+  body=file.read_bytes();digest=sha(body)
+  notice=notices.setdefault(digest,{'sha256':digest,'sources':[],'text':body.decode()})
+  notice['sources'].append(str(file.relative_to(HERE)))
+(HERE/'license-notices.mjs').write_text('// SPDX-License-Identifier: MIT\n// Generated complete distribution notices; no third-party source bytes changed.\nexport const BROWSER_GAUGE_LICENSE_NOTICES = Object.freeze('+json.dumps(list(notices.values()),ensure_ascii=True,indent=2)+'.map(value => Object.freeze({ ...value, sources: Object.freeze(value.sources) })));\nexport function installBrowserGaugeLicenseNotices(scope) {\n  Object.defineProperty(scope, "walkthuBrowserGaugeLicenseNotices", { value: BROWSER_GAUGE_LICENSE_NOTICES, enumerable: false, writable: false, configurable: false });\n}\n')
+print(json.dumps({'completeDistributedNotices':len(notices),'licenseExecution':False}))

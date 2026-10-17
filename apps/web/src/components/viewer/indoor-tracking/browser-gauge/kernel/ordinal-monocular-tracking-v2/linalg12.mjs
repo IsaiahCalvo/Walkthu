@@ -1,5 +1,5 @@
 /** Original MIT adapter; the unchanged selected JSfeat retains its own MIT notice. */
-import cv from '../ordinal-monocular-vo/vendor/jsfeat-linalg.cjs';
+import cv from '../../../../../../../../../experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs';
 import {validateThinSVD} from '../ordinal-monocular-vo-v2/linalg.mjs';
 export { transpose, mul, mat3, vec3, det3, inverse3, norm, dot, unit, median, angleDeg, normalizePoints } from '../ordinal-monocular-vo/linalg.mjs';
 

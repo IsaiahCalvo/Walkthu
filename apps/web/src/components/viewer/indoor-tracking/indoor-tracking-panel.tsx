@@ -26,6 +26,11 @@ const messages: Record<string, string> = {
   "tracking-paused": "Location tracking paused. Audio is independent.",
 };
 
+type BrowserGaugePresentation = {
+  ownerId: string; walkthroughId: string; state: BrowserGaugeState;
+  marker: { left: number; top: number } | null;
+};
+
 export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended, fixing, onFixingChange, physicalLevels, archiveScope }: {
   archiveScope?: ArchiveScope;
   physicalLevels?: PhysicalLevelControls;
@@ -55,7 +60,8 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const [motionRunning, setMotionRunning] = useState(false);
   const [observationsStarting, setObservationsStarting] = useState(false);
   const [featureSummary, setFeatureSummary] = useState<{ state: string; count: number } | null>(null);
-  const [browserGaugeState, setBrowserGaugeState] = useState<BrowserGaugeState | null>(null);
+  const [browserPresentation, setBrowserPresentation] = useState<BrowserGaugePresentation | null>(null);
+  const browserGaugeOwner = useRef<{ ownerId: string; walkthroughId: string } | null>(null);
   const browserGauge = useRef<BrowserGaugeController | null>(null);
   const [marker, setMarker] = useState<{ left: number; top: number } | null>(null);
   const direction = useRef<TranslationDirection | null>(null);
@@ -75,6 +81,12 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   useLayoutEffect(() => { receiving.current = { enabled, readOnly: archiveScope?.readOnly !== false, ownerId: archiveScope?.ownerId, walkthroughId: archiveScope?.walkthroughId }; }, [enabled, archiveScope?.readOnly, archiveScope?.ownerId, archiveScope?.walkthroughId]);
   const currentAssets = useRef(assetIds);
   useEffect(() => { currentAssets.current = assetIds; }, [assetIds]);
+  const presentBrowserGauge = useCallback((scope: { ownerId: string; walkthroughId: string }, state: BrowserGaugeState) => {
+    const viewport = viewportRef.current;
+    // DOM measurements belong to external controller events/polling, never render.
+    const marker = state.point && viewport ? trackingMarkerInViewport(viewport, currentAssets.current, state.point) : null;
+    setBrowserPresentation({ ...scope, state, marker });
+  }, [viewportRef]);
   const now = () => Math.max(0, performance.now() - session.origin);
   const envelope = () => { const at = now(); return { eventId: `${session.id}:user:${++sequence.current}`,
     receivedSessionMs: at, clock: { id: "browser-performance", epoch: session.id, value: performance.now(),
@@ -97,7 +109,8 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
       setNativeHostAvailable(nativeProvider.current?.available() ?? false);
       setObservationsRunning(observations.current?.isRunning() ?? false);
       setMotionRunning(motion.current?.isRunning() ?? false);
-      setBrowserGaugeState(browserGauge.current?.snapshot() ?? null);
+      const gauge = browserGauge.current, scope = browserGaugeOwner.current;
+      if (gauge && scope) presentBrowserGauge(scope, gauge.snapshot());
       const features = latestFeatures.current;
       setFeatureSummary(features ? { state: features.state,
         count: features.state === "seeded" ? features.quality.seeded : features.quality.retained } : null);
@@ -106,7 +119,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
         trackingMarkerInViewport(viewportRef.current, currentAssets.current, next.pageEstimate) : null);
     }, 200);
     return () => { mounted.current = false; browserGauge.current?.close(); window.clearInterval(poll); void provider.current?.stop(); void observations.current?.stop(); motion.current?.stop(); };
-  }, [session, viewportRef]);
+  }, [session, viewportRef, presentBrowserGauge]);
 
   useLayoutEffect(() => {
     const ownerId = archiveScope?.ownerId, walkthroughId = archiveScope?.walkthroughId;
@@ -124,20 +137,23 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
 
   useLayoutEffect(() => {
     const ownerId = archiveScope?.ownerId, walkthroughId = archiveScope?.walkthroughId;
-    setBrowserGaugeState(null);
     if (!enabled || archiveScope?.readOnly !== false || !ownerId || !walkthroughId) return;
+    const scope = Object.freeze({ ownerId, walkthroughId });
     const owner = Object.freeze({ ownerId, walkthroughId, sessionId: session.id, ownerEpoch: `browser-gauge-${crypto.randomUUID()}` });
     const controller = createBrowserGaugeController({ owner, nowPerformance: () => performance.now(),
       isCurrent: () => mounted.current && receiving.current.enabled && !receiving.current.readOnly &&
         receiving.current.ownerId === ownerId && receiving.current.walkthroughId === walkthroughId,
-      onChange: state => { if (mounted.current && browserGauge.current === controller) setBrowserGaugeState(state); } });
-    browserGauge.current = controller;
+      onChange: state => { if (mounted.current && browserGauge.current === controller) presentBrowserGauge(scope, state); } });
+    browserGauge.current = controller; browserGaugeOwner.current = scope;
     controller.setPhysicalLevel(level.current);
     return () => {
-      if (browserGauge.current === controller) browserGauge.current = null;
-      controller.close(); void observations.current?.stop(); observations.current = null; latestFeatures.current = null;
+      // Closing emits the real withdrawal while this owner is still attached.
+      // A same-owner readonly/disabled roundtrip must not revive its old marker.
+      controller.close();
+      if (browserGauge.current === controller) { browserGauge.current = null; browserGaugeOwner.current = null; }
+      void observations.current?.stop(); observations.current = null; latestFeatures.current = null;
     };
-  }, [enabled, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session]);
+  }, [enabled, archiveScope?.ownerId, archiveScope?.walkthroughId, archiveScope?.readOnly, session, presentBrowserGauge]);
 
   const browserAssets = useRef(assetIds);
   useLayoutEffect(() => {
@@ -248,8 +264,13 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
     snapshot.registrationProgress === "needs-first-fix" ? "Camera motion ready. Confirm where you are now." :
       snapshot.registrationProgress === "needs-separated-fix" ? "Move, then confirm a second position on the same page." :
         snapshot.state === "awaiting-registration" ? "Camera position cannot be aligned yet. Confirm your position manually." : null : null;
+  const browserAlignmentEnabled = enabled && archiveScope?.readOnly === false && !!archiveScope.ownerId && !!archiveScope.walkthroughId;
+  const browserVisible = browserAlignmentEnabled && browserPresentation?.ownerId === archiveScope?.ownerId &&
+    browserPresentation?.walkthroughId === archiveScope?.walkthroughId ? browserPresentation : null;
+  const browserGaugeState = browserVisible?.state;
   const browserPoint = browserGaugeState?.point;
-  const browserMarker = browserPoint && viewportRef.current ? trackingMarkerInViewport(viewportRef.current, assetIds, browserPoint) : null;
+  // This prop-only guard hides a replaced asset in the first commit, before effects.
+  const browserMarker = browserPoint && assetIds[browserPoint.documentId] === browserPoint.assetId ? browserVisible?.marker : null;
   if (!enabled || suspended) return null;
   return <>
     {browserMarker && browserPoint && <div aria-label="Recent experimental camera estimate" title="Recent camera estimate · accuracy unknown"
@@ -311,7 +332,7 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
           <p className="text-[var(--text-muted)]">{snapshot.signalStatus.camera?.status === "denied" ? "Camera permission was denied." :
             snapshot.signalStatus.camera?.status === "failed" || snapshot.signalStatus.camera?.status === "unsupported" ? "Camera observations are unavailable." :
             observationsRunning && featureSummary && featureSummary.state !== "unknown" ? `${featureSummary.count} image points ${featureSummary.state === "tracked" ? "tracked" : "found"}. Position remains unavailable.` :
-            browserGauge.current ? "Experimental camera alignment. Images stay local." : "Camera check does not estimate position. Images stay local."}</p>
+            browserAlignmentEnabled ? "Experimental camera alignment. Images stay local." : "Camera check does not estimate position. Images stay local."}</p>
           {snapshot.signalStatus.acceleration && <p className="text-[var(--text-muted)]">{
             snapshot.signalStatus.acceleration.status === "denied" ? "Motion permission denied." :
             snapshot.signalStatus.acceleration.status === "unsupported" ? "Motion unavailable on this browser." :

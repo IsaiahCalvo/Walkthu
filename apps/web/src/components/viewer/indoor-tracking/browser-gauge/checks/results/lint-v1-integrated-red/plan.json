@@ -1,0 +1,225 @@
+{
+  "head": "2c4c0dc3ab0413b4e13256e4ecaff86ac6419264",
+  "webTree": "39b1a4743f56aa2f9aaf78f8abca7d6186bc0440",
+  "pins": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-camera-frames.ts",
+      "sha256": "e4156602cc38e3324539def73e065ced7af2fb3a29938ecfff19d11c29db13e3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/capture-contract.test.ts",
+      "sha256": "d01707f5f1faf769c0620d43b3809ec5ccbab4fc73eb1bdc539566f68692a0ca"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/vitest.config.mts",
+      "sha256": "fb276dfa2c18540c2df82777cd7501a1963ac1973b9a462c3fda8a434c0af4aa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/controller.test.ts",
+      "sha256": "a36882a7cf564cb982621f3c2f891efeae3d026cf39e2105769bae33d6452436"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/controller.ts",
+      "sha256": "69a478a808f5d44a4380b04202503e2f531c4886c92648825bae6eefe3a8f78b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/candidates.mjs",
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-recovery/owner.mjs",
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs",
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/session.mjs",
+      "sha256": "dc0db05678218e6d25cbd6e5b5202e62c4dfe52c0157a4b31fee6eb97bd61466"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "sha256": "caec610faedec2f9939aef02624deae2e0e68dd14eb3c8de26206138c1221662"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/lineage.mjs",
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/registration.mjs",
+      "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor-profile.mjs",
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor.mjs",
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/matcher.mjs",
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/panel.test.tsx",
+      "sha256": "415a951d286832a25ba9968a5d6f4e3e23b76bf373e514b890aec34d444b08f9"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/processing-id.mjs",
+      "sha256": "3c9f34a4999a3b39b51a83758a0893e6b83b9c276ba963cbeba8291fca5e9505"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/protocol.mjs",
+      "sha256": "4c750ccbaebf0c7016aed965061f0ffdc451bda72cb0e71736aa2162078a6c47"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+      "sha256": "faa02371a034af2aa4899aa36524c9071ce5eed3939b11fff007ade471ce5006"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
+      "sha256": "a6e2972a73837127c153d36cef408e22feacaff7c357b781c645be2fa8bb693d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/types.ts",
+      "sha256": "68b1e5bf145544d8031b33835f458de431e8466355bfe34abc1b7e245ac582fa"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/worker.ts",
+      "sha256": "3d7975644affcd6a39c2ea0a70382c5ba63870a9c1004731f3ecaac97cc7b90f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/camera-observations.ts",
+      "sha256": "85b5b94fec1b90b4b9a949577a4cb01dbe14bfeab00cf9d6b971d8b7f1647018"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx",
+      "sha256": "277188b63834bd67d647b4d11dd5f9e394e9c26ba7ec889ce8cd5eb8bf850675"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/eslint.config.mjs",
+      "sha256": "6a2c094cb4bf2ca5b67249e162eea3d2548d53d812121c8b67ed9f0367940e3e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/apps/web/package.json",
+      "sha256": "d91c1393c7e86142b15d2032de9dda7086d3a6b88a00100909e8a8c2bcc50b40"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/package.json",
+      "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+      "sha256": "6280b95e2a6ab3b04be45cbd3b1627654be518e6a4da163ec0adcbba9cd5fcd8"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    },
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/early-lint.py",
+      "sha256": "f22e380448089a73eb8d23d889c286baecc4d782effda3bf5db564b02427e3f1"
+    }
+  ],
+  "argv": [
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=384",
+    "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+    "--no-cache",
+    "src/components/viewer/indoor-tracking/browser-camera-frames.ts",
+    "src/components/viewer/indoor-tracking/browser-gauge/capture-contract.test.ts",
+    "src/components/viewer/indoor-tracking/browser-gauge/checks/vitest.config.mts",
+    "src/components/viewer/indoor-tracking/browser-gauge/controller.test.ts",
+    "src/components/viewer/indoor-tracking/browser-gauge/controller.ts",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/candidates.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-recovery/owner.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/session.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/linalg.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/lineage.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/registration.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor-profile.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/matcher.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/jsfeat-selected.cjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/panel.test.tsx",
+    "src/components/viewer/indoor-tracking/browser-gauge/processing-id.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/protocol.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
+    "src/components/viewer/indoor-tracking/browser-gauge/types.ts",
+    "src/components/viewer/indoor-tracking/browser-gauge/worker.ts",
+    "src/components/viewer/indoor-tracking/camera-observations.ts",
+    "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx"
+  ],
+  "bounds": {
+    "ownRssBytes": 536870912,
+    "childHeapMiB": 384,
+    "wholeSeconds": 60,
+    "logBytes": 262144,
+    "cpu": [
+      1
+    ]
+  }
+}

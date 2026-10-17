@@ -1,5 +1,5 @@
 /** Original MIT adapter to the exact retained JSfeat SVD; no native/Node math fallback. */
-import cv from './vendor/jsfeat-linalg.cjs';
+import cv from '../../../../../../../../../experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs';
 export const transpose = (a, rows, cols) => Array.from({ length: a.length }, (_, i) => a[(i % rows) * cols + Math.floor(i / rows)]);
 export function mul(a, b, rows, inner, cols) {
   return Array.from({ length: rows * cols }, (_, i) => {

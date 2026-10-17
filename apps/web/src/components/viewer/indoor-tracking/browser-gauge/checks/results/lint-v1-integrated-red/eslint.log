@@ -1,0 +1,134 @@
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/controller.ts
+  15:72  warning  'latestCallback' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs
+  3:55  warning  'mul' is defined but never used  @typescript-eslint/no-unused-vars
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs
+   278:13  warning  '_pool_size' is assigned a value but never used                        @typescript-eslint/no-unused-vars
+   599:29  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   607:29  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   618:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   624:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   637:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   688:33  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   696:33  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   758:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   759:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   771:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   781:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   808:29  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1038:30  warning  'j' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs
+  283:10  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  295:9   warning  'img' is assigned a value but never used                               @typescript-eslint/no-unused-vars
+  295:25  warning  'w' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+  295:39  warning  'h' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/jsfeat-selected.cjs
+   280:13  warning  '_pool_size' is assigned a value but never used                        @typescript-eslint/no-unused-vars
+   349:17  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   350:17  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   436:17  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   437:17  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   525:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   572:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   619:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   666:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+   986:33  error    The array literal notation [] is preferable                            @typescript-eslint/no-array-constructor
+  1006:29  error    The array literal notation [] is preferable                            @typescript-eslint/no-array-constructor
+  1078:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1082:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1087:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1097:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1147:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1151:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1156:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1166:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1197:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1199:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1204:29  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1209:29  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1215:29  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1225:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1244:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1269:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1280:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1286:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1321:43  warning  'src_d' is assigned a value but never used                             @typescript-eslint/no-unused-vars
+  1363:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1377:29  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1453:41  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1455:41  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1457:41  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1459:41  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1461:41  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1463:41  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1465:41  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1467:41  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1496:21  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1501:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1502:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1814:29  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  1951:25  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  2021:29  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx
+  127:5   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx:127:5
+  125 |   useLayoutEffect(() => {
+  126 |     const ownerId = archiveScope?.ownerId, walkthroughId = archiveScope?.walkthroughId;
+> 127 |     setBrowserGaugeState(null);
+      |     ^^^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  128 |     if (!enabled || archiveScope?.readOnly !== false || !ownerId || !walkthroughId) return;
+  129 |     const owner = Object.freeze({ ownerId, walkthroughId, sessionId: session.id, ownerEpoch: `browser-gauge-${crypto.randomUUID()}` });
+  130 |     const controller = createBrowserGaugeController({ owner, nowPerformance: () => performance.now(),                 react-hooks/set-state-in-effect
+  252:41  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx:252:41
+  250 |         snapshot.state === "awaiting-registration" ? "Camera position cannot be aligned yet. Confirm your position manually." : null : null;
+  251 |   const browserPoint = browserGaugeState?.point;
+> 252 |   const browserMarker = browserPoint && viewportRef.current ? trackingMarkerInViewport(viewportRef.current, assetIds, browserPoint) : null;
+      |                                         ^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  253 |   if (!enabled || suspended) return null;
+  254 |   return <>
+  255 |     {browserMarker && browserPoint && <div aria-label="Recent experimental camera estimate" title="Recent camera estimate · accuracy unknown"                                                                                                                                                                                                                                                                                                      react-hooks/refs
+  252:88  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx:252:88
+  250 |         snapshot.state === "awaiting-registration" ? "Camera position cannot be aligned yet. Confirm your position manually." : null : null;
+  251 |   const browserPoint = browserGaugeState?.point;
+> 252 |   const browserMarker = browserPoint && viewportRef.current ? trackingMarkerInViewport(viewportRef.current, assetIds, browserPoint) : null;
+      |                                                                                        ^^^^^^^^^^^^^^^^^^^ Passing a ref to a function may read its value during render
+  253 |   if (!enabled || suspended) return null;
+  254 |   return <>
+  255 |     {browserMarker && browserPoint && <div aria-label="Recent experimental camera estimate" title="Recent camera estimate · accuracy unknown"                                                                                                                                                                                                                                react-hooks/refs
+  314:13  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/workspace/scratch/indoor-runtime/apps/web/src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx:314:13
+  312 |             snapshot.signalStatus.camera?.status === "failed" || snapshot.signalStatus.camera?.status === "unsupported" ? "Camera observations are unavailable." :
+  313 |             observationsRunning && featureSummary && featureSummary.state !== "unknown" ? `${featureSummary.count} image points ${featureSummary.state === "tracked" ? "tracked" : "found"}. Position remains unavailable.` :
+> 314 |             browserGauge.current ? "Experimental camera alignment. Images stay local." : "Camera check does not estimate position. Images stay local."}</p>
+      |             ^^^^^^^^^^^^^^^^^^^^ Cannot access ref value during render
+  315 |           {snapshot.signalStatus.acceleration && <p className="text-[var(--text-muted)]">{
+  316 |             snapshot.signalStatus.acceleration.status === "denied" ? "Motion permission denied." :
+  317 |             snapshot.signalStatus.acceleration.status === "unsupported" ? "Motion unavailable on this browser." :  react-hooks/refs
+
+✖ 70 problems (6 errors, 64 warnings)
+  2 errors and 0 warnings potentially fixable with the `--fix` option.
+

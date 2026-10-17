@@ -1,0 +1,46 @@
+{
+  "schema": "browser-gauge-authored-lint-controls-v1",
+  "planSha256": "44580cce265b8e14c401aef2453ea927feb2dc28c1d8be6376cbbd1893cec5ea",
+  "sourcePreHeld": true,
+  "outerPythonPid": 33439,
+  "outerPythonStartTicks": 468047,
+  "ownRssBoundBytes": 536870912,
+  "otherReservationBytes": 1073741824,
+  "memoryCurrentBeforeBytes": 10950905856,
+  "outputBoundBytes": 262144,
+  "maximumSampleGapSeconds": 0.13547052600006282,
+  "peakObservedCombinedRssBytes": 496590848,
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "reason": null,
+  "nodePid": 33440,
+  "nodeStartTicks": 468070,
+  "nodeExitCode": 0,
+  "sourcePostHeld": true,
+  "knownEpochs": [
+    {
+      "pid": 33440,
+      "startTicks": 468070
+    }
+  ],
+  "knownEpochsRemaining": [],
+  "remainingGroup": [],
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "elapsedSeconds": 13.475788570000077,
+  "tapSha256": "b46627cc017a1cdaff39aed3c6d361285eef08c866a0ffd5721d4e97680f7b1c",
+  "tapBytes": 927,
+  "success": true
+}

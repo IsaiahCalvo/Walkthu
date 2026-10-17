@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import selectedCv from '../visual-features/vendor/jsfeat-selected.cjs';
+import selectedCv from '../../../../../../../../../experiments/visual-features/vendor/jsfeat-selected.cjs';
 import { attachOrb } from './vendor-orb/orb-wrapper.mjs';
 import { ORB_EXTRACTOR_PROFILE as PROFILE, ORB_EXTRACTOR_PROFILE_SHA256 } from './extractor-profile.mjs';
 

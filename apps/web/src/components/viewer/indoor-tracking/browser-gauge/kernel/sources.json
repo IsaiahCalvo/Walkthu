@@ -1,11 +1,13 @@
 {
-  "schema": "walkthu-browser-kernel-exact-provenance-derivation/v1",
+  "schema": "walkthu-browser-kernel-exact-provenance-import-derivation/v2",
   "baseCommit": "41b2fdafe35390f5207e0542fb2627df4419e9a6",
   "numericalChanges": false,
-  "hashScope": "Derived geometry kernel modules only; does not hash or attest browser camera capture, frontend, adapter, host controller or Worker runtime wrapper. Full runtime/source guards are separate.",
+  "hashScope": "Derived geometry kernel modules and exact external repository vendor bodies only; does not hash or attest browser camera capture, frontend, adapter, host controller or Worker runtime wrapper. Full runtime/source guards are separate.",
+  "importPolicy": "Original repository JSfeat vendor files are reused byte-for-byte through explicit relative graph aliases. Only import specifiers and browser owner provenance literals differ from frozen originals.",
   "rows": [
     {
       "source": "ordinal-monocular-map-extension/candidates.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
       "derivedSha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
       "replacements": [],
@@ -13,6 +15,7 @@
     },
     {
       "source": "ordinal-monocular-map-recovery/owner.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
       "derivedSha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
       "replacements": [],
@@ -20,6 +23,7 @@
     },
     {
       "source": "ordinal-monocular-map-third-view/third-view.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
       "derivedSha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
       "replacements": [],
@@ -27,6 +31,7 @@
     },
     {
       "source": "ordinal-monocular-plan-session/session.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "dc0db05678218e6d25cbd6e5b5202e62c4dfe52c0157a4b31fee6eb97bd61466",
       "derivedSha256": "dc0db05678218e6d25cbd6e5b5202e62c4dfe52c0157a4b31fee6eb97bd61466",
       "replacements": [],
@@ -34,6 +39,7 @@
     },
     {
       "source": "ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618",
       "derivedSha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618",
       "replacements": [],
@@ -41,6 +47,7 @@
     },
     {
       "source": "ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41",
       "derivedSha256": "caec610faedec2f9939aef02624deae2e0e68dd14eb3c8de26206138c1221662",
       "replacements": [
@@ -57,6 +64,7 @@
     },
     {
       "source": "ordinal-monocular-streaming-tracking/tracker.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc",
       "derivedSha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc",
       "replacements": [],
@@ -64,6 +72,7 @@
     },
     {
       "source": "ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
       "derivedSha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
       "replacements": [],
@@ -71,13 +80,20 @@
     },
     {
       "source": "ordinal-monocular-tracking-v2/linalg12.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
-      "derivedSha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
-      "replacements": [],
+      "derivedSha256": "5abb228827fef7fbb0de380b71d00248a9624b8eef89acef48688466dcd37ff6",
+      "replacements": [
+        [
+          "'../ordinal-monocular-vo/vendor/jsfeat-linalg.cjs'",
+          "'../../../../../../../../../experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs'"
+        ]
+      ],
       "exactInverse": true
     },
     {
       "source": "ordinal-monocular-tracking-v2/pnp.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
       "derivedSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
       "replacements": [],
@@ -85,6 +101,7 @@
     },
     {
       "source": "ordinal-monocular-vo-v2/initializer.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
       "derivedSha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
       "replacements": [],
@@ -92,13 +109,20 @@
     },
     {
       "source": "ordinal-monocular-vo-v2/linalg.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
-      "derivedSha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
-      "replacements": [],
+      "derivedSha256": "3f51b3bf873e78834a0067474ea14e570524bcfca604475c5c744db9cabcfe6a",
+      "replacements": [
+        [
+          "'../ordinal-monocular-vo/vendor/jsfeat-linalg.cjs'",
+          "'../../../../../../../../../experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs'"
+        ]
+      ],
       "exactInverse": true
     },
     {
       "source": "ordinal-monocular-vo/contract.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
       "derivedSha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
       "replacements": [],
@@ -106,13 +130,21 @@
     },
     {
       "source": "ordinal-monocular-vo/linalg.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
-      "derivedSha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
-      "replacements": [],
+      "derivedSha256": "5d250e40c6565afeb07f762a58c1c77dff737bcdf0302409859e9b784289f96f",
+      "replacements": [
+        [
+          "'./vendor/jsfeat-linalg.cjs'",
+          "'../../../../../../../../../experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs'"
+        ]
+      ],
       "exactInverse": true
     },
     {
       "source": "ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "storage": "repository-vendor",
+      "repositoryPath": "experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
       "originalSha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
       "derivedSha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
       "replacements": [],
@@ -120,6 +152,7 @@
     },
     {
       "source": "ordinal-streaming-lineage/lineage.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf",
       "derivedSha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf",
       "replacements": [],
@@ -127,6 +160,7 @@
     },
     {
       "source": "ordinal-three-fix-plan-registration/registration.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2",
       "derivedSha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2",
       "replacements": [],
@@ -134,6 +168,7 @@
     },
     {
       "source": "visual-descriptor-recovery/extractor-profile.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e",
       "derivedSha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e",
       "replacements": [],
@@ -141,13 +176,20 @@
     },
     {
       "source": "visual-descriptor-recovery/extractor.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e",
-      "derivedSha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e",
-      "replacements": [],
+      "derivedSha256": "ffa2d51fbaa4813c2b457840d024aea3d9fe993fad997ff70cd719ca839d8dac",
+      "replacements": [
+        [
+          "'../visual-features/vendor/jsfeat-selected.cjs'",
+          "'../../../../../../../../../experiments/visual-features/vendor/jsfeat-selected.cjs'"
+        ]
+      ],
       "exactInverse": true
     },
     {
       "source": "visual-descriptor-recovery/matcher.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91",
       "derivedSha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91",
       "replacements": [],
@@ -155,6 +197,7 @@
     },
     {
       "source": "visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "storage": "derived-kernel",
       "originalSha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff",
       "derivedSha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff",
       "replacements": [],
@@ -162,6 +205,8 @@
     },
     {
       "source": "visual-features/vendor/jsfeat-selected.cjs",
+      "storage": "repository-vendor",
+      "repositoryPath": "experiments/visual-features/vendor/jsfeat-selected.cjs",
       "originalSha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
       "derivedSha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
       "replacements": [],

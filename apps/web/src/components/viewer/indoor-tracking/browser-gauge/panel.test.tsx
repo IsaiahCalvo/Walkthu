@@ -29,11 +29,11 @@ class AuthoredWorker {
   terminate() { this.terminated = true; }
 }
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); AuthoredWorker.instances = []; capture.options = null; capture.running = false; capture.stops = 0; });
-function Host({ suspended = false, readOnly = false, assetId = "asset-1" }: { suspended?: boolean; readOnly?: boolean; assetId?: string }) {
+function Host({ suspended = false, readOnly = false, assetId = "asset-1", ownerId = "authored-owner" }: { suspended?: boolean; readOnly?: boolean; assetId?: string; ownerId?: string }) {
   const viewportRef = useRef<HTMLDivElement>(null), [fixing, setFixing] = useState(false);
   return <div ref={viewportRef} data-testid="viewport"><div data-testid="plan" data-page-key="upload:0" data-page-source-width="1000" data-page-source-height="1000" data-pdf-asset-id={assetId} />
     <IndoorTrackingPanel viewportRef={viewportRef} assetIds={{ upload: assetId }} enabled suspended={suspended} fixing={fixing} onFixingChange={setFixing}
-      archiveScope={{ ownerId: "authored-owner", walkthroughId: "authored-walk", readOnly }} />
+      archiveScope={{ ownerId, walkthroughId: "authored-walk", readOnly }} />
   </div>;
 }
 const source: CameraObservationSource = { protocol: "walkthu-browser-camera-source/v1", epoch: "browser-authored", frameId: "authored-camera-image", imageTransformId: "authored-letterbox",
@@ -89,4 +89,6 @@ it("actual panel keeps the initial manual fix separate, admits later current fix
   view.rerender(<Host />); expect(screen.getByLabelText("Recent experimental camera estimate")).toBeVisible();
   view.rerender(<Host assetId="asset-2" />); expect(screen.queryByLabelText("Recent experimental camera estimate")).toBeNull();
   view.rerender(<Host readOnly assetId="asset-2" />); expect(worker.terminated).toBe(true); expect(capture.stops).toBeGreaterThan(0);
+  view.rerender(<Host assetId="asset-2" />); expect(screen.queryByLabelText("Recent experimental camera estimate")).toBeNull();
+  view.rerender(<Host ownerId="another-owner" assetId="asset-2" />); expect(screen.queryByLabelText("Recent experimental camera estimate")).toBeNull();
 });

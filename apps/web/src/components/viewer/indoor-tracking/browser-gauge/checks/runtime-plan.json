@@ -3,7 +3,7 @@
   "wholeSeconds": 60,
   "workSeconds": 45,
   "ownRssBytes": 536870912,
-  "otherReservationBytes": 3221225472,
+  "otherReservationBytes": 1073741824,
   "outputBytes": 262144,
   "cpu": [
     1
@@ -17,10 +17,34 @@
       "bytes": 125989464
     },
     {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/capture-contract.test.ts",
+      "absolute": true,
+      "sha256": "d01707f5f1faf769c0620d43b3809ec5ccbab4fc73eb1bdc539566f68692a0ca",
+      "bytes": 4741
+    },
+    {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/runtime-check.py",
       "absolute": true,
       "sha256": "2b3c94329d21c3547e2cc28044e8bb82a4e113b89cabdade12282407ef874a5d",
       "bytes": 6329
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/controller.test.ts",
+      "absolute": true,
+      "sha256": "a36882a7cf564cb982621f3c2f891efeae3d026cf39e2105769bae33d6452436",
+      "bytes": 8810
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/controller.ts",
+      "absolute": true,
+      "sha256": "dc6416162f53f62dff757d3bc8b1a84b061eeb10bce90ff201858c4efe7d3ad4",
+      "bytes": 10396
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/LICENSE",
+      "absolute": true,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "bytes": 1077
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/candidates.mjs",
@@ -35,16 +59,34 @@
       "bytes": 8448
     },
     {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/LICENSE",
+      "absolute": true,
+      "sha256": "dda3cec39c89ee679fdb8307079bfcd09d3a6e26498b6ac045fe55e9ad3ea016",
+      "bytes": 1094
+    },
+    {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs",
       "absolute": true,
       "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
       "bytes": 10291
     },
     {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/LICENSE",
+      "absolute": true,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "bytes": 1077
+    },
+    {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/session.mjs",
       "absolute": true,
       "sha256": "dc0db05678218e6d25cbd6e5b5202e62c4dfe52c0157a4b31fee6eb97bd61466",
       "bytes": 7977
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "absolute": true,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff",
+      "bytes": 1237
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
@@ -59,10 +101,22 @@
       "bytes": 8802
     },
     {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/LICENSE",
+      "absolute": true,
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+      "bytes": 1077
+    },
+    {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
       "absolute": true,
       "sha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc",
       "bytes": 15807
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/LICENSE",
+      "absolute": true,
+      "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648",
+      "bytes": 283
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/covariance-rank.mjs",
@@ -73,14 +127,20 @@
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs",
       "absolute": true,
-      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
-      "bytes": 1685
+      "sha256": "5abb228827fef7fbb0de380b71d00248a9624b8eef89acef48688466dcd37ff6",
+      "bytes": 1721
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs",
       "absolute": true,
       "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
       "bytes": 11194
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/LICENSE",
+      "absolute": true,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff",
+      "bytes": 1237
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs",
@@ -91,14 +151,14 @@
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/linalg.mjs",
       "absolute": true,
-      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
-      "bytes": 4216
+      "sha256": "5d250e40c6565afeb07f762a58c1c77dff737bcdf0302409859e9b784289f96f",
+      "bytes": 4274
     },
     {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
       "absolute": true,
-      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
-      "bytes": 43665
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "bytes": 1077
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
@@ -109,14 +169,26 @@
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
       "absolute": true,
-      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
-      "bytes": 4961
+      "sha256": "3f51b3bf873e78834a0067474ea14e570524bcfca604475c5c744db9cabcfe6a",
+      "bytes": 4997
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/LICENSE",
+      "absolute": true,
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff",
+      "bytes": 1237
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/lineage.mjs",
       "absolute": true,
       "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf",
       "bytes": 5036
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/LICENSE",
+      "absolute": true,
+      "sha256": "d6fa9f844dcae13c97571c856b63d08db52a63d266479588723c1a179672904b",
+      "bytes": 1077
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/registration.mjs",
@@ -127,8 +199,8 @@
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/sources.json",
       "absolute": true,
-      "sha256": "5f89c1671f8698b01081f0aca4df77127be6c1a48f03b39b0b38f551fe9e76fc",
-      "bytes": 7472
+      "sha256": "d0c559531d5c3faf8bf3a33113bb0021af0b9902876ae3e5d255ab1252bd928b",
+      "bytes": 9416
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor-profile.mjs",
@@ -139,8 +211,8 @@
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor.mjs",
       "absolute": true,
-      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e",
-      "bytes": 6580
+      "sha256": "ffa2d51fbaa4813c2b457840d024aea3d9fe993fad997ff70cd719ca839d8dac",
+      "bytes": 6616
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/matcher.mjs",
@@ -149,21 +221,57 @@
       "bytes": 5118
     },
     {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "absolute": true,
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "bytes": 1077
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "absolute": true,
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6",
+      "bytes": 1770
+    },
+    {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
       "absolute": true,
       "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff",
       "bytes": 20211
     },
     {
-      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/jsfeat-selected.cjs",
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/JSFEAT-LICENSE",
       "absolute": true,
-      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
-      "bytes": 85279
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+      "bytes": 1077
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "absolute": true,
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4",
+      "bytes": 1772
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "absolute": true,
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+      "bytes": 2086
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/license-notices.mjs",
+      "absolute": true,
+      "sha256": "dcacfe371e23fcc985d5b8f24d3881ba8895436f98f4af445c30c3403f0f5f4e",
+      "bytes": 14229
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/panel.test.tsx",
+      "absolute": true,
+      "sha256": "adb313ecbfe853b83fd43402be917a6f59d206c880040aec94a7a09588699984",
+      "bytes": 8460
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/processing-id.mjs",
       "absolute": true,
-      "sha256": "3c9f34a4999a3b39b51a83758a0893e6b83b9c276ba963cbeba8291fca5e9505",
+      "sha256": "6f12850ce945a11fbdf67797540e3bdfb8792513cd5865a69cdafaf5a15d3afe",
       "bytes": 137
     },
     {
@@ -181,9 +289,34 @@
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
       "absolute": true,
-      "sha256": "a6e2972a73837127c153d36cef408e22feacaff7c357b781c645be2fa8bb693d",
-      "bytes": 9869
+      "sha256": "2d554849cd5e9120d401db0e43d326dc310805b751ff311bbdf511239850809f",
+      "bytes": 11423
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/types.ts",
+      "absolute": true,
+      "sha256": "68b1e5bf145544d8031b33835f458de431e8466355bfe34abc1b7e245ac582fa",
+      "bytes": 2001
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/worker.ts",
+      "absolute": true,
+      "sha256": "a028b004d0a3e6b426eea8a376d0ed20292beddedfd70ed2b00cd6c714f58d22",
+      "bytes": 480
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "absolute": true,
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
+      "bytes": 43665
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "absolute": true,
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+      "bytes": 85279
     }
   ],
-  "memoryFloorBytes": 1073741824
+  "memoryFloorBytes": 1073741824,
+  "controlCount": 9
 }
