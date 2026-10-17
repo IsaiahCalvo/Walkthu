@@ -1,0 +1,57 @@
+{
+  "phase": "green",
+  "actual_tool_exit": 0,
+  "actual_whole_s": 29.869843011983903,
+  "failure": null,
+  "outer_identity": {
+    "pid": 483691,
+    "start_ticks": "19379775",
+    "state": "R"
+  },
+  "groups_absent": {
+    "483691": true,
+    "483781": true,
+    "483782": true
+  },
+  "old_pids": {
+    "483781": null,
+    "483782": null
+  },
+  "source_pre_post_held": true,
+  "receipt_sha256": "669255ed04049db6ca15e00a0a50e899b9a157592fc16c697d1d2f304248756c",
+  "plan_sha256": "1853935802de6a759f172dcfe65491679b2babfb03673ffd56b77d815ab6c268",
+  "plan_held": true,
+  "argv": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=2s",
+    "118s",
+    "/bin/bash",
+    "-c",
+    "time -p \"$@\"",
+    "viewer-check",
+    "taskset",
+    "-c",
+    "1",
+    "/usr/bin/python3",
+    "-B",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/page-link-entry-navigation-check/run.py",
+    "--plan",
+    "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/green-plan.json",
+    "--sha256",
+    "1853935802de6a759f172dcfe65491679b2babfb03673ffd56b77d815ab6c268"
+  ],
+  "final_sample": {
+    "conservative_bytes": 11107745792,
+    "joint_future_bytes": 2684354560,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "free": {
+      "/tmp": 539181056,
+      "/workspace": 993898496
+    }
+  }
+}

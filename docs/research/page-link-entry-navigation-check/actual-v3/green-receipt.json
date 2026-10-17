@@ -1,0 +1,526 @@
+{
+  "schema": "walkthu-page-link-entry-focused-actual/v1",
+  "phase": "green",
+  "status": "passed-focused-only",
+  "plan_sha256": "1853935802de6a759f172dcfe65491679b2babfb03673ffd56b77d815ab6c268",
+  "source_commit": "3ba1c9d67bab35f0291fd35429c521c2ae0cff1c",
+  "commands": [
+    {
+      "label": "source-HEAD",
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-C",
+        "/workspace/scratch/indoor-page-link-entry-navigation",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cap_s": 10,
+      "pid": 483781,
+      "start_ticks": "19380064",
+      "actual_exit": 0,
+      "observed_wall_s": 0.2185475490114186
+    },
+    {
+      "label": "green",
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=256",
+        "/workspace/scratch/indoor-page-link-entry-navigation/node_modules/vitest/vitest.mjs",
+        "run",
+        "--project",
+        "unit",
+        "src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+        "--testNamePattern",
+        "keeps link controls available when the sheet rail interrupts entry animation",
+        "--maxWorkers",
+        "1",
+        "--no-file-parallelism",
+        "--no-cache",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/green/result.json"
+      ],
+      "cap_s": 100,
+      "pid": 483782,
+      "start_ticks": "19380117",
+      "actual_exit": 0,
+      "observed_wall_s": 22.1072020099964
+    }
+  ],
+  "samples": [
+    {
+      "elapsed_s": 0.3225060190015938,
+      "conservative_bytes": 10980130816,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 997367808
+      },
+      "sampled_owned_rss": 18632704
+    },
+    {
+      "elapsed_s": 2.7099018709850498,
+      "conservative_bytes": 11001909248,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996261888
+      },
+      "sampled_owned_rss": 21749760
+    },
+    {
+      "elapsed_s": 3.090024289005669,
+      "conservative_bytes": 11002593280,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996257792
+      },
+      "sampled_owned_rss": 21835776
+    },
+    {
+      "elapsed_s": 3.2356658400094602,
+      "conservative_bytes": 11003367424,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996257792
+      },
+      "sampled_owned_rss": 22261760
+    },
+    {
+      "elapsed_s": 4.4400424729974475,
+      "conservative_bytes": 11028684800,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996253696
+      },
+      "sampled_owned_rss": 96219136
+    },
+    {
+      "elapsed_s": 5.287314355984563,
+      "conservative_bytes": 11079299072,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996253696
+      },
+      "sampled_owned_rss": 129003520
+    },
+    {
+      "elapsed_s": 6.193613245995948,
+      "conservative_bytes": 11112316928,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996253696
+      },
+      "sampled_owned_rss": 170258432
+    },
+    {
+      "elapsed_s": 7.077712280995911,
+      "conservative_bytes": 11138252800,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996245504
+      },
+      "sampled_owned_rss": 240656384
+    },
+    {
+      "elapsed_s": 8.296068480995018,
+      "conservative_bytes": 11156283392,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996245504
+      },
+      "sampled_owned_rss": 263258112
+    },
+    {
+      "elapsed_s": 9.106024543987587,
+      "conservative_bytes": 11175284736,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996245504
+      },
+      "sampled_owned_rss": 277835776
+    },
+    {
+      "elapsed_s": 9.920534787001088,
+      "conservative_bytes": 11194302464,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996245504
+      },
+      "sampled_owned_rss": 294387712
+    },
+    {
+      "elapsed_s": 10.832744583982276,
+      "conservative_bytes": 11227410432,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996245504
+      },
+      "sampled_owned_rss": 327548928
+    },
+    {
+      "elapsed_s": 11.683796853991225,
+      "conservative_bytes": 11261673472,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996245504
+      },
+      "sampled_owned_rss": 344326144
+    },
+    {
+      "elapsed_s": 12.698062324983766,
+      "conservative_bytes": 11293458432,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996245504
+      },
+      "sampled_owned_rss": 383459328
+    },
+    {
+      "elapsed_s": 13.674667982006213,
+      "conservative_bytes": 11323961344,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 996155392
+      },
+      "sampled_owned_rss": 400400384
+    },
+    {
+      "elapsed_s": 14.590739320992725,
+      "conservative_bytes": 11357061120,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 995971072
+      },
+      "sampled_owned_rss": 444571648
+    },
+    {
+      "elapsed_s": 15.47061822199612,
+      "conservative_bytes": 11396313088,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 995336192
+      },
+      "sampled_owned_rss": 476971008
+    },
+    {
+      "elapsed_s": 16.347751781984698,
+      "conservative_bytes": 11432480768,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 994226176
+      },
+      "sampled_owned_rss": 503496704
+    },
+    {
+      "elapsed_s": 17.214922904997366,
+      "conservative_bytes": 11438190592,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 992980992
+      },
+      "sampled_owned_rss": 508432384
+    },
+    {
+      "elapsed_s": 18.079385847988306,
+      "conservative_bytes": 11477712896,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 992186368
+      },
+      "sampled_owned_rss": 532258816
+    },
+    {
+      "elapsed_s": 18.96826221200172,
+      "conservative_bytes": 11480952832,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 991748096
+      },
+      "sampled_owned_rss": 541556736
+    },
+    {
+      "elapsed_s": 19.94876286300132,
+      "conservative_bytes": 11483152384,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 990941184
+      },
+      "sampled_owned_rss": 542334976
+    },
+    {
+      "elapsed_s": 20.82881379200262,
+      "conservative_bytes": 11497500672,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 990007296
+      },
+      "sampled_owned_rss": 543309824
+    },
+    {
+      "elapsed_s": 21.680106599000283,
+      "conservative_bytes": 11503915008,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 989360128
+      },
+      "sampled_owned_rss": 551682048
+    },
+    {
+      "elapsed_s": 22.58936845100834,
+      "conservative_bytes": 11525267456,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 988930048
+      },
+      "sampled_owned_rss": 564826112
+    },
+    {
+      "elapsed_s": 23.454141994006932,
+      "conservative_bytes": 11534655488,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 988930048
+      },
+      "sampled_owned_rss": 572313600
+    },
+    {
+      "elapsed_s": 24.273763548000716,
+      "conservative_bytes": 11543527424,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 988930048
+      },
+      "sampled_owned_rss": 578080768
+    },
+    {
+      "elapsed_s": 25.173925732000498,
+      "conservative_bytes": 11548483584,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 988925952
+      },
+      "sampled_owned_rss": 335937536
+    },
+    {
+      "elapsed_s": 25.46615333398222,
+      "conservative_bytes": 11106148352,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 993923072
+      },
+      "sampled_owned_rss": 22310912
+    },
+    {
+      "elapsed_s": 28.347206837992417,
+      "conservative_bytes": 11109875712,
+      "joint_future_bytes": 2684354560,
+      "oom": {
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "free": {
+        "/tmp": 539181056,
+        "/workspace": 993923072
+      },
+      "sampled_owned_rss": 22323200
+    }
+  ],
+  "groups": [
+    483781,
+    483782
+  ],
+  "tracked_owned": {
+    "483782": "19380117",
+    "483803": "19380436"
+  },
+  "source_pre_held": true,
+  "source_post_held": true,
+  "browser_or_build": false,
+  "dynamic_loaded_dependency_closure": "UNKNOWN beyond explicit installed package/tool pins",
+  "selected_case": {
+    "title": "keeps link controls available when the sheet rail interrupts entry animation",
+    "status": "passed"
+  },
+  "unselected_cases": 4,
+  "remaining_owned": {},
+  "group_absence": {
+    "483781": true,
+    "483782": true
+  },
+  "elapsed_before_receipt_s": 28.353214084985666
+}

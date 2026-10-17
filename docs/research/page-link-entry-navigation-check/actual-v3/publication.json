@@ -1,0 +1,45 @@
+{
+  "schema": "walkthu-focused-evidence-publication/v1",
+  "files": {
+    "README.md": {
+      "path": "docs/research/page-link-entry-navigation-check/actual-v3/README.md",
+      "bytes": 930,
+      "sha256": "1e3bf7fae9a7890ffdad18c863519fbb5d3ce6623e06cccd4ec563de5e13137c"
+    },
+    "green-actual-tool.json": {
+      "path": "docs/research/page-link-entry-navigation-check/actual-v3/green-actual-tool.json",
+      "bytes": 1386,
+      "sha256": "9afcdc71727d75862a4bdc96217a0a2109a1b7c4be27224a8ab5ef47b1e1ba40"
+    },
+    "green-receipt.json": {
+      "path": "docs/research/page-link-entry-navigation-check/actual-v3/green-receipt.json",
+      "bytes": 12602,
+      "sha256": "669255ed04049db6ca15e00a0a50e899b9a157592fc16c697d1d2f304248756c"
+    },
+    "lint-actual-tool.json": {
+      "path": "docs/research/page-link-entry-navigation-check/actual-v3/lint-actual-tool.json",
+      "bytes": 1383,
+      "sha256": "d6fa279e5f0dc78838ce75f064a38993bcc86b0e3f0e1e586c7a942fb78b336d"
+    },
+    "lint-receipt.json": {
+      "path": "docs/research/page-link-entry-navigation-check/actual-v3/lint-receipt.json",
+      "bytes": 11329,
+      "sha256": "faf91bce3c1048a6a029f109a567653b5effff08ab327b3804083a04e767ae98"
+    },
+    "red-actual-tool.json": {
+      "path": "docs/research/page-link-entry-navigation-check/actual-v3/red-actual-tool.json",
+      "bytes": 1381,
+      "sha256": "65b99b8710487582ed648a720acf6bb3555121eaffb1c8ef32a2746565a9fa92"
+    },
+    "red-receipt.json": {
+      "path": "docs/research/page-link-entry-navigation-check/actual-v3/red-receipt.json",
+      "bytes": 15082,
+      "sha256": "010355b3d981067d34b00eca87924da3ecec52eb382f820805dfd0ed78f5c8cb"
+    },
+    "summary.json": {
+      "path": "docs/research/page-link-entry-navigation-check/actual-v3/summary.json",
+      "bytes": 9072,
+      "sha256": "18f006e41b5ad03a7334f7a285943cd07d204b0d78772ac094b15bd3f34b3084"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "phase": "lint",
+  "actual_tool_exit": 0,
+  "actual_whole_s": 39.69040931900963,
+  "failure": null,
+  "outer_identity": {
+    "pid": 483905,
+    "start_ticks": "19383182",
+    "state": "R"
+  },
+  "groups_absent": {
+    "483905": true,
+    "483909": true,
+    "483911": true
+  },
+  "old_pids": {
+    "483909": null,
+    "483911": null
+  },
+  "source_pre_post_held": true,
+  "receipt_sha256": "faf91bce3c1048a6a029f109a567653b5effff08ab327b3804083a04e767ae98",
+  "plan_sha256": "54b1d29e1c5ebe4d9aeb0db1eada8a6dfcc389a1f931a89b973f1b4a8b23dd4e",
+  "plan_held": true,
+  "argv": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=2s",
+    "118s",
+    "/bin/bash",
+    "-c",
+    "time -p \"$@\"",
+    "viewer-check",
+    "taskset",
+    "-c",
+    "1",
+    "/usr/bin/python3",
+    "-B",
+    "/workspace/scratch/indoor-final-gate-v12/docs/research/page-link-entry-navigation-check/run.py",
+    "--plan",
+    "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/lint-plan.json",
+    "--sha256",
+    "54b1d29e1c5ebe4d9aeb0db1eada8a6dfcc389a1f931a89b973f1b4a8b23dd4e"
+  ],
+  "final_sample": {
+    "conservative_bytes": 10974097408,
+    "joint_future_bytes": 2684354560,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "free": {
+      "/tmp": 539181056,
+      "/workspace": 976646144
+    }
+  }
+}

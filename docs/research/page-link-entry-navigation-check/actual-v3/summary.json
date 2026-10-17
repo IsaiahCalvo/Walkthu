@@ -1,0 +1,206 @@
+{
+  "schema": "walkthu-page-link-entry-focused-independent-summary/v1",
+  "status": "PASSED-EXPECTED-RED-THEN-GREEN-AND-TWO-LEAF-LINT",
+  "checked_product_commit": "3ba1c9d67bab35f0291fd35429c521c2ae0cff1c",
+  "red_original_product_commit": "e6f215bcdc50afa727e9d40739fae4ae2c187c32",
+  "checked_helpers_commit": "3790d6fe",
+  "only_selected_case": "keeps link controls available when the sheet rail interrupts entry animation",
+  "browser_executed": false,
+  "whole_viewer_suite_executed": false,
+  "whole_app_verify_executed": false,
+  "earlier_failures_preserved": [
+    "preparation-v1-failure.json",
+    "red-v1-infrastructure-failure.json",
+    "red-v2-resource-failure.json"
+  ],
+  "phases": {
+    "red": {
+      "plan": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/red-plan.json",
+        "bytes": 1536198,
+        "sha256": "50301587f207d5f9bca0d2b802a0d3650c4629a8776bbde701687d10a90ad32f"
+      },
+      "receipt": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/red/receipt.json",
+        "bytes": 15082,
+        "sha256": "010355b3d981067d34b00eca87924da3ecec52eb382f820805dfd0ed78f5c8cb"
+      },
+      "actual_observer": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/red-actual-tool.json",
+        "bytes": 1381,
+        "sha256": "65b99b8710487582ed648a720acf6bb3555121eaffb1c8ef32a2746565a9fa92"
+      },
+      "source_commit": "e6f215bcdc50afa727e9d40739fae4ae2c187c32",
+      "explicit_source_tool_pins": 4480,
+      "actual_tool_exit": 0,
+      "actual_whole_s": 47.70742232599878,
+      "actual_Node_exit": 1,
+      "actual_Node_observed_wall_s": 38.752738971001236,
+      "Bash_time": "real 47.54\nuser 31.24\nsys 15.11",
+      "peak_owned_sampled_RSS_bytes": 600596480,
+      "peak_conservative_bytes": 11486298112,
+      "joint_future_bytes": 2684354560,
+      "min_free_bytes": {
+        "/tmp": 539181056,
+        "/workspace": 992620544
+      },
+      "OOM_all_zero": true,
+      "source_pre_post_held": true,
+      "all_recorded_groups_absent": true,
+      "all_recorded_old_PIDs_absent": true,
+      "logs": {
+        "red.stdout": {
+          "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/red/red.stdout",
+          "bytes": 1227,
+          "sha256": "4d05796814c0c05eea45ef6b6092f79a9ccad4c0eb9b9c905eb92a8ba467fd34"
+        },
+        "red.stderr": {
+          "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/red/red.stderr",
+          "bytes": 1569,
+          "sha256": "59be60fe1a45c598220a8854ac63e8921f349f01e93e7f4c23515fb4f61081cc"
+        }
+      },
+      "selected_case": {
+        "title": "keeps link controls available when the sheet rail interrupts entry animation",
+        "status": "failed",
+        "duration_ms": 4760.057817000001
+      },
+      "unselected_original_cases": 4,
+      "result": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/red/result.json",
+        "bytes": 3656,
+        "sha256": "3f9bbd9d379a7b1f9d5d6ab77f5271fe8aa6698049ab8c7a1d017aba20c0bc8e"
+      },
+      "expected_specific_arrival_assertion_failure": true,
+      "expected_Node_exit": 1
+    },
+    "green": {
+      "plan": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/green-plan.json",
+        "bytes": 1536202,
+        "sha256": "1853935802de6a759f172dcfe65491679b2babfb03673ffd56b77d815ab6c268"
+      },
+      "receipt": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/green/receipt.json",
+        "bytes": 12602,
+        "sha256": "669255ed04049db6ca15e00a0a50e899b9a157592fc16c697d1d2f304248756c"
+      },
+      "actual_observer": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/green-actual-tool.json",
+        "bytes": 1386,
+        "sha256": "9afcdc71727d75862a4bdc96217a0a2109a1b7c4be27224a8ab5ef47b1e1ba40"
+      },
+      "source_commit": "3ba1c9d67bab35f0291fd35429c521c2ae0cff1c",
+      "explicit_source_tool_pins": 4480,
+      "actual_tool_exit": 0,
+      "actual_whole_s": 29.869843011983903,
+      "actual_Node_exit": 0,
+      "actual_Node_observed_wall_s": 22.1072020099964,
+      "Bash_time": "real 29.33\nuser 20.85\nsys 8.14",
+      "peak_owned_sampled_RSS_bytes": 578080768,
+      "peak_conservative_bytes": 11548483584,
+      "joint_future_bytes": 2684354560,
+      "min_free_bytes": {
+        "/tmp": 539181056,
+        "/workspace": 988925952
+      },
+      "OOM_all_zero": true,
+      "source_pre_post_held": true,
+      "all_recorded_groups_absent": true,
+      "all_recorded_old_PIDs_absent": true,
+      "logs": {
+        "green.stdout": {
+          "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/green/green.stdout",
+          "bytes": 849,
+          "sha256": "7e7649173e216bd4ea027fd289842301bc2e9b6cbb3142ba9d1437876a5b897b"
+        },
+        "green.stderr": {
+          "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/green/green.stderr",
+          "bytes": 530,
+          "sha256": "878b1425f3df24db0fb252c2a98205c09807d7ddf0e34cc140ad72481a00e60e"
+        }
+      },
+      "selected_case": {
+        "title": "keeps link controls available when the sheet rail interrupts entry animation",
+        "status": "passed",
+        "duration_ms": 2998.6714269999975
+      },
+      "unselected_original_cases": 4,
+      "result": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/green/result.json",
+        "bytes": 2346,
+        "sha256": "c69d3c0d12e5812f93cbc563c49043fd8c60dba907c06ada36cc183703a5fa98"
+      }
+    },
+    "lint": {
+      "plan": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/lint-plan.json",
+        "bytes": 1535956,
+        "sha256": "54b1d29e1c5ebe4d9aeb0db1eada8a6dfcc389a1f931a89b973f1b4a8b23dd4e"
+      },
+      "receipt": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/lint/receipt.json",
+        "bytes": 11329,
+        "sha256": "faf91bce3c1048a6a029f109a567653b5effff08ab327b3804083a04e767ae98"
+      },
+      "actual_observer": {
+        "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/lint-actual-tool.json",
+        "bytes": 1383,
+        "sha256": "d6fa279e5f0dc78838ce75f064a38993bcc86b0e3f0e1e586c7a942fb78b336d"
+      },
+      "source_commit": "3ba1c9d67bab35f0291fd35429c521c2ae0cff1c",
+      "explicit_source_tool_pins": 4480,
+      "actual_tool_exit": 0,
+      "actual_whole_s": 39.69040931900963,
+      "actual_Node_exit": 0,
+      "actual_Node_observed_wall_s": 32.62327158197877,
+      "Bash_time": "real 39.56\nuser 24.12\nsys 14.14",
+      "peak_owned_sampled_RSS_bytes": 310198272,
+      "peak_conservative_bytes": 11430617088,
+      "joint_future_bytes": 2684354560,
+      "min_free_bytes": {
+        "/tmp": 539181056,
+        "/workspace": 976666624
+      },
+      "OOM_all_zero": true,
+      "source_pre_post_held": true,
+      "all_recorded_groups_absent": true,
+      "all_recorded_old_PIDs_absent": true,
+      "logs": {
+        "lint.stdout": {
+          "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/lint/lint.stdout",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "lint.stderr": {
+          "path": "/workspace/scratch/page-link-entry-navigation-external/batch-fe2ddc2ea8704406b9bf2fc4abe88aee/lint/lint.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  },
+  "Node22_pin": {
+    "bytes": 124827920,
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node"
+  },
+  "limits": {
+    "case_ms": 10000,
+    "worker_s": 100,
+    "whole_s": 120,
+    "Node_heap_MiB": 256,
+    "owned_sampled_RSS_cap_MiB": 768,
+    "other_forecast_MiB": 1792,
+    "joint_forecast_MiB": 2560,
+    "owned_output_cap_MiB": 16,
+    "tmp_floor_MiB": 512,
+    "workspace_floor_MiB": 128
+  },
+  "scope_limits": [
+    "Four preexisting smoke cases were unselected in both runs.",
+    "Installed selected source/tool/package closure is pinned; complete dynamic loaded dependency closure remains UNKNOWN.",
+    "Sampled RSS and cgroup limits do not claim continuous per-process peak coverage.",
+    "No browser, full test suite, type check, build, physical-position or device qualification is inferred."
+  ]
+}
