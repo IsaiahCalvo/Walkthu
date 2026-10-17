@@ -1,0 +1,20 @@
+{
+  "files": {
+    "experiments/learned-revisit-ambiguity-support/.gitignore": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793",
+    "experiments/learned-revisit-ambiguity-support/LICENSE": "8e1686bca09485471ffbe8b54ff7e7fce301cd1806ef62251d3dca92b5a898b7",
+    "experiments/learned-revisit-ambiguity-support/PLAN.json": "a406bf622facbdbdef6d3a0e9d406773c6ec03d82876f3352a145a1acecde3c7",
+    "experiments/learned-revisit-ambiguity-support/README.md": "ebe5e1947fd7ce786bff24f6e04fb68cb04be2fe3bae80e4832afdd4cefd5f82",
+    "experiments/learned-revisit-ambiguity-support/observer.py": "9fb142b384ac01f027d76e30c8ef7ab99bc67b862c753cb988ec6ccb672d36f6",
+    "experiments/learned-revisit-ambiguity-support/predictions.py": "72d348c1c818cb42b4c88634fcd02ef98d1443a76fd2de2b58a49e8ea7f6eb56",
+    "experiments/learned-revisit-ambiguity-support/run_controls.py": "10b973440c25a86444143ee7b7acc53998671458c9925e8e24fec9f23f62d83a",
+    "experiments/learned-revisit-ambiguity-support/source-derivation.json": "4e79af903827847735e096acfedbbf4804d814224d134e2ecb004c9e68197278",
+    "experiments/learned-revisit-ambiguity-support/test_observer.py": "d81403ddf4d240bc5b0b45c90f69c2923ce9a73528cf8909443e35b402497b08",
+    "experiments/learned-revisit-reference-labels/cached_worker.py": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0"
+  },
+  "real_replay_executed": false,
+  "schema": "walkthu-magnetic-support-source-freeze-v1"
+}

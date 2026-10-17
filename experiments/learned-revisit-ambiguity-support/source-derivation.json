@@ -1,0 +1,17 @@
+{
+  "derived_sha256": "2775dafe581ba11665d7c09ec950d244b25508337cd64955e19238af03bd6cb5",
+  "extra_dtw_evaluations_by_hooks": 0,
+  "inverse_restores_original_bytes": true,
+  "old_files_modified": false,
+  "original_sha256": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+  "schema": "walkthu-magnetic-support-source-derivation-v1",
+  "source_pins": {
+    "learned-revisit-reference-labels/cached_worker.py": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+    "learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad",
+    "magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0"
+  },
+  "unique_insertions": 4,
+  "values_copied": "primitive IDs/time/direction/score/counter/group metadata; no mutable matcher references or vectors"
+}

@@ -1,0 +1,78 @@
+{
+  "excludes": [
+    "this manifest",
+    "__pycache__"
+  ],
+  "files": {
+    "experiments/learned-revisit-ambiguity-support/.gitignore": {
+      "bytes": 19,
+      "sha256": "862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793"
+    },
+    "experiments/learned-revisit-ambiguity-support/LICENSE": {
+      "bytes": 1316,
+      "sha256": "8e1686bca09485471ffbe8b54ff7e7fce301cd1806ef62251d3dca92b5a898b7"
+    },
+    "experiments/learned-revisit-ambiguity-support/PLAN.json": {
+      "bytes": 2569,
+      "sha256": "a406bf622facbdbdef6d3a0e9d406773c6ec03d82876f3352a145a1acecde3c7"
+    },
+    "experiments/learned-revisit-ambiguity-support/README.md": {
+      "bytes": 4637,
+      "sha256": "ebe5e1947fd7ce786bff24f6e04fb68cb04be2fe3bae80e4832afdd4cefd5f82"
+    },
+    "experiments/learned-revisit-ambiguity-support/observer.py": {
+      "bytes": 16266,
+      "sha256": "9fb142b384ac01f027d76e30c8ef7ab99bc67b862c753cb988ec6ccb672d36f6"
+    },
+    "experiments/learned-revisit-ambiguity-support/predictions.py": {
+      "bytes": 2993,
+      "sha256": "72d348c1c818cb42b4c88634fcd02ef98d1443a76fd2de2b58a49e8ea7f6eb56"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/17/controls.log": {
+      "bytes": 2690,
+      "sha256": "345f5329c437c0d6779366f18773fcb89991e2c0e1d9649995b4a77055291513"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/17/receipt.json": {
+      "bytes": 4179,
+      "sha256": "44f11de6eacc6ee3b0a94f57b6dc65d661cdf3289088d88486b58e318a4d8dad"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/19/controls.log": {
+      "bytes": 2986,
+      "sha256": "2734f513115419b120dc0aa4ce0d9717d36a1a26c5706e74579cce3525a6a015"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/19/receipt.json": {
+      "bytes": 3998,
+      "sha256": "4d260b5c2f4ad1b8751448a38ffd4b6bef410b84dc491d1b55305e901de9652e"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/21/controls.log": {
+      "bytes": 3284,
+      "sha256": "bdbdb78f64939e69f806d0c4edf3de9574b8c2967ce8915a62e2b98f3a7585f3"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/21/receipt.json": {
+      "bytes": 4452,
+      "sha256": "4a3a202f0e3e1f8e4ecbabc89f7dd19c32e21a73e5a2bcad8d4d7bbf21b36b7d"
+    },
+    "experiments/learned-revisit-ambiguity-support/results/actual-controls.json": {
+      "bytes": 2456,
+      "sha256": "d3f3f4eb579733f10d57f4df9fd35340453b4e72bdd92f8e92a7e5614c80288f"
+    },
+    "experiments/learned-revisit-ambiguity-support/run_controls.py": {
+      "bytes": 6607,
+      "sha256": "10b973440c25a86444143ee7b7acc53998671458c9925e8e24fec9f23f62d83a"
+    },
+    "experiments/learned-revisit-ambiguity-support/source-derivation.json": {
+      "bytes": 1103,
+      "sha256": "4e79af903827847735e096acfedbbf4804d814224d134e2ecb004c9e68197278"
+    },
+    "experiments/learned-revisit-ambiguity-support/source-freeze.json": {
+      "bytes": 1959,
+      "sha256": "5ac7566305cc84af951f4b522f74dcc2ad14c3348b0c07e80f2715634e883a74"
+    },
+    "experiments/learned-revisit-ambiguity-support/test_observer.py": {
+      "bytes": 13987,
+      "sha256": "d81403ddf4d240bc5b0b45c90f69c2923ce9a73528cf8909443e35b402497b08"
+    }
+  },
+  "raw_public_or_private_rows_included": false,
+  "schema": "walkthu-magnetic-support-publication-v1"
+}

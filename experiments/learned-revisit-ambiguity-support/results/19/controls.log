@@ -1,0 +1,28 @@
+test_actual_support_reducer_uses_every_alternative_after_seal (__main__.ObserverTests.test_actual_support_reducer_uses_every_alternative_after_seal) ... ok
+test_all_authored_queries_statuses_and_counters_match_old (__main__.ObserverTests.test_all_authored_queries_statuses_and_counters_match_old) ... ok
+test_changed_prediction_file_blocks_reference_factory (__main__.ObserverTests.test_changed_prediction_file_blocks_reference_factory) ... ok
+test_changed_source_rejected_before_execution (__main__.ObserverTests.test_changed_source_rejected_before_execution) ... ok
+test_constant_degenerate_window_is_not_informative (__main__.ObserverTests.test_constant_degenerate_window_is_not_informative) ... ok
+test_direction_cap_fails_instead_of_omitting_alternative (__main__.ObserverTests.test_direction_cap_fails_instead_of_omitting_alternative) ... ok
+test_disconnected_groups_still_abstain (__main__.ObserverTests.test_disconnected_groups_still_abstain) ... ok
+test_duplicate_query_is_not_overwritten (__main__.ObserverTests.test_duplicate_query_is_not_overwritten) ... ok
+test_exact_causal_boundary_is_inclusive (__main__.ObserverTests.test_exact_causal_boundary_is_inclusive) ... ok
+test_no_eligible_rows_preserves_explicit_query (__main__.ObserverTests.test_no_eligible_rows_preserves_explicit_query) ... ok
+test_output_cap_fails_instead_of_partial_success (__main__.ObserverTests.test_output_cap_fails_instead_of_partial_success) ... ok
+test_overflow_is_explicit_no_match_not_invalid_json (__main__.ObserverTests.test_overflow_is_explicit_no_match_not_invalid_json) ... /workspace/scratch/generic-web-cache-admission/experiments/nclt-magnetic-reference/engine.py:149: RuntimeWarning: overflow encountered in subtract
+  difference=np.maximum(np.maximum(lower-current_values,current_values-upper),0)
+/workspace/scratch/generic-web-cache-admission/experiments/nclt-magnetic-reference/engine.py:150: RuntimeWarning: overflow encountered in subtract
+  bounds.append(np.sum(difference*difference,axis=1))
+ok
+test_palindrome_direction_tie_remains_forward (__main__.ObserverTests.test_palindrome_direction_tie_remains_forward) ... ok
+test_reference_callback_only_after_durable_unchanged_seal (__main__.ObserverTests.test_reference_callback_only_after_durable_unchanged_seal) ... ok
+test_reverse_choice_and_anchor_bit_exact (__main__.ObserverTests.test_reverse_choice_and_anchor_bit_exact) ... ok
+test_reversible_exact_source_derivation (__main__.ObserverTests.test_reversible_exact_source_derivation) ... ok
+test_safe_pruned_both_directions_retained (__main__.ObserverTests.test_safe_pruned_both_directions_retained) ... ok
+test_transitive_group_preserves_single_candidate (__main__.ObserverTests.test_transitive_group_preserves_single_candidate) ... ok
+test_transitive_temporal_group_not_spatial_uniqueness (__main__.ObserverTests.test_transitive_temporal_group_not_spatial_uniqueness) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 2.343s
+
+OK

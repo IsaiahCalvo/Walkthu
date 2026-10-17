@@ -1,0 +1,105 @@
+{
+  "status": "passed",
+  "source_before": {
+    "experiments/learned-revisit-ambiguity-support/observer.py": "9fb142b384ac01f027d76e30c8ef7ab99bc67b862c753cb988ec6ccb672d36f6",
+    "experiments/learned-revisit-ambiguity-support/predictions.py": "72d348c1c818cb42b4c88634fcd02ef98d1443a76fd2de2b58a49e8ea7f6eb56",
+    "experiments/learned-revisit-ambiguity-support/run_controls.py": "10b973440c25a86444143ee7b7acc53998671458c9925e8e24fec9f23f62d83a",
+    "experiments/learned-revisit-ambiguity-support/test_observer.py": "d81403ddf4d240bc5b0b45c90f69c2923ce9a73528cf8909443e35b402497b08",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/learned-revisit-reference-labels/cached_worker.py": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+  },
+  "authored_only": true,
+  "cached_sensor_or_reference_access": false,
+  "cap_s": 60,
+  "output": "/tmp/walkthu-learned-revisit-support-controls/cf7aac98-442e-4533-95b0-5a86491f8674",
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-B",
+    "/workspace/scratch/generic-web-cache-admission/experiments/learned-revisit-ambiguity-support/test_observer.py"
+  ],
+  "child_exit": 0,
+  "original_remaining": [],
+  "remaining_owned": [],
+  "source_after": {
+    "experiments/learned-revisit-ambiguity-support/observer.py": "9fb142b384ac01f027d76e30c8ef7ab99bc67b862c753cb988ec6ccb672d36f6",
+    "experiments/learned-revisit-ambiguity-support/predictions.py": "72d348c1c818cb42b4c88634fcd02ef98d1443a76fd2de2b58a49e8ea7f6eb56",
+    "experiments/learned-revisit-ambiguity-support/run_controls.py": "10b973440c25a86444143ee7b7acc53998671458c9925e8e24fec9f23f62d83a",
+    "experiments/learned-revisit-ambiguity-support/test_observer.py": "d81403ddf4d240bc5b0b45c90f69c2923ce9a73528cf8909443e35b402497b08",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/learned-revisit-reference-labels/cached_worker.py": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+  },
+  "source_unchanged": true,
+  "resources": [
+    {
+      "anon_shmem_kernel": 10953945088,
+      "forecast": 12430340096,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 753819648,
+      "overlay_free": 174206976
+    },
+    {
+      "anon_shmem_kernel": 10954186752,
+      "forecast": 12430581760,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 753819648,
+      "overlay_free": 174206976
+    },
+    {
+      "anon_shmem_kernel": 10957922304,
+      "forecast": 12434317312,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 753557504,
+      "overlay_free": 174206976
+    },
+    {
+      "anon_shmem_kernel": 10963603456,
+      "forecast": 12439998464,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 753295360,
+      "overlay_free": 174206976
+    },
+    {
+      "anon_shmem_kernel": 10965528576,
+      "forecast": 12441923584,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 752922624,
+      "overlay_free": 174206976
+    },
+    {
+      "anon_shmem_kernel": 10965266432,
+      "forecast": 12441661440,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 752660480,
+      "overlay_free": 174206976
+    },
+    {
+      "anon_shmem_kernel": 10991542272,
+      "forecast": 12467937280,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 752529408,
+      "overlay_free": 174206976
+    },
+    {
+      "anon_shmem_kernel": 10957574144,
+      "forecast": 12433969152,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 752263168,
+      "overlay_free": 173760512
+    }
+  ],
+  "elapsed_before_publication_s": 3.8966383849910926
+}

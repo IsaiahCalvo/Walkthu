@@ -1,0 +1,103 @@
+{
+  "status": "passed",
+  "source_before": {
+    "experiments/learned-revisit-ambiguity-support/observer.py": "557457a9444e47770b81826892b9a30e7856b85848a8411588b6b769e83ace89",
+    "experiments/learned-revisit-ambiguity-support/run_controls.py": "10b973440c25a86444143ee7b7acc53998671458c9925e8e24fec9f23f62d83a",
+    "experiments/learned-revisit-ambiguity-support/test_observer.py": "9e4419675aefd07455671b598aeb0875098e1434e9f3cb0db8eccfeeb4461ce3",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/learned-revisit-reference-labels/cached_worker.py": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+  },
+  "authored_only": true,
+  "cached_sensor_or_reference_access": false,
+  "cap_s": 60,
+  "output": "/tmp/walkthu-learned-revisit-support-controls/72f65598-6acf-49c6-a784-33cd40d3f0e9",
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-B",
+    "/workspace/scratch/generic-web-cache-admission/experiments/learned-revisit-ambiguity-support/test_observer.py"
+  ],
+  "child_exit": 0,
+  "original_remaining": [],
+  "remaining_owned": [],
+  "source_after": {
+    "experiments/learned-revisit-ambiguity-support/observer.py": "557457a9444e47770b81826892b9a30e7856b85848a8411588b6b769e83ace89",
+    "experiments/learned-revisit-ambiguity-support/run_controls.py": "10b973440c25a86444143ee7b7acc53998671458c9925e8e24fec9f23f62d83a",
+    "experiments/learned-revisit-ambiguity-support/test_observer.py": "9e4419675aefd07455671b598aeb0875098e1434e9f3cb0db8eccfeeb4461ce3",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/learned-revisit-reference-labels/cached_worker.py": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+  },
+  "source_unchanged": true,
+  "resources": [
+    {
+      "anon_shmem_kernel": 10653155328,
+      "forecast": 12129550336,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 808431616,
+      "overlay_free": 175030272
+    },
+    {
+      "anon_shmem_kernel": 10653986816,
+      "forecast": 12130381824,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 808431616,
+      "overlay_free": 175030272
+    },
+    {
+      "anon_shmem_kernel": 10813505536,
+      "forecast": 12289900544,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 808423424,
+      "overlay_free": 175030272
+    },
+    {
+      "anon_shmem_kernel": 10717380608,
+      "forecast": 12193775616,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 808423424,
+      "overlay_free": 175030272
+    },
+    {
+      "anon_shmem_kernel": 10737729536,
+      "forecast": 12214124544,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 808419328,
+      "overlay_free": 175030272
+    },
+    {
+      "anon_shmem_kernel": 10738245632,
+      "forecast": 12214640640,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 808419328,
+      "overlay_free": 175030272
+    },
+    {
+      "anon_shmem_kernel": 10738245632,
+      "forecast": 12214640640,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 808415232,
+      "overlay_free": 175030272
+    },
+    {
+      "anon_shmem_kernel": 10832670720,
+      "forecast": 12309065728,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 808402944,
+      "overlay_free": 175030272
+    }
+  ],
+  "elapsed_before_publication_s": 4.099264151998796
+}

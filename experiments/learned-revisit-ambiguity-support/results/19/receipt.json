@@ -1,0 +1,95 @@
+{
+  "status": "passed",
+  "source_before": {
+    "experiments/learned-revisit-ambiguity-support/observer.py": "9fb142b384ac01f027d76e30c8ef7ab99bc67b862c753cb988ec6ccb672d36f6",
+    "experiments/learned-revisit-ambiguity-support/run_controls.py": "10b973440c25a86444143ee7b7acc53998671458c9925e8e24fec9f23f62d83a",
+    "experiments/learned-revisit-ambiguity-support/test_observer.py": "365ec2e3f9703a842101987d15fa74f1c174f3c73ac5130e33c5a35db4e21cbe",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/learned-revisit-reference-labels/cached_worker.py": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+  },
+  "authored_only": true,
+  "cached_sensor_or_reference_access": false,
+  "cap_s": 60,
+  "output": "/tmp/walkthu-learned-revisit-support-controls/f83a36cc-af4f-4af4-a90b-abf32fb64125",
+  "argv": [
+    "/workspace/scratch/rgbd-odometry-venv/bin/python",
+    "-B",
+    "/workspace/scratch/generic-web-cache-admission/experiments/learned-revisit-ambiguity-support/test_observer.py"
+  ],
+  "child_exit": 0,
+  "original_remaining": [],
+  "remaining_owned": [],
+  "source_after": {
+    "experiments/learned-revisit-ambiguity-support/observer.py": "9fb142b384ac01f027d76e30c8ef7ab99bc67b862c753cb988ec6ccb672d36f6",
+    "experiments/learned-revisit-ambiguity-support/run_controls.py": "10b973440c25a86444143ee7b7acc53998671458c9925e8e24fec9f23f62d83a",
+    "experiments/learned-revisit-ambiguity-support/test_observer.py": "365ec2e3f9703a842101987d15fa74f1c174f3c73ac5130e33c5a35db4e21cbe",
+    "experiments/nclt-magnetic-reference/engine.py": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0",
+    "experiments/magnetic-revisit/detector.py": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe",
+    "experiments/magnetic-speed-reversal/candidate.py": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d",
+    "experiments/learned-revisit-reference-labels/cached_worker.py": "41e79ed7db6ec824fb2ea21514bc78ae821620f0bc77042a2285583b0945dd65",
+    "experiments/learned-revisit-reference-labels/reference_labels.py": "cbff5580e6257ab4256bbf426702cfbb75d816c38539050dde42dde650a991ad"
+  },
+  "source_unchanged": true,
+  "resources": [
+    {
+      "anon_shmem_kernel": 10901684224,
+      "forecast": 12378079232,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 783691776,
+      "overlay_free": 174215168
+    },
+    {
+      "anon_shmem_kernel": 10901950464,
+      "forecast": 12378345472,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 783691776,
+      "overlay_free": 174215168
+    },
+    {
+      "anon_shmem_kernel": 10914557952,
+      "forecast": 12390952960,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 783458304,
+      "overlay_free": 174215168
+    },
+    {
+      "anon_shmem_kernel": 10903793664,
+      "forecast": 12380188672,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 783093760,
+      "overlay_free": 174215168
+    },
+    {
+      "anon_shmem_kernel": 10909609984,
+      "forecast": 12386004992,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 782827520,
+      "overlay_free": 174215168
+    },
+    {
+      "anon_shmem_kernel": 10919505920,
+      "forecast": 12395900928,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 782700544,
+      "overlay_free": 174215168
+    },
+    {
+      "anon_shmem_kernel": 10916110336,
+      "forecast": 12392505344,
+      "oom": 0,
+      "oom_kill": 0,
+      "tmp_free": 782442496,
+      "overlay_free": 174215168
+    }
+  ],
+  "elapsed_before_publication_s": 3.4304051809886005
+}

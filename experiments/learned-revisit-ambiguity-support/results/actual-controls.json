@@ -1,0 +1,65 @@
+{
+  "attempts": [
+    {
+      "authored_tests": 17,
+      "child_exit": 0,
+      "elapsed_before_publication_s": 4.099264151998796,
+      "log_sha256": "345f5329c437c0d6779366f18773fcb89991e2c0e1d9649995b4a77055291513",
+      "max_projected_bytes": 12309065728,
+      "min_overlay_free": 175030272,
+      "min_tmp_free": 808402944,
+      "oom_delta": 0,
+      "oom_kill_delta": 0,
+      "original_remaining": [],
+      "receipt_sha256": "44f11de6eacc6ee3b0a94f57b6dc65d661cdf3289088d88486b58e318a4d8dad",
+      "remaining_owned": [],
+      "source_unchanged": true,
+      "status": "passed"
+    },
+    {
+      "authored_tests": 19,
+      "child_exit": 0,
+      "elapsed_before_publication_s": 3.4304051809886005,
+      "log_sha256": "2734f513115419b120dc0aa4ce0d9717d36a1a26c5706e74579cce3525a6a015",
+      "max_projected_bytes": 12395900928,
+      "min_overlay_free": 174215168,
+      "min_tmp_free": 782442496,
+      "oom_delta": 0,
+      "oom_kill_delta": 0,
+      "original_remaining": [],
+      "receipt_sha256": "4d260b5c2f4ad1b8751448a38ffd4b6bef410b84dc491d1b55305e901de9652e",
+      "remaining_owned": [],
+      "source_unchanged": true,
+      "status": "passed"
+    },
+    {
+      "authored_tests": 21,
+      "child_exit": 0,
+      "elapsed_before_publication_s": 3.8966383849910926,
+      "log_sha256": "bdbdb78f64939e69f806d0c4edf3de9574b8c2967ce8915a62e2b98f3a7585f3",
+      "max_projected_bytes": 12467937280,
+      "min_overlay_free": 173760512,
+      "min_tmp_free": 752263168,
+      "oom_delta": 0,
+      "oom_kill_delta": 0,
+      "original_remaining": [],
+      "receipt_sha256": "4a3a202f0e3e1f8e4ecbabc89f7dd19c32e21a73e5a2bcad8d4d7bbf21b36b7d",
+      "remaining_owned": [],
+      "source_unchanged": true,
+      "status": "passed"
+    }
+  ],
+  "broad_repository_verification": "Owned by root; scoped authored experiment checks under explicit CPU/memory grant",
+  "cached_sensor_reference_reads": false,
+  "latest_outer_tool_exit": 0,
+  "latest_postpublication_wall_lower_bound_s": 3.8970835880027153,
+  "latest_test_count": 21,
+  "limits": [
+    "Best-effort shared cgroup watcher, no OS memory reservation",
+    "Post-publication lower bound does not include the final interpreter/tool tail",
+    "Authored independent label positions are test fixtures only",
+    "Passing source controls do not qualify any new real matcher result"
+  ],
+  "real_replay_executed": false,
+  "schema": "walkthu-magnetic-support-authored-controls-v1"
+}

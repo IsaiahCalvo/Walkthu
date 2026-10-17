@@ -1,0 +1,70 @@
+{
+  "all_unavailable_support_unknown": true,
+  "automatic_fix_authorized": false,
+  "causal_separation_us": 30000000,
+  "comparison": {
+    "all_frozen_alternatives": true,
+    "exact_index_split_and_counters": true,
+    "exact_status_anchor_direction": true,
+    "exact_winner_distance_binary64": true,
+    "extra_independent_queries": 0,
+    "heldout_enrollment": false,
+    "passes": [
+      "unmodified baseline",
+      "reversibly instrumented same source"
+    ],
+    "same_rows": true,
+    "threshold_or_policy_changed": false
+  },
+  "fixed_denominators": {
+    "complete_windows": 2751,
+    "crossing_windows": 3,
+    "heldout_queries": 1374,
+    "historical_false_candidates": 37,
+    "nominal_reference_negative_queries": 1127,
+    "query_statuses": {
+      "ambiguous": 277,
+      "candidate": 40,
+      "low_information": 950,
+      "no_match": 107
+    },
+    "training": 171
+  },
+  "inputs": {
+    "cache": "/tmp/walkthu-nclt-20120108",
+    "groundtruth_2012-01-08.csv": "4a4f3406026a3b65b858eb0a75e22a5192c209a67619cb301605de1333f8e941",
+    "historical_prediction_metadata_sha256": "870033fea110b631ada59224ca0d2c81cb797d9a5386ecb6ee189570e6f55073",
+    "ms25.csv": "a83c295e2f266e915e25fab58e739ea3393707c1807d412cd5c91dec42d6da0c"
+  },
+  "max_reference_gap_us": 100000,
+  "negative_rule_m": 8.0,
+  "output_cap_basis": "Prospective static record-size allowance for <=469908 directional alternatives plus all index/group edges; 64MiB source-proposal allowance superseded BEFORE any data run. Original run caps/status unchanged.",
+  "physical_truth_qualified": false,
+  "population_false_positive_rate": null,
+  "positive_revisits_inferred": false,
+  "raw_outputs_git": false,
+  "reference_access_order": [
+    "authored controls",
+    "fixed source/input verification",
+    "baseline predictions",
+    "observed predictions and exact historical comparison",
+    "durable all-status prediction/support files and hashes",
+    "only then reference file access",
+    "unchanged all-query labels and all within-group alternative-pair reference support counts"
+  ],
+  "run": {
+    "address_space_bytes": 2147483648,
+    "cleanup_reserve_s": 20,
+    "combined_external_output_cap_bytes": 201326592,
+    "direction_record_cap": 500000,
+    "file_count_cap": 32,
+    "reference_rows_cap": 1000000,
+    "signal_rows_cap": 300000,
+    "single_cpu": true,
+    "support_file_cap_bytes": 134217728,
+    "whole_s": 300,
+    "work_s": 280
+  },
+  "schema": "walkthu-magnetic-support-prospective-plan-v1",
+  "status": "source-and-authored-controls-only-real-replay-held"
+}
