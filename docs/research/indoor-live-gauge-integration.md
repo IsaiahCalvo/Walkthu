@@ -117,3 +117,12 @@ execution. No recorded real-world images or coordinates were consumed.
 | `experiments/ordinal-streaming-lineage/lineage.mjs` | 5036 | `d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf` |
 | `experiments/ordinal-three-fix-plan-registration/registration.mjs` | 11367 | `847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2` |
 | `package.json` | 1942 | `d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a` |
+
+## Authored triangle correction
+
+The new consumer test now converts a constant 100-pixels-per-authored-world-unit
+scale separately through `page.width` and `page.height`. It preserves the actual
+1000×800 page, three-fix/future-projection assertions and numerical thresholds.
+The previous equal percentage slopes, failed source and artifacts remain in the
+preceding commit. Production consumer and all 29 existing root controls are
+unchanged. A fresh bounded test is required; no rerun has yet succeeded.

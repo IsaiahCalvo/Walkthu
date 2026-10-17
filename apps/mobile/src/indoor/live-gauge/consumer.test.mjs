@@ -154,7 +154,8 @@ test('three actual consumer fixes register only future poses and reset clears bo
   const f=fixture();assert.equal(f.consumer.attachPipeline(f.pipeline),undefined);
   f.consumer.setPhysicalLevel('explicit-physical-level');walk(f);
   const positions=[[.4,.04,.03],[.1,.24,.03],[-.2,.04,.03],[-.3,.1,.03]];
-  const point=t=>({...page,xPct:.5-t[0]*.1,yPct:.5-t[1]*.1});
+  // Equal pixel scale on a rectangular page requires unequal percentage slopes.
+  const point=t=>({...page,xPct:.5-t[0]*100/page.width,yPct:.5-t[1]*100/page.height});
   for(let i=3;i<=5;i++) {
     if(i>3)assert.equal(f.consumer.onLocalFeatures(read(f,i,project(scene().R,positions[i-3]))),undefined);
     assert.equal(f.events.at(-1).conditionalPlan,null);
