@@ -13,7 +13,60 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 05:01 UTC
+## Current execution checkpoint — 2026-10-17 05:18 UTC
+
+Goal remains ACTIVE/UNFINISHED; current source was pushed through5cf4ba75. Actual
+viewer page linking is implemented. The new model-at-start WAIT fix passes3 actual
+startup controls +ES2022 in82.540s/tool0. Throwing UI-consumer cleanup is repaired:
+all3 actual lifecycle controls pass10.090s within a FAILED80.914s whole stage due
+one missing no-op reset in the authored processor fixture. Source-only fixture
+completion3336b30d preserves production behavior; current full mobile types,
+scoped lint and actual ROOT Metro closure are being frozen, not yet passed.
+
+GNU13 independent adapter controls +strict types ACTUALPASS49.45s/tool0; all601
+raw proof and sticky policy stay separate. Fresh numerical runtime71473099
+ACTUALLY FAILED5.22s before any native PID/create: frozen public derivation metadata
+is881,319 bytes, exceeding the worker AND GNU consumer's64KiB document cap.
+No mathematical/kernel/pose error was observed. Mechanical1MiB document-only
+single-consumer-TU repair reuses21 exact completed GNU objects and preserves case,
+models, IMU, gray pixels, numerical caps and clock/frame provenance. Compiler plan
+68df5505 is pending source ACK/conditional lease; real601 replay and GT metrics
+remain UNRUN. Prior GNU120.48s build success and failed runtime remain distinct.
+
+Root diagnostic RawAdapter frame/metre/gap source independently ACKed. Actual
+76 authored normalization/numerical/RawAdapter controls PASS1.019685s/tool0,
+receiptdcf39ec9; eight separate sealed-input rejection controls PASS0.042203s
+(tool0.210833s), receiptc6042e67. No real raw/reference/estimator records opened.
+The source-only child-free score runner94da598f requires complete independent
+601 proof/close/EOF/actual tool seals BEFORE hashing/reading GT, retains fixed
+first-source SE3/scale1 and five causal-prefix comparisons, writes traces privately.
+Actual whole post-scoring execution and reference accuracy are still pending.
+
+Matched Worker new filesystem variant preserves independent tmp512MiB and full
+workspace704MiB prospective budget. Two real supervisor pool-fault controls PASS
+2.782475s/tool0/sourceheld/owned[]. First actualABBA attempt0e69ff3b FAILED6.812295s
+in source preflight on inherited stale ROOT Gradle pin;0/12 contexts,0/16 calls,
+no browser/native child. It does not show an optimization result. Exact causal
+pin correction/source checks are pending; original17/new20 assets and all runtime
+limits stay unchanged. No blind retry or speedup claim.
+
+Separate dual Android smoke preparation ACTUALPASS1.950003s/tool0/CPU0released;
+plan616ff8aa binds original ABI1 Service plus direct genuine JNIv2 test and exact
+static artifacts, without injecting runtime proof or changing production gates.
+Physical source ACK exists;7Python/15Kotlin/10APK jobs remain UNRUN. This8-frame
+case has13,880-byte derivation and typed JNI does not read evidence-path documents,
+so the GNU601 metadata-cap failure does not imply an Android case change. Actual
+Android runtime/copy/guest remain HELD until new APK and dual-journal binding.
+
+Single further restorable SOURCE candidate indoor-android-cloud-selftest (distinct
+from protected indoor-generic-cloud-selftest) has seven current owner clearances.
+V17 proposal7ac448fa retains154 identical large/data-like copies, old refs and exact
+restore arrays; no normal removal yet. All raw/cache/SDK/AVD/APK/quarantine remain
+protected. Existing stable Expo Go lab/QR/inbox remain unchanged. Current application
+source is frozen for full-mobile/types/lint/Metro checks; next full verify and
+verify:lint still required. No paid service, new phone walk, merge or reminder.
+
+## Previous execution checkpoint — 2026-10-17 05:01 UTC
 
 Actual current V2 native bridge verification now PASSED214.63s/tool0/session43236:
 12 source controls,35 Kotlin assertions, both real Android/Expo/RN API scopes
