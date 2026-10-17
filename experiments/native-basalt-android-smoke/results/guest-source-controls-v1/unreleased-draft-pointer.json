@@ -1,0 +1,9 @@
+{
+  "SDK_fresh_body_hashes": false,
+  "draft_path": "/workspace/scratch/native-basalt-android-smoke-external/guest-bound-v1-a7b4c63d1c824c579e73550d8f39a208/draft.json",
+  "draft_sha256": "e99fceea63cce3e755f9b1f5eaea6ca357ebf0e8e8a7958ff50c9429d1705d5c",
+  "execution_ready": false,
+  "release": false,
+  "run_output_root": "/workspace/scratch/native-basalt-android-smoke-guest-48fb77533fc24284a5a08acc0c6fe718",
+  "source_overlay_sha256": "b3cdb74f63c6c120d9b4a134310483e6eb30dc0a37c35c598cfa1e0d5a5440d6"
+}

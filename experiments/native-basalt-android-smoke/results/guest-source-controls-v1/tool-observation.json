@@ -1,0 +1,10 @@
+{
+  "actual_tool_exit_code": 0,
+  "guest_or_real_AVD_copy_executed": false,
+  "inner_elapsed_seconds_lower_bound": 1.3214420660224278,
+  "observation_source": "actual exec tool terminal, separately observed from receipt",
+  "receipt_sha256": "d28a22fee24320c115e7f5f6ae0bce6dd59af09c2f76910c42ec69558678e311",
+  "schema": "walkthu-tool-terminal-observation/v1",
+  "tool_chunk_id": "9f1516",
+  "tool_wall_seconds": 1.519957468
+}

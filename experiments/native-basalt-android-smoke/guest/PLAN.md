@@ -4,10 +4,12 @@ Latest owner selection: use the compatible ORIGINAL six-file independent sparse
 copy on a NEW workspace run root. Thin backing leaves below remain optional
 unrun investigation and are not enabled by the implementation. Source code now
 exists in `prepare_workspace_runtime.py`, `collector.py`, `cleanup_new_avd.py` and
-`bind.py`; it has not executed or generated an admitted guest plan. Fourteen
-authored source/fake-ADB/tiny-owned-file controls are prepared in guest_controls.py
-and remain UNRUN while the exclusive NDKv2 build owns execution. They do not use
-an actual AVD/SDK binary or start Android.
+`bind.py`. Source-only binding and twenty authored source/fake-ADB/tiny-owned-file
+controls actually PASSED at b1712dca, tool exit0, lower-bound1.321442s/tool1.519957s;
+receipt d28a22fe under results/guest-source-controls-v1. Ten own Python sources
+and thirteen generated-overlay sources parsed. This generated an unreleased
+source draft e99fceea, not an admitted guest plan. The controls do not use an
+actual AVD/SDK binary or start Android.
 
 The binder generates a nested unreleased draft and a checked source overlay;
 it never reads/copies a real disk. It retains the historical434-entry SDK index
@@ -95,6 +97,21 @@ control proves this changed method. The expected660,180,992B allocation plus4MiB
 copy margin and128MiB workspace reserve fits a906,186,752B metadata observation,
 but leaves only about108MiB for further guest writes before that reserve. Fresh
 admission/actual allocation must govern; do not promise boot/install fits.
+
+Later metadata-only observation found849,698,816B free on workspace. The complete
+660,180,992B copy +256MiB growth +128MiB floor already needs1,062,834,176B,
+213,135,360B beyond that observation before the4MiB metadata margin. Both the
+original copier and current clone already omit zero4KiB pages; changing its outer
+zero shortcut to1MiB is not a new storage saving. A separate child-free read-only
+`input_audit.py --mode disks` can verify the six original hashes while measuring
+nonzero4KiB pages. Its759,300,104B source-read and4MiB metadata margin forecast
+must be admitted before reading bodies. This does not create a destination or
+guarantee its eventual allocation. `--mode sdk` separately checks434 SDK files,
+six tools, fourteen source/binding files and the current APK (2,737,061,356B of
+body reads plus small manifest/draft metadata), and never execs the runtime.
+These new read-only modes and their six authored controls are prepared, UNRUN.
+Do not invoke the historical verify_plan.py to obtain a read-only check: it
+executes the guest runtime after successful admission.
 
 ## Source overlay and exact execution binding
 

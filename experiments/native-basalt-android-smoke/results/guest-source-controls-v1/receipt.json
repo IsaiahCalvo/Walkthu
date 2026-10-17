@@ -1,0 +1,81 @@
+{
+  "AST_files": 10,
+  "Android_QEMU_or_real_AVD_copy_executed": false,
+  "SDK434_body_hashes_performed": false,
+  "SDK_entries_expected_only": 434,
+  "binder_stdout": {
+    "SDK_entries_carried_as_expected_only": 434,
+    "draft_sha256": "e99fceea63cce3e755f9b1f5eaea6ca357ebf0e8e8a7958ff50c9429d1705d5c",
+    "run_id": "native-abi1-smoke-d8882bd410cc49c1b4815b2b97dcaa09",
+    "status": "bound-source-draft-unreleased"
+  },
+  "child_processes_launched": 0,
+  "controls": {
+    "errors": 0,
+    "failures": 0,
+    "log_sha256": "0d66b1e375b02b40445295bc79be5ef4c65feef4d0f6cc62ed4d83809976135a",
+    "methods": 20,
+    "skipped": 0
+  },
+  "cpu": 3,
+  "draft_path": "/workspace/scratch/native-basalt-android-smoke-external/guest-bound-v1-a7b4c63d1c824c579e73550d8f39a208/draft.json",
+  "draft_sha256": "e99fceea63cce3e755f9b1f5eaea6ca357ebf0e8e8a7958ff50c9429d1705d5c",
+  "elapsed_s_lower_bound": 1.3214420660224278,
+  "final": {
+    "conservative_bytes": 10903420928,
+    "events": {
+      "high": "0",
+      "low": "0",
+      "max": "101144",
+      "oom": "0",
+      "oom_group_kill": "0",
+      "oom_kill": "0"
+    }
+  },
+  "generated_overlay_AST_files": 13,
+  "initial": {
+    "conservative_bytes": 10894999552,
+    "events": {
+      "high": "0",
+      "low": "0",
+      "max": "101144",
+      "oom": "0",
+      "oom_group_kill": "0",
+      "oom_kill": "0"
+    }
+  },
+  "other_API2_engineering_reserve_bytes": 1610612736,
+  "own_virtual_memory_cap_bytes": 268435456,
+  "real_run_root_created": false,
+  "root_safety_minor_reserve_bytes": 536870912,
+  "run_output_root": "/workspace/scratch/native-basalt-android-smoke-guest-48fb77533fc24284a5a08acc0c6fe718",
+  "schema": "walkthu-guest-source-controls-and-bind/v1",
+  "source_after": {
+    "build.py": "30324c0c73c11713f7e84741b848fe146bb4f70f8a0def1f76eedbd11a53c9c8",
+    "guest/bind.py": "8bb957d372134680a2acce1e3264c01c2ee514de64266cb1eab1787e00c8d050",
+    "guest/cleanup_new_avd.py": "5a1762aa7d4048b7e0f704f8397f5a921e2eb8f6d4ee23cb5a4f05171c5cc08b",
+    "guest/collector.py": "51aa2ac1d44141e2b0e3d79dc846c965fe8af456dc54488e0901c432b833a8e6",
+    "guest/guest_controls.py": "1152857a1828786006f46b0f6af589ae15d3eaf68f61b6292bb8e3d5e60ab631",
+    "guest/prepare_workspace_runtime.py": "d156b14b92d024edb61bd5c0060b4dfa367324c0a15f70ab8bdeec55016b1271",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "prepare.py": "70a5feb11b633cd376391863ace8fc7177bc4443d896d48b63ebe6bb3b60be69",
+    "prepare_runtime_overlay.py": "84ebe192052d9a46247163db60a1e433b0ce7a9f88934e9cfbfaad06731cede5",
+    "test_controls.py": "36d44010f4f44555c3e24a2e8a4f51d65d202a5870be6bd7f2b7eab4161b7963"
+  },
+  "source_before": {
+    "build.py": "30324c0c73c11713f7e84741b848fe146bb4f70f8a0def1f76eedbd11a53c9c8",
+    "guest/bind.py": "8bb957d372134680a2acce1e3264c01c2ee514de64266cb1eab1787e00c8d050",
+    "guest/cleanup_new_avd.py": "5a1762aa7d4048b7e0f704f8397f5a921e2eb8f6d4ee23cb5a4f05171c5cc08b",
+    "guest/collector.py": "51aa2ac1d44141e2b0e3d79dc846c965fe8af456dc54488e0901c432b833a8e6",
+    "guest/guest_controls.py": "1152857a1828786006f46b0f6af589ae15d3eaf68f61b6292bb8e3d5e60ab631",
+    "guest/prepare_workspace_runtime.py": "d156b14b92d024edb61bd5c0060b4dfa367324c0a15f70ab8bdeec55016b1271",
+    "native_smoke.py": "e0da52af8ed9fd7e054594fa4502567676eaaad6cd6dace011c717e40f98245b",
+    "prepare.py": "70a5feb11b633cd376391863ace8fc7177bc4443d896d48b63ebe6bb3b60be69",
+    "prepare_runtime_overlay.py": "84ebe192052d9a46247163db60a1e433b0ce7a9f88934e9cfbfaad06731cede5",
+    "test_controls.py": "36d44010f4f44555c3e24a2e8a4f51d65d202a5870be6bd7f2b7eab4161b7963"
+  },
+  "source_commit": "b1712dca",
+  "source_overlay_sha256": "b3cdb74f63c6c120d9b4a134310483e6eb30dc0a37c35c598cfa1e0d5a5440d6",
+  "status": "passed-source-controls-and-small-artifact-binding-only",
+  "whole_cap_s": 45
+}
