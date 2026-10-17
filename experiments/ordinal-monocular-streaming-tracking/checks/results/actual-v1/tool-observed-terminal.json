@@ -1,0 +1,77 @@
+{
+  "Bash_time_p": {
+    "real": 8.01,
+    "sys": 1.62,
+    "user": 6.29
+  },
+  "OOM": {
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "UTC": "2026-10-17T08:19:18.288018+00:00",
+  "actual_bash_wall_s": 8.01,
+  "actual_tool_exit": 0,
+  "caller_wrapper_PID_start_group": "UNKNOWN-not-retained;attempted capture occurred after actual8.01s tool hadcompleted",
+  "conservative_bytes": 10992398336,
+  "identity_evidence_scope": "only worker Popen/proc Node PID491606/start19572807 and actualjobgroup491605 are retained; v4 owned/adopted cleanup plus actualtool0 are separateevidence",
+  "known_groups_remaining": [],
+  "known_identity_postcheck": [
+    {
+      "observation_source": "worker-actual-proc-launch-record;caller-live-not-observed",
+      "pid": 491606,
+      "same_identity_present": false,
+      "start": "19572807"
+    }
+  ],
+  "known_owner_identity": {
+    "bytes": 328,
+    "path": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1-caller-known-identities.json",
+    "sha256": "f875cb31fe10deb87c0afd6f683d153ae5cbd8ffdd31e6432954847591f6a999"
+  },
+  "outer_result": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 6.811073332006345,
+        "deadline_s_from_start": 14.735306436981773,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 5.553451254003448,
+        "deadline_s_from_start": 100.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 7.965250765992096,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/workspace/scratch/ordinal-monocular-vo-external/streaming-map-third-view-controls-v1/owner/receipt.json",
+      "sha256": "1b5711c94e546ad6a3b4e54e1b9db14967d3ce6138af276e5ae63c70801ecad4"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 120
+  },
+  "output_bytes": 74604,
+  "plan_sha256": "39595401a045f222dd474284a202bf753ea822442beda16103bc7f0bc409898b",
+  "proc_observed_self": true,
+  "provenance": "agent serialized actual exec_command session90119 stdout/exit and Bash reserved time-p; not worker self assertion or byte-exact terminal stream",
+  "schema": "walkthu-streaming-map28-actual-tool-observation/v1",
+  "tmp_free": 538030080,
+  "workspace_free": 930930688
+}

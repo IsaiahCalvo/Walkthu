@@ -1,0 +1,32 @@
+{
+  "Basalt_backend_executed": false,
+  "TAP_sha256": "135157be04590e10bdc9a48f2fd15236b2253e7dccbf7509559dd8d94298c99b",
+  "actual_child": {
+    "group": 491605,
+    "pid": 491606,
+    "start": "19572807",
+    "state": "R"
+  },
+  "actual_test_exit": 0,
+  "actual_test_wall_s": 4.205032997997478,
+  "authored_tests": 28,
+  "camera_or_dataset_read": false,
+  "child_exit": 0,
+  "numerical_streaming_map_controls_completed": true,
+  "numerical_streaming_map_execution_attempted": true,
+  "observed_TAP_counts": {
+    "cancelled": 0,
+    "fail": 0,
+    "pass": 28,
+    "skipped": 0,
+    "tests": 28,
+    "todo": 0
+  },
+  "observed_worker_wall_s": 5.269697198003996,
+  "remaining_direct_child": null,
+  "schema": "walkthu-streaming-map-third-view-controls-worker/v1",
+  "source_post_held": true,
+  "source_pre_held": true,
+  "source_unchanged": true,
+  "status": "passed"
+}

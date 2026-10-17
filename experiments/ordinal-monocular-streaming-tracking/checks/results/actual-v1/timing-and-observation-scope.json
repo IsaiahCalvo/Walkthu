@@ -1,0 +1,15 @@
+{
+  "full_invocation_evidence": "Bash reserved time-p real with independently returned exec_command exit0",
+  "full_invocation_seconds": 8.01,
+  "inner_postpublication_lower_bound_seconds": 7.965250765992096,
+  "inner_scope": "run.py START after importtime, before otherimports; v4sample afterpublicationcleanup/finalresourceguard/ownedinventory, before callerterminalJSONserialization/write/return/Pythonexit",
+  "known_Node_identity": "verifiedworker actualPopen/proc capture PID491606/start19572807; caller didnotobserveitlive; postidentityabsent",
+  "known_job_group": "491605 postabsent by caller self-observing /proc scan",
+  "no_rerun_to_fill_observation": true,
+  "not_a_full_monotonic_invocation_measurement": true,
+  "outer_wrapper_identity": "UNKNOWN-not-retained; attempted PIDcapture occurred after full8.01s invocationcompleted",
+  "schema": "walkthu-streaming-map28-clock-and-observation-scope/v1",
+  "v4_scope": "actualscopedjob/publicationcleanup and final_owned[]; actualtool0 observed separately",
+  "worker_scope": "monotonic before logopen/Popen through wait and logcontext close; not pure solver or realcamera throughput",
+  "worker_test_command_seconds": 4.205032997997478
+}
