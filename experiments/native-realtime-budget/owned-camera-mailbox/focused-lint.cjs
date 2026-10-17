@@ -3,7 +3,7 @@
 const path = require('node:path');
 async function main() {
   const [root, ...files] = process.argv.slice(2);
-  if (!root || files.length !== 9 || new Set(files).size !== files.length) throw Error('focused-lint-targets');
+  if (!root || files.length !== 10 || new Set(files).size !== files.length) throw Error('focused-lint-targets');
   const { ESLint } = require(path.join(root, 'node_modules/eslint'));
   const eslint = new ESLint({ cwd: root, overrideConfigFile: path.join(root, 'apps/web/eslint.config.mjs') });
   const admission = await Promise.all(files.map(async file => ({ file, ignored: await eslint.isPathIgnored(file) })));
