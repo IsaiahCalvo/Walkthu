@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { createOwnedLivePlanSession } from '../../../../../experiments/ordinal-monocular-plan-session/live-session.mjs';
 import { owned, freeze } from '../../../../../experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs';
-import { copyLiveOwner, LIVE_PIXEL_TRANSFORM } from '../../../../../experiments/ordinal-monocular-live-session/feature-port.mjs';
+import { copyLiveOwner, livePixelTransformFor } from '../../../../../experiments/ordinal-monocular-live-session/feature-port.mjs';
 
 export const APP_LIVE_GAUGE_PROTOCOL = 'walkthu-app-live-camera-gauge/v1';
 
@@ -13,8 +13,8 @@ function captureProducer(pipeline) {
   const scope = owned(original, ['protocol','epoch','imageFrameId','pixelTransformId','width','height',
     'captureClock','nativeFrameId','sourceQualified','availability','processingDeclaration']);
   if (scope.protocol !== 'walkthu-go-local-feature-source/v1' || scope.sourceQualified !== false ||
-      scope.availability !== 'construction-scope-not-camera-readiness' || scope.width !== 160 || scope.height !== 120 ||
-      scope.captureClock !== null || scope.nativeFrameId !== null || scope.pixelTransformId !== LIVE_PIXEL_TRANSFORM ||
+      scope.availability !== 'construction-scope-not-camera-readiness' || livePixelTransformFor(scope.width, scope.height) === null ||
+      scope.captureClock !== null || scope.nativeFrameId !== null || scope.pixelTransformId !== livePixelTransformFor(scope.width, scope.height) ||
       scope.imageFrameId !== `${scope.epoch}:gl-output-pixel-frame`) throw Error('unsupported-live-producer-scope');
   if (scope.processingDeclaration === null) return null;
   const declaration = owned(scope.processingDeclaration, ['protocol','processingImplementationSha256','authority']);

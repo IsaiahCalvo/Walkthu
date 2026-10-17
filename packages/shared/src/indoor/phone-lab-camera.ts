@@ -11,19 +11,21 @@ type UnknownCameraGeometry = {
   captureTimestamp: null; nativeFrameId: null; acquisitionQualification: "unknown";
   metricPose: null; walkingHeadingRad: null;
 };
+type CameraOutputGrid =
+  | { width: 160; height: 120; textureUvAtOutputPixelCenter: { u: "(x+0.5)/160"; v: "1-(y+0.5)/120"; origin: "output-top-left-pixel-indices" } }
+  | { width: 320; height: 240; textureUvAtOutputPixelCenter: { u: "(x+0.5)/320"; v: "1-(y+0.5)/240"; origin: "output-top-left-pixel-indices" } };
 export type PhoneLabCameraStatusObservation = UnknownCameraGeometry & {
   kind: "camera-status"; status: PhoneLabCameraStatus; reason: string; sessionKey: string;
   state: "unknown"; receivedSessionMs: number | null; receiptClock: PhoneLabCameraClock;
 };
-export type PhoneLabCameraPixelObservation = UnknownCameraGeometry & {
+export type PhoneLabCameraPixelObservation = UnknownCameraGeometry & CameraOutputGrid & {
   kind: "camera-pixel-candidate"; state: "unknown" | "seeded" | "tracked"; reason: string;
   quality: { seeded: number; previous: number; forwardAccepted: number; retained: number; retainedRatio: number | null };
   statesSinceSummary: { unknown: number; seeded: number; tracked: number };
   readAttempts: number; callbackSequence: number; receivedSessionMs: number;
   receiptClock: PhoneLabCameraClock; readbackPerformance: { beforeMs: number; afterMs: number };
-  frameId: string | null; epoch: string; width: 160; height: 120; coordinateUnit: "pixels";
+  frameId: string | null; epoch: string; coordinateUnit: "pixels";
   pixelTransform: "gl-bottom-up-rows-flipped-to-top-down;normalized-uv-resize;source-aspect-unknown";
-  textureUvAtOutputPixelCenter: { u: "(x+0.5)/160"; v: "1-(y+0.5)/120"; origin: "output-top-left-pixel-indices" };
   previewCropUsedForCalibration: false; rawSourceWidth: null; rawSourceHeight: null;
   physicalSensorOrientation: "unknown"; physicalSensorRotation: null; mirroring: "unknown";
   intrinsics: null; extrinsics: null;
@@ -83,6 +85,7 @@ export class PhoneLabCameraAdapter {
   private captureReceipt = -1;
   private readAttempts = 0;
   private captureRetired = false;
+  private captureGrid: string | null = null;
   private sourceSessionReceipt: number | null = null;
 
   accept(type: "camera-status" | "camera-observation", input: unknown, context: PhoneLabCameraContext): PhoneLabCameraResult {
@@ -131,9 +134,9 @@ export class PhoneLabCameraAdapter {
           !object(readback) || !exact(readback, ["beforeMs", "afterMs"]) || !finite(readback.beforeMs) || !finite(readback.afterMs) ||
           readback.beforeMs > readback.afterMs || readback.afterMs !== data.receiptClock.value ||
           !(data.frameId === null || data.frameId === `${data.epoch}:gl-output-pixel-frame`) || (data.state !== "unknown" && data.frameId === null) ||
-          data.width !== 160 || data.height !== 120 || data.coordinateUnit !== "pixels" ||
+          !(data.width === 160 && data.height === 120 || data.width === 320 && data.height === 240) || data.coordinateUnit !== "pixels" ||
           data.pixelTransform !== "gl-bottom-up-rows-flipped-to-top-down;normalized-uv-resize;source-aspect-unknown" ||
-          !object(uv) || !exact(uv, ["u", "v", "origin"]) || uv.u !== "(x+0.5)/160" || uv.v !== "1-(y+0.5)/120" || uv.origin !== "output-top-left-pixel-indices" ||
+          !object(uv) || !exact(uv, ["u", "v", "origin"]) || uv.u !== `(x+0.5)/${data.width}` || uv.v !== `1-(y+0.5)/${data.height}` || uv.origin !== "output-top-left-pixel-indices" ||
           data.previewCropUsedForCalibration !== false || data.rawSourceWidth !== null || data.rawSourceHeight !== null ||
           data.physicalSensorOrientation !== "unknown" || data.physicalSensorRotation !== null || data.mirroring !== "unknown" || data.intrinsics !== null || data.extrinsics !== null) {
         return fail("invalid-camera-pixel-profile");
@@ -141,6 +144,8 @@ export class PhoneLabCameraAdapter {
       if (this.session !== null && this.session !== identity.session) return fail("camera-session-conflict", "unknown");
       if (identity.ordinal < this.captureOrdinal || (identity.ordinal === this.captureOrdinal && this.captureRetired)) return fail("retired-camera-frame-epoch", "unknown");
       const sameEpoch = identity.ordinal === this.captureOrdinal;
+      const grid = `${data.width}x${data.height}`;
+      if (sameEpoch && grid !== this.captureGrid) return fail("camera-output-grid-changed-within-epoch", "unknown");
       if (sameEpoch && (data.receiptClock.value! <= this.captureReceipt || readback.beforeMs < this.captureReceipt || data.readAttempts <= this.readAttempts)) {
         return fail("camera-callback-or-clock-rollback", "unknown");
       }
@@ -157,6 +162,7 @@ export class PhoneLabCameraAdapter {
       unobservedReadAttempts = delta - interval;
       this.session = identity.session; this.captureOrdinal = identity.ordinal; this.captureReceipt = data.receiptClock.value!;
       this.readAttempts = data.readAttempts; this.captureRetired = false;
+      this.captureGrid = grid;
       status = data.state === "unknown" ? "unknown" : "available";
     }
     if (finite(data.receivedSessionMs)) this.sourceSessionReceipt = data.receivedSessionMs;

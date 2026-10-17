@@ -1,0 +1,67 @@
+STAGE 1
+✔ actual internal bootstrap then later PnP emits only current arbitrary camera gauge (714.362357ms)
+✔ conversion preserves genuine ID zero, original ordinal and receipt values (1.470372ms)
+✔ long unknown prefix retains ordinals without a pretend frame rate (14.171555ms)
+✔ a replacement owner with identical fields is foreign and withdraws once (1.978029ms)
+✔ mutation of a captured owner retires rather than rebinding the session (0.695862ms)
+✔ missing or duplicate complete read attempts permanently retire the live session (2.951032ms)
+✔ source pixel model and acquisition mismatches fail before tracker submission (5.421674ms)
+✔ seeded and unknown reads cannot smuggle nonempty observations (1.601247ms)
+✔ empty read retires IDs and their later resurrection cannot restart authority (1.632778ms)
+✔ actual lost map withdraws and refuses a later good frame (380.819032ms)
+✔ close and snapshots cannot repeat a current camera gauge (276.277933ms)
+✔ event sink reentry cannot commit a subsequent frame or repeat withdrawal (4.128046ms)
+✔ async or throwing event consumers retire without a background delivery queue (2.010114ms)
+✔ construction refuses extra authority fields and incompatible camera declarations (1.127879ms)
+✔ caller data descriptors cannot close a session and then publish a frame (2.99617ms)
+✔ hostile thrown message accessors and error proxies cannot escape sticky retirement (1.59448ms)
+✔ midparse owner mutation at raw or nested point descriptors cannot reach the frame consumer (3.116289ms)
+✔ a composable frame consumer cannot mutate the owner and leave the port active (0.621842ms)
+✔ an event consumer owner mutation withdraws synchronously and cannot produce a later pose (253.260323ms)
+✔ one real live feature stream drives one map and current fixes into a future plan point (1177.543473ms)
+✔ a command from a replacement or mutated owner withdraws instead of rebinding (665.779209ms)
+✔ foreign tickets fail without changing the current owner or anchor count (582.784175ms)
+✔ loss withdraws once and cannot emit an old gauge or revive with later good features (232.676002ms)
+✔ throwing and async consumers retire without unhandled pose authority (6.752408ms)
+✔ reentrant delivery from an event consumer closes before another input is consumed (3.719224ms)
+✔ explicit physical-level change clears only plan anchors while the same camera stream continues (338.744434ms)
+✔ owner mutation while parsing a fix cannot capture or preserve an anchor (254.137678ms)
+✔ owner mutation during source parsing cannot publish another camera gauge (261.924223ms)
+✔ an event consumer replacing its owner triggers immediate withdrawal (245.045909ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6092.136185
+STAGE 2
+
+ RUN  v4.1.10 /workspace/scratch/indoor-streaming-tracker/packages/shared
+
+
+ Test Files  2 passed (2)
+      Tests  87 passed (87)
+   Start at  22:17:05
+   Duration  3.13s (transform 1.08s, setup 0ms, import 1.01s, tests 1.17s, environment 0ms)
+
+STAGE 3
+STAGE 4
+STAGE 5
+
+Oops! Something went wrong! :(
+
+ESLint: 9.39.4
+
+ESLint couldn't find an eslint.config.(js|mjs|cjs) file.
+
+From ESLint v9.0.0, the default configuration file is now eslint.config.js.
+If you are using a .eslintrc.* file, please follow the migration guide
+to update your configuration file to the new format:
+
+https://eslint.org/docs/latest/use/configure/migration-guide
+
+If you still have problems after following the migration guide, please stop by
+https://eslint.org/chat/help to chat with the team.
+

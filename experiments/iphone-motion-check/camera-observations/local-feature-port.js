@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Volatile software observations only. No pixels, storage, network, K or pose.
 const PROTOCOL = 'walkthu-go-local-feature-read/v1';
+const { resolveReadbackProfile } = require('./readback-profile');
 const MAX_FEATURES = 80, MAX_BYTES = 16 * 1024;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const text = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
@@ -21,8 +22,9 @@ function boundedUtf8(value) {
   const serialized = JSON.stringify(value); let bytes = 0;
   for (const character of serialized) { const code = character.codePointAt(0); bytes += code <= 127 ? 1 : code <= 2047 ? 2 : code <= 65535 ? 3 : 4; if (bytes > MAX_BYTES) throw Error('local-feature-byte-cap'); }
 }
-function createLocalFeaturePort({ epoch, ObservationAdapter, onFeatures }) {
+function createLocalFeaturePort({ epoch, ObservationAdapter, onFeatures, readbackProfile }) {
   if (!text(epoch) || typeof ObservationAdapter !== 'function' || typeof onFeatures !== 'function') throw TypeError('explicit-local-feature-owner-required');
+  const { width, height } = resolveReadbackProfile(readbackProfile);
   const adapter = new ObservationAdapter({ streamId: epoch });
   let closed = false, delivering = false, ordinal = -1, lastAfter = null, context = null, highestId = -1, active = new Set();
   function close() { if (closed) return; closed = true; active.clear(); try { adapter.reset(); } catch {} }
@@ -33,7 +35,7 @@ function createLocalFeaturePort({ epoch, ObservationAdapter, onFeatures }) {
     try {
       const m = record(metadata);
       if (!integer(m.readOrdinal) || m.readOrdinal !== ordinal + 1 || !text(m.imageFrameId) || !text(m.pixelTransformId) ||
-          m.width !== 160 || m.height !== 120 || !finite(m.beforeMs) || !finite(m.afterMs) || m.beforeMs < 0 || m.afterMs < m.beforeMs || lastAfter !== null && m.beforeMs < lastAfter) throw Error('local-feature-read-scope');
+          m.width !== width || m.height !== height || !finite(m.beforeMs) || !finite(m.afterMs) || m.beforeMs < 0 || m.afterMs < m.beforeMs || lastAfter !== null && m.beforeMs < lastAfter) throw Error('local-feature-read-scope');
       const nextContext = JSON.stringify([m.imageFrameId, m.pixelTransformId, m.width, m.height]);
       if (context !== null && nextContext !== context) throw Error('local-feature-context-changed');
       const result = record(adapter.accept(feature));

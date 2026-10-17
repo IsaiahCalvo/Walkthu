@@ -1,6 +1,6 @@
 const { createLocalFeaturePort } = require('./local-feature-port');
+const { resolveReadbackProfile } = require('./readback-profile');
 const WIDTH = 160, HEIGHT = 120, INTERVAL_MS = 125, SUMMARY_MS = 1000;
-const LOCAL_PIXEL_TRANSFORM = 'normalized-texture-uv:160x120:readPixels-bottom-up-to-top-down';
 let nextEpoch = 0;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 
@@ -20,7 +20,8 @@ function ownLocalProcessingDeclaration(value) {
   } catch { return null; }
 }
 
-function createPixelRenderer(gl, cameraTexture) {
+function createPixelRenderer(gl, cameraTexture, readbackProfile) {
+  const { width: WIDTH, height: HEIGHT } = resolveReadbackProfile(readbackProfile);
   const resources = [];
   const own = (kind, value) => { if (value == null) throw Error('missing-gl-resource'); resources.push([kind, value]); return value; };
   const dispose = () => { for (const [kind, value] of resources.splice(0).reverse()) { try { gl[`delete${kind}`](value); } catch {} } };
@@ -65,9 +66,10 @@ function createPixelRenderer(gl, cameraTexture) {
 /** The recording summary never contains pixels/features. An explicitly injected
  * local sink may receive bounded volatile software observations before summary. */
 function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroyCameraTextureAsync,
-  Tracker, ObservationAdapter, onLocalFeatures, onLocalSourceRetired, localProcessingDeclaration, sessionKey, nowPerformance, nowSessionMs, onSummary, onFailure = () => {},
+  Tracker, ObservationAdapter, onLocalFeatures, onLocalSourceRetired, localProcessingDeclaration, readbackProfile, sessionKey, nowPerformance, nowSessionMs, onSummary, onFailure = () => {},
   schedule = (callback, delay) => setTimeout(callback, delay), cancel = timer => clearTimeout(timer) }) {
   if (typeof sessionKey !== 'string' || !sessionKey.trim() || typeof Tracker !== 'function') throw TypeError('Explicit camera session and tracker required');
+  const { width: WIDTH, height: HEIGHT, pixelTransformId: LOCAL_PIXEL_TRANSFORM } = resolveReadbackProfile(readbackProfile);
   const epoch = `${sessionKey}:camera-observation-${++nextEpoch}`;
   const localFeatureSource = Object.freeze({ protocol: 'walkthu-go-local-feature-source/v1',
     epoch, imageFrameId: `${epoch}:gl-output-pixel-frame`, pixelTransformId: LOCAL_PIXEL_TRANSFORM,
@@ -78,7 +80,7 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
   let disposed = false, started = false, texture = null, renderer = null, timer = null;
   let ordinal = 0, lastSummary = -Infinity, ticking = false, localFeatures = null;
   if (typeof onLocalFeatures === 'function') {
-    try { localFeatures = createLocalFeaturePort({ epoch, ObservationAdapter, onFeatures: onLocalFeatures }); } catch { /* Optional consumer failure cannot stop observation recording. */ }
+    try { localFeatures = createLocalFeaturePort({ epoch, ObservationAdapter, onFeatures: onLocalFeatures, readbackProfile }); } catch { /* Optional consumer failure cannot stop observation recording. */ }
   }
   let statesSinceSummary = { unknown: 0, seeded: 0, tracked: 0 };
   const releaseTexture = value => { try { Promise.resolve(destroyCameraTextureAsync(value)).catch(() => {}); } catch {} };
@@ -130,7 +132,7 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
           readbackPerformance: { beforeMs: before, afterMs: after }, frameId: feature.provenance?.frameId ?? null,
           epoch, width: WIDTH, height: HEIGHT, coordinateUnit: 'pixels',
           pixelTransform: 'gl-bottom-up-rows-flipped-to-top-down;normalized-uv-resize;source-aspect-unknown',
-          textureUvAtOutputPixelCenter: { u: '(x+0.5)/160', v: '1-(y+0.5)/120', origin: 'output-top-left-pixel-indices' },
+          textureUvAtOutputPixelCenter: { u: `(x+0.5)/${WIDTH}`, v: `1-(y+0.5)/${HEIGHT}`, origin: 'output-top-left-pixel-indices' },
           previewCropUsedForCalibration: false,
           rawSourceWidth: null, rawSourceHeight: null, physicalSensorOrientation: 'unknown', physicalSensorRotation: null,
           mirroring: 'unknown', captureTimestamp: null, nativeFrameId: null,
@@ -153,7 +155,7 @@ function createCameraObservationPipeline({ gl, createCameraTextureAsync, destroy
       if (disposed) { releaseTexture(value); return false; }
       if (value == null) throw Error('missing-camera-texture');
       texture = value;
-      renderer = createPixelRenderer(gl, texture);
+      renderer = createPixelRenderer(gl, texture, readbackProfile);
       if (disposed) { renderer.dispose(); renderer = null; return false; }
       const pending = schedule(tick, 0);
       if (disposed) { cancel(pending); return false; }

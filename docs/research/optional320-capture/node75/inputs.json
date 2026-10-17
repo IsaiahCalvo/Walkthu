@@ -1,0 +1,1257 @@
+[
+  {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+    "bytes": 125989464
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/apps/mobile/package.json",
+    "sha256": "b311a8d16a78f17d6778cf5d31cf79b55321305bd55aebd5f15f0dd26b974c72",
+    "bytes": 1534
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/apps/mobile/src/indoor/live-gauge/consumer.d.mts",
+    "sha256": "bf160bae66c22b0cd1016cba8f29aeeb51b5ac3a4197b8b7434efc0b3d587e11",
+    "bytes": 3738
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/apps/mobile/src/indoor/live-gauge/consumer.mjs",
+    "sha256": "5d4604601b67b483633f90f8a0a6ed13bad3d38b47076e13abe98e073bbd7056",
+    "bytes": 9919
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/apps/mobile/src/indoor/live-gauge/consumer.test.mjs",
+    "sha256": "fc7ee230aa51e6938d1748e46cecde99a6c63feb5dcf2ad5b545c76987bd62a6",
+    "bytes": 15024
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/CameraObservationPanel.js",
+    "sha256": "118aab28b7f7b54bc8fe11802fdf4c9e80b0f5882e9ea5024f80c6d10fc854f1",
+    "bytes": 2868
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/LICENSE",
+    "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "bytes": 1077
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/NativeCameraObservationPanel.js",
+    "sha256": "f5ea61f0c5bf0a1d9be8e2de5ead9260116a532f609fbcf3dffb37f26c7d0424",
+    "bytes": 7007
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/README.md",
+    "sha256": "e6ede80403f031ca50ce4f64124a436d940d5ce2a113cd6e10817e8324158a48",
+    "bytes": 4515
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-feature-port.js",
+    "sha256": "e218ed0b85770bda709c25ba31cd79a576d7f1025826d570f431e93519451361",
+    "bytes": 6175
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-feature-port.test.js",
+    "sha256": "dee08f8dc935e0f3ba2934caef46e8fb94e6c0a84365e3d4455b7ea6cb9ed9b9",
+    "bytes": 5310
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks/plan.json",
+    "sha256": "da22269fa3cbe3b13b715af66f633ba3fd163a2339a493088e8beb374b22253f",
+    "bytes": 2583
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks/results/actual-eight-v1/receipt.json",
+    "sha256": "c1856b8684e77eefc708447969e312300321d099d74607b42f4e7999cb0d5f81",
+    "bytes": 2229
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks/results/actual-eight-v1/tap.txt",
+    "sha256": "77af8ed47a6d08ab10494510111b321cfe8715a5918c8255bff4e11297ba3b84",
+    "bytes": 1624
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks/results/actual-eight-v1/tool-observation.json",
+    "sha256": "7ac5427795b938a06f61a726caf5c42b63d7c5c90d29be56a38a2c3c85095d1d",
+    "bytes": 554
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks/run.py",
+    "sha256": "4be73395e84cfc448132bc3946879a7c3082dd55d37940c81c0de06fcf010ec4",
+    "bytes": 6415
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks-v2/plan.json",
+    "sha256": "3dbb925888653026641c58d3e6a0e13b14e98fbaa25a4a3f8815e267a6443302",
+    "bytes": 6763
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks-v2/results/actual-forty-v1/receipt.json",
+    "sha256": "7f163ca22ddc57f12186dd81f72c163aa5db6b3be2ee86478594f3b6d046781a",
+    "bytes": 4535
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks-v2/results/actual-forty-v1/tap.txt",
+    "sha256": "6cefdd2dfc1a3fdf66c84cb3b3d69a3ca4c238d170ccac50052f00bde0162162",
+    "bytes": 9323
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks-v2/results/actual-forty-v1/tool-observation.json",
+    "sha256": "1c7c7108f952adb98928b66153311719ba89d94aa8d446b1a37bcb6125418504",
+    "bytes": 576
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-checks-v2/run.py",
+    "sha256": "4f8e2370f9fd725eff0ced62c86d6dc0ff9d5c5914b6a25cf844c970b2f1dbd0",
+    "bytes": 6508
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.js",
+    "sha256": "6b4d21817e46b865e298eb5ddb22ac313cc036a412dc1028a0d8f4ded7875d4e",
+    "bytes": 1815
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/local-source-lease.test.js",
+    "sha256": "5a1919509c94323f3d90af7d394b788df5fa79f32d7f9b13c1dd68a8b9b210ad",
+    "bytes": 3666
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/pipeline.js",
+    "sha256": "49fd7d1ad22afdeeb4f5748594b70e62e084de3d022fe1a171d7776185e21386",
+    "bytes": 13602
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+    "sha256": "a86f999456592fb7a33a26017ed964c25973b79f44b5e2f6624dec9a9a7897d7",
+    "bytes": 29349
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/protocol.md",
+    "sha256": "c2e02595b8f82ce7e25dfa5f6015cab3372451f9e43289a7836b09febf7074f2",
+    "bytes": 1515
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/readback-profile.js",
+    "sha256": "4661c5b740ffdd1b24ea92817cc4c455892908fcfa3a71d44e50497802ea08d4",
+    "bytes": 704
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/readback-profile.test.mjs",
+    "sha256": "eb337a9326b62f41eef2b919e02da14b7f4ed56c2362aee89f4501900a0cde55",
+    "bytes": 9279
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/session-callbacks.js",
+    "sha256": "d7b76ef3a6841495c238fc091087f060e19f7d4d56052bc4a244a261b1708769",
+    "bytes": 532
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/status.js",
+    "sha256": "e1d1da60f6971ff5ffa56186c054fc4ecb697ec68c17f1707a055a2e28be442e",
+    "bytes": 2821
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/validation/camera-tests.txt",
+    "sha256": "5c1d6e4bdd513a770693cec2d520ac6fc530665f80ec7659a270dd1c1a61581b",
+    "bytes": 2057
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/validation/ios-export.txt",
+    "sha256": "71de9bd3ac8c3315eeb8482421967e4ccd7403d7eab625b3290f9654dbd6e73d",
+    "bytes": 559
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/validation/manifest.json",
+    "sha256": "0f960a62dc7a4b5fc520fbebef98791cbeac6380bfe759bba0f375caf92c47d1",
+    "bytes": 4564
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/validation/recorder-tests.txt",
+    "sha256": "4c7f52f088b5f78bd4abbb1bf1af5361e240ebef359f119801950072bc685695",
+    "bytes": 1795
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/camera-observations/validation/sdk-check.txt",
+    "sha256": "28adcc05dfc4b32af564b8765a9b02b663448cfb9640eefa9b9a48494f703f91",
+    "bytes": 80
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/iphone-motion-check/package.json",
+    "sha256": "41e090966a04137877d8585f8dfca1ce489062669dcaa0466e7baf2709b88032",
+    "bytes": 1241
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/LICENSE",
+    "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "bytes": 1077
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/README.md",
+    "sha256": "0632788f857d74986c6aa62e494f450fb28d5b08a6c4e0e3823610da8625d5aa",
+    "bytes": 7160
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/checks/README.md",
+    "sha256": "36b9d9935a9c258031e43cf43e36576fee4c52a6da1dadeda5875addae9207c3",
+    "bytes": 2805
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/checks/plan.json",
+    "sha256": "05b4c88e66739eb1a3e12ae28fc1dc3234f0ec6f7a6e48c4dab865a9b64c2a16",
+    "bytes": 25699
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/checks/results/actual45-v1/actual-tool-observation.json",
+    "sha256": "6ac2868f0500392e2dc77d17500137860bafa568484861c9a59be47ce160c5c2",
+    "bytes": 1405
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/checks/results/actual45-v1/caller-post.json",
+    "sha256": "9d5857f93c624120647849b12aee595f6648270c1f4c29a11ced8fab2d0e35cc",
+    "bytes": 1039
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/checks/results/actual45-v1/completed-proof.json",
+    "sha256": "060de264e33c87b7e1c9e1c2e916dd143c7c0c29ad1e595573b42fff886f4f58",
+    "bytes": 5320
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/checks/results/actual45-v1/receipt.json",
+    "sha256": "0eeab3b64d6d14f03acfba294a9d5ecc4ced7f58a575642d3fea0c7d0ed7e1bb",
+    "bytes": 4054
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/checks/run.py",
+    "sha256": "aa63efc7da16eea84d98d9f1a6618ca7443dccdc4e6d3042c40debadac5ea01e",
+    "bytes": 10859
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/feature-port.mjs",
+    "sha256": "0dcdadcee90acb83de219284f9b6a3903b363b4d7b7edba99e22ce8e12f819dc",
+    "bytes": 6416
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/owner-revalidation-source-plan.json",
+    "sha256": "5ddd601205a17ac0d22e5e14ed7e71255fe780bec4fd7c09e66672a306f194cf",
+    "bytes": 10742
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/session.mjs",
+    "sha256": "727e4fcabc0faca61cad97ac701ed59d73bbb93fe9407d6bbfa01d4578144353",
+    "bytes": 4606
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/session.test.mjs",
+    "sha256": "08bf3287bad54bd873e9ce4a64d31b00c749c1bcf316bd8158eba2937dbcb807",
+    "bytes": 13778
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-live-session/source-plan.json",
+    "sha256": "bbc94138eb011180b2fca547ed75a7f3b816f55ea844b0d254c4ed13e40112de",
+    "bytes": 12725
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/LICENSE",
+    "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "bytes": 1077
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/README.md",
+    "sha256": "79e6cbdb4d03beadaae7f4f74656be4a1cf1210eac5d4214ae6a1dc284e26506",
+    "bytes": 2293
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/candidates.mjs",
+    "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
+    "bytes": 6092
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/candidates.test.mjs",
+    "sha256": "51b088565e1985fc55bdfff781e65270ed1c2d634c8f0606a6a8aa0363ffeb69",
+    "bytes": 5998
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/check.py",
+    "sha256": "9dc7cef66a72e5478e93f19bb364332d124183ecc096e6b55b28ddf0230d1dfe",
+    "bytes": 5279
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/results/authored14-v1/receipt.json",
+    "sha256": "905749c09b7e69f44b90699ca8ad118c76e0092347b95525ae552d1d627b561f",
+    "bytes": 2235
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/results/authored14-v1/tap.txt",
+    "sha256": "17aa4ed3a408950d33835c3c6bcb7ea06b77588a119cfadba49b8a220b89fecc",
+    "bytes": 2878
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-extension/results/authored14-v1/tool-observation.json",
+    "sha256": "048e00a3eea37ccb0c638da4c561f6ee3de7f7ec3678b37b310faa3dccfc84db",
+    "bytes": 1376
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/README.md",
+    "sha256": "048dbb515f84c8428d66d4c5ba8030ff7758b24653539826f6e18951d4855a74",
+    "bytes": 2074
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/evidence/attempt1/README.md",
+    "sha256": "2d3b70769ecdd4f82bebcc8dc6b2ca9608bbd7e610b8c5e956a4f71d93b72db3",
+    "bytes": 1893
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/evidence/attempt1/plan.json",
+    "sha256": "bf99da24d4b1b3f17ec607711828f2626a63f802ca9e65351013b126f7457587",
+    "bytes": 16988
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/evidence/attempt1/proof.json",
+    "sha256": "3a9a43afcbe245cd521b8f2bceb8a4440ab6d30c96195ba7a3d4408e757d9093",
+    "bytes": 18466
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/evidence/attempt1/run.py",
+    "sha256": "a24ba0715445cb81a7713651db8b8d3d207a5e95214f1a8bd1dfb38c2525275f",
+    "bytes": 4323
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/evidence/attempt1/stderr.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/evidence/attempt1/stdout.txt",
+    "sha256": "03d639f2bb8add11a527fd371726bd423368b3ebd190982a7863ed1079732cab",
+    "bytes": 2050
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/evidence/attempt1/tool-receipt.json",
+    "sha256": "b79ff6f525142fe819f9380fbd71e6dfa5fa5d828c3682fb378e9c636682e075",
+    "bytes": 613
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/evidence/attempt1/unrun-plan-21aed4db.json",
+    "sha256": "21aed4db445b5fb4f03e6084e04192c44a002704374b8af0784393ec2de8d351",
+    "bytes": 16987
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/evidence/attempt1/unrun-plan-6d702885.json",
+    "sha256": "6d7028858fb6bac79326e31814f806b4e8750f30b9b825891432d15f5d4219b3",
+    "bytes": 16987
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/evidence/attempt1/unrun-plan-92c4edd9.json",
+    "sha256": "92c4edd9d0bfe2a82bd1314bea0b5f876b62f59254162f5ba49272fa1ba66857",
+    "bytes": 16987
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/owner.mjs",
+    "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
+    "bytes": 8448
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/owner.test.mjs",
+    "sha256": "7066ed97a97e6ef758ab69c6f440debe2971a170ac4ad0903678385f625c69f4",
+    "bytes": 10470
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-recovery/tracker-original.sha256",
+    "sha256": "0d505765c08532a15b56dce0893f1fd7eccd4f719be6d7ac6812b23a969f3b3e",
+    "bytes": 65
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-third-view/LICENSE",
+    "sha256": "dda3cec39c89ee679fdb8307079bfcd09d3a6e26498b6ac045fe55e9ad3ea016",
+    "bytes": 1094
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-third-view/README.md",
+    "sha256": "e669422a3e2eae0ddd156d79b3c97599e0ac6500b0f62fe7b3f83ad9aafb3a89",
+    "bytes": 6597
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-third-view/source-plan.json",
+    "sha256": "918a3d8215e3c4490fa5733e71a6498838633e5bfd0d9f6cf84260e5947bd26a",
+    "bytes": 2169
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+    "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
+    "bytes": 10291
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-map-third-view/third-view.test.mjs",
+    "sha256": "ecfcb31aac68f3ecf564ffc94b585ac44aad182f1f745158c78c1adb27dc1541",
+    "bytes": 9096
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/LICENSE",
+    "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "bytes": 1077
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/README.md",
+    "sha256": "bbbb939d645b96f3a128ad1808507694fe7e8934f9d856f0c036385ac63eb260",
+    "bytes": 3049
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/green10-unrun-plan.json",
+    "sha256": "c55aa461a30a1267aa4d72043334350199894fb852a82513412a5fc2cea15117",
+    "bytes": 9329
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/plan.json",
+    "sha256": "c66dfba3183c853dda80c3b511ebfbe75b3fa23736bbd118c9ad317dc5f44040",
+    "bytes": 10217
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/red-plan.json",
+    "sha256": "79243416958b4063ce4f3561bcf2af1be4fe247333472e30c7ef7fd24efdc313",
+    "bytes": 9353
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/results/green-v1/receipt.json",
+    "sha256": "86e721b0163f2bff104f9edc3d8cddd61fd511198e49ddb4daefcb2388e86d1a",
+    "bytes": 8765
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/results/green-v1/tap.txt",
+    "sha256": "5acc41847755f020af762b8fa9b31ff6720065de2b14fbd23cef9eb6fc5e1ef3",
+    "bytes": 6568
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/results/green-v1/tool-and-identity.json",
+    "sha256": "148c8bf37619f28fd3de11e754610a8fd296d6a2f89afe3cf164eaaa39186564",
+    "bytes": 2122
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/results/red-v1/receipt.json",
+    "sha256": "918e4525338ffdff9ac835e91ef28385a07e876c738b70984d4ff6ed35d64b5f",
+    "bytes": 7159
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/results/red-v1/tap.txt",
+    "sha256": "4c125b26df9acc7e1778005e4ad3c4e47e2375d8bb77b198c1da755bfc3a796c",
+    "bytes": 5104
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/results/red-v1/tool-observation.json",
+    "sha256": "7215069c9362f4f6d347a2f7021008bb44df6259fc49cbd963c43d18156368fb",
+    "bytes": 1049
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/live-composition/run.py",
+    "sha256": "e2d59b4b09223187d467770e0b760fb3520bc6bc61ba2c14a3f3480572994c42",
+    "bytes": 6389
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/plan.json",
+    "sha256": "3902893ef7af36d0c0aa9df31b7c3fd2a52d09ec0ccabef480049948b8e19cc9",
+    "bytes": 9473
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/results/actual37-v1/receipt.json",
+    "sha256": "83cbbb49ff02793032f6be786799153a8b20cd6f7c00240cd60153162413431a",
+    "bytes": 4191
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/results/actual37-v1/tap.txt",
+    "sha256": "ae0ff89a13a48b8275509f3d0392ac19363e8d62641f2e5becfe8f7dfb33f9e4",
+    "bytes": 8521
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/results/actual37-v1/tool-and-identity.json",
+    "sha256": "2dfcab8adae10f9fac2a43e069ab6a011fc44594a4a91627ce51f668808ae71f",
+    "bytes": 2123
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/checks/run.py",
+    "sha256": "f96b7fae542b0983a842d89f8b7b7ca9ddb98edb33d69188138a35570885543f",
+    "bytes": 6389
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.mjs",
+    "sha256": "6e3ddc3971af8b2a0f1dd326e8edb59e18b106295d20a12ea92bb2e4e7877174",
+    "bytes": 5548
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/live-session.test.mjs",
+    "sha256": "00a08e42f63db35ab4fa3f1f6e6e2fa4d6872e162c8ffe58f730daf665a24cad",
+    "bytes": 7767
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/session.mjs",
+    "sha256": "dc0db05678218e6d25cbd6e5b5202e62c4dfe52c0157a4b31fee6eb97bd61466",
+    "bytes": 7977
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-plan-session/session.test.mjs",
+    "sha256": "088826ee64fd09c6d7d451da5986a2e880c01b9389f5225f23188b39ac12e548",
+    "bytes": 6813
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/LICENSE",
+    "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff",
+    "bytes": 1237
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/README.md",
+    "sha256": "e02440de2edf5e75340fe2421196c5a1dadb611c25ece5af487efa931cc144fe",
+    "bytes": 4966
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+    "sha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618",
+    "bytes": 5829
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.test.mjs",
+    "sha256": "59bab501dbd3c077cc4fafd659427fcd4e10fd6fa15234f7d194661031fab1e6",
+    "bytes": 11694
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/checks/README.md",
+    "sha256": "ea39ad3d52e037728ba19b58e525d33399cde06918d633b7c8f484235d2d2b63",
+    "bytes": 2204
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/checks/plan.json",
+    "sha256": "223e8d6fd320a05d05fec14891fa84e665a73c99697cf7457f2d0754c680b398",
+    "bytes": 17225
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/checks/results/actual-v1/summary.json",
+    "sha256": "1c76f4ba92a691dae78a04b6ead34d7c7a707976dead18a2e4baf010c97597d6",
+    "bytes": 5773
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/checks/results/actual-v1/timing-scope.json",
+    "sha256": "0a955b97bd32d8057ad076448d4352828580f8433dc5b1fe7e7fed317e74e28a",
+    "bytes": 1756
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/checks/results/actual-v1/tool-observed-terminal.json",
+    "sha256": "4184bc194b083a8b200f14eb18d1ec04992251c998d23e7cd5898ce970af4d96",
+    "bytes": 2923
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/checks/results/actual-v1/worker.json",
+    "sha256": "1f60b52e4fd2bbffd9169acc5d90c20b0a4a87c11fa17421b04645290c7a43d6",
+    "bytes": 867
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/checks/run.py",
+    "sha256": "b48f1e20af899f6aeb0abc07fdf4b9bf6db799bf4adcc4849686eddd7ec3ff89",
+    "bytes": 7891
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/checks/worker.py",
+    "sha256": "d3f70065fc9167ba8aa20068f36c2a38c65b213aac542b9ced2894804788a111",
+    "bytes": 4557
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/controls-plan.json",
+    "sha256": "a09489ee6598fae8d0dd27fa588d9ba3d3ff1ed17a01738234b0b7cdbfc7aec3",
+    "bytes": 1126
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs",
+    "sha256": "985ee40defb105a51dc3c5c54c6998b1d989aae5550ee51118661426bb2d6ff3",
+    "bytes": 710
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+    "sha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41",
+    "bytes": 8789
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/owner-port.json",
+    "sha256": "6fa670216c081d12567d6b61da603a515a4a9e6e018d26d00c3d4820f3537abd",
+    "bytes": 4806
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/reviews/streaming-map-fixture-v1.json",
+    "sha256": "9512b876cb06a7996598b893c26c705d9e16b8bbc0774d90e4e0bd42954e5e23",
+    "bytes": 5821
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-bootstrap/source-pins.json",
+    "sha256": "cef36919e50377d6a5432602998d8c1355f69f117b45cd6c27a82a7b9e1d4843",
+    "bytes": 6535
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/LICENSE",
+    "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "bytes": 1077
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/README.md",
+    "sha256": "7c79e8aa3c305315296665937e7d018d8b0685e6274410c8ad43e0e60d5d2467",
+    "bytes": 2378
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/checks/README.md",
+    "sha256": "3a9625f540eeb844a61f6fa6fdaa0cbcd67eecd18314d16c57fac78ed6fba7b8",
+    "bytes": 3108
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/checks/plan.json",
+    "sha256": "39595401a045f222dd474284a202bf753ea822442beda16103bc7f0bc409898b",
+    "bytes": 20048
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/completed-proof.json",
+    "sha256": "0d3ef004a98523ad51afb0d109a1c01fd40c48f5756f94c0eacd2bf24865faa9",
+    "bytes": 5338
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/timing-and-observation-scope.json",
+    "sha256": "e1f6e43fc1871990403582829c3658dc9f59041e7ce5f7ca4b8721a4fa0fc706",
+    "bytes": 1198
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/tool-observed-terminal.json",
+    "sha256": "7e08cda2ded2ce21b95fb6e1c602602b4e9e38b20911cd5c97ff19ef5de8df88",
+    "bytes": 2727
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/checks/results/actual-v1/worker.json",
+    "sha256": "8907ace55a1592c1068392a15c4d8d7324292ec988c56d72e79ad3cf51ead45a",
+    "bytes": 870
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/checks/run.py",
+    "sha256": "dd6d5213e310d5d868f99c70a5395174678890d4d0c362f0130014081538ab00",
+    "bytes": 8096
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/checks/worker.py",
+    "sha256": "8c0270979354451f7d67ea4a450230d455d329808704d1f8da5f16da590a249b",
+    "bytes": 4636
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+    "sha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc",
+    "bytes": 15807
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-streaming-tracking/tracker.test.mjs",
+    "sha256": "d44b22f50009b29009b6d4201e3366e0a34e2680fe7cb66faa69bac33b62052a",
+    "bytes": 7302
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/LICENSE",
+    "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648",
+    "bytes": 283
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/README.md",
+    "sha256": "01673c0a16ce121cb86dcccdb51c4052eafe1549488832bc3af1dae51550eaf3",
+    "bytes": 2666
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/controls-plan.json",
+    "sha256": "7198888dd313f407fdc89ace7b20232c67750ef2ea2af34f577b8b489220fdbc",
+    "bytes": 1253
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+    "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
+    "bytes": 2225
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/covariance-rank.test.mjs",
+    "sha256": "010b945112d5b6098d3b6825ea21a05fef2c92b8e9cb91e5c86e1a7554310710",
+    "bytes": 2881
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/derivation.json",
+    "sha256": "068de5a860cabacb4755ae7e62f62ace0da7b4f3a1dc0c4b61c179c13d9bf4ff",
+    "bytes": 2375
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/fixtures.mjs",
+    "sha256": "c8e9d1d26fbf8acbb0e89f7439c1ea30c7ecd38aad9956110c12a36f5e68e973",
+    "bytes": 1585
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+    "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
+    "bytes": 1685
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+    "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+    "bytes": 11194
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/source-pins.json",
+    "sha256": "d98b5562c3b2b4fda648fd5517a5476be3c25eaa3dccceeb23498f88460cfd85",
+    "bytes": 1596
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/tracker.mjs",
+    "sha256": "84dcc33a6be2e05b7e8189fb425801fa5589f4df533cde1d5367e33fec44cc52",
+    "bytes": 6416
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-tracking-v2/tracking.test.mjs",
+    "sha256": "1e7f8ddd78e40e834b05718d725670662bc0b57e01132df6f28ab690cd69120a",
+    "bytes": 9179
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/LICENSE",
+    "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff",
+    "bytes": 1237
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/README.md",
+    "sha256": "adc8e96ddaee12e07bc53f0cb1e40105669789c57ec6a6675ded2c13f4c18a9b",
+    "bytes": 8725
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/contract.mjs",
+    "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
+    "bytes": 7859
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/contract.test.mjs",
+    "sha256": "d70a288f6224488ffb338010ff0ab8d715db9c4b7511fbd616a9f82b811130f3",
+    "bytes": 5138
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/controls-plan.json",
+    "sha256": "6d281136210f6dee71d72da82ddfcc13c55cefc64782e0046ac6a22fbc7a922c",
+    "bytes": 1362
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/fixtures.mjs",
+    "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764",
+    "bytes": 2507
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/initializer.mjs",
+    "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8",
+    "bytes": 14781
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/initializer.test.mjs",
+    "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22",
+    "bytes": 5964
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/linalg.mjs",
+    "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
+    "bytes": 4216
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/source-pins.json",
+    "sha256": "42a8f06208b240efa0f4ae55f1c7ede515c5f35aea786dd55d686ac7b0d9202a",
+    "bytes": 3229
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/vendor/.gitattributes",
+    "sha256": "e2eb7a4c4f00ee573b96807190f14c85047dbc4dbf139bffb1db354a59fc2c2d",
+    "bytes": 123
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+    "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+    "bytes": 1077
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/vendor/derivation.json",
+    "sha256": "ed238aeda9ef2ad1da58ec48c5df02f6f8f4822a0a6b5e9022e55e8ae205a735",
+    "bytes": 891
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+    "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
+    "bytes": 43665
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo-v2/README.md",
+    "sha256": "9af561a8e5c3f6649f31b04b92bba2f1d6136d817528e081fdbf34eb125ac3e2",
+    "bytes": 1634
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo-v2/derivation.json",
+    "sha256": "1485562b50ccd5ce5fe3b80e34ace7eb5b36ea65a0012f7b53b14f8f06a9c9d0",
+    "bytes": 6969
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+    "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
+    "bytes": 14812
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo-v2/initializer.test.mjs",
+    "sha256": "ecb1fbfa19ba0fab62874e07ca29e919721838f62e7247384465e3a7bfb9e5d0",
+    "bytes": 5986
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+    "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
+    "bytes": 4961
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-monocular-vo-v2/linalg.test.mjs",
+    "sha256": "acc583a24810b14e8216e00307c6e9476e0121a12572600eb823025f1aa2b952",
+    "bytes": 1613
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-streaming-lineage/LICENSE",
+    "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff",
+    "bytes": 1237
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-streaming-lineage/README.md",
+    "sha256": "8ca81e00ffc5564dac247ef1f357c88347e1363d306444a1b7c7a1e8442f5187",
+    "bytes": 3628
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-streaming-lineage/lineage.mjs",
+    "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf",
+    "bytes": 5036
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-streaming-lineage/lineage.test.mjs",
+    "sha256": "f0970ed019448c4d813ce70812e228e391fbd424b95ee2b2d65855bbf1d80475",
+    "bytes": 7555
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-streaming-lineage/reviews/jsfeat-replenishment-reuse-v1.json",
+    "sha256": "cb2266c7e35e80f4fd3ca925931b0f2602f87ab497b8207d1695f54be380eb08",
+    "bytes": 18511
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-streaming-lineage/reviews/streaming-tracker-source-v1.json",
+    "sha256": "06ec1dd4fb89f0185fab8077732979cd1602fb92a05d965da856414e9a98e755",
+    "bytes": 4058
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-streaming-lineage/source-plan.json",
+    "sha256": "776193b2db8c5a2e6d24b8e71be5d26439b798c4dd0ef430c2bdfa975f63bb36",
+    "bytes": 2505
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/LICENSE",
+    "sha256": "d6fa9f844dcae13c97571c856b63d08db52a63d266479588723c1a179672904b",
+    "bytes": 1077
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/README.md",
+    "sha256": "9b6f3da24fafb6b7ed8644dbd801db521d52fd363e5c9611240dffa40bfff4be",
+    "bytes": 6190
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/README.md",
+    "sha256": "e71617d03e9285099f4552d7909f69009b0e9026362fc18fe88cfc044006e687",
+    "bytes": 3207
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/command.json",
+    "sha256": "36881657b1e48d8380ba1b2894ffdb405ec24d8d3d2ea3e526c7a2968a9dbe71",
+    "bytes": 2435
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/observe.py",
+    "sha256": "3e578d6304729d9832d9f8f3260ee874766263ab8356573deb2217d22803f379",
+    "bytes": 9892
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/plan.json",
+    "sha256": "89b7f67093f7b8d669debb050adf62cb71fa5d337ae48a0c56400a2be50726dd",
+    "bytes": 10114
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/results/first-resource-failed/actual-tool-terminal.json",
+    "sha256": "4a5fcfbadff893f9bffe5c3d34dc70183b8f3835aab12ee380739fdc3b8ef97e",
+    "bytes": 1472
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/results/first-resource-failed/controls.tap",
+    "sha256": "73c480f22cd286a1e92f853538ddc920b220e8d82abbffd5454f850bba8356b6",
+    "bytes": 6635
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/results/first-resource-failed/external-Bash-observation.json",
+    "sha256": "cfcda9397c2c6128f4d48393ba023ca311f38d38bd74bc747dda8d37cd99312b",
+    "bytes": 6034
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/results/first-resource-failed/external-inventory.json",
+    "sha256": "5b06f016c674de1ceaff4d9ea6a1f1b5d9c208808e08bf210853ef6514c7e0fe",
+    "bytes": 1369
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/results/first-resource-failed/owner-receipt.json",
+    "sha256": "d56c7d9088afea936c439240f09d49e6ccf055dcb11707620c417fdf69fb7489",
+    "bytes": 7518
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/results/first-resource-failed/summary.json",
+    "sha256": "a47b77d2c0d24bf378a48bdadbae8561ccdbf905ef2c4274243f9b0b5bb23a94",
+    "bytes": 1905
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/results/first-resource-failed/worker.json",
+    "sha256": "35a767e4f1555e109e110c22b39fef12097d8069b2467100f76ec738db0d2f6c",
+    "bytes": 1014
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/run.py",
+    "sha256": "976650788260275ec14787ab95077035e4573ceea0d4653f042cb3636c99f827",
+    "bytes": 9951
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/checks/source-parse.json",
+    "sha256": "07ddaa2e1dc6afb00310b63a0452741b65471028b8d06281dd4d3f42d3565d69",
+    "bytes": 855
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/registration.mjs",
+    "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2",
+    "bytes": 11367
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/registration.test.mjs",
+    "sha256": "aa6246a9bdc522c9ae3a93b986df4b7d109a7ae0ec314b33d50f81f19ca936e5",
+    "bytes": 10572
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/reviews/live-plan-composition-source-v1.json",
+    "sha256": "c1a34d38ec0f70acab594fa8b5e795228537e478b0ba6c21540434cf742eb6fa",
+    "bytes": 5062
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/reviews/plan-session-source-v1.json",
+    "sha256": "e907afcaa35c18e399c2991ad4f548bec10cdd291ba733f152aed6f7d4be21dc",
+    "bytes": 5196
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/reviews/streaming320-source-v1.json",
+    "sha256": "d425096abfc7c2f0c6bc654d243114126ef646dd8a9c910aaf75a55a41569520",
+    "bytes": 7938
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/ordinal-three-fix-plan-registration/source-plan.json",
+    "sha256": "66c0c778506118cadeef92731f997bcfbea8adaf850d5fcc3fdfe2366fd6b410",
+    "bytes": 2875
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/README.md",
+    "sha256": "17b0aedf91b58ac64578821f596a7fbe158a2becc40bc0c9c904998984ceae79",
+    "bytes": 4670
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/README.md",
+    "sha256": "6c410dfb29c2bbfba798e676290bbcea0e6555cb6cc14865b046921d6fd779a5",
+    "bytes": 2658
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/attempt1/proof.json",
+    "sha256": "36b3321fc53f90a4804570ce107991fed04c6174a7bcc90e1593da956e5d03bf",
+    "bytes": 2158
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/attempt1/stderr.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/attempt1/stdout.txt",
+    "sha256": "83b76cdfe69081acb22e20f83de6307cdffd322ed84d3afbadc2c2d746f6a468",
+    "bytes": 1646
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/attempt2/proof.json",
+    "sha256": "76ab25c95c6d7fa824d63612a8bd15ebc0655b7804c0c7d6ec90877b0878b3f2",
+    "bytes": 2902
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/attempt2/run.py",
+    "sha256": "d7a1c903cc6fc64c2388f2e541e80eb8f8f33909e2099e56f3ea493021a8fbb4",
+    "bytes": 4605
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/attempt2/stderr.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/attempt2/stdout.txt",
+    "sha256": "f4a91081063c77411aba246718551ede61dbc7fa276cb8563a81b534a0bc6495",
+    "bytes": 1644
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/extractor-attempt1/README.md",
+    "sha256": "420b606e8ed1c3e8a5ab8fc587fbc1dc8605cc3ac7320e078c2e50abaffc9b2a",
+    "bytes": 2732
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/extractor-attempt1/launcher.stderr",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/extractor-attempt1/launcher.stdout",
+    "sha256": "2ee30a1de19b5d042f3403913f182256868307dfcf05ef213173a1dae5af23dc",
+    "bytes": 7156
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/extractor-attempt1/proof.json",
+    "sha256": "0bcdbeab9e3e25e0e692d318dfd9bffc7bb555e0f1a99963d944f6666cad3fdb",
+    "bytes": 5343
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/extractor-attempt1/run.py",
+    "sha256": "7ade7f7eb3e10e6c65c885935525ba80fe39bf516b0cf3c96e9656b35078fe06",
+    "bytes": 5496
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/extractor-attempt1/stderr.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/extractor-attempt1/stdout.txt",
+    "sha256": "e999680c64bc413e7e7b8bb8d2e5e9327d2ce2f0f1bfbc172c50f161d7ad5887",
+    "bytes": 1812
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/evidence/extractor-attempt1/tool-receipt.json",
+    "sha256": "7a18d5a17e3d0f8e7f7923aed34ea141cc10c208aafef58df4c55c2726602c19",
+    "bytes": 436
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/extractor-README.md",
+    "sha256": "4ebe429ebe24936f2de856db497161038cf34c0a57e07ca82ab260fd4621a6a5",
+    "bytes": 4333
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/extractor-profile.json",
+    "sha256": "1fc38e2c6ea20205f9e6e3f42bec0fb06db2a00ac75fbea542777812acb67713",
+    "bytes": 1020
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/extractor-profile.mjs",
+    "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e",
+    "bytes": 1286
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/extractor-verify-sources.mjs",
+    "sha256": "63d8aa3f45f6399ab76fe19801dd8c1781a0d8f1e7e2f822dbf043d50783931e",
+    "bytes": 2321
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/extractor.mjs",
+    "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e",
+    "bytes": 6580
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/extractor.test.mjs",
+    "sha256": "9da2b85a7a627fedd9b0bc44920e4694b07da3cee4b16654998830bf34532895",
+    "bytes": 11166
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/matcher.mjs",
+    "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91",
+    "bytes": 5118
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/matcher.test.mjs",
+    "sha256": "b8e697fbf6bff1b3edd63c81822c63e93e4a930420ff6d857e9eb1355e0963d1",
+    "bytes": 7687
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+    "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+    "bytes": 1077
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+    "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6",
+    "bytes": 1770
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/vendor-orb/jsfeat_orb.js.txt",
+    "sha256": "191c31fb6a305b441e0afa95aa371b43110807468187a020c4b562bd8a4aabc8",
+    "bytes": 20040
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+    "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff",
+    "bytes": 20211
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-descriptor-recovery/vendor-orb/sources.json",
+    "sha256": "b8ccce53b8dc1d1d141f2f7d01bc0b4178b37be70513dcfa666ee961976cd363",
+    "bytes": 2973
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/LICENSE",
+    "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa",
+    "bytes": 1077
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/README.md",
+    "sha256": "e23177cae693e1b3e87418603ad41a2714e3990e7933a66a5fc6b3e14ba0282b",
+    "bytes": 3602
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/authored-results.json",
+    "sha256": "327b3147f1d9818b8b981472f9634df44dcdf8a9e3f79d6c05bfb99188a2c092",
+    "bytes": 1916
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/continuous-tracker-actual-v1-node.tap",
+    "sha256": "77aa7fd7aaa09528230bfb2e6ee9b18a8829a87987e5a6da09317f1bbde6ba79",
+    "bytes": 905
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/continuous-tracker-actual-v1-postcheck.json",
+    "sha256": "93efb0446622c801039b7a4549cef254bfe936809121feacf1993cfc23b9431a",
+    "bytes": 620
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/continuous-tracker-actual-v1-receipt.json",
+    "sha256": "a6c00b1c5e00a7c27f3237fc15b41e626b560ee5d41a519ec90dc84c3b3bbc41",
+    "bytes": 1193
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/continuous-tracker-plan.json",
+    "sha256": "4900518d718f2630073c836b9921afd9f38fade491484d3fa85c968f37c17ba5",
+    "bytes": 3413
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/continuous-tracker-run.py",
+    "sha256": "32bb68bf0b7f1df21543cf37f709f365968c9b0c498ea74ef98a02a31362b552",
+    "bytes": 6171
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/continuous-tracker.d.ts",
+    "sha256": "3853bed6139358753384048134b9f462598da6a395514fa5170b51dbd5af1d5e",
+    "bytes": 673
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/continuous-tracker.js",
+    "sha256": "c01b3de2734c068923a7d635b62d8df8d3d6b5d8ebcdb5dc2b205fc9a80dad0e",
+    "bytes": 2648
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/continuous-tracker.test.js",
+    "sha256": "9068d9366f47bdad1fc1729000f27a1b296672fcb8177e0635c18f0324e92761",
+    "bytes": 11210
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/feature-observations.d.ts",
+    "sha256": "dcacaad07c44823bb3354d1fece2618c5aa3f91b4b56e787118733fb55ac2297",
+    "bytes": 2933
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/feature-observations.js",
+    "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b",
+    "bytes": 13617
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/feature-observations.test.js",
+    "sha256": "4fafff3feef0db7cbba8d1659c7d8d17ff24bada52fdb9276773aed9a4ecec56",
+    "bytes": 23980
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/package.json",
+    "sha256": "ee571456578891f4796b286a535654214e353a55d9ba28784a328d6e6326cdee",
+    "bytes": 168
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/protocol.md",
+    "sha256": "aaa77d1e6bd5f0913c7f8e75d1bf9389249b15c7e16089847fa21dbff2445435",
+    "bytes": 2868
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/test-tracker.js",
+    "sha256": "cd6d67e449d1e15c9ea5a2bfacc980398ea4fc28ed80bf30cb0a292ab4801d9c",
+    "bytes": 15150
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/tracker.d.ts",
+    "sha256": "1ff3c9c78c2a0bf7f96c1d7756374d9c8eb6ea71a4d5550ecad31330727ad42d",
+    "bytes": 3406
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/tracker.js",
+    "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9",
+    "bytes": 9683
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/JSFEAT-LICENSE",
+    "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72",
+    "bytes": 1077
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+    "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4",
+    "bytes": 1772
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+    "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87",
+    "bytes": 2086
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/jsfeat-selected.cjs",
+    "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
+    "bytes": 85279
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/jsfeat.js.txt",
+    "sha256": "9a5935c62394287e7d0a9bb4eb9c38e373740d6397bd8aafddb2141224522538",
+    "bytes": 127
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/jsfeat_cache.js.txt",
+    "sha256": "1756bd112e5367b45506356bc3eedd2d6920a62108a5ca8d5577c6ba23cb3d4a",
+    "bytes": 2479
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/jsfeat_export.js.txt",
+    "sha256": "148a6c2806b49935f4675646a79bb8802a0fa09b79b317e360f29fa2f22f477b",
+    "bytes": 421
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/jsfeat_fast_corners.js.txt",
+    "sha256": "5765381b23a3fb84905346e3e28583ca2976af20c0db29c1f1c6fc59ab8f4508",
+    "bytes": 10464
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/jsfeat_imgproc.js.txt",
+    "sha256": "67359f010458ab08c9fe0a55ee466fa32c3963202addc2507c7cc76d6484b65f",
+    "bytes": 53802
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/jsfeat_optical_flow_lk.js.txt",
+    "sha256": "32ec74fa3bbb384a1edb54f2a0f61de488761cc771bed80b5e62c0de98300289",
+    "bytes": 10735
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/jsfeat_struct.js.txt",
+    "sha256": "91f74a2c323811c9a98a0b0927799b37ebfe704e9e02c0e783774c37560d8c5a",
+    "bytes": 7245
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/vendor/sources.json",
+    "sha256": "18ea6f6d17cd95f22bb12b2590f0394c95b189a825fb46eed16acf876fbd3697",
+    "bytes": 3189
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/experiments/visual-features/verify-sources.js",
+    "sha256": "61d89616d27655fb94797931f2e7542a9e865db30cdd959003419f2f4e4ba176",
+    "bytes": 1085
+  },
+  {
+    "path": "/workspace/scratch/indoor-streaming-tracker/package.json",
+    "sha256": "d2e6425cc94e3a5d9216a6ad7f9456c4d47b50622b0165347939399c83faa48a",
+    "bytes": 1942
+  }
+]

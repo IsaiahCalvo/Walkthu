@@ -1,0 +1,44 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=32",
+    "/tmp/walkthu-optional320-targeted-v1/sequence.cjs"
+  ],
+  "exit": 2,
+  "seconds": 26.213777488999767,
+  "sourcePins": 357,
+  "sourceChanged": [],
+  "sampledNodeGroupRssPeak": 394489856,
+  "combinedPythonPeak": "unknown",
+  "remainingGroup": [],
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "baselineAnonShmemKernel": 6143000576,
+  "violation": null,
+  "bounds": {
+    "nodeGroupMiB": 512,
+    "heapMiB": 256,
+    "wholeSeconds": 175,
+    "otherMiB": 2304,
+    "globalGiB": 15,
+    "marginGiB": 1
+  },
+  "pass": false
+}

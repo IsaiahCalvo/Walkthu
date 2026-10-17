@@ -2,8 +2,9 @@ export type LiveGaugeOwner = Readonly<{
   ownerId:string; walkthroughId:string; navigationNonce:string;
   requestId:string; webSessionId:string; ownerEpoch:string;
 }>;
-export type DeclaredLiveCameraModel = Readonly<{
-  protocol:'walkthu-declared-ordinal-camera-model/v1'; id:string; width:160; height:120;
+type LivePixelGrid = {width:160;height:120} | {width:320;height:240};
+export type DeclaredLiveCameraModel = Readonly<LivePixelGrid & {
+  protocol:'walkthu-declared-ordinal-camera-model/v1'; id:string;
   K:readonly [number,number,number,number,number,number,number,number,number];
   axes:'software-image-x-right-y-down-z-forward';
   intrinsicsProvenance:'explicit-developer-intrinsics-not-measured';
@@ -13,10 +14,10 @@ export type LiveGaugePagePoint = Readonly<{
   documentId:string; assetId:string; pageIndex:number;
   width:number; height:number; xPct:number; yPct:number;
 }>;
-export type LocalFeatureSource = Readonly<{
+export type LocalFeatureSource = Readonly<LivePixelGrid & {
   protocol:'walkthu-go-local-feature-source/v1'; epoch:string; imageFrameId:string;
-  pixelTransformId:'normalized-texture-uv:160x120:readPixels-bottom-up-to-top-down';
-  width:160; height:120; captureClock:null; nativeFrameId:null; sourceQualified:false;
+  pixelTransformId:'normalized-texture-uv:160x120:readPixels-bottom-up-to-top-down'|'normalized-texture-uv:320x240:readPixels-bottom-up-to-top-down';
+  captureClock:null; nativeFrameId:null; sourceQualified:false;
   availability:'construction-scope-not-camera-readiness';
   processingDeclaration:Readonly<{
     protocol:'walkthu-go-declared-processing-source/v1'; processingImplementationSha256:string;

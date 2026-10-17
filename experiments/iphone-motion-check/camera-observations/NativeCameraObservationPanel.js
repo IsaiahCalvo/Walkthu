@@ -9,7 +9,7 @@ import { createCameraSessionCallbacks } from './session-callbacks';
 import { cameraModeStatus } from './status';
 import { createLocalSourceLease } from './local-source-lease';
 
-function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure, onLocalFeatures, onLocalSource, localProcessingDeclaration }) {
+function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure, onLocalFeatures, onLocalSource, localProcessingDeclaration, readbackProfile }) {
   const camera = useRef(null), surface = useRef(null), pipeline = useRef(null), lifetime = useRef(null);
   const localLease = useRef(null);
   const [ready, setReady] = useState(false), [context, setContext] = useState(null);
@@ -29,7 +29,7 @@ function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure, onLocal
     if (!ready || !context || !camera.current || !surface.current) return;
     const view = surface.current, source = camera.current;
     let lease;
-    const current = createCameraObservationPipeline({ gl: context, sessionKey, Tracker: VisualFeatureTracker, localProcessingDeclaration,
+    const current = createCameraObservationPipeline({ gl: context, sessionKey, Tracker: VisualFeatureTracker, localProcessingDeclaration, readbackProfile,
       createCameraTextureAsync: () => view.createCameraTextureAsync(source),
       destroyCameraTextureAsync: texture => view.destroyObjectAsync(texture),
       nowPerformance: () => performance.now(), nowSessionMs: () => callbacks.current.nowSessionMs(),
@@ -42,7 +42,7 @@ function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure, onLocal
     localLease.current = lease;
     void current.start();
     return () => { lease.close(); current.dispose(); if (localLease.current === lease) localLease.current = null; if (pipeline.current === current) pipeline.current = null; };
-  }, [ready, context, sessionKey, onLocalFeatures, onLocalSource, localProcessingDeclaration]);
+  }, [ready, context, sessionKey, onLocalFeatures, onLocalSource, localProcessingDeclaration, readbackProfile]);
   return <View style={styles.preview}>
     <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" mode="picture" mute
       onCameraReady={guarded.onReady} onMountError={() => guarded.onFailure('camera-preview-unavailable')} />
@@ -51,7 +51,7 @@ function CameraSession({ sessionKey, nowSessionMs, onSummary, onFailure, onLocal
 }
 
 /** Camera stays off unless explicitly enabled during an existing foreground test. */
-export function NativeCameraObservationPanel({ running, sessionKey, nowSessionMs, onSummary, onStatus, onLocalFeatures, onLocalSource, localProcessingDeclaration, requestOnMount = false }) {
+export function NativeCameraObservationPanel({ running, sessionKey, nowSessionMs, onSummary, onStatus, onLocalFeatures, onLocalSource, localProcessingDeclaration, readbackProfile, requestOnMount = false }) {
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [mode, setMode] = useState({ enabled: false, pending: false, reason: 'off' });
   const [summary, setSummary] = useState(null);
@@ -78,7 +78,7 @@ export function NativeCameraObservationPanel({ running, sessionKey, nowSessionMs
         disabled={!running || !foreground || mode.pending} onPress={() => mode.enabled ? gate.current.disable() : gate.current.enable()}
         style={styles.toggle}><Text style={styles.action}>{mode.pending ? 'Checking…' : enabled ? 'Turn off' : 'Turn on'}</Text></TouchableOpacity></View>
     {enabled && <CameraSession sessionKey={sessionKey} nowSessionMs={nowSessionMs} onLocalFeatures={onLocalFeatures}
-      onLocalSource={onLocalSource} localProcessingDeclaration={localProcessingDeclaration}
+      onLocalSource={onLocalSource} localProcessingDeclaration={localProcessingDeclaration} readbackProfile={readbackProfile}
       onFailure={reason => gate.current.disable(reason)} onSummary={next => { setSummary(next); onSummary(next); }} />}
     {enabled && summary && <Text style={styles.detail}>{summary.state} · {summary.quality.retained} tracks</Text>}
     {!enabled && ['camera-denied', 'camera-unavailable', 'camera-preview-unavailable', 'camera-texture-unavailable', 'camera-readback-or-frontend-failed'].includes(mode.reason) &&

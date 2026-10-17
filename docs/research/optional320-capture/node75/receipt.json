@@ -1,0 +1,50 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "1",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-concurrency=1",
+    "experiments/iphone-motion-check/camera-observations/readback-profile.test.mjs",
+    "experiments/iphone-motion-check/camera-observations/pipeline.test.js",
+    "experiments/iphone-motion-check/camera-observations/local-source-lease.test.js",
+    "experiments/iphone-motion-check/camera-observations/local-feature-port.test.js",
+    "apps/mobile/src/indoor/live-gauge/consumer.test.mjs"
+  ],
+  "exit": 0,
+  "seconds": 7.8243752580001455,
+  "sourcePins": 251,
+  "sourceChanged": [],
+  "sampledNodeGroupRssPeak": 117030912,
+  "combinedPythonPeak": "unknown",
+  "remainingGroup": [],
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "baselineAnonShmemKernel": 5953544192,
+  "violation": null,
+  "bounds": {
+    "nodeGroupMiB": 512,
+    "heapMiB": 256,
+    "wholeSeconds": 85,
+    "otherMiB": 2304,
+    "globalGiB": 15,
+    "marginGiB": 1
+  },
+  "pass": true
+}

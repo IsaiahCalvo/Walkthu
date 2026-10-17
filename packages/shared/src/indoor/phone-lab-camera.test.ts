@@ -57,6 +57,51 @@ beforeAll(async () => {
 });
 
 describe("phone-lab native camera candidate boundary", () => {
+  it("accepts a declared320 output summary without claiming source dimensions or calibration", () => {
+    const raw = clone(summaries[0]);
+    const higher = { ...raw, width: 320, height: 240,
+      textureUvAtOutputPixelCenter: { u: "(x+0.5)/320", v: "1-(y+0.5)/240", origin: "output-top-left-pixel-indices" } };
+    const result = adapter().accept(event(higher), 0);
+    expect(result.accepted).toBe(true);
+    expect(result.cameraCandidate?.observation).toEqual(higher);
+    expect(result.cameraCandidate?.observation).toMatchObject({ rawSourceWidth: null, rawSourceHeight: null,
+      intrinsics: null, extrinsics: null, metricPose: null, walkingHeadingRad: null, acquisitionQualification: "unknown" });
+  });
+
+  it("rejects mixed output grids and an old UV mapping attached to a320 summary", () => {
+    for (const patch of [
+      { width: 320 }, { height: 240 }, { width: 640, height: 480 },
+      { width: 320, height: 240, textureUvAtOutputPixelCenter: summaries[0].textureUvAtOutputPixelCenter },
+    ]) {
+      const result = adapter().accept(event({ ...clone(summaries[0]), ...patch }), 0);
+      expect(result.cameraCandidate).toBeNull();
+      expect(result.reason).toBe("invalid-camera-pixel-profile");
+    }
+  });
+
+  it("rejects a changed pixel grid within one epoch and leaves its last valid grid held", () => {
+    const a = adapter();
+    expect(a.accept(event(summaries[0]), 0).accepted).toBe(true);
+    const changed = { ...clone(summaries[1]), width: 320, height: 240,
+      textureUvAtOutputPixelCenter: { u: "(x+0.5)/320", v: "1-(y+0.5)/240", origin: "output-top-left-pixel-indices" } };
+    const rejected = a.accept(event(changed, 10001), 1);
+    expect(rejected.cameraCandidate).toBeNull();
+    expect(rejected.reason).toBe("camera-output-grid-changed-within-epoch");
+    expect(a.accept(event(summaries[1], 10002), 2).accepted).toBe(true);
+  });
+
+  it("accepts a new output grid only when a new capture epoch owns its pixel frame", () => {
+    const a = adapter();
+    expect(a.accept(event(summaries[0]), 0).accepted).toBe(true);
+    const epoch = summaries[0].epoch.replace(/([1-9][0-9]*)$/, value => String(Number(value) + 1));
+    const next = { ...clone(summaries[0]), epoch, frameId: `${epoch}:gl-output-pixel-frame`, width: 320, height: 240,
+      receiptClock: { ...summaries[0].receiptClock, epoch },
+      textureUvAtOutputPixelCenter: { u: "(x+0.5)/320", v: "1-(y+0.5)/240", origin: "output-top-left-pixel-indices" } };
+    const accepted = a.accept(event(next, 10001), 1);
+    expect(accepted.accepted).toBe(true);
+    expect(accepted.cameraCandidate?.observation).toEqual(next);
+  });
+
   it("consumes real native-controller summaries without turning pixel tracks into pose, activity or heading", () => {
     const a = adapter();
     const results = summaries.map((summary, i) => a.accept(event(summary, 10000 + i), i));

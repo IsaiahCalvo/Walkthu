@@ -3,6 +3,11 @@ import { createStreamingFrameOwner, owned, freeze, integer } from '../ordinal-mo
 
 export const LIVE_FEATURE_PROTOCOL = 'walkthu-go-local-feature-read/v1';
 export const LIVE_PIXEL_TRANSFORM = 'normalized-texture-uv:160x120:readPixels-bottom-up-to-top-down';
+export function livePixelTransformFor(width, height) {
+  if (width === 160 && height === 120) return LIVE_PIXEL_TRANSFORM;
+  if (width === 320 && height === 240) return 'normalized-texture-uv:320x240:readPixels-bottom-up-to-top-down';
+  return null;
+}
 export const OWNER_FIELDS = ['ownerId', 'walkthroughId', 'navigationNonce', 'requestId', 'webSessionId', 'ownerEpoch'];
 const text = value => {
   if (typeof value !== 'string' || !value.trim() || value.length > 256) throw Error('live-owner-text');
@@ -30,11 +35,11 @@ export function createLiveFeatureFramePort(options) {
   const token = o.owner, owner = copyLiveOwner(token);
   if (typeof o.onFrame !== 'function' || typeof o.onRetired !== 'function') throw Error('live-sync-consumers');
   const source = owned(o.source, ['epoch', 'imageFrameId', 'pixelTransformId', 'processingImplementationSha256']);
-  if (source.pixelTransformId !== LIVE_PIXEL_TRANSFORM || source.imageFrameId !== `${source.epoch}:gl-output-pixel-frame`) throw Error('live-producer-pixel-scope');
+  if (![LIVE_PIXEL_TRANSFORM, livePixelTransformFor(320, 240)].includes(source.pixelTransformId) || source.imageFrameId !== `${source.epoch}:gl-output-pixel-frame`) throw Error('live-producer-pixel-scope');
   const declaration = { ...source, ownerEpoch: owner.ownerEpoch, model: o.model, featureLineageContract: 'monotonic-mint/v1' };
   const frames = createStreamingFrameOwner(declaration);
   const config = freeze({ ...declaration, model: frames.model });
-  if (frames.model.width !== 160 || frames.model.height !== 120) throw Error('live-current-producer-resolution');
+  if (source.pixelTransformId !== livePixelTransformFor(frames.model.width, frames.model.height)) throw Error('live-current-producer-resolution');
   let closed = false, reason = null, delivering = false, last = -1, sequence = 0;
   function retire(why) {
     if (closed) return;
@@ -56,7 +61,7 @@ export function createLiveFeatureFramePort(options) {
         requireOwner(currentOwner);
         const r = owned(raw, ['protocol', 'epoch', 'readOrdinal', 'imageFrameId', 'pixelTransformId', 'width', 'height', 'state', 'receiptClock', 'captureTimestamp', 'nativeFrameId', 'features']);
         if (r.protocol !== LIVE_FEATURE_PROTOCOL || r.epoch !== config.epoch || r.imageFrameId !== config.imageFrameId ||
-            r.pixelTransformId !== config.pixelTransformId || r.width !== 160 || r.height !== 120 ||
+            r.pixelTransformId !== config.pixelTransformId || r.width !== frames.model.width || r.height !== frames.model.height ||
             !['observed', 'seeded', 'unknown'].includes(r.state) || r.captureTimestamp !== null || r.nativeFrameId !== null) throw Error('live-feature-source-context');
         const ordinal = integer(r.readOrdinal, 0, 1000000);
         if (ordinal !== last + 1) throw Error('live-complete-read-order');
@@ -68,7 +73,7 @@ export function createLiveFeatureFramePort(options) {
         const frame = frames.accept({ protocol: 'walkthu-go-monocular-ordinal/v1', ...source,
           ownerEpoch: owner.ownerEpoch, requestId: `${owner.ownerEpoch}:request:${sequence + 1}`,
           requestSequence: sequence + 1, readOrdinal: ordinal, skippedReadAttempts: 0,
-          modelKey: frames.modelKey, width: 160, height: 120, axes: frames.model.axes,
+          modelKey: frames.modelKey, width: frames.model.width, height: frames.model.height, axes: frames.model.axes,
           receipt: clock, captureClock: null, rawCaptureTimestampNs: null, nativeFrameId: null,
           sourceCameraOrdinal: null, features: r.features });
         if (closed) throw Error('live-closed-during-read');
