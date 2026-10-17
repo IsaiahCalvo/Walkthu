@@ -1,0 +1,290 @@
+{
+  "schema": "longer-v2-exact-source-snapshot/v1",
+  "publishedCommit": "edea00b1",
+  "sourceCopies": [
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/config15-post/adapter.test.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/adapter.test.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/adapter.test.ts",
+        "bytes": 3361,
+        "sha256": "1115dd93d5cc85ac4ecbeb961cb7276209067724ea8564394bcc8d83c477af52"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/usability.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/usability.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/usability.ts",
+        "bytes": 12497,
+        "sha256": "91cbae05c0883502a6a0ef9852082586f0ac5acf5927623a55a87a25b253ec4d"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/provider.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/provider.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/provider.ts",
+        "bytes": 19356,
+        "sha256": "adc6bffcfb2a74d62d6e5767dcc8510aad8ad59cf91b2a2d28d0cb9bceffe332"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/proof.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/proof.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/proof.ts",
+        "bytes": 4012,
+        "sha256": "bb45ca5d55008115b6ef42e84918644296738632f6f302dc8c2b81f9c69be9ea"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/proof.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/proof.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/proof.ts",
+        "bytes": 8994,
+        "sha256": "85b7e896a98d240a4ea540247a1d76f5b61767223b4b62c35f753943da04a8d1"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/packages/shared/src/indoor/basalt-geometric-quality-packet.ts",
+        "bytes": 17836,
+        "sha256": "26f577367b221edeb3c92a66374d2cf8749b52dcf40b93e8fa23fe7257c47a44"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/provider.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/provider.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/provider.ts",
+        "bytes": 19258,
+        "sha256": "1b27defd4ce3784b087c058b78af4503529a138e1a33d176a52e0df54117e120"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/strict-provider.ts",
+        "bytes": 18786,
+        "sha256": "fed828661826baacdfd670d20353e3f867cc3cbcc12a1adbc5ef20578fc309a1"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/types.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/types.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/types.ts",
+        "bytes": 4352,
+        "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/engine.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/engine.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/engine.ts",
+        "bytes": 29154,
+        "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/engine/registration.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/registration.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/engine/registration.ts",
+        "bytes": 5347,
+        "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/config15-post/adapter.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/adapter.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/adapter.ts",
+        "bytes": 1234,
+        "sha256": "353fc7031df599747dfbf9bfe27d4e2a5034d2a668664f5c8fae7a495aaf7354"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/policy.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/policy.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/policy.ts",
+        "bytes": 6718,
+        "sha256": "19f8adfe63650b2a9060abce35686c7e5a3e764c30a5cc7a7054e23cce1e6201"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/model-quality.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/model-quality.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/model-quality.ts",
+        "bytes": 23795,
+        "sha256": "682371a9f93abffd839834c21e9406e13b559c85d5a71e2c5cb246e7c64a8676"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/fixtures.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/fixtures.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/fixtures.ts",
+        "bytes": 6576,
+        "sha256": "aa8d47ef54b413d3a3f2f821528f350e25dc1d7caf8d9303370da4c7c5cc3ad8"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/fixtures.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-native-quality/fixtures.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-native-quality/fixtures.ts",
+        "bytes": 6125,
+        "sha256": "affaaa4cff0a7e43b72a3ca23e0317b2b46718a2d6eb06e207cae1d69c3f67d7"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/config15-post/replay.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/replay.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/config15-post/replay.ts",
+        "bytes": 12899,
+        "sha256": "eb3ab2bd9ede32258600b197b662f472d8c857e57fbebac0488b77c221b332fe"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/readiness/admission.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/admission.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/admission.ts",
+        "bytes": 3188,
+        "sha256": "0b9609c3aa31a91d9cebf3e30892b88cb88c84dab67961dc47f95afbc632d285"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/v2/readiness/evaluator.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/evaluator.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/v2/readiness/evaluator.ts",
+        "bytes": 6829,
+        "sha256": "96a62c9ac637b0e43679badb6f8d24035c347301af9959f10455f0f00dec3236"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/policy.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/policy.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/policy.ts",
+        "bytes": 6652,
+        "sha256": "4eac81e66cef0dcc15f2d9551140532be1f5005351bd6780ae334e4028cfe315"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-accepted-budget-policy/model-quality.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/model-quality.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-accepted-budget-policy/model-quality.ts",
+        "bytes": 23789,
+        "sha256": "f51991acc141255f75f8fb9de4ec0818f24f4965c93aabaf828ed1ebb6f61587"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/experiments/basalt-native-quality/model-quality.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-native-quality/model-quality.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/experiments/basalt-native-quality/model-quality.ts",
+        "bytes": 23810,
+        "sha256": "ec836649049a69e3d6b3a1635df38a51f3fa0d7b2fd7b714ca91690c7beac292"
+      }
+    },
+    {
+      "originAtCommit": "edea00b1",
+      "historicalOriginalPath": "/workspace/scratch/indoor-basalt-native-quality/packages/shared/src/indoor/basalt-provider-state.ts",
+      "originalCurrentNotRequiredForExecution": true,
+      "snapshot": {
+        "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/packages/shared/src/indoor/basalt-provider-state.ts",
+        "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot/packages/shared/src/indoor/basalt-provider-state.ts",
+        "bytes": 18030,
+        "sha256": "5a1daf097593b33ebff05ebf0ad1450a58b190ad7ee96a5ee1c8231adca07d55"
+      }
+    }
+  ],
+  "externalSourcePins": [
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/types.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/types.ts",
+      "bytes": 4352,
+      "sha256": "9f98e8c5a86cd0162bfa8b57f88aacd088797794af65d9dc6a2a930d29137e2e"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/engine.ts",
+      "bytes": 29154,
+      "sha256": "a6e84a26f23006aea3cafefbf4b3f478f89123366f73812b0d76eea4eec1c996"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts",
+      "realpath": "/workspace/scratch/indoor-runtime/packages/shared/src/indoor/registration.ts",
+      "bytes": 5347,
+      "sha256": "1d559185d4db9d2edfa9609754f60ab3c04dc578664d54b34446ed1a68e9aaa1"
+    }
+  ],
+  "independentAdmissionCopy": {
+    "historicalOriginalPath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/readiness/admission.ts",
+    "snapshot": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/strict-admission.ts",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/strict-admission.ts",
+      "bytes": 3188,
+      "sha256": "0b9609c3aa31a91d9cebf3e30892b88cb88c84dab67961dc47f95afbc632d285"
+    }
+  },
+  "noPolicyOrThresholdChanges": true,
+  "noScientificRowsOrGTRead": true
+}

@@ -1,0 +1,11 @@
+// MIT. Bounded ordered comparisons; only the previously declared nondeterministic fields are removed.
+import fs from'node:fs';import assert from'node:assert/strict';import{logical}from'../../profile.mjs';
+export function normalized(row){const x=structuredClone(row);delete x.input.control;return logical(x);}
+export function* lines(file){const fd=fs.openSync(file,'r'),chunk=Buffer.alloc(65536);let pending=Buffer.alloc(0);try{for(let n;(n=fs.readSync(fd,chunk,0,chunk.length,null));){pending=Buffer.concat([pending,chunk.subarray(0,n)]);let at;while((at=pending.indexOf(10))>=0){if(at>1048576)throw Error('row1MiB');yield pending.subarray(0,at).toString();pending=pending.subarray(at+1);}if(pending.length>1048576)throw Error('row1MiB');}if(pending.length)throw Error('unterminated-row');}finally{fs.closeSync(fd);}}
+export function comparePrefix(left,right,count,leftCount,rightCount){
+ assert(Number.isSafeInteger(count)&&count>0&&count<=Math.min(leftCount,rightCount));const a=lines(left),b=lines(right);let exact=0,firstMismatch=null;
+ for(let i=0;i<count;i++){const x=a.next(),y=b.next();if(x.done||y.done)throw Error('missing-prefix-row');if(JSON.stringify(normalized(JSON.parse(x.value)))===JSON.stringify(normalized(JSON.parse(y.value))))exact++;else if(firstMismatch===null)firstMismatch=i;}
+ let na=count,nb=count;for(const _ of a)na++;for(const _ of b)nb++;assert.equal(na,leftCount,'complete-left-denominator');assert.equal(nb,rightCount,'complete-right-denominator');
+ return{status:'completed',expected:count,exact,firstMismatch,passed:exact===count,excludedFields:['input.control','emission/receipt steady timestamps','module_instance_token','owner_binding'],contextScope:'actual loader binds independent creation before each emission; model/config/processing/clock/solver and all remaining fields retained'};
+}
+export const COMPARISONS=[['fresh601-fresh101','source20Hz-nominal601','source20Hz-prefix101',101,601,101],['fresh601-fresh201','source20Hz-nominal601','source20Hz-prefix201',201,601,201],['fresh201-fresh101','source20Hz-prefix201','source20Hz-prefix101',101,201,101],['fresh601-sealed201','source20Hz-nominal601','sealed201',201,601,201],['fresh601-sealed101','source20Hz-nominal601','sealed101',101,601,101]];

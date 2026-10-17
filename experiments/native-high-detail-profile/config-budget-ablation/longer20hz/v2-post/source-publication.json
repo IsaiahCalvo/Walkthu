@@ -1,0 +1,85 @@
+{
+  "schema": "longer20Hz-exact-v2-source-preparation-publication/v1",
+  "status": "SOURCE-ONLY-FROZEN-ALL-EXECUTION-HELD",
+  "plan": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/plan.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/plan.json",
+    "bytes": 111402,
+    "sha256": "c6b99b98b34699d6d1b5435860557aa2667395a7e14c7b89a8bddfd07225aa71"
+  },
+  "protocol": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/PROTOCOL.md",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/PROTOCOL.md",
+    "bytes": 4658,
+    "sha256": "357c33400332b46e6ccc8a85f3fa0d4bc80e2feb79ba1acb8f7440faa7bcd90b"
+  },
+  "sourceSnapshotMap": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot-map.json",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/snapshot-map.json",
+    "bytes": 20358,
+    "sha256": "be1928ea0b350976daa4d2936ee7c7e2cdba8d695dface460e216a6bc8f82072"
+  },
+  "copiedPolicySourceFiles": 23,
+  "frozenSourceMetadataToolPins": 277,
+  "opaqueRawPinsFromExistingSealOnly": 7,
+  "independentCreationWitnesses": 5,
+  "sourcePolicyCommit": "edea00b1",
+  "policyModelThresholdsAndPacketsUnchanged": true,
+  "currentStrict166AndAllFixedZerosPreservedAsMandatoryAssertions": true,
+  "stages": {
+    "controls16": "NOT EXECUTED-root-fullgate-hold",
+    "ES2017AndNodeTypes": "NOT EXECUTED-root-fullgate-hold",
+    "analysisSourceBundle": "NOT EXECUTED-root-fullgate-hold",
+    "newV2Numeric906Post": "NOT EXECUTED-root-review-and-resource-lease-required"
+  },
+  "sourcePreparationOnly": {
+    "codeSnapshotsCopiedAndCommitCompared": true,
+    "metadataWitnessesRead": true,
+    "sourceMetadataToolIdentitiesFrozen": true,
+    "rawRowBodiesOpened": false,
+    "newNumericalOutputsComputed": false,
+    "WasmOrEstimatorOrGTExecuted": false
+  },
+  "sourceFreezeInitialGuardFailure": {
+    "reason": "strict runtime closure has no type-only types.ts pin; both actual engine/registration runtime hashes already identical",
+    "oldPlan": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-preparation/initial-plan69cf.json",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-preparation/initial-plan69cf.json",
+      "bytes": 111279,
+      "sha256": "69cf0e7a65317d51726f5e96931ca594182e65e9a945cab4daefb9cf51982d1d"
+    },
+    "sourceAtFailedFreeze": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-preparation/initial-freeze-missing-type-only-pin.py",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-preparation/initial-freeze-missing-type-only-pin.py",
+      "bytes": 6807,
+      "sha256": "cc38df4852b23ca9fdc7ae6dbef40eeaedd997fb79038439733f4b961a1384b3"
+    },
+    "description": {
+      "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-preparation/initial-freeze-failure.txt",
+      "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/v2-post/results/source-preparation/initial-freeze-failure.txt",
+      "bytes": 367,
+      "sha256": "dcb955d4b262047225f1bb33bff352a1e0c4d9a1f70ee962c504c69041535da2"
+    },
+    "noControlOrNumericExecution": true,
+    "narrowSourceGuardFix": "compare actual runtime engine/registration identities against old closure; additionally pin type-only declaration for prospective source types"
+  },
+  "expectedCounts": {
+    "decodedRows": 906,
+    "policyDecisions": 3624,
+    "fixedQueries": 14448,
+    "readyQueries": 18060,
+    "policyPrefixRecords": 1612,
+    "fixedPrefixRecords": 6448,
+    "readyPrefixRecords": 8060,
+    "rawPrefixRecords": 705
+  },
+  "proposedAnalysisLimits": {
+    "wholeSeconds": 180,
+    "childSeconds": 150,
+    "NodeHeapMiB": 384,
+    "ownPhysicalEngineeringEstimateBytes": 1342177280,
+    "minorReserveMinimumBytes": 536870912,
+    "notQuotaOrReservation": true
+  },
+  "noAppScopeEdits": true
+}

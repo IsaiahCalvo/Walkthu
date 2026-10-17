@@ -1,0 +1,14 @@
+{
+  "source": {
+    "path": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/prefix.mjs",
+    "realpath": "/tmp/walkthu-original-flow-packaged-replay/experiments/native-high-detail-profile/config-budget-ablation/longer20hz/prefix.mjs",
+    "bytes": 2238,
+    "sha256": "b5b45cde737c1996f752c26b20b34d621f4b4cb10a900fbcb3dcb76671cc81ca"
+  },
+  "targetSha256": "c292065b2253164c6143562216999e1975d49e869a35d2f9b3deb5ca3bfb9192",
+  "onlyReplacement": [
+    "from'../profile.mjs'",
+    "from'../../profile.mjs'"
+  ],
+  "reverseExact": true
+}

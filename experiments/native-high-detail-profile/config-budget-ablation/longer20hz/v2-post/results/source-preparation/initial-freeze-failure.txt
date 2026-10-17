@@ -1,0 +1,3 @@
+Source-metadata freeze failed before any control/type/bundle/numerical execution.
+ValueError: same-actual-readiness-engine-source-required:/workspace/scratch/indoor-runtime/packages/shared/src/indoor/types.ts
+The prior completed runtime closure omitted this type-only import; it was not a differing runtime hash. Engine and registration runtime hashes match exactly.
