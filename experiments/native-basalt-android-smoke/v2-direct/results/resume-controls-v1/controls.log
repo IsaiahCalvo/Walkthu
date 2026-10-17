@@ -1,0 +1,12 @@
+test_exact_derivation_has_only_eight_finish_commands (test_resume_controls.FinishControls.test_exact_derivation_has_only_eight_finish_commands) ... ok
+test_failed_javac_never_admits_reused_classes (test_resume_controls.FinishControls.test_failed_javac_never_admits_reused_classes) ... ok
+test_foreign_base_builder_refused (test_resume_controls.FinishControls.test_foreign_base_builder_refused) ... ok
+test_foreign_metadata_hash_refused (test_resume_controls.FinishControls.test_foreign_metadata_hash_refused) ... ok
+test_input_changed_during_hash_refused (test_resume_controls.FinishControls.test_input_changed_during_hash_refused) ... ok
+test_linked_compiled_input_refused (test_resume_controls.FinishControls.test_linked_compiled_input_refused) ... ok
+test_missing_or_changed_archive_classes_refused (test_resume_controls.FinishControls.test_missing_or_changed_archive_classes_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.022s
+
+OK

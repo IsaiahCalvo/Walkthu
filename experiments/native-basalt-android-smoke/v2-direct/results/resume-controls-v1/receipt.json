@@ -1,0 +1,48 @@
+{
+  "SDK_native_sourceframe_or_compiler_or_Android_executed": false,
+  "children_launched": 0,
+  "cpu": 0,
+  "elapsed_s_lower_bound": 0.1635256470181048,
+  "errors": 0,
+  "events_after": {
+    "high": "0",
+    "low": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_group_kill": "0",
+    "oom_kill": "0"
+  },
+  "events_before": {
+    "high": "0",
+    "low": "0",
+    "max": "101144",
+    "oom": "0",
+    "oom_group_kill": "0",
+    "oom_kill": "0"
+  },
+  "failures": 0,
+  "log_sha256": "3c45533c01e6722e07b557bff1691a6450117f0855be0d60bc145053ba2057e6",
+  "schema": "walkthu-dual-resume-seven-controls/v1",
+  "skipped": 0,
+  "source_after": {
+    "derivation.json": "d4199d1ede2b0122624295fbca77b8c78182a5d47f068b4cf85d44886fbcdb05",
+    "derive_resume.py": "e46a392a544fb3b94236a58491037974e98a7e95a4a8665ee46b9271ca5aeca8",
+    "finish_dual.py": "97acdb177da0b9ae8cdcdb3b5c6490dfeee7770f473dae7c89232e39749c273f",
+    "prepare_resume.py": "557a99c42854f266d99b517df26ea10089553928a2cac796bb7182debdec4286",
+    "runner.diff": "e7a3e6de7349739364ce534d3f6c5eaf7f7a8c24fa9fe56e2f18774fb36423ec",
+    "test_resume_controls.py": "316b4b35891e997ca3b9cad3ee281b3fffbe19837dcd60f71dce858db0b6503f"
+  },
+  "source_before": {
+    "derivation.json": "d4199d1ede2b0122624295fbca77b8c78182a5d47f068b4cf85d44886fbcdb05",
+    "derive_resume.py": "e46a392a544fb3b94236a58491037974e98a7e95a4a8665ee46b9271ca5aeca8",
+    "finish_dual.py": "97acdb177da0b9ae8cdcdb3b5c6490dfeee7770f473dae7c89232e39749c273f",
+    "prepare_resume.py": "557a99c42854f266d99b517df26ea10089553928a2cac796bb7182debdec4286",
+    "runner.diff": "e7a3e6de7349739364ce534d3f6c5eaf7f7a8c24fa9fe56e2f18774fb36423ec",
+    "test_resume_controls.py": "316b4b35891e997ca3b9cad3ee281b3fffbe19837dcd60f71dce858db0b6503f"
+  },
+  "source_commit": "16018ec0",
+  "status": "passed",
+  "tests": 7,
+  "virtual_memory_cap_bytes": 134217728,
+  "whole_cap_s": 30
+}

@@ -1,0 +1,7 @@
+{
+  "actual_tool_exit_code": 0,
+  "receipt_sha256": "54a6c584a55680a51332201f3a47f8b6a078f7bb0ee1a492e910b3f800feadaf",
+  "scope": "sevenauthoredsource/provenance/negativecontrols only; no compiler/Android",
+  "tool_chunk": "e389b5",
+  "tool_wall_s": 0.242466527
+}

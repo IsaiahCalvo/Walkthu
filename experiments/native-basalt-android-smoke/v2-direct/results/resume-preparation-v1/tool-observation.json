@@ -1,0 +1,7 @@
+{
+  "actual_tool_exit_code": 0,
+  "receipt_sha256": "22f007b50d190b0531b0f4c9f0e3e212d6736dfcba3e59ed8417b2fb30dd2c7a",
+  "scope": "boundedactual41class/JAR/41assetidentityandfinishplanonly; no SDK/native/sourceframe/compile/Android",
+  "tool_chunk": "644ec0",
+  "tool_wall_s": 0.183964902
+}

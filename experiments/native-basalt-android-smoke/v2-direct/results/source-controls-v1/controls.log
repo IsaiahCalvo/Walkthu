@@ -1,0 +1,12 @@
+test_actual_builder_derivation_and_AST (test_source_controls.DualSourceControls.test_actual_builder_derivation_and_AST) ... ok
+test_authored_direct_positive_has_no_Service_authority (test_source_controls.DualSourceControls.test_authored_direct_positive_has_no_Service_authority) ... ok
+test_denominators_and_qualification_refused (test_source_controls.DualSourceControls.test_denominators_and_qualification_refused) ... ok
+test_duplicate_unknown_or_failed_terminal_refused (test_source_controls.DualSourceControls.test_duplicate_unknown_or_failed_terminal_refused) ... ok
+test_failed_first_lane_does_not_hide_second_scope (test_source_controls.DualSourceControls.test_failed_first_lane_does_not_hide_second_scope) ... ok
+test_foreign_base_builder_refused (test_source_controls.DualSourceControls.test_foreign_base_builder_refused) ... ok
+test_foreign_current_artifact_or_model_scope_refused (test_source_controls.DualSourceControls.test_foreign_current_artifact_or_model_scope_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.021s
+
+OK

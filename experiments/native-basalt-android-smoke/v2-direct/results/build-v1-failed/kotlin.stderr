@@ -1,0 +1,12 @@
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt:118:24: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+      if(retired) { (b.getParcelable("pipe") as? ParcelFileDescriptor)?.close(); return }
+                       ^^^^^^^^^^^^^
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltClient.kt:151:16: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+      try { (b.getParcelable("pipe") as? ParcelFileDescriptor)?.close() } catch(_: Exception) {}
+               ^^^^^^^^^^^^^
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeBasaltService.kt:40:21: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+      (message.data.getParcelable("pipe") as? ParcelFileDescriptor)?.close(); retire("foreign-or-retired-binder"); return
+                    ^^^^^^^^^^^^^
+/workspace/scratch/indoor-runtime/apps/mobile/modules/walkthu-native-basalt/android/src/main/java/expo/modules/walkthunativebasalt/NativeWire.kt:81:65: warning: 'fun <T : Parcelable!> getParcelable(p0: String?): T?' is deprecated. Deprecated in Java.
+  fun descriptor(bundle: Bundle): ParcelFileDescriptor = bundle.getParcelable("pipe") as? ParcelFileDescriptor ?: error("missing-pipe")
+                                                                ^^^^^^^^^^^^^

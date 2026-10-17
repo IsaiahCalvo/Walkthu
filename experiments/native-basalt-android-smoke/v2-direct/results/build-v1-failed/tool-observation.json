@@ -1,0 +1,20 @@
+{
+  "Bash_time_p_real_s": 171.05,
+  "Bash_time_p_sys_s": 35.49,
+  "Bash_time_p_user_s": 130.98,
+  "actual_Javac_Kotlin_exit_codes": [
+    0,
+    0
+  ],
+  "actual_result": "declaredD8_70s_cap_no_terminal_D8_response",
+  "actual_terminal_chunk": "f4a0f7",
+  "actual_tool_exit_code": 1,
+  "actual_tool_session_id": 35804,
+  "failure_preserved_unmodified": true,
+  "historical_D8_RSS_peak_or_terminal_exit_before_cap": "UNKNOWN, not retained",
+  "native_Android_runtime_executed": false,
+  "owned_process_groups_absent": true,
+  "receipt_sha256": "3bb425d325e9431d4ccf769147888d9622520971dac8b7d5d8d61b0785e07abb",
+  "remaining_owned": [],
+  "schema": "walkthu-dual-build-failed-tool-observation/v1"
+}

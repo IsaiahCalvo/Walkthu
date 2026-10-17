@@ -1,0 +1,45 @@
+{
+  "actual7controls_receipt_sha256": "2f65b51b4e1a64deec4a3900a7311cc103b2219ad3322d1180fc5d3405c2dfa9",
+  "authorization": "parent explicit conditional GO after actual7controlsPASS; no Chrome/QEMU overlap",
+  "baseline_shared_bytes": 11055587328,
+  "combined_forecast_bytes": 15216336896,
+  "cpu": 0,
+  "limits_scope": "1.5GiB sampled ownRSS forecast/guard; not RLIMIT_AS or hardphysicalRSS quota",
+  "native_library_sha256": "c500033c39ebe27f0cd0a284d3fbf7f14081eaf02c72a878627ad2e9fcb4ada0",
+  "notices_actual_link_reconciled": true,
+  "other_reserve_components_bytes": {
+    "Dense_analysis": 536870912,
+    "JS": 1610612736,
+    "root": 268435456,
+    "safety": 134217728
+  },
+  "other_reserved_bytes": 2550136832,
+  "outer_KILL_grace_s": 5,
+  "outer_TERM_s": 295,
+  "own_sampled_RSS_forecast_bytes": 1610612736,
+  "plan_sha256": "616ff8aad09733db41b5fc0d3c217e862ab89fcd24648f714ae268eafe4f5ad2",
+  "prelaunch_events": {
+    "high": 0,
+    "low": 0,
+    "max": 101144,
+    "oom": 0,
+    "oom_group_kill": 0,
+    "oom_kill": 0
+  },
+  "prelaunch_free_bytes": {
+    "/tmp": 546103296,
+    "/workspace": 1230827520
+  },
+  "receipt_sha256": "7200550802b4c6447ad251928730b14b9f25ca3465b569222f978d5a33982105",
+  "runtime_or_hardware_qualified": false,
+  "schema": "walkthu-native-android-smoke-root-admission/v1",
+  "source_review_commit": "af57f418a31143b8807086b834c07cee8475339b",
+  "standalone_first_load_only": true,
+  "static_notice_review_scope": "complete original27files/all22notices checked by actualpreparation; V2same19NDKobjects+3MITglue/newsourceavailability/evidence; same220fruntime; per-filelegalcertification incomplete",
+  "terminal_sha256": "0197f6063290d559e81a3db9438e445b931f374fd3db19a563930157aa5361ce",
+  "upstream_artifact_audit_passed": true,
+  "v2_facade_sha256": "e8fc77499514d6f115b62a8bcfad6e3fd8e6499463acdf4a33df54bced74184b",
+  "v2_library_sha256": "c5fe8b39d244fe1894f8bc87e8d919f3abbe061bcc7c1a871c89bd54cac2f1c2",
+  "v2_notices_actual_closure_reviewed": true,
+  "v2_receipt_sha256": "e218a5a54c16233ddadd4e1ddeee563c7cec8e5064f0fc9abde278fd1c31ee6c"
+}
