@@ -29,7 +29,7 @@ def copy(path):
  for imported in re.findall(r"(?:from\s*|import\s*)['\"]([^'\"]+)['\"]",body):
   if imported.startswith('.'):copy(path.parent/imported)
 copy(ROOT/'ordinal-monocular-plan-session/session.mjs')
-(HERE/'kernel/sources.json').write_text(json.dumps({'schema':'walkthu-browser-kernel-exact-provenance-derivation/v1','baseCommit':'41b2fdafe35390f5207e0542fb2627df4419e9a6','numericalChanges':False,'rows':sorted(rows,key=lambda r:r['source'])},indent=2)+'\n')
+(HERE/'kernel/sources.json').write_text(json.dumps({'schema':'walkthu-browser-kernel-exact-provenance-derivation/v1','baseCommit':'41b2fdafe35390f5207e0542fb2627df4419e9a6','numericalChanges':False,'hashScope':'Derived geometry kernel modules only; does not hash or attest browser camera capture, frontend, adapter, host controller or Worker runtime wrapper. Full runtime/source guards are separate.','rows':sorted(rows,key=lambda r:r['source'])},indent=2)+'\n')
 identity=sha((HERE/'kernel/sources.json').read_bytes())
 (HERE/'processing-id.mjs').write_text('// SPDX-License-Identifier: MIT\nexport const BROWSER_KERNEL_SHA256 = '+json.dumps(identity)+';\n')
 print(json.dumps({'modules':len(rows),'allExactInverse':True,'numericalExecution':False}))

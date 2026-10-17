@@ -99,6 +99,7 @@ export function createBrowserGaugeRuntime(options = {}) {
       return freeze({ protocol: BROWSER_GAUGE_PROTOCOL, id: plain(message) && text(message.id) ? message.id : null,
         owner, ...response, metricScale: null, positionM: null, physicalUp: null, physicalFloorSensorQualified: false,
         walkingHeadingRad: null, calibrationQualified: false, hardwareQualified: false, sourceQualified: false,
+        processingIdentityScope: 'browser-derived-geometry-kernel-only-not-camera-or-frontend-attestation',
         receiptIntervalAuthority: 'original-browser-receipt-point-not-readback-or-acquisition-interval' });
     },
   });
