@@ -156,6 +156,7 @@ def main():
             target = out / "assets/notices" / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(item["path"], target)
+        shutil.copyfile(pathlib.Path(plan["own_root"]) / "PUBLIC-CASE-NOTICE.md", out / "assets/PUBLIC-CASE-NOTICE.md")
         constants = out / "BuildConfig.java"
         constants.write_text('package expo.modules.walkthunativebasalt; public final class BuildConfig {' + ''.join(
             'public static final String ' + key + '="' + value + '";' for key, value in {

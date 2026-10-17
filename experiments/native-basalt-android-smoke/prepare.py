@@ -71,7 +71,7 @@ def main():
     source_root = module / "android/src/main/java"
     sources = [pin(source_root / "expo/modules/walkthunativebasalt" / name) for name in KOTLIN]
     sources.append(pin(source_root / "org/walkthu/nativebasalt/NativeBatch.java"))
-    own = [pin(HERE / name) for name in ["prepare.py", "build.py", "CloudSmoke.kt", "AndroidManifest.xml"]]
+    own = [pin(HERE / name) for name in ["prepare.py", "build.py", "CloudSmoke.kt", "AndroidManifest.xml", "PUBLIC-CASE-NOTICE.md"]]
     tool_paths = compiler_cp.split(":") + [str(jdk / "bin" / x) for x in ["java", "javac", "keytool"]]
     tool_paths += [str(jdk / x) for x in ["release", "lib/modules", "lib/server/libjvm.so", "lib/libjava.so"]]
     tool_paths += [str(tools / x) for x in ["aapt2", "zipalign", "lib/d8.jar", "lib/apksigner.jar"]]
