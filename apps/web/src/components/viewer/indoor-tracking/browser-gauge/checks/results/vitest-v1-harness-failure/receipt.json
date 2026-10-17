@@ -1,0 +1,77 @@
+{
+  "schema": "browser-gauge-authored-vitest-controls-v1",
+  "planSha256": "55b24307a26771d9ecf12c414f0aecef47ab3fc029561c75cc4bafda666b72df",
+  "sourcePreHeld": true,
+  "outerPythonPid": 26222,
+  "outerPythonStartTicks": 392347,
+  "ownRssBoundBytes": 1073741824,
+  "otherReservationBytes": 3221225472,
+  "memoryCurrentBeforeBytes": 7806406656,
+  "outputBoundBytes": 262144,
+  "maximumSampleGapSeconds": 0.12944473600009587,
+  "peakObservedCombinedRssBytes": 502308864,
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "reason": null,
+  "nodePid": 26223,
+  "nodeStartTicks": 392375,
+  "nodeExitCode": -25,
+  "sourcePostHeld": true,
+  "knownEpochs": [
+    {
+      "pid": 26223,
+      "startTicks": 392375
+    },
+    {
+      "pid": 26247,
+      "startTicks": 392458
+    },
+    {
+      "pid": 26272,
+      "startTicks": 392581
+    },
+    {
+      "pid": 26288,
+      "startTicks": 392944
+    },
+    {
+      "pid": 26314,
+      "startTicks": 393147
+    },
+    {
+      "pid": 26321,
+      "startTicks": 393203
+    }
+  ],
+  "knownEpochsRemaining": [
+    {
+      "pid": 26321,
+      "startTicks": 393203
+    }
+  ],
+  "remainingGroup": [
+    [
+      26321,
+      393203,
+      0
+    ]
+  ],
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "elapsedSeconds": 10.15497911400007,
+  "tapSha256": "07c27716219418c6e66e811145742ddcff176c6ce1e50ffabce0fbaf8099da6b",
+  "tapBytes": 301,
+  "success": false
+}

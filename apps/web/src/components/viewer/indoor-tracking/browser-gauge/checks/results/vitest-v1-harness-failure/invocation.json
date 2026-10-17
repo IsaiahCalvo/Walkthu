@@ -1,0 +1,8 @@
+{
+  "toolSession": 23202,
+  "terminalChunk": "78fdf1",
+  "toolExit": 1,
+  "bashRealSeconds": 10.26,
+  "outcome": "Harness failure SIGXFSZ(-25). Output301B; no executed application tests. Inherited256KiBper-file limit incompatible with Vite transform files. Source held/OOM0. Zero-RSS zombie26321/start393203 adopted byPID1 remains; no executable child can be killed/reaped by this supervisor.",
+  "resourceScope": "Combined supervisor and known Node PG sampled; external Bash/timeout identity UNKNOWN. Dependency top-level symlink will become isolated link farm before retry."
+}
