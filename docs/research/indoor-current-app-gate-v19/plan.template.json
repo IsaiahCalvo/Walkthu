@@ -251,7 +251,5 @@
     "source_commit": "FINAL_ROOT",
     "other_future_growth_bytes": "ROOT_EXACT_INTEGER_REQUIRED"
   },
-  "pending_source_requirement": {
-    "camera_source_selector2": "exact source/config path pending ROOT; no release before fullfile phase is resolved"
-  }
+  "camera_source_selector2": "included by full current NativeTrackingProvider file via all-current-capability-files; no duplicate phase"
 }
