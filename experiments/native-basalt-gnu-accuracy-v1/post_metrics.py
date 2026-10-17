@@ -119,10 +119,20 @@ def main():
         raise ValueError('fresh-memory-and-filesystem-admission')
     parent.mkdir(exist_ok=True)
     output.mkdir(mode=0o700)
+    def final_guard():
+        sources()
+        current = resources()
+        if (current['conservative'] >= 15*1024**3 or current['oom'] != before['oom'] or
+                current['free']['/tmp'] < 512*M or current['free']['/workspace'] < 128*M):
+            raise ValueError('final-resource-guard')
+        if time.monotonic()-started >= 55:
+            raise ValueError('observed-whole-scoring-time-cap')
+        return current
     receipt = {'schema': 'walkthu-GNU-v2-post-metrics-receipt/v1', 'status': 'pending',
                'plan_sha256': args.sha256, 'reference_read': False, 'GT_input_to_estimator': False,
                'child_processes_launched': 0, 'physical_accuracy_qualified': False,
-               'walking_heading': None, 'app_gate_changed': False, 'before': before}
+               'walking_heading': None, 'app_gate_changed': False, 'before': before,
+               'requires_actual_tool_exit0': True, 'requires_actual_tool_wall_less_than60s': True}
     try:
         from runner_inputs import prepare
         prepared = prepare(plan['raw_inputs'])
@@ -148,9 +158,7 @@ def main():
         repeated = prepare(plan['raw_inputs'])
         if repeated != prepared:
             raise ValueError('raw-proof-postguard')
-        after = resources()
-        if after['oom'] != before['oom'] or after['free']['/tmp'] < 512*M or after['free']['/workspace'] < 128*M:
-            raise ValueError('final-resource-guard')
+        after = final_guard()
         if time.monotonic()-started >= 50:
             raise ValueError('observed-scoring-phase-time-cap')
         receipt.update(status='passed', queries=601, prefix_queries=sum(PREFIXES),
@@ -161,9 +169,17 @@ def main():
         receipt.update(status='failed', error_type=type(error).__name__)
     receipt['elapsed_s'] = time.monotonic()-started
     saved = write(output/'receipt.json', receipt)
-    print(json.dumps({'status': receipt['status'], 'receipt': saved,
-                      'wall_s': time.monotonic()-started}), flush=True)
-    return 0 if receipt['status'] == 'passed' and time.monotonic()-started < 55 else 1
+    try:
+        final_guard()
+        body = (json.dumps({'status': receipt['status'], 'receipt': saved,
+                            'wall_s': time.monotonic()-started})+'\n').encode()
+        os.set_blocking(sys.stdout.fileno(), False)
+        if len(body) > 8192 or os.write(sys.stdout.fileno(), body) != len(body):
+            return 1
+        final_guard()
+    except (OSError, ValueError):
+        return 1
+    return 0 if receipt['status'] == 'passed' else 1
 
 
 if __name__ == '__main__':
