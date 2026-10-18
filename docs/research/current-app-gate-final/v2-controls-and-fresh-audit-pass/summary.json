@@ -1,0 +1,55 @@
+{
+  "schema": "walkthu-v2-disposal-prerequisites-summary/v1",
+  "status": "passed",
+  "authoredFunctions": {
+    "controls": 25,
+    "stageSeconds": 0.0823186830002669,
+    "wholeBashSeconds": 4.77,
+    "toolExit": 0,
+    "sourceSha256": "22acab207678eb85f00f48223265c628f5e9a509385bff17e628bae04349d71e",
+    "receiptSha256": "41cb7416b9f36435762595bb7cb5724f0d81e0e1cb62ea188ccfce9eca2e09e8",
+    "limits": "Actual AST-extracted helper functions, injected tiny authored filesystem roots; not full CLI disposal integration."
+  },
+  "freshExactBodyAudit": {
+    "wholeBashSeconds": 79.99,
+    "toolExit": 0,
+    "workSeconds": 79.66988818699974,
+    "receiptSha256": "bc4c6e756dca294727ddc5bff9abcd2215023d351b41386c0273934748d99719",
+    "sourceBodies": 13370,
+    "sourceBytes": 389497985,
+    "installedBodies": 64826,
+    "installedBytes": 1537783532,
+    "aliases": 82,
+    "sourcePrePostHeldNow": true,
+    "sampleCount": 614,
+    "maxGapSeconds": 3.8924161100003403,
+    "peakPythonRssBytes": 171630592,
+    "peakConservativeBytes": 11734790144
+  },
+  "historicalAppCommand": "FULL PASS unchanged",
+  "historicalExtraWrapper": "FAIL unchanged, exact30s postcheck violation retained",
+  "prospectiveDisposal": {
+    "status": "UNRUN_REQUIRES_ROOT_GO",
+    "plan": {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/retirement-plan.v2-240.ready-unrun.json",
+      "sha256": "df6ef413de43d6188c37374ea65715befa470ee58a7499b5d76226f77c71cad5"
+    },
+    "root": {
+      "path": "/dev/shm/walkthu-current-app-full-source-v1",
+      "identity": {
+        "st_dev": 26,
+        "st_ino": 2
+      }
+    },
+    "epochs": 346,
+    "groups": 8,
+    "bounds": {
+      "completeSeconds": 240,
+      "workSeconds": 220,
+      "ownBytes": 536870912,
+      "otherBytes": 134217728,
+      "insideBytes": 1073741824,
+      "outputBytes": 134217728
+    }
+  }
+}

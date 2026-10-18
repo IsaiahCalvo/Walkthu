@@ -1,0 +1,25 @@
+{
+  "schema": "walkthu-fresh-audit-independent-owner-epochs/v1",
+  "observedUnixSeconds": 1792282372.3028169,
+  "observerPID": 48128,
+  "chain": [
+    {
+      "pid": 48078,
+      "startTicks": "906031",
+      "ppid": 48077,
+      "pgid": 48077
+    },
+    {
+      "pid": 48077,
+      "startTicks": "906031",
+      "ppid": 48074,
+      "pgid": 48077
+    },
+    {
+      "pid": 48074,
+      "startTicks": "906024",
+      "ppid": 462,
+      "pgid": 48074
+    }
+  ]
+}

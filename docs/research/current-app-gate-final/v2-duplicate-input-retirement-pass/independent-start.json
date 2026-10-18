@@ -1,0 +1,35 @@
+{
+  "schema": "walkthu-retirement-v2-independent-owner-epochs/v1",
+  "observedUnixSeconds": 1792282589.1352375,
+  "observerPID": 48752,
+  "chain": [
+    {
+      "pid": 48706,
+      "startTicks": "925260",
+      "ppid": 48705,
+      "pgid": 48705
+    },
+    {
+      "pid": 48705,
+      "startTicks": "925259",
+      "ppid": 48704,
+      "pgid": 48705
+    },
+    {
+      "pid": 48704,
+      "startTicks": "925259",
+      "ppid": 48700,
+      "pgid": 48700
+    },
+    {
+      "pid": 48700,
+      "startTicks": "925252",
+      "ppid": 462,
+      "pgid": 48700
+    }
+  ],
+  "scope": "Independent proc-stat Python/timeout/timed-Bash/outer-Bash observation; command lines and environment values excluded.",
+  "observerLimit": "First observer attempted proc task children interface which is absent here; this actual independent observation instead uses parent IDs from proc stat before any decision seal/unlink.",
+  "observedDecisionSealExists": false,
+  "decisionSealObservationUnixSeconds": 1792282593.759195
+}

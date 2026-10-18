@@ -7,10 +7,11 @@ paths. Passing is function evidence, not full retirement CLI integration.
 import argparse,ast,hashlib,json,os,resource,stat,time
 from pathlib import Path
 START=time.monotonic()
-q=argparse.ArgumentParser();q.add_argument('--output',type=Path,required=True);a=q.parse_args();out=a.output
+q=argparse.ArgumentParser();q.add_argument('--output',type=Path,required=True);q.add_argument('--helper',choices=['retire-duplicate-inputs.py','retire-duplicate-inputs-v2.py'],default='retire-duplicate-inputs.py');a=q.parse_args();out=a.output
 assert out.is_absolute()and str(out).startswith('/tmp/walkthu-retirement-controls-')and not out.exists();out.mkdir(mode=0o700)
-helper=Path(__file__).with_name('retire-duplicate-inputs.py');raw=helper.read_bytes();tree=ast.parse(raw)
+helper=Path(__file__).with_name(a.helper);raw=helper.read_bytes();tree=ast.parse(raw)
 names={'identity','stable_stat','protected','parent_fd','checked_body','close_body','row_check','decide_row','terminal_evidence_ok','assert_output_capacity','unlink_validated'}
+if a.helper.endswith('-v2.py'):names.add('exact_recovery_evidence_ok')
 nodes=[node for node in tree.body if isinstance(node,ast.FunctionDef)and node.name in names];assert len(nodes)==len(names)
 module=ast.fix_missing_locations(ast.Module(body=nodes,type_ignores=[]));scope={'os':os,'stat':stat,'Path':Path,'hashlib':hashlib,'json':json,'M':1024**2}
 exec(compile(module,str(helper),'exec'),scope)
@@ -46,5 +47,15 @@ record('authored passed terminal predicate',scope['terminal_evidence_ok'](termin
 record('running gate refuses',not scope['terminal_evidence_ok'](terminal,dict(gate,status='running'),prep))
 record('unknown outer evidence refuses',not scope['terminal_evidence_ok']({},gate,prep))
 record('unknown owner evidence refuses',not scope['terminal_evidence_ok'](terminal,dict(gate,known_pid_absence={}),prep))
+if a.helper.endswith('-v2.py'):
+ policy=scope['exact_recovery_evidence_ok'];plan={'gateReceipt':{'sha256':'5081b12aef52076b13406dc630c6815b7c3b153b7fee265035380ef6fd061119'},'coreReceipt':{'sha256':'09684853d10a4800061049828ff6284693a9a7b7bf7c219a5da58bf8e6aefbb3'},'wholeTerminal':{'sha256':'8b37693f61495e3b6635871fb16f30469496cce5eb76599ecee51362c4651d3e'},'root':{'fixtureOnly':True},'freshAuditPlan':{'sha256':'authored-plan'},'freshAudit':{'sha256':'authored-receipt'}}
+ old_terminal=dict(terminal,actualToolExit=1,wholeBashSeconds=1577.24);old_gate=dict(gate,status='failed',failure="postcheck: AssertionError('outer postcheck30s')",postcheck_elapsed_s=51.201618115999736,interruptions=[])
+ audit={'schema':'walkthu-duplicate-input-fresh-audit-result/v2','status':'passed','failure':None,'sourcePrePostHeldNow':True,'historicalWholeWrapperStatus':'failed','historicalWrapperSha256':plan['gateReceipt']['sha256'],'applicationCoreStatus':'passed','sourceBodies':13370,'installedBodies':64826,'aliases':82,'root':plan['root'],'planSha256':'authored-plan'};audit_terminal=dict(terminal,auditReceiptSha256='authored-receipt',chain=[{'authored':True}])
+ record('v2 exact authored policy candidate',policy(old_terminal,old_gate,prep,audit,audit_terminal,plan))
+ record('v2 unrelated failure refuses',not policy(old_terminal,dict(old_gate,failure='different failure'),prep,audit,audit_terminal,plan))
+ record('v2 failed fresh audit refuses',not policy(old_terminal,old_gate,prep,dict(audit,status='failed'),audit_terminal,plan))
+ record('v2 unknown fresh terminal refuses',not policy(old_terminal,old_gate,prep,audit,{},plan))
+ record('v2 missing source guard refuses',not policy(old_terminal,dict(old_gate,source_pre_post_held=False),prep,audit,audit_terminal,plan))
+ record('v2 different historical bytes refuse',not policy(old_terminal,old_gate,prep,audit,audit_terminal,dict(plan,gateReceipt={'sha256':'other'})))
 receipt={'schema':'walkthu-input-retirement-function-controls/v1','status':'passed','actualFunctionSourceSha256':hashlib.sha256(raw).hexdigest(),'extractedFunctions':sorted(names),'controls':results,'elapsedSeconds':time.monotonic()-START,'pythonPeakRssBytes':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,'limits':['Actual AST-extracted helper functions on tiny authored local files, with fixture root/allowed-original roots injected. No production input, live gate or terminal receipt was mutated.','Full CLI policy, manifest-scale disposal, resource sampling and terminal owner epoch scanning were NOT executed by these controls.','Authored fixtures and journals retained; no recursive cleanup.']}
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt));assert receipt['elapsedSeconds']<30 and receipt['pythonPeakRssBytes']<512*1024**2

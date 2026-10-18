@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-input-retirement-fresh-audit-terminal/v2",
+  "actualToolExit": 0,
+  "wholeBashSeconds": 79.99,
+  "observedUnixSeconds": 1792282455.9386365,
+  "auditReceiptSha256": "bc4c6e756dca294727ddc5bff9abcd2215023d351b41386c0273934748d99719",
+  "ownerEpochsAbsent": true,
+  "ownerGroupsAbsent": true,
+  "chain": [
+    {
+      "pid": 48078,
+      "startTicks": "906031",
+      "ppid": 48077,
+      "pgid": 48077
+    },
+    {
+      "pid": 48077,
+      "startTicks": "906031",
+      "ppid": 48074,
+      "pgid": 48077
+    },
+    {
+      "pid": 48074,
+      "startTicks": "906024",
+      "ppid": 462,
+      "pgid": 48074
+    }
+  ],
+  "limits": [
+    "Independent exact outer Python/timeout/Bash observations; not a global process proof. No application rerun or disposal."
+  ]
+}

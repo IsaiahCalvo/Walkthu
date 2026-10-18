@@ -1,0 +1,12 @@
+{
+  "summary.json": "0755d485b7c323efd17ed5f7b4d7cee5dcb2399205225fe50c05f87054fb881e",
+  "frozen-controls-plan.json": "2c967dcb9e0ddef0eff59807d45c4fc357508500781d8e7226d604d1049d7576",
+  "frozen-audit-plan.json": "afeb4c62230c21f663aab2652da1f7d3da6e0eef7de6afdfec0bdf0d2fec3c23",
+  "audit-independent-terminal.json": "a9ef04c6ddcbb5b1d37a28653f3a3f536814580f19482a8f35500f0bc622f5a6",
+  "audit-independent-start.json": "b0fe5113f43f726aa91384071cbaa73fe3c599c8a04ed67c667e4390483b6169",
+  "fresh-audit-receipt.json": "bc4c6e756dca294727ddc5bff9abcd2215023d351b41386c0273934748d99719",
+  "controls-independent-terminal.json": "a547724002c28460d8ac182a48255836d20b2121983e5e686f49a552ef789e18",
+  "controls-independent-start.json": "d90aac0aa1a4616c6c3182cdc9eed5df0402b90a70d01127535e5d48d5a73dce",
+  "controls-launch-receipt.json": "68a3ebb7da467b52fbd8db0edabc21747f5c76ca146e5ec069c4da554d180d9e",
+  "authored-controls-receipt.json": "41cb7416b9f36435762595bb7cb5724f0d81e0e1cb62ea188ccfce9eca2e09e8"
+}

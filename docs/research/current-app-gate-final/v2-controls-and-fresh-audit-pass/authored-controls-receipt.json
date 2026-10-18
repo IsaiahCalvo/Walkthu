@@ -1,0 +1,128 @@
+{
+  "schema": "walkthu-input-retirement-function-controls/v1",
+  "status": "passed",
+  "actualFunctionSourceSha256": "22acab207678eb85f00f48223265c628f5e9a509385bff17e628bae04349d71e",
+  "extractedFunctions": [
+    "assert_output_capacity",
+    "checked_body",
+    "close_body",
+    "decide_row",
+    "exact_recovery_evidence_ok",
+    "identity",
+    "parent_fd",
+    "protected",
+    "row_check",
+    "stable_stat",
+    "terminal_evidence_ok",
+    "unlink_validated"
+  ],
+  "controls": [
+    {
+      "name": "eligible actual decide_row",
+      "passed": true
+    },
+    {
+      "name": "actual unlink_validated target-only",
+      "passed": true
+    },
+    {
+      "name": "original retained after target unlink",
+      "passed": true
+    },
+    {
+      "name": "changed-original skips target",
+      "passed": true
+    },
+    {
+      "name": "missing-original skips target",
+      "passed": true
+    },
+    {
+      "name": "source-symlink rejects",
+      "passed": true
+    },
+    {
+      "name": "target-symlink rejects",
+      "passed": true
+    },
+    {
+      "name": "source-parent-symlink rejects",
+      "passed": true
+    },
+    {
+      "name": "target-parent-symlink rejects",
+      "passed": true
+    },
+    {
+      "name": "replaced target inode rejects",
+      "passed": true
+    },
+    {
+      "name": "protected next remains",
+      "passed": true
+    },
+    {
+      "name": "protected shared-dist remains",
+      "passed": true
+    },
+    {
+      "name": "protected cache remains",
+      "passed": true
+    },
+    {
+      "name": "protected tsbuildinfo remains",
+      "passed": true
+    },
+    {
+      "name": "complete journal refusal before any unlink",
+      "passed": true
+    },
+    {
+      "name": "authored passed terminal predicate",
+      "passed": true
+    },
+    {
+      "name": "running gate refuses",
+      "passed": true
+    },
+    {
+      "name": "unknown outer evidence refuses",
+      "passed": true
+    },
+    {
+      "name": "unknown owner evidence refuses",
+      "passed": true
+    },
+    {
+      "name": "v2 exact authored policy candidate",
+      "passed": true
+    },
+    {
+      "name": "v2 unrelated failure refuses",
+      "passed": true
+    },
+    {
+      "name": "v2 failed fresh audit refuses",
+      "passed": true
+    },
+    {
+      "name": "v2 unknown fresh terminal refuses",
+      "passed": true
+    },
+    {
+      "name": "v2 missing source guard refuses",
+      "passed": true
+    },
+    {
+      "name": "v2 different historical bytes refuse",
+      "passed": true
+    }
+  ],
+  "elapsedSeconds": 0.0823186830002669,
+  "pythonPeakRssBytes": 14417920,
+  "limits": [
+    "Actual AST-extracted helper functions on tiny authored local files, with fixture root/allowed-original roots injected. No production input, live gate or terminal receipt was mutated.",
+    "Full CLI policy, manifest-scale disposal, resource sampling and terminal owner epoch scanning were NOT executed by these controls.",
+    "Authored fixtures and journals retained; no recursive cleanup."
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schema": "walkthu-v2-disposable-input-retirement-summary/v1",
+  "actualToolExit": 0,
+  "wholeBashSeconds": 174.06,
+  "workSeconds": 172.95546269600163,
+  "status": "passed",
+  "sourceLocalHead": "b8fc9a7dedd9f487f62b8964e0ecba7fa74d233c",
+  "sourceTree": "24da5c38216325cce57eabc0c95e41fb09117284",
+  "retirementReceiptSha256": "3f6175b8c32bc9f4645f6a84d93449511b33b5866ef41ac93a6557bc41f1c2ba",
+  "independentTerminalSha256": "f5d241a8e70fcdbfb200df775ab2d265e3fb00dc6a88224a7fcb0c7f8f4eccb3",
+  "planSha256": "df6ef413de43d6188c37374ea65715befa470ee58a7499b5d76226f77c71cad5",
+  "removedBodies": 75980,
+  "removedLogicalBytes": 1899445756,
+  "retainedProtectedBodies": 2216,
+  "skippedBodies": 2216,
+  "generatedOutputPreservation": {
+    "next": {
+      "regularFiles": 843,
+      "logicalBytes": 59377911,
+      "allocatedBytes": 61702144
+    },
+    "sharedDist": {
+      "regularFiles": 136,
+      "logicalBytes": 761859,
+      "allocatedBytes": 1085440
+    },
+    "exactOwnedAliasStringsRetained": 82,
+    "gitWorktreeMarkerPresent": true,
+    "limits": "These are post-retirement counts and alias strings. Next file count/logical bytes equal the independently reported before-retirement totals; generated output bytes were excluded from mutation closure, not independently per-file rehashed against a prior output manifest."
+  },
+  "actualCapacityDelta": {
+    "/tmp": -8192,
+    "/workspace": -77824,
+    "/dev/shm": 2027958272
+  },
+  "observedMemoryCurrentDelta": -2076168192,
+  "memoryBefore": {
+    "elapsedSeconds": 0.41150118300174654,
+    "stage": "admission",
+    "conservative": 11610918912,
+    "memoryCurrent": 13976223744,
+    "memoryStat": {
+      "anon": 53866496,
+      "shmem": 10436816896,
+      "kernel": 1120235520,
+      "file": 12801228800,
+      "file_dirty": 401408,
+      "file_writeback": 0
+    },
+    "pythonPeakRss": 16367616,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "free": {
+      "/tmp": 1311625216,
+      "/workspace": 472129536,
+      "/dev/shm": 7183757312
+    }
+  },
+  "memoryAfter": {
+    "elapsedSeconds": 172.95316380300028,
+    "stage": "post-retirement",
+    "conservative": 9617645568,
+    "memoryCurrent": 11900055552,
+    "memoryStat": {
+      "anon": 177156096,
+      "shmem": 8408866816,
+      "kernel": 1031622656,
+      "file": 10690375680,
+      "file_dirty": 61440,
+      "file_writeback": 0
+    },
+    "pythonPeakRss": 173293568,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "free": {
+      "/tmp": 1311617024,
+      "/workspace": 472051712,
+      "/dev/shm": 9211715584
+    }
+  },
+  "resource": {
+    "samples": 1225,
+    "maxGapSeconds": 2.0691452369992476,
+    "peakPythonRssBytes": 173293568,
+    "peakConservativeBytes": 11781738496,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "externalOnlyReconstruction": {
+    "directory": "/dev/shm/walkthu-current-app-input-retirement-v2",
+    "decisionSealSha256": "239ef38ba966cb13e772bdbc813e3a42dd161c87813da73f250b6dd87bb3425c",
+    "decisionsSha256": "be23cecccd12ba9c73e22ac574a0b7aa4e394e9efb31591e35a9cc3100297f52",
+    "unlinkJournalSha256": "8ca8468df430f6d105f920af1b3aaec8a72a4ff678217faecd068cb5a51b4b51",
+    "fullOutputBytes": 81057431,
+    "limits": "Full target/original path inventories and journals remain external; only safe aggregate counts/hashes are saved in Git."
+  },
+  "state": "Disposable copied checkout is RETIRED INPUTS / NOT RUNNABLE. Restore exact pinned original input bodies before reuse. Root will mark it explicitly.",
+  "historicalOutcomes": {
+    "applicationCommand": "FULL PASS unchanged",
+    "extraWrapper": "FAIL unchanged"
+  },
+  "limits": [
+    "No recursive deletion; individually validated regular-file manifest targets only, protected rows retained. Original bodies were hash-checked before and after each target unlink.",
+    "Every original/old source/cache path remains outside mutation closure. Physical positioning/native operation was not tested.",
+    "Memory and filesystem changes are global observed deltas, not exclusive attribution. All owned epochs/groups were independently observed absent after actual tool termination."
+  ]
+}
