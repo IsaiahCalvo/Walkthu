@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-final-source-donors/v1",
+  "runtimeAdmission": false,
+  "finalCanonicalSourceHead": null,
+  "releaseContext": "Root accepted H9 whole PASS172.611s, both actual cases passed, complete source/dependency/alias guards held and all owned processes gone. Final canonical source remains unsettled while the carry resource policy change is implemented; no final source hashing, forecast or materialization is admitted by this catalog.",
+  "donors": [
+    {
+      "root": "/tmp/walkthu-browser-gauge-actual-viewer-v9",
+      "head": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+      "ownerReleased": true,
+      "scope": "tracked-ordinary-source-only",
+      "metadataDevice": 34,
+      "metadataRootInode": 354099
+    },
+    {
+      "root": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+      "head": "7da899b8fde236956e40f8df10411c81788d4a15",
+      "ownerReleased": true,
+      "scope": "tracked-ordinary-source-only",
+      "metadataDevice": 34,
+      "metadataRootInode": 338927
+    },
+    {
+      "root": "/tmp/walkthu-full-gate-source-20261017",
+      "head": "87790d48bd8404ec92011d4f9dcefe526882121f",
+      "ownerReleased": true,
+      "scope": "tracked-ordinary-source-only",
+      "metadataDevice": 34,
+      "metadataRootInode": 8490
+    }
+  ],
+  "browserWholeTerminal": {
+    "path": "/dev/shm/walkthu-h9-browser-runtime/attempt-065b7fec-b480-4872-a2c8-eb76a87e7f41/whole-terminal.json",
+    "sha256": "3d3dc41daf5c378ac216c2d512e711189d95938590639b4a553fc0349e5a5167",
+    "sealedEvidenceCommit": "841efa4b",
+    "ownerEvidence": "Exact append-only copy of sealed actual-camera-terminal.json, including final tool JSON/session84940/exit0."
+  },
+  "sourceMaterialization": {
+    "path": "/dev/shm/walkthu-h9-preparation-20261018-a/source/source-materialization.json",
+    "sha256": "539392a6c9f4e0dcb8758d8eeeab49d6123773a781491b522cdfb89101127d3e"
+  },
+  "installedDependencyDonor": {
+    "root": "/tmp/walkthu-browser-gauge-actual-viewer-v9",
+    "manifest": "/dev/shm/walkthu-h9-preparation-20261018-a/dependencies/dependencies.json",
+    "sha256": "067616cc41f7c2c9a7e555337a36061961df6640b6b19520260a21097bbcf7aa",
+    "aliasManifest": "/dev/shm/walkthu-h9-preparation-20261018-a/dependencies/dependency-links.json",
+    "aliasSha256": "924548f539747fb3cdbe65ed89b236b30972e9954fceada1832185a11f93224b"
+  },
+  "evidenceLimits": [
+    "H9 owner supplied sealed external path/hash identities; this source-only lane did not hash real donor bodies, rerun controls or create links.",
+    "Only tracked ordinary immutable source with matching intended canonical Git blob and raw SHA256 may donate bodies; source donors are considered in declared order.",
+    "Installed ordinary dependency bodies are donated only from the released H9 root and must be freshly hash/stat/path qualified during admitted materialization.",
+    "Preserve all H9 outputs, traces, caches and historical manifests. Record expected original nlink/ctime deltas only after a newly admitted link operation.",
+    "Numerical three-fix registration/projection remain NEGATIVE; two actual browser integration cases establish lifecycle/recovery integration, not physical accuracy or estimator availability."
+  ]
+}
