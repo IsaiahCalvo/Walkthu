@@ -45,9 +45,16 @@ test('isolated kernel graph has exact inverse browser provenance and explicit or
   for(const[a,b]of row.replacements)body=body.replace(b,a);
   assert.equal(createHash('sha256').update(body).digest('hex'),row.originalSha256);}
  assert.deepEqual(manifest.rows.filter(r=>r.storage==='repository-vendor').map(r=>r.source),['ordinal-monocular-vo/vendor/jsfeat-linalg.cjs','visual-features/vendor/jsfeat-selected.cjs']);
- assert.equal(manifest.rows.filter(r=>r.replacements.length).length,5);assert.equal(manifest.numericalChanges,false);
- assert.equal(manifest.baseCommit,'c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3');
- assert.equal(manifest.baseTree,'1a64160a04233370abb201b914f1fc73f3dcfece');assert.equal(manifest.resourcePolicyChanges,true);
+ assert.equal(manifest.rows.filter(r=>r.replacements.length).length,5);assert.equal(manifest.numericalChanges,true);assert.equal(manifest.derivationNumericalChanges,false);
+ assert.equal(manifest.baseCommit,'ebce60600689a4a7d2ffd0c94f1b1c6f4f137249');
+ assert.equal(manifest.baseTree,'0619ee4707b1e47b73457dcd69bb8d595f185029');assert.equal(manifest.resourcePolicyChanges,false);
+ assert.equal(manifest.previousBrowserKernel.sourceBaseCommit,'c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3');
+ assert.equal(manifest.previousBrowserKernel.manifestSha256,manifest.previousBrowserKernel.processingImplementationSha256);
+ assert.equal(manifest.numericalChangeComparison,'previous-published-browser-kernel');
+ assert.deepEqual(manifest.changedOriginalModules.map(row=>row.source),['ordinal-monocular-tracking-v2/pnp.mjs']);
+ assert.equal(manifest.changedOriginalModules[0].previousSha256,manifest.previousBrowserKernel.pnpOriginalSha256);
+ assert.equal(manifest.changedOriginalModules[0].currentSha256,'861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d');
+ assert.equal(manifest.numericalMethod.protocol,'walkthu-ordinal-fixed-map-six-point-pnp/v3-ransac-initialized-refinement');
  assert.deepEqual(manifest.sourceSelector,{kind:'exact-git-tree',tree:manifest.baseTree});
  for(const row of manifest.rows){let body=readFileSync(new URL(row.storage==='repository-vendor'?'../../../../../../../'+row.repositoryPath:'./kernel/'+row.source,import.meta.url),'utf8');
   for(const[a,b]of row.replacements)body=body.replace(b,a);
