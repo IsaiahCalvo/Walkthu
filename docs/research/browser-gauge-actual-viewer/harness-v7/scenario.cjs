@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.WALKTHU_PLAYWRIGHT_MODULE);
 const {aggregate}=require('./safe-aggregate.cjs');
+const {attemptConfirmation,classifyStageWindow,classifyRegistration}=require('./classification.cjs');
 const output=path.resolve(process.argv[2]),origin='http://127.0.0.1:3067';
 assert(!fs.existsSync(output));fs.mkdirSync(output);
 const cases=[],cleanupErrors=[];let nativeWorkers=[];
@@ -54,9 +55,8 @@ async function realFix(page,t,index,moving=false){const rowStart=await page.eval
  if(result.dispatched)await page.getByTestId('physical-location-picker').waitFor({state:'detached'});
  else await page.getByRole('button',{name:'Cancel selection',exact:true}).click();
  await page.waitForTimeout(250);
- const q=await trace(page),requests=q.rows.slice(rowStart).filter(x=>x.direction==='request'&&x.op==='confirm'),responses=q.rows.filter(x=>x.direction==='response');
- const sent=requests.at(-1),reply=sent?responses.find(x=>x.worker===sent.worker&&x.id===sent.id):null;
- return{index,dispatch:result,actualRequest:sent??null,actualReply:reply??null};
+ const q=await trace(page),confirmation=attemptConfirmation(q.rows,rowStart);
+ return{index,dispatch:result,actualRequest:confirmation.request,actualReply:confirmation.reply};
 }
 async function stop(page){await expand(page);const state=await last(page);await page.getByRole('button',{name:'Pause',exact:true}).click();if(state)await page.waitForFunction(i=>window.__browserGaugeQA.workers[i].terminated,state.worker.index);await page.getByRole('button',{name:'Resume',exact:true}).waitFor();return state?.worker.index??null;}
 async function resumeStart(page){await page.getByRole('button',{name:'Resume',exact:true}).click();return start(page);}
@@ -102,9 +102,7 @@ async function one(browser,spec){
    for(const[index,stage]of[[1,'fix-A'],[2,'fix-B'],[3,'fix-C']]){
     const observedWindow=await page.evaluate(stage=>window.__browserGaugeQA.waitForStage(stage,1500),stage);
     const fix=await realFix(page,null,index,true);fix.requestedStage=stage;fix.observedWindow=observedWindow;
-    fix.actualDispatchStage=fix.dispatch.authoredUserFix?.authoredPhase??null;
-    fix.dispatchStageMatchesRequest=fix.dispatch.dispatched&&fix.actualDispatchStage!==null?fix.actualDispatchStage===stage:null;
-    fix.stageWindowOutcome=!fix.dispatch.dispatched?'no-dispatch':fix.actualDispatchStage===null?'UNKNOWN':fix.dispatchStageMatchesRequest?'requested-stage':'crossed-stage';
+    Object.assign(fix,classifyStageWindow(stage,fix.dispatch));
     fixes.push(fix);
    }
   }else{
@@ -115,21 +113,8 @@ async function one(browser,spec){
    }
   }
   result.actualFixes=fixes;
-  const threeFixesCaptured=fixes.length===3&&fixes.every(x=>x.dispatch.dispatched&&x.actualReply?.planState?.anchorCount===x.index);
-  const thirdReply=fixes.length===3?fixes[2].actualReply:null,thirdPlan=thirdReply?.planState;
-  const rawRegistrationStatus=thirdPlan?.registrationStatus;
-  const registrationStatus=['conditional-registration','unknown'].includes(rawRegistrationStatus)?rawRegistrationStatus:null;
-  const registrationReason=typeof thirdPlan?.reason==='string'?thirdPlan.reason:typeof thirdReply?.reason==='string'?thirdReply.reason:null;
-  const registrationAccepted=threeFixesCaptured&&registrationStatus==='conditional-registration';
-  result.threeFixesCaptured=threeFixesCaptured;result.registrationAttempted=threeFixesCaptured;
-  result.registrationAccepted=registrationAccepted;
-  // The current engine exposes no explicit hard-rejection status. A generic
-  // parent/plan reason cannot manufacture one from missing/unknown evidence.
-  result.registrationRejected=registrationAccepted?false:null;
-  result.registrationNotAccepted=threeFixesCaptured?(registrationStatus==='unknown'?true:registrationStatus==='conditional-registration'?false:null):null;
-  result.registrationStatus=registrationStatus;result.registrationReason=registrationReason;
-  result.registrationOutcome=!threeFixesCaptured?'not-enough-current-fixes':registrationAccepted?'accepted':registrationStatus==='unknown'?'not-accepted':'UNKNOWN';
-  result.registrationExercised=registrationAccepted;
+  const registration=classifyRegistration(fixes);Object.assign(result,registration);
+  const {threeFixesCaptured,registrationAccepted}=registration;
   result.requestedStageWindowsHonored=spec.motion==='continuous'?fixes.length===3&&fixes.every(x=>x.dispatchStageMatchesRequest===true):null;
   result.crossedStageWindowCount=spec.motion==='continuous'?fixes.filter(x=>x.stageWindowOutcome==='crossed-stage').length:null;
   if(registrationAccepted){
