@@ -1,4 +1,5 @@
 /** Original MIT. Bounded causal preauthority only, with one genuine two-view proposal. */
+import {ownStreamingResourcePolicy} from './resource-policy.mjs';
 import {createStreamingFrameOwner,freeze,STREAMING_OWNER_PROTOCOL} from './frame-owner.mjs';
 import {solveTwoView,POLICY as TWO_VIEW_POLICY} from '../ordinal-monocular-vo-v2/initializer.mjs';
 
@@ -18,8 +19,9 @@ function source(frame) {
     receipt:frame.receipt,captureClock:null,rawCaptureTimestampNs:null,nativeFrameId:null,sourceCameraOrdinal:null});
 }
 
-export function createStreamingMonocularBootstrap(options) {
-  const owner=createStreamingFrameOwner(options);
+export function createStreamingMonocularBootstrap(options, resourcePolicy) {
+  const resources=ownStreamingResourcePolicy(resourcePolicy);
+  const owner=createStreamingFrameOwner(options,resources);
   let phase='waiting',reason='waiting-for-chronological-source',received=0,accepted=0,solverCalls=0,evicted=0;
   let window=[],lastConsumedSource=null,accepting=false;
   const terminal=()=>phase!=='waiting';
@@ -34,14 +36,14 @@ export function createStreamingMonocularBootstrap(options) {
   function retire(next,why) {if(terminal())return;phase=next;reason=why;window=[];owner.close(why);}
   return Object.freeze({model:owner.model,modelKey:owner.modelKey,
     accept(raw) {
-      if(received<STREAMING_BOOTSTRAP_POLICY.maxReceivedCalls)received++;
+      if(received<resources.maxReceivedCalls)received++;
       else if(!terminal())retire('retired','streaming-call-budget');
       if(accepting){retire('failed','streaming-reentrant-input');return freeze(base());}
       if(terminal())return freeze(base());
       accepting=true;
       let currentSource=null;
       try {
-        if(accepted>=STREAMING_BOOTSTRAP_POLICY.maxAcceptedFrames){retire('retired','streaming-frame-budget');return freeze(base());}
+        if(accepted>=resources.maxAcceptedFrames){retire('retired','streaming-frame-budget');return freeze(base());}
         const current=owner.accept(raw);accepted++;currentSource=source(current);lastConsumedSource=currentSource;
         const before=window.length;
         window=window.filter(anchor=>current.requestSequence-anchor.requestSequence<STREAMING_BOOTSTRAP_POLICY.anchorWindowAcceptedFrames);
