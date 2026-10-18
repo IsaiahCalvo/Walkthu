@@ -1,0 +1,19 @@
+{
+  "sourceSha256": "b2400693cde661e8b88243a5df30fa54ec9997a974164ed47b3f4fcdc5baff2b",
+  "sourcePrePostHeld": true,
+  "reason": null,
+  "failureDetail": null,
+  "elapsedSeconds": 0.4698258470016299,
+  "peakProcessRssBytes": 17600512,
+  "cpu": [
+    4
+  ],
+  "outputBytes": 502018,
+  "outputCapBytes": 2097152,
+  "oomBefore": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "oomAfter": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "sourceOnly": true,
+  "estimatorImportsControlsImagesExecuted": false,
+  "childrenStarted": 0,
+  "success": true
+}

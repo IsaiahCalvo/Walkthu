@@ -1,0 +1,9 @@
+{
+  "schema": "walkthu-observer-data-binding-refusal/v1",
+  "failedOperation": "bind actual released-control proof against held unreleased-control reference",
+  "expectedHeldControlPlanSha256": "5b562925e71c1b2e7855e0afe9f751221d27f58c700bfcc2d0b674d5cdfb9873",
+  "actualSuccessfulControlPlanSha256": "ddcfd275ed3a72efcb8a41ea2cddf05f94832c2e6bcff769b2d625d015e202c8",
+  "binderRefusedBeforeWrite": true,
+  "sourceOrScienceChanged": false,
+  "imageOrEstimatorExecution": false
+}

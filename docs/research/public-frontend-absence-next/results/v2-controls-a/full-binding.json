@@ -1,0 +1,18 @@
+{
+  "schema": "walkthu-observer-control-proof-and-other-growth-binding/v1",
+  "preparedFullPlanSha256": "9b231ec23ac930a6e3a0f4606a8e6eed9530d0c525ed9a5744a0ad3f87265a77",
+  "releasedControlLinkedPlanSha256": "53bea9387496a766cf97fdb164d4d777d6eeb4e2c219b0f50608dd08c1987351",
+  "completedControlsReceiptSha256": "eb735b16f2a249820cc0070d0395dbc58bf4e2b1331f21f2129ca7d25e80e4fb",
+  "boundOther3GiBPlanSha256": "942ff9107d26f6025ee6012f5516f1969cc3611ee8b8d1a53feeff65a6d4885d",
+  "proposedOther1GiBPlanSha256": "e3e61d871ea77d7c4842cc7b11d052f97969a0ed360d43f4bab5ebe41bce97ae",
+  "fullSourcePins": 1202,
+  "scientificInputsAndWorkWholeOwnRssBudgetsUnchanged": true,
+  "heldAndReleasedControlPlansDifferOnlyReleased": true,
+  "otherGrowthChangeExplicitRootInstruction": true,
+  "prior3GiBPlanPreserved": true,
+  "released": false,
+  "executionAuthorized": false,
+  "rootFreshJointAdmissionStillRequired": true,
+  "elapsedSeconds": 0.16699536599844578,
+  "peakProcessRssBytes": 15945728
+}

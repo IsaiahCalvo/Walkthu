@@ -1,0 +1,54 @@
+{
+  "schema": "walkthu-observer-controls-after-tool-audit/v1",
+  "actors": [
+    {
+      "pid": 71449,
+      "startTicks": 1693840,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 71450,
+      "startTicks": 1693900,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 71457,
+      "startTicks": 1693921,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 71464,
+      "startTicks": 1693931,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 71471,
+      "startTicks": 1693941,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 71480,
+      "startTicks": 1693952,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 71486,
+      "startTicks": 1693970,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 71499,
+      "startTicks": 1694017,
+      "sameEpochRemaining": false
+    }
+  ],
+  "allObservedEpochsAbsent": true,
+  "liveOuterGuardianEpochsObserved": false,
+  "limit": "run ended before independent live chain sample; owner/observed child cleanup is separate",
+  "sourceScheduledTasksetOutsideGuardians": true,
+  "ownerCpuObservedInReceipt": [
+    4
+  ],
+  "wholeBashSeconds": 2.822,
+  "supervisorSeconds": 2.712398072999349
+}

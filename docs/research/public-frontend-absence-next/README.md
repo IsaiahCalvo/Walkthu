@@ -137,3 +137,103 @@ skip unknown inputs or relax consistency gates. Any later frontend improvement
 must qualify genuine current observations under separately versioned source.
 H10 camera-to-viewer qualification and final application verification remain
 independent work.
+
+## V2 dependency freeze and pending controls
+
+The new v2 observer keeps the same diagnostic fields and adds a permanent failed
+state, explicit final record-count/flush/close checks and a reusable adapter
+wrapper. The original adapter is called exactly once and its same result object
+is returned when observation succeeds. Diagnostic failures abort the research
+qualification; they never supply substitute observations or tracking authority.
+The prior v1 source preparation remains historical evidence, not a v2 runtime test.
+
+Eight authored controls are prepared: actual adapter/port DTO equality through
+seed, track, loss and reseed; exact delegate count/result identity and coordinate
+omission; wrong joins/overlap/incomplete finalization; refusal to overwrite an
+existing diagnostic; an actual kernel file-size write failure; the 906th-record
+limit; oversized records; and aggregate byte exhaustion. The file-size control
+uses an owned child with `RLIMIT_FSIZE=0` and requires a real `EFBIG` outcome and
+permanent diagnostic failure. It injects no estimator or adapter result.
+
+The closure freezer resolves the actual long601 driver, its static aliases and
+runtime-declared modules, including CommonJS dependencies and package manifests.
+It freezes 26 imported modules, 51 control pins and 1,201 full-replay pins,
+including the 601 historical provided images. Source preparation reads selected
+source/metadata only. Tool binaries, package bodies and PNG bytes are explicitly
+**deferred** to streaming verification before/after an admitted execution;
+metadata reuse is not a fresh body-hash claim. OS/stdlib dynamic libraries remain
+outside attestation.
+
+Source freeze c passes in 0.469826 seconds, 17,600,512 bytes RSS, CPU 4 and
+502,018 bytes output with unchanged OOM counters. Earlier a is an actual
+0.296079-second MemoryError failure from an executable body read under the
+64 MiB address-space bound; b passes but is superseded before any execution by a
+full-replay output-path correction and a control-proof binder. All attempts are
+retained in [results/v2-source-c](results/v2-source-c).
+
+The released controls plan has unchanged scientific inputs, budgets and all 51
+pins from c; only its `released` field differs. It proposes four syntax checks
+and eight real behavior/failure controls: CPU 4, own reservation 384 MiB, sampled
+RSS cap 256 MiB, 60 seconds whole/32 work, 4 MiB output, separately declared
+3 GiB other growth and the 1 GiB floor inside strict 15 GiB accounting. Syntax,
+imports and controls are **UNRUN** pending fresh root admission.
+
+The full held plan is SHA256
+`9b231ec23ac930a6e3a0f4606a8e6eed9530d0c525ed9a5744a0ad3f87265a77`.
+It proposes CPU 4, own 768 MiB, sampled RSS 512 MiB, 300 seconds whole/240 work,
+210 seconds image/frontend replay plus 20 seconds comparison, and 64 MiB output
+including the extra diagnostic journal. It refuses a missing successful control
+proof. A separate data-only binder attaches the exact completed-control receipt,
+pins it and emits a new plan hash; it grants no execution authorization.
+
+The comparison requires every original journal row to remain byte-exact and
+deep-equal across all 905 inputs, fresh 301 normalized-prefix equality and empty/
+frozen zero-pose controls. Diagnostics must join every case/read exactly. The
+shareable result contains branch/reset counts and inference-confirmation booleans;
+raw quality, source times and coordinates remain external. Full input metadata
+and PNG filename lists remain in the retained external freeze rather than being
+copied into this new evidence directory. Full replay remains held behind H10 and
+build priority and requires a new exact plan/resource admission.
+
+## Actual v2 control qualification and held replay
+
+Root admitted exact released control plan
+`ddcfd275ed3a72efcb8a41ea2cddf05f94832c2e6bcff769b2d625d015e202c8`.
+All four syntax checks and eight behavior/failure controls pass. Actual Bash time
+is 2.822 seconds, supervisor time 2.712398, peak sampled combined RSS 180,776,960
+bytes, all 51 source/tool pins hold before/after and OOM counters are unchanged.
+This includes actual kernel `EFBIG`, actual adapter/port DTO equality, delegation
+identity and permanent observer failure on every declared boundary. No image,
+optical-flow estimator, PnP solve or public replay ran in this control stage.
+
+The owner reports CPU 4 and all observed owner/child epochs are absent after the
+tool returns. The independent live outer-guardian sample missed this short run;
+its chain is empty and no outer epochs are invented. Taskset placement in the
+actual launch source is separate from that missing observation. Evidence and
+limits are in [results/v2-controls-a](results/v2-controls-a). Receipt SHA256 is
+`eb735b16f2a249820cc0070d0395dbc58bf4e2b1331f21f2129ca7d25e80e4fb`.
+Raw authored diagnostic quality journals remain external.
+
+Data-only binding first correctly refuses the successful released-control receipt
+against the held full plan's reference to the unreleased control plan. That
+refusal is retained. After verifying that the two control plans differ only in
+`released`, a new full plan references the actual successful released-plan SHA,
+binds and pins its receipt. The original held plans remain unchanged.
+
+The control-bound plan with the prior 3 GiB other-growth reservation is
+`942ff9107d26f6025ee6012f5516f1969cc3611ee8b8d1a53feeff65a6d4885d`.
+At root's explicit scheduling instruction, a new otherwise-identical proposal
+uses 1 GiB of other growth while only H10 source preparation/root overhead is
+active: SHA256
+`e3e61d871ea77d7c4842cc7b11d052f97969a0ed360d43f4bab5ebe41bce97ae`.
+The 1 GiB floor remains inside strict 15 GiB accounting. Scientific inputs,
+all 905 transactions, 240-second work/300-second whole caps, own 768 MiB/RSS
+512 MiB and all gates remain unchanged. Its 1,202 pins include the actual control
+receipt. Full plan bodies stay external; safe binding hashes are durable here.
+
+The proposal remains `released: false`; full image/frontend replay is **UNRUN**.
+A fresh exact source/resource admission must serialize it with the production
+build and heavy H10 execution. A successful observer control suite does not
+directly confirm the inferred source reason, qualify the public-image observer's
+non-interference or establish tracking availability. The next task is the held
+full replay and its exact old-row/prefix/negative comparisons.
