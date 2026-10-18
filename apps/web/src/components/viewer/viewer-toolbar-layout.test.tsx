@@ -8,6 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { useState } from "react";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 
@@ -55,6 +56,14 @@ describe("ViewerToolbar Survey layout", () => {
         "viewer-tool-subrow",
       ),
     ).toBeNull();
+  });
+
+  it("keeps selected annotation formatting available under Pan and Text Select", () => {
+    const {rerender}=render(<ViewerActiveStateProvider value={{walkthroughId:"viewer-1",isActive:true}}><ViewerToolbar activeTool="pan" onToolChange={()=>undefined}/></ViewerActiveStateProvider>);
+    fireEvent(window,new CustomEvent("walkthrough.stroke.selectionStyle.changed",{detail:{walkthroughId:"viewer-1",selection:{kind:"pen",tool:"callout",color:"#111111",widthPx:14,opacity:1}}}));
+    expect(screen.getByTestId("stroke-style-panel")).toBeTruthy();
+    rerender(<ViewerActiveStateProvider value={{walkthroughId:"viewer-1",isActive:true}}><ViewerToolbar activeTool="text-select" onToolChange={()=>undefined}/></ViewerActiveStateProvider>);
+    expect(screen.getByTestId("stroke-style-panel")).toBeTruthy();
   });
 
   it("keeps tool names in Survey-style tooltips instead of the buttons", () => {

@@ -1,0 +1,13 @@
+export type LassoPoint = {x:number;y:number};
+export type LassoMode = "window"|"crossing"|"fence";
+export type LassoGeometry = {bounds:{left:number;right:number;top:number;bottom:number};outlines:readonly (readonly LassoPoint[])[];interiorSelectable?:boolean};
+export function getLassoModeFromTrail(points:readonly LassoPoint[],threshold?:number): "window"|"crossing"|null;
+export function getLassoGestureIntent(event:unknown,operation?:string,mode?:LassoMode|null): {shiftHeld:boolean;altHeld:boolean;modeOverride:LassoMode|null};
+export function getLassoPointerSamples(event:unknown): {clientX:number;clientY:number}[];
+export function cycleLassoMode(mode:LassoMode): LassoMode;
+export function shouldSampleLassoPoint(previous:LassoPoint|undefined,next:LassoPoint,inverseScale?:number,gapPx?:number):boolean;
+export function simplifyLassoPoints(points:readonly LassoPoint[],tolerance?:number):LassoPoint[];
+export function normalizeLassoPolygon(points:readonly LassoPoint[]):LassoPoint[]|null;
+export function normalizeLassoTrail(points:readonly LassoPoint[]):LassoPoint[]|null;
+export function isGeometryFullyInsideLasso(geometry:LassoGeometry,polygon:readonly LassoPoint[]):boolean;
+export function doesGeometryCrossLasso(geometry:LassoGeometry,polygon:readonly LassoPoint[],options?:{fenceOnly?:boolean}):boolean;

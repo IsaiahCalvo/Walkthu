@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ToolId } from "./viewer-toolbar";
+import { selectionModeStore } from "./survey/selection-mode-store";
 import { useViewerToolState } from "./use-viewer-tool-state";
 
 function ToolHarness({
@@ -51,6 +52,22 @@ describe("useViewerToolState", () => {
     expect(screen.getByTestId("viewer-active-tool").textContent).toBe(
       "shape-arrow",
     );
+  });
+
+  it("uses Survey's selection shortcuts and clears native text selection when leaving Text Select", () => {
+    render(<ToolHarness />);
+    fireEvent.keyDown(window, {key:"v",altKey:true});
+    expect(selectionModeStore.getState().mode).toBe("lasso");
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("select");
+    fireEvent.keyDown(window, {key:"V",shiftKey:true});
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("text-select");
+    const range=document.createRange();
+    range.selectNodeContents(screen.getByTestId("viewer-active-tool"));
+    window.getSelection()?.addRange(range);
+    expect(window.getSelection()?.isCollapsed).toBe(false);
+    fireEvent.keyDown(window, {key:"v"});
+    expect(selectionModeStore.getState().mode).toBe("rectangle");
+    expect(window.getSelection()?.isCollapsed).toBe(true);
   });
 
   it("temporarily switches to pan while space is held", () => {

@@ -17,6 +17,9 @@ import {
   type UndoRedoAvailability,
 } from "./stroke-layer/undo-command-bus";
 import { SurveyIcon } from "./survey/SurveyIcon";
+import {SelectionModeControls,LassoTouchControls} from "./survey/selection-mode-controls";
+import {selectionModeStore,useSelectionSettings} from "./survey/selection-mode-store";
+import {getSelectModeIconName,getSelectFamilyTransition,isSelectFamilyTool,type SelectMode} from "./survey/utils/selectModes";
 import { AnnotationToolDock } from "./annotation-tool-dock";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import {
@@ -28,6 +31,7 @@ import {
 
 export type ToolId =
   | "select"
+  | "text-select"
   | "pan"
   | "place-node"
   | "pen"
@@ -132,7 +136,8 @@ function lineAttrs() {
   };
 }
 
-export function ViewerToolIcon({ icon }: { icon: IconName }) {
+export function ViewerToolIcon({ icon,selectionMode }: { icon: IconName; selectionMode?:SelectMode }) {
+  const selection=useSelectionSettings();
   const names: Record<IconName, string> = {
     "survey-select": "select", "survey-pan": "pan", "record-node": "record-node",
     "survey-pen": "pen", "survey-highlighter": "highlighter", "survey-eraser-ccw": "eraser",
@@ -140,14 +145,14 @@ export function ViewerToolIcon({ icon }: { icon: IconName }) {
     "survey-text": "textBox", "survey-callout": "callout",
   };
   if (icon === "record-node") return <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>;
-  return <SurveyIcon name={names[icon]} size={20} />;
+  return <SurveyIcon name={icon === "survey-select" ? getSelectModeIconName(selectionMode ?? selection.mode) : names[icon]} size={20} />;
 }
 
 // SHARE-01 — Tools available in readonly share-link view. Owner-only mutation
 // tools (place-node, pen, highlighter, eraser) are hidden.
 // Diagnostic seam `[share:readonly-mutation-blocked]` covers the unlikely case
 // of a programmatic dispatch slipping through.
-const READONLY_VISIBLE_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
+const READONLY_VISIBLE_TOOLS: ReadonlySet<ToolId> = new Set(["select", "text-select", "pan"]);
 
 const DRAW_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["pen", "highlighter", "eraser"] as ToolId[]).includes(tool.id),
@@ -206,7 +211,7 @@ function ToolbarToolButton({
   activeTool: ToolId;
   onClick: (toolId: ToolId) => void;
 }) {
-  const isActive = tool.id === activeTool;
+  const isActive = tool.id === activeTool || (tool.id === "select" && activeTool === "text-select");
   return (
     <ToolButtonTooltip label={tool.label}>
       <button
@@ -237,6 +242,14 @@ export function ViewerToolbar({
   const strokeStyles = useStrokeStyles();
   const favoriteTools = useFavoriteTools();
   const favoriteStore = getFavoriteToolsStore();
+  const selection=useSelectionSettings();
+  const [coarse,setCoarse]=useState(false);
+  useEffect(()=>{
+    const media=window.matchMedia?.("(pointer: coarse)");
+    if(!media)return;
+    const update=()=>setCoarse(media.matches);update();media.addEventListener("change",update);
+    return()=>media.removeEventListener("change",update);
+  },[]);
   const [lastDrawTool, setLastDrawTool] = useState<ToolId>("pen");
   const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
@@ -255,6 +268,7 @@ export function ViewerToolbar({
         : null;
 
   function handleClick(toolId: ToolId) {
+    if(toolId === "select")toolId=getSelectFamilyTransition(selection.mode).activeTool;
     if (isReadonly && !READONLY_VISIBLE_TOOLS.has(toolId)) {
       console.warn("[share:readonly-mutation-blocked]", {
         attemptedAction: `tool:${toolId}`,
@@ -276,7 +290,7 @@ export function ViewerToolbar({
     VIEWER_TOOLS.find((tool) => tool.id === lastShapeTool) ?? SHAPE_TOOLS[0];
   const textTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastTextTool) ?? TEXT_TOOLS[0];
-  const hasSubRow = !isReadonly && (activeGroup !== null || Boolean(selectedStrokeStyle));
+  const hasSubRow = (coarse && activeTool === "select" && selection.mode === "lasso") || (!isReadonly && (activeGroup !== null || Boolean(selectedStrokeStyle)));
   const activeFavorite = captureFavoriteToolPreset(
     activeTool,
     strokeStyles,
@@ -288,9 +302,10 @@ export function ViewerToolbar({
   );
 
   const subRow = hasSubRow ? (
-    <div data-testid="viewer-tool-subrow" className="flex min-h-[34px] min-w-0 items-center justify-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div data-testid="viewer-tool-subrow" className="flex min-h-[34px] min-w-0 items-center justify-center-safe overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {coarse && activeTool === "select" ? <LassoTouchControls/> : null}
       {activeGroup === "node" ? <div className="mx-auto shrink-0">{nodeDock}</div> : null}
-      {activeTool === "select" && selectedStrokeStyle ? <StrokeStyleFlyout activeTool={activeTool}
+      {(isSelectFamilyTool(activeTool) || activeTool === "pan") && selectedStrokeStyle ? <StrokeStyleFlyout activeTool={activeTool}
         activeWalkthroughId={activeViewer.walkthroughId} ownsActiveViewer={activeViewer.isActive} selectedStyle={selectedStrokeStyle} /> : null}
       {activeTool === "pen" || activeTool === "highlighter" || activeTool === "eraser" || activeTool === "text" || activeTool === "callout" || isShapeTool(activeTool)
         ? <AnnotationToolDock activeTool={activeTool} placement="command-bar" /> : null}
@@ -325,6 +340,10 @@ export function ViewerToolbar({
               activeTool={activeTool}
               onClick={handleClick}
             />
+            {isSelectFamilyTool(activeTool) ? <SelectionModeControls onChange={mode=>{
+              selectionModeStore.set({mode});
+              onToolChange(getSelectFamilyTransition(mode).activeTool);
+            }}/> : null}
             {!isReadonly ? (
               <>
                 <ToolbarToolButton

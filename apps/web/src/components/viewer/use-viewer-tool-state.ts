@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ToolId } from "./viewer-toolbar";
+import {selectionModeStore} from "./survey/selection-mode-store";
+import {getSelectFamilyTransition} from "./survey/utils/selectModes";
 import {
   getViewerToolHotkey,
   isSpacePanHotkey,
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
 
-const READONLY_TOOL_IDS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
+const READONLY_TOOL_IDS: ReadonlySet<ToolId> = new Set(["select", "text-select", "pan"]);
 
 function normalizeToolForMode(tool: ToolId, readonly: boolean): ToolId {
   return readonly && !READONLY_TOOL_IDS.has(tool) ? "select" : tool;
@@ -27,12 +29,14 @@ export function useViewerToolState({
     normalizeToolForMode(initialTool, readonly),
   );
   const activeToolRef = useRef<ToolId>(activeTool);
+  const previousToolRef = useRef<ToolId>(activeTool);
   const spacePanRestoreToolRef = useRef<ToolId | null>(null);
 
   const setActiveTool = useCallback(
     (tool: ToolId) => {
       const nextTool = normalizeToolForMode(tool, readonly);
       if (readonly && nextTool !== tool) return;
+      if(nextTool==="text-select")selectionModeStore.set({mode:"text"});
       spacePanRestoreToolRef.current = null;
       activeToolRef.current = nextTool;
       setActiveToolState(nextTool);
@@ -41,7 +45,9 @@ export function useViewerToolState({
   );
 
   useEffect(() => {
+    if(previousToolRef.current==="text-select" && activeTool!=="text-select")window.getSelection()?.removeAllRanges();
     activeToolRef.current = activeTool;
+    previousToolRef.current = activeTool;
   }, [activeTool]);
 
   useEffect(() => {
@@ -80,6 +86,15 @@ export function useViewerToolState({
         return;
       }
 
+      if (!event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "v") {
+        const mode=event.altKey?"lasso":event.shiftKey?"text":"rectangle";
+        selectionModeStore.set({mode});
+        event.preventDefault();
+        spacePanRestoreToolRef.current=null;
+        activeToolRef.current=getSelectFamilyTransition(mode).activeTool;
+        setActiveToolState(activeToolRef.current);
+        return;
+      }
       if (event.altKey || event.ctrlKey || event.metaKey) return;
 
       const nextTool = getViewerToolHotkey(event.key);

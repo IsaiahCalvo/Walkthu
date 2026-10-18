@@ -7,9 +7,22 @@ import {
   favoriteToolPresetMatches,
   sanitizeFavoriteToolsState,
 } from "./favorite-tools-store";
+import {selectionModeStore} from "./survey/selection-mode-store";
 import { DEFAULT_STROKE_STYLE_STATE } from "./stroke-layer/stroke-style-store";
 
 describe("favorite tools store", () => {
+  it("persists distinct Box, Lasso and Text selection presets",()=>{
+    selectionModeStore.set({mode:"lasso"});
+    const lasso=captureFavoriteToolPreset("select",DEFAULT_STROKE_STYLE_STATE,null,"lasso");
+    selectionModeStore.set({mode:"rectangle"});
+    const box=captureFavoriteToolPreset("select",DEFAULT_STROKE_STYLE_STATE,null,"box");
+    const text=captureFavoriteToolPreset("text-select",DEFAULT_STROKE_STYLE_STATE,null,"text");
+    expect(favoriteToolPresetMatches(box,lasso)).toBe(false);
+    const state=sanitizeFavoriteToolsState(JSON.parse(JSON.stringify({visible:true,placement:"left",favorites:[box,lasso,text]})));
+    expect(state.favorites.map(favorite=>favorite.selectionMode)).toEqual(["rectangle","lasso","text"]);
+    expect(state.favorites.map(favorite=>favorite.label)).toEqual(["Select","Lasso Select","Text Select"]);
+  });
+
   it("keeps saved settings for separate presets of the same tool", () => {
     const persist = vi.fn();
     const store = createFavoriteToolsStore(

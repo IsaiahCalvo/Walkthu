@@ -478,6 +478,12 @@ function BaseScalePage({
           <PageShimmer width={renderWidth} height={renderHeight} />
         )}
       </div>
+      {activeTool === "text-select" && shouldRender && !blank && originalSize ? (
+        <div data-pdf-text-selection-layer="" className="absolute inset-0 z-[35]" style={{cursor:"text",userSelect:"text"}}>
+          <Page pageNumber={sourcePageIndex+1} scale={outerWidth/originalSize.width}
+            renderMode="none" renderTextLayer renderAnnotationLayer={false} loading={null}/>
+        </div>
+      ):null}
       <PdfBaseScaleOverlays
         outerWidth={outerWidth}
         outerHeight={outerHeight}

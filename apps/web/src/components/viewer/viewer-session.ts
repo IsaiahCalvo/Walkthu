@@ -29,6 +29,7 @@ function isFiniteNumber(value: unknown): value is number {
 export function isToolId(value: unknown): value is ToolId {
   return (
     value === "select" ||
+    value === "text-select" ||
     value === "pan" ||
     value === "place-node" ||
     value === "pen" ||

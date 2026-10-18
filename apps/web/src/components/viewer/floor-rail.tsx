@@ -87,7 +87,7 @@ export function FloorRail({
       // and lives in the sibling `[data-popup-portal]` container; the popup
       // is intentionally allowed to extend leftward into rail territory and
       // be visually covered).
-      className="absolute inset-y-0 left-0 z-50 flex h-full shrink-0 flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out"
+      className="absolute inset-y-0 left-0 z-[110] flex h-full shrink-0 flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out"
       style={{
         width: isCollapsed ? "48px" : "272px",
         fontFamily: FONT_FAMILY,

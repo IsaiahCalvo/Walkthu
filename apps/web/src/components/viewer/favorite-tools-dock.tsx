@@ -33,6 +33,7 @@ import {
   type FavoriteToolPreset,
   type FavoriteToolsStore,
 } from "./favorite-tools-store";
+import {selectionModeStore,useSelectionSettings} from "./survey/selection-mode-store";
 import { VIEWER_TOOLS, ViewerToolIcon, type ToolId } from "./viewer-toolbar";
 import {
   getStrokeStyleStore,
@@ -98,6 +99,7 @@ export function FavoriteToolsDock({
 }: Props) {
   const store = suppliedStore ?? getFavoriteToolsStore();
   const state = useFavoriteTools(store);
+  useSelectionSettings();
   const strokeStyles = useStrokeStyles();
   const strokeStore = getStrokeStyleStore();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -727,6 +729,7 @@ export function FavoriteToolsDock({
     dragActive &&
     previewPlacement === "bottom" &&
     drag?.sourcePlacement !== "bottom";
+
   const shellClass =
     state.placement === "left"
       ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[100] flex items-center"
@@ -750,6 +753,7 @@ export function FavoriteToolsDock({
     if (favorite.tool === "place-node") {
       onNodeTypeChange(favorite.nodeTypeId ?? null);
     }
+    if(favorite.tool === "select" || favorite.tool === "text-select")selectionModeStore.set({mode:favorite.selectionMode ?? (favorite.tool === "text-select" ? "text" : "rectangle")});
     onToolChange(favorite.tool);
   };
 
@@ -975,7 +979,7 @@ export function FavoriteToolsDock({
               ) : null}
               {state.favorites.map((favorite) => {
                 const tool = VIEWER_TOOLS.find(
-                  (item) => item.id === favorite.tool,
+                  (item) => item.id === (favorite.tool === "text-select" ? "select" : favorite.tool),
                 );
                 if (!tool) return null;
                 const active =
@@ -1630,7 +1634,7 @@ function FavoriteToolFace({
     favorite.strokeStyle?.widthPx ?? favorite.eraserSettings?.radiusPx;
   return (
     <>
-      <ViewerToolIcon icon={tool.icon} />
+      <ViewerToolIcon icon={tool.icon} selectionMode={favorite.selectionMode ?? (favorite.tool === "text-select" ? "text" : favorite.tool === "select" ? "rectangle" : undefined)} />
       {favorite.strokeStyle ? (
         <span
           aria-hidden="true"
@@ -1652,6 +1656,7 @@ function favoriteMatchesCurrent(
   strokeStyles: ReturnType<typeof useStrokeStyles>,
   selectedNodeTypeId: string | null,
 ) {
+  if(favorite.tool === "select" || favorite.tool === "text-select")return selectionModeStore.getState().mode === (favorite.selectionMode ?? (favorite.tool === "text-select" ? "text" : "rectangle"));
   if (favorite.tool === "pen" || favorite.tool.startsWith("shape-")) {
     return styleMatches(favorite.strokeStyle, strokeStyles.pen);
   }

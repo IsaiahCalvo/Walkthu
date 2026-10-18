@@ -14,12 +14,14 @@
     "check:billing": "node scripts/check-billing-readiness.mjs",
     "check:vercel": "node scripts/check-vercel-cli.mjs",
     "lint": "npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web",
+    "survey:check": "node scripts/sync-survey-runtime.mjs",
+    "survey:sync": "node scripts/sync-survey-runtime.mjs --write",
     "supabase:start": "supabase start",
     "supabase:access": "node --use-env-proxy scripts/supabase-access.mjs",
     "supabase:stop": "supabase stop",
     "supabase:db:reset": "supabase db reset",
     "supabase:db:lint": "supabase db lint --local --schema public --fail-on error",
-    "test": "npm run test:supabase-access && npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile",
+    "test": "npm run test:survey-runtime && npm run test:supabase-access && npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile",
     "test:shared": "npm run test -w @walkthrough/shared",
     "test:web": "npm run test -w @walkthrough/web",
     "test:mobile": "npm run test -w @walkthrough/mobile",
@@ -28,6 +30,7 @@
     "verify": "npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web",
     "verify:lint": "npm run lint && npm run verify",
     "verify:supabase:local": "npm run supabase:db:reset && npm run supabase:db:lint",
+    "test:survey-runtime": "node --test scripts/sync-survey-runtime.test.mjs",
     "test:supabase-access": "node --test scripts/supabase-access.test.mjs"
   },
   "devDependencies": {

@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import {selectionModeStore} from "./survey/selection-mode-store";
+import type {SelectMode} from "./survey/utils/selectModes";
 import type { ToolId } from "./viewer-toolbar";
 import {
   DEFAULT_STROKE_STYLE_STATE,
@@ -16,6 +18,7 @@ export type FavoriteToolPreset = {
   id: string;
   tool: ToolId;
   label: string;
+  selectionMode?: SelectMode;
   strokeStyle?: StrokeToolStyle;
   eraserSettings?: EraserSettings;
   nodeTypeId?: string | null;
@@ -63,6 +66,7 @@ const MAX_TOOL_SETS = 8;
 const DEFAULT_TOOL_SET_ID = "default";
 const TOOL_IDS: ReadonlySet<ToolId> = new Set([
   "select",
+  "text-select",
   "pan",
   "place-node",
   "pen",
@@ -78,6 +82,7 @@ const TOOL_IDS: ReadonlySet<ToolId> = new Set([
 
 const TOOL_LABELS: Record<ToolId, string> = {
   select: "Select",
+  "text-select": "Text Select",
   pan: "Pan",
   "place-node": "Node",
   pen: "Pen",
@@ -126,7 +131,10 @@ export function captureFavoriteToolPreset(
     label: TOOL_LABELS[tool],
   };
 
-  if (tool === "pen" || tool.startsWith("shape-")) {
+  if (tool === "select" || tool === "text-select") {
+    preset.selectionMode = tool === "text-select" ? "text" : selectionModeStore.getState().mode === "lasso" ? "lasso" : "rectangle";
+    if(preset.selectionMode === "lasso")preset.label = "Lasso Select";
+  } else if (tool === "pen" || tool.startsWith("shape-")) {
     preset.strokeStyle = { ...strokeStyles.pen };
   } else if (tool === "highlighter") {
     preset.strokeStyle = { ...strokeStyles.highlighter };
@@ -467,7 +475,10 @@ function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
     eraser: candidate.eraserSettings,
   });
 
-  if (candidate.tool === "pen" || candidate.tool.startsWith("shape-")) {
+  if (candidate.tool === "select" || candidate.tool === "text-select") {
+    favorite.selectionMode = candidate.tool === "text-select" ? "text" : candidate.selectionMode === "lasso" ? "lasso" : "rectangle";
+    if(favorite.selectionMode === "lasso")favorite.label="Lasso Select";
+  } else if (candidate.tool === "pen" || candidate.tool.startsWith("shape-")) {
     favorite.strokeStyle = sanitizedStyles.pen;
   } else if (candidate.tool === "highlighter") {
     favorite.strokeStyle = sanitizedStyles.highlighter;
@@ -485,6 +496,7 @@ function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
 function favoriteSignature(preset: FavoriteToolPreset): string {
   return JSON.stringify({
     tool: preset.tool,
+    selectionMode: preset.tool === "text-select" ? "text" : preset.tool === "select" ? preset.selectionMode ?? "rectangle" : undefined,
     strokeStyle: preset.strokeStyle,
     eraserSettings: preset.eraserSettings,
     nodeTypeId: preset.nodeTypeId ?? null,

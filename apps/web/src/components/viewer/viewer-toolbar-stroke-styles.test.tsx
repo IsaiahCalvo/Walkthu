@@ -101,7 +101,7 @@ describe("viewer saved-stroke style controls", () => {
         <ViewerToolbar activeTool="pan" onToolChange={() => {}} />
       </ViewerActiveStateProvider>,
     );
-    expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
+    expect(screen.getByTestId("stroke-style-panel")).not.toBeNull();
 
     rerender(
       <ViewerActiveStateProvider

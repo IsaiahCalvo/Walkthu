@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import {selectionModeStore} from "./survey/selection-mode-store";
 
 import {
   act,
@@ -247,6 +248,20 @@ describe("FavoriteToolsDock", () => {
     expect(dock.dataset.previewPlacement).toBe("left");
     expect(dock.className).toContain("h-72");
     expect(moveButton.className).toContain("order-5");
+  });
+
+  it("shows and restores pinned Lasso and Text Select modes",()=>{
+    const store=createFavoriteToolsStore({visible:true,placement:"left",favorites:[
+      {id:"lasso",tool:"select",label:"Lasso Select",selectionMode:"lasso"},
+      {id:"text",tool:"text-select",label:"Text Select",selectionMode:"text"},
+    ]});
+    const change=vi.fn();
+    render(<FavoriteToolsDock activeTool="pan" onToolChange={change} selectedNodeTypeId={null} onNodeTypeChange={()=>undefined} store={store}/>);
+    fireEvent.click(screen.getByRole("button",{name:"Use pinned Lasso Select"}));
+    expect(selectionModeStore.getState().mode).toBe("lasso");expect(change).toHaveBeenLastCalledWith("select");
+    fireEvent.click(screen.getByRole("button",{name:"Use pinned Text Select"}));
+    expect(selectionModeStore.getState().mode).toBe("text");expect(change).toHaveBeenLastCalledWith("text-select");
+    selectionModeStore.set({mode:"rectangle"});
   });
 
   it("uses a saved tool and moves between all dock targets", () => {

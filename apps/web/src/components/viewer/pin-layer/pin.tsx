@@ -1,6 +1,7 @@
 "use client";
 import {inversePageViewDelta,pageViewFromElement} from "@/lib/page-view-transform";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
+import { useCanvasScaleSource } from "../survey/canvas-runtime";
 import { usePinDrag } from "./pin-drag";
 import {
   PIN_CIRCLE_CLASS,
@@ -8,13 +9,7 @@ import {
   PIN_SELECTED_ORBIT_CLASS,
   composePinBoxShadow,
 } from "./pin-layer-styles";
-// Pin sizing strategy: proportional with the outer zoom layer on zoom-out
-// (counterScale = 1, pin shrinks naturally with the floor plan); sub-linear
-// on zoom-in (counterScale = 1/sqrt(zoom), pin grows by sqrt(zoom) instead
-// of full zoom). User feedback: zoom-out scaling looked right, zoom-in was
-// either too big (full proportional) or too small (constant 22px). Sqrt is
-// the middle ground and also halves the bilinear upscale factor at zoom-in
-// for visibly less blur.
+// Nodes share the page transform with the other annotations.
 import {
   canonicalToDisplayFraction,
   draggedCanonicalCoordinate,
@@ -106,6 +101,7 @@ export function Pin({
   zoom = 1,
 }: PinProps) {
   const elRef = useRef<HTMLDivElement>(null);
+  const scaleSource = useCanvasScaleSource();
   // React-tracked hover so we can compose `transform` inline. Tailwind hover
   // utilities can't combine with the inline placement transform (same property,
   // last write wins).
@@ -168,7 +164,7 @@ export function Pin({
       // — the user's "node not following cursor at different zoom" report).
       // Dividing by `zoom` puts the delta back in pre-transform pixels so
       // post-transform the pin tracks the cursor 1:1.
-      const safeZoom = Math.max(zoom, 0.01);
+      const safeZoom = Math.max(scaleSource?.getScale() ?? zoom, 0.01);
       const target = elRef.current;
       if (target) {
         const wrapper = target.closest<HTMLElement>("[data-page-key]");

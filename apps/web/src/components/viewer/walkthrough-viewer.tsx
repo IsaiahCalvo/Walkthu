@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type Dispatch,
   type CSSProperties,
 } from "react";
@@ -25,6 +26,8 @@ import { PageOrderDisplayProvider } from "./page-order-display";
 import {planPageAction} from "./page-action-plan";
 import {PageActionsProvider} from "./page-actions-context";
 import {flushPageNoteSaves} from "./pin-layer/note-save-queue";
+import {useSurveySelectionPolicy} from "./survey/use-survey-selection-policy";
+import {SurveyCanvasRuntime} from "./survey/canvas-runtime";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
@@ -84,7 +87,19 @@ function notifyViewerInteraction() {
   });
 }
 
-export const WalkthroughViewer = memo(function WalkthroughViewer({
+const subscribeClientReady = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
+// Session zoom and tool preferences exist only in the browser. Mount the
+// interactive viewer after hydration so React never hydrates server defaults
+// over the restored canvas transform.
+export const WalkthroughViewer = memo(function WalkthroughViewer(props: Props) {
+  const ready = useSyncExternalStore(subscribeClientReady, clientReady, serverReady);
+  return ready ? <WalkthroughViewerClient {...props}/> : <div className="h-full w-full bg-[var(--bg-base)]" aria-label="Loading canvas"/>;
+});
+
+const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
   initialData,
   isActive = true,
   accountPlan = "free",
@@ -134,6 +149,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
   // PinLayer owns its reducer; the shell keeps only the dispatch bridge used by toolbar chrome.
   const pinLayerDispatchRef = useRef<Dispatch<PinLayerAction> | null>(null);
+
+  useSurveySelectionPolicy({tool:activeTool,isActive,clear:()=>{
+    pinLayerDispatchRef.current?.({type:"PIN_DESELECTED"});
+    dispatchWalkthroughEvent("walkthrough.annotations.selection.changed",{walkthroughId:initialData.id,annotationIds:[]});
+    dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed",{walkthroughId:initialData.id,annotationIds:[]});
+  }});
 
   // Optional playback bridge; null when the global audio panel owns playback.
   const playbackSeekRef = useRef<((nodeId: string) => void) | null>(null);
@@ -322,6 +343,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     <ViewerActiveStateProvider
       value={{ walkthroughId: initialData.id, isActive }}
     >
+      <SurveyCanvasRuntime scaleSource={zoomDisplayStore}>
       <PageOrderDisplayProvider order={pageOrder.order} pending={pageOrder.pending} keys={pageKeys} enabled={pageOrder.order.length > 0 && pageCountsReady}>
       <PageActionsProvider entries={sheetEntries} pending={pageOrder.pending} enabled={mode==="edit"&&isActive&&pageCountsReady} onAction={handlePageAction} onOrderChange={handlePageOrderChange}>
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
@@ -364,12 +386,6 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
           />
 
           <div
-            ref={setSubRowPortalTarget}
-            data-testid="viewer-tool-subrow-slot"
-            className="relative z-[100] shrink-0 empty:hidden"
-          />
-
-          <div
             data-popup-portal
             className="relative flex flex-1 min-h-0 overflow-hidden"
           >
@@ -404,6 +420,11 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
             <div className="relative ml-12 flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
+              <div
+                ref={setSubRowPortalTarget}
+                data-testid="viewer-tool-subrow-slot"
+                className="absolute left-0 top-0 right-12 z-[100] empty:hidden"
+              />
               <div className="relative min-h-0 flex-1">
                 <div
                   ref={viewportRef}
@@ -489,12 +510,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
               <div
                 id={notesRailRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[110] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)]"
               />
               {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
               <div
                 id={pinSidebarRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-40"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[110]"
               />
             </div>
           </div>
@@ -502,6 +523,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
       </ViewerModeProvider>
       </PageActionsProvider>
       </PageOrderDisplayProvider>
+      </SurveyCanvasRuntime>
     </ViewerActiveStateProvider>
   );
 });

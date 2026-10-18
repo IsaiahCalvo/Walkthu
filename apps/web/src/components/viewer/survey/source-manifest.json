@@ -1,0 +1,119 @@
+{
+  "description": "Survey source snapshots consumed by the shared interaction runtime. Lasso object storage is adapted by Walkthru.",
+  "entries": [
+    {
+      "source": "src/components/Callout/types.js",
+      "target": "components/Callout/types.js",
+      "sha256": "49dabf86a222ed442bdf42d2f9c956b85029e40c92072eadb70355a622c6ee4c",
+      "targetSha256": "49dabf86a222ed442bdf42d2f9c956b85029e40c92072eadb70355a622c6ee4c"
+    },
+    {
+      "source": "src/reorder/axisLock.js",
+      "target": "reorder/axisLock.js",
+      "sha256": "9b3d45aeba29b84c210b345c700705dacc35f37e3159f234605d6e9cd353a771",
+      "targetSha256": "9b3d45aeba29b84c210b345c700705dacc35f37e3159f234605d6e9cd353a771"
+    },
+    {
+      "source": "src/reorder/dragAutoScroll.js",
+      "target": "reorder/dragAutoScroll.js",
+      "sha256": "5e9adaefc2de22fd94823f16b00f41a878168c110cd00a244db808ea68066363",
+      "targetSha256": "5e9adaefc2de22fd94823f16b00f41a878168c110cd00a244db808ea68066363"
+    },
+    {
+      "source": "src/sidebar/pageMenuItems.js",
+      "target": "sidebar/pageMenuItems.js",
+      "sha256": "aaf0aad189f09356fd99243239c10f77667b279d837a4137ba511ee85b7ca2c6",
+      "targetSha256": "aaf0aad189f09356fd99243239c10f77667b279d837a4137ba511ee85b7ca2c6"
+    },
+    {
+      "source": "src/utils/arrayExtrema.js",
+      "target": "utils/arrayExtrema.js",
+      "sha256": "d60173c638a718fd5116bcc2ae1f2e53740e17863b995afac389847bfd071282",
+      "targetSha256": "d60173c638a718fd5116bcc2ae1f2e53740e17863b995afac389847bfd071282"
+    },
+    {
+      "source": "src/utils/blankPageSize.js",
+      "target": "utils/blankPageSize.js",
+      "sha256": "ed547ba00a56932490bee54c4c19146ca69e50c108b24c29e143149de48e68cc",
+      "targetSha256": "ed547ba00a56932490bee54c4c19146ca69e50c108b24c29e143149de48e68cc"
+    },
+    {
+      "source": "src/utils/calloutGeometry.js",
+      "target": "utils/calloutGeometry.js",
+      "sha256": "82cf78bfe204d3a329ed588cde0769eefd5a94be337a2b911acbf712391cd61b",
+      "targetSha256": "82cf78bfe204d3a329ed588cde0769eefd5a94be337a2b911acbf712391cd61b"
+    },
+    {
+      "source": "src/utils/contextMenuLayout.js",
+      "target": "utils/contextMenuLayout.js",
+      "sha256": "1c6d6b696b28f83108a5dbebefe6bbbca6c458efed8498cd409a83621bd077c5",
+      "targetSha256": "1c6d6b696b28f83108a5dbebefe6bbbca6c458efed8498cd409a83621bd077c5"
+    },
+    {
+      "source": "src/utils/elasticEdges.js",
+      "target": "utils/elasticEdges.js",
+      "sha256": "72786a029bb222aba8c3bfab8043587b459af7d72fdb1c2840fd7ce664e2d2c1",
+      "targetSha256": "72786a029bb222aba8c3bfab8043587b459af7d72fdb1c2840fd7ce664e2d2c1"
+    },
+    {
+      "source": "src/utils/floatingUiGeometry.js",
+      "target": "utils/floatingUiGeometry.js",
+      "sha256": "b7feacd9b56ca037fa25812843dbbc36cc0b2d7d1292aba6649aa7e7680a4e56",
+      "targetSha256": "b7feacd9b56ca037fa25812843dbbc36cc0b2d7d1292aba6649aa7e7680a4e56"
+    },
+    {
+      "source": "src/utils/handleStyle.js",
+      "target": "utils/handleStyle.js",
+      "sha256": "2cd3697d36c670cd7b0d6f862d46755ad0e38a82dfb6868e2942344444c070cd",
+      "targetSha256": "2cd3697d36c670cd7b0d6f862d46755ad0e38a82dfb6868e2942344444c070cd"
+    },
+    {
+      "source": "src/utils/markToolGroup.js",
+      "target": "utils/markToolGroup.js",
+      "sha256": "3a18ad458ca5faa1374f70c367cbdd385b3faf72f821ac2e72c3c5ac1c4d880f",
+      "targetSha256": "3a18ad458ca5faa1374f70c367cbdd385b3faf72f821ac2e72c3c5ac1c4d880f"
+    },
+    {
+      "source": "src/utils/pageAnchoredControls.js",
+      "target": "utils/pageAnchoredControls.js",
+      "sha256": "192f9e982659b99d46cf0a1289be32a636438166d6c450296196e82221c7bb5c",
+      "targetSha256": "192f9e982659b99d46cf0a1289be32a636438166d6c450296196e82221c7bb5c"
+    },
+    {
+      "source": "src/utils/pageSelectionOperations.js",
+      "target": "utils/pageSelectionOperations.js",
+      "sha256": "6cf814f5d2fb26dc22255e2c17d6d60f8f4872c18a256b0f52f0db0a33913eeb",
+      "targetSha256": "6cf814f5d2fb26dc22255e2c17d6d60f8f4872c18a256b0f52f0db0a33913eeb"
+    },
+    {
+      "source": "src/utils/panMomentum.js",
+      "target": "utils/panMomentum.js",
+      "sha256": "f2171565abdd8fc2b536a603a1fb2950d70da4263214002ce6085faee7af8f3d",
+      "targetSha256": "f2171565abdd8fc2b536a603a1fb2950d70da4263214002ce6085faee7af8f3d"
+    },
+    {
+      "source": "src/utils/responsiveToolbar.js",
+      "target": "utils/responsiveToolbar.js",
+      "sha256": "52468ab0965fb1757ac23f560c250fe59f157bacba971e255a6d82280413da10",
+      "targetSha256": "52468ab0965fb1757ac23f560c250fe59f157bacba971e255a6d82280413da10"
+    },
+    {
+      "source": "src/utils/selectModes.js",
+      "target": "utils/selectModes.js",
+      "sha256": "543149724f844855cf878011554d24bc41bcc12d2fd609b77ad6603789ee360a",
+      "targetSha256": "543149724f844855cf878011554d24bc41bcc12d2fd609b77ad6603789ee360a"
+    },
+    {
+      "source": "src/utils/zoomGlide.js",
+      "target": "utils/zoomGlide.js",
+      "sha256": "6e5b0bc6ed176e4dcb4f13189c68dbc9a2effea3fd24a5788f217f7e310e3215",
+      "targetSha256": "6e5b0bc6ed176e4dcb4f13189c68dbc9a2effea3fd24a5788f217f7e310e3215"
+    },
+    {
+      "source": "src/utils/lassoSelection.js",
+      "target": "utils/lassoGeometry.js",
+      "sha256": "831a651303e9a4fed6b7d3895551f3d7d1546fb54db7e60afdeeef029236ad52",
+      "targetSha256": "66325c9b5056dbda6bc5c3a414001da9672b1f329e36edb461104e0e9a5196a6"
+    }
+  ]
+}

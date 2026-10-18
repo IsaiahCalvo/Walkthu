@@ -3,6 +3,7 @@ import {pageViewFromElement,pageViewSize,type PageViewTransform} from "@/lib/pag
 import {
   memo,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   useTransition,
@@ -11,6 +12,9 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Pin } from "./pin";
+import {useSelectionSettings} from "../survey/selection-mode-store";
+import {resolveLassoSelection} from "./lasso-selection";
+import {getLassoModeFromTrail,getLassoGestureIntent,getLassoPointerSamples,shouldSampleLassoPoint,simplifyLassoPoints,cycleLassoMode,normalizeLassoPolygon,normalizeLassoTrail,type LassoPoint,type LassoMode} from "../survey/utils/lassoGeometry";
 import {
   clampCanonicalCoordinate,
   pageRotation,
@@ -84,6 +88,11 @@ type MarqueeDragState = {
   input: "pointer" | "mouse";
   active: boolean;
   selectionMode: MarqueeSelectionMode;
+  lassoPoints?:LassoPoint[];
+  lassoMode?:LassoMode;
+  modeOverride?:LassoMode|null;
+  inverseScale:number;
+  preserveSelectionOnClick?: boolean;
 };
 
 type MarqueeGeometry = NonNullable<MarqueeSelectable["geometry"]>;
@@ -145,6 +154,7 @@ function annotationGeometryFromElement(
   const strokeWidth = Number(annotationEl.dataset.annotationStrokeWidth);
   return {
     kind: "polyline",
+    interiorSelectable: annotationEl.dataset.annotationInterior === "true",
     points,
     strokeWidth: Number.isFinite(strokeWidth) ? Math.max(0, strokeWidth) : 0,
   };
@@ -246,6 +256,7 @@ function PinOverlayComponent({
   zoom = 1,
 }: PinOverlayProps) {
   const activeViewer = useViewerActiveState();
+  const selectionSettings=useSelectionSettings();
   const ownsActiveViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
   const [, startTransition] = useTransition();
@@ -254,6 +265,8 @@ function PinOverlayComponent({
     direction: MarqueeDirection;
   } | null>(null);
   const marqueeDragRef = useRef<MarqueeDragState | null>(null);
+  const overlayElementRef=useRef<HTMLDivElement>(null);
+  const [lasso,setLasso]=useState<{points:LassoPoint[];mode:LassoMode}|null>(null);
   const isPlaceMode = overlayState.activeTool === "place-node";
   const isEraserMode = overlayState.activeTool === "eraser";
   const dragEnabled = PIN_TOOLS.has(overlayState.activeTool);  // D-08
@@ -261,13 +274,34 @@ function PinOverlayComponent({
   const isPanMode = overlayState.activeTool === "pan";
   const suppressNextOverlayClickRef = useRef(false);
 
+  useEffect(()=>{
+    const cancel=()=>{marqueeDragRef.current=null;setMarquee(null);setLasso(null);};
+    cancel();
+  },[selectionSettings.mode,overlayState.activeTool]);
+  useEffect(()=>{
+    const key=(event:KeyboardEvent)=>{
+      const drag=marqueeDragRef.current;
+      if(!drag)return;
+      if(event.key==="Escape"){
+        event.preventDefault();event.stopPropagation();
+        marqueeDragRef.current=null;setMarquee(null);setLasso(null);suppressNextOverlayClickRef.current=true;
+      }else if((event.code==="Space"||event.key===" ")&&drag.lassoPoints){
+        event.preventDefault();event.stopPropagation();
+        drag.modeOverride=cycleLassoMode(drag.modeOverride||drag.lassoMode||"window");
+        setLasso({points:drag.lassoPoints,mode:drag.modeOverride});
+      }
+    };
+    document.addEventListener("keydown",key,true);
+    return()=>document.removeEventListener("keydown",key,true);
+  },[]);
+
   useEffect(() => {
     if (ownsActiveViewer) return;
     marqueeDragRef.current = null;
     suppressNextOverlayClickRef.current = false;
-    if (!marquee) return;
-    return deferStateSync(() => setMarquee(null));
-  }, [marquee, ownsActiveViewer]);
+    if (!marquee && !lasso) return;
+    return deferStateSync(() => {setMarquee(null);setLasso(null);});
+  }, [marquee, lasso, ownsActiveViewer]);
 
   // Cursor class for the overlay div — pointer-events must be auto when pins are clickable.
   const cursorClass = isPlaceMode
@@ -604,27 +638,18 @@ function PinOverlayComponent({
   }
 
   function commitMarqueeSelection(overlay: HTMLElement, drag: MarqueeDragState) {
+    if(drag.lassoPoints){
+      const mode=drag.modeOverride||drag.lassoMode||"window";
+      if(!(mode==="fence"?normalizeLassoTrail(drag.lassoPoints):normalizeLassoPolygon(drag.lassoPoints)))return;
+    }
     const marqueeRect = getMarqueeRect(drag);
     const direction = getMarqueeDirection({startX:drag.screenStartX,endX:drag.screenEndX});
-    const pinIds = resolveMarqueeHits({
-      marqueeRect,
-      direction,
-      items: buildNodeSelectables(overlay),
-    });
-    const annotationIds = resolveMarqueeHits({
-      marqueeRect,
-      direction,
-      items: buildAnnotationSelectables(overlay),
-    });
-    const importedPdfAnnotationIds = Array.from(
-      new Set(
-        resolveMarqueeHits({
-          marqueeRect,
-          direction,
-          items: buildImportedPdfAnnotationSelectables(overlay),
-        }),
-      ),
-    );
+    const resolve=(items:MarqueeSelectable[])=>drag.lassoPoints
+      ? resolveLassoSelection(items,drag.lassoPoints,drag.modeOverride||drag.lassoMode||"window")
+      : resolveMarqueeHits({marqueeRect,direction,items});
+    const pinIds = resolve(buildNodeSelectables(overlay));
+    const annotationIds = resolve(buildAnnotationSelectables(overlay));
+    const importedPdfAnnotationIds=resolve(buildImportedPdfAnnotationSelectables(overlay));
     dispatch({
       type: "MARQUEE_SELECTION_REPLACED",
       pinIds,
@@ -639,6 +664,21 @@ function PinOverlayComponent({
     });
     dispatch({ type: "POPUPS_ALL_CLOSED" });
   }
+
+  const beginAreaFromAnnotation=useEffectEvent((event:Event)=>{
+    if(!ownsActiveViewer || !["select","text-select"].includes(overlayState.activeTool))return;
+    const overlay=overlayElementRef.current;
+    if(!overlay)return;
+    const detail=(event as CustomEvent<{clientX:number;clientY:number;pointerId:number;pointerType:string;shiftKey:boolean;altKey:boolean}>).detail;
+    startMarqueeDrag({overlay,...detail,input:"pointer",selectionMode:selectionModeFromModifiers(detail)});
+    if(marqueeDragRef.current)marqueeDragRef.current.preserveSelectionOnClick=true;
+    try{overlay.setPointerCapture(detail.pointerId);}catch{/* Capture is optional in synthetic event environments. */}
+  });
+  useEffect(()=>{
+    const wrapper=overlayElementRef.current?.parentElement;
+    wrapper?.addEventListener("walkthrough:selection-area-start",beginAreaFromAnnotation);
+    return()=>wrapper?.removeEventListener("walkthrough:selection-area-start",beginAreaFromAnnotation);
+  },[]);
 
   function shouldStartMarquee(target: EventTarget | null) {
     if (overlayState.activeTool !== "select") return false;
@@ -655,6 +695,7 @@ function PinOverlayComponent({
     pointerId,
     input,
     selectionMode,
+    pointerType,
   }: {
     overlay: HTMLElement;
     clientX: number;
@@ -662,6 +703,7 @@ function PinOverlayComponent({
     pointerId: number | null;
     input: MarqueeDragState["input"];
     selectionMode: MarqueeSelectionMode;
+    pointerType?:string;
   }) {
     const start = screenPointToLocalPoint({
       clientX,
@@ -671,6 +713,9 @@ function PinOverlayComponent({
       localHeight: overlay.offsetHeight,
       view:pageViewFromElement(overlay.parentElement??overlay),
     });
+    const rect=overlay.getBoundingClientRect();
+    const view=pageViewSize(overlay.offsetWidth,overlay.offsetHeight,pageViewFromElement(overlay.parentElement??overlay));
+    const intent=getLassoGestureIntent({pointerType,shiftKey:selectionMode==="add",altKey:selectionMode==="subtract"},selectionSettings.operation,selectionSettings.lassoMode);
     marqueeDragRef.current = {
       startX: start.x,
       screenStartX:clientX,screenEndX:clientX,
@@ -680,7 +725,9 @@ function PinOverlayComponent({
       pointerId,
       input,
       active: false,
-      selectionMode,
+      selectionMode:selectionSettings.mode==="lasso"?(intent.altHeld?"subtract":intent.shiftHeld?"add":"replace"):selectionMode,
+      inverseScale:view.width/(rect.width||view.width),
+      ...(selectionSettings.mode==="lasso"?{lassoPoints:[start],modeOverride:intent.modeOverride}:{}),
     };
   }
 
@@ -710,11 +757,18 @@ function PinOverlayComponent({
       endY: Math.max(0, Math.min(overlay.offsetHeight, end.y)),
       active:
         drag.active ||
-        Math.abs(end.x - drag.startX) >= MARQUEE_MIN_DRAG_PX ||
-        Math.abs(end.y - drag.startY) >= MARQUEE_MIN_DRAG_PX,
+        Math.abs(end.x - drag.startX) >= MARQUEE_MIN_DRAG_PX * drag.inverseScale ||
+        Math.abs(end.y - drag.startY) >= MARQUEE_MIN_DRAG_PX * drag.inverseScale,
     };
+    if(drag.lassoPoints){
+      const points=shouldSampleLassoPoint(drag.lassoPoints.at(-1),end,drag.inverseScale)?[...drag.lassoPoints,end]:drag.lassoPoints;
+      next.lassoPoints=points;
+      next.lassoMode=drag.lassoMode||getLassoModeFromTrail([{x:drag.screenStartX,y:0},{x:clientX,y:0}])||undefined;
+    }
     marqueeDragRef.current = next;
-    if (next.active) {
+    if (next.active && next.lassoPoints) {
+      setLasso({points:next.lassoPoints,mode:next.modeOverride||next.lassoMode||"window"});
+    } else if (next.active) {
       setMarquee({
         rect: getMarqueeRect(next),
         direction: getMarqueeDirection({startX:next.screenStartX,endX:next.screenEndX}),
@@ -727,7 +781,9 @@ function PinOverlayComponent({
     if (!activeMarquee) return null;
     marqueeDragRef.current = null;
     setMarquee(null);
+    setLasso(null);
     if (activeMarquee.active) {
+      if(activeMarquee.lassoPoints)activeMarquee.lassoPoints=simplifyLassoPoints([...activeMarquee.lassoPoints,{x:activeMarquee.endX,y:activeMarquee.endY}],1.5*activeMarquee.inverseScale);
       commitMarqueeSelection(overlay, activeMarquee);
     }
     return activeMarquee;
@@ -742,6 +798,7 @@ function PinOverlayComponent({
     }
     const activeMarquee = marqueeDragRef.current;
     if (activeMarquee?.input === "pointer" && activeMarquee.pointerId === e.pointerId) {
+      updateMarqueeDrag({overlay:e.currentTarget,clientX:e.clientX,clientY:e.clientY});
       finishMarqueeDrag(e.currentTarget);
       try {
         e.currentTarget.releasePointerCapture(activeMarquee.pointerId);
@@ -751,7 +808,7 @@ function PinOverlayComponent({
       if (activeMarquee.active) {
         return;
       }
-      if (activeMarquee.selectionMode !== "replace") {
+      if (activeMarquee.preserveSelectionOnClick || activeMarquee.selectionMode !== "replace") {
         return;
       }
     }
@@ -783,10 +840,11 @@ function PinOverlayComponent({
 
   return (
     <div
+      ref={overlayElementRef}
       data-testid="pin-overlay"
       className={`${PIN_OVERLAY_CLASS} ${cursorClass}`.trim()}
       style={{
-        pointerEvents: ownsActiveViewer ? "auto" : "none",
+        pointerEvents: ownsActiveViewer && (PIN_TOOLS.has(overlayState.activeTool)||isEraserMode) ? "auto" : "none",
         cursor: isMarqueeActive
           ? "crosshair"
           : isPlaceMode
@@ -817,6 +875,7 @@ function PinOverlayComponent({
           clientY: e.clientY,
           pointerId: e.pointerId,
           input: "pointer",
+          pointerType:e.pointerType,
           selectionMode: selectionModeFromModifiers(e),
         });
         try {
@@ -829,10 +888,10 @@ function PinOverlayComponent({
         if (!ownsActiveViewer) return;
         const drag = marqueeDragRef.current;
         if (!drag || drag.input !== "pointer" || drag.pointerId !== e.pointerId) return;
-        updateMarqueeDrag({
+        for(const sample of getLassoPointerSamples(e))updateMarqueeDrag({
           overlay: e.currentTarget,
-          clientX: e.clientX,
-          clientY: e.clientY,
+          clientX: sample.clientX,
+          clientY: sample.clientY,
         });
       }}
       onMouseDown={(e) => {
@@ -869,7 +928,8 @@ function PinOverlayComponent({
         }
         const activeMarquee = marqueeDragRef.current;
         if (activeMarquee?.input !== "mouse") return;
-        finishMarqueeDrag(e.currentTarget);
+        updateMarqueeDrag({overlay:e.currentTarget,clientX:e.clientX,clientY:e.clientY});
+      finishMarqueeDrag(e.currentTarget);
       }}
     >
       {nodes.map((n) => {
@@ -922,6 +982,9 @@ function PinOverlayComponent({
           }}
         />
       ) : null}
+      {lasso?<svg data-testid="lasso-selection" data-lasso-mode={lasso.mode} className="pointer-events-none absolute inset-0 z-[9999] h-full w-full" style={{overflow:"visible"}}>
+        <path d={lasso.points.map((point,index)=>`${index?"L":"M"}${point.x} ${point.y}`).join(" ")+(lasso.mode==="fence"?"":" Z")} fill={lasso.mode==="fence"?"none":"rgba(0,100,255,.12)"} stroke="var(--accent)" strokeWidth="1" vectorEffect="non-scaling-stroke" strokeDasharray={lasso.mode==="window"?undefined:"5 4"}/>
+      </svg>:null}
     </div>
   );
 }

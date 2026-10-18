@@ -297,7 +297,7 @@ rotateCw: (size, color, style, className) => (
       </svg>
     ),
 };
-const masks = {"bold": "text-bold.svg", "italic": "text-italic.svg", "underline": "text-underline.svg", "strike": "text-strikethrough.svg", "highlight": "text-highlight.svg", "shapes": "shapes.svg", "callout": "callout-arrow-outline.svg", "textBox": "text-box-selection.svg", "select": "selection-cursor-rounded.svg", "pan": "pan-hand-closed.svg", "highlighter": "highlighter-tool.svg"};
+const masks = {"selectCursor":"selection-cursor-rounded.svg","lassoSelect":"lasso-select-rounded.svg","textSelect":"text-select-rounded.svg","bold": "text-bold.svg", "italic": "text-italic.svg", "underline": "text-underline.svg", "strike": "text-strikethrough.svg", "highlight": "text-highlight.svg", "shapes": "shapes.svg", "callout": "callout-arrow-outline.svg", "textBox": "text-box-selection.svg", "select": "selection-cursor-rounded.svg", "pan": "pan-hand-closed.svg", "highlighter": "highlighter-tool.svg"};
 export function SurveyIcon({name, size = 18, color = 'currentColor', className, style}) {
  const asset = masks[name];
  if (asset) return <span aria-hidden="true" className={className} style={{display:'inline-block', width:size, height:size, backgroundColor:color, mask:`url('/survey-icons/${asset}') center / contain no-repeat`, WebkitMask:`url('/survey-icons/${asset}') center / contain no-repeat`, ...style}} />;

@@ -4,7 +4,17 @@ Reference: `/workspace/Survey`, inspected read-only. Scope: matching drawing, an
 
 ## Release status
 
-The requested control changes are released. Production deployment `dpl_FjtPhhZwr4RLW8okopXzR1kPxthB` is READY at commit `44d4fefa57d0c406ca1b4b9de3cc55b703a828f6`; `walkthru.tools` and `www.walkthru.tools` are assigned to that deployment. The database migrations are applied and verified.
+The reported callout, selection, toolbar and dense-page zoom issues are fixed and verified. Production deployment is pending for this release.
+
+- A confirmed save-response bug removed formatted callouts after a successful PostgreSQL write. JSONB reorders object keys; Walkthru compared serialized strings. The response check now compares values, with both a PostgreSQL round-trip regression and rejection of actually changed formatting.
+- Property rows overlay the center canvas. Both rails and the viewport keep the same bounds as tool rows open or close, including on phone widths.
+- Box, Lasso and PDF Text Select use Survey's modes, remembered choice, icons and V / Alt+V / Shift+V shortcuts. Lasso uses Survey's original window/crossing/fence kernel, modifier operations, touch controls, coalesced pointer sampling and Space cycling. Unselected annotation drags begin area selection; selected annotations retain move/resize behavior.
+- Selection lifecycle follows Survey's tool-switch policy: Select/Pan keep a pick, drawing drops it, and leaving Text Select ends its selection. Escape respects open editors and already-handled menu dismissal.
+- A shared runtime provides current scale to drawing controls and node movement. Zoom, elastic edges and momentum are imported from versioned Survey source snapshots, with a source manifest and `npm run survey:check` / `survey:sync` workflow. Walkthru adapters own persistence, PDF identities, nodes and colors.
+- Dense ink uses SVG selection paths rather than one invisible HTML box per segment. The same 600-annotation cloud-browser test improved from a 483 ms to a 33 ms 95th-percentile frame interval. Neither pass rebuilt saved paths or measured per-page SVG scale during zoom. These are local development measurements, not a guarantee for every device.
+- Browser mounting restores saved zoom/tool state without hydrating mismatched server defaults over it.
+
+This is an internal shared interaction runtime with host adapters. It does not embed Survey's complete application or replace Walkthru's data model.
 
 Already live: drawing/erasing performance improvements, the circular eraser cursor, spring return and flick mechanics, zoom limits, fixed rails, Survey icons, shared color/dropdown controls and viewport scrollbars.
 
@@ -21,11 +31,15 @@ Walkthru retains its node/media/audio data model and richer notes editor. Survey
 
 ## Validation
 
+This release passes `VITEST_MAX_WORKERS=2 npm run verify:lint`: 82 shared, 1,924 web and 172 mobile application tests (2,178 total), all typechecks, lint, the production build and client-bundle checks. The seven credential-recovery tests and the source-manifest guard also pass. Nineteen interaction kernels match the read-only Survey reference.
+
+Rendered checks cover JSONB-ordered callout saves and reload, fixed rails at desktop/phone widths, native PDF text selection, Box/Lasso selection, Pan click versus drag, actual touch lasso controls, proportional node zoom and 600 retained annotations. Notes drawing/erasing and the circular cursor pass separately.
+
 Focused PostgreSQL tests exercise authenticated annotation validation, page revision conflicts, atomic content copies, retry/undo/redo behavior, invalid identities and access rejection. Server-action tests verify independent attachment paths and safe cleanup after failed or uncertain saves.
 
 Owned desktop and phone browser fixtures check drawing, erasing, highlighter opacity, text/callout editing and menus, page operations, node movement on rotated pages, note saves before copying and refreshed copied content. PDF.js raster comparisons check native text and page rotation/mirroring. The fixtures use local authenticated-action responses. Live checks cover validators, database permissions, the production domain and static assets; they do not modify customer notes or attachments.
 
-The final complete `VITEST_MAX_WORKERS=2 npm run verify:lint` run passed: 82 shared, 1,912 web and 172 mobile application tests (2,166 total), lint, all typechecks, the production build and client-bundle audit. The latest focused credential-recovery suite also passed all seven checks.
+The previous release's complete `VITEST_MAX_WORKERS=2 npm run verify:lint` run passed: 82 shared, 1,912 web and 172 mobile application tests (2,166 total), lint, all typechecks, the production build and client-bundle audit. The latest focused credential-recovery suite also passed all seven checks.
 
 Production HTTP checks pass for the homepage and stylesheet. The text/callout SVG assets match the checked-in source. The development drawing fixture correctly returns 404 in production. No error/fatal runtime logs were reported for the new deployment in the checked ten-minute window.
 
