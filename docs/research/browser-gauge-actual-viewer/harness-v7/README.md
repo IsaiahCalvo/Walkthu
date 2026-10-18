@@ -28,3 +28,9 @@ Registration classification retains unknown evidence: the engine's present `unkn
 
 
 Shared `classification.cjs` now drives actual scenario registration, stage-window and current-attempt Worker/request classification; aggregate uses its source-context/request joins. Four authored regression groups in `controls.cjs` cover the reviewed failures and safe missing/zero/one diagnostics distinction. They are source only, with syntax and execution deferred to the separately bounded128MiB/25s check plan. Existing H6 and product files remain untouched.
+
+
+The fresh-GO-only `small-controls.py` and `small-controls-plan.json` now specify exact six Node commands, known Node22 pin, Python/source pre/post body guards, one CPU,128MiB,15s work/25s outer envelope, bounded logs, source/OOM/floor/process-group controls. They have not run or passed syntax checks. `sparseforecast.py` is a streaming metadata-only implementation of the declared forecast, requiring an explicitly reviewed final-commit closure manifest; it neither materializes source nor hashes/copies/links dependency bodies. Its forecast is only a disk planning model and cannot authorize runtime. All current checks/preparation remain held until fresh parent GO.
+
+
+The small-control runner now counts anon, shmem, kernel, file_dirty, file_writeback and unevictable under the unchanged ceiling, retaining all raw memory.stat field ranges and memory.current ranges in a20KiB-bounded receipt. It syntax-compiles both Python sources with builtin compile without importing/executing their main functions. Seven exact small-source body pins in the approved plan are checked before execution and again after; parent must separately bind approved-commit Git identities/clean scoped diff. These sources remain unexecuted pending fresh GO.
