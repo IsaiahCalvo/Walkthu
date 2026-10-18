@@ -13,65 +13,87 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 00:24 UTC
+## Current execution checkpoint — 2026-10-18 00:39 UTC
 
-Goal ACTIVE/UNFINISHED. New post-owned-map absence/lineage boundary code is
-integrated in pending; numerical16, capture/controller/panel13, accounting7 and
-scoped lint PASS. Full isolated web noEmit/nonincremental types are RUNNING under
-exact plan aabb24268fb7491348d9da89121d1fcd2dda8696bcd49df0b89137e7c7a81712,
-3GiB/120s, with original main imports held at b8 until terminal. Final default
-verification of the new integrated product tree is still required.
+Goal ACTIVE/UNFINISHED. Movement-panel fix4bea40da is actual GREEN18/tool0/Bash
+14.498s; scoped2filelint PASS20.471s. Same1524 source/tool pins pre/post held,
+known epochs/groups absent/OOM0. Auxiliary IMU statuses preserve the identical
+last direction/endpoint object and original1000ms expiry. Provider/fix/control/
+source-loss/floor-loss withdrawal remains covered. No engine/yaw/geometry gate
+changed. Owner53b907db evidence now integrated; product blobs1390e5583939963170ac8699ae5ccba54e64ae5a
+and8cc9b3d057c86c1df017e5baaa2a23ae004227c0. Actual baseline reaches exact missing
+Movement estimate at test111 after actual authored motion-status assertion110;
+setup arrow at93 had passed. Root independently confirmed this specific RED.
+Its wrapper still FAILS because Vitest truncated the literal expected source-line
+text; never relabel that wrapper PASS. Earlier startup/prep failures are preserved,
+including actual missing witness-v2→mount→final→async tsconfig inheritance closure.
+No phone/hardware/physical-heading claim from authored provider/UI checks.
 
-Earlier b8 unchanged npm run verify:lint/Core FULL PASS:3611 tests,11bundle
-controls, lint/types/shared+Next production builds/client audit. Its complete
-outer wrapper remains FAILED: the matching all-body postcheck took51.201618s
-against30s. Preserve original outer5081b12a.../core09684853.../terminal8b37693f...;
-this does not qualify changed product bytes. No paid hosted workflow was used.
+Concrete panel code is PUSHED PR106 remoteb5436863b15b0275c85ea85d4b8669201a49349d,
+exact tree185e95eca055bdd7ca39d6f8b094ca7fd102f0cf (localc1529a1c). Later evidence/
+plans integrated locally in1f214877 await connected exact-tree non-force publication;
+external connector-state file is authoritative, local/remoteSHAs differ. Canonical
+main/pending may advance docs; actual H7 application source remains pinnedc152,
+whose runtime product bytes have not changed since passing panel checks.
 
-A NEW separately admitted read-only full-body audit passed79.99s (receipt
-bc4c6e756dca294727ddc5bff9abcd2215023d351b41386c0273934748d99719), with25
-actual same-source safety controls passing first. Narrow NEW-duplicate retirement
-then PASS/tool0/full Bash174.06s, work172.955<220/240. Removed75,980 individually
-validated duplicate targets/1,899,445,756logicalB, retained2,216 protected targets
-and all original bodies/aliases/generated caches. Actual observed devshm free
-increase2,027,958,272B; global memory.current decrease2,076,168,192B is not exclusive
-attribution. Receipt3f6175b8c32bc9f4645f6a84d93449511b33b5866ef41ac93a6557bc41f1c2ba;
-terminalf5d241a8e70fcdbfb200df775ab2d265e3fb00dc6a88224a7fcb0c7f8f4eccb3.
-Root independently verified receipt/terminal identities and the four exact outer
-epochs absent. Exclusive retirement lease released; OOM0. Disposable full-copy
-checkout now explicitly RETIRED/NOTRUNNABLE; exact reconstruction required before
-reuse. All decisions/journals remain external; safe evidence in
-current-app-gate-final/v2-duplicate-input-retirement-pass. Historical missing
-SDK/AVD and dangling old main .next are not claimed restored or deleted here.
+H7 actual small controls PASS1.2485s (compile2Python/fiveCJSsyntax/fourclassification
+regression groups); metadata forecast PASS10.2236s (22.37MB selectedsource,147.42MB
+TMP planning charge). First H7 materialization FAILED before dependency links:
+worktree--no-checkout left an empty index; sparse setup did not populate HEAD.
+Old partialv7/external-a preserved. NEWv7b adds explicit read-tree-muHEAD and all
+actual selected-path/host/shared/mobile config existence checks. Actual prep-b
+PASS/tool0/shared53.184582s, source0.692/deps51.859,64,826 ordinary bodies sharing
+1,537,783,532B +82internal aliases. Exact final-after-ALL-links dependency manifest
+7e95a9b3a0e002e7861a42c14026e8a55266b2fa850ca949300d605592d32ad3, aliases
+a695767397521ae2246557b9c1c4aaed198a66c072d70eeb8603138834d6050a. Original body/
+path/mtime held, expected hardlink nlink/ctime changes recorded.192samples/maxgap
+0.499635s, peakowned297,844,736B/OOM0/observed groups empty. Actual prep CPU0 differs
+from initialCPU1 GO; root captured it live and authorized continuedCPU0 prospectively;
+record this scheduling variance, never claim actualCPU1. Root captured outer53142/
+1051352 and deps53149/1051479 live, later independently absent. Metadata28,390,653B
+below64MiB. Source/plan5c0875dd/287af6d...; target/tmp/walkthu-browser-gauge-actual-viewer-v7b,
+external/dev/shm/walkthu-h7-preparation-20261018-b. NOserver/browser has run yet.
+Runtime freeze512MiB90s/other512 admitted next, actual420s/4GiB camera awaits exact
+frozenplan/fresh GO. Revisit feature acquisition may overlap FREEZE only, not camera.
+PriorV6 host/lifecycle PASS stillZERO confirmable poses; no three-fix projection or
+physical-device availability/accuracy claim. H7 genuinely continuous motion preserves
+old source/quality thresholds; registration requires actual accepted status, three
+captured fixes alone are insufficient. Browser skill is listed but its associated js
+runtime unavailable; owner-authorized cloud Playwright fallback recorded explicitly.
 
-H7 source42285444 integrates continuous fixed motion, genuine authored user clicks,
-explicit registration/status/stage/request-domain classification and four authored
-control groups. Syntax/controls/materialization/browser runtime remain UNRUN.
-Next qualify small controls, exact sparse TMPsource/internal immutable dependency
-hardlink forecast, then actual Next camera→frontend→emitted Worker→viewer on new
-passing source. Prior V6 host/lifecycle PASS hadZERO confirmable poses; no current
-availability/three-fix projection success claim. Do not change detector/geometry/
-clock gates to green or confuse three captures with accepted registration.
+New empirical-source implementation69e8c31b integrated: feature-only two-Maggie
+acquisition/complete length+CRC+EOF+observedSHA gate, durable feature-before-reference
+seal and no premature BBG access. Actual10 authored controls PASS/tool0/Bash0.82s,
+14pins held/OOM0/known epochs+groups absent, receiptfc37d32222fb00b03440932fa635814739c4f3465626b5037645555334b3ff73.
+No actual source acquisition/matcher/reference/FPR yet. Prospective free public
+feature-only acquisition gets NEW/devshm output192MiBcap; references stay blocked
+until complete feature-only inventory/producer seal. Source units/shared frame/
+calibration/training independence unknown; metric scoring8m negatives remain blocked.
+Earlier first32 author logger-transform compatibility is necessary serialization
+agreement only. All raw values/coordinates remain external, never in Git/messages.
 
-Carry-heading source audit found a concrete UI defect: unrelated acceleration/
-gyroscope statuses overwrite a valid current movement vector with unknown.
-A disjoint panel-only fix/regression lane is implementing preservation across
-auxiliary events while retaining reset effects, original endpoint provenance,
-exact selected-source clock and1000ms expiry. No yaw-as-walking-direction claim.
-A later causal replay can compare existing sealed601 source rows with/without
-auxiliary interleaving through unchanged engine+direction+registered-vector code.
+Final integrated gate executable candidates316b8cd3 integrated; actual7 tiny AST
+guard controls +compile3 sources PASS/tool0/Bash0.941s, receipt11ee655dea110cda9b073843312f2956909e7a9c633d0753980c3f275bef35d7.
+This is NOT full CLI/output-symlink/Next build proof. New final ordinary source+internal
+TMP dependency hardlinks/.next→newdevshm candidate must be actually qualified by
+unchanged default build after H7 terminal; source/Rust inspection alone was inconclusive.
+PostH7 storage must be remeasured; earlier20MB headroom cannot be reused blindly.
+Proposed final unchanged verify:lint uses Nodeheap2048,3workers/4GiB only if actual
+joint admission fits; adequate90s body guards and3900s whole envelope preserve
+unchanged3600s npm cap plus supervisor phases. No100s compiler cap. New isolated
+webtypes earlier hit100s/no diagnostics/SIGTERM and remain INCOMPLETE, not PASS.
+Final default types/build/test verification on FINAL product bytes remains required.
 
-Latest public Maggie first32-position audit: four authored controls PASS, all96
-axes inside predeclared author serialization envelopes. Necessary logger-transform
-compatibility only; whole-record/training/physical calibration/FPR unknown. No
-actual matcher or automatic correction enabled. Raw trace/coordinates stay external.
-
-Current published PR106 remote4764d12c7c1f7d7378996f7237999839b8e4c35c/tree649cf03e...
-contains boundary source evidence; later audit/disposal/H7 refinements await next
-connected exact-tree non-force publication. External connector-state file is the
-publication authority; do not equate local and app-created remote commit SHAs.
-Stable phone-lab0.5/QR/inbox unchanged. Work continues without another phone walk,
-production merge, paid dependency/build, required AI/survey, or hourly reminder.
+EarlierOLD b8 unchanged npm default FULLPASS3611 tests/11bundle controls/lint/types/
+shared+Next production builds/client audit remains separate from FAILED outer30s
+postcheck (matching body audit took51.201618s). New read-only all-body auditPASS79.99s,
+25controlsPASS, narrowNEWduplicate retirementPASS174.06s recovered observed2,027,958,272B
+devshm; original paths/bodies/generated outputs retained. Retirementreceipt3f6175b8...
+terminalf5d241a8...; disposablefullsource explicitlyRETIRED NOTRUNNABLE. Historical
+SDK/AVD absence and dangling old canonical .next were not repaired/deleted here.
+All old/unique/raw artifacts remain protected. Stablephone0.5/QR/lab/inbox unchanged.
+No owner walk, paid dependency/build/service/AI, survey, customer upload, production
+merge, credentials/restart/Mac/manual install request or new hourly reminder.
 
 ## Previous execution checkpoint — 2026-10-17 23:55 UTC
 
