@@ -29,6 +29,7 @@ q.add_argument('--browser-released', action='store_true')
 q.add_argument('--source-head', required=True)
 q.add_argument('--future-root', required=True, type=Path)
 q.add_argument('--output', required=True, type=Path)
+q.add_argument('--allocation-model', choices=('legacy64', 'split-metadata'), default='legacy64')
 a = q.parse_args()
 canonical = a.canonical.resolve()
 browser = a.browser.resolve()
@@ -104,6 +105,36 @@ def choose_source(relative, intended, original, expected, intended_blob, donors)
     return original, None
 
 
+def allocation_models(copy_bytes, directory_count, observed_directory_blocks, pointer_bytes,
+                      free, conservative):
+    """Prospective engineering reserves; observed zero blocks is not an OS bound."""
+    directory_pages = directory_count * 4096
+    legacy_metadata = max(64 * M, directory_pages + 16 * M)
+    split_tmp_metadata = max(32 * M, observed_directory_blocks) + pointer_bytes
+    workspace_git = 8 * M
+    kernel_metadata = max(32 * M, directory_pages)
+    models = {}
+    for name, tmp_metadata, workspace_metadata, kernel in (
+            ('legacy64', legacy_metadata, 0, 0),
+            ('split-metadata', split_tmp_metadata, workspace_git, kernel_metadata)):
+        new_tmp = copy_bytes + tmp_metadata
+        new_global = new_tmp + workspace_metadata + kernel
+        row = {'allocationModel': name, 'metadataAllowanceBytes': tmp_metadata,
+               'newTmpAllocationReserveBytes': new_tmp,
+               'workspaceGitMetadataReserveBytes': workspace_metadata,
+               'globalKernelMetadataReserveBytes': kernel,
+               'newGlobalAllocationReserveBytes': new_global,
+               'tmpRequiredBeforeMaterializationBytes': new_tmp + 128 * M + 512 * M + 32 * M,
+               'workspaceRequiredBeforeMaterializationBytes': 128 * M + workspace_metadata}
+        row['tmpForecastFits'] = free['/tmp'] >= row['tmpRequiredBeforeMaterializationBytes']
+        row['workspaceForecastFits'] = free['/workspace'] >= row['workspaceRequiredBeforeMaterializationBytes']
+        row['devshmForecastFits'] = free['/dev/shm'] >= 256 * M + 128 * M + 512 * M
+        row['materializationGlobalForecastFits'] = conservative + new_global + 512 * M + 128 * M + G < 15 * G
+        row['finalGlobalForecastFits'] = conservative + new_global + 3 * G + 128 * M + G + 256 * M + 128 * M + 128 * M < 15 * G
+        models[name] = row
+    return models
+
+
 def observe():
     s = {k: int(v) for k, v in
          (x.split() for x in Path('/sys/fs/cgroup/memory.stat').read_text().splitlines())}
@@ -173,29 +204,46 @@ for row in deps['files']:
     assert not path.is_symlink() and meta(path)['st_size'] == row['bytes']
     regular_paths.add(path)
     dependency_parents.update(str(p) for p in relative.parents if str(p) != '.')
-directory_pages = len(parents | dependency_parents) * 4096
-# Directory pages are a forecast. A 64MiB allowance also covers the new Git
-# index, directory entry/inode overhead and aliases; actual allocation is guarded.
-metadata_allowance = max(64 * M, directory_pages + 16 * M)
+git_directory = Path(git(browser, 'rev-parse', '--path-format=absolute', '--git-dir').decode().strip())
+git_common = Path(git(browser, 'rev-parse', '--path-format=absolute', '--git-common-dir').decode().strip())
+assert git_directory.is_relative_to('/workspace') and git_common.is_relative_to('/workspace')
+assert git_directory.stat().st_dev == Path('/workspace').stat().st_dev
+assert git_common.stat().st_dev == Path('/workspace').stat().st_dev
+directory_observations = []
+for relative in sorted(parents | dependency_parents):
+    existing = browser / relative
+    if existing.is_dir() and not existing.is_symlink():
+        value = existing.stat()
+        directory_observations.append({'relative': relative, 'device': value.st_dev,
+                                       'allocatedBytes': value.st_blocks * 512})
+directory_allocated = sum(row['allocatedBytes'] for row in directory_observations)
+pointer_stat = (browser / '.git').stat()
+assert (browser / '.git').is_file() and not (browser / '.git').is_symlink()
+git_metadata = {'pointerTmpAllocatedBytes': pointer_stat.st_blocks * 512,
+                'pointerTmpLogicalBytes': pointer_stat.st_size, 'pointerDevice': pointer_stat.st_dev,
+                'gitDirectory': str(git_directory), 'gitCommonDirectory': str(git_common),
+                'gitDirectoryDevice': git_directory.stat().st_dev,
+                'gitCommonDevice': git_common.stat().st_dev,
+                'existingWorktreeIndexAllocatedBytes': (git_directory / 'index').stat().st_blocks * 512,
+                'observedTmpDirectories': len(directory_observations),
+                'observedTmpDirectoryAllocatedBytes': directory_allocated,
+                'observedTmpDirectoriesWithNonzeroBlocks': sum(row['allocatedBytes'] > 0 for row in directory_observations),
+                'futureAllocationGuarantee': False}
 copy_bytes = sum(row['newBodyAllocationBytes'] for row in rows)
-new_tmp_bytes = copy_bytes + metadata_allowance
 post = observe()
+models = allocation_models(copy_bytes, len(parents | dependency_parents), directory_allocated,
+                           max(4096, pointer_stat.st_blocks * 512), post['free'], post['conservative'])
 budget = {'sourceCopyPageRoundedBytes': copy_bytes,
           'sameHashHardlinkedSourceFiles': sum(row['hardlinked'] for row in rows),
           'trackedSourceFiles': len(rows), 'installedHardlinkFiles': len(regular_paths),
           'installedBodiesNewAllocationBytes': 0, 'newDirectoryCount': len(parents | dependency_parents),
-          'metadataAllowanceBytes': metadata_allowance, 'newTmpAllocationReserveBytes': new_tmp_bytes,
           'normalTmpGrowthReserveBytes': 128 * M, 'tmpFloorBytes': 512 * M,
           'additionalTmpMarginBytes': 32 * M, 'newNextDevshmReserveBytes': 256 * M,
           'newEvidenceDevshmReserveBytes': 128 * M, 'devshmFloorBytes': 512 * M,
           'materializationOwnFutureBytes': 512 * M, 'otherFutureBytes': 128 * M,
           'insideMarginBytes': G, 'strictGlobalBytes': 15 * G,
-          'finalOneWorkerOwnFutureBytes': 3 * G}
-budget['tmpRequiredBeforeMaterializationBytes'] = new_tmp_bytes + 128 * M + 512 * M + 32 * M
-budget['tmpForecastFits'] = post['free']['/tmp'] >= budget['tmpRequiredBeforeMaterializationBytes']
-budget['devshmForecastFits'] = post['free']['/dev/shm'] >= 256 * M + 128 * M + 512 * M
-budget['materializationGlobalForecastFits'] = post['conservative'] + new_tmp_bytes + 512 * M + 128 * M + G < 15 * G
-budget['finalGlobalForecastFits'] = post['conservative'] + new_tmp_bytes + 3 * G + 128 * M + G + 256 * M + 128 * M + 128 * M < 15 * G
+          'finalOneWorkerOwnFutureBytes': 3 * G,
+          **models[a.allocation_model]}
 assert sha(a.dependencies) == a.dependencies_sha256
 assert sha(a.donors) == a.donors_sha256
 assert sha(a.browser_terminal) == a.browser_terminal_sha256
@@ -216,7 +264,8 @@ result = {'schema': 'walkthu-final-source-allocation-forecast/v1',
           'dependencies': {'path': str(a.dependencies), 'sha256': a.dependencies_sha256},
           'donors': {'path': str(a.donors), 'sha256': a.donors_sha256},
           'browserTerminal': {'path': str(a.browser_terminal), 'sha256': a.browser_terminal_sha256},
-          'budget': budget, 'before': before, 'after': post, 'elapsed_s': time.monotonic() - START,
+          'budget': budget, 'allocationModels': models, 'gitAndDirectoryMetadata': git_metadata,
+          'before': before, 'after': post, 'elapsed_s': time.monotonic() - START,
           'evidenceLimits': ['Read-only source hash/stat forecast, not materialization or Next qualification.',
                              'Dependency sizes/path scope checked against sealed manifest; installed body hashes require materialization and final guards.',
                              'Metadata overhead is a conservative allowance, not a filesystem allocation guarantee.',

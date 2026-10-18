@@ -39,12 +39,13 @@ try:
   assert git(entry['root'],'rev-parse','HEAD')==entry['head']
  assert str(a.dependencies)==forecast['dependencies']['path']
  rows=json.loads(Path(forecast['sourceManifest']['path']).read_bytes());budget=forecast['budget']
- assert all(budget[key]is True for key in ['tmpForecastFits','devshmForecastFits','materializationGlobalForecastFits','finalGlobalForecastFits'])
+ assert all(budget[key]is True for key in ['tmpForecastFits','workspaceForecastFits','devshmForecastFits','materializationGlobalForecastFits','finalGlobalForecastFits'])
  tmp=os.statvfs('/tmp');assert tmp.f_bavail*tmp.f_frsize>=budget['tmpRequiredBeforeMaterializationBytes']
+ workspace=os.statvfs('/workspace');assert workspace.f_bavail*workspace.f_frsize>=budget['workspaceRequiredBeforeMaterializationBytes']
  start_tmp_free=tmp.f_bavail*tmp.f_frsize
  s=dict(x.split()for x in Path('/sys/fs/cgroup/memory.stat').read_text().splitlines())
  conservative=sum(int(s[k])for k in ['anon','shmem','kernel','file_dirty','file_writeback','unevictable'])
- assert conservative+budget['newTmpAllocationReserveBytes']+512*M+128*M+1024**3<15*1024**3
+ assert conservative+budget['newGlobalAllocationReserveBytes']+512*M+128*M+1024**3<15*1024**3
  for row in rows:
   assert meta(main/row['relative'])==row['canonicalStat']and meta(row['selected'])==row['selectedStat']
   assert sha(main/row['relative'])==sha(row['selected'])==row['sha256']

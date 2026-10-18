@@ -1,0 +1,46 @@
+{
+  "schema": "walkthu-final-git-directory-metadata-observation/v1",
+  "metadataOnly": true,
+  "referenceRoot": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+  "dependencyDirectories": 9030,
+  "dependencyDirectoryAllocatedBytes": 0,
+  "dependencyDirectoriesWithNonzeroBlocks": 0,
+  "gitPointer": {
+    "path": "/tmp/walkthu-browser-gauge-actual-viewer-v8/.git",
+    "device": 34,
+    "inode": 338928,
+    "logicalBytes": 81,
+    "allocatedBytes": 4096
+  },
+  "gitDirectory": {
+    "path": "/workspace/Walkthu/.git/worktrees/walkthu-browser-gauge-actual-viewer-v8",
+    "device": 27,
+    "inode": 465662,
+    "logicalBytes": 4096,
+    "allocatedBytes": 4096
+  },
+  "gitIndex": {
+    "path": "/workspace/Walkthu/.git/worktrees/walkthu-browser-gauge-actual-viewer-v8/index",
+    "device": 27,
+    "inode": 465478,
+    "logicalBytes": 2037705,
+    "allocatedBytes": 2039808
+  },
+  "gitCommonDirectory": {
+    "path": "/workspace/Walkthu/.git",
+    "device": 27,
+    "inode": 9223372036856135552,
+    "logicalBytes": 4096,
+    "allocatedBytes": 8192
+  },
+  "tmpDevice": 34,
+  "workspaceDevice": 27,
+  "bodyHashesRun": false,
+  "futureAllocationGuarantee": false,
+  "evidenceLimits": [
+    "Ordinary directory and Git metadata stat calls only, no real source hashing or future materialization.",
+    "Observed directory st_blocks excludes kernel inode/dentry accounting, which remains reserved globally.",
+    "Observed zero directory blocks is not an operating-system upper bound on a later full source tree.",
+    "New TMP fallback, workspace Git reserve and global kernel allowance are explicit prospective engineering models requiring fresh actual admission and guards."
+  ]
+}

@@ -1,5 +1,12 @@
 # Post-H8 final application gate: reduced allocation, not yet admitted
 
+Current accounting refinement: see `FINAL-ALLOCATION-SPLIT-MODEL.md`. The original
+64MiB TMP metadata model is retained alongside an explicit split-filesystem
+candidate. Its nine new arithmetic controls and changed entrypoint syntax passed;
+the older seven/eight controls remain separate evidence. Real forecast/materializer
+CLI are still UNRUN. H9 whole
+terminal and final product source remain dependencies for any real forecast.
+
 These NEW candidates do not modify app code or the seven-control runner source.
 The prior seven authored guard controls remain PASS for their exact inputs.
 Syntax for `forecast-final-inputs.py`, `materialize-final-inputs.py` and
