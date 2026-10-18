@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "known_epochs": [
+    {
+      "pid": 56055,
+      "start": "1162602",
+      "pgid": 56054,
+      "ppid": 56054,
+      "state": "R",
+      "rss": 11010048
+    },
+    {
+      "pid": 56054,
+      "start": "1162602",
+      "pgid": 56054,
+      "ppid": 56051,
+      "state": "S",
+      "rss": 655360
+    },
+    {
+      "pid": 56051,
+      "start": "1162594",
+      "pgid": 56051,
+      "ppid": 462,
+      "state": "S",
+      "rss": 1835008
+    },
+    {
+      "pid": 56056,
+      "start": "1162618",
+      "pgid": 56056,
+      "ppid": 56055,
+      "state": "Z",
+      "rss": 0
+    }
+  ],
+  "matching_epochs_remaining": [],
+  "known_groups": [
+    56051,
+    56054,
+    56056
+  ],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 0.67,
+  "tool_exit_code": 0,
+  "receipt_sha256": "2c1f8d1b7e779f687e6ad334aacc1141a66635072b6399c2e6342d8ff86b7eba",
+  "scope": "independent postreturn known epoch/group absence; authored fixtures only"
+}

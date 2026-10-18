@@ -1,0 +1,68 @@
+{
+  "status": "passed-feature-inventory-only",
+  "source_commit": "aa5d78b2",
+  "actual_plan_sha256": "853506c462452c1871289445fe2caf035d3e5134981fa9ea0c5d09b7a3738c5f",
+  "producer_sha256": "e21c213b974d5d0a0dbb947074c285935b6c9ca9774da19ec0a18b23fb79276d",
+  "owner_sha256": "8155aac9560cd35c03fac5475362d25ae0f15a099e9a6f7fda577516aabfe4ab",
+  "receipt_sha256": "e3ba01f40c5ac200ec86da82da6bf8c45c12b4a2fb7160d39d24a5f174492ee3",
+  "terminal_sha256": "362954f3120bc9b10332f302b5190bafe2365b893df9ef10400d256ae3704a0a",
+  "whole_bash_real_seconds": 4.15,
+  "driver_seconds": 3.64777360899825,
+  "owned_peak_rss_bytes": 28913664,
+  "source_pre_post_final_held": true,
+  "known_epoch_count": 3,
+  "known_group_count": 2,
+  "postreturn_epochs_groups_absent": true,
+  "independent_live_capture": false,
+  "samples": 13,
+  "max_observed_sample_gap_s": 0.646971088999635,
+  "result": {
+    "status": "feature-inventory-sealed",
+    "inventory_sha256": "ec728be557b933e9d9c2e283eaca9281606d840295e791ab307e03214f607fd0",
+    "seal_sha256": "38738a9431a9f6ee28094a76f35e599abba86c8fd167a4471d074b4213b2a295",
+    "counts": {
+      "test2": {
+        "source_rows": 31977,
+        "invalid_magnetic_rows": 0,
+        "rate_limited": 31657,
+        "emitted_windows": 77,
+        "low_information": 4,
+        "enrolled_informative_windows": 73,
+        "complete_source_eof_and_sha_held": 1
+      },
+      "test3": {
+        "source_rows": 38850,
+        "invalid_magnetic_rows": 0,
+        "rate_limited": 38461,
+        "emitted_windows": 94,
+        "status:low_information": 2,
+        "status:ambiguous": 4,
+        "status:no_match": 86,
+        "status:candidate": 2,
+        "complete_source_eof_and_sha_held": 1
+      }
+    },
+    "training_windows": 77,
+    "query_windows": 94,
+    "frozen_training_index": true,
+    "verification_enrollment": false,
+    "reference_accessed": false,
+    "physical_FPR": null,
+    "automaticFixAuthorized": false
+  },
+  "raw_and_private_inventory_published": false,
+  "no_numeric_reference_consumed": true,
+  "historical_BBG_header_prefix_disclosed_and_quarantined": true,
+  "physical_FPR": null,
+  "metric_reference_scoring_allowed": false,
+  "reference_runtime_authorized": false,
+  "evidence_limits": [
+    "Logical test2 prior-enrollment/test3 heldout only; no first-ever-walk/online-within-walk validation or required owner survey",
+    "Supplied-author logged calibration profile with unknown historical applicability/training independence",
+    "Two candidates are unadjudicated; candidate frequency is not false-positive rate",
+    "No numeric BBG/optical rows consumed; units/shared optical frame/timing bounds unqualified",
+    "Complete source/schema pipeline validated after two retained actual failures; no numeric threshold/window/data selection changes",
+    "Selected NumPy body identities held; OS/stdlib/DSO/dependency closure not attested",
+    "No automatic position correction or physical floor/heading claim"
+  ]
+}

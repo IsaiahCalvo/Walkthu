@@ -57,8 +57,11 @@ class FeatureProducerControls(unittest.TestCase):
         row = ['1000000001', '3', '4', '0', '1', '2', '3']
         samples, _ = parse(authored([row], lambda names: names.__setitem__(-1, 'vl53l1x_time_ns')))
         self.assertEqual(samples[0].magnitude_ut, 5)
-        with self.assertRaises(ValueError):
-            parse(authored([row], lambda names: names.__setitem__(-1, '')))
+        for change in (lambda names: names.__setitem__(-1, ''),
+                       lambda names: names.__setitem__(-1, names[-2]),
+                       lambda names: names.__setitem__(0, 'undeclared_clock_alias')):
+            with self.assertRaises(ValueError):
+                parse(authored([row], change))
 
     def test_fresh_owner_directory_accepted_nonempty_reuse_preserved_and_refused(self):
         with tempfile.TemporaryDirectory(dir='/dev/shm') as folder:
