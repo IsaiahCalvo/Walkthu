@@ -3,7 +3,7 @@ import time
 START=time.monotonic();WORK_END=START+345
 import argparse,hashlib,json,os,resource,socket,subprocess,sys,types,urllib.error,urllib.request
 from pathlib import Path
-from common import M,load_plan,pin,verify_sources,write_json,verify_layout
+from common import M,load_plan,pin,verify_sources,write_json,verify_layout,child_environment
 H=Path(__file__).resolve().parent
 
 def identity(p):
@@ -17,7 +17,7 @@ def main():
     plan=load_plan(a.plan,a.sha256);root=Path(plan['source_root']);external=Path(plan['external_root']);out=external/'worker'
     processes=[];commands=[];failure=None;after=False;cleanup=None;browser_results=None;browser_before=None;browser_after=None;head=None;tool_start=None
     # Outer owner has already created external/owner and granted fresh admission.
-    out.mkdir();tmp=external/'tmp';tmp.mkdir();cache=external/'cache';cache.mkdir();home=external/'home';home.mkdir()
+    out.mkdir();tmp=external/'tmp';tmp.mkdir();cache=external/'cache';cache.mkdir()
     owner_raw=Path(plan['owner']['path']).read_bytes()
     if hashlib.sha256(owner_raw).hexdigest()!=plan['owner']['sha256']:raise ValueError('cleanup owner binding')
     owner=types.ModuleType('browser_gauge_cleanup');owner.__file__=plan['owner']['path'];exec(compile(owner_raw,plan['owner']['path'],'exec'),owner.__dict__);owner.enable_subreaper()
@@ -40,12 +40,7 @@ def main():
         # inside this unchanged project's root; never symlink to main packages.
         if not (root/'node_modules/next/dist/bin/next').is_file():raise ValueError('owned same-byte dependency copy missing')
         # Existing released final-root dependency bodies and aliases are authenticated; no copies/install.
-        network_env={k:os.environ[k] for k in plan['inherited_public_network_variables'] if k in os.environ}
-        env={**network_env,'PATH':str(Path(plan['node']['path']).parent)+':/usr/bin:/bin','LANG':'C.UTF-8','HOME':str(home),
-            'TMPDIR':str(tmp),'TMP':str(tmp),'TEMP':str(tmp),'XDG_CACHE_HOME':str(cache),
-            'NODE_COMPILE_CACHE':str(cache/'node'),'NEXT_TELEMETRY_DISABLED':'1','CI':'1',
-            'NEXT_PUBLIC_SUPABASE_URL':'http://127.0.0.1:54321','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY':'sb_publishable_local_ui_fixture',
-            'NODE_OPTIONS':'--max-old-space-size=1536','NODE_ENV':'development'}
+        env=child_environment(plan,tmp,cache)
         with socket.socket() as s:s.bind(('127.0.0.1',3067))
         argv=[plan['node']['path'],str(root/'node_modules/next/dist/bin/next'),'dev','--port','3067','--hostname','127.0.0.1']
         with (out/'server.log').open('xb') as log:

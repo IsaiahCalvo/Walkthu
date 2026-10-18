@@ -5,7 +5,7 @@ from pathlib import Path
 def identity(path,follow=True):
  s=Path(path).stat()if follow else Path(path).lstat();return{'device':s.st_dev,'inode':s.st_ino}
 def verify_layout(plan,require_empty=False):
- assert plan['schema']=='walkthu-h10-owned-next-layout/v1'
+ assert plan['schema']=='walkthu-h10-owned-next-layout/v2'
  source=Path(plan['sourceRoot']);logical=Path(plan['logical']);physical=Path(plan['physical']);namespace=Path(plan['ownedNamespace'])
  assert all(p.is_absolute()and'..'not in p.parts for p in[source,logical,physical,namespace])
  assert logical==source/'apps/web/.next'and physical!=namespace and physical.is_relative_to(namespace)
@@ -15,6 +15,11 @@ def verify_layout(plan,require_empty=False):
  assert logical.is_symlink()and os.readlink(logical)==plan['rawLinkText']and logical.resolve(strict=True)==physical
  assert identity(logical,follow=False)==plan['linkIdentity']and identity(physical)==plan['targetIdentity']
  assert physical.is_dir()and not physical.is_symlink()
+ bridge=plan['dependencyBridge'];link=Path(bridge['path']);target=source/'node_modules'
+ assert link==namespace/'node_modules'and link.parent.resolve(strict=True)==namespace
+ assert target.resolve(strict=True)==target and target.is_dir()and not target.is_symlink()
+ assert link.is_symlink()and os.readlink(link)==bridge['raw']and bridge['raw']==str(target)and link.resolve(strict=True)==target
+ assert bridge['target']==str(target)and identity(link,False)==bridge['identity']and identity(target)==bridge['targetIdentity']
  if require_empty:assert not any(physical.iterdir()),'new owned output must be empty at admission'
  return physical
 

@@ -7,6 +7,18 @@ _LAYOUT_SPEC=importlib.util.spec_from_file_location("h10_owned_layout",Path(__fi
 def verify_layout(plan,require_empty=False):return _LAYOUT.verify_layout(plan["next_layout"],require_empty)
 def next_output_size(plan):return _LAYOUT.output_bytes(plan["next_layout"])
 
+def child_environment(plan,tmp,cache):
+    # Omit personal HOME and every undeclared service credential. Paths needed
+    # for generated browser/Node state are task-specific external output paths.
+    allowed={'HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY','http_proxy','https_proxy','all_proxy','no_proxy','SSL_CERT_FILE','SSL_CERT_DIR','NODE_EXTRA_CA_CERTS','REQUESTS_CA_BUNDLE','CURL_CA_BUNDLE'}
+    if not set(plan['inherited_public_network_variables']).issubset(allowed):raise ValueError('undeclared public network environment key')
+    network={k:os.environ[k]for k in plan['inherited_public_network_variables']if k in os.environ}
+    return {**network,'PATH':str(Path(plan['node']['path']).parent)+':/usr/bin:/bin','LANG':'C.UTF-8',
+        'TMPDIR':str(tmp),'TMP':str(tmp),'TEMP':str(tmp),'XDG_CACHE_HOME':str(cache),
+        'NODE_COMPILE_CACHE':str(Path(cache)/'node'),'NEXT_TELEMETRY_DISABLED':'1','CI':'1',
+        'NEXT_PUBLIC_SUPABASE_URL':'http://127.0.0.1:54321','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY':'sb_publishable_local_ui_fixture',
+        'NODE_OPTIONS':'--max-old-space-size=1536','NODE_ENV':'development'}
+
 def pin(path):
     p=Path(path);h=hashlib.sha256();n=0
     with p.open('rb') as f:
@@ -21,11 +33,17 @@ def load_plan(path,sha):
     if len(b)>4*M or hashlib.sha256(b).hexdigest()!=sha:raise ValueError('bounded plan SHA')
     v=json.loads(b)
     if v['schema']!='walkthu-browser-gauge-real-worker-execution/v1':raise ValueError('plan schema')
+    for field in ['canonical_config','next_layout','dependency_identity_manifest','harness_root','source_root']:assert field in v,'H10 explicit serial-root guard missing'
     return v
 
 def verify_sources(plan):
     for item in plan['source_pins']+plan['tool_pins']:verify(item)
     verify_dependencies(plan)
+    identities=plan['dependency_identity_manifest'];verify(identities)
+    for row in json.loads(Path(identities['path']).read_bytes()):
+        p=Path(row['path']);assert p.is_relative_to(Path(plan['source_root']))and not p.is_symlink()
+        actual=p.stat()
+        if any(getattr(actual,k)!=value for k,value in row['stat'].items()):raise ValueError('fresh final dependency identity drift')
     verify(plan['generated_route']);verify(plan['authored_host'])
     if Path(plan['generated_route']['path']).read_bytes()!=Path(plan['authored_host']['path']).read_bytes():raise ValueError('generated route must equal authored host bytes')
     root=Path(plan['source_root'])

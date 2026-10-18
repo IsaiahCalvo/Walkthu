@@ -1,0 +1,100 @@
+{
+  "schema": "walkthu-h10-small-controls/v1",
+  "status": "SOURCE_FROZEN_UNRUN_REQUIRES_ROOT_GO_AFTER_FAILED_PRODUCTION_LAYOUT",
+  "bounds": {
+    "ownBytes": 134217728,
+    "wholeS": 10,
+    "workS": 8,
+    "cleanupAndReceiptS": 2,
+    "cpu": 0,
+    "otherBytes": 805306368,
+    "insideMarginBytes": 1073741824,
+    "globalCeilingBytes": 16106127360,
+    "memoryBasis": "Conservative full memory.current plus own/other/inside, no reclaimed-cache assumption; sampled ownRSS+output+4MiB fixture reserve."
+  },
+  "compilePython": [
+    "common.py",
+    "worker.py",
+    "run.py",
+    "publish.py",
+    "controls-supervisor.py",
+    "layout-guard.py",
+    "serial-layout.py",
+    "controls-serial-layout.py",
+    "small-serial-environment.py",
+    "freeze.py",
+    "controls-layout.py"
+  ],
+  "commands": [
+    [
+      "/usr/bin/python3",
+      "-S",
+      "-B",
+      "controls-supervisor.py"
+    ],
+    [
+      "/usr/bin/python3",
+      "-S",
+      "-B",
+      "controls-serial-layout.py"
+    ],
+    [
+      "/usr/bin/python3",
+      "-S",
+      "-B",
+      "controls-layout.py"
+    ]
+  ],
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "expectedSha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "sourcePins": {
+    "common.py": {
+      "bytes": 6556,
+      "sha256": "4ea7a24e55b382e4028b75ce4c5ef71abc80bb5ada3cebbb08b86f5cfa6d685a"
+    },
+    "worker.py": {
+      "bytes": 9061,
+      "sha256": "a0e4486dadf98e3ca7de0955de9a5898b601f95a9413e6b55b7402f0b1167a3b"
+    },
+    "run.py": {
+      "bytes": 7563,
+      "sha256": "67e160c9049d2cbe3b4b666c655700b2202967206af879097a01f9a5524b18eb"
+    },
+    "publish.py": {
+      "bytes": 2178,
+      "sha256": "6229fad746b1d7833656525f3f962d7e1b96010e5c8ea79f5406bb39d9b10602"
+    },
+    "controls-supervisor.py": {
+      "bytes": 5761,
+      "sha256": "44136431658f1f9e26199482d7b5ed0191f6e84c0708e20c4a80ea9e158e4a08"
+    },
+    "layout-guard.py": {
+      "bytes": 2318,
+      "sha256": "ad5e2519e51ec856c4cff775af247258c65d9e11372d03e3d0936ebdcb7b2466"
+    },
+    "serial-layout.py": {
+      "bytes": 9577,
+      "sha256": "a6e0b5a3c399c0bc9088705a9eb55c7e002a7993035cb3d878ad8c365c858bb7"
+    },
+    "controls-serial-layout.py": {
+      "bytes": 5712,
+      "sha256": "79d5ce48728399d304940f5dae0d758208f5342fa32d66726e3b55dc37963832"
+    },
+    "small-serial-environment.py": {
+      "bytes": 5659,
+      "sha256": "dce8531f91e027002d9e255f5c5236f7f5de021d2e4292f864ad5a7da1bb87e5"
+    },
+    "freeze.py": {
+      "bytes": 10482,
+      "sha256": "58cd17bccfbc80fd658390cb5be78eef5587fcfc78583d7586b73340144814ff"
+    },
+    "controls-layout.py": {
+      "bytes": 3590,
+      "sha256": "3f324f2d413e6f8e781f2da11c4cd2fff4ede6439d8628c0911e673f9c595d87"
+    }
+  },
+  "authority": "Builtin11Python syntax +5 external-root/config/output/env/fresh-identity authored controls +3 isolated serial-link roundtrip/refusal controls +5 output/bridge ownership/refusal controls. Only tiny NEW authored tempGit/filesystem fixtures. No actual app-root/dependency mutation, Next/browser/Worker, native Node package-resolution or production/dev layout compatibility qualification. Prior source/receipts preserved in Git, old H9 unchanged.",
+  "output": "FRESH_EXTERNAL_DEVSHM_DIRECTORY_REQUIRED"
+}
