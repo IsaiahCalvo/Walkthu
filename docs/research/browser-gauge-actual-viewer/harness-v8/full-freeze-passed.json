@@ -1,0 +1,60 @@
+{
+  "authority": "Full body/stat source/tool/dependency freeze only; no application/Node/browser/Worker executed",
+  "chromium": {
+    "bytes": 185257184,
+    "path": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+    "realpath": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+    "sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886"
+  },
+  "elapsedS": 26.28198710200013,
+  "fullSourceToolDependencyAliasGuardsHeld": true,
+  "inputPlanSha256": "3e6724e1cc785ee492d9d353e650507efbbbc0e4ce3d49cf82518d5317610d4a",
+  "passed": true,
+  "playwrightBytes": 13793649,
+  "playwrightFiles": 598,
+  "runtimePlan": {
+    "bytes": 701963,
+    "path": "/tmp/walkthu-browser-gauge-actual-viewer-v8/docs/research/browser-gauge-actual-viewer/harness-v8/execution-plan-v9.json",
+    "realpath": "/tmp/walkthu-browser-gauge-actual-viewer-v8/docs/research/browser-gauge-actual-viewer/harness-v8/execution-plan-v9.json",
+    "sha256": "754f72f713011fe47d516371fd50d602e34017f9b90006ae272b9a58d4c2c0e8"
+  },
+  "schema": "walkthu-h8-actual-freeze/v1",
+  "sourceFiles": 1353,
+  "sourceHead": "7da899b8fde236956e40f8df10411c81788d4a15",
+  "toolFiles": 608,
+  "toolSession": 54834,
+  "toolExit": 0,
+  "toolFinalChunk": "0c4591",
+  "wholeElapsedS": 27.24255296999945,
+  "cpu": 0,
+  "samples": 151,
+  "maxGapS": 0.2954272429997218,
+  "peakOwned": 153170279,
+  "peakStrictActual": 10086973440,
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "remainingGroups": [],
+  "epochsAbsent": [
+    57395,
+    57396,
+    57408
+  ],
+  "externalOwnerReceipt": {
+    "path": "/dev/shm/walkthu-h8-full-freeze-20261018-a/receipt.json",
+    "sha256": "8616372a522df09cd40d0ef528c54bdf929e7b6048fb7cfbbfc3ee231ae7349e"
+  }
+}
