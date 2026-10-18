@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 01:02 UTC
+## Current execution checkpoint — 2026-10-18 00:59 UTC
 
 Goal ACTIVE/UNFINISHED. Qualified movement-panel fix remains integrated. A second
 actual product defect is now fixed: an 800ms live-transform synchronization queued
@@ -60,12 +60,24 @@ parser had assumed a terminal empty column. Header-only safe inspection proves
 both actual124-field headers are identical/nonempty/unique; exact header SHA
 98ff727ca38c648cd8c0d0995be1beaca2a78ef2c1dccf81460e445bf523810c.
 New minimal schema fix7f7453d2 requires124 nonempty unique fields and the SAME seven
-RM3100 names. Nine producer+two wrapper controls and a fresh bounded actual retry
-are next; no threshold/window/selection/Index change. Both failures, unknown states,
-exact source hashes and zero inventory/seal/query outcomes are retained. No BBG
-numeric reference consumption or metric/FPR result is authorized by these failures.
-Historical opaque BBG schema-prefix exposure remains explicitly quarantined;
-logical cross-recording heldout evaluation is not first-walk or physical proof.
+RM3100 names. All nine producer and two wrapper controls PASS0.64s/0.67s; the fresh
+actual retry-c then PASSED full Bash4.15s/driver3.648s,29 source/tool/NumPy-selected
+pins held before/after/final, peak28,913,664B/OOM0/all observed3entry epochs and
+2groups absent. Complete source streams contain31,977 and38,850 rows, both full
+EOF/SHA verified. Unchanged Index/config produced77 training windows/73 informative
+index entries and94 heldout queries:2 candidates,4 ambiguous,86 no-match and2 low-
+information. No verification enrollment. Receipt
+e3ba01f40c5ac200ec86da82da6bf8c45c12b4a2fb7160d39d24a5f174492ee3;
+private canonical inventory hash ec728be557b933e9d9c2e283eaca9281606d840295e791ab307e03214f607fd0;
+scoped seal38738a9431a9f6ee28094a76f35e599abba86c8fd167a4471d074b4213b2a295;
+safe proof35d86363d12873e6a57e14106c25cbdfd300ea85d0ae00d38288065a9f8e5efb.
+Source/evidence7a7b935d now integrated365a7833, no matcher/default change. Both
+actual failures, unknown states and exact source hashes remain retained. These
+outputs are provisional, not reference-adjudicated accuracy/FPR. Source-only BBG
+reference gate qualification is next; no reference runtime admitted yet. Historical
+opaque BBG schema-prefix exposure remains explicitly quarantined. Logical cross-
+recording heldout evaluation is not first-walk or physical proof. Raw inventory,
+sensor values and coordinates remain outside Git/messages.
 
 Final default verification is still REQUIRED on final product bytes. Actual seven
 final-guard controls PASS0.941s are not CLI/Next symlink-layout proof. After H8,
