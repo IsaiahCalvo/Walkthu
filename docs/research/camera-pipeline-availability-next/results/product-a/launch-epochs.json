@@ -1,0 +1,26 @@
+{
+  "observedAtMonotonic": 15075.796444541,
+  "ownerChain": [
+    {
+      "pid": 66258,
+      "startTicks": 1506941,
+      "parent": 66257,
+      "comm": "python",
+      "cpus": "2"
+    },
+    {
+      "pid": 66257,
+      "startTicks": 1506940,
+      "parent": 66254,
+      "comm": "timeout",
+      "cpus": "2"
+    },
+    {
+      "pid": 66254,
+      "startTicks": 1506935,
+      "parent": 462,
+      "comm": "bash",
+      "cpus": "2"
+    }
+  ]
+}

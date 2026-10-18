@@ -13,7 +13,75 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 01:28 UTC
+## Current execution checkpoint — 2026-10-18 01:49 UTC
+
+Goal ACTIVE/UNFINISHED. Qualified streaming-lifetime implementation is now pushed
+with exact native-clock activity input to draft PR106 remote
+6deb4e47516d3be7c026906028794baa42c7fa34, localc3aa3244398df8fb8324d4b038a2f4b1ca1ab319,
+exacttree8de704111d98e3fd01bb0fc080c8621fd6f6fff6. Expected-parent nonforce update
+independently verified draft/open/unmerged. External connected state is current.
+
+Resource policy source2693d099 /evidencec877869c:53original controls PASS19.923s;
+25browser controls PASS11.752s; one distinct real numerical endurance PASS334.510s,
+4099accepted same-map reads/4097actual successfulPnP/endpointordinal4098/48landmarks.
+Observed combined205,185,024B<256MiB,112pins pre/post held/OOM0/known groups gone;
+root independently checks receiptc55f9a79... and recorded epochs absent. Originalv1
+wrapperFAIL (wrong forecast48 vs actual53passing tests) is retained; correctedv2
+PASS. Legacy4096/8192 defaults remain; browser explicitly selects1M/2M bounded
+counts and4096successfulfix IDs without replay eviction/reset. Two actual authored
+map recoveries preserve global fix history, pending-null level, new map identity
+and raw clock/ordinal ingress history. Geometry/window/solver limits unchanged.
+This endurance uses OLD PnP, not the forthcoming numerical candidate, and does not
+prove30minutes or physical/carry accuracy. Published sourcebasec4e1063c.../tree1a64160a...
+is reachable; generator selects that exact local tree and records original blobs.
+
+Shared PhoneLabAdapter now exposes original binary64 native seconds and original
+g acceleration through activityTimeBinInput, while preserving legacy milliseconds.
+12actual adapter→unchanged20Hz candidate controls PASS7.41s, including exact.3s
+edge, mixed auxiliary ignore vs relevant acceleration failure/reset, originalbits,
+mutation isolation and null movement/floor/heading authority. Specific old source
+fails missing source_time regression as expected; RED remains exit1, separately
+qualified. All736selected source/dependency pins+alias/OOM/cleanup held, observed
+217,444,352B<384MiB. Sourcebd63f4dc/evidence057c6fbe. Fullshared types/build/default
+app verification still required. A complete existing-private-trace equivalence
+replay is being prepared; no new owner walk or raw/private values in Git/messages.
+
+Meaningful causal numerical diagnosis has ACTUALLY run: source6df89bdd/frozenplan
+ea0caa8976839cbfb5076d11ae8dbc75fa9a7e5f899a15957fa5dca23606dbd5,
+wholePASS58.714s/151,552,000B/557pinsheld/OOM0/groupsgone. Original905transactions
+and observation-only outputs deep-equal, fresh301prefix held,8authored controlsPASS.
+ONE unique known-development47match cohort initially has47/47Ransac support;
+full-inlierDLTrefit drops32/47 and rejects. Starting UNCHANGED nonlinear refinement
+from EXACTsame Ransac hypothesis/mask converges3steps and final47/47 passes existing
+full-cohort gates. Cached independent OpenCV also47/47. Freshprefix duplicates this
+cohort; never count it as an independent second sample. Zero-match inputs remain
+rejected; corresponding OpenCVerrors are UNKNOWN. No GT/phone/H9geometry claim.
+Original product PnP method change+authored controls+complete905causal replay are
+now being implemented in isolation; original-source publication must precede
+new browser derivation with numericalChanges:true/scope. This is not fallback
+acceptance or relaxed thresholds. H9 actual viewer remains two-case integration
+PASS but four armedfix windows NEGATIVE; no actual3fix/projection yet. A later
+same-scenes/window H10 is required after qualifying the numerical candidate.
+
+Final PRELIMINARY read-only donor forecast onb11/tree1a641 actuallyPASS56.756s,
+receipt3261ea7c.../terminal2a9efdd1.../forecast9e4c6242...; both storage models
+properly REFUSE materialization:TMP586,809,344B vs split778,272,768B,short191,463,424B.
+Sourcecopy40,071,168B/12,396reusable of13,919files/64,826deps; other stores fit.
+This does NOT qualify final source or run build/CLI. Root attribution finds244.8MB
+in NEW resource-policy partial failed checkout; released metadata inventory has
+4841candidate copies/~217MB. Finalagent preparing separate read-only exactGit+SHA+
+protected-original body qualification; NO deletion yet. Preserve112pins/allold/
+unique/raw/cache/build/source/license/evidence. Do not lower floors or bypass
+historical guards. After qualified NEWduplicate-only recovery, final exactsource
+forecast→materialization→unchanged default build-output-layout qualifier→unchanged
+one-worker npm run verify:lint still required. Preliminary canonicalc3aa donor
+may be held for that read-only60s audit; advance pending refs without mutating it.
+
+Phone0.5/stableQR/dedicatedlab/inbox/production unchanged. No new walk, paid route,
+mandatory survey/AI/walls, customer upload, credentials, Mac/manual install/restart,
+production merge, hosted CI dispatch or hourly reminder. AllpushedHEADs skipci.
+
+## Previous execution checkpoint — 2026-10-18 01:28 UTC
 
 Goal ACTIVE/UNFINISHED. H9 actual camera→real frontend→emitted Worker→actual
 viewer WHOLE PASS/tool0/172.611s on app2a70fb37, two independent integration

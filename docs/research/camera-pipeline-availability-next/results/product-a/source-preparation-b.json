@@ -1,0 +1,32 @@
+{
+  "sourceSha256": "5553c38f70ad8641b49f589effb3198dbcff2b5c67921e9da9af3254d7238217",
+  "elapsedSeconds": 0.5848441369998909,
+  "exitCode": 1,
+  "sourceOnly": true,
+  "numericalExecution": false,
+  "outputBytes": 547174,
+  "outputLimitBytes": 1048576,
+  "peakChildRssBytes": 41418752,
+  "cpu": [
+    2
+  ],
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/tmp/walkthu-camera-pipeline-availability/experiments/browser-bootstrap-availability-next/product-prepare.py\", line 95, in <module>\n    'sourceMapping': mapping, 'pins': [pin(path) for path in sorted(paths)],\n                                       ^^^^^^^^^\n  File \"/tmp/walkthu-camera-pipeline-availability/experiments/browser-bootstrap-availability-next/product-prepare.py\", line 19, in pin\n    body = path.read_bytes()\n           ^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py\", line 1020, in read_bytes\n    return f.read()\n           ^^^^^^^^\nMemoryError\n",
+  "success": false
+}

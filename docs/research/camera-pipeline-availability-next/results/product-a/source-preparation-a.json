@@ -1,0 +1,32 @@
+{
+  "sourceSha256": "2a4b04957b31d556dc221c124825836e99778f5ad0ddccc41b6b17f612ba15f4",
+  "elapsedSeconds": 0.11414861000048404,
+  "exitCode": 1,
+  "sourceOnly": true,
+  "numericalExecution": false,
+  "outputBytes": 3732,
+  "outputLimitBytes": 1048576,
+  "peakChildRssBytes": 10092544,
+  "cpu": [
+    2
+  ],
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/tmp/walkthu-camera-pipeline-availability/experiments/browser-bootstrap-availability-next/product-prepare.py\", line 55, in <module>\n    raise ValueError('unclosed-import:' + specifier)\nValueError: unclosed-import:([^\n",
+  "success": false
+}

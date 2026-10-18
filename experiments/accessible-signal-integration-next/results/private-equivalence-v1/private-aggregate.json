@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "input_bytes": 1759280,
+  "observed_input_sha256": "f2347fd70993b812338eb6d045ea123c38aed54ee62d7dc25e5cefd047015fc1",
+  "scope": "existing-trace-exact-source-bridge-equivalence-only",
+  "events": 6567,
+  "ignored_callbacks": 4954,
+  "accepted_acceleration_inputs": 1613,
+  "relevant_failure_resets": 0,
+  "no_new_query_callbacks": 810,
+  "emitted_queries": 803,
+  "reset_outputs": 1,
+  "completed_bin_outputs": 802,
+  "complete_windows": 763,
+  "native_bits_preserved": 1613,
+  "receipt_bits_preserved": 1613,
+  "g_vector_bits_preserved": 1613,
+  "exact_common_input_comparisons": 1613,
+  "exact_cue_comparisons": 6567,
+  "exact_post_callback_state_comparisons": 6567,
+  "action_mismatches": 0,
+  "source_or_vector_mismatches": 0,
+  "cue_mismatches": 0,
+  "authority_violations": 0,
+  "complete_window_states": {
+    "unknown": 275,
+    "locomotion_candidate": 366,
+    "stationary_candidate": 122
+  },
+  "all_cue_states": {
+    "unknown": 315,
+    "locomotion_candidate": 366,
+    "stationary_candidate": 122
+  },
+  "cue_reasons": {
+    "new_source_context": 1,
+    "insufficient_past_window": 39,
+    "ambiguous_motion": 275,
+    "periodic_dynamic_magnitude": 366,
+    "low_magnitude_variation": 122
+  },
+  "adapter_reasons": {
+    "non-sensor-event-ignored": 12,
+    "conditional-source-candidates": 6555
+  },
+  "all_query_statuses_retained": true,
+  "physical_FPR": null,
+  "walking_heading": null,
+  "position": null,
+  "floor": null,
+  "native_hardware_qualification": null,
+  "source_to_session_mapping": null,
+  "reported_dropped_events": 0,
+  "lineage_difference": {
+    "prior_manual_adapter_epoch": "identity",
+    "new_api_adapter_epoch": "one-existing-recording",
+    "source_clock_identity_or_epoch_changed": false,
+    "numerical_or_status_comparison_tolerance": 0
+  },
+  "complete_file_parsed": true,
+  "private_details_written": false,
+  "evidence_limit": "Known existing regression recording and prior source contract; not independent walking/stationarity/position truth or native hardware attestation."
+}

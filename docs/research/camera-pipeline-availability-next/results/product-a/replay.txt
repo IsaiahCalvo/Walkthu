@@ -1,0 +1,4 @@
+{"case":"nominal","transactions":601,"poses":1,"longestPoseRun":1,"prefixEqual":0}
+{"case":"prefix","transactions":301,"poses":1,"longestPoseRun":1,"prefixEqual":301}
+{"case":"empty","transactions":1,"poses":0,"longestPoseRun":0,"prefixEqual":0}
+{"case":"frozen","transactions":2,"poses":0,"longestPoseRun":0,"prefixEqual":0}

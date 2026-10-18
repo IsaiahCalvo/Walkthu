@@ -1,0 +1,10 @@
+{
+  "canonical_commit": "82a8ddf78ce39f9e24dacb43cd9d4426d7d53abc",
+  "path": "experiments/motion-private-cadence/private-audit.ts",
+  "git_blob_sha1": "d2e08fc0f7200fcd97545f78093787da59ce3f0f",
+  "body_sha256": "0416b4959679e729a4b83c75890f8143da4071d67b315b9a31205aaf36116279",
+  "bytes": 17813,
+  "bridge_lines": "104-145; CLI main is unconditional and is not imported",
+  "prior_actual_trace_observed_sha256": "f2347fd70993b812338eb6d045ea123c38aed54ee62d7dc25e5cefd047015fc1",
+  "scope": "manual reconstruction logic plus known prior regression aggregate; no independent physical ground truth"
+}

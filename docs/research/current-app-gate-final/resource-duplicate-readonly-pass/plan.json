@@ -1,0 +1,85 @@
+{
+  "schema": "walkthu-new-resource-duplicate-readonly-owner-plan/v1",
+  "phase": "READ_ONLY_NEW_RESOURCE_DUPLICATE_QUALIFICATION",
+  "runtimeAdmission": true,
+  "materializationAdmission": false,
+  "finalQualification": false,
+  "mutationAdmission": false,
+  "sourceHead": "c3aa3244398df8fb8324d4b038a2f4b1ca1ab319",
+  "sourceTree": "8de704111d98e3fd01bb0fc080c8621fd6f6fff6",
+  "canonicalRoot": "/workspace/scratch/indoor-runtime",
+  "qualificationOutput": "/dev/shm/walkthu-resource-duplicates-readonly-20261018-a",
+  "output": "/dev/shm/walkthu-resource-duplicate-readonly-owner-20261018-a",
+  "argv": [
+    "/usr/bin/python3.13",
+    "-B",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/qualify-resource-partial-checkout.py",
+    "--plan",
+    "/dev/shm/walkthu-resource-qualification-controls-20261018-a/qualification-plan.ready-unrun.json",
+    "--sha256",
+    "5b24b43651d2716561ca6acbefb2fd6846e6362f908554fa0d975774ea46d0b0"
+  ],
+  "pins": [
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/qualify-resource-partial-checkout.py",
+      "sha256": "4711c9e15728eb6806e2c82b43fc46a33de629022886c44e182874775c4e6a3a",
+      "bytes": 13235
+    },
+    {
+      "path": "/usr/bin/python3.13",
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "bytes": 6832784
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-duplicate-readonly-owner-20261018-a/owner.py",
+      "sha256": "3303a2c55984c335b3dbcae23a8782ba6b80d71abb1e99fcc6a52e98e272beb4",
+      "bytes": 7318
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-qualification-controls-20261018-a/receipt.json",
+      "sha256": "1dd44c5e469db7ff5aa0106d17841c1159fcb7ae8b31d2c6d198d1d84db3aec3",
+      "bytes": 12393
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-qualification-controls-20261018-a/plan.json",
+      "sha256": "6bc939f09eec79ceec54afcdbd1cdfe2f7500ea100858dd5ed08630d28226dd4",
+      "bytes": 1789
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-qualification-controls-20261018-a/qualification-plan.ready-unrun.json",
+      "sha256": "5b24b43651d2716561ca6acbefb2fd6846e6362f908554fa0d975774ea46d0b0",
+      "bytes": 1888
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/docs/research/streaming-resource-policy-next/partial-checkout-metadata-inventory.json",
+      "sha256": "a44d8559f530247e1dc14acdfd7f5e7bb261bbca55d4ac637fa529a73260e6b4",
+      "bytes": 1273182
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resources-endurance-freeze-v1/plan.json",
+      "sha256": "50c58f1dff5c333e84cc6ba295252a1aba3498ba0b2bee81d2a25f8906fa22ca",
+      "bytes": 54725
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/streaming-resource-policy-next/results/endurance-v1/receipt.json",
+      "sha256": "c55f9a792675e99799204cfa4eaa89d49e250d98c2a9f806045551c62c57c1e1",
+      "bytes": 13463
+    }
+  ],
+  "ownFutureBytes": 268435456,
+  "otherFutureBytes": 1073741824,
+  "insideMarginBytes": 1073741824,
+  "strictGlobalBytes": 16106127360,
+  "cpu": [
+    0
+  ],
+  "wholeSeconds": 60,
+  "internalWorkSeconds": 55,
+  "ownerCommandDeadlineSeconds": 56,
+  "outerTimeoutSeconds": 59,
+  "killSeconds": 1,
+  "outputTotalCapBytes": 33554432,
+  "candidateRoot": "/tmp/walkthu-streaming-resource-policy",
+  "candidateHead": "c877869c624dbf3f52198cc1fe5be5a8c9ec9bbd",
+  "qualificationPlanSha256": "5b24b43651d2716561ca6acbefb2fd6846e6362f908554fa0d975774ea46d0b0"
+}

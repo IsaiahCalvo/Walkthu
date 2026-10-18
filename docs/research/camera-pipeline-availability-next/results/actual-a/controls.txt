@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: clean analytic pose passes unchanged final refinement/support gates
+ok 1 - clean analytic pose passes unchanged final refinement/support gates
+  ---
+  duration_ms: 896.351252
+  type: 'test'
+  ...
+# Subtest: twelve original authored mismatches are rescored over the complete cohort
+ok 2 - twelve original authored mismatches are rescored over the complete cohort
+  ---
+  duration_ms: 478.019923
+  type: 'test'
+  ...
+# Subtest: planar and collinear maps remain rejected
+ok 3 - planar and collinear maps remain rejected
+  ---
+  duration_ms: 51.918118
+  type: 'test'
+  ...
+# Subtest: collapsed images and insufficient current match cohorts remain rejected
+ok 4 - collapsed images and insufficient current match cohorts remain rejected
+  ---
+  duration_ms: 2.374427
+  type: 'test'
+  ...
+# Subtest: unrelated full-cohort matches remain rejected
+ok 5 - unrelated full-cohort matches remain rejected
+  ---
+  duration_ms: 226.724409
+  type: 'test'
+  ...
+# Subtest: behind-camera correspondence does not become a valid positive-depth pose
+ok 6 - behind-camera correspondence does not become a valid positive-depth pose
+  ---
+  duration_ms: 1.993305
+  type: 'test'
+  ...
+# Subtest: duplicate IDs, nonfinite map points and out-of-raster points still fail contracts
+ok 7 - duplicate IDs, nonfinite map points and out-of-raster points still fail contracts
+  ---
+  duration_ms: 2.979329
+  type: 'test'
+  ...
+# Subtest: short and extended ordered candidate runs preserve exact causal prefixes
+ok 8 - short and extended ordered candidate runs preserve exact causal prefixes
+  ---
+  duration_ms: 1908.897692
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4167.939338

@@ -1,0 +1,1 @@
+{"fixedCohorts":4,"sealedCandidateExact":true,"uniqueInformativeKnownDevelopmentCohorts":1}

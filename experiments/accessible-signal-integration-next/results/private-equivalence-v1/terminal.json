@@ -1,0 +1,60 @@
+{
+  "status": "passed",
+  "known_epochs": [
+    {
+      "pid": 66342,
+      "start": "1507702",
+      "ppid": 66341,
+      "pgid": 66341,
+      "rss": 12582912
+    },
+    {
+      "pid": 66341,
+      "start": "1507702",
+      "ppid": 66338,
+      "pgid": 66341,
+      "rss": 655360
+    },
+    {
+      "pid": 66338,
+      "start": "1507694",
+      "ppid": 462,
+      "pgid": 66338,
+      "rss": 1835008
+    },
+    {
+      "pid": 66343,
+      "start": "1507840",
+      "ppid": 66342,
+      "pgid": 66343,
+      "rss": 13316096
+    },
+    {
+      "pid": 66346,
+      "start": "1507861",
+      "ppid": 66342,
+      "pgid": 66346,
+      "rss": 12320768
+    },
+    {
+      "pid": 66353,
+      "start": "1507976",
+      "ppid": 66342,
+      "pgid": 66353,
+      "rss": 23199744
+    }
+  ],
+  "known_groups": [
+    66338,
+    66341,
+    66343,
+    66346,
+    66353
+  ],
+  "matching_epochs_remaining": [],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 5.41,
+  "tool_exit_code": 0,
+  "receipt_sha256": "6cfd2c81cc625f0626bddb8987d965f23ff8db2db1bc117f982703323a93b9b1",
+  "scope": "Independent postreturn exact epoch/group absence; live scan already found no matching owner, so no independent live capture/affinity observation is claimed."
+}

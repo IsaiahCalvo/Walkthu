@@ -1,0 +1,26 @@
+{
+  "launcher_pid": 66040,
+  "outer_epochs": {
+    "66044": {
+      "parent": 66043,
+      "group": 66043,
+      "start_ticks": "1502542",
+      "rss": 13762560,
+      "state": "R"
+    },
+    "66043": {
+      "parent": 66040,
+      "group": 66043,
+      "start_ticks": "1502542",
+      "rss": 655360,
+      "state": "S"
+    },
+    "66040": {
+      "parent": 462,
+      "group": 66040,
+      "start_ticks": "1502538",
+      "rss": 1835008,
+      "state": "S"
+    }
+  }
+}

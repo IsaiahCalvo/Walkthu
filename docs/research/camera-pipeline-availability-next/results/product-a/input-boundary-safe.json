@@ -1,0 +1,47 @@
+{
+  "schema": "walkthu-fixed-public-input-boundary-count-audit/v1",
+  "journalSha256PrePost": "d05a707210c9e692593b4539492cbfcb2746fc887befa5c9a7032b26a8834ec6",
+  "rows": [
+    {
+      "readIndex": 213,
+      "inputFeatures": 51,
+      "commonWithPreviousInput": 51,
+      "localPortState": "observed",
+      "rawInputFeaturesEqualPortFeatures": true
+    },
+    {
+      "readIndex": 214,
+      "inputFeatures": 51,
+      "commonWithPreviousInput": 51,
+      "localPortState": "observed",
+      "rawInputFeaturesEqualPortFeatures": true
+    },
+    {
+      "readIndex": 215,
+      "inputFeatures": 51,
+      "commonWithPreviousInput": 51,
+      "localPortState": "observed",
+      "rawInputFeaturesEqualPortFeatures": true
+    },
+    {
+      "readIndex": 216,
+      "inputFeatures": 0,
+      "commonWithPreviousInput": 0,
+      "localPortState": "unknown",
+      "rawInputFeaturesEqualPortFeatures": true
+    },
+    {
+      "readIndex": 217,
+      "inputFeatures": 0,
+      "commonWithPreviousInput": 0,
+      "localPortState": "seeded",
+      "rawInputFeaturesEqualPortFeatures": true
+    }
+  ],
+  "decisiveBoundary": "new numerical pose is followed by genuinely empty unknown input, then empty seeded input",
+  "frontendUnknownReason": "unobserved in sealed localPort journal",
+  "geometryExecuted": false,
+  "truthRead": false,
+  "imagesRead": false,
+  "rawIdsPixelsPosesExported": false
+}

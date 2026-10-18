@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-resource-duplicate-readonly-independent-terminal/v1",
+  "receipt_sha256": "c66df547ca22aa7a8dc52d5a7b76d81806fd08fe500f8d1205ab7e1b85211f9c",
+  "receipt_status": "passed",
+  "known_epochs": {
+    "66044": {
+      "parent": 66043,
+      "group": 66043,
+      "start_ticks": "1502542",
+      "rss": 13762560,
+      "state": "R"
+    },
+    "66043": {
+      "parent": 66040,
+      "group": 66043,
+      "start_ticks": "1502542",
+      "rss": 655360,
+      "state": "S"
+    },
+    "66040": {
+      "parent": 462,
+      "group": 66040,
+      "start_ticks": "1502538",
+      "rss": 1835008,
+      "state": "S"
+    },
+    "66068": {
+      "parent": 66044,
+      "group": 66068,
+      "start_ticks": "1502591",
+      "rss": 43429888,
+      "state": "S"
+    },
+    "66071": {
+      "parent": 66068,
+      "group": 66068,
+      "start_ticks": "1502612",
+      "rss": 6733824,
+      "state": "R"
+    },
+    "66102": {
+      "parent": 66068,
+      "group": 66068,
+      "start_ticks": "1503287",
+      "rss": 6963200,
+      "state": "R"
+    }
+  },
+  "known_pid_absence": {
+    "66044": true,
+    "66043": true,
+    "66040": true,
+    "66068": true,
+    "66071": true,
+    "66102": true
+  },
+  "known_group_absence": {
+    "66040": true,
+    "66043": true,
+    "66068": true
+  },
+  "whole_bash_seconds": 8.126,
+  "tool_exit": 0,
+  "pins_held": true,
+  "oom_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "evidence_limits": [
+    "Read-only NEW duplicate input qualification; no target/original unlink or mutation admission.",
+    "Live launch chain captured by pinned owner; exact epochs/groups independently absent after whole Bash.",
+    "Source binding and descriptor/hash proof covers only successful qualified rows; all protections/skips retained.",
+    "Resource observations sampled, not quotas or global process proof."
+  ]
+}

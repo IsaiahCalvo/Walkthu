@@ -1,0 +1,108 @@
+{
+  "schema": "walkthu-public-pnp-refit-safe-comparison/v1",
+  "baselineParityTransactions": 905,
+  "independentFreshPrefixTransactions": 301,
+  "authoredControlsPassed": 8,
+  "uniqueInformativePublicCohorts": 1,
+  "duplicatePrefixCohortsAreNotIndependent": true,
+  "cohortsSha256": "aaa93f6a19e4bc5fcb8cdfb453c184e0ce8ee191cd3370943d0703f985edd976",
+  "cohortSealSha256": "8a3015e6f1b34bdc6a1b5f256573a15eea0b452990a26fe877d4c07339e75765",
+  "rows": [
+    {
+      "case": "nominal",
+      "matches": 0,
+      "originalReason": "pnp-insufficient-map-matches",
+      "originalAccepted": false,
+      "originalSupportStages": [],
+      "candidateReason": "pnp-insufficient-map-matches",
+      "candidateAccepted": false,
+      "candidateInitialHypothesisExact": true,
+      "candidateFinalInliers": null,
+      "candidateRefinementConverged": null,
+      "candidateRefinementIterations": null,
+      "referenceState": "unknown-reference-opencv-error",
+      "referenceFinalInliers": null,
+      "referenceCountAndRatioGatePass": null
+    },
+    {
+      "case": "nominal",
+      "matches": 47,
+      "originalReason": "pnp-refit-support",
+      "originalAccepted": false,
+      "originalSupportStages": [
+        {
+          "stage": "initial",
+          "count": 47,
+          "denominator": 47,
+          "hypothesisSha256": "dbb8f9fbd4f980f66f0ed1eb1d5fe15905d3580d13d155453108c9583787f687"
+        },
+        {
+          "stage": "refit",
+          "count": 32,
+          "denominator": 47,
+          "hypothesisSha256": "cee7261f881f7d9f4a056ba4b87d4857a885e195838bb7942e0731235a3f82fb"
+        }
+      ],
+      "candidateReason": "conditional-fixed-map-camera-pnp",
+      "candidateAccepted": true,
+      "candidateInitialHypothesisExact": true,
+      "candidateFinalInliers": 47,
+      "candidateRefinementConverged": true,
+      "candidateRefinementIterations": 3,
+      "referenceState": "reference-pose-returned-not-portable-acceptance",
+      "referenceFinalInliers": 47,
+      "referenceCountAndRatioGatePass": true
+    },
+    {
+      "case": "prefix",
+      "matches": 0,
+      "originalReason": "pnp-insufficient-map-matches",
+      "originalAccepted": false,
+      "originalSupportStages": [],
+      "candidateReason": "pnp-insufficient-map-matches",
+      "candidateAccepted": false,
+      "candidateInitialHypothesisExact": true,
+      "candidateFinalInliers": null,
+      "candidateRefinementConverged": null,
+      "candidateRefinementIterations": null,
+      "referenceState": "unknown-reference-opencv-error",
+      "referenceFinalInliers": null,
+      "referenceCountAndRatioGatePass": null
+    },
+    {
+      "case": "prefix",
+      "matches": 47,
+      "originalReason": "pnp-refit-support",
+      "originalAccepted": false,
+      "originalSupportStages": [
+        {
+          "stage": "initial",
+          "count": 47,
+          "denominator": 47,
+          "hypothesisSha256": "dbb8f9fbd4f980f66f0ed1eb1d5fe15905d3580d13d155453108c9583787f687"
+        },
+        {
+          "stage": "refit",
+          "count": 32,
+          "denominator": 47,
+          "hypothesisSha256": "cee7261f881f7d9f4a056ba4b87d4857a885e195838bb7942e0731235a3f82fb"
+        }
+      ],
+      "candidateReason": "conditional-fixed-map-camera-pnp",
+      "candidateAccepted": true,
+      "candidateInitialHypothesisExact": true,
+      "candidateFinalInliers": 47,
+      "candidateRefinementConverged": true,
+      "candidateRefinementIterations": 3,
+      "referenceState": "reference-pose-returned-not-portable-acceptance",
+      "referenceFinalInliers": 47,
+      "referenceCountAndRatioGatePass": true
+    }
+  ],
+  "limits": [
+    "Known development public stream; no heldout or false-positive rate claim.",
+    "Original camera gauges remain unregistered; no phone, metric accuracy, actual H9 point-pair or hardware qualification.",
+    "Candidate is an algorithm comparison, never fallback acceptance or provider authority.",
+    "OpenCV missing/empty cohorts remain UNKNOWN; no stale-pose substitute."
+  ]
+}

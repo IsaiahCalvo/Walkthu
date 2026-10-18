@@ -1,0 +1,23 @@
+{
+  "schema": "walkthu-product-safe-evidence-sha256/v1",
+  "sourceOriginalPnPSha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d",
+  "sourceProductCommit": "2c3c84245931e12be6e1c331edcc21a171050220",
+  "frozenPreparationCommit": "2e789ba08b624c749307129c862650e317e4a481",
+  "files": {
+    "source-preparation-c.json": "f4db6aede618df582e912d3c4307931d1edeb7672a31cdeb031a19d3a8aabdf9",
+    "source-preparation-b.json": "9add44f7cdf8bcc3ff894dec2965949949ddd9cadc8c9b426163b7383909f34e",
+    "source-preparation-a.json": "882db0d7f4c72ba71565e72655f63cce66ca7f3df1fd6aa51441a2bed68e5037",
+    "input-boundary-safe.json": "8b034a351ae3e032232d2c607f213f9f0fd413da528dd8e7bbdcfb7df114f4eb",
+    "outer.log": "272f4168f05a06aba28e2d9ec5c2b9b0eff2c6f3bbfc7d67cbffa42a47be332b",
+    "launch-epochs.json": "158b02e97f92afa0f9c4388c1dae72fce98125217e07ec7b597f843c859d3097",
+    "terminal-audit.json": "9788857ddf1ba02e3b8f3bbbf017edf0da95303f8e5b5acb171850fa055a17b2",
+    "frozen-plan.json": "b825c5582126819f91a3b01196af050b2c51c4097e7ba9e6b57e440d4ff6acd3",
+    "product-replay-safe.json": "908bbdeb9f2a238f8dc556433eb52d77cc23bc7716e532b4ad8db30f6f90832d",
+    "product-cohort-safe.json": "118bab11862b585b5a1fd53a8b50b8af8ec4d72eca51f0bb2b4a10e6c90d4a3a",
+    "replay.txt": "f42d877efa518049a5c6fae81efdbbad8047611381e2beb4dba2250e33657736",
+    "cohort.txt": "9a92e7bb02ebdcc092b5ed0bff3937ecdd2d5c169fb09dca4cef76159b6450ea",
+    "controls.txt": "52ff614953d85c6edcdc91acdeee61bc030ad8783e75e71ab7428759bdd92405",
+    "receipt.json": "4e7b1abf8c2a1cec025685f01609e0aab40ae5257ff6417563b8320a1170b2fb"
+  },
+  "rawFeatureCoordinatesOrPosesIncluded": false
+}

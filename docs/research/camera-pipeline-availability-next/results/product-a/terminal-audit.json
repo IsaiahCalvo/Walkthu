@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-product-independent-after-tool-audit/v1",
+  "observedAtMonotonic": 15109.263080096,
+  "actors": [
+    {
+      "pid": 66254,
+      "startTicks": 1506935,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 66257,
+      "startTicks": 1506940,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 66258,
+      "startTicks": 1506941,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 66261,
+      "startTicks": 1507001,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 66267,
+      "startTicks": 1507038,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 66282,
+      "startTicks": 1507387,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 66360,
+      "startTicks": 1508168,
+      "sameEpochRemaining": false
+    },
+    {
+      "pid": 66367,
+      "startTicks": 1508221,
+      "sameEpochRemaining": false
+    }
+  ],
+  "allOwnedEpochsAbsent": true,
+  "launchGuardianCpus": [
+    "2",
+    "2",
+    "2"
+  ],
+  "launchVariance": "none observed: taskset outside Bash/time/timeout/owner",
+  "wholeBashSeconds": 27.415,
+  "supervisorSeconds": 27.27411991400004,
+  "receiptSha256": "4e7b1abf8c2a1cec025685f01609e0aab40ae5257ff6417563b8320a1170b2fb"
+}

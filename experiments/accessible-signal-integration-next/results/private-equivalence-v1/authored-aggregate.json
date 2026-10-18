@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "authored_controls": 12,
+  "cases": [
+    "real-adapter-exact-bridge-and-null-authority",
+    "mixed-gyro-is-ignored-not-reset",
+    "receipt-jitter-does-not-retime-source",
+    "missing-native-time-stays-unknown",
+    "foreign-unit-contract-stays-unknown",
+    "platform-conflict-stays-unknown",
+    "native-rollback-resets-both-bridges",
+    "acceleration-error-withdraws-both-windows",
+    "invalid-envelope-withdraws-both-windows",
+    "detector-catches-new-source-time-corruption",
+    "detector-catches-new-g-vector-corruption",
+    "user-labels-do-not-become-activity-or-position-fixes"
+  ],
+  "private_source_read": false,
+  "walking_heading": null,
+  "position": null,
+  "floor": null,
+  "native_hardware_qualification": null
+}

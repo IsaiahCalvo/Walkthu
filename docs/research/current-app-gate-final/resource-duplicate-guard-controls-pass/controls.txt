@@ -1,0 +1,16 @@
+test_distinct_same_body_git_and_sha_qualifies (__main__.Qualification.test_distinct_same_body_git_and_sha_qualifies) ... ok
+test_executable_mode_mismatch_is_refused (__main__.Qualification.test_executable_mode_mismatch_is_refused) ... ok
+test_modified_target_with_fresh_metadata_is_not_a_duplicate (__main__.Qualification.test_modified_target_with_fresh_metadata_is_not_a_duplicate) ... ok
+test_only_exact_successful_endurance_evidence_is_accepted (__main__.Qualification.test_only_exact_successful_endurance_evidence_is_accepted) ... ok
+test_original_change_after_hash_is_refused (__main__.Qualification.test_original_change_after_hash_is_refused) ... ok
+test_path_traversal_is_refused (__main__.Qualification.test_path_traversal_is_refused) ... ok
+test_protection_union_and_raw_cache_build_license (__main__.Qualification.test_protection_union_and_raw_cache_build_license) ... ok
+test_replaced_same_body_inode_is_refused (__main__.Qualification.test_replaced_same_body_inode_is_refused) ... ok
+test_symlink_original_leaf_and_parent_are_refused (__main__.Qualification.test_symlink_original_leaf_and_parent_are_refused) ... ok
+test_target_shared_inode_is_refused (__main__.Qualification.test_target_shared_inode_is_refused) ... ok
+test_wrong_git_blob_is_refused_even_with_identical_body (__main__.Qualification.test_wrong_git_blob_is_refused_even_with_identical_body) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.121s
+
+OK

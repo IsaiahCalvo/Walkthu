@@ -1,0 +1,56 @@
+{
+  "protocol": "existing-private-phone-exact-input-equivalence-v1",
+  "enabled": true,
+  "status": "READY_UNRUN; accepted source b14a43ff, distinct CPU3 owner pending exact root GO",
+  "root": "/tmp/indoor-partial-policy",
+  "freeze_path": "/tmp/indoor-partial-policy/experiments/accessible-signal-integration-next/private-source-freeze-cpu3-v1.json",
+  "freeze_sha256": "4fc608fcd6c991eddb7cdf0289f3c8d28286012feea731bbf767cd75306d3323",
+  "forecast_other_growth_bytes": 1610612736,
+  "output_path": "/dev/shm/walkthu-accessible-private-equivalence-20261018-a",
+  "node_path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "esbuild_path": "/workspace/scratch/indoor-runtime/node_modules/@esbuild/linux-x64/bin/esbuild",
+  "entry_path": "/tmp/indoor-partial-policy/experiments/accessible-signal-integration-next/private-equivalence.ts",
+  "external_handoff_path": "/workspace/scratch/motion-private-cadence-external/authorized-input.json",
+  "external_handoff_sha256": "3b77c23ee0910bb3575724a09c910936de4f3aeb6178e76900a02f55ff2fe6a2",
+  "private_input_sha256": "f2347fd70993b812338eb6d045ea123c38aed54ee62d7dc25e5cefd047015fc1",
+  "private_input_bytes": 1759280,
+  "expected_complete_events": 6567,
+  "expected_accepted_acceleration": 1613,
+  "prior_known_regression": {
+    "complete_windows": 763,
+    "periodic_dynamic_candidates": 366,
+    "low_variation_candidates": 122,
+    "ambiguous_unknown": 275,
+    "reset_outputs": 1
+  },
+  "authored_controls_before_private": 12,
+  "complete_file_required": true,
+  "numeric_tolerance": 0,
+  "lineage_difference": {
+    "prior_manual_adapter_epoch": "identity",
+    "new_api_adapter_epoch": "one-existing-recording",
+    "comparison_only": "validate both lineage values; compare every other input/provenance field and all numerical/status/reset output exactly",
+    "raw_clock_identity_epoch_or_values_changed": false
+  },
+  "resource": {
+    "cpu_affinity": [
+      3
+    ],
+    "combined_owned_RSS_bytes": 134217728,
+    "owner_soft_AS_bytes": 100663296,
+    "node_heap_MiB": 64,
+    "node_virtual_memory": "V8 address cage unbounded; combined RSS is measured",
+    "whole_seconds": 30,
+    "work_seconds": 20,
+    "output_cap_bytes": 4194304,
+    "inside_reserve_bytes": 1073741824,
+    "strict_ceiling_bytes": 16106127360
+  },
+  "output_scope": "safe aggregate proof only; no raw source/body/path/time/vector/coordinate values or test failure values",
+  "no_new_trace_download_or_upload": true,
+  "physical_FPR": null,
+  "hardware_or_position_or_heading_or_floor_qualification": false,
+  "execution_owner_path": "/tmp/indoor-partial-policy/experiments/accessible-signal-integration-next/private-run-cpu3.py",
+  "execution_owner_sha256": "833950d9b23c690dee1b8dfd4be8a8f1cae740fc91e70036ebc582a79399d4b6",
+  "source_head_at_preparation": "b14a43ff"
+}
