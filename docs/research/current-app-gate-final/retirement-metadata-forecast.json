@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-input-retirement-metadata-forecast/v1",
+  "status": "METADATA_ONLY_NOT_RETIREMENT",
+  "manifestRows": 78196,
+  "manifestLogicalBytes": 1927281517,
+  "protectedRows": 2216,
+  "protectedLogicalBytes": 27835761,
+  "decisionsConservativeBytes": 53321142,
+  "journalMaximumBytes": 31967604,
+  "sealReserveBytes": 1048576,
+  "receiptReserveBytes": 4194304,
+  "totalFutureOutputBytes": 90531626,
+  "outputLimitBytes": 134217728,
+  "elapsedSeconds": 8.506012204999934,
+  "pythonPeakRssBytes": 10559488,
+  "limits": [
+    "Only the existing streamed manifest metadata was read; no source/dependency body read, executable helper run, deletion or resource lease change.",
+    "Decision rows include64extra bytes each for longer skip reasons;1MiB seal and4MiB receipt reserves. Eligibility remains unknown until terminal guards and actual individual revalidation."
+  ]
+}

@@ -1,0 +1,259 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+/dev/shm/walkthu-current-app-full-source-v1/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs
+  3:55  warning  'mul' is defined but never used  @typescript-eslint/no-unused-vars
+
+/dev/shm/walkthu-current-app-full-source-v1/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs
+  283:10  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  295:9   warning  'img' is assigned a value but never used                               @typescript-eslint/no-unused-vars
+  295:25  warning  'w' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+  295:39  warning  'h' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+
+✖ 5 problems (0 errors, 5 warnings)
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /dev/shm/walkthu-current-app-full-source-v1/packages/shared
+
+
+ Test Files  30 passed (30)
+      Tests  679 passed (679)
+   Start at  23:34:45
+   Duration  29.04s (transform 3.67s, setup 0ms, import 6.81s, tests 4.60s, environment 14ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /dev/shm/walkthu-current-app-full-source-v1/apps/web
+
+
+ Test Files  306 passed (306)
+      Tests  2355 passed (2355)
+   Start at  23:35:15
+   Duration  1072.46s (transform 24.82s, setup 7.58s, import 119.35s, tests 590.72s, environment 242.77s)
+
+
+> @walkthrough/mobile@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /dev/shm/walkthu-current-app-full-source-v1/apps/mobile
+
+
+ Test Files  45 passed (45)
+      Tests  577 passed (577)
+   Start at  23:53:10
+   Duration  87.71s (transform 8.81s, setup 0ms, import 18.77s, tests 22.35s, environment 29.72s)
+
+
+> @walkthrough/web@0.1.0 test:bundle-audit
+> node --test ./scripts/audit-client-bundles.test.mjs ./scripts/client-runtime-probe.test.mjs
+
+TAP version 13
+# Subtest: classifies route entries separately from manifest-declared loadable chunks
+ok 1 - classifies route entries separately from manifest-declared loadable chunks
+  ---
+  duration_ms: 35.3277
+  type: 'test'
+  ...
+# Subtest: reports raw/gzip sizes and only blocks heavy markers in route entries
+ok 2 - reports raw/gzip sizes and only blocks heavy markers in route entries
+  ---
+  duration_ms: 41.20738
+  type: 'test'
+  ...
+# Subtest: reports compiler-only loadable entries without sizing them as transferred JS
+ok 3 - reports compiler-only loadable entries without sizing them as transferred JS
+  ---
+  duration_ms: 11.118021
+  type: 'test'
+  ...
+# Subtest: loads the route-specific RSC manifest without treating every client module as initial
+ok 4 - loads the route-specific RSC manifest without treating every client module as initial
+  ---
+  duration_ms: 13.073344
+  type: 'test'
+  ...
+# Subtest: subtracts uncovered nested ranges from executed coverage
+ok 5 - subtracts uncovered nested ranges from executed coverage
+  ---
+  duration_ms: 1.390116
+  type: 'test'
+  ...
+# Subtest: separates navigation scripts from later interaction requests
+ok 6 - separates navigation scripts from later interaction requests
+  ---
+  duration_ms: 3.5909
+  type: 'test'
+  ...
+# Subtest: reports worker transfers missing from the page-target event stream
+ok 7 - reports worker transfers missing from the page-target event stream
+  ---
+  duration_ms: 1.849001
+  type: 'test'
+  ...
+# Subtest: marks audited request failures as incomplete totals
+ok 8 - marks audited request failures as incomplete totals
+  ---
+  duration_ms: 0.390518
+  type: 'test'
+  ...
+# Subtest: drains pre-existing events before capturing a route
+ok 9 - drains pre-existing events before capturing a route
+  ---
+  duration_ms: 0.295054
+  type: 'test'
+  ...
+# Subtest: retains truncation reported by any event page
+ok 10 - retains truncation reported by any event page
+  ---
+  duration_ms: 0.255886
+  type: 'test'
+  ...
+# Subtest: surfaces and rejects missing decoded script sources
+ok 11 - surfaces and rejects missing decoded script sources
+  ---
+  duration_ms: 1.779799
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 308.64943
+
+> walkthrough@0.1.0 typecheck
+> npm run typecheck -w @walkthrough/shared && npm run typecheck -w @walkthrough/web && npm run typecheck -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @walkthrough/mobile@0.1.0 typecheck
+> tsc --noEmit
+
+
+> walkthrough@0.1.0 build
+> npm run build -w @walkthrough/shared && npm run build -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @walkthrough/web@0.1.0 build
+> next build
+
+⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+▲ Next.js 16.2.10 (Turbopack)
+- Experiments (use with caution):
+  · serverActions
+  · staleTimes
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 43s
+  Running TypeScript ...
+  Finished TypeScript in 62s ...
+  Collecting page data using 4 workers ...
+  Generating static pages using 4 workers (0/18) ...
+  Generating static pages using 4 workers (4/18) 
+  Generating static pages using 4 workers (8/18) 
+  Generating static pages using 4 workers (13/18) 
+✓ Generating static pages using 4 workers (18/18) in 728ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/billing/checkout
+├ ƒ /api/billing/portal
+├ ƒ /api/dev/embedpdf-sample/file
+├ ƒ /api/dev/save-logs
+├ ƒ /api/floor-assets/[assetId]/file
+├ ƒ /api/floor-assets/[assetId]/preview
+├ ƒ /api/internal/audio-cleanup
+├ ƒ /api/shared/[token]/asset
+├ ƒ /api/stripe/webhook
+├ ƒ /api/walkthroughs/[id]/ai-jobs
+├ ƒ /api/walkthroughs/[id]/annotations
+├ ƒ /api/walkthroughs/[id]/asset-urls
+├ ƒ /api/walkthroughs/[id]/details
+├ ƒ /api/walkthroughs/[id]/first-page-preview
+├ ƒ /api/walkthroughs/[id]/recordings/[recordingId]
+├ ƒ /api/walkthroughs/[id]/recordings/[recordingId]/authorize-upload
+├ ƒ /api/walkthroughs/[id]/recordings/[recordingId]/finalize-upload
+├ ƒ /api/walkthroughs/[id]/recordings/[recordingId]/transcript-context
+├ ƒ /api/walkthroughs/[id]/transcripts/[transcriptId]/text
+├ ƒ /api/walkthroughs/home
+├ ƒ /api/workspace
+├ ○ /apple-icon.png
+├ ƒ /auth
+├ ƒ /dev/embedpdf-tabs/asset/[assetId]
+├ ƒ /dev/embedpdf/[id]
+├ ƒ /dev/embedpdf/asset/[assetId]
+├ ƒ /dev/embedpdf/sample
+├ ƒ /dev/indoor-page-links
+├ ƒ /dev/indoor-page-links/host
+├ ƒ /dev/marquee-selection
+├ ƒ /dev/originalpdf/asset/[assetId]
+├ ○ /icon.svg
+├ ƒ /invites/[token]
+├ ○ /manifest.webmanifest
+├ ƒ /shared/[token]
+└ ƒ /walkthroughs/[id]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+> @walkthrough/web@0.1.0 audit:client-bundles
+> node ./scripts/audit-client-bundles.mjs
+
+┌─────────┬──────────────────────┬─────────────┬─────────────┬──────────────┬────────────────┬─────────────────┬───────────────────┬──────────────┐
+│ (index) │ route                │ entryChunks │ entryRawKiB │ entryGzipKiB │ loadableChunks │ loadableGzipKiB │ unemittedLoadable │ entryMarkers │
+├─────────┼──────────────────────┼─────────────┼─────────────┼──────────────┼────────────────┼─────────────────┼───────────────────┼──────────────┤
+│ 0       │ 'home'               │ 12          │ 648         │ 187          │ 4              │ 41              │ 0                 │ 'none'       │
+│ 1       │ 'auth'               │ 10          │ 522         │ 151          │ 1              │ 10              │ 0                 │ 'none'       │
+│ 2       │ 'public-share'       │ 10          │ 517         │ 149          │ 7              │ 313             │ 0                 │ 'none'       │
+│ 3       │ 'first-viewer-shell' │ 10          │ 523         │ 152          │ 1              │ 10              │ 0                 │ 'none'       │
+└─────────┴──────────────────────┴─────────────┴─────────────┴──────────────┴────────────────┴─────────────────┴───────────────────┴──────────────┘

@@ -1,0 +1,9 @@
+{
+  "summary.json": "20c27fe48ec3fb1b318d00baa22ca8f698e7373e693ecccd6972dace4c15a368",
+  "core-receipt.json": "09684853d10a4800061049828ff6284693a9a7b7bf7c219a5da58bf8e6aefbb3",
+  "actual-npm.log": "154ca580d219315b49753ef97b0f160ef4b9ad9d9a341053d6032da9b8d6d8b3",
+  "actual-plan.json": "9fa1b91a8ec4ae0ff55b1610af068ab323b1526033f8cfe6e0c5892de4162b6b",
+  "independent-whole-terminal.json": "8b37693f61495e3b6635871fb16f30469496cce5eb76599ecee51362c4651d3e",
+  "independent-caller-epochs.json": "4a5c8339cfeed67ae6adc5de6bc000a00d506dbc4e44e9c41f613a1899f45622",
+  "outer-receipt.json": "5081b12aef52076b13406dc630c6815b7c3b153b7fee265035380ef6fd061119"
+}
