@@ -1,0 +1,125 @@
+{
+  "schema": "walkthu-h9-small-controls/v1",
+  "status": "SOURCE_FROZEN_UNRUN_REQUIRES_ROOT_GO",
+  "ownBytes": 134217728,
+  "workS": 15,
+  "wholeS": 25,
+  "cpu": 0,
+  "otherBytes": 805306368,
+  "insideMarginBytes": 1073741824,
+  "strictCeilingBytes": 16106127360,
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "expected_sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "commands": [
+    [
+      "NODE",
+      "--check",
+      "classification.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "controls.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "safe-aggregate.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "scenario.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "camera-input.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "point-readiness.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "controls-h8.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "controls-h9.cjs"
+    ],
+    [
+      "NODE",
+      "controls.cjs"
+    ],
+    [
+      "NODE",
+      "controls-h8.cjs"
+    ],
+    [
+      "NODE",
+      "controls-h9.cjs"
+    ],
+    [
+      "/usr/bin/python3",
+      "-S",
+      "-B",
+      "controls-donor.py"
+    ]
+  ],
+  "frozenSources": {
+    "classification.cjs": {
+      "bytes": 5796,
+      "sha256": "85f1286a2b2894a10642b860df0ed68e29fed795ca35da9cdc9435d9984f2769"
+    },
+    "controls.cjs": {
+      "bytes": 6533,
+      "sha256": "b566710847e436bb96331ea676f008e23f27c6438014914e1760be5c289a411e"
+    },
+    "safe-aggregate.cjs": {
+      "bytes": 7326,
+      "sha256": "eb3ccc81e62af0baccefe2e159f1d16b785a8a9a69bce19418675e1772253854"
+    },
+    "scenario.cjs": {
+      "bytes": 25890,
+      "sha256": "0031759ef093ac6071e0e7724c2311c610b48786863163dbb2cf37d713f9a279"
+    },
+    "camera-input.cjs": {
+      "bytes": 13065,
+      "sha256": "93b0c39acae37a92899bd7f0485287366b289d4e7636f3eb3e83b2ed4affd205"
+    },
+    "point-readiness.cjs": {
+      "bytes": 3196,
+      "sha256": "486086fdfaded84591160c02f5c71b6b38aed926530e2aec3ec4ce856df8b1d0"
+    },
+    "controls-h8.cjs": {
+      "bytes": 1721,
+      "sha256": "ecbf17dfb6df84c11f84c44f542f01d7419e9ae711c0e27216527893baa2d553"
+    },
+    "controls-h9.cjs": {
+      "bytes": 4533,
+      "sha256": "9bd74da5d374b01eb01e20fb1e52359fc598fb6917b07f8ec1437237b8fedfac"
+    },
+    "small-controls.py": {
+      "bytes": 6513,
+      "sha256": "fd8ee7290a37f4b2f83a94057863d30e4f392dd929ebd2d1996b5f620b8b8657"
+    },
+    "source-donor.py": {
+      "bytes": 4373,
+      "sha256": "2647495ff50792a87c58cce68a11302714b010b347b72bce0d5e5deaed7e876b"
+    },
+    "controls-donor.py": {
+      "bytes": 3191,
+      "sha256": "72afbacbd075805de6850783b6762f82a59bd4a32a157fc19939b8d5f8e1ccb8"
+    }
+  },
+  "limits": "Builtincompile3Python then8CJSsyntax+4priorclassifier/2pointer-context/3mapgroups plus4authoredtemp donor controls. No actual body forecast/main donor read/source population/browser/Next. New temp source fixtures only; no customer data. No physics/source/receipt policy changes.",
+  "admissionReason": "Root conditional GO: optional numerical512MiB plus root/source remainder covered by other768MiB; no browser or real donor I/O.",
+  "tmpFreeFloorBytes": 838860800,
+  "engineeringChange": "Legacy928MiB small-runner admission refused before output/commands, tool82860c. Root prospectively authorized800MiB postprep model (512live+256Next+32margin). Small-control TMP floor800 uses same stricter-than-live guard; no app/quality changes."
+}

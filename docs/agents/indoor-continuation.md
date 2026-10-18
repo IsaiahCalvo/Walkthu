@@ -13,7 +13,66 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 01:23 UTC
+## Current execution checkpoint — 2026-10-18 01:28 UTC
+
+Goal ACTIVE/UNFINISHED. H9 actual camera→real frontend→emitted Worker→actual
+viewer WHOLE PASS/tool0/172.611s on app2a70fb37, two independent integration
+cases PASS. Map loss now genuinely starts a new software map and later pixels
+are consumed again. Navigation/link/physical-state/lifecycle controls pass.
+Numerical outcome remains NEGATIVE: four actual armed confirmation intervals
+had ZERO eligible current replies, no dispatched fix request, no3fix registration
+or future projection. Continuous fixA's three phase-level confirmables all precede
+its arm window, latest1219.7ms earlier. Relative-only arm audit preserves actual
+3000.3/3015.0/3012.0/3267.9ms intervals and scheduling overshoot; no stale click
+or listener ordering race explains this run. Later map bootstrap mostly reports
+rotation-explains-motion. Authored geometry controls are not availability proof.
+
+H9 safe owner841efa4b integrated after98f54f47, runtimeplan
+06d8cd57f886501cf408c7fcc62c7b77a9c34d975ab4c391ac2a4c2f01db9a8c.
+Worker9e7d68a2b62224d5df70e8239a05c7ef08d388261b708ec3aec65814a09e3b6e;
+browser44bc2872a11aea2c2fd683e424204d23339cc39ef63d7553fa0646ea0e4aa41c.
+Intermediate owner5715181944c37bd86d8ae123c283c4332b816a68033b586f4bbfb5ad7e6eb615
+explicitly says tail-pending; exact final tool JSON separately seals wholePASS,
+inner0/publisher0/final-owned[]. Root independently finds61188/1321732 and
+61191/1321746 absent, inner receipt hash held. All source/tool/dependency/alias
+postguards held/OOM0;260samples/maxgap7.661s is best effort, not continuous proof.
+Peakowned3,529,702,412B/strict13,125,857,280B; Next105,844,065B<256MiB,
+external13,229,024B. Unique outputs/raw frames/traces preserved externally.
+New H9 immutable source/dependency donor bodies released, historical manifests
+unchanged; future expected hardlink ctime/nlink must be freshly recorded.
+
+Current product2a70 includes lost-map recovery be43d4d9 (22real-kernel controls
+PASS9.173102s; exact original RED remains FAILED), navigation timer cancellation
+and25 qualified movement rejection-boundary tests. None claims phone accuracy.
+Read source/runtime hashes and exact original failures in prior checkpoints.
+Published remote currentlycf41040a8dc4c10aea3f914a2c10d77438e45ac5;
+external connected-publication state is authoritative, local/remote SHAs differ.
+Linear KAL-511 comment810e8754-1fd8-4075-aaa2-dbbf36e1d58c records meaningful results.
+
+Active disjoint lanes: camera_pipeline_qualification owns NEW availability-next
+source/evidence and investigates the first decisive H9 bootstrap gate, without
+retuning scenes/windows/geometry. carry_heading_audit now implements immutable
+streaming resource policy (designb1e7a174 integrated): legacy defaults unchanged,
+browser explicit longer count profile, bounded lifetime fix IDs, all lineage/
+source-clock/geometry rules preserved. Source publication precedes derivation;
+generator must use an exact local tree plus reachable published source commit,
+never pretend a mapped local SHA exists on remote. Original and generated controls
+and real >4096PnP endurance need separate bounded admission. No30min claim.
+Final gate donor/catalog preparation is source-only until final product freeze:
+actual read-only forecast→materialization→unchanged default build layout qualifier
+→unchanged one-worker npm run verify:lint. Existing7/8/9 controls do not replace
+those still-unrun stages. When a lane blocks, advance independent implementation.
+
+Magnetic reference clock/tracking parse PASS:77training/94query windows reported
+covered, but relay can log cached poses/tracking bits at fresh receive timestamps.
+Historical frame/exposure/clock/options remain unqualified; no numerical optical
+values converted, physicalFPR null and automatic magnetic fixes disabled. Exact
+source references and actionable missing artifacts are saved through43e28281.
+Phone0.5/stableQR/dedicatedlab/inbox/production unchanged. No new owner walk,
+paid service/build/research/AI, required survey/walls, customer upload, credentials,
+Mac/manual installation/restart, production merge or hourly reminder.
+
+## Previous execution checkpoint — 2026-10-18 01:23 UTC
 
 Goal ACTIVE/UNFINISHED. Actual causal camera-map recovery is IMPLEMENTED and
 qualified in canonical2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a. Source ownerbe43d4d9,

@@ -1,0 +1,212 @@
+{
+  "schema": "walkthu-h9-actual-camera-passed/v1",
+  "applicationCommit": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+  "runtimeSha256": "d072b137d8baf711fe6ff8147dbce4a20dc312fcc58af0a9de69a869f7926c55",
+  "runtimePlanSha256": "06d8cd57f886501cf408c7fcc62c7b77a9c34d975ab4c391ac2a4c2f01db9a8c",
+  "wholeIntegrationPassed": true,
+  "plannedCases": 2,
+  "startedCases": 2,
+  "cases": [
+    {
+      "name": "endpoint-held-control",
+      "state": "passed",
+      "threeFixesCaptured": false,
+      "mapIdentityKnown": false,
+      "sameSoftwareMap": false,
+      "registrationAccepted": false,
+      "registrationOutcome": "not-enough-current-fixes",
+      "projectionExercised": false,
+      "availability": "NEGATIVE: three genuine current Worker-owned fixes unavailable; integration PASS must not become numerical PASS",
+      "requestedStageWindowsHonored": null,
+      "crossedStageWindowCount": null,
+      "controlLatencyMs": [
+        81.0452409999998,
+        106.25097400000232
+      ],
+      "levelReset": true,
+      "pauseTerminated": 1,
+      "sourceLossTerminated": 4,
+      "disabledRetired": 6,
+      "readonlyRetired": 7,
+      "contextClosed": true,
+      "mainTickWindow": {
+        "samples": 378,
+        "maxGapMs": 518,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "sourcePreservedAcrossBrowseLink": true,
+      "unexpectedBrowserErrors": {
+        "errors": 0,
+        "consoleErrors": 0,
+        "warnings": 0,
+        "blocked": 0,
+        "assetObservationFailures": 0
+      },
+      "allNineFullNoticesInEmittedScripts": true,
+      "authoredTrace": {
+        "path": "/dev/shm/walkthu-h9-browser-runtime/attempt-065b7fec-b480-4872-a2c8-eb76a87e7f41/worker/browser/endpoint-held-control-camera-worker.json",
+        "bytes": 2583712,
+        "sha256": "965ec4448bc76b417f1b4ce41df0e82877d1759ddc65512a18a6734aa818a417"
+      },
+      "fixAttempts": [
+        {
+          "index": 1,
+          "requestedStage": null,
+          "actualDispatchStage": null,
+          "dispatched": false,
+          "dispatchReason": "no-genuine-current-worker-pose-within3s",
+          "actualConfirmRequestSeen": false,
+          "actualReplySeen": false,
+          "replyAnchorCount": null
+        }
+      ]
+    },
+    {
+      "name": "continuous-motion-real-viewer",
+      "state": "passed",
+      "threeFixesCaptured": false,
+      "mapIdentityKnown": false,
+      "sameSoftwareMap": false,
+      "registrationAccepted": false,
+      "registrationOutcome": "not-enough-current-fixes",
+      "projectionExercised": false,
+      "availability": "NEGATIVE: three genuine current Worker-owned fixes unavailable; integration PASS must not become numerical PASS",
+      "requestedStageWindowsHonored": false,
+      "crossedStageWindowCount": 0,
+      "controlLatencyMs": [
+        161.49983800000336,
+        129.43066399999952
+      ],
+      "levelReset": true,
+      "pauseTerminated": 1,
+      "sourceLossTerminated": 4,
+      "disabledRetired": 6,
+      "readonlyRetired": 7,
+      "contextClosed": true,
+      "mainTickWindow": {
+        "samples": 637,
+        "maxGapMs": 815.8999999985099,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "sourcePreservedAcrossBrowseLink": true,
+      "unexpectedBrowserErrors": {
+        "errors": 0,
+        "consoleErrors": 0,
+        "warnings": 0,
+        "blocked": 0,
+        "assetObservationFailures": 0
+      },
+      "allNineFullNoticesInEmittedScripts": true,
+      "authoredTrace": {
+        "path": "/dev/shm/walkthu-h9-browser-runtime/attempt-065b7fec-b480-4872-a2c8-eb76a87e7f41/worker/browser/continuous-motion-real-viewer-camera-worker.json",
+        "bytes": 4679499,
+        "sha256": "5446b26ca867479681273d0eaec949508aea73b3264c15f604855bfd8a19fc29"
+      },
+      "fixAttempts": [
+        {
+          "index": 1,
+          "requestedStage": "fix-A",
+          "actualDispatchStage": null,
+          "dispatched": false,
+          "dispatchReason": "no-genuine-current-worker-pose-within3s",
+          "actualConfirmRequestSeen": false,
+          "actualReplySeen": false,
+          "replyAnchorCount": null
+        },
+        {
+          "index": 2,
+          "requestedStage": "fix-B",
+          "actualDispatchStage": null,
+          "dispatched": false,
+          "dispatchReason": "no-genuine-current-worker-pose-within3s",
+          "actualConfirmRequestSeen": false,
+          "actualReplySeen": false,
+          "replyAnchorCount": null
+        },
+        {
+          "index": 3,
+          "requestedStage": "fix-C",
+          "actualDispatchStage": null,
+          "dispatched": false,
+          "dispatchReason": "no-genuine-current-worker-pose-within3s",
+          "actualConfirmRequestSeen": false,
+          "actualReplySeen": false,
+          "replyAnchorCount": null
+        }
+      ]
+    }
+  ],
+  "sourceToolDependencyAliasPostguardsHeld": true,
+  "actualWorkS": 158.11189764700066,
+  "wholeElapsedLowerBoundS": 172.61094461799985,
+  "sampledResource": {
+    "samples": 260,
+    "maxGapS": 7.661004565999974,
+    "peakStrictActualBytes": 13125857280,
+    "peakOwnedBytes": 3529702412,
+    "peakNextBytes": 105844065,
+    "peakExternalBytes": 13229024,
+    "oomChanges": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "cleanup": {
+    "initial": [
+      {
+        "group": 61232,
+        "pid": 61232,
+        "ppid": 61191,
+        "start": "1323137",
+        "state": "S"
+      },
+      {
+        "group": 61232,
+        "pid": 61244,
+        "ppid": 61232,
+        "start": "1323177",
+        "state": "S"
+      },
+      {
+        "group": 61232,
+        "pid": 61264,
+        "ppid": 61244,
+        "start": "1324485",
+        "state": "S"
+      },
+      {
+        "group": 61232,
+        "pid": 61275,
+        "ppid": 61244,
+        "start": "1324576",
+        "state": "S"
+      }
+    ],
+    "remaining": []
+  },
+  "remainingOwned": [],
+  "knownParentEpochsAbsent": [
+    61188,
+    61191
+  ],
+  "cpuAffinity": "Small owner explicitly pinned to[2,3,4] before executing supervisor; initial live outer/Worker observations both[2,3,4]. No physical performance claim.",
+  "evidence": [
+    {
+      "path": "/dev/shm/walkthu-h9-browser-runtime/attempt-065b7fec-b480-4872-a2c8-eb76a87e7f41/worker/receipt.json",
+      "bytes": 4437,
+      "sha256": "9e7d68a2b62224d5df70e8239a05c7ef08d388261b708ec3aec65814a09e3b6e"
+    },
+    {
+      "path": "/dev/shm/walkthu-h9-browser-runtime/attempt-065b7fec-b480-4872-a2c8-eb76a87e7f41/owner/receipt.json",
+      "bytes": 959780,
+      "sha256": "5715181944c37bd86d8ae123c283c4332b816a68033b586f4bbfb5ad7e6eb615"
+    },
+    {
+      "path": "/dev/shm/walkthu-h9-browser-runtime/attempt-065b7fec-b480-4872-a2c8-eb76a87e7f41/worker/browser/results.json",
+      "bytes": 299506,
+      "sha256": "44bc2872a11aea2c2fd683e424204d23339cc39ef63d7553fa0646ea0e4aa41c"
+    }
+  ],
+  "limits": "Two actual authored Canvas camera\u2192real frontend/controller/emitted dedicated Worker\u2192unchanged viewer integration cases PASS. Automatic software-map restart and subsequent admitted input consumption observed. No three same-map fixes/accepted registration/projection: numerical NEGATIVE. No hardware/phone/metric accuracy or human-response qualification. Resource samples best effort, maxgap7.661s, not continuous hard limits. Root-authorized Next outputcap256MiB is stricter than prior384; no physics/source/receipt/window changes. Raw traces/clocks/coordinates remain external."
+}

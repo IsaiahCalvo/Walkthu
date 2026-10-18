@@ -1,0 +1,161 @@
+{
+  "passed": true,
+  "failure": null,
+  "elapsed": 1.698704620999706,
+  "samples": 20,
+  "maxGapS": 0.18059422700025607,
+  "peakOwned": 51478528,
+  "peakActual": 10127740928,
+  "remainingGroups": [],
+  "oomEventsBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "oomEventsAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "schema": "walkthu-h9-small-controls-passed/v1",
+  "toolSession": 41313,
+  "toolExit": 0,
+  "toolFinalChunk": "f7291c",
+  "planSha256": "1ebfeb7bd4bbff491c55f9a564f8d37271f51aa47809f704944caac8faaa5608",
+  "sourceCommit": "c4688efd",
+  "sourceToolPinsHeld": true,
+  "commands": [
+    {
+      "builtin": "compile-only-no-import-or-main",
+      "source": "small-controls.py",
+      "elapsed": 0.005311046001224895
+    },
+    {
+      "builtin": "compile-only-no-import-or-main",
+      "source": "source-donor.py",
+      "elapsed": 0.0022713360012858175
+    },
+    {
+      "builtin": "compile-only-no-import-or-main",
+      "source": "controls-donor.py",
+      "elapsed": 0.0009566090011503547
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--check",
+        "classification.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.14791788899856328
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--check",
+        "controls.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.0759862710001471
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--check",
+        "safe-aggregate.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08803213400096865
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--check",
+        "scenario.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.17329513799995766
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--check",
+        "camera-input.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08914911399915582
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--check",
+        "point-readiness.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08763563899992732
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--check",
+        "controls-h8.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08178883599975961
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--check",
+        "controls-h9.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08308602699980838
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "controls.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.07950926400008029
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "controls-h8.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08750479999980598
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "controls-h9.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08359760900020774
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-S",
+        "-B",
+        "controls-donor.py"
+      ],
+      "exit": 0,
+      "elapsed": 0.18042645300010918
+    }
+  ],
+  "receipt": {
+    "path": "/dev/shm/walkthu-h9-small-controls-20261018-b/receipt.json",
+    "sha256": "0ea8b0f12f0506bbf1e1b9fddcf3b595082e3e2b4d3c43e7f7d6666d564f1755"
+  },
+  "limits": "Syntax/authored classification+source-donor fixtures only. No real donor hash inventory/population/Next/browser/numerical availability. Initial legacy-floor refusal retained. Runtime epochs completed before first followup scan; no live owner epoch captured."
+}

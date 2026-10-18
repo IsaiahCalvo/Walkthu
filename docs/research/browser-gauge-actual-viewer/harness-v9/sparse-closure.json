@@ -1,0 +1,76 @@
+{
+  "schema": "walkthu-h9-reviewed-sparse-closure/v1",
+  "reviewedCommit": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+  "closureReviewed": true,
+  "scope": "Authored actual-viewer Next dev browser qualification only, never full npm verification",
+  "paths": [
+    "AGENTS.md",
+    ".gitattributes",
+    ".gitignore",
+    "package.json",
+    "package-lock.json",
+    "apps/web",
+    "packages/shared",
+    "experiments/visual-features",
+    "experiments/ordinal-monocular-vo/vendor",
+    "experiments/native-auxiliary-adapter",
+    "apps/mobile/modules/walkthu-native-basalt/witness-v2",
+    "docs/research/browser-gauge-actual-viewer/host.tsx",
+    "apps/mobile/tsconfig.json",
+    "apps/mobile/package.json",
+    "apps/mobile/modules/walkthu-native-basalt/tsconfig.mount.json",
+    "apps/mobile/modules/walkthu-native-basalt/tsconfig.final.json",
+    "apps/mobile/modules/walkthu-native-basalt/tsconfig.async.json"
+  ],
+  "generatedFiles": [
+    {
+      "path": "apps/web/src/app/dev/browser-gauge-actual-viewer/page.tsx",
+      "bytes": 2772,
+      "source": "docs/research/browser-gauge-actual-viewer/host.tsx, full Git blob58cb81238c8113a6e59a7bc23fe5fdfd7e34f196"
+    },
+    {
+      "path": "apps/web/next.config.ts",
+      "bytes": 1607,
+      "source": "1564B original plus43B documented cachefalse insertion; full override body conservatively charged in addition to selected original"
+    },
+    {
+      "path": "docs/research/browser-gauge-actual-viewer/harness-v9/overlay-reserve",
+      "bytes": 4194304,
+      "source": "Conservative4MiB source/plan/receipt allowance for pinned H9 flat overlay, qualified transform leaf/tests/other tiny final updates, not a real generated file. Charge only in forecast; materializer copies actual flat source bodies."
+    }
+  ],
+  "review": [
+    "Entire apps/web selected: actual viewer/toolbar/link-overlay/picker; browser camera/controller/Worker and kernel/notice bodies; server actions/layout/auth/proxy/utils/config; every web public asset and CSS. No hand-picked main-thread fake/viewer replacement.",
+    "Host imports WalkthroughViewer and WalkthroughDetails through web @ alias. Root layout imports Geist/GeistMono (real free normal font fetch), auth/tab-shell/dev-logger and globals.css. globals.css imports tailwindcss from own installed dependencies. Web tsconfig is self-contained (no root extends). Next config imports only node builtins and two web-local Stripe/storage helpers; postcss imports own installed Tailwind plugin.",
+    "@walkthrough/shared resolves packages/shared/src/index.ts (package exports/main), selected full package/src/config. Shared web-facing type imports remain in selected root.",
+    "Camera observations imports experiments/visual-features/tracker.js +feature-observations.js; tracker imports local vendor/jsfeat-selected.cjs. Entire visual-features prefix selected. Derived Worker kernel includes copied numerical modules/notices in apps/web; four external original vendor aliases resolve experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs and experiments/visual-features/vendor/jsfeat-selected.cjs. Neither vendor body has further runtime imports.",
+    "Native auxiliary decoder imports experiments/native-auxiliary-adapter/adapter; adapter runtime imports shared clock-bracket; transport local native-types. Entire adapter prefix selected. NativeBasalt viewer adapter runtime imports witness-v2/viewer-contract and build; both runtime closures only protocol.ts (type imports erased). Entire witness-v2 selected, but unused viewer-source/native-only test imports are not claimed executed.",
+    "PDF renderer uses real react-pdf styles from installed deps and public /pdf.worker.min.mjs. Git-tracked worker1046214B and authored two-pages.pdf1260B/image-page.png5281B are inside selected full apps/web/public. No customer assets or generated external fixtures.",
+    "Selected prefixes intentionally include some tests/research receipts that browser never imports; their bytes still count. This is not a full test/typecheck closure. Any future added runtime import outside selected prefixes blocks materialization until reviewed and added.",
+    "Ancestor config correction from actual source-owner Vitest startup: witness-v2 TS resolution consumes apps/mobile/tsconfig.json extending expo/tsconfig.base, plus apps/mobile/package.json. Exact two ancestor configs now selected. Installed Expo tsconfig.base.json is pinned below and remains in full dependency closure; this is an observed closure correction, not an assumed implicit prefix.",
+    "Further actual OXC startup gap: witness-v2/tsconfig.json extends ../tsconfig.mount.json \u2192tsconfig.final.json \u2192tsconfig.async.json. All3 tracked parent module configs now selected; async has no further extends, per parent actual source diagnosis. These are additional to mobile ancestor tsconfig/package and installed Expo base. No application config override substitutes for this actual chain."
+  ],
+  "inspectionMethod": "Pinned Git source inspection, targeted import/export scans with grep.threads=1/packedGitWindowSize1m/packedGitLimit4m and exact host/layout/config/package/public asset bodies. Initial default Git mmap scans failed under32MiB virtual bound, then bounded-window source scans completed; no body inventory/hash sweep or runtime.",
+  "dependencies": {
+    "releasedRoot": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+    "device": 34,
+    "tmpDevice": 34,
+    "retiredFullCopyUsed": false,
+    "scope": "Existing released immutable ordinary dependency links; aliases rewritten internally in new future checkout; fresh full body/stat/alias guards required before real run."
+  },
+  "reconciliation": {
+    "canonicalApplication": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+    "sourceReview": "Actual runtime and panel diff read after root reported22recovery/25panel controls GREEN. Kernel/math/assets/quality and receipt policies unchanged. H8 donor is exact7da only; changed bodies must copy canonical.",
+    "overlay": "Exact flat H9 source/pins; no old cache/body mutation.",
+    "additionalChargeBytes": 4194304,
+    "basis": "Conservative H9 helper/plan/receipt and future2frozenplan allowance, verified actual bytes before preparation."
+  },
+  "expoAncestorConfig": {
+    "path": "/tmp/walkthu-browser-gauge-actual-viewer-v8/node_modules/expo/tsconfig.base.json",
+    "resolvedPath": "/tmp/walkthu-browser-gauge-actual-viewer-v8/node_modules/expo/tsconfig.base.json",
+    "bytes": 633,
+    "sha256": "0fc4ac4a9b973dc5d4d3e93e884337e30a2c2ddeece41ff3d81772d4d3af680b"
+  },
+  "reviewStatus": "Exact7da\u21922a70 consumed diff reviewed: only runtime/test and panel/test, no new runtime imports or assets. Runtime adds software-map owner/recovery; panel changes active-source movement failure handling. Entire web/shared/experiment/witness/config closure retained.",
+  "authoredOverlay": "New flat H9 namespace, explicitly pinned/copied within4MiB allowance; same authored scene/path/windows as H8."
+}

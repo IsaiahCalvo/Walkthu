@@ -1,0 +1,89 @@
+{
+  "schema": "walkthu-h9-forecast-passed/v1",
+  "toolSession": 56976,
+  "toolExit": 0,
+  "toolFinalChunk": "cb50f0",
+  "sourceCommit": "56902447",
+  "planSha256": "cb19835b0aab3648cfd610fa40441235eb0b2b6edb33a03e037660ce23b65f2d",
+  "passed": true,
+  "elapsedS": 3.9535157099999196,
+  "samples": 58,
+  "maxGapS": 0.18445407699982752,
+  "peakOwned": 34898072,
+  "peakStrictActual": 10137702400,
+  "sourceToolPinsHeld": true,
+  "remainingGroups": [],
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "forecast": {
+    "schema": "walkthu-h9-source-donor-forecast/v1",
+    "commit": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+    "sourceSelection": {
+      "path": "/dev/shm/walkthu-h9-forecast-20261018-a/inventory/source-selection.json",
+      "sha256": "3c13f3fb6452bac91603dc33d6bc4033f8a778e188dbddbe4872b96cdbd9e1b3",
+      "rows": 1333
+    },
+    "donorRoot": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+    "donorHead": "7da899b8fde236956e40f8df10411c81788d4a15",
+    "counts": {
+      "linkedSourceBodies": 1327,
+      "copiedSourceBodies": 6,
+      "dependencyFiles": 64826,
+      "dependencyAliases": 82,
+      "dependencyDirectories": 9030
+    },
+    "freeBytes": {
+      "tmp": 941035520,
+      "shm": 9024385024,
+      "workspace": 429760512
+    },
+    "legacy384Next928Floor": {
+      "floorBytes": 973078528,
+      "copyAllChargeBytes": 107368448,
+      "fitsBeforeCreation": false,
+      "shortfallBytes": 139411456
+    },
+    "prospective256Next800Floor": {
+      "nextOutputCapBytes": 268435456,
+      "liveTmpFloorBytes": 536870912,
+      "postPrepFloorBytes": 838860800,
+      "nextMarginBytes": 33554432,
+      "sourceCopyPages": 122880,
+      "sourceAllPages": 25243648,
+      "aliasPages": 335872,
+      "generatedPages": 12288,
+      "overlayReserveBytes": 4194304,
+      "directoryBlockFallbackBytes": 33554432,
+      "additionalFreeMarginBytes": 33554432,
+      "historicalPartialAllowanceBytes": 2097152,
+      "gitPointerBytes": 4096,
+      "gitMetadataBytes": 8388608,
+      "gitMetadataFilesystem": "workspace",
+      "gitCommonDir": "/workspace/Walkthu/.git",
+      "directoryObservedBlocks": 0,
+      "totalTmpChargeBytes": 73875456,
+      "remainingTmpBytes": 867160064,
+      "inodeNeed": 11644,
+      "fits": true
+    },
+    "memoryAdmitted": false,
+    "status": "FORECAST_ONLY_REQUIRES_PREP_GO",
+    "limits": "Source Git+rawSHA donor hashing and dependency metadata only; no real dependency body hashing/population/cache/Next/browser. Prospective engineering model, not OS allocation upper bound. Own4GiB camera unchanged; Next256MiB becomes an actual fail-closed guard. Fresh512MiB prep/global memory admission required; source/physics/receipt windows unchanged."
+  },
+  "receiptSha256": "790e6192e19ad6f6fb82d7d0a97720908cb08e84be61e0293eaf6f8e7296e4db",
+  "scope": "Builtincompile11Python+5authored Git/donor controls then actual source/donor body decision inventory and installed metadata only. No real source/dependency population/cache/Next/browser."
+}

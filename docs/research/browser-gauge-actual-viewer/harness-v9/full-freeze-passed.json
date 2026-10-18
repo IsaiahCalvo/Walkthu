@@ -1,0 +1,60 @@
+{
+  "authority": "Full body/stat source/tool/dependency freeze only; no application/Node/browser/Worker executed",
+  "chromium": {
+    "bytes": 185257184,
+    "path": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+    "realpath": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+    "sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886"
+  },
+  "elapsedS": 22.50002671599941,
+  "fullSourceToolDependencyAliasGuardsHeld": true,
+  "inputPlanSha256": "4e9bee6778c39cce47771167ea0f46d2e23ce642b5d260f20934fccfc9ff8afb",
+  "passed": true,
+  "playwrightBytes": 13793649,
+  "playwrightFiles": 598,
+  "runtimePlan": {
+    "bytes": 705303,
+    "path": "/tmp/walkthu-browser-gauge-actual-viewer-v9/docs/research/browser-gauge-actual-viewer/harness-v9/execution-plan-v10.json",
+    "realpath": "/tmp/walkthu-browser-gauge-actual-viewer-v9/docs/research/browser-gauge-actual-viewer/harness-v9/execution-plan-v10.json",
+    "sha256": "06d8cd57f886501cf408c7fcc62c7b77a9c34d975ab4c391ac2a4c2f01db9a8c"
+  },
+  "schema": "walkthu-h9-actual-freeze/v1",
+  "sourceFiles": 1357,
+  "sourceHead": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+  "toolFiles": 608,
+  "toolSession": 23748,
+  "toolExit": 0,
+  "toolFinalChunk": "8a2a5e",
+  "wholeElapsedS": 23.477967265998814,
+  "cpu": 0,
+  "samples": 132,
+  "maxGapS": 0.32373730600011186,
+  "peakOwned": 153223527,
+  "peakStrictActual": 10312765440,
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "remainingGroups": [],
+  "epochsAbsent": [
+    61150,
+    61151,
+    61163
+  ],
+  "externalOwnerReceipt": {
+    "path": "/dev/shm/walkthu-h9-full-freeze-20261018-a/receipt.json",
+    "sha256": "2922219032820417ebcdc609911c1f2d670a1395f8986265e9a2d6db4db84177"
+  }
+}

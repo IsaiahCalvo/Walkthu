@@ -1,0 +1,94 @@
+{
+  "schema": "walkthu-h9-forecast-check-plan/v1",
+  "status": "SOURCE_FROZEN_UNRUN_REQUIRES_ROOT_GO",
+  "applicationCommit": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+  "ownBytes": 134217728,
+  "workS": 30,
+  "wholeS": 40,
+  "cpu": 0,
+  "otherBytes": 805306368,
+  "insideMarginBytes": 1073741824,
+  "globalCeilingBytes": 16106127360,
+  "tmpFloorBytes": 838860800,
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "expected_sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "commands": [
+    [
+      "/usr/bin/python3",
+      "-S",
+      "-B",
+      "controls-donor.py"
+    ],
+    [
+      "/usr/bin/python3",
+      "-S",
+      "-B",
+      "forecast.py",
+      "--repo",
+      "/workspace/scratch/indoor-runtime",
+      "--commit",
+      "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+      "--closure",
+      "/tmp/walkthu-browser-gauge-actual-viewer-v6/docs/research/browser-gauge-actual-viewer/harness-v9/sparse-closure.json",
+      "--output",
+      "FRESH_INVENTORY"
+    ]
+  ],
+  "frozenSources": {
+    "forecast-owner.py": {
+      "bytes": 6372,
+      "sha256": "a78452ed0502ac605c5ba2d51d78477b870351da07e5027b7fff2e99745be2f3"
+    },
+    "forecast.py": {
+      "bytes": 7218,
+      "sha256": "8bee09beb8c55b8bf4bb50976a6df307cf02e7ea6ecf1661ada22c3a548cb952"
+    },
+    "source-donor.py": {
+      "bytes": 6139,
+      "sha256": "b8b4e8781bf49c99ac5dd31e813d18f8da6e207dd8e969c39e7ebbd2e17de59e"
+    },
+    "controls-donor.py": {
+      "bytes": 4076,
+      "sha256": "24779f14cdf56a5fc7dff50e068d7199f1b25dd913f825c6d4d8df53c6780347"
+    },
+    "sparse-closure.json": {
+      "bytes": 6981,
+      "sha256": "754c9d12d362ea9514a578757d0a33e541a709ebeb97871968ba641a70e65e50"
+    },
+    "common.py": {
+      "bytes": 4745,
+      "sha256": "f89bac25a04627b2fc78e6feb994228c9cd9bc66d6bd97b152fbcf6411746420"
+    },
+    "worker.py": {
+      "bytes": 9768,
+      "sha256": "5e4be3ef94e94d58656a5080a1260f137360044fc16d5733be8f64106a8ff702"
+    },
+    "run.py": {
+      "bytes": 7273,
+      "sha256": "7f467195b252b9203986f9fa3b8d57b5e01cedaf6dbc2e6bf2deac3039db434e"
+    },
+    "publish.py": {
+      "bytes": 2145,
+      "sha256": "81ebb2f267dbeb325807adc6e5847abc90de5f9403b7b5ffeaeda978756d3451"
+    },
+    "freeze.py": {
+      "bytes": 9282,
+      "sha256": "87e7514633894bcd5d1e8d722fe9d3b04af98f11083a53c040e16b001ef7302b"
+    },
+    "freeze-actual.py": {
+      "bytes": 3196,
+      "sha256": "fa3070d20cefdcdf0ca6dea8c9397065b49dd9f376c0d518b095e0549284ad7d"
+    },
+    "prepare-dependencies.py": {
+      "bytes": 7345,
+      "sha256": "273bb765a072ab3b517853fad50e73023f47b9aad73e1c98e31e7ddd4090705c"
+    }
+  },
+  "sourceDonor": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+  "donorCommit": "7da899b8fde236956e40f8df10411c81788d4a15",
+  "dependencyManifest": "/dev/shm/walkthu-h8-preparation-20261018-a/dependencies/dependencies.json",
+  "dependencyManifestSha256": "f4b2cd93d3e28825bb8419bc61f02e14ec6eff408b3cf54f9cb6fe64dd412ace",
+  "limits": "Builtincompile11Python sources first;5authored donor controls including no-checkout Gitfixture; exact1336source Git+SHA donor decision inventory+dependency64kmetadata. No real dependency body rehash/copy/link/cache/Next/browser. Outputsource-selection max4MiB; root source/historical outputs preserved; old384/928 refusal+new256/800 prospective engineering model both retained."
+}

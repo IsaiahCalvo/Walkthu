@@ -1,0 +1,937 @@
+{
+  "schema": "walkthu-h9-safe-availability-negative/v1",
+  "cases": [
+    {
+      "case": "endpoint-held-control",
+      "phases": {
+        "initial": {
+          "requests": 1,
+          "replies": 1,
+          "diagnosticsMissing": 0,
+          "confirmableReplies": 0,
+          "currentInputConsumed": {
+            "true": 1
+          },
+          "pnpCallsThisInput": {
+            "known": 1,
+            "unknown": 0,
+            "min": 0,
+            "max": 0,
+            "sum": 0
+          },
+          "mappedSupport": {
+            "currentFeatures": {
+              "known": 0,
+              "unknown": 1,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "mappedMatches": {
+              "known": 0,
+              "unknown": 1,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "unmappedFeatures": {
+              "known": 0,
+              "unknown": 1,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "prePoseLandmarkDenominator": {
+              "known": 0,
+              "unknown": 1,
+              "min": null,
+              "max": null,
+              "sum": 0
+            }
+          },
+          "heldResponseReason": {
+            "waiting-for-current-features": 1
+          },
+          "frontendInputReason": {
+            "repeated-pixels-capture-freshness-unknown": 1
+          },
+          "sourceReceiptGapOver250ms": 0,
+          "replyReceiptAgeMs": {
+            "known": 1,
+            "unknown": 0,
+            "min": 12.099999999627471,
+            "max": 12.099999999627471,
+            "sum": 12.099999999627471
+          },
+          "mapIdentityKnown": {
+            "true": 1
+          },
+          "mapGeneration": {
+            "0": 1
+          },
+          "mapRestartPending": {
+            "false": 1
+          },
+          "mapCopiesAgree": {
+            "true": 1
+          },
+          "softwareMapTransitions": 0
+        },
+        "baseline": {
+          "requests": 13,
+          "replies": 13,
+          "diagnosticsMissing": 0,
+          "confirmableReplies": 5,
+          "currentInputConsumed": {
+            "true": 13
+          },
+          "pnpCallsThisInput": {
+            "known": 13,
+            "unknown": 0,
+            "min": 0,
+            "max": 1,
+            "sum": 5
+          },
+          "mappedSupport": {
+            "currentFeatures": {
+              "known": 5,
+              "unknown": 8,
+              "min": 75,
+              "max": 78,
+              "sum": 384
+            },
+            "mappedMatches": {
+              "known": 5,
+              "unknown": 8,
+              "min": 75,
+              "max": 78,
+              "sum": 384
+            },
+            "unmappedFeatures": {
+              "known": 5,
+              "unknown": 8,
+              "min": 0,
+              "max": 0,
+              "sum": 0
+            },
+            "prePoseLandmarkDenominator": {
+              "known": 5,
+              "unknown": 8,
+              "min": 76,
+              "max": 80,
+              "sum": 389
+            }
+          },
+          "heldResponseReason": {
+            "waiting-for-current-features": 1,
+            "waiting-for-common-chronological-anchor": 1,
+            "rotation-explains-motion": 4,
+            "homography-dominant": 1,
+            "owned-seed-awaiting-new-current-PnP": 1,
+            "conditional-streaming-camera-map": 5
+          },
+          "frontendInputReason": {
+            "features-reseeded": 1,
+            "pixel-correspondences-only": 12
+          },
+          "sourceReceiptGapOver250ms": 1,
+          "replyReceiptAgeMs": {
+            "known": 13,
+            "unknown": 0,
+            "min": 27,
+            "max": 210.69999999925494,
+            "sum": 1539.199999999255
+          },
+          "mapIdentityKnown": {
+            "true": 13
+          },
+          "mapGeneration": {
+            "0": 13
+          },
+          "mapRestartPending": {
+            "false": 13
+          },
+          "mapCopiesAgree": {
+            "true": 13
+          },
+          "softwareMapTransitions": 0
+        },
+        "fix-1": {
+          "requests": 162,
+          "replies": 162,
+          "diagnosticsMissing": 0,
+          "confirmableReplies": 0,
+          "currentInputConsumed": {
+            "true": 22,
+            "false": 140
+          },
+          "pnpCallsThisInput": {
+            "known": 162,
+            "unknown": 0,
+            "min": 0,
+            "max": 1,
+            "sum": 1
+          },
+          "mappedSupport": {
+            "currentFeatures": {
+              "known": 1,
+              "unknown": 161,
+              "min": 75,
+              "max": 75,
+              "sum": 75
+            },
+            "mappedMatches": {
+              "known": 1,
+              "unknown": 161,
+              "min": 75,
+              "max": 75,
+              "sum": 75
+            },
+            "unmappedFeatures": {
+              "known": 1,
+              "unknown": 161,
+              "min": 0,
+              "max": 0,
+              "sum": 0
+            },
+            "prePoseLandmarkDenominator": {
+              "known": 1,
+              "unknown": 161,
+              "min": 75,
+              "max": 75,
+              "sum": 75
+            }
+          },
+          "heldResponseReason": {
+            "pnp-insufficient-ransac-support": 1,
+            "waiting-for-common-chronological-anchor": 1,
+            "rotation-explains-motion": 7,
+            "homography-dominant": 2,
+            "owned-seed-awaiting-new-current-PnP": 1,
+            "browser-current-measurement-unavailable": 140,
+            "waiting-for-current-features": 10
+          },
+          "frontendInputReason": {
+            "pixel-correspondences-only": 12,
+            "repeated-pixels-capture-freshness-unknown": 72,
+            "features-reseeded": 72,
+            "receipt-gap": 6
+          },
+          "sourceReceiptGapOver250ms": 6,
+          "replyReceiptAgeMs": {
+            "known": 162,
+            "unknown": 0,
+            "min": 5.800000000745058,
+            "max": 390.90000000037253,
+            "sum": 5222.100000010803
+          },
+          "mapIdentityKnown": {
+            "true": 162
+          },
+          "mapGeneration": {
+            "0": 11,
+            "1": 151
+          },
+          "mapRestartPending": {
+            "true": 1,
+            "false": 161
+          },
+          "mapCopiesAgree": {
+            "true": 162
+          },
+          "softwareMapTransitions": 1
+        }
+      },
+      "authoredRendering": {
+        "initial": {
+          "renders": 41,
+          "commandMovingTrueCount": 0,
+          "commandMovingFalseCount": 41,
+          "drawGapMs": {
+            "known": 40,
+            "unknown": 0,
+            "min": 24.5,
+            "max": 676.5999999996275,
+            "sum": 5727.89999999851
+          }
+        },
+        "baseline": {
+          "renders": 24,
+          "commandMovingTrueCount": 0,
+          "commandMovingFalseCount": 24,
+          "drawGapMs": {
+            "known": 24,
+            "unknown": 0,
+            "min": 56.69999999925494,
+            "max": 141.30000000074506,
+            "sum": 2081.7000000011176
+          }
+        },
+        "fix-1": {
+          "renders": 222,
+          "commandMovingTrueCount": 0,
+          "commandMovingFalseCount": 222,
+          "drawGapMs": {
+            "known": 222,
+            "unknown": 0,
+            "min": 9.199999999254942,
+            "max": 585.9000000003725,
+            "sum": 20992.199999999255
+          }
+        }
+      },
+      "armWindowCounts": {
+        "fix-1": {
+          "authored-fix-arm": 1,
+          "authored-fix-timeout": 1
+        }
+      }
+    },
+    {
+      "case": "continuous-motion-real-viewer",
+      "phases": {
+        "initial": {
+          "requests": 1,
+          "replies": 1,
+          "diagnosticsMissing": 0,
+          "confirmableReplies": 0,
+          "currentInputConsumed": {
+            "true": 1
+          },
+          "pnpCallsThisInput": {
+            "known": 1,
+            "unknown": 0,
+            "min": 0,
+            "max": 0,
+            "sum": 0
+          },
+          "mappedSupport": {
+            "currentFeatures": {
+              "known": 0,
+              "unknown": 1,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "mappedMatches": {
+              "known": 0,
+              "unknown": 1,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "unmappedFeatures": {
+              "known": 0,
+              "unknown": 1,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "prePoseLandmarkDenominator": {
+              "known": 0,
+              "unknown": 1,
+              "min": null,
+              "max": null,
+              "sum": 0
+            }
+          },
+          "heldResponseReason": {
+            "waiting-for-current-features": 1
+          },
+          "frontendInputReason": {
+            "repeated-pixels-capture-freshness-unknown": 1
+          },
+          "sourceReceiptGapOver250ms": 0,
+          "replyReceiptAgeMs": {
+            "known": 1,
+            "unknown": 0,
+            "min": 8.800000000745058,
+            "max": 8.800000000745058,
+            "sum": 8.800000000745058
+          },
+          "mapIdentityKnown": {
+            "true": 1
+          },
+          "mapGeneration": {
+            "0": 1
+          },
+          "mapRestartPending": {
+            "false": 1
+          },
+          "mapCopiesAgree": {
+            "true": 1
+          },
+          "softwareMapTransitions": 0
+        },
+        "baseline": {
+          "requests": 13,
+          "replies": 13,
+          "diagnosticsMissing": 0,
+          "confirmableReplies": 4,
+          "currentInputConsumed": {
+            "true": 13
+          },
+          "pnpCallsThisInput": {
+            "known": 13,
+            "unknown": 0,
+            "min": 0,
+            "max": 1,
+            "sum": 4
+          },
+          "mappedSupport": {
+            "currentFeatures": {
+              "known": 4,
+              "unknown": 9,
+              "min": 76,
+              "max": 79,
+              "sum": 307
+            },
+            "mappedMatches": {
+              "known": 4,
+              "unknown": 9,
+              "min": 76,
+              "max": 79,
+              "sum": 307
+            },
+            "unmappedFeatures": {
+              "known": 4,
+              "unknown": 9,
+              "min": 0,
+              "max": 0,
+              "sum": 0
+            },
+            "prePoseLandmarkDenominator": {
+              "known": 4,
+              "unknown": 9,
+              "min": 76,
+              "max": 79,
+              "sum": 310
+            }
+          },
+          "heldResponseReason": {
+            "waiting-for-current-features": 1,
+            "waiting-for-common-chronological-anchor": 1,
+            "rotation-explains-motion": 5,
+            "homography-dominant": 1,
+            "owned-seed-awaiting-new-current-PnP": 1,
+            "conditional-streaming-camera-map": 4
+          },
+          "frontendInputReason": {
+            "features-reseeded": 1,
+            "pixel-correspondences-only": 12
+          },
+          "sourceReceiptGapOver250ms": 2,
+          "replyReceiptAgeMs": {
+            "known": 13,
+            "unknown": 0,
+            "min": 20.300000000745058,
+            "max": 319.2999999988824,
+            "sum": 1635.8999999985099
+          },
+          "mapIdentityKnown": {
+            "true": 13
+          },
+          "mapGeneration": {
+            "0": 13
+          },
+          "mapRestartPending": {
+            "false": 13
+          },
+          "mapCopiesAgree": {
+            "true": 13
+          },
+          "softwareMapTransitions": 0
+        },
+        "fix-A": {
+          "requests": 64,
+          "replies": 64,
+          "diagnosticsMissing": 0,
+          "confirmableReplies": 3,
+          "currentInputConsumed": {
+            "true": 64
+          },
+          "pnpCallsThisInput": {
+            "known": 64,
+            "unknown": 0,
+            "min": 0,
+            "max": 1,
+            "sum": 4
+          },
+          "mappedSupport": {
+            "currentFeatures": {
+              "known": 4,
+              "unknown": 60,
+              "min": 76,
+              "max": 76,
+              "sum": 304
+            },
+            "mappedMatches": {
+              "known": 4,
+              "unknown": 60,
+              "min": 76,
+              "max": 76,
+              "sum": 304
+            },
+            "unmappedFeatures": {
+              "known": 4,
+              "unknown": 60,
+              "min": 0,
+              "max": 0,
+              "sum": 0
+            },
+            "prePoseLandmarkDenominator": {
+              "known": 4,
+              "unknown": 60,
+              "min": 76,
+              "max": 76,
+              "sum": 304
+            }
+          },
+          "heldResponseReason": {
+            "conditional-streaming-camera-map": 3,
+            "pnp-refit-support": 1,
+            "waiting-for-common-chronological-anchor": 2,
+            "rotation-explains-motion": 52,
+            "homography-dominant": 4,
+            "waiting-for-current-features": 2
+          },
+          "frontendInputReason": {
+            "pixel-correspondences-only": 62,
+            "receipt-gap": 1,
+            "features-reseeded": 1
+          },
+          "sourceReceiptGapOver250ms": 1,
+          "replyReceiptAgeMs": {
+            "known": 64,
+            "unknown": 0,
+            "min": 17.5,
+            "max": 346.80000000074506,
+            "sum": 2505.1999999973923
+          },
+          "mapIdentityKnown": {
+            "true": 64
+          },
+          "mapGeneration": {
+            "0": 4,
+            "1": 60
+          },
+          "mapRestartPending": {
+            "false": 63,
+            "true": 1
+          },
+          "mapCopiesAgree": {
+            "true": 64
+          },
+          "softwareMapTransitions": 1
+        },
+        "fix-B": {
+          "requests": 64,
+          "replies": 64,
+          "diagnosticsMissing": 0,
+          "confirmableReplies": 0,
+          "currentInputConsumed": {
+            "true": 64
+          },
+          "pnpCallsThisInput": {
+            "known": 64,
+            "unknown": 0,
+            "min": 0,
+            "max": 0,
+            "sum": 0
+          },
+          "mappedSupport": {
+            "currentFeatures": {
+              "known": 0,
+              "unknown": 64,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "mappedMatches": {
+              "known": 0,
+              "unknown": 64,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "unmappedFeatures": {
+              "known": 0,
+              "unknown": 64,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "prePoseLandmarkDenominator": {
+              "known": 0,
+              "unknown": 64,
+              "min": null,
+              "max": null,
+              "sum": 0
+            }
+          },
+          "heldResponseReason": {
+            "rotation-explains-motion": 61,
+            "waiting-for-current-features": 2,
+            "waiting-for-common-chronological-anchor": 1
+          },
+          "frontendInputReason": {
+            "pixel-correspondences-only": 62,
+            "receipt-gap": 1,
+            "features-reseeded": 1
+          },
+          "sourceReceiptGapOver250ms": 1,
+          "replyReceiptAgeMs": {
+            "known": 64,
+            "unknown": 0,
+            "min": 18.399999998509884,
+            "max": 86.20000000111759,
+            "sum": 1839.0999999959022
+          },
+          "mapIdentityKnown": {
+            "true": 64
+          },
+          "mapGeneration": {
+            "1": 64
+          },
+          "mapRestartPending": {
+            "false": 64
+          },
+          "mapCopiesAgree": {
+            "true": 64
+          },
+          "softwareMapTransitions": 0
+        },
+        "fix-C": {
+          "requests": 52,
+          "replies": 52,
+          "diagnosticsMissing": 0,
+          "confirmableReplies": 0,
+          "currentInputConsumed": {
+            "true": 52
+          },
+          "pnpCallsThisInput": {
+            "known": 52,
+            "unknown": 0,
+            "min": 0,
+            "max": 0,
+            "sum": 0
+          },
+          "mappedSupport": {
+            "currentFeatures": {
+              "known": 0,
+              "unknown": 52,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "mappedMatches": {
+              "known": 0,
+              "unknown": 52,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "unmappedFeatures": {
+              "known": 0,
+              "unknown": 52,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "prePoseLandmarkDenominator": {
+              "known": 0,
+              "unknown": 52,
+              "min": null,
+              "max": null,
+              "sum": 0
+            }
+          },
+          "heldResponseReason": {
+            "rotation-explains-motion": 50,
+            "homography-dominant": 1,
+            "waiting-for-common-chronological-anchor": 1
+          },
+          "frontendInputReason": {
+            "pixel-correspondences-only": 52
+          },
+          "sourceReceiptGapOver250ms": 1,
+          "replyReceiptAgeMs": {
+            "known": 52,
+            "unknown": 0,
+            "min": 18.5,
+            "max": 934.5,
+            "sum": 3104.400000002235
+          },
+          "mapIdentityKnown": {
+            "true": 52
+          },
+          "mapGeneration": {
+            "1": 52
+          },
+          "mapRestartPending": {
+            "false": 52
+          },
+          "mapCopiesAgree": {
+            "true": 52
+          },
+          "softwareMapTransitions": 0
+        },
+        "future": {
+          "requests": 51,
+          "replies": 51,
+          "diagnosticsMissing": 0,
+          "confirmableReplies": 0,
+          "currentInputConsumed": {
+            "true": 51
+          },
+          "pnpCallsThisInput": {
+            "known": 51,
+            "unknown": 0,
+            "min": 0,
+            "max": 0,
+            "sum": 0
+          },
+          "mappedSupport": {
+            "currentFeatures": {
+              "known": 0,
+              "unknown": 51,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "mappedMatches": {
+              "known": 0,
+              "unknown": 51,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "unmappedFeatures": {
+              "known": 0,
+              "unknown": 51,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "prePoseLandmarkDenominator": {
+              "known": 0,
+              "unknown": 51,
+              "min": null,
+              "max": null,
+              "sum": 0
+            }
+          },
+          "heldResponseReason": {
+            "waiting-for-current-features": 10,
+            "waiting-for-common-chronological-anchor": 4,
+            "rotation-explains-motion": 37
+          },
+          "frontendInputReason": {
+            "receipt-gap": 5,
+            "features-reseeded": 5,
+            "pixel-correspondences-only": 41
+          },
+          "sourceReceiptGapOver250ms": 5,
+          "replyReceiptAgeMs": {
+            "known": 51,
+            "unknown": 0,
+            "min": 10.5,
+            "max": 130.30000000074506,
+            "sum": 2311.4999999981374
+          },
+          "mapIdentityKnown": {
+            "true": 51
+          },
+          "mapGeneration": {
+            "1": 51
+          },
+          "mapRestartPending": {
+            "false": 51
+          },
+          "mapCopiesAgree": {
+            "true": 51
+          },
+          "softwareMapTransitions": 0
+        },
+        "continuous-path-finished": {
+          "requests": 77,
+          "replies": 77,
+          "diagnosticsMissing": 0,
+          "confirmableReplies": 0,
+          "currentInputConsumed": {
+            "true": 77
+          },
+          "pnpCallsThisInput": {
+            "known": 77,
+            "unknown": 0,
+            "min": 0,
+            "max": 0,
+            "sum": 0
+          },
+          "mappedSupport": {
+            "currentFeatures": {
+              "known": 0,
+              "unknown": 77,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "mappedMatches": {
+              "known": 0,
+              "unknown": 77,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "unmappedFeatures": {
+              "known": 0,
+              "unknown": 77,
+              "min": null,
+              "max": null,
+              "sum": 0
+            },
+            "prePoseLandmarkDenominator": {
+              "known": 0,
+              "unknown": 77,
+              "min": null,
+              "max": null,
+              "sum": 0
+            }
+          },
+          "heldResponseReason": {
+            "waiting-for-current-features": 77
+          },
+          "frontendInputReason": {
+            "repeated-pixels-capture-freshness-unknown": 35,
+            "receipt-gap": 6,
+            "features-reseeded": 36
+          },
+          "sourceReceiptGapOver250ms": 6,
+          "replyReceiptAgeMs": {
+            "known": 77,
+            "unknown": 0,
+            "min": 7.199999999254942,
+            "max": 158.7999999988824,
+            "sum": 1875.3999999966472
+          },
+          "mapIdentityKnown": {
+            "true": 77
+          },
+          "mapGeneration": {
+            "0": 6,
+            "1": 71
+          },
+          "mapRestartPending": {
+            "false": 77
+          },
+          "mapCopiesAgree": {
+            "true": 77
+          },
+          "softwareMapTransitions": 0
+        }
+      },
+      "authoredRendering": {
+        "initial": {
+          "renders": 38,
+          "commandMovingTrueCount": 0,
+          "commandMovingFalseCount": 38,
+          "drawGapMs": {
+            "known": 37,
+            "unknown": 0,
+            "min": 31.300000000745058,
+            "max": 867.9000000003725,
+            "sum": 4899.699999999255
+          }
+        },
+        "baseline": {
+          "renders": 23,
+          "commandMovingTrueCount": 23,
+          "commandMovingFalseCount": 0,
+          "drawGapMs": {
+            "known": 23,
+            "unknown": 0,
+            "min": 48.70000000111759,
+            "max": 128.59999999962747,
+            "sum": 1990.2000000011176
+          }
+        },
+        "fix-A": {
+          "renders": 70,
+          "commandMovingTrueCount": 70,
+          "commandMovingFalseCount": 0,
+          "drawGapMs": {
+            "known": 70,
+            "unknown": 0,
+            "min": 40.79999999888241,
+            "max": 362.09999999962747,
+            "sum": 6064.39999999851
+          }
+        },
+        "fix-B": {
+          "renders": 66,
+          "commandMovingTrueCount": 66,
+          "commandMovingFalseCount": 0,
+          "drawGapMs": {
+            "known": 66,
+            "unknown": 0,
+            "min": 7.799999998882413,
+            "max": 591.7000000011176,
+            "sum": 5970.700000001118
+          }
+        },
+        "fix-C": {
+          "renders": 59,
+          "commandMovingTrueCount": 59,
+          "commandMovingFalseCount": 0,
+          "drawGapMs": {
+            "known": 59,
+            "unknown": 0,
+            "min": 23.199999999254942,
+            "max": 802.6000000014901,
+            "sum": 5563.5999999996275
+          }
+        },
+        "future": {
+          "renders": 59,
+          "commandMovingTrueCount": 59,
+          "commandMovingFalseCount": 0,
+          "drawGapMs": {
+            "known": 59,
+            "unknown": 0,
+            "min": 42.80000000074506,
+            "max": 691.4000000003725,
+            "sum": 6391.199999999255
+          }
+        },
+        "continuous-path-finished": {
+          "renders": 135,
+          "commandMovingTrueCount": 0,
+          "commandMovingFalseCount": 135,
+          "drawGapMs": {
+            "known": 135,
+            "unknown": 0,
+            "min": 10.600000001490116,
+            "max": 847.7000000011176,
+            "sum": 14608
+          }
+        }
+      },
+      "armWindowCounts": {
+        "fix-A": {
+          "authored-fix-arm": 1,
+          "authored-fix-timeout": 1
+        },
+        "fix-B": {
+          "authored-fix-arm": 1,
+          "authored-fix-timeout": 1
+        },
+        "fix-C": {
+          "authored-fix-arm": 1,
+          "authored-fix-timeout": 1
+        }
+      }
+    }
+  ],
+  "finding": "Real mapgeneration0\u21921 recovery replaces H8 sticky-loss behavior and later continuous inputs remain consumed. Newmap bootstrap mainly reports rotation-explains-motion without later conditional poses; all4arms timed out with no genuine current response inside their observed window, so no numerical calibration/projection success.",
+  "limits": "Generation numbers are local to a software owner, never raw source/capture epochs or cross-worker spatial identity. Phase aggregates include lifecycle workers; use exact externalWorker/source context for causal diagnosis. See arm-window-audit.json for selectable-window distinction. PnP deltas are invocations, not validposes; no threshold/scene retuning or synthetic success."
+}

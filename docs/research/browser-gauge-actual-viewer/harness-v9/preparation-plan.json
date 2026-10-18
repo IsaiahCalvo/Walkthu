@@ -1,0 +1,224 @@
+{
+  "schema": "walkthu-h9-sparse-source-preparation/v1",
+  "status": "SOURCE_FROZEN_REQUIRES_ROOT_PREPARATION_GO",
+  "applicationCommit": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+  "repo": "/workspace/scratch/indoor-runtime",
+  "target": "/tmp/walkthu-browser-gauge-actual-viewer-v9",
+  "branch": "qa/browser-gauge-actual-viewer-v9",
+  "sourceDonor": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+  "closure": "sparse-closure.json",
+  "sourceSelection": {
+    "path": "/dev/shm/walkthu-h9-forecast-20261018-a/inventory/source-selection.json",
+    "sha256": "3c13f3fb6452bac91603dc33d6bc4033f8a778e188dbddbe4872b96cdbd9e1b3",
+    "rows": 1333
+  },
+  "dependencyManifest": "/dev/shm/walkthu-h8-preparation-20261018-a/dependencies/dependencies.json",
+  "dependencyManifestSha256": "f4b2cd93d3e28825bb8419bc61f02e14ec6eff408b3cf54f9cb6fe64dd412ace",
+  "freshMetadataRoot": "/dev/shm/walkthu-h9-preparation-20261018-a",
+  "bounds": {
+    "ownBytes": 536870912,
+    "workS": 175,
+    "wholeS": 180,
+    "cpu": 0,
+    "otherBytes": 268435456,
+    "insideMarginBytes": 1073741824,
+    "globalCeilingBytes": 16106127360,
+    "tmpPostPrepFloorBytes": 838860800,
+    "devShmFloorBytes": 301989888,
+    "workspaceFloorBytes": 134217728,
+    "metadataOutputCapBytes": 67108864
+  },
+  "forecast": {
+    "schema": "walkthu-h9-source-donor-forecast/v1",
+    "commit": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+    "sourceSelection": {
+      "path": "/dev/shm/walkthu-h9-forecast-20261018-a/inventory/source-selection.json",
+      "sha256": "3c13f3fb6452bac91603dc33d6bc4033f8a778e188dbddbe4872b96cdbd9e1b3",
+      "rows": 1333
+    },
+    "donorRoot": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+    "donorHead": "7da899b8fde236956e40f8df10411c81788d4a15",
+    "counts": {
+      "linkedSourceBodies": 1327,
+      "copiedSourceBodies": 6,
+      "dependencyFiles": 64826,
+      "dependencyAliases": 82,
+      "dependencyDirectories": 9030
+    },
+    "freeBytes": {
+      "tmp": 941035520,
+      "shm": 9024385024,
+      "workspace": 429760512
+    },
+    "legacy384Next928Floor": {
+      "floorBytes": 973078528,
+      "copyAllChargeBytes": 107368448,
+      "fitsBeforeCreation": false,
+      "shortfallBytes": 139411456
+    },
+    "prospective256Next800Floor": {
+      "nextOutputCapBytes": 268435456,
+      "liveTmpFloorBytes": 536870912,
+      "postPrepFloorBytes": 838860800,
+      "nextMarginBytes": 33554432,
+      "sourceCopyPages": 122880,
+      "sourceAllPages": 25243648,
+      "aliasPages": 335872,
+      "generatedPages": 12288,
+      "overlayReserveBytes": 4194304,
+      "directoryBlockFallbackBytes": 33554432,
+      "additionalFreeMarginBytes": 33554432,
+      "historicalPartialAllowanceBytes": 2097152,
+      "gitPointerBytes": 4096,
+      "gitMetadataBytes": 8388608,
+      "gitMetadataFilesystem": "workspace",
+      "gitCommonDir": "/workspace/Walkthu/.git",
+      "directoryObservedBlocks": 0,
+      "totalTmpChargeBytes": 73875456,
+      "remainingTmpBytes": 867160064,
+      "inodeNeed": 11644,
+      "fits": true
+    },
+    "memoryAdmitted": false,
+    "status": "FORECAST_ONLY_REQUIRES_PREP_GO",
+    "limits": "Source Git+rawSHA donor hashing and dependency metadata only; no real dependency body hashing/population/cache/Next/browser. Prospective engineering model, not OS allocation upper bound. Own4GiB camera unchanged; Next256MiB becomes an actual fail-closed guard. Fresh512MiB prep/global memory admission required; source/physics/receipt windows unchanged."
+  },
+  "scriptsToCompileBeforeMutation": [
+    "common.py",
+    "controls-donor.py",
+    "forecast-owner.py",
+    "forecast.py",
+    "freeze-actual.py",
+    "freeze.py",
+    "materialize-source.py",
+    "prepare-dependencies.py",
+    "publish.py",
+    "run.py",
+    "small-controls.py",
+    "source-donor.py",
+    "worker.py"
+  ],
+  "syntaxBeforeMutation": "Builtincompile ALL named Python helpers without import/main/pycache; exact source/plan/selectionSHA and dependency manifestSHA before first mutation. New materializer explicitly covered here.",
+  "population": "New absent target/branch. initialize_empty_worktree creates only index+perworktree sparse metadata; no checkout files. Source1333selection rows pinned and body/stat verified before mutation,1327sameGit+SHAimmutable donor links,6copies. Explicit writable config/host neverlinked. New flatoverlay<=4MiB. Source final-after-all-links stats captured; copied config sole declared delta; source original body/path/mtime held.",
+  "dependencies": "Four immutable installed roots64,826regular bodies/82internal aliases; source manifestverified before links; finaloneleanbody/stat manifest after ALL links, original bodies/dev/inode/size/mtime held, expectedctime/nlinkchanges recorded. Never link mutable.Next/cache.",
+  "sharedDeadline": "ONE monotonic outerstart+175 passed to BOTH helpers. Outer180 includes allcompile/pins/source/links/bodycheck/receipt and cleanup; no separate175seach. Guard/terminate owned groups and retain partial outputs if anyfailure.",
+  "futureRuntime": "Only later admitted freeze/browser can qualify recovery. Next hardcap256MiB/external128; actual4GiB420/[2,3,4] proposal unchanged, source/geometry/1sreceipt/3swindows fixed. Small owner explicitly pins affinity before supervisor exec. No browser authorized by this plan.",
+  "smallSourcePins": {
+    "README.md": {
+      "bytes": 1417,
+      "sha256": "43422b9a1a0124e39a807648d35a4e138a9ca9539da3fc1a98244fc4697560de"
+    },
+    "camera-input.cjs": {
+      "bytes": 13065,
+      "sha256": "93b0c39acae37a92899bd7f0485287366b289d4e7636f3eb3e83b2ed4affd205"
+    },
+    "classification.cjs": {
+      "bytes": 5796,
+      "sha256": "85f1286a2b2894a10642b860df0ed68e29fed795ca35da9cdc9435d9984f2769"
+    },
+    "common.py": {
+      "bytes": 4745,
+      "sha256": "f89bac25a04627b2fc78e6feb994228c9cd9bc66d6bd97b152fbcf6411746420"
+    },
+    "controls-donor.py": {
+      "bytes": 4076,
+      "sha256": "24779f14cdf56a5fc7dff50e068d7199f1b25dd913f825c6d4d8df53c6780347"
+    },
+    "controls-h8.cjs": {
+      "bytes": 1721,
+      "sha256": "ecbf17dfb6df84c11f84c44f542f01d7419e9ae711c0e27216527893baa2d553"
+    },
+    "controls-h9.cjs": {
+      "bytes": 4533,
+      "sha256": "9bd74da5d374b01eb01e20fb1e52359fc598fb6917b07f8ec1437237b8fedfac"
+    },
+    "controls.cjs": {
+      "bytes": 6533,
+      "sha256": "b566710847e436bb96331ea676f008e23f27c6438014914e1760be5c289a411e"
+    },
+    "forecast-owner.py": {
+      "bytes": 6372,
+      "sha256": "a78452ed0502ac605c5ba2d51d78477b870351da07e5027b7fff2e99745be2f3"
+    },
+    "forecast-passed.json": {
+      "bytes": 3219,
+      "sha256": "868d94c8f2404db76d8e7606c4413716b2e53ec982011fa9cec6d9f672506f46"
+    },
+    "forecast-plan.json": {
+      "bytes": 3425,
+      "sha256": "cb19835b0aab3648cfd610fa40441235eb0b2b6edb33a03e037660ce23b65f2d"
+    },
+    "forecast.py": {
+      "bytes": 7218,
+      "sha256": "8bee09beb8c55b8bf4bb50976a6df307cf02e7ea6ecf1661ada22c3a548cb952"
+    },
+    "freeze-actual.py": {
+      "bytes": 3196,
+      "sha256": "fa3070d20cefdcdf0ca6dea8c9397065b49dd9f376c0d518b095e0549284ad7d"
+    },
+    "freeze.py": {
+      "bytes": 9282,
+      "sha256": "87e7514633894bcd5d1e8d722fe9d3b04af98f11083a53c040e16b001ef7302b"
+    },
+    "materialize-source.py": {
+      "bytes": 4753,
+      "sha256": "722b2fd5951cfbe8b39e763e9b0e39b5eb3eb899a533520fb0f1d08965aa421b"
+    },
+    "point-readiness.cjs": {
+      "bytes": 3196,
+      "sha256": "486086fdfaded84591160c02f5c71b6b38aed926530e2aec3ec4ce856df8b1d0"
+    },
+    "prepare-dependencies.py": {
+      "bytes": 7345,
+      "sha256": "273bb765a072ab3b517853fad50e73023f47b9aad73e1c98e31e7ddd4090705c"
+    },
+    "publish.py": {
+      "bytes": 2145,
+      "sha256": "81ebb2f267dbeb325807adc6e5847abc90de5f9403b7b5ffeaeda978756d3451"
+    },
+    "run.py": {
+      "bytes": 7392,
+      "sha256": "9f4a5e7d7c9178806c7ea1f1041348acbcdd77b2ff26e66a2fe8c124bfb6c929"
+    },
+    "safe-aggregate.cjs": {
+      "bytes": 7326,
+      "sha256": "eb3ccc81e62af0baccefe2e159f1d16b785a8a9a69bce19418675e1772253854"
+    },
+    "scenario.cjs": {
+      "bytes": 25890,
+      "sha256": "0031759ef093ac6071e0e7724c2311c610b48786863163dbb2cf37d713f9a279"
+    },
+    "small-controls-passed.json": {
+      "bytes": 4183,
+      "sha256": "6714286d2eef9339ee04f1b3454e939cc6289f2931001ae01fd6010cad2a0c2a"
+    },
+    "small-controls-plan.json": {
+      "bytes": 3552,
+      "sha256": "1ebfeb7bd4bbff491c55f9a564f8d37271f51aa47809f704944caac8faaa5608"
+    },
+    "small-controls-refused-a.json": {
+      "bytes": 505,
+      "sha256": "9d9855900a9478dfb5b5fbf28d846687ad1bac3e09d12640ec78454fd81bca05"
+    },
+    "small-controls.py": {
+      "bytes": 6513,
+      "sha256": "fd8ee7290a37f4b2f83a94057863d30e4f392dd929ebd2d1996b5f620b8b8657"
+    },
+    "source-donor.py": {
+      "bytes": 6139,
+      "sha256": "b8b4e8781bf49c99ac5dd31e813d18f8da6e207dd8e969c39e7ebbd2e17de59e"
+    },
+    "source-plan.json": {
+      "bytes": 1792,
+      "sha256": "0af413cb8816229af1b538d34e71d3e7593c564392e2d091e83b36d35c4a1829"
+    },
+    "sparse-closure.json": {
+      "bytes": 6981,
+      "sha256": "754c9d12d362ea9514a578757d0a33e541a709ebeb97871968ba641a70e65e50"
+    },
+    "worker.py": {
+      "bytes": 9768,
+      "sha256": "5e4be3ef94e94d58656a5080a1260f137360044fc16d5733be8f64106a8ff702"
+    }
+  }
+}
