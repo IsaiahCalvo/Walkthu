@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 00:39 UTC
+## Current execution checkpoint — 2026-10-18 00:44 UTC
 
 Goal ACTIVE/UNFINISHED. Movement-panel fix4bea40da is actual GREEN18/tool0/Bash
 14.498s; scoped2filelint PASS20.471s. Same1524 source/tool pins pre/post held,
@@ -53,8 +53,7 @@ record this scheduling variance, never claim actualCPU1. Root captured outer5314
 1051352 and deps53149/1051479 live, later independently absent. Metadata28,390,653B
 below64MiB. Source/plan5c0875dd/287af6d...; target/tmp/walkthu-browser-gauge-actual-viewer-v7b,
 external/dev/shm/walkthu-h7-preparation-20261018-b. NOserver/browser has run yet.
-Runtime freeze512MiB90s/other512 admitted next, actual420s/4GiB camera awaits exact
-frozenplan/fresh GO. Revisit feature acquisition may overlap FREEZE only, not camera.
+Actual full freezePASS28.126337s,1350sourcepins/608toolbodies (all598Playwright/core files), fullNode/Python/Chromium,64,826deps/stat/82aliases verified twice. Frozen runtimeplan e7b4715fe8ada2ce2ea4c2b1d60fda13bfd6fb72f88ed17183958ca6cb3059d1 in actualv7b/harness-v7/execution-plan-v8.json. Actual H7 camera RUNNING session82239, outer53733/start1080023/group53732; child53811/start1080134. Root live captured timeout53732/start1080021 +outer/child affinities[2,3,4]. Own4GiB/420whole350work30cleanup30publication10tail/other256+inside1, Next384MiB/external128; fresh strict admission15,344,865,280<16,106,127,360. Maina1653e3c held frozen, later pending docs only. Actual Next16.2.10 defaultTurbopack reportsready and compiles real routes; no case/availability outcome yet. All other runtime including producer7controls HELD until camera terminal; source-only32MiB lane active. Preserve actual logs/outputs if interrupted, never infer PASS from serverready.
 PriorV6 host/lifecycle PASS stillZERO confirmable poses; no three-fix projection or
 physical-device availability/accuracy claim. H7 genuinely continuous motion preserves
 old source/quality thresholds; registration requires actual accepted status, three
@@ -65,9 +64,7 @@ New empirical-source implementation69e8c31b integrated: feature-only two-Maggie
 acquisition/complete length+CRC+EOF+observedSHA gate, durable feature-before-reference
 seal and no premature BBG access. Actual10 authored controls PASS/tool0/Bash0.82s,
 14pins held/OOM0/known epochs+groups absent, receiptfc37d32222fb00b03440932fa635814739c4f3465626b5037645555334b3ff73.
-No actual source acquisition/matcher/reference/FPR yet. Prospective free public
-feature-only acquisition gets NEW/devshm output192MiBcap; references stay blocked
-until complete feature-only inventory/producer seal. Source units/shared frame/
+Actual feature-only acquisition PASS/tool0/Bash23.84s,17,252,336compressed+76,038,051expanded=93,290,387B complete twoMaggie members outsideGit. Exact length/CRC/deflateEOF/observedSHA checked;13pins pre/post/final held/OOM0/known epochs+groups absent. Receipt7b622a25a578a774abb56cd04af7b80072d701d19abbc83d7cb7dc9e4037289c; terminal83d21d6fa91f2b20d22761e5c7372f0312fbf381890824760ca92c6bad40a529. Root independently live captured timedBash53504/start1063006, timeout53507/start1063009, Python53508/start1063010 and laterallabsent. Rawoutput/devshm/walkthu-empirical-maggie-complete-20261018-a under192MiBcap. No numeric sensor/optical parse/matcher/FPR yet. Feature-only inventory producer is implemented using unchanged frozenIndex/DTW and exactns Fraction conversion; seven authored controls areUNRUN/HELDtillH7terminal, sourceprofile units/context/allstatuses retained. New scoped-v2 seal openly declares historical opaqueBBGschema-prefix acquisition outside this evaluation, no optical numeric consumption/completeBBG preseal here, historicalprefix quarantined. It doesNOTclaim noBBGbytes everdownloaded. Logicaltest2prior-enrollment→test3heldout is not first-ever-walk/onlinewithin-walk or cross-epoch chronological/physical accuracy proof. Reference parse/acquisition staysblocked until actual complete feature-only inventory/source-bound producer seal. Source units/shared frame/
 calibration/training independence unknown; metric scoring8m negatives remain blocked.
 Earlier first32 author logger-transform compatibility is necessary serialization
 agreement only. All raw values/coordinates remain external, never in Git/messages.
