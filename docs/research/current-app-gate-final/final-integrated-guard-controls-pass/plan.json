@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-final-guard-controls-plan/v1",
+  "release": true,
+  "source_commit": "316b8cd382bfb273545145a97cad5d6f1fae7dee",
+  "sources": [
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/run-final-integrated.py",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/freeze-final-integrated.py",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-final-integrated-guards.py"
+  ],
+  "pins": [
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/run-final-integrated.py",
+      "sha256": "465093a367f643ab61cb64338022921dab2ad5bf692eaab1451c27b8e0c26f60",
+      "bytes": 15160
+    },
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/freeze-final-integrated.py",
+      "sha256": "4eb19ca00b963177af14629a61f44a8ee52f0f7d3d1736164374553dc70050f0",
+      "bytes": 8007
+    },
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-final-integrated-guards.py",
+      "sha256": "35752bbf3dfd2825693e27fbc9143cc15c6d6a300b595dad0ac46d0cf4c9ceee",
+      "bytes": 5952
+    },
+    {
+      "path": "/usr/bin/python3.13",
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "bytes": 6832784
+    },
+    {
+      "path": "/dev/shm/walkthu-final-guard-controls-20261018-a/owner.py",
+      "sha256": "9cfa2301dd4d8923d392bb03dac69b6fea37f05f50714426eb3d3b41b1202839",
+      "bytes": 5640
+    }
+  ],
+  "python": "/usr/bin/python3.13",
+  "check": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-final-integrated-guards.py",
+  "output": "/dev/shm/walkthu-final-guard-controls-20261018-a",
+  "own_future_bytes": 134217728,
+  "other_future_bytes": 1073741824,
+  "inside_margin_bytes": 1073741824,
+  "strict_global_bytes": 16106127360,
+  "cpu": [
+    0
+  ],
+  "whole_s": 25,
+  "outer_timeout_s": 24,
+  "kill_s": 1,
+  "logs_total_cap_bytes": 1048576
+}

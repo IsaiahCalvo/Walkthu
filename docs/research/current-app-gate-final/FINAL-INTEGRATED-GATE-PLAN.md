@@ -69,7 +69,7 @@ byte evidence), actual other actors, and inside1GiB under strict15GiB/OOM guards
 Serialize H7/browser/native work. Actual sampled output/RSS limits and finite
 cleanup remain necessary; neither admission nor symlink support is assumed.
 
-## Executable candidate, still UNRUN
+## Executable candidate; small guards passed, CLI and Next still UNRUN
 
 `run-final-integrated.py` and `freeze-final-integrated.py` are NEW files; the
 historical full runner and failed receipt remain unchanged. Their schemas accept
@@ -85,7 +85,10 @@ external cache (never default `__pycache__` paths). These authored controls chec
 the actual guard function: full body/path coverage, one hash per shared inode,
 changed canonical body, replaced same-body inode, changed plan/manifest, external
 alias and expired deadline. They do not exercise the CLI, Next or estimator.
-**Syntax and all seven controls are UNRUN at this source checkpoint.**
+**Syntax and all seven controls passed** under the actual128MiB/25s lease;
+complete Bash0.941s, sampled combinedRSS33,427,456B, source/tool pins held, OOM0.
+See `final-integrated-guard-controls-pass/` for exact inputs, failed initial
+launcher, receipt and independent terminal limits. Full CLI/Next remain UNRUN.
 
 After H7 terminal and exact fresh capacity forecast, materialize a NEW complete
 TMP source root using `materialize.py` in a separately bounded phase. Its full
