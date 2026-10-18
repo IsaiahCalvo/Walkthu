@@ -38,22 +38,28 @@ after a separately frozen fresh all-body/alias/stat/identity audit90s and actual
 authored safety controls30s. This prospective90s budget is informed by actual51s;
 it does not enlarge the old30s cap. V2 disposal prospective240whole/220work is
 informed by repeated hashes plus78k fsynced intents; no physics/quality threshold
-or old result changes. Both stages remain HELD pending root review/admission.
+or old result changes. Actual25/25 tiny authored v2 safety controls now PASS/tool0/full Bash4.77s,
+function0.0823s/peak14,417,920B/source22acab...held/OOM0/known epochs+groups absent.
+The separately admitted fresh90s all-body audit is RUNNING; no disposal GO yet.
 Retire only rehashed NEW duplicate regular inputs with unchanged original bodies
 still held, preserving every old/unique/generated/cache path and all aliases.
 
 Concrete app fix361a41d4/ce123d66 (post-owned-map missing measurements skip a solve,
-independent all-ingress lineage/clock validation, explicit request domains) remains
-isolated and not tested/integrated yet. Actual bounded source/tool freeze a8f3dd5c
+independent all-ingress lineage/clock validation, explicit request domains) is now
+integrated in the PENDING Git tree with its actual passing source evidence. Main
+worktree remains b8 frozen. This NEW app tree has not yet run full-web types or
+final integrated default verification; the full application PASS above belongs
+to OLD frozen b8, not to these newly integrated product edits. Actual bounded source/tool freeze a8f3dd5c
 PASS5.7885s/peak99,794,944B; full TS launcher implementation pin gap was identified
 rather than hidden. The extra compiler/body101pin pass now PASSES0.11245s with
 fresh webtypes-v2 plan aabb24268fb7491348d9da89121d1fcd2dda8696bcd49df0b89137e7c7a81712.
 Actual seven pure accounting controls PASS0.41748s; actual numerical16/16 PASS,
 0fail, complete7.91433s/peak164,597,760B/74pins pre+postheld/known epochs+group
-absent/OOM0. Source ownerd5841879 records evidence in its isolated checkout;
-code/evidence are NOT yet integrated into this pending tree. Focused13 thenlint
-are now admitted/running under fresh joint budget; fullweb nonincremental types
-remain HELD. No geometry/detector/clock/quality gate was loosened, observed map
+absent/OOM0. Source owner0f06b744 records actual focused capture/controller/panel
+3files/13tests PASS17.79585s/peak509,296,640B and scoped4filelint PASS13.06495s/
+peak286,199,808B, all1037/59pins held/known groups+epochs absent/OOM0. Code and
+safe evidence are now integrated in pending ref; fullweb nonincremental types
+remain HELD until duplicate-input disposal frees reserved memory. No geometry/detector/clock/quality gate was loosened, observed map
 loss remains, and these controls do not establish real-camera availability.
 
 H7 continuous-motion real-viewer source is in pending ref only; all new syntax,
@@ -61,11 +67,20 @@ aggregation controls/materialization/browser runtime remain UNRUN. Require final
 passing product source, exact consumed-source closure and real resource forecast
 before its new cloud browser run. Learned-revisit owner prepared fixed Maggie
 header/tiny calibration and first32BODY-position arithmetic compatibility source.
-Root has admitted only3 authored schema controls then fixed4Range128MiB/20s
-header+109B calibration acquisition, parallel with focused code controls under a
-reviewed joint forecast. No source result is claimed yet; actual body-row parsing
-and compatibility application remain unexecuted/HELD. All physical FPR, phone
-heading/accuracy and native guest qualification remain unknown.
+Actual3 authored schema controls and fixed4Range128MiB/20s header+109B calibration
+acquisition PASS (full Bash0.70s/4.62s, peak34,000,896B/pins held/epochs+groups
+absent/OOM0). Actual124field Maggie header contains raw/logged-cal RM3100 xyz and
+original integer sensor clock. Complete109B cal EOF/CRC/hash passes; Maggie16KiB
+remains partial, whole-member integrity unknown. Subsequent4 authored arithmetic
+controls +fixed first32BODY-position retained-prefix audit PASS/full Bash0.75s,
+all32positions/96axes inside PREDECLARED author serialization envelopes, no
+adaptive replacement/network/optical or matcher. Safe prooffd300debfacc774228a7af7a7f291096022f0316ba5fbe7a3aee7dc6829b2f86,
+owner1c16469c integrated in pending. This supports logger-transform compatibility
+only; calibration accuracy/applicability/training/build/whole-record qualification
+and physical FPR remain unknown. No automatic fix or matcher promotion follows.
+Next separately freeze the complete feature-only test2enrollment/test3heldout
+inventory/clock/frame/unit protocol before any empirical reference evaluation.
+Phone heading/accuracy and native guest qualification remain unknown.
 
 Next execute narrow source controls, separate fresh old-input audit/disposal, then
 qualify/integrate the real boundary fix and actual continuously moving camera
