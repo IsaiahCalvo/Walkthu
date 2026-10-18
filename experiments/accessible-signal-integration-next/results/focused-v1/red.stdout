@@ -1,0 +1,23 @@
+
+ RUN  v4.1.10 /tmp/indoor-partial-policy
+
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts (12 tests | 10 failed) 176ms
+     × exposes original native seconds and g bits while keeping the legacy milliseconds unchanged 16ms
+     × preserves negative-zero and subnormal native clock encodings without manufacturing ns 1ms
+     × passes legitimate variable 20 Hz callbacks through the actual adapter and unchanged candidate 35ms
+     × keeps 20 and 50 Hz profiles distinct rather than changing source timing or thresholds 26ms
+     × closes the exact native .3 second bin only when its real source representation reaches the edge 4ms
+     × returns explicit null on missing, failed, rollback, unit-conflict and platform-conflict acceleration 1ms
+     × keeps every unrelated/error return explicit without treating other sensors or labels as acceleration 2ms
+     × does not alias mutable raw vectors, legacy activity vectors or returned source clock objects 1ms
+     ✓ rejects incompatible source contracts and never promotes receipt time or mapped-session aliases 4ms
+     × does not give a periodic or low-variation cue movement, floor or tracking-loss authority 26ms
+     × preserves a mixed-sensor candidate across gyro callbacks and withdraws it on acceleration failure 2ms
+     ✓ keeps the existing candidate's past-prefix results unchanged after future callbacks 52ms
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 2 passed (12)
+   Start at  01:41:26
+   Duration  1.51s (transform 502ms, setup 0ms, import 624ms, tests 176ms, environment 0ms)
+
+JSON report written to /dev/shm/walkthu-accessible-signal-focused-20261018-a/red-tests.json

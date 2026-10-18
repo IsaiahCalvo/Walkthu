@@ -1,6 +1,13 @@
 {
   "schema": "walkthu-browser-kernel-exact-provenance-import-derivation/v2",
-  "baseCommit": "41b2fdafe35390f5207e0542fb2627df4419e9a6",
+  "baseCommit": "c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3",
+  "baseTree": "1a64160a04233370abb201b914f1fc73f3dcfece",
+  "sourceSelector": {
+    "kind": "exact-git-tree",
+    "tree": "1a64160a04233370abb201b914f1fc73f3dcfece"
+  },
+  "resourcePolicyChanges": true,
+  "resourcePolicyScope": "Immutable lifetime/call/fix-memory ceilings only; geometry, clocks, ordinal bounds, lineage, anchor window and solver attempt limits unchanged.",
   "numericalChanges": false,
   "hashScope": "Derived geometry kernel modules and exact external repository vendor bodies only; does not hash or attest browser camera capture, frontend, adapter, host controller or Worker runtime wrapper. Full runtime/source guards are separate.",
   "importPolicy": "Original repository JSfeat vendor files are reused byte-for-byte through explicit relative graph aliases. Only import specifiers and browser owner provenance literals differ from frozen originals.",
@@ -8,6 +15,7 @@
     {
       "source": "ordinal-monocular-map-extension/candidates.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "e76a42c224ef098dd11310c4a7d66f7c482a0313",
       "originalSha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
       "derivedSha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b",
       "replacements": [],
@@ -16,6 +24,7 @@
     {
       "source": "ordinal-monocular-map-recovery/owner.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "8ff8be1917380a118be7b1cd801f08cf03d2c90d",
       "originalSha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
       "derivedSha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
       "replacements": [],
@@ -24,6 +33,7 @@
     {
       "source": "ordinal-monocular-map-third-view/third-view.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "b9fe9259dbff563fd73442526f5819fd1833b4f6",
       "originalSha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
       "derivedSha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017",
       "replacements": [],
@@ -32,24 +42,27 @@
     {
       "source": "ordinal-monocular-plan-session/session.mjs",
       "storage": "derived-kernel",
-      "originalSha256": "dc0db05678218e6d25cbd6e5b5202e62c4dfe52c0157a4b31fee6eb97bd61466",
-      "derivedSha256": "dc0db05678218e6d25cbd6e5b5202e62c4dfe52c0157a4b31fee6eb97bd61466",
+      "originalGitBlob": "3cbc379eacc2f2729349eeda5603590a7199aa59",
+      "originalSha256": "5e6af1377e8fdc12feaa76a3afe1bfbeda50be8539edc7bdb982e074130326c8",
+      "derivedSha256": "5e6af1377e8fdc12feaa76a3afe1bfbeda50be8539edc7bdb982e074130326c8",
       "replacements": [],
       "exactInverse": true
     },
     {
       "source": "ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
       "storage": "derived-kernel",
-      "originalSha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618",
-      "derivedSha256": "67bbd6a02c210b7e0125bb9f5a5e44b13af79597715843de4bbcae69766a7618",
+      "originalGitBlob": "6c22067355c6585b85c34f966769f971dd8c37af",
+      "originalSha256": "1b4ba1a468174b3fa8902750d2a4b556bb615f8725e2e5475e284756d9c90f20",
+      "derivedSha256": "1b4ba1a468174b3fa8902750d2a4b556bb615f8725e2e5475e284756d9c90f20",
       "replacements": [],
       "exactInverse": true
     },
     {
       "source": "ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
       "storage": "derived-kernel",
-      "originalSha256": "6281108e0a6b8026b6607e0abbc17d45627be3b543f002b6094ad6bfa2f82a41",
-      "derivedSha256": "caec610faedec2f9939aef02624deae2e0e68dd14eb3c8de26206138c1221662",
+      "originalGitBlob": "5d74ce7ff302c9a8b18803edf22abc63a4f044b8",
+      "originalSha256": "9bad2e4ba369ee22f70e65e20122ae5686577ef0201bb4721f1f71d0fea1922b",
+      "derivedSha256": "10415a227742dc039182fdda568a7c20371d1693d3136515a3b81a56f0ab4fe5",
       "replacements": [
         [
           "'walkthu-go-monocular-ordinal/v1'",
@@ -63,16 +76,27 @@
       "exactInverse": true
     },
     {
+      "source": "ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "storage": "derived-kernel",
+      "originalGitBlob": "7c64883b14f578367a4d69965376ea4eb89475cd",
+      "originalSha256": "6c0473b78413d238412e5e3e97b551b875abded313c12b316faa40bd446378f8",
+      "derivedSha256": "6c0473b78413d238412e5e3e97b551b875abded313c12b316faa40bd446378f8",
+      "replacements": [],
+      "exactInverse": true
+    },
+    {
       "source": "ordinal-monocular-streaming-tracking/tracker.mjs",
       "storage": "derived-kernel",
-      "originalSha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc",
-      "derivedSha256": "53b2b48ba2d0790f768869204b10b4558fa3887141bca7be341ccaafe0d01abc",
+      "originalGitBlob": "b33f863fd097114ce1851284307dc04c7a723413",
+      "originalSha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd",
+      "derivedSha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd",
       "replacements": [],
       "exactInverse": true
     },
     {
       "source": "ordinal-monocular-tracking-v2/covariance-rank.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "8ab3711da2b662a17fe5effbfd833fde8d9d8910",
       "originalSha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
       "derivedSha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835",
       "replacements": [],
@@ -81,6 +105,7 @@
     {
       "source": "ordinal-monocular-tracking-v2/linalg12.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "b531c1b2c6a4094ca4bdd47de8c9539d93805406",
       "originalSha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3",
       "derivedSha256": "5abb228827fef7fbb0de380b71d00248a9624b8eef89acef48688466dcd37ff6",
       "replacements": [
@@ -94,6 +119,7 @@
     {
       "source": "ordinal-monocular-tracking-v2/pnp.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "3d70b2e908983aa20fac509f90fb7db245215133",
       "originalSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
       "derivedSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
       "replacements": [],
@@ -102,6 +128,7 @@
     {
       "source": "ordinal-monocular-vo-v2/initializer.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "7ca54f877051057deea85e2d952183bcc664a26f",
       "originalSha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
       "derivedSha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d",
       "replacements": [],
@@ -110,6 +137,7 @@
     {
       "source": "ordinal-monocular-vo-v2/linalg.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "0cad37d25cc8f1e894cdd33b83971816a5c89d43",
       "originalSha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36",
       "derivedSha256": "3f51b3bf873e78834a0067474ea14e570524bcfca604475c5c744db9cabcfe6a",
       "replacements": [
@@ -123,6 +151,7 @@
     {
       "source": "ordinal-monocular-vo/contract.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "e468e193bb4b0f48eec2134c868eab7c15c33bf7",
       "originalSha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
       "derivedSha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f",
       "replacements": [],
@@ -131,6 +160,7 @@
     {
       "source": "ordinal-monocular-vo/linalg.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "a18ab9f9e93e41f11c3236cf718ae084129788e2",
       "originalSha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563",
       "derivedSha256": "5d250e40c6565afeb07f762a58c1c77dff737bcdf0302409859e9b784289f96f",
       "replacements": [
@@ -145,6 +175,7 @@
       "source": "ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
       "storage": "repository-vendor",
       "repositoryPath": "experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "originalGitBlob": "a8258635b88510631b5a66bd724db0fdc7c7fd04",
       "originalSha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
       "derivedSha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7",
       "replacements": [],
@@ -153,6 +184,7 @@
     {
       "source": "ordinal-streaming-lineage/lineage.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "4c2a4a2098660c4ba5ceda1c874ec9b837efd362",
       "originalSha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf",
       "derivedSha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf",
       "replacements": [],
@@ -161,6 +193,7 @@
     {
       "source": "ordinal-three-fix-plan-registration/registration.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "1a0337983d6af4b866330304669e695ae4f97cae",
       "originalSha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2",
       "derivedSha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2",
       "replacements": [],
@@ -169,6 +202,7 @@
     {
       "source": "visual-descriptor-recovery/extractor-profile.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "55cdba44cd84055f7ddd76442be68d6fd546eb7f",
       "originalSha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e",
       "derivedSha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e",
       "replacements": [],
@@ -177,6 +211,7 @@
     {
       "source": "visual-descriptor-recovery/extractor.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "3b6415f20260142c68b8a3d77cdbb4b33a42dc46",
       "originalSha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e",
       "derivedSha256": "ffa2d51fbaa4813c2b457840d024aea3d9fe993fad997ff70cd719ca839d8dac",
       "replacements": [
@@ -190,6 +225,7 @@
     {
       "source": "visual-descriptor-recovery/matcher.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "46bffe49f748a7aff535c3a8a80c6aa2756ca1a2",
       "originalSha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91",
       "derivedSha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91",
       "replacements": [],
@@ -198,6 +234,7 @@
     {
       "source": "visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
       "storage": "derived-kernel",
+      "originalGitBlob": "c34db81008c9c2aea19b34382a4e2e1b7c622300",
       "originalSha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff",
       "derivedSha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff",
       "replacements": [],
@@ -207,6 +244,7 @@
       "source": "visual-features/vendor/jsfeat-selected.cjs",
       "storage": "repository-vendor",
       "repositoryPath": "experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "originalGitBlob": "481dee2b12635fbf22cc3bd1c5bcd24700ed9d05",
       "originalSha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
       "derivedSha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97",
       "replacements": [],

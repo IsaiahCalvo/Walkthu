@@ -1,0 +1,9 @@
+{
+  "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+  "bytes": 30894944,
+  "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+  "expected_sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+  "held": true,
+  "seconds": 0.17831343699981517,
+  "scope": "independent interpreter precheck; separate from timed focused child command"
+}

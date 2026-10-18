@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-preliminary-source-storage-independent-terminal/v1",
+  "receipt_sha256": "3261ea7cfd2d0066a62aa3e4cb4aca2ba0133a53e4ad8033cc0291da3c6b1724",
+  "receipt_status": "passed",
+  "known_epochs": {
+    "63644": {
+      "parent": 63643,
+      "group": 63643,
+      "start_ticks": "1413759",
+      "rss": 13762560,
+      "state": "R"
+    },
+    "63643": {
+      "parent": 63640,
+      "group": 63643,
+      "start_ticks": "1413759",
+      "rss": 655360,
+      "state": "S"
+    },
+    "63640": {
+      "parent": 462,
+      "group": 63640,
+      "start_ticks": "1413754",
+      "rss": 1835008,
+      "state": "S"
+    },
+    "63668": {
+      "parent": 63644,
+      "group": 63668,
+      "start_ticks": "1413825",
+      "rss": 143970304,
+      "state": "R"
+    },
+    "63670": {
+      "parent": 63668,
+      "group": 63668,
+      "start_ticks": "1413848",
+      "rss": 6848512,
+      "state": "R"
+    },
+    "63789": {
+      "parent": 63668,
+      "group": 63668,
+      "start_ticks": "1419001",
+      "rss": 6864896,
+      "state": "R"
+    }
+  },
+  "known_pid_absence": {
+    "63644": true,
+    "63643": true,
+    "63640": true,
+    "63668": true,
+    "63670": true,
+    "63789": true
+  },
+  "known_group_absence": {
+    "63640": true,
+    "63643": true,
+    "63668": true
+  },
+  "whole_bash_seconds": 56.756,
+  "tool_exit": 0,
+  "source_and_manifest_pins_held": true,
+  "oom_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "evidence_limits": [
+    "PRELIMINARY source/storage only; pending final source changes are unqualified.",
+    "Live launch chain captured by pinned owner; all known exact epochs/groups independently checked absent after full Bash.",
+    "Source hashes/stat held per forecaster scope; installed dependency bodies are not freshly hashed by this phase.",
+    "No worktree, source copies, dependency links or Next output created; no materialization admission."
+  ]
+}

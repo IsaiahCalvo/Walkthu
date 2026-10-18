@@ -1,0 +1,11 @@
+
+ RUN  v4.1.10 /tmp/indoor-partial-policy
+
+ ✓ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts (12 tests) 412ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  01:41:28
+   Duration  1.44s (transform 500ms, setup 0ms, import 687ms, tests 412ms, environment 0ms)
+
+JSON report written to /dev/shm/walkthu-accessible-signal-focused-20261018-a/green-tests.json

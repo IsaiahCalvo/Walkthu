@@ -53,7 +53,8 @@ test('nested owner limits are exact and cannot be changed through caller memory'
   assert.equal(owner.snapshot().featureLineage.maxFrames,3);
   assert.throws(()=>owner.accept(packet(owner.modelKey,[],4)),/streaming-owner-frame-budget/);
   for(const create of [createStreamingMonocularBootstrap,createStreamingCameraTracker]) {
-    const current=create(STREAM_CONFIG,profile(3));
+    const raw=profile(3), current=create(STREAM_CONFIG,raw);
+    raw.maxAcceptedFrames=1000;raw.maxReceivedCalls=2000;
     for(let i=0;i<3;i++)read(current,i,[]);
     const end=read(current,3,[]);assert.equal(end.phase,'retired');assert.equal(end.acceptedRequests,3);
     assert.equal(end.consumed.featureLineage.maxFrames,3);
@@ -104,4 +105,23 @@ test('successful fix capacity survives reset and level change without replay evi
   const current=read(s,4);assert.equal(fix(s,current,'A').actionReason,'duplicate-fix-event');
   assert.equal(fix(s,current,'C').actionReason,'fix-event-capacity-exhausted');assert.equal(s.snapshot().anchorCount,0);
   s.resetRegistration();assert.equal(fix(s,read(s,5),'B').actionReason,'duplicate-fix-event');
+});
+
+
+test('legacy frame owner accepts exactly4096 before the unchanged terminal lifetime boundary',()=>{
+  const owner=createStreamingFrameOwner(STREAM_CONFIG);
+  for(let i=0;i<4096;i++)owner.accept(packet(owner.modelKey,[],i+1));
+  assert.equal(owner.snapshot().acceptedRequests,4096);assert.equal(owner.snapshot().featureLineage.maxFrames,4096);
+  assert.throws(()=>owner.accept(packet(owner.modelKey,[],4097)),/streaming-owner-frame-budget/);
+  assert.equal(owner.snapshot().acceptedRequests,4096);assert.equal(owner.snapshot().retired,true);
+});
+test('configured received-call ceiling stops at its exact boundary before another source read',()=>{
+  for(const [create,reason] of [[createStreamingMonocularBootstrap,'streaming-call-budget'],[createStreamingCameraTracker,'streaming-tracker-call-budget']]) {
+    const raw={...profile(3),maxReceivedCalls:3}, current=create(STREAM_CONFIG,raw);
+    raw.maxReceivedCalls=300;
+    for(let i=0;i<3;i++) {const row=read(current,i,[]);assert.equal(row.receivedCalls,i+1);assert.equal(row.acceptedRequests,i+1);}
+    const end=read(current,3,[]);assert.equal(end.phase,'retired');assert.equal(end.reason,reason);
+    assert.equal(end.receivedCalls,3);assert.equal(end.acceptedRequests,3);assert.equal(end.sourceCurrent,null);
+    assert.equal(read(current,4,[]).receivedCalls,3);
+  }
 });

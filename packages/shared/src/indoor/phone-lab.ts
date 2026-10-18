@@ -1,4 +1,6 @@
 import type { IndoorActivitySample } from "./activity";
+import type { ActivityTimeBinInput } from "./activity-time-bin";
+import { phoneLabExactActivityInput } from "./phone-lab-activity-time-bin";
 import { PhoneLabCameraAdapter } from "./phone-lab-camera";
 import type { PhoneLabCameraCandidate } from "./phone-lab-camera";
 import type { IndoorClock, IndoorSignal, IndoorTrackingEvent } from "./types";
@@ -46,6 +48,8 @@ export type PhoneLabAdapterResult = {
   cameraCandidate: PhoneLabCameraCandidate | null;
   /** Native-clock contract candidate only. Do not feed the fixed 50 Hz rule until cadence is qualified. */
   activityInput: IndoorActivitySample | null;
+  /** Original binary64 native seconds and original g values; not cadence or movement qualification. */
+  activityTimeBinInput: ActivityTimeBinInput | null;
   activityStatus: { status: "not-applicable" | "unknown" | "cadence-unqualified"; reason: string };
 };
 
@@ -93,7 +97,8 @@ export class PhoneLabAdapter {
 
   accept(input: unknown, eventIndex: number): PhoneLabAdapterResult {
     const result: PhoneLabAdapterResult = { accepted: false, reason: "invalid-event-envelope", observations: [],
-      trackingEvents: [], cameraCandidate: null, activityInput: null, activityStatus: { status: "not-applicable", reason: "not-acceleration" } };
+      trackingEvents: [], cameraCandidate: null, activityInput: null, activityTimeBinInput: null,
+      activityStatus: { status: "not-applicable", reason: "not-acceleration" } };
     if (!object(input) || !id(input.type) || !finite(input.elapsedMs) || input.elapsedMs < 0 ||
         !Number.isSafeInteger(eventIndex) || eventIndex < 0) return result;
     const type = input.type;
@@ -200,6 +205,8 @@ export class PhoneLabAdapter {
             acceleration_unit: "g", gravity_included: true, timestamp_ms: (data.timestamp as number) * 1000,
             source_clock: observation.clock.id, frame_id: frame, epoch: this.epoch,
             sample_index: this.accelerationOrdinal };
+          result.activityTimeBinInput = phoneLabExactActivityInput(observation,
+            result.activityInput.acceleration_g, this.accelerationOrdinal, this.epoch);
           result.activityStatus = { status: "cadence-unqualified", reason: "native-contract-candidate-not-qualified-for-fixed-50hz-body-mounted-rule" };
         } else result.activityStatus = { status: "unknown", reason: observation ? "missing-native-acquisition-time" : "unavailable-acceleration-contract" };
       }

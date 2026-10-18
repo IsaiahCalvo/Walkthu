@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: same-map actual PnP survives4097 solves without relaxing geometry or source history
+ok 1 - same-map actual PnP survives4097 solves without relaxing geometry or source history
+  ---
+  duration_ms: 332100.536421
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 332888.435634

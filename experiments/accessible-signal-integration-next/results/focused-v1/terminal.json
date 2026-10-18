@@ -1,0 +1,86 @@
+{
+  "status": "passed",
+  "receipt_sha256": "8c48851c48749033c3055e5730dfc8f5b97f0abcbf15046bf12a240ef7fd8589",
+  "known_epochs": [
+    {
+      "pid": 64240,
+      "start": "1437583",
+      "ppid": 64239,
+      "pgid": 64239,
+      "rss": 11616256
+    },
+    {
+      "pid": 64239,
+      "start": "1437583",
+      "ppid": 64236,
+      "pgid": 64239,
+      "rss": 655360
+    },
+    {
+      "pid": 64236,
+      "start": "1437580",
+      "ppid": 462,
+      "pgid": 64236,
+      "rss": 1835008
+    },
+    {
+      "pid": 64252,
+      "start": "1437761",
+      "ppid": 64240,
+      "pgid": 64252,
+      "rss": 9175040
+    },
+    {
+      "pid": 64278,
+      "start": "1437862",
+      "ppid": 64252,
+      "pgid": 64252,
+      "rss": 13631488
+    },
+    {
+      "pid": 64285,
+      "start": "1438030",
+      "ppid": 64240,
+      "pgid": 64285,
+      "rss": 12058624
+    },
+    {
+      "pid": 64308,
+      "start": "1438101",
+      "ppid": 64285,
+      "pgid": 64285,
+      "rss": 32862208
+    }
+  ],
+  "known_groups": [
+    64236,
+    64239,
+    64252,
+    64285
+  ],
+  "matching_epochs_remaining": [],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 7.41,
+  "tool_exit_code": 0,
+  "independent_live_epochs_observed": [
+    {
+      "pid": 64240,
+      "start": "1437583",
+      "ppid": 64239,
+      "pgid": 64239
+    },
+    {
+      "pid": 64239,
+      "start": "1437583",
+      "ppid": 64236,
+      "pgid": 64239
+    },
+    {
+      "pid": 64236,
+      "start": "1437580",
+      "ppid": 462,
+      "pgid": 64236
+    }
+  ],
+  "scope": "independent live owner/timeout/Bash observation, followed by exact postreturn all-recorded-epoch/group absence; interpreter pre/post costs recorded separately"
+}

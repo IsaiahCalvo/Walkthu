@@ -1,0 +1,30 @@
+{
+  "protocol": "exact-phone-activity-input-actual-publication-v1",
+  "source_head_at_execution": "bd63f4dc",
+  "canonical_source_reference": "82a8ddf78ce39f9e24dacb43cd9d4426d7d53abc",
+  "runtime_plan_sha256": "6e3e0c4a578ed185ec92ca5234229e0de71f6bbcb0d927f6896d11538a0160a6",
+  "source_freeze_sha256": "dfe1120b52f942b2b7d5edc9051abee77f2069ed3c5eff34324b0055b9ce77ef",
+  "receipt_sha256": "8c48851c48749033c3055e5730dfc8f5b97f0abcbf15046bf12a240ef7fd8589",
+  "terminal_sha256": "0ed55e59ad779b2f530af860b0da99023a902e75f59602a1b0b744f5e8861ca0",
+  "whole_bash_real_seconds": 7.41,
+  "independent_interpreter_guard_cost_seconds": [
+    0.17831343699981517,
+    0.04216200200062303
+  ],
+  "guard_cost_limit": "Independent interpreter guard costs are additional to the timed child command. Separate same-process measurement/exit tails are not claimed covered by that command.",
+  "red_exact_missing_input_failure_observed": true,
+  "green_tests": 12,
+  "private_source_read": false,
+  "native_physical_qualification": false,
+  "walking_heading_position_floor_authority": false,
+  "full_shared_types_build": "pending root final gate",
+  "new_tmp_allocation_metadata": {
+    "dependency_tool_copy": false,
+    "dependency_tool_hardlink": false,
+    "node_modules_alias": "/tmp/indoor-partial-policy/node_modules -> /workspace/scratch/indoor-runtime/node_modules",
+    "new_experiment_prefix_allocated_bytes_before_run": 278528,
+    "new_docs_prefix_allocated_bytes_before_run": 8192,
+    "eleven_materialized_or_new_shared_files_allocated_bytes": 176128,
+    "scope": "lstat st_blocks\u00d7512 observed before actual run; additional small Git commit objects not counted"
+  }
+}

@@ -1,0 +1,328 @@
+TAP version 13
+# Subtest: actual internal bootstrap/PnP captures three fixes and projects only a future pose
+ok 1 - actual internal bootstrap/PnP captures three fixes and projects only a future pose
+  ---
+  duration_ms: 1160.899286
+  type: 'test'
+  ...
+# Subtest: prebootstrap, cloned, foreign and superseded tickets cannot capture a pose
+ok 2 - prebootstrap, cloned, foreign and superseded tickets cannot capture a pose
+  ---
+  duration_ms: 681.053067
+  type: 'test'
+  ...
+# Subtest: one current pose and one event ID cannot count twice; caller positions are refused
+ok 3 - one current pose and one event ID cannot count twice; caller positions are refused
+  ---
+  duration_ms: 370.167103
+  type: 'test'
+  ...
+# Subtest: a different browsed page cannot replace the physical page; physical level change withdraws it
+ok 4 - a different browsed page cannot replace the physical page; physical level change withdraws it
+  ---
+  duration_ms: 740.44385
+  type: 'test'
+  ...
+# Subtest: loss clears fixes and no later input can revive tracking or its ticket
+ok 5 - loss clears fixes and no later input can revive tracking or its ticket
+  ---
+  duration_ms: 569.356906
+  type: 'test'
+  ...
+# Subtest: three-fix budget and explicit reset cannot silently refit or reuse the current event
+ok 6 - three-fix budget and explicit reset cannot silently refit or reuse the current event
+  ---
+  duration_ms: 745.487145
+  type: 'test'
+  ...
+# Subtest: accessor fix fields never execute and cannot manufacture confirmation authority
+ok 7 - accessor fix fields never execute and cannot manufacture confirmation authority
+  ---
+  duration_ms: 226.021828
+  type: 'test'
+  ...
+# Subtest: an unreadable thrown source error withdraws registered state without inspecting it
+ok 8 - an unreadable thrown source error withdraws registered state without inspecting it
+  ---
+  duration_ms: 446.019728
+  type: 'test'
+  ...
+# Subtest: the stronger mint contract is explicit and cannot be a caller verified-seed option
+ok 9 - the stronger mint contract is explicit and cannot be a caller verified-seed option
+  ---
+  duration_ms: 25.503884
+  type: 'test'
+  ...
+# Subtest: eighty actual stationary inputs wait beyond the old sixteen-frame owner without resets
+ok 10 - eighty actual stationary inputs wait beyond the old sixteen-frame owner without resets
+  ---
+  duration_ms: 699.184267
+  type: 'test'
+  ...
+# Subtest: real motion after the stationary prefix produces one causal current two-view proposal
+ok 11 - real motion after the stationary prefix produces one causal current two-view proposal
+  ---
+  duration_ms: 731.608468
+  type: 'test'
+  ...
+# Subtest: the rolling window evicts actual old frames and never stores more than sixty-four
+ok 12 - the rolling window evicts actual old frames and never stores more than sixty-four
+  ---
+  duration_ms: 680.659579
+  type: 'test'
+  ...
+# Subtest: an accepted proposal is never replayed and no future raw getter is consulted to reseed
+ok 13 - an accepted proposal is never replayed and no future raw getter is consulted to reseed
+  ---
+  duration_ms: 151.225676
+  type: 'test'
+  ...
+# Subtest: explicit close cannot create or replay authority and cannot resume the source
+ok 14 - explicit close cannot create or replay authority and cannot resume the source
+  ---
+  duration_ms: 5.044779
+  type: 'test'
+  ...
+# Subtest: current source is distinct from the held watermark in snapshots and failures
+ok 15 - current source is distinct from the held watermark in snapshots and failures
+  ---
+  duration_ms: 3.754466
+  type: 'test'
+  ...
+# Subtest: historical and current frames are privately owned before caller mutations
+ok 16 - historical and current frames are privately owned before caller mutations
+  ---
+  duration_ms: 212.802931
+  type: 'test'
+  ...
+# Subtest: request replay cannot reset chronology or recover on the later nominal sequence
+ok 17 - request replay cannot reset chronology or recover on the later nominal sequence
+  ---
+  duration_ms: 77.397384
+  type: 'test'
+  ...
+# Subtest: supplied skipped read ordinals and request IDs are retained rather than rebased to zero
+ok 18 - supplied skipped read ordinals and request IDs are retained rather than rebased to zero
+  ---
+  duration_ms: 3.846285
+  type: 'test'
+  ...
+# Subtest: genuine ID zero persists without remapping or a false source-ID claim
+ok 19 - genuine ID zero persists without remapping or a false source-ID claim
+  ---
+  duration_ms: 1.925762
+  type: 'test'
+  ...
+# Subtest: empty accepted input retires all alive IDs and old IDs cannot return
+ok 20 - empty accepted input retires all alive IDs and old IDs cannot return
+  ---
+  duration_ms: 1.641924
+  type: 'test'
+  ...
+# Subtest: legitimate monotonic churn beyond the original retired-set capacity stays bounded
+ok 21 - legitimate monotonic churn beyond the original retired-set capacity stays bounded
+  ---
+  duration_ms: 60.593025
+  type: 'test'
+  ...
+# Subtest: within-frame arrival order does not have to match numeric mint order
+ok 22 - within-frame arrival order does not have to match numeric mint order
+  ---
+  duration_ms: 7.379379
+  type: 'test'
+  ...
+# Subtest: a missing old mint cannot resurrect even with apparently valid new IDs beside it
+ok 23 - a missing old mint cannot resurrect even with apparently valid new IDs beside it
+  ---
+  duration_ms: 8.618069
+  type: 'test'
+  ...
+# Subtest: old anchors with retired IDs are skipped without joining them to unrelated fresh tracks
+ok 24 - old anchors with retired IDs are skipped without joining them to unrelated fresh tracks
+  ---
+  duration_ms: 141.70767
+  type: 'test'
+  ...
+# Subtest: invented raw capture time is fatal and never becomes a software ordinal clock
+ok 25 - invented raw capture time is fatal and never becomes a software ordinal clock
+  ---
+  duration_ms: 6.296964
+  type: 'test'
+  ...
+# Subtest: a foreign current epoch permanently fails without resetting the owner
+ok 26 - a foreign current epoch permanently fails without resetting the owner
+  ---
+  duration_ms: 4.543467
+  type: 'test'
+  ...
+# Subtest: a foreign current ownerEpoch permanently fails without resetting the owner
+ok 27 - a foreign current ownerEpoch permanently fails without resetting the owner
+  ---
+  duration_ms: 1.430364
+  type: 'test'
+  ...
+# Subtest: a foreign current imageFrameId permanently fails without resetting the owner
+ok 28 - a foreign current imageFrameId permanently fails without resetting the owner
+  ---
+  duration_ms: 1.602671
+  type: 'test'
+  ...
+# Subtest: a foreign current processingImplementationSha256 permanently fails without resetting the owner
+ok 29 - a foreign current processingImplementationSha256 permanently fails without resetting the owner
+  ---
+  duration_ms: 1.009472
+  type: 'test'
+  ...
+# Subtest: a foreign current pixelTransformId permanently fails without resetting the owner
+ok 30 - a foreign current pixelTransformId permanently fails without resetting the owner
+  ---
+  duration_ms: 1.475355
+  type: 'test'
+  ...
+# Subtest: prefix decisions are identical without future motion or completion affecting earlier outputs
+ok 31 - prefix decisions are identical without future motion or completion affecting earlier outputs
+  ---
+  duration_ms: 544.545849
+  type: 'test'
+  ...
+# Subtest: long empty input is finite without a fake time-based deadline or numeric geometry
+ok 32 - long empty input is finite without a fake time-based deadline or numeric geometry
+  ---
+  duration_ms: 440.367044
+  type: 'test'
+  ...
+# Subtest: all states keep metre up heading native-clock and consumed-map authority unqualified
+ok 33 - all states keep metre up heading native-clock and consumed-map authority unqualified
+  ---
+  duration_ms: 141.011585
+  type: 'test'
+  ...
+# Subtest: reentrant raw metadata cannot publish an inner seed or commit the interrupted frame
+ok 34 - reentrant raw metadata cannot publish an inner seed or commit the interrupted frame
+  ---
+  duration_ms: 1.422808
+  type: 'test'
+  ...
+# Subtest: closing during raw ownership reads prevents a later accepted current commit
+ok 35 - closing during raw ownership reads prevents a later accepted current commit
+  ---
+  duration_ms: 1.473049
+  type: 'test'
+  ...
+# Subtest: default resource policy is legacy, independently owned and immutable
+ok 36 - default resource policy is legacy, independently owned and immutable
+  ---
+  duration_ms: 3.394213
+  type: 'test'
+  ...
+# Subtest: invalid policy records and bounds fail before every public constructor
+ok 37 - invalid policy records and bounds fail before every public constructor
+  ---
+  duration_ms: 2.960945
+  type: 'test'
+  ...
+# Subtest: nested owner limits are exact and cannot be changed through caller memory
+ok 38 - nested owner limits are exact and cannot be changed through caller memory
+  ---
+  duration_ms: 6.27045
+  type: 'test'
+  ...
+# Subtest: legacy and longer profiles have identical causal geometry and source prefixes
+ok 39 - legacy and longer profiles have identical causal geometry and source prefixes
+  ---
+  duration_ms: 1974.707129
+  type: 'test'
+  ...
+# Subtest: longer owner admits beyond4096 while preserving bounded lineage and terminal invalidation
+ok 40 - longer owner admits beyond4096 while preserving bounded lineage and terminal invalidation
+  ---
+  duration_ms: 993.216757
+  type: 'test'
+  ...
+# Subtest: all nested bootstrap owners accept a long empty prefix then genuine geometry
+ok 41 - all nested bootstrap owners accept a long empty prefix then genuine geometry
+  ---
+  duration_ms: 862.687626
+  type: 'test'
+  ...
+# Subtest: successful fix capacity survives reset and level change without replay eviction
+ok 42 - successful fix capacity survives reset and level change without replay eviction
+  ---
+  duration_ms: 580.046163
+  type: 'test'
+  ...
+# Subtest: legacy frame owner accepts exactly4096 before the unchanged terminal lifetime boundary
+ok 43 - legacy frame owner accepts exactly4096 before the unchanged terminal lifetime boundary
+  ---
+  duration_ms: 111.00864
+  type: 'test'
+  ...
+# Subtest: configured received-call ceiling stops at its exact boundary before another source read
+ok 44 - configured received-call ceiling stops at its exact boundary before another source read
+  ---
+  duration_ms: 1.968076
+  type: 'test'
+  ...
+# Subtest: real bootstrap and PnP replace every original landmark only after a third view
+ok 45 - real bootstrap and PnP replace every original landmark only after a third view
+  ---
+  duration_ms: 990.019639
+  type: 'test'
+  ...
+# Subtest: a fresh shorter invocation matches every causal prefix output
+ok 46 - a fresh shorter invocation matches every causal prefix output
+  ---
+  duration_ms: 1249.230405
+  type: 'test'
+  ...
+# Subtest: two-view false matches cannot enter the map when the later view contradicts them
+ok 47 - two-view false matches cannot enter the map when the later view contradicts them
+  ---
+  duration_ms: 499.139802
+  type: 'test'
+  ...
+# Subtest: long featureless prefix keeps original identities and uncertainty
+ok 48 - long featureless prefix keeps original identities and uncertainty
+  ---
+  duration_ms: 4.078659
+  type: 'test'
+  ...
+# Subtest: missing map observations lose tracking and cannot automatically restart a world
+ok 49 - missing map observations lose tracking and cannot automatically restart a world
+  ---
+  duration_ms: 112.262367
+  type: 'test'
+  ...
+# Subtest: retired seed IDs cannot reappear after a successful complete map handoff
+ok 50 - retired seed IDs cannot reappear after a successful complete map handoff
+  ---
+  duration_ms: 565.706052
+  type: 'test'
+  ...
+# Subtest: no snapshot or close can repeat a current pose
+ok 51 - no snapshot or close can repeat a current pose
+  ---
+  duration_ms: 242.0992
+  type: 'test'
+  ...
+# Subtest: input traps cannot reenter or close then publish a seed
+ok 52 - input traps cannot reenter or close then publish a seed
+  ---
+  duration_ms: 2.536863
+  type: 'test'
+  ...
+# Subtest: camera geometry never becomes metres, physical up or walking direction
+ok 53 - camera geometry never becomes metres, physical up or walking direction
+  ---
+  duration_ms: 231.269798
+  type: 'test'
+  ...
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18982.482174
