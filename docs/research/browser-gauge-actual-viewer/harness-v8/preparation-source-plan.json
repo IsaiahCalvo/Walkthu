@@ -1,0 +1,41 @@
+{
+  "schema": "walkthu-h8-preparation-source-plan/v1",
+  "status": "PENDING_CANONICAL_FIX_COMMIT_AND_FRESH_ADMISSION",
+  "sourceRoot": "/tmp/walkthu-browser-gauge-actual-viewer-v7b",
+  "targetRoot": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+  "dependencyManifest": "/dev/shm/walkthu-h7-preparation-20261018-b/dependencies/dependencies.json",
+  "dependencyManifestExpectedSha256": "7e95a9b3a0e002e7861a42c14026e8a55266b2fa850ca949300d605592d32ad3",
+  "newMetadata": "/dev/shm/walkthu-h8-preparation-20261018-a",
+  "newRuntimeExternal": "/dev/shm/walkthu-h8-browser-runtime/attempt-UNIQUE",
+  "canonicalApplication": "PENDING parent integration of qualified stale-transform leaf77fbe76e2ef90b7da2dfc19a20f762d360420c17; no threshold/kernel changes",
+  "preservation": "All H7 source/caches/output/failedcases remain protected. Only explicit four immutable dependency roots reused as ordinary hardlinks; no mutable .next/cache/profile/source hardlinks. Authored H8 flat docs copied to own target; complete generated source+configdelta pinned.",
+  "preparation": {
+    "ownBytes": 536870912,
+    "workS": 175,
+    "wholeS": 180,
+    "cpuCount": 1,
+    "otherBytes": "FRESH_FORECAST",
+    "deadline": "SAME outer monotonic start+175 passed to source and dependency helpers;5s cleanup/publication",
+    "syntaxBeforeMutation": "Builtin compile all new helper Python sources without import/main/pycache"
+  },
+  "runtime": {
+    "ownBytes": 4294967296,
+    "wholeS": 420,
+    "workS": 350,
+    "cleanupS": 30,
+    "publicationS": 30,
+    "tailS": 10,
+    "cpuAffinity": [
+      2,
+      3,
+      4
+    ],
+    "nextCapBytes": 402653184,
+    "externalCapBytes": 134217728,
+    "memoryPolicy": "Strict anon+shmem+kernel+file_dirty+file_writeback+unevictable; raw memory.current/stat, whole-body/stat/alias prepost/cleanup guards and inside1GiB under15GiB unchanged.",
+    "caseDenominator": 2,
+    "caseIsolation": "Both fresh contexts attempted independently; any failure remains wholeFAIL. Genuine missing current fixes NEGATIVE, never accepted registration. New point readiness gates only qualify authored control delivery, not numerical samples."
+  },
+  "forecast": "Fresh inventory/floors before ANY creation, retaining all old.Next. Reuse proven conservative metadata coefficients, no lowered forecasts to fit. Prior model147,424,768B +explicit4MiB overlay +2MiB historical partial allowance (and measured current changes) is starting bound, not new measured availability. TMP postprep928MiB/devshm288/workspace128; global full forecasts fresh.",
+  "helperStatus": "Source copied/adapted from actual qualified H7 helpers; H8 Python adaptations UNRUN until fresh bounded checks. New read-tree/source existence/prelink SHA/final-after-all-links stat/shared deadline corrections retained."
+}

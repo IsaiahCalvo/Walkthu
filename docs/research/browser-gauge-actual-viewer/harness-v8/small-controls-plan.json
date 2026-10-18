@@ -1,0 +1,110 @@
+{
+  "schema": "walkthu-h8-small-controls-plan/v1",
+  "status": "SOURCE_ONLY_REQUIRES_FRESH_ROOT_GO",
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "bytes": 124827920,
+    "expected_sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "commands": [
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "classification.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "controls.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "safe-aggregate.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "scenario.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "camera-input.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "point-readiness.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "controls-h8.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "controls.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "controls-h8.cjs"
+    ]
+  ],
+  "frozenSources": {
+    "classification.cjs": {
+      "bytes": 3083,
+      "sha256": "528da7e70cca709a7608c71a705c9dcbba18c2853719cbec7146759e7f999902"
+    },
+    "controls.cjs": {
+      "bytes": 5724,
+      "sha256": "9b7e9f56cfe2f29c6c77c19b8b9e8e4f977c926acbf38c3625a999cda738c048"
+    },
+    "safe-aggregate.cjs": {
+      "bytes": 6668,
+      "sha256": "1748c9a8aba104319822e4314b700584272631777a314951f528819070e66edd"
+    },
+    "scenario.cjs": {
+      "bytes": 25347,
+      "sha256": "8ac7fb333e377b5c9af19e8c6f7a0ab1ea2acc76552c50c0e68763a2edc0818f"
+    },
+    "camera-input.cjs": {
+      "bytes": 12908,
+      "sha256": "c690a50f5ee3451a1970e7916d2fc2e59a0a5fffc3709e10d2280808a1a305e2"
+    },
+    "point-readiness.cjs": {
+      "bytes": 3196,
+      "sha256": "486086fdfaded84591160c02f5c71b6b38aed926530e2aec3ec4ce856df8b1d0"
+    },
+    "controls-h8.cjs": {
+      "bytes": 1721,
+      "sha256": "ecbf17dfb6df84c11f84c44f542f01d7419e9ae711c0e27216527893baa2d553"
+    },
+    "small-controls.py": {
+      "bytes": 6389,
+      "sha256": "78b3335df407b26443ced44f2041f0105fc15c477da1ad8f167484d66cbb842d"
+    }
+  },
+  "bounds": {
+    "ownBytes": 134217728,
+    "workS": 15,
+    "wholeS": 25,
+    "cpuCount": 1,
+    "receiptBytes": 20480,
+    "stdoutBytes": 1048576,
+    "stderrBytes": 1048576,
+    "otherBytes": "FRESH_ROOT_FORECAST"
+  },
+  "memory": "Same reviewed runner: strict anon+shmem+kernel+file_dirty+file_writeback+unevictable; raw memory.current/all memory.stat ranges retained, all source/Node/Python prepost SHA/stat and OOM/group/floor guards unchanged. Best-effort sampled, not continuous hard proof.",
+  "scope": "Builtin compile runner without imports/main/pycache, sevenCJS syntax then4existing+2new authored classification/orchestration groups. No app/camera/browser/Worker/forecast/materialization. Newtests do not prove actual navigation/product fix or tracking availability.",
+  "sourceReview": "Independent whole-case failure must remain global FAIL while next fresh context runs. Actual pointer must be inside page+viewer viewport+browser window, active page indicator matches target, and actual elementFromPoint hits physical-location-picker. Raw geometry and hit/indicator snapshots stay external. Navigation afterDone waits for actualPage1 then1100ms stable window to detect historical800ms overwrite; no pre-navigation sleep or forcedscroll state overwrite."
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "walkthu-h7-actual-camera-failure-observation/v1",
+  "sourceApp": "c1529a1c51da9e402e224a99320e9b6d93725c48",
+  "planSha256": "e7b4715fe8ada2ce2ea4c2b1d60fda13bfd6fb72f88ed17183958ca6cb3059d1",
+  "tool": {
+    "session": 82239,
+    "exit": 1,
+    "chunk": "9daf1a",
+    "finalOwnerStatus": "failed",
+    "wholeLowerBoundS": 217.11456751399965,
+    "innerExit": 1,
+    "publisherExit": 0,
+    "finalOwned": []
+  },
+  "sourceToolsDependenciesAliasesUnchanged": true,
+  "chromiumSame": true,
+  "plannedCases": 2,
+  "startedCases": 1,
+  "continuousCase": "NOT_RUN: first case lifecycle error aborted old driver loop",
+  "case": {
+    "name": "endpoint-held-control",
+    "state": "failed",
+    "threeFixesCaptured": false,
+    "registrationOutcome": "not-enough-current-fixes",
+    "projectionExercised": false,
+    "genuineDedicatedWorkerAndNineNotices": true,
+    "controlLatencyMs": [
+      81.5639689999989,
+      121.1752090000009
+    ],
+    "browsing": {
+      "worker": 1,
+      "framesBefore": 69,
+      "framesAfter": 110,
+      "resetBefore": 0,
+      "levelBefore": 1,
+      "sourcePreserved": true
+    },
+    "failure": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByTestId('physical-location-picker') to be detached\n    33 \u00d7 locator resolved to visible <div tabindex=\"0\" role=\"button\" data-testid=\"physical-location-picker\" aria-label=\"Tap your current physical position on a plan\" class=\"absolute inset-0 z-[78] pointer-events-auto cursor-crosshair touch-none\"></div>\n\n    at one (/tmp/walkthu-browser-gauge-actual-viewer-v7b/docs/research/browser-gauge-actual-viewer/harness-v7/scenario.cjs:135:266)\n    at async /tmp/walkthu-browser-gauge-actual-viewer-v7b/docs/research/browser-gauge-actual-viewer/harness-v7/scenario.cjs:169:2",
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0,
+    "blockedRequestCount": 0
+  },
+  "resources": {
+    "samples": 324,
+    "maxGapS": 5.243118630000026,
+    "peakStrictActualBytes": 12541210624,
+    "peakOwnedRssPlusOutputBytes": 3363875122,
+    "oomDeltas": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "limits": "Best-effort sampled accounting; gaps up to5.243s mean no continuous OS hard proof."
+  },
+  "cleanup": {
+    "inner": {
+      "initial": [
+        {
+          "group": 53926,
+          "pid": 53926,
+          "ppid": 53811,
+          "start": "1083776",
+          "state": "S"
+        },
+        {
+          "group": 53926,
+          "pid": 53938,
+          "ppid": 53926,
+          "start": "1083866",
+          "state": "S"
+        },
+        {
+          "group": 53926,
+          "pid": 54049,
+          "ppid": 53938,
+          "start": "1089178",
+          "state": "S"
+        },
+        {
+          "group": 53926,
+          "pid": 54060,
+          "ppid": 53938,
+          "start": "1089322",
+          "state": "S"
+        }
+      ],
+      "remaining": []
+    },
+    "final": [],
+    "epochsAbsentAfter": [
+      {
+        "pid": 53733,
+        "absent": true
+      },
+      {
+        "pid": 53811,
+        "absent": true
+      },
+      {
+        "pid": 53926,
+        "absent": true
+      },
+      {
+        "pid": 53938,
+        "absent": true
+      },
+      {
+        "pid": 54049,
+        "absent": true
+      },
+      {
+        "pid": 54060,
+        "absent": true
+      },
+      {
+        "pid": 54078,
+        "absent": true
+      }
+    ]
+  },
+  "external": {
+    "worker/receipt.json": {
+      "path": "/dev/shm/walkthu-h7-browser-runtime/attempt-4c5936e7-bee9-4470-b958-686ca17702c9/worker/receipt.json",
+      "bytes": 4142,
+      "sha256": "ce6bcc5d300659599b4f03dbb728494e8061750191ec1800dd34e84f76a06615"
+    },
+    "owner/receipt.json": {
+      "path": "/dev/shm/walkthu-h7-browser-runtime/attempt-4c5936e7-bee9-4470-b958-686ca17702c9/owner/receipt.json",
+      "bytes": 1091453,
+      "sha256": "973459854efc33ea623c2332a200489ab49e030edd1ea46428349186f179c13c"
+    },
+    "worker/browser/results.json": {
+      "path": "/dev/shm/walkthu-h7-browser-runtime/attempt-4c5936e7-bee9-4470-b958-686ca17702c9/worker/browser/results.json",
+      "bytes": 86109,
+      "sha256": "8de26239ae0e97957764d7825a8e0c6f00a2af152adcf0c3444d938e3eb01b65"
+    },
+    "worker/browser/endpoint-held-control-partial.json": {
+      "path": "/dev/shm/walkthu-h7-browser-runtime/attempt-4c5936e7-bee9-4470-b958-686ca17702c9/worker/browser/endpoint-held-control-partial.json",
+      "bytes": 3979513,
+      "sha256": "c9618427bd9ecb52b5c568bffe99869e83552327781cab0acbbbd54d45d6b60c"
+    },
+    "worker/browser/endpoint-held-control-failed.png": {
+      "path": "/dev/shm/walkthu-h7-browser-runtime/attempt-4c5936e7-bee9-4470-b958-686ca17702c9/worker/browser/endpoint-held-control-failed.png",
+      "bytes": 66975,
+      "sha256": "5e20376bdcaa1fee261a98435879333a1ebf50221130f6d70489379c7b6ba5f2"
+    },
+    "worker/browser/real-viewer-link-focus.png": {
+      "path": "/dev/shm/walkthu-h7-browser-runtime/attempt-4c5936e7-bee9-4470-b958-686ca17702c9/worker/browser/real-viewer-link-focus.png",
+      "bytes": 58695,
+      "sha256": "75ed82d72658980e24fa2dc86812e7ed0dc845d20035ced5e33115f2b799e0d5"
+    }
+  },
+  "causalLimits": "Screenshot shows visible Page2 while lifecycle harness targets Page1; old helper checked only positive page size and recorded no target rect/click hit. Source confirms async rail navigation is not awaited; independent audit additionally found a pending800ms live-transform overwrite race. Exact H7 causal timing cannot be proven from missing geometry. Do not call this whole integration PASS or zero-availability: joined frame replies include6 genuine confirmable samples, but first held3s fix window had none and no3fix/registration/projection was exercised."
+}

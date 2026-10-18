@@ -1,0 +1,131 @@
+{
+  "schema": "walkthu-h8-small-controls-observation/v1",
+  "sourceCommit": "d6ba4d6f",
+  "tool": {
+    "session": 7313,
+    "exit": 0,
+    "chunk": "b064d9",
+    "pid": 55648,
+    "start": 1147256,
+    "epochAbsentAfter": true
+  },
+  "planSha256": "3dce6fba2020a65c2c7d9f4d6e166e0c386fe0943f77d58c2e7a16aa8d3118b9",
+  "passed": true,
+  "elapsedS": 1.529809800998919,
+  "commandCount": 10,
+  "scope": "Builtin Python compile,7CJSsyntax,4prior+2new authored controls; no app/browser/camera/Worker/materialization",
+  "commands": [
+    {
+      "builtin": "compile-only-no-import-or-main",
+      "source": "small-controls.py",
+      "elapsed": 0.005256858999928227
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "classification.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08879572999830998
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "controls.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08379120099925785
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "safe-aggregate.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.21426228000018455
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "scenario.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.0938714460007759
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "camera-input.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.09370747899993148
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "point-readiness.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08211287199992512
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "controls-h8.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.07876606399986485
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "controls.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08948455300014757
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "controls-h8.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.18589016600162722
+    }
+  ],
+  "pinsHeld": true,
+  "samples": 15,
+  "maxGapS": 0.23433739699976286,
+  "peakOwnedBytes": 60334080,
+  "peakStrictActualBytes": 9870528512,
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "remainingGroups": [],
+  "externalReceipt": {
+    "path": "/dev/shm/walkthu-h8-small-controls-20261018-a/receipt.json",
+    "bytes": 18763,
+    "sha256": "f2ee34137e10e6f3cef3391a69c107aad0acaf59ce0e918f1bf331dce65e286d"
+  }
+}
