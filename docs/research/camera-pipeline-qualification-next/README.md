@@ -87,6 +87,19 @@ SHA256 `09cea0180edc20d7037339181a4a889a6219a962477d3455433ff3267ac0ca80`;
 exact plan, full safe receipt/TAP and terminal audit are in `results/green-a`.
 These controls supply authored pixel observations directly to the real kernel;
 they do not establish pixels-to-feature availability or phone performance.
+
+The separately preserved old-runtime RED diagnostic completes in 2.233362
+seconds. It reaches genuine old-map registration/projection and a real numerical
+loss with one new PnP call, then fails precisely at
+`assert.equal(lost.planState.closed,true)` (line 216). It is not a setup failure.
+Node reports one test and one failure; the original wrapper remains `success:
+false`/exit 1. All 51 source/tool pins and aliases held, OOM was unchanged, and
+all observed outer/Node epochs are absent. The separate terminal audit qualifies
+that specific expected failure; it does not relabel the failed wrapper as passing.
+Outer/child affinity is explicitly CPU 1 for this diagnostic. Receipt SHA256
+`cc810d3d7a4f67a02971d5f1f6c41833672a579e79b8c061b86860b1dc8becf3`;
+see `results/red-a`. The old runtime and every earlier H8 output remain intact.
+
 Then rerun the actual pixels-to-frontend-to-Worker-to-viewer path without changing
 the original windows or motion to obtain a green result. Recovery source alone
 does not establish that this authored camera stream, much less a phone, can hold
