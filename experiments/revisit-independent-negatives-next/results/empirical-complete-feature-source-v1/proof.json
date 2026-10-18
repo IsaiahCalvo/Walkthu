@@ -1,0 +1,23 @@
+{
+  "scope": "complete fixed public test2/test3 Maggie opaque source integrity only; no numeric parse, matcher, reference or whole archive checksum",
+  "source_commit": "bfeb5c07",
+  "plan_sha256": "f138b987c14d79119ae24c4c9c8430b865c6411b0d251eb11ab684eb9f98d946",
+  "receipt_sha256": "7b622a25a578a774abb56cd04af7b80072d701d19abbc83d7cb7dc9e4037289c",
+  "terminal_sha256": "83d21d6fa91f2b20d22761e5c7372f0312fbf381890824760ca92c6bad40a529",
+  "whole_bash_real_seconds": 23.84,
+  "tool_exit_code": 0,
+  "compressed_bytes": 17252336,
+  "expanded_bytes": 76038051,
+  "raw_external_bytes": 93290387,
+  "raw_output_reservation_bytes": 201326592,
+  "physical_FPR": null,
+  "reference_acquisition_authorized": false,
+  "inventory_seal_exists": false,
+  "evidence_limits": [
+    "member observedSHA plus directoryCRC/EOF/length only, not publisher wholearchive checksum",
+    "no numeric feature/source applicability/historicalhardware attestation",
+    "no optical references accessed; canonical featureinventory/producer needed before references",
+    "acquirer enforces sampled budget at each bounded stream iteration but only initial/final raw fullmemory.stat are retained, no sampledglobalpeak claim",
+    "HTTP exactRange checked in four fixed source calls, no separate requestevent log"
+  ]
+}

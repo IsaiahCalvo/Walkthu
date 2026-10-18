@@ -11,12 +11,30 @@ from empirical_reference import Window, Query, close_inventory
 FEATURE_IDS = ('test2_maggie', 'test3_maggie')
 REFERENCE_IDS = ('test2_bbg', 'test3_bbg')
 SEAL_PROTOCOL = 'uav-feature-only-before-reference-v1'
+SEAL_PROTOCOL_V2 = 'uav-feature-only-before-reference-scoped-v2'
 FEATURE_LENGTHS = (34327091, 41710960)
 FEATURE_COMPRESSED_LENGTHS = (7767438, 9484898)
 
 
 def is_sha(value):
     return isinstance(value, str) and len(value) == 64 and all(x in '0123456789abcdef' for x in value)
+
+
+def reference_scope_v2():
+    """Prior schema access is explicit; feature generation did not consume it."""
+    return {'optical_numeric_values_consumed': False,
+            'complete_BBG_acquired_in_this_evaluation_before_seal': False,
+            'historical_BBG_schema_prefix_downloaded_and_expanded': True,
+            'historical_BBG_prefix_numeric_values_consumed': False,
+            'historical_BBG_prefix_input_to_producer': False,
+            'historical_study_fully_reference_blind': 'not_established'}
+
+
+def reference_scope_v2_valid(seal):
+    actual, expected = seal.get('reference_access_scope'), reference_scope_v2()
+    return (type(actual) is dict and actual.keys() == expected.keys()
+            and all(type(actual[key]) is type(value) and actual[key] == value
+                    for key, value in expected.items()))
 
 
 def digest(data):
@@ -42,7 +60,9 @@ def validate_reference_gate(feature_receipt_bytes, inventory_bytes, seal_bytes):
                 or not is_sha(m.get('expanded_observed_sha256'))
                 or not is_sha(m.get('compressed_observed_sha256'))):
             raise ValueError('complete fixed feature-member identity and body hashes required')
-    if (seal.get('protocol') != SEAL_PROTOCOL or seal.get('closed') is not True
+    if seal.get('protocol') == SEAL_PROTOCOL_V2 and not reference_scope_v2_valid(seal):
+        raise ValueError('scoped numeric-reference exclusion and historical schema access required')
+    if (seal.get('protocol') not in (SEAL_PROTOCOL, SEAL_PROTOCOL_V2) or seal.get('closed') is not True
             or seal.get('inventory_sha256') != digest(inventory_bytes)
             or seal.get('feature_receipt_sha256') != digest(feature_receipt_bytes)
             or seal.get('source_streams_consumed_complete') is not True

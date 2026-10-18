@@ -1,6 +1,6 @@
 # Next executable source task: complete features, seal, then references
 
-**SOURCE ACQUISITION UNRUN;10/10 authored controls PASS.** Initially prepared while current web types used the heavy lease.
+**COMPLETE FEATURE SOURCE ACQUISITION PASS;10/10 authored controls PASS.** Initially prepared while current web types used the heavy lease.
 No HTTP fetch, actual body parsing/replay, test or large hash sweep ran. Only new
 small source/plan files were hashed; existing primary/tool pins were reused.
 
@@ -124,3 +124,33 @@ This validates authored stream/seal/admission behavior, not real network/member
 throughput, calibrated source semantics, a matcher, references, or FPR. Next is
 a separately admitted feature-only acquisition (only test2/test3 Maggie), then a
 separately qualified producer and durable feature inventory before any BBG access.
+
+## Actual complete feature-source acquisition
+
+Under the distinct runtime plan SHA256
+`f138b987c14d79119ae24c4c9c8430b865c6411b0d251eb11ab684eb9f98d946`
+and source commit`bfeb5c07`, root authorized only the two fixed Maggie members.
+The original null-growth plan remains intact. Both complete members passed exact
+compressed/expanded lengths, directory CRC and deflate EOF. Total compressed
+bytes17,252,336 and expanded bytes76,038,051 remain outside Git under
+`/dev/shm/walkthu-empirical-maggie-complete-20261018-a/`; the192MiB combined
+raw/output reservation remains charged. Neither BBG member was acquired.
+
+Actual driver23.626201s, full timed Bash23.84s/tool0, peak RSS20,533,248B;
+13source/tool pins held pre/post/final and OOM deltas all0. Independent terminal
+check found all3entry epochs and2process groups absent. Receipt SHA256
+`7b622a25a578a774abb56cd04af7b80072d701d19abbc83d7cb7dc9e4037289c`,
+terminal SHA256
+`83d21d6fa91f2b20d22761e5c7372f0312fbf381890824760ca92c6bad40a529`.
+Safe exact receipts, observed member hashes and limits persist under
+`results/empirical-complete-feature-source-v1/`. No raw CSV/deflate bytes enter Git.
+
+This is observed complete-member integrity, not the3GB archive/publisher checksum,
+calibration correctness, a feature producer, real matcher or FPR. Four exact
+Range calls follow the frozen source; no separate HTTP event log exists. Budget
+checks run at bounded streaming iterations, while retained raw fullmemory.stat
+observations cover only entry/final; no sampled global-peak claim follows.
+Next: qualify the new seven producer controls and a bounded real-engine execution
+wrapper, produce/fsync the canonical all-status feature inventory/seal, then
+separately consider references. Source counts/hashes never authorize optical
+access by themselves.
