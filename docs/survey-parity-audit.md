@@ -1,91 +1,43 @@
-# Survey parity audit — Walkthru web app
+# Survey controls in Walkthru
 
-Status: **in progress; not a complete Survey port**. Reference: `/workspace/Survey`, inspected read-only. Target: the web app served at `walkthru.tools`, including the floor-plan viewer and notes. This document separates confirmed fixes from remaining implementation and validation work.
+Reference: `/workspace/Survey`, inspected read-only. Scope: matching drawing, annotation, page and navigation controls in the floor-plan viewer and notes.
 
-## Confirmed defects addressed in this patch
+## Release status
 
-| Surface | Defect | Change and evidence |
-| --- | --- | --- |
-| Annotation persistence | TypeScript accepts `text` and `lineStyle`, but the checked-in PostgreSQL validator rejected those keys. Production had a separate September migration accepting them, with weaker checks for whitespace-only text and simultaneous text/shape data. Mocked action tests did not exercise the RPC contract. | An additive migration reconciles `private.annotation_stroke_point_count`. PostgreSQL tests create, update, delete and restore text through the authenticated mutation RPC. The migration is applied to Walkthru; eight live validator cases pass, and function grants remain restricted to `postgres`. |
-| Text placement | The editor and saved annotation used different origins and widths, including separate edge clamps. | Click/drag placement and save use one box; existing rotated text reopens from its original corners. Geometry regression tests cover reversed drags, page edges and rotated boxes. |
-| Text editing | Selection hit targets could cover the editor. Editing an existing text box lost its dimensions/rotation; wrapped content could clip. | The editor renders above hit targets, preserves the original box, grows for wrapped content within page bounds, commits on completion/outside press/tool change and cancels with Escape. |
-| Annotation properties | Selected annotations used an older color/width panel. Text restyling changed stroke width instead of font size; opacity and line style were missing. | Creation and selection now share Survey property controls. Selected text updates font size; shapes retain line style and opacity. |
-| Shape opacity | Shape creation hard-coded opacity to 1 despite showing the selected opacity in preview. | Preview and committed shapes preserve the selected opacity. |
-| Session restoration | Text and callout were omitted from valid saved tool identities. | Both tools now survive session decoding. |
-| List scrollbars | Left/right rails and other lists painted native tracks with different widths. | Survey's overlay scrollbar implementation and geometry are ported. Native tracks are hidden; scrolling shows a 5px overlay, holds 600ms and fades over 200ms without changing layout width. Installation covers home, settings, viewer rails, notes and menus that use the host's scrolling classes. |
-| Page reordering | Thumbnail cards had a `draggable` attribute without drag handlers or shared persistence. | A revision-checked, invoker-only RPC persists source-page references separately from display positions. Rail, canvas and page navigation use the same order; an active floor's PDF export retains its reordered pages. Mouse, keyboard and touch-hold dragging are implemented with Survey's sensors, transitions, axis lock and calm auto-scroll settings. A quick touch swipe scrolls instead of reordering. |
-| Page menu foundation | Thumbnails had no right-click or overflow menu. | Survey's shared menu builder, rows and icons are ported. Right-click, overflow-button and keyboard context menus provide working cut/paste and move controls; multi-selection moves as a block. Unsupported operations remain omitted through Survey's `available` contract. This is not the complete page menu port. |
-| Page export identity | Changing only rail order would leave downloads in source order. | PDF export reorders existing page objects after annotation baking. A read-back test confirms that native annotations, saved strokes and form widgets remain with their original pages and that form values survive. Export waits for page-order persistence. |
-| Canvas scrollbars and minimum zoom | The transform-only canvas lacked Survey's viewport shuttles; the minimum-zoom calculation left a small overflow because it assumed a different page gap. | Survey's shuttles now drive the live transform, stop active glides and clear ownership when a viewer is disabled. Minimum zoom uses the measured document column. Desktop/phone browser checks and regression tests pass; this navigation release is verified live. |
+The requested control changes are implemented. The latest changes have not been deployed. Production remains at `d7ed0a696f37f7e81273c9c6dd5c0cc48e8bf83c`; release is waiting for the pending Supabase CLI sign-in so the database migrations can be applied before deployment.
 
-## Confirmed gaps still open
+Already live: drawing/erasing performance improvements, the circular eraser cursor, spring return and flick mechanics, zoom limits, fixed rails, Survey icons, shared color/dropdown controls and viewport scrollbars.
 
-| Priority | Surface | Reference and required work |
-| --- | --- | --- |
-| P1 | Remaining page operations | Reordering, cut/paste and move controls are implemented in the page-order pass. Copy/duplicate, blank insertion, rotation, mirror and reset still require the corresponding persisted content/transformation operations, including node content and imported annotation handling. Survey's menu rows for these operations remain omitted until the operations work. |
-| P2 | Remaining text interaction audit | Font family, bold/italic/underline/strike and alignment are implemented. Compare character-selection formatting, keyboard editing and notes-rich-editor behavior against Survey before certifying the complete text workflow. |
+Implemented for the next release:
 
-## Implemented and checked; awaiting release
+- Survey text and callout placement, editing, caret behavior, formatting, remembered styles and anchored controls. Escape finishes editing; the discard button cancels. Native PDF output preserves Unicode, wrapping, fonts and leader geometry.
+- Survey annotation menus and keyboard actions, including copy, paste, duplicate, lock, stacking order and shared undo/redo. Color drags preview immediately and save once on release.
+- Complete page menus: copy, duplicate, blank insertion, deletion, rotation, mirror, reset, cut/paste and moves. Page changes preserve source identities and share annotation undo/redo. Reset clears mirrors, matching Survey.
+- Page copies include independent nodes, notes, drawings, attachments, audio ranges and imported annotation edits. Pending source notes finish saving before copying; committed content refreshes without remounting the viewer. Storage copies use independent paths so deleting one page cannot delete another page’s files.
+- Rotated and mirrored pages retain correct drawing, node, eraser, selection, text and high-resolution PDF coordinates. New text stays upright on a turned page; existing annotations turn with their page. Export follows the same rotation-then-mirror order.
+- Notes use Survey’s width, eraser-size and color/opacity controls, remember each tool’s settings and use a circular eraser without crosshairs. Translucent strokes composite once per gesture; drawing serialization runs after the gesture instead of on every move.
 
-- Callouts now retain Survey's arrow-first placement, connection geometry, bend, arrow tip, independent box/leader editing and constant screen-size handles. Resizing or moving the box preserves the arrow tip; undo/redo preserves both parts.
-- Text and callouts have independent remembered styles and Survey defaults. Survey's font picker, formatting/alignment glyphs, folding rules, leader style/head choices and color controls are wired to draft editing and saved updates. The main toolbar holds tools; its second row holds formatting.
-- Native annotation context menus use Survey's desktop icon row, Arrange submenu, touch targets and phone list. Copy, cut, paste, duplicate, delete, lock/unlock and stacking order use saved mutations. Paste/duplicate are atomic batches and form one undo step. Keyboard deletion stays on the revision-checked history path instead of the older pin-layer delete path; locked marks resist movement, editing and erasure.
-- Text PDF output preserves box corners, leaders, wrapping, family/style/alignment and Unicode with normal appearance streams and embedded fallback fonts. Rich-text XML uses ASCII character entities for compatibility with readers that pass `/RC` bytes directly to their XML parser. Cropped/rotated read-back tests pass; PDF.js raster checks preserve text proportions at 0/90-degree page rotations.
-- Saved page-order changes now share the existing canvas history timeline. Replays save against the current page-order revision without recording another history entry; pending page saves block competing history requests.
+Walkthru retains its node/media/audio data model and richer notes editor. Survey’s simpler marker-note model does not replace those features. Account, billing and other unrelated application workflows are outside this control port.
 
-The unapplied migration is `20261017222026_survey_callout_text_format.sql`. It extends strict validation for formatted text, callout leader geometry and annotation lock/order metadata without changing RLS or existing customer rows. The environment restarted and cleared the CLI keyring login; a fresh CLI login is pending before applying this migration. These changes are **not live**.
+## Validation
 
-Validation: `VITEST_MAX_WORKERS=2 npm run verify:lint` passed (82 shared, 1,861 web, 172 mobile tests, lint, all typechecks, production build and bundle audit). The subsequent rich-text XML compatibility adjustment passed focused PDF integration tests and a warning-free PDF.js render. PostgreSQL tests round-trip formatted callouts, lock/order fields and malformed-payload rejection through the authenticated mutation RPC. Owned browser fixtures exercise callout creation/editing/resize/arrow movement, formatting without premature saves, lock protection, context duplication, keyboard clipboard/deletion and undo/redo. Phone formatting controls fit within a 390px viewport. The browser fixtures do not claim live authenticated persistence.
+Focused PostgreSQL tests exercise authenticated annotation validation, page revision conflicts, atomic content copies, retry/undo/redo behavior, invalid identities and access rejection. Server-action tests verify independent attachment paths and safe cleanup after failed or uncertain saves.
 
-## App-wide inventory and validation boundaries
+Owned desktop and phone browser fixtures check drawing, erasing, highlighter opacity, text/callout editing and menus, page operations, node movement on rotated pages, note saves before copying and refreshed copied content. PDF.js raster comparisons check native text and page rotation/mirroring. The fixtures use local authenticated-action responses; they do not establish live persistence for the pending release.
 
-| Area | Audit disposition |
-| --- | --- |
-| Floor-plan annotations: pen, highlighter, eraser, line, arrow, rectangle, ellipse, text, callout, selection, history | Source save/render/edit paths inspected. Fixes and open gaps above. PostgreSQL and component regressions exercise save contracts; production writes require the migration and a permitted test session. |
-| Notes: rich editor, drawing canvas, global notes, node notes | Separate drawing/editor implementation identified; shared picker and dismissal ports remain in place. Scrollbar installation covers its scroll containers. Full rich-text control parity still requires a dedicated reference interaction pass. |
-| Left rail: sheets, search, bookmarks | Persisted page reordering and the working subset of Survey's page menu are implemented in the page-order pass. Stable source keys preserve bookmark/search targets; rail and zoom page numbers follow display order. Existing bookmark tree/reorder and search implementations are present with regression coverage; complete parity is not certified. |
-| Right rail: notes, media, audio, summary | Fixed rail strips and panel overlays remain. Source scrolling and editor ownership inspected. Real uploads, transcription and meeting-note generation require an authorized test session. |
-| Viewer navigation: wheel, touch, flick, fits, page jump, zoom limits, extents | Earlier Survey mechanics and rail positioning remain; previous desktop/phone checks cover spring return and stable tool positions. Survey viewport shuttles are ported and browser-verified. The measured whole-document minimum removes residual zoom-out overflow; wider reference interaction coverage remains part of the audit. |
-| Nodes, templates and pinned tool sets | Existing domain-specific implementations and tests retained. Do not equate Survey counters with Walkthru nodes without preserving node notes/media/audio and template persistence. |
-| Home: walkthrough list/grid, search/filter, upload, rename/delete, templates | Source entry points and scrolling surfaces inventoried. Existing functional tests provide regression coverage, not proof of complete Survey UI parity. |
-| Tabs, session restoration and inactive viewers | Source persistence/ownership paths inspected; missing text/callout tool identities fixed. Existing tab restore, close, active-viewer and readonly tests remain required. |
-| Sharing, public viewer, PDF download/export | Existing authorization and snapshot/export tests remain required. Formatted text export is implemented and checked in the unreleased changes above. |
-| Account, organization, settings, sign-in and billing | Separate application workflows inventoried. Live auth/payment/account mutations were not performed; no matching Survey workflow is claimed as ported or verified. |
+The final complete `VITEST_MAX_WORKERS=2 npm run verify:lint` run passed: 82 shared, 1,911 web and 172 mobile tests (2,165 total), lint, all typechecks, the production build and client-bundle audit.
 
-## Database release verification
+## Database and deployment
 
-The app's configured Supabase project is `whykqvjslxprlyztwcbp`. The MCP connection listed only Survey (`cvamwtpsuvxvjdnotbeg`) and rejected Walkthru access. A user-authorized CLI login subsequently confirmed access to Walkthru. No changes were made to Survey's database.
+Walkthru’s project is `whykqvjslxprlyztwcbp`. The connected Supabase MCP is scoped to Survey (`cvamwtpsuvxvjdnotbeg`) and rejects Walkthru access. The user-authorized CLI/HTTPS Management API path previously applied and verified:
 
-The [Supabase MCP documentation](https://supabase.com/docs/guides/ai-tools/mcp#configuration-options) describes single-project scoping as optional (`project_ref`); account-level connections can access multiple permitted projects. The MCP authorization and the CLI login have separate access scopes.
+- `20261017015328_survey_annotation_text_and_line_style.sql`
+- `20261017215856_walkthrough_page_display_order.sql`
 
-The CLI's linked query preflight stalled while initializing a direct database login role. The authenticated HTTPS Management API succeeded using the CLI login. The targeted migration was applied through the documented `POST /v1/projects/{ref}/database/migrations` endpoint, which recorded version `20261017015328`. The local migration filename matches that recorded version. Production's previous September wrapper and legacy validator were inspected before replacement; no customer annotation rows were changed during verification.
+Pending migrations:
 
-`supabase/migrations/20261017015328_survey_annotation_text_and_line_style.sql` changes only validation and grants no new access. Live checks accepted valid text, callout, dashed line and pen payloads and rejected invalid styles, whitespace-only text, oversized fonts and simultaneous text/shape data. Page operations and the remaining gaps above still require implementation; this patch must not be described as a completed whole-app port.
+- `20261017222026_survey_callout_text_format.sql`
+- `20261017225400_survey_page_delete_restore.sql`
+- `20261017232500_survey_page_operations.sql`
 
-Local validation passed: `npm run verify:lint` (82 shared, 1,828 web and 172 mobile tests, lint, typechecks, production build and client-bundle audit). Desktop and phone browser checks exercised text drag/create/save/reopen/edit and rail scrolling with local action fixtures; live authenticated persistence is not verified.
-
-## Page-order release verification
-
-The applied migration is `supabase/migrations/20261017215856_walkthrough_page_display_order.sql`. It adds page-order metadata to walkthroughs and an invoker-only save RPC using existing write access. The new read model depends on these columns, so this code must not be deployed before the migration is applied and verified.
-
-A fresh user-authorized CLI login restored access after the execution environment restarted. The targeted migration was applied through the HTTPS Management API and recorded as version `20261017215856`; the local filename matches. Live metadata checks confirm both non-null columns and defaults, an invoker-only function with an empty search path, authenticated execution and no anonymous or service-role execution. Every existing walkthrough retains its default empty order and revision zero; no customer page order was changed during verification. Production deployment `dpl_DmMSnef6v55migFTo7xusRSYZp7o` is READY at commit `0ee0590`; the `walkthru.tools` alias resolves to that exact commit. The homepage and shared editor/scrollbar CSS return successfully. No error/fatal runtime logs were recorded for that deployment in the checked ten-minute window.
-
-The full `npm run verify:lint` gate passed: 82 shared, 1,842 web and 172 mobile tests (2,096 total), lint, typechecks, production build and client-bundle audit. Focused validation: PostgreSQL checks cover owner/editor writes, read-only/outsider rejection, stale revisions, acknowledged retries and malformed/foreign/replaced identities. Hook checks cover optimistic rollback, competing saves, payload hydration during a save and late responses from another walkthrough. Browser checks at 1440×1000 and 390×844 cover mouse/keyboard reordering, cut/paste, multi-page dragging, canvas order, attached nodes/drawing overlays and the mobile menu. Touch input separately distinguishes scrolling from hold-and-drag. Browser actions use a local PDF and local server-action fixtures; no customer page order was changed. The Browser connector exposes no runtime tool in this environment; these checks use the existing owned cloud Playwright harness.
-
-## Navigation release verification
-
-Survey's `ViewportScrollbars` component and axis geometry are ported with a small adapter from native scroll offsets to Walkthru's live transform. The shuttles retain Survey's 12px rails, 3px/6px thumb widths, minimum 36px length, 700ms hold and 200ms fade. Hidden rails do not wake on hover or intercept drawing. Taking a shuttle cancels pan and zoom glides. The host subscribes to transform changes without forcing a whole-viewer React render on every pan frame. The adapter preserves source-page coordinates and has no persistence/schema changes.
-
-A rendered check also found that the zoom-out limit reconstructed document height using a different page gap than the actual layout. On the eight-page fixture this left 10.26px of overflow at minimum zoom. Wheel, pinch and zoom controls now use the measured document column with Survey's minimum-scale function, removing the residual overflow. Tests cover actual gaps/borders, wide content and the absolute minimum bound.
-
-Focused component coverage also verifies that disabling an inactive viewer releases its shuttle, clears the global drag cursor and prevents a stale drag from resuming. Desktop browser checks caught an active pan flick with a shuttle and confirmed that pen-mode shuttle dragging makes no annotation mutation request. No browser page errors occurred. These checks use the same local PDF/action fixtures as the page-order pass.
-
-The final `VITEST_MAX_WORKERS=3 npm run verify:lint` gate passed: 82 shared, 1,848 web and 172 mobile tests (2,102 total), lint, all typechecks, the production build and client-bundle audit. A truncated generated Next dev validator was removed before the successful rerun; no application type errors remain. Production deployment `dpl_G9xENyA3tybDecSTr4ZA4oz2K2fm` is READY at commit `d7ed0a696f37f7e81273c9c6dd5c0cc48e8bf83c`; `walkthru.tools` resolves to that exact commit. The homepage and shared editor/scrollbar CSS pass HTTP checks. No error/fatal runtime logs were recorded for this deployment in the checked ten-minute window. The live text-box SVG returns HTTP 200 and matches the checked-in asset; the static Survey icon call audit found no missing renderer names or mask files.
-
-## Page deletion and color-drag pass (unreleased)
-
-Page deletion now persists a hidden source reference instead of renumbering or destroying customer content. The same saved layout drives rail visibility, canvas visibility and PDF output; undo restores the original page with its existing nodes and annotations. The UI and RPC keep at least one visible reference. Later reorders retain hidden references. Select All excludes hidden-page marks/nodes, and a confirmed deletion clears node/stroke/imported selections and open node popups. Page saves share the annotation mutation gate so a concurrent annotation write cannot discard a page undo entry. The new migration `20261017225400_survey_page_delete_restore.sql` is pending.
-
-Color pickers now preserve Survey's preview/commit phases: selected marks preview during a drag, and release writes one mutation/undo step. Transparent/partial-opacity swatches show a checkerboard. Desktop browser checks confirm zero writes while dragging, one write on release and one undo to restore the prior opacity. Page checks on desktop/phone cover delete, undo, redo, reorder-after-delete and restoring the same two node overlays. PostgreSQL/read-back tests cover deletion/restore revisions, malformed hidden fields, the last-page rule and exported visible page identities.
-
-`VITEST_MAX_WORKERS=2 npm run verify:lint` passed for this pass: 82 shared, 1,868 web and 172 mobile tests, lint, all typechecks, production build and bundle audit. These changes have not been deployed; the Supabase login remains pending.
+The execution environment restarted and cleared the CLI keyring login. A fresh CLI login is pending. Apply these targeted migrations and inspect their live metadata before deploying the new code. Do not describe these changes as live until the production alias resolves to the new commit. No Survey database changes were made.
