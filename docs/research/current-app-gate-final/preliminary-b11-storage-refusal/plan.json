@@ -1,0 +1,94 @@
+{
+  "schema": "walkthu-preliminary-source-storage-plan/v1",
+  "phase": "PRELIMINARY_READ_ONLY_SOURCE_STORAGE_FORECAST",
+  "runtimeAdmission": true,
+  "materializationAdmission": false,
+  "finalQualification": false,
+  "sourceHead": "b11a7613b34d2b18865f56145b76b13ad4701a36",
+  "sourceTree": "1a64160a04233370abb201b914f1fc73f3dcfece",
+  "canonicalRoot": "/workspace/scratch/indoor-runtime",
+  "futureRoot": "/tmp/walkthu-final-current-source-20261018-preliminary-a",
+  "forecastOutput": "/dev/shm/walkthu-final-preliminary-forecast-20261018-a/inputs",
+  "output": "/dev/shm/walkthu-final-preliminary-forecast-20261018-a",
+  "argv": [
+    "/usr/bin/python3.13",
+    "-B",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/forecast-final-inputs.py",
+    "--canonical",
+    "/workspace/scratch/indoor-runtime",
+    "--browser",
+    "/tmp/walkthu-browser-gauge-actual-viewer-v9",
+    "--dependencies",
+    "/dev/shm/walkthu-h9-preparation-20261018-a/dependencies/dependencies.json",
+    "--dependencies-sha256",
+    "067616cc41f7c2c9a7e555337a36061961df6640b6b19520260a21097bbcf7aa",
+    "--donors",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/final-source-donors.h9-released.json",
+    "--donors-sha256",
+    "136196cc0807cab56ff56767177ba19df46fc69aaca6f36c136f6bc1df288080",
+    "--browser-terminal",
+    "/dev/shm/walkthu-h9-browser-runtime/attempt-065b7fec-b480-4872-a2c8-eb76a87e7f41/whole-terminal.json",
+    "--browser-terminal-sha256",
+    "3d3dc41daf5c378ac216c2d512e711189d95938590639b4a553fc0349e5a5167",
+    "--browser-released",
+    "--source-head",
+    "b11a7613b34d2b18865f56145b76b13ad4701a36",
+    "--future-root",
+    "/tmp/walkthu-final-current-source-20261018-preliminary-a",
+    "--output",
+    "/dev/shm/walkthu-final-preliminary-forecast-20261018-a/inputs",
+    "--allocation-model",
+    "split-metadata"
+  ],
+  "pins": [
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/forecast-final-inputs.py",
+      "sha256": "49c0d366810421eb016ae5696e12c7ec373f5588b89a99be01d9249776defd47",
+      "bytes": 15794
+    },
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/final-source-donors.h9-released.json",
+      "sha256": "136196cc0807cab56ff56767177ba19df46fc69aaca6f36c136f6bc1df288080",
+      "bytes": 3210
+    },
+    {
+      "path": "/usr/bin/python3.13",
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "bytes": 6832784
+    },
+    {
+      "path": "/dev/shm/walkthu-final-preliminary-forecast-20261018-a/owner.py",
+      "sha256": "f9f0b0242596b7f4e74099ab2d9779a581159f1e05df83cfac897d537fc0e9c3",
+      "bytes": 7295
+    },
+    {
+      "path": "/dev/shm/walkthu-h9-preparation-20261018-a/dependencies/dependencies.json",
+      "sha256": "067616cc41f7c2c9a7e555337a36061961df6640b6b19520260a21097bbcf7aa",
+      "hashOrigin": "existing sealed H9 owner identity; no new pre-GO manifest hash"
+    },
+    {
+      "path": "/dev/shm/walkthu-h9-browser-runtime/attempt-065b7fec-b480-4872-a2c8-eb76a87e7f41/whole-terminal.json",
+      "sha256": "3d3dc41daf5c378ac216c2d512e711189d95938590639b4a553fc0349e5a5167",
+      "hashOrigin": "existing sealed H9 terminal identity; no new pre-GO hash"
+    }
+  ],
+  "ownFutureBytes": 268435456,
+  "otherFutureBytes": 1073741824,
+  "insideMarginBytes": 1073741824,
+  "strictGlobalBytes": 16106127360,
+  "cpu": [
+    1
+  ],
+  "wholeSeconds": 90,
+  "forecasterInternalWorkSeconds": 85,
+  "ownerCommandDeadlineSeconds": 86,
+  "outerTimeoutSeconds": 89,
+  "killSeconds": 1,
+  "outputTotalCapBytes": 33554432,
+  "evidenceLimits": [
+    "PRELIMINARY current canonical source, not final source qualification or materialization.",
+    "New small resource/shared candidates remain pending.",
+    "Existing forecaster hashes canonical and eligible donor source; installed body hashes remain deferred.",
+    "Legacy64 and split metadata model outcomes both retained; no capacity guarantee."
+  ]
+}

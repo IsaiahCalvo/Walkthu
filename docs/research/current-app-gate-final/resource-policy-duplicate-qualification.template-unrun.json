@@ -1,0 +1,54 @@
+{
+  "schema": "walkthu-new-resource-partial-checkout-qualification-proposal/v1",
+  "release": false,
+  "status": "SOURCE_ONLY_NOT_EXECUTABLE_REQUIRES_TERMINAL_INVENTORY_AND_ROOT_GO",
+  "candidateRoot": "/tmp/walkthu-streaming-resource-policy",
+  "observedEvidenceHead": "662039d5",
+  "productSourceHead": "2693d099ffc4a0091e08573cd87404d663009135",
+  "postTerminalRootIdentity": null,
+  "postTerminalEvidenceHead": null,
+  "wholeTerminalProof": null,
+  "candidateInventory": null,
+  "ownerProtectedExperimentClosure": null,
+  "protectedPins": {
+    "path": "/tmp/walkthu-streaming-resources-endurance-freeze-v1/plan.json",
+    "sha256": "50c58f1dff5c333e84cc6ba295252a1aba3498ba0b2bee81d2a25f8906fa22ca",
+    "declaredPinCount": 112
+  },
+  "protectedPrefixes": [
+    "docs/research/streaming-resource-policy-next/",
+    "apps/web/src/components/viewer/indoor-tracking/browser-gauge/"
+  ],
+  "additionalProtectedClasses": [
+    "Every actual path in the112-pin source/runtime/tool plan, preserving external originals as well as in-root pins.",
+    "Every owner-declared experiment/source/fixture/license directory named by kernel/sources.json, plus original resource-policy*.mjs sources/tests.",
+    "All raw/private traces, sensor data, customer material, unique bodies, authored fixtures and unqualified originals.",
+    "All Git marker/index/metadata, directories, symlinks/aliases and every path absent from the sealed target-only candidate inventory.",
+    "All .next, dist/build/generated outputs, tsbuildinfo, Vite/Vitest/node/npm caches, logs, receipts, manifests and independent epoch/terminal evidence."
+  ],
+  "qualificationRules": [
+    "Do not scan/hash candidates until the endurance whole terminal is independently accepted and all known owned epochs/groups are absent.",
+    "Candidate paths come only from the owner's sealed metadata inventory of unrelated NEW partial-checkout ordinary bodies; no glob-discovered unlink closure.",
+    "Select an explicitly declared, still-present protected original source path for each candidate. Git objects alone are not an original-body-presence substitute.",
+    "Descriptor-open every ancestor and leaf without following symlinks; require stable regular-file identity/size/mode/mtime/ctime/nlink around body hashing.",
+    "Original and target SHA256/size must match; original/target identities must be independently distinct. Skip already hardlinked or multiply linked targets when no exclusive reclaim is justified.",
+    "Changed, missing, symlinked, protected, uniquely valued or unverifiable rows are preserved/skipped; never broaden the target closure.",
+    "Read-only qualification output must seal source path/hash/identity, exact target path/hash/identity, protection decisions and byte accounting before a separate retirement plan is considered.",
+    "Actual retirement needs a distinct reviewed helper/control identity and fresh root GO. Prior exact-root v2 helper is not directly executable for this new resource root."
+  ],
+  "prospectiveReadOnlyBounds": {
+    "ownBytes": 268435456,
+    "wholeSeconds": 60,
+    "requiresFreshActorMemoryAndFilesystemAdmission": true,
+    "outputCapBytes": 33554432
+  },
+  "retirementAdmission": false,
+  "retirementBounds": null,
+  "retirementSafetyPattern": [
+    "Retain all originals, protected targets, old/unique outputs and historical receipts unchanged.",
+    "Complete external decision/reconstruction inventory plus capacity forecast and fsynced seal before any target mutation.",
+    "Per-target original/target revalidation, fsynced intent, target-only unlink and original post-hash with stable identity.",
+    "No recursive directory deletion, source-tree rename, cache deletion, Git worktree removal or new candidate discovery while retiring.",
+    "Preserve skipped/partial outcomes and measure actual TMP/cgroup deltas after independent whole termination; no guaranteed recovery claim."
+  ]
+}
