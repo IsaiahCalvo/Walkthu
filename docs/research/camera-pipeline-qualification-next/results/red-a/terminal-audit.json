@@ -1,0 +1,40 @@
+{
+  "schema": "walkthu-specific-camera-map-loss-red-qualification/v1",
+  "expectedRedQualificationPassed": true,
+  "originalWrapperSuccess": false,
+  "originalNodeExit": 1,
+  "originalTestsReported": 1,
+  "originalTestsFailed": 1,
+  "receiptSha256": "cc810d3d7a4f67a02971d5f1f6c41833672a579e79b8c061b86860b1dc8becf3",
+  "tapSha256": "09df6df5a7c20d9f134bdd7d5ee96dd9ae000056a4671c1637843436965f6cc2",
+  "oldRuntimeSha256": "5ae8cbd322ac69c6a82909e065d6e480180de1e359cd0348f7bd6477d4f87fc7",
+  "qualifiedGreenRuntimeSha256": "d072b137d8baf711fe6ff8147dbce4a20dc312fcc58af0a9de69a869f7926c55",
+  "exactFailedAssertion": "assert.equal(lost.planState.closed,true)",
+  "earlierPassedAssertions": [
+    "old conditional registration and future projection",
+    "actual tracking phase lost",
+    "actual PnP counter delta equals one"
+  ],
+  "knownEpochs": [
+    [
+      59871,
+      1268234
+    ],
+    [
+      59874,
+      1268267
+    ],
+    [
+      59880,
+      1268280
+    ]
+  ],
+  "remainingObservedEpochs": [],
+  "observedOuterAffinity": [
+    1
+  ],
+  "nodeAffinityConfigured": [
+    1
+  ],
+  "limits": "Authored observations and genuine unchanged kernel; not pixels, phone performance or physical accuracy. The original failed wrapper is retained; this separate qualification identifies its expected source regression."
+}

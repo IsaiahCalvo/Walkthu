@@ -19,9 +19,9 @@ function points(rotation,t){const p=[];for(let row=0;row<6;row++)for(let col=0;c
   const X=[(col-4.5)*.3,(row-2.5)*.3,5+((col*7+row*3)%11)*.32];
   const q=[0,1,2].map(i=>rotation.slice(i*3,i*3+3).reduce((s,x,k)=>s+x*X[k],t[i]));
   const point={featureId:1+row*10+col,x:320*q[0]/q[2]+159.5,y:320*q[1]/q[2]+119.5};assert.ok(point.x>=0&&point.x<model.width&&point.y>=0&&point.y<model.height,'authored projection must be inside declared image');p.push(point);}return p;}
-function fixture(){const runtime=createBrowserGaugeRuntime();let id=0;
- const send=(op,body={})=>runtime.accept({protocol:BROWSER_GAUGE_PROTOCOL,id:String(++id),owner,op,processingImplementationSha256:BROWSER_KERNEL_SHA256,...body});
- assert.equal(send('init',{source,model}).reason,'waiting-for-browser-feature-read');
+function fixture(currentOwner=owner,currentModel=model){const runtime=createBrowserGaugeRuntime();let id=0;
+ const send=(op,body={})=>runtime.accept({protocol:BROWSER_GAUGE_PROTOCOL,id:String(++id),owner:currentOwner,op,processingImplementationSha256:BROWSER_KERNEL_SHA256,...body});
+ assert.equal(send('init',{source,model:currentModel}).reason,'waiting-for-browser-feature-read');
  return {runtime,send};}
 function frame(n,coordinates=[]){
  const receiptClock={id:'browser-performance-receipt',epoch:source.epoch,value:n*50+1,unit:'ms',domain:'dom-performance',semantics:'receipt-only',mappedSessionMs:n*50+1,mappingErrorMs:null,acquisitionQualified:false};
@@ -35,7 +35,7 @@ function frame(n,coordinates=[]){
  return {frame:f,observations};
 }
 const page=(x,y)=>({documentId:'doc',assetId:'revision-1',pageIndex:0,width:1000,height:1000,xPct:x,yPct:y});
-function primed(){const f=fixture();f.send('level',{level:'ground'});f.send('frame',frame(0));f.send('frame',frame(1,points(I,[0,0,0])));const seed=f.send('frame',frame(2,points(R,[.7,.04,.03])));assert.equal(seed.tracking?.phase,'provisional-seed',JSON.stringify({reason:seed.reason,phase:seed.tracking?.phase}));return f;}
+function primed(currentOwner=owner,currentModel=model){const f=fixture(currentOwner,currentModel);f.send('level',{level:'ground'});f.send('frame',frame(0));f.send('frame',frame(1,points(I,[0,0,0])));const seed=f.send('frame',frame(2,points(R,[.7,.04,.03])));assert.equal(seed.tracking?.phase,'provisional-seed',JSON.stringify({reason:seed.reason,phase:seed.tracking?.phase}));return f;}
 
 test('isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases',()=>{
  const manifest=JSON.parse(readFileSync(new URL('./kernel/sources.json',import.meta.url)));
@@ -104,7 +104,7 @@ test('Worker distribution notice installation retains every complete source lice
 });
 
 
-test('bounded diagnostics distinguish an observed cohort with insufficient map support from sticky terminal replies',()=>{
+test('bounded diagnostics distinguish real map loss from a fresh software-map bootstrap',()=>{
  const f=primed();
  const cohort=points(R,[.4,.04,.03]).map((point,index)=>({...point,featureId:index<23?point.featureId:61+index-23}));
  const lostInput=frame(3,cohort);
@@ -118,12 +118,17 @@ test('bounded diagnostics distinguish an observed cohort with insufficient map s
  assert.equal(lost.diagnostics.frontend.retiredFeatureCount,37);assert.ok(!('retiredFeatureIds'in lost.diagnostics.frontend));
  const next=frame(4);Object.assign(next.observations,{state:'unknown',inputState:'unknown',inputReason:'repeated-pixels-capture-freshness-unknown',
   reason:'x'.repeat(201),quality:{seeded:81,previous:0,forwardAccepted:0,retained:0,retainedRatio:null}});
- const terminal=f.send('frame',next);assert.equal(terminal.reason,lost.reason);assert.equal(terminal.tracking.actualPnPCalls,1);
- assert.equal(terminal.diagnostics.numerical.currentInputConsumed,false);assert.equal(terminal.diagnostics.numerical.pnpCallsThisInput,0);
+ const terminal=f.send('frame',next);assert.equal(terminal.reason,'waiting-for-current-features');assert.equal(terminal.tracking.actualPnPCalls,0);
+ assert.equal(terminal.diagnostics.numerical.currentInputConsumed,true);assert.equal(terminal.diagnostics.numerical.pnpCallsThisInput,0);
  assert.equal(terminal.diagnostics.numerical.mappedSupport,null);assert.equal(terminal.diagnostics.numerical.delivered,true);
  assert.equal(terminal.diagnostics.frontend.inputReason,'repeated-pixels-capture-freshness-unknown');
  assert.equal(terminal.diagnostics.frontend.reason,null);assert.equal(terminal.diagnostics.frontend.quality,null);
  assert.equal(terminal.canConfirmCurrent,false);assert.equal(terminal.conditionalPlan,null);
+ assert.equal(lost.numericalMap.restartPending,true);assert.equal(lost.planState.closed,true);
+ assert.equal(terminal.numericalMap.generation,1);assert.equal(terminal.numericalMap.restartPending,false);
+ assert.notEqual(terminal.numericalMap.ownerEpoch,owner.ownerEpoch);
+ assert.equal(terminal.diagnostics.numerical.requestSequence,1);assert.equal(terminal.diagnostics.numerical.readOrdinal,4);
+ assert.equal(terminal.diagnostics.numerical.skippedReadAttempts,4);
 });
 
 test('unchanged direct canonical owner still loses on an empty post-seed measurement, preserving the original baseline',()=>{
@@ -189,4 +194,111 @@ test('a current private ticket becomes unavailable immediately on absence and ca
  const fix=f.send('confirm',{currentSource:pose.currentSource,parentReceiptProof:{sourceReceiptPerformanceMs:pose.currentSource.receiptPerformanceMs,
   beforeSendPerformanceMs:pose.currentSource.receiptPerformanceMs+1,maximumAgeMs:1000,authority:'parent-same-realm-receipt-age-not-acquisition'},fixEventId:'too-late',page:page(.42,.492)});
  assert.equal(fix.reason,'stale-or-unavailable-browser-confirmation');assert.equal(fix.planState.anchorCount,0);
+});
+
+function fixCurrent(f,result,id,t){
+ return f.send('confirm',{currentSource:result.currentSource,parentReceiptProof:{sourceReceiptPerformanceMs:result.currentSource.receiptPerformanceMs,
+  beforeSendPerformanceMs:result.currentSource.receiptPerformanceMs+1,maximumAgeMs:1000,authority:'parent-same-realm-receipt-age-not-acquisition'},
+  fixEventId:id,page:page(.5-.2*t[0],.5-.2*t[1])});
+}
+const cohort=(rotation,t,offset)=>points(rotation,t).map(p=>({...p,featureId:p.featureId+offset}));
+
+test('real LOST retires the old registration and requires a new gauge, fresh PnP and three new fixes',()=>{
+ const f=primed();let oldPose;
+ for(const[n,t]of[[3,[.4,.04,.03]],[4,[.6,.04,.03]],[5,[.4,.24,.03]]]){
+  oldPose=f.send('frame',frame(n,points(R,t)));
+  assert.ok(['fix-captured','conditional-registration'].includes(fixCurrent(f,oldPose,`old-${n}`,t).planState.actionStatus));
+ }
+ const projected=f.send('frame',frame(6,points(R,[.5,.14,.03])));
+ assert.equal(projected.conditionalPlan.status,'conditional-projection');
+ const lost=f.send('frame',frame(7,cohort(R,[.5,.14,.03],60)));
+ assert.equal(lost.tracking.phase,'lost');assert.equal(lost.diagnostics.numerical.pnpCallsThisInput,1);
+ assert.equal(lost.planState.closed,true);assert.equal(lost.planState.anchorCount,0);
+ assert.equal(lost.planState.registrationStatus,'unknown');assert.equal(lost.conditionalPlan,null);assert.equal(lost.canConfirmCurrent,false);
+ const restarted=f.send('frame',frame(8));
+ assert.equal(restarted.numericalMap.generation,1);assert.notEqual(restarted.numericalMap.ownerEpoch,owner.ownerEpoch);
+ assert.equal(restarted.selectedPhysicalLevel,'ground');assert.equal(restarted.planState.level.id,'ground');
+ assert.equal(restarted.diagnostics.ingress.requestSequence,9);assert.equal(restarted.diagnostics.numerical.requestSequence,1);
+ assert.equal(restarted.diagnostics.numerical.skippedReadAttempts,8);assert.equal(restarted.provenance.epoch,source.epoch);
+ assert.equal(restarted.provenance.receiptClock.epoch,source.epoch);assert.equal(restarted.currentSource.sourceReadOrdinal,8);
+ assert.equal(restarted.tracking.actualPnPCalls,0);assert.equal(restarted.planState.anchorCount,0);
+ f.send('frame',frame(9,cohort(I,[0,0,0],120)));
+ const seed=f.send('frame',frame(10,cohort(R,[.7,.04,.03],120)));
+ assert.equal(seed.tracking.phase,'provisional-seed');assert.equal(seed.canConfirmCurrent,false);
+ let current=f.send('frame',frame(11,cohort(R,[.4,.04,.03],120)));
+ assert.equal(current.canConfirmCurrent,true);assert.equal(current.diagnostics.numerical.pnpCallsThisInput,1);
+ assert.notDeepEqual(current.currentSource.numericalMap,projected.currentSource.numericalMap);
+ assert.equal(fixCurrent(f,projected,'stale-old-ticket',[.5,.14,.03]).reason,'stale-or-unavailable-browser-confirmation');
+ current=f.send('frame',frame(12,cohort(R,[.4,.04,.03],120)));
+ const replay=fixCurrent(f,current,'old-3',[.4,.04,.03]);
+ assert.equal(replay.reason,'duplicate-browser-fix-event');assert.equal(replay.planState.anchorCount,0);
+ for(const[n,t]of[[13,[.4,.04,.03]],[14,[.6,.04,.03]],[15,[.4,.24,.03]]]){
+  current=f.send('frame',frame(n,cohort(R,t,120)));
+  const fixed=fixCurrent(f,current,`new-${n}`,t);
+  assert.equal(fixed.planState.anchorCount,n-12);
+  assert.equal(fixed.planState.fixedSource.ownerEpoch,current.numericalMap.ownerEpoch);
+  assert.equal(fixed.planState.fixedSource.epoch,source.epoch);
+  assert.equal(fixed.planState.fixedSource.readOrdinal,n);
+ }
+ const future=f.send('frame',frame(16,cohort(R,[.5,.14,.03],120)));
+ assert.equal(future.conditionalPlan.status,'conditional-projection');assert.equal(future.conditionalPlan.anchorDenominator,3);
+ assert.equal(future.numericalMap.generation,1);assert.equal(future.hardwareQualified,false);assert.equal(future.metricScale,null);
+});
+
+test('new-map admission keeps retired ingress IDs and clock rollback terminal',()=>{
+ for(const invalidate of ['id','clock']){
+  const f=primed();const lost=f.send('frame',frame(3,cohort(R,[.4,.04,.03],60)));
+  assert.equal(lost.tracking.phase,'lost');
+  const next=frame(4,cohort(I,[0,0,0],120));
+  if(invalidate==='id')next.observations.observations=points(I,[0,0,0]);
+  else next.frame.receiptClock.value=1;
+  const invalid=f.send('frame',next);assert.equal(invalid.kind,'withdrawn');
+  assert.equal(invalid.numericalMap.generation,0);assert.equal(invalid.currentSource,null);assert.equal(invalid.conditionalPlan,null);
+ }
+});
+
+test('causal loss recovery has identical prefixes and cannot consume a future read early',()=>{
+ const prefix=[frame(0),frame(1,points(I,[0,0,0])),frame(2,points(R,[.7,.04,.03])),frame(3,cohort(R,[.4,.04,.03],60)),
+  frame(7,cohort(I,[0,0,0],120)),frame(8,cohort(R,[.7,.04,.03],120))];
+ const run=extra=>{const runtime=createBrowserGaugeRuntime({now:()=>0});let id=0;
+  const send=(op,body={})=>runtime.accept({protocol:BROWSER_GAUGE_PROTOCOL,id:String(++id),owner,op,processingImplementationSha256:BROWSER_KERNEL_SHA256,...body});
+  send('init',{source,model});send('level',{level:'ground'});
+  return [...prefix,...extra].map(input=>send('frame',input));};
+ const short=run([]),long=run([frame(9,cohort(R,[.4,.04,.03],120))]);
+ assert.deepEqual(short,long.slice(0,short.length));assert.equal(short.at(-1).tracking.phase,'provisional-seed');
+ assert.equal(long.at(-1).canConfirmCurrent,true);assert.equal(short.at(-1).numericalMap.generation,1);
+ assert.equal(short.at(-2).diagnostics.numerical.skippedReadAttempts,7);
+});
+
+test('software map names stay bounded and distinct from any supported initial owner epoch',()=>{
+ for(const ownerEpoch of ['browser-map-generation:1','o'.repeat(256)]){
+  const f=primed({...owner,ownerEpoch});assert.equal(f.send('frame',frame(3,cohort(R,[.4,.04,.03],60))).tracking.phase,'lost');
+  const next=f.send('frame',frame(4,cohort(I,[0,0,0],120)));
+  assert.equal(next.numericalMap.generation,1);assert.notEqual(next.numericalMap.ownerEpoch,ownerEpoch);
+  assert.ok(next.numericalMap.ownerEpoch.length<=256);assert.equal(next.kind,'status');
+  assert.equal(next.owner.ownerEpoch,ownerEpoch);assert.equal(next.provenance.epoch,source.epoch);
+ }
+});
+
+test('source contract failure remains withdrawn instead of creating a new map generation',()=>{
+ const f=primed(),bad=frame(3,points(R,[.4,.04,.03]));bad.frame.imageTransformId='foreign';
+ assert.equal(f.send('frame',bad).kind,'withdrawn');
+ const later=f.send('frame',frame(4,cohort(I,[0,0,0],60)));
+ assert.equal(later.kind,'withdrawn');assert.equal(later.numericalMap.generation,0);
+ assert.equal(later.currentSource,null);assert.equal(later.canConfirmCurrent,false);
+});
+
+test('a caller cannot mutate the initial model declaration used by later maps',()=>{
+ const mutable={...model,K:[...model.K]},f=primed(owner,mutable);
+ mutable.width=160;mutable.height=120;mutable.K[0]=0;mutable.id='foreign-mutated-declaration';
+ const lost=f.send('frame',frame(3,cohort(R,[.4,.04,.03],60)));
+ assert.equal(lost.tracking.phase,'lost');
+ const fresh=f.send('frame',frame(4,cohort(I,[0,0,0],120)));
+ assert.equal(fresh.numericalMap.generation,1);assert.equal(fresh.reason,'waiting-for-common-chronological-anchor');
+ assert.equal(fresh.diagnostics.numerical.currentInputConsumed,true);
+ const seed=f.send('frame',frame(5,cohort(R,[.7,.04,.03],120)));
+ assert.equal(seed.tracking.phase,'provisional-seed');
+ const pose=f.send('frame',frame(6,cohort(R,[.4,.04,.03],120)));
+ assert.equal(pose.canConfirmCurrent,true);assert.equal(pose.provenance.width,model.width);
+ assert.equal(pose.provenance.epoch,source.epoch);assert.equal(pose.provenance.receiptClock.epoch,source.epoch);
 });

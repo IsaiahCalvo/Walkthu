@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "known_epochs": [
+    {
+      "pid": 58857,
+      "start": "1233860",
+      "pgid": 58856,
+      "ppid": 58856,
+      "state": "R",
+      "rss": 11010048
+    },
+    {
+      "pid": 58856,
+      "start": "1233860",
+      "pgid": 58856,
+      "ppid": 58853,
+      "state": "S",
+      "rss": 655360
+    },
+    {
+      "pid": 58853,
+      "start": "1233856",
+      "pgid": 58853,
+      "ppid": 462,
+      "state": "S",
+      "rss": 1835008
+    },
+    {
+      "pid": 58858,
+      "start": "1233872",
+      "pgid": 58858,
+      "ppid": 58857,
+      "state": "Z",
+      "rss": 0
+    }
+  ],
+  "matching_epochs_remaining": [],
+  "known_groups": [
+    58853,
+    58856,
+    58858
+  ],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 0.84,
+  "tool_exit_code": 0,
+  "receipt_sha256": "afea5b65c0156576bdce796f0b184fb0053e324ec6e2551675b2d9cccd253849",
+  "scope": "independent postreturn known epoch/group absence; authored metadata fixtures only; CPU 1 source policy"
+}

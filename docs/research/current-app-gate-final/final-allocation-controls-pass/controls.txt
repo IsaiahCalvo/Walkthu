@@ -1,0 +1,14 @@
+test_actual_larger_directory_blocks_are_charged (__main__.Models.test_actual_larger_directory_blocks_are_charged) ... ok
+test_new_directory_kernel_allowance_is_separate (__main__.Models.test_new_directory_kernel_allowance_is_separate) ... ok
+test_normal_growth_floor_and_margin_are_unchanged (__main__.Models.test_normal_growth_floor_and_margin_are_unchanged) ... ok
+test_original_refusal_is_retained_alongside_split_fit (__main__.Models.test_original_refusal_is_retained_alongside_split_fit) ... ok
+test_strict_global_equality_is_refused (__main__.Models.test_strict_global_equality_is_refused) ... ok
+test_tmp_shortfall_remains_a_refusal (__main__.Models.test_tmp_shortfall_remains_a_refusal) ... ok
+test_workspace_floor_and_git_reserve_must_fit (__main__.Models.test_workspace_floor_and_git_reserve_must_fit) ... ok
+test_workspace_git_is_not_counted_as_tmp_but_is_global (__main__.Models.test_workspace_git_is_not_counted_as_tmp_but_is_global) ... ok
+test_zero_observed_directory_blocks_still_has_fallback (__main__.Models.test_zero_observed_directory_blocks_still_has_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.016s
+
+OK

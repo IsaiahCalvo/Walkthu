@@ -1,0 +1,77 @@
+{
+  "protocol": "current-relay-lossy-reference-provenance-source-audit-v1",
+  "scope": "current cached source only; historical 2022 executable/configuration is not attested",
+  "sources": [
+    {
+      "repository": "JacobShatto/mocap_serial_relay",
+      "path": "src/main_files/opti_serial_relay.cpp",
+      "git_blob_sha1": "331fbe3ac982e53ea7922d478c149f5f69e36741",
+      "api_blob_url": "https://api.github.com/repos/JacobShatto/mocap_serial_relay/git/blobs/331fbe3ac982e53ea7922d478c149f5f69e36741",
+      "body_sha256": "0a68f01b94a0925aecf06adf3bad46846dc55425ff5e639925bbed63b08ed188",
+      "bytes": 18081
+    },
+    {
+      "repository": "JacobShatto/mocap_serial_relay",
+      "path": "src/common/printing.cpp",
+      "git_blob_sha1": "3e64cd490c54bf3b61a9e64e640673ac032e63f6",
+      "api_blob_url": "https://api.github.com/repos/JacobShatto/mocap_serial_relay/git/blobs/3e64cd490c54bf3b61a9e64e640673ac032e63f6",
+      "body_sha256": "c348571f8c986d3a267fbfd974c71de4a89fff28b7248f259746bec952eb1b10",
+      "bytes": 5104
+    },
+    {
+      "repository": "JacobShatto/mocap_serial_relay",
+      "path": "src/optitrack/optitrack.cpp",
+      "git_blob_sha1": "b4cc03bf04e300aea358f27cdcd6ae5e211d099c",
+      "api_blob_url": "https://api.github.com/repos/JacobShatto/mocap_serial_relay/git/blobs/b4cc03bf04e300aea358f27cdcd6ae5e211d099c",
+      "body_sha256": "1497dc436bd93b97e0a9d7704eefa422db956cfa812ba5056ff1f777761e0a45",
+      "bytes": 13527
+    }
+  ],
+  "findings": {
+    "pose_packet_freshness_not_established": true,
+    "natnet_frame_number_not_logged": true,
+    "mean_marker_error_not_logged": true,
+    "persistent_per_body_packet_state_logged": true,
+    "world_and_rigid_body_transform_not_logged": true,
+    "any_occurrence_in_test2_test3_proven": false
+  },
+  "actual_clock_audit_receipt_sha256": "083fd11dd9c43c2f19494b3c234b926276de274ae80c638b7f43fa7dfe8bd6ff",
+  "actual_clock_audit_reinterpreted_as_pose_freshness": false,
+  "metric_shared_frame_qualified": false,
+  "physical_FPR": null,
+  "next": "A separate text-only u_Time token-repeat count could report one held-packet symptom without numeric conversion or deleting/replacing rows. Non-repetition cannot prove fresh optical exposure because duplicate/held NatNet packets may receive new logger times. Numeric pose parsing remains closed.",
+  "current_git_commit": null,
+  "current_tree_sha1": "0e1533377282ee468b7894ffd279a4d67fe2b28e",
+  "commit_limit": "Cached tree/blob identities are exact. Current branch commit and historical 2022 revision were not recorded/recovered; do not substitute a tree/blob SHA for a commit.",
+  "central_directory_artifact_name_audit": {
+    "metadata_sha256": "8d3b81e1bc0c51a984d1725a9d745ad9cf17683e05d1c113a23672d8348b5b3f",
+    "entries": 2352,
+    "case_insensitive_name_substring_counts": {
+      ".tak": 0,
+      ".motive": 0,
+      ".natnet": 0,
+      ".pcap": 0,
+      ".ttp": 0,
+      "optitrack": 0,
+      "rigid": 0,
+      "chrony": 19
+    },
+    "limit": "Name-only audit of the already cached selected ZIP central directory; no body acquisition and no proof against differently named or external artifacts."
+  },
+  "source_line_ranges": {
+    "receive_parse": "opti_serial_relay.cpp:348-354",
+    "fresh_logger_time": "opti_serial_relay.cpp:370-372",
+    "present_body_only_cache_update": "opti_serial_relay.cpp:377-395",
+    "whole_vector_and_epoch_logging": "opti_serial_relay.cpp:455-460",
+    "frame_number_discarded": "optitrack.cpp:299-305",
+    "marker_error_discarded": "optitrack.cpp:400-406",
+    "non_frame_empty_return": "optitrack.cpp:423-427",
+    "cached_packet_logging": "printing.cpp:147-168"
+  },
+  "missing_resolution_artifacts": [
+    "Historical capture executable/source revision and launch options identifying transform and exact logger configuration",
+    "Motive session/project/calibration and rigid-body definitions tying test2 and test3 to an unchanged world and body origin/units",
+    "Original NatNet or Motive recording with frame/exposure identifiers and tracking-quality fields mapped to CSV rows",
+    "Measured clock/exposure/receipt synchronization and latency bounds for that capture"
+  ]
+}

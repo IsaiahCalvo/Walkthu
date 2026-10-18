@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases
+ok 1 - isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases
+  ---
+  duration_ms: 7.822545
+  type: 'test'
+  ...
+# Subtest: browser source cannot use Go protocol, Expo receipt or a mismatched independently held model
+ok 2 - browser source cannot use Go protocol, Expo receipt or a mismatched independently held model
+  ---
+  duration_ms: 12.878164
+  type: 'test'
+  ...
+# Subtest: real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets
+ok 3 - real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets
+  ---
+  duration_ms: 718.553046
+  type: 'test'
+  ...
+# Subtest: three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses
+ok 4 - three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses
+  ---
+  duration_ms: 1313.624622
+  type: 'test'
+  ...
+# Subtest: original source read ordinals and exact skipped counts survive dropped worker deliveries
+ok 5 - original source read ordinals and exact skipped counts survive dropped worker deliveries
+  ---
+  duration_ms: 2.087439
+  type: 'test'
+  ...
+# Subtest: an annotation on another page cannot silently reuse an old current ticket or register a different page
+ok 6 - an annotation on another page cannot silently reuse an old current ticket or register a different page
+  ---
+  duration_ms: 611.877671
+  type: 'test'
+  ...
+# Subtest: measurement absence withdraws current confirmation without attaching a future seed to an earlier I-am-here
+ok 7 - measurement absence withdraws current confirmation without attaching a future seed to an earlier I-am-here
+  ---
+  duration_ms: 226.025068
+  type: 'test'
+  ...
+# Subtest: foreign feature stream, frame grid, raw buffer and owner are rejected before new authority
+ok 8 - foreign feature stream, frame grid, raw buffer and owner are rejected before new authority
+  ---
+  duration_ms: 3.505226
+  type: 'test'
+  ...
+# Subtest: Worker distribution notice installation retains every complete source license verbatim
+ok 9 - Worker distribution notice installation retains every complete source license verbatim
+  ---
+  duration_ms: 2.681017
+  type: 'test'
+  ...
+# Subtest: bounded diagnostics distinguish real map loss from a fresh software-map bootstrap
+ok 10 - bounded diagnostics distinguish real map loss from a fresh software-map bootstrap
+  ---
+  duration_ms: 124.953351
+  type: 'test'
+  ...
+# Subtest: unchanged direct canonical owner still loses on an empty post-seed measurement, preserving the original baseline
+ok 11 - unchanged direct canonical owner still loses on an empty post-seed measurement, preserving the original baseline
+  ---
+  duration_ms: 170.06919
+  type: 'test'
+  ...
+# Subtest: post-seed absence validates every ingress while numerical delivery keeps original source ordinals and exact skipped reads
+ok 12 - post-seed absence validates every ingress while numerical delivery keeps original source ordinals and exact skipped reads
+  ---
+  duration_ms: 106.298861
+  type: 'test'
+  ...
+# Subtest: post-seed absence retires IDs at ingress so their later reuse withdraws before numerical admission
+ok 13 - post-seed absence retires IDs at ingress so their later reuse withdraws before numerical admission
+  ---
+  duration_ms: 93.327602
+  type: 'test'
+  ...
+# Subtest: empty absence still enforces original source-clock monotonicity before any solver skip
+ok 14 - empty absence still enforces original source-clock monotonicity before any solver skip
+  ---
+  duration_ms: 106.669739
+  type: 'test'
+  ...
+# Subtest: pre-seed empty inputs still reach original bootstrap counters and unchanged 4096-frame source budget
+ok 15 - pre-seed empty inputs still reach original bootstrap counters and unchanged 4096-frame source budget
+  ---
+  duration_ms: 1420.023771
+  type: 'test'
+  ...
+# Subtest: a current private ticket becomes unavailable immediately on absence and cannot attach to a later source
+ok 16 - a current private ticket becomes unavailable immediately on absence and cannot attach to a later source
+  ---
+  duration_ms: 218.936375
+  type: 'test'
+  ...
+# Subtest: real LOST retires the old registration and requires a new gauge, fresh PnP and three new fixes
+ok 17 - real LOST retires the old registration and requires a new gauge, fresh PnP and three new fixes
+  ---
+  duration_ms: 1311.978991
+  type: 'test'
+  ...
+# Subtest: new-map admission keeps retired ingress IDs and clock rollback terminal
+ok 18 - new-map admission keeps retired ingress IDs and clock rollback terminal
+  ---
+  duration_ms: 214.631363
+  type: 'test'
+  ...
+# Subtest: causal loss recovery has identical prefixes and cannot consume a future read early
+ok 19 - causal loss recovery has identical prefixes and cannot consume a future read early
+  ---
+  duration_ms: 535.81705
+  type: 'test'
+  ...
+# Subtest: software map names stay bounded and distinct from any supported initial owner epoch
+ok 20 - software map names stay bounded and distinct from any supported initial owner epoch
+  ---
+  duration_ms: 190.076757
+  type: 'test'
+  ...
+# Subtest: source contract failure remains withdrawn instead of creating a new map generation
+ok 21 - source contract failure remains withdrawn instead of creating a new map generation
+  ---
+  duration_ms: 88.320189
+  type: 'test'
+  ...
+# Subtest: a caller cannot mutate the initial model declaration used by later maps
+ok 22 - a caller cannot mutate the initial model declaration used by later maps
+  ---
+  duration_ms: 268.924471
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8249.050338
