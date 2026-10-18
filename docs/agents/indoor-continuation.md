@@ -46,17 +46,25 @@ Concrete app fix361a41d4/ce123d66 (post-owned-map missing measurements skip a so
 independent all-ingress lineage/clock validation, explicit request domains) remains
 isolated and not tested/integrated yet. Actual bounded source/tool freeze a8f3dd5c
 PASS5.7885s/peak99,794,944B; full TS launcher implementation pin gap was identified
-rather than hidden. Root has now admitted sequential tiny compiler-body pinning,
-seven pure accounting controls and numerical16 under exact fresh plans; actual
-results are pending. Focused13/lint/full-web-noEmit remain unexecuted/new GO needed.
-No geometry/detector/clock/quality gate was loosened and observed map loss remains.
+rather than hidden. The extra compiler/body101pin pass now PASSES0.11245s with
+fresh webtypes-v2 plan aabb24268fb7491348d9da89121d1fcd2dda8696bcd49df0b89137e7c7a81712.
+Actual seven pure accounting controls PASS0.41748s; actual numerical16/16 PASS,
+0fail, complete7.91433s/peak164,597,760B/74pins pre+postheld/known epochs+group
+absent/OOM0. Source ownerd5841879 records evidence in its isolated checkout;
+code/evidence are NOT yet integrated into this pending tree. Focused13 thenlint
+are now admitted/running under fresh joint budget; fullweb nonincremental types
+remain HELD. No geometry/detector/clock/quality gate was loosened, observed map
+loss remains, and these controls do not establish real-camera availability.
 
 H7 continuous-motion real-viewer source is in pending ref only; all new syntax,
 aggregation controls/materialization/browser runtime remain UNRUN. Require final
 passing product source, exact consumed-source closure and real resource forecast
 before its new cloud browser run. Learned-revisit owner prepared fixed Maggie
-header/tiny calibration and first32BODY-position arithmetic compatibility source
-plans only; no acquisition/row parsing/test occurred. All physical FPR, phone
+header/tiny calibration and first32BODY-position arithmetic compatibility source.
+Root has admitted only3 authored schema controls then fixed4Range128MiB/20s
+header+109B calibration acquisition, parallel with focused code controls under a
+reviewed joint forecast. No source result is claimed yet; actual body-row parsing
+and compatibility application remain unexecuted/HELD. All physical FPR, phone
 heading/accuracy and native guest qualification remain unknown.
 
 Next execute narrow source controls, separate fresh old-input audit/disposal, then
