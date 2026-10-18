@@ -1,4 +1,5 @@
 /** Original MIT; vendor code has its separate retained notice. No acquired camera clock. */
+import {ownStreamingResourcePolicy} from './resource-policy.mjs';
 import {createMonotonicFeatureLineage} from '../ordinal-streaming-lineage/lineage.mjs';
 export const STREAMING_OWNER_PROTOCOL='walkthu-streaming-monotonic-ordinal-owner/v1';
 export const FRAME_PROTOCOL = 'walkthu-go-monocular-ordinal/v1';
@@ -57,7 +58,8 @@ function model(value) {
  * Monotonic ordinals name read attempts; exact skipped counts do not prove native frame loss.
  * Input is committed before an initializer may run; exceptions cannot silently replay it.
  */
-export function createStreamingFrameOwner(options) {
+export function createStreamingFrameOwner(options, resourcePolicy) {
+  const resources = ownStreamingResourcePolicy(resourcePolicy);
   const o = owned(options, ['epoch', 'ownerEpoch', 'imageFrameId', 'processingImplementationSha256', 'pixelTransformId', 'model', 'featureLineageContract']);
   if(o.featureLineageContract!=='monotonic-mint/v1')throw Error('explicit-monotonic-mint-contract-required');
   const epoch = text(o.epoch), ownerEpoch = text(o.ownerEpoch), imageFrameId = text(o.imageFrameId), pixelTransformId = text(o.pixelTransformId), camera = model(o.model);
@@ -65,7 +67,7 @@ export function createStreamingFrameOwner(options) {
   // Canonical owned declaration identity, not an attested device calibration or an artifact digest.
   const modelKey = JSON.stringify(camera);
   const scopeKey=JSON.stringify([epoch,ownerEpoch,imageFrameId,o.processingImplementationSha256,pixelTransformId,modelKey]);
-  const lineage=createMonotonicFeatureLineage({scopeKey,maxAlive:80,maxFrames:4096,maxId:2147483647,contract:o.featureLineageContract});
+  const lineage=createMonotonicFeatureLineage({scopeKey,maxAlive:80,maxFrames:resources.maxAcceptedFrames,maxId:2147483647,contract:o.featureLineageContract});
   let last = null, sequence = 0, lastReceipt = null, retired = false, reason = null, accepting=false;
   return Object.freeze({
     model: camera, modelKey,
@@ -74,7 +76,7 @@ export function createStreamingFrameOwner(options) {
       if(accepting){retired=true;reason='streaming-owner-reentrant';lineage.fail(reason);throw Error(reason);}
       accepting=true;
       try {
-        if(sequence>=4096)throw Error('streaming-owner-frame-budget');
+        if(sequence>=resources.maxAcceptedFrames)throw Error('streaming-owner-frame-budget');
         const f = owned(value, ['protocol', 'epoch', 'ownerEpoch', 'requestId', 'requestSequence', 'readOrdinal', 'skippedReadAttempts',
           'imageFrameId', 'processingImplementationSha256', 'pixelTransformId', 'modelKey', 'width', 'height', 'axes', 'receipt',
           'captureClock', 'rawCaptureTimestampNs', 'nativeFrameId', 'sourceCameraOrdinal', 'features']);

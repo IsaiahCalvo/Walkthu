@@ -1,4 +1,5 @@
 /** MIT. Same-realm ownership of conditional camera poses and explicit page fixes. */
+import { ownStreamingResourcePolicy } from '../ordinal-monocular-streaming-bootstrap/resource-policy.mjs';
 import { createStreamingCameraTracker } from '../ordinal-monocular-streaming-tracking/tracker.mjs';
 import { registerThreeFixPlan, projectThreeFixPlan } from '../ordinal-three-fix-plan-registration/registration.mjs';
 
@@ -34,8 +35,9 @@ const pageKey = p => JSON.stringify([p.documentId, p.assetId, p.pageIndex, p.wid
  * A confirmation must reference the exact latest event issued by this owner.
  * The UI still owns consent and matching this software event to a genuine tap.
  */
-export function createPlanTrackingSession(options) {
-  const tracker = createStreamingCameraTracker(options);
+export function createPlanTrackingSession(options, resourcePolicy) {
+  const resources = ownStreamingResourcePolicy(resourcePolicy);
+  const tracker = createStreamingCameraTracker(options, resources);
   let closed = false, busy = false, level = null, levelRevision = 0;
   let latest = null, anchors = [], registration = null, page = null, reason = 'physical-level-unconfirmed';
   const usedFixIds = new Set();
@@ -96,6 +98,7 @@ export function createPlanTrackingSession(options) {
       catch { return fail('invalid-fix-event'); }
       if (!latest || input.confirmation === null || input.confirmation !== latest.confirmation || latest.levelRevision !== levelRevision) return fail('stale-or-foreign-fix-ticket');
       if (usedFixIds.has(input.fixEventId)) return fail('duplicate-fix-event');
+      if (usedFixIds.size >= resources.maxSuccessfulFixEvents) return fail('fix-event-capacity-exhausted');
       if (anchors.length >= 3) return fail('three-fix-budget-exhausted-reset-required');
       if (page !== null && pageKey(point) !== pageKey(page)) return fail('same-physical-page-required-not-adjacency');
       if (anchors.length && (anchors.at(-1).worldKey !== latest.worldKey || anchors.at(-1).sequence >= latest.sequence)) return fail('new-current-pose-required');
