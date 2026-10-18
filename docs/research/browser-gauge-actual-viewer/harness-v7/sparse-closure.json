@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-h7-reviewed-sparse-closure/v1",
+  "reviewedCommit": "f4739b0a54c4346838ab5631de91c5807cfdda70",
+  "closureReviewed": true,
+  "scope": "Authored actual-viewer Next dev browser qualification only, never full npm verification",
+  "paths": [
+    "AGENTS.md",
+    ".gitattributes",
+    ".gitignore",
+    "package.json",
+    "package-lock.json",
+    "apps/web",
+    "packages/shared",
+    "experiments/visual-features",
+    "experiments/ordinal-monocular-vo/vendor",
+    "experiments/native-auxiliary-adapter",
+    "apps/mobile/modules/walkthu-native-basalt/witness-v2",
+    "docs/research/browser-gauge-actual-viewer/host.tsx",
+    "docs/research/browser-gauge-actual-viewer/harness-v7"
+  ],
+  "generatedFiles": [
+    {
+      "path": "apps/web/src/app/dev/browser-gauge-actual-viewer/page.tsx",
+      "bytes": 2772,
+      "source": "docs/research/browser-gauge-actual-viewer/host.tsx, full Git blob58cb81238c8113a6e59a7bc23fe5fdfd7e34f196"
+    },
+    {
+      "path": "apps/web/next.config.ts",
+      "bytes": 1607,
+      "source": "1564B original plus43B documented cachefalse insertion; full override body conservatively charged in addition to selected original"
+    }
+  ],
+  "review": [
+    "Entire apps/web selected: actual viewer/toolbar/link-overlay/picker; browser camera/controller/Worker and kernel/notice bodies; server actions/layout/auth/proxy/utils/config; every web public asset and CSS. No hand-picked main-thread fake/viewer replacement.",
+    "Host imports WalkthroughViewer and WalkthroughDetails through web @ alias. Root layout imports Geist/GeistMono (real free normal font fetch), auth/tab-shell/dev-logger and globals.css. globals.css imports tailwindcss from own installed dependencies. Web tsconfig is self-contained (no root extends). Next config imports only node builtins and two web-local Stripe/storage helpers; postcss imports own installed Tailwind plugin.",
+    "@walkthrough/shared resolves packages/shared/src/index.ts (package exports/main), selected full package/src/config. Shared web-facing type imports remain in selected root.",
+    "Camera observations imports experiments/visual-features/tracker.js +feature-observations.js; tracker imports local vendor/jsfeat-selected.cjs. Entire visual-features prefix selected. Derived Worker kernel includes copied numerical modules/notices in apps/web; four external original vendor aliases resolve experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs and experiments/visual-features/vendor/jsfeat-selected.cjs. Neither vendor body has further runtime imports.",
+    "Native auxiliary decoder imports experiments/native-auxiliary-adapter/adapter; adapter runtime imports shared clock-bracket; transport local native-types. Entire adapter prefix selected. NativeBasalt viewer adapter runtime imports witness-v2/viewer-contract and build; both runtime closures only protocol.ts (type imports erased). Entire witness-v2 selected, but unused viewer-source/native-only test imports are not claimed executed.",
+    "PDF renderer uses real react-pdf styles from installed deps and public /pdf.worker.min.mjs. Git-tracked worker1046214B and authored two-pages.pdf1260B/image-page.png5281B are inside selected full apps/web/public. No customer assets or generated external fixtures.",
+    "Selected prefixes intentionally include some tests/research receipts that browser never imports; their bytes still count. This is not a full test/typecheck closure. Any future added runtime import outside selected prefixes blocks materialization until reviewed and added."
+  ],
+  "inspectionMethod": "Pinned Git source inspection, targeted import/export scans with grep.threads=1/packedGitWindowSize1m/packedGitLimit4m and exact host/layout/config/package/public asset bodies. Initial default Git mmap scans failed under32MiB virtual bound, then bounded-window source scans completed; no body inventory/hash sweep or runtime.",
+  "dependencies": {
+    "releasedRoot": "/tmp/walkthu-browser-gauge-actual-viewer-v6",
+    "device": 34,
+    "tmpDevice": 34,
+    "retiredFullCopyUsed": false,
+    "scope": "Existing released immutable ordinary dependency links; aliases rewritten internally in new future checkout; fresh full body/stat/alias guards required before real run."
+  },
+  "latestH7Overlay": "Current source/evidence e763aa00 not necessarily all published into reviewed main; before materialization parent must reconcile H7 owned-prefix exact snapshot. Any extra new source/plan bytes added after forecast must be separately charged, never silently omitted."
+}

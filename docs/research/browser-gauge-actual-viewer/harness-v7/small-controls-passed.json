@@ -1,0 +1,151 @@
+{
+  "schema": "walkthu-h7-small-controls-observation/v1",
+  "sourceCommit": "3cb82dcb",
+  "planSha256": "17f91c6aaf3bcd57e6a24e7a6f3032748013578af9e9c472a400482d26393a23",
+  "tool": {
+    "session": 24208,
+    "exit": 0,
+    "chunk": "a96a50",
+    "outerPid": 49804,
+    "outerStartTicks": 964998,
+    "outerEpochAbsentAfter": true
+  },
+  "result": "PASS",
+  "elapsedS": 1.2485141969991673,
+  "commands": [
+    {
+      "builtin": "compile-only-no-import-or-main",
+      "source": "small-controls.py",
+      "elapsed": 0.0071833550009614555
+    },
+    {
+      "builtin": "compile-only-no-import-or-main",
+      "source": "sparseforecast.py",
+      "elapsed": 0.0023042720004013972
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "classification.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.14545407500008878
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "controls.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08268342399969697
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "safe-aggregate.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.09173976200145262
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "scenario.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.08119665599951986
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "--check",
+        "camera-input.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.07491377299993474
+    },
+    {
+      "argv": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=64",
+        "controls.cjs"
+      ],
+      "exit": 0,
+      "elapsed": 0.17933782499858353
+    }
+  ],
+  "controls": [
+    {
+      "name": "captured anchors require explicit accepted registration; unknown reason is not rejection",
+      "passed": true
+    },
+    {
+      "name": "requested stage stays distinct from late dispatch and missing phase",
+      "passed": true
+    },
+    {
+      "name": "confirmation belongs to this attempt and worker; source contexts never bridge epochs",
+      "passed": true
+    },
+    {
+      "name": "safe aggregate separates missing and sticky zero from consumed one; no raw payload escapes",
+      "passed": true
+    }
+  ],
+  "frozenSourcePythonNodePinsHeld": true,
+  "samples": 13,
+  "maxGapS": 0.20874879800066992,
+  "peakOwnedRssPlusOutputBytes": 58802819,
+  "peakStrictActualBytes": 9502777344,
+  "memoryCurrentRange": {
+    "first": 11798446080,
+    "min": 11798446080,
+    "max": 11807674368,
+    "last": 11799916544
+  },
+  "memoryBasis": "sum anon+shmem+kernel+file_dirty+file_writeback+unevictable, deliberately no reclaimability assumption; raw memory.stat field and memory.current ranges retained",
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "remainingGroups": [],
+  "external": {
+    "receipt.json": {
+      "path": "/dev/shm/walkthu-h7-small-controls-20261018-a/receipt.json",
+      "bytes": 17297,
+      "sha256": "374a6cb4dc3d3640bf28ac138680f82fcabf1c4260748ca1672ee708f9b278ff"
+    },
+    "stdout.txt": {
+      "path": "/dev/shm/walkthu-h7-small-controls-20261018-a/stdout.txt",
+      "bytes": 643,
+      "sha256": "72f82481eb88228f344476a664edbacd5096ca5eeedda0170f881a6b9061c893"
+    },
+    "stderr.txt": {
+      "path": "/dev/shm/walkthu-h7-small-controls-20261018-a/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "limits": "Two builtin Python syntax compiles, five CJS syntax checks and four authored evidence classification/aggregate regressions only. No sparse inventory/materialization, product application, camera, browser, real Worker or numerical availability execution. Complete raw cgroup memory.stat ranges remain in the bounded external receipt. Best-effort process/group/resource samples are not continuous OS proof; only the outer epoch was independently observed here."
+}
