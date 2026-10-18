@@ -13,7 +13,79 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 00:59 UTC
+## Current execution checkpoint — 2026-10-18 01:08 UTC
+
+Goal ACTIVE/UNFINISHED. H8 actual camera→real frontend→emitted Worker→actual viewer
+is WHOLE PASS/tool0/175.028s, both endpoint-held and continuous-motion contexts
+integration PASS. Real Page2→Link→Done→immediate Page1 survives1100ms, actual
+pointer/hit gates hold; physical-level/source/owner/readonly controls and cleanup
+pass. This qualifies the navigation fix on app7da899b8, not later product changes.
+Worker receipt c28f1807a345259ab88701a05fb55bdf4b0b518a7d41313917cd58055180b72b;
+browser results81a710c772054c8accdfbf5396280ab757fd193c130f14e22023f6c006d3466c.
+Intermediate ownerreceipt51edc028... retains tail-pending; separate exact final
+owner tool JSON establishes job0/publisher0/final-owned[]/wholePASS. Source/tool/
+dependency guards held/OOM0;284samples/maxgap0.9812s, peakstrict12,875,997,184B and
+owned3,480,032,570B under4GiB. Work159.420s/publication174.845s. Root independently
+observed outer57577/1194957 and Worker57580/1194974 live and later17 recorded exact
+epochs absent, auditd7a59d2e.... Small outer briefly inherited0–4, root corrected it
+at01:01:14 to2,3,4 after exact-epoch check; Worker was correctly2,3,4 throughout.
+Record this scheduling variance; never claim outer affinity correct from launch.
+Safe evidence98f54f47 integrated; raw frames/traces/coordinates remain external.
+
+Numerical outcome remains NEGATIVE in BOTH cases: fewer than3 genuine current
+fixes, no accepted registration or future projection. Continuous actual arm
+windows saw62/64/64 pixel-correspondence inputs with currentInputConsumed=false
+and PnPdelta0 after terminal map loss; last window had0>250ms context gaps. Its
+first/only genuine PnP saw79 features but0 mapped matches/79 unmapped against80
+landmarks. Held baseline had2 confirmables with mapped76/78 before later zero-map
+support. This falsifies the stopped-scene-only explanation; it is not phone or
+accuracy proof. Source audit finds createPlanTrackingSession retains a single
+terminal lost tracker, so later good frames never get consumed. A disjoint runtime
+wrapper recovery is now being implemented, not yet tested: genuine lost retires
+old plan/anchors/tickets/projection; next admitted read creates a distinct software
+map generation, preserves raw capture/source epoch, clock, ordinal and independent
+ingress retired-ID ownership, and requires three NEW same-map fixes. Contract/
+source-order failures remain terminal. No bootstrap/PnP/geometry/window relaxation.
+Keep derived kernel/processing identity unchanged and map identity explicit. See
+camera-pipeline-qualification-next; another report alone does not finish the Goal.
+
+Second movement-panel defect is fixed and actually qualified: active-source raw
+clock rollback or predicted-target rollback with increasing raw time now withdraws
+its direction. Same-context fixes/pause/resume cannot revive it; unrelated/foreign
+rejections preserve valid arrows; genuinely new clock/frame contexts reseed.
+Engine last-valid-position policy is intentionally unchanged. Owner8e9f8d78,
+product f1a49de5a55bfee72fd44b7fd4d967cb2777d44e; specific baseline RED qualified
+9.585s, all25 focused tests PASS21.566s and two-file lint PASS12.214s,1523pins held,
+all observed groups/epochs absent/OOM0. Single-active/single-blocked context limit
+is explicit, not a complete historical retired-context registry. Publication proof
+2b724bedee94a693e481dd541732b47e7995df9b5b038c6e57d149d9c3e5c790. Final integrated
+types/default verification still required; H8 earlier7da does not cover this change.
+
+Complete magnetic feature-only inventory remains actual PASS:77 training windows,
+73 indexed/94 queries=2 candidates+4 ambiguous+86 no-match+2 low-information; raw
+values external, physicalFPR null. Both prior failures retained, no optical numeric
+consumption yet. A six-artifact reference admission gate now requires actual full
+producer/outer PASS+plan+inventory+scoped seal+terminal, not seal alone. New9 authored
+controls and bounded opaque2BBG acquisition are next; no numeric reference parser
+runtime admitted. Primary sources do not justify8m negatives: scans cross/shared
+return legs, historical frame/unit/clock chain unknown, optional relay transform
+unlogged. Start with reference clock/tracking coverage; no stale-pose replacement
+or changing the sealed query universe. Preserve historical BBG prefix quarantine.
+
+Final gate has actual7 guard controls plus separately actual8 donor-decision
+controls PASS; exact ordered source/dependency donors declared at6e032a60. No actual
+final forecast/materialization/Next output-link build qualifier/full verify yet.
+After numerical recovery checks and H9 actual-viewer rerun, integrate final product,
+fresh exact read-only donor forecast→materialization→actual unchanged default
+Next build qualifier→unchanged one-worker npm run verify:lint (3900s whole).
+Historical oldb8 internal default3611 PASS/outer postcheckFAIL remains separate.
+Preserve every old/unique/raw/build output; no retired-full-source input reuse.
+Phone0.5/stable QR/lab/inbox and production remain untouched. No paid service/build/
+SDK/AI/research, mandatory survey, new owner walk, customer upload, credentials,
+Mac/manual install/restart, production merge or hourly reminder. Exact publisher
+mapping external /workspace/scratch/indoor-git-connector-state.json remains authoritative.
+
+## Previous execution checkpoint — 2026-10-18 00:59 UTC
 
 Goal ACTIVE/UNFINISHED. Qualified movement-panel fix remains integrated. A second
 actual product defect is now fixed: an 800ms live-transform synchronization queued
