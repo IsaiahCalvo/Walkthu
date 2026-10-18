@@ -2,6 +2,15 @@
 
 Source audit base: `7b429b26c01cf55722dcf79def8380a2cd414b24`.
 
+Actual focused qualification at source `506c1f1a` is complete: all 18 panel tests
+PASS (full Bash 14.498 s), and both changed TSX files PASS scoped lint (20.471 s).
+The old panel exhibits the intended missing-arrow failure after authored motion.
+That RED wrapper remains FAILED because its source-frame matcher encountered
+Vitest's ellipsis; root independently confirmed the exact post-motion assertion
+before authorizing GREEN. Full logs, frozen inputs, receipts, earlier failures
+and this distinction are preserved in [results/actual-v1](results/actual-v1).
+Final integrated typechecking/default verification remains a separate root task.
+
 The panel previously replaced its displayed translation result after every
 accepted event. The translation leaf intentionally returns
 `not-a-provider-position` for unrelated observations. Browser motion delivers
@@ -28,10 +37,13 @@ Five new authored panel cases use the real shared engine and movement transform:
 - Verify fixes, pause, unavailable VIO and an actual provider vertical excursion
   withdraw the arrow despite subsequent auxiliary callbacks.
 
-Existing tests remain in the focused file: expected total 18 cases. All new
-tests and lint are **UNRUN** at source preparation. `git diff --check` passed;
-this is whitespace validation only. No accuracy, phone timing, physical-up or
-walking-heading qualification follows from these synthetic controls.
+Existing tests remain in the focused file: actual total 18 cases passed. All
+1,524 declared source/tool pins held before and after RED/GREEN/lint; known
+observed process epochs and groups were absent and OOM deltas zero. GREEN peak
+observed combined RSS was 473,468,928 bytes; lint peak was 368,377,856 bytes.
+Observations are best effort, not continuous resource guarantees. No accuracy,
+phone timing, physical-up or walking-heading qualification follows from these
+synthetic controls.
 
 ## Prospective bounded validation
 
@@ -72,7 +84,13 @@ epoch/group cleanup. `memory_accounting.py` is copied unchanged from the existin
 qualified boundary runner helper. The Vitest command explicitly uses the
 installed, source-confirmed `--configLoader runner` option so config compilation
 does not write `.vite-temp` through the new alias into old dependencies.
-All these new preparation/supervisor scripts remain **UNRUN** until admission.
+Actual preparation passed after the preserved wrapper/Git/sparse-source failures
+and two genuine import startup failures. The inherited source closure omitted
+the witness module's tracked three-file tsconfig extends chain; the final freeze
+adds that real chain and preserves its compiler settings. No config override or
+mocked witness contract was used. Source-copy/freeze v4 passed in 2.981 s full
+Bash, with 12,838,742 declared source bytes and 1,524 pins. Preparation self peak
+RSS was observed; combined Git-child peak was not independently measured.
 
 Root must freeze the real commit and current other-lane reservation, run a bounded
 outer wrapper and independently inspect its exact terminal result:

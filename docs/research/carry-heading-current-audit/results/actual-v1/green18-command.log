@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /tmp/walkthu-carry-heading-current-audit/apps/web
+
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  00:34:09
+   Duration  11.83s (transform 2.33s, setup 81ms, import 3.19s, tests 4.83s, environment 3.03s)
+

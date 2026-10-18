@@ -1,0 +1,172 @@
+{
+  "schema": "walkthu-carry-heading-auxiliary-publication/v1",
+  "atUtc": "2026-10-18T00:35:17.009194+00:00",
+  "sourceHead": "506c1f1a3f533ca29e1e1a9c75f6bbdced0dcd5e",
+  "productSourceCommit": "4bea40da166c24d0ea36f3348f62eee9260e8e26",
+  "planSha256": "a3732bba39c63817b2b7c6bd5a67c7adc829938a376368bb38031232388899fb",
+  "pinCount": 1524,
+  "specificRegression": {
+    "testOutcome": "intended post-motion missing-arrow failure on old panel",
+    "wrapperOutcome": "FAILED: expectedCommandOutcomeHeld false; formatter truncated toBe(originalAngle) from code frame",
+    "rootManualQualification": "Root independently read exact pinned panel.test.tsx111:19 after line110 motion-status assertions; initial registered arrow had passed. Root authorized unchanged-plan GREEN separately. Historical wrapper failure remains unchanged."
+  },
+  "green": {
+    "tests": 18,
+    "files": 1,
+    "commandExit": 0,
+    "wrapperSuccess": true,
+    "fullBashSeconds": 14.498,
+    "receipt": "green18-receipt.json"
+  },
+  "lint": {
+    "files": 2,
+    "commandExit": 0,
+    "wrapperSuccess": true,
+    "fullBashSeconds": 20.471,
+    "receipt": "lint2-receipt.json"
+  },
+  "sourcePrePost": "1524 declared source/tool bodies/stat identities and new node_modules alias held in specificRED/GREEN/lint receipts",
+  "epochAudit": {
+    "remainingKnownEpochs": [],
+    "scope": "Previously observed inner process epochs plus Python outer owner, read after all terminal phases; not continuous process observation"
+  },
+  "dataScope": "Authored synthetic positions, document geometry and devicemotion only; no customer data, phone trace, public dataset samples, pixels or raw physical sensor capture",
+  "limits": [
+    "No phone accuracy or walking-heading qualification",
+    "No real-camera availability result",
+    "Final integrated typecheck and unchanged default verification remain root tasks",
+    "Remaining installed transitive dependency bodies not independently rehashed in focused runs; prior broad unchanged-body audit scope retained"
+  ],
+  "files": [
+    {
+      "path": "frozen-plan.json",
+      "sha256": "a3732bba39c63817b2b7c6bd5a67c7adc829938a376368bb38031232388899fb",
+      "bytes": 528267
+    },
+    {
+      "path": "freeze-v2-receipt.json",
+      "sha256": "e0f08646ba4352fc65c4cf328868ec9b3dcc678c8f48e589b6a0241ae9489c89",
+      "bytes": 487
+    },
+    {
+      "path": "freeze-v3-receipt.json",
+      "sha256": "99bf78483a05fb7bbfdc6685bced68c6af036625a496694698abb646e6de312b",
+      "bytes": 486
+    },
+    {
+      "path": "freeze-v4-receipt.json",
+      "sha256": "251e64833f6da60a6d873cf808042b6020c727ee3bb765ee14c2ecd07379f9f7",
+      "bytes": 486
+    },
+    {
+      "path": "preparation-wrapper-refusal.txt",
+      "sha256": "edbe47204943cdd0e2c73b656876576a393789ba9a090b2cef9ce504500c3189",
+      "bytes": 78
+    },
+    {
+      "path": "preparation-threaded-lstat-failure.txt",
+      "sha256": "2ef927e29c32e5d69056799db7994d901a3090cc6de98c97ef71ec18238d4495",
+      "bytes": 1366
+    },
+    {
+      "path": "preparation-threaded-lstat-retry-failure.txt",
+      "sha256": "f23181373e2e33060a1eb7b5d93db444f40d7d1f442dddf3a0460db3d3bc73f1",
+      "bytes": 1366
+    },
+    {
+      "path": "preparation-sparse-docs-failure.txt",
+      "sha256": "e6191a3379a4593fc9b60cef5fb14b4a7d341726325b7bd749b7996bf1d268f6",
+      "bytes": 478
+    },
+    {
+      "path": "freeze-v2-outer.txt",
+      "sha256": "e21bf059dc2e24bfef4b0323d3983026b4ef57ee2a2771bdbc9948f4c3c647b4",
+      "bytes": 496
+    },
+    {
+      "path": "freeze-v3-outer.txt",
+      "sha256": "cd4a7cda7ed9f5e78916d8a600746b754109c5fd588e6a8063afe39a51d8a587",
+      "bytes": 495
+    },
+    {
+      "path": "freeze-v4-outer.txt",
+      "sha256": "8cc39378387f36d2c6b36ab5c611b60562a3d1e4238dc55e2abf3c1b75ecda8d",
+      "bytes": 495
+    },
+    {
+      "path": "startup-v1-receipt.json",
+      "sha256": "dcc03ea2f84778bd1b86c33cb1471ac58b60f59e351f601a7f325417fb2736ad",
+      "bytes": 13622
+    },
+    {
+      "path": "startup-v1-command.log",
+      "sha256": "d4edc3e29aee6628d2d628d7ff14ad8ba576dfacaff25c375d38dd5695286688",
+      "bytes": 1441
+    },
+    {
+      "path": "startup-v1-outer.txt",
+      "sha256": "beacc38fd097648e1b38beaec5a0373552a8951211f5eb2fa39b27fdb2cd9643",
+      "bytes": 233
+    },
+    {
+      "path": "startup-v2-receipt.json",
+      "sha256": "1d3f0dc2c361bff2ecf48a30b257641e32cfbafb06517a04995ebeba364d027a",
+      "bytes": 13625
+    },
+    {
+      "path": "startup-v2-command.log",
+      "sha256": "23949fb38936da3c1e37d1df0146815435e4955021862eac8a64fb1249b43993",
+      "bytes": 1441
+    },
+    {
+      "path": "startup-v2-outer.txt",
+      "sha256": "c44beb736e72e19a9775086809b1c80ac8dbee63774ad0be96da8c5d05b0200f",
+      "bytes": 233
+    },
+    {
+      "path": "specific-red-receipt.json",
+      "sha256": "bfc6e2532f508f67ac66e040b49b1da5fdbe0ba34a9e302263db083847f4024a",
+      "bytes": 13641
+    },
+    {
+      "path": "specific-red-command.log",
+      "sha256": "7e84f721fa1d0b25cb46beacd56aba2cc16f20bb39114df38d01ea082baae125",
+      "bytes": 6693
+    },
+    {
+      "path": "specific-red-outer.txt",
+      "sha256": "771b069f0687424559618e57bc6e156c962a4919bb0f1f3893779a65cddc04ae",
+      "bytes": 235
+    },
+    {
+      "path": "green18-receipt.json",
+      "sha256": "1873d7de00a8c7b1f41accd3d6a74bcfc5d92d99342d9d54263e83d8432c9a92",
+      "bytes": 13565
+    },
+    {
+      "path": "green18-command.log",
+      "sha256": "32734735331ff627b60fcd6493986857e1dab2224d9ae13d559f586f351001ae",
+      "bytes": 240
+    },
+    {
+      "path": "green18-outer.txt",
+      "sha256": "fe15cda5f2dda48ef114c5a4df77cef8135e44be9743519b647c42ee80d46b42",
+      "bytes": 236
+    },
+    {
+      "path": "lint2-receipt.json",
+      "sha256": "201eee78e87360d5efbfbd858c7b40eb780b3b1f43f7313748135ca83b190a80",
+      "bytes": 13646
+    },
+    {
+      "path": "lint2-command.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "lint2-outer.txt",
+      "sha256": "504c3cb97e5119a3e7cdb9035972e1a56eb49c59bd90be5cc8a015511f0ff776",
+      "bytes": 235
+    }
+  ]
+}
