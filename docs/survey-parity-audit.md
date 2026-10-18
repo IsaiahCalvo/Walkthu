@@ -4,7 +4,7 @@ Reference: `/workspace/Survey`, inspected read-only. Scope: matching drawing, an
 
 ## Release status
 
-The requested control changes are implemented. The latest changes have not been deployed. Production remains at `d7ed0a696f37f7e81273c9c6dd5c0cc48e8bf83c`; release is waiting for the pending Supabase CLI sign-in so the database migrations can be applied before deployment.
+The requested control changes are implemented and the database updates are applied. The latest application changes have not yet been deployed. Production remains at `d7ed0a696f37f7e81273c9c6dd5c0cc48e8bf83c` while the final release build is checked.
 
 Already live: drawing/erasing performance improvements, the circular eraser cursor, spring return and flick mechanics, zoom limits, fixed rails, Survey icons, shared color/dropdown controls and viewport scrollbars.
 
@@ -34,10 +34,11 @@ Walkthru’s project is `whykqvjslxprlyztwcbp`. The connected Supabase MCP is sc
 - `20261017015328_survey_annotation_text_and_line_style.sql`
 - `20261017215856_walkthrough_page_display_order.sql`
 
-Pending migrations:
+Newly applied and verified migrations:
 
-- `20261017222026_survey_callout_text_format.sql`
-- `20261017225400_survey_page_delete_restore.sql`
-- `20261017232500_survey_page_operations.sql`
+- `20261018004408_survey_callout_text_format.sql`
+- `20261018004432_survey_page_delete_restore.sql`
+- `20261018004433_survey_page_operations.sql`
+- `20261018004702_survey_page_copy_rpc_boundary.sql`
 
-The execution environment restarted and cleared the CLI keyring login. A fresh CLI login is pending. Apply these targeted migrations and inspect their live metadata before deploying the new code. Do not describe these changes as live until the production alias resolves to the new commit. No Survey database changes were made.
+A fresh authorized login restored access. The credential is now saved in protected files outside Git, with a committed recovery command and runbook. Fresh-process checks passed with no CLI credential file or environment token. Twelve live validator cases pass; function ACLs, empty search paths and virtual-page guards are verified. The public page-copy RPC is an authenticated-only invoker wrapper; its authorized copy transaction runs in the private schema. Five PostgreSQL tests cover that boundary and content-copy behavior. The new advisor warning is cleared; the existing [leaked-password-protection warning](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) remains unchanged. Local migration filenames match Supabase’s recorded versions. No customer content or Survey database rows were changed during these checks. See [Supabase access](supabase-access.md).

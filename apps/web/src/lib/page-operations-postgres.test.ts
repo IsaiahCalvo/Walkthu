@@ -79,6 +79,11 @@ async function database() {
   );
   if (!name) throw new Error("Missing page operations migration");
   await db.exec(read(name));
+  const boundary = readdirSync(migrations).find((name) =>
+    name.endsWith("_survey_page_copy_rpc_boundary.sql"),
+  );
+  if (!boundary) throw new Error("Missing page copy RPC boundary migration");
+  await db.exec(read(boundary));
   await db.exec(
     `grant usage on schema public,auth,private to authenticated;grant select,update on public.walkthroughs to authenticated;grant select on public.floors,public.floor_assets to authenticated;set role authenticated;select set_config('request.jwt.claim.sub','${OWNER}',false);`,
   );
@@ -104,6 +109,34 @@ async function inspect(db: PGlite, query: string) {
   return (await db.query(query)).rows;
 }
 describe("atomic Survey page operations", () => {
+  it("exposes only an authenticated invoker wrapper around the private copy transaction", async () => {
+    const db = await database();
+    const result = await db.query(`
+      select n.nspname as schema, p.prosecdef as definer,
+        has_function_privilege('authenticated',p.oid,'execute') as authenticated,
+        has_function_privilege('anon',p.oid,'execute') as anon,
+        has_function_privilege('service_role',p.oid,'execute') as service
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where p.proname in ('copy_walkthrough_pages','copy_walkthrough_pages_internal')
+      order by n.nspname;
+    `);
+    expect(result.rows).toEqual([
+      {
+        schema: "private",
+        definer: true,
+        authenticated: true,
+        anon: false,
+        service: false,
+      },
+      {
+        schema: "public",
+        definer: false,
+        authenticated: true,
+        anon: false,
+        service: false,
+      },
+    ]);
+  });
   it("copies nodes, notes, files, audio ranges and strokes with independent identities", async () => {
     const db = await database();
     expect(await copy(db)).toMatchObject({ status: "saved", revision: 1 });
