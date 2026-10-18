@@ -6,9 +6,12 @@ Zenodo record7814818, DOI10.5281/zenodo.7814818,
 https://zenodo.org/records/7814818. The author record declares **CC BY4.0**:
 https://creativecommons.org/licenses/by/4.0/ . Paper: DOI10.3390/s23083897.
 
-Current inspection reads archive metadata, three author EXPLANATION members and one
-partial test2 BBG compressed CSV prefix for textual header diagnosis only. No actual
-row values were parsed/evaluated. No raw data is redistributed in Git. Metadata interpretation,
+Current inspection reads archive metadata, three author EXPLANATION members,
+partial test2 BBG and Maggie compressed CSV prefixes for textual headers, and the
+complete109B author calibration member. A separately admitted diagnostic evaluates
+only the first32 retained Maggie body positions against the fixed author transform
+with predeclared serialization envelopes. Its output is scalar counts/hash identity
+only, with no matcher or physical accuracy claim. No raw data is redistributed in Git. Metadata interpretation,
 pilot selection and original MIT Python source are Walkthu's additions; no author
 endorsement is implied. Header inspection preserves partial compressed
 bytes externally, parses textual column names only, and cannot validate complete

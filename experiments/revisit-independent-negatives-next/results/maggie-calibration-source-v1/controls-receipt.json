@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "plan_sha256": "0181a35a7c52d8d7a310530a0923626559df262d1feb50703be0eb3bff81329d",
+  "initial": {
+    "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+    "conservative": 11597447168,
+    "memory_current": 13860696064,
+    "filecache": 12698042368,
+    "ceiling": 16106127360,
+    "tmp_free": 1312481280,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "source_pre_held": true,
+  "source_final_held": true,
+  "phases": [
+    {
+      "label": "controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_uav_maggie_calibration.py"
+      ],
+      "exit": 0,
+      "seconds": 0.25634346900005767
+    }
+  ],
+  "known": [
+    {
+      "pid": 47509,
+      "start": "863477",
+      "pgid": 47509,
+      "ppid": 47508,
+      "state": "Z",
+      "rss": 0
+    }
+  ],
+  "outer_entry_epochs": [
+    {
+      "pid": 47508,
+      "start": "863448",
+      "pgid": 47507,
+      "ppid": 47507,
+      "state": "R",
+      "rss": 10878976
+    },
+    {
+      "pid": 47507,
+      "start": "863447",
+      "pgid": 47507,
+      "ppid": 47504,
+      "state": "S",
+      "rss": 655360
+    },
+    {
+      "pid": 47504,
+      "start": "863435",
+      "pgid": 47504,
+      "ppid": 462,
+      "state": "S",
+      "rss": 1835008
+    }
+  ],
+  "source_post_held": true,
+  "remaining_owned": [],
+  "final": {
+    "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+    "conservative": 11597762560,
+    "memory_current": 13861261312,
+    "filecache": 12698050560,
+    "ceiling": 16106127360,
+    "tmp_free": 1312477184,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "owned_peak_rss": 25878528,
+  "samples": [
+    {
+      "since_entry_s": 0.22375684500002535,
+      "owned_rss": 16515072,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 11600429056,
+      "memory_current": 13863710720,
+      "filecache": 12698042368,
+      "ceiling": 16106127360,
+      "tmp_free": 1312481280,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.34174593500029005,
+      "owned_rss": 25878528,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 11607904256,
+      "memory_current": 13871124480,
+      "filecache": 12698042368,
+      "ceiling": 16106127360,
+      "tmp_free": 1312481280,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.4534166989997175,
+      "owned_rss": 11403264,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 11597774848,
+      "memory_current": 13861261312,
+      "filecache": 12698050560,
+      "ceiling": 16106127360,
+      "tmp_free": 1312477184,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  ],
+  "seconds": 0.5938177999996697,
+  "error": null,
+  "scope": "Authored schema-only controls. OwnerAS128MiB/childAS96MiB/combinedRSS128MiB, external10s/work7s/CPU0/output1MiB. Fresh actual anon+shmem+kernel +own128MiB+other2GiB+inside1GiB<15GiB. Entry owner/timeout/Bash epochs captured; postreturn absence separately checked. OS/stdlib/DSO closure not attested.",
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

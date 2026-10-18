@@ -1,0 +1,135 @@
+{
+  "status": "passed",
+  "scope": "three authored schema controls plus actual fixed Maggie-header/tiny-calibration acquisition only; no actual body-row parse or transform",
+  "controls": {
+    "tests": 3,
+    "tool_exit": 0,
+    "bash_real_s": 0.7,
+    "plan_sha256": "0181a35a7c52d8d7a310530a0923626559df262d1feb50703be0eb3bff81329d",
+    "receipt_sha256": "714a495fd24ba621112972ce04eba9f8689d3b00b46181df96fc466369e7ea7f",
+    "combined_peak_rss": 25878528
+  },
+  "acquisition": {
+    "tool_exit": 0,
+    "bash_real_s": 4.62,
+    "outer_s": 4.29981616799887,
+    "driver_s": 3.8033169909995195,
+    "combined_peak_rss": 34000896,
+    "logical_plan_sha256": "91b57c37d2c3c8642a0e73c21a301a8bdb2e31ab4983bfe18a76051db2777fb8",
+    "outer_plan_sha256": "9a51eae6e13747b568d41586c106c57b6aa3102eecf91799efd4d6443fd43147",
+    "outer_receipt_sha256": "481433961d381397fbae40db6616745a9abc1e9940fc4cfc2ff55453495dca63",
+    "inner_receipt_sha256": "d4ed2623b01b8bf557b18875d9869f8013b1c0d1aa2e033c7cc29e4d38d49c51",
+    "actual_maggie_header_fields": 124,
+    "maggie_compressed_prefix_bytes": 16384,
+    "maggie_expanded_prefix_bytes": 65536,
+    "maggie_partial_prefix_sha256": "08d247c5496c6a15062df9ce99c559928b890eb16b3a115ea79a04b581be1d73",
+    "maggie_whole_member_integrity_qualified": false,
+    "calibration_whole_member_bytes": 109,
+    "calibration_complete_crc_verified": true,
+    "calibration_observed_sha256": "9fb5b235498185e25272a36f06814de39e6e8310d984aa56b1b4029aa333b2ca",
+    "calibration_schema": "one sensor/nine finite nondefault parameters/nonzero diagonal",
+    "calibration_applied": false,
+    "calibration_applicability": "unknown"
+  },
+  "source_tool_guards": {
+    "controls_pins": 5,
+    "outer_pins": 13,
+    "logical_acquisition_pins": 10,
+    "all_pre_post_final_held": true
+  },
+  "post_return_epochs": {
+    "controls": {
+      "outer_epoch_checks": [
+        {
+          "entry": {
+            "pid": 47508,
+            "start": "863448",
+            "pgid": 47507,
+            "ppid": 47507,
+            "state": "R",
+            "rss": 10878976
+          },
+          "same_epoch_remaining": false
+        },
+        {
+          "entry": {
+            "pid": 47507,
+            "start": "863447",
+            "pgid": 47507,
+            "ppid": 47504,
+            "state": "S",
+            "rss": 655360
+          },
+          "same_epoch_remaining": false
+        },
+        {
+          "entry": {
+            "pid": 47504,
+            "start": "863435",
+            "pgid": 47504,
+            "ppid": 462,
+            "state": "S",
+            "rss": 1835008
+          },
+          "same_epoch_remaining": false
+        }
+      ],
+      "owned_groups_remaining": []
+    },
+    "outer": {
+      "outer_epoch_checks": [
+        {
+          "entry": {
+            "pid": 47557,
+            "start": "866554",
+            "pgid": 47556,
+            "ppid": 47556,
+            "state": "R",
+            "rss": 10878976
+          },
+          "same_epoch_remaining": false
+        },
+        {
+          "entry": {
+            "pid": 47556,
+            "start": "866554",
+            "pgid": 47556,
+            "ppid": 47553,
+            "state": "S",
+            "rss": 655360
+          },
+          "same_epoch_remaining": false
+        },
+        {
+          "entry": {
+            "pid": 47553,
+            "start": "866545",
+            "pgid": 47553,
+            "ppid": 462,
+            "state": "S",
+            "rss": 1835008
+          },
+          "same_epoch_remaining": false
+        }
+      ],
+      "owned_groups_remaining": []
+    }
+  },
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "exact_commands": [
+    "time -p timeout -k 1s 10s python -B experiments/revisit-independent-negatives-next/run_uav_source_controls.py experiments/revisit-independent-negatives-next/maggie-controls-plan-v1.json 0181a35a7c52d8d7a310530a0923626559df262d1feb50703be0eb3bff81329d /tmp/revisit-maggie-controls-20261018-v1",
+    "time -p timeout -k 1s 20s python -B experiments/revisit-independent-negatives-next/run_uav_acquisition_epochs.py experiments/revisit-independent-negatives-next/maggie-acquisition-outer-plan-v1.json 9a51eae6e13747b568d41586c106c57b6aa3102eecf91799efd4d6443fd43147 /tmp/revisit-uav-maggie-outer-20261018-v1"
+  ],
+  "evidence_limits": [
+    "Maggie partial compressed prefix only; no complete-member/whole-archive CRC/SHA",
+    "Calibration compatibility/applicability/training independence/hardware accuracy remain unknown",
+    "BBG receipt-vs-capture/unit/frame/clock uncertainties unchanged",
+    "No matcher/optical-position/body-row parsing/transform executed",
+    "Raw sensor prefix/calibration bytes stay external; no customer data/new phone walk",
+    "OS/stdlib/DSO dependency closure not attested"
+  ]
+}

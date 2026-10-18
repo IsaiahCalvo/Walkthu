@@ -1,5 +1,5 @@
 {
-  "status": "Ten authored controls PASS; actual ONE BBG partial CSV header diagnostic PASS; no actual row/reference/matcher evaluation, no Maggie/calibration acquisition",
+  "status": "Prior source/control gates PASS; separately admitted four authored controls and actual fixed32-body-position compatibility audit PASS; no matcher/pose/calibration promotion/physical FPR",
   "dataset": {
     "record": "https://zenodo.org/api/records/7814818",
     "authors": [
@@ -19,9 +19,9 @@
     "central_directory_bytes": 271466,
     "directory_entries": 2352,
     "explanations_opened": 3,
-    "sensor_members_opened": 1,
+    "sensor_members_opened": 2,
     "full_archive_crc_validated": false,
-    "scope_sensor_member": "one partial BBG prefix for header only; not complete member, no row evaluation"
+    "scope_sensor_member": "partial BBG+Maggie prefixes for header only, one complete109B calibration for schema; no sensor-row evaluation"
   },
   "candidate_pilot": {
     "choice_before_sensor_or_reference_values": "first two complete orthogonal scans after documented rigid-body change; test1 incomplete, test2 enrollment and test3 heldout",
@@ -187,5 +187,38 @@
     "full_crc_or_sha_validated": false,
     "all_six_pre_post_final_pins_held": true,
     "no_maggie_or_calibration_or_row_parsing": true
+  },
+  "actual_maggie_calibration": {
+    "source_proof_sha256": "4e146d5f391c10002368d7feaa1746ced296f9168f33b5b75060eb86ec980dc0",
+    "outer_receipt_sha256": "481433961d381397fbae40db6616745a9abc1e9940fc4cfc2ff55453495dca63",
+    "bash_s": 4.62,
+    "combined_peak_rss_bytes": 34000896,
+    "maggie_fields": 124,
+    "partial_maggie_compressed_bytes": 16384,
+    "partial_maggie_sha256": "08d247c5496c6a15062df9ce99c559928b890eb16b3a115ea79a04b581be1d73",
+    "maggie_whole_member_integrity": false,
+    "calibration_bytes": 109,
+    "calibration_complete_crc_validated": true,
+    "calibration_observed_sha256": "9fb5b235498185e25272a36f06814de39e6e8310d984aa56b1b4029aa333b2ca",
+    "calibration_schema": "sensor1/parameters9 finite nondefault/nonzero-diagonal",
+    "applicability": "unknown",
+    "applied": false,
+    "no_actual_row_or_transform_or_matcher_evaluation": true
+  },
+  "first32_logger_compatibility": {
+    "scope": "only fixed source body positions0..31, no adaptive selection/new source bytes",
+    "available": 32,
+    "compared": 32,
+    "all_axes_inside_positions": 32,
+    "scalar_axes_inside_predeclared_envelope": 96,
+    "unavailable": 0,
+    "bash_s": 0.75,
+    "combined_peak_rss_bytes": 16908288,
+    "pins_held": 9,
+    "oom": 0,
+    "safe_result_sha256": "609d654381d8cc5fb0a5acc8e802c73c48ccbb5f440dc98ad4befa1d595b3909",
+    "proof_sha256": "fd300debfacc774228a7af7a7f291096022f0316ba5fbe7a3aee7dc6829b2f86",
+    "interpretation": "necessary per-axis serialization compatibility only, not full-record/physical accuracy/coefficient-training independence/historical floating-build attestation",
+    "matcher_or_calibration_promotion": false
   }
 }

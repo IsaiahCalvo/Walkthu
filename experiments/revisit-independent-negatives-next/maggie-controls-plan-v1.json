@@ -1,0 +1,46 @@
+{
+  "protocol": "three-authored-maggie-calibration-schema-controls-v1",
+  "status": "UNRUN until frozen exact root-authorized controls launch",
+  "expected_tests": 3,
+  "commands": [
+    [
+      "controls",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_uav_maggie_calibration.py"
+      ]
+    ]
+  ],
+  "resource": "own128MiB/AS128/childAS96/10whole7work CPU0/other2GiB+inside1GiB/global15; output1MiB; no sensor/no network",
+  "pins": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/uav_source.py",
+      "bytes": 6425,
+      "sha256": "197dfe61b9547c8c69775dbda9f800c7e12064ebaeb064257c1f836d42df95da"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/inspect_uav_maggie_calibration.py",
+      "bytes": 11320,
+      "sha256": "ce5d0a5a39f2d56f111996acadab2415cd7a07048cd42769b453d3e554392a7f"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_uav_maggie_calibration.py",
+      "bytes": 1557,
+      "sha256": "bf0287a87f3294b2374f4b8cf355ae8febd254ffe247acf36c09ea74489fe644"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_uav_source_controls.py",
+      "bytes": 5923,
+      "sha256": "905d8b978378f5d1c3b90c03b1ed31ea6228399aa1bdda49816965e3473404ca"
+    }
+  ]
+}

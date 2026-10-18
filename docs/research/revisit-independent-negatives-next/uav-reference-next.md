@@ -11,7 +11,10 @@ This increment implements `empirical_reference.py` and `uav_source.py`,
 plus ten authored controls that actually **PASS**. It does not change the matcher,
 calibration gate, thresholds, strict negative checker or app. One actual BBG partial
 compressed CSV prefix was acquired for header inspection only. Its row bodies were
-not parsed/evaluated; no Maggie or calibration member was opened.
+not parsed/evaluated. A later separately admitted Maggie-header/calibration task
+now passes, followed by a separately admitted fixed32-body-position arithmetic
+diagnostic. It supports only first32-position logger-transform compatibility,
+without physical accuracy, full-record applicability or matcher promotion.
 
 The author record supplies a 3,114,077,566B archive and publisher MD5, explicit
 CC-BY4.0, magnetic/IMU records and motion-capture reference. Only its 65,536B ZIP
@@ -110,12 +113,13 @@ Next executable sequence after a fresh acquisition lease:
    challenge internal invalid tracking/gaps despite valid endpoints, clock/frame
    mismatch, all abstentions, causality, inventory tampering, exact large ns and
    calibrated/estimated-state leakage. No sensor acquisition is needed for this gate.
-2. BBG header diagnosis is completed. Maggie header and calibration reads remain
-   **UNRUN**, requiring separate admission after the main full-app runtime gate.
-   The existing directory includes109B `20220414_outdoorCal.cal`; verify contents,
-   applicability and independence from held-out features before calibrated=True.
-   No calibration member has been opened. Pin exact source unit/frame/time mapping
-   before metric reference construction; keep receipt/capture clock distinction.
+2. BBG and Maggie header/tiny calibration source qualification is now completed.
+   See `maggie-calibration-next.md`: actual Maggie124 fields and complete109B
+   calibration CRC/schema pass, while applicability remains unknown/applied=False.
+   Separately admitted first32-body-position audit now PASS (32 positions/all96
+   axes inside fixed serialization envelopes); this is logger compatibility only.
+   Pin source unit/frame/time mapping before metric reference construction; keep
+   receipt/capture clock distinction and parameter-training independence unknown.
 3. If supported, acquire only the four preselected complete members with explicit
    compressed/expanded/time caps, CRC/source guards and external raw storage.
    Resolve calibration provenance before invoking the unchanged matcher; never

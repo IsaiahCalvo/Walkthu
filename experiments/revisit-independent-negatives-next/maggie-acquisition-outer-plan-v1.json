@@ -1,0 +1,87 @@
+{
+  "protocol": "exact-maggie-calibration-acquisition-outer-epochs-v1",
+  "logical_acquisition_plan": "91b57c37d2c3c8642a0e73c21a301a8bdb2e31ab4983bfe18a76051db2777fb8",
+  "scope": "No altered acquisition semantics or new members; outer epochs/resource/whole-time only",
+  "authored_controls_prerequisite": "PASS3 receipt714a495fd24ba621112972ce04eba9f8689d3b00b46181df96fc466369e7ea7f",
+  "commands": [
+    [
+      "acquisition",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/inspect_uav_maggie_calibration.py",
+        "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/uav-maggie-calibration-plan-v1.json",
+        "91b57c37d2c3c8642a0e73c21a301a8bdb2e31ab4983bfe18a76051db2777fb8",
+        "/tmp/revisit-uav-maggie-calibration-20261018-v1"
+      ]
+    ]
+  ],
+  "resource": "combinedRSS128MiB/owner+childAS128MiB CPU0/18work20whole/no retry; same own128+other2GiB+inside1GiB/global15 fresh guards; output1MiB; no body-row parsing",
+  "pins": [
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-directory.bin",
+      "bytes": 271466,
+      "sha256": "710fb23ea07e8cb9b8fc9135ffa02a6b81ff7ccc9cf12252a54d6ee9bd43e5b5"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-directory.json",
+      "bytes": 546614,
+      "sha256": "8d3b81e1bc0c51a984d1725a9d745ad9cf17683e05d1c113a23672d8348b5b3f"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-record.json",
+      "bytes": 5954,
+      "sha256": "7e7d7edc7b5c2db0e41747bc471b444149762051412cd0de04fb7bbb5cad8721"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/uav_source.py",
+      "bytes": 6425,
+      "sha256": "197dfe61b9547c8c69775dbda9f800c7e12064ebaeb064257c1f836d42df95da"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/inspect_uav_maggie_calibration.py",
+      "bytes": 11320,
+      "sha256": "ce5d0a5a39f2d56f111996acadab2415cd7a07048cd42769b453d3e554392a7f"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_uav_maggie_calibration.py",
+      "bytes": 1557,
+      "sha256": "bf0287a87f3294b2374f4b8cf355ae8febd254ffe247acf36c09ea74489fe644"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/20220414_researchData-EXPLANATION.md",
+      "bytes": 4271,
+      "sha256": "2c4358bca711fbe059157ae2cd269bbc47bcf2511eca79e11e659ee9e7354622"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-src-mod-pni_rm3100.c",
+      "bytes": 17955,
+      "sha256": "67987341dae41d329da7491e28586906324af33676ae90c8d4c47881c3b33b56"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-LICENSE",
+      "bytes": 1081,
+      "sha256": "89e31abee9892fea057c6d80e34178e855fa012e0dc106c5ff1b1b1016e543dc"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_uav_acquisition_epochs.py",
+      "bytes": 5936,
+      "sha256": "de52d372b2a4ff79e7e89a1c8b735e61250f2c6d2c909b48e9b4f1db505ea046"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/uav-maggie-calibration-plan-v1.json",
+      "bytes": 5427,
+      "sha256": "91b57c37d2c3c8642a0e73c21a301a8bdb2e31ab4983bfe18a76051db2777fb8"
+    },
+    {
+      "path": "/tmp/revisit-maggie-controls-20261018-v1/receipt.json",
+      "bytes": 3397,
+      "sha256": "714a495fd24ba621112972ce04eba9f8689d3b00b46181df96fc466369e7ea7f"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "protocol": "fixed-uav-maggie-header-and-tiny-calibration-v1",
+  "status": "SOURCE_READY_UNRUN; no acquisition/tests/body parsing during full app runtime",
+  "url": "https://zenodo.org/api/records/7814818/files/UAV_and_mocap_data_20220214_to_20221027.zip/content",
+  "archive_bytes": 3114077566,
+  "data_license": "CC-BY-4.0; Prince Kuevor, Ella Atkins, James Cutler; DOI10.5281/zenodo.7814818",
+  "selection": "fixed test2_maggie header and109B same-date outdoorCal only, chosen from cached directory before sensor/calibration values",
+  "prior_qualification": "BBG17 actual header diagnostic passed; epoch-us is receive/log receipt, not attested optical exposure; units/shared frame remain unknown",
+  "members": [
+    {
+      "name": "20220414_researchData/flight_data/test2_maggie.csv",
+      "flags": 0,
+      "compression": 8,
+      "crc32": 3735570751,
+      "compressed": 7767438,
+      "uncompressed": 34327091,
+      "offset": 232385215,
+      "kind": "header-prefix"
+    },
+    {
+      "name": "20220414_researchData/calibration/20220414_outdoorCal.cal",
+      "flags": 0,
+      "compression": 8,
+      "crc32": 1744644278,
+      "compressed": 71,
+      "uncompressed": 109,
+      "offset": 132216678,
+      "kind": "complete-calibration"
+    }
+  ],
+  "forecast_other_growth_bytes": 2147483648,
+  "resource_contract": "future fresh actual anon+shmem+kernel + conservative additional own128MiB + other growth2GiB + inside1GiB <15GiB; CPU0/10CPU-s/18work/20whole; AS/RSS128MiB, disk512MiB reserve, output<1MiB; no retry/redirect",
+  "http_caps": "FOUR exact206 requests only; two30B local headers plus bounded name\u2264512/extra\u22644096 for each member; Maggie payload16384B, calibration payload71B; Maggie inflate\u226465536B, calibration exactly109B with110B overflow sentinel; fail if ignored Range",
+  "integrity_scope": "Maggie partial compressed prefix only, no whole-member CRC/SHA; calibration may receive complete-member EOF/length/CRC and observedSHA only; no whole3GB archive validation",
+  "calibration_output": "only encoding/count/finite/default/nonzero schema flags, content hashes and CRC status; coefficients/raw body external, calibration applicability/training independence unknown, not applied",
+  "forbidden": [
+    "new members or opportunistic episode choice",
+    "Maggie body-row parsing",
+    "calibration application or using optical attitude as a feature",
+    "automatic NTP correction or epoch/clock/frame/unit inference",
+    "population or physical FPR claims",
+    "whole-file claims for partial Maggie prefix"
+  ],
+  "authored_precondition": {
+    "status": "UNRUN",
+    "tests": 3,
+    "command": "python -B -m unittest -v test_uav_maggie_calibration.py",
+    "scope": "authored finite/default/malformed calibration-schema cases only; no data/network"
+  },
+  "acquisition_command": "time -p timeout -k 1s 20s python -B experiments/revisit-independent-negatives-next/inspect_uav_maggie_calibration.py experiments/revisit-independent-negatives-next/uav-maggie-calibration-plan-v1.json PLAN_SHA256 /tmp/revisit-uav-maggie-calibration-20261017-v1",
+  "pin_preparation": "Known primary metadata/tool/source hashes reused from prior sealed manifests; ONLY the two new small source files hashed during source-only prep. Full pins revalidated only in future admitted runtime. No acquisition/test/large hash sweep ran.",
+  "pins": [
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-directory.bin",
+      "bytes": 271466,
+      "sha256": "710fb23ea07e8cb9b8fc9135ffa02a6b81ff7ccc9cf12252a54d6ee9bd43e5b5"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-directory.json",
+      "bytes": 546614,
+      "sha256": "8d3b81e1bc0c51a984d1725a9d745ad9cf17683e05d1c113a23672d8348b5b3f"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-record.json",
+      "bytes": 5954,
+      "sha256": "7e7d7edc7b5c2db0e41747bc471b444149762051412cd0de04fb7bbb5cad8721"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/uav_source.py",
+      "bytes": 6425,
+      "sha256": "197dfe61b9547c8c69775dbda9f800c7e12064ebaeb064257c1f836d42df95da"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/inspect_uav_maggie_calibration.py",
+      "bytes": 11320,
+      "sha256": "ce5d0a5a39f2d56f111996acadab2415cd7a07048cd42769b453d3e554392a7f"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_uav_maggie_calibration.py",
+      "bytes": 1557,
+      "sha256": "bf0287a87f3294b2374f4b8cf355ae8febd254ffe247acf36c09ea74489fe644"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/20220414_researchData-EXPLANATION.md",
+      "bytes": 4271,
+      "sha256": "2c4358bca711fbe059157ae2cd269bbc47bcf2511eca79e11e659ee9e7354622"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-src-mod-pni_rm3100.c",
+      "bytes": 17955,
+      "sha256": "67987341dae41d329da7491e28586906324af33676ae90c8d4c47881c3b33b56"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-LICENSE",
+      "bytes": 1081,
+      "sha256": "89e31abee9892fea057c6d80e34178e855fa012e0dc106c5ff1b1b1016e543dc"
+    }
+  ]
+}

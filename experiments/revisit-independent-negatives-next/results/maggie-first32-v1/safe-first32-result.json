@@ -1,0 +1,29 @@
+{
+  "protocol": "author-rm3100-first32-body-compatibility-v1",
+  "counts": {
+    "selected_body_positions": 32,
+    "available_body_positions": 32,
+    "compared_positions": 32,
+    "axes_inside_serialization_envelope": 96,
+    "all_axes_inside_positions": 32,
+    "unavailable_missing_prefix_positions": 0
+  },
+  "calibration_applied_to_matcher": false,
+  "parameter_applicability": "unknown",
+  "parameter_training_independence": "unknown",
+  "calibration_accuracy": "unknown",
+  "physical_accuracy_qualified": false,
+  "physical_FPR": null,
+  "optical_pose_used": false,
+  "historical_floating_build_attested": false,
+  "tolerance_basis": "fixed %.4lf half-quantum propagated through author matrix; necessary axis envelopes only",
+  "execution_status": "completed-diagnostic",
+  "selection": "body positions0..31; invalid/unavailable retained",
+  "compressed_source_scope": "partial test2_maggie prefix, not whole-member integrity",
+  "compressed_prefix_sha256": "08d247c5496c6a15062df9ce99c559928b890eb16b3a115ea79a04b581be1d73",
+  "calibration_observed_sha256": "9fb5b235498185e25272a36f06814de39e6e8310d984aa56b1b4029aa333b2ca",
+  "source_pre_held": true,
+  "no_network": true,
+  "interpretation": "Necessary axis serialization compatibility only; no calibration promotion or physical accuracy/FPR claim",
+  "source_post_held": true
+}

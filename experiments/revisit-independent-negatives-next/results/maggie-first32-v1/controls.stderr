@@ -1,0 +1,9 @@
+test_first32_positions_never_replace_invalid_with_later_good_row (test_author_calibration_compatibility.FixedAuthorArithmeticControls.test_first32_positions_never_replace_invalid_with_later_good_row) ... ok
+test_nontrivial_fixed_dependency_and_quantization_boundary (test_author_calibration_compatibility.FixedAuthorArithmeticControls.test_nontrivial_fixed_dependency_and_quantization_boundary) ... ok
+test_truncated_missing_duplicate_and_failed_positions_conserved (test_author_calibration_compatibility.FixedAuthorArithmeticControls.test_truncated_missing_duplicate_and_failed_positions_conserved) ... ok
+test_wrong_gain_schema_precision_and_extreme_representation_unknown (test_author_calibration_compatibility.FixedAuthorArithmeticControls.test_wrong_gain_schema_precision_and_extreme_representation_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+OK
