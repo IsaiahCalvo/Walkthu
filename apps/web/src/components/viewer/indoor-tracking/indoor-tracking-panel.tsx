@@ -94,8 +94,13 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const send = useCallback((event: IndoorTrackingEvent) => {
     const decision = session.engine.accept(event);
     if (decision.accepted) {
-      direction.current = session.movement.observe(event, Math.max(0, performance.now()-session.origin));
-      if (direction.current.state !== "conditional") setMovement(null);
+      const observed = session.movement.observe(event, Math.max(0, performance.now()-session.origin));
+      // Auxiliary readings neither withdraw translation nor renew its original
+      // endpoint. Explicit resets and provider unknowns still replace it.
+      if (observed.reason !== "not-a-provider-position") {
+        direction.current = observed;
+        if (observed.state !== "conditional") setMovement(null);
+      }
     }
     appendRecording(event, decision); return decision;
   }, [session, appendRecording]);

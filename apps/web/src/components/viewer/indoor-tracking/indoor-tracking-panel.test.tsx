@@ -5,9 +5,10 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WebXRProviderOptions, WebXRSession } from "./webxr-provider";
 import type { CameraObservationOptions } from "./camera-observations";
-import { IndoorTrackingEngine, type IndoorTrackingEvent } from "@walkthrough/shared";
+import { IndoorTrackingEngine, type IndoorPose, type IndoorTrackingEvent } from "@walkthrough/shared";
 import type { PhysicalLevelControls } from "../physical-levels/use-physical-levels";
 import { IndoorTrackingPanel } from "./indoor-tracking-panel";
+import * as pageLocation from "./page-location";
 
 const mock = vi.hoisted(() => ({ options: null as WebXRProviderOptions | null, stop: vi.fn(async () => {}), running: false, useReal: false }));
 const camera = vi.hoisted(() => ({ options: null as CameraObservationOptions | null,
@@ -38,14 +39,14 @@ function geometry() {
   screen.getByTestId("viewport").getBoundingClientRect = () => new DOMRect(0, 0, 1200, 900);
   screen.getByTestId("plan").getBoundingClientRect = () => new DOMRect(0, 0, 1000, 500);
 }
-function pose(x: number, tracking: "tracking" | "lost" = "tracking") {
+function pose(x: number, tracking: "tracking" | "lost" = "tracking", patch: Partial<IndoorPose> = {}) {
   const options = mock.options!;
   const at = options.nowSessionMs();
   options.onEvent({ eventId: `synthetic-${x}-${tracking}`, receivedSessionMs: at,
     clock: { id: "synthetic-receipt", epoch: "fixture", value: performance.now(), unit: "ms", semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null },
     kind: "provider-pose", pose: { providerId: "synthetic-camera", frameId: "local", frameEpoch: "one", horizontalHandedness: "left-handed-up",
       xM: x, yM: 0, upM: 0, reportedErrorM: null, tracking, qualification: "conditional", qualificationEvidenceId: "synthetic-only",
-      nativeBuildId: null, providerVersion: "fixture", correlationGroups: ["fixture"] },
+      nativeBuildId: null, providerVersion: "fixture", correlationGroups: ["fixture"], ...patch },
     webXR: { providerInstanceId: "synthetic-provider", rawClock: "browser-performance-time-origin", animationFrameCallbackTimeMs: performance.now(), predictedDisplayTimeMs: null, receiptPerformanceMs: performance.now(), sessionSequence: 1, frameSequence: x,
       referenceSpace: "local-floor", referenceEpoch: 0, domOverlayType: "screen" } });
 }
@@ -77,7 +78,67 @@ async function showCameraCheck() {
   });
 }
 
+function confirmHere(clientX: number) {
+  fireEvent.click(screen.getByRole("button", { name: "I am here" }));
+  fireEvent.click(screen.getByTestId("physical-location-picker"), { clientX, clientY: 250 });
+}
+
+async function registeredMovementWithMotion() {
+  vi.useFakeTimers(); motionBrowser(); render(<Host />); geometry();
+  await showCameraCheck();
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Check camera + motion" })); });
+  act(() => pose(0)); confirmHere(100);
+  act(() => { vi.advanceTimersByTime(200); pose(1); }); confirmHere(200);
+  act(() => { vi.advanceTimersByTime(200); pose(2); vi.advanceTimersByTime(200); pose(3); vi.advanceTimersByTime(200); });
+  expect(screen.getByLabelText("Movement estimate")).toBeInTheDocument();
+}
+
 describe("actual-viewer location control", () => {
+  it("retains translation across real motion callbacks without renewing endpoint provenance or expiry", async () => {
+    const movement = vi.spyOn(pageLocation, "trackingMovementInViewport");
+    const accept = vi.spyOn(IndoorTrackingEngine.prototype, "accept");
+    await registeredMovementWithMotion();
+    const original = movement.mock.calls.at(-1)![3]!;
+    expect(original.state).toBe("conditional");
+    expect(original.to?.eventId).toBe("synthetic-3-tracking");
+    const endpoint = original.to;
+    const originalAngle = screen.getByLabelText("Movement estimate").querySelector("svg")!.style.transform;
+    act(() => { motionReading(100); vi.advanceTimersByTime(200); });
+    const readings = accept.mock.calls.map(([event]) => event as IndoorTrackingEvent)
+      .filter(event => event.kind === "signal-status" && "motionObservation" in event &&
+        (event as { motionObservation: { sample: unknown } }).motionObservation.sample);
+    expect(readings.map(event => event.kind === "signal-status" ? event.signal : null)).toEqual(["acceleration", "gyroscope"]);
+    expect(screen.getByLabelText("Movement estimate").querySelector("svg")!.style.transform).toBe(originalAngle);
+    expect(movement.mock.calls.at(-1)![3]).toBe(original);
+    expect(movement.mock.calls.at(-1)![3]!.to).toBe(endpoint);
+    // Keep receiving auxiliary data through the exact original receipt-age boundary.
+    act(() => { vi.advanceTimersByTime(600); motionReading(200); });
+    expect(screen.getByLabelText("Movement estimate")).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(200); motionReading(300); });
+    expect(screen.queryByLabelText("Movement estimate")).toBeNull();
+    expect(movement.mock.calls.at(-1)![3]).toBe(original);
+    expect(movement.mock.calls.at(-1)![3]!.to).toBe(endpoint);
+  });
+
+  it.each(["fix", "pause", "source-loss", "floor-loss"] as const)("withdraws translation on %s despite later auxiliary callbacks", async action => {
+    await registeredMovementWithMotion();
+    if (action === "fix") confirmHere(400);
+    if (action === "pause") fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    if (action === "floor-loss") act(() => pose(4, "tracking", { upM: 3 }));
+    if (action === "source-loss") act(() => {
+      const options = mock.options!, at = options.nowSessionMs();
+      options.onEvent({ eventId: "movement-source-loss", receivedSessionMs: at,
+        clock: { id: "fixture-status", epoch: "fixture", value: performance.now(), unit: "ms", semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null },
+        kind: "signal-status", signal: "vio", status: "failed", reason: "authored-source-loss",
+        webXR: { providerInstanceId: "fixture", rawClock: "browser-performance-time-origin", predictedDisplayTimeMs: null,
+          animationFrameCallbackTimeMs: null, receiptPerformanceMs: performance.now(), sessionSequence: 1,
+          frameSequence: null, referenceSpace: "local-floor", referenceEpoch: 0, domOverlayType: null } });
+    });
+    act(() => { motionReading(100); vi.advanceTimersByTime(200); });
+    expect(screen.queryByLabelText("Movement estimate")).toBeNull();
+    if (action === "floor-loss") expect(screen.getByRole("status")).toHaveTextContent("Level uncertain");
+  });
+
   it("selects reusable physical levels without a fix until map tap, including return to a prior level", () => {
     vi.useFakeTimers();
     const accept = vi.spyOn(IndoorTrackingEngine.prototype, "accept");

@@ -1,0 +1,40 @@
+{
+  "schema": "walkthu-input-retirement-controls-plan/v1",
+  "executionStatus": "FROZEN_UNRUN_REQUIRES_ROOT_GO",
+  "command": [
+    "python",
+    "-B",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-retirement-functions.py",
+    "--helper",
+    "retire-duplicate-inputs-v2.py",
+    "--output",
+    "/tmp/walkthu-retirement-controls-v2-actual"
+  ],
+  "tools": {
+    "checker": {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-retirement-functions.py",
+      "sha256": "d01819d8d459e26fb23c2de8620f8c0e4751709302a4dbba04cb162b5103404e"
+    },
+    "v1Historical": {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/retire-duplicate-inputs.py",
+      "sha256": "b2bf4d80007db44009dc761dac52f1698fb66214364ea82772abb442ab250885"
+    },
+    "v2": {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/retire-duplicate-inputs-v2.py",
+      "sha256": "a4eacb6e9b2b4b456efb7ab5bb6b204a1d78c9f133cd97d526f24938e9bc3bdb"
+    }
+  },
+  "completeSeconds": 30,
+  "ownBytes": 536870912,
+  "otherBytes": 134217728,
+  "insideBytes": 1073741824,
+  "limits": [
+    "Actual AST-extracted functions on tiny authored local files only, not a full CLI or manifest-scale disposal qualification.",
+    "No runtime yet; fresh root admission and GO required."
+  ],
+  "prospectiveV2DisposalBounds": {
+    "completeSeconds": 240,
+    "workSeconds": 220,
+    "terminalReserveSeconds": 20
+  }
+}

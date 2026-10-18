@@ -1,0 +1,58 @@
+{
+  "schema": "walkthu-h7-metadata-forecast-plan/v1",
+  "status": "SOURCE_ONLY_REQUIRES_FRESH_ROOT_GO",
+  "sourceCommit": "f4739b0a54c4346838ab5631de91c5807cfdda70",
+  "futureCheckout": "/tmp/walkthu-browser-gauge-actual-viewer-v7",
+  "dependencyRoot": "/tmp/walkthu-browser-gauge-actual-viewer-v6",
+  "command": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=1s",
+    "19s",
+    "/usr/bin/taskset",
+    "-c",
+    "FRESH_ONE_CPU",
+    "/usr/bin/python3",
+    "-S",
+    "-B",
+    "sparseforecast.py",
+    "--repo",
+    "/tmp/walkthu-browser-gauge-actual-viewer-v6",
+    "--commit",
+    "f4739b0a54c4346838ab5631de91c5807cfdda70",
+    "--closure",
+    "sparse-closure.json",
+    "--dependencies",
+    "/tmp/walkthu-browser-gauge-actual-viewer-v6"
+  ],
+  "bounds": {
+    "own_bytes": 134217728,
+    "whole_s": 20,
+    "stdout_bytes": 16384,
+    "stderr_bytes": 4096,
+    "other_bytes": 268435456,
+    "cpu": 1,
+    "virtualLimitBytes": 134217728
+  },
+  "environment": {
+    "GIT_CONFIG_COUNT": "3",
+    "GIT_CONFIG_KEY_0": "core.packedGitWindowSize",
+    "GIT_CONFIG_VALUE_0": "1m",
+    "GIT_CONFIG_KEY_1": "core.packedGitLimit",
+    "GIT_CONFIG_VALUE_1": "4m",
+    "GIT_CONFIG_KEY_2": "pack.deltaCacheSize",
+    "GIT_CONFIG_VALUE_2": "1m"
+  },
+  "accounting": "No new checkout/manifests/log copies or inventory body hashes. Only bounded stdout/stderr/tool receipt, preserve all old paths. Fresh parent actual+own128MiB+other256MiB+inside1GiB<15GiB and OOM/floors before launch. Parent tool/process owner observes strict anon+shmem+kernel+file_dirty+file_writeback+unevictable, raw memory.current separately, exact own process group and20s timeout; if only before/after samples available report limitation, never continuous proof.",
+  "forecastOnly": "Exit0 means disk model fits, never source-materialization/runtime GO; exit2 retains exact finite shortfall. Do not change coefficients to fit. Main panel-only update must reconcile closure commit before materialize.",
+  "smallSourcePins": {
+    "sparseforecast.py": {
+      "bytes": 6062,
+      "sha256": "31be25b22240d608d4e9f427cbecd2ce1245dc99f0c1930d652eecdfbc6562f8"
+    },
+    "sparse-closure.json": {
+      "bytes": 4551,
+      "sha256": "4805add2073f9468e3fd7f302fa701f03eb37999b69f9bd691a37255908d8efb"
+    }
+  }
+}

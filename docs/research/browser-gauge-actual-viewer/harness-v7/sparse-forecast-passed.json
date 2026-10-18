@@ -1,0 +1,112 @@
+{
+  "schema": "walkthu-h7-sparse-forecast-observation/v1",
+  "planCommit": "98be1de6",
+  "planSha256": "4734fa049808ac2fc3903bc21027d381b3072cf400ff79fee58a6241865515b4",
+  "tool": {
+    "session": 43614,
+    "exit": 0,
+    "chunk": "5777b6",
+    "wrapperPid": 50535,
+    "wrapperStartTicks": 982826,
+    "wrapperAbsentAfter": true
+  },
+  "result": "DISK_MODEL_FITS_ONLY",
+  "forecast": {
+    "bytes": {
+      "dependencyDirectoryObservedBlocks": 0,
+      "gitMetadataModel": 8388608,
+      "newInodeModel": 2721280,
+      "shmPrepWith8MiBMargin": 75497472,
+      "sourceAndAliasPageRounded": 25657344,
+      "sourceLogical": 22372493,
+      "targetDirectoryModel": 77103104,
+      "tmpTotalWith32MiBMargin": 147424768
+    },
+    "commit": "f4739b0a54c4346838ab5631de91c5807cfdda70",
+    "counts": {
+      "dependencyDirectories": 9030,
+      "dependencyFiles": 64826,
+      "dependencySymlinks": 82,
+      "sourceBlobs": 1341,
+      "sourceSymlinks": 0,
+      "targetDirectories": 9207
+    },
+    "diskForecastFits": true,
+    "freeBytes": {
+      "shm": 9210925056,
+      "tmp": 1309851648,
+      "workspace": 461303808
+    },
+    "limits": "Metadata allocation is an explicit planning model, not an OS upper bound. No blob/dependency bodies hashed, copied or linked. Fresh whole-memory admission and measured prep guards still required; sparse scope is not full npm verification.",
+    "memoryAdmitted": false,
+    "schema": "walkthu-h7-sparse-metadata-forecast/v1",
+    "status": "FORECAST_ONLY_NO_CREATION_AUTHORIZATION"
+  },
+  "elapsedS": 10.223556213000847,
+  "argv": [
+    "/usr/bin/taskset",
+    "-c",
+    "0",
+    "/usr/bin/python3",
+    "-S",
+    "-B",
+    "sparseforecast.py",
+    "--repo",
+    "/tmp/walkthu-browser-gauge-actual-viewer-v6",
+    "--commit",
+    "f4739b0a54c4346838ab5631de91c5807cfdda70",
+    "--closure",
+    "sparse-closure.json",
+    "--dependencies",
+    "/tmp/walkthu-browser-gauge-actual-viewer-v6"
+  ],
+  "cpu": 0,
+  "samples": 127,
+  "maxGapS": 0.37098627199884504,
+  "peakOwnedRssBytes": 31399936,
+  "peakStrictActualBytes": 9518252032,
+  "rawMemoryCurrentMaxBytes": 11835580416,
+  "sourcePinsHeld": true,
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "epochs": [
+    {
+      "pid": 50552,
+      "start": "982836"
+    }
+  ],
+  "ownedEpochsAbsentAfter": true,
+  "remainingGroups": [],
+  "external": {
+    "receipt.json": {
+      "path": "/dev/shm/walkthu-h7-metadata-forecast-20261018-a/receipt.json",
+      "bytes": 4528,
+      "sha256": "7495e8069cc0170e6385cbe8c7fffca8115865128e872275b761934a6f2b93c8"
+    },
+    "stdout.json": {
+      "path": "/dev/shm/walkthu-h7-metadata-forecast-20261018-a/stdout.json",
+      "bytes": 983,
+      "sha256": "307a778414dab1db200b6a0d915ddd7c23ae4e8ef331c063d58ed04434d19df2"
+    },
+    "stderr.txt": {
+      "path": "/dev/shm/walkthu-h7-metadata-forecast-20261018-a/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "next": "Reconcile exact panel/H7 source revision against reviewed f473 closure, charge added bytes, freeze new source-prep/immutable-dependency-hardlink plan and obtain fresh parent GO. No source checkout/link/copy/browser authorization from this model."
+}

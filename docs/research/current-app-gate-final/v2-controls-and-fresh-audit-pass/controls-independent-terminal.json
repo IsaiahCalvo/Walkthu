@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-input-retirement-controls-terminal/v1",
+  "actualToolExit": 0,
+  "wholeBashSeconds": 4.77,
+  "observedUnixSeconds": 1792282359.9559639,
+  "controlsReceiptSha256": "41cb7416b9f36435762595bb7cb5724f0d81e0e1cb62ea188ccfce9eca2e09e8",
+  "ownerEpochsAbsent": true,
+  "ownerGroupsAbsent": true,
+  "chain": [
+    {
+      "pid": 48033,
+      "startTicks": "904234",
+      "ppid": 48032,
+      "pgid": 48032
+    },
+    {
+      "pid": 48032,
+      "startTicks": "904234",
+      "ppid": 48029,
+      "pgid": 48032
+    },
+    {
+      "pid": 48029,
+      "startTicks": "904227",
+      "ppid": 462,
+      "pgid": 48029
+    },
+    {
+      "pid": 48038,
+      "startTicks": "904683",
+      "pgid": 48032
+    }
+  ],
+  "limits": [
+    "Outer Python/timeout/Bash epochs independently captured; checker epoch separately captured by its launcher. Scoped absence only, not global process proof."
+  ]
+}

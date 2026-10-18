@@ -1,0 +1,25 @@
+{
+  "schema": "walkthu-controls-independent-owner-epochs/v1",
+  "observedUnixSeconds": 1792282354.5567083,
+  "observerPID": 48037,
+  "chain": [
+    {
+      "pid": 48033,
+      "startTicks": "904234",
+      "ppid": 48032,
+      "pgid": 48032
+    },
+    {
+      "pid": 48032,
+      "startTicks": "904234",
+      "ppid": 48029,
+      "pgid": 48032
+    },
+    {
+      "pid": 48029,
+      "startTicks": "904227",
+      "ppid": 462,
+      "pgid": 48029
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "walkthu-retirement-controls-launch/v1",
+  "status": "passed",
+  "childExit": 0,
+  "childEpoch": {
+    "pid": 48038,
+    "startTicks": "904683",
+    "pgid": 48032
+  },
+  "sourcePinsHeld": true,
+  "initial": {
+    "elapsedSeconds": 0.001683524000327452,
+    "conservative": 11598229504,
+    "memoryCurrent": 13862109184,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "free": {
+      "/tmp": 1312247808,
+      "/workspace": 477388800,
+      "/dev/shm": 7184142336
+    }
+  },
+  "final": {
+    "elapsedSeconds": 4.615674565000518,
+    "conservative": 11598630912,
+    "memoryCurrent": 13862707200,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "free": {
+      "/tmp": 1312108544,
+      "/workspace": 477388800,
+      "/dev/shm": 7184142336
+    }
+  },
+  "childPeakRssBytes": 14417920,
+  "elapsedSeconds": 4.615763280000465,
+  "checkerLogSha256": "95cf86336709a20c5beb95a34c677ddfa216878a168440f3f042db1608cb2ab4"
+}

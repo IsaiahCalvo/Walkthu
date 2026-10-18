@@ -1,0 +1,1442 @@
+{
+  "schema": "walkthu-duplicate-input-retirement/v2",
+  "release": false,
+  "status": "SOURCE_ONLY_TEMPLATE_REQUIRES_NEW_AUDIT_AND_CONTROLS",
+  "root": {
+    "path": "/dev/shm/walkthu-current-app-full-source-v1",
+    "identity": {
+      "st_dev": 26,
+      "st_ino": 2
+    }
+  },
+  "output": "/dev/shm/walkthu-current-app-input-retirement-v2",
+  "bounds": {
+    "completeSeconds": 240,
+    "workSeconds": 220,
+    "ownBytes": 536870912,
+    "otherBytes": 134217728,
+    "insideBytes": 1073741824,
+    "outputBytes": 134217728
+  },
+  "tools": {
+    "runner": {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/retire-duplicate-inputs-v2.py",
+      "sha256": "22acab207678eb85f00f48223265c628f5e9a509385bff17e628bae04349d71e"
+    }
+  },
+  "sourceManifest": {
+    "path": "/dev/shm/walkthu-current-app-full-prep-v1/source-materialization.json",
+    "sha256": "f3f509433f1db67dfd343d5205b8089fbb1423ac165a7df7790515ceca5400e6"
+  },
+  "installedManifest": {
+    "path": "/dev/shm/walkthu-current-app-full-prep-v1/dependencies.json",
+    "sha256": "d8d1ce9d6d6dfc77e69349d99870985c05673e5b97ad52a78cb4105c5d8aa0ad"
+  },
+  "copyReceipt": {
+    "path": "/dev/shm/walkthu-current-app-full-prep-v1/receipt.json",
+    "sha256": "297e51a35f0da0273d1261e9b7faa1dfff5834dce2bac2cba363ef3e49645669"
+  },
+  "gateReceipt": {
+    "path": "/dev/shm/walkthu-full-gate-actual-b2a387e1-cd21-49e4-ad31-95261d6cd572/receipt.json",
+    "sha256": "5081b12aef52076b13406dc630c6815b7c3b153b7fee265035380ef6fd061119"
+  },
+  "coreReceipt": {
+    "path": "/dev/shm/walkthu-current-app-full-source-v1/docs/research/indoor-final-integration/isolated-shm-full-current.json",
+    "sha256": "09684853d10a4800061049828ff6284693a9a7b7bf7c219a5da58bf8e6aefbb3"
+  },
+  "wholeTerminal": {
+    "path": "/dev/shm/walkthu-full-gate-actual-b2a387e1-cd21-49e4-ad31-95261d6cd572/independent-whole-terminal.json",
+    "sha256": "8b37693f61495e3b6635871fb16f30469496cce5eb76599ecee51362c4651d3e"
+  },
+  "freshAuditPlan": {
+    "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/fresh-audit-plan.unrun.json",
+    "sha256": "afeb4c62230c21f663aab2652da1f7d3da6e0eef7de6afdfec0bdf0d2fec3c23"
+  },
+  "freshAudit": {
+    "path": "/dev/shm/walkthu-current-app-fresh-audit-v1/receipt.json",
+    "sha256": null
+  },
+  "freshAuditTerminal": {
+    "path": null,
+    "sha256": null
+  },
+  "authoredControls": {
+    "path": null,
+    "sha256": null
+  },
+  "epochs": [
+    {
+      "pid": 40366,
+      "startTicks": "666617"
+    },
+    {
+      "pid": 40369,
+      "startTicks": "666620"
+    },
+    {
+      "pid": 40370,
+      "startTicks": "666621"
+    },
+    {
+      "pid": 40397,
+      "startTicks": "668255"
+    },
+    {
+      "pid": 40503,
+      "startTicks": "668345"
+    },
+    {
+      "pid": 40514,
+      "startTicks": "668397"
+    },
+    {
+      "pid": 40515,
+      "startTicks": "668398"
+    },
+    {
+      "pid": 40526,
+      "startTicks": "668429"
+    },
+    {
+      "pid": 40527,
+      "startTicks": "668430"
+    },
+    {
+      "pid": 40538,
+      "startTicks": "668478"
+    },
+    {
+      "pid": 40539,
+      "startTicks": "668478"
+    },
+    {
+      "pid": 40557,
+      "startTicks": "669133"
+    },
+    {
+      "pid": 40596,
+      "startTicks": "669204"
+    },
+    {
+      "pid": 40597,
+      "startTicks": "669205"
+    },
+    {
+      "pid": 40709,
+      "startTicks": "677515"
+    },
+    {
+      "pid": 40720,
+      "startTicks": "677550"
+    },
+    {
+      "pid": 40721,
+      "startTicks": "677551"
+    },
+    {
+      "pid": 40732,
+      "startTicks": "677584"
+    },
+    {
+      "pid": 40733,
+      "startTicks": "677584"
+    },
+    {
+      "pid": 40744,
+      "startTicks": "677626"
+    },
+    {
+      "pid": 40745,
+      "startTicks": "677626"
+    },
+    {
+      "pid": 40769,
+      "startTicks": "677747"
+    },
+    {
+      "pid": 40776,
+      "startTicks": "677837"
+    },
+    {
+      "pid": 40850,
+      "startTicks": "678077"
+    },
+    {
+      "pid": 40857,
+      "startTicks": "678247"
+    },
+    {
+      "pid": 40864,
+      "startTicks": "678389"
+    },
+    {
+      "pid": 40871,
+      "startTicks": "678445"
+    },
+    {
+      "pid": 40878,
+      "startTicks": "678564"
+    },
+    {
+      "pid": 40885,
+      "startTicks": "678684"
+    },
+    {
+      "pid": 40899,
+      "startTicks": "678789"
+    },
+    {
+      "pid": 40906,
+      "startTicks": "678856"
+    },
+    {
+      "pid": 40913,
+      "startTicks": "678964"
+    },
+    {
+      "pid": 40920,
+      "startTicks": "679082"
+    },
+    {
+      "pid": 40927,
+      "startTicks": "679172"
+    },
+    {
+      "pid": 40934,
+      "startTicks": "679291"
+    },
+    {
+      "pid": 40941,
+      "startTicks": "679435"
+    },
+    {
+      "pid": 40948,
+      "startTicks": "679609"
+    },
+    {
+      "pid": 40955,
+      "startTicks": "679736"
+    },
+    {
+      "pid": 40962,
+      "startTicks": "679841"
+    },
+    {
+      "pid": 40969,
+      "startTicks": "679916"
+    },
+    {
+      "pid": 40976,
+      "startTicks": "679970"
+    },
+    {
+      "pid": 40987,
+      "startTicks": "680111"
+    },
+    {
+      "pid": 40994,
+      "startTicks": "680170"
+    },
+    {
+      "pid": 41008,
+      "startTicks": "680301"
+    },
+    {
+      "pid": 41029,
+      "startTicks": "680445"
+    },
+    {
+      "pid": 41036,
+      "startTicks": "680495"
+    },
+    {
+      "pid": 41050,
+      "startTicks": "680658"
+    },
+    {
+      "pid": 41061,
+      "startTicks": "680702"
+    },
+    {
+      "pid": 41062,
+      "startTicks": "680703"
+    },
+    {
+      "pid": 41086,
+      "startTicks": "680839"
+    },
+    {
+      "pid": 41094,
+      "startTicks": "681834"
+    },
+    {
+      "pid": 41102,
+      "startTicks": "682412"
+    },
+    {
+      "pid": 41109,
+      "startTicks": "682548"
+    },
+    {
+      "pid": 41120,
+      "startTicks": "682975"
+    },
+    {
+      "pid": 41128,
+      "startTicks": "683545"
+    },
+    {
+      "pid": 41135,
+      "startTicks": "683646"
+    },
+    {
+      "pid": 41142,
+      "startTicks": "683743"
+    },
+    {
+      "pid": 41212,
+      "startTicks": "684126"
+    },
+    {
+      "pid": 41230,
+      "startTicks": "684358"
+    },
+    {
+      "pid": 41252,
+      "startTicks": "684601"
+    },
+    {
+      "pid": 41259,
+      "startTicks": "684663"
+    },
+    {
+      "pid": 41312,
+      "startTicks": "685017"
+    },
+    {
+      "pid": 41324,
+      "startTicks": "686024"
+    },
+    {
+      "pid": 41332,
+      "startTicks": "686409"
+    },
+    {
+      "pid": 41346,
+      "startTicks": "686599"
+    },
+    {
+      "pid": 41353,
+      "startTicks": "686663"
+    },
+    {
+      "pid": 41360,
+      "startTicks": "686714"
+    },
+    {
+      "pid": 41368,
+      "startTicks": "687264"
+    },
+    {
+      "pid": 41375,
+      "startTicks": "687341"
+    },
+    {
+      "pid": 41383,
+      "startTicks": "687608"
+    },
+    {
+      "pid": 41390,
+      "startTicks": "687798"
+    },
+    {
+      "pid": 41397,
+      "startTicks": "687881"
+    },
+    {
+      "pid": 41411,
+      "startTicks": "689758"
+    },
+    {
+      "pid": 41418,
+      "startTicks": "689875"
+    },
+    {
+      "pid": 41432,
+      "startTicks": "690123"
+    },
+    {
+      "pid": 41439,
+      "startTicks": "690186"
+    },
+    {
+      "pid": 41450,
+      "startTicks": "690416"
+    },
+    {
+      "pid": 41465,
+      "startTicks": "690833"
+    },
+    {
+      "pid": 41472,
+      "startTicks": "690887"
+    },
+    {
+      "pid": 41487,
+      "startTicks": "691285"
+    },
+    {
+      "pid": 41495,
+      "startTicks": "691872"
+    },
+    {
+      "pid": 41510,
+      "startTicks": "692209"
+    },
+    {
+      "pid": 41518,
+      "startTicks": "692313"
+    },
+    {
+      "pid": 41532,
+      "startTicks": "692441"
+    },
+    {
+      "pid": 41540,
+      "startTicks": "692759"
+    },
+    {
+      "pid": 41548,
+      "startTicks": "692839"
+    },
+    {
+      "pid": 41555,
+      "startTicks": "692903"
+    },
+    {
+      "pid": 41563,
+      "startTicks": "693682"
+    },
+    {
+      "pid": 41571,
+      "startTicks": "694089"
+    },
+    {
+      "pid": 41624,
+      "startTicks": "694733"
+    },
+    {
+      "pid": 41780,
+      "startTicks": "695599"
+    },
+    {
+      "pid": 41788,
+      "startTicks": "696086"
+    },
+    {
+      "pid": 41796,
+      "startTicks": "696392"
+    },
+    {
+      "pid": 41803,
+      "startTicks": "696479"
+    },
+    {
+      "pid": 41845,
+      "startTicks": "696824"
+    },
+    {
+      "pid": 41859,
+      "startTicks": "696930"
+    },
+    {
+      "pid": 41866,
+      "startTicks": "696986"
+    },
+    {
+      "pid": 41879,
+      "startTicks": "697335"
+    },
+    {
+      "pid": 41887,
+      "startTicks": "697457"
+    },
+    {
+      "pid": 41906,
+      "startTicks": "697872"
+    },
+    {
+      "pid": 41920,
+      "startTicks": "698013"
+    },
+    {
+      "pid": 41935,
+      "startTicks": "698095"
+    },
+    {
+      "pid": 41943,
+      "startTicks": "698415"
+    },
+    {
+      "pid": 41951,
+      "startTicks": "698759"
+    },
+    {
+      "pid": 41966,
+      "startTicks": "699066"
+    },
+    {
+      "pid": 41973,
+      "startTicks": "699106"
+    },
+    {
+      "pid": 41981,
+      "startTicks": "699769"
+    },
+    {
+      "pid": 41989,
+      "startTicks": "700121"
+    },
+    {
+      "pid": 42003,
+      "startTicks": "700228"
+    },
+    {
+      "pid": 42077,
+      "startTicks": "700639"
+    },
+    {
+      "pid": 42085,
+      "startTicks": "701063"
+    },
+    {
+      "pid": 42223,
+      "startTicks": "701157"
+    },
+    {
+      "pid": 42299,
+      "startTicks": "701549"
+    },
+    {
+      "pid": 42307,
+      "startTicks": "701877"
+    },
+    {
+      "pid": 42314,
+      "startTicks": "701933"
+    },
+    {
+      "pid": 42415,
+      "startTicks": "702460"
+    },
+    {
+      "pid": 42490,
+      "startTicks": "702837"
+    },
+    {
+      "pid": 42504,
+      "startTicks": "702971"
+    },
+    {
+      "pid": 42519,
+      "startTicks": "703081"
+    },
+    {
+      "pid": 42534,
+      "startTicks": "703483"
+    },
+    {
+      "pid": 42560,
+      "startTicks": "703785"
+    },
+    {
+      "pid": 42613,
+      "startTicks": "704096"
+    },
+    {
+      "pid": 42628,
+      "startTicks": "704219"
+    },
+    {
+      "pid": 42640,
+      "startTicks": "704542"
+    },
+    {
+      "pid": 42664,
+      "startTicks": "704861"
+    },
+    {
+      "pid": 42676,
+      "startTicks": "705130"
+    },
+    {
+      "pid": 42688,
+      "startTicks": "705418"
+    },
+    {
+      "pid": 42696,
+      "startTicks": "705725"
+    },
+    {
+      "pid": 42727,
+      "startTicks": "705836"
+    },
+    {
+      "pid": 42753,
+      "startTicks": "706254"
+    },
+    {
+      "pid": 42760,
+      "startTicks": "706337"
+    },
+    {
+      "pid": 42779,
+      "startTicks": "706450"
+    },
+    {
+      "pid": 42790,
+      "startTicks": "706776"
+    },
+    {
+      "pid": 42811,
+      "startTicks": "706886"
+    },
+    {
+      "pid": 42818,
+      "startTicks": "706957"
+    },
+    {
+      "pid": 42826,
+      "startTicks": "707231"
+    },
+    {
+      "pid": 42835,
+      "startTicks": "707533"
+    },
+    {
+      "pid": 42844,
+      "startTicks": "707826"
+    },
+    {
+      "pid": 42851,
+      "startTicks": "707861"
+    },
+    {
+      "pid": 42859,
+      "startTicks": "708164"
+    },
+    {
+      "pid": 42867,
+      "startTicks": "708454"
+    },
+    {
+      "pid": 42874,
+      "startTicks": "708495"
+    },
+    {
+      "pid": 42892,
+      "startTicks": "708605"
+    },
+    {
+      "pid": 42900,
+      "startTicks": "708919"
+    },
+    {
+      "pid": 42913,
+      "startTicks": "709151"
+    },
+    {
+      "pid": 42928,
+      "startTicks": "709591"
+    },
+    {
+      "pid": 42949,
+      "startTicks": "709712"
+    },
+    {
+      "pid": 42956,
+      "startTicks": "709766"
+    },
+    {
+      "pid": 42964,
+      "startTicks": "710020"
+    },
+    {
+      "pid": 42976,
+      "startTicks": "710563"
+    },
+    {
+      "pid": 42994,
+      "startTicks": "710647"
+    },
+    {
+      "pid": 43008,
+      "startTicks": "710931"
+    },
+    {
+      "pid": 43016,
+      "startTicks": "711286"
+    },
+    {
+      "pid": 43024,
+      "startTicks": "711603"
+    },
+    {
+      "pid": 43032,
+      "startTicks": "711963"
+    },
+    {
+      "pid": 43040,
+      "startTicks": "712523"
+    },
+    {
+      "pid": 43048,
+      "startTicks": "712782"
+    },
+    {
+      "pid": 43056,
+      "startTicks": "713036"
+    },
+    {
+      "pid": 43064,
+      "startTicks": "713252"
+    },
+    {
+      "pid": 43073,
+      "startTicks": "713542"
+    },
+    {
+      "pid": 43087,
+      "startTicks": "713663"
+    },
+    {
+      "pid": 43095,
+      "startTicks": "713982"
+    },
+    {
+      "pid": 43102,
+      "startTicks": "714022"
+    },
+    {
+      "pid": 43120,
+      "startTicks": "714171"
+    },
+    {
+      "pid": 43128,
+      "startTicks": "714561"
+    },
+    {
+      "pid": 43150,
+      "startTicks": "715016"
+    },
+    {
+      "pid": 43161,
+      "startTicks": "715089"
+    },
+    {
+      "pid": 43177,
+      "startTicks": "715206"
+    },
+    {
+      "pid": 43186,
+      "startTicks": "715721"
+    },
+    {
+      "pid": 43194,
+      "startTicks": "715832"
+    },
+    {
+      "pid": 43219,
+      "startTicks": "716291"
+    },
+    {
+      "pid": 43234,
+      "startTicks": "716648"
+    },
+    {
+      "pid": 43241,
+      "startTicks": "716686"
+    },
+    {
+      "pid": 43249,
+      "startTicks": "716944"
+    },
+    {
+      "pid": 43263,
+      "startTicks": "717046"
+    },
+    {
+      "pid": 43308,
+      "startTicks": "717479"
+    },
+    {
+      "pid": 43316,
+      "startTicks": "717797"
+    },
+    {
+      "pid": 43324,
+      "startTicks": "717850"
+    },
+    {
+      "pid": 43335,
+      "startTicks": "718282"
+    },
+    {
+      "pid": 43342,
+      "startTicks": "718356"
+    },
+    {
+      "pid": 43357,
+      "startTicks": "718469"
+    },
+    {
+      "pid": 43378,
+      "startTicks": "718582"
+    },
+    {
+      "pid": 43392,
+      "startTicks": "718707"
+    },
+    {
+      "pid": 43399,
+      "startTicks": "718738"
+    },
+    {
+      "pid": 43419,
+      "startTicks": "719125"
+    },
+    {
+      "pid": 43434,
+      "startTicks": "719224"
+    },
+    {
+      "pid": 43442,
+      "startTicks": "719542"
+    },
+    {
+      "pid": 43450,
+      "startTicks": "719839"
+    },
+    {
+      "pid": 43461,
+      "startTicks": "720064"
+    },
+    {
+      "pid": 43550,
+      "startTicks": "720484"
+    },
+    {
+      "pid": 43565,
+      "startTicks": "720601"
+    },
+    {
+      "pid": 43580,
+      "startTicks": "720702"
+    },
+    {
+      "pid": 43598,
+      "startTicks": "720777"
+    },
+    {
+      "pid": 43606,
+      "startTicks": "720845"
+    },
+    {
+      "pid": 43618,
+      "startTicks": "721072"
+    },
+    {
+      "pid": 43626,
+      "startTicks": "721286"
+    },
+    {
+      "pid": 43634,
+      "startTicks": "721661"
+    },
+    {
+      "pid": 43641,
+      "startTicks": "721695"
+    },
+    {
+      "pid": 43659,
+      "startTicks": "721964"
+    },
+    {
+      "pid": 43671,
+      "startTicks": "722289"
+    },
+    {
+      "pid": 43679,
+      "startTicks": "722389"
+    },
+    {
+      "pid": 43686,
+      "startTicks": "722468"
+    },
+    {
+      "pid": 43697,
+      "startTicks": "722551"
+    },
+    {
+      "pid": 43716,
+      "startTicks": "722712"
+    },
+    {
+      "pid": 43738,
+      "startTicks": "722815"
+    },
+    {
+      "pid": 43756,
+      "startTicks": "722928"
+    },
+    {
+      "pid": 43764,
+      "startTicks": "723019"
+    },
+    {
+      "pid": 43779,
+      "startTicks": "723097"
+    },
+    {
+      "pid": 43790,
+      "startTicks": "723372"
+    },
+    {
+      "pid": 43798,
+      "startTicks": "723741"
+    },
+    {
+      "pid": 43806,
+      "startTicks": "723971"
+    },
+    {
+      "pid": 43814,
+      "startTicks": "724140"
+    },
+    {
+      "pid": 43825,
+      "startTicks": "724443"
+    },
+    {
+      "pid": 43844,
+      "startTicks": "724813"
+    },
+    {
+      "pid": 43856,
+      "startTicks": "724867"
+    },
+    {
+      "pid": 43867,
+      "startTicks": "725004"
+    },
+    {
+      "pid": 43874,
+      "startTicks": "725110"
+    },
+    {
+      "pid": 43888,
+      "startTicks": "725235"
+    },
+    {
+      "pid": 43895,
+      "startTicks": "725296"
+    },
+    {
+      "pid": 43907,
+      "startTicks": "725685"
+    },
+    {
+      "pid": 43914,
+      "startTicks": "725734"
+    },
+    {
+      "pid": 43926,
+      "startTicks": "726015"
+    },
+    {
+      "pid": 43940,
+      "startTicks": "726100"
+    },
+    {
+      "pid": 43954,
+      "startTicks": "726193"
+    },
+    {
+      "pid": 44036,
+      "startTicks": "726580"
+    },
+    {
+      "pid": 44043,
+      "startTicks": "726618"
+    },
+    {
+      "pid": 44061,
+      "startTicks": "727097"
+    },
+    {
+      "pid": 44069,
+      "startTicks": "727343"
+    },
+    {
+      "pid": 44077,
+      "startTicks": "727646"
+    },
+    {
+      "pid": 44092,
+      "startTicks": "728021"
+    },
+    {
+      "pid": 44104,
+      "startTicks": "728325"
+    },
+    {
+      "pid": 44112,
+      "startTicks": "728552"
+    },
+    {
+      "pid": 44127,
+      "startTicks": "728917"
+    },
+    {
+      "pid": 44144,
+      "startTicks": "729315"
+    },
+    {
+      "pid": 44169,
+      "startTicks": "729436"
+    },
+    {
+      "pid": 44190,
+      "startTicks": "729544"
+    },
+    {
+      "pid": 44197,
+      "startTicks": "729588"
+    },
+    {
+      "pid": 44220,
+      "startTicks": "729975"
+    },
+    {
+      "pid": 44242,
+      "startTicks": "730092"
+    },
+    {
+      "pid": 44250,
+      "startTicks": "730162"
+    },
+    {
+      "pid": 44258,
+      "startTicks": "730400"
+    },
+    {
+      "pid": 44279,
+      "startTicks": "730512"
+    },
+    {
+      "pid": 44286,
+      "startTicks": "730567"
+    },
+    {
+      "pid": 44294,
+      "startTicks": "730909"
+    },
+    {
+      "pid": 44301,
+      "startTicks": "730953"
+    },
+    {
+      "pid": 44330,
+      "startTicks": "731343"
+    },
+    {
+      "pid": 44337,
+      "startTicks": "731393"
+    },
+    {
+      "pid": 44353,
+      "startTicks": "731752"
+    },
+    {
+      "pid": 44370,
+      "startTicks": "732072"
+    },
+    {
+      "pid": 44378,
+      "startTicks": "732292"
+    },
+    {
+      "pid": 44397,
+      "startTicks": "732685"
+    },
+    {
+      "pid": 44405,
+      "startTicks": "733008"
+    },
+    {
+      "pid": 44413,
+      "startTicks": "733471"
+    },
+    {
+      "pid": 44586,
+      "startTicks": "736847"
+    },
+    {
+      "pid": 44593,
+      "startTicks": "736880"
+    },
+    {
+      "pid": 44616,
+      "startTicks": "737441"
+    },
+    {
+      "pid": 44623,
+      "startTicks": "738094"
+    },
+    {
+      "pid": 44647,
+      "startTicks": "738841"
+    },
+    {
+      "pid": 44707,
+      "startTicks": "739345"
+    },
+    {
+      "pid": 44714,
+      "startTicks": "739441"
+    },
+    {
+      "pid": 44728,
+      "startTicks": "739522"
+    },
+    {
+      "pid": 44739,
+      "startTicks": "739861"
+    },
+    {
+      "pid": 44746,
+      "startTicks": "739915"
+    },
+    {
+      "pid": 44753,
+      "startTicks": "740007"
+    },
+    {
+      "pid": 44834,
+      "startTicks": "740222"
+    },
+    {
+      "pid": 44841,
+      "startTicks": "740265"
+    },
+    {
+      "pid": 45017,
+      "startTicks": "748572"
+    },
+    {
+      "pid": 45051,
+      "startTicks": "753085"
+    },
+    {
+      "pid": 45152,
+      "startTicks": "759366"
+    },
+    {
+      "pid": 45301,
+      "startTicks": "767734"
+    },
+    {
+      "pid": 45328,
+      "startTicks": "771830"
+    },
+    {
+      "pid": 45418,
+      "startTicks": "779629"
+    },
+    {
+      "pid": 45449,
+      "startTicks": "785349"
+    },
+    {
+      "pid": 45483,
+      "startTicks": "788093"
+    },
+    {
+      "pid": 45494,
+      "startTicks": "788159"
+    },
+    {
+      "pid": 45495,
+      "startTicks": "788160"
+    },
+    {
+      "pid": 45519,
+      "startTicks": "788266"
+    },
+    {
+      "pid": 45526,
+      "startTicks": "788609"
+    },
+    {
+      "pid": 45533,
+      "startTicks": "788692"
+    },
+    {
+      "pid": 45540,
+      "startTicks": "788795"
+    },
+    {
+      "pid": 45551,
+      "startTicks": "789564"
+    },
+    {
+      "pid": 45559,
+      "startTicks": "790142"
+    },
+    {
+      "pid": 45567,
+      "startTicks": "790642"
+    },
+    {
+      "pid": 45575,
+      "startTicks": "791116"
+    },
+    {
+      "pid": 45586,
+      "startTicks": "792001"
+    },
+    {
+      "pid": 45593,
+      "startTicks": "792191"
+    },
+    {
+      "pid": 45606,
+      "startTicks": "792765"
+    },
+    {
+      "pid": 45614,
+      "startTicks": "793254"
+    },
+    {
+      "pid": 45621,
+      "startTicks": "793312"
+    },
+    {
+      "pid": 45635,
+      "startTicks": "793464"
+    },
+    {
+      "pid": 45642,
+      "startTicks": "793532"
+    },
+    {
+      "pid": 45656,
+      "startTicks": "793686"
+    },
+    {
+      "pid": 45695,
+      "startTicks": "794069"
+    },
+    {
+      "pid": 45712,
+      "startTicks": "794175"
+    },
+    {
+      "pid": 45719,
+      "startTicks": "794220"
+    },
+    {
+      "pid": 45734,
+      "startTicks": "794596"
+    },
+    {
+      "pid": 45741,
+      "startTicks": "794711"
+    },
+    {
+      "pid": 45748,
+      "startTicks": "794750"
+    },
+    {
+      "pid": 45756,
+      "startTicks": "795076"
+    },
+    {
+      "pid": 45763,
+      "startTicks": "795122"
+    },
+    {
+      "pid": 45770,
+      "startTicks": "795215"
+    },
+    {
+      "pid": 45778,
+      "startTicks": "795599"
+    },
+    {
+      "pid": 45786,
+      "startTicks": "795665"
+    },
+    {
+      "pid": 45794,
+      "startTicks": "796014"
+    },
+    {
+      "pid": 45801,
+      "startTicks": "796108"
+    },
+    {
+      "pid": 45809,
+      "startTicks": "796175"
+    },
+    {
+      "pid": 45816,
+      "startTicks": "796250"
+    },
+    {
+      "pid": 45823,
+      "startTicks": "796353"
+    },
+    {
+      "pid": 45831,
+      "startTicks": "796643"
+    },
+    {
+      "pid": 45852,
+      "startTicks": "796771"
+    },
+    {
+      "pid": 45860,
+      "startTicks": "796825"
+    },
+    {
+      "pid": 45884,
+      "startTicks": "796969"
+    },
+    {
+      "pid": 45898,
+      "startTicks": "797047"
+    },
+    {
+      "pid": 45934,
+      "startTicks": "797151"
+    },
+    {
+      "pid": 45945,
+      "startTicks": "797186"
+    },
+    {
+      "pid": 45946,
+      "startTicks": "797186"
+    },
+    {
+      "pid": 45957,
+      "startTicks": "797214"
+    },
+    {
+      "pid": 45958,
+      "startTicks": "797214"
+    },
+    {
+      "pid": 45965,
+      "startTicks": "797776"
+    },
+    {
+      "pid": 45976,
+      "startTicks": "797804"
+    },
+    {
+      "pid": 45977,
+      "startTicks": "797805"
+    },
+    {
+      "pid": 46030,
+      "startTicks": "804015"
+    },
+    {
+      "pid": 46041,
+      "startTicks": "804048"
+    },
+    {
+      "pid": 46042,
+      "startTicks": "804048"
+    },
+    {
+      "pid": 46052,
+      "startTicks": "805992"
+    },
+    {
+      "pid": 46063,
+      "startTicks": "806021"
+    },
+    {
+      "pid": 46064,
+      "startTicks": "806022"
+    },
+    {
+      "pid": 46075,
+      "startTicks": "806053"
+    },
+    {
+      "pid": 46076,
+      "startTicks": "806054"
+    },
+    {
+      "pid": 46083,
+      "startTicks": "806784"
+    },
+    {
+      "pid": 46094,
+      "startTicks": "806840"
+    },
+    {
+      "pid": 46095,
+      "startTicks": "806841"
+    },
+    {
+      "pid": 46115,
+      "startTicks": "807483"
+    },
+    {
+      "pid": 46167,
+      "startTicks": "811388"
+    },
+    {
+      "pid": 46198,
+      "startTicks": "817713"
+    },
+    {
+      "pid": 46208,
+      "startTicks": "817820"
+    },
+    {
+      "pid": 46214,
+      "startTicks": "817887"
+    },
+    {
+      "pid": 46222,
+      "startTicks": "817991"
+    },
+    {
+      "pid": 46241,
+      "startTicks": "818916"
+    }
+  ],
+  "groups": [
+    40366,
+    40369,
+    40397,
+    40503
+  ],
+  "requiredBeforeRelease": [
+    "Real fresh exact-body audit and independent complete outer tool/time/epoch/group terminal proof must PASS under90s and be pinned.",
+    "Actual v2 authored function controls/syntax must PASS and be pinned; not full CLI qualification.",
+    "Add every newly independently captured fresh-audit owner epoch/group to these historical339epochs/4groups.",
+    "Fresh root resource admission and exact final plan/source review before rootGO; main b8 stays frozen.",
+    "Pin independent actual control-tool/time/epoch/group terminal proof and merge its observed owner epochs/groups too."
+  ],
+  "authoredControlsTerminal": {
+    "path": null,
+    "sha256": null
+  }
+}

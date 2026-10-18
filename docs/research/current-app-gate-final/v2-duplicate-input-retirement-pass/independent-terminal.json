@@ -1,0 +1,39 @@
+{
+  "schema": "walkthu-duplicate-input-retirement-terminal/v2",
+  "actualToolExit": 0,
+  "wholeBashSeconds": 174.06,
+  "observedUnixSeconds": 1792282748.2494297,
+  "retirementReceiptSha256": "3f6175b8c32bc9f4645f6a84d93449511b33b5866ef41ac93a6557bc41f1c2ba",
+  "ownerEpochsAbsent": true,
+  "ownerGroupsAbsent": true,
+  "chain": [
+    {
+      "pid": 48706,
+      "startTicks": "925260",
+      "ppid": 48705,
+      "pgid": 48705
+    },
+    {
+      "pid": 48705,
+      "startTicks": "925259",
+      "ppid": 48704,
+      "pgid": 48705
+    },
+    {
+      "pid": 48704,
+      "startTicks": "925259",
+      "ppid": 48700,
+      "pgid": 48700
+    },
+    {
+      "pid": 48700,
+      "startTicks": "925252",
+      "ppid": 462,
+      "pgid": 48700
+    }
+  ],
+  "limits": [
+    "Scoped independent exact Python/timeout/timed-Bash/outer-Bash epoch/group absence, not global process proof.",
+    "Initial proc task children interface was unavailable; independent successful proc-stat observation happened before decision seal existed."
+  ]
+}

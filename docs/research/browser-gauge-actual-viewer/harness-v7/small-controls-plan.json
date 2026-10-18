@@ -1,0 +1,133 @@
+{
+  "schema": "walkthu-h7-small-controls-plan/v1",
+  "status": "SOURCE_ONLY_REQUIRES_FRESH_ROOT_GO",
+  "base_commit": "42285444",
+  "git_blob_sources": [
+    "100644 blob d7e60baaeda25e64296d24d9b58d3bda8668ba27\tdocs/research/browser-gauge-actual-viewer/harness-v7/camera-input.cjs",
+    "100644 blob 9d23972439477f0a2183916cee76027e10e411ef\tdocs/research/browser-gauge-actual-viewer/harness-v7/classification.cjs",
+    "100644 blob ec29983b2e1e3a993fa9e19469ab54f9f8667654\tdocs/research/browser-gauge-actual-viewer/harness-v7/controls.cjs",
+    "100644 blob eb36619d480d90c96c21937a78d74a4d8583fb7e\tdocs/research/browser-gauge-actual-viewer/harness-v7/safe-aggregate.cjs",
+    "100644 blob 8dabe2e56e8d9aaea058c569147828791bd8b766\tdocs/research/browser-gauge-actual-viewer/harness-v7/scenario.cjs"
+  ],
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "bytes": 124827920,
+    "expected_sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "basis": "Previously measured V6 tool pin; verify streamed body before/after admitted run. No binary read in this source-only preparation."
+  },
+  "python": "/usr/bin/python3 (system stdlib, -S -B; metadata/body pin at admitted source freeze)",
+  "commands": [
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "classification.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "controls.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "safe-aggregate.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "scenario.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "--check",
+      "camera-input.cjs"
+    ],
+    [
+      "NODE",
+      "--max-old-space-size=64",
+      "controls.cjs"
+    ]
+  ],
+  "bounds": {
+    "own_bytes": 134217728,
+    "cpu_count": 1,
+    "work_s": 15,
+    "cleanup_s": 5,
+    "publication_s": 5,
+    "whole_s": 25,
+    "stdout_cap_bytes": 1048576,
+    "stderr_cap_bytes": 1048576,
+    "receipt_cap_bytes": 20480,
+    "watch_interval_s": 0.05
+  },
+  "execution": "Future exact command/source/tool freeze uses small-controls.py below under parent supplied CPU/other forecast/admission. Syntax all five cjs then four authored controls; no package/Next/Playwright imports and no application execution. Source pins and tool pins rechecked; record every exit code, timing and complete bounded stdout/stderr. Fail on source changes, OOM, budget/output/memory breach or owned groups remaining.",
+  "resource_policy": {
+    "ceiling_bytes": 16106127360,
+    "inside_margin_bytes": 1073741824,
+    "other_bytes": "MUST be supplied by fresh parent admission, never reuse old forecast",
+    "filesystem": "New bounded check receipt/logs only in fresh dev_shm namespace. TMP>=928MiB/dev_shm>=288MiB/workspace>=128MiB before and after, no old/source/cache writes.",
+    "measurement": "Best-effort sampled process/group RSS, global anon+shmem+kernel and output sizes; preserve max observation gap, no continuous OS proof.",
+    "memory_accounting": "sum anon+shmem+kernel+file_dirty+file_writeback+unevictable. Raw memory.current plus ALL memory.stat field first/min/max/last ranges stored, bounded20KiB receipt. No assumed reclaim."
+  },
+  "source_guard": "Only five cjs bodies plus runner/plan; source freeze after this preparation commit. Do not silently use old Git blob if source changed. No binary/source sweeps outside exact pins.",
+  "future_exact_outer_command": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=1s",
+    "24s",
+    "/usr/bin/python3",
+    "-S",
+    "-B",
+    "small-controls.py",
+    "--plan",
+    "small-controls-plan.json",
+    "--approved-plan-sha256",
+    "FROZEN_CURRENT_PLAN_SHA",
+    "--other-bytes",
+    "FRESH_PARENT_FORECAST",
+    "--cpu",
+    "FRESH_ALLOWED_ONE_CPU",
+    "--output",
+    "FRESH_DEV_SHM_OWNER_PATH"
+  ],
+  "outer_bound": "24s TERM+1s KILL =25s. Tool timeout must cover exactly25s; no current execution. Existing parent process owner retains cleanup responsibility if outer deadline prevents receipt.",
+  "source_freeze": "FiveCJS +runner +sparseforecast exact SHA/size below are checked before execution, then exact body/stat pre/post. Parent independently checks approved commit Git blob IDs and clean scoped diff; pre/post alone only proves unchanged. This plan body is separately bound by --approved-plan-sha256; no self-referential source hash.",
+  "forecast_source": "sparseforecast.py is separately deferred source; syntax-check with the runner/Python sources in the same future small lease if authorized, without invoking main or inventory.",
+  "frozenSources": {
+    "classification.cjs": {
+      "bytes": 3083,
+      "sha256": "528da7e70cca709a7608c71a705c9dcbba18c2853719cbec7146759e7f999902"
+    },
+    "controls.cjs": {
+      "bytes": 5724,
+      "sha256": "9b7e9f56cfe2f29c6c77c19b8b9e8e4f977c926acbf38c3625a999cda738c048"
+    },
+    "safe-aggregate.cjs": {
+      "bytes": 6668,
+      "sha256": "1748c9a8aba104319822e4314b700584272631777a314951f528819070e66edd"
+    },
+    "scenario.cjs": {
+      "bytes": 23909,
+      "sha256": "298be5dcc81e87c175714d5d94778e88fe7c09aca3e3b1776accf841c7278883"
+    },
+    "camera-input.cjs": {
+      "bytes": 11676,
+      "sha256": "9b91818f149aa576f740a78e6e839c9ffddd4f544f5f97919c1a72684384a048"
+    },
+    "small-controls.py": {
+      "bytes": 6405,
+      "sha256": "e1ced510bf3b1c6d67080c9a0ef368e24400442ad10a5b517c4233d179ff77af"
+    },
+    "sparseforecast.py": {
+      "bytes": 6062,
+      "sha256": "31be25b22240d608d4e9f427cbecd2ce1245dc99f0c1930d652eecdfbc6562f8"
+    }
+  },
+  "python_syntax": "Runner first builtin compile(bytes,path,exec) for small-controls.py and sparseforecast.py; no module import/main/pycache, then five CJS syntax checks and actual four authored controls.",
+  "proposed_other_bytes": 268435456
+}

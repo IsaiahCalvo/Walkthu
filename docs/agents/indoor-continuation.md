@@ -13,83 +13,65 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 00:04 UTC
+## Current execution checkpoint — 2026-10-18 00:24 UTC
 
-Goal ACTIVE/UNFINISHED. Actual unchanged npm run verify:lint/Core FULL PASS,
-exit0:3611 shared/web/mobile tests (679/2355/577),11bundle controls, all3workspace
-typechecks, shared build, true Next16.2.10 Turbopack production build and client
-bundle audit. Full lint0errors5warnings. Frozen main b8fc9a7d/webd03dd325... unchanged.
+Goal ACTIVE/UNFINISHED. New post-owned-map absence/lineage boundary code is
+integrated in pending; numerical16, capture/controller/panel13, accounting7 and
+scoped lint PASS. Full isolated web noEmit/nonincremental types are RUNNING under
+exact plan aabb24268fb7491348d9da89121d1fcd2dda8696bcd49df0b89137e7c7a81712,
+3GiB/120s, with original main imports held at b8 until terminal. Final default
+verification of the new integrated product tree is still required.
 
-The COMPLETE OUTER WRAPPER FAILED tool1/Bash1577.24s: final exact-body postcheck
-completed and all source/copied+original dependency hashes/stat/82aliases held,
-but51.201618s exceeded its declared30s cap. Keep this as a genuine FAILED wrapper;
-never relabel it as full qualification PASS or rerun26minutes of passing app
-commands just to erase housekeeping timing. Outer5081b12a... and core09684853...
-are preserved in full-application-pass-wrapper-timefail, including exact npm log
-and independent whole-terminal8b37693f.... Root separately rechecked339 known
-inner/outer epochs and4groups absent, exact receipt hashes/status, main head/tree;
-see root-terminal-audit.json.3GiB heavy lease RELEASED.1321samples/maxgap52.294s,
-peakown2,984,538,112B/global14,121,787,392B/OOM0 are best effort, not continuous.
+Earlier b8 unchanged npm run verify:lint/Core FULL PASS:3611 tests,11bundle
+controls, lint/types/shared+Next production builds/client audit. Its complete
+outer wrapper remains FAILED: the matching all-body postcheck took51.201618s
+against30s. Preserve original outer5081b12a.../core09684853.../terminal8b37693f...;
+this does not qualify changed product bytes. No paid hosted workflow was used.
 
-No disposal has happened. Existing v1 duplicate-input helper refuses this failed
-wrapper correctly. A NEW distinct v2 source proposal may accept ONLY exact outer
-5081b12a... timed-postcheck failure +core09684853... fullPASS +whole-terminal8b...
-after a separately frozen fresh all-body/alias/stat/identity audit90s and actual
-authored safety controls30s. This prospective90s budget is informed by actual51s;
-it does not enlarge the old30s cap. V2 disposal prospective240whole/220work is
-informed by repeated hashes plus78k fsynced intents; no physics/quality threshold
-or old result changes. Actual25/25 tiny authored v2 safety controls now PASS/tool0/full Bash4.77s,
-function0.0823s/peak14,417,920B/source22acab...held/OOM0/known epochs+groups absent.
-The separately admitted fresh90s all-body audit is RUNNING; no disposal GO yet.
-Retire only rehashed NEW duplicate regular inputs with unchanged original bodies
-still held, preserving every old/unique/generated/cache path and all aliases.
+A NEW separately admitted read-only full-body audit passed79.99s (receipt
+bc4c6e756dca294727ddc5bff9abcd2215023d351b41386c0273934748d99719), with25
+actual same-source safety controls passing first. Narrow NEW-duplicate retirement
+then PASS/tool0/full Bash174.06s, work172.955<220/240. Removed75,980 individually
+validated duplicate targets/1,899,445,756logicalB, retained2,216 protected targets
+and all original bodies/aliases/generated caches. Actual observed devshm free
+increase2,027,958,272B; global memory.current decrease2,076,168,192B is not exclusive
+attribution. Receipt3f6175b8c32bc9f4645f6a84d93449511b33b5866ef41ac93a6557bc41f1c2ba;
+terminalf5d241a8e70fcdbfb200df775ab2d265e3fb00dc6a88224a7fcb0c7f8f4eccb3.
+Root independently verified receipt/terminal identities and the four exact outer
+epochs absent. Exclusive retirement lease released; OOM0. Disposable full-copy
+checkout now explicitly RETIRED/NOTRUNNABLE; exact reconstruction required before
+reuse. All decisions/journals remain external; safe evidence in
+current-app-gate-final/v2-duplicate-input-retirement-pass. Historical missing
+SDK/AVD and dangling old main .next are not claimed restored or deleted here.
 
-Concrete app fix361a41d4/ce123d66 (post-owned-map missing measurements skip a solve,
-independent all-ingress lineage/clock validation, explicit request domains) is now
-integrated in the PENDING Git tree with its actual passing source evidence. Main
-worktree remains b8 frozen. This NEW app tree has not yet run full-web types or
-final integrated default verification; the full application PASS above belongs
-to OLD frozen b8, not to these newly integrated product edits. Actual bounded source/tool freeze a8f3dd5c
-PASS5.7885s/peak99,794,944B; full TS launcher implementation pin gap was identified
-rather than hidden. The extra compiler/body101pin pass now PASSES0.11245s with
-fresh webtypes-v2 plan aabb24268fb7491348d9da89121d1fcd2dda8696bcd49df0b89137e7c7a81712.
-Actual seven pure accounting controls PASS0.41748s; actual numerical16/16 PASS,
-0fail, complete7.91433s/peak164,597,760B/74pins pre+postheld/known epochs+group
-absent/OOM0. Source owner0f06b744 records actual focused capture/controller/panel
-3files/13tests PASS17.79585s/peak509,296,640B and scoped4filelint PASS13.06495s/
-peak286,199,808B, all1037/59pins held/known groups+epochs absent/OOM0. Code and
-safe evidence are now integrated in pending ref; fullweb nonincremental types
-remain HELD until duplicate-input disposal frees reserved memory. No geometry/detector/clock/quality gate was loosened, observed map
-loss remains, and these controls do not establish real-camera availability.
+H7 source42285444 integrates continuous fixed motion, genuine authored user clicks,
+explicit registration/status/stage/request-domain classification and four authored
+control groups. Syntax/controls/materialization/browser runtime remain UNRUN.
+Next qualify small controls, exact sparse TMPsource/internal immutable dependency
+hardlink forecast, then actual Next camera→frontend→emitted Worker→viewer on new
+passing source. Prior V6 host/lifecycle PASS hadZERO confirmable poses; no current
+availability/three-fix projection success claim. Do not change detector/geometry/
+clock gates to green or confuse three captures with accepted registration.
 
-H7 continuous-motion real-viewer source is in pending ref only; all new syntax,
-aggregation controls/materialization/browser runtime remain UNRUN. Require final
-passing product source, exact consumed-source closure and real resource forecast
-before its new cloud browser run. Learned-revisit owner prepared fixed Maggie
-header/tiny calibration and first32BODY-position arithmetic compatibility source.
-Actual3 authored schema controls and fixed4Range128MiB/20s header+109B calibration
-acquisition PASS (full Bash0.70s/4.62s, peak34,000,896B/pins held/epochs+groups
-absent/OOM0). Actual124field Maggie header contains raw/logged-cal RM3100 xyz and
-original integer sensor clock. Complete109B cal EOF/CRC/hash passes; Maggie16KiB
-remains partial, whole-member integrity unknown. Subsequent4 authored arithmetic
-controls +fixed first32BODY-position retained-prefix audit PASS/full Bash0.75s,
-all32positions/96axes inside PREDECLARED author serialization envelopes, no
-adaptive replacement/network/optical or matcher. Safe prooffd300debfacc774228a7af7a7f291096022f0316ba5fbe7a3aee7dc6829b2f86,
-owner1c16469c integrated in pending. This supports logger-transform compatibility
-only; calibration accuracy/applicability/training/build/whole-record qualification
-and physical FPR remain unknown. No automatic fix or matcher promotion follows.
-Next separately freeze the complete feature-only test2enrollment/test3heldout
-inventory/clock/frame/unit protocol before any empirical reference evaluation.
-Phone heading/accuracy and native guest qualification remain unknown.
+Carry-heading source audit found a concrete UI defect: unrelated acceleration/
+gyroscope statuses overwrite a valid current movement vector with unknown.
+A disjoint panel-only fix/regression lane is implementing preservation across
+auxiliary events while retaining reset effects, original endpoint provenance,
+exact selected-source clock and1000ms expiry. No yaw-as-walking-direction claim.
+A later causal replay can compare existing sealed601 source rows with/without
+auxiliary interleaving through unchanged engine+direction+registered-vector code.
 
-Next execute narrow source controls, separate fresh old-input audit/disposal, then
-qualify/integrate the real boundary fix and actual continuously moving camera
-pipeline. After final product changes, run required unchanged default verification
-again on that final tree; keep current old-tree app PASS and wrapper FAIL separate.
-Main staysb8 frozen through old-input disposal. The stable live phone0.5/QR/lab/
-inbox and production remain unchanged. Connected Git publisher state last records
-remote44e97d6a/local648b8914 same treeed4b673c; new pending evidence is not yet
-claimed pushed. No paid service, new owner walk, source/trace upload or reminder.
+Latest public Maggie first32-position audit: four authored controls PASS, all96
+axes inside predeclared author serialization envelopes. Necessary logger-transform
+compatibility only; whole-record/training/physical calibration/FPR unknown. No
+actual matcher or automatic correction enabled. Raw trace/coordinates stay external.
+
+Current published PR106 remote4764d12c7c1f7d7378996f7237999839b8e4c35c/tree649cf03e...
+contains boundary source evidence; later audit/disposal/H7 refinements await next
+connected exact-tree non-force publication. External connector-state file is the
+publication authority; do not equate local and app-created remote commit SHAs.
+Stable phone-lab0.5/QR/inbox unchanged. Work continues without another phone walk,
+production merge, paid dependency/build, required AI/survey, or hourly reminder.
 
 ## Previous execution checkpoint — 2026-10-17 23:55 UTC
 

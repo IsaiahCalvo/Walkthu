@@ -8,10 +8,10 @@
       "2c5fe654"
     ],
     "diagnostic_check_plan_commit": "46c8729f",
-    "candidate_checks": "UNRUN at interface handoff; final source may additionally correct owned-map empty-input handling. Exact final source/tree/hashes and passing owner controls required before freeze.",
+    "candidate_checks": "Parent reports numerical16, focused capture/controller/panel13 and scoped lint PASS. Product ce123d66 pending integrated local7b429b26 /remote4764d12c tree649cf03e; full isolated web types still HELD. Final exact source/tree pins required after types.",
     "new_correctness_contract": "Separate validated ingress lineage admits delivered empty inputs; only post-owned-map absence skips a new PnP invocation while clearing current authority. Genuine observed-input solver loss and pre-seed/bootstrap budgets remain unchanged. Final safe fields must distinguish ingress from numerical consumption.",
-    "owned_map_empty_input_candidate": "361a41d4 (UNRUN)",
-    "sequence_domain_candidate": "ce123d66 (UNRUN16 numerical controls); explicit reply domains currentSource=browser-worker-ingress-reads/v1 and planFixedSource=browser-numerical-plan-deliveries/v1"
+    "owned_map_empty_input_candidate": "361a41d4 (numerical16 boundary controls PASS, per source owner)",
+    "sequence_domain_candidate": "ce123d66 (numerical16 +focused13 +scoped lint PASS; final web types pending)"
   },
   "historical_evidence": {
     "v6": "Actual integration/lifecycle PASS, zero confirmable replies; no three-fix/projection qualification.",
@@ -131,7 +131,8 @@
       8064,
       7552,
       7936,
-      8832
+      8832,
+      8320
     ],
     "measurement_scope": "Per-command ru_maxrss samples, source editing only;32MiB address-space bound enforced on successful system-Python/Git commands, not a continuous whole-tool process-tree attestation."
   },
@@ -142,5 +143,35 @@
     "stage_windows": "Each continuous fix retains requestedStage, actual dispatch authoredUserFix.authoredPhase, match/unknown/no-dispatch/crossed-stage outcome. A crossing is preserved without trajectory restart or tuning; accepted registration must not be presented as proof that the requested stage windows were honored.",
     "response_join": "Only confirm requests created after this picker attempt are eligible; replies join by both Worker index and request ID. A negative attempt cannot reuse a previous confirmation.",
     "future_projection": "Still requires accepted registration and a later ordinal in the same original ingress epoch, with matching Worker/request future-stage record."
+  },
+  "authored_control_plan": {
+    "status": "SOURCE_ONLY_UNRUN",
+    "files": [
+      "classification.cjs",
+      "controls.cjs",
+      "safe-aggregate.cjs",
+      "scenario.cjs",
+      "camera-input.cjs"
+    ],
+    "uses": "Scenario directly imports shared registration, stage and attempt/Worker classifiers; aggregate imports shared request identity/source-context functions. Browser physics and product gates unchanged.",
+    "cases": [
+      "Captured degenerate vs explicit conditional registration; missing/invalid status with generic parent reason stays UNKNOWN",
+      "Requested-vs-actual dispatch stage crossing and missing phase",
+      "Same request ID in different workers, no current-attempt confirm, epoch context change",
+      "Missing diagnostics vs sticky zero PnP vs consumed one; raw sentinel fields excluded"
+    ],
+    "future_check_command": "Fresh approved small lease: node --check on each five .cjs source, then node controls.cjs. Preserve exact commands, process groups, bounded stdout/stderr and source pre/post identities; never claim these checks qualify numerical availability.",
+    "bounds": {
+      "own_forecast_MiB": 128,
+      "cpu": 1,
+      "work_s": 15,
+      "whole_s": 25,
+      "cleanup_s": 5,
+      "publication_tail_s": 5,
+      "stdout_file_MiB": 1,
+      "stderr_file_MiB": 1,
+      "node_heap_MiB": 64
+    },
+    "admission": "Only after fresh parent GO and no conflicting lease; unchanged strict15GiB actual+own128MiB+fresh other+inside1GiB, OOM0, fresh workspace/TMP/dev_shm floors and all-process cleanup. No dependency import or application runtime in controls."
   }
 }

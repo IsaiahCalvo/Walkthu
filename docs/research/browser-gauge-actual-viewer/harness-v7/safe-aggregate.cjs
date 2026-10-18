@@ -1,6 +1,7 @@
 /* Aggregate only safe diagnostic scalars. Never export raw clock origins,
  * feature IDs, pixels, poses, page coordinates or authored positions. */
 'use strict';
+const {sourceContextKey,sameRequest}=require('./classification.cjs');
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 function range(){return{known:0,unknown:0,min:null,max:null,sum:0};}
 function addRange(out,value){if(!finite(value)){out.unknown++;return;}out.known++;out.min=out.min===null?value:Math.min(out.min,value);out.max=out.max===null?value:Math.max(out.max,value);out.sum+=value;}
@@ -13,14 +14,14 @@ function aggregate(trace){
   if(row.direction==='request'&&row.op==='frame'){
    const out=get(row.authoredPhase);out.requests++;count(out.featureState,row.featureState);addRange(out.featureCount,row.featureCount);
    requests.set(String(row.worker)+':'+row.id,row);
-   const f=row.frame??{},clock=f.receiptClock??{},context=JSON.stringify([row.worker,f.epoch,f.frameId,f.imageTransformId,clock.id,clock.epoch,clock.domain,clock.unit]);
-   const before=previous.get(context);
+   const f=row.frame??{},clock=f.receiptClock??{},context=sourceContextKey(row);
+   const before=context===null?null:previous.get(context);
    if(before){addRange(out.sourceOrdinalDelta,Number.isSafeInteger(f.callbackSequence)&&Number.isSafeInteger(before.ordinal)?f.callbackSequence-before.ordinal:null);
     const gap=finite(clock.value)&&finite(before.receipt)?clock.value-before.receipt:null;addRange(out.sourceReceiptGapMs,gap);if(gap!==null&&gap>250)out.sourceReceiptGapOver250ms++;}
-   previous.set(context,{ordinal:f.callbackSequence,receipt:clock.value});
+   if(context!==null)previous.set(context,{ordinal:f.callbackSequence,receipt:clock.value});
    for(const key of ['callbacks','deliveredFrames','droppedBackpressure','duplicateFrames','invalidFrames','sourceRollbacks','epochChanges','sourceLosses','consumerFailures'])addRange(counters[key]??(counters[key]=range()),f.stats?.[key]);
   }else if(row.direction==='response'){
-   const request=requests.get(String(row.worker)+':'+row.id);if(!request)continue;
+   const request=requests.get(String(row.worker)+':'+row.id);if(!request||!sameRequest(request,row))continue;
    const out=get(request.authoredPhase);out.replies++;count(out.heldResponseReason,row.reason);if(row.canConfirmCurrent===true)out.confirmableReplies++;
    addRange(out.replyReceiptAgeMs,finite(row.at)&&finite(row.currentSource?.receiptPerformanceMs)?row.at-row.currentSource.receiptPerformanceMs:null);
    count(out.responseCurrentSourceDomain,row.requestSequenceDomains?.currentSource);count(out.responseFixedSourceDomain,row.requestSequenceDomains?.planFixedSource);
@@ -42,6 +43,6 @@ function aggregate(trace){
  for(const row of trace.rows)if(['authored-fix-arm','authored-fix-timeout','authored-fix-DOM-dispatch'].includes(row.direction)){const key=typeof row.authoredPhase==='string'?row.authoredPhase.slice(0,80):'UNKNOWN';const out=armWindowCounts[key]??(armWindowCounts[key]={});count(out,row.direction);}
  return{schema:'walkthu-authored-phase-safe-diagnostic-aggregate/v1',phases,reportedFrameCounterRanges:counters,authoredRendering,armWindowCounts,
   authority:'Phase is authored state at parent request receipt, not an acquisition clock. Gaps compare original source callback/receipt records only within identical worker/epoch/frame/transform/clock context. PnP deltas count invocations, not valid poses; held response reason is separate from current frontend inputReason. Null/missing diagnostics remain UNKNOWN.',
-  diagnosticSourceContract:'Pending361a41d4 safe-diagnostics/v1 distinguishes validated ingress reads from numerical deliveries. Sequence/ordinal values stay external and are never subtracted across domains. Final passing source hashes still required before freeze.'};
+  diagnosticSourceContract:'Source-owner ce123d66 safe-diagnostics/v1 distinguishes validated ingress reads from numerical deliveries. Sequence/ordinal values stay external and are never subtracted across domains. Final passing source hashes still required before freeze.'};
 }
 module.exports={aggregate};
