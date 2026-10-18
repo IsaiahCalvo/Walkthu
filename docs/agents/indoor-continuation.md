@@ -13,7 +13,71 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 01:49 UTC
+## Current execution checkpoint — 2026-10-18 02:12 UTC
+
+Goal ACTIVE/UNFINISHED. Canonical final product candidate69b85d2423c2402f2d0e54e53f5bef0f7d39ba50,
+tree10cfe58a45d6cc910eb98a46190727ab673b9bfa, is frozen for actual final-source
+materialization. It includes original PnPv3, exact derived browser kernel,
+streaming lifetime policy, source-order arrow and page-navigation corrections,
+map-loss recovery and exact PhoneLab activity input. Pending refs add only
+qualification/harness evidence; never mutate a running verifier's checkout.
+
+New PnPv3 qualification actually passes109 controls (53 original+31PnP+25browser)
+in39.841s. Separate whole endurance passes352.830s:4099 same-map reads,
+4097 actual AND successful original-v3 PnP calls, endpoint4098/48landmarks.
+All113 pins held; peak203,259,904B/OOM0/exact processes gone. Owner469dcdd5;
+endurance log2ad60187ee72be80291afe913b81bc4c75fc6080d5f938692760aff0ac2ee637.
+This is authored solver-count endurance, not4097 actual browser camera frames,
+30-minute physical tracking, metric scale/up or walking-heading qualification.
+Browser processing identity5051114808a3fbd0559ce4bf86a03fce411a5f0079ccbcf7c104bcef0e4cc42b;
+exact-source derivation declares numericalChanges:true against the prior browser
+kernel and derivationNumericalChanges:false. Original reachable source remains
+remoteebce60600689a4a7d2ffd0c94f1b1c6f4f137249/tree0619ee4707b1e47b73457dcd69bb8d595f185029.
+External publication mapping is authoritative; local and remote commit IDs differ.
+
+Original v3 passes31 controls and all905 fixed public replay transactions/fresh301
+prefix in27.415s, sourcecf9cd448. The known-development47-match cohort retains47/47
+with unchanged full-cohort final gates instead of old refit32/47. Nominal601 improves
+from zero to ONE genuine pose; sustained availability remains NEGATIVE, longest1.
+Read216 is explicitly unknown/empty input; exact upstream reason was not recorded.
+A disjoint source-only audit now tests whether the generating code and metadata
+exclude all but the failed-consistent-track branch; keep inference separate from
+recorded telemetry. Raw pairs/poses/frames/source-clock values stay external.
+
+Actual NEW duplicate retirement passes12.030s with4247 targets absent, every original
+held, protected112-node graph held and zero uncertain rows. Observed TMP recovery
+212,287,488B; receipt a2f67c83353661cf8055a7161475f9f7651c9ec884d68bd233bbe69800d18ae8,
+terminal24758dd99ec5c62247de2921cd14d62a51f4c7ecd824590bf2ce4471caccb063,
+ownerf81d1509. These were unrelated duplicate inputs from a NEW failed checkout;
+old/unique/raw/cache/build/source inputs remain preserved. The partial resource
+worktree retains its112-pin test graph but is marked not a full application checkout.
+
+Actual exact final69b source/storage forecast WHOLE PASS30.253s, source held,
+all seven known epochs/three groups absent/OOM0. Split-model TMP782,323,712 required
+versus789,827,584 available; legacy815,874,048 correctly refuses. Forecast9ab39617f1024e11334e016266e5e7b123446597c5d2906dddd16123d48eb730,
+terminalf7931dd69c0f749b48ce5275f3b484a54059d661800516818b26c58abd7b79b2.
+Owner/child CPU0; outer timeout briefly inherited0–4, root corrected exact epoch.
+Materialization d16215da is now RUNNING CPU2/512MiB/190s with canonical69b held.
+It creates only NEW /tmp/walkthu-final-current-source-20261018-a via exact donor
+hardlinks/copies. No source/install/config changes, no default build yet.
+
+H10 lossless authored Worker-input capture and source/layout guards14e73fc8 pass
+actual small controls1.718s/64,552,960B/OOM0/source pins held/processes gone.
+Actual Next/browser/Worker run remains UNRUN. Same H9 scenes/path/arm windows
+remain fixed; no injected poses/features/fixes. Accessor/shared-memory inputs are
+explicit incomplete capture while original native post still executes once.
+Raw complete ledger stays external, bounded32MiB/case and4096messages.
+
+Next executable sequence: materialization whole terminal and guards → fresh exact
+output-link plan → actual unchanged one-worker npm run build with NEW devshm.next
+output → H10 actual camera/frontend/Worker/viewer registration/projection check →
+unchanged npm run verify:lint with adequate3900s whole budget. Prefer serial reuse
+of the NEW materialized app checkout for H10 over another TMP copy. Preserve every
+old output and both failed/successful receipts; no timing/geometry/accuracy gates
+are weakened. Earlier b8 internal success/outer postcheck failure is historical,
+not current verification. Existing phone0.5/QR/lab/inbox/production unchanged.
+
+## Previous execution checkpoint — 2026-10-18 01:49 UTC
 
 Goal ACTIVE/UNFINISHED. Qualified streaming-lifetime implementation is now pushed
 with exact native-clock activity input to draft PR106 remote
