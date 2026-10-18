@@ -13,7 +13,62 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 23:55 UTC
+## Current execution checkpoint — 2026-10-18 00:04 UTC
+
+Goal ACTIVE/UNFINISHED. Actual unchanged npm run verify:lint/Core FULL PASS,
+exit0:3611 shared/web/mobile tests (679/2355/577),11bundle controls, all3workspace
+typechecks, shared build, true Next16.2.10 Turbopack production build and client
+bundle audit. Full lint0errors5warnings. Frozen main b8fc9a7d/webd03dd325... unchanged.
+
+The COMPLETE OUTER WRAPPER FAILED tool1/Bash1577.24s: final exact-body postcheck
+completed and all source/copied+original dependency hashes/stat/82aliases held,
+but51.201618s exceeded its declared30s cap. Keep this as a genuine FAILED wrapper;
+never relabel it as full qualification PASS or rerun26minutes of passing app
+commands just to erase housekeeping timing. Outer5081b12a... and core09684853...
+are preserved in full-application-pass-wrapper-timefail, including exact npm log
+and independent whole-terminal8b37693f.... Root separately rechecked339 known
+inner/outer epochs and4groups absent, exact receipt hashes/status, main head/tree;
+see root-terminal-audit.json.3GiB heavy lease RELEASED.1321samples/maxgap52.294s,
+peakown2,984,538,112B/global14,121,787,392B/OOM0 are best effort, not continuous.
+
+No disposal has happened. Existing v1 duplicate-input helper refuses this failed
+wrapper correctly. A NEW distinct v2 source proposal may accept ONLY exact outer
+5081b12a... timed-postcheck failure +core09684853... fullPASS +whole-terminal8b...
+after a separately frozen fresh all-body/alias/stat/identity audit90s and actual
+authored safety controls30s. This prospective90s budget is informed by actual51s;
+it does not enlarge the old30s cap. V2 disposal prospective240whole/220work is
+informed by repeated hashes plus78k fsynced intents; no physics/quality threshold
+or old result changes. Both stages remain HELD pending root review/admission.
+Retire only rehashed NEW duplicate regular inputs with unchanged original bodies
+still held, preserving every old/unique/generated/cache path and all aliases.
+
+Concrete app fix361a41d4/ce123d66 (post-owned-map missing measurements skip a solve,
+independent all-ingress lineage/clock validation, explicit request domains) remains
+isolated and not tested/integrated yet. Actual bounded source/tool freeze a8f3dd5c
+PASS5.7885s/peak99,794,944B; full TS launcher implementation pin gap was identified
+rather than hidden. Root has now admitted sequential tiny compiler-body pinning,
+seven pure accounting controls and numerical16 under exact fresh plans; actual
+results are pending. Focused13/lint/full-web-noEmit remain unexecuted/new GO needed.
+No geometry/detector/clock/quality gate was loosened and observed map loss remains.
+
+H7 continuous-motion real-viewer source is in pending ref only; all new syntax,
+aggregation controls/materialization/browser runtime remain UNRUN. Require final
+passing product source, exact consumed-source closure and real resource forecast
+before its new cloud browser run. Learned-revisit owner prepared fixed Maggie
+header/tiny calibration and first32BODY-position arithmetic compatibility source
+plans only; no acquisition/row parsing/test occurred. All physical FPR, phone
+heading/accuracy and native guest qualification remain unknown.
+
+Next execute narrow source controls, separate fresh old-input audit/disposal, then
+qualify/integrate the real boundary fix and actual continuously moving camera
+pipeline. After final product changes, run required unchanged default verification
+again on that final tree; keep current old-tree app PASS and wrapper FAIL separate.
+Main staysb8 frozen through old-input disposal. The stable live phone0.5/QR/lab/
+inbox and production remain unchanged. Connected Git publisher state last records
+remote44e97d6a/local648b8914 same treeed4b673c; new pending evidence is not yet
+claimed pushed. No paid service, new owner walk, source/trace upload or reminder.
+
+## Previous execution checkpoint — 2026-10-17 23:55 UTC
 
 Goal ACTIVE/UNFINISHED. All3,611 shared/web/mobile tests in the ACTUAL current
 full default gate have passed: shared679/30files, web2355/306files (1072.46s),
