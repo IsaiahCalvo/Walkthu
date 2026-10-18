@@ -1,0 +1,20 @@
+test_changed_original_is_hard_failure (__main__.Retirement.test_changed_original_is_hard_failure) ... ok
+test_changed_target_missing_target_and_new_target_refused (__main__.Retirement.test_changed_target_missing_target_and_new_target_refused) ... ok
+test_complete_output_forecast_must_fit_before_action (__main__.Retirement.test_complete_output_forecast_must_fit_before_action) ... ok
+test_exact_sealed_duplicate_unlinked_and_original_held (__main__.Retirement.test_exact_sealed_duplicate_unlinked_and_original_held) ... ok
+test_fsynced_intent_before_unlink_and_result_after_original_check (__main__.Retirement.test_fsynced_intent_before_unlink_and_result_after_original_check) ... ok
+test_intent_fsync_failure_prevents_unlink (__main__.Retirement.test_intent_fsync_failure_prevents_unlink) ... ok
+test_name_replacement_after_intent_is_refused_and_journal_preserved (__main__.Retirement.test_name_replacement_after_intent_is_refused_and_journal_preserved) ... ok
+test_post_unlink_original_failure_retains_partial_intent (__main__.Retirement.test_post_unlink_original_failure_retains_partial_intent) ... ok
+test_protected_source_pin_and_wrong_binding_refused (__main__.Retirement.test_protected_source_pin_and_wrong_binding_refused) ... ok
+test_raw_sha_and_git_blob_both_required (__main__.Retirement.test_raw_sha_and_git_blob_both_required) ... ok
+test_replaced_same_body_target_inode_is_hard_failure (__main__.Retirement.test_replaced_same_body_target_inode_is_hard_failure) ... ok
+test_scope_exact_count_membership_and_no_duplicate_paths (__main__.Retirement.test_scope_exact_count_membership_and_no_duplicate_paths) ... ok
+test_target_multiply_linked_refused (__main__.Retirement.test_target_multiply_linked_refused) ... ok
+test_unsealed_input_is_refused (__main__.Retirement.test_unsealed_input_is_refused) ... ok
+test_wrong_root_head_or_attempt_evidence_is_refused (__main__.Retirement.test_wrong_root_head_or_attempt_evidence_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.286s
+
+OK

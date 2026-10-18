@@ -1,0 +1,108 @@
+{
+  "schema": "walkthu-exact-resource-retirement-owner-plan/v1",
+  "phase": "EXACT_NEW_RESOURCE_DUPLICATE_RETIREMENT",
+  "runtimeAdmission": true,
+  "mutationAdmission": true,
+  "materializationAdmission": false,
+  "finalQualification": false,
+  "sourceHead": "c3aa3244398df8fb8324d4b038a2f4b1ca1ab319",
+  "sourceTree": "8de704111d98e3fd01bb0fc080c8621fd6f6fff6",
+  "canonicalRoot": "/workspace/scratch/indoor-runtime",
+  "qualificationOutput": "/dev/shm/walkthu-resource-duplicate-retirement-20261018-a",
+  "output": "/dev/shm/walkthu-resource-retirement-owner-20261018-a",
+  "argv": [
+    "/usr/bin/python3.13",
+    "-B",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/retire-resource-partial-duplicates.py",
+    "--plan",
+    "/dev/shm/walkthu-resource-retirement-controls-20261018-a/retirement-plan.ready-unrun.json",
+    "--sha256",
+    "b909b901c7a0b4006bfa76404da278378939c55f6cb4c0ed55ce0a39306ff2c1"
+  ],
+  "pins": [
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/retire-resource-partial-duplicates.py",
+      "sha256": "a591ea374d057cda5ff6058dc39bf25591d682d3e0dc0de260a3a5e32ce90015",
+      "bytes": 19485
+    },
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/qualify-resource-partial-checkout.py",
+      "sha256": "4711c9e15728eb6806e2c82b43fc46a33de629022886c44e182874775c4e6a3a",
+      "bytes": 13235
+    },
+    {
+      "path": "/usr/bin/python3.13",
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "bytes": 6832784
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-retirement-owner-20261018-a/owner.py",
+      "sha256": "e8033a5ef7d03ae4a795b9aaa4a9cb5100b9b5ef032a3fe7c0e80afeba8820e3",
+      "bytes": 7364
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-retirement-controls-20261018-a/retirement-plan.ready-unrun.json",
+      "sha256": "b909b901c7a0b4006bfa76404da278378939c55f6cb4c0ed55ce0a39306ff2c1",
+      "bytes": 5506
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-retirement-controls-20261018-a/plan.json",
+      "sha256": "af2398ae894b066da8e5651b9fa86a200b727692f051b9f146d5eb0acc1fbc97",
+      "bytes": 2026
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-retirement-controls-20261018-a/receipt.json",
+      "sha256": "d962f2c2743297b0e4f5eecaa4cf432c0b4adbe8990a74d92e7646cc849da71e",
+      "bytes": 19094
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-duplicates-readonly-20261018-a/qualification.json",
+      "sha256": "9e269b54edf32838419b0bdd9f4a3a77b03ce9f8a93acf4cb2b7ed1778aa2ab9"
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-duplicate-readonly-owner-20261018-a/receipt.json",
+      "sha256": "c66df547ca22aa7a8dc52d5a7b76d81806fd08fe500f8d1205ab7e1b85211f9c"
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-duplicate-readonly-owner-20261018-a/independent-terminal.json",
+      "sha256": "60431406e1d66aeb905c88e7b87f72e094600880ba4f2317bd5e03789d332ee3"
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-duplicates-readonly-20261018-a/decisions.jsonl",
+      "sha256": "43a7fc9348902a543c0d50ba7fc84d0a207eed351d3c46c29a32b876e6e73b53"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resources-endurance-freeze-v1/plan.json",
+      "sha256": "50c58f1dff5c333e84cc6ba295252a1aba3498ba0b2bee81d2a25f8906fa22ca"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/docs/research/streaming-resource-policy-next/results/endurance-v1/receipt.json",
+      "sha256": "c55f9a792675e99799204cfa4eaa89d49e250d98c2a9f806045551c62c57c1e1"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/docs/research/streaming-resource-policy-next/partial-checkout-metadata-inventory.json",
+      "sha256": "a44d8559f530247e1dc14acdfd7f5e7bb261bbca55d4ac637fa529a73260e6b4"
+    }
+  ],
+  "ownFutureBytes": 268435456,
+  "otherFutureBytes": 1073741824,
+  "insideMarginBytes": 1073741824,
+  "strictGlobalBytes": 16106127360,
+  "cpu": [
+    0
+  ],
+  "wholeSeconds": 90,
+  "internalWorkSeconds": 80,
+  "ownerCommandDeadlineSeconds": 86,
+  "outerTimeoutSeconds": 89,
+  "killSeconds": 1,
+  "outputTotalCapBytes": 33554432,
+  "candidateHead": "c877869c624dbf3f52198cc1fe5be5a8c9ec9bbd",
+  "childPlanSha256": "b909b901c7a0b4006bfa76404da278378939c55f6cb4c0ed55ce0a39306ff2c1",
+  "outputForecast": {
+    "reconstructionBytes": 3583811,
+    "journalBytes": 2130600,
+    "sealReceiptMarkerReserveBytes": 4206592,
+    "totalBytes": 9921003
+  }
+}

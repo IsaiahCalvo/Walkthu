@@ -1,0 +1,159 @@
+{
+  "schema": "walkthu-exact-resource-duplicate-retirement/v1",
+  "release": true,
+  "status": "FROZEN_UNRUN_REQUIRES_ROOT_SOURCE_REVIEW_AND_GO",
+  "mutationAdmission": true,
+  "candidateRoot": "/tmp/walkthu-streaming-resource-policy",
+  "originalRoot": "/workspace/scratch/indoor-runtime",
+  "originalHead": "c3aa3244398df8fb8324d4b038a2f4b1ca1ab319",
+  "candidateHead": "c877869c624dbf3f52198cc1fe5be5a8c9ec9bbd",
+  "rootIdentity": [
+    34,
+    363905,
+    16832
+  ],
+  "originalIdentity": [
+    27,
+    556422,
+    16832
+  ],
+  "output": "/dev/shm/walkthu-resource-duplicate-retirement-20261018-a",
+  "bounds": {
+    "ownBytes": 268435456,
+    "otherBytes": 1073741824,
+    "insideBytes": 1073741824,
+    "wholeSeconds": 90,
+    "workSeconds": 80,
+    "outputBytes": 33554432,
+    "cpu": [
+      0
+    ]
+  },
+  "qualification": {
+    "path": "/dev/shm/walkthu-resource-duplicates-readonly-20261018-a/qualification.json",
+    "sha256": "9e269b54edf32838419b0bdd9f4a3a77b03ce9f8a93acf4cb2b7ed1778aa2ab9"
+  },
+  "ownerReceipt": {
+    "path": "/dev/shm/walkthu-resource-duplicate-readonly-owner-20261018-a/receipt.json",
+    "sha256": "c66df547ca22aa7a8dc52d5a7b76d81806fd08fe500f8d1205ab7e1b85211f9c"
+  },
+  "wholeTerminal": {
+    "path": "/dev/shm/walkthu-resource-duplicate-readonly-owner-20261018-a/independent-terminal.json",
+    "sha256": "60431406e1d66aeb905c88e7b87f72e094600880ba4f2317bd5e03789d332ee3"
+  },
+  "decisions": {
+    "path": "/dev/shm/walkthu-resource-duplicates-readonly-20261018-a/decisions.jsonl",
+    "sha256": "43a7fc9348902a543c0d50ba7fc84d0a207eed351d3c46c29a32b876e6e73b53"
+  },
+  "readonlyHelper": {
+    "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/qualify-resource-partial-checkout.py",
+    "sha256": "4711c9e15728eb6806e2c82b43fc46a33de629022886c44e182874775c4e6a3a",
+    "bytes": 13235
+  },
+  "protectedPlan": {
+    "path": "/tmp/walkthu-streaming-resources-endurance-freeze-v1/plan.json",
+    "sha256": "50c58f1dff5c333e84cc6ba295252a1aba3498ba0b2bee81d2a25f8906fa22ca"
+  },
+  "enduranceReceipt": {
+    "path": "/workspace/scratch/indoor-runtime/docs/research/streaming-resource-policy-next/results/endurance-v1/receipt.json",
+    "sha256": "c55f9a792675e99799204cfa4eaa89d49e250d98c2a9f806045551c62c57c1e1"
+  },
+  "inventory": {
+    "path": "/tmp/walkthu-streaming-resource-policy/docs/research/streaming-resource-policy-next/partial-checkout-metadata-inventory.json",
+    "sha256": "a44d8559f530247e1dc14acdfd7f5e7bb261bbca55d4ac637fa529a73260e6b4"
+  },
+  "guardControls": {
+    "path": "/dev/shm/walkthu-resource-retirement-controls-20261018-a/receipt.json",
+    "sha256": "d962f2c2743297b0e4f5eecaa4cf432c0b4adbe8990a74d92e7646cc849da71e"
+  },
+  "guardControlCount": 15,
+  "guardControlsPlan": {
+    "path": "/dev/shm/walkthu-resource-retirement-controls-20261018-a/plan.json",
+    "sha256": "af2398ae894b066da8e5651b9fa86a200b727692f051b9f146d5eb0acc1fbc97"
+  },
+  "preparationEvidence": {
+    "outputForecast": {
+      "reconstructionBytes": 3583811,
+      "journalBytes": 2130600,
+      "sealReceiptMarkerReserveBytes": 4206592,
+      "totalBytes": 9921003
+    },
+    "currentResourceSnapshot": {
+      "free": {
+        "/tmp": 578252800,
+        "/workspace": 410906624,
+        "/dev/shm": 8956739584
+      },
+      "memory_current": 12585930752,
+      "memory_stat": {
+        "anon": 59351040,
+        "file": 11380146176,
+        "kernel": 1145405440,
+        "kernel_stack": 540672,
+        "pagetables": 1486848,
+        "sec_pagetables": 0,
+        "percpu": 13776,
+        "sock": 0,
+        "vmalloc": 0,
+        "shmem": 9397182464,
+        "file_mapped": 32768,
+        "file_dirty": 425984,
+        "file_writeback": 0,
+        "swapcached": 0,
+        "anon_thp": 0,
+        "file_thp": 146800640,
+        "shmem_thp": 0,
+        "inactive_anon": 285622272,
+        "active_anon": 9170681856,
+        "inactive_file": 98017280,
+        "active_file": 1884958720,
+        "unevictable": 0,
+        "slab_reclaimable": 848616632,
+        "slab_unreclaimable": 294499024,
+        "slab": 1143115656,
+        "workingset_refault_anon": 0,
+        "workingset_refault_file": 1424407,
+        "workingset_activate_anon": 0,
+        "workingset_activate_file": 700326,
+        "workingset_restore_anon": 0,
+        "workingset_restore_file": 0,
+        "workingset_nodereclaim": 0,
+        "pgdemote_kswapd": 0,
+        "pgdemote_direct": 0,
+        "pgdemote_khugepaged": 0,
+        "pgdemote_proactive": 0,
+        "pgscan": 0,
+        "pgsteal": 0,
+        "pswpin": 0,
+        "pswpout": 0,
+        "pgscan_kswapd": 0,
+        "pgscan_direct": 0,
+        "pgscan_khugepaged": 0,
+        "pgscan_proactive": 0,
+        "pgsteal_kswapd": 0,
+        "pgsteal_direct": 0,
+        "pgsteal_khugepaged": 0,
+        "pgsteal_proactive": 0,
+        "pgfault": 104840905,
+        "pgmajfault": 9490,
+        "pgrefill": 0,
+        "pgactivate": 178890040,
+        "pgdeactivate": 0,
+        "pglazyfree": 2,
+        "pglazyfreed": 0,
+        "swpin_zero": 0,
+        "swpout_zero": 0,
+        "thp_fault_alloc": 1265,
+        "thp_collapse_alloc": 189,
+        "thp_swpout": 0,
+        "thp_swpout_fallback": 0
+      },
+      "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n"
+    },
+    "selectedAllocatedBytesForecastOnly": 212291584,
+    "scopeRows": 4247,
+    "freshRuntimeAdmissionStillRequired": true,
+    "markerNewTmpAllocationReserveBytes": 4096,
+    "outputReserveBytes": 33554432
+  }
+}
