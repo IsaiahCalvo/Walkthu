@@ -1,0 +1,46 @@
+{
+  "schema": "walkthu-resource-qualification-controls-plan/v1",
+  "release": true,
+  "source_commit": "f2ee95d6",
+  "sources": [
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/qualify-resource-partial-checkout.py",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-resource-duplicate-qualification.py"
+  ],
+  "pins": [
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/qualify-resource-partial-checkout.py",
+      "sha256": "4711c9e15728eb6806e2c82b43fc46a33de629022886c44e182874775c4e6a3a",
+      "bytes": 13235
+    },
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-resource-duplicate-qualification.py",
+      "sha256": "d27db7136eb15c7f563655219e942ec5ddf648f2e07ffdd69bcc3f4f59a33644",
+      "bytes": 6121
+    },
+    {
+      "path": "/usr/bin/python3.13",
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "bytes": 6832784
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-qualification-controls-20261018-a/owner.py",
+      "sha256": "ed226863b1d4a153bc95744316d40ae9efca49d10d672deb6560b2019f80d1b9",
+      "bytes": 6061
+    }
+  ],
+  "python": "/usr/bin/python3.13",
+  "check": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-resource-duplicate-qualification.py",
+  "output": "/dev/shm/walkthu-resource-qualification-controls-20261018-a",
+  "own_future_bytes": 134217728,
+  "other_future_bytes": 805306368,
+  "inside_margin_bytes": 1073741824,
+  "strict_global_bytes": 16106127360,
+  "cpu": [
+    0
+  ],
+  "whole_s": 10,
+  "work_s": 7,
+  "outer_timeout_s": 9,
+  "kill_s": 1,
+  "logs_total_cap_bytes": 4194304
+}

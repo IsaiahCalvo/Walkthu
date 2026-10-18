@@ -1,0 +1,55 @@
+{
+  "schema": "walkthu-resource-qualification-controls-independent-terminal/v1",
+  "receipt_sha256": "1dd44c5e469db7ff5aa0106d17841c1159fcb7ae8b31d2c6d198d1d84db3aec3",
+  "receipt_status": "passed",
+  "known_epochs": {
+    "65620": {
+      "parent": 65619,
+      "group": 65619,
+      "start_ticks": "1492168",
+      "rss": 13762560,
+      "state": "R"
+    },
+    "65619": {
+      "parent": 65616,
+      "group": 65619,
+      "start_ticks": "1492168",
+      "rss": 655360,
+      "state": "S"
+    },
+    "65616": {
+      "parent": 462,
+      "group": 65616,
+      "start_ticks": "1492165",
+      "rss": 1835008,
+      "state": "S"
+    },
+    "65621": {
+      "parent": 65620,
+      "group": 65621,
+      "start_ticks": "1492187",
+      "rss": 17498112,
+      "state": "R"
+    }
+  },
+  "known_pid_absence": {
+    "65620": true,
+    "65619": true,
+    "65616": true,
+    "65621": true
+  },
+  "known_group_absence": {
+    "65616": true,
+    "65619": true,
+    "65621": true
+  },
+  "whole_bash_seconds": 0.739,
+  "tool_exit": 0,
+  "source_held": true,
+  "oom_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "evidence_limits": [
+    "Authored fixtures only; no actual candidate body qualification or mutation.",
+    "Live chain captured by pinned owner; exact epochs/groups independently absent after whole Bash.",
+    "No independent second live-start observer or continuous resource guarantee."
+  ]
+}
