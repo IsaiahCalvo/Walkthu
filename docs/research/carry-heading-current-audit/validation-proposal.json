@@ -1,0 +1,65 @@
+{
+  "schema": "walkthu-carry-heading-auxiliary-validation-proposal/v1",
+  "admitted": false,
+  "executionState": "UNRUN",
+  "auditBase": "7b429b26c01cf55722dcf79def8380a2cd414b24",
+  "sourceWorktree": "/tmp/walkthu-carry-heading-current-audit",
+  "sourcePreparationWorkingSetBytes": 33554432,
+  "exactClosureFreeze": "REQUIRED BEFORE EXECUTION; complete source bodies, aliases, dependencies and full launcher/compiler implementations",
+  "memoryAccounting": "fresh anon+shmem+kernel+dirty+writeback+unevictable; raw memory.current retained; no file-cache reclamation assumed",
+  "strictGlobalBytes": 16106127360,
+  "insideMemoryFloorBytes": 1073741824,
+  "otherLaneReservationBytes": "ROOT MUST FREEZE CURRENT JOINT RESERVATION",
+  "node": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+  "phases": [
+    {
+      "name": "old-panel-specific-regression-red",
+      "wholeSeconds": 60,
+      "workSeconds": 45,
+      "ownRssBytes": 1073741824,
+      "nodeHeapMiB": 640,
+      "cpu": [1],
+      "outputBytes": 262144,
+      "cwd": "/tmp/walkthu-carry-heading-current-audit",
+      "environment": { "CARRY_HEADING_BASELINE_PANEL": "REQUIRED independently pinned external exact audit-base panel body; no original source edits" },
+      "argvAfterNode": ["--max-old-space-size=640", "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs", "run", "--config", "docs/research/carry-heading-current-audit/focused.config.mts", "--configLoader", "runner", "--testNamePattern", "retains translation across real motion callbacks"],
+      "expected": "exit 1 solely from missing Movement estimate after auxiliary callback; import/config/runtime failures do not qualify"
+    },
+    {
+      "name": "new-panel-focused",
+      "wholeSeconds": 60,
+      "workSeconds": 45,
+      "ownRssBytes": 1073741824,
+      "nodeHeapMiB": 640,
+      "cpu": [1],
+      "outputBytes": 262144,
+      "cwd": "/tmp/walkthu-carry-heading-current-audit",
+      "environment": { "CARRY_HEADING_BASELINE_PANEL": "MUST BE ABSENT" },
+      "argvAfterNode": ["--max-old-space-size=640", "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs", "run", "--config", "docs/research/carry-heading-current-audit/focused.config.mts", "--configLoader", "runner"],
+      "expectedTestFiles": 1,
+      "expectedTests": 18,
+      "expectedExit": 0
+    },
+    {
+      "name": "new-panel-scoped-lint",
+      "wholeSeconds": 60,
+      "workSeconds": 45,
+      "ownRssBytes": 536870912,
+      "nodeHeapMiB": 320,
+      "cpu": [1],
+      "outputBytes": 262144,
+      "cwd": "/tmp/walkthu-carry-heading-current-audit/apps/web",
+      "argvAfterNode": ["--max-old-space-size=320", "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js", "--config", "eslint.config.mjs", "src/components/viewer/indoor-tracking/indoor-tracking-panel.tsx", "src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx"],
+      "expectedExit": 0
+    }
+  ],
+  "runtimePrerequisites": [
+    "Root admission after active web types; no parallel heavy runtime by inference",
+    "Materialize exact import closure in this NEW worktree with separately bounded resource plan; no old source or dependency mutation",
+    "Freeze all tools, consumed source/dependency bodies, internal aliases, configs, supervisor and baseline body before execution",
+    "Use bounded whole-command supervisor, source pre/post guards and exact child epoch/group cleanup receipts",
+    "Keep cache/output aggregate <=67108864 bytes; free tmp >=536870912 and source filesystem >=134217728 bytes",
+    "Run phases sequentially; retain RED and failed attempts without relabeling",
+    "Run required unchanged final integrated verification separately before handoff"
+  ]
+}
