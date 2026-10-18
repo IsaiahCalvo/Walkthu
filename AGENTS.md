@@ -11,6 +11,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Run `npm run verify:lint` when touching lint-sensitive code or before handoff on broad refactors.
 - Web tests are first-class: use `npm run test:web` for web-only changes and `npm run test:shared` for shared package changes.
 
+## Supabase access
+
+- Before requesting Supabase login, run `npm run supabase:access -- status`. It checks the configured environment credential, the protected persistent file and the CLI fallback file, and verifies Walkthru management/database access.
+- Use `npm run supabase:access -- cli <arguments>` for authenticated CLI work. It injects the recovered credential into the child process without putting it in command arguments or logs. This avoids dependence on a cloud session’s temporary system keyring.
+- After an authorized browser login, run `npm run supabase:access -- remember` to verify and persist the CLI fallback credential outside the repository. Follow [the access runbook](docs/supabase-access.md) for the file-backed login command.
+- A restart alone is not a reason to ask for another login. Recover saved access first. Do not start interactive login for network errors, project-scope errors or direct-database connection failures. Use the authenticated HTTPS Management API when direct database access is unavailable.
+- Never print access tokens, commit credential files or put management credentials in application/public environment variables.
+
 ## Parallel Work Rules
 
 - Read `docs/parallel-work-readiness.md` before splitting work across multiple agents.
