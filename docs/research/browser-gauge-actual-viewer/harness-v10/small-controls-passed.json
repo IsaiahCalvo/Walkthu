@@ -1,0 +1,59 @@
+{
+  "schema": "walkthu-h10-small-authored-control-evidence/v1",
+  "status": "PASS_AUTHORED_SOURCE_CONTROLS_ONLY",
+  "sourceCommit": "f15e2443cab3277d9cef12b58b7291ffcc90d7ae",
+  "docsOnlyFollowup": "e17accfd",
+  "planSha256": "ddb256a959a56cb53c77b65bcdc9233805399f54f468e823e571d2a9c11d874f",
+  "toolSession": 71360,
+  "toolExitCode": 0,
+  "toolFinalChunk": "e90557",
+  "ownerEpoch": {
+    "pid": 69172,
+    "start": "1609760",
+    "group": 69169,
+    "affinityFromLaunch": [
+      0
+    ]
+  },
+  "receipt": {
+    "path": "/dev/shm/walkthu-h10-small-controls-20261018-a/receipt.json",
+    "sha256": "7332bbd3c00296f92c29aca68504fa64f7503d4261a814f90f9f05facf953de7",
+    "bytes": 19393
+  },
+  "elapsedS": 1.717732133998652,
+  "commands": 15,
+  "syntax": {
+    "pythonBuiltinCompile": 3,
+    "nodeCheck": 10
+  },
+  "authoredControlGroups": {
+    "evidenceClassification": 4,
+    "pointerAndIndependentCases": 2,
+    "softwareMapIdentity": 3,
+    "literalLedger": 7,
+    "ownedLayout": 4
+  },
+  "allSourceToolAndPlanPinsHeld": true,
+  "samples": 25,
+  "maxSampleGapS": 0.17114626900001895,
+  "peakOwnedRssPlusOutputAndFixtureReserveBytes": 64552960,
+  "peakFullMemoryCurrentBytes": 12408201216,
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "remainingKnownEpochs": [],
+  "limits": "Authored clone/forwarding/accessor/shared-memory/transfer and output-ownership refusal controls only. Sampled resource monitoring is not continuous proof. No actual Next/browser/Worker/output-layout compatibility or numerical availability qualification."
+}

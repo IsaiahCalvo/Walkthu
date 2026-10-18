@@ -1,0 +1,154 @@
+{
+  "schema": "walkthu-h10-small-controls/v1",
+  "status": "SOURCE_FROZEN_UNRUN_REQUIRES_FRESH_ROOT_GO",
+  "bounds": {
+    "ownBytes": 134217728,
+    "wholeS": 10,
+    "workS": 8,
+    "cleanupAndReceiptS": 2,
+    "cpu": 0,
+    "otherBytes": 805306368,
+    "insideMarginBytes": 1073741824,
+    "globalCeilingBytes": 16106127360,
+    "memoryBasis": "Conservative full memory.current plus own admission/other/inside margin, no clean-file reclaim assumption. Separate sampled ownRSS+outputs+4MiB authoredfixture reserve below128MiB."
+  },
+  "compilePython": [
+    "controls-layout.py",
+    "layout-guard.py",
+    "small-controls.py"
+  ],
+  "commands": [
+    [
+      "NODE",
+      "--check",
+      "camera-input.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "classification.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "controls-h8.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "controls-h9.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "controls-ledger.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "controls.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "input-ledger.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "point-readiness.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "safe-aggregate.cjs"
+    ],
+    [
+      "NODE",
+      "--check",
+      "scenario.cjs"
+    ],
+    [
+      "NODE",
+      "controls.cjs"
+    ],
+    [
+      "NODE",
+      "controls-h8.cjs"
+    ],
+    [
+      "NODE",
+      "controls-h9.cjs"
+    ],
+    [
+      "NODE",
+      "controls-ledger.cjs"
+    ],
+    [
+      "/usr/bin/python3",
+      "-S",
+      "-B",
+      "controls-layout.py"
+    ]
+  ],
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "expectedSha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "sourcePins": {
+    "camera-input.cjs": {
+      "bytes": 13639,
+      "sha256": "0fb6c86e21d043fd0657d8d00ac5b3a195d397b75b8bcf0c955de13e1a73ee9c"
+    },
+    "classification.cjs": {
+      "bytes": 5796,
+      "sha256": "85f1286a2b2894a10642b860df0ed68e29fed795ca35da9cdc9435d9984f2769"
+    },
+    "controls-h8.cjs": {
+      "bytes": 1721,
+      "sha256": "ecbf17dfb6df84c11f84c44f542f01d7419e9ae711c0e27216527893baa2d553"
+    },
+    "controls-h9.cjs": {
+      "bytes": 4533,
+      "sha256": "9bd74da5d374b01eb01e20fb1e52359fc598fb6917b07f8ec1437237b8fedfac"
+    },
+    "controls-layout.py": {
+      "bytes": 2788,
+      "sha256": "56ddcff524da6e622aab76f87ec535db4fd4a1057b36629216273521e334a5af"
+    },
+    "controls-ledger.cjs": {
+      "bytes": 5917,
+      "sha256": "1ba5a1806b92c329b13c4e7c14ee09a0570feb6cfdc52b4a4e8cc501732fc815"
+    },
+    "controls.cjs": {
+      "bytes": 6533,
+      "sha256": "b566710847e436bb96331ea676f008e23f27c6438014914e1760be5c289a411e"
+    },
+    "input-ledger.cjs": {
+      "bytes": 11417,
+      "sha256": "daefd6fb4655cf78b5e86a8d67bb42779bee59c2d69cbef3c0bad4ea8e6fd358"
+    },
+    "layout-guard.py": {
+      "bytes": 1796,
+      "sha256": "dc0c1c11a4c6c214d41ff24df024b59cfeffa240314f0f2c9e61a6a81fce2920"
+    },
+    "point-readiness.cjs": {
+      "bytes": 3196,
+      "sha256": "486086fdfaded84591160c02f5c71b6b38aed926530e2aec3ec4ce856df8b1d0"
+    },
+    "safe-aggregate.cjs": {
+      "bytes": 7326,
+      "sha256": "eb3ccc81e62af0baccefe2e159f1d16b785a8a9a69bce19418675e1772253854"
+    },
+    "scenario.cjs": {
+      "bytes": 28087,
+      "sha256": "a1d354111466c8a5f8db04f80ff75896eafc94cbdc3ac1af675f6800803679fc"
+    },
+    "small-controls.py": {
+      "bytes": 5611,
+      "sha256": "3aeebbe8cd1fc54192b67980731f2d03692743c02e9660279b135197095fd302"
+    }
+  },
+  "authority": "Syntax3Python/10CJS; old4evidence+2pointer+3mapgroups;7ledger groups include getter-side-effect refusal/nativepost once/SharedBufferunknown and unalteredtransferalias forwarding;4ownedlayoutrefusals. No app/dependency copies/links, actual Next/browser/Worker, customer/privatephone data or scientific qualification.",
+  "output": "FRESH_EXTERNAL_DEVSHM_DIRECTORY_REQUIRED"
+}
