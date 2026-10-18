@@ -1,0 +1,74 @@
+{
+  "schema": "walkthu-h7-actual-freeze-passed/v1",
+  "toolSession": 58990,
+  "toolExit": 0,
+  "toolChunk": "22c559",
+  "helperSourceCommit": "911fe14b",
+  "actualCpu": 0,
+  "passed": true,
+  "elapsedS": 28.126337241999863,
+  "failure": null,
+  "samples": 115,
+  "maxGapS": 0.9552256909992138,
+  "peakOwnedBytes": 150896640,
+  "peakStrictActualBytes": 9840926720,
+  "rawMemoryCurrentMaxBytes": 11865968640,
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "remainingGroups": [],
+  "externalReceipt": {
+    "path": "/dev/shm/walkthu-h7-full-freeze-20261018-a/receipt.json",
+    "bytes": 4634,
+    "sha256": "030735e982402887992c9272efc65dc8a70b8168df1e80a0084b2f3708173dd8"
+  },
+  "limits": "Sampled resources/group cleanup, not continuous hard proof. No Next/server/browser executed in these phases.",
+  "freezeResult": {
+    "authority": "Full body/stat source/tool/dependency freeze only; no application/Node/browser/Worker executed",
+    "chromium": {
+      "bytes": 185257184,
+      "path": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "realpath": "/workspace/.cache/ms-playwright/chromium_headless_shell-1217/chrome-headless-shell-linux64/chrome-headless-shell",
+      "sha256": "22d72b589f908111fa29ff4e61ead8a0601e925177f59c70e2e851c22e9b1886"
+    },
+    "elapsedS": 27.74731165599951,
+    "fullSourceToolDependencyAliasGuardsHeld": true,
+    "inputPlanSha256": "2c2929618661ea8244391bbb7a3a262e36216088d44869735a6fd982251af8c9",
+    "passed": true,
+    "playwrightBytes": 13793649,
+    "playwrightFiles": 598,
+    "runtimePlan": {
+      "bytes": 703833,
+      "path": "/tmp/walkthu-browser-gauge-actual-viewer-v7b/docs/research/browser-gauge-actual-viewer/harness-v7/execution-plan-v8.json",
+      "realpath": "/tmp/walkthu-browser-gauge-actual-viewer-v7b/docs/research/browser-gauge-actual-viewer/harness-v7/execution-plan-v8.json",
+      "sha256": "e7b4715fe8ada2ce2ea4c2b1d60fda13bfd6fb72f88ed17183958ca6cb3059d1"
+    },
+    "schema": "walkthu-h7-actual-freeze/v1",
+    "sourceFiles": 1350,
+    "sourceHead": "c1529a1c51da9e402e224a99320e9b6d93725c48",
+    "toolFiles": 608
+  },
+  "ownedEpochsAbsent": [
+    {
+      "pid": 53589,
+      "absent": true
+    },
+    {
+      "pid": 53590,
+      "absent": true
+    }
+  ]
+}

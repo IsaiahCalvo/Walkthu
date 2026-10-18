@@ -1,0 +1,31 @@
+{
+  "schema": "walkthu-h7-preparation-failure/v1",
+  "planSha256": "8788dfdaf8d801165a852489f340a9d14685e2511063df81679f3ec74452b7ea",
+  "toolSession": 39321,
+  "exit": 1,
+  "receiptSha256": "cc3d15769226190cc98df9eedd89b7c16d9a6bb3e447351646f669eded20a650",
+  "externalReceipt": "/dev/shm/walkthu-h7-preparation-20261018-a/receipt.json",
+  "failure": "AssertionError('stage0 failed')",
+  "elapsedS": 0.9904669600000489,
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "groupsRemaining": [],
+  "epochsAbsentAfter": [
+    {
+      "pid": 53004,
+      "absent": true
+    },
+    {
+      "pid": 53005,
+      "absent": true
+    }
+  ],
+  "actualScope": "Seven builtin Python source syntax compiles passed; Git fresh no-checkout worktree/sparse configuration created. No index, no selected product source, no dependency link/server/browser. Flat authored H7 overlay copied before missing-host assertion; partial paths preserved.",
+  "sourceFinding": "git sparse-checkout set after worktree --no-checkout returned0 but did not materialize HEAD/index. Actual index absent, root only .git and owned H7docs; host and apps source missing. Narrow next source setup adds explicit git read-tree -mu HEAD after sparse configuration in a NEW root, before overlay/host/config mutation."
+}
