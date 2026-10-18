@@ -4,11 +4,11 @@ Reference: `/workspace/Survey`, inspected read-only. Scope: matching drawing, an
 
 ## Release status
 
-The requested control changes are implemented and the database updates are applied. The latest application changes have not yet been deployed. Production remains at `d7ed0a696f37f7e81273c9c6dd5c0cc48e8bf83c` while the final release build is checked.
+The requested control changes are released. Production deployment `dpl_FjtPhhZwr4RLW8okopXzR1kPxthB` is READY at commit `44d4fefa57d0c406ca1b4b9de3cc55b703a828f6`; `walkthru.tools` and `www.walkthru.tools` are assigned to that deployment. The database migrations are applied and verified.
 
 Already live: drawing/erasing performance improvements, the circular eraser cursor, spring return and flick mechanics, zoom limits, fixed rails, Survey icons, shared color/dropdown controls and viewport scrollbars.
 
-Implemented for the next release:
+Released controls:
 
 - Survey text and callout placement, editing, caret behavior, formatting, remembered styles and anchored controls. Escape finishes editing; the discard button cancels. Native PDF output preserves Unicode, wrapping, fonts and leader geometry.
 - Survey annotation menus and keyboard actions, including copy, paste, duplicate, lock, stacking order and shared undo/redo. Color drags preview immediately and save once on release.
@@ -23,9 +23,11 @@ Walkthru retains its node/media/audio data model and richer notes editor. Survey
 
 Focused PostgreSQL tests exercise authenticated annotation validation, page revision conflicts, atomic content copies, retry/undo/redo behavior, invalid identities and access rejection. Server-action tests verify independent attachment paths and safe cleanup after failed or uncertain saves.
 
-Owned desktop and phone browser fixtures check drawing, erasing, highlighter opacity, text/callout editing and menus, page operations, node movement on rotated pages, note saves before copying and refreshed copied content. PDF.js raster comparisons check native text and page rotation/mirroring. The fixtures use local authenticated-action responses; they do not establish live persistence for the pending release.
+Owned desktop and phone browser fixtures check drawing, erasing, highlighter opacity, text/callout editing and menus, page operations, node movement on rotated pages, note saves before copying and refreshed copied content. PDF.js raster comparisons check native text and page rotation/mirroring. The fixtures use local authenticated-action responses. Live checks cover validators, database permissions, the production domain and static assets; they do not modify customer notes or attachments.
 
-The final complete `VITEST_MAX_WORKERS=2 npm run verify:lint` run passed: 82 shared, 1,911 web and 172 mobile tests (2,165 total), lint, all typechecks, the production build and client-bundle audit.
+The final complete `VITEST_MAX_WORKERS=2 npm run verify:lint` run passed: 82 shared, 1,912 web and 172 mobile application tests (2,166 total), lint, all typechecks, the production build and client-bundle audit. The latest focused credential-recovery suite also passed all seven checks.
+
+Production HTTP checks pass for the homepage and stylesheet. The text/callout SVG assets match the checked-in source. The development drawing fixture correctly returns 404 in production. No error/fatal runtime logs were reported for the new deployment in the checked ten-minute window.
 
 ## Database and deployment
 
