@@ -1,0 +1,46 @@
+{
+  "schema": "walkthu-h8-prospective-metadata-forecast-plan/v2",
+  "status": "SOURCE_FROZEN_METADATA_ONLY_ROOT_GO",
+  "commit": "7da899b8fde236956e40f8df10411c81788d4a15",
+  "script": "sparseforecast.py",
+  "closure": "sparse-closure.json",
+  "sourceRoot": "/tmp/walkthu-browser-gauge-actual-viewer-v7b",
+  "futureTarget": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+  "command": [
+    "/usr/bin/python3",
+    "-S",
+    "-B",
+    "sparseforecast.py",
+    "--repo",
+    "/tmp/walkthu-browser-gauge-actual-viewer-v7b",
+    "--commit",
+    "7da899b8fde236956e40f8df10411c81788d4a15",
+    "--closure",
+    "sparse-closure.json",
+    "--dependencies",
+    "/tmp/walkthu-browser-gauge-actual-viewer-v7b"
+  ],
+  "limits": {
+    "ownBytes": 134217728,
+    "wholeS": 20,
+    "cpu": 0,
+    "otherBytes": 536870912,
+    "insideMarginBytes": 1073741824,
+    "strictCeilingBytes": 16106127360,
+    "stdoutBytes": 16384,
+    "stderrBytes": 4096,
+    "receiptBytes": 20000
+  },
+  "prospectiveModel": "Retain full old model and shortfall; same-device tmpfs/st_blocks0 qualified measured-blocks model separately itemizes source+alias pages/Git+observed directory blocks/32MiB directory fallback/32MiB margin/4MiB update/2MiB partial allowances. Explicit4MiB authored overlay reservation also remains in generated source allocation, so conservative extra4MiB update allowance is additionally retained; no silent removal to fit. Kernel metadata remains in own128MiB inventory and future own512MiB prep/global strict memory accounting. Inode availability and fresh protected floors required.",
+  "beforeFirstChild": "Builtin compile metadata source without import/main/pycache; pin exact plan/script/closure, fresh strict admission/floors/OOM, max19s TERM+1sKILL20s. No source/dependency writes/copies/links/server/browser.",
+  "sourcePins": {
+    "sparseforecast.py": {
+      "bytes": 7936,
+      "sha256": "0bb7745f470535043ff70b7910a75344301c06bfe8b497e3f02ad8503c788cc6"
+    },
+    "sparse-closure.json": {
+      "bytes": 7314,
+      "sha256": "a5685e7c7c4e3979575568115d3dfeb2099ade71ac3800607e6ca5ec2edc3766"
+    }
+  }
+}

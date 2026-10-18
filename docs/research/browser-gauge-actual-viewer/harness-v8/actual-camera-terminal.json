@@ -1,0 +1,44 @@
+{
+  "toolSession": 60224,
+  "toolExit": 0,
+  "toolFinalChunk": "9d2b27",
+  "actualFinalToolJSON": {
+    "actual_inner_exit": 0,
+    "error": null,
+    "final_owned": [],
+    "job_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "phase_observations": {
+      "publication": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 174.84468648700022,
+        "deadline_s_from_start": 189.61815462199957,
+        "within_declared_phase": true
+      },
+      "work": {
+        "actual_child_exit": 0,
+        "completion_observed_s_from_start": 159.41950786400048,
+        "deadline_s_from_start": 350.0,
+        "within_declared_phase": true
+      }
+    },
+    "postpublication_wall_s_lower_bound": 175.0278020959995,
+    "publication": {
+      "inner_receipt_verified": true,
+      "job_passed": true,
+      "receipt": "/dev/shm/walkthu-h8-browser-runtime/attempt-91562189-3b5d-4f16-b25d-a23c38db2ad5/owner/receipt.json",
+      "sha256": "51edc028687fa7bdc639af67e72f96e9f12031e467337d9e83afbe1629ecceba"
+    },
+    "publication_cleanup": {
+      "initial": [],
+      "remaining": []
+    },
+    "publisher_exit": 0,
+    "receipt_terminal_and_actual_exit_all_required": true,
+    "status": "passed",
+    "whole_cap_s": 420
+  },
+  "authority": "Exact final actual tool JSON tail; owner receipt alone explicitly remains intermediate tail-pending."
+}

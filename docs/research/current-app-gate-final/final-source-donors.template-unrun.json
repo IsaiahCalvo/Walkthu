@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-final-source-donors/v1",
+  "donors": [
+    {
+      "root": "REPLACE_WITH_RELEASED_H8_ROOT",
+      "head": "REPLACE_WITH_H8_EXACT_HEAD",
+      "ownerReleased": false,
+      "scope": "tracked-ordinary-source-only"
+    },
+    {
+      "root": "/tmp/walkthu-full-gate-source-20261017",
+      "head": "87790d48bd8404ec92011d4f9dcefe526882121f",
+      "ownerReleased": false,
+      "scope": "tracked-ordinary-source-only"
+    }
+  ]
+}

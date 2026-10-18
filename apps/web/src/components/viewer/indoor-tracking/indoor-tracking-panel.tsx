@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { IndoorSessionJournal, IndoorTrackingEngine, IndoorTranslationDirection, type IndoorTrackingEvent, type TranslationDirection } from "@walkthrough/shared";
+import { IndoorSessionJournal, IndoorTrackingEngine, IndoorTranslationDirection, type IndoorClock, type IndoorPose, type IndoorTrackingEvent, type TranslationDirection } from "@walkthrough/shared";
 import { createWebXRProvider } from "./webxr-provider";
 import { appendNativeAuxiliaryBatch } from "./native-auxiliary-decoder";
 import { createNativeViewerProvider } from "./native-provider";
@@ -30,6 +30,12 @@ type BrowserGaugePresentation = {
   ownerId: string; walkthroughId: string; state: BrowserGaugeState;
   marker: { left: number; top: number } | null;
 };
+
+function movementSourceContext(pose: Pick<IndoorPose, "providerId" | "frameId" | "frameEpoch">, clock: IndoorClock): string | null {
+  const ids = [pose.providerId, pose.frameId, pose.frameEpoch, clock.id, clock.epoch];
+  if (!ids.every(value => typeof value === "string" && value.length > 0 && value.length <= 256)) return null;
+  return JSON.stringify([...ids, clock.unit, clock.semantics]);
+}
 
 export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended, fixing, onFixingChange, physicalLevels, archiveScope }: {
   archiveScope?: ArchiveScope;
@@ -65,6 +71,8 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
   const browserGauge = useRef<BrowserGaugeController | null>(null);
   const [marker, setMarker] = useState<{ left: number; top: number } | null>(null);
   const direction = useRef<TranslationDirection | null>(null);
+  const directionSource = useRef<string | null>(null);
+  const blockedDirectionSource = useRef<string | null>(null);
   const [movement, setMovement] = useState<{ left: number; top: number; angleDeg: number } | null>(null);
   const provider = useRef<ReturnType<typeof createWebXRProvider> | ReturnType<typeof createNativeViewerProvider> | null>(null);
   const nativeProvider = useRef<ReturnType<typeof createNativeViewerProvider> | null>(null);
@@ -95,11 +103,26 @@ export function IndoorTrackingPanel({ viewportRef, assetIds, enabled, suspended,
     const decision = session.engine.accept(event);
     if (decision.accepted) {
       const observed = session.movement.observe(event, Math.max(0, performance.now()-session.origin));
+      const context = event.kind === "provider-pose" ? movementSourceContext(event.pose, event.clock) : null;
+      if (event.kind === "provider-pose") directionSource.current = context;
       // Auxiliary readings neither withdraw translation nor renew its original
       // endpoint. Explicit resets and provider unknowns still replace it.
-      if (observed.reason !== "not-a-provider-position") {
+      if (context !== null && context === blockedDirectionSource.current) {
+        direction.current = null;
+        setMovement(null);
+      } else if (observed.reason !== "not-a-provider-position") {
         direction.current = observed;
         if (observed.state !== "conditional") setMovement(null);
+      }
+    } else if (event.kind === "provider-pose" &&
+        ["nonincreasing-provider-source-time", "nonincreasing-predicted-target-time"].includes(decision.reason)) {
+      const context = movementSourceContext(event.pose, event.clock);
+      // A validated order failure withdraws only this active source's arrow.
+      // Never feed the inadmissible packet into the translation estimator.
+      if (context !== null && context === directionSource.current) {
+        blockedDirectionSource.current = context;
+        direction.current = null;
+        setMovement(null);
       }
     }
     appendRecording(event, decision); return decision;

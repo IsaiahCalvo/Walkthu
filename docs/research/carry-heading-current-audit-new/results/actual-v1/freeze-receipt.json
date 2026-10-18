@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-carry-heading-order-boundary-freeze-result/v1",
+  "sourceHead": "07aa2ff237b93aba3ed3a14f632b9c9af92b9e8f",
+  "planPath": "/tmp/walkthu-carry-heading-order-freeze-v1/frozen-plan.json",
+  "planSha256": "3793a799ea96d77a379b313ba2fcffa1344953db05af5f25bc1f94b65b7cec0d",
+  "pinCount": 1523,
+  "declaredSourceBytes": 12843257,
+  "elapsedSeconds": 1.7676265520003653,
+  "peakSelfRssBytes": 19755008,
+  "testsExecuted": false,
+  "originalInputsEdited": false,
+  "success": true
+}

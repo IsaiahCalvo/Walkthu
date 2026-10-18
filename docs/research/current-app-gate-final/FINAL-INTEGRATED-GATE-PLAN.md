@@ -36,16 +36,15 @@ Consequently the current full-source TMP budget is **not** a post-H7 admission.
    complete gate uses this newly warmed output. Build failure is real evidence;
    do not mock fonts, substitute CSS, change bundler/config or claim support.
 6. If this layout succeeds, run unchanged `npm run verify:lint`, all stages.
-   Three Vitest workers /4GiB process forecast /CPU1,3 is prospective and must
-   pass fresh aggregate admission. The supervisor supports workers3 and shipped
-   Vitest reads `VITEST_MAX_WORKERS` into `resolved.maxWorkers`. Two available
-   cores do not promise threefold speedup; postgres `fileParallelism:false` stays.
-   If4GiB plus output reserve cannot fit, retain the previously measured
-   one-worker/3GiB configuration in a NEW explicit plan; tests remain identical.
+   Prefer the actually measured one-worker/3GiB aggregate process configuration,
+   with fresh admission including outputs, other actors and inside margin.
+   The existing worker choices remain an API capability, not evidence that a
+   three-worker/4GiB run would fit or improve this workload. The default tests,
+   counts and postgres `fileParallelism:false` stay unchanged.
 
 Keep `NODE_OPTIONS=--max-old-space-size=2048`, matching the actual earlier full
 gate plan, not768MiB. This inherited heap applies to the unchanged default tsc
-and Next children as well as tests, with a separate4GiB aggregate process guard.
+and Next children as well as tests, with a separate3GiB aggregate process guard.
 The normal full supervisor has a3600s limit for the entire npm command and no
 100s individual tsc cap. A separate changed-source type check that timed out at
 100s with no diagnostics is UNKNOWN, not PASS; it cannot be replaced by the old

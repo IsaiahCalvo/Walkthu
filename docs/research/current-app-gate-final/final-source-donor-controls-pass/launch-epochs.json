@@ -1,0 +1,26 @@
+{
+  "launcher_pid": 57374,
+  "outer_epochs": {
+    "57378": {
+      "parent": 57377,
+      "group": 57377,
+      "start_ticks": "1189393",
+      "rss": 13762560,
+      "state": "R"
+    },
+    "57377": {
+      "parent": 57374,
+      "group": 57377,
+      "start_ticks": "1189393",
+      "rss": 655360,
+      "state": "S"
+    },
+    "57374": {
+      "parent": 462,
+      "group": 57374,
+      "start_ticks": "1189386",
+      "rss": 1835008,
+      "state": "S"
+    }
+  }
+}

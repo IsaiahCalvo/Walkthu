@@ -1,0 +1,173 @@
+{
+  "schema": "walkthu-carry-heading-order-boundary-publication/v1",
+  "atUtc": "2026-10-18T01:06:40.718360+00:00",
+  "testedSourceHead": "07aa2ff237b93aba3ed3a14f632b9c9af92b9e8f",
+  "auditBase": "05dfc9ada8e7a72315cbbbbd6fb2856e31002b52",
+  "frozenPlanSha256": "3793a799ea96d77a379b313ba2fcffa1344953db05af5f25bc1f94b65b7cec0d",
+  "declaredPins": 1523,
+  "phases": {
+    "red": {
+      "success": true,
+      "commandExitCode": 1,
+      "expectedCommandOutcomeHeld": true,
+      "sourcePreHeld": true,
+      "sourcePostHeld": true,
+      "elapsedSeconds": 9.460560125000484,
+      "peakObservedCombinedRssBytes": 463437824,
+      "maximumSampleGapSeconds": 0.2476631619992986,
+      "knownEpochsRemaining": [],
+      "remainingGroup": [],
+      "oomBefore": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "oomAfter": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "fullBashSeconds": 9.585
+    },
+    "green": {
+      "success": true,
+      "commandExitCode": 0,
+      "expectedCommandOutcomeHeld": true,
+      "sourcePreHeld": true,
+      "sourcePostHeld": true,
+      "elapsedSeconds": 21.4641216229993,
+      "peakObservedCombinedRssBytes": 464932864,
+      "maximumSampleGapSeconds": 1.5673141260012926,
+      "knownEpochsRemaining": [],
+      "remainingGroup": [],
+      "oomBefore": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "oomAfter": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "fullBashSeconds": 21.566
+    },
+    "lint": {
+      "success": true,
+      "commandExitCode": 0,
+      "expectedCommandOutcomeHeld": true,
+      "sourcePreHeld": true,
+      "sourcePostHeld": true,
+      "elapsedSeconds": 12.123430089999601,
+      "peakObservedCombinedRssBytes": 379744256,
+      "maximumSampleGapSeconds": 0.21859584099911444,
+      "knownEpochsRemaining": [],
+      "remainingGroup": [],
+      "oomBefore": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "oomAfter": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "fullBashSeconds": 12.214
+    }
+  },
+  "epochAudit": {
+    "remainingKnownEpochs": [],
+    "scope": "Post-terminal observation of recorded child epochs plus Python supervisors; not continuous process surveillance"
+  },
+  "baselineMeaning": "Original panel first displays a valid registered arrow, then fails the explicit immediate-withdrawal assertion after engine-validated raw-clock rollback; inner1 is the intended RED and outer0 qualifies that reproduction.",
+  "greenMeaning": "Actual mounted panel and unchanged shared engine pass25cases:18existing+7new. Only presentation is blocked; cached physical position semantics intentionally unchanged.",
+  "dataScope": "Authored synthetic provider positions/clock values/DOM geometry only; no private traces, customer documents, public dataset samples or camera images.",
+  "limits": [
+    "One active and one blocked context; not an all-history retired context registry",
+    "No phone accuracy, physical scale/up, walking heading or native hardware attestation",
+    "H8 real-browser evidence belongs to its separately pinned pre-order-boundary source7da899b8; these tests do not rerun that camera pipeline",
+    "Final integrated typechecks and unchanged default app verification remain root tasks",
+    "Declared source/tools pinned; remaining installed transitive dependency bodies rely on stated prior broad body-audit scope rather than a repeated whole-install rehash"
+  ],
+  "files": [
+    {
+      "path": "frozen-plan.json",
+      "sha256": "3793a799ea96d77a379b313ba2fcffa1344953db05af5f25bc1f94b65b7cec0d",
+      "bytes": 529076
+    },
+    {
+      "path": "freeze-receipt.json",
+      "sha256": "93ef01f4902b6945e0cdc496dbcfee9e60137efd2ce5fe8bd866584c8dfd8fff",
+      "bytes": 498
+    },
+    {
+      "path": "freeze-outer.txt",
+      "sha256": "5f7ccc5359e2aa02ad53720643b013788cbd99357d744debdd8f73739f158425",
+      "bytes": 507
+    },
+    {
+      "path": "red-receipt.json",
+      "sha256": "bc39711a8353d2bfe730b2dfe6ed45c5fd6cbe4f9afaa446346ab90eb1934f70",
+      "bytes": 13688
+    },
+    {
+      "path": "red-command.log",
+      "sha256": "26b4749a1fd93c24b2400d44ee80f88f3a2e253357fc34868a8476b47cb48934",
+      "bytes": 2126
+    },
+    {
+      "path": "red-outer.txt",
+      "sha256": "0fa29e2ae63a4aa5874139dd38d4bc31c12d97bb96b66b4613f60e3a07bbdc24",
+      "bytes": 232
+    },
+    {
+      "path": "green-receipt.json",
+      "sha256": "7ac9735efa8b3e5d042fbb6b779037ed0c37b8a869d6c3a8610e55db70bd8774",
+      "bytes": 13565
+    },
+    {
+      "path": "green-command.log",
+      "sha256": "e1a0b60e4d95b01218c58b497d6ea40b7b7c7fa5ca6d0ae494583936651f8c00",
+      "bytes": 242
+    },
+    {
+      "path": "green-outer.txt",
+      "sha256": "5a1db12710906e81252fa1b964338c559cd7a5c0b3f48f5803bb27498d6a8386",
+      "bytes": 234
+    },
+    {
+      "path": "lint-receipt.json",
+      "sha256": "627202f2c76c1a0567d58ad8477de1440e90a6074f3a594946f8b4032561680e",
+      "bytes": 13656
+    },
+    {
+      "path": "lint-command.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "lint-outer.txt",
+      "sha256": "f9d7fd237a7b6349d2d95aed7c45c6066ae4eeaef99bc5fabd92c94699fefe4b",
+      "bytes": 235
+    }
+  ]
+}

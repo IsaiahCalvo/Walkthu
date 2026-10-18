@@ -1,0 +1,94 @@
+{
+  "schema": "walkthu-h8-metadata-forecast-observation/v2",
+  "sourceCommit": "668a18d6",
+  "tool": {
+    "session": 51883,
+    "exit": 0,
+    "chunk": "403861",
+    "outerPid": 56148,
+    "outerStart": 1163251,
+    "childPid": 56149,
+    "childStart": 1163260,
+    "epochsAbsentAfter": true
+  },
+  "planSha256": "18a7d82c5948360af65e899c5edccfc60d0491085ab1f511fd6d97e5e7a1a15a",
+  "elapsedS": 11.80520549099856,
+  "forecast": {
+    "bytes": {
+      "dependencyDirectoryObservedBlocks": 0,
+      "gitMetadataModel": 8388608,
+      "newInodeModel": 2720000,
+      "shmPrepWith8MiBMargin": 75497472,
+      "sourceAndAliasPageRounded": 29761536,
+      "sourceLogical": 26478459,
+      "targetDirectoryModel": 77103104,
+      "tmpTotalWith32MiBMargin": 151527680
+    },
+    "commit": "7da899b8fde236956e40f8df10411c81788d4a15",
+    "counts": {
+      "dependencyDirectories": 9030,
+      "dependencyFiles": 64826,
+      "dependencySymlinks": 82,
+      "sourceBlobs": 1336,
+      "sourceSymlinks": 0,
+      "targetDirectories": 9207
+    },
+    "diskForecastFits": true,
+    "freeBytes": {
+      "shm": 9077981184,
+      "tmp": 1108471808,
+      "workspace": 442994688
+    },
+    "legacyModel": {
+      "fits": false,
+      "remainingTmpBytes": 956944128,
+      "shortfallVs928MiB": 16134400,
+      "tmpChargeBytes": 151527680
+    },
+    "limits": "Metadata allocation is an explicit planning model, not an OS upper bound. No blob/dependency bodies hashed, copied or linked. Fresh whole-memory admission and measured prep guards still required; sparse scope is not full npm verification.",
+    "memoryAdmitted": false,
+    "prospectiveMeasuredBlockModel": {
+      "availableInodes": 1781757,
+      "conservativeNewInodeNeed": 11649,
+      "evidence": "Qualified H7prep-b observed TMP delta~27MiB, directory st_blocks0. New source pages/Git+alias data blocks remain counted. Directory/inode kernel allocation remains inside unchanged own512MiB/global strict memory forecast; charged32MiB directory block fallback plus32MiB free margin and4MiB source/2MiB old partial allowances. This is prospective engineering model, not hard OS bound or reduced physics gate.",
+      "filesystemType": "tmpfs",
+      "fits": true,
+      "qualifiedFilesystem": true,
+      "remainingTmpBytes": 996921344,
+      "tmpChargeBytes": 111550464
+    },
+    "schema": "walkthu-h8-sparse-metadata-forecast/v1",
+    "status": "FORECAST_ONLY_NO_CREATION_AUTHORIZATION"
+  },
+  "samples": 141,
+  "maxGapS": 0.2583035490006296,
+  "peakOwnedRssBytes": 32555008,
+  "peakStrictActualBytes": 9888722944,
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "remainingGroups": [],
+  "sourcePinsHeld": true,
+  "external": {
+    "receipt.json": {
+      "path": "/dev/shm/walkthu-h8-metadata-forecast-20261018-a/receipt.json",
+      "bytes": 4121,
+      "sha256": "23714df5907fd28dd7fa2f82a7792cfc870ef802b3e2a28aad274488c7f87e7c"
+    },
+    "stdout.json": {
+      "path": "/dev/shm/walkthu-h8-metadata-forecast-20261018-a/stdout.json",
+      "bytes": 1759,
+      "sha256": "34ec88a6e743a6f9aca80514be02cd2486feae3a01e338f7b2ecb64b58500dea"
+    },
+    "stderr.txt": {
+      "path": "/dev/shm/walkthu-h8-metadata-forecast-20261018-a/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

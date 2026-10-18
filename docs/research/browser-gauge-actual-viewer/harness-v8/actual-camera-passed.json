@@ -1,0 +1,192 @@
+{
+  "schema": "walkthu-h8-actual-camera-passed/v1",
+  "applicationCommit": "7da899b8fde236956e40f8df10411c81788d4a15",
+  "qualifiedNavLeafBlob": "77fbe76e2ef90b7da2dfc19a20f762d360420c17",
+  "runtimePlanSha256": "754f72f713011fe47d516371fd50d602e34017f9b90006ae272b9a58d4c2c0e8",
+  "wholeIntegrationPassed": true,
+  "plannedCases": 2,
+  "startedCases": 2,
+  "cases": [
+    {
+      "name": "endpoint-held-control",
+      "state": "passed",
+      "threeFixesCaptured": false,
+      "registrationAccepted": false,
+      "registrationOutcome": "not-enough-current-fixes",
+      "projectionExercised": false,
+      "availability": "NEGATIVE: three genuine current Worker-owned fixes unavailable; integration PASS must not become numerical PASS",
+      "requestedStageWindowsHonored": null,
+      "crossedStageWindowCount": null,
+      "controlLatencyMs": [
+        96.83704600000056,
+        98.94862199999989
+      ],
+      "levelReset": true,
+      "pauseTerminated": 1,
+      "sourceLossTerminated": 4,
+      "disabledRetired": 6,
+      "readonlyRetired": 7,
+      "contextClosed": true,
+      "mainTickWindow": {
+        "samples": 382,
+        "maxGapMs": 622.2999999988824,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "sourcePreservedAcrossBrowseLink": true,
+      "unexpectedBrowserErrors": {
+        "errors": 0,
+        "consoleErrors": 0,
+        "warnings": 0,
+        "blocked": 0,
+        "assetObservationFailures": 0
+      },
+      "allNineFullNoticesInEmittedScripts": true,
+      "authoredTrace": {
+        "path": "/dev/shm/walkthu-h8-browser-runtime/attempt-91562189-3b5d-4f16-b25d-a23c38db2ad5/worker/browser/endpoint-held-control-camera-worker.json",
+        "bytes": 2523618,
+        "sha256": "f10c8cf01ba51909b06d5e72f5d93a994847c1cc273192d9e68d8994f5d25add"
+      },
+      "fixAttempts": [
+        {
+          "requestedStage": null,
+          "actualDispatchStage": null,
+          "dispatched": false,
+          "stageWindowOutcome": null
+        }
+      ]
+    },
+    {
+      "name": "continuous-motion-real-viewer",
+      "state": "passed",
+      "threeFixesCaptured": false,
+      "registrationAccepted": false,
+      "registrationOutcome": "not-enough-current-fixes",
+      "projectionExercised": false,
+      "availability": "NEGATIVE: three genuine current Worker-owned fixes unavailable; integration PASS must not become numerical PASS",
+      "requestedStageWindowsHonored": false,
+      "crossedStageWindowCount": 0,
+      "controlLatencyMs": [
+        154.1323310000007,
+        158.60482800001046
+      ],
+      "levelReset": true,
+      "pauseTerminated": 1,
+      "sourceLossTerminated": 4,
+      "disabledRetired": 6,
+      "readonlyRetired": 7,
+      "contextClosed": true,
+      "mainTickWindow": {
+        "samples": 664,
+        "maxGapMs": 861.5999999996275,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "sourcePreservedAcrossBrowseLink": true,
+      "unexpectedBrowserErrors": {
+        "errors": 0,
+        "consoleErrors": 0,
+        "warnings": 0,
+        "blocked": 0,
+        "assetObservationFailures": 0
+      },
+      "allNineFullNoticesInEmittedScripts": true,
+      "authoredTrace": {
+        "path": "/dev/shm/walkthu-h8-browser-runtime/attempt-91562189-3b5d-4f16-b25d-a23c38db2ad5/worker/browser/continuous-motion-real-viewer-camera-worker.json",
+        "bytes": 4886875,
+        "sha256": "ceb3a17d4bb8cd4a87ba32ad166da743764d1ca0d81cd2f43c384bf74c48e104"
+      },
+      "fixAttempts": [
+        {
+          "requestedStage": "fix-A",
+          "actualDispatchStage": null,
+          "dispatched": false,
+          "stageWindowOutcome": "no-dispatch"
+        },
+        {
+          "requestedStage": "fix-B",
+          "actualDispatchStage": null,
+          "dispatched": false,
+          "stageWindowOutcome": "no-dispatch"
+        },
+        {
+          "requestedStage": "fix-C",
+          "actualDispatchStage": null,
+          "dispatched": false,
+          "stageWindowOutcome": "no-dispatch"
+        }
+      ]
+    }
+  ],
+  "sourceToolDependencyAliasPostguardsHeld": true,
+  "actualWorkS": 159.09174207999968,
+  "wholeElapsedLowerBoundS": 175.0278020959995,
+  "sampledResource": {
+    "samples": 284,
+    "maxGapS": 0.9812272429990117,
+    "peakStrictActualBytes": 12875997184,
+    "peakOwnedBytes": 3480032570,
+    "peakNextBytes": 105829899,
+    "peakExternalBytes": 11975374,
+    "oomChanges": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  },
+  "cleanup": {
+    "initial": [
+      {
+        "group": 57629,
+        "pid": 57629,
+        "ppid": 57580,
+        "start": "1196389",
+        "state": "S"
+      },
+      {
+        "group": 57629,
+        "pid": 57641,
+        "ppid": 57629,
+        "start": "1196442",
+        "state": "S"
+      },
+      {
+        "group": 57629,
+        "pid": 57722,
+        "ppid": 57641,
+        "start": "1197835",
+        "state": "S"
+      },
+      {
+        "group": 57629,
+        "pid": 57738,
+        "ppid": 57641,
+        "start": "1197913",
+        "state": "S"
+      }
+    ],
+    "remaining": []
+  },
+  "remainingOwned": [],
+  "knownParentEpochsAbsent": [
+    57577,
+    57580
+  ],
+  "schedulingVariance": "Small outer initially inherited[0,1,2,3,4]; root exact-epoch corrected it to[2,3,4] at01:01:14. Actual Worker had[2,3,4] from launch. No claim of full-lifetime outer affinity or physical device performance.",
+  "evidence": [
+    {
+      "path": "/dev/shm/walkthu-h8-browser-runtime/attempt-91562189-3b5d-4f16-b25d-a23c38db2ad5/worker/receipt.json",
+      "bytes": 4431,
+      "sha256": "c28f1807a345259ab88701a05fb55bdf4b0b518a7d41313917cd58055180b72b"
+    },
+    {
+      "path": "/dev/shm/walkthu-h8-browser-runtime/attempt-91562189-3b5d-4f16-b25d-a23c38db2ad5/owner/receipt.json",
+      "bytes": 1057954,
+      "sha256": "51edc028687fa7bdc639af67e72f96e9f12031e467337d9e83afbe1629ecceba"
+    },
+    {
+      "path": "/dev/shm/walkthu-h8-browser-runtime/attempt-91562189-3b5d-4f16-b25d-a23c38db2ad5/worker/browser/results.json",
+      "bytes": 293193,
+      "sha256": "81a710c772054c8accdfbf5396280ab757fd193c130f14e22023f6c006d3466c"
+    }
+  ],
+  "limits": "Two actual authored Canvas camera\u2192real frontend/controller/emitted Worker\u2192unchanged actual viewer integration cases passed. Numerical three-fix registration/projection NEGATIVE in both. No phone/hardware/metric accuracy, human reaction, production build, or continuous hard resource proof. Sole isolated documented Next dev filesystem cache override; actual default Turbopack/fonts, no source/geometry/gate replacements. Raw traces/coordinates remain external."
+}

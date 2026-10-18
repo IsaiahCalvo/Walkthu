@@ -1,0 +1,55 @@
+{
+  "schema": "walkthu-final-donor-controls-independent-terminal/v1",
+  "receipt_sha256": "ccbb7897115d12b4b48a65a938187f294969e01318331d4a18686917e085868f",
+  "receipt_status": "passed",
+  "known_epochs": {
+    "57378": {
+      "parent": 57377,
+      "group": 57377,
+      "start_ticks": "1189393",
+      "rss": 13762560,
+      "state": "R"
+    },
+    "57377": {
+      "parent": 57374,
+      "group": 57377,
+      "start_ticks": "1189393",
+      "rss": 655360,
+      "state": "S"
+    },
+    "57374": {
+      "parent": 462,
+      "group": 57374,
+      "start_ticks": "1189386",
+      "rss": 1835008,
+      "state": "S"
+    },
+    "57379": {
+      "parent": 57378,
+      "group": 57379,
+      "start_ticks": "1189411",
+      "rss": 16474112,
+      "state": "R"
+    }
+  },
+  "known_pid_absence": {
+    "57378": true,
+    "57377": true,
+    "57374": true,
+    "57379": true
+  },
+  "known_group_absence": {
+    "57377": true,
+    "57379": true,
+    "57374": true
+  },
+  "whole_bash_seconds": 0.818,
+  "tool_exit": 0,
+  "source_held": true,
+  "oom_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "evidence_limits": [
+    "Exact outer Python/timeout/Bash epochs recorded live by pinned owner before controls; independently absent after whole Bash returned.",
+    "No independent second observer captured their live startup; no global process absence or continuous resource guarantee.",
+    "Actual AST-extracted authored source selection only, not CLI or real donor-body qualification."
+  ]
+}

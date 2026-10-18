@@ -1,0 +1,113 @@
+{
+  "protocol": "two-authored-feature-owner-early-refusal-controls-v1-output-ownership-regression-actual-Maggie-nonempty-header",
+  "status": "READY_UNRUN; root GO for actual header schema qualification only",
+  "expected_tests": 2,
+  "commands": [
+    [
+      "controls",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_empirical_inventory_owner.py"
+      ]
+    ]
+  ],
+  "resource": "128MiBowner/96MiBchild/combined128MiB CPU0/7work10whole/no network/actual source or matcher execution. Disabled/null-growth actual owner entry refusal only.",
+  "pins": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_inventory_gate.py",
+      "bytes": 6167,
+      "sha256": "4d4fdc96e241d3512c2f0fddbe5492d5004cfb36666e2d0c60361c4c5bad5183"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_reference.py",
+      "bytes": 9976,
+      "sha256": "1e2ef66de6764e8f7bc0e85291751b7d3a1c9dc6ae8153cd0e6251489eda1249"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_source_controls.py",
+      "bytes": 6276,
+      "sha256": "306fb650016ef57a4954c65316dc520bad0b83d7f72a7d2580ca1a2e558a272a"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/produce_empirical_inventory.py",
+      "bytes": 15590,
+      "sha256": "e21c213b974d5d0a0dbb947074c285935b6c9ca9774da19ec0a18b23fb79276d"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_feature_producer.py",
+      "bytes": 8431,
+      "sha256": "9074173d7c723ccd256e7cfba2612432ac0f3b1e525b2ba1c3664c1dc6bd860e"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/acquire_empirical_members.py",
+      "bytes": 10987,
+      "sha256": "690b34e6c7e261972eaaa99895751c12680339dcd5b808db82753af844ddffe4"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_source_stream.py",
+      "bytes": 3296,
+      "sha256": "d591c38932e59067c24070389c4970088a4b093c3145f7590bb8025a8ea4d3f5"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_source_task.py",
+      "bytes": 9838,
+      "sha256": "b91a3fefa02d4ce2e7107b5f464c9bc1157bb97449caa07e6e2790c56d91309f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/magnetic-revisit/detector.py",
+      "bytes": 9285,
+      "sha256": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/magnetic-speed-reversal/candidate.py",
+      "bytes": 4600,
+      "sha256": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/nclt-magnetic-reference/engine.py",
+      "bytes": 8544,
+      "sha256": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-src-core-log_manager.c",
+      "bytes": 16592,
+      "sha256": "12ba9077a3f3b7a08d03b873bacc4b4ec4b527b13bab9e9b89812aaaacc4988d"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-src-mod-pni_rm3100.c",
+      "bytes": 17955,
+      "sha256": "67987341dae41d329da7491e28586906324af33676ae90c8d4c47881c3b33b56"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/docs/research/revisit-independent-negatives-next/empirical-reference-scope-v2.md",
+      "bytes": 2635,
+      "sha256": "76c03ce79eaee099ba41c2c833db4deb35aa3d0fe33ce71b12a31de027c4adea"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_feature_inventory.py",
+      "bytes": 10871,
+      "sha256": "8155aac9560cd35c03fac5475362d25ae0f15a099e9a6f7fda577516aabfe4ab"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_inventory_owner.py",
+      "bytes": 3068,
+      "sha256": "feca0cc7faad869fdc34f873a66c6bf583550f0bfb4f187b9a8bfaa8d3670388"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical-feature-inventory-disabled-plan-v1.json",
+      "bytes": 6980,
+      "sha256": "aeefc0d23ebecd516c1cd4faae4ee4d0868257da97aef2992b1af9a156f8de3f"
+    }
+  ],
+  "forecast_other_growth_bytes": 1610612736,
+  "fresh_admission_status": "128 MiB owner / 96 MiB child / combined 128 MiB; CPU 0 / 7 s work / 10 s whole; 1536 MiB other growth + inside 1 GiB below strict 15 GiB; no real CSV / NumPy / index / reference access"
+}
