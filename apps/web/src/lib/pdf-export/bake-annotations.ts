@@ -1,4 +1,5 @@
-import { completePageIndices } from "../page-order";
+import {prepareExportPageLayout,type ExportPageLayout} from "./page-layout";
+export type {ExportPageLayout} from "./page-layout";
 // Source PDF bytes + normalized annotations → new bytes with native annotation
 // objects. Exact deterministic /NM matches are replaced; unrelated source
 // annotations remain untouched.
@@ -37,8 +38,6 @@ export type BakeAudit = {
   updated: number;
   bySubtype: Record<string, number>;
 };
-
-export type ExportPageLayout = {pageIndex:number;hidden?:true};
 
 export type BakeOptions = {
   pageLayout?: readonly ExportPageLayout[];
@@ -189,7 +188,14 @@ export async function bakeAnnotationsIntoPdf(
   if (sourceByteLength > PDF_EXPORT_LIMITS.maxSourceBytes) {
     throw new PdfExportError("The source PDF is too large to export safely.");
   }
-  const allAnnotations = Object.values(annotationsByPage).flat();
+  const layout=options.pageLayout??[];
+  if(!Array.isArray(layout))throw new PdfExportError("Invalid saved page layout.");
+  const virtualPages=new Set(layout.filter(page=>page?.sourcePageIndex!==undefined).map(page=>page.pageIndex));
+  const hiddenPages=new Set(layout.filter(page=>page?.hidden).map(page=>page.pageIndex));
+  // Rows for an undone copy stay available for redo. They have no page in the
+  // current document and must not leak into the visible export.
+  const retainedAnnotations=Object.fromEntries(Object.entries(annotationsByPage).filter(([key])=>{const index=Number(key)-1;return !hiddenPages.has(index)&&(index<=1_000_000||virtualPages.has(index));}));
+  const allAnnotations = Object.values(retainedAnnotations).flat();
   const textAnnotations = allAnnotations.filter(annotation => annotation.type === "text");
   const importedEdits = options.importedEdits ?? [];
   if (!Array.isArray(importedEdits)) {
@@ -233,6 +239,7 @@ export async function bakeAnnotationsIntoPdf(
   // are rejected even when the saved-annotation snapshot is empty or touches
   // only a different page.
   enforceSourceNativeAnnotationLimit(pdfDoc);
+  const pageLayout=await prepareExportPageLayout(pdfDoc,layout);
   const audit: BakeAudit = {
     totalConsidered: 0,
     written: 0,
@@ -242,7 +249,7 @@ export async function bakeAnnotationsIntoPdf(
   };
   const importedAudit = applyImportedPdfAnnotationEdits(
     pdfDoc,
-    importedEdits,
+    importedEdits.filter(edit=>!hiddenPages.has(edit.pageIndex)&&(edit.pageIndex<=1_000_000||virtualPages.has(edit.pageIndex))).map(edit=>({...edit,pageIndex:pageLayout.indices.get(edit.pageIndex)??edit.pageIndex,sourceId:pageLayout.annotationRefs.get(`${edit.pageIndex}:${edit.sourceId}`)??edit.sourceId})),
   );
   audit.removed += importedAudit.removed;
   audit.updated += importedAudit.updated;
@@ -250,12 +257,12 @@ export async function bakeAnnotationsIntoPdf(
   // exact deterministic /NM is replaced immediately before its rewrite.
   const textFonts = textAnnotations.length ? await embedFlattenFonts(pdfDoc, textAnnotations.map(annotation => ({ text: annotation.value, fontSize: annotation.fontSizePx }))) : undefined;
   throwIfPdfExportAborted(options.signal);
-  for (const [pageKey, annotations] of Object.entries(annotationsByPage)) {
-    const pageIndex = Number.parseInt(pageKey, 10) - 1;
-    if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= pageCount) {
+  for (const [pageKey, annotations] of Object.entries(retainedAnnotations)) {
+    const pageIndex = Number(pageKey) - 1;
+    const page=pageLayout.pages.get(pageIndex);
+    if (!Number.isInteger(pageIndex) || pageIndex < 0 || !page) {
       throw new PdfExportError("An annotation points to a page missing from the source PDF.");
     }
-    const page = pdfDoc.getPage(pageIndex);
     const media = pageBoxSize(page);
     const rotation = pageRotation(page);
     const annots = ensureAnnotsArray(pdfDoc, page);
@@ -290,23 +297,7 @@ export async function bakeAnnotationsIntoPdf(
     }
   }
 
-  if (options.pageOrder?.length || options.pageLayout?.length) {
-    const excluded = new Set<number>();
-    const seen = new Set<number>();
-    for(const page of options.pageLayout ?? []) {
-      if(!Number.isInteger(page.pageIndex) || page.pageIndex<0 || page.pageIndex>=pageCount || seen.has(page.pageIndex) || Object.keys(page).some(key=>key!=="pageIndex"&&key!=="hidden") || (page.hidden!==undefined&&page.hidden!==true)) throw new PdfExportError("Invalid saved page layout.");
-      seen.add(page.pageIndex);if(page.hidden)excluded.add(page.pageIndex);
-    }
-    const order = completePageIndices(pageCount, options.pageOrder ?? []).filter(index=>!excluded.has(index));
-    if(!order.length)throw new PdfExportError("This floor has no visible pages to export.");
-    if (order.length !== pageCount || order.some((sourceIndex, displayIndex) => sourceIndex !== displayIndex)) {
-      const originalPages = pdfDoc.getPages();
-      for (let index = pageCount - 1; index >= 0; index -= 1) pdfDoc.removePage(index);
-      // Reuse page objects: native destinations, widgets and annotation page refs
-      // keep their identities instead of being copied into a different document.
-      for (const sourceIndex of order) pdfDoc.addPage(originalPages[sourceIndex]);
-    }
-  }
+  pageLayout.finish(options.pageOrder);
   throwIfPdfExportAborted(options.signal);
   // Nothing in this export lane queues embeddable fonts/images, but flushing
   // keeps the size preflight exact if that changes. Default-page insertion and

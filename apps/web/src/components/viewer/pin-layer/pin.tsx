@@ -1,4 +1,5 @@
 "use client";
+import {inversePageViewDelta,pageViewFromElement} from "@/lib/page-view-transform";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
 import { usePinDrag } from "./pin-drag";
 import {
@@ -111,6 +112,7 @@ export function Pin({
   const [isHovered, setIsHovered] = useState(false);
   const [intrinsicPageRotation, setIntrinsicPageRotation] =
     useState<PageRotation>(0);
+  const [pageTurn,setPageTurn]=useState(0);
 
   // RESEARCH.md Pitfall 4: browser fires onClick after onDoubleClick in sequence.
   // Without this flag, the onClick handler would immediately close the popup that
@@ -139,13 +141,13 @@ export function Pin({
   useEffect(() => {
     const wrapper = elRef.current?.closest<HTMLElement>("[data-page-key]");
     if (!wrapper) return;
-    const syncRotation = () => setIntrinsicPageRotation(pageRotation(wrapper));
+    const syncRotation = () => {setIntrinsicPageRotation(pageRotation(wrapper));setPageTurn(pageViewFromElement(wrapper).rotation??0);};
     syncRotation();
     if (typeof MutationObserver === "undefined") return;
     const observer = new MutationObserver(syncRotation);
     observer.observe(wrapper, {
       attributes: true,
-      attributeFilter: ["data-page-rotation"],
+      attributeFilter: ["data-page-rotation","data-view-rotation"],
     });
     return () => observer.disconnect();
   }, [floorId, pageIndex]);
@@ -174,8 +176,10 @@ export function Pin({
           { xPct, yPct },
           wrapper ? pageRotation(wrapper) : 0,
         );
-        target.style.left = `calc(${displayed.xPct * 100}% + ${dx / safeZoom}px)`;
-        target.style.top = `calc(${displayed.yPct * 100}% + ${dy / safeZoom}px)`;
+        const rect=wrapper?.getBoundingClientRect();
+        const delta=rect&&rect.width>0&&rect.height>0?inversePageViewDelta(dx/rect.width,dy/rect.height,pageViewFromElement(wrapper!)):null;
+        target.style.left = delta?`${(displayed.xPct+delta.x)*100}%`:`calc(${displayed.xPct * 100}% + ${dx / safeZoom}px)`;
+        target.style.top = delta?`${(displayed.yPct+delta.y)*100}%`:`calc(${displayed.yPct * 100}% + ${dy / safeZoom}px)`;
       }
     },
     onDragEnd: async (_id, dx, dy) => {
@@ -192,11 +196,12 @@ export function Pin({
       const halfXFrac = wrapper.offsetWidth > 0 ? 11 / wrapper.offsetWidth : 0;
       const halfYFrac = wrapper.offsetHeight > 0 ? 11 / wrapper.offsetHeight : 0;
       const rotation = pageRotation(wrapper);
+      const delta=inversePageViewDelta(dx/rect.width,dy/rect.height,pageViewFromElement(wrapper));
       const canonical = draggedCanonicalCoordinate({
         coord: { pageIndex, xPct, yPct },
-        dx,
-        dy,
-        pageRect: { width: rect.width, height: rect.height },
+        dx:delta.x,
+        dy:delta.y,
+        pageRect: { width: 1, height: 1 },
         rotation,
         halfXFrac,
         halfYFrac,
@@ -287,7 +292,7 @@ export function Pin({
 
   // Survey markers share the page transform with every other annotation.
   const composedScale = isHovered && !isDragging ? 1.15 : 1;
-  const composedTransform = `translate(-50%, -50%) scale(${composedScale})`;
+  const composedTransform = `translate(-50%, -50%)${pageTurn?` rotate(${-pageTurn}deg)`:""} scale(${composedScale})`;
 
   const isFullbleed =
     nodeType?.icon_mode === "fullbleed" && Boolean(nodeType?.iconSignedUrl);

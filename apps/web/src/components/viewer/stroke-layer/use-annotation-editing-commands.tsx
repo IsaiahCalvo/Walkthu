@@ -1,4 +1,6 @@
 "use client";
+import {usePageActions} from "../page-actions-context";
+import {SheetPageMenu} from "../sheet-page-menu";
 import {
   useCallback,
   useEffect,
@@ -49,6 +51,7 @@ export function useAnnotationEditingCommands({
   mutate: (changes: SavedStrokeMutation[], mutationId: string) => Promise<void>;
   createCopies: (copies: CopySpec[]) => Promise<AnnotationRecord[] | null>;
 }) {
+  const pageActions=usePageActions();
   const [target, setTarget] = useState<AnnotationMenuTarget | null>(null);
   const clipboard = useSyncExternalStore(
     annotationClipboardStore.subscribe,
@@ -364,6 +367,11 @@ export function useAnnotationEditingCommands({
       rows.length <= 50 &&
       !rows.some((a) => a.stroke.locked),
     allLocked = rows.length > 0 && rows.every((a) => a.stroke.locked);
+  if(!rows.length&&pageActions){
+    const opener=document.querySelector<HTMLElement>(`[data-page-key="${CSS.escape(target.pageKey)}"]`);
+    const entry=pageActions.entries.find(entry=>entry.key===target.pageKey);
+    if(opener&&entry)return <SheetPageMenu menu={{key:target.pageKey,keys:[target.pageKey],x:target.x,y:target.y,opener}} pageKeys={pageActions.entries.map(entry=>entry.key)} clipboard={pageActions.clipboard.keys} clipboardType={pageActions.clipboard.type} hasTransform={Boolean(entry.mirrorH||entry.mirrorV)} canDelete={!busy&&!pageActions.pending} onClose={close} onPick={action=>{close();void pageActions.run(action,[target.pageKey],target.pageKey);}} annotationPaste={()=>void paste(target)} annotationPasteDisabled={!clipboard||busy}/>;
+  }
   const item = (
     key: string,
     label: string,

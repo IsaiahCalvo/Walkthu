@@ -5,7 +5,7 @@ import type { RefObject } from "react";
 import type { FloorAssetRecord } from "@/lib/walkthroughs";
 import type { FloorAssetFormat } from "@walkthrough/shared";
 import { usePageOrderDisplay } from "./page-order-display";
-import { ImageRenderer } from "./image-renderer";
+import { ImagePages } from "./image-pages";
 import type { PdfRendererRegistrationEvent } from "./pdf-renderer";
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
@@ -106,17 +106,7 @@ export function AssetCanvas({
         ) : (
           // A single-page asset uses the same page-key shape as PDF pages so
           // navigation and cursor anchoring can share one lookup contract.
-          <div
-            data-page-key={`${floorId}:0`}
-            className="relative inline-block overflow-hidden"
-            style={{ position: "relative", overflow: "hidden", order: pagePositions?.get(`${floorId}:0`), display: pagePositions && !pagePositions.has(`${floorId}:0`) ? "none" : undefined }}
-          >
-            <ImageRenderer
-              signedUrl={asset.signedUrl}
-              format={format}
-              alt={asset.original_filename}
-            />
-          </div>
+          <ImagePages floorId={floorId} asset={asset}/>
         )}
       </div>
     </div>

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { PinSidebarPanel } from "./pin-sidebar-panel";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
-import { enqueueNoteSave } from "./note-save-queue";
+import {deferNoteSave,flushDeferredNoteSave} from "./note-save-queue";
 import {
   updateNodeAction,
   upsertNodeNotesAction,
@@ -161,10 +161,10 @@ export function PinSidebar({
     }));
     writeDraft(notesKey, json);
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    debounceTimer.current = setTimeout(() => {
-      void enqueueNoteSave(notesKey, async () => {
+    debounceTimer.current = deferNoteSave(notesKey, async () => {
         const result = await upsertNodeNotesAction({ nodeId: node.id, text: json });
-        if (result.ok && readDraft(notesKey) === json) {
+        if(!result.ok)throw new Error("Could not save notes.");
+        if (readDraft(notesKey) === json) {
           clearDraft(notesKey);
           dispatchWalkthroughEvent("walkthrough.notes.saved", {
             walkthroughId,
@@ -172,7 +172,6 @@ export function PinSidebar({
             id: node.id,
           });
         }
-      });
     }, NOTES_DEBOUNCE_MS);
   }
 
@@ -267,10 +266,10 @@ export function PinSidebar({
     }
   }
 
-  // Cleanup debounce timer on unmount.
+  // Keep the last edit when closing the sidebar or switching nodes.
   useEffect(() => () => {
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-  }, []);
+    if (notesKey)void flushDeferredNoteSave(notesKey);
+  }, [notesKey]);
 
   // 03.5-09 polish: portal to #viewer-pin-sidebar-root (sibling of the canvas
   // viewport, NOT document.body) so the sidebar inherits the canvas viewport's

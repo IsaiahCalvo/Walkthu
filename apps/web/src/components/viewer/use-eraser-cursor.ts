@@ -19,7 +19,9 @@ export function useEraserCursor(ref: RefObject<SVGSVGElement | HTMLCanvasElement
       if (event.pointerType === "touch") { hide(); return; }
       const rect = surface.getBoundingClientRect();
       const width = surface instanceof HTMLCanvasElement ? surface.width : surface.clientWidth;
-      const screenRadius = radius * rect.width / (width || rect.width || 1);
+      const matrix = surface instanceof HTMLCanvasElement ? null : surface.getScreenCTM?.();
+      const matrixScale = matrix ? Math.hypot(matrix.a, matrix.b) : 0;
+      const screenRadius = radius * (matrixScale > 0 ? matrixScale : rect.width / (width || rect.width || 1));
       if (screenRadius <= 60) {
         hide();
         surface.style.cursor = eraserCursor(screenRadius);

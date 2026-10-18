@@ -3,6 +3,7 @@
 import {
   memo,
   useMemo,
+  useEffect,
   useRef,
   useState,
   type Dispatch,
@@ -21,6 +22,9 @@ import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
 import { useViewerPageOrder } from "./use-viewer-page-order";
 import { PageOrderDisplayProvider } from "./page-order-display";
+import {planPageAction} from "./page-action-plan";
+import {PageActionsProvider} from "./page-actions-context";
+import {flushPageNoteSaves} from "./pin-layer/note-save-queue";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
@@ -164,6 +168,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     applyLiveTransform, notifyViewerInteraction,
   });
   const pageOrder = useViewerPageOrder({ walkthroughId: initialData.id, initialOrder: initialData.pageOrder, initialRevision: initialData.pageOrderRevision, canEdit: mode === "edit" && isActive });
+  useEffect(()=>notifyViewerInteraction(),[pageOrder.order]);
   const floorCount = initialData.floors.length;
   const isEmpty = floorCount === 0;
   const {
@@ -207,26 +212,32 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     const byKey = new Map(sheetEntries.map((entry) => [entry.key, entry]));
     const order = keys.flatMap((key) => {
       const entry = byKey.get(key);
-      return entry?.assetId ? [{ floorId: entry.floorId, assetId: entry.assetId, pageIndex: entry.pageIndex }] : [];
+      return entry?.assetId ? [pageOrder.order.find(page=>page.floorId===entry.floorId&&page.assetId===entry.assetId&&page.pageIndex===entry.pageIndex)??{ floorId: entry.floorId, assetId: entry.assetId, pageIndex: entry.pageIndex }] : [];
     });
     if (order.length !== keys.length) return false;
+    userMovedRef.current=true;
     return pageOrder.saveOrder([...order,...pageOrder.order.filter(page=>page.hidden)]);
   };
 
-  const handlePageAction = async (action:string, keys:string[]) => {
-    if(action!=="delete" || !pageCountsReady || pageOrder.pending)return false;
-    const selected = new Set(keys);
-    const visible = sheetEntries.filter(entry=>!selected.has(entry.key));
-    if(!visible.length || visible.length===sheetEntries.length)return false;
-    const order = sheetEntries.flatMap(entry=>entry.assetId?[{floorId:entry.floorId,assetId:entry.assetId,pageIndex:entry.pageIndex,...(selected.has(entry.key)?{hidden:true as const}: {})}]:[]);
+  const handlePageAction = async (action:string, keys:string[],anchor?:string) => {
+    if(!pageCountsReady || pageOrder.pending)return false;
+    const order = sheetEntries.flatMap(entry=>entry.assetId?[pageOrder.order.find(page=>page.floorId===entry.floorId&&page.assetId===entry.assetId&&page.pageIndex===entry.pageIndex)??{floorId:entry.floorId,assetId:entry.assetId,pageIndex:entry.pageIndex}]:[]);
     if(order.length!==sheetEntries.length)return false;
-    const saved = await pageOrder.saveOrder([...order,...pageOrder.order.filter(page=>page.hidden)]);
+    let plan;
+    try{plan=planPageAction({order:[...order,...pageOrder.order.filter(page=>page.hidden)],keys,action,revision:pageOrder.revision,anchor});}catch(error){pageOrder.reportError(error instanceof Error?error.message:"Could not change these pages.");return false;}
+    if(!plan)return false;
+    userMovedRef.current=true;
+    const sources=new Set(plan.copies.map(copy=>`${copy.floorId}:${copy.sourcePageIndex}`));
+    const sourceNodes=new Set(initialData.nodes.filter(node=>sources.has(`${node.floor_id}:${node.pageIndex}`)).map(node=>node.id));
+    for(const source of sources)for(const pin of document.querySelectorAll<HTMLElement>(`[data-page-key="${CSS.escape(source)}"] [data-pin-id]`))if(pin.dataset.pinId&&!pin.dataset.pinId.startsWith("optimistic-"))sourceNodes.add(pin.dataset.pinId);
+    const saved = await pageOrder.saveOrder(plan.order,true,plan.copies,()=>flushPageNoteSaves(initialData.id,[...sourceNodes]));
     if(saved){
       dispatchWalkthroughEvent("walkthrough.annotations.selection.changed",{walkthroughId:initialData.id,annotationIds:[]});
       dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed",{walkthroughId:initialData.id,annotationIds:[]});
       pinLayerDispatchRef.current?.({type:"PIN_DESELECTED"});
       pinLayerDispatchRef.current?.({type:"POPUPS_ALL_CLOSED"});
-      if(activePageKey && selected.has(activePageKey)) handleJump(visible[0]!.floorId,visible[0]!.pageIndex);
+      const destination=plan.selection[0]?.split(":");
+      if(destination)void handleJump(destination[0]!,Number(destination[1]));
     }
     return saved;
   };
@@ -312,6 +323,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
       value={{ walkthroughId: initialData.id, isActive }}
     >
       <PageOrderDisplayProvider order={pageOrder.order} pending={pageOrder.pending} keys={pageKeys} enabled={pageOrder.order.length > 0 && pageCountsReady}>
+      <PageActionsProvider entries={sheetEntries} pending={pageOrder.pending} enabled={mode==="edit"&&isActive&&pageCountsReady} onAction={handlePageAction} onOrderChange={handlePageOrderChange}>
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
         <div
           data-testid="walkthrough-viewer"
@@ -488,6 +500,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
           </div>
         </div>
       </ViewerModeProvider>
+      </PageActionsProvider>
       </PageOrderDisplayProvider>
     </ViewerActiveStateProvider>
   );

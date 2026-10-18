@@ -17,7 +17,7 @@ type Props = {
   walkthroughId: string;
   sheetEntries?: SheetEntry[];
   onPageOrderChange?: (keys: string[]) => Promise<boolean>;
-  onPageAction?: (action:string, keys:string[]) => Promise<boolean>;
+  onPageAction?: (action:string, keys:string[],anchor?:string) => Promise<boolean>;
   pageOrderPending?: boolean;
   pageOrderError?: string | null;
   floors: FloorRecord[];

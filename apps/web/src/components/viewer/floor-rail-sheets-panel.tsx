@@ -1,4 +1,6 @@
 "use client";
+import {pageViewSize} from "@/lib/page-view-transform";
+import {usePageActions} from "./page-actions-context";
 
 import {
   useEffect,
@@ -77,10 +79,9 @@ function SheetThumbnail({
     return () => observer.disconnect();
   }, [entry, onVisible]);
 
-  const ratio =
-    thumbnail?.width && thumbnail.height
-      ? (thumbnail.height / thumbnail.width) * 100
-      : 129;
+  const baseWidth=thumbnail?.width??1,baseHeight=thumbnail?.height??1.29;
+  const size=pageViewSize(baseWidth,baseHeight,entry),ratio=size.height/size.width*100;
+  const sideways=entry.rotation===90||entry.rotation===270;
   const imageSrc =
     entry.assetFormat === "pdf"
       ? thumbnail?.src
@@ -101,12 +102,13 @@ function SheetThumbnail({
         <img
           src={imageSrc}
           alt={entry.title}
-          className="pointer-events-none absolute inset-0 block h-full w-full object-contain"
+          className="pointer-events-none absolute block object-contain"
+          style={{left:"50%",top:"50%",width:sideways?`${baseWidth/baseHeight*100}%`:"100%",height:sideways?`${baseHeight/baseWidth*100}%`:"100%",transform:`translate(-50%, -50%) scaleX(${entry.mirrorH?-1:1}) scaleY(${entry.mirrorV?-1:1}) rotate(${entry.rotation??0}deg)`}}
           draggable={false}
         />
       ) : (
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] text-[var(--text-muted)]">
-          Loading...
+          {entry.blank?"":"Loading..."}
         </div>
       )}
     </div>
@@ -130,12 +132,15 @@ export function SheetsPanel({
   onThumbnailVisible: (entry: SheetEntry) => void;
   onJump: (floorId: string, pageIndex: number) => void;
   onOrderChange?: (keys: string[]) => Promise<boolean>;
-  onPageAction?: (action:string,keys:string[]) => Promise<boolean>;
+  onPageAction?: (action:string,keys:string[],anchor?:string) => Promise<boolean>;
   pending?: boolean;
   error?: string | null;
 }) {
   const [picked, setPicked] = useState<string[]>([]);
-  const [clipboard, setClipboard] = useState<string[]>([]);
+  const sharedActions=usePageActions();
+  const [localClipboard, setClipboard] = useState<string[]>([]);
+  const [localClipboardType,setClipboardType]=useState<"cut"|"copy">("cut");
+  const clipboard=sharedActions?.clipboard.keys??localClipboard,clipboardType=sharedActions?.clipboard.type??localClipboardType;
   const [menu, setMenu] = useState<SheetPageMenuState | null>(null);
   const [dragged, setDragged] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -188,16 +193,11 @@ export function SheetsPanel({
     const current = menu;
     setMenu(null);
     current.opener.focus({ preventScroll: true });
-    if (action === "delete" && onPageAction) void onPageAction(action,current.keys).then(saved=>{if(saved)setPicked([]);});
-    else if (action === "cut") setClipboard(current.keys);
+    if(sharedActions){void sharedActions.run(action,current.keys,current.key).then(saved=>{if(saved&&!['copy','cut'].includes(action))setPicked([]);});return;}
+    if (action === "cut" || action === "copy") {setClipboard(current.keys);setClipboardType(action);}
     else if (action === "pasteAbove" || action === "pasteBelow") {
-      void move(
-        clipboard,
-        current.key,
-        action === "pasteAbove" ? "before" : "after",
-      ).then((saved) => {
-        if (saved) setClipboard([]);
-      });
+      const operation=clipboardType==="copy"&&onPageAction?onPageAction(action,clipboard,current.key):move(clipboard,current.key,action==="pasteAbove"?"before":"after");
+      void operation.then(saved=>{if(saved&&clipboardType==="cut")setClipboard([]);});
     } else if (action === "moveUp" || action === "moveDown") {
       const target =
         keys[keys.indexOf(current.key) + (action === "moveUp" ? -1 : 1)];
@@ -207,7 +207,7 @@ export function SheetsPanel({
           target,
           action === "moveUp" ? "before" : "after",
         );
-    }
+    } else if(onPageAction)void onPageAction(action,current.keys).then(saved=>{if(saved)setPicked([]);});
   };
   const collisionDetection: CollisionDetection = (args) => {
     const bounds = containerRef.current?.getBoundingClientRect();
@@ -277,18 +277,16 @@ export function SheetsPanel({
           onKeyDown={(event) => {
             if (disabled || !(event.metaKey || event.ctrlKey)) return;
             const key = event.key.toLowerCase();
-            if (!["a", "x", "v"].includes(key)) return;
+            if (!["a", "x", "c", "v"].includes(key)) return;
             event.preventDefault();
             event.stopPropagation();
+            if(sharedActions&&key!=="a"){void sharedActions.run(key==="v"?"pasteBelow":key==="c"?"copy":"cut",picked.length?picked:activePageKey?[activePageKey]:[],activePageKey??undefined);return;}
             if (key === "a") setPicked(keys);
-            else if (key === "x")
-              setClipboard(
-                picked.length ? picked : activePageKey ? [activePageKey] : [],
-              );
-            else if (key === "v" && activePageKey)
-              void move(clipboard, activePageKey, "after").then((saved) => {
-                if (saved) setClipboard([]);
-              });
+            else if (key === "x" || key === "c") {setClipboard(picked.length?picked:activePageKey?[activePageKey]:[]);setClipboardType(key==="c"?"copy":"cut");}
+            else if (key === "v" && activePageKey) {
+              const operation=clipboardType==="copy"&&onPageAction?onPageAction("pasteBelow",clipboard,activePageKey):move(clipboard,activePageKey,"after");
+              void operation.then(saved=>{if(saved&&clipboardType==="cut")setClipboard([]);});
+            }
           }}
         >
           <SortableContext items={keys} strategy={verticalListSortingStrategy}>
@@ -406,6 +404,8 @@ export function SheetsPanel({
           canDelete={Boolean(onPageAction)}
           pageKeys={keys}
           clipboard={clipboard.filter((key) => keys.includes(key))}
+          clipboardType={clipboardType}
+          hasTransform={Boolean(entries.find(entry=>entry.key===menu.key)?.mirrorH||entries.find(entry=>entry.key===menu.key)?.mirrorV)}
           onPick={pickMenuAction}
           onClose={() => setMenu(null)}
         />

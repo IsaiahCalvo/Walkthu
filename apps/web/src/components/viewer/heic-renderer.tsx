@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-type Props = { signedUrl: string; alt: string };
+type Props = { signedUrl: string; alt: string; onSize?:(size:{width:number;height:number})=>void };
 
-export function HeicRenderer({ signedUrl, alt }: Props) {
+export function HeicRenderer({ signedUrl, alt,onSize }: Props) {
   const [pngBlobUrl, setPngBlobUrl] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
 
@@ -91,6 +91,7 @@ export function HeicRenderer({ signedUrl, alt }: Props) {
       data-testid="heic-renderer"
       src={pngBlobUrl}
       alt={alt}
+      onLoad={event=>onSize?.({width:event.currentTarget.naturalWidth,height:event.currentTarget.naturalHeight})}
       className="max-w-full bg-white shadow-lg"
     />
   );

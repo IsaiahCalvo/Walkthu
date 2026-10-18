@@ -1,16 +1,15 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
 import { upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
-import { enqueueNoteSave } from "./note-save-queue";
+import {
+  clearDraft,
+  draftKey,
+  readDraft,
+  writeDraft,
+} from "./pin-draft-persistence";
+import { deferNoteSave, flushDeferredNoteSave } from "./note-save-queue";
 import type { PinLayerAction } from "./pin-state";
 import { isNotesEmpty } from "./smart-delete-behavior";
 
@@ -59,24 +58,27 @@ export function useGlobalWorkspaceNotes({
       writeDraft(drawerKey, json);
       dispatch({ type: "WALKTHROUGH_NOTES_OPTIMISTIC", text: json });
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
-      debounceTimer.current = setTimeout(() => {
-        void enqueueNoteSave(drawerKey, async () => {
+      debounceTimer.current = deferNoteSave(
+        drawerKey,
+        async () => {
           const result = await upsertWalkthroughNotesAction({
             walkthroughId,
             text: json,
           });
-          if (result.ok && readDraft(drawerKey) === json) clearDraft(drawerKey);
-        });
-      }, GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS);
+          if (!result.ok) throw new Error("Could not save notes.");
+          if (readDraft(drawerKey) === json) clearDraft(drawerKey);
+        },
+        GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS,
+      );
     },
     [dispatch, drawerKey, walkthroughId],
   );
 
   useEffect(() => {
     return () => {
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+      if (drawerKey) void flushDeferredNoteSave(drawerKey);
     };
-  }, []);
+  }, [drawerKey]);
 
   return {
     content,

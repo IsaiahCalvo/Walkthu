@@ -75,7 +75,8 @@ function validateInput(
     !isImportedPdfAnnotationEditUuid(input.mutationId) ||
     !Number.isInteger(input.pageIndex) ||
     input.pageIndex < 0 ||
-    input.pageIndex > IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX
+    input.pageIndex > IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX ||
+    (input.pageIndex>9999&&input.pageIndex<1000001)
   ) {
     return "Invalid edit scope.";
   }

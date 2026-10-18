@@ -24,6 +24,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import {onPageHistory,usePageHistoryPending,registerPageAnnotationGate} from "../page-history-bridge";
+import {usePageOrderForExport} from "../page-order-display";
+import {materializePageReferences} from "@/lib/page-order";
 import { useAnnotationEditingCommands } from "./use-annotation-editing-commands";
 import { rankedAnnotations } from "./annotation-clipboard";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
@@ -96,11 +98,13 @@ import {
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
 import { validTextFormat } from "@/lib/annotation-text";
 import { TextAnnotationView } from "./text-annotation-view";
-import { calloutFromDrag, calloutLeader, calloutSegments, calloutBoxStroke, updateCalloutPart } from "./callout-geometry";
+import { calloutLeader, calloutSegments, calloutBoxStroke, updateCalloutPart } from "./callout-geometry";
+import {newTextGeometry} from "./new-text-geometry";
+import {pageViewFromElement,type PageViewTransform} from "@/lib/page-view-transform";
 import { CalloutHandles } from "./callout-handles";
 import {refitTextStroke} from "./refit-text-stroke";
 import { TextBoxEditor } from "./text-box-editor";
-import { textBoxFromStroke, textBoxFromDrag, textBoxPoints, type TextBoxDraft } from "./text-box-geometry";
+import { textBoxFromStroke, textBoxPoints, type TextBoxDraft } from "./text-box-geometry";
 import { getStrokeStyleStore, useStrokeStyles } from "./stroke-style-store";
 import {
   isShapeTool,
@@ -141,6 +145,7 @@ function strokePointsDataAttribute(
     .map((point) => `${point.xPct},${point.yPct}`)
     .join(" ");
 }
+const skipPageAnnotationLoad=()=>undefined;
 
 export function StrokeLayer({
   walkthroughId,
@@ -156,6 +161,7 @@ export function StrokeLayer({
     activeViewer.isActive &&
     activeViewer.walkthroughId === walkthroughId;
   const strokeStyles = useStrokeStyles();
+  const {order:pageLayout}=usePageOrderForExport();
   const pageHistoryPending = usePageHistoryPending(walkthroughId);
   const [editingAnnotationId, setEditingAnnotationId] = useState<string | null>(null);
   const [stylePreview,setStylePreview] = useState<{annotationId:string;stroke:AnnotationStroke}|null>(null);
@@ -458,8 +464,8 @@ export function StrokeLayer({
   } = useLiveStrokeState(handleStrokeFinalized);
 
   const pages = useMemo(
-    () => enumerateStrokeLayerPages(floors, pageCount),
-    [floors, pageCount],
+    () => materializePageReferences(enumerateStrokeLayerPages(floors, pageCount),pageLayout.filter(page=>floors.some(floor=>floor.id===page.floorId&&floor.active_asset_id===page.assetId))),
+    [floors, pageCount,pageLayout],
   );
 
   const visibleMutationError = mutationError ?? historyError;
@@ -529,7 +535,7 @@ export function StrokeLayer({
             onPartialEraseRejected={reportPartialEraseRejected}
             onSelectAnnotation={selectAnnotation}
             onClearSelection={clearSelection}
-            onPageRendered={loadPageAnnotations}
+            onPageRendered={pageHistoryPending?skipPageAnnotationLoad:loadPageAnnotations}
           />
         </PortalToPageWrapper>
       ))}
@@ -642,7 +648,7 @@ export function PageStrokeOverlay({
   const textStyle = (textDraft?.kind ?? activeTool) === "callout" ? calloutStyle : plainTextStyle;
   const textCommitRef = useRef<TextBoxDraft | null>(null);
   const calloutDragRef = useRef<{ pointerId: number; annotationId: string; initialStroke: AnnotationStroke; part: "tip" | "knee" | "box"; start: StrokePoint; offset: StrokePoint } | null>(null);
-  const textDragRef = useRef<{ pointerId: number; start: StrokePoint } | null>(null);
+  const textDragRef = useRef<{ pointerId: number; start: StrokePoint;rotation?:PageViewTransform["rotation"] } | null>(null);
   useEffect(() => {
     if (!textDraft?.annotationId) return;
     onEditingAnnotationChange?.(textDraft.annotationId);
@@ -968,9 +974,10 @@ export function PageStrokeOverlay({
         }));
         if (existing) { editText(existing,point); return; }
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* Pointer may have ended. */ }
-        textDragRef.current = { pointerId: e.pointerId, start: point };
+        const wrapper=svgRef.current?.closest<HTMLElement>("[data-page-key]"),rotation=wrapper?pageViewFromElement(wrapper).rotation:undefined;
+        textDragRef.current = { pointerId: e.pointerId, start: point,rotation };
         setTextDraft({ kind: activeTool === "callout" ? "callout" : "text", value: "", placing: true,
-          ...(activeTool === "callout" ? calloutFromDrag(point, point, pageRect.w, pageRect.h) : { box: textBoxFromDrag(point, point, pageRect.w, pageRect.h, textStyle.widthPx) }) });
+          ...newTextGeometry(activeTool === "callout" ? "callout":"text",point,point,pageRect.w,pageRect.h,textStyle.widthPx,rotation) });
         return;
       }
       if (!isDrawingToolActive && !isShapeToolActive) return;
@@ -1059,7 +1066,7 @@ export function PageStrokeOverlay({
       const textDrag = textDragRef.current;
       if (textDrag && textDrag.pointerId === e.pointerId) {
         const point = eventToPercent(e);
-        if (point) setTextDraft(draft => draft ? { ...draft, ...(draft.kind === "callout" ? calloutFromDrag(textDrag.start, point, pageRect.w, pageRect.h) : { box: textBoxFromDrag(textDrag.start, point, pageRect.w, pageRect.h, textStyle.widthPx) }) } : null);
+        if (point) setTextDraft(draft => draft ? { ...draft, ...newTextGeometry(draft.kind,textDrag.start,point,pageRect.w,pageRect.h,textStyle.widthPx,textDrag.rotation) } : null);
         return;
       }
       const eraseDrag = eraseDragRef.current;
@@ -1164,7 +1171,7 @@ export function PageStrokeOverlay({
       if (textDrag && textDrag.pointerId === e.pointerId) {
         textDragRef.current = null;
         const point = eventToPercent(e) ?? textDrag.start;
-        setTextDraft(draft => draft ? { ...draft, placing: false, ...(draft.kind === "callout" ? calloutFromDrag(textDrag.start, point, pageRect.w, pageRect.h) : { box: textBoxFromDrag(textDrag.start, point, pageRect.w, pageRect.h, textStyle.widthPx) }) } : null);
+        setTextDraft(draft => draft ? { ...draft, placing: false, ...newTextGeometry(draft.kind,textDrag.start,point,pageRect.w,pageRect.h,textStyle.widthPx,textDrag.rotation) } : null);
         return;
       }
       const eraseDrag = eraseDragRef.current;

@@ -1,3 +1,4 @@
+import {pageViewFromElement} from "@/lib/page-view-transform";
 import {
   WALKTHROUGH_VIEWER_INTERACTION_EVENT,
   addWalkthroughSignalListener,
@@ -225,6 +226,8 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
         pageRect,
         viewportRect,
         pageNaturalWidth,
+        pageNaturalHeight:naturalSize?.height,
+        view:pageViewFromElement(pageEl),
         userScale,
         settledRasterScale,
       });

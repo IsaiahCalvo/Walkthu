@@ -4,8 +4,16 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
+import {dispatchWalkthroughEvent} from "@/lib/walkthrough-events";
 
 describe("useWalkthroughViewerRegistry", () => {
+  it("refreshes copied nodes and notes in an already mounted full viewer",async()=>{
+    const original={...makeDetails("walk-1"),detailLevel:"full" as const};window.__walkthroughPayloadRegistry=new Map([[original.id,original]]);
+    const {result}=renderHook(()=>useWalkthroughViewerRegistry({tabs:[]}));
+    const refreshed={...original,nodes:[{id:"copied-node",floor_id:"floor",pageIndex:1000001,xPct:.2,yPct:.3,title:"Copied",nodeTypeId:null,created_during_recording_id:null,updated_at:"2026-10-17T00:00:00Z"}],nodeNotes:{"copied-node":{id:"copied-note",node_id:"copied-node",floor_id:"floor",walkthrough_id:original.id,input_kind:"typed" as const,text:"Latest saved note",updated_at:"2026-10-17T00:00:00Z"}}};
+    act(()=>dispatchWalkthroughEvent("walkthrough.content.refreshed",refreshed));
+    expect(result.current.viewerRegistry.get(original.id)?.nodes[0]?.id).toBe("copied-node");expect(result.current.viewerRegistry.get(original.id)?.nodeNotes["copied-node"].text).toBe("Latest saved note");
+  });
   beforeEach(() => {
     window.__walkthroughPayloadRegistry = new Map();
     vi.spyOn(console, "log").mockImplementation(() => {});

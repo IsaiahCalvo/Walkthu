@@ -1870,7 +1870,8 @@ describe("PdfRenderer page geometry", () => {
     expect(pageShell(1).style.width).toBe("800px");
     expect(pageShell(1).classList.contains("mx-auto")).toBe(false);
     expect(pageShell(1).dataset.pdfPageInlineOffset).toBe("416");
-    expect(pageShell(1).style.transform).toBe("translateX(416px)");
+    expect(pageShell(1).parentElement?.style.transform).toBe("translateX(416px)");
+    expect(pageShell(1).style.transform).toBe("");
     const targetLeft =
       (Number.parseFloat(documentColumn.style.width) -
         Number.parseFloat(pageShell(1).style.width)) /
@@ -1887,7 +1888,8 @@ describe("PdfRenderer page geometry", () => {
     expect(screen.queryByTestId("pdf-raster-10")).toBeNull();
     expect(documentColumn.style.width).toBe("1632px");
     expect(pageShell(9).dataset.pdfPageInlineOffset).toBe("-384");
-    expect(pageShell(9).style.transform).toBe("translateX(-384px)");
+    expect(pageShell(9).parentElement?.style.transform).toBe("translateX(-384px)");
+    expect(pageShell(9).style.transform).toBe("");
     expect(
       (Number.parseFloat(documentColumn.style.width) -
         Number.parseFloat(pageShell(1).style.width)) /

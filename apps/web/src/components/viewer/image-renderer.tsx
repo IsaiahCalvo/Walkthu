@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect,useRef,useState } from "react";
 import type { FloorAssetFormat } from "@walkthrough/shared";
 import { HeicRenderer } from "./heic-renderer";
 
@@ -8,6 +8,7 @@ type Props = {
   signedUrl: string;
   format: FloorAssetFormat;
   alt: string;
+  onSize?: (size:{width:number;height:number})=>void;
 };
 
 // Plan 02-12 FIX 3 — sane default size for the loading shimmer when the
@@ -16,14 +17,14 @@ type Props = {
 const SHIMMER_WIDTH_PX = 612;
 const SHIMMER_HEIGHT_PX = 792;
 
-export function ImageRenderer({ signedUrl, format, alt }: Props) {
+export function ImageRenderer({ signedUrl, format, alt,onSize }: Props) {
   switch (format) {
     case "png":
     case "jpeg":
     case "webp":
-      return <RasterImage signedUrl={signedUrl} format={format} alt={alt} />;
+      return <RasterImage signedUrl={signedUrl} format={format} alt={alt} onSize={onSize}/>;
     case "heic":
-      return <HeicRenderer signedUrl={signedUrl} alt={alt} />;
+      return <HeicRenderer signedUrl={signedUrl} alt={alt} onSize={onSize}/>;
     case "pdf":
       throw new RangeError(
         "ImageRenderer received format=pdf — use PdfRenderer instead.",
@@ -42,15 +43,24 @@ function RasterImage({
   signedUrl,
   format,
   alt,
+  onSize,
 }: {
   signedUrl: string;
   format: "png" | "jpeg" | "webp";
   alt: string;
+  onSize?:Props["onSize"];
 }) {
   // Plan 02-12 FIX 3 — show a shimmer placeholder until the <img> raises its
   // `load` event. The skeleton sits behind the <img> in a relative parent;
   // when loaded, the <img> opacity goes to 1 and we drop the shimmer node.
   const [loaded, setLoaded] = useState(false);
+  const imageRef=useRef<HTMLImageElement>(null);
+  useEffect(()=>{
+    let disposed=false;
+    // A cached image can finish before React attaches its load listener.
+    queueMicrotask(()=>{const image=imageRef.current;if(!disposed&&image?.complete&&image.naturalWidth>0){setLoaded(true);onSize?.({width:image.naturalWidth,height:image.naturalHeight});}});
+    return()=>{disposed=true;};
+  },[signedUrl,onSize]);
 
   return (
     <div className="relative inline-block">
@@ -65,11 +75,12 @@ function RasterImage({
           (24-hour TTL) and don't fit next/image's loader-cached pipeline. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={imageRef}
         data-testid="image-renderer"
         data-format={format}
         src={signedUrl}
         alt={alt}
-        onLoad={() => setLoaded(true)}
+        onLoad={event => {setLoaded(true);onSize?.({width:event.currentTarget.naturalWidth,height:event.currentTarget.naturalHeight});}}
         className={`max-w-full bg-white shadow-lg ${
           loaded ? "" : "absolute inset-0 opacity-0"
         }`}

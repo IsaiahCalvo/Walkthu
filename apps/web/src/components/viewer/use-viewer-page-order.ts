@@ -8,7 +8,9 @@ import {
   setPageHistoryPending,
 } from "./page-history-bridge";
 import { savePageOrderAction } from "@/app/actions/page-order-actions";
-import type { PageOrderReference } from "@/lib/page-order";
+import { copyPageOrderAction } from "@/app/actions/page-copy-actions";
+import { refreshCopiedPageContent } from "./refresh-copied-page-content";
+import type { PageOrderReference, PageCopyReference } from "@/lib/page-order";
 
 const EMPTY_ORDER: PageOrderReference[] = [];
 
@@ -79,7 +81,12 @@ export function useViewerPageOrder({
   ]);
 
   const saveOrder = useCallback(
-    async (order: PageOrderReference[], recordHistory = true) => {
+    async (
+      order: PageOrderReference[],
+      recordHistory = true,
+      copies: PageCopyReference[] = [],
+      prepareCopy?: () => Promise<boolean>,
+    ) => {
       const previous = stateRef.current;
       if (
         !canEdit ||
@@ -107,11 +114,30 @@ export function useViewerPageOrder({
       stateRef.current = optimistic;
       setState(optimistic);
       try {
-        const result = await savePageOrderAction({
+        if (copies.length && prepareCopy && !(await prepareCopy())) {
+          const next = {
+            ...previous,
+            pending: false,
+            error:
+              "Your latest notes could not save. Try again before copying the page.",
+          };
+          stateRef.current = next;
+          setState(next);
+          return false;
+        }
+        const request = {
           walkthroughId,
           expectedRevision: previous.revision,
           order,
-        });
+        };
+        const result = copies.length
+          ? await copyPageOrderAction({ ...request, copies })
+          : await savePageOrderAction(request);
+        if (generation.current !== requestGeneration) return false;
+        const contentLoaded =
+          result.ok && copies.length
+            ? await refreshCopiedPageContent(walkthroughId)
+            : true;
         if (generation.current !== requestGeneration) return false;
         if (result.ok || "conflict" in result) {
           const next = {
@@ -119,7 +145,11 @@ export function useViewerPageOrder({
             order: result.order,
             revision: result.revision,
             pending: false,
-            error: result.ok ? null : result.reason,
+            error: result.ok
+              ? contentLoaded
+                ? null
+                : "Pages copied. Reload to load their notes and files."
+              : result.reason,
           };
           stateRef.current = next;
           setState(next);
@@ -161,7 +191,22 @@ export function useViewerPageOrder({
 
   useEffect(
     () =>
-      registerPageHistory(walkthroughId, (order) => saveOrder(order, false)),
+      registerPageHistory(walkthroughId, (order, expected) => {
+        if (
+          expected &&
+          JSON.stringify(expected) !== JSON.stringify(stateRef.current.order)
+        ) {
+          const next = {
+            ...stateRef.current,
+            error:
+              "Pages changed in another session. Reload before using undo or redo.",
+          };
+          stateRef.current = next;
+          setState(next);
+          return Promise.resolve(false);
+        }
+        return saveOrder(order, false);
+      }),
     [walkthroughId, saveOrder],
   );
 
@@ -169,6 +214,12 @@ export function useViewerPageOrder({
     order: state.walkthroughId === walkthroughId ? state.order : initialOrder,
     pending: state.pending,
     error: state.error,
+    revision: state.revision,
+    reportError: (error: string) => {
+      const next = { ...stateRef.current, error };
+      stateRef.current = next;
+      setState(next);
+    },
     saveOrder,
   };
 }

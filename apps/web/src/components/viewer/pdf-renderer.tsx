@@ -482,6 +482,7 @@ function PdfRendererSession({
     isActive,
     pages,
     refreshVisiblePages,
+    pagePositions,
     releasePreparedWindowIfVisible,
     viewportRef,
   ]);

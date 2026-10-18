@@ -1,4 +1,5 @@
 "use client";
+import {pageViewFromElement,pageViewSize,type PageViewTransform} from "@/lib/page-view-transform";
 import {
   memo,
   useEffect,
@@ -78,6 +79,8 @@ type MarqueeDragState = {
   endX: number;
   endY: number;
   pointerId: number | null;
+  screenStartX: number;
+  screenEndX: number;
   input: "pointer" | "mouse";
   active: boolean;
   selectionMode: MarqueeSelectionMode;
@@ -151,14 +154,16 @@ function geometryScale({
   overlayRect,
   localWidth,
   localHeight,
+  view,
 }: {
   overlayRect: DOMRect;
   localWidth: number;
   localHeight: number;
+  view?:PageViewTransform;
 }) {
   return {
-    x: overlayRect.width > 0 && localWidth > 0 ? overlayRect.width / localWidth : 1,
-    y: overlayRect.height > 0 && localHeight > 0 ? overlayRect.height / localHeight : 1,
+    x: overlayRect.width > 0 && localWidth > 0 ? overlayRect.width / pageViewSize(localWidth,localHeight,view).width : 1,
+    y: overlayRect.height > 0 && localHeight > 0 ? overlayRect.height / pageViewSize(localWidth,localHeight,view).height : 1,
   };
 }
 
@@ -167,11 +172,13 @@ function importedAnnotationGeometriesFromElement({
   overlayRect,
   localWidth,
   localHeight,
+  view,
 }: {
   annotationEl: HTMLElement | SVGElement;
   overlayRect: DOMRect;
   localWidth: number;
   localHeight: number;
+  view?:PageViewTransform;
 }): MarqueeGeometry[] {
   const rawPaths = annotationEl.dataset.pdfImportedAnnotationPoints;
   if (!rawPaths) return [];
@@ -187,13 +194,14 @@ function importedAnnotationGeometriesFromElement({
     overlayRect,
     localWidth,
     localHeight,
+    view,
   });
   const localBoxWidth = Math.max(0, localBounds.right - localBounds.left);
   const localBoxHeight = Math.max(0, localBounds.bottom - localBounds.top);
   if (localBoxWidth <= 0 || localBoxHeight <= 0) return [];
 
   const strokeWidth = Number(annotationEl.dataset.pdfImportedAnnotationStrokeWidth);
-  const scale = geometryScale({ overlayRect, localWidth, localHeight });
+  const scale = geometryScale({ overlayRect, localWidth, localHeight,view });
   const averageScale = (scale.x + scale.y) / 2 || 1;
   const localStrokeWidth = Number.isFinite(strokeWidth)
     ? Math.max(strokeWidth, 8) / averageScale
@@ -376,6 +384,7 @@ function PinOverlayComponent({
     const overlayRect = overlay.getBoundingClientRect();
     const localWidth = overlay.offsetWidth;
     const localHeight = overlay.offsetHeight;
+    const view=pageViewFromElement(overlay.parentElement??overlay);
     return nodes.map((node) => {
       const pinEl = overlay.querySelector<HTMLElement>(
         `[data-pin-id="${CSS.escape(node.id)}"]`,
@@ -394,6 +403,7 @@ function PinOverlayComponent({
             overlayRect,
             localWidth,
             localHeight,
+          view,
           }),
         };
       }
@@ -419,6 +429,7 @@ function PinOverlayComponent({
     const overlayRect = overlay.getBoundingClientRect();
     const localWidth = overlay.offsetWidth;
     const localHeight = overlay.offsetHeight;
+    const view=pageViewFromElement(overlay.parentElement??overlay);
     return Array.from(pageWrapper.querySelectorAll<SVGGraphicsElement>("[data-annotation-id]"))
       .map((annotationEl) => {
         const id = annotationEl.dataset.annotationId;
@@ -442,6 +453,7 @@ function PinOverlayComponent({
             overlayRect,
             localWidth,
             localHeight,
+          view,
           }),
         } satisfies MarqueeSelectable;
       })
@@ -454,6 +466,7 @@ function PinOverlayComponent({
     const overlayRect = overlay.getBoundingClientRect();
     const localWidth = overlay.offsetWidth;
     const localHeight = overlay.offsetHeight;
+    const view=pageViewFromElement(overlay.parentElement??overlay);
     const items: MarqueeSelectable[] = [];
     for (const annotationEl of Array.from(
       pageWrapper.querySelectorAll<HTMLElement | SVGElement>(
@@ -469,6 +482,7 @@ function PinOverlayComponent({
         overlayRect,
         localWidth,
         localHeight,
+      view,
       });
       if (geometries.length > 0) {
         for (const geometry of geometries) {
@@ -489,6 +503,7 @@ function PinOverlayComponent({
           overlayRect,
           localWidth,
           localHeight,
+        view,
         }),
       });
     }
@@ -510,6 +525,7 @@ function PinOverlayComponent({
       overlayRect: overlay.getBoundingClientRect(),
       localWidth: overlay.offsetWidth,
       localHeight: overlay.offsetHeight,
+      view:pageViewFromElement(overlay.parentElement??overlay),
     });
     return resolvePointHit({
       point,
@@ -589,7 +605,7 @@ function PinOverlayComponent({
 
   function commitMarqueeSelection(overlay: HTMLElement, drag: MarqueeDragState) {
     const marqueeRect = getMarqueeRect(drag);
-    const direction = getMarqueeDirection(drag);
+    const direction = getMarqueeDirection({startX:drag.screenStartX,endX:drag.screenEndX});
     const pinIds = resolveMarqueeHits({
       marqueeRect,
       direction,
@@ -653,9 +669,11 @@ function PinOverlayComponent({
       overlayRect: overlay.getBoundingClientRect(),
       localWidth: overlay.offsetWidth,
       localHeight: overlay.offsetHeight,
+      view:pageViewFromElement(overlay.parentElement??overlay),
     });
     marqueeDragRef.current = {
       startX: start.x,
+      screenStartX:clientX,screenEndX:clientX,
       startY: start.y,
       endX: start.x,
       endY: start.y,
@@ -683,9 +701,11 @@ function PinOverlayComponent({
       overlayRect: overlay.getBoundingClientRect(),
       localWidth: overlay.offsetWidth,
       localHeight: overlay.offsetHeight,
+      view:pageViewFromElement(overlay.parentElement??overlay),
     });
     const next = {
       ...drag,
+      screenEndX:clientX,
       endX: Math.max(0, Math.min(overlay.offsetWidth, end.x)),
       endY: Math.max(0, Math.min(overlay.offsetHeight, end.y)),
       active:
@@ -697,7 +717,7 @@ function PinOverlayComponent({
     if (next.active) {
       setMarquee({
         rect: getMarqueeRect(next),
-        direction: getMarqueeDirection(next),
+        direction: getMarqueeDirection({startX:next.screenStartX,endX:next.screenEndX}),
       });
     }
   }

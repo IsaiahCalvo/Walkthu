@@ -45,9 +45,9 @@ describe("StrokeLayer annotation loading", () => {
       const first={floorId:"f",assetId:"a",pageIndex:0},second={...first,pageIndex:1};
       act(()=>publishPageHistory({walkthroughId:"walkthrough-1",before:[first,second],after:[second,first]}));
       act(()=>requestAnnotationHistory("walkthrough-1","undo"));
-      await waitFor(()=>expect(replay).toHaveBeenLastCalledWith([first,second]));
+      await waitFor(()=>expect(replay).toHaveBeenLastCalledWith([first,second],[second,first]));
       act(()=>requestAnnotationHistory("walkthrough-1","redo"));
-      await waitFor(()=>expect(replay).toHaveBeenLastCalledWith([second,first]));
+      await waitFor(()=>expect(replay).toHaveBeenLastCalledWith([second,first],[first,second]));
       expect(replay).toHaveBeenCalledTimes(2);
     } finally {unregister();}
   });

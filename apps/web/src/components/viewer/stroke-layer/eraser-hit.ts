@@ -1,6 +1,7 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { canonicalGeometry } from "./geometry-eraser";
 import type { StrokePoint } from "./stroke-path";
+import {clientPointInSvg} from "../selection/stroke-transform-interaction";
 
 type Point = { x: number; y: number };
 function distanceToSegment(p: Point, a: Point, b: Point): number {
@@ -46,15 +47,14 @@ export function eraserTouchesStroke(stroke: AnnotationStroke, points: StrokePoin
 export function nodesTouchedByEraser(svg: SVGSVGElement, points: StrokePoint[], radius: number): string[] {
   const page = svg.getBoundingClientRect();
   if (!page.width || !page.height) return [];
-  const screenRadius = radius * page.width / (svg.clientWidth || page.width);
+  const width=svg.clientWidth||page.width,height=svg.clientHeight||page.height;
   const unit = (value: number) => Math.max(0, Math.min(1, value));
   return Array.from(svg.parentElement?.querySelectorAll<HTMLElement>('[data-pin-id][role="button"]') ?? []).flatMap(node => {
     const box = node.getBoundingClientRect();
     if (!box.width || !box.height) return [];
-    const left = unit((box.left - page.left) / page.width), right = unit((box.right - page.left) / page.width);
-    const top = unit((box.top - page.top) / page.height), bottom = unit((box.bottom - page.top) / page.height);
-    const corners = [{ xPct: left, yPct: top }, { xPct: right, yPct: top }, { xPct: right, yPct: bottom }, { xPct: left, yPct: bottom }, { xPct: left, yPct: top }];
-    const hit = eraserTouchesStroke({ points: corners, color: "#000000", widthPx: 1, opacity: 1, text: { kind: "text", value: "Node", fontSizePx: 12 } }, points, screenRadius, page.width, page.height);
+    const corners=[{x:box.left,y:box.top},{x:box.right,y:box.top},{x:box.right,y:box.bottom},{x:box.left,y:box.bottom},{x:box.left,y:box.top}].map(point=>{const local=clientPointInSvg(svg,point.x,point.y);return local?{xPct:unit(local.x/width),yPct:unit(local.y/height)}:null;});
+    if(corners.some(point=>point===null))return [];
+    const hit = eraserTouchesStroke({ points: corners as StrokePoint[], color: "#000000", widthPx: 1, opacity: 1, text: { kind: "text", value: "Node", fontSizePx: 12 } }, points, radius, width, height);
     return hit && node.dataset.pinId ? [node.dataset.pinId] : [];
   });
 }

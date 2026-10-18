@@ -377,6 +377,11 @@ export function useWalkthroughViewerRegistry({
         applyNodeTypePatchToRegistry(previous, event.detail),
       );
     }
+    const removeContentRefreshed=addWalkthroughEventListener("walkthrough.content.refreshed",({detail})=>{
+      if(!detail||detail.detailLevel!=="full"||!detail.nodeContentAuditComplete)return;
+      setViewerRegistry(previous=>{if(!previous.has(detail.id))return previous;const next=new Map(previous);next.set(detail.id,detail);viewerRegistryRef.current=next;return next;});
+      clearLoadFailure(detail.id,"full");
+    });
 
     const removePayload = addWalkthroughEventListener(
       "walkthrough.payload",
@@ -390,6 +395,7 @@ export function useWalkthroughViewerRegistry({
       onPayload(createWalkthroughEvent("walkthrough.payload", details));
     }
     return () => {
+      removeContentRefreshed();
       removePayload();
       removeNodeType();
     };

@@ -80,8 +80,8 @@ describe("useGlobalWorkspaceNotes", () => {
     });
   });
 
-  afterEach(() => {
-    cleanup();
+  afterEach(async () => {
+    await act(async()=>cleanup());
     vi.clearAllMocks();
     vi.useRealTimers();
     window.localStorage.clear();

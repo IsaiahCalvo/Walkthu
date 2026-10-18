@@ -10,6 +10,9 @@ import {
 import type { SavePageOrderResult } from "@/app/actions/page-order-actions";
 
 const save = vi.hoisted(() => vi.fn());
+const {copy,refresh}=vi.hoisted(()=>({copy:vi.fn(),refresh:vi.fn()}));
+vi.mock("@/app/actions/page-copy-actions",()=>({copyPageOrderAction:copy}));
+vi.mock("./refresh-copied-page-content",()=>({refreshCopiedPageContent:refresh}));
 vi.mock("@/app/actions/page-order-actions", () => ({
   savePageOrderAction: save,
 }));
@@ -24,6 +27,19 @@ afterEach(() => {
 });
 
 describe("viewer page order persistence", () => {
+  it("waits for the latest notes and refreshed copy content before releasing the shared gate",async()=>{
+    const record=vi.fn(),unregister=onPageHistory(record);let saveNotes!:(ok:boolean)=>void,loadContent!:(ok:boolean)=>void;
+    const copied=[page(0),{...page(1000001),sourcePageIndex:0}],copies=[{floorId:"floor",sourcePageIndex:0,pageIndex:1000001}];
+    copy.mockResolvedValue({ok:true,order:copied,revision:1});refresh.mockImplementation(()=>new Promise(resolve=>{loadContent=resolve;}));
+    const {result}=renderHook(()=>useViewerPageOrder({walkthroughId:"copy",initialOrder:[page(0)],canEdit:true}));
+    let pending!:Promise<boolean>;act(()=>{pending=result.current.saveOrder(copied,true,copies,()=>new Promise(resolve=>{saveNotes=resolve;}));});expect(result.current.pending).toBe(true);expect(copy).not.toHaveBeenCalled();expect(await result.current.saveOrder([])).toBe(false);
+    await act(async()=>{saveNotes(true);await Promise.resolve();await Promise.resolve();});expect(copy).toHaveBeenCalledTimes(1);expect(result.current.pending).toBe(true);expect(record).not.toHaveBeenCalled();
+    await act(async()=>{loadContent(true);await pending;});expect(result.current.pending).toBe(false);expect(record).toHaveBeenCalledTimes(1);unregister();
+  });
+  it("refuses to undo over page changes loaded from another session",async()=>{
+    const before=[page(0),page(1)],after=[page(1),page(0)];const {result}=renderHook(()=>useViewerPageOrder({walkthroughId:"remote",initialOrder:before,canEdit:true}));
+    await act(async()=>{expect(await replayPageHistory("remote",before,after)).toBe(false);});expect(save).not.toHaveBeenCalled();expect(result.current.error).toContain("another session");
+  });
   it("optimistically reorders, serializes saves and uses the acknowledged revision", async () => {
     let resolve!: (result: SavePageOrderResult) => void;
     save.mockImplementationOnce(

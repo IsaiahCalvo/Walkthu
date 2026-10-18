@@ -26,7 +26,7 @@ type Change = {
 const controllers = new Map<
   string,
   {
-    replay: (order: PageOrderReference[]) => Promise<boolean>;
+    replay: (order: PageOrderReference[],expected?:PageOrderReference[]) => Promise<boolean>;
     pending: boolean;
   }
 >();
@@ -34,7 +34,7 @@ const changes = new Set<(change: Change) => void>();
 const pendingListeners = new Set<() => void>();
 export function registerPageHistory(
   walkthroughId: string,
-  replay: (order: PageOrderReference[]) => Promise<boolean>,
+  replay: (order: PageOrderReference[],expected?:PageOrderReference[]) => Promise<boolean>,
 ) {
   const controller = { replay, pending: false };
   controllers.set(walkthroughId, controller);
@@ -65,9 +65,10 @@ export function setPageHistoryPending(walkthroughId: string, pending: boolean) {
 export async function replayPageHistory(
   walkthroughId: string,
   order: PageOrderReference[],
+  expected?:PageOrderReference[],
 ) {
   const controller = controllers.get(walkthroughId);
-  return controller && !controller.pending ? controller.replay(order) : false;
+  return controller && !controller.pending ? controller.replay(order,expected) : false;
 }
 export function usePageHistoryPending(walkthroughId: string) {
   const subscribe = useCallback((fn: () => void) => {

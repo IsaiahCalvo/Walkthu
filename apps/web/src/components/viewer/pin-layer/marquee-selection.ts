@@ -1,3 +1,4 @@
+import {inversePageViewPoint,type PageViewTransform} from "@/lib/page-view-transform";
 export type MarqueeDirection = "window" | "crossing";
 
 export type MarqueePoint = {
@@ -61,13 +62,16 @@ export function screenPointToLocalPoint({
   overlayRect,
   localWidth,
   localHeight,
+  view,
 }: {
   clientX: number;
   clientY: number;
   overlayRect: ScreenRect;
   localWidth: number;
   localHeight: number;
+  view?:PageViewTransform;
 }) {
+  if(view){const local=inversePageViewPoint({x:(clientX-overlayRect.left)/overlayRect.width,y:(clientY-overlayRect.top)/overlayRect.height},view);return {x:local.x*localWidth,y:local.y*localHeight};}
   const scale = localScale({ overlayRect, localWidth, localHeight });
   return {
     x: (clientX - overlayRect.left) / scale.x,
@@ -80,12 +84,15 @@ export function screenBoundsToLocalBounds({
   overlayRect,
   localWidth,
   localHeight,
+  view,
 }: {
   bounds: MarqueeSelectable["bounds"];
   overlayRect: ScreenRect;
   localWidth: number;
   localHeight: number;
+  view?:PageViewTransform;
 }): MarqueeSelectable["bounds"] {
+  if(view){const points=[{clientX:bounds.left,clientY:bounds.top},{clientX:bounds.right,clientY:bounds.top},{clientX:bounds.right,clientY:bounds.bottom},{clientX:bounds.left,clientY:bounds.bottom}].map(point=>screenPointToLocalPoint({...point,overlayRect,localWidth,localHeight,view}));return {left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),top:Math.min(...points.map(p=>p.y)),bottom:Math.max(...points.map(p=>p.y))};}
   const scale = localScale({ overlayRect, localWidth, localHeight });
   return {
     left: (bounds.left - overlayRect.left) / scale.x,

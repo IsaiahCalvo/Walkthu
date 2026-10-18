@@ -93,6 +93,7 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.preferences.updated": { preferences: UserPreferences };
   "walkthrough.tab.activated": WalkthroughTabActivatedPayload;
   "walkthrough.payload": WalkthroughDetails;
+  "walkthrough.content.refreshed":WalkthroughDetails;
   "walkthrough.node.placed": WalkthroughNodeStatDeltaPayload;
   "walkthrough.node.created": WalkthroughNodeStatDeltaPayload & {
     counted?: boolean;

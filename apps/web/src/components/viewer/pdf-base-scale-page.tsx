@@ -3,6 +3,7 @@
 import { useCallback, useEffect, memo, useRef, useState } from "react";
 import { Page } from "react-pdf";
 import { usePageOrderDisplay } from "./page-order-display";
+import {PageViewFrame} from "./page-view-frame";
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
 import {
@@ -84,6 +85,8 @@ export function PageShimmer({
 
 type BaseScalePageProps = {
   pageIndex: number;
+  sourcePageIndex?: number;
+  blank?: boolean;
   userScale: number;
   baseScale: number;
   shouldRender: boolean;
@@ -103,9 +106,11 @@ type BaseScalePageProps = {
 // the inner shell owns the cheap raster box and scales it into that page box.
 function BaseScalePage({
   pageIndex,
+  sourcePageIndex=pageIndex,
+  blank=false,
   userScale,
   baseScale,
-  shouldRender,
+  shouldRender:requestedRender,
   floorId,
   assetId,
   activeTool,
@@ -130,6 +135,8 @@ function BaseScalePage({
   const pdfPageRef = useRef<PdfPageWithAnnotations | null>(null);
   const pageShellRef = useRef<HTMLDivElement | null>(null);
   const [isPageNearViewport, setIsPageNearViewport] = useState(false);
+  const virtual=sourcePageIndex!==pageIndex;
+  const shouldRender=virtual?isPageNearViewport:requestedRender;
   const [hasBaseCanvasRendered, setHasBaseCanvasRendered] = useState(false);
   const [pageRotation, setPageRotation] = useState<PageRotation>(0);
 
@@ -139,7 +146,7 @@ function BaseScalePage({
   const renderStartedAtRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!shouldRender) return;
+    if (!requestedRender && !virtual) return;
     const node = pageShellRef.current;
     if (!node) return;
     const root = node.closest('[data-testid="viewer-viewport"]') as
@@ -153,7 +160,7 @@ function BaseScalePage({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [shouldRender]);
+  }, [requestedRender,virtual]);
 
   // Keep HiDPI at normal zoom, then drop DPR at high zoom so generated PDF
   // bitmaps stay below browser canvas limits.
@@ -375,8 +382,13 @@ function BaseScalePage({
   ]);
 
   return (
-    <div
+    <PageViewFrame
       ref={pageShellRef}
+      pageKey={pageKey}
+      assetId={assetId}
+      width={outerWidth}
+      height={outerHeight}
+      frameTransform={pageColumnAlignment.transform}
       id={`pdf-page-${pageIndex}`}
       data-page-index={pageIndex}
       data-user-scale={roundMetric(userScale)}
@@ -387,16 +399,6 @@ function BaseScalePage({
       data-pdf-asset-id={assetId}
       data-pdf-page-inline-offset={pagePositions ? 0 : pageColumnAlignment.inlineOffset}
       className="relative bg-white shadow-lg"
-      style={{
-        width: outerWidth,
-        height: outerHeight,
-        position: "relative",
-        overflow: "hidden",
-        order: pagePositions?.get(pageKey),
-        display: pagePositions && !pagePositions.has(pageKey) ? "none" : undefined,
-        transform: pagePositions ? undefined : pageColumnAlignment.transform,
-        transformOrigin: "top left",
-      }}
     >
       <div
         style={{
@@ -411,9 +413,9 @@ function BaseScalePage({
           willChange: "transform",
         }}
       >
-        {shouldRender ? (
+        {blank ? <div style={{width:renderWidth,height:renderHeight,background:"white"}}/> : shouldRender ? (
           <Page
-            pageNumber={pageIndex + 1}
+            pageNumber={sourcePageIndex + 1}
             scale={cheapPageRasterScale * PDF_DPI_FACTOR}
             renderMode="none"
             renderTextLayer={false}
@@ -454,7 +456,7 @@ function BaseScalePage({
                   height: p.originalHeight,
                 },
               );
-              onPageLoadSuccess?.(pageIndex, nextNaturalSize);
+              if(!virtual)onPageLoadSuccess?.(pageIndex, nextNaturalSize);
             }}
           >
             {({ page }) => (
@@ -485,7 +487,7 @@ function BaseScalePage({
         searchResults={searchResults}
         activeSearchResultId={activeSearchResultId}
         isPageNearViewport={isPageNearViewport}
-        importedAnnotationOverlayEnabled={ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY}
+        importedAnnotationOverlayEnabled={!blank&&ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY}
         pdfAnnotations={pdfAnnotations}
         annotationAppearances={annotationAppearances}
         unsupportedAppearanceIds={unsupportedAppearanceIds}
@@ -497,7 +499,7 @@ function BaseScalePage({
         highFidelityTiles={highFidelityTiles}
         fullPageRasterScale={settledRasterScale}
       />
-    </div>
+    </PageViewFrame>
   );
 }
 

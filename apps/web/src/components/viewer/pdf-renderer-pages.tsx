@@ -5,6 +5,8 @@ import {
 } from "./pdf-base-scale-page";
 import type { PdfPageSize } from "./pdf-base-scale-model";
 import type { ToolId } from "./viewer-toolbar";
+import {usePageOrderForExport} from "./page-order-display";
+import {materializePageReferences} from "@/lib/page-order";
 
 const EMPTY_SEARCH_RESULTS: RailSearchResult[] = [];
 
@@ -41,16 +43,20 @@ export function PdfRendererPages({
   onPageLoadSuccess?: (pageIndex: number, naturalSize: PdfPageSize) => void;
   onPageRenderSuccess?: (pageIndex: number) => void;
 }) {
+  const {order}=usePageOrderForExport();
   if (!pages) return null;
 
   // Every wrapper stays mounted so rail/search jumps and active-page
   // observation always have a stable DOM target. `shouldRender` still limits
   // expensive React-PDF raster work to page one, then the visible window.
-  return Array.from({ length: pages }, (_, pageIndex) => {
+  const references=materializePageReferences(Array.from({length:pages},(_,pageIndex)=>({floorId,assetId,pageIndex,sourcePageIndex:pageIndex,blank:undefined as true|undefined})),order);
+  return references.map(({pageIndex,sourcePageIndex,blank}) => {
     return (
       <MemoBaseScalePage
         key={`${documentKey}:${pageIndex}`}
         pageIndex={pageIndex}
+        sourcePageIndex={sourcePageIndex}
+        blank={blank}
         userScale={scale}
         baseScale={pageBaseScales[pageIndex] ?? INITIAL_BASE_SCALE}
         shouldRender={renderedPageIndices.has(pageIndex)}
@@ -61,7 +67,7 @@ export function PdfRendererPages({
           searchResultsByPage?.[`${floorId}:${pageIndex}`] ?? EMPTY_SEARCH_RESULTS
         }
         activeSearchResultId={activeSearchResultId ?? null}
-        layoutSize={pageSizes?.[pageIndex] ?? defaultPageSize ?? null}
+        layoutSize={pageSizes?.[sourcePageIndex??pageIndex] ?? defaultPageSize ?? null}
         documentColumnWidth={documentColumnWidth}
         onPageLoadSuccess={onPageLoadSuccess}
         onPageRenderSuccess={onPageRenderSuccess}

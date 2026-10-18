@@ -33,6 +33,7 @@ export function useActivePageObserver({
   floors,
   viewportRef,
   zoomLayerRef,
+  pageOrder,
 }: {
   initialActivePageKey: string | null;
   isEmpty: boolean;
@@ -40,6 +41,7 @@ export function useActivePageObserver({
   floors: FloorRecord[];
   viewportRef: RefObject<HTMLElement | null>;
   zoomLayerRef: RefObject<HTMLElement | null>;
+  pageOrder?:readonly unknown[];
 }) {
   const [activePageKey, setActivePageKey] = useState<string | null>(
     () => initialActivePageKey,
@@ -83,7 +85,7 @@ export function useActivePageObserver({
     const nodes = layer.querySelectorAll<HTMLElement>("[data-page-key]");
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, [floors, isEmpty, pdfPageCounts, viewportRef, zoomLayerRef]);
+  }, [floors, isEmpty, pdfPageCounts, viewportRef, zoomLayerRef,pageOrder]);
 
   return { activePageKey, setActivePageKey };
 }

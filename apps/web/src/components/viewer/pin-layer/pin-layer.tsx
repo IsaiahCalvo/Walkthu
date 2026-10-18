@@ -9,6 +9,8 @@ import { GlobalWorkspacePanel } from "./global-workspace-panel";
 import { AudioAttachModal } from "./audio-attach-modal";
 import { usePinReducer } from "./pin-state";
 import { PortalToPageWrapper } from "./page-wrapper-portal";
+import {usePageOrderDisplay,usePageOrderForExport} from "../page-order-display";
+import {materializePageReferences} from "@/lib/page-order";
 import {
   bucketPinLayerNodesByPage,
   buildPinLayerPages,
@@ -159,7 +161,9 @@ export function PinLayer({
   }, [activeTool, dispatch]);
 
   // Enumerate all (floorId, pageIndex) pairs we need an overlay for.
-  const pages = useMemo(() => buildPinLayerPages(floors, pageCount), [floors, pageCount]);
+  const {order:pageLayout}=usePageOrderForExport();
+  const visiblePagePositions=usePageOrderDisplay();
+  const pages = useMemo(() => materializePageReferences(buildPinLayerPages(floors, pageCount),pageLayout.filter(page=>floors.some(floor=>floor.id===page.floorId&&floor.active_asset_id===page.assetId))), [floors, pageCount,pageLayout]);
 
   // Merge server-fetched nodes with client-side optimistic adds (newly-placed
   // pins). Server wins on duplicate id — when revalidatePath does eventually
@@ -173,8 +177,8 @@ export function PinLayer({
         optimisticNodes: state.optimisticNodes,
         optimisticTitles: state.optimisticTitles,
         deletedNodeIds: state.deletedNodeIds,
-      }),
-    [nodes, state.optimisticNodes, state.optimisticTitles, state.deletedNodeIds],
+      }).filter(node=>visiblePagePositions?visiblePagePositions.has(`${node.floor_id}:${node.pageIndex}`):node.pageIndex<=1_000_000),
+    [nodes, state.optimisticNodes, state.optimisticTitles, state.deletedNodeIds,visiblePagePositions],
   );
 
   // Build a nodeId → NodeRecord lookup for popup rendering.

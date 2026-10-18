@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
+import { MarqueeViewerFixture } from "./viewer-fixture";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 
 const floorSvg = `
@@ -125,7 +125,7 @@ function buildFixture(id: string, pdf: boolean): WalkthroughDetails {
     nodeMedia: {},
     nodeAudio: {},
     globalMedia: [],
-    nodeNotes: {},
+    nodeNotes: {"node-window":{id:"dev-node-note",node_id:"node-window",floor_id:"floor-1",walkthrough_id:id,input_kind:"typed",updated_at:"2026-06-04T00:00:00.000Z",text:JSON.stringify({type:"doc",content:[{type:"paragraph",content:[{type:"text",text:"Source node note"}]}]})}},
     walkthroughNotes: { id: "dev-notes", node_id: null, floor_id: null, walkthrough_id: id, input_kind: "typed", updated_at: "2026-06-04T00:00:00.000Z", text: JSON.stringify({ type: "doc", content: [
       { type: "paragraph", content: [{ type: "text", text: "Annotation parity notes" }] },
       { type: "drawingCanvas", attrs: { width: 480, height: 240, dataUrl: null } },
@@ -149,7 +149,7 @@ export default async function MarqueeSelectionDevPage({
 
   const query = await searchParams;
   return (
-    <WalkthroughViewer
+    <MarqueeViewerFixture
       initialData={buildFixture(safeRunId(query.run), query.pdf === "1")}
       mode={query.edit === "1" ? "edit" : "readonly"}
     />

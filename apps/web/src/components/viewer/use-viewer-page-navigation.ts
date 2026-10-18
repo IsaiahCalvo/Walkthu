@@ -1,4 +1,5 @@
 import type { PageOrderReference } from "@/lib/page-order";
+import {pageViewFromElement,pageViewPoint,pageViewSize} from "@/lib/page-view-transform";
 import {
   useCallback,
   useEffect,
@@ -154,6 +155,7 @@ export function useViewerPageNavigation({
     return documents;
   }, [floors]);
   const { activePageKey, setActivePageKey } = useActivePageObserver({
+    pageOrder,
     initialActivePageKey,
     isEmpty,
     pdfPageCounts,
@@ -228,6 +230,7 @@ export function useViewerPageNavigation({
       request: { controller: AbortController; floorSignature: string },
     ) => {
       const targetFloorIndex = floors.findIndex((floor) => floor.id === floorId);
+      const sourcePageIndex=pageOrder?.find(page=>page.floorId===floorId&&page.pageIndex===pageIndex)?.sourcePageIndex??pageIndex;
       if (targetFloorIndex < 0) return null;
 
       const requirements: Array<
@@ -238,17 +241,20 @@ export function useViewerPageNavigation({
             lastPageIndex: number;
           }
       > = [];
-      for (let index = 0; index <= targetFloorIndex; index += 1) {
+      const ordered=Boolean(pageOrder?.length);
+      // Display order can put any source page ahead of the destination.
+      // Complete its geometry before calculating the destination's offset.
+      for (let index = 0; index < (ordered?floors.length:targetFloorIndex+1); index += 1) {
         const candidateFloorId = floors[index]?.id;
         const document = candidateFloorId
           ? activePdfDocuments.get(candidateFloorId)
           : undefined;
         if (!document) continue;
-        if (index === targetFloorIndex) {
+        if (!ordered&&index === targetFloorIndex) {
           requirements.push({
             document,
             kind: "page",
-            lastPageIndex: pageIndex,
+            lastPageIndex: sourcePageIndex,
           });
           continue;
         }
@@ -303,6 +309,7 @@ export function useViewerPageNavigation({
       floors,
       preparePdfFloor,
       preparePdfPage,
+      pageOrder,
     ],
   );
 
@@ -348,7 +355,7 @@ export function useViewerPageNavigation({
       setTransform((prev) => {
         const next = transformForPageJump({
           offset,
-          targetWidth: target.offsetWidth,
+          targetWidth: target.closest<HTMLElement>("[data-page-frame]")?.offsetWidth??target.offsetWidth,
           viewportWidth: viewport.clientWidth,
           viewportHeight: viewport.clientHeight,
           layerWidth: layerSize.w,
@@ -423,9 +430,10 @@ export function useViewerPageNavigation({
       const layerSize = getNavigationLayerSize(layer, layerNaturalRef.current);
       layerNaturalRef.current = layerSize;
 
+      const view=pageViewFromElement(target),size=pageViewSize(target.offsetWidth,target.offsetHeight,view),center=pageViewPoint({x:result.bounds.centerX/target.offsetWidth,y:result.bounds.centerY/target.offsetHeight},view);
       const next = transformForSearchResult({
         offset: getElementOffsetWithinLayer(target, layer),
-        bounds: result.bounds,
+        bounds: {centerX:center.x*size.width,centerY:center.y*size.height},
         viewportWidth: viewport.clientWidth,
         viewportHeight: viewport.clientHeight,
         layerWidth: layerSize.w,

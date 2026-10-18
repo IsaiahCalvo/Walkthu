@@ -458,12 +458,12 @@ export async function loadPageTextData(
   pdfCache: Map<string, Promise<PdfDocumentLike>>,
   pageCache: Map<string, Promise<PageTextData | null>>,
 ) {
-  if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
+  if (entry.assetFormat !== "pdf" || !entry.signedUrl || entry.blank) return null;
   let promise = pageCache.get(entry.key);
   if (!promise) {
     promise = (async () => {
       const doc = await loadPdfDocument(entry.signedUrl!, pdfCache);
-      const page = await doc.getPage(entry.pageIndex + 1);
+      const page = await doc.getPage((entry.sourcePageIndex??entry.pageIndex) + 1);
       const textContent = await page.getTextContent();
       const viewport = page.getViewport({ scale: PDF_DPI_FACTOR });
       const items = (textContent.items ?? [])
@@ -498,7 +498,7 @@ export async function renderPdfThumbnail(
 ) {
   if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
   const doc = await loadPdfDocument(entry.signedUrl, pdfCache);
-  const page = await doc.getPage(entry.pageIndex + 1);
+  const page = await doc.getPage((entry.sourcePageIndex??entry.pageIndex) + 1);
   const viewport = page.getViewport({ scale: THUMBNAIL_SCALE });
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d", { alpha: false });
@@ -511,7 +511,7 @@ export async function renderPdfThumbnail(
   context.fillStyle = "#fff";
   context.fillRect(0, 0, viewport.width, viewport.height);
 
-  await page.render({
+  if(!entry.blank)await page.render({
     canvasContext: context,
     viewport,
     background: "rgb(255, 255, 255)",

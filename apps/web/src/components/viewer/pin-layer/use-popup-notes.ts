@@ -1,16 +1,15 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
 import { upsertNodeNotesAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { clearDraft, draftKey, readDraft, writeDraft } from "./pin-draft-persistence";
-import { enqueueNoteSave } from "./note-save-queue";
+import {
+  clearDraft,
+  draftKey,
+  readDraft,
+  writeDraft,
+} from "./pin-draft-persistence";
+import { deferNoteSave, flushDeferredNoteSave } from "./note-save-queue";
 import type { PinLayerAction } from "./pin-state";
 import { isNotesEmpty } from "./smart-delete-behavior";
 
@@ -36,7 +35,8 @@ export function usePopupNotes({
   dispatch,
 }: UsePopupNotesArgs) {
   const notesKey = draftKey.node(walkthroughId, nodeId, "notes");
-  const initialContent = readDraft(notesKey) ?? recentNoteText ?? notes?.text ?? null;
+  const initialContent =
+    readDraft(notesKey) ?? recentNoteText ?? notes?.text ?? null;
   const hasExistingNotes = !isNotesEmpty(initialContent);
   const noteCountedRef = useRef(hasExistingNotes);
   const [content, setContent] = useState<string | null>(initialContent);
@@ -45,9 +45,9 @@ export function usePopupNotes({
 
   useEffect(() => {
     return () => {
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
+      if (notesKey) void flushDeferredNoteSave(notesKey);
     };
-  }, []);
+  }, [notesKey]);
 
   const requestFocus = useCallback(() => {
     setFocusRequestId((value) => value + 1);
@@ -69,10 +69,12 @@ export function usePopupNotes({
       writeDraft(notesKey, json);
       dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: nodeId, text: json });
       if (debounceTimer.current) clearTimeout(debounceTimer.current);
-      debounceTimer.current = setTimeout(() => {
-        void enqueueNoteSave(notesKey, async () => {
+      debounceTimer.current = deferNoteSave(
+        notesKey,
+        async () => {
           const result = await upsertNodeNotesAction({ nodeId, text: json });
-          if (result.ok && readDraft(notesKey) === json) {
+          if (!result.ok) throw new Error("Could not save notes.");
+          if (readDraft(notesKey) === json) {
             clearDraft(notesKey);
             dispatchWalkthroughEvent("walkthrough.notes.saved", {
               walkthroughId,
@@ -80,8 +82,9 @@ export function usePopupNotes({
               id: nodeId,
             });
           }
-        });
-      }, POPUP_NOTES_DEBOUNCE_MS);
+        },
+        POPUP_NOTES_DEBOUNCE_MS,
+      );
     },
     [dispatch, nodeId, notesKey, walkthroughId],
   );

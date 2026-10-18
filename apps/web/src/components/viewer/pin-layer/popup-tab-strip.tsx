@@ -29,6 +29,7 @@ export function PopupTabStrip({
             key={tab}
             type="button"
             role="tab"
+            id={`popup-tab-${tab}`}
             aria-selected={selected}
             aria-label={label}
             title={label}

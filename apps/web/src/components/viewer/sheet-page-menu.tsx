@@ -18,6 +18,10 @@ export function SheetPageMenu({
   menu,
   pageKeys,
   clipboard,
+  clipboardType = "cut",
+  hasTransform = false,
+  annotationPaste,
+  annotationPasteDisabled = false,
   onPick,
   canDelete = false,
   onClose,
@@ -25,6 +29,10 @@ export function SheetPageMenu({
   menu: SheetPageMenuState;
   pageKeys: string[];
   clipboard: string[];
+  clipboardType?: "cut" | "copy";
+  hasTransform?: boolean;
+  annotationPaste?: () => void;
+  annotationPasteDisabled?: boolean;
   canDelete?: boolean;
   onPick: (action: string) => void;
   onClose: () => void;
@@ -94,40 +102,59 @@ export function SheetPageMenu({
         }}
       >
         <PageMenuList
-        key={`${menu.key}:${menu.keys.join(",")}:${menu.x}:${menu.y}`}
+          key={`${menu.key}:${menu.keys.join(",")}:${menu.x}:${menu.y}`}
           mobile={mobile}
           onLayout={place}
-          onPick={onPick}
-          items={buildPageMenuItems({
-            pageNumber,
-            pageNumbers: menu.keys.map((key) => pageKeys.indexOf(key) + 1),
-            pageCount: pageKeys.length,
-            clipboardPage:
-              clipboard.length === 1
-                ? pageKeys.indexOf(clipboard[0]) + 1
-                : clipboard.length
-                  ? clipboard.map((key) => pageKeys.indexOf(key) + 1)
-                  : null,
-            clipboardType: clipboard.length ? "cut" : null,
-            move: many
-              ? null
-              : {
-                  canUp: pageNumber > 1,
-                  canDown: pageNumber < pageKeys.length,
-                },
-            available: {
-              cut: true,
-              paste: true,
-              copy: false,
-              duplicate: false,
-              insertBlank: false,
-              rotate: false,
-              mirror: false,
-              reset: false,
-              delete: canDelete,
-            },
-            compact: Boolean(mobile),
-          })}
+          onPick={(action) => {
+            if (action === "pasteAnnotation") {
+              onClose();
+              annotationPaste?.();
+            } else onPick(action);
+          }}
+          items={[
+            ...(annotationPaste
+              ? [
+                  {
+                    key: "pasteAnnotation",
+                    label: "Paste",
+                    icon: "paste",
+                    disabled: annotationPasteDisabled,
+                  },
+                  { key: "annotationPageSep", separator: true },
+                ]
+              : []),
+            ...buildPageMenuItems({
+              pageNumber,
+              pageNumbers: menu.keys.map((key) => pageKeys.indexOf(key) + 1),
+              pageCount: pageKeys.length,
+              clipboardPage:
+                clipboard.length === 1
+                  ? pageKeys.indexOf(clipboard[0]) + 1
+                  : clipboard.length
+                    ? clipboard.map((key) => pageKeys.indexOf(key) + 1)
+                    : null,
+              clipboardType: clipboard.length ? clipboardType : null,
+              hasTransform,
+              move: many
+                ? null
+                : {
+                    canUp: pageNumber > 1,
+                    canDown: pageNumber < pageKeys.length,
+                  },
+              available: {
+                cut: true,
+                paste: true,
+                copy: canDelete,
+                duplicate: canDelete,
+                insertBlank: canDelete,
+                rotate: canDelete,
+                mirror: canDelete,
+                reset: canDelete,
+                delete: canDelete,
+              },
+              compact: Boolean(mobile),
+            }),
+          ]}
         />
       </div>
     </>,

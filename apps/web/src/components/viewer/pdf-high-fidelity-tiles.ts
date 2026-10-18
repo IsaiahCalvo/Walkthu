@@ -1,3 +1,4 @@
+import {inversePageViewPoint,type PageViewTransform} from "@/lib/page-view-transform";
 const SCALE_EPSILON = 0.01;
 
 export const HIGH_FIDELITY_TILE_BUFFER_PX = 160;
@@ -57,6 +58,8 @@ export function planHighFidelityTiles({
   pageRect,
   viewportRect,
   pageNaturalWidth,
+  pageNaturalHeight,
+  view,
   userScale,
   settledRasterScale,
   bufferPx = HIGH_FIDELITY_TILE_BUFFER_PX,
@@ -65,11 +68,21 @@ export function planHighFidelityTiles({
   pageRect: RectLike;
   viewportRect: RectLike;
   pageNaturalWidth: number;
+  pageNaturalHeight?:number;
+  view?:PageViewTransform;
   userScale: number;
   settledRasterScale: number;
   bufferPx?: number;
   oversample?: number;
 }): HighFidelityTilePlan {
+  if(view&&(view.rotation||view.mirrorH||view.mirrorV)&&pageNaturalHeight&&pageRect.width>0&&pageRect.height>0){
+    const sideways=view.rotation===90||view.rotation===270;
+    const scale=pageRect.width/(sideways?pageNaturalHeight:pageNaturalWidth);
+    const width=pageNaturalWidth*scale,height=pageNaturalHeight*scale;
+    const points=[{x:viewportRect.left,y:viewportRect.top},{x:viewportRect.right,y:viewportRect.top},{x:viewportRect.right,y:viewportRect.bottom},{x:viewportRect.left,y:viewportRect.bottom}].map(point=>inversePageViewPoint({x:(point.x-pageRect.left)/pageRect.width,y:(point.y-pageRect.top)/pageRect.height},view));
+    const left=Math.min(...points.map(p=>p.x))*width,right=Math.max(...points.map(p=>p.x))*width,top=Math.min(...points.map(p=>p.y))*height,bottom=Math.max(...points.map(p=>p.y))*height;
+    return planHighFidelityTiles({pageRect:{left:0,top:0,right:width,bottom:height,width,height},viewportRect:{left,right,top,bottom,width:right-left,height:bottom-top},pageNaturalWidth,userScale,settledRasterScale,bufferPx,oversample});
+  }
   const displayedScale =
     pageNaturalWidth > 0 ? pageRect.width / pageNaturalWidth : userScale;
   const baseQualityRatio =

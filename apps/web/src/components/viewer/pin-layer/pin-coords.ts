@@ -7,6 +7,7 @@ import {
   type PinCoord,
 } from "@walkthrough/shared";
 import { normalizePdfPageRotation } from "../pdf-page-pin-rotation";
+import {inversePageViewPoint,pageViewFromElement} from "@/lib/page-view-transform";
 export { toCanonical, fromCanonical };
 
 export type CanonicalCoord = { floorId: string; pageIndex: number; xPct: number; yPct: number };
@@ -45,11 +46,12 @@ export function tapToCanonical(clientX: number, clientY: number): CanonicalCoord
   const rect = wrapper.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
 
+  const local=inversePageViewPoint({x:(clientX-rect.left)/rect.width,y:(clientY-rect.top)/rect.height},pageViewFromElement(wrapper));
   const canonical = toCanonical({
     pageIndex: key.pageIndex,
-    pxX: clientX - rect.left,
-    pxY: clientY - rect.top,
-    pageRect: { width: rect.width, height: rect.height },
+    pxX: local.x,
+    pxY: local.y,
+    pageRect: { width: 1, height: 1 },
     rotation: pageRotation(wrapper),
   });
   return { floorId: key.floorId, ...canonical };

@@ -66,7 +66,7 @@ export function useAnnotationHistoryActions({
       if (command.walkthroughId !== walkthroughId) return { ok: false } as const;
       const payload = command[direction];
       if (payload.pageOrder) {
-        const ok = await replayPageHistory(walkthroughId,payload.pageOrder);
+        const ok = await replayPageHistory(walkthroughId,payload.pageOrder,command[direction==="undo"?"redo":"undo"].pageOrder);
         if (ok) onSuccess?.(); else onFailure?.("Could not save the page change.");
         return ok ? {ok:true,command} as const : {ok:false} as const;
       }

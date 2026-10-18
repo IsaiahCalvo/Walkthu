@@ -9,6 +9,12 @@ import {
 import type { TextBoxDraft } from "./text-box-geometry";
 import { calloutSegments } from "./callout-geometry";
 import { textBoxPoints } from "./text-box-geometry";
+import {
+  inversePageViewPoint,
+  pageViewFromElement,
+  pageViewMatrix,
+  pageViewSize,
+} from "@/lib/page-view-transform";
 
 export function TextEditorActions({
   inputRef,
@@ -40,6 +46,26 @@ export function TextEditorActions({
     const host = inputRef.current?.closest<HTMLElement>("[data-page-key]");
     if (!host || draft.placing) return;
     const measure = () => {
+      const view = pageViewFromElement(host),
+        controlSize = pageViewSize(96 * scale, 44 * scale, view);
+      let area = visibleAreaInHost(host, 6 * scale);
+      if (view.rotation || view.mirrorH || view.mirrorV) {
+        const raw = visibleAreaInHost(host, 0);
+        if (raw) {
+          const corners = [
+            { x: raw.left / width, y: raw.top / height },
+            { x: raw.right / width, y: raw.top / height },
+            { x: raw.right / width, y: raw.bottom / height },
+            { x: raw.left / width, y: raw.bottom / height },
+          ].map((p) => inversePageViewPoint(p, view));
+          area = {
+            left: Math.min(...corners.map((p) => p.x)) * width + 6 * scale,
+            right: Math.max(...corners.map((p) => p.x)) * width - 6 * scale,
+            top: Math.min(...corners.map((p) => p.y)) * height + 6 * scale,
+            bottom: Math.max(...corners.map((p) => p.y)) * height - 6 * scale,
+          };
+        }
+      }
       const points = textBoxPoints(
         { ...draft.box, height: draft.box.height + fontSize * 0.35 },
         width,
@@ -63,10 +89,10 @@ export function TextEditorActions({
         : [];
       const next = placeBesideMark({
         mark: { left, right, top, bottom },
-        width: 96 * scale,
-        height: 44 * scale,
+        width: controlSize.width,
+        height: controlSize.height,
         gap: 4 * scale,
-        area: visibleAreaInHost(host, 6 * scale),
+        area,
         avoid,
         avoidClearance: 4 * scale,
         keepSide: side.current,
@@ -104,6 +130,18 @@ export function TextEditorActions({
     };
   }, [inputRef, draft, width, height, fontSize, scale]);
   if (!placement || draft.placing) return null;
+  const view = pageViewFromElement(placement.host),
+    controlSize = pageViewSize(96 * scale, 44 * scale, view),
+    matrix = pageViewMatrix(1, 1, view),
+    det = matrix[0] * matrix[3] - matrix[1] * matrix[2],
+    inverse = [
+      matrix[3] / det,
+      -matrix[1] / det,
+      -matrix[2] / det,
+      matrix[0] / det,
+      0,
+      0,
+    ];
   const tapStyle = {
     width: 44 * scale,
     height: 44 * scale,
@@ -136,10 +174,8 @@ export function TextEditorActions({
         position: "absolute",
         left: placement.left,
         top: placement.top,
-        width: 96 * scale,
-        height: 44 * scale,
-        display: "flex",
-        gap: 8 * scale,
+        width: controlSize.width,
+        height: controlSize.height,
         pointerEvents: "auto",
         zIndex: 59,
       }}
@@ -148,36 +184,50 @@ export function TextEditorActions({
         e.stopPropagation();
       }}
     >
-      <button
-        type="button"
-        title="Discard changes"
-        aria-label="Discard changes"
-        style={tapStyle}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          onCancel();
+      <div
+        style={{
+          position: "absolute",
+          left: "50%",
+          top: "50%",
+          width: 96 * scale,
+          height: 44 * scale,
+          display: "flex",
+          gap: 8 * scale,
+          transform: `translate(-50%, -50%) matrix(${inverse.join(",")})`,
+          transformOrigin: "center",
         }}
       >
-        <span style={disc("#fff", "#cbd5e1")}>
-          <SurveyIcon name="close" size={10 * scale} color="#475569" />
-        </span>
-      </button>
-      <button
-        type="button"
-        title="Keep text"
-        aria-label="Keep text"
-        style={tapStyle}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          onCommit();
-        }}
-      >
-        <span style={disc("#2563eb", "#1d4ed8")}>
-          <SurveyIcon name="check" size={10 * scale} color="#fff" />
-        </span>
-      </button>
+        <button
+          type="button"
+          title="Discard changes"
+          aria-label="Discard changes"
+          style={tapStyle}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onCancel();
+          }}
+        >
+          <span style={disc("#fff", "#cbd5e1")}>
+            <SurveyIcon name="close" size={10 * scale} color="#475569" />
+          </span>
+        </button>
+        <button
+          type="button"
+          title="Keep text"
+          aria-label="Keep text"
+          style={tapStyle}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onCommit();
+          }}
+        >
+          <span style={disc("#2563eb", "#1d4ed8")}>
+            <SurveyIcon name="check" size={10 * scale} color="#fff" />
+          </span>
+        </button>
+      </div>
     </div>,
     placement.host,
   );

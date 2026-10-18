@@ -1,7 +1,7 @@
-import { orderPages, type PageOrderReference } from "@/lib/page-order";
+import { materializePageReferences, orderPages, type PageOrderReference } from "@/lib/page-order";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 
-export type SheetEntry = {
+export type SheetEntry = Pick<PageOrderReference,"sourcePageIndex"|"blank"|"rotation"|"mirrorH"|"mirrorV"> & {
   assetId?: string;
   key: string;
   floorId: string;
@@ -242,7 +242,7 @@ export function deriveSheetEntries(
     }
   }
 
-  return orderPages(entries, pageOrder).map((entry, index) => ({ ...entry, sheetNumber: index + 1, title: `Sheet ${index + 1}` }));
+  return orderPages(materializePageReferences(entries,pageOrder), pageOrder).map((entry, index) => ({ ...entry, nodeCount:nodes.filter(node=>node.floor_id===entry.floorId&&node.pageIndex===entry.pageIndex).length, sheetNumber: index + 1, title: `Sheet ${index + 1}` }));
 }
 
 export function resolveActiveFloorAsset(floor: FloorRecord) {
