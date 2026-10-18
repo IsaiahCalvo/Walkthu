@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-final-gate-metadata-forecast/v1",
+  "status": "METADATA_ONLY_UNRUN",
+  "sourceHead": "f4739b0a54c4346838ab5631de91c5807cfdda70",
+  "trackedSourceFiles": 13586,
+  "trackedSourcePageRoundedBytes": 425422848,
+  "installedRegularFiles": 64826,
+  "installedAliases": 82,
+  "installedDirectoryCount": 8966,
+  "installedDirectoryEntryPageForecastBytes": 36884480,
+  "combinedSourceDependencyDirectoryCount": 10918,
+  "combinedDirectoryEntryPageForecastBytes": 44961792,
+  "directoryAndGitAllowanceBytes": 67108864,
+  "gitIndexAndMarkerReserveBytes": 8388608,
+  "directoryAllowanceFits": true,
+  "tmpFreeBytes": 1310236672,
+  "budgets": {
+    "nextDefaultOutputBytes": 134217728,
+    "sharedDistBytes": 8388608,
+    "tsbuildinfoBytes": 16777216,
+    "viteCacheBytes": 33554432,
+    "directoryAndGitBytes": 67108864,
+    "extraFreeDiskMarginBytes": 67108864,
+    "liveFloorBytes": 536870912
+  },
+  "normalFreeFutureFonts": "Permitted through preserved proxy/CA; no font mocks or config override.",
+  "elapsedSeconds": 7.829247862000557,
+  "pythonPeakRssBytes": 19275776,
+  "limits": [
+    "Only existing manifest path metadata and stat directory sizes were read. No body hashes, copies, materialization, test or build.",
+    "Directory forecast rounds every present parent directory to at least4096bytes and adds8MiB Git index/marker reserve. The fresh final-head inventory must be remeasured; expected inode/ctime/nlink link effects remain separate from body immutability.",
+    "All tracked source fits conditionally with128MiB Next output;256MiB would not fit this reservation without additional storage. Evidence/numeric manifests/temp/npm/node caches go to NEW /dev/shm paths."
+  ],
+  "requiredTmpBytes": 1289449472,
+  "remainingAfterAllReservationsBytes": 20787200,
+  "maxFinalSourcePageRoundedBytes": 446210048
+}

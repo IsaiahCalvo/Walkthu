@@ -1,0 +1,113 @@
+{
+  "schema": "walkthu-final-gate-source-stat-forecast/v1",
+  "sourceHead": "b8fc9a7dedd9f487f62b8964e0ecba7fa74d233c",
+  "sourceTree": "24da5c38216325cce57eabc0c95e41fb09117284",
+  "statOnly": true,
+  "categories": {
+    ".claudehelper": {
+      "files": 20,
+      "logicalBytes": 95133,
+      "pageRoundedBytes": 135168
+    },
+    ".github": {
+      "files": 2,
+      "logicalBytes": 6079,
+      "pageRoundedBytes": 12288
+    },
+    ".planning": {
+      "files": 158,
+      "logicalBytes": 3162304,
+      "pageRoundedBytes": 3473408
+    },
+    "<root-config>": {
+      "files": 11,
+      "logicalBytes": 724400,
+      "pageRoundedBytes": 749568
+    },
+    "apps": {
+      "files": 1586,
+      "logicalBytes": 146290315,
+      "pageRoundedBytes": 149794816
+    },
+    "benchmarks": {
+      "files": 37,
+      "logicalBytes": 179083,
+      "pageRoundedBytes": 278528
+    },
+    "docs": {
+      "files": 2890,
+      "logicalBytes": 53068088,
+      "pageRoundedBytes": 59817984
+    },
+    "experiments": {
+      "files": 8456,
+      "logicalBytes": 184110619,
+      "pageRoundedBytes": 203153408
+    },
+    "maestro": {
+      "files": 1,
+      "logicalBytes": 289,
+      "pageRoundedBytes": 4096
+    },
+    "packages": {
+      "files": 109,
+      "logicalBytes": 903512,
+      "pageRoundedBytes": 1134592
+    },
+    "scripts": {
+      "files": 16,
+      "logicalBytes": 186333,
+      "pageRoundedBytes": 221184
+    },
+    "supabase": {
+      "files": 84,
+      "logicalBytes": 771830,
+      "pageRoundedBytes": 987136
+    }
+  },
+  "total": {
+    "files": 13370,
+    "logicalBytes": 389497985,
+    "pageRoundedBytes": 419762176
+  },
+  "largestDocsByStat": [
+    [
+      2531727,
+      "docs/research/current-app-gate-final/current-types-green/plan.json"
+    ],
+    [
+      1760243,
+      "docs/research/actual-capture-gauge/metro-worker-ios/input-inventory.json.gz"
+    ],
+    [
+      1729481,
+      "docs/research/basalt-generic-context-AS2-actual/build-plan.json"
+    ],
+    [
+      1729221,
+      "docs/research/basalt-generic-context-build-plan.json"
+    ],
+    [
+      1697253,
+      "docs/research/basalt-generic-context-AS2-actual/receipt.json"
+    ],
+    [
+      1565240,
+      "docs/research/page-link-focus/selected-reference.png"
+    ],
+    [
+      1101198,
+      "docs/research/indoor-final-gate-v12/native-apk-sparse/actual/removed_before.json"
+    ],
+    [
+      1068762,
+      "docs/research/indoor-capacity-v15/fresh-three-check.json"
+    ]
+  ],
+  "tmpFree": 1310322688,
+  "elapsedSeconds": 0.5122804550010187,
+  "pythonPeakRssBytes": 12189696,
+  "limits": [
+    "Tracked-path stat metadata only; no content hash sweep, checkout, copy, install or test. Current metadata snapshot must be refreshed after the final product commit."
+  ]
+}
