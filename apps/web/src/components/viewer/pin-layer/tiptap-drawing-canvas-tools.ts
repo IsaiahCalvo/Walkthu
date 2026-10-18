@@ -15,11 +15,11 @@ export type ToolConfig = {
 export const PEN_LINE_WIDTH = 2;
 /** Highlighter line thickness (px). 12 mirrors the wide chisel-tip highlighter feel. */
 export const HIGHLIGHTER_LINE_WIDTH = 12;
-/** Eraser nib (px). 16 keeps eraser larger than the highlighter so quick wipes work. */
-export const ERASER_LINE_WIDTH = 16;
+/** Survey's default eraser has a 12px radius. */
+export const ERASER_LINE_WIDTH = 24;
 
 /** Floor for the highlighter alpha slider — below this it visually disappears. */
-export const HIGHLIGHTER_MIN_ALPHA = 0.1;
+export const HIGHLIGHTER_MIN_ALPHA = 0;
 /** Default highlighter color (D-17): yellow #fde047. */
 export const HIGHLIGHTER_DEFAULT_COLOR = "#fde047";
 /** Default highlighter opacity percentage (D-17): 40 → real-world highlighter feel. */
@@ -39,29 +39,36 @@ export function configureContext(
   tool: DrawTool,
   color: string,
   opacityPct: number,
+  widthPx?: number,
 ): void {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
   if (tool === "pen") {
-    ctx.lineWidth = PEN_LINE_WIDTH;
+    ctx.lineWidth = Math.max(1, Math.min(200, widthPx ?? PEN_LINE_WIDTH));
     ctx.strokeStyle = color;
-    ctx.globalAlpha = Math.max(0.1, Math.min(1, opacityPct / 100));
+    ctx.globalAlpha = Math.max(0, Math.min(1, opacityPct / 100));
     ctx.globalCompositeOperation = "source-over";
     return;
   }
 
   if (tool === "highlighter") {
-    ctx.lineWidth = HIGHLIGHTER_LINE_WIDTH;
+    ctx.lineWidth = Math.max(
+      1,
+      Math.min(200, widthPx ?? HIGHLIGHTER_LINE_WIDTH),
+    );
     ctx.strokeStyle = color;
-    const clamped = Math.max(HIGHLIGHTER_MIN_ALPHA, Math.min(1, opacityPct / 100));
+    const clamped = Math.max(
+      HIGHLIGHTER_MIN_ALPHA,
+      Math.min(1, opacityPct / 100),
+    );
     ctx.globalAlpha = clamped;
     ctx.globalCompositeOperation = "multiply";
     return;
   }
 
   // Eraser
-  ctx.lineWidth = ERASER_LINE_WIDTH;
+  ctx.lineWidth = Math.max(8, Math.min(128, widthPx ?? ERASER_LINE_WIDTH));
   ctx.strokeStyle = "#000"; // ignored under destination-out
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "destination-out";
@@ -72,7 +79,10 @@ export function configureContext(
  * AFTER `configureContext`, so the path inherits the freshly-configured
  * lineWidth / strokeStyle / globalAlpha / compositeOp.
  */
-const lastPoint = new WeakMap<CanvasRenderingContext2D, { x: number; y: number }>();
+const lastPoint = new WeakMap<
+  CanvasRenderingContext2D,
+  { x: number; y: number }
+>();
 
 export function beginStrokeAt(
   ctx: CanvasRenderingContext2D,

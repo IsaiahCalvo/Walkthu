@@ -21,7 +21,13 @@
 // fire events. Fake timers cover the 250ms debounce.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import {
   DrawingCanvasView,
   MAX_DATAURL_BYTES,
@@ -70,7 +76,13 @@ function makeCtxStub(): CtxStub {
 // Default toDataURL payload — short enough to pass the DoS gate.
 const SMALL_PNG_DATAURL = "data:image/png;base64,iVBORw0KGgoAAAA=";
 
-function makeNode(overrides: Partial<{ dataUrl: string | null; width: number; height: number }> = {}) {
+function makeNode(
+  overrides: Partial<{
+    dataUrl: string | null;
+    width: number;
+    height: number;
+  }> = {},
+) {
   return {
     attrs: {
       dataUrl: null as string | null,
@@ -95,7 +107,9 @@ beforeEach(() => {
     // because our stub is structurally compatible with the consumer code.
     () => ctxStub as unknown as CanvasRenderingContext2D,
   );
-  vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(SMALL_PNG_DATAURL);
+  vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
+    SMALL_PNG_DATAURL,
+  );
   // Quiet the diagnostic seams so test output stays readable; we still
   // assert specific calls below.
   logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
@@ -118,7 +132,11 @@ function getCanvas(container: HTMLElement): HTMLCanvasElement {
 // the event but offsetX/offsetY don't auto-populate. We pass them explicitly.
 type PointerInit = { offsetX: number; offsetY: number };
 
-function firePointer(canvas: HTMLCanvasElement, type: "down" | "move" | "up", init: PointerInit) {
+function firePointer(
+  canvas: HTMLCanvasElement,
+  type: "down" | "move" | "up",
+  init: PointerInit,
+) {
   // jsdom's MouseEvent has offsetX/offsetY as readonly getters; the simplest
   // path is to construct a CustomEvent and tack the offsets on. The NodeView
   // reads `e.offsetX` / `e.offsetY`, both of which are plain reads.
@@ -160,7 +178,9 @@ describe("DrawingCanvasView — stroke → debounced bake", () => {
     act(() => {
       vi.advanceTimersByTime(300);
     });
-    expect(updateAttributes).toHaveBeenCalledWith({ dataUrl: SMALL_PNG_DATAURL });
+    expect(updateAttributes).toHaveBeenCalledWith({
+      dataUrl: SMALL_PNG_DATAURL,
+    });
 
     // Sanity: ctx received the expected stroke ops.
     expect(ctxStub.beginPath).toHaveBeenCalled();
@@ -173,15 +193,26 @@ describe("DrawingCanvasView — stroke → debounced bake", () => {
 describe("DrawingCanvasView — tool change reconfigures ctx", () => {
   it("saves a completed stroke even when the tool changes before the save timer", () => {
     const updateAttributes = vi.fn();
-    const { container } = render(<DrawingCanvasView {...({ node: makeNode(), updateAttributes } as unknown as NodeViewProps)} />);
+    const { container } = render(
+      <DrawingCanvasView
+        {...({
+          node: makeNode(),
+          updateAttributes,
+        } as unknown as NodeViewProps)}
+      />,
+    );
     const canvas = getCanvas(container);
     act(() => {
       firePointer(canvas, "down", { offsetX: 5, offsetY: 5 });
       firePointer(canvas, "up", { offsetX: 25, offsetY: 25 });
     });
     fireEvent.click(container.querySelector('[data-tool="eraser"]')!);
-    act(() => { vi.advanceTimersByTime(251); });
-    expect(updateAttributes).toHaveBeenCalledWith({ dataUrl: SMALL_PNG_DATAURL });
+    act(() => {
+      vi.advanceTimersByTime(251);
+    });
+    expect(updateAttributes).toHaveBeenCalledWith({
+      dataUrl: SMALL_PNG_DATAURL,
+    });
     expect(canvas.style.cursor).not.toContain("crosshair");
   });
   it("Test 2: switching pen → highlighter sets fat lineWidth + alpha on next pointerdown", () => {
@@ -210,7 +241,9 @@ describe("DrawingCanvasView — tool change reconfigures ctx", () => {
     });
 
     // Click the highlighter button.
-    const highlighterBtn = container.querySelector('[data-tool="highlighter"]') as HTMLButtonElement;
+    const highlighterBtn = container.querySelector(
+      '[data-tool="highlighter"]',
+    ) as HTMLButtonElement;
     expect(highlighterBtn).not.toBeNull();
     act(() => {
       fireEvent.click(highlighterBtn);
@@ -227,26 +260,87 @@ describe("DrawingCanvasView — tool change reconfigures ctx", () => {
 });
 
 describe("DrawingCanvasView — per-tool opacity", () => {
-  it("applies pen opacity and restores it after using the highlighter", () => {
-    const { container } = render(<DrawingCanvasView {...({ node: makeNode(), updateAttributes: vi.fn() } as unknown as NodeViewProps)} />);
-    const opacityInput = container.querySelector('[data-tool-input="opacity"]')!;
-    act(() => { fireEvent.change(opacityInput, { target: { value: "65" } }); });
+  it("uses Survey width and eraser-size controls and remembers each tool's width", () => {
+    const { container } = render(
+      <DrawingCanvasView
+        {...({
+          node: makeNode(),
+          updateAttributes: vi.fn(),
+        } as unknown as NodeViewProps)}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Width: 2 pt" }));
+    fireEvent.click(screen.getByRole("option", { name: "8 pt" }));
     const canvas = getCanvas(container);
-    act(() => { firePointer(canvas, "down", { offsetX: 20, offsetY: 20 }); firePointer(canvas, "up", { offsetX: 20, offsetY: 20 }); });
+    firePointer(canvas, "down", { offsetX: 20, offsetY: 20 });
+    firePointer(canvas, "up", { offsetX: 20, offsetY: 20 });
+    expect(ctxStub.lineWidth).toBe(8);
+    fireEvent.click(container.querySelector('[data-tool="highlighter"]')!);
+    expect(screen.getByRole("button", { name: "Width: 12 pt" })).toBeTruthy();
+    fireEvent.click(container.querySelector('[data-tool="pen"]')!);
+    expect(screen.getByRole("button", { name: "Width: 8 pt" })).toBeTruthy();
+    fireEvent.click(container.querySelector('[data-tool="eraser"]')!);
+    fireEvent.click(screen.getByRole("button", { name: "Eraser size: 12 pt" }));
+    fireEvent.click(screen.getByRole("option", { name: "24 pt" }));
+    firePointer(canvas, "down", { offsetX: 20, offsetY: 20 });
+    firePointer(canvas, "up", { offsetX: 20, offsetY: 20 });
+    expect(ctxStub.lineWidth).toBe(48);
+  });
+  it("applies pen opacity and restores it after using the highlighter", () => {
+    const { container } = render(
+      <DrawingCanvasView
+        {...({
+          node: makeNode(),
+          updateAttributes: vi.fn(),
+        } as unknown as NodeViewProps)}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Stroke color" }));
+    const opacityInput = screen.getByRole("slider", { name: "Opacity" });
+    for (let index = 0; index < 3; index++)
+      fireEvent.keyDown(opacityInput, { key: "PageDown" });
+    for (let index = 0; index < 5; index++)
+      fireEvent.keyDown(opacityInput, { key: "ArrowLeft" });
+    fireEvent.click(screen.getByRole("button", { name: "Stroke color" }));
+    const canvas = getCanvas(container);
+    act(() => {
+      firePointer(canvas, "down", { offsetX: 20, offsetY: 20 });
+      firePointer(canvas, "up", { offsetX: 20, offsetY: 20 });
+    });
     expect(ctxStub.globalAlpha).toBeCloseTo(0.65);
-    act(() => { fireEvent.click(container.querySelector('[data-tool="highlighter"]')!); });
-    expect((opacityInput as HTMLInputElement).value).toBe("40");
-    act(() => { fireEvent.click(container.querySelector('[data-tool="pen"]')!); });
-    expect((opacityInput as HTMLInputElement).value).toBe("65");
+    act(() => {
+      fireEvent.click(container.querySelector('[data-tool="highlighter"]')!);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Stroke color" }));
+    expect(
+      screen
+        .getByRole("slider", { name: "Opacity" })
+        .getAttribute("aria-valuenow"),
+    ).toBe("40");
+    fireEvent.click(screen.getByRole("button", { name: "Stroke color" }));
+    act(() => {
+      fireEvent.click(container.querySelector('[data-tool="pen"]')!);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Stroke color" }));
+    expect(
+      screen
+        .getByRole("slider", { name: "Opacity" })
+        .getAttribute("aria-valuenow"),
+    ).toBe("65");
   });
 });
 
 describe("DrawingCanvasView — DoS gate", () => {
   it("Test 3: dataUrl over MAX_DATAURL_BYTES is rejected; updateAttributes not called", () => {
     // Stub toDataURL to return a payload that exceeds the cap.
-    const huge = "data:image/png;base64," + "A".repeat(MAX_DATAURL_BYTES + 1000);
+    const huge =
+      "data:image/png;base64," + "A".repeat(MAX_DATAURL_BYTES + 1000);
     expect(huge.length).toBeGreaterThan(MAX_DATAURL_BYTES);
-    (HTMLCanvasElement.prototype.toDataURL as unknown as ReturnType<typeof vi.fn>).mockReturnValue(huge);
+    (
+      HTMLCanvasElement.prototype.toDataURL as unknown as ReturnType<
+        typeof vi.fn
+      >
+    ).mockReturnValue(huge);
 
     const updateAttributes = vi.fn();
     const node = makeNode();

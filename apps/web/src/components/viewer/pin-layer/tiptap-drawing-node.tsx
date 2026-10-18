@@ -18,19 +18,22 @@ import {
   HIGHLIGHTER_DEFAULT_COLOR,
   HIGHLIGHTER_DEFAULT_OPACITY_PCT,
   ERASER_LINE_WIDTH,
+  PEN_LINE_WIDTH,
+  HIGHLIGHTER_LINE_WIDTH,
 } from "./tiptap-drawing-canvas-tools";
 import {
   DRAWING_WRAPPER_CLASS,
   DRAWING_TOOLROW_CLASS,
   DRAWING_TOOL_BTN_CLASS,
   DRAWING_TOOL_BTN_ACTIVE_CLASS,
-  DRAWING_OPACITY_INPUT_CLASS,
   DRAWING_CANVAS_CLASS,
 } from "./tiptap-drawing-styles";
 import { SurveyIcon } from "../survey/SurveyIcon";
 import { SurveyColorControl } from "../survey/survey-color-control";
 import { eraserCursor } from "../eraser-cursor";
 import { useEraserCursor } from "../use-eraser-cursor";
+import AnnotationSizeControl, { ANNOTATION_SIZE_PRESETS } from "../survey/components/AnnotationSizeControl";
+import "../survey/survey-dropdown-controls.css";
 
 /**
  * Hard cap on the raster bake-in payload (PNG dataURL string length).
@@ -56,7 +59,9 @@ export function DrawingCanvasView({
   const highlighterRef = useRef<HTMLCanvasElement>(null);
   // Per-NodeView local tool state (RESEARCH A3). Defaults locked from D-17.
   const [tool, setTool] = useState<DrawTool>("pen");
-  useEraserCursor(canvasRef, tool === "eraser", ERASER_LINE_WIDTH / 2);
+  const [widthPx, setWidthPx] = useState(PEN_LINE_WIDTH);
+  const widthsRef = useRef({ pen: PEN_LINE_WIDTH, highlighter: HIGHLIGHTER_LINE_WIDTH, eraser: ERASER_LINE_WIDTH });
+  useEraserCursor(canvasRef, tool === "eraser", widthPx / 2);
   const [color, setColor] = useState<string>("#000000");
   const colorsRef = useRef({ pen: "#000000", highlighter: HIGHLIGHTER_DEFAULT_COLOR });
   const [opacity, setOpacity] = useState<number>(100);
@@ -69,13 +74,13 @@ export function DrawingCanvasView({
   const height = (node.attrs.height as number | null) ?? 240;
   const persistedDataUrl = (node.attrs.dataUrl as string | null) ?? null;
 
-  const configRef = useRef({ tool, color, opacity });
+  const configRef = useRef({ tool, color, opacity, widthPx });
   const updateRef = useRef(updateAttributes);
   const emittedRef = useRef<string | null>(null);
   const drawingRef = useRef(false);
   const dirtyRef = useRef(false);
   const restoringRef = useRef(false);
-  useEffect(() => { configRef.current = { tool, color, opacity }; }, [tool, color, opacity]);
+  useEffect(() => { configRef.current = { tool, color, opacity, widthPx }; }, [tool, color, opacity, widthPx]);
   useEffect(() => { updateRef.current = updateAttributes; }, [updateAttributes]);
 
   useEffect(() => {
@@ -141,14 +146,14 @@ export function DrawingCanvasView({
       event.preventDefault();
       canvas!.setPointerCapture?.(event.pointerId);
       const config = configRef.current;
-      configureContext(ctx!, config.tool, config.color, config.opacity);
+      configureContext(ctx!, config.tool, config.color, config.opacity, config.widthPx);
       const overlay = highlighterRef.current;
       const overlayContext = overlay?.getContext("2d");
       highlightContext = config.tool !== "eraser" && (config.tool === "highlighter" || config.opacity < 100) && overlayContext !== ctx ? overlayContext ?? null : null;
       inkContext = highlightContext ?? ctx!;
       if (highlightContext && overlay) {
         highlightContext.clearRect(0, 0, overlay.width, overlay.height);
-        configureContext(highlightContext, config.tool, config.color, 100);
+        configureContext(highlightContext, config.tool, config.color, 100, config.widthPx);
         highlightContext.globalCompositeOperation = "source-over";
         overlay.style.opacity = String(ctx!.globalAlpha);
         overlay.style.mixBlendMode = config.tool === "highlighter" ? "multiply" : "normal";
@@ -203,6 +208,8 @@ export function DrawingCanvasView({
   }, [editor]);
 
   function handleToolChange(next: DrawTool) {
+    widthsRef.current[tool] = widthPx;
+    setWidthPx(widthsRef.current[next]);
     if (tool !== "eraser") { colorsRef.current[tool] = color; opacitiesRef.current[tool] = opacity; }
     setTool(next);
     if (next !== "eraser") { setColor(colorsRef.current[next]); setOpacity(opacitiesRef.current[next]); }
@@ -253,22 +260,19 @@ export function DrawingCanvasView({
         >
           <SurveyIcon name="eraser" size={16} />
         </button>
-        <SurveyColorControl color={color} opacity={opacity / 100} label="Stroke color"
+        {tool !== "eraser" ? <SurveyColorControl color={color} opacity={opacity / 100} label="Stroke color"
           onChange={(nextColor, nextOpacity) => { setColor(nextColor); setOpacity(Math.round(nextOpacity * 100)); }} />
-        <input
-          type="range"
-          data-tool-input="opacity"
-          aria-label="Stroke opacity"
-          title="Stroke opacity"
-          min={10}
-          max={100}
-          value={opacity}
-          onChange={(e) => setOpacity(Number(e.target.value))}
-          className={DRAWING_OPACITY_INPUT_CLASS}
+        :null}
+        <AnnotationSizeControl
+          label={tool === "eraser" ? "Eraser size" : "Width"}
+          value={tool === "eraser" ? widthPx / 2 : widthPx}
+          min={tool === "eraser" ? 4 : 1}
+          max={tool === "eraser" ? 64 : 200}
+          decimals={tool === "eraser" ? 0 : 1}
+          presets={tool === "eraser" ? ANNOTATION_SIZE_PRESETS.eraser : ANNOTATION_SIZE_PRESETS.width}
+          onValueCommit={size => setWidthPx(Number(size) * (tool === "eraser" ? 2 : 1))}
+          variant="pill" unit="pt" width="var(--chrome-field-w)"
         />
-        <span className="text-[10px] text-[var(--text-on-surface-quiet)]">
-          {opacity}%
-        </span>
       </div>
       <div style={{ position: "relative", width, maxWidth: "100%" }}>
       <canvas
@@ -276,7 +280,7 @@ export function DrawingCanvasView({
         width={width}
         height={height}
         className={DRAWING_CANVAS_CLASS}
-        style={{ maxWidth: "100%", height: "auto", cursor: tool === "eraser" ? eraserCursor(ERASER_LINE_WIDTH / 2) : "crosshair" }}
+        style={{ maxWidth: "100%", height: "auto", cursor: tool === "eraser" ? eraserCursor(widthPx / 2) : "crosshair" }}
         data-testid="drawing-canvas"
       />
       <canvas
