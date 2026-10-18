@@ -1,0 +1,31 @@
+{
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "absolute": true,
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+    "bytes": 124827920,
+    "selectedPath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "actualVersion": "v22.23.3"
+  },
+  "typescript": {
+    "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+    "absolute": true,
+    "sha256": "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983",
+    "bytes": 267,
+    "selectedPath": "/workspace/scratch/indoor-runtime/node_modules/typescript/lib/tsc.js",
+    "actualVersion": "Version 5.9.3",
+    "package": {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/typescript/package.json",
+      "absolute": true,
+      "sha256": "822ef7ca6452205657b6288b066481ecf508bfbf43455d715cf7d3ec457561e6",
+      "bytes": 3620
+    }
+  },
+  "python": {
+    "path": "/usr/bin/python3.13",
+    "absolute": true,
+    "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+    "bytes": 6832784,
+    "actualVersion": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]"
+  }
+}

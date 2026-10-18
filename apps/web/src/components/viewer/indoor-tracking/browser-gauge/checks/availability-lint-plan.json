@@ -1,0 +1,76 @@
+{
+  "schema": "browser-gauge-authored-lint-controls-v1",
+  "wholeSeconds": 60,
+  "workSeconds": 45,
+  "ownRssBytes": 536870912,
+  "otherReservationBytes": 1073741824,
+  "memoryFloorBytes": 1073741824,
+  "outputBytes": 262144,
+  "cpu": [
+    1
+  ],
+  "realDataRead": false,
+  "lintFiles": [
+    "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+    "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
+    "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/capture-contract.test.ts"
+  ],
+  "pins": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "absolute": true,
+      "sha256": "bc17c508ffeed0ec622934f9b7fa72f8e78da65350e63c3eceb56fa688aa5e12",
+      "bytes": 125989464
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/eslint.config.mjs",
+      "absolute": true,
+      "sha256": "6a2c094cb4bf2ca5b67249e162eea3d2548d53d812121c8b67ed9f0367940e3e",
+      "bytes": 566
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/package-lock.json",
+      "absolute": true,
+      "sha256": "817a9d09a6ae3aeacaf3db7732e8628546f95b73441c343193ef25112d11ea20",
+      "bytes": 687560
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/eslint/bin/eslint.js",
+      "absolute": true,
+      "sha256": "6280b95e2a6ab3b04be45cbd3b1627654be518e6a4da163ec0adcbba9cd5fcd8",
+      "bytes": 5610
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/node_modules/eslint/package.json",
+      "absolute": true,
+      "sha256": "80a7caf2adf34963e47b32a1e75157de6d6814c3ae5a9d90358ddd9364833fe7",
+      "bytes": 7225
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+      "absolute": true,
+      "sha256": "cb7be0b7f1b7ad16c412d47efe29d1852309542ea5ed0d3ca275c0277536dd54",
+      "bytes": 13147
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
+      "absolute": true,
+      "sha256": "9757e8309325821086c4a454f3950ecbde3d4dd394ba08832ba14ca0ab78dcef",
+      "bytes": 13445
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/capture-contract.test.ts",
+      "absolute": true,
+      "sha256": "157fa62086d366517955c6c32d162a5b432fcce793aa032f7f6df5fc3f1996d0",
+      "bytes": 7589
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/availability-lint-check.py",
+      "absolute": true,
+      "sha256": "7aebb8e87971aa32b01add44b399cd5d052bf5ad38fa6c49dfcf005a703565dc",
+      "bytes": 6393
+    }
+  ],
+  "sourceScope": "Owned application modules/tests/kernel derived bodies,3hotspots. Original external vendor body is reused unchanged; not a lint rule waiver. Installed dependencies pinned entry/version/lock, not full transitive attestation.",
+  "applicationSourceCommit": "2c5fe6549db223fe05f81859a54c08a5b770f2b4"
+}

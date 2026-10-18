@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { createBrowserGaugeRuntime, BROWSER_GAUGE_PROTOCOL } from './runtime.mjs';
 import { BROWSER_GAUGE_LICENSE_NOTICES, installBrowserGaugeLicenseNotices } from './license-notices.mjs';
 import { BROWSER_KERNEL_SHA256 } from './processing-id.mjs';
+import { createPlanTrackingSession } from './kernel/ordinal-monocular-plan-session/session.mjs';
 const owner = Object.freeze({ ownerId:'authored',walkthroughId:'walk',sessionId:'s',ownerEpoch:'owner-1' });
 const source = Object.freeze({protocol:'walkthu-browser-camera-source/v1',epoch:'browser-e',frameId:'browser-image',imageTransformId:'authored-letterbox',
   featureStreamId:'browser-features',width:320,height:240,sourceWidth:640,sourceHeight:480,
@@ -64,7 +65,8 @@ test('three explicit current worker-owned fixes project only a future current po
  for(const [n,t]of[[3,[.4,.04,.03]],[4,[.6,.04,.03]],[5,[.4,.24,.03]]]){
   const result=f.send('frame',frame(n,points(R,t)));assert.equal(result.kind,'camera-gauge');
   const fixed=f.send('confirm',{currentSource:result.currentSource,parentReceiptProof:{sourceReceiptPerformanceMs:result.currentSource.receiptPerformanceMs,beforeSendPerformanceMs:result.currentSource.receiptPerformanceMs+1,maximumAgeMs:1000,authority:'parent-same-realm-receipt-age-not-acquisition'},fixEventId:`fix-${n}`,page:page(.5-.2*t[0],.5-.2*t[1])});
-  assert.ok(['fix-captured','conditional-registration'].includes(fixed.planState.actionStatus));assert.equal(fixed.canConfirmCurrent,false);}
+  assert.ok(['fix-captured','conditional-registration'].includes(fixed.planState.actionStatus));assert.equal(fixed.canConfirmCurrent,false);
+  assert.equal(fixed.requestSequenceDomains.planFixedSource,'browser-numerical-plan-deliveries/v1');}
  const next=f.send('frame',frame(6,points(R,[.5,.14,.03])));assert.equal(next.conditionalPlan?.status,'conditional-projection');
  assert.ok(Math.abs(next.conditionalPlan.point.xPct-.4)<.001);assert.ok(Math.abs(next.conditionalPlan.point.yPct-.472)<.001);
  assert.equal(next.conditionalPlan.anchorDenominator,3);assert.equal(next.conditionalPlan.physicalUp,null);
@@ -78,11 +80,12 @@ test('an annotation on another page cannot silently reuse an old current ticket 
  r=f.send('frame',frame(4,points(R,[.6,.04,.03])));const other={...page(.38,.492),pageIndex:1};
  const rejected=f.send('confirm',{currentSource:r.currentSource,parentReceiptProof:{sourceReceiptPerformanceMs:r.currentSource.receiptPerformanceMs,beforeSendPerformanceMs:r.currentSource.receiptPerformanceMs+1,maximumAgeMs:1000,authority:'parent-same-realm-receipt-age-not-acquisition'},fixEventId:'b',page:other});assert.equal(rejected.planState.actionReason,'same-physical-page-required-not-adjacency');
 });
-test('unknown/lost current source withdraws usable confirmation and never adds a future seed to an earlier I-am-here',()=>{
+test('measurement absence withdraws current confirmation without attaching a future seed to an earlier I-am-here',()=>{
  const f=fixture();f.send('level',{level:'ground'});const noPose=f.send('confirm',{currentSource:null,fixEventId:'early',page:page(.2,.2)});assert.equal(noPose.canConfirmCurrent,false);
  assert.equal(noPose.planState.anchorCount,0);f.send('frame',frame(0));f.send('frame',frame(1,points(I,[0,0,0])));f.send('frame',frame(2,points(R,[.7,.04,.03])));
  const pose=f.send('frame',frame(3,points(R,[.4,.04,.03])));assert.equal(pose.planState.anchorCount,0);
- const lost=f.send('frame',frame(4));assert.equal(lost.canConfirmCurrent,false);assert.equal(lost.conditionalPlan,null);assert.equal(lost.tracking.phase,'lost');
+ const absent=f.send('frame',frame(4));assert.equal(absent.canConfirmCurrent,false);assert.equal(absent.conditionalPlan,null);assert.equal(absent.tracking,null);
+ assert.equal(absent.reason,'browser-current-measurement-unavailable');assert.equal(absent.diagnostics.numerical.heldPhase,'tracking');assert.equal(absent.diagnostics.numerical.pnpCallsThisInput,0);
 });
 test('foreign feature stream, frame grid, raw buffer and owner are rejected before new authority',()=>{
  for(const mutate of[v=>v.observations.streamId='other',v=>v.observations.provenance.width=160,v=>v.frame.data=new Uint8Array(1)]){
@@ -98,4 +101,92 @@ test('Worker distribution notice installation retains every complete source lice
  const descriptor=Object.getOwnPropertyDescriptor(scope,'walkthuBrowserGaugeLicenseNotices');
  assert.equal(descriptor.writable,false);assert.equal(descriptor.configurable,false);
  assert.throws(()=>{scope.walkthuBrowserGaugeLicenseNotices=[];});
+});
+
+
+test('bounded diagnostics distinguish an observed cohort with insufficient map support from sticky terminal replies',()=>{
+ const f=primed();
+ const cohort=points(R,[.4,.04,.03]).map((point,index)=>({...point,featureId:index<23?point.featureId:61+index-23}));
+ const lostInput=frame(3,cohort);
+ Object.assign(lostInput.observations,{reason:'current-pixel-observations-only',inputState:'tracked',inputReason:'pixel-correspondences-only',inputReadAttempt:3,
+  quality:{seeded:0,previous:60,forwardAccepted:60,retained:60,retainedRatio:1},retiredFeatureIds:Array.from({length:37},(_,i)=>24+i),continuityResetReasons:[]});
+ const lost=f.send('frame',lostInput);
+ assert.equal(lost.canConfirmCurrent,false);assert.equal(lost.reason,'pnp-insufficient-map-matches');
+ assert.equal(lost.diagnostics.numerical.currentInputConsumed,true);assert.equal(lost.diagnostics.numerical.pnpCallsThisInput,1);
+ assert.deepEqual(lost.diagnostics.numerical.mappedSupport,{currentFeatures:60,mappedMatches:23,unmappedFeatures:37,prePoseLandmarkDenominator:60});
+ assert.equal(lost.diagnostics.frontend.inputReason,'pixel-correspondences-only');assert.equal(lost.diagnostics.frontend.quality.retained,60);
+ assert.equal(lost.diagnostics.frontend.retiredFeatureCount,37);assert.ok(!('retiredFeatureIds'in lost.diagnostics.frontend));
+ const next=frame(4);Object.assign(next.observations,{state:'unknown',inputState:'unknown',inputReason:'repeated-pixels-capture-freshness-unknown',
+  reason:'x'.repeat(201),quality:{seeded:81,previous:0,forwardAccepted:0,retained:0,retainedRatio:null}});
+ const terminal=f.send('frame',next);assert.equal(terminal.reason,lost.reason);assert.equal(terminal.tracking.actualPnPCalls,1);
+ assert.equal(terminal.diagnostics.numerical.currentInputConsumed,false);assert.equal(terminal.diagnostics.numerical.pnpCallsThisInput,0);
+ assert.equal(terminal.diagnostics.numerical.mappedSupport,null);assert.equal(terminal.diagnostics.numerical.delivered,true);
+ assert.equal(terminal.diagnostics.frontend.inputReason,'repeated-pixels-capture-freshness-unknown');
+ assert.equal(terminal.diagnostics.frontend.reason,null);assert.equal(terminal.diagnostics.frontend.quality,null);
+ assert.equal(terminal.canConfirmCurrent,false);assert.equal(terminal.conditionalPlan,null);
+});
+
+test('unchanged direct canonical owner still loses on an empty post-seed measurement, preserving the original baseline',()=>{
+ const direct=createPlanTrackingSession({epoch:source.epoch,ownerEpoch:owner.ownerEpoch,imageFrameId:source.frameId,
+  pixelTransformId:source.imageTransformId,processingImplementationSha256:BROWSER_KERNEL_SHA256,model,featureLineageContract:'monotonic-mint/v1'});
+ const read=(n,coordinates=[])=>direct.accept({protocol:'walkthu-browser-monocular-ordinal/v1',epoch:source.epoch,ownerEpoch:owner.ownerEpoch,
+  requestId:`${owner.ownerEpoch}:request:${n+1}`,requestSequence:n+1,readOrdinal:n,skippedReadAttempts:0,imageFrameId:source.frameId,
+  processingImplementationSha256:BROWSER_KERNEL_SHA256,pixelTransformId:source.imageTransformId,modelKey:direct.modelKey,width:320,height:240,
+  axes:'software-image-x-right-y-down-z-forward',receipt:{id:'browser-performance-receipt',epoch:source.epoch,unit:'ms',semantics:'receipt-only',beforeMs:n*50+1,afterMs:n*50+1},
+  captureClock:null,rawCaptureTimestampNs:null,nativeFrameId:null,sourceCameraOrdinal:null,features:coordinates.map(p=>({id:p.featureId,point:[p.x,p.y]}))});
+ read(0);read(1,points(I,[0,0,0]));assert.equal(read(2,points(R,[.7,.04,.03])).tracking.phase,'provisional-seed');
+ const lost=read(3);assert.equal(lost.tracking.phase,'lost');assert.equal(lost.tracking.actualPnPCalls,1);
+ assert.equal(lost.tracking.reason,'pnp-insufficient-map-matches');assert.equal(lost.tracking.counts.mappedMatches,0);direct.close();
+});
+
+test('post-seed absence validates every ingress while numerical delivery keeps original source ordinals and exact skipped reads',()=>{
+ const f=primed(),first=f.send('frame',frame(3));
+ assert.equal(first.diagnostics.ingress.validated,true);assert.equal(first.diagnostics.ingress.requestSequence,4);
+ assert.equal(first.diagnostics.numerical.delivered,false);assert.equal(first.diagnostics.numerical.lastDeliveredRequestSequence,3);
+ assert.equal(first.diagnostics.numerical.lastDeliveredReadOrdinal,2);assert.equal(first.diagnostics.numerical.currentInputConsumed,false);
+ assert.equal(first.diagnostics.numerical.pnpCallsThisInput,0);assert.equal(first.tracking,null);
+ const missing=frame(6);missing.observations.state='unknown';const second=f.send('frame',missing);
+ assert.equal(second.diagnostics.ingress.requestSequence,5);assert.equal(second.diagnostics.ingress.readOrdinal,6);assert.equal(second.diagnostics.ingress.skippedReadAttempts,2);
+ const fresh=points(R,[.4,.04,.03]).map(p=>({...p,featureId:p.featureId+60}));const next=f.send('frame',frame(9,fresh));
+ assert.equal(next.diagnostics.ingress.requestDomain,'browser-worker-ingress-reads/v1');assert.equal(next.diagnostics.ingress.requestSequence,6);
+ assert.equal(next.diagnostics.numerical.requestDomain,'browser-numerical-plan-deliveries/v1');assert.equal(next.diagnostics.numerical.requestSequence,4);
+ assert.equal(next.diagnostics.numerical.readOrdinal,9);assert.equal(next.diagnostics.numerical.skippedReadAttempts,6);
+ assert.equal(next.diagnostics.numerical.currentInputConsumed,true);assert.equal(next.diagnostics.numerical.pnpCallsThisInput,1);
+ assert.equal(next.reason,'pnp-insufficient-map-matches');assert.equal(next.diagnostics.numerical.mappedSupport.mappedMatches,0);
+ assert.equal(next.currentSource.requestSequence,6);assert.equal(next.currentSource.callbackSequence,10);
+ assert.equal(next.requestSequenceDomains.currentSource,next.diagnostics.ingress.requestDomain);
+ assert.equal(next.requestSequenceDomains.planFixedSource,next.diagnostics.numerical.requestDomain);
+ assert.equal(next.provenance.epoch,source.epoch);assert.equal(next.provenance.receiptClock.epoch,source.epoch);
+ assert.equal(next.canConfirmCurrent,false);assert.equal(next.conditionalPlan,null);
+});
+
+test('post-seed absence retires IDs at ingress so their later reuse withdraws before numerical admission',()=>{
+ const f=primed();assert.equal(f.send('frame',frame(3)).diagnostics.numerical.delivered,false);
+ const invalid=f.send('frame',frame(4,points(R,[.4,.04,.03])));assert.equal(invalid.kind,'withdrawn');
+ assert.equal(invalid.currentSource,null);assert.equal(invalid.canConfirmCurrent,false);assert.equal(invalid.conditionalPlan,null);
+});
+
+test('empty absence still enforces original source-clock monotonicity before any solver skip',()=>{
+ const f=primed(),invalid=frame(3);invalid.frame.receiptClock.value=50;
+ assert.equal(f.send('frame',invalid).kind,'withdrawn');
+});
+
+test('pre-seed empty inputs still reach original bootstrap counters and unchanged 4096-frame source budget',()=>{
+ const f=fixture();let last;
+ for(let n=0;n<4096;n++){
+  last=f.send('frame',frame(n));assert.equal(last.diagnostics.ingress.requestSequence,n+1);
+  assert.equal(last.diagnostics.numerical.delivered,true);assert.equal(last.diagnostics.numerical.requestSequence,n+1);
+  assert.equal(last.diagnostics.numerical.skippedReadAttempts,0);assert.equal(last.tracking.acceptedRequests,n+1);
+ }
+ assert.equal(last.tracking.phase,'waiting');assert.equal(last.tracking.actualPnPCalls,0);
+ assert.equal(f.send('frame',frame(4096)).kind,'withdrawn');
+});
+
+test('a current private ticket becomes unavailable immediately on absence and cannot attach to a later source',()=>{
+ const f=primed(),pose=f.send('frame',frame(3,points(R,[.4,.04,.03])));assert.equal(pose.canConfirmCurrent,true);
+ const absent=frame(4);absent.observations.state='unknown';const unavailable=f.send('frame',absent);
+ assert.equal(unavailable.canConfirmCurrent,false);assert.equal(unavailable.conditionalPlan,null);assert.equal(unavailable.tracking,null);
+ const fix=f.send('confirm',{currentSource:pose.currentSource,parentReceiptProof:{sourceReceiptPerformanceMs:pose.currentSource.receiptPerformanceMs,
+  beforeSendPerformanceMs:pose.currentSource.receiptPerformanceMs+1,maximumAgeMs:1000,authority:'parent-same-realm-receipt-age-not-acquisition'},fixEventId:'too-late',page:page(.42,.492)});
+ assert.equal(fix.reason,'stale-or-unavailable-browser-confirmation');assert.equal(fix.planState.anchorCount,0);
 });
