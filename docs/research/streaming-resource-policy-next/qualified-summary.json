@@ -1,0 +1,41 @@
+{
+  "schema": "walkthu-streaming-resource-policy-qualified-summary/v1",
+  "productSource": "2693d099ffc4a0091e08573cd87404d663009135",
+  "originalSourcePublication": "c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3",
+  "originalTree": "1a64160a04233370abb201b914f1fc73f3dcfece",
+  "results": {
+    "original-v1": {
+      "wrapper": "FAIL",
+      "nodeExit": 0,
+      "actualTestsPassed": 53,
+      "expectedTestsForecast": 48
+    },
+    "original-v2": {
+      "wrapper": "PASS",
+      "testsPassed": 53,
+      "bashSeconds": 19.923
+    },
+    "browser-v1": {
+      "wrapper": "PASS",
+      "testsPassed": 25,
+      "bashSeconds": 11.752
+    },
+    "endurance-v1": {
+      "wrapper": "PASS",
+      "testsPassed": 1,
+      "acceptedReads": 4099,
+      "actualPnPCalls": 4097,
+      "successfulPnPFrames": 4097,
+      "endpointReadOrdinal": 4098,
+      "bashSeconds": 334.51,
+      "peakCombinedRssBytes": 205185024
+    }
+  },
+  "limits": "Authored analytic count/authority controls only. No30-minute physical accuracy/arbitrary carry qualification; OLD-PnP source, not forthcoming nonlinear-refit candidate.",
+  "newPartialCheckoutInventory": {
+    "metadataOnly": true,
+    "candidateFiles": 4841,
+    "deletionsByThisAgent": 0,
+    "bodyHashesByThisAgent": 0
+  }
+}

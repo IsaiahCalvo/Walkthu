@@ -1,0 +1,1382 @@
+{
+  "schema": "walkthu-streaming-resource-policy-next-frozen/v1",
+  "root": "/tmp/walkthu-streaming-resource-policy",
+  "sourceHead": "2693d099ffc4a0091e08573cd87404d663009135",
+  "cpu": [
+    1
+  ],
+  "wholeSeconds": 600,
+  "workSeconds": 570,
+  "cleanupSeconds": 10,
+  "publicationSeconds": 10,
+  "globalBoundBytes": 16106127360,
+  "memoryFloorBytes": 1073741824,
+  "otherReservationBytes": 536870912,
+  "memoryAccounting": "anon+shmem+kernel+file_dirty+file_writeback+unevictable/v1",
+  "outputBytes": 8388608,
+  "cacheBytes": 0,
+  "cachePaths": [],
+  "pins": [
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/derive-kernel.py",
+      "identity": [
+        34,
+        366470,
+        6279,
+        1792287147649056680,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/derive-kernel.py",
+      "sha256": "bdfd16607492b83eeddc9c4354653fc276430d81d20a2c3ab7a78ef496b3a5eb"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/LICENSE",
+      "identity": [
+        34,
+        366473,
+        1077,
+        1792287170301409694,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/candidates.mjs",
+      "identity": [
+        34,
+        366474,
+        6092,
+        1792287170301877859,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/candidates.mjs",
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-recovery/owner.mjs",
+      "identity": [
+        34,
+        366476,
+        8448,
+        1792287170142402971,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-recovery/owner.mjs",
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/LICENSE",
+      "identity": [
+        34,
+        366478,
+        1094,
+        1792287170280240171,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/LICENSE",
+      "sha256": "dda3cec39c89ee679fdb8307079bfcd09d3a6e26498b6ac045fe55e9ad3ea016"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs",
+      "identity": [
+        34,
+        366479,
+        10291,
+        1792287170280547145,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs",
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/LICENSE",
+      "identity": [
+        34,
+        366481,
+        1077,
+        1792287169820828969,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/session.mjs",
+      "identity": [
+        34,
+        366482,
+        8283,
+        1792287169821429343,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/session.mjs",
+      "sha256": "5e6af1377e8fdc12feaa76a3afe1bfbeda50be8539edc7bdb982e074130326c8"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "identity": [
+        34,
+        366484,
+        1237,
+        1792287169941300063,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "identity": [
+        34,
+        366485,
+        5949,
+        1792287169942821257,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "1b4ba1a468174b3fa8902750d2a4b556bb615f8725e2e5475e284756d9c90f20"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "identity": [
+        34,
+        366486,
+        8994,
+        1792287169890902671,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "sha256": "10415a227742dc039182fdda568a7c20371d1693d3136515a3b81a56f0ab4fe5"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "identity": [
+        34,
+        371800,
+        1428,
+        1792287169843191792,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "sha256": "6c0473b78413d238412e5e3e97b551b875abded313c12b316faa40bd446378f8"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/LICENSE",
+      "identity": [
+        34,
+        366488,
+        1077,
+        1792287169866216760,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "identity": [
+        34,
+        366489,
+        16022,
+        1792287169866514128,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/LICENSE",
+      "identity": [
+        34,
+        366491,
+        283,
+        1792287170126000168,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/LICENSE",
+      "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "identity": [
+        34,
+        366492,
+        2225,
+        1792287170074161100,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "identity": [
+        34,
+        366493,
+        1721,
+        1792287170126453150,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "sha256": "5abb228827fef7fbb0de380b71d00248a9624b8eef89acef48688466dcd37ff6"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs",
+      "identity": [
+        34,
+        366494,
+        11194,
+        1792287170051884478,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/LICENSE",
+      "identity": [
+        34,
+        366499,
+        1237,
+        1792287170098637450,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs",
+      "identity": [
+        34,
+        366500,
+        7859,
+        1792287169983608209,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/linalg.mjs",
+      "identity": [
+        34,
+        366501,
+        4274,
+        1792287170099078663,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "5d250e40c6565afeb07f762a58c1c77dff737bcdf0302409859e9b784289f96f"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        366503,
+        1077,
+        1792287170029457496,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
+      "identity": [
+        34,
+        366496,
+        14812,
+        1792287169960214499,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
+      "identity": [
+        34,
+        366497,
+        4997,
+        1792287170001126040,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "3f51b3bf873e78834a0067474ea14e570524bcfca604475c5c744db9cabcfe6a"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/LICENSE",
+      "identity": [
+        34,
+        366505,
+        1237,
+        1792287169914800505,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/lineage.mjs",
+      "identity": [
+        34,
+        366506,
+        5036,
+        1792287169915203928,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/lineage.mjs",
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/LICENSE",
+      "identity": [
+        34,
+        366508,
+        1077,
+        1792287170323547195,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/LICENSE",
+      "sha256": "d6fa9f844dcae13c97571c856b63d08db52a63d266479588723c1a179672904b"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/registration.mjs",
+      "identity": [
+        34,
+        366509,
+        11367,
+        1792287170323742467,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/registration.mjs",
+      "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/sources.json",
+      "identity": [
+        34,
+        366510,
+        11739,
+        1792287170328538286,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/sources.json",
+      "sha256": "e4807b317f7420c36392279345ddc9e3225c435d333e42308f3ad14e2b5557e5"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor-profile.mjs",
+      "identity": [
+        34,
+        366512,
+        1286,
+        1792287170244641054,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor-profile.mjs",
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor.mjs",
+      "identity": [
+        34,
+        366513,
+        6616,
+        1792287170157341409,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor.mjs",
+      "sha256": "ffa2d51fbaa4813c2b457840d024aea3d9fe993fad997ff70cd719ca839d8dac"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/matcher.mjs",
+      "identity": [
+        34,
+        366514,
+        5118,
+        1792287170258899501,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/matcher.mjs",
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        366516,
+        1077,
+        1792287170221965171,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "identity": [
+        34,
+        366517,
+        1770,
+        1792287170228540366,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "identity": [
+        34,
+        366518,
+        20211,
+        1792287170228913886,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        366521,
+        1077,
+        1792287170182941596,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "identity": [
+        34,
+        366522,
+        1772,
+        1792287170188173161,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "identity": [
+        34,
+        366523,
+        2086,
+        1792287170194254423,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/license-notices.mjs",
+      "identity": [
+        34,
+        366524,
+        14229,
+        1792287170331198680,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/license-notices.mjs",
+      "sha256": "dcacfe371e23fcc985d5b8f24d3881ba8895436f98f4af445c30c3403f0f5f4e"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/processing-id.mjs",
+      "identity": [
+        34,
+        366526,
+        137,
+        1792287170328677968,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/processing-id.mjs",
+      "sha256": "9027d134723dd76960b46b7961eb373e7f220ef3b6f6ea0cd3f9ee192a55a960"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/protocol.mjs",
+      "identity": [
+        34,
+        366527,
+        112,
+        1792286911332445298,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/protocol.mjs",
+      "sha256": "4c750ccbaebf0c7016aed965061f0ffdc451bda72cb0e71736aa2162078a6c47"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+      "identity": [
+        34,
+        366528,
+        18528,
+        1792287067525371929,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+      "sha256": "b7a44dd8ee1828fb4253b1df8b1716bcece3812ba8e30d04f0158bbd4966b03e"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
+      "identity": [
+        34,
+        366529,
+        35869,
+        1792287295677239558,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
+      "sha256": "03376ce90c6bae71fbe4195a8d5f08f4dda81f7c7129afb26bf5a08b49c8b663"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/docs/research/streaming-resource-policy-next/freeze-next.py",
+      "identity": [
+        34,
+        371842,
+        3479,
+        1792287332583136586,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/docs/research/streaming-resource-policy-next/freeze-next.py",
+      "sha256": "8c1c4e97d2f63135035b41b5b1dac0c0ee18002d71ae419ca6c87649a89a8b98"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/docs/research/streaming-resource-policy-next/memory_accounting.py",
+      "identity": [
+        34,
+        371785,
+        3087,
+        1792287115695481329,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/docs/research/streaming-resource-policy-next/memory_accounting.py",
+      "sha256": "4cedbd8d7e414f24b3c4a530c39d0f23d19edd3ee5af87e762169af878666e7d"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/docs/research/streaming-resource-policy-next/run-next.py",
+      "identity": [
+        34,
+        371841,
+        8763,
+        1792287332582901736,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/docs/research/streaming-resource-policy-next/run-next.py",
+      "sha256": "16df19f8409fc61686b5a084c4b3cbede4df24166ca1684e7ee2c5c2748b73e3"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-extension/LICENSE",
+      "identity": [
+        34,
+        371704,
+        1077,
+        1792286933274390381,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-extension/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "identity": [
+        34,
+        371705,
+        6092,
+        1792286933274983583,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-extension/candidates.test.mjs",
+      "identity": [
+        34,
+        371703,
+        5998,
+        1792286933274101300,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-extension/candidates.test.mjs",
+      "sha256": "51b088565e1985fc55bdfff781e65270ed1c2d634c8f0606a6a8aa0363ffeb69"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-recovery/owner.mjs",
+      "identity": [
+        34,
+        371708,
+        8448,
+        1792286933276030098,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-recovery/owner.mjs",
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-recovery/owner.test.mjs",
+      "identity": [
+        34,
+        371707,
+        10470,
+        1792286933275538388,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-recovery/owner.test.mjs",
+      "sha256": "7066ed97a97e6ef758ab69c6f440debe2971a170ac4ad0903678385f625c69f4"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-third-view/LICENSE",
+      "identity": [
+        34,
+        371710,
+        1094,
+        1792286933276447137,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-third-view/LICENSE",
+      "sha256": "dda3cec39c89ee679fdb8307079bfcd09d3a6e26498b6ac045fe55e9ad3ea016"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "identity": [
+        34,
+        371712,
+        10291,
+        1792286933277853743,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-third-view/third-view.test.mjs",
+      "identity": [
+        34,
+        371711,
+        9096,
+        1792286933276624315,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-map-third-view/third-view.test.mjs",
+      "sha256": "ecfcb31aac68f3ecf564ffc94b585ac44aad182f1f745158c78c1adb27dc1541"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-plan-session/LICENSE",
+      "identity": [
+        34,
+        371715,
+        1077,
+        1792286933278547250,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-plan-session/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-plan-session/live-session.mjs",
+      "identity": [
+        34,
+        371718,
+        5548,
+        1792286933279282362,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-plan-session/live-session.mjs",
+      "sha256": "6e3ddc3971af8b2a0f1dd326e8edb59e18b106295d20a12ea92bb2e4e7877174"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-plan-session/live-session.test.mjs",
+      "identity": [
+        34,
+        371714,
+        7767,
+        1792286933278087933,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-plan-session/live-session.test.mjs",
+      "sha256": "00a08e42f63db35ab4fa3f1f6e6e2fa4d6872e162c8ffe58f730daf665a24cad"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-plan-session/session.mjs",
+      "identity": [
+        34,
+        371717,
+        8283,
+        1792286949682623645,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-plan-session/session.mjs",
+      "sha256": "5e6af1377e8fdc12feaa76a3afe1bfbeda50be8539edc7bdb982e074130326c8"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-plan-session/session.test.mjs",
+      "identity": [
+        34,
+        371716,
+        6813,
+        1792286933278742327,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-plan-session/session.test.mjs",
+      "sha256": "088826ee64fd09c6d7d451da5986a2e880c01b9389f5225f23188b39ac12e548"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "identity": [
+        34,
+        371722,
+        1237,
+        1792286933280578744,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "identity": [
+        34,
+        371720,
+        5949,
+        1792286949682355187,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "1b4ba1a468174b3fa8902750d2a4b556bb615f8725e2e5475e284756d9c90f20"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.test.mjs",
+      "identity": [
+        34,
+        371724,
+        11694,
+        1792286933280928165,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.test.mjs",
+      "sha256": "59bab501dbd3c077cc4fafd659427fcd4e10fd6fa15234f7d194661031fab1e6"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs",
+      "identity": [
+        34,
+        371723,
+        710,
+        1792286933280762446,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs",
+      "sha256": "985ee40defb105a51dc3c5c54c6998b1d989aae5550ee51118661426bb2d6ff3"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "identity": [
+        34,
+        371721,
+        8981,
+        1792286949681575251,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "sha256": "9bad2e4ba369ee22f70e65e20122ae5686577ef0201bb4721f1f71d0fea1922b"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/resource-policy-endurance.test.mjs",
+      "identity": [
+        34,
+        371782,
+        1983,
+        1792287032253006242,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/resource-policy-endurance.test.mjs",
+      "sha256": "796ec36718dcf7a42fd53bf58092fecb37e8f4e498232ccf58ba2e6ceff2746b"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "identity": [
+        34,
+        371779,
+        1428,
+        1792286949681042434,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "sha256": "6c0473b78413d238412e5e3e97b551b875abded313c12b316faa40bd446378f8"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/resource-policy.test.mjs",
+      "identity": [
+        34,
+        371781,
+        9068,
+        1792287108835626132,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-bootstrap/resource-policy.test.mjs",
+      "sha256": "7b73b14588c8f3778a95fa1b3bd6a1938b002d43f000f688c78f997e151cc501"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-tracking/LICENSE",
+      "identity": [
+        34,
+        371726,
+        1077,
+        1792286933281939772,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-tracking/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "identity": [
+        34,
+        371727,
+        16022,
+        1792286949682525072,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-tracking/tracker.test.mjs",
+      "identity": [
+        34,
+        371728,
+        7302,
+        1792286933282796357,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-streaming-tracking/tracker.test.mjs",
+      "sha256": "d44b22f50009b29009b6d4201e3366e0a34e2680fe7cb66faa69bac33b62052a"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/LICENSE",
+      "identity": [
+        34,
+        371731,
+        283,
+        1792286933283512515,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/LICENSE",
+      "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "identity": [
+        34,
+        371732,
+        2225,
+        1792286933283900390,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/covariance-rank.test.mjs",
+      "identity": [
+        34,
+        371735,
+        2881,
+        1792286933284654530,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/covariance-rank.test.mjs",
+      "sha256": "010b945112d5b6098d3b6825ea21a05fef2c92b8e9cb91e5c86e1a7554310710"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/fixtures.mjs",
+      "identity": [
+        34,
+        371733,
+        1585,
+        1792286933284130557,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/fixtures.mjs",
+      "sha256": "c8e9d1d26fbf8acbb0e89f7439c1ea30c7ecd38aad9956110c12a36f5e68e973"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "identity": [
+        34,
+        371737,
+        1685,
+        1792286933285541257,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "identity": [
+        34,
+        371730,
+        11194,
+        1792286933283317757,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/tracker.mjs",
+      "identity": [
+        34,
+        371734,
+        6416,
+        1792286933284445666,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/tracker.mjs",
+      "sha256": "84dcc33a6be2e05b7e8189fb425801fa5589f4df533cde1d5367e33fec44cc52"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/tracking.test.mjs",
+      "identity": [
+        34,
+        371736,
+        9179,
+        1792286933285064449,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-tracking-v2/tracking.test.mjs",
+      "sha256": "1e7f8ddd78e40e834b05718d725670662bc0b57e01132df6f28ab690cd69120a"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/LICENSE",
+      "identity": [
+        34,
+        371741,
+        1237,
+        1792286933286082389,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/contract.mjs",
+      "identity": [
+        34,
+        371743,
+        7859,
+        1792286933286704910,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/contract.test.mjs",
+      "identity": [
+        34,
+        371742,
+        5138,
+        1792286933286234245,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/contract.test.mjs",
+      "sha256": "d70a288f6224488ffb338010ff0ab8d715db9c4b7511fbd616a9f82b811130f3"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "identity": [
+        34,
+        371744,
+        2507,
+        1792286933286835027,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/initializer.mjs",
+      "identity": [
+        34,
+        371745,
+        14781,
+        1792286933287335713,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/initializer.mjs",
+      "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/initializer.test.mjs",
+      "identity": [
+        34,
+        371739,
+        5964,
+        1792286933285822205,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/initializer.test.mjs",
+      "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/linalg.mjs",
+      "identity": [
+        34,
+        371740,
+        4216,
+        1792286933285947252,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        371748,
+        1077,
+        1792286933288164269,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "identity": [
+        34,
+        371747,
+        43665,
+        1792286933287623904,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "identity": [
+        34,
+        371753,
+        14812,
+        1792286933289676200,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo-v2/initializer.test.mjs",
+      "identity": [
+        34,
+        371751,
+        5986,
+        1792286933288905710,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo-v2/initializer.test.mjs",
+      "sha256": "ecb1fbfa19ba0fab62874e07ca29e919721838f62e7247384465e3a7bfb9e5d0"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "identity": [
+        34,
+        371752,
+        4961,
+        1792286933289266321,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo-v2/linalg.test.mjs",
+      "identity": [
+        34,
+        371750,
+        1613,
+        1792286933288515308,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-monocular-vo-v2/linalg.test.mjs",
+      "sha256": "acc583a24810b14e8216e00307c6e9476e0121a12572600eb823025f1aa2b952"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-streaming-lineage/LICENSE",
+      "identity": [
+        34,
+        371757,
+        1237,
+        1792286933290599020,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-streaming-lineage/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-streaming-lineage/lineage.mjs",
+      "identity": [
+        34,
+        371756,
+        5036,
+        1792286933290306335,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-streaming-lineage/lineage.mjs",
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-streaming-lineage/lineage.test.mjs",
+      "identity": [
+        34,
+        371755,
+        7555,
+        1792286933290083866,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-streaming-lineage/lineage.test.mjs",
+      "sha256": "f0970ed019448c4d813ce70812e228e391fbd424b95ee2b2d65855bbf1d80475"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-three-fix-plan-registration/LICENSE",
+      "identity": [
+        34,
+        371759,
+        1077,
+        1792286933290882371,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-three-fix-plan-registration/LICENSE",
+      "sha256": "d6fa9f844dcae13c97571c856b63d08db52a63d266479588723c1a179672904b"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-three-fix-plan-registration/registration.mjs",
+      "identity": [
+        34,
+        371761,
+        11367,
+        1792286933292070835,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-three-fix-plan-registration/registration.mjs",
+      "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-three-fix-plan-registration/registration.test.mjs",
+      "identity": [
+        34,
+        371760,
+        10572,
+        1792286933291189640,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/ordinal-three-fix-plan-registration/registration.test.mjs",
+      "sha256": "aa6246a9bdc522c9ae3a93b986df4b7d109a7ae0ec314b33d50f81f19ca936e5"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/extractor-profile.mjs",
+      "identity": [
+        34,
+        371766,
+        1286,
+        1792286933293356437,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/extractor-profile.mjs",
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/extractor-verify-sources.mjs",
+      "identity": [
+        34,
+        371767,
+        2321,
+        1792286933293592155,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/extractor-verify-sources.mjs",
+      "sha256": "63d8aa3f45f6399ab76fe19801dd8c1781a0d8f1e7e2f822dbf043d50783931e"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/extractor.mjs",
+      "identity": [
+        34,
+        371768,
+        6580,
+        1792286933293751161,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/extractor.mjs",
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/extractor.test.mjs",
+      "identity": [
+        34,
+        371763,
+        11166,
+        1792286933292409766,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/extractor.test.mjs",
+      "sha256": "9da2b85a7a627fedd9b0bc44920e4694b07da3cee4b16654998830bf34532895"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/matcher.mjs",
+      "identity": [
+        34,
+        371765,
+        5118,
+        1792286933292936176,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/matcher.mjs",
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/matcher.test.mjs",
+      "identity": [
+        34,
+        371764,
+        7687,
+        1792286933292679386,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/matcher.test.mjs",
+      "sha256": "b8e697fbf6bff1b3edd63c81822c63e93e4a930420ff6d857e9eb1355e0963d1"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        371770,
+        1077,
+        1792286933294008290,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "identity": [
+        34,
+        371771,
+        1770,
+        1792286933294126484,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "identity": [
+        34,
+        371772,
+        20211,
+        1792286933294404195,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        371775,
+        1077,
+        1792286933294771875,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "identity": [
+        34,
+        371778,
+        1772,
+        1792286933296155210,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "identity": [
+        34,
+        371776,
+        2086,
+        1792286933295243360,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    {
+      "path": "/tmp/walkthu-streaming-resource-policy/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "identity": [
+        34,
+        371777,
+        85279,
+        1792286933295416186,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-streaming-resource-policy/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "path": "/usr/bin/python3.13",
+      "identity": [
+        27,
+        9223372036855081572,
+        6832784,
+        1786363619000000000,
+        33261
+      ],
+      "realpath": "/usr/bin/python3.13",
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "identity": [
+        27,
+        1844065,
+        124827920,
+        1790150208000000000,
+        33261
+      ],
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  ],
+  "aliases": [],
+  "phases": {
+    "endurance": {
+      "ownRssBytes": 268435456,
+      "cwd": "/tmp/walkthu-streaming-resource-policy",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=128",
+        "--test",
+        "--test-concurrency=1",
+        "experiments/ordinal-monocular-streaming-bootstrap/resource-policy-endurance.test.mjs"
+      ]
+    }
+  },
+  "expectedTests": 1,
+  "executionScope": "endurance only: explicit test file, no default glob",
+  "scope": "Authored analytic controls only; count admission is not solver endurance or actual tracking duration."
+}
