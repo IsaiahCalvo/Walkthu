@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "known_epochs": [
+    {
+      "pid": 55642,
+      "start": "1146939",
+      "pgid": 55641,
+      "ppid": 55641,
+      "state": "R",
+      "rss": 11010048
+    },
+    {
+      "pid": 55641,
+      "start": "1146939",
+      "pgid": 55641,
+      "ppid": 55638,
+      "state": "S",
+      "rss": 655360
+    },
+    {
+      "pid": 55638,
+      "start": "1146928",
+      "pgid": 55638,
+      "ppid": 462,
+      "state": "S",
+      "rss": 1835008
+    },
+    {
+      "pid": 55643,
+      "start": "1146952",
+      "pgid": 55643,
+      "ppid": 55642,
+      "state": "Z",
+      "rss": 0
+    }
+  ],
+  "matching_epochs_remaining": [],
+  "known_groups": [
+    55638,
+    55641,
+    55643
+  ],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 0.64,
+  "tool_exit_code": 0,
+  "receipt_sha256": "58039b5c02c68d50293663b259e089d0d2b910bcf1cb9c9d16afcb137a402fbd",
+  "scope": "independent postreturn known epoch/group absence, authored controls only"
+}

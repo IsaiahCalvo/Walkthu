@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import unittest
 
 from produce_empirical_inventory import (FIELDS, SOURCE, MATCHER_PINS, clock_ns, feature_windows,
-    load_frozen_engine, rows_from_complete_maggie)
+    claim_empty_output_directory, load_frozen_engine, rows_from_complete_maggie)
 from empirical_inventory_gate import (SEAL_PROTOCOL_V2, reference_scope_v2,
     reference_scope_v2_valid, validate_reference_gate)
 
@@ -34,14 +34,14 @@ class NumericWindow:
 
 
 def authored(rows, header_change=None):
-    names = list(FIELDS) + ['unused_' + str(i) for i in range(116)] + ['']
+    names = list(FIELDS) + ['unused_' + str(i) for i in range(117)]
     if header_change:
         header_change(names)
     body = ','.join(names) + '\n'
     for row in rows:
         # Every nonmagnetic field is deliberately nonnumeric, so any attempt to
         # numerically consume those fields fails rather than influencing features.
-        body += ','.join(row + ['UNSELECTED-NONNUMERIC'] * 116 + ['']) + '\n'
+        body += ','.join(row + ['UNSELECTED-NONNUMERIC'] * 117) + '\n'
     return body.encode()
 
 
@@ -53,6 +53,32 @@ def parse(body):
 
 
 class FeatureProducerControls(unittest.TestCase):
+    def test_nonempty_terminal_maggie_field_and_padding_schema_refusal(self):
+        row = ['1000000001', '3', '4', '0', '1', '2', '3']
+        samples, _ = parse(authored([row], lambda names: names.__setitem__(-1, 'vl53l1x_time_ns')))
+        self.assertEqual(samples[0].magnitude_ut, 5)
+        with self.assertRaises(ValueError):
+            parse(authored([row], lambda names: names.__setitem__(-1, '')))
+
+    def test_fresh_owner_directory_accepted_nonempty_reuse_preserved_and_refused(self):
+        with tempfile.TemporaryDirectory(dir='/dev/shm') as folder:
+            path = Path(folder) / 'new-output'
+            claim_empty_output_directory(path)
+            claim_empty_output_directory(path)  # Fresh owner-created EMPTY directory.
+            prior = path / 'prior-unique-artifact'
+            prior.write_bytes(b'authored-prior-artifact-preserve')
+            with self.assertRaises(ValueError):
+                claim_empty_output_directory(path)
+            self.assertEqual(prior.read_bytes(), b'authored-prior-artifact-preserve')
+            target = Path(folder) / 'empty-real-target'
+            target.mkdir()
+            alias = Path(folder) / 'symbolic-output'
+            alias.symlink_to(target, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                claim_empty_output_directory(alias)
+            self.assertTrue(alias.is_symlink())
+            self.assertEqual(list(target.iterdir()), [])
+
     def test_loader_refuses_changed_source_before_execution_or_import_mutation(self):
         with tempfile.TemporaryDirectory(dir='/dev/shm') as folder:
             root = Path(folder)
