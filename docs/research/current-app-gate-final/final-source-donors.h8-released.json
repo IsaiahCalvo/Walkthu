@@ -1,0 +1,34 @@
+{
+  "schema": "walkthu-final-source-donors/v1",
+  "runtimeAdmission": false,
+  "releaseContext": "Owner reports H8 whole PASS175.028s, both actual cases passed, input guards held and all owned processes gone. Future source hashes, forecast and mutation still need a fresh explicit admission after the pending numerical recovery change is settled.",
+  "donors": [
+    {
+      "root": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+      "head": "7da899b8fde236956e40f8df10411c81788d4a15",
+      "ownerReleased": true,
+      "scope": "tracked-ordinary-source-only",
+      "metadataDevice": 34,
+      "metadataRootInode": 338927
+    },
+    {
+      "root": "/tmp/walkthu-full-gate-source-20261017",
+      "head": "87790d48bd8404ec92011d4f9dcefe526882121f",
+      "ownerReleased": true,
+      "scope": "tracked-ordinary-source-only",
+      "metadataDevice": 34,
+      "metadataRootInode": 8490
+    }
+  ],
+  "installedDependencyDonor": {
+    "root": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+    "manifest": "/dev/shm/walkthu-h8-preparation-20261018-a/dependencies/dependencies.json",
+    "sha256": "f4b2cd93d3e28825bb8419bc61f02e14ec6eff408b3cf54f9cb6fe64dd412ace"
+  },
+  "evidenceLimits": [
+    "Exact heads and root/device metadata were read after owner release; actual donor source bodies have not been hashed by this phase.",
+    "Only tracked ordinary immutable source with matching canonical Git blob and raw SHA256 may be hardlinked; no cache, generated output, retired devshm input or deletion.",
+    "H8 terminal proof must be independently pinned by the later forecast invocation; this source catalog is not a substitute for that proof or runtime admission.",
+    "The final canonical commit is intentionally not frozen while the numerical recovery implementation remains pending."
+  ]
+}
