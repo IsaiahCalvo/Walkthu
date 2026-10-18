@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { createPlanTrackingSession } from './kernel/ordinal-monocular-plan-session/session.mjs';
 import { createStreamingFrameOwner } from './kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs';
+import { ownStreamingResourcePolicy } from './kernel/ordinal-monocular-streaming-bootstrap/resource-policy.mjs';
 
 import { BROWSER_GAUGE_PROTOCOL } from './protocol.mjs';
 export { BROWSER_GAUGE_PROTOCOL };
@@ -28,8 +29,12 @@ function frontendDiagnostics(observations) {
     authority: 'reported-upstream-frontend-diagnostics-not-pose-or-calibration' };
 }
 
+export const BROWSER_STREAMING_RESOURCES = Object.freeze({ protocol: 'walkthu-streaming-resource-policy/v1',
+  maxAcceptedFrames: 1000000, maxReceivedCalls: 2000000, maxSuccessfulFixEvents: 4096 });
+
 /** Worker realm only. Confirmation tickets and pose/registration authority never cross the boundary. */
-export function createBrowserGaugeRuntime(options = {}) {
+export function createBrowserGaugeRuntime(options = {}, resourcePolicy = BROWSER_STREAMING_RESOURCES) {
+  const resources = ownStreamingResourcePolicy(resourcePolicy);
   const now = options.now ?? (() => performance.now());
   let owner = null, source = null, ingressOwner = null, plan = null, latest = null, closed = false;
   let lastOrdinal = -1, sequence = 0, numericalSequence = 0, lastNumericalOrdinal = -1, lastPnPCalls = 0, lastNumericalPhase = 'waiting';
@@ -41,7 +46,7 @@ export function createBrowserGaugeRuntime(options = {}) {
     mapGeneration++;
     numericalOwnerEpoch = `browser-map-generation:${mapGeneration}`;
     if (numericalOwnerEpoch === owner.ownerEpoch) numericalOwnerEpoch += ':fresh';
-    plan = createPlanTrackingSession({ ...construction, ownerEpoch: numericalOwnerEpoch });
+    plan = createPlanTrackingSession({ ...construction, ownerEpoch: numericalOwnerEpoch }, resources);
     plan.setPhysicalLevel(physicalLevel);
     numericalSequence = 0; lastNumericalOrdinal = -1; lastPnPCalls = 0; lastNumericalPhase = 'waiting';
     restartPending = false;
@@ -70,8 +75,8 @@ export function createBrowserGaugeRuntime(options = {}) {
             model: message.model, featureLineageContract: 'monotonic-mint/v1' };
           // Independent software owners share actual source context. Role labels
           // below distinguish delivery domains, never camera acquisition epochs.
-          ingressOwner = createStreamingFrameOwner(construction);
-          plan = createPlanTrackingSession(construction);
+          ingressOwner = createStreamingFrameOwner(construction, resources);
+          plan = createPlanTrackingSession(construction, resources);
           // Reuse the kernel's validated, independently owned declaration, not
           // the caller's mutable init object when constructing a later map.
           construction = freeze({ ...construction, model: plan.model });
@@ -171,6 +176,7 @@ export function createBrowserGaugeRuntime(options = {}) {
                 !finite(proof.beforeSendPerformanceMs) || !finite(parentAge) || parentAge < 0 ||
                 !finite(workerElapsed) || workerElapsed < 0 || parentAge + workerElapsed > 1000) response = state('stale-or-unavailable-browser-confirmation');
             else if (usedFixIds.has(message.fixEventId)) response = state('duplicate-browser-fix-event');
+            else if (usedFixIds.size >= resources.maxSuccessfulFixEvents) response = state('browser-fix-event-capacity-exhausted');
             else {
               const fixed = plan.confirmHere({ confirmation: current.ticket, fixEventId: message.fixEventId, page: message.page });
               if (fixed.actionStatus === 'fix-captured' || fixed.actionStatus === 'conditional-registration') usedFixIds.add(message.fixEventId);
@@ -190,6 +196,7 @@ export function createBrowserGaugeRuntime(options = {}) {
       return freeze({ protocol: BROWSER_GAUGE_PROTOCOL, id: plain(message) && text(message.id) ? message.id : null,
         owner, ...response,
         numericalMap: mapIdentity(), selectedPhysicalLevel: physicalLevel,
+        resourcePolicy: resources, successfulFixEventCount: usedFixIds.size,
         requestSequenceDomains: { currentSource: 'browser-worker-ingress-reads/v1', planFixedSource: 'browser-numerical-plan-deliveries/v1' },
         metricScale: null, positionM: null, physicalUp: null, physicalFloorSensorQualified: false,
         walkingHeadingRad: null, calibrationQualified: false, hardwareQualified: false, sourceQualified: false,

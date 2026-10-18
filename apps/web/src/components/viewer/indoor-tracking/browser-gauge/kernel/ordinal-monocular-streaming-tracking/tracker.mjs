@@ -1,4 +1,5 @@
 /** MIT. Causal camera-gauge tracking; never physical position or walking heading. */
+import { ownStreamingResourcePolicy } from '../ordinal-monocular-streaming-bootstrap/resource-policy.mjs';
 import { createStreamingFrameOwner, freeze } from '../ordinal-monocular-streaming-bootstrap/frame-owner.mjs';
 import { createStreamingMonocularBootstrap } from '../ordinal-monocular-streaming-bootstrap/bootstrap.mjs';
 import { solveFixedMapPnP } from '../ordinal-monocular-tracking-v2/pnp.mjs';
@@ -34,9 +35,10 @@ function worldFromCamera(pose) {
 const recoveryCapabilities = new WeakSet();
 export function isStreamingRecoveryCapability(value) { return recoveryCapabilities.has(value); }
 
-function createTracker(options, provide = null) {
+function createTracker(options, provide = null, resourcePolicy) {
+  const resources = ownStreamingResourcePolicy(resourcePolicy);
   // Both owners start at the actual first request; bootstrap never renumbers a prefix.
-  const all = createStreamingFrameOwner(options), bootstrap = createStreamingMonocularBootstrap(options);
+  const all = createStreamingFrameOwner(options, resources), bootstrap = createStreamingMonocularBootstrap(options, resources);
   const model = freeze({ width: all.model.width, height: all.model.height, K: [...all.model.K] });
   let phase = 'waiting', reason = 'waiting-for-owned-streaming-bootstrap', calls = 0, accepted = 0;
   let pnpCalls = 0, successfulPnP = 0, inserted = 0, pruned = 0;
@@ -61,14 +63,14 @@ function createTracker(options, provide = null) {
   const tracker = Object.freeze({
     model: all.model, modelKey: all.modelKey,
     accept(raw) {
-      if (calls < STREAMING_TRACKING_POLICY.maxReceivedCalls) calls++;
+      if (calls < resources.maxReceivedCalls) calls++;
       else retire('retired', 'streaming-tracker-call-budget');
       if (accepting) { retire('failed', 'streaming-tracker-reentrant-input'); return freeze(base()); }
       if (terminal()) return freeze(base());
       accepting = true;
       let currentSource = null;
       try {
-        if (accepted >= STREAMING_TRACKING_POLICY.maxAcceptedFrames) {
+        if (accepted >= resources.maxAcceptedFrames) {
           retire('retired', 'streaming-tracker-frame-budget'); return freeze(base());
         }
         const current = all.accept(raw);
@@ -226,7 +228,7 @@ function createTracker(options, provide = null) {
   return tracker;
 }
 
-export function createStreamingCameraTracker(options) { return createTracker(options); }
+export function createStreamingCameraTracker(options, resourcePolicy) { return createTracker(options, null, resourcePolicy); }
 
 /** Separate opt-in recovery lifecycle; the original tracker is never reopened. */
 export function createStreamingCameraRecoveryOwner(options) {

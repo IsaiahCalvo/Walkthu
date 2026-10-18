@@ -3,10 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { createBrowserGaugeRuntime, BROWSER_GAUGE_PROTOCOL } from './runtime.mjs';
+import { createBrowserGaugeRuntime, BROWSER_GAUGE_PROTOCOL, BROWSER_STREAMING_RESOURCES } from './runtime.mjs';
 import { BROWSER_GAUGE_LICENSE_NOTICES, installBrowserGaugeLicenseNotices } from './license-notices.mjs';
 import { BROWSER_KERNEL_SHA256 } from './processing-id.mjs';
 import { createPlanTrackingSession } from './kernel/ordinal-monocular-plan-session/session.mjs';
+import { createPlanTrackingSession as createOriginalSession } from '../../../../../../../experiments/ordinal-monocular-plan-session/session.mjs';
 const owner = Object.freeze({ ownerId:'authored',walkthroughId:'walk',sessionId:'s',ownerEpoch:'owner-1' });
 const source = Object.freeze({protocol:'walkthu-browser-camera-source/v1',epoch:'browser-e',frameId:'browser-image',imageTransformId:'authored-letterbox',
   featureStreamId:'browser-features',width:320,height:240,sourceWidth:640,sourceHeight:480,
@@ -19,7 +20,7 @@ function points(rotation,t){const p=[];for(let row=0;row<6;row++)for(let col=0;c
   const X=[(col-4.5)*.3,(row-2.5)*.3,5+((col*7+row*3)%11)*.32];
   const q=[0,1,2].map(i=>rotation.slice(i*3,i*3+3).reduce((s,x,k)=>s+x*X[k],t[i]));
   const point={featureId:1+row*10+col,x:320*q[0]/q[2]+159.5,y:320*q[1]/q[2]+119.5};assert.ok(point.x>=0&&point.x<model.width&&point.y>=0&&point.y<model.height,'authored projection must be inside declared image');p.push(point);}return p;}
-function fixture(currentOwner=owner,currentModel=model){const runtime=createBrowserGaugeRuntime();let id=0;
+function fixture(currentOwner=owner,currentModel=model,resourcePolicy){const runtime=createBrowserGaugeRuntime({},resourcePolicy);let id=0;
  const send=(op,body={})=>runtime.accept({protocol:BROWSER_GAUGE_PROTOCOL,id:String(++id),owner:currentOwner,op,processingImplementationSha256:BROWSER_KERNEL_SHA256,...body});
  assert.equal(send('init',{source,model:currentModel}).reason,'waiting-for-browser-feature-read');
  return {runtime,send};}
@@ -45,6 +46,12 @@ test('isolated kernel graph has exact inverse browser provenance and explicit or
   assert.equal(createHash('sha256').update(body).digest('hex'),row.originalSha256);}
  assert.deepEqual(manifest.rows.filter(r=>r.storage==='repository-vendor').map(r=>r.source),['ordinal-monocular-vo/vendor/jsfeat-linalg.cjs','visual-features/vendor/jsfeat-selected.cjs']);
  assert.equal(manifest.rows.filter(r=>r.replacements.length).length,5);assert.equal(manifest.numericalChanges,false);
+ assert.equal(manifest.baseCommit,'c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3');
+ assert.equal(manifest.baseTree,'1a64160a04233370abb201b914f1fc73f3dcfece');assert.equal(manifest.resourcePolicyChanges,true);
+ assert.deepEqual(manifest.sourceSelector,{kind:'exact-git-tree',tree:manifest.baseTree});
+ for(const row of manifest.rows){let body=readFileSync(new URL(row.storage==='repository-vendor'?'../../../../../../../'+row.repositoryPath:'./kernel/'+row.source,import.meta.url),'utf8');
+  for(const[a,b]of row.replacements)body=body.replace(b,a);
+  assert.equal(createHash('sha1').update('blob '+Buffer.byteLength(body)+'\0').update(body).digest('hex'),row.originalGitBlob);}
  for(const row of manifest.rows)for(const[before,after]of row.replacements)assert.ok(row.source==='ordinal-monocular-streaming-bootstrap/frame-owner.mjs'||before.includes('vendor/')&&after.includes('/experiments/')&&after.endsWith(".cjs'"),'only exact vendor import aliases or browser owner provenance may differ');
 });
 test('browser source cannot use Go protocol, Expo receipt or a mismatched independently held model',()=>{
@@ -176,8 +183,8 @@ test('empty absence still enforces original source-clock monotonicity before any
  assert.equal(f.send('frame',invalid).kind,'withdrawn');
 });
 
-test('pre-seed empty inputs still reach original bootstrap counters and unchanged 4096-frame source budget',()=>{
- const f=fixture();let last;
+test('explicit legacy profile retains original bootstrap counters and4096-frame source budget',()=>{
+ const f=fixture(owner,model,{...BROWSER_STREAMING_RESOURCES,maxAcceptedFrames:4096,maxReceivedCalls:8192});let last;
  for(let n=0;n<4096;n++){
   last=f.send('frame',frame(n));assert.equal(last.diagnostics.ingress.requestSequence,n+1);
   assert.equal(last.diagnostics.numerical.delivered,true);assert.equal(last.diagnostics.numerical.requestSequence,n+1);
@@ -301,4 +308,78 @@ test('a caller cannot mutate the initial model declaration used by later maps',(
  const pose=f.send('frame',frame(6,cohort(R,[.4,.04,.03],120)));
  assert.equal(pose.canConfirmCurrent,true);assert.equal(pose.provenance.width,model.width);
  assert.equal(pose.provenance.epoch,source.epoch);assert.equal(pose.provenance.receiptClock.epoch,source.epoch);
+});
+
+
+test('browser selects count-limited longer resources and admits source history beyond4096',()=>{
+ assert.deepEqual(BROWSER_STREAMING_RESOURCES,{protocol:'walkthu-streaming-resource-policy/v1',maxAcceptedFrames:1000000,maxReceivedCalls:2000000,maxSuccessfulFixEvents:4096});
+ const f=fixture();let result;
+ for(let n=0;n<4097;n++)result=f.send('frame',frame(n));
+ assert.equal(result.kind,'status');assert.equal(result.diagnostics.ingress.requestSequence,4097);
+ assert.equal(result.diagnostics.numerical.currentInputConsumed,true);assert.equal(result.tracking.acceptedRequests,4097);
+ assert.equal(result.currentSource.sourceReadOrdinal,4096);assert.equal(result.provenance.epoch,source.epoch);
+ assert.equal(result.canConfirmCurrent,false);assert.equal(result.conditionalPlan,null);assert.equal(result.metricScale,null);
+ const bad=frame(4097);bad.frame.receiptClock.value=0;
+ assert.equal(f.send('frame',bad).kind,'withdrawn');
+});
+
+test('global fix capacity and duplicate history survive reset, level change and map recovery',()=>{
+ const policy={...BROWSER_STREAMING_RESOURCES,maxAcceptedFrames:50,maxReceivedCalls:100,maxSuccessfulFixEvents:2};
+ const f=fixture(owner,model,policy);policy.maxSuccessfulFixEvents=50;
+ f.send('level',{level:'ground'});f.send('frame',frame(0));f.send('frame',frame(1,points(I,[0,0,0])));
+ assert.equal(f.send('frame',frame(2,points(R,[.7,.04,.03]))).tracking.phase,'provisional-seed');
+ let current=f.send('frame',frame(3,points(R,[.4,.04,.03])));
+ assert.equal(fixCurrent(f,current,'bounded-A',[.4,.04,.03]).successfulFixEventCount,1);
+ f.send('reset-registration');current=f.send('frame',frame(4,points(R,[.6,.04,.03])));
+ assert.equal(fixCurrent(f,current,'bounded-B',[.6,.04,.03]).successfulFixEventCount,2);
+ assert.equal(f.send('frame',frame(5,cohort(R,[.6,.04,.03],60))).tracking.phase,'lost');
+ f.send('level',{level:null});const restarted=f.send('frame',frame(6));
+ assert.equal(restarted.numericalMap.generation,1);assert.equal(restarted.selectedPhysicalLevel,null);assert.equal(restarted.planState.level,null);
+ f.send('level',{level:'upper'});f.send('frame',frame(7,cohort(I,[0,0,0],120)));
+ assert.equal(f.send('frame',frame(8,cohort(R,[.7,.04,.03],120))).tracking.phase,'provisional-seed');
+ current=f.send('frame',frame(9,cohort(R,[.4,.04,.03],120)));
+ assert.equal(fixCurrent(f,current,'bounded-A',[.4,.04,.03]).reason,'duplicate-browser-fix-event');
+ current=f.send('frame',frame(10,cohort(R,[.6,.04,.03],120)));
+ const capped=fixCurrent(f,current,'bounded-C',[.6,.04,.03]);
+ assert.equal(capped.reason,'browser-fix-event-capacity-exhausted');assert.equal(capped.successfulFixEventCount,2);
+ assert.equal(capped.planState.anchorCount,0);assert.equal(capped.resourcePolicy.maxSuccessfulFixEvents,2);
+ assert.equal(capped.canConfirmCurrent,false);assert.equal(capped.conditionalPlan,null);
+ assert.equal(f.send('frame',frame(11,cohort(R,[.6,.04,.03],180))).tracking.phase,'lost');
+ f.send('level',{level:'upper-two'});const second=f.send('frame',frame(12));
+ assert.equal(second.numericalMap.generation,2);assert.notEqual(second.numericalMap.ownerEpoch,restarted.numericalMap.ownerEpoch);
+ assert.equal(second.planState.level.id,'upper-two');assert.equal(second.provenance.epoch,source.epoch);
+ assert.equal(second.diagnostics.ingress.requestSequence,13);assert.equal(second.tracking.actualPnPCalls,0);
+ f.send('frame',frame(13,cohort(I,[0,0,0],240)));
+ assert.equal(f.send('frame',frame(14,cohort(R,[.7,.04,.03],240))).tracking.phase,'provisional-seed');
+ const secondPose=f.send('frame',frame(15,cohort(R,[.4,.04,.03],240)));
+ assert.equal(secondPose.canConfirmCurrent,true);
+ assert.equal(fixCurrent(f,current,'old-map-reference',[.6,.04,.03]).reason,'stale-or-unavailable-browser-confirmation');
+ current=f.send('frame',frame(16,cohort(R,[.6,.04,.03],240)));
+ assert.equal(fixCurrent(f,current,'bounded-B',[.6,.04,.03]).reason,'duplicate-browser-fix-event');
+ current=f.send('frame',frame(17,cohort(R,[.4,.24,.03],240)));
+ const stillCapped=fixCurrent(f,current,'bounded-D',[.4,.24,.03]);
+ assert.equal(stillCapped.reason,'browser-fix-event-capacity-exhausted');assert.equal(stillCapped.successfulFixEventCount,2);
+ assert.equal(stillCapped.planState.anchorCount,0);assert.equal(stillCapped.conditionalPlan,null);
+});
+
+
+test('original and derived compiled bodies have equivalent geometry/fix/projection prefixes',()=>{
+ const options={epoch:source.epoch,ownerEpoch:owner.ownerEpoch,imageFrameId:source.frameId,pixelTransformId:source.imageTransformId,
+  processingImplementationSha256:BROWSER_KERNEL_SHA256,model,featureLineageContract:'monotonic-mint/v1'};
+ const original=createOriginalSession(options,BROWSER_STREAMING_RESOURCES), derived=createPlanTrackingSession(options,BROWSER_STREAMING_RESOURCES);
+ const normalize=value=> typeof value==='string'?value==='expo-js-performance'?'browser-performance-receipt':value==='walkthu-go-monocular-ordinal/v1'?'walkthu-browser-monocular-ordinal/v1':value:
+  Array.isArray(value)?value.map(normalize):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).map(([key,child])=>[key,normalize(child)])):value;
+ original.setPhysicalLevel('ground');derived.setPhysicalLevel('ground');
+ for(const[n,t]of[[0,null],[1,[0,0,0]],[2,[.7,.04,.03]],[3,[.4,.04,.03]],[4,[.6,.04,.03]],[5,[.4,.24,.03]],[6,[.5,.14,.03]]]) {
+  const coordinates=t===null?[]:points(n===1?I:R,t), rows=[original,derived].map((session,index)=>session.accept({
+   protocol:index?'walkthu-browser-monocular-ordinal/v1':'walkthu-go-monocular-ordinal/v1',epoch:source.epoch,ownerEpoch:owner.ownerEpoch,
+   requestId:`${owner.ownerEpoch}:request:${n+1}`,requestSequence:n+1,readOrdinal:n,skippedReadAttempts:0,imageFrameId:source.frameId,
+   processingImplementationSha256:BROWSER_KERNEL_SHA256,pixelTransformId:source.imageTransformId,modelKey:session.modelKey,width:320,height:240,
+   axes:'software-image-x-right-y-down-z-forward',receipt:{id:index?'browser-performance-receipt':'expo-js-performance',epoch:source.epoch,unit:'ms',semantics:'receipt-only',beforeMs:n*50+1,afterMs:n*50+1},
+   captureClock:null,rawCaptureTimestampNs:null,nativeFrameId:null,sourceCameraOrdinal:null,features:coordinates.map(p=>({id:p.featureId,point:[p.x,p.y]}))}));
+  assert.deepEqual(normalize(rows[0]),rows[1]);
+  if(n>=3&&n<=5) {const fixes=[original,derived].map((session,index)=>session.confirmHere({confirmation:rows[index].confirmation,fixEventId:`equivalent-${n}`,page:page(.5-.2*t[0],.5-.2*t[1])}));
+   assert.deepEqual(normalize(fixes[0]),fixes[1]);assert.equal(fixes[1].anchorCount,n-2);}
+  if(n===6)assert.equal(rows[1].projection.status,'conditional-projection');
+ }
 });
