@@ -1,0 +1,54 @@
+{
+  "schema": "walkthu-fixed-public-frontend-absence-exclusion/v1",
+  "metadataPrefixReads": 218,
+  "rows": [
+    {
+      "readIndex": 213,
+      "localPortState": "observed",
+      "features": 51,
+      "sameTransformedPixelHashAsPreceding": false,
+      "fixedContextAndIncreasingReceiptVerified": true
+    },
+    {
+      "readIndex": 214,
+      "localPortState": "observed",
+      "features": 51,
+      "sameTransformedPixelHashAsPreceding": false,
+      "fixedContextAndIncreasingReceiptVerified": true
+    },
+    {
+      "readIndex": 215,
+      "localPortState": "observed",
+      "features": 51,
+      "sameTransformedPixelHashAsPreceding": false,
+      "fixedContextAndIncreasingReceiptVerified": true
+    },
+    {
+      "readIndex": 216,
+      "localPortState": "unknown",
+      "features": 0,
+      "sameTransformedPixelHashAsPreceding": false,
+      "fixedContextAndIncreasingReceiptVerified": true
+    },
+    {
+      "readIndex": 217,
+      "localPortState": "seeded",
+      "features": 0,
+      "sameTransformedPixelHashAsPreceding": false,
+      "fixedContextAndIncreasingReceiptVerified": true
+    }
+  ],
+  "directlyRecordedTrackerReason": null,
+  "directlyRecordedQualityCountsAt216": null,
+  "inferredTrackerReasonAt216": "insufficient-consistent-tracks",
+  "inferenceScope": "exact frozen producer/tracker/adapter/driver branch exclusion, not directly recorded telemetry",
+  "inferredRetainedCountUpperBoundAt216": 25,
+  "previousTrackerPointCountInferred": 51,
+  "requiredUnobservedNextMeasurement": [
+    "frontend reason",
+    "seeded/previous/forwardAccepted/retained/retainedRatio",
+    "observation adapter reason and reset/retired counts"
+  ],
+  "physicalCause": "unknown",
+  "rawIdsCoordinatesPixelsPosesExported": false
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-public-frontend-observer-source-derivation/v1",
+  "originalDriverSha256": "0b185eaccd7f1f86b7729bfd3878c0aeb6d70c4f9959a7c9c03075a3fa7597b1",
+  "derivedDriverSha256": "4d8f86f766106b2b6428c5bd15ad6cbbeeb1e1e15d78746b812d0bbc9a5cdeef",
+  "observerSha256": "d26aeb5d22b5c2a915bff79e13f907ee97f5a28dbc3d3b50a125d07faa95a126",
+  "exactInverse": true,
+  "numericalChanges": false,
+  "changes": [
+    "absolute aliases for original relative static imports",
+    "observe actual frontend result before local port flattening",
+    "subclass delegates actual adapter accept once and returns its same result after metadata observation"
+  ],
+  "inputPixelsTracksIdsCoordinatesClocksAndOriginalJournalUnchangedBySource": true,
+  "noOriginalArithmeticBranchStateOrThresholdChanges": true,
+  "scope": "source inverse proof only; syntax/runtime/public-input output parity UNRUN",
+  "diagnosticSideEffects": "bounded synchronous count/reason journal; any diagnostic error aborts qualification, never supplies authority",
+  "generatedModuleImported": false,
+  "imagesRead": false,
+  "estimatorExecuted": false
+}

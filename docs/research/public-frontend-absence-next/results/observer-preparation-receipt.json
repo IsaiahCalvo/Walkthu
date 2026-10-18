@@ -1,0 +1,20 @@
+{
+  "sourcePins": {
+    "/tmp/walkthu-camera-pipeline-availability/experiments/public-frontend-absence-next/derive.py": "6ba00ef4a3b67e81926ec3a0916f0db2941cdaf551bc076cb762d4f20e2d48a2",
+    "/tmp/walkthu-camera-pipeline-availability/experiments/public-frontend-absence-next/observer.mjs": "d26aeb5d22b5c2a915bff79e13f907ee97f5a28dbc3d3b50a125d07faa95a126"
+  },
+  "sourcePrePostHeld": true,
+  "elapsedSeconds": 0.02412321099836845,
+  "cpu": [
+    4
+  ],
+  "peakProcessRssBytes": 11141120,
+  "outputBytes": 8593,
+  "outputCapBytes": 65536,
+  "oomBefore": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "oomAfter": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "numericalOrImageExecution": false,
+  "generatedModuleImported": false,
+  "childProcessesStarted": 0,
+  "success": true
+}
