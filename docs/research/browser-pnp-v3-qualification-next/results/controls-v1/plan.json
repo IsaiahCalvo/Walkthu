@@ -1,0 +1,1400 @@
+{
+  "schema": "walkthu-browser-pnp-v3-next-frozen/v1",
+  "root": "/tmp/walkthu-browser-pnp-v3-qualification",
+  "sourceHead": "122d2a1cbe09c5d07d350359c2f12a708427b6a1",
+  "cpu": [
+    1
+  ],
+  "wholeSeconds": 90,
+  "workSeconds": 70,
+  "cleanupSeconds": 10,
+  "publicationSeconds": 10,
+  "globalBoundBytes": 16106127360,
+  "memoryFloorBytes": 1073741824,
+  "otherReservationBytes": 536870912,
+  "memoryAccounting": "anon+shmem+kernel+file_dirty+file_writeback+unevictable/v1",
+  "outputBytes": 8388608,
+  "cacheBytes": 0,
+  "cachePaths": [],
+  "pins": [
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/derive-kernel.py",
+      "identity": [
+        34,
+        372138,
+        9199,
+        1792288843669860194,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/derive-kernel.py",
+      "sha256": "fe59128ca1c2c7c1002688dcde090b529f29eb59339d9639b0e2b28a8440d384"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/LICENSE",
+      "identity": [
+        34,
+        372141,
+        1077,
+        1792288844312329437,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/candidates.mjs",
+      "identity": [
+        34,
+        372142,
+        6092,
+        1792288844312613254,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/candidates.mjs",
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-recovery/owner.mjs",
+      "identity": [
+        34,
+        372144,
+        8448,
+        1792288844129863321,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-recovery/owner.mjs",
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/LICENSE",
+      "identity": [
+        34,
+        372146,
+        1094,
+        1792288844289809766,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/LICENSE",
+      "sha256": "dda3cec39c89ee679fdb8307079bfcd09d3a6e26498b6ac045fe55e9ad3ea016"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs",
+      "identity": [
+        34,
+        372147,
+        10291,
+        1792288844290082891,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs",
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/LICENSE",
+      "identity": [
+        34,
+        372149,
+        1077,
+        1792288843822501679,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/session.mjs",
+      "identity": [
+        34,
+        372150,
+        8283,
+        1792288843822969526,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/session.mjs",
+      "sha256": "5e6af1377e8fdc12feaa76a3afe1bfbeda50be8539edc7bdb982e074130326c8"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "identity": [
+        34,
+        372152,
+        1237,
+        1792288843940429390,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "identity": [
+        34,
+        372153,
+        5949,
+        1792288843940926284,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "1b4ba1a468174b3fa8902750d2a4b556bb615f8725e2e5475e284756d9c90f20"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "identity": [
+        34,
+        372154,
+        8994,
+        1792288843890094033,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "sha256": "10415a227742dc039182fdda568a7c20371d1693d3136515a3b81a56f0ab4fe5"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "identity": [
+        34,
+        372155,
+        1428,
+        1792288843848650627,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "sha256": "6c0473b78413d238412e5e3e97b551b875abded313c12b316faa40bd446378f8"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/LICENSE",
+      "identity": [
+        34,
+        372157,
+        1077,
+        1792288843868976380,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "identity": [
+        34,
+        372158,
+        16022,
+        1792288843869445905,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/LICENSE",
+      "identity": [
+        34,
+        372160,
+        283,
+        1792288844108910138,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/LICENSE",
+      "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "identity": [
+        34,
+        372161,
+        2225,
+        1792288844069437974,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "identity": [
+        34,
+        372162,
+        1721,
+        1792288844109092229,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "sha256": "5abb228827fef7fbb0de380b71d00248a9624b8eef89acef48688466dcd37ff6"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs",
+      "identity": [
+        34,
+        372163,
+        10961,
+        1792288844046046635,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/LICENSE",
+      "identity": [
+        34,
+        372168,
+        1237,
+        1792288844087729366,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs",
+      "identity": [
+        34,
+        372169,
+        7859,
+        1792288843976535050,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/linalg.mjs",
+      "identity": [
+        34,
+        372170,
+        4274,
+        1792288844088229528,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "5d250e40c6565afeb07f762a58c1c77dff737bcdf0302409859e9b784289f96f"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        372172,
+        1077,
+        1792288844020862891,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
+      "identity": [
+        34,
+        372165,
+        14812,
+        1792288843955960471,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
+      "identity": [
+        34,
+        372166,
+        4997,
+        1792288843991667512,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "3f51b3bf873e78834a0067474ea14e570524bcfca604475c5c744db9cabcfe6a"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/LICENSE",
+      "identity": [
+        34,
+        372174,
+        1237,
+        1792288843911890404,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/lineage.mjs",
+      "identity": [
+        34,
+        372175,
+        5036,
+        1792288843912321434,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/lineage.mjs",
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/LICENSE",
+      "identity": [
+        34,
+        372177,
+        1077,
+        1792288844345091117,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/LICENSE",
+      "sha256": "d6fa9f844dcae13c97571c856b63d08db52a63d266479588723c1a179672904b"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/registration.mjs",
+      "identity": [
+        34,
+        372178,
+        11367,
+        1792288844345406767,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/registration.mjs",
+      "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/sources.json",
+      "identity": [
+        34,
+        372179,
+        13554,
+        1792288844351701823,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/sources.json",
+      "sha256": "5051114808a3fbd0559ce4bf86a03fce411a5f0079ccbcf7c104bcef0e4cc42b"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor-profile.mjs",
+      "identity": [
+        34,
+        372181,
+        1286,
+        1792288844251742271,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor-profile.mjs",
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor.mjs",
+      "identity": [
+        34,
+        372182,
+        6616,
+        1792288844150193209,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor.mjs",
+      "sha256": "ffa2d51fbaa4813c2b457840d024aea3d9fe993fad997ff70cd719ca839d8dac"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/matcher.mjs",
+      "identity": [
+        34,
+        372183,
+        5118,
+        1792288844271016277,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/matcher.mjs",
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        372185,
+        1077,
+        1792288844205543116,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "identity": [
+        34,
+        372186,
+        1770,
+        1792288844217900669,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "identity": [
+        34,
+        372187,
+        20211,
+        1792288844218111451,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        372190,
+        1077,
+        1792288844171785143,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "identity": [
+        34,
+        372191,
+        1772,
+        1792288844178029529,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "identity": [
+        34,
+        372192,
+        2086,
+        1792288844183776869,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/license-notices.mjs",
+      "identity": [
+        34,
+        372193,
+        14229,
+        1792288844354642112,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/license-notices.mjs",
+      "sha256": "dcacfe371e23fcc985d5b8f24d3881ba8895436f98f4af445c30c3403f0f5f4e"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/processing-id.mjs",
+      "identity": [
+        34,
+        372195,
+        137,
+        1792288844351785665,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/processing-id.mjs",
+      "sha256": "8753ed09c6913a7e489a7906ee94f0f3edb7a8609be032624430f58b546053e3"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/protocol.mjs",
+      "identity": [
+        34,
+        372196,
+        112,
+        1792288800041271674,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/protocol.mjs",
+      "sha256": "4c750ccbaebf0c7016aed965061f0ffdc451bda72cb0e71736aa2162078a6c47"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+      "identity": [
+        34,
+        372197,
+        18528,
+        1792288800047435146,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+      "sha256": "b7a44dd8ee1828fb4253b1df8b1716bcece3812ba8e30d04f0158bbd4966b03e"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
+      "identity": [
+        34,
+        372198,
+        36730,
+        1792288843670034537,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
+      "sha256": "45e04b96a1ade995d8bd20404d49e7dc87ae6d487ec13ddda8d0ba20d6158238"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/docs/research/browser-pnp-v3-qualification-next/freeze.py",
+      "identity": [
+        34,
+        372294,
+        4083,
+        1792288879715046246,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/docs/research/browser-pnp-v3-qualification-next/freeze.py",
+      "sha256": "df99ba326bd967445bb4047b92e6576f686073050ca5e78f39ff68f5790bc758"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/docs/research/browser-pnp-v3-qualification-next/memory_accounting.py",
+      "identity": [
+        34,
+        372292,
+        3087,
+        1792288879699419457,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/docs/research/browser-pnp-v3-qualification-next/memory_accounting.py",
+      "sha256": "4cedbd8d7e414f24b3c4a530c39d0f23d19edd3ee5af87e762169af878666e7d"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/docs/research/browser-pnp-v3-qualification-next/run.py",
+      "identity": [
+        34,
+        372293,
+        8747,
+        1792288879708122076,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/docs/research/browser-pnp-v3-qualification-next/run.py",
+      "sha256": "2f2c8fa5aed382560d56ab6cbee0a395224246789b4e61df40f207a3e354648c"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-extension/LICENSE",
+      "identity": [
+        34,
+        372205,
+        1077,
+        1792288800078897454,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-extension/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "identity": [
+        34,
+        372206,
+        6092,
+        1792288800084214080,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-extension/candidates.test.mjs",
+      "identity": [
+        34,
+        372207,
+        5998,
+        1792288800090993914,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-extension/candidates.test.mjs",
+      "sha256": "51b088565e1985fc55bdfff781e65270ed1c2d634c8f0606a6a8aa0363ffeb69"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-recovery/owner.mjs",
+      "identity": [
+        34,
+        372209,
+        8448,
+        1792288800097809618,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-recovery/owner.mjs",
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-recovery/owner.test.mjs",
+      "identity": [
+        34,
+        372210,
+        10470,
+        1792288800105428455,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-recovery/owner.test.mjs",
+      "sha256": "7066ed97a97e6ef758ab69c6f440debe2971a170ac4ad0903678385f625c69f4"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-third-view/LICENSE",
+      "identity": [
+        34,
+        372212,
+        1094,
+        1792288800116097998,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-third-view/LICENSE",
+      "sha256": "dda3cec39c89ee679fdb8307079bfcd09d3a6e26498b6ac045fe55e9ad3ea016"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "identity": [
+        34,
+        372213,
+        10291,
+        1792288800126322377,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-third-view/third-view.test.mjs",
+      "identity": [
+        34,
+        372214,
+        9096,
+        1792288800132062529,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-map-third-view/third-view.test.mjs",
+      "sha256": "ecfcb31aac68f3ecf564ffc94b585ac44aad182f1f745158c78c1adb27dc1541"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-plan-session/LICENSE",
+      "identity": [
+        34,
+        372216,
+        1077,
+        1792288800139403125,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-plan-session/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-plan-session/live-session.mjs",
+      "identity": [
+        34,
+        372217,
+        5548,
+        1792288800196153336,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-plan-session/live-session.mjs",
+      "sha256": "6e3ddc3971af8b2a0f1dd326e8edb59e18b106295d20a12ea92bb2e4e7877174"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-plan-session/live-session.test.mjs",
+      "identity": [
+        34,
+        372218,
+        7767,
+        1792288800202941604,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-plan-session/live-session.test.mjs",
+      "sha256": "00a08e42f63db35ab4fa3f1f6e6e2fa4d6872e162c8ffe58f730daf665a24cad"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-plan-session/session.mjs",
+      "identity": [
+        34,
+        372219,
+        8283,
+        1792288800210499065,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-plan-session/session.mjs",
+      "sha256": "5e6af1377e8fdc12feaa76a3afe1bfbeda50be8539edc7bdb982e074130326c8"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-plan-session/session.test.mjs",
+      "identity": [
+        34,
+        372220,
+        6813,
+        1792288800219254279,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-plan-session/session.test.mjs",
+      "sha256": "088826ee64fd09c6d7d451da5986a2e880c01b9389f5225f23188b39ac12e548"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "identity": [
+        34,
+        372222,
+        1237,
+        1792288800226273335,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "identity": [
+        34,
+        372223,
+        5949,
+        1792288800231672761,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "1b4ba1a468174b3fa8902750d2a4b556bb615f8725e2e5475e284756d9c90f20"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.test.mjs",
+      "identity": [
+        34,
+        372224,
+        11694,
+        1792288800238805152,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/bootstrap.test.mjs",
+      "sha256": "59bab501dbd3c077cc4fafd659427fcd4e10fd6fa15234f7d194661031fab1e6"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs",
+      "identity": [
+        34,
+        372225,
+        710,
+        1792288800244830585,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs",
+      "sha256": "985ee40defb105a51dc3c5c54c6998b1d989aae5550ee51118661426bb2d6ff3"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "identity": [
+        34,
+        372226,
+        8981,
+        1792288800250099131,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "sha256": "9bad2e4ba369ee22f70e65e20122ae5686577ef0201bb4721f1f71d0fea1922b"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/resource-policy-endurance.test.mjs",
+      "identity": [
+        34,
+        372227,
+        1983,
+        1792288800255724714,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/resource-policy-endurance.test.mjs",
+      "sha256": "796ec36718dcf7a42fd53bf58092fecb37e8f4e498232ccf58ba2e6ceff2746b"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "identity": [
+        34,
+        372228,
+        1428,
+        1792288800262054443,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "sha256": "6c0473b78413d238412e5e3e97b551b875abded313c12b316faa40bd446378f8"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/resource-policy.test.mjs",
+      "identity": [
+        34,
+        372229,
+        9068,
+        1792288800267076523,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-bootstrap/resource-policy.test.mjs",
+      "sha256": "7b73b14588c8f3778a95fa1b3bd6a1938b002d43f000f688c78f997e151cc501"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-tracking/LICENSE",
+      "identity": [
+        34,
+        372231,
+        1077,
+        1792288800272377185,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-tracking/LICENSE",
+      "sha256": "2a8d78701751c8e713b5c7c1603e500a1cb667af8eebab7f37e4fc247e964eaa"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "identity": [
+        34,
+        372232,
+        16022,
+        1792288800277599049,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-tracking/tracker.test.mjs",
+      "identity": [
+        34,
+        372233,
+        7302,
+        1792288800283241074,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-streaming-tracking/tracker.test.mjs",
+      "sha256": "d44b22f50009b29009b6d4201e3366e0a34e2680fe7cb66faa69bac33b62052a"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/LICENSE",
+      "identity": [
+        34,
+        372235,
+        283,
+        1792288800288224075,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/LICENSE",
+      "sha256": "cc3606f061dffe196d81f4d450096f813fe036b08dbeb0229965c55291d86648"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "identity": [
+        34,
+        372236,
+        2225,
+        1792288800293905038,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/covariance-rank.test.mjs",
+      "identity": [
+        34,
+        372237,
+        2881,
+        1792288800299394268,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/covariance-rank.test.mjs",
+      "sha256": "010b945112d5b6098d3b6825ea21a05fef2c92b8e9cb91e5c86e1a7554310710"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/fixtures.mjs",
+      "identity": [
+        34,
+        372238,
+        1585,
+        1792288800304859263,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/fixtures.mjs",
+      "sha256": "c8e9d1d26fbf8acbb0e89f7439c1ea30c7ecd38aad9956110c12a36f5e68e973"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "identity": [
+        34,
+        372239,
+        1685,
+        1792288800310248580,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "identity": [
+        34,
+        372240,
+        10961,
+        1792288800316759935,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/refinement.test.mjs",
+      "identity": [
+        34,
+        372241,
+        3732,
+        1792288800324678898,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/refinement.test.mjs",
+      "sha256": "ec6e3413e558734ed655fea7a8f0c26f8889643a08bca2465d7c86be68931905"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/tracker.mjs",
+      "identity": [
+        34,
+        372242,
+        6416,
+        1792288800330127491,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/tracker.mjs",
+      "sha256": "84dcc33a6be2e05b7e8189fb425801fa5589f4df533cde1d5367e33fec44cc52"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/tracking.test.mjs",
+      "identity": [
+        34,
+        372243,
+        9179,
+        1792288800335279278,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-tracking-v2/tracking.test.mjs",
+      "sha256": "1e7f8ddd78e40e834b05718d725670662bc0b57e01132df6f28ab690cd69120a"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/LICENSE",
+      "identity": [
+        34,
+        372250,
+        1237,
+        1792288800364157185,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/contract.mjs",
+      "identity": [
+        34,
+        372251,
+        7859,
+        1792288800369486481,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/contract.test.mjs",
+      "identity": [
+        34,
+        372252,
+        5138,
+        1792288800374477342,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/contract.test.mjs",
+      "sha256": "d70a288f6224488ffb338010ff0ab8d715db9c4b7511fbd616a9f82b811130f3"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "identity": [
+        34,
+        372253,
+        2507,
+        1792288800380277495,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/fixtures.mjs",
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/initializer.mjs",
+      "identity": [
+        34,
+        372254,
+        14781,
+        1792288800385517228,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/initializer.mjs",
+      "sha256": "6a9813a44c0552ab5ffc391a81384f8e94573f53b63019ed816ca394e1a106c8"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/initializer.test.mjs",
+      "identity": [
+        34,
+        372255,
+        5964,
+        1792288800390706270,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/initializer.test.mjs",
+      "sha256": "927cf389fde4ef8ab10e7a49aec133cf821ce4199274272a49cdfb330d3a2a22"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/linalg.mjs",
+      "identity": [
+        34,
+        372256,
+        4216,
+        1792288800397263166,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        372258,
+        1077,
+        1792288800402983158,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "identity": [
+        34,
+        372259,
+        43665,
+        1792288800410784623,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "identity": [
+        34,
+        372245,
+        14812,
+        1792288800340989316,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo-v2/initializer.test.mjs",
+      "identity": [
+        34,
+        372246,
+        5986,
+        1792288800346970925,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo-v2/initializer.test.mjs",
+      "sha256": "ecb1fbfa19ba0fab62874e07ca29e919721838f62e7247384465e3a7bfb9e5d0"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "identity": [
+        34,
+        372247,
+        4961,
+        1792288800352959432,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo-v2/linalg.test.mjs",
+      "identity": [
+        34,
+        372248,
+        1613,
+        1792288800358835539,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-monocular-vo-v2/linalg.test.mjs",
+      "sha256": "acc583a24810b14e8216e00307c6e9476e0121a12572600eb823025f1aa2b952"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-streaming-lineage/LICENSE",
+      "identity": [
+        34,
+        372261,
+        1237,
+        1792288800417711358,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-streaming-lineage/LICENSE",
+      "sha256": "dac437c1cc54900a16afab6584ef9065e313693ecfc20dd66510f37be2ffedff"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-streaming-lineage/lineage.mjs",
+      "identity": [
+        34,
+        372262,
+        5036,
+        1792288800425116508,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-streaming-lineage/lineage.mjs",
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-streaming-lineage/lineage.test.mjs",
+      "identity": [
+        34,
+        372263,
+        7555,
+        1792288800432092497,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-streaming-lineage/lineage.test.mjs",
+      "sha256": "f0970ed019448c4d813ce70812e228e391fbd424b95ee2b2d65855bbf1d80475"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-three-fix-plan-registration/LICENSE",
+      "identity": [
+        34,
+        372265,
+        1077,
+        1792288800437253453,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-three-fix-plan-registration/LICENSE",
+      "sha256": "d6fa9f844dcae13c97571c856b63d08db52a63d266479588723c1a179672904b"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-three-fix-plan-registration/registration.mjs",
+      "identity": [
+        34,
+        372266,
+        11367,
+        1792288800443463107,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-three-fix-plan-registration/registration.mjs",
+      "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-three-fix-plan-registration/registration.test.mjs",
+      "identity": [
+        34,
+        372267,
+        10572,
+        1792288800448836999,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/ordinal-three-fix-plan-registration/registration.test.mjs",
+      "sha256": "aa6246a9bdc522c9ae3a93b986df4b7d109a7ae0ec314b33d50f81f19ca936e5"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/extractor-profile.mjs",
+      "identity": [
+        34,
+        372269,
+        1286,
+        1792288800454603732,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/extractor-profile.mjs",
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/extractor-verify-sources.mjs",
+      "identity": [
+        34,
+        372270,
+        2321,
+        1792288800459471571,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/extractor-verify-sources.mjs",
+      "sha256": "63d8aa3f45f6399ab76fe19801dd8c1781a0d8f1e7e2f822dbf043d50783931e"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/extractor.mjs",
+      "identity": [
+        34,
+        372271,
+        6580,
+        1792288800464376084,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/extractor.mjs",
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/extractor.test.mjs",
+      "identity": [
+        34,
+        372272,
+        11166,
+        1792288800470214591,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/extractor.test.mjs",
+      "sha256": "9da2b85a7a627fedd9b0bc44920e4694b07da3cee4b16654998830bf34532895"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/matcher.mjs",
+      "identity": [
+        34,
+        372273,
+        5118,
+        1792288800475075837,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/matcher.mjs",
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/matcher.test.mjs",
+      "identity": [
+        34,
+        372274,
+        7687,
+        1792288800480020984,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/matcher.test.mjs",
+      "sha256": "b8e697fbf6bff1b3edd63c81822c63e93e4a930420ff6d857e9eb1355e0963d1"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        372276,
+        1077,
+        1792288800488756985,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/vendor-orb/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "identity": [
+        34,
+        372277,
+        1770,
+        1792288800494432109,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/vendor-orb/OPENCV-ORB-NOTICE.txt",
+      "sha256": "a8ce70629d2549e57e205c1d3f25e187b1ed1b5bf38bf9d546fdf4505840e4c6"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "identity": [
+        34,
+        372278,
+        20211,
+        1792288800500195081,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "identity": [
+        34,
+        372281,
+        1077,
+        1792288800507358789,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-features/vendor/JSFEAT-LICENSE",
+      "sha256": "20c20cb25e05181e3b6c7d68814a3484858422d6fb3745a3a75787256d30cc72"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "identity": [
+        34,
+        372282,
+        1772,
+        1792288800513530735,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-features/vendor/OPENCV-2.4.13.7-LICENSE",
+      "sha256": "46e42877dfc3ac65769292cb4dc1a04b204ad9e40859a390f4c035d6179fbcc4"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "identity": [
+        34,
+        372283,
+        2086,
+        1792288800519518473,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-features/vendor/OPENCV-LK-NOTICE.txt",
+      "sha256": "07088edcd6834f7c52694c468a0d591ad1acd77867849434b92de57a27f78c87"
+    },
+    {
+      "path": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "identity": [
+        34,
+        372284,
+        85279,
+        1792288800528869860,
+        33152
+      ],
+      "realpath": "/tmp/walkthu-browser-pnp-v3-qualification/experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    },
+    {
+      "path": "/usr/bin/python3.13",
+      "identity": [
+        27,
+        9223372036855081572,
+        6832784,
+        1786363619000000000,
+        33261
+      ],
+      "realpath": "/usr/bin/python3.13",
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9"
+    },
+    {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "identity": [
+        27,
+        1844065,
+        124827920,
+        1790150208000000000,
+        33261
+      ],
+      "realpath": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    }
+  ],
+  "aliases": [],
+  "phases": {
+    "controls": {
+      "ownRssBytes": 268435456,
+      "cwd": "/tmp/walkthu-browser-pnp-v3-qualification",
+      "command": [
+        "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+        "--max-old-space-size=128",
+        "--test",
+        "--test-concurrency=1",
+        "experiments/ordinal-monocular-streaming-bootstrap/resource-policy.test.mjs",
+        "experiments/ordinal-monocular-streaming-bootstrap/bootstrap.test.mjs",
+        "experiments/ordinal-monocular-streaming-tracking/tracker.test.mjs",
+        "experiments/ordinal-monocular-plan-session/session.test.mjs",
+        "experiments/ordinal-monocular-tracking-v2/tracking.test.mjs",
+        "experiments/ordinal-monocular-tracking-v2/refinement.test.mjs",
+        "apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs"
+      ]
+    }
+  },
+  "expectedTests": 109,
+  "executionScope": "controls only: explicit test file, no default glob",
+  "scope": "Exact published PnPv3 original graph and exact-inverse derived browser graph; authored original53+PnP31+browser25 controls. Endurance invokes original v3 real PnP4097; inverse derivation and browser prefix are separate equivalence evidence, not actual browser-camera endurance or wall-clock accuracy."
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "walkthu-browser-pnp-v3-qualification-summary/v1",
+  "productSource": "122d2a1cbe09c5d07d350359c2f12a708427b6a1",
+  "originalSourcePublication": "ebce60600689a4a7d2ffd0c94f1b1c6f4f137249",
+  "originalTree": "0619ee4707b1e47b73457dcd69bb8d595f185029",
+  "processingImplementationSha256": "5051114808a3fbd0559ce4bf86a03fce411a5f0079ccbcf7c104bcef0e4cc42b",
+  "pnpOriginalAndDerivedSha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d",
+  "numericalChanges": true,
+  "derivationNumericalChanges": false,
+  "resourcePolicyChanges": false,
+  "previousBrowserKernel": {
+    "artifactPublishedInCommit": "ebce60600689a4a7d2ffd0c94f1b1c6f4f137249",
+    "artifactTree": "0619ee4707b1e47b73457dcd69bb8d595f185029",
+    "sourceBaseCommit": "c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3",
+    "sourceBaseTree": "1a64160a04233370abb201b914f1fc73f3dcfece",
+    "manifestSha256": "e4807b317f7420c36392279345ddc9e3225c435d333e42308f3ad14e2b5557e5",
+    "processingImplementationSha256": "e4807b317f7420c36392279345ddc9e3225c435d333e42308f3ad14e2b5557e5",
+    "pnpOriginalSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+    "pnpDerivedSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+  },
+  "controls": {
+    "wrapper": "PASS",
+    "testsPassed": 109,
+    "breakdown": {
+      "original": 53,
+      "pnp": 31,
+      "browser": 25
+    },
+    "bashSeconds": 39.841,
+    "peakObservedCombinedRssBytes": 183951360,
+    "pinsPrePostHeld": 113,
+    "groupsAndObservedEpochsAbsent": true,
+    "oom": 0,
+    "logSha256": "48e83f74ae3a94bc381244a1619adf9c6e52dced140bd74b7f9bf945ac5b4c1d"
+  },
+  "endurance": {
+    "wrapper": "PASS",
+    "testsPassed": 1,
+    "acceptedReads": 4099,
+    "actualPnPCalls": 4097,
+    "successfulPnPFrames": 4097,
+    "endpointReadOrdinal": 4098,
+    "landmarks": 48,
+    "bashSeconds": 352.83,
+    "peakObservedCombinedRssBytes": 203259904,
+    "pinsPrePostHeld": 113,
+    "groupsAndObservedEpochsAbsent": true,
+    "oom": 0,
+    "logSha256": "2ad60187ee72be80291afe913b81bc4c75fc6080d5f938692760aff0ac2ee637"
+  },
+  "limits": "New original-v3 authored solver count endurance; derived byte/inverse and short browser prefix equivalence separately. Not4097actualbrowsercamera frames,30-minute field accuracy,metric scale/up/walking heading,or full repository verification."
+}

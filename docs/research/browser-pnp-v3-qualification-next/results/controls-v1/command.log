@@ -1,0 +1,665 @@
+TAP version 13
+# Subtest: isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases
+ok 1 - isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases
+  ---
+  duration_ms: 17.594945
+  type: 'test'
+  ...
+# Subtest: browser source cannot use Go protocol, Expo receipt or a mismatched independently held model
+ok 2 - browser source cannot use Go protocol, Expo receipt or a mismatched independently held model
+  ---
+  duration_ms: 6.443579
+  type: 'test'
+  ...
+# Subtest: real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets
+ok 3 - real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets
+  ---
+  duration_ms: 696.525629
+  type: 'test'
+  ...
+# Subtest: three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses
+ok 4 - three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses
+  ---
+  duration_ms: 643.564211
+  type: 'test'
+  ...
+# Subtest: original source read ordinals and exact skipped counts survive dropped worker deliveries
+ok 5 - original source read ordinals and exact skipped counts survive dropped worker deliveries
+  ---
+  duration_ms: 8.057426
+  type: 'test'
+  ...
+# Subtest: an annotation on another page cannot silently reuse an old current ticket or register a different page
+ok 6 - an annotation on another page cannot silently reuse an old current ticket or register a different page
+  ---
+  duration_ms: 383.853297
+  type: 'test'
+  ...
+# Subtest: measurement absence withdraws current confirmation without attaching a future seed to an earlier I-am-here
+ok 7 - measurement absence withdraws current confirmation without attaching a future seed to an earlier I-am-here
+  ---
+  duration_ms: 203.768888
+  type: 'test'
+  ...
+# Subtest: foreign feature stream, frame grid, raw buffer and owner are rejected before new authority
+ok 8 - foreign feature stream, frame grid, raw buffer and owner are rejected before new authority
+  ---
+  duration_ms: 13.843361
+  type: 'test'
+  ...
+# Subtest: Worker distribution notice installation retains every complete source license verbatim
+ok 9 - Worker distribution notice installation retains every complete source license verbatim
+  ---
+  duration_ms: 2.910187
+  type: 'test'
+  ...
+# Subtest: bounded diagnostics distinguish real map loss from a fresh software-map bootstrap
+ok 10 - bounded diagnostics distinguish real map loss from a fresh software-map bootstrap
+  ---
+  duration_ms: 147.573306
+  type: 'test'
+  ...
+# Subtest: unchanged direct canonical owner still loses on an empty post-seed measurement, preserving the original baseline
+ok 11 - unchanged direct canonical owner still loses on an empty post-seed measurement, preserving the original baseline
+  ---
+  duration_ms: 248.983099
+  type: 'test'
+  ...
+# Subtest: post-seed absence validates every ingress while numerical delivery keeps original source ordinals and exact skipped reads
+ok 12 - post-seed absence validates every ingress while numerical delivery keeps original source ordinals and exact skipped reads
+  ---
+  duration_ms: 132.27001
+  type: 'test'
+  ...
+# Subtest: post-seed absence retires IDs at ingress so their later reuse withdraws before numerical admission
+ok 13 - post-seed absence retires IDs at ingress so their later reuse withdraws before numerical admission
+  ---
+  duration_ms: 134.857896
+  type: 'test'
+  ...
+# Subtest: empty absence still enforces original source-clock monotonicity before any solver skip
+ok 14 - empty absence still enforces original source-clock monotonicity before any solver skip
+  ---
+  duration_ms: 100.310095
+  type: 'test'
+  ...
+# Subtest: explicit legacy profile retains original bootstrap counters and4096-frame source budget
+ok 15 - explicit legacy profile retains original bootstrap counters and4096-frame source budget
+  ---
+  duration_ms: 1560.575695
+  type: 'test'
+  ...
+# Subtest: a current private ticket becomes unavailable immediately on absence and cannot attach to a later source
+ok 16 - a current private ticket becomes unavailable immediately on absence and cannot attach to a later source
+  ---
+  duration_ms: 216.714938
+  type: 'test'
+  ...
+# Subtest: real LOST retires the old registration and requires a new gauge, fresh PnP and three new fixes
+ok 17 - real LOST retires the old registration and requires a new gauge, fresh PnP and three new fixes
+  ---
+  duration_ms: 1415.413222
+  type: 'test'
+  ...
+# Subtest: new-map admission keeps retired ingress IDs and clock rollback terminal
+ok 18 - new-map admission keeps retired ingress IDs and clock rollback terminal
+  ---
+  duration_ms: 263.963181
+  type: 'test'
+  ...
+# Subtest: causal loss recovery has identical prefixes and cannot consume a future read early
+ok 19 - causal loss recovery has identical prefixes and cannot consume a future read early
+  ---
+  duration_ms: 1021.366805
+  type: 'test'
+  ...
+# Subtest: software map names stay bounded and distinct from any supported initial owner epoch
+ok 20 - software map names stay bounded and distinct from any supported initial owner epoch
+  ---
+  duration_ms: 845.506811
+  type: 'test'
+  ...
+# Subtest: source contract failure remains withdrawn instead of creating a new map generation
+ok 21 - source contract failure remains withdrawn instead of creating a new map generation
+  ---
+  duration_ms: 145.450156
+  type: 'test'
+  ...
+# Subtest: a caller cannot mutate the initial model declaration used by later maps
+ok 22 - a caller cannot mutate the initial model declaration used by later maps
+  ---
+  duration_ms: 426.958267
+  type: 'test'
+  ...
+# Subtest: browser selects count-limited longer resources and admits source history beyond4096
+ok 23 - browser selects count-limited longer resources and admits source history beyond4096
+  ---
+  duration_ms: 1694.10945
+  type: 'test'
+  ...
+# Subtest: global fix capacity and duplicate history survive reset, level change and map recovery
+ok 24 - global fix capacity and duplicate history survive reset, level change and map recovery
+  ---
+  duration_ms: 1521.242514
+  type: 'test'
+  ...
+# Subtest: original and derived compiled bodies have equivalent geometry/fix/projection prefixes
+ok 25 - original and derived compiled bodies have equivalent geometry/fix/projection prefixes
+  ---
+  duration_ms: 1477.589529
+  type: 'test'
+  ...
+# Subtest: actual internal bootstrap/PnP captures three fixes and projects only a future pose
+ok 26 - actual internal bootstrap/PnP captures three fixes and projects only a future pose
+  ---
+  duration_ms: 1123.542729
+  type: 'test'
+  ...
+# Subtest: prebootstrap, cloned, foreign and superseded tickets cannot capture a pose
+ok 27 - prebootstrap, cloned, foreign and superseded tickets cannot capture a pose
+  ---
+  duration_ms: 514.750779
+  type: 'test'
+  ...
+# Subtest: one current pose and one event ID cannot count twice; caller positions are refused
+ok 28 - one current pose and one event ID cannot count twice; caller positions are refused
+  ---
+  duration_ms: 343.228895
+  type: 'test'
+  ...
+# Subtest: a different browsed page cannot replace the physical page; physical level change withdraws it
+ok 29 - a different browsed page cannot replace the physical page; physical level change withdraws it
+  ---
+  duration_ms: 442.283596
+  type: 'test'
+  ...
+# Subtest: loss clears fixes and no later input can revive tracking or its ticket
+ok 30 - loss clears fixes and no later input can revive tracking or its ticket
+  ---
+  duration_ms: 314.856992
+  type: 'test'
+  ...
+# Subtest: three-fix budget and explicit reset cannot silently refit or reuse the current event
+ok 31 - three-fix budget and explicit reset cannot silently refit or reuse the current event
+  ---
+  duration_ms: 436.001323
+  type: 'test'
+  ...
+# Subtest: accessor fix fields never execute and cannot manufacture confirmation authority
+ok 32 - accessor fix fields never execute and cannot manufacture confirmation authority
+  ---
+  duration_ms: 139.61621
+  type: 'test'
+  ...
+# Subtest: an unreadable thrown source error withdraws registered state without inspecting it
+ok 33 - an unreadable thrown source error withdraws registered state without inspecting it
+  ---
+  duration_ms: 348.165429
+  type: 'test'
+  ...
+# Subtest: the stronger mint contract is explicit and cannot be a caller verified-seed option
+ok 34 - the stronger mint contract is explicit and cannot be a caller verified-seed option
+  ---
+  duration_ms: 8.018717
+  type: 'test'
+  ...
+# Subtest: eighty actual stationary inputs wait beyond the old sixteen-frame owner without resets
+ok 35 - eighty actual stationary inputs wait beyond the old sixteen-frame owner without resets
+  ---
+  duration_ms: 540.496875
+  type: 'test'
+  ...
+# Subtest: real motion after the stationary prefix produces one causal current two-view proposal
+ok 36 - real motion after the stationary prefix produces one causal current two-view proposal
+  ---
+  duration_ms: 528.692548
+  type: 'test'
+  ...
+# Subtest: the rolling window evicts actual old frames and never stores more than sixty-four
+ok 37 - the rolling window evicts actual old frames and never stores more than sixty-four
+  ---
+  duration_ms: 308.172993
+  type: 'test'
+  ...
+# Subtest: an accepted proposal is never replayed and no future raw getter is consulted to reseed
+ok 38 - an accepted proposal is never replayed and no future raw getter is consulted to reseed
+  ---
+  duration_ms: 142.65198
+  type: 'test'
+  ...
+# Subtest: explicit close cannot create or replay authority and cannot resume the source
+ok 39 - explicit close cannot create or replay authority and cannot resume the source
+  ---
+  duration_ms: 3.316206
+  type: 'test'
+  ...
+# Subtest: current source is distinct from the held watermark in snapshots and failures
+ok 40 - current source is distinct from the held watermark in snapshots and failures
+  ---
+  duration_ms: 2.443891
+  type: 'test'
+  ...
+# Subtest: historical and current frames are privately owned before caller mutations
+ok 41 - historical and current frames are privately owned before caller mutations
+  ---
+  duration_ms: 116.414432
+  type: 'test'
+  ...
+# Subtest: request replay cannot reset chronology or recover on the later nominal sequence
+ok 42 - request replay cannot reset chronology or recover on the later nominal sequence
+  ---
+  duration_ms: 49.193109
+  type: 'test'
+  ...
+# Subtest: supplied skipped read ordinals and request IDs are retained rather than rebased to zero
+ok 43 - supplied skipped read ordinals and request IDs are retained rather than rebased to zero
+  ---
+  duration_ms: 1.906984
+  type: 'test'
+  ...
+# Subtest: genuine ID zero persists without remapping or a false source-ID claim
+ok 44 - genuine ID zero persists without remapping or a false source-ID claim
+  ---
+  duration_ms: 1.598325
+  type: 'test'
+  ...
+# Subtest: empty accepted input retires all alive IDs and old IDs cannot return
+ok 45 - empty accepted input retires all alive IDs and old IDs cannot return
+  ---
+  duration_ms: 1.435755
+  type: 'test'
+  ...
+# Subtest: legitimate monotonic churn beyond the original retired-set capacity stays bounded
+ok 46 - legitimate monotonic churn beyond the original retired-set capacity stays bounded
+  ---
+  duration_ms: 64.975383
+  type: 'test'
+  ...
+# Subtest: within-frame arrival order does not have to match numeric mint order
+ok 47 - within-frame arrival order does not have to match numeric mint order
+  ---
+  duration_ms: 2.633106
+  type: 'test'
+  ...
+# Subtest: a missing old mint cannot resurrect even with apparently valid new IDs beside it
+ok 48 - a missing old mint cannot resurrect even with apparently valid new IDs beside it
+  ---
+  duration_ms: 6.674685
+  type: 'test'
+  ...
+# Subtest: old anchors with retired IDs are skipped without joining them to unrelated fresh tracks
+ok 49 - old anchors with retired IDs are skipped without joining them to unrelated fresh tracks
+  ---
+  duration_ms: 86.633843
+  type: 'test'
+  ...
+# Subtest: invented raw capture time is fatal and never becomes a software ordinal clock
+ok 50 - invented raw capture time is fatal and never becomes a software ordinal clock
+  ---
+  duration_ms: 1.098321
+  type: 'test'
+  ...
+# Subtest: a foreign current epoch permanently fails without resetting the owner
+ok 51 - a foreign current epoch permanently fails without resetting the owner
+  ---
+  duration_ms: 1.175534
+  type: 'test'
+  ...
+# Subtest: a foreign current ownerEpoch permanently fails without resetting the owner
+ok 52 - a foreign current ownerEpoch permanently fails without resetting the owner
+  ---
+  duration_ms: 0.809797
+  type: 'test'
+  ...
+# Subtest: a foreign current imageFrameId permanently fails without resetting the owner
+ok 53 - a foreign current imageFrameId permanently fails without resetting the owner
+  ---
+  duration_ms: 0.730692
+  type: 'test'
+  ...
+# Subtest: a foreign current processingImplementationSha256 permanently fails without resetting the owner
+ok 54 - a foreign current processingImplementationSha256 permanently fails without resetting the owner
+  ---
+  duration_ms: 1.002656
+  type: 'test'
+  ...
+# Subtest: a foreign current pixelTransformId permanently fails without resetting the owner
+ok 55 - a foreign current pixelTransformId permanently fails without resetting the owner
+  ---
+  duration_ms: 0.585442
+  type: 'test'
+  ...
+# Subtest: prefix decisions are identical without future motion or completion affecting earlier outputs
+ok 56 - prefix decisions are identical without future motion or completion affecting earlier outputs
+  ---
+  duration_ms: 363.428261
+  type: 'test'
+  ...
+# Subtest: long empty input is finite without a fake time-based deadline or numeric geometry
+ok 57 - long empty input is finite without a fake time-based deadline or numeric geometry
+  ---
+  duration_ms: 349.569597
+  type: 'test'
+  ...
+# Subtest: all states keep metre up heading native-clock and consumed-map authority unqualified
+ok 58 - all states keep metre up heading native-clock and consumed-map authority unqualified
+  ---
+  duration_ms: 90.074548
+  type: 'test'
+  ...
+# Subtest: reentrant raw metadata cannot publish an inner seed or commit the interrupted frame
+ok 59 - reentrant raw metadata cannot publish an inner seed or commit the interrupted frame
+  ---
+  duration_ms: 6.329002
+  type: 'test'
+  ...
+# Subtest: closing during raw ownership reads prevents a later accepted current commit
+ok 60 - closing during raw ownership reads prevents a later accepted current commit
+  ---
+  duration_ms: 1.176465
+  type: 'test'
+  ...
+# Subtest: default resource policy is legacy, independently owned and immutable
+ok 61 - default resource policy is legacy, independently owned and immutable
+  ---
+  duration_ms: 5.211959
+  type: 'test'
+  ...
+# Subtest: invalid policy records and bounds fail before every public constructor
+ok 62 - invalid policy records and bounds fail before every public constructor
+  ---
+  duration_ms: 3.204938
+  type: 'test'
+  ...
+# Subtest: nested owner limits are exact and cannot be changed through caller memory
+ok 63 - nested owner limits are exact and cannot be changed through caller memory
+  ---
+  duration_ms: 9.694002
+  type: 'test'
+  ...
+# Subtest: legacy and longer profiles have identical causal geometry and source prefixes
+ok 64 - legacy and longer profiles have identical causal geometry and source prefixes
+  ---
+  duration_ms: 1829.299194
+  type: 'test'
+  ...
+# Subtest: longer owner admits beyond4096 while preserving bounded lineage and terminal invalidation
+ok 65 - longer owner admits beyond4096 while preserving bounded lineage and terminal invalidation
+  ---
+  duration_ms: 936.695643
+  type: 'test'
+  ...
+# Subtest: all nested bootstrap owners accept a long empty prefix then genuine geometry
+ok 66 - all nested bootstrap owners accept a long empty prefix then genuine geometry
+  ---
+  duration_ms: 896.959328
+  type: 'test'
+  ...
+# Subtest: successful fix capacity survives reset and level change without replay eviction
+ok 67 - successful fix capacity survives reset and level change without replay eviction
+  ---
+  duration_ms: 443.921949
+  type: 'test'
+  ...
+# Subtest: legacy frame owner accepts exactly4096 before the unchanged terminal lifetime boundary
+ok 68 - legacy frame owner accepts exactly4096 before the unchanged terminal lifetime boundary
+  ---
+  duration_ms: 125.25572
+  type: 'test'
+  ...
+# Subtest: configured received-call ceiling stops at its exact boundary before another source read
+ok 69 - configured received-call ceiling stops at its exact boundary before another source read
+  ---
+  duration_ms: 1.987126
+  type: 'test'
+  ...
+# Subtest: real bootstrap and PnP replace every original landmark only after a third view
+ok 70 - real bootstrap and PnP replace every original landmark only after a third view
+  ---
+  duration_ms: 1012.082837
+  type: 'test'
+  ...
+# Subtest: a fresh shorter invocation matches every causal prefix output
+ok 71 - a fresh shorter invocation matches every causal prefix output
+  ---
+  duration_ms: 796.530353
+  type: 'test'
+  ...
+# Subtest: two-view false matches cannot enter the map when the later view contradicts them
+ok 72 - two-view false matches cannot enter the map when the later view contradicts them
+  ---
+  duration_ms: 428.158227
+  type: 'test'
+  ...
+# Subtest: long featureless prefix keeps original identities and uncertainty
+ok 73 - long featureless prefix keeps original identities and uncertainty
+  ---
+  duration_ms: 4.388483
+  type: 'test'
+  ...
+# Subtest: missing map observations lose tracking and cannot automatically restart a world
+ok 74 - missing map observations lose tracking and cannot automatically restart a world
+  ---
+  duration_ms: 123.719386
+  type: 'test'
+  ...
+# Subtest: retired seed IDs cannot reappear after a successful complete map handoff
+ok 75 - retired seed IDs cannot reappear after a successful complete map handoff
+  ---
+  duration_ms: 638.535469
+  type: 'test'
+  ...
+# Subtest: no snapshot or close can repeat a current pose
+ok 76 - no snapshot or close can repeat a current pose
+  ---
+  duration_ms: 177.267198
+  type: 'test'
+  ...
+# Subtest: input traps cannot reenter or close then publish a seed
+ok 77 - input traps cannot reenter or close then publish a seed
+  ---
+  duration_ms: 17.031098
+  type: 'test'
+  ...
+# Subtest: camera geometry never becomes metres, physical up or walking direction
+ok 78 - camera geometry never becomes metres, physical up or walking direction
+  ---
+  duration_ms: 210.768271
+  type: 'test'
+  ...
+# Subtest: RANSAC-initialized method is explicitly versioned
+ok 79 - RANSAC-initialized method is explicitly versioned
+  ---
+  duration_ms: 6.460298
+  type: 'test'
+  ...
+# Subtest: full original cohort retains mismatches in its acceptance denominator
+ok 80 - full original cohort retains mismatches in its acceptance denominator
+  ---
+  duration_ms: 261.544259
+  type: 'test'
+  ...
+# Subtest: the private unchanged numerical refiner explicitly abstains on a distant finite initialization
+ok 81 - the private unchanged numerical refiner explicitly abstains on a distant finite initialization
+  ---
+  duration_ms: 138.402687
+  type: 'test'
+  ...
+# {"sourceSha256":"861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d","scope":"private-numerical-nonconvergence-not-public-branch-coverage","outcomes":[{"converged":false,"reason":"iteration-budget","iterations":12},{"converged":false,"reason":"iteration-budget","iterations":12},{"converged":false,"reason":"iteration-budget","iterations":12},{"converged":false,"reason":"iteration-budget","iterations":12}]}
+# Subtest: later authored calls cannot change earlier solver decisions or caller memory
+ok 82 - later authored calls cannot change earlier solver decisions or caller memory
+  ---
+  duration_ms: 992.053885
+  type: 'test'
+  ...
+# Subtest: actual retained SVD supports the new12-column design without native math
+ok 83 - actual retained SVD supports the new12-column design without native math
+  ---
+  duration_ms: 4.361022
+  type: 'test'
+  ...
+# Subtest: six-point DLT/full-cohort/refinement recovers actual analytic camera pose
+ok 84 - six-point DLT/full-cohort/refinement recovers actual analytic camera pose
+  ---
+  duration_ms: 216.08042
+  type: 'test'
+  ...
+# Subtest: twelve genuine mismatches are rejected while fixed-map pose is retained
+ok 85 - twelve genuine mismatches are rejected while fixed-map pose is retained
+  ---
+  duration_ms: 98.758474
+  type: 'test'
+  ...
+# Subtest: planar fixed map is not mistaken for conditioned six-point DLT
+ok 86 - planar fixed map is not mistaken for conditioned six-point DLT
+  ---
+  duration_ms: 6.086394
+  type: 'test'
+  ...
+# Subtest: collinear map and collapsed image support cannot authorize pose
+ok 87 - collinear map and collapsed image support cannot authorize pose
+  ---
+  duration_ms: 2.681059
+  type: 'test'
+  ...
+# Subtest: unrelated finite correspondences cannot become fixed-map motion
+ok 88 - unrelated finite correspondences cannot become fixed-map motion
+  ---
+  duration_ms: 142.326827
+  type: 'test'
+  ...
+# Subtest: behind-camera projection cannot pass by choosing an arbitrary projective sign
+ok 89 - behind-camera projection cannot pass by choosing an arbitrary projective sign
+  ---
+  duration_ms: 3.489715
+  type: 'test'
+  ...
+# Subtest: duplicate map IDs, nonfinite3D and out-of-raster points are explicit contract failures
+ok 90 - duplicate map IDs, nonfinite3D and out-of-raster points are explicit contract failures
+  ---
+  duration_ms: 2.247159
+  type: 'test'
+  ...
+# Subtest: identical past/current pairs have identical deterministic decisions
+ok 91 - identical past/current pairs have identical deterministic decisions
+  ---
+  duration_ms: 201.204262
+  type: 'test'
+  ...
+# Subtest: one internal seed is consumed before the THIRD actual owned frame produces pose
+ok 92 - one internal seed is consumed before the THIRD actual owned frame produces pose
+  ---
+  duration_ms: 342.859756
+  type: 'test'
+  ...
+# Subtest: thirty-two chronological analytic frames retain correct current fixed-map geometry
+ok 93 - thirty-two chronological analytic frames retain correct current fixed-map geometry
+  ---
+  duration_ms: 2782.030635
+  type: 'test'
+  ...
+# Subtest: pure rotation is valid PnP with an existing genuine map, never bootstrap-only translation
+ok 94 - pure rotation is valid PnP with an existing genuine map, never bootstrap-only translation
+  ---
+  duration_ms: 201.21162
+  type: 'test'
+  ...
+# Subtest: the public constructor has no verified/arbitrary seed injection seam
+ok 95 - the public constructor has no verified/arbitrary seed injection seam
+  ---
+  duration_ms: 1.931103
+  type: 'test'
+  ...
+# Subtest: seed/frame caller memory is owned before later mutations and awaits
+ok 96 - seed/frame caller memory is owned before later mutations and awaits
+  ---
+  duration_ms: 202.253663
+  type: 'test'
+  ...
+# Subtest: unknown map IDs cause sticky loss and restored old IDs cannot reseed
+ok 97 - unknown map IDs cause sticky loss and restored old IDs cannot reseed
+  ---
+  duration_ms: 167.123837
+  type: 'test'
+  ...
+# Subtest: missing geometry is an explicit lost current frame, never last-pose replay
+ok 98 - missing geometry is an explicit lost current frame, never last-pose replay
+  ---
+  duration_ms: 155.57625
+  type: 'test'
+  ...
+# Subtest: foreign ownerEpoch permanently fails the whole lifetime
+ok 99 - foreign ownerEpoch permanently fails the whole lifetime
+  ---
+  duration_ms: 135.322897
+  type: 'test'
+  ...
+# Subtest: foreign modelKey permanently fails the whole lifetime
+ok 100 - foreign modelKey permanently fails the whole lifetime
+  ---
+  duration_ms: 108.625875
+  type: 'test'
+  ...
+# Subtest: foreign imageFrameId permanently fails the whole lifetime
+ok 101 - foreign imageFrameId permanently fails the whole lifetime
+  ---
+  duration_ms: 125.297769
+  type: 'test'
+  ...
+# Subtest: foreign processingImplementationSha256 permanently fails the whole lifetime
+ok 102 - foreign processingImplementationSha256 permanently fails the whole lifetime
+  ---
+  duration_ms: 106.262565
+  type: 'test'
+  ...
+# Subtest: foreign pixelTransformId permanently fails the whole lifetime
+ok 103 - foreign pixelTransformId permanently fails the whole lifetime
+  ---
+  duration_ms: 90.838808
+  type: 'test'
+  ...
+# Subtest: read/request replay and retired feature resurrection cannot continue tracking
+ok 104 - read/request replay and retired feature resurrection cannot continue tracking
+  ---
+  duration_ms: 268.29251
+  type: 'test'
+  ...
+# Subtest: a lost ID cannot resurrect while other fixed-map support remains valid
+ok 105 - a lost ID cannot resurrect while other fixed-map support remains valid
+  ---
+  duration_ms: 357.786909
+  type: 'test'
+  ...
+# Subtest: a shorter source prefix and longer run have exactly the same prefix decisions
+ok 106 - a shorter source prefix and longer run have exactly the same prefix decisions
+  ---
+  duration_ms: 977.648105
+  type: 'test'
+  ...
+# Subtest: close never reemits a held pose or claims engine/process disposal
+ok 107 - close never reemits a held pose or claims engine/process disposal
+  ---
+  duration_ms: 209.150475
+  type: 'test'
+  ...
+# Subtest: every state keeps metre/up/heading/clock/native and steady-tracking authority unknown
+ok 108 - every state keeps metre/up/heading/clock/native and steady-tracking authority unknown
+  ---
+  duration_ms: 189.757975
+  type: 'test'
+  ...
+# Subtest: empty prebootstrap attempts and repeated calls remain bounded without fabricated time
+ok 109 - empty prebootstrap attempts and repeated calls remain bounded without fabricated time
+  ---
+  duration_ms: 18.153034
+  type: 'test'
+  ...
+1..109
+# tests 109
+# suites 0
+# pass 109
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38701.831705
