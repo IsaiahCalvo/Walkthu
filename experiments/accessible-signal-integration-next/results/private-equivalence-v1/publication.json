@@ -1,0 +1,41 @@
+{
+  "protocol": "existing-private-exact-source-api-equivalence-publication-v1",
+  "source_head_at_execution": "37be7eb6",
+  "product_source_unchanged_after": "bd63f4dc",
+  "runtime_plan_sha256": "3400895cb02c8abe57e1ba623aeb3a8261f21592d8a98c97d4619490ad6934e4",
+  "source_freeze_sha256": "4fc608fcd6c991eddb7cdf0289f3c8d28286012feea731bbf767cd75306d3323",
+  "source_pin_count": 743,
+  "whole_bash_real_seconds": 5.41,
+  "tool_exit_code": 0,
+  "safe_private_aggregate_field_gate_passed": true,
+  "raw_rows_or_details_written": false,
+  "raw_body_or_test_failure_values_published": false,
+  "no_private_input_path_in_git_or_process_arguments": true,
+  "lineage_difference_declared_before_data_access": true,
+  "numerical_or_status_comparison_tolerance": 0,
+  "separate_hardware_position_floor_heading_qualification": false,
+  "independent_live_capture_observed": false,
+  "scope": "Known regression source contract and API consumer integration only; all actual statuses retained; no physical ground truth claim",
+  "files": {
+    "receipt.json": {
+      "bytes": 46439,
+      "sha256": "6cfd2c81cc625f0626bddb8987d965f23ff8db2db1bc117f982703323a93b9b1"
+    },
+    "terminal.json": {
+      "bytes": 1246,
+      "sha256": "c78f0100afe0507ed016278ba13a9dbbd684acb6c295bcc3a927541ec65ea3e1"
+    },
+    "authored-aggregate.json": {
+      "bytes": 763,
+      "sha256": "05d945f2f8cdbc510d4fd79501b86ab1d2c3af3aa57f1d01676136eb2a43b2ad"
+    },
+    "private-aggregate.json": {
+      "bytes": 2051,
+      "sha256": "5ff39db8b01c7e09535f1735ff5f5d630313b1e8ad442aa3dea5b7d6cfc462f2"
+    },
+    "build-meta.json": {
+      "bytes": 3221,
+      "sha256": "6cd2e201f05908e914bab28efa028650cc59ff3113deb472a28b4eac7c851e80"
+    }
+  }
+}

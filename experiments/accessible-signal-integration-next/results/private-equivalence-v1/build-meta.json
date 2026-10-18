@@ -1,0 +1,117 @@
+{
+  "inputs": {
+    "packages/shared/src/indoor/phone-lab-activity-time-bin.ts": {
+      "bytes": 2094,
+      "imports": [],
+      "format": "esm"
+    },
+    "packages/shared/src/indoor/phone-lab-camera.ts": {
+      "bytes": 15584,
+      "imports": [],
+      "format": "esm"
+    },
+    "packages/shared/src/indoor/phone-lab.ts": {
+      "bytes": 16760,
+      "imports": [
+        {
+          "path": "packages/shared/src/indoor/phone-lab-activity-time-bin.ts",
+          "kind": "import-statement",
+          "original": "./phone-lab-activity-time-bin"
+        },
+        {
+          "path": "packages/shared/src/indoor/phone-lab-camera.ts",
+          "kind": "import-statement",
+          "original": "./phone-lab-camera"
+        }
+      ],
+      "format": "esm"
+    },
+    "packages/shared/src/indoor/activity-time-bin.ts": {
+      "bytes": 20413,
+      "imports": [],
+      "format": "esm"
+    },
+    "experiments/accessible-signal-integration-next/private-equivalence.ts": {
+      "bytes": 17949,
+      "imports": [
+        {
+          "path": "node:crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:util",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "packages/shared/src/indoor/phone-lab.ts",
+          "kind": "import-statement",
+          "original": "../../packages/shared/src/indoor/phone-lab"
+        },
+        {
+          "path": "packages/shared/src/indoor/activity-time-bin.ts",
+          "kind": "import-statement",
+          "original": "../../packages/shared/src/indoor/activity-time-bin"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "../../dev/shm/walkthu-accessible-private-equivalence-20261018-a/comparison.cjs": {
+      "imports": [
+        {
+          "path": "node:crypto",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:fs",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:path",
+          "kind": "require-call",
+          "external": true
+        },
+        {
+          "path": "node:util",
+          "kind": "require-call",
+          "external": true
+        }
+      ],
+      "exports": [],
+      "entryPoint": "experiments/accessible-signal-integration-next/private-equivalence.ts",
+      "inputs": {
+        "experiments/accessible-signal-integration-next/private-equivalence.ts": {
+          "bytesInOutput": 16953
+        },
+        "packages/shared/src/indoor/phone-lab-activity-time-bin.ts": {
+          "bytesInOutput": 1559
+        },
+        "packages/shared/src/indoor/phone-lab-camera.ts": {
+          "bytesInOutput": 11633
+        },
+        "packages/shared/src/indoor/phone-lab.ts": {
+          "bytesInOutput": 14264
+        },
+        "packages/shared/src/indoor/activity-time-bin.ts": {
+          "bytesInOutput": 16380
+        }
+      },
+      "bytes": 62032
+    }
+  }
+}
