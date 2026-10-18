@@ -1,0 +1,33 @@
+{
+  "schema": "walkthu-final-guard-controls-independent-terminal/v1",
+  "receipt_sha256": "11ee655dea110cda9b073843312f2956909e7a9c633d0753980c3f275bef35d7",
+  "receipt_status": "passed",
+  "known_epochs": {
+    "53252": {
+      "start_ticks": "1054145"
+    },
+    "53253": {
+      "parent": 53252,
+      "group": 53253,
+      "start_ticks": "1054168",
+      "rss": 17305600,
+      "state": "R"
+    }
+  },
+  "known_pid_absence": {
+    "53252": true,
+    "53253": true
+  },
+  "known_group_absence": {
+    "53251": true,
+    "53253": true
+  },
+  "whole_bash_seconds": 0.941,
+  "tool_exit": 0,
+  "source_held": true,
+  "oom_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "evidence_limits": [
+    "Exact Python owner epoch and child epochs were captured by actual owner; independent post-terminal absence checked here.",
+    "Bash and timeout start ticks were not captured independently before the subsecond run; no exact-epoch pre-observation claim for those outer processes. Timeout group53251 is observed absent now."
+  ]
+}

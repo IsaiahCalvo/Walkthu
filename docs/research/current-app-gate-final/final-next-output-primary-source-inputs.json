@@ -1,0 +1,41 @@
+{
+  "schema": "walkthu-final-gate-primary-source-inputs/v1",
+  "status": "SOURCE_ONLY_NOT_RUNTIME_QUALIFICATION",
+  "inputs": [
+    {
+      "path": "/tmp/walkthu-next-16.2.10-project-output-source.rs",
+      "source": "https://raw.githubusercontent.com/vercel/next.js/v16.2.10/crates/next-api/src/project.rs",
+      "bytes": 89892,
+      "sha256": "03c9a7275a54751d20f3cb174c2f108b14e3cb00463fcf3615deeeda58c421dc"
+    },
+    {
+      "path": "/tmp/walkthu-next-16.2.10-fs-output-source.rs",
+      "source": "https://raw.githubusercontent.com/vercel/next.js/v16.2.10/turbopack/crates/turbo-tasks-fs/src/lib.rs",
+      "bytes": 130599,
+      "sha256": "337da17762580fc098da4f9f3cfe390c5239f25b2c70299fd3cd32039349bc17"
+    },
+    {
+      "path": "/tmp/walkthu-browser-gauge-actual-viewer/node_modules/next/dist/build/index.js",
+      "source": "installed Next16.2.10",
+      "bytes": 168231,
+      "sha256": "372976f65a33e5961a2a95181cb831f6c4746a94e014fed62e9b623d858aba3c"
+    },
+    {
+      "path": "/tmp/walkthu-browser-gauge-actual-viewer/node_modules/next/dist/lib/recursive-delete.js",
+      "source": "installed Next16.2.10",
+      "bytes": 4780,
+      "sha256": "42e2defe6b93dd40871eacd072c59d69bdb417c4100b9a3c88c203c1d63acd39"
+    },
+    {
+      "path": "/tmp/walkthu-browser-gauge-actual-viewer/node_modules/next/dist/build/turbopack-build/impl.js",
+      "source": "installed Next16.2.10",
+      "bytes": 14091,
+      "sha256": "7f1ebe7e494909ec138abfd732eab7aef093bb19e336a55e742d83b23bef6eac"
+    }
+  ],
+  "limits": [
+    "Only these small primary source bodies were hashed; no source/dependency hash sweep, copy, build or test.",
+    "Public release-tag Rust source is evidence about the release implementation, not proof of bit-identical installed native binary behavior. Actual production build is still required.",
+    "Two initially guessed disk-module URLs returned404; the GitHub contents index identified lib.rs. No source or runtime behavior was fabricated from those misses."
+  ]
+}

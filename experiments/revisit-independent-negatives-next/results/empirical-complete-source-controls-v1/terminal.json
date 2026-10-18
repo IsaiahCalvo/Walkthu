@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "known_epochs": [
+    {
+      "pid": 52639,
+      "start": "1040110",
+      "pgid": 52638,
+      "ppid": 52638,
+      "state": "R",
+      "rss": 11010048
+    },
+    {
+      "pid": 52638,
+      "start": "1040110",
+      "pgid": 52638,
+      "ppid": 52635,
+      "state": "S",
+      "rss": 655360
+    },
+    {
+      "pid": 52635,
+      "start": "1040106",
+      "pgid": 52635,
+      "ppid": 462,
+      "state": "S",
+      "rss": 1835008
+    },
+    {
+      "pid": 52640,
+      "start": "1040137",
+      "pgid": 52640,
+      "ppid": 52639,
+      "state": "R",
+      "rss": 0
+    }
+  ],
+  "matching_epochs_remaining": [],
+  "known_groups": [
+    52635,
+    52638,
+    52640
+  ],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 0.82,
+  "tool_exit_code": 0,
+  "receipt_sha256": "fc37d32222fb00b03440932fa635814739c4f3465626b5037645555334b3ff73",
+  "scope": "Independent postreturn /proc epoch and process-group absence; no actual sensor/model/reference inputs used"
+}

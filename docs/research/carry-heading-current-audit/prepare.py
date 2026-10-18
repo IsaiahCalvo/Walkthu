@@ -59,7 +59,8 @@ old = json.loads(git('show', BASE+':apps/web/src/components/viewer/indoor-tracki
 source = [pin for pin in old['pins'] if pin['path'].startswith(OLD_OWNER)]
 assert len(source) == 1030 and sum(pin['bytes'] for pin in source) == 12798472, 'reviewed-source-forecast-changed'
 paths = sorted({pin['path'][len(OLD_OWNER):] for pin in source})
-paths = sorted(set(paths) | {'apps/web/eslint.config.mjs', 'apps/web/package.json', 'packages/shared/package.json', 'package-lock.json', 'package.json'})
+paths = sorted(set(paths) | {'apps/web/eslint.config.mjs', 'apps/web/package.json', 'apps/mobile/tsconfig.json', 'apps/mobile/package.json', 'packages/shared/package.json', 'packages/shared/tsconfig.json', 'package-lock.json', 'package.json'})
+paths = sorted(set(paths) | {'apps/mobile/modules/walkthu-native-basalt/tsconfig.mount.json', 'apps/mobile/modules/walkthu-native-basalt/tsconfig.final.json', 'apps/mobile/modules/walkthu-native-basalt/tsconfig.async.json'})
 paths = sorted(set(paths) | set(git('ls-tree', '-r', '--name-only', 'HEAD', 'docs/research/carry-heading-current-audit').decode().splitlines()))
 # Sparse checkout writes only new working-tree source copies; existing committed
 # panel/test bodies remain at this worktree's own immutable Git commit.
@@ -90,6 +91,7 @@ for package, directory in [('vitest', 'dist'), ('vite', 'dist/node'), ('eslint',
     pin_paths.add(home/'package.json')
     pin_paths.update(path for path in (home/directory).rglob('*') if path.is_file() and path.suffix in {'.js', '.mjs', '.cjs', '.json'})
 pin_paths.add(target/'eslint/bin/eslint.js')
+pin_paths.update({target/'expo/package.json', target/'expo/tsconfig.base.json'})
 esbuild_binary = target/'@esbuild/linux-x64/bin/esbuild'
 assert esbuild_binary.is_file(), 'exact-linux-esbuild-required'
 pin_paths.add(esbuild_binary)

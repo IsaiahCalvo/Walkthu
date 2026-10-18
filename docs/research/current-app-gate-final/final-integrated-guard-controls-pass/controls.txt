@@ -1,0 +1,12 @@
+test_changed_canonical_body_refuses (__main__.GuardControls.test_changed_canonical_body_refuses) ... ok
+test_changed_manifest_refuses (__main__.GuardControls.test_changed_manifest_refuses) ... ok
+test_changed_plan_refuses (__main__.GuardControls.test_changed_plan_refuses) ... ok
+test_complete_shared_inode_fixture_and_once_per_inode_hashing (__main__.GuardControls.test_complete_shared_inode_fixture_and_once_per_inode_hashing) ... ok
+test_deadline_refuses_before_body_read (__main__.GuardControls.test_deadline_refuses_before_body_read) ... ok
+test_external_alias_refuses (__main__.GuardControls.test_external_alias_refuses) ... ok
+test_same_body_replaced_dependency_inode_refuses (__main__.GuardControls.test_same_body_replaced_dependency_inode_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.178s
+
+OK

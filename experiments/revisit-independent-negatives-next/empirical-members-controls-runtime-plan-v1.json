@@ -1,0 +1,93 @@
+{
+  "protocol": "ten-authored-stream-and-feature-before-reference-controls-v1",
+  "status": "READY_UNRUN; original null-growth plan preserved",
+  "expected_tests": 10,
+  "commands": [
+    [
+      "controls",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_empirical_source_task.py"
+      ]
+    ]
+  ],
+  "resource": "128MiB owner/96MiBchild/combined128, CPU0/work7whole10/output<1MiB/no network/actualdata; NEW current-accounting supervisor sumanon+shmem+kernel+file_dirty+file_writeback+unevictable +own128MiB+ROOT_FRESH_other_growth+inside1GiB<strict15GiB; raw memory.current/fullstat retained separately; no assumed reclaim",
+  "pins": [
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-directory.bin",
+      "bytes": 271466,
+      "sha256": "710fb23ea07e8cb9b8fc9135ffa02a6b81ff7ccc9cf12252a54d6ee9bd43e5b5"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-directory.json",
+      "bytes": 546614,
+      "sha256": "8d3b81e1bc0c51a984d1725a9d745ad9cf17683e05d1c113a23672d8348b5b3f"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-record.json",
+      "bytes": 5954,
+      "sha256": "7e7d7edc7b5c2db0e41747bc471b444149762051412cd0de04fb7bbb5cad8721"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/20220414_researchData-EXPLANATION.md",
+      "bytes": 4271,
+      "sha256": "2c4358bca711fbe059157ae2cd269bbc47bcf2511eca79e11e659ee9e7354622"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/acquire_empirical_members.py",
+      "bytes": 10987,
+      "sha256": "690b34e6c7e261972eaaa99895751c12680339dcd5b808db82753af844ddffe4"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_source_stream.py",
+      "bytes": 3296,
+      "sha256": "d591c38932e59067c24070389c4970088a4b093c3145f7590bb8025a8ea4d3f5"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_inventory_gate.py",
+      "bytes": 5050,
+      "sha256": "53a2a512da61012a6113b42841bc074fb453d8e531e362b2ecda7c7c1598a847"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_reference.py",
+      "bytes": 9976,
+      "sha256": "1e2ef66de6764e8f7bc0e85291751b7d3a1c9dc6ae8153cd0e6251489eda1249"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_source_task.py",
+      "bytes": 9838,
+      "sha256": "b91a3fefa02d4ce2e7107b5f464c9bc1157bb97449caa07e6e2790c56d91309f"
+    },
+    {
+      "path": "/tmp/revisit-uav-maggie-calibration-20261018-v1/calibration-raw-external-only.cal",
+      "bytes": 109,
+      "sha256": "9fb5b235498185e25272a36f06814de39e6e8310d984aa56b1b4029aa333b2ca"
+    },
+    {
+      "path": "/tmp/revisit-maggie-first32-20261018-v1/safe-first32-result.json",
+      "bytes": 1341,
+      "sha256": "609d654381d8cc5fb0a5acc8e802c73c48ccbb5f440dc98ad4befa1d595b3909"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_source_controls.py",
+      "bytes": 6276,
+      "sha256": "306fb650016ef57a4954c65316dc520bad0b83d7f72a7d2580ca1a2e558a272a"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical-members-plan-v1.json",
+      "bytes": 10297,
+      "sha256": "02cf7d635e467ec1a11f18e39211caa0c61019939a4a97d424e2153fd8f03692"
+    }
+  ],
+  "forecast_other_growth_bytes": 1610612736,
+  "fresh_admission_status": "ROOT GO for authored controls only: 128MiB owner/child96 combined128, 10whole/7work/CPU0, no network or actual data; 1.5GiB concurrent-other growth fixed before launch"
+}

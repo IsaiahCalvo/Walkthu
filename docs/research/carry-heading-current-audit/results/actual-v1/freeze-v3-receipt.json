@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-carry-heading-auxiliary-freeze-result/v1",
+  "sourceHead": "c04aac3da4f9ff5f3852321139edc4ba818166c4",
+  "planPath": "/tmp/walkthu-carry-heading-freeze-v3/frozen-plan.json",
+  "planSha256": "9f6a748496a2e8f39b69b1b72a1a71b27d2ee6428a8b14367fe18ec8917da5c5",
+  "pinCount": 1521,
+  "declaredSourceBytes": 12837738,
+  "elapsedSeconds": 2.242278036999778,
+  "peakSelfRssBytes": 19693568,
+  "testsExecuted": false,
+  "originalInputsEdited": false,
+  "success": true
+}

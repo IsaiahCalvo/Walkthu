@@ -1,0 +1,233 @@
+{
+  "protocol": "fixed-four-complete-uav-members-phased-before-reference-v1",
+  "status": "SOURCE_ONLY_UNRUN; no fetch/body parse/replay/tests/hash sweep during source prep",
+  "url": "https://zenodo.org/api/records/7814818/files/UAV_and_mocap_data_20220214_to_20221027.zip/content",
+  "archive_bytes": 3114077566,
+  "license": {
+    "grant": "CC-BY-4.0",
+    "authors": [
+      "Prince Kuevor",
+      "Ella Atkins",
+      "James Cutler"
+    ],
+    "record": "https://zenodo.org/records/7814818",
+    "doi": "10.5281/zenodo.7814818",
+    "attribution_file": "UAV-DATA-NOTICE.md",
+    "upstream_code_guidance": "MIT; no paid SDK/service or vendor contact"
+  },
+  "publisher_archive_md5": "1640772c93384287f9c882e87863d1fe",
+  "whole_archive_checksum_validated": false,
+  "members": [
+    {
+      "name": "20220414_researchData/flight_data/test2_maggie.csv",
+      "flags": 0,
+      "compression": 8,
+      "crc32": 3735570751,
+      "compressed": 7767438,
+      "uncompressed": 34327091,
+      "offset": 232385215,
+      "id": "test2_maggie"
+    },
+    {
+      "name": "20220414_researchData/flight_data/test3_maggie.csv",
+      "flags": 0,
+      "compression": 8,
+      "crc32": 447607948,
+      "compressed": 9484898,
+      "uncompressed": 41710960,
+      "offset": 264017508,
+      "id": "test3_maggie"
+    },
+    {
+      "name": "20220414_researchData/flight_data/test2_bbg.csv",
+      "flags": 0,
+      "compression": 8,
+      "crc32": 2277751075,
+      "compressed": 893861,
+      "uncompressed": 4405202,
+      "offset": 231491277,
+      "id": "test2_bbg"
+    },
+    {
+      "name": "20220414_researchData/flight_data/test3_bbg.csv",
+      "flags": 0,
+      "compression": 8,
+      "crc32": 1126086452,
+      "compressed": 918958,
+      "uncompressed": 4217266,
+      "offset": 263098473,
+      "id": "test3_bbg"
+    }
+  ],
+  "totals": {
+    "all_compressed_bytes": 19065155,
+    "all_expanded_bytes": 84660519,
+    "features_compressed_bytes": 17252336,
+    "features_expanded_bytes": 76038051,
+    "references_compressed_bytes": 1812819,
+    "references_expanded_bytes": 8622468
+  },
+  "phase_order": [
+    "features:download only test2/test3 Maggie opaque bytes, fullmember SHA/CRC/EOF",
+    "future separately pinned producer:complete feature-only enrollment/query generation and durable seal BEFORE any BBG body acquisition or optical reference access",
+    "references:must present NEW actual pinned feature receipt/inventory/seal; download BBGs opaque only; no coordinate parser in acquirer",
+    "future separately qualified unit/shared-frame/clock protocol:optional empirical supplied-reference scoring; otherwise null"
+  ],
+  "enabled_next_phase": "features only after authored controls PASS and fresh root GO",
+  "reference_gate_inputs": null,
+  "reference_gate_pins": [],
+  "metric_reference_protocol": {
+    "unit_status": "unqualified-per-CSV",
+    "shared_frame_status": "unqualified-cross-file",
+    "metric_unit": null,
+    "shared_frame_id": null,
+    "unit_evidence_sha256": null,
+    "frame_evidence_sha256": null,
+    "metric_scoring_allowed": false,
+    "evidence_limit": "author paper documents metric lab trajectories and current relay passes native Optitrack floats with optional rotation; rawCSV metre mapping/historical transform/commonframe have not been independently qualified. Do not relabel native units or invent8m distances."
+  },
+  "clock_semantics": {
+    "maggie": "rm3100_time_ns exact integer epoch-ns according to current driver; raw source identity retained, no phone/native clock attestation",
+    "bbg": "time_Since_Epoch_us exact integer receive/log epoch-us; optical exposure time unknown",
+    "shared_clock": "author reports Chrony; residual mapping/latency bound unknown, no automatic NTPoffset correction",
+    "wrapped_radio_clock": "u_Time not unwrapped/used for source-epoch join",
+    "reference_interpolation": "none"
+  },
+  "feature_semantics": {
+    "only_permitted_future_columns": [
+      "rm3100_time_ns",
+      "rm3100_x",
+      "rm3100_y",
+      "rm3100_z",
+      "cal_rm3100_x",
+      "cal_rm3100_y",
+      "cal_rm3100_z"
+    ],
+    "forbidden_feature_sources": [
+      "Maggie estimated X/Y/Z",
+      "Maggie radio delayed xbee pose",
+      "GPS coordinates",
+      "BBG optical position/attitude",
+      "planned trajectory files",
+      "reference-rotated magnetic vectors"
+    ],
+    "calibration": "fixed supplied current-author logged profile, file9fb5b235... and first32 logger-compatible609d6543...; full-record/physical accuracy/parameter independence unknown, no promotion by acquisition",
+    "baseline_calibrated_flag": "NOT SET by acquirer; future producer must explicitly qualify/deploy conditional declared-profile semantics",
+    "split": "test2 enrollment/test3 heldout chosen from acquisition notes before values, no verification enrollment",
+    "inventory": "all training windows and every query status including abstentions/unknown, fullsource completion must be source-bound; producer remains separately qualified next work"
+  },
+  "forecast_other_growth_bytes": null,
+  "resource_forecast": {
+    "own_as_and_rss_bytes": 134217728,
+    "cpu_affinity": [
+      0
+    ],
+    "cpu_seconds": 30,
+    "work_seconds_per_phase": 45,
+    "whole_seconds_per_phase": 50,
+    "max_requests_per_phase": 4,
+    "input_chunk": 32768,
+    "expanded_chunk": 65536,
+    "output_cap_bytes": 201326592,
+    "disk_reserve_bytes": 536870912,
+    "memory_admission": "fresh sumanon+shmem+kernel+file_dirty+file_writeback+unevictable +conservative own128MiB +raw-output192MiB +ROOT_FRESH_other_growth +inside1GiB <strict15GiB; null growth blocks execution; no assumed reclaim/no active lease",
+    "output_forecast": "all complete compressed+expanded raw bodies103725674B; reserve192MiB total raw/source+future seal/output envelope under /dev/shm, not scarce TMP; no existing cache deletion",
+    "no_retries_or_redirects": true,
+    "output_reservation_bytes": 201326592,
+    "output_root": "/dev/shm",
+    "memory_accounting_fields": [
+      "anon",
+      "shmem",
+      "kernel",
+      "file_dirty",
+      "file_writeback",
+      "unevictable"
+    ],
+    "raw_memory_current_and_full_memory_stat_retained": true
+  },
+  "fpr_policy": {
+    "strict_8m_admission": "separate existing checker; unknown bounds/small arena mayyieldzeroqualifiednegative denominator",
+    "population_FPR": null,
+    "physical_FPR": null,
+    "native_point_disagreement": "null until explicitprimary unit/commonframe qualification; no inventedlabels/distance"
+  },
+  "pins": [
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-directory.bin",
+      "bytes": 271466,
+      "sha256": "710fb23ea07e8cb9b8fc9135ffa02a6b81ff7ccc9cf12252a54d6ee9bd43e5b5"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-directory.json",
+      "bytes": 546614,
+      "sha256": "8d3b81e1bc0c51a984d1725a9d745ad9cf17683e05d1c113a23672d8348b5b3f"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/uav-record.json",
+      "bytes": 5954,
+      "sha256": "7e7d7edc7b5c2db0e41747bc471b444149762051412cd0de04fb7bbb5cad8721"
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/20220414_researchData-EXPLANATION.md",
+      "bytes": 4271,
+      "sha256": "2c4358bca711fbe059157ae2cd269bbc47bcf2511eca79e11e659ee9e7354622"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/acquire_empirical_members.py",
+      "bytes": 10987,
+      "sha256": "690b34e6c7e261972eaaa99895751c12680339dcd5b808db82753af844ddffe4"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_source_stream.py",
+      "bytes": 3296,
+      "sha256": "d591c38932e59067c24070389c4970088a4b093c3145f7590bb8025a8ea4d3f5"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_inventory_gate.py",
+      "bytes": 5050,
+      "sha256": "53a2a512da61012a6113b42841bc074fb453d8e531e362b2ecda7c7c1598a847"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_reference.py",
+      "bytes": 9976,
+      "sha256": "1e2ef66de6764e8f7bc0e85291751b7d3a1c9dc6ae8153cd0e6251489eda1249"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_source_task.py",
+      "bytes": 9838,
+      "sha256": "b91a3fefa02d4ce2e7107b5f464c9bc1157bb97449caa07e6e2790c56d91309f"
+    },
+    {
+      "path": "/tmp/revisit-uav-maggie-calibration-20261018-v1/calibration-raw-external-only.cal",
+      "bytes": 109,
+      "sha256": "9fb5b235498185e25272a36f06814de39e6e8310d984aa56b1b4029aa333b2ca"
+    },
+    {
+      "path": "/tmp/revisit-maggie-first32-20261018-v1/safe-first32-result.json",
+      "bytes": 1341,
+      "sha256": "609d654381d8cc5fb0a5acc8e802c73c48ccbb5f440dc98ad4befa1d595b3909"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_source_controls.py",
+      "bytes": 6276,
+      "sha256": "306fb650016ef57a4954c65316dc520bad0b83d7f72a7d2580ca1a2e558a272a"
+    }
+  ],
+  "pin_preparation": "Previously sealed primary/tool pins reused. Only new small source files and plan hashes computed; no actual source-body parse/fetch/test/hash sweep.",
+  "qualified_feature_producer_pin_path": null,
+  "declared_calibration_profile": {
+    "name": "provided-author-logged-RM3100-small-angle-profile",
+    "calibration_sha256": "9fb5b235498185e25272a36f06814de39e6e8310d984aa56b1b4029aa333b2ca",
+    "first32_compatibility_safe_result_sha256": "609d654381d8cc5fb0a5acc8e802c73c48ccbb5f440dc98ad4befa1d595b3909",
+    "qualification_scope": "32 fixed body positions/all96 necessary scalar serialization envelopes; no fullrecord/hardware/parameter-training attestation",
+    "acquirer_applies_parameters_or_sets_calibrated_flag": false
+  },
+  "fresh_admission_status": "NO ACTIVE LEASE; root must supply fresh concurrent-other growth and re-freeze plan before execution",
+  "raw_output_root": "/dev/shm",
+  "raw_output_reservation_bytes": 201326592
+}

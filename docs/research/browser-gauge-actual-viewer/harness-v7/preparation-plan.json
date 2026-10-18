@@ -1,0 +1,88 @@
+{
+  "schema": "walkthu-h7-sparse-preparation-plan/v1",
+  "status": "SOURCE_ONLY_REQUIRES_FRESH_ROOT_GO_AFTER_FOCUSED_PANEL_TERMINAL",
+  "commit": "c1529a1c51da9e402e224a99320e9b6d93725c48",
+  "source": "/tmp/walkthu-browser-gauge-actual-viewer-v6",
+  "target": "/tmp/walkthu-browser-gauge-actual-viewer-v7b",
+  "dependencyManifest": "/tmp/walkthu-browser-gauge-v6-dependencies/dependencies.json",
+  "dependencyManifestExpectedSha256": "aac6c6ee224df4cf4d3f8a33c4e52aefa1fb88871fe3b4aa998e0af12cda3b92",
+  "freshMetadataRoot": "/dev/shm/walkthu-h7-preparation-20261018-b",
+  "forecast": {
+    "historicalPlan": "4734fa049808ac2fc3903bc21027d381b3072cf400ff79fee58a6241865515b4",
+    "originalTmpChargeBytes": 147424768,
+    "extraPanelH7AllowanceBytes": 4194304,
+    "totalTmpChargeBytes": 153716224,
+    "knownOverlayBytesBeforePlan": 163304,
+    "requiredTmpAfterPrepBytes": 973078528,
+    "requiredDevShmAfterPrepBytes": 301989888,
+    "prepMetadataCapBytes": 67108864,
+    "workspaceFloorBytes": 134217728,
+    "modelLimit": "Metadata model estimate, not OS upper bound. Refuse before creation if fresh floors cannot cover all charge and extra4MiB; stop new writes on live floor breach, preserve partial artifacts.",
+    "ancestorConfigCharge": "Exact two small mobile ancestor configs plus already-present Expo tsconfig base; covered inside separately authorized4MiB extra source allowance. No dependency body duplication.",
+    "preservedPartialExtraMetadataAllowanceBytes": 2097152
+  },
+  "bounds": {
+    "ownBytes": 536870912,
+    "cpuCount": 1,
+    "workS": 175,
+    "wholeS": 180,
+    "otherBytes": 268435456,
+    "insideMarginBytes": 1073741824,
+    "globalCeilingBytes": 16106127360
+  },
+  "commands": [
+    "Builtin compile materialize-source.py, prepare-dependencies-v7.py, common.py, freeze.py, worker.py, run.py and publish.py without imports/main/pycache BEFORE first mutation; source/plan/closure pins verify.",
+    "materialize-source.py --repo SOURCE --commit COMMIT --closure sparse-closure-c152.json --overlay THIS_H7_DIRECTORY --deadline SHARED_START_PLUS175",
+    "prepare-dependencies-v7.py --root TARGET --source SOURCE --manifest DEPENDENCY_MANIFEST --output FRESH_METADATA_ROOT/dependencies --source-released --cpu FRESH_ONE_CPU --other-bytes 268435456 --deadline SHARED_START_PLUS175"
+  ],
+  "sourceLayout": "Fresh isolated branch/worktree, sparse exact selected product. Flat H7-only source overlay from pinned owner docs, generated authoredroute exact host bytes, sole documented config dev-cachefalse insertion; retain original config in new owned H7 path. No source manager/install/postinstall/.env/raw assets.",
+  "dependencyLayout": "Unchanged installed ordinary bodies hardlinked from released V6 only, all workspace/.bin aliases inside newroot. Fresh per-file body/identity validation before link and after complete linking. Only declared ctime/nlink changes permitted duringprep; final manifest freezes full dev/ino/size/mtime/ctime/nlink for runtime. Old source/body/manifest/cache/output unchanged.",
+  "metadataSize": "Single streaming dependencies.json with target/bytes/SHA/stat plus original nlink/ctime; no duplicate50MiB intermediate. Alias manifest/receipt bounded. Final old+new bodies both hashed without modifying source; no package invocation.",
+  "runtimeNotAuthorized": "Preparation success creates no Next/browser/runtime permission. Freeze all final sources/dependencies/browser/owner/full guards and obtain fresh4GiB runtime admission; preserve H6 baseline and current availability negative.",
+  "smallSourcePins": {
+    "materialize-source.py": {
+      "bytes": 3595,
+      "sha256": "ac0589fe580858b422c3b3212777e41bdb3a1f4c683cb9f0c3ee085e2b434f7f"
+    },
+    "prepare-dependencies-v7.py": {
+      "bytes": 7346,
+      "sha256": "c20a7598448432fea4269ad121a71da2777bf836bec93b960d83438fb5a3a769"
+    },
+    "sparse-closure-c152.json": {
+      "bytes": 6465,
+      "sha256": "0bd84cb3c82f3e3f2dd59420a971273199a2c49f015bf43e569967118c4c16b8"
+    },
+    "common.py": {
+      "bytes": 4745,
+      "sha256": "f89bac25a04627b2fc78e6feb994228c9cd9bc66d6bd97b152fbcf6411746420"
+    },
+    "freeze.py": {
+      "bytes": 9282,
+      "sha256": "3072d53d14c6bf339aa2632bf9485b7f7e5aafd6e6ec8de5fea337e5f4c7e04b"
+    },
+    "worker.py": {
+      "bytes": 9768,
+      "sha256": "5e4be3ef94e94d58656a5080a1260f137360044fc16d5733be8f64106a8ff702"
+    },
+    "run.py": {
+      "bytes": 7273,
+      "sha256": "dfc55945e6aca38286d8516d05957f08a58df3f5d064ac43ce57780035512b2e"
+    },
+    "publish.py": {
+      "bytes": 2145,
+      "sha256": "81ebb2f267dbeb325807adc6e5847abc90de5f9403b7b5ffeaeda978756d3451"
+    }
+  },
+  "expoAncestorConfig": {
+    "path": "/tmp/walkthu-browser-gauge-actual-viewer-v6/node_modules/expo/tsconfig.base.json",
+    "resolvedPath": "/tmp/walkthu-browser-gauge-actual-viewer-v6/node_modules/expo/tsconfig.base.json",
+    "bytes": 633,
+    "sha256": "0fc4ac4a9b973dc5d4d3e93e884337e30a2c2ddeece41ff3d81772d4d3af680b"
+  },
+  "runtimeSourcePreparation": "V6 proven owner/common/worker/publisher/freeze sources reused in H7 prefix only. Source changes: strict dirty/writeback/unevictable accounting with raw cgroup fields; three CPU affinity[2,3,4]; TMP928MiB/externaldevshm288MiB admission; exact allowed H7overlay/route/config dirty snapshot; new dependency paths and mobile ancestor source pins. All newly prepared runtime sources are UNRUN; final new-root freeze and fresh runtimeGO still mandatory.",
+  "sharedDeadline": "One outer180s scope includes source materialization+all dependency hashes/links+final receipt. Both helpers receive the SAME monotonic outer-start+175 deadline; outer5s reserved for cleanup/publication. No separate175s per helper. Main source helper subprocess timeout uses remaining shared deadline; dependency guard also checks during final hash/manifest loop.",
+  "manifestCorrectness": "Before ANY dependency link, assert exact old manifest SHA aac6c6ee... . Store only before_nlink/ctime tuple per path in existing expected map. Defer ONE lean manifest until all links/aliases exist; final body verification loop reads meta(original)==meta(target) after all hardlinks, then writes each final stat. Shared-inode paths therefore receive final stable nlink/ctime. No second50MiB manifest.",
+  "browserTransportReason": "Browser skill listed; associated browser js runtime unavailable; authorized cloud Playwright used",
+  "preservedFailure": "Actual attempt-a failure preserved with empty-index diagnosis; previous target/docs/metadata remain untouched. New attempt-b adds explicit git read-tree -mu HEAD after fresh sparse config, no source/app/gate change.",
+  "requiredSourceExistence": "After explicit read-tree -mu HEAD, assert EVERY selected prefix/file exists; separately assert actual host, Next config, package, shared src/index, mobile root configs, witness viewer-contract and all3parent module configs before any dependency link."
+}

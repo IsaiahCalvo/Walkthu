@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-h7-preparation-passed-b/v1",
+  "toolSession": 17847,
+  "toolExit": 0,
+  "toolChunk": "c571dd",
+  "sourceHead": "c1529a1c51da9e402e224a99320e9b6d93725c48",
+  "helperSourceCommit": "5c0875dd",
+  "actualCpu": 0,
+  "cpuInterpretation": "One actual CPU0, explicitly continued by parent; no CPU1 timing comparison.",
+  "passed": true,
+  "elapsedS": 53.18458171900056,
+  "failure": null,
+  "samples": 192,
+  "maxGapS": 0.4996348599997873,
+  "peakOwnedBytes": 297844736,
+  "peakStrictActualBytes": 9841528832,
+  "rawMemoryCurrentMaxBytes": 11889647616,
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "remainingGroups": [],
+  "externalReceipt": {
+    "path": "/dev/shm/walkthu-h7-preparation-20261018-b/receipt.json",
+    "bytes": 5976,
+    "sha256": "f1c99891a81f2a844e773f962e756999fce8983fe158e9dcfcb5960c8f6f5d1e"
+  },
+  "limits": "Sampled resources/group cleanup, not continuous hard proof. No Next/server/browser executed in these phases.",
+  "dependencyResult": {
+    "status": "passed",
+    "failure": null,
+    "source": "/tmp/walkthu-browser-gauge-actual-viewer-v6",
+    "root": "/tmp/walkthu-browser-gauge-actual-viewer-v7b",
+    "files": 64826,
+    "bytes_shared": 1537783532,
+    "symlinks": 82,
+    "source_manifest_sha256": "aac6c6ee224df4cf4d3f8a33c4e52aefa1fb88871fe3b4aa998e0af12cda3b92",
+    "dependency_manifest_sha256": "7e95a9b3a0e002e7861a42c14026e8a55266b2fa850ca949300d605592d32ad3",
+    "links_manifest_sha256": "a695767397521ae2246557b9c1c4aaed198a66c072d70eeb8603138834d6050a",
+    "elapsed_s": 51.24722019900037,
+    "shared_work_elapsed_s": 52.46057595400089,
+    "shared_work_deadline_monotonic": 10688.608408863,
+    "limits": "No install/cache/old output write; Expected original new-copy ctime/nlink changed by hardlinks; EVERY recorded stat read after ALL links, including repeated-inode paths. Per-path before nlink/ctime retained; body/path/mtime/identity held. Not independent inodes or an immutable mount."
+  },
+  "sourceManifestUnchanged": true,
+  "ownedEpochsAbsent": [
+    {
+      "pid": 53142,
+      "absent": true
+    },
+    {
+      "pid": 53143,
+      "absent": true
+    },
+    {
+      "pid": 53149,
+      "absent": true
+    }
+  ]
+}

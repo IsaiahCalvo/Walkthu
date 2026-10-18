@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "known_epochs": [
+    {
+      "pid": 53508,
+      "start": "1063010",
+      "ppid": 53507,
+      "pgid": 53507
+    },
+    {
+      "pid": 53507,
+      "start": "1063009",
+      "ppid": 53504,
+      "pgid": 53507
+    },
+    {
+      "pid": 53504,
+      "start": "1063006",
+      "ppid": 462,
+      "pgid": 53504
+    }
+  ],
+  "matching_epochs_remaining": [],
+  "known_groups": [
+    53504,
+    53507
+  ],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 23.84,
+  "tool_exit_code": 0,
+  "receipt_sha256": "7b622a25a578a774abb56cd04af7b80072d701d19abbc83d7cb7dc9e4037289c",
+  "scope": "Independent postreturn /proc exact epoch and process-group absence; only opaque complete public Maggie acquired; no body numeric/reference parsing"
+}

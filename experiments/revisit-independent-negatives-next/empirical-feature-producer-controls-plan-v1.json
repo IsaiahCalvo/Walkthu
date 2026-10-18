@@ -1,0 +1,53 @@
+{
+  "protocol": "seven-authored-feature-only-clock-source-adapter-and-loader-controls-v1",
+  "status": "SOURCE_ONLY_UNRUN; root fresh GO required",
+  "expected_tests": 7,
+  "commands": [
+    [
+      "controls",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_empirical_feature_producer.py"
+      ]
+    ]
+  ],
+  "resource": "128MiB owner/96MiBchild/combined128, CPU0/work7whole10/output<1MiB/no network/actualdata/matcher. New conservative accounting runner rawcurrent and fullstat separate. Does not validate a real learned-index run.",
+  "pins": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_inventory_gate.py",
+      "bytes": 5050,
+      "sha256": "53a2a512da61012a6113b42841bc074fb453d8e531e362b2ecda7c7c1598a847"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_reference.py",
+      "bytes": 9976,
+      "sha256": "1e2ef66de6764e8f7bc0e85291751b7d3a1c9dc6ae8153cd0e6251489eda1249"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_source_controls.py",
+      "bytes": 6276,
+      "sha256": "306fb650016ef57a4954c65316dc520bad0b83d7f72a7d2580ca1a2e558a272a"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/produce_empirical_inventory.py",
+      "bytes": 14614,
+      "sha256": "bc89b69203ec9f683a2e8fb47da3599ffde34c65181d49d9fa7a5b0574a239a8"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_feature_producer.py",
+      "bytes": 5226,
+      "sha256": "4ef20b175083dff8e2fbc8e2b6849fc67c08d8a28e5bf5e3261a55521f47ee44"
+    }
+  ],
+  "forecast_other_growth_bytes": null,
+  "fresh_admission_status": "NULL blocks child launch; root must provide fresh other-growth forecast in a distinct runtime plan"
+}
