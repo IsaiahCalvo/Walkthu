@@ -1,0 +1,13 @@
+test_all_missing_candidates_copy_canonical (__main__.Decisions.test_all_missing_candidates_copy_canonical) ... ok
+test_different_declared_git_blob_is_not_read (__main__.Decisions.test_different_declared_git_blob_is_not_read) ... ok
+test_matching_raw_hash_alone_does_not_override_git_blob (__main__.Decisions.test_matching_raw_hash_alone_does_not_override_git_blob) ... ok
+test_modified_body_skips_to_second_donor (__main__.Decisions.test_modified_body_skips_to_second_donor) ... ok
+test_mutable_output_paths_always_copy (__main__.Decisions.test_mutable_output_paths_always_copy) ... ok
+test_ordered_first_exact_donor_wins (__main__.Decisions.test_ordered_first_exact_donor_wins) ... ok
+test_symlink_candidate_is_not_followed (__main__.Decisions.test_symlink_candidate_is_not_followed) ... ok
+test_wrong_executable_mode_is_skipped (__main__.Decisions.test_wrong_executable_mode_is_skipped) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.169s
+
+OK

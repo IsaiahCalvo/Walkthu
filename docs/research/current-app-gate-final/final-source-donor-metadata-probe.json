@@ -1,0 +1,26 @@
+{
+  "schema": "walkthu-final-source-donor-metadata-probe/v1",
+  "dateUtc": "2026-10-18",
+  "metadataOnly": true,
+  "canonicalRoot": "/workspace/scratch/indoor-runtime",
+  "canonicalHead": "5679d086b164b08dc8f9164161109725f490bbcb",
+  "donorRoot": "/tmp/walkthu-full-gate-source-20261017",
+  "donorHead": "87790d48bd8404ec92011d4f9dcefe526882121f",
+  "donorDevice": 34,
+  "tmpDevice": 34,
+  "counts": {
+    "trackedCanonical": 13759,
+    "sameGitModeBlobOrdinaryPresent": 12257,
+    "sameGitModeBlobPageRoundedBytes": 392863744,
+    "nonmatchingMissingOrNotOrdinary": 1502
+  },
+  "bodyHashesRun": false,
+  "hardlinksCreated": false,
+  "runtimeAdmission": false,
+  "evidenceLimits": [
+    "Git tree IDs and regular-file metadata only; ordinary donor bytes were not hashed.",
+    "Counts indicate potential reuse, not an actual final allocation forecast or safe mutation admission.",
+    "Ordered donor selection still requires current owner release, exact heads, raw SHA256 and intended Git-blob checks.",
+    "No old output/cache paths, retired devshm input, dependency bodies or unique source paths were changed."
+  ]
+}

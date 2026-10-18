@@ -1,0 +1,52 @@
+{
+  "schema": "walkthu-final-donor-controls-plan/v1",
+  "release": true,
+  "source_commit": "90669514",
+  "sources": [
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/forecast-final-inputs.py",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/materialize-final-inputs.py",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-final-source-decisions.py"
+  ],
+  "pins": [
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/forecast-final-inputs.py",
+      "sha256": "93cb3b47466877efb5ca6d4dbd9fe20bcc282637aa296679742360c8f933adab",
+      "bytes": 12614
+    },
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/materialize-final-inputs.py",
+      "sha256": "0044e8d0b14d7bba51f0ee02690b86e43667709aaa746ad8ea1f4a711d2bac92",
+      "bytes": 10617
+    },
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-final-source-decisions.py",
+      "sha256": "75a8d9d5e764898df10d0bbf17f427e52a92fb20cc548788499057eeb5853819",
+      "bytes": 4672
+    },
+    {
+      "path": "/usr/bin/python3.13",
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "bytes": 6832784
+    },
+    {
+      "path": "/dev/shm/walkthu-final-donor-controls-20261018-a/owner.py",
+      "sha256": "8e3bf28f34b67347c20a89e6199e8ffb926025ba862fd8e4f4a420480671b086",
+      "bytes": 6032
+    }
+  ],
+  "python": "/usr/bin/python3.13",
+  "check": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-final-source-decisions.py",
+  "output": "/dev/shm/walkthu-final-donor-controls-20261018-a",
+  "own_future_bytes": 134217728,
+  "other_future_bytes": 805306368,
+  "inside_margin_bytes": 1073741824,
+  "strict_global_bytes": 16106127360,
+  "cpu": [
+    1
+  ],
+  "whole_s": 10,
+  "work_s": 7,
+  "outer_timeout_s": 9,
+  "kill_s": 1,
+  "logs_total_cap_bytes": 4194304
+}
