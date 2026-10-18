@@ -1,0 +1,121 @@
+{
+  "schema": "walkthu-h8-sparse-preparation-plan/v1",
+  "status": "SOURCE_FROZEN_REQUIRES_ROOT_PREPARATION_GO",
+  "commit": "7da899b8fde236956e40f8df10411c81788d4a15",
+  "source": "/tmp/walkthu-browser-gauge-actual-viewer-v7b",
+  "target": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+  "dependencyManifest": "/dev/shm/walkthu-h7-preparation-20261018-b/dependencies/dependencies.json",
+  "dependencyManifestExpectedSha256": "7e95a9b3a0e002e7861a42c14026e8a55266b2fa850ca949300d605592d32ad3",
+  "freshMetadataRoot": "/dev/shm/walkthu-h8-preparation-20261018-a",
+  "sourceClosure": "sparse-closure.json",
+  "forecast": {
+    "oldModel": {
+      "fits": false,
+      "remainingTmpBytes": 956944128,
+      "shortfallVs928MiB": 16134400,
+      "tmpChargeBytes": 151527680
+    },
+    "newModel": {
+      "availableInodes": 1781757,
+      "conservativeNewInodeNeed": 11649,
+      "evidence": "Qualified H7prep-b observed TMP delta~27MiB, directory st_blocks0. New source pages/Git+alias data blocks remain counted. Directory/inode kernel allocation remains inside unchanged own512MiB/global strict memory forecast; charged32MiB directory block fallback plus32MiB free margin and4MiB source/2MiB old partial allowances. This is prospective engineering model, not hard OS bound or reduced physics gate.",
+      "filesystemType": "tmpfs",
+      "fits": true,
+      "qualifiedFilesystem": true,
+      "remainingTmpBytes": 996921344,
+      "tmpChargeBytes": 111550464
+    },
+    "totalTmpChargeBytes": 111550464,
+    "requiredTmpAfterPrepBytes": 973078528,
+    "requiredDevShmAfterPrepBytes": 301989888,
+    "prepMetadataCapBytes": 67108864,
+    "workspaceFloorBytes": 134217728,
+    "observedFree": {
+      "shm": 9077981184,
+      "tmp": 1108471808,
+      "workspace": 442994688
+    },
+    "modelLimits": "Prospective engineering block model, not OS upper bound. Kernel metadata remains in full512MiB own/global strict forecast. Both old refusal and new qualified fit preserved. Fresh read before first mutation must still cover full111,550,464B plus928MiB; no source creation if not."
+  },
+  "bounds": {
+    "ownBytes": 536870912,
+    "cpu": 0,
+    "workS": 175,
+    "wholeS": 180,
+    "otherBytes": 268435456,
+    "insideMarginBytes": 1073741824,
+    "globalCeilingBytes": 16106127360
+  },
+  "commands": [
+    "Builtin compile ALL9 helper Python sources without import/main/pycache BEFORE first mutation. Verify exact plan/source/closure and expected source manifest SHA; future allowed corpus already7CJS/fourprior+twoH8controls passed.",
+    "materialize-source.py --repo SOURCE --commit COMMIT --closure sparse-closure.json --overlay THIS_H8_DIRECTORY --deadline SHARED_START_PLUS175",
+    "prepare-dependencies.py --root TARGET --source SOURCE --manifest DEPENDENCY_MANIFEST --output FRESH_METADATA_ROOT/dependencies --source-released --cpu 0 --other-bytes 268435456 --deadline SHARED_START_PLUS175"
+  ],
+  "sharedDeadline": "ONE outer180s covers compile/source/hardlinks/body+finalstat checks/receipt. SAME monotonic outerstart+175 passed to both helpers; outer5s for cleanup/publication. Actual all-groups/epoch postcheck required.",
+  "sourceLayout": "New sparse7da exact product including qualified transform leaf77fbe76e; explicit read-tree -mu HEAD then every selected path/host/config/shared/mobile chain exists. H8 exact flat authored overlay/generatedhost route; sole documented dev-cachefalse insertion. No old source/cache/output edits, customer/env source or source manager/package action. Fresh target and refs/heads/qa/browser-gauge-actual-viewer-v8 must both be absent before first mutation; old v7b branch preserved.",
+  "dependencyLayout": "Four declared immutable installed roots only from released v7b; source manifest7e95 verified BEFORE links. Original body/path/dev/inode/size/mtime held; expected ctime/nlink increments recorded. One lean final manifest written AFTER ALLlinks during final body verify; shared-inode finalstat stable. All82 symlink/.bin/@walkthrough aliases inside targetroot; no mutable .next/cache hardlinks.",
+  "metadataLimits": "Single lean28MiB-scale final dependencies JSON plus alias/receipt/logs under64MiB. Preserve every partial source/output if bound trips. Global/live strict dirty/writeback/unevictable+raw current fields unchanged.",
+  "notRuntimePermission": "After prep, bounded full source/tool/dependency/browser/alias freeze and fresh4GiB camera GO remain required. Mag actual producer has terminated PASS; no camera authorized by this source-preparation plan. Both fresh contexts must run; any case failure wholeFAIL; physics/receipt/source windows unchanged.",
+  "smallSourcePins": {
+    "common.py": {
+      "bytes": 4745,
+      "sha256": "f89bac25a04627b2fc78e6feb994228c9cd9bc66d6bd97b152fbcf6411746420"
+    },
+    "worker.py": {
+      "bytes": 9768,
+      "sha256": "5e4be3ef94e94d58656a5080a1260f137360044fc16d5733be8f64106a8ff702"
+    },
+    "run.py": {
+      "bytes": 7273,
+      "sha256": "dfc55945e6aca38286d8516d05957f08a58df3f5d064ac43ce57780035512b2e"
+    },
+    "publish.py": {
+      "bytes": 2145,
+      "sha256": "81ebb2f267dbeb325807adc6e5847abc90de5f9403b7b5ffeaeda978756d3451"
+    },
+    "freeze.py": {
+      "bytes": 9282,
+      "sha256": "e3c0731edc51381494d4c171da71599cf9876416c98f2565ba99eea31ed0230a"
+    },
+    "freeze-actual.py": {
+      "bytes": 3196,
+      "sha256": "9c981562921af229fbc582de7ae88f91b92b144f06adfe57f455e534e6f4355b"
+    },
+    "materialize-source.py": {
+      "bytes": 3868,
+      "sha256": "3bf0489893f28c1c24111b82096cd92d8a27a08e08dcff83b1737145e594adce"
+    },
+    "prepare-dependencies.py": {
+      "bytes": 7346,
+      "sha256": "01513fbf12a7d09f032cf48ea6567717b6c3fae11bc89d21e97db5113335d92e"
+    },
+    "sparseforecast.py": {
+      "bytes": 7936,
+      "sha256": "0bb7745f470535043ff70b7910a75344301c06bfe8b497e3f02ad8503c788cc6"
+    },
+    "sparse-closure.json": {
+      "bytes": 7209,
+      "sha256": "8c74d90cfe2915f2a48a56778ca4d6bfe861676344df16c78cde749f6f613c47"
+    },
+    "scenario.cjs": {
+      "bytes": 25347,
+      "sha256": "8ac7fb333e377b5c9af19e8c6f7a0ab1ea2acc76552c50c0e68763a2edc0818f"
+    },
+    "camera-input.cjs": {
+      "bytes": 12908,
+      "sha256": "c690a50f5ee3451a1970e7916d2fc2e59a0a5fffc3709e10d2280808a1a305e2"
+    },
+    "point-readiness.cjs": {
+      "bytes": 3196,
+      "sha256": "486086fdfaded84591160c02f5c71b6b38aed926530e2aec3ec4ce856df8b1d0"
+    },
+    "classification.cjs": {
+      "bytes": 3083,
+      "sha256": "528da7e70cca709a7608c71a705c9dcbba18c2853719cbec7146759e7f999902"
+    },
+    "safe-aggregate.cjs": {
+      "bytes": 6668,
+      "sha256": "1748c9a8aba104319822e4314b700584272631777a314951f528819070e66edd"
+    }
+  }
+}

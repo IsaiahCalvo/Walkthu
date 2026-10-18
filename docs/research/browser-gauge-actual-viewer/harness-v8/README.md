@@ -1,3 +1,5 @@
+H8 source and immutable-dependency preparation passed in 49.943s at exact application7da899b8. The fresh v8 target preserves all older sources, caches and failed runs. Full body freeze is underway; actual browser outcomes remain unknown. See preparation-passed.json.
+
 # H8 actual page readiness and independent camera cases
 
 Actual H8 small checks PASS: runner syntax,7CJSsyntax and4prior+2new authored regression groups in1.529810s, all frozen identities held/OOM0/groups absent. H8 browser/materialization have not executed. H7 actual failure, source/tool guards, terminal tail and six genuine confirmable samples remain preserved in the sibling H7 evidence. The continuous H7 case did not run.
@@ -10,3 +12,6 @@ Both fresh contexts now run independently even if the first fails; all original 
 
 
 `small-controls-passed.json` preserves actual check evidence. The separately versioned allocation model in `allocation-model-v2.md` retains the original147MiB-model refusal at current free space, then proposes a fact-based tmpfs block/kernel distinction using actual prior preparation. It changes no quality or memory forecast. The new metadata script is source only and UNRUN; exact canonical product integration and fresh root admission remain required.
+
+
+The canonical7da899b8 prospective metadata inventory actually completed11.805205s: old model refused by16,134,400B; independently declared same-device tmpfs model charges111,550,464B and leaves996,921,344B above928MiB. `forecast-passed-v2.json` retains both outcomes and hashes. The exact512MiB/180s shared-deadline preparation plan is frozen but unexecuted; fresh parent admission remains mandatory.
