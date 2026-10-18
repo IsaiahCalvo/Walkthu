@@ -1,0 +1,14 @@
+test_closed_seal_does_not_bypass_failed_or_late_source_outer_execution (test_empirical_reference_admission.ReferenceAdmissionControls.test_closed_seal_does_not_bypass_failed_or_late_source_outer_execution) ... ok
+test_complete_pass_is_only_opaque_acquisition_not_numeric_or_metric_permission (test_empirical_reference_admission.ReferenceAdmissionControls.test_complete_pass_is_only_opaque_acquisition_not_numeric_or_metric_permission) ... ok
+test_disabled_reference_entry_refuses_before_artifact_or_exec_access (test_empirical_reference_admission.ReferenceAdmissionControls.test_disabled_reference_entry_refuses_before_artifact_or_exec_access) ... ok
+test_leftover_or_unrelated_terminal_and_whole_deadline_refuse (test_empirical_reference_admission.ReferenceAdmissionControls.test_leftover_or_unrelated_terminal_and_whole_deadline_refuse) ... ok
+test_missing_or_byte_changed_feature_artifacts_refuse (test_empirical_reference_admission.ReferenceAdmissionControls.test_missing_or_byte_changed_feature_artifacts_refuse) ... ok
+test_prior_reference_access_or_truthy_unknown_states_refuse (test_empirical_reference_admission.ReferenceAdmissionControls.test_prior_reference_access_or_truthy_unknown_states_refuse) ... ok
+test_unbound_plan_owner_or_producer_identity_refuses (test_empirical_reference_admission.ReferenceAdmissionControls.test_unbound_plan_owner_or_producer_identity_refuses) ... ok
+test_unscoped_history_seal_cannot_be_promoted_by_outer_pass (test_empirical_reference_admission.ReferenceAdmissionControls.test_unscoped_history_seal_cannot_be_promoted_by_outer_pass) ... ok
+test_wrong_inventory_counts_eof_and_query_enrollment_refuse (test_empirical_reference_admission.ReferenceAdmissionControls.test_wrong_inventory_counts_eof_and_query_enrollment_refuse) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.032s
+
+OK

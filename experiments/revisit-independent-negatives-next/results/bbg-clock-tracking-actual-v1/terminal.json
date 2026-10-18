@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "known_epochs": [
+    {
+      "pid": 60399,
+      "start": "1280842",
+      "pgid": 60398,
+      "ppid": 60398,
+      "state": "R",
+      "rss": 20406272
+    },
+    {
+      "pid": 60398,
+      "start": "1280841",
+      "pgid": 60398,
+      "ppid": 60395,
+      "state": "S",
+      "rss": 655360
+    },
+    {
+      "pid": 60395,
+      "start": "1280839",
+      "pgid": 60395,
+      "ppid": 462,
+      "state": "S",
+      "rss": 1835008
+    }
+  ],
+  "known_groups": [
+    60395,
+    60398
+  ],
+  "matching_epochs_remaining": [],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 1.53,
+  "tool_exit_code": 0,
+  "receipt_sha256": "083fd11dd9c43c2f19494b3c234b926276de274ae80c638b7f43fa7dfe8bd6ff",
+  "unused_pycache_prefix_absent": true,
+  "scope": "Independent postreturn exact epoch/group absence. Live scan found none; no independent live capture claimed."
+}

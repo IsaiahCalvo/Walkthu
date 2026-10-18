@@ -1,0 +1,146 @@
+{
+  "protocol": "eleven-authored-BBG-receipt-clock-tracking-controls-v1",
+  "status": "READY_UNRUN; fresh root GO for eleven authored controls only",
+  "expected_tests": 11,
+  "commands": [
+    [
+      "controls",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_bbg_tracking_clock_audit.py"
+      ]
+    ]
+  ],
+  "resource": "128 MiB owner / 96 MiB child / combined 128 MiB; CPU 1; 7 s work / 10 s whole; no actual inventory or BBG values",
+  "pins": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_inventory_gate.py",
+      "bytes": 6167,
+      "sha256": "4d4fdc96e241d3512c2f0fddbe5492d5004cfb36666e2d0c60361c4c5bad5183"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_reference.py",
+      "bytes": 9976,
+      "sha256": "1e2ef66de6764e8f7bc0e85291751b7d3a1c9dc6ae8153cd0e6251489eda1249"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_source_controls.py",
+      "bytes": 6276,
+      "sha256": "306fb650016ef57a4954c65316dc520bad0b83d7f72a7d2580ca1a2e558a272a"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/produce_empirical_inventory.py",
+      "bytes": 15590,
+      "sha256": "e21c213b974d5d0a0dbb947074c285935b6c9ca9774da19ec0a18b23fb79276d"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_feature_producer.py",
+      "bytes": 8431,
+      "sha256": "9074173d7c723ccd256e7cfba2612432ac0f3b1e525b2ba1c3664c1dc6bd860e"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/acquire_empirical_members.py",
+      "bytes": 10987,
+      "sha256": "690b34e6c7e261972eaaa99895751c12680339dcd5b808db82753af844ddffe4"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_source_stream.py",
+      "bytes": 3296,
+      "sha256": "d591c38932e59067c24070389c4970088a4b093c3145f7590bb8025a8ea4d3f5"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_source_task.py",
+      "bytes": 9838,
+      "sha256": "b91a3fefa02d4ce2e7107b5f464c9bc1157bb97449caa07e6e2790c56d91309f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/magnetic-revisit/detector.py",
+      "bytes": 9285,
+      "sha256": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/magnetic-speed-reversal/candidate.py",
+      "bytes": 4600,
+      "sha256": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/nclt-magnetic-reference/engine.py",
+      "bytes": 8544,
+      "sha256": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-src-core-log_manager.c",
+      "bytes": 16592,
+      "sha256": "12ba9077a3f3b7a08d03b873bacc4b4ec4b527b13bab9e9b89812aaaacc4988d"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-src-mod-pni_rm3100.c",
+      "bytes": 17955,
+      "sha256": "67987341dae41d329da7491e28586906324af33676ae90c8d4c47881c3b33b56"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/docs/research/revisit-independent-negatives-next/empirical-reference-scope-v2.md",
+      "bytes": 2635,
+      "sha256": "76c03ce79eaee099ba41c2c833db4deb35aa3d0fe33ce71b12a31de027c4adea"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_reference_admission.py",
+      "bytes": 6859,
+      "sha256": "5860dcfc8fec41adac3ddc055aa4cdfd12ced4678014979cf8e1f5e584273a29"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/acquire_empirical_references.py",
+      "bytes": 6773,
+      "sha256": "61d0a7b68ce74110b4c16ed0b39307c9579124291c81ea554a3667804d1d9f30"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_reference_admission.py",
+      "bytes": 7652,
+      "sha256": "43c109f8e7e6007a5fdec8ddd0eab0d34c6a887a87c9bf53694968884de5d899"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_reference_admission_controls.py",
+      "bytes": 6305,
+      "sha256": "a5ea361ac2d7ae783f6e7e97cf1e9bb450d90098deb976136582b54510c98af3"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/acquire_empirical_members_cpu1.py",
+      "bytes": 10987,
+      "sha256": "a3bf584e48011533bea081d14d5cd2e3bde2d35b64d90cadb5bd25cef3fb18af"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/bbg_tracking_clock_audit.py",
+      "bytes": 7270,
+      "sha256": "340922efae6f96cf5112b5eb9a7394e5ddbec15c927acac4ffd5ded3f44b6530"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/bbg_clock_admission.py",
+      "bytes": 4254,
+      "sha256": "9c20d7ff6fa37c72305f2193426fd9f73e9d12bce519158dfbf53f2320d6c444"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_bbg_tracking_clock_audit.py",
+      "bytes": 8434,
+      "sha256": "f3f429cd1e1067ae0d6ccc719b3bc8da28698d80933173e30df8a46492a88f8d"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_bbg_tracking_clock_audit.py",
+      "bytes": 12373,
+      "sha256": "c133af42120d58f61e082983da0a17bb80b80718ad188ac714075b30277227e5"
+    }
+  ],
+  "forecast_other_growth_bytes": 536870912,
+  "cpu_affinity": [
+    1
+  ],
+  "fresh_admission": "Root GO CPU 1 / owner128 child96 combined128 MiB / 7 s work10 s whole / other512 MiB + inside1 GiB strict15"
+}

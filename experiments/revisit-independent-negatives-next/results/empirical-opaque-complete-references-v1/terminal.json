@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "known_epochs": [
+    {
+      "pid": 59270,
+      "start": "1239313",
+      "ppid": 59269,
+      "pgid": 59269
+    },
+    {
+      "pid": 59269,
+      "start": "1239313",
+      "ppid": 59264,
+      "pgid": 59269
+    },
+    {
+      "pid": 59264,
+      "start": "1239311",
+      "ppid": 462,
+      "pgid": 59264
+    }
+  ],
+  "matching_epochs_remaining": [],
+  "known_groups": [
+    59264,
+    59269
+  ],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 8.62,
+  "tool_exit_code": 0,
+  "receipt_sha256": "b96b90367f1544c6c9656705e4c1da0ac77baf605f9c55ad61572af3d8b24d0c",
+  "scope": "independent postreturn exact epoch/group absence; no independent live process capture claimed",
+  "unused_pycache_prefix_absent": true
+}
