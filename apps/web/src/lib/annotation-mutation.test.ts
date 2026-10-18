@@ -22,6 +22,23 @@ const stroke = {
 };
 
 describe("annotation mutation contract", () => {
+  it("accepts JSONB key ordering in a saved callout while rejecting changed formatting", () => {
+    const box = [{ xPct: .1, yPct: .2 }, { xPct: .4, yPct: .2 }, { xPct: .4, yPct: .3 }, { xPct: .1, yPct: .3 }, { xPct: .1, yPct: .2 }];
+    const normalized = normalizeAnnotationMutation({
+      walkthroughId: WALKTHROUGH_ID, mutationId: MUTATION_ID,
+      operations: [{ type: "create", annotationId: ANNOTATION_ID, floorId: FLOOR_ID, pageIndex: 0, kind: "pen",
+        stroke: { ...stroke, points: box, geometry: { type: "centerline", segments: [box] },
+          text: { kind: "callout", value: "Inspect wall", fontSizePx: 14, format: { borderColor: "#1e293b", fillColor: "transparent", fontFamily: "Arial", bold: true } } } }],
+    });
+    expect(normalized.ok).toBe(true);
+    if (!normalized.ok || normalized.value.operations[0]?.type !== "create") return;
+    const canonical = normalized.value.operations[0].stroke;
+    const saved = { ...canonical, text: { ...canonical.text!, format: { bold: true, fillColor: "transparent", fontFamily: "Arial", borderColor: "#1e293b" } } };
+    const response = { mutationId: MUTATION_ID, annotations: [{ id: ANNOTATION_ID, revision: 1, updatedAt: "2026-10-18T00:00:00Z", deletedAt: null, stroke: saved }] };
+    expect(parseAnnotationMutationResult(normalized.value, response)).toMatchObject({ ok: true });
+    saved.text.format.bold = false;
+    expect(parseAnnotationMutationResult(normalized.value, response)).toEqual({ ok: false, reason: "Save failed." });
+  });
   it("accepts bounded text annotations and rejects blank text", () => {
     const box = [
       { xPct: 0.1, yPct: 0.2 },

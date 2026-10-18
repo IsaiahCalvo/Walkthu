@@ -553,6 +553,20 @@ export function normalizeAnnotationMutation(input: unknown): ValidationResult {
   };
 }
 
+// JSONB preserves values and array order, but canonicalizes object-key order.
+// Comparing serialized strings rejects successful saves with formatted text.
+function samePersistedJson(left: unknown, right: unknown): boolean {
+  if (left === right) return true;
+  if (!left || !right || typeof left !== "object" || typeof right !== "object") return false;
+  if (Array.isArray(left) !== Array.isArray(right)) return false;
+  if (Array.isArray(left) && Array.isArray(right) && left.length !== right.length) return false;
+  const keys = Object.keys(left);
+  if (keys.length !== Object.keys(right).length) return false;
+  return keys.every(key => Object.hasOwn(right, key) && samePersistedJson(
+    (left as Record<string, unknown>)[key], (right as Record<string, unknown>)[key],
+  ));
+}
+
 export function parseAnnotationMutationResult(
   mutation: CanonicalAnnotationMutation,
   value: unknown,
@@ -598,7 +612,7 @@ export function parseAnnotationMutationResult(
       if (
         !stroke.ok ||
         ((operation.type === "create" || operation.type === "update") &&
-          JSON.stringify(stroke.value) !== JSON.stringify(operation.stroke))
+          !samePersistedJson(stroke.value, operation.stroke))
       ) {
         return { ok: false, reason: "Save failed." };
       }

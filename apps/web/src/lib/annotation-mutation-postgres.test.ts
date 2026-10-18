@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { normalizeAnnotationMutation, parseAnnotationMutationResult } from "./annotation-mutation";
 import { PGlite } from "@electric-sql/pglite";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -1059,7 +1060,13 @@ describe("Survey annotation storage parity", () => {
     const leader = [{ xPct: .4, yPct: .45 }, { xPct: .3, yPct: .4 }, { xPct: .2, yPct: .2 }];
     const stroke = { ...canonicalStroke, points, locked: true, order: 4096, geometry: { type: "centerline", segments: [points, leader] }, text: { kind: "callout", value: "Inspect wall", fontSizePx: 14,
       format: { fontFamily: "Courier New", bold: true, italic: true, underline: true, strike: false, textAlign: "center", verticalAlign: "middle", arrowheadStyle: "vShape", fillColor: "transparent", borderWidth: 2 } } };
-    await mutate(database, PERSONAL_WALKTHROUGH, mutationId(620), [create(CREATED, FLOOR, stroke)]);
+    const operations = [create(CREATED, FLOOR, stroke)];
+    const normalized = normalizeAnnotationMutation({walkthroughId: PERSONAL_WALKTHROUGH, mutationId: mutationId(620), operations});
+    expect(normalized.ok).toBe(true);
+    if (!normalized.ok) throw new Error(normalized.reason);
+    const response = await mutate(database, PERSONAL_WALKTHROUGH, mutationId(620), operations);
+    // PostgreSQL's JSONB field ordering must survive the same parser used by the server action.
+    expect(parseAnnotationMutationResult(normalized.value, response)).toMatchObject({ok:true, annotations:[{id: CREATED}]});
     const edited = { ...stroke, text: { ...stroke.text, format: { ...stroke.text.format, bold: false } } };
     await mutate(database, PERSONAL_WALKTHROUGH, mutationId(621), [update(CREATED, 1, edited)]);
     for (const [index, invalid] of [
