@@ -1,0 +1,2 @@
+{"phase": "red", "success": true, "reason": null, "commandExitCode": 1, "elapsedSeconds": 9.460560125000484, "peakObservedCombinedRssBytes": 463437824, "sourcePreHeld": true, "sourcePostHeld": true}
+Full Bash elapsed seconds: 9.585

@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /tmp/walkthu-carry-heading-order-boundary/apps/web
+
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  01:05:20
+   Duration  19.65s (transform 1.88s, setup 41ms, import 2.64s, tests 14.00s, environment 2.62s)
+

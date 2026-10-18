@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WebXRProviderOptions, WebXRSession } from "./webxr-provider";
 import type { CameraObservationOptions } from "./camera-observations";
-import { IndoorTrackingEngine, type IndoorPose, type IndoorTrackingEvent } from "@walkthrough/shared";
+import { IndoorTrackingEngine, IndoorTranslationDirection, type IndoorClock, type IndoorPose, type IndoorTrackingEvent } from "@walkthrough/shared";
 import type { PhysicalLevelControls } from "../physical-levels/use-physical-levels";
 import { IndoorTrackingPanel } from "./indoor-tracking-panel";
 import * as pageLocation from "./page-location";
@@ -39,11 +39,12 @@ function geometry() {
   screen.getByTestId("viewport").getBoundingClientRect = () => new DOMRect(0, 0, 1200, 900);
   screen.getByTestId("plan").getBoundingClientRect = () => new DOMRect(0, 0, 1000, 500);
 }
-function pose(x: number, tracking: "tracking" | "lost" = "tracking", patch: Partial<IndoorPose> = {}) {
+function pose(x: number, tracking: "tracking" | "lost" = "tracking", patch: Partial<IndoorPose> = {}, clockPatch: Partial<IndoorClock> = {}) {
   const options = mock.options!;
   const at = options.nowSessionMs();
   options.onEvent({ eventId: `synthetic-${x}-${tracking}`, receivedSessionMs: at,
-    clock: { id: "synthetic-receipt", epoch: "fixture", value: performance.now(), unit: "ms", semantics: "receipt-only", mappedSessionMs: null, mappingErrorMs: null },
+    clock: { id: "synthetic-receipt", epoch: "fixture", value: performance.now(), unit: "ms", semantics: "receipt-only",
+      mappedSessionMs: clockPatch.semantics === "prediction" ? at : null, mappingErrorMs: clockPatch.semantics === "prediction" ? 0 : null, ...clockPatch },
     kind: "provider-pose", pose: { providerId: "synthetic-camera", frameId: "local", frameEpoch: "one", horizontalHandedness: "left-handed-up",
       xM: x, yM: 0, upM: 0, reportedErrorM: null, tracking, qualification: "conditional", qualificationEvidenceId: "synthetic-only",
       nativeBuildId: null, providerVersion: "fixture", correlationGroups: ["fixture"], ...patch },
@@ -83,17 +84,92 @@ function confirmHere(clientX: number) {
   fireEvent.click(screen.getByTestId("physical-location-picker"), { clientX, clientY: 250 });
 }
 
-async function registeredMovementWithMotion() {
+async function registeredMovementWithMotion(options: { clock?: Partial<IndoorClock>; foreign?: boolean } = {}) {
   vi.useFakeTimers(); motionBrowser(); render(<Host />); geometry();
   await showCameraCheck();
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Check camera + motion" })); });
-  act(() => pose(0)); confirmHere(100);
-  act(() => { vi.advanceTimersByTime(200); pose(1); }); confirmHere(200);
-  act(() => { vi.advanceTimersByTime(200); pose(2); vi.advanceTimersByTime(200); pose(3); vi.advanceTimersByTime(200); });
+  if (options.foreign) act(() => pose(-1, "tracking", { providerId: "foreign-provider" }));
+  act(() => pose(0, "tracking", {}, options.clock)); confirmHere(100);
+  act(() => { vi.advanceTimersByTime(200); pose(1, "tracking", {}, options.clock); }); confirmHere(200);
+  act(() => { vi.advanceTimersByTime(200); pose(2, "tracking", {}, options.clock); vi.advanceTimersByTime(200); pose(3, "tracking", {}, options.clock); vi.advanceTimersByTime(200); });
   expect(screen.getByLabelText("Movement estimate")).toBeInTheDocument();
 }
 
 describe("actual-viewer location control", () => {
+  it("withdraws the active arrow on rejected source-clock rollback and cannot revive that context", async () => {
+    const accept = vi.spyOn(IndoorTrackingEngine.prototype, "accept");
+    await registeredMovementWithMotion();
+    act(() => pose(4, "tracking", {}, { value: 1 }));
+    expect(accept.mock.results.at(-1)!.value.reason).toBe("nonincreasing-provider-source-time");
+    expect(screen.queryByLabelText("Movement estimate"), "validated source-clock rollback withdraws the current translation").toBeNull();
+    expect(screen.getByLabelText("Experimental estimated location")).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(200); pose(5); vi.advanceTimersByTime(200); });
+    expect(screen.queryByLabelText("Movement estimate")).toBeNull();
+    // Same-context fixes and a complete pause/resume/re-registration cannot
+    // make an uncertain source clock valid or clear its presentation block.
+    confirmHere(400);
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    act(() => vi.advanceTimersByTime(200));
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+    act(() => { vi.advanceTimersByTime(200); pose(6); }); confirmHere(100);
+    act(() => { vi.advanceTimersByTime(200); pose(7); }); confirmHere(200);
+    act(() => { vi.advanceTimersByTime(200); pose(8); vi.advanceTimersByTime(200); pose(9); vi.advanceTimersByTime(200); });
+    expect(screen.getByLabelText("Experimental estimated location")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Movement estimate")).toBeNull();
+  });
+
+  it("blocks rejected mapped-target rollback even while the raw source clock advances", async () => {
+    const accept = vi.spyOn(IndoorTrackingEngine.prototype, "accept");
+    const observe = vi.spyOn(IndoorTranslationDirection.prototype, "observe");
+    const clock = { semantics: "prediction" as const };
+    await registeredMovementWithMotion({ clock });
+    const observations = observe.mock.calls.length;
+    act(() => pose(4, "tracking", {}, { ...clock, value: performance.now()-100, mappedSessionMs: mock.options!.nowSessionMs()-201 }));
+    expect(accept.mock.results.at(-1)!.value.reason).toBe("nonincreasing-predicted-target-time");
+    expect(observe.mock.calls).toHaveLength(observations);
+    expect(screen.queryByLabelText("Movement estimate")).toBeNull();
+    act(() => { vi.advanceTimersByTime(200); pose(5, "tracking", {}, clock); vi.advanceTimersByTime(200); pose(6, "tracking", {}, clock); vi.advanceTimersByTime(200); });
+    expect(screen.getByLabelText("Experimental estimated location")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Movement estimate")).toBeNull();
+  });
+
+  it("ignores an unrelated foreign-provider order rejection without erasing the active arrow", async () => {
+    const accept = vi.spyOn(IndoorTrackingEngine.prototype, "accept");
+    await registeredMovementWithMotion({ foreign: true });
+    act(() => pose(-2, "tracking", { providerId: "foreign-provider" }, { value: 1 }));
+    expect(accept.mock.results.at(-1)!.value.reason).toBe("nonincreasing-provider-source-time");
+    expect(screen.getByLabelText("Movement estimate")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.getByLabelText("Movement estimate")).toBeInTheDocument();
+  });
+
+  it.each(["duplicate-event", "invalid-clock-envelope"] as const)("does not arbitrarily withdraw translation for rejected %s", async reason => {
+    const accept = vi.spyOn(IndoorTrackingEngine.prototype, "accept");
+    await registeredMovementWithMotion();
+    act(() => reason === "duplicate-event" ? pose(3) : pose(4, "tracking", {}, { mappingErrorMs: -1 }));
+    expect(accept.mock.results.at(-1)!.value.reason).toBe(reason);
+    expect(screen.getByLabelText("Movement estimate")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.getByLabelText("Movement estimate")).toBeInTheDocument();
+  });
+
+  it.each(["clock-epoch", "frame-epoch"] as const)("requires fresh positions and fixes when %s replaces the blocked context", async change => {
+    const accept = vi.spyOn(IndoorTrackingEngine.prototype, "accept");
+    await registeredMovementWithMotion();
+    act(() => pose(4, "tracking", {}, { value: 1 }));
+    expect(accept.mock.results.at(-1)!.value.reason).toBe("nonincreasing-provider-source-time");
+    expect(screen.queryByLabelText("Movement estimate")).toBeNull();
+    const frame = change === "frame-epoch" ? { frameEpoch: "new-source-frame" } : {};
+    const clock = change === "clock-epoch" ? { epoch: "new-source-clock" } : {};
+    act(() => pose(5, "tracking", frame, clock));
+    expect(screen.queryByLabelText("Movement estimate")).toBeNull();
+    confirmHere(100);
+    act(() => { vi.advanceTimersByTime(200); pose(6, "tracking", frame, clock); }); confirmHere(200);
+    act(() => { vi.advanceTimersByTime(200); pose(7, "tracking", frame, clock); vi.advanceTimersByTime(200); pose(8, "tracking", frame, clock); vi.advanceTimersByTime(200); });
+    expect(screen.getByLabelText("Experimental estimated location")).toBeInTheDocument();
+    expect(screen.getByLabelText("Movement estimate")).toBeInTheDocument();
+  });
+
   it("retains translation across real motion callbacks without renewing endpoint provenance or expiry", async () => {
     const movement = vi.spyOn(pageLocation, "trackingMovementInViewport");
     const accept = vi.spyOn(IndoorTrackingEngine.prototype, "accept");

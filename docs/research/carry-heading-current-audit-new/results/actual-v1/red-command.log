@@ -1,0 +1,54 @@
+
+ RUN  v4.1.10 /tmp/walkthu-carry-heading-order-boundary/apps/web
+
+ ❯ src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx (25 tests | 1 failed | 24 skipped) 1134ms
+     × withdraws the active arrow on rejected source-clock rollback and cannot revive that context 1131ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx > actual-viewer location control > withdraws the active arrow on rejected source-clock rollback and cannot revive that context
+AssertionError: validated source-clock rollback withdraws the current translation: expected <div role="img" …(4)>…(1)</div> to be null
+
+- Expected:
+null
+
++ Received:
+<div
+  aria-label="Movement estimate"
+  class="pointer-events-none absolute z-30 text-blue-300"
+  role="img"
+  style="left: 400px; top: 250px; transform: translate(-50%, -50%);"
+  title="Conditional device translation · accuracy unknown"
+>
+  <svg
+    aria-hidden="true"
+    height="44"
+    style="transform: rotate(0deg);"
+    viewBox="-22 -22 44 44"
+    width="44"
+  >
+    <path
+      d="M 11 0 L 20 0 M 15 -4 L 20 0 L 15 4"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    />
+  </svg>
+</div>
+
+ ❯ src/components/viewer/indoor-tracking/indoor-tracking-panel.test.tsx:104:127
+    102|     act(() => pose(4, "tracking", {}, { value: 1 }));
+    103|     expect(accept.mock.results.at(-1)!.value.reason).toBe("nonincreasi…
+    104|     expect(screen.queryByLabelText("Movement estimate"), "validated so…
+       |                                                                                                                               ^
+    105|     expect(screen.getByLabelText("Experimental estimated location")).t…
+    106|     act(() => { vi.advanceTimersByTime(200); pose(5); vi.advanceTimers…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 24 skipped (25)
+   Start at  01:05:04
+   Duration  7.17s (transform 2.09s, setup 45ms, import 2.80s, tests 1.13s, environment 2.62s)
+
