@@ -13,7 +13,82 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 01:08 UTC
+## Current execution checkpoint — 2026-10-18 01:23 UTC
+
+Goal ACTIVE/UNFINISHED. Actual causal camera-map recovery is IMPLEMENTED and
+qualified in canonical2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a. Source ownerbe43d4d9,
+runtime SHA d072b137d8baf711fe6ff8147dbce4a20dc312fcc58af0a9de69a869f7926c55.
+All22 real-kernel controls PASS9.173102s/172,392,448B,50 source/tool pins and5aliases
+held/OOM0/all3 recorded epochs gone. Specific OLD-runtime RED remains FAILED,
+not relabelled:2.233362s, genuine initial registration/projection and actual PnP
+loss reached; exact lost.planState.closed assertion false. Receiptcc810d3d...,
+TAP09df6df5...; separate expected-regression qualification recorded. New-map
+bootstrap→fresh PnP→three NEW same-map fixes→future projection actually passes
+in authored geometry controls. Raw source/capture epoch, ordinal and receipt
+clock remain unchanged; software-map owner alone changes, old authority drops,
+source ingress/retired-ID memory persists. Immutable model and lifetime fix-ID
+replay are covered. Outer GREEN Python affinity was not independently pinned/
+captured; childCPU1 was. RED explicitly pins both; preserve this scheduling limit.
+
+Independent read-only six-module audit found no new correctness defect. Recovery
+is still bounded by persistent4096-read ingress; at3.3Hz~20.7min/12Hz~5.69min, so
+NO30-minute usefulness claim. Exact layered bounds/constant-memory observations
+and proposed immutable lifetime policy are in lifetime-usability-source-audit.md.
+Longer duration is a concrete next code task, not resolved by resetting capture
+epochs or forgetting retired IDs. No H9 math/window/budget changes for success.
+
+H9 ACTUAL camera→real frontend→emitted Worker→actual viewer RUNNING session84940,
+outer61188/start1321732 and Worker61191/start1321746 both independently observed
+CPU2,3,4. Runtime plan06d8cd57f886501cf408c7fcc62c7b77a9c34d975ab4c391ac2a4c2f01db9a8c,
+app2a70, source v9. Same authored scenes/path/windows/pointer gates and2-case
+independent denominator as H8; new map-aware classifiers require exact successful
+confirm request/reply/fixedSource correspondence and3 same-map fixes, plus a later
+same-map/source-ordinal projection. Confirmation replies intentionally have null
+currentSource: classifier now uses actual fixedSource with distinct numerical vs
+ingress sequence roles. No pose/feature/ticket/registration injection.
+
+H9 small controls PASS1.6987s after retained legacy928MiB admission refusal; exact
+Git/SHA donor forecast+5 authored controls PASS3.954s. Allsource/pins/OOM/groups
+held. Old384MiBNext/928MiBmodel REFUSED; separately declared stricter256MiBNext
+output cap+512MiBunchanged liveTMPfloor+32MiBmargin permits800MiBpostprep. No
+physical/quality/window relaxation. Actual prepPASS59.7005s:1333 source bodies=
+1327 exact immutableH8 hardlinks+6 copies/122880B forecast pages; no checkout
+bodycopy-first. Source manifest539392a6c9f4e0dcb8758d8eeeab49d6123773a781491b522cdfb89101127d3e.
+64,826deps/82aliases final-after-ALLlinks manifest067616cc41f7c2c9a7e555337a36061961df6640b6b19520260a21097bbcf7aa,
+links924548f539747fb3cdbe65ed89b236b30972e9954fceada1832185a11f93224b.
+Fullsource/tool/Chromium/608tool freezePASS23.478s,1357sourcepins; no camera
+outcome yet. Fresh root admission15,810,338,816<16,106,127,360 including4GiBown,
+other256MiB+inside1GiB; all6prep/freeze epochs absent/OOM0. Old/raw/unique/Next
+outputs preserved. Do not infer availability or accuracy from server readiness.
+
+Magnetic lane completed actual reference RECEIVE-clock/tracking-only audit:
+11 authored controls PASS, actual complete parsePASS1.53s/29,581,312B,43pins held/
+OOM0/3epochs+2groups gone. All77training/94queries meet unchanged whole-window
+100ms reported receipt/flag coverage; bothcandidate pairs have both-side coverage.
+Raw sources27777/26673 rows each report valid tracking and monotonic receipts.
+Receipt083fd11dd9c43c2f19494b3c234b926276de274ae80c638b7f43fa7dfe8bd6ff;
+terminaldcad4ca1fa723cf194523b5a979f98a13b4850ecc3ea162ab6074c91c000bf90.
+Both complete opaque BBG sources previously integrityPASS8.62s/10,435,287Bexternal.
+NO optical position/attitude/radio/NTP numeric parse, spatial labels or FPR.
+Important source limitation: relay may log an old stored body pose/tracking bit
+with a fresh logger timestamp; NatNet frame/quality metadata is discarded. Current
+code risk is not proof of occurrence in historical2022 files. Reported coverage
+is NOT pose freshness, synchronization, common world-frame/unit qualification or
+candidate truth. Exact blob URLs and missing resolution artifacts are recorded
+through43e28281; keep physicalFPR null and original sealed query universe unchanged.
+
+Final source preparation has7 guard,8 donor and9 allocation arithmetic controls
+actually PASS; new split-filesystem model separately charges workspaceGit8MiB,
+TMP32MiB fallback and global kernel uncertainty, preserving original64MiB model.
+Actual final source forecast/materialization/Next default build qualifier/full
+verify:lint remain HELD until H9 terminal and final product source decision. Use
+fresh exact final HEAD/terminal+donors, default config/bundler/root/fonts and
+unchanged one-worker npm verify:lint with3900swhole. No production merge, paid
+route, new walk/credentials/restart/Mac/manual install/customer upload/reminder.
+Phone0.5/stableQR/lab/inbox remain untouched. Continue implementation/validation;
+this checkpoint and authored success alone do not complete the owner Goal.
+
+## Previous execution checkpoint — 2026-10-18 01:08 UTC
 
 Goal ACTIVE/UNFINISHED. H8 actual camera→real frontend→emitted Worker→actual viewer
 is WHOLE PASS/tool0/175.028s, both endpoint-held and continuous-motion contexts
