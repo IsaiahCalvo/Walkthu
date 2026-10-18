@@ -1,0 +1,2 @@
+{"phase": "lint", "success": true, "reason": null, "commandExitCode": 0, "elapsedSeconds": 9.123141281999779, "peakObservedCombinedRssBytes": 312303616, "sourcePreHeld": true, "sourcePostHeld": true}
+Full Bash elapsed seconds: 9.247

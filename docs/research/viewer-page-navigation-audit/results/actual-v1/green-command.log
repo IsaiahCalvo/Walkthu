@@ -1,0 +1,9 @@
+
+ RUN  v4.1.10 /tmp/walkthu-viewer-page-navigation-audit/apps/web
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  00:50:38
+   Duration  4.05s (transform 500ms, setup 43ms, import 1.17s, tests 370ms, environment 2.12s)
+

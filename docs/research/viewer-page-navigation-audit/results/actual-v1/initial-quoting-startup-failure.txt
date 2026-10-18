@@ -1,0 +1,5 @@
+  File "/tmp/walkthu-viewer-page-navigation-audit/docs/research/viewer-page-navigation-audit/prepare.py", line 123
+    'red': {'command': common+['--testNamePattern', 'does not let a link restore's delayed sync overwrite a newer page jump'], 'cwd': str(ROOT), 'ownRssBytes': 1024*MIB},
+                                                                                                                                                             ^
+SyntaxError: unterminated string literal (detected at line 123)
+Full Bash elapsed seconds: 0.051

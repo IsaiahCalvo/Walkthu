@@ -18,6 +18,7 @@ import {
 
 type TransformHarnessApi = {
   applyLiveTransform: (next: ViewerTransform) => void;
+  setTransform: ReturnType<typeof useViewerTransformSession>["setTransform"];
   transform: ViewerTransform;
   transformRef: MutableRefObject<ViewerTransform>;
   userMovedRef: MutableRefObject<boolean>;
@@ -68,6 +69,52 @@ describe("useViewerTransformSession", () => {
     });
     expect(screen.getByTestId("scale").textContent).toBe("2");
     expect(latestTransformSession.current?.transform).toEqual(next);
+  });
+
+  it("does not let a link restore's delayed sync overwrite a newer page jump", () => {
+    let current!: TransformHarnessApi;
+    render(<TransformHarness onSession={session => { current = session; }} />);
+    const restoredPageTwo = { tx: 0, ty: -900, scale: 1 };
+    const jumpedPageOne = { tx: 0, ty: 24, scale: 1 };
+    // Match the real Link exit ordering, then complete a newer rail jump.
+    act(() => { current.setTransform(restoredPageTwo); current.applyLiveTransform(restoredPageTwo); });
+    act(() => { vi.advanceTimersByTime(400); current.setTransform(jumpedPageOne); });
+    expect(current.transform).toEqual(jumpedPageOne);
+    expect(screen.getByTestId("zoom-layer").style.transform).toBe("translate(0px, 24px) scale(1)");
+    act(() => vi.advanceTimersByTime(1000));
+    expect(current.transform, "newer page jump survives the restored view's delayed commit").toEqual(jumpedPageOne);
+    expect(current.transformRef.current).toEqual(jumpedPageOne);
+    expect(screen.getByTestId("zoom-layer").style.transform).toBe("translate(0px, 24px) scale(1)");
+  });
+
+  it("allows a fresh live update after an authoritative functional transform", () => {
+    let current!: TransformHarnessApi;
+    render(<TransformHarness onSession={session => { current = session; }} />);
+    act(() => current.applyLiveTransform({ tx: -20, ty: -30, scale: 3 }));
+    act(() => current.setTransform(previous => ({ ...previous, tx: 17, ty: 23 })));
+    expect(current.transform).toEqual({ tx: 17, ty: 23, scale: 1 });
+    act(() => vi.advanceTimersByTime(800));
+    expect(current.transform).toEqual({ tx: 17, ty: 23, scale: 1 });
+    const fresh = { tx: 44, ty: 55, scale: 2 };
+    act(() => current.applyLiveTransform(fresh));
+    act(() => vi.advanceTimersByTime(799));
+    expect(current.transform).toEqual({ tx: 17, ty: 23, scale: 1 });
+    expect(current.transformRef.current).toEqual(fresh);
+    act(() => vi.advanceTimersByTime(1));
+    expect(current.transform).toEqual(fresh);
+    expect(screen.getByTestId("zoom-layer").style.transform).toBe("translate(44px, 55px) scale(2)");
+  });
+
+  it("cancels a pending live synchronization on unmount", () => {
+    let current!: TransformHarnessApi;
+    const view = render(<TransformHarness onSession={session => { current = session; }} />);
+    const initialTimers = vi.getTimerCount();
+    act(() => current.applyLiveTransform({ tx: 10, ty: 20, scale: 2 }));
+    expect(vi.getTimerCount()).toBe(initialTimers + 1);
+    view.unmount();
+    expect(vi.getTimerCount()).toBe(initialTimers);
+    act(() => vi.advanceTimersByTime(800));
+    expect(vi.getTimerCount()).toBe(initialTimers);
   });
 
   it("debounces persisted viewer session writes", () => {
@@ -228,6 +275,7 @@ function TransformHarness({
 }) {
   const {
     applyLiveTransform,
+    setTransform,
     transform,
     transformRef,
     userMovedRef,
@@ -239,15 +287,17 @@ function TransformHarness({
   useEffect(() => {
     onSession({
       applyLiveTransform,
+      setTransform,
       transform,
       transformRef,
       userMovedRef,
     });
-  }, [applyLiveTransform, onSession, transform, transformRef, userMovedRef]);
+  }, [applyLiveTransform, onSession, setTransform, transform, transformRef, userMovedRef]);
 
   return (
     <>
-      <div ref={zoomLayerRef} data-testid="zoom-layer" />
+      <div ref={zoomLayerRef} data-testid="zoom-layer"
+        style={{ transform: `translate(${transform.tx}px, ${transform.ty}px) scale(${transform.scale})` }} />
       <output data-testid="scale">{transform.scale}</output>
     </>
   );
