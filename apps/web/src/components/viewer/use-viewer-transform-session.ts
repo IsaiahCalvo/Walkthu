@@ -135,6 +135,12 @@ export function useViewerTransformSession({
 
   const setTransform = useCallback<Dispatch<SetStateAction<ViewerTransform>>>(
     (update) => {
+      // A page jump supersedes queued live-sync work. Its own timer clears
+      // itself before committing through this setter.
+      if (transformSyncTimerRef.current !== null) {
+        window.clearTimeout(transformSyncTimerRef.current);
+        transformSyncTimerRef.current = null;
+      }
       setTransformState((prev) => {
         const next = typeof update === "function" ? update(prev) : update;
         transformRef.current = next;

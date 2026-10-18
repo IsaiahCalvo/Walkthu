@@ -1,0 +1,177 @@
+{
+  "schema": "walkthu-viewer-page-navigation-publication/v1",
+  "atUtc": "2026-10-18T00:51:28.779870+00:00",
+  "testedSourceHead": "eb3c68c04562db2785b47228de8d79e385e5c5a5",
+  "productSourceCommit": "e8ad17f289015f5a8e805836b540dc955bde735b",
+  "auditBase": "bb18ad7c9615bf12eee370819535f636970df6a5",
+  "frozenPlanSha256": "fecba55be38d1675f5cc012d0e732b514a9645279e76b7f722de55ef9a81e342",
+  "declaredPins": 1523,
+  "phases": {
+    "red": {
+      "success": true,
+      "commandExitCode": 1,
+      "expectedCommandOutcomeHeld": true,
+      "sourcePreHeld": true,
+      "sourcePostHeld": true,
+      "elapsedSeconds": 5.687325750999662,
+      "peakObservedCombinedRssBytes": 352264192,
+      "maximumSampleGapSeconds": 0.16884977300105675,
+      "knownEpochsRemaining": [],
+      "remainingGroup": [],
+      "oomBefore": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "oomAfter": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "fullBashSeconds": 5.791
+    },
+    "green": {
+      "success": true,
+      "commandExitCode": 0,
+      "expectedCommandOutcomeHeld": true,
+      "sourcePreHeld": true,
+      "sourcePostHeld": true,
+      "elapsedSeconds": 5.802372744999957,
+      "peakObservedCombinedRssBytes": 360300544,
+      "maximumSampleGapSeconds": 0.19707237699913094,
+      "knownEpochsRemaining": [],
+      "remainingGroup": [],
+      "oomBefore": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "oomAfter": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "fullBashSeconds": 5.898
+    },
+    "lint": {
+      "success": true,
+      "commandExitCode": 0,
+      "expectedCommandOutcomeHeld": true,
+      "sourcePreHeld": true,
+      "sourcePostHeld": true,
+      "elapsedSeconds": 9.123141281999779,
+      "peakObservedCombinedRssBytes": 312303616,
+      "maximumSampleGapSeconds": 0.20480273599969223,
+      "knownEpochsRemaining": [],
+      "remainingGroup": [],
+      "oomBefore": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "oomAfter": {
+        "low": "0",
+        "high": "0",
+        "max": "0",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      },
+      "fullBashSeconds": 9.247
+    }
+  },
+  "baselineInterpretation": "Original leaf fails only the explicitly named late post-deadline assertion; wrapper success means the specific regression was reproduced, not that original behavior passes. Fixed leaf passes all9focused tests.",
+  "epochAudit": {
+    "remainingKnownEpochs": [],
+    "scope": "Read observed child epochs plus each Python supervisor after all phases; not continuous observation"
+  },
+  "dataScope": "Authored UI transforms only; no physical coordinates, phone recordings, customer documents, images, public dataset samples or real-camera runtime in these tests.",
+  "limits": [
+    "H7 screenshot causality remains unproven without real pointer/navigation geometry logging",
+    "No real-camera three-fix registration or projection proof",
+    "Focused dependencies retain stated historical broad installed-body audit scope; no new whole-install attestation",
+    "Final integrated types and unchanged default app verification remain root tasks"
+  ],
+  "files": [
+    {
+      "path": "frozen-plan.json",
+      "sha256": "fecba55be38d1675f5cc012d0e732b514a9645279e76b7f722de55ef9a81e342",
+      "bytes": 529004
+    },
+    {
+      "path": "freeze-receipt.json",
+      "sha256": "b36b411ca039335433ea22c0d2b00a27ba7ed396c80c8e6251010c2777791397",
+      "bytes": 490
+    },
+    {
+      "path": "freeze-outer.txt",
+      "sha256": "2f5e75831f0da01aa455ec310e9ea017c3b267d758008a8f0bae9c8e1b98ab55",
+      "bytes": 499
+    },
+    {
+      "path": "initial-quoting-startup-failure.txt",
+      "sha256": "e170cd2baff812cb0d83efe97b717bcd32f38990697eb2de656dc8a345845075",
+      "bytes": 542
+    },
+    {
+      "path": "red-receipt.json",
+      "sha256": "0dc2aff49b1467d31ea0e8eadb60595a2c27beb2a999948c40d90563460b315c",
+      "bytes": 13652
+    },
+    {
+      "path": "red-command.log",
+      "sha256": "19d1410efc00e5dc7e34a7427316a00e6f791ed18f4ae546a5456280be9b5a17",
+      "bytes": 1557
+    },
+    {
+      "path": "red-outer.txt",
+      "sha256": "2c8794dd3ff030fcb75326256d10d26fc63e8b6ad634cbdc2fdb28add09a1bdf",
+      "bytes": 232
+    },
+    {
+      "path": "green-receipt.json",
+      "sha256": "30a7a3de913c26294e0fcaeb6ca3fc099e4972d6c4486dca66892d81bff658e4",
+      "bytes": 13550
+    },
+    {
+      "path": "green-command.log",
+      "sha256": "1d6b5f404e4929f16a6708d8d98e99ce589d7ffc88e3628016b2f3a979748cf2",
+      "bytes": 238
+    },
+    {
+      "path": "green-outer.txt",
+      "sha256": "38b3536fedccea1cfd29503cdea93b1493a536e6968a4abf927d1f39330e2493",
+      "bytes": 234
+    },
+    {
+      "path": "lint-receipt.json",
+      "sha256": "2fba4de75c848ed0e898e56e72998f8a1fdc29c7c8a82018adfab91ee0817045",
+      "bytes": 13623
+    },
+    {
+      "path": "lint-command.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "lint-outer.txt",
+      "sha256": "493216ba7f48011b8e4b8b647a56e1e23ea23647771771266ab136261ffbd1e4",
+      "bytes": 233
+    }
+  ]
+}

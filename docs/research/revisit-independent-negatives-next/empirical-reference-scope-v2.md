@@ -28,3 +28,14 @@ scalar compatibility diagnostic completed. Full-record/hardware calibration,
 parameter-training independence, residual clock error, and cross-flight metric
 optical frame remain unknown. No location fix, metric label,8m negative or FPR
 follows from a closed feature inventory or this scope declaration.
+
+Test2 enrollment/test3 heldout is a logical prior-episode index experiment. It
+does not validate first-ever-walk accuracy, online learning within the same walk,
+or historical chronology across raw clock epochs. The dataset split does not
+require a separate owner survey. Integer ns and exact rational clock arithmetic
+retain declared logger epoch semantics, without attesting cross-device clock
+synchronization, hardware identity or residual timing error. All emitted query
+statuses, raw invalid/rate-limit counts and frozen numeric source/configuration
+must seal before numeric optical reference access. Whole feature streams must
+reach their exact EOF/hash; failed or empty outcomes cannot become usable tracking
+evidence. A zero-query closed inventory remains zero-query evidence.

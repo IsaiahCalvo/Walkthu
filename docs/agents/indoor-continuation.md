@@ -13,7 +13,75 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 00:44 UTC
+## Current execution checkpoint — 2026-10-18 01:02 UTC
+
+Goal ACTIVE/UNFINISHED. Qualified movement-panel fix remains integrated. A second
+actual product defect is now fixed: an 800ms live-transform synchronization queued
+by Link Done could overwrite a newer sheet-navigation transform. The authoritative
+setter cancels stale queued work. The original delay, geometry and tracking gates
+are unchanged. Product leaf blob77fbe76e2ef90b7da2dfc19a20f762d360420c17;
+agent4cffa32f, explicit basebb18ad7c. Actual specific RED qualification PASS5.791s
+(old leaf fails exact regression), GREEN9 tests PASS5.898s, two-file lint PASS9.247s,
+1523 pins held/OOM0/known process epochs and groups absent. Initial preparer syntax
+failure is retained. See viewer-page-navigation-audit; authored hook tests are not
+actual browser or phone proof. Canonical main7da899b8 now includes that fix, H7
+terminal failure/H8 control evidence and empirical correction through7f7453d2.
+
+H7 actual camera experiment has TERMINATED FAILED, not running: complete outer
+217.115s, first endpoint-held case stops at physical-fix lifecycle after sheet/link
+navigation; continuous case UNRUN. A screenshot shows Page2 still active following
+a Sheet1 request. The source race above fits that observation; H7 causality remains
+unproven until the corrected source rerun. Real frontend/Worker produced SIX genuine
+canConfirmCurrent replies (baseline2/fix1-labelled phase4), 291 false/295 joined
+replies; consumed16/skipped279, PnPsum6. These phase counts include movement before
+arming and prove neither confirmation-window availability, three fixes, accepted
+registration, projection nor physical accuracy. Worker receiptce6bcc5d..., owner
+receipt97345985... is intermediate evidence-published/final-tail-pending. Separate
+actual-camera-terminal-failed.json seals final tool1/publisher0/all owned epochs
+absent; root independently confirms15 exact epochs absent/Chromium before=after.
+Input source/tool/dependency bodies held/OOM0. Raw frames/trace/screenshots external.
+
+H8 small actual controls PASS1.529810s/CPU0, source/Python/Node pins held/OOM0/groups
+absent. Seven CJS syntax checks, four old and two new authored groups exercise
+independent case continuation and pointer-readiness validation. Actual browser
+cases remain UNRUN. New driver waits for real Page1 stability past the 800ms race
+and records actual visible geometry/elementFromPoint; it does not force scroll,
+inject application state or supply poses/features/tickets. Fresh H8 closure uses
+canonical7da899b8. Original147MiB TMP forecast is explicitly REFUSED at current free
+space; a separate itemized tmpfs-block engineering forecast is under preparation,
+with original memory/output/floor/physical thresholds preserved. No old outputs
+or raw artifacts are deleted to make this fit.
+
+Empirical complete two-Maggie acquisition remains PASS23.84s, source receipt
+7b622a25...; 93,290,387B compressed+expanded remain external under192MiB. Actual
+producer first attempt FAILED1.51s because owner-created empty output was rejected;
+minimal ownership fix then passed8+2 controls. Retryb FAILED1.51s before inventory:
+parser had assumed a terminal empty column. Header-only safe inspection proves
+both actual124-field headers are identical/nonempty/unique; exact header SHA
+98ff727ca38c648cd8c0d0995be1beaca2a78ef2c1dccf81460e445bf523810c.
+New minimal schema fix7f7453d2 requires124 nonempty unique fields and the SAME seven
+RM3100 names. Nine producer+two wrapper controls and a fresh bounded actual retry
+are next; no threshold/window/selection/Index change. Both failures, unknown states,
+exact source hashes and zero inventory/seal/query outcomes are retained. No BBG
+numeric reference consumption or metric/FPR result is authorized by these failures.
+Historical opaque BBG schema-prefix exposure remains explicitly quarantined;
+logical cross-recording heldout evaluation is not first-walk or physical proof.
+
+Final default verification is still REQUIRED on final product bytes. Actual seven
+final-guard controls PASS0.941s are not CLI/Next symlink-layout proof. After H8,
+fresh source/storage admission, actual unchanged default-build qualification and
+npm run verify:lint follow. Earlier oldb8 default3611 tests/types/lint/Next builds
+passed internally but outer wrapper FAILED its30s matching-body postcheck; preserve
+that failure. New final plan gives adequate90s guards/3900s whole, unchanged3600s
+npm cap. Historical SDK/AVD absent, old canonical .next dangling and retired full
+source are not runnable inputs. Phone0.5/stable QR/lab/inbox and production remain
+unchanged. Publication uses connected Git exact-tree/non-force expected-parent
+mapping; external /workspace/scratch/indoor-git-connector-state.json is authoritative.
+No phone walk, paid dependency/service/build/AI, mandatory survey, credentials,
+Mac/manual install/restart, customer upload, merge or new reminder. Continue code
+and actual validation; a report alone does not complete the owner Goal.
+
+## Previous execution checkpoint — 2026-10-18 00:44 UTC
 
 Goal ACTIVE/UNFINISHED. Movement-panel fix4bea40da is actual GREEN18/tool0/Bash
 14.498s; scoped2filelint PASS20.471s. Same1524 source/tool pins pre/post held,

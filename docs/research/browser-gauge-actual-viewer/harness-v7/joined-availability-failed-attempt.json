@@ -1,0 +1,60 @@
+{
+  "schema": "walkthu-h7-joined-availability-audit/v1",
+  "rowsRead": 598,
+  "unansweredFrameRequests": 0,
+  "join": "Exact worker+request ID; frame replies only, phase is original authored state at parent request receipt",
+  "phases": {
+    "initial": {
+      "joinedReplies": 2,
+      "confirmable": 0,
+      "notConfirmable": 2,
+      "confirmabilityUnknown": 0,
+      "consumed": 2,
+      "notConsumed": 0,
+      "consumptionUnknown": 0,
+      "pnpDeltaKnown": 2,
+      "pnpDeltaUnknown": 0,
+      "pnpInvocationSum": 0,
+      "inputReasonCounts": {
+        "repeated-pixels-capture-freshness-unknown": 1,
+        "features-reseeded": 1
+      }
+    },
+    "baseline": {
+      "joinedReplies": 10,
+      "confirmable": 2,
+      "notConfirmable": 8,
+      "confirmabilityUnknown": 0,
+      "consumed": 10,
+      "notConsumed": 0,
+      "consumptionUnknown": 0,
+      "pnpDeltaKnown": 10,
+      "pnpDeltaUnknown": 0,
+      "pnpInvocationSum": 2,
+      "inputReasonCounts": {
+        "pixel-correspondences-only": 8,
+        "receipt-gap": 1,
+        "features-reseeded": 1
+      }
+    },
+    "fix-1": {
+      "joinedReplies": 283,
+      "confirmable": 4,
+      "notConfirmable": 279,
+      "confirmabilityUnknown": 0,
+      "consumed": 4,
+      "notConsumed": 279,
+      "consumptionUnknown": 0,
+      "pnpDeltaKnown": 283,
+      "pnpDeltaUnknown": 0,
+      "pnpInvocationSum": 4,
+      "inputReasonCounts": {
+        "pixel-correspondences-only": 4,
+        "receipt-gap": 8,
+        "features-reseeded": 139,
+        "repeated-pixels-capture-freshness-unknown": 132
+      }
+    }
+  },
+  "limits": "Reported PnP deltas are actual invocation counters, not pose accuracy. Confirmable true is genuine Worker availability, not three-fix capture/accepted registration/projection. Per-row source clocks/coordinates remain external."
+}

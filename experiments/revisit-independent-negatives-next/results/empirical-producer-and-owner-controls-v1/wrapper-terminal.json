@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "known_epochs": [
+    {
+      "pid": 54986,
+      "start": "1123211",
+      "pgid": 54985,
+      "ppid": 54985,
+      "state": "R",
+      "rss": 11010048
+    },
+    {
+      "pid": 54985,
+      "start": "1123211",
+      "pgid": 54985,
+      "ppid": 54982,
+      "state": "S",
+      "rss": 655360
+    },
+    {
+      "pid": 54982,
+      "start": "1123206",
+      "pgid": 54982,
+      "ppid": 462,
+      "state": "S",
+      "rss": 1835008
+    },
+    {
+      "pid": 54987,
+      "start": "1123221",
+      "pgid": 54987,
+      "ppid": 54986,
+      "state": "Z",
+      "rss": 0
+    }
+  ],
+  "matching_epochs_remaining": [],
+  "groups": [
+    54982,
+    54985,
+    54987
+  ],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 0.64,
+  "tool_exit_code": 0,
+  "receipt_sha256": "598d016caaae2e2ab4d1a409b14afba223aaaed32635e469410199845753951f",
+  "scope": "independent postreturn epoch/group absence; authored controls only, no real CSV/NumPy/index/reference numeric access"
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "walkthu-viewer-page-navigation-freeze-result/v1",
+  "sourceHead": "eb3c68c04562db2785b47228de8d79e385e5c5a5",
+  "planPath": "/tmp/walkthu-viewer-navigation-freeze-v2/frozen-plan.json",
+  "planSha256": "fecba55be38d1675f5cc012d0e732b514a9645279e76b7f722de55ef9a81e342",
+  "pinCount": 1523,
+  "declaredSourceBytes": 12836189,
+  "elapsedSeconds": 1.7539204999993672,
+  "peakSelfRssBytes": 19750912,
+  "testsExecuted": false,
+  "originalInputsEdited": false,
+  "success": true
+}

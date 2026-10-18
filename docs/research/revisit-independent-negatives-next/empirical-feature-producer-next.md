@@ -88,8 +88,8 @@ not establish that all humans/prior external work were reference blind.
 
 ## Scoped-v2 source update, controls held
 
-New producer SHA256`5cee9de035bb2b5509a2497019392dd4ee1f085f2da0d03c895e10ecea85278c`;
-new seven-control v2 plan SHA256`21aa01dd7c358bc4ebb8d356af1880d83adf2cb21d7568f22da0d8a640d08711`.
+New producer SHA256`934a20d754c52b7e368b80ec340c0ca8fedc3da97d1589f358d6fec77abe2735`;
+new seven-control v2 plan SHA256`c00fbf875e2f07ea9541672d8a68fd4e7419a6fd1d52e03e06b67d17b13f5066`.
 The original v1 source/control plans and executed opaque-source receipts remain
 historical evidence. This v2 source adds a required explicit reference-access
 scope and keeps v1 validation compatibility for already-executed artifacts.
@@ -100,3 +100,13 @@ pinned. All seven are UNRUN and held until H7 camera runtime terminates and root
 issues a fresh runtime admission; no control/producer execution ran here.
 
 Source-only review also requires exact JSON value types in the scoped-v2 seal: numeric0 and null must not masquerade as explicit false. The existing seventh authored case challenges both; seven remain UNRUN.
+
+The seal now explicitly identifies logical test2 prior-enrollment/test3 heldout
+evaluation. It validates neither first-ever-walk accuracy nor online within-walk
+learning, does not attest chronology across raw source epochs or cross-device
+synchronization, and imposes no separate owner survey. Exact rational clock
+arithmetic preserves values, rather than qualifying hardware clock agreement.
+Numeric rules remain the unchanged pinned baseline before numeric optical access.
+Metric unit/frame, parameter-training independence and physical FPR remain
+unknown. Full raw streams must verify EOF/hash and every emitted query status
+remains in the closed inventory; invalid raw rows remain separate counts.

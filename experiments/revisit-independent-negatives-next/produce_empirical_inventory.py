@@ -115,7 +115,8 @@ def rows_from_complete_maggie(stream, expected_bytes, expected_sha, engine, coun
 
     header = next(csv.reader([line().decode('ascii')], strict=True))
     names = [value.strip() for value in header]
-    if len(names) != 124 or names[-1] != '' or any(names.count(name) != 1 for name in FIELDS):
+    if (len(names) != 124 or len(set(names)) != 124 or any(not name for name in names)
+            or any(names.count(name) != 1 for name in FIELDS)):
         raise ValueError('actual124-field Maggie schema and unique declared magnetic columns required')
     positions = [names.index(name) for name in FIELDS]
     for row_index in range(MAX_ROWS + 1):
@@ -164,6 +165,13 @@ def durable_bytes(path, body):
         os.fsync(stream.fileno())
 
 
+def claim_empty_output_directory(path):
+    """The execution owner may already have created its fresh output directory."""
+    path.mkdir(exist_ok=True)
+    if path.is_symlink() or not path.is_dir() or any(path.iterdir()):
+        raise ValueError('fresh empty producer output directory required; existing files preserved')
+
+
 def produce(engine, feature_root, receipt_bytes, output, producer_source_sha256, guard):
     """Complete fixed test2 enrollment/test3 query universe; never query-enroll.
 
@@ -192,7 +200,7 @@ def produce(engine, feature_root, receipt_bytes, output, producer_source_sha256,
             raise ValueError('both fixed complete feature bodies must be verified before parsing')
     if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != producer_source_sha256:
         raise ValueError('exact reviewed producer source required')
-    output.mkdir()
+    claim_empty_output_directory(output)
     index = engine.Index()
     training, queries = [], []
     counts = {'test2': Counter(), 'test3': Counter()}
@@ -251,6 +259,13 @@ def produce(engine, feature_root, receipt_bytes, output, producer_source_sha256,
             'retained_informative_training_windows': len(index.rows), 'all_query_statuses_retained': True,
             'metric_scoring_allowed': False, 'physical_FPR': None, 'automaticFixAuthorized': False,
             'clock_arithmetic': 'exact Fraction(integer_source_ns,1000), no source timestamp rounding',
+            'evaluation_mode': 'logical_frozen_prior_episode_index_test2_to_test3',
+            'first_ever_walk_accuracy_validated': False,
+            'online_within_walk_learning_validated': False,
+            'mandatory_owner_survey_required': False,
+            'raw_clock_epoch_chronology_attested': False,
+            'cross_device_sync_error_bound_ns': None,
+            'numeric_configuration': 'unchanged source-pinned Config and engine thresholds before reference access',
             'matcher_default_pair_source_ignored_as_non_evidence': True}
     seal['required_matcher_source_sha256'] = {relative: expected for relative, expected in MATCHER_PINS.values()}
     seal['reference_access_scope'] = reference_scope_v2()

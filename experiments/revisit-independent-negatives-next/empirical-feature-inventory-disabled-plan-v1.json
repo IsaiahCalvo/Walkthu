@@ -1,0 +1,141 @@
+{
+  "protocol": "complete-feature-only-frozen-index-execution-v1",
+  "enabled": false,
+  "status": "SOURCE_ONLY_DISABLED_UNRUN; seven producer controls then two owner controls then fresh root admission required",
+  "forecast_other_growth_bytes": null,
+  "numeric_runtime": null,
+  "numeric_runtime_required": "freshly pin exact installed NumPy version, entry_path/core_path/core_import and both paths in pins; selected NumPy identities only, no OS/stdlib/DSO closure claim",
+  "feature_root": "/dev/shm/walkthu-empirical-maggie-complete-20261018-a",
+  "feature_receipt_path": "/dev/shm/walkthu-empirical-maggie-complete-20261018-a/receipt.json",
+  "output_path": "/dev/shm/walkthu-empirical-feature-inventory-20261018-a",
+  "experiments_root": "/workspace/scratch/indoor-runtime/experiments",
+  "producer_sha256": "934a20d754c52b7e368b80ec340c0ca8fedc3da97d1589f358d6fec77abe2735",
+  "pins": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_inventory_gate.py",
+      "bytes": 6167,
+      "sha256": "4d4fdc96e241d3512c2f0fddbe5492d5004cfb36666e2d0c60361c4c5bad5183"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_reference.py",
+      "bytes": 9976,
+      "sha256": "1e2ef66de6764e8f7bc0e85291751b7d3a1c9dc6ae8153cd0e6251489eda1249"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_source_controls.py",
+      "bytes": 6276,
+      "sha256": "306fb650016ef57a4954c65316dc520bad0b83d7f72a7d2580ca1a2e558a272a"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/produce_empirical_inventory.py",
+      "bytes": 15186,
+      "sha256": "934a20d754c52b7e368b80ec340c0ca8fedc3da97d1589f358d6fec77abe2735"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_feature_producer.py",
+      "bytes": 6763,
+      "sha256": "2b3e69ace57f8f0b6ce9c7c63e1929e1231f9248d3300ece9d896dca3cae2810"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/acquire_empirical_members.py",
+      "bytes": 10987,
+      "sha256": "690b34e6c7e261972eaaa99895751c12680339dcd5b808db82753af844ddffe4"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_source_stream.py",
+      "bytes": 3296,
+      "sha256": "d591c38932e59067c24070389c4970088a4b093c3145f7590bb8025a8ea4d3f5"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_source_task.py",
+      "bytes": 9838,
+      "sha256": "b91a3fefa02d4ce2e7107b5f464c9bc1157bb97449caa07e6e2790c56d91309f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/magnetic-revisit/detector.py",
+      "bytes": 9285,
+      "sha256": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/magnetic-speed-reversal/candidate.py",
+      "bytes": 4600,
+      "sha256": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/nclt-magnetic-reference/engine.py",
+      "bytes": 8544,
+      "sha256": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-src-core-log_manager.c",
+      "bytes": 16592,
+      "sha256": "12ba9077a3f3b7a08d03b873bacc4b4ec4b527b13bab9e9b89812aaaacc4988d"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-src-mod-pni_rm3100.c",
+      "bytes": 17955,
+      "sha256": "67987341dae41d329da7491e28586906324af33676ae90c8d4c47881c3b33b56"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/docs/research/revisit-independent-negatives-next/empirical-reference-scope-v2.md",
+      "bytes": 2635,
+      "sha256": "76c03ce79eaee099ba41c2c833db4deb35aa3d0fe33ce71b12a31de027c4adea"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_feature_inventory.py",
+      "bytes": 10871,
+      "sha256": "8155aac9560cd35c03fac5475362d25ae0f15a099e9a6f7fda577516aabfe4ab"
+    },
+    {
+      "path": "/dev/shm/walkthu-empirical-maggie-complete-20261018-a/receipt.json",
+      "bytes": 6697,
+      "sha256": "7b622a25a578a774abb56cd04af7b80072d701d19abbc83d7cb7dc9e4037289c"
+    },
+    {
+      "path": "/dev/shm/walkthu-empirical-maggie-complete-20261018-a/test2_maggie.csv",
+      "bytes": 34327091,
+      "sha256": "003f014bb7950c9a260bb225457470a09bb67fe245960dce629ec2750cc306ee"
+    },
+    {
+      "path": "/dev/shm/walkthu-empirical-maggie-complete-20261018-a/test3_maggie.csv",
+      "bytes": 41710960,
+      "sha256": "d7928e9da5a5364209a388578582945baeed71b07d42d0f544b22540ece18511"
+    }
+  ],
+  "resources": {
+    "own_rss_bytes": 134217728,
+    "virtual_address_space_bytes": 2147483648,
+    "cpu_affinity": [
+      0
+    ],
+    "cpu_seconds": 85,
+    "work_seconds": 80,
+    "whole_seconds": 90,
+    "new_output_cap_bytes": 8388608,
+    "combined_existing_raw_and_new_output_cap_bytes": 201326592,
+    "actual_existing_public_raw_body_bytes": 93290387,
+    "raw_body_reservation_stays_charged": true,
+    "devshm_floor_bytes": 536870912,
+    "memory_forecast": "fresh anon+shmem+kernel+file_dirty+file_writeback+unevictable +own128MiB+future8MiBoutput+ROOT_FRESH_other_growth+inside1GiB <strict15GiB; rawmemory.current and fullstat retained separately, no cache-reclaim assumption",
+    "rss_forecast": "Python/NumPy single-thread nominal80-100MiB plus retained1024x16samples/2048training/query clock metadata and bounded streamed CSV/resources. Max128MiB is a cap, not a guaranteed fit; actual memory measured, no source-value peeking or retention reductions."
+  },
+  "complexity_forecast": {
+    "max_rows_per_source": 1000000,
+    "max_training_windows": 2048,
+    "max_query_windows": 2048,
+    "max_retained_index_windows": 1024,
+    "max_direction_comparisons": 4194304,
+    "max_dtw_cells_if_no_pruning": 520093696,
+    "time_interpretation": "fixed80work90whole attempt ceiling; worst-case completion not guaranteed. Failure preserves exact outcome, no window/stride/threshold or query-universe adjustment for green."
+  },
+  "no_reference_or_network_input": true,
+  "complete_BBG_access_allowed": false,
+  "metric_reference_scoring_allowed": false,
+  "physical_FPR": null,
+  "next_reference_gate_requirement": "new reference plan must pin and require PASSED producer OUTER execution receipt as well as source receipt/inventory/scoped-v2 seal; a seal from failed postguard/time/resource runtime is insufficient"
+}

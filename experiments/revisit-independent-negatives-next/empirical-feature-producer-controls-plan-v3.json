@@ -1,0 +1,98 @@
+{
+  "protocol": "seven-authored-feature-clock-and-scoped-v2-reference-exclusion-controls-output-ownership-regression",
+  "status": "SOURCE_ONLY_UNRUN; actual output-ownership failure retained, fixed producer needs fresh controls",
+  "expected_tests": 8,
+  "commands": [
+    [
+      "controls",
+      [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_empirical_feature_producer.py"
+      ]
+    ]
+  ],
+  "resource": "128MiB owner/96MiBchild/combined128, CPU0/work7whole10/output<1MiB/no network/actualdata/matcher. New conservative accounting runner rawcurrent and fullstat separate. Does not validate a real learned-index run. Scope-v2 actual seal acceptance/refusal included within seventh authored test. Frozen matcher bodies and current primary unit/clock/logger source pinned but not executed/read numerically.",
+  "pins": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_inventory_gate.py",
+      "bytes": 6167,
+      "sha256": "4d4fdc96e241d3512c2f0fddbe5492d5004cfb36666e2d0c60361c4c5bad5183"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_reference.py",
+      "bytes": 9976,
+      "sha256": "1e2ef66de6764e8f7bc0e85291751b7d3a1c9dc6ae8153cd0e6251489eda1249"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_empirical_source_controls.py",
+      "bytes": 6276,
+      "sha256": "306fb650016ef57a4954c65316dc520bad0b83d7f72a7d2580ca1a2e558a272a"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/produce_empirical_inventory.py",
+      "bytes": 15534,
+      "sha256": "5ce43e0dc39357ee81623fb2fd59526d55e3821912b32ab7c78a1460c2f6c9a7"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_feature_producer.py",
+      "bytes": 7434,
+      "sha256": "8113ce7dc19e644ee3009d98c6fb8ff35ba001ae3a54ea281f05072429b541a1"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/acquire_empirical_members.py",
+      "bytes": 10987,
+      "sha256": "690b34e6c7e261972eaaa99895751c12680339dcd5b808db82753af844ddffe4"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/empirical_source_stream.py",
+      "bytes": 3296,
+      "sha256": "d591c38932e59067c24070389c4970088a4b093c3145f7590bb8025a8ea4d3f5"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_source_task.py",
+      "bytes": 9838,
+      "sha256": "b91a3fefa02d4ce2e7107b5f464c9bc1157bb97449caa07e6e2790c56d91309f"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/magnetic-revisit/detector.py",
+      "bytes": 9285,
+      "sha256": "f135f20efd6fc885fd3a73db51a3a47023171836d3a746912ebb740c942ad5fe"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/magnetic-speed-reversal/candidate.py",
+      "bytes": 4600,
+      "sha256": "760176697e2fcafe9d1ad80755f092de50e7efc28e81fadfeb0447fe90562c5d"
+    },
+    {
+      "path": "/workspace/scratch/indoor-runtime/experiments/nclt-magnetic-reference/engine.py",
+      "bytes": 8544,
+      "sha256": "1acfc116d2567f53d8bba437c32b6a163b3b50098893c627fcaa0b7c450a70b0"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-src-core-log_manager.c",
+      "bytes": 16592,
+      "sha256": "12ba9077a3f3b7a08d03b873bacc4b4ec4b527b13bab9e9b89812aaaacc4988d"
+    },
+    {
+      "path": "/tmp/revisit-next-primary-code/logger-src-mod-pni_rm3100.c",
+      "bytes": 17955,
+      "sha256": "67987341dae41d329da7491e28586906324af33676ae90c8d4c47881c3b33b56"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/docs/research/revisit-independent-negatives-next/empirical-reference-scope-v2.md",
+      "bytes": 2635,
+      "sha256": "76c03ce79eaee099ba41c2c833db4deb35aa3d0fe33ce71b12a31de027c4adea"
+    }
+  ],
+  "forecast_other_growth_bytes": null,
+  "fresh_admission_status": "HOLD until root GO after H7 camera terminal; distinct fresh runtime plan must set concurrent growth"
+}

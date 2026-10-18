@@ -39,8 +39,8 @@
     },
     {
       "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/produce_empirical_inventory.py",
-      "bytes": 14702,
-      "sha256": "5cee9de035bb2b5509a2497019392dd4ee1f085f2da0d03c895e10ecea85278c"
+      "bytes": 15186,
+      "sha256": "934a20d754c52b7e368b80ec340c0ca8fedc3da97d1589f358d6fec77abe2735"
     },
     {
       "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_empirical_feature_producer.py",
@@ -89,8 +89,8 @@
     },
     {
       "path": "/tmp/indoor-partial-policy/docs/research/revisit-independent-negatives-next/empirical-reference-scope-v2.md",
-      "bytes": 1850,
-      "sha256": "0e7733a4142c102514bcb3446dc8a05b37b71c1a96d14b0e9348732d2a5b0da7"
+      "bytes": 2635,
+      "sha256": "76c03ce79eaee099ba41c2c833db4deb35aa3d0fe33ce71b12a31de027c4adea"
     }
   ],
   "forecast_other_growth_bytes": null,

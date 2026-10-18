@@ -1,0 +1,37 @@
+
+ RUN  v4.1.10 /tmp/walkthu-viewer-page-navigation-audit/apps/web
+
+ ❯ src/components/viewer/use-viewer-transform-session.test.tsx (9 tests | 1 failed | 8 skipped) 109ms
+     × does not let a link restore's delayed sync overwrite a newer page jump 107ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/viewer/use-viewer-transform-session.test.tsx > useViewerTransformSession > does not let a link restore's delayed sync overwrite a newer page jump
+AssertionError: newer page jump survives the restored view's delayed commit: expected { tx: +0, ty: -900, scale: 1 } to deeply equal { tx: +0, ty: 24, scale: 1 }
+
+- Expected
++ Received
+
+  {
+    "scale": 1,
+    "tx": 0,
+-   "ty": 24,
++   "ty": -900,
+  }
+
+ ❯ src/components/viewer/use-viewer-transform-session.test.tsx:85:94
+     83|     expect(screen.getByTestId("zoom-layer").style.transform).toBe("tra…
+     84|     act(() => vi.advanceTimersByTime(1000));
+     85|     expect(current.transform, "newer page jump survives the restored v…
+       |                                                                                              ^
+     86|     expect(current.transformRef.current).toEqual(jumpedPageOne);
+     87|     expect(screen.getByTestId("zoom-layer").style.transform).toBe("tra…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  00:50:26
+   Duration  3.82s (transform 379ms, setup 43ms, import 980ms, tests 109ms, environment 2.27s)
+

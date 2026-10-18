@@ -1,0 +1,38 @@
+{
+  "actual_inner_exit": 1,
+  "error": "RuntimeError: inner actual command failed",
+  "final_owned": [],
+  "job_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "phase_observations": {
+    "publication": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 216.81384511299984,
+      "deadline_s_from_start": 229.98156232300062,
+      "within_declared_phase": true
+    },
+    "work": {
+      "actual_child_exit": 1,
+      "completion_observed_s_from_start": 199.62196706800023,
+      "deadline_s_from_start": 350.0,
+      "within_declared_phase": true
+    }
+  },
+  "postpublication_wall_s_lower_bound": 217.11456751399965,
+  "publication": {
+    "inner_receipt_verified": false,
+    "job_passed": false,
+    "receipt": "/dev/shm/walkthu-h7-browser-runtime/attempt-4c5936e7-bee9-4470-b958-686ca17702c9/owner/receipt.json",
+    "sha256": "973459854efc33ea623c2332a200489ab49e030edd1ea46428349186f179c13c"
+  },
+  "publication_cleanup": {
+    "initial": [],
+    "remaining": []
+  },
+  "publisher_exit": 0,
+  "receipt_terminal_and_actual_exit_all_required": true,
+  "status": "failed",
+  "whole_cap_s": 420
+}

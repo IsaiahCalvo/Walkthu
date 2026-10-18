@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "known_epochs": [
+    {
+      "pid": 55345,
+      "start": "1133632",
+      "ppid": 55344,
+      "pgid": 55344
+    },
+    {
+      "pid": 55344,
+      "start": "1133632",
+      "ppid": 55341,
+      "pgid": 55344
+    },
+    {
+      "pid": 55341,
+      "start": "1133629",
+      "ppid": 462,
+      "pgid": 55341
+    }
+  ],
+  "matching_epochs_remaining": [],
+  "known_groups": [
+    55341,
+    55344
+  ],
+  "group_members_remaining": [],
+  "whole_bash_real_seconds": 1.51,
+  "tool_exit_code": 1,
+  "receipt_sha256": "81c4f52c7cfce39735addcf7b3c9ca0d926cccfeb2e61fe8ffbf1b2bbd7393b3",
+  "scope": "Postreturn exact epochs/groups only; live owner was not independently captured because fast failure",
+  "unused_pycache_prefix_absent": true
+}

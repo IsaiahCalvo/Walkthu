@@ -1,0 +1,12 @@
+test_complete_identity_and_schema_refuse_without_replacement (test_empirical_feature_producer.FeatureProducerControls.test_complete_identity_and_schema_refuse_without_replacement) ... ok
+test_duplicate_backward_clocks_reach_builder_without_sort_or_replacement (test_empirical_feature_producer.FeatureProducerControls.test_duplicate_backward_clocks_reach_builder_without_sort_or_replacement) ... ok
+test_exact_ns_fraction_and_only_declared_magnetic_fields (test_empirical_feature_producer.FeatureProducerControls.test_exact_ns_fraction_and_only_declared_magnetic_fields) ... ok
+test_invalid_magnetic_and_failed_zero_raw_remain_unknown (test_empirical_feature_producer.FeatureProducerControls.test_invalid_magnetic_and_failed_zero_raw_remain_unknown) ... ok
+test_loader_refuses_changed_source_before_execution_or_import_mutation (test_empirical_feature_producer.FeatureProducerControls.test_loader_refuses_changed_source_before_execution_or_import_mutation) ... ok
+test_unparseable_zero_and_rounded_clocks_fail_the_run (test_empirical_feature_producer.FeatureProducerControls.test_unparseable_zero_and_rounded_clocks_fail_the_run) ... ok
+test_window_source_override_preserves_values_and_exact_source_times (test_empirical_feature_producer.FeatureProducerControls.test_window_source_override_preserves_values_and_exact_source_times) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.131s
+
+OK

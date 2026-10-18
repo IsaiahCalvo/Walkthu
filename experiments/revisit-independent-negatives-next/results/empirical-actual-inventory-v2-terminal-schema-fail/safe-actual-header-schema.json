@@ -1,0 +1,42 @@
+[
+  {
+    "episode": "test2",
+    "header_bytes": 1082,
+    "header_sha256": "98ff727ca38c648cd8c0d0995be1beaca2a78ef2c1dccf81460e445bf523810c",
+    "columns": 124,
+    "terminal_column_name": "vl53l1x_time_ns",
+    "nonempty_columns": 124,
+    "unique_columns": 124,
+    "required_positions": {
+      "rm3100_time_ns": 110,
+      "rm3100_x": 104,
+      "rm3100_y": 105,
+      "rm3100_z": 106,
+      "cal_rm3100_x": 107,
+      "cal_rm3100_y": 108,
+      "cal_rm3100_z": 109
+    },
+    "numeric_rows_read": 0,
+    "scope": "header textual schema only; no numericoptical/magnetic row values accessed"
+  },
+  {
+    "episode": "test3",
+    "header_bytes": 1082,
+    "header_sha256": "98ff727ca38c648cd8c0d0995be1beaca2a78ef2c1dccf81460e445bf523810c",
+    "columns": 124,
+    "terminal_column_name": "vl53l1x_time_ns",
+    "nonempty_columns": 124,
+    "unique_columns": 124,
+    "required_positions": {
+      "rm3100_time_ns": 110,
+      "rm3100_x": 104,
+      "rm3100_y": 105,
+      "rm3100_z": 106,
+      "cal_rm3100_x": 107,
+      "cal_rm3100_y": 108,
+      "cal_rm3100_z": 109
+    },
+    "numeric_rows_read": 0,
+    "scope": "header textual schema only; no numericoptical/magnetic row values accessed"
+  }
+]
