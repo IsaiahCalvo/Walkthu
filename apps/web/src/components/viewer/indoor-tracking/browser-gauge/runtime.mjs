@@ -33,6 +33,19 @@ export function createBrowserGaugeRuntime(options = {}) {
   const now = options.now ?? (() => performance.now());
   let owner = null, source = null, ingressOwner = null, plan = null, latest = null, closed = false;
   let lastOrdinal = -1, sequence = 0, numericalSequence = 0, lastNumericalOrdinal = -1, lastPnPCalls = 0, lastNumericalPhase = 'waiting';
+  let construction = null, mapGeneration = 0, numericalOwnerEpoch = null, restartPending = false, physicalLevel = null;
+  const usedFixIds = new Set();
+  const mapIdentity = () => ({ generation: mapGeneration, ownerEpoch: numericalOwnerEpoch,
+    identityBasis: 'software-map-owner-not-camera-capture', restartPending });
+  function restartMap() {
+    mapGeneration++;
+    numericalOwnerEpoch = `browser-map-generation:${mapGeneration}`;
+    if (numericalOwnerEpoch === owner.ownerEpoch) numericalOwnerEpoch += ':fresh';
+    plan = createPlanTrackingSession({ ...construction, ownerEpoch: numericalOwnerEpoch });
+    plan.setPhysicalLevel(physicalLevel);
+    numericalSequence = 0; lastNumericalOrdinal = -1; lastPnPCalls = 0; lastNumericalPhase = 'waiting';
+    restartPending = false;
+  }
   const withdraw = reason => { closed = true; latest = null; try { ingressOwner?.close(reason); } catch {} try { plan?.close(); } catch {} return { kind: 'withdrawn', reason, canConfirmCurrent: false, currentSource: null, conditionalPlan: null }; };
   const state = (reason, result = null) => ({ kind: 'status', reason, canConfirmCurrent: false, currentSource: null,
     conditionalPlan: null, planState: result ?? plan?.snapshot() ?? null });
@@ -52,13 +65,17 @@ export function createBrowserGaugeRuntime(options = {}) {
               !/^[a-f0-9]{64}$/.test(message.processingImplementationSha256)) throw Error('browser-source-construction');
           if (message.model.width !== s.width || message.model.height !== s.height) throw Error('browser-model-grid-conflict');
           owner = clone(message.owner); source = clone(s);
-          const construction = { epoch: s.epoch, ownerEpoch: owner.ownerEpoch, imageFrameId: s.frameId,
+          construction = { epoch: s.epoch, ownerEpoch: owner.ownerEpoch, imageFrameId: s.frameId,
             pixelTransformId: s.imageTransformId, processingImplementationSha256: message.processingImplementationSha256,
             model: message.model, featureLineageContract: 'monotonic-mint/v1' };
           // Independent software owners share actual source context. Role labels
           // below distinguish delivery domains, never camera acquisition epochs.
           ingressOwner = createStreamingFrameOwner(construction);
           plan = createPlanTrackingSession(construction);
+          // Reuse the kernel's validated, independently owned declaration, not
+          // the caller's mutable init object when constructing a later map.
+          construction = freeze({ ...construction, model: plan.model });
+          numericalOwnerEpoch = owner.ownerEpoch;
           response = state('waiting-for-browser-feature-read');
         } else {
           held(message);
@@ -93,12 +110,16 @@ export function createBrowserGaugeRuntime(options = {}) {
             // including measurement absence. Retired feature IDs cannot resurrect.
             const admitted = ingressOwner.accept(input);
             lastOrdinal = ordinal; sequence++;
+            // A new gauge never reopens the retired map or reconsumes its losing
+            // read. The independent source/lineage owner above survives every map.
+            if (restartPending) restartMap();
             const absence = a.state !== 'observed' && ['provisional-seed','tracking'].includes(lastNumericalPhase);
             let result = null, tracking = null, numericalInput = null, pnpCallsThisInput = 0, currentInputConsumed = false, mappedSupport = null;
             if (!absence) {
               // Before a genuine map, every read still reaches bootstrap unchanged:
               // its accepted-frame anchor window and original budget are preserved.
-              numericalInput = { ...admitted, requestId: `${owner.ownerEpoch}:request:${numericalSequence + 1}`,
+              numericalInput = { ...admitted, ownerEpoch: numericalOwnerEpoch,
+                requestId: `${numericalOwnerEpoch}:request:${numericalSequence + 1}`,
                 requestSequence: numericalSequence + 1, skippedReadAttempts: ordinal - lastNumericalOrdinal - 1 };
               numericalSequence++; lastNumericalOrdinal = ordinal;
               result = plan.accept(numericalInput); tracking = result.tracking;
@@ -115,18 +136,23 @@ export function createBrowserGaugeRuntime(options = {}) {
               const counts = tracking?.counts;
               mappedSupport = plain(counts) && ['currentFeatures','mappedMatches','unmappedFeatures','prePoseLandmarkDenominator'].every(key => featureCount(counts[key]) !== null) ?
                 Object.fromEntries(['currentFeatures','mappedMatches','unmappedFeatures','prePoseLandmarkDenominator'].map(key => [key, counts[key]])) : null;
+              if (tracking?.phase === 'lost') {
+                latest = null; plan.close(); restartPending = true;
+              }
             }
             const reference = freeze({ epoch: source.epoch, imageFrameId: source.frameId, sourceReadOrdinal: ordinal,
-              callbackSequence: f.callbackSequence, requestSequence: sequence, receiptPerformanceMs: f.receiptClock.value });
-            if (result?.confirmation && tracking?.pose) latest = { reference, ticket: result.confirmation, workerCompletedAt: now() };
-            const projection = result?.projection?.status === 'conditional-projection' ? result.projection : null;
-            response = { kind: tracking?.pose ? 'camera-gauge' : 'status', reason: absence ? 'browser-current-measurement-unavailable' : tracking?.reason ?? result?.reason,
+              callbackSequence: f.callbackSequence, requestSequence: sequence, receiptPerformanceMs: f.receiptClock.value,
+              numericalMap: mapIdentity() });
+            if (!restartPending && result?.confirmation && tracking?.pose) latest = { reference, ticket: result.confirmation, workerCompletedAt: now() };
+            const projection = !restartPending && result?.projection?.status === 'conditional-projection' ? result.projection : null;
+            response = { kind: !restartPending && tracking?.pose ? 'camera-gauge' : 'status', reason: absence ? 'browser-current-measurement-unavailable' : tracking?.reason ?? result?.reason,
               canConfirmCurrent: latest !== null, currentSource: reference, provenance: clone(f),
               conditionalPlan: projection, planState: plan.snapshot(),
               diagnostics: { protocol: 'walkthu-browser-gauge-safe-diagnostics/v1', frontend: frontendDiagnostics(a),
                 ingress: { validated: true, requestDomain: 'browser-worker-ingress-reads/v1', requestSequence: sequence,
                   readOrdinal: ordinal, skippedReadAttempts: skipped },
                 numerical: { requestDomain: 'browser-numerical-plan-deliveries/v1', delivered: !absence,
+                  map: mapIdentity(),
                   requestSequence: numericalInput?.requestSequence ?? null, readOrdinal: numericalInput?.readOrdinal ?? null,
                   skippedReadAttempts: numericalInput?.skippedReadAttempts ?? null, lastDeliveredRequestSequence: numericalSequence,
                   lastDeliveredReadOrdinal: lastNumericalOrdinal, heldPhase: lastNumericalPhase,
@@ -144,9 +170,17 @@ export function createBrowserGaugeRuntime(options = {}) {
                 proof.sourceReceiptPerformanceMs !== current.reference.receiptPerformanceMs ||
                 !finite(proof.beforeSendPerformanceMs) || !finite(parentAge) || parentAge < 0 ||
                 !finite(workerElapsed) || workerElapsed < 0 || parentAge + workerElapsed > 1000) response = state('stale-or-unavailable-browser-confirmation');
-            else response = state('browser-fix-command', plan.confirmHere({ confirmation: current.ticket, fixEventId: message.fixEventId, page: message.page }));
+            else if (usedFixIds.has(message.fixEventId)) response = state('duplicate-browser-fix-event');
+            else {
+              const fixed = plan.confirmHere({ confirmation: current.ticket, fixEventId: message.fixEventId, page: message.page });
+              if (fixed.actionStatus === 'fix-captured' || fixed.actionStatus === 'conditional-registration') usedFixIds.add(message.fixEventId);
+              response = state('browser-fix-command', fixed);
+            }
           } else if (message.op === 'level') {
-            latest = null; response = state('browser-physical-level-command', plan.setPhysicalLevel(message.level));
+            latest = null;
+            const selected = plan.setPhysicalLevel(message.level);
+            if (message.level === null || text(message.level) && message.level.length <= 256 && !/[\u0000-\u001f\u007f]/u.test(message.level)) physicalLevel = message.level;
+            response = state('browser-physical-level-command', selected);
           } else if (message.op === 'reset-registration') {
             latest = null; response = state('browser-registration-reset', plan.resetRegistration());
           } else if (message.op === 'close') response = withdraw('browser-worker-closed');
@@ -155,6 +189,7 @@ export function createBrowserGaugeRuntime(options = {}) {
       } catch { response = withdraw('browser-worker-contract-failed'); }
       return freeze({ protocol: BROWSER_GAUGE_PROTOCOL, id: plain(message) && text(message.id) ? message.id : null,
         owner, ...response,
+        numericalMap: mapIdentity(), selectedPhysicalLevel: physicalLevel,
         requestSequenceDomains: { currentSource: 'browser-worker-ingress-reads/v1', planFixedSource: 'browser-numerical-plan-deliveries/v1' },
         metricScale: null, positionM: null, physicalUp: null, physicalFloorSensorQualified: false,
         walkingHeadingRad: null, calibrationQualified: false, hardwareQualified: false, sourceQualified: false,

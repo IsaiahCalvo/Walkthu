@@ -1,0 +1,35 @@
+{
+  "sourceCommit": "cde71ddf",
+  "runtimeSha256": "d072b137d8baf711fe6ff8147dbce4a20dc312fcc58af0a9de69a869f7926c55",
+  "planSha256": "81cca4af14d97b3ed36c858f3ee253244ced93a41ab305f86541d8b2610e78d6",
+  "receiptSha256": "09cea0180edc20d7037339181a4a889a6219a962477d3455433ff3267ac0ca80",
+  "sourcePreHeld": true,
+  "sourcePostHeld": true,
+  "aliasesHeld": true,
+  "testsPassed": 22,
+  "testsReported": 22,
+  "success": true,
+  "elapsedSeconds": 9.173101526999744,
+  "knownEpochs": [
+    [
+      59643,
+      1254625
+    ],
+    [
+      59646,
+      1254684
+    ],
+    [
+      59652,
+      1254699
+    ]
+  ],
+  "remainingObservedEpochs": [],
+  "cpuEvidence": {
+    "childAffinityConfigured": [
+      1
+    ],
+    "outerAffinity": "not independently captured; outer was not explicitly pinned by this historical runner"
+  },
+  "evidenceLimit": "Authored projected observations and genuine unchanged geometry, not pixels, a phone, availability, drift or physical accuracy."
+}
