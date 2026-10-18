@@ -1,0 +1,15 @@
+test_bounded_complete_stream_length_crc_eof (test_empirical_source_task.EmpiricalSourceTaskControls.test_bounded_complete_stream_length_crc_eof) ... ok
+test_failed_or_wrong_length_member_cannot_open_reference_gate (test_empirical_source_task.EmpiricalSourceTaskControls.test_failed_or_wrong_length_member_cannot_open_reference_gate) ... ok
+test_inflate_overrun_refuses_before_unbounded_write (test_empirical_source_task.EmpiricalSourceTaskControls.test_inflate_overrun_refuses_before_unbounded_write) ... ok
+test_local_header_flags_sizes_and_exact_length (test_empirical_source_task.EmpiricalSourceTaskControls.test_local_header_flags_sizes_and_exact_length) ... ok
+test_missing_closed_seal_prior_reference_and_enrollment_refuse (test_empirical_source_task.EmpiricalSourceTaskControls.test_missing_closed_seal_prior_reference_and_enrollment_refuse) ... ok
+test_oversized_external_gate_refuses_before_body_read (test_empirical_source_task.EmpiricalSourceTaskControls.test_oversized_external_gate_refuses_before_body_read) ... ok
+test_seal_all_status_unknown_preserved_and_metric_stays_blocked (test_empirical_source_task.EmpiricalSourceTaskControls.test_seal_all_status_unknown_preserved_and_metric_stays_blocked) ... ok
+test_tampered_or_incomplete_source_inventory_refuses (test_empirical_source_task.EmpiricalSourceTaskControls.test_tampered_or_incomplete_source_inventory_refuses) ... ok
+test_unit_and_shared_frame_cannot_be_invented_by_acquisition (test_empirical_source_task.EmpiricalSourceTaskControls.test_unit_and_shared_frame_cannot_be_invented_by_acquisition) ... ok
+test_wrong_crc_short_stream_and_trailing_deflate_refuse (test_empirical_source_task.EmpiricalSourceTaskControls.test_wrong_crc_short_stream_and_trailing_deflate_refuse) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.010s
+
+OK
