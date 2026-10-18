@@ -1,0 +1,18 @@
+{
+  "/dev/shm/walkthu-resource-duplicate-retirement-20261018-a/receipt.json": {
+    "sha256": "2c733a3435b1c1a350367a368e1c4dafc71932d0b50302c63f6784a4206b6e3e",
+    "bytes": 319649
+  },
+  "/dev/shm/walkthu-resource-duplicate-retirement-20261018-a/unlinks.jsonl": {
+    "sha256": "a28fcf4b1be03d038ed6375a20032b55e856c369bd7ec2d8821f76ad38d17ed1",
+    "bytes": 2130600
+  },
+  "/dev/shm/walkthu-resource-duplicate-retirement-20261018-a/reconstruction.jsonl": {
+    "sha256": "43a7fc9348902a543c0d50ba7fc84d0a207eed351d3c46c29a32b876e6e73b53",
+    "bytes": 3583811
+  },
+  "/dev/shm/walkthu-resource-duplicate-retirement-20261018-a/decision-seal.json": {
+    "sha256": "ce6fbfe1db87c16d356501204d34c6cde56d8ca95e03e1a55f98a8119ef5fb33",
+    "bytes": 555
+  }
+}

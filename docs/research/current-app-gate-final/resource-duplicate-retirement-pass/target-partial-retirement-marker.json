@@ -1,0 +1,10 @@
+{
+  "schema": "walkthu-unrelated-partial-inputs-retired/v1",
+  "retiredUnrelatedRows": 4247,
+  "unitGraph112PinsHeld": true,
+  "fullApplicationCheckoutRunnable": false,
+  "protectedUnitGraphRunnable": true,
+  "reconstruction": "/dev/shm/walkthu-resource-duplicate-retirement-20261018-a/reconstruction.jsonl",
+  "sha256": "43a7fc9348902a543c0d50ba7fc84d0a207eed351d3c46c29a32b876e6e73b53",
+  "limits": "Only exact unrelated NEW duplicate targets retired;112-pin unit graph and all protected originals/outputs retained."
+}

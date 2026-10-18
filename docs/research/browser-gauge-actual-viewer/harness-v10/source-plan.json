@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-h10-source-only-plan/v1",
+  "status": "AUTHORED_SOURCE_CONTROLS_PASS_ACTUAL_BROWSER_AND_LAYOUT_UNRUN",
+  "priorBrowserEvidence": "H9 sealed841efa4b/app2a70; integration2PASS but numericalthreefix/projectionNEGATIVE",
+  "numericalChanges": true,
+  "candidateOriginalPnpSha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d",
+  "finalDerivedHead": "69b85d2423c2402f2d0e54e53f5bef0f7d39ba50",
+  "authoredInputPolicy": "Identical H9 scenes/path/window/readiness/two-case denominator; no GT/trajectory tuning or threshold changes",
+  "literalCapture": {
+    "scope": "Only authored cloud Canvas fixture protocol messages, never customer/privatephone traces",
+    "messageBoundary": "structuredClone(complete original postMessage argument array) BEFORE actual Reflect.apply(postMessage, same receiver, identical argument references). Lossless tagged graph preserves message fields, undefined/nonfinite/-0, buffer bytes and transfer-list alias relationships. No arguments substituted.",
+    "postOutcome": "Actual native call return/throw recorded; normal return is not a delivery/consumption acknowledgment",
+    "transfer": "Full argument graph captured before detachment plus descriptive transfer argument shape/kinds/count; exact argument-reference forwarding. Not OS transfer or scheduling replay proof; unsupported clone types explicitly incomplete.",
+    "maxMessagesPerCase": 4096,
+    "maxArtifactBytesPerCase": 33554432,
+    "overflow": "Explicit incomplete/FAIL, original forwarding continues unchanged; never silently truncate into success",
+    "serialization": "Separate raw ledger exported once at controlled seal, routine UI polls carry safe summary only; full encoded message/model/feature/provenance persist external-only",
+    "overhead": "Clone/encode/byte-account/nativepost durations and final extraction wall time reported; raw source clocks unchanged, observed timing availability remains instrumented",
+    "seal": "Primary complete record requires all gauge Workers retired at seal. Failure prefix is preserved with active-source/seal limitation explicit; no post-cleanup full-message claim. No raw ledger in routine page polls.",
+    "supportedGraphScope": "Known SDK-owned main-realm POJO/arrays/primitive data, plus small fixed unshared ArrayBuffer/view arguments for literal transfer capture. Own accessors refused by descriptor-only preflight BEFORE summary reads/structuredClone. Proxies and general host objects unsupported; browser cannot reliably identify arbitrary Proxy traps, so no universal trap-free capture promise.",
+    "sharedMemory": "SharedArrayBuffer and views backed by shared memory are explicitly unsupported/incomplete, forwarded unchanged; no exact asynchronous shared-byte snapshot claim. Resizable buffers unsupported. Data accessors never read by supported-scope preflight."
+  },
+  "outputLayout": {
+    "state": "PROPOSED_ONLY_AWAITING_FINAL_AGENT_ACTUAL_DEFAULT_PRODUCTION_QUALIFIER_THEN_SEPARATE_H10_DEV_PROOF",
+    "logical": "FRESH_SOURCE/apps/web/.next",
+    "physical": "NEW_OWNED_DEVSHM_TARGET_PENDING_EXACT_GO",
+    "sourceConfig": "Default distDir/config/project/bundler/font/dependency aliases retained; no source/root shortcut",
+    "guard": "Exact authenticated link text, logical parent/target/namespace realpaths, symlink/target dev+inode, empty target admission, contained output accounting, no alternate link or escaping path. Actual Next256MiB/external128 cap and4GiB own forecast remain proposed unchanged.",
+    "admission": "No H10 prep/runtime or output link until final production-layout qualifier and fresh root resource GO"
+  },
+  "sourceOnlyBounds": {
+    "ownBytes": 67108864,
+    "cpu": 0,
+    "newSourceBytesMax": 524288
+  },
+  "finalDerivedQualification": "Root-named candidate includes derivedv3/109PASS; endurance and actual unchanged production output-layout qualification remain pending. No H10 scientific/browser qualification.",
+  "authoredControlEvidence": "small-controls-passed.json"
+}

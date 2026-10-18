@@ -1,0 +1,28 @@
+"""Prospective H10 output ownership guard only; not evidence Next supports layout."""
+import os,stat
+from pathlib import Path
+
+def identity(path,follow=True):
+ s=Path(path).stat()if follow else Path(path).lstat();return{'device':s.st_dev,'inode':s.st_ino}
+def verify_layout(plan,require_empty=False):
+ assert plan['schema']=='walkthu-h10-owned-next-layout/v1'
+ source=Path(plan['sourceRoot']);logical=Path(plan['logical']);physical=Path(plan['physical']);namespace=Path(plan['ownedNamespace'])
+ assert all(p.is_absolute()and'..'not in p.parts for p in[source,logical,physical,namespace])
+ assert logical==source/'apps/web/.next'and physical!=namespace and physical.is_relative_to(namespace)
+ assert namespace.is_relative_to(Path('/dev/shm'))and namespace!=Path('/dev/shm')
+ assert source.resolve(strict=True)==source and logical.parent.resolve(strict=True)==logical.parent
+ assert namespace.resolve(strict=True)==namespace and physical.resolve(strict=True)==physical
+ assert logical.is_symlink()and os.readlink(logical)==plan['rawLinkText']and logical.resolve(strict=True)==physical
+ assert identity(logical,follow=False)==plan['linkIdentity']and identity(physical)==plan['targetIdentity']
+ assert physical.is_dir()and not physical.is_symlink()
+ if require_empty:assert not any(physical.iterdir()),'new owned output must be empty at admission'
+ return physical
+
+def output_bytes(plan):
+ physical=verify_layout(plan);total=0
+ for base,dirs,files in os.walk(physical,followlinks=False):
+  for name in dirs+files:
+   path=Path(base)/name;s=path.lstat();assert not stat.S_ISLNK(s.st_mode),'internal output aliases need separate exact approval, never followed here'
+   if stat.S_ISREG(s.st_mode):total+=s.st_size
+   else:assert stat.S_ISDIR(s.st_mode),'unapproved generated output type'
+ return total

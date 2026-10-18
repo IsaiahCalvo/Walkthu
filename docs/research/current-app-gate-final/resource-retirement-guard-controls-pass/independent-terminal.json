@@ -1,0 +1,55 @@
+{
+  "schema": "walkthu-resource-retirement-controls-independent-terminal/v1",
+  "receipt_sha256": "d962f2c2743297b0e4f5eecaa4cf432c0b4adbe8990a74d92e7646cc849da71e",
+  "receipt_status": "passed",
+  "known_epochs": {
+    "67576": {
+      "parent": 67575,
+      "group": 67575,
+      "start_ticks": "1552616",
+      "rss": 13893632,
+      "state": "R"
+    },
+    "67575": {
+      "parent": 67572,
+      "group": 67575,
+      "start_ticks": "1552616",
+      "rss": 655360,
+      "state": "S"
+    },
+    "67572": {
+      "parent": 462,
+      "group": 67572,
+      "start_ticks": "1552610",
+      "rss": 1835008,
+      "state": "S"
+    },
+    "67577": {
+      "parent": 67576,
+      "group": 67577,
+      "start_ticks": "1552634",
+      "rss": 24477696,
+      "state": "R"
+    }
+  },
+  "known_pid_absence": {
+    "67576": true,
+    "67575": true,
+    "67572": true,
+    "67577": true
+  },
+  "known_group_absence": {
+    "67577": true,
+    "67572": true,
+    "67575": true
+  },
+  "whole_bash_seconds": 1.017,
+  "tool_exit": 0,
+  "source_held": true,
+  "oom_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+  "evidence_limits": [
+    "Only tiny authored synthetic duplicates were unlinked by guarded functions; no real candidate input touched.",
+    "Live launch chain captured by pinned owner; exact known epochs/groups independently absent afterward.",
+    "Not the actual retirement CLI or real storage recovery; root needs separate exact-plan GO."
+  ]
+}

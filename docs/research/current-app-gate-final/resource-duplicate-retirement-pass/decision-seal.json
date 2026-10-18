@@ -1,0 +1,14 @@
+{
+  "schema": "walkthu-exact-resource-retirement-seal/v1",
+  "planSha256": "b909b901c7a0b4006bfa76404da278378939c55f6cb4c0ed55ce0a39306ff2c1",
+  "qualificationSha256": "9e269b54edf32838419b0bdd9f4a3a77b03ce9f8a93acf4cb2b7ed1778aa2ab9",
+  "decisionsSha256": "43a7fc9348902a543c0d50ba7fc84d0a207eed351d3c46c29a32b876e6e73b53",
+  "selectedRows": 4247,
+  "selectedAllocatedBytes": 212291584,
+  "capacityForecast": {
+    "reconstructionBytes": 3583811,
+    "journalBytes": 2130600,
+    "sealReceiptMarkerReserveBytes": 4206592,
+    "totalBytes": 9921003
+  }
+}

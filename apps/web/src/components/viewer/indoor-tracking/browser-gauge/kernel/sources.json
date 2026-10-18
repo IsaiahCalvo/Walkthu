@@ -1,14 +1,39 @@
 {
   "schema": "walkthu-browser-kernel-exact-provenance-import-derivation/v2",
-  "baseCommit": "c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3",
-  "baseTree": "1a64160a04233370abb201b914f1fc73f3dcfece",
+  "baseCommit": "ebce60600689a4a7d2ffd0c94f1b1c6f4f137249",
+  "baseTree": "0619ee4707b1e47b73457dcd69bb8d595f185029",
   "sourceSelector": {
     "kind": "exact-git-tree",
-    "tree": "1a64160a04233370abb201b914f1fc73f3dcfece"
+    "tree": "0619ee4707b1e47b73457dcd69bb8d595f185029"
   },
-  "resourcePolicyChanges": true,
-  "resourcePolicyScope": "Immutable lifetime/call/fix-memory ceilings only; geometry, clocks, ordinal bounds, lineage, anchor window and solver attempt limits unchanged.",
-  "numericalChanges": false,
+  "resourcePolicyChanges": false,
+  "resourcePolicyScope": "Unchanged from previous published browser graph: immutable lifetime/call/fix-memory ceilings, legacy4096/8192 defaults and explicit longer browser profile remain unchanged.",
+  "numericalChanges": true,
+  "numericalChangeComparison": "previous-published-browser-kernel",
+  "derivationNumericalChanges": false,
+  "previousBrowserKernel": {
+    "artifactPublishedInCommit": "ebce60600689a4a7d2ffd0c94f1b1c6f4f137249",
+    "artifactTree": "0619ee4707b1e47b73457dcd69bb8d595f185029",
+    "sourceBaseCommit": "c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3",
+    "sourceBaseTree": "1a64160a04233370abb201b914f1fc73f3dcfece",
+    "manifestSha256": "e4807b317f7420c36392279345ddc9e3225c435d333e42308f3ad14e2b5557e5",
+    "processingImplementationSha256": "e4807b317f7420c36392279345ddc9e3225c435d333e42308f3ad14e2b5557e5",
+    "pnpOriginalSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+    "pnpDerivedSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+  },
+  "changedOriginalModules": [
+    {
+      "source": "ordinal-monocular-tracking-v2/pnp.mjs",
+      "previousSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "currentSha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d"
+    }
+  ],
+  "numericalMethod": {
+    "protocol": "walkthu-ordinal-fixed-map-six-point-pnp/v3-ransac-initialized-refinement",
+    "scope": "RANSAC winning pose initializes the existing left-SE3 nonlinear refiner instead of a second all-inlier DLT fit; exact original source is derived without numerical edits.",
+    "retainedGates": "Explicit convergence; score every original correspondence; original minimum count24, ratio0.7, reprojection2px, image/world spread, finite pose and gauge checks; no subgroup denominator or stale-pose authority.",
+    "qualificationLimit": "Conditional software camera geometry only; no sustained physical accuracy, metric scale, physical up or walking heading qualification."
+  },
   "hashScope": "Derived geometry kernel modules and exact external repository vendor bodies only; does not hash or attest browser camera capture, frontend, adapter, host controller or Worker runtime wrapper. Full runtime/source guards are separate.",
   "importPolicy": "Original repository JSfeat vendor files are reused byte-for-byte through explicit relative graph aliases. Only import specifiers and browser owner provenance literals differ from frozen originals.",
   "rows": [
@@ -119,9 +144,9 @@
     {
       "source": "ordinal-monocular-tracking-v2/pnp.mjs",
       "storage": "derived-kernel",
-      "originalGitBlob": "3d70b2e908983aa20fac509f90fb7db245215133",
-      "originalSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
-      "derivedSha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "originalGitBlob": "fa7e00579717d9273a5a42382ba5bdfb8d73dfda",
+      "originalSha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d",
+      "derivedSha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d",
       "replacements": [],
       "exactInverse": true
     },

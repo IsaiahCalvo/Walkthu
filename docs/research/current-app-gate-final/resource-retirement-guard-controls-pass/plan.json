@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-resource-retirement-controls-plan/v1",
+  "release": true,
+  "source_commit": "ee05a5aa",
+  "sources": [
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/retire-resource-partial-duplicates.py",
+    "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-resource-duplicate-retirement.py"
+  ],
+  "pins": [
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/retire-resource-partial-duplicates.py",
+      "sha256": "a591ea374d057cda5ff6058dc39bf25591d682d3e0dc0de260a3a5e32ce90015",
+      "bytes": 19485
+    },
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-resource-duplicate-retirement.py",
+      "sha256": "64c0997d1dc515f97b3370e742d9f5b53581e37cc702da489f855e47ff3adf4d",
+      "bytes": 10728
+    },
+    {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/qualify-resource-partial-checkout.py",
+      "sha256": "4711c9e15728eb6806e2c82b43fc46a33de629022886c44e182874775c4e6a3a",
+      "bytes": 13235
+    },
+    {
+      "path": "/usr/bin/python3.13",
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "bytes": 6832784
+    },
+    {
+      "path": "/dev/shm/walkthu-resource-retirement-controls-20261018-a/owner.py",
+      "sha256": "faed31542513f9bf2c9123eaf51ee176444fb7da6099f0ef54bccaabc91da353",
+      "bytes": 6055
+    }
+  ],
+  "python": "/usr/bin/python3.13",
+  "check": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/check-resource-duplicate-retirement.py",
+  "output": "/dev/shm/walkthu-resource-retirement-controls-20261018-a",
+  "own_future_bytes": 134217728,
+  "other_future_bytes": 805306368,
+  "inside_margin_bytes": 1073741824,
+  "strict_global_bytes": 16106127360,
+  "cpu": [
+    0
+  ],
+  "whole_s": 10,
+  "work_s": 7,
+  "outer_timeout_s": 9,
+  "kill_s": 1,
+  "logs_total_cap_bytes": 4194304
+}

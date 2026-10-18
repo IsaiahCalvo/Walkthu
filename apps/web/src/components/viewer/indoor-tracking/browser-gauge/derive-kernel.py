@@ -4,8 +4,8 @@ from pathlib import Path
 import hashlib,json,os,re,subprocess
 HERE=Path(__file__).resolve().parent
 REPOSITORY=HERE.parents[6]
-BASE='c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3'
-BASE_TREE='1a64160a04233370abb201b914f1fc73f3dcfece'
+BASE='ebce60600689a4a7d2ffd0c94f1b1c6f4f137249'
+BASE_TREE='0619ee4707b1e47b73457dcd69bb8d595f185029'
 # Connected publication preserves the exact tree but creates a different commit.
 # Select that locally present tree; never fabricate the remote commit object.
 SOURCE_SELECTOR=BASE_TREE
@@ -18,6 +18,20 @@ def original(relative):
 def sha(body):return hashlib.sha256(body).hexdigest()
 assert re.fullmatch(r'[0-9a-f]{40}',BASE) and re.fullmatch(r'[0-9a-f]{40}',BASE_TREE)
 assert subprocess.run(['git','-C',str(REPOSITORY),'cat-file','-t',SOURCE_SELECTOR],check=True,stdout=subprocess.PIPE,text=True).stdout.strip()=='tree'
+# The published input tree contains the previous browser graph as well as the
+# newly published original source. Reruns compare those immutable bytes, never
+# the output manifest from a preceding invocation.
+BROWSER_PREFIX='apps/web/src/components/viewer/indoor-tracking/browser-gauge'
+def source_file(relative):
+ return subprocess.run(['git','-C',str(REPOSITORY),'show',f'{SOURCE_SELECTOR}:{relative}'],check=True,stdout=subprocess.PIPE).stdout
+previous_body=source_file(BROWSER_PREFIX+'/kernel/sources.json')
+previous=json.loads(previous_body)
+previous_pnp=next(row for row in previous['rows'] if row['source']=='ordinal-monocular-tracking-v2/pnp.mjs')
+assert previous['baseCommit']=='c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3'
+assert previous['baseTree']=='1a64160a04233370abb201b914f1fc73f3dcfece'
+previous_processing=source_file(BROWSER_PREFIX+'/processing-id.mjs').decode()
+assert sha(previous_body) in previous_processing
+assert sha(source_file(BROWSER_PREFIX+'/kernel/'+previous_pnp['source']))==previous_pnp['derivedSha256']
 seen=set();rows=[]
 def copy(relative):
  relative=str(Path(relative))
@@ -56,9 +70,24 @@ def copy(relative):
  rows.append({'source':relative,'storage':'derived-kernel','originalGitBlob':subprocess.run(['git','-C',str(REPOSITORY),'rev-parse',f'{SOURCE_SELECTOR}:experiments/{relative}'],check=True,stdout=subprocess.PIPE,text=True).stdout.strip(),'originalSha256':sha(source),'derivedSha256':sha(body.encode()),'replacements':replacements,'exactInverse':True})
  for imported in imports:copy(imported)
 copy('ordinal-monocular-plan-session/session.mjs')
+previous_rows={row['source']:row for row in previous['rows']}
+assert set(previous_rows)=={row['source'] for row in rows}
+changed=[row['source'] for row in rows if row['originalSha256']!=previous_rows[row['source']]['originalSha256']]
+assert changed==['ordinal-monocular-tracking-v2/pnp.mjs'],('unexpected-original-module-change',changed)
+current_pnp=next(row for row in rows if row['source']==changed[0])
+assert current_pnp['originalSha256']=='861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d'
 manifest={'schema':'walkthu-browser-kernel-exact-provenance-import-derivation/v2','baseCommit':BASE,'baseTree':BASE_TREE,'sourceSelector':{'kind':'exact-git-tree','tree':SOURCE_SELECTOR},
- 'resourcePolicyChanges':True,'resourcePolicyScope':'Immutable lifetime/call/fix-memory ceilings only; geometry, clocks, ordinal bounds, lineage, anchor window and solver attempt limits unchanged.',
- 'numericalChanges':False,
+ 'resourcePolicyChanges':False,'resourcePolicyScope':'Unchanged from previous published browser graph: immutable lifetime/call/fix-memory ceilings, legacy4096/8192 defaults and explicit longer browser profile remain unchanged.',
+ 'numericalChanges':True,'numericalChangeComparison':'previous-published-browser-kernel',
+ 'derivationNumericalChanges':False,
+ 'previousBrowserKernel':{'artifactPublishedInCommit':BASE,'artifactTree':BASE_TREE,'sourceBaseCommit':previous['baseCommit'],'sourceBaseTree':previous['baseTree'],
+  'manifestSha256':sha(previous_body),'processingImplementationSha256':sha(previous_body),
+  'pnpOriginalSha256':previous_pnp['originalSha256'],'pnpDerivedSha256':previous_pnp['derivedSha256']},
+ 'changedOriginalModules':[{'source':name,'previousSha256':previous_rows[name]['originalSha256'],'currentSha256':next(row['originalSha256'] for row in rows if row['source']==name)} for name in changed],
+ 'numericalMethod':{'protocol':'walkthu-ordinal-fixed-map-six-point-pnp/v3-ransac-initialized-refinement',
+  'scope':'RANSAC winning pose initializes the existing left-SE3 nonlinear refiner instead of a second all-inlier DLT fit; exact original source is derived without numerical edits.',
+  'retainedGates':'Explicit convergence; score every original correspondence; original minimum count24, ratio0.7, reprojection2px, image/world spread, finite pose and gauge checks; no subgroup denominator or stale-pose authority.',
+  'qualificationLimit':'Conditional software camera geometry only; no sustained physical accuracy, metric scale, physical up or walking heading qualification.'},
  'hashScope':'Derived geometry kernel modules and exact external repository vendor bodies only; does not hash or attest browser camera capture, frontend, adapter, host controller or Worker runtime wrapper. Full runtime/source guards are separate.',
  'importPolicy':'Original repository JSfeat vendor files are reused byte-for-byte through explicit relative graph aliases. Only import specifiers and browser owner provenance literals differ from frozen originals.',
  'rows':sorted(rows,key=lambda r:r['source'])}
