@@ -1,0 +1,73 @@
+{
+  "schema": "walkthu-h9-preparation-passed/v1",
+  "toolSession": 20210,
+  "toolExit": 0,
+  "toolFinalChunk": "9f74b9",
+  "sourceHelperCommit": "076b0b31",
+  "planSha256": "c11a7c650c7ee40a1d145b1b0bca3186bf2cc22354ad53267f67265d92790e01",
+  "applicationCommit": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+  "passed": true,
+  "elapsedS": 59.70045296799981,
+  "cpu": 0,
+  "samples": 246,
+  "maxGapS": 0.6789516159988125,
+  "peakOwnedConservative": 215433216,
+  "peakStrictActual": 10317475840,
+  "remainingGroups": [],
+  "epochsAbsent": [
+    61074,
+    61075,
+    61087
+  ],
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "sourceSelectionUnchanged": true,
+  "dependencySourceManifestUnchanged": true,
+  "receipt": {
+    "path": "/dev/shm/walkthu-h9-preparation-20261018-a/receipt.json",
+    "sha256": "91665c012948c4f52ca5424a32da13a524951f00f9b328cbcbbf690ef49e46bd"
+  },
+  "sourceResult": {
+    "passed": true,
+    "commit": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+    "selectionSha256": "3c13f3fb6452bac91603dc33d6bc4033f8a778e188dbddbe4872b96cdbd9e1b3",
+    "sourceBodies": 1333,
+    "sourceHardlinked": 1327,
+    "sourceCopied": 6,
+    "canonicalSelectedBodiesVerifiedBeforeDeclaredConfigDelta": true,
+    "sourceManifestSha256": "539392a6c9f4e0dcb8758d8eeeab49d6123773a781491b522cdfb89101127d3e",
+    "onlyConfigInsertion": "    turbopackFileSystemCacheForDev: false,\n",
+    "limits": "New source bodies only; source donor original bodies/dev/inode/size/mtime preserved. Expected source nlink/ctime changes and final stats recorded after all source links; copied config declared delta explicit. No install/cache/Next/browser; shared deadline inherited."
+  },
+  "dependencyResult": {
+    "status": "passed",
+    "failure": null,
+    "source": "/tmp/walkthu-browser-gauge-actual-viewer-v8",
+    "root": "/tmp/walkthu-browser-gauge-actual-viewer-v9",
+    "files": 64826,
+    "bytes_shared": 1537783532,
+    "symlinks": 82,
+    "source_manifest_sha256": "f4b2cd93d3e28825bb8419bc61f02e14ec6eff408b3cf54f9cb6fe64dd412ace",
+    "dependency_manifest_sha256": "067616cc41f7c2c9a7e555337a36061961df6640b6b19520260a21097bbcf7aa",
+    "links_manifest_sha256": "924548f539747fb3cdbe65ed89b236b30972e9954fceada1832185a11f93224b",
+    "elapsed_s": 56.98714162599936,
+    "shared_work_elapsed_s": 59.27295889499874,
+    "shared_work_deadline_monotonic": 13250.235818012,
+    "limits": "No install/cache/old output write; Expected original new-copy ctime/nlink changed by hardlinks; EVERY recorded stat read after ALL links, including repeated-inode paths. Per-path before nlink/ctime retained; body/path/mtime/identity held. Not independent inodes or an immutable mount."
+  },
+  "limits": "Sampled RSS plus allocated target-source/meta blocks conservatively includes already-shared source pages; installed dependency hardlink bytes excluded. Kernel metadata in global strict sum. Expected source/dependency ctime/nlink changes recorded; no continuous hard proof. No install/cache/Next/browser."
+}

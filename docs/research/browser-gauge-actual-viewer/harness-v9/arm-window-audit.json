@@ -1,0 +1,55 @@
+{
+  "schema": "walkthu-h9-relative-arm-window-audit/v1",
+  "cases": [
+    {
+      "case": "endpoint-held-control",
+      "trace": "endpoint-held-control-camera-worker.json",
+      "arms": [
+        {
+          "requestedArmPhase": "fix-1",
+          "observedDurationMs": 3000.2999999988824,
+          "terminalEvent": "authored-fix-timeout",
+          "genuineConfirmableResponsesDuringWindow": 0,
+          "mapQualifiedFreshResponsesDuringWindow": 0,
+          "samePhaseConfirmableResponsesBeforeArm": 0,
+          "latestSamePhaseConfirmableBeforeArmDeltaMs": null
+        }
+      ]
+    },
+    {
+      "case": "continuous-motion-real-viewer",
+      "trace": "continuous-motion-real-viewer-camera-worker.json",
+      "arms": [
+        {
+          "requestedArmPhase": "fix-A",
+          "observedDurationMs": 3015.0,
+          "terminalEvent": "authored-fix-timeout",
+          "genuineConfirmableResponsesDuringWindow": 0,
+          "mapQualifiedFreshResponsesDuringWindow": 0,
+          "samePhaseConfirmableResponsesBeforeArm": 3,
+          "latestSamePhaseConfirmableBeforeArmDeltaMs": -1219.7000000011176
+        },
+        {
+          "requestedArmPhase": "fix-B",
+          "observedDurationMs": 3012.0,
+          "terminalEvent": "authored-fix-timeout",
+          "genuineConfirmableResponsesDuringWindow": 0,
+          "mapQualifiedFreshResponsesDuringWindow": 0,
+          "samePhaseConfirmableResponsesBeforeArm": 0,
+          "latestSamePhaseConfirmableBeforeArmDeltaMs": null
+        },
+        {
+          "requestedArmPhase": "fix-C",
+          "observedDurationMs": 3267.9000000003725,
+          "terminalEvent": "authored-fix-timeout",
+          "genuineConfirmableResponsesDuringWindow": 0,
+          "mapQualifiedFreshResponsesDuringWindow": 0,
+          "samePhaseConfirmableResponsesBeforeArm": 0,
+          "latestSamePhaseConfirmableBeforeArmDeltaMs": null
+        }
+      ]
+    }
+  ],
+  "finding": "All four actual3s arms had zero genuine confirmable Worker responses during their observed arm interval. ContinuousfixA had earlier same-phase responses before arming; aggregate phase counts do not prove callback opportunity inside a requested window. No DOMfix dispatched, so listener/microtask ordering did not cause these timeouts.",
+  "limits": "Streaming metadata-only join by exactWorker/request, relative durations/deltas only; no raw epoch/ordinal/receipt origins/coordinates/features/poses exported. Not hardware/user-reaction/metric-accuracy evidence."
+}

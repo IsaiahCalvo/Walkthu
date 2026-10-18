@@ -1,0 +1,12 @@
+{
+  "schema": "walkthu-h9-small-admission-refused/v1",
+  "toolExit": 1,
+  "toolChunk": "82860c",
+  "toolElapsedS": 0.157109003,
+  "approvedPlanSha256": "984b27aaad52c7595e0907b678a7b620ced50ba68c5bf0738e21242606ec6929",
+  "failure": "AssertionError: free-space floor /tmp",
+  "legacyTmpFloorBytes": 973078528,
+  "commandsRun": 0,
+  "outputCreated": false,
+  "limits": "Refused before output creation and before controls; not a classifier/donor failure or PASS. No actual donor/runtime source mutation."
+}
