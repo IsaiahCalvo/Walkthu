@@ -1,0 +1,47 @@
+{
+  "protocol": "accessible-signal-exact-phone-input-focused-v1",
+  "enabled": false,
+  "status": "DISABLED_UNRUN; twelve authored cases, old-source RED then current-source GREEN; fresh root admission required",
+  "root": "/tmp/indoor-partial-policy",
+  "freeze_path": "/tmp/indoor-partial-policy/experiments/accessible-signal-integration-next/source-freeze-v1.json",
+  "freeze_sha256": "dfe1120b52f942b2b7d5edc9051abee77f2069ed3c5eff34324b0055b9ce77ef",
+  "forecast_other_growth_bytes": null,
+  "output_path": "/dev/shm/walkthu-accessible-signal-focused-20261018-a",
+  "cache_path": "/dev/shm/walkthu-accessible-signal-vitest-cache-20261018-a",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "/workspace/scratch/indoor-runtime/node_modules/vitest/vitest.mjs",
+    "run",
+    "--config",
+    "/tmp/indoor-partial-policy/experiments/accessible-signal-integration-next/focused.config.mjs",
+    "--configLoader",
+    "native"
+  ],
+  "resource": {
+    "combined_owned_RSS_bytes": 402653184,
+    "python_owner_soft_AS_bytes": 134217728,
+    "node_heap_MiB_per_process": 128,
+    "node_virtual_memory": "unbounded for V8 address cage; combined owned RSS monitored",
+    "whole_seconds": 60,
+    "work_seconds": 50,
+    "output_and_cache_cap_bytes": 8388608,
+    "body_cap_leaves_receipt_reserve_bytes": 2097152,
+    "cpu_affinity": [
+      0
+    ],
+    "inside_reserve_bytes": 1073741824,
+    "strict_ceiling_bytes": 16106127360
+  },
+  "assertions": {
+    "authored_tests": 12,
+    "red": "exact named original native-seconds input test must fail at source_time on baseline missing API; baseline may not pass",
+    "green": "all twelve pass, none skipped; actual adapter to unchanged 20/50 Hz candidate",
+    "mixed_sensor": "unrelated gyro null is ignored, relevant acceleration failure calls existing reset contract"
+  },
+  "private_source_access": false,
+  "new_phone_walk": false,
+  "threshold_or_candidate_changes": false,
+  "native_hardware_or_movement_qualification": false,
+  "wiring": "PhoneLabAdapter.activityTimeBinInput exposes original native binary64 seconds and original g vector; old activityInput unchanged",
+  "dependency_scope": "736 selected source/tool/package body pins, 46 installed runtime packages; unselected peers and OS/stdlib/DSO not attested"
+}

@@ -1,0 +1,186 @@
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts > PhoneLabAdapter exact time-bin candidate input > exposes original native seconds and g bits while keeping the legacy milliseconds unchanged
+TypeError: Cannot read properties of undefined (reading 'source_time')
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts:28:18
+     26|     const result = adapter().accept(raw, 0), exact = result.activityTi…
+     27|     expect(result.activityInput?.timestamp_ms).toBe(300);
+     28|     expect(exact.source_time).toEqual({ kind: "binary64", unit: "s", v…
+       |                  ^
+     29|       semantics: "acquisition", qualification: "conditional-api-profil…
+     30|     expect(activityDoubleBits((exact.source_time as { value: number })…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts > PhoneLabAdapter exact time-bin candidate input > preserves negative-zero and subnormal native clock encodings without manufacturing ns
+TypeError: Cannot read properties of undefined (reading 'source_time')
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts:49:51
+     47|     for (const stamp of [-0, Number.MIN_VALUE]) {
+     48|       const result = adapter().accept(event(stamp), 0);
+     49|       const source = result.activityTimeBinInput!.source_time;
+       |                                                   ^
+     50|       expect(activityDoubleBits((source as { value: number }).value)).…
+     51|       expect(source.kind).toBe("binary64");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts > PhoneLabAdapter exact time-bin candidate input > passes legitimate variable 20 Hz callbacks through the actual adapter and unchanged candidate
+AssertionError: expected 0 to be greater than 20
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts:65:30
+     63|       if (cue?.window_end) completed.push(cue);
+     64|     }
+     65|     expect(completed.length).toBeGreaterThan(20);
+       |                              ^
+     66|     expect(completed.every(cue => cue.state === "stationary_candidate"…
+     67|     completed.forEach(noAuthority);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts > PhoneLabAdapter exact time-bin candidate input > keeps 20 and 50 Hz profiles distinct rather than changing source timing or thresholds
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts:78:29
+     76|         if (cue) { noAuthority(cue); if (cue.window_end) completed++; }
+     77|       }
+     78|       expect(completed > 0).toBe(sourceHz === profileHz);
+       |                             ^
+     79|       if (sourceHz !== profileHz) expect(candidate.estimate().state).t…
+     80|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts > PhoneLabAdapter exact time-bin candidate input > closes the exact native .3 second bin only when its real source representation reaches the edge
+AssertionError: expected { state: 'unknown', …(22) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "deviation_g": null,
+  "evidence_tier": "provisional-periodic-magnitude-not-locomotion-proof",
+  "first_used_source_provenance": null,
+  "floor": null,
+  "lag_bins": null,
+  "last_used_source_provenance": null,
+  "native_hardware_qualification": null,
+  "periodicity": null,
+  "physical_stationary_proof": null,
+  "position_m": null,
+  "profile_rate_hz": 20,
+  "protocol_id": "causal-time-bin-exact-source-v1",
+  "query_bin_end": null,
+  "query_kind": "reset",
+  "query_source_provenance": null,
+  "reason": "invalid_event",
+  "source_segment": 7,
+  "source_to_session_mapping": null,
+  "state": "unknown",
+  "walking_heading_rad": null,
+  "window_end": null,
+  "window_samples": 0,
+  "window_start": null,
+}
+
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts:86:78
+     84|     const phone = adapter(), candidate = new IndoorActivityTimeBinCand…
+     85|     for (let index = 0; index < 6; index++) candidate.accept(phone.acc…
+     86|     expect(candidate.accept(phone.accept(input(6), 6).activityTimeBinI…
+       |                                                                              ^
+     87|     expect(candidate.accept(phone.accept(input(7), 7).activityTimeBinI…
+     88|       numerator: "3", denominator: "10", unit: "source-seconds" });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts > PhoneLabAdapter exact time-bin candidate input > returns explicit null on missing, failed, rollback, unit-conflict and platform-conflict acceleration
+AssertionError: expected undefined to be null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts:96:61
+     94|     for (const raw of [missing, event(null), event(NaN), event(-1),
+     95|       { ...event(), data: null }, { ...event(), elapsedMs: NaN }]) {
+     96|       expect(adapter().accept(raw, 0).activityTimeBinInput).toBeNull();
+       |                                                             ^
+     97|     }
+     98|     expect(adapter({ device: { os: "ios", units: { acceleration: "m/s2…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts > PhoneLabAdapter exact time-bin candidate input > keeps every unrelated/error return explicit without treating other sensors or labels as acceleration
+AssertionError: expected undefined to be null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts:112:43
+    110|       ["location-permission", { status: "granted" }], ["camera-status"…
+    111|       const result = adapter().accept({ type, data, elapsedMs: 1 }, 0);
+    112|       expect(result.activityTimeBinInput).toBeNull();
+       |                                           ^
+    113|       expect(result.trackingEvents.some(value => value.kind === "provi…
+    114|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts > PhoneLabAdapter exact time-bin candidate input > does not alias mutable raw vectors, legacy activity vectors or returned source clock objects
+TypeError: Cannot read properties of undefined (reading 'acceleration_g')
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts:122:18
+    120|     raw.data.x = 99; (result.activityInput!.acceleration_g as [number,…
+    121|     result.observations[0].clock.value = 99;
+    122|     expect(exact.acceleration_g).toEqual([.1, -.2, 1]);
+       |                  ^
+    123|     expect((exact.source_time as { value: number }).value).toBe(.3);
+    124|     (exact.acceleration_g as number[])[2] = 99;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts > PhoneLabAdapter exact time-bin candidate input > does not give a periodic or low-variation cue movement, floor or tracking-loss authority
+AssertionError: expected 'unknown' to be 'stationary_candidate' // Object.is equality
+
+Expected: "stationary_candidate"
+Received: "unknown"
+
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts:151:24
+    149|       cue = candidate.accept(result.activityTimeBinInput) ?? cue;
+    150|     }
+    151|     expect(cue!.state).toBe("stationary_candidate"); noAuthority(cue!);
+       |                        ^
+    152|     const snapshot = engine.snapshot(10_000);
+    153|     expect(snapshot.localPose).toBeNull(); expect(snapshot.physicalFlo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts > PhoneLabAdapter exact time-bin candidate input > preserves a mixed-sensor candidate across gyro callbacks and withdraws it on acceleration failure
+AssertionError: expected undefined to be null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ packages/shared/src/indoor/phone-lab-activity-time-bin.test.ts:176:75
+    174|       const gyro = mixed.accept({ type: "gyroscope", elapsedMs: index …
+    175|         data: { x: 0, y: 0, z: .5, timestamp: 1000 + index / 20 } }, i…
+    176|       expect(gyro.accepted).toBe(true); expect(gyro.activityTimeBinInp…
+       |                                                                           ^
+    177|       expect(consume(b, gyro)).toBeNull(); expect(b.estimate()).toEqua…
+    178|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
