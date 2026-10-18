@@ -1,0 +1,318 @@
+{
+  "schema": "walkthu-browser-availability-bounded-metadata-audit/v1",
+  "sourceWebTree": "d03dd32517af6347404e4110d12aeadf1ef39c2b",
+  "browserPlanSha256": "6cce0c91d06a9ef1cc16333da229f51a18bbf5946d7a0ec4e371a91af1562f1e",
+  "sealedInputSha256ProvidedByBrowserOwner": [
+    "d50ff03bff49ac91cbdf3884a8ab5384f5e50c050851f6d0d2a7306ef4486c4b",
+    "60109bc7eaa2e0c71a3914a25575481a12974bb0f9dafb5dfdf19f5dd14c8ba1"
+  ],
+  "actualAuditRehashedInputs": false,
+  "memoryAddressSpaceCapBytes": 58720256,
+  "outputsContain": "Aggregate counts/durations only; no original clocks, pixels, feature IDs, coordinates, poses or tickets",
+  "evidenceLimits": [
+    "Source-status callbacks, raw frontend inputReason/quality and feature IDs were not logged, so precise retirement/track support cannot be reconstructed.",
+    "Receipt gaps between worker requests can include skipped raw callbacks; consecutive same-context callback gaps are separately counted.",
+    "Consecutive-gap veto classification is a source-derived condition, not a directly recorded frontend reason.",
+    "Frozen inputs are identified by the browser owner sealed hashes; this source-only audit did not rerun image/geometry or rehash input bodies."
+  ],
+  "cases": [
+    {
+      "file": "existing-real-viewer-camera-worker.json",
+      "bytes": 872669,
+      "rows": 168,
+      "frames": 74,
+      "directions": {
+        "authored-camera-open": 3,
+        "request": 80,
+        "response": 80,
+        "terminate": 4,
+        "authored-source-ended": 1
+      },
+      "states": {
+        "unknown": 35,
+        "seeded": 28,
+        "observed": 11
+      },
+      "below24": 63,
+      "empty": 63,
+      "reasons": {
+        "waiting-for-browser-feature-read": 3,
+        "browser-physical-level-command": 3,
+        "waiting-for-current-features": 13,
+        "waiting-for-common-chronological-anchor": 3,
+        "rotation-explains-motion": 6,
+        "homography-dominant": 1,
+        "owned-seed-awaiting-new-current-PnP": 1,
+        "pnp-insufficient-map-matches": 50
+      },
+      "maxStats": {
+        "callbacks": 98,
+        "deliveredFrames": 98,
+        "droppedBackpressure": 0,
+        "duplicateFrames": 0,
+        "invalidFrames": 0,
+        "sourceRollbacks": 0,
+        "epochChanges": 8,
+        "sourceLosses": 8,
+        "consumerFailures": 0
+      },
+      "workers": {
+        "1": {
+          "frames": 68,
+          "phases": {
+            "waiting": 17,
+            "provisional-seed": 1,
+            "lost": 50
+          },
+          "maxPnPCalls": 1,
+          "maxAcceptedRequests": 19,
+          "firstSeedFeatureCount": 77,
+          "firstLossFeatureCount": 0,
+          "firstLossFeatureState": "seeded"
+        },
+        "4": {
+          "frames": 3,
+          "phases": {
+            "waiting": 3
+          },
+          "maxPnPCalls": 0,
+          "maxAcceptedRequests": 3,
+          "firstSeedFeatureCount": null,
+          "firstLossFeatureCount": null,
+          "firstLossFeatureState": null
+        },
+        "5": {
+          "frames": 3,
+          "phases": {
+            "waiting": 3
+          },
+          "maxPnPCalls": 0,
+          "maxAcceptedRequests": 3,
+          "firstSeedFeatureCount": null,
+          "firstLossFeatureCount": null,
+          "firstLossFeatureState": null
+        }
+      },
+      "receiptGapMs": {
+        "n": 71,
+        "min": 31.5,
+        "median": 114.6000000005588,
+        "p95": 501.79999999981374,
+        "max": 785.5
+      },
+      "receiptGapGt250": 16,
+      "responseReceiptAgeMs": {
+        "n": 74,
+        "min": 10.299999999813735,
+        "median": 45.950000000186265,
+        "p95": 226.09999999962747,
+        "max": 515.0999999996275
+      },
+      "responseAgeGt1000": 0,
+      "drawMs": {
+        "n": 197,
+        "min": 0.39999999944120646,
+        "median": 1,
+        "p95": 10.5,
+        "max": 25
+      },
+      "consecutiveSameContextGapGt250": 14,
+      "firstLossDetails": {
+        "1": {
+          "sourceCallbacksSkippedAfterSeed": 4,
+          "seedToLossReceiptMs": 530.7999999998137,
+          "seedResponseAgeMs": 515.0999999996275,
+          "seedReceiptToPostMs": 23.799999999813735,
+          "seedPostToResponseMs": 491.29999999981374,
+          "lossFeatureState": "seeded",
+          "lossObservationCount": 0,
+          "lossResponseAgeMs": 45.40000000037253
+        }
+      },
+      "observedCountMin": 77,
+      "receiptToPostMsByFeatureState": {
+        "unknown": {
+          "n": 35,
+          "min": 3.2000000001862645,
+          "median": 8.699999999254942,
+          "p95": 32.0,
+          "max": 34.19999999925494
+        },
+        "seeded": {
+          "n": 28,
+          "min": 15.099999999627471,
+          "median": 30.149999999906868,
+          "p95": 77.40000000037253,
+          "max": 105.70000000018626
+        },
+        "observed": {
+          "n": 11,
+          "min": 23.799999999813735,
+          "median": 37.0,
+          "p95": 219.5,
+          "max": 219.5
+        }
+      },
+      "workerPostToResponseMs": {
+        "n": 74,
+        "min": 1.5,
+        "median": 22.049999999813735,
+        "p95": 161.19999999925494,
+        "max": 491.29999999981374
+      }
+    },
+    {
+      "file": "authored-lifecycle-real-viewer-camera-worker.json",
+      "bytes": 2306493,
+      "rows": 429,
+      "frames": 197,
+      "directions": {
+        "authored-camera-open": 5,
+        "request": 209,
+        "response": 208,
+        "terminate": 6,
+        "authored-source-ended": 1
+      },
+      "states": {
+        "unknown": 102,
+        "seeded": 85,
+        "observed": 10
+      },
+      "below24": 187,
+      "empty": 187,
+      "reasons": {
+        "waiting-for-browser-feature-read": 5,
+        "browser-physical-level-command": 6,
+        "waiting-for-current-features": 186,
+        "waiting-for-common-chronological-anchor": 4,
+        "rotation-explains-motion": 5,
+        "homography-dominant": 1,
+        "browser-registration-reset": 1
+      },
+      "maxStats": {
+        "callbacks": 210,
+        "deliveredFrames": 210,
+        "droppedBackpressure": 0,
+        "duplicateFrames": 0,
+        "invalidFrames": 0,
+        "sourceRollbacks": 0,
+        "epochChanges": 8,
+        "sourceLosses": 8,
+        "consumerFailures": 0
+      },
+      "workers": {
+        "1": {
+          "frames": 185,
+          "phases": {
+            "waiting": 185
+          },
+          "maxPnPCalls": 0,
+          "maxAcceptedRequests": 185,
+          "firstSeedFeatureCount": null,
+          "firstLossFeatureCount": null,
+          "firstLossFeatureState": null
+        },
+        "4": {
+          "frames": 2,
+          "phases": {
+            "waiting": 2
+          },
+          "maxPnPCalls": 0,
+          "maxAcceptedRequests": 2,
+          "firstSeedFeatureCount": null,
+          "firstLossFeatureCount": null,
+          "firstLossFeatureState": null
+        },
+        "5": {
+          "frames": 4,
+          "phases": {
+            "waiting": 4
+          },
+          "maxPnPCalls": 0,
+          "maxAcceptedRequests": 4,
+          "firstSeedFeatureCount": null,
+          "firstLossFeatureCount": null,
+          "firstLossFeatureState": null
+        },
+        "6": {
+          "frames": 3,
+          "phases": {
+            "waiting": 3
+          },
+          "maxPnPCalls": 0,
+          "maxAcceptedRequests": 3,
+          "firstSeedFeatureCount": null,
+          "firstLossFeatureCount": null,
+          "firstLossFeatureState": null
+        },
+        "7": {
+          "frames": 2,
+          "phases": {
+            "waiting": 2
+          },
+          "maxPnPCalls": 0,
+          "maxAcceptedRequests": 2,
+          "firstSeedFeatureCount": null,
+          "firstLossFeatureCount": null,
+          "firstLossFeatureState": null
+        }
+      },
+      "receiptGapMs": {
+        "n": 192,
+        "min": 27.90000000037253,
+        "median": 124.70000000018626,
+        "p95": 529.2999999998137,
+        "max": 890.2000000001863
+      },
+      "receiptGapGt250": 29,
+      "responseReceiptAgeMs": {
+        "n": 196,
+        "min": 8.0,
+        "median": 47.700000000186265,
+        "p95": 206.3999999994412,
+        "max": 653.4000000003725
+      },
+      "responseAgeGt1000": 0,
+      "drawMs": {
+        "n": 428,
+        "min": 0.2999999998137355,
+        "median": 1.2000000001862645,
+        "p95": 14.299999999813735,
+        "max": 54.09999999962747
+      },
+      "consecutiveSameContextGapGt250": 28,
+      "firstLossDetails": {},
+      "observedCountMin": 79,
+      "receiptToPostMsByFeatureState": {
+        "unknown": {
+          "n": 102,
+          "min": 5.099999999627471,
+          "median": 13.950000000186265,
+          "p95": 46.200000000186265,
+          "max": 78.40000000037253
+        },
+        "seeded": {
+          "n": 85,
+          "min": 15.400000000372529,
+          "median": 33.90000000037253,
+          "p95": 128.5,
+          "max": 188.79999999981374
+        },
+        "observed": {
+          "n": 10,
+          "min": 46.59999999962747,
+          "median": 64.14999999990687,
+          "p95": 437.8999999994412,
+          "max": 437.8999999994412
+        }
+      },
+      "workerPostToResponseMs": {
+        "n": 196,
+        "min": 1.099999999627471,
+        "median": 17.149999999441206,
+        "p95": 155.19999999925494,
+        "max": 640.8000000007451
+      }
+    }
+  ]
+}

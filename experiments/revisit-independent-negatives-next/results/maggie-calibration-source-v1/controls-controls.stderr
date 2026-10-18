@@ -1,0 +1,8 @@
+test_bad_count_nonfinite_encoding_and_delimiters_stay_unknown (test_uav_maggie_calibration.CalibrationSchemaControls.test_bad_count_nonfinite_encoding_and_delimiters_stay_unknown) ... ok
+test_default_identity_is_preserved_without_promotion (test_uav_maggie_calibration.CalibrationSchemaControls.test_default_identity_is_preserved_without_promotion) ... ok
+test_finite_nondefault_is_not_applicability (test_uav_maggie_calibration.CalibrationSchemaControls.test_finite_nondefault_is_not_applicability) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK

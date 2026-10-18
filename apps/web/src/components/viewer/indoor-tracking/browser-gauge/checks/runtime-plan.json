@@ -19,8 +19,8 @@
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/capture-contract.test.ts",
       "absolute": true,
-      "sha256": "d01707f5f1faf769c0620d43b3809ec5ccbab4fc73eb1bdc539566f68692a0ca",
-      "bytes": 4741
+      "sha256": "157fa62086d366517955c6c32d162a5b432fcce793aa032f7f6df5fc3f1996d0",
+      "bytes": 7589
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/runtime-check.py",
@@ -283,14 +283,14 @@
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
       "absolute": true,
-      "sha256": "faa02371a034af2aa4899aa36524c9071ce5eed3939b11fff007ade471ce5006",
-      "bytes": 10075
+      "sha256": "cb7be0b7f1b7ad16c412d47efe29d1852309542ea5ed0d3ca275c0277536dd54",
+      "bytes": 13147
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs",
       "absolute": true,
-      "sha256": "2d554849cd5e9120d401db0e43d326dc310805b751ff311bbdf511239850809f",
-      "bytes": 11423
+      "sha256": "9757e8309325821086c4a454f3950ecbde3d4dd394ba08832ba14ca0ab78dcef",
+      "bytes": 13445
     },
     {
       "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/types.ts",
@@ -318,5 +318,6 @@
     }
   ],
   "memoryFloorBytes": 1073741824,
-  "controlCount": 9
+  "controlCount": 10,
+  "applicationSourceCommit": "2c5fe6549db223fe05f81859a54c08a5b770f2b4"
 }

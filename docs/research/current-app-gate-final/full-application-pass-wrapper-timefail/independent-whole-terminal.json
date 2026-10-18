@@ -1,0 +1,32 @@
+{
+  "schema": "walkthu-independent-full-gate-terminal/v1",
+  "actualToolExit": 1,
+  "wholeBashSeconds": 1577.24,
+  "observedUnixSeconds": 1792281556.8595798,
+  "ownerEpochsAbsent": true,
+  "ownerGroupsAbsent": true,
+  "chain": [
+    {
+      "pid": 40370,
+      "startTicks": "666621",
+      "ppid": 40369,
+      "pgid": 40369,
+      "comm": "python"
+    },
+    {
+      "pid": 40369,
+      "startTicks": "666620",
+      "ppid": 40366,
+      "pgid": 40369,
+      "comm": "timeout"
+    },
+    {
+      "pid": 40366,
+      "startTicks": "666617",
+      "ppid": 462,
+      "pgid": 40366,
+      "comm": "bash"
+    }
+  ],
+  "scope": "Independent post-terminal proc observation of the previously captured Python/timeout/Bash epochs/groups only; no global process proof."
+}

@@ -83,5 +83,20 @@ partial source hash/receipt are preserved, whole-member CRC/hash remains unknown
 New exact BBG source adapter preserves epoch-us receipt time, wrapped-clock text,
 NTP-offset text, tracking failures and exposure/unit/error unknowns; ten final
 authored controls PASS/Bash0.62s (`results/empirical-controls-v4`). No actual rows,
-Maggie member or calibration values were analyzed. Next separately admitted task is
-Maggie header/calibration provenance after the full-app gate; no automatic NTP shift.
+Maggie member or calibration values were analyzed by those earlier controls.
+The later separate Maggie-header/tiny-calibration task now PASS/tool0/Bash4.62s,
+three schema controls PASS/Bash0.70s, all guards/epochs/groups/OOM clean. Actual
+Maggie124 fields include raw/logged-calibrated RM3100 and source ns. Only one16KiB
+partial prefix/64KiB expansion was read; complete109B calibration passes CRC/finite
+schema but applicability remains unknown/applied=False. No actual sensor row,
+calibration transform or source matcher was run. Safe proof
+`results/maggie-calibration-source-v1/proof.json`; next independently admitted
+task was the retained-prefix first32-body-position compatibility audit. That single
+separately admitted audit now PASS/tool0/Bash0.75s after four authored controls:
+32 fixed positions available/compared, all96 scalar axes within the predeclared
+serialization envelopes, unavailable0. Nine pins held, groups/epochs absent/OOM0;
+safe result `609d654381d8cc5fb0a5acc8e802c73c48ccbb5f440dc98ad4befa1d595b3909`.
+This establishes only necessary first32-position logger compatibility, not whole
+recording/physical accuracy/parameter independence/historical floating-build truth.
+No network, extra body acquisition, pose, matcher or calibration promotion ran.
+The next empirical replay requires a new separately frozen protocol/source plan.

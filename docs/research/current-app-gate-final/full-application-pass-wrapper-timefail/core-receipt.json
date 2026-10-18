@@ -1,0 +1,111 @@
+{
+  "schema": "walkthu-application-gate-v1",
+  "label": "isolated-shm-full-current",
+  "stage": "full",
+  "full_verification": true,
+  "cpu_affinity": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "attempt": "c80f2a7e-b4fa-4fce-bb37-42743943ada7",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "environment_override": {
+    "VITEST_MAX_WORKERS": "1"
+  },
+  "supervisor_sha256": "b3b463410f37ec1a1c1b37a26e51992f9d2a1ddb20609dc46b214c16e254ee21",
+  "node_tool": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "version": "v22.23.3",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "state": "finished",
+  "passed": true,
+  "failure": null,
+  "source_commit": "b8fc9a7dedd9f487f62b8964e0ecba7fa74d233c",
+  "source_trees": {
+    "apps": "96e6121643428d9d01c04eabc7de7bd7de686c13",
+    "packages": "434edfdbc7892c9e595b12c8c5f03d9a28c1a791",
+    "scripts": "3cbfbe8f10c6194072270b9323cd2e6a742d662b",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "a731be588b0a64a5f0eeddc829f82d13167551c2",
+    "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+    "experiments/visual-features": "13ba11f175b811e23aec70efb5c0b6647feb7ba0",
+    "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+    "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+    "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+    "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d",
+    "experiments/native-auxiliary-adapter": "5569c97719fcf379ee2cea0ed4ea3452e3ed951a",
+    "experiments/basalt-generic-context": "58567f3a6f7e7e15a2fa3469272fe98fcb0f21c6",
+    "experiments/basalt-generic-native-worker": "7504e0fcf49504da8009d9179b22bdbab2470b3e",
+    "experiments/basalt-native-quality": "4ca45832699401bd87f28a7a5208e38b3ffd5973"
+  },
+  "post_source_trees": {
+    "apps": "96e6121643428d9d01c04eabc7de7bd7de686c13",
+    "packages": "434edfdbc7892c9e595b12c8c5f03d9a28c1a791",
+    "scripts": "3cbfbe8f10c6194072270b9323cd2e6a742d662b",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "a731be588b0a64a5f0eeddc829f82d13167551c2",
+    "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+    "experiments/visual-features": "13ba11f175b811e23aec70efb5c0b6647feb7ba0",
+    "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+    "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+    "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+    "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d",
+    "experiments/native-auxiliary-adapter": "5569c97719fcf379ee2cea0ed4ea3452e3ed951a",
+    "experiments/basalt-generic-context": "58567f3a6f7e7e15a2fa3469272fe98fcb0f21c6",
+    "experiments/basalt-generic-native-worker": "7504e0fcf49504da8009d9179b22bdbab2470b3e",
+    "experiments/basalt-native-quality": "4ca45832699401bd87f28a7a5208e38b3ffd5973"
+  },
+  "source_trees_unchanged": true,
+  "execution_cap_s": 3600,
+  "total_planned_phase_cap_s": 3680,
+  "preflight_cap_s": 30,
+  "postcheck_cap_s": 30,
+  "cleanup_cap_s": 20,
+  "process_group_id": 40503,
+  "command_started": true,
+  "elapsed_s": 1508.829009645,
+  "execution_elapsed_s": 1507.6575487540003,
+  "preflight_elapsed_s": 0.802874865999911,
+  "postcheck_elapsed_s": 0.24378254899966123,
+  "phase_within_caps": {
+    "preflight": true,
+    "execution": true,
+    "cleanup": true,
+    "postcheck": true
+  },
+  "phase_cap_failures": [],
+  "exit_code": 0,
+  "timed_out": false,
+  "interrupt_signals": [],
+  "linux_child_subreaper": true,
+  "cleanup_errors": [],
+  "original_members_after_exit": [
+    {
+      "pid": 46115,
+      "state": "Z",
+      "ppid": 40397,
+      "pgid": 40503,
+      "start_ticks": 807483
+    }
+  ],
+  "original_members_observation": "command return or interruption, before owned cleanup",
+  "original_live_members_after_exit": 0,
+  "remaining_before_final_kill": [],
+  "remaining_after_cleanup": [],
+  "cleanup_elapsed_s": 0.12386309799967421,
+  "cleanup_complete": true,
+  "log_sha256": "154ca580d219315b49753ef97b0f160ef4b9ad9d9a341053d6032da9b8d6d8b3",
+  "evidence_limits": [
+    "Installed cloud dependencies; no device/hardware walk or physical positioning qualification.",
+    "Source is the integrated app/packages and root dependency snapshot.",
+    "Bounded cleanup owns detached descendants; original residue is preserved separately from npm outcome.",
+    "SIGKILL/host loss can leave pending receipt; external cleanup remains required."
+  ]
+}

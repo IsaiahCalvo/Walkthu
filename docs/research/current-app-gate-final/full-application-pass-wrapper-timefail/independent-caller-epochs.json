@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-independent-full-gate-caller-epochs/v1",
+  "observedUnixSeconds": 1792279987.496091,
+  "observerPID": 40374,
+  "chain": [
+    {
+      "pid": 40370,
+      "startTicks": "666621",
+      "ppid": 40369,
+      "pgid": 40369,
+      "comm": "python"
+    },
+    {
+      "pid": 40369,
+      "startTicks": "666620",
+      "ppid": 40366,
+      "pgid": 40369,
+      "comm": "timeout"
+    },
+    {
+      "pid": 40366,
+      "startTicks": "666617",
+      "ppid": 462,
+      "pgid": 40366,
+      "comm": "bash"
+    }
+  ],
+  "scope": "Independent proc observation of Python owner, timeout and Bash; commandline/env values not saved. Post-terminal epoch/group absence must be checked separately."
+}

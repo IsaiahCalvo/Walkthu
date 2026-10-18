@@ -1,0 +1,89 @@
+{
+  "schema": "walkthu-isolated-full-gate/v1",
+  "release": true,
+  "root": "/dev/shm/walkthu-current-app-full-source-v1",
+  "app_base": "b8fc9a7dedd9f487f62b8964e0ecba7fa74d233c",
+  "source_head": "b8fc9a7dedd9f487f62b8964e0ecba7fa74d233c",
+  "trees": {
+    "apps": "96e6121643428d9d01c04eabc7de7bd7de686c13",
+    "packages": "434edfdbc7892c9e595b12c8c5f03d9a28c1a791",
+    "scripts": "3cbfbe8f10c6194072270b9323cd2e6a742d662b",
+    "experiments": "30eb9fcf2165c5b0715d76ceda122fe61b402f08",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "a731be588b0a64a5f0eeddc829f82d13167551c2"
+  },
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "workers": 1,
+  "node_options": "--max-old-space-size=2048",
+  "own_future_bytes": 3221225472,
+  "other_future_bytes": 134217728,
+  "tmp_admission_bytes": 536870912,
+  "output_admission_bytes": 1073741824,
+  "output_filesystem": "/dev/shm",
+  "actual_copy_phase_bounds": {
+    "copyOnlyForecast": {
+      "sourcePageRoundedBytes": 419762176,
+      "dependencyPageRoundedBytes": 1721671680,
+      "manifestMetadataBytes": 134217728,
+      "pythonRssBytes": 536870912,
+      "temporaryBuffersAndGitBytes": 67108864
+    },
+    "copyOnlyFutureBytes": 2879631360,
+    "afterCopyRuntimeFutureBytes": 3221225472,
+    "otherFutureBytes": 134217728,
+    "insideMarginBytes": 1073741824
+  },
+  "inside_margin_bytes": 1073741824,
+  "whole_cap_s": 3740,
+  "execution_cap_s": 3600,
+  "output": "/dev/shm/walkthu-full-gate-actual-b2a387e1-cd21-49e4-ad31-95261d6cd572",
+  "label": "isolated-shm-full-current",
+  "source_manifest": {
+    "path": "/dev/shm/walkthu-current-app-full-plan-v1/source-files.json",
+    "sha256": "fe6c02fb72e0ff173682a1f20ff12106f3592a7f3d170926d541c0b6f300bf5c"
+  },
+  "dependencies": {
+    "path": "/dev/shm/walkthu-current-app-full-prep-v1/dependencies.json",
+    "sha256": "d8d1ce9d6d6dfc77e69349d99870985c05673e5b97ad52a78cb4105c5d8aa0ad"
+  },
+  "tools": {
+    "runner": {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/run-full.py",
+      "sha256": "e21f681ea6dcbcc29392e0cf03eef476561f1e0ed3a6a1302d9a69bf68ee07f7"
+    },
+    "freezer": {
+      "path": "/tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/freeze-full.py",
+      "sha256": "f46bcd4975e1e0fec311ad94cf8921afaaa247b16c51ce1b181dc70266178ef1"
+    },
+    "python": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "node": {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+    },
+    "npm": {
+      "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/npm",
+      "sha256": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7"
+    },
+    "supervisor": {
+      "path": "/dev/shm/walkthu-current-app-full-source-v1/scripts/check-application-gate.py",
+      "sha256": "b3b463410f37ec1a1c1b37a26e51992f9d2a1ddb20609dc46b214c16e254ee21"
+    }
+  },
+  "installed_copy_receipt": {
+    "path": "/dev/shm/walkthu-current-app-full-prep-v1/receipt.json",
+    "sha256": "297e51a35f0da0273d1261e9b7faa1dfff5834dce2bac2cba363ef3e49645669"
+  },
+  "materialization_source_manifest": {
+    "path": "/dev/shm/walkthu-current-app-full-prep-v1/source-materialization.json",
+    "sha256": "f3f509433f1db67dfd343d5205b8089fbb1423ac165a7df7790515ceca5400e6"
+  },
+  "scope": "EVERY tracked checkout body, including apps/packages/scripts/experiments/supabase migrations/root configs and iPhone package scope. All independently copied regular dependency original/target bodies and owned aliases. Existing executable /dev/shm; unchanged default Next output/config. No original generated output writes.",
+  "network": "Inherited proxy/CA/auth guards retained; free official production font downloads permitted. No dependency installs, telemetry, customer uploads or fabricated fonts."
+}

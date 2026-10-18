@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases
+ok 1 - isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases
+  ---
+  duration_ms: 31.596128
+  type: 'test'
+  ...
+# Subtest: browser source cannot use Go protocol, Expo receipt or a mismatched independently held model
+ok 2 - browser source cannot use Go protocol, Expo receipt or a mismatched independently held model
+  ---
+  duration_ms: 17.793097
+  type: 'test'
+  ...
+# Subtest: real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets
+ok 3 - real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets
+  ---
+  duration_ms: 1455.939023
+  type: 'test'
+  ...
+# Subtest: three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses
+ok 4 - three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses
+  ---
+  duration_ms: 809.719894
+  type: 'test'
+  ...
+# Subtest: original source read ordinals and exact skipped counts survive dropped worker deliveries
+ok 5 - original source read ordinals and exact skipped counts survive dropped worker deliveries
+  ---
+  duration_ms: 8.23172
+  type: 'test'
+  ...
+# Subtest: an annotation on another page cannot silently reuse an old current ticket or register a different page
+ok 6 - an annotation on another page cannot silently reuse an old current ticket or register a different page
+  ---
+  duration_ms: 450.870852
+  type: 'test'
+  ...
+# Subtest: measurement absence withdraws current confirmation without attaching a future seed to an earlier I-am-here
+ok 7 - measurement absence withdraws current confirmation without attaching a future seed to an earlier I-am-here
+  ---
+  duration_ms: 367.335926
+  type: 'test'
+  ...
+# Subtest: foreign feature stream, frame grid, raw buffer and owner are rejected before new authority
+ok 8 - foreign feature stream, frame grid, raw buffer and owner are rejected before new authority
+  ---
+  duration_ms: 6.257547
+  type: 'test'
+  ...
+# Subtest: Worker distribution notice installation retains every complete source license verbatim
+ok 9 - Worker distribution notice installation retains every complete source license verbatim
+  ---
+  duration_ms: 5.021171
+  type: 'test'
+  ...
+# Subtest: bounded diagnostics distinguish an observed cohort with insufficient map support from sticky terminal replies
+ok 10 - bounded diagnostics distinguish an observed cohort with insufficient map support from sticky terminal replies
+  ---
+  duration_ms: 153.845939
+  type: 'test'
+  ...
+# Subtest: unchanged direct canonical owner still loses on an empty post-seed measurement, preserving the original baseline
+ok 11 - unchanged direct canonical owner still loses on an empty post-seed measurement, preserving the original baseline
+  ---
+  duration_ms: 210.166692
+  type: 'test'
+  ...
+# Subtest: post-seed absence validates every ingress while numerical delivery keeps original source ordinals and exact skipped reads
+ok 12 - post-seed absence validates every ingress while numerical delivery keeps original source ordinals and exact skipped reads
+  ---
+  duration_ms: 139.003856
+  type: 'test'
+  ...
+# Subtest: post-seed absence retires IDs at ingress so their later reuse withdraws before numerical admission
+ok 13 - post-seed absence retires IDs at ingress so their later reuse withdraws before numerical admission
+  ---
+  duration_ms: 107.027465
+  type: 'test'
+  ...
+# Subtest: empty absence still enforces original source-clock monotonicity before any solver skip
+ok 14 - empty absence still enforces original source-clock monotonicity before any solver skip
+  ---
+  duration_ms: 117.157448
+  type: 'test'
+  ...
+# Subtest: pre-seed empty inputs still reach original bootstrap counters and unchanged 4096-frame source budget
+ok 15 - pre-seed empty inputs still reach original bootstrap counters and unchanged 4096-frame source budget
+  ---
+  duration_ms: 1874.387807
+  type: 'test'
+  ...
+# Subtest: a current private ticket becomes unavailable immediately on absence and cannot attach to a later source
+ok 16 - a current private ticket becomes unavailable immediately on absence and cannot attach to a later source
+  ---
+  duration_ms: 239.025192
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6766.623246

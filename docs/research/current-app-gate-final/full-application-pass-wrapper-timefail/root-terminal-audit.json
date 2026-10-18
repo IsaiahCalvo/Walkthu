@@ -1,0 +1,25 @@
+{
+  "schema": "walkthu-root-terminal-classification/v1",
+  "checkedAtUtc": "2026-10-18 00:04 UTC",
+  "outerReceiptSha256": "5081b12aef52076b13406dc630c6815b7c3b153b7fee265035380ef6fd061119",
+  "coreReceiptSha256": "09684853d10a4800061049828ff6284693a9a7b7bf7c219a5da58bf8e6aefbb3",
+  "independentWholeTerminalSha256": "8b37693f61495e3b6635871fb16f30469496cce5eb76599ecee51362c4651d3e",
+  "actualApplicationCommand": "npm run verify:lint",
+  "actualApplicationStatus": "passed",
+  "originalWholeWrapperStatus": "failed",
+  "originalFailure": "postcheck: AssertionError('outer postcheck30s')",
+  "postcheckSeconds": 51.201618115999736,
+  "originalSourceBodyGuardsCompletedHeld": true,
+  "rootFreshKnownEpochCount": 339,
+  "rootFreshKnownGroupCount": 4,
+  "rootFreshMatchingEpochsPresent": 0,
+  "rootFreshMatchingGroupMembersPresent": 0,
+  "sourceMainHead": "b8fc9a7dedd9f487f62b8964e0ecba7fa74d233c",
+  "sourceMainTree": "24da5c38216325cce57eabc0c95e41fb09117284",
+  "limits": [
+    "Root independently verified exact published local receipt bytes and terminal classification plus current known process epochs/groups.",
+    "This read did not rehash installed/source bodies; original completed body-guard evidence is preserved in the failed wrapper.",
+    "A future independent body audit or disposal is separate and not yet executed.",
+    "No application accuracy, phone performance or original whole-wrapper PASS is inferred."
+  ]
+}

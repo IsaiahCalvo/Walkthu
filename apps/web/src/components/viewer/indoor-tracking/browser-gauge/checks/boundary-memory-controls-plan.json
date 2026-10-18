@@ -1,0 +1,35 @@
+{
+  "status": "FROZEN-UNRUN",
+  "expectedTests": 7,
+  "pins": [
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/memory_accounting.py",
+      "absolute": true,
+      "sha256": "4cedbd8d7e414f24b3c4a530c39d0f23d19edd3ee5af87e762169af878666e7d",
+      "bytes": 3087
+    },
+    {
+      "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/memory_accounting.test.py",
+      "absolute": true,
+      "sha256": "72b7a7fe366190653cd12a72609599a20a0e255d1eef62f04151d8043f20e8f7",
+      "bytes": 2569
+    },
+    {
+      "path": "/usr/bin/python3.13",
+      "absolute": true,
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "bytes": 6832784
+    }
+  ],
+  "command": [
+    "/usr/bin/python3",
+    "-S",
+    "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/memory_accounting.test.py"
+  ],
+  "ownRssBytes": 33554432,
+  "wholeSeconds": 10,
+  "cpu": [
+    1
+  ],
+  "realDataRead": false
+}

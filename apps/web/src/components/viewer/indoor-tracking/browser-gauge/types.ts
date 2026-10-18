@@ -5,6 +5,7 @@ import type { CameraObservationSource } from "../camera-observations";
 export type BrowserGaugeOwner = Readonly<{ ownerId: string; walkthroughId: string; sessionId: string; ownerEpoch: string }>;
 export type BrowserGaugeSourceReference = Readonly<{
   epoch: string; imageFrameId: string; sourceReadOrdinal: number; callbackSequence: number;
+  /** Browser Worker ingress count; the private plan uses a separate numerical delivery domain. */
   requestSequence: number; receiptPerformanceMs: number;
 }>;
 export type BrowserGaugeState = Readonly<{

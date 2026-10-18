@@ -1,0 +1,43 @@
+{
+  "sourceOnly": true,
+  "testsRun": false,
+  "outerPid": 46869,
+  "outerStartTicks": 835823,
+  "peakCombinedRssBytes": 99794944,
+  "knownEpochs": [
+    {
+      "pid": 46870,
+      "startTicks": 835839
+    },
+    {
+      "pid": 46871,
+      "startTicks": 835862
+    },
+    {
+      "pid": 46872,
+      "startTicks": 835869
+    }
+  ],
+  "reason": null,
+  "exitCode": 0,
+  "elapsedSeconds": 5.788475848999951,
+  "knownEpochsRemaining": [],
+  "remainingGroup": [],
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "success": true
+}

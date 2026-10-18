@@ -1,0 +1,146 @@
+{
+  "schema": "walkthu-actual-browser-availability-source-plan/v1",
+  "status": "SOURCE_ONLY_UNEXECUTED_NOT_RUNTIME_GO",
+  "ownership": "Only this harness-v7 prefix in the existing isolated qualifier worktree; product files, older evidence, default-gate workspace and outputs untouched.",
+  "source_candidate": {
+    "diagnostic_commits": [
+      "b4bd176f",
+      "2c5fe654"
+    ],
+    "diagnostic_check_plan_commit": "46c8729f",
+    "candidate_checks": "UNRUN at interface handoff; final source may additionally correct owned-map empty-input handling. Exact final source/tree/hashes and passing owner controls required before freeze.",
+    "new_correctness_contract": "Separate validated ingress lineage admits delivered empty inputs; only post-owned-map absence skips a new PnP invocation while clearing current authority. Genuine observed-input solver loss and pre-seed/bootstrap budgets remain unchanged. Final safe fields must distinguish ingress from numerical consumption.",
+    "owned_map_empty_input_candidate": "361a41d4 (UNRUN)",
+    "sequence_domain_candidate": "ce123d66 (UNRUN16 numerical controls); explicit reply domains currentSource=browser-worker-ingress-reads/v1 and planFixedSource=browser-numerical-plan-deliveries/v1"
+  },
+  "historical_evidence": {
+    "v6": "Actual integration/lifecycle PASS, zero confirmable replies; no three-fix/projection qualification.",
+    "metadata_correction": "DuplicateFrames and droppedBackpressure maxima were0 in both traces. Existing case had only1 actual PnP invocation despite50 sticky lost replies. Repeated loss text is not repeated solves. Frontend inputReason was not recorded, so retire-cause attribution remains unproven.",
+    "scheduling": "Source-owner audit found same-context callback receipt gaps over250ms. Every observed reply stayed within existing1s parent receipt policy. These are receipt/scheduling observations, not acquisition or phone timing proof."
+  },
+  "cases": [
+    {
+      "name": "endpoint-held-control",
+      "route": "/dev/browser-gauge-actual-viewer",
+      "input": "Same60-tile640x480/12Hz scene and V6 baseline/endpoint-held motion; wait for the declared endpoint before arming. Retain first genuine3s negative window and raw negative result; do not assume a stationary pose must fail."
+    },
+    {
+      "name": "continuous-motion-real-viewer",
+      "route": "/dev/browser-gauge-actual-viewer",
+      "input": "Same scene. A fixed2s baseline followed by three6s translation segments stays commanded through picker opening, arming and all three confirmations; a final6s segment tests a later conditional projection.",
+      "fix_window": "Open actual picker after each declared stage has rendered for1500ms; arm the unchanged3s current-response window without awaiting the segment endpoint. No path restart or adaptive trajectory after a negative.",
+      "user_coordinates": "Only fixed authored scene/page formula evaluated at DOM dispatch time; no estimator pose, feature, ticket, response coordinate or ground-truth fit tunes the input. Raw authored positions, pixel/page coordinates and timing markers stay external.",
+      "projection": "Only after3 genuine accepted Worker-owned fixes, require a real conditional-projection reply from a later original source ordinal and an actual future-stage request, plus the actual visible viewer marker. Missing current confirmations remain numerical availability NEGATIVE."
+    }
+  ],
+  "telemetry": {
+    "raw_external": "Original untouched frame clocks/epoch/transform/callback ordinal, authored render/stage clock, response diagnostics, current-source reference and actual DOM-dispatch user coordinates. No image buffers/features/poses/tickets are injected. Existing raw source sidecars remain unmodified.",
+    "safe_git": "Only declared fixture formula, counts/ranges, hashes and availability outcomes; no coordinates, raw clock origins, IDs or per-frame feature arrays.",
+    "joins": "Response to request by genuine Worker index and request ID; phase label is authored state at parent request receipt, never an asserted acquisition phase. Receipt/ordinal gaps compare identical original source/worker/clock contexts only.",
+    "diagnostics": "safe-diagnostics/v1 candidate361a41d4: frontend inputState/inputReason/quality/retirement; ingress validated/read-domain/skipped-read counts; numerical delivered/delivery-domain/heldPhase/currentInputConsumed/PnP invocation delta/mapped support. Raw sequence and ordinal values stay external, never subtract counters across different request domains. Null/invalid metadata stays UNKNOWN.",
+    "interpretation": "Separate held response reason from this input's frontend reason, solver skip from observed-input failure, PnP invocation from valid pose, and diagnostics completeness from numerical availability.",
+    "sequence_domains": "Record top-level requestSequenceDomains unchanged in external replies; aggregate only domain-label counts. Never equate or subtract currentSource.requestSequence and planState.fixedSource sequence after skipped numerical inputs."
+  },
+  "future_checks_before_runtime": [
+    "Wait for default full gate and its heavy lease to finish; obtain fresh root resource admission.",
+    "Integrate only the source owner's final passing revision into a NEW isolated qualifier root; preserve all old sources/caches/artifacts and stable phone lab/QR.",
+    "Review final safe diagnostic and ingress-admission fields. Run meaningful aggregate controls for missing fields, context changes, sticky-loss0PnP versus consumed-loss1PnP, and no raw coordinate export under a separate approved small lease.",
+    "Add classification controls before runtime:3 captured fixes with degenerate/unknown registration cannot become accepted; late actual dispatch phase must expose requested-stage crossing; identical request IDs in different workers and negative attempts cannot borrow an earlier confirmation. Controls are planned only, not executed during full-gate hold.",
+    "Run source syntax checks only after a fresh check lease. Then freeze exact application/product tree, generated authored host, original/config-only cachefalse delta, all dependency body/stat/aliases, runtime/browser tool bodies and harness sources.",
+    "Run actual default Turbopack, actual camera frontend and genuine emitted Worker, retaining H6 license/unknown-authority/network/control/lifecycle/cleanup guards and original geometry/source/receipt policies.",
+    "Planned authored classification control:3 captured anchors plus missing/invalid registrationStatus and a nonnull generic reason must yield UNKNOWN, never hard rejection/acceptance. A present actual engine status unknown preserves reason with outcome not-accepted; explicit conditional-registration is the only accepted case. No control executed during hold."
+  ],
+  "proposed_runtime_envelope": {
+    "status": "PROPOSED_REQUIRES_FRESH_ROOT_GO",
+    "own_growth_bytes": 4294967296,
+    "cpu_affinity": [
+      2,
+      3,
+      4
+    ],
+    "cpu_interpretation": "Declared three-CPU scheduling experiment shared equally by both H7 variants. V6 one-core history is not a controlled CPU comparison. Do not claim timing/device/physics improvement from scheduling allocation.",
+    "whole_s": 420,
+    "phase_s": {
+      "work": 350,
+      "cleanup": 30,
+      "publication": 30,
+      "tail": 10
+    },
+    "worker_s": 345,
+    "readiness_cap_s": 120,
+    "browser_cap_s": 210,
+    "node_heap_MiB": {
+      "next": 1536,
+      "driver": 384
+    },
+    "output_caps_MiB": {
+      "next": 384,
+      "external": 128
+    },
+    "filesystem_MiB": {
+      "source_output_admission": 672,
+      "tmp_floor": 512,
+      "live_reserve": 128,
+      "protected_workspace_floor": 128
+    },
+    "global_ceiling_bytes": 16106127360,
+    "inside_margin_bytes": 1073741824,
+    "other_growth": "Fresh factual forecast required; do not silently reuse512MiB or lower own4GiB to fit.",
+    "admission": "Actual nonreclaimable +own4GiB +otherfuture +inside1GiB <15GiB. Live actual already includes own growth; add otherfuture and inside margin, with separate sampled owned RSS+output cap4GiB. Best-effort sample gaps recorded, no continuous hard-proof claim.",
+    "config": "Only documented isolated turbopackFileSystemCacheForDev:false, exact original/patched bytes and insertion pinned. Default production config/full gate separate.",
+    "output_races": "Only ENOENT within this owner's external/tmp/.org.chromium.Chromium.* may be ignored by output snapshots. Source/dependency/protected/other missing paths and unexpected symlinks still refuse.",
+    "proposed_layout": {
+      "status": "SOURCE_PLAN_ONLY; fresh exact paths/manifests/guards and root GO required after default gate terminal/input-disposal proof",
+      "source_and_dependencies": "Fresh TMP source with regular-file immutable dependency hardlinks from released existing TMP copy; all @walkthrough and .bin aliases resolved INSIDE the new project root. No outside-root node_modules symlink or widened Turbopack root. Same actual root containment already proven in V6; fresh complete body/stat/alias guards still required.",
+      "generated_next": "Normal new-root apps/web/.next on TMP, cap384MiB; no Next distDir or other product config change beyond the documented dev-cache flag.",
+      "external_and_preparation_metadata": "Fresh separate /dev/shm owner directory for Chrome temp/profile, Node compile cache, logs and128MiB runtime output; separate bounded preparation manifests there, preserving all old paths. Global anon+shmem+kernel includes both filesystems; this is disk-layout relief, not a lowered memory forecast.",
+      "post_preparation_admission_MiB": {
+        "TMP_required": 928,
+        "TMP_basis": "384Next +512protected TMP free floor +32margin; source/link metadata already measured/charged before admission",
+        "dev_shm_required": 288,
+        "dev_shm_basis": "128runtime output +128live reserve +32margin; already retained prep metadata included in measured baseline",
+        "workspace_required": 128
+      },
+      "preparation": "Future separate512MiB/CPU1/175work180timeout5kill lease for streaming hardlinks/manifests. Source-only current work does not consume that lease. Measure actual source checkout/directory/manifest bytes; no copied1.5GB dependency bodies and no silent assumption that old1.3GB TMP free suffices.",
+      "production_scope": "Default product/root config remains unchanged; only isolated environment/output layout is qualified, with exact device/inode/path provenance recorded.",
+      "source_scope": {
+        "strategy": "Documented sparse actual-browser qualification source; separate full default npm verification remains the default-gate lane, not claimed by this sparse proof.",
+        "candidate_prefixes": [
+          "apps/web",
+          "packages/shared",
+          "experiments/visual-features",
+          "experiments/ordinal-monocular-vo/vendor",
+          "experiments/native-auxiliary-adapter",
+          "apps/mobile/modules/walkthu-native-basalt/witness-v2",
+          "docs/research/browser-gauge-actual-viewer/harness-v7"
+        ],
+        "root_files": "Exact consumed root configs/manifests/Git attributes and AGENTS; generated authored route bytes pinned to fixture source.",
+        "closure_gate": "Audit all final product relative imports and package aliases before selecting prefixes; add the entire required transitive source closure if diagnostics/native contracts introduce more. No excluded consumed file or hidden external source may be silently borrowed.",
+        "forecast_before_creation": "After the full-gate lease, read only the final Git inventory and existing released dependency directory inventory. Sum page-rounded sparse source file sizes, directory allocation and hardlink-entry metadata from actual existing layout, Git/index overhead plus explicit margin. Manifests/logs go to the separately budgeted fresh dev_shm namespace. Read fresh statvfs and refuse BEFORE checkout/link creation unless forecast remaining TMP>=928MiB, dev_shm>=288MiB after prep bytes, workspace>=128MiB and global memory admits the full declared preparation/runtime forecasts. Record exact count/bytes/method/uncertainty; do not substitute the full-source419MB estimate or invent a smaller forecast to fit."
+      }
+    }
+  },
+  "current_source_only_budget": {
+    "working_set_max_MiB": 32,
+    "executed": "Source reads/writes only; no Node/browser/server/tests/hash sweep/download/checkout or dependency materialization.",
+    "runtime_results": "NONE",
+    "observed_edit_RSS_samples_KiB": [
+      7680,
+      7936,
+      7808,
+      8064,
+      7552,
+      7936,
+      8832
+    ],
+    "measurement_scope": "Per-command ru_maxrss samples, source editing only;32MiB address-space bound enforced on successful system-Python/Git commands, not a continuous whole-tool process-tree attestation."
+  },
+  "classification_review": {
+    "source_only": "Parent independent review corrections; no runtime or checks executed.",
+    "three_fixes": "threeFixesCaptured requires3 dispatched genuine confirmations with actual anchorCount1/2/3. It does not mean accepted registration.",
+    "registration": "registrationAccepted additionally requires the actual third reply status conditional-registration. Actual engine status unknown means not-accepted with its original reason, not hard rejection. Missing/invalid status remains UNKNOWN even if generic parent reason text exists; current engine exposes no explicit hard-rejection status. Projection is entered only on explicit accepted registration.",
+    "stage_windows": "Each continuous fix retains requestedStage, actual dispatch authoredUserFix.authoredPhase, match/unknown/no-dispatch/crossed-stage outcome. A crossing is preserved without trajectory restart or tuning; accepted registration must not be presented as proof that the requested stage windows were honored.",
+    "response_join": "Only confirm requests created after this picker attempt are eligible; replies join by both Worker index and request ID. A negative attempt cannot reuse a previous confirmation.",
+    "future_projection": "Still requires accepted registration and a later ordinal in the same original ingress epoch, with matching Worker/request future-stage record."
+  }
+}

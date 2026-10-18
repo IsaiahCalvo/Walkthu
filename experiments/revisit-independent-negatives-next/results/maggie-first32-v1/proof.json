@@ -1,0 +1,71 @@
+{
+  "status": "passed",
+  "scope": "four authored controls plus ONE fixed32BODY-position offline compatibility diagnostic; no network/matcher/pose/extra acquisition/calibration promotion",
+  "tool_exit": 0,
+  "bash_real_s": 0.75,
+  "supervisor_s": 0.6362877779993141,
+  "exact_command": "time -p timeout -k 1s 10s python -B experiments/revisit-independent-negatives-next/run_uav_source_controls.py experiments/revisit-independent-negatives-next/maggie-first32-outer-plan-v1.json 0b5509290bc8d5e6246a1afbaed4e1668cac8a375cea95bac833fca1158306a4 /tmp/revisit-maggie-first32-20261018-v1",
+  "outer_plan_sha256": "0b5509290bc8d5e6246a1afbaed4e1668cac8a375cea95bac833fca1158306a4",
+  "leaf_plan_sha256": "4e603c966e5ec52b1e77ba86893e7d27dbc7c22e6d448e18d4e2b4c587e507cb",
+  "receipt_sha256": "c5d4bf52ab9dc9983b21bdf35046a1ae1cff1ecb7359b8acd33a3b667c96dc5b",
+  "safe_result_sha256": "609d654381d8cc5fb0a5acc8e802c73c48ccbb5f440dc98ad4befa1d595b3909",
+  "actual_authored_controls": 4,
+  "fixed_body_positions": 32,
+  "available_positions": 32,
+  "compared_positions": 32,
+  "all_axes_inside_positions": 32,
+  "axes_inside_serialization_envelope": 96,
+  "unavailable_positions": 0,
+  "source_tool_input_pins": 9,
+  "pre_post_final_held": true,
+  "combined_peak_rss_bytes": 16908288,
+  "outer_post_return_epoch_checks": [
+    {
+      "entry": {
+        "pid": 47876,
+        "start": "894517",
+        "pgid": 47875,
+        "ppid": 47875,
+        "state": "R",
+        "rss": 10878976
+      },
+      "same_epoch_remaining": false
+    },
+    {
+      "entry": {
+        "pid": 47875,
+        "start": "894517",
+        "pgid": 47875,
+        "ppid": 47872,
+        "state": "S",
+        "rss": 655360
+      },
+      "same_epoch_remaining": false
+    },
+    {
+      "entry": {
+        "pid": 47872,
+        "start": "894509",
+        "pgid": 47872,
+        "ppid": 462,
+        "state": "S",
+        "rss": 1835008
+      },
+      "same_epoch_remaining": false
+    }
+  ],
+  "owned_groups_remaining": [],
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "evidence_limits": [
+    "Only first32 body positions; not whole-file compatibility",
+    "Necessary axis-wise real arithmetic/serialization compatibility, not joint feasibility or bitwise historical compiler proof",
+    "No physical magnetic accuracy/parameter-fitting independence/calibration promotion/FPR",
+    "Prefix source identity is partial compressed16KiB; complete109B calibration hash held, no new body acquisition",
+    "Raw source sensor/calibration values stay external",
+    "OS/stdlib/DSO dependency closure not attested"
+  ]
+}

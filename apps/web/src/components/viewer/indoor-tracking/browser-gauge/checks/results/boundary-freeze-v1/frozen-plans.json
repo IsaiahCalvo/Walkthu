@@ -1,0 +1,27 @@
+[
+  {
+    "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/boundary-runtime-plan.json",
+    "sha256": "f113982c383a7928e34e7e20de895d9393d67dcf3965a16af567fba1ad7d3fff",
+    "pins": 74
+  },
+  {
+    "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/boundary-focused-plan.json",
+    "sha256": "5d743133a5570c4c408014583bf251f72cbedf58e55df0ac93a6a1f0d8b847cb",
+    "pins": 1037
+  },
+  {
+    "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/boundary-lint-plan.json",
+    "sha256": "ef8e463ef62160d813e428bd62381503c36823413fa22469d0f69f9c474d948d",
+    "pins": 59
+  },
+  {
+    "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/boundary-web-types-plan.json",
+    "sha256": "64da9fe733da4e83bbfffa770223cfe66e52fcf143e7165f03b07746168578b1",
+    "pins": 1037
+  },
+  {
+    "path": "/tmp/walkthu-viewer-browser-gauge/apps/web/src/components/viewer/indoor-tracking/browser-gauge/checks/boundary-memory-controls-plan.json",
+    "sha256": "011c342019f401c9001e8c3e1a6d3490540ee60bef0fee69252f458aa871b20f",
+    "pins": 3
+  }
+]

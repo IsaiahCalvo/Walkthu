@@ -1,0 +1,65 @@
+{
+  "schema": "walkthu-current-app-full-terminal-summary/v1",
+  "applicationVerification": "PASS",
+  "wholeOuterQualification": "FAIL",
+  "reason": "postcheck: AssertionError('outer postcheck30s')",
+  "actualNpmAndCoreExit": 0,
+  "actualOuterToolExit": 1,
+  "wholeBashSeconds": 1577.24,
+  "innerSupervisorSeconds": 1508.829009645,
+  "actualNpmExecutionSeconds": 1507.6575487540003,
+  "outerPostcheckActualSeconds": 51.201618115999736,
+  "outerPostcheckDeclaredCapSeconds": 30,
+  "sourceLocalHead": "b8fc9a7dedd9f487f62b8964e0ecba7fa74d233c",
+  "sourceRemoteEquivalentHead": "db6591c30cf833e737f7df1429a36bed826e6d32",
+  "sourceExactTree": "24da5c38216325cce57eabc0c95e41fb09117284",
+  "sourcePrePostHeld": true,
+  "tests": {
+    "shared": {
+      "files": 30,
+      "tests": 679,
+      "reportedSeconds": 29.04
+    },
+    "web": {
+      "files": 306,
+      "tests": 2355,
+      "reportedSeconds": 1072.46
+    },
+    "mobile": {
+      "files": 45,
+      "tests": 577,
+      "reportedSeconds": 87.71
+    },
+    "bundleAuditControls": 11
+  },
+  "lintErrors": 0,
+  "lintWarnings": 5,
+  "defaultTypesAndBuilds": "shared/web/mobile typechecks and shared/Next production build PASS; client bundle audit PASS",
+  "resource": {
+    "samples": 1321,
+    "maxGapSeconds": 52.294399213999895,
+    "peakConservativeBytes": 14121787392,
+    "peakOwnedRssBytes": 2984538112,
+    "oom": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "minFree": {
+      "/tmp": 1328992256,
+      "/workspace": 483041280,
+      "/dev/shm": 7184687104
+    }
+  },
+  "knownInnerEpochs": 336,
+  "knownInnerGroups": 2,
+  "allKnownInnerEpochsAndGroupsAbsent": true,
+  "independentOuterEpochsAndGroupsAbsent": true,
+  "limits": [
+    "The full unmodified application command passed; the complete extra qualification wrapper failed its own30s postcheck budget. Both statuses retained; no deadline was changed afterward and no application rerun performed.",
+    "Every full-source and original/copied installed-body/stat/alias guard completed and held; the51.20s postcheck then failed the declared timing assertion.",
+    "Sampled resources are best effort;52.29s maximum gap includes postcheck. No hardware/phone accuracy, native acquisition or production deployment claim.",
+    "Node MJS controls outside default Vitest include were not automatically rerun.",
+    "Current retirement CLI refuses failed outer qualification. No input disposal has occurred."
+  ]
+}

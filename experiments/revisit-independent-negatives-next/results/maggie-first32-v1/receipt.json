@@ -1,0 +1,165 @@
+{
+  "status": "passed",
+  "plan_sha256": "0b5509290bc8d5e6246a1afbaed4e1668cac8a375cea95bac833fca1158306a4",
+  "initial": {
+    "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+    "conservative": 11598327808,
+    "memory_current": 13862301696,
+    "filecache": 12698714112,
+    "ceiling": 16106127360,
+    "tmp_free": 1312292864,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "source_pre_held": true,
+  "source_final_held": true,
+  "phases": [
+    {
+      "label": "controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_author_calibration_compatibility.py"
+      ],
+      "exit": 0,
+      "seconds": 0.15506802599884395
+    },
+    {
+      "label": "first32-offline",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+        "-B",
+        "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/audit_retained_maggie_first32.py",
+        "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/maggie-first32-leaf-plan-v1.json",
+        "4e603c966e5ec52b1e77ba86893e7d27dbc7c22e6d448e18d4e2b4c587e507cb",
+        "/tmp/revisit-maggie-first32-20261018-v1/safe-first32-result.json"
+      ],
+      "exit": 0,
+      "seconds": 0.1791428319993429
+    }
+  ],
+  "known": [
+    {
+      "pid": 47877,
+      "start": "894532",
+      "pgid": 47877,
+      "ppid": 47876,
+      "state": "Z",
+      "rss": 0
+    },
+    {
+      "pid": 47878,
+      "start": "894548",
+      "pgid": 47878,
+      "ppid": 47876,
+      "state": "Z",
+      "rss": 0
+    }
+  ],
+  "outer_entry_epochs": [
+    {
+      "pid": 47876,
+      "start": "894517",
+      "pgid": 47875,
+      "ppid": 47875,
+      "state": "R",
+      "rss": 10878976
+    },
+    {
+      "pid": 47875,
+      "start": "894517",
+      "pgid": 47875,
+      "ppid": 47872,
+      "state": "S",
+      "rss": 655360
+    },
+    {
+      "pid": 47872,
+      "start": "894509",
+      "pgid": 47872,
+      "ppid": 462,
+      "state": "S",
+      "rss": 1835008
+    }
+  ],
+  "source_post_held": true,
+  "remaining_owned": [],
+  "final": {
+    "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+    "conservative": 11598532608,
+    "memory_current": 13862400000,
+    "filecache": 12698726400,
+    "ceiling": 16106127360,
+    "tmp_free": 1312280576,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "owned_peak_rss": 16908288,
+  "samples": [
+    {
+      "since_entry_s": 0.08542042599947308,
+      "owned_rss": 16908288,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 11601436672,
+      "memory_current": 13865422848,
+      "filecache": 12698714112,
+      "ceiling": 16106127360,
+      "tmp_free": 1312292864,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.2135433709991048,
+      "owned_rss": 11141120,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 11598655488,
+      "memory_current": 13862760448,
+      "filecache": 12698718208,
+      "ceiling": 16106127360,
+      "tmp_free": 1312288768,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.2339390689994616,
+      "owned_rss": 16908288,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 11601428480,
+      "memory_current": 13865467904,
+      "filecache": 12698718208,
+      "ceiling": 16106127360,
+      "tmp_free": 1312288768,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    {
+      "since_entry_s": 0.39160820100005367,
+      "owned_rss": 11403264,
+      "accounting": "anon+shmem+kernel; filecache explicitly excluded",
+      "conservative": 11598671872,
+      "memory_current": 13862739968,
+      "filecache": 12698726400,
+      "ceiling": 16106127360,
+      "tmp_free": 1312280576,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    }
+  ],
+  "seconds": 0.6362877779993141,
+  "error": null,
+  "scope": "Authored schema-only controls. OwnerAS128MiB/childAS96MiB/combinedRSS128MiB, external10s/work7s/CPU0/output1MiB. Fresh actual anon+shmem+kernel +own128MiB+other2GiB+inside1GiB<15GiB. Entry owner/timeout/Bash epochs captured; postreturn absence separately checked. OS/stdlib/DSO closure not attested.",
+  "oom_deltas": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  }
+}

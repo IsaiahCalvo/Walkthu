@@ -1,0 +1,52 @@
+{
+  "protocol": "retained-maggie-first32-author-transform-v1",
+  "status": "UNRUN; no actual sensor-row parsing authorized yet",
+  "compressed_prefix": "/tmp/revisit-uav-maggie-calibration-20261018-v1/member-0-compressed-prefix.bin",
+  "calibration": "/tmp/revisit-uav-maggie-calibration-20261018-v1/calibration-raw-external-only.cal",
+  "selection": "fixed source body positions0..31 including invalid/unavailable/truncated; no acquisition/scan forvalidrows",
+  "tolerance": "exact rational author small-angle transform; q=.00005uT from current %.4lf raw/output serialization; each axis q*(1+sum(abs(Mrow))); no empirical epsilon/fitting",
+  "limits": "parent supervisor128MiB combinedRSS/CPU0/work7whole10/other2GiB+inside1GiB/global15; sourceprefix16KiB inflatesatmost64KiB; no network; resultcounts/hashonly",
+  "interpretation": "necessary axis-wise log compatibility, not joint feasibility/physicalaccuracy/FPR/parametertraining/hardwareattestation",
+  "pins": [
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/run_uav_source_controls.py",
+      "bytes": 5923,
+      "sha256": "905d8b978378f5d1c3b90c03b1ed31ea6228399aa1bdda49816965e3473404ca"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/author_calibration_compatibility.py",
+      "bytes": 7482,
+      "sha256": "5d963b72becb815ff25de3f376d7c9c94de0061f98b760a6af5a5b5bc3379dae"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/test_author_calibration_compatibility.py",
+      "bytes": 3077,
+      "sha256": "18fc3f353898972f31e4d02ef4ac1d06cf1e3e2952b4218d8c70581f8b1db5c1"
+    },
+    {
+      "path": "/tmp/indoor-partial-policy/experiments/revisit-independent-negatives-next/audit_retained_maggie_first32.py",
+      "bytes": 2417,
+      "sha256": "30215d1ea4f60d837a35f11856225f7b5ac12feca2c673dd986120b198b8a194"
+    },
+    {
+      "path": "/tmp/revisit-uav-maggie-calibration-20261018-v1/member-0-compressed-prefix.bin",
+      "bytes": 16384,
+      "sha256": "08d247c5496c6a15062df9ce99c559928b890eb16b3a115ea79a04b581be1d73"
+    },
+    {
+      "path": "/tmp/revisit-uav-maggie-calibration-20261018-v1/calibration-raw-external-only.cal",
+      "bytes": 109,
+      "sha256": "9fb5b235498185e25272a36f06814de39e6e8310d984aa56b1b4029aa333b2ca"
+    },
+    {
+      "path": "/tmp/revisit-uav-maggie-calibration-20261018-v1/receipt.json",
+      "bytes": 5136,
+      "sha256": "d4ed2623b01b8bf557b18875d9869f8013b1c0d1aa2e033c7cc29e4d38d49c51"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "walkthu-duplicate-input-retirement/v1",
+  "release": false,
+  "status": "SOURCE_ONLY_TEMPLATE_NOT_EXECUTABLE",
+  "root": {
+    "path": "/dev/shm/walkthu-current-app-full-source-v1",
+    "identity": {"st_dev": null, "st_ino": null}
+  },
+  "output": "/dev/shm/walkthu-current-app-input-retirement-v1",
+  "bounds": {
+    "completeSeconds": 120,
+    "workSeconds": 110,
+    "ownBytes": 536870912,
+    "otherBytes": 134217728,
+    "insideBytes": 1073741824,
+    "outputBytes": 134217728
+  },
+  "sourceManifest": {
+    "path": "/dev/shm/walkthu-current-app-full-prep-v1/source-materialization.json",
+    "sha256": "f3f509433f1db67dfd343d5205b8089fbb1423ac165a7df7790515ceca5400e6"
+  },
+  "installedManifest": {
+    "path": "/dev/shm/walkthu-current-app-full-prep-v1/dependencies.json",
+    "sha256": "d8d1ce9d6d6dfc77e69349d99870985c05673e5b97ad52a78cb4105c5d8aa0ad"
+  },
+  "copyReceipt": {
+    "path": "/dev/shm/walkthu-current-app-full-prep-v1/receipt.json",
+    "sha256": "297e51a35f0da0273d1261e9b7faa1dfff5834dce2bac2cba363ef3e49645669"
+  },
+  "gateReceipt": {
+    "path": "/dev/shm/walkthu-full-gate-actual-b2a387e1-cd21-49e4-ad31-95261d6cd572/receipt.json",
+    "sha256": null
+  },
+  "wholeTerminal": {"path": null, "sha256": null},
+  "epochs": [],
+  "groups": [],
+  "tools": {"runner": {"path": null, "sha256": null}},
+  "terminalPrerequisites": [
+    "Actual full Bash/tool terminal exit0, complete time and independently rechecked outer epochs/groups; never synthesize success from a running inner receipt.",
+    "Passed full gate source/dependency guards and copied-body manifest hashes.",
+    "Epochs/groups must contain the union of every known inner/outer gate owner plus independently observed Bash/timeout chain; missing observations stay unknown.",
+    "Fresh root-directory identity, exact runner hash and resource admission; root review and release true only after gate terminal.",
+    "All outputs and old/original paths retained; copied source files with changed originals must be skipped."
+  ]
+}

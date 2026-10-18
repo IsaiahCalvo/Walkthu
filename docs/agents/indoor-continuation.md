@@ -13,7 +13,159 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-17 23:38 UTC
+## Current execution checkpoint — 2026-10-18 00:04 UTC
+
+Goal ACTIVE/UNFINISHED. Actual unchanged npm run verify:lint/Core FULL PASS,
+exit0:3611 shared/web/mobile tests (679/2355/577),11bundle controls, all3workspace
+typechecks, shared build, true Next16.2.10 Turbopack production build and client
+bundle audit. Full lint0errors5warnings. Frozen main b8fc9a7d/webd03dd325... unchanged.
+
+The COMPLETE OUTER WRAPPER FAILED tool1/Bash1577.24s: final exact-body postcheck
+completed and all source/copied+original dependency hashes/stat/82aliases held,
+but51.201618s exceeded its declared30s cap. Keep this as a genuine FAILED wrapper;
+never relabel it as full qualification PASS or rerun26minutes of passing app
+commands just to erase housekeeping timing. Outer5081b12a... and core09684853...
+are preserved in full-application-pass-wrapper-timefail, including exact npm log
+and independent whole-terminal8b37693f.... Root separately rechecked339 known
+inner/outer epochs and4groups absent, exact receipt hashes/status, main head/tree;
+see root-terminal-audit.json.3GiB heavy lease RELEASED.1321samples/maxgap52.294s,
+peakown2,984,538,112B/global14,121,787,392B/OOM0 are best effort, not continuous.
+
+No disposal has happened. Existing v1 duplicate-input helper refuses this failed
+wrapper correctly. A NEW distinct v2 source proposal may accept ONLY exact outer
+5081b12a... timed-postcheck failure +core09684853... fullPASS +whole-terminal8b...
+after a separately frozen fresh all-body/alias/stat/identity audit90s and actual
+authored safety controls30s. This prospective90s budget is informed by actual51s;
+it does not enlarge the old30s cap. V2 disposal prospective240whole/220work is
+informed by repeated hashes plus78k fsynced intents; no physics/quality threshold
+or old result changes. Actual25/25 tiny authored v2 safety controls now PASS/tool0/full Bash4.77s,
+function0.0823s/peak14,417,920B/source22acab...held/OOM0/known epochs+groups absent.
+The separately admitted fresh90s all-body audit is RUNNING; no disposal GO yet.
+Retire only rehashed NEW duplicate regular inputs with unchanged original bodies
+still held, preserving every old/unique/generated/cache path and all aliases.
+
+Concrete app fix361a41d4/ce123d66 (post-owned-map missing measurements skip a solve,
+independent all-ingress lineage/clock validation, explicit request domains) is now
+integrated in the PENDING Git tree with its actual passing source evidence. Main
+worktree remains b8 frozen. This NEW app tree has not yet run full-web types or
+final integrated default verification; the full application PASS above belongs
+to OLD frozen b8, not to these newly integrated product edits. Actual bounded source/tool freeze a8f3dd5c
+PASS5.7885s/peak99,794,944B; full TS launcher implementation pin gap was identified
+rather than hidden. The extra compiler/body101pin pass now PASSES0.11245s with
+fresh webtypes-v2 plan aabb24268fb7491348d9da89121d1fcd2dda8696bcd49df0b89137e7c7a81712.
+Actual seven pure accounting controls PASS0.41748s; actual numerical16/16 PASS,
+0fail, complete7.91433s/peak164,597,760B/74pins pre+postheld/known epochs+group
+absent/OOM0. Source owner0f06b744 records actual focused capture/controller/panel
+3files/13tests PASS17.79585s/peak509,296,640B and scoped4filelint PASS13.06495s/
+peak286,199,808B, all1037/59pins held/known groups+epochs absent/OOM0. Code and
+safe evidence are now integrated in pending ref; fullweb nonincremental types
+remain HELD until duplicate-input disposal frees reserved memory. No geometry/detector/clock/quality gate was loosened, observed map
+loss remains, and these controls do not establish real-camera availability.
+
+H7 continuous-motion real-viewer source is in pending ref only; all new syntax,
+aggregation controls/materialization/browser runtime remain UNRUN. Require final
+passing product source, exact consumed-source closure and real resource forecast
+before its new cloud browser run. Learned-revisit owner prepared fixed Maggie
+header/tiny calibration and first32BODY-position arithmetic compatibility source.
+Actual3 authored schema controls and fixed4Range128MiB/20s header+109B calibration
+acquisition PASS (full Bash0.70s/4.62s, peak34,000,896B/pins held/epochs+groups
+absent/OOM0). Actual124field Maggie header contains raw/logged-cal RM3100 xyz and
+original integer sensor clock. Complete109B cal EOF/CRC/hash passes; Maggie16KiB
+remains partial, whole-member integrity unknown. Subsequent4 authored arithmetic
+controls +fixed first32BODY-position retained-prefix audit PASS/full Bash0.75s,
+all32positions/96axes inside PREDECLARED author serialization envelopes, no
+adaptive replacement/network/optical or matcher. Safe prooffd300debfacc774228a7af7a7f291096022f0316ba5fbe7a3aee7dc6829b2f86,
+owner1c16469c integrated in pending. This supports logger-transform compatibility
+only; calibration accuracy/applicability/training/build/whole-record qualification
+and physical FPR remain unknown. No automatic fix or matcher promotion follows.
+Next separately freeze the complete feature-only test2enrollment/test3heldout
+inventory/clock/frame/unit protocol before any empirical reference evaluation.
+Phone heading/accuracy and native guest qualification remain unknown.
+
+Next execute narrow source controls, separate fresh old-input audit/disposal, then
+qualify/integrate the real boundary fix and actual continuously moving camera
+pipeline. After final product changes, run required unchanged default verification
+again on that final tree; keep current old-tree app PASS and wrapper FAIL separate.
+Main staysb8 frozen through old-input disposal. The stable live phone0.5/QR/lab/
+inbox and production remain unchanged. Connected Git publisher state last records
+remote44e97d6a/local648b8914 same treeed4b673c; new pending evidence is not yet
+claimed pushed. No paid service, new owner walk, source/trace upload or reminder.
+
+## Previous execution checkpoint — 2026-10-17 23:55 UTC
+
+Goal ACTIVE/UNFINISHED. All3,611 shared/web/mobile tests in the ACTUAL current
+full default gate have passed: shared679/30files, web2355/306files (1072.46s),
+mobile577/45files (87.71s); bundle-audit11/11 and lint0errors5warnings also PASS.
+Workspace typechecks are now active; builds/client audit/terminal guards/cleanup
+and whole command result remain UNKNOWN. Frozen main b8fc9a7d and original
+app web tree d03dd32517af6347404e4110d12aeadf1ef39c2b remain untouched.
+No extra runtime/acquisition/test lane is active during this heavy gate.
+
+A concrete correctness fix is IMPLEMENTED and independently source-reviewed,
+not yet tested/integrated: source owner continuous_frontend_delivery isolated
+commits361a41d4 + ce123d66 after preserved diagnostics baseline. A seeded/unknown
+empty measurement after an owned map no longer invokes PnP or yields a current
+pose/ticket/projection. An independent exact ingress frame owner validates EVERY
+delivered source read and retires IDs, preventing skipped absences from permitting
+ID resurrection. Numerical delivery keeps original callback ordinals and exact
+skipped reads in its own labelled request domain. Source/receipt epochs are not
+invented/rebased. Before an owned map, all original bootstrap inputs/budgets remain
+unchanged; observed insufficient-map inputs still genuinely lose the map. This
+is not a recovery/accuracy claim: reseeded fresh IDs can still lose the old map
+on their next genuine observed solve. Sixteen new numerical controls are UNRUN.
+
+The latest new runner source d2f86577/89402ad5 preserves historical runners and
+plans, uses the same qualified cached Node22.23.3 and explicitly accounts
+anon+shmem+kernel+dirty+writeback+unevictable at admission and every sample, with
+raw memory.current/full stat ranges retained. No cache subtraction/reclamation
+is promised; own RSS/time/output/CPU limits and inside1GiB/strict15GiB remain.
+Fresh pins/plans are intentionally not frozen before full-gate release. Next run
+numerical16, capture/controller/panel13, scoped lint and full web nonincremental
+noEmit with reviewed fresh resources. Source tests do not replace later unchanged
+full verify:lint on the final product tree before handoff.
+
+New H7 actual-viewer source preparation07d95473/cdc3245e/f1ccb441 is integrated
+in pending ref only, docs/research/browser-gauge-actual-viewer/harness-v7. All
+scripts/controls/preparation/browser execution remain UNRUN. It pairs retained
+endpoint-held control with a predeclared continuously moving scene through real
+confirmation windows. Only authored actual DOM location taps are supplied; no
+solver features/poses/tickets are injected. Actual captured fixes, accepted
+conditional registration, engine unknown/not-accepted, missing metadata and timing
+window crossing remain separate. Projection needs a later same-epoch ingress
+ordinal/actual future-stage Worker reply. A three-CPU run is proposed to distinguish
+cloud scheduling from geometry, not to claim phone timing. Exact sparse consumed
+source closure plus immutable internal dependency hardlinks and resource forecasts
+must be admitted before checkout; do not alter old V6 source/cache bodies.
+
+After full-gate terminal, agent full_app_verification has a SOURCE-ONLY narrow
+new-duplicate-input retirement helper/proposal/controls (latest24179f50). It may
+only unlink individually rehashed NEW /dev/shm regular source/dependency copies
+with unchanged independent original inodes/bodies still present. Preserve every
+old path/body and all generated .next/shared dist/caches/logs/receipts/aliases/Git
+markers. Terminal result, all source guards and exact owner epoch/group absence
+must be sealed first; root admission plus authored filesystem controls are needed.
+No cleanup has occurred. Metadata-only forecast covers78,196 rows,2,216 protected;
+complete decision/journal forecast90,531,626B below128MiB, not a deletion result.
+Routine disposable-copy release is needed to fit the next browser experiment;
+never broaden it to old/raw/unique cache or customer data.
+
+Actual browser V6 remains integration/lifecycle PASS but0confirmable poses; its
+full Bash301.283s/receiptaced2924e... and numerical NEGATIVE are preserved. Native
+actual APK build remains PASS but historical SDK/AVD absence/capacity blocks guest;
+new sparse restore31controls do not constitute SDK restoration. Revisit10controls
+and actual tiny BBG header PASS do not constitute matcher/physical FPR. Stable
+LIVE phone0.5, sameQR/lab/inbox and production remain unchanged.
+
+Last published remote PR106 head44e97d6ae362eb1468d568e6c4ec3dcef9ceaa8e has
+exact tree ed4b673c20fb186bf52f23e0b34f193827327946 from local648b8914, using
+connected Git APIs and expected-parent non-force update. Read external publisher
+state before advancing; shell auth is expired, not a reason to ask for credentials.
+New pending docs/harness are not claimed published yet. Main stays b8 frozen
+through terminal audit and any new-copy disposal; then fast-forward tested pending
+integration. Continue until a usable pipeline or genuine blocker, not a report.
+No production merge, paid service, new phone walk or hourly reminder.
+
+## Previous execution checkpoint — 2026-10-17 23:38 UTC
 
 Goal ACTIVE/UNFINISHED. Actual-viewer page-link UI is integrated, but automatic
 camera position remains unqualified. Stable phone0.5/lab/QR/inbox and production
