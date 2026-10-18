@@ -1,0 +1,5 @@
+{"status": "completed-diagnostic-not-availability-qualification", "reason": null, "success": true, "elapsedSeconds": 58.54785270499997, "peakObservedCombinedRssBytes": 151552000}
+
+real	0m58.714s
+user	0m49.271s
+sys	0m8.882s

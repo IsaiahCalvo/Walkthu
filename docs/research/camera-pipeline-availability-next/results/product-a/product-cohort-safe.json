@@ -1,0 +1,63 @@
+{
+  "protocol": "walkthu-ordinal-fixed-map-six-point-pnp/v3-ransac-initialized-refinement",
+  "results": [
+    {
+      "case": "nominal",
+      "readIndex": 199,
+      "matches": 0,
+      "accepted": false,
+      "reason": "pnp-insufficient-map-matches",
+      "initialInliers": null,
+      "finalInliers": null,
+      "refinement": null,
+      "sealedCandidateExact": true
+    },
+    {
+      "case": "nominal",
+      "readIndex": 215,
+      "matches": 47,
+      "accepted": true,
+      "reason": "conditional-fixed-map-camera-pnp",
+      "initialInliers": 47,
+      "finalInliers": 47,
+      "refinement": {
+        "converged": true,
+        "iterations": 3,
+        "acceptedSteps": 3,
+        "cost": 10.185947029911702
+      },
+      "sealedCandidateExact": true
+    },
+    {
+      "case": "prefix",
+      "readIndex": 199,
+      "matches": 0,
+      "accepted": false,
+      "reason": "pnp-insufficient-map-matches",
+      "initialInliers": null,
+      "finalInliers": null,
+      "refinement": null,
+      "sealedCandidateExact": true
+    },
+    {
+      "case": "prefix",
+      "readIndex": 215,
+      "matches": 47,
+      "accepted": true,
+      "reason": "conditional-fixed-map-camera-pnp",
+      "initialInliers": 47,
+      "finalInliers": 47,
+      "refinement": {
+        "converged": true,
+        "iterations": 3,
+        "acceptedSteps": 3,
+        "cost": 10.185947029911702
+      },
+      "sealedCandidateExact": true
+    }
+  ],
+  "uniqueInformativeKnownDevelopmentCohorts": 1,
+  "duplicateFromFreshPrefix": true,
+  "cohortsSha256": "aaa93f6a19e4bc5fcb8cdfb453c184e0ce8ee191cd3370943d0703f985edd976",
+  "providerAuthority": false
+}

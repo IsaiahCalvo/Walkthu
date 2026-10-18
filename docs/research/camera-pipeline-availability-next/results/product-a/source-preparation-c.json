@@ -1,0 +1,32 @@
+{
+  "sourceSha256": "6c470eb323b6da7d4081bef289e503e6c1e498312127a3b6e73926a45c1b0cde",
+  "elapsedSeconds": 1.3168954430002486,
+  "exitCode": 0,
+  "sourceOnly": true,
+  "numericalExecution": false,
+  "outputBytes": 665393,
+  "outputLimitBytes": 1048576,
+  "peakChildRssBytes": 12599296,
+  "cpu": [
+    2
+  ],
+  "oomBefore": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "oomAfter": {
+    "low": "0",
+    "high": "0",
+    "max": "0",
+    "oom": "0",
+    "oom_kill": "0",
+    "oom_group_kill": "0"
+  },
+  "stdout": "{\"planSha256\": \"b825c5582126819f91a3b01196af050b2c51c4097e7ba9e6b57e440d4ff6acd3\", \"pins\": 150, \"modules\": 48, \"sourceOnly\": true, \"plan\": \"/dev/shm/walkthu-bootstrap-product-freeze-c/plan.json\"}\n",
+  "stderr": "",
+  "success": true
+}

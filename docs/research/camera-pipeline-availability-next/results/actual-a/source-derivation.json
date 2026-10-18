@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-pnp-observer-and-distinct-candidate-derivation/v1",
+  "originalPnP": {
+    "path": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/pnp.mjs",
+    "realpath": "/workspace/scratch/indoor-runtime/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/pnp.mjs",
+    "bytes": 11194,
+    "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53"
+  },
+  "observedPnP": {
+    "path": "/dev/shm/walkthu-bootstrap-availability-freeze-b/derived/pnp.mjs",
+    "realpath": "/dev/shm/walkthu-bootstrap-availability-freeze-b/derived/pnp.mjs",
+    "bytes": 11908,
+    "sha256": "8550bb9f768531549facf627a056c427aeeb8043975e650e4773957bac249af7"
+  },
+  "candidatePnP": {
+    "path": "/dev/shm/walkthu-bootstrap-availability-freeze-b/derived/candidate-pnp.mjs",
+    "realpath": "/dev/shm/walkthu-bootstrap-availability-freeze-b/derived/candidate-pnp.mjs",
+    "bytes": 11387,
+    "sha256": "a58148b2966ac95f36fd0a2e9fe888e972cf08eb7a4eb1466a110ee64c056fe9"
+  },
+  "observerBaselineExactInverse": true,
+  "baselineNumericalChanges": false,
+  "candidateChange": "replace full-inlier DLT reinitialization with original refine starting from valid RANSAC best",
+  "candidateRemovedBlockSha256": "fcb5b3532b205d0d57f8cda8121241f24c669d420301a9e59fc7b03d5a2d91f0",
+  "importReplacements": {
+    "pnp": [
+      [
+        "'../ordinal-monocular-vo/contract.mjs'",
+        "'file:///workspace/scratch/indoor-runtime/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-vo/contract.mjs'"
+      ],
+      [
+        "'./covariance-rank.mjs'",
+        "'file:///workspace/scratch/indoor-runtime/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/covariance-rank.mjs'"
+      ],
+      [
+        "'./linalg12.mjs'",
+        "'file:///workspace/scratch/indoor-runtime/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/linalg12.mjs'"
+      ]
+    ],
+    "tracker": [
+      [
+        "'../ordinal-monocular-streaming-bootstrap/frame-owner.mjs'",
+        "'file:///workspace/scratch/indoor-runtime/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs'"
+      ],
+      [
+        "'../ordinal-monocular-streaming-bootstrap/bootstrap.mjs'",
+        "'file:///tmp/walkthu-camera-pipeline-availability/experiments/browser-bootstrap-availability-next/observer.mjs'"
+      ],
+      [
+        "'../ordinal-monocular-tracking-v2/pnp.mjs'",
+        "'file:///tmp/walkthu-camera-pipeline-availability/experiments/browser-bootstrap-availability-next/pnp-proxy.mjs'"
+      ],
+      [
+        "'../ordinal-monocular-tracking-v2/linalg12.mjs'",
+        "'file:///workspace/scratch/indoor-runtime/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-tracking-v2/linalg12.mjs'"
+      ],
+      [
+        "'../ordinal-monocular-map-third-view/third-view.mjs'",
+        "'file:///workspace/scratch/indoor-runtime/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-map-third-view/third-view.mjs'"
+      ]
+    ],
+    "manager": [
+      [
+        "'./canonical-backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs'",
+        "'file:///workspace/scratch/indoor-runtime/experiments/ordinal-monocular-segmented-replay/canonical-backend/ordinal-monocular-streaming-bootstrap/frame-owner.mjs'"
+      ],
+      [
+        "'./canonical-backend/ordinal-monocular-streaming-tracking/tracker.mjs'",
+        "'file:///dev/shm/walkthu-bootstrap-availability-freeze-b/derived/tracker.mjs'"
+      ],
+      [
+        "'../ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-tracking/tracker.mjs'",
+        "'file:///workspace/scratch/indoor-runtime/experiments/ordinal-monocular-windowed-map/public/backend/ordinal-monocular-streaming-tracking/tracker.mjs'"
+      ]
+    ]
+  }
+}

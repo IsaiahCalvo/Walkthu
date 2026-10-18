@@ -2,7 +2,7 @@
 import {array, finite, integer, owned, freeze} from '../ordinal-monocular-vo/contract.mjs';
 import {covarianceRankPreflight} from './covariance-rank.mjs';
 import {svd12,solve6,transpose,mul,mat3,vec3,det3,inverse3,norm,median,normalizePoints} from './linalg12.mjs';
-export const PNP_POLICY=freeze({protocol:'walkthu-ordinal-fixed-map-six-point-pnp/v2-rank-preflight',maxMatches:80,minMatches:24,
+export const PNP_POLICY=freeze({protocol:'walkthu-ordinal-fixed-map-six-point-pnp/v3-ransac-initialized-refinement',maxMatches:80,minMatches:24,
   minInliers:24,minInlierRatio:.7,ransacTrials:128,sampleSize:6,maxReprojectionPx:2,minDepth:.01,
   minGridCells:6,minBoundingAreaFraction:.1,minWorldShapeRatio:1e-3,minDesignRankRatio:1e-5,
   maxDesignNullRatio:.5,maxRotationAnisotropy:.25,maxGaugeNorm:1000,refinementIterations:12,
@@ -137,11 +137,9 @@ export function solveFixedMapPnP(input,model,seed=1) {
   checks.projectiveSignHypothesesScored=hypotheses;checks.ransacTrials=PNP_POLICY.ransacTrials;
   checks.initialInliers=best?.indices.length ?? 0;
   if(!best || best.indices.length<PNP_POLICY.minInliers || best.indices.length/pairs.length<PNP_POLICY.minInlierRatio) return reject('pnp-insufficient-ransac-support');
-  // Refit only actual inliers, then score every original match again.
-  try {let chosen=null;for(const pose of fitDLT(best.indices.map(i=>pairs[i]),model.K)) {
-    const h=hypothesis(pose,pairs,model.K);if(better(h,chosen)) chosen=h;
-  } best=chosen;} catch(e) {if(!EXPECTED.has(e.message)) throw e;return reject('pnp-refit-degenerate');}
-  if(!best || best.indices.length<PNP_POLICY.minInliers || best.indices.length/pairs.length<PNP_POLICY.minInlierRatio) return reject('pnp-refit-support');
+  // Preserve the already-qualified RANSAC initialization. A second linear fit can
+  // discard valid support before nonlinear refinement has a chance to converge.
+  // Refinement still has to converge, and every original match is rescored below.
   const refined=refine(best.pose,best.indices.map(i=>pairs[i]),model.K);
   const {pose:refinedPose,...refinement}=refined;checks.refinement=refinement;
   if(!refined.converged) return reject('pnp-refinement-not-converged');
