@@ -1,0 +1,46 @@
+{
+  "schema": "walkthu-application-gate-v1",
+  "label": "final-integrated-i",
+  "stage": "full",
+  "full_verification": true,
+  "cpu_affinity": [
+    0,
+    2,
+    3
+  ],
+  "attempt": "0c6dbd48-a12f-4093-884b-3ce15a8c27ba",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "environment_override": {
+    "VITEST_MAX_WORKERS": "1"
+  },
+  "supervisor_sha256": "b3b463410f37ec1a1c1b37a26e51992f9d2a1ddb20609dc46b214c16e254ee21",
+  "node_tool": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "version": "v22.23.3",
+    "sha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "state": "running",
+  "source_commit": "a148f9fdde0d6e705a546faab4c039c718ac40fe",
+  "source_trees": {
+    "apps": "a261e01a7c5855c8e40ebadafede1f21a5c23d11",
+    "packages": "e893d1352b5b294beb1ec12de9d6c066c1273ae1",
+    "scripts": "3cbfbe8f10c6194072270b9323cd2e6a742d662b",
+    "package.json": "384bec450dbfa0f382324ebf7736e8324f41ab7e",
+    "package-lock.json": "a731be588b0a64a5f0eeddc829f82d13167551c2",
+    "experiments/native-worker-vio": "363ccec523e4368210b68246eba3e069657f07ec",
+    "experiments/visual-features": "13ba11f175b811e23aec70efb5c0b6647feb7ba0",
+    "experiments/original-flow-native-runtime": "db0ddc22254994f58e1fc5f3992ac707b9067a6e",
+    "experiments/basalt-frontend-pipeline": "d95e6f08c603abbeac281250b67b46c830dea31f",
+    "experiments/public-worker-vio": "f28286827ec2fc94a2908d72c21b7e0433feeb1d",
+    "experiments/go-webview-vio-bridge": "2d9a1ef06d3b8850ae5d1c45ae1cd61956b3ea8d",
+    "experiments/native-auxiliary-adapter": "5569c97719fcf379ee2cea0ed4ea3452e3ed951a",
+    "experiments/basalt-generic-context": "58567f3a6f7e7e15a2fa3469272fe98fcb0f21c6",
+    "experiments/basalt-generic-native-worker": "7504e0fcf49504da8009d9179b22bdbab2470b3e",
+    "experiments/basalt-native-quality": "4ca45832699401bd87f28a7a5208e38b3ffd5973"
+  },
+  "process_group_id": 23482
+}

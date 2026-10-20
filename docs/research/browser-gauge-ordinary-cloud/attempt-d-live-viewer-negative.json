@@ -1,0 +1,119 @@
+{
+  "schema": "walkthu-h10-live-summary/v1",
+  "attempt": "D",
+  "integrationPassed": true,
+  "trackingOrPlanQualificationPassed": false,
+  "resultSha256": "81128fddd8e520123383e46321d4a2c1ee2fd940725d232b1fbda4b4fbfe37e5",
+  "privateRetention": {
+    "fileCount": 4,
+    "bytes": 18535003,
+    "hashesVerified": true,
+    "directoryMode": "0700",
+    "fileMode": "0600"
+  },
+  "cases": [
+    {
+      "name": "endpoint-held-control",
+      "state": "passed",
+      "threeFixesCaptured": false,
+      "sameSoftwareMap": false,
+      "registrationAttempted": false,
+      "registrationAccepted": false,
+      "registrationOutcome": "not-enough-current-fixes",
+      "projectionExercised": false,
+      "reasonCounts": {
+        "waiting-for-browser-feature-read": 5,
+        "browser-physical-level-command": 6,
+        "waiting-for-current-features": 145,
+        "waiting-for-common-chronological-anchor": 3,
+        "rotation-explains-motion": 10,
+        "homography-dominant": 2,
+        "insufficient-parallax": 1,
+        "browser-registration-reset": 1
+      },
+      "mainTickWindow": {
+        "samples": 344,
+        "maxGapMs": 708.1999999992549,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "controlLatencyMs": [
+        203.5155100000011,
+        65.2067160000006
+      ],
+      "trackingReplies": 0,
+      "authoredDomDispatches": 0,
+      "requestOpCounts": {
+        "init": 5,
+        "level": 6,
+        "frame": 161,
+        "reset-registration": 1
+      },
+      "confirmableRepliesByResponseRenderPhase": {},
+      "confirmableRepliesByRequestPhase": {
+        "initial": 0,
+        "baseline": 0,
+        "fix-1": 0
+      },
+      "phaseClassification": "Request phase follows the paired input; response render phase is observed at arrival. They can differ across a phase boundary."
+    },
+    {
+      "name": "continuous-motion-real-viewer",
+      "state": "passed",
+      "threeFixesCaptured": false,
+      "sameSoftwareMap": false,
+      "registrationAttempted": false,
+      "registrationAccepted": false,
+      "registrationOutcome": "not-enough-current-fixes",
+      "projectionExercised": false,
+      "reasonCounts": {
+        "waiting-for-browser-feature-read": 5,
+        "browser-physical-level-command": 6,
+        "waiting-for-current-features": 72,
+        "waiting-for-common-chronological-anchor": 8,
+        "rotation-explains-motion": 182,
+        "homography-dominant": 6,
+        "owned-seed-awaiting-new-current-PnP": 2,
+        "conditional-streaming-camera-map": 19,
+        "browser-current-measurement-unavailable": 4,
+        "pnp-insufficient-map-matches": 2,
+        "browser-registration-reset": 1
+      },
+      "mainTickWindow": {
+        "samples": 592,
+        "maxGapMs": 837.3000000007451,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "controlLatencyMs": [
+        59.93069700000342,
+        152.653790999997
+      ],
+      "trackingReplies": 19,
+      "authoredDomDispatches": 1,
+      "requestOpCounts": {
+        "init": 5,
+        "level": 6,
+        "frame": 295,
+        "reset-registration": 1
+      },
+      "confirmableRepliesByResponseRenderPhase": {
+        "baseline": 4,
+        "fix-A": 15
+      },
+      "confirmableRepliesByRequestPhase": {
+        "initial": 0,
+        "baseline": 5,
+        "fix-A": 14,
+        "fix-B": 0,
+        "fix-C": 0,
+        "future": 0,
+        "continuous-path-finished": 0
+      },
+      "phaseClassification": "Request phase follows the paired input; response render phase is observed at arrival. They can differ across a phase boundary."
+    }
+  ],
+  "limits": [
+    "Generated CanvasCapture imagery; not physical camera or calibrated motion.",
+    "Integration and timer pass does not imply plan registration or walking reliability.",
+    "Confirmed fix-A reply and DOM click do not prove controller consumed response; listener scheduling diagnosis retained separately."
+  ]
+}

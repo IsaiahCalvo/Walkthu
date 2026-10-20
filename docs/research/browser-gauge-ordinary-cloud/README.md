@@ -1,3 +1,16 @@
+Latest actual a148/a174 runs: D completes both integration/responsiveness cases,
+but has zero registration/projection. An authored click ran before the production
+controller processed its Worker response. The minimal harness task-order fix
+passes four native Chromium controls and F now records one real confirmation
+request/reply (`fix-captured`, one anchor). F still lacks later fixes/registration
+and FAILS responsiveness (moving1396.1ms), then whole output accounting hits an
+ephemeral Node-cache ENOENT before the worker receipt. Separate posthoc full
+source/tool/dependency guards pass;16 observed epochs absent, clean actual app,
+original production output/generated inode restored. Original failures remain
+failures. Safe D/F summaries are siblings; four files per case set are retained
+privately with hashes. No further browser retry or cache-accounting relaxation
+is justified before a substantive tracking/recovery change.
+
 H10-C now retains complete sealed input ledgers for both fixed cases despite genuine responsiveness failures. All four requested3s windows had zero canConfirmCurrent replies; three-fix registration and future projection remained NEGATIVE. Endpoint/continuous main-timer maxima1367.2/1730.1ms failed the unchanged<1000ms gate. Whole291.432s/exit1 is FAILED, while complete source/tool/current-dependency postguards passed, all18observed epochs are absent, and production.next/next-env were restored. See attempt-c-complete-ledgers-negative.json. Raw ledgers and partial diagnostic traces remain external for private preservation and unchanged-input causal replay.
 
 H10 ordinary cloud replay genuinely ran on canonical69b product bytes. Attempt-b completed the endpoint integration case with a sealed184-message Worker-input ledger, but both cases lacked three current fixes/registration/future projection: all four unchanged3s windows observed zero canConfirmCurrent replies. Continuous case failed the unchanged main-timer responsiveness gate (1287.1ms maximum versus<1000ms); whole runtime failed a separate generic resource guard. Its exact exceeded branch and dependency-body posthash are UNKNOWN because publication was interrupted. Postsource/tool1968pins held; all15known epochs are absent and production.next/next-env were restored. See attempt-b-mixed-negative.json.
@@ -22,3 +35,7 @@ Actual authored controls:27 tests PASS (8 ordinary +4 ordinary handoff +5 legacy
 Observed runtime correction: default Turbopack compaction removed a listed SST file during live output accounting. Only a listed file at exact `dev/cache/turbopack/<version>/*.sst` may vanish from a live nonatomic size sample; noncache files, directories and other errors still fail. Final stopped-output accounting and inode guards stay strict. Two regression fixtures exercise tolerated live SST deletion, strict terminal refusal and noncache refusal. No camera/scenario/classifier/solver/window or cache configuration changed.
 
 The ordinary freezer now supports explicit `productRuntimeBase` a148f9fdde0d6e705a546faab4c039c718ac40fe with a174126cd64298b9543b02bcf21d1aaf6f6e27117a778abf02b3eec457a051ec. Omitted selector preserves historical69b/505 behavior. Unknown snapshots and selection in legacy profiles are refused; every consumed tracked body still must match the selected Git snapshot, with only the original two exact test-fixture exceptions. Five tiny policy controls pass0.429s. This is source admission only; no new browser result is implied.
+
+An explicit `walkthu-linux-terminated-app-release/v1` binding can release an app after interrupted verification when all named epochs have terminated. Unlike the legacy absence-only binding, it may retain explicitly listed Linux zombies, checked against the kernel's actual same-epoch `Z` state. It requires `allOwnedEpochsAbsent:false`, `allOwnedEpochsTerminated:true` and `originalVerificationPassed:false`; no failed/pending verification is repaired. A fresh complete descendant/process-group/app-writer scan and exclusive lease remain caller duties. Five handoff controls pass0.427s, including an actual forked, observed and finally reaped zombie; live processes, wrong tuples, undeclared zombie entries and claimed original success refuse. Legacy release still refuses same-epoch zombies.
+
+The a148 D freeze validated source/tool/dependency bodies but exceeded the historical85s metadata-only cap before writing an execution plan. Its partial identity/link artifacts remain external; no browser ran. Current65,098-body inventory takes20.377s alone. The follow-up metadata admission allows120s before serialization and150s total, still with the same complete hashes, identities, body/row caps and fresh-path refusals. Actual browser whole420s, capture/fix windows, numerical gates and resource ceilings are unchanged.

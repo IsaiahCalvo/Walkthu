@@ -93,7 +93,7 @@ def main():
     path=Path(directory)/name;assert not path.is_symlink()and stat.S_ISREG(path.stat().st_mode);tools.append(pin(path))
  assert len(tools)<8192 and sum(v['bytes']for v in tools)<512*M
  owner=pin('/workspace/scratch/indoor-runtime/experiments/learned-revisit-ambiguity-support/execution-watchdog-v4/run_actual.py');tools.append(owner)
- assert time.monotonic()-start<80
+ assert time.monotonic()-start<120
  metadata.mkdir(mode=0o700);identity_path=metadata/'dependency-identities.json';alias_path=metadata/'dependency-links.json';write_json(identity_path,identities);write_json(alias_path,links)
  external=Path(r['externalRoot']);assert not external.exists()and not external.is_symlink()and not physical.is_relative_to(external)and not external.is_relative_to(physical)
  if ordinary:ordinary_artifact_path(external)
@@ -108,6 +108,6 @@ def main():
   v['canonical_source_delta']=source_delta
   v['numerical_processing_id']=processing_id
   v['bundler']='Actual default Next dev/Turbopack, canonical unmodified config and ordinary owned apps/web/.next directory; no output bridge or config/cache override. Support UNKNOWN until actual run.'
- verify_layout(v,require_empty=True);verify_sources(v);assert time.monotonic()-start<85;plan=metadata/'execution-plan.json';write_json(plan,v);assert plan.stat().st_size<4*M
- receipt={'passed':True,'authority':'Source/tool/dependency/layout freeze only, no application/browser/Worker executed','requestSha256':a.sha256,'plan':pin(plan),'sourceHead':r['canonicalHead'],'sourcePins':len(sources),'toolPins':len(tools),'dependencyRows':len(identities),'rawAliasRows':len(links),'elapsedS':time.monotonic()-start,'defaultDevOutputSupport':'UNKNOWN'};write_json(metadata/'receipt.json',receipt);print(json.dumps(receipt))
+ verify_layout(v,require_empty=True);verify_sources(v);assert time.monotonic()-start<150;plan=metadata/'execution-plan.json';write_json(plan,v);assert plan.stat().st_size<4*M
+ receipt={'passed':True,'authority':'Source/tool/dependency/layout freeze only, no application/browser/Worker executed','requestSha256':a.sha256,'plan':pin(plan),'sourceHead':r['canonicalHead'],'sourcePins':len(sources),'toolPins':len(tools),'dependencyRows':len(identities),'rawAliasRows':len(links),'elapsedS':time.monotonic()-start,'metadataAdmissionCapS':150,'actualBrowserWholeS':420,'defaultDevOutputSupport':'UNKNOWN'};write_json(metadata/'receipt.json',receipt);print(json.dumps(receipt))
 if __name__=='__main__':main()

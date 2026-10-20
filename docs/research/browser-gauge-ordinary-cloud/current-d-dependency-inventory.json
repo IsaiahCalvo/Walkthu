@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "files": 65098,
+  "aliases": 74,
+  "logicalBytes": 1401641881,
+  "manifestBytes": 30467812,
+  "manifestSha256": "f03248f4a2dcd20f86b951357231862d32c3b5bf501bc582151ea2bc7f999bcd",
+  "elapsedS": 20.376778864003427,
+  "sourceSha256": "9a3af45962a91ef669e89ec03a31dcaa265133ae36ddff85d24373dc7134d0a8",
+  "peakRssKiB": 86672,
+  "appSourceOrDependenciesMutated": false
+}

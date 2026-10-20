@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-current-v4-recovery-private-retention/v1",
+  "directory": "/workspace/scratch/current-v4-recovery-audit-20261020",
+  "totalBytes": 42829492,
+  "files": 35,
+  "rawRows": [
+    {
+      "case": "nominal-result",
+      "bytes": 11904800,
+      "sha256": "184148071da31a198d092ea108d749844b6e576fb18e2900c02bdb9722f945ef"
+    },
+    {
+      "case": "prefix-result",
+      "bytes": 6060816,
+      "sha256": "b8e51f6b39399513c5b6ffa0084fb940ed8da0947787d48c5928098243981599"
+    }
+  ],
+  "shaVerified": true,
+  "directoryMode": "700",
+  "fileMode": "600",
+  "rawPublished": false,
+  "negativeCaseSupplements": [
+    {
+      "case": "wrong-image",
+      "kind": "raw rows",
+      "bytes": 11870534,
+      "sha256": "ccb21b3bc3e49b6ff37341ba3631018b578f301b5e53d653db41f6672ce6146b"
+    },
+    {
+      "case": "wrong-image",
+      "kind": "safe result/operator/plan",
+      "bytes": 4631,
+      "sha256": "fa07a5c6b26e4de5cd41b6b4f46038b31885785851555bfa6af02d10137a2fa3"
+    },
+    {
+      "case": "wrong-image",
+      "kind": "safe result/operator/plan",
+      "bytes": 951,
+      "sha256": "15b01d17ac0f38ad1bb57c0261d27d3d8ec7496b5ff09c42ebdcf9f7faf8a363"
+    },
+    {
+      "case": "wrong-image",
+      "kind": "safe result/operator/plan",
+      "bytes": 640,
+      "sha256": "93770ba79991f8488dae898071d2968df18aa017e3feb6d4b8abe5fb0f3de9be"
+    },
+    {
+      "case": "shuffle",
+      "kind": "raw rows",
+      "bytes": 11926438,
+      "sha256": "be19670d73062f04b418cd32d2a897b30c12598dc2e0c22f234c74d7abe4134d"
+    },
+    {
+      "case": "shuffle",
+      "kind": "safe result/operator/plan",
+      "bytes": 4768,
+      "sha256": "968870ecb28bfa8deb94179f198a86bf70ca58d1949085c14608bf58e5c26165"
+    },
+    {
+      "case": "shuffle",
+      "kind": "safe result/operator/plan",
+      "bytes": 949,
+      "sha256": "578b1dee2b93c4e19446fbab9914845b8e31334986ae25149d108732d6094f4e"
+    },
+    {
+      "case": "shuffle",
+      "kind": "safe result/operator/plan",
+      "bytes": 632,
+      "sha256": "078859ddad4ad0522cfdf9dbbfd02aea9f7f93ded020afca61c7fe67cb4f1487"
+    }
+  ]
+}

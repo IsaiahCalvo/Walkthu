@@ -1,0 +1,61 @@
+{
+  "schema": "walkthu-gate-supervisor-interruption-observation/v1",
+  "original_receipt": "docs/research/indoor-final-integration/final-integrated-i.json",
+  "original_receipt_state": "running",
+  "observed_processes": [
+    {
+      "pid": 23439,
+      "absent": true
+    },
+    {
+      "pid": 23443,
+      "state": "Z",
+      "ppid": 1,
+      "group": 23439,
+      "start": "2129264",
+      "exit_code": "9"
+    },
+    {
+      "pid": 23482,
+      "state": "S",
+      "ppid": 1,
+      "group": 23482,
+      "start": "2129508",
+      "exit_code": "0"
+    },
+    {
+      "pid": 23493,
+      "state": "S",
+      "ppid": 23482,
+      "group": 23482,
+      "start": "2129543",
+      "exit_code": "0"
+    },
+    {
+      "pid": 24592,
+      "state": "S",
+      "ppid": 24173,
+      "group": 23482,
+      "start": "2146558",
+      "exit_code": "0"
+    },
+    {
+      "pid": 24603,
+      "state": "S",
+      "ppid": 24592,
+      "group": 23482,
+      "start": "2146583",
+      "exit_code": "0"
+    },
+    {
+      "pid": 24604,
+      "state": "S",
+      "ppid": 24603,
+      "group": 23482,
+      "start": "2146583",
+      "exit_code": "0"
+    }
+  ],
+  "cause": "UNKNOWN; supervisor is zombie while npm descendants still run; no OOM recorded",
+  "qualification": "No terminal combined gate or cleanup claim. Preserve original pending receipt; command still has existing observed web failure. App remains exclusively leased pending explicit bounded completion/cleanup."
+}

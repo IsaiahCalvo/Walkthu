@@ -1,0 +1,53 @@
+{
+  "schema": "walkthu-lk-archive-association-proposal/v1",
+  "state": "SOURCE-ONLY-UNIMPLEMENTED-UNRUN",
+  "executionAuthorizedByThisJson": false,
+  "awaits": [
+    "parent causal confirmation-handoff review and implementation decision after current ORB-only and browser outcomes"
+  ],
+  "developmentWindow": {
+    "case": "nominal",
+    "firstInputs": 301,
+    "changeStartBasedOnOutcome": false,
+    "groundTruthUsed": false
+  },
+  "source": "existing licensed JSFeat LK; original settings and actual forward/backward outputs",
+  "maximumArchives": 2,
+  "maximumAssociationsPerArchive": 80,
+  "maximumRecoveryPnPCallsPerRead": 3,
+  "maximumCandidateSetsPerArchivePerRead": 1,
+  "candidateChoiceBeforeSolve": "original descriptor cohort if support>=24, else one qualified LK/current-feature association cohort",
+  "solverOrDescriptorPolicyChanges": false,
+  "newExperimentalAssociationPolicy": {
+    "maximumUniqueMutualProximityPx": 1,
+    "tiesAndConflicts": "abstain",
+    "accuracyQualified": false
+  },
+  "newExperimentalArchiveAgePolicy": {
+    "maximumSoftwareReceiptAgeMs": 1000,
+    "constantSource": "existing MISS_RETRY time constant only",
+    "acquisitionTimingQualified": false,
+    "actualBrowserGapCoverageQualified": false
+  },
+  "preserve": [
+    "original provided model/K/keys/pixels/feature points",
+    "original clock domains/epochs",
+    "unknown or failed queries",
+    "current feature tokens and private landmark identity separation",
+    "lost gap",
+    "landmark birth/verification chronology",
+    "all original PnP gates",
+    "vendor notices"
+  ],
+  "negatives": [
+    "wrong image",
+    "shuffled old image-point/private-landmark association",
+    "ambiguous repeated texture",
+    "blank and occlusion",
+    "foreign model/clock/frame/epoch",
+    "unknown or expired source age"
+  ],
+  "descriptorShuffleMeaning": "channel ablation; genuine independent LK could recover, so zero-total-pose is not the future candidate expectation",
+  "physicalFalsePositiveRate": null,
+  "browserIntegrationPromoted": false
+}

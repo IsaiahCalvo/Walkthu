@@ -7,12 +7,23 @@ spec=importlib.util.spec_from_file_location('h10_ordinary_guard',H/'layout-guard
 sha,inode,regular,no_alias,git,journal=serial.sha,serial.inode,serial.regular,serial.no_alias_ancestors,serial.git,serial.journal
 
 def terminal(binding):
- regular(binding['path']);assert sha(binding['path'])==binding['sha256']and binding['allOwnedEpochsAbsent']is True
+ regular(binding['path']);assert sha(binding['path'])==binding['sha256']
+ quiescent=binding.get('schema')=='walkthu-linux-terminated-app-release/v1'
+ if quiescent:
+  assert binding.get('allOwnedEpochsTerminated')is True and binding.get('allOwnedEpochsAbsent')is False
+  assert binding.get('originalVerificationPassed')is False,'quiescence cannot repair interrupted verification'
+  zombies={(v['pid'],str(v['start']))for v in binding['unreapedZombieEpochs']}
+ else:assert binding['allOwnedEpochsAbsent']is True
  assert len(binding['knownOwnedEpochs'])>=2,'whole release must name observed owned epochs'
+ if quiescent:assert zombies.issubset({(v['pid'],str(v['start']))for v in binding['knownOwnedEpochs']}),'zombie evidence outside declared epoch scope'
  for epoch in binding['knownOwnedEpochs']:
   assert isinstance(epoch['pid'],int)and epoch['pid']>0 and str(epoch['start']).isdigit()
-  try:assert Path('/proc',str(epoch['pid']),'stat').read_text().rsplit(')',1)[1].split()[19]!=str(epoch['start']),'owned epoch still alive'
-  except FileNotFoundError:pass
+  try:fields=Path('/proc',str(epoch['pid']),'stat').read_text().rsplit(')',1)[1].split()
+  except FileNotFoundError:continue
+  if fields[19]!=str(epoch['start']):continue
+  # Linux zombies have exited and cannot execute or mutate the app. They are
+  # explicitly retained as unreaped; never call their epoch absent or a gate pass.
+  assert quiescent and (epoch['pid'],str(epoch['start']))in zombies and fields[0]=='Z','owned epoch still executing'
 
 def setup(plan):
  assert plan['schema']=='walkthu-h10-ordinary-setup/v1'

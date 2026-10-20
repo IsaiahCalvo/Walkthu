@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-interrupted-verification-build-restore/v1",
+  "restored": true,
+  "sourceHead": "a148f9fdde0d6e705a546faab4c039c718ac40fe",
+  "productionNextIdentity": {
+    "device": 34,
+    "inode": 107078
+  },
+  "productionNextEnvIdentity": {
+    "device": 34,
+    "inode": 108013
+  },
+  "productionNextEnvSha256": "7b550dda9686c16f36a17bf9051d5dbf31e98555b30d114ac49fc49a1e712651",
+  "newBuild": "Not reached; no .next existed after the partial interrupted test run.",
+  "generatedVariantRetained": "interrupted-verification-next-env.d.ts",
+  "combinedVerificationPassed": false
+}

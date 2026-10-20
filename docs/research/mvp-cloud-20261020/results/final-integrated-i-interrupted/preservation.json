@@ -1,0 +1,14 @@
+{
+  "schema": "walkthu-build-output-preservation/v1",
+  "source_head": "a148f9fd",
+  "production_next": {
+    "device": 34,
+    "inode": 107078
+  },
+  "next_env": {
+    "device": 34,
+    "inode": 108013,
+    "sha256": "7b550dda9686c16f36a17bf9051d5dbf31e98555b30d114ac49fc49a1e712651"
+  },
+  "new_build_qualification": "pending; preserve all unique outputs"
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "walkthu-h10-native-listener-regression/v1",
+  "baselineSha256": "0fb6c86e21d043fd0657d8d00ac5b3a195d397b75b8bcf0c955de13e1a73ee9c",
+  "candidateSha256": "eb23dd565e8ed4057cf83d53fb0aa7f1be080b32cad39c121053c6325c1291bc",
+  "ledgerSha256": "daefd6fb4655cf78b5e86a8d67bb42779bee59c2d69cbef3c0bad4ea8e6fd358",
+  "results": [
+    {
+      "name": "old-microtask-before-controller",
+      "passed": true,
+      "dispatched": true,
+      "clicks": [
+        {
+          "controllerConsumed": false
+        }
+      ],
+      "controllerEventuallyConsumed": true,
+      "armTimeoutMs": 3000,
+      "violations": 0
+    },
+    {
+      "name": "new-task-after-controller",
+      "passed": true,
+      "dispatched": true,
+      "clicks": [
+        {
+          "controllerConsumed": true
+        }
+      ],
+      "controllerEventuallyConsumed": true,
+      "armTimeoutMs": 3000,
+      "violations": 0
+    },
+    {
+      "name": "new-task-stale-source-refused",
+      "passed": true,
+      "dispatched": false,
+      "clicks": [],
+      "controllerEventuallyConsumed": true,
+      "armTimeoutMs": 3000,
+      "violations": 0
+    },
+    {
+      "name": "new-task-expired-arm-refused",
+      "passed": true,
+      "dispatched": false,
+      "clicks": [],
+      "controllerEventuallyConsumed": true,
+      "armTimeoutMs": 3000,
+      "violations": 0
+    }
+  ],
+  "authority": "Actual H10 instrumentation and native Chromium event ordering; stub reply/classifier do not qualify estimator, geometry, app registration, hardware or phone accuracy."
+}

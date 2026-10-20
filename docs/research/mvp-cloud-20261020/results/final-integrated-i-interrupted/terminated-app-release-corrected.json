@@ -1,0 +1,77 @@
+{
+  "schema": "walkthu-linux-terminated-app-release/v1",
+  "sourceHead": "a148f9fdde0d6e705a546faab4c039c718ac40fe",
+  "allOwnedEpochsAbsent": false,
+  "allOwnedEpochsTerminated": true,
+  "originalVerificationPassed": false,
+  "knownOwnedEpochs": [
+    {
+      "pid": 23482,
+      "start": "2129508"
+    },
+    {
+      "pid": 23493,
+      "start": "2129543"
+    },
+    {
+      "pid": 24150,
+      "start": "2144173"
+    },
+    {
+      "pid": 24161,
+      "start": "2144217"
+    },
+    {
+      "pid": 24162,
+      "start": "2144218"
+    },
+    {
+      "pid": 24173,
+      "start": "2144323"
+    },
+    {
+      "pid": 24592,
+      "start": "2146558"
+    },
+    {
+      "pid": 24603,
+      "start": "2146583"
+    },
+    {
+      "pid": 24604,
+      "start": "2146583"
+    },
+    {
+      "pid": 29579,
+      "start": "2270247"
+    },
+    {
+      "pid": 23443,
+      "start": "2129264"
+    }
+  ],
+  "unreapedZombieEpochs": [
+    {
+      "pid": 23482,
+      "start": "2129508"
+    },
+    {
+      "pid": 29579,
+      "start": "2270247"
+    },
+    {
+      "pid": 23443,
+      "start": "2129264"
+    }
+  ],
+  "liveAppCwdProcesses": [],
+  "originalSupervisorCause": "UNKNOWN SIGKILL, original pending receipt unchanged",
+  "operatorStop": "SIGINT orphaned already-failing command; all live descendants stopped",
+  "productionRestored": true,
+  "supersedesUnusedBinding": {
+    "path": "/tmp/walkthu-final-build-preservation-20261020-i/terminated-app-release.json",
+    "sha256": "7798d8ee50916b8df5374ac6f16618436626484823c837ba69d6b82c7d51bf9b",
+    "reason": "Operator included an unknown outer-wrapper start value; invalid binding was never consumed. Corrected binding omits that unidentified PID instead of inventing an epoch."
+  },
+  "observedAbsentOuterPidWithoutKnownEpoch": 23439
+}

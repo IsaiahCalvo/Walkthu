@@ -42,10 +42,10 @@
       if('pose'in m||'confirmation'in m||m.metricScale!==null||m.positionM!==null||m.physicalUp!==null||m.walkingHeadingRad!==null||m.calibrationQualified!==false||m.hardwareQualified!==false||m.sourceQualified!==false)qa.violations.push('worker-emitted-forbidden-authority');
       if(armedFix&&m.canConfirmCurrent===true&&window.__h10Map.qualifiedMapReply(m)&&m.currentSource&&performance.now()-m.currentSource.receiptPerformanceMs<=1000){
         const held=armedFix;
-        // Queued DOM event after the observed genuine Worker response; ordering
-        // relative to other native listeners is unqualified. No
-        // application state, pose, private ticket or protocol mutation.
-        queueMicrotask(()=>{if(armedFix!==held)return;const picker=document.querySelector('[data-testid="physical-location-picker"]');if(!picker)return;
+        // Chromium runs microtasks between native message listeners. A new task
+        // lets the controller consume this response before the authored click;
+        // the original arm timeout and source-age limit still apply.
+        setTimeout(()=>{if(armedFix!==held||performance.now()-m.currentSource.receiptPerformanceMs>1000)return;const picker=document.querySelector('[data-testid="physical-location-picker"]');if(!picker)return;
           armedFix=null;clearTimeout(held.timeout);const at=performance.now();
           let clientX=held.x,clientY=held.y,authoredUserFix=null;
           if(held.moving){
@@ -68,7 +68,7 @@
           picker.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX,clientY}));
           const observation={numericalMap:m.numericalMap??null,dispatched:true,dispatch:'actual-DOM-click-after-genuine-Worker-current-response',at,sourceReceipt:m.currentSource.receiptPerformanceMs,observedAgeMs:at-m.currentSource.receiptPerformanceMs,worker:entry.index,authoredUserFix};
           record({direction:'authored-fix-DOM-dispatch',...observation});held.resolve(observation);
-        });
+        },0);
       }
     });
     worker.addEventListener('error',e=>record({direction:'worker-error',worker:entry.index,message:String(e.message).slice(0,1000)}));

@@ -1,0 +1,41 @@
+{
+  "schema": "walkthu-current-v4-recovery-run/v1",
+  "case": "nominal",
+  "state": "failed",
+  "failure": "driver-nonzero",
+  "exitCode": 1,
+  "elapsedSeconds": 1.119981159998133,
+  "sampledChildGroupPeakRssBytes": 79257600,
+  "knownProcessEpochs": [
+    {
+      "pid": 29594,
+      "startTicks": 2270614,
+      "rssBytes": 0
+    }
+  ],
+  "remainingGroup": [],
+  "cpuAffinity": [
+    1
+  ],
+  "nodeHeapMiB": 512,
+  "oomBefore": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "planSha256": "f3b1fac81d38c161454f4ec779cc9e6d7b969128b90a90337e63ca1134a4a532",
+  "supervisorSha256": "18fe82b4162a6d09bb9f3c8a9a5fda2db49cb51a361f67902ebddcef71d4142f",
+  "limits": [
+    "RSS/process sampling can miss peaks and short-lived identities.",
+    "No full OS/DSO attestation."
+  ],
+  "failureDetail": "unsupported-declared-model constructor refusal before pixel producer or estimator starts",
+  "completedInputFrames": 0,
+  "stderrSha256": "c37dd3e82fa93ff35c38ac5ce9eb8699d6a1124dbd782ccd9d4746d96d6d8df6",
+  "scope": "Unmodified strict admission; not a numeric availability run."
+}

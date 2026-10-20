@@ -1,0 +1,207 @@
+{
+  "schema": "walkthu-interrupted-orphan-command-stop/v1",
+  "reason": "Original verification supervisor was already SIGKILLed, leaving an orphaned command with three observed failed cases. Explicitly stop this unsuccessful partial run before independent viewer qualification; no further broad restart.",
+  "originalSupervisorCause": "UNKNOWN",
+  "explicitOperatorStop": true,
+  "signals": [
+    {
+      "signal": "SIGINT",
+      "liveEpochs": [
+        {
+          "pid": 23482,
+          "state": "S",
+          "ppid": 1,
+          "group": 23482,
+          "start": "2129508",
+          "exitStatus": 0
+        },
+        {
+          "pid": 23493,
+          "state": "S",
+          "ppid": 23482,
+          "group": 23482,
+          "start": "2129543",
+          "exitStatus": 0
+        },
+        {
+          "pid": 24150,
+          "state": "S",
+          "ppid": 23493,
+          "group": 23482,
+          "start": "2144173",
+          "exitStatus": 0
+        },
+        {
+          "pid": 24161,
+          "state": "S",
+          "ppid": 24150,
+          "group": 23482,
+          "start": "2144217",
+          "exitStatus": 0
+        },
+        {
+          "pid": 24162,
+          "state": "S",
+          "ppid": 24161,
+          "group": 23482,
+          "start": "2144218",
+          "exitStatus": 0
+        },
+        {
+          "pid": 24173,
+          "state": "S",
+          "ppid": 24162,
+          "group": 23482,
+          "start": "2144323",
+          "exitStatus": 0
+        },
+        {
+          "pid": 24592,
+          "state": "S",
+          "ppid": 24173,
+          "group": 23482,
+          "start": "2146558",
+          "exitStatus": 0
+        },
+        {
+          "pid": 24603,
+          "state": "S",
+          "ppid": 24592,
+          "group": 23482,
+          "start": "2146583",
+          "exitStatus": 0
+        },
+        {
+          "pid": 24604,
+          "state": "S",
+          "ppid": 24603,
+          "group": 23482,
+          "start": "2146583",
+          "exitStatus": 0
+        },
+        {
+          "pid": 29579,
+          "state": "R",
+          "ppid": 24604,
+          "group": 23482,
+          "start": "2270247",
+          "exitStatus": 0
+        }
+      ]
+    }
+  ],
+  "originalMembers": [
+    {
+      "pid": 23482,
+      "state": "S",
+      "ppid": 1,
+      "group": 23482,
+      "start": "2129508",
+      "exitStatus": 0
+    },
+    {
+      "pid": 23493,
+      "state": "S",
+      "ppid": 23482,
+      "group": 23482,
+      "start": "2129543",
+      "exitStatus": 0
+    },
+    {
+      "pid": 24150,
+      "state": "S",
+      "ppid": 23493,
+      "group": 23482,
+      "start": "2144173",
+      "exitStatus": 0
+    },
+    {
+      "pid": 24161,
+      "state": "S",
+      "ppid": 24150,
+      "group": 23482,
+      "start": "2144217",
+      "exitStatus": 0
+    },
+    {
+      "pid": 24162,
+      "state": "S",
+      "ppid": 24161,
+      "group": 23482,
+      "start": "2144218",
+      "exitStatus": 0
+    },
+    {
+      "pid": 24173,
+      "state": "S",
+      "ppid": 24162,
+      "group": 23482,
+      "start": "2144323",
+      "exitStatus": 0
+    },
+    {
+      "pid": 24592,
+      "state": "S",
+      "ppid": 24173,
+      "group": 23482,
+      "start": "2146558",
+      "exitStatus": 0
+    },
+    {
+      "pid": 24603,
+      "state": "S",
+      "ppid": 24592,
+      "group": 23482,
+      "start": "2146583",
+      "exitStatus": 0
+    },
+    {
+      "pid": 24604,
+      "state": "S",
+      "ppid": 24603,
+      "group": 23482,
+      "start": "2146583",
+      "exitStatus": 0
+    },
+    {
+      "pid": 29579,
+      "state": "R",
+      "ppid": 24604,
+      "group": 23482,
+      "start": "2270247",
+      "exitStatus": 0
+    }
+  ],
+  "remainingGroupMembers": [
+    {
+      "pid": 23482,
+      "state": "Z",
+      "ppid": 1,
+      "group": 23482,
+      "start": "2129508",
+      "exitStatus": 2
+    },
+    {
+      "pid": 29579,
+      "state": "Z",
+      "ppid": 1,
+      "group": 23482,
+      "start": "2270247",
+      "exitStatus": 2
+    }
+  ],
+  "liveAppCwdProcesses": [],
+  "appProtectedSourceDirty": [],
+  "elapsedS": 0.3453793520020554,
+  "originalReceiptState": "running",
+  "logSha256": "311745ff9f5ba4374193ba091b083c6159450a78d8ef5b29fd409d3154a4c1e1",
+  "logBytes": 2516,
+  "combinedVerificationPassed": false,
+  "cleanupComplete": false,
+  "liveProcessesTerminated": true,
+  "limits": [
+    "Original pending receipt remains unchanged.",
+    "Partial observed test failures do not establish complete suite counts.",
+    "Unreaped zombies remain explicitly recorded; no absence or perfect cleanup claim."
+  ]
+}

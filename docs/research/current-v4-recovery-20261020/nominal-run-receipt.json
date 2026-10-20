@@ -1,0 +1,42 @@
+{
+  "schema": "walkthu-current-v4-recovery-run/v1",
+  "case": "nominal",
+  "state": "passed",
+  "failure": null,
+  "exitCode": 0,
+  "elapsedSeconds": 103.822174945999,
+  "sampledChildGroupPeakRssBytes": 218808320,
+  "knownProcessEpochs": [
+    {
+      "pid": 29712,
+      "startTicks": 2282570,
+      "rssBytes": 0
+    },
+    {
+      "pid": 29719,
+      "startTicks": 2282621,
+      "rssBytes": 49352704
+    }
+  ],
+  "remainingGroup": [],
+  "cpuAffinity": [
+    1
+  ],
+  "nodeHeapMiB": 512,
+  "oomBefore": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "planSha256": "56584f0ef6cd048e3cfd4cfb6088d8720066e3aa2161004b8d7dc942d98f425a",
+  "supervisorSha256": "18fe82b4162a6d09bb9f3c8a9a5fda2db49cb51a361f67902ebddcef71d4142f",
+  "limits": [
+    "RSS/process sampling can miss peaks and short-lived identities.",
+    "No full OS/DSO attestation."
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "walkthu-recovery-support-source-cache-audit/v1",
+  "sourceCommit": "a148f9fdde0d6e705a546faab4c039c718ac40fe",
+  "sourcePinsHeld": true,
+  "sourcePins": {
+    "experiments/ordinal-monocular-map-recovery/owner.mjs": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27",
+    "experiments/ordinal-monocular-streaming-tracking/tracker.mjs": "2f9a82d9bc5342f8b933206196b738132803c96ee062ea51647be2f4f14fd49f",
+    "experiments/ordinal-monocular-tracking-v2/pnp.mjs": "134e0016431dc6585bb05b417aff851f857ac379d54c6c9300d8f2a27249a22a",
+    "experiments/ordinal-monocular-map-recovery/diagnostics/backend/ordinal-monocular-tracking-v2/pnp.mjs": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+    "experiments/ordinal-monocular-map-recovery/public-replay/backend/ordinal-monocular-tracking-v2/pnp.mjs": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+    "experiments/ordinal-monocular-map-recovery/pool-audit/backend/ordinal-monocular-tracking-v2/pnp.mjs": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+    "experiments/ordinal-monocular-map-recovery/diagnostics/results/actual2107-v1/safe-counts.json": "72b3f8081d90c9769a2029574fa3ae40e1ac0dc3370dc156c04c0baa76e34d66",
+    "experiments/ordinal-monocular-map-recovery/pool-audit/results/actual305-v1/safe-counts.json": "56a558c8a485e4405e284910ea169a6fbe9c198dfed67ed331f8d3284e34051b",
+    "apps/web/src/components/viewer/indoor-tracking/camera-observations.ts": "85b5b94fec1b90b4b9a949577a4cb01dbe14bfeab00cf9d6b971d8b7f1647018",
+    "apps/web/src/components/viewer/indoor-tracking/browser-gauge/controller.ts": "dc6416162f53f62dff757d3bc8b1a84b061eeb10bce90ff201858c4efe7d3ad4",
+    "apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs": "617fa5d4afa707a320a611434863dfafaa1fd62307b5513ed1fb2b322958e284",
+    "apps/web/src/components/viewer/indoor-tracking/browser-gauge/processing-id.mjs": "9cf67ba4227ae6d62901cd2b4d018267f89267ce1c546ea501c97a9452803465"
+  },
+  "historicalPlanSha256": "767762a244e0c1d66fe6489982fbc896ede274fe11414f7a8429c1c92958575b",
+  "journalInputs": {
+    "empty": {
+      "bytes": 7558,
+      "sha256": "74d3f65cd4efc41e289697d915b185472b93e1361e1c7ba452e68917b38ae811"
+    },
+    "frozen": {
+      "bytes": 15170,
+      "sha256": "79d527872da14c4fac0d411f57af73578bf4c90d4b582af617c1d1220f2271d3"
+    },
+    "nominal": {
+      "bytes": 6649729,
+      "sha256": "d05a707210c9e692593b4539492cbfcb2746fc887befa5c9a7032b26a8834ec6"
+    },
+    "prefix": {
+      "bytes": 3709920,
+      "sha256": "b61128ef1e675b8ad5044f7dca3848198bc20642c729ceea00ab8ae4847fcc16"
+    }
+  },
+  "cache": {
+    "all601ImageHashesMatch": true,
+    "allFourJournalHashesMatch": true,
+    "calibrationHashMatches": true,
+    "frontendPlanHashMatches": true,
+    "priorRecoveryRawFilesPresent": 0,
+    "priorRecoveryRawFilesExpected": 4,
+    "pixelDecodeExecuted": false,
+    "estimatorExecuted": false
+  },
+  "numericalSourceCurrentness": {
+    "canonical": {
+      "sha256": "134e0016431dc6585bb05b417aff851f857ac379d54c6c9300d8f2a27249a22a",
+      "matchesCurrentCanonicalPnP": true
+    },
+    "historical2107": {
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "matchesCurrentCanonicalPnP": false
+    },
+    "historical905": {
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "matchesCurrentCanonicalPnP": false
+    },
+    "historicalPool305": {
+      "sha256": "91dd3d59ccf5c38b8747d5638630cc72d26ac3e0b6416c767c3d8bd604492b53",
+      "matchesCurrentCanonicalPnP": false
+    }
+  },
+  "existingHistoricalNominalCounters": {
+    "archiveComparisons": 401,
+    "currentDescriptorsAtLeast24": 209,
+    "maximumMutualCandidates": 16,
+    "forwardRejectionReasons": {
+      "no-nearest": 1976,
+      "distance-above64": 11902,
+      "qualified-directional": 593,
+      "tied-nearest-distance": 680,
+      "ratio-not-strictly-below-three-quarters": 87
+    },
+    "newExecution": false
+  },
+  "browserSeam": {
+    "pixelDataStrippedBeforeGaugeHandoff": true,
+    "workerFrameForbidsPixelData": true,
+    "runtimeSelectsDescriptorRecovery": false,
+    "selectedBrowserProtocolOffersDescriptorImages": false
+  },
+  "physicalRevisitFalsePositiveRate": null,
+  "limits": [
+    "Read-only current source/cache audit, not a fresh descriptor or numerical replay.",
+    "Historical2107/pool305 outputs remain historical and use a different PnP body from current canonical source.",
+    "Existing601 images and journals are available; missing old recovery outputs prevent their literal reuse as current parity targets.",
+    "No physical landmarks, new/old ID associations, camera times or location are inferred."
+  ],
+  "elapsedSeconds": 1.9132893579990196,
+  "auditSourceSha256": "f138cf6fdc988e504fc932ee4a07511a169103f2c6ef4cbd013269d4fbb626c7"
+}

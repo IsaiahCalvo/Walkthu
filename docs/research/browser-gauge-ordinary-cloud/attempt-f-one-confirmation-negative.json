@@ -1,0 +1,133 @@
+{
+  "schema": "walkthu-h10-live-summary/v1",
+  "attempt": "F",
+  "wholePassed": false,
+  "actualExit": 1,
+  "wholeElapsedS": 211.4499918319998,
+  "browserIntegrationPassed": false,
+  "trackingOrPlanQualificationPassed": false,
+  "wholeFailure": "Live output accounting ENOENT for an ephemeral Node compile-cache file; original worker terminated, receipt missing.",
+  "browserFailure": "Continuous case main-timer max1396.1ms exceeds unchanged<1000ms gate; endpoint passes.",
+  "originalWorkerPostguard": "UNKNOWN; separate posthoc full source/tool/dependency check retained with restoration receipt",
+  "resultSha256": "08c3578fe19e6ba2cc7d56ddccf0c181dded0d48aceb3d494975488c84891bf9",
+  "terminalSha256": "d7264c703e588198d3634cc613a7742a2c8df45096a939b907d9d0c900d70119",
+  "privateRetention": {
+    "fileCount": 4,
+    "bytes": 20129703,
+    "hashesVerified": true,
+    "directoryMode": "0700",
+    "fileMode": "0600"
+  },
+  "cases": [
+    {
+      "name": "endpoint-held-control",
+      "state": "passed",
+      "threeFixesCaptured": false,
+      "sameSoftwareMap": false,
+      "registrationAttempted": false,
+      "registrationAccepted": false,
+      "registrationOutcome": "not-enough-current-fixes",
+      "projectionExercised": false,
+      "mainTickWindow": {
+        "samples": 375,
+        "maxGapMs": 578.3000000007451,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "controlLatencyMs": [
+        193.08623200000147,
+        70.2769380000027
+      ],
+      "trackingReplies": 8,
+      "confirmableRepliesByResponseRenderPhase": {
+        "baseline": 2,
+        "fix-1": 6
+      },
+      "requestOpCounts": {
+        "init": 5,
+        "level": 6,
+        "frame": 167,
+        "reset-registration": 1
+      },
+      "fixEventCounts": {
+        "authored-fix-arm": 1,
+        "authored-fix-timeout": 1
+      },
+      "confirmationReplies": [],
+      "ledgerComplete": true,
+      "ledgerSealed": true,
+      "ledgerCapturedMessages": 179
+    },
+    {
+      "name": "continuous-motion-real-viewer",
+      "state": "failed",
+      "threeFixesCaptured": false,
+      "sameSoftwareMap": false,
+      "registrationAttempted": false,
+      "registrationAccepted": false,
+      "registrationOutcome": "not-enough-current-fixes",
+      "projectionExercised": false,
+      "mainTickWindow": {
+        "samples": 694,
+        "maxGapMs": 1396.1000000014901,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "controlLatencyMs": [
+        122.07121700000425,
+        118.98738999999478
+      ],
+      "trackingReplies": 19,
+      "confirmableRepliesByResponseRenderPhase": {
+        "baseline": 1,
+        "fix-A": 18
+      },
+      "requestOpCounts": {
+        "init": 5,
+        "level": 6,
+        "frame": 336,
+        "confirm": 1,
+        "reset-registration": 1
+      },
+      "fixEventCounts": {
+        "authored-fix-arm": 3,
+        "authored-fix-pointer-check": 1,
+        "authored-fix-DOM-dispatch": 1,
+        "authored-fix-timeout": 2
+      },
+      "confirmationReplies": [
+        {
+          "kind": "status",
+          "reason": "browser-fix-command",
+          "actionStatus": "fix-captured",
+          "anchorCount": 1,
+          "registrationStatus": "unknown",
+          "physicalPositionKnown": false
+        }
+      ],
+      "ledgerComplete": true,
+      "ledgerSealed": true,
+      "ledgerCapturedMessages": 349
+    }
+  ],
+  "limits": [
+    "Generated camera pixels, no physical camera or phone accuracy evidence.",
+    "One real confirmation command is captured by the Worker; three-fix registration and projection remain unavailable.",
+    "Do not relabel a failed responsiveness or whole result as a pass.",
+    "D and F actual frame timings differ; event-order regression is controlled separately, not a same-input numerical comparison."
+  ],
+  "posthocSourceCheck": {
+    "schema": "walkthu-posthoc-source-check/v1",
+    "passed": true,
+    "sourcePins": 1369,
+    "toolPins": 602,
+    "dependencyRows": 65098,
+    "elapsedS": 17.65840566499901,
+    "originalWorkerReceiptPresent": false,
+    "repairsOriginalWholeResult": false
+  },
+  "restore": {
+    "restored": true,
+    "productionOutputIdentityRetained": true,
+    "generatedNextEnvOriginalIdentityAndBytesRestored": true
+  },
+  "knownObservedEpochsAbsent": 16
+}

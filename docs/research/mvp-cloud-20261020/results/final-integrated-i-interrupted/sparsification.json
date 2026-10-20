@@ -1,0 +1,23 @@
+{
+  "schema": "walkthu-reproducible-checkout-sparsification/v1",
+  "reason": "Admit independent browser execution within unchanged15GiB ceiling and512MiBTMP floor. No numerical/resourcegate relaxed.",
+  "rootSource": {
+    "path": "/tmp/walkthu-mvp-results-20261020",
+    "head": "4178250f9dab67bd08ff63f7941fdd612cc7c222",
+    "treeUnchanged": "d3d68e0ebbcabff343ff9c89a52b16a0b179a3e2",
+    "patterns": [
+      "/*",
+      "!/apps/mobile/",
+      "/apps/mobile/src/features/capture/",
+      "!/experiments/basalt-frontend-pipeline/",
+      "!/experiments/native-basalt-jni/"
+    ]
+  },
+  "releasedCheckouts": [
+    "/tmp/walkthu-browser-recovery-audit-20261020",
+    "/tmp/walkthu-tracking-causal-review-20261020",
+    "/tmp/walkthu-integrated-runtime-replay-20261020",
+    "/tmp/walkthu-viewer-ordinary-20261020"
+  ],
+  "retained": "All Git history/object bodies, owned source/audit/host/kernel/vendor paths, all unique untracked/cache/raw/evidence outputs; only reproducible committed working-tree bodies sparsified. Actual app and active recovery checkout untouched."
+}

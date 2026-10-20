@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-terminated-release-controls/v1",
+  "command": [
+    "taskset",
+    "-c",
+    "1",
+    "python3",
+    "-B",
+    "docs/research/browser-gauge-ordinary-cloud/controls-handoff.py"
+  ],
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "first_attempt": {
+    "passed": 5,
+    "failed": 0,
+    "elapsed_s": 0.696
+  },
+  "hardened_attempt": {
+    "passed": 5,
+    "failed": 0,
+    "elapsed_s": 0.427,
+    "added_refusals": [
+      "wrong zombie start tuple",
+      "zombie tuple outside declared scope"
+    ]
+  },
+  "actual_child": "forked, observed Linux Z, finally reaped with waitpid; no orphan left",
+  "source_sha256": {
+    "docs/research/browser-gauge-ordinary-cloud/layout.py": "be53b2b1a62da1b4c1714ca895c3d137c439380bb49a446de7a11eef20d5fa44",
+    "docs/research/browser-gauge-ordinary-cloud/controls-handoff.py": "a606a8ebb50178f64cba59d623ddbac4dbb6fe53972c518870fd23a7a473bdb8"
+  },
+  "limits": [
+    "No app/browser/estimator executed by these controls.",
+    "Original interrupted verification remains unsuccessful.",
+    "Caller must establish complete observed process scope and no surviving writers before any release."
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "walkthu-partial-final-integrated-i/v1",
+  "source": "a148f9fdde0d6e705a546faab4c039c718ac40fe",
+  "status": "interrupted, unsuccessful, no complete combined suite result",
+  "originalSupervisor": "Observed SIGKILL exit9 and zombie; cause unknown. Original running receipt unchanged.",
+  "explicitStop": "Orphan npm group stopped with SIGINT after three observed failed test cases; no live group/app-cwd writers remain. Three unreaped zombies including original supervisor retained.",
+  "observedStages": {
+    "lint": "pass with5warnings",
+    "shared": "691pass/31files",
+    "web": "three failed case headlines observed; complete counts and failure stacks unavailable",
+    "mobile_types_build_audits": "not reached"
+  },
+  "build": "original production directory and generated-file inodes/bytes restored before independentDsetup",
+  "operatorCorrection": "Unused first terminated release accidentally named an unknown outer-wrapper epoch; corrected binding removes it before any consumption. Both artifacts retained.",
+  "subsequentAdmission": "Explicit terminated-app release retains originalVerificationPassed=false, allOwnedEpochsAbsent=false and actualsameepochZ checks; independent five handoff controls pass0.427s.",
+  "resourceRetention": "Only reproducible committed Git checkout bodies sparsified; unique cache/raw/evidence outputs retained; Git histories unchanged. Actual app and active recovery checkout untouched.",
+  "files": {
+    "final-integrated-i.json": {
+      "bytes": 1960,
+      "sha256": "6e472936f419239b79f3a5a0b359b842964958d3abc65f8240e39f5ad38e78d8"
+    },
+    "final-integrated-i.log": {
+      "bytes": 2516,
+      "sha256": "311745ff9f5ba4374193ba091b083c6159450a78d8ef5b29fd409d3154a4c1e1"
+    },
+    "orphan-command-stop.json": {
+      "bytes": 4572,
+      "sha256": "2e81858df9074ff32543608a3f1e0880cf02eaf311f4fc52a46f6290de490524"
+    },
+    "preservation.json": {
+      "bytes": 360,
+      "sha256": "43bf43167c9c9944eebcc8ddbeb7c25a09c4fd46fd3b0c87a5badfd1dcd6a746"
+    },
+    "restore-receipt.json": {
+      "bytes": 592,
+      "sha256": "f4e627638f6721d4a228370ac12f373056f72420328c479a78ae550e774e23d6"
+    },
+    "sparsification.json": {
+      "bytes": 1075,
+      "sha256": "ac293d65deafa011fe947d0e41f975afc20a2becd6ba3d7ac707e3d09a651b43"
+    },
+    "supervisor-interruption-observation.json": {
+      "bytes": 1462,
+      "sha256": "9bb2465401d8383f03e75fef9481d5f8a1f0e11f43402946c90f1fffa99659b7"
+    },
+    "terminated-app-release-corrected.json": {
+      "bytes": 1779,
+      "sha256": "ac811ce8dc8799d48d853b324d913040f3e8265bdfcdd0822671d97799f5a13a"
+    },
+    "terminated-app-release.json": {
+      "bytes": 1390,
+      "sha256": "7798d8ee50916b8df5374ac6f16618436626484823c837ba69d6b82c7d51bf9b"
+    }
+  }
+}

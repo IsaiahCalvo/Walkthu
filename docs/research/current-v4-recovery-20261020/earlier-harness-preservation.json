@@ -1,0 +1,48 @@
+{
+  "schema": "walkthu-current-recovery-prior-harness-retention/v1",
+  "files": [
+    {
+      "caseFamily": "a",
+      "harness": "run.py",
+      "sha256": "18fe82b4162a6d09bb9f3c8a9a5fda2db49cb51a361f67902ebddcef71d4142f",
+      "retainedCopyMatchesOriginalPin": true
+    },
+    {
+      "caseFamily": "a",
+      "harness": "driver.mjs",
+      "sha256": "c630aec23a76124891ed281c20b62a951b582911c36b3858ff5202911898198c",
+      "retainedCopyMatchesOriginalPin": true
+    },
+    {
+      "caseFamily": "a",
+      "harness": "prepare.py",
+      "sha256": "1273608100c7f1b575470232f4491e777e0f488b175e99ec780898aae14117ed",
+      "retainedCopyMatchesOriginalPin": true
+    },
+    {
+      "caseFamily": "b",
+      "harness": "controls.mjs",
+      "sha256": "414799d36072d552eb3e3ebe65668607cc8f78c24388c8318bc3cbe0f0ba2aff",
+      "retainedCopyMatchesOriginalPin": true
+    },
+    {
+      "caseFamily": "b",
+      "harness": "run.py",
+      "sha256": "18fe82b4162a6d09bb9f3c8a9a5fda2db49cb51a361f67902ebddcef71d4142f",
+      "retainedCopyMatchesOriginalPin": true
+    },
+    {
+      "caseFamily": "b",
+      "harness": "driver.mjs",
+      "sha256": "5692b609733ac06e268d16b6708745a4fb7695d63b3bb00c42ea78fe14a0ce3e",
+      "retainedCopyMatchesOriginalPin": true
+    },
+    {
+      "caseFamily": "b",
+      "harness": "prepare.py",
+      "sha256": "f9000cac3ed9430d240a34845bd0daefc3feb24d79916dd452e3be04dca70437",
+      "retainedCopyMatchesOriginalPin": true
+    }
+  ],
+  "privateSnapshotsRetained": true
+}

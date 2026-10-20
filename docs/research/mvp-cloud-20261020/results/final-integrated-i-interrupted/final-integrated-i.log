@@ -1,0 +1,62 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+/tmp/walkthu-mvp-delivery-20261020/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs
+  3:55  warning  'mul' is defined but never used  @typescript-eslint/no-unused-vars
+
+/tmp/walkthu-mvp-delivery-20261020/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs
+  283:10  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  295:9   warning  'img' is assigned a value but never used                               @typescript-eslint/no-unused-vars
+  295:25  warning  'w' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+  295:39  warning  'h' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+
+✖ 5 problems (0 errors, 5 warnings)
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /tmp/walkthu-mvp-delivery-20261020/packages/shared
+
+
+ Test Files  31 passed (31)
+      Tests  691 passed (691)
+   Start at  18:54:36
+   Duration  20.13s (transform 2.56s, setup 0ms, import 3.86s, tests 4.59s, environment 8ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /tmp/walkthu-mvp-delivery-20261020/apps/web
+
+ ❯ |unit| src/components/upload/home/settings-account-section.test.tsx (5 tests | 1 failed) 8854ms
+     × requires the exact email and explains survivor-organization transfer 7650ms
+ ❯ |postgres-integration| src/lib/imported-pdf-annotation-edits-postgres.test.ts (22 tests | 1 failed) 112726ms
+     × fails closed before mutation when KAL-353 or KAL-358 catalog state drifts 34945ms
+ ❯ |postgres-integration| src/lib/pdf-first-page-preview-postgres.test.ts (27 tests | 1 failed) 122539ms
+     × leases, backs off, and fairly claims 'existing_floor_upload_cleanup_outbox' jobs 44920ms

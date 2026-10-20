@@ -1,5 +1,5 @@
 """Authored tiny Git/file handoff fixtures, never an application checkout."""
-import hashlib,importlib.util,json,os,shutil,subprocess,tempfile,unittest,uuid
+import hashlib,importlib.util,json,os,shutil,subprocess,tempfile,time,unittest,uuid
 from pathlib import Path
 spec=importlib.util.spec_from_file_location('ordinary_handoff',Path(__file__).with_name('layout.py'));layout=importlib.util.module_from_spec(spec);spec.loader.exec_module(layout)
 class Handoff(unittest.TestCase):
@@ -19,6 +19,26 @@ class Handoff(unittest.TestCase):
   result=layout.restore(state,{**self.binding,'generatedNextEnvFinal':after});self.assertTrue(result['restored']);self.assertEqual(layout.inode(self.root/'apps/web/.next'),self.plan['productionOutputIdentity']);self.assertEqual((self.root/'apps/web/.next/prod').read_bytes(),b'untouched production output');self.assertEqual((self.meta/'dev-next/dev').read_bytes(),b'dev result');self.assertFalse((self.root/'apps/web/src/app/dev/browser-gauge-actual-viewer/page.tsx').exists())
   if present:self.assertEqual((layout.inode(generated),layout.sha(generated)),original)
   else:self.assertFalse(generated.exists())
+ def test_explicit_terminated_release_accepts_only_observed_zombies(self):
+  child=os.fork()
+  if child==0:os._exit(0)
+  try:
+   deadline=time.monotonic()+2
+   while True:
+    fields=Path('/proc',str(child),'stat').read_text().rsplit(')',1)[1].split()
+    if fields[0]=='Z':break
+    self.assertLess(time.monotonic(),deadline);time.sleep(.01)
+   epoch={'pid':child,'start':fields[19]}
+   release={**self.binding,'schema':'walkthu-linux-terminated-app-release/v1','allOwnedEpochsAbsent':False,'allOwnedEpochsTerminated':True,'originalVerificationPassed':False,'knownOwnedEpochs':[epoch,self.binding['knownOwnedEpochs'][0]],'unreapedZombieEpochs':[epoch]}
+   layout.terminal(release)
+   with self.assertRaises(AssertionError):layout.terminal({**release,'unreapedZombieEpochs':[]})
+   with self.assertRaises(AssertionError):layout.terminal({**release,'unreapedZombieEpochs':[{'pid':child,'start':str(int(fields[19])+1)}]})
+   with self.assertRaises(AssertionError):layout.terminal({**release,'unreapedZombieEpochs':[epoch,{'pid':2147483630,'start':'0'}]})
+   with self.assertRaises(AssertionError):layout.terminal({**release,'originalVerificationPassed':True})
+   with self.assertRaises(AssertionError):layout.terminal({**self.binding,'knownOwnedEpochs':[epoch,self.binding['knownOwnedEpochs'][0]]})
+   own=Path('/proc/self/stat').read_text().rsplit(')',1)[1].split();live={'pid':os.getpid(),'start':own[19]}
+   with self.assertRaises(AssertionError):layout.terminal({**release,'knownOwnedEpochs':[live,epoch],'unreapedZombieEpochs':[live,epoch]})
+  finally:os.waitpid(child,0)
  def test_original_generated_roundtrip(self):self.roundtrip(True)
  def test_original_absence_roundtrip(self):self.roundtrip(False)
  def test_bad_admission_refuses_before_mutation(self):

@@ -1,0 +1,162 @@
+{
+  "schema": "walkthu-current-v4-recovery-case-result/v1",
+  "case": "nominal",
+  "transactions": 601,
+  "inputAdmissionAdaptation": {
+    "scope": "provided-model-research-only-not-unmodified-browser",
+    "sourcePath": "experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+    "edits": [
+      [
+        "m.protocol !== 'walkthu-declared-ordinal-camera-model/v1'",
+        "m.protocol !== 'walkthu-provided-virtual-pinhole-model/v1'"
+      ],
+      [
+        "m.intrinsicsProvenance !== 'explicit-developer-intrinsics-not-measured'",
+        "m.intrinsicsProvenance !== 'provided-ds-derived-virtual-camera-not-phone'"
+      ],
+      [
+        "m.distortion !== 'declared-zero-unmeasured'",
+        "m.distortion !== 'rectified-projection-model-zero'"
+      ]
+    ],
+    "inputModelOrKOrKeysOrClocksChanged": false
+  },
+  "sourceCommit": "a148f9fdde0d6e705a546faab4c039c718ac40fe",
+  "journalSha256": "d05a707210c9e692593b4539492cbfcb2746fc887befa5c9a7032b26a8834ec6",
+  "planSha256": "56584f0ef6cd048e3cfd4cfb6088d8720066e3aa2161004b8d7dc942d98f425a",
+  "closureSha256": "8609dabf8647d658998a72f20b6530620ff9592ede21ceb88237764813295cdd",
+  "ordinaryPoses": 0,
+  "recoveredPoses": 0,
+  "actualRecoveryPnPCalls": 0,
+  "maximumArchiveKeyframes": 1,
+  "maximumArchiveAssociations": 38,
+  "maximumMutualCandidates": 16,
+  "eligiblePostLossFeaturesAtLeast24": 213,
+  "eligiblePostLossDescriptorsAtLeast24": 209,
+  "currentOwnerOutputParity": 601,
+  "freshPrefixParity": 0,
+  "negativePreinterventionParity": 0,
+  "archiveComparisons": 401,
+  "forwardReasons": {
+    "no-nearest": 1976,
+    "distance-above64": 11902,
+    "qualified-directional": 593,
+    "tied-nearest-distance": 680,
+    "ratio-not-strictly-below-three-quarters": 87
+  },
+  "backwardReasons": {
+    "distance-above64": 8715,
+    "qualified-directional": 606,
+    "tied-nearest-distance": 657,
+    "ratio-not-strictly-below-three-quarters": 83
+  },
+  "currentDescriptorCounts": {
+    "0": 53,
+    "7": 1,
+    "8": 14,
+    "9": 18,
+    "10": 8,
+    "11": 6,
+    "12": 7,
+    "13": 4,
+    "14": 5,
+    "15": 3,
+    "16": 6,
+    "17": 10,
+    "18": 5,
+    "19": 3,
+    "20": 4,
+    "21": 19,
+    "22": 4,
+    "23": 23,
+    "24": 3,
+    "25": 3,
+    "26": 7,
+    "27": 14,
+    "28": 29,
+    "29": 27,
+    "30": 2,
+    "31": 3,
+    "32": 7,
+    "33": 3,
+    "34": 7,
+    "35": 1,
+    "36": 2,
+    "37": 5,
+    "38": 19,
+    "39": 3,
+    "40": 7,
+    "41": 9,
+    "42": 1,
+    "43": 4,
+    "44": 2,
+    "45": 1,
+    "47": 1,
+    "48": 2,
+    "49": 1,
+    "50": 1,
+    "51": 5,
+    "52": 3,
+    "53": 9,
+    "54": 5,
+    "55": 7,
+    "56": 4,
+    "57": 2,
+    "59": 2,
+    "60": 2,
+    "61": 5,
+    "65": 1
+  },
+  "mutualCandidateCounts": {
+    "0": 219,
+    "1": 79,
+    "2": 43,
+    "3": 18,
+    "4": 10,
+    "5": 5,
+    "6": 4,
+    "7": 5,
+    "8": 2,
+    "9": 6,
+    "10": 4,
+    "11": 1,
+    "14": 3,
+    "16": 2
+  },
+  "archiveViewDescriptorCounts": {
+    "[38]": 402
+  },
+  "extractionRejections": {
+    "incomplete-descriptor-support": 229
+  },
+  "phases": {
+    "original-tracking": 199,
+    "recovery-search": 402
+  },
+  "reasons": {
+    "waiting-for-current-features": 7,
+    "waiting-for-common-chronological-anchor": 4,
+    "rotation-explains-motion": 116,
+    "homography-dominant": 22,
+    "insufficient-image-spread": 45,
+    "essential-support-insufficient": 3,
+    "rotation-disagreement": 1,
+    "owned-seed-awaiting-new-current-PnP": 1,
+    "pnp-insufficient-map-matches": 1,
+    "no-geometrically-supported-old-map-recovery": 401
+  },
+  "physicalRevisitFalsePositiveRate": null,
+  "geometricAdversarialRejectionQualified": false,
+  "sourcePinsHeld": true,
+  "pixelAndFeatureInputExact": true,
+  "rawSha256": "184148071da31a198d092ea108d749844b6e576fb18e2900c02bdb9722f945ef",
+  "evidenceLimits": [
+    "Public provided virtual-camera pixels and sealed features, not phone accuracy or physical revisit truth.",
+    "Current numerical/recovery body behind an exact three-literal provided-model research admission adaptation, not unmodified browser/a174 integration.",
+    "Nominal/prefix telemetry-stripped outputs match a fresh current-source owner, not the historical backend.",
+    "Wrong-image deliberately substitutes source-zero descriptor image after fixed input200; feature/header inputs remain untouched.",
+    "Shuffle deliberately permutes descriptor bytes only after genuine archive construction; no raw feature/ID binding is supplied.",
+    "Zero adversarial recovered poses without qualifying PnP attempts does not measure a false-positive rate.",
+    "No app/browser responsiveness, registration, floor, scale, carrying heading or production qualification."
+  ]
+}

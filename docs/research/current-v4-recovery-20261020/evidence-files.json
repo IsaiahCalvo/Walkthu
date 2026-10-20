@@ -1,0 +1,70 @@
+{
+  "README.md": {
+    "bytes": 4777,
+    "sha256": "5270cde56e38bd10ac6597436bec6abee33a223e1621dc9697c6a58ee500fe2e"
+  },
+  "checkpoint.json": {
+    "bytes": 728,
+    "sha256": "b7945454d182807578616bfb764da2e635d02db71571fab48548e60a85d15e46"
+  },
+  "controls.stdout": {
+    "bytes": 159,
+    "sha256": "dd0417f12c7d127c66a441b491fc8e8e9951e0edc618fd9d7adc377677165b37"
+  },
+  "derivation.json": {
+    "bytes": 29157,
+    "sha256": "758ae7b5cc811c9fccce5ee4956ad7e024818dd2b0a30120db203f96b32f5be3"
+  },
+  "earlier-harness-preservation.json": {
+    "bytes": 1503,
+    "sha256": "781249ff643a437254193b1cc64b9debf08f8849c147857e902b7c7cbe182d9a"
+  },
+  "lk-association-proposal.json": {
+    "bytes": 2045,
+    "sha256": "f84cc88e9781b01b2190dd4cd32ea8e78ed1d2be1171c479018cc6add597b455"
+  },
+  "lk-association-source-review.md": {
+    "bytes": 6363,
+    "sha256": "91c82132d0baae40e49df95e6bd250f7ee537525ed9623fe65a999ecf9ad84e2"
+  },
+  "nominal-run-receipt.json": {
+    "bytes": 947,
+    "sha256": "f16c98be20afb5526e9afc1336b29449f379a4581f450ee4d5fa1d288e284e74"
+  },
+  "nominal-safe-result.json": {
+    "bytes": 4671,
+    "sha256": "482097da44f03c0dc74fcd9186419037b6c414fc7d84012aef0ee15fa1981eec"
+  },
+  "prefix-run-receipt.json": {
+    "bytes": 947,
+    "sha256": "50a4c75dbd1a342326ff071d3c0017874a1488b73eed5c3f0a0806ba2694e35d"
+  },
+  "prefix-safe-result.json": {
+    "bytes": 4340,
+    "sha256": "c751b983247905eaacfacffedfd6c63d67f98e4647735b46c8f7040ee48d1f5f"
+  },
+  "private-retention.json": {
+    "bytes": 2099,
+    "sha256": "27cafc9c4ee9f7ffc49a21adadc5682d3b3d7678646373fab2f8122fd53da2e9"
+  },
+  "shuffle-run-receipt.json": {
+    "bytes": 949,
+    "sha256": "578b1dee2b93c4e19446fbab9914845b8e31334986ae25149d108732d6094f4e"
+  },
+  "shuffle-safe-result.json": {
+    "bytes": 4768,
+    "sha256": "968870ecb28bfa8deb94179f198a86bf70ca58d1949085c14608bf58e5c26165"
+  },
+  "strict-admission-failed.json": {
+    "bytes": 1171,
+    "sha256": "ee0b9ae53401f8c38b89126235449e84b7a7066ed5bd779d6f4fca13507e66ed"
+  },
+  "wrong-image-run-receipt.json": {
+    "bytes": 951,
+    "sha256": "15b01d17ac0f38ad1bb57c0261d27d3d8ec7496b5ff09c42ebdcf9f7faf8a363"
+  },
+  "wrong-image-safe-result.json": {
+    "bytes": 4631,
+    "sha256": "fa07a5c6b26e4de5cd41b6b4f46038b31885785851555bfa6af02d10137a2fa3"
+  }
+}

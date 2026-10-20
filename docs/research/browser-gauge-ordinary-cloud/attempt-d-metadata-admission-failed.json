@@ -1,0 +1,10 @@
+{
+  "schema": "walkthu-freeze-metadata-admission-failure/v1",
+  "status": "failed before execution plan",
+  "actualBrowserExecuted": false,
+  "requestSha256": "4fe6adfb4072c7e458e0e7e79d56e7ae384914eaa44b9b5497c1e0084925ef14",
+  "stage": "final metadata-only elapsed<85 assertion after verify_layout and verify_sources completed",
+  "elapsedS": "unknown exact; exceeded85s",
+  "retainedArtifacts": "/dev/shm/walkthu-h10-ordinary-freeze-20261020-d",
+  "followup": "same full checks and input request, metadata cap150s only; browser420s and all scientific windows unchanged"
+}

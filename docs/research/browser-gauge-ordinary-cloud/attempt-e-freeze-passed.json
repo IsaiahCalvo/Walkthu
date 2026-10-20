@@ -1,0 +1,20 @@
+{
+  "actualBrowserWholeS": 420,
+  "authority": "Source/tool/dependency/layout freeze only, no application/browser/Worker executed",
+  "defaultDevOutputSupport": "UNKNOWN",
+  "dependencyRows": 65098,
+  "elapsedS": 31.985763593002048,
+  "metadataAdmissionCapS": 150,
+  "passed": true,
+  "plan": {
+    "bytes": 679484,
+    "path": "/dev/shm/walkthu-h10-ordinary-freeze-20261020-e/execution-plan.json",
+    "realpath": "/dev/shm/walkthu-h10-ordinary-freeze-20261020-e/execution-plan.json",
+    "sha256": "ade6b6b1ba260534f0fe6f3d13751de4033f5dc4d72eac5e273705028effd407"
+  },
+  "rawAliasRows": 74,
+  "requestSha256": "4fe6adfb4072c7e458e0e7e79d56e7ae384914eaa44b9b5497c1e0084925ef14",
+  "sourceHead": "a148f9fdde0d6e705a546faab4c039c718ac40fe",
+  "sourcePins": 1369,
+  "toolPins": 602
+}
