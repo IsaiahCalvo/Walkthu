@@ -1,0 +1,21 @@
+✔ real motion after the stationary prefix produces one causal current two-view proposal (709.738288ms)
+✔ request replay cannot reset chronology or recover on the later nominal sequence (63.884658ms)
+✔ supplied skipped read ordinals and request IDs are retained rather than rebased to zero (1.731162ms)
+✔ empty accepted input retires all alive IDs and old IDs cannot return (4.39413ms)
+✔ a missing old mint cannot resurrect even with apparently valid new IDs beside it (8.317561ms)
+✔ old anchors with retired IDs are skipped without joining them to unrelated fresh tracks (171.56643ms)
+✔ prefix decisions are identical without future motion or completion affecting earlier outputs (272.982937ms)
+✔ nonplanar parallax recovers actual analytic camera motion up to a unit scale gauge (330.429618ms)
+✔ static cannot authorize a translational seed (3.554118ms)
+✔ pure rotation cannot authorize a translational seed (6.650426ms)
+✔ planar translation cannot authorize a translational seed (0.243367ms)
+✔ insufficient parallax cannot authorize a translational seed (3.905396ms)
+✔ spatially collapsed observations cannot create a finite-looking map (2.06342ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2186.432598

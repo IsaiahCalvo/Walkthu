@@ -1,0 +1,44 @@
+[
+  {
+    "name": "canonical13",
+    "exitCode": 0,
+    "wallSeconds": 2.389121920001344,
+    "maximumChildRSSKiBSoFar": 52352,
+    "arguments": [
+      "node",
+      "--max-old-space-size=512",
+      "--test",
+      "--test-concurrency=1",
+      "--test-name-pattern=^(?:nonplanar\\ parallax\\ recovers\\ actual\\ analytic\\ camera\\ motion\\ up\\ to\\ a\\ unit\\ scale\\ gauge|static\\ cannot\\ authorize\\ a\\ translational\\ seed|pure\\ rotation\\ cannot\\ authorize\\ a\\ translational\\ seed|planar\\ translation\\ cannot\\ authorize\\ a\\ translational\\ seed|insufficient\\ parallax\\ cannot\\ authorize\\ a\\ translational\\ seed|spatially\\ collapsed\\ observations\\ cannot\\ create\\ a\\ finite\\-looking\\ map|real\\ motion\\ after\\ the\\ stationary\\ prefix\\ produces\\ one\\ causal\\ current\\ two\\-view\\ proposal|request\\ replay\\ cannot\\ reset\\ chronology\\ or\\ recover\\ on\\ the\\ later\\ nominal\\ sequence|supplied\\ skipped\\ read\\ ordinals\\ and\\ request\\ IDs\\ are\\ retained\\ rather\\ than\\ rebased\\ to\\ zero|empty\\ accepted\\ input\\ retires\\ all\\ alive\\ IDs\\ and\\ old\\ IDs\\ cannot\\ return|a\\ missing\\ old\\ mint\\ cannot\\ resurrect\\ even\\ with\\ apparently\\ valid\\ new\\ IDs\\ beside\\ it|old\\ anchors\\ with\\ retired\\ IDs\\ are\\ skipped\\ without\\ joining\\ them\\ to\\ unrelated\\ fresh\\ tracks|prefix\\ decisions\\ are\\ identical\\ without\\ future\\ motion\\ or\\ completion\\ affecting\\ earlier\\ outputs)$",
+      "experiments/ordinal-monocular-vo-v2/initializer.test.mjs",
+      "experiments/ordinal-monocular-streaming-bootstrap/bootstrap.test.mjs"
+    ]
+  },
+  {
+    "name": "candidate13-plus-inverse1",
+    "exitCode": 0,
+    "wallSeconds": 4.1370234889982385,
+    "maximumChildRSSKiBSoFar": 63428,
+    "arguments": [
+      "node",
+      "--max-old-space-size=512",
+      "--test",
+      "--test-concurrency=1",
+      "experiments/browser-bootstrap-shadow/candidate-core.test.mjs",
+      "experiments/browser-bootstrap-shadow/candidate-source.test.mjs"
+    ]
+  },
+  {
+    "name": "shadow4",
+    "exitCode": 0,
+    "wallSeconds": 1.7665232840008684,
+    "maximumChildRSSKiBSoFar": 63428,
+    "arguments": [
+      "node",
+      "--max-old-space-size=512",
+      "--test",
+      "--test-concurrency=1",
+      "experiments/browser-bootstrap-shadow/shadow.test.mjs"
+    ]
+  }
+]

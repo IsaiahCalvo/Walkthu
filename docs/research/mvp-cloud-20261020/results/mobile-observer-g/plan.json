@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "npm",
+    "run",
+    "test",
+    "-w",
+    "@walkthrough/mobile",
+    "--",
+    "src/features/capture/BasaltIndoorSession.test.ts",
+    "--testNamePattern",
+    "commits a replacement diagnostics observer without restarting the active source",
+    "--reporter=verbose",
+    "--reporter=json",
+    "--outputFile=/tmp/walkthu-mobile-observer-focus-20261020-g/vitest.json"
+  ],
+  "testTimeoutOverride": false,
+  "hookTimeoutOverride": false,
+  "executionSeconds": 90,
+  "cleanupSeconds": 15,
+  "outerSeconds": 150,
+  "outerKillTailSeconds": 60,
+  "cpuAffinity": [
+    0,
+    2,
+    3
+  ],
+  "nodeHeapMiB": 1536
+}

@@ -1,0 +1,13 @@
+{
+  "exitCode": 0,
+  "wallSeconds": 8.313384764998773,
+  "maximumChildRSSKiB": 182592,
+  "cpu": 1,
+  "nodeHeapMiB": 512,
+  "outerTimeoutSeconds": 180,
+  "nodeTimeoutSeconds": 150,
+  "safeResultSha256": "510f22aebcc8e8edb18afa5ca922b2da7604a347bce49a6972158fd707be2e71",
+  "decision": "Reject integration: no earlier/new proposal on any of seven fixed original preseed prefixes; keep canonical selector",
+  "originalFailurePreserved": true,
+  "executionPlanSha256": "751fef2ee6a1bca3f71c241f92852ac41c060579d7701a6a8f59e33bf4a35a38"
+}

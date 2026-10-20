@@ -1,0 +1,24 @@
+{
+  "schema": "walkthu-bootstrap-shadow-execution-record/v1",
+  "baselineOnly": true,
+  "exitCode": 0,
+  "cpu": 1,
+  "nodeHeapMiB": 512,
+  "outerTimeoutSeconds": 180,
+  "bashTime": "real 3.21\nuser 2.91\nsys 0.30",
+  "safeResultSha256": "96d769c3d638692740c9321f6448d6cf07485dcd3f941a43fd960e550b9183cf",
+  "rootUnchangedRuntimeReplaySafeProofSha256": "25c12f3fc7edf955f0145e3f740609d7588410882784f09762477fa6d166b51b",
+  "controlsPassed": 4,
+  "controlsSha256": "f20a540d9b168b9e51a5f697e669a2f34e70bd577d46bcf3af49cf56fcd7051e",
+  "initialLaunchFailure": {
+    "exitCode": 127,
+    "reason": "/usr/bin/time unavailable; numerical CLI did not start"
+  },
+  "previousCompletedRun": {
+    "safeResultSha256": "2d978ff9f7c9f01333c1d11824eddda6f8803862b9b176263e1e8c3de84a8c69",
+    "bashRealSeconds": 6.33,
+    "reasonForRepeat": "requested attribution of repeated runs to authored phases; unchanged pair solves"
+  },
+  "totalPeakRSS": "not sampled; Node heap bound is not total RSS attestation",
+  "claim": "observed baseline selection only; no alternate pair ranking/solves or policy efficacy"
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-prospective-oldest-middle-policy-freeze/v1",
+  "selector": "eligible[actualSolverCalls%2===0?0:floor(eligible.length/2)] in chronological eligible order",
+  "solvesPerCurrent": 1,
+  "acceptedWindow": 64,
+  "stop": "candidate first proposal or original baseline seed boundary, whichever first; every original no-seed map gets its complete original preseed prefix",
+  "originalPreSeedInputs": 332,
+  "canonicalCoreCaseNames": [
+    "nonplanar parallax recovers actual analytic camera motion up to a unit scale gauge",
+    "static cannot authorize a translational seed",
+    "pure rotation cannot authorize a translational seed",
+    "planar translation cannot authorize a translational seed",
+    "insufficient parallax cannot authorize a translational seed",
+    "spatially collapsed observations cannot create a finite-looking map",
+    "real motion after the stationary prefix produces one causal current two-view proposal",
+    "request replay cannot reset chronology or recover on the later nominal sequence",
+    "supplied skipped read ordinals and request IDs are retained rather than rebased to zero",
+    "empty accepted input retires all alive IDs and old IDs cannot return",
+    "a missing old mint cannot resurrect even with apparently valid new IDs beside it",
+    "old anchors with retired IDs are skipped without joining them to unrelated fresh tracks",
+    "prefix decisions are identical without future motion or completion affecting earlier outputs"
+  ],
+  "canonicalCoreCount": 13,
+  "candidateEquivalentCoreCount": 13,
+  "additionalSourceInverseControls": 1,
+  "noThresholdChanges": true,
+  "noEndToEndPrediction": true,
+  "sourceManifestSha256": "7c97244a97ca52034b4e787270c260d551a2613c2b3e37fa20a5d84bce452631"
+}

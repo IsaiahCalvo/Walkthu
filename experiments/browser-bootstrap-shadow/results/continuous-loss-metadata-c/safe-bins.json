@@ -1,0 +1,164 @@
+{
+  "schema": "walkthu-matched-continuous-map-loss-safe-bins/v1",
+  "scope": "metadata-only; feature membership relative to delivered geometry cohorts, not unseen frontend callbacks",
+  "ledgerSha256": "a030224dd962bd193a48a1541ff770f67274f0d483fcc2e0589ff00778462db7",
+  "traceSha256": "7bf1d58c47138eca9c8afcbddde4905718618d79e4e54c0080e08992d8e8bb4d",
+  "losses": [
+    {
+      "authoredRequestPhase": "fix-A",
+      "reason": "pnp-insufficient-ransac-support",
+      "mappedSupport": {
+        "currentFeatures": 76,
+        "mappedMatches": 76,
+        "unmappedFeatures": 0,
+        "prePoseLandmarkDenominator": 76
+      },
+      "actualPnPCallsThisInput": 1,
+      "currentInputConsumed": true,
+      "successfulTrackingInputsBeforeLoss": 3,
+      "sourceOrdinalGapFromLastGeometryInputBin": "2-3",
+      "membershipRelativeToLastActualGeometryInput": {
+        "previousFeatureCountBin": "64-80",
+        "currentFeatureCountBin": "64-80",
+        "retainedFeatureCountBin": "64-80",
+        "newFeatureCountBin": "0",
+        "allCurrentFeaturesRetained": true,
+        "allCurrentFeaturesNew": false
+      },
+      "precedingDeliveredAbsences": [],
+      "frontend": {
+        "state": "observed",
+        "inputState": "tracked",
+        "inputReason": "pixel-correspondences-only",
+        "quality": {
+          "seeded": 0,
+          "previous": 76,
+          "forwardAccepted": 76,
+          "retained": 76,
+          "retainedRatio": 1
+        },
+        "retiredFeatureCountBin": "0"
+      },
+      "nextFreshObservedInputsInSameSourceContext": [
+        {
+          "authoredRequestPhase": "fix-A",
+          "sourceOrdinalGapFromLossBin": "2-3",
+          "frontendState": "observed",
+          "frontendInputReason": "pixel-correspondences-only",
+          "recordedBaselineTrackingPhase": "waiting",
+          "membershipRelativeToLostObservedCohort": {
+            "previousFeatureCountBin": "64-80",
+            "currentFeatureCountBin": "64-80",
+            "retainedFeatureCountBin": "64-80",
+            "newFeatureCountBin": "0",
+            "allCurrentFeaturesRetained": true,
+            "allCurrentFeaturesNew": false
+          }
+        },
+        {
+          "authoredRequestPhase": "fix-A",
+          "sourceOrdinalGapFromLossBin": "2-3",
+          "frontendState": "observed",
+          "frontendInputReason": "pixel-correspondences-only",
+          "recordedBaselineTrackingPhase": "waiting",
+          "membershipRelativeToLostObservedCohort": {
+            "previousFeatureCountBin": "64-80",
+            "currentFeatureCountBin": "64-80",
+            "retainedFeatureCountBin": "64-80",
+            "newFeatureCountBin": "0",
+            "allCurrentFeaturesRetained": true,
+            "allCurrentFeaturesNew": false
+          }
+        }
+      ]
+    },
+    {
+      "authoredRequestPhase": "fix-B",
+      "reason": "pnp-insufficient-map-matches",
+      "mappedSupport": {
+        "currentFeatures": 80,
+        "mappedMatches": 0,
+        "unmappedFeatures": 80,
+        "prePoseLandmarkDenominator": 76
+      },
+      "actualPnPCallsThisInput": 1,
+      "currentInputConsumed": true,
+      "successfulTrackingInputsBeforeLoss": 1,
+      "sourceOrdinalGapFromLastGeometryInputBin": "4-7",
+      "membershipRelativeToLastActualGeometryInput": {
+        "previousFeatureCountBin": "64-80",
+        "currentFeatureCountBin": "64-80",
+        "retainedFeatureCountBin": "0",
+        "newFeatureCountBin": "64-80",
+        "allCurrentFeaturesRetained": false,
+        "allCurrentFeaturesNew": true
+      },
+      "precedingDeliveredAbsences": [
+        {
+          "frontendState": "unknown",
+          "inputState": "unknown",
+          "inputReason": "receipt-gap",
+          "retiredFeatureCountBin": "64-80",
+          "observationCountBin": "0"
+        },
+        {
+          "frontendState": "seeded",
+          "inputState": "seeded",
+          "inputReason": "features-reseeded",
+          "retiredFeatureCountBin": "0",
+          "observationCountBin": "0"
+        }
+      ],
+      "frontend": {
+        "state": "observed",
+        "inputState": "tracked",
+        "inputReason": "pixel-correspondences-only",
+        "quality": {
+          "seeded": 0,
+          "previous": 80,
+          "forwardAccepted": 80,
+          "retained": 80,
+          "retainedRatio": 1
+        },
+        "retiredFeatureCountBin": "0"
+      },
+      "nextFreshObservedInputsInSameSourceContext": [
+        {
+          "authoredRequestPhase": "fix-B",
+          "sourceOrdinalGapFromLossBin": "1",
+          "frontendState": "observed",
+          "frontendInputReason": "pixel-correspondences-only",
+          "recordedBaselineTrackingPhase": "waiting",
+          "membershipRelativeToLostObservedCohort": {
+            "previousFeatureCountBin": "64-80",
+            "currentFeatureCountBin": "64-80",
+            "retainedFeatureCountBin": "64-80",
+            "newFeatureCountBin": "0",
+            "allCurrentFeaturesRetained": true,
+            "allCurrentFeaturesNew": false
+          }
+        },
+        {
+          "authoredRequestPhase": "fix-B",
+          "sourceOrdinalGapFromLossBin": "2-3",
+          "frontendState": "observed",
+          "frontendInputReason": "pixel-correspondences-only",
+          "recordedBaselineTrackingPhase": "waiting",
+          "membershipRelativeToLostObservedCohort": {
+            "previousFeatureCountBin": "64-80",
+            "currentFeatureCountBin": "64-80",
+            "retainedFeatureCountBin": "64-80",
+            "newFeatureCountBin": "0",
+            "allCurrentFeaturesRetained": true,
+            "allCurrentFeaturesNew": false
+          }
+        }
+      ]
+    }
+  ],
+  "unavailable": [
+    "all raw frontend callbacks dropped before Worker posting",
+    "per-trial RANSAC support/residuals",
+    "whether later preserved-ID inputs solve against the old private map"
+  ]
+}

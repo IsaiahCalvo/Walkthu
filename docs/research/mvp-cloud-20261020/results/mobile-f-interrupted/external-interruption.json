@@ -1,0 +1,38 @@
+{
+  "schema": "walkthu-external-interruption-observation/v1",
+  "originalReceiptPreserved": true,
+  "originalReceiptState": "running",
+  "outerExit": 137,
+  "outerTimeoutSeconds": 300,
+  "outerKillTailSeconds": 15,
+  "wrapperCleanupAndPostcheckPlannedSeconds": 50,
+  "budgetError": "outer kill tail shorter than wrapper cleanup plus postcheck",
+  "recordedProcessGroup": 16066,
+  "currentGroupMembers": [
+    {
+      "pid": 16066,
+      "startTicks": "1807310",
+      "state": "Z"
+    },
+    {
+      "pid": 16078,
+      "startTicks": "1807339",
+      "state": "Z"
+    },
+    {
+      "pid": 16090,
+      "startTicks": "1807375",
+      "state": "Z"
+    },
+    {
+      "pid": 16728,
+      "startTicks": "1824068",
+      "state": "Z"
+    }
+  ],
+  "priorAppCwdScanEmpty": true,
+  "testResult": "incomplete; observed one failed case line without final failure stack; no whole pass",
+  "evidenceLimits": [
+    "Posthoc absence observation does not establish successful original cleanup phase or complete test counts."
+  ]
+}

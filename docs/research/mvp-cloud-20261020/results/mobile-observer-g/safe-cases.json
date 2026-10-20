@@ -1,0 +1,118 @@
+{
+  "passed": 1,
+  "failed": 0,
+  "pending": 21,
+  "originalDeadlines": true,
+  "cases": [
+    {
+      "title": "optional actual-controller/Worker diagnostic projection with authored native/Worker seams reports Worker completion and actual native ACK fulfillment separately",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "optional actual-controller/Worker diagnostic projection with authored native/Worker seams commits a replacement diagnostics observer without restarting the active source",
+      "status": "passed",
+      "durationMs": 341.2600830000001
+    },
+    {
+      "title": "optional actual-controller/Worker diagnostic projection with authored native/Worker seams scope replacement ignores old Worker callbacks without reviving readiness",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "optional actual-controller/Worker diagnostic projection with authored native/Worker seams keeps a genuine Worker failure visible after camera retirement",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts is inert until explicit unmeasured-model opt-in and camera start",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts passes actual native frame through controller/processor and emits only the hook candidate with raw clocks",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts feature counts/ready backend snapshots alone cannot create a pose",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts candidate callbacks without an owned current native frame fail closed",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts rejects mismatched current source provenance",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts null candidate immediately retires an existing source with a null-order loss",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts stop disables the camera/worker run and cannot auto-start after a late candidate",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts background retires capture and foreground still requires a new opt-in",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts scope replacement retires old callbacks and never emits a page/floor/fix",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts world/profile changes cannot silently recycle external registration",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts nonfinite candidate coordinates never reach the viewer as tracking",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts receipt clock rollback invalidates an active candidate instead of clamping a fresh pose",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts scope change cancels pending permission without starting a later camera",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts malformed callback evidence retires a live source even when the Worker swallows observer errors",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts Worker failure closes an opted-in run and emits loss",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts unavailable offline assets never mount camera or request permission",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts default diagnostic presentation stays compatible with old callers",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "title": "Basalt source composition with actual capture controller and authored Worker/native hosts hardware back closes once and retires the actual run",
+      "status": "skipped",
+      "durationMs": null
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+
+> walkthrough@0.1.0 test:mobile
+> npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/mobile@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /tmp/walkthu-mvp-delivery-20261020/apps/mobile
+
+ ❯ src/features/capture/BasaltIndoorSession.test.ts (22 tests | 1 failed) 14704ms
+     × commits a replacement diagnostics observer without restarting the active source 5958ms

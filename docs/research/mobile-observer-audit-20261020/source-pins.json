@@ -1,0 +1,44 @@
+{
+  "schema": "walkthu-mobile-observer-source-audit/v1",
+  "status": "SOURCE_ONLY_NO_RUNTIME_FAILURE_CAUSE_ESTABLISHED",
+  "comparedAppHead": "55a64cdba108a82329210678fcf68b2b99fdc31a",
+  "scope": "Six small source/config files, exact Git blob agreement with root frozen app; no app mutation, tests or large dependency hashing",
+  "sources": [
+    {
+      "path": "apps/mobile/src/features/capture/BasaltIndoorSession.test.ts",
+      "blob": "3e6757249e65e4f8c137d65c59f8eaabdbdaabdb",
+      "sha256": "8d6caf3427da28524bf4aa5d2859344084e2d5e8e40492203859996ea995ec0b",
+      "bytes": 23311
+    },
+    {
+      "path": "apps/mobile/src/features/capture/BasaltIndoorSession.tsx",
+      "blob": "dc3ea7044316ba9c75cfc6ddf63769910611ff8e",
+      "sha256": "9d98e5addf6dfd8ff808459d0072da737a24cd791d8b8a1c17957a058d12095c",
+      "bytes": 15696
+    },
+    {
+      "path": "apps/mobile/src/features/capture/IndoorCaptureSession.tsx",
+      "blob": "427b36e4149ad4c5f7f759716e0accc5ff7d2719",
+      "sha256": "0ef6b941abafb31e1030b47d3e16a177747bec6ef55eff6ecc367044868a41df",
+      "bytes": 10837
+    },
+    {
+      "path": "apps/mobile/src/features/capture/indoor-capture-controller.ts",
+      "blob": "daa0bac6226582a16f73437b6d5760871ac57552",
+      "sha256": "a758a6737eeaf68d5b04de20ce7924448ea4d3d3f9f549dfca8dc2c5f7758d7e",
+      "bytes": 63818
+    },
+    {
+      "path": "apps/mobile/src/features/capture/cloud-worker-status.ts",
+      "blob": "4f4b078b0ffad7fd8e174320eb63b64abfb52d04",
+      "sha256": "420d81fd265f61c37d969d973cc613d6406854898ecaddcef61e19f0d4aec1bf",
+      "bytes": 8268
+    },
+    {
+      "path": "apps/mobile/vitest.config.ts",
+      "blob": "55dd7bf494e7884e5a8412ff3b3c3c4d349140a0",
+      "sha256": "f4131cfad137c1567f6696b7a3d91633daf2862fe8b0b4428d53a3b7c8445482",
+      "bytes": 321
+    }
+  ]
+}

@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-20 17:54 UTC
+## Current execution checkpoint — 2026-10-20 18:10 UTC
 
 Goal ACTIVE/UNFINISHED. Actual viewer page linking is implemented/browser-tested.
 Reliable automatic walking tracking is NOT delivered. H10-b still has zero
@@ -26,7 +26,11 @@ H10-C whole FAILED291.432s, both unchanged responsiveness gates fail (endpoint13
 
 The complete moving-input replay now ACTUALLY PASSES352/354captured posts,340frames/5Workers. Two unmatched terminal posts explicitly excluded; no confirmations. All retained response fields match unchanged runtime,28pinsheld. Reasons:187rotation,12homography,2provisionalseeds,4actualtracking,2lost. Evidence under mvp-cloud-20261020/results/continuous-causal-c. First replay launch raced the still-copying private input and failed ENOENT before runtime; retained external failed attempt, successful distinct c2 run follows. Original4rawfiles are SHAverified privately durable at /workspace/scratch/indoor-private-audit-20261020-c (20,514,021B), never Git.
 
-Next bounded task: observational exact-baseline shadow bootstrap (review agent, NEW experiments/browser-bootstrap-shadow only) to prove or reject oldest eligible anchor monopolization on these complete real inputs, CPU1/512MiB. Compare waiting reasons/state/counts, retain unknowns and stop each map at seed; no changed-policy prediction or claimed fix yet. Existing13positive/degeneracy/chronology/lineage/prefix cases are specified in viewer-smoke-review-20261020/bootstrap-anchor-selection.md. Only actual mechanism evidence justifies a candidate, then full end-to-end replay/negative controls. No further camera-harness expansion.
+Exact observational baseline shadow PASSES332preseed inputs/7maps (330waiting+2seed),201attempts, originalreason/phase/count parity. A single prospectively frozen oldest/middle selector was tested againstsame332inputs and13canonical+13candidate+1inverse+4shadow controls. It gives SAME2proposals at SAMEreads,0earlier/0new among5noseedprefixes: REJECTED, default unchanged; no moreanchorvariants. Source/evidence experiments/browser-bootstrap-shadow; local5b60df60 includes rejection and lossmetadata. Never call repeatedanchorcounts proof alternatepolicyworks.
+
+The firstactual map loss is RANSAC-support rejection with76current/76mapped IDs after3trackinginputs; next2freshobserved inputs retainALLlostcohortIDs. Secondloss has0mapped/80current after UNKNOWNreceiptgap→SEEDED→allnewobservations, so oldmapretrycannotrepairthatturnover. No raw source clocks/IDs/coordinates exported; safe lossbins committed.
+
+Next bounded task ACTUALLY assigned: NEW experiments/ordinal-monocular-map-miss-retry/ (tracking_causal_review only) tests up to2extra freshobserved inputs after RANSACsupportfailure with>=24mapped, within1000ms originalreceipt fromlastsuccess. Keepoldlandmarksprivate, pose=null throughoutmiss, clearpendingbirth/previousAccepted; originalsolve/rotation/gates unchanged. Exact first-map parity beforeloss, then explicitly hypotheticalnumericmap continuation overNEXT2actualinputs (originalordinals/clocks/features unchanged), stop. No browser/endtoend/confirmationclaim afterdivergence. Rejectifno newactualsolve; productsource/default untouched until justifiedpositive and withdrawal/budget negatives pass. Root noheavycompute; actualapp55a clean/released.
 
 Full-b unchanged verify:lint ACTUALLY FAILED1123.272833s/tool1. Lint passes with
 5warnings;691shared and2364web pass;7web fail/306files. One assertion wrongly
@@ -45,6 +49,8 @@ Serial90s DIAGNOSTIC6/6passes43.907s/93skipped, allmeasured durations underorigi
 budgets. Further actual ORIGINAL-deadline rerun7/7passes54.461s/97skipped with
 NO timeout override. This is focusedvalidation, NOT finalfullpass. No budget or
 SQL repairs needed from those results. Final full rerun waits qualified runtime. Separately, unchanged npm run typecheck on clean55a now PASSES allshared/web/mobile stages230.616625s (whole232.074215s), original source trees held, cleanupcomplete; types-e safe receipt/log. This does not make the failed combined gate pass.
+
+Separate unchanged MOBILE suite now PASS577tests/45files,111.936s (whole113.060s), app55a original trees held and cleanupcomplete; CPU0,2,3/1worker/no deadlineoverride. Evidence mobile-h-passed. Earlier singleCPU attemptF hit300souter+15killtail/137 with originalreceiptrunning; known4zombieepochs retained in posthoc supplement, no cleanupsuccessclaim. Outerkilltail15s incorrectly allowedless than wrappercleanup20+post30; this operatorbudgeterror is preserved. The only observed failedtestline had nofinalstack; samecase originaldeadline focusedPASS362ms/6.855s whole (G), no product/fixturefix justified. H then uses720outer+60killtail, all577pass. Source-only observer audit91f is included. These separate stages do not relabel full-b as passed.
 
 Exact installed lock restored: all4old copied scopes preserved externally, fresh
 npmci --ignore-scripts --no-audit --no-fund PASS107.110759s/no source or lockedit.
