@@ -1,0 +1,26 @@
+[
+  {
+    "scope": "apps/web/package.json",
+    "kind": "devDependencies",
+    "name": "fake-indexeddb",
+    "version": "6.2.5"
+  },
+  {
+    "scope": "apps/mobile/package.json",
+    "kind": "dependencies",
+    "name": "expo-updates",
+    "version": "55.0.25"
+  },
+  {
+    "scope": "apps/mobile/package.json",
+    "kind": "dependencies",
+    "name": "jsfeat",
+    "version": "0.0.8"
+  },
+  {
+    "scope": "apps/mobile/package.json",
+    "kind": "dependencies",
+    "name": "react-native-webview",
+    "version": "13.16.0"
+  }
+]

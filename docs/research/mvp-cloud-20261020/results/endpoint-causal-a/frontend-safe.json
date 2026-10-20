@@ -1,0 +1,42 @@
+{
+  "responses": 172,
+  "frontendState": {
+    "unknown": 83,
+    "seeded": 76,
+    "observed": 13
+  },
+  "frontendReason": {
+    "source-unknown": 83,
+    "source-seeded": 76,
+    "current-pixel-observations-only": 13
+  },
+  "frontendInputReason": {
+    "repeated-pixels-capture-freshness-unknown": 64,
+    "features-reseeded": 76,
+    "pixel-correspondences-only": 13,
+    "receipt-gap": 19
+  },
+  "observationBins": {
+    "0": 159,
+    "24-80": 13
+  },
+  "phaseReasons": {
+    "initial": {
+      "waiting-for-current-features": 2
+    },
+    "baseline": {
+      "waiting-for-common-chronological-anchor": 1,
+      "rotation-explains-motion": 3,
+      "homography-dominant": 1,
+      "owned-seed-awaiting-new-current-PnP": 1,
+      "conditional-streaming-camera-map": 4,
+      "pnp-insufficient-ransac-support": 1
+    },
+    "fix-1": {
+      "waiting-for-common-chronological-anchor": 1,
+      "rotation-explains-motion": 1,
+      "waiting-for-current-features": 157
+    }
+  },
+  "currentFeaturesBelow24": 159
+}

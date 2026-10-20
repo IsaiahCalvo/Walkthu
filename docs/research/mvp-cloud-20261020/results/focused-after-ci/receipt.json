@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "npm",
+    "run",
+    "test",
+    "-w",
+    "@walkthrough/web",
+    "--",
+    "src/components/viewer/indoor-tracking/session-archive.test.ts",
+    "src/components/viewer/indoor-tracking/session-archive-hook.test.tsx",
+    "src/components/viewer/indoor-tracking/browser-gauge/panel.test.tsx"
+  ],
+  "actualExit": 0,
+  "elapsedSeconds": 42.64737510699888,
+  "timedOut": false,
+  "sourceHead": "db4d8984c2b23b6e802ee0b696865aeecbacec8c",
+  "workers": 1,
+  "installedGraph": "fresh npm ci/current unchanged lock, scripts disabled",
+  "logSha256": "d02cc916ed2f0d77e7504ba893af1c386f5055987154d65bb2b0a1c29ddc1fd5"
+}

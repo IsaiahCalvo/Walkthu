@@ -1,0 +1,14 @@
+{
+  "command": "Node22 --test experiments/browser-ledger-causal-replay/replay.test.mjs",
+  "exit": 0,
+  "elapsedSeconds": 0.6107649770001444,
+  "controls": 4,
+  "scope": "authored codec/runtime and rejection controls, no camera",
+  "actualReplayToolExit": 0,
+  "actualReplayCpu": [
+    0
+  ],
+  "actualReplayHeapMiB": 512,
+  "actualReplayOuterSeconds": 180,
+  "concurrentLease": "Root admitted <=768MiB CPU0 after H10 initially exclusive start, during sealed first-case read and independent second case. Joint strict 15GiB guard remained. No claim of exclusive whole H10 or identified resource-failure branch."
+}

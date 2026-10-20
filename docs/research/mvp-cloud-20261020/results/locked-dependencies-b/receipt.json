@@ -1,0 +1,15 @@
+{
+  "command": "npm ci --ignore-scripts --no-audit --no-fund",
+  "actualExit": 0,
+  "elapsedSeconds": 107.11075906000042,
+  "cpuAffinity": [
+    0,
+    2
+  ],
+  "sourceHead": "db4d8984c2b23b6e802ee0b696865aeecbacec8c",
+  "lockSha256Before": "817a9d09a6ae3aeacaf3db7732e8628546f95b73441c343193ef25112d11ea20",
+  "lockSha256After": "817a9d09a6ae3aeacaf3db7732e8628546f95b73441c343193ef25112d11ea20",
+  "oldInstalledScopesPreserved": 4,
+  "installScriptsExecuted": false,
+  "logSha256": "c75f3dd59f03cb9ba445c3dcf119395922e235b3eefbf94411a4135f81ce7fcb"
+}

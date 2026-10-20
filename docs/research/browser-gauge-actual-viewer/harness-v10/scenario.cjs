@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.WALKTHU_PLAYWRIGHT_MODULE);
 const {aggregate}=require('./safe-aggregate.cjs');
+const {exportInputLedger}=require('./ledger-export.cjs');
 const {assertOwnedDataGraph,routeOwnProtocol,encodeMessage,createInputLedger,forwardWithLedger}=require('./input-ledger.cjs');
 const {classifyPointVisibility,inspectPoint,runIndependentCases}=require('./point-readiness.cjs');
 const {attemptConfirmation,classifyStageWindow,classifyRegistration,mapIdentity,sameNumericalMap,qualifiedMapReply}=require('./classification.cjs');
@@ -43,12 +44,14 @@ function emittedNotices(bytes){
 
 const publish=(n,v)=>fs.writeFileSync(path.join(output,n),JSON.stringify(v,null,2)+'\n');
 async function preserveInputLedger(page,spec,result){
- if(result.inputLedgerFile)return;
- const started=performance.now(),ledger=await page.evaluate(()=>{const q=window.__browserGaugeQA,active=q.workers.filter(w=>w.gauge&&!w.terminated).length,ledger=q.inputLedger.seal();ledger.boundary={activeGaugeWorkersAtSeal:active,interval:'all-observed-input-calls-through-seal-not-Worker-delivery',cleanupTailQualified:active===0};if(active!==0){ledger.summary.complete=false;ledger.summary.failures.push('gauge-source-still-active-at-seal');}return ledger;});
- result.inputLedgerExtractionWallMs=performance.now()-started;
- const body=JSON.stringify(ledger)+'\n';assert(Buffer.byteLength(body)<=32*1024*1024,'external authored input ledger cap32MiB');
- const filename=spec.name+'-actual-worker-inputs.json';fs.writeFileSync(path.join(output,filename),body);result.inputLedgerFile=filename;
- result.inputLedger={...ledger.summary,actualArtifactBytes:Buffer.byteLength(body),authority:'exact authored pre-post argument graph and post outcomes; no Worker receipt/acquisition/physical device claim'};
+ if(result.inputLedgerFile||result.inputLedgerExportAttempted)return;
+ result.inputLedgerExportAttempted=true;
+ const started=performance.now(),filename=spec.name+'-actual-worker-inputs.json';
+ try{
+  const exported=await exportInputLedger(page,path.join(output,filename));result.inputLedgerFile=filename;
+  result.inputLedger={...exported.summary,actualArtifactBytes:exported.bytes,sha256:exported.sha256,exportChunks:exported.chunks,authority:'exact authored pre-post argument graph and post outcomes; no Worker receipt/acquisition/physical device claim'};
+ }catch(error){result.inputLedgerCaptureFailure=String(error?.name??'UNKNOWN');if(error.ledgerPartialPath){result.inputLedgerPartialFile=path.basename(error.ledgerPartialPath);result.inputLedgerPartialBytes=error.ledgerExportBytes;}throw error;}
+ finally{result.inputLedgerExtractionWallMs=performance.now()-started;}
 }
 
 async function trace(page){return page.evaluate(()=>({rows:window.__browserGaugeQA.rows,workers:window.__browserGaugeQA.workers,frames:window.__browserGaugeQA.frames,
@@ -79,7 +82,9 @@ async function realFix(page,t,index,moving=false){const rowStart=await page.eval
 }
 async function stop(page){await expand(page);const state=await last(page);await page.getByRole('button',{name:'Pause',exact:true}).click();if(state)await page.waitForFunction(i=>window.__browserGaugeQA.workers[i].terminated,state.worker.index);await page.getByRole('button',{name:'Resume',exact:true}).waitFor();return state?.worker.index??null;}
 async function resumeStart(page){await page.getByRole('button',{name:'Resume',exact:true}).click();return start(page);}
-async function assertHealthy(page){assert.equal(await page.locator('nextjs-portal [data-nextjs-dialog]').count(),0,'no framework overlay');assert.equal(await page.getByTestId('walkthrough-viewer').count(),1,'actual viewer');}
+async function inspectHealth(page){return{overlayCount:await page.locator('nextjs-portal [data-nextjs-dialog]').count(),viewerCount:await page.getByTestId('walkthrough-viewer').count()};}
+function assertHealth(health){assert.equal(health.overlayCount,0,'no framework overlay');assert.equal(health.viewerCount,1,'actual viewer');}
+async function assertHealthy(page){assertHealth(await inspectHealth(page));}
 async function browseAndLink(page){
  const before=await trace(page),worker=before.workers.filter(x=>x.gauge&&!x.terminated).at(-1);assert(worker,'real current Worker before browsing');
  const resetBefore=before.rows.filter(x=>x.direction==='request'&&x.op==='reset-registration').length,levelBefore=before.rows.filter(x=>x.direction==='request'&&x.op==='level').length;
@@ -172,17 +177,26 @@ async function one(browser,spec){
    const ownerBefore=(await last(page)).worker.index;await page.getByRole('button',{name:'QA owner',exact:true}).click();await page.waitForFunction(i=>window.__browserGaugeQA.workers[i].terminated,ownerBefore);await initialFix(page);const ownerAfter=await start(page);assert.equal(ownerAfter.response.owner.ownerId,'authored-owner-b');result.ownerChange={retired:ownerBefore,newWorker:ownerAfter.worker.index,ownerId:ownerAfter.response.owner.ownerId};
    const activeBefore=ownerAfter.worker.index;await page.getByRole('button',{name:'QA active',exact:true}).click();await page.waitForFunction(i=>window.__browserGaugeQA.workers[i].terminated,activeBefore);assert.equal(await page.getByRole('button',{name:/^Location(?:\s|$)/}).count(),0);await page.getByRole('button',{name:'QA active',exact:true}).click();await initialFix(page);await start(page);result.disabledRetired=activeBefore;
   }
-  const readonlyWorker=(await last(page)).worker.index;await page.getByRole('button',{name:spec.lifecycle?'QA readonly':'Toggle readonly fixture',exact:true}).click();await page.waitForFunction(i=>window.__browserGaugeQA.workers[i].terminated,readonlyWorker);assert.equal(await page.getByRole('button',{name:/^Location(?:\s|$)/}).count(),0);assert.equal(await page.getByLabel('Recent experimental camera estimate',{exact:true}).count(),0);result.readonlyRetired=readonlyWorker;
-  await page.screenshot({path:path.join(output,spec.name+'-readonly.png')});await assertHealthy(page);
-  const q=await trace(page);assert.equal(q.overflow,false);assert.equal(q.inputLedger.complete,true,'literal authored Worker input capture complete');assert.deepEqual(q.violations,[]);assert(q.workers.some(x=>x.gauge),'actual Worker constructor');assert(q.rows.some(x=>x.direction==='response'&&x.currentSource),'actual Worker ran source frames');
+  const readonlyWorker=(await last(page)).worker.index;await page.getByRole('button',{name:spec.lifecycle?'QA readonly':'Toggle readonly fixture',exact:true}).click();await page.waitForFunction(i=>window.__browserGaugeQA.workers[i].terminated,readonlyWorker);
+  const readonlyLocationCount=await page.getByRole('button',{name:/^Location(?:\s|$)/}).count(),readonlyEstimateCount=await page.getByLabel('Recent experimental camera estimate',{exact:true}).count();result.readonlyRetired=readonlyWorker;
+  await page.screenshot({path:path.join(output,spec.name+'-readonly.png')});const finalHealth=await inspectHealth(page);
+  // Freeze the original trace/timer measurement before export. Serialization
+  // cannot extend its tick window or hide a previously observed long gap.
+  const q=await trace(page);result.mainEnd=await page.evaluate(()=>performance.now());const ticks=q.ticks.filter(x=>x>=result.mainStart&&x<=result.mainEnd),gaps=ticks.slice(1).map((x,i)=>x-ticks[i]);result.mainTickWindow={samples:ticks.length,maxGapMs:Math.max(...gaps),authority:'actual50ms main timer during authored camera/realWorker, cloud only'};
+  await preserveInputLedger(page,spec,result);
+  assert.equal(readonlyLocationCount,0);assert.equal(readonlyEstimateCount,0);assertHealth(finalHealth);
+  assert.equal(q.overflow,false);assert.equal(q.inputLedger.complete,true,'literal authored Worker input capture complete');assert.deepEqual(q.violations,[]);assert(q.workers.some(x=>x.gauge),'actual Worker constructor');assert(q.rows.some(x=>x.direction==='response'&&x.currentSource),'actual Worker ran source frames');
   assert(nativeWorkers.some(x=>x.genuinePlaywrightWorkerEvent&&x.realm?.workerGlobalScope===true&&x.realm?.documentType==='undefined'),'genuine dedicated Worker realm observed');
-  result.mainEnd=await page.evaluate(()=>performance.now());const ticks=q.ticks.filter(x=>x>=result.mainStart&&x<=result.mainEnd),gaps=ticks.slice(1).map((x,i)=>x-ticks[i]);result.mainTickWindow={samples:ticks.length,maxGapMs:Math.max(...gaps),authority:'actual50ms main timer during authored camera/realWorker, cloud only'};assert(ticks.length>10&&result.mainTickWindow.maxGapMs<1000,'main controls/timers remain responsive');
-  result.safeDiagnostics=aggregate(q);await preserveInputLedger(page,spec,result);assert.equal(result.inputLedger.complete,true,'complete authored input ledger');result.traceFile=spec.name+'-camera-worker.json';publish(result.traceFile,q);result.reasonCounts={};for(const row of q.rows.filter(x=>x.direction==='response'))result.reasonCounts[row.reason]=(result.reasonCounts[row.reason]??0)+1;
+  assert(ticks.length>10&&result.mainTickWindow.maxGapMs<1000,'main controls/timers remain responsive');
+  result.safeDiagnostics=aggregate(q);assert.equal(result.inputLedger.complete,true,'complete authored input ledger');result.traceFile=spec.name+'-camera-worker.json';publish(result.traceFile,q);result.reasonCounts={};for(const row of q.rows.filter(x=>x.direction==='response'))result.reasonCounts[row.reason]=(result.reasonCounts[row.reason]??0)+1;
   assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors,[]);assert.deepEqual(warnings,[]);result.state='passed';
- }catch(e){failure=e;result.state='failed';result.failure=String(e.stack||e).slice(0,12000);await page.screenshot({path:path.join(output,spec.name+'-failed.png')}).catch(()=>{});const q=await trace(page).catch(()=>null);if(q){result.traceFile=spec.name+'-partial.json';publish(result.traceFile,q);}}
+ }catch(e){failure=e;result.state='failed';result.failure=String(e.stack||e).slice(0,12000);
+  // Retain inputs before potentially expensive failure screenshots/full traces.
+  if(!result.inputLedgerExportAttempted){await page.evaluate(()=>window.__browserGaugeQA?.close()).catch(()=>{});await page.waitForFunction(()=>window.__browserGaugeQA.workers.every(w=>!w.gauge||w.terminated),{},{timeout:2500}).catch(()=>{});try{await preserveInputLedger(page,spec,result);}catch{}}
+  await page.screenshot({path:path.join(output,spec.name+'-failed.png')}).catch(()=>{});const q=await trace(page).catch(()=>null);if(q){result.traceFile=spec.name+'-partial.json';publish(result.traceFile,q);}}
  finally{
   await page.evaluate(()=>window.__browserGaugeQA?.close()).catch(()=>{});
-  if(!result.inputLedgerFile){await page.waitForFunction(()=>window.__browserGaugeQA.workers.every(w=>!w.gauge||w.terminated),{},{timeout:2500}).catch(()=>{});}
+  if(!result.inputLedgerFile&&!result.inputLedgerExportAttempted){await page.waitForFunction(()=>window.__browserGaugeQA.workers.every(w=>!w.gauge||w.terminated),{},{timeout:2500}).catch(()=>{});}
   try{await preserveInputLedger(page,spec,result);}catch(e){result.inputLedgerCaptureFailure=String(e?.name??'UNKNOWN');if(!failure){failure=e;result.state='failed';result.failure='authored input ledger could not be preserved';}}
   const settled=await Promise.allSettled(assetTasks);for(const x of settled)if(x.status==='rejected')assetFailures.push(String(x.reason).slice(0,500));result.workerAssets=assets;result.assetObservationFailures=assetFailures;
   result.emittedNoticeCoverage=Object.fromEntries(Object.keys(expectedNotices).map(sha=>[sha,assets.filter(x=>x.containsFullNotices?.[sha]).map(x=>x.path)]));

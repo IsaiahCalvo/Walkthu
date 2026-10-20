@@ -1,0 +1,62 @@
+
+> walkthrough@0.1.0 verify:lint
+> npm run lint && npm run verify
+
+
+> walkthrough@0.1.0 lint
+> npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 lint
+> tsc -p tsconfig.json --noEmit
+
+
+> @walkthrough/web@0.1.0 lint
+> eslint
+
+
+/tmp/walkthu-mvp-delivery-20261020/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs
+  3:55  warning  'mul' is defined but never used  @typescript-eslint/no-unused-vars
+
+/tmp/walkthu-mvp-delivery-20261020/apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs
+  283:10  warning  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+  295:9   warning  'img' is assigned a value but never used                               @typescript-eslint/no-unused-vars
+  295:25  warning  'w' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+  295:39  warning  'h' is assigned a value but never used                                 @typescript-eslint/no-unused-vars
+
+✖ 5 problems (0 errors, 5 warnings)
+
+
+> walkthrough@0.1.0 verify
+> npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web
+
+
+> walkthrough@0.1.0 test
+> npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile
+
+
+> @walkthrough/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /tmp/walkthu-mvp-delivery-20261020/packages/shared
+
+
+ Test Files  31 passed (31)
+      Tests  691 passed (691)
+   Start at  17:01:53
+   Duration  24.39s (transform 3.48s, setup 0ms, import 4.55s, tests 6.87s, environment 11ms)
+
+
+> @walkthrough/web@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.10 /tmp/walkthu-mvp-delivery-20261020/apps/web
+
+ ❯ |unit| src/components/viewer/indoor-tracking/session-archive.test.ts (0 test)
+ ❯ |unit| src/components/viewer/indoor-tracking/browser-gauge/panel.test.tsx (1 test | 1 failed) 10279ms
+   × actual panel keeps the initial manual fix separate, admits later current fixes and renders a real three-fix plane without pausing for page focus 10274ms
+ ❯ |unit| src/components/viewer/indoor-tracking/session-archive-hook.test.tsx (0 test)
+ ❯ |unit| src/components/tab-shell/walkthrough-mount.test.tsx (5 tests | 1 failed) 423ms
+     × shows the viewer-shaped shell before initial details resolve 128ms

@@ -1,0 +1,70 @@
+{
+  "schema": "walkthu-ordinary-small-controls/v1",
+  "passed": true,
+  "elapsedS": 1.7521730420012318,
+  "cpuAffinity": [
+    0
+  ],
+  "addressSpaceCapBytes": 268435456,
+  "peakRssKiB": 12624,
+  "results": [
+    {
+      "command": "controls-layout.py",
+      "exit": 0,
+      "logSha256": "3872f5a85da677f909ec5c55a5821758c34e2394460567a29f8043b480cc1105"
+    },
+    {
+      "command": "controls-supervisor.py",
+      "exit": 0,
+      "logSha256": "f9ac9d11ca408a88041b7ef3abfad4d4836dfed259a75dd305e3314381f0199e"
+    },
+    {
+      "command": "controls-serial-layout.py",
+      "exit": 0,
+      "logSha256": "5c6e306fa2b4ba29610efab8c276fb14fa44c6530160fa9207d96337911662e9"
+    },
+    {
+      "command": "ordinary-controls.py",
+      "exit": 0,
+      "logSha256": "fc23540c8545d4075fe2f0420accd022e74e5566176c3bd4c597964ff02c2e14"
+    },
+    {
+      "command": "ordinary-handoff-controls.py",
+      "exit": 0,
+      "logSha256": "7c38317dd098fad2fc5c0510ed6cb06fe6b7fcc9e9f066c70cadb12a94c9cd7e"
+    }
+  ],
+  "pythonSyntaxFiles": 18,
+  "sourcePinsHeld": true,
+  "sourcePins": {
+    "docs/research/browser-gauge-actual-viewer/harness-v10/camera-input.cjs": "0fb6c86e21d043fd0657d8d00ac5b3a195d397b75b8bcf0c955de13e1a73ee9c",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/classification.cjs": "85f1286a2b2894a10642b860df0ed68e29fed795ca35da9cdc9435d9984f2769",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/common.py": "a251e79aa242a04758272300e197838a5659b1e5b876d1b0cc2d2c8cea3f8376",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/controls-h8.cjs": "ecbf17dfb6df84c11f84c44f542f01d7419e9ae711c0e27216527893baa2d553",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/controls-h9.cjs": "9bd74da5d374b01eb01e20fb1e52359fc598fb6917b07f8ec1437237b8fedfac",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/controls-layout.py": "3f324f2d413e6f8e781f2da11c4cd2fff4ede6439d8628c0911e673f9c595d87",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/controls-ledger.cjs": "1ba5a1806b92c329b13c4e7c14ee09a0570feb6cfdc52b4a4e8cc501732fc815",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/controls-serial-layout.py": "2a72fa74429eeb0e8a56c82bcfac1d4df78e5ba50074c156a7073b06c37e2a2d",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/controls-supervisor.py": "44136431658f1f9e26199482d7b5ed0191f6e84c0708e20c4a80ea9e158e4a08",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/controls.cjs": "b566710847e436bb96331ea676f008e23f27c6438014914e1760be5c289a411e",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/freeze.py": "306135e096f5bdd8f83b830d1dd56b0cc9f29c2119751fd8e76ae670712d8c1b",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/input-ledger.cjs": "daefd6fb4655cf78b5e86a8d67bb42779bee59c2d69cbef3c0bad4ea8e6fd358",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/layout-guard.py": "d99da33f32f11b39d0bfb6893c69498b1fc2b9873d9b5db90be6d29f3515bdc3",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/point-readiness.cjs": "486086fdfaded84591160c02f5c71b6b38aed926530e2aec3ec4ce856df8b1d0",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/publish.py": "6229fad746b1d7833656525f3f962d7e1b96010e5c8ea79f5406bb39d9b10602",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/run.py": "c4c449b28fdca20b89e61870fdc56bd688d4248463cc5bbb8343f1548b8ac0c9",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/safe-aggregate.cjs": "eb3ccc81e62af0baccefe2e159f1d16b785a8a9a69bce19418675e1772253854",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/scenario.cjs": "a1d354111466c8a5f8db04f80ff75896eafc94cbdc3ac1af675f6800803679fc",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/serial-layout.py": "c9ed2bfc848fbcede9658a18229acda4eeae4321407c18f725ae86f3e15ed3ac",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/small-controls.py": "3aeebbe8cd1fc54192b67980731f2d03692743c02e9660279b135197095fd302",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/small-generated-handoff-v2.py": "c774362ea842bbbf31f6f5121835f182fb13442f592ad8d27c13f9079e8da31f",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/small-generated-handoff.py": "17ef992e8fb861928e8aec83e8b1815e4a6518efb199cee235c6449d529b3fd6",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/small-serial-environment.py": "dce8531f91e027002d9e255f5c5236f7f5de021d2e4292f864ad5a7da1bb87e5",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/small-supervisor.py": "7fea36c601c0b33b0d2938ce8bf76d6a94d3abb29362c57185475792d902bf74",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/worker.py": "a0e4486dadf98e3ca7de0955de9a5898b601f95a9413e6b55b7402f0b1167a3b",
+    "docs/research/browser-gauge-ordinary-cloud/controls-handoff.py": "d402899c0ddb33df98a2de4b4b22c2cfb27ab8054aee7e0c79eef4b73901d44b",
+    "docs/research/browser-gauge-ordinary-cloud/controls.py": "79e3bce527baa9b1b602be3253e897be344f94fe132c896e9557a62dc613472a",
+    "docs/research/browser-gauge-ordinary-cloud/layout.py": "7d8037460684f2aec9cf5aec4aa572e9e8a0667d59788552aa08969e6bf7eab9"
+  },
+  "authority": "Authored ownership/supervisor controls and syntax only; actual Next/browser/v3 tracking UNRUN"
+}

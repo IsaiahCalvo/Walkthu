@@ -1,0 +1,27 @@
+{
+  "schema": "walkthu-ordinary-actual-attempt/v1",
+  "attempt": "a",
+  "status": "INTERRUPTED_OBSERVER_FILESYSTEM_RACE",
+  "actualExit": 1,
+  "elapsedS": 115.22601746700093,
+  "scientificOutcome": "UNKNOWN: first case interrupted before complete input ledger; second case unstarted",
+  "plannedCases": 2,
+  "startedCases": 1,
+  "completeInputLedgers": 0,
+  "rawPrefixAvailable": false,
+  "failureClass": "FileNotFoundError while accounting live owned default Turbopack cache SST file; no numerical inference",
+  "finalOwned": 0,
+  "observedOwnedEpochsAtCleanup": 13,
+  "publisherSourceGuardSucceeded": true,
+  "productionRestore": {
+    "restored": true,
+    "productionOutputIdentityRetained": true,
+    "devOutputRetained": "/tmp/walkthu-h10-ordinary-metadata-20261020-a/dev-next",
+    "routeRetained": "/tmp/walkthu-h10-ordinary-metadata-20261020-a/authored-route.tsx",
+    "generatedNextEnvOriginalIdentityAndBytesRestored": true,
+    "renameCtime": "Directory/file rename ctime changes expected; inode and bodies retained"
+  },
+  "terminalSha256": "590b4cb9f7b79fa877693ea782f4d5f24b07f7b1651554214d2624cfc1c8c445",
+  "restoreReceiptSha256": "3abf07c1646125bfa68f8e6daf49fad87925edb15c59d696f841e8daee761dc2",
+  "limits": "Genuine Next/Chromium started; aborted by harness live file accounting. No solver/three-fix/projection conclusion. Full raw/log artifacts remain external."
+}

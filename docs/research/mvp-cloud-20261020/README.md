@@ -31,3 +31,22 @@ The source remains frozen while that worker owns it. After real numerical
 failures are investigated and source is restored, run unchanged `verify:lint`.
 Page linking is implemented, but sustained automatic walking tracking remains
 unqualified; one public pose and authored solver endurance do not complete MVP.
+
+## Exact locked graph restoration
+
+The first full check was deliberately interrupted after537.205s, not passed.
+Lint and691shared tests pass, but web collection exposes missing fake-indexeddb
+6.2.5. Direct resolution audit also finds three declared mobile additions absent
+from the surviving older installed graph. Archive files collect zero tests and
+the panel test fails; the interrupted log does not establish its exact cause.
+This is why an installed-file copy alone was insufficient for full verification.
+The earlier successful production build remains evidence on that recorded graph,
+not a current locked-graph/full-gate qualification.
+
+All four copied installed scopes are preserved outside the app. Fresh unchanged
+lockfile npm ci --ignore-scripts --no-audit --no-fund then passes107.110759s.
+LockSHA817a9d09a6ae3aeacaf3db7732e8628546f95b73441c343193ef25112d11ea20
+holds before/after; no package/lock source edit or package install script occurs.
+No old/unique/raw/source/cache/build output is removed. Exact receipts/log are in
+results/locked-dependencies-b. Focused archive/panel checks precede another full
+unchanged verify:lint on this restored graph; no final pass is inferred yet.

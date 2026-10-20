@@ -5,7 +5,7 @@ M=1024**2
 _LAYOUT_SPEC=importlib.util.spec_from_file_location("h10_owned_layout",Path(__file__).with_name("layout-guard.py"));_LAYOUT=importlib.util.module_from_spec(_LAYOUT_SPEC);_LAYOUT_SPEC.loader.exec_module(_LAYOUT)
 
 def verify_layout(plan,require_empty=False):return _LAYOUT.verify_layout(plan["next_layout"],require_empty)
-def next_output_size(plan):return _LAYOUT.output_bytes(plan["next_layout"])
+def next_output_size(plan):return _LAYOUT.output_bytes(plan["next_layout"],live_cache=True)
 
 def child_environment(plan,tmp,cache):
     # Omit personal HOME and every undeclared service credential. Paths needed

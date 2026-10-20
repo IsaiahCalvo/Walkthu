@@ -1,0 +1,13 @@
+
+> @walkthrough/web@0.1.0 test
+> vitest run src/components/viewer/indoor-tracking/session-archive.test.ts src/components/viewer/indoor-tracking/session-archive-hook.test.tsx src/components/viewer/indoor-tracking/browser-gauge/panel.test.tsx
+
+
+ RUN  v4.1.10 /tmp/walkthu-mvp-delivery-20261020/apps/web
+
+
+ Test Files  3 passed (3)
+      Tests  31 passed (31)
+   Start at  17:11:20
+   Duration  40.56s (transform 2.91s, setup 273ms, import 4.50s, tests 29.67s, environment 4.39s)
+

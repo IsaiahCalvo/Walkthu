@@ -1,0 +1,59 @@
+{
+  "baseCommit": "d7409a4974395d8e522712c7c0c81e1b9b54a97a",
+  "branch": "review/tracking-causal-20261020",
+  "mode": "source-only; no execution or artifact reconstruction",
+  "sources": [
+    {
+      "path": "experiments/visual-features/tracker.js",
+      "sha256": "7b474021b23abf4991044565bea8ae9ff1625f807d35eba888a23186385e9be9"
+    },
+    {
+      "path": "experiments/visual-features/feature-observations.js",
+      "sha256": "90a3c603238e6496835249c4ffa92280e5c5813f5d92d85aad691b78f26a941b"
+    },
+    {
+      "path": "experiments/visual-features/continuous-tracker.js",
+      "sha256": "c01b3de2734c068923a7d635b62d8df8d3d6b5d8ebcdb5dc2b205fc9a80dad0e"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/camera-observations.ts",
+      "sha256": "85b5b94fec1b90b4b9a949577a4cb01dbe14bfeab00cf9d6b971d8b7f1647018"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/controller.ts",
+      "sha256": "dc6416162f53f62dff757d3bc8b1a84b061eeb10bce90ff201858c4efe7d3ad4"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+      "sha256": "b7a44dd8ee1828fb4253b1df8b1716bcece3812ba8e30d04f0158bbd4966b03e"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "1b4ba1a468174b3fa8902750d2a4b556bb615f8725e2e5475e284756d9c90f20"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd"
+    },
+    {
+      "path": "docs/research/public-frontend-absence-next/README.md",
+      "sha256": "dda3cfdf9bce8e30e1ca4535528aeb40e9f98b975adf558de55604200cda91f7"
+    },
+    {
+      "path": "docs/research/ordinal-monocular-continuous-replay.md",
+      "sha256": "194d128890188f810c4d517b04366d0164a5e0e87714c52298db9693566b1c6f"
+    },
+    {
+      "path": "experiments/ordinal-monocular-windowed-map/README.md",
+      "sha256": "3ecd2f4fd83f0c916f0ca925162e691415f2f9368a9f77c3a21157caf5a2a215"
+    },
+    {
+      "path": "docs/research/browser-gauge-actual-viewer/harness-v10/input-ledger.cjs",
+      "sha256": "daefd6fb4655cf78b5e86a8d67bb42779bee59c2d69cbef3c0bad4ea8e6fd358"
+    },
+    {
+      "path": "docs/research/browser-gauge-actual-viewer/harness-v10/scenario.cjs",
+      "sha256": "a1d354111466c8a5f8db04f80ff75896eafc94cbdc3ac1af675f6800803679fc"
+    }
+  ]
+}

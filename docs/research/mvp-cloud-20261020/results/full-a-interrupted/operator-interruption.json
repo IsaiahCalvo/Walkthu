@@ -1,0 +1,8 @@
+{
+  "action": "interrupt current full gate for exact missing declared dependency",
+  "pid": 6516,
+  "startTicks": "1453098",
+  "declared": "fake-indexeddb6.2.5",
+  "observed": "no installed package in either valid root/web resolution scope",
+  "oldFullGateNotPassed": true
+}
