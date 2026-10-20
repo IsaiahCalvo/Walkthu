@@ -1,0 +1,166 @@
+{
+  "scope": "production presentation extraction and bounded source audit; no estimator/camera/native execution",
+  "source": {
+    "baseline": "91f95c0291c50a182bb4fb9ac8819b0f3fb9d8be",
+    "source_commit": "7ce031bf28c5fdfee05e460eb8e6443d1f1227ce",
+    "checks": {
+      "candidate_and_actual_source_admission_unchanged": true,
+      "worker_capture_lifecycle_and_ui_tail_unchanged": true,
+      "receipt_order_and_serial_guards_unchanged": true,
+      "raw_candidate_copy_moved_verbatim": true
+    },
+    "files": [
+      {
+        "path": "apps/mobile/src/features/capture/BasaltIndoorSession.tsx",
+        "bytes": 12736,
+        "sha256": "ffb3f1bdab409036957ad3adc39df2ebd128ab88fbbdc47ef42a592c11087a56",
+        "matches_tested_commit": true
+      },
+      {
+        "path": "apps/mobile/src/features/capture/basalt-session-event.ts",
+        "bytes": 4259,
+        "sha256": "8e0df30e2487df8a879cf06ab553688faa7a0c72f48a58dbe1841168d9c40192",
+        "matches_tested_commit": true
+      },
+      {
+        "path": "apps/mobile/src/features/capture/basalt-session-event.test.ts",
+        "bytes": 4509,
+        "sha256": "70d1d5fdd1b9cf0d94db8f3aab1397d2e6e31de56c037108a8eda93e7505dc09",
+        "matches_tested_commit": true
+      }
+    ]
+  },
+  "focused_tests": {
+    "source_commit": "7ce031bf",
+    "command": [
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=15s",
+      "120s",
+      "taskset",
+      "-c",
+      "0,2",
+      "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "--max-old-space-size=1024",
+      "/tmp/walkthu-mvp-delivery-20261020/node_modules/vitest/vitest.mjs",
+      "run",
+      "src/features/capture/BasaltIndoorSession.test.ts",
+      "src/features/capture/basalt-session-event.test.ts",
+      "--maxWorkers=1"
+    ],
+    "elapsed_seconds": 22.715239057997678,
+    "exit_code": 0,
+    "log_sha256": "d3bf6ecb6994faf7d9d2bbd5d693b85f5f73be13ff4effa0f444d0584dbc581a",
+    "log_bytes": 239,
+    "source_scope": "mapping-only; authored controller/native/Worker seams, no camera/WASM execution",
+    "files_passed": 2,
+    "tests_passed": 25,
+    "test_deadline_override": false,
+    "authored_seams_only": true
+  },
+  "mapper_typecheck": {
+    "source_commit": "7ce031bf",
+    "command": [
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=15s",
+      "90s",
+      "taskset",
+      "-c",
+      "0,2",
+      "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "--max-old-space-size=1024",
+      "/tmp/walkthu-mvp-delivery-20261020/node_modules/typescript/bin/tsc",
+      "--strict",
+      "--noEmit",
+      "--skipLibCheck",
+      "--target",
+      "es2022",
+      "--module",
+      "esnext",
+      "--moduleResolution",
+      "bundler",
+      "--esModuleInterop",
+      "apps/mobile/src/features/capture/basalt-session-event.ts",
+      "apps/mobile/src/features/capture/basalt-session-event.test.ts"
+    ],
+    "elapsed_seconds": 24.263372115001403,
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "log_bytes": 0,
+    "scope": "standalone strict mapper and test typecheck; not full mobile/app/npm verify",
+    "previous_attempt_preserved": "mapper-types-terminal.json omitted project strict option; shared-source errors, not a project typecheck"
+  },
+  "initial_standalone_typecheck": {
+    "source_commit": "7ce031bf",
+    "command": [
+      "timeout",
+      "--signal=TERM",
+      "--kill-after=15s",
+      "90s",
+      "taskset",
+      "-c",
+      "0,2",
+      "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+      "--max-old-space-size=1024",
+      "/tmp/walkthu-mvp-delivery-20261020/node_modules/typescript/bin/tsc",
+      "--noEmit",
+      "--skipLibCheck",
+      "--target",
+      "es2022",
+      "--module",
+      "esnext",
+      "--moduleResolution",
+      "bundler",
+      "--esModuleInterop",
+      "apps/mobile/src/features/capture/basalt-session-event.ts",
+      "apps/mobile/src/features/capture/basalt-session-event.test.ts"
+    ],
+    "elapsed_seconds": 9.65341988900036,
+    "exit_code": 2,
+    "log_sha256": "389a596f1d476a64ba9de4a5c578f9784b8164cecc6dd95f0fc363e327cbac80",
+    "log_bytes": 3255,
+    "scope": "standalone mapper and test typecheck; not full mobile/app/npm verify",
+    "interpretation": "FAILED separate non-project command omitted the project strict option; shared-source errors retained, not attributed to mapper or to full project typechecking"
+  },
+  "existing_journal_inspection": {
+    "sha256": "d05a707210c9e692593b4539492cbfcb2746fc887befa5c9a7032b26a8834ec6",
+    "bytes": 6649729,
+    "rows": 601,
+    "localPort_union_keys": [
+      "captureTimestamp",
+      "epoch",
+      "features",
+      "height",
+      "imageFrameId",
+      "nativeFrameId",
+      "pixelTransformId",
+      "protocol",
+      "readOrdinal",
+      "receiptClock",
+      "state",
+      "width"
+    ],
+    "localPort_basalt_candidate_schema_rows": 0,
+    "top_level_basalt_candidate_schema_rows": 0,
+    "actual_provider_to_mapper_qualification": "UNAVAILABLE: supplied journal is monocular/feature schema, not an admitted current-artifact Basalt provider candidate; no reinterpretation or WASM rerun"
+  },
+  "limits": {
+    "cpus": [
+      0,
+      2
+    ],
+    "node_heap_cap_mib": 1024,
+    "rss_peak_observed": null,
+    "concurrent_root_lane": "public905 qualification on CPU1; this was not a globally exclusive compute lease",
+    "full_mobile_typecheck": "UNRUN for extraction",
+    "npm_run_verify": "UNRUN in bounded delegated lane",
+    "npm_run_verify_lint": "UNRUN in bounded delegated lane",
+    "rendered_phone_or_browser_qa": "UNRUN: pure event mapping and authored component seam tests only",
+    "current_app_mutated": false,
+    "native_qualification": false,
+    "physical_accuracy": null,
+    "tracking_availability_improvement_claimed": false
+  },
+  "external_receipts_directory": "/tmp/walkthu-mobile-estimator-mapping-20261020"
+}
