@@ -1,0 +1,96 @@
+{
+  "schema": "walkthu-h10-chunked-export-small-controls/v1",
+  "passed": true,
+  "elapsedS": 11.006071896999856,
+  "cpuAffinity": [
+    0
+  ],
+  "peakObservedChildRssBytes": 52162560,
+  "childRssCeilingBytes": 268435456,
+  "nodeHeapCapMiB": 96,
+  "sourcePinsHeld": true,
+  "sourcePins": {
+    "scenario.cjs": "1dbf61422738ffa15b9c9205999e3ae3f77e167f1592d714433e1b4532e9e017",
+    "input-ledger.cjs": "daefd6fb4655cf78b5e86a8d67bb42779bee59c2d69cbef3c0bad4ea8e6fd358",
+    "ledger-export.cjs": "8b27b4c992a466ec8af3bd987387930bba3da1aa892fbf0cf8bb69bd45935332",
+    "controls-export.cjs": "7262b0bdc39f7d87320bbbc6c71aa336de1b309e7eb5186c463b955e177192fc",
+    "controls-ledger.cjs": "1ba5a1806b92c329b13c4e7c14ee09a0570feb6cfdc52b4a4e8cc501732fc815",
+    "camera-input.cjs": "0fb6c86e21d043fd0657d8d00ac5b3a195d397b75b8bcf0c955de13e1a73ee9c",
+    "classification.cjs": "85f1286a2b2894a10642b860df0ed68e29fed795ca35da9cdc9435d9984f2769"
+  },
+  "results": [
+    {
+      "argv": [
+        "--check",
+        "/tmp/walkthu-viewer-ordinary-20261020/docs/research/browser-gauge-actual-viewer/harness-v10/scenario.cjs"
+      ],
+      "actualExit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "--check",
+        "/tmp/walkthu-viewer-ordinary-20261020/docs/research/browser-gauge-actual-viewer/harness-v10/input-ledger.cjs"
+      ],
+      "actualExit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "--check",
+        "/tmp/walkthu-viewer-ordinary-20261020/docs/research/browser-gauge-actual-viewer/harness-v10/ledger-export.cjs"
+      ],
+      "actualExit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "--check",
+        "/tmp/walkthu-viewer-ordinary-20261020/docs/research/browser-gauge-actual-viewer/harness-v10/controls-export.cjs"
+      ],
+      "actualExit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "--check",
+        "/tmp/walkthu-viewer-ordinary-20261020/docs/research/browser-gauge-actual-viewer/harness-v10/controls-ledger.cjs"
+      ],
+      "actualExit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "--check",
+        "/tmp/walkthu-viewer-ordinary-20261020/docs/research/browser-gauge-actual-viewer/harness-v10/camera-input.cjs"
+      ],
+      "actualExit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "--check",
+        "/tmp/walkthu-viewer-ordinary-20261020/docs/research/browser-gauge-actual-viewer/harness-v10/classification.cjs"
+      ],
+      "actualExit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "--max-old-space-size=96",
+        "/tmp/walkthu-viewer-ordinary-20261020/docs/research/browser-gauge-actual-viewer/harness-v10/controls-export.cjs"
+      ],
+      "actualExit": 0,
+      "logSha256": "ede12564e88784c0efe5d1e1c9e94cd3c1003f57bcae3e2e26b1c49d6b117c97"
+    },
+    {
+      "argv": [
+        "--max-old-space-size=96",
+        "/tmp/walkthu-viewer-ordinary-20261020/docs/research/browser-gauge-actual-viewer/harness-v10/controls-ledger.cjs"
+      ],
+      "actualExit": 0,
+      "logSha256": "bdf02733198070eafb18c251fdd3f8ca1362e81e27d5af8e1f243f3b6b67c42c"
+    }
+  ],
+  "limits": "Authored fake browser transport/file controls and builtin syntax only. No Next/browser/camera/numerical runtime or large app/dependency hashing. No new camera-run qualification."
+}
