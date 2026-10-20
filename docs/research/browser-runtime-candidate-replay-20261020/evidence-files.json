@@ -1,0 +1,30 @@
+{
+  "README.md": {
+    "bytes": 4626,
+    "sha256": "0280355010680a6b6c2da3edcf0da37016d71c23b7184b8f80fb327642deb0d9"
+  },
+  "controls.tap": {
+    "bytes": 875,
+    "sha256": "a2c934fae1b420789e98cf2b6f37926dacb995547bb77bafc7bb3fbeb13c3d53"
+  },
+  "failure-counts.json": {
+    "bytes": 2378,
+    "sha256": "69f0203cff4fe528fcccb1fd3aa66a8c8617a2c59ebbac82c41d5045a377b3c1"
+  },
+  "operator-summary.json": {
+    "bytes": 1633,
+    "sha256": "4137e6049bc9e271a6ff0891718f451a10d11e48811148537cf27ae44de2ba72"
+  },
+  "private-retention.json": {
+    "bytes": 585,
+    "sha256": "e49268c528f94caeae11c67e87bee641f6ec4eaf44662259d31ea54e8c2ff6d1"
+  },
+  "receipt-span.json": {
+    "bytes": 1150,
+    "sha256": "72daa091cbf87d0d226b23bf47e547636621f7ab23820261653b7cf772798413"
+  },
+  "safe-result.json": {
+    "bytes": 5341,
+    "sha256": "ae49b527322c182c6e11232db19bf409060f732142772d3035964f51d0c681c1"
+  }
+}

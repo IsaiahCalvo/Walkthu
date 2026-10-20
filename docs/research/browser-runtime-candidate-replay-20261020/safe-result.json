@@ -1,0 +1,137 @@
+{
+  "schema": "walkthu-browser-runtime-candidate-replay/v1",
+  "baselineCommit": "cc50ed37fbbd2d00d8c0f7205d1da96a12603309",
+  "candidateCommit": "a148f9fdde0d6e705a546faab4c039c718ac40fe",
+  "baselineProcessingIdentity": "5051114808a3fbd0559ce4bf86a03fce411a5f0079ccbcf7c104bcef0e4cc42b",
+  "candidateProcessingIdentity": "a174126cd64298b9543b02bcf21d1aaf6f6e27117a778abf02b3eec457a051ec",
+  "sourcePins": 59,
+  "sourcePinsHeld": true,
+  "manifestSha256": "c335a76a5f044c2cd31349ca76ac90114fdd615ad77790946ce5ae4477a981df",
+  "ledgerSha256": "a030224dd962bd193a48a1541ff770f67274f0d483fcc2e0589ff00778462db7",
+  "traceSha256": "7bf1d58c47138eca9c8afcbddde4905718618d79e4e54c0080e08992d8e8bb4d",
+  "rawComparisonSha256": "19bedd41bedf69bca4d8a447e1dbfab67f8f54dbb48c33a9652a225c43b87668",
+  "eligibility": {
+    "schema": "walkthu-authored-worker-causal-replay/v1",
+    "compared": 352,
+    "workers": 5,
+    "capturedPosts": 354,
+    "excludedAfterConfirmation": 0,
+    "unmatchedTerminalPosts": 2,
+    "excludedAfterMissingResponse": 0,
+    "opCounts": {
+      "init": 5,
+      "level": 6,
+      "frame": 340,
+      "reset-registration": 1
+    },
+    "reasons": {
+      "waiting-for-browser-feature-read": 5,
+      "browser-physical-level-command": 6,
+      "waiting-for-current-features": 123,
+      "waiting-for-common-chronological-anchor": 8,
+      "rotation-explains-motion": 187,
+      "homography-dominant": 12,
+      "owned-seed-awaiting-new-current-PnP": 2,
+      "conditional-streaming-camera-map": 4,
+      "pnp-insufficient-ransac-support": 1,
+      "browser-current-measurement-unavailable": 2,
+      "pnp-insufficient-map-matches": 1,
+      "browser-registration-reset": 1
+    },
+    "phases": {
+      "no-current-tracking": 14,
+      "waiting": 330,
+      "provisional-seed": 2,
+      "tracking": 4,
+      "lost": 2
+    },
+    "exactRecordedResponseProjection": true,
+    "confirmationClockParity": false,
+    "numericalInputs": "complete original captured argument graph; no pixel or pose injection",
+    "evidenceLimits": [
+      "Authored Canvas input only; no phone or physical accuracy qualification.",
+      "Each Worker stops before its first confirmation or missing response.",
+      "Exact comparison covers fields actually retained by H10, not omitted Worker fields.",
+      "Execution timing and browser confirmation age are outside this replay."
+    ]
+  },
+  "changedReplies": 322,
+  "baseline": {
+    "replies": 352,
+    "frameReplies": 340,
+    "cameraGaugeReplies": 4,
+    "trackingPoseReplies": 4,
+    "provisionalSeedReplies": 0,
+    "confirmableReplies": 4,
+    "retryWaitingReplies": 0,
+    "projectedReplies": 0,
+    "longestFrameTrackingRun": 3,
+    "actualPnPCalls": 6,
+    "mapGenerationTransitions": 2,
+    "reasons": {
+      "waiting-for-browser-feature-read": 5,
+      "browser-physical-level-command": 6,
+      "waiting-for-current-features": 123,
+      "waiting-for-common-chronological-anchor": 8,
+      "rotation-explains-motion": 187,
+      "homography-dominant": 12,
+      "owned-seed-awaiting-new-current-PnP": 2,
+      "conditional-streaming-camera-map": 4,
+      "pnp-insufficient-ransac-support": 1,
+      "browser-current-measurement-unavailable": 2,
+      "pnp-insufficient-map-matches": 1,
+      "browser-registration-reset": 1
+    },
+    "phases": {
+      "no-current-tracking": 14,
+      "waiting": 330,
+      "provisional-seed": 2,
+      "tracking": 4,
+      "lost": 2
+    }
+  },
+  "candidate": {
+    "replies": 352,
+    "frameReplies": 340,
+    "cameraGaugeReplies": 56,
+    "trackingPoseReplies": 56,
+    "provisionalSeedReplies": 0,
+    "confirmableReplies": 56,
+    "retryWaitingReplies": 1,
+    "projectedReplies": 0,
+    "longestFrameTrackingRun": 42,
+    "actualPnPCalls": 58,
+    "mapGenerationTransitions": 1,
+    "reasons": {
+      "waiting-for-browser-feature-read": 5,
+      "browser-physical-level-command": 6,
+      "waiting-for-current-features": 123,
+      "waiting-for-common-chronological-anchor": 7,
+      "rotation-explains-motion": 147,
+      "homography-dominant": 2,
+      "owned-seed-awaiting-new-current-PnP": 1,
+      "conditional-streaming-camera-map": 56,
+      "pnp-insufficient-ransac-support": 1,
+      "browser-current-measurement-unavailable": 2,
+      "pnp-insufficient-map-matches": 1,
+      "browser-registration-reset": 1
+    },
+    "phases": {
+      "no-current-tracking": 14,
+      "waiting": 279,
+      "provisional-seed": 1,
+      "tracking": 56,
+      "retry-waiting": 1,
+      "lost": 1
+    }
+  },
+  "inputMigration": "Only top-level processingImplementationSha256 on init/frame; all clocks, frame/feature graphs, IDs, models and source order unchanged.",
+  "evidenceLimits": [
+    "Authored generated cloud camera input, not physical phone accuracy.",
+    "Candidate executes on fixed baseline-delivered prefixes; no original Worker timing or capture throughput reproduction.",
+    "No confirmations replayed or injected; no plan registration or accuracy claim.",
+    "Confirmable reply counts are runtime flags, not eligibility inside the actual fixed browser confirmation windows or original receipt-age deadlines.",
+    "Fixed captured features cannot measure changed-policy frontend feedback in a live browser.",
+    "A processing identity migration is intentional, not a claim of unchanged-runtime recorded-response equality."
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "walkthu-browser-runtime-failure-support-counts/v1",
+  "rawComparisonSha256": "19bedd41bedf69bca4d8a447e1dbfab67f8f54dbb48c33a9652a225c43b87668",
+  "baseline": {
+    "reasonCounts": {
+      "pnp-insufficient-ransac-support": 1,
+      "pnp-insufficient-map-matches": 1
+    },
+    "eventsInOriginalOrder": [
+      {
+        "phase": "lost",
+        "reason": "pnp-insufficient-ransac-support",
+        "mappedSupport": {
+          "currentFeatures": 76,
+          "mappedMatches": 76,
+          "unmappedFeatures": 0,
+          "prePoseLandmarkDenominator": 76
+        },
+        "pnpCallsThisInput": 1,
+        "currentInputConsumed": true,
+        "canConfirmCurrent": false,
+        "conditionalPlan": null
+      },
+      {
+        "phase": "lost",
+        "reason": "pnp-insufficient-map-matches",
+        "mappedSupport": {
+          "currentFeatures": 80,
+          "mappedMatches": 0,
+          "unmappedFeatures": 80,
+          "prePoseLandmarkDenominator": 76
+        },
+        "pnpCallsThisInput": 1,
+        "currentInputConsumed": true,
+        "canConfirmCurrent": false,
+        "conditionalPlan": null
+      }
+    ]
+  },
+  "candidate": {
+    "reasonCounts": {
+      "pnp-insufficient-ransac-support": 1,
+      "pnp-insufficient-map-matches": 1
+    },
+    "eventsInOriginalOrder": [
+      {
+        "phase": "retry-waiting",
+        "reason": "pnp-insufficient-ransac-support",
+        "mappedSupport": {
+          "currentFeatures": 76,
+          "mappedMatches": 76,
+          "unmappedFeatures": 0,
+          "prePoseLandmarkDenominator": 76
+        },
+        "pnpCallsThisInput": 1,
+        "currentInputConsumed": true,
+        "canConfirmCurrent": false,
+        "conditionalPlan": null
+      },
+      {
+        "phase": "lost",
+        "reason": "pnp-insufficient-map-matches",
+        "mappedSupport": {
+          "currentFeatures": 80,
+          "mappedMatches": 0,
+          "unmappedFeatures": 80,
+          "prePoseLandmarkDenominator": 76
+        },
+        "pnpCallsThisInput": 1,
+        "currentInputConsumed": true,
+        "canConfirmCurrent": false,
+        "conditionalPlan": null
+      }
+    ]
+  },
+  "limits": [
+    "Counters reported by the actual runtime, not an inferred physical cause or feature match accuracy.",
+    "Event order is retained without raw feature/Worker/frame IDs, coordinates or source-clock values."
+  ]
+}

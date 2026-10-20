@@ -1,0 +1,37 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 29.66698297000039,
+  "maximumChildRssKiB": 198400,
+  "cpuAffinity": [
+    1
+  ],
+  "nodeHeapMiB": 512,
+  "nodeVersion": "22.23.3",
+  "nodeSha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48",
+  "externalOperatorSha256": "3e68cec8d7bd66e564b50a047f2a10fc6072c0951e4cbaf4ef8335846b1f9c92",
+  "receiptSpanScriptSha256": "0a3e2e83d1309e0965373eb6fba1eddd5f4ea398e1a0360d8f89c6f808810f0a",
+  "earlierAttempts": [
+    {
+      "identity": "a-launch",
+      "state": "failed-before-Node",
+      "exitCode": 127,
+      "reason": "/usr/bin/time unavailable; no solver ran."
+    },
+    {
+      "identity": "b-launch",
+      "state": "failed-before-Node",
+      "exitCode": 1,
+      "reason": "External operator.py shadowed Python stdlib operator; isolated -I launch repaired operator environment only; no solver ran."
+    },
+    {
+      "identity": "b",
+      "state": "passed",
+      "elapsedSeconds": 20.139850621999358,
+      "maximumChildRssKiB": 197000,
+      "note": "Before independent original-message snapshot assertion strengthened; original source and numerical policy unchanged; retained externally."
+    }
+  ],
+  "runDefinition": "Per Worker and software-map generation, consecutive frame replies with actual tracking camera-gauge; nontracking/absence frames break the run. Non-frame replies and other Workers are not counted as frames.",
+  "fullApplicationVerification": "Parent-owned verify:lint is running separately; this experiment does not establish that gate.",
+  "failureCountsScriptSha256": "a459a6c36ba7f72fb84cb12011474efaf5649f5f2a5b595e5cffb2688a292f57"
+}

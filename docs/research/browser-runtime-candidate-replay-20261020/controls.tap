@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: migration changes only the explicitly declared processing identity and preserves original graph
+ok 1 - migration changes only the explicitly declared processing identity and preserves original graph
+  ---
+  duration_ms: 31.344255
+  type: 'test'
+  ...
+# Subtest: foreign/missing identity and no-op migration refuse rather than normalize provenance
+ok 2 - foreign/missing identity and no-op migration refuse rather than normalize provenance
+  ---
+  duration_ms: 116.679998
+  type: 'test'
+  ...
+# Subtest: candidate input set follows baseline prefix even when candidate outputs are all unavailable
+ok 3 - candidate input set follows baseline prefix even when candidate outputs are all unavailable
+  ---
+  duration_ms: 12.5477
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2850.971745

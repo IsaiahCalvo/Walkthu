@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-integrated-runtime-private-retention/v1",
+  "location": "/workspace/scratch/indoor-integrated-runtime-audit-20261020-c",
+  "rawComparisonSha256": "19bedd41bedf69bca4d8a447e1dbfab67f8f54dbb48c33a9652a225c43b87668",
+  "rawBytes": 4539231,
+  "privateCopyShaVerified": true,
+  "directoryMode": "700",
+  "fileMode": "600",
+  "retained": [
+    "raw comparison",
+    "source-pins manifest",
+    "exact operator receipt",
+    "timed runner"
+  ],
+  "sourceInputs": "Original complete ledger/trace remain in existing private audit-c directory.",
+  "rawPublished": false
+}

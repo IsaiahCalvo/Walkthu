@@ -15,6 +15,28 @@ work during active execution; do not wait for a scheduler or another phone walk.
 
 ## Current execution checkpoint — 2026-10-20 browser integration
 
+Latest integrated replay: current a148 worker on the complete held moving input
+produces 56 tracking replies versus four, longest consecutive tracking-frame run
+42 / 4.2032s original receipt span versus three / 0.5954s. Old cc50 runtime first
+reproduces all 352 retained responses exactly; two terminal posts are excluded.
+Candidate changes only processing identity on the same input prefixes. All 56
+explicitly retain unknown physical position/scale/up/walking direction and zero
+plan projections. One retry gap, one terminal loss: final current80 / mapped0.
+All 59 pins hold; three controls and final replay29.667s pass. Safe evidence in
+browser-runtime-candidate-replay-20261020; raw comparisons privately durable.
+This is generated imagery, not live-browser timing, phone accuracy or sustained
+walking. Next single barrier is missing old-map correspondences, not permission
+to reuse retired feature IDs.
+
+Final-integrated-i supervisor was unexpectedly SIGKILLed (observed zombie exit9,
+OOM counters unchanged) while its npm descendants continued. The original receipt
+still says running and MUST NOT become a pass. Cause UNKNOWN. One account UI test
+already failed; exact stack awaits suite completion. Keep app lease exclusive
+until descendant group23482 is terminal and explicitly checked. Observation and
+build preservation remain external in /tmp/walkthu-final-build-preservation-20261020-i.
+The original production .next inode107078 and next-env inode108013 are preserved;
+restore both only after complete owned-process cleanup. No broad test restart.
+
 Goal ACTIVE/UNFINISHED. Actual-viewer page linking is implemented/browser-tested;
 reliable automatic walking tracking is NOT delivered. No phone walk is needed
 for the next cloud checks. Physical position remains separate from pages.
@@ -46,7 +68,7 @@ rather than sanitized public error; retained. Independent exact-inverse/source a
 974fb160 found no blocking defect; all23rows/2vendors/notices and identity checked
 without claiming tests reran. See browser-recovery-audit-20261020. Actual browser
 capture with this new version remains pending. Actual app is now fast-forwarded
-to a148f9fd; final-integrated-i unchanged verify:lint is RUNNING on that exactsource
+to a148f9fd; final-integrated-i was launched on that exact source
 with one worker/CPU0,2,3,3900souter/60skilltail. No result inferred; do not mutate
 that app checkout until terminal cleanup. Source-only replay lane uses CPU1.
 
@@ -75,7 +97,7 @@ two-case capture against intentional exact a148 product profile. The ordinary
 freezer now admits only either historical69b/505 or explicitly selecteda148/a174;
 legacy profiles remain frozen, source closure and exact-test-delta checks held. Preserve ordinary .next and next-env before builds; never alias outputs.
 Current dependencies are npm-ci graph65097bodies/74aliases, manifest external.
-The live final-integrated-i verifier exclusively owns the app now. Keep gate failures visible, then continue
+The interrupted gate descendants still exclusively own the app until explicit release. Keep gate failures visible, then continue
 carry-heading/causal availability qualification. Reliable walking remains goal.
 
 Full-b unchanged verify:lint ACTUALLY FAILED1123.272833s/tool1. Lint passes with
