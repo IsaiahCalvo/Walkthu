@@ -1,0 +1,11 @@
+{
+  "schema": "walkthu-public-frontend-absence-safe-evidence/v1",
+  "files": {
+    "observer-preparation-receipt.json": "f48d88fffee93c60f4a75c5018f206837a0784fa2a909d229d308e3d072f903e",
+    "observer-source-derivation.json": "f6c05392fdca898bff3922c4dd72a822e27d5f3c3d8ad5a11bcad17cbb82e241",
+    "safe-findings.json": "df1a9d1a172be5019a7358308023305317c64330eddd63939aa85d82f106c4ee",
+    "audit-receipt.json": "3546c1b32419416afa485aeef79baa38461751632eac267424f4a9dedca6b158"
+  },
+  "auditPlanSha256": "d3382f8dd55c2abd650a3631e67825ab88f0fd6ce7b948081bca3080a0c6226e",
+  "rawCoordinatesPixelsPoseOrIdsIncluded": false
+}

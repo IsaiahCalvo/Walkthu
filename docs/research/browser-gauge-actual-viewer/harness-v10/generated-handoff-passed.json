@@ -1,0 +1,72 @@
+{
+  "schema": "walkthu-h10-generated-file-handoff-control-evidence/v1",
+  "status": "PASS_AUTHORED_CONTROLS_ONLY",
+  "sourceCommit": "1e80dcd9",
+  "planSha256": "6d2d7b93e73627593f66e409bdc0352f7c344ce244d4f7c9bb4a67d6753db568",
+  "previousFailedAttempt": "generated-handoff-failed-a.json",
+  "narrowCorrection": "Only shared-original fixture alias moved from devshm to same ownedTMP .git directory; runtime/policy/cleanup source unchanged",
+  "toolSession": 48016,
+  "toolExitCode": 0,
+  "toolFinalChunk": "b85c56",
+  "ownerEpoch": {
+    "pid": 71389,
+    "start": "1693689",
+    "group": 71386,
+    "affinityFromLaunch": [
+      0
+    ]
+  },
+  "testEpochs": [
+    {
+      "pid": 71390,
+      "start": "1693745",
+      "group": 71390
+    },
+    {
+      "pid": 71391,
+      "start": "1693780",
+      "group": 71391
+    },
+    {
+      "pid": 71444,
+      "start": "1693824",
+      "group": 71444
+    }
+  ],
+  "allKnownOwnerAndTestEpochsAbsentAfterTool": true,
+  "receipt": {
+    "path": "/dev/shm/walkthu-h10-generated-handoff-controls-20261018-b/receipt.json",
+    "sha256": "14248b2e83df653fb19d85794faa1f28d39139968aeb6568b36acad35d01ef52",
+    "bytes": 13772
+  },
+  "elapsedS": 1.6478590490005445,
+  "builtinPythonCompiles": 11,
+  "authoredTests": {
+    "supervisorEnvIdentity": 5,
+    "serialAndGeneratedFileRoundtripRefusal": 5,
+    "layoutBridgeOwnership": 5
+  },
+  "allSourceToolPlanPinsHeld": true,
+  "samples": 20,
+  "maxSampleGapS": 0.28748591000112356,
+  "peakOwnedBytes": 39976962,
+  "peakFullMemoryCurrentBytes": 12652040192,
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "remaining": [],
+  "authority": "Tiny authored filesystem/Git fixtures only. Exact production generated inode/bytes restored; original absence restored; dev variants retained by move; shared original and changed dev variant refused. No actual app-root/dependency mutation or hashes, Node package-resolution, Next/browser/Worker or production/dev compatibility qualification."
+}

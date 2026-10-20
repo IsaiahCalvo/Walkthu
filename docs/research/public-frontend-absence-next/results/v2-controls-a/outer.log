@@ -1,0 +1,5 @@
+{"status": "completed-diagnostic-qualification-not-phone-accuracy", "reason": null, "success": true, "elapsedSeconds": 2.712398072999349, "peakObservedCombinedRssBytes": 180776960}
+
+real	0m2.822s
+user	0m1.728s
+sys	0m0.916s

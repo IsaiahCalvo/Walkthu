@@ -1,0 +1,20 @@
+{
+  "schema": "walkthu-normal-cloud-build/v1",
+  "sourceHead": "d7409a4974395d8e522712c7c0c81e1b9b54a97a",
+  "appBase": "69b85d2423c2402f2d0e54e53f5bef0f7d39ba50",
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "supervisor": "scripts/check-application-gate.py",
+  "cpuAffinity": [
+    1,
+    3
+  ],
+  "outerSeconds": 1020,
+  "nativeNode": "22.23.3",
+  "environment": "Local CI fixture Supabase; no customer/network data, NODE_PATH or config overrides. HOME inherited unchanged.",
+  "dependencyManifestSha256": "34c560482a6128696249820f9dedb14bb97865f212018ff2c3cbc94b6782ede8",
+  "physicalTrackingQualified": false
+}

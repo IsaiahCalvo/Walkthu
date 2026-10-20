@@ -1,0 +1,44 @@
+{
+  "schema": "walkthu-public-frontend-observer-v2-freeze/v1",
+  "exactInverse": true,
+  "numericalChanges": false,
+  "originalDriver": {
+    "path": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/driver.mjs",
+    "realpath": "/workspace/scratch/ordinal-monocular-public320-source/experiments/ordinal-monocular-public-replay/streaming320/long601/driver.mjs",
+    "bytes": 6848,
+    "sha256": "0b185eaccd7f1f86b7729bfd3878c0aeb6d70c4f9959a7c9c03075a3fa7597b1"
+  },
+  "derivedDriver": {
+    "path": "/dev/shm/walkthu-public-frontend-observer-v2-freeze-c/driver.mjs",
+    "realpath": "/dev/shm/walkthu-public-frontend-observer-v2-freeze-c/driver.mjs",
+    "bytes": 7448,
+    "sha256": "8d4c3481fd792111d4ee55abbbecc84c30eaadbb2c35ecac146e2521b36639e1"
+  },
+  "observer": {
+    "path": "/tmp/walkthu-camera-pipeline-availability/experiments/public-frontend-absence-next/observer-v2.mjs",
+    "realpath": "/tmp/walkthu-camera-pipeline-availability/experiments/public-frontend-absence-next/observer-v2.mjs",
+    "bytes": 2404,
+    "sha256": "6cb158d8ffd0aa1db3e6830fa7e8c0783d1762a65c835a6d61cd96211a4f12eb"
+  },
+  "controlPlan": {
+    "path": "/dev/shm/walkthu-public-frontend-observer-v2-freeze-c/controls-plan.json",
+    "realpath": "/dev/shm/walkthu-public-frontend-observer-v2-freeze-c/controls-plan.json",
+    "bytes": 23919,
+    "sha256": "5b562925e71c1b2e7855e0afe9f751221d27f58c700bfcc2d0b674d5cdfb9873"
+  },
+  "fullPlan": {
+    "path": "/dev/shm/walkthu-public-frontend-observer-v2-freeze-c/full905-plan.json",
+    "realpath": "/dev/shm/walkthu-public-frontend-observer-v2-freeze-c/full905-plan.json",
+    "bytes": 468482,
+    "sha256": "9b231ec23ac930a6e3a0f4606a8e6eed9530d0c525ed9a5744a0ad3f87265a77"
+  },
+  "selectedImportModules": 26,
+  "controlPins": 51,
+  "fullPins": 1201,
+  "pngsHistoricallyChecksummed": 601,
+  "imageBodiesReadNow": false,
+  "largeToolPackageBodiesReadNow": false,
+  "bodyVerificationDeferred": "All inherited image/package/tool/guard bodies must hold before/after admitted control/full execution.",
+  "syntaxImportsControlsReplay": "UNRUN",
+  "sourceOnly": true
+}

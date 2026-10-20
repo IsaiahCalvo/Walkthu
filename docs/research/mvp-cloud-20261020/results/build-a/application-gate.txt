@@ -1,0 +1,76 @@
+
+> walkthrough@0.1.0 build
+> npm run build -w @walkthrough/shared && npm run build -w @walkthrough/web
+
+
+> @walkthrough/shared@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @walkthrough/web@0.1.0 build
+> next build
+
+⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+▲ Next.js 16.2.10 (Turbopack)
+- Experiments (use with caution):
+  · serverActions
+  · staleTimes
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 65s
+  Running TypeScript ...
+  Finished TypeScript in 108s ...
+  Collecting page data using 4 workers ...
+  Generating static pages using 4 workers (0/18) ...
+  Generating static pages using 4 workers (4/18) 
+  Generating static pages using 4 workers (8/18) 
+  Generating static pages using 4 workers (13/18) 
+✓ Generating static pages using 4 workers (18/18) in 706ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/billing/checkout
+├ ƒ /api/billing/portal
+├ ƒ /api/dev/embedpdf-sample/file
+├ ƒ /api/dev/save-logs
+├ ƒ /api/floor-assets/[assetId]/file
+├ ƒ /api/floor-assets/[assetId]/preview
+├ ƒ /api/internal/audio-cleanup
+├ ƒ /api/shared/[token]/asset
+├ ƒ /api/stripe/webhook
+├ ƒ /api/walkthroughs/[id]/ai-jobs
+├ ƒ /api/walkthroughs/[id]/annotations
+├ ƒ /api/walkthroughs/[id]/asset-urls
+├ ƒ /api/walkthroughs/[id]/details
+├ ƒ /api/walkthroughs/[id]/first-page-preview
+├ ƒ /api/walkthroughs/[id]/recordings/[recordingId]
+├ ƒ /api/walkthroughs/[id]/recordings/[recordingId]/authorize-upload
+├ ƒ /api/walkthroughs/[id]/recordings/[recordingId]/finalize-upload
+├ ƒ /api/walkthroughs/[id]/recordings/[recordingId]/transcript-context
+├ ƒ /api/walkthroughs/[id]/transcripts/[transcriptId]/text
+├ ƒ /api/walkthroughs/home
+├ ƒ /api/workspace
+├ ○ /apple-icon.png
+├ ƒ /auth
+├ ƒ /dev/embedpdf-tabs/asset/[assetId]
+├ ƒ /dev/embedpdf/[id]
+├ ƒ /dev/embedpdf/asset/[assetId]
+├ ƒ /dev/embedpdf/sample
+├ ƒ /dev/indoor-page-links
+├ ƒ /dev/indoor-page-links/host
+├ ƒ /dev/marquee-selection
+├ ƒ /dev/originalpdf/asset/[assetId]
+├ ○ /icon.svg
+├ ƒ /invites/[token]
+├ ○ /manifest.webmanifest
+├ ƒ /shared/[token]
+└ ƒ /walkthroughs/[id]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

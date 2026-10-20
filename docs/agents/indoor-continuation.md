@@ -13,7 +13,53 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-18 02:12 UTC
+## Current execution checkpoint — 2026-10-20
+
+Goal ACTIVE/UNFINISHED. Actual viewer page linking is implemented/browser-tested.
+Reliable automatic walking tracking remains unqualified. The public nominal replay
+has one genuine pose before frontend loss; H9 had zero eligible current replies
+in four real fix windows. Do not present authored solver endurance as walking
+accuracy. Critical path: actual same-case H10 → causal repairs → full verify:lint.
+
+The normal default production build ACTUALLY PASSES on isolated d7409a4974395d8e522712c7c0c81e1b9b54a97a,
+app/product bytes unchanged from69b85d24. Ordinary in-project .next and local
+installed dependencies, no bundler/config/npm-install/output-alias change.
+Core205.687519s/wrapper206.275467s/tool0; source trees hold pre/post, owned cleanup
+complete. Shared build/Next compile/types/page generation finish. This is build
+qualification, not full tests/lint or physical tracking. Receipt SHA
+9d12370995d5288f67e61c33902f7def7ba2582aa9d925381d95f1aa3770682d.
+See docs/research/mvp-cloud-20261020/results/build-a and its README for exact
+inputs, graph counts, receipts/log and evidence limits.
+
+Fresh runtime has16GiB memory and sufficient TMP; the old external-output bridge
+is unnecessary. Old /tmp and /dev/shm artifacts are gone after runtime reset.
+Their committed historical receipts remain, but missing files were not newly
+inspected or tests rerun. All surviving workspace originals/raw/cache are retained.
+
+Root serial app: /tmp/walkthu-mvp-delivery-20261020, HEADd740. It is FROZEN and
+leased exclusively to viewer_ordinary_delivery for exact existing two-case H10
+actual camera/frontend/Worker/viewer replay, fixed scenes/three-second arms.
+Production .next is preserved via guarded ordinary-directory rename then restored;
+complete bounded authored Worker input ledgers stay external. Root results/docs
+use separate /tmp/walkthu-mvp-results-20261020, with no app-body overlap.
+tracking_causal_review owns only NEW docs/research/tracking-causal-review-20261020,
+source-only numerical failure review; it cannot mutate either app or experiments.
+No historical agent is presumed running.
+
+Published PR106 is still remote ba7eb870538b95babb33493c187cd4b7d3549909, exact
+tree5ff6675e648854979b73abb702c2fa40e755413c/local54344211. Pending eaae3139
+integrates later safe proofs; app/packages/scripts/root dependency declarations
+are unchanged. New safe build evidence is local until exact-tree publication.
+Linear KAL-511 comment7d5fd7cc-0598-4e13-9325-eca94f8b0c12 records build and next task.
+
+After H10 whole terminal/restore, diagnose real current availability (never stale
+pose reuse, injected fixes or relaxed gates), integrate qualified repairs, then
+run unchanged one-worker npm run verify:lint with adequate3900s outer budget.
+No new phone walk, paid route, mandatory AI/survey/walls, customer upload,
+credentials/Mac/manual install/restart, production merge or reminder. Existing
+phone0.5/QR/dedicated lab/inbox unchanged.
+
+## Previous execution checkpoint — 2026-10-18 02:12 UTC
 
 Goal ACTIVE/UNFINISHED. Canonical final product candidate69b85d2423c2402f2d0e54e53f5bef0f7d39ba50,
 tree10cfe58a45d6cc910eb98a46190727ab673b9bfa, is frozen for actual final-source

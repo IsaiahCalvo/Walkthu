@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-final-forecast-hardlink-materialization/v2",
+  "forecastSha256": "9ab39617f1024e11334e016266e5e7b123446597c5d2906dddd16123d48eb730",
+  "status": "passed",
+  "failure": null,
+  "sourceHead": "69b85d2423c2402f2d0e54e53f5bef0f7d39ba50",
+  "browserHead": "2a70fb373b505cd7fd9a632fdac3f9e7bf51c04a",
+  "sourceBodies": 14070,
+  "sameHashLinkedSourceBodies": 12384,
+  "sourceBytes": 401718744,
+  "installedRegularBodies": 64826,
+  "installedBytesShared": 1537783532,
+  "dependencyManifestSha256": "a3ab43c9270914775c1bef239e3352369b157517ec83d4926fb9111d59bce36c",
+  "sourceManifestSha256": "023dc5c6f443cae1e1f982277f7286bc1820fe236bc4b46f6bb39b1c7022c472",
+  "originalBrowserManifestSha256": "067616cc41f7c2c9a7e555337a36061961df6640b6b19520260a21097bbcf7aa",
+  "elapsedSeconds": 96.72124293100023,
+  "limits": [
+    "Same-inode links intentionally share bodies; expected ctime/nlink changes are recorded per source, old manifests unchanged.",
+    "Installed/source bodies were checked; no independent inode or immutable-mount claim.",
+    "No install/postinstall/config or source edits, no existing output or protected old path retirement."
+  ]
+}

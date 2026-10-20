@@ -1,0 +1,13 @@
+test_exact_actual_root_and_output_policy_passes (__main__.Policy.test_exact_actual_root_and_output_policy_passes) ... ok
+test_fixture_or_different_source_root_refused (__main__.Policy.test_fixture_or_different_source_root_refused) ... ok
+test_missing_unknown_or_failed_observation_not_promoted (__main__.Policy.test_missing_unknown_or_failed_observation_not_promoted) ... ok
+test_node_cli_capture_verify_and_retarget_refusal (__main__.Policy.test_node_cli_capture_verify_and_retarget_refusal) ... ok
+test_non_application_logical_link_refused (__main__.Policy.test_non_application_logical_link_refused) ... ok
+test_unknown_internal_output_link_refused (__main__.Policy.test_unknown_internal_output_link_refused) ... ok
+test_wrong_child_namespace_or_bridge_location_refused (__main__.Policy.test_wrong_child_namespace_or_bridge_location_refused) ... ok
+test_wrong_raw_or_resolved_installed_alias_refused (__main__.Policy.test_wrong_raw_or_resolved_installed_alias_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.278s
+
+OK

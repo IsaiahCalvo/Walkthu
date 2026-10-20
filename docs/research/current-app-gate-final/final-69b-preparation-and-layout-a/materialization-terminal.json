@@ -1,0 +1,89 @@
+{
+  "schema": "walkthu-independent-final-materialization-terminal/v1",
+  "observed_unix": 1792289546.2870748,
+  "actual_tool_exit": 0,
+  "actual_complete_bash_seconds": 98.971,
+  "tool_session": 85581,
+  "owner_receipt_sha256": "b41d5120892bc879425a322b0667b3c19ded33309495defd0564a7d1f936608d",
+  "child_receipt_sha256": "59be372f46e1e897a9a678d59f944d9a2a2d8596aeed1e110ab556ffc7845cc9",
+  "source_pre_post_held": true,
+  "epochs": {
+    "69296": {
+      "parent": 69295,
+      "group": 69295,
+      "start_ticks": "1611350",
+      "rss": 14155776,
+      "state": "R"
+    },
+    "69295": {
+      "parent": 69292,
+      "group": 69295,
+      "start_ticks": "1611350",
+      "rss": 655360,
+      "state": "S"
+    },
+    "69292": {
+      "parent": 462,
+      "group": 69292,
+      "start_ticks": "1611344",
+      "rss": 1835008,
+      "state": "S"
+    },
+    "69322": {
+      "parent": 69296,
+      "group": 69322,
+      "start_ticks": "1611418",
+      "rss": 54337536,
+      "state": "R"
+    },
+    "69331": {
+      "parent": 69322,
+      "group": 69322,
+      "start_ticks": "1612215",
+      "rss": 6561792,
+      "state": "R"
+    },
+    "69352": {
+      "parent": 69322,
+      "group": 69322,
+      "start_ticks": "1612237",
+      "rss": 11546624,
+      "state": "R"
+    },
+    "69657": {
+      "parent": 69322,
+      "group": 69322,
+      "start_ticks": "1620473",
+      "rss": 7782400,
+      "state": "R"
+    }
+  },
+  "epoch_absence": {
+    "69296": true,
+    "69295": true,
+    "69292": true,
+    "69322": true,
+    "69331": true,
+    "69352": true,
+    "69657": true
+  },
+  "group_absence": {
+    "69295": true,
+    "69292": true,
+    "69322": true
+  },
+  "memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "free": {
+    "/tmp": 745431040,
+    "/workspace": 403992576,
+    "/dev/shm": 8858296320
+  },
+  "passed": true
+}

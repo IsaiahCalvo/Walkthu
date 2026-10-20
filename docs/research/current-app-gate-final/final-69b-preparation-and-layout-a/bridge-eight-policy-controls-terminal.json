@@ -1,0 +1,93 @@
+{
+  "schema": "walkthu-independent-output-bridge-policy-terminal/v1",
+  "observed_unix": 1792290375.23318,
+  "tool_session": 39407,
+  "actual_tool_exit": 0,
+  "actual_complete_bash_seconds": 1.168,
+  "owner_receipt_sha256": "145d7af0e37970e6fb3a865ad39a24c015ffa122e16c0d090cf7cc7280a58fc5",
+  "source_pre_post_held": true,
+  "expected_controls": 8,
+  "epochs": {
+    "71599": {
+      "parent": 71598,
+      "group": 71598,
+      "start_ticks": "1705419",
+      "rss": 14024704,
+      "state": "R"
+    },
+    "71598": {
+      "parent": 71595,
+      "group": 71598,
+      "start_ticks": "1705419",
+      "rss": 655360,
+      "state": "S"
+    },
+    "71595": {
+      "parent": 462,
+      "group": 71595,
+      "start_ticks": "1705413",
+      "rss": 1835008,
+      "state": "S"
+    },
+    "71600": {
+      "parent": 71599,
+      "group": 71600,
+      "start_ticks": "1705447",
+      "rss": 46505984,
+      "state": "R"
+    },
+    "71607": {
+      "parent": 71599,
+      "group": 71607,
+      "start_ticks": "1705462",
+      "rss": 14151680,
+      "state": "S"
+    },
+    "71608": {
+      "parent": 71607,
+      "group": 71607,
+      "start_ticks": "1705474",
+      "rss": 35893248,
+      "state": "R"
+    },
+    "71615": {
+      "parent": 71607,
+      "group": 71607,
+      "start_ticks": "1705485",
+      "rss": 39043072,
+      "state": "R"
+    },
+    "71622": {
+      "parent": 71607,
+      "group": 71607,
+      "start_ticks": "1705494",
+      "rss": 56385536,
+      "state": "R"
+    }
+  },
+  "epoch_absence": {
+    "71599": true,
+    "71598": true,
+    "71595": true,
+    "71600": true,
+    "71607": true,
+    "71608": true,
+    "71615": true,
+    "71622": true
+  },
+  "group_absence": {
+    "71598": true,
+    "71595": true,
+    "71600": true,
+    "71607": true
+  },
+  "memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "passed": true
+}

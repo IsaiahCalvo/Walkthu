@@ -1,0 +1,173 @@
+{
+  "schema": "walkthu-final-69b-stage-evidence/v1",
+  "sourceHead": "69b85d2423c2402f2d0e54e53f5bef0f7d39ba50",
+  "phases": [
+    {
+      "phase": "forecast",
+      "actual_status": "passed",
+      "tool_exit": 0,
+      "complete_bash_seconds": 30.253,
+      "owner_receipt": {
+        "path": "/dev/shm/walkthu-final-source-forecast-20261018-a/receipt.json",
+        "sha256": "fcf08b3eb062f3e028dea21652d801c9ab2298de8fab19c496d75284a570d454"
+      },
+      "source_pre_post_held": true,
+      "actual_owner_elapsed_seconds": 30.136689981000018,
+      "sampled_peak_combined_rss_bytes": 230780928,
+      "sample_count": 176,
+      "failure": null,
+      "remaining_owned": {},
+      "independent_terminal": {
+        "path": "/dev/shm/walkthu-final-source-forecast-20261018-a/independent-terminal.json",
+        "sha256": "f7931dd69c0f749b48ce5275f3b484a54059d661800516818b26c58abd7b79b2"
+      },
+      "plan.json": {
+        "path": "/dev/shm/walkthu-final-source-forecast-20261018-a/plan.json",
+        "sha256": "fc5d01fd9cff56e23bb30435f43d98794eebd6fa8d376db89ab1b9a7559f48e0"
+      },
+      "owner.py": {
+        "path": "/dev/shm/walkthu-final-source-forecast-20261018-a/owner.py",
+        "sha256": "ec70f99cde9c00bbba1f9998edc7063c17c1c030d4bcfb0c3736bbf3cd5159c9"
+      }
+    },
+    {
+      "phase": "materialization",
+      "actual_status": "passed",
+      "tool_exit": 0,
+      "complete_bash_seconds": 98.971,
+      "owner_receipt": {
+        "path": "/dev/shm/walkthu-final-materialization-owner-20261018-a/receipt.json",
+        "sha256": "b41d5120892bc879425a322b0667b3c19ded33309495defd0564a7d1f936608d"
+      },
+      "source_pre_post_held": true,
+      "actual_owner_elapsed_seconds": 98.77547817400045,
+      "sampled_peak_combined_rss_bytes": 434749440,
+      "sample_count": 483,
+      "failure": null,
+      "remaining_owned": {},
+      "independent_terminal": {
+        "path": "/dev/shm/walkthu-final-materialization-owner-20261018-a/independent-terminal.json",
+        "sha256": "61f434bc4908d2d344734b491ff5f31b105b51248e3d72f70ec043052cfc8bea"
+      },
+      "plan.json": {
+        "path": "/dev/shm/walkthu-final-materialization-owner-20261018-a/plan.json",
+        "sha256": "d16215da0fde5a4f3357e8a4727c79eedcf93ca82b1ea64dfcfb1e8b28ec72b2"
+      },
+      "owner.py": {
+        "path": "/dev/shm/walkthu-final-materialization-owner-20261018-a/owner.py",
+        "sha256": "a1da6bfe0fb34f340300411630852571cf29a31387d258d64ef53a0dc4d02336"
+      }
+    },
+    {
+      "phase": "freeze",
+      "actual_status": "passed",
+      "tool_exit": 0,
+      "complete_bash_seconds": 53.014,
+      "owner_receipt": {
+        "path": "/dev/shm/walkthu-final-build-freeze-owner-20261018-a/receipt.json",
+        "sha256": "832626095e49e1467d836dacf42d9d191bb84223cf7457f9e70ba06b01e4085f"
+      },
+      "source_pre_post_held": true,
+      "actual_owner_elapsed_seconds": 52.84215895900161,
+      "sampled_peak_combined_rss_bytes": 462012416,
+      "sample_count": 244,
+      "failure": null,
+      "remaining_owned": {},
+      "independent_terminal": {
+        "path": "/dev/shm/walkthu-final-build-freeze-owner-20261018-a/independent-terminal.json",
+        "sha256": "27a38ca51a6333a171e561700783815d8c389509995aad2a750c74389147cbdd"
+      },
+      "plan.json": {
+        "path": "/dev/shm/walkthu-final-build-freeze-owner-20261018-a/plan.json",
+        "sha256": "24be41fba447cb63ce089c87da2f3d03fd51895060cfc0572a847d26d361eac0"
+      },
+      "owner.py": {
+        "path": "/dev/shm/walkthu-final-build-freeze-owner-20261018-a/owner.py",
+        "sha256": "7325fb85b2fade5f0895249a2b6c8f9f53f86ac50930ce7e3d2bc5f126052d3a"
+      }
+    },
+    {
+      "phase": "layout-a",
+      "actual_status": "failed",
+      "tool_exit": 1,
+      "complete_bash_seconds": 117.004,
+      "owner_receipt": {
+        "path": "/dev/shm/walkthu-final-build-actual-19b3e297-5084-4097-80ae-492c538e0ef6/receipt.json",
+        "sha256": "c17d64d0d20f05620971242833e85031102fb470a8c6a9ceed52b25bd0fe87ec"
+      },
+      "source_pre_post_held": true,
+      "actual_owner_elapsed_seconds": 116.74587477599925,
+      "sampled_peak_combined_rss_bytes": 1376923648,
+      "sample_count": 57,
+      "failure": null,
+      "remaining_owned": {},
+      "independent_terminal": {
+        "path": "/dev/shm/walkthu-final-build-launch-20261018-a/independent-terminal.json",
+        "sha256": "cc598661816bdbf40511ca3b67757d0f71aec0424b4b1174fceae3d43f310120"
+      },
+      "npm_core_exit": 1,
+      "npm_core_seconds": 60.031668865998654,
+      "next_allocated_peak_bytes": 60489728,
+      "preflight_seconds": 27.39580730799935,
+      "postcheck_seconds": 27.445543245001318
+    },
+    {
+      "phase": "bridge-nine-controls",
+      "actual_status": "passed",
+      "tool_exit": 0,
+      "complete_bash_seconds": 1.259,
+      "owner_receipt": {
+        "path": "/dev/shm/walkthu-output-bridge-controls-20261018-a/receipt.json",
+        "sha256": "2736fde376d69c55dc91d5e14e87d3c20553c07b699a7cf241203a2f54587d1d"
+      },
+      "source_pre_post_held": true,
+      "actual_owner_elapsed_seconds": 1.1592639869995764,
+      "sampled_peak_combined_rss_bytes": 63209472,
+      "sample_count": 9,
+      "failure": null,
+      "remaining_owned": {},
+      "independent_terminal": {
+        "path": "/dev/shm/walkthu-output-bridge-controls-20261018-a/independent-terminal.json",
+        "sha256": "907538e4d98f7fcea82dad76f7dc8226fe133ce448406bf67c7ee5e07403addf"
+      },
+      "plan.json": {
+        "path": "/dev/shm/walkthu-output-bridge-controls-20261018-a/plan.json",
+        "sha256": "c89224b8ccb964e244add55e2b4797fa1814638b72ccf615a18a98e92c1e40ff"
+      },
+      "owner.py": {
+        "path": "/dev/shm/walkthu-output-bridge-controls-20261018-a/owner.py",
+        "sha256": "bb7d653c0e45072e3ced001f3569d8424cc114c6fda49e2d131de6a124720265"
+      }
+    },
+    {
+      "phase": "bridge-eight-policy-controls",
+      "actual_status": "passed",
+      "tool_exit": 0,
+      "complete_bash_seconds": 1.168,
+      "owner_receipt": {
+        "path": "/dev/shm/walkthu-output-bridge-policy-controls-20261018-a/receipt.json",
+        "sha256": "145d7af0e37970e6fb3a865ad39a24c015ffa122e16c0d090cf7cc7280a58fc5"
+      },
+      "source_pre_post_held": true,
+      "actual_owner_elapsed_seconds": 1.0898150959983468,
+      "sampled_peak_combined_rss_bytes": 87248896,
+      "sample_count": 7,
+      "failure": null,
+      "remaining_owned": {},
+      "independent_terminal": {
+        "path": "/dev/shm/walkthu-output-bridge-policy-controls-20261018-a/independent-terminal.json",
+        "sha256": "3f15d3766f9fa231fda62940c4b0feab9625188582b4e07c7e5d38cd08e5d810"
+      },
+      "plan.json": {
+        "path": "/dev/shm/walkthu-output-bridge-policy-controls-20261018-a/plan.json",
+        "sha256": "0c9db869924b2708ad59a3c543d2e7b0f0b8a9e84169dbe9463cc1cb637c7d9c"
+      },
+      "owner.py": {
+        "path": "/dev/shm/walkthu-output-bridge-policy-controls-20261018-a/owner.py",
+        "sha256": "7aa07920b5b6cbe8a804b1ac78fca44ccf321aa4d443bb154fefd0f9231079e5"
+      }
+    }
+  ],
+  "full_verify_lint_executed": false,
+  "new_layout_b_build_executed": false
+}

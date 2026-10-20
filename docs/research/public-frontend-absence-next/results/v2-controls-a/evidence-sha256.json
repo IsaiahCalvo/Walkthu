@@ -1,0 +1,17 @@
+{
+  "schema": "walkthu-observer-control-safe-evidence/v2",
+  "files": {
+    "full-binding.json": "8a57aa18fc9e09114ed8e825f0616b3f352bfbdd2ecb605ee357c867d1bcef4a",
+    "data-binding-refusal.json": "abdb9496ced2c1dcbe0471e46b47faa0b9c59a5d93f908f80029dee6d67cebed",
+    "terminal-audit.json": "20ee66074c8aca348ce610baaa179f05d0bc1cdf2a35476eb12d88db2ec1de8a",
+    "missed-live-chain.json": "fa7aa9d81872880948c22c55b36724129b7e9cd647d48f3f25a720eaeb620e79",
+    "outer.log": "b7d2f75c9625770b0001eacae5a09ea683b06d0e3b5da398bbc8881d11e58749",
+    "syntax-driver.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "syntax-child.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "syntax-controls.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "syntax-observer.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "controls.txt": "4155a13f30020d25709487436815b267e0730bbb361c9c3930b71c72d7cbd50d",
+    "receipt.json": "eb735b16f2a249820cc0070d0395dbc58bf4e2b1331f21f2129ca7d25e80e4fb"
+  },
+  "rawDiagnosticQualityTimeXYIncluded": false
+}

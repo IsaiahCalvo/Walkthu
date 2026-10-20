@@ -1,0 +1,70 @@
+{
+  "schema": "walkthu-h10-serial-env-authored-control-evidence/v1",
+  "status": "PASS_AUTHORED_CONTROLS_ONLY",
+  "sourceCommit": "4f5bc7ea",
+  "planSha256": "34f5372d1535ca5e6d9f11b9c993e8169c757d2b9c13a9357d494a96f5993ebc",
+  "toolSession": 48956,
+  "toolExitCode": 0,
+  "toolFinalChunk": "a214c3",
+  "ownerEpoch": {
+    "pid": 70938,
+    "start": "1670808",
+    "group": 70935,
+    "affinityFromLaunch": [
+      0
+    ]
+  },
+  "testEpochs": [
+    {
+      "pid": 70939,
+      "start": "1670877",
+      "group": 70939
+    },
+    {
+      "pid": 70940,
+      "start": "1670918",
+      "group": 70940
+    },
+    {
+      "pid": 70966,
+      "start": "1670947",
+      "group": 70966
+    }
+  ],
+  "allKnownOwnerAndTestEpochsAbsentAfterTool": true,
+  "receipt": {
+    "path": "/dev/shm/walkthu-h10-serial-environment-controls-20261018-a/receipt.json",
+    "sha256": "8c10675a109520bea6429c3835084475d9381c460a623e4fbdbc7c476bfc91b9",
+    "bytes": 13755
+  },
+  "elapsedS": 1.7215906040000846,
+  "builtinPythonCompiles": 11,
+  "authoredTests": {
+    "supervisorEnvIdentity": 5,
+    "serialRoundtripRefusal": 3,
+    "layoutBridgeOwnership": 5
+  },
+  "allSourceToolPlanPinsHeld": true,
+  "samples": 18,
+  "maxSampleGapS": 0.20933795100063435,
+  "peakOwnedBytes": 39927810,
+  "peakFullMemoryCurrentBytes": 12651536384,
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "remaining": [],
+  "authority": "Authored fixture policy only: actual common guards accepted external driver/exact config and refused env/identity/bridge drift; serial helper roundtrip retained both link inodes and unique output bodies, refused route overwrite/cleanup drift/live epoch. No actual app source/dependency mutation or hashing, Node package-resolution, Next/browser/Worker, real production/dev output-link support or numerical availability qualification."
+}

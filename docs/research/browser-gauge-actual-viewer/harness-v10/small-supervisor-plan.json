@@ -1,0 +1,68 @@
+{
+  "schema": "walkthu-h10-small-controls/v1",
+  "status": "SOURCE_FROZEN_UNRUN_REQUIRES_ROOT_GO",
+  "bounds": {
+    "ownBytes": 134217728,
+    "wholeS": 10,
+    "workS": 8,
+    "cleanupAndReceiptS": 2,
+    "cpu": 0,
+    "otherBytes": 805306368,
+    "insideMarginBytes": 1073741824,
+    "globalCeilingBytes": 16106127360,
+    "memoryBasis": "Conservative full memory.current plus own/other/inside, no reclaimed-cache assumption; sampled ownRSS+output+4MiB fixture reserve."
+  },
+  "compilePython": [
+    "common.py",
+    "worker.py",
+    "run.py",
+    "publish.py",
+    "controls-supervisor.py",
+    "layout-guard.py",
+    "small-supervisor.py"
+  ],
+  "commands": [
+    [
+      "/usr/bin/python3",
+      "-S",
+      "-B",
+      "controls-supervisor.py"
+    ]
+  ],
+  "node": {
+    "path": "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "expectedSha256": "fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48"
+  },
+  "sourcePins": {
+    "common.py": {
+      "bytes": 4854,
+      "sha256": "80211e64b2c3639d1c1a0616b05968b73938eaa83402068677572d9499e47b21"
+    },
+    "worker.py": {
+      "bytes": 9665,
+      "sha256": "5dfe0f5bc563be21cc6d513bc3c25c984c9df6093abe15a1a49f86f6b87cae87"
+    },
+    "run.py": {
+      "bytes": 7563,
+      "sha256": "67e160c9049d2cbe3b4b666c655700b2202967206af879097a01f9a5524b18eb"
+    },
+    "publish.py": {
+      "bytes": 2178,
+      "sha256": "6229fad746b1d7833656525f3f962d7e1b96010e5c8ea79f5406bb39d9b10602"
+    },
+    "controls-supervisor.py": {
+      "bytes": 3454,
+      "sha256": "c2c8d5a9e6a7592ad4d4311e80e590677ec0762c827eb9807ad15cfc4f2f1874"
+    },
+    "layout-guard.py": {
+      "bytes": 1796,
+      "sha256": "dc0c1c11a4c6c214d41ff24df024b59cfeffa240314f0f2c9e61a6a81fce2920"
+    },
+    "small-supervisor.py": {
+      "bytes": 5651,
+      "sha256": "7fea36c601c0b33b0d2938ce8bf76d6a94d3abb29362c57185475792d902bf74"
+    }
+  },
+  "authority": "Builtin syntax7Python plus3 meaningful authored guard controls using actual common.verify_sources/default-config and owned-layout policy. No actual application imports, Next/browser/Worker/output-link support or numerical qualification. Tiny fixtures only in NEW temporary devshm directory, removed after tests.",
+  "output": "FRESH_EXTERNAL_DEVSHM_DIRECTORY_REQUIRED"
+}

@@ -1,0 +1,93 @@
+{
+  "schema": "walkthu-independent-final-source-forecast-terminal/v1",
+  "observed_unix": 1792289326.167392,
+  "actual_tool_exit": 0,
+  "actual_complete_bash_seconds": 30.253,
+  "tool_session": 45711,
+  "owner_receipt_sha256": "fcf08b3eb062f3e028dea21652d801c9ab2298de8fab19c496d75284a570d454",
+  "forecast_sha256": "9ab39617f1024e11334e016266e5e7b123446597c5d2906dddd16123d48eb730",
+  "source_pre_post_held": true,
+  "epochs": {
+    "68825": {
+      "parent": 68824,
+      "group": 68824,
+      "start_ticks": "1597942",
+      "rss": 14024704,
+      "state": "R"
+    },
+    "68824": {
+      "parent": 68821,
+      "group": 68824,
+      "start_ticks": "1597942",
+      "rss": 655360,
+      "state": "S"
+    },
+    "68821": {
+      "parent": 462,
+      "group": 68821,
+      "start_ticks": "1597936",
+      "rss": 1835008,
+      "state": "S"
+    },
+    "68860": {
+      "parent": 68825,
+      "group": 68860,
+      "start_ticks": "1598027",
+      "rss": 89268224,
+      "state": "R"
+    },
+    "68862": {
+      "parent": 68860,
+      "group": 68860,
+      "start_ticks": "1598050",
+      "rss": 6451200,
+      "state": "R"
+    },
+    "68883": {
+      "parent": 68860,
+      "group": 68860,
+      "start_ticks": "1598092",
+      "rss": 6402048,
+      "state": "R"
+    },
+    "68928": {
+      "parent": 68860,
+      "group": 68860,
+      "start_ticks": "1600707",
+      "rss": 5230592,
+      "state": "S"
+    }
+  },
+  "epoch_absence": {
+    "68825": true,
+    "68824": true,
+    "68821": true,
+    "68860": true,
+    "68862": true,
+    "68883": true,
+    "68928": true
+  },
+  "group_absence": {
+    "68824": true,
+    "68821": true,
+    "68860": true
+  },
+  "memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "free": {
+    "/tmp": 789827584,
+    "/workspace": 407994368,
+    "/dev/shm": 8936669184
+  },
+  "passed": true,
+  "evidence_limits": [
+    "Root independently observed runtime owner and child on CPU0; outer timeout briefly inherited CPUs0-4 and was corrected by root. No launch-wide affinity guarantee.",
+    "Read-only storage forecast only; no dependency body qualification or materialization."
+  ]
+}

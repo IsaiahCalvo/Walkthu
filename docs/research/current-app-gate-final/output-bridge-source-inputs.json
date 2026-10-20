@@ -1,0 +1,42 @@
+{
+  "schema": "walkthu-output-bridge-primary-source-inputs/v1",
+  "sourceHead": "69b85d2423c2402f2d0e54e53f5bef0f7d39ba50",
+  "layoutAFailedReceiptSha256": "c17d64d0d20f05620971242833e85031102fb470a8c6a9ceed52b25bd0fe87ec",
+  "files": [
+    {
+      "path": "/tmp/walkthu-final-current-source-20261018-a/node_modules/next/dist/lib/recursive-delete.js",
+      "bytes": 4780,
+      "sha256": "42e2defe6b93dd40871eacd072c59d69bdb417c4100b9a3c88c203c1d63acd39"
+    },
+    {
+      "path": "/tmp/walkthu-final-current-source-20261018-a/node_modules/next/dist/lib/is-error.js",
+      "bytes": 2663,
+      "sha256": "de6808575d1e9207c696ef8af98d2fb000dfa1428f49a19ec34e0682b1445282"
+    },
+    {
+      "path": "/tmp/walkthu-final-current-source-20261018-a/node_modules/next/dist/lib/wait.js",
+      "bytes": 438,
+      "sha256": "e7e241e06328f43d6bcb8d7147d6e372f2f6799d94c87ba6ca230869ac23f467"
+    },
+    {
+      "path": "/tmp/walkthu-final-current-source-20261018-a/node_modules/next/dist/build/index.js",
+      "bytes": 168231,
+      "sha256": "372976f65a33e5961a2a95181cb831f6c4746a94e014fed62e9b623d858aba3c"
+    },
+    {
+      "path": "/dev/shm/walkthu-final-production-next-20261018-a/build/chunks/[root-of-the-server]__0mdq2gk._.js",
+      "bytes": 8493,
+      "sha256": "0dd50729b04feea1c5553b564622b00035ecbcee21b82e353c42d30133ab3d9e"
+    }
+  ],
+  "findings": [
+    "Installed Next build/index.js line538 calls recursiveDeleteSyncWithAsyncRetries(distDir,/^(cache|dev|lock)/).",
+    "Installed recursive-delete.js lines108-136 enumerate only the provided directory contents; readdir does not follow symbolic child links; the parent namespace is not enumerated.",
+    "Actual failed generated PostCSS chunk line134 uses ordinary dynamic require(pluginFactory), without an explicit require base. Its configured plugin is @tailwindcss/postcss.",
+    "A sibling namespace/node_modules alias is therefore a new layout candidate for ordinary Node ancestor resolution; no actual compatibility qualification yet."
+  ],
+  "limitations": [
+    "Source-only audit, not production proof. Authored resolution/cleanup controls and separate actual retry remain unrun.",
+    "No config, project root, bundler, dependency body or NODE_PATH changes are proposed."
+  ]
+}

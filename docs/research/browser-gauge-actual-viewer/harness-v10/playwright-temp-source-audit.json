@@ -1,0 +1,37 @@
+{
+  "schema": "walkthu-h10-playwright-temp-source-audit/v1",
+  "status": "SOURCE_ONLY_NO_BROWSER_EXECUTED",
+  "sourceFiles": [
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/server/browserType.js",
+      "bytes": 15352,
+      "sha256": "653b3daab1b19cdbc2713836134b55e99a4efa2a7ae823e7637a7653e508b9ab"
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/server/chromium/chromium.js",
+      "bytes": 18473,
+      "sha256": "222c5d30e9d05e6293d27b8676c456eee956ff47f183c2c1892ff40cfd2935ca"
+    }
+  ],
+  "findings": [
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/server/browserType.js",
+      "line": 161,
+      "source": "artifactsDir = await import_fs.default.promises.mkdtemp(import_path.default.join(import_os.default.tmpdir(), \"playwright-artifacts-\"));",
+      "implication": "Default launch artifacts directory is under process os.tmpdir; sanitized driver env sets TMPDIR/TMP/TEMP to its own external tmp."
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/server/browserType.js",
+      "line": 169,
+      "source": "userDataDir = await import_fs.default.promises.mkdtemp(import_path.default.join(import_os.default.tmpdir(), `playwright_${this._name}dev_profile-`));",
+      "implication": "Normal nonpersistent chromium.launch uses a fresh profile under process temporary directory, no HOME override needed."
+    },
+    {
+      "path": "/workspace/Survey/node_modules/playwright-core/lib/server/chromium/chromium.js",
+      "line": 265,
+      "source": "chromeArguments.push(`--user-data-dir=${userDataDir}`);",
+      "implication": "Launcher supplies that owned temporary profile to actual Chrome command."
+    }
+  ],
+  "limits": "Installed source reading only. Does not prove current launch argv, browser ancillary writes or actual profile containment. Actual runtime must record relevant process args/profile path and retain its existing output/tmp guards. Complete Playwright package bodies will be frozen before runtime."
+}

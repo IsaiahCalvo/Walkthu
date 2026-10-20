@@ -1,0 +1,43 @@
+{
+  "schema": "walkthu-h10-generated-handoff-authored-failure/v1",
+  "status": "FAILED_AUTHORED_FIXTURE_CROSS_DEVICE_HARDLINK",
+  "sourceCommit": "51b08e86",
+  "planSha256": "3767e55f0c24432cf9aa8dae73d602c37a9bd9e4ab4c46076988fe01e50472b1",
+  "toolSession": 94128,
+  "toolExitCode": 1,
+  "toolFinalChunk": "1c8d2c",
+  "receipt": {
+    "path": "/dev/shm/walkthu-h10-generated-handoff-controls-20261018-a/receipt.json",
+    "sha256": "7eaab901af942edd9cf8555a1e8d50ed40b186111ba005ed48051bda81cbc98a"
+  },
+  "elapsedS": 1.2728592390012636,
+  "supervisorTests": {
+    "passed": 5
+  },
+  "serialTests": {
+    "passed": 4,
+    "error": 1,
+    "errorKind": "EXDEV: fixture alias crossed TMP to devshm"
+  },
+  "layoutTests": "UNRUN_BECAUSE_SERIAL_COMMAND_FAILED",
+  "sourceToolPosthash": "UNKNOWN_NOT_REACHED_AFTER_COMMAND_FAILURE",
+  "allKnownEpochsAbsent": true,
+  "remaining": [],
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "authority": "Authored fixture setup failure only; no actual application paths or runtime setup. Preserve this failure when correcting only fixture alias filesystem."
+}

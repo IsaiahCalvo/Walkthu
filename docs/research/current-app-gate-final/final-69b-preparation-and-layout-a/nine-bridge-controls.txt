@@ -1,0 +1,9 @@
+{"control":"old external layout cannot naturally resolve actual PostCSS","passed":true}
+{"control":"new sibling bridge naturally resolves actual installed PostCSS without importing it","passed":true}
+{"control":"changed bridge target is refused","passed":true}
+{"control":"same-text replaced bridge inode is refused","passed":true}
+{"control":"escaped output child is refused","passed":true}
+{"control":"replaced logical output link is refused","passed":true}
+{"control":"unexpected namespace child is refused","passed":true}
+{"control":"output accounting excludes sibling and nested symlink bodies","passed":true}
+{"control":"actual installed Next cleanup affects child contents and preserves sibling bridge and source","passed":true}

@@ -1,0 +1,56 @@
+{
+  "schema": "walkthu-h10-supervisor-authored-control-evidence/v1",
+  "status": "PASS_AUTHORED_CONTROLS_ONLY",
+  "sourceCommit": "a1589429",
+  "planSha256": "e2e17961ad290b1e4b73b7d671c615e54bac473bcb18c74835233e3737a7294c",
+  "toolExitCode": 0,
+  "toolFinalChunk": "71ebe0",
+  "toolYieldedSession": false,
+  "knownEpochs": [
+    {
+      "pid": 70088,
+      "start": "1631316",
+      "group": 70085
+    },
+    {
+      "pid": 70089,
+      "start": "1631377",
+      "group": 70089
+    }
+  ],
+  "allKnownEpochsAbsentAfterTool": true,
+  "affinityFromLaunch": [
+    0
+  ],
+  "receipt": {
+    "path": "/dev/shm/walkthu-h10-supervisor-controls-20261018-a/receipt.json",
+    "sha256": "65df03dc4b049141c53770de8a8e8b26d5a23c9ea1672dc592693bb42a7b2ec5",
+    "bytes": 9528
+  },
+  "elapsedS": 0.9615517000002001,
+  "builtinPythonCompiles": 7,
+  "authoredTests": 3,
+  "allSourceToolPlanPinsHeld": true,
+  "samples": 7,
+  "maxSampleGapS": 0.17086463699888554,
+  "peakOwnedBytes": 34086913,
+  "peakFullMemoryCurrentBytes": 12554424320,
+  "oomBefore": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "oomAfter": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "remaining": [],
+  "authority": "Actual common.verify_sources policy accepted an external harness/isolated root/exact config/owned output and refused cache override, output retarget, divergent route, and unauthorized environment. No actual app imports, Next/browser/Worker, production/dev output-link support or numerical availability qualification."
+}

@@ -21,11 +21,11 @@
     "sharedMemory": "SharedArrayBuffer and views backed by shared memory are explicitly unsupported/incomplete, forwarded unchanged; no exact asynchronous shared-byte snapshot claim. Resizable buffers unsupported. Data accessors never read by supported-scope preflight."
   },
   "outputLayout": {
-    "state": "PROPOSED_ONLY_AWAITING_FINAL_AGENT_ACTUAL_DEFAULT_PRODUCTION_QUALIFIER_THEN_SEPARATE_H10_DEV_PROOF",
+    "state": "PRODUCTION_LAYOUT_WITHOUT_BRIDGE_GENUINELY_FAILED_POSTCSS_RESOLUTION_WHOLE_TERMINAL_PENDING; NEW_EXACT_SIBLING_BRIDGE_PROPOSAL_SOURCE_ONLY",
     "logical": "FRESH_SOURCE/apps/web/.next",
     "physical": "NEW_OWNED_DEVSHM_TARGET_PENDING_EXACT_GO",
     "sourceConfig": "Default distDir/config/project/bundler/font/dependency aliases retained; no source/root shortcut",
-    "guard": "Exact authenticated link text, logical parent/target/namespace realpaths, symlink/target dev+inode, empty target admission, contained output accounting, no alternate link or escaping path. Actual Next256MiB/external128 cap and4GiB own forecast remain proposed unchanged.",
+    "guard": "Exact authenticated link text, logical parent/target/namespace realpaths, symlink/target dev+inode, empty target admission, contained output accounting, no alternate link or escaping path. Actual Next256MiB/external128 cap and4GiB own forecast remain proposed unchanged. H10v2 adds exactly one authenticated sibling namespace/node_modules bridge to the released sourceRoot/node_modules; physical output remains namespace/next, no NODE_PATH/config/root/bundler override.",
     "admission": "No H10 prep/runtime or output link until final production-layout qualifier and fresh root resource GO"
   },
   "sourceOnlyBounds": {
@@ -34,5 +34,26 @@
     "newSourceBytesMax": 524288
   },
   "finalDerivedQualification": "Root-named candidate includes derivedv3/109PASS; endurance and actual unchanged production output-layout qualification remain pending. No H10 scientific/browser qualification.",
-  "authoredControlEvidence": "small-controls-passed.json"
+  "authoredControlEvidence": "small-controls-passed.json",
+  "serialRootProposal": {
+    "status": "SOURCE_ONLY_PENDING_PRODUCTION_BRIDGE_QUALIFIER",
+    "sourceRoot": "/tmp/walkthu-final-current-source-20261018-a",
+    "harnessRoot": "External pinned harness-v10 source; all app reads/Next cwd use released canonical root",
+    "sourceLease": "Serial exclusive release; no source/dependency copies or links, no in-place writes to hardlinked tracked bodies/config/dependencies",
+    "generatedRoute": "NEW exclusive apps/web/src/app/dev/browser-gauge-actual-viewer/page.tsx copied byte-exact from pinned existing authored host.tsx; both independent scenarios use it. Remove only after whole terminal and exactSHA+identity guard; no customer assets.",
+    "productionOutput": "Preserve real production.next target and original symlink. Proposed tiny new same-filesystem metadata namespace retains symlink through move, then restore rawtext/target/device+inode after H10 whole terminal; renamectime variance explicit. Requires exact setup-plan approval.",
+    "nextEnv": "Before setup: generated original must be ignored/untracked, ordinary and nlink1. Move original inode into NEW same-TMP metadata, create exclusive dev copy. After whole terminal and exact final dev inode/hash/nlink guard: move dev variant into metadata; move exact original inode/bytes back. Original absence is restored to absence. No in-place writes to originals or tracked/hardlinked bodies.",
+    "defaultDevCache": "UNKNOWN actual size; canonical config exact, no dev-cache override. Enforce256MiB actual output cap and preserve any cap failure.",
+    "supervisorChanges": [
+      "Explicit plan source_root with external harness namespace",
+      "Canonical config body pin instead of historical dev-cache override",
+      "Authenticated owned .next physical target counted in output guards",
+      "Only exact pinned authored lifecycle route allowed in app dirty status",
+      "Publication supplies authenticated common helper __file__ for its relative layout-guard module"
+    ],
+    "validation": "Final HOME-clean supervisor, fresh dependency identities, serial setup/freezer and exact sibling bridge source passed builtin11Python syntax plus5 supervisor/env/identity +3 serial roundtrip/refusal +5 bridge/output authored tests. See serial-environment-controls-passed.json. Actual production bridge qualifier and released-root setup/dev support remain pending.",
+    "childEnvironment": "HOME omitted entirely; only strict known proxy/CA names inherited. External TMPDIR/TMP/TEMP/XDG_CACHE_HOME/NODE_COMPILE_CACHE preserved. Chromium profile containment must be observed in actual run.",
+    "sourceFreeze": "Prepared explicit sourceRoot/external harness freezer. Verifies each consumed tracked body against canonical Gitblob, pins all helper/tool/Playwright/Chrome bytes, all dependency body manifest plus NEW post-all-links fullstat/nlink rows and all current raw alias texts, canonical config, source-owned dev output/bridge. No actual root/body reads or links yet.",
+    "generatedHandoffValidation": "PASS11Python syntax +5supervisor/env/identity +5serial/generated-file +5layout/bridge ownership authored tests,1.648s, exactsource/tool pins held and known epochs absent. See generated-handoff-passed.json. First authoredEXDEV failure and posthashUNKNOWN retained separately."
+  }
 }

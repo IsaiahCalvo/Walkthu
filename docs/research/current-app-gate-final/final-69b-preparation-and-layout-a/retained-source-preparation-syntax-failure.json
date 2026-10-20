@@ -1,0 +1,6 @@
+{
+  "error": "invalid syntax (owner.py, line 100)",
+  "source_sha256": "b29bdda44a606f2d89c08d2e64dcde48165eb398720cafd9ca5434c9072c2465",
+  "stage": "source-only compile before writing owner/plan or creating link",
+  "application_or_cli_ran": false
+}

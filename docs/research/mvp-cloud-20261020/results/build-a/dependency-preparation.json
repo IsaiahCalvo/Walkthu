@@ -1,0 +1,19 @@
+{
+  "schema": "walkthu-ordinary-cloud-input-preparation/v1",
+  "status": "passed",
+  "failure": null,
+  "sourceHead": "d7409a4974395d8e522712c7c0c81e1b9b54a97a",
+  "installedFiles": 64335,
+  "aliases": 73,
+  "logicalBytesCopied": 1534393444,
+  "dependencyManifest": "/tmp/walkthu-mvp-evidence-20261020/preparation-a/dependencies.json",
+  "dependencyManifestSha256": "34c560482a6128696249820f9dedb14bb97865f212018ff2c3cbc94b6782ede8",
+  "sourceHelperSha256": "4542f112cfdf441096acdced3b429e1b7d62627b063681324af660b4f6be04b4",
+  "elapsedSeconds": 116.12185041599878,
+  "limits": [
+    "Existing installed bytes copied and checked; no package installation.",
+    "Copied aliases resolve inside the new checkout; .next is ordinary and initially absent.",
+    "Source OS/stdlib and future generated outputs are not attested by this manifest.",
+    "No build, browser replay or physical tracking qualification from preparation."
+  ]
+}

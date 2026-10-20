@@ -1,0 +1,163 @@
+{
+  "schema": "walkthu-independent-final-default-build-terminal/v1",
+  "observed_unix": 1792289950.6570952,
+  "actual_tool_exit": 1,
+  "actual_complete_bash_seconds": 117.004,
+  "tool_session": 83462,
+  "owner_receipt_sha256": "c17d64d0d20f05620971242833e85031102fb470a8c6a9ceed52b25bd0fe87ec",
+  "actual_status": "failed",
+  "failure": null,
+  "pre_post_guard_held": true,
+  "epochs": {
+    "70471": {
+      "parent": 462,
+      "group": 70471,
+      "start_ticks": "1647840",
+      "rss": 1703936,
+      "argv": "/bin/bash --noprofile --norc ",
+      "affinity": [
+        1,
+        3
+      ]
+    },
+    "70474": {
+      "parent": 70471,
+      "group": 70474,
+      "start_ticks": "1647848",
+      "rss": 655360,
+      "argv": "/usr/bin/timeout -k 1s 939s /usr/bin/python3.13 -B /tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/run-final-integrated.py --plan /dev/shm/walkthu-final-build-frozen-inputs-20261018-a/plan.json --sha256 95cd9f4fd1db065b20de78d37299dbee9289a75f4202337b9dbf559d3abe0ad1 ",
+      "affinity": [
+        1,
+        3
+      ]
+    },
+    "70475": {
+      "parent": 70474,
+      "group": 70474,
+      "start_ticks": "1647848",
+      "rss": 241868800,
+      "argv": "/usr/bin/python3.13 -B /tmp/walkthu-capture-runtime-qualification/docs/research/current-app-gate-final/run-final-integrated.py --plan /dev/shm/walkthu-final-build-frozen-inputs-20261018-a/plan.json --sha256 95cd9f4fd1db065b20de78d37299dbee9289a75f4202337b9dbf559d3abe0ad1 ",
+      "affinity": [
+        1,
+        3
+      ]
+    },
+    "70535": {
+      "start_ticks": "1650603",
+      "parent": 70475,
+      "group": 70535,
+      "state": "S",
+      "rss": 14065664
+    },
+    "70574": {
+      "start_ticks": "1650662",
+      "parent": 70535,
+      "group": 70574,
+      "state": "S",
+      "rss": 64929792
+    },
+    "70597": {
+      "start_ticks": "1650772",
+      "parent": 70586,
+      "group": 70574,
+      "state": "S",
+      "rss": 655360
+    },
+    "70598": {
+      "start_ticks": "1650773",
+      "parent": 70597,
+      "group": 70574,
+      "state": "S",
+      "rss": 290930688
+    },
+    "70585": {
+      "start_ticks": "1650720",
+      "parent": 70574,
+      "group": 70574,
+      "state": "S",
+      "rss": 655360
+    },
+    "70586": {
+      "start_ticks": "1650721",
+      "parent": 70585,
+      "group": 70574,
+      "state": "S",
+      "rss": 73502720
+    },
+    "70624": {
+      "start_ticks": "1651501",
+      "parent": 70585,
+      "group": 70574,
+      "state": "S",
+      "rss": 70139904
+    },
+    "70635": {
+      "start_ticks": "1651535",
+      "parent": 70624,
+      "group": 70574,
+      "state": "S",
+      "rss": 655360
+    },
+    "70636": {
+      "start_ticks": "1651535",
+      "parent": 70635,
+      "group": 70574,
+      "state": "S",
+      "rss": 1175482368
+    },
+    "70654": {
+      "start_ticks": "1652964",
+      "parent": 70636,
+      "group": 70574,
+      "state": "R",
+      "rss": 38768640
+    },
+    "70700": {
+      "start_ticks": "1653310",
+      "parent": 70636,
+      "group": 70574,
+      "state": "R",
+      "rss": 46030848
+    }
+  },
+  "epoch_absence": {
+    "70471": true,
+    "70474": true,
+    "70475": true,
+    "70535": true,
+    "70574": true,
+    "70597": true,
+    "70598": true,
+    "70585": true,
+    "70586": true,
+    "70624": true,
+    "70635": true,
+    "70636": true,
+    "70654": true,
+    "70700": true
+  },
+  "group_absence": {
+    "70471": true,
+    "70474": true,
+    "70535": true,
+    "70574": true
+  },
+  "memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "free": {
+    "/tmp": 744153088,
+    "/workspace": 403591168,
+    "/dev/shm": 8687542272
+  },
+  "terminal_released": true,
+  "evidence_limits": [
+    "Core and whole phase failed; this terminal only proves exact known processes gone and guards held.",
+    "Generated PostCSS code failed natural resolution of @tailwindcss/postcss from external real output path; layout A remains failed."
+  ]
+}
