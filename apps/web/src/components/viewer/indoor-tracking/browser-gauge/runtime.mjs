@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { createPlanTrackingSession } from './kernel/ordinal-monocular-plan-session/session.mjs';
+import { createMissRetryPlanTrackingSession } from './kernel/ordinal-monocular-plan-session/session.mjs';
 import { createStreamingFrameOwner } from './kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs';
 import { ownStreamingResourcePolicy } from './kernel/ordinal-monocular-streaming-bootstrap/resource-policy.mjs';
 
@@ -46,7 +46,7 @@ export function createBrowserGaugeRuntime(options = {}, resourcePolicy = BROWSER
     mapGeneration++;
     numericalOwnerEpoch = `browser-map-generation:${mapGeneration}`;
     if (numericalOwnerEpoch === owner.ownerEpoch) numericalOwnerEpoch += ':fresh';
-    plan = createPlanTrackingSession({ ...construction, ownerEpoch: numericalOwnerEpoch }, resources);
+    plan = createMissRetryPlanTrackingSession({ ...construction, ownerEpoch: numericalOwnerEpoch }, resources);
     plan.setPhysicalLevel(physicalLevel);
     numericalSequence = 0; lastNumericalOrdinal = -1; lastPnPCalls = 0; lastNumericalPhase = 'waiting';
     restartPending = false;
@@ -76,7 +76,7 @@ export function createBrowserGaugeRuntime(options = {}, resourcePolicy = BROWSER
           // Independent software owners share actual source context. Role labels
           // below distinguish delivery domains, never camera acquisition epochs.
           ingressOwner = createStreamingFrameOwner(construction, resources);
-          plan = createPlanTrackingSession(construction, resources);
+          plan = createMissRetryPlanTrackingSession(construction, resources);
           // Reuse the kernel's validated, independently owned declaration, not
           // the caller's mutable init object when constructing a later map.
           construction = freeze({ ...construction, model: plan.model });
@@ -118,7 +118,7 @@ export function createBrowserGaugeRuntime(options = {}, resourcePolicy = BROWSER
             // A new gauge never reopens the retired map or reconsumes its losing
             // read. The independent source/lineage owner above survives every map.
             if (restartPending) restartMap();
-            const absence = a.state !== 'observed' && ['provisional-seed','tracking'].includes(lastNumericalPhase);
+            const absence = a.state !== 'observed' && ['provisional-seed','tracking','retry-waiting'].includes(lastNumericalPhase);
             let result = null, tracking = null, numericalInput = null, pnpCallsThisInput = 0, currentInputConsumed = false, mappedSupport = null;
             if (!absence) {
               // Before a genuine map, every read still reaches bootstrap unchanged:

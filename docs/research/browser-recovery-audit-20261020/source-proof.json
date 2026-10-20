@@ -1,0 +1,21 @@
+{
+  "schema": "walkthu-independent-browser-recovery-source-audit/v1",
+  "reviewedCommit": "a148f9fdde0d6e705a546faab4c039c718ac40fe",
+  "frozenOriginalCommit": "cbc4cf671078a736034bf766f4117c6c41ea585e",
+  "frozenOriginalTree": "ca048ccbee90c49e361d5cabd29948f294db9150",
+  "derivedRowsVerified": 23,
+  "repositoryVendorRows": 2,
+  "exactInverseVerifiedAgainstFrozenOriginal": true,
+  "gitBlobAndSha256RowsVerified": true,
+  "manifestSha256": "a174126cd64298b9543b02bcf21d1aaf6f6e27117a778abf02b3eec457a051ec",
+  "processingIdentityMatchesManifest": true,
+  "changedOriginalModules": [
+    "ordinal-monocular-plan-session/session.mjs",
+    "ordinal-monocular-streaming-tracking/tracker.mjs",
+    "ordinal-monocular-tracking-v2/pnp.mjs"
+  ],
+  "distributionNoticesByteIdenticalToPrevious": true,
+  "numericalExecution": false,
+  "applicationTestsRun": false,
+  "privateInputsRead": false
+}

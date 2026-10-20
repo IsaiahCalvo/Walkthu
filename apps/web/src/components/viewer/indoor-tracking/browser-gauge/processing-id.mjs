@@ -1,2 +1,2 @@
 // SPDX-License-Identifier: MIT
-export const BROWSER_KERNEL_SHA256 = "5051114808a3fbd0559ce4bf86a03fce411a5f0079ccbcf7c104bcef0e4cc42b";
+export const BROWSER_KERNEL_SHA256 = "a174126cd64298b9543b02bcf21d1aaf6f6e27117a778abf02b3eec457a051ec";

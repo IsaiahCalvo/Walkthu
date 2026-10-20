@@ -1,0 +1,53 @@
+{
+  "schema": "walkthu-browser-pnp-v4-integration-controls/v1",
+  "frozen_original_source": "cbc4cf671078a736034bf766f4117c6c41ea585e",
+  "source_tree": "ca048ccbee90c49e361d5cabd29948f294db9150",
+  "processing_identity": "a174126cd64298b9543b02bcf21d1aaf6f6e27117a778abf02b3eec457a051ec",
+  "command": [
+    "taskset",
+    "-c",
+    "0,2,3",
+    "node22",
+    "--max-old-space-size=512",
+    "--test",
+    "apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs"
+  ],
+  "node_version": "22.23.3",
+  "attempt_a": {
+    "passed": 27,
+    "failed": 1,
+    "duration_ms": 11867.967483,
+    "failure": "Test expected internal retired-ID reason; public runtime correctly sanitizes to browser-worker-contract-failed. No product change."
+  },
+  "attempt_b": {
+    "passed": 28,
+    "failed": 0,
+    "duration_ms": 12094.509304,
+    "exit_code": 0,
+    "change": "Correct public error expectation and paired new-ID admission control."
+  },
+  "qualified": [
+    "23 derived module exact inverses, 2 external vendor bodies and 9 notices",
+    "v4 supported initializer refinement, strict final cohort gates",
+    "bounded private retry selected on init and restart",
+    "registered projection withdrawal during gap, new-source recovery only",
+    "absence ingress validation without numerical pose work",
+    "retired IDs rejected; new IDs admitted but cannot inherit old map",
+    "original receipt deadline expiry before numerical retry; final loss clears fixes"
+  ],
+  "limits": [
+    "Node control execution, not actual browser capture",
+    "No phone, walking direction, metric scale, floor or device accuracy qualification",
+    "Public 905-input regression retains only one pose on nominal601; no sustained gain claim"
+  ],
+  "files": {
+    "controls-b.tap": {
+      "sha256": "74442bc6780472ef3ddae11addea3e54a2853696818dd5a320c6d9ebbbf237d5",
+      "bytes": 7403
+    },
+    "controls-a.tap": {
+      "sha256": "0aa4e18bbd8b774d13a36a717de03e98f354196c66e5dd3792f30ad15f13d50d",
+      "bytes": 8439
+    }
+  }
+}

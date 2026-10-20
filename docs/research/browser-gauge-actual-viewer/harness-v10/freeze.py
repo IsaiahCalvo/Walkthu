@@ -11,11 +11,22 @@ STAT_FIELDS=['st_dev','st_ino','st_mode','st_size','st_mtime_ns','st_ctime_ns','
 def git(root,*args):
  r=subprocess.run(['git','-c','core.preloadIndex=false',*args],cwd=root,capture_output=True,timeout=10,env={**os.environ,'GIT_OPTIONAL_LOCKS':'0'});assert r.returncode==0 and len(r.stdout)<2*M and len(r.stderr)<M;return r.stdout
 
+# Exact reviewed product snapshots only. Historical replay defaults remain unchanged.
+PRODUCT_RUNTIMES={
+ '69b85d2423c2402f2d0e54e53f5bef0f7d39ba50':'5051114808a3fbd0559ce4bf86a03fce411a5f0079ccbcf7c104bcef0e4cc42b',
+ 'a148f9fdde0d6e705a546faab4c039c718ac40fe':'a174126cd64298b9543b02bcf21d1aaf6f6e27117a778abf02b3eec457a051ec',
+}
+def product_runtime(request,ordinary):
+ head=request.get('productRuntimeBase','69b85d2423c2402f2d0e54e53f5bef0f7d39ba50')
+ assert head in PRODUCT_RUNTIMES,'unreviewed product runtime'
+ assert ordinary or head=='69b85d2423c2402f2d0e54e53f5bef0f7d39ba50','legacy profile remains frozen'
+ return head,PRODUCT_RUNTIMES[head]
+
 APPROVED_TEST_DELTAS={'apps/web/src/components/tab-shell/walkthrough-mount.test.tsx','apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx'}
 def verify_ordinary_product(root,product_head,request):
  rows=request.get('sourceDeltaPins',[]);assert len(rows)<=2 and {row['path']for row in rows}.issubset(APPROVED_TEST_DELTAS)
  changed=git(root,'diff','--name-only','--no-renames',product_head,'HEAD','--',*SELECTED).decode().splitlines()
- assert sorted(changed)==sorted(row['path']for row in rows),'only exact approved test fixture deltas may differ from runtime69'
+ assert sorted(changed)==sorted(row['path']for row in rows),'only exact approved test fixture deltas may differ from selected reviewed runtime'
  for row in rows:
   assert row['fromBlob']==git(root,'rev-parse',product_head+':'+row['path']).decode().strip()
   assert row['toBlob']==git(root,'rev-parse','HEAD:'+row['path']).decode().strip()
@@ -34,7 +45,7 @@ def main():
  assert root.resolve(strict=True)==root and root.parent==Path('/tmp')and root.name.startswith('walkthu-')
  if not ordinary:assert root==Path('/tmp/walkthu-final-current-source-20261018-a')
  assert git(root,'rev-parse','HEAD').decode().strip()==r['canonicalHead']
- product_head='69b85d2423c2402f2d0e54e53f5bef0f7d39ba50'
+ product_head,processing_id=product_runtime(r,ordinary)
  if ordinary:source_delta=verify_ordinary_product(root,product_head,r)
  else:assert r['canonicalHead']==product_head
  state_file=Path(r['setupState']['path']);assert pin(state_file)['sha256']==r['setupState']['sha256'];state=json.loads(state_file.read_bytes());assert state['schema']==('walkthu-h10-ordinary-layout-state/v1'if ordinary else 'walkthu-h10-serial-layout-state/v1')and state['sourceRoot']==str(root)
@@ -95,7 +106,7 @@ def main():
  if ordinary:
   assert 256*M<=v['next_output_cap_bytes']<=2*1024**3 and v['own_growth_bytes']in[4*1024**3,6*1024**3]
   v['canonical_source_delta']=source_delta
-  v['numerical_processing_id']='5051114808a3fbd0559ce4bf86a03fce411a5f0079ccbcf7c104bcef0e4cc42b'
+  v['numerical_processing_id']=processing_id
   v['bundler']='Actual default Next dev/Turbopack, canonical unmodified config and ordinary owned apps/web/.next directory; no output bridge or config/cache override. Support UNKNOWN until actual run.'
  verify_layout(v,require_empty=True);verify_sources(v);assert time.monotonic()-start<85;plan=metadata/'execution-plan.json';write_json(plan,v);assert plan.stat().st_size<4*M
  receipt={'passed':True,'authority':'Source/tool/dependency/layout freeze only, no application/browser/Worker executed','requestSha256':a.sha256,'plan':pin(plan),'sourceHead':r['canonicalHead'],'sourcePins':len(sources),'toolPins':len(tools),'dependencyRows':len(identities),'rawAliasRows':len(links),'elapsedS':time.monotonic()-start,'defaultDevOutputSupport':'UNKNOWN'};write_json(metadata/'receipt.json',receipt);print(json.dumps(receipt))

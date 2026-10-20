@@ -13,30 +13,70 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-20 18:33 UTC
+## Current execution checkpoint — 2026-10-20 browser integration
 
-Goal ACTIVE/UNFINISHED. Actual viewer page linking is implemented/browser-tested.
-Reliable automatic walking tracking is NOT delivered. H10-b still has zero
-current eligible replies in all4real fix windows; no3fix registration/projection.
-No solver/unit/endurance evidence may become a walking-accuracy claim.
+Goal ACTIVE/UNFINISHED. Actual-viewer page linking is implemented/browser-tested;
+reliable automatic walking tracking is NOT delivered. No phone walk is needed
+for the next cloud checks. Physical position remains separate from pages.
 
-Current app /tmp/walkthu-mvp-delivery-20261020 HEAD55a64cdba108a82329210678fcf68b2b99fdc31a is clean and RELEASED after H10-C. Ordinary production.next original inode and next-env restored; all18 observed epochs absent. Source/runtime/kernel remains69b/processing50511148, two testfixtures differ. Root results source is separate. PR106 safe checkpoint c4384c2e4b3326172229cb0185f8ca5071ceeee0/tree3636da10048ff1a6d82a4e30f0a68e6800f41f7f was independently verified draft/unmerged; exact local98ac2a57 mapping stored outside Git.
+Published original source: remote cbc4cf671078a736034bf766f4117c6c41ea585e,
+tree ca048ccbee90c49e361d5cabd29948f294db9150, identical to local cc50ed37.
+Shell authenticated fetch/non-force push now works; connected Git remains fallback.
+No production merge, hosted build, phone-lab publish or QR change.
 
-H10-C whole FAILED291.432s, both unchanged responsiveness gates fail (endpoint1367.2ms, continuous1730.1ms); all4fixed3000ms arms still ZERO confirmable replies, no3fix registration/projection. Both ledgers are now COMPLETE/sealed; export occurs after frozen measurement snapshots, before assertions. All1369source/602tool/current65097dependency body+identity/74alias postguards PASS, OOM0/finalowned[]. No resource interruption. This fixes missing evidence, not tracking.
+Canonical PnP v4 refines a >=24-supported RANSAC initializer before applying the
+final whole-original-cohort ratio. Final >=24, >=0.7, 2px, spread, convergence,
+finite/gauge/depth and rotation checks remain. 53 canonical controls pass; first
+attempt's version-literal failure retained. Fixed authored-camera input window
+recovers eleven additional genuine poses then stops with only17 initializer
+inliers. This is generated cloud imagery, not phone walking. Public905 regression
+passes33 controls and all147 pins: nominal601 still only1 pose, prefix301 exact,
+empty1/frozen2 zero. No public sustained improvement or general false-positive
+qualification. Evidence: experiments/ordinal-pnp-initializer-refinement and
+map-miss-retry-integration-20261020/pnp-v4-canonical-controls.
 
-The complete moving-input replay now ACTUALLY PASSES352/354captured posts,340frames/5Workers. Two unmatched terminal posts explicitly excluded; no confirmations. All retained response fields match unchanged runtime,28pinsheld. Reasons:187rotation,12homography,2provisionalseeds,4actualtracking,2lost. Evidence under mvp-cloud-20261020/results/continuous-causal-c. First replay launch raced the still-copying private input and failed ENOENT before runtime; retained external failed attempt, successful distinct c2 run follows. Original4rawfiles are SHAverified privately durable at /workspace/scratch/indoor-private-audit-20261020-c (20,514,021B), never Git.
+Browser integration now derives exactly23 modules/2vendor bodies/9notices from
+that published source, with changed originals limited to plan session, tracker
+and PnP. Processing identity a174126cd64298b9543b02bcf21d1aaf6f6e27117a778abf02b3eec457a051ec.
+Runtime selects the bounded private-map retry factory on init/restart. Gaps
+withdraw ticket/projection; absence still validates ingress without pose work;
+new IDs cannot inherit old map; deadline expiry/terminal loss clears fixes.
+28 browser Node controls PASS12.095s. Earlier27/28 attempt only expected internal
+rather than sanitized public error; retained. Independent exact-inverse/source audit
+974fb160 found no blocking defect; all23rows/2vendors/notices and identity checked
+without claiming tests reran. See browser-recovery-audit-20261020. Actual browser
+capture with this new version remains pending. Actual app is now fast-forwarded
+to a148f9fd; final-integrated-i unchanged verify:lint is RUNNING on that exactsource
+with one worker/CPU0,2,3,3900souter/60skilltail. No result inferred; do not mutate
+that app checkout until terminal cleanup. Source-only replay lane uses CPU1.
 
-Exact observational baseline shadow PASSES332preseed inputs/7maps (330waiting+2seed),201attempts, originalreason/phase/count parity. A single prospectively frozen oldest/middle selector was tested againstsame332inputs and13canonical+13candidate+1inverse+4shadow controls. It gives SAME2proposals at SAMEreads,0earlier/0new among5noseedprefixes: REJECTED, default unchanged; no moreanchorvariants. Source/evidence experiments/browser-bootstrap-shadow; local5b60df60 includes rejection and lossmetadata. Never call repeatedanchorcounts proof alternatepolicyworks.
+H10-C on old runtime50511148 FAILED291.432s: endpoint1367.2ms and continuous1730.1ms
+exceed unchanged1s timer gate; all4fixed3000ms fix arms ZERO confirmable replies.
+Both complete ledgers retained; all source/tool/dependency postguards held,
+OOM0/ownedprocessesempty, ordinary .next and next-env restored. Original raw4files
+SHAverified privately durable at /workspace/scratch/indoor-private-audit-20261020-c;
+never commit or print raw traces. Exact unchanged causal replay352/354posts,
+340frames/5Workers passes; 2unmatched terminal posts excluded, no confirmations.
+Oldest/middle bootstrap variant rejected: same2proposals/same inputs, no new gain.
+Retry alone gives1new pose then terminal loss, not sustained tracking. Preserve
+all earlier failed/negative attempts, raw ledgers, caches and unique build outputs.
 
-The firstactual map loss is RANSAC-support rejection with76current/76mapped IDs after3trackinginputs; next2freshobserved inputs retainALLlostcohortIDs. Secondloss has0mapped/80current after UNKNOWNreceiptgap→SEEDED→allnewobservations, so oldmapretrycannotrepairthatturnover. No raw source clocks/IDs/coordinates exported; safe lossbins committed.
+Mobile production event mapper is extracted and exercised by actual component:
+25 focused tests pass22.715s; strict focused types pass24.263s. Real custom Android
+Camera2+independent IMU→Basalt→worker route exists, but stock Expo Go cannot load
+its custom capture/assets modules; API_REALTIME-only profile and ABI1 diagnostic
+limits remain. Existing public601 journal is monocular features, not provider
+candidate output; actual Basalt-output mapper qualification is UNAVAILABLE.
+See docs/research/mobile-estimator-path-20261020. No new phone-build claim.
 
-The bounded retry experiment now PASSES exact12preloss inputs plusNEXT2sameWorker/source FRAMEresponses (no filteringawayabsences): one newgenuinePnP pose, thennullpose onanotherfailure. Its fixedcontinuation (30frames/2originalreceiptseconds/firstterminal) reachesONLY4observed frames:1newpose then3failedcalculations/terminal. No sustainedavailabilitygain. No newactualbrowserrun justifiedfromthatwindow alone.
-
-Canonical ORIGINAL tracker/plan now have explicit opt-inretry APIs; defaultbehaviorunchanged.21combinedlegacy/plan/retrycontrolsPASS14.545s;4strengthenedregisteredprojection/staleticket casesPASS8.907s. Independent sourceaudit5b35c928 foundnoblockingdefect. Gapwithdrawscurrentticket/projection, privateassociations/fixesretaineduntilfreshsolve; terminal/levelchange clearsfixes. Sourcecheckpoint remote7b1cbe89e360af978b73585774e23dd9a43ba66d/tree5fb48035c3712df62075ee75606b924b81c2041e independentlyverifieddraft/unmerged mapslocal87cf4b2a2807886af44db12ba1cca90e22088398. Browserkernel/runtime stillOLD50511148/defaultfactory, notboundtonewAPI. Do NOT derive/bind/runbrowseruntilnewsolverqualification below. Existingderive-kernel.py stillbaseebce andmustbeintentionallyupdatedonlyafternewpublishedfrozenoriginalsource; preserveexactinverses/manifest/newprocessingidentity.
-
-Next solver task ACTUALLYassigned totracking_causal_review: NEW experiments/ordinal-pnp-initializer-refinement only, onefixedvariant admits>=24initializerinliers totheexistingrefinerBEFORE finalratio. Actualoldfirstmiss51/76, later71→76accepted,39/31/29rejectpre-refine. KeepRANSAC128/LMconvergence/finalfullcohort>=24and0.7/reprojection2px/spread/finite/gauge/rotationgates unchanged. CandidatelegacytrackerchangesONLYsolverimport, no retry toisolatesolver; exactprefixparity thenfixed30frame/2s/firstterminalwindow. Strongnegative mustrejectsmallconsensuswhenfinalfullcohortfails. No resultyet. Sourcefreeze38e6f675, commandsintermittentlyslow; no restartorfalsefailureclaim.
-
-Parallel bounded mobile sourcepath audit (viewer_ordinary_delivery, NEWdocs/research/mobile-estimator-path-20261020) checks realcamera+IMU/ExpoGo/provider path and oneexecutablepatch, noappedit/build/deploy. Publicroom1cam/imu indexes EXIST andmatchrecorded95420d52/8cd471ca hashes; cachedBasaltreactor/calib/config/Pythoncv2exist (no freshloader/hashclaimyet). StablephoneLab/QR/inbox andproduction untouched. Rootnoheavycompute/appsourcechanges; actualapp55a clean/released. Goal ACTIVE/UNFINISHED.
+Next executable task: finish exact-current-source full verify:lint final-integrated-i
+and integrated-runtime same-input causal comparison. Then run actual-viewer fixed
+two-case capture against intentional exact a148 product profile. The ordinary
+freezer now admits only either historical69b/505 or explicitly selecteda148/a174;
+legacy profiles remain frozen, source closure and exact-test-delta checks held. Preserve ordinary .next and next-env before builds; never alias outputs.
+Current dependencies are npm-ci graph65097bodies/74aliases, manifest external.
+The live final-integrated-i verifier exclusively owns the app now. Keep gate failures visible, then continue
+carry-heading/causal availability qualification. Reliable walking remains goal.
 
 Full-b unchanged verify:lint ACTUALLY FAILED1123.272833s/tool1. Lint passes with
 5warnings;691shared and2364web pass;7web fail/306files. One assertion wrongly

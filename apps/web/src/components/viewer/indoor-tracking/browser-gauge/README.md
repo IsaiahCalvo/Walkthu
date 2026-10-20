@@ -8,6 +8,29 @@ One delivered request is in flight. Busy raw callbacks still pass through the fr
 
 An initial manual location cannot retrospectively attach to a future camera pose. A physical-level change withdraws the ticket; unchanged level is a no-op. Three later well-separated current confirmations on one exact page revision may establish a conditional plane, after which a later actual solved pose may project onto that page. Page adjacency has no metric role. Asset mismatch hides the marker synchronously. Source loss, resize, owner change, bad clocks, stale responses and permission denial withdraw the camera estimate without stopping audio.
 
+## Supported initialization and bounded recovery
+
+The v4 kernel admits an initializer with at least24 RANSAC inliers to the existing
+refiner before applying the final ratio. Accepted poses must still converge and
+pass the final whole-original-cohort count/ratio, reprojection, spread, finite,
+gauge/depth and rotation checks. This changes initializer admission, not the final
+acceptance threshold. The manifest freezes originals at cbc4cf671078a736034bf766f4117c6c41ea585e.
+
+The runtime now explicitly selects bounded private-map recovery on initialization
+and restart. An eligible RANSAC support miss retains only private associations and
+fixes for at most two additional observed inputs within1000ms of the last genuine
+accepted PnP receipt. A gap publishes no pose, ticket or projection; recovery needs
+a fresh accepted solve. Absence still validates original ingress/lineage. Expiry,
+feature retirement or other terminal failure closes the old plan and fixes before
+a fresh map. These limits never establish physical scale or walking direction.
+
+Twenty-eight Node runtime controls pass, including inverse/source/license proofs,
+registered-projection withdrawal/recovery, absence, retired IDs and deadline loss.
+See docs/research/map-miss-retry-integration-20261020/browser-integration-controls.
+The positive eleven-pose fixed-window result uses authored cloud camera images;
+public nominal601 still yields only one pose. Actual browser capture with this
+version and physical walking accuracy remain unqualified.
+
 ## Recorded checks
 
 `checks/results/runtime-v1-red` and `runtime-v2-diagnostic-red` preserve the genuine first failures. The second exposed authored projected points outside the declared image, which the unchanged source owner correctly rejected. The fixture was corrected and now asserts all projected image bounds; no thresholds or runtime numerics changed. `runtime-v3-pass` records 8/8 actual authored direct-runtime controls, 2.12s external Bash time, source pins held and no surviving owned Node group. They exercise real seed/PnP, three private fixes and a later plane projection, stale/wrong-page/source/loss rejection and explicit ordinal gaps. These controls do **not** qualify actual camera pixels, real Worker transport, emitted Next assets or phone accuracy. Those require their separate actual-browser evidence.

@@ -1,0 +1,200 @@
+TAP version 13
+# Subtest: isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases
+ok 1 - isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases
+  ---
+  duration_ms: 23.868157
+  type: 'test'
+  ...
+# Subtest: browser source cannot use Go protocol, Expo receipt or a mismatched independently held model
+ok 2 - browser source cannot use Go protocol, Expo receipt or a mismatched independently held model
+  ---
+  duration_ms: 13.080019
+  type: 'test'
+  ...
+# Subtest: real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets
+ok 3 - real geometry seed and later PnP preserve full browser clock sidecar, unknown physical calibration and private tickets
+  ---
+  duration_ms: 676.132668
+  type: 'test'
+  ...
+# Subtest: three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses
+ok 4 - three explicit current worker-owned fixes project only a future current pose without exposing tickets or accepting caller poses
+  ---
+  duration_ms: 788.312528
+  type: 'test'
+  ...
+# Subtest: a retry gap withdraws a registered projection and old confirmation until a fresh solved pose
+ok 5 - a retry gap withdraws a registered projection and old confirmation until a fresh solved pose
+  ---
+  duration_ms: 861.194811
+  type: 'test'
+  ...
+# Subtest: unknown pixels during retry still reach ingress while skipping numerical work and withdrawing authority
+not ok 6 - unknown pixels during retry still reach ingress while skipping numerical work and withdrawing authority
+  ---
+  duration_ms: 875.983507
+  type: 'test'
+  location: '/tmp/walkthu-mvp-results-20261020/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:114:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'browser-worker-contract-failed'
+    - 'streaming-retired-feature-id-reuse'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'streaming-retired-feature-id-reuse'
+  actual: 'browser-worker-contract-failed'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/walkthu-mvp-results-20261020/apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.test.mjs:123:49)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: expired retry emits no new PnP result and closes the old plan before a fresh map
+ok 7 - expired retry emits no new PnP result and closes the old plan before a fresh map
+  ---
+  duration_ms: 387.248822
+  type: 'test'
+  ...
+# Subtest: original source read ordinals and exact skipped counts survive dropped worker deliveries
+ok 8 - original source read ordinals and exact skipped counts survive dropped worker deliveries
+  ---
+  duration_ms: 1.273728
+  type: 'test'
+  ...
+# Subtest: an annotation on another page cannot silently reuse an old current ticket or register a different page
+ok 9 - an annotation on another page cannot silently reuse an old current ticket or register a different page
+  ---
+  duration_ms: 248.149175
+  type: 'test'
+  ...
+# Subtest: measurement absence withdraws current confirmation without attaching a future seed to an earlier I-am-here
+ok 10 - measurement absence withdraws current confirmation without attaching a future seed to an earlier I-am-here
+  ---
+  duration_ms: 154.748824
+  type: 'test'
+  ...
+# Subtest: foreign feature stream, frame grid, raw buffer and owner are rejected before new authority
+ok 11 - foreign feature stream, frame grid, raw buffer and owner are rejected before new authority
+  ---
+  duration_ms: 2.576928
+  type: 'test'
+  ...
+# Subtest: Worker distribution notice installation retains every complete source license verbatim
+ok 12 - Worker distribution notice installation retains every complete source license verbatim
+  ---
+  duration_ms: 2.75716
+  type: 'test'
+  ...
+# Subtest: bounded diagnostics distinguish real map loss from a fresh software-map bootstrap
+ok 13 - bounded diagnostics distinguish real map loss from a fresh software-map bootstrap
+  ---
+  duration_ms: 93.508911
+  type: 'test'
+  ...
+# Subtest: unchanged direct canonical owner still loses on an empty post-seed measurement, preserving the original baseline
+ok 14 - unchanged direct canonical owner still loses on an empty post-seed measurement, preserving the original baseline
+  ---
+  duration_ms: 97.372698
+  type: 'test'
+  ...
+# Subtest: post-seed absence validates every ingress while numerical delivery keeps original source ordinals and exact skipped reads
+ok 15 - post-seed absence validates every ingress while numerical delivery keeps original source ordinals and exact skipped reads
+  ---
+  duration_ms: 156.446149
+  type: 'test'
+  ...
+# Subtest: post-seed absence retires IDs at ingress so their later reuse withdraws before numerical admission
+ok 16 - post-seed absence retires IDs at ingress so their later reuse withdraws before numerical admission
+  ---
+  duration_ms: 167.808775
+  type: 'test'
+  ...
+# Subtest: empty absence still enforces original source-clock monotonicity before any solver skip
+ok 17 - empty absence still enforces original source-clock monotonicity before any solver skip
+  ---
+  duration_ms: 231.533356
+  type: 'test'
+  ...
+# Subtest: explicit legacy profile retains original bootstrap counters and4096-frame source budget
+ok 18 - explicit legacy profile retains original bootstrap counters and4096-frame source budget
+  ---
+  duration_ms: 1104.011195
+  type: 'test'
+  ...
+# Subtest: a current private ticket becomes unavailable immediately on absence and cannot attach to a later source
+ok 19 - a current private ticket becomes unavailable immediately on absence and cannot attach to a later source
+  ---
+  duration_ms: 194.556444
+  type: 'test'
+  ...
+# Subtest: real LOST retires the old registration and requires a new gauge, fresh PnP and three new fixes
+ok 20 - real LOST retires the old registration and requires a new gauge, fresh PnP and three new fixes
+  ---
+  duration_ms: 1005.371849
+  type: 'test'
+  ...
+# Subtest: new-map admission keeps retired ingress IDs and clock rollback terminal
+ok 21 - new-map admission keeps retired ingress IDs and clock rollback terminal
+  ---
+  duration_ms: 215.065413
+  type: 'test'
+  ...
+# Subtest: causal loss recovery has identical prefixes and cannot consume a future read early
+ok 22 - causal loss recovery has identical prefixes and cannot consume a future read early
+  ---
+  duration_ms: 452.652075
+  type: 'test'
+  ...
+# Subtest: software map names stay bounded and distinct from any supported initial owner epoch
+ok 23 - software map names stay bounded and distinct from any supported initial owner epoch
+  ---
+  duration_ms: 186.007407
+  type: 'test'
+  ...
+# Subtest: source contract failure remains withdrawn instead of creating a new map generation
+ok 24 - source contract failure remains withdrawn instead of creating a new map generation
+  ---
+  duration_ms: 107.826405
+  type: 'test'
+  ...
+# Subtest: a caller cannot mutate the initial model declaration used by later maps
+ok 25 - a caller cannot mutate the initial model declaration used by later maps
+  ---
+  duration_ms: 368.440456
+  type: 'test'
+  ...
+# Subtest: browser selects count-limited longer resources and admits source history beyond4096
+ok 26 - browser selects count-limited longer resources and admits source history beyond4096
+  ---
+  duration_ms: 868.623474
+  type: 'test'
+  ...
+# Subtest: global fix capacity and duplicate history survive reset, level change and map recovery
+ok 27 - global fix capacity and duplicate history survive reset, level change and map recovery
+  ---
+  duration_ms: 761.53756
+  type: 'test'
+  ...
+# Subtest: original and derived compiled bodies have equivalent geometry/fix/projection prefixes
+ok 28 - original and derived compiled bodies have equivalent geometry/fix/projection prefixes
+  ---
+  duration_ms: 859.608486
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 27
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11867.967483

@@ -36,6 +36,10 @@ function frame(n,coordinates=[]){
  return {frame:f,observations};
 }
 const page=(x,y)=>({documentId:'doc',assetId:'revision-1',pageIndex:0,width:1000,height:1000,xPct:x,yPct:y});
+const unsupported = () => points(R,[.4,.04,.03]).map((p,i)=>({...p,x:20+i*97%280,y:20+i*71%200}));
+const proof = currentSource => ({ sourceReceiptPerformanceMs:currentSource.receiptPerformanceMs,
+ beforeSendPerformanceMs:currentSource.receiptPerformanceMs+1,maximumAgeMs:1000,
+ authority:'parent-same-realm-receipt-age-not-acquisition' });
 function primed(currentOwner=owner,currentModel=model){const f=fixture(currentOwner,currentModel);f.send('level',{level:'ground'});f.send('frame',frame(0));f.send('frame',frame(1,points(I,[0,0,0])));const seed=f.send('frame',frame(2,points(R,[.7,.04,.03])));assert.equal(seed.tracking?.phase,'provisional-seed',JSON.stringify({reason:seed.reason,phase:seed.tracking?.phase}));return f;}
 
 test('isolated kernel graph has exact inverse browser provenance and explicit original vendor import aliases',()=>{
@@ -46,15 +50,15 @@ test('isolated kernel graph has exact inverse browser provenance and explicit or
   assert.equal(createHash('sha256').update(body).digest('hex'),row.originalSha256);}
  assert.deepEqual(manifest.rows.filter(r=>r.storage==='repository-vendor').map(r=>r.source),['ordinal-monocular-vo/vendor/jsfeat-linalg.cjs','visual-features/vendor/jsfeat-selected.cjs']);
  assert.equal(manifest.rows.filter(r=>r.replacements.length).length,5);assert.equal(manifest.numericalChanges,true);assert.equal(manifest.derivationNumericalChanges,false);
- assert.equal(manifest.baseCommit,'ebce60600689a4a7d2ffd0c94f1b1c6f4f137249');
- assert.equal(manifest.baseTree,'0619ee4707b1e47b73457dcd69bb8d595f185029');assert.equal(manifest.resourcePolicyChanges,false);
- assert.equal(manifest.previousBrowserKernel.sourceBaseCommit,'c4e1063c137c78f0ef5dfaeb2c122c568ab5ddd3');
+ assert.equal(manifest.baseCommit,'cbc4cf671078a736034bf766f4117c6c41ea585e');
+ assert.equal(manifest.baseTree,'ca048ccbee90c49e361d5cabd29948f294db9150');assert.equal(manifest.resourcePolicyChanges,false);
+ assert.equal(manifest.previousBrowserKernel.sourceBaseCommit,'ebce60600689a4a7d2ffd0c94f1b1c6f4f137249');
  assert.equal(manifest.previousBrowserKernel.manifestSha256,manifest.previousBrowserKernel.processingImplementationSha256);
  assert.equal(manifest.numericalChangeComparison,'previous-published-browser-kernel');
- assert.deepEqual(manifest.changedOriginalModules.map(row=>row.source),['ordinal-monocular-tracking-v2/pnp.mjs']);
- assert.equal(manifest.changedOriginalModules[0].previousSha256,manifest.previousBrowserKernel.pnpOriginalSha256);
- assert.equal(manifest.changedOriginalModules[0].currentSha256,'861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d');
- assert.equal(manifest.numericalMethod.protocol,'walkthu-ordinal-fixed-map-six-point-pnp/v3-ransac-initialized-refinement');
+ assert.deepEqual(manifest.changedOriginalModules.map(row=>row.source),['ordinal-monocular-plan-session/session.mjs','ordinal-monocular-streaming-tracking/tracker.mjs','ordinal-monocular-tracking-v2/pnp.mjs']);
+ assert.equal(manifest.changedOriginalModules[2].previousSha256,manifest.previousBrowserKernel.pnpOriginalSha256);
+ assert.equal(manifest.changedOriginalModules[2].currentSha256,'134e0016431dc6585bb05b417aff851f857ac379d54c6c9300d8f2a27249a22a');
+ assert.equal(manifest.numericalMethod.protocol,'walkthu-ordinal-fixed-map-six-point-pnp/v4-supported-initializer-refinement');
  assert.deepEqual(manifest.sourceSelector,{kind:'exact-git-tree',tree:manifest.baseTree});
  for(const row of manifest.rows){let body=readFileSync(new URL(row.storage==='repository-vendor'?'../../../../../../../'+row.repositoryPath:'./kernel/'+row.source,import.meta.url),'utf8');
   for(const[a,b]of row.replacements)body=body.replace(b,a);
@@ -84,6 +88,56 @@ test('three explicit current worker-owned fixes project only a future current po
  const next=f.send('frame',frame(6,points(R,[.5,.14,.03])));assert.equal(next.conditionalPlan?.status,'conditional-projection');
  assert.ok(Math.abs(next.conditionalPlan.point.xPct-.4)<.001);assert.ok(Math.abs(next.conditionalPlan.point.yPct-.472)<.001);
  assert.equal(next.conditionalPlan.anchorDenominator,3);assert.equal(next.conditionalPlan.physicalUp,null);
+});
+test('a retry gap withdraws a registered projection and old confirmation until a fresh solved pose',()=>{
+ const f=primed();
+ for(const [n,t]of[[3,[.4,.04,.03]],[4,[.6,.04,.03]],[5,[.4,.24,.03]]]){
+  const current=f.send('frame',frame(n,points(R,t)));assert.equal(current.kind,'camera-gauge');
+  const fixed=f.send('confirm',{currentSource:current.currentSource,parentReceiptProof:proof(current.currentSource),
+   fixEventId:`retry-fix-${n}`,page:page(.5-.2*t[0],.5-.2*t[1])});
+  assert.ok(['fix-captured','conditional-registration'].includes(fixed.planState.actionStatus));
+ }
+ const prior=f.send('frame',frame(6,points(R,[.5,.14,.03])));
+ assert.equal(prior.conditionalPlan.status,'conditional-projection');
+ const gap=f.send('frame',frame(7,unsupported()));
+ assert.equal(gap.tracking.phase,'retry-waiting');assert.equal(gap.canConfirmCurrent,false);
+ assert.equal(gap.kind,'status');assert.equal(gap.conditionalPlan,null);assert.equal(gap.numericalMap.generation,0);
+ assert.equal(gap.numericalMap.restartPending,false);assert.equal(gap.planState.anchorCount,3);
+ assert.equal(gap.planState.registrationStatus,'conditional-registration');
+ assert.equal(f.send('confirm',{currentSource:prior.currentSource,parentReceiptProof:proof(prior.currentSource),
+  fixEventId:'stale-retry-fix',page:page(.4,.472)}).reason,'stale-or-unavailable-browser-confirmation');
+ const fresh=f.send('frame',frame(8,points(R,[.52,.15,.03])));
+ assert.equal(fresh.kind,'camera-gauge');assert.equal(fresh.canConfirmCurrent,true);
+ assert.equal(fresh.currentSource.sourceReadOrdinal,8);assert.equal(fresh.numericalMap.generation,0);
+ assert.equal(fresh.conditionalPlan.status,'conditional-projection');assert.equal(fresh.hardwareQualified,false);
+});
+test('unknown pixels during retry still reach ingress while skipping numerical work and withdrawing authority',()=>{
+ const f=primed();assert.equal(f.send('frame',frame(3,points(R,[.4,.04,.03]))).kind,'camera-gauge');
+ assert.equal(f.send('frame',frame(4,unsupported())).tracking.phase,'retry-waiting');
+ const missing=frame(5);missing.observations.state='unknown';const absent=f.send('frame',missing);
+ assert.equal(absent.reason,'browser-current-measurement-unavailable');assert.equal(absent.tracking,null);
+ assert.equal(absent.canConfirmCurrent,false);assert.equal(absent.conditionalPlan,null);
+ assert.equal(absent.diagnostics.numerical.heldPhase,'retry-waiting');assert.equal(absent.diagnostics.numerical.delivered,false);
+ assert.equal(absent.diagnostics.numerical.pnpCallsThisInput,0);assert.equal(absent.diagnostics.ingress.readOrdinal,5);
+ const returned=f.send('frame',frame(6,points(R,[.5,.04,.03])));
+ assert.equal(returned.kind,'withdrawn');assert.equal(returned.reason,'browser-worker-contract-failed');
+ const fresh=primed();fresh.send('frame',frame(3,points(R,[.4,.04,.03])));
+ fresh.send('frame',frame(4,unsupported()));const noPixels=frame(5);noPixels.observations.state='unknown';fresh.send('frame',noPixels);
+ const newIds=points(R,[.5,.04,.03]).map(p=>({...p,featureId:p.featureId+60}));
+ const admitted=fresh.send('frame',frame(6,newIds));
+ assert.equal(admitted.tracking.phase,'lost');assert.equal(admitted.reason,'pnp-insufficient-map-matches');
+ assert.equal(admitted.diagnostics.numerical.mappedSupport.mappedMatches,0);
+});
+test('expired retry emits no new PnP result and closes the old plan before a fresh map',()=>{
+ const f=primed();assert.equal(f.send('frame',frame(3,points(R,[.4,.04,.03]))).kind,'camera-gauge');
+ assert.equal(f.send('frame',frame(4,unsupported())).tracking.phase,'retry-waiting');
+ const expired=f.send('frame',frame(25,points(R,[.5,.04,.03])));
+ assert.equal(expired.reason,'streaming-pnp-miss-retry-expired');assert.equal(expired.tracking.phase,'lost');
+ assert.equal(expired.canConfirmCurrent,false);assert.equal(expired.conditionalPlan,null);
+ assert.equal(expired.diagnostics.numerical.pnpCallsThisInput,0);assert.equal(expired.numericalMap.restartPending,true);
+ assert.equal(expired.planState.closed,true);assert.equal(expired.planState.anchorCount,0);
+ const next=f.send('frame',frame(26));assert.equal(next.numericalMap.generation,1);
+ assert.equal(next.selectedPhysicalLevel,'ground');assert.equal(next.provenance.epoch,source.epoch);
 });
 test('original source read ordinals and exact skipped counts survive dropped worker deliveries',()=>{
  const f=fixture();f.send('frame',frame(3));const next=f.send('frame',frame(7));assert.equal(next.currentSource.sourceReadOrdinal,7);assert.equal(next.currentSource.requestSequence,2);

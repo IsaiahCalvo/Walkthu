@@ -5,6 +5,14 @@ ask the owner to supply credentials, switch machines, restart or change billing.
 The private repository does not currently have qualified zero-cost hosted Actions;
 keep `[skip ci]` in every new PR HEAD and run required checks locally in the cloud.
 
+On 2026-10-20 authenticated shell fetch and non-force push succeeded again.
+Probe current authorization without exposing credentials. When available, fetch
+feature/indoor-foundation, verify its exact expected mapped parent, create a commit
+with the intended local tree and that remote parent using git commit-tree, then
+push without force. Independently verify PR HEAD before atomically advancing the
+mapping. Local and published commit identities differ; trees must match. Preserve
+the connected-API route below as fallback, not a claim that shell is still blocked.
+
 ## Exact-tree, expected-parent publication
 
 The external state file `/workspace/scratch/indoor-git-connector-state.json` records

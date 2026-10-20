@@ -14,6 +14,12 @@ class Current(unittest.TestCase):
   for name in freeze.APPROVED_TEST_DELTAS:(self.root/name).write_text('authored strengthened test fixture\n')
   self.commit();return[{'path':name,'fromBlob':self.command('rev-parse',self.base+':'+name),'toBlob':self.command('rev-parse','HEAD:'+name)}for name in sorted(freeze.APPROVED_TEST_DELTAS)]
  def tearDown(self):self.temp.cleanup()
+ def test_explicit_reviewed_runtime_selection_preserves_legacy_default(self):
+  old='69b85d2423c2402f2d0e54e53f5bef0f7d39ba50';new='a148f9fdde0d6e705a546faab4c039c718ac40fe'
+  self.assertEqual(freeze.product_runtime({},True),(old,freeze.PRODUCT_RUNTIMES[old]))
+  self.assertEqual(freeze.product_runtime({'productRuntimeBase':new},True),(new,freeze.PRODUCT_RUNTIMES[new]))
+  with self.assertRaises(AssertionError):freeze.product_runtime({'productRuntimeBase':new},False)
+  with self.assertRaises(AssertionError):freeze.product_runtime({'productRuntimeBase':'unreviewed'},True)
  def test_same_source_or_exact_two_fixture_blobs_accepted(self):
   self.assertEqual(freeze.verify_ordinary_product(self.root,self.base,{}),[]);rows=self.delta();self.assertEqual(freeze.verify_ordinary_product(self.root,self.base,{'sourceDeltaPins':rows}),rows)
  def test_changed_runtime_is_refused(self):
