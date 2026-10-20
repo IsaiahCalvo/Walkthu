@@ -38,7 +38,7 @@ def main():
             while not p.exists():p=p.parent
             t=os.statvfs(p);return t.f_bavail*t.f_frsize
         generated=next_output_size(plan);outputs=output_size(external,browser_ephemera=True)
-        if generated>256*M or outputs>128*M:raise ValueError('256MiB Next / 128MiB external output cap')
+        if generated>plan['next_output_cap_bytes'] or outputs>plan['external_output_cap_bytes']:raise ValueError('pinned Next/external output cap')
         used=sum(int(s[k]) for k in ('anon','shmem','kernel','file_dirty','file_writeback','unevictable'))
         # Global actual already contains owned Next/browser growth. Add full own
         # forecast only at admission; otherwise attribute current descendants

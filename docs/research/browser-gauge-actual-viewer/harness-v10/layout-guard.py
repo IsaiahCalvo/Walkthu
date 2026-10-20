@@ -5,6 +5,7 @@ from pathlib import Path
 def identity(path,follow=True):
  s=Path(path).stat()if follow else Path(path).lstat();return{'device':s.st_dev,'inode':s.st_ino}
 def verify_layout(plan,require_empty=False):
+ if plan['schema']=='walkthu-h10-ordinary-next-layout/v1':return verify_ordinary_layout(plan,require_empty)
  assert plan['schema']=='walkthu-h10-owned-next-layout/v2'
  source=Path(plan['sourceRoot']);logical=Path(plan['logical']);physical=Path(plan['physical']);namespace=Path(plan['ownedNamespace'])
  assert all(p.is_absolute()and'..'not in p.parts for p in[source,logical,physical,namespace])
@@ -28,6 +29,23 @@ def output_bytes(plan):
  for base,dirs,files in os.walk(physical,followlinks=False):
   for name in dirs+files:
    path=Path(base)/name;s=path.lstat();assert not stat.S_ISLNK(s.st_mode),'internal output aliases need separate exact approval, never followed here'
-   if stat.S_ISREG(s.st_mode):total+=s.st_size
+   if stat.S_ISREG(s.st_mode):
+    if plan['schema']=='walkthu-h10-ordinary-next-layout/v1':assert s.st_nlink==1,'ordinary generated output must not share file bodies'
+    total+=s.st_size
    else:assert stat.S_ISDIR(s.st_mode),'unapproved generated output type'
  return total
+
+
+def verify_ordinary_layout(plan,require_empty=False):
+ # Ordinary .next has no external output namespace or dependency bridge.
+ source=Path(plan['sourceRoot']);logical=Path(plan['logical'])
+ assert source.is_absolute()and '..'not in source.parts
+ assert logical==source/'apps/web/.next'and plan['physical']==str(logical)
+ assert not any(key in plan for key in ['dependencyBridge','rawLinkText','ownedNamespace','linkIdentity'])
+ for path in [logical,*logical.parents]:
+  assert not path.is_symlink(),'ordinary output path must not traverse aliases'
+ assert source.resolve(strict=True)==source and logical.resolve(strict=True)==logical
+ assert logical.is_dir()and identity(source)==plan['sourceIdentity']and identity(logical.parent)==plan['appIdentity']
+ assert identity(logical)==plan['targetIdentity'],'ordinary owned output inode changed'
+ if require_empty:assert not any(logical.iterdir()),'ordinary output must be freshly empty at admission'
+ return logical
