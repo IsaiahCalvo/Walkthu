@@ -1,0 +1,252 @@
+{
+  "schema": "walkthu-ordinary-actual-attempt/v1",
+  "attempt": "c",
+  "status": "FAILED_BOTH_ORIGINAL_RESPONSIVENESS_GATES_COMPLETE_BOTH_INPUT_LEDGERS",
+  "actualExit": 1,
+  "elapsedS": 291.4324504620017,
+  "wholeTerminalSha256": "0337bfbe7dc5fe91cb1369f71f34330bea78e4bb2647bd8f5dc2daf87b369d51",
+  "outerRunLogSha256": "0b5b324a5be643fb3c09984bc4ff5d47f8a8e661593f9142c186e3bbb46b9765",
+  "phaseObservations": {
+    "publication": {
+      "actual_child_exit": 0,
+      "completion_observed_s_from_start": 291.2061902780006,
+      "deadline_s_from_start": 291.30620976499995,
+      "within_declared_phase": true
+    },
+    "work": {
+      "actual_child_exit": 1,
+      "completion_observed_s_from_start": 261.2545369720028,
+      "deadline_s_from_start": 350.0,
+      "within_declared_phase": true
+    }
+  },
+  "wholeFailure": "RuntimeError: inner actual command failed",
+  "resourceInterruption": false,
+  "plannedCases": 2,
+  "startedCases": 2,
+  "cases": [
+    {
+      "name": "endpoint-held-control",
+      "integrationState": "failed",
+      "contextClosed": true,
+      "threeFixesCaptured": false,
+      "registrationAccepted": false,
+      "projectionExercised": false,
+      "armWindows": [
+        {
+          "canConfirmCurrentReplies": 0,
+          "requestedTimeoutMs": 3000,
+          "moving": false,
+          "outcome": "authored-fix-timeout",
+          "observedDurationMs": 3203.0
+        }
+      ],
+      "mainTickWindow": {
+        "samples": 397,
+        "maxGapMs": 1367.199999999255,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "controlLatencyMs": [
+        340.69000499999675,
+        214.32201799999893
+      ],
+      "ledger": {
+        "schema": "walkthu-authored-worker-input-ledger-summary/v1",
+        "complete": true,
+        "sealed": true,
+        "attemptedMessages": 198,
+        "capturedMessages": 198,
+        "normalPostReturns": 198,
+        "postThrows": 0,
+        "reservedBytes": 3243693,
+        "maxBytes": 33554432,
+        "maxMessages": 4096,
+        "failures": [],
+        "overhead": {
+          "cloneMs": {
+            "n": 198,
+            "sum": 217.2999999858439,
+            "max": 45
+          },
+          "encodeAndAccountMs": {
+            "n": 198,
+            "sum": 79.09999998286366,
+            "max": 2.399999998509884
+          },
+          "prePostMs": {
+            "n": 198,
+            "sum": 300.0999999754131,
+            "max": 45.399999998509884
+          },
+          "nativePostMs": {
+            "n": 198,
+            "sum": 65.90000000223517,
+            "max": 38
+          }
+        },
+        "authority": "exact authored pre-post argument graph and post outcomes; no Worker receipt/acquisition/physical device claim",
+        "actualArtifactBytes": 2982558,
+        "sha256": "31ed3d799dab4e6dd8e4182f8b79083bb16b308fb8cf70e36e84c8cbea2212ce",
+        "exportChunks": 397
+      },
+      "ledgerExtractionWallMs": 1880.8198159999956,
+      "ledgerSha256": "31ed3d799dab4e6dd8e4182f8b79083bb16b308fb8cf70e36e84c8cbea2212ce",
+      "ledgerBytes": 2982558,
+      "traceSha256": "2aeb9d8f5310732941c00a318d9fae41745dad89721d5eec0826c360233b5d32",
+      "traceBytes": 2753913,
+      "traceStatus": "partial diagnostic trace from failed health assertion; complete sealed input ledger is separate",
+      "unexpectedPageErrorCount": 0,
+      "unexpectedConsoleErrorCount": 0,
+      "unexpectedWarningCount": 0,
+      "failureClass": "AssertionError: main controls/timers remain responsive; unchanged maxGapMs<1000ms gate"
+    },
+    {
+      "name": "continuous-motion-real-viewer",
+      "integrationState": "failed",
+      "contextClosed": true,
+      "threeFixesCaptured": false,
+      "registrationAccepted": false,
+      "projectionExercised": false,
+      "armWindows": [
+        {
+          "canConfirmCurrentReplies": 0,
+          "requestedTimeoutMs": 3000,
+          "moving": true,
+          "outcome": "authored-fix-timeout",
+          "observedDurationMs": 3002.300000000745
+        },
+        {
+          "canConfirmCurrentReplies": 0,
+          "requestedTimeoutMs": 3000,
+          "moving": true,
+          "outcome": "authored-fix-timeout",
+          "observedDurationMs": 3001.199999999255
+        },
+        {
+          "canConfirmCurrentReplies": 0,
+          "requestedTimeoutMs": 3000,
+          "moving": true,
+          "outcome": "authored-fix-timeout",
+          "observedDurationMs": 3015.199999999255
+        }
+      ],
+      "mainTickWindow": {
+        "samples": 670,
+        "maxGapMs": 1730.1000000014901,
+        "authority": "actual50ms main timer during authored camera/realWorker, cloud only"
+      },
+      "controlLatencyMs": [
+        137.9718900000007,
+        101.83570199999667
+      ],
+      "ledger": {
+        "schema": "walkthu-authored-worker-input-ledger-summary/v1",
+        "complete": true,
+        "sealed": true,
+        "attemptedMessages": 354,
+        "capturedMessages": 354,
+        "normalPostReturns": 354,
+        "postThrows": 0,
+        "reservedBytes": 10211838,
+        "maxBytes": 33554432,
+        "maxMessages": 4096,
+        "failures": [],
+        "overhead": {
+          "cloneMs": {
+            "n": 354,
+            "sum": 476.9999999962747,
+            "max": 42.30000000074506
+          },
+          "encodeAndAccountMs": {
+            "n": 354,
+            "sum": 383.69999999552965,
+            "max": 137.40000000223517
+          },
+          "prePostMs": {
+            "n": 354,
+            "sum": 872.0999999940395,
+            "max": 139.10000000149012
+          },
+          "nativePostMs": {
+            "n": 354,
+            "sum": 92.89999996870756,
+            "max": 9.300000000745058
+          }
+        },
+        "authority": "exact authored pre-post argument graph and post outcomes; no Worker receipt/acquisition/physical device claim",
+        "actualArtifactBytes": 9796446,
+        "sha256": "a030224dd962bd193a48a1541ff770f67274f0d483fcc2e0589ff00778462db7",
+        "exportChunks": 709
+      },
+      "ledgerExtractionWallMs": 4839.546088000003,
+      "ledgerSha256": "a030224dd962bd193a48a1541ff770f67274f0d483fcc2e0589ff00778462db7",
+      "ledgerBytes": 9796446,
+      "traceSha256": "7bf1d58c47138eca9c8afcbddde4905718618d79e4e54c0080e08992d8e8bb4d",
+      "traceBytes": 4981104,
+      "traceStatus": "partial diagnostic trace from failed health assertion; complete sealed input ledger is separate",
+      "unexpectedPageErrorCount": 0,
+      "unexpectedConsoleErrorCount": 0,
+      "unexpectedWarningCount": 0,
+      "failureClass": "AssertionError: main controls/timers remain responsive; unchanged maxGapMs<1000ms gate"
+    }
+  ],
+  "scientificOutcome": "NEGATIVE: no three current fixes, conditional registration or future projection in either fixed case. Both complete original posted-input ledgers retained despite failed health gates.",
+  "appBase": "55a64cdba108a82329210678fcf68b2b99fdc31a",
+  "productRuntimeBase": "69b85d2423c2402f2d0e54e53f5bef0f7d39ba50",
+  "numericalProcessingId": "5051114808a3fbd0559ce4bf86a03fce411a5f0079ccbcf7c104bcef0e4cc42b",
+  "canonicalTestFixtureDelta": [
+    {
+      "fromBlob": "ebe899e0add9b6d89e9562068befd222f2b5493c",
+      "path": "apps/web/src/components/tab-shell/walkthrough-mount.test.tsx",
+      "toBlob": "e332635db1f17f698174221c2e03ab0d57f6cbca"
+    },
+    {
+      "fromBlob": "e5cd0a661620242843b053ff532ee7f079a4f8a9",
+      "path": "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+      "toBlob": "d3acab6c223e2b7fbb65dd88e3f3b0c23adcad35"
+    }
+  ],
+  "packageLockSha256": "817a9d09a6ae3aeacaf3db7732e8628546f95b73441c343193ef25112d11ea20",
+  "currentDependencyGraph": {
+    "files": 65097,
+    "aliases": 74,
+    "manifestSha256": "6ce29c2ff96fdc580bab9aaee4145dc695889127b3e1faa88b8bebfd5bf47393",
+    "logicalBytes": 1401637347,
+    "oldCopiedManifestReused": false
+  },
+  "freeze": {
+    "elapsedS": 24.15708357100084,
+    "sourcePins": 1369,
+    "toolPins": 602,
+    "planSha256": "4af6186f33859872e2f18d4c64e2d463b3a381368511ddc80b4c5803a28d401c"
+  },
+  "workerSourceAndFullDependencyPostguardPassed": true,
+  "publisherSourceAndFullDependencyGuardPassed": true,
+  "resource": {
+    "samples": 400,
+    "maxOwnRssAndOutputsBytes": 3878497906,
+    "maxOwnedRssBytes": 3407822848,
+    "maxNextBytes": 618387007,
+    "maxExternalBytes": 25656577,
+    "maxStrictActualBytes": 10726313984,
+    "maxForecastBytes": 11800055808,
+    "ownForecastBytes": 6442450944,
+    "jointCeilingBytes": 16106127360,
+    "internalMarginBytes": 1073741824,
+    "oomDeltas": {
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "interpretation": "Fresh6GiB engineering reservation only. Does not identify or repair the unknown prior4GiB failure branch."
+  },
+  "allObservedEpochsAbsent": true,
+  "observedEpochCount": 18,
+  "productionDirectoryOriginalIdentityRestored": true,
+  "generatedNextEnvOriginalInodeAndBytesRestored": true,
+  "restoreReceiptSha256": "777bbfb5cb78f24e63b85535e6f8cb4779d19613b1d42ed75c007aedfb28f033",
+  "exactHostRouteRetainedOutsideApp": true,
+  "concurrency": "Exclusive app/runtime lease throughout C; parent proof-only docs writes, no admitted concurrent heavy replay.",
+  "preparationInterruption": "Prior tiny policy attempt timed out during transient cloud offline/transport instability. No app mutation/camera outcome inferred. Fresh retry16tests/3syntax passed; no restart/recreation.",
+  "limits": "Actual cloud authored camera/frontend/emitted Worker/viewer only; no hardware or physical positioning qualification. Scientific scenes/path/requested3s windows/readiness1100ms/classifiers/thresholds/420s whole remain unchanged. Both ledgers complete; traces are explicitly partial diagnostic traces because case health failed. Raw data stays outside Git."
+}
