@@ -1,0 +1,49 @@
+{
+  "passed": 7,
+  "skipped": 97,
+  "fullVerification": false,
+  "cases": [
+    {
+      "file": "walkthrough-mount.test.tsx",
+      "case": "shows the viewer-shaped shell before initial details resolve",
+      "durationMs": 1365.7118309999996,
+      "status": "passed"
+    },
+    {
+      "file": "home-tab-content.settings.test.tsx",
+      "case": "mounts the template editor only after the user opens Templates",
+      "durationMs": 396.85592799999995,
+      "status": "passed"
+    },
+    {
+      "file": "walkthrough-viewer.smoke.test.tsx",
+      "case": "exits on another tool, readonly transition and asset replacement without duplicating canvases",
+      "durationMs": 1341.605252999998,
+      "status": "passed"
+    },
+    {
+      "file": "annotation-mutation-postgres.test.ts",
+      "case": "rejects invalid create/restore targets atomically (case 4)",
+      "durationMs": 4957.2389109999995,
+      "status": "passed"
+    },
+    {
+      "file": "audio-rollout-postgres.test.ts",
+      "case": "refuses completed deletion tombstones that retain live Storage bytes",
+      "durationMs": 6296.900069,
+      "status": "passed"
+    },
+    {
+      "file": "auth-account-delete-cascade-postgres.test.ts",
+      "case": "allows only the nested GoTrue FK cascade and preserves unrelated organization data",
+      "durationMs": 5508.324699,
+      "status": "passed"
+    },
+    {
+      "file": "walkthrough-authorization-postgres.test.ts",
+      "case": "consolidates public RLS policies without direct auth init plans",
+      "durationMs": 6396.799569,
+      "status": "passed"
+    }
+  ]
+}

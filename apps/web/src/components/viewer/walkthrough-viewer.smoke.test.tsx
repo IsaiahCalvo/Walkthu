@@ -572,14 +572,17 @@ describe("Walkthrough viewer smoke", () => {
     const data = linkedFixture();
     const { rerender } = render(<WalkthroughViewer initialData={data} />);
     fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
+    expect(screen.queryByTestId("viewer-page-link-overlay"), "Link mode opened before switching tools").toBeInTheDocument();
     fireEvent.click(viewerToolbar().getByRole("button", { name: "Draw tools" }));
     expect(screen.queryByTestId("viewer-page-link-overlay")).toBeNull();
     fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
+    expect(screen.queryByTestId("viewer-page-link-overlay"), "Link mode reopened before the readonly transition").toBeInTheDocument();
     rerender(<WalkthroughViewer initialData={data} mode="readonly" />);
     expect(screen.queryByTestId("viewer-page-link-overlay")).toBeNull();
     expect(viewerToolbar().queryByRole("button", { name: "Link pages" })).toBeNull();
     rerender(<WalkthroughViewer initialData={data} />);
     fireEvent.click(viewerToolbar().getByRole("button", { name: "Link pages" }));
+    expect(screen.queryByTestId("viewer-page-link-overlay"), "Link mode reopened after returning to edit mode, before asset replacement").toBeInTheDocument();
     const revised = { ...data, floors: data.floors.map(floor => ({ ...floor, active_asset_id: `${floor.active_asset_id}-new`,
       floor_assets: floor.floor_assets.map(asset => ({ ...asset, id: `${asset.id}-new` })) })) };
     rerender(<WalkthroughViewer initialData={revised} />);

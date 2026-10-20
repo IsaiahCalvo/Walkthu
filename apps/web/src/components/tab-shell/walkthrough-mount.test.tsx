@@ -19,6 +19,10 @@ afterEach(() => {
 
 describe("WalkthroughMount", () => {
   it("shows the viewer-shaped shell before initial details resolve", async () => {
+    let resolveDetails!: (response: Response) => void;
+    const detailsResponse = new Promise<Response>((resolve) => {
+      resolveDetails = resolve;
+    });
     const createObjectURL = vi
       .spyOn(URL, "createObjectURL")
       .mockReturnValue("blob:walk-1-preview");
@@ -31,9 +35,7 @@ describe("WalkthroughMount", () => {
             headers: { "Content-Type": "image/jpeg" },
           });
         }
-        return new Response(JSON.stringify({ details: walkthroughDetails() }), {
-          status: 200,
-        });
+        return detailsResponse;
       },
     );
 
@@ -49,10 +51,16 @@ describe("WalkthroughMount", () => {
         "blob:walk-1-preview",
       ),
     );
-    expect(
+    expect(window.__walkthroughPayloadRegistry?.has("walk-1")).not.toBe(true);
+    await act(async () => {
+      resolveDetails(new Response(JSON.stringify({ details: walkthroughDetails() }), {
+        status: 200,
+      }));
+    });
+    await waitFor(() => expect(
       window.__walkthroughPayloadRegistry?.get("walk-1")?.floors[0]
         ?.floor_assets[0]?.preview?.url,
-    ).toBe("blob:walk-1-preview");
+    ).toBe("blob:walk-1-preview"));
     expect(
       fetchMock.mock.calls.filter(([url]) =>
         String(url).endsWith("/first-page-preview"),

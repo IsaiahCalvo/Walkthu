@@ -1,0 +1,38 @@
+[
+  {
+    "file": "home-tab-content.settings.test.tsx",
+    "name": "mounts the template editor only after the user opens Templates",
+    "durationMs": 382.5400629999999,
+    "originalNominalBudgetMs": 5000
+  },
+  {
+    "file": "walkthrough-viewer.smoke.test.tsx",
+    "name": "exits on another tool, readonly transition and asset replacement without duplicating canvases",
+    "durationMs": 1074.7526190000008,
+    "originalNominalBudgetMs": 5000
+  },
+  {
+    "file": "annotation-mutation-postgres.test.ts",
+    "name": "rejects invalid create/restore targets atomically (case 4)",
+    "durationMs": 3240.732677,
+    "originalNominalBudgetMs": 30000
+  },
+  {
+    "file": "audio-rollout-postgres.test.ts",
+    "name": "refuses completed deletion tombstones that retain live Storage bytes",
+    "durationMs": 13733.156013,
+    "originalNominalBudgetMs": 30000
+  },
+  {
+    "file": "auth-account-delete-cascade-postgres.test.ts",
+    "name": "allows only the nested GoTrue FK cascade and preserves unrelated organization data",
+    "durationMs": 3291.2788229999996,
+    "originalNominalBudgetMs": 30000
+  },
+  {
+    "file": "walkthrough-authorization-postgres.test.ts",
+    "name": "consolidates public RLS policies without direct auth init plans",
+    "durationMs": 8699.392809,
+    "originalNominalBudgetMs": 30000
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "sourceCommit": "2bf2fc4931a4ec99f29e06c553a35571a13a8909",
+  "sourceWorktree": "/tmp/walkthu-mvp-delivery-20261020",
+  "mode": "source-only; no browser/solver/tests or application edits",
+  "sources": [
+    {
+      "path": "apps/web/src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+      "sha256": "839352f028de25ae926d7b67d3f61c200ea90d3658783066353d73843e338466"
+    },
+    {
+      "path": "apps/web/src/components/viewer/walkthrough-viewer.tsx",
+      "sha256": "5bcd1d62bda4af3ac007fb062fb85ee90fcdac7a3ca7c2012a17952f0f977da3"
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/use-viewer-page-links.ts",
+      "sha256": "6c97b33da7361c0ad8f030c351c74acd5f3d8a435130a8e9a7bfe28377cad045"
+    },
+    {
+      "path": "apps/web/src/components/viewer/viewer-toolbar.tsx",
+      "sha256": "d818d0aeb3c6c179d30b0646924b389019272c71af10288a9db2e72b0749e5d9"
+    },
+    {
+      "path": "apps/web/src/components/viewer/walkthrough-viewer-canvas-layer.tsx",
+      "sha256": "c3646b46c33155f74e9e225fcbbccd63dd4cf0013ea19c79012485a0fb2ce35e"
+    },
+    {
+      "path": "apps/web/src/components/viewer/page-links/sheet-preview.tsx",
+      "sha256": "bf64da595ce10b2abb869e6f2900f84ccf4bbb415a8c45cfe45239e6cd9869c6"
+    }
+  ]
+}

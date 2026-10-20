@@ -1,0 +1,45 @@
+{
+  "baselineProductCommit": "2bf2fc4931a4ec99f29e06c553a35571a13a8909",
+  "sourceReadBeforeFix": "b7467f9b",
+  "diagnosis": "independent async details and preview prerequisites; visible loading preview is not registry handoff readiness",
+  "productEdited": false,
+  "sourcesAfter": [
+    {
+      "path": "apps/web/src/components/tab-shell/walkthrough-mount.tsx",
+      "sha256": "5bd662c80528ad76402633f0dafb98e2aa6c470f6de7939d0748ffa8df2fe688"
+    },
+    {
+      "path": "apps/web/src/components/tab-shell/walkthrough-mount.test.tsx",
+      "sha256": "24b66c615aa3d60ecd34c9bf16e84162a1da5426f85dfb4f801afea329010c65"
+    },
+    {
+      "path": "apps/web/src/components/tab-shell/walkthrough-bootstrap-preview.ts",
+      "sha256": "f750e5355305c465adf45d8c4a0a8ea8be57558e8b38f7996322ba24a65c00cc"
+    }
+  ],
+  "verification": {
+    "baseline": {
+      "exitCode": 0,
+      "testFilesPassed": 1,
+      "testsPassed": 5,
+      "vitestVersion": "4.1.10",
+      "durationSeconds": 5.63,
+      "cpu": 0,
+      "workers": 1,
+      "heapFlag": "not set in initial baseline; no heap-limit attestation"
+    },
+    "changed": {
+      "exitCode": 0,
+      "testFilesPassed": 1,
+      "testsPassed": 5,
+      "durationSeconds": 4.84,
+      "cpu": 0,
+      "workers": 1,
+      "nodeOptions": "--max-old-space-size=512",
+      "outerTimeoutSeconds": 180,
+      "command": "NODE_OPTIONS=--max-old-space-size=512 taskset -c 0 timeout 180s /tmp/walkthu-mvp-delivery-20261020/node_modules/.bin/vitest run --config vitest.config.ts --project unit --maxWorkers 1 --no-file-parallelism src/components/tab-shell/walkthrough-mount.test.tsx"
+    },
+    "totalRSSPeak": "not sampled; heap limit is not total RSS",
+    "fullVerification": "not run in this lane; original full-b failure retained"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "walkthu-explicit-serial-app-release/v1",
+  "sourceHead": "55a64cdba108a82329210678fcf68b2b99fdc31a",
+  "knownOwnedEpochs": [
+    {
+      "pid": 9272,
+      "start": "1532878",
+      "epochAbsent": true
+    },
+    {
+      "pid": 9833,
+      "start": "1543107",
+      "epochAbsent": true
+    },
+    {
+      "pid": 12507,
+      "start": "1591928",
+      "epochAbsent": true
+    },
+    {
+      "pid": 12550,
+      "start": "1604491",
+      "epochAbsent": true
+    }
+  ],
+  "allOwnedEpochsAbsent": true,
+  "knownEpochOrigin": "Actual /proc group9272 scan during full-b; NOT identities from later focused rerun",
+  "laterFocusedWholeExit": 0,
+  "currentAppWorkingDirectoryProcesses": [],
+  "receipts": [
+    {
+      "path": "/tmp/walkthu-mvp-delivery-20261020/docs/research/indoor-final-integration/mvp-cloud-20261020-full-b.json",
+      "sha256": "8e941e46dc51487b38062025c4e11f63aed2d0fd59056f62a933eb3fc27e61b1"
+    },
+    {
+      "path": "/tmp/walkthu-mvp-evidence-20261020/original-deadlines-d/receipt.json",
+      "sha256": "4f6a3975d02c31c1b3fe482b7db0366f25645948d498f21527c49a8fb66d902f"
+    }
+  ],
+  "limits": "Focused original-deadline rerun did not log its process epochs; no identities invented. Known earlier full-b epochs plus completed later rerun and present app-cwd scan support serial handoff."
+}

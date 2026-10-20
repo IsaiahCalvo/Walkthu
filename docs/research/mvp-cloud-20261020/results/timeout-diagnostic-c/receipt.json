@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "npm",
+    "run",
+    "test",
+    "-w",
+    "@walkthrough/web",
+    "--",
+    "src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+    "src/components/upload/home-tab-content.settings.test.tsx",
+    "src/lib/walkthrough-authorization-postgres.test.ts",
+    "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "src/lib/audio-rollout-postgres.test.ts",
+    "src/lib/annotation-mutation-postgres.test.ts",
+    "--testNamePattern",
+    "exits on another tool|mounts the template editor only|consolidates public RLS|allows only the nested GoTrue|refuses completed deletion tombstones|rejects invalid create/restore targets atomically \\(case 4\\)",
+    "--testTimeout=90000",
+    "--hookTimeout=90000",
+    "--reporter=verbose",
+    "--reporter=json",
+    "--outputFile=/tmp/walkthu-mvp-evidence-20261020/timeout-diagnostic-c/vitest.json"
+  ],
+  "actualExit": 0,
+  "elapsedSeconds": 43.907028559002356,
+  "timedOut": false,
+  "sourceHead": "57756b786920e994db631be9275c4e2a7574f93f",
+  "workers": 1,
+  "diagnosticOnly": true,
+  "logSha256": "1638489d7ff9ecc168b2792d0a19681af7fa8bac847b66249ecb3704e083ee9f"
+}

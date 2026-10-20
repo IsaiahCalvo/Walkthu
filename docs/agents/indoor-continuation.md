@@ -13,93 +13,95 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-20 17:13 UTC
+## Current execution checkpoint — 2026-10-20 17:39 UTC
 
-Goal ACTIVE/UNFINISHED. Actual viewer page linking is delivered/browser-tested;
-reliable automatic walking tracking is NOT delivered. Do not call solver/unit
-endurance a usable tracker. Latest actual H10-b still has zero current eligible
-replies inside all four fix windows, no three-fix registration/future projection.
+Goal ACTIVE/UNFINISHED. Actual viewer page linking is implemented/browser-tested.
+Reliable automatic walking tracking is NOT delivered. H10-b still has zero
+current eligible replies in all4real fix windows; no3fix registration/projection.
+No solver/unit/endurance evidence may become a walking-accuracy claim.
 
-The unchanged default production build PASSES on d7409a4974395d8e522712c7c0c81e1b9b54a97a
-(normal ordinary project/.next; no bundler/config/npm-install/alias change).
-Core205.687519s/wrapper206.275467s/tool0, source pre/post held and cleanup complete.
-Receipt9d12370995d5288f67e61c33902f7def7ba2582aa9d925381d95f1aa3770682d.
-Build evidence is in docs/research/mvp-cloud-20261020/results/build-a.
+CURRENT SERIAL APP is /tmp/walkthu-mvp-delivery-20261020, FROZEN
+HEAD55a64cdba108a82329210678fcf68b2b99fdc31a, leased exclusively to
+viewer_ordinary_delivery for H10-C. Root edits only disjoint proof/docs in
+/tmp/walkthu-mvp-results-20261020. Runtime/kernel remains69b/processing50511148;
+two testfixtures differ (Link-entry preconditions and controlled preview/details
+ordering). No product runtime/SQL/test deadline changes.
 
-Full verify-a was operator-INTERRUPTED537.205s, NOT passed. Lint+691shared pass,
-but web0-test collection failures expose missing declared fake-indexeddb6.2.5.
-A direct-resolution audit also finds3mobile declarations absent from the older
-surviving installed graph. Source pre/post held and all owned descendants clean.
-All four copied installed scopes are preserved outside app. Fresh exact-lock
-npm ci --ignore-scripts --no-audit --no-fund PASSES107.110759s without changing
-package/lock bytes; lockSHA817a9d09a6ae3aeacaf3db7732e8628546f95b73441c343193ef25112d11ea20.
-Focused actual archive+hook+panel now pass31tests/3files42.647375s, no test edits.
-The earlier successful production build remains evidence on its recorded old
-installed graph, not final current-lock/full-gate qualification.
+Full-b unchanged verify:lint ACTUALLY FAILED1123.272833s/tool1. Lint passes with
+5warnings;691shared and2364web pass;7web fail/306files. One assertion wrongly
+assumes independent details request finished when preview DOM appeared. Six
+others explicitly report5s UI/30s PostgreSQL test/hook timeout, noSQL/assertfail.
+Source pre/post held, cleanupcomplete/noremainingprocess. Mobile/types/build/
+bundlechecks NOT reached. Receipt8e941e46dc51487b38062025c4e11f63aed2d0fd59056f62a933eb3fc27e61b1.
+See mvp-cloud-20261020/results/full-b-failed. Do not relabel this as passed.
 
-Full verify-b ACTUALLY RUNNING in /tmp/walkthu-mvp-delivery-20261020, FROZEN
-HEAD2bf2fc49. Session45468; Node22.23.3/two workers/CPU0,1,2,3/heap2GiB,3900souter.
-Fresh4CPUquota/16GiB runtime has no concurrent browser/build; all test assertions
-and individual timeouts unchanged. It uses current exact npm-ci graph and ordinary
-project/.next. No stage outcome inferred until real logs/wholeterminal.
-Do not mutate this checkout; root results use /tmp/walkthu-mvp-results-20261020.
-App/packages/scripts remain byte-identical to69b.
+Source owner fixes only preview test's invalid async ordering: explicitly defer
+details, show preview/prove registry absent, release details, wait SAME registry
+URL assertion. Product code unchanged;5/5focused tests pass4.84s. Original Link
+combined Draw→readonly→edit→asset replacement sequence now checks Link actually
+opened before each exit, no vacuousnullcheck. Existing exits/canvas/deadlines held.
+Serial90s DIAGNOSTIC6/6passes43.907s/93skipped, allmeasured durations underoriginal
+budgets. Further actual ORIGINAL-deadline rerun7/7passes54.461s/97skipped with
+NO timeout override. This is focusedvalidation, NOT finalfullpass. No budget or
+SQL repairs needed from those results. Final full rerun waits qualified runtime.
 
-H10 ordinary owner source/evidence951126b8 is integrated into root results.
-Attempt-a failed115.226s on a vanished live Turbopack cache .sst file; its whole
-scientific outcome UNKNOWN/no ledger. Narrow ENOENT handling for only owned .sst
-cache samples passes controls; no stopped/source guard is weakened.
-Attempt-b wholeFAILED229.144s: endpoint integration passes, continuous fails
-unchanged main timer gate1,287.1ms>=1,000ms; later outer resource guard fails with
-unrecorded numeric branch/peak. No limit cause is invented. Dependency posthash
-UNKNOWN. Production .next/next-env inode+bytes restored, route removed from app,
-all15namedprocess epochs absent and1968source/tool postpins held.
-See browser-gauge-ordinary-cloud/attempt-b-mixed-negative.json.
+Exact installed lock restored: all4old copied scopes preserved externally, fresh
+npmci --ignore-scripts --no-audit --no-fund PASS107.110759s/no source or lockedit.
+LockSHA817a9d09a6ae3aeacaf3db7732e8628546f95b73441c343193ef25112d11ea20 held.
+Full-a was interrupted537.205s when older installed graph lackedfake-indexeddb
+and3mobile declarations; retained. Older normal production build PASS205.687519s
+on its recorded oldgraph, not currentlock/finalgate qualification.
 
-Root ACTUALLY replays complete sealed endpoint184posts/172frames across5Workers
-into unchanged current runtime: all retained response fields exact, no missing
-responses/confirmation exclusions,28sourcepinsheld;4authored controls pass.
-Ledger5c0f8b18769eb68ffa3278f05b4f8804c027f534cafcd04284d1a8c9db139edd,
-trace9d08c3fabdb6856dbd8a19cebb87cdd43be46d3f4a2e1bf195a56e8546d8578b.
-Raw graphs/clocks/coordinates remain external. Source and safe aggregate are
-experiments/browser-ledger-causal-replay and mvp-cloud-20261020/results/endpoint-causal-a.
-This small direct replay avoids another camera run for the same captured inputs.
+H10-C prepares CURRENT65097-body/74-alias/1401637347B npm-ci inventory, not old
+64335-copy manifest. Current manifest /dev/shm/walkthu-h10-current-dependencies-20261020-c/dependencies.json
+SHA6ce29c2ff96fdc580bab9aaee4145dc695889127b3e1faa88b8bebfd5bf47393,
+33.202s actualreadonly qualification. New exactowned /dev/shm metadata/runtime
+paths save TMP floor while app.next stays ORDINARY; production preservation is
+same-TMP directoryrename. This is not an outputalias/bridge/config change.
+Fresh own6GiB engineering reservation, strictglobal15GiB+1GiBmargin unchanged;
+2GiBNext/128MiBexternal caps, fixed2cases/3sarms/motion/geometry unchanged.
+App release is original-deadlines-d/explicit-serial-release.json SHAde38740d...;
+4REAL earlierfull-b epochs verifiedabsent plus laterfocusedexit0 and current
+app-cwdscanempty. Focusedrerun did not logepochs; none invented.
 
-Endpoint:159/172zero observations,13observed all>=24; unknown reasons64repeated
-pixels+19receipt gaps. Four actual PnP outputs then one genuine RANSAC loss.
-Continuous PARTIAL355frame responses:213observed all>=24,142zero; moving fix-A/B/C
-160rotation-explains-motion replies. Its full ledger is absent; cannot replay or
-reconstruct exact anchor pairs. Neither detector attrition nor oldest-anchor
-monopolization is established as that run's cause. Existing replenishment and
-windowed landmark-birth candidates retain real negative replay; do not promote.
-Safe causal review/docs and precise next hypothesis are committed separately.
+Chunked input export is implemented9c4db762/integrated: seal/export BEFORE final
+healthassertions,64Ki-code-unit chunks, exact JSON/order/graph, exclusivepartial
+output and explicit incomplete/failure retention. Measuredinterval/allgates held.
+14controls+7syntax PASS11.006s/52.2MBobservedRSS; actualnewexport rerunpendingC.
+run.py future resource error text preserves scalar sample/caps; exact original
+branch predicates/limits AST-identical. Cannot repair/relabel oldfailedattempts.
 
-Viewer followup9c4db762 is IMPLEMENTED/integrated: full ledger seals and exports
-before final health/timer assertions; bounded64Ki-code-unit chunks, exclusive
-partial output, exact JSON/order/graphs, explicit incomplete/failed retention.
-The original measured interval and all responsiveness/numerical gates remain.
-14control groups+7syntax checks PASS11.006s/52.2MB observedRSS. No browser rerun
-has exercised this export yet. Owner idle; no agent presumed running.
-Root run.py error text also preserves exact scalar resource sample/caps if future
-publisher interruption loses sampled journal; all branch predicates AST-identical.
-No budget or numerical/resource gate was changed by that diagnostic amendment.
+H10-b wholeFAILED229.144s. EndpointintegrationPASS, continuous1287.1ms maintimer
+gap fails<1000ms; later resourceguard branch/peakunrecorded, deppostUNKNOWN.
+Production.next/next-env restored,15knownprocess epochs absent,1968source/tool
+postpinsheld. Endpointsealed184posts/172frames/5Workers DIRECT unchangedruntime
+replay matches all retained responses,28pinsheld,4controlsPASS; no confirmation/
+missingresponse exclusions. Endpoint159zeroobservations/13observed>=24; unknown
+64repeatedpixels+19receiptgaps. FourrealPnPoutputs thenRANSACsupportloss.
+ContinuousPARTIAL355frames/213observed>=24/142zero; movingfix-A/B/C160rotation
+rejections. Complete continuousledger absent: no feature/anchor reconstruction,
+no detectorattrition/oldestanchor-cause claim. Existingtopup/windowbirth negatives
+remain; don't promote theoretical changes before actualinputdiagnosis.
 
-Next: full verify-b whole terminal → fresh current installed-graph freeze → same fixed
-two-case actual viewer capture with fresh bounded plan → exact unchanged continuous
-Worker replay → only an observed eligible rejected-oldest-anchor mechanism
-justifies a prospective one-solve-per-read anchor candidate. No relaxed numerical
-gates/stale pose reuse/injected fixes. Main product remains unfinished.
+Needed B ledger/trace/continuouspartial now also survive privately/untracked in
+/workspace/scratch/indoor-private-audit-20261020-b, mode600,10269313B total, all
+opaqueSHAs checked; ephemeraloriginals retained. No rawdata/clocks/coordinates in
+Git/messages or networkuploads. After C, copy ONLY needed sealedinputs/trace to
+NEW similarprivateworkspace path withSHA and>=128MiBworkspace floor, thenreplay.
+Historical/tmp/shm from beforeOct20 arelost; no newinspection/rerun claim.
 
-Published PR106 currently c63ce8f4d79bbd0c944efbe2c2e10a2a03041c56, exact
-treec172725690db85353c1f167be846fe716b3faa0b/local659f6bd8; later safe replay/docs
-are local pending. External publication map authoritative; never force.
-Linear KAL-511 comment4860545d-1f30-4d71-8060-d95d2598eaf3 saves actual results.
-Fresh runtime lost historical /tmp,/dev/shm artifacts; committed history remains,
-not a new inspection/rerun claim. Surviving workspace originals/raw/cache retained.
-H10-b admitted later root CPU0<=768MiB sealed-data replay, so not exclusive whole.
-No new owner walk, paid route, mandatory AI/survey/walls, customer upload,
-credentials/Mac/manual install/restart, production merge or reminder. Stable
-phone0.5/QR/dedicated lab/inbox remain unchanged.
+Next: H10-C exactsource/setup/freeze→ACTUALsamecasecamera/Worker/viewer→whole
+cleanup/productionrestore→persist sealedcontinuousinputs privately→unchanged
+inputcausalreplay→observational anchor/support diagnosis→only justified runtime
+candidate→focusedqualification→final unchanged verify:lint (preferoneworker
+afterobservedcold/concurrency timeouts). One sole full rerun after final runtime;
+do not delay tracking work with repeated broad suite runs.
+
+LastpublishedPR106remote44ba40fb288a95872dec457a4c17e848d69c19e3/tree15979d4500a23932b1d88f8e91220a1a7ff906e9
+/local5d5a355a. Later safe failures/focusedfixture fixes arelocalpending. External
+connected-publication map authoritative; neverforce ormergeproduction.
+No newownerwalk, paidroute, mandatoryAI/survey/walls, customerupload, credentials/
+Mac/manualinstall/restart, QR/lab/inbox change orhourlyreminder. Phone0.5 preserved.
 
 ## Previous execution checkpoint — 2026-10-18 02:12 UTC
 

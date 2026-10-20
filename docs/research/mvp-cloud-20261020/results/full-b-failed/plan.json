@@ -1,0 +1,22 @@
+{
+  "schema": "walkthu-normal-cloud-full-check/v1",
+  "sourceHead": "2bf2fc4931a4ec99f29e06c553a35571a13a8909",
+  "command": [
+    "npm",
+    "run",
+    "verify:lint"
+  ],
+  "workers": 2,
+  "cpuAffinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "nodeVersion": "22.23.3",
+  "outerSeconds": 3900,
+  "supervisor": "scripts/check-application-gate.py",
+  "mode": "fresh exact unchanged lock npm ci scriptsdisabled; ordinary project and output; local CI database fixture",
+  "reasonForTwoWorkers": "Fresh4CPUquota/16GiB runtime; no concurrent browser/build; preserve all test assertions/individual timeouts",
+  "notPhysicalQualification": true
+}

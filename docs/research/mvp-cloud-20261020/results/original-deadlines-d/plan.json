@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "npm",
+    "run",
+    "test",
+    "-w",
+    "@walkthrough/web",
+    "--",
+    "src/components/viewer/walkthrough-viewer.smoke.test.tsx",
+    "src/components/upload/home-tab-content.settings.test.tsx",
+    "src/lib/walkthrough-authorization-postgres.test.ts",
+    "src/lib/auth-account-delete-cascade-postgres.test.ts",
+    "src/lib/audio-rollout-postgres.test.ts",
+    "src/lib/annotation-mutation-postgres.test.ts",
+    "src/components/tab-shell/walkthrough-mount.test.tsx",
+    "--testNamePattern",
+    "exits on another tool|mounts the template editor only|consolidates public RLS|allows only the nested GoTrue|refuses completed deletion tombstones|rejects invalid create/restore targets atomically \\(case 4\\)|shows the viewer-shaped shell before initial details resolve",
+    "--reporter=verbose",
+    "--reporter=json",
+    "--outputFile=/tmp/walkthu-mvp-evidence-20261020/original-deadlines-d/vitest.json"
+  ],
+  "purpose": "All7observed failures against original5s/30s deadlines after preview-fixture ordering repair; no test/hook timeout override",
+  "workers": 1,
+  "cpuAffinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "outerSeconds": 240
+}

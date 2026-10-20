@@ -50,3 +50,39 @@ holds before/after; no package/lock source edit or package install script occurs
 No old/unique/raw/source/cache/build output is removed. Exact receipts/log are in
 results/locked-dependencies-b. Focused archive/panel checks precede another full
 unchanged verify:lint on this restored graph; no final pass is inferred yet.
+
+## Full-b actual terminal
+
+Unchanged verify:lint on the exact installed lock graph finishes1123.272833s,
+exit1/FAILED. Source pre/post holds, all cleanup phases pass and no owned process
+remains. Lint passes with5warnings;691shared tests pass. Web2364pass/7fail across
+306files, with299passingfiles. One real assertion is registry preview URL absent
+after preview DOM appears. Six other reports explicitly name timeout: two UI5s
+and four PostgreSQL test/hook30s. No SQL/assertion failure is reported in those
+six. Mobile, bundle tests, types, build and final bundle audit are NOT reached.
+ReceiptSHA8e941e46dc51487b38062025c4e11f63aed2d0fd59056f62a933eb3fc27e61b1;
+log16c44393bfbb1fe0a415f7f4ea722e49011f2db3685ffdbf2726722863c0d306.
+
+Root is separately rerunning exactly the six deadline cases serially with90s
+diagnostic allowances and original assertions/SQL. This does not reclassify the
+failed full attempt or establish the original deadlines. A disjoint source owner
+is controlling preview/details resolution order in the failing fixture, keeping
+product behavior intact. Three smoke Link-entry preconditions are added to avoid
+vacuous exits; the original combined lifecycle sequence/timeouts remain. No
+functional repair, deadline repair or final app pass is claimed before results.
+After focused diagnosis, advance actual continuous input capture and causal
+tracking work; save the final full rerun for the qualified integrated runtime.
+
+The separate90s diagnostic passes all6selected cases43.907s,93skipped. All
+reported durations are below their original5s/30s bounds. A further actual run
+WITH ORIGINAL deadlines (no test/hook override), including the repaired preview
+fixture and three Link-entry preconditions, passes all7selected cases54.461s,
+97skipped. No timeout or SQL changes are necessary from this evidence. This is
+a focused pass, not a replacement for failed full-b or a final combined gate.
+
+Three useful authored raw artifacts from H10-b are now copied, checksummed and
+mode600 in a new private untracked workspace audit directory, with ephemeral
+originals retained. Only9.9MB and hashes/counts are involved; no customer/phone
+trace or network/Git upload. This preserves needed causal inputs across a cloud
+TMP reset without publishing raw clocks/geometry. Safe copy receipt is in
+results/endpoint-causal-a/durable-input-copy.json.
