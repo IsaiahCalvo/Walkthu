@@ -1,0 +1,51 @@
+{
+  "schema": "walkthu-authored-worker-causal-replay/v1",
+  "compared": 352,
+  "workers": 5,
+  "capturedPosts": 354,
+  "excludedAfterConfirmation": 0,
+  "unmatchedTerminalPosts": 2,
+  "excludedAfterMissingResponse": 0,
+  "opCounts": {
+    "init": 5,
+    "level": 6,
+    "frame": 340,
+    "reset-registration": 1
+  },
+  "reasons": {
+    "waiting-for-browser-feature-read": 5,
+    "browser-physical-level-command": 6,
+    "waiting-for-current-features": 123,
+    "waiting-for-common-chronological-anchor": 8,
+    "rotation-explains-motion": 187,
+    "homography-dominant": 12,
+    "owned-seed-awaiting-new-current-PnP": 2,
+    "conditional-streaming-camera-map": 4,
+    "pnp-insufficient-ransac-support": 1,
+    "browser-current-measurement-unavailable": 2,
+    "pnp-insufficient-map-matches": 1,
+    "browser-registration-reset": 1
+  },
+  "phases": {
+    "no-current-tracking": 14,
+    "waiting": 330,
+    "provisional-seed": 2,
+    "tracking": 4,
+    "lost": 2
+  },
+  "exactRecordedResponseProjection": true,
+  "confirmationClockParity": false,
+  "numericalInputs": "complete original captured argument graph; no pixel or pose injection",
+  "evidenceLimits": [
+    "Authored Canvas input only; no phone or physical accuracy qualification.",
+    "Each Worker stops before its first confirmation or missing response.",
+    "Exact comparison covers fields actually retained by H10, not omitted Worker fields.",
+    "Execution timing and browser confirmation age are outside this replay."
+  ],
+  "ledgerSha256": "a030224dd962bd193a48a1541ff770f67274f0d483fcc2e0589ff00778462db7",
+  "traceSha256": "7bf1d58c47138eca9c8afcbddde4905718618d79e4e54c0080e08992d8e8bb4d",
+  "processingIdentity": "5051114808a3fbd0559ce4bf86a03fce411a5f0079ccbcf7c104bcef0e4cc42b",
+  "sourcePins": 28,
+  "sourcePinsHeld": true,
+  "rawReplaySha256": "6fcef3b5b58c24b561508945b99e09f35422b6e3d8937871ce8d9a0e6fb2ef1a"
+}

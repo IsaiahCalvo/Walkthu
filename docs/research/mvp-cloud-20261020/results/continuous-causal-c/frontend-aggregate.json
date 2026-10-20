@@ -1,0 +1,99 @@
+{
+  "schema": "walkthu-authored-frontend-aggregate/v1",
+  "traceSha256": "7bf1d58c47138eca9c8afcbddde4905718618d79e4e54c0080e08992d8e8bb4d",
+  "responses": 340,
+  "frontendState": {
+    "unknown": 68,
+    "seeded": 57,
+    "observed": 215
+  },
+  "frontendReason": {
+    "source-unknown": 68,
+    "source-seeded": 57,
+    "current-pixel-observations-only": 215
+  },
+  "frontendInputReason": {
+    "repeated-pixels-capture-freshness-unknown": 47,
+    "features-reseeded": 57,
+    "pixel-correspondences-only": 215,
+    "receipt-gap": 21
+  },
+  "observationBins": {
+    "0": 125,
+    "24-80": 215
+  },
+  "phaseReasons": {
+    "initial": {
+      "waiting-for-current-features": 1
+    },
+    "baseline": {
+      "waiting-for-current-features": 1,
+      "waiting-for-common-chronological-anchor": 1,
+      "rotation-explains-motion": 3,
+      "homography-dominant": 1,
+      "owned-seed-awaiting-new-current-PnP": 1,
+      "conditional-streaming-camera-map": 3
+    },
+    "fix-A": {
+      "pnp-insufficient-ransac-support": 1,
+      "waiting-for-common-chronological-anchor": 1,
+      "rotation-explains-motion": 40,
+      "homography-dominant": 10,
+      "owned-seed-awaiting-new-current-PnP": 1,
+      "conditional-streaming-camera-map": 1,
+      "browser-current-measurement-unavailable": 2
+    },
+    "fix-B": {
+      "pnp-insufficient-map-matches": 1,
+      "waiting-for-common-chronological-anchor": 1,
+      "rotation-explains-motion": 58,
+      "homography-dominant": 1
+    },
+    "fix-C": {
+      "waiting-for-current-features": 4,
+      "waiting-for-common-chronological-anchor": 2,
+      "rotation-explains-motion": 42
+    },
+    "future": {
+      "rotation-explains-motion": 44,
+      "waiting-for-current-features": 6,
+      "waiting-for-common-chronological-anchor": 3
+    },
+    "continuous-path-finished": {
+      "waiting-for-current-features": 111
+    }
+  },
+  "currentFeaturesBelow24": 125,
+  "instrumentationDurationSummary": {
+    "cloneMs": {
+      "n": 354,
+      "sum": 476.9999999962747,
+      "max": 42.30000000074506
+    },
+    "encodeAndAccountMs": {
+      "n": 354,
+      "sum": 383.69999999552965,
+      "max": 137.40000000223517
+    },
+    "prePostMs": {
+      "n": 354,
+      "sum": 872.0999999940395,
+      "max": 139.10000000149012
+    },
+    "nativePostMs": {
+      "n": 354,
+      "sum": 92.89999996870756,
+      "max": 9.300000000745058
+    }
+  },
+  "authoredRenderDurationSummary": {
+    "samples": 610,
+    "maxMs": 1881.300000000745
+  },
+  "evidenceLimits": [
+    "Complete frame-response denominator within this captured trace; an interrupted trace is not a complete scenario.",
+    "Branch counts are direct upstream diagnostics, not physical cause, walking accuracy or valid-pose counts.",
+    "Reported instrumentation/render durations do not identify the cause of a main-thread stall.",
+    "No raw clocks, IDs, coordinates, images, poses or unrecorded messages are exported."
+  ]
+}

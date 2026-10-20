@@ -13,19 +13,20 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-20 17:39 UTC
+## Current execution checkpoint — 2026-10-20 17:54 UTC
 
 Goal ACTIVE/UNFINISHED. Actual viewer page linking is implemented/browser-tested.
 Reliable automatic walking tracking is NOT delivered. H10-b still has zero
 current eligible replies in all4real fix windows; no3fix registration/projection.
 No solver/unit/endurance evidence may become a walking-accuracy claim.
 
-CURRENT SERIAL APP is /tmp/walkthu-mvp-delivery-20261020, FROZEN
-HEAD55a64cdba108a82329210678fcf68b2b99fdc31a, leased exclusively to
-viewer_ordinary_delivery for H10-C. Root edits only disjoint proof/docs in
-/tmp/walkthu-mvp-results-20261020. Runtime/kernel remains69b/processing50511148;
-two testfixtures differ (Link-entry preconditions and controlled preview/details
-ordering). No product runtime/SQL/test deadline changes.
+Current app /tmp/walkthu-mvp-delivery-20261020 HEAD55a64cdba108a82329210678fcf68b2b99fdc31a is clean and RELEASED after H10-C. Ordinary production.next original inode and next-env restored; all18 observed epochs absent. Source/runtime/kernel remains69b/processing50511148, two testfixtures differ. Root results source is separate. PR106 safe checkpoint c4384c2e4b3326172229cb0185f8ca5071ceeee0/tree3636da10048ff1a6d82a4e30f0a68e6800f41f7f was independently verified draft/unmerged; exact local98ac2a57 mapping stored outside Git.
+
+H10-C whole FAILED291.432s, both unchanged responsiveness gates fail (endpoint1367.2ms, continuous1730.1ms); all4fixed3000ms arms still ZERO confirmable replies, no3fix registration/projection. Both ledgers are now COMPLETE/sealed; export occurs after frozen measurement snapshots, before assertions. All1369source/602tool/current65097dependency body+identity/74alias postguards PASS, OOM0/finalowned[]. No resource interruption. This fixes missing evidence, not tracking.
+
+The complete moving-input replay now ACTUALLY PASSES352/354captured posts,340frames/5Workers. Two unmatched terminal posts explicitly excluded; no confirmations. All retained response fields match unchanged runtime,28pinsheld. Reasons:187rotation,12homography,2provisionalseeds,4actualtracking,2lost. Evidence under mvp-cloud-20261020/results/continuous-causal-c. First replay launch raced the still-copying private input and failed ENOENT before runtime; retained external failed attempt, successful distinct c2 run follows. Original4rawfiles are SHAverified privately durable at /workspace/scratch/indoor-private-audit-20261020-c (20,514,021B), never Git.
+
+Next bounded task: observational exact-baseline shadow bootstrap (review agent, NEW experiments/browser-bootstrap-shadow only) to prove or reject oldest eligible anchor monopolization on these complete real inputs, CPU1/512MiB. Compare waiting reasons/state/counts, retain unknowns and stop each map at seed; no changed-policy prediction or claimed fix yet. Existing13positive/degeneracy/chronology/lineage/prefix cases are specified in viewer-smoke-review-20261020/bootstrap-anchor-selection.md. Only actual mechanism evidence justifies a candidate, then full end-to-end replay/negative controls. No further camera-harness expansion.
 
 Full-b unchanged verify:lint ACTUALLY FAILED1123.272833s/tool1. Lint passes with
 5warnings;691shared and2364web pass;7web fail/306files. One assertion wrongly
@@ -43,7 +44,7 @@ opened before each exit, no vacuousnullcheck. Existing exits/canvas/deadlines he
 Serial90s DIAGNOSTIC6/6passes43.907s/93skipped, allmeasured durations underoriginal
 budgets. Further actual ORIGINAL-deadline rerun7/7passes54.461s/97skipped with
 NO timeout override. This is focusedvalidation, NOT finalfullpass. No budget or
-SQL repairs needed from those results. Final full rerun waits qualified runtime.
+SQL repairs needed from those results. Final full rerun waits qualified runtime. Separately, unchanged npm run typecheck on clean55a now PASSES allshared/web/mobile stages230.616625s (whole232.074215s), original source trees held, cleanupcomplete; types-e safe receipt/log. This does not make the failed combined gate pass.
 
 Exact installed lock restored: all4old copied scopes preserved externally, fresh
 npmci --ignore-scripts --no-audit --no-fund PASS107.110759s/no source or lockedit.

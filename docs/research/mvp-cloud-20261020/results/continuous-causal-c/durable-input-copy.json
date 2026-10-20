@@ -1,0 +1,29 @@
+{
+  "schema": "walkthu-private-input-preservation/v1",
+  "copiedFiles": [
+    {
+      "name": "endpoint-held-control-actual-worker-inputs.json",
+      "bytes": 2982558,
+      "sha256": "31ed3d799dab4e6dd8e4182f8b79083bb16b308fb8cf70e36e84c8cbea2212ce"
+    },
+    {
+      "name": "endpoint-held-control-partial.json",
+      "bytes": 2753913,
+      "sha256": "2aeb9d8f5310732941c00a318d9fae41745dad89721d5eec0826c360233b5d32"
+    },
+    {
+      "name": "continuous-motion-real-viewer-actual-worker-inputs.json",
+      "bytes": 9796446,
+      "sha256": "a030224dd962bd193a48a1541ff770f67274f0d483fcc2e0589ff00778462db7"
+    },
+    {
+      "name": "continuous-motion-real-viewer-partial.json",
+      "bytes": 4981104,
+      "sha256": "7bf1d58c47138eca9c8afcbddde4905718618d79e4e54c0080e08992d8e8bb4d"
+    }
+  ],
+  "totalBytes": 20514021,
+  "rawKeptOutsideGit": true,
+  "originalsPreserved": true,
+  "workspaceFreeBytesAfter": 328220672
+}
