@@ -9,14 +9,9 @@ import type { NativeWorkerState, NativeWorkerSourceEvidence } from "../../../../
 import { IndoorCaptureSession, type IndoorCaptureDiagnostics } from "./IndoorCaptureSession";
 import type { IndoorCaptureProcessor, NativeCaptureFrame } from "./indoor-capture-controller";
 import { createCloudWorkerStatus, type CloudWorkerStatus } from "./cloud-worker-status";
+import { mapBasaltSessionEmission, type BasaltSessionDiagnostic } from "./basalt-session-event";
+export type { BasaltSessionDiagnostic } from "./basalt-session-event";
 
-export type BasaltSessionDiagnostic = Readonly<{
-  state: "waiting" | "conditional" | "lost"; reason: string;
-  raw: (BasaltConditionalCandidate & Readonly<{ source: "walkthu-basalt-viewer-source-v1"; sessionEpoch: string }>) | null;
-  projectionEvidence: Readonly<{ basis: "conditional-configured-basalt-gravity-model"; physicalUp: "unknown" }>;
-  sourceInput: NativeWorkerSourceEvidence | null;
-  nativeQualified: false; physicalAccuracy: null;
-}>;
 export type BasaltIndoorSessionProps = {
   ownerScope: string;
   onEvent(event: IndoorTrackingEvent, diagnostic: BasaltSessionDiagnostic): void;
@@ -60,18 +55,6 @@ function BasaltOwner(props: BasaltIndoorSessionProps) {
     </>}
   </View>;
 }
-function rawCandidate(c: BasaltConditionalCandidate): NonNullable<BasaltSessionDiagnostic["raw"]> {
-  return Object.freeze({ source: "walkthu-basalt-viewer-source-v1", sessionEpoch: c.clockEpoch,
-    xM: c.xM, yM: c.yM, upM: c.upM, quaternionWxyz: Object.freeze([...c.quaternionWxyz]),
-    qualification: c.qualification, qualificationBasis: c.qualificationBasis, coordinateBasis: c.coordinateBasis,
-    physicalUp: c.physicalUp, reportedErrorM: c.reportedErrorM, walkingHeading: c.walkingHeading, physicalFloor: c.physicalFloor,
-    nativeQualified: c.nativeQualified, geometricInlierVerification: c.geometricInlierVerification, visualObservability: c.visualObservability,
-    sameWorldRecoveryQualified: c.sameWorldRecoveryQualified, sourceClock: c.sourceClock, clockEpoch: c.clockEpoch,
-    frameEpoch: c.frameEpoch, worldEpoch: c.worldEpoch, profileId: c.profileId, profileRestartKey: c.profileRestartKey,
-    artifactSha256: c.artifactSha256, reactorHandle: c.reactorHandle, observerInstanceEpoch: c.observerInstanceEpoch,
-    targetNs: c.targetNs, consumedImuNs: c.consumedImuNs, emissionSteadyNs: c.emissionSteadyNs, receiptSteadyNs: c.receiptSteadyNs,
-    captureId: c.captureId, continuousLandmarks: c.continuousLandmarks, consecutiveSupportedEmissions: c.consecutiveSupportedEmissions });
-}
 function BasaltRun(props: BasaltIndoorSessionProps & { onRetire(): void }) {
   const latest = useRef(props);
   useLayoutEffect(() => { latest.current = props; }, [props]);
@@ -96,21 +79,8 @@ function BasaltRun(props: BasaltIndoorSessionProps & { onRetire(): void }) {
     if (!finite(receipt) || receipt < resources.receipt) { if (candidate) return false; receipt = resources.receipt; }
     resources.receipt = receipt;
     if (++resources.serial > Number.MAX_SAFE_INTEGER) throw Error("basalt-session-event-overflow");
-    const clock = { id: "basalt-js-receipt", epoch: resources.epoch, value: candidate ? receipt : null,
-      unit: "ms" as const, semantics: "receipt-only" as const, mappedSessionMs: null, mappingErrorMs: null };
-    const envelope = { eventId: `${resources.epoch}:${resources.serial}`, receivedSessionMs: receipt, clock };
-    const raw = candidate ? rawCandidate(candidate) : resources.lastRaw;
-    const diagnostic: BasaltSessionDiagnostic = Object.freeze({ state: candidate ? "conditional" : "lost", reason, raw,
-      projectionEvidence: Object.freeze({ basis: "conditional-configured-basalt-gravity-model", physicalUp: "unknown" }),
-      sourceInput: resources.sourceInput, nativeQualified: false, physicalAccuracy: null });
-    const event: IndoorTrackingEvent = raw ? { ...envelope, kind: "provider-pose", pose: {
-      providerId: "basalt-observer-conditional", frameId: "Basalt-configured-world-XY-Z", frameEpoch: raw.frameEpoch,
-      horizontalHandedness: candidate ? "right-handed-up" : "unknown", xM: candidate?.xM ?? 0, yM: candidate?.yM ?? 0,
-      upM: candidate?.upM ?? null, reportedErrorM: null, tracking: candidate ? "tracking" : "lost",
-      qualification: candidate ? "conditional" : "unknown", qualificationEvidenceId: candidate ? "explicit-unmeasured-Basalt-camera-and-gravity-model" : null,
-      nativeBuildId: null, providerVersion: candidate ? "Basalt-observed-reactor:" + candidate.artifactSha256 : null,
-      correlationGroups: ["Basalt-camera-IMU-shared-estimator"], physicalFloorId: null,
-    } } : { ...envelope, kind: "signal-status", signal: "vio", status: "unknown", reason };
+    const { event, diagnostic, raw } = mapBasaltSessionEmission({ candidate, lastRaw: resources.lastRaw,
+      sourceInput: resources.sourceInput, epoch: resources.epoch, eventId: `${resources.epoch}:${resources.serial}`, receipt, reason });
     if (candidate) resources.lastRaw = raw;
     latest.current.onEvent(event, diagnostic);
     return true;

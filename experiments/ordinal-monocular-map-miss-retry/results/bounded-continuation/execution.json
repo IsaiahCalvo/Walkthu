@@ -1,0 +1,23 @@
+{
+  "exitCode": 0,
+  "wallSeconds": 10.831210440999712,
+  "maximumChildRSSKiB": 194404,
+  "cpu": 1,
+  "nodeHeapMiB": 512,
+  "outerTimeoutSeconds": 150,
+  "nodeTimeoutSeconds": 120,
+  "arguments": [
+    "taskset",
+    "-c",
+    "1",
+    "timeout",
+    "120",
+    "node",
+    "--max-old-space-size=512",
+    "experiments/ordinal-monocular-map-miss-retry/continuation.mjs",
+    "--plan",
+    "/tmp/walkthu-map-miss-retry-20261020-c/continuation-final-plan.json",
+    "--plan-sha256",
+    "6c203a15a6f12d74cd74c05bd62fce28726c393982d56b6bae3c9d7c819ddf82"
+  ]
+}

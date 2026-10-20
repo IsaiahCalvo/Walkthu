@@ -1,0 +1,7 @@
+# Refine a candidate before the final support decision
+
+Free primary-source review: OpenCV4.12.0 [solvepnp.cpp](https://github.com/opencv/opencv/blob/4.12.0/modules/calib3d/src/solvepnp.cpp#L305), downloaded2026-10-20, SHA256437793c9b49825d60016b8b00e5d474d4f04f14ca5089de22b6ef695fad6a007. Lines305–345 run RANSAC, require its success, compress the consensus, then run solvePnP. Iterative refinement uses the RANSAC model as its initial guess. This function has no explicit0.7 initializer-ratio gate. Its RANSAC internals/policy are not claimed equivalent to Walkthu's, and no OpenCV code or SDK is added by this investigation.
+
+On the unchanged captured map, the first failed PnP has51initialinliers/76matches. Following attempts have71,39,31,29initialinliers. Only71reaches refinement and produces76finalinliers. All others are rejected before refinement; their final support is unknown, not assumed sufficient.
+
+The single prospective solver experiment admits an initializer with at least24inliers to the existing refiner before deciding final support. RANSAC128, winning-model initialization, convergence and the final full-cohort minimum24/ratio0.7/reprojection2px/spread/finite/gauge/rotation checks remain unchanged. Initializer admission changes explicitly; final acceptance does not. A well-fit small subset must still be rejected when the full cohort fails. No solver promotion or sustained tracking claim follows before the fixed replay and negative controls complete.

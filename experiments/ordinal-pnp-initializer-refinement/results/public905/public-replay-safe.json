@@ -1,0 +1,258 @@
+{
+  "protocol": "walkthu-ordinal-fixed-map-six-point-pnp/v3-ransac-initialized-refinement",
+  "numericalChanges": true,
+  "transactions": 905,
+  "cases": [
+    {
+      "case": "nominal",
+      "transactions": 601,
+      "poses": 1,
+      "longestPoseRun": 1,
+      "prefixEqual": 0,
+      "phases": {
+        "waiting": 596,
+        "provisional-seed": 2,
+        "lost": 2,
+        "tracking": 1
+      },
+      "reasons": {
+        "waiting-for-current-features": 194,
+        "waiting-for-common-chronological-anchor": 25,
+        "rotation-explains-motion": 127,
+        "homography-dominant": 55,
+        "insufficient-image-spread": 169,
+        "essential-support-insufficient": 19,
+        "rotation-disagreement": 2,
+        "owned-seed-awaiting-new-current-PnP": 2,
+        "map-lost-next-read-starts-unregistered-map": 2,
+        "conditional-streaming-camera-map": 1,
+        "cheirality-or-pose-ambiguity": 5
+      },
+      "segments": {
+        "0": {
+          "transactions": 200,
+          "poses": 0,
+          "reasonCounts": {
+            "waiting-for-current-features": 7,
+            "waiting-for-common-chronological-anchor": 4,
+            "rotation-explains-motion": 116,
+            "homography-dominant": 22,
+            "insufficient-image-spread": 45,
+            "essential-support-insufficient": 3,
+            "rotation-disagreement": 1,
+            "owned-seed-awaiting-new-current-PnP": 1,
+            "map-lost-next-read-starts-unregistered-map": 1
+          }
+        },
+        "1": {
+          "transactions": 17,
+          "poses": 1,
+          "reasonCounts": {
+            "waiting-for-current-features": 1,
+            "waiting-for-common-chronological-anchor": 1,
+            "homography-dominant": 4,
+            "essential-support-insufficient": 8,
+            "owned-seed-awaiting-new-current-PnP": 1,
+            "conditional-streaming-camera-map": 1,
+            "map-lost-next-read-starts-unregistered-map": 1
+          }
+        },
+        "2": {
+          "transactions": 384,
+          "poses": 0,
+          "reasonCounts": {
+            "waiting-for-current-features": 186,
+            "waiting-for-common-chronological-anchor": 20,
+            "insufficient-image-spread": 124,
+            "cheirality-or-pose-ambiguity": 5,
+            "homography-dominant": 29,
+            "essential-support-insufficient": 8,
+            "rotation-explains-motion": 11,
+            "rotation-disagreement": 1
+          }
+        }
+      },
+      "losses": [
+        {
+          "readIndex": 199,
+          "generation": 0,
+          "reason": "pnp-insufficient-map-matches",
+          "mappedMatches": 0,
+          "initialInliers": null,
+          "finalInliers": null,
+          "refinementConverged": null,
+          "refinementIterations": null
+        },
+        {
+          "readIndex": 216,
+          "generation": 1,
+          "reason": "pnp-insufficient-map-matches",
+          "mappedMatches": 0,
+          "initialInliers": null,
+          "finalInliers": null,
+          "refinementConverged": null,
+          "refinementIterations": null
+        }
+      ],
+      "normalizedOutputSha256": "6d541443c1804bb593ea91cade40e19483d80161f9c619b952e1ac8d66e70041",
+      "journalSha256": "d05a707210c9e692593b4539492cbfcb2746fc887befa5c9a7032b26a8834ec6"
+    },
+    {
+      "case": "prefix",
+      "transactions": 301,
+      "poses": 1,
+      "longestPoseRun": 1,
+      "prefixEqual": 301,
+      "phases": {
+        "waiting": 296,
+        "provisional-seed": 2,
+        "lost": 2,
+        "tracking": 1
+      },
+      "reasons": {
+        "waiting-for-current-features": 13,
+        "waiting-for-common-chronological-anchor": 8,
+        "rotation-explains-motion": 117,
+        "homography-dominant": 37,
+        "insufficient-image-spread": 106,
+        "essential-support-insufficient": 12,
+        "rotation-disagreement": 2,
+        "owned-seed-awaiting-new-current-PnP": 2,
+        "map-lost-next-read-starts-unregistered-map": 2,
+        "conditional-streaming-camera-map": 1,
+        "cheirality-or-pose-ambiguity": 1
+      },
+      "segments": {
+        "0": {
+          "transactions": 200,
+          "poses": 0,
+          "reasonCounts": {
+            "waiting-for-current-features": 7,
+            "waiting-for-common-chronological-anchor": 4,
+            "rotation-explains-motion": 116,
+            "homography-dominant": 22,
+            "insufficient-image-spread": 45,
+            "essential-support-insufficient": 3,
+            "rotation-disagreement": 1,
+            "owned-seed-awaiting-new-current-PnP": 1,
+            "map-lost-next-read-starts-unregistered-map": 1
+          }
+        },
+        "1": {
+          "transactions": 17,
+          "poses": 1,
+          "reasonCounts": {
+            "waiting-for-current-features": 1,
+            "waiting-for-common-chronological-anchor": 1,
+            "homography-dominant": 4,
+            "essential-support-insufficient": 8,
+            "owned-seed-awaiting-new-current-PnP": 1,
+            "conditional-streaming-camera-map": 1,
+            "map-lost-next-read-starts-unregistered-map": 1
+          }
+        },
+        "2": {
+          "transactions": 84,
+          "poses": 0,
+          "reasonCounts": {
+            "waiting-for-current-features": 5,
+            "waiting-for-common-chronological-anchor": 3,
+            "insufficient-image-spread": 61,
+            "cheirality-or-pose-ambiguity": 1,
+            "homography-dominant": 11,
+            "essential-support-insufficient": 1,
+            "rotation-explains-motion": 1,
+            "rotation-disagreement": 1
+          }
+        }
+      },
+      "losses": [
+        {
+          "readIndex": 199,
+          "generation": 0,
+          "reason": "pnp-insufficient-map-matches",
+          "mappedMatches": 0,
+          "initialInliers": null,
+          "finalInliers": null,
+          "refinementConverged": null,
+          "refinementIterations": null
+        },
+        {
+          "readIndex": 216,
+          "generation": 1,
+          "reason": "pnp-insufficient-map-matches",
+          "mappedMatches": 0,
+          "initialInliers": null,
+          "finalInliers": null,
+          "refinementConverged": null,
+          "refinementIterations": null
+        }
+      ],
+      "normalizedOutputSha256": "628300e4d6a15ab2e5544acb32aa0b8c19c5dd528b704998a8976c48a6598f97",
+      "journalSha256": "b61128ef1e675b8ad5044f7dca3848198bc20642c729ceea00ab8ae4847fcc16"
+    },
+    {
+      "case": "empty",
+      "transactions": 1,
+      "poses": 0,
+      "longestPoseRun": 0,
+      "prefixEqual": 0,
+      "phases": {
+        "waiting": 1
+      },
+      "reasons": {
+        "waiting-for-current-features": 1
+      },
+      "segments": {
+        "0": {
+          "transactions": 1,
+          "poses": 0,
+          "reasonCounts": {
+            "waiting-for-current-features": 1
+          }
+        }
+      },
+      "losses": [],
+      "normalizedOutputSha256": "206aec5198d510ff1ee6f416d36fddcb60ab0cac72cb2dc0390055d7e00ea80a",
+      "journalSha256": "74d3f65cd4efc41e289697d915b185472b93e1361e1c7ba452e68917b38ae811"
+    },
+    {
+      "case": "frozen",
+      "transactions": 2,
+      "poses": 0,
+      "longestPoseRun": 0,
+      "prefixEqual": 0,
+      "phases": {
+        "waiting": 2
+      },
+      "reasons": {
+        "waiting-for-current-features": 2
+      },
+      "segments": {
+        "0": {
+          "transactions": 2,
+          "poses": 0,
+          "reasonCounts": {
+            "waiting-for-current-features": 2
+          }
+        }
+      },
+      "losses": [],
+      "normalizedOutputSha256": "75da35d790445ace992d9690ae42272dd8c35df57f8caecb8a4bcff67de8c805",
+      "journalSha256": "79d527872da14c4fac0d411f57af73578bf4c90d4b582af617c1d1220f2271d3"
+    }
+  ],
+  "sourceAndInputPinsHeldBeforeAndAfter": true,
+  "frozenPlanSha256": "15ff17ba3d164cd7f29d292f7332805e10f03c0f2ee67e50eb5e841b72020d04",
+  "allAcceptedFinalGatesChecked": true,
+  "initializerAdmissionChanged": true,
+  "finalAcceptanceUnchanged": true,
+  "allOriginalInputsExact": true,
+  "freshCausalPrefix": 301,
+  "truthRead": false,
+  "imagesRead": false,
+  "inputsKnownDevelopment": true,
+  "phoneAccuracyQualified": false,
+  "metricPositionQualified": false,
+  "providerAuthority": false
+}

@@ -1,0 +1,21 @@
+{
+  "exitCode": 0,
+  "wallSeconds": 13.347273090999806,
+  "maximumChildRSSKiB": 142864,
+  "cpu": 1,
+  "nodeHeapMiB": 512,
+  "wholeSecondsLimit": 300,
+  "arguments": [
+    "taskset",
+    "-c",
+    "1",
+    "timeout",
+    "50",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=512",
+    "--test",
+    "/tmp/walkthu-pnp-initializer-public905-20261020-c/closure/experiments/ordinal-monocular-tracking-v2/tracking.test.mjs",
+    "/tmp/walkthu-pnp-initializer-public905-20261020-c/closure/experiments/ordinal-monocular-tracking-v2/refinement.test.mjs",
+    "experiments/ordinal-pnp-initializer-refinement/source-and-subset.test.mjs"
+  ]
+}

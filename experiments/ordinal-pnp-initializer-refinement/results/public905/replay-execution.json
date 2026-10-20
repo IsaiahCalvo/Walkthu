@@ -1,0 +1,18 @@
+{
+  "exitCode": 0,
+  "wallSeconds": 34.016532623001694,
+  "maximumChildRSSKiB": 280004,
+  "cpu": 1,
+  "nodeHeapMiB": 512,
+  "wholeSecondsLimit": 300,
+  "arguments": [
+    "taskset",
+    "-c",
+    "1",
+    "timeout",
+    "220",
+    "/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node",
+    "--max-old-space-size=512",
+    "experiments/ordinal-pnp-initializer-refinement/public-replay.mjs"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "walkthu-fixed-first-map-continuation-prescription/v1",
+  "maximumSubsequentFrames": 30,
+  "maximumReceiptAgeFromFirstLossMs": 2000,
+  "stopAtFirstTerminal": true,
+  "frameDenominator": "all subsequent matched same-Worker/source FRAME responses; no observation-state filtering",
+  "absence": "independent original ingress admits every frame; unknown/seeded has no numerical call/current output; next observed uses original skipped ordinal count",
+  "policy": "existing retry tracker unchanged; no new maps or recovery ranking",
+  "authority": "counterfactual numerical request domain; no browser parity after divergence"
+}

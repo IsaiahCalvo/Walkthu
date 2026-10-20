@@ -1,0 +1,20 @@
+{
+  "exitCode": 0,
+  "wallSeconds": 5.194192250000924,
+  "maximumChildRSSKiB": 56032,
+  "cpu": 1,
+  "nodeHeapMiB": 512,
+  "outerTimeoutSeconds": 150,
+  "nodeTimeoutSeconds": 120,
+  "arguments": [
+    "taskset",
+    "-c",
+    "1",
+    "timeout",
+    "120",
+    "node",
+    "--max-old-space-size=512",
+    "--test",
+    "experiments/ordinal-monocular-map-miss-retry/retry.test.mjs"
+  ]
+}

@@ -1,0 +1,60 @@
+[
+  {
+    "candidate": "experiments/ordinal-pnp-initializer-refinement/pnp.mjs",
+    "original": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs",
+    "originalSha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d",
+    "replacements": [
+      [
+        "from '../ordinal-monocular-vo/contract.mjs'",
+        "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs'"
+      ],
+      [
+        "from './covariance-rank.mjs'",
+        "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/covariance-rank.mjs'"
+      ],
+      [
+        "from './linalg12.mjs'",
+        "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs'"
+      ],
+      [
+        "if(!best || best.indices.length<PNP_POLICY.minInliers || best.indices.length/pairs.length<PNP_POLICY.minInlierRatio)",
+        "if(!best || best.indices.length<PNP_POLICY.minInliers)"
+      ]
+    ]
+  },
+  {
+    "candidate": "experiments/ordinal-pnp-initializer-refinement/tracker.mjs",
+    "original": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
+    "originalSha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd",
+    "replacements": [
+      [
+        "from '../ordinal-monocular-streaming-bootstrap/resource-policy.mjs'",
+        "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/resource-policy.mjs'"
+      ],
+      [
+        "from '../ordinal-monocular-streaming-bootstrap/frame-owner.mjs'",
+        "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs'"
+      ],
+      [
+        "from '../ordinal-monocular-streaming-bootstrap/bootstrap.mjs'",
+        "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs'"
+      ],
+      [
+        "from '../ordinal-monocular-tracking-v2/pnp.mjs'",
+        "from './pnp.mjs'"
+      ],
+      [
+        "from '../ordinal-monocular-tracking-v2/linalg12.mjs'",
+        "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs'"
+      ],
+      [
+        "from '../ordinal-monocular-map-recovery/owner.mjs'",
+        "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-recovery/owner.mjs'"
+      ],
+      [
+        "from '../ordinal-monocular-map-third-view/third-view.mjs'",
+        "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs'"
+      ]
+    ]
+  }
+]

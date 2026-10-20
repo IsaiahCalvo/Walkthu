@@ -1,0 +1,46 @@
+{
+  "sourceCommitAtEvidencePublication": "5382c7befda79ebd2f3094f30030c56edd91c9ad",
+  "sourceBlobs": {
+    "experiments/ordinal-monocular-tracking-v2/pnp.mjs": "b0cded863d4f0b10de0093c19d2e9a75d13230c7",
+    "experiments/ordinal-monocular-tracking-v2/refinement.test.mjs": "6498b54de68f456f4cb0aa9da5c41d02fe012821"
+  },
+  "a": {
+    "exitCode": 1,
+    "passed": 52,
+    "failed": 1,
+    "reason": "version assertion still expected v3 after explicit v4 protocol update",
+    "tapDurationMs": 18058.968107
+  },
+  "b": {
+    "exitCode": 0,
+    "passed": 53,
+    "failed": 0,
+    "tapDurationMs": 29757.021568
+  },
+  "argv": [
+    "node",
+    "--max-old-space-size=512",
+    "--test",
+    "--test-concurrency=1",
+    "experiments/ordinal-monocular-tracking-v2/tracking.test.mjs",
+    "experiments/ordinal-monocular-tracking-v2/refinement.test.mjs",
+    "experiments/ordinal-monocular-streaming-tracking/tracker.test.mjs",
+    "experiments/ordinal-monocular-plan-session/session.test.mjs",
+    "experiments/ordinal-monocular-plan-session/miss-retry-session.test.mjs"
+  ],
+  "cpuAffinity": [
+    0,
+    2,
+    3
+  ],
+  "nodeVersion": "22.23.3",
+  "tapSha256": {
+    "a": "79c641ba7b4498f9520c4817add8560a12546496382aef442720cd5b53be7346",
+    "b": "dcef7be8f9c888545e4383180f2064c0fd33922c98a7cb02600e293da085f549"
+  },
+  "qualificationLimits": [
+    "Authored solver/owner/plan controls only.",
+    "Public905 regression and captured-camera-window results have their own frozen inputs/proofs.",
+    "Browser kernel/runtime have not yet selected these original source changes."
+  ]
+}

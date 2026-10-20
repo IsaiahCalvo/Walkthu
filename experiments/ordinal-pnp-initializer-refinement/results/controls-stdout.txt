@@ -1,0 +1,56 @@
+✔ RANSAC-initialized method is explicitly versioned (2.801963ms)
+✔ full original cohort retains mismatches in its acceptance denominator (388.66416ms)
+✔ the private unchanged numerical refiner explicitly abstains on a distant finite initialization (114.454344ms)
+ℹ {"sourceSha256":"861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d","scope":"private-numerical-nonconvergence-not-public-branch-coverage","outcomes":[{"converged":false,"reason":"iteration-budget","iterations":12},{"converged":false,"reason":"iteration-budget","iterations":12},{"converged":false,"reason":"iteration-budget","iterations":12},{"converged":false,"reason":"iteration-budget","iterations":12}]}
+✔ later authored calls cannot change earlier solver decisions or caller memory (1343.565391ms)
+✔ actual retained SVD supports the new12-column design without native math (6.624436ms)
+✔ six-point DLT/full-cohort/refinement recovers actual analytic camera pose (486.358419ms)
+✔ twelve genuine mismatches are rejected while fixed-map pose is retained (88.771971ms)
+✔ planar fixed map is not mistaken for conditioned six-point DLT (5.406807ms)
+✔ collinear map and collapsed image support cannot authorize pose (2.519511ms)
+✔ unrelated finite correspondences cannot become fixed-map motion (171.485862ms)
+✔ behind-camera projection cannot pass by choosing an arbitrary projective sign (4.723648ms)
+✔ duplicate map IDs, nonfinite3D and out-of-raster points are explicit contract failures (3.237589ms)
+✔ identical past/current pairs have identical deterministic decisions (189.449979ms)
+✔ one internal seed is consumed before the THIRD actual owned frame produces pose (335.510564ms)
+✔ thirty-two chronological analytic frames retain correct current fixed-map geometry (3647.758404ms)
+✔ pure rotation is valid PnP with an existing genuine map, never bootstrap-only translation (252.226177ms)
+✔ the public constructor has no verified/arbitrary seed injection seam (1.046118ms)
+✔ seed/frame caller memory is owned before later mutations and awaits (216.630405ms)
+✔ unknown map IDs cause sticky loss and restored old IDs cannot reseed (180.302133ms)
+✔ missing geometry is an explicit lost current frame, never last-pose replay (158.495823ms)
+✔ foreign ownerEpoch permanently fails the whole lifetime (237.408961ms)
+✔ foreign modelKey permanently fails the whole lifetime (142.380108ms)
+✔ foreign imageFrameId permanently fails the whole lifetime (111.764455ms)
+✔ foreign processingImplementationSha256 permanently fails the whole lifetime (186.0733ms)
+✔ foreign pixelTransformId permanently fails the whole lifetime (130.17383ms)
+✔ read/request replay and retired feature resurrection cannot continue tracking (259.638758ms)
+✔ a lost ID cannot resurrect while other fixed-map support remains valid (299.728525ms)
+✔ a shorter source prefix and longer run have exactly the same prefix decisions (1138.840853ms)
+✔ close never reemits a held pose or claims engine/process disposal (217.203549ms)
+✔ every state keeps metre/up/heading/clock/native and steady-tracking authority unknown (308.988915ms)
+✔ empty prebootstrap attempts and repeated calls remain bounded without fabricated time (46.867079ms)
+✔ actual retained SVD supports the new12-column design without native math (10.083502ms)
+✔ six-point DLT/full-cohort/refinement recovers actual analytic camera pose (311.175428ms)
+✔ twelve genuine mismatches are rejected while fixed-map pose is retained (82.474458ms)
+✔ planar fixed map is not mistaken for conditioned six-point DLT (2.290418ms)
+✔ collinear map and collapsed image support cannot authorize pose (2.767653ms)
+✔ unrelated finite correspondences cannot become fixed-map motion (150.666755ms)
+✔ behind-camera projection cannot pass by choosing an arbitrary projective sign (1.819008ms)
+✔ duplicate map IDs, nonfinite3D and out-of-raster points are explicit contract failures (3.831625ms)
+✔ identical past/current pairs have identical deterministic decisions (185.076305ms)
+✔ RANSAC-initialized method is explicitly versioned (2.736596ms)
+✔ full original cohort retains mismatches in its acceptance denominator (396.200693ms)
+✔ the private unchanged numerical refiner explicitly abstains on a distant finite initialization (106.556459ms)
+ℹ {"sourceSha256":"1a22890da4de475725a17e7cdb779df18dd5322a40e2e3288638735df1666089","scope":"private-numerical-nonconvergence-not-public-branch-coverage","outcomes":[{"converged":false,"reason":"iteration-budget","iterations":12},{"converged":false,"reason":"iteration-budget","iterations":12},{"converged":false,"reason":"iteration-budget","iterations":12},{"converged":false,"reason":"iteration-budget","iterations":12}]}
+✔ later authored calls cannot change earlier solver decisions or caller memory (1680.21579ms)
+✔ exact inverse permits only declared import rewrites and initial ratio removal (6.799057ms)
+✔ a below-ratio initial subset cannot authorize when final original full cohort fails (274.666332ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15706.8728

@@ -1,0 +1,11 @@
+{
+  "variant": "remove-initial-best-inlier-ratio-only;retain24initial;legacy-hardloss",
+  "finalGates": "unchanged-full-original-cohort24and0.7;2px;LMconvergence;spread;finite;gauge;rotation",
+  "window": {
+    "maximumSubsequentFrames": 30,
+    "maximumReceiptAgeFromFirstLossMs": 2000,
+    "stopAtFirstTerminal": true
+  },
+  "prefix": "first original map,12 numerical inputs;exact baseline capture parity;candidate same geometry before original first loss input",
+  "inputs": "all matched sameWorker/source FRAME responses count;original ingress handles absence;no new maps"
+}

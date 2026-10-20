@@ -6,8 +6,8 @@ import {createHash} from 'node:crypto';
 import {solveFixedMapPnP,PNP_POLICY} from './pnp.mjs';
 import {CONFIG,geometryPairs,view} from './fixtures.mjs';
 
-test('RANSAC-initialized method is explicitly versioned',()=>{
-  assert.equal(PNP_POLICY.protocol,'walkthu-ordinal-fixed-map-six-point-pnp/v3-ransac-initialized-refinement');
+test('supported-initializer refinement is explicitly versioned',()=>{
+  assert.equal(PNP_POLICY.protocol,'walkthu-ordinal-fixed-map-six-point-pnp/v4-supported-initializer-refinement');
 });
 test('full original cohort retains mismatches in its acceptance denominator',()=>{
   const pairs=geometryPairs();
@@ -62,4 +62,18 @@ test('later authored calls cannot change earlier solver decisions or caller memo
   const result=run(1)[0],expected=view().currentFromAnchor;
   assert.equal(result.accepted,true,result.reason);
   assert.ok(Math.hypot(...result.currentFromAnchor.t.map((v,i)=>v-expected.t[i]))<.02);
+});
+
+test('a refined initializer cannot authorize a pose when the full original cohort fails',()=>{
+  const pairs=geometryPairs(),outliers=24;
+  const mixed=pairs.map((p,i)=>({...p,image:i<outliers?pairs[(i+5)%outliers].image:p.image}));
+  const result=solveFixedMapPnP(mixed,CONFIG.model,7);
+  assert.ok(result.checks.initialInliers>=24);
+  assert.ok(result.checks.initialInliers/pairs.length<PNP_POLICY.minInlierRatio);
+  assert.equal(result.checks.refinement.converged,true);
+  assert.equal(result.checks.allCohortScored,pairs.length);
+  assert.ok(result.checks.inliers>=24 && result.checks.inliers/pairs.length<PNP_POLICY.minInlierRatio);
+  assert.equal(result.accepted,false);
+  assert.equal(result.reason,'pnp-current-support');
+  assert.equal(result.currentFromAnchor,undefined);
 });

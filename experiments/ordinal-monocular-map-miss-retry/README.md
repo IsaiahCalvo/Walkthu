@@ -66,3 +66,27 @@ external execution plan and its SHA256 (`--plan`, `--plan-sha256`); the plan bin
 the finite source manifest and exact sealed input bodies and writes to a fresh
 external output. No installation, broad harness, global timeout change or tool/OS
 attestation is supplied by this experiment.
+
+## Separate bounded continuation
+
+The prescription was frozen at `878a12c1`: follow the same first map for at most 30 subsequent matched same-Worker/source FRAME responses, 2000 original receipt milliseconds after the first loss, or the first terminal candidate, whichever occurs first. Every matched frame counts. Independent original ingress ownership admits all states, including feature retirement on UNKNOWN/SEEDED; postseed absence withholds numerical delivery and current output. Captured ordinals, receipt values and geometry are unchanged, while numerical ownership remains explicitly hypothetical. The existing two-frame experiment and its result remain unchanged.
+
+The final source additionally recognizes the tracker's actual `retired` terminal phase (`575c0e54`); this does not change the observed lost outcome. Both fixed executions stop after four observed frames: one accepted PnP pose followed by three RANSAC failures, the last exhausting the two-input retry budget. Maximum consecutive accepted poses is one, with zero absence inputs. One frame falls in the 0–250 ms age bin and three in the >250–500 ms bin. No 30-frame or two-second limit is reached. Original default tracking remains terminal throughout.
+
+The original 12 numerical inputs reproduce captured phase/reason/counts and unchanged candidate geometry before the first loss (three successful PnP frames). The final execution passes all 54 source pins and both input hashes before and after; it exits zero in 10.831 seconds on CPU 1, Node heap 512 MiB, maximum child RSS 194404 KiB. The unchanged eight retry/geometry/authority controls pass in 5.194 seconds. Safe evidence is in `results/bounded-continuation/`; safe result SHA-256: `46adb956e706f65ae22652ca7067792d010bdec219d6cd8748b30d5bf1113d0a`. An earlier identical scientific run and the pre-correction execution remain externally retained.
+
+This window confirms only the previously observed single extra pose. It does not establish sustained tracking, registration availability, browser parity after divergence or physical accuracy. UNKNOWN/SEEDED absence handling is present but is not exercised in this actual four-frame window. The result does not justify another browser run or a product promotion on sustained-availability grounds; no additional policy variant was tried.
+
+## Existing integer PnP diagnostics
+
+A separate observational extraction (`d61adc57`) retains only existing nonnegative safe-integer checks; absent fields remain null. It changes no solver or tracking policy. The exact frozen continuation rerun exits zero in 4.711 seconds, maximum child RSS 192004 KiB, with the same prefix parity, four-frame denominator and terminal outcome. All five attempts score the full cohort of 76 matches with 128 RANSAC trials.
+
+| Attempt | Initial inliers | Final inliers | Result |
+| --- | ---: | ---: | --- |
+| First original miss | 51 | null | Retry waiting |
+| Subsequent 1 | 71 | 76 | Accepted current pose |
+| Subsequent 2 | 39 | null | Retry waiting |
+| Subsequent 3 | 31 | null | Retry waiting |
+| Subsequent 4 | 29 | null | Terminal loss |
+
+The first miss has 51/76 initial support (about 0.671), below the unchanged 0.7 pre-refinement ratio; each later rejection has at least 24 initial inliers but also fails that ratio. The original PnP source rejects here before refinement, so the null final-inlier fields are unavailable results, not zero support. This identifies a concrete initializer/refinement boundary for a future separately frozen experiment; it does not establish that refinement would converge or satisfy the unchanged final full-cohort ratio. No further candidate is implemented or run here. Safe evidence is `results/bounded-continuation-checks/`; safe result SHA-256: `1e80101458c318be0d8e8ed00fca2b522f5b900954114f3ae830ed2fe0794177`.

@@ -13,7 +13,7 @@ See [the ready-to-paste Goal prompt and actual capability state](indoor-goal.md)
 No assistant-created Goal or persistent 24/7 process is claimed. Continue useful
 work during active execution; do not wait for a scheduler or another phone walk.
 
-## Current execution checkpoint — 2026-10-20 18:10 UTC
+## Current execution checkpoint — 2026-10-20 18:33 UTC
 
 Goal ACTIVE/UNFINISHED. Actual viewer page linking is implemented/browser-tested.
 Reliable automatic walking tracking is NOT delivered. H10-b still has zero
@@ -30,7 +30,13 @@ Exact observational baseline shadow PASSES332preseed inputs/7maps (330waiting+2s
 
 The firstactual map loss is RANSAC-support rejection with76current/76mapped IDs after3trackinginputs; next2freshobserved inputs retainALLlostcohortIDs. Secondloss has0mapped/80current after UNKNOWNreceiptgap→SEEDED→allnewobservations, so oldmapretrycannotrepairthatturnover. No raw source clocks/IDs/coordinates exported; safe lossbins committed.
 
-Next bounded task ACTUALLY assigned: NEW experiments/ordinal-monocular-map-miss-retry/ (tracking_causal_review only) tests up to2extra freshobserved inputs after RANSACsupportfailure with>=24mapped, within1000ms originalreceipt fromlastsuccess. Keepoldlandmarksprivate, pose=null throughoutmiss, clearpendingbirth/previousAccepted; originalsolve/rotation/gates unchanged. Exact first-map parity beforeloss, then explicitly hypotheticalnumericmap continuation overNEXT2actualinputs (originalordinals/clocks/features unchanged), stop. No browser/endtoend/confirmationclaim afterdivergence. Rejectifno newactualsolve; productsource/default untouched until justifiedpositive and withdrawal/budget negatives pass. Root noheavycompute; actualapp55a clean/released.
+The bounded retry experiment now PASSES exact12preloss inputs plusNEXT2sameWorker/source FRAMEresponses (no filteringawayabsences): one newgenuinePnP pose, thennullpose onanotherfailure. Its fixedcontinuation (30frames/2originalreceiptseconds/firstterminal) reachesONLY4observed frames:1newpose then3failedcalculations/terminal. No sustainedavailabilitygain. No newactualbrowserrun justifiedfromthatwindow alone.
+
+Canonical ORIGINAL tracker/plan now have explicit opt-inretry APIs; defaultbehaviorunchanged.21combinedlegacy/plan/retrycontrolsPASS14.545s;4strengthenedregisteredprojection/staleticket casesPASS8.907s. Independent sourceaudit5b35c928 foundnoblockingdefect. Gapwithdrawscurrentticket/projection, privateassociations/fixesretaineduntilfreshsolve; terminal/levelchange clearsfixes. Sourcecheckpoint remote7b1cbe89e360af978b73585774e23dd9a43ba66d/tree5fb48035c3712df62075ee75606b924b81c2041e independentlyverifieddraft/unmerged mapslocal87cf4b2a2807886af44db12ba1cca90e22088398. Browserkernel/runtime stillOLD50511148/defaultfactory, notboundtonewAPI. Do NOT derive/bind/runbrowseruntilnewsolverqualification below. Existingderive-kernel.py stillbaseebce andmustbeintentionallyupdatedonlyafternewpublishedfrozenoriginalsource; preserveexactinverses/manifest/newprocessingidentity.
+
+Next solver task ACTUALLYassigned totracking_causal_review: NEW experiments/ordinal-pnp-initializer-refinement only, onefixedvariant admits>=24initializerinliers totheexistingrefinerBEFORE finalratio. Actualoldfirstmiss51/76, later71→76accepted,39/31/29rejectpre-refine. KeepRANSAC128/LMconvergence/finalfullcohort>=24and0.7/reprojection2px/spread/finite/gauge/rotationgates unchanged. CandidatelegacytrackerchangesONLYsolverimport, no retry toisolatesolver; exactprefixparity thenfixed30frame/2s/firstterminalwindow. Strongnegative mustrejectsmallconsensuswhenfinalfullcohortfails. No resultyet. Sourcefreeze38e6f675, commandsintermittentlyslow; no restartorfalsefailureclaim.
+
+Parallel bounded mobile sourcepath audit (viewer_ordinary_delivery, NEWdocs/research/mobile-estimator-path-20261020) checks realcamera+IMU/ExpoGo/provider path and oneexecutablepatch, noappedit/build/deploy. Publicroom1cam/imu indexes EXIST andmatchrecorded95420d52/8cd471ca hashes; cachedBasaltreactor/calib/config/Pythoncv2exist (no freshloader/hashclaimyet). StablephoneLab/QR/inbox andproduction untouched. Rootnoheavycompute/appsourcechanges; actualapp55a clean/released. Goal ACTIVE/UNFINISHED.
 
 Full-b unchanged verify:lint ACTUALLY FAILED1123.272833s/tool1. Lint passes with
 5warnings;691shared and2364web pass;7web fail/306files. One assertion wrongly

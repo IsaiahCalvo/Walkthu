@@ -1,0 +1,23 @@
+{
+  "exitCode": 0,
+  "wallSeconds": 6.885712691997469,
+  "maximumChildRSSKiB": 195348,
+  "cpu": 1,
+  "nodeHeapMiB": 512,
+  "outerTimeoutSeconds": 150,
+  "nodeTimeoutSeconds": 120,
+  "arguments": [
+    "taskset",
+    "-c",
+    "1",
+    "timeout",
+    "120",
+    "node",
+    "--max-old-space-size=512",
+    "experiments/ordinal-pnp-initializer-refinement/replay.mjs",
+    "--plan",
+    "/tmp/walkthu-pnp-initializer-refinement-20261020-c/plan.json",
+    "--plan-sha256",
+    "78c08d7f24f2b43ab2aa7bc65ea0b9799e22ca5c5b61d0faa0e394be6c461fdc"
+  ]
+}
