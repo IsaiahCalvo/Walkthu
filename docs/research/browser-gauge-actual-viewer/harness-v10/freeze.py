@@ -46,6 +46,8 @@ def main():
   header,relative=item.split(b'\t',1);mode,blob,stage=header.split();assert stage==b'0'and mode in[b'100644',b'100755'];path=root/os.fsdecode(relative);assert not path.is_symlink()and path.is_file();data=path.read_bytes();assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest().encode()==blob,'tracked body differs from canonical Git blob';sources.append(pin(path))
  for path in sorted(H.iterdir()):
   if path.suffix in['.py','.cjs']:sources.append(pin(path))
+ if ordinary:
+  for path in sorted((H.parent.parent/'browser-gauge-ordinary-cloud').glob('*.py')):sources.append(pin(path))
  for path in[request,state_file,Path(r['authoredHost'])]:sources.append(pin(path))
  node={'path':'/workspace/scratch/walkthu-node22-tools/node-v22.23.3-linux-x64/bin/node','sha256':'fde6a4bf8d0562f7751d1a2d6cb9b417c4cfe107bbcb0aa3e9a24e125e348f48'}
  python={'path':'/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12','sha256':'fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7'}
