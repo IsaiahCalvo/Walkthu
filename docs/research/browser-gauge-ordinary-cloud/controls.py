@@ -1,6 +1,7 @@
 """Small authored ordinary-output ownership controls; never starts Next/browser."""
 import importlib.util,os,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 H=Path(__file__).resolve().parents[1]/'browser-gauge-actual-viewer/harness-v10'
 spec=importlib.util.spec_from_file_location('ordinary_layout',H/'layout-guard.py');layout=importlib.util.module_from_spec(spec);spec.loader.exec_module(layout)
 class Ordinary(unittest.TestCase):
@@ -27,6 +28,23 @@ class Ordinary(unittest.TestCase):
   with self.assertRaises(AssertionError):layout.output_bytes(self.plan)
   p.unlink();os.mkfifo(p)
   with self.assertRaises(AssertionError):layout.output_bytes(self.plan)
+ def test_only_live_listed_turbopack_sst_deletion_is_tolerated(self):
+  target=self.output/'dev/cache/turbopack/v16.2.10/00000030.sst';target.parent.mkdir(parents=True);original=Path.lstat
+  def disappear(path,*args,**kwargs):
+   if path==target:path.unlink()
+   return original(path,*args,**kwargs)
+  for live in [False,True]:
+   target.write_bytes(b'generated cache')
+   with patch.object(Path,'lstat',disappear):
+    if live:self.assertEqual(layout.output_bytes(self.plan,live_cache=True),0)
+    else:
+     with self.assertRaises(FileNotFoundError):layout.output_bytes(self.plan)
+ def test_noncache_deleted_file_still_refuses_live_accounting(self):
+  target=self.output/'source-looking.sst';target.write_bytes(b'ordinary');original=Path.lstat
+  def disappear(path,*args,**kwargs):
+   if path==target:path.unlink()
+   return original(path,*args,**kwargs)
+  with patch.object(Path,'lstat',disappear),self.assertRaises(FileNotFoundError):layout.output_bytes(self.plan,live_cache=True)
  def test_unknown_identity_bridge_and_path_refused(self):
   for update in [{'sourceIdentity':None},{'appIdentity':None},{'targetIdentity':None},{'dependencyBridge':{}},{'physical':str(self.root/'wrong')}]:
    with self.subTest(update=update),self.assertRaises(AssertionError):layout.verify_layout({**self.plan,**update})

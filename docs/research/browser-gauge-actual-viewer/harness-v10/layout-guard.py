@@ -24,11 +24,21 @@ def verify_layout(plan,require_empty=False):
  if require_empty:assert not any(physical.iterdir()),'new owned output must be empty at admission'
  return physical
 
-def output_bytes(plan):
+def output_bytes(plan,*,live_cache=False):
  physical=verify_layout(plan);total=0
- for base,dirs,files in os.walk(physical,followlinks=False):
+ def walk_error(error):raise error
+ for base,dirs,files in os.walk(physical,followlinks=False,onerror=walk_error):
   for name in dirs+files:
-   path=Path(base)/name;s=path.lstat();assert not stat.S_ISLNK(s.st_mode),'internal output aliases need separate exact approval, never followed here'
+   path=Path(base)/name
+   try:s=path.lstat()
+   except FileNotFoundError:
+    parts=path.relative_to(physical).parts
+    # Live default Turbopack compaction deletes listed SST files. Only this
+    # observed generated-cache leaf race is omitted from the nonatomic sample;
+    # terminal accounting stays strict, as do directories and every other error.
+    if live_cache and name in files and len(parts)==5 and parts[:3]==('dev','cache','turbopack')and name.endswith('.sst'):continue
+    raise
+   assert not stat.S_ISLNK(s.st_mode),'internal output aliases need separate exact approval, never followed here'
    if stat.S_ISREG(s.st_mode):
     if plan['schema']=='walkthu-h10-ordinary-next-layout/v1':assert s.st_nlink==1,'ordinary generated output must not share file bodies'
     total+=s.st_size
