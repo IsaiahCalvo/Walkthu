@@ -1,0 +1,64 @@
+{
+  "source": "experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+  "sourceSha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd",
+  "derived": "experiments/ordinal-monocular-map-miss-retry/tracker.mjs",
+  "derivedSha256": "2b83a92a97f519c52a425647a093d2b635494315a799de2d15a9b84699db6941",
+  "changes": [
+    [
+      "from '../ordinal-monocular-streaming-bootstrap/resource-policy.mjs'",
+      "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/resource-policy.mjs'"
+    ],
+    [
+      "from '../ordinal-monocular-streaming-bootstrap/frame-owner.mjs'",
+      "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs'"
+    ],
+    [
+      "from '../ordinal-monocular-streaming-bootstrap/bootstrap.mjs'",
+      "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs'"
+    ],
+    [
+      "from '../ordinal-monocular-tracking-v2/pnp.mjs'",
+      "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs'"
+    ],
+    [
+      "from '../ordinal-monocular-tracking-v2/linalg12.mjs'",
+      "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs'"
+    ],
+    [
+      "from '../ordinal-monocular-map-recovery/owner.mjs'",
+      "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-recovery/owner.mjs'"
+    ],
+    [
+      "from '../ordinal-monocular-map-third-view/third-view.mjs'",
+      "from '../../apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs'"
+    ],
+    [
+      "function createTracker(options, provide = null, resourcePolicy) {",
+      "export const MISS_RETRY_POLICY = freeze({protocol:'walkthu-private-map-miss-retry/v1',maxAdditionalObservedInputs:2,maximumReceiptAgeMs:1000,minMappedMatches:24,eligibleReason:'pnp-insufficient-ransac-support'});\n\nfunction createTracker(options, provide = null, resourcePolicy, retryEnabled = false) {"
+    ],
+    [
+      "  let lastPose = null, lastConsumedSource = null, accepting = false;",
+      "  let lastPose = null, lastConsumedSource = null, accepting = false;\n  let retry = null, lastSuccessfulReceiptMs = null;"
+    ],
+    [
+      "    planeRegistration: null, physicalUp: null, walkingHeadingRad: null });",
+      "    planeRegistration: null, physicalUp: null, walkingHeadingRad: null,\n    ...(retryEnabled ? {missRetry:{protocol:MISS_RETRY_POLICY.protocol,active:phase==='retry-waiting',additionalAttemptsRemaining:retry?.remaining??0,failedPnPInputs:retry?.misses??0}} : {}) });"
+    ],
+    [
+      "        pnpCalls++;",
+      "        if (retryEnabled && retry !== null && current.receipt.afterMs-lastSuccessfulReceiptMs > MISS_RETRY_POLICY.maximumReceiptAgeMs) {\n          retire('lost','streaming-pnp-miss-retry-expired');\n          return freeze({...base(currentSource),counts:{currentFeatures:current.features.length,mappedMatches:pairs.length,unmappedFeatures:current.features.length-pairs.length,prePoseLandmarkDenominator:landmarks.size}});\n        }\n        if (retryEnabled && retry !== null) retry.remaining--;\n        pnpCalls++;"
+    ],
+    [
+      "        if (!result.accepted) {\n          retire('lost', result.reason);",
+      "        if (!result.accepted) {\n          if (retryEnabled && retry !== null) retry.misses++;\n          if (retryEnabled && result.reason===MISS_RETRY_POLICY.eligibleReason && pairs.length>=MISS_RETRY_POLICY.minMappedMatches &&\n              lastSuccessfulReceiptMs!==null && current.receipt.afterMs-lastSuccessfulReceiptMs<=MISS_RETRY_POLICY.maximumReceiptAgeMs &&\n              (retry===null || retry.remaining>0)) {\n            if (retry===null) retry={remaining:MISS_RETRY_POLICY.maxAdditionalObservedInputs,misses:1};\n            pending=null; previousAccepted=null; phase='retry-waiting'; reason=result.reason;\n            return freeze({...base(currentSource),counts,checks:result.checks});\n          }\n          retire('lost', result.reason);"
+    ],
+    [
+      "        previousAccepted = { frame: current, pose }; lastPose = pose; successfulPnP++;",
+      "        previousAccepted = { frame: current, pose }; lastPose = pose; successfulPnP++;\n        retry=null; lastSuccessfulReceiptMs=current.receipt.afterMs;"
+    ],
+    [
+      "export function createStreamingCameraTracker(options, resourcePolicy) { return createTracker(options, null, resourcePolicy); }",
+      "export function createStreamingCameraTracker(options, resourcePolicy) { return createTracker(options, null, resourcePolicy); }\nexport function createStreamingCameraMissRetryTracker(options, resourcePolicy) { return createTracker(options, null, resourcePolicy, true); }"
+    ]
+  ]
+}

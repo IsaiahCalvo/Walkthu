@@ -1,0 +1,16 @@
+{
+  "exitCode": 0,
+  "wallSeconds": 4.8572850939999626,
+  "maximumChildRSSKiB": 193140,
+  "cpu": 1,
+  "nodeHeapMiB": 512,
+  "outerTimeoutSeconds": 150,
+  "nodeTimeoutSeconds": 120,
+  "safeResultSha256": "11497f6d3cb8c04ce97c82b4f2cfc273ec642ec126dded9d7080fa03c072dd8c",
+  "controlsPassed": 8,
+  "controlsSha256": "f63c5ec615f3031d9d18142ebe4e507f622b630bb85387d70b278129c570946d",
+  "trackerChangedSinceControls": false,
+  "selector": "NEXT TWO same-Worker/source frame responses, THEN require both observed; no observation/diagnostic prefilter",
+  "executionPlanSha256": "3ef24ee99ee60bb7022e82f3cc8f6ec9ff3153e9f0277d51fc83e5a226058e0a",
+  "scope": "standalone original first map plus exactly two later inputs; no tickets/registration/browser qualification"
+}

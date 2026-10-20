@@ -35,7 +35,9 @@ function worldFromCamera(pose) {
 const recoveryCapabilities = new WeakSet();
 export function isStreamingRecoveryCapability(value) { return recoveryCapabilities.has(value); }
 
-function createTracker(options, provide = null, resourcePolicy) {
+export const MISS_RETRY_POLICY = freeze({protocol:'walkthu-private-map-miss-retry/v1',maxAdditionalObservedInputs:2,maximumReceiptAgeMs:1000,minMappedMatches:24,eligibleReason:'pnp-insufficient-ransac-support'});
+
+function createTracker(options, provide = null, resourcePolicy, retryEnabled = false) {
   const resources = ownStreamingResourcePolicy(resourcePolicy);
   // Both owners start at the actual first request; bootstrap never renumbers a prefix.
   const all = createStreamingFrameOwner(options, resources), bootstrap = createStreamingMonocularBootstrap(options, resources);
@@ -44,6 +46,7 @@ function createTracker(options, provide = null, resourcePolicy) {
   let pnpCalls = 0, successfulPnP = 0, inserted = 0, pruned = 0;
   let landmarks = null, pending = null, previousAccepted = null, seed = null, scope = null;
   let lastPose = null, lastConsumedSource = null, accepting = false;
+  let retry = null, lastSuccessfulReceiptMs = null;
   const terminal = () => ['failed', 'lost', 'retired'].includes(phase);
   const base = (current = null) => ({ protocol: STREAMING_TRACKING_POLICY.protocol, phase, reason,
     receivedCalls: calls, acceptedRequests: accepted, actualPnPCalls: pnpCalls,
@@ -54,7 +57,8 @@ function createTracker(options, provide = null, resourcePolicy) {
     steadyTrackingQualified: false, calibrationQualified: false, hardwareQualified: false,
     nativeQualified: false, captureClock: null, rawCaptureTimestampNs: null,
     nativeFrameId: null, metricPose: null, positionM: null, metricScale: null,
-    planeRegistration: null, physicalUp: null, walkingHeadingRad: null });
+    planeRegistration: null, physicalUp: null, walkingHeadingRad: null,
+    ...(retryEnabled ? {missRetry:{protocol:MISS_RETRY_POLICY.protocol,active:phase==='retry-waiting',additionalAttemptsRemaining:retry?.remaining??0,failedPnPInputs:retry?.misses??0}} : {}) });
   function retire(next, why) {
     if (terminal()) return;
     phase = next; reason = why; all.close(why); bootstrap.close();
@@ -110,11 +114,24 @@ function createTracker(options, provide = null, resourcePolicy) {
           if (mapPoint.verifiedReadOrdinal >= current.readOrdinal || mapPoint.verifiedRequestSequence >= current.requestSequence) throw Error('landmark-cannot-authorize-birth-or-check-pose');
           return { id: p.id, world: mapPoint.position, image: p.point };
         });
+        if (retryEnabled && retry !== null && current.receipt.afterMs-lastSuccessfulReceiptMs > MISS_RETRY_POLICY.maximumReceiptAgeMs) {
+          retire('lost','streaming-pnp-miss-retry-expired');
+          return freeze({...base(currentSource),counts:{currentFeatures:current.features.length,mappedMatches:pairs.length,unmappedFeatures:current.features.length-pairs.length,prePoseLandmarkDenominator:landmarks.size}});
+        }
+        if (retryEnabled && retry !== null) retry.remaining--;
         pnpCalls++;
         const result = solveFixedMapPnP(pairs, all.model, current.readOrdinal+1);
         const counts = { currentFeatures: current.features.length, mappedMatches: pairs.length,
           unmappedFeatures: current.features.length-pairs.length, prePoseLandmarkDenominator: landmarks.size };
         if (!result.accepted) {
+          if (retryEnabled && retry !== null) retry.misses++;
+          if (retryEnabled && result.reason===MISS_RETRY_POLICY.eligibleReason && pairs.length>=MISS_RETRY_POLICY.minMappedMatches &&
+              lastSuccessfulReceiptMs!==null && current.receipt.afterMs-lastSuccessfulReceiptMs<=MISS_RETRY_POLICY.maximumReceiptAgeMs &&
+              (retry===null || retry.remaining>0)) {
+            if (retry===null) retry={remaining:MISS_RETRY_POLICY.maxAdditionalObservedInputs,misses:1};
+            pending=null; previousAccepted=null; phase='retry-waiting'; reason=result.reason;
+            return freeze({...base(currentSource),counts,checks:result.checks});
+          }
           retire('lost', result.reason); return freeze({ ...base(currentSource), counts, checks: result.checks });
         }
         const step = rotationStep(result.currentFromAnchor.R, lastPose.R);
@@ -153,6 +170,7 @@ function createTracker(options, provide = null, resourcePolicy) {
         }
         landmarks = nextLandmarks; pending = nextPending; inserted += added; pruned += removed;
         previousAccepted = { frame: current, pose }; lastPose = pose; successfulPnP++;
+        retry=null; lastSuccessfulReceiptMs=current.receipt.afterMs;
         phase = 'tracking'; reason = 'conditional-streaming-camera-map';
         return freeze({ ...base(currentSource), counts, checks: result.checks, rotationStepDegrees: step,
           mapMaintenance: { inserted: added, duplicateWorldCandidates: duplicateWorld,
@@ -229,6 +247,7 @@ function createTracker(options, provide = null, resourcePolicy) {
 }
 
 export function createStreamingCameraTracker(options, resourcePolicy) { return createTracker(options, null, resourcePolicy); }
+export function createStreamingCameraMissRetryTracker(options, resourcePolicy) { return createTracker(options, null, resourcePolicy, true); }
 
 /** Separate opt-in recovery lifecycle; the original tracker is never reopened. */
 export function createStreamingCameraRecoveryOwner(options) {

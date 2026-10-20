@@ -1,0 +1,35 @@
+{
+  "schema": "walkthu-original-map-miss-retry-controls/v1",
+  "sourceCommit": "632944b2f54f0664aa76d98e01967a5caf677e2d",
+  "sourceTree": "9588a2117214a405c79561a9f086b8acf7adf4d9",
+  "sourceCommittedAtLaunch": true,
+  "ownedSourceCleanAtFinalInspection": true,
+  "argv": [
+    "node",
+    "--max-old-space-size=512",
+    "--test",
+    "--test-concurrency=1",
+    "experiments/ordinal-monocular-streaming-tracking/tracker.test.mjs",
+    "experiments/ordinal-monocular-plan-session/session.test.mjs",
+    "experiments/ordinal-monocular-plan-session/miss-retry-session.test.mjs"
+  ],
+  "nodeVersion": "22.23.3",
+  "cpuAffinity": [
+    0,
+    2,
+    3
+  ],
+  "exitCode": 0,
+  "testsPassed": 21,
+  "failed": 0,
+  "nodeTapDurationMs": 14544.873134,
+  "tapSha256": "bea06b0cb90767090bb8d4d0b19ca3e73f0759b0c9f2db3738a269d6aabeaed8",
+  "scope": [
+    "Original legacy tracker and plan compatibility.",
+    "New explicit retry plan factory: current ticket/projection withdrawal, stale ticket rejection, budget loss, physical level correction, nonvacuous registered projection gap and fresh recovery."
+  ],
+  "limits": [
+    "Authored source/geometry controls only; no pixels, emitted Worker, phone accuracy or sustained walking qualification.",
+    "Browser kernel and runtime have not yet opted into this API."
+  ]
+}

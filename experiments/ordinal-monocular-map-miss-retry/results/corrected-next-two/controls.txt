@@ -1,0 +1,16 @@
+✔ derivation reverses exactly to the original MIT tracker (8.818349ms)
+✔ legacy default is exactly unchanged through good, lost and terminal inputs (1348.093992ms)
+✔ one supported RANSAC miss emits no pose then unchanged geometry can recover on a fresh input (350.855818ms)
+✔ a two-view seed alone cannot open retry on the first ever failed PnP (207.520204ms)
+✔ exactly two additional failed fresh inputs exhaust retry and cannot reopen the owner (533.936598ms)
+✔ receipt deadline uses last successful pose, permits exactly1000ms and expires before a later solve (792.077187ms)
+✔ fresh IDs cannot replace old-map associations through the retry policy (353.30586ms)
+✔ clock rollback remains fatal before any retry PnP invocation (331.903228ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4600.257496

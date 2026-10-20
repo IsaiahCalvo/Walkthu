@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: a retry gap withdraws the current ticket and projection while retaining only private map/fixes
+ok 1 - a retry gap withdraws the current ticket and projection while retaining only private map/fixes
+  ---
+  duration_ms: 1185.885443
+  type: 'test'
+  ...
+# Subtest: exhausting the two extra attempts clears fixes and cannot revive an old ticket
+ok 2 - exhausting the two extra attempts clears fixes and cannot revive an old ticket
+  ---
+  duration_ms: 638.744839
+  type: 'test'
+  ...
+# Subtest: a physical-level correction during a gap clears previous fixes before any fresh pose
+ok 3 - a physical-level correction during a gap clears previous fixes before any fresh pose
+  ---
+  duration_ms: 555.241815
+  type: 'test'
+  ...
+# Subtest: a registered page projection disappears during the gap and needs a newly solved pose
+ok 4 - a registered page projection disappears during the gap and needs a newly solved pose
+  ---
+  duration_ms: 606.369753
+  type: 'test'
+  ...
+# Subtest: actual internal bootstrap/PnP captures three fixes and projects only a future pose
+ok 5 - actual internal bootstrap/PnP captures three fixes and projects only a future pose
+  ---
+  duration_ms: 1028.473246
+  type: 'test'
+  ...
+# Subtest: prebootstrap, cloned, foreign and superseded tickets cannot capture a pose
+ok 6 - prebootstrap, cloned, foreign and superseded tickets cannot capture a pose
+  ---
+  duration_ms: 747.526588
+  type: 'test'
+  ...
+# Subtest: one current pose and one event ID cannot count twice; caller positions are refused
+ok 7 - one current pose and one event ID cannot count twice; caller positions are refused
+  ---
+  duration_ms: 373.698333
+  type: 'test'
+  ...
+# Subtest: a different browsed page cannot replace the physical page; physical level change withdraws it
+ok 8 - a different browsed page cannot replace the physical page; physical level change withdraws it
+  ---
+  duration_ms: 523.327198
+  type: 'test'
+  ...
+# Subtest: loss clears fixes and no later input can revive tracking or its ticket
+ok 9 - loss clears fixes and no later input can revive tracking or its ticket
+  ---
+  duration_ms: 344.864798
+  type: 'test'
+  ...
+# Subtest: three-fix budget and explicit reset cannot silently refit or reuse the current event
+ok 10 - three-fix budget and explicit reset cannot silently refit or reuse the current event
+  ---
+  duration_ms: 841.573744
+  type: 'test'
+  ...
+# Subtest: accessor fix fields never execute and cannot manufacture confirmation authority
+ok 11 - accessor fix fields never execute and cannot manufacture confirmation authority
+  ---
+  duration_ms: 397.086144
+  type: 'test'
+  ...
+# Subtest: an unreadable thrown source error withdraws registered state without inspecting it
+ok 12 - an unreadable thrown source error withdraws registered state without inspecting it
+  ---
+  duration_ms: 540.639211
+  type: 'test'
+  ...
+# Subtest: real bootstrap and PnP replace every original landmark only after a third view
+ok 13 - real bootstrap and PnP replace every original landmark only after a third view
+  ---
+  duration_ms: 1030.372417
+  type: 'test'
+  ...
+# Subtest: a fresh shorter invocation matches every causal prefix output
+ok 14 - a fresh shorter invocation matches every causal prefix output
+  ---
+  duration_ms: 1737.470611
+  type: 'test'
+  ...
+# Subtest: two-view false matches cannot enter the map when the later view contradicts them
+ok 15 - two-view false matches cannot enter the map when the later view contradicts them
+  ---
+  duration_ms: 606.982794
+  type: 'test'
+  ...
+# Subtest: long featureless prefix keeps original identities and uncertainty
+ok 16 - long featureless prefix keeps original identities and uncertainty
+  ---
+  duration_ms: 5.457155
+  type: 'test'
+  ...
+# Subtest: missing map observations lose tracking and cannot automatically restart a world
+ok 17 - missing map observations lose tracking and cannot automatically restart a world
+  ---
+  duration_ms: 235.199912
+  type: 'test'
+  ...
+# Subtest: retired seed IDs cannot reappear after a successful complete map handoff
+ok 18 - retired seed IDs cannot reappear after a successful complete map handoff
+  ---
+  duration_ms: 1144.332926
+  type: 'test'
+  ...
+# Subtest: no snapshot or close can repeat a current pose
+ok 19 - no snapshot or close can repeat a current pose
+  ---
+  duration_ms: 346.944924
+  type: 'test'
+  ...
+# Subtest: input traps cannot reenter or close then publish a seed
+ok 20 - input traps cannot reenter or close then publish a seed
+  ---
+  duration_ms: 3.17249
+  type: 'test'
+  ...
+# Subtest: camera geometry never becomes metres, physical up or walking direction
+ok 21 - camera geometry never becomes metres, physical up or walking direction
+  ---
+  duration_ms: 329.57055
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14544.873134

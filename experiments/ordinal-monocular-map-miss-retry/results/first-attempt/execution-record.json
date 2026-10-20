@@ -1,0 +1,10 @@
+{
+  "exitCode": 0,
+  "wallSeconds": 4.4474284579991945,
+  "maximumChildRSSKiB": 194152,
+  "cpu": 1,
+  "nodeHeapMiB": 512,
+  "outerTimeoutSeconds": 150,
+  "nodeTimeoutSeconds": 120,
+  "selectorLimitation": "First attempt filtered observed responses before taking two; retain as historical, qualify corrected next-two-frame selector separately"
+}

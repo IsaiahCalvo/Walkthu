@@ -1,0 +1,214 @@
+{
+  "schema": "walkthu-private-map-miss-retry-source-pins/v1",
+  "policy": "exactly2extraobserved;receipt<=1000msfromlastsuccessful;RANSACsupportfailureonly;min24mapped;pose-null-on-miss;clearbirthhistory;legacydefaultunchanged",
+  "sources": [
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-extension/candidates.mjs",
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-recovery/owner.mjs",
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-map-third-view/third-view.mjs",
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-plan-session/session.mjs",
+      "sha256": "5e6af1377e8fdc12feaa76a3afe1bfbeda50be8539edc7bdb982e074130326c8"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "1b4ba1a468174b3fa8902750d2a4b556bb615f8725e2e5475e284756d9c90f20"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "sha256": "10415a227742dc039182fdda568a7c20371d1693d3136515a3b81a56f0ab4fe5"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "sha256": "6c0473b78413d238412e5e3e97b551b875abded313c12b316faa40bd446378f8"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "sha256": "5abb228827fef7fbb0de380b71d00248a9624b8eef89acef48688466dcd37ff6"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "5d250e40c6565afeb07f762a58c1c77dff737bcdf0302409859e9b784289f96f"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "3f51b3bf873e78834a0067474ea14e570524bcfca604475c5c744db9cabcfe6a"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-streaming-lineage/lineage.mjs",
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/ordinal-three-fix-plan-registration/registration.mjs",
+      "sha256": "847e869f1ec827f65dc6f0f43534653722e2516bead262df92e9dba25a02c6a2"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor-profile.mjs",
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/extractor.mjs",
+      "sha256": "ffa2d51fbaa4813c2b457840d024aea3d9fe993fad997ff70cd719ca839d8dac"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/matcher.mjs",
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/kernel/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/processing-id.mjs",
+      "sha256": "8753ed09c6913a7e489a7906ee94f0f3edb7a8609be032624430f58b546053e3"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/protocol.mjs",
+      "sha256": "4c750ccbaebf0c7016aed965061f0ffdc451bda72cb0e71736aa2162078a6c47"
+    },
+    {
+      "path": "apps/web/src/components/viewer/indoor-tracking/browser-gauge/runtime.mjs",
+      "sha256": "b7a44dd8ee1828fb4253b1df8b1716bcece3812ba8e30d04f0158bbd4966b03e"
+    },
+    {
+      "path": "docs/research/browser-gauge-actual-viewer/harness-v10/input-ledger.cjs",
+      "sha256": "daefd6fb4655cf78b5e86a8d67bb42779bee59c2d69cbef3c0bad4ea8e6fd358"
+    },
+    {
+      "path": "experiments/ordinal-monocular-map-extension/candidates.mjs",
+      "sha256": "a3b4cc0e42e9053d9386ae0fa725137308674594c1322c70f38ee4c1437a357b"
+    },
+    {
+      "path": "experiments/ordinal-monocular-map-miss-retry/derivation.json",
+      "sha256": "521fe8d28d7b36f70fb08b0ca2a7bf1af41ffa35dee8d7569902c863da1b1846"
+    },
+    {
+      "path": "experiments/ordinal-monocular-map-miss-retry/replay.mjs",
+      "sha256": "de5eeafbbbbe984f136be5225413c9258f6635606500fbb30eeb4e4cbab5bd28"
+    },
+    {
+      "path": "experiments/ordinal-monocular-map-miss-retry/retry.test.mjs",
+      "sha256": "10bfdf5842863b39354cc105ab7fcff509f6063b22fba052a7e094ec3457c194"
+    },
+    {
+      "path": "experiments/ordinal-monocular-map-miss-retry/tracker.mjs",
+      "sha256": "2b83a92a97f519c52a425647a093d2b635494315a799de2d15a9b84699db6941"
+    },
+    {
+      "path": "experiments/ordinal-monocular-map-recovery/owner.mjs",
+      "sha256": "0f6704f9cd58ca1099d6e137ddd0330b59fd205abc2ac77c946e63cf5cda0a27"
+    },
+    {
+      "path": "experiments/ordinal-monocular-map-third-view/third-view.mjs",
+      "sha256": "df9658952e6211ec70cebd1d23da2de3cd35d2a75c6a984f4e2c50dcf3d28017"
+    },
+    {
+      "path": "experiments/ordinal-monocular-streaming-bootstrap/bootstrap.mjs",
+      "sha256": "1b4ba1a468174b3fa8902750d2a4b556bb615f8725e2e5475e284756d9c90f20"
+    },
+    {
+      "path": "experiments/ordinal-monocular-streaming-bootstrap/fixtures.mjs",
+      "sha256": "985ee40defb105a51dc3c5c54c6998b1d989aae5550ee51118661426bb2d6ff3"
+    },
+    {
+      "path": "experiments/ordinal-monocular-streaming-bootstrap/frame-owner.mjs",
+      "sha256": "9bad2e4ba369ee22f70e65e20122ae5686577ef0201bb4721f1f71d0fea1922b"
+    },
+    {
+      "path": "experiments/ordinal-monocular-streaming-bootstrap/resource-policy.mjs",
+      "sha256": "6c0473b78413d238412e5e3e97b551b875abded313c12b316faa40bd446378f8"
+    },
+    {
+      "path": "experiments/ordinal-monocular-streaming-tracking/tracker.mjs",
+      "sha256": "00c998cde914f66f6766fc7eccfb81d29f4a61e02fdf54cbd88a656730dd0bdd"
+    },
+    {
+      "path": "experiments/ordinal-monocular-tracking-v2/covariance-rank.mjs",
+      "sha256": "6c2b0e9a1282b9fd37ec2613c05c8fca7375a490f71d32b3c268c2d94f756835"
+    },
+    {
+      "path": "experiments/ordinal-monocular-tracking-v2/linalg12.mjs",
+      "sha256": "fc3c55f611b642971c43e5128dcf97b1a09184f167de2a98de93fc91d37563b3"
+    },
+    {
+      "path": "experiments/ordinal-monocular-tracking-v2/pnp.mjs",
+      "sha256": "861013325031c884b7d0881d0c54b31c23a24b5330b10c115fb2f1d55d770a6d"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/contract.mjs",
+      "sha256": "c7d0f2b4e227eb17d4684c9682af341e1ed61bfc3b7580cfc0353ad514d57b4f"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/fixtures.mjs",
+      "sha256": "d165f37e2f53fe20c33deb226805a232cf2d88bb10707b8199a3de549a93e764"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/linalg.mjs",
+      "sha256": "ff577d8d9d2bca85ea14d0d89cb3e3881a4bb39a102eae65fd26580275b9d563"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo/vendor/jsfeat-linalg.cjs",
+      "sha256": "22d6371fa2a719ab305ecbbe6c5225f147fcf0b0027c7a928fb15fffc1340ee7"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo-v2/initializer.mjs",
+      "sha256": "32cb611c6b2431f34f03e394dee39b4b4b1ee6658fb66aed1e39a65c4cf9458d"
+    },
+    {
+      "path": "experiments/ordinal-monocular-vo-v2/linalg.mjs",
+      "sha256": "24bb449548f2c889f07566e035a135ab07e9ce44eb98a2dcb3fc8e7524997b36"
+    },
+    {
+      "path": "experiments/ordinal-streaming-lineage/lineage.mjs",
+      "sha256": "d1bea709a980cb057efacb401ac9966cfa393a089c91cec8c45eb5c1765753cf"
+    },
+    {
+      "path": "experiments/visual-descriptor-recovery/extractor-profile.mjs",
+      "sha256": "af4cad02b1cd49761e674aafcd212f5d419e62cf7224eb9d7c3d75c86202260e"
+    },
+    {
+      "path": "experiments/visual-descriptor-recovery/extractor.mjs",
+      "sha256": "e1d6589090ba00551ee8cb3a8b6191cc021f736d22f57526d341c61c99f0e01e"
+    },
+    {
+      "path": "experiments/visual-descriptor-recovery/matcher.mjs",
+      "sha256": "e4fa50a1f8538f02a049b24c86fb8ac0127063004689aab7e885300299c39c91"
+    },
+    {
+      "path": "experiments/visual-descriptor-recovery/vendor-orb/orb-wrapper.mjs",
+      "sha256": "8c0c99e0773c1f3f6d29a4a76b9852f222ce767d661148b8a7ba84995d1203ff"
+    },
+    {
+      "path": "experiments/visual-features/vendor/jsfeat-selected.cjs",
+      "sha256": "a98e8a339fe7b9557efd9ba29a3998ba8c99ca0c24333fc190f0935951ecbb97"
+    }
+  ]
+}
