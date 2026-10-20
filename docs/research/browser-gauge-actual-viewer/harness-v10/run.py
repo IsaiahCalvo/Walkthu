@@ -38,7 +38,7 @@ def main():
             while not p.exists():p=p.parent
             t=os.statvfs(p);return t.f_bavail*t.f_frsize
         generated=next_output_size(plan);outputs=output_size(external,browser_ephemera=True)
-        if generated>plan['next_output_cap_bytes'] or outputs>plan['external_output_cap_bytes']:raise ValueError('pinned Next/external output cap')
+        if generated>plan['next_output_cap_bytes'] or outputs>plan['external_output_cap_bytes']:raise ValueError('pinned Next/external output cap: '+json.dumps({'next_bytes':generated,'next_cap_bytes':plan['next_output_cap_bytes'],'external_bytes':outputs,'external_cap_bytes':plan['external_output_cap_bytes']},sort_keys=True))
         used=sum(int(s[k]) for k in ('anon','shmem','kernel','file_dirty','file_writeback','unevictable'))
         # Global actual already contains owned Next/browser growth. Add full own
         # forecast only at admission; otherwise attribute current descendants
@@ -66,7 +66,7 @@ def main():
     def guard(s,baseline,admission=False,prebootstrap=False):
         source_required=plan["source_admission_free_bytes"] if admission else 512*M
         external_required=plan["devshm_admission_free_bytes"] if admission else 128*M
-        if (s['admission_forecast'] if admission else s['forecast'])>=15*1024**3 or s['own_process_and_output_bytes']>plan['own_growth_bytes'] or s['protected_workspace_free']<128*M or s['tmp_free']<512*M or s['source_free']<source_required or s['output_free']<external_required or s['next_target_free']<external_required:raise ValueError('fresh joint 15GiB/tmp512/workspace admission failed')
+        if (s['admission_forecast'] if admission else s['forecast'])>=15*1024**3 or s['own_process_and_output_bytes']>plan['own_growth_bytes'] or s['protected_workspace_free']<128*M or s['tmp_free']<512*M or s['source_free']<source_required or s['output_free']<external_required or s['next_target_free']<external_required:raise ValueError('fresh joint 15GiB/tmp512/workspace admission failed: '+json.dumps({'admission':admission,'sample':{k:s[k] for k in ('forecast','admission_forecast','own_process_and_output_bytes','owned_rss_bytes','strict_actual','memory_current','protected_workspace_free','tmp_free','source_free','output_free','next_target_free','next_bytes','external_bytes')},'limits':{'joint_ceiling':15*1024**3,'own_growth':plan['own_growth_bytes'],'workspace_min':128*M,'tmp_min':512*M,'source_min':source_required,'external_min':external_required}},sort_keys=True))
         if baseline is not None and any(s[k]!=baseline[k] for k in ('oom','oom_kill','oom_group_kill')):raise ValueError('actual OOM delta')
     owner.guard=guard
     pub=(H/'publish.py').read_bytes()

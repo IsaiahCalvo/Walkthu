@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "elapsedS": 1.57960235399878,
+  "cpuAffinity": [
+    0
+  ],
+  "addressSpaceCapBytes": 268435456,
+  "sourcePins": {
+    "docs/research/browser-gauge-actual-viewer/harness-v10/freeze.py": "00885966851bda0d36001e78b4def8ce9964947b53bd1b8c38766f027660e046",
+    "docs/research/browser-gauge-actual-viewer/harness-v10/run.py": "d6d89dab1a284f6abdfbddad3ad9fc234a0e586d6c3ce59b416ac0d9b1d61914",
+    "docs/research/browser-gauge-ordinary-cloud/controls-current-freeze.py": "1715d4491fae5dda60b872a565be75c89a7caed448a43d49d21f9b8d8b649d35"
+  },
+  "sourcePinsHeld": true,
+  "syntaxFiles": 3,
+  "results": [
+    {
+      "name": "controls-current-freeze.py",
+      "actualExit": 0,
+      "sha256": "638063167116a07a0cef89578996103c167f5697a9068dd11e969083308a6be5"
+    },
+    {
+      "name": "controls.py",
+      "actualExit": 0,
+      "sha256": "8642a1ac72c63530bbaa2c1f2526767cc3b14a928c117e4bff18cd4c4a88ad42"
+    },
+    {
+      "name": "controls-handoff.py",
+      "actualExit": 0,
+      "sha256": "4438b87dc56cb68ee1966c9c2eb8a1097ce4f0b51943338bf80b65aa482de527"
+    }
+  ],
+  "authority": "Authored current-source/test-delta/fresh-storage/ownership fixtures only; no camera or app run"
+}
