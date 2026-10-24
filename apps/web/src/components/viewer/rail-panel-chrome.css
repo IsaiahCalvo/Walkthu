@@ -1,0 +1,14 @@
+/* Survey styles.css left-rail header and slide, with Walkthru color tokens. */
+.viewer-rail-head { position: relative; flex: 0 0 36px; height: 36px; box-sizing: border-box; padding: 0 6px 0 12px; display: flex; align-items: center; gap: 6px; background: var(--bg-chrome); border-bottom: 1px solid var(--border-1); }
+.viewer-rail-head-actions { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; }
+.viewer-rail-head-fill { flex: 1 1 0; min-width: 0; }
+.viewer-rail-title { flex: none; margin: 0; min-width: 0; color: var(--text-primary); font-size: 13px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-rail-close { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; padding: 0; border: none; border-radius: 6px; color: var(--text-secondary); background: transparent; cursor: pointer; }
+.viewer-rail-close:hover { background: var(--bg-elev-2); }
+.viewer-rail-panel { --rail-slide-from: -100%; animation: viewerRailPanelIn 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+.viewer-rail-panel[hidden] { display: none; }
+.viewer-rail-panel[data-side="right"] { --rail-slide-from: 100%; }
+.viewer-rail-panel[data-leaving="true"] { animation: viewerRailPanelOut 200ms cubic-bezier(0.4, 0, 0.2, 1) forwards; pointer-events: none; }
+@keyframes viewerRailPanelIn { from { transform: translateX(var(--rail-slide-from)); } to { transform: none; } }
+@keyframes viewerRailPanelOut { from { transform: none; } to { transform: translateX(var(--rail-slide-from)); } }
+@media (prefers-reduced-motion: reduce) { .viewer-rail-panel, .viewer-rail-panel[data-leaving="true"] { animation: none; } }

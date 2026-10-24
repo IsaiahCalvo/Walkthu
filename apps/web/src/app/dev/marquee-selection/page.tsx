@@ -141,7 +141,7 @@ function buildFixture(id: string, pdf: boolean): WalkthroughDetails {
 export default async function MarqueeSelectionDevPage({
   searchParams,
 }: {
-  searchParams: Promise<{ run?: string | string[] | undefined; pdf?: string; edit?: string }>;
+  searchParams: Promise<{ run?: string | string[] | undefined; pdf?: string; edit?: string; tabs?: string }>;
 }) {
   if (process.env.NODE_ENV === "production") {
     notFound();
@@ -151,6 +151,7 @@ export default async function MarqueeSelectionDevPage({
   return (
     <MarqueeViewerFixture
       initialData={buildFixture(safeRunId(query.run), query.pdf === "1")}
+      withTabs={query.tabs === "1"}
       mode={query.edit === "1" ? "edit" : "readonly"}
     />
   );

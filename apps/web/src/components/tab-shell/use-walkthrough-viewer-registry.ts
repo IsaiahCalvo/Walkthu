@@ -1,4 +1,5 @@
 "use client";
+import {consumeWalkthroughPdfExport} from "@/lib/pdf-export-requests";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -303,6 +304,7 @@ export function useWalkthroughViewerRegistry({
   );
 
   const closeWalkthroughViewer = useCallback((walkthroughId: string) => {
+    consumeWalkthroughPdfExport(walkthroughId);
     warmingControllersRef.current.get(walkthroughId)?.abort();
     warmingControllersRef.current.delete(walkthroughId);
     fullDetailsControllersRef.current.get(walkthroughId)?.abort();
@@ -383,6 +385,20 @@ export function useWalkthroughViewerRegistry({
       clearLoadFailure(detail.id,"full");
     });
 
+    const removeRenamed = addWalkthroughEventListener("walkthrough.renamed", ({detail}) => {
+      if (!detail) return;
+      const cached = window.__walkthroughPayloadRegistry?.get(detail.walkthroughId);
+      if (cached) window.__walkthroughPayloadRegistry?.set(detail.walkthroughId, {...cached, name:detail.name});
+      setViewerRegistry((previous) => {
+        const current = previous.get(detail.walkthroughId);
+        if (!current || current.name === detail.name) return previous;
+        const next = new Map(previous);
+        next.set(detail.walkthroughId, {...current, name:detail.name});
+        viewerRegistryRef.current = next;
+        return next;
+      });
+    });
+
     const removePayload = addWalkthroughEventListener(
       "walkthrough.payload",
       onPayload,
@@ -396,6 +412,7 @@ export function useWalkthroughViewerRegistry({
     }
     return () => {
       removeContentRefreshed();
+      removeRenamed();
       removePayload();
       removeNodeType();
     };

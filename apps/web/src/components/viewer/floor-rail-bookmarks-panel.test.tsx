@@ -94,6 +94,18 @@ describe("BookmarksPanel", () => {
     vi.restoreAllMocks();
   });
 
+  it("puts its action in the shared header and keeps editing functional", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const { unmount } = render(<BookmarksPanel walkthroughId={WALKTHROUGH_ID} entries={entries} activePageKey="floor-1:1" onJump={vi.fn()} headerHost={host} />);
+    expect(screen.queryByRole("heading", { name: "Bookmarks" })).toBeNull();
+    fireEvent.click(within(host).getByRole("button", { name: "Edit" }));
+    expect(within(host).getByRole("button", { name: "Done" })).toBeTruthy();
+    unmount();
+    expect(host.childElementCount).toBe(0);
+    host.remove();
+  });
+
   it("creates a group from existing and new bookmarks without losing records", () => {
     seedBookmarks([
       bookmark({

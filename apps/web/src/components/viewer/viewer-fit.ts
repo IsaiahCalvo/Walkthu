@@ -18,13 +18,14 @@ export function measureViewerPages(viewport: HTMLElement, transform: ViewerTrans
   });
 }
 
-export function fitPageTransform(mode: FitMode, page: ViewerPageBox, width: number, height: number): ViewerTransform {
-  const sx = Math.max(1, width - 40) / page.width;
+export function fitPageTransform(mode: FitMode, page: ViewerPageBox, width: number, height: number, insets: {left:number;right:number} = {left:0,right:0}): ViewerTransform {
+  const bandWidth = Math.max(80,width-insets.left-insets.right);
+  const sx = Math.max(1, bandWidth - 40) / page.width;
   const sy = Math.max(1, height - 32) / page.height;
   const scale = clamp(mode === "fit-width" ? sx : mode === "fit-height" ? sy : Math.min(sx, sy), MIN_SCALE, MAX_SCALE);
   return {
     scale,
-    tx: (width - page.width * scale) / 2 - page.left * scale,
+    tx: insets.left + (bandWidth - page.width * scale) / 2 - page.left * scale,
     ty: (height - page.height * scale) / 2 - page.top * scale,
   };
 }

@@ -1,5 +1,9 @@
 {
-  "description": "Survey source snapshots consumed by the shared interaction runtime. Lasso object storage is adapted by Walkthru.",
+  "description": "Deployed Survey source snapshots and reviewed Walkthru host adapters.",
+  "reference": {
+    "repository": "IsaiahCalvo/Survey",
+    "commit": "4f3abfb7dc7c75627ac8bae408f42d15162350ac"
+  },
   "entries": [
     {
       "source": "src/components/Callout/types.js",
@@ -22,8 +26,62 @@
     {
       "source": "src/sidebar/pageMenuItems.js",
       "target": "sidebar/pageMenuItems.js",
-      "sha256": "aaf0aad189f09356fd99243239c10f77667b279d837a4137ba511ee85b7ca2c6",
-      "targetSha256": "aaf0aad189f09356fd99243239c10f77667b279d837a4137ba511ee85b7ca2c6"
+      "sha256": "60fdc23da311565747811d85ffa900f23c187f93461164d800193441ada7a13b",
+      "targetSha256": "60fdc23da311565747811d85ffa900f23c187f93461164d800193441ada7a13b"
+    },
+    {
+      "source": "src/utils/viewerSideOverlay.js",
+      "target": "utils/viewerSideOverlay.js",
+      "sha256": "6fbe46e1f939877ad6e9a3d56eafa33df3536d124639b9323230673637c3ceab",
+      "targetSha256": "6fbe46e1f939877ad6e9a3d56eafa33df3536d124639b9323230673637c3ceab"
+    },
+    {
+      "source": "supabase/functions/_shared/annotationToolCatalog.js",
+      "target": "annotation/toolCatalog.js",
+      "sha256": "386dcea2886391bff5f3f8f51efe24b9b368563b7840acfbd3b2a5c8a5b13ad1",
+      "targetSha256": "386dcea2886391bff5f3f8f51efe24b9b368563b7840acfbd3b2a5c8a5b13ad1"
+    },
+    {
+      "source": "src/utils/pageRasterLod.js",
+      "target": "utils/pageRasterLod.js",
+      "sha256": "0445bff6cbfb26651737badd0db883d80d131b8d2b466710d738acddfd62ae00",
+      "targetSha256": "0445bff6cbfb26651737badd0db883d80d131b8d2b466710d738acddfd62ae00"
+    },
+    {
+      "source": "src/utils/pageRasterQueue.js",
+      "target": "utils/pageRasterQueue.js",
+      "sha256": "21119dcd433a8c9802d757f3175b4a4bd3760fe99a23b8ba06ae10bc1e0f42e9",
+      "targetSha256": "21119dcd433a8c9802d757f3175b4a4bd3760fe99a23b8ba06ae10bc1e0f42e9"
+    },
+    {
+      "source": "src/utils/pageViewDocument.js",
+      "target": "utils/pageViewDocument.js",
+      "sha256": "ebdc542024328c23d388fd464d462715764bc2570f03337c791e642f07f0ca6b",
+      "targetSha256": "ebdc542024328c23d388fd464d462715764bc2570f03337c791e642f07f0ca6b"
+    },
+    {
+      "source": "src/utils/pdfPageCacheTrim.js",
+      "target": "utils/pdfPageCacheTrim.js",
+      "sha256": "b5bdf11c7285cca9a9e3c2bb2bf44cb885ad9d1b9b583e63a42c23c53e42c30c",
+      "targetSha256": "b5bdf11c7285cca9a9e3c2bb2bf44cb885ad9d1b9b583e63a42c23c53e42c30c"
+    },
+    {
+      "source": "src/utils/nativeTextDragSelection.js",
+      "target": "utils/nativeTextDragSelection.js",
+      "sha256": "514fa46acf094e537126bbef5301b266b3ed26bb79802505dd7c3cbe4b98979f",
+      "targetSha256": "514fa46acf094e537126bbef5301b266b3ed26bb79802505dd7c3cbe4b98979f"
+    },
+    {
+      "source": "src/utils/pdfjsTextContent.js",
+      "target": "utils/pdfjsTextContent.js",
+      "sha256": "58758a91965b507f9b8d9b98c176a9357b46da47ddaf726c0acf6d73c524dadb",
+      "targetSha256": "58758a91965b507f9b8d9b98c176a9357b46da47ddaf726c0acf6d73c524dadb"
+    },
+    {
+      "source": "src/utils/panTextSelect.js",
+      "target": "utils/panTextSelect.js",
+      "sha256": "54c91d7ac401fd9ce1a92318198552e747742b691ddca9d3170da11f69b8bbdd",
+      "targetSha256": "54c91d7ac401fd9ce1a92318198552e747742b691ddca9d3170da11f69b8bbdd"
     },
     {
       "source": "src/utils/arrayExtrema.js",
@@ -70,8 +128,8 @@
     {
       "source": "src/utils/markToolGroup.js",
       "target": "utils/markToolGroup.js",
-      "sha256": "3a18ad458ca5faa1374f70c367cbdd385b3faf72f821ac2e72c3c5ac1c4d880f",
-      "targetSha256": "3a18ad458ca5faa1374f70c367cbdd385b3faf72f821ac2e72c3c5ac1c4d880f"
+      "sha256": "85acec9d7cc107973d895daf2468cd59d07307c725eb9d1dd912e9df5e758930",
+      "targetSha256": "85acec9d7cc107973d895daf2468cd59d07307c725eb9d1dd912e9df5e758930"
     },
     {
       "source": "src/utils/pageAnchoredControls.js",
@@ -94,8 +152,8 @@
     {
       "source": "src/utils/responsiveToolbar.js",
       "target": "utils/responsiveToolbar.js",
-      "sha256": "52468ab0965fb1757ac23f560c250fe59f157bacba971e255a6d82280413da10",
-      "targetSha256": "52468ab0965fb1757ac23f560c250fe59f157bacba971e255a6d82280413da10"
+      "sha256": "73ac1226a389dcc82e5bccae85ae576dfe9c2a2806af3bee13984a0f774d6dee",
+      "targetSha256": "73ac1226a389dcc82e5bccae85ae576dfe9c2a2806af3bee13984a0f774d6dee"
     },
     {
       "source": "src/utils/selectModes.js",
@@ -114,6 +172,132 @@
       "target": "utils/lassoGeometry.js",
       "sha256": "831a651303e9a4fed6b7d3895551f3d7d1546fb54db7e60afdeeef029236ad52",
       "targetSha256": "66325c9b5056dbda6bc5c3a414001da9672b1f329e36edb461104e0e9a5196a6"
+    },
+    {
+      "source": "src/components/PageGridToggle.jsx",
+      "target": "view-options/components/PageGridToggle.jsx",
+      "sha256": "c40e9dddfda872ecb87441d2afe2751fc263e573b3d867d54021cc2b66f4e189",
+      "targetSha256": "c40e9dddfda872ecb87441d2afe2751fc263e573b3d867d54021cc2b66f4e189",
+      "adaptation": "Original grid toggle and glyph."
+    },
+    {
+      "source": "src/components/SnappingToggle.jsx",
+      "target": "view-options/components/SnappingToggle.jsx",
+      "sha256": "bfac0bd76a2ad5e939d927269a798c1dfa3c25ba1131dd41b0f281467bfb7ded",
+      "targetSha256": "c7ff6c0c1935707d7603e0e0a20563ed316a1b479c98062fa0ec2b0ad1d0c958",
+      "adaptation": "Host keyboard, typing and status adapters."
+    },
+    {
+      "source": "src/components/SnapGuidesLayer.jsx",
+      "target": "view-options/components/SnapGuidesLayer.jsx",
+      "sha256": "13eb9c7ad1eabcda680591b6eaa44f2a7baf62d94879801668b2b6fdd2e79df2",
+      "targetSha256": "be9d08adee0963d7c7eed4c29120efa9b566c302b44846bb7138b9d68cfeabc8",
+      "adaptation": "Host accent; original guide drawing."
+    },
+    {
+      "source": "src/utils/pageGrid.js",
+      "target": "view-options/utils/pageGrid.js",
+      "sha256": "498b0d4ed764aa0f0ffeb57e11f30ef9cf2e3a5ec207101ae31447499f8bd3b8",
+      "targetSha256": "dbae778f43632f59a8a211d7c3ef34662aea26a8886a7b37b41ef33c8a4f2fb3",
+      "adaptation": "Walkthru preference key."
+    },
+    {
+      "source": "src/utils/annotationPreferences.js",
+      "target": "view-options/utils/annotationPreferences.js",
+      "sha256": "f10d876a10853b33b624b1d1c6626242d1348ee1bea0dd879e71301c46f093c1",
+      "targetSha256": "7b576ddf98b0e8bd93f8604998ebda383d59291b3518d9060393c40dcad6965e",
+      "adaptation": "Walkthru snapping preference key."
+    },
+    {
+      "source": "src/utils/snapGuides.js",
+      "target": "view-options/utils/snapGuides.js",
+      "sha256": "baf150ce065ae67b1f6bd788ccf1c56c1e4a4f5920cf795200cda6375db2c252",
+      "targetSha256": "baf150ce065ae67b1f6bd788ccf1c56c1e4a4f5920cf795200cda6375db2c252",
+      "adaptation": "Original snap math."
+    },
+    {
+      "source": "src/utils/drawSnap.js",
+      "target": "view-options/utils/drawSnap.js",
+      "sha256": "746afb28ca79dcaf78375baa56a5e9ff465bb0cc64744959a9f2c42048c1b519",
+      "targetSha256": "746afb28ca79dcaf78375baa56a5e9ff465bb0cc64744959a9f2c42048c1b519",
+      "adaptation": "Original draw snap math."
+    },
+    {
+      "source": "src/utils/svgTransformMath.js",
+      "target": "view-options/utils/svgTransformMath.js",
+      "sha256": "468cc4f41d50ade03f212cd05998bd8fc3428d7282d98ff2db11d55e63d38f04",
+      "targetSha256": "468cc4f41d50ade03f212cd05998bd8fc3428d7282d98ff2db11d55e63d38f04",
+      "adaptation": "Original guide transform math."
+    },
+    {
+      "source": "src/utils/svgBoundingBox.js",
+      "target": "view-options/utils/svgBoundingBox.js",
+      "sha256": "6cb4ce782971960eaacceb5dc8f1f5aff8ce39f6686b510afe45498431bd263a",
+      "targetSha256": "b879feb5be7bf9896454ef7498b8ec3abbf69c659ebc46a08c47b7f953bfd82a",
+      "adaptation": "Line endpoint and center excerpts; host omits Fabric storage."
+    },
+    {
+      "source": "src/styles/pageGrid.css",
+      "target": "view-options/styles/pageGrid.css",
+      "sha256": "880ecef642b24fbf9cd9d661af91a69017fdc266580078cb2f0e7820b970f6e9",
+      "targetSha256": "80b4e7c6ca993895cd9b9a101e02af8ef33bfa9c0b8d0c1d67b4bc845ff22c6e",
+      "adaptation": "Host page selectors, bitmap/markup stacking and accent."
+    },
+    {
+      "source": "src/components/PdfjsViewerContainer.jsx",
+      "target": "components/PdfPageCanvas.jsx",
+      "sha256": "1ba9911984b66ac85881be3d48b1ad792b75aa620db7e0bc94d1df2189cca6e2",
+      "targetSha256": "e38ad9a52b10dbcab935de2fbda2cb8ea90ece04c2de05e88bc84e479944733f",
+      "adaptation": "Retained page raster/cache section; host DPR/error/readiness props and enum adapter."
+    },
+    {
+      "source": "src/components/PdfjsTextLayer.jsx",
+      "target": "components/PdfjsTextLayer.jsx",
+      "sha256": "c265a48c939edf577a0dc4ae5f8f42c36fd659abfbbba2b0c25b06933a465ba3",
+      "targetSha256": "18470c4be8d39faa8476b6e21ee2c9adcdd57f5a54abaf1446aca45461c3b9d3",
+      "adaptation": "Lazy engine import for Next.js client loading; selection and CSS retained."
+    },
+    {
+      "source": "src/components/PdfjsViewerContainer.jsx",
+      "target": "../use-survey-pan-text-selection.jsx",
+      "sha256": "1ba9911984b66ac85881be3d48b1ad792b75aa620db7e0bc94d1df2189cca6e2",
+      "targetSha256": "de1f2d128c584da8cbd124800a6a238a58476d82f408c620ab3151e686e89c65",
+      "adaptation": "Pan text hover effect; host viewport, keyboard and mark target adapters."
+    },
+    {
+      "source": "src/Icons.jsx",
+      "target": "SurveyIcon.jsx",
+      "sha256": "8683986a042f1fd13355c1265361cb08269c86d7713284be744be0c2115e651d",
+      "targetSha256": "55523cc2c9a2aa6cb21ae0f0b14a4bda52bf52b63a96cc2596e639be3c919ecf",
+      "adaptation": "Survey SVG renderers with Walkthru asset/palette adapter."
+    },
+    {
+      "source": "src/TabBar.jsx",
+      "target": "tabs/TabBar.jsx",
+      "sha256": "cf1ca52db4628b0308d42740cbc7d3a804635967b7ea0a6924caa039f0728930",
+      "targetSha256": "cffb83c7da388e4cf08731b78d3f5626e7a2f89e7aed5d2f057db41d4da6e22c",
+      "adaptation": "Walkthru imports, colors, pending state and menu capability adapters."
+    },
+    {
+      "source": "src/TabBar.css",
+      "target": "tabs/TabBar.css",
+      "sha256": "13b39008b6676ce5f08dcf449d0defd4523478b9441a61557d7ae98c39a2095b",
+      "targetSha256": "03a950ed09d066a52faebb663e6805f41c9e727a79b82905b7eeb54025dcdd94",
+      "adaptation": "Scoped Walkthru theme variables."
+    },
+    {
+      "source": "src/components/Tooltip.jsx",
+      "target": "tabs/Tooltip.jsx",
+      "sha256": "fcae7659308ae9d2d4fc208484438ee2cf7039ec1658f1be848c522062358cbe",
+      "targetSha256": "014ce243ae3e1c17a248c68f3d95b71cefb1aef9b59eff4dbb93443752464346",
+      "adaptation": "Walkthru geometry import and hook lint adapters."
+    },
+    {
+      "source": "src/reorder/flatReorderUtils.js",
+      "target": "tabs/flatReorderUtils.js",
+      "sha256": "1e97aa91408005b70fc07b6a2bbe51f9592e1dac4c5b5b072d5a02a5c33f28d7",
+      "targetSha256": "1e97aa91408005b70fc07b6a2bbe51f9592e1dac4c5b5b072d5a02a5c33f28d7",
+      "adaptation": "Original reorder helpers."
     }
   ]
 }

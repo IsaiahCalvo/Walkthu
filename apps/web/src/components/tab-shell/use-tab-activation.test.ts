@@ -244,8 +244,11 @@ function renderActivationHook({
     tabs,
     activeIndex,
     closeTab,
+    closeTabs: vi.fn(),
     openWalkthrough,
     setActive: vi.fn(),
+    reorderTabs: vi.fn(),
+    renameTab: vi.fn(),
     applyHydratedTabs: vi.fn(),
   } satisfies UseTabStateReturn;
 

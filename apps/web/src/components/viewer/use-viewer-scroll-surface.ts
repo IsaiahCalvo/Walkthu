@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, type RefObject } from "react";
-import { clampTransform, type ViewerTransform } from "./viewer-transform";
+import type { ViewerTransform } from "./viewer-transform";
+import { clampViewerTransform, viewerSideInsets } from "./viewer-side-room";
 
 export type ViewerTransformStore = {
   subscribe: (listener: () => void) => () => void;
@@ -26,18 +27,21 @@ export function createViewerScrollSurface(options: Omit<Options, "transformStore
     const viewport = viewportRef.current;
     if (!viewport) return;
     options.notifyViewerInteraction();
-    options.applyLiveTransform(clampTransform(
-      { ...transformRef.current, [axis]: -offset },
-      viewport.clientWidth, viewport.clientHeight,
-      layerNaturalRef.current.w, layerNaturalRef.current.h,
+    options.applyLiveTransform(clampViewerTransform(
+      { ...transformRef.current, [axis]: axis === "tx" ? viewerSideInsets(viewport).left - offset : -offset },
+      viewport, layerNaturalRef.current,
     ));
   };
   return {
     get clientWidth() { return viewportRef.current?.clientWidth ?? 0; },
     get clientHeight() { return viewportRef.current?.clientHeight ?? 0; },
-    get scrollWidth() { return Math.max(this.clientWidth, layerNaturalRef.current.w * transformRef.current.scale); },
+    get scrollWidth() {
+      const viewport = viewportRef.current;
+      const room = viewport ? viewerSideInsets(viewport) : { left: 0, right: 0 };
+      return Math.max(this.clientWidth, layerNaturalRef.current.w * transformRef.current.scale + room.left + room.right);
+    },
     get scrollHeight() { return Math.max(this.clientHeight, layerNaturalRef.current.h * transformRef.current.scale); },
-    get scrollLeft() { return Math.max(0, -transformRef.current.tx); },
+    get scrollLeft() { return Math.max(0, (viewportRef.current ? viewerSideInsets(viewportRef.current).left : 0) - transformRef.current.tx); },
     set scrollLeft(offset: number) { setScroll("tx", offset); },
     get scrollTop() { return Math.max(0, -transformRef.current.ty); },
     set scrollTop(offset: number) { setScroll("ty", offset); },

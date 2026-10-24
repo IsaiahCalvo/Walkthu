@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SurveyIcon } from "./survey/SurveyIcon";
+import { useTooltip } from "./survey/tabs/Tooltip";
 import {
   clampZoomPercent,
   MIN_ZOOM_PERCENT,
@@ -20,6 +22,7 @@ export function ZoomPercentControl({
   onZoomOut: () => void;
   onZoomPercentChange: (percent: number) => void;
 }) {
+  const tip = useTooltip();
   const [isEditingPercent, setIsEditingPercent] = useState(false);
   const [percentInput, setPercentInput] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -46,18 +49,19 @@ export function ZoomPercentControl({
 
   return (
     <div
-      className={`flex ${railOpen ? "h-8 min-w-[92px] items-center justify-center gap-0.5 px-1" : "flex-col items-center gap-0.5"}`}
+      className={`flex ${railOpen ? "h-8 min-w-[92px] items-center justify-center gap-0.5 px-1" : "flex-col items-center gap-1"}`}
     >
       <button
         type="button"
-        onClick={onZoomOut}
-        aria-label="Zoom out"
-        className="flex h-7 w-7 items-center justify-center rounded text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+        onClick={railOpen ? onZoomOut : onZoomIn}
+        aria-label={railOpen ? "Zoom out" : "Zoom in"}
+        {...tip(railOpen ? "Zoom out" : "Zoom in", railOpen ? "above" : "left")}
+        className="flex h-6 w-6 items-center justify-center rounded text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
       >
-        <span aria-hidden="true">-</span>
+        <SurveyIcon name={railOpen ? "minus" : "plus"} size={14} />
       </button>
       {isEditingPercent ? (
-        <span className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]">
+        <span className="inline-flex h-5 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]">
           <input
             ref={inputRef}
             value={percentInput}
@@ -80,26 +84,28 @@ export function ZoomPercentControl({
             aria-label="Zoom percentage"
             inputMode="numeric"
             pattern="[0-9]*"
-            className="h-4 w-[6ch] bg-transparent p-0 text-center text-[10px] tabular-nums text-[var(--text-secondary)] outline-none"
+            className="h-5 w-[6ch] bg-transparent p-0 text-center text-[10px] tabular-nums text-[var(--text-secondary)] outline-none"
           />
         </span>
       ) : (
         <button
           type="button"
           aria-label="Edit zoom percentage"
+          {...tip("Zoom percentage", railOpen ? "above" : "left")}
           onClick={beginPercentEdit}
-          className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]"
+          className="inline-flex h-5 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]"
         >
           {percentLabel}
         </button>
       )}
       <button
         type="button"
-        onClick={onZoomIn}
-        aria-label="Zoom in"
-        className="flex h-7 w-7 items-center justify-center rounded text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+        onClick={railOpen ? onZoomIn : onZoomOut}
+        aria-label={railOpen ? "Zoom in" : "Zoom out"}
+        {...tip(railOpen ? "Zoom in" : "Zoom out", railOpen ? "above" : "left")}
+        className="flex h-6 w-6 items-center justify-center rounded text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
       >
-        <span aria-hidden="true">+</span>
+        <SurveyIcon name={railOpen ? "plus" : "minus"} size={14} />
       </button>
     </div>
   );

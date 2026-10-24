@@ -18,6 +18,7 @@ export function ViewerRailActions({
   floors,
   activeFloorId,
 }: Props) {
+  const [downloadError,setDownloadError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -34,8 +35,9 @@ export function ViewerRailActions({
   return (
     <>
       <div ref={rootRef} className="relative flex justify-center">
-        {menuOpen ? (
-          <div
+      {downloadError ? <div role="alert" className="absolute z-[90] bottom-full left-2 mb-2 w-64 rounded border border-[var(--border-2)] bg-[var(--bg-chrome)] p-2 text-xs">{downloadError}<button type="button" aria-label="Dismiss download error" onClick={()=>setDownloadError(null)} className="ml-2">×</button></div> : null}
+        <div
+            hidden={!menuOpen}
             role="menu"
             aria-label="Share or download"
             className="absolute bottom-full left-2 z-[90] mb-2 w-44 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
@@ -58,10 +60,10 @@ export function ViewerRailActions({
                 floors={floors}
                 activeFloorId={activeFloorId}
                 title={title}
+                onRequestError={setDownloadError}
               />
             </div>
           </div>
-        ) : null}
         <button
           type="button"
           aria-label="Share or download"

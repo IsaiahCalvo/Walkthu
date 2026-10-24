@@ -1,12 +1,14 @@
 "use client";
+import {useTooltip} from "./tabs/Tooltip";
 import {SurveyIcon} from "./SurveyIcon";
 import {SELECT_MODE_OPTIONS,getSelectModeIconName,type SelectMode} from "./utils/selectModes";
 import {selectionModeStore,useSelectionSettings} from "./selection-mode-store";
 
 export function SelectionModeControls({onChange}:{onChange:(mode:SelectMode)=>void}){
   const settings=useSelectionSettings();
-  return <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex shrink-0 items-center gap-0.5">
-    {SELECT_MODE_OPTIONS.map(option=><button key={option.mode} type="button" data-tool-switch="" title={option.label} aria-label={option.label} aria-pressed={settings.mode===option.mode} onClick={()=>onChange(option.mode)} className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"><SurveyIcon name={getSelectModeIconName(option.mode)} size={20}/></button>)}
+  const tip=useTooltip();
+  return <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex shrink-0 items-center gap-1.5">
+    {SELECT_MODE_OPTIONS.map(option=><button key={option.mode} type="button" data-tool-switch="" {...tip(option.label,"below")} aria-label={option.label} aria-pressed={settings.mode===option.mode} onClick={()=>onChange(option.mode)} className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"><SurveyIcon name={getSelectModeIconName(option.mode)} size={16}/></button>)}
   </div>;
 }
 

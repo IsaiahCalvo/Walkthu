@@ -34,6 +34,7 @@ import {
 } from "./pdf-imported-annotation-overlay-model";
 import { useViewerActiveState } from "./viewer-active-state";
 import { useIsReadonly } from "./viewer-mode";
+import { registerImportedPanAnnotationHits } from "./stroke-layer/pan-annotation-hit";
 import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit-actions";
 
 function mergeImportedAnnotationSelection(
@@ -105,6 +106,7 @@ export function PdfImportedAnnotationOverlay({
   const ownsActiveViewer =
     activeViewer.isActive && Boolean(activeViewer.walkthroughId);
   const layerRef = useRef<HTMLDivElement | null>(null);
+  const panHitFrameRef = useRef<SVGSVGElement | null>(null);
   const dragRef = useRef<{
     id: string;
     mode: ImportedAnnotationDragMode;
@@ -240,6 +242,11 @@ export function PdfImportedAnnotationOverlay({
     () => annotations.filter((annotation) => !annotation.hidden),
     [annotations],
   );
+  useEffect(() => {
+    const svg = panHitFrameRef.current;
+    if (!svg || pageWidth <= 0 || pageHeight <= 0) return;
+    return registerImportedPanAnnotationHits(svg, { width: pageWidth, height: pageHeight, userScale: safeUserScale, annotations: visibleAnnotations });
+  }, [pageWidth, pageHeight, safeUserScale, visibleAnnotations]);
   const annotationIdsOnPage = useMemo(
     () => new Set(visibleAnnotations.map((annotation) => annotation.id)),
     [visibleAnnotations],
@@ -555,6 +562,7 @@ export function PdfImportedAnnotationOverlay({
           : undefined
       }
     >
+      <svg ref={panHitFrameRef} data-pan-imported-annotation-page={pageKey} aria-hidden="true" viewBox={`0 0 ${pageWidth} ${pageHeight}`} preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />
       {visibleAnnotations.map((annotation) => (
         <PdfImportedAnnotationItem
           key={annotation.id}

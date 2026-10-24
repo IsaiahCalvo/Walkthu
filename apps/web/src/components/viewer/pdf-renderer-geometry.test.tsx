@@ -133,6 +133,7 @@ vi.mock("react-pdf", async () => {
       onLoadSuccess: (page: {
         originalWidth: number;
         originalHeight: number;
+        getViewport: (params:{scale:number})=>{width:number;height:number};
         getAnnotations: () => Promise<[]>;
       }) => void;
       onRenderSuccess: () => void;
@@ -161,6 +162,7 @@ vi.mock("react-pdf", async () => {
               onLoadSuccess({
                 originalWidth: size.width,
                 originalHeight: size.height,
+                getViewport: ({scale})=>({width:size.width*scale,height:size.height*scale}),
                 getAnnotations: async () => [],
               });
             }}

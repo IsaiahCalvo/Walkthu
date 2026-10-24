@@ -120,6 +120,11 @@ import {
   type PartialEraserDrag,
 } from "./use-eraser-drag";
 
+import { registerPanAnnotationHits } from "./pan-annotation-hit";
+import { annotationSnapTargets, isSnappableStroke, snapShapePoint } from "./annotation-snapping";
+import SnapGuidesLayer from "../survey/view-options/components/SnapGuidesLayer";
+import { buildSnapGuides, snapFeatures, sameSnapGuides, isAnnotationSnapFree, snapMoveBox, snapThreshold, type SnapGuides } from "../survey/view-options/utils/snapGuides";
+
 import { eraserCursor } from "../eraser-cursor";
 import { useEraserCursor } from "../use-eraser-cursor";
 import { createErasePreview } from "./erase-preview";
@@ -128,6 +133,8 @@ import { planErase, type ErasePlan, type ErasePlanInput } from "./erase-plan";
 
 // Re-export the server-side row shape so consumers don't have to know two types.
 export type AnnotationRecord = ServerAnnotationRecord;
+
+type CalloutPartDrag = { pointerId: number; annotationId: string; initialStroke: AnnotationStroke; part: "tip" | "knee" | "box"; start: StrokePoint; offset: StrokePoint };
 
 export type StrokeLayerProps = {
   walkthroughId: string;
@@ -648,10 +655,32 @@ export function PageStrokeOverlay({
     stroke: AnnotationStroke;
   } | null>(null);
   const [shapeConstrain, setShapeConstrain] = useState(false);
+  const [snapGuides, setSnapGuides] = useState<SnapGuides | null>(null);
+  const showSnapGuides = useCallback((next: SnapGuides | null) => {
+    setSnapGuides(previous => sameSnapGuides(previous, next) ? previous : next);
+  }, []);
+  const resolveShapeSnap = useCallback((anchor: StrokePoint | null, point: StrokePoint, event: { altKey?: boolean; shiftKey?: boolean; pointerType?: string }) => {
+    const result = snapShapePoint(anchor, point, annotations, pageRect.w, pageRect.h, visualScreenToLocalScale, event);
+    showSnapGuides(result.endpoint ? { lines: [], points: [], endpoint: result.endpoint } : null);
+    return result;
+  }, [annotations, pageRect.w, pageRect.h, visualScreenToLocalScale, showSnapGuides]);
+  const resolveCalloutPoint = useCallback((drag: CalloutPartDrag, point: StrokePoint, event: { altKey?: boolean }) => {
+    const raw = { xPct: point.xPct - drag.offset.xPct, yPct: point.yPct - drag.offset.yPct };
+    if (drag.part !== "box") return resolveShapeSnap(null, raw, event).point;
+    if (isAnnotationSnapFree(event)) { showSnapGuides(null); return raw; }
+    const box = textBoxFromStroke(drag.initialStroke, pageRect.w, pageRect.h);
+    if (!box) return raw;
+    const moving = { left: raw.xPct * pageRect.w, top: raw.yPct * pageRect.h, width: box.width, height: box.height };
+    const targets = annotationSnapTargets(annotations, drag.annotationId, pageRect.w, pageRect.h);
+    const offset = snapMoveBox(moving, targets, snapThreshold(visualScreenToLocalScale));
+    const shown = { ...moving, left: moving.left + offset.dx, top: moving.top + offset.dy };
+    showSnapGuides(buildSnapGuides(shown, snapFeatures(shown), targets));
+    return { xPct: shown.left / pageRect.w, yPct: shown.top / pageRect.h };
+  }, [annotations, pageRect.w, pageRect.h, visualScreenToLocalScale, showSnapGuides, resolveShapeSnap]);
   const [textDraft, setTextDraft] = useState<TextBoxDraft | null>(null);
   const textStyle = (textDraft?.kind ?? activeTool) === "callout" ? calloutStyle : plainTextStyle;
   const textCommitRef = useRef<TextBoxDraft | null>(null);
-  const calloutDragRef = useRef<{ pointerId: number; annotationId: string; initialStroke: AnnotationStroke; part: "tip" | "knee" | "box"; start: StrokePoint; offset: StrokePoint } | null>(null);
+  const calloutDragRef = useRef<CalloutPartDrag | null>(null);
   const textDragRef = useRef<{ pointerId: number; start: StrokePoint;rotation?:PageViewTransform["rotation"] } | null>(null);
   useEffect(() => {
     if (!textDraft?.annotationId) return;
@@ -671,6 +700,16 @@ export function PageStrokeOverlay({
   const rootPointerEvents =
     canMutate && !erasePlanning && isNearViewport && interactive ? "auto" : "none";
   const shouldPaintAnnotations = isNearViewport || liveStroke !== null;
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || !shouldPaintAnnotations || pageRect.w <= 0 || pageRect.h <= 0) return;
+    return registerPanAnnotationHits(svg, {
+      width: pageRect.w,
+      height: pageRect.h,
+      strokes: annotations.filter(annotation => annotation.id !== textDraft?.annotationId).map(annotation => transformPreview?.annotationId === annotation.id ? transformPreview.stroke : annotation.stroke),
+    });
+  }, [annotations, pageRect.w, pageRect.h, shouldPaintAnnotations, textDraft?.annotationId, transformPreview]);
+
 
   useEffect(() => {
     if (!isNearViewport) return;
@@ -703,7 +742,7 @@ export function PageStrokeOverlay({
     return () => ro.disconnect();
   }, []);
 
-  const tracksScreenScale = Boolean(textDraft) || (isSelectTool && annotations.some(annotation=>selectedAnnotationIds.has(annotation.id)));
+  const tracksScreenScale = isShapeToolActive || Boolean(textDraft) || (isSelectTool && annotations.some(annotation=>selectedAnnotationIds.has(annotation.id)));
   useEffect(() => {
     if (!tracksScreenScale) return;
     if(scaleSource){
@@ -951,6 +990,8 @@ export function PageStrokeOverlay({
       setTransformSession({
         annotationId: annotation.id,
         initialStroke: annotation.stroke,
+        pageWidth: pageRect.w,
+        pageHeight: pageRect.h,
         start: { x: point.xPct * pageRect.w, y: point.yPct * pageRect.h },
         bbox,
         mode,
@@ -1023,8 +1064,9 @@ export function PageStrokeOverlay({
       if (!isDrawingToolActive && !isShapeToolActive) return;
       // Drawing tools always start fresh ink; saved-stroke hit targets only
       // mount for select and whole-erase modes.
-      const point = eventToPercent(e);
+      let point = eventToPercent(e);
       if (!point) return;
+      if (activeTool === "shape-line" || activeTool === "shape-arrow") point = resolveShapeSnap(null, point, e).point;
       e.preventDefault();
       // Capture the pointer so move/up keep firing even if the cursor leaves
       // the SVG bounds mid-stroke.
@@ -1069,6 +1111,7 @@ export function PageStrokeOverlay({
       });
     },
     [
+      resolveShapeSnap,
       commitTextDraft,
       editText,
       annotations,
@@ -1098,7 +1141,7 @@ export function PageStrokeOverlay({
       if (calloutDrag && calloutDrag.pointerId === e.pointerId) {
         const point = eventToPercent(e);
         if (point && Math.hypot((point.xPct - calloutDrag.start.xPct) * pageRect.w, (point.yPct - calloutDrag.start.yPct) * pageRect.h) > 3) {
-          const stroke = updateCalloutPart(calloutDrag.initialStroke, calloutDrag.part, { xPct: point.xPct - calloutDrag.offset.xPct, yPct: point.yPct - calloutDrag.offset.yPct }, pageRect.w, pageRect.h);
+          const stroke = updateCalloutPart(calloutDrag.initialStroke, calloutDrag.part, resolveCalloutPoint(calloutDrag, point, e), pageRect.w, pageRect.h);
           if (stroke) setTransformPreview({ annotationId: calloutDrag.annotationId, stroke });
         }
         return;
@@ -1133,12 +1176,14 @@ export function PageStrokeOverlay({
         // stroke and replacing its hit target between the two clicks.
         if (Math.hypot(current.x - transformSession.start.x, current.y - transformSession.start.y) < 3 * visualScreenToLocalScale) {
           setTransformPreview(null);
+          showSnapGuides(null);
           return;
         }
         const transform = transformForSession(
           transformSession,
           current,
           e.shiftKey,
+          { targets: isSnappableStroke(transformSession.initialStroke) ? annotationSnapTargets(annotations, transformSession.annotationId, pageRect.w, pageRect.h) : [], inverseScale: visualScreenToLocalScale, altKey: e.altKey },
         );
         const stroke = transformStroke(
           transformSession.mode === "move" ? transformSession.initialStroke : calloutBoxStroke(transformSession.initialStroke),
@@ -1152,8 +1197,12 @@ export function PageStrokeOverlay({
           const segments = box && leader ? calloutSegments(box, leader, pageRect.w, pageRect.h) : null;
           const nextStroke = segments ? { ...stroke, points: segments[0]!, geometry: { type: "centerline" as const, segments } } : stroke;
           setTransformPreview({ annotationId: transformSession.annotationId, stroke: nextStroke });
+          const shownBox = selectionBBox(calloutBoxStroke(nextStroke), pageRect.w, pageRect.h);
+          const targets = annotationSnapTargets(annotations, transformSession.annotationId, pageRect.w, pageRect.h);
+          showSnapGuides(shownBox && isSnappableStroke(nextStroke) && !isAnnotationSnapFree(e) && transformSession.mode !== "rotate" ? buildSnapGuides(shownBox, snapFeatures(shownBox), targets) : null);
         } else {
           setTransformPreview(null);
+          showSnapGuides(null);
         }
         return;
       }
@@ -1162,8 +1211,10 @@ export function PageStrokeOverlay({
       const point = eventToPercent(e);
       if (!point) return;
       if (liveStroke.shapeTool) {
-        setShapeConstrain(e.shiftKey);
-        onStrokePoint(point, e.pointerId);
+        const linear = liveStroke.shapeTool === "shape-line" || liveStroke.shapeTool === "shape-arrow";
+        const resolved = linear ? resolveShapeSnap(liveStroke.points[0] ?? null, point, e) : { point, endpoint: null };
+        setShapeConstrain(e.shiftKey && !resolved.endpoint);
+        onStrokePoint(resolved.point, e.pointerId);
         return;
       }
       pointCounterRef.current += 1;
@@ -1182,6 +1233,10 @@ export function PageStrokeOverlay({
       }
     },
     [
+      annotations,
+      resolveShapeSnap,
+      resolveCalloutPoint,
+      showSnapGuides,
       textStyle.widthPx,
       eventToPercent,
       liveStroke,
@@ -1202,9 +1257,10 @@ export function PageStrokeOverlay({
         const point = eventToPercent(e);
         const annotation = annotations.find(item => item.id === calloutDrag.annotationId);
         const moved = point && Math.hypot((point.xPct - calloutDrag.start.xPct) * pageRect.w, (point.yPct - calloutDrag.start.yPct) * pageRect.h) > 3;
-        const stroke = point && moved ? updateCalloutPart(calloutDrag.initialStroke, calloutDrag.part, { xPct: point.xPct - calloutDrag.offset.xPct, yPct: point.yPct - calloutDrag.offset.yPct }, pageRect.w, pageRect.h) : transformPreview?.stroke;
+        const stroke = point && moved ? updateCalloutPart(calloutDrag.initialStroke, calloutDrag.part, resolveCalloutPoint(calloutDrag, point, e), pageRect.w, pageRect.h) : transformPreview?.stroke;
         if (annotation && stroke && JSON.stringify(stroke) !== JSON.stringify(annotation.stroke)) onUpdateAnnotation(annotation, stroke);
         setTransformPreview(null);
+        showSnapGuides(null);
         return;
       }
       const textDrag = textDragRef.current;
@@ -1235,6 +1291,7 @@ export function PageStrokeOverlay({
         }
         setTransformSession(null);
         setTransformPreview(null);
+        showSnapGuides(null);
         return;
       }
       if (!liveStroke) return;
@@ -1245,8 +1302,12 @@ export function PageStrokeOverlay({
         /* ignore */
       }
       if (liveStroke.shapeTool) {
-        const end = eventToPercent(e);
+        const rawEnd = eventToPercent(e);
+        const linear = liveStroke.shapeTool === "shape-line" || liveStroke.shapeTool === "shape-arrow";
+        const resolved = rawEnd && linear ? resolveShapeSnap(liveStroke.points[0] ?? null, rawEnd, e) : { point: rawEnd, endpoint: null };
+        const end = resolved.point;
         setShapeConstrain(false);
+        showSnapGuides(null);
         onStrokeEnd(e.pointerId, (stroke) => {
           const start = stroke.points[0];
           if (!start || !end) return null;
@@ -1264,7 +1325,7 @@ export function PageStrokeOverlay({
             tool: stroke.shapeTool!,
             start,
             end,
-            constrain: e.shiftKey,
+            constrain: e.shiftKey && !resolved.endpoint,
             pageWidth: pageRect.w,
             pageHeight: pageRect.h,
             color: penStyle.color,
@@ -1283,6 +1344,9 @@ export function PageStrokeOverlay({
       onStrokeEnd(e.pointerId);
     },
     [
+      resolveShapeSnap,
+      resolveCalloutPoint,
+      showSnapGuides,
       textStyle.widthPx,
       penStyle.opacity,
       liveStroke,
@@ -1312,9 +1376,10 @@ export function PageStrokeOverlay({
       setTransformSession(null);
       setTransformPreview(null);
       setShapeConstrain(false);
+      showSnapGuides(null);
       if (liveStroke) onStrokeCancel(event.pointerId);
     },
-    [liveStroke, onStrokeCancel, clearErasePreview],
+    [liveStroke, onStrokeCancel, clearErasePreview, showSnapGuides],
   );
 
   // Live-stroke style — pulled per-tool so the in-progress path looks like
@@ -1339,6 +1404,7 @@ export function PageStrokeOverlay({
         })
       : null;
   const settleGesture = useEffectEvent((event?: Event) => {
+    showSnapGuides(null);
     const endText = Boolean(textDragRef.current) || event?.type === "blur" || event?.type === "toolchange";
     textDragRef.current = null;
     if(endText && canMutate) commitTextDraft();
@@ -1514,6 +1580,7 @@ shouldPaintAnnotations
           </mask>
         </defs>
         {savedInk}
+        <SnapGuidesLayer guides={snapGuides} inverseScale={visualScreenToLocalScale} />
 
         {isSelectTool && canMutate && selectedAnnotation && !selectedAnnotation.stroke.locked && selectedBBox ? (
           <g data-stroke-selection={selectedAnnotation.id} pointerEvents="none">

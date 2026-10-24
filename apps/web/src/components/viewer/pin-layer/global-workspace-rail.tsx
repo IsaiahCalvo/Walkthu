@@ -1,12 +1,14 @@
 "use client";
 
-import { cloneElement, type ReactElement, type ReactNode } from "react";
+import { cloneElement, useId, useRef, type ReactElement, type ReactNode } from "react";
+import { RailPanelHeader, useRailPanelMotion } from "../rail-panel-chrome";
+import { useTooltip } from "../survey/tabs/Tooltip";
 import { MediaIcon } from "./popup-icon-row";
 
-export const RAIL_OPEN_WIDTH = "340px";
+export const RAIL_OPEN_WIDTH = "308px";
 export const RAIL_CLOSED_WIDTH = "48px";
 
-const RAIL_TEXT_MUTED = "var(--text-muted)";
+const RAIL_TEXT_MUTED = "var(--text-secondary)";
 const RAIL_ACCENT = "var(--accent)";
 
 export type WorkspaceTab = "notes" | "media" | "audio" | "actions";
@@ -90,26 +92,38 @@ export function GlobalWorkspaceRail({
   railControls?: ReactElement<{ railOpen?: boolean }> | null;
   children: ReactNode;
 }) {
+  const tip = useTooltip();
+  const railRef = useRef<HTMLElement>(null);
+  const panelId = useId();
+  const { leaving, layoutOpen } = useRailPanelMotion(open);
+  const title = TABS.find(tab => tab.id === activeTab)!.label;
   return (
     <aside
+      ref={railRef}
       data-testid="global-workspace-panel"
       data-open={open}
-      className="pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-col overflow-visible border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out"
-      style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH }}
+      className="pointer-events-none absolute inset-y-0 right-0 z-[80] flex flex-col overflow-visible border-l border-[var(--border-1)] bg-transparent text-[var(--text-primary)]"
+      style={{ width: layoutOpen ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH }}
     >
-      {open ? (
-        <div className="absolute inset-y-0 left-0 right-12 min-w-0 overflow-x-hidden overflow-y-auto border-r border-[var(--border-1)] bg-[var(--bg-chrome)]">
-          {children}
+      {layoutOpen ? (
+        <div id={panelId} inert={!open} data-side="right" data-leaving={leaving} className="viewer-rail-panel pointer-events-auto absolute inset-y-0 right-12 flex w-[260px] min-w-0 flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)]">
+          <RailPanelHeader title={title} onClose={fromKeyboard => {
+            onOpenChange(false);
+            if (fromKeyboard) railRef.current?.querySelector<HTMLButtonElement>(`button[aria-label="${title}"]`)?.focus();
+          }} />
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">{children}</div>
         </div>
       ) : null}
-      <div className="absolute inset-y-0 right-0 flex w-12 flex-col bg-[var(--bg-chrome)]">
+      <div className="pointer-events-auto absolute inset-y-0 right-0 z-[1] flex w-12 flex-col bg-[var(--bg-chrome)]">
         <div className="relative flex flex-col gap-1 p-2">
           {TABS.map((tab) => {
-            const isActive = activeTab === tab.id;
+            const isActive = open && activeTab === tab.id;
             return (
               <div key={tab.id} className="group relative">
                 <button
                   type="button"
+                  {...tip(tab.label, "left")}
+                  aria-controls={isActive ? panelId : undefined}
                   onClick={() => {
                     if (open && isActive) onOpenChange(false);
                     else onSelectTab(tab.id);
@@ -118,17 +132,15 @@ export function GlobalWorkspaceRail({
                   aria-label={tab.label}
                   aria-expanded={open && isActive}
                 >
-                  <WorkspaceIcon name={tab.icon} size={23} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
+                  <WorkspaceIcon name={tab.icon} size={18} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
                 </button>
-                <div className="pointer-events-none absolute right-full top-1/2 z-[2000] mr-2 -translate-y-1/2 whitespace-nowrap rounded border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-[6px] text-[12px] text-[var(--text-primary)] opacity-0 shadow-[0_2px_8px_rgba(0,0,0,0.3)] transition-opacity group-hover:opacity-100">
-                  {tab.label}
-                </div>
+
               </div>
             );
           })}
         </div>
         {railControls ? (
-          <div className="mt-auto border-t border-[var(--border-1)] p-2">
+          <div className="mt-auto border-t border-[var(--border-1)] py-2">
             {cloneElement(railControls, { railOpen: false })}
           </div>
         ) : null}

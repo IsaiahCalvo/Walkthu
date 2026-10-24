@@ -104,7 +104,19 @@ export function useAnnotationEditingCommands({
         crypto.randomUUID(),
       );
   };
-  const paste = async (descriptor: AnnotationMenuTarget, duplicate = false) => {
+  const selectAllOnPage = (descriptor: AnnotationMenuTarget) => {
+    select((annotationsByPage[descriptor.pageKey] ?? []).map((annotation) => annotation.id));
+    const page = document.querySelector<HTMLElement>(`[data-page-key="${CSS.escape(descriptor.pageKey)}"]`);
+    const importedIds = Array.from(page?.querySelectorAll<HTMLElement | SVGElement>("[data-pdf-imported-annotation-id]") ?? [])
+      .map((element) => element.dataset.pdfImportedAnnotationId)
+      .filter((id): id is string => Boolean(id));
+    dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+      walkthroughId,
+      pageKey: descriptor.pageKey,
+      annotationIds: [...new Set(importedIds)],
+    });
+  };
+  const paste = async (descriptor: AnnotationMenuTarget, duplicate = false, inPlace = false) => {
     if (busy) return;
     const size = dimensions(descriptor.pageKey),
       rows = selected(descriptor);
@@ -124,13 +136,13 @@ export function useAnnotationEditingCommands({
       source.annotations.length > 50
     )
       return;
-    const point = duplicate
+    const point = duplicate || inPlace
       ? null
       : {
           x: ((descriptor.x - size.rect.left) / size.rect.width) * size.width,
           y: ((descriptor.y - size.rect.top) / size.rect.height) * size.height,
         };
-    const strokes = positionedCopies(source, size.width, size.height, point);
+    const strokes = positionedCopies(source, size.width, size.height, point, inPlace ? 0 : 16);
     if (!strokes) return;
     const separator = descriptor.pageKey.lastIndexOf(":"),
       floorId = descriptor.pageKey.slice(0, separator),
@@ -227,7 +239,7 @@ export function useAnnotationEditingCommands({
       )
         return null;
       const pageKey = page.dataset.pageKey;
-      if (!pageKey || !(pageKey in latest.current.annotationsByPage))
+      if (!pageKey)
         return null;
       const hit = element?.closest<HTMLElement>("[data-stroke-hit-segment]")
         ?.dataset.strokeHitSegment;
@@ -367,10 +379,30 @@ export function useAnnotationEditingCommands({
       rows.length <= 50 &&
       !rows.some((a) => a.stroke.locked),
     allLocked = rows.length > 0 && rows.every((a) => a.stroke.locked);
-  if(!rows.length&&pageActions){
-    const opener=document.querySelector<HTMLElement>(`[data-page-key="${CSS.escape(target.pageKey)}"]`);
-    const entry=pageActions.entries.find(entry=>entry.key===target.pageKey);
-    if(opener&&entry)return <SheetPageMenu menu={{key:target.pageKey,keys:[target.pageKey],x:target.x,y:target.y,opener}} pageKeys={pageActions.entries.map(entry=>entry.key)} clipboard={pageActions.clipboard.keys} clipboardType={pageActions.clipboard.type} hasTransform={Boolean(entry.mirrorH||entry.mirrorV)} canDelete={!busy&&!pageActions.pending} onClose={close} onPick={action=>{close();void pageActions.run(action,[target.pageKey],target.pageKey);}} annotationPaste={()=>void paste(target)} annotationPasteDisabled={!clipboard||busy}/>;
+  if (!rows.length && pageActions) {
+    const opener = document.querySelector<HTMLElement>(`[data-page-key="${CSS.escape(target.pageKey)}"]`);
+    const entry = pageActions.entries.find((entry) => entry.key === target.pageKey);
+    if (opener && entry) return (
+      <SheetPageMenu
+        menu={{ key: target.pageKey, keys: [target.pageKey], x: target.x, y: target.y, opener }}
+        pageKeys={pageActions.entries.map((entry) => entry.key)}
+        clipboard={pageActions.clipboard.keys}
+        clipboardType={pageActions.clipboard.type}
+        hasTransform={Boolean(entry.mirrorH || entry.mirrorV)}
+        canDelete={!busy && !pageActions.pending}
+        onClose={close}
+        onPick={(action) => {
+          close();
+          void pageActions.run(action, [target.pageKey], target.pageKey);
+        }}
+        annotationPaste={() => void paste(target)}
+        annotationPasteDisabled={!clipboard || busy}
+        canvasActions={{
+          selectAll: () => selectAllOnPage(target),
+          pasteInPlace: () => void paste(target, false, true),
+        }}
+      />
+    );
   }
   const item = (
     key: string,

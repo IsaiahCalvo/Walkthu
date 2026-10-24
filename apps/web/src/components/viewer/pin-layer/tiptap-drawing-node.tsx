@@ -10,6 +10,7 @@ import {
   type NodeViewProps,
 } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
+import { useIsReadonly } from "../viewer-mode";
 import {
   type DrawTool,
   configureContext,
@@ -55,13 +56,15 @@ export function DrawingCanvasView({
   updateAttributes,
   editor,
 }: NodeViewProps) {
+  const isReadonly = useIsReadonly();
+  const isEditable = !isReadonly && editor?.isEditable !== false;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const highlighterRef = useRef<HTMLCanvasElement>(null);
   // Per-NodeView local tool state (RESEARCH A3). Defaults locked from D-17.
   const [tool, setTool] = useState<DrawTool>("pen");
   const [widthPx, setWidthPx] = useState(PEN_LINE_WIDTH);
   const widthsRef = useRef({ pen: PEN_LINE_WIDTH, highlighter: HIGHLIGHTER_LINE_WIDTH, eraser: ERASER_LINE_WIDTH });
-  useEraserCursor(canvasRef, tool === "eraser", widthPx / 2);
+  useEraserCursor(canvasRef, isEditable && tool === "eraser", widthPx / 2);
   const [color, setColor] = useState<string>("#000000");
   const colorsRef = useRef({ pen: "#000000", highlighter: HIGHLIGHTER_DEFAULT_COLOR });
   const [opacity, setOpacity] = useState<number>(100);
@@ -84,6 +87,7 @@ export function DrawingCanvasView({
   useEffect(() => { updateRef.current = updateAttributes; }, [updateAttributes]);
 
   useEffect(() => {
+    if (!isEditable) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -111,9 +115,10 @@ export function DrawingCanvasView({
     image.onerror = () => { if (!cancelled) restoringRef.current = false; };
     image.src = persistedDataUrl;
     return () => { cancelled = true; restoringRef.current = false; };
-  }, [persistedDataUrl]);
+  }, [isEditable, persistedDataUrl]);
 
   useEffect(() => {
+    if (!isEditable) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
@@ -122,6 +127,7 @@ export function DrawingCanvasView({
     let highlightContext: CanvasRenderingContext2D | null = null;
     let bakeTimer: ReturnType<typeof setTimeout> | null = null;
     function bake() {
+      if (editor && !editor.isEditable) return;
       if (!dirtyRef.current || drawingRef.current) return;
       const dataUrl = canvas!.toDataURL("image/png");
       if (typeof dataUrl !== "string" || dataUrl.length > MAX_DATAURL_BYTES) return;
@@ -205,7 +211,7 @@ export function DrawingCanvasView({
       if (bakeTimer) clearTimeout(bakeTimer);
       bake();
     };
-  }, [editor]);
+  }, [editor, isEditable]);
 
   function handleToolChange(next: DrawTool) {
     widthsRef.current[tool] = widthPx;
@@ -213,6 +219,15 @@ export function DrawingCanvasView({
     if (tool !== "eraser") { colorsRef.current[tool] = color; opacitiesRef.current[tool] = opacity; }
     setTool(next);
     if (next !== "eraser") { setColor(colorsRef.current[next]); setOpacity(opacitiesRef.current[next]); }
+  }
+
+  if (!isEditable) {
+    return <NodeViewWrapper className={DRAWING_WRAPPER_CLASS} data-type="drawing-canvas">
+      {persistedDataUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Persisted raster data URLs need no image optimization.
+        <img src={persistedDataUrl} alt="Saved note drawing" width={width} height={height} draggable={false} style={{ display: "block", maxWidth: "100%", height: "auto" }} />
+      ) : <div role="img" aria-label="Empty note drawing" style={{ width, maxWidth: "100%", aspectRatio: `${width} / ${height}` }} />}
+    </NodeViewWrapper>;
   }
 
   return (

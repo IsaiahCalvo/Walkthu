@@ -4,7 +4,7 @@ import { useCallback, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import DismissBarrier from "./survey/components/DismissBarrier";
 import { PageMenuList } from "./survey/sidebar/PageActionsMenu";
-import { buildPageMenuItems } from "./survey/sidebar/pageMenuItems";
+import { buildCanvasPageItems, buildPageMenuItems, runPageMenuAction } from "./survey/sidebar/pageMenuItems";
 
 export type SheetPageMenuState = {
   key: string;
@@ -21,6 +21,7 @@ export function SheetPageMenu({
   clipboardType = "cut",
   hasTransform = false,
   annotationPaste,
+  canvasActions,
   annotationPasteDisabled = false,
   onPick,
   canDelete = false,
@@ -32,6 +33,7 @@ export function SheetPageMenu({
   clipboardType?: "cut" | "copy";
   hasTransform?: boolean;
   annotationPaste?: () => void;
+  canvasActions?: { selectAll: () => void; pasteInPlace: () => void };
   annotationPasteDisabled?: boolean;
   canDelete?: boolean;
   onPick: (action: string) => void;
@@ -109,6 +111,11 @@ export function SheetPageMenu({
             if (action === "pasteAnnotation") {
               onClose();
               annotationPaste?.();
+            } else if (canvasActions && runPageMenuAction(action, pageNumber, {
+              selectAll: () => { onClose(); canvasActions.selectAll(); },
+              pasteInPlace: () => { onClose(); canvasActions.pasteInPlace(); },
+            })) {
+              return;
             } else onPick(action);
           }}
           items={[
@@ -123,6 +130,13 @@ export function SheetPageMenu({
                   { key: "annotationPageSep", separator: true },
                 ]
               : []),
+            ...(canvasActions ? [
+              ...buildCanvasPageItems({
+                available: { selectAll: true, pasteInPlace: true, setScale: false },
+                canPasteInPlace: !annotationPasteDisabled,
+              }),
+              { key: "canvasPageSep", separator: true },
+            ] : []),
             ...buildPageMenuItems({
               pageNumber,
               pageNumbers: menu.keys.map((key) => pageKeys.indexOf(key) + 1),

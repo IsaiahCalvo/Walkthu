@@ -6,7 +6,7 @@ import type { ViewerTransform } from "./viewer-transform";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-function fixture(reduced = false) {
+function fixture(reduced = false, panel = false) {
   vi.stubGlobal("matchMedia", () => ({ matches: reduced }));
   let frame: FrameRequestCallback = () => {};
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { frame = callback; return 1; });
@@ -15,7 +15,14 @@ function fixture(reduced = false) {
   layer.dataset.viewerZoomLayer = "";
   viewport.append(layer);
   Object.defineProperties(viewport, { clientWidth: { value: 800 }, clientHeight: { value: 600 } });
-  const transformRef = { current: { tx: 0, ty: 0, scale: 1 } as ViewerTransform };
+  if(panel) {
+    const root=document.createElement("div"),rail=document.createElement("aside");
+    root.dataset.testid="walkthrough-viewer";rail.dataset.testid="floor-rail";
+    root.append(viewport,rail);
+    vi.spyOn(viewport,"getBoundingClientRect").mockReturnValue({left:0,right:800,top:0,bottom:600,width:800,height:600} as DOMRect);
+    vi.spyOn(rail,"getBoundingClientRect").mockReturnValue({left:0,right:260,top:0,bottom:600,width:260,height:600} as DOMRect);
+  }
+  const transformRef = { current: { tx: panel ? 260 : 0, ty: 0, scale: 1 } as ViewerTransform };
   const applyLiveTransform = vi.fn((value: ViewerTransform) => { transformRef.current = value; });
   const hook = renderHook(() => useViewerPanSpring({ viewportRef: { current: viewport }, transformRef, layerNaturalRef: { current: { w: 1600, h: 1200 } }, applyLiveTransform }));
   return { ...hook, layer, transformRef, applyLiveTransform, frame: (now: number) => frame(now) };
@@ -34,6 +41,14 @@ describe("Survey pointer edge spring in the viewer", () => {
     expect(parseFloat(f.layer.style.getPropertyValue("--pan-edge-x"))).toBeCloseTo(pulled, -1);
     act(() => { f.result.current.release(0, 0); f.frame(performance.now() + 2000); });
     expect(f.layer.style.getPropertyValue("--pan-edge-x")).toBe("0px");
+  });
+  it("catches a horizontal return without a jump beside an open panel",()=>{
+    const f=fixture(false,true);
+    act(()=>{f.result.current.start();f.result.current.pan(200,0);});
+    const pulled=parseFloat(f.layer.style.getPropertyValue("--pan-edge-x"));
+    act(()=>{f.result.current.release(0,0);f.result.current.start();f.result.current.pan(0,0);});
+    expect(parseFloat(f.layer.style.getPropertyValue("--pan-edge-x"))).toBeCloseTo(pulled,-1);
+    expect(f.transformRef.current.tx).toBe(260);
   });
   it("consumes the stretch before scrolling back inside the page", () => {
     const f = fixture();

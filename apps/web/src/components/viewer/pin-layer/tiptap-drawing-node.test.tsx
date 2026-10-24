@@ -152,6 +152,20 @@ function firePointer(
 // Node + view + …) to fully construct here.
 import type { NodeViewProps } from "@tiptap/react";
 
+describe("DrawingCanvasView — readonly preview", () => {
+  it("keeps the saved raster without editing tools or a writable canvas", () => {
+    const updateAttributes = vi.fn();
+    const { container } = render(<DrawingCanvasView {...({ node: makeNode({ dataUrl: SMALL_PNG_DATAURL }), updateAttributes, editor: { isEditable: false } } as unknown as NodeViewProps)} />);
+    expect(screen.queryByRole("button", { name: "Pen tool" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Highlighter tool" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Eraser tool" })).toBeNull();
+    expect(screen.getByRole("img", { name: "Saved note drawing" }).getAttribute("src")).toBe(SMALL_PNG_DATAURL);
+    expect(container.querySelector("canvas")).toBeNull();
+    act(() => vi.advanceTimersByTime(300));
+    expect(updateAttributes).not.toHaveBeenCalled();
+  });
+});
+
 describe("DrawingCanvasView — stroke → debounced bake", () => {
   it("Test 1: pointerdown → pointermove → pointerup settles bake; updateAttributes called with dataUrl", () => {
     const updateAttributes = vi.fn();

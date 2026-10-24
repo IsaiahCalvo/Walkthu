@@ -1,0 +1,1 @@
+export function computeSideOverlayInsets(scrollerRect:{left:number;right:number;top:number;bottom:number},overlayRects?:Array<{left:number;right:number;top:number;bottom:number}>,options?:{minVisible?:number}): {left:number;right:number};

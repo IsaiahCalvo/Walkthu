@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PdfAnnotationSuppressedCanvas } from "./pdf-imported-annotation-canvas";
 
@@ -10,9 +10,25 @@ describe("PdfAnnotationSuppressedCanvas", () => {
     vi.restoreAllMocks();
   });
 
+  it("trims decoded pages across the real document after they leave the mount window", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue({drawImage:vi.fn()} as unknown as CanvasRenderingContext2D);
+    const pages=Array.from({length:14},()=>({
+      getViewport:({scale}:{scale:number})=>({width:100*scale,height:80*scale}),
+      render:()=>({promise:Promise.resolve(),cancel:vi.fn()}),cleanup:vi.fn(),
+    }));
+    const doc={fingerprints:["multi-page-trim-test"],numPages:pages.length,getPage:async(number:number)=>pages[number-1]!};
+    const success=vi.fn();
+    const mounted=pages.map((page,index)=>render(<PdfAnnotationSuppressedCanvas page={page} cacheDocument={doc} sourcePageIndex={index} scale={1} devicePixelRatio={1} onRenderSuccess={success} onRenderError={vi.fn()}/>));
+    await waitFor(()=>expect(success).toHaveBeenCalledTimes(14));
+    expect(pages.every(page=>page.cleanup.mock.calls.length===0)).toBe(true);
+    mounted.forEach(view=>view.unmount());
+    await waitFor(()=>expect(pages.reduce((count,page)=>count+page.cleanup.mock.calls.length,0)).toBe(2));
+    expect(pages.slice(2).every(page=>page.cleanup.mock.calls.length===0)).toBe(true);
+  });
+
   it("renders the retained base canvas with native annotations disabled", async () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
-      {} as CanvasRenderingContext2D,
+      {drawImage:vi.fn()} as unknown as CanvasRenderingContext2D,
     );
     const renderPage = vi.fn(() => ({
       promise: Promise.resolve(),
@@ -42,4 +58,23 @@ describe("PdfAnnotationSuppressedCanvas", () => {
     );
     expect(onRenderSuccess).toHaveBeenCalledTimes(1);
   });
+  it("keeps the last bitmap visible while a new zoom raster is pending", async () => {
+    const context = {drawImage:vi.fn(),imageSmoothingEnabled:true,imageSmoothingQuality:"high"};
+    vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
+    let finish!:()=>void;
+    let draws=0;
+    const page={getViewport:({scale}:{scale:number})=>({width:1000*scale,height:800*scale}),render:()=>({promise:++draws===1?Promise.resolve():new Promise<void>(resolve=>{finish=resolve}),cancel:vi.fn()})};
+    const success=vi.fn();
+    const {container,rerender}=render(<PdfAnnotationSuppressedCanvas page={page} scale={1} devicePixelRatio={1} onRenderSuccess={success} onRenderError={vi.fn()}/>);
+    await waitFor(()=>expect(success).toHaveBeenCalledTimes(1));
+    const canvas=container.querySelector("canvas")!;
+    expect(canvas.width).toBe(1000);
+    rerender(<PdfAnnotationSuppressedCanvas page={page} scale={2} devicePixelRatio={1} onRenderSuccess={success} onRenderError={vi.fn()}/>);
+    await act(async()=>{await Promise.resolve()});
+    expect(canvas.style.visibility).not.toBe("hidden");
+    expect(canvas.width).toBe(1000);
+    await act(async()=>{finish();await Promise.resolve()});
+    expect(canvas.width).toBe(2000);
+  });
+
 });

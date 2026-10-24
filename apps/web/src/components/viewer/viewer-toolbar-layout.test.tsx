@@ -1,16 +1,18 @@
 // @vitest-environment jsdom
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   within,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { useState } from "react";
-import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
+import { TooltipProvider, resetTooltipTiming } from "./survey/tabs/Tooltip";
+import { ViewerToolIcon, ViewerToolbar, type ToolId } from "./viewer-toolbar";
 
 function ToolbarHarness() {
   const [activeTool, setActiveTool] = useState<ToolId>("pan");
@@ -38,7 +40,7 @@ function PortaledToolbarHarness() {
   );
 }
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); resetTooltipTiming(); vi.useRealTimers(); });
 
 describe("ViewerToolbar Survey layout", () => {
   it("ports the sub tool row into the full-width viewer slot", () => {
@@ -47,7 +49,7 @@ describe("ViewerToolbar Survey layout", () => {
     const subRow = screen.getByTestId("viewer-tool-subrow");
 
     expect(subRow.parentElement).toBe(slot);
-    expect(subRow.className).toContain("h-[34px]");
+    expect(subRow.className).toContain("h-9");
     expect(subRow.className).toContain("border-b");
     expect(subRow.className).toContain("overflow-x-auto");
     expect(subRow.className).toContain("overflow-y-hidden");
@@ -66,21 +68,51 @@ describe("ViewerToolbar Survey layout", () => {
     expect(screen.getByTestId("stroke-style-panel")).toBeTruthy();
   });
 
-  it("keeps tool names in Survey-style tooltips instead of the buttons", () => {
-    render(<ToolbarHarness />);
+  it("uses Survey tooltip wait-once timing and hides on press", () => {
+    vi.useFakeTimers();
+    resetTooltipTiming();
+    render(<TooltipProvider><ToolbarHarness /></TooltipProvider>);
     const shapeButton = screen.getByRole("button", { name: "Shape tools" });
     expect(shapeButton.textContent).toBe("");
-
-    fireEvent.mouseEnter(shapeButton.parentElement!);
-    expect(screen.getByRole("tooltip").textContent).toBe("Shapes");
-    fireEvent.mouseLeave(shapeButton.parentElement!);
-    expect(screen.queryByRole("tooltip")).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
+    fireEvent.mouseEnter(shapeButton);
+    expect(screen.queryByText("Shapes")).toBeNull();
+    act(() => vi.advanceTimersByTime(399));
+    expect(screen.queryByText("Shapes")).toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByText("Shapes").getAttribute("aria-hidden")).toBe("true");
+    fireEvent.mouseLeave(shapeButton);
+    const drawButton = screen.getByRole("button", { name: "Draw tools" });
+    fireEvent.mouseEnter(drawButton);
+    expect(screen.getByText("Draw")).toBeTruthy();
+    fireEvent.mouseDown(drawButton);
+    expect(screen.queryByText("Draw")).toBeNull();
+    fireEvent.click(drawButton);
     const penButton = screen.getByRole("button", { name: "Pen tool" });
     expect(penButton.textContent).toBe("");
-    fireEvent.focus(penButton);
-    expect(screen.getByRole("tooltip").textContent).toBe("Pen");
+    fireEvent.keyDown(document, { key: "Tab" });
+    act(() => penButton.focus());
+    expect(screen.getByText("Pen")).toBeTruthy();
+  });
+
+  it("sizes the main row and toolbar glyphs without changing pinned controls", () => {
+    render(<ToolbarHarness />);
+    const toolbar = screen.getByTestId("viewer-toolbar");
+    expect(toolbar.firstElementChild?.className).toContain("h-9");
+    const pan = screen.getByRole("button", { name: "Pan tool" });
+    expect(pan.className).toContain("h-7 w-7");
+    expect(pan.querySelector<HTMLElement>("span[aria-hidden='true']")?.style.width).toBe("16px");
+    expect(screen.getByRole("button", { name: /^(hide|show) pinned tools$/i }).className).toContain("h-9 w-9");
+    expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Select tool" }));
+    for (const button of within(screen.getByRole("group", { name: "Selection mode" })).getAllByRole("button")) {
+      expect(button.className).toContain("h-7 w-7");
+      expect(button.hasAttribute("title")).toBe(false);
+    }
+  });
+
+  it("keeps the default icon size used by the existing pinned dock", () => {
+    const { container } = render(<ViewerToolIcon icon="survey-pan" />);
+    expect(container.querySelector<HTMLElement>("span")?.style.width).toBe("20px");
   });
 
   it("uses Survey's live tool icons and fixed group icons", () => {

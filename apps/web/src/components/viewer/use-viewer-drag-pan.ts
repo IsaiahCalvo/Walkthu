@@ -1,10 +1,11 @@
 "use client";
+import {clampViewerTransform} from "./viewer-side-room";
 
 import { useCallback, type MutableRefObject, type RefObject } from "react";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import { useViewerPanSpring } from "./use-viewer-pan-spring";
 import { usePanDrag } from "./use-pan-drag";
-import { clampTransform, type ViewerTransform } from "./viewer-transform";
+import { type ViewerTransform } from "./viewer-transform";
 import type { ViewerPanFrameMonitor } from "./use-viewer-wheel-navigation";
 
 type ViewerSize = {
@@ -57,7 +58,9 @@ export function useViewerDragPan({
     const vh = viewportSizeRef.current.h;
     const lw = layerNaturalRef.current.w;
     const lh = layerNaturalRef.current.h;
-    const next = clampTransform(raw, vw, vh, lw, lh);
+    const viewport=viewportRef.current;
+    if(!viewport)return;
+    const next = clampViewerTransform(raw, viewport, {w:lw,h:lh});
     if (
       debugLogs &&
       (next.tx !== raw.tx || next.ty !== raw.ty)
@@ -101,6 +104,7 @@ export function useViewerDragPan({
     startPanFrameMonitor,
     transformRef,
     viewportSizeRef,
+    viewportRef,
   ]);
 
   const getPosition = useCallback(() => ({

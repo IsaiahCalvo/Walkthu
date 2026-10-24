@@ -1,12 +1,14 @@
+import {viewerSideInsets} from "./viewer-side-room";
 import { MAX_SCALE } from "./viewer-transform";
 import { getDocumentMinimumScale } from "./pdfZoomMath";
 
-export function viewerMinimumScale(viewport: { clientWidth: number; clientHeight: number }, natural: { w: number; h: number }) {
+export function viewerMinimumScale(viewport: { clientWidth: number; clientHeight: number; closest?:Element["closest"];getBoundingClientRect?:()=>DOMRect }, natural: { w: number; h: number }) {
   // The measured column includes actual inter-page/floor gaps and borders.
   // Rebuilding it from page rectangles and an assumed gap leaves overflow at
   // the zoom-out limit, especially after mixed-document page reordering.
+  const room=viewport.closest && viewport.getBoundingClientRect ? viewerSideInsets(viewport as HTMLElement) : {left:0,right:0};
   return getDocumentMinimumScale({
-    viewportWidth: viewport.clientWidth, viewportHeight: viewport.clientHeight,
+    viewportWidth: Math.max(80,viewport.clientWidth-room.left-room.right), viewportHeight: viewport.clientHeight,
     pageWidths: [natural.w], pageHeights: [natural.h], pageGap: 16,
   });
 }

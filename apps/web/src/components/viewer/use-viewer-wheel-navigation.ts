@@ -1,4 +1,5 @@
 "use client";
+import {clampViewerTransform} from "./viewer-side-room";
 
 import { useEffect, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from "react";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
@@ -11,7 +12,6 @@ import {
   WHEEL_ZOOM_SENSITIVITY_MOUSE,
   WHEEL_ZOOM_SENSITIVITY_PINCH,
   clamp,
-  clampTransform,
   normalizeWheelDelta,
   type ViewerTransform,
 } from "./viewer-transform";
@@ -168,7 +168,7 @@ export function useViewerWheelNavigation({
         const vh = viewportSizeRef.current.h;
         const lw = layerNaturalRef.current.w;
         const lh = layerNaturalRef.current.h;
-        const next = clampTransform(raw, vw, vh, lw, lh);
+        const next = clampViewerTransform(raw, el!, {w:lw,h:lh});
         if (
           debugLogs &&
           (next.tx !== raw.tx || next.ty !== raw.ty)
@@ -231,7 +231,7 @@ export function useViewerWheelNavigation({
       const previous = transformRef.current;
       const scale = clamp(previous.scale, pinchMinimum, viewerMaximumScale());
       if (scale === previous.scale) return;
-      const next = clampTransform({ scale, tx: pinchAnchor.x - (pinchAnchor.x - previous.tx) * scale / previous.scale, ty: pinchAnchor.y - (pinchAnchor.y - previous.ty) * scale / previous.scale }, el.clientWidth, el.clientHeight, layerNaturalRef.current.w, layerNaturalRef.current.h);
+      const next = clampViewerTransform({ scale, tx: pinchAnchor.x - (pinchAnchor.x - previous.tx) * scale / previous.scale, ty: pinchAnchor.y - (pinchAnchor.y - previous.ty) * scale / previous.scale }, el, layerNaturalRef.current);
       if (animateToTransform) animateToTransform(next, "elastic");
       else applyLiveTransform(next);
     };
@@ -253,7 +253,7 @@ export function useViewerWheelNavigation({
       const vh = viewportSizeRef.current.h;
       const lw = layerNaturalRef.current.w;
       const lh = layerNaturalRef.current.h;
-      const next = clampTransform(raw, vw, vh, lw, lh);
+      const next = clampViewerTransform(raw, el!, {w:lw,h:lh});
       if (
         debugLogs &&
         (next.tx !== raw.tx || next.ty !== raw.ty)

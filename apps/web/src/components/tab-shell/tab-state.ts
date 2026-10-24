@@ -16,7 +16,10 @@ export type TabState = {
 export type TabActions = {
   openWalkthrough(walkthroughId: string, name: string): void;
   closeTab(index: number): void;
+  closeTabs(walkthroughIds: string[]): void;
   setActive(index: number): void;
+  reorderTabs(walkthroughIds: string[]): void;
+  renameTab(walkthroughId: string, name: string): void;
 };
 
 const HOME_ONLY: TabId[] = [{ kind: "home" }];
@@ -53,7 +56,6 @@ export function loadTabsFromStorage(): TabId[] {
           }
           break;
         default:
-          // Phase 1 anti-pattern: literal-union switch needs a runtime default arm.
           // Unknown kinds (e.g. from a future version) are silently dropped here —
           // the storage key is versioned (v1) so a real schema bump uses a new key.
           continue;
@@ -62,7 +64,7 @@ export function loadTabsFromStorage(): TabId[] {
     if (!homeSeen) out.unshift({ kind: "home" });
     return out.length ? out : [...HOME_ONLY];
   } catch {
-    // Pitfall 9: corrupted JSON → fall back to home-only.
+    // Corrupt storage must not block Home.
     return [...HOME_ONLY];
   }
 }
@@ -179,19 +181,18 @@ export function useTabState(): UseTabStateReturn {
           const tabs = prev.tabs.filter((_, i) => i !== index);
           // Active-index recompute:
           //  - if we closed before the active tab, shift it left by 1
-          //  - if we closed the active tab, fall back to the previous tab
+          //  - if we closed the active tab, use the next document, else the previous tab
           //  - clamp to [0, tabs.length - 1]
           let activeIndex = prev.activeIndex;
           if (index < prev.activeIndex) {
             activeIndex = prev.activeIndex - 1;
           } else if (index === prev.activeIndex) {
-            activeIndex = Math.max(0, prev.activeIndex - 1);
+            activeIndex = Math.min(prev.activeIndex, tabs.length - 1);
           }
           activeIndex = Math.max(0, Math.min(activeIndex, tabs.length - 1));
           return { tabs, activeIndex };
         }
         default: {
-          // Phase 1 anti-pattern: literal-union switch needs a runtime default arm.
           const _exhaustive: never = target;
           throw new RangeError(
             `Unknown tab kind: ${JSON.stringify(_exhaustive)}`,
@@ -199,6 +200,47 @@ export function useTabState(): UseTabStateReturn {
         }
       }
     });
+  }
+
+  function closeTabs(walkthroughIds: string[]) {
+    const closing = new Set(walkthroughIds);
+    setState((prev) => {
+      const active = prev.tabs[prev.activeIndex];
+      const tabs = prev.tabs.filter((tab) => tab.kind === "home" || !closing.has(tab.walkthroughId));
+      return { tabs, activeIndex: Math.max(0, tabs.indexOf(active!)) };
+    });
+  }
+
+  function reorderTabs(walkthroughIds: string[]) {
+    setState((prev) => {
+      const documents = prev.tabs.filter((tab) => tab.kind === "walkthrough");
+      const byId = new Map(documents.map((tab) => [tab.walkthroughId, tab]));
+      if (
+        walkthroughIds.length !== documents.length ||
+        new Set(walkthroughIds).size !== documents.length ||
+        walkthroughIds.some((id) => !byId.has(id))
+      ) return prev;
+      const active = prev.tabs[prev.activeIndex];
+      const tabs: TabId[] = [
+        { kind: "home" },
+        ...walkthroughIds.map((id) => byId.get(id)!),
+      ];
+      const activeIndex = active?.kind === "walkthrough"
+        ? tabs.findIndex((tab) => tab.kind === "walkthrough" && tab.walkthroughId === active.walkthroughId)
+        : 0;
+      return { tabs, activeIndex };
+    });
+  }
+
+  function renameTab(walkthroughId: string, name: string) {
+    setState((prev) => ({
+      ...prev,
+      tabs: prev.tabs.map((tab) =>
+        tab.kind === "walkthrough" && tab.walkthroughId === walkthroughId
+          ? { ...tab, name }
+          : tab,
+      ),
+    }));
   }
 
   function setActive(index: number) {
@@ -212,7 +254,10 @@ export function useTabState(): UseTabStateReturn {
     ...state,
     openWalkthrough,
     closeTab,
+    closeTabs,
     setActive,
+    reorderTabs,
+    renameTab,
     applyHydratedTabs,
   };
 }

@@ -1,0 +1,23 @@
+/*
+ * Page grid overlay (Drawboard gap #10). Host adapter: drawn on the inner Walkthru data-page-key wrapper. Its
+ * z-index places the grid over the PDF image and below annotation overlays.
+ * Sized in PDF points times the page's own --survey-page-scale,
+ * so it follows zoom with no JavaScript and is never part of an export or the
+ * saved PDF. 36pt (half-inch) cells; pointer-events off so it never takes input.
+ */
+html[data-page-grid="on"] .survey-pdfjs-page-div > [data-page-key]::before {
+    content: '';
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    pointer-events: none;
+    --page-grid-step: calc(var(--survey-page-scale, 1) * 36px);
+    background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--accent) 16%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--accent) 16%, transparent) 1px, transparent 1px);
+    background-size: var(--page-grid-step) var(--page-grid-step);
+}
+
+@media print {
+    html[data-page-grid="on"] .survey-pdfjs-page-div > [data-page-key]::before { display: none; }
+}

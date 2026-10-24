@@ -4,7 +4,7 @@ import type { StrokePoint } from "./stroke-path";
 import {clientPointInSvg} from "../selection/stroke-transform-interaction";
 
 type Point = { x: number; y: number };
-function distanceToSegment(p: Point, a: Point, b: Point): number {
+export function distanceToSegment(p: Point, a: Point, b: Point): number {
   const dx = b.x - a.x, dy = b.y - a.y;
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
@@ -14,7 +14,7 @@ function segmentsTouch(a: Point, b: Point, c: Point, d: Point, radius: number): 
   if (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0) return true;
   return Math.min(distanceToSegment(a, c, d), distanceToSegment(b, c, d), distanceToSegment(c, a, b), distanceToSegment(d, a, b)) <= radius;
 }
-function inside(p: Point, ring: Point[]): boolean {
+export function pointInPolygonRing(p: Point, ring: Point[]): boolean {
   let hit = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const a = ring[i]!, b = ring[j]!;
@@ -32,8 +32,8 @@ export function eraserTouchesStroke(stroke: AnnotationStroke, points: StrokePoin
   const tolerance = radius + (geometry.type === "centerline" && !stroke.text ? stroke.widthPx / 2 : 0);
   for (let i = 0; i < sweep.length; i++) {
     const a = sweep[Math.max(0, i - 1)]!, b = sweep[i]!;
-    if (stroke.text && paths[0] && (inside(a, paths[0]) || inside(b, paths[0]))) return true;
-    if (polygons.some(polygon => inside(a, polygon[0]!) && !polygon.slice(1).some(ring => inside(a, ring)))) return true;
+    if (stroke.text && paths[0] && (pointInPolygonRing(a, paths[0]) || pointInPolygonRing(b, paths[0]))) return true;
+    if (polygons.some(polygon => pointInPolygonRing(a, polygon[0]!) && !polygon.slice(1).some(ring => pointInPolygonRing(a, ring)))) return true;
     for (const path of paths) {
       for (let j = 0; j < path.length; j++) {
         const start = j === 0 && geometry.type === "outline" ? path[path.length - 1]! : path[Math.max(0, j - 1)]!;
@@ -42,6 +42,17 @@ export function eraserTouchesStroke(stroke: AnnotationStroke, points: StrokePoin
     }
   }
   return false;
+}
+
+// Pan resolves the same stored geometry as erase, but a closed shape's body
+// also owns its interior. Keep that hit policy separate from erase semantics.
+export function annotationContainsPoint(stroke: AnnotationStroke, point: StrokePoint, width: number, height: number): boolean {
+  if (stroke.opacity <= 0) return false;
+  if (eraserTouchesStroke(stroke, [point], 0, width, height)) return true;
+  if (stroke.shape?.kind !== "rect" && stroke.shape?.kind !== "ellipse") return false;
+  const geometry = canonicalGeometry(stroke);
+  const ring = geometry?.type === "centerline" ? geometry.segments[0] : null;
+  return Boolean(ring && pointInPolygonRing({ x: point.xPct * width, y: point.yPct * height }, ring.map(value => ({ x: value.xPct * width, y: value.yPct * height }))));
 }
 
 export function nodesTouchedByEraser(svg: SVGSVGElement, points: StrokePoint[], radius: number): string[] {

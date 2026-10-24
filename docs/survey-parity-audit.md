@@ -1,8 +1,38 @@
 # Survey controls in Walkthru
 
-Reference: `/workspace/Survey`, inspected read-only. Scope: matching drawing, annotation, page and navigation controls in the floor-plan viewer and notes.
+Current source reference: deployed Survey `4f3abfb7dc7c75627ac8bae408f42d15162350ac` (stable and Nightly deployment metadata checked October 24, 2026). This port starts from deployed Walkthru `1f796db16443301b2175aedac3bc46c580245193` on `codex/survey-viewer-parity`. No deployment is part of this branch.
 
-## Release status
+## October 24 source port
+
+The approved plan is `docs/plans/2026-10-24-survey-viewer-parity.md`. Keep Walkthru colors, pins, existing pinned tools, saved content and Notes/Media/Audio/Summary. Do not import Spaces, Survey mode or Layers. No schema/RLS changes.
+
+The sync manifest pins 28 exact Survey source snapshots and 18 reviewed source adapters to the deployed SHA. `node scripts/sync-survey-runtime.mjs --source=<Survey checkout>` checks both source and destination hashes; `npm run test:survey-runtime` also checks the checked-in provenance without needing a sibling checkout. Host adapters retain document identity, existing annotation persistence, native PDF links/forms and Walkthru tab/rail state.
+
+- Copied Survey TabBar, tooltip and reorder source. Real host actions handle activate, reorder, close, bulk close, rename and queued PDF downloads. Closed menus stay mounted so download requests work before opening the rail menu. Cold/no-PDF requests and async failures show visible feedback.
+- Copied the retained PDF raster component, resolution choice, cache/queue helpers and native text layer. The last raster stays visible while a replacement draws. A document-wide queue favors visible pages, delays sharpening during interaction and releases canceled work. Decoded-page trimming receives the real PDF document and source page index; a 14-page component regression checks mounted-page protection and off-screen cleanup.
+- Copied Pan's 200ms text-hover lifecycle. The host distinguishes a text press from an active pan, checks saved/imported mark geometry above glyphs, and lets native text/form/link targets receive input. The transparent pin overlay keeps pin targets active; capture-safe blank-page clicks dismiss pin popups without treating pan/text drags as clicks.
+- Rail strips are 48px, panels 260px, headers 36px, and toolbar rows 36px. Source icons, hints, panel motion, fit controls and page/zoom controls use Walkthru colors. Existing pinned dock tools and sizes remain. Left panels retain their state while hidden.
+- Fit, zoom, scrollbars and spring bounds share the width between open rails. Typed manual zoom stays manual when a panel changes. Grid uses Survey spacing and paints above PDF rasters. Actual snapping helpers drive host line endpoints and individual host mark transforms; final-angle rotation snapping handles already-turned marks.
+- Canvas menus use Survey's actual canvas/page builders, including Select all on page and Paste in place. Existing page, bookmark, annotation, clipboard and history actions remain connected to host data.
+- Readonly Notes cannot enqueue saves, upload or edit text/drawings; drawing nodes show their saved image. Owner note editing and drawing stay enabled. This fixes a pre-existing readonly guard gap found during rail QA.
+
+### Browser evidence
+
+Used the Codex in-app browser for live Survey and the owned local synthetic PDF. Used an isolated free local headless browser for hover, native drag and viewport-size checks; no personal browser, copied profile or cookies. Live Survey supplied rail/toolbar dimensions, menus and source behavior; local fixtures supplied safe interaction checks.
+
+Observed: real tab drag changes order; right-click opens the tab menu; full-name hover works at 1280/900/390px with no document overflow. Native Text Select drag selects the PDF title. Pan waits 200ms, then its native drag selects text. A real PDF widget accepts typed input and native link/form targets are topmost in hit testing. Fit Page places the 624px page at x328..952 between panels ending x308 and starting x972. Typed 150% stays 150% after a panel opens; pin position remains 26%. The grid paints above both raster layers. Actual canvas right-click exposes source Select all/Paste in place and page operations. Existing pinned Pen remains present with its saved width/opacity/color. Readonly Notes remains open without an auth redirect and has no edit tools.
+
+### Proof limits
+
+The dev fixture is synthetic and unauthenticated. Browser checks do not prove live rename/export completion, authenticated Notes persistence, physical iPad/pen behavior, or WebKit. Existing action/integration tests cover the save adapters. Page calibration is hidden because Walkthru has no measurement/calibration engine. This branch does not add Survey measurement tools, pin snapping, imported-mark snapping or group-transform snapping. Pins and their pinned tools intentionally keep Walkthru behavior. No claim of full application-feature parity or error-retry/device proof follows from this viewer port.
+
+### Current checks
+
+`VITEST_MAX_WORKERS=2 npm run verify:lint` passed after the last code fixes: 82 shared, 1,999 web and 172 mobile tests (2,253 app tests), plus 35 Survey provenance/source-behavior tests, seven credential-access tests and 11 bundle-audit tests. Lint, all three typechecks, shared/web production builds and client-bundle checks passed. A separate source-check against the exact deployed Survey checkout passed for 28 snapshots and 18 reviewed adapters. Independent review found no remaining material defect in the examined paths. Prior release checks below are historical evidence only.
+
+## Prior base release status
+
+## Prior base release status
 
 The reported callout, selection, toolbar and dense-page zoom issues are fixed and verified. Production deployment is pending for this release.
 

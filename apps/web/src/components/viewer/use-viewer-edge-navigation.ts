@@ -3,7 +3,9 @@
 import { useEffect, type MutableRefObject, type RefObject } from "react";
 import { createWheelOverscroll, prefersReducedMotion, WHEEL_OVERSCROLL_IDLE_MS } from "./elasticEdges";
 import { setViewerEdgeOffset } from "./viewer-edge-offset";
-import { clampTransform, normalizeWheelDelta, type ViewerTransform } from "./viewer-transform";
+import { normalizeWheelDelta, type ViewerTransform } from "./viewer-transform";
+
+import { clampViewerTransform, viewerSideInsets } from "./viewer-side-room";
 
 export function useViewerEdgeNavigation({ viewportRef, zoomLayerRef, transformRef, layerNaturalRef, applyLiveTransform }: {
   viewportRef: RefObject<HTMLDivElement | null>;
@@ -38,18 +40,20 @@ export function useViewerEdgeNavigation({ viewportRef, zoomLayerRef, transformRe
       const vertical = Math.abs(dy) >= Math.abs(dx), delta = vertical ? dy : dx;
       if (!delta) return;
       const current = transformRef.current;
-      const maximum = Math.max(0, vertical ? layerNaturalRef.current.h * current.scale - viewport.clientHeight : layerNaturalRef.current.w * current.scale - viewport.clientWidth);
-      const position = Math.min(maximum, Math.max(0, vertical ? -current.ty : -current.tx));
+      const sideRoom = viewerSideInsets(viewport);
+      const availableWidth = Math.max(80, viewport.clientWidth - sideRoom.left - sideRoom.right);
+      const maximum = Math.max(0, vertical ? layerNaturalRef.current.h * current.scale - viewport.clientHeight : layerNaturalRef.current.w * current.scale - availableWidth);
+      const position = Math.min(maximum, Math.max(0, vertical ? -current.ty : sideRoom.left - current.tx));
       const now = performance.now();
       const result = overscroll.wheel(vertical ? "y" : "x", {
         delta, room: delta > 0 ? maximum - position : position,
-        dimension: vertical ? viewport.clientHeight : viewport.clientWidth,
+        dimension: vertical ? viewport.clientHeight : availableWidth,
         notch: event.deltaMode !== 0 || Math.max(Math.abs(dx), Math.abs(dy)) >= 50,
         cancelable: event.cancelable, now,
       });
       if (result.prevent) {
         event.preventDefault();
-        if (result.scrollBy) applyLiveTransform(clampTransform({ ...current, tx: current.tx - (vertical ? 0 : result.scrollBy), ty: current.ty - (vertical ? result.scrollBy : 0) }, viewport.clientWidth, viewport.clientHeight, layerNaturalRef.current.w, layerNaturalRef.current.h));
+        if (result.scrollBy) applyLiveTransform(clampViewerTransform({ ...current, tx: current.tx - (vertical ? 0 : result.scrollBy), ty: current.ty - (vertical ? result.scrollBy : 0) }, viewport, layerNaturalRef.current));
       }
       if (overscroll.active()) schedule();
       clearTimeout(timer);

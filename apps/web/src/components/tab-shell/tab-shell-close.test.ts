@@ -59,6 +59,15 @@ describe("closeTabAndActivateFallback", () => {
     expect(activateWalkthrough).toHaveBeenCalledWith("walk-1");
   });
 
+  it("activates the next document when the active tab has a document on its right", () => {
+    const activateWalkthrough = vi.fn();
+    closeTabAndActivateFallback({
+      tabs:[{kind:"home"},{kind:"walkthrough",walkthroughId:"a",name:"A"},{kind:"walkthrough",walkthroughId:"b",name:"B"}],
+      activeIndex:1, closingIndex:1, closeTab:vi.fn(), closeWalkthroughViewer:vi.fn(), activateHome:vi.fn(), activateWalkthrough,
+    });
+    expect(activateWalkthrough).toHaveBeenCalledWith("b");
+  });
+
   it("does not change routes when closing an inactive walkthrough", () => {
     const closeWalkthroughViewer = vi.fn();
     const closeTab = vi.fn();

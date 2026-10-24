@@ -7,6 +7,14 @@ import { createWheelOverscroll, rubberScale } from "./elasticEdges";
 import { unresistedZoom } from "./zoom-resistance";
 
 describe("Survey navigation parity", () => {
+  it("fits the page into the usable band beside an open rail", () => {
+    const page={key:"p1",left:0,top:0,width:1000,height:600};
+    const fit=fitPageTransform("fit-page",page,1200,800,{left:260,right:0});
+    expect(fit.scale).toBeCloseTo(0.9);
+    expect(fit.tx).toBeCloseTo(280);
+    expect(fit.ty).toBeCloseTo(130);
+  });
+
   it("resists zoom limits continuously when catching an existing spring return", () => {
     const shown = rubberScale(80, 0.5, 40);
     expect(shown).toBeGreaterThan(40);

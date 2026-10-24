@@ -1,0 +1,10 @@
+export type SnapBox = { left: number; top: number; width: number; height: number };
+export type SnapGuides = { lines: Array<{ axis: "x" | "y"; value: number; min: number; max: number }>; points: Array<{x:number;y:number}>; endpoint?: {x:number;y:number;coarse?:boolean} | null };
+export function isAnnotationSnapFree(event?: {altKey?:boolean}): boolean;
+export function snapThreshold(inverseScale:number, px?:number): number;
+export function snapMoveBox(box:SnapBox,targets:SnapBox[],threshold:number): {dx:number;dy:number;snappedX:boolean;snappedY:boolean};
+export function snapResizePoint(point:{x:number;y:number},handle:string,targets:SnapBox[],threshold:number): {x:number;y:number;features:unknown};
+export function snapRotationDegrees(angle:number,options?:{shift?:boolean;free?:boolean;magnet?:boolean}): number;
+export function snapFeatures(box:SnapBox): unknown;
+export function buildSnapGuides(box:SnapBox,features:unknown,targets:SnapBox[]): SnapGuides | null;
+export function sameSnapGuides(a:SnapGuides|null,b:SnapGuides|null): boolean;

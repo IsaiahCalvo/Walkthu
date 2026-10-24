@@ -39,6 +39,7 @@ import {
   replaceRenderedPageIndices,
 } from "./pdf-renderer-model";
 import { usePageOrderDisplay } from "./page-order-display";
+import type { SurveyPdfCacheDocument } from "./survey-pdf-page-adapter";
 import { PdfRendererPages } from "./pdf-renderer-pages";
 import {
   usePdfPageGeometry,
@@ -135,6 +136,7 @@ function PdfRendererSession({
   activeSearchResultId,
 }: PdfRendererSessionProps) {
   const pagePositions = usePageOrderDisplay();
+  const [cacheDocument, setCacheDocument] = useState<SurveyPdfCacheDocument | null>(null);
   const [pages, setPages] = useState<number | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(
@@ -640,6 +642,7 @@ function PdfRendererSession({
         file={file}
         options={PDF_DOCUMENT_RANGE_OPTIONS}
         onLoadSuccess={(pdf) => {
+          setCacheDocument(pdf);
           pagesRef.current = pdf.numPages;
           handleDocumentLoad(pdf);
           setPages(pdf.numPages);
@@ -660,6 +663,7 @@ function PdfRendererSession({
         className={pagePositions ? "contents" : "flex w-full flex-col gap-6"}
       >
         <PdfRendererPages
+          cacheDocument={cacheDocument}
           pages={pages}
           scale={scale}
           pageBaseScales={pageBaseScales}

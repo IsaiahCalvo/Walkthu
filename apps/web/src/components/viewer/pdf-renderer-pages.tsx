@@ -1,3 +1,4 @@
+import type { SurveyPdfCacheDocument } from "./survey-pdf-page-adapter";
 import type { RailSearchResult } from "./floor-rail-model";
 import {
   INITIAL_BASE_SCALE,
@@ -11,6 +12,7 @@ import {materializePageReferences} from "@/lib/page-order";
 const EMPTY_SEARCH_RESULTS: RailSearchResult[] = [];
 
 export function PdfRendererPages({
+  cacheDocument,
   pages,
   scale,
   pageBaseScales,
@@ -27,6 +29,7 @@ export function PdfRendererPages({
   onPageLoadSuccess,
   onPageRenderSuccess,
 }: {
+  cacheDocument?: SurveyPdfCacheDocument | null;
   pages: number | null;
   scale: number;
   pageBaseScales: Record<number, number>;
@@ -53,6 +56,7 @@ export function PdfRendererPages({
   return references.map(({pageIndex,sourcePageIndex,blank}) => {
     return (
       <MemoBaseScalePage
+        cacheDocument={cacheDocument}
         key={`${documentKey}:${pageIndex}`}
         pageIndex={pageIndex}
         sourcePageIndex={sourcePageIndex}

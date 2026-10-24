@@ -1,7 +1,8 @@
 "use client";
+import {clampViewerTransform} from "./viewer-side-room";
 
 import { useEffect, type MutableRefObject, type RefObject } from "react";
-import { clamp, clampTransform, MIN_SCALE, type ViewerTransform } from "./viewer-transform";
+import { clamp, MIN_SCALE, type ViewerTransform } from "./viewer-transform";
 import { rubberScale, rubberBand, createOffsetSpring, inverseRubberBand, prefersReducedMotion } from "./elasticEdges";
 import { viewerMaximumScale, viewerMinimumScale } from "./viewer-scale-limits";
 import { setViewerEdgeOffset } from "./viewer-edge-offset";
@@ -81,7 +82,7 @@ export function useViewerTouchNavigation({ viewportRef, transformRef, layerNatur
       const scale = prefersReducedMotion() ? clamp(rawScale, Math.max(MIN_SCALE, pinch.minimum), pinch.maximum) : rubberScale(rawScale, Math.max(MIN_SCALE, pinch.minimum), pinch.maximum);
       notifyViewerInteraction();
       const raw = { tx: points.x - pinch.docX * scale, ty: points.y - pinch.docY * scale, scale };
-      const bounded = clampTransform(raw, viewport!.clientWidth, viewport!.clientHeight, layerNaturalRef.current.w, layerNaturalRef.current.h);
+      const bounded = clampViewerTransform(raw, viewport!, layerNaturalRef.current);
       applyLiveTransform(bounded);
       const x = prefersReducedMotion() ? 0 : rubberBand(raw.tx - bounded.tx, viewport!.clientWidth);
       const y = prefersReducedMotion() ? 0 : rubberBand(raw.ty - bounded.ty, viewport!.clientHeight);
@@ -101,7 +102,7 @@ export function useViewerTouchNavigation({ viewportRef, transformRef, layerNatur
           const current = transformRef.current;
           const scale = clamp(current.scale, pinch.minimum, pinch.maximum);
           if (current.scale !== scale) {
-            const target = clampTransform({ scale, tx: points.x - (points.x - current.tx) * scale / current.scale, ty: points.y - (points.y - current.ty) * scale / current.scale }, viewport!.clientWidth, viewport!.clientHeight, layerNaturalRef.current.w, layerNaturalRef.current.h);
+            const target = clampViewerTransform({ scale, tx: points.x - (points.x - current.tx) * scale / current.scale, ty: points.y - (points.y - current.ty) * scale / current.scale }, viewport!, layerNaturalRef.current);
             if (animateToTransform) animateToTransform(target, "elastic");
             else applyLiveTransform(target);
           }

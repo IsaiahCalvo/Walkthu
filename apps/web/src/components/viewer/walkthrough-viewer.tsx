@@ -20,6 +20,7 @@ import {
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
+import { TooltipProvider } from "./survey/tabs/Tooltip";
 import { FloorRail } from "./floor-rail";
 import { useViewerPageOrder } from "./use-viewer-page-order";
 import { PageOrderDisplayProvider } from "./page-order-display";
@@ -37,6 +38,7 @@ import { WalkthroughViewerCanvasLayer } from "./walkthrough-viewer-canvas-layer"
 import { WalkthroughViewerEmptyState } from "./walkthrough-viewer-empty-state";
 import { useNodeDockSelection } from "./use-node-dock-selection";
 import { useViewerAudioSession } from "./use-viewer-audio-session";
+import { useSurveyPanTextSelection } from "./use-survey-pan-text-selection";
 import { useViewerDragPan } from "./use-viewer-drag-pan";
 import { useViewerInitialCentering } from "./use-viewer-initial-centering";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
@@ -322,6 +324,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
 
+  useSurveyPanTextSelection({viewportRef,enabled:isActive && activeTool === "pan"});
   const stopPanGlide = useViewerDragPan({
     viewportRef,
     enabled: activeTool === "pan",
@@ -340,6 +343,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
   useViewerEdgeNavigation({ viewportRef, zoomLayerRef, transformRef, layerNaturalRef, applyLiveTransform });
 
   return (
+    <TooltipProvider>
     <ViewerActiveStateProvider
       value={{ walkthroughId: initialData.id, isActive }}
     >
@@ -525,6 +529,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
       </PageOrderDisplayProvider>
       </SurveyCanvasRuntime>
     </ViewerActiveStateProvider>
+    </TooltipProvider>
   );
 });
 

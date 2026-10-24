@@ -3,9 +3,9 @@ export const dynamic = "force-dynamic";
 
 function buildSampleFloorPlanPdf() {
   const objects = [
-    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [7 0 R] /DA (/F1 12 Tf 0 g) /DR << /Font << /F1 4 0 R >> >> >> >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R 7 0 R] >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     `<< /Length 771 >>
 stream
@@ -46,6 +46,8 @@ BT
 0 -18 Td (Local dev file - used only to verify the embedded PDF engine.) Tj
 ET
 endstream`,
+    "<< /Type /Annot /Subtype /Link /Rect [120 480 300 500] /Border [0 0 1] /A << /S /URI /URI (https://example.com/) >> >>",
+    "<< /Type /Annot /Subtype /Widget /FT /Tx /T (parityField) /TU (Native PDF form field) /Rect [120 440 300 470] /P 3 0 R /DA (/F1 12 Tf 0 g) /V () /F 4 >>",
   ];
 
   const parts = ["%PDF-1.7\n"];

@@ -10,6 +10,7 @@ import {
 import DismissBarrier from "./survey/components/DismissBarrier";
 import { SurveyIcon } from "./survey/SurveyIcon";
 import "./survey/survey-dropdown-controls.css";
+import { useTooltip } from "./survey/tabs/Tooltip";
 import { FitIcon } from "./zoom-control-primitives";
 import {
   FIT_OPTIONS,
@@ -35,6 +36,7 @@ export function ZoomFitMenu({
   onFitWidth: () => void;
   onFitHeight: () => void;
 }) {
+  const tip = useTooltip();
   const [fitOpen, setFitOpen] = useState(false);
   const fitButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -62,7 +64,7 @@ export function ZoomFitMenu({
   return (
     <div
       ref={menuRef}
-      className={`survey-controls relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-9 items-center"}`}
+      className={`survey-controls relative ${railOpen ? "h-8 min-w-[104px]" : "flex h-6 items-center"}`}
     >
       {fitOpen ? (
         <div
@@ -115,10 +117,11 @@ export function ZoomFitMenu({
           setFitOpen((open) => !open);
         }}
         aria-label="Fit options"
+        {...tip(`Page fit: ${getFitLabel(zoomMode)}`, railOpen ? "above" : "left")}
         aria-haspopup="menu"
         aria-expanded={fitOpen}
         data-active={zoomMode !== "custom"}
-        className={`h-8 rounded-[2px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}
+        className={`${railOpen ? "h-8" : "h-6"} rounded-md text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}
       >
         {railOpen ? (
           <>

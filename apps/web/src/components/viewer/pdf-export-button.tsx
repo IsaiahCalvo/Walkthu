@@ -1,7 +1,11 @@
 "use client";
 
 import type { FloorRecord } from "@/lib/walkthroughs";
-import { usePdfExport } from "./use-pdf-export";
+import { useEffect, useEffectEvent } from "react";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
+import { consumeWalkthroughPdfExport } from "@/lib/pdf-export-requests";
+import { useViewerActiveState } from "./viewer-active-state";
+import { usePdfExport, resolveActivePdfFloor } from "./use-pdf-export";
 
 export function PdfExportButton({
   walkthroughId,
@@ -9,12 +13,14 @@ export function PdfExportButton({
   activeFloorId,
   title,
   compact = false,
+  onRequestError,
 }: {
   walkthroughId: string;
   floors: ReadonlyArray<FloorRecord>;
   activeFloorId: string | null;
   title: string;
   compact?: boolean;
+  onRequestError?: (message:string|null)=>void;
 }) {
   const { status, error, canExport, exportActiveFloor } = usePdfExport({
     walkthroughId,
@@ -22,6 +28,31 @@ export function PdfExportButton({
     activeFloorId,
     title,
   });
+  const activeViewer = useViewerActiveState();
+  const rejectNoPdf = activeViewer.isActive && activeViewer.walkthroughId === walkthroughId
+    && (activeFloorId !== null || !floors.some(floor => resolveActivePdfFloor(floors, floor.id, title))) && !resolveActivePdfFloor(floors, activeFloorId, title);
+  const reportExportError = useEffectEvent(() => {
+    if (status === "error" && error) onRequestError?.(error);
+  });
+  useEffect(() => { reportExportError(); }, [status, error]);
+  const runRequestedExport = useEffectEvent(() => {
+    onRequestError?.(null);
+    if (rejectNoPdf) {
+      consumeWalkthroughPdfExport(walkthroughId);
+      onRequestError?.("This walkthrough has no active PDF to download.");
+      return;
+    }
+    if (status === "working") { consumeWalkthroughPdfExport(walkthroughId); return; }
+    if (!canExport) return;
+    consumeWalkthroughPdfExport(walkthroughId);
+    void exportActiveFloor();
+  });
+  useEffect(() => addWalkthroughEventListener("walkthrough.export.requested", ({ detail }) => {
+    if (detail.walkthroughId === walkthroughId) runRequestedExport();
+  }), [walkthroughId]);
+  useEffect(() => {
+    if ((canExport || rejectNoPdf) && consumeWalkthroughPdfExport(walkthroughId)) runRequestedExport();
+  }, [canExport, rejectNoPdf, status, walkthroughId]);
   if (!canExport) return null;
   const working = status === "working";
 

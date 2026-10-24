@@ -87,6 +87,7 @@ export type WalkthroughStrokeSelectionStyle = {
 };
 
 export type WalkthroughBrowserEventPayloads = {
+  "walkthrough.export.requested": { walkthroughId: string };
   "walkthrough.open": { walkthroughId: string; name: string };
   "walkthrough.renamed": { walkthroughId: string; name: string };
   "walkthrough.close": { walkthroughId: string };

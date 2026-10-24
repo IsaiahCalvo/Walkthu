@@ -296,6 +296,28 @@ rotateCw: (size, color, style, className) => (
         </g>
       </svg>
     ),
+search: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <circle cx="11" cy="11" r="8" stroke={color} strokeWidth="1.5" fill="none" />
+        <path d="M20 20L16 16" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+minus: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <path d="M5 12H19" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+pages: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 19" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <rect x="3" y="3" width="9" height="13" rx="1" stroke={color} strokeWidth="1.5" data-icon-source="hugeicons" />
+        <rect x="12" y="3" width="9" height="13" rx="1" stroke={color} strokeWidth="1.5" data-icon-source="hugeicons" />
+      </svg>
+    ),
+bookmark: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <path d="M19 21L12 16L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </svg>
+    )
 };
 const masks = {"selectCursor":"selection-cursor-rounded.svg","lassoSelect":"lasso-select-rounded.svg","textSelect":"text-select-rounded.svg","bold": "text-bold.svg", "italic": "text-italic.svg", "underline": "text-underline.svg", "strike": "text-strikethrough.svg", "highlight": "text-highlight.svg", "shapes": "shapes.svg", "callout": "callout-arrow-outline.svg", "textBox": "text-box-selection.svg", "select": "selection-cursor-rounded.svg", "pan": "pan-hand-closed.svg", "highlighter": "highlighter-tool.svg"};
 export function SurveyIcon({name, size = 18, color = 'currentColor', className, style}) {

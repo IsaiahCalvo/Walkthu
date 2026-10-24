@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import { RailDivider } from "./zoom-control-primitives";
+import { ViewerViewOptions } from "./viewer-view-options";
 import { ZoomFitMenu } from "./zoom-fit-menu";
 import { ZoomPageControl } from "./zoom-page-control";
 import { ZoomPercentControl } from "./zoom-percent-control";
@@ -58,7 +59,7 @@ export function ZoomControls({
       className={
         placement === "floating"
           ? "absolute bottom-4 right-14 z-20 flex items-center gap-0.5 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
-          : `flex ${railOpen ? "w-full items-center justify-center gap-1 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-1" : "flex-col items-center gap-1"}`
+          : `flex ${railOpen ? "w-full items-center justify-center gap-1 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-1" : "w-full flex-col items-center gap-1"}`
       }
     >
       <ZoomPercentControl
@@ -90,6 +91,7 @@ export function ZoomControls({
         onFitWidth={onFitWidth}
         onFitHeight={onFitHeight}
       />
+      <ViewerViewOptions />
     </div>
   );
 }

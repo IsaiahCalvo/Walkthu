@@ -5,6 +5,8 @@ import {
 } from "../stroke-layer/geometry-eraser";
 import type { SelectionBBox, StrokeTransform } from "./stroke-selection-model";
 
+import { isAnnotationSnapFree, snapMoveBox, snapResizePoint, snapRotationDegrees, snapThreshold, type SnapBox } from "../survey/view-options/utils/snapGuides";
+
 export type ResizeCorner = "tl" | "tr" | "bl" | "br";
 
 export type TransformSession = {
@@ -15,6 +17,8 @@ export type TransformSession = {
   mode: "move" | "resize" | "rotate";
   handle?: ResizeCorner;
   pointerId: number;
+  pageWidth?: number;
+  pageHeight?: number;
 };
 
 export type StrokeHitRegion = {
@@ -173,17 +177,32 @@ export function resizeCornerPoints(
   };
 }
 
+export function strokeOrientationDegrees(stroke: AnnotationStroke, width: number, height: number): number {
+  if (!stroke.shape && !stroke.text) return 0;
+  const geometry = canonicalGeometry(stroke);
+  const points = geometry?.type === "centerline" ? geometry.segments[0] : undefined;
+  if (!points || points.length < 2) return 0;
+  const first = points[0]!;
+  if (stroke.shape?.kind === "ellipse") {
+    const opposite = points[Math.floor((points.length - 1) / 2)]!;
+    return Math.atan2((first.yPct - opposite.yPct) * height, (first.xPct - opposite.xPct) * width) * 180 / Math.PI;
+  }
+  const next = points.find(point => point.xPct !== first.xPct || point.yPct !== first.yPct);
+  return next ? Math.atan2((next.yPct - first.yPct) * height, (next.xPct - first.xPct) * width) * 180 / Math.PI : 0;
+}
+
 export function transformForSession(
   session: TransformSession,
   current: { x: number; y: number },
   snapRotation: boolean,
+  snapping?: { targets: SnapBox[]; inverseScale: number; altKey?: boolean },
 ): StrokeTransform {
+  const free = !snapping || isAnnotationSnapFree(snapping);
+  const threshold = snapping ? snapThreshold(snapping.inverseScale) : 0;
   if (session.mode === "move") {
-    return {
-      kind: "move",
-      dx: current.x - session.start.x,
-      dy: current.y - session.start.y,
-    };
+    const dx = current.x - session.start.x, dy = current.y - session.start.y;
+    const offset = free ? { dx: 0, dy: 0 } : snapMoveBox({ ...session.bbox, left: session.bbox.left + dx, top: session.bbox.top + dy }, snapping!.targets, threshold);
+    return { kind: "move", dx: dx + offset.dx, dy: dy + offset.dy };
   }
   const center = {
     x: session.bbox.left + session.bbox.width / 2,
@@ -197,6 +216,10 @@ export function transformForSession(
     const currentAngle = Math.atan2(current.y - center.y, current.x - center.x);
     let angleDeg = ((currentAngle - startAngle) * 180) / Math.PI;
     if (snapRotation) angleDeg = Math.round(angleDeg / 15) * 15;
+    else if (snapping) {
+      const initialAngle = strokeOrientationDegrees(session.initialStroke, session.pageWidth ?? 1, session.pageHeight ?? 1);
+      angleDeg = snapRotationDegrees(initialAngle + angleDeg, { free: Boolean(snapping.altKey), magnet: !free }) - initialAngle;
+    }
     return { kind: "rotate", angleDeg, cx: center.x, cy: center.y };
   }
 
@@ -210,6 +233,7 @@ export function transformForSession(
   };
   const start = corners[handle];
   const anchor = corners[anchorKey[handle]];
+  if (!free) current = snapResizePoint(current, handle, snapping!.targets, threshold);
   const scaleX = Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
   const scaleY = Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y));
   const scale = Math.abs(scaleX - 1) >= Math.abs(scaleY - 1) ? scaleX : scaleY;

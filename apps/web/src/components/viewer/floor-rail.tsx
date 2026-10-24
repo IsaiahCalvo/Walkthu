@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
@@ -8,7 +8,9 @@ import {
   type SheetEntry,
 } from "./floor-rail-model";
 import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
-import { RailIcon, type RailIconName } from "./floor-rail-icons";
+import { SurveyIcon } from "./survey/SurveyIcon";
+import { RailPanelHeader, useRailPanelMotion } from "./rail-panel-chrome";
+import { useTooltip } from "./survey/tabs/Tooltip";
 import { SearchPanel } from "./floor-rail-search-panel";
 import { SheetsPanel } from "./floor-rail-sheets-panel";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
@@ -38,9 +40,9 @@ type RailTabId = "sheets" | "search" | "bookmarks";
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
 const RAIL_ACCENT = "var(--accent)";
-const RAIL_TEXT_MUTED = "var(--text-muted)";
+const RAIL_TEXT_MUTED = "var(--text-secondary)";
 
-const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
+const tabs: Array<{ id: RailTabId; label: string; icon: string }> = [
   { id: "sheets", label: "Sheets", icon: "pages" },
   { id: "search", label: "Search Text", icon: "search" },
   { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
@@ -71,30 +73,40 @@ export function FloorRail({
   );
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
-  const [hoveredTabId, setHoveredTabId] = useState<RailTabId | null>(null);
-  const visibleHoveredTabId = isCollapsed ? hoveredTabId : null;
+  const tip = useTooltip();
+  const railRef = useRef<HTMLElement>(null);
+  const [bookmarksHeadHost, setBookmarksHeadHost] = useState<HTMLDivElement | null>(null);
+  const { leaving, layoutOpen } = useRailPanelMotion(!isCollapsed);
+  const [hasOpened, setHasOpened] = useState(false);
+  const title = activeTab === "search" ? "Search text" : tabs.find(tab => tab.id === activeTab)!.label;
   const { caches, thumbnails, handleThumbnailVisible } = useFloorRailThumbnails({
     floors,
   });
 
-  if (entries.length === 0) return null;
 
   return (
     <aside
+      ref={railRef}
       data-testid="floor-rail"
       data-open={!isCollapsed}
       // Keep the rail above pin popups (popup is z-10
       // and lives in the sibling `[data-popup-portal]` container; the popup
       // is intentionally allowed to extend leftward into rail territory and
       // be visually covered).
-      className="absolute inset-y-0 left-0 z-[110] flex h-full shrink-0 flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out"
+      className="absolute inset-y-0 left-0 z-[110] flex h-full shrink-0 flex-col border-r border-[var(--border-1)] bg-transparent pointer-events-none"
       style={{
-        width: isCollapsed ? "48px" : "272px",
+        width: layoutOpen ? "308px" : "48px",
         fontFamily: FONT_FAMILY,
       }}
     >
-      {!isCollapsed ? (
-        <div className="absolute inset-y-0 left-12 right-0 flex min-h-0 flex-col overflow-hidden border-l border-[var(--border-1)] bg-[var(--bg-chrome)]">
+      {hasOpened ? (
+        <div id={`floor-rail-panel-${walkthroughId}`} hidden={!layoutOpen} inert={isCollapsed} data-leaving={leaving} className="viewer-rail-panel pointer-events-auto absolute inset-y-0 left-12 flex w-[260px] min-h-0 flex-col overflow-hidden border-l border-[var(--border-1)] bg-[var(--bg-chrome)]">
+          <RailPanelHeader title={title} onClose={fromKeyboard => {
+            setIsCollapsed(true);
+            if (fromKeyboard) railRef.current?.querySelector<HTMLButtonElement>(`button[aria-label="${tabs.find(tab => tab.id === activeTab)!.label}"]`)?.focus();
+          }}>
+            <div ref={setBookmarksHeadHost} hidden={activeTab !== "bookmarks"} />
+          </RailPanelHeader>
           <div className={activeTab === "sheets" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
             <SheetsPanel
               entries={entries}
@@ -123,6 +135,7 @@ export function FloorRail({
           <div className={activeTab === "bookmarks" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
             <BookmarksPanel
               key={walkthroughId}
+              headerHost={bookmarksHeadHost}
               walkthroughId={walkthroughId}
               entries={entries}
               activePageKey={activePageKey}
@@ -131,21 +144,21 @@ export function FloorRail({
           </div>
         </div>
       ) : null}
-      <div className="absolute inset-y-0 left-0 flex w-12 flex-col bg-[var(--bg-chrome)]">
+      <div className="pointer-events-auto absolute inset-y-0 left-0 z-[1] flex w-12 flex-col bg-[var(--bg-chrome)]">
         <div className="relative flex flex-col gap-1 p-2">
           {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
+            const isActive = !isCollapsed && activeTab === tab.id;
             return (
             <div
               key={tab.id}
               className="relative"
-              onMouseEnter={() => setHoveredTabId(tab.id)}
-              onMouseLeave={() => setHoveredTabId(null)}
             >
               <button
                 type="button"
+                {...tip(tab.label, "right")}
+                aria-controls={isActive ? `floor-rail-panel-${walkthroughId}` : undefined}
                 onClick={() => {
-                  setHoveredTabId(null);
+                  setHasOpened(true);
                   setIsCollapsed(!isCollapsed && isActive);
                   setActiveTab(tab.id);
                 }}
@@ -153,13 +166,9 @@ export function FloorRail({
                 aria-label={tab.label}
                 aria-expanded={!isCollapsed && isActive}
               >
-                <RailIcon name={tab.icon} size={23} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
+                <SurveyIcon name={tab.icon} size={18} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
               </button>
-              {visibleHoveredTabId === tab.id ? (
-                <div className="pointer-events-none absolute left-full top-1/2 z-[1000] ml-2 -translate-y-1/2 whitespace-nowrap rounded border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-[6px] text-[12px] text-[var(--text-primary)] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-                  {tab.label}
-                </div>
-              ) : null}
+
             </div>
             );
           })}

@@ -12,6 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Pin } from "./pin";
+import {usePanPinClickAway} from "./use-pan-pin-click-away";
 import {useSelectionSettings} from "../survey/selection-mode-store";
 import {resolveLassoSelection} from "./lasso-selection";
 import {getLassoModeFromTrail,getLassoGestureIntent,getLassoPointerSamples,shouldSampleLassoPoint,simplifyLassoPoints,cycleLassoMode,normalizeLassoPolygon,normalizeLassoTrail,type LassoPoint,type LassoMode} from "../survey/utils/lassoGeometry";
@@ -272,6 +273,12 @@ function PinOverlayComponent({
   const dragEnabled = PIN_TOOLS.has(overlayState.activeTool);  // D-08
   const isMarqueeActive = ownsActiveViewer && marquee !== null;
   const isPanMode = overlayState.activeTool === "pan";
+  usePanPinClickAway(overlayElementRef, ownsActiveViewer && isPanMode, () => {
+    if (overlayState.dragPinId !== null) return;
+    dispatch({type:"PIN_DESELECTED"});
+    dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {walkthroughId,annotationIds:[],pageKey:`${floorId}:${pageIndex}`});
+    dispatch({type:"POPUPS_ALL_CLOSED"});
+  });
   const suppressNextOverlayClickRef = useRef(false);
 
   useEffect(()=>{
@@ -844,7 +851,7 @@ function PinOverlayComponent({
       data-testid="pin-overlay"
       className={`${PIN_OVERLAY_CLASS} ${cursorClass}`.trim()}
       style={{
-        pointerEvents: ownsActiveViewer && (PIN_TOOLS.has(overlayState.activeTool)||isEraserMode) ? "auto" : "none",
+        pointerEvents: ownsActiveViewer && !isPanMode && (PIN_TOOLS.has(overlayState.activeTool)||isEraserMode) ? "auto" : "none",
         cursor: isMarqueeActive
           ? "crosshair"
           : isPlaceMode

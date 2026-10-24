@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { hasPanAnnotationAtPoint } from "./stroke-layer/pan-annotation-hit";
+import { panTextOwnsPress, isPanTextTarget } from "./survey/utils/panTextSelect";
 import { createPanMomentumRunner, createPanVelocityTracker } from "./panMomentum";
 
 export type PanDragLifecycle = {
@@ -39,6 +41,7 @@ export function usePanDrag(
       if ((event.target as Element | null)?.closest(
         "button, input, a, textarea, select, [contenteditable=true], [data-no-pan]",
       )) return;
+      if (!hasPanAnnotationAtPoint(el!, event) && panTextOwnsPress({toolIsPan:true,spaceHeld:false,state:el!.dataset.panText ?? "off",pointerType:event.pointerType,button:event.button,onTextLayer:isPanTextTarget(event.target)})) return;
       stop();
       lifecycle?.start();
       pointerId = event.pointerId;

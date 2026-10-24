@@ -30,6 +30,9 @@ describe("GlobalWorkspaceRail", () => {
     );
 
     expect(screen.getByText("Panel body")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Notes" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close Notes" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(screen.queryByRole("button", { name: /expand workspace|collapse workspace/i })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Media" }));

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { createPortal } from "react-dom";
 import {
   DndContext,
   KeyboardSensor,
@@ -21,9 +22,6 @@ import {
 import { BookmarkRow } from "./floor-rail-bookmark-row";
 import {
   FONT_FAMILY,
-  RAIL_ACCENT,
-  RAIL_HOVER_BG,
-  RAIL_TEXT_MUTED,
 } from "./floor-rail-bookmark-styles";
 import { RailIcon } from "./floor-rail-icons";
 import { useFloorRailBookmarks } from "./use-floor-rail-bookmarks";
@@ -33,7 +31,9 @@ export function BookmarksPanel({
   entries,
   activePageKey,
   onJump,
+  headerHost,
 }: {
+  headerHost?: HTMLElement | null;
   walkthroughId: string;
   entries: SheetEntry[];
   activePageKey: string | null;
@@ -91,27 +91,16 @@ export function BookmarksPanel({
     [activeItem?.depth],
   );
 
+  const headerAction = <button type="button" onClick={() => bookmarks.setIsEditMode(current => !current)} className="flex h-7 items-center gap-1 rounded px-1 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]">
+    <RailIcon name="edit" size={14} />
+    {bookmarks.isEditMode ? "Done" : "Edit"}
+  </button>;
   return (
     <div
       className="flex h-full flex-col bg-[var(--bg-chrome)]"
       style={{ fontFamily: FONT_FAMILY }}
     >
-      <div className="flex items-center justify-between border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-3">
-        <h3 className="m-0 text-[13px] font-semibold text-[var(--text-primary)]">
-          Bookmarks
-        </h3>
-        <button
-          type="button"
-          onClick={() => bookmarks.setIsEditMode((current) => !current)}
-          className="flex items-center gap-1 rounded-md px-[10px] py-[6px] text-[12px] font-medium text-white"
-          style={{
-            background: bookmarks.isEditMode ? RAIL_ACCENT : RAIL_HOVER_BG,
-          }}
-        >
-          <RailIcon name="edit" size={12} color={RAIL_TEXT_MUTED} />
-          {bookmarks.isEditMode ? "Done" : "Edit"}
-        </button>
-      </div>
+      {headerHost ? createPortal(headerAction, headerHost) : <div className="flex items-center justify-between border-b border-[var(--border-1)] p-3"><h3 className="text-[13px] font-semibold">Bookmarks</h3>{headerAction}</div>}
 
       <p id="bookmark-reorder-instructions" className="sr-only">
         Drag to move. With focus on a reorder handle, use Up and Down to move

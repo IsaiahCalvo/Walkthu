@@ -15,6 +15,7 @@ import { useTabShellPreferences } from "./use-tab-shell-preferences";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
 import { WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
+import { canDownloadWalkthrough } from "./tab-download";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
 
 type Props = {
@@ -97,6 +98,18 @@ export function TabShell({ user, children }: Props) {
     });
   };
 
+  const closeTabsWithViewerCleanup = (walkthroughIds: string[]) => {
+    const closing = new Set(walkthroughIds);
+    const ids = tab.tabs.flatMap((entry) =>
+      entry.kind === "walkthrough" && closing.has(entry.walkthroughId)
+        ? [entry.walkthroughId]
+        : [],
+    );
+    // Batch cleanup has no intermediate route fallback or warm request.
+    ids.forEach(closeWalkthroughViewer);
+    tab.closeTabs(ids);
+  };
+
   return (
     <div
       data-testid="tab-shell"
@@ -107,8 +120,12 @@ export function TabShell({ user, children }: Props) {
         actions={{
           openWalkthrough: tab.openWalkthrough,
           closeTab: closeTabWithViewerCleanup,
+          closeTabs: closeTabsWithViewerCleanup,
           setActive: tab.setActive,
+          reorderTabs: tab.reorderTabs,
+          renameTab: tab.renameTab,
         }}
+        canDownload={(id) => canDownloadWalkthrough(viewerRegistry.get(id))}
         user={user}
         onActivateHome={activateHome}
         onActivateWalkthrough={activateWalkthrough}

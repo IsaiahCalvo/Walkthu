@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, type Dispatch } from "react";
+import { useIsReadonly } from "../viewer-mode";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import type { Extension } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
@@ -106,6 +107,7 @@ export function TipTapEditor({
   dispatch,
   imageUploadHandler,
 }: TipTapEditorProps): React.ReactElement | null {
+  const isReadonly = useIsReadonly();
   // 03.5-09 polish round 9: in compact (popup) density, drop the
   // prose's internal min-h so the prose only takes the height of its
   // actual content. The wrapper in popup.tsx enforces both the
@@ -168,7 +170,7 @@ export function TipTapEditor({
       // #2), FileHandler is NOT registered, so paste/drop of images falls
       // through to the default ProseMirror behavior (which, with
       // allowBase64:false, drops them silently).
-      ...(imageUploadHandler
+      ...(imageUploadHandler && !isReadonly
         ? [
             FileHandler.configure({
               allowedMimeTypes: [
@@ -217,10 +219,11 @@ export function TipTapEditor({
       // pipeline. See header comment for spike-and-bail rationale.
       ...(DrawioExt ? [DrawioExt] : []),
     ],
-    [placeholder, imageUploadHandler],
+    [placeholder, imageUploadHandler, isReadonly],
   );
 
   const editor = useEditor({
+    editable: !isReadonly,
     immediatelyRender: false,               // RESEARCH.md Pitfall 1 — SSR hydration safety
     extensions,
     content: content ? (JSON.parse(content) as object) : null,
@@ -230,7 +233,7 @@ export function TipTapEditor({
       },
     },
     onUpdate: ({ editor: e }) => {
-      onChange(JSON.stringify(e.getJSON()));
+      if (!isReadonly) onChange(JSON.stringify(e.getJSON()));
     },
     onFocus: () => {
       onFocus?.();
@@ -251,9 +254,9 @@ export function TipTapEditor({
   }, [content]);
 
   useEffect(() => {
-    if (!editor || editor.isDestroyed || focusRequestId <= 0) return;
+    if (isReadonly || !editor || editor.isDestroyed || focusRequestId <= 0) return;
     editor.chain().focus("end").run();
-  }, [editor, focusRequestId]);
+  }, [editor, focusRequestId, isReadonly]);
 
   if (!editor) return null;
 
@@ -263,7 +266,7 @@ export function TipTapEditor({
   // contenteditable element focus the editor — clicks on the wrapper padding
   // do nothing, which feels broken in a tall drawer.
   function handleWrapperClick(e: React.MouseEvent<HTMLDivElement>) {
-    if (!editor || editor.isDestroyed) return;
+    if (isReadonly || !editor || editor.isDestroyed) return;
     if (editor.isFocused) return;
     // Skip if the click landed inside the actual editor DOM — TipTap will
     // place the cursor at the click point. We only handle clicks OUTSIDE the
@@ -288,7 +291,7 @@ export function TipTapEditor({
       className={`${TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS} ${layoutClass} ${proseDensityOverride}`.trim()}
       onClick={handleWrapperClick}
     >
-      <TipTapToolbar
+      {!isReadonly ? <TipTapToolbar
         editor={editor}
         density={density}
         // 03.5-03 D-11: thread the loadout reducer surface through. Each call site
@@ -302,7 +305,7 @@ export function TipTapEditor({
         // image button + opens the file picker on click. When omitted (drawer),
         // the slot is HIDDEN (per RESEARCH Risk #2 / PLAN-CHECK note 4).
         imageUploadHandler={imageUploadHandler}
-      />
+      /> : null}
       <EditorContent
         editor={editor}
         className={

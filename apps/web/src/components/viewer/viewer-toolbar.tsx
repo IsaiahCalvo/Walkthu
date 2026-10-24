@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { cloneElement, isValidElement, useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   addWalkthroughEventListener,
@@ -16,6 +16,7 @@ import {
   requestAnnotationHistory,
   type UndoRedoAvailability,
 } from "./stroke-layer/undo-command-bus";
+import { useTooltip } from "./survey/tabs/Tooltip";
 import { SurveyIcon } from "./survey/SurveyIcon";
 import {SelectionModeControls,LassoTouchControls} from "./survey/selection-mode-controls";
 import {selectionModeStore,useSelectionSettings} from "./survey/selection-mode-store";
@@ -136,7 +137,7 @@ function lineAttrs() {
   };
 }
 
-export function ViewerToolIcon({ icon,selectionMode }: { icon: IconName; selectionMode?:SelectMode }) {
+export function ViewerToolIcon({ icon, selectionMode, size = 20 }: { icon: IconName; selectionMode?: SelectMode; size?: number }) {
   const selection=useSelectionSettings();
   const names: Record<IconName, string> = {
     "survey-select": "select", "survey-pan": "pan", "record-node": "record-node",
@@ -144,8 +145,8 @@ export function ViewerToolIcon({ icon,selectionMode }: { icon: IconName; selecti
     "shape-line": "line", "shape-arrow": "arrow", "shape-rect": "rect", "shape-ellipse": "ellipse",
     "survey-text": "textBox", "survey-callout": "callout",
   };
-  if (icon === "record-node") return <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>;
-  return <SurveyIcon name={icon === "survey-select" ? getSelectModeIconName(selectionMode ?? selection.mode) : names[icon]} size={20} />;
+  if (icon === "record-node") return <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: size, height: size }}><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>;
+  return <SurveyIcon name={icon === "survey-select" ? getSelectModeIconName(selectionMode ?? selection.mode) : names[icon]} size={size} />;
 }
 
 // SHARE-01 — Tools available in readonly share-link view. Owner-only mutation
@@ -169,37 +170,12 @@ function ToolButtonTooltip({
   label: string;
   children: ReactNode;
 }) {
-  const [anchor, setAnchor] = useState<{ left: number; top: number } | null>(
-    null,
-  );
-  const show = (element: HTMLElement) => {
-    const rect = element.getBoundingClientRect();
-    setAnchor({ left: rect.left + rect.width / 2, top: rect.bottom + 8 });
-  };
-
-  return (
-    <span
-      className="inline-flex shrink-0"
-      onMouseEnter={(event) => show(event.currentTarget)}
-      onMouseLeave={() => setAnchor(null)}
-      onFocusCapture={(event) => show(event.currentTarget)}
-      onBlurCapture={() => setAnchor(null)}
-    >
-      {children}
-      {anchor && typeof document !== "undefined"
-        ? createPortal(
-            <span
-              role="tooltip"
-              className="pointer-events-none fixed z-[999999] -translate-x-1/2 whitespace-nowrap rounded border border-[#2a3140] bg-[#1e1e1e] px-2 py-1 text-[11px] font-medium text-[#e8e2d4] shadow-[0_4px_16px_rgba(0,0,0,0.6)]"
-              style={anchor}
-            >
-              {label}
-            </span>,
-            document.body,
-          )
-        : null}
-    </span>
-  );
+  const tip = useTooltip();
+  return <span className="inline-flex shrink-0">
+    {isValidElement<HTMLAttributes<HTMLElement>>(children)
+      ? cloneElement(children, tip(label, "below"))
+      : children}
+  </span>;
 }
 
 function ToolbarToolButton({
@@ -221,9 +197,9 @@ function ToolbarToolButton({
         data-tool={tool.id}
         data-active={isActive}
         aria-label={tool.ariaLabel}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--accent)]"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--accent)]"
       >
-        <ViewerToolIcon icon={tool.icon} />
+        <ViewerToolIcon icon={tool.icon} size={16} />
       </button>
     </ToolButtonTooltip>
   );
@@ -302,7 +278,7 @@ export function ViewerToolbar({
   );
 
   const subRow = hasSubRow ? (
-    <div data-testid="viewer-tool-subrow" className="flex min-h-[34px] min-w-0 items-center justify-center-safe overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div data-testid="viewer-tool-subrow" className="flex h-9 min-w-0 items-center justify-center-safe overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {coarse && activeTool === "select" ? <LassoTouchControls/> : null}
       {activeGroup === "node" ? <div className="mx-auto shrink-0">{nodeDock}</div> : null}
       {(isSelectFamilyTool(activeTool) || activeTool === "pan") && selectedStrokeStyle ? <StrokeStyleFlyout activeTool={activeTool}
@@ -316,9 +292,9 @@ export function ViewerToolbar({
     <div
       data-testid="viewer-toolbar"
       data-readonly={isReadonly ? "true" : "false"}
-      className="relative z-50 shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
+      className="relative z-50 shrink-0 bg-[var(--bg-chrome)]"
     >
-      <div className="grid h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3">
+      <div className="grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 border-b border-[var(--border-1)] px-[10px]">
         <div className="flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
@@ -329,7 +305,7 @@ export function ViewerToolbar({
         </div>
 
         <div className="flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="mx-auto flex min-w-max items-center gap-0.5">
+          <div className="mx-auto flex min-w-max items-center gap-1.5">
             <ToolbarToolButton
               tool={panTool}
               activeTool={activeTool}
@@ -351,7 +327,7 @@ export function ViewerToolbar({
                   activeTool={activeTool}
                   onClick={handleClick}
                 />
-                <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
+                <span className="mx-0.5 h-4 w-px bg-[var(--border-1)]" />
                 <ToolButtonTooltip label="Draw">
                   <button
                     type="button"
@@ -359,9 +335,9 @@ export function ViewerToolbar({
                     aria-label="Draw tools"
                     aria-pressed={activeGroup === "draw"}
                     onClick={() => handleClick(drawTool.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
-                    <SurveyIcon name="drawGroup" size={20} />
+                    <SurveyIcon name="drawGroup" size={16} />
                   </button>
                 </ToolButtonTooltip>
                 <ToolButtonTooltip label="Shapes">
@@ -371,9 +347,9 @@ export function ViewerToolbar({
                     aria-label="Shape tools"
                     aria-pressed={activeGroup === "shapes"}
                     onClick={() => handleClick(shapeTool.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
-                    <SurveyIcon name="shapes" size={20} />
+                    <SurveyIcon name="shapes" size={16} />
                   </button>
                 </ToolButtonTooltip>
                 <ToolButtonTooltip label="Text">
@@ -383,17 +359,17 @@ export function ViewerToolbar({
                     aria-label="Text tools"
                     aria-pressed={activeGroup === "text"}
                     onClick={() => handleClick(textTool.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
-                    <SurveyIcon name="scanText" size={20} />
+                    <SurveyIcon name="scanText" size={16} />
                   </button>
                 </ToolButtonTooltip>
                 {activeGroup === "draw" || activeGroup === "shapes" || activeGroup === "text" ? <>
-                  <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
+                  <span className="mx-0.5 h-4 w-px bg-[var(--border-1)]" />
                   {(activeGroup === "draw" ? DRAW_TOOLS : activeGroup === "shapes" ? SHAPE_TOOLS : TEXT_TOOLS).map(tool =>
                     <ToolbarToolButton key={tool.id} tool={tool} activeTool={activeTool} onClick={handleClick} />)}
                 </> : null}
-                <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
+                <span className="mx-0.5 h-4 w-px bg-[var(--border-1)]" />
                 <ToolButtonTooltip
                   label={
                     activeToolIsPinned
@@ -528,7 +504,7 @@ function UndoRedoControls({
                   requestAnnotationHistory(walkthroughId, direction);
                 }
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <svg
                 viewBox="0 0 24 24"

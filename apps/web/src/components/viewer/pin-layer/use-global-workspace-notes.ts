@@ -12,6 +12,7 @@ import {
 import { deferNoteSave, flushDeferredNoteSave } from "./note-save-queue";
 import type { PinLayerAction } from "./pin-state";
 import { isNotesEmpty } from "./smart-delete-behavior";
+import { useIsReadonly } from "../viewer-mode";
 
 export const GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS = 750;
 
@@ -32,6 +33,7 @@ export function useGlobalWorkspaceNotes({
   recentText,
   dispatch,
 }: UseGlobalWorkspaceNotesArgs) {
+  const isReadonly = useIsReadonly();
   const drawerKey = draftKey.drawer(walkthroughId);
   const [content, setContent] = useState<string | null>(() => {
     const draft = readDraft(drawerKey);
@@ -44,6 +46,8 @@ export function useGlobalWorkspaceNotes({
 
   const handleNotesChange = useCallback(
     (json: string) => {
+      // Editor schema normalization can emit an update while opening notes.
+      if (isReadonly) return;
       const hasNotesNow = !isNotesEmpty(json);
       if (hasNotesNow !== noteCountedRef.current) {
         noteCountedRef.current = hasNotesNow;
@@ -71,14 +75,14 @@ export function useGlobalWorkspaceNotes({
         GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS,
       );
     },
-    [dispatch, drawerKey, walkthroughId],
+    [dispatch, drawerKey, isReadonly, walkthroughId],
   );
 
   useEffect(() => {
     return () => {
-      if (drawerKey) void flushDeferredNoteSave(drawerKey);
+      if (drawerKey && !isReadonly) void flushDeferredNoteSave(drawerKey);
     };
-  }, [drawerKey]);
+  }, [drawerKey, isReadonly]);
 
   return {
     content,

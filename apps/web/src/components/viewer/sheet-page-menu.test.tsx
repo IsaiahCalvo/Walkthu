@@ -1,0 +1,30 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { SheetPageMenu } from "./sheet-page-menu";
+afterEach(cleanup);
+const menu = {key:"floor:0",keys:["floor:0"],x:100,y:100,opener:document.createElement("button")};
+
+describe("canvas additions to the shared page menu", () => {
+  it("runs real canvas Select all and Paste in place handlers and hides unavailable scale", () => {
+    const selectAll=vi.fn(), pasteInPlace=vi.fn(), close=vi.fn(), pagePick=vi.fn();
+    render(<SheetPageMenu menu={menu} pageKeys={["floor:0"]} clipboard={[]} onClose={close} onPick={pagePick} annotationPaste={()=>{}} canvasActions={{selectAll,pasteInPlace}} />);
+    expect(screen.queryByRole("menuitem",{name:"Set page scale"})).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem",{name:"Select all on page"}));
+    expect(selectAll).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("menuitem",{name:"Paste in place"}));
+    expect(pasteInPlace).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledTimes(2);
+    expect(pagePick).not.toHaveBeenCalled();
+  });
+  it("keeps canvas-only actions out of thumbnail page menus", () => {
+    render(<SheetPageMenu menu={menu} pageKeys={["floor:0"]} clipboard={[]} onClose={vi.fn()} onPick={vi.fn()} />);
+    expect(screen.queryByRole("menuitem",{name:"Select all on page"})).toBeNull();
+    expect(screen.queryByRole("menuitem",{name:"Paste in place"})).toBeNull();
+  });
+  it("disables in-place paste with an empty or busy annotation clipboard", () => {
+    render(<SheetPageMenu menu={menu} pageKeys={["floor:0"]} clipboard={[]} onClose={vi.fn()} onPick={vi.fn()} annotationPasteDisabled canvasActions={{selectAll:vi.fn(),pasteInPlace:vi.fn()}} />);
+    expect(screen.getByRole("menuitem",{name:"Paste in place"}).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("menuitem",{name:"Select all on page"}).hasAttribute("disabled")).toBe(false);
+  });
+});

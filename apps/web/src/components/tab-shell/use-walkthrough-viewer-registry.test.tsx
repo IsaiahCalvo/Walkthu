@@ -7,6 +7,15 @@ import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry"
 import {dispatchWalkthroughEvent} from "@/lib/walkthrough-events";
 
 describe("useWalkthroughViewerRegistry", () => {
+  it("updates a renamed cached viewer without replacing its unsaved local state", () => {
+    const original = {...makeDetails("walk-1"), detailLevel:"full" as const};
+    window.__walkthroughPayloadRegistry = new Map([[original.id, original]]);
+    const {result} = renderHook(() => useWalkthroughViewerRegistry({tabs:[]}));
+    act(() => dispatchWalkthroughEvent("walkthrough.renamed", {walkthroughId:original.id,name:"Renamed drawing"}));
+    expect(result.current.viewerRegistry.get(original.id)?.name).toBe("Renamed drawing");
+    expect(result.current.viewerRegistry.get(original.id)?.nodes).toBe(original.nodes);
+    expect(window.__walkthroughPayloadRegistry.get(original.id)?.name).toBe("Renamed drawing");
+  });
   it("refreshes copied nodes and notes in an already mounted full viewer",async()=>{
     const original={...makeDetails("walk-1"),detailLevel:"full" as const};window.__walkthroughPayloadRegistry=new Map([[original.id,original]]);
     const {result}=renderHook(()=>useWalkthroughViewerRegistry({tabs:[]}));

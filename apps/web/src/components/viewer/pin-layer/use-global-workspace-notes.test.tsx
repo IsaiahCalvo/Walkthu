@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
+import { ViewerModeProvider } from "../viewer-mode";
 import { draftKey } from "./pin-draft-persistence";
 import type { PinLayerAction } from "./pin-state";
 import {
@@ -95,6 +96,24 @@ describe("useGlobalWorkspaceNotes", () => {
     );
 
     expect(screen.getByTestId("content").textContent).toBe("draft text");
+  });
+
+  it("ignores editor updates in readonly shares without drafts, counts or saves", async () => {
+    vi.useFakeTimers();
+    const dispatch = vi.fn();
+    const notesChanged = vi.fn();
+    const remove = addWalkthroughEventListener("walkthrough.notes.changed", notesChanged);
+    const { unmount } = render(<ViewerModeProvider value={{ mode: "readonly" }}><HookHarness dispatch={dispatch} /></ViewerModeProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Write" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    await act(async () => { vi.advanceTimersByTime(GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS); });
+    unmount();
+    await act(async () => { await Promise.resolve(); });
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(notesChanged).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(draftKey.drawer("walkthrough-1"))).toBeNull();
+    expect(upsertWalkthroughNotesMock).not.toHaveBeenCalled();
+    remove();
   });
 
   it("updates drafts, optimistic state, and note count events as content empties or fills", () => {

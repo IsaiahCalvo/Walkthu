@@ -17,6 +17,22 @@ function surface() {
 }
 
 describe("Survey viewport shuttle transform boundary", () => {
+  it("keeps the fitted horizontal position when a scrollbar moves beside an open panel",()=>{
+    const root=document.createElement("div"),viewport=document.createElement("div"),panel=document.createElement("aside");
+    root.dataset.testid="walkthrough-viewer";panel.dataset.testid="floor-rail";root.append(viewport,panel);
+    Object.defineProperties(viewport,{clientWidth:{value:1200},clientHeight:{value:800}});
+    viewport.getBoundingClientRect=()=>({left:0,right:1200,top:0,bottom:800,width:1200,height:800} as DOMRect);
+    panel.getBoundingClientRect=()=>({left:0,right:260,top:0,bottom:800,width:260,height:800} as DOMRect);
+    const transformRef={current:{tx:280,ty:0,scale:0.9}};
+    const scroll=createViewerScrollSurface({viewportRef:{current:viewport},layerNaturalRef:{current:{w:1000,h:1600}},transformRef,applyLiveTransform:next=>{transformRef.current=next},notifyViewerInteraction:vi.fn()});
+    scroll.scrollTop=100;
+    expect(transformRef.current).toEqual({tx:280,ty:-100,scale:0.9});
+    transformRef.current={tx:260,ty:-100,scale:2};
+    expect(scroll.scrollWidth).toBe(2260);
+    scroll.scrollLeft=9999;
+    expect(scroll.scrollLeft).toBe(1060);
+  });
+
   it("drives both axes in screen pixels and clamps to the document extents", () => {
     const { scroll, transformRef } = surface();
     expect([scroll.scrollWidth, scroll.scrollHeight, scroll.scrollLeft, scroll.scrollTop]).toEqual([2000, 3000, 100, 200]);

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, memo, useRef, useState } from "react";
 import { Page } from "react-pdf";
+import PdfjsTextLayer from "./survey/components/PdfjsTextLayer";
+import { surveyPdfPageAdapter, type SurveyPdfCacheDocument } from "./survey-pdf-page-adapter";
 import { usePageOrderDisplay } from "./page-order-display";
 import {PageViewFrame} from "./page-view-frame";
 import type { RailSearchResult } from "./floor-rail-model";
@@ -84,6 +86,7 @@ export function PageShimmer({
 }
 
 type BaseScalePageProps = {
+  cacheDocument?: SurveyPdfCacheDocument | null;
   pageIndex: number;
   sourcePageIndex?: number;
   blank?: boolean;
@@ -105,6 +108,7 @@ type BaseScalePageProps = {
 // bitmaps and overlays above it. The outer shell owns the natural CSS page box;
 // the inner shell owns the cheap raster box and scales it into that page box.
 function BaseScalePage({
+  cacheDocument,
   pageIndex,
   sourcePageIndex=pageIndex,
   blank=false,
@@ -122,6 +126,7 @@ function BaseScalePage({
   onPageRenderSuccess,
 }: BaseScalePageProps) {
   const pagePositions = usePageOrderDisplay();
+  const [textDocument, setTextDocument] = useState<ReturnType<typeof surveyPdfPageAdapter> | null>(null);
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
     height: number;
@@ -398,7 +403,8 @@ function BaseScalePage({
       data-page-rotation={pageRotation}
       data-pdf-asset-id={assetId}
       data-pdf-page-inline-offset={pagePositions ? 0 : pageColumnAlignment.inlineOffset}
-      className="relative bg-white shadow-lg"
+      className="survey-pdfjs-page-div relative bg-white shadow-lg"
+      style={{"--survey-page-scale":PDF_DPI_FACTOR} as import("react").CSSProperties}
     >
       <div
         style={{
@@ -445,6 +451,7 @@ function BaseScalePage({
                 originalHeight: p.originalHeight,
               });
               pdfPageRef.current = pageProxy;
+              setTextDocument(surveyPdfPageAdapter(p as unknown as PdfAnnotationSuppressedCanvasPage));
               setPageRotation(normalizePdfPageRotation(p.rotate));
               if (ENABLE_PDF_DEBUG_LOGS && naturalSize === null) {
                 console.log("[zoom:dpi]", { PDF_DPI_FACTOR });
@@ -461,6 +468,8 @@ function BaseScalePage({
           >
             {({ page }) => (
               <PdfAnnotationSuppressedCanvas
+                cacheDocument={cacheDocument}
+                sourcePageIndex={sourcePageIndex}
                 page={page as unknown as PdfAnnotationSuppressedCanvasPage}
                 scale={cheapPageRasterScale * PDF_DPI_FACTOR}
                 devicePixelRatio={dpr}
@@ -478,10 +487,10 @@ function BaseScalePage({
           <PageShimmer width={renderWidth} height={renderHeight} />
         )}
       </div>
-      {activeTool === "text-select" && shouldRender && !blank && originalSize ? (
-        <div data-pdf-text-selection-layer="" className="absolute inset-0 z-[35]" style={{cursor:"text",userSelect:"text"}}>
-          <Page pageNumber={sourcePageIndex+1} scale={outerWidth/originalSize.width}
-            renderMode="none" renderTextLayer renderAnnotationLayer={false} loading={null}/>
+      {(activeTool === "text-select" || activeTool === "pan") && shouldRender && !blank && textDocument ? (
+        <div data-pdf-text-selection-layer="" className={activeTool === "text-select" ? "pointer-events-none absolute inset-0 z-[35]" : "pointer-events-none absolute inset-0 z-[10]"}>
+          <PdfjsTextLayer pdf={textDocument} pageNumber={1} scale={PDF_DPI_FACTOR}
+            interactive={activeTool === "text-select"} panHover={activeTool === "pan"}/>
         </div>
       ):null}
       <PdfBaseScaleOverlays
