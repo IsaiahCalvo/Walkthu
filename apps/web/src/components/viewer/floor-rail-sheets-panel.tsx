@@ -1,6 +1,8 @@
 "use client";
 import {thumbnailBoxStyle} from "./survey/sidebar/pageThumbnailBox";
 import {pageViewSize} from "@/lib/page-view-transform";
+import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { useViewerActiveState } from "./viewer-active-state";
 import {usePageActions} from "./page-actions-context";
 
 import {
@@ -137,7 +139,15 @@ export function SheetsPanel({
   pending?: boolean;
   error?: string | null;
 }) {
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPickedState] = useState<string[]>([]);
+  const { walkthroughId } = useViewerActiveState();
+  const setPicked = (pageKeys: string[]) => {
+    setPickedState(pageKeys);
+    if (walkthroughId) dispatchWalkthroughEvent("walkthrough.pages.selection.changed", {walkthroughId, pageKeys});
+  };
+  useEffect(() => addWalkthroughEventListener("walkthrough.pages.selection.changed", ({detail}) => {
+    if (detail.walkthroughId === walkthroughId) setPickedState(detail.pageKeys);
+  }), [walkthroughId]);
   const sharedActions=usePageActions();
   const [localClipboard, setClipboard] = useState<string[]>([]);
   const [localClipboardType,setClipboardType]=useState<"cut"|"copy">("cut");
@@ -194,7 +204,7 @@ export function SheetsPanel({
     const current = menu;
     setMenu(null);
     current.opener.focus({ preventScroll: true });
-    if(sharedActions){void sharedActions.run(action,current.keys,current.key).then(saved=>{if(saved&&!['copy','cut'].includes(action))setPicked([]);});return;}
+    if(sharedActions){void sharedActions.run(action,current.keys,current.key);return;}
     if (action === "cut" || action === "copy") {setClipboard(current.keys);setClipboardType(action);}
     else if (action === "pasteAbove" || action === "pasteBelow") {
       const operation=clipboardType==="copy"&&onPageAction?onPageAction(action,clipboard,current.key):move(clipboard,current.key,action==="pasteAbove"?"before":"after");
@@ -208,7 +218,7 @@ export function SheetsPanel({
           target,
           action === "moveUp" ? "before" : "after",
         );
-    } else if(onPageAction)void onPageAction(action,current.keys).then(saved=>{if(saved)setPicked([]);});
+    } else if(onPageAction)void onPageAction(action,current.keys);
   };
   const collisionDetection: CollisionDetection = (args) => {
     const bounds = containerRef.current?.getBoundingClientRect();

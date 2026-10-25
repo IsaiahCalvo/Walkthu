@@ -94,7 +94,7 @@ export function useAnnotationHistoryActions({
         onSuccess?.();return {ok:true,command:renewImportedHistory(command,result.edits)} as const;
       }
       if (payload.pageOrder) {
-        const ok = await replayPageHistory(walkthroughId,payload.pageOrder,command[direction==="undo"?"redo":"undo"].pageOrder);
+        const ok = await replayPageHistory(walkthroughId,payload.pageOrder,command[direction==="undo"?"redo":"undo"].pageOrder,payload.pageView);
         if (ok) onSuccess?.(); else onFailure?.("Could not save the page change.");
         return ok ? {ok:true,command} as const : {ok:false} as const;
       }

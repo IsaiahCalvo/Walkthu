@@ -289,7 +289,7 @@ export const StrokeLayer = memo(function StrokeLayer({
   useEffect(()=>onImportedHistory(command=>{if(ownsActiveViewer&&command.walkthroughId===walkthroughId)commitHistory(command);}),[ownsActiveViewer,walkthroughId,commitHistory]);
   useEffect(()=>onPageHistory(change=>{
     if(!ownsActiveViewer || change.walkthroughId!==walkthroughId)return;
-    commitHistory({walkthroughId,undo:{mutationId:crypto.randomUUID(),changes:[],pageOrder:change.before},redo:{mutationId:crypto.randomUUID(),changes:[],pageOrder:change.after}});
+    commitHistory({walkthroughId,undo:{mutationId:crypto.randomUUID(),changes:[],pageOrder:change.before,pageView:change.beforeView},redo:{mutationId:crypto.randomUUID(),changes:[],pageOrder:change.after,pageView:change.afterView}});
   }),[ownsActiveViewer,walkthroughId,commitHistory]);
 
   const recordCreateHistory = useCallback(

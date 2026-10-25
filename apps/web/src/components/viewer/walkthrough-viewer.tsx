@@ -5,6 +5,7 @@ import {toSurveyZoom} from "./viewer-zoom-units";
 import {
   memo,
   useMemo,
+  useLayoutEffect,
   useEffect,
   useRef,
   useState,
@@ -20,11 +21,13 @@ import {
   WALKTHROUGH_VIEWER_INTERACTION_EVENT,
   dispatchWalkthroughSignal,
   dispatchWalkthroughEvent,
+  addWalkthroughEventListener,
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { TooltipProvider } from "./survey/tabs/Tooltip";
 import { FloorRail } from "./floor-rail";
 import { useViewerPageOrder } from "./use-viewer-page-order";
+import type { PageHistoryViewController } from "./page-history-view";
 import { PageOrderDisplayProvider } from "./page-order-display";
 import {planPageAction} from "./page-action-plan";
 import {PageActionsProvider} from "./page-actions-context";
@@ -195,13 +198,21 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     viewportRef, layerNaturalRef, transformRef, transformStore,
     applyLiveTransform, notifyViewerInteraction,
   });
-  const pageOrder = useViewerPageOrder({ walkthroughId: initialData.id, initialOrder: initialData.pageOrder, initialRevision: initialData.pageOrderRevision, canEdit: mode === "edit" && isActive });
+  const pageViewRef = useRef<PageHistoryViewController | null>(null);
+  const pageViewActiveRef = useRef(isActive);
+  useLayoutEffect(() => { pageViewActiveRef.current = isActive; }, [isActive]);
+  const pageSelectionRef = useRef<string[]>([]);
+  const pageOrder = useViewerPageOrder({ view: pageViewRef, walkthroughId: initialData.id, initialOrder: initialData.pageOrder, initialRevision: initialData.pageOrderRevision, canEdit: mode === "edit" && isActive });
   useEffect(()=>notifyViewerInteraction(),[pageOrder.order]);
   const explicitFitPageRef=useRef<string|null>(null);
   const floorCount = initialData.floors.length;
   const isEmpty = floorCount === 0;
   const {
     activePageKey,
+    capturePageView,
+    beginPageViewChange,
+    restorePageView,
+    endPageViewChange,
     activeSheetEntry,
     pdfPageCounts,
     searchResults,
@@ -236,6 +247,23 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     notifyViewerInteraction,
   });
 
+  useEffect(() => addWalkthroughEventListener("walkthrough.pages.selection.changed", ({detail}) => {
+    if (detail.walkthroughId === initialData.id) pageSelectionRef.current = [...detail.pageKeys];
+  }), [initialData.id]);
+  useLayoutEffect(() => {
+    pageViewRef.current = {
+      capture: () => capturePageView(zoomMode, pageSelectionRef.current.length ? pageSelectionRef.current : activePageKey ? [activePageKey] : []),
+      begin: () => { stopZoomGlide(); beginPageViewChange(); },
+      restore: async (view, order, selection) => {
+        const restored = await restorePageView(view, order, selection);
+        if (pageViewActiveRef.current) dispatchWalkthroughEvent("walkthrough.pages.selection.changed", {walkthroughId: initialData.id, pageKeys: restored.selectedPageKeys});
+        return restored;
+      },
+      end: endPageViewChange,
+    };
+    return () => { pageViewRef.current = null; };
+  }, [activePageKey, beginPageViewChange, capturePageView, endPageViewChange, initialData.id, isActive, restorePageView, stopZoomGlide, zoomMode]);
+
   const surveyZoomStore=useMemo(()=>({subscribe:zoomDisplayStore.subscribe,getScale:()=>toSurveyZoom(zoomDisplayStore.getScale())}),[zoomDisplayStore]);
   const pageKeys = useMemo(() => sheetEntries.map((entry) => entry.key), [sheetEntries]);
   const pageCountsReady = initialData.floors.every((floor) => !floor.floor_assets.some((asset) => asset.id === floor.active_asset_id && asset.format === "pdf") || Boolean(pdfPageCounts[floor.id]));
@@ -262,14 +290,12 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     const sources=new Set(plan.copies.map(copy=>`${copy.floorId}:${copy.sourcePageIndex}`));
     const sourceNodes=new Set(initialData.nodes.filter(node=>sources.has(`${node.floor_id}:${node.pageIndex}`)).map(node=>node.id));
     for(const source of sources)for(const pin of document.querySelectorAll<HTMLElement>(`[data-page-key="${CSS.escape(source)}"] [data-pin-id]`))if(pin.dataset.pinId&&!pin.dataset.pinId.startsWith("optimistic-"))sourceNodes.add(pin.dataset.pinId);
-    const saved = await pageOrder.saveOrder(plan.order,true,plan.copies,()=>flushPageNoteSaves(initialData.id,[...sourceNodes]));
+    const saved = await pageOrder.saveOrder(plan.order,true,plan.copies,()=>flushPageNoteSaves(initialData.id,[...sourceNodes]),plan.selection);
     if(saved){
       dispatchWalkthroughEvent("walkthrough.annotations.selection.changed",{walkthroughId:initialData.id,annotationIds:[]});
       dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed",{walkthroughId:initialData.id,annotationIds:[]});
       pinLayerDispatchRef.current?.({type:"PIN_DESELECTED"});
       pinLayerDispatchRef.current?.({type:"POPUPS_ALL_CLOSED"});
-      const destination=plan.selection[0]?.split(":");
-      if(destination)void handleJump(destination[0]!,Number(destination[1]));
     }
     return saved;
   };

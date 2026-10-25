@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { SheetsPanel } from "./floor-rail-sheets-panel";
 import type { SheetEntry } from "./floor-rail-model";
 
@@ -25,6 +27,22 @@ describe("SheetsPanel", () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+  });
+
+  it("selects returned copy keys even when the action starts on the old entries",async()=>{
+    const before=[0,1].map(pageIndex=>sheet({key:`floor-1:${pageIndex}`,floorId:"floor-1",pageIndex,sheetNumber:pageIndex+1}));
+    const copy=sheet({key:"floor-1:1000001",floorId:"floor-1",pageIndex:1000001,sheetNumber:2});
+    const onPageAction=vi.fn(async()=>{dispatchWalkthroughEvent("walkthrough.pages.selection.changed",{walkthroughId:"one",pageKeys:[copy.key]});return true;});
+    const panel=(entries:SheetEntry[])=><ViewerActiveStateProvider value={{walkthroughId:"one",isActive:true}}><SheetsPanel entries={entries} activePageKey="floor-1:0" thumbnails={{}} onThumbnailVisible={vi.fn()} onJump={vi.fn()} onOrderChange={vi.fn()} onPageAction={onPageAction}/></ViewerActiveStateProvider>;
+    const {rerender}=render(panel(before));
+    fireEvent.click(screen.getByRole("button",{name:"Page 1 actions"}));
+    fireEvent.click(screen.getByRole("menuitem",{name:"Duplicate"}));
+    await waitFor(()=>expect(onPageAction).toHaveBeenCalled());
+    rerender(panel([before[0],copy,{...before[1],sheetNumber:3}]));
+    expect(screen.getByRole("button",{name:"Page 2"}).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button",{name:"Page 1"}).getAttribute("aria-pressed")).toBe("false");
+    act(()=>dispatchWalkthroughEvent("walkthrough.pages.selection.changed",{walkthroughId:"other",pageKeys:["floor-1:0"]}));
+    expect(screen.getByRole("button",{name:"Page 2"}).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("marks the active sheet and jumps to clicked sheets", () => {

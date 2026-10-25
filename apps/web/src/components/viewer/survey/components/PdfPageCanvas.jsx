@@ -185,8 +185,9 @@ const PdfPageCanvas = memo(function PdfPageCanvas({ pdf, pageIndex, pageW, pageH
     const maxBytes = pageRasterCacheMaxBytes(isMobileSurface);
     const shown = shownRef.current?.id === pageId ? shownRef.current : null;
 
-    // The bitmap on screen is right for this zoom: nothing to do.
-    if (shown && classifyRaster(shown.scale, want) === 'sharp') { onRaster?.(pageIndex, { cached: true }); return done; }
+    // Effect replay can release the canvas while its shown ref survives.
+    // Only a real bitmap can satisfy this zoom without a cache repaint.
+    if (shown && c?.width && c?.height && classifyRaster(shown.scale, want) === 'sharp') { onRaster?.(pageIndex, { cached: true }); return done; }
 
     // Already drawn this page at a usable scale (this zoom, a sharper one, or
     // a softer one)? Paint it back instantly: no re-raster, no "loading"

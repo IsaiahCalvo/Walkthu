@@ -39,11 +39,12 @@ function entry(
   } as IntersectionObserverEntry;
 }
 
-function ActivePageHarness({ isEmpty = false }: { isEmpty?: boolean }) {
+function ActivePageHarness({ isEmpty = false, suspendedRef }: { isEmpty?: boolean; suspendedRef?: {current:boolean} }) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const zoomLayerRef = useRef<HTMLDivElement | null>(null);
   const { activePageKey } = useActivePageObserver({
     initialActivePageKey: "initial",
+    suspendedRef,
     isEmpty,
     pdfPageCounts: { "floor-1": 2 },
     floors: [floor("floor-1")],
@@ -122,6 +123,22 @@ describe("useActivePageObserver", () => {
 
     unmount();
     expect(disconnect).toHaveBeenCalled();
+  });
+
+  it("drops observer records from a page view swap before accepting new geometry",()=>{
+    const suspendedRef={current:true};render(<ActivePageHarness suspendedRef={suspendedRef}/>);
+    act(()=>observerCallback?.([entry(screen.getByTestId("page-b"),true,1,0)],{} as IntersectionObserver));
+    expect(screen.getByTestId("active-page").textContent).toBe("initial");
+    suspendedRef.current=false;
+    act(()=>observerCallback?.([entry(screen.getByTestId("page-a"),true,.5,20)],{} as IntersectionObserver));
+    expect(screen.getByTestId("active-page").textContent).toBe("floor-1:0");
+  });
+
+  it("ignores records queued by an observer whose page layout was replaced",()=>{
+    const {rerender}=render(<ActivePageHarness/>);const old=observerCallback;
+    rerender(<ActivePageHarness/>);
+    act(()=>old?.([entry(screen.getByTestId("page-b"),true,1,0)],{} as IntersectionObserver));
+    expect(screen.getByTestId("active-page").textContent).toBe("initial");
   });
 
   it("does not create an observer for empty viewers", () => {

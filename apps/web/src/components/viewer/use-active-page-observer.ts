@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject, type MutableRefObject } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 
 export type VisiblePageCandidate = {
@@ -34,6 +34,7 @@ export function useActivePageObserver({
   viewportRef,
   zoomLayerRef,
   pageOrder,
+  suspendedRef,
 }: {
   initialActivePageKey: string | null;
   isEmpty: boolean;
@@ -42,6 +43,7 @@ export function useActivePageObserver({
   viewportRef: RefObject<HTMLElement | null>;
   zoomLayerRef: RefObject<HTMLElement | null>;
   pageOrder?:readonly unknown[];
+  suspendedRef?: MutableRefObject<boolean>;
 }) {
   const [activePageKey, setActivePageKey] = useState<string | null>(
     () => initialActivePageKey,
@@ -52,6 +54,7 @@ export function useActivePageObserver({
     const layer = zoomLayerRef.current;
     if (!viewport || !layer || isEmpty) return;
 
+    let disposed = false;
     const visible = new Map<string, { ratio: number; top: number }>();
     const chooseActive = () => {
       const bestKey = chooseActivePageKey(
@@ -62,6 +65,8 @@ export function useActivePageObserver({
 
     const observer = new IntersectionObserver(
       (observed) => {
+        if (disposed) return;
+        if (suspendedRef?.current) { visible.clear(); return; }
         for (const entry of observed) {
           const key = entry.target.getAttribute("data-page-key");
           if (!key) continue;
@@ -84,8 +89,8 @@ export function useActivePageObserver({
 
     const nodes = layer.querySelectorAll<HTMLElement>("[data-page-key]");
     nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [floors, isEmpty, pdfPageCounts, viewportRef, zoomLayerRef,pageOrder]);
+    return () => { disposed = true; observer.disconnect(); };
+  }, [floors, isEmpty, pdfPageCounts, viewportRef, zoomLayerRef,pageOrder,suspendedRef]);
 
   return { activePageKey, setActivePageKey };
 }

@@ -149,9 +149,11 @@ function deferredGeometry() {
 function renderNavigationHarness({
   offsets,
   layerHeight,
+  isActive = true,
 }: {
   offsets: Record<number, number>;
   layerHeight: { current: number };
+  isActive?: boolean;
 }) {
   const viewport = document.createElement("div");
   const layer = document.createElement("div");
@@ -194,7 +196,7 @@ function renderNavigationHarness({
 
   const hook = renderHook(() =>
     useViewerPageNavigation({
-      isActive: true,
+      isActive,
       initialActivePageKey: "floor-1:0",
       isEmpty: false,
       floors: [floor],
@@ -306,6 +308,36 @@ describe("useViewerPageNavigation", () => {
     cleanup();
     document.body.replaceChildren();
     vi.clearAllMocks();
+  });
+
+  it("restores stable portrait identity and exact camera after visiting its copy",async()=>{
+    const {result,transformRef,setTransform}=renderNavigationHarness({offsets:{0:0,1:816,1000001:816},layerHeight:{current:2400}});
+    const snapshot={activePageKey:"floor-1:0",transform:{tx:210,ty:24,scale:.75},zoomMode:"custom" as const,selectedPageKeys:["floor-1:0"],pageOffset:{left:0,top:0}};
+    await act(async()=>{await result.current.handleJump("floor-1",1000001);});
+    expect(transformRef.current.ty).not.toBe(24);
+    act(()=>result.current.beginPageViewChange());
+    await act(async()=>{await result.current.restorePageView(snapshot,[{floorId:"floor-1",assetId:"asset-1",pageIndex:0},{floorId:"floor-1",assetId:"asset-1",pageIndex:1}]);});
+    expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-1:0");
+    expect(transformRef.current).toEqual(snapshot.transform);expect(setTransform).toHaveBeenLastCalledWith(snapshot.transform);
+  });
+  it("keeps the same page view after reorder and cancels an older async jump",async()=>{
+    const offsets={0:900,1:0};
+    const {result,transformRef}=renderNavigationHarness({offsets,layerHeight:{current:1800}});
+    const slow=deferredGeometry();mocks.preparePdfPage.mockReturnValueOnce(slow.promise);
+    let jump:Promise<boolean|undefined>;act(()=>{jump=result.current.handleJump("floor-1",1);});
+    act(()=>result.current.beginPageViewChange());
+    const view={activePageKey:"floor-1:0",transform:{tx:100,ty:24,scale:.5},zoomMode:"custom" as const,selectedPageKeys:["floor-1:0"],pageOffset:{left:0,top:0}};
+    await act(async()=>{await result.current.restorePageView(view,[{floorId:"floor-1",assetId:"asset-1",pageIndex:1},{floorId:"floor-1",assetId:"asset-1",pageIndex:0}]);slow.resolve(exactGeometry(1));await jump;});
+    expect(transformRef.current).toEqual({tx:100,ty:-426,scale:.5});
+    expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-1:0");
+  });
+
+  it("does not restore camera or page selection in a hidden viewer",async()=>{
+    const {result,setTransform}=renderNavigationHarness({offsets:{0:0,1:816},layerHeight:{current:1800},isActive:false});
+    const view={activePageKey:"floor-1:0",transform:{tx:100,ty:24,scale:.5},zoomMode:"fit-page" as const,selectedPageKeys:["floor-1:0"]};
+    act(()=>result.current.beginPageViewChange());
+    await act(async()=>{await result.current.restorePageView(view,[{floorId:"floor-1",assetId:"asset-1",pageIndex:0}]);});
+    expect(setTransform).not.toHaveBeenCalled();expect(mocks.setActivePageKey).not.toHaveBeenCalled();
   });
 
   it("waits for exact mixed-page geometry before measuring an immediate page 20 jump", async () => {

@@ -21,6 +21,7 @@ export type AnnotationHistoryChange = {
 export type AnnotationHistoryPayload = {
   selectedGroups?:import("@/app/actions/selected-annotation-actions").SelectedImportedGroup[];
   importedEdits?:import("../imported-annotation-history-bridge").ImportedHistoryPayload;
+  pageView?: import("../page-history-view").PageHistoryView;
   pageOrder?: import("@/lib/page-order").PageOrderReference[];
   mutationId: string;
   changes: AnnotationHistoryChange[];

@@ -27,6 +27,56 @@ afterEach(() => {
 });
 
 describe("viewer page order persistence", () => {
+  it("records copy selection and restores both views through Undo and Redo", async () => {
+    const before = {activePageKey:"floor:0",transform:{tx:210,ty:24,scale:.75},zoomMode:"custom" as const,selectedPageKeys:["floor:0"],pageOffset:{left:120,top:0}};
+    const after = {...before,activePageKey:"floor:1000001",selectedPageKeys:["floor:1000001"],transform:{tx:210,ty:-588,scale:.75},pageOffset:{left:120,top:816}};
+    const begin=vi.fn(),restore=vi.fn().mockResolvedValue(after),end=vi.fn();
+    const view={current:{capture:()=>before,begin,restore,end}};
+    const record=vi.fn(),off=onPageHistory(record);
+    const original=[page(0),page(1)],copied=[page(0),{...page(1000001),sourcePageIndex:0},page(1)];
+    copy.mockResolvedValue({ok:true,order:copied,revision:1});refresh.mockResolvedValue(true);
+    const {result}=renderHook(()=>useViewerPageOrder({walkthroughId:"views",initialOrder:original,canEdit:true,view}));
+    await act(async()=>{expect(await result.current.saveOrder(copied,true,[{floorId:"floor",sourcePageIndex:0,pageIndex:1000001}],undefined,["floor:1000001"])).toBe(true);});
+    expect(begin).toHaveBeenCalledOnce();
+    expect(restore).toHaveBeenCalledWith(before,copied,["floor:1000001"]);
+    expect(record).toHaveBeenCalledWith({walkthroughId:"views",before:original,after:copied,beforeView:before,afterView:after});
+    save.mockResolvedValueOnce({ok:true,order:original,revision:2});restore.mockResolvedValueOnce(before);
+    await act(async()=>{expect(await replayPageHistory("views",original,copied,before)).toBe(true);});
+    expect(restore).toHaveBeenLastCalledWith(before,original,undefined);
+    save.mockResolvedValueOnce({ok:true,order:copied,revision:3});restore.mockResolvedValueOnce(after);
+    await act(async()=>{expect(await replayPageHistory("views",copied,original,after)).toBe(true);});
+    expect(restore).toHaveBeenLastCalledWith(after,copied,undefined);
+    expect(record).toHaveBeenCalledOnce();expect(end).toHaveBeenCalledTimes(3);off();
+  });
+  it("restores the prior camera and selection after a failed optimistic page save",async()=>{
+    const before={activePageKey:"floor:0",transform:{tx:110,ty:24,scale:.8},zoomMode:"fit-page" as const,selectedPageKeys:["floor:0"]};
+    const view={current:{capture:()=>before,begin:vi.fn(),restore:vi.fn().mockResolvedValue(before),end:vi.fn()}};
+    const {result}=renderHook(()=>useViewerPageOrder({walkthroughId:"rollback-view",initialOrder:[page(0),page(1)],canEdit:true,view}));
+    save.mockRejectedValueOnce(new Error("offline"));
+    await act(async()=>{expect(await result.current.saveOrder([page(1),page(0)])).toBe(false);});
+    expect(view.current.restore).toHaveBeenCalledWith(before,[page(0),page(1)],undefined);
+    expect(view.current.end).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the shared gate pending until the camera settles",async()=>{
+    const snapshot={activePageKey:"floor:0",transform:{tx:110,ty:24,scale:.8},zoomMode:"custom" as const,selectedPageKeys:["floor:0"]};
+    let finish!:(value:typeof snapshot)=>void;
+    const view={current:{capture:()=>snapshot,begin:vi.fn(),restore:vi.fn(()=>new Promise<typeof snapshot>(resolve=>{finish=resolve;})),end:vi.fn()}};
+    save.mockResolvedValue({ok:true,order:[page(1),page(0)],revision:1});
+    const {result}=renderHook(()=>useViewerPageOrder({walkthroughId:"pending-view",initialOrder:[page(0),page(1)],canEdit:true,view}));
+    let pending!:Promise<boolean>;act(()=>{pending=result.current.saveOrder([page(1),page(0)]);});
+    await waitFor(()=>expect(view.current.restore).toHaveBeenCalled());
+    expect(result.current.pending).toBe(true);expect(await replayPageHistory("pending-view",[page(0),page(1)])).toBe(false);
+    await act(async()=>{finish(snapshot);await pending;});expect(result.current.pending).toBe(false);
+  });
+  it("keeps an acknowledged page order if only the camera restore fails",async()=>{
+    const snapshot={activePageKey:"floor:0",transform:{tx:110,ty:24,scale:.8},zoomMode:"custom" as const,selectedPageKeys:["floor:0"]};
+    const view={current:{capture:()=>snapshot,begin:vi.fn(),restore:vi.fn().mockRejectedValue(new Error("unmounted view")),end:vi.fn()}};
+    const changed=[page(1),page(0)];save.mockResolvedValue({ok:true,order:changed,revision:1});
+    const {result}=renderHook(()=>useViewerPageOrder({walkthroughId:"view-error",initialOrder:[page(0),page(1)],canEdit:true,view}));
+    await act(async()=>{expect(await result.current.saveOrder(changed)).toBe(true);});
+    expect(result.current.order).toEqual(changed);expect(result.current.revision).toBe(1);expect(result.current.error).toContain("view could not be restored");
+  });
   it("waits for the latest notes and refreshed copy content before releasing the shared gate",async()=>{
     const record=vi.fn(),unregister=onPageHistory(record);let saveNotes!:(ok:boolean)=>void,loadContent!:(ok:boolean)=>void;
     const copied=[page(0),{...page(1000001),sourcePageIndex:0}],copies=[{floorId:"floor",sourcePageIndex:0,pageIndex:1000001}];

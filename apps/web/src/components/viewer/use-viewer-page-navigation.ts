@@ -41,6 +41,7 @@ import {
   type PdfPageCounts,
 } from "./viewer-sheet-navigation";
 import type { ViewerTransform } from "./viewer-transform";
+import type { PageHistoryView } from "./page-history-view";
 import type { ZoomMode } from "./zoom-controls";
 
 type SizeRef = MutableRefObject<{ w: number; h: number }>;
@@ -158,7 +159,9 @@ export function useViewerPageNavigation({
     }
     return documents;
   }, [floors]);
+  const pageViewChangingRef = useRef(false);
   const { activePageKey, setActivePageKey } = useActivePageObserver({
+    suspendedRef: pageViewChangingRef,
     pageOrder,
     initialActivePageKey,
     isEmpty,
@@ -172,11 +175,15 @@ export function useViewerPageNavigation({
     [activePageKey, sheetEntries],
   );
   const pageJumpAbortRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
+  const activeRef = useRef(isActive);
+  useLayoutEffect(() => { activeRef.current = isActive; if (!isActive) pageJumpAbortRef.current?.abort(); }, [isActive]);
   const currentFloorDocumentSignature = floorDocumentSignature(floors);
   const floorDocumentSignatureRef = useRef(currentFloorDocumentSignature);
 
   useEffect(() => {
-    return () => pageJumpAbortRef.current?.abort();
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; pageJumpAbortRef.current?.abort(); };
   }, []);
 
   useLayoutEffect(() => {
@@ -471,6 +478,81 @@ export function useViewerPageNavigation({
     ],
   );
 
+  const pageTarget = useCallback((key: string | null) => {
+    if (!key) return null;
+    return [...(zoomLayerRef.current?.querySelectorAll<HTMLElement>("[data-page-key]") ?? [])].find(target => target.dataset.pageKey === key) ?? null;
+  }, [zoomLayerRef]);
+
+  const capturePageView = useCallback((zoomMode: ZoomMode, selectedPageKeys: string[]): PageHistoryView => {
+    const target = pageTarget(activePageKey), layer = zoomLayerRef.current;
+    return {
+      activePageKey,
+      transform: { ...transformRef.current },
+      zoomMode,
+      selectedPageKeys: [...selectedPageKeys],
+      ...(target && layer ? { pageOffset: getElementOffsetWithinLayer(target, layer) } : {}),
+    };
+  }, [activePageKey, pageTarget, transformRef, zoomLayerRef]);
+
+  const beginPageViewChange = useCallback(() => {
+    pageViewChangingRef.current = true;
+    pageJumpAbortRef.current?.abort();
+  }, []);
+  const endPageViewChange = useCallback(() => { pageViewChangingRef.current = false; }, []);
+  const currentNavigation = useRef({ prepareGeometryForJump, handleJump, sheetEntries });
+  useLayoutEffect(() => { currentNavigation.current = { prepareGeometryForJump, handleJump, sheetEntries }; });
+
+  const restorePageView = useCallback(async (
+    view: PageHistoryView,
+    order: PageOrderReference[],
+    selection?: string[],
+  ): Promise<PageHistoryView> => {
+    // The saved order and its page wrappers must commit before geometry or
+    // camera writes. Older jumps and observer records cannot own this swap.
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    if (!mountedRef.current || !activeRef.current) return view;
+    const entries = currentNavigation.current.sheetEntries;
+    const visibleKeys = order.length
+      ? order.filter(page => !page.hidden).map(page => `${page.floorId}:${page.pageIndex}`)
+      : entries.map(entry => entry.key);
+    const selectedPageKeys = (selection ?? view.selectedPageKeys).filter(key => visibleKeys.includes(key));
+    const requested = selection?.[0] ?? view.activePageKey;
+    const activeKey = requested && visibleKeys.includes(requested) ? requested : visibleKeys[0] ?? null;
+    if (!activeKey) return { ...view, activePageKey: null, selectedPageKeys };
+    const split = activeKey.lastIndexOf(":"), floorId = activeKey.slice(0, split), pageIndex = Number(activeKey.slice(split + 1));
+    if (selection || activeKey !== view.activePageKey) {
+      if (!(await currentNavigation.current.handleJump(floorId, pageIndex))) throw new Error("Page view is not ready.");
+    } else {
+      const request = beginPageJump();
+      const snapshots = await currentNavigation.current.prepareGeometryForJump(floorId, pageIndex, request);
+      if (!activeRef.current || !mountedRef.current) return view;
+      if (!snapshots || !isCurrentPageJump({ ...request, snapshots })) throw new Error("Page geometry changed during restore.");
+      const target = pageTarget(activeKey), layer = zoomLayerRef.current;
+      if (!target || !layer) throw new Error("Page layout is not ready.");
+      const offset = getElementOffsetWithinLayer(target, layer);
+      const next = {
+        ...view.transform,
+        tx: view.transform.tx + ((view.pageOffset?.left ?? offset.left) - offset.left) * view.transform.scale,
+        ty: view.transform.ty + ((view.pageOffset?.top ?? offset.top) - offset.top) * view.transform.scale,
+      };
+      layerNaturalRef.current = getNavigationLayerSize(layer, layerNaturalRef.current);
+      setActivePageKey(activeKey);
+      applyLiveTransform(next);
+      setTransform(next);
+      setZoomMode(view.zoomMode);
+      if (explicitFitPageRef) explicitFitPageRef.current = view.zoomMode === "custom" ? null : activeKey;
+      userMovedRef.current = true;
+      notifyViewerInteraction();
+    }
+    const target = pageTarget(activeKey), layer = zoomLayerRef.current;
+    return {
+      activePageKey: activeKey, transform: { ...transformRef.current },
+      zoomMode: view.zoomMode, selectedPageKeys,
+      ...(target && layer ? {pageOffset: getElementOffsetWithinLayer(target, layer)} : {}),
+    };
+  }, [applyLiveTransform, beginPageJump, explicitFitPageRef, isCurrentPageJump, layerNaturalRef,
+    notifyViewerInteraction, pageTarget, setActivePageKey, setTransform, setZoomMode, transformRef, userMovedRef, zoomLayerRef]);
+
   const handlePageNumberChange = useCallback(
     (pageNumber: number) => {
       const entry = findSheetEntryByPageNumber(sheetEntries, pageNumber);
@@ -486,6 +568,10 @@ export function useViewerPageNavigation({
 
   return {
     activePageKey,
+    capturePageView,
+    beginPageViewChange,
+    restorePageView,
+    endPageViewChange,
     activeSheetEntry,
     pdfPageCounts,
     searchResults,

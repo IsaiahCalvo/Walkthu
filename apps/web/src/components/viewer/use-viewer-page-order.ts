@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import {
   publishPageHistory,
   pageAnnotationGate,
@@ -12,6 +12,8 @@ import { copyPageOrderAction } from "@/app/actions/page-copy-actions";
 import { refreshCopiedPageContent } from "./refresh-copied-page-content";
 import type { PageOrderReference, PageCopyReference } from "@/lib/page-order";
 
+import type { PageHistoryView, PageHistoryViewController } from "./page-history-view";
+
 const EMPTY_ORDER: PageOrderReference[] = [];
 
 export function useViewerPageOrder({
@@ -19,11 +21,13 @@ export function useViewerPageOrder({
   initialOrder = EMPTY_ORDER,
   initialRevision = 0,
   canEdit,
+  view,
 }: {
   walkthroughId: string;
   initialOrder?: PageOrderReference[];
   initialRevision?: number;
   canEdit: boolean;
+  view?: MutableRefObject<PageHistoryViewController | null>;
 }) {
   const [state, setState] = useState(() => ({
     walkthroughId,
@@ -52,6 +56,7 @@ export function useViewerPageOrder({
     )
       return;
     if (changedDocument) {
+      view?.current?.end();
       generation.current += 1;
       inFlight.current = false;
     }
@@ -73,6 +78,7 @@ export function useViewerPageOrder({
     };
   }, [
     walkthroughId,
+    view,
     initialOrder,
     initialRevision,
     state.walkthroughId,
@@ -86,6 +92,8 @@ export function useViewerPageOrder({
       recordHistory = true,
       copies: PageCopyReference[] = [],
       prepareCopy?: () => Promise<boolean>,
+      selection?: string[],
+      replayView?: PageHistoryView,
     ) => {
       const previous = stateRef.current;
       if (
@@ -107,24 +115,40 @@ export function useViewerPageOrder({
         setState(next);
         return false;
       }
+      const requestGeneration = generation.current;
+      const restoreView = async (snapshot: PageHistoryView, targetOrder: PageOrderReference[], selected?: string[]) => {
+        try { return await view?.current?.restore(snapshot, targetOrder, selected); }
+        catch {
+          if (generation.current === requestGeneration) {
+            const next = { ...stateRef.current, error: "Page order updated, but the view could not be restored. Reload to reopen the page." };
+            stateRef.current = next;
+            setState(next);
+          }
+          return view?.current?.capture();
+        }
+      };
+      const beforeView = view?.current?.capture();
+      view?.current?.begin();
       inFlight.current = true;
       setPageHistoryPending(walkthroughId, true);
-      const requestGeneration = generation.current;
       const optimistic = { ...previous, order, pending: true, error: null };
       stateRef.current = optimistic;
       setState(optimistic);
       try {
         if (copies.length && prepareCopy && !(await prepareCopy())) {
+          if (generation.current !== requestGeneration) return false;
           const next = {
             ...previous,
-            pending: false,
+            pending: true,
             error:
               "Your latest notes could not save. Try again before copying the page.",
           };
           stateRef.current = next;
           setState(next);
+          if (beforeView) await restoreView(beforeView, previous.order);
           return false;
         }
+        if (generation.current !== requestGeneration) return false;
         const request = {
           walkthroughId,
           expectedRevision: previous.revision,
@@ -144,7 +168,7 @@ export function useViewerPageOrder({
             walkthroughId,
             order: result.order,
             revision: result.revision,
-            pending: false,
+            pending: true,
             error: result.ok
               ? contentLoaded
                 ? null
@@ -154,44 +178,55 @@ export function useViewerPageOrder({
           stateRef.current = next;
           setState(next);
         } else {
-          const next = { ...previous, pending: false, error: result.reason };
+          const next = { ...previous, pending: true, error: result.reason };
           stateRef.current = next;
           setState(next);
         }
+        const targetView = result.ok ? replayView ?? beforeView : beforeView;
+        const afterView = targetView
+          ? await restoreView(targetView, stateRef.current.order, result.ok ? selection : undefined)
+          : undefined;
+        if (generation.current !== requestGeneration) return false;
         gate?.release();
         if (result.ok && recordHistory)
           publishPageHistory({
             walkthroughId,
             before: previous.order,
             after: result.order,
+            ...(beforeView ? { beforeView, afterView } : {}),
           });
         return result.ok;
       } catch {
         if (generation.current === requestGeneration) {
           const next = {
             ...previous,
-            pending: false,
+            pending: true,
             error:
               "Could not save page order. Your previous order has been restored.",
           };
           stateRef.current = next;
           setState(next);
+          if (beforeView) await restoreView(beforeView, previous.order);
         }
         return false;
       } finally {
         gate?.release();
         if (generation.current === requestGeneration) {
+          view?.current?.end();
           inFlight.current = false;
+          const settled = { ...stateRef.current, pending: false };
+          stateRef.current = settled;
+          setState(settled);
           setPageHistoryPending(walkthroughId, false);
         }
       }
     },
-    [canEdit, walkthroughId],
+    [canEdit, walkthroughId, view],
   );
 
   useEffect(
     () =>
-      registerPageHistory(walkthroughId, (order, expected) => {
+      registerPageHistory(walkthroughId, (order, expected, replayView) => {
         if (
           expected &&
           JSON.stringify(expected) !== JSON.stringify(stateRef.current.order)
@@ -205,7 +240,7 @@ export function useViewerPageOrder({
           setState(next);
           return Promise.resolve(false);
         }
-        return saveOrder(order, false);
+        return saveOrder(order, false, [], undefined, undefined, replayView);
       }),
     [walkthroughId, saveOrder],
   );

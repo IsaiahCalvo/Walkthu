@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { StrictMode } from "react";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PdfAnnotationSuppressedCanvas } from "./pdf-imported-annotation-canvas";
@@ -24,6 +25,21 @@ describe("PdfAnnotationSuppressedCanvas", () => {
     mounted.forEach(view=>view.unmount());
     await waitFor(()=>expect(pages.reduce((count,page)=>count+page.cleanup.mock.calls.length,0)).toBe(2));
     expect(pages.slice(2).every(page=>page.cleanup.mock.calls.length===0)).toBe(true);
+  });
+
+  it("repaints a copied source cache hit after effect cleanup releases its canvas",async()=>{
+    vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue({drawImage:vi.fn()} as unknown as CanvasRenderingContext2D);
+    const source={cleanup:vi.fn(),rotate:0,getViewport:({scale}:{scale:number})=>({width:612*scale,height:792*scale}),render:vi.fn(()=>({promise:Promise.resolve(),cancel:vi.fn()}))};
+    const doc={fingerprints:["copied-source-effect-replay"],numPages:1,getPage:async()=>source};
+    const sourceDone=vi.fn(),copyDone=vi.fn();
+    render(<PdfAnnotationSuppressedCanvas page={source} cacheDocument={doc} sourcePageIndex={0} scale={1} devicePixelRatio={1} onRenderSuccess={sourceDone} onRenderError={vi.fn()}/>);
+    await waitFor(()=>expect(sourceDone).toHaveBeenCalled());
+    const copy=render(<StrictMode><PdfAnnotationSuppressedCanvas page={source} cacheDocument={doc} sourcePageIndex={0} scale={1} devicePixelRatio={1} onRenderSuccess={copyDone} onRenderError={vi.fn()}/></StrictMode>);
+    await waitFor(()=>expect(copyDone).toHaveBeenCalled());
+    const canvas=copy.container.querySelector("canvas")!;
+    expect(canvas.width).toBe(612);expect(canvas.height).toBe(792);
+    // It repaints from the source cache; a copy need not decode or draw again.
+    expect(source.render).toHaveBeenCalledOnce();
   });
 
   it("renders the retained base canvas with native annotations disabled", async () => {

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useSyncExternalStore } from "react";
 import type { PageOrderReference } from "@/lib/page-order";
+import type { PageHistoryView } from "./page-history-view";
 import type { AnnotationMutationGate } from "./stroke-layer/use-annotation-mutation-gate";
 
 const annotationGates = new Map<string, AnnotationMutationGate>();
@@ -22,11 +23,13 @@ type Change = {
   walkthroughId: string;
   before: PageOrderReference[];
   after: PageOrderReference[];
+  beforeView?: PageHistoryView;
+  afterView?: PageHistoryView;
 };
 const controllers = new Map<
   string,
   {
-    replay: (order: PageOrderReference[],expected?:PageOrderReference[]) => Promise<boolean>;
+    replay: (order: PageOrderReference[],expected?:PageOrderReference[],view?:PageHistoryView) => Promise<boolean>;
     pending: boolean;
   }
 >();
@@ -34,7 +37,7 @@ const changes = new Set<(change: Change) => void>();
 const pendingListeners = new Set<() => void>();
 export function registerPageHistory(
   walkthroughId: string,
-  replay: (order: PageOrderReference[],expected?:PageOrderReference[]) => Promise<boolean>,
+  replay: (order: PageOrderReference[],expected?:PageOrderReference[],view?:PageHistoryView) => Promise<boolean>,
 ) {
   const controller = { replay, pending: false };
   controllers.set(walkthroughId, controller);
@@ -66,9 +69,12 @@ export async function replayPageHistory(
   walkthroughId: string,
   order: PageOrderReference[],
   expected?:PageOrderReference[],
+  view?:PageHistoryView,
 ) {
   const controller = controllers.get(walkthroughId);
-  return controller && !controller.pending ? controller.replay(order,expected) : false;
+  return controller && !controller.pending
+    ? view ? controller.replay(order, expected, view) : controller.replay(order, expected)
+    : false;
 }
 export function usePageHistoryPending(walkthroughId: string) {
   const subscribe = useCallback((fn: () => void) => {

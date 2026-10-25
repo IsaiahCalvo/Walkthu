@@ -91,6 +91,7 @@ export type WalkthroughStrokeSelectionStyle = {
 };
 
 export type WalkthroughBrowserEventPayloads = {
+  "walkthrough.pages.selection.changed": { walkthroughId: string; pageKeys: string[] };
   "walkthrough.export.requested": { walkthroughId: string };
   "walkthrough.open": { walkthroughId: string; name: string };
   "walkthrough.renamed": { walkthroughId: string; name: string };
