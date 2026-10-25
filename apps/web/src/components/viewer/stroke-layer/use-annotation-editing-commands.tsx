@@ -1,4 +1,5 @@
 "use client";
+import {hasSelectedMarkClipboard} from "../selection/selected-mark-clipboard";
 import {SelectedMarkMenu,copySelectedMarks,pasteSelectedMarks} from "../selection/selected-mark-menu";
 import {selectedMarkHosts} from "../selection/selected-mark-host";
 import {runSelectedMarkCommand} from "../selection/selected-mark-commands";
@@ -322,6 +323,9 @@ export function useAnnotationEditingCommands({
         !["select", "pan"].includes(activeTool)
       )
         return;
+      if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="v"&&!event.altKey&&hasSelectedMarkClipboard(walkthroughId)){
+        const pageKey=pointer.current?.pageKey;if(pageKey){event.preventDefault();event.stopImmediatePropagation();void pasteSelectedMarks({walkthroughId,pageKey,x:pointer.current?.x,y:pointer.current?.y,inPlace:event.shiftKey});return;}
+      }
       const rows = Object.values(annotationsByPage)
         .flat()
         .filter((a) => selectedIds.has(a.id));
@@ -360,7 +364,7 @@ export function useAnnotationEditingCommands({
       }
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
       const hosts=selectedMarkHosts(walkthroughId,descriptor.pageKey);
-      if(hosts.some(host=>host.kind==="imported")){
+      if(hosts.length){
         const key=event.key.toLowerCase();
         if(["c","x","v","d"].includes(key)){
           event.preventDefault();event.stopImmediatePropagation();close();
@@ -393,7 +397,7 @@ export function useAnnotationEditingCommands({
   }, []);
   if (!target || !enabled) return null;
   const selectedHosts=selectedMarkHosts(walkthroughId,target.pageKey);
-  if(target.ids.length&&selectedHosts.some(host=>host.kind==="imported"))return <SelectedMarkMenu hosts={selectedHosts} target={target} onClose={close}/>;
+  if(target.ids.length&&selectedHosts.length)return <SelectedMarkMenu hosts={selectedHosts} target={target} onClose={close}/>;
   const rows = selected(target),
     editable =
       rows.length > 0 &&
@@ -416,11 +420,11 @@ export function useAnnotationEditingCommands({
           close();
           void pageActions.run(action, [target.pageKey], target.pageKey);
         }}
-        annotationPaste={() => void paste(target)}
-        annotationPasteDisabled={!clipboard || busy}
+        annotationPaste={() => {if(hasSelectedMarkClipboard(walkthroughId))void pasteSelectedMarks({walkthroughId,pageKey:target.pageKey,x:target.x,y:target.y});else void paste(target);}}
+        annotationPasteDisabled={(!clipboard&&!hasSelectedMarkClipboard(walkthroughId)) || busy}
         canvasActions={{
           selectAll: () => selectAllOnPage(target),
-          pasteInPlace: () => void paste(target, false, true),
+          pasteInPlace: () => {if(hasSelectedMarkClipboard(walkthroughId))void pasteSelectedMarks({walkthroughId,pageKey:target.pageKey,inPlace:true});else void paste(target,false,true);},
           setScale:()=>dispatchWalkthroughEvent("walkthrough.measure.scale.requested",{walkthroughId,floorId:entry.floorId,pageIndex:entry.pageIndex}),
         }}
       />

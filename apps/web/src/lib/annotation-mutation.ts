@@ -31,6 +31,7 @@ export type CanonicalAnnotationStroke = {
   lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
   locked?: boolean;
   order?: number;
+  stackOrder?:number;
   text?: AnnotationText;
   textMarkup?: AnnotationTextMarkup;
   shape?: import("@/lib/annotation-shape").AnnotationShape;
@@ -240,12 +241,14 @@ export function normalizeAnnotationStroke(
       "pageScale",
       "locked",
       "order",
+      "stackOrder",
     ]) ||
     !Array.isArray(value.points)
   ) {
     return { ok: false };
   }
 
+  if(value.stackOrder!==undefined&&(!Number.isFinite(value.stackOrder)||Math.abs(Number(value.stackOrder))>1_000_000_000))return {ok:false};
   if ((value.locked !== undefined && typeof value.locked !== "boolean") ||
       (value.order !== undefined && (!Number.isSafeInteger(value.order) || Math.abs(Number(value.order)) > 1_000_000_000))) return { ok: false };
 
@@ -395,6 +398,7 @@ export function normalizeAnnotationStroke(
       points: points as AnnotationPoint[],
       geometry,
       ...(value.locked === undefined ? {} : {locked: value.locked}),
+      ...(value.stackOrder===undefined?{}:{stackOrder:Number(value.stackOrder)}),
       ...(value.order === undefined ? {} : {order: Number(value.order)}),
       color: value.color,
       opacity: Number(value.opacity),

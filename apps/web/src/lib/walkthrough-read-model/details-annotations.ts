@@ -106,6 +106,7 @@ export type RawImportedPdfAnnotationEdit = {
   hidden: unknown;
   style?:unknown;
   copy_source_id?:unknown;
+  copy_origin?:unknown;
   revision: unknown;
   updated_at: unknown;
 };
@@ -121,7 +122,7 @@ export async function loadImportedPdfAnnotationEditsByAssetPage({
   const { data, error } = await db
     .from<RawImportedPdfAnnotationEdit[]>("imported_pdf_annotation_edits")
     .select(
-      "walkthrough_id, floor_id, asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, copy_source_id, revision, updated_at",
+      "walkthrough_id, floor_id, asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, copy_source_id, copy_origin, revision, updated_at",
     )
     .eq("walkthrough_id", walkthroughId)
     .order("asset_id", { ascending: true })
@@ -178,6 +179,7 @@ export function mapImportedPdfAnnotationEditsByAssetPage(
       hidden: row.hidden,
       ...(row.style?{style:row.style}:{}),
       ...(row.copy_source_id?{copySourceId:row.copy_source_id}:{}),
+      ...(row.copy_origin?{copyOrigin:row.copy_origin}:{}),
       revision: row.revision,
       updatedAt: row.updated_at,
     });

@@ -1,3 +1,5 @@
+import {copyOriginFor} from "./selected-mark-clipboard";
+import {pageMarkRecords,plannedSelectedRanks} from "./page-mark-stack";
 import {recordNativeMarkRevision} from "./native-mark-revisions";
 import {commitSelectedAnnotationEditsAction,type SelectedImportedGroup} from "@/app/actions/selected-annotation-actions";
 import type {AnnotationRecord} from "@/lib/walkthroughs";
@@ -13,7 +15,7 @@ import {transformStroke,type StrokeTransform} from "./stroke-selection-model";
 import {selectedMarkBusy,selectedMarkHosts,setSelectedMarkBusy,selectionCapabilities,type SelectedMarkHost} from "./selected-mark-host";
 import {pageAnnotationGate} from "../page-history-bridge";
 
-export type SelectedMarkCommand={type:"delete"|"duplicate"}|{type:"paint";patch:ImportedPdfAnnotationStyle}|{type:"lock";locked:boolean}|{type:"arrange";order?:number;direction?:"bringToFront"|"bringForward"|"sendBackward"|"sendToBack"}|{type:"transform";transform:StrokeTransform;screenSpace?:boolean};
+export type SelectedMarkCommand={type:"delete"}|{type:"duplicate";offset?:{dx:number;dy:number}}|{type:"paint";patch:ImportedPdfAnnotationStyle}|{type:"lock";locked:boolean}|{type:"arrange";order?:number;direction?:"bringToFront"|"bringForward"|"sendBackward"|"sendToBack"}|{type:"transform";transform:StrokeTransform;screenSpace?:boolean};
 export async function runSelectedMarkCommand(hosts:SelectedMarkHost[],command:SelectedMarkCommand):Promise<{ok:boolean;reason?:string}>{
  const walkthroughId=hosts[0]?.walkthroughId;
  if(!walkthroughId||hosts.some(host=>host.walkthroughId!==walkthroughId)||selectedMarkBusy(walkthroughId)||hosts.some(host=>host.pending)||(!selectionCapabilities(hosts).mutate&&command.type!=="lock"&&command.type!=="duplicate"))return {ok:false,reason:"Selection unavailable."};
@@ -25,6 +27,7 @@ export async function runSelectedMarkCommand(hosts:SelectedMarkHost[],command:Se
  try{
   const operations:AnnotationMutationOperation[]=[],nativeBefore:AnnotationRecord[]=[],nativeCopies:AnnotationRecord[]=[],groups:SelectedImportedGroup[]=[];
   const beforeGroups:SelectedImportedGroup[]=[];
+  const ranks=command.type==="arrange"?plannedSelectedRanks(pageMarkRecords(walkthroughId,hosts[0]!.pageKey),new Set(hosts.flatMap(host=>[...(host.data?.native??[]).map(mark=>`native:${mark.id}`),...(host.data?.imported?.annotations??[]).map(mark=>`imported:${mark.id}`)])),({bringToFront:"front",sendToBack:"back",bringForward:"forward",sendBackward:"backward"} as const)[command.direction??"bringToFront"]):null;
   for(const host of hosts){
    const data=host.data!;
    let hostTransform=command.type==="transform"?command.transform:null;
@@ -35,17 +38,17 @@ export async function runSelectedMarkCommand(hosts:SelectedMarkHost[],command:Se
     let stroke=normalized.value;
     if(command.type==="delete")operations.push({type:"delete",annotationId:annotation.id,expectedRevision:annotation.revision!});
     else if(command.type==="duplicate"){
-     const id=crypto.randomUUID(),next=transformStroke(stroke,{kind:"move",dx:16,dy:16},data.width,data.height);if(!next)return {ok:false,reason:"Could not copy selection."};
+     const id=crypto.randomUUID(),next=transformStroke(stroke,{kind:"move",dx:command.offset?.dx??16,dy:command.offset?.dy??16},data.width,data.height);if(!next)return {ok:false,reason:"Could not copy selection."};
      operations.push({type:"create",annotationId:id,floorId:annotation.floor_id,pageIndex:annotation.pageIndex,kind:annotation.kind,stroke:{...next,geometry:next.geometry!,locked:false}});
      nativeCopies.push({...annotation,id,stroke:{...next,geometry:next.geometry!,locked:false}});
     }else{
      if(command.type==="paint"){const {fillColor,fillOpacity,...patch}=command.patch;stroke={...stroke,...patch,...(stroke.shape?{shape:{...stroke.shape,...(fillColor===undefined?{}:{fillColor}),...(fillOpacity===undefined?{}:{fillOpacity})}}:{}),...(stroke.text&&command.patch.widthPx?{widthPx:stroke.widthPx,text:{...stroke.text,fontSizePx:Math.max(6,command.patch.widthPx)}}:{})};}
      if(command.type==="lock")stroke={...stroke,locked:command.locked};
-     if(command.type==="arrange"){const current=stroke.order??0,bounds=data.orderBounds??{min:0,max:0};stroke={...stroke,order:command.order??(command.direction==="bringToFront"?bounds.max+1024:command.direction==="sendToBack"?bounds.min-1024:current+(command.direction==="bringForward"?1024:-1024))};}
+     if(command.type==="arrange")stroke={...stroke,stackOrder:command.order??ranks?.get(`native:${annotation.id}`)};
      if(command.type==="transform"){const next=transformStroke(stroke,hostTransform!,data.width,data.height);if(!next)return {ok:false,reason:"Could not transform selection."};stroke={...next,geometry:next.geometry!};}
      operations.push({type:"update",annotationId:annotation.id,expectedRevision:annotation.revision!,stroke});
     }
-    nativeBefore.push(annotation);
+    nativeBefore.push(command.type==="arrange"&&annotation.stroke.stackOrder===undefined?{...annotation,stroke:{...annotation.stroke,stackOrder:pageMarkRecords(walkthroughId,host.pageKey).find(mark=>mark.key===`native:${annotation.id}`)?.rank??1_000_000}}:annotation);
    }
    const imported=data.imported;if(!imported)continue;
    const {scope,width,height}=imported;
@@ -55,8 +58,8 @@ export async function runSelectedMarkCommand(hosts:SelectedMarkHost[],command:Se
     if(command.type==="delete")after.hidden=true;
     if(command.type==="paint")after.style={...after.style,...command.patch};
     if(command.type==="lock")after.style={...after.style,locked:command.locked};
-    if(command.type==="arrange"){const current=after.style?.order??0,bounds=data.orderBounds??{min:0,max:0};after.style={...after.style,order:command.order??(command.direction==="bringToFront"?bounds.max+1024:command.direction==="sendToBack"?bounds.min-1024:current+(command.direction==="bringForward"?1024:-1024))};}
-    if(command.type==="duplicate")after={...after,id:`copy:${crypto.randomUUID()}`,copySourceId:annotation.copySourceId??annotation.id,left:Math.min(width-after.width,after.left+16),top:Math.min(height-after.height,after.top+16),editRevision:0,style:{...after.style,locked:false}};
+    if(command.type==="arrange")after.style={...after.style,order:command.order??ranks?.get(`imported:${annotation.id}`)};
+    if(command.type==="duplicate")after={...after,id:`copy:${crypto.randomUUID()}`,copySourceId:annotation.copyOrigin?.annotation.id??annotation.copySourceId??annotation.id,copyOrigin:copyOriginFor(annotation,scope),left:Math.min(width-after.width,after.left+(command.offset?.dx??16)),top:Math.min(height-after.height,after.top+(command.offset?.dy??16)),editRevision:0,style:{...after.style,locked:false}};
     if(command.type==="transform"){
      const t=hostTransform!;
      if(t.kind==="move")after={...after,left:after.left+t.dx,top:after.top+t.dy};
@@ -77,7 +80,7 @@ export async function runSelectedMarkCommand(hosts:SelectedMarkHost[],command:Se
   const nativeHistory=command.type==="duplicate"?historyCommandForCopies(records):historyCommandForSavedMutation({walkthroughId,changes:nativeBefore.map(annotation=>({annotation,stroke:command.type==="delete"?null:records.find(record=>record.id===annotation.id)!.stroke})),rows:result.annotations});
   const revisions=(index:number,id:string)=>result.groups[index]!.edits.find(edit=>edit.sourceId===id)!.revision;
   const undoGroups=beforeGroups.map((group,index)=>({...group,edits:group.edits.map(edit=>({...edit,expectedRevision:revisions(index,edit.sourceId)}))}));
-  const redoGroups=result.groups.map(group=>({...group,edits:group.edits.map(edit=>({sourceId:edit.sourceId,box:edit.box,rotationDeg:edit.rotationDeg,hidden:edit.hidden,style:edit.style,copySourceId:edit.copySourceId,expectedRevision:edit.revision}))}));
+  const redoGroups=result.groups.map(group=>({...group,edits:group.edits.map(edit=>({sourceId:edit.sourceId,box:edit.box,rotationDeg:edit.rotationDeg,hidden:edit.hidden,style:edit.style,copySourceId:edit.copySourceId,copyOrigin:edit.copyOrigin,expectedRevision:edit.revision}))}));
   const history:AnnotationHistoryMutationCommand={walkthroughId,undo:{mutationId:crypto.randomUUID(),changes:nativeHistory?.undo.changes??[],selectedGroups:undoGroups},redo:{mutationId:crypto.randomUUID(),changes:nativeHistory?.redo.changes??[],selectedGroups:redoGroups}};
   if(gateHeld){gate!.release();gateHeld=false;}
   publishImportedHistory(history,[]);

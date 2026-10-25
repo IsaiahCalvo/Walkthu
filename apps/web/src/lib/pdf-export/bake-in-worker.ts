@@ -96,6 +96,7 @@ export function bakePdfInWorker(
   pageOrder?: readonly number[],
   pageLayout?: readonly ExportPageLayout[],
   documentIdentity?: {floorId:string;assetId:string},
+  copySources?:Readonly<Record<string,Uint8Array>>,
 ): Promise<BakeResult> {
   if (signal?.aborted) return Promise.reject(abortedPdfExportError());
 
@@ -153,7 +154,7 @@ export function bakePdfInWorker(
         : sourceBytes.slice();
     try {
       worker.postMessage(
-        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits, ...(pageOrder?.length ? { pageOrder } : {}), ...(pageLayout?.length ? {pageLayout} : {}), ...(documentIdentity ? {documentIdentity} : {}) },
+        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits, ...(pageOrder?.length ? { pageOrder } : {}), ...(pageLayout?.length ? {pageLayout} : {}), ...(documentIdentity ? {documentIdentity} : {}),...(copySources?{copySources}:{}) },
         [transferable.buffer],
       );
     } catch {

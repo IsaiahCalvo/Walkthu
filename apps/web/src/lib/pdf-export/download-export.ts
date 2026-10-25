@@ -11,6 +11,7 @@ import { PDF_EXPORT_LIMITS } from "./limits";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 export type ExportPdfRequest = {
+  copySources?:Readonly<Record<string,Uint8Array>>;
   documentIdentity?: {floorId:string;assetId:string};
   historyRows?: readonly unknown[];
   format?: "pdf"|"xfdf"|"review"|"print";
@@ -49,6 +50,7 @@ export type BakePdfLike = (
   pageOrder?: readonly number[],
   pageLayout?: readonly ExportPageLayout[],
   documentIdentity?: {floorId:string;assetId:string},
+  copySources?:Readonly<Record<string,Uint8Array>>,
 ) => Promise<BakeResult>;
 
 const bakePdfInDefaultWorker: BakePdfLike = (
@@ -59,6 +61,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
   pageOrder,
   pageLayout,
   documentIdentity,
+  copySources,
 ) =>
   bakePdfInWorker(
     sourceBytes,
@@ -69,6 +72,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
     pageOrder,
     pageLayout,
     documentIdentity,
+    copySources,
   );
 
 const OBJECT_URL_REVOKE_DELAY_MS = 1_000;
@@ -168,9 +172,11 @@ export async function buildAnnotatedPdfBlob(
   const sourceBytes = await readSourceBytes(response.body, request.signal);
   throwIfPdfExportAborted(request.signal);
 
+  const copySources:Record<string,Uint8Array>={};let sourceTotal=sourceBytes.byteLength;
+  for(const edit of request.importedEdits??[]){const origin=edit.copyOrigin;if(!origin||origin.assetId===edit.assetId||copySources[origin.assetId])continue;if(origin.walkthroughId!==edit.walkthroughId)throw new PdfExportError("Copied annotation source scope is invalid.");const response=await fetchImpl(`/api/floor-assets/${encodeURIComponent(origin.assetId)}/file`,{signal:request.signal});if(!response.ok)throw new PdfExportError("Could not load a copied annotation source PDF.");const bytes=await readSourceBytes(response.body,request.signal);sourceTotal+=bytes.byteLength;if(sourceTotal>PDF_EXPORT_LIMITS.maxSourceBytes)throw new PdfExportError("Copied source PDFs are too large to export safely.");copySources[origin.assetId]=bytes;}
   if(request.format ==="xfdf" || request.format==="review"){
     const {buildSidecarResult}=await import("./sidecar-export");
-    return buildSidecarResult(request,sourceBytes,bakePdf);
+    return buildSidecarResult({...request,copySources},sourceBytes,bakePdf);
   }
 
   // The worker receives and detaches this local buffer. Canonical Storage bytes
@@ -179,7 +185,8 @@ export async function buildAnnotatedPdfBlob(
     pageOrder?: readonly number[],
     pageLayout?: readonly ExportPageLayout[],
     documentIdentity?: {floorId:string;assetId:string},
-  ] = request.documentIdentity
+    copySources?:Readonly<Record<string,Uint8Array>>,
+  ] = Object.keys(copySources).length?[request.pageOrder,request.pageLayout,request.documentIdentity,copySources]:request.documentIdentity
     ? [request.pageOrder,request.pageLayout,request.documentIdentity]
     : request.pageLayout?.length
     ? [request.pageOrder, request.pageLayout]

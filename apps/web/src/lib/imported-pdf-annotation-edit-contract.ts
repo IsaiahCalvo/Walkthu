@@ -1,3 +1,4 @@
+import {validImportedCopyOrigin,type ImportedAnnotationCopyOrigin} from "./imported-annotation-copy-origin";
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_BATCH = 64;
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX = 2_147_483_647;
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_READ_ROWS = 10_000;
@@ -37,6 +38,7 @@ export type ImportedPdfAnnotationEditProposal = {
   sourceId: string;
   style?:ImportedPdfAnnotationStyle;
   copySourceId?:string;
+  copyOrigin?:ImportedAnnotationCopyOrigin;
   box: ImportedPdfAnnotationEditBox;
   rotationDeg: number;
   hidden: boolean;
@@ -104,7 +106,7 @@ export function validateImportedPdfAnnotationEditProposal(
     !value ||
     typeof value !== "object" ||
     Array.isArray(value) ||
-    !hasExactKeys(Object.fromEntries(Object.entries(value).filter(([key])=>key!=="style"&&key!=="copySourceId")), [
+    !hasExactKeys(Object.fromEntries(Object.entries(value).filter(([key])=>key!=="style"&&key!=="copySourceId"&&key!=="copyOrigin")), [
       "sourceId",
       "box",
       "rotationDeg",
@@ -125,6 +127,7 @@ export function validateImportedPdfAnnotationEditProposal(
   }
   if(candidate.style!==undefined&&!validImportedPdfAnnotationStyle(candidate.style))return "Invalid edit style.";
   if(candidate.copySourceId!==undefined&&(typeof candidate.copySourceId!=="string"||!/^copy:[0-9a-f-]{36}$/i.test(candidate.sourceId??"")||!/^([1-9][0-9]*)R([0-9]*)$/.test(candidate.copySourceId)))return "Invalid edit copy source.";
+  if(candidate.copyOrigin!==undefined&&(!validImportedCopyOrigin(candidate.copyOrigin)||candidate.copyOrigin.annotation.id!==candidate.copySourceId))return "Invalid edit copy origin.";
   const box = candidate.box;
   if (
     !box ||
@@ -210,6 +213,7 @@ export function parsePersistedImportedPdfAnnotationEdit(
     sourceId: candidate.sourceId,
     ...(candidate.style===undefined?{}:{style:candidate.style}),
     ...(candidate.copySourceId===undefined?{}:{copySourceId:candidate.copySourceId}),
+    ...(candidate.copyOrigin===undefined?{}:{copyOrigin:candidate.copyOrigin}),
     box: candidate.box,
     rotationDeg: candidate.rotationDeg,
     hidden: candidate.hidden,
@@ -220,6 +224,7 @@ export function parsePersistedImportedPdfAnnotationEdit(
     sourceId: proposal.sourceId!,
     ...(proposal.style===undefined?{}:{style:proposal.style}),
     ...(proposal.copySourceId===undefined?{}:{copySourceId:proposal.copySourceId}),
+    ...(proposal.copyOrigin===undefined?{}:{copyOrigin:proposal.copyOrigin}),
     box: proposal.box!,
     rotationDeg: proposal.rotationDeg!,
     hidden: proposal.hidden!,

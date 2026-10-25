@@ -502,3 +502,15 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
     ).rejects.toThrow(/more than .* annotation records/i);
   });
 });
+
+it('copies a source appearance across portrait/landscape pages and foreign PDF assets and keeps mixed stack order after save',async()=>{
+ for(const foreign of [false,true]){
+  const source=await PDFDocument.create();const portrait=source.addPage([200,400]);source.addPage([400,200]);
+  const ap=source.context.register(source.context.flateStream('1 0 0 rg 0 0 20 20 re f',{Type:'XObject',Subtype:'Form',BBox:[0,0,20,20],Resources:{}}));
+  const ref=source.context.register(source.context.obj({Type:'Annot',Subtype:'Square',Rect:[10,10,30,30],Contents:PDFString.of('kept text'),AP:{N:ap}}));portrait.node.set(PDFName.of('Annots'),source.context.obj([ref]));
+  const destination=foreign?await PDFDocument.create():source;if(foreign){destination.addPage([200,400]);destination.addPage([400,200]);}
+  const origin={walkthroughId:edit('x').walkthroughId,floorId:edit('x').floorId,assetId:foreign?'00000000-0000-4000-8000-000000000050':edit('x').assetId,sourceAssetId:edit('x').sourceAssetId,sourcePageIndex:0,annotation:{id:pdfjsId(ref),subtype:'Square',label:'',contents:'kept text',left:10,top:10,width:20,height:20,rotation:0,originalRect:[10,10,30,30],metadata:{}}};
+  const result=await bakeAnnotationsIntoPdf(await destination.save(),{2:[{type:'square',id:'native',leftPct:.2,topPct:.2,widthPct:.1,heightPct:.1,color:'#000000',fill:null,opacity:1,strokeWidthPx:2,stackOrder:0}]},{importedEdits:[edit('copy:11111111-1111-4111-8111-111111111111',{hidden:false,pageIndex:1,copySourceId:pdfjsId(ref),copyOrigin:origin,style:{order:1024},box:{leftPct:.1,topPct:.1,widthPct:20/400,heightPct:20/200}})],...(foreign?{copySources:{[origin.assetId]:await source.save()}}:{})}) as Uint8Array;
+  const output=await PDFDocument.load(result);const annots=output.getPage(1).node.lookup(PDFName.of('Annots')) as PDFArray;expect(annots.size()).toBe(2);const copied=output.context.lookup(annots.get(1)) as PDFDict;expect((copied.lookup(PDFName.of('NM')) as PDFString).decodeText()).toMatch(/^copy:/);expect((copied.lookup(PDFName.of('Contents')) as PDFString).decodeText()).toBe('kept text');expect(copied.lookup(PDFName.of('AP'))).toBeInstanceOf(PDFDict);const rect=(copied.lookup(PDFName.of('Rect')) as PDFArray).asArray().map(n=>(n as PDFNumber).asNumber());expect(rect[2]!-rect[0]!).toBeCloseTo(20);expect(rect[3]!-rect[1]!).toBeCloseTo(20);
+ }
+});

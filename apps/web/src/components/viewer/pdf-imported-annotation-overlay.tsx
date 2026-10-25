@@ -41,6 +41,8 @@ import {importedAnnotationSnapBox,isSnappableImportedAnnotation,moveImportedSele
 import {otherPageSnapTargets,usePageSnapTargets} from "./selection/page-snap-targets";
 import SnapGuidesLayer from "./survey/view-options/components/SnapGuidesLayer";
 import {isAnnotationSnapFree,snapRotationDegrees,snapResizePoint,snapThreshold,buildSnapGuides,type SnapGuides,type SnapBox} from "./survey/view-options/utils/snapGuides";
+import {PageMarkPortal} from "./selection/page-mark-compositor";
+import {importedPaintRank,usePageMarkRecords,usePageMarkDestination} from "./selection/page-mark-stack";
 import SVGSelectionOverlay from "./survey/components/SVGSelectionOverlay";
 import {type AnnotationMenuTarget} from "./stroke-layer/annotation-context-menu";
 import {useSelectedMarkHost,useSelectedMarkHosts,selectionUnion,type SelectedMarkHost} from "./selection/selected-mark-host";
@@ -276,6 +278,10 @@ export function PdfImportedAnnotationOverlay({
     () => new Set(visibleAnnotations.map((annotation) => annotation.id)),
     [visibleAnnotations],
   );
+  const pasteDestination=useMemo(()=>editScope&&canEdit?{scope:editScope,width:pageWidth,height:pageHeight}:null,[editScope,canEdit,pageWidth,pageHeight]);
+  usePageMarkDestination(activeViewer.walkthroughId??"",pageKey,pasteDestination);
+  const stackRecords=useMemo(()=>visibleAnnotations.map((annotation,index)=>({key:`imported:${annotation.id}`,id:annotation.id,kind:"imported" as const,rank:importedPaintRank(annotation,index),imported:annotation,...(editScope?{scope:editScope}:{}),width:pageWidth,height:pageHeight})),[visibleAnnotations,editScope,pageWidth,pageHeight]);
+  usePageMarkRecords(activeViewer.walkthroughId??"",pageKey,"imported",stackRecords);
   const selectedAnnotations = visibleAnnotations.filter((annotation) =>
     effectiveSelectedAnnotationIds.has(annotation.id),
   );
@@ -420,7 +426,7 @@ export function PdfImportedAnnotationOverlay({
           return;
         }
         const ids = (detail.annotationIds ?? []).filter((id) =>
-          annotationIdsOnPage.has(id),
+          annotationsRef.current.some(annotation=>annotation.id===id&&!annotation.hidden),
         );
         setSelectionFromExternal(
           mergeImportedAnnotationSelection(
@@ -624,8 +630,7 @@ export function PdfImportedAnnotationOverlay({
       <svg viewBox={`0 0 ${pageWidth} ${pageHeight}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none",overflow:"visible"}}><SnapGuidesLayer guides={snapGuides} inverseScale={screenToLocalScale(panHitFrameRef.current)}/></svg>
       <svg ref={panHitFrameRef} data-pan-imported-annotation-page={pageKey} aria-hidden="true" viewBox={`0 0 ${pageWidth} ${pageHeight}`} preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />
       {[...visibleAnnotations].sort((a,b)=>(a.style?.order??annotations.indexOf(a)*1024)-(b.style?.order??annotations.indexOf(b)*1024)).map((annotation) => (
-        <PdfImportedAnnotationItem
-          key={annotation.id}
+        <PageMarkPortal key={annotation.id} anchorRef={layerRef} id={annotation.id} kind="imported" rank={importedPaintRank(annotation,annotations.indexOf(annotation))}><PdfImportedAnnotationItem
           annotation={annotation}
           appearance={annotationAppearances.get(annotation.id)??annotationAppearances.get(annotation.copySourceId??"")}
           selected={effectiveSelectedAnnotationIds.has(annotation.id)}
@@ -647,7 +652,7 @@ export function PdfImportedAnnotationOverlay({
           startDrag={startDrag}
           moveDrag={moveDrag}
           stopDrag={stopDrag}
-        />
+        /></PageMarkPortal>
       ))}
       {!nativeLayer&&canEdit&&importedUnion?<svg data-pdf-imported-annotation-selection-box viewBox={`0 0 ${pageWidth} ${pageHeight}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible",pointerEvents:"none"}} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
         <SVGSelectionOverlay padding={0} hostHandleAttributes={handle=>handle==="mtr"?{"data-pdf-imported-annotation-rotation-handle":""}:{"data-pdf-imported-annotation-handle":({tl:"resize-nw",mt:"resize-n",tr:"resize-ne",mr:"resize-e",br:"resize-se",mb:"resize-s",bl:"resize-sw",ml:"resize-w"} as Record<string,string>)[handle]}} bbox={selectedAnnotations.length===1?{left:selectedAnnotations[0]!.left,top:selectedAnnotations[0]!.top,width:selectedAnnotations[0]!.width,height:selectedAnnotations[0]!.height,angle:selectedAnnotations[0]!.rotation}:importedUnion} inverseScale={screenToLocalScale(panHitFrameRef.current)} moveOnly={!canEdit} onHandleDrag={(event,handle)=>{const annotation=selectedAnnotations[0];if(!annotation)return;const mode=({tl:"resize-nw",mt:"resize-n",tr:"resize-ne",mr:"resize-e",br:"resize-se",mb:"resize-s",bl:"resize-sw",ml:"resize-w",mtr:"rotate"} as const)[handle as "tl"];if(selectedAnnotations.length>1)beginSelectedMarkTransform(hosts,event,handle==="mtr"?"rotate":"resize",handle);else if(mode)startDrag(event,annotation,mode);}}/>

@@ -10,6 +10,7 @@ type RequestMessage = {
   pageOrder?: number[];
   pageLayout?: ExportPageLayout[];
   documentIdentity?: {floorId:string;assetId:string};
+  copySources?:Record<string,Uint8Array>;
 };
 
 type WorkerScope = {
@@ -25,7 +26,7 @@ workerScope.onmessage = (event) => {
       const result = await bakeAnnotationsIntoPdf(
         new Uint8Array(event.data.sourceBytes),
         event.data.annotationsByPage,
-        { returnAudit: true, importedEdits: event.data.importedEdits, pageOrder: event.data.pageOrder, pageLayout:event.data.pageLayout, documentIdentity:event.data.documentIdentity },
+        { returnAudit: true, importedEdits: event.data.importedEdits, pageOrder: event.data.pageOrder, pageLayout:event.data.pageLayout, documentIdentity:event.data.documentIdentity,copySources:event.data.copySources },
       ) as BakeResult;
       const bytes = result.bytes.slice();
       workerScope.postMessage(

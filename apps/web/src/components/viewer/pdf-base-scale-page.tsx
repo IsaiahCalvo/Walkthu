@@ -271,6 +271,7 @@ function BaseScalePage({
     setSelectedAnnotationIds: setSelectedPdfAnnotationIds,
     loadAnnotationAppearances: loadPdfAnnotationAppearances,
   } = usePdfImportedAnnotations({
+    cacheDocument,sourcePageIndex,
     floorId,
     pageIndex,
     pageKey,

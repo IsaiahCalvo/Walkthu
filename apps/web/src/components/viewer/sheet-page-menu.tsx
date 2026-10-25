@@ -121,7 +121,7 @@ export function SheetPageMenu({
             } else onPick(action);
           }}
           items={[
-            ...(annotationPaste && !canvasActions
+            ...(annotationPaste
               ? [
                   {
                     key: "pasteAnnotation",

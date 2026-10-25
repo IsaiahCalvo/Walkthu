@@ -6,6 +6,8 @@ import {
   PDFNumber,
   PDFRawStream,
   PDFRef,
+  PDFString,
+  PDFObjectCopier,
 } from "pdf-lib";
 import type { PDFDocument } from "pdf-lib";
 import {
@@ -64,6 +66,7 @@ function isValidNormalFormAppearance(
 export function applyImportedPdfAnnotationEdits(
   pdfDoc: PDFDocument,
   edits: readonly ConfirmedImportedPdfAnnotationEdit[],
+  copySources:ReadonlyMap<string,PDFDocument>=new Map(),
 ): { removed: number; updated: number } {
   let removed = 0;
   let updated = 0;
@@ -78,13 +81,21 @@ export function applyImportedPdfAnnotationEdits(
       throw new PdfExportError("An imported PDF edit has invalid source identity.");
     }
     const page = pdfDoc.getPage(edit.pageIndex);
-    const annots = page.node.lookup(PDFName.of("Annots"));
+    let annots = page.node.lookup(PDFName.of("Annots"));
+    if(edit.copySourceId&&!edit.hidden&&!(annots instanceof PDFArray)){annots=pdfDoc.context.obj([]);page.node.set(PDFName.of("Annots"),annots);}
     if(edit.copySourceId){
       if(edit.hidden)continue;
       const match=PDFJS_REF_PATTERN.exec(edit.copySourceId)!;
-      const original=pdfDoc.context.lookup(PDFRef.of(Number(match[1]),Number(match[2]||0)));
+      const sourceDoc=edit.copyOrigin&&edit.copyOrigin.assetId!==edit.assetId?copySources.get(edit.copyOrigin.assetId):pdfDoc;
+      if(!sourceDoc)throw new PdfExportError("An imported copy source PDF is unavailable.");
+      const originRef=PDFRef.of(Number(match[1]),Number(match[2]||0));
+      if(edit.copyOrigin){const sourcePage=sourceDoc.getPages()[edit.copyOrigin.sourcePageIndex],sourceAnnots=sourcePage?.node.lookup(PDFName.of("Annots"));if(!(sourceAnnots instanceof PDFArray)||!sourceAnnots.asArray().some(ref=>ref instanceof PDFRef&&ref.toString()===originRef.toString()))throw new PdfExportError("An imported copy does not match its saved source page.");}
+      const original=sourceDoc.context.lookup(originRef);
       if(!(original instanceof PDFDict)||!(annots instanceof PDFArray))throw new PdfExportError("An imported copy no longer matches its source.");
-      const copy=original.clone(pdfDoc.context),ref=pdfDoc.context.register(copy);
+      const clean=original.clone(sourceDoc.context);clean.delete(PDFName.of("P"));clean.delete(PDFName.of("Popup"));clean.delete(PDFName.of("IRT"));
+      const copy=sourceDoc===pdfDoc?clean:PDFObjectCopier.for(sourceDoc.context,pdfDoc.context).copy(clean) as PDFDict;
+      copy.set(PDFName.of("NM"),PDFString.of(edit.sourceId));
+      const ref=pdfDoc.context.register(copy);
       annots.push(ref);
       // The copy has a new PDF ref; all later geometry and paint uses that ref.
       edit={...edit,sourceId:`${ref.objectNumber}R${ref.generationNumber||""}`,copySourceId:undefined};

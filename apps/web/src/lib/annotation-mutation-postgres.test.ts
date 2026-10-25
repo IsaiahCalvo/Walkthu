@@ -1193,6 +1193,7 @@ async function deployedDatabase(): Promise<PGlite> {
   await database.exec(readFileSync(join(repoRoot, "supabase/migrations", calloutMigration), "utf8"));
   await database.exec(readFileSync(join(repoRoot, "supabase/migrations/20261024183200_survey_native_text_markup_validation.sql"), "utf8"));
   await database.exec(readFileSync(join(repoRoot, "supabase/migrations/20261024190000_survey_shape_measure_validation.sql"), "utf8"));
+  await database.exec(readFileSync(join(repoRoot,"supabase/migrations/20261025170000_selected_native_stack_order.sql"),"utf8"));
   return database;
 }
 
@@ -1415,4 +1416,14 @@ it('persists cloud text and callout borders and rejects invalid intensity',async
   expect(await mutate(db,PERSONAL_WALKTHROUGH,mutationId(190+i),[update(FIRST,1+i,stroke)])).toMatchObject({annotations:[{stroke}]});
   for(const cloudIntensity of [0,21,'2',null])await expect(mutate(db,PERSONAL_WALKTHROUGH,mutationId(195+i),[update(FIRST,2+i,{...stroke,text:{...stroke.text,format:{...stroke.text.format,cloudIntensity}}})])).rejects.toMatchObject({code:'22023'});
  }
+});
+
+describe('common native stack persistence',()=>{
+ it('accepts bounded fractional order, preserves it for legacy clients, and rejects invalid orders',async()=>{
+  const database=await deployedDatabase();await becomeAuthenticated(database,OWNER);
+  await mutate(database,PERSONAL_WALKTHROUGH,mutationId(950),[create(CREATED,FLOOR,{...canonicalStroke,stackOrder:-512.5})]);
+  await mutate(database,PERSONAL_WALKTHROUGH,mutationId(951),[update(CREATED,1,{...canonicalStroke,color:'#ff0000'})]);
+  expect((await database.query(`select stroke->'stackOrder' value from public.annotations where id=$1`,[CREATED])).rows).toEqual([{value:-512.5}]);
+  for(const [i,value] of [1000000001,'NaN',null].entries())await expect(mutate(database,PERSONAL_WALKTHROUGH,mutationId(952+i),[update(CREATED,2,{...canonicalStroke,stackOrder:value})])).rejects.toMatchObject({code:'22023'});
+ });
 });

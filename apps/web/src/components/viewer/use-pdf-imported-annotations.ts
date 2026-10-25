@@ -35,13 +35,16 @@ type PdfAnnotationMetadataLoad = {
 };
 
 export function usePdfImportedAnnotations({
+  cacheDocument,
   floorId,
-  pageIndex,
+  pageIndex,sourcePageIndex=pageIndex,
   pageKey,
   viewportScale,
   retainAnnotationAppearances = true,
   debugLogs = false,
 }: {
+  cacheDocument?:import("./survey-pdf-page-adapter").SurveyPdfCacheDocument|null;
+  sourcePageIndex?:number;
   floorId: string;
   pageIndex: number;
   pageKey: string;
@@ -50,6 +53,14 @@ export function usePdfImportedAnnotations({
   debugLogs?: boolean;
 }) {
   const editScope = useImportedPdfAnnotationEditPageScope(pageKey);
+  const sourceDocuments=useRef(new Map<string,Promise<{getPage:(index:number)=>Promise<PdfAnnotationPage>;destroy:()=>Promise<void>}>>());
+  useEffect(()=>()=>{for(const pending of sourceDocuments.current.values())void pending.then(doc=>doc.destroy()).catch(()=>{});sourceDocuments.current.clear();},[]);
+  const sourcePage=useCallback(async(origin:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin)=>{
+    if(cacheDocument&&origin.assetId===editScope?.assetId)return await cacheDocument.getPage(origin.sourcePageIndex+1) as PdfAnnotationPage;
+    let pending=sourceDocuments.current.get(origin.assetId);
+    if(!pending){pending=import("react-pdf").then(({pdfjs})=>pdfjs.getDocument({url:`/api/floor-assets/${encodeURIComponent(origin.assetId)}/file`}).promise as unknown as Promise<{getPage:(index:number)=>Promise<PdfAnnotationPage>;destroy:()=>Promise<void>}>);sourceDocuments.current.set(origin.assetId,pending);}
+    return (await pending).getPage(origin.sourcePageIndex+1);
+  },[cacheDocument,editScope?.assetId]);
   const [annotations, setAnnotationState] = useState<PdfImportedAnnotation[]>([]);
   const annotationMutationVersionRef = useRef(0);
   const setAnnotations = useCallback<
@@ -192,7 +203,7 @@ export function usePdfImportedAnnotations({
             )
             .filter((annotation): annotation is PdfImportedAnnotation =>
               Boolean(annotation),
-            );
+            ).map(annotation=>({...annotation,sourcePageIndex}));
           const viewport = page.getViewport({ scale: viewportScale });
           const pageWidth = viewport.width ?? Number.NaN;
           const pageHeight = viewport.height ?? Number.NaN;
@@ -280,6 +291,7 @@ export function usePdfImportedAnnotations({
       editScope,
       floorId,
       pageIndex,
+      sourcePageIndex,
       pageKey,
       viewportScale,
     ],
@@ -316,9 +328,13 @@ export function usePdfImportedAnnotations({
         try {
           const result = await renderImportedPdfAnnotationAppearances({
             page,
-            annotations: mapped,
+            annotations: mapped.filter(annotation=>!annotation.copyOrigin).map(annotation=>annotation.copySourceId?{...annotation,id:annotation.copySourceId}:annotation),
             signal: controller.signal,
           });
+          for(const annotation of mapped){
+            if(annotation.copyOrigin){const page=await sourcePage(annotation.copyOrigin);const originAnnotation=annotation.copyOrigin.annotation;const source=await renderImportedPdfAnnotationAppearances({page,annotations:[originAnnotation],signal:controller.signal});const appearance=source.appearances.get(originAnnotation.id);if(appearance)result.appearances.set(annotation.id,appearance);else result.unsupportedIds.push(annotation.id);}
+            else if(annotation.copySourceId){const appearance=result.appearances.get(annotation.copySourceId);if(appearance)result.appearances.set(annotation.id,appearance);}
+          }
           if (controller.signal.aborted || !shouldRetainThisLoad()) {
             for (const appearance of result.appearances.values()) {
               appearance.canvas.width = 0;
@@ -386,6 +402,7 @@ export function usePdfImportedAnnotations({
       debugLogs,
       floorId,
       loadAnnotations,
+      sourcePage,
       pageIndex,
       pageKey,
     ],

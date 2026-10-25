@@ -104,6 +104,7 @@ export type AnnotationStrokeShape = {
   lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
   locked?: boolean;
   order?: number;
+  stackOrder?:number;
   text?: import("../annotation-text").AnnotationText;
   textMarkup?: import("../annotation-text-markup").AnnotationTextMarkup;
   shape?: import("@/lib/annotation-shape").AnnotationShape;

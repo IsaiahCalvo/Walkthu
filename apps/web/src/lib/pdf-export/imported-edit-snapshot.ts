@@ -64,7 +64,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
   );
   url.searchParams.set(
     "select",
-    "walkthrough_id,floor_id,asset_id,source_asset_id,page_index,source_annotation_id,left_pct,top_pct,width_pct,height_pct,rotation_deg,hidden,style,copy_source_id,revision,updated_at",
+    "walkthrough_id,floor_id,asset_id,source_asset_id,page_index,source_annotation_id,left_pct,top_pct,width_pct,height_pct,rotation_deg,hidden,style,copy_source_id,copy_origin,revision,updated_at",
   );
   url.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
   url.searchParams.set("floor_id", `eq.${floorId}`);
@@ -117,6 +117,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
       hidden: row.hidden,
       ...(row.style?{style:row.style}:{}),
       ...(row.copy_source_id?{copySourceId:row.copy_source_id}:{}),
+      ...(row.copy_origin?{copyOrigin:row.copy_origin}:{}),
       revision: row.revision,
       updatedAt: row.updated_at,
     });

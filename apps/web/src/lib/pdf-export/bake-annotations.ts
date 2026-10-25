@@ -10,8 +10,9 @@ export type {ExportPageLayout} from "./page-layout";
 // Server- or browser-runnable: pdf-lib is isomorphic and this module imports
 // nothing Node-specific.
 
-import { PDFArray, PDFName, PDFNumber, PDFWriter } from "pdf-lib";
+import { PDFArray, PDFName, PDFNumber, PDFWriter,PDFDict,PDFString,PDFRef } from "pdf-lib";
 import type { PDFDocument, PDFPage } from "pdf-lib";
+import {annotationName} from "./pdf-export-shared";
 import { writeAndAttach, type AdapterContext } from "./adapters";
 import { embedFlattenFonts } from "./survey/textLayout";
 import {
@@ -43,6 +44,7 @@ export type BakeAudit = {
 };
 
 export type BakeOptions = {
+  copySources?:Readonly<Record<string,Uint8Array|ArrayBuffer>>;
   documentIdentity?: {floorId:string;assetId:string};
   pageLayout?: readonly ExportPageLayout[];
   pageOrder?: readonly number[];
@@ -247,6 +249,8 @@ export async function bakeAnnotationsIntoPdf(
   // are rejected even when the saved-annotation snapshot is empty or touches
   // only a different page.
   enforceSourceNativeAnnotationLimit(pdfDoc);
+  const copySources=new Map<string,PDFDocument>();let sourceTotal=sourceByteLength;
+  for(const [assetId,bytes] of Object.entries(options.copySources??{})){sourceTotal+=bytes.byteLength;if(sourceTotal>PDF_EXPORT_LIMITS.maxSourceBytes)throw new PdfExportError("Copied source PDFs are too large to export safely.");await enforcePdfSourceStructureLimits(bytes instanceof Uint8Array?bytes:new Uint8Array(bytes));copySources.set(assetId,await loadPdfDocument(bytes));}
   const pageLayout=await prepareExportPageLayout(pdfDoc,layout);
   const audit: BakeAudit = {
     totalConsidered: 0,
@@ -258,6 +262,7 @@ export async function bakeAnnotationsIntoPdf(
   const importedAudit = applyImportedPdfAnnotationEdits(
     pdfDoc,
     importedEdits.filter(edit=>!hiddenPages.has(edit.pageIndex)&&(edit.pageIndex<=1_000_000||virtualPages.has(edit.pageIndex))).map(edit=>({...edit,pageIndex:pageLayout.indices.get(edit.pageIndex)??edit.pageIndex,sourceId:pageLayout.annotationRefs.get(`${edit.pageIndex}:${edit.sourceId}`)??edit.sourceId})),
+    copySources,
   );
   audit.removed += importedAudit.removed;
   audit.updated += importedAudit.updated;
@@ -308,6 +313,15 @@ export async function bakeAnnotationsIntoPdf(
     }
   }
 
+  // PDF /Annots order is the same common stack used by the screen compositor.
+  for(const [logicalIndex,page] of pageLayout.pages){
+    const array=page.node.lookup(PDFName.of("Annots"));if(!(array instanceof PDFArray))continue;
+    const names=new Map((retainedAnnotations[logicalIndex+1]??[]).map((annotation,index)=>[annotationName(annotation.id),annotation.stackOrder??1_000_000+index*1024]));
+    const refs=new Map<string,number>();
+    for(const edit of importedEdits.filter(edit=>edit.pageIndex===logicalIndex&&edit.style?.order!==undefined)){if(edit.copySourceId)names.set(edit.sourceId,edit.style!.order!);else refs.set(pageLayout.annotationRefs.get(`${edit.pageIndex}:${edit.sourceId}`)??edit.sourceId,edit.style!.order!);}
+    const ordered=array.asArray().map((ref,index)=>{const dictionary=pdfDoc.context.lookup(ref),nm=dictionary instanceof PDFDict?dictionary.lookup(PDFName.of("NM")):null,name=nm instanceof PDFString?nm.decodeText():"",id=ref instanceof PDFRef?`${ref.objectNumber}R${ref.generationNumber||""}`:"";return {ref,rank:names.get(name)??refs.get(id)??index*1024};}).sort((a,b)=>a.rank-b.rank);
+    page.node.set(PDFName.of("Annots"),pdfDoc.context.obj(ordered.map(entry=>entry.ref)));
+  }
   pageLayout.finish(options.pageOrder);
   throwIfPdfExportAborted(options.signal);
   // Nothing in this export lane queues embeddable fonts/images, but flushing

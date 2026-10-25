@@ -1265,6 +1265,17 @@ describe("selected annotation transaction",()=>{
  async function selectedCommit(database:PGlite,id:string,edits:unknown[],operations:unknown[]=[]){
   return database.query<{result:unknown}>(`select public.commit_selected_annotation_edits($1::uuid,$2::uuid,$3::jsonb,$4::jsonb) result`,[WALKTHROUGH,id,JSON.stringify(operations),JSON.stringify([{floorId:FLOOR,assetId:ASSET,sourceAssetId:SOURCE,pageIndex:0,edits}])]);
  }
+ it("persists immutable cross-page copy origins and rejects foreign scope or extra metadata",async()=>{
+  const database=await selectedDatabase();await becomeAuthenticated(database,MEMBER);
+  const origin={walkthroughId:WALKTHROUGH,floorId:FLOOR,assetId:ASSET,sourceAssetId:SOURCE,sourcePageIndex:1,annotation:{id:"12R",subtype:"FreeText",label:"",contents:"copied text",left:10,top:20,width:30,height:40,rotation:0,originalRect:[10,20,40,60],metadata:{modificationDate:null}}};
+  const copy=proposal("copy:11111111-1111-4111-8111-111111111111",0,{style:{order:-1024},copySourceId:"12R",copyOrigin:origin});
+  await selectedCommit(database,mutationId(110),[copy]);
+  await expect(selectedCommit(database,mutationId(111),[{...copy,expectedRevision:1,copyOrigin:{...origin,sourcePageIndex:0}}])).rejects.toMatchObject({code:"22023"});
+  await expect(selectedCommit(database,mutationId(112),[{...copy,sourceId:"copy:22222222-2222-4222-8222-222222222222",copyOrigin:{...origin,walkthroughId:OTHER_WALKTHROUGH}}])).rejects.toMatchObject({code:"22023"});
+  await expect(selectedCommit(database,mutationId(113),[proposal("13R",0,{style:{},copySourceId:null,unknown:true})])).rejects.toMatchObject({code:"22023"});
+  await expect(selectedCommit(database,mutationId(114),[{...copy,sourceId:"copy:33333333-3333-4333-8333-333333333333",copyOrigin:{...origin,sourcePageIndex:null}}])).rejects.toMatchObject({code:"22023"});
+  await becomePostgres(database);expect((await database.query(`select copy_origin from public.imported_pdf_annotation_edits where source_annotation_id=$1`,[copy.sourceId])).rows).toEqual([{copy_origin:origin}]);
+ });
  it("saves and replays style, lock and copy identity and rejects reused full payloads",async()=>{
   const database=await selectedDatabase();await becomeAuthenticated(database,MEMBER);
   const edit=proposal("12R",0,{style:{color:"#ff0000",widthPx:4,locked:true},copySourceId:null});

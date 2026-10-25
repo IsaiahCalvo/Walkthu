@@ -199,7 +199,7 @@ export async function commitImportedPdfAnnotationEditsAction(
   const validationError = validateInput(input);
   if (validationError) return { ok: false, reason: validationError };
 
-  if(input.edits.some(edit=>edit.style!==undefined||edit.copySourceId!==undefined)){
+  if(input.edits.some(edit=>edit.style!==undefined||edit.copySourceId!==undefined||edit.copyOrigin!==undefined)){
     const result=await commitSelectedAnnotationEditsAction({walkthroughId:input.walkthroughId,mutationId:input.mutationId,operations:[],groups:[{floorId:input.floorId,assetId:input.assetId,sourceAssetId:input.sourceAssetId,pageIndex:input.pageIndex,edits:input.edits}]});
     return result.ok?{ok:true,idempotent:false,edits:result.groups[0]!.edits}:result;
   }

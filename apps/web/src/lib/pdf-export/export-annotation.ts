@@ -109,7 +109,7 @@ export type ExportTextMarkup = import("../annotation-text-markup").AnnotationTex
 
 export type ExportShape={type:"shape";id:string;stroke:import("../annotation-mutation").CanonicalAnnotationStroke};
 
-export type ExportAnnotation =
+export type ExportAnnotation = (
   | ExportShape
   | ExportTextMarkup
   | ExportInk
@@ -118,7 +118,7 @@ export type ExportAnnotation =
   | ExportCircle
   | ExportLine
   | ExportText
-  | ExportHighlight;
+  | ExportHighlight) & {stackOrder?:number};
 
 /** 1-indexed page → its annotations, matching the importer/exporter contract. */
 export type ExportAnnotationsByPage = Record<number, ExportAnnotation[]>;

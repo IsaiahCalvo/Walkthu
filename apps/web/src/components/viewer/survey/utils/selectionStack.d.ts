@@ -1,0 +1,1 @@
+export function reorderSelectionInStack<T>(objects:T[],selectedIndices:Iterable<number>,direction:"front"|"back"|"forward"|"backward"):{objects:T[];selectedIndices:number[];changed:boolean;order:number[]};

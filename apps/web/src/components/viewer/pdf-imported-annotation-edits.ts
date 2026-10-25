@@ -67,6 +67,7 @@ export function importedPdfAnnotationProposal(
     sourceId: annotation.id,
     ...(annotation.style?{style:annotation.style}:{}),
     ...(annotation.copySourceId?{copySourceId:annotation.copySourceId}:{}),
+    ...(annotation.copyOrigin?{copyOrigin:annotation.copyOrigin}:{}),
     box: clampImportedPdfAnnotationGeometry(
       {
         leftPct: pageClamped.left / safeWidth,
@@ -110,6 +111,7 @@ export function applyImportedPdfAnnotationEdit(
     hidden: edit.hidden,
     style:edit.style,
     copySourceId:edit.copySourceId,
+    copyOrigin:edit.copyOrigin,
     editRevision: edit.revision,
   }, pageWidth, pageHeight);
 }
@@ -120,9 +122,9 @@ export function applyImportedPdfAnnotationEdits(
   pageWidth: number,
   pageHeight: number,
 ): PdfImportedAnnotation[] {
-  if (annotations.length === 0 || edits.length === 0) return annotations;
+  if (edits.length === 0) return annotations;
   const editsBySource = new Map(edits.map((edit) => [edit.sourceId, edit]));
-  const copies=edits.filter(edit=>edit.copySourceId&&!annotations.some(annotation=>annotation.id===edit.sourceId)).flatMap(edit=>{const original=annotations.find(annotation=>annotation.id===edit.copySourceId);return original?[{...original,id:edit.sourceId,copySourceId:edit.copySourceId}]:[];});
+  const copies=edits.filter(edit=>edit.copySourceId&&!annotations.some(annotation=>annotation.id===edit.sourceId)).flatMap(edit=>{const original=edit.copyOrigin?.annotation??annotations.find(annotation=>annotation.id===edit.copySourceId);return original?[{...original,id:edit.sourceId,copySourceId:edit.copySourceId}]:[];});
   return [...annotations,...copies].map((annotation) => {
     const edit = editsBySource.get(annotation.id);
     return edit

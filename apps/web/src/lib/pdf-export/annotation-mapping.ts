@@ -188,7 +188,7 @@ export function mapSourceAnnotations(
   const pageScale=sources.find(source=>source.stroke.pageScale)?.stroke.pageScale;
   const ordered = sources.map((source,index)=>({source,rank:source.stroke.order??index*1024})).sort((a,b)=>a.rank-b.rank);
   for (const {source} of ordered) {
-    out.push(...mapSourceAnnotation(pageScale&&source.stroke.measure?{...source,stroke:{...source.stroke,measure:{...source.stroke.measure,scale:pageScale}}}:source));
+    out.push(...mapSourceAnnotation(pageScale&&source.stroke.measure?{...source,stroke:{...source.stroke,measure:{...source.stroke.measure,scale:pageScale}}}:source).map(annotation=>({...annotation,stackOrder:source.stroke.stackOrder??1_000_000+(source.stroke.order??sources.indexOf(source)*1024)})));
   }
   return out;
 }

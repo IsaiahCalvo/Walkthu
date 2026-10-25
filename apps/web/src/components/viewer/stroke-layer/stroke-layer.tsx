@@ -1,4 +1,6 @@
 "use client";
+import {PageMarkPortal} from "../selection/page-mark-compositor";
+import {nativePaintRank,usePageMarkRecords} from "../selection/page-mark-stack";
 import {recordNativeMarkRevision} from "../selection/native-mark-revisions";
 import {useShapeDrafts} from "./use-shape-drafts";
 import {ShapeStrokeView} from "./shape-render";
@@ -1572,6 +1574,8 @@ export function PageStrokeOverlay({
       ? transformPreview.stroke
       : selectedAnnotation?.stroke;
   const selectedRows=annotations.filter(annotation=>!annotation.stroke.pageScale&&selectedAnnotationIds.has(annotation.id));
+  const stackRecords=useMemo(()=>annotations.filter(annotation=>!annotation.stroke.pageScale).map((annotation,index)=>({key:`native:${annotation.id}`,id:annotation.id,kind:"native" as const,rank:nativePaintRank(annotation,index),native:annotation,width:pageRect.w,height:pageRect.h})),[annotations,pageRect.w,pageRect.h]);
+  usePageMarkRecords(walkthroughId??"",pageKey,"native",stackRecords);
   const nativeBoxes=selectedRows.flatMap(annotation=>{const box=selectionBBox(calloutBoxStroke(groupPreview?.get(annotation.id)??(transformPreview?.annotationId===annotation.id?transformPreview.stroke:annotation.stroke)),pageRect.w,pageRect.h,1);return box?[box]:[];});
   const nativeUnion=selectionUnion(nativeBoxes);
   const pageHosts=useSelectedMarkHosts(walkthroughId??"",pageKey);
@@ -1707,7 +1711,7 @@ shouldPaintAnnotations
           </mask>
         </defs>
         {shouldPaintAnnotations ? <UniformTextMarkupHighlights annotations={groupPreview?annotations.map(annotation=>({...annotation,stroke:groupPreview.get(annotation.id)??annotation.stroke})):annotations} width={pageRect.w} height={pageRect.h}/> : null}
-        {savedInk}
+
         {shapeDrafts.preview}
         <SnapGuidesLayer guides={snapGuides} inverseScale={visualScreenToLocalScale} />
 
@@ -1762,9 +1766,12 @@ shouldPaintAnnotations
       {shapeDrafts.dialog}
       {shapeDrafts.error?<div role="alert" className="absolute left-4 top-4 z-[100] bg-white p-2 text-red-700">{shapeDrafts.error}</div>:null}
 
-      {shouldPaintAnnotations && canMutate && isSelectTool ? (
-        <svg data-stroke-hit-layer="" className="absolute inset-0 h-full w-full" style={{zIndex:56,pointerEvents:"none",overflow:"visible"}}>
-          {annotations.flatMap(annotation=>{
+      {
+      // The portal reads the anchor ref in its effect; this map only passes it.
+      // eslint-disable-next-line react-hooks/refs
+      savedInk?.map((ink,index)=>{
+        const annotation=annotations[index];if(!annotation||annotation.stroke.pageScale)return null;
+        return <PageMarkPortal key={annotation.id} anchorRef={svgRef} id={annotation.id} kind="native" rank={nativePaintRank(annotation,index)}><svg data-native-mark={annotation.id} viewBox={`0 0 ${pageRect.w} ${pageRect.h}`} className="absolute inset-0 h-full w-full" style={{pointerEvents:"none",overflow:"visible"}}>{ink}{shouldPaintAnnotations&&canMutate&&isSelectTool?(()=>{
             if(annotation.stroke.pageScale||annotation.id.startsWith("optimistic-")||annotation.id===textDraft?.annotationId)return [];
             const stroke=groupPreview?.get(annotation.id)??(transformPreview?.annotationId===annotation.id?transformPreview.stroke:annotation.stroke);
             return strokeHitPaths(stroke,pageRect.w,pageRect.h).map(region=>(
@@ -1803,9 +1810,8 @@ shouldPaintAnnotations
                 <path d={region.path} fill="none" stroke="transparent" strokeWidth={12} vectorEffect="non-scaling-stroke" pointerEvents="stroke"/>
               </g>
             ));
-          })}
-        </svg>
-      ):null}
+})():null}</svg></PageMarkPortal>;
+      })}
 
       {isSelectTool && canMutate && selectedAnnotation && !selectedAnnotation.stroke.locked && selectedStroke ? <CalloutHandles
         annotation={selectedAnnotation} stroke={selectedStroke} width={pageRect.w} height={pageRect.h} scale={visualScreenToLocalScale}

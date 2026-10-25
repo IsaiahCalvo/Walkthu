@@ -9,7 +9,7 @@ export type RawPdfAnnotation = {
   borderStyle?: { width?: number };
   annotationFlags?: number;
   hasAppearance?: boolean;
-  modificationDate?: string;
+  modificationDate?: string | null;
   inkLists?: unknown;
   vertices?: unknown;
 };
@@ -38,6 +38,8 @@ export type PdfImportedAnnotation = {
   hidden?: boolean;
   style?:import("@/lib/imported-pdf-annotation-edit-contract").ImportedPdfAnnotationStyle;
   copySourceId?:string;
+  copyOrigin?:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin;
+  sourcePageIndex?:number;
   sourceBox?: { left: number; top: number; width: number; height: number };
   editRevision?: number;
   inkPaths?: Array<Array<{ x: number; y: number }>>;
@@ -49,7 +51,7 @@ export type PdfImportedAnnotation = {
     borderWidth?: number;
     annotationFlags?: number;
     hasAppearance?: boolean;
-    modificationDate?: string;
+    modificationDate?: string | null;
   };
 };
 
