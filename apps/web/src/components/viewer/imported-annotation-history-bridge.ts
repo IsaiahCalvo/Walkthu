@@ -19,6 +19,10 @@ export function onImportedHistoryEdits(scope:ImportedHistoryScope,handler:(edits
  const key=scopeKey(scope),set=listeners.get(key)??new Set();set.add(handler);listeners.set(key,set);
  return()=>{set.delete(handler);if(!set.size)listeners.delete(key);};
 }
+export function publishConfirmedImportedEdits(scope:ImportedHistoryScope,edits:PersistedImportedPdfAnnotationEdit[],submitted:ImportedPdfAnnotationEditProposal[]){
+ recordConfirmedRevisions(scope,submitted,edits);
+ listeners.get(scopeKey(scope))?.forEach(handler=>handler(edits));
+}
 export function importedHistoryScope(scope:ImportedHistoryScope):ImportedHistoryScope {
  const {walkthroughId,floorId,assetId,sourceAssetId,pageIndex}=scope;return {walkthroughId,floorId,assetId,sourceAssetId,pageIndex};
 }
@@ -35,7 +39,7 @@ function recordConfirmedRevisions(scope:ImportedHistoryScope,submitted:ImportedP
   chain.set(edit.expectedRevision,revision);localRevisionChains.set(key,chain);
  }
 }
-function replayRevision(scope:ImportedHistoryScope,edit:ImportedPdfAnnotationEditProposal){
+export function replayRevision(scope:ImportedHistoryScope,edit:ImportedPdfAnnotationEditProposal){
  const chain=localRevisionChains.get(revisionKey(scope,edit.sourceId));
  let revision=edit.expectedRevision;
  while(chain?.has(revision))revision=chain.get(revision)!;

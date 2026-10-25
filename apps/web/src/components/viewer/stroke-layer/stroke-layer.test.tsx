@@ -167,7 +167,7 @@ describe("StrokeLayer annotation loading", () => {
       ).not.toBeNull();
     });
     expect(document.querySelectorAll("[data-selection-handle]")).toHaveLength(
-      5,
+      9,
     );
   });
 

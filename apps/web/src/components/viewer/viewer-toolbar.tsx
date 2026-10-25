@@ -1,4 +1,7 @@
 "use client";
+import {useSelectedMarkHosts,selectedMarkHosts} from "./selection/selected-mark-host";
+import {selectedMarkStyle} from "./selection/selected-mark-style";
+import {runSelectedMarkCommand} from "./selection/selected-mark-commands";
 import {toolTooltip} from "./survey/utils/toolShortcuts";
 
 import { cloneElement, isValidElement, useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
@@ -524,6 +527,7 @@ function StrokeStyleFlyout({ activeWalkthroughId, ownsActiveViewer, selectedStyl
     <AnnotationToolDock activeTool={drawingTool} placement="command-bar"
       styleOverride={{ ...selectedStyle, opacity: selectedStyle.opacity ?? 1 }}
       onStyleChange={(patch,meta) => {
+        if(ownsActiveViewer&&activeWalkthroughId){const hosts=selectedMarkHosts(activeWalkthroughId);if(hosts.some(host=>host.kind==="imported")){if(meta?.phase!=="preview")void runSelectedMarkCommand(hosts,{type:"paint",patch:{...(patch.color===undefined?{}:{color:patch.color}),...(patch.widthPx===undefined?{}:{widthPx:patch.widthPx}),...(patch.opacity===undefined?{}:{opacity:patch.opacity}),...(patch.lineStyle===undefined?{}:{lineStyle:patch.lineStyle}),...(patch.shapeStyle?.fillColor===undefined?{}:{fillColor:patch.shapeStyle.fillColor}),...(patch.shapeStyle?.fillOpacity===undefined?{}:{fillOpacity:patch.shapeStyle.fillOpacity})}});return;}}
         if (ownsActiveViewer && activeWalkthroughId) dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId: activeWalkthroughId, patch, ...(meta?.phase === "preview" ? {preview:true} : {}) });
       }} />
   </div>;
@@ -533,6 +537,8 @@ function useSelectedStrokeStyle(
   walkthroughId: string | null,
   isActive: boolean,
 ): WalkthroughStrokeSelectionStyle | null {
+  const hosts=useSelectedMarkHosts(walkthroughId??"");
+  const sharedStyle=selectedMarkStyle(hosts);
   const [selectionState, setSelectionState] = useState<{
     walkthroughId: string;
     style: WalkthroughStrokeSelectionStyle | null;
@@ -550,6 +556,7 @@ function useSelectedStrokeStyle(
       ),
     [],
   );
+  if(isActive&&sharedStyle)return sharedStyle;
   return isActive &&
     walkthroughId &&
     selectionState?.walkthroughId === walkthroughId

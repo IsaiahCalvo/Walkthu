@@ -1,0 +1,82 @@
+import { notFound } from "next/navigation";
+import { MarqueeViewerFixture } from "../marquee-selection/viewer-fixture";
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
+
+function safeRunId(value: string | string[] | undefined) {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (raw && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(raw)) return raw;
+  const slug = raw?.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32);
+  return slug ? `dev-marquee-${slug}` : "dev-marquee";
+}
+
+function buildFixture(id: string): WalkthroughDetails {
+  const floorId="10000000-0000-4000-8000-000000000001";
+  const assetId="20000000-0000-4000-8000-000000000001";
+  return {
+    id,
+    name: "Selection parity fixture",
+    address: "Dev fixture",
+    status: "active",
+    updated_at: "2026-06-04T00:00:00.000Z",
+    owner_id: "dev",
+    floors: [
+      {
+        id: floorId,
+        name: "Fixture Floor",
+        level_index: 0,
+        active_asset_id: assetId,
+        floor_assets: [
+          {
+            id: assetId,
+            kind: "floor_plan",
+            format: "pdf",
+            storage_path: "dev/marquee-fixture.svg",
+            original_filename: "selection-parity.pdf",
+            width: 960,
+            height: 640,
+            signedUrl: "/dev/selection-parity/file",
+          },
+        ],
+      },
+    ],
+    shares: [],
+    nodes: [], nodeTypes: [], templates: [],
+    mediaAssets: [],
+    notes: [],
+    audioRecordings: [],
+    transcripts: [],
+    transcriptCues: [],
+    transcriptInsights: [],
+    actionItems: [],
+    nodeMedia: {},
+    nodeAudio: {},
+    globalMedia: [],
+    nodeNotes: {}, walkthroughNotes: null,
+    activeRecording: null,
+    latestCompletedRecording: null,
+    hasCleanedTranscript: false,
+    audioRanges: [],
+    annotationsByPage: {[`${floorId}:0`]:[
+      {id:"30000000-0000-4000-8000-000000000001",walkthrough_id:id,floor_id:floorId,pageIndex:0,kind:"pen",revision:1,updated_at:"2026-10-25T00:00:00Z",stroke:{color:"#22c55e",widthPx:3,opacity:1,points:[{xPct:.15,yPct:.5},{xPct:.35,yPct:.5},{xPct:.35,yPct:.6},{xPct:.15,yPct:.6},{xPct:.15,yPct:.5}],geometry:{type:"centerline",segments:[[{xPct:.15,yPct:.5},{xPct:.35,yPct:.5},{xPct:.35,yPct:.6},{xPct:.15,yPct:.6},{xPct:.15,yPct:.5}]]},shape:{kind:"rect"}}}
+    ]},
+  };
+}
+
+export default async function MarqueeSelectionDevPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ run?: string | string[] | undefined; pdf?: string; edit?: string; tabs?: string; uuid?:string }>;
+}) {
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+
+  const query = await searchParams;
+  return (
+    <MarqueeViewerFixture
+      initialData={buildFixture(safeRunId(query.run??"11111111-1111-4111-8111-111111111111"))}
+      withTabs={query.tabs === "1"}
+      mode={query.edit === "0" ? "readonly" : "edit"}
+    />
+  );
+}

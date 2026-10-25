@@ -1,4 +1,7 @@
 "use client";
+import {SelectedMarkMenu,copySelectedMarks,pasteSelectedMarks} from "../selection/selected-mark-menu";
+import {selectedMarkHosts} from "../selection/selected-mark-host";
+import {runSelectedMarkCommand} from "../selection/selected-mark-commands";
 import {usePageActions} from "../page-actions-context";
 import {SheetPageMenu} from "../sheet-page-menu";
 import {
@@ -166,7 +169,8 @@ export function useAnnotationEditingCommands({
     }
   };
   const remove = (descriptor: AnnotationMenuTarget) => {
-    const rows = selected(descriptor).filter((a) => !a.stroke.locked);
+    const rows = selected(descriptor);
+    if(rows.some(annotation=>annotation.stroke.locked))return;
     if (rows.length && rows.length <= 50)
       void mutate(
         rows.map((annotation) => ({ annotation, stroke: null })),
@@ -235,7 +239,7 @@ export function useAnnotationEditingCommands({
       if (
         !page || !ownedRoot()?.contains(page) ||
         element?.closest(
-          "[data-node-id], [data-rich-text-toolbar], [data-annotation-editor]",
+          "[data-node-id], [data-rich-text-toolbar], [data-annotation-editor], [data-pdf-imported-annotation-id], [data-pdf-imported-annotation-layer]",
         )
       )
         return null;
@@ -349,10 +353,24 @@ export function useAnnotationEditingCommands({
           rows.map((a) => a.id),
         );
         event.preventDefault();
-        remove(descriptor);
+        const hosts=selectedMarkHosts(walkthroughId,descriptor.pageKey);
+        if(hosts.some(host=>host.kind==="imported"))void runSelectedMarkCommand(hosts,{type:"delete"});
+        else remove(descriptor);
         return;
       }
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const hosts=selectedMarkHosts(walkthroughId,descriptor.pageKey);
+      if(hosts.some(host=>host.kind==="imported")){
+        const key=event.key.toLowerCase();
+        if(["c","x","v","d"].includes(key)){
+          event.preventDefault();event.stopImmediatePropagation();close();
+          if(key==="c"||key==="x")copySelectedMarks(hosts);
+          if(key==="x")void runSelectedMarkCommand(hosts,{type:"delete"});
+          if(key==="d")void runSelectedMarkCommand(hosts,{type:"duplicate"});
+          if(key==="v")void pasteSelectedMarks(hosts);
+          return;
+        }
+      }
       const key = event.key.toLowerCase();
       if (
         !["c", "x", "v", "d"].includes(key) ||
@@ -374,6 +392,8 @@ export function useAnnotationEditingCommands({
     return () => window.removeEventListener("keydown", handler, true);
   }, []);
   if (!target || !enabled) return null;
+  const selectedHosts=selectedMarkHosts(walkthroughId,target.pageKey);
+  if(target.ids.length&&selectedHosts.some(host=>host.kind==="imported"))return <SelectedMarkMenu hosts={selectedHosts} target={target} onClose={close}/>;
   const rows = selected(target),
     editable =
       rows.length > 0 &&

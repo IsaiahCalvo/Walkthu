@@ -1,3 +1,4 @@
+import {importedEditAppearance} from "./imported-edit-appearance";
 import {
   PDFArray,
   PDFDict,
@@ -66,17 +67,28 @@ export function applyImportedPdfAnnotationEdits(
 ): { removed: number; updated: number } {
   let removed = 0;
   let updated = 0;
-  for (const edit of edits) {
+  const ranks=new Map<string,number>();
+  for (let edit of [...edits].sort((a,b)=>Number(Boolean(b.copySourceId))-Number(Boolean(a.copySourceId)))) {
     if (
       !Number.isInteger(edit.pageIndex) ||
       edit.pageIndex < 0 ||
       edit.pageIndex >= pdfDoc.getPageCount() ||
-      !PDFJS_REF_PATTERN.test(edit.sourceId)
+      !PDFJS_REF_PATTERN.test(edit.copySourceId??edit.sourceId)
     ) {
       throw new PdfExportError("An imported PDF edit has invalid source identity.");
     }
     const page = pdfDoc.getPage(edit.pageIndex);
     const annots = page.node.lookup(PDFName.of("Annots"));
+    if(edit.copySourceId){
+      if(edit.hidden)continue;
+      const match=PDFJS_REF_PATTERN.exec(edit.copySourceId)!;
+      const original=pdfDoc.context.lookup(PDFRef.of(Number(match[1]),Number(match[2]||0)));
+      if(!(original instanceof PDFDict)||!(annots instanceof PDFArray))throw new PdfExportError("An imported copy no longer matches its source.");
+      const copy=original.clone(pdfDoc.context),ref=pdfDoc.context.register(copy);
+      annots.push(ref);
+      // The copy has a new PDF ref; all later geometry and paint uses that ref.
+      edit={...edit,sourceId:`${ref.objectNumber}R${ref.generationNumber||""}`,copySourceId:undefined};
+    }
     if (!(annots instanceof PDFArray)) {
       if (edit.hidden) continue;
       throw new PdfExportError(
@@ -107,8 +119,7 @@ export function applyImportedPdfAnnotationEdits(
     if (
       !(annotation instanceof PDFDict) ||
       !(subtype instanceof PDFName) ||
-      (subtype.decodeText() !== "Square" && subtype.decodeText() !== "Circle") ||
-      edit.rotationDeg !== 0
+      (!["Square","Circle"].includes(subtype.decodeText()) && !edit.style && !edit.copySourceId)
     ) {
       throw new PdfExportError(
         "A transformed imported PDF annotation is not supported by this export.",
@@ -124,18 +135,24 @@ export function applyImportedPdfAnnotationEdits(
         "A transformed imported PDF annotation has no supported normal appearance.",
       );
     }
+    if(edit.style||edit.rotationDeg){
+      const styled=importedEditAppearance(pdfDoc,normalAppearance,edit.style??{},subtype.decodeText(),edit.rotationDeg);
+      annotation.set(PDFName.of("AP"),pdfDoc.context.obj({N:pdfDoc.context.register(styled)}));
+    }
     const media = displayedPageBox(page.getMediaBox(), page.getCropBox());
     const rotation = normalizePageRotation(page.getRotation()?.angle ?? 0);
     const rect = pctRectToPdfRect(edit.box, media, rotation);
-    annotation.set(
-      PDFName.of("Rect"),
-      pdfDoc.context.obj([rect.x1, rect.y1, rect.x2, rect.y2]),
-    );
+    const radians=edit.rotationDeg*Math.PI/180,w=rect.x2-rect.x1,h=rect.y2-rect.y1,cx=(rect.x1+rect.x2)/2,cy=(rect.y1+rect.y2)/2,ew=Math.abs(Math.cos(radians))*w+Math.abs(Math.sin(radians))*h,eh=Math.abs(Math.sin(radians))*w+Math.abs(Math.cos(radians))*h;
+    annotation.set(PDFName.of("Rect"),pdfDoc.context.obj([cx-ew/2,cy-eh/2,cx+ew/2,cy+eh/2]));
+    if(edit.style?.color){const raw=edit.style.color.slice(1),hex=raw.length<=4?raw.slice(0,3).split("").map(c=>c+c).join(""):raw.slice(0,6);annotation.set(PDFName.of("C"),pdfDoc.context.obj([0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255)));}
+    if(edit.style?.widthPx!==undefined)annotation.set(PDFName.of("BS"),pdfDoc.context.obj({W:edit.style.widthPx*.75,S:edit.style.lineStyle==="dashed"||edit.style.lineStyle==="dotted"?"D":"S"}));
     annotation.delete(PDFName.of("RD"));
     const sourceFlags = annotation.lookup(PDFName.of("F"));
     const flags = sourceFlags instanceof PDFNumber ? sourceFlags.asNumber() : 0;
-    annotation.set(PDFName.of("F"), PDFNumber.of((flags | 4) >>> 0));
+    annotation.set(PDFName.of("F"), PDFNumber.of(((edit.style?.locked===true?flags|128|512:edit.style?.locked===false?flags&~128&~512:flags)|4)>>>0));
+    if(edit.style?.order!==undefined)ranks.set(`${edit.pageIndex}:${edit.sourceId}`,edit.style.order);
     updated += 1;
   }
+  pdfDoc.getPages().forEach((page,index)=>{const annots=page.node.lookup(PDFName.of("Annots"));if(!(annots instanceof PDFArray))return;const ordered=annots.asArray().map((ref,i)=>({ref,rank:ref instanceof PDFRef?ranks.get(`${index}:${ref.objectNumber}R${ref.generationNumber||""}`)??i*1024:i*1024})).sort((a,b)=>a.rank-b.rank);page.node.set(PDFName.of("Annots"),pdfDoc.context.obj(ordered.map(row=>row.ref)));});
   return { removed, updated };
 }

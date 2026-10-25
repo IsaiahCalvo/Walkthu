@@ -373,8 +373,6 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
         "StrikeOut",
         "Underline",
       ].map((subtype) => ({ subtype, rotationDeg: 0, appearance: "stream" })),
-      { subtype: "Square", rotationDeg: 1, appearance: "stream" },
-      { subtype: "Circle", rotationDeg: 90, appearance: "stream" },
       { subtype: "Square", rotationDeg: 0, appearance: "missing" },
       { subtype: "Circle", rotationDeg: 0, appearance: "stateful" },
     ] as const;

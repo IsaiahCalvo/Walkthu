@@ -36,6 +36,8 @@ export type PdfImportedAnnotation = {
   height: number;
   rotation: number;
   hidden?: boolean;
+  style?:import("@/lib/imported-pdf-annotation-edit-contract").ImportedPdfAnnotationStyle;
+  copySourceId?:string;
   sourceBox?: { left: number; top: number; width: number; height: number };
   editRevision?: number;
   inkPaths?: Array<Array<{ x: number; y: number }>>;

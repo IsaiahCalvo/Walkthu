@@ -170,7 +170,7 @@ describe("walkthrough detail annotations", () => {
       ],
     });
     expect(query.select).toHaveBeenCalledWith(
-      "walkthrough_id, floor_id, asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, revision, updated_at",
+      "walkthrough_id, floor_id, asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, copy_source_id, revision, updated_at",
     );
     expect(query.eq).toHaveBeenCalledWith("walkthrough_id", WALKTHROUGH);
     expect(query.limit).toHaveBeenCalledWith(10_001);

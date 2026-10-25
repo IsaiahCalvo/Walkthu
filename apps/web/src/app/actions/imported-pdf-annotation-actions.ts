@@ -1,5 +1,6 @@
 "use server";
 
+import {commitSelectedAnnotationEditsAction} from "./selected-annotation-actions";
 import { requireUser } from "@/lib/auth";
 import {
   encodedImportedPdfAnnotationEditBytes,
@@ -198,6 +199,10 @@ export async function commitImportedPdfAnnotationEditsAction(
   const validationError = validateInput(input);
   if (validationError) return { ok: false, reason: validationError };
 
+  if(input.edits.some(edit=>edit.style!==undefined||edit.copySourceId!==undefined)){
+    const result=await commitSelectedAnnotationEditsAction({walkthroughId:input.walkthroughId,mutationId:input.mutationId,operations:[],groups:[{floorId:input.floorId,assetId:input.assetId,sourceAssetId:input.sourceAssetId,pageIndex:input.pageIndex,edits:input.edits}]});
+    return result.ok?{ok:true,idempotent:false,edits:result.groups[0]!.edits}:result;
+  }
   const user = await requireUser();
   const supabase = await createClient();
   const access = await authorizeWalkthroughAction({

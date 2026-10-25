@@ -77,6 +77,8 @@ export function useViewerToolState({
       if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
       if(event.defaultPrevented) return;
       if(event.key === "Escape") {
+        const root=document.querySelector('[data-testid="walkthrough-viewer"][data-viewer-active="true"]');
+        if(root?.querySelector('[data-stroke-selection], [data-pdf-imported-annotation-selected="true"], [data-selected-mark-union]'))return;
         spacePanRestoreToolRef.current=null;
         activeToolRef.current="pan";
         setActiveToolState("pan");

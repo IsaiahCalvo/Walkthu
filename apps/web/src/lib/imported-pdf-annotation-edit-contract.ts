@@ -19,8 +19,24 @@ export type ImportedPdfAnnotationEditBox = {
   heightPct: number;
 };
 
+export type ImportedPdfAnnotationStyle={fillColor?:string;fillOpacity?:number;color?:string;widthPx?:number;opacity?:number;lineStyle?:"solid"|"dashed"|"dotted"|"cloud";locked?:boolean;order?:number};
+export function validImportedPdfAnnotationStyle(value:unknown):value is ImportedPdfAnnotationStyle{
+ if(!value||typeof value!=="object"||Array.isArray(value))return false;
+ const style=value as Record<string,unknown>;
+ return Object.keys(style).every(key=>["color","fillColor","fillOpacity","widthPx","opacity","lineStyle","locked","order"].includes(key))
+ &&(style.color===undefined||typeof style.color==="string"&&/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(style.color))
+ &&(style.fillColor===undefined||style.fillColor==="none"||typeof style.fillColor==="string"&&/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(style.fillColor))
+ &&(style.fillOpacity===undefined||typeof style.fillOpacity==="number"&&Number.isFinite(style.fillOpacity)&&style.fillOpacity>=0&&style.fillOpacity<=1)
+ &&(style.widthPx===undefined||typeof style.widthPx==="number"&&Number.isFinite(style.widthPx)&&style.widthPx>0&&style.widthPx<=200)
+ &&(style.opacity===undefined||typeof style.opacity==="number"&&Number.isFinite(style.opacity)&&style.opacity>=0&&style.opacity<=1)
+ &&(style.lineStyle===undefined||["solid","dashed","dotted","cloud"].includes(String(style.lineStyle)))
+ &&(style.locked===undefined||typeof style.locked==="boolean")
+ &&(style.order===undefined||typeof style.order==="number"&&Number.isFinite(style.order)&&Math.abs(style.order)<=1e12);
+}
 export type ImportedPdfAnnotationEditProposal = {
   sourceId: string;
+  style?:ImportedPdfAnnotationStyle;
+  copySourceId?:string;
   box: ImportedPdfAnnotationEditBox;
   rotationDeg: number;
   hidden: boolean;
@@ -88,7 +104,7 @@ export function validateImportedPdfAnnotationEditProposal(
     !value ||
     typeof value !== "object" ||
     Array.isArray(value) ||
-    !hasExactKeys(value, [
+    !hasExactKeys(Object.fromEntries(Object.entries(value).filter(([key])=>key!=="style"&&key!=="copySourceId")), [
       "sourceId",
       "box",
       "rotationDeg",
@@ -107,6 +123,8 @@ export function validateImportedPdfAnnotationEditProposal(
   ) {
     return "Invalid edit source id.";
   }
+  if(candidate.style!==undefined&&!validImportedPdfAnnotationStyle(candidate.style))return "Invalid edit style.";
+  if(candidate.copySourceId!==undefined&&(typeof candidate.copySourceId!=="string"||!/^copy:[0-9a-f-]{36}$/i.test(candidate.sourceId??"")||!/^([1-9][0-9]*)R([0-9]*)$/.test(candidate.copySourceId)))return "Invalid edit copy source.";
   const box = candidate.box;
   if (
     !box ||
@@ -190,6 +208,8 @@ export function parsePersistedImportedPdfAnnotationEdit(
   }
   const proposal = {
     sourceId: candidate.sourceId,
+    ...(candidate.style===undefined?{}:{style:candidate.style}),
+    ...(candidate.copySourceId===undefined?{}:{copySourceId:candidate.copySourceId}),
     box: candidate.box,
     rotationDeg: candidate.rotationDeg,
     hidden: candidate.hidden,
@@ -198,6 +218,8 @@ export function parsePersistedImportedPdfAnnotationEdit(
   if (validateImportedPdfAnnotationEditProposal(proposal) !== null) return null;
   return {
     sourceId: proposal.sourceId!,
+    ...(proposal.style===undefined?{}:{style:proposal.style}),
+    ...(proposal.copySourceId===undefined?{}:{copySourceId:proposal.copySourceId}),
     box: proposal.box!,
     rotationDeg: proposal.rotationDeg!,
     hidden: proposal.hidden!,

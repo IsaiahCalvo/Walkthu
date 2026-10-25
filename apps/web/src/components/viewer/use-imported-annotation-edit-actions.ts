@@ -126,7 +126,7 @@ export function useImportedAnnotationEditActions({
         const edits=authoritative as PersistedImportedPdfAnnotationEdit[];
         const revisions=new Map(edits.map(edit=>[edit.sourceId,edit.revision]));
         const before=pending.changes.map(change=>({...importedPdfAnnotationProposal(change.before,pageWidth,pageHeight),expectedRevision:revisions.get(change.proposal.sourceId)!}));
-        const after=edits.map(edit=>({sourceId:edit.sourceId,box:edit.box,rotationDeg:edit.rotationDeg,hidden:edit.hidden,expectedRevision:edit.revision}));
+        const after=edits.map(edit=>({sourceId:edit.sourceId,box:edit.box,rotationDeg:edit.rotationDeg,hidden:edit.hidden,...(edit.style?{style:edit.style}:{}),...(edit.copySourceId?{copySourceId:edit.copySourceId}:{}),expectedRevision:edit.revision}));
         if(gateHeld){gate!.release();gateHeld=false;}
         publishImportedHistory({walkthroughId:scope.walkthroughId,
           undo:{mutationId:crypto.randomUUID(),changes:[],importedEdits:{scope:historyScope,edits:before}},

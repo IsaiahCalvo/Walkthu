@@ -116,6 +116,8 @@ export type WalkthroughBrowserEventPayloads = {
   };
   "walkthrough.annotations.selection.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.available.changed": WalkthroughAnnotationSelectionPayload;
+  "walkthrough.selection.mutation.failed": {walkthroughId:string;reason:string};
+  "walkthrough.selection.mutation.confirmed": {walkthroughId:string;annotations:import("./walkthroughs").AnnotationRecord[];deletedIds:string[]};
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
   "walkthrough.nodes.erase.requested": { walkthroughId: string; nodeIds: string[] };
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;

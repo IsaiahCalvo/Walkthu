@@ -1,3 +1,5 @@
+import {ShapeStrokeView} from "./stroke-layer/shape-render";
+import {importedMarkPaintStroke} from "./selection/imported-mark-paint";
 import {useRef} from "react";
 import type {
   CSSProperties,
@@ -153,7 +155,9 @@ export function PdfImportedAnnotationItem({
   const suppressSelectionClickRef=useRef(false);
   const support = importedAnnotationEditSupport(annotation.subtype);
   const annotationBox = scaledImportedAnnotationBox(annotation, userScale);
-  const inkStrokeWidth = Math.max(annotation.metadata.borderWidth ?? 2, 1);
+  const inkStrokeWidth = Math.max(annotation.style?.widthPx??annotation.metadata.borderWidth ?? 2, 1);
+  const styled=annotation.style&&[annotation.style.fillColor,annotation.style.fillOpacity,annotation.style.color,annotation.style.widthPx,annotation.style.opacity,annotation.style.lineStyle].some(value=>value!==undefined);
+  const painted=styled?importedMarkPaintStroke(annotation):null;
   const coordinateWidth =
     annotation.sourceBox && annotation.sourceBox.width > 0
       ? annotation.sourceBox.width
@@ -217,7 +221,10 @@ export function PdfImportedAnnotationItem({
         pointerEvents: "none",
       }}
     >
-      {appearance ? (
+      {painted?<svg data-pdf-imported-annotation-styled viewBox={`0 0 ${annotation.width} ${annotation.height}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible",pointerEvents:"none"}}>
+        {annotation.subtype.toLowerCase()==="freetext"?<foreignObject width={annotation.width} height={annotation.height}><div style={{color:painted.color,fontSize:annotation.style?.widthPx??12,fontFamily:"Arial,sans-serif",whiteSpace:"pre-wrap",opacity:painted.opacity}}>{annotation.contents}</div></foreignObject>:<ShapeStrokeView stroke={painted} width={annotation.width} height={annotation.height}/>}
+      </svg>:null}
+      {appearance&&!painted ? (
         <PdfRasterCanvasHost
           canvas={appearance.canvas}
           data-pdf-imported-annotation-visual
@@ -275,7 +282,7 @@ export function PdfImportedAnnotationItem({
           }}
         >
           <title>{annotation.label}</title>
-          {!appearance
+          {!appearance&&!painted
             ? geometryPaths.map((path, index) => (
                 <polyline
                   key={`visual-${index}`}

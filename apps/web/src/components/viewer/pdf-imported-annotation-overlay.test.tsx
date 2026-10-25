@@ -552,7 +552,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(annotationButton.parentElement?.style.transform).toBe("rotate(90deg)");
   });
 
-  it("uses selectedAnnotationId as the keyboard primary in a multi-selection", async () => {
+  it("moves every imported selection member in one keyboard batch", async () => {
     mocks.commit.mockResolvedValueOnce({
       ok: true,
       idempotent: false,
@@ -592,7 +592,8 @@ describe("PdfImportedAnnotationOverlay", () => {
     fireEvent.keyDown(window, { key: "ArrowRight" });
 
     await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
-    expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toMatchObject({
+    expect(mocks.commit.mock.calls[0]?.[0].edits).toHaveLength(2);
+    expect(mocks.commit.mock.calls[0]?.[0].edits[1]).toMatchObject({
       sourceId: "primary-2",
       expectedRevision: 0,
       box: { leftPct: 0.105 },
@@ -1359,7 +1360,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     );
 
     expect(document.querySelector("[data-pdf-imported-annotation-selection-box]")).toBeTruthy();
-    expect(document.querySelectorAll("[data-pdf-imported-annotation-handle]")).toHaveLength(8);
+    expect(document.querySelectorAll("[data-pdf-imported-annotation-handle]")).toHaveLength(4);
     expect(
       document
         .querySelector("[data-pdf-imported-annotation-selection-box]")
@@ -1399,7 +1400,7 @@ describe("PdfImportedAnnotationOverlay", () => {
 
     expect(
       document.querySelectorAll("[data-pdf-imported-annotation-selection-box]"),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
 
     window.dispatchEvent(
       new CustomEvent("walkthrough.pdfAnnotations.selection.changed", {

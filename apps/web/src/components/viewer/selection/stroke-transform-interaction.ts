@@ -8,6 +8,7 @@ import type { SelectionBBox, StrokeTransform } from "./stroke-selection-model";
 import { isAnnotationSnapFree, snapMoveBox, snapResizePoint, snapRotationDegrees, snapThreshold, type SnapBox } from "../survey/view-options/utils/snapGuides";
 
 export type ResizeCorner = "tl" | "tr" | "bl" | "br";
+export type ResizeHandle=ResizeCorner|"mt"|"mb"|"ml"|"mr";
 
 export type TransformSession = {
   annotationId: string;
@@ -15,7 +16,7 @@ export type TransformSession = {
   start: { x: number; y: number };
   bbox: SelectionBBox;
   mode: "move" | "resize" | "rotate";
-  handle?: ResizeCorner;
+  handle?: ResizeHandle;
   pointerId: number;
   pageWidth?: number;
   pageHeight?: number;
@@ -174,6 +175,7 @@ export function resizeCornerPoints(
     tr: { x: bbox.left + bbox.width, y: bbox.top },
     bl: { x: bbox.left, y: bbox.top + bbox.height },
     br: { x: bbox.left + bbox.width, y: bbox.top + bbox.height },
+
   };
 }
 
@@ -224,24 +226,25 @@ export function transformForSession(
   }
 
   const handle = session.handle ?? "br";
-  const corners = resizeCornerPoints(session.bbox);
-  const anchorKey: Record<ResizeCorner, ResizeCorner> = {
+  const bbox=session.bbox;
+  const corners:Record<ResizeHandle,{x:number;y:number}>={...resizeCornerPoints(bbox),mt:{x:bbox.left+bbox.width/2,y:bbox.top},mb:{x:bbox.left+bbox.width/2,y:bbox.top+bbox.height},ml:{x:bbox.left,y:bbox.top+bbox.height/2},mr:{x:bbox.left+bbox.width,y:bbox.top+bbox.height/2}};
+  const anchorKey: Record<ResizeHandle, ResizeHandle> = {
     tl: "br",
     tr: "bl",
     bl: "tr",
-    br: "tl",
+    br: "tl",mt:"mb",mb:"mt",ml:"mr",mr:"ml",
   };
   const start = corners[handle];
   const anchor = corners[anchorKey[handle]];
   if (!free) current = snapResizePoint(current, handle, snapping!.targets, threshold);
-  const scaleX = Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
-  const scaleY = Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y));
+  const scaleX = start.x===anchor.x?1:Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
+  const scaleY = start.y===anchor.y?1:Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y));
   const scale = Math.abs(scaleX - 1) >= Math.abs(scaleY - 1) ? scaleX : scaleY;
   return {
     kind: "resize",
     anchorX: anchor.x,
     anchorY: anchor.y,
-    scaleX: scale,
-    scaleY: scale,
+    scaleX: handle==="mt"||handle==="mb"?1:scale,
+    scaleY: handle==="ml"||handle==="mr"?1:scale,
   };
 }

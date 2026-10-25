@@ -16,6 +16,8 @@ export function useSurveySelectionPolicy({tool,isActive,clear}:{tool:ToolId;isAc
     if(!isActive)return;
     const key=(event:KeyboardEvent)=>{
       if(event.key!=="Escape"||event.defaultPrevented||shouldIgnoreViewerHotkeyTarget(event.target))return;
+      const root=document.querySelector('[data-testid="walkthrough-viewer"][data-viewer-active="true"]');
+      if(root?.querySelector('[data-stroke-selection], [data-pdf-imported-annotation-selected="true"], [data-selected-mark-union]'))event.preventDefault();
       window.getSelection()?.removeAllRanges();
       clearCurrent();
     };

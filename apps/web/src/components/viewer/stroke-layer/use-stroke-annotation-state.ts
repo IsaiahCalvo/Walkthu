@@ -223,6 +223,11 @@ export function useStrokeAnnotationState(
         setSelectedAnnotationIds(new Set(detail.annotationIds ?? []));
       },
     );
+    const removeConfirmed=addWalkthroughEventListener("walkthrough.selection.mutation.confirmed",({detail})=>{
+      if(detail.walkthroughId!==walkthroughId)return;
+      for(const annotation of detail.annotations){addOptimisticAnnotation(annotation);setAnnotationPatch(annotation.id,{stroke:annotation.stroke,revision:annotation.revision,updated_at:annotation.updated_at});restoreAnnotationDeleted(annotation.id);}
+      detail.deletedIds.forEach(markAnnotationDeleted);
+    });
     const removeDeleted = addWalkthroughEventListener(
       "walkthrough.annotations.deleted",
       (e) => {
@@ -236,8 +241,9 @@ export function useStrokeAnnotationState(
     return () => {
       removeSelection();
       removeDeleted();
+      removeConfirmed();
     };
-  }, [markAnnotationsDeletedFromEvent, ownsActiveViewer, walkthroughId]);
+  }, [markAnnotationsDeletedFromEvent, ownsActiveViewer, walkthroughId,addOptimisticAnnotation,setAnnotationPatch,restoreAnnotationDeleted,markAnnotationDeleted]);
 
   const effectiveByPage = useMemo(
     () =>

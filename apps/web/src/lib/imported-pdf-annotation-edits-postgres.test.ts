@@ -1255,6 +1255,41 @@ type CommitRow = {
   updated_at: string | null;
 };
 
+describe("selected annotation transaction",()=>{
+ async function selectedDatabase(){
+  const database=await deployedDatabase();
+  await database.exec(`create table public.native_selection_probe(value jsonb); create or replace function public.mutate_saved_annotations(p_walkthrough_id uuid,p_mutation_id uuid,p_operations jsonb) returns jsonb language plpgsql as $$begin insert into public.native_selection_probe values($3); return jsonb_build_object('ok',true,'annotations','[]'::jsonb);end $$;`);
+  await database.exec(readFileSync(join(repoRoot,"supabase/migrations/20261025160000_selected_annotation_commands.sql"),"utf8"));
+  return database;
+ }
+ async function selectedCommit(database:PGlite,id:string,edits:unknown[],operations:unknown[]=[]){
+  return database.query<{result:unknown}>(`select public.commit_selected_annotation_edits($1::uuid,$2::uuid,$3::jsonb,$4::jsonb) result`,[WALKTHROUGH,id,JSON.stringify(operations),JSON.stringify([{floorId:FLOOR,assetId:ASSET,sourceAssetId:SOURCE,pageIndex:0,edits}])]);
+ }
+ it("saves and replays style, lock and copy identity and rejects reused full payloads",async()=>{
+  const database=await selectedDatabase();await becomeAuthenticated(database,MEMBER);
+  const edit=proposal("12R",0,{style:{color:"#ff0000",widthPx:4,locked:true},copySourceId:null});
+  const first=await selectedCommit(database,mutationId(100),[edit]);
+  expect(await selectedCommit(database,mutationId(100),[edit])).toEqual(first);
+  await expect(selectedCommit(database,mutationId(100),[{...edit,style:{color:"#00ff00"}}])).rejects.toMatchObject({code:"22023"});
+  await becomePostgres(database);
+  expect((await database.query(`select style from public.imported_pdf_annotation_edits where source_annotation_id='12R'`)).rows).toEqual([{style:{color:"#ff0000",widthPx:4,locked:true}}]);
+ });
+ it("rolls back native writes when imported CAS fails and rejects metadata smuggling",async()=>{
+  const database=await selectedDatabase();await becomeAuthenticated(database,MEMBER);
+  await selectedCommit(database,mutationId(101),[proposal("12R",0,{style:{},copySourceId:null})]);
+  await expect(selectedCommit(database,mutationId(102),[proposal("12R",0,{style:{},copySourceId:null})],[{test:"native"}])).rejects.toMatchObject({code:"40001"});
+  await expect(selectedCommit(database,mutationId(103),[proposal("13R",0,{style:{color:"red",script:"bad"},copySourceId:null})])).rejects.toMatchObject({code:"22023"});
+  await becomePostgres(database);expect((await database.query(`select * from public.native_selection_probe`)).rows).toEqual([]);
+ });
+ it("rejects locked imported geometry changes and cross-account scope",async()=>{
+  const database=await selectedDatabase();await becomeAuthenticated(database,MEMBER);
+  await selectedCommit(database,mutationId(104),[proposal("12R",0,{style:{locked:true},copySourceId:null})]);
+  await expect(selectedCommit(database,mutationId(105),[proposal("12R",1,{leftPct:.2,style:{locked:true},copySourceId:null})])).rejects.toMatchObject({code:"42501"});
+  await becomeAuthenticated(database,OUTSIDER);
+  await expect(selectedCommit(database,mutationId(106),[proposal("12R",1,{style:{locked:false},copySourceId:null})])).rejects.toMatchObject({code:"42501"});
+ });
+});
+
 async function commit(
   database: PGlite,
   input: {
