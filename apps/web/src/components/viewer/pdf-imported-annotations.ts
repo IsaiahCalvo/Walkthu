@@ -42,6 +42,7 @@ export type PdfImportedAnnotation = {
   copyOrigin?:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin;
   sourcePageIndex?:number;
   sourceOpacity?:number;
+  sourceText?:import("@/lib/imported-pdf-text-style").ImportedPdfTextStyle;
   sourceBox?: { left: number; top: number; width: number; height: number };
   editRevision?: number;
   inkPaths?: Array<Array<{ x: number; y: number }>>;

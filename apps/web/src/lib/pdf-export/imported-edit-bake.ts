@@ -1,3 +1,7 @@
+import {editFreeTextPaint} from "./imported-text-paint";
+import {importedTextNeedsLayout} from "../imported-pdf-text-style";
+import {writeImportedTextAppearance} from "./imported-text-appearance";
+import type {SurveyTextFonts} from "./survey/textLayout";
 import {importedOriginalStyle} from "./imported-original-style";
 import {importedEditAppearance} from "./imported-edit-appearance";
 import {
@@ -8,6 +12,7 @@ import {
   PDFRawStream,
   PDFRef,
   PDFString,
+  PDFHexString,
   PDFObjectCopier,
 } from "pdf-lib";
 import type { PDFDocument } from "pdf-lib";
@@ -68,6 +73,7 @@ export function applyImportedPdfAnnotationEdits(
   pdfDoc: PDFDocument,
   edits: readonly ConfirmedImportedPdfAnnotationEdit[],
   copySources:ReadonlyMap<string,PDFDocument>=new Map(),
+  textFonts?:SurveyTextFonts,
 ): { removed: number; updated: number } {
   let removed = 0;
   let updated = 0;
@@ -147,16 +153,38 @@ export function applyImportedPdfAnnotationEdits(
         "A transformed imported PDF annotation has no supported normal appearance.",
       );
     }
-    if(edit.style||edit.rotationDeg){
-      const styled=importedEditAppearance(pdfDoc,normalAppearance,edit.style??{},subtype.decodeText(),edit.rotationDeg,importedOriginalStyle(annotation));
-      annotation.set(PDFName.of("AP"),pdfDoc.context.obj({N:pdfDoc.context.register(styled)}));
-    }
     const media = displayedPageBox(page.getMediaBox(), page.getCropBox());
     const rotation = normalizePageRotation(page.getRotation()?.angle ?? 0);
     const rect = pctRectToPdfRect(edit.box, media, rotation);
+    if(importedTextNeedsLayout(edit.style?.text)&&subtype.decodeText()==='FreeText'){
+      writeImportedTextAppearance(pdfDoc,page,annotation,edit.style!,rect.x2-rect.x1,rect.y2-rect.y1,textFonts);
+      if (edit.rotationDeg) {
+        const generated = annotation.lookup(PDFName.of('AP')) as PDFDict;
+        const normal = generated.lookup(PDFName.of('N'));
+        if (!isValidNormalFormAppearance(normal)) throw new PdfExportError('The edited text has no supported normal appearance.');
+        const rotated = importedEditAppearance(pdfDoc, normal, {}, 'FreeText', edit.rotationDeg);
+        annotation.set(PDFName.of('AP'), pdfDoc.context.obj({N: pdfDoc.context.register(rotated)}));
+      }
+    }
+    if((edit.style||edit.rotationDeg)&&!importedTextNeedsLayout(edit.style?.text)){
+      const styled=importedEditAppearance(pdfDoc,normalAppearance,edit.style??{},subtype.decodeText(),edit.rotationDeg,importedOriginalStyle(annotation));
+      annotation.set(PDFName.of("AP"),pdfDoc.context.obj({N:pdfDoc.context.register(styled)}));
+    }
     const radians=edit.rotationDeg*Math.PI/180,w=rect.x2-rect.x1,h=rect.y2-rect.y1,cx=(rect.x1+rect.x2)/2,cy=(rect.y1+rect.y2)/2,ew=Math.abs(Math.cos(radians))*w+Math.abs(Math.sin(radians))*h,eh=Math.abs(Math.sin(radians))*w+Math.abs(Math.cos(radians))*h;
     annotation.set(PDFName.of("Rect"),pdfDoc.context.obj([cx-ew/2,cy-eh/2,cx+ew/2,cy+eh/2]));
     if(edit.style?.color){const raw=edit.style.color.slice(1),hex=raw.length<=4?raw.slice(0,3).split("").map(c=>c+c).join(""):raw.slice(0,6);annotation.set(PDFName.of("C"),pdfDoc.context.obj([0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255)));}
+    if(subtype.decodeText()==='FreeText'){
+      if(edit.style?.text?.color&&!importedTextNeedsLayout(edit.style.text)){
+        const color=edit.style.text.color;
+        const da=annotation.lookup(PDFName.of('DA')),source=da instanceof PDFString||da instanceof PDFHexString?da.decodeText():'';
+        annotation.set(PDFName.of('DA'),PDFString.of(editFreeTextPaint(`BT ${source} ET`,{text:{color}}).replace(/^BT\s*/," ").replace(/\s*ET$/,"").trim()));
+        const ds=annotation.lookup(PDFName.of('DS'));if(ds instanceof PDFString||ds instanceof PDFHexString)annotation.set(PDFName.of('DS'),PDFString.of(ds.decodeText().replace(/color:\s*#[0-9a-f]{6}/gi,`color:${color}`)));
+      }
+      if(edit.style?.fillColor!==undefined){const raw=edit.style.fillColor.slice(1),hex=raw.length<=4?raw.slice(0,3).split('').map(c=>c+c).join(''):raw.slice(0,6);if(edit.style.fillColor==='none')annotation.delete(PDFName.of('IC'));else annotation.set(PDFName.of('IC'),pdfDoc.context.obj([0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255)));}
+      if(edit.style?.opacity!==undefined)annotation.set(PDFName.of('CA'),PDFNumber.of(edit.style.opacity));
+    }
+    if(edit.style?.lineStyle==='cloud')annotation.set(PDFName.of('BE'),pdfDoc.context.obj({S:'C',I:edit.style.cloudIntensity??2}));
+    else if(edit.style?.lineStyle)annotation.delete(PDFName.of('BE'));
     if(edit.style?.widthPx!==undefined)annotation.set(PDFName.of("BS"),pdfDoc.context.obj({W:edit.style.widthPx*.75,S:edit.style.lineStyle==="dashed"||edit.style.lineStyle==="dotted"?"D":"S"}));
     annotation.delete(PDFName.of("RD"));
     const sourceFlags = annotation.lookup(PDFName.of("F"));

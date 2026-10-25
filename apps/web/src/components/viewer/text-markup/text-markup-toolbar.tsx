@@ -1,4 +1,6 @@
 'use client';
+import {useSelectedMarkHosts} from '../selection/selected-mark-host';
+import {selectedTextMarkupTarget} from './selected-text-markup-target';
 import {useState,useRef,useContext} from 'react';
 import {createPortal} from 'react-dom';
 import {TextMarkupActionRowContext} from '../survey/toolbar-chrome';
@@ -20,17 +22,20 @@ function BlendSample({solid,size=14}:{solid:boolean;size?:number}){return <svg w
 type TextMarkupToolbarProps={walkthroughId:string;activeTool:string;readOnly?:boolean};
 export function TextMarkupToolbar(props:TextMarkupToolbarProps){
  const active=useViewerActiveState(),state=useTextMarkupState(props.walkthroughId);
- const visible=active.isActive&&active.walkthroughId===props.walkthroughId&&['pan','text-select'].includes(props.activeTool)&&(props.activeTool!=='pan'||!!state.selection);
+ const hosts=useSelectedMarkHosts(props.walkthroughId),target=['select','pan'].includes(props.activeTool)?selectedTextMarkupTarget(hosts):null;
+ const visible=active.isActive&&active.walkthroughId===props.walkthroughId&&(Boolean(target)||['pan','text-select'].includes(props.activeTool)&&(props.activeTool!=='pan'||!!state.selection));
  return visible?<ActiveTextMarkupToolbar key={state.selection?'selection':'empty'} {...props}/>:null;
 }
-function ActiveTextMarkupToolbar({walkthroughId,readOnly=false}:TextMarkupToolbarProps){
+function ActiveTextMarkupToolbar({walkthroughId,activeTool,readOnly=false}:TextMarkupToolbarProps){
  const actionRow=useContext(TextMarkupActionRowContext);
  const navigation=useTextMarkupNavigation();
  const hostRef=useRef<HTMLDivElement>(null);
  const linkRangeRef=useRef<Range|null>(null);
  const paintRangeRef=useRef<Range|null>(null);
  const [linkPosition,setLinkPosition]=useState<{left:number;top:number;width:number}|null>(null);
- const state=useTextMarkupState(walkthroughId);
+ const stored=useTextMarkupState(walkthroughId),hosts=useSelectedMarkHosts(walkthroughId),pickedTarget=['select','pan'].includes(activeTool)?selectedTextMarkupTarget(hosts):null;
+ const state={...stored,selection:pickedTarget??stored.selection};
+ readOnly=readOnly||Boolean(pickedTarget&&hosts.some(host=>host.locked||host.pending));
  const [linkOpen,setLinkOpen]=useState(false),[mode,setMode]=useState('web'),[value,setValue]=useState(''),[error,setError]=useState(''),[focused,setFocused]=useState<TextMarkupKind|null>(null),[blendOpen,setBlendOpen]=useState(false),[paintKind,setPaintKind]=useState<TextMarkupKind>('highlight');
  const records=state.records.filter(r=>selectionMatchesRecord(state.selection,r)),types=records.map(r=>r.stroke.textMarkup!.kind),link=records.find(r=>r.stroke.textMarkup?.kind==='link')?.stroke.textMarkup;
  const paintByMark={...state.paint};for(const kind of Object.keys(paintByMark) as TextMarkupKind[]){const record=records.find(r=>r.stroke.textMarkup?.kind===kind);if(record)paintByMark[kind]={color:record.stroke.color,opacity:record.stroke.opacity*100};}
@@ -74,7 +79,7 @@ function ActiveTextMarkupToolbar({walkthroughId,readOnly=false}:TextMarkupToolba
    <AnnotationDropdown preserveFocus open={blendOpen} onOpenChange={setBlendOpen} label="Blend" value={overlap} options={[{value:'layered',label:'See-through'},{value:'uniform',label:'Solid'}]} onSelect={next=>{const overlapMode=next==='uniform'?'uniform':'layered';textMarkupStore.set(walkthroughId,{overlapMode});if(types.includes(paintKind))void textMarkupStore.run(walkthroughId,{kind:paintKind,overlapMode});}} dataMarker="data-blend-menu" preview={<BlendSample solid={overlap==='uniform'}/>} renderOption={option=><><span className="annotation-dropdown__sample"><BlendSample solid={option.value==='uniform'} size={16}/></span><span>{option.label}</span></>} width="var(--chrome-field-w-blend)" contentWidth="var(--chrome-field-w-blend)"/>
   </div>}
   {actionBar&&(actionRow?createPortal(actionBar,actionRow):actionBar)}
-  <TextSelectionQuickMenu active={!state.busy} readOnly={readOnly} selection={!linkOpen&&!focused?sourceSelection:null} activeMarkupTypes={types} paintByMark={paintByMark} onAction={run} onCopy={()=>{void copyTextSelection(state.selection!.text).then(ok=>{if(!ok)textMarkupStore.set(walkthroughId,{error:'Could not copy text.'});});}}/>
+  <TextSelectionQuickMenu active={!state.busy} readOnly={readOnly} selection={!pickedTarget&&!linkOpen&&!focused?sourceSelection:null} activeMarkupTypes={types} paintByMark={paintByMark} onAction={run} onCopy={()=>{void copyTextSelection(state.selection!.text).then(ok=>{if(!ok)textMarkupStore.set(walkthroughId,{error:'Could not copy text.'});});}}/>
   {!readOnly&&focused&&<TextMarkupColorPopover getAnchor={()=>actionRow?.querySelector(`[data-text-mark-control="${focused}"] button:last-child`)??hostRef.current} getHost={()=>actionRow??hostRef.current} selectionRect={state.selection?.anchor}><CompactColorPicker escapeClosesPopover color={paintByMark[focused].color} opacity={paintByMark[focused].opacity/100} onClose={closePaint} onChange={(color,opacity,meta)=>changePaint(focused,color,opacity*100,meta?.phase==='preview')}/></TextMarkupColorPopover>}
   {types.includes('redact')&&<p className="px-2 text-xs" role="status">Redacted content is removed from the exported PDF. The source stays unchanged.</p>}
   {state.error&&<p className="px-2 text-xs text-red-500" role="alert">{state.error}</p>}

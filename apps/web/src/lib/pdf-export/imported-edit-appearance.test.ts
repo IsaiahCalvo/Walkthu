@@ -53,3 +53,43 @@ it.each([1,.6])('retains an untouched distinctive FreeText AP when a copy carrie
  applyImportedPdfAnnotationEdits(doc,[{sourceId:'copy:11111111-1111-4111-8111-111111111111',copySourceId:`${ref.objectNumber}R`,box:{leftPct:.1,topPct:.5,widthPct:.4,heightPct:.2},rotationDeg:0,hidden:false,style:{opacity,locked:false,order:1024},revision:1,updatedAt:'2026-10-25T00:00:00Z',pageIndex:0} as ConfirmedImportedPdfAnnotationEdit]);const output=await PDFDocument.load(await doc.save());const annots=output.getPage(0).node.lookup(PDFName.of('Annots')) as PDFArray;const copy=output.context.lookup(annots.get(1)) as PDFDict;const normal=(copy.lookup(PDFName.of('AP')) as PDFDict).lookup(PDFName.of('N')) as PDFRawStream;expect(Buffer.from(decodePDFRawStream(normal).decode()).toString()).toBe(content);expect((normal.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('Font'))).toBeInstanceOf(PDFDict);
 });
 it('keeps a genuinely changed opacity in the saved Square paint',async()=>{const doc=await PDFDocument.create();doc.addPage([100,100]);const ap=doc.context.flateStream('0 G 0 0 40 40 re S',{Type:'XObject',Subtype:'Form',BBox:[0,0,40,40],Resources:{}});const ref=doc.context.register(importedEditAppearance(doc,ap,{opacity:.3},'Square',0,{opacity:.6}));const output=await PDFDocument.load(await doc.save()),paint=output.context.lookup(ref) as PDFRawStream;expect(Buffer.from(decodePDFRawStream(paint).decode()).toString()).toContain('/WalkthruPaint gs');const state=((paint.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('ExtGState')) as PDFDict).lookup(PDFName.of('WalkthruPaint')) as PDFDict;expect((state.lookup(PDFName.of('CA')) as PDFNumber).asNumber()).toBe(.3);});
+
+it('changes only a FreeText border without changing glyph sizes or background paint',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([200,200]);
+ const source=doc.context.flateStream('0.9 0.8 0.7 rg 0 0 80 40 re f 0 0 1 RG 2 w 0 0 80 40 re S BT /Original 16 Tf 0.1 0.2 0.3 rg (first) Tj /Original 12 Tf (second) Tj ET',{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Matrix:[1,0,0,1,0,0],Resources:{Font:{Original:{Type:'Font',Subtype:'Type1',BaseFont:'Helvetica-Bold'}}}});
+ const output=importedEditAppearance(doc,source,{color:'#ff0000',widthPx:8},'FreeText',0);
+ const content=Buffer.from(decodePDFRawStream(output).decode()).toString();
+ expect(content).toContain('/Original 16 Tf');expect(content).toContain('/Original 12 Tf');
+ expect(content).toContain('0.9 0.8 0.7 rg');expect(content).toContain('0.1 0.2 0.3 rg');expect(content).toContain('1 0 0 RG');expect(content).toContain('6 w');
+ expect(Buffer.from(decodePDFRawStream(source).decode()).toString()).toContain('0 0 1 RG');
+});
+it.each([1,.6])('overrides inner FreeText alpha from %s without mutating the source resource',async opacity=>{
+ const doc=await PDFDocument.create();doc.addPage([200,200]);const state=doc.context.obj({Type:'ExtGState',CA:opacity,ca:opacity});
+ const source=doc.context.flateStream('/Original gs BT /F 16 Tf (text) Tj ET',{Type:'XObject',Subtype:'Form',BBox:[10,20,90,60],Matrix:[1,0,0,1,0,0],Resources:{Font:{F:{Type:'Font',Subtype:'Type1',BaseFont:'Helvetica'}},ExtGState:{Original:state}}});
+ const output=importedEditAppearance(doc,source,{opacity:.3},'FreeText',0,{opacity});
+ const states=((output.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('ExtGState')) as PDFDict);
+ expect(((states.lookup(PDFName.of('Original')) as PDFDict).lookup(PDFName.of('ca')) as PDFNumber).asNumber()).toBe(.3);
+ expect((state.lookup(PDFName.of('ca')) as PDFNumber).asNumber()).toBe(opacity);
+ expect((output.dict.lookup(PDFName.of('BBox')) as PDFArray).asArray().map(n=>(n as PDFNumber).asNumber())).toEqual([10,20,90,60]);
+});
+it('edits only FreeText paint operators, preserving literal text, fonts and independent fill',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([200,200]);const body='0.9 0.8 0.7 rg 0 0 80 40 re f 0 0 1 RG 2 w 0 0 80 40 re S BT /Original 16 Tf 0.1 0.2 0.3 rg (literal 0 0 1 rg and nested \\(word\\)) Tj ET';
+ const source=doc.context.flateStream(body,{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Resources:{}});
+ const text=importedEditAppearance(doc,source,{text:{color:'#ff0000'}},'FreeText',0);const content=Buffer.from(decodePDFRawStream(text).decode()).toString();expect(content).toContain('0.9 0.8 0.7 rg');expect(content).toContain('BT 1 0 0 rg /Original 16 Tf 1 0 0 rg');expect(content).toContain('(literal 0 0 1 rg and nested \\(word\\))');
+ const clear=importedEditAppearance(doc,source,{fillColor:'none'},'FreeText',0);expect(Buffer.from(decodePDFRawStream(clear).decode()).toString()).toContain('0 0 80 40 re n');
+ const cloud=importedEditAppearance(doc,source,{lineStyle:'cloud',widthPx:4},'FreeText',0,{color:'#0000ff',fillColor:'#ffffcc',opacity:1});const cloudText=Buffer.from(decodePDFRawStream(cloud).decode()).toString();expect(cloudText).toContain('/Original 16 Tf');expect(cloudText).toContain('/WalkthruBorder gs');expect(cloudText).toMatch(/\bc\b/);
+});
+it('writes a uniform intentional FreeText edit using the copied source text layout and font variants',async()=>{
+ const doc=await PDFDocument.create(),page=doc.addPage([300,300]);const ap=doc.context.register(doc.context.flateStream('BT /Original 16 Tf (old) Tj ET',{Type:'XObject',Subtype:'Form',BBox:[0,0,160,80],Resources:{Font:{Original:{Type:'Font',Subtype:'Type1',BaseFont:'Courier'}}}}));
+ const ref=doc.context.register(doc.context.obj({Type:'Annot',Subtype:'FreeText',Rect:[20,20,180,100],DA:PDFString.of('/Original 16 Tf 0 0 1 rg'),Contents:PDFString.of('old'),C:[1,0,0],IC:[1,1,.8],AP:{N:ap}}));page.node.set(PDFName.of('Annots'),doc.context.obj([ref]));
+ applyImportedPdfAnnotationEdits(doc,[{sourceId:`${ref.objectNumber}R`,box:{leftPct:.1,topPct:.1,widthPct:.6,heightPct:.3},rotationDeg:0,hidden:false,style:{text:{value:'New text\nSecond line',fontSizePx:24,fontFamily:'Times New Roman',bold:true,italic:true,underline:true,strike:true,textAlign:'right',verticalAlign:'bottom',color:'#123456'},widthPx:8,fillColor:'#abcdef'},revision:1,updatedAt:'2026-10-25T00:00:00Z',pageIndex:0} as ConfirmedImportedPdfAnnotationEdit]);
+ const reopened=await PDFDocument.load(await doc.save()),annotation=reopened.context.lookup(ref) as PDFDict,normal=(annotation.lookup(PDFName.of('AP')) as PDFDict).lookup(PDFName.of('N')) as PDFRawStream,content=Buffer.from(decodePDFRawStream(normal).decode()).toString();
+ expect((annotation.lookup(PDFName.of('Contents')) as PDFHexString).decodeText()).toBe('New text\nSecond line');expect(content).toContain('18 Tf');expect(content).toContain('6 w');expect(content).not.toContain('(old)');
+ const fonts=(normal.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('Font')) as PDFDict;expect(fonts.keys().map(key=>(fonts.lookup(key) as PDFDict).lookup(PDFName.of('BaseFont'))?.toString())).toContain('/Times-BoldItalic');
+});
+import {PDFString,PDFHexString} from 'pdf-lib';
+it.each(['FreeText','Square','Circle'])('changes %s cloud bumps with the copied source helper',async subtype=>{
+ const doc=await PDFDocument.create();doc.addPage([200,200]);const source=doc.context.flateStream('0 0 80 40 re S BT /Original 16 Tf (original) Tj ET',{Type:'XObject',Subtype:'Form',BBox:[0,0,400,200],Resources:{Font:{Original:{Type:'Font',Subtype:'Type1',BaseFont:'Helvetica-Bold'}}}});
+ const read=(bump:number)=>Buffer.from(decodePDFRawStream(importedEditAppearance(doc,source,{lineStyle:'cloud',...{cloudIntensity:bump}},subtype,0)).decode()).toString();
+ expect(read(8)).not.toBe(read(2));if(subtype==='FreeText')expect(read(8)).toContain('/Original 16 Tf (original) Tj');
+});

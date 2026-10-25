@@ -1,3 +1,5 @@
+import {importedTextNeedsLayout} from "../imported-pdf-text-style";
+import {importedOriginalStyle} from "./imported-original-style";
 import {flattenUniformTextHighlights,isUniformTextHighlight} from "./uniform-text-highlights";
 import {applyTextRedactions} from "./apply-text-redactions";
 import {TEXT_MARKUP_SUBTYPE} from "./text-markup-appearance";
@@ -221,7 +223,7 @@ export async function bakeAnnotationsIntoPdf(
   }
   const totalPoints = allAnnotations.reduce((sum, annotation) => sum + pointCount(annotation), 0);
   if (
-    allAnnotations.length * PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION + (textAnnotations.length ? 48 : 0) >
+    (allAnnotations.length + importedEdits.filter(edit=>importedTextNeedsLayout(edit.style?.text)).length) * PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION + (textAnnotations.length || importedEdits.some(edit=>importedTextNeedsLayout(edit.style?.text)) ? 48 : 0) >
     PDF_EXPORT_LIMITS.maxGeneratedObjects
   ) {
     throw new PdfExportError("The export would create too many PDF objects.");
@@ -259,16 +261,26 @@ export async function bakeAnnotationsIntoPdf(
     updated: 0,
     bySubtype: {},
   };
+  const importedTexts=importedEdits.filter(edit=>importedTextNeedsLayout(edit.style?.text)).map(edit=>{
+    const source=edit.copyOrigin&&edit.copyOrigin.assetId!==edit.assetId?copySources.get(edit.copyOrigin.assetId):pdfDoc;
+    const id=edit.copySourceId??pageLayout.annotationRefs.get(`${edit.pageIndex}:${edit.sourceId}`)??edit.sourceId;
+    const match=/^(\d+)R(\d*)$/.exec(id),dict=match&&source?.context.lookup(PDFRef.of(Number(match[1]),Number(match[2]||0)));
+    const text={...(dict instanceof PDFDict?importedOriginalStyle(dict).text:{}),...edit.style?.text};
+    return {text:text.value??'',fontSize:text.fontSizePx??16};
+  });
+  const fontTexts=[...textAnnotations.map(annotation=>({text:annotation.value,fontSize:annotation.fontSizePx})),...importedTexts];
+  const textFonts=fontTexts.length?await embedFlattenFonts(pdfDoc,fontTexts):undefined;
   const importedAudit = applyImportedPdfAnnotationEdits(
     pdfDoc,
     importedEdits.filter(edit=>!hiddenPages.has(edit.pageIndex)&&(edit.pageIndex<=1_000_000||virtualPages.has(edit.pageIndex))).map(edit=>({...edit,pageIndex:pageLayout.indices.get(edit.pageIndex)??edit.pageIndex,sourceId:pageLayout.annotationRefs.get(`${edit.pageIndex}:${edit.sourceId}`)??edit.sourceId})),
     copySources,
+    textFonts,
   );
   audit.removed += importedAudit.removed;
   audit.updated += importedAudit.updated;
   // Preserve ordinary source-native annotations. Only a saved annotation's
   // exact deterministic /NM is replaced immediately before its rewrite.
-  const textFonts = textAnnotations.length ? await embedFlattenFonts(pdfDoc, textAnnotations.map(annotation => ({ text: annotation.value, fontSize: annotation.fontSizePx }))) : undefined;
+
   throwIfPdfExportAborted(options.signal);
   for (const [pageKey, annotations] of Object.entries(retainedAnnotations)) {
     const pageIndex = Number(pageKey) - 1;

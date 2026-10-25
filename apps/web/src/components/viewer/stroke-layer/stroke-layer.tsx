@@ -1034,7 +1034,13 @@ export function PageStrokeOverlay({
       if(hosts.reduce((sum,host)=>sum+host.boxes.length,0)>1&&selectedAnnotationIds.has(annotation.id)){
         beginSelectedMarkTransform(hosts,event,mode,handle);return;
       }
-      if (annotation.stroke.locked) { onSelectAnnotation(annotation.id); return; }
+      if (annotation.stroke.locked || annotation.stroke.textMarkup) {
+        event.preventDefault(); event.stopPropagation();
+        // Keep a fixed-mark drag owned by its hit target through pointerup.
+        // Otherwise its trailing click reaches the page and clears the pick.
+        try { event.currentTarget.setPointerCapture(event.pointerId); } catch {}
+        onSelectAnnotation(annotation.id); return;
+      }
       const point = eventToPercent(event as ReactPointerEvent<SVGSVGElement>);
       const bbox = selectionBBox(
         calloutBoxStroke(annotation.stroke),
@@ -1051,7 +1057,7 @@ export function PageStrokeOverlay({
         // Capture can fail when browser dispatch already ended.
       }
       if(mode === "move" && selectedAnnotationIds.has(annotation.id)) {
-        const selected=annotations.filter(mark=>selectedAnnotationIds.has(mark.id)&&!mark.stroke.locked&&!mark.stroke.pageScale&&!mark.id.startsWith("optimistic-"));
+        const selected=annotations.filter(mark=>selectedAnnotationIds.has(mark.id)&&!mark.stroke.locked&&!mark.stroke.textMarkup&&!mark.stroke.pageScale&&!mark.id.startsWith("optimistic-"));
         if(selected.length>1){
           const boxes=selected.map(mark=>selectionBBox(calloutBoxStroke(mark.stroke),pageRect.w,pageRect.h)).filter((box):box is NonNullable<typeof box>=>Boolean(box));
           groupDragRef.current={pointerId:event.pointerId,start:point,annotations:selected,boxes,
@@ -1586,7 +1592,7 @@ export function PageStrokeOverlay({
     const sx=pageRectOnScreen.width/pageRect.w,sy=pageRectOnScreen.height/pageRect.h;
     const key=`${walkthroughId}:${pageKey}:native`;
     const command=(key:string)=>document.body.dispatchEvent(new KeyboardEvent("keydown",{key,ctrlKey:key==="d",bubbles:true,cancelable:true}));
-    return {key,pageKey,walkthroughId,kind:"native",data:{native:selectedRows,orderBounds:{min:Math.min(0,...annotations.map((a,i)=>a.stroke.order??i*1024)),max:Math.max(0,...annotations.map((a,i)=>a.stroke.order??i*1024))},width:pageRect.w,height:pageRect.h,screenRect:{left:pageRectOnScreen.left,top:pageRectOnScreen.top,width:pageRectOnScreen.width,height:pageRectOnScreen.height}},previewTransform:transform=>{if(!transform){groupPreviewRef.current=null;setGroupPreview(null);return;}const preview=new Map<string,AnnotationStroke>();selectedRows.forEach(annotation=>{const stroke=transformStroke(annotation.stroke,transform,pageRect.w,pageRect.h);if(stroke)preview.set(annotation.id,stroke);});groupPreviewRef.current=preview;setGroupPreview(preview);},boxes:nativeBoxes.map(b=>({left:pageRectOnScreen.left+b.left*sx,top:pageRectOnScreen.top+b.top*sy,width:b.width*sx,height:b.height*sy})),locked:selectedRows.some(a=>Boolean(a.stroke.locked)),pending:!canMutate,gesture:Boolean(transformSession||groupPreview||textDraft),clear:onClearSelection,remove:()=>command("Delete"),duplicate:()=>command("d"),paint:patch=>dispatchWalkthroughEvent("walkthrough.stroke.style.requested",{walkthroughId,patch}),more:point=>{
+    return {key,pageKey,walkthroughId,kind:"native",data:{native:selectedRows,orderBounds:{min:Math.min(0,...annotations.map((a,i)=>a.stroke.order??i*1024)),max:Math.max(0,...annotations.map((a,i)=>a.stroke.order??i*1024))},width:pageRect.w,height:pageRect.h,screenRect:{left:pageRectOnScreen.left,top:pageRectOnScreen.top,width:pageRectOnScreen.width,height:pageRectOnScreen.height}},previewTransform:transform=>{if(!transform){groupPreviewRef.current=null;setGroupPreview(null);return;}const preview=new Map<string,AnnotationStroke>();selectedRows.forEach(annotation=>{if(annotation.stroke.textMarkup){preview.set(annotation.id,annotation.stroke);return;}const stroke=transformStroke(annotation.stroke,transform,pageRect.w,pageRect.h);if(stroke)preview.set(annotation.id,stroke);});groupPreviewRef.current=preview;setGroupPreview(preview);},boxes:nativeBoxes.map(b=>({left:pageRectOnScreen.left+b.left*sx,top:pageRectOnScreen.top+b.top*sy,width:b.width*sx,height:b.height*sy})),locked:selectedRows.some(a=>Boolean(a.stroke.locked)),pending:!canMutate,gesture:Boolean(transformSession||groupPreview||textDraft),clear:onClearSelection,remove:()=>command("Delete"),duplicate:()=>command("d"),paint:patch=>dispatchWalkthroughEvent("walkthrough.stroke.style.requested",{walkthroughId,patch}),more:point=>{
       const target=svgRef.current?.parentElement?.querySelector(`[data-stroke-hit-segment^="${CSS.escape(selectedRows[0]!.id)}:"]`);
       target?.dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true,button:2,clientX:point.x,clientY:point.y}));
     }};
@@ -1762,7 +1768,7 @@ shouldPaintAnnotations
             onCommit={commitTextDraft} onCancel={() => { textCommitRef.current = textDraft; setTextDraft(null); }} />
         ) : null}
       </svg>
-      {isSelectTool&&unionBox?<svg viewBox={`0 0 ${pageRect.w} ${pageRect.h}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible",pointerEvents:"none",zIndex:62}} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerCancel}><g data-stroke-selection={selectedAnnotation?.id} data-selected-mark-union><SVGSelectionOverlay padding={0} hostHandleAttributes={handle=>({"data-selection-handle":handle==="mtr"?"rotate":handle})} bbox={unionBox} inverseScale={selectionFrame?.rect.width?pageRect.w/selectionFrame.rect.width:visualScreenToLocalScale} locked={pageHosts.some(host=>host.locked)} moveOnly={!canMutate} onHandleDrag={(event:ReactPointerEvent<SVGElement>,handle:string)=>{if(pageHosts.reduce((sum,host)=>sum+host.boxes.length,0)>1||pageHosts.some(host=>host.kind==="imported"))beginSelectedMarkTransform(pageHosts,event,handle==="mtr"?"rotate":"resize",handle);else if(selectedAnnotation)beginTransform(event,selectedAnnotation,handle==="mtr"?"rotate":"resize",handle==="mtr"?undefined:handle as ResizeHandle);}} /></g></svg>:null}
+      {isSelectTool&&unionBox?<svg viewBox={`0 0 ${pageRect.w} ${pageRect.h}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible",pointerEvents:"none",zIndex:62}} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerCancel}><g data-stroke-selection={selectedAnnotation?.id} data-selected-mark-union><SVGSelectionOverlay padding={0} hostHandleAttributes={handle=>({"data-selection-handle":handle==="mtr"?"rotate":handle})} bbox={unionBox} inverseScale={selectionFrame?.rect.width?pageRect.w/selectionFrame.rect.width:visualScreenToLocalScale} locked={pageHosts.some(host=>host.locked||host.data?.native?.some(annotation=>annotation.stroke.textMarkup))} moveOnly={!canMutate} onHandleDrag={(event:ReactPointerEvent<SVGElement>,handle:string)=>{if(pageHosts.reduce((sum,host)=>sum+host.boxes.length,0)>1||pageHosts.some(host=>host.kind==="imported"))beginSelectedMarkTransform(pageHosts,event,handle==="mtr"?"rotate":"resize",handle);else if(selectedAnnotation)beginTransform(event,selectedAnnotation,handle==="mtr"?"rotate":"resize",handle==="mtr"?undefined:handle as ResizeHandle);}} /></g></svg>:null}
       {shapeDrafts.dialog}
       {shapeDrafts.error?<div role="alert" className="absolute left-4 top-4 z-[100] bg-white p-2 text-red-700">{shapeDrafts.error}</div>:null}
 

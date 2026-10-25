@@ -1,3 +1,6 @@
+import {importedTextModel} from "./imported-text-model";
+import {IMPORTED_TEXT_MAX_LENGTH,importedTextNeedsLayout} from "@/lib/imported-pdf-text-style";
+import {importedTextPatch,type SelectedTextPatch} from "./imported-text-model";
 import { copyOriginFor, translatePastedStroke } from "./selected-mark-clipboard";
 import { pageMarkRecords, plannedSelectedRanks } from "./page-mark-stack";
 import { recordNativeMarkRevision } from "./native-mark-revisions";
@@ -14,7 +17,7 @@ import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { transformStroke, type StrokeTransform } from "./stroke-selection-model";
 import { selectedMarkBusy, selectedMarkHosts, setSelectedMarkBusy, selectionCapabilities, type SelectedMarkHost } from "./selected-mark-host";
 import { pageAnnotationGate } from "../page-history-bridge";
-export type SelectedMarkCommand = {
+export type SelectedMarkCommand = {type:"text";patch:SelectedTextPatch} | {
     type: "delete";
 } | {
     type: "duplicate";
@@ -44,6 +47,7 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
     const walkthroughId = hosts[0]?.walkthroughId;
     if (!walkthroughId || hosts.some(host => host.walkthroughId !== walkthroughId) || selectedMarkBusy(walkthroughId) || hosts.some(host => host.pending) || (!selectionCapabilities(hosts).mutate && command.type !== "lock" && command.type !== "duplicate"))
         return { ok: false, reason: "Selection unavailable." };
+    if(command.type==='transform'&&hosts.every(host=>!host.data?.imported?.annotations.length&&host.data?.native?.every(annotation=>annotation.stroke.textMarkup)))return {ok:false,reason:'Text markup stays anchored to the PDF text.'};
     if (hosts.some(host => host.registered && !selectedMarkHosts(walkthroughId).some(current => current.key === host.key && !current.pending)))
         return { ok: false, reason: "Selection is no longer active." };
     if (hosts.some(host => !host.data))
@@ -56,6 +60,8 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
     try {
         const operations: AnnotationMutationOperation[] = [], nativeBefore: AnnotationRecord[] = [], nativeCopies: AnnotationRecord[] = [], groups: SelectedImportedGroup[] = [];
         const beforeGroups: SelectedImportedGroup[] = [];
+        let textMetrics:Promise<import('@/lib/pdf-export/survey/textLayout').SurveyTextFonts>|undefined;
+        const metrics=()=>textMetrics??=(async()=>{const [{PDFDocument},{embedFlattenFonts}]=await Promise.all([import('pdf-lib'),import('@/lib/pdf-export/survey/textLayout')]);return embedFlattenFonts(await PDFDocument.create(),hosts.flatMap(host=>(host.data?.imported?.annotations??[]).filter(a=>a.subtype.toLowerCase()==='freetext').map(a=>({text:command.type==='text'?command.patch.value??importedTextModel(a).value??'':a.contents,fontSize:command.type==='text'?command.patch.fontSizePx??importedTextModel(a).fontSizePx:16}))));})();
         const ranks = command.type === "arrange" ? plannedSelectedRanks(pageMarkRecords(walkthroughId, hosts[0]!.pageKey), new Set(hosts.flatMap(host => [...(host.data?.native ?? []).map(mark => `native:${mark.id}`), ...(host.data?.imported?.annotations ?? []).map(mark => `imported:${mark.id}`)])), ({ bringToFront: "front", sendToBack: "back", bringForward: "forward", sendBackward: "backward" } as const)[command.direction ?? "bringToFront"]) : null;
         const pageStack = pageMarkRecords(walkthroughId, hosts[0]!.pageKey);
         if (ranks) {
@@ -79,6 +85,7 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
                 hostTransform = t.kind === "move" ? { ...t, dx: t.dx * sx, dy: t.dy * sy } : t.kind === "resize" ? { ...t, anchorX: (t.anchorX - rect.left) * sx, anchorY: (t.anchorY - rect.top) * sy } : { ...t, cx: (t.cx - rect.left) * sx, cy: (t.cy - rect.top) * sy };
             }
             for (const annotation of data.native ?? []) {
+                if(command.type==='transform'&&annotation.stroke.textMarkup)continue;
                 const normalized = normalizeAnnotationStroke(annotation.stroke);
                 if (!normalized.ok)
                     return { ok: false, reason: "Invalid annotation stroke." };
@@ -93,9 +100,10 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
                     nativeCopies.push({ ...annotation, id, stroke: { ...next, geometry: next.geometry!, ...(stroke.textMarkup ? { textMarkup: translatePastedStroke(stroke, data.width, data.height, data.width, data.height, command.offset?.dx ?? 16, command.offset?.dy ?? 16).textMarkup } : {}), stackOrder: command.offset ? next.stackOrder : copyRank(`native:${annotation.id}`), locked: false } });
                 }
                 else {
+                    if(command.type==='text'&&stroke.text){const patch=command.patch;stroke={...stroke,...(patch.color===undefined?{}:{color:patch.color}),...(patch.opacity===undefined?{}:{opacity:patch.opacity}),...(patch.lineStyle===undefined?{}:{lineStyle:patch.lineStyle}),text:{...stroke.text,...(patch.fontSizePx===undefined?{}:{fontSizePx:patch.fontSizePx}),...(patch.value===undefined?{}:{value:patch.value}),...(patch.format?{format:{...stroke.text.format,...patch.format}}:{})}};}
                     if (command.type === "paint") {
-                        const { fillColor, fillOpacity, ...patch } = command.patch;
-                        stroke = { ...stroke, ...patch, ...(stroke.shape ? { shape: { ...stroke.shape, ...(fillColor === undefined ? {} : { fillColor }), ...(fillOpacity === undefined ? {} : { fillOpacity }) } } : {}), ...(stroke.text && command.patch.widthPx ? { widthPx: stroke.widthPx, text: { ...stroke.text, fontSizePx: Math.max(6, command.patch.widthPx) } } : {}) };
+                        const { cloudIntensity, fillColor, fillOpacity, text: importedText, borderOpacity, ...patch } = command.patch;void importedText;void borderOpacity;
+                        stroke = { ...stroke, ...patch, ...(stroke.shape ? { shape: { ...stroke.shape, ...(cloudIntensity === undefined ? {} : {cloudIntensity}), ...(fillColor === undefined ? {} : { fillColor }), ...(fillOpacity === undefined ? {} : { fillOpacity }) } } : {}), ...(stroke.text && command.patch.widthPx ? { widthPx: stroke.widthPx, text: { ...stroke.text, fontSizePx: Math.max(6, command.patch.widthPx) } } : {}) };
                     }
                     if (command.type === "lock")
                         stroke = { ...stroke, locked: command.locked };
@@ -116,10 +124,19 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
                 continue;
             const { scope, width, height } = imported;
             const before = imported.annotations.map(annotation => importedPdfAnnotationProposal(annotation, width, height));
-            const edits = imported.annotations.map(annotation => {
+            const edits = await Promise.all(imported.annotations.map(async annotation => {
                 let after = { ...annotation };
                 if (command.type === "delete")
                     after.hidden = true;
+                if(command.type==='text'&&annotation.subtype.toLowerCase()==='freetext'){
+                    after.style=importedTextPatch(annotation,command.patch);
+                    const withoutColor=(text:typeof after.style.text)=>{const {color,...rest}=text??{};void color;return rest;};
+                    if(importedTextNeedsLayout(after.style.text)&&JSON.stringify(withoutColor(after.style.text))!==JSON.stringify(withoutColor(annotation.style?.text))){
+                      if(Array.from(importedTextModel(after).value??'').length>IMPORTED_TEXT_MAX_LENGTH)throw new Error(`Use at most ${IMPORTED_TEXT_MAX_LENGTH} characters.`);
+                      const {importedTextReflowHeight}=await import('@/lib/pdf-export/imported-text-appearance');
+                      after.height=Math.min(height-after.top,importedTextReflowHeight(importedTextModel(after),after.width,await metrics()));
+                    }
+                }
                 if (command.type === "paint")
                     after.style = { ...(annotation.metadata.fillColor ? { fillColor: annotation.metadata.fillColor } : {}), ...after.style, ...command.patch };
                 if (command.type === "lock")
@@ -140,7 +157,7 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
                     }
                 }
                 return importedPdfAnnotationProposal(after, width, height);
-            });
+            }));
             groups.push({ floorId: scope.floorId, assetId: scope.assetId, sourceAssetId: scope.sourceAssetId, pageIndex: scope.pageIndex, edits });
             beforeGroups.push({ ...groups.at(-1)!, edits: command.type === "duplicate" ? edits.map(edit => ({ ...edit, hidden: true })) : before });
         }

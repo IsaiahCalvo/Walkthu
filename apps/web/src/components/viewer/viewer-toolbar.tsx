@@ -312,10 +312,10 @@ export function ViewerToolbar({
 
   const subRow = hasSubRow ? (
     <>
-      {(activeTool==="text-select" || (activeTool==="pan"&&textMarkup.selection)) && activeViewer.walkthroughId ? <TextMarkupToolbar walkthroughId={activeViewer.walkthroughId} activeTool={activeTool} readOnly={isReadonly}/>:null}
+      {(selectedStrokeStyle?.tool==="text-markup" || activeTool==="text-select" || (activeTool==="pan"&&textMarkup.selection)) && activeViewer.walkthroughId ? <TextMarkupToolbar walkthroughId={activeViewer.walkthroughId} activeTool={activeTool} readOnly={isReadonly}/>:null}
       {coarse && activeTool === "select" ? <LassoTouchControls/> : null}
       {activeGroup === "node" ? <div className="mx-auto shrink-0">{nodeDock}</div> : null}
-      {(isSelectFamilyTool(activeTool) || activeTool === "pan") && selectedStrokeStyle ? <StrokeStyleFlyout activeTool={activeTool}
+      {(isSelectFamilyTool(activeTool) || activeTool === "pan") && selectedStrokeStyle && selectedStrokeStyle.tool!=="text-markup" ? <StrokeStyleFlyout activeTool={activeTool}
         activeWalkthroughId={activeViewer.walkthroughId} ownsActiveViewer={activeViewer.isActive} selectedStyle={selectedStrokeStyle} /> : null}
       {isMeasureTool(activeTool)?<MeasureToolDock activeTool={activeTool}/>:null}
       {activeTool === "pen" || activeTool === "highlighter" || activeTool === "eraser" || activeTool === "text" || activeTool === "callout" || isShapeTool(activeTool)
@@ -521,13 +521,13 @@ function StrokeStyleFlyout({ activeWalkthroughId, ownsActiveViewer, selectedStyl
   selectedStyle: WalkthroughStrokeSelectionStyle | null;
 }) {
   if (!selectedStyle) return null;
-  const selectedTool=selectedStyle.toolbarGroup==="selection"?"pen":selectedStyle.tool??selectedStyle.kind;
+  const selectedTool=selectedStyle.toolbarGroup==="selection"?"pen":selectedStyle.tool==="text-markup"?"pen":selectedStyle.tool??selectedStyle.kind;
   const drawingTool=isMeasureTool(selectedTool)?(selectedTool==="measure-area"?"shape-polygon":"shape-line"):selectedTool;
-  return <div data-testid="stroke-style-panel">
+  return <div data-testid="stroke-style-panel" data-toolbar-settings-row="true" style={{display:"contents"}}>
     <AnnotationToolDock activeTool={drawingTool} placement="command-bar"
       styleOverride={{ ...selectedStyle, opacity: selectedStyle.opacity ?? 1 }}
       onStyleChange={(patch,meta) => {
-        if(ownsActiveViewer&&activeWalkthroughId){const hosts=selectedMarkHosts(activeWalkthroughId);if(hosts.some(host=>host.kind==="imported")){if(meta?.phase!=="preview")void runSelectedMarkCommand(hosts,{type:"paint",patch:{...(patch.color===undefined?{}:{color:patch.color}),...(patch.widthPx===undefined?{}:{widthPx:patch.widthPx}),...(patch.opacity===undefined?{}:{opacity:patch.opacity}),...(patch.lineStyle===undefined?{}:{lineStyle:patch.lineStyle}),...(patch.shapeStyle?.fillColor===undefined?{}:{fillColor:patch.shapeStyle.fillColor}),...(patch.shapeStyle?.fillOpacity===undefined?{}:{fillOpacity:patch.shapeStyle.fillOpacity})}});return;}}
+        if(ownsActiveViewer&&activeWalkthroughId){const hosts=selectedMarkHosts(activeWalkthroughId);if(hosts.some(host=>host.kind==="imported")){if(meta?.phase!=="preview")void runSelectedMarkCommand(hosts,drawingTool==="text"||drawingTool==="callout"?{type:"text",patch:{color:patch.color,opacity:patch.opacity,fontSizePx:patch.widthPx,format:patch.textFormat,lineStyle:patch.lineStyle}}:{type:"paint",patch:{...(patch.color===undefined?{}:{color:patch.color}),...(patch.widthPx===undefined?{}:{widthPx:patch.widthPx}),...(patch.opacity===undefined?{}:{opacity:patch.opacity}),...(patch.lineStyle===undefined?{}:{lineStyle:patch.lineStyle}),...(patch.shapeStyle?.cloudIntensity===undefined?{}:{cloudIntensity:patch.shapeStyle.cloudIntensity}),...(patch.shapeStyle?.fillColor===undefined?{}:{fillColor:patch.shapeStyle.fillColor}),...(patch.shapeStyle?.fillOpacity===undefined?{}:{fillOpacity:patch.shapeStyle.fillOpacity})}});return;}}
         if (ownsActiveViewer && activeWalkthroughId) dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId: activeWalkthroughId, patch, ...(meta?.phase === "preview" ? {preview:true} : {}) });
       }} />
   </div>;

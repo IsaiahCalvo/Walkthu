@@ -1,3 +1,4 @@
+import {useImportedTextAppearances,importedTextAppearanceKey} from "./use-imported-text-appearances";
 import {originalImportedStyles,withImportedCopyDefaults} from "./imported-original-style-cache";
 import {
   useCallback,
@@ -68,6 +69,7 @@ export function usePdfImportedAnnotations({
   const sourcePage=useCallback(async(origin:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin)=>(await sourceDocument(origin)).getPage(origin.sourcePageIndex+1) as Promise<PdfAnnotationPage>,[sourceDocument]);
   const copyDefaults=useCallback((annotations:PdfImportedAnnotation[])=>withImportedCopyDefaults(annotations,sourceDocument),[sourceDocument]);
   const [annotations, setAnnotationState] = useState<PdfImportedAnnotation[]>([]);
+  const editedText=useImportedTextAppearances(annotations,cacheDocument,sourceDocument,retainAnnotationAppearances);
   const annotationMutationVersionRef = useRef(0);
   const setAnnotations = useCallback<
     Dispatch<SetStateAction<PdfImportedAnnotation[]>>
@@ -193,7 +195,7 @@ export function usePdfImportedAnnotations({
 
   const publishCopyDefaults=useCallback((resolved:PdfImportedAnnotation[])=>{
     const defaults=new Map(resolved.filter(annotation=>annotation.sourceOpacity!==undefined).map(annotation=>[annotation.id,annotation]));if(!defaults.size)return;
-    setAnnotationState(current=>{let changed=false;const next=current.map(annotation=>{const original=defaults.get(annotation.id),origin=annotation.copyOrigin;if(!original||annotation.sourceOpacity!==undefined||!origin||origin.assetId!==original.copyOrigin?.assetId||origin.sourcePageIndex!==original.copyOrigin.sourcePageIndex||origin.annotation.id!==original.copyOrigin.annotation.id)return annotation;changed=true;return {...annotation,sourceOpacity:original.sourceOpacity,metadata:{...original.metadata,...annotation.metadata}};});return changed?next:current;});
+    setAnnotationState(current=>{let changed=false;const next=current.map(annotation=>{const original=defaults.get(annotation.id),origin=annotation.copyOrigin;if(!original||annotation.sourceOpacity!==undefined||!origin||origin.assetId!==original.copyOrigin?.assetId||origin.sourcePageIndex!==original.copyOrigin.sourcePageIndex||origin.annotation.id!==original.copyOrigin.annotation.id)return annotation;changed=true;return {...annotation,sourceOpacity:original.sourceOpacity,sourceText:original.sourceText,metadata:{...original.metadata,...annotation.metadata}};});return changed?next:current;});
   },[]);
 
   useEffect(()=>{
@@ -248,7 +250,7 @@ export function usePdfImportedAnnotations({
             )
             .filter((annotation): annotation is PdfImportedAnnotation =>
               Boolean(annotation),
-            ).map(annotation=>{const original=originalStyles.get(`${sourcePageIndex}:${annotation.id}`);return {...annotation,sourcePageIndex,...(original?{sourceOpacity:original.opacity,metadata:{...annotation.metadata,fillColor:original.fillColor}}:{})};});
+            ).map(annotation=>{const original=originalStyles.get(`${sourcePageIndex}:${annotation.id}`);return {...annotation,sourcePageIndex,...(original?{sourceOpacity:original.opacity,sourceText:original.text,metadata:{...annotation.metadata,fillColor:original.fillColor}}:{})};});
           const viewport = page.getViewport({ scale: viewportScale });
           const pageWidth = viewport.width ?? Number.NaN;
           const pageHeight = viewport.height ?? Number.NaN;
@@ -460,9 +462,15 @@ export function usePdfImportedAnnotations({
     ],
   );
 
+  const composedAppearances=useMemo(()=>{
+    const result=new Map<string,PdfImportedAnnotationAppearance>(annotationAppearances);
+    for(const id of editedText.errors){const appearance=result.get(id);if(appearance)result.set(id,{...appearance,previewError:true});}
+    for(const annotation of annotations){const rendered=editedText.rendered.get(annotation.id);if(rendered&&rendered.key===importedTextAppearanceKey(annotation)&&rendered.appearance.canvas.width)result.set(annotation.id,rendered.appearance);}
+    return result;
+  },[annotationAppearances,annotations,editedText.errors,editedText.rendered]);
   return {
     annotations,
-    annotationAppearances,
+    annotationAppearances:composedAppearances,
     unsupportedAppearanceIds,
     selectedAnnotationId,
     selectedAnnotationIds,

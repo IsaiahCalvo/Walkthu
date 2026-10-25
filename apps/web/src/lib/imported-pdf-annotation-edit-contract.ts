@@ -1,3 +1,4 @@
+import {validImportedPdfTextStyle,type ImportedPdfTextStyle} from "./imported-pdf-text-style";
 import {validImportedCopyOrigin,type ImportedAnnotationCopyOrigin} from "./imported-annotation-copy-origin";
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_BATCH = 64;
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX = 2_147_483_647;
@@ -20,11 +21,14 @@ export type ImportedPdfAnnotationEditBox = {
   heightPct: number;
 };
 
-export type ImportedPdfAnnotationStyle={fillColor?:string;fillOpacity?:number;color?:string;widthPx?:number;opacity?:number;lineStyle?:"solid"|"dashed"|"dotted"|"cloud";locked?:boolean;order?:number};
+export type ImportedPdfAnnotationStyle={cloudIntensity?:number;text?:ImportedPdfTextStyle;borderOpacity?:number;fillColor?:string;fillOpacity?:number;color?:string;widthPx?:number;opacity?:number;lineStyle?:"solid"|"dashed"|"dotted"|"cloud";locked?:boolean;order?:number};
 export function validImportedPdfAnnotationStyle(value:unknown):value is ImportedPdfAnnotationStyle{
  if(!value||typeof value!=="object"||Array.isArray(value))return false;
  const style=value as Record<string,unknown>;
- return Object.keys(style).every(key=>["color","fillColor","fillOpacity","widthPx","opacity","lineStyle","locked","order"].includes(key))
+ return Object.keys(style).every(key=>["cloudIntensity","text","borderOpacity","color","fillColor","fillOpacity","widthPx","opacity","lineStyle","locked","order"].includes(key))
+ &&(style.cloudIntensity===undefined||typeof style.cloudIntensity==="number"&&Number.isFinite(style.cloudIntensity)&&style.cloudIntensity>=1&&style.cloudIntensity<=20)
+ &&(style.text===undefined||validImportedPdfTextStyle(style.text))
+ &&(style.borderOpacity===undefined||typeof style.borderOpacity==="number"&&Number.isFinite(style.borderOpacity)&&style.borderOpacity>=0&&style.borderOpacity<=1)
  &&(style.color===undefined||typeof style.color==="string"&&/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(style.color))
  &&(style.fillColor===undefined||style.fillColor==="none"||typeof style.fillColor==="string"&&/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(style.fillColor))
  &&(style.fillOpacity===undefined||typeof style.fillOpacity==="number"&&Number.isFinite(style.fillOpacity)&&style.fillOpacity>=0&&style.fillOpacity<=1)

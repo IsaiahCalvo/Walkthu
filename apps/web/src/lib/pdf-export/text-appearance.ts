@@ -32,7 +32,7 @@ import {
 import { buildArrowheadRenderSpec } from "@/components/viewer/survey/utils/calloutArrowhead";
 
 const standardFontCache = new WeakMap<PDFDocument, SurveyTextFonts>();
-function standardFonts(doc: PDFDocument): SurveyTextFonts {
+export function standardFonts(doc: PDFDocument): SurveyTextFonts {
   const cached = standardFontCache.get(doc);
   if (cached) return cached;
   const variants = {

@@ -70,3 +70,14 @@ it('copies original fill and opacity into strict reload-compatible readback with
  const persisted=parsePersistedImportedPdfAnnotationEdit({...proposal,revision:1,updatedAt:'2026-10-25T00:00:00Z'});expect(persisted).not.toBeNull();const reloaded=applyImportedPdfAnnotationEdits([], [persisted!],100,100);expect(selectedMarkStyle([{...selected,data:{...selected.data!,imported:{...selected.data!.imported!,annotations:reloaded}}}])).toMatchObject({opacity:.6,shapeStyle:{fillColor:'#cce6ff'}});
 });
 it('does not convert an untouched default-opacity copy into a paint override',async()=>{await runSelectedMarkCommand([hosts()[1]!],{type:'duplicate'});expect(mocks.commit.mock.calls[0]![0].groups[0].edits[0].style).not.toHaveProperty('opacity');});
+it('persists selected imported font fields separately from border paint and restores original AP style on Undo',async()=>{
+ const selected=hosts()[1]!,mark=selected.data!.imported!.annotations[0]!;Object.assign(mark,{subtype:'FreeText',contents:'Two lines\nSecond',sourceText:{value:'Two lines\nSecond',fontSizePx:16,fontFamily:'Helvetica',color:'#102030'},width:80,height:60});
+ expect(await runSelectedMarkCommand([selected],{type:'text',patch:{fontSizePx:24,format:{fontFamily:'Times New Roman',bold:true,underline:true}}})).toEqual({ok:true});
+ const edit=mocks.commit.mock.calls[0]![0].groups[0].edits[0];expect(edit.style.text).toEqual({fontSizePx:24,fontFamily:'Times New Roman',bold:true,underline:true});expect(edit.style.widthPx).toBeUndefined();
+ expect(mocks.history.mock.calls[0]![0].undo.selectedGroups[0].edits[0].style).toBeUndefined();
+});
+it('leaves selected text markup fixed while moving another selected mark in one command',async()=>{
+ const selected=hosts(),native=selected[0]!.data!.native![0]!;native.stroke=buildTextMarkupStroke({kind:'highlight',text:'Selected',quads:[[{xPct:.1,yPct:.1},{xPct:.3,yPct:.1},{xPct:.1,yPct:.2},{xPct:.3,yPct:.2}]]});
+ expect(await runSelectedMarkCommand(selected,{type:'transform',transform:{kind:'move',dx:5,dy:6}})).toEqual({ok:true});expect(mocks.commit.mock.calls[0]![0].operations).toEqual([]);expect(mocks.commit.mock.calls[0]![0].groups[0].edits[0].box.leftPct).toBe(.35);
+});
+import {buildTextMarkupStroke} from '../text-markup/text-markup-model';

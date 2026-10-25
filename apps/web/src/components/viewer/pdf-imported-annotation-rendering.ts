@@ -78,6 +78,8 @@ export type PdfAnnotationAppearancePage = {
 };
 
 export type PdfImportedAnnotationAppearance = {
+  editKey?:string;
+  previewError?:boolean;
   canvas: HTMLCanvasElement;
   rasterScale: number;
 };

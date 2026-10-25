@@ -26,7 +26,7 @@ export function TextEditorActions({
   onCommit,
   onCancel,
 }: {
-  inputRef: RefObject<HTMLTextAreaElement | null>;
+  inputRef: RefObject<HTMLElement | null>;
   draft: TextBoxDraft;
   width: number;
   height: number;

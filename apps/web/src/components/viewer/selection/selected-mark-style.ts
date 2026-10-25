@@ -1,3 +1,4 @@
+import {importedTextModel,importedTextFormat} from "./imported-text-model";
 import type {WalkthroughStrokeSelectionStyle} from "@/lib/walkthrough-events";
 import type {SelectedMarkHost} from "./selected-mark-host";
 
@@ -12,15 +13,16 @@ export function selectedMarksUsePaintSwatch(hosts:SelectedMarkHost[]){
 }
 export function selectedMarkStyle(hosts:SelectedMarkHost[]):WalkthroughStrokeSelectionStyle|null{
  const styles:WalkthroughStrokeSelectionStyle[]=hosts.flatMap(host=>[
-  ...(host.data?.native??[]).map(annotation=>{const s=annotation.stroke;return {kind:annotation.kind,tool:s.text?.kind??(s.shape?`shape-${s.shape.kind}`:annotation.kind),color:normalizedColor(s.color),widthPx:s.text?.fontSizePx??s.widthPx,opacity:s.opacity,lineStyle:s.lineStyle??"solid",shapeStyle:s.shape,textFormat:s.text?.format} as WalkthroughStrokeSelectionStyle;}),
+  ...(host.data?.native??[]).map(annotation=>{const s=annotation.stroke;return {kind:annotation.kind,tool:s.textMarkup?"text-markup":s.text?.kind??(s.shape?`shape-${s.shape.kind}`:annotation.kind),color:normalizedColor(s.color),widthPx:s.text?.fontSizePx??s.widthPx,opacity:s.opacity,lineStyle:s.lineStyle??"solid",shapeStyle:s.shape,textFormat:s.text?.format} as WalkthroughStrokeSelectionStyle;}),
   ...(host.data?.imported?.annotations??[]).map(annotation=>{
    const subtype=annotation.subtype.toLowerCase(),shape=({square:"rect",circle:"ellipse",polygon:"polygon",line:"line",polyline:"polyline"} as const)[subtype as "square"],s=annotation.style??{};
-   return {kind:"pen",tool:shape?`shape-${shape}`:subtype==="freetext"?"text":"pen",color:normalizedColor(s.color??annotation.metadata.color??"#111827"),widthPx:s.widthPx??(annotation.metadata.borderWidth??2)*4/3,opacity:s.opacity??annotation.sourceOpacity??1,lineStyle:s.lineStyle??"solid",...(shape?{shapeStyle:{fillColor:s.fillColor??annotation.metadata.fillColor??"none",fillOpacity:s.fillOpacity??1}}:{})} as WalkthroughStrokeSelectionStyle;
+   if(subtype==='freetext'){const text=importedTextModel(annotation);return {kind:'pen',tool:'text',color:normalizedColor(text.color!),widthPx:text.fontSizePx!,opacity:s.opacity??annotation.sourceOpacity??1,lineStyle:s.lineStyle??'solid',textFormat:importedTextFormat(annotation),shapeStyle:{cloudIntensity:s.cloudIntensity??2,fillColor:s.fillColor??annotation.metadata.fillColor??'none',fillOpacity:s.fillOpacity??1}} as WalkthroughStrokeSelectionStyle;}
+   return {kind:"pen",tool:shape?`shape-${shape}`:subtype==="freetext"?"text":"pen",color:normalizedColor(s.color??annotation.metadata.color??"#111827"),widthPx:s.widthPx??(annotation.metadata.borderWidth??2)*4/3,opacity:s.opacity??annotation.sourceOpacity??1,lineStyle:s.lineStyle??"solid",...(shape?{shapeStyle:{cloudIntensity:s.cloudIntensity??2,fillColor:s.fillColor??annotation.metadata.fillColor??"none",fillOpacity:s.fillOpacity??1}}:{})} as WalkthroughStrokeSelectionStyle;
   }),
  ]);
- const first=styles[0];if(!first)return null;
+ const first=styles.find(style=>style.tool!=="text-markup")??styles[0];if(!first)return null;
  const differs=(value:(style:WalkthroughStrokeSelectionStyle)=>unknown)=>styles.some(style=>value(style)!==value(first));
- const group=(style:WalkthroughStrokeSelectionStyle)=>style.tool?.startsWith("shape-")||style.tool?.startsWith("measure-")?"shapes":style.tool==="text"||style.tool==="callout"?"text":"draw";
- const toolbarGroup=styles.every(style=>group(style)===group(first))?group(first):"selection";
+ const group=(style:WalkthroughStrokeSelectionStyle)=>style.tool==="text-markup"?"selection":style.tool?.startsWith("shape-")||style.tool?.startsWith("measure-")?"shapes":style.tool==="text"||style.tool==="callout"?"text":"draw";
+ const toolbarGroup=styles.filter(style=>style.tool!=="text-markup").every(style=>group(style)===group(first))?group(first):"selection";
  return {...first,toolbarGroup,paintSwatch:selectedMarksUsePaintSwatch(hosts),mixed:{color:differs(s=>s.color),width:differs(s=>s.widthPx),opacity:differs(s=>s.opacity),lineStyle:differs(s=>s.lineStyle),fillColor:differs(s=>s.shapeStyle?.fillColor??"none"),fillOpacity:differs(s=>s.shapeStyle?.fillOpacity??1)}};
 }

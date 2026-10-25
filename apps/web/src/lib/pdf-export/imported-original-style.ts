@@ -1,4 +1,5 @@
-import {PDFArray,PDFDict,PDFName,PDFNumber} from 'pdf-lib';
+import {parseDefaultAppearanceString,parseDefaultStyleString} from "./survey/freeTextDefaults";
+import {PDFArray,PDFDict,PDFName,PDFNumber,PDFString,PDFHexString} from 'pdf-lib';
 import type {ImportedPdfAnnotationStyle} from '../imported-pdf-annotation-edit-contract';
 
 /** Dictionary defaults shared by selection readback and the semantic PDF writer. */
@@ -11,5 +12,11 @@ export function importedOriginalStyle(annotation:PDFDict):ImportedPdfAnnotationS
   return channels?`#${channels.map(c=>Math.round(Math.max(0,Math.min(1,c))*255).toString(16).padStart(2,'0')).join('')}`:undefined;
  };
  const border=annotation.lookup(PDFName.of('BS')),width=border instanceof PDFDict?border.lookup(PDFName.of('W')):null,opacity=annotation.lookup(PDFName.of('CA'));
- return {...(color('C')?{color:color('C')}:{}),fillColor:color('IC')??'none',widthPx:width instanceof PDFNumber?width.asNumber()*4/3:8/3,opacity:opacity instanceof PDFNumber?Math.max(0,Math.min(1,opacity.asNumber())):1};
+ const string=(key:string)=>{const value=annotation.lookup(PDFName.of(key));return value instanceof PDFString||value instanceof PDFHexString?value.decodeText():'';};
+ const da=parseDefaultAppearanceString(string('DA')),ds=parseDefaultStyleString(string('DS'));
+ const fontColor=ds?.fontColor??da?.fontColor;
+ const textColor=fontColor?`#${fontColor.map(c=>Math.round(Math.max(0,Math.min(1,c))*255).toString(16).padStart(2,'0')).join('')}`:'#000000';
+ const subtype=annotation.lookup(PDFName.of('Subtype'));
+ const text=subtype instanceof PDFName&&subtype.decodeText()==='FreeText'?{value:string('Contents'),fontSizePx:(da?.fontSize??ds?.fontSize??12)*4/3,fontFamily:da?.fontName??ds?.fontName??'Helvetica',color:textColor,textAlign:ds?.textAlign??'left' as const}:undefined;
+ return {...(text?{text}:{}),...(color('C')?{color:color('C')}:{}),fillColor:color('IC')??'none',widthPx:width instanceof PDFNumber?width.asNumber()*4/3:8/3,opacity:opacity instanceof PDFNumber?Math.max(0,Math.min(1,opacity.asNumber())):1};
 }

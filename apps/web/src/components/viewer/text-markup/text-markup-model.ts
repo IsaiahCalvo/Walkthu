@@ -23,5 +23,5 @@ export function buildTextMarkupStroke(input:AnnotationTextMarkup,paint?:{color:s
   const count=Math.min(200,Math.max(4,Math.ceil((tr.xPct-tl.xPct)/(height*.25))));
   return Array.from({length:count+1},(_,i)=>({xPct:tl.xPct+(tr.xPct-tl.xPct)*i/count,yPct:y+(i%2?height*.08:-height*.08)}));
  });
- return {points:segments[0],geometry:filled?{type:'outline',polygons:segments.map(s=>[s])}:{type:'centerline',segments},color:input.kind==='redact'?'#000000':chosen.color,opacity:chosen.opacity/100,widthPx:1.2,textMarkup:markup,locked:true};
+ return {points:segments[0],geometry:filled?{type:'outline',polygons:segments.map(s=>[s])}:{type:'centerline',segments},color:input.kind==='redact'?'#000000':chosen.color,opacity:chosen.opacity/100,widthPx:1.2,textMarkup:markup};
 }

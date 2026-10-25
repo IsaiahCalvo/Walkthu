@@ -1,4 +1,6 @@
 'use client';
+import {selectedMarkHosts,selectedMarkBusy} from '../selection/selected-mark-host';
+import {selectedTextMarkupTarget} from './selected-text-markup-target';
 import {useEffect,useRef} from 'react';
 import type {AnnotationRecord} from '@/lib/walkthroughs';
 import type {AnnotationStroke} from '@/app/actions/annotation-actions';
@@ -16,11 +18,12 @@ export function useTextMarkupCommands({walkthroughId,activeTool,annotationsByPag
  useEffect(()=>{current.current={owned:owned&&canMutate,activeTool,annotationsByPage,createCopies,mutate};});
  useEffect(()=>{textMarkupStore.set(walkthroughId,{records:Object.values(annotationsByPage).flat().filter(a=>a.stroke.textMarkup)});},[walkthroughId,annotationsByPage]);
  useEffect(()=>textMarkupStore.bind(walkthroughId,async(command:MarkupCommand)=>{
-  const now=current.current,state=textMarkupStore.get(walkthroughId),selection=state.selection;
-  if(!now.owned||!['text-select','pan'].includes(now.activeTool)||!selection||state.busy)return;
+  const now=current.current,state=textMarkupStore.get(walkthroughId),hosts=selectedMarkHosts(walkthroughId),target=['select','pan'].includes(now.activeTool)?selectedTextMarkupTarget(hosts):null,selection=target??state.selection;
+  if(!now.owned||(!target&&!['text-select','pan'].includes(now.activeTool))||!selection||state.busy||selectedMarkBusy(walkthroughId)||target&&hosts.some(host=>host.pending||host.locked))return;
   textMarkupStore.set(walkthroughId,{busy:true,error:null});
   try{
    const matching=Object.values(now.annotationsByPage).flat().filter(a=>selectionMatchesRecord(selection,a)&&a.stroke.textMarkup?.kind===command.kind);
+   if(matching.some(annotation=>annotation.stroke.locked))return;
    if(matching.length){
     await now.mutate(matching.map(annotation=>({annotation,stroke:command.overlapMode?{...annotation.stroke,textMarkup:{...annotation.stroke.textMarkup!,overlapMode:command.overlapMode}}:command.paint?{...annotation.stroke,color:command.paint.color,opacity:command.paint.opacity/100}:command.kind==='link'&&!command.remove&&(command.url||command.pageNumber||command.pageTarget)?buildTextMarkupStroke({...annotation.stroke.textMarkup!,url:command.url,pageNumber:command.pageNumber,pageTarget:command.pageTarget}):null})),crypto.randomUUID());
    }else if(!command.remove){

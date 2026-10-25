@@ -9,7 +9,7 @@ export function importedMarkPaintStroke(annotation:PdfImportedAnnotation):Annota
  let points=paths[0]??[{xPct:0,yPct:0},{xPct:1,yPct:0},{xPct:1,yPct:1},{xPct:0,yPct:1},{xPct:0,yPct:0}];
  if(subtype==="circle")points=Array.from({length:49},(_,i)=>({xPct:.5+Math.cos(i*Math.PI/24)*.5,yPct:.5+Math.sin(i*Math.PI/24)*.5}));
  const style=annotation.style??{};
- return {points,geometry:{type:"centerline",segments:paths.length&&subtype!=="circle"?paths:[points]},color:style.color??annotation.metadata.color??"#111827",widthPx:style.widthPx===undefined?annotation.metadata.borderWidth??2:style.widthPx*.75,opacity:style.opacity??annotation.sourceOpacity??1,lineStyle:style.lineStyle??"solid",shape:{kind:subtype==="circle"?"ellipse":subtype==="square"?"rect":subtype==="polygon"?"polygon":"polyline",fillColor:style.fillColor??annotation.metadata.fillColor??"none",fillOpacity:style.fillOpacity??1}};
+ return {points,geometry:{type:"centerline",segments:paths.length&&subtype!=="circle"?paths:[points]},color:style.color??annotation.metadata.color??"#111827",widthPx:style.widthPx===undefined?annotation.metadata.borderWidth??2:style.widthPx*.75,opacity:style.opacity??annotation.sourceOpacity??1,lineStyle:style.lineStyle??"solid",shape:{cloudIntensity:style.cloudIntensity??2,kind:subtype==="circle"?"ellipse":subtype==="square"?"rect":subtype==="polygon"?"polygon":"polyline",fillColor:style.fillColor??annotation.metadata.fillColor??"none",fillOpacity:style.fillOpacity??1}};
 }
 export function transformImportedMark(annotation:PdfImportedAnnotation,t:import("./stroke-selection-model").StrokeTransform):PdfImportedAnnotation{
  if(t.kind==="move")return {...annotation,left:annotation.left+t.dx,top:annotation.top+t.dy};

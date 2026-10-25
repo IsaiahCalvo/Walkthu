@@ -127,6 +127,7 @@ function selectionModeForModifiers(
 
 export function PdfImportedAnnotationItem({
   annotation,
+  hideAppearance=false,
   appearance,
   selected,
   interactive,
@@ -139,6 +140,7 @@ export function PdfImportedAnnotationItem({
   stopDrag,
 }: {
   annotation: PdfImportedAnnotation;
+  hideAppearance?:boolean;
   appearance?: PdfImportedAnnotationAppearance;
   selected: boolean;
   interactive: boolean;
@@ -159,7 +161,7 @@ export function PdfImportedAnnotationItem({
   const inkStrokeWidth = Math.max(annotation.style?.widthPx??annotation.metadata.borderWidth ?? 2, 1);
   const overrides=importedPdfPaintOverrides(annotation.style,annotation.sourceOpacity??(annotation.copyOrigin?null:1));
   const styled=[overrides.fillColor,overrides.fillOpacity,overrides.color,overrides.widthPx,overrides.opacity,overrides.lineStyle].some(value=>value!==undefined);
-  const painted=styled?importedMarkPaintStroke(annotation):null;
+  const painted=styled&&annotation.subtype.toLowerCase()!=="freetext"?importedMarkPaintStroke(annotation):null;
   const coordinateWidth =
     annotation.sourceBox && annotation.sourceBox.width > 0
       ? annotation.sourceBox.width
@@ -224,14 +226,15 @@ export function PdfImportedAnnotationItem({
       }}
     >
       {painted?<svg data-pdf-imported-annotation-styled viewBox={`0 0 ${annotation.width} ${annotation.height}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible",pointerEvents:"none"}}>
-        {annotation.subtype.toLowerCase()==="freetext"?<foreignObject width={annotation.width} height={annotation.height}><div style={{color:painted.color,fontSize:annotation.style?.widthPx??12,fontFamily:"Arial,sans-serif",whiteSpace:"pre-wrap",opacity:painted.opacity}}>{annotation.contents}</div></foreignObject>:<ShapeStrokeView stroke={painted} width={annotation.width} height={annotation.height}/>}
+        <ShapeStrokeView stroke={painted} width={annotation.width} height={annotation.height}/>
       </svg>:null}
-      {appearance&&!painted ? (
+      {appearance&&!painted&&!hideAppearance ? (
         <PdfRasterCanvasHost
           canvas={appearance.canvas}
           data-pdf-imported-annotation-visual
           data-pdf-imported-annotation-appearance-id={annotation.id}
           data-raster-scale={appearance.rasterScale}
+          data-pdf-imported-text-edit={appearance.editKey}
           style={{
             position: "absolute",
             inset: 0,
@@ -241,6 +244,7 @@ export function PdfImportedAnnotationItem({
           }}
         />
       ) : null}
+      {appearance?.previewError?<span role="status" style={{position:"absolute",top:"100%",fontSize:11,background:"var(--bg-elev-2)",color:"var(--text-1)"}}>Could not show the text change. Reload to retry.</span>:null}
       {hasGeometryHitTarget ? (
         <svg
           role="button"
