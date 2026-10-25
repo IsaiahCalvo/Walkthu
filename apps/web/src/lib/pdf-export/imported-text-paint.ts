@@ -26,23 +26,50 @@ export function inversePaintPoints(points:PaintPoint[],matrix:PaintMatrix){
  const [a,b,c,d,e,f]=matrix,det=a*d-b*c;if(!Number.isFinite(det)||Math.abs(det)<1e-12)return undefined;
  return points.map(point=>({x:(d*(point.x-e)-c*(point.y-f))/det,y:(a*(point.y-f)-b*(point.x-e))/det}));
 }
-type PaintContext={box?:PaintPoint[];role?:PaintRole;replaceBox?:boolean;form?:(name:string,matrix:PaintMatrix,role:PaintRole)=>string|undefined};
+/** A border centered half a source stroke inside the box stays within its AP. */
+function insetPaintBox(corners:PaintPoint[],distance:number):PaintPoint[]|undefined{
+ if(corners.length!==4||!(distance>0))return undefined;
+ const cross=(a:PaintPoint,b:PaintPoint)=>a.x*b.y-a.y*b.x;
+ const subtract=(a:PaintPoint,b:PaintPoint)=>({x:a.x-b.x,y:a.y-b.y});
+ const area=corners.reduce((sum,p,i)=>sum+cross(p,corners[(i+1)%4]!),0),sign=Math.sign(area);
+ if(!sign)return undefined;
+ const edges=corners.map((p,i)=>{const v=subtract(corners[(i+1)%4]!,p),length=Math.hypot(v.x,v.y);return {v,p:{x:p.x-sign*v.y/length*distance,y:p.y+sign*v.x/length*distance}};});
+ const result:PaintPoint[]=[];
+ for(let i=0;i<4;i++){
+  const a=edges[(i+3)%4]!,b=edges[i]!,det=cross(a.v,b.v);if(!Number.isFinite(det)||Math.abs(det)<1e-12)return undefined;
+  const t=cross(subtract(b.p,a.p),b.v)/det,point={x:a.p.x+a.v.x*t,y:a.p.y+a.v.y*t};
+  if(corners.some((p,j)=>sign*cross(subtract(corners[(j+1)%4]!,p),subtract(point,p))<-.01))return undefined;
+  result.push(point);
+ }
+ return result;
+}
+type PaintContext={box?:PaintPoint[];role?:PaintRole;lineWidth?:number;replaceBox?:boolean;form?:(name:string,matrix:PaintMatrix,role:PaintRole,lineWidth:number)=>string|undefined};
 export function editFreeTextPaint(content:string,style:{color?:string;text?:{color?:string};fillColor?:string;widthPx?:number;opacity?:number;borderOpacity?:number;fillOpacity?:number;lineStyle?:string},context?:PaintContext){
  const words=contentTokens(content);let inText=false,last=0;const edits:{start:number;end:number;value:string}[]=[];
- let state:{role:PaintRole;matrix:PaintMatrix}={role:context?.role,matrix:[1,0,0,1,0,0]};
+ let state:{role:PaintRole;matrix:PaintMatrix;lineWidth:number}={role:context?.role,matrix:[1,0,0,1,0,0],lineWidth:context?.lineWidth??1};
  const stack:typeof state[]=[],path:PaintPoint[]=[];let closed=false,curved=false;
  const point=(x:number,y:number)=>{const m=state.matrix;path.push({x:m[0]*x+m[2]*y+m[4],y:m[1]*x+m[3]*y+m[5]});};
- const matchesBox=()=>{const corners=context?.box;if(!corners||curved||!closed)return false;const unique=path.filter((p,i)=>!path.slice(0,i).some(q=>Math.hypot(p.x-q.x,p.y-q.y)<.01));return unique.length===4&&corners.every(p=>unique.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<.01));};
+ const matchesBox=()=>{
+  const corners=context?.box;if(!corners||curved||!closed)return false;
+  const unique=path.filter((p,i)=>!path.slice(0,i).some(q=>Math.hypot(p.x-q.x,p.y-q.y)<.01));if(unique.length!==4)return false;
+  const matches=(expected:PaintPoint[],actual:PaintPoint[])=>expected.every(p=>actual.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<.01));
+  if(matches(corners,unique))return true;
+  // Use the original graphics-state width in path space, not the requested
+  // new width or a broad near-edge tolerance that could capture other content.
+  const localBox=inversePaintPoints(corners,state.matrix),localPath=inversePaintPoints(unique,state.matrix),inset=localBox&&insetPaintBox(localBox,state.lineWidth/2);
+  return Boolean(inset&&localPath&&matches(inset,localPath));
+ };
  const w=style.widthPx===undefined?2:style.widthPx*.75;
  const dash=style.lineStyle===undefined?undefined:style.lineStyle==='dashed'?`[${w*4} ${w*2.5}] 0 d`:style.lineStyle==='dotted'?`[0 ${w*2.2}] 0 d`:'[] 0 d';
  for(let i=0;i<words.length;i++){
   const match=words[i]!,op=match[0];
   const operands=(count:number)=>{const values=words.slice(i-count,i).map(word=>word[0]);return values.length===count&&values.every(value=>number.test(value))?values.map(Number):undefined;};
-  if(op==='q')stack.push({role:state.role,matrix:[...state.matrix]});
+  if(op==='q')stack.push({...state,matrix:[...state.matrix]});
   if(op==='Q')state=stack.pop()??state;
+  if(op==='w'){const values=operands(1);if(values&&values[0]!>=0)state.lineWidth=values[0]!;}
   if(op==='cm'){const values=operands(6);if(values)state.matrix=multiplyPaintMatrix(state.matrix,values as PaintMatrix);}
   if(op==='gs'){const name=words[i-1]?.[0];if(name==='/Text')state.role='text';else if(['/Border','/Fill','/WalkthruBorder','/WalkthruFill'].includes(name??''))state.role='box';}
-  if(op==='Do'&&context?.form){const name=words[i-1]?.[0];if(name?.startsWith('/')){const replacement=context.form(name.slice(1).replace(/#([0-9a-f]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16))),state.matrix,state.role);if(replacement)edits.push({start:words[i-1]!.index,end:words[i-1]!.index+name.length,value:replacement});}}
+  if(op==='Do'&&context?.form){const name=words[i-1]?.[0];if(name?.startsWith('/')){const replacement=context.form(name.slice(1).replace(/#([0-9a-f]{2})/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16))),state.matrix,state.role,state.lineWidth);if(replacement)edits.push({start:words[i-1]!.index,end:words[i-1]!.index+name.length,value:replacement});}}
   if(op==='m'||op==='l'){const values=operands(2);if(values)point(values[0]!,values[1]!);}
   if(op==='re'){const values=operands(4);if(values){const [x,y,w,h]=values as [number,number,number,number];point(x,y);point(x+w,y);point(x+w,y+h);point(x,y+h);closed=true;}}
   if(['c','v','y'].includes(op))curved=true;

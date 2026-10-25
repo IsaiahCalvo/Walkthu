@@ -6,7 +6,7 @@ import type {ImportedPdfAnnotationStyle} from "../imported-pdf-annotation-edit-c
 import {buildCloudRenderPaths,ellipseCloudPoints} from "@/components/viewer/survey/utils/pdfAnnotationAppearance";
 
 function rgb(hex:string){const raw=hex.slice(1),value=raw.length<=4?raw.slice(0,3).split("").map(c=>c+c).join(""):raw.slice(0,6);return [0,2,4].map(i=>parseInt(value.slice(i,i+2),16)/255).join(" ");}
-export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style:ImportedPdfAnnotationStyle,subtype:string,rotation:number,originalStyle:ImportedPdfAnnotationStyle={},depth=0,textBox?:{left:number;bottom:number;right:number;top:number},paintContext?:{box?:PaintPoint[];role?:PaintRole;budget:{remaining:number}}):PDFRawStream{
+export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style:ImportedPdfAnnotationStyle,subtype:string,rotation:number,originalStyle:ImportedPdfAnnotationStyle={},depth=0,textBox?:{left:number;bottom:number;right:number;top:number},paintContext?:{box?:PaintPoint[];role?:PaintRole;lineWidth?:number;budget:{remaining:number}}):PDFRawStream{
  const budget=paintContext?.budget??{remaining:PDF_EXPORT_LIMITS.maxGeneratedObjects};
  if(--budget.remaining<0)throw new Error('The imported text appearance exceeds the generated-object budget.');
  if(depth>8)throw new Error("The imported text appearance contains too many nested forms.");
@@ -35,8 +35,8 @@ export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style
    return objects instanceof PDFDict&&objects.keys().some(key=>{const child=objects.lookup(key);return child instanceof PDFRawStream&&child.dict.lookup(PDFName.of('Subtype'))===PDFName.of('Form')&&hasFill(child,level+1);});
   };
   const addBackground=!textBox&&depth===0&&style.fillColor&&style.fillColor!=='none'&&style.lineStyle!=='cloud'&&!hasFill(source);
-  content=editFreeTextPaint(content,style,{box:targetBox,role:paintContext?.role,replaceBox:Boolean(textBox)||style.lineStyle==='cloud',form:(name,matrix,role)=>{
-   const instance=JSON.stringify([name,matrix,role]);const cached=instances.get(instance);if(cached)return cached;
+  content=editFreeTextPaint(content,style,{box:targetBox,role:paintContext?.role,lineWidth:paintContext?.lineWidth,replaceBox:Boolean(textBox)||style.lineStyle==='cloud',form:(name,matrix,role,lineWidth)=>{
+   const instance=JSON.stringify([name,matrix,role,lineWidth]);const cached=instances.get(instance);if(cached)return cached;
    const child=sourceObjects instanceof PDFDict?sourceObjects.lookup(PDFName.of(name)):undefined;
    if(!(child instanceof PDFRawStream)||child.dict.lookup(PDFName.of('Subtype'))!==PDFName.of('Form')||!editedObjects)return undefined;
    const childMatrix=child.dict.lookup(PDFName.of('Matrix')),values=childMatrix instanceof PDFArray?childMatrix.asArray().map(n=>n instanceof PDFNumber?n.asNumber():NaN):[1,0,0,1,0,0];
@@ -45,7 +45,7 @@ export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style
    const localBox=targetBox&&values.length===6&&values.every(Number.isFinite)?inversePaintPoints(targetBox,multiplyPaintMatrix(matrix,values as PaintMatrix)):undefined;
    const count=uses.get(name)??0;uses.set(name,count+1);let key=count?`${name}Walkthru${count}`:name;
    while(count&&editedObjects.has(PDFName.of(key)))key+='X';
-   editedObjects.set(PDFName.of(key),doc.context.register(importedEditAppearance(doc,child,style,subtype,0,originalStyle,depth+1,textBox,{box:localBox,role,budget})));
+   editedObjects.set(PDFName.of(key),doc.context.register(importedEditAppearance(doc,child,style,subtype,0,originalStyle,depth+1,textBox,{box:localBox,role,lineWidth,budget})));
    const token=PDFName.of(key).toString();instances.set(instance,token);return token;
   }});
   if(addBackground)content=`q /WalkthruFill gs ${rgb(style.fillColor!)} rg ${x1} ${y1} ${width} ${height} re f Q\n${content}`;

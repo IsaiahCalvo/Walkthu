@@ -141,3 +141,16 @@ it('reuses equivalent nested placements and preserves escaped PDF resource names
  expect(objects.keys()).toHaveLength(1);expect(Buffer.from(decodePDFRawStream(objects.lookup(PDFName.of('Child Form')) as PDFRawStream).decode()).toString()).toContain('re n');
  expect(Buffer.from(decodePDFRawStream(edited).decode()).toString()).toContain('/Child#20Form Do /Child#20Form Do');
 });
+it('edits an ordinary half-stroke inset border without changing smaller paths or glyph bytes',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([200,200]);const glyph='BT /F 16 Tf 0 g (text) Tj ET';
+ const source=doc.context.flateStream(`0 0 1 RG 2 w 1 1 78 38 re S 10 10 10 10 re S ${glyph} 8 8 m 50 8 l S`,{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Resources:{Font:{F:{Type:'Font',Subtype:'Type1',BaseFont:'Helvetica'}}}});
+ const before=source.contents.slice(),edited=importedEditAppearance(doc,source,{color:'#ff0000',widthPx:8,lineStyle:'dashed'},'FreeText',0),body=Buffer.from(decodePDFRawStream(edited).decode()).toString();
+ expect(body).toContain('1 1 78 38 re q 1 0 0 RG 6 w [24 15] 0 d S Q');expect(body).toContain(`10 10 10 10 re S ${glyph} 8 8 m 50 8 l S`);expect(source.contents).toEqual(before);
+});
+it('recognizes the inset using inherited source width through q/Q, a Form Matrix, and local CTM',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([300,300]);
+ const child=doc.context.flateStream('q 1 0 0 1 5 7 cm -4 -6 78 38 re S 5 3 10 10 re S Q /Text gs 8 8 m 50 8 l S',{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Matrix:[2,0,0,2,10,20],Resources:{ExtGState:{Text:{CA:1}}}});
+ const source=doc.context.flateStream('2 w q 6 w Q /Child Do',{Type:'XObject',Subtype:'Form',BBox:[10,20,170,100],Resources:{XObject:{Child:doc.context.register(child)}}});
+ const edited=importedEditAppearance(doc,source,{color:'#ff0000',widthPx:8,lineStyle:'dashed'},'FreeText',0),objects=(edited.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('XObject')) as PDFDict,body=Buffer.from(decodePDFRawStream(objects.lookup(PDFName.of('Child')) as PDFRawStream).decode()).toString();
+ expect(body).toContain('-4 -6 78 38 re q 1 0 0 RG 6 w [24 15] 0 d S Q');expect(body).toContain('5 3 10 10 re S Q /Text gs 8 8 m 50 8 l S');
+});
