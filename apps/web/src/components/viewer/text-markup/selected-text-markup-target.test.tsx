@@ -36,3 +36,9 @@ it('uses a new Text Select range instead of an old picked mark',async()=>{
  await act(()=>textMarkupStore.run('markup-target',{kind:'highlight'}));
  expect(mutate).not.toHaveBeenCalled();expect(createCopies).toHaveBeenCalledWith([expect.objectContaining({stroke:expect.objectContaining({textMarkup:expect.objectContaining({quads:next,text:'New range'})})})]);
 });
+it('keeps the picked mark as the main Blend target after applying another type',async()=>{
+ const run=vi.fn(async()=>{}),unbind=textMarkupStore.bind('markup-target',run);textMarkupStore.set('markup-target',{selection:null,busy:false,records:[record]});
+ const Wrapper=({children}:{children:React.ReactNode})=><ViewerActiveStateProvider value={{walkthroughId:'markup-target',isActive:true}}>{children}</ViewerActiveStateProvider>;
+ renderHook(()=>useSelectedMarkHost(host),{wrapper:Wrapper});render(<Wrapper><TextMarkupToolbar walkthroughId="markup-target" activeTool="select"/></Wrapper>);
+ fireEvent.click(screen.getByRole('button',{name:'Apply Underline'}));fireEvent.click(screen.getByRole('button',{name:'Blend'}));fireEvent.click(screen.getByRole('option',{name:'Solid'}));expect(run).toHaveBeenLastCalledWith({kind:'highlight',overlapMode:'uniform'});unbind();
+});

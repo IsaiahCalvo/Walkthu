@@ -1,6 +1,7 @@
 'use client';
+import {runSelectedMarkCommand} from '../selection/selected-mark-commands';
 import {selectedMarkHosts,selectedMarkBusy} from '../selection/selected-mark-host';
-import {selectedTextMarkupTarget} from './selected-text-markup-target';
+import {selectedTextMarkupTarget,importedMarkupMembers} from './selected-text-markup-target';
 import {useEffect,useRef} from 'react';
 import type {AnnotationRecord} from '@/lib/walkthroughs';
 import type {AnnotationStroke} from '@/app/actions/annotation-actions';
@@ -22,6 +23,7 @@ export function useTextMarkupCommands({walkthroughId,activeTool,annotationsByPag
   if(!now.owned||(!target&&!['text-select','pan'].includes(now.activeTool))||!selection||state.busy||selectedMarkBusy(walkthroughId)||target&&hosts.some(host=>host.pending||host.locked))return;
   textMarkupStore.set(walkthroughId,{busy:true,error:null});
   try{
+   if(target&&importedMarkupMembers(hosts).some(member=>selectionMatchesRecord(target,member.record))){const result=await runSelectedMarkCommand(hosts,{type:'markup',command,records:Object.values(now.annotationsByPage).flat(),paint:state.paint[command.kind],overlapMode:state.overlapMode});if(!result.ok)throw new Error(result.reason);return;}
    const matching=Object.values(now.annotationsByPage).flat().filter(a=>selectionMatchesRecord(selection,a)&&a.stroke.textMarkup?.kind===command.kind);
    if(matching.some(annotation=>annotation.stroke.locked))return;
    if(matching.length){

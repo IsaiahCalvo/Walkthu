@@ -90,6 +90,7 @@ export function applyImportedPdfAnnotationEdits(
     ) {
       throw new PdfExportError("An imported PDF edit has invalid source identity.");
     }
+    const copied=Boolean(edit.copySourceId);
     const page = pdfDoc.getPage(edit.pageIndex);
     let annots = page.node.lookup(PDFName.of("Annots"));
     if(edit.copySourceId&&!edit.hidden&&!(annots instanceof PDFArray)){annots=pdfDoc.context.obj([]);page.node.set(PDFName.of("Annots"),annots);}
@@ -137,6 +138,12 @@ export function applyImportedPdfAnnotationEdits(
       annotation instanceof PDFDict
         ? annotation.lookup(PDFName.of("Subtype"))
         : null;
+    // Undo of an imported text mark restores the source AP, including links
+    // with no AP. A confirmed visible row alone is not a geometry change.
+    if(!copied&&annotation instanceof PDFDict&&subtype instanceof PDFName&&['Highlight','Underline','StrikeOut','Squiggly','Redact','Link'].includes(subtype.decodeText())&&(!edit.style||!Object.keys(edit.style).length)&&!edit.rotationDeg){
+      const original=annotation.lookup(PDFName.of('Rect')),media=displayedPageBox(page.getMediaBox(),page.getCropBox()),rotation=normalizePageRotation(page.getRotation()?.angle??0),rect=pctRectToPdfRect(edit.box,media,rotation),expected=[rect.x1,rect.y1,rect.x2,rect.y2];
+      if(original instanceof PDFArray&&original.size()===4&&original.asArray().every((value,index)=>value instanceof PDFNumber&&Math.abs(value.asNumber()-expected[index]!)<.00001))continue;
+    }
     if (
       !(annotation instanceof PDFDict) ||
       !(subtype instanceof PDFName) ||

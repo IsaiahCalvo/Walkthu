@@ -497,7 +497,7 @@ function BaseScalePage({
             interactive={activeTool === "text-select"} panHover={activeTool === "pan"}/>
         </div>
       ):null}
-      <TextMarkupLinks floorId={floorId} pageIndex={pageIndex} activeTool={activeTool}/>
+      <TextMarkupLinks floorId={floorId} pageIndex={pageIndex} activeTool={activeTool} imported={pdfAnnotations} width={naturalSize?.width??outerWidth/userScale} height={naturalSize?.height??outerHeight/userScale}/>
       <PdfBaseScaleOverlays
         outerWidth={outerWidth}
         outerHeight={outerHeight}

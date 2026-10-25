@@ -22,6 +22,7 @@ const controlledAnnotationSubtypes = new Set([
   "highlight",
   "ink",
   "line",
+  "link",
   "polygon",
   "polyline",
   "redact",

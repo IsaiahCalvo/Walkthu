@@ -1,3 +1,4 @@
+import {importedMarkupKind} from '../imported-text-markup';
 import {importedTextModel,importedTextFormat} from "./imported-text-model";
 import type {WalkthroughStrokeSelectionStyle} from "@/lib/walkthrough-events";
 import type {SelectedMarkHost} from "./selected-mark-host";
@@ -17,7 +18,7 @@ export function selectedMarkStyle(hosts:SelectedMarkHost[],paintRole?:"box"):Wal
   ...(host.data?.imported?.annotations??[]).map(annotation=>{
    const subtype=annotation.subtype.toLowerCase(),shape=({square:"rect",circle:"ellipse",polygon:"polygon",line:"line",polyline:"polyline"} as const)[subtype as "square"],s=annotation.style??{};
    if(subtype==='freetext'){const text=importedTextModel(annotation);return {kind:'pen',tool:'text',color:normalizedColor(text.color!),widthPx:text.fontSizePx!,opacity:s.opacity??annotation.sourceOpacity??1,lineStyle:s.lineStyle??annotation.sourceTextStyle?.lineStyle??'solid',textFormat:importedTextFormat(annotation),shapeStyle:{cloudIntensity:s.cloudIntensity??2,fillColor:s.fillColor??annotation.metadata.fillColor??'none',fillOpacity:s.fillOpacity??1}} as WalkthroughStrokeSelectionStyle;}
-   return {kind:"pen",tool:shape?`shape-${shape}`:subtype==="freetext"?"text":"pen",color:normalizedColor(s.color??annotation.metadata.color??"#111827"),widthPx:s.widthPx??(annotation.metadata.borderWidth??2)*4/3,opacity:s.opacity??annotation.sourceOpacity??1,lineStyle:s.lineStyle??"solid",...(shape?{shapeStyle:{cloudIntensity:s.cloudIntensity??2,fillColor:s.fillColor??annotation.metadata.fillColor??"none",fillOpacity:s.fillOpacity??1}}:{})} as WalkthroughStrokeSelectionStyle;
+   return {kind:"pen",tool:importedMarkupKind(annotation.subtype)?"text-markup":shape?`shape-${shape}`:subtype==="freetext"?"text":"pen",color:normalizedColor(s.color??annotation.metadata.color??"#111827"),widthPx:s.widthPx??(annotation.metadata.borderWidth??2)*4/3,opacity:s.opacity??annotation.sourceOpacity??1,lineStyle:s.lineStyle??"solid",...(shape?{shapeStyle:{cloudIntensity:s.cloudIntensity??2,fillColor:s.fillColor??annotation.metadata.fillColor??"none",fillOpacity:s.fillOpacity??1}}:{})} as WalkthroughStrokeSelectionStyle;
   }),
  ]);
  if(paintRole==='box')for(let i=0;i<styles.length;i++){

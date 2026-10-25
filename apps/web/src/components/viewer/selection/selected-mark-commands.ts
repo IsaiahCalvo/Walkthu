@@ -1,3 +1,7 @@
+import {importedMarkupMembers} from '../text-markup/selected-text-markup-target';
+import {buildTextMarkupStroke} from '../text-markup/text-markup-model';
+import {importedMarkupKind} from '../imported-text-markup';
+import {prepareSelectedMarkup,finishSelectedMarkup,type SelectedMarkupCommand} from '../text-markup/selected-imported-markup-command';
 import {importedTextModel} from "./imported-text-model";
 import {IMPORTED_TEXT_MAX_LENGTH,importedTextNeedsLayout} from "@/lib/imported-pdf-text-style";
 import {importedTextPatch,type SelectedTextPatch} from "./imported-text-model";
@@ -17,7 +21,7 @@ import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { transformStroke, type StrokeTransform } from "./stroke-selection-model";
 import { selectedMarkBusy, selectedMarkHosts, setSelectedMarkBusy, selectionCapabilities, type SelectedMarkHost } from "./selected-mark-host";
 import { pageAnnotationGate } from "../page-history-bridge";
-export type SelectedMarkCommand = {type:"text";patch:SelectedTextPatch} | {
+export type SelectedMarkCommand = SelectedMarkupCommand | {type:"text";patch:SelectedTextPatch} | {
     type: "delete";
 } | {
     type: "duplicate";
@@ -48,7 +52,7 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
     const walkthroughId = hosts[0]?.walkthroughId;
     if (!walkthroughId || hosts.some(host => host.walkthroughId !== walkthroughId) || selectedMarkBusy(walkthroughId) || hosts.some(host => host.pending) || (!selectionCapabilities(hosts).mutate && command.type !== "lock" && command.type !== "duplicate"))
         return { ok: false, reason: "Selection unavailable." };
-    if(command.type==='transform'&&hosts.every(host=>!host.data?.imported?.annotations.length&&host.data?.native?.every(annotation=>annotation.stroke.textMarkup)))return {ok:false,reason:'Text markup stays anchored to the PDF text.'};
+    if(command.type==='transform'&&hosts.every(host=>(host.data?.imported?.annotations??[]).every(annotation=>importedMarkupKind(annotation.subtype))&&(host.data?.native??[]).every(annotation=>annotation.stroke.textMarkup)))return {ok:false,reason:'Text markup stays anchored to the PDF text.'};
     if (hosts.some(host => host.registered && !selectedMarkHosts(walkthroughId).some(current => current.key === host.key && !current.pending)))
         return { ok: false, reason: "Selection is no longer active." };
     if (hosts.some(host => !host.data))
@@ -61,6 +65,8 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
     try {
         const operations: AnnotationMutationOperation[] = [], nativeBefore: AnnotationRecord[] = [], nativeCopies: AnnotationRecord[] = [], groups: SelectedImportedGroup[] = [];
         const beforeGroups: SelectedImportedGroup[] = [];
+        const markup=command.type==='markup'?prepareSelectedMarkup(hosts,command):null;
+        if(markup){const plan=structuredClone(markup.plan);operations.push(...plan.operations);nativeBefore.push(...plan.nativeBefore);nativeCopies.push(...plan.nativeCopies);groups.push(...plan.groups);beforeGroups.push(...plan.beforeGroups);}
         let textMetrics:Promise<import('@/lib/pdf-export/survey/textLayout').SurveyTextFonts>|undefined;
         const metrics=()=>textMetrics??=(async()=>{const [{PDFDocument},{embedFlattenFonts}]=await Promise.all([import('pdf-lib'),import('@/lib/pdf-export/survey/textLayout')]);return embedFlattenFonts(await PDFDocument.create(),hosts.flatMap(host=>(host.data?.imported?.annotations??[]).filter(a=>a.subtype.toLowerCase()==='freetext').map(a=>({text:command.type==='text'?command.patch.value??importedTextModel(a).value??'':a.contents,fontSize:command.type==='text'?command.patch.fontSizePx??importedTextModel(a).fontSizePx:16}))));})();
         const ranks = command.type === "arrange" ? plannedSelectedRanks(pageMarkRecords(walkthroughId, hosts[0]!.pageKey), new Set(hosts.flatMap(host => [...(host.data?.native ?? []).map(mark => `native:${mark.id}`), ...(host.data?.imported?.annotations ?? []).map(mark => `imported:${mark.id}`)])), ({ bringToFront: "front", sendToBack: "back", bringForward: "forward", sendBackward: "backward" } as const)[command.direction ?? "bringToFront"]) : null;
@@ -77,9 +83,15 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
         const copyKeys = new Set(hosts.flatMap(host => [...(host.data?.native ?? []).map(a => `native:${a.id}`), ...(host.data?.imported?.annotations ?? []).map(a => `imported:${a.id}`)]));
         const orderedCopyKeys = [...pageStack.filter(row => copyKeys.has(row.key)).map(row => row.key), ...[...copyKeys].filter(key => !pageStack.some(row => row.key === key))];
         const copyTop = Math.max(0, ...pageStack.map(row => row.rank));
-        const copyRank = (key: string) => copyTop + (orderedCopyKeys.indexOf(key) + 1) * 1024;
-        for (const host of hosts) {
-            const data = host.data!;
+        const copyRank = (key: string) => copyTop + ((orderedCopyKeys.indexOf(key)>=0?orderedCopyKeys.indexOf(key):orderedCopyKeys.indexOf(key.replace(/^native:/,'imported:'))) + 1) * 1024;
+        for (const host of command.type==='markup'?[]:hosts) {
+            let data = host.data!;
+            if(command.type==='duplicate'&&data.imported?.annotations.some(annotation=>importedMarkupKind(annotation.subtype))){
+                const imported=data.imported,selected=imported.annotations.filter(annotation=>importedMarkupKind(annotation.subtype)),members=importedMarkupMembers([host]).filter(member=>selected.some(annotation=>annotation.id===member.annotation.id));
+                if(members.length!==selected.length)return {ok:false,reason:'This imported text mark is not ready to copy.'};
+                const native=members.map(({record,annotation})=>({...record,id:annotation.id,stroke:{...buildTextMarkupStroke(record.stroke.textMarkup!,{color:record.stroke.color,opacity:record.stroke.opacity*100}),...(record.stroke.stackOrder===undefined?{}:{stackOrder:record.stroke.stackOrder})}}));
+                data={...data,native:[...(data.native??[]),...native],imported:{...imported,annotations:imported.annotations.filter(annotation=>!importedMarkupKind(annotation.subtype))}};
+            }
             let hostTransform = command.type === "transform" ? command.transform : null;
             if (hostTransform && command.type === "transform" && command.screenSpace && data.screenRect) {
                 const rect = data.screenRect, sx = data.width / rect.width, sy = data.height / rect.height, t = hostTransform;
@@ -124,14 +136,16 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
                     }
                     operations.push({ type: "update", annotationId: annotation.id, expectedRevision: annotation.revision!, stroke });
                 }
-                nativeBefore.push(command.type === "arrange" && annotation.stroke.stackOrder === undefined ? { ...annotation, stroke: { ...annotation.stroke, stackOrder: pageMarkRecords(walkthroughId, host.pageKey).find(mark => mark.key === `native:${annotation.id}`)?.rank ?? 1000000 } } : annotation);
+                if(command.type!=="duplicate")nativeBefore.push(command.type === "arrange" && annotation.stroke.stackOrder === undefined ? { ...annotation, stroke: { ...annotation.stroke, stackOrder: pageMarkRecords(walkthroughId, host.pageKey).find(mark => mark.key === `native:${annotation.id}`)?.rank ?? 1000000 } } : annotation);
             }
             const imported = data.imported;
             if (!imported)
                 continue;
             const { scope, width, height } = imported;
-            const before = imported.annotations.map(annotation => importedPdfAnnotationProposal(annotation, width, height));
-            const edits = await Promise.all(imported.annotations.map(async annotation => {
+            const importedTargets=command.type==='transform'?imported.annotations.filter(annotation=>!importedMarkupKind(annotation.subtype)):imported.annotations;
+            if(!importedTargets.length)continue;
+            const before = importedTargets.map(annotation => importedPdfAnnotationProposal(annotation, width, height));
+            const edits = await Promise.all(importedTargets.map(async annotation => {
                 let after = { ...annotation };
                 if (command.type === "delete")
                     after.hidden = true;
@@ -183,7 +197,9 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
             groups.splice(index, 1);
             beforeGroups.splice(index, 1);
         }
-        const result = await commitSelectedAnnotationEditsAction({ walkthroughId, mutationId: crypto.randomUUID(), operations, groups });
+        if(!operations.length&&!groups.length)return {ok:true};
+        const result = await commitSelectedAnnotationEditsAction({ walkthroughId, mutationId: markup?.mutationId??crypto.randomUUID(), operations, groups });
+        if(markup)finishSelectedMarkup(walkthroughId,markup.mutationId);
         if (!result.ok) {
             dispatchWalkthroughEvent("walkthrough.selection.mutation.failed", { walkthroughId, reason: result.reason });
             return result;
@@ -194,7 +210,10 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
         dispatchWalkthroughEvent("walkthrough.selection.mutation.confirmed", { walkthroughId, annotations: records.filter(record => !result.annotations.find(row => row.id === record.id)?.deletedAt), deletedIds: result.annotations.filter(row => row.deletedAt).map(row => row.id) });
         for (const group of result.groups)
             publishConfirmedImportedEdits({ walkthroughId, ...group }, group.edits, groups.find(before => before.assetId === group.assetId && before.pageIndex === group.pageIndex)!.edits);
-        const nativeHistory = command.type === "duplicate" ? historyCommandForCopies(records) : historyCommandForSavedMutation({ walkthroughId, changes: nativeBefore.map(annotation => ({ annotation, stroke: command.type === "delete" ? null : records.find(record => record.id === annotation.id)!.stroke })), rows: result.annotations });
+        const changedRows=result.annotations.filter(row=>nativeBefore.some(before=>before.id===row.id));
+        const savedHistory=historyCommandForSavedMutation({walkthroughId,changes:nativeBefore.map(annotation=>({annotation,stroke:changedRows.find(row=>row.id===annotation.id)?.deletedAt?null:records.find(record=>record.id===annotation.id)!.stroke})),rows:changedRows});
+        const copiesHistory=historyCommandForCopies(records.filter(record=>nativeCopies.some(copy=>copy.id===record.id)));
+        const nativeHistory={undo:{changes:[...(savedHistory?.undo.changes??[]),...(copiesHistory?.undo.changes??[])]},redo:{changes:[...(savedHistory?.redo.changes??[]),...(copiesHistory?.redo.changes??[])]}};
         const revisions = (index: number, id: string) => result.groups[index]!.edits.find(edit => edit.sourceId === id)!.revision;
         const undoGroups = beforeGroups.map((group, index) => ({ ...group, edits: group.edits.map(edit => ({ ...edit, expectedRevision: revisions(index, edit.sourceId) })) }));
         const redoGroups = result.groups.map(group => ({ ...group, edits: group.edits.map(edit => ({ sourceId: edit.sourceId, box: edit.box, rotationDeg: edit.rotationDeg, hidden: edit.hidden, style: edit.style, copySourceId: edit.copySourceId, copyOrigin: edit.copyOrigin, expectedRevision: edit.revision })) }));
@@ -204,9 +223,10 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
             gateHeld = false;
         }
         publishImportedHistory(history, []);
-        if (command.type === "duplicate") {
+        if (command.type === "duplicate" || command.type === "markup" && nativeCopies.length && groups.length) {
             dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", { walkthroughId, annotationIds: records.map(record => record.id) });
-            result.groups.forEach(group => { const host = hosts.find(host => host.data?.imported?.scope.assetId === group.assetId && host.data.imported.scope.pageIndex === group.pageIndex); dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", { walkthroughId, pageKey: host?.pageKey, annotationIds: group.edits.map(edit => edit.sourceId) }); });
+            if(command.type==='duplicate')for(const host of hosts){const imported=host.data?.imported;if(imported?.annotations.some(annotation=>importedMarkupKind(annotation.subtype))&&!result.groups.some(group=>group.assetId===imported.scope.assetId&&group.pageIndex===imported.scope.pageIndex))dispatchWalkthroughEvent('walkthrough.pdfAnnotations.selection.changed',{walkthroughId,pageKey:host.pageKey,annotationIds:[]});}
+            result.groups.forEach(group => { const host = hosts.find(host => host.data?.imported?.scope.assetId === group.assetId && host.data.imported.scope.pageIndex === group.pageIndex); dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", { walkthroughId, pageKey: host?.pageKey, annotationIds: group.edits.filter(edit=>!edit.hidden).map(edit => edit.sourceId) }); });
         }
         return { ok: true };
     }

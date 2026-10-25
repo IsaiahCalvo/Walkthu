@@ -1,3 +1,4 @@
+import {readImportedTextMarkup,importedMarkupKind,resolveImportedMarkupLink,type PdfMarkupTextContent} from './imported-text-markup';
 import {useImportedTextAppearances,importedTextAppearanceKey} from "./use-imported-text-appearances";
 import {originalImportedDocument,withImportedCopyDefaults} from "./imported-original-style-cache";
 import {
@@ -27,6 +28,7 @@ import { useImportedPdfAnnotationEditPageScope } from "./pdf-imported-annotation
 
 export type PdfAnnotationPage = PdfAnnotationViewportSource &
   PdfAnnotationAppearancePage & {
+  getTextContent?:()=>Promise<PdfMarkupTextContent>;
   getAnnotations: (params?: { intent?: string }) => Promise<RawPdfAnnotation[]>;
 };
 
@@ -195,11 +197,11 @@ export function usePdfImportedAnnotations({
 
   const publishCopyDefaults=useCallback((resolved:PdfImportedAnnotation[])=>{
     const defaults=new Map(resolved.filter(annotation=>annotation.sourceOpacity!==undefined).map(annotation=>[annotation.id,annotation]));if(!defaults.size)return;
-    setAnnotationState(current=>{let changed=false;const next=current.map(annotation=>{const original=defaults.get(annotation.id),origin=annotation.copyOrigin;if(!original||annotation.sourceOpacity!==undefined||!origin||origin.assetId!==original.copyOrigin?.assetId||origin.sourcePageIndex!==original.copyOrigin.sourcePageIndex||origin.annotation.id!==original.copyOrigin.annotation.id)return annotation;changed=true;return {...annotation,sourceOpacity:original.sourceOpacity,sourceText:original.sourceText,sourceTextStyle:original.sourceTextStyle,sourceTextFrame:original.sourceTextFrame,rotation:annotation.rotation+(annotation.sourceTextFrame?0:original.sourceTextFrame?.rotation??0),metadata:{...original.metadata,...annotation.metadata}};});return changed?next:current;});
+    setAnnotationState(current=>{let changed=false;const next=current.map(annotation=>{const original=defaults.get(annotation.id),origin=annotation.copyOrigin;if(!original||annotation.sourceOpacity!==undefined&&(!importedMarkupKind(annotation.subtype)||annotation.sourceMarkup!==undefined)||!origin||origin.assetId!==original.copyOrigin?.assetId||origin.sourcePageIndex!==original.copyOrigin.sourcePageIndex||origin.annotation.id!==original.copyOrigin.annotation.id)return annotation;changed=true;return {...annotation,sourceOpacity:original.sourceOpacity,sourceMarkup:original.sourceMarkup,sourceMarkupSize:original.sourceMarkupSize,sourceText:original.sourceText,sourceTextStyle:original.sourceTextStyle,sourceTextFrame:original.sourceTextFrame,rotation:annotation.rotation+(annotation.sourceTextFrame?0:original.sourceTextFrame?.rotation??0),metadata:{...original.metadata,...annotation.metadata}};});return changed?next:current;});
   },[]);
 
   useEffect(()=>{
-    const missing=annotations.filter(annotation=>annotation.copyOrigin&&annotation.sourceOpacity===undefined);if(!missing.length)return;
+    const missing=annotations.filter(annotation=>annotation.copyOrigin&&(annotation.sourceOpacity===undefined||importedMarkupKind(annotation.subtype)&&annotation.sourceMarkup===undefined));if(!missing.length)return;
     let active=true;
     void copyDefaults(missing).then(resolved=>{
       if(!active)return;
@@ -218,7 +220,7 @@ export function usePdfImportedAnnotations({
       ) {
         const cached=annotationLoadRef.current;
         const retry=cached.promise.then(async mapped=>{
-          if(!mapped.some(annotation=>annotation.copyOrigin&&annotation.sourceOpacity===undefined))return mapped;
+          if(!mapped.some(annotation=>annotation.copyOrigin&&(annotation.sourceOpacity===undefined||importedMarkupKind(annotation.subtype)&&annotation.sourceMarkup===undefined)))return mapped;
           const resolved=await copyDefaults(mapped);
           // Retry defaults only; a cached metadata read must not reset newer edits.
           if(annotationLoadRef.current===cached&&cached.promise===retry)publishCopyDefaults(resolved);
@@ -239,9 +241,11 @@ export function usePdfImportedAnnotations({
         metadataPromise = annotationMetadataLoadRef.current.promise;
       } else {
         metadataPromise = (async () => {
-          const rawAnnotations = await page.getAnnotations({ intent: "display" });
+          const rawAnnotations = await Promise.all((await page.getAnnotations({ intent: "display" })).map(raw=>resolveImportedMarkupLink(raw,cacheDocument)));
           const originalDocument=cacheDocument&&rawAnnotations.length?await originalImportedDocument(cacheDocument).catch(()=>undefined):undefined;
+          for(const [key,raw] of originalDocument?.markups??[]){if(key.startsWith(`${sourcePageIndex}:`)&&!rawAnnotations.some(a=>a.id===raw.id))rawAnnotations.push(raw);}
           const originalStyles=originalDocument?.styles??new Map();
+          const textContent=rawAnnotations.some(a=>importedMarkupKind(a.subtype))?await page.getTextContent?.().catch(()=>undefined):undefined;
           const mapped = rawAnnotations
             .filter((annotation) =>
               isControlledImportedPdfAnnotation(annotation.subtype),
@@ -251,7 +255,7 @@ export function usePdfImportedAnnotations({
             )
             .filter((annotation): annotation is PdfImportedAnnotation =>
               Boolean(annotation),
-            ).map(annotation=>{const original=originalStyles.get(`${sourcePageIndex}:${annotation.id}`);return {...annotation,sourcePageIndex,...(original?{sourceOpacity:original.opacity,sourceText:original.text,sourceTextStyle:annotation.subtype==='FreeText'?original:undefined,metadata:{...annotation.metadata,fillColor:original.fillColor}}:{})};});
+            ).map(annotation=>{const raw=rawAnnotations.find(a=>a.id===annotation.id),viewport=page.getViewport({scale:viewportScale}),sourceMarkup=raw?readImportedTextMarkup(raw,viewport,textContent):undefined;const original=originalStyles.get(`${sourcePageIndex}:${annotation.id}`);return {...annotation,sourcePageIndex,...(sourceMarkup?{sourceMarkup,sourceMarkupSize:{width:viewport.width!,height:viewport.height!}}:{}),...(original?{sourceOpacity:original.opacity,sourceText:original.text,sourceTextStyle:annotation.subtype==='FreeText'?original:undefined,metadata:{...annotation.metadata,fillColor:original.fillColor}}:{})};});
           const viewport = page.getViewport({ scale: viewportScale });
           const pageWidth = viewport.width ?? Number.NaN;
           const pageHeight = viewport.height ?? Number.NaN;

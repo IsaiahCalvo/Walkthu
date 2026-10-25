@@ -38,10 +38,10 @@ describe("imported PDF annotation appearance planning", () => {
     ]);
   });
 
-  it("keeps links and widgets in the native DOM layer", () => {
+  it("controls selectable links while leaving widgets in the native DOM layer", () => {
     expect(isControlledImportedPdfAnnotation("Ink")).toBe(true);
     expect(isControlledImportedPdfAnnotation("FreeText")).toBe(true);
-    expect(isControlledImportedPdfAnnotation("Link")).toBe(false);
+    expect(isControlledImportedPdfAnnotation("Link")).toBe(true);
     expect(isControlledImportedPdfAnnotation("Widget")).toBe(false);
     expect(isControlledImportedPdfAnnotation("UnknownFutureType")).toBe(false);
   });

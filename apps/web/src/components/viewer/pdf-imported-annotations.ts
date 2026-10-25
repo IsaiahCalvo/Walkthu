@@ -1,6 +1,11 @@
 export type RawPdfAnnotation = {
   id?: string;
   subtype?: string;
+  quadPoints?: unknown;
+  url?: string;
+  unsafeUrl?: string;
+  linkPageNumber?:number;
+  dest?:unknown;
   rect?: number[];
   textFrame?:{bbox:number[];matrix:number[];insets:number[]};
   titleObj?: { str?: string };
@@ -44,6 +49,8 @@ export type PdfImportedAnnotation = {
   copyOrigin?:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin;
   sourcePageIndex?:number;
   sourceOpacity?:number;
+  sourceMarkup?:import("./imported-text-markup").ImportedTextMarkup|null;
+  sourceMarkupSize?:{width:number;height:number};
   sourceTextStyle?:import('@/lib/imported-pdf-annotation-edit-contract').ImportedPdfAnnotationStyle;
   sourceTextFrame?:{rotation:number;width:number;height:number;paintBounds:{left:number;top:number;width:number;height:number}};
   sourceText?:import("@/lib/imported-pdf-text-style").ImportedPdfTextStyle;

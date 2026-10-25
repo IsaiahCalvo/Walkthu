@@ -1,4 +1,4 @@
-export type SurveyPdfCacheDocument = { getData?:()=>Promise<Uint8Array>; getPage: (pageNumber: number) => Promise<{ cleanup?: () => unknown }> };
+export type SurveyPdfCacheDocument = { numPages?:number; getDestination?:(name:string)=>Promise<unknown>; getPageIndex?:(ref:{num:number;gen:number})=>Promise<number>; getData?:()=>Promise<Uint8Array>; getPage: (pageNumber: number) => Promise<{ userUnit?:number; cleanup?: () => unknown;getAnnotations?:(params?:{intent?:string})=>Promise<import("./pdf-imported-annotations").RawPdfAnnotation[]>;getTextContent?:()=>Promise<import("./imported-text-markup").PdfMarkupTextContent>;getViewport?:(params:{scale:number})=>Partial<import("./pdf-imported-annotations").PdfViewportWithRect> }> };
 
 import type { PdfAnnotationSuppressedCanvasPage } from "./pdf-imported-annotation-canvas";
 
