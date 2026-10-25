@@ -5,7 +5,8 @@ import type {SelectedMarkHost} from "./selected-mark-host";
 import type {AnnotationRecord} from "@/lib/walkthroughs";
 const mocks=vi.hoisted(()=>({commit:vi.fn(),history:vi.fn(),confirmed:vi.fn()}));
 vi.mock("@/app/actions/selected-annotation-actions",()=>({commitSelectedAnnotationEditsAction:mocks.commit}));
-vi.mock("../imported-annotation-history-bridge",()=>({publishImportedHistory:mocks.history,publishConfirmedImportedEdits:mocks.confirmed}));
+vi.mock("../imported-annotation-history-bridge",()=>({publishImportedHistory:mocks.history,publishConfirmedImportedEdits:mocks.confirmed,replayRevision:(_scope:unknown,edit:{expectedRevision:number})=>edit.expectedRevision}));
+vi.mock("@/app/actions/annotation-actions",()=>({mutateSavedAnnotationsAction:vi.fn()}));
 vi.mock("../page-history-bridge",()=>({pageAnnotationGate:()=>null}));
 const wid="11111111-1111-4111-8111-111111111111",id="22222222-2222-4222-8222-222222222222";
 function hosts():SelectedMarkHost[]{
@@ -13,7 +14,7 @@ function hosts():SelectedMarkHost[]{
  const annotation={id,walkthrough_id:wid,floor_id:"33333333-3333-4333-8333-333333333333",pageIndex:0,kind:"pen",stroke:{color:"#000000",widthPx:2,opacity:1,points:[{xPct:.1,yPct:.1},{xPct:.2,yPct:.2}],geometry:{type:"centerline",segments:[[{xPct:.1,yPct:.1},{xPct:.2,yPct:.2}]]}},revision:1,updated_at:"2026-10-25T00:00:00Z"} as AnnotationRecord;
  return [{...common,key:"native",kind:"native",data:{native:[annotation],width:100,height:100}},{...common,key:"imported",kind:"imported",data:{width:100,height:100,imported:{scope:{walkthroughId:wid,floorId:annotation.floor_id!,assetId:"44444444-4444-4444-8444-444444444444",sourceAssetId:"55555555-5555-4555-8555-555555555555",pageIndex:0},width:100,height:100,annotations:[{id:"12R",subtype:"Square",label:"Box",contents:"",left:30,top:30,width:20,height:20,rotation:0,metadata:{},originalRect:[30,30,50,50],editRevision:0}]}}}];
 }
-beforeEach(()=>{vi.clearAllMocks();mocks.commit.mockImplementation(async input=>({ok:true,annotations:input.operations.map((operation:{annotationId:string;stroke:unknown;type:string})=>({id:operation.annotationId,stroke:operation.stroke,revision:2,updatedAt:"2026-10-25T00:01:00Z",deletedAt:operation.type==="delete"?"2026-10-25T00:01:00Z":null})),groups:input.groups.map((group:{edits:{expectedRevision:number}[]})=>({...group,edits:group.edits.map(({expectedRevision,...edit})=>({...edit,revision:expectedRevision+1,updatedAt:"2026-10-25T00:01:00Z"}))}))}));});
+beforeEach(()=>{vi.clearAllMocks();mocks.commit.mockImplementation(async input=>({ok:true,annotations:input.operations.map((operation:{annotationId:string;stroke:unknown;type:string;expectedRevision?:number})=>({id:operation.annotationId,stroke:operation.stroke,revision:(operation.expectedRevision??0)+1,updatedAt:"2026-10-25T00:01:00Z",deletedAt:operation.type==="delete"?"2026-10-25T00:01:00Z":null})),groups:input.groups.map((group:{edits:{expectedRevision:number}[]})=>({...group,edits:group.edits.map(({expectedRevision,...edit})=>({...edit,revision:expectedRevision+1,updatedAt:"2026-10-25T00:01:00Z"}))}))}));});
 describe("shared selected mark commands",()=>{
  it("submits mixed paint once and creates one combined Undo command",async()=>{
   expect(await runSelectedMarkCommand(hosts(),{type:"paint",patch:{color:"#ff0000",widthPx:4}})).toEqual({ok:true});
@@ -25,4 +26,46 @@ describe("shared selected mark commands",()=>{
  it("rejects an entire group containing locked or pending members",async()=>{const selected=hosts();selected[1]!.locked=true;expect((await runSelectedMarkCommand(selected,{type:"paint",patch:{color:"#ff0000"}})).ok).toBe(false);selected[1]!.locked=false;selected[1]!.pending=true;expect((await runSelectedMarkCommand(selected,{type:"delete"})).ok).toBe(false);expect(mocks.commit).not.toHaveBeenCalled();});
  it("rejects a stale host after its viewer or selection loses ownership",async()=>{const selected=hosts();selected[0]!.registered=true;expect((await runSelectedMarkCommand(selected,{type:"delete"})).ok).toBe(false);expect(mocks.commit).not.toHaveBeenCalled();});
  it("does not publish saved history when the server rejects the transaction",async()=>{mocks.commit.mockResolvedValue({ok:false,reason:"changed"});expect(await runSelectedMarkCommand(hosts(),{type:"delete"})).toEqual({ok:false,reason:"changed"});expect(mocks.history).not.toHaveBeenCalled();expect(mocks.confirmed).not.toHaveBeenCalled();});
+});
+
+import {renderHook,cleanup} from '@testing-library/react';
+import {afterEach} from 'vitest';
+import {usePageMarkRecords,planPageMarkReorder,type PageMark} from './page-mark-stack';
+afterEach(cleanup);
+it.each(['bringToFront','bringForward','sendBackward','sendToBack'] as const)('atomically persists %s with tied mixed neighbours and reversible prior effective ranks',async direction=>{
+ const base=hosts(),a=base[0]!.data!.native![0]!,b=base[1]!.data!.imported!.annotations[0]!,c={...a,id:'66666666-6666-4666-8666-666666666666',stroke:{...a.stroke,stackOrder:1024}};
+ const scope=base[1]!.data!.imported!.scope;
+ const rows:PageMark[]=[{key:`native:${a.id}`,id:a.id,rank:0,kind:'native',native:a,width:100,height:100},{key:`imported:${b.id}`,id:b.id,rank:0,kind:'imported',imported:b,scope,width:100,height:100},{key:`native:${c.id}`,id:c.id,rank:1024,kind:'native',native:c,width:100,height:100}];
+ renderHook(()=>usePageMarkRecords(wid,'floor:0','fixture',rows));const picked=direction.startsWith('bring')?a:c;
+ expect(await runSelectedMarkCommand([{...base[0]!,data:{width:100,height:100,native:[picked]}}],{type:'arrange',direction})).toEqual({ok:true});
+ const input=mocks.commit.mock.calls[0]![0],history=mocks.history.mock.calls[0]![0];
+ const saved=rows.map(row=>({...row,rank:row.kind==='native'?input.operations.find((op:{annotationId:string})=>op.annotationId===row.id)?.stroke.stackOrder??row.rank:input.groups[0]?.edits.find((e:{sourceId:string})=>e.sourceId===row.id)?.style.order??row.rank})).sort((a,b)=>a.rank-b.rank||a.key.localeCompare(b.key));
+ const sourceDirection=({bringToFront:'front',bringForward:'forward',sendBackward:'backward',sendToBack:'back'} as const)[direction];expect(saved.map(row=>row.key)).toEqual(planPageMarkReorder([...rows].sort((a,b)=>a.rank-b.rank||a.key.localeCompare(b.key)),new Set([`native:${picked.id}`]),sourceDirection).map(row=>row.key));expect(new Set(saved.map(row=>row.rank)).size).toBe(3);
+ for(const operation of input.operations){const undo=history.undo.changes.find((change:{annotation:{id:string}})=>change.annotation.id===operation.annotationId);expect(undo.operation.stroke.stackOrder).toBe(rows.find(row=>row.id===operation.annotationId)!.rank);expect(history.redo.changes.find((change:{annotation:{id:string}})=>change.annotation.id===operation.annotationId).operation.stroke.stackOrder).toBe(operation.stroke.stackOrder);}
+ expect(history.undo.selectedGroups.flatMap((g:{edits:unknown[]})=>g.edits).length).toBe(input.groups.flatMap((g:{edits:unknown[]})=>g.edits).length);
+});
+it('appends duplicate ranks above their source rather than persisting another tie',async()=>{const selected=hosts();await runSelectedMarkCommand(selected,{type:'duplicate'});const input=mocks.commit.mock.calls[0]![0];expect(input.operations[0].stroke.stackOrder).toBeGreaterThan(0);expect(input.groups[0].edits[0].style.order).toBeGreaterThan(input.operations[0].stroke.stackOrder);});
+
+import {act} from '@testing-library/react';
+import {useAnnotationHistoryActions} from '../stroke-layer/use-annotation-history-actions';
+it('replays every mixed rebalance neighbour in one Undo and Redo and keeps prior native ranks explicit',async()=>{
+ const base=hosts(),a=base[0]!.data!.native![0]!,b=base[1]!.data!.imported!.annotations[0]!,c={...a,id:'77777777-7777-4777-8777-777777777777',stroke:{...a.stroke,stackOrder:1024}},scope=base[1]!.data!.imported!.scope;
+ const rows:PageMark[]=[{key:`native:${a.id}`,id:a.id,rank:0,kind:'native',native:a,width:100,height:100},{key:`imported:${b.id}`,id:b.id,rank:0,kind:'imported',imported:b,scope,width:100,height:100},{key:`native:${c.id}`,id:c.id,rank:1024,kind:'native',native:c,width:100,height:100}];
+ renderHook(()=>usePageMarkRecords(wid,'floor:0','fixture',rows));await runSelectedMarkCommand([{...base[0]!,data:{width:100,height:100,native:[c]}}],{type:'arrange',direction:'sendBackward'});
+ const history=mocks.history.mock.calls[0]![0],saved=mocks.commit.mock.calls[0]![0];const replay=renderHook(()=>useAnnotationHistoryActions({walkthroughId:wid,setAnnotationPatch:vi.fn(),markAnnotationDeleted:vi.fn(),restoreAnnotationDeleted:vi.fn()}));
+ const undone=await act(()=>replay.result.current('undo',history));expect(undone.ok).toBe(true);const undo=mocks.commit.mock.calls[1]![0];expect(undo.operations).toHaveLength(saved.operations.length);expect(undo.groups[0].edits).toHaveLength(saved.groups[0].edits.length);
+ expect(undo.operations.find((op:{annotationId:string})=>op.annotationId===a.id).stroke.stackOrder).toBe(0);
+ if(!undone.ok||!undone.command)throw new Error('Undo failed');await act(()=>replay.result.current('redo',undone.command!));const redo=mocks.commit.mock.calls[2]![0];expect(redo.operations.map((op:{stroke:unknown})=>op.stroke)).toEqual(saved.operations.map((op:{stroke:unknown})=>op.stroke));expect(redo.groups[0].edits.map((edit:{style:unknown})=>edit.style)).toEqual(saved.groups[0].edits.map((edit:{style:unknown})=>edit.style));expect(redo.operations.every((op:{expectedRevision:number})=>op.expectedRevision===3)).toBe(true);
+});
+it('refuses a tied rebalance that would edit a locked neighbour',async()=>{
+ const base=hosts(),a={...base[0]!.data!.native![0]!,stroke:{...base[0]!.data!.native![0]!.stroke,locked:true}},b=base[1]!.data!.imported!.annotations[0]!,c={...a,id:'88888888-8888-4888-8888-888888888888',stroke:{...a.stroke,locked:false,stackOrder:1024}},scope=base[1]!.data!.imported!.scope;
+ const rows:PageMark[]=[{key:`native:${a.id}`,id:a.id,rank:0,kind:'native',native:a,width:100,height:100},{key:`imported:${b.id}`,id:b.id,rank:0,kind:'imported',imported:b,scope,width:100,height:100},{key:`native:${c.id}`,id:c.id,rank:1024,kind:'native',native:c,width:100,height:100}];renderHook(()=>usePageMarkRecords(wid,'floor:0','fixture',rows));expect((await runSelectedMarkCommand([{...base[0]!,data:{width:100,height:100,native:[c]}}],{type:'arrange',direction:'sendToBack'})).ok).toBe(false);expect(mocks.commit).not.toHaveBeenCalled();
+});
+
+import {parsePersistedImportedPdfAnnotationEdit} from '@/lib/imported-pdf-annotation-edit-contract';
+import {applyImportedPdfAnnotationEdits} from '../pdf-imported-annotation-edits';
+import {selectedMarkStyle} from './selected-mark-style';
+it('copies original fill and opacity into strict reload-compatible readback without extending origin metadata',async()=>{
+ const selected=hosts()[1]!,annotation=selected.data!.imported!.annotations[0]!;annotation.sourceOpacity=.6;annotation.metadata.fillColor='#cce6ff';await runSelectedMarkCommand([selected],{type:'duplicate'});const proposal=mocks.commit.mock.calls[0]![0].groups[0].edits[0];expect(proposal.style.opacity).toBe(.6);expect(proposal.copyOrigin.annotation.metadata.fillColor).toBe('#cce6ff');expect(proposal.copyOrigin.annotation.metadata).not.toHaveProperty('sourceOpacity');
+ const persisted=parsePersistedImportedPdfAnnotationEdit({...proposal,revision:1,updatedAt:'2026-10-25T00:00:00Z'});expect(persisted).not.toBeNull();const reloaded=applyImportedPdfAnnotationEdits([], [persisted!],100,100);expect(selectedMarkStyle([{...selected,data:{...selected.data!,imported:{...selected.data!.imported!,annotations:reloaded}}}])).toMatchObject({opacity:.6,shapeStyle:{fillColor:'#cce6ff'}});
 });

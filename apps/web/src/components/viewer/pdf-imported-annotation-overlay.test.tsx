@@ -1730,3 +1730,15 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(onSelectionChange).toHaveBeenCalledWith(["annotation-a"]);
   });
 });
+
+import {selectedMarkHosts} from './selection/selected-mark-host';
+describe('shared imported resize owner',()=>{
+ afterEach(()=>{cleanup();vi.restoreAllMocks();});
+ it('captures an external rotated corner in the imported layer and handles its full pointer sequence',async()=>{
+  vi.spyOn(HTMLElement.prototype,'getBoundingClientRect').mockReturnValue({left:0,top:0,width:200,height:200,right:200,bottom:200,x:0,y:0,toJSON:()=>({})});
+  const change=vi.fn();mocks.commit.mockImplementation(async input=>({ok:true,idempotent:false,edits:input.edits.map(({expectedRevision,...edit}:{expectedRevision:number})=>({...edit,revision:expectedRevision+1,updatedAt:'2026-10-25T00:00:00Z'}))}));
+  renderEditable(<><button onPointerDown={event=>selectedMarkHosts(WALKTHROUGH_ID)[0]?.resizeImported?.(event,'br')}>External corner</button><PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={`${FLOOR_ID}:0`} activeTool='select' annotations={[annotation({id:'8R',subtype:'Square',left:80,top:80,width:40,height:20,rotation:90})]} selectedAnnotationId='8R' onAnnotationsChange={change}/></>);
+  await waitFor(()=>expect(selectedMarkHosts(WALKTHROUGH_ID)).toHaveLength(1));const layer=document.querySelector('[data-pdf-imported-annotation-layer]')!,capture=vi.fn();Object.defineProperty(layer,'setPointerCapture',{value:capture});Object.defineProperty(layer,'releasePointerCapture',{value:vi.fn()});
+  fireEvent.pointerDown(screen.getByRole('button',{name:'External corner'}),{pointerId:4,clientX:100,clientY:110});expect(capture).toHaveBeenCalledWith(4);fireEvent.pointerMove(layer,{pointerId:4,clientX:90,clientY:120});expect(change.mock.calls.at(-1)![0][0]).toMatchObject({width:50,height:30,rotation:90});fireEvent.pointerUp(layer,{pointerId:4,clientX:90,clientY:120});await waitFor(()=>expect(mocks.commit).toHaveBeenCalled());
+ });
+});

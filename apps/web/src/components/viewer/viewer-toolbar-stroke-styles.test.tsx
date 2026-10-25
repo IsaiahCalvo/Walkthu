@@ -146,3 +146,9 @@ describe("viewer saved-stroke style controls", () => {
     expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
   });
 });
+
+it('shows source mixed border/fill and Width: Mixed in the top Formatting row',()=>{
+ render(<ViewerActiveStateProvider value={{walkthroughId:'mixed-viewer',isActive:true}}><ViewerToolbar activeTool='select' onToolChange={()=>{}}/></ViewerActiveStateProvider>);
+ act(()=>dispatchWalkthroughEvent('walkthrough.stroke.selectionStyle.changed',{walkthroughId:'mixed-viewer',selection:{kind:'pen',tool:'shape-rect',color:'#ff0000',widthPx:2,opacity:1,toolbarGroup:'selection',paintSwatch:true,mixed:{color:true,width:true,fillColor:true}}}));
+ expect(screen.getByRole('button',{name:'Border and fill color (mixed)'})).toBeTruthy();expect(screen.getByRole('button',{name:'Width: Mixed'})).toBeTruthy();expect(screen.queryByRole('button',{name:'Red'})).toBeNull();expect(screen.getByRole('button',{name:'Rectangle Select'})).toBeTruthy();
+});

@@ -24,7 +24,7 @@ export function ShapeHeadControl({style,onChange,compact=false}:{style:StrokeToo
 }
 export function ShapeColorControl({style,closed,onChange,quick}:{style:StrokeToolStyle;closed:boolean;quick:boolean;onChange:(patch:Partial<StrokeToolStyle>,meta?:SurveyColorChangeMeta)=>void}){
  const shapeStyle=style.shapeStyle??{};
- return <SurveyColorControl label={closed?'Border and fill color':'Color'} color={style.color} opacity={style.opacity} quick={quick} above={!quick} onChange={(color,opacity,meta)=>onChange({color,opacity},meta)} paint={closed?{border:style.color,fill:shapeStyle.fillColor==='none'?'transparent':shapeStyle.fillColor??'transparent',fillOpacity:shapeStyle.fillOpacity??1,onFillChange:(fillColor,fillOpacity,meta)=>onChange({shapeStyle:{...shapeStyle,fillColor:fillColor==='transparent'?'none':fillColor,fillOpacity}},meta)}:undefined}/>;
+ return <SurveyColorControl label={closed?'Border and fill color':'Color'} color={style.color} mixed={style.mixed?.color} opacity={style.opacity} quick={quick} above={!quick} onChange={(color,opacity,meta)=>onChange({color,opacity},meta)} paint={closed?{mixed:Boolean(style.mixed?.color||style.mixed?.fillColor||style.mixed?.opacity||style.mixed?.fillOpacity),border:style.color,fill:shapeStyle.fillColor==='none'?'transparent':shapeStyle.fillColor??'transparent',fillOpacity:shapeStyle.fillOpacity??1,onFillChange:(fillColor,fillOpacity,meta)=>onChange({shapeStyle:{...shapeStyle,fillColor:fillColor==='transparent'?'none':fillColor,fillOpacity}},meta)}:undefined}/>;
 }
 
 export function ShapeEndControl({style,onChange,compact=false}:{style:StrokeToolStyle;onChange:(patch:Partial<StrokeToolStyle>)=>void;compact?:boolean}){

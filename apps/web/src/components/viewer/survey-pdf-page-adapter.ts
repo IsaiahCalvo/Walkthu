@@ -1,4 +1,4 @@
-export type SurveyPdfCacheDocument = { getPage: (pageNumber: number) => Promise<{ cleanup?: () => unknown }> };
+export type SurveyPdfCacheDocument = { getData?:()=>Promise<Uint8Array>; getPage: (pageNumber: number) => Promise<{ cleanup?: () => unknown }> };
 
 import type { PdfAnnotationSuppressedCanvasPage } from "./pdf-imported-annotation-canvas";
 

@@ -737,3 +737,11 @@ describe("usePdfImportedAnnotations", () => {
     expect(pdfPage.render).not.toHaveBeenCalled();
   });
 });
+
+import {renderHook,act} from '@testing-library/react';
+import {PDFDocument,PDFName} from 'pdf-lib';
+it('reads original IC fill and CA opacity from cached PDF bytes when PDF.js omits them',async()=>{
+ const document=await PDFDocument.create(),pdf=document.addPage([100,80]);const ref=document.context.register(document.context.obj({Type:'Annot',Subtype:'Square',Rect:[10,10,30,30],C:[0,0,1],IC:[.8,.9,1],CA:.6,BS:{W:3}}));pdf.node.set(PDFName.of('Annots'),document.context.obj([ref]));const bytes=await document.save();const cacheDocument={getPage:async()=>({cleanup:()=>{}}),getData:vi.fn(async()=>bytes)};
+ const pdfPage=page(async()=>[{id:`${ref.objectNumber}R`,subtype:'Square',rect:[10,10,30,30],color:new Uint8ClampedArray([0,0,255]),borderStyle:{width:3}}]);const hook=renderHook(()=>usePdfImportedAnnotations({cacheDocument,floorId:'f',pageIndex:0,pageKey:'f:0',viewportScale:1}));
+ await act(()=>hook.result.current.loadAnnotations(pdfPage));expect(hook.result.current.annotations[0]).toMatchObject({metadata:{fillColor:'#cce6ff'},sourceOpacity:.6});expect(cacheDocument.getData).toHaveBeenCalledTimes(1);hook.unmount();const remounted=renderHook(()=>usePdfImportedAnnotations({cacheDocument,floorId:'f',pageIndex:0,pageKey:'f:0',viewportScale:1}));await act(()=>remounted.result.current.loadAnnotations(pdfPage));expect(remounted.result.current.annotations[0]).toMatchObject({metadata:{fillColor:'#cce6ff'},sourceOpacity:.6});expect(cacheDocument.getData).toHaveBeenCalledTimes(1);
+});

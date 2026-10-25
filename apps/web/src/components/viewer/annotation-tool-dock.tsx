@@ -43,9 +43,9 @@ function FontSizeControl({ value, onChange }: { value: number; onChange: (size: 
     contentWidth="var(--chrome-field-w-fontsize)" dataMarker="data-font-size-menu" preserveFocus />;
 }
 
-function StyleControl({ value, onChange, compact=false,cloud=false }: { cloud?:boolean;compact?:boolean; value: typeof LINE_STYLES[number]; onChange: (value: typeof LINE_STYLES[number]) => void }) {
+function StyleControl({ value, mixed=false, onChange, compact=false,cloud=false }: { mixed?:boolean;cloud?:boolean;compact?:boolean; value: typeof LINE_STYLES[number]; onChange: (value: typeof LINE_STYLES[number]) => void }) {
   const [open, setOpen] = useState(false);
-  return <AnnotationDropdown open={open} onOpenChange={setOpen} label="Style" value={value} compact={compact}
+  return <AnnotationDropdown open={open} onOpenChange={setOpen} label="Style" value={mixed?undefined:value} triggerContent={mixed?"Mixed":undefined} compact={compact}
     options={LINE_STYLES.filter(style=>cloud||style!=="cloud").map(style => ({ value: style, label: style[0].toUpperCase() + style.slice(1) }))}
     onSelect={style => { if (LINE_STYLES.includes(style as typeof value)) onChange(style as typeof value); }}
     width="var(--chrome-field-w-style)" contentWidth="var(--chrome-field-w-style)" preview={lineSample(value, 18)}
@@ -78,20 +78,20 @@ export function AnnotationToolDock({ activeTool, placement = "floating", styleOv
   if (kind === "text") return <div data-rich-text-toolbar="" data-toolbar-settings-row="true" data-testid="annotation-tool-dock" className={rootClass}>
     {showTextFormat ? <div className="relative flex items-center gap-2" data-text-format-controls="true">
       <span className="absolute right-full mr-2 text-[11px] font-semibold text-[var(--text-3)]">Text</span>
-      <SurveyColorControl color={style.color} opacity={style.opacity} quick={placement==="command-bar"} onChange={(color,opacity,meta)=>change({color,opacity},meta)} above={placement!=="command-bar"}/>
+      <SurveyColorControl color={style.color} mixed={style.mixed?.color} opacity={style.opacity} quick={placement==="command-bar"} onChange={(color,opacity,meta)=>change({color,opacity},meta)} above={placement!=="command-bar"}/>
       <span className="chrome-divider"/>
       <AnnotationTextControls format={style.textFormat} onChange={textFormat=>change({textFormat})} callout={activeTool==="callout"} fontSizeControl={<FontSizeControl value={canvasLengthToPoints(style.widthPx)} onChange={points=>change({widthPx:pointsToCanvasLength(points)})}/>}/>
     </div>:null}
-    <CalloutStyleControls style={style} onChange={change} showArrowhead={activeTool==="callout"} quick={placement==="command-bar"} lineStyleControl={compact=><StyleControl cloud compact={compact} value={style.lineStyle??"solid"} onChange={lineStyle=>change({lineStyle,...(activeTool==="text"?{textFormat:{...style.textFormat,borderWidth:style.textFormat?.borderWidth??2}}:{})})}/>}/>
+    <CalloutStyleControls style={style} onChange={change} showArrowhead={activeTool==="callout"} quick={placement==="command-bar"} lineStyleControl={compact=><StyleControl cloud compact={compact} value={style.lineStyle??"solid"} mixed={style.mixed?.lineStyle} onChange={lineStyle=>change({lineStyle,...(activeTool==="text"?{textFormat:{...style.textFormat,borderWidth:style.textFormat?.borderWidth??2}}:{})})}/>}/>
     <ToolbarSettings slots={[{id:"aa",divider:true,canCompact:false,render:()=> <button type="button" aria-label="Edit text" title={showTextFormat?"Hide text formatting":"Text formatting"} aria-pressed={showTextFormat} data-rich-text-toolbar="true" onPointerDown={event=>event.preventDefault()} onClick={()=>{const show=!showTextFormat;setShowTextFormat(show);if(viewer.isActive&&viewer.walkthroughId)dispatchWalkthroughEvent("walkthrough.text.edit.requested",{walkthroughId:viewer.walkthroughId,show});}} className="chrome-text-toggle h-5 px-[7px] text-xs font-extrabold" style={{color:showTextFormat?"var(--accent)":"var(--text-2)"}}>Aa</button>}]}/>
   </div>;
   return <div data-rich-text-toolbar="" data-toolbar-settings-row="true" data-testid="annotation-tool-dock" className={rootClass}>
-    {shapeKind?<ShapeColorControl style={style} closed={closed} onChange={change} quick={placement==="command-bar"}/>:<SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color, opacity, meta) => change({ color, opacity },meta)} quick={placement==="command-bar"} above={placement !== "command-bar"} />}
+    {shapeKind||style.paintSwatch?<ShapeColorControl style={style} closed={closed||Boolean(style.paintSwatch)} onChange={change} quick={placement==="command-bar"}/>:<SurveyColorControl color={style.color} mixed={style.mixed?.color} opacity={style.opacity} onChange={(color, opacity, meta) => change({ color, opacity },meta)} quick={placement==="command-bar"} above={placement !== "command-bar"} />}
     <span className="chrome-divider"/>
     <ToolbarSettings slots={[
-      {id:"width",render:compact=><AnnotationSizeControl value={canvasLengthToPoints(style.widthPx)} label="Width" min={1} max={50} decimals={1} compact={compact}
+      {id:"width",render:compact=><AnnotationSizeControl value={canvasLengthToPoints(style.widthPx)} label="Width" mixed={style.mixed?.width} min={1} max={50} decimals={1} compact={compact}
         onValueChange={size=>change({widthPx:pointsToCanvasLength(Number(size))},{phase:"preview"})} onValueCommit={size=>change({widthPx:pointsToCanvasLength(Number(size))})} variant="pill" unit="pt" color={style.color} width="var(--chrome-field-w)"/>},
-      ...(isShapeTool(activeTool)?[{id:"style",render:(compact:boolean)=><StyleControl cloud={closed||shapeKind==="polyline"} compact={compact} value={style.lineStyle??"solid"} onChange={lineStyle=>change({lineStyle})}/>}]:[]),
+      ...(isShapeTool(activeTool)||style.paintSwatch?[{id:"style",render:(compact:boolean)=><StyleControl cloud={closed||shapeKind==="polyline"} compact={compact} value={style.lineStyle??"solid"} mixed={style.mixed?.lineStyle} onChange={lineStyle=>change({lineStyle})}/>}]:[]),
       ...((closed||shapeKind==="polyline")&&style.lineStyle==="cloud"?[{id:"bump",canCompact:false,render:()=><CloudBumpControl value={style.shapeStyle?.cloudIntensity} onChange={cloudIntensity=>change({shapeStyle:{...style.shapeStyle,cloudIntensity}})}/>}]:[]),
       ...(shapeKind==="arrow"?[{id:"arrowhead",render:(compact:boolean)=><ShapeHeadControl style={style} onChange={change} compact={compact}/>},{id:"ends",render:(compact:boolean)=><ShapeEndControl style={style} onChange={change} compact={compact}/>}]:[])
     ]}/>

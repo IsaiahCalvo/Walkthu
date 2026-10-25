@@ -5,6 +5,8 @@ import {runSelectedMarkCommand} from "./selected-mark-commands";
 let cancelActive:(()=>void)|null=null;
 export function beginSelectedMarkTransform(hosts:SelectedMarkHost[],event:ReactPointerEvent<Element>,mode:"move"|"resize"|"rotate",handle="br"){
  if(!hosts.length||!selectionCapabilities(hosts).mutate||hosts.some(host=>!host.data?.screenRect))return false;
+ const importedOwner=hosts.length===1&&hosts[0]?.data?.imported?.annotations.length===1?hosts[0]:null;
+ if(mode==="resize"&&importedOwner?.resizeImported){importedOwner.resizeImported(event,handle);return true;}
  const union=selectionUnion(hosts.flatMap(host=>host.boxes));if(!union)return false;
  cancelActive?.();event.preventDefault();event.stopPropagation();
  const start={x:event.clientX,y:event.clientY},pointerId=event.pointerId,viewer=hosts[0]!.walkthroughId;

@@ -12,6 +12,7 @@ export type SurveyColorChangeMeta = { phase?: string };
 // portal it past the tool strips' overflow boundaries, as Survey's chrome does.
 export function SurveyColorControl({
   color,
+  mixed=false,
   opacity,
   onChange,
   label = "Color",
@@ -21,6 +22,7 @@ export function SurveyColorControl({
   paint,
 }: {
   color: string;
+  mixed?:boolean;
   opacity: number;
   onChange: (
     color: string,
@@ -31,7 +33,7 @@ export function SurveyColorControl({
   above?: boolean;
   allowTransparent?: boolean;
   quick?: boolean;
-  paint?:{fill:string;fillOpacity?:number;border:string;onFillChange:(color:string,opacity:number,meta?:SurveyColorChangeMeta)=>void};
+  paint?:{mixed?:boolean;fill:string;fillOpacity?:number;border:string;onFillChange:(color:string,opacity:number,meta?:SurveyColorChangeMeta)=>void};
 }) {
   const [paintChannel,setPaintChannel]=useState<"fill"|"border">("border");
   const [position, setPosition] = useState<{
@@ -61,7 +63,7 @@ export function SurveyColorControl({
   };
   return (
     <div ref={boundary} className="relative flex">
-      {quick ? (paint ? <QuickPaintSwatch ring={paint.border} center={paint.fill} label={label} onOpen={openPicker}/> : <QuickColourDots value={color} onPick={next=>onChange(next,opacity)} onOpenPicker={openPicker}/>) : <button
+      {quick ? (paint ? <QuickPaintSwatch mixed={paint.mixed??mixed} ring={paint.border} center={paint.fill} label={label} onOpen={openPicker}/> : <QuickColourDots value={mixed?null:color} onPick={next=>onChange(next,opacity)} onOpenPicker={openPicker}/>) : <button
         ref={trigger}
         type="button"
         aria-label={label}

@@ -1,3 +1,4 @@
+import {originalImportedStyles} from "./imported-original-style-cache";
 import {
   useCallback,
   useEffect,
@@ -140,6 +141,7 @@ export function usePdfImportedAnnotations({
 
   useLayoutEffect(
     () => () => {
+      annotationLoadRef.current=null;
       appearanceRetentionRef.current = {
         retain: false,
         generation: appearanceRetentionRef.current.generation + 1,
@@ -194,6 +196,7 @@ export function usePdfImportedAnnotations({
       } else {
         metadataPromise = (async () => {
           const rawAnnotations = await page.getAnnotations({ intent: "display" });
+          const originalStyles=cacheDocument&&rawAnnotations.length?await originalImportedStyles(cacheDocument).catch(()=>new Map()):new Map();
           const mapped = rawAnnotations
             .filter((annotation) =>
               isControlledImportedPdfAnnotation(annotation.subtype),
@@ -203,7 +206,7 @@ export function usePdfImportedAnnotations({
             )
             .filter((annotation): annotation is PdfImportedAnnotation =>
               Boolean(annotation),
-            ).map(annotation=>({...annotation,sourcePageIndex}));
+            ).map(annotation=>{const original=originalStyles.get(`${sourcePageIndex}:${annotation.id}`);return {...annotation,sourcePageIndex,...(original?{sourceOpacity:original.opacity,metadata:{...annotation.metadata,fillColor:original.fillColor}}:{})};});
           const viewport = page.getViewport({ scale: viewportScale });
           const pageWidth = viewport.width ?? Number.NaN;
           const pageHeight = viewport.height ?? Number.NaN;
@@ -287,6 +290,7 @@ export function usePdfImportedAnnotations({
     },
     [
       annotationCacheKey,
+      cacheDocument,
       debugLogs,
       editScope,
       floorId,

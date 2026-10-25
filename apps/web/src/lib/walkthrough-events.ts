@@ -77,6 +77,9 @@ type WalkthroughPdfAnnotationSelectionPayload =
   WalkthroughAnnotationSelectionPayload;
 
 export type WalkthroughStrokeSelectionStyle = {
+  toolbarGroup?:"selection"|"draw"|"shapes"|"text";
+  paintSwatch?:boolean;
+  mixed?:{color?:boolean;width?:boolean;opacity?:boolean;lineStyle?:boolean;fillColor?:boolean;fillOpacity?:boolean};
   kind: "pen" | "highlighter";
   tool?: "pen" | "highlighter" | "text" | "callout" | "shape-line" | "shape-arrow" | "shape-rect" | "shape-ellipse" | "shape-polygon" | "shape-polyline" | "measure-length" | "measure-area";
   color: string;

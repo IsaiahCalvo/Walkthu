@@ -3,7 +3,11 @@ import type {ImportedPdfAnnotationStyle} from "../imported-pdf-annotation-edit-c
 import {buildCloudRenderPaths,ellipseCloudPoints} from "@/components/viewer/survey/utils/pdfAnnotationAppearance";
 
 function rgb(hex:string){const raw=hex.slice(1),value=raw.length<=4?raw.slice(0,3).split("").map(c=>c+c).join(""):raw.slice(0,6);return [0,2,4].map(i=>parseInt(value.slice(i,i+2),16)/255).join(" ");}
-export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style:ImportedPdfAnnotationStyle,subtype:string,rotation:number):PDFRawStream{
+export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style:ImportedPdfAnnotationStyle,subtype:string,rotation:number,originalStyle:ImportedPdfAnnotationStyle={}):PDFRawStream{
+ const shapePaint=["Square","Circle"].includes(subtype)&&[style.color,style.fillColor,style.fillOpacity,style.widthPx,style.opacity,style.lineStyle].some(value=>value!==undefined);
+ // The screen paints semantic Square/Circle paths after a style edit. Build
+ // those paths here too; source XObjects may set their own device colors.
+ if(shapePaint)style={color:"#111827",fillColor:"none",widthPx:8/3,...originalStyle,...style};
  const box=source.dict.lookup(PDFName.of("BBox")) as PDFArray;
  const [x1,y1,x2,y2]=box.asArray().map(value=>(value as PDFNumber).asNumber());
  const width=x2!-x1!,height=y2!-y1!;
@@ -11,22 +15,28 @@ export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style
  const numeric="[-+]?(?:\\d*\\.\\d+|\\d+)(?:[Ee][-+]?\\d+)?";
  if(style.color){
   const color=rgb(style.color);
-  content=content.replace(new RegExp(`(?:${numeric}\\s+){3}RG\\b`,"g"),`${color} RG`);
-  if(["FreeText","Highlight","Underline","StrikeOut","Squiggly"].includes(subtype))content=content.replace(new RegExp(`(?:${numeric}\\s+){3}rg\\b`,"g"),`${color} rg`);
+  content=content.replace(new RegExp(`(?:${numeric}\\s+){3}RG\\b|(?:${numeric}\\s+){4}K\\b|${numeric}\\s+G\\b`,"g"),`${color} RG`);
+  if(["FreeText","Highlight","Underline","StrikeOut","Squiggly"].includes(subtype))content=content.replace(new RegExp(`(?:${numeric}\\s+){3}rg\\b|(?:${numeric}\\s+){4}k\\b|${numeric}\\s+g\\b`,"g"),`${color} rg`);
   content=`${color} RG ${color} rg\n${content}`;
  }
  const lineWidth=style.widthPx===undefined?undefined:style.widthPx*.75;
  if(lineWidth!==undefined){content=content.replace(new RegExp(`${numeric}\\s+w\\b`,"g"),`${lineWidth} w`);content=`${lineWidth} w\n${content}`;if(subtype==="FreeText")content=content.replace(new RegExp(`(/[^\\s]+)\\s+${numeric}\\s+Tf\\b`,"g"),`$1 ${Math.max(4.5,lineWidth)} Tf`);}
+ let cloudPaint=false;
  if(style.lineStyle){
   const w=lineWidth??2,dash=style.lineStyle==="dashed"?`[${w*4} ${w*2.5}] 0 d`:style.lineStyle==="dotted"?`[0 ${w*2.2}] 0 d`:"[] 0 d";
   content=content.replace(/\[[^\]]*\]\s+[-+\d.]+\s+d\b/g,dash);content=`${dash}\n${content}`;
   if(style.lineStyle==="cloud"&&(subtype==="Square"||subtype==="Circle")){
    const vertices=subtype==="Circle"?ellipseCloudPoints(0,0,width,height):[{x:0,y:0},{x:width,y:0},{x:width,y:height},{x:0,y:height}];
-   const cloud=buildCloudRenderPaths(vertices,2,w,1,subtype==="Circle"?"ellipse":"rect",{fill:false});
-   if(cloud){const paths=cloud.outlineRuns.map(run=>run.map(command=>command[0]==="Z"?"h":`${command.slice(1).join(" ")} ${{M:"m",L:"l",C:"c",Q:"v"}[command[0]]??"m"}`).join("\n")+"\nS").join("\n");content=`${rgb(style.color??"#111827")} RG ${w} w 1 J 1 j\n${paths}`;}
+   const cloud=buildCloudRenderPaths(vertices,2,w,1,subtype==="Circle"?"ellipse":"rect",{fill:style.fillColor!==undefined&&style.fillColor!=="none"});
+   if(cloud){
+    const path=(commands:typeof cloud.outline)=>commands.map(command=>command[0]==="Z"?"h":`${command.slice(1).join(" ")} ${{M:"m",L:"l",C:"c",Q:"v"}[command[0]]??"m"}`).join("\n");
+    const border=cloud.outlineRuns.map(run=>`${path(run)}\nS`).join("\n");
+    const fill=cloud.fill&&style.fillColor&&style.fillColor!=="none"?`q /WalkthruFill gs ${rgb(style.fillColor)} rg ${path(cloud.fill)} f Q\n`:"";
+    content=`q 1 0 0 1 ${x1} ${y1} cm ${fill}${rgb(style.color??"#111827")} RG ${w} w 1 J 1 j\n${border}\nQ`;cloudPaint=true;
+   }
   }
  }
- if(style.fillColor!==undefined&&(subtype==="Square"||subtype==="Circle")){
+ if(!cloudPaint&&style.fillColor!==undefined&&(subtype==="Square"||subtype==="Circle")){
   const w=lineWidth??Number((content.match(/([-+\d.]+)\s+w\b/)??[])[1]??2),stroke=style.color?rgb(style.color):(content.match(/((?:[-+\d.]+\s+){3})RG\b/)??[])[1]??"0 0 0";
   const path=subtype==="Square"?`0 0 ${width} ${height} re`:`${width} ${height/2} m ${width} ${height*.776142} ${width*.776142} ${height} ${width/2} ${height} c ${width*.223858} ${height} 0 ${height*.776142} 0 ${height/2} c 0 ${height*.223858} ${width*.223858} 0 ${width/2} 0 c ${width*.776142} 0 ${width} ${height*.223858} ${width} ${height/2} c h`;
   const dash=style.lineStyle==="dashed"?`[${w*4} ${w*2.5}] 0 d`:style.lineStyle==="dotted"?`[0 ${w*2.2}] 0 d`:"[] 0 d";

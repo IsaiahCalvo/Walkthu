@@ -199,3 +199,5 @@ describe("PDF imported annotation mapping", () => {
     ]);
   });
 });
+
+it('retains the actual imported interior paint for mixed-fill comparison and saved edits',()=>{expect(mapPdfAnnotation({id:'8R',subtype:'Square',rect:[10,10,30,30],interiorColor:new Uint8ClampedArray([0,255,0])},0,source(),'f:0',1)?.metadata.fillColor).toBe('#00ff00');});

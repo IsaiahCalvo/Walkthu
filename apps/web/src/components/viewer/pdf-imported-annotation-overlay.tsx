@@ -459,7 +459,7 @@ export function PdfImportedAnnotationOverlay({
     const rect=selectionFrame?.rect;
     if(isReadonly||!interactive||!activeViewer.walkthroughId||!selectedAnnotations.length||!rect)return null;
     const sx=rect.width/pageWidth,sy=rect.height/pageHeight;
-    return {key:`${activeViewer.walkthroughId}:${pageKey}:imported`,walkthroughId:activeViewer.walkthroughId,pageKey,kind:"imported",data:{orderBounds:{min:Math.min(0,...annotations.map((a,i)=>a.style?.order??i*1024)),max:Math.max(0,...annotations.map((a,i)=>a.style?.order??i*1024))},width:pageWidth,height:pageHeight,screenRect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height},imported:editScope?{scope:editScope,annotations:selectedAnnotations,width:pageWidth,height:pageHeight}:undefined},boxes:selectedAnnotations.map(annotation=>{const box=importedAnnotationSnapBox(annotation);return {left:rect.left+box.left*sx,top:rect.top+box.top*sy,width:box.width*sx,height:box.height*sy};}),previewTransform:transform=>{setGesture(Boolean(transform));replaceAnnotations(transform?selectedAnnotations.map(annotation=>transformImportedMark(annotation,transform)):selectedAnnotations);},locked:selectedAnnotations.some(annotation=>Boolean(annotation.style?.locked)),pending:!canEdit,gesture,...(selectedAnnotations.every(importedMarkSupportsPaint)?{paint:()=>{}}:{}),duplicate:()=>{},clear:()=>selectImportedAnnotations([]),remove:deleteSelection,more:point=>setMenuTarget({pageKey,ids:[...effectiveSelectedAnnotationIds],x:point.x,y:point.y,touch:false})};
+    return {resizeImported:(event,handle)=>{const annotation=selectedAnnotations[0],mode=({tl:"resize-nw",mt:"resize-n",tr:"resize-ne",mr:"resize-e",br:"resize-se",mb:"resize-s",bl:"resize-sw",ml:"resize-w"} as const)[handle as "tl"];if(annotation&&mode)startDrag(event,annotation,mode,layerRef.current??undefined);},key:`${activeViewer.walkthroughId}:${pageKey}:imported`,walkthroughId:activeViewer.walkthroughId,pageKey,kind:"imported",data:{orderBounds:{min:Math.min(0,...annotations.map((a,i)=>a.style?.order??i*1024)),max:Math.max(0,...annotations.map((a,i)=>a.style?.order??i*1024))},width:pageWidth,height:pageHeight,screenRect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height},imported:editScope?{scope:editScope,annotations:selectedAnnotations,width:pageWidth,height:pageHeight}:undefined},boxes:selectedAnnotations.map(annotation=>{const box=importedAnnotationSnapBox(annotation);return {left:rect.left+box.left*sx,top:rect.top+box.top*sy,width:box.width*sx,height:box.height*sy};}),previewTransform:transform=>{setGesture(Boolean(transform));replaceAnnotations(transform?selectedAnnotations.map(annotation=>transformImportedMark(annotation,transform)):selectedAnnotations);},locked:selectedAnnotations.some(annotation=>Boolean(annotation.style?.locked)),pending:!canEdit,gesture,...(selectedAnnotations.every(importedMarkSupportsPaint)?{paint:()=>{}}:{}),duplicate:()=>{},clear:()=>selectImportedAnnotations([]),remove:deleteSelection,more:point=>setMenuTarget({pageKey,ids:[...effectiveSelectedAnnotationIds],x:point.x,y:point.y,touch:false})};
   // The annotation list changes for each geometry preview and confirmed revision.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[interactive,activeViewer.walkthroughId,pageKey,annotations,effectiveSelectedAnnotationIds,canEdit,gesture,pageWidth,pageHeight,selectionFrame]);
@@ -486,6 +486,7 @@ export function PdfImportedAnnotationOverlay({
     e: ReactPointerEvent<Element>,
     annotation: PdfImportedAnnotation,
     mode: ImportedAnnotationDragMode,
+    captureTarget?:Element,
   ) {
     if (!canEdit || annotation.style?.locked || unsupportedAppearanceIds.has(annotation.id)) return;
     const hosts=selectedMarkHosts(activeViewer.walkthroughId??"",pageKey);
@@ -493,7 +494,7 @@ export function PdfImportedAnnotationOverlay({
       beginSelectedMarkTransform(hosts,e,mode==="move"?"move":mode==="rotate"?"rotate":"resize",({"resize-nw":"tl","resize-n":"mt","resize-ne":"tr","resize-e":"mr","resize-se":"br","resize-s":"mb","resize-sw":"bl","resize-w":"ml"} as Record<string,string>)[mode]);return;
     }
     e.stopPropagation();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    (captureTarget??e.currentTarget).setPointerCapture(e.pointerId);
     const startPoint = localPoint(e);
     const originals=mode === "move" && effectiveSelectedAnnotationIds.has(annotation.id)
       ? annotationsRef.current.filter(candidate=>effectiveSelectedAnnotationIds.has(candidate.id)&&!candidate.hidden&&!unsupportedAppearanceIds.has(candidate.id)) : [annotation];
@@ -589,6 +590,9 @@ export function PdfImportedAnnotationOverlay({
     <div
       ref={layerRef}
       data-pdf-imported-annotation-layer
+      onPointerMove={event=>{if(event.target===event.currentTarget)moveDrag(event);}}
+      onPointerUp={event=>{if(event.target===event.currentTarget)stopDrag(event);}}
+      onPointerCancel={event=>{if(event.target===event.currentTarget)stopDrag(event);}}
       data-pdf-imported-annotation-count={visibleAnnotations.length}
       style={{
         position: "absolute",

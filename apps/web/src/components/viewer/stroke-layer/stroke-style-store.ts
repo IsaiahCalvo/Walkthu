@@ -6,6 +6,8 @@ import {defaultCalloutStyle} from "../survey/components/Callout/types";
 import { validTextFormat, type AnnotationTextFormat } from "@/lib/annotation-text";
 
 export type StrokeToolStyle = {
+  paintSwatch?:boolean;
+  mixed?:import("@/lib/walkthrough-events").WalkthroughStrokeSelectionStyle["mixed"];
   color: string;
   widthPx: number;
   opacity: number;

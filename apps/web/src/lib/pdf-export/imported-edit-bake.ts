@@ -1,3 +1,4 @@
+import {importedOriginalStyle} from "./imported-original-style";
 import {importedEditAppearance} from "./imported-edit-appearance";
 import {
   PDFArray,
@@ -147,7 +148,7 @@ export function applyImportedPdfAnnotationEdits(
       );
     }
     if(edit.style||edit.rotationDeg){
-      const styled=importedEditAppearance(pdfDoc,normalAppearance,edit.style??{},subtype.decodeText(),edit.rotationDeg);
+      const styled=importedEditAppearance(pdfDoc,normalAppearance,edit.style??{},subtype.decodeText(),edit.rotationDeg,importedOriginalStyle(annotation));
       annotation.set(PDFName.of("AP"),pdfDoc.context.obj({N:pdfDoc.context.register(styled)}));
     }
     const media = displayedPageBox(page.getMediaBox(), page.getCropBox());

@@ -6,6 +6,7 @@ export type RawPdfAnnotation = {
   contentsObj?: { str?: string };
   contents?: string;
   color?: Uint8ClampedArray | number[];
+  interiorColor?: Uint8ClampedArray | number[];
   borderStyle?: { width?: number };
   annotationFlags?: number;
   hasAppearance?: boolean;
@@ -40,6 +41,7 @@ export type PdfImportedAnnotation = {
   copySourceId?:string;
   copyOrigin?:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin;
   sourcePageIndex?:number;
+  sourceOpacity?:number;
   sourceBox?: { left: number; top: number; width: number; height: number };
   editRevision?: number;
   inkPaths?: Array<Array<{ x: number; y: number }>>;
@@ -48,6 +50,7 @@ export type PdfImportedAnnotation = {
   metadata: {
     title?: string;
     color?: string;
+    fillColor?: string;
     borderWidth?: number;
     annotationFlags?: number;
     hasAppearance?: boolean;
@@ -233,6 +236,7 @@ export function mapPdfAnnotation(
     metadata: {
       title: annotation.titleObj?.str,
       color: annotationColor(annotation),
+      ...(annotation.interiorColor?.length===3?{fillColor:`#${Array.from(annotation.interiorColor).map(c=>Math.round(c).toString(16).padStart(2,"0")).join("")}`}:{ }),
       borderWidth: annotation.borderStyle?.width,
       annotationFlags: annotation.annotationFlags,
       hasAppearance: annotation.hasAppearance,

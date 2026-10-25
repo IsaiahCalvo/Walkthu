@@ -19,7 +19,7 @@ export function hasSelectedMarkClipboard(walkthroughId?:string){return clipboard
 export function translatePastedStroke(stroke:AnnotationStroke,sourceWidth:number,sourceHeight:number,width:number,height:number,dx:number,dy:number):AnnotationStroke{
  const point=(p:{xPct:number;yPct:number})=>({xPct:(p.xPct*sourceWidth+dx)/width,yPct:(p.yPct*sourceHeight+dy)/height});
  const geometry=stroke.geometry?.type==="centerline"?{type:"centerline" as const,segments:stroke.geometry.segments.map(segment=>segment.map(point))}:stroke.geometry?.type==="outline"?{type:"outline" as const,polygons:stroke.geometry.polygons.map(polygon=>polygon.map(ring=>ring.map(point)))}:undefined;
- return {...stroke,points:stroke.points.map(point),...(geometry?{geometry}:{}),locked:false};
+ return {...stroke,points:stroke.points.map(point),...(geometry?{geometry}:{}),...(stroke.textMarkup?{textMarkup:{...stroke.textMarkup,quads:stroke.textMarkup.quads.map(quad=>quad.map(point) as typeof quad)}}:{}),locked:false};
 }
 export async function pasteSelectedMarks(target:SelectedMarkHost[]|{walkthroughId:string;pageKey:string;x?:number;y?:number;inPlace?:boolean}){
  const descriptor=Array.isArray(target)?{walkthroughId:target[0]?.walkthroughId??"",pageKey:target[0]?.pageKey??""}:target;

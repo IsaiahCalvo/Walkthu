@@ -1292,6 +1292,12 @@ describe("selected annotation transaction",()=>{
   await expect(selectedCommit(database,mutationId(103),[proposal("13R",0,{style:{color:"red",script:"bad"},copySourceId:null})])).rejects.toMatchObject({code:"22023"});
   await becomePostgres(database);expect((await database.query(`select * from public.native_selection_probe`)).rows).toEqual([]);
  });
+ it("rolls back an Arrange rebalance if an unchanged selected mark has a stale neighbour",async()=>{
+  const database=await selectedDatabase();await becomeAuthenticated(database,MEMBER);
+  await selectedCommit(database,mutationId(120),[proposal("12R",0,{style:{order:0},copySourceId:null}),proposal("13R",0,{style:{order:0},copySourceId:null})]);
+  await expect(selectedCommit(database,mutationId(121),[proposal("12R",1,{style:{order:-1024},copySourceId:null}),proposal("13R",0,{style:{order:1024},copySourceId:null})],[{test:"rebalance native"}])).rejects.toMatchObject({code:"40001"});
+  await becomePostgres(database);expect((await database.query(`select source_annotation_id,style,revision from public.imported_pdf_annotation_edits order by source_annotation_id`)).rows).toEqual([{source_annotation_id:"12R",style:{order:0},revision:1},{source_annotation_id:"13R",style:{order:0},revision:1}]);expect((await database.query(`select * from public.native_selection_probe`)).rows).toEqual([]);
+ });
  it("rejects locked imported geometry changes and cross-account scope",async()=>{
   const database=await selectedDatabase();await becomeAuthenticated(database,MEMBER);
   await selectedCommit(database,mutationId(104),[proposal("12R",0,{style:{locked:true},copySourceId:null})]);

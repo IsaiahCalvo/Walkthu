@@ -261,7 +261,7 @@ export function ViewerToolbar({
   const textMarkup=useTextMarkupState(activeViewer.walkthroughId ?? "");
   const [scaleOpen,setScaleOpen]=useState(false);
   useEffect(()=>addWalkthroughEventListener("walkthrough.measure.scale.state.changed",({detail})=>{if(detail.walkthroughId===activeViewer.walkthroughId&&activePage?.floorId===detail.floorId&&activePage?.pageIndex===detail.pageIndex)setScaleOpen(detail.open||detail.calibrating);}),[activeViewer.walkthroughId,activePage?.floorId,activePage?.pageIndex]);
-  const contextTool = (isSelectFamilyTool(activeTool) || activeTool === "pan") && selectedStrokeStyle ? (selectedStrokeStyle.tool ?? activeTool) : activeTool;
+  const contextTool = (isSelectFamilyTool(activeTool) || activeTool === "pan") && selectedStrokeStyle ? (selectedStrokeStyle.toolbarGroup==="selection"?activeTool:selectedStrokeStyle.tool ?? activeTool) : activeTool;
   const activeGroup = isShapeTool(contextTool) || isMeasureTool(contextTool)
     ? "shapes"
     : DRAW_TOOLS.some((tool) => tool.id === contextTool)
@@ -521,7 +521,7 @@ function StrokeStyleFlyout({ activeWalkthroughId, ownsActiveViewer, selectedStyl
   selectedStyle: WalkthroughStrokeSelectionStyle | null;
 }) {
   if (!selectedStyle) return null;
-  const selectedTool=selectedStyle.tool??selectedStyle.kind;
+  const selectedTool=selectedStyle.toolbarGroup==="selection"?"pen":selectedStyle.tool??selectedStyle.kind;
   const drawingTool=isMeasureTool(selectedTool)?(selectedTool==="measure-area"?"shape-polygon":"shape-line"):selectedTool;
   return <div data-testid="stroke-style-panel">
     <AnnotationToolDock activeTool={drawingTool} placement="command-bar"
