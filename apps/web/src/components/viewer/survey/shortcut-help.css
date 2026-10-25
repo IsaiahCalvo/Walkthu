@@ -1,0 +1,13 @@
+/* Survey styles/motion.css dialog rules, scoped to the copied shortcut sheet. */
+@keyframes shortcut-fade-in { from { opacity: 0; } }
+@keyframes shortcut-fade-out { to { opacity: 0; } }
+@keyframes shortcut-dialog-in { from { opacity: 0; scale: .98; } }
+@keyframes shortcut-dialog-out { to { opacity: 0; scale: .98; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-keyboard-shortcuts-modal] { animation: shortcut-fade-in 150ms cubic-bezier(.16,1,.3,1); }
+  [data-keyboard-shortcuts-modal] [role="dialog"] { animation: shortcut-dialog-in 150ms cubic-bezier(.16,1,.3,1); }
+  [data-keyboard-shortcuts-modal][data-motion-state="closing"] { animation: shortcut-fade-out 120ms ease-in forwards; }
+  [data-keyboard-shortcuts-modal][data-motion-state="closing"] [role="dialog"] { animation: shortcut-dialog-out 120ms ease-in forwards; }
+}
+[data-keyboard-shortcuts-modal][data-motion-state="closing"],
+[data-keyboard-shortcuts-modal][data-motion-state="closing"] * { pointer-events: none !important; }

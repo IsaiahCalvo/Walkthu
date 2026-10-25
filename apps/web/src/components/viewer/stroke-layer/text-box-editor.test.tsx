@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {useState} from "react";
+import AnnotationDropdown from "../survey/components/AnnotationDropdown";
+import AnnotationSizeControl from "../survey/components/AnnotationSizeControl";
 import { TextBoxEditor } from "./text-box-editor";
 vi.mock("./text-editor-actions", () => ({
   TextEditorActions: ({
@@ -19,6 +22,7 @@ vi.mock("./text-editor-actions", () => ({
   ),
 }));
 afterEach(cleanup);
+function TestSettings(){const [open,setOpen]=useState(false);return <><AnnotationDropdown open={open} onOpenChange={setOpen} preserveFocus label="Font" value="Arial" options={[{value:"Arial",label:"Arial"}]}/><AnnotationSizeControl value={2} label="Width" variant="pill" unit="pt"/></>}
 function mount(enabled = true) {
   const onCommit = vi.fn(),
     onCancel = vi.fn();
@@ -45,12 +49,27 @@ function mount(enabled = true) {
       <button data-tool-switch="">Pen</button>
       <div data-rich-text-toolbar="">
         <button>Bold</button>
+        <TestSettings/>
       </div>
     </>,
   );
   return { onCommit, onCancel };
 }
 describe("Survey text editing", () => {
+  it("dismisses the top Font popup before committing the active editor",()=>{
+    const {onCommit}=mount();
+    fireEvent.click(screen.getByRole("button",{name:"Font"}));
+    expect(screen.getByRole("listbox")).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("textbox"),{key:"Escape"});
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+  it("keeps the draft when the portalled Width field receives a pointer press",()=>{
+    const {onCommit}=mount();
+    fireEvent.click(screen.getByRole("button",{name:"Width: 2 pt"}));
+    fireEvent.pointerDown(screen.getByRole("textbox",{name:"Width"}),{button:0,isPrimary:true});
+    expect(onCommit).not.toHaveBeenCalled();
+  });
   it("keeps text on Escape and discards only through the explicit cross", () => {
     const { onCommit, onCancel } = mount();
     fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });

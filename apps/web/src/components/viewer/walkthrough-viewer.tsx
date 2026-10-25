@@ -1,4 +1,6 @@
 "use client";
+import {TextMarkupNavigationProvider} from "./text-markup/text-markup-navigation";
+import {toSurveyZoom} from "./viewer-zoom-units";
 
 import {
   memo,
@@ -32,6 +34,9 @@ import {SurveyCanvasRuntime} from "./survey/canvas-runtime";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
+import {useViewerCommandShortcuts} from "./use-viewer-command-shortcuts";
+import {ShortcutHelp} from "./shortcut-help";
+import {ViewerPdfControls} from "./pdf-tools-button";
 import { ViewerRailActions } from "./viewer-rail-actions";
 import { ZoomControls } from "./zoom-controls";
 import { WalkthroughViewerCanvasLayer } from "./walkthrough-viewer-canvas-layer";
@@ -192,6 +197,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
   });
   const pageOrder = useViewerPageOrder({ walkthroughId: initialData.id, initialOrder: initialData.pageOrder, initialRevision: initialData.pageOrderRevision, canEdit: mode === "edit" && isActive });
   useEffect(()=>notifyViewerInteraction(),[pageOrder.order]);
+  const explicitFitPageRef=useRef<string|null>(null);
   const floorCount = initialData.floors.length;
   const isEmpty = floorCount === 0;
   const {
@@ -207,10 +213,12 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     handleJump,
     handleJumpToSearchResult,
     handlePageNumberChange,
+    handlePageNumberInputChange,
     handlePagesLoaded,
     handleRendererReady,
   } = useViewerPageNavigation({
     isActive,
+    explicitFitPageRef,
     initialActivePageKey: initialViewerSession?.activePageKey ?? null,
     pageOrder: pageOrder.order,
     isEmpty,
@@ -228,6 +236,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     notifyViewerInteraction,
   });
 
+  const surveyZoomStore=useMemo(()=>({subscribe:zoomDisplayStore.subscribe,getScale:()=>toSurveyZoom(zoomDisplayStore.getScale())}),[zoomDisplayStore]);
   const pageKeys = useMemo(() => sheetEntries.map((entry) => entry.key), [sheetEntries]);
   const pageCountsReady = initialData.floors.every((floor) => !floor.floor_assets.some((asset) => asset.id === floor.active_asset_id && asset.format === "pdf") || Boolean(pdfPageCounts[floor.id]));
   const handlePageOrderChange = async (keys: string[]) => {
@@ -293,6 +302,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     onFitHeight,
   } = useViewerZoomControls({
     zoomMode,
+    explicitFitPageRef,
     isActive,
     activePageKey,
     animateToTransform,
@@ -306,6 +316,8 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     notifyViewerInteraction,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
+  useViewerCommandShortcuts({isActive,viewportRef,transformRef,layerNaturalRef,applyLiveTransform,onFitWidth,onFitHeight,onStopFit:()=>setZoomMode("custom"),notifyViewerInteraction});
+
 
   useViewerWheelNavigation({
     animateToTransform,
@@ -347,20 +359,25 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     <ViewerActiveStateProvider
       value={{ walkthroughId: initialData.id, isActive }}
     >
+      <TextMarkupNavigationProvider entries={sheetEntries} jump={handleJump}>
       <SurveyCanvasRuntime scaleSource={zoomDisplayStore}>
       <PageOrderDisplayProvider order={pageOrder.order} pending={pageOrder.pending} keys={pageKeys} enabled={pageOrder.order.length > 0 && pageCountsReady}>
       <PageActionsProvider entries={sheetEntries} pending={pageOrder.pending} enabled={mode==="edit"&&isActive&&pageCountsReady} onAction={handlePageAction} onOrderChange={handlePageOrderChange}>
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
         <div
           data-testid="walkthrough-viewer"
+          data-walkthrough-id={initialData.id}
+          data-viewer-active={isActive?"true":"false"}
           data-mode={mode}
           className="viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
           style={viewerEditorialStyle}
         >
+          <ShortcutHelp isActive={isActive} readonly={mode!=="edit"} supportedChords={["mod+=","mod+-","mod+0","mod+1","mod+2","mod+m","pageup","pagedown","mod+f","mod+g","mod+shift+g","enter","shift+enter","mod+s","mod+p","mod+z","mod+shift+z","mod+y","mod+c","mod+x","mod+v","mod+shift+v","mod+d","delete","backspace","arrows","shift+arrows","escape","shift+s","alt+drag","shift+click","alt+click","alt+right-drag","ctrl+alt+drag","click","mod+]","mod+shift+]","mod+[","mod+shift+["]}/>
           <ViewerToolbar
             activeTool={activeTool}
             onToolChange={setActiveTool}
-            actions={
+            actions={<>
+              <ViewerPdfControls walkthroughId={initialData.id} floors={initialData.floors} activeFloorId={activeSheetEntry?.floorId??null} title={name}/>
               <ViewerTopBar
                 walkthroughId={initialData.id}
                 title={name}
@@ -372,7 +389,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
                 }
                 onRecordingCompleted={handleRecordingCompleted}
               />
-            }
+            </>}
             nodeDock={
               <NodeDock
                 templates={initialData.templates}
@@ -386,6 +403,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
               />
             }
             selectedNodeTypeId={selectedNodeTypeId}
+            activePage={activeSheetEntry?{floorId:activeSheetEntry.floorId,pageIndex:activeSheetEntry.pageIndex}:null}
             subRowPortalTarget={subRowPortalTarget}
           />
 
@@ -423,7 +441,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
             />
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
-            <div className="relative ml-12 flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="relative ml-12 flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"
@@ -467,8 +485,8 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
                       pinSidebarRootId={pinSidebarRootId}
                       railControls={
                         <ZoomControls
-                          scaleStore={zoomDisplayStore}
-                          scale={transform.scale}
+                          scaleStore={surveyZoomStore}
+                          scale={toSurveyZoom(transform.scale)}
                           zoomMode={zoomMode}
                           activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
                           pageCount={sheetEntries.length}
@@ -476,6 +494,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
                           onZoomOut={onZoomOut}
                           onZoomPercentChange={onZoomPercentChange}
                           onPageNumberChange={handlePageNumberChange}
+                          onPageNumberInputChange={handlePageNumberInputChange}
                           onFitPage={onFitPage}
                           onFitWidth={onFitWidth}
                           onFitHeight={onFitHeight}
@@ -528,6 +547,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
       </PageActionsProvider>
       </PageOrderDisplayProvider>
       </SurveyCanvasRuntime>
+      </TextMarkupNavigationProvider>
     </ViewerActiveStateProvider>
     </TooltipProvider>
   );

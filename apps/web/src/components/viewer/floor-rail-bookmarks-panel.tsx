@@ -1,5 +1,6 @@
 "use client";
 
+import SectionIconButton from "./survey/components/SectionIconButton";
 import { useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -23,7 +24,6 @@ import { BookmarkRow } from "./floor-rail-bookmark-row";
 import {
   FONT_FAMILY,
 } from "./floor-rail-bookmark-styles";
-import { RailIcon } from "./floor-rail-icons";
 import { useFloorRailBookmarks } from "./use-floor-rail-bookmarks";
 
 export function BookmarksPanel({
@@ -91,10 +91,23 @@ export function BookmarksPanel({
     [activeItem?.depth],
   );
 
-  const headerAction = <button type="button" onClick={() => bookmarks.setIsEditMode(current => !current)} className="flex h-7 items-center gap-1 rounded px-1 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]">
-    <RailIcon name="edit" size={14} />
-    {bookmarks.isEditMode ? "Done" : "Edit"}
-  </button>;
+  const headerAction = <div className="flex h-9 items-center gap-0">
+    <SectionIconButton action="edit" label={bookmarks.isEditMode?"Done editing bookmarks":"Edit bookmarks"} tooltip={bookmarks.isEditMode?"Done":"Edit"} active={bookmarks.isEditMode} nothingToSelect={bookmarks.bookmarks.length===0?"No bookmarks to edit":false} onClick={()=>bookmarks.setIsEditMode(value=>!value)}/>
+    <BookmarkCreateMenu placement="header"
+        menuRef={bookmarks.menuRef}
+        triggerRef={bookmarks.createMenuButtonRef}
+        showCreateMenu={bookmarks.showCreateMenu}
+        entriesLength={entries.length}
+        newBookmarkName={bookmarks.newBookmarkName}
+        newBookmarkSheet={bookmarks.newBookmarkSheet}
+        onToggleCreateMenu={bookmarks.toggleCreateMenu}
+        onOpenGroupModal={bookmarks.openGroupModal}
+        onBookmarkNameChange={bookmarks.setNewBookmarkName}
+        onBookmarkSheetChange={bookmarks.setNewBookmarkSheet}
+        onUseCurrentSheet={bookmarks.useCurrentSheet}
+        onCreateBookmark={bookmarks.createBookmark}
+      />
+  </div>;
   return (
     <div
       className="flex h-full flex-col bg-[var(--bg-chrome)]"
@@ -177,20 +190,7 @@ export function BookmarksPanel({
         </DndContext>
       </div>
 
-      <BookmarkCreateMenu
-        menuRef={bookmarks.menuRef}
-        triggerRef={bookmarks.createMenuButtonRef}
-        showCreateMenu={bookmarks.showCreateMenu}
-        entriesLength={entries.length}
-        newBookmarkName={bookmarks.newBookmarkName}
-        newBookmarkSheet={bookmarks.newBookmarkSheet}
-        onToggleCreateMenu={bookmarks.toggleCreateMenu}
-        onOpenGroupModal={bookmarks.openGroupModal}
-        onBookmarkNameChange={bookmarks.setNewBookmarkName}
-        onBookmarkSheetChange={bookmarks.setNewBookmarkSheet}
-        onUseCurrentSheet={bookmarks.useCurrentSheet}
-        onCreateBookmark={bookmarks.createBookmark}
-      />
+
 
       {bookmarks.showGroupModal ? (
         <BookmarkGroupModal

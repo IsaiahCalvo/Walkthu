@@ -1,4 +1,5 @@
 "use client";
+import {VIEWER_PAGE_GAP} from "./viewer-zoom-units";
 
 import type { Dispatch, MutableRefObject, RefObject, ReactElement } from "react";
 import type { AccountPlan } from "@/lib/account-plan";
@@ -91,7 +92,7 @@ export function WalkthroughViewerCanvasLayer({
           willChange: "transform",
         }}
       >
-        <div className="flex flex-col items-center gap-6">
+        <div className="flex flex-col items-center" style={{gap:VIEWER_PAGE_GAP}}>
           {initialData.floors.map((floor) => {
             const activeAsset = resolveActiveFloorAsset(floor);
             if (!activeAsset) return null;

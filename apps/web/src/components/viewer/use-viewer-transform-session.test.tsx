@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { useEffect, type MutableRefObject } from "react";
+import { useEffect, type Dispatch,type SetStateAction,type MutableRefObject } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readViewerSession } from "./viewer-session";
 import type { ViewerTransform } from "./viewer-transform";
@@ -12,6 +12,7 @@ import {
 
 type TransformHarnessApi = {
   applyLiveTransform: (next: ViewerTransform) => void;
+  setTransform:Dispatch<SetStateAction<ViewerTransform>>;
   transform: ViewerTransform;
   transformRef: MutableRefObject<ViewerTransform>;
   userMovedRef: MutableRefObject<boolean>;
@@ -28,6 +29,15 @@ describe("useViewerTransformSession", () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+  });
+
+  it("composes a state update from the live pan while React is still behind",()=>{
+   const api:{current:TransformHarnessApi|null}={current:null};
+   render(<TransformHarness onSession={value=>{api.current=value;}}/>);
+   act(()=>api.current!.applyLiveTransform({tx:100,ty:-600,scale:1}));
+   expect(api.current!.transform.tx).toBe(0);
+   act(()=>api.current!.setTransform(prev=>({...prev,tx:prev.tx+1})));
+   expect(api.current!.transformRef.current).toEqual({tx:101,ty:-600,scale:1});
   });
 
   it("applies live transforms to the DOM before syncing React state", () => {
@@ -116,6 +126,7 @@ function TransformHarness({
 }) {
   const {
     applyLiveTransform,
+    setTransform,
     transform,
     transformRef,
     userMovedRef,
@@ -129,13 +140,14 @@ function TransformHarness({
   useEffect(() => {
     onSession({
       applyLiveTransform,
+      setTransform,
       transform,
       transformRef,
       userMovedRef,
       zoomDisplayStore,
       transformStore,
     });
-  }, [applyLiveTransform, onSession, transform, transformRef, userMovedRef, zoomDisplayStore, transformStore]);
+  }, [applyLiveTransform, setTransform,onSession, transform, transformRef, userMovedRef, zoomDisplayStore, transformStore]);
 
   return (
     <>

@@ -1,4 +1,5 @@
 "use client";
+import {thumbnailBoxStyle} from "./survey/sidebar/pageThumbnailBox";
 import {pageViewSize} from "@/lib/page-view-transform";
 import {usePageActions} from "./page-actions-context";
 
@@ -80,7 +81,7 @@ function SheetThumbnail({
   }, [entry, onVisible]);
 
   const baseWidth=thumbnail?.width??1,baseHeight=thumbnail?.height??1.29;
-  const size=pageViewSize(baseWidth,baseHeight,entry),ratio=size.height/size.width*100;
+  const size=pageViewSize(baseWidth,baseHeight,entry),ratio=size.height/size.width;
   const sideways=entry.rotation===90||entry.rotation===270;
   const imageSrc =
     entry.assetFormat === "pdf"
@@ -90,10 +91,10 @@ function SheetThumbnail({
   return (
     <div
       ref={ref}
-      className="relative w-full overflow-hidden rounded-[2px] bg-white"
+      className="relative mx-auto overflow-hidden rounded-[2px] bg-white"
       data-page-preview=""
       style={{
-        paddingBottom: `${ratio}%`,
+        ...thumbnailBoxStyle(ratio),
         outline: selected ? `1px solid ${RAIL_ACCENT}` : undefined,
       }}
     >

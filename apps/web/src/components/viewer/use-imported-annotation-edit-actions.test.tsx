@@ -55,6 +55,7 @@ function Harness({
   pageHeight = 200,
   beforeAnnotation = annotation(),
   afterAnnotation = annotation({ left: 20 }),
+  batch,
 }: {
   rollbackAnnotation?: (annotation: PdfImportedAnnotation) => void;
   applyPersistedEdits?: (
@@ -66,6 +67,7 @@ function Harness({
   pageHeight?: number;
   beforeAnnotation?: PdfImportedAnnotation;
   afterAnnotation?: PdfImportedAnnotation;
+  batch?:{before:PdfImportedAnnotation;after:PdfImportedAnnotation}[];
 }) {
   const actions = useImportedAnnotationEditActions({
     scope: scopeValue,
@@ -82,10 +84,10 @@ function Harness({
       <button
         type="button"
         onClick={() =>
-          void actions.commitEdit({
+          void (batch ? actions.commitEdits(batch) : actions.commitEdit({
             before: beforeAnnotation,
             after: afterAnnotation,
-          })
+          }))
         }
       >
         {label}
@@ -100,6 +102,18 @@ function Harness({
 describe("useImportedAnnotationEditActions", () => {
   beforeEach(() => vi.clearAllMocks());
   afterEach(cleanup);
+
+  it("saves a selected imported group in one mutation and rolls all members back on failure", async()=>{
+    const rollback=vi.fn();
+    mocks.commit.mockResolvedValueOnce({ok:false,reason:"Could not save"});
+    const before=[annotation(),annotation({id:"ink-2",left:50})];
+    render(<ViewerModeProvider value={{mode:"edit"}}><ViewerActiveStateProvider value={{isActive:true,walkthroughId:scope.walkthroughId}}><Harness rollbackAnnotation={rollback} batch={before.map(mark=>({before:mark,after:{...mark,left:mark.left+5}}))}/></ViewerActiveStateProvider></ViewerModeProvider>);
+    fireEvent.click(screen.getByRole("button",{name:"Commit"}));
+    await waitFor(()=>expect(rollback).toHaveBeenCalledTimes(2));
+    expect(mocks.commit).toHaveBeenCalledTimes(1);
+    expect(mocks.commit.mock.calls[0]![0].edits.map((edit:{sourceId:string})=>edit.sourceId)).toEqual(["ink-1","ink-2"]);
+    expect(rollback).toHaveBeenNthCalledWith(1,before[0]);expect(rollback).toHaveBeenNthCalledWith(2,before[1]);
+  });
 
   it("commits the exact source scope and accepts the authoritative row", async () => {
     mocks.commit.mockResolvedValueOnce({

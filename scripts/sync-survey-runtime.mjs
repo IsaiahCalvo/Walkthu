@@ -50,6 +50,12 @@ const adapters=[
   ["src/components/Tooltip.jsx","tabs/Tooltip.jsx","Walkthru geometry import and hook lint adapters."],
   ["src/reorder/flatReorderUtils.js","tabs/flatReorderUtils.js","Original reorder helpers."],
 ];
+// Retain reviewed source ports that are recorded in the manifest. A new port
+// must be recorded there before this check can accept its source and target.
+for(const entry of previous.entries){
+ if(entries.some(item=>item.target===entry.target)||adapters.some(item=>item[1]===entry.target))continue;
+ adapters.push([entry.source,entry.target,entry.adaptation??"Original Survey source."]);
+}
 for(const [sourceFile,file,adaptation] of adapters){
   const original=await readFile(resolve(source,sourceFile),"utf8");
   const contents=await readFile(resolve(target,file),"utf8");

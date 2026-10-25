@@ -11,6 +11,9 @@ import { PDF_EXPORT_LIMITS } from "./limits";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 export type ExportPdfRequest = {
+  documentIdentity?: {floorId:string;assetId:string};
+  historyRows?: readonly unknown[];
+  format?: "pdf"|"xfdf"|"review"|"print";
   sourceUrl: string;
   pageOrder?: readonly number[];
   pageLayout?: readonly ExportPageLayout[];
@@ -45,6 +48,7 @@ export type BakePdfLike = (
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[],
   pageOrder?: readonly number[],
   pageLayout?: readonly ExportPageLayout[],
+  documentIdentity?: {floorId:string;assetId:string},
 ) => Promise<BakeResult>;
 
 const bakePdfInDefaultWorker: BakePdfLike = (
@@ -54,6 +58,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
   importedEdits,
   pageOrder,
   pageLayout,
+  documentIdentity,
 ) =>
   bakePdfInWorker(
     sourceBytes,
@@ -63,6 +68,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
     importedEdits,
     pageOrder,
     pageLayout,
+    documentIdentity,
   );
 
 const OBJECT_URL_REVOKE_DELAY_MS = 1_000;
@@ -162,12 +168,20 @@ export async function buildAnnotatedPdfBlob(
   const sourceBytes = await readSourceBytes(response.body, request.signal);
   throwIfPdfExportAborted(request.signal);
 
+  if(request.format ==="xfdf" || request.format==="review"){
+    const {buildSidecarResult}=await import("./sidecar-export");
+    return buildSidecarResult(request,sourceBytes,bakePdf);
+  }
+
   // The worker receives and detaches this local buffer. Canonical Storage bytes
   // are only read through the proxy and are never uploaded or mutated.
   const layoutArgs: [
     pageOrder?: readonly number[],
     pageLayout?: readonly ExportPageLayout[],
-  ] = request.pageLayout?.length
+    documentIdentity?: {floorId:string;assetId:string},
+  ] = request.documentIdentity
+    ? [request.pageOrder,request.pageLayout,request.documentIdentity]
+    : request.pageLayout?.length
     ? [request.pageOrder, request.pageLayout]
     : request.pageOrder?.length
       ? [request.pageOrder]
@@ -234,6 +248,21 @@ export async function exportAndDownloadPdf(
 ): Promise<ExportPdfResult> {
   const result = await buildAnnotatedPdfBlob(request, fetchImpl);
   throwIfPdfExportAborted(request.signal);
-  triggerBrowserDownload(result.blob, result.fileName);
+  if(request.format==="print")await triggerBrowserPrint(result.blob,request.signal);
+  else triggerBrowserDownload(result.blob, result.fileName);
   return result;
+}
+
+export async function triggerBrowserPrint(blob:Blob,signal?:AbortSignal):Promise<void>{
+ throwIfPdfExportAborted(signal);
+ const url=URL.createObjectURL(blob),frame=document.createElement('iframe');
+ frame.setAttribute('aria-hidden','true');frame.title='Print annotated PDF';frame.style.cssText='position:fixed;width:1px;height:1px;left:-10000px;top:0;border:0';
+ let cleanupTimer:ReturnType<typeof setTimeout>|undefined;
+ const cleanup=()=>{if(cleanupTimer)clearTimeout(cleanupTimer);signal?.removeEventListener('abort',cleanup);frame.remove();URL.revokeObjectURL(url);};
+ signal?.addEventListener('abort',cleanup,{once:true});
+ await new Promise<void>((resolve,reject)=>{
+  frame.onload=()=>{try{throwIfPdfExportAborted(signal);if(!frame.contentWindow)throw new Error('Print window unavailable.');frame.contentWindow.addEventListener('afterprint',cleanup,{once:true});frame.contentWindow.focus();frame.contentWindow.print();cleanupTimer=setTimeout(cleanup,120_000);resolve();}catch(error){cleanup();reject(error);}};
+  frame.onerror=()=>{cleanup();reject(new PdfExportError('Could not open this PDF for printing.'));};
+  frame.src=url;document.body.append(frame);
+ });
 }

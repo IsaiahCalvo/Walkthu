@@ -37,11 +37,13 @@ export function registerNormalAppearance({
   rect,
   opacity,
   commands,
+  multiply = false,
 }: {
   pdfDoc: PDFDocument;
   rect: PdfAnnotationRect;
   opacity: number;
   commands: string;
+  multiply?: boolean;
 }): PDFRef {
   const width = rect.x2 - rect.x1;
   const height = rect.y2 - rect.y1;
@@ -58,6 +60,7 @@ export function registerNormalAppearance({
       ExtGState: {
         GS0: {
           Type: "ExtGState",
+          ...(multiply ? { BM: "Multiply" } : {}),
           CA: opacity,
           ca: opacity,
         },

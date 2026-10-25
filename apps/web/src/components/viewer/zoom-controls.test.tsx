@@ -5,6 +5,14 @@ import { ZoomControls } from "./zoom-controls";
 
 describe("slim rail zoom controls", () => {
   afterEach(cleanup);
+  it("commits a decimal zoom without turning it into a tenfold value",()=>{
+    const onZoomPercentChange=vi.fn();
+    render(<ZoomControls scale={1} zoomMode="custom" activePageNumber={1} pageCount={1} onZoomIn={vi.fn()} onZoomOut={vi.fn()} onZoomPercentChange={onZoomPercentChange} onPageNumberChange={vi.fn()} onFitPage={vi.fn()} onFitWidth={vi.fn()} onFitHeight={vi.fn()}/>);
+    fireEvent.click(screen.getByRole("button",{name:"Edit zoom percentage"}));
+    const input=screen.getByRole("textbox",{name:"Zoom percentage"});
+    input.focus();fireEvent.change(input,{target:{value:"12.5"}});fireEvent.keyDown(input,{key:"Enter"});
+    expect(onZoomPercentChange).toHaveBeenCalledWith(12.5);
+  });
   it("orders the zoom and page controls like Survey and calls real actions", () => {
     const onZoomIn = vi.fn(), onPageNumberChange = vi.fn(), onFitWidth = vi.fn();
     render(<ZoomControls scale={1} zoomMode="fit-page" activePageNumber={2} pageCount={4} onZoomIn={onZoomIn} onZoomOut={vi.fn()} onZoomPercentChange={vi.fn()} onPageNumberChange={onPageNumberChange} onFitPage={vi.fn()} onFitWidth={onFitWidth} onFitHeight={vi.fn()} placement="rail" railOpen={false} />);

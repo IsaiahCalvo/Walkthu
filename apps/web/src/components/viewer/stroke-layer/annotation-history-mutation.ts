@@ -19,6 +19,7 @@ export type AnnotationHistoryChange = {
 };
 
 export type AnnotationHistoryPayload = {
+  importedEdits?:import("../imported-annotation-history-bridge").ImportedHistoryPayload;
   pageOrder?: import("@/lib/page-order").PageOrderReference[];
   mutationId: string;
   changes: AnnotationHistoryChange[];

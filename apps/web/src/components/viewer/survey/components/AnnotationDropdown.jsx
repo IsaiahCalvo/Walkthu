@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { SurveyIcon as Icon } from '../SurveyIcon';
 import './AnnotationDropdown.css';
+import {useToolbarPopover} from '../use-toolbar-popover';
 
 /**
  * True when focus already sits on a real control outside the closing popover:
@@ -56,6 +57,8 @@ export default function AnnotationDropdown({
   // with a preview can collapse; its aria-label and tooltip still name it.
   compact = false,
 }) {
+  const localTriggerRef=useRef(null), contentRef=useRef(null);
+  useToolbarPopover(open,()=>onOpenChange?.(false),localTriggerRef,contentRef);
   const [focusedIndex, setFocusedIndex] = useState(0);
   const optionRefs = useRef([]);
   const keepEditorFocusForCycleRef = useRef(false);
@@ -102,7 +105,7 @@ export default function AnnotationDropdown({
 
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
-      <div className={`annotation-dropdown ${className}`.trim()} {...markerProps}>
+      <div ref={localTriggerRef} className={`annotation-dropdown ${className}`.trim()} {...markerProps}>
         <Popover.Trigger asChild>
           <button
             ref={triggerRef}
@@ -137,6 +140,7 @@ export default function AnnotationDropdown({
       </div>
       {renderContent(
         <Popover.Content
+          ref={contentRef}
           className={`survey-controls annotation-dropdown__popover ${contentClassName}`.trim()}
           data-annotation-dropdown-popover="true"
           {...markerProps}

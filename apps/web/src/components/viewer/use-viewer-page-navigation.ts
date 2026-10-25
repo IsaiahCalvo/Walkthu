@@ -1,3 +1,5 @@
+import {fitPageTransform} from "./viewer-fit";
+import {viewerSideInsets,viewerTopInset} from "./viewer-side-room";
 import type { PageOrderReference } from "@/lib/page-order";
 import {pageViewFromElement,pageViewPoint,pageViewSize} from "@/lib/page-view-transform";
 import {
@@ -87,6 +89,7 @@ function hasExactCurrentGeometry(
 
 type UseViewerPageNavigationOptions = {
   isActive: boolean;
+  explicitFitPageRef?:MutableRefObject<string|null>;
   initialActivePageKey: string | null;
   pageOrder?: readonly PageOrderReference[];
   isEmpty: boolean;
@@ -106,6 +109,7 @@ type UseViewerPageNavigationOptions = {
 
 export function useViewerPageNavigation({
   isActive,
+  explicitFitPageRef,
   initialActivePageKey,
   pageOrder,
   isEmpty,
@@ -316,7 +320,7 @@ export function useViewerPageNavigation({
   // The viewer has no native scroll; jumps query the mounted page wrapper or
   // asset canvas and reposition the zoom layer transform directly.
   const handleJump = useCallback(
-    async (floorId: string, pageIndex: number) => {
+    async (floorId: string, pageIndex: number, fitToPage=false) => {
       if (!zoomLayerRef.current || !viewportRef.current) return;
 
       const request = beginPageJump();
@@ -329,10 +333,10 @@ export function useViewerPageNavigation({
       const viewport = viewportRef.current;
       if (!layer || !viewport) return false;
       const target =
-        (document.querySelector(
+        (layer.querySelector(
           `[data-page-key="${floorId}:${pageIndex}"]`,
         ) as HTMLElement | null) ??
-        (document.querySelector(
+        (layer.querySelector(
           `[data-testid="asset-canvas"][data-floor-id="${floorId}"]`,
         ) as HTMLElement | null);
       if (!target) return false;
@@ -352,8 +356,10 @@ export function useViewerPageNavigation({
       layerNaturalRef.current = layerSize;
       setActivePageKey(`${floorId}:${pageIndex}`);
 
-      setTransform((prev) => {
-        const next = transformForPageJump({
+      {
+        const prev=transformRef.current;
+        const frame=target.closest<HTMLElement>("[data-page-frame]")??target;
+        const next = fitToPage?fitPageTransform("fit-page",{key:`${floorId}:${pageIndex}`,left:offset.left,top:offset.top,width:frame.offsetWidth,height:frame.offsetHeight},viewport.clientWidth,viewport.clientHeight,{...viewerSideInsets(viewport),top:viewerTopInset(viewport)}):transformForPageJump({
           offset,
           targetWidth: target.closest<HTMLElement>("[data-page-frame]")?.offsetWidth??target.offsetWidth,
           viewportWidth: viewport.clientWidth,
@@ -362,10 +368,11 @@ export function useViewerPageNavigation({
           layerHeight: layerSize.h,
           currentScale: prev.scale,
         });
-        transformRef.current = next;
+        applyLiveTransform(next);
+        setTransform(next);
         userMovedRef.current = true;
-        return next;
-      });
+      }
+      if(fitToPage){if(explicitFitPageRef)explicitFitPageRef.current=`${floorId}:${pageIndex}`;setZoomMode("fit-page");}
       notifyViewerInteraction();
       return true;
     },
@@ -377,6 +384,9 @@ export function useViewerPageNavigation({
       notifyViewerInteraction,
       prepareGeometryForJump,
       setActivePageKey,
+      applyLiveTransform,
+      explicitFitPageRef,
+      setZoomMode,
       setTransform,
       transformRef,
       userMovedRef,
@@ -469,6 +479,11 @@ export function useViewerPageNavigation({
     [handleJump, sheetEntries],
   );
 
+  const handlePageNumberInputChange=useCallback((pageNumber:number)=>{
+    const entry=findSheetEntryByPageNumber(sheetEntries,pageNumber);
+    return entry?handleJump(entry.floorId,entry.pageIndex,true):undefined;
+  },[handleJump,sheetEntries]);
+
   return {
     activePageKey,
     activeSheetEntry,
@@ -482,6 +497,7 @@ export function useViewerPageNavigation({
     handleJump,
     handleJumpToSearchResult,
     handlePageNumberChange,
+    handlePageNumberInputChange,
     handlePagesLoaded,
     handleRendererReady,
   };

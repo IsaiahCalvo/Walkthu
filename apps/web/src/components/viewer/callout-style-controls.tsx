@@ -1,4 +1,7 @@
 "use client";
+import {canvasLengthToPoints,pointsToCanvasLength} from "./viewer-zoom-units";
+import {CloudBumpControl} from "./shape-style-controls";
+import {ToolbarSettings} from "./survey/toolbar-settings";
 import { useState, type ReactNode } from "react";
 import type { AnnotationTextFormat } from "@/lib/annotation-text";
 import type { StrokeToolStyle } from "./stroke-layer/stroke-style-store";
@@ -35,13 +38,17 @@ export function CalloutStyleControls({
   style,
   onChange,
   lineStyleControl,
+  showArrowhead = true,
+  quick = false,
 }: {
   style: StrokeToolStyle;
   onChange: (
     patch: Partial<StrokeToolStyle>,
     meta?: SurveyColorChangeMeta,
   ) => void;
-  lineStyleControl: ReactNode;
+  lineStyleControl: ReactNode|((compact:boolean)=>ReactNode);
+  showArrowhead?:boolean;
+  quick?:boolean;
 }) {
   const [open, setOpen] = useState(false);
   const format = style.textFormat ?? {},
@@ -55,44 +62,24 @@ export function CalloutStyleControls({
     <div
       className="flex items-center justify-center gap-2"
       role="group"
-      aria-label="Callout appearance"
+      aria-label={showArrowhead?"Callout appearance":"Text box appearance"}
+      data-toolbar-settings-row="true"
     >
       <SurveyColorControl
-        label="Border color"
-        color={format.borderColor ?? style.color}
-        opacity={format.borderOpacity ?? style.opacity}
-        allowTransparent
-        onChange={(borderColor, borderOpacity, meta) =>
-          update({ borderColor, borderOpacity }, meta)
-        }
+        label="Border and fill color" quick={quick}
+        color={format.borderColor ?? style.color} opacity={format.borderOpacity ?? style.opacity}
+        paint={quick?{border:format.borderColor??style.color,fill:format.fillColor??"transparent",fillOpacity:format.fillOpacity??1,onFillChange:(fillColor,fillOpacity,meta)=>update({fillColor,fillOpacity},meta)}:undefined}
+        allowTransparent onChange={(borderColor,borderOpacity,meta)=>update({borderColor,borderOpacity},meta)}
       />
-      <SurveyColorControl
-        label="Fill color"
-        color={format.fillColor ?? "#ffffff"}
-        opacity={
-          format.fillColor === undefined || format.fillColor === "transparent"
-            ? 0
-            : (format.fillOpacity ?? 1)
-        }
-        allowTransparent
-        onChange={(fillColor, fillOpacity, meta) =>
-          update({ fillColor, fillOpacity }, meta)
-        }
-      />
-      <AnnotationSizeControl
-        value={format.borderWidth ?? 2}
-        label="Leader width"
-        min={1}
-        max={200}
-        decimals={1}
-        onValueCommit={(value) => update({ borderWidth: Number(value) })}
-        variant="pill"
-        unit="pt"
-        width="var(--chrome-field-w)"
-      />
-      {lineStyleControl}
-      <AnnotationDropdown
+      {!quick?<SurveyColorControl label="Fill color" color={format.fillColor??"transparent"} opacity={format.fillOpacity??1} allowTransparent onChange={(fillColor,fillOpacity,meta)=>update({fillColor,fillOpacity},meta)}/>:null}
+      <span className="chrome-divider"/>
+      <ToolbarSettings slots={[
+        {id:"width",render:compact=><AnnotationSizeControl value={canvasLengthToPoints(format.borderWidth??2)} label={showArrowhead?"Leader width":"Width"} min={1} max={50} decimals={1} compact={compact} color={format.borderColor??style.color} onValueChange={value=>update({borderWidth:pointsToCanvasLength(Number(value))},{phase:"preview"})} onValueCommit={value=>update({borderWidth:pointsToCanvasLength(Number(value))})} variant="pill" unit="pt" width="var(--chrome-field-w)"/>},
+        {id:"style",render:compact=>typeof lineStyleControl==="function"?lineStyleControl(compact):lineStyleControl},
+        ...(style.lineStyle==="cloud"?[{id:"bump",canCompact:false,render:()=><CloudBumpControl value={format.cloudIntensity} onChange={cloudIntensity=>update({cloudIntensity})}/>}]:[]),
+        ...(showArrowhead?[{id:"arrowhead",render:(compact:boolean)=><AnnotationDropdown
         open={open}
+        compact={compact}
         onOpenChange={setOpen}
         label="Arrowhead"
         value={head}
@@ -118,7 +105,8 @@ export function CalloutStyleControls({
           })
         }
         preserveFocus
-      />
+      />}]:[])
+      ]}/>
     </div>
   );
 }

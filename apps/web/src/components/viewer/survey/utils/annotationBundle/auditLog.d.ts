@@ -1,0 +1,1 @@
+export function buildAuditLog(input:{rows?:readonly unknown[];document?:{name?:string;id?:string;sourceSha256?:string};exportedAt:string;marks?:unknown;historyAvailable?:boolean}):{coverage:{events:number;from:string|null;to:string|null;historyAvailable:boolean;retentionDays:number|null;note:string};events:unknown[];[key:string]:unknown};

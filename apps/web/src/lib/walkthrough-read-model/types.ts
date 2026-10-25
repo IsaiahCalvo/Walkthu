@@ -101,11 +101,14 @@ export type AnnotationStrokeShape = {
   color: string;
   opacity: number;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
   locked?: boolean;
   order?: number;
   text?: import("../annotation-text").AnnotationText;
-  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
+  textMarkup?: import("../annotation-text-markup").AnnotationTextMarkup;
+  shape?: import("@/lib/annotation-shape").AnnotationShape;
+  measure?: import("@/lib/annotation-shape").AnnotationMeasure;
+  pageScale?: import("@/lib/annotation-shape").MeasureScale;
 };
 export type AnnotationRecord = {
   id: string;

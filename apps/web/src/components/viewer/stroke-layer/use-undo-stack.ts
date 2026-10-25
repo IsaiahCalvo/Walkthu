@@ -1,5 +1,6 @@
 "use client";
 
+import {recordViewerHistory} from "../viewer-session-history";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   emptyAnnotationHistory,
@@ -110,8 +111,9 @@ export function useUndoStack<TPayload>({
         historyRef.current = emptyAnnotationHistory();
       }
       replaceHistory(pushConfirmedHistory(historyRef.current, command), scopeEpoch);
+      recordViewerHistory(walkthroughId,command.redo,"commit");
     },
-    [gate, replaceHistory, scopeEpoch, scopeKey, snapshot.scopeEpoch],
+    [gate, replaceHistory, scopeEpoch, scopeKey, snapshot.scopeEpoch,walkthroughId],
   );
 
   const replay = useCallback(
@@ -149,6 +151,7 @@ export function useUndoStack<TPayload>({
           : null;
       const current = historyRef.current;
       if (result.ok) {
+        recordViewerHistory(walkthroughId,popped.entry.command[direction],direction);
         replaceHistory(
           updatedEntry
             ? direction === "undo"
@@ -179,6 +182,7 @@ export function useUndoStack<TPayload>({
       scopeEpoch,
       scopeKey,
       snapshot.scopeEpoch,
+      walkthroughId,
     ],
   );
 

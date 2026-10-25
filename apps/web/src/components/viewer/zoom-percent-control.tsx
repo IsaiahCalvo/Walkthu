@@ -1,11 +1,11 @@
 "use client";
+import {parseZoomPercentInput} from "./survey/utils/pageNavigationMath";
 
 import { useEffect, useRef, useState } from "react";
 import { SurveyIcon } from "./survey/SurveyIcon";
 import { useTooltip } from "./survey/tabs/Tooltip";
 import {
   clampZoomPercent,
-  MIN_ZOOM_PERCENT,
   normalizeZoomPercentInput,
 } from "./zoom-controls-model";
 
@@ -40,8 +40,9 @@ export function ZoomPercentControl({
   }
 
   function commitPercentEdit(value: string) {
-    const digits = value.replace(/\D/g, "");
-    const nextPercent = clampZoomPercent(Number(digits || MIN_ZOOM_PERCENT));
+    const parsed=parseZoomPercentInput(value);
+    if(parsed===null){setIsEditingPercent(false);return;}
+    const nextPercent=clampZoomPercent(parsed);
     setPercentInput(`${nextPercent}%`);
     setIsEditingPercent(false);
     onZoomPercentChange(nextPercent);
@@ -77,7 +78,7 @@ export function ZoomPercentControl({
               if (event.key === "Escape") {
                 setIsEditingPercent(false);
               }
-              if (event.key.length === 1 && !/\d/.test(event.key)) {
+              if (event.key.length === 1 && !/[\d.]/.test(event.key)) {
                 event.preventDefault();
               }
             }}

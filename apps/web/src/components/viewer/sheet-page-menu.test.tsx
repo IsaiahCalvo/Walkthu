@@ -17,6 +17,13 @@ describe("canvas additions to the shared page menu", () => {
     expect(close).toHaveBeenCalledTimes(2);
     expect(pagePick).not.toHaveBeenCalled();
   });
+  it("offers functional scale beside the source canvas actions without extra Paste or desktop Move rows",()=>{
+    const scale=vi.fn();
+    render(<SheetPageMenu menu={menu} pageKeys={["floor:0","floor:1"]} clipboard={[]} onClose={vi.fn()} onPick={vi.fn()} annotationPaste={vi.fn()} canvasActions={{selectAll:vi.fn(),pasteInPlace:vi.fn(),setScale:scale}}/>);
+    expect(screen.queryByRole("menuitem",{name:/^Paste$/})).toBeNull();
+    expect(screen.queryByRole("menuitem",{name:"Move down"})).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem",{name:"Set page scale"}));expect(scale).toHaveBeenCalledOnce();
+  });
   it("keeps canvas-only actions out of thumbnail page menus", () => {
     render(<SheetPageMenu menu={menu} pageKeys={["floor:0"]} clipboard={[]} onClose={vi.fn()} onPick={vi.fn()} />);
     expect(screen.queryByRole("menuitem",{name:"Select all on page"})).toBeNull();

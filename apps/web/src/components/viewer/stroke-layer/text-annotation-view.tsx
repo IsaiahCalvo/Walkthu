@@ -1,3 +1,5 @@
+import {ShapeStrokeView} from "./shape-render";
+import {textCloudStroke} from "./text-cloud-stroke";
 import type { CSSProperties } from "react";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { buildArrowheadRenderSpec } from "../survey/utils/calloutArrowhead";
@@ -117,7 +119,7 @@ export function TextAnnotationView({
         </g>
       ) : null}
       <g transform={`rotate(${box.angle} ${box.x} ${box.y})`}>
-        {stroke.text.kind === "callout" ? (
+        {stroke.lineStyle === "cloud" ? <ShapeStrokeView stroke={textCloudStroke([{xPct:box.x/width,yPct:box.y/height},{xPct:(box.x+box.width)/width,yPct:box.y/height},{xPct:(box.x+box.width)/width,yPct:(box.y+box.height)/height},{xPct:box.x/width,yPct:(box.y+box.height)/height}],format,stroke.color,stroke.opacity,stroke.text.kind==="callout")} width={width} height={height}/> : stroke.text.kind === "callout" ? (
           <rect
             x={box.x}
             y={box.y}

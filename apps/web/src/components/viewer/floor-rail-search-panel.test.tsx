@@ -97,6 +97,12 @@ describe("SearchPanel", () => {
     vi.restoreAllMocks();
   });
 
+  it("focuses the active open search and groups matches under source page headings",()=>{
+    renderSearchPanel({searchResults:[searchResult("a",1),searchResult("b",1),searchResult("c",2)],isOpen:true},{walkthroughId:"w",isActive:true});
+    expect(document.activeElement).toBe(screen.getByRole("textbox",{name:"Search text in PDF"}));
+    expect(screen.getByText("Page 1")).toBeTruthy();expect(screen.getByText("Page 2")).toBeTruthy();
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+  });
   it("clears results for an empty query", async () => {
     const props = renderSearchPanel();
 
@@ -166,7 +172,7 @@ describe("SearchPanel", () => {
     );
     const input = screen.getByPlaceholderText("Search text in PDF...");
 
-    fireEvent.click(screen.getByTitle("Next match (Enter)"));
+    fireEvent.click(screen.getByRole("button",{name:"Next match (Enter)"}));
     expect(props.onActiveSearchResultChange).toHaveBeenLastCalledWith("second");
     expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(second);
 
@@ -178,7 +184,7 @@ describe("SearchPanel", () => {
     expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(second);
   });
 
-  it("bounds rows, shows the logical total, and paginates to distant results", () => {
+  it("groups the full result list like Survey and reaches distant matches", () => {
     const results = Array.from({ length: 500 }, (_, index) =>
       searchResult(`result-${index}`, index + 1),
     );
@@ -209,19 +215,10 @@ describe("SearchPanel", () => {
     expect(screen.getByTestId("search-result-counter").textContent).toBe(
       "1 of 500",
     );
-    expect(document.querySelectorAll("[data-result-index]")).toHaveLength(120);
+    expect(document.querySelectorAll("[data-result-index]")).toHaveLength(500);
 
-    fireEvent.click(screen.getByRole("button", { name: "Next result page" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next result page" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next result page" }));
-
-    const rows = document.querySelectorAll("[data-result-index]");
-    expect(rows).toHaveLength(120);
+    expect(screen.getByRole("listbox",{name:"Search results"})).toBeTruthy();
     expect(document.querySelector('[data-result-index="450"]')).toBeTruthy();
-    expect(screen.getByTestId("search-result-counter").textContent).toBe(
-      "361 of 500",
-    );
-
     fireEvent.click(document.querySelector('[data-result-index="450"]')!);
     expect(screen.getByTestId("search-result-counter").textContent).toBe(
       "451 of 500",
@@ -229,7 +226,7 @@ describe("SearchPanel", () => {
     expect(onJumpToSearchResult).toHaveBeenLastCalledWith(results[450]);
   });
 
-  it("moves the bounded result window across an Enter boundary", () => {
+  it("keeps all grouped rows available when Enter moves to the next match", () => {
     const results = Array.from({ length: 240 }, (_, index) =>
       searchResult(`result-${index}`, index + 1),
     );
@@ -259,7 +256,7 @@ describe("SearchPanel", () => {
     input.focus();
     fireEvent.keyDown(input, { key: "Enter" });
 
-    expect(document.querySelector('[data-result-index="119"]')).toBeNull();
+    expect(document.querySelector('[data-result-index="119"]')).toBeTruthy();
     expect(document.querySelector('[data-result-index="120"]')).toBeTruthy();
     expect(screen.getByTestId("search-result-counter").textContent).toBe(
       "121 of 240",

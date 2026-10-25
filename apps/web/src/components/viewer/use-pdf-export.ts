@@ -1,5 +1,6 @@
 "use client";
 
+import {viewerPdfSessionHistory} from "./viewer-session-history";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/client";
@@ -106,7 +107,7 @@ export function usePdfExport({
     };
   }, [scopeKey]);
 
-  const exportActiveFloor = useCallback(async () => {
+  const exportActiveFloor = useCallback(async (format:"pdf"|"xfdf"|"review"|"print"="pdf") => {
     if (!ownsTarget || !target) return;
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -149,11 +150,14 @@ export function usePdfExport({
         );
         if (runRef.current !== run || signal.aborted) return;
         await exportAndDownloadPdf({
+          ...(format!=="pdf"?{format}:{}),
+          ...(format==="review"?{historyRows:viewerPdfSessionHistory(walkthroughId,target.floorId,target.assetId)}:{}),
           sourceUrl: floorAssetFileProxyUrl({
             id: target.assetId,
             storage_path: target.storagePath,
           }),
           annotationsByPage,
+          documentIdentity:{floorId:target.floorId,assetId:target.assetId},
           importedEdits,
           fileName: target.fileName,
           ...(pageOrder.length ? { pageOrder } : {}),

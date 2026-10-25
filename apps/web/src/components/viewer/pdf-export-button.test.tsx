@@ -81,6 +81,8 @@ function view(isActive: boolean, activeFloorId: string | null) {
   );
 }
 
+function railView(floors:FloorRecord[],activeFloorId:string|null){return <ViewerActiveStateProvider value={{isActive:true,walkthroughId}}><PdfExportButton toolbar walkthroughId={walkthroughId} title="Walk" floors={floors} activeFloorId={activeFloorId}/><ViewerRailActions walkthroughId={walkthroughId} title="Walk" floors={floors} activeFloorId={activeFloorId}/></ViewerActiveStateProvider>;}
+
 function cachedViews(active: "a" | "b") {
   const floors = [pdfFloor(floorA, "asset-a"), pdfFloor(floorB, "asset-b")];
   return (
@@ -126,7 +128,7 @@ beforeEach(() => {
 describe("PdfExportButton", () => {
   it("shows a tab download failure while its share menu remains closed", async()=>{
     mocks.snapshot.mockRejectedValue(new Error("Snapshot failed"));
-    render(<ViewerActiveStateProvider value={{isActive:true,walkthroughId}}><ViewerRailActions walkthroughId={walkthroughId} title="Walk" floors={[pdfFloor(floorB,"asset-b")]} activeFloorId={floorB}/></ViewerActiveStateProvider>);
+    render(railView([pdfFloor(floorB,"asset-b")],floorB));
     act(()=>requestWalkthroughPdfExport(walkthroughId));
     await waitFor(()=>expect(screen.getByRole("alert").textContent).toContain("Could not export this PDF. Try again."));
     expect(screen.getByRole("button",{name:"Share or download"}).getAttribute("aria-expanded")).toBe("false");
@@ -134,13 +136,13 @@ describe("PdfExportButton", () => {
 
   it("rejects a download when known floors have no usable active assets", async () => {
     const floor = {...pdfFloor(floorA,"missing"),active_asset_id:null};
-    render(<ViewerActiveStateProvider value={{isActive:true,walkthroughId}}><ViewerRailActions walkthroughId={walkthroughId} title="Walk" floors={[floor]} activeFloorId={null}/></ViewerActiveStateProvider>);
+    render(railView([floor],null));
     act(()=>requestWalkthroughPdfExport(walkthroughId));
     await waitFor(()=>expect(screen.getByRole("alert").textContent).toContain("no active PDF"));
   });
 
   it("rejects a queued no-PDF request and shows feedback outside the closed rail menu", async () => {
-    render(<ViewerActiveStateProvider value={{isActive:true,walkthroughId}}><ViewerRailActions walkthroughId={walkthroughId} title="Walk" floors={[]} activeFloorId={null}/></ViewerActiveStateProvider>);
+    render(railView([],null));
     act(()=>requestWalkthroughPdfExport(walkthroughId));
     await waitFor(()=>expect(screen.getByRole("alert").textContent).toContain("no active PDF"));
     expect(mocks.exportPdf).not.toHaveBeenCalled();
@@ -149,7 +151,7 @@ describe("PdfExportButton", () => {
   it("handles a tab download while the rail menu stays closed", async () => {
     mocks.snapshot.mockResolvedValue([]);mocks.importedSnapshot.mockResolvedValue([]);
     mocks.exportPdf.mockResolvedValue({blob:new Blob(),fileName:"b.pdf",written:0,removed:0,updated:0});
-    render(<ViewerActiveStateProvider value={{isActive:true,walkthroughId}}><ViewerRailActions walkthroughId={walkthroughId} title="Walk" floors={[pdfFloor(floorB,"asset-b")]} activeFloorId={floorB}/></ViewerActiveStateProvider>);
+    render(railView([pdfFloor(floorB,"asset-b")],floorB));
     act(()=>requestWalkthroughPdfExport(walkthroughId));
     await waitFor(()=>expect(mocks.exportPdf).toHaveBeenCalledTimes(1));
     expect(screen.getByRole("button",{name:"Share or download"}).getAttribute("aria-expanded")).toBe("false");

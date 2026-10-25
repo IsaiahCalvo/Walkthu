@@ -78,11 +78,12 @@ type WalkthroughPdfAnnotationSelectionPayload =
 
 export type WalkthroughStrokeSelectionStyle = {
   kind: "pen" | "highlighter";
-  tool?: "pen" | "highlighter" | "text" | "callout" | "shape-line" | "shape-arrow" | "shape-rect" | "shape-ellipse";
+  tool?: "pen" | "highlighter" | "text" | "callout" | "shape-line" | "shape-arrow" | "shape-rect" | "shape-ellipse" | "shape-polygon" | "shape-polyline" | "measure-length" | "measure-area";
   color: string;
   widthPx: number;
   opacity?: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  shapeStyle?: import("./annotation-shape").ShapeStyle;
   textFormat?: import("./annotation-text").AnnotationTextFormat;
 };
 
@@ -118,10 +119,13 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
   "walkthrough.nodes.erase.requested": { walkthroughId: string; nodeIds: string[] };
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
+  "walkthrough.measure.scale.state.changed": {walkthroughId:string;floorId:string;pageIndex:number;open:boolean;calibrating:boolean};
+  "walkthrough.measure.scale.requested": {walkthroughId:string;floorId:string;pageIndex:number};
+  "walkthrough.text.edit.requested": {walkthroughId:string;show:boolean};
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;
     preview?: boolean;
-    patch: { color?: string; widthPx?: number; opacity?: number; lineStyle?: "solid" | "dashed" | "dotted"; textFormat?: import("./annotation-text").AnnotationTextFormat };
+    patch: { color?: string; widthPx?: number; opacity?: number; lineStyle?: "solid" | "dashed" | "dotted" | "cloud"; shapeStyle?: import("./annotation-shape").ShapeStyle; textFormat?: import("./annotation-text").AnnotationTextFormat };
   };
   "walkthrough.stroke.selectionStyle.changed": {
     walkthroughId: string;

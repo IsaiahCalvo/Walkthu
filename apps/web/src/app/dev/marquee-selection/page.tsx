@@ -20,7 +20,9 @@ function safeRunId(value: string | string[] | undefined) {
   return slug ? `dev-marquee-${slug}` : "dev-marquee";
 }
 
-function buildFixture(id: string, pdf: boolean): WalkthroughDetails {
+function buildFixture(id: string, pdf: boolean, uuid = false): WalkthroughDetails {
+  const floorId=uuid?"10000000-0000-4000-8000-000000000001":"floor-1";
+  const assetId=uuid?"20000000-0000-4000-8000-000000000001":"asset-1";
   return {
     id,
     name: "Marquee Selection Harness",
@@ -30,13 +32,13 @@ function buildFixture(id: string, pdf: boolean): WalkthroughDetails {
     owner_id: "dev",
     floors: [
       {
-        id: "floor-1",
+        id: floorId,
         name: "Fixture Floor",
         level_index: 0,
-        active_asset_id: "asset-1",
+        active_asset_id: assetId,
         floor_assets: [
           {
-            id: "asset-1",
+            id: assetId,
             kind: "floor_plan",
             format: pdf ? "pdf" : "png",
             storage_path: "dev/marquee-fixture.svg",
@@ -52,7 +54,7 @@ function buildFixture(id: string, pdf: boolean): WalkthroughDetails {
     nodes: [
       {
         id: "node-window",
-        floor_id: "floor-1",
+        floor_id: floorId,
         nodeTypeId: "type-a",
         title: "Window target",
         pageIndex: 0,
@@ -63,7 +65,7 @@ function buildFixture(id: string, pdf: boolean): WalkthroughDetails {
       },
       {
         id: "node-crossing",
-        floor_id: "floor-1",
+        floor_id: floorId,
         nodeTypeId: "type-b",
         title: "Crossing target",
         pageIndex: 0,
@@ -125,7 +127,7 @@ function buildFixture(id: string, pdf: boolean): WalkthroughDetails {
     nodeMedia: {},
     nodeAudio: {},
     globalMedia: [],
-    nodeNotes: {"node-window":{id:"dev-node-note",node_id:"node-window",floor_id:"floor-1",walkthrough_id:id,input_kind:"typed",updated_at:"2026-06-04T00:00:00.000Z",text:JSON.stringify({type:"doc",content:[{type:"paragraph",content:[{type:"text",text:"Source node note"}]}]})}},
+    nodeNotes: {"node-window":{id:"dev-node-note",node_id:"node-window",floor_id:floorId,walkthrough_id:id,input_kind:"typed",updated_at:"2026-06-04T00:00:00.000Z",text:JSON.stringify({type:"doc",content:[{type:"paragraph",content:[{type:"text",text:"Source node note"}]}]})}},
     walkthroughNotes: { id: "dev-notes", node_id: null, floor_id: null, walkthrough_id: id, input_kind: "typed", updated_at: "2026-06-04T00:00:00.000Z", text: JSON.stringify({ type: "doc", content: [
       { type: "paragraph", content: [{ type: "text", text: "Annotation parity notes" }] },
       { type: "drawingCanvas", attrs: { width: 480, height: 240, dataUrl: null } },
@@ -141,7 +143,7 @@ function buildFixture(id: string, pdf: boolean): WalkthroughDetails {
 export default async function MarqueeSelectionDevPage({
   searchParams,
 }: {
-  searchParams: Promise<{ run?: string | string[] | undefined; pdf?: string; edit?: string; tabs?: string }>;
+  searchParams: Promise<{ run?: string | string[] | undefined; pdf?: string; edit?: string; tabs?: string; uuid?:string }>;
 }) {
   if (process.env.NODE_ENV === "production") {
     notFound();
@@ -150,7 +152,7 @@ export default async function MarqueeSelectionDevPage({
   const query = await searchParams;
   return (
     <MarqueeViewerFixture
-      initialData={buildFixture(safeRunId(query.run), query.pdf === "1")}
+      initialData={buildFixture(safeRunId(query.run), query.pdf === "1", query.uuid === "1")}
       withTabs={query.tabs === "1"}
       mode={query.edit === "1" ? "edit" : "readonly"}
     />

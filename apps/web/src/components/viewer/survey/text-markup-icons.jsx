@@ -1,0 +1,3 @@
+import {SurveyIcon} from './SurveyIcon';
+const assets={formatUnderline:'text-underline',formatStrikethrough:'text-strikethrough',formatHighlight:'text-highlight',formatSquiggle:'text-squiggle',formatHyperlink:'text-hyperlink',formatRedact:'text-redact'};
+export default function Icon({name,size=18,color='currentColor',style}) {const asset=assets[name];return asset?<span aria-hidden="true" style={{display:'block',width:size,height:size,backgroundColor:color,mask:`url(/survey-icons/${asset}.svg) center / contain no-repeat`,WebkitMask:`url(/survey-icons/${asset}.svg) center / contain no-repeat`,...style}}/>:<SurveyIcon name={name} size={size} color={color} style={style}/>;}

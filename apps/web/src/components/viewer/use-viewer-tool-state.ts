@@ -5,10 +5,12 @@ import type { ToolId } from "./viewer-toolbar";
 import {selectionModeStore} from "./survey/selection-mode-store";
 import {getSelectFamilyTransition} from "./survey/utils/selectModes";
 import {
-  getViewerToolHotkey,
   isSpacePanHotkey,
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
+
+import {TOOL_SHORTCUTS} from "./survey/utils/toolShortcuts";
+import {getStrokeStyleStore} from "./stroke-layer/stroke-style-store";
 
 const READONLY_TOOL_IDS: ReadonlySet<ToolId> = new Set(["select", "text-select", "pan"]);
 
@@ -73,6 +75,15 @@ export function useViewerToolState({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      if(event.defaultPrevented) return;
+      if(event.key === "Escape") {
+        spacePanRestoreToolRef.current=null;
+        activeToolRef.current="pan";
+        setActiveToolState("pan");
+        event.preventDefault();
+        return;
+      }
+
 
       if (isSpacePanHotkey(event.key, event.code)) {
         event.preventDefault();
@@ -86,20 +97,14 @@ export function useViewerToolState({
         return;
       }
 
-      if (!event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "v") {
-        const mode=event.altKey?"lasso":event.shiftKey?"text":"rectangle";
-        selectionModeStore.set({mode});
-        event.preventDefault();
-        spacePanRestoreToolRef.current=null;
-        activeToolRef.current=getSelectFamilyTransition(mode).activeTool;
-        setActiveToolState(activeToolRef.current);
-        return;
-      }
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-
-      const nextTool = getViewerToolHotkey(event.key);
-      if (!nextTool) return;
-      if (readonly && !READONLY_TOOL_IDS.has(nextTool)) return;
+      if (event.ctrlKey || event.metaKey) return;
+      const shortcut = TOOL_SHORTCUTS.find(binding => binding.key === event.key.toLowerCase()
+        && Boolean(binding.shift) === event.shiftKey && Boolean(binding.alt) === event.altKey);
+      if (!shortcut || (readonly && shortcut.mutates)) return;
+      if (shortcut.selectionMode) selectionModeStore.set({mode:shortcut.selectionMode});
+      if (shortcut.tool === "text-select") selectionModeStore.set({mode:"text"});
+      if (shortcut.eraserMode) getStrokeStyleStore().setEraserSettings({mode:shortcut.eraserMode});
+      const nextTool = shortcut.selectionMode ? getSelectFamilyTransition(shortcut.selectionMode).activeTool : shortcut.tool;
       event.preventDefault();
       spacePanRestoreToolRef.current = null;
       activeToolRef.current = nextTool;

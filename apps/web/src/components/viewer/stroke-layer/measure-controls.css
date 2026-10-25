@@ -1,0 +1,48 @@
+/* Survey styles.css button rules, scoped to its copied scale dialog. */
+[data-measure-scale-dialog] .btn {
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  /* UX 2026-09-16: hover/press feedback is a COLOUR change only, and a fast
+     one. Reference = Drawboard PDF, whose buttons transition
+     `color, background-color, border-color, fill, stroke` over 100ms
+     cubic-bezier(.4,0,.2,1) and nothing else. Survey used `all 0.2s`, which
+     animated the 1px hover lift and the shadow too, so a button visibly slid
+     and took twice as long to acknowledge the pointer. Listing the properties
+     means transform/box-shadow now land in one frame (no slide) while the
+     colour still eases. Do not put `all` back here. */
+  transition:
+    color 100ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 100ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 100ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 100ms cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  user-select: none;
+  outline: none;
+}
+
+[data-measure-scale-dialog] .btn-ghost {
+  background: transparent;
+  color: var(--text-2);
+  border: 1px solid transparent;
+}
+
+[data-measure-scale-dialog] .btn-active,
+[data-measure-scale-dialog] .btn-active:hover {
+  background: transparent;
+  color: var(--accent);
+  /* UX: active buttons must occupy EXACTLY the same box as .btn-default
+     (which carries border: 1px solid transparent). The toolbar's category
+     cluster is centered, so a 2px width change on the active button
+     re-centers and visibly jiggles every icon on each tool switch.
+     Keep the full 1px transparent border, not just border-color. */
+  border: 1px solid transparent;
+}

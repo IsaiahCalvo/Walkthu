@@ -1,0 +1,1 @@
+export function computeDrawnBoundaryShapePreviewGeometry(options:{tool:string;startX:number;startY:number;pointerX:number;pointerY:number;strokeWidth:number}):{outerBounds:{left:number;top:number;width:number;height:number};fabricProps:{left:number;top:number;width?:number;height?:number;rx?:number;ry?:number}};

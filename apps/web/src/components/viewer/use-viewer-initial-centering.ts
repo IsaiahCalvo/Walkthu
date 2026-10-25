@@ -8,6 +8,7 @@ import {
   type SetStateAction,
 } from "react";
 import { clampTransform, type ViewerTransform } from "./viewer-transform";
+import {viewerSideInsets,viewerTopInset} from "./viewer-side-room";
 import { fitPageTransform, measureViewerPages } from "./viewer-fit";
 
 type ViewerSize = {
@@ -76,7 +77,7 @@ export function useViewerInitialCentering({
       if (layerW === 0 || viewportW === 0) return;
       const page = measureViewerPages(viewport, transformRef.current)[0];
       const next = page
-        ? fitPageTransform("fit-page", page, viewportW, viewportH)
+        ? fitPageTransform("fit-page", page, viewportW, viewportH,{...viewerSideInsets(viewport),top:viewerTopInset(viewport)})
         : clampTransform(
             {
               tx: Math.max(0, (viewportW - layerW) / 2),

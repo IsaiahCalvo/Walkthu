@@ -112,11 +112,11 @@ export function useViewerTransformSession({
 
   const setTransform = useCallback<Dispatch<SetStateAction<ViewerTransform>>>(
     (update) => {
-      setTransformState((prev) => {
-        const next = typeof update === "function" ? update(prev) : update;
-        transformRef.current = next;
-        return next;
-      });
+      // React can replay state updaters while the live canvas has moved on.
+      // Compose against the live ref and give React a plain snapshot.
+      const next = typeof update === "function" ? update(transformRef.current) : update;
+      transformRef.current = next;
+      setTransformState(next);
     },
     [],
   );

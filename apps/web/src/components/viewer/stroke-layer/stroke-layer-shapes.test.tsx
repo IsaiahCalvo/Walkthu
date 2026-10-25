@@ -120,9 +120,9 @@ describe("StrokeLayer shapes", () => {
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     const input = createAnnotationAction.mock.calls[0]![0];
     expect(input.kind).toBe("pen");
-    expect(input.stroke.shape).toEqual({ kind: "arrow" });
+    expect(input.stroke.shape).toEqual({ kind: "arrow", arrowheadStyle:"solidTriangle",startArrowheadStyle:"none" });
     expect(input.stroke.geometry.type).toBe("centerline");
-    expect(input.stroke.geometry.segments).toHaveLength(2);
+    expect(input.stroke.geometry.segments).toHaveLength(1);
     expect(input.stroke.points).toEqual(input.stroke.geometry.segments[0]);
   });
 

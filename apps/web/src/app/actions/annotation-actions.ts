@@ -1,5 +1,6 @@
 "use server";
 
+import type { AnnotationTextMarkup } from "@/lib/annotation-text-markup";
 import type { AnnotationText } from "@/lib/annotation-text";
 
 import { randomUUID } from "node:crypto";
@@ -92,11 +93,14 @@ export type AnnotationStroke = {
   color: string;
   opacity: number;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
   locked?: boolean;
   order?: number;
   text?: AnnotationText;
-  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
+  textMarkup?: AnnotationTextMarkup;
+  shape?: import("@/lib/annotation-shape").AnnotationShape;
+  measure?: import("@/lib/annotation-shape").AnnotationMeasure;
+  pageScale?: import("@/lib/annotation-shape").MeasureScale;
 };
 
 export type CreateAnnotationInput = {

@@ -1,6 +1,7 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
 import type { ToolId } from "../viewer-toolbar";
+import {isMeasureTool} from "../measure-tool-dock";
 import { isShapeTool, type ShapeToolId } from "./shape-geometry";
 import type { StrokePoint } from "./stroke-path";
 
@@ -68,7 +69,7 @@ export function isStrokeLayerTool(tool: ToolId): boolean {
     tool === "eraser" ||
     tool === "text" ||
     tool === "callout" ||
-    isShapeTool(tool)
+    isShapeTool(tool) || isMeasureTool(tool)
   );
 }
 
@@ -166,7 +167,7 @@ export function annotationIdsForAvailableEvent(
   annotationsByPage: Record<string, AnnotationRecord[]>,
 ): string[] {
   return Object.values(annotationsByPage).flatMap((annotations) =>
-    annotations.map((annotation) => annotation.id),
+    annotations.filter(annotation=>!annotation.stroke.pageScale).map((annotation) => annotation.id),
   );
 }
 

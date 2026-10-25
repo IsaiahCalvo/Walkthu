@@ -1,12 +1,16 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
   type RailSearchResult,
   type SheetEntry,
 } from "./floor-rail-model";
+import {useViewerActiveState} from "./viewer-active-state";
+import {shouldIgnoreViewerHotkeyTarget} from "./viewer-hotkeys";
+import {openKeyboardShortcuts} from "./shortcut-help";
+import {HistoryPanel} from "./floor-rail-history-panel";
 import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
 import { SurveyIcon } from "./survey/SurveyIcon";
 import { RailPanelHeader, useRailPanelMotion } from "./rail-panel-chrome";
@@ -35,7 +39,7 @@ type Props = {
   footerAction?: ReactNode;
 };
 
-type RailTabId = "sheets" | "search" | "bookmarks";
+type RailTabId = "sheets" | "search" | "bookmarks" | "history";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
@@ -46,6 +50,7 @@ const tabs: Array<{ id: RailTabId; label: string; icon: string }> = [
   { id: "sheets", label: "Sheets", icon: "pages" },
   { id: "search", label: "Search Text", icon: "search" },
   { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
+  { id: "history", label: "History", icon: "history" },
 ];
 
 export function FloorRail({
@@ -71,6 +76,7 @@ export function FloorRail({
     () => sheetEntries ?? deriveSheetEntries(floors, nodes, pdfPageCounts),
     [floors, nodes, pdfPageCounts, sheetEntries],
   );
+  const viewer=useViewerActiveState();
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
   const tip = useTooltip();
@@ -84,6 +90,11 @@ export function FloorRail({
   });
 
 
+  useEffect(()=>{
+    if(!viewer.isActive||viewer.walkthroughId!==walkthroughId)return;
+    const keydown=(event:KeyboardEvent)=>{if(event.defaultPrevented||!(event.metaKey||event.ctrlKey)||event.altKey||event.shiftKey||event.key.toLowerCase()!=="f"||shouldIgnoreViewerHotkeyTarget(event.target))return;event.preventDefault();setActiveTab("search");setIsCollapsed(false);setHasOpened(true);queueMicrotask(()=>{const input=railRef.current?.querySelector<HTMLInputElement>('input[aria-label="Search text in PDF"]');input?.focus({preventScroll:true});input?.select();});};
+    window.addEventListener("keydown",keydown);return()=>window.removeEventListener("keydown",keydown);
+  },[viewer.isActive,viewer.walkthroughId,walkthroughId]);
   return (
     <aside
       ref={railRef}
@@ -93,7 +104,7 @@ export function FloorRail({
       // and lives in the sibling `[data-popup-portal]` container; the popup
       // is intentionally allowed to extend leftward into rail territory and
       // be visually covered).
-      className="absolute inset-y-0 left-0 z-[110] flex h-full shrink-0 flex-col border-r border-[var(--border-1)] bg-transparent pointer-events-none"
+      className="survey-controls absolute inset-y-0 left-0 z-[110] flex h-full shrink-0 flex-col border-r border-[var(--border-1)] bg-transparent pointer-events-none"
       style={{
         width: layoutOpen ? "308px" : "48px",
         fontFamily: FONT_FAMILY,
@@ -122,6 +133,7 @@ export function FloorRail({
           </div>
           <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
             <SearchPanel
+              isOpen={activeTab === "search" && !isCollapsed}
               entries={entries}
               searchResults={searchResults}
               activeSearchResultId={activeSearchResultId}
@@ -132,6 +144,7 @@ export function FloorRail({
               pageTextCache={caches.pageText}
             />
           </div>
+          <div className={activeTab === "history"?"flex min-h-0 flex-1 flex-col":"hidden"}><HistoryPanel walkthroughId={walkthroughId} onJump={onJump}/></div>
           <div className={activeTab === "bookmarks" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
             <BookmarksPanel
               key={walkthroughId}
@@ -146,7 +159,7 @@ export function FloorRail({
       ) : null}
       <div className="pointer-events-auto absolute inset-y-0 left-0 z-[1] flex w-12 flex-col bg-[var(--bg-chrome)]">
         <div className="relative flex flex-col gap-1 p-2">
-          {tabs.map((tab) => {
+          {tabs.filter(tab=>tab.id!=="history").map((tab) => {
             const isActive = !isCollapsed && activeTab === tab.id;
             return (
             <div
@@ -175,7 +188,7 @@ export function FloorRail({
         </div>
         {footerAction ? (
           <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1">
-            {footerAction}
+            <button type="button" aria-label="Keyboard shortcuts" onClick={openKeyboardShortcuts} className="chrome-icon-btn flex h-10 w-full items-center justify-center text-[var(--text-muted)]" {...tip("Keyboard shortcuts","right")}><SurveyIcon name="keyboard" size={18}/></button><button type="button" aria-label="History" aria-expanded={!isCollapsed&&activeTab==="history"} onClick={()=>{setHasOpened(true);setActiveTab("history");setIsCollapsed(!isCollapsed&&activeTab==="history");}} className="mx-auto flex h-6 w-6 items-center justify-center text-[var(--text-muted)]" {...tip("History","right")}><SurveyIcon name="history" size={14}/></button>{footerAction}
           </div>
         ) : null}
       </div>

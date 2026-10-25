@@ -171,7 +171,8 @@
       "source": "src/utils/lassoSelection.js",
       "target": "utils/lassoGeometry.js",
       "sha256": "831a651303e9a4fed6b7d3895551f3d7d1546fb54db7e60afdeeef029236ad52",
-      "targetSha256": "66325c9b5056dbda6bc5c3a414001da9672b1f329e36edb461104e0e9a5196a6"
+      "targetSha256": "66325c9b5056dbda6bc5c3a414001da9672b1f329e36edb461104e0e9a5196a6",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
     },
     {
       "source": "src/components/PageGridToggle.jsx",
@@ -268,7 +269,7 @@
       "source": "src/Icons.jsx",
       "target": "SurveyIcon.jsx",
       "sha256": "8683986a042f1fd13355c1265361cb08269c86d7713284be744be0c2115e651d",
-      "targetSha256": "55523cc2c9a2aa6cb21ae0f0b14a4bda52bf52b63a96cc2596e639be3c919ecf",
+      "targetSha256": "904e2f875f0726491af2c7d674810d14bcc5684d117c0591b5db89a1c9e2f098",
       "adaptation": "Survey SVG renderers with Walkthru asset/palette adapter."
     },
     {
@@ -298,6 +299,662 @@
       "sha256": "1e97aa91408005b70fc07b6a2bbe51f9592e1dac4c5b5b072d5a02a5c33f28d7",
       "targetSha256": "1e97aa91408005b70fc07b6a2bbe51f9592e1dac4c5b5b072d5a02a5c33f28d7",
       "adaptation": "Original reorder helpers."
+    },
+    {
+      "source": "src/hooks/useLoadoutTransition.js",
+      "target": "hooks/useLoadoutTransition.js",
+      "sha256": "56d28a0f48a3a4c6b8709f7328ab1de0cd71ae6f9fa0acdf16e33cc54049d7f1",
+      "targetSha256": "56d28a0f48a3a4c6b8709f7328ab1de0cd71ae6f9fa0acdf16e33cc54049d7f1"
+    },
+    {
+      "source": "src/hooks/useResponsiveToolbar.js",
+      "target": "hooks/useResponsiveToolbar.js",
+      "sha256": "598228b8d519a8df0610ab8dd4d9a0b1fbb7c10e51fcdcd7019403ffa65e2204",
+      "targetSha256": "598228b8d519a8df0610ab8dd4d9a0b1fbb7c10e51fcdcd7019403ffa65e2204"
+    },
+    {
+      "source": "src/utils/loadoutTransition.js",
+      "target": "utils/loadoutTransition.js",
+      "sha256": "cc957a3c3bbfdce5e42c965864aed4a6edf24ad3d49c30df62e0d55d6ab64934",
+      "targetSha256": "cc957a3c3bbfdce5e42c965864aed4a6edf24ad3d49c30df62e0d55d6ab64934"
+    },
+    {
+      "source": "src/utils/iconMorph.js",
+      "target": "utils/iconMorph.js",
+      "sha256": "54c4fc554877b0fe0c714f84301d4870247016c70cf2bbd287149105a260c70e",
+      "targetSha256": "54c4fc554877b0fe0c714f84301d4870247016c70cf2bbd287149105a260c70e"
+    },
+    {
+      "source": "src/utils/areaToolGlyphs.js",
+      "target": "utils/areaToolGlyphs.js",
+      "sha256": "a3f0682486833f3dfdd0696656c4a0461888bcf87d657a56bffe6d30913b12b4",
+      "targetSha256": "a3f0682486833f3dfdd0696656c4a0461888bcf87d657a56bffe6d30913b12b4"
+    },
+    {
+      "source": "src/utils/toolbarRows.js",
+      "target": "utils/toolbarRows.js",
+      "sha256": "957d4dfed65de7e3f81d95198e3b0f4313ae52f90f22dc1bedc8f8a60532d462",
+      "targetSha256": "957d4dfed65de7e3f81d95198e3b0f4313ae52f90f22dc1bedc8f8a60532d462"
+    },
+    {
+      "source": "src/utils/toolbarToolPressed.js",
+      "target": "utils/toolbarToolPressed.js",
+      "sha256": "c5f9c2f0ae63d29a07b029c6bf724ec4da0e0824321dc9868fa0ccc38ad0cc47",
+      "targetSha256": "c5f9c2f0ae63d29a07b029c6bf724ec4da0e0824321dc9868fa0ccc38ad0cc47"
+    },
+    {
+      "source": "src/utils/toolbarColourGroup.js",
+      "target": "utils/toolbarColourGroup.js",
+      "sha256": "9c1c2a1071cde4a406dac6a4f7e2cd57182f3fc27d1bc73ddd0f84e78039cdec",
+      "targetSha256": "9c1c2a1071cde4a406dac6a4f7e2cd57182f3fc27d1bc73ddd0f84e78039cdec"
+    },
+    {
+      "source": "src/utils/pageNavigationMath.js",
+      "target": "utils/pageNavigationMath.js",
+      "sha256": "981f8d7183a7a329b8ba202b1316b7f045fa1feb5be932068ccb41fa918cded8",
+      "targetSha256": "981f8d7183a7a329b8ba202b1316b7f045fa1feb5be932068ccb41fa918cded8"
+    },
+    {
+      "source": "src/utils/viewerTopOverlay.js",
+      "target": "utils/viewerTopOverlay.js",
+      "sha256": "ff3d0809fef11d2ca1b7c282710b965ea54abd9aaffe8989ca90e74c84b97c1b",
+      "targetSha256": "ff3d0809fef11d2ca1b7c282710b965ea54abd9aaffe8989ca90e74c84b97c1b"
+    },
+    {
+      "source": "src/utils/pdfTextMarkup.js",
+      "target": "utils/pdfTextMarkup.js",
+      "sha256": "5d251b6b60f0a11a348932234f8f5e4887a6d12a951a0bde5fefe9b54cea1e64",
+      "targetSha256": "5d251b6b60f0a11a348932234f8f5e4887a6d12a951a0bde5fefe9b54cea1e64"
+    },
+    {
+      "source": "src/utils/pagePresentation.js",
+      "target": "utils/pagePresentation.js",
+      "sha256": "b1bbbe964ee3ed6a83a96a3345075b2cd286ade010f7d9da9d89ff2e181d5423",
+      "targetSha256": "b1bbbe964ee3ed6a83a96a3345075b2cd286ade010f7d9da9d89ff2e181d5423"
+    },
+    {
+      "source": "src/utils/textSelectionQuickMenu.js",
+      "target": "utils/textSelectionQuickMenu.js",
+      "sha256": "02199c64162cb203fb471d66358dc7b92877cbb61f07a6bb979a55f9c1967ddb",
+      "targetSha256": "02199c64162cb203fb471d66358dc7b92877cbb61f07a6bb979a55f9c1967ddb"
+    },
+    {
+      "source": "src/components/QuickStyleControls.jsx",
+      "target": "components/QuickStyleControls.jsx",
+      "sha256": "fc041256bbb7040cf02e1ad43d62ae8ffb5c1ce869d0ab45805c35fb7c0c2641",
+      "targetSha256": "f6cbfa262dd1e9e752e9eb614fe2616b2ec297801001bd04e40d68324f849adc",
+      "adaptation": "Walkthru imports, editor/viewer ownership, read-only and anchored portal adapters; source controls retained."
+    },
+    {
+      "source": "src/components/QuickStyleControls.css",
+      "target": "components/QuickStyleControls.css",
+      "sha256": "4bfa641d9ac5183278810750502469f5ce1f5d1ec7bb6d25fc429901614cf5d8",
+      "targetSha256": "4bfa641d9ac5183278810750502469f5ce1f5d1ec7bb6d25fc429901614cf5d8"
+    },
+    {
+      "source": "src/components/TextSelectionActionBar.jsx",
+      "target": "components/TextSelectionActionBar.jsx",
+      "sha256": "34d011114c204c7a4914a44ff7c3c4b9e8303b1f9ad3b62be80ce1533f10c8ff",
+      "targetSha256": "734eb9dccc6f72f50550443d9e0e9aa68a9512d08a9386104787e97674b6664b",
+      "adaptation": "Walkthru imports, editor/viewer ownership, read-only and anchored portal adapters; source controls retained."
+    },
+    {
+      "source": "src/components/TextSelectionActionBar.css",
+      "target": "components/TextSelectionActionBar.css",
+      "sha256": "f2eaddede301d17d9dbfbd4fdebcf35ed387523686cd9d0805199c5722a542bc",
+      "targetSha256": "f2eaddede301d17d9dbfbd4fdebcf35ed387523686cd9d0805199c5722a542bc"
+    },
+    {
+      "source": "src/components/TextSelectionQuickMenu.jsx",
+      "target": "components/TextSelectionQuickMenu.jsx",
+      "sha256": "77653a49c3974d1b4a1b6e18dbb5d5dd5e9b9c90797ae2fdb79fad0d857979fd",
+      "targetSha256": "dda479d251a04a35b9fa91a3d52f0476423644a2e900c4a5f7c14460e4f797f7",
+      "adaptation": "Walkthru imports, editor/viewer ownership, read-only and anchored portal adapters; source controls retained."
+    },
+    {
+      "source": "src/components/TextSelectionQuickMenu.css",
+      "target": "components/TextSelectionQuickMenu.css",
+      "sha256": "ac0df58b6fe95a085733e3aa98eaf3a6ec53c72a14e92108d7d7c394be7f3c76",
+      "targetSha256": "ac0df58b6fe95a085733e3aa98eaf3a6ec53c72a14e92108d7d7c394be7f3c76"
+    },
+    {
+      "source": "src/components/ToolbarOverflowMenu.jsx",
+      "target": "components/ToolbarOverflowMenu.jsx",
+      "sha256": "2dfb8f93eb0e1555cf979883ddfe33a14f410508c29458a2194faee6ec77c301",
+      "targetSha256": "b3bdaf0831687297871814bc8e437b9a73c487ce8929ecd15d9165b3562ddd49",
+      "adaptation": "Walkthru imports, editor/viewer ownership, read-only and anchored portal adapters; source controls retained."
+    },
+    {
+      "source": "src/AppShell.jsx",
+      "target": "toolbar-chrome.tsx",
+      "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
+      "targetSha256": "8e720eb25fcd5240687055c0229a9374ce5d7412296a41d7d5f5a82c905d9303",
+      "adaptation": "Extracted toolbar hosts/settings with Walkthru typed state, action and palette adapters; own pins retained; excluded Survey/Spaces/Layers."
+    },
+    {
+      "source": "src/AppShell.jsx",
+      "target": "../annotation-tool-dock.tsx",
+      "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
+      "targetSha256": "df1936bd0e5f9ed0393f2706fb2aaf93f9a816accdab50b82d784c58cdb51461",
+      "adaptation": "Extracted toolbar hosts/settings with Walkthru typed state, action and palette adapters; own pins retained; excluded Survey/Spaces/Layers."
+    },
+    {
+      "source": "src/AppShell.jsx",
+      "target": "../annotation-text-controls.tsx",
+      "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
+      "targetSha256": "9a46bb10ed3b1f74bc2d4d7e9c3051e4b7e74348d99a950b9675c27c5751adc3",
+      "adaptation": "Extracted toolbar hosts/settings with Walkthru typed state, action and palette adapters; own pins retained; excluded Survey/Spaces/Layers."
+    },
+    {
+      "source": "src/AppShell.jsx",
+      "target": "../callout-style-controls.tsx",
+      "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
+      "targetSha256": "b611d886c5638d6ba2c06a1820c11023de9b1dd31ec83330d41ac097b9061ad6",
+      "adaptation": "Extracted toolbar hosts/settings with Walkthru typed state, action and palette adapters; own pins retained; excluded Survey/Spaces/Layers."
+    },
+    {
+      "source": "src/sidebar/PageActionsMenu.jsx",
+      "target": "sidebar/PageActionsMenu.jsx",
+      "sha256": "a7361c2f6eba3099c6c86f39dcdb3fda9ee4ae449357108408a9a1e09e2c4b81",
+      "targetSha256": "5ae678f42d61e32c8cdd862e392fbcfb6ec7870b931e1e8325efc5ec9c64a36a",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/sidebar/pageThumbnailBox.js",
+      "target": "sidebar/pageThumbnailBox.js",
+      "sha256": "be0285c91322b5120f32fce1e639512e16b58dce2d2b20946c48e767006724f2",
+      "targetSha256": "be0285c91322b5120f32fce1e639512e16b58dce2d2b20946c48e767006724f2"
+    },
+    {
+      "source": "src/sidebar/searchTextPanel.css",
+      "target": "sidebar/searchTextPanel.css",
+      "sha256": "05d1d4830a71ad08b2e6ecb03777cbef896d485be23077560accccae665578c6",
+      "targetSha256": "723656625e4b9b406aa9295571699311a8bfa3aac9866e7daeb32deb60fb8482",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/tools/qpdf.js",
+      "target": "tools/qpdf.js",
+      "sha256": "ab3e00d204735b2ea44f7afafef94234e04d853a70387ee9c3e2df5475ebccc6",
+      "targetSha256": "ab3e00d204735b2ea44f7afafef94234e04d853a70387ee9c3e2df5475ebccc6"
+    },
+    {
+      "source": "src/tools/jpeg.js",
+      "target": "tools/jpeg.js",
+      "sha256": "15d0dab7f7123217295a2583019c74b76e1ccf053dd937b31fa3e331a13c8535",
+      "targetSha256": "15d0dab7f7123217295a2583019c74b76e1ccf053dd937b31fa3e331a13c8535"
+    },
+    {
+      "source": "src/tools/inApp.js",
+      "target": "tools/inApp.js",
+      "sha256": "7bd9c6969b89041fba5dd106a9a051769ca8bebcced477837ff140a1cc7a866d",
+      "targetSha256": "7bd9c6969b89041fba5dd106a9a051769ca8bebcced477837ff140a1cc7a866d"
+    },
+    {
+      "source": "src/tools/ocr-browser.js",
+      "target": "tools/ocr-browser.js",
+      "sha256": "6df43c4f67a53d6063e2d3fbf886098efc19364f581e32dafcaf27e51847c9c7",
+      "targetSha256": "f36c38bee354298e0b4d78647836206fe1a6baae85f94714903837297e4644de",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/tools/errors.js",
+      "target": "tools/errors.js",
+      "sha256": "aa14c3ffe5fca227c181d0f49e43f773f538a0c40c2c1dbcd00e6c4a71366b56",
+      "targetSha256": "aa14c3ffe5fca227c181d0f49e43f773f538a0c40c2c1dbcd00e6c4a71366b56"
+    },
+    {
+      "source": "src/tools/ranges.js",
+      "target": "tools/ranges.js",
+      "sha256": "23736823047715e87acc636e1ee9ebb36b627c5fe33c65434532cf7dc24c2a00",
+      "targetSha256": "23736823047715e87acc636e1ee9ebb36b627c5fe33c65434532cf7dc24c2a00"
+    },
+    {
+      "source": "src/tools/ops.js",
+      "target": "tools/ops.js",
+      "sha256": "b0b0285aca4f0346564ee397197b05d912ad041adf8c3409ba81fe3653839037",
+      "targetSha256": "b0b0285aca4f0346564ee397197b05d912ad041adf8c3409ba81fe3653839037"
+    },
+    {
+      "source": "src/tools/browser.js",
+      "target": "tools/browser.js",
+      "sha256": "f2ccab779fd0b71de69e4a87ab5c4a2d09b5b2a80e7f88d1620f73d61e772240",
+      "targetSha256": "552029118a6e2df8d7104df53d58c3aef762f43a8446f379b1358140a54d1365",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/tools/ocr.js",
+      "target": "tools/ocr.js",
+      "sha256": "58a0f929b46de94a8e442d64d48fd0390c937e2b2ec3a9215f9317842ea56ff2",
+      "targetSha256": "58a0f929b46de94a8e442d64d48fd0390c937e2b2ec3a9215f9317842ea56ff2"
+    },
+    {
+      "source": "src/tools/compress.js",
+      "target": "tools/compress.js",
+      "sha256": "dfe70cdf9f10a653b5682fee6ccc8faaf555a76d00823eec3afc89d4e4564fab",
+      "targetSha256": "dfe70cdf9f10a653b5682fee6ccc8faaf555a76d00823eec3afc89d4e4564fab"
+    },
+    {
+      "source": "src/utils/keyboardModality.js",
+      "target": "utils/keyboardModality.js",
+      "sha256": "33cdb9ba46c5939e44961b4c266cbbde5112518227f3e84ec1110a2654e587ef",
+      "targetSha256": "45c1802671d23f995bc4e3b8a7ae2caa28fbf3dc32f65b5c95c257a978f199cb",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/utils/revisionCloudGeometry.js",
+      "target": "utils/revisionCloudGeometry.js",
+      "sha256": "9168e973eb57a78021408176575b8b35de50398e71b7199a1f088221bdafe986",
+      "targetSha256": "9168e973eb57a78021408176575b8b35de50398e71b7199a1f088221bdafe986"
+    },
+    {
+      "source": "src/utils/lineRenderHelpers.js",
+      "target": "utils/lineRenderHelpers.js",
+      "sha256": "5123797d38a8ca6e8559a81034264ee9d5187e778bee270690f9d416d605c29d",
+      "targetSha256": "5123797d38a8ca6e8559a81034264ee9d5187e778bee270690f9d416d605c29d"
+    },
+    {
+      "source": "src/utils/formWidgetPointerTargets.js",
+      "target": "utils/formWidgetPointerTargets.js",
+      "sha256": "dbf93cd106df6f99f0e78e2cff2cb296693e97df9faff28c2a5a4008c69d6390",
+      "targetSha256": "401679a2de98269c230fd23deca2a7cb37a45071090c6271dc9b334fb07995ff",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/utils/cloudShapeTool.js",
+      "target": "utils/cloudShapeTool.js",
+      "sha256": "49feff4a11c491751d45963b11d3aaa3b02f71ca0debb7baca26d2f1831a2036",
+      "targetSha256": "49feff4a11c491751d45963b11d3aaa3b02f71ca0debb7baca26d2f1831a2036"
+    },
+    {
+      "source": "src/utils/searchMatchNavigation.js",
+      "target": "utils/searchMatchNavigation.js",
+      "sha256": "786230e03303d640cb00a221c889f35e4876c9197831958ff5ce27f14a2b463b",
+      "targetSha256": "786230e03303d640cb00a221c889f35e4876c9197831958ff5ce27f14a2b463b"
+    },
+    {
+      "source": "src/utils/inkGeometryTransform.js",
+      "target": "utils/inkGeometryTransform.js",
+      "sha256": "ba457c9638c34ef7ce4470f060bff1ae5b7bc123f84e5a851cd14fc621ef6ebe",
+      "targetSha256": "ba457c9638c34ef7ce4470f060bff1ae5b7bc123f84e5a851cd14fc621ef6ebe"
+    },
+    {
+      "source": "src/utils/toolShortcuts.js",
+      "target": "utils/toolShortcuts.js",
+      "sha256": "bca5acfbbd679b31d23678f4bdfab4d7f716c6893d5ff9cd77da9242fa61718c",
+      "targetSha256": "7675a74cbfca97f8020b1d3a811eb21cf69e0345641b80a28bd6a9e143eff6b4",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/utils/keyboardShortcuts.js",
+      "target": "utils/keyboardShortcuts.js",
+      "sha256": "bc2a2d4aa458c82488046506a6921e1afad218c3e8d0f20fa1c84b755e3cc34a",
+      "targetSha256": "d418795bae3886cdefc6c166f2f455ffed3de0a33fda334429b38c856995fe87",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/utils/lineGeometry.js",
+      "target": "utils/lineGeometry.js",
+      "sha256": "2c0cae644e44f60c774823c295980d1aa00e8e6fa1ff5a36b51a283d419b9dab",
+      "targetSha256": "2c0cae644e44f60c774823c295980d1aa00e8e6fa1ff5a36b51a283d419b9dab"
+    },
+    {
+      "source": "src/utils/quickStylePresets.js",
+      "target": "utils/quickStylePresets.js",
+      "sha256": "64a5d0660d02fdc96cdcc7f959c1e3c1a1e2bf6a97a6f8e46eead711bdb417a2",
+      "targetSha256": "64a5d0660d02fdc96cdcc7f959c1e3c1a1e2bf6a97a6f8e46eead711bdb417a2"
+    },
+    {
+      "source": "src/utils/polyDraft.js",
+      "target": "utils/polyDraft.js",
+      "sha256": "edaebff01bd20e9ab7b3332c743cf03ccbce9cbcce45bbaaf720d53f44c614d5",
+      "targetSha256": "edaebff01bd20e9ab7b3332c743cf03ccbce9cbcce45bbaaf720d53f44c614d5"
+    },
+    {
+      "source": "src/utils/historyFeed.js",
+      "target": "utils/historyFeed.js",
+      "sha256": "c235a90dae90c79ca0423c268dc060071bb367c4a62e252d604cb71207c52048",
+      "targetSha256": "c235a90dae90c79ca0423c268dc060071bb367c4a62e252d604cb71207c52048"
+    },
+    {
+      "source": "src/utils/lineStyleOptions.js",
+      "target": "utils/lineStyleOptions.js",
+      "sha256": "0afd88ea274168f59ea50fa552de1755f66c17dd6e4f692b705ff298f101521f",
+      "targetSha256": "0afd88ea274168f59ea50fa552de1755f66c17dd6e4f692b705ff298f101521f"
+    },
+    {
+      "source": "src/utils/annotationSize.js",
+      "target": "utils/annotationSize.js",
+      "sha256": "c8d076a65ce0380d658a186db8415698c4dc0533317c325e5d42fb70ccd0b40c",
+      "targetSha256": "c8d076a65ce0380d658a186db8415698c4dc0533317c325e5d42fb70ccd0b40c"
+    },
+    {
+      "source": "src/utils/shapeCommitGeometry.js",
+      "target": "utils/shapeCommitGeometry.js",
+      "sha256": "d7c9dcc6555a30309f6d7736ac0c1742b73fbda276a0dd8b3bca64501e90d52d",
+      "targetSha256": "d7c9dcc6555a30309f6d7736ac0c1742b73fbda276a0dd8b3bca64501e90d52d"
+    },
+    {
+      "source": "src/utils/svgBoundingBox.js",
+      "target": "utils/svgBoundingBox.js",
+      "sha256": "6cb4ce782971960eaacceb5dc8f1f5aff8ce39f6686b510afe45498431bd263a",
+      "targetSha256": "6cb4ce782971960eaacceb5dc8f1f5aff8ce39f6686b510afe45498431bd263a"
+    },
+    {
+      "source": "src/utils/pdfViewportScrollbar.js",
+      "target": "utils/pdfViewportScrollbar.js",
+      "sha256": "72ac338d4504fa86fe158b70219772716b43bd06c0a128e54f06a03661b29768",
+      "targetSha256": "af033a530ed149d5eeddc95f7271d1f705c67b2c7413046e988209eaa7705331",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/utils/inkPathNormalization.js",
+      "target": "utils/inkPathNormalization.js",
+      "sha256": "9e0110de42cffdd22c1b51278083b4eae5618f7ec0611f45f6827b0c09ac418a",
+      "targetSha256": "9e0110de42cffdd22c1b51278083b4eae5618f7ec0611f45f6827b0c09ac418a"
+    },
+    {
+      "source": "src/utils/brushAdjustGesture.js",
+      "target": "utils/brushAdjustGesture.js",
+      "sha256": "6e1d05f8212e5100902ef5ae99bd76772b6c3d776d6d0ea7fc9260df0cfc6478",
+      "targetSha256": "72d95da467e6b011d8db8dde618ff67fd2305c9c6159edfac0e66eca6743f991",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/utils/draftKeyboardTarget.js",
+      "target": "utils/draftKeyboardTarget.js",
+      "sha256": "7eb2b3ea243316585cdaddd23708dafcce93e6779868e65a872f428d4e151314",
+      "targetSha256": "7eb2b3ea243316585cdaddd23708dafcce93e6779868e65a872f428d4e151314"
+    },
+    {
+      "source": "src/utils/customKeyboardShortcuts.js",
+      "target": "utils/customKeyboardShortcuts.js",
+      "sha256": "334944a0598c17d0c1211de7f5e48c8e90297bb294f9986cb69b014425dcacd3",
+      "targetSha256": "f073921aa55531bf0aa152c2b4cdefa9b36fb70d5b594dbff5c2a293f4dc6e5e",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/utils/pdfAnnotationAppearance.js",
+      "target": "utils/pdfAnnotationAppearance.js",
+      "sha256": "39c4eb5808749567502a310d6528535d373eb17042d54bb198854491aad3bc44",
+      "targetSha256": "39c4eb5808749567502a310d6528535d373eb17042d54bb198854491aad3bc44"
+    },
+    {
+      "source": "src/utils/motion.js",
+      "target": "utils/motion.js",
+      "sha256": "6952188bae0acd26b24bf3c6f3925df878567338aa54e1b13c631c42087fcb97",
+      "targetSha256": "6952188bae0acd26b24bf3c6f3925df878567338aa54e1b13c631c42087fcb97"
+    },
+    {
+      "source": "src/utils/overlayScrollbars.js",
+      "target": "utils/overlayScrollbars.js",
+      "sha256": "4807be1dab0189c7bc7a73d67ccba0180137e04ae5cda4b74dfb8e75e264428b",
+      "targetSha256": "2ed30da99e496e9cf8f3645010d71ffa0502d4a866f4b4036fe1af1070ca9fa6",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/utils/cloudAnnotationGeometry.js",
+      "target": "utils/cloudAnnotationGeometry.js",
+      "sha256": "adfb7f848038b0330739f9f4302193968539bcb724ef4b4ac805a9f6b7189516",
+      "targetSha256": "adfb7f848038b0330739f9f4302193968539bcb724ef4b4ac805a9f6b7189516"
+    },
+    {
+      "source": "src/utils/textCloudBorder.js",
+      "target": "utils/textCloudBorder.js",
+      "sha256": "70324ee4026d7cea05a0fcbb3f53790e2edc5261430d880edd5bb7c2f503d7b9",
+      "targetSha256": "70324ee4026d7cea05a0fcbb3f53790e2edc5261430d880edd5bb7c2f503d7b9"
+    },
+    {
+      "source": "src/components/AnnotationSizeControl.css",
+      "target": "components/AnnotationSizeControl.css",
+      "sha256": "041aed99bf66a3905f1b57fcc72391a7f59e42212d76cedfb7e44ff6312cd199",
+      "targetSha256": "041aed99bf66a3905f1b57fcc72391a7f59e42212d76cedfb7e44ff6312cd199"
+    },
+    {
+      "source": "src/components/KeyboardShortcutsOverlay.jsx",
+      "target": "components/KeyboardShortcutsOverlay.jsx",
+      "sha256": "f94222619f16341076036292d8c3430a5ac4c422e8a20bb999bd390647fca34b",
+      "targetSha256": "c8fbe794dcb9b93fce0b0968dc0ed4ca68d59a242559bb16af7347316e71fa7c",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/ExportMenu.jsx",
+      "target": "components/ExportMenu.jsx",
+      "sha256": "ce9d3b96d1d046acf60b7f772926370590271d2d27e4d6e468917bd20606c8e2",
+      "targetSha256": "e06444562ca92ad50e784313f57e9c6fd54420ea285dfe35ccb8fb9341795606",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/PdfToolsDialog.jsx",
+      "target": "components/PdfToolsDialog.jsx",
+      "sha256": "11c55e97bb77c5df1ae54f6d811adffe73f10137e8160faac7f66c17ce13b485",
+      "targetSha256": "80be40781bb4e36bdee4e1cd8c9fc4f419d1a6d57b880c76d9a75731100f3357",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/MotionPresence.jsx",
+      "target": "components/MotionPresence.jsx",
+      "sha256": "fb4b0c401f8856913001cf69d803d9624bfcfbac73b65e5f5b95dca41d1992c8",
+      "targetSha256": "6666d58592b29820c2024ad1d4618ee009ccd098a35c2e26e08643052ecef1e5",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/AnchoredPopover.jsx",
+      "target": "components/AnchoredPopover.jsx",
+      "sha256": "ab0ef8d83401f7ec9a211139351e4d24221e1a698ce296ac67792e3ca7ef44a5",
+      "targetSha256": "ab0ef8d83401f7ec9a211139351e4d24221e1a698ce296ac67792e3ca7ef44a5"
+    },
+    {
+      "source": "src/components/SectionIconButton.css",
+      "target": "components/SectionIconButton.css",
+      "sha256": "74538a94b476b1a7982015ef4e09915df0d30ec0c58b69484a70196562de1e05",
+      "targetSha256": "74538a94b476b1a7982015ef4e09915df0d30ec0c58b69484a70196562de1e05"
+    },
+    {
+      "source": "src/components/Spinner.jsx",
+      "target": "components/Spinner.jsx",
+      "sha256": "d1c70b566caad359a23f377fca9fd87d6772fac85c935e27ffe97c013c0aca09",
+      "targetSha256": "d1c70b566caad359a23f377fca9fd87d6772fac85c935e27ffe97c013c0aca09"
+    },
+    {
+      "source": "src/components/dismissRules.js",
+      "target": "components/dismissRules.js",
+      "sha256": "13e4a4f549c0c3b48b22972b7c9bf0e4c2a14b235503431be5f6d2567c812b7e",
+      "targetSha256": "907eaf33c91cc53b18f4c2f650e832c24d22af7126970ef1743eaded92695e42",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/DismissBarrier.jsx",
+      "target": "components/DismissBarrier.jsx",
+      "sha256": "fa0614e1786dcb0f29ea5ae1644d1e4d36a20ee257e25e4132c3cabe4856d83c",
+      "targetSha256": "47014a63232af2862990cac25a289a52597b7eb261d86792d8b07190115afded",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/AnnotationDropdown.css",
+      "target": "components/AnnotationDropdown.css",
+      "sha256": "fda8b9ef70459e83af6fbf6978f2da2ba38e7ba5cdf7bdf2b8102788fdbfe29c",
+      "targetSha256": "63955c8b12e659ef091d9f7e66d6a6534847333b14e1cab13660853b10c3102d",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/CompactColorPicker.jsx",
+      "target": "components/CompactColorPicker.jsx",
+      "sha256": "0ac1c5efa4cd5e97f5d6c1f746a3fc6ac0c596c6cf15242d43b900699ab48fb9",
+      "targetSha256": "dc23f4befbd975138de4c7673c404345cce05755abb2f0f6a2f85bfed08fc579",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/SectionIconButton.jsx",
+      "target": "components/SectionIconButton.jsx",
+      "sha256": "bdc8291522e312a3b12f8a6ffc32dfe579e507455082430b145d4c97407beeb7",
+      "targetSha256": "2c57ecb17b2b3700f23d714c273d3df8dc853d60b93a42e4970082fd3950b93d",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/MeasureScaleDialog.jsx",
+      "target": "components/MeasureScaleDialog.jsx",
+      "sha256": "f250b52f1806e55da1aac54c60731c599b4fada95c71c3dce05d2a241b97ab07",
+      "targetSha256": "f1fb1a06f628ec4b4feed959994430fab6c3d53bb3ec4f664f07699c38f961a9",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/AnnotationDropdown.jsx",
+      "target": "components/AnnotationDropdown.jsx",
+      "sha256": "a5124565625f1840db2d5691eef119457e8b09824e6c3f26508bfb3090de3cf4",
+      "targetSha256": "79b7b8d3e1d17633eb20d0922590ffc9daaff303611673de63c115c625b5f216",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/AnnotationSizeControl.jsx",
+      "target": "components/AnnotationSizeControl.jsx",
+      "sha256": "646ca7d46960f34699f1d11dc4297a27fb73e7d978828c2d07a7bb39568e2015",
+      "targetSha256": "f33300375414773e32f44bb6dc8d7d4515d7af71bfc2622b19988541d1c8d5a8",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/PdfToolsDialog.css",
+      "target": "components/PdfToolsDialog.css",
+      "sha256": "14c1813648c9d01b53d4f478f36ee1bc4f51a69b4749ccffba29b2e1daa0ffec",
+      "targetSha256": "eb61a662e827e1b7aaaffa8a59175fab85dc339e8446497f051c13687e8fd586",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/hooks/useFocusTrap.js",
+      "target": "hooks/useFocusTrap.js",
+      "sha256": "e14cd35663dd774cdf367d387f09d36d452c14da1327e4c5f52c043738aaa898",
+      "targetSha256": "b3d1c75ada56e7f9caf3241a988eae359c9f7224ecf80efdfeb6807e54d0067b",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/hooks/useMenuFocus.js",
+      "target": "hooks/useMenuFocus.js",
+      "sha256": "4004c71e1a7720f8ce61c9090fcab7d7a9331bd8921f057e6951d85a3d17b7db",
+      "targetSha256": "a465af438a5a7fbfcfb66d3ed7a5f7c2fd08dd1dc7d1771b142acb0cb7d66ead",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/hooks/modalStack.js",
+      "target": "hooks/modalStack.js",
+      "sha256": "3bccfbbba3f9dfde886fb1cb8d76ffaf8d7d5c8e0b3d3b38fae10c3639eb4fd5",
+      "targetSha256": "3bccfbbba3f9dfde886fb1cb8d76ffaf8d7d5c8e0b3d3b38fae10c3639eb4fd5"
+    },
+    {
+      "source": "src/vendor/martinezPolygonClipping.js",
+      "target": "vendor/martinezPolygonClipping.js",
+      "sha256": "e9785502c523bc281fbe4949dcbc52f1831e294ab1ad5185eb25da89d51cd0be",
+      "targetSha256": "e9785502c523bc281fbe4949dcbc52f1831e294ab1ad5185eb25da89d51cd0be"
+    },
+    {
+      "source": "src/utils/xfdfExport/annotToXfdf.js",
+      "target": "utils/xfdfExport/annotToXfdf.js",
+      "sha256": "acf294151a4479ff1bbf4af1065c53a872fd8df683ec02e3216756e894266de0",
+      "targetSha256": "acf294151a4479ff1bbf4af1065c53a872fd8df683ec02e3216756e894266de0"
+    },
+    {
+      "source": "src/utils/xfdfExport/deliverFile.js",
+      "target": "utils/xfdfExport/deliverFile.js",
+      "sha256": "606ae864158b4b84e422e555222f9dcb04a1d9b16ecf008eeba85e783c8c50ca",
+      "targetSha256": "606ae864158b4b84e422e555222f9dcb04a1d9b16ecf008eeba85e783c8c50ca"
+    },
+    {
+      "source": "src/utils/xfdfExport/xfdfXml.js",
+      "target": "utils/xfdfExport/xfdfXml.js",
+      "sha256": "a60607ed4d6657a3ef4d45cf1eda6efa5c8abfe8d8ca5dfafc4aca2fe8cd3b2b",
+      "targetSha256": "a60607ed4d6657a3ef4d45cf1eda6efa5c8abfe8d8ca5dfafc4aca2fe8cd3b2b"
+    },
+    {
+      "source": "src/utils/xfdfExport/index.js",
+      "target": "utils/xfdfExport/index.js",
+      "sha256": "3c627102c600e8a724df7e883cd8a16dccf43d93b2c57b3f295bc1349cb8d2da",
+      "targetSha256": "87dc9f8d7ef37c74f8077eb7c526e40dd0510b366fca0fbcb987cfcc0b49b2aa",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/utils/xfdfExport/formFields.js",
+      "target": "utils/xfdfExport/formFields.js",
+      "sha256": "a7d4bbb6f3b356c3ca6ea025f57e6e05b4fce492e0ed1b4b41fe51075bf88b18",
+      "targetSha256": "a7d4bbb6f3b356c3ca6ea025f57e6e05b4fce492e0ed1b4b41fe51075bf88b18"
+    },
+    {
+      "source": "src/utils/xfdfExport/pdfValues.js",
+      "target": "utils/xfdfExport/pdfValues.js",
+      "sha256": "31d27920613dafeb331b746f4d3bce90f926a432329339c841338f0974b49d13",
+      "targetSha256": "31d27920613dafeb331b746f4d3bce90f926a432329339c841338f0974b49d13"
+    },
+    {
+      "source": "src/utils/xfdfExport/runXfdfExport.js",
+      "target": "utils/xfdfExport/runXfdfExport.js",
+      "sha256": "c264946fb8fb0204872104cd766881e483dc73341d56969502e7d35e577e15ec",
+      "targetSha256": "c264946fb8fb0204872104cd766881e483dc73341d56969502e7d35e577e15ec"
+    },
+    {
+      "source": "src/utils/measure/measureScale.js",
+      "target": "utils/measure/measureScale.js",
+      "sha256": "9e3d00924ff51b6bf83024b872257bf913aa233578b526e441af1fff60fecba2",
+      "targetSha256": "9e3d00924ff51b6bf83024b872257bf913aa233578b526e441af1fff60fecba2"
+    },
+    {
+      "source": "src/utils/annotationBundle/zipStore.js",
+      "target": "utils/annotationBundle/zipStore.js",
+      "sha256": "70f68cc90f095562595b99308d9dd89d8e99d2d5c393ea93a7df4341bdd24a21",
+      "targetSha256": "70f68cc90f095562595b99308d9dd89d8e99d2d5c393ea93a7df4341bdd24a21"
+    },
+    {
+      "source": "src/utils/annotationBundle/thumbnails.js",
+      "target": "utils/annotationBundle/thumbnails.js",
+      "sha256": "0c47a1ce00dd2d4f29f148f0ba2d90fe53d6cd9ba36c84d23931890692115924",
+      "targetSha256": "17ae7440e73c0ac6213cecc5d3ad961ebf79b9d175067500bb02e8e9885c9392",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/utils/annotationBundle/auditLog.js",
+      "target": "utils/annotationBundle/auditLog.js",
+      "sha256": "683121d1168e83a30e501a1f466310380c45773dd51014b5c01504700e882d0b",
+      "targetSha256": "afea12848f663ab4bb57aaff553e7e581674ed47c73811bf497cf0a1fe691aa6",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/AppShell.jsx",
+      "target": "toolbar-settings.tsx",
+      "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
+      "targetSha256": "4879f4a64c0d3743fa596b75f105214db33ed83d00a4c34d8f446223a8a2fd0a",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/AppShell.jsx",
+      "target": "toolbar-chrome.css",
+      "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
+      "targetSha256": "4a7cc8417765a24273e7370ec7a77f8074b540c80cc6f3e1108822485890325c",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/revisions/RevisionsPanel.jsx",
+      "target": "sidebar/historyPanel.css",
+      "sha256": "a5fa73d3e04a0f4497091fd4d7796a6cea6f6e763205637081216db424b744bf",
+      "targetSha256": "72b399ae6fb42ebc49a58c0bbbbfbd7259848b7325cb4d059187c354b8007cca",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/PDFViewer.jsx",
+      "target": "measure-menu-button.tsx",
+      "sha256": "791f566b2d8c64135e0dbb0b518ae423dcfec02c1c908376c4d5dad6b76691c2",
+      "targetSha256": "bc9f047d796d11933604fa589454de3d8e50bcb8957a9dd1ec2fc932a7c45cb1",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/MeasureScaleDialog.jsx",
+      "target": "../stroke-layer/measure-controls.css",
+      "sha256": "f250b52f1806e55da1aac54c60731c599b4fada95c71c3dce05d2a241b97ab07",
+      "targetSha256": "18f8f5d2c6e6efc0f873f19e32a5a7054eecb243e2321f37eb13b7221331a5bd",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+    },
+    {
+      "source": "src/components/revisions/RevisionsPanel.jsx",
+      "target": "../floor-rail-history-panel.tsx",
+      "sha256": "a5fa73d3e04a0f4497091fd4d7796a6cea6f6e763205637081216db424b744bf",
+      "targetSha256": "846df15c82b7cad216864987de5cace9089536a5f5c46e9536272ce1e18d1908",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
     }
   ]
 }

@@ -18,6 +18,7 @@ export function assembleFloorExportAnnotations(
   floorId: string,
 ): ExportAnnotationsByPage {
   const byPage: ExportAnnotationsByPage = {};
+  const sourcesByPage = new Map<number, FloorExportAnnotationRecord[]>();
   for (const record of records) {
     if (record.floorId !== floorId) {
       throw new PdfExportError("The annotation snapshot changed floors during export.");
@@ -26,10 +27,12 @@ export function assembleFloorExportAnnotations(
     if (!Number.isInteger(pageNumber) || pageNumber < 1) {
       throw new PdfExportError("The annotation snapshot contains an invalid page.");
     }
-    const mapped = mapSourceAnnotations([
-      { id: record.id, kind: record.kind, stroke: record.stroke },
-    ]);
-    if (mapped.length > 0) (byPage[pageNumber] ??= []).push(...mapped);
+    const rows=sourcesByPage.get(pageNumber)??[];
+    rows.push(record);sourcesByPage.set(pageNumber,rows);
+  }
+  for(const [pageNumber,rows] of sourcesByPage){
+    const mapped=mapSourceAnnotations(rows);
+    if(mapped.length)byPage[pageNumber]=mapped;
   }
   return byPage;
 }

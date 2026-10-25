@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import {replayImportedHistory,renewImportedHistory} from "../imported-annotation-history-bridge";
 import {replayPageHistory} from "../page-history-bridge";
 import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
 import type { OptimisticAnnotationPatch } from "./stroke-layer-model";
@@ -65,6 +66,11 @@ export function useAnnotationHistoryActions({
     ) => {
       if (command.walkthroughId !== walkthroughId) return { ok: false } as const;
       const payload = command[direction];
+      if(payload.importedEdits){
+        const result=await replayImportedHistory(payload.importedEdits,payload.mutationId);
+        if(!result.ok){onFailure?.(result.reason);return {ok:false} as const;}
+        onSuccess?.();return {ok:true,command:renewImportedHistory(command,result.edits)} as const;
+      }
       if (payload.pageOrder) {
         const ok = await replayPageHistory(walkthroughId,payload.pageOrder,command[direction==="undo"?"redo":"undo"].pageOrder);
         if (ok) onSuccess?.(); else onFailure?.("Could not save the page change.");

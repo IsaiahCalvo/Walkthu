@@ -42,7 +42,8 @@ export type PageTextData = {
 };
 
 const PDF_DPI_FACTOR = 96 / 72;
-const THUMBNAIL_SCALE = 0.18;
+const THUMBNAIL_MAX_PIXEL_SCALE=1;
+const THUMBNAIL_BOX_MAX=200;
 const THUMBNAIL_JPEG_QUALITY = 0.72;
 
 // These ratios pad measured glyph bounds enough to remain legible across
@@ -238,7 +239,7 @@ export function resolveTextSegmentAdvance({
   };
 }
 
-function getPdfjs(): Promise<PdfjsModule> {
+export function getPdfjs(): Promise<PdfjsModule> {
   if (!pdfjsPromise) {
     pdfjsPromise = import("react-pdf").then((mod) => {
       mod.pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
@@ -499,12 +500,15 @@ export async function renderPdfThumbnail(
   if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
   const doc = await loadPdfDocument(entry.signedUrl, pdfCache);
   const page = await doc.getPage((entry.sourcePageIndex??entry.pageIndex) + 1);
-  const viewport = page.getViewport({ scale: THUMBNAIL_SCALE });
+  const base=page.getViewport({scale:1});
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  // Survey PagesPanel crisp pass: fit the longer side into its 200px box.
+  const scale=Math.min(THUMBNAIL_BOX_MAX/Math.max(base.width,base.height),THUMBNAIL_MAX_PIXEL_SCALE/dpr);
+  const viewport = page.getViewport({scale});
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) return null;
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = viewport.width * dpr;
   canvas.height = viewport.height * dpr;
   context.scale(dpr, dpr);

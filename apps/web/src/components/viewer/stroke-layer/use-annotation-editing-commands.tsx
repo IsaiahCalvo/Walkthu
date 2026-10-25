@@ -70,8 +70,9 @@ export function useAnnotationEditingCommands({
       }),
     [walkthroughId],
   );
+  const ownedRoot=useCallback(()=>document.querySelector<HTMLElement>(`[data-testid="walkthrough-viewer"][data-walkthrough-id="${CSS.escape(walkthroughId)}"][data-viewer-active="true"]`),[walkthroughId]);
   const dimensions = (key: string) => {
-    const svg = document.querySelector<SVGSVGElement>(
+    const svg = ownedRoot()?.querySelector<SVGSVGElement>(
       `[data-stroke-layer-page="${CSS.escape(key)}"]`,
     );
     const rect = svg?.getBoundingClientRect();
@@ -106,7 +107,7 @@ export function useAnnotationEditingCommands({
   };
   const selectAllOnPage = (descriptor: AnnotationMenuTarget) => {
     select((annotationsByPage[descriptor.pageKey] ?? []).map((annotation) => annotation.id));
-    const page = document.querySelector<HTMLElement>(`[data-page-key="${CSS.escape(descriptor.pageKey)}"]`);
+    const page = ownedRoot()?.querySelector<HTMLElement>(`[data-page-key="${CSS.escape(descriptor.pageKey)}"]`);
     const importedIds = Array.from(page?.querySelectorAll<HTMLElement | SVGElement>("[data-pdf-imported-annotation-id]") ?? [])
       .map((element) => element.dataset.pdfImportedAnnotationId)
       .filter((id): id is string => Boolean(id));
@@ -232,7 +233,7 @@ export function useAnnotationEditingCommands({
       const element = event.target instanceof Element ? event.target : null,
         page = element?.closest<HTMLElement>("[data-page-key]");
       if (
-        !page ||
+        !page || !ownedRoot()?.contains(page) ||
         element?.closest(
           "[data-node-id], [data-rich-text-toolbar], [data-annotation-editor]",
         )
@@ -306,7 +307,7 @@ export function useAnnotationEditingCommands({
       window.removeEventListener("pointerup", cancel, true);
       window.removeEventListener("pointercancel", cancel, true);
     };
-  }, [enabled, activeTool, select]);
+  }, [enabled, activeTool, select,ownedRoot]);
   const keyAction = useRef<(event: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     keyAction.current = (event) => {
@@ -380,7 +381,7 @@ export function useAnnotationEditingCommands({
       !rows.some((a) => a.stroke.locked),
     allLocked = rows.length > 0 && rows.every((a) => a.stroke.locked);
   if (!rows.length && pageActions) {
-    const opener = document.querySelector<HTMLElement>(`[data-page-key="${CSS.escape(target.pageKey)}"]`);
+    const opener = ownedRoot()?.querySelector<HTMLElement>(`[data-page-key="${CSS.escape(target.pageKey)}"]`);
     const entry = pageActions.entries.find((entry) => entry.key === target.pageKey);
     if (opener && entry) return (
       <SheetPageMenu
@@ -400,6 +401,7 @@ export function useAnnotationEditingCommands({
         canvasActions={{
           selectAll: () => selectAllOnPage(target),
           pasteInPlace: () => void paste(target, false, true),
+          setScale:()=>dispatchWalkthroughEvent("walkthrough.measure.scale.requested",{walkthroughId,floorId:entry.floorId,pageIndex:entry.pageIndex}),
         }}
       />
     );

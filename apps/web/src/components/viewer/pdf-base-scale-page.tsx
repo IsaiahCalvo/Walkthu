@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, memo, useRef, useState } from "react";
 import { Page } from "react-pdf";
+import {usePdfTextSelectionCapture} from "./text-markup/use-pdf-text-selection";
+import {TextMarkupLinks} from "./text-markup/text-markup-links";
 import PdfjsTextLayer from "./survey/components/PdfjsTextLayer";
 import { surveyPdfPageAdapter, type SurveyPdfCacheDocument } from "./survey-pdf-page-adapter";
 import { usePageOrderDisplay } from "./page-order-display";
@@ -139,6 +141,7 @@ function BaseScalePage({
   } | null>(null);
   const pdfPageRef = useRef<PdfPageWithAnnotations | null>(null);
   const pageShellRef = useRef<HTMLDivElement | null>(null);
+  usePdfTextSelectionCapture(pageShellRef, activeTool);
   const [isPageNearViewport, setIsPageNearViewport] = useState(false);
   const virtual=sourcePageIndex!==pageIndex;
   const shouldRender=virtual?isPageNearViewport:requestedRender;
@@ -493,6 +496,7 @@ function BaseScalePage({
             interactive={activeTool === "text-select"} panHover={activeTool === "pan"}/>
         </div>
       ):null}
+      <TextMarkupLinks floorId={floorId} pageIndex={pageIndex} activeTool={activeTool}/>
       <PdfBaseScaleOverlays
         outerWidth={outerWidth}
         outerHeight={outerHeight}

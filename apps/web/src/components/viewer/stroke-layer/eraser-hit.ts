@@ -24,7 +24,7 @@ export function pointInPolygonRing(p: Point, ring: Point[]): boolean {
 }
 export function eraserTouchesStroke(stroke: AnnotationStroke, points: StrokePoint[], radius: number, width: number, height: number): boolean {
   const geometry = canonicalGeometry(stroke);
-  if (!geometry || !points.length) return false;
+  if (!geometry || !points.length || stroke.pageScale) return false;
   const pixel = (p: StrokePoint) => ({ x: p.xPct * width, y: p.yPct * height });
   const sweep = points.map(pixel);
   const paths = (geometry.type === "centerline" ? geometry.segments : geometry.polygons.flat()).map(path => path.map(pixel));
@@ -32,7 +32,7 @@ export function eraserTouchesStroke(stroke: AnnotationStroke, points: StrokePoin
   const tolerance = radius + (geometry.type === "centerline" && !stroke.text ? stroke.widthPx / 2 : 0);
   for (let i = 0; i < sweep.length; i++) {
     const a = sweep[Math.max(0, i - 1)]!, b = sweep[i]!;
-    if (stroke.text && paths[0] && (pointInPolygonRing(a, paths[0]) || pointInPolygonRing(b, paths[0]))) return true;
+    if ((stroke.text || (stroke.shape?.fillColor&&stroke.shape.fillColor!=="none"&&(stroke.shape.fillOpacity??1)>0)) && paths[0] && (pointInPolygonRing(a, paths[0]) || pointInPolygonRing(b, paths[0]))) return true;
     if (polygons.some(polygon => pointInPolygonRing(a, polygon[0]!) && !polygon.slice(1).some(ring => pointInPolygonRing(a, ring)))) return true;
     for (const path of paths) {
       for (let j = 0; j < path.length; j++) {
@@ -47,9 +47,9 @@ export function eraserTouchesStroke(stroke: AnnotationStroke, points: StrokePoin
 // Pan resolves the same stored geometry as erase, but a closed shape's body
 // also owns its interior. Keep that hit policy separate from erase semantics.
 export function annotationContainsPoint(stroke: AnnotationStroke, point: StrokePoint, width: number, height: number): boolean {
-  if (stroke.opacity <= 0) return false;
+  if (stroke.pageScale || (stroke.opacity <= 0&&!(stroke.shape?.fillColor&&stroke.shape.fillColor!=="none"&&(stroke.shape.fillOpacity??1)>0))) return false;
   if (eraserTouchesStroke(stroke, [point], 0, width, height)) return true;
-  if (stroke.shape?.kind !== "rect" && stroke.shape?.kind !== "ellipse") return false;
+  if (stroke.shape?.kind !== "rect" && stroke.shape?.kind !== "ellipse" && stroke.shape?.kind !== "polygon") return false;
   const geometry = canonicalGeometry(stroke);
   const ring = geometry?.type === "centerline" ? geometry.segments[0] : null;
   return Boolean(ring && pointInPolygonRing({ x: point.xPct * width, y: point.yPct * height }, ring.map(value => ({ x: value.xPct * width, y: value.yPct * height }))));

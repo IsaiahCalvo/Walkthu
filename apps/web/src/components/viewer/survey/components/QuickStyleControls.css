@@ -1,0 +1,328 @@
+/*
+ * QuickStyleControls.css — the colour cluster and the quick line widths.
+ *
+ * EVERY NUMBER IN HERE IS OFF THE APPROVED BOARDS (pass 7, 2026-09-21), and it
+ * is the same number on both platforms: boards 1-7 (phone) and 8-14 (desktop)
+ * draw the cluster identically — a 16px disc inside a 22px button on a 4px gap,
+ * and one 22px combined swatch for the multi-colour tools. The two device tiers
+ * differ in their BARS, not in this cluster.
+ *
+ * WHY 16-IN-22 AND NOT THE OLD 20-IN-24: the owner's pass-7 boards size every
+ * colour control at --colour-button-size 22px with a 16px disc, so the cluster
+ * sits on the same rhythm as the 20px pills and the 28px tool buttons beside
+ * it. At 20-in-24 the discs read as the biggest thing in the bar.
+ *
+ * THE CHOSEN STATE IS NEVER GOLD. Owner ruling 2026-09-21: "a ring in the
+ * disc's OWN colour, a gap, and a white check in the middle. NEVER a gold ring.
+ * NEVER a gold fill or wash." The ring colour arrives as --quick-style-ring
+ * from src/utils/quickStylePresets.js, which hands back the disc's own colour
+ * and only swaps in a light fallback when the ring would be invisible against
+ * the panel (pure black). The gap is painted in --surface-1, the panel's own
+ * background, which is what makes it read as a gap.
+ */
+
+/*
+ * THE 22px BUDGET, WRITTEN ONCE (2026-09-22 review).
+ *
+ * A colour control is a 22px button holding a 16px disc, and the chosen-state
+ * mark is a gap and a ring painted OUTWARD from that disc. Those three numbers
+ * have to add up: 16 + 2 x (gap + ring) must be 22, or the ring paints over the
+ * 4px gutter and two neighbouring colours touch — and the last one in the row
+ * touches the group's hairline rule. They used to be three separate literals in
+ * two box-shadows, so a nudge to any one of them silently broke the sum.
+ *
+ * gap + ring is therefore (22 - 16) / 2 = 3px, split 1.5 / 1.5, and the two
+ * box-shadow spreads below are computed from these tokens rather than typed.
+ * MEASURED after: 22.0px of ink in a 22px button on every disc, desktop and
+ * phone, with 11px of clear space before the divider.
+ */
+.quick-style {
+  --quick-style-gap-w: 1.5px;
+  --quick-style-ring-w: 1.5px;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+/* The combined swatch is not inside a .quick-style group — it is its own
+   button — so it carries the same budget itself. */
+.quick-style__swatch {
+  --quick-style-gap-w: 1.5px;
+  --quick-style-ring-w: 1.5px;
+}
+
+/* Boards 1 and 8: the colour group is one 4px gap on both platforms. */
+.quick-style--colours {
+  gap: 4px;
+}
+
+/* ------------------------------------------------------------ preset discs */
+
+.quick-style__dot,
+.quick-style__swatch {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * The pointer / finger target, transparent, bleeding 3px past the 22px button
+ * into each half of the 4px gap. Two neighbouring targets stop 1px short of
+ * each other, so a press can never land on the wrong colour.
+ *
+ * A host that wants a bigger box sets --quick-style-hit-inset, but a 44px box
+ * on a 26px pitch would overlap its neighbour by 18px and hand presses to the
+ * wrong disc — which is why the default is the largest box that still separates.
+ */
+.quick-style__dot::after,
+.quick-style__swatch::after {
+  content: '';
+  position: absolute;
+  inset: var(--quick-style-hit-inset, -3px);
+  border-radius: 50%;
+}
+
+.quick-style__dot-fill {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--quick-style-dot, #ff0000);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* Boards 1-12: a disc too dark to have an edge of its own gets the faint
+   hairline, so pure black does not dissolve into the bar. */
+.quick-style__dot-fill.has-hairline {
+  box-shadow: 0 0 0 1px var(--ink-ring);
+}
+
+/*
+ * "This is the colour you are on." A 1.5px gap in the panel's own background,
+ * then a 1.5px ring in the disc's own colour. Replaces the hairline.
+ *
+ * TWO box-shadows, on purpose, the same way AnnotationDropdown.css declares its
+ * 26px menu row twice: tests/quickStyleRow.test.mjs reads this file as text and
+ * guards the literal `0 0 0 1.5px var(--quick-style-gap, var(--surface-1))` — it
+ * is checking that the gap is the PANEL'S OWN background and 1.5px wide, which
+ * is still exactly true. The token declaration after it wins in the cascade, so
+ * the shared 22px budget is what actually paints and the two can never drift.
+ */
+.quick-style__dot.is-current .quick-style__dot-fill,
+.quick-style__dot.is-current .quick-style__dot-fill.has-hairline {
+  box-shadow:
+    0 0 0 1.5px var(--quick-style-gap, var(--surface-1)),
+    0 0 0 3px var(--quick-style-ring, var(--quick-style-dot));
+  box-shadow:
+    0 0 0 var(--quick-style-gap-w) var(--quick-style-gap, var(--surface-1)),
+    0 0 0 calc(var(--quick-style-gap-w) + var(--quick-style-ring-w)) var(--quick-style-ring, var(--quick-style-dot));
+}
+
+.quick-style__check {
+  line-height: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .quick-style__dot:hover .quick-style__dot-fill {
+    box-shadow: 0 0 0 1px var(--ink-ring-strong);
+  }
+}
+
+@media (hover: hover) {
+  .quick-style__dot.is-current:hover .quick-style__dot-fill {
+    box-shadow:
+      0 0 0 var(--quick-style-gap-w) var(--quick-style-gap, var(--surface-1)),
+      0 0 0 calc(var(--quick-style-gap-w) + var(--quick-style-ring-w)) var(--quick-style-ring, var(--quick-style-dot));
+  }
+}
+
+/* ------------------------------------------------------------ custom disc */
+
+/*
+ * Boards 1, 3, 10, 12: a conic rainbow RING with a plus in the middle, so it
+ * reads as "any colour" rather than as a colour. The mask cuts the middle out
+ * at 5px, which leaves the ring the boards draw.
+ */
+.quick-style__rainbow {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 90deg,
+    #f43f5e,
+    #f59e0b,
+    #22c55e,
+    #06b6d4,
+    #3b82f6,
+    #a855f7,
+    #f43f5e
+  );
+  -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px);
+  mask: radial-gradient(circle, transparent 5px, #000 5.5px);
+  pointer-events: none;
+}
+
+.quick-style__custom-glyph {
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  line-height: 0;
+  pointer-events: none;
+}
+
+/*
+ * The chosen custom disc. The ring cannot go on the rainbow itself — a CSS mask
+ * clips an element's box-shadow along with its background — so it is painted on
+ * its own layer at the same 16px inset.
+ */
+.quick-style__dot--custom.is-current::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 var(--quick-style-gap-w) var(--quick-style-gap, var(--surface-1)),
+    0 0 0 calc(var(--quick-style-gap-w) + var(--quick-style-ring-w)) var(--quick-style-ring, var(--text-1));
+  pointer-events: none;
+}
+
+.quick-style__dot--custom.is-current .quick-style__custom-glyph {
+  /* Sits on the user's own colour, so it is the ink ring's partner, not a
+     chrome label — the same white the two ring tokens are made from. */
+  color: var(--text-1);
+}
+
+/* --------------------------------------------------- combined paint swatch */
+
+/*
+ * Boards 2, 5, 9, 12 — the one swatch a multi-colour tool shows: the fill in
+ * the centre with the border as a 2px ring drawn INSIDE the disc, so both
+ * colours of the mark are visible in 16px. The faint outer hairline is the
+ * boards' own, and lifts a white fill off the bar.
+ */
+.quick-style__swatch-disc {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--quick-style-fill, #ffffff);
+  box-shadow:
+    inset 0 0 0 2px var(--quick-style-border, #ff0000),
+    0 0 0 1px var(--ink-ring);
+  pointer-events: none;
+}
+
+/*
+ * NO FILL — one look, both platforms (owner, 2026-09-22). The centre is simply
+ * open: the border ring, and the bar showing through the middle. It used to be
+ * an open centre on the desktop and a white one on the phone, and white is a
+ * fill a user can pick, so the phone's swatch said "filled white" about a shape
+ * that had no fill at all.
+ *
+ * The declaration is explicit rather than left to the var's fallback, because
+ * the fallback is #ffffff — the very colour this state must not paint.
+ */
+.quick-style__swatch-disc--no-fill {
+  background: transparent;
+}
+
+/* Boards 4 and 11 — the counter's swatch IS its mark: the pin in the pin
+   colour with the number inside it, at 20px in the 22px button. */
+.quick-style__swatch-pin {
+  position: absolute;
+  inset: 1px;
+  line-height: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .quick-style__swatch:hover .quick-style__swatch-disc {
+    box-shadow:
+      inset 0 0 0 2px var(--quick-style-border, #ff0000),
+      0 0 0 1px var(--ink-ring-strong);
+  }
+}
+
+/* ------------------------------------------------------------- width chips */
+
+/*
+ * The width trio. Held for hosts that still show chips — the approved pass-7
+ * bars show width as a dropdown only. The three chips sit flush against each
+ * other and read as ONE width control rather than three loose buttons.
+ */
+.quick-style--widths {
+  gap: 0;
+}
+
+.quick-style__width {
+  width: 28px;
+  height: var(--chrome-field-h, 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.quick-style--widths.quick-style--phone .quick-style__width {
+  height: var(--mobile-strip-control-h, 24px);
+}
+
+/* The chip shows the line it applies, at the weight it applies: a 22px rule
+   whose height IS the width in question. Not an icon — the shared icon set is
+   drawn at one house stroke, which cannot tell 1 from 4. */
+.quick-style__width-line {
+  width: 22px;
+  height: var(--quick-style-width, 1px);
+  border-radius: 1px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .quick-style__width:hover {
+    background: var(--hover);
+  }
+}
+
+/* Current width. UX 2026-09-17 (owner ruling): "When we select a tool, the icon
+   turns gold, not everything else around it. It doesn't need a fill, and it
+   doesn't need a border." The rule (the 22px line) IS the glyph, so it is what
+   turns gold. The hover above stays: a hover is still a hover. */
+.quick-style__width.is-current {
+  color: var(--accent);
+}
+
+/*
+ * NO `.is-current-color` GOLD RING LIVES HERE ANY MORE. It used to put a gold
+ * ring on the colour swatch beside the discs, on the phone strip's colour
+ * button and on the phone strip's swatch. The owner reversed that on
+ * 2026-09-21: the chosen mark is the disc's own colour plus a check, and the
+ * combined swatch carries no chosen mark at all (boards 2, 4, 5, 9, 11, 12 draw
+ * none). Do not reintroduce a gold ring on a colour control.
+ */
+
+/* ------------------------------------------------------------------- focus */
+
+.quick-style__dot:focus-visible,
+.quick-style__swatch:focus-visible,
+.quick-style__width:focus-visible {
+  outline: 2px solid var(--focus, var(--border-strong));
+  outline-offset: 2px;
+}

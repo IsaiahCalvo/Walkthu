@@ -130,3 +130,9 @@ describe("buildAnnotatedPdfBlob", () => {
     expect(cancel).toHaveBeenCalledTimes(1);
   });
 });
+it('keeps source identity when forwarding the download request for stable page links',async()=>{
+ const bytes=await emptyPdfBytes(),identity={floorId:'floor',assetId:'asset'};
+ const bake=vi.fn(async()=>({bytes,audit:{totalConsidered:0,written:0,removed:0,updated:0,bySubtype:{}}}));
+ await buildAnnotatedPdfBlob({sourceUrl:'/fixture.pdf',annotationsByPage:{},fileName:'fixture',documentIdentity:identity},fetchReturning(bytes),bake);
+ expect(bake).toHaveBeenCalledWith(expect.any(Uint8Array),{},undefined,undefined,undefined,undefined,identity);
+});

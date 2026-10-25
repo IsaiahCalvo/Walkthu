@@ -1,3 +1,6 @@
+import {flattenUniformTextHighlights,isUniformTextHighlight} from "./uniform-text-highlights";
+import {applyTextRedactions} from "./apply-text-redactions";
+import {TEXT_MARKUP_SUBTYPE} from "./text-markup-appearance";
 import {prepareExportPageLayout,type ExportPageLayout} from "./page-layout";
 export type {ExportPageLayout} from "./page-layout";
 // Source PDF bytes + normalized annotations → new bytes with native annotation
@@ -40,6 +43,7 @@ export type BakeAudit = {
 };
 
 export type BakeOptions = {
+  documentIdentity?: {floorId:string;assetId:string};
   pageLayout?: readonly ExportPageLayout[];
   pageOrder?: readonly number[];
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[];
@@ -83,6 +87,8 @@ async function loadPdfDocument(
 }
 
 function pointCount(annotation: ExportAnnotation): number {
+  if(annotation.type==="shape")return annotation.stroke.geometry.type==="centerline"?annotation.stroke.geometry.segments.reduce((n,s)=>n+s.length,0):0;
+  if (annotation.type === "text-markup") return annotation.quads.length * 4;
   if (annotation.type === "ink") return annotation.paths.reduce((sum, path) => sum + path.length, 0);
   if (annotation.type === "polygon") return annotation.rings.reduce((sum, ring) => sum + ring.length, 0);
   if (annotation.type === "line") return 2;
@@ -136,6 +142,8 @@ function enforceSourceNativeAnnotationLimit(pdfDoc: PDFDocument): void {
 
 function subtypeOf(annotation: ExportAnnotation): string {
   switch (annotation.type) {
+    case "shape": return annotation.stroke.shape?.kind==="line"||annotation.stroke.shape?.kind==="arrow"?"Line":annotation.stroke.shape?.kind==="polyline"?"PolyLine":"Polygon";
+    case "text-markup": return TEXT_MARKUP_SUBTYPE[annotation.kind];
     case "ink":
       return "Ink";
     case "polygon":
@@ -278,13 +286,16 @@ export async function bakeAnnotationsIntoPdf(
       rotation,
       userUnit: pageUserUnit(page),
       textFonts,
+      documentIdentity:options.documentIdentity,
+      linkPages:new Map([...pageLayout.pages].filter(([index])=>!hiddenPages.has(index))),
     };
 
+    flattenUniformTextHighlights(annotations, context);
     for (const annotation of annotations) {
       throwIfPdfExportAborted(options.signal);
       audit.totalConsidered += 1;
       try {
-        if (!writeAndAttach(annotation, context)) {
+        if (!isUniformTextHighlight(annotation) && !writeAndAttach(annotation, context)) {
           throw new PdfExportError("An annotation has unsupported PDF geometry.");
         }
       } catch (err) {
@@ -317,6 +328,8 @@ export async function bakeAnnotationsIntoPdf(
   if (bytes.byteLength > PDF_EXPORT_LIMITS.maxOutputBytes) {
     throw new PdfExportError("The exported PDF is too large to download safely.");
   }
-  if (options.returnAudit) return { bytes, audit };
-  return bytes;
+  const redactions=new Set(allAnnotations.filter(a=>a.type==="text-markup"&&a.kind==="redact"&&a.applied===true).map(a=>a.id));
+  const output=await applyTextRedactions(bytes,redactions,options.signal);
+  if (options.returnAudit) return { bytes:output, audit };
+  return output;
 }

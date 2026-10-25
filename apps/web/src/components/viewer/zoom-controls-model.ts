@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { MIN_SCALE, MAX_SCALE } from "./viewer-transform";
+import {ZOOM_INPUT_MIN_PERCENT,ZOOM_INPUT_MAX_PERCENT,sanitizeZoomInput} from "./survey/utils/pageNavigationMath";
 
 export type ZoomMode = "custom" | "fit-page" | "fit-width" | "fit-height";
 export type FitMode = Exclude<ZoomMode, "custom">;
@@ -10,8 +10,8 @@ export const FIT_OPTIONS: Array<{ id: FitMode; label: string }> = [
   { id: "fit-height", label: "Fit Height" },
 ];
 
-export const MIN_ZOOM_PERCENT = MIN_SCALE * 100;
-export const MAX_ZOOM_PERCENT = MAX_SCALE * 100;
+export const MIN_ZOOM_PERCENT = ZOOM_INPUT_MIN_PERCENT;
+export const MAX_ZOOM_PERCENT = ZOOM_INPUT_MAX_PERCENT;
 
 export function getFitLabel(zoomMode: ZoomMode) {
   return FIT_OPTIONS.find((option) => option.id === zoomMode)?.label ?? "Fit Page";
@@ -30,17 +30,14 @@ export function clampZoomPercent(value: number) {
 }
 
 export function normalizeZoomPercentInput(value: string) {
-  const digits = value.replace(/\D/g, "");
-  if (!digits) return "";
-  const nextValue = Number(digits);
-  return nextValue > MAX_ZOOM_PERCENT ? String(MAX_ZOOM_PERCENT) : digits;
+  return sanitizeZoomInput(value);
 }
 
 export function normalizePageNumberInput(value: string, pageCount: number) {
   const digits = value.replace(/\D/g, "");
   if (!digits) return "";
   const numberValue = Number.parseInt(digits, 10);
-  if (!Number.isFinite(numberValue) || numberValue < 1) return "";
+  if (!Number.isFinite(numberValue)) return "";
   if (pageCount > 0 && numberValue > pageCount) return String(pageCount);
   return String(numberValue);
 }

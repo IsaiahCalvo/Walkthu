@@ -8,7 +8,7 @@ export function SelectionModeControls({onChange}:{onChange:(mode:SelectMode)=>vo
   const settings=useSelectionSettings();
   const tip=useTooltip();
   return <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex shrink-0 items-center gap-1.5">
-    {SELECT_MODE_OPTIONS.map(option=><button key={option.mode} type="button" data-tool-switch="" {...tip(option.label,"below")} aria-label={option.label} aria-pressed={settings.mode===option.mode} onClick={()=>onChange(option.mode)} className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"><SurveyIcon name={getSelectModeIconName(option.mode)} size={16}/></button>)}
+    {SELECT_MODE_OPTIONS.map(option=><button key={option.mode} type="button" data-tool-switch="" data-morph-icon={getSelectModeIconName(option.mode)} {...tip(option.label,"below")} aria-label={option.label} aria-pressed={settings.mode===option.mode} onClick={()=>onChange(option.mode)} className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"><SurveyIcon name={getSelectModeIconName(option.mode)} size={16}/></button>)}
   </div>;
 }
 

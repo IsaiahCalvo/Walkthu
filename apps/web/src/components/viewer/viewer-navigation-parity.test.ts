@@ -2,9 +2,20 @@ import { describe, it, expect } from "vitest";
 import { createPanVelocityTracker, createPanMomentumRunner } from "./panMomentum";
 import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from "./zoomGlide";
 import { getWheelZoomScale, getDocumentMinimumScale } from "./pdfZoomMath";
+import {fromSurveyZoom,toSurveyZoom} from "./viewer-zoom-units";
 import { fitPageTransform } from "./viewer-fit";
 import { createWheelOverscroll, rubberScale } from "./elasticEdges";
 import { unresistedZoom } from "./zoom-resistance";
+
+it("shows the same PDF point scale as Survey while retaining saved canvas coordinates",()=>{
+  expect(816*fromSurveyZoom(1)).toBe(612);
+  expect(toSurveyZoom(0.75)).toBe(1);
+});
+it("fits the page below the formatting overlay with Survey's scaled page gaps",()=>{
+  const fit=fitPageTransform("fit-page",{key:"p",left:0,top:0,width:816,height:1056},1200,800,{left:0,right:0,top:36});
+  expect(fit.scale).toBeCloseTo(764/(1056+128/3));
+  expect(fit.ty).toBeCloseTo(36+(64/3)*fit.scale);
+});
 
 describe("Survey navigation parity", () => {
   it("fits the page into the usable band beside an open rail", () => {
@@ -12,7 +23,7 @@ describe("Survey navigation parity", () => {
     const fit=fitPageTransform("fit-page",page,1200,800,{left:260,right:0});
     expect(fit.scale).toBeCloseTo(0.9);
     expect(fit.tx).toBeCloseTo(280);
-    expect(fit.ty).toBeCloseTo(130);
+    expect(fit.ty).toBeCloseTo((64/3)*fit.scale);
   });
 
   it("resists zoom limits continuously when catching an existing spring return", () => {
@@ -76,8 +87,14 @@ describe("Survey navigation parity", () => {
     const fit = fitPageTransform("fit-page", page, 1000, 800);
     expect(fit.scale).toBe(0.8);
     expect(page.left * fit.scale + fit.tx).toBe(20);
-    expect(page.top * fit.scale + fit.ty).toBe(160);
-    expect(fitPageTransform("fit-height", page, 1000, 800).scale).toBe(768 / 600);
+    expect(page.top * fit.scale + fit.ty).toBeCloseTo((64/3)*fit.scale);
+    expect(fitPageTransform("fit-height", page, 1000, 800).scale).toBeCloseTo(800 / (600+128/3));
     expect(getDocumentMinimumScale({ viewportWidth: 1000, viewportHeight: 800, pageWidths: [600, 1200], pageHeights: [1200, 600], pageGap: 16 })).toBeCloseTo(800 / 1848);
   });
+});
+
+it("Fit Width keeps the visible vertical middle even when its scale does not change",()=>{
+ const current={tx:20,ty:-400,scale:.8};
+ const result=fitPageTransform("fit-width",{key:"p",left:0,top:0,width:1200,height:1800},1000,800,{left:0,right:0,top:36},current);
+ expect(result.scale).toBe(.8);expect(result.ty).toBeCloseTo(-400);
 });

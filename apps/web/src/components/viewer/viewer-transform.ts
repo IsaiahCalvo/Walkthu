@@ -1,6 +1,7 @@
 export type ViewerTransform = { tx: number; ty: number; scale: number };
 
-export const MIN_SCALE = 0.01;
+// Canvas layout uses96dpi; the source viewer minimum is1% of PDF point size.
+export const MIN_SCALE = 0.0075;
 export const MAX_SCALE = 40;
 export const MAX_SETTLED_RASTER_SCALE = 14;
 export const WHEEL_ZOOM_SENSITIVITY_MOUSE = 0.00145;

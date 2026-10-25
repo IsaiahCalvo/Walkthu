@@ -2,6 +2,10 @@ import type { ToolId } from "./viewer-toolbar";
 
 export const VIEWER_TOOL_HOTKEYS = {
   v: "select",
+  m: "pan",
+  g: "shape-polygon",
+  k: "shape-polyline",
+  q: "callout",
   n: "place-node",
   p: "pen",
   h: "highlighter",
@@ -67,5 +71,5 @@ export function shouldIgnoreViewerHotkeyTarget(
     return true;
   }
 
-  return Boolean(element.closest?.("[contenteditable='true']"));
+  return Boolean(element.closest?.("[contenteditable='true'],[role='dialog'],[role='menu'],[role='listbox'],[data-keyboard-shortcuts-modal],.annotationLayer"));
 }

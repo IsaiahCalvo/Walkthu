@@ -25,12 +25,14 @@ export type AnnotationTextFormat = {
   borderOpacity?: number;
   fillColor?: string;
   fillOpacity?: number;
+  cloudIntensity?: number;
 };
 
 const BOOLEAN_FIELDS = ["bold", "italic", "underline", "strike"] as const;
 const COLOR_FIELDS = ["borderColor", "fillColor"] as const;
 const OPACITY_FIELDS = ["borderOpacity", "fillOpacity"] as const;
 const KEYS = new Set<string>([
+  "cloudIntensity",
   "fontFamily",
   ...BOOLEAN_FIELDS,
   "textAlign",
@@ -45,6 +47,7 @@ const COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 export function validTextFormat(value: unknown): value is AnnotationTextFormat {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const format = value as Record<string, unknown>;
+  if (format.cloudIntensity !== undefined && !(typeof format.cloudIntensity === "number" && Number.isFinite(format.cloudIntensity) && format.cloudIntensity >= 1 && format.cloudIntensity <= 20)) return false;
   if (Object.keys(format).some((key) => !KEYS.has(key))) return false;
   if (
     format.fontFamily !== undefined &&

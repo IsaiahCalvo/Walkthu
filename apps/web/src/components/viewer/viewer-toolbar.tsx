@@ -1,14 +1,22 @@
 "use client";
+import {toolTooltip} from "./survey/utils/toolShortcuts";
 
 import { cloneElement, isValidElement, useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import {pointsToCanvasLength} from "./viewer-zoom-units";
+import {isShapeToolButtonActive,resolveShapeToolPick} from "./survey/utils/cloudShapeTool";
+import {MeasureMenuButton} from "./survey/measure-menu-button";
+import {MeasureToolDock,isMeasureTool,type MeasureToolId} from "./measure-tool-dock";
+import {TextMarkupToolbar} from "./text-markup/text-markup-toolbar";
+import {useTextMarkupState} from "./text-markup/text-markup-store";
+import {isToolGroupPressed} from "./survey/utils/toolbarToolPressed";
+import { SurveyToolbarChrome } from "./survey/toolbar-chrome";
 import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
   type WalkthroughStrokeSelectionStyle,
 } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "./viewer-active-state";
-import { useStrokeStyles } from "./stroke-layer/stroke-style-store";
+import { getStrokeStyleStore, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
 import type { ShapeToolId } from "./stroke-layer/shape-geometry";
 import {
@@ -40,6 +48,7 @@ export type ToolId =
   | "eraser"
   | "text"
   | "callout"
+  | MeasureToolId
   | ShapeToolId;
 
 export const VIEWER_TOOLS: Array<{
@@ -53,6 +62,7 @@ export const VIEWER_TOOLS: Array<{
     | "survey-eraser-ccw"
     | "survey-text"
     | "survey-callout"
+    | MeasureToolId
     | ShapeToolId;
   label: string;
   ariaLabel: string;
@@ -107,6 +117,10 @@ export const VIEWER_TOOLS: Array<{
     label: "Ellipse",
     ariaLabel: "Ellipse tool",
   },
+  {id:"shape-polygon",icon:"shape-polygon",label:"Polygon",ariaLabel:"Polygon tool"},
+  {id:"shape-polyline",icon:"shape-polyline",label:"Polyline",ariaLabel:"Polyline tool"},
+  {id:"measure-length",icon:"measure-length",label:"Length",ariaLabel:"Length tool"},
+  {id:"measure-area",icon:"measure-area",label:"Area",ariaLabel:"Area tool"},
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
     id: "callout",
@@ -117,6 +131,7 @@ export const VIEWER_TOOLS: Array<{
 ];
 
 type Props = {
+  activePage?:{floorId:string;pageIndex:number}|null;
   activeTool: ToolId;
   onToolChange: (tool: ToolId) => void;
   actions?: ReactNode;
@@ -142,6 +157,7 @@ export function ViewerToolIcon({ icon, selectionMode, size = 20 }: { icon: IconN
   const names: Record<IconName, string> = {
     "survey-select": "select", "survey-pan": "pan", "record-node": "record-node",
     "survey-pen": "pen", "survey-highlighter": "highlighter", "survey-eraser-ccw": "eraser",
+    "measure-length":"measureLength", "measure-area":"measureArea", "shape-polygon":"polygon", "shape-polyline":"polyline",
     "shape-line": "line", "shape-arrow": "arrow", "shape-rect": "rect", "shape-ellipse": "ellipse",
     "survey-text": "textBox", "survey-callout": "callout",
   };
@@ -158,7 +174,8 @@ const READONLY_VISIBLE_TOOLS: ReadonlySet<ToolId> = new Set(["select", "text-sel
 const DRAW_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["pen", "highlighter", "eraser"] as ToolId[]).includes(tool.id),
 );
-const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeTool(tool.id));
+const SHAPE_ORDER = ["shape-rect", "shape-ellipse", "shape-polygon", "shape-polyline", "shape-line", "shape-arrow"];
+const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeTool(tool.id)).sort((a,b)=>SHAPE_ORDER.indexOf(a.id)-SHAPE_ORDER.indexOf(b.id));
 const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["text", "callout"] as ToolId[]).includes(tool.id),
 );
@@ -182,24 +199,28 @@ function ToolbarToolButton({
   tool,
   activeTool,
   onClick,
+  pressed,
 }: {
+  pressed?:boolean;
   tool: (typeof VIEWER_TOOLS)[number];
   activeTool: ToolId;
   onClick: (toolId: ToolId) => void;
 }) {
-  const isActive = tool.id === activeTool || (tool.id === "select" && activeTool === "text-select");
+  const isActive = pressed ?? (tool.id === activeTool || (tool.id === "select" && activeTool === "text-select"));
   return (
-    <ToolButtonTooltip label={tool.label}>
+    <ToolButtonTooltip label={toolTooltip(tool.label,tool.id)}>
       <button
         type="button"
-        onClick={() => onClick(tool.id)}
+        onClick={event => {onClick(tool.id);if(tool.id==="shape-polygon"||tool.id==="shape-polyline")event.currentTarget.blur();}}
         data-tool-switch=""
         data-tool={tool.id}
+        data-morph-icon={tool.id==="shape-rect"?"rect":tool.id==="shape-ellipse"?"ellipse":tool.id==="shape-line"?"line":tool.id==="shape-arrow"?"arrow":tool.id==="shape-polygon"?"polygon":tool.id==="shape-polyline"?"polyline":tool.id==="text"?"textBox":tool.id}
         data-active={isActive}
+        aria-pressed={isActive}
         aria-label={tool.ariaLabel}
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--accent)]"
       >
-        <ViewerToolIcon icon={tool.icon} size={16} />
+        {tool.id==="select"?<SurveyIcon name="selectGroup" size={16}/>:<ViewerToolIcon icon={tool.icon} size={16} />}
       </button>
     </ToolButtonTooltip>
   );
@@ -207,6 +228,7 @@ function ToolbarToolButton({
 
 export function ViewerToolbar({
   activeTool,
+  activePage,
   onToolChange,
   actions,
   nodeDock,
@@ -233,11 +255,15 @@ export function ViewerToolbar({
     activeViewer.walkthroughId,
     activeViewer.isActive,
   );
-  const activeGroup = isShapeTool(activeTool)
+  const textMarkup=useTextMarkupState(activeViewer.walkthroughId ?? "");
+  const [scaleOpen,setScaleOpen]=useState(false);
+  useEffect(()=>addWalkthroughEventListener("walkthrough.measure.scale.state.changed",({detail})=>{if(detail.walkthroughId===activeViewer.walkthroughId&&activePage?.floorId===detail.floorId&&activePage?.pageIndex===detail.pageIndex)setScaleOpen(detail.open||detail.calibrating);}),[activeViewer.walkthroughId,activePage?.floorId,activePage?.pageIndex]);
+  const contextTool = (isSelectFamilyTool(activeTool) || activeTool === "pan") && selectedStrokeStyle ? (selectedStrokeStyle.tool ?? activeTool) : activeTool;
+  const activeGroup = isShapeTool(contextTool) || isMeasureTool(contextTool)
     ? "shapes"
-    : DRAW_TOOLS.some((tool) => tool.id === activeTool)
+    : DRAW_TOOLS.some((tool) => tool.id === contextTool)
       ? "draw"
-      : TEXT_TOOLS.some((tool) => tool.id === activeTool)
+      : TEXT_TOOLS.some((tool) => tool.id === contextTool)
         ? "text"
       : activeTool === "place-node"
         ? "node"
@@ -252,7 +278,11 @@ export function ViewerToolbar({
       return;
     }
     if (DRAW_TOOLS.some((tool) => tool.id === toolId)) setLastDrawTool(toolId);
-    if (isShapeTool(toolId)) setLastShapeTool(toolId);
+    if (isShapeTool(toolId)) {
+      const pick=resolveShapeToolPick(toolId.slice(6),strokeStyles.pen.lineStyle??"solid");
+      if(pick.lineBorderStyle)getStrokeStyleStore().setPenStyle({lineStyle:pick.lineBorderStyle as "solid"|"cloud"});
+      setLastShapeTool(toolId);
+    }
     if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
     onToolChange(toolId);
   }
@@ -266,7 +296,7 @@ export function ViewerToolbar({
     VIEWER_TOOLS.find((tool) => tool.id === lastShapeTool) ?? SHAPE_TOOLS[0];
   const textTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastTextTool) ?? TEXT_TOOLS[0];
-  const hasSubRow = (coarse && activeTool === "select" && selection.mode === "lasso") || (!isReadonly && (activeGroup !== null || Boolean(selectedStrokeStyle)));
+  const hasSubRow = activeTool === "text-select" || (activeViewer.isActive && activeTool==="pan" && Boolean(textMarkup.selection)) || (coarse && activeTool === "select" && selection.mode === "lasso") || (!isReadonly && (activeGroup !== null || Boolean(selectedStrokeStyle)));
   const activeFavorite = captureFavoriteToolPreset(
     activeTool,
     strokeStyles,
@@ -278,34 +308,22 @@ export function ViewerToolbar({
   );
 
   const subRow = hasSubRow ? (
-    <div data-testid="viewer-tool-subrow" className="flex h-9 min-w-0 items-center justify-center-safe overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <>
+      {(activeTool==="text-select" || (activeTool==="pan"&&textMarkup.selection)) && activeViewer.walkthroughId ? <TextMarkupToolbar walkthroughId={activeViewer.walkthroughId} activeTool={activeTool} readOnly={isReadonly}/>:null}
       {coarse && activeTool === "select" ? <LassoTouchControls/> : null}
       {activeGroup === "node" ? <div className="mx-auto shrink-0">{nodeDock}</div> : null}
       {(isSelectFamilyTool(activeTool) || activeTool === "pan") && selectedStrokeStyle ? <StrokeStyleFlyout activeTool={activeTool}
         activeWalkthroughId={activeViewer.walkthroughId} ownsActiveViewer={activeViewer.isActive} selectedStyle={selectedStrokeStyle} /> : null}
+      {isMeasureTool(activeTool)?<MeasureToolDock activeTool={activeTool}/>:null}
       {activeTool === "pen" || activeTool === "highlighter" || activeTool === "eraser" || activeTool === "text" || activeTool === "callout" || isShapeTool(activeTool)
         ? <AnnotationToolDock activeTool={activeTool} placement="command-bar" /> : null}
-    </div>
+    </>
   ) : null;
 
-  return (
-    <div
-      data-testid="viewer-toolbar"
-      data-readonly={isReadonly ? "true" : "false"}
-      className="relative z-50 shrink-0 bg-[var(--bg-chrome)]"
-    >
-      <div className="grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 border-b border-[var(--border-1)] px-[10px]">
-        <div className="flex items-center">
-          {!isReadonly ? (
-            <UndoRedoControls
-              walkthroughId={activeViewer.walkthroughId}
-              ownsActiveViewer={activeViewer.isActive}
-            />
-          ) : null}
-        </div>
-
-        <div className="flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="mx-auto flex min-w-max items-center gap-1.5">
+  return <SurveyToolbarChrome readonly={isReadonly} portalTarget={subRowPortalTarget}
+    history={!isReadonly?<UndoRedoControls walkthroughId={activeViewer.walkthroughId} ownsActiveViewer={activeViewer.isActive}/>:null}
+    actions={actions}
+    left={<>
             <ToolbarToolButton
               tool={panTool}
               activeTool={activeTool}
@@ -316,24 +334,18 @@ export function ViewerToolbar({
               activeTool={activeTool}
               onClick={handleClick}
             />
-            {isSelectFamilyTool(activeTool) ? <SelectionModeControls onChange={mode=>{
-              selectionModeStore.set({mode});
-              onToolChange(getSelectFamilyTransition(mode).activeTool);
-            }}/> : null}
-            {!isReadonly ? (
-              <>
-                <ToolbarToolButton
+{!isReadonly?<>                <ToolbarToolButton
                   tool={nodeTool}
                   activeTool={activeTool}
                   onClick={handleClick}
                 />
-                <span className="mx-0.5 h-4 w-px bg-[var(--border-1)]" />
-                <ToolButtonTooltip label="Draw">
+</>:null}</>}
+    groups={!isReadonly?<>                <ToolButtonTooltip label="Draw">
                   <button
                     type="button"
                     data-tool-switch=""
                     aria-label="Draw tools"
-                    aria-pressed={activeGroup === "draw"}
+                    aria-pressed={isToolGroupPressed({activeTool,activeCategoryDropdown:null,group:"draw",toolIds:DRAW_TOOLS.map(tool=>tool.id)})}
                     onClick={() => handleClick(drawTool.id)}
                     className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
@@ -345,7 +357,7 @@ export function ViewerToolbar({
                     type="button"
                     data-tool-switch=""
                     aria-label="Shape tools"
-                    aria-pressed={activeGroup === "shapes"}
+                    aria-pressed={isToolGroupPressed({activeTool:isMeasureTool(activeTool)?"shape-line":activeTool,activeCategoryDropdown:null,group:"shape",toolIds:SHAPE_TOOLS.map(tool=>tool.id)})}
                     onClick={() => handleClick(shapeTool.id)}
                     className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
@@ -357,20 +369,19 @@ export function ViewerToolbar({
                     type="button"
                     data-tool-switch=""
                     aria-label="Text tools"
-                    aria-pressed={activeGroup === "text"}
+                    aria-pressed={isToolGroupPressed({activeTool,activeCategoryDropdown:null,group:"review",toolIds:TEXT_TOOLS.map(tool=>tool.id)})}
                     onClick={() => handleClick(textTool.id)}
                     className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                   >
                     <SurveyIcon name="scanText" size={16} />
                   </button>
                 </ToolButtonTooltip>
-                {activeGroup === "draw" || activeGroup === "shapes" || activeGroup === "text" ? <>
-                  <span className="mx-0.5 h-4 w-px bg-[var(--border-1)]" />
-                  {(activeGroup === "draw" ? DRAW_TOOLS : activeGroup === "shapes" ? SHAPE_TOOLS : TEXT_TOOLS).map(tool =>
-                    <ToolbarToolButton key={tool.id} tool={tool} activeTool={activeTool} onClick={handleClick} />)}
-                </> : null}
-                <span className="mx-0.5 h-4 w-px bg-[var(--border-1)]" />
-                <ToolButtonTooltip
+</>:null}
+    loadout={isSelectFamilyTool(activeTool)&&!activeGroup?<SelectionModeControls onChange={mode=>{selectionModeStore.set({mode});onToolChange(getSelectFamilyTransition(mode).activeTool);}}/>:activeGroup==="draw"||activeGroup==="shapes"||activeGroup==="text"?<div data-chrome-subtools-host="true" className="flex items-center gap-1.5">{(activeGroup==="draw"?DRAW_TOOLS:activeGroup==="shapes"?SHAPE_TOOLS:TEXT_TOOLS).map(tool=><span key={tool.id} data-chrome-subtools-host="true" className="contents">
+      <ToolbarToolButton tool={tool} activeTool={activeTool} pressed={isShapeTool(tool.id)?!isMeasureTool(activeTool)&&isShapeToolButtonActive(tool.id.slice(6),activeTool.startsWith("shape-")?activeTool.slice(6):activeTool,strokeStyles.pen.lineStyle??"solid"):undefined} onClick={handleClick}/>
+      {activeGroup==="shapes"&&tool.id==="shape-polygon"?<ToolButtonTooltip label="Cloud"><button type="button" data-tool-switch="" data-morph-icon="shapeCloud" aria-label="Cloud tool" aria-pressed={isShapeToolButtonActive("cloud",activeTool.startsWith("shape-")?activeTool.slice(6):activeTool,strokeStyles.pen.lineStyle??"solid")} onClick={()=>{getStrokeStyleStore().setPenStyle({lineStyle:"cloud",widthPx:pointsToCanvasLength(2.5)});setLastShapeTool("shape-rect");onToolChange("shape-rect");}} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"><SurveyIcon name="shapeCloud" size={16}/></button></ToolButtonTooltip>:null}
+    </span>)}{activeGroup==="shapes"?<MeasureMenuButton mode={isMeasureTool(activeTool)?(activeTool==="measure-area"?"area":"length"):null} scaleOpen={scaleOpen} onPick={mode=>{const tool=mode==="area"?"measure-area":"measure-length";setLastShapeTool(tool);onToolChange(tool);}} onScale={activePage&&activeViewer.walkthroughId?()=>dispatchWalkthroughEvent("walkthrough.measure.scale.requested",{walkthroughId:activeViewer.walkthroughId!,...activePage}):undefined}/>:null}</div>:null}
+    extras={!isReadonly?<>                <ToolButtonTooltip
                   label={
                     activeToolIsPinned
                       ? "Current tool is pinned"
@@ -419,22 +430,9 @@ export function ViewerToolbar({
                   >
                     <FavoriteDockIcon />
                   </button>
-                </ToolButtonTooltip>
-              </>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-end">{actions}</div>
-      </div>
-
-      {subRowPortalTarget === undefined
-        ? subRow
-        : subRowPortalTarget && subRow
-          ? createPortal(subRow, subRowPortalTarget)
-          : null}
-    </div>
-  );
+                </ToolButtonTooltip></>:null}
+    formatting={subRow}
+  />;
 }
 
 function PinFavoriteIcon() {
@@ -543,8 +541,10 @@ function StrokeStyleFlyout({ activeWalkthroughId, ownsActiveViewer, selectedStyl
   selectedStyle: WalkthroughStrokeSelectionStyle | null;
 }) {
   if (!selectedStyle) return null;
+  const selectedTool=selectedStyle.tool??selectedStyle.kind;
+  const drawingTool=isMeasureTool(selectedTool)?(selectedTool==="measure-area"?"shape-polygon":"shape-line"):selectedTool;
   return <div data-testid="stroke-style-panel">
-    <AnnotationToolDock activeTool={selectedStyle.tool ?? selectedStyle.kind} placement="command-bar"
+    <AnnotationToolDock activeTool={drawingTool} placement="command-bar"
       styleOverride={{ ...selectedStyle, opacity: selectedStyle.opacity ?? 1 }}
       onStyleChange={(patch,meta) => {
         if (ownsActiveViewer && activeWalkthroughId) dispatchWalkthroughEvent("walkthrough.stroke.style.requested", { walkthroughId: activeWalkthroughId, patch, ...(meta?.phase === "preview" ? {preview:true} : {}) });

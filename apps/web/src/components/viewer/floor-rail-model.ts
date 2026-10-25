@@ -1,3 +1,4 @@
+import {buildSearchSnippet} from "./survey/utils/searchMatchNavigation";
 import { materializePageReferences, orderPages, type PageOrderReference } from "@/lib/page-order";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 
@@ -269,18 +270,9 @@ export function createSnippet(
   text: string,
   start: number,
   end: number,
-  radius = 60,
+  radius = 34,
 ): { snippet: string; matchIndex: number } {
-  if (!text) return { snippet: "", matchIndex: -1 };
-  const snippetStart = Math.max(0, start - radius);
-  const snippetEnd = Math.min(text.length, end + radius);
-  const prefix = snippetStart > 0 ? "..." : "";
-  const suffix = snippetEnd < text.length ? "..." : "";
-  const snippet = `${prefix}${text.slice(snippetStart, snippetEnd)}${suffix}`;
-  return {
-    snippet,
-    matchIndex: (prefix ? 3 : 0) + (start - snippetStart),
-  };
+  return buildSearchSnippet(text,start,end,radius);
 }
 
 export function calculateSearchBounds(

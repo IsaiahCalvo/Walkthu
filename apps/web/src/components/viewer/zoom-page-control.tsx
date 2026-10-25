@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {resolvePageInput} from "./survey/utils/pageNavigationMath";
 import { normalizePageNumberInput } from "./zoom-controls-model";
 import { useTooltip } from "./survey/tabs/Tooltip";
 import { PageChevron } from "./zoom-control-primitives";
@@ -10,11 +11,13 @@ export function ZoomPageControl({
   pageCount,
   railOpen,
   onPageNumberChange,
+  onPageNumberInputChange,
 }: {
   activePageNumber: number;
   pageCount: number;
   railOpen: boolean;
   onPageNumberChange: (pageNumber: number) => void;
+  onPageNumberInputChange?:(pageNumber:number)=>void;
 }) {
   const tip = useTooltip();
   const [isEditingPage, setIsEditingPage] = useState(false);
@@ -33,11 +36,11 @@ export function ZoomPageControl({
   }
 
   function commitPageEdit(value: string) {
-    const nextValue = normalizePageNumberInput(value || "1", pageCount);
-    const nextPage = Number.parseInt(nextValue || "1", 10);
-    setPageInput(String(nextPage));
+    const nextPage=resolvePageInput(value,pageCount);
     setIsEditingPage(false);
-    onPageNumberChange(nextPage);
+    if(nextPage===null)return;
+    setPageInput(String(nextPage));
+    (onPageNumberInputChange??onPageNumberChange)(nextPage);
   }
 
   return (

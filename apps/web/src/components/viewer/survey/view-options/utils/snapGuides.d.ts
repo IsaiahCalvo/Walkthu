@@ -8,3 +8,6 @@ export function snapRotationDegrees(angle:number,options?:{shift?:boolean;free?:
 export function snapFeatures(box:SnapBox): unknown;
 export function buildSnapGuides(box:SnapBox,features:unknown,targets:SnapBox[]): SnapGuides | null;
 export function sameSnapGuides(a:SnapGuides|null,b:SnapGuides|null): boolean;
+export function unionBox(boxes:(SnapBox|null)[]):SnapBox|null;
+export function shiftBox(box:SnapBox,dx:number,dy:number):SnapBox;
+export function boxesTouch(box:SnapBox,area:SnapBox):boolean;

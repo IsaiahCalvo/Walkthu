@@ -143,3 +143,9 @@ describe("bakePdfInWorker", () => {
     expect(worker.terminate).toHaveBeenCalledTimes(1);
   });
 });
+it('sends document identity with stable link targets to the export worker',async()=>{
+ const worker=new FakeWorker(),source=new Uint8Array([1,2,3]),documentIdentity={floorId:'floor',assetId:'asset'};
+ const pending=bakePdfInWorker(source,{},undefined,()=>worker,[],undefined,undefined,documentIdentity);
+ expect(worker.postMessage).toHaveBeenCalledWith(expect.objectContaining({documentIdentity}),[source.buffer]);
+ worker.emitMessage({ok:true,bytes:new Uint8Array([4]),audit:{totalConsidered:0,written:0,removed:0,updated:0,bySubtype:{}}});await pending;
+});

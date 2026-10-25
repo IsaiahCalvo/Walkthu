@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
-import { PdfExportButton } from "./pdf-export-button";
+import {requestWalkthroughPdfExport} from "@/lib/pdf-export-requests";
 import { ShareModal } from "./share-modal";
 
 type Props = {
@@ -14,9 +14,6 @@ type Props = {
 
 export function ViewerRailActions({
   walkthroughId,
-  title,
-  floors,
-  activeFloorId,
 }: Props) {
   const [downloadError,setDownloadError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -55,13 +52,7 @@ export function ViewerRailActions({
               Share walkthrough
             </button>
             <div className="[&_button]:h-9 [&_button]:w-full [&_button]:justify-start [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-2 [&_button]:text-xs">
-              <PdfExportButton
-                walkthroughId={walkthroughId}
-                floors={floors}
-                activeFloorId={activeFloorId}
-                title={title}
-                onRequestError={setDownloadError}
-              />
+              <button type="button" onClick={()=>{setMenuOpen(false);requestWalkthroughPdfExport(walkthroughId);}}>Download PDF</button>
             </div>
           </div>
         <button

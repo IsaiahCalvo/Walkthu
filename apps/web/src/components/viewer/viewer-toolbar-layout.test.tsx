@@ -43,6 +43,40 @@ function PortaledToolbarHarness() {
 afterEach(() => { cleanup(); resetTooltipTiming(); vi.useRealTimers(); });
 
 describe("ViewerToolbar Survey layout", () => {
+  it("orders the shape slots like Survey so their glyphs morph into Draw and Text",()=>{
+    render(<ToolbarHarness/>);fireEvent.click(screen.getByRole("button",{name:"Shape tools"}));
+    const slot=document.querySelector("[data-toolbar-subtools]")!;
+    expect(within(slot as HTMLElement).getAllByRole("button")[0].getAttribute("aria-label")).toBe("Rectangle tool");
+  });
+
+  it("keeps the Select group cursor fixed while its right-hand modes change", () => {
+    render(<ToolbarHarness/>);
+    const select=screen.getByRole("button",{name:"Select tool"});
+    expect(select.querySelector<HTMLElement>("span")?.style.mask).toContain("select-group-rounded.svg");
+    fireEvent.click(select);fireEvent.click(screen.getByRole("button",{name:"Text Select"}));
+    expect(select.querySelector<HTMLElement>("span")?.style.mask).toContain("select-group-rounded.svg");
+  });
+
+  it("puts Select modes in the shared right-hand tool slot after every group icon", () => {
+    render(<ToolbarHarness/>);
+    fireEvent.click(screen.getByRole("button",{name:"Select tool"}));
+    const modes=screen.getByRole("group",{name:"Selection mode"});
+    expect(modes.closest("[data-toolbar-subtools]")).not.toBeNull();
+    expect(screen.getByRole("button",{name:"Text tools"}).compareDocumentPosition(modes)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for(const button of within(modes).getAllByRole("button")) expect(button.getAttribute("data-morph-icon")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button",{name:"Draw tools"}));
+    expect(screen.getByRole("button",{name:"Pen tool"}).closest("[data-toolbar-subtools]")).not.toBeNull();
+    expect(screen.getByRole("button",{name:"Pen tool"}).getAttribute("data-morph-icon")).toBe("pen");
+  });
+
+  it("shows a picked mark's group tools while Select still owns the pick", () => {
+    render(<ViewerActiveStateProvider value={{walkthroughId:"viewer-1",isActive:true}}><ViewerToolbar activeTool="select" onToolChange={()=>undefined}/></ViewerActiveStateProvider>);
+    fireEvent(window,new CustomEvent("walkthrough.stroke.selectionStyle.changed",{detail:{walkthroughId:"viewer-1",selection:{kind:"pen",tool:"shape-rect",color:"#111111",widthPx:2,opacity:1}}}));
+    expect(screen.getByRole("button",{name:"Rectangle tool"})).toBeTruthy();
+    expect(screen.queryByRole("group",{name:"Selection mode"})).toBeNull();
+    expect(screen.getByRole("button",{name:"Shape tools"}).getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("ports the sub tool row into the full-width viewer slot", () => {
     render(<PortaledToolbarHarness />);
     const slot = screen.getByTestId("subrow-slot");
@@ -91,7 +125,7 @@ describe("ViewerToolbar Survey layout", () => {
     expect(penButton.textContent).toBe("");
     fireEvent.keyDown(document, { key: "Tab" });
     act(() => penButton.focus());
-    expect(screen.getByText("Pen")).toBeTruthy();
+    expect(screen.getByText("Pen P")).toBeTruthy();
   });
 
   it("sizes the main row and toolbar glyphs without changing pinned controls", () => {
@@ -124,7 +158,7 @@ describe("ViewerToolbar Survey layout", () => {
       .getByRole("button", { name: "Pan tool" })
       .querySelector<HTMLElement>("span[aria-hidden='true']");
     expect(selectIcon?.style.mask).toContain(
-      "/survey-icons/selection-cursor-rounded.svg",
+      "/survey-icons/select-group-rounded.svg",
     );
     expect(panIcon?.style.mask).toContain("/survey-icons/pan-hand-closed.svg");
 

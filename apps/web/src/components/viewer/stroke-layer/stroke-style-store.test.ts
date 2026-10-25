@@ -34,7 +34,7 @@ describe("stroke style store", () => {
       highlighter: { color: "#abc", widthPx: 12, opacity: 0.4, lineStyle: "solid" },
       text: DEFAULT_STROKE_STYLE_STATE.text,
       callout: DEFAULT_STROKE_STYLE_STATE.callout,
-      eraser: { radiusPx: 64, mode: "partial" },
+      eraser: { radiusPx: 200/3, mode: "partial" },
     });
   });
 });

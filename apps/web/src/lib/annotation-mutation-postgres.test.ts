@@ -1,3 +1,4 @@
+import {buildTextMarkupStroke} from "@/components/viewer/text-markup/text-markup-model";
 import { afterEach, describe, expect, it } from "vitest";
 import { normalizeAnnotationMutation, parseAnnotationMutationResult } from "./annotation-mutation";
 import { PGlite } from "@electric-sql/pglite";
@@ -1190,6 +1191,8 @@ async function deployedDatabase(): Promise<PGlite> {
   const calloutMigration = readdirSync(join(repoRoot, "supabase/migrations")).find(name => name.endsWith("_survey_callout_text_format.sql"));
   if (!calloutMigration) throw new Error("Survey callout/text migration missing");
   await database.exec(readFileSync(join(repoRoot, "supabase/migrations", calloutMigration), "utf8"));
+  await database.exec(readFileSync(join(repoRoot, "supabase/migrations/20261024183200_survey_native_text_markup_validation.sql"), "utf8"));
+  await database.exec(readFileSync(join(repoRoot, "supabase/migrations/20261024190000_survey_shape_measure_validation.sql"), "utf8"));
   return database;
 }
 
@@ -1346,3 +1349,70 @@ async function mutate(
   );
   return result.rows[0]!.result;
 }
+
+
+describe("native text markup persistence",()=>{
+ it("round trips native text markup through authenticated create update delete restore",async()=>{
+  const database=await deployedDatabase();await becomeAuthenticated(database,OWNER);
+  const quads=[[{xPct:.1,yPct:.2},{xPct:.4,yPct:.2},{xPct:.1,yPct:.3},{xPct:.4,yPct:.3}]] as import("./annotation-text-markup").TextMarkupQuad[];
+  const stroke=buildTextMarkupStroke({kind:'highlight',quads,text:'Native selected text',overlapMode:'layered'});
+  const result=await mutate(database,PERSONAL_WALKTHROUGH,mutationId(800),[create(CREATED,FLOOR,stroke)]);
+  expect(result).toMatchObject({annotations:[{id:CREATED,stroke}]});
+  const edited={...stroke,textMarkup:{...stroke.textMarkup!,overlapMode:'uniform' as const}};
+  await mutate(database,PERSONAL_WALKTHROUGH,mutationId(801),[update(CREATED,1,edited)]);
+  for(const [i,textMarkup]of [
+   {...edited.textMarkup,quads:[quads[0].slice(0,3)]},
+   {...edited.textMarkup,quads:[[{xPct:-.1,yPct:.2},...quads[0].slice(1)]]},
+   {...edited.textMarkup,applied:true},
+   {...edited.textMarkup,kind:'link',url:'javascript:alert(1)'},
+   {...edited.textMarkup,kind:'link',pageNumber:0},
+   {...edited.textMarkup,overlapMode:'bad'},
+   {...edited.textMarkup,unexpected:1},
+  ].entries())await expect(mutate(database,PERSONAL_WALKTHROUGH,mutationId(810+i),[update(CREATED,2,{...edited,textMarkup})])).rejects.toMatchObject({code:'22023'});
+  await mutate(database,PERSONAL_WALKTHROUGH,mutationId(830),[{type:'delete',annotationId:CREATED,expectedRevision:2}]);
+  await mutate(database,PERSONAL_WALKTHROUGH,mutationId(831),[{type:'restore',annotationId:CREATED,expectedRevision:3}]);
+  const saved=await database.query<{stroke:typeof edited}>("select stroke from public.annotations where id=$1",[CREATED]);expect(saved.rows[0]?.stroke).toEqual(edited);
+ });
+});
+
+it('persists stable virtual page destinations and rejects malformed identity metadata',async()=>{
+ const database=await deployedDatabase();await becomeAuthenticated(database,OWNER);
+ const pageTarget={floorId:FLOOR,assetId:FIRST,pageIndex:1000001};
+ const stroke=buildTextMarkupStroke({kind:'link',quads:[[{xPct:.1,yPct:.2},{xPct:.4,yPct:.2},{xPct:.1,yPct:.3},{xPct:.4,yPct:.3}]],text:'link',pageTarget});
+ expect(await mutate(database,PERSONAL_WALKTHROUGH,mutationId(840),[create(CREATED,FLOOR,stroke)])).toMatchObject({annotations:[{stroke}]});
+ for(const [i,bad] of [{...pageTarget,pageIndex:2147483648},{...pageTarget,pageIndex:-1},{...pageTarget,assetId:''},{...pageTarget,extra:1}].entries())await expect(mutate(database,PERSONAL_WALKTHROUGH,mutationId(841+i),[update(CREATED,1,{...stroke,textMarkup:{...stroke.textMarkup,pageTarget:bad}})])).rejects.toMatchObject({code:'22023'});
+ await mutate(database,PERSONAL_WALKTHROUGH,mutationId(850),[{type:'delete',annotationId:CREATED,expectedRevision:1}]);
+ await mutate(database,PERSONAL_WALKTHROUGH,mutationId(851),[{type:'restore',annotationId:CREATED,expectedRevision:2}]);
+ const saved=await database.query<{stroke:typeof stroke}>('select stroke from public.annotations where id=$1',[CREATED]);expect(saved.rows[0]?.stroke).toEqual(stroke);
+});
+
+describe('Survey shapes and page measurement scale persistence',()=>{
+ it('round trips filled cloud polygons, measured length, empty-page scale and history restore',async()=>{
+  const db=await deployedDatabase();await becomeAuthenticated(db,OWNER);
+  const points=[{xPct:.1,yPct:.1},{xPct:.8,yPct:.1},{xPct:.8,yPct:.7},{xPct:.1,yPct:.1}];
+  const scale={ptPerUnit:18,unit:'ft',label:'1/4" = 1\''};
+  const stroke={...canonicalStroke,points,geometry:{type:'centerline',segments:[points]},shape:{kind:'polygon',fillColor:'#ff0000',fillOpacity:.25,cloudIntensity:7},lineStyle:'cloud',opacity:.7,measure:{kind:'area',scale}};
+  expect(normalizeAnnotationMutation({walkthroughId:PERSONAL_WALKTHROUGH,mutationId:mutationId(180),operations:[create(CREATED,null,stroke)]}).ok).toBe(true);
+  await mutate(db,PERSONAL_WALKTHROUGH,mutationId(180),[create(CREATED,null,stroke)]);
+  await mutate(db,PERSONAL_WALKTHROUGH,mutationId(181),[{type:'delete',annotationId:CREATED,expectedRevision:1}]);
+  expect(await mutate(db,PERSONAL_WALKTHROUGH,mutationId(182),[{type:'restore',annotationId:CREATED,expectedRevision:2}])).toMatchObject({annotations:[{stroke}]});
+  const hidden={...canonicalStroke,points:[{xPct:0,yPct:0},{xPct:0,yPct:0}],geometry:{type:'centerline',segments:[[{xPct:0,yPct:0},{xPct:0,yPct:0}]]},opacity:0,locked:true,pageScale:scale};
+  await mutate(db,PERSONAL_WALKTHROUGH,mutationId(183),[update(FIRST,1,hidden)]);
+  const line={...canonicalStroke,geometry:{type:'centerline',segments:[canonicalStroke.points]},shape:{kind:'line',arrowheadStyle:'openCircle',startArrowheadStyle:'openCircle'},measure:{kind:'length',scale}};
+  await mutate(db,PERSONAL_WALKTHROUGH,mutationId(184),[update(SECOND,1,line)]);
+  for(const bad of [{...stroke,shape:{...stroke.shape,cloudIntensity:21}},{...stroke,shape:{...stroke.shape,alien:1}},{...stroke,measure:{kind:'length',scale}},{...hidden,pageScale:{...scale,ptPerUnit:0}},{...hidden,pageScale:{...scale,unit:'wat'}},{...hidden,opacity:1},{...line,shape:{...line.shape,fillOpacity:.5}}]){
+   await expect(mutate(db,PERSONAL_WALKTHROUGH,mutationId(185),[update(FIRST,2,bad)])).rejects.toMatchObject({code:'22023'});
+  }
+ });
+});
+
+it('persists cloud text and callout borders and rejects invalid intensity',async()=>{
+ const db=await deployedDatabase();await becomeAuthenticated(db,OWNER);
+ const points=[{xPct:.4,yPct:.4},{xPct:.6,yPct:.4},{xPct:.6,yPct:.5},{xPct:.4,yPct:.5},{xPct:.4,yPct:.4}];
+ for(const [i,kind] of ['text','callout'].entries()){
+  const stroke={...canonicalStroke,points,lineStyle:'cloud',geometry:{type:'centerline',segments:kind==='callout'?[points,[{xPct:.4,yPct:.45},{xPct:.3,yPct:.4},{xPct:.2,yPct:.2}]]:[points]},text:{kind,value:'Cloud note',fontSizePx:14,format:{cloudIntensity:9,fillColor:'#abcdef',fillOpacity:.4,borderOpacity:.3,borderWidth:3}}};
+  expect(normalizeAnnotationMutation({walkthroughId:PERSONAL_WALKTHROUGH,mutationId:mutationId(190+i),operations:[update(FIRST,1+i,stroke)]}).ok).toBe(true);
+  expect(await mutate(db,PERSONAL_WALKTHROUGH,mutationId(190+i),[update(FIRST,1+i,stroke)])).toMatchObject({annotations:[{stroke}]});
+  for(const cloudIntensity of [0,21,'2',null])await expect(mutate(db,PERSONAL_WALKTHROUGH,mutationId(195+i),[update(FIRST,2+i,{...stroke,text:{...stroke.text,format:{...stroke.text.format,cloudIntensity}}})])).rejects.toMatchObject({code:'22023'});
+ }
+});

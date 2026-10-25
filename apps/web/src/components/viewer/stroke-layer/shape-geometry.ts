@@ -1,3 +1,4 @@
+import {computeDrawnBoundaryShapePreviewGeometry} from "../survey/utils/shapeCommitGeometry";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import type { StrokePoint } from "./stroke-path";
@@ -5,12 +6,14 @@ import type { StrokePoint } from "./stroke-path";
 export const SHAPE_TOOL_IDS = [
   "shape-rect",
   "shape-ellipse",
+  "shape-polygon",
+  "shape-polyline",
   "shape-line",
   "shape-arrow",
 ] as const;
 
 export type ShapeToolId = (typeof SHAPE_TOOL_IDS)[number];
-export type ShapeKind = "rect" | "ellipse" | "line" | "arrow";
+export type ShapeKind = import("@/lib/annotation-shape").ShapeKind;
 
 const ELLIPSE_SEGMENTS = 32;
 const ARROW_HALF_ANGLE = (28 * Math.PI) / 180;
@@ -36,6 +39,7 @@ export function shapeDraftStroke({
   widthPx,
   opacity = 1,
   lineStyle = "solid",
+  shapeStyle,
 }: {
   tool: ShapeToolId;
   start: StrokePoint;
@@ -46,7 +50,8 @@ export function shapeDraftStroke({
   color: string;
   widthPx: number;
   opacity?: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  shapeStyle?: import("@/lib/annotation-shape").ShapeStyle;
 }): AnnotationStroke | null {
   if (!validPage(pageWidth, pageHeight) || !validPoint(start) || !validPoint(end)) {
     return null;
@@ -57,6 +62,7 @@ export function shapeDraftStroke({
   if (!Number.isFinite(widthPx) || widthPx <= 0 || widthPx > 200) return null;
 
   const kind = shapeKindForTool(tool);
+  if(kind === "polygon" || kind === "polyline")return null;
   const startPx = toPixels(start, pageWidth, pageHeight);
   const rawEndPx = toPixels(end, pageWidth, pageHeight);
   const endPx = constrainedEnd(
@@ -67,12 +73,14 @@ export function shapeDraftStroke({
     pageWidth,
     pageHeight,
   );
+  const modernArrow=kind==="arrow"&&shapeStyle?.arrowheadStyle!==undefined;
   const segmentsPx = shapeSegments(
-    kind,
+    modernArrow?"line":kind,
     startPx,
     endPx,
     pageWidth,
     pageHeight,
+    lineStyle==="cloud"?0:widthPx,
   );
   if (
     !segmentsPx ||
@@ -85,7 +93,7 @@ export function shapeDraftStroke({
   const segments = segmentsPx.map((segment) =>
     segment.map((point) => toPercent(point, pageWidth, pageHeight)),
   );
-  if (!validShapeTopology(kind, segments)) return null;
+  if (!validShapeTopology(modernArrow?"line":kind, segments)) return null;
   const stroke = {
     points: segments[0]!,
     geometry: { type: "centerline", segments },
@@ -93,7 +101,7 @@ export function shapeDraftStroke({
     opacity,
     widthPx,
     lineStyle,
-    shape: { kind },
+    shape: { kind, ...shapeStyle },
   } satisfies AnnotationStroke;
   const normalized = normalizeAnnotationStroke(stroke);
   return normalized.ok ? normalized.value : null;
@@ -177,6 +185,7 @@ function shapeSegments(
   end: PixelPoint,
   pageWidth: number,
   pageHeight: number,
+  strokeWidth: number,
 ): PixelPoint[][] | null {
   if (kind === "line") return [[start, end]];
   if (kind === "arrow") {
@@ -213,10 +222,11 @@ function shapeSegments(
     );
   }
 
-  const minX = Math.min(start.x, end.x);
-  const maxX = Math.max(start.x, end.x);
-  const minY = Math.min(start.y, end.y);
-  const maxY = Math.max(start.y, end.y);
+  const source=computeDrawnBoundaryShapePreviewGeometry({tool:kind,startX:start.x,startY:start.y,pointerX:end.x,pointerY:end.y,strokeWidth});
+  if(source.outerBounds.width<=2||source.outerBounds.height<=2)return null;
+  const minX=source.fabricProps.left,minY=source.fabricProps.top;
+  const maxX=minX+(source.fabricProps.width??(source.fabricProps.rx??0)*2);
+  const maxY=minY+(source.fabricProps.height??(source.fabricProps.ry??0)*2);
   if (kind === "rect") {
     return [[
       { x: minX, y: minY },
@@ -387,11 +397,21 @@ function toPixels(point: StrokePoint, width: number, height: number): PixelPoint
 
 function toPercent(point: PixelPoint, width: number, height: number): StrokePoint {
   return {
-    xPct: round4(point.x / width),
-    yPct: round4(point.y / height),
+    xPct: round6(point.x / width),
+    yPct: round6(point.y / height),
   };
 }
 
-function round4(value: number): number {
-  return Math.round(value * 10_000) / 10_000;
+function round6(value: number): number {
+  return Math.round(value * 1_000_000) / 1_000_000;
+}
+
+export function polyShapeStroke({kind, points, color, widthPx, opacity=1,lineStyle="solid",shapeStyle}: {
+ kind:"polygon"|"polyline";points:StrokePoint[];color:string;widthPx:number;opacity?:number;
+ lineStyle?:AnnotationStroke["lineStyle"];shapeStyle?:import("@/lib/annotation-shape").ShapeStyle;
+}):AnnotationStroke|null {
+ const vertices=points.map(p=>({...p}));
+ if(kind==="polygon"&&vertices.length&&!(vertices[0]!.xPct===vertices.at(-1)!.xPct&&vertices[0]!.yPct===vertices.at(-1)!.yPct))vertices.push({...vertices[0]!});
+ const result=normalizeAnnotationStroke({points:vertices,geometry:{type:"centerline",segments:[vertices]},color,widthPx,opacity,lineStyle,shape:{kind,...shapeStyle}});
+ return result.ok?result.value:null;
 }

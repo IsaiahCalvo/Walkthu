@@ -1,0 +1,18 @@
+.survey-toolbar-chrome { --chrome-tool-gap:6px; --chrome-row-gap:6px; --chrome-control-w:28px; background:var(--bg-chrome); color:var(--text-secondary); line-height:normal; }
+.survey-toolbar-main { position:relative;display:flex;align-items:center;justify-content:center;height:36px;border-color:var(--border-1); }
+.survey-tool-groups { position:relative;display:flex;align-items:center;gap:var(--chrome-tool-gap); }
+.survey-toolbar-left,.survey-toolbar-loadout { position:absolute;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:var(--chrome-tool-gap);white-space:nowrap;width:max-content; }
+.survey-toolbar-left { right:100%; }
+.survey-toolbar-loadout { left:100%; --toolbar-insert-duration:200ms;--toolbar-insert-easing:cubic-bezier(.45,0,.55,1); }
+.survey-toolbar-history { position:absolute;left:10px;display:flex;align-items:center; }
+.survey-toolbar-actions { position:absolute;right:10px;display:flex;align-items:center;gap:6px; }
+.survey-toolbar-ghost { position:absolute;inset:0;pointer-events:none; }
+.survey-toolbar-chrome .chrome-divider { width:1px;height:16px;flex-shrink:0;background:var(--border-1);margin:0 2px; }
+.survey-format-row { position:relative;height:36px;background:var(--bg-chrome);border-color:var(--border-1);scrollbar-width:none;line-height:normal; }
+.survey-format-row[hidden] { display:none; }
+.survey-format-row [data-chrome-settings-holder] { position:absolute;top:50%;display:flex;align-items:center;width:max-content;gap:6px;white-space:nowrap;font:13px var(--font-ui); }
+.survey-format-row [data-format-tight] { gap:4px; }
+@keyframes chromeRowDropIn { from{opacity:0;translate:0 -8px;clip-path:inset(8px 0 0 0)}to{opacity:1;translate:0 0;clip-path:inset(0)} }
+.chrome-row-drop-in { animation:chromeRowDropIn 150ms cubic-bezier(.33,1,.68,1); }
+@media(prefers-reduced-motion:reduce){.chrome-row-drop-in{animation:none}}
+@media(max-width:700px){.survey-toolbar-main{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-left:70px;padding-right:10px}.survey-tool-groups{left:0!important;flex-shrink:0}.survey-toolbar-left,.survey-toolbar-loadout{position:static;transform:none}.survey-toolbar-history{position:fixed;left:0;z-index:1;background:var(--bg-chrome)}.survey-toolbar-actions{position:static;margin-left:auto;flex-shrink:0;padding-left:6px}.survey-toolbar-ghost{display:none}}

@@ -1,5 +1,8 @@
 "use client";
+import {canvasLengthToPoints,pointsToCanvasLength} from "./viewer-zoom-units";
 
+import {dispatchWalkthroughEvent} from "@/lib/walkthrough-events";
+import {useViewerActiveState} from "./viewer-active-state";
 import { useState } from "react";
 import {
   ERASER_MAX_RADIUS_PX,
@@ -16,6 +19,8 @@ import { SurveyIcon } from "./survey/SurveyIcon";
 import "./survey/survey-dropdown-controls.css";
 import type { ToolId } from "./viewer-toolbar";
 import { AnnotationTextControls } from "./annotation-text-controls";
+import {ToolbarSettings} from "./survey/toolbar-settings";
+import {ShapeColorControl,ShapeEndControl,ShapeHeadControl,CloudBumpControl,shapeStyleForKind} from "./shape-style-controls";
 import { CalloutStyleControls } from "./callout-style-controls";
 
 type AnnotationToolDockProps = {
@@ -26,7 +31,7 @@ type AnnotationToolDockProps = {
 };
 
 const FONT_SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72];
-const LINE_STYLES = ["solid", "dashed", "dotted"] as const;
+const LINE_STYLES = ["solid", "dashed", "dotted", "cloud"] as const;
 const lineSample = (style: typeof LINE_STYLES[number], size = 24) => <SurveyIcon name={`lineSample${style[0].toUpperCase()}${style.slice(1)}`} size={size} />;
 
 function FontSizeControl({ value, onChange }: { value: number; onChange: (size: number) => void }) {
@@ -38,45 +43,58 @@ function FontSizeControl({ value, onChange }: { value: number; onChange: (size: 
     contentWidth="var(--chrome-field-w-fontsize)" dataMarker="data-font-size-menu" preserveFocus />;
 }
 
-function StyleControl({ value, onChange }: { value: typeof LINE_STYLES[number]; onChange: (value: typeof LINE_STYLES[number]) => void }) {
+function StyleControl({ value, onChange, compact=false,cloud=false }: { cloud?:boolean;compact?:boolean; value: typeof LINE_STYLES[number]; onChange: (value: typeof LINE_STYLES[number]) => void }) {
   const [open, setOpen] = useState(false);
-  return <AnnotationDropdown open={open} onOpenChange={setOpen} label="Style" value={value}
-    options={LINE_STYLES.map(style => ({ value: style, label: style[0].toUpperCase() + style.slice(1) }))}
+  return <AnnotationDropdown open={open} onOpenChange={setOpen} label="Style" value={value} compact={compact}
+    options={LINE_STYLES.filter(style=>cloud||style!=="cloud").map(style => ({ value: style, label: style[0].toUpperCase() + style.slice(1) }))}
     onSelect={style => { if (LINE_STYLES.includes(style as typeof value)) onChange(style as typeof value); }}
     width="var(--chrome-field-w-style)" contentWidth="var(--chrome-field-w-style)" preview={lineSample(value, 18)}
     renderOption={option => <><span className="annotation-dropdown__sample">{lineSample(option.value as typeof value)}</span><span>{option.label}</span></>} />;
 }
 
 export function AnnotationToolDock({ activeTool, placement = "floating", styleOverride, onStyleChange }: AnnotationToolDockProps) {
+  const viewer=useViewerActiveState();
+  const [showTextFormat,setShowTextFormat]=useState(true);
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
   const rootClass = `survey-controls ${placement === "command-bar"
     ? "flex min-w-max items-center gap-2"
     : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"}`;
 
-  if (activeTool === "eraser") return <div data-rich-text-toolbar="" data-testid="annotation-tool-dock" className={rootClass}>
+  if (activeTool === "eraser") return <div data-rich-text-toolbar="" data-toolbar-settings-row="true" data-testid="annotation-tool-dock" className={rootClass}>
     <button type="button" aria-label="Partial erase" aria-pressed={styles.eraser.mode === "partial"} onClick={() => store.setEraserSettings({ mode: "partial" })} className="h-5 rounded px-2 text-[11px] text-[var(--text-secondary)] aria-pressed:bg-[var(--surface-hover)] aria-pressed:text-[var(--accent)]">Partial</button>
     <button type="button" aria-label="Whole erase" aria-pressed={styles.eraser.mode === "entire"} onClick={() => store.setEraserSettings({ mode: "entire" })} className="h-5 rounded px-2 text-[11px] text-[var(--text-secondary)] aria-pressed:bg-[var(--surface-hover)] aria-pressed:text-[var(--accent)]">Whole</button>
-    <AnnotationSizeControl value={styles.eraser.radiusPx} label="Eraser size" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX}
-      presets={ANNOTATION_SIZE_PRESETS.eraser} onValueCommit={size => store.setEraserSettings({ radiusPx: Number(size) })}
-      variant="pill" unit="pt" width="var(--chrome-field-w)" preview={<span className="h-2 w-2 rounded-full bg-current" />} />
+    <AnnotationSizeControl value={canvasLengthToPoints(styles.eraser.radiusPx*2)} label="Eraser size" min={canvasLengthToPoints(ERASER_MIN_RADIUS_PX*2)} max={canvasLengthToPoints(ERASER_MAX_RADIUS_PX*2)}
+      presets={ANNOTATION_SIZE_PRESETS.eraser} onValueChange={size=>store.setEraserSettings({radiusPx:pointsToCanvasLength(Number(size))/2})} onValueCommit={size => store.setEraserSettings({ radiusPx: pointsToCanvasLength(Number(size))/2 })}
+      variant="pill" unit="pt" previewShape="dot" width="var(--chrome-field-w)" preview={<span className="h-2 w-2 rounded-full bg-current" />} />
   </div>;
 
   const kind = activeTool === "highlighter" ? "highlighter" : activeTool === "text" || activeTool === "callout" ? "text" : "pen";
-  const style = styleOverride ?? styles[activeTool === "callout" ? "callout" : kind];
+  const baseStyle = styleOverride ?? styles[activeTool === "callout" ? "callout" : kind];
+  const shapeKind=isShapeTool(activeTool)?activeTool.slice(6) as import("@/lib/annotation-shape").ShapeKind:null;
+  const style=shapeKind?{...baseStyle,lineStyle:!["rect","ellipse","polygon","polyline"].includes(shapeKind)&&baseStyle.lineStyle==="cloud"?"solid" as const:baseStyle.lineStyle,shapeStyle:shapeStyleForKind(shapeKind,baseStyle.shapeStyle)}:baseStyle;
+  const closed=!!shapeKind&&["rect","ellipse","polygon"].includes(shapeKind);
   const change = onStyleChange ?? (kind === "highlighter" ? store.setHighlighterStyle : activeTool === "callout" ? store.setCalloutStyle : kind === "text" ? store.setTextStyle : store.setPenStyle);
-  if (kind === "text") return <div data-rich-text-toolbar="" data-testid="annotation-tool-dock" className={`${rootClass.replace("min-w-max", "min-w-0").replace("items-center", "items-stretch")} flex-col`}>
-    {activeTool === "callout" ? <CalloutStyleControls style={style} onChange={change} lineStyleControl={<StyleControl value={style.lineStyle??"solid"} onChange={lineStyle=>change({lineStyle})}/>}/> : null}
-    <div className="flex items-center justify-center gap-2">
-      <SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color,opacity,meta)=>change({color,opacity},meta)} above={placement!=="command-bar"}/>
-      <AnnotationTextControls format={style.textFormat} onChange={textFormat=>change({textFormat})} callout={activeTool==="callout"} fontSizeControl={<FontSizeControl value={style.widthPx} onChange={widthPx=>change({widthPx})}/>}/>
-    </div>
+  if (kind === "text") return <div data-rich-text-toolbar="" data-toolbar-settings-row="true" data-testid="annotation-tool-dock" className={rootClass}>
+    {showTextFormat ? <div className="relative flex items-center gap-2" data-text-format-controls="true">
+      <span className="absolute right-full mr-2 text-[11px] font-semibold text-[var(--text-3)]">Text</span>
+      <SurveyColorControl color={style.color} opacity={style.opacity} quick={placement==="command-bar"} onChange={(color,opacity,meta)=>change({color,opacity},meta)} above={placement!=="command-bar"}/>
+      <span className="chrome-divider"/>
+      <AnnotationTextControls format={style.textFormat} onChange={textFormat=>change({textFormat})} callout={activeTool==="callout"} fontSizeControl={<FontSizeControl value={canvasLengthToPoints(style.widthPx)} onChange={points=>change({widthPx:pointsToCanvasLength(points)})}/>}/>
+    </div>:null}
+    <CalloutStyleControls style={style} onChange={change} showArrowhead={activeTool==="callout"} quick={placement==="command-bar"} lineStyleControl={compact=><StyleControl cloud compact={compact} value={style.lineStyle??"solid"} onChange={lineStyle=>change({lineStyle})}/>}/>
+    <ToolbarSettings slots={[{id:"aa",divider:true,canCompact:false,render:()=> <button type="button" aria-label="Edit text" title={showTextFormat?"Hide text formatting":"Text formatting"} aria-pressed={showTextFormat} data-rich-text-toolbar="true" onPointerDown={event=>event.preventDefault()} onClick={()=>{const show=!showTextFormat;setShowTextFormat(show);if(viewer.isActive&&viewer.walkthroughId)dispatchWalkthroughEvent("walkthrough.text.edit.requested",{walkthroughId:viewer.walkthroughId,show});}} className="chrome-text-toggle h-5 px-[7px] text-xs font-extrabold" style={{color:showTextFormat?"var(--accent)":"var(--text-2)"}}>Aa</button>}]}/>
   </div>;
-  return <div data-rich-text-toolbar="" data-testid="annotation-tool-dock" className={rootClass}>
-    <SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color, opacity, meta) => change({ color, opacity },meta)} above={placement !== "command-bar"} />
-    <AnnotationSizeControl value={style.widthPx} label="Width" min={1} max={200} decimals={1}
-        onValueCommit={size => change({ widthPx: Number(size) })} variant="pill" unit="pt" width="var(--chrome-field-w)"
-        preview={<span style={{ display: "block", width: 12, height: 0, borderTop: `${Math.max(1, Math.min(6, Math.round(style.widthPx)))}px solid currentColor`, borderRadius: 1 }} />} />
-    {isShapeTool(activeTool) || activeTool === "callout" ? <StyleControl value={style.lineStyle ?? "solid"} onChange={lineStyle => change({ lineStyle })} /> : null}
+  return <div data-rich-text-toolbar="" data-toolbar-settings-row="true" data-testid="annotation-tool-dock" className={rootClass}>
+    {shapeKind?<ShapeColorControl style={style} closed={closed} onChange={change} quick={placement==="command-bar"}/>:<SurveyColorControl color={style.color} opacity={style.opacity} onChange={(color, opacity, meta) => change({ color, opacity },meta)} quick={placement==="command-bar"} above={placement !== "command-bar"} />}
+    <span className="chrome-divider"/>
+    <ToolbarSettings slots={[
+      {id:"width",render:compact=><AnnotationSizeControl value={canvasLengthToPoints(style.widthPx)} label="Width" min={1} max={50} decimals={1} compact={compact}
+        onValueChange={size=>change({widthPx:pointsToCanvasLength(Number(size))},{phase:"preview"})} onValueCommit={size=>change({widthPx:pointsToCanvasLength(Number(size))})} variant="pill" unit="pt" color={style.color} width="var(--chrome-field-w)"/>},
+      ...(isShapeTool(activeTool)?[{id:"style",render:(compact:boolean)=><StyleControl cloud={closed||shapeKind==="polyline"} compact={compact} value={style.lineStyle??"solid"} onChange={lineStyle=>change({lineStyle})}/>}]:[]),
+      ...((closed||shapeKind==="polyline")&&style.lineStyle==="cloud"?[{id:"bump",canCompact:false,render:()=><CloudBumpControl value={style.shapeStyle?.cloudIntensity} onChange={cloudIntensity=>change({shapeStyle:{...style.shapeStyle,cloudIntensity}})}/>}]:[]),
+      ...(shapeKind==="arrow"?[{id:"arrowhead",render:(compact:boolean)=><ShapeHeadControl style={style} onChange={change} compact={compact}/>},{id:"ends",render:(compact:boolean)=><ShapeEndControl style={style} onChange={change} compact={compact}/>}]:[])
+    ]}/>
+
   </div>;
 }

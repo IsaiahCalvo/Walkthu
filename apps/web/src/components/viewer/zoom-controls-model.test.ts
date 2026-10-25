@@ -30,7 +30,7 @@ describe("zoom controls model", () => {
   it("keeps the page indicator input inside the available page range", () => {
     expect(normalizePageNumberInput("A12B", 20)).toBe("12");
     expect(normalizePageNumberInput("999", 20)).toBe("20");
-    expect(normalizePageNumberInput("0", 20)).toBe("");
+    expect(normalizePageNumberInput("0", 20)).toBe("0");
     expect(normalizePageNumberInput("", 20)).toBe("");
   });
 

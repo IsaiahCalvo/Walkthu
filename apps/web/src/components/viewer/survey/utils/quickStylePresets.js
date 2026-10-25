@@ -1,4 +1,3 @@
-// Ported from Survey/src/utils/quickStylePresets.js; retain Survey behavior here.
 /**
  * quickStylePresets.js — the one list of quick styles that opens the
  * tool-properties row, on the desktop top bar AND on the phone strip, plus the

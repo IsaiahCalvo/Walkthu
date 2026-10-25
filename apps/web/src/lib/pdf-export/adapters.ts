@@ -1,3 +1,5 @@
+import {writeShapeAnnotation} from "./shape-appearance";
+import {writeTextMarkup} from "./text-markup-appearance";
 // Each adapter converts one normalized annotation into exactly one native PDF
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
@@ -44,6 +46,8 @@ export type AdapterContext = {
   rotation: PageRotation;
   userUnit: number;
   textFonts?: SurveyTextFonts;
+  linkPages?: ReadonlyMap<number,PDFPage>;
+  documentIdentity?: {floorId:string;assetId:string};
 };
 
 type Adapter<T extends ExportAnnotation> = (
@@ -518,6 +522,8 @@ export function writeAnnotation(
   context: AdapterContext,
 ): PDFRef | null {
   switch (annotation.type) {
+    case "shape": return writeShapeAnnotation(annotation,context);
+    case "text-markup": return writeTextMarkup(annotation, context);
     case "ink":
       return adaptInk(annotation, context);
     case "polygon":

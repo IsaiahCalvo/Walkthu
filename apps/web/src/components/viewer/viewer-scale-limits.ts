@@ -1,3 +1,4 @@
+import {VIEWER_PAGE_GAP,fromSurveyZoom} from "./viewer-zoom-units";
 import {viewerSideInsets} from "./viewer-side-room";
 import { MAX_SCALE } from "./viewer-transform";
 import { getDocumentMinimumScale } from "./pdfZoomMath";
@@ -9,10 +10,10 @@ export function viewerMinimumScale(viewport: { clientWidth: number; clientHeight
   const room=viewport.closest && viewport.getBoundingClientRect ? viewerSideInsets(viewport as HTMLElement) : {left:0,right:0};
   return getDocumentMinimumScale({
     viewportWidth: Math.max(80,viewport.clientWidth-room.left-room.right), viewportHeight: viewport.clientHeight,
-    pageWidths: [natural.w], pageHeights: [natural.h], pageGap: 16,
+    pageWidths: [natural.w], pageHeights: [natural.h], pageGap: VIEWER_PAGE_GAP, absoluteMinimumScale:fromSurveyZoom(.01),
   });
 }
 
 export function viewerMaximumScale() {
-  return typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse) and (max-width: 768px)").matches ? 8 : MAX_SCALE;
+  return fromSurveyZoom(typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse) and (max-width: 768px)").matches ? 8 : MAX_SCALE);
 }

@@ -1,3 +1,5 @@
+import {VIEWER_PAGE_GAP} from "./viewer-zoom-units";
+import {computeFitScale} from "./survey/utils/pageNavigationMath";
 import { clamp, MIN_SCALE, MAX_SCALE, type ViewerTransform } from "./viewer-transform";
 import type { FitMode } from "./zoom-controls-model";
 
@@ -18,14 +20,13 @@ export function measureViewerPages(viewport: HTMLElement, transform: ViewerTrans
   });
 }
 
-export function fitPageTransform(mode: FitMode, page: ViewerPageBox, width: number, height: number, insets: {left:number;right:number} = {left:0,right:0}): ViewerTransform {
+export function fitPageTransform(mode: FitMode, page: ViewerPageBox, width: number, height: number, insets: {left:number;right:number;top?:number} = {left:0,right:0}, current?:ViewerTransform): ViewerTransform {
   const bandWidth = Math.max(80,width-insets.left-insets.right);
-  const sx = Math.max(1, bandWidth - 40) / page.width;
-  const sy = Math.max(1, height - 32) / page.height;
-  const scale = clamp(mode === "fit-width" ? sx : mode === "fit-height" ? sy : Math.min(sx, sy), MIN_SCALE, MAX_SCALE);
+  const top=insets.top??0;
+  const scale=clamp(computeFitScale({mode:mode==="fit-width"?"fitWidth":mode==="fit-height"?"fitHeight":"fitPage",pageW:page.width,pageH:page.height,viewportW:bandWidth,viewportH:Math.max(1,height-top),padX:20,gap:VIEWER_PAGE_GAP}),MIN_SCALE,MAX_SCALE);
   return {
     scale,
     tx: insets.left + (bandWidth - page.width * scale) / 2 - page.left * scale,
-    ty: (height - page.height * scale) / 2 - page.top * scale,
+    ty: mode==="fit-width" && current ? top+(height-top)/2-(top+(height-top)/2-current.ty)*scale/current.scale : top + VIEWER_PAGE_GAP * scale - page.top * scale,
   };
 }

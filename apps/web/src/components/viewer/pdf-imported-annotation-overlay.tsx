@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useState,
   useRef,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -35,6 +36,13 @@ import {
 import { useViewerActiveState } from "./viewer-active-state";
 import { useIsReadonly } from "./viewer-mode";
 import { registerImportedPanAnnotationHits } from "./stroke-layer/pan-annotation-hit";
+import {shouldIgnoreViewerHotkeyTarget} from "./viewer-hotkeys";
+import {clientPointInSvg,screenToLocalScale} from "./selection/stroke-transform-interaction";
+import {visibleSnapTargets} from "./selection/visible-snap-targets";
+import {importedAnnotationSnapBox,isSnappableImportedAnnotation,moveImportedSelection} from "./pdf-imported-annotation-snapping";
+import {otherPageSnapTargets,usePageSnapTargets} from "./selection/page-snap-targets";
+import SnapGuidesLayer from "./survey/view-options/components/SnapGuidesLayer";
+import {isAnnotationSnapFree,snapRotationDegrees,snapResizePoint,snapThreshold,buildSnapGuides,type SnapGuides,type SnapBox} from "./survey/view-options/utils/snapGuides";
 import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit-actions";
 
 function mergeImportedAnnotationSelection(
@@ -114,9 +122,14 @@ export function PdfImportedAnnotationOverlay({
     startX: number;
     startY: number;
     startAngle: number;
+    startPoint:{x:number;y:number};
     startAnnotation: PdfImportedAnnotation;
     previewAnnotation: PdfImportedAnnotation;
+    originals: PdfImportedAnnotation[];
+    previews: PdfImportedAnnotation[];
+    targets: SnapBox[];
   } | null>(null);
+  const [snapGuides,setSnapGuides]=useState<SnapGuides|null>(null);
   const suppressNextLayerClickRef = useRef(false);
   const annotationsRef = useRef(annotations);
   useEffect(() => {
@@ -128,6 +141,14 @@ export function PdfImportedAnnotationOverlay({
   const pageWidth = width / safeUserScale;
   const pageHeight = height / safeUserScale;
 
+  const snapPage=`${activeViewer.walkthroughId}:${pageKey}`;
+  const snapTargets=useMemo(()=>annotations.filter(isSnappableImportedAnnotation).map(annotation=>({id:annotation.id,box:importedAnnotationSnapBox(annotation)})),[annotations]);
+  usePageSnapTargets(snapPage,"imported",snapTargets);
+  const replaceAnnotations=useCallback((replacements:PdfImportedAnnotation[])=>{
+    const byId=new Map(replacements.map(annotation=>[annotation.id,annotation]));
+    const next=annotationsRef.current.map(annotation=>byId.get(annotation.id)??annotation);
+    annotationsRef.current=next;onAnnotationsChange(next);
+  },[onAnnotationsChange]);
   const replaceAnnotation = useCallback(
     (nextAnnotation: PdfImportedAnnotation) => {
       const next = annotationsRef.current.map((candidate) =>
@@ -228,10 +249,11 @@ export function PdfImportedAnnotationOverlay({
   useEffect(() => {
     if (canEdit) return;
     const drag = dragRef.current;
-    if (drag) replaceAnnotation(drag.startAnnotation);
+    if (drag) replaceAnnotations(drag.originals);
+    queueMicrotask(()=>setSnapGuides(null));
     dragRef.current = null;
     suppressNextLayerClickRef.current = false;
-  }, [canEdit, replaceAnnotation]);
+  }, [canEdit, replaceAnnotations]);
   const effectiveSelectedAnnotationIds = useMemo(
     () =>
       selectedAnnotationIds ??
@@ -292,7 +314,9 @@ export function PdfImportedAnnotationOverlay({
   useEffect(() => {
     if (!interactive) return;
     function onKeyDown(e: KeyboardEvent) {
+      if(shouldIgnoreViewerHotkeyTarget(e.target))return;
       if (e.key === "Escape") {
+        const drag=dragRef.current;dragRef.current=null;if(drag)replaceAnnotations(drag.originals);setSnapGuides(null);
         selectImportedAnnotations([]);
         return;
       }
@@ -362,6 +386,7 @@ export function PdfImportedAnnotationOverlay({
   }, [
     canEdit,
     drainKeyboardEdits,
+    replaceAnnotations,
     interactive,
     pageHeight,
     pageWidth,
@@ -413,30 +438,15 @@ export function PdfImportedAnnotationOverlay({
   if (!width || !height || visibleAnnotations.length === 0) return null;
 
   function localDelta(e: ReactPointerEvent<Element>) {
-    const rect = layerRef.current?.getBoundingClientRect();
-    const scaleX = rect && width > 0 ? rect.width / width : 1;
-    const scaleY = rect && height > 0 ? rect.height / height : 1;
-    const drag = dragRef.current;
-    return {
-      dx:
-        (e.clientX - (drag?.startX ?? e.clientX)) /
-        scaleX /
-        safeUserScale,
-      dy:
-        (e.clientY - (drag?.startY ?? e.clientY)) /
-        scaleY /
-        safeUserScale,
-    };
+    const point=localPoint(e),start=dragRef.current?.startPoint??point;
+    return {dx:point.x-start.x,dy:point.y-start.y};
   }
 
   function localPoint(e: ReactPointerEvent<Element>) {
-    const rect = layerRef.current?.getBoundingClientRect();
-    const scaleX = rect && width > 0 ? rect.width / width : 1;
-    const scaleY = rect && height > 0 ? rect.height / height : 1;
-    return {
-      x: (rect ? (e.clientX - rect.left) / scaleX : e.clientX) / safeUserScale,
-      y: (rect ? (e.clientY - rect.top) / scaleY : e.clientY) / safeUserScale,
-    };
+    const svg=panHitFrameRef.current;
+    if(svg?.getScreenCTM?.())return clientPointInSvg(svg,e.clientX,e.clientY)??{x:0,y:0};
+    const rect=layerRef.current?.getBoundingClientRect();
+    return {x:rect?.width?(e.clientX-rect.left)*pageWidth/rect.width:0,y:rect?.height?(e.clientY-rect.top)*pageHeight/rect.height:0};
   }
 
   function startDrag(
@@ -448,12 +458,17 @@ export function PdfImportedAnnotationOverlay({
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     const startPoint = localPoint(e);
+    const originals=mode === "move" && effectiveSelectedAnnotationIds.has(annotation.id)
+      ? annotationsRef.current.filter(candidate=>effectiveSelectedAnnotationIds.has(candidate.id)&&!candidate.hidden&&!unsupportedAppearanceIds.has(candidate.id)) : [annotation];
+    const ids=new Set(originals.map(candidate=>candidate.id));
     dragRef.current = {
+      originals,previews:originals,targets:visibleSnapTargets(panHitFrameRef.current,[...snapTargets.filter(target=>!ids.has(target.id)).map(target=>target.box),...otherPageSnapTargets(snapPage,"imported")]),
       id: annotation.id,
       mode,
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
+      startPoint,
       startAngle: importedAnnotationAngleForPoint(startPoint, annotation),
       startAnnotation: annotation,
       previewAnnotation: annotation,
@@ -469,14 +484,17 @@ export function PdfImportedAnnotationOverlay({
     suppressNextLayerClickRef.current = true;
     if (drag.mode === "rotate") {
       const point = localPoint(e);
-      const next = rotatedImportedAnnotation(
+      let next = rotatedImportedAnnotation(
         drag.startAnnotation,
         drag.startAngle,
         point,
         pageWidth,
         pageHeight,
       );
+      next.rotation=snapRotationDegrees(next.rotation,{shift:e.shiftKey,free:e.altKey,magnet:!isAnnotationSnapFree(e)});
+      next=clampImportedAnnotationToPage(next,pageWidth,pageHeight);
       drag.previewAnnotation = next;
+      drag.previews=[next];
       replaceAnnotation(next);
       return;
     }
@@ -484,25 +502,22 @@ export function PdfImportedAnnotationOverlay({
     const mode = drag.mode;
     const next = (() => {
       if (mode === "move") {
-        return movedImportedAnnotation(
-          drag.startAnnotation,
-          dx,
-          dy,
-          pageWidth,
-          pageHeight,
-        );
+        const rect=layerRef.current?.getBoundingClientRect();
+        const inverseScale=panHitFrameRef.current?.getScreenCTM?.()?screenToLocalScale(panHitFrameRef.current):rect?.width?pageWidth/rect.width:1;
+        const moved=moveImportedSelection({annotations:drag.originals,targets:drag.targets,dx,dy,width:pageWidth,height:pageHeight,inverseScale,event:e});
+        drag.previews=moved.annotations;setSnapGuides(moved.guides);
+        return moved.annotations.find(annotation=>annotation.id===drag.id)!;
       }
-      return resizedImportedAnnotation(
-        mode,
-        drag.startAnnotation,
-        dx,
-        dy,
-        pageWidth,
-        pageHeight,
-      );
+      const handle={"resize-n":"mt","resize-ne":"tr","resize-e":"mr","resize-se":"br","resize-s":"mb","resize-sw":"bl","resize-w":"ml","resize-nw":"tl"}[mode];
+      const snapped=Math.abs(drag.startAnnotation.rotation%360)<.01 && !isAnnotationSnapFree(e) && !e.shiftKey
+        ? snapResizePoint(localPoint(e),handle,drag.targets,snapThreshold(screenToLocalScale(panHitFrameRef.current))) : null;
+      const next=resizedImportedAnnotation(mode,drag.startAnnotation,snapped?snapped.x-drag.startPoint.x:dx,snapped?snapped.y-drag.startPoint.y:dy,pageWidth,pageHeight);
+      setSnapGuides(snapped?buildSnapGuides(importedAnnotationSnapBox(next),snapped.features,drag.targets):null);
+      return next;
     })();
     drag.previewAnnotation = next;
-    replaceAnnotation(next);
+    if(mode!=="move")drag.previews=[next];
+    replaceAnnotations(drag.previews);
   }
 
   function stopDrag(e: ReactPointerEvent<Element>) {
@@ -510,8 +525,9 @@ export function PdfImportedAnnotationOverlay({
     if (!drag || drag.pointerId !== e.pointerId) return;
     e.stopPropagation();
     dragRef.current = null;
+    setSnapGuides(null);
     if (e.type === "pointercancel") {
-      replaceAnnotation(drag.startAnnotation);
+      replaceAnnotations(drag.originals);
     } else if (
       Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) >= 0.5 &&
       importedAnnotationGeometryChanged(
@@ -519,12 +535,9 @@ export function PdfImportedAnnotationOverlay({
         drag.previewAnnotation,
       )
     ) {
-      void editActions.commitEdit({
-        before: drag.startAnnotation,
-        after: drag.previewAnnotation,
-      });
+      void editActions.commitEdits(drag.originals.map(before=>({before,after:drag.previews.find(annotation=>annotation.id===before.id)!})));
     } else if (drag.previewAnnotation !== drag.startAnnotation) {
-      replaceAnnotation(drag.startAnnotation);
+      replaceAnnotations(drag.originals);
     }
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
@@ -549,6 +562,9 @@ export function PdfImportedAnnotationOverlay({
         overflow: "hidden",
         contain: "layout style paint",
       }}
+      onClickCapture={event=>{
+        if(suppressNextLayerClickRef.current){suppressNextLayerClickRef.current=false;event.preventDefault();event.stopPropagation();}
+      }}
       onClick={
         interactive
           ? (e) => {
@@ -562,6 +578,7 @@ export function PdfImportedAnnotationOverlay({
           : undefined
       }
     >
+      <svg viewBox={`0 0 ${pageWidth} ${pageHeight}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none",overflow:"visible"}}><SnapGuidesLayer guides={snapGuides} inverseScale={screenToLocalScale(panHitFrameRef.current)}/></svg>
       <svg ref={panHitFrameRef} data-pan-imported-annotation-page={pageKey} aria-hidden="true" viewBox={`0 0 ${pageWidth} ${pageHeight}`} preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />
       {visibleAnnotations.map((annotation) => (
         <PdfImportedAnnotationItem

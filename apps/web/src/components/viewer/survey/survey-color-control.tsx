@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./survey-color-controls.css";
+import {QuickColourDots,QuickPaintSwatch} from "./components/QuickStyleControls";
 import CompactColorPicker from "./components/CompactColorPicker";
 
 export type SurveyColorChangeMeta = { phase?: string };
@@ -16,6 +17,8 @@ export function SurveyColorControl({
   label = "Color",
   above = false,
   allowTransparent = false,
+  quick = false,
+  paint,
 }: {
   color: string;
   opacity: number;
@@ -27,7 +30,10 @@ export function SurveyColorControl({
   label?: string;
   above?: boolean;
   allowTransparent?: boolean;
+  quick?: boolean;
+  paint?:{fill:string;fillOpacity?:number;border:string;onFillChange:(color:string,opacity:number,meta?:SurveyColorChangeMeta)=>void};
 }) {
+  const [paintChannel,setPaintChannel]=useState<"fill"|"border">("border");
   const [position, setPosition] = useState<{
     left: number;
     top: number;
@@ -47,9 +53,15 @@ export function SurveyColorControl({
     const top = above ? position.top - height : position.top;
     panel.current.style.top = `${Math.max(8, Math.min(window.innerHeight - height - 8, top))}px`;
   }, [position, above]);
+  const openPicker = () => {
+    if(position){close();return;}
+    const anchor=boundary.current?.querySelector("button:last-child") ?? trigger.current;
+    const rect=anchor?.getBoundingClientRect();if(!rect)return;
+    setPosition({left:Math.max(8,Math.min(window.innerWidth-218,rect.left)),top:above?rect.top-8:rect.bottom+8});
+  };
   return (
     <div ref={boundary} className="relative flex">
-      <button
+      {quick ? (paint ? <QuickPaintSwatch ring={paint.border} center={paint.fill} label={label} onOpen={openPicker}/> : <QuickColourDots value={color} onPick={next=>onChange(next,opacity)} onOpenPicker={openPicker}/>) : <button
         ref={trigger}
         type="button"
         aria-label={label}
@@ -86,7 +98,7 @@ export function SurveyColorControl({
             style={{ background: color, opacity }}
           />
         </span>
-      </button>
+      </button>}
       {position
         ? createPortal(
             <div
@@ -103,13 +115,14 @@ export function SurveyColorControl({
               }}
             >
               <CompactColorPicker
-                color={color}
-                opacity={opacity}
-                onChange={onChange}
+                color={paint&&paintChannel==="fill"?paint.fill:color}
+                opacity={paint&&paintChannel==="fill"?paint.fillOpacity??1:opacity}
+                onChange={paint&&paintChannel==="fill"?paint.onFillChange:onChange}
+                tabs={paint?{items:[{id:"fill",label:"Fill"},{id:"border",label:"Border"}],active:paintChannel,onSelect:(id:string)=>setPaintChannel(id==="fill"?"fill":"border")}:undefined}
                 onClose={close}
                 outsideBoundaryRef={boundary}
-                firstPreset={allowTransparent ? "transparent" : "none"}
-                minOpacity={allowTransparent ? 0 : 0.1}
+                firstPreset={allowTransparent || (paint&&paintChannel==="fill") ? "transparent" : "none"}
+                minOpacity={allowTransparent || (paint&&paintChannel==="fill") ? 0 : 0.1}
               />
             </div>,
             document.body,

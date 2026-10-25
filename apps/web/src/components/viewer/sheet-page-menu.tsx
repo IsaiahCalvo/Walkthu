@@ -33,7 +33,7 @@ export function SheetPageMenu({
   clipboardType?: "cut" | "copy";
   hasTransform?: boolean;
   annotationPaste?: () => void;
-  canvasActions?: { selectAll: () => void; pasteInPlace: () => void };
+  canvasActions?: { selectAll: () => void; pasteInPlace: () => void; setScale?:()=>void };
   annotationPasteDisabled?: boolean;
   canDelete?: boolean;
   onPick: (action: string) => void;
@@ -92,7 +92,8 @@ export function SheetPageMenu({
           left: menu.x,
           top: menu.y,
           zIndex: 9000,
-          minWidth: mobile ? 188 : 180,
+          minWidth: mobile ? 188 : canvasActions ? 160 : 180,
+          lineHeight:"normal",
           maxWidth: "calc(100vw - 16px)",
           overflowY: "auto",
           fontFamily: "var(--font-ui)",
@@ -114,12 +115,13 @@ export function SheetPageMenu({
             } else if (canvasActions && runPageMenuAction(action, pageNumber, {
               selectAll: () => { onClose(); canvasActions.selectAll(); },
               pasteInPlace: () => { onClose(); canvasActions.pasteInPlace(); },
+              ...(canvasActions.setScale?{setScale:()=>{onClose();canvasActions.setScale?.();}}:{}),
             })) {
               return;
             } else onPick(action);
           }}
           items={[
-            ...(annotationPaste
+            ...(annotationPaste && !canvasActions
               ? [
                   {
                     key: "pasteAnnotation",
@@ -132,7 +134,7 @@ export function SheetPageMenu({
               : []),
             ...(canvasActions ? [
               ...buildCanvasPageItems({
-                available: { selectAll: true, pasteInPlace: true, setScale: false },
+                available: { selectAll: true, pasteInPlace: true, setScale: Boolean(canvasActions.setScale) },
                 canPasteInPlace: !annotationPasteDisabled,
               }),
               { key: "canvasPageSep", separator: true },
@@ -149,7 +151,7 @@ export function SheetPageMenu({
                     : null,
               clipboardType: clipboard.length ? clipboardType : null,
               hasTransform,
-              move: many
+              move: many || !mobile
                 ? null
                 : {
                     canUp: pageNumber > 1,

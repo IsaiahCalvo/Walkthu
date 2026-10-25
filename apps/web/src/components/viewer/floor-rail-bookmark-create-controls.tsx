@@ -1,5 +1,6 @@
 "use client";
 
+import SectionIconButton from "./survey/components/SectionIconButton";
 import {
   useEffect,
   useId,
@@ -22,6 +23,7 @@ import { RailIcon } from "./floor-rail-icons";
 import { RAIL_TEXT_MUTED } from "./floor-rail-bookmark-styles";
 
 export function BookmarkCreateMenu({
+  placement = "footer",
   menuRef,
   triggerRef,
   showCreateMenu,
@@ -35,6 +37,7 @@ export function BookmarkCreateMenu({
   onUseCurrentSheet,
   onCreateBookmark,
 }: {
+  placement?:"header"|"footer";
   menuRef: RefObject<HTMLDivElement | null>;
   triggerRef: RefObject<HTMLButtonElement | null>;
   showCreateMenu: boolean;
@@ -50,9 +53,9 @@ export function BookmarkCreateMenu({
 }) {
   const menuId = useId();
   return (
-    <div className="border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-3">
-      <div ref={menuRef} className="relative">
-        <button
+    <div className={placement==="header"?"flex items-center":"border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-3"}>
+      <div ref={menuRef} className={placement==="header"?"flex items-center":"relative"}>
+        {placement==="header"?<SectionIconButton action="add" label="Add bookmark" aria-expanded={showCreateMenu} onClick={onToggleCreateMenu} triggerRef={triggerRef}/>:<button
           ref={triggerRef}
           type="button"
           onClick={onToggleCreateMenu}
@@ -62,12 +65,12 @@ export function BookmarkCreateMenu({
         >
           <RailIcon name="plus" size={14} color="#ffffff" />
           Add Bookmark
-        </button>
+        </button>}
 
         {showCreateMenu ? (
           <div
             id={menuId}
-            className="absolute bottom-full left-0 right-0 z-[1000] mb-1 rounded-lg border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-1 shadow-[0_4px_12px_rgba(0,0,0,0.28)]"
+            className={`absolute left-2 right-2 z-[1000] rounded-lg border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-1 shadow-[0_4px_12px_rgba(0,0,0,0.28)] ${placement==="header"?"top-full mt-1":"bottom-full mb-1"}`}
           >
             <button
               type="button"
@@ -75,7 +78,7 @@ export function BookmarkCreateMenu({
               className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-[13px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
             >
               <RailIcon name="folder" size={14} color={RAIL_TEXT_MUTED} />
-              New Bookmark Group
+              New folder
             </button>
             <div className="border-t border-[var(--border-1)] px-3 py-2">
               <label className="sr-only" htmlFor={`${menuId}-name`}>

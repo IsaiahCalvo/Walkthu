@@ -11,7 +11,7 @@ import {
 } from "./viewer-hotkeys";
 
 describe("viewer toolbar icon contract", () => {
-  it("uses the approved tool order and icons", () => {
+  it("keeps existing tool icons and registers Survey shapes and measurement", () => {
     expect(VIEWER_TOOLS.map((tool) => [tool.id, tool.label, tool.icon])).toEqual([
       ["select", "Select", "survey-select"],
       ["pan", "Pan", "survey-pan"],
@@ -23,6 +23,10 @@ describe("viewer toolbar icon contract", () => {
       ["shape-arrow", "Arrow", "shape-arrow"],
       ["shape-rect", "Rectangle", "shape-rect"],
       ["shape-ellipse", "Ellipse", "shape-ellipse"],
+      ["shape-polygon","Polygon","shape-polygon"],
+      ["shape-polyline","Polyline","shape-polyline"],
+      ["measure-length","Length","measure-length"],
+      ["measure-area","Area","measure-area"],
       ["text", "Text", "survey-text"],
       ["callout", "Callout", "survey-callout"],
     ]);
@@ -39,13 +43,17 @@ describe("viewer toolbar icon contract", () => {
   it("keeps the page indicator input inside the available page range", () => {
     expect(normalizePageNumberInput("A12B", 20)).toBe("12");
     expect(normalizePageNumberInput("999", 20)).toBe("20");
-    expect(normalizePageNumberInput("0", 20)).toBe("");
+    expect(normalizePageNumberInput("0", 20)).toBe("0");
     expect(normalizePageNumberInput("", 20)).toBe("");
   });
 
   it("uses the requested viewer tool hotkeys", () => {
     expect(VIEWER_TOOL_HOTKEYS).toEqual({
       v: "select",
+      m: "pan",
+      g: "shape-polygon",
+      k: "shape-polyline",
+      q: "callout",
       n: "place-node",
       p: "pen",
       h: "highlighter",

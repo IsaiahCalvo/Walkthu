@@ -236,9 +236,9 @@ describe("shapeDraftStroke", () => {
           ...common,
           tool,
           start: { xPct: 0.5, yPct: 0.5 },
-          end: { xPct: 0.500_004, yPct: 0.500_004 },
-          pageWidth: 2_000_000,
-          pageHeight: 2_000_000,
+          end: { xPct: 0.500_000_04, yPct: 0.500_000_04 },
+          pageWidth: 200_000_000,
+          pageHeight: 200_000_000,
         }),
       ).toBeNull();
     },

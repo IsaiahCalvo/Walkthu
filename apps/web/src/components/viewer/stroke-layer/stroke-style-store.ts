@@ -1,5 +1,6 @@
 "use client";
 
+import {validShapeStyle} from "@/lib/annotation-shape";
 import { useSyncExternalStore } from "react";
 import {defaultCalloutStyle} from "../survey/components/Callout/types";
 import { validTextFormat, type AnnotationTextFormat } from "@/lib/annotation-text";
@@ -8,7 +9,8 @@ export type StrokeToolStyle = {
   color: string;
   widthPx: number;
   opacity: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  shapeStyle?: import("@/lib/annotation-shape").ShapeStyle;
   textFormat?: AnnotationTextFormat;
 };
 export type EraserMode = "partial" | "entire";
@@ -25,8 +27,8 @@ export const PEN_COLOR_PRESETS = ["#000000", "#ef4444", "#3b82f6", "#22c55e", "#
 export const PEN_WIDTH_PRESETS = [2, 4, 8] as const;
 export const HIGHLIGHTER_COLOR_PRESETS = ["#fde047", "#86efac", "#93c5fd", "#f9a8d4", "#fdba74"] as const;
 export const HIGHLIGHTER_WIDTH_PRESETS = [8, 12, 20] as const;
-export const ERASER_MIN_RADIUS_PX = 4;
-export const ERASER_MAX_RADIUS_PX = 64;
+export const ERASER_MIN_RADIUS_PX = 2/3;
+export const ERASER_MAX_RADIUS_PX = 200/3;
 
 export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
   pen: { color: "#000000", widthPx: 2, opacity: 1, lineStyle: "solid" },
@@ -109,13 +111,14 @@ function sanitizeToolStyle(
         ? Number(raw?.widthPx)
         : fallback.widthPx,
     opacity:
-      Number.isFinite(raw?.opacity) && Number(raw?.opacity) >= 0.1 && Number(raw?.opacity) <= 1
+      Number.isFinite(raw?.opacity) && Number(raw?.opacity) >= 0 && Number(raw?.opacity) <= 1
         ? Number(raw?.opacity)
         : fallback.opacity,
     lineStyle:
-      raw?.lineStyle === "dashed" || raw?.lineStyle === "dotted"
+      raw?.lineStyle === "dashed" || raw?.lineStyle === "dotted" || raw?.lineStyle === "cloud"
         ? raw.lineStyle
         : "solid",
+    ...(validShapeStyle(raw?.shapeStyle)?{shapeStyle:{...raw.shapeStyle}}:{}),
     ...(validTextFormat(raw?.textFormat) ? { textFormat: { ...raw.textFormat } } : fallback.textFormat ? {textFormat: {...fallback.textFormat}} : {}),
   };
 }

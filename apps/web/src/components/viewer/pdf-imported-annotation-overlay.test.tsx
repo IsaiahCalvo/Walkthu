@@ -143,6 +143,7 @@ function StatefulEditableOverlay({
 }
 
 function MultiAnnotationEditableOverlay() {
+  const [selectedIds,setSelectedIds]=useState(new Set(["dragged-1","keyboard-primary"]));
   const [annotations, setAnnotations] = useState([
     annotation({
       id: "dragged-1",
@@ -167,7 +168,8 @@ function MultiAnnotationEditableOverlay() {
       activeTool="select"
       annotations={annotations}
       selectedAnnotationId="keyboard-primary"
-      selectedAnnotationIds={new Set(["dragged-1", "keyboard-primary"])}
+      selectedAnnotationIds={selectedIds}
+      onSelectionChange={ids=>setSelectedIds(new Set(ids))}
       onAnnotationsChange={setAnnotations}
     />
   );
@@ -750,7 +752,20 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(mocks.commit).not.toHaveBeenCalled();
   });
 
-  it("keeps an unrelated pointer drag active when a keyboard shortcut fires", async () => {
+  it("applies Shift-click once across pointerdown and click, so an imported group can be selected",()=>{
+    renderEditable(<MultiAnnotationEditableOverlay/>);
+    const target=screen.getByRole("button",{name:"Select imported PDF annotation: Dragged annotation"});
+    fireEvent.pointerDown(target,{pointerId:19,shiftKey:true,button:0});
+    fireEvent.click(target,{shiftKey:true});
+    expect(target.getAttribute("data-pdf-imported-annotation-selected")).toBe("false");
+    fireEvent.pointerDown(target,{pointerId:20,shiftKey:true,button:0});
+    fireEvent.click(target,{shiftKey:true});
+    expect(target.getAttribute("data-pdf-imported-annotation-selected")).toBe("true");
+    expect(screen.getByRole("button",{name:"Select imported PDF annotation: Keyboard primary"}).getAttribute("data-pdf-imported-annotation-selected")).toBe("true");
+    expect(mocks.commit).not.toHaveBeenCalled();
+  });
+
+  it("moves a selected imported group together and blocks keyboard edits during its drag", async () => {
     mocks.commit.mockResolvedValueOnce({
       ok: true,
       idempotent: false,
@@ -768,6 +783,7 @@ describe("PdfImportedAnnotationOverlay", () => {
           revision: 1,
           updatedAt: "2026-07-15T20:05:00.000Z",
         },
+        {sourceId:"keyboard-primary",box:{leftPct:.35,topPct:.11,widthPct:.15,heightPct:.1},rotationDeg:0,hidden:false,revision:1,updatedAt:"2026-07-15T20:05:00.000Z"},
       ],
     });
     renderEditable(<MultiAnnotationEditableOverlay />);
@@ -823,6 +839,9 @@ describe("PdfImportedAnnotationOverlay", () => {
     });
 
     await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+    expect(mocks.commit.mock.calls[0]?.[0].edits).toHaveLength(2);
+    expect(mocks.commit.mock.calls[0]?.[0].edits[1]).toMatchObject({sourceId:"keyboard-primary",box:{leftPct:.35,topPct:.11}});
+    await waitFor(()=>expect(screen.getByRole("status").textContent).toContain("saved"));
     expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toMatchObject({
       sourceId: "dragged-1",
       expectedRevision: 0,

@@ -24,9 +24,9 @@ function Commands({busy=false,empty=false}:{busy?:boolean;empty?:boolean}) {
 }
 function setup(empty=false) {
   render(<PageActionsProvider entries={[{key:"floor:0",floorId:"floor",assetId:"asset",pageIndex:0,sheetNumber:1,title:"Sheet 1",nodeCount:0,thumbnailHint:"PDF",assetFormat:"pdf",signedUrl:"/sample.pdf"}]} pending={false} enabled onAction={vi.fn(async()=>true)} onOrderChange={vi.fn(async()=>true)}>
-    <div data-page-key="floor:0" data-testid="page"><svg data-stroke-layer-page="floor:0"/><div data-pdf-imported-annotation-id="imported-one"/><div data-pdf-imported-annotation-id="imported-one"/></div>
+    <div data-testid="walkthrough-viewer" data-walkthrough-id="walk" data-viewer-active="true"><div data-page-key="floor:0" data-testid="page"><svg data-stroke-layer-page="floor:0"/><div data-pdf-imported-annotation-id="imported-one"/><div data-pdf-imported-annotation-id="imported-one"/></div>
     <div data-page-key="other:0"><div data-pdf-imported-annotation-id="other-imported"/></div>
-    <Commands empty={empty}/>
+    <Commands empty={empty}/></div>
   </PageActionsProvider>);
   const svg=document.querySelector("svg")!;
   vi.spyOn(svg,"getBoundingClientRect").mockReturnValue({left:0,top:0,right:1000,bottom:1000,width:1000,height:1000,x:0,y:0,toJSON:()=>({})});
@@ -68,7 +68,7 @@ describe("canvas annotation commands",()=>{
     expect(annotationClipboardStore.getSnapshot()).toBeNull();
     expect(mutate).not.toHaveBeenCalled();
   });
-  it("keeps regular Paste at the pointer and retains clipboard data when saving in-place copies fails",async()=>{
+  it("keeps pointer Paste through the keyboard while the source canvas menu offers Paste in place",async()=>{
     const page=setup();setClipboard(true);
     createCopies.mockResolvedValueOnce(null);
     fireEvent.contextMenu(page,{clientX:800,clientY:800});
@@ -76,7 +76,9 @@ describe("canvas annotation commands",()=>{
     await waitFor(()=>expect(createCopies).toHaveBeenCalledOnce());
     expect(annotationClipboardStore.getSnapshot()?.cut).toBe(true);
     fireEvent.contextMenu(page,{clientX:800,clientY:800});
-    fireEvent.click(screen.getByRole("menuitem",{name:"Paste"}));
+    fireEvent.keyDown(window,{key:"Escape"});
+    fireEvent.pointerMove(page,{clientX:800,clientY:800});
+    fireEvent.keyDown(window,{key:"v",ctrlKey:true});
     await waitFor(()=>expect(createCopies).toHaveBeenCalledTimes(2));
     expect(createCopies.mock.calls[1]![0][0]!.stroke.points[0]!.xPct).toBeCloseTo(.7);
     expect(createCopies.mock.calls[1]![0][0]!.stroke.points[0]!.yPct).toBeCloseTo(.7);

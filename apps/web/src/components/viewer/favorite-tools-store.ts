@@ -78,6 +78,10 @@ const TOOL_IDS: ReadonlySet<ToolId> = new Set([
   "shape-arrow",
   "shape-rect",
   "shape-ellipse",
+  "shape-polygon",
+  "shape-polyline",
+  "measure-length",
+  "measure-area",
 ]);
 
 const TOOL_LABELS: Record<ToolId, string> = {
@@ -94,6 +98,10 @@ const TOOL_LABELS: Record<ToolId, string> = {
   "shape-arrow": "Arrow",
   "shape-rect": "Rectangle",
   "shape-ellipse": "Ellipse",
+  "shape-polygon":"Polygon",
+  "shape-polyline":"Polyline",
+  "measure-length":"Length",
+  "measure-area":"Area",
 };
 
 const DEFAULT_FAVORITES: FavoriteToolPreset[] = [
@@ -134,7 +142,7 @@ export function captureFavoriteToolPreset(
   if (tool === "select" || tool === "text-select") {
     preset.selectionMode = tool === "text-select" ? "text" : selectionModeStore.getState().mode === "lasso" ? "lasso" : "rectangle";
     if(preset.selectionMode === "lasso")preset.label = "Lasso Select";
-  } else if (tool === "pen" || tool.startsWith("shape-")) {
+  } else if (tool === "pen" || (tool.startsWith("shape-") || tool.startsWith("measure-"))) {
     preset.strokeStyle = { ...strokeStyles.pen };
   } else if (tool === "highlighter") {
     preset.strokeStyle = { ...strokeStyles.highlighter };
@@ -467,8 +475,9 @@ function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
     tool: candidate.tool,
     label: TOOL_LABELS[candidate.tool],
   };
+  const penStyle=candidate.tool==="pen"&&candidate.strokeStyle?.opacity===0?{...candidate.strokeStyle,opacity:DEFAULT_STROKE_STYLE_STATE.pen.opacity}:candidate.strokeStyle;
   const sanitizedStyles = sanitizeStrokeStyleState({
-    pen: candidate.strokeStyle,
+    pen: penStyle,
     highlighter: candidate.strokeStyle,
     text: candidate.strokeStyle,
     callout: candidate.strokeStyle,
@@ -478,7 +487,7 @@ function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
   if (candidate.tool === "select" || candidate.tool === "text-select") {
     favorite.selectionMode = candidate.tool === "text-select" ? "text" : candidate.selectionMode === "lasso" ? "lasso" : "rectangle";
     if(favorite.selectionMode === "lasso")favorite.label="Lasso Select";
-  } else if (candidate.tool === "pen" || candidate.tool.startsWith("shape-")) {
+  } else if (candidate.tool === "pen" || (candidate.tool.startsWith("shape-") || candidate.tool.startsWith("measure-"))) {
     favorite.strokeStyle = sanitizedStyles.pen;
   } else if (candidate.tool === "highlighter") {
     favorite.strokeStyle = sanitizedStyles.highlighter;

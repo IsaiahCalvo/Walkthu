@@ -102,10 +102,16 @@ export type ExportText = {
   corners?: PctPoint[];
   leader?: PctPoint[];
   format?: import("../annotation-text").AnnotationTextFormat;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
 };
 
+export type ExportTextMarkup = import("../annotation-text-markup").AnnotationTextMarkup & {type:"text-markup";id:string;color:string;opacity:number};
+
+export type ExportShape={type:"shape";id:string;stroke:import("../annotation-mutation").CanonicalAnnotationStroke};
+
 export type ExportAnnotation =
+  | ExportShape
+  | ExportTextMarkup
   | ExportInk
   | ExportPolygon
   | ExportSquare

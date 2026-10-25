@@ -39,6 +39,15 @@ describe("useViewerToolState", () => {
     cleanup();
   });
 
+  it("puts down the armed tool with Escape after light popups yield", () => {
+    render(<ToolHarness initialTool="pen"/>);
+    const dismissed=new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true});dismissed.preventDefault();
+    window.dispatchEvent(dismissed);
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pen");
+    fireEvent.keyDown(window,{key:"Escape"});
+    expect(screen.getByTestId("viewer-active-tool").textContent).toBe("pan");
+  });
+
   it("switches tools from edit-mode keyboard shortcuts", () => {
     render(<ToolHarness />);
 

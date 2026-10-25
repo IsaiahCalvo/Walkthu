@@ -1,4 +1,6 @@
 "use client";
+import "./survey/sidebar/searchTextPanel.css";
+import {useTooltip} from "./survey/tabs/Tooltip";
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -18,17 +20,7 @@ import { useViewerActiveState } from "./viewer-active-state";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
-const SEARCH_DEBOUNCE_MS = 200;
-const MAX_RENDERED_SEARCH_ROWS = 120;
-const RAIL_PANEL_BG = "var(--bg-elev-1)";
-const RAIL_HOVER_BG = "var(--bg-elev-2)";
-const RAIL_STRONG_HOVER_BG = "var(--surface-hover-strong)";
-const RAIL_BORDER = "var(--border-1)";
-const RAIL_ACCENT = "var(--accent)";
-const RAIL_ACCENT_BG = "var(--accent-bg)";
-const RAIL_TEXT_SECONDARY = "var(--text-secondary)";
-const RAIL_TEXT_MUTED = "var(--text-muted)";
-
+const SEARCH_DEBOUNCE_MS = 120;
 function highlightSnippet(
   text: string,
   matchIndex: number,
@@ -38,42 +30,12 @@ function highlightSnippet(
   return (
     <>
       {text.slice(0, matchIndex)}
-      <strong className="rounded-[2px] bg-[var(--accent)] px-[2px] text-white">
+      <strong className="search-text-result__match">
         {text.slice(matchIndex, matchIndex + queryLength)}
       </strong>
       {text.slice(matchIndex + queryLength)}
     </>
   );
-}
-
-type IndexedSearchResult = {
-  index: number;
-  result: RailSearchResult;
-};
-
-type SearchResultWindow = {
-  endIndex: number;
-  results: IndexedSearchResult[];
-  startIndex: number;
-};
-
-function selectSearchResultWindow(
-  searchResults: RailSearchResult[],
-  activeIndex: number,
-): SearchResultWindow {
-  const windowSize = Math.min(searchResults.length, MAX_RENDERED_SEARCH_ROWS);
-  const anchorIndex = activeIndex >= 0 ? activeIndex : 0;
-  const startIndex =
-    Math.floor(anchorIndex / MAX_RENDERED_SEARCH_ROWS) *
-    MAX_RENDERED_SEARCH_ROWS;
-  const results = searchResults
-    .slice(startIndex, startIndex + windowSize)
-    .map((result, offset) => ({ result, index: startIndex + offset }));
-  return {
-    endIndex: startIndex + results.length,
-    results,
-    startIndex,
-  };
 }
 
 const SearchResultRow = memo(function SearchResultRow({
@@ -90,47 +52,14 @@ const SearchResultRow = memo(function SearchResultRow({
   onSelect: (result: RailSearchResult) => void;
 }) {
   return (
-    <button
-      type="button"
-      data-result-index={index}
-      onClick={() => onSelect(result)}
-      className="rounded-md border px-3 py-[10px] text-left text-[12px] text-[var(--text-primary)] transition-colors"
-      style={{
-        background: isActive ? RAIL_ACCENT_BG : RAIL_PANEL_BG,
-        borderColor: isActive ? RAIL_ACCENT : RAIL_BORDER,
-      }}
-      onMouseEnter={(event) => {
-        if (!isActive) event.currentTarget.style.background = RAIL_HOVER_BG;
-      }}
-      onMouseLeave={(event) => {
-        if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
-      }}
-    >
-      <div className="mb-1 flex items-center gap-2">
-        <span
-          className="min-w-5 rounded px-[6px] py-[2px] text-center text-[10px] font-semibold text-white"
-          style={{
-            background: isActive ? RAIL_ACCENT : RAIL_STRONG_HOVER_BG,
-          }}
-        >
-          {index + 1}
-        </span>
-        <span className="rounded bg-[var(--accent-bg)] px-[6px] py-[2px] text-[11px] font-semibold text-[#8ab4ff]">
-          Sheet {result.sheetNumber}
-        </span>
-      </div>
-      <div className="overflow-hidden text-[12px] leading-[1.4] text-[var(--text-muted)]">
-        {highlightSnippet(
-          result.snippet,
-          result.snippetMatchIndex,
-          queryLength,
-        )}
-      </div>
-    </button>
+    <div role="option" aria-selected={isActive} tabIndex={-1} data-result-index={index} data-result-page={result.sheetNumber} className={`search-text-result${isActive?" is-active":""}`} onClick={()=>onSelect(result)}>
+      {highlightSnippet(result.snippet,result.snippetMatchIndex,queryLength||result.length)}
+    </div>
   );
 });
 
 export function SearchPanel({
+  isOpen=true,
   entries,
   searchResults,
   activeSearchResultId,
@@ -140,6 +69,7 @@ export function SearchPanel({
   pdfCache,
   pageTextCache,
 }: {
+  isOpen?:boolean;
   entries: SheetEntry[];
   searchResults: RailSearchResult[];
   activeSearchResultId: string | null;
@@ -150,6 +80,7 @@ export function SearchPanel({
   pageTextCache: Map<string, Promise<PageTextData | null>>;
 }) {
   const activeViewer = useViewerActiveState();
+  const tip=useTooltip();
   const [query, setQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
@@ -162,17 +93,19 @@ export function SearchPanel({
     : searchResults.length > 0
       ? 0
       : -1;
-  const renderedResultWindow = useMemo(
-    () => selectSearchResultWindow(searchResults, activeIndex),
-    [activeIndex, searchResults],
-  );
+  const groups=useMemo(()=>{
+    const out:{sheetNumber:number;rows:{result:RailSearchResult;index:number}[]}[]=[];
+    searchResults.forEach((result,index)=>{const last=out.at(-1);if(last?.sheetNumber===result.sheetNumber)last.rows.push({result,index});else out.push({sheetNumber:result.sheetNumber,rows:[{result,index}]});});
+    return out;
+  },[searchResults]);
+  useEffect(()=>{if(isOpen&&activeViewer.isActive){inputRef.current?.focus({preventScroll:true});inputRef.current?.select();}},[isOpen,activeViewer.isActive]);
 
   useEffect(() => {
     const runId = searchRunRef.current + 1;
     searchRunRef.current = runId;
 
     const timer = window.setTimeout(async () => {
-      if (!normalizedQuery) {
+      if (normalizedQuery.length < 2) {
         onSearchResultsChange([]);
         onActiveSearchResultChange(null);
         setIsSearching(false);
@@ -332,151 +265,32 @@ export function SearchPanel({
     [onActiveSearchResultChange, onJumpToSearchResult],
   );
 
-  return (
-    <div
-      className="flex h-full flex-col bg-[var(--bg-chrome)]"
-      style={{ fontFamily: FONT_FAMILY }}
-    >
-      <div className="border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-3">
-        <div className="relative flex items-center">
-          <span className="pointer-events-none absolute left-[10px] text-[var(--text-muted)]">
-            <RailIcon name="search" size={16} color={RAIL_TEXT_MUTED} />
-          </span>
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search text in PDF..."
-            className="w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-2 pl-9 pr-8 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
-          />
-          {query ? (
-            <button
-              type="button"
-              onClick={clearSearch}
-              className="absolute right-2 rounded p-1 hover:bg-[var(--bg-elev-2)]"
-              aria-label="Clear search"
-            >
-              <RailIcon name="close" size={14} color={RAIL_TEXT_MUTED} />
-            </button>
-          ) : null}
-        </div>
-
-        {searchResults.length > 0 ? (
-          <div className="mt-[10px] flex items-center justify-between rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-[6px]">
-            <div
-              data-testid="search-result-counter"
-              className="text-[12px] font-medium text-[var(--text-primary)]"
-            >
-              <span className="text-[var(--accent)]">
-                {activeIndex >= 0 ? activeIndex + 1 : 0}
-              </span>
-              <span className="text-[var(--text-muted)]"> of </span>
-              <span className="text-[var(--accent)]">
-                {searchResults.length}
-              </span>
-            </div>
-            <div className="flex gap-1">
-              <button
-                type="button"
-                onClick={() => navigateToIndex(activeIndex - 1)}
-                className="rounded border border-[var(--border-1)] px-2 py-1 hover:bg-[var(--bg-elev-2)]"
-                title="Previous match (Shift+Enter)"
-              >
-                <RailIcon
-                  name="chevronUp"
-                  size={14}
-                  color={RAIL_TEXT_SECONDARY}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateToIndex(activeIndex + 1)}
-                className="rounded border border-[var(--border-1)] px-2 py-1 hover:bg-[var(--bg-elev-2)]"
-                title="Next match (Enter)"
-              >
-                <RailIcon
-                  name="chevronDown"
-                  size={14}
-                  color={RAIL_TEXT_SECONDARY}
-                />
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {isSearching && progress.total > 0 ? (
-          <div className="mt-2 h-[3px] overflow-hidden rounded-sm bg-[var(--bg-elev-2)]">
-            <div
-              className="h-full bg-[var(--accent)] transition-[width] duration-100"
-              style={{ width: `${(progress.current / progress.total) * 100}%` }}
-            />
-          </div>
-        ) : null}
+  const hasResults=searchResults.length>0;
+  const status=query.trim().length===1?"Keep typing…":isSearching&&!hasResults?"Searching…":!hasResults?"No matches":`${Math.max(0,activeIndex+1)} of ${searchResults.length}`;
+  return <div className="survey-search-panel flex h-full flex-col bg-[var(--bg-chrome)]" style={{fontFamily:FONT_FAMILY}}>
+    <div className="search-text-panel__bar shrink-0 border-b border-[var(--border-1)] px-3 pt-3">
+      <div className="relative flex items-center">
+        <span className="pointer-events-none absolute left-[10px] text-[var(--text-muted)]"><RailIcon name="search" size={16}/></span>
+        <input ref={inputRef} type="text" className="search-text-panel__input h-[25px] w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] pl-9 pr-[30px] text-[13px] text-[var(--text-secondary)] outline-none" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search text in PDF..." aria-label="Search text in PDF" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}/>
+        {query?<button type="button" className="search-text-panel__icon-button search-text-panel__clear" onClick={clearSearch} aria-label="Clear search" {...tip("Clear search","below")}><RailIcon name="close" size={14}/></button>:null}
       </div>
-
-      <div
-        ref={resultsRef}
-        className="flex-1 overflow-y-auto p-2 app-scrollbar"
-      >
-        {isSearching ? (
-          <div className="p-5 text-center text-[13px] text-[var(--text-muted)]">
-            Searching... ({progress.current}/{progress.total} sheets)
-          </div>
-        ) : null}
-        {!isSearching && query && searchResults.length === 0 ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[var(--text-muted)]">
-            No results found
-          </div>
-        ) : null}
-        {!isSearching && !query ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[var(--text-muted)]">
-            Enter a search term to find text in the PDF
-          </div>
-        ) : null}
-        {!isSearching && searchResults.length > 0 ? (
-          <div className="flex flex-col gap-[2px]">
-            {renderedResultWindow.startIndex > 0 ? (
-              <button
-                type="button"
-                aria-label="Previous result page"
-                onClick={() =>
-                  navigateToIndex(
-                    Math.max(
-                      renderedResultWindow.startIndex -
-                        MAX_RENDERED_SEARCH_ROWS,
-                      0,
-                    ),
-                  )
-                }
-                className="mb-1 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
-              >
-                Previous results
-              </button>
-            ) : null}
-            {renderedResultWindow.results.map(({ result, index }) => (
-              <SearchResultRow
-                key={result.id}
-                result={result}
-                index={index}
-                isActive={result.id === activeSearchResultId}
-                queryLength={query.trim().length}
-                onSelect={selectResult}
-              />
-            ))}
-            {renderedResultWindow.endIndex < searchResults.length ? (
-              <button
-                type="button"
-                aria-label="Next result page"
-                onClick={() => navigateToIndex(renderedResultWindow.endIndex)}
-                className="mt-1 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
-              >
-                Next results
-              </button>
-            ) : null}
-          </div>
-        ) : null}
+      <div className="search-text-panel__status" aria-live="polite" hidden={!query&&!hasResults}>
+        <span className="search-text-panel__count" data-testid="search-result-counter">{status}</span>
+        {hasResults&&isSearching?<span className="search-text-panel__pending">Searching…</span>:null}
+        <span className="search-text-panel__steps">
+          <button type="button" className="search-text-panel__icon-button" onClick={()=>navigateToIndex(activeIndex-1)} disabled={!hasResults} aria-label="Previous match (Shift+Enter)" {...tip("Previous match (Shift+Enter)","below")}><RailIcon name="chevronUp" size={14}/></button>
+          <button type="button" className="search-text-panel__icon-button" onClick={()=>navigateToIndex(activeIndex+1)} disabled={!hasResults} aria-label="Next match (Enter)" {...tip("Next match (Enter)","below")}><RailIcon name="chevronDown" size={14}/></button>
+        </span>
       </div>
+      {!query&&!hasResults?<div className="h-3"/>:null}
     </div>
-  );
+    <div ref={resultsRef} className="search-text-panel__results min-h-0 flex-1 overflow-y-auto app-scrollbar" role={hasResults?"listbox":undefined} aria-label={hasResults?"Search results":undefined}>
+      {isSearching&&!hasResults?<div className="search-text-panel__empty" role="status">Searching… ({progress.current}/{progress.total} sheets)</div>:null}
+      {!isSearching&&query.trim().length>=2&&!hasResults?<div className="search-text-panel__empty">No matches for “{query.trim()}”</div>:null}
+      {!query&&!hasResults?<div className="search-text-panel__empty">Type a word to search</div>:null}
+      {groups.map(group=><div className="search-text-group" key={`${group.sheetNumber}-${group.rows[0].index}`}>
+        <div className="search-text-group__header"><span>Page {group.sheetNumber}</span><span>{group.rows.length}</span></div>
+        {group.rows.map(({result,index})=><SearchResultRow key={result.id} result={result} index={index} isActive={index===activeIndex} queryLength={query.trim().length} onSelect={selectResult}/>)}</div>)}
+    </div>
+  </div>;
 }

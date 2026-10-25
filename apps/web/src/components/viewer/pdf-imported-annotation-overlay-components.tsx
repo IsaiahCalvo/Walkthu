@@ -1,3 +1,4 @@
+import {useRef} from "react";
 import type {
   CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,
@@ -149,6 +150,7 @@ export function PdfImportedAnnotationItem({
   moveDrag: DragHandler;
   stopDrag: DragHandler;
 }) {
+  const suppressSelectionClickRef=useRef(false);
   const support = importedAnnotationEditSupport(annotation.subtype);
   const annotationBox = scaledImportedAnnotationBox(annotation, userScale);
   const inkStrokeWidth = Math.max(annotation.metadata.borderWidth ?? 2, 1);
@@ -176,6 +178,7 @@ export function PdfImportedAnnotationItem({
       | AnnotationMouseEvent
       | ReactKeyboardEvent<Element>,
   ) {
+    if(event.type==="click" && suppressSelectionClickRef.current){suppressSelectionClickRef.current=false;return;}
     const selectionMode = selectionModeForModifiers(event, selected);
     onSelect(annotation.id, selectionMode);
     console.log("[pdf:annotation:selected]", {
@@ -188,8 +191,10 @@ export function PdfImportedAnnotationItem({
 
   function onMovePointerDown(e: AnnotationPointerEvent) {
     if (!interactive) return;
+    suppressSelectionClickRef.current=false;
     const selectionMode = selectionModeForModifiers(e, selected);
     if (selectionMode !== "replace") {
+      suppressSelectionClickRef.current=true;
       e.preventDefault();
       e.stopPropagation();
       onSelect(annotation.id, selectionMode);

@@ -1,4 +1,5 @@
 "use client";
+import {VIEWER_PAGE_GAP} from "./viewer-zoom-units";
 
 import {
   useCallback,
@@ -615,7 +616,7 @@ function PdfRendererSession({
       data-floor-id={floorId}
       data-pdf-asset-id={assetId}
       className={pagePositions ? "contents" : "relative"}
-      style={{ width: pagePositions ? undefined : documentColumnWidth }}
+      style={{ width: pagePositions ? undefined : documentColumnWidth, ...({"--viewer-page-gap":`${VIEWER_PAGE_GAP}px`} as import("react").CSSProperties) }}
     >
       {!pagePositions && preview && previewDismissedFor !== file && !previewFailed ? (
         <div
@@ -660,7 +661,7 @@ function PdfRendererSession({
             height={SHIMMER_HEIGHT_PX * scale}
           />
         }
-        className={pagePositions ? "contents" : "flex w-full flex-col gap-6"}
+        className={pagePositions ? "contents" : "flex w-full flex-col [gap:var(--viewer-page-gap)]"}
       >
         <PdfRendererPages
           cacheDocument={cacheDocument}

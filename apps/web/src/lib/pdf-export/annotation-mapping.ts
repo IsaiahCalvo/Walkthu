@@ -45,7 +45,7 @@ function mapShape(
   const color = source.stroke.color;
   const strokeWidthPx = source.stroke.widthPx;
   const opacity = source.stroke.opacity;
-  const lineStyle = source.stroke.lineStyle;
+  const lineStyle = source.stroke.lineStyle === "cloud" ? undefined : source.stroke.lineStyle;
 
   if (shapeKind === "line") {
     const shaft = source.stroke.geometry.segments[0];
@@ -92,6 +92,10 @@ export function mapSourceAnnotation(
   if (!stroke || typeof stroke !== "object") {
     throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
   }
+
+  if(stroke.pageScale)return [];
+  if(stroke.shape&&(stroke.measure||stroke.lineStyle==="cloud"||Object.keys(stroke.shape).length>1||stroke.shape.kind==="polygon"||stroke.shape.kind==="polyline"))return [{type:"shape",id:source.id,stroke}];
+  if (stroke.textMarkup) return [{type:"text-markup",id:source.id,...stroke.textMarkup,color:stroke.color,opacity:stroke.opacity}];
 
   if (stroke.text && stroke.geometry.type === "centerline") {
     const points = stroke.geometry.segments[0] ?? [];
@@ -181,9 +185,10 @@ export function mapSourceAnnotations(
   sources: ReadonlyArray<ExportSourceAnnotation>,
 ): ExportAnnotation[] {
   const out: ExportAnnotation[] = [];
+  const pageScale=sources.find(source=>source.stroke.pageScale)?.stroke.pageScale;
   const ordered = sources.map((source,index)=>({source,rank:source.stroke.order??index*1024})).sort((a,b)=>a.rank-b.rank);
   for (const {source} of ordered) {
-    out.push(...mapSourceAnnotation(source));
+    out.push(...mapSourceAnnotation(pageScale&&source.stroke.measure?{...source,stroke:{...source.stroke,measure:{...source.stroke.measure,scale:pageScale}}}:source));
   }
   return out;
 }

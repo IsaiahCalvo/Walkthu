@@ -38,7 +38,7 @@ describe("viewer saved-stroke style controls", () => {
         selection: { kind: "pen", color: "#000000", widthPx: 2 },
       });
     });
-    fireEvent.click(screen.getByRole("button", { name: "Color" }));
+    fireEvent.click(screen.getByRole("button", { name: "Custom color" }));
     fireEvent.click(screen.getByRole("button", { name: "#FF0000" }));
     expect(listener).toHaveBeenCalledWith({
       walkthroughId: "walk-a",
@@ -52,7 +52,7 @@ describe("viewer saved-stroke style controls", () => {
     try {
       render(<ViewerActiveStateProvider value={{walkthroughId:"walk-a",isActive:true}}><ViewerToolbar activeTool="select" onToolChange={()=>{}}/></ViewerActiveStateProvider>);
       act(()=>dispatchWalkthroughEvent("walkthrough.stroke.selectionStyle.changed",{walkthroughId:"walk-a",selection:{kind:"pen",color:"#000000",widthPx:2,opacity:1}}));
-      fireEvent.click(screen.getByRole("button",{name:"Color"}));
+      fireEvent.click(screen.getByRole("button",{name:"Custom color"}));
       const slider=screen.getByRole("slider",{name:"Opacity"});
       vi.spyOn(slider,"getBoundingClientRect").mockReturnValue({left:0,right:100,top:0,bottom:16,width:100,height:16,x:0,y:0,toJSON:()=>({})});
       fireEvent(slider,new MouseEvent("pointerdown",{clientX:25,clientY:8,bubbles:true}));
@@ -86,11 +86,11 @@ describe("viewer saved-stroke style controls", () => {
     });
     expect(screen.getByTestId("stroke-style-panel")).not.toBeNull();
     expect(
-      screen.getByRole("button", { name: "Color" }),
+      screen.getByRole("button", { name: "Custom color" }),
     ).not.toBeNull();
     expect(
       screen
-        .getByRole("button", { name: "Width: 20 pt" })
+        .getByRole("button", { name: "Width: 15 pt" })
         .getAttribute("aria-haspopup"),
     ).toBe("listbox");
 
@@ -113,9 +113,9 @@ describe("viewer saved-stroke style controls", () => {
     expect(screen.getByTestId("stroke-style-panel")).not.toBeNull();
     expect(
       screen
-        .getByRole("button", { name: "Color" })
-        .querySelector("span")?.style.background,
-    ).toBe("rgb(34, 211, 238)");
+        .getByRole("button", { name: "Custom color" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
   });
 
   it("moves eraser controls out of the side toolbar and hides mutation styles in readonly", () => {

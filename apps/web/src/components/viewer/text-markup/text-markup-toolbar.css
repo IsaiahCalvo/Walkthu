@@ -1,0 +1,15 @@
+.text-markup-host { position:relative;display:flex;align-items:center;gap:8px; }
+.text-markup-host .text-selection-action-bar { width:auto; }
+.text-markup-host .text-selection-action-bar__toolbar { border:0;background:transparent; }
+.text-markup-host .text-selection-action-bar__link-form { position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(640px,calc(100vw - 16px));z-index:110;white-space:normal; }
+.text-markup-host > p { position:absolute;top:100%;margin-top:4px;background:var(--bg-chrome);white-space:normal;min-width:250px;z-index:100; }
+@media (max-width:700px),(pointer:coarse) { .text-markup-host {max-width:calc(100vw - 16px)} .text-markup-host .text-selection-action-bar__toolbar {max-width:calc(100vw - 180px)} }
+/* Survey's semantic token names map to Walkthru's existing theme. The quick
+   menu portals to body, so it needs the same aliases on its own root. */
+.text-markup-host,.text-selection-quick-menu,.text-markup-link-portal {
+ --text-1:var(--text-primary);--text-2:var(--text-secondary);--text-disabled:var(--text-tertiary);
+ --panel-bg:var(--bg-chrome);--surface-1:var(--bg-elev-1);--surface-3:var(--bg-elev-2);--surface-2:var(--bg-elev-1);--shadow-popover:0 4px 18px #0006;--pressed:var(--bg-elev-2);
+ --border:var(--border-1);--border-strong:var(--border-2,var(--border-1));--ink-ring:var(--border-1);
+ --hover:var(--bg-elev-2);--focus:var(--accent);--danger:#ef4444;--danger-text:#ef4444;
+ --danger-soft:rgba(239,68,68,.12);--danger-press:#ef4444;--accent-text:#fff;--accent-press:var(--accent);
+}

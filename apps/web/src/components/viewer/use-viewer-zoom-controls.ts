@@ -1,5 +1,6 @@
 "use client";
-import { viewerSideInsets, clampViewerTransform } from "./viewer-side-room";
+import {fromSurveyZoom} from "./viewer-zoom-units";
+import { viewerSideInsets, viewerTopInset, clampViewerTransform } from "./viewer-side-room";
 
 import {
   useCallback,
@@ -45,6 +46,7 @@ type UseViewerZoomControlsArgs = {
   animateToTransform?: (next: ViewerTransform, mode?: "tween" | "chase") => void;
   zoomTargetRef?: MutableRefObject<ViewerTransform | null>;
   isActive?: boolean;
+  explicitFitPageRef?:MutableRefObject<string|null>;
   zoomMode?: ZoomMode;
 };
 
@@ -65,9 +67,10 @@ export function useViewerZoomControls({
   animateToTransform,
   zoomTargetRef,
   isActive = true,
+  explicitFitPageRef,
   zoomMode = "custom",
 }: UseViewerZoomControlsArgs) {
-  const lastFit = useRef<{ key: string; mode: Exclude<ZoomMode, "custom">; width: number; height: number; left:number; right:number } | null>(null);
+  const lastFit = useRef<{ key: string; mode: Exclude<ZoomMode, "custom">; width: number; height: number; left:number; right:number;top:number } | null>(null);
   const applyZoomButton = useCallback(
     (computeNext: (oldScale: number) => number) => {
       const viewport = viewportRef.current;
@@ -154,7 +157,7 @@ export function useViewerZoomControls({
 
   const onZoomPercentChange = useCallback(
     (percent: number) => {
-      applyZoomButton(() => percent / 100);
+      applyZoomButton(() => fromSurveyZoom(percent / 100));
       setZoomMode("custom");
     },
     [applyZoomButton, setZoomMode],
@@ -166,25 +169,26 @@ export function useViewerZoomControls({
     const pages = measureViewerPages(viewport, transformRef.current);
     const page = pages.find(p => p.key === activePageKey) ?? pages[0];
     if (!page) return;
-    const room=viewerSideInsets(viewport);
+    const room={...viewerSideInsets(viewport),top:viewerTopInset(viewport)};
+    if(explicitFitPageRef)explicitFitPageRef.current=page.key;
     lastFit.current = { key: page.key, mode, width: viewport.clientWidth, height: viewport.clientHeight, ...room };
-    const next = fitPageTransform(mode, page, viewport.clientWidth, viewport.clientHeight, room);
+    const next = fitPageTransform(mode, page, viewport.clientWidth, viewport.clientHeight, room,transformRef.current);
     notifyViewerInteraction();
     (animateToTransform ?? applyLiveTransform)(next);
     setZoomMode(mode);
-  }, [viewportRef, transformRef, activePageKey, notifyViewerInteraction, animateToTransform, applyLiveTransform, setZoomMode]);
+  }, [viewportRef, transformRef, activePageKey, notifyViewerInteraction, animateToTransform, applyLiveTransform, setZoomMode,explicitFitPageRef]);
   const refitAfterLayoutChange = useEffectEvent(() => {
     if (zoomMode === "custom" || !isActive) { lastFit.current = null; return; }
     const viewport = viewportRef.current;
     if (!viewport) return;
     const pages = measureViewerPages(viewport, transformRef.current);
     const previous = lastFit.current;
-    const page = pages.find(page => page.key === previous?.key) ?? pages.find(page => page.key === activePageKey) ?? pages[0];
+    const page = pages.find(page => page.key === explicitFitPageRef?.current) ?? pages.find(page => page.key === previous?.key) ?? pages.find(page => page.key === activePageKey) ?? pages[0];
     if (!page) return;
     const width = viewport.clientWidth, height = viewport.clientHeight;
-    const room=viewerSideInsets(viewport);
+    const room={...viewerSideInsets(viewport),top:viewerTopInset(viewport)};
     lastFit.current = { key: page.key, mode: zoomMode, width, height, ...room };
-    if (!previous || previous.mode !== zoomMode || (width === previous.width && height === previous.height && room.left === previous.left && room.right === previous.right)) return;
+    if (!previous || previous.mode !== zoomMode || (width === previous.width && height === previous.height && room.left === previous.left && room.right === previous.right && room.top === previous.top)) return;
     // Survey auto-refits measure the last fitted sheet and preserve the viewed
     // middle; only an explicit fit command lands that sheet on screen.
     const current = transformRef.current;
@@ -192,7 +196,9 @@ export function useViewerZoomControls({
     const oldCentre=previous.left+(previous.width-previous.left-previous.right)/2;
     const centre=room.left+(width-room.left-room.right)/2;
     const tx = centre - (oldCentre - current.tx) * scale / current.scale;
-    const ty = height / 2 - (previous.height / 2 - current.ty) * scale / current.scale;
+    const centreY=room.top+(height-room.top)/2;
+    const previousCentreY=previous.top+(previous.height-previous.top)/2;
+    const ty = centreY - (previousCentreY - current.ty) * scale / current.scale;
     applyLiveTransform({tx,ty,scale});
   });
   useEffect(() => {
@@ -203,6 +209,8 @@ export function useViewerZoomControls({
     observer.observe(viewport);
     const root=viewport.closest('[data-testid="walkthrough-viewer"]');
     const panels=new MutationObserver(()=>refitAfterLayoutChange());
+    const topStrip=root?.querySelector<HTMLElement>('[data-testid="viewer-tool-subrow-slot"]');
+    if(topStrip)observer.observe(topStrip);
     if(root){for(const panel of root.querySelectorAll('[data-testid="floor-rail"], [data-testid="global-workspace-panel"]')){observer.observe(panel);panels.observe(panel,{attributes:true,attributeFilter:["data-open"]});}}
     return () => {observer.disconnect();panels.disconnect();};
   }, [viewportRef, zoomMode, activePageKey, isActive]);

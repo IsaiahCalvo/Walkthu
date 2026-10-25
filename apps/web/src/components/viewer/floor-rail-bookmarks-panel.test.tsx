@@ -94,13 +94,14 @@ describe("BookmarksPanel", () => {
     vi.restoreAllMocks();
   });
 
-  it("puts its action in the shared header and keeps editing functional", () => {
+  it("puts source Edit and Add icons in the shared header and disables empty editing", () => {
     const host = document.createElement("div");
     document.body.append(host);
     const { unmount } = render(<BookmarksPanel walkthroughId={WALKTHROUGH_ID} entries={entries} activePageKey="floor-1:1" onJump={vi.fn()} headerHost={host} />);
     expect(screen.queryByRole("heading", { name: "Bookmarks" })).toBeNull();
-    fireEvent.click(within(host).getByRole("button", { name: "Edit" }));
-    expect(within(host).getByRole("button", { name: "Done" })).toBeTruthy();
+    expect(within(host).getByRole("button", { name: "Edit bookmarks" }).hasAttribute("disabled")).toBe(true);
+    fireEvent.click(within(host).getByRole("button",{name:"Add bookmark"}));
+    expect(within(host).getByRole("textbox",{name:"Bookmark name"})).toBeTruthy();
     unmount();
     expect(host.childElementCount).toBe(0);
     host.remove();
@@ -120,8 +121,8 @@ describe("BookmarksPanel", () => {
     ]);
     renderPanel();
 
-    fireEvent.click(screen.getByRole("button", { name: "Add Bookmark" }));
-    fireEvent.click(screen.getByRole("button", { name: "New Bookmark Group" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add bookmark" }));
+    fireEvent.click(screen.getByRole("button", { name: "New folder" }));
     const dialog = screen.getByRole("dialog", { name: "Create Bookmark Group" });
     fireEvent.change(within(dialog).getByLabelText("Group name"), {
       target: { value: "Mechanical" },
@@ -152,8 +153,8 @@ describe("BookmarksPanel", () => {
 
   it("shows group name and sheet validation errors in the dialog", () => {
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Add Bookmark" }));
-    fireEvent.click(screen.getByRole("button", { name: "New Bookmark Group" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add bookmark" }));
+    fireEvent.click(screen.getByRole("button", { name: "New folder" }));
     const dialog = screen.getByRole("dialog", { name: "Create Bookmark Group" });
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Group" }));
@@ -193,7 +194,7 @@ describe("BookmarksPanel", () => {
     ]);
     renderPanel();
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
     fireEvent.click(screen.getByRole("button", { name: "Add bookmarks to Group A" }));
     const dialog = screen.getByRole("dialog", { name: "Add Bookmarks to Group A" });
     fireEvent.click(
@@ -235,7 +236,7 @@ describe("BookmarksPanel", () => {
     ]);
     renderPanel();
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
     fireEvent.click(screen.getByRole("button", { name: "Add bookmarks to Group B" }));
     const dialog = screen.getByRole("dialog", { name: "Add Bookmarks to Group B" });
     fireEvent.click(
@@ -253,10 +254,10 @@ describe("BookmarksPanel", () => {
 
   it("contains modal focus and restores it to the logical trigger", () => {
     renderPanel();
-    const addBookmark = screen.getByRole("button", { name: "Add Bookmark" });
+    const addBookmark = screen.getByRole("button", { name: "Add bookmark" });
     addBookmark.focus();
     fireEvent.click(addBookmark);
-    const newGroup = screen.getByRole("button", { name: "New Bookmark Group" });
+    const newGroup = screen.getByRole("button", { name: "New folder" });
     newGroup.focus();
     fireEvent.click(newGroup);
 
@@ -281,7 +282,7 @@ describe("BookmarksPanel", () => {
       bookmark({ id: "folder", name: "Group A", type: "folder" }),
     ]);
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
     const trigger = screen.getByRole("button", {
       name: "Add bookmarks to Group A",
     });
@@ -301,7 +302,7 @@ describe("BookmarksPanel", () => {
       bookmark({ id: "folder", name: "Group A", type: "folder" }),
     ]);
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
     const nameInput = screen.getByLabelText("Name for Group A") as HTMLInputElement;
 
     fireEvent.change(nameInput, { target: { value: "   " } });
@@ -320,7 +321,7 @@ describe("BookmarksPanel", () => {
       bookmark({ id: "last", name: "Last", order: 2 }),
     ]);
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
 
     fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Last" }), {
       key: "ArrowRight",
@@ -354,7 +355,7 @@ describe("BookmarksPanel", () => {
       bookmark({ id: "folder", name: "Group A", type: "folder", order: 1 }),
     ]);
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
     const handle = screen.getByRole("button", { name: "Reorder First" });
 
     fireEvent.keyDown(handle, { key: "ArrowUp" });
@@ -376,7 +377,7 @@ describe("BookmarksPanel", () => {
       bookmark({ id: "loose", name: "Loose", order: 1 }),
     ]);
     renderPanel();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
 
     const folderRow = document.querySelector('[data-bookmark-row-id="folder"]');
     const looseHandle = screen.getByRole("button", { name: "Reorder Loose" });
@@ -396,7 +397,7 @@ describe("BookmarksPanel", () => {
     ]);
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: "Expand Parent" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit bookmarks" }));
 
     fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Parent" }), {
       key: "ArrowRight",

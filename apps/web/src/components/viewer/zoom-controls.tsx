@@ -25,6 +25,7 @@ type Props = {
   onZoomOut: () => void;
   onZoomPercentChange: (percent: number) => void;
   onPageNumberChange: (pageNumber: number) => void;
+  onPageNumberInputChange?: (pageNumber:number)=>void;
   onFitPage: () => void;
   onFitWidth: () => void;
   onFitHeight: () => void;
@@ -42,6 +43,7 @@ export function ZoomControls({
   onZoomOut,
   onZoomPercentChange,
   onPageNumberChange,
+  onPageNumberInputChange,
   onFitPage,
   onFitWidth,
   onFitHeight,
@@ -78,6 +80,7 @@ export function ZoomControls({
             pageCount={pageCount}
             railOpen={railOpen}
             onPageNumberChange={onPageNumberChange}
+            onPageNumberInputChange={onPageNumberInputChange}
           />
         </>
       ) : null}

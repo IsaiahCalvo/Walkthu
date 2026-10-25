@@ -1,3 +1,8 @@
+import {textCloudStroke} from '@/components/viewer/stroke-layer/text-cloud-stroke';
+import {shapePaintModel} from '@/components/viewer/stroke-layer/shape-render-model';
+import {cloudCommandsToPathData} from '@/components/viewer/survey/utils/pdfAnnotationAppearance';
+import {cloudStrokeBandRings} from '@/components/viewer/survey/utils/cloudAnnotationGeometry';
+import {commandsForPath} from './shape-appearance';
 import {
   StandardFonts,
   type PDFDocument,
@@ -121,7 +126,11 @@ export function writeTextAnnotation(
   );
   const format = annotation.format ?? {},
     borderWidth = format.borderWidth ?? 2;
+  const cloudStroke=annotation.lineStyle==='cloud'?textCloudStroke(corners,format,annotation.color,annotation.opacity,annotation.callout):null;
+  const cloud=cloudStroke?shapePaintModel(cloudStroke,cssWidth,cssHeight)?.cloud:null;
+  const cloudToPdf=(x:number,y:number)=>pctPointToPdfPoint({xPct:x/cssWidth,yPct:y/cssHeight},ctx.media,ctx.rotation);
   const points = [...box, ...(leader ?? [])];
+  if(cloud)commandsForPath(cloudCommandsToPathData(cloud.outline),(x,y)=>{const point=cloudToPdf(x,y);points.push(point);return point;});
   const rect = strokePaddedPdfRect(
     {
       x1: Math.min(...points.map((p) => p.x)),
@@ -245,20 +254,31 @@ export function writeTextAnnotation(
         );
       }
     }
-    if (format.fillColor && format.fillColor !== "transparent")
+    if (!cloud && format.fillColor && format.fillColor !== "transparent")
       commands.push(
         "/Fill gs",
         `${cssColorToRgbTriplet(format.fillColor).map(n).join(" ")} rg`,
         path(box, true),
         "f",
       );
-    commands.push(
+    if(!cloud)commands.push(
       "/Border gs",
       `${n(Math.max(1, borderWidth * 0.7) * factor)} w`,
       dash,
       path(box, true),
       "S",
     );
+  }
+  if(cloud&&cloudStroke){
+    const map=(x:number,y:number)=>{const point=cloudToPdf(x,y);return{x:point.x-rect.x1,y:point.y-rect.y1};};
+    if(cloud.fill&&cloudStroke.shape?.fillColor!=='none'){
+      commands.push('q','/Fill gs');
+      const band=cloudStrokeBandRings({...cloud,strokeWidth:cloudStroke.widthPx});
+      if(band){const boundary=`0 0 ${n(rect.x2-rect.x1)} ${n(rect.y2-rect.y1)} re`;const rings=band.rings.map(r=>commandsForPath(r.map((p,i)=>`${i?'L':'M'} ${p.x} ${p.y}`).join(' ')+' Z',map));if(band.mode==='union')commands.push(`${boundary}\n${rings.join('\n')}\nW* n`);else rings.forEach(r=>commands.push(`${boundary}\n${r}\nW* n`));}
+      commands.push(`${cssColorToRgbTriplet(cloudStroke.shape!.fillColor!).map(n).join(' ')} rg`,commandsForPath(cloudCommandsToPathData(cloud.fill),map),'f','Q');
+    }
+    commands.push('/Border gs',`${borderColor.map(n).join(' ')} RG`,`${n(cloudStroke.widthPx*factor)} w`,'[] 0 d');
+    cloud.outlineRuns.forEach(run=>commands.push(commandsForPath(cloudCommandsToPathData(run),map),'S'));
   }
   const fonts = ctx.textFonts ?? standardFonts(ctx.pdfDoc);
   const layout = layoutFlattenedText(
@@ -395,8 +415,9 @@ export function writeTextAnnotation(
     Border: [
       0,
       0,
-      annotation.callout ? cssPixelsToPdfPoints(borderWidth, ctx.userUnit) : 0,
+      annotation.callout || cloud ? cssPixelsToPdfPoints(borderWidth, ctx.userUnit) : 0,
     ],
+    ...(cloud?{BE:{S:'C',I:format.cloudIntensity??2}}:{}),
     Q: format.textAlign === "center" ? 1 : format.textAlign === "right" ? 2 : 0,
     RD: [
       textBounds.left - rect.x1,

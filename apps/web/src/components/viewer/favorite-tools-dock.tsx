@@ -1657,7 +1657,7 @@ function favoriteMatchesCurrent(
   selectedNodeTypeId: string | null,
 ) {
   if(favorite.tool === "select" || favorite.tool === "text-select")return selectionModeStore.getState().mode === (favorite.selectionMode ?? (favorite.tool === "text-select" ? "text" : "rectangle"));
-  if (favorite.tool === "pen" || favorite.tool.startsWith("shape-")) {
+  if (favorite.tool === "pen" || favorite.tool.startsWith("shape-") || favorite.tool.startsWith("measure-")) {
     return styleMatches(favorite.strokeStyle, strokeStyles.pen);
   }
   if (favorite.tool === "highlighter") {
@@ -1685,7 +1685,10 @@ function styleMatches(
   return (
     left?.color === right.color &&
     left?.widthPx === right.widthPx &&
-    left?.opacity === right.opacity
+    left?.opacity === right.opacity &&
+    (left?.lineStyle??"solid")===(right.lineStyle??"solid") &&
+    JSON.stringify(left?.shapeStyle??{})===JSON.stringify(right.shapeStyle??{}) &&
+    JSON.stringify(left?.textFormat??{})===JSON.stringify(right.textFormat??{})
   );
 }
 
