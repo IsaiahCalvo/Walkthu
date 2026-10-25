@@ -1604,7 +1604,8 @@ export function PageStrokeOverlay({
   const axisUnionBox=unionScreen&&pageRectOnScreen&&pageRectOnScreen.width&&pageRectOnScreen.height?{left:(unionScreen.left-pageRectOnScreen.left)*pageRect.w/pageRectOnScreen.width,top:(unionScreen.top-pageRectOnScreen.top)*pageRect.h/pageRectOnScreen.height,width:unionScreen.width*pageRect.w/pageRectOnScreen.width,height:unionScreen.height*pageRect.h/pageRectOnScreen.height}:nativeUnion;
 
   const singleImported=pageHosts.length===1&&pageHosts[0]?.data?.imported?.annotations.length===1?pageHosts[0].data.imported:null;
-  const unionBox=singleImported&&pageRectOnScreen?{left:singleImported.annotations[0]!.left*pageRect.w/singleImported.width,top:singleImported.annotations[0]!.top*pageRect.h/singleImported.height,width:singleImported.annotations[0]!.width*pageRect.w/singleImported.width,height:singleImported.annotations[0]!.height*pageRect.h/singleImported.height,angle:singleImported.annotations[0]!.rotation}:axisUnionBox;
+  const importedFrame=singleImported?(pageHosts[0]?.selectionFrame??singleImported.annotations[0]!):null;
+  const unionBox=singleImported&&importedFrame&&pageRectOnScreen?{left:importedFrame.left*pageRect.w/singleImported.width,top:importedFrame.top*pageRect.h/singleImported.height,width:importedFrame.width*pageRect.w/singleImported.width,height:importedFrame.height*pageRect.h/singleImported.height,angle:importedFrame.rotation}:axisUnionBox;
 
   // Live pointer frames must not rebuild every saved path on a dense page.
   const savedInk = useMemo(() => (

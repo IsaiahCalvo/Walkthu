@@ -1,3 +1,5 @@
+import {importedPdfPaintOverrides} from '../imported-pdf-paint-overrides';
+import {frameImportedAppearance,readImportedTextFrame,uprightImportedTextAppearance} from './imported-appearance-frame';
 import {editFreeTextPaint} from "./imported-text-paint";
 import {importedTextNeedsLayout} from "../imported-pdf-text-style";
 import {writeImportedTextAppearance} from "./imported-text-appearance";
@@ -156,22 +158,31 @@ export function applyImportedPdfAnnotationEdits(
     const media = displayedPageBox(page.getMediaBox(), page.getCropBox());
     const rotation = normalizePageRotation(page.getRotation()?.angle ?? 0);
     const rect = pctRectToPdfRect(edit.box, media, rotation);
+    const sourceFrame=subtype.decodeText()==='FreeText'?readImportedTextFrame(annotation):undefined;
+    const baseAppearance=uprightImportedTextAppearance(pdfDoc,normalAppearance,Boolean(sourceFrame));
+    const effectiveRotation=edit.rotationDeg+(sourceFrame?-Math.atan2(sourceFrame.matrix[1]!,sourceFrame.matrix[0]!)*180/Math.PI:0);
+    let textInsets:number[]|undefined;
+    let frameBounds:{left:number;bottom:number;width:number;height:number}|undefined;
     if(importedTextNeedsLayout(edit.style?.text)&&subtype.decodeText()==='FreeText'){
-      writeImportedTextAppearance(pdfDoc,page,annotation,edit.style!,rect.x2-rect.x1,rect.y2-rect.y1,textFonts);
-      if (edit.rotationDeg) {
-        const generated = annotation.lookup(PDFName.of('AP')) as PDFDict;
-        const normal = generated.lookup(PDFName.of('N'));
-        if (!isValidNormalFormAppearance(normal)) throw new PdfExportError('The edited text has no supported normal appearance.');
-        const rotated = importedEditAppearance(pdfDoc, normal, {}, 'FreeText', edit.rotationDeg);
-        annotation.set(PDFName.of('AP'), pdfDoc.context.obj({N: pdfDoc.context.register(rotated)}));
-      }
+      const reference=writeImportedTextAppearance(pdfDoc,page,annotation,edit.style!,rect.x2-rect.x1,rect.y2-rect.y1,textFonts);
+      const generated = (annotation.lookup(PDFName.of('AP')) as PDFDict).lookup(PDFName.of('N'));
+      if (!isValidNormalFormAppearance(generated)) throw new PdfExportError('The edited text has no supported normal appearance.');
+      const frame=frameImportedAppearance(pdfDoc,generated,generated,rect.x2-rect.x1,rect.y2-rect.y1,effectiveRotation,reference);
+      annotation.set(PDFName.of('AP'),pdfDoc.context.obj({N:pdfDoc.context.register(frame.appearance)}));frameBounds=frame.bounds;textInsets=frame.insets;
+    }else if(edit.style||edit.rotationDeg||sourceFrame){
+      const freeText=subtype.decodeText()==='FreeText';
+      const defaults=importedOriginalStyle(annotation),hasPaint=Object.keys(importedPdfPaintOverrides(edit.style,defaults.opacity??1)).some(key=>key!=='locked'&&key!=='order');
+      const styled=sourceFrame&&!hasPaint?baseAppearance:importedEditAppearance(pdfDoc,baseAppearance,edit.style??{},subtype.decodeText(),freeText?0:edit.rotationDeg,defaults,0,sourceFrame?.reference);
+      if(freeText&&(sourceFrame||edit.style?.lineStyle==='cloud'||edit.rotationDeg)){
+        const frame=frameImportedAppearance(pdfDoc,baseAppearance,styled,rect.x2-rect.x1,rect.y2-rect.y1,effectiveRotation,sourceFrame?.reference);
+        annotation.set(PDFName.of('AP'),pdfDoc.context.obj({N:pdfDoc.context.register(frame.appearance)}));frameBounds=frame.bounds;textInsets=frame.insets;
+      }else annotation.set(PDFName.of('AP'),pdfDoc.context.obj({N:pdfDoc.context.register(styled)}));
     }
-    if((edit.style||edit.rotationDeg)&&!importedTextNeedsLayout(edit.style?.text)){
-      const styled=importedEditAppearance(pdfDoc,normalAppearance,edit.style??{},subtype.decodeText(),edit.rotationDeg,importedOriginalStyle(annotation));
-      annotation.set(PDFName.of("AP"),pdfDoc.context.obj({N:pdfDoc.context.register(styled)}));
+    if(frameBounds)annotation.set(PDFName.of('Rect'),pdfDoc.context.obj([rect.x1+frameBounds.left,rect.y1+frameBounds.bottom,rect.x1+frameBounds.left+frameBounds.width,rect.y1+frameBounds.bottom+frameBounds.height]));
+    else {
+      const radians=edit.rotationDeg*Math.PI/180,w=rect.x2-rect.x1,h=rect.y2-rect.y1,cx=(rect.x1+rect.x2)/2,cy=(rect.y1+rect.y2)/2,ew=Math.abs(Math.cos(radians))*w+Math.abs(Math.sin(radians))*h,eh=Math.abs(Math.sin(radians))*w+Math.abs(Math.cos(radians))*h;
+      annotation.set(PDFName.of('Rect'),pdfDoc.context.obj([cx-ew/2,cy-eh/2,cx+ew/2,cy+eh/2]));
     }
-    const radians=edit.rotationDeg*Math.PI/180,w=rect.x2-rect.x1,h=rect.y2-rect.y1,cx=(rect.x1+rect.x2)/2,cy=(rect.y1+rect.y2)/2,ew=Math.abs(Math.cos(radians))*w+Math.abs(Math.sin(radians))*h,eh=Math.abs(Math.sin(radians))*w+Math.abs(Math.cos(radians))*h;
-    annotation.set(PDFName.of("Rect"),pdfDoc.context.obj([cx-ew/2,cy-eh/2,cx+ew/2,cy+eh/2]));
     if(edit.style?.color){const raw=edit.style.color.slice(1),hex=raw.length<=4?raw.slice(0,3).split("").map(c=>c+c).join(""):raw.slice(0,6);annotation.set(PDFName.of("C"),pdfDoc.context.obj([0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255)));}
     if(subtype.decodeText()==='FreeText'){
       if(edit.style?.text?.color&&!importedTextNeedsLayout(edit.style.text)){
@@ -186,7 +197,7 @@ export function applyImportedPdfAnnotationEdits(
     if(edit.style?.lineStyle==='cloud')annotation.set(PDFName.of('BE'),pdfDoc.context.obj({S:'C',I:edit.style.cloudIntensity??2}));
     else if(edit.style?.lineStyle)annotation.delete(PDFName.of('BE'));
     if(edit.style?.widthPx!==undefined)annotation.set(PDFName.of("BS"),pdfDoc.context.obj({W:edit.style.widthPx*.75,S:edit.style.lineStyle==="dashed"||edit.style.lineStyle==="dotted"?"D":"S"}));
-    annotation.delete(PDFName.of("RD"));
+    if(textInsets)annotation.set(PDFName.of("RD"),pdfDoc.context.obj(textInsets));else annotation.delete(PDFName.of("RD"));
     const sourceFlags = annotation.lookup(PDFName.of("F"));
     const flags = sourceFlags instanceof PDFNumber ? sourceFlags.asNumber() : 0;
     annotation.set(PDFName.of("F"), PDFNumber.of(((edit.style?.locked===true?flags|128|512:edit.style?.locked===false?flags&~128&~512:flags)|4)>>>0));

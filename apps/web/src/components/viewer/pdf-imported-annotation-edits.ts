@@ -61,7 +61,7 @@ export function importedPdfAnnotationProposal(
     safeHeight,
   );
   const rotationDeg = normalizeImportedPdfAnnotationRotation(
-    pageClamped.rotation,
+    pageClamped.rotation-(annotation.sourceTextFrame?.rotation??0),
   );
   return {
     sourceId: annotation.id,
@@ -107,7 +107,7 @@ export function applyImportedPdfAnnotationEdit(
     top: edit.box.topPct * pageHeight,
     width: edit.box.widthPct * pageWidth,
     height: edit.box.heightPct * pageHeight,
-    rotation: edit.rotationDeg,
+    rotation: edit.rotationDeg+(annotation.sourceTextFrame?.rotation??0),
     hidden: edit.hidden,
     style:edit.style,
     copySourceId:edit.copySourceId,

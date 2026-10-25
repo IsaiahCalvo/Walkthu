@@ -1,3 +1,4 @@
+import {loadImportedTextRenderer} from './imported-text-renderer-loader';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PdfImportedAnnotation } from './pdf-imported-annotations';
 import type { PdfImportedAnnotationAppearance } from './pdf-imported-annotation-rendering';
@@ -58,14 +59,16 @@ export function useImportedTextAppearances(
       }
     }
     void (async () => {
-      const { renderEditedFreeText } = await import('./imported-free-text-raster');
+      if(!edits.length){setResult(previous=>previous.document===document&&previous.rendered.size===0&&previous.errors.size===0?previous:{document,rendered:EMPTY_RENDERED,errors:EMPTY_ERRORS});return;}
+      const { renderEditedFreeText } = await loadImportedTextRenderer();
       const failed = new Set<string>();
       let pixels = 0;
       for (const annotation of edits) {
         if (controller.signal.aborted) return;
         const key = importedTextAppearanceKey(annotation);
         try {
-          const estimated = Math.min(2_000_000, annotation.width * annotation.height * 4);
+          const existing=owned.get(annotation.id);
+          const estimated = existing?existing.appearance.canvas.width*existing.appearance.canvas.height:Math.min(2_000_000, annotation.width * annotation.height * 4);
           if (pixels + estimated > 16_000_000) throw new Error('Text appearance pixel budget reached.');
           pixels += estimated;
           if (owned.get(annotation.id)?.key === key) continue;
@@ -77,6 +80,8 @@ export function useImportedTextAppearances(
             appearance.canvas.height = 0;
             return;
           }
+          pixels+=appearance.canvas.width*appearance.canvas.height-estimated;
+          if(pixels>16_000_000){disposeCanvas(appearance.canvas);throw new Error('Text appearance pixel budget reached.');}
           owned.set(annotation.id, { key, appearance: { ...appearance, editKey: key } });
           setResult({ document, rendered: new Map(owned), errors: new Set(failed) });
         } catch (error) {
@@ -86,7 +91,12 @@ export function useImportedTextAppearances(
         }
       }
       if (!controller.signal.aborted) setResult({ document, rendered: new Map(owned), errors: failed });
-    })().catch(() => {});
+    })().catch(error => {
+      if(controller.signal.aborted)return;
+      const failed=new Set(edits.filter(annotation=>!owned.has(annotation.id)).map(annotation=>annotation.id));
+      console.warn('[pdf:edited-text-renderer-load-failed]',{error});
+      setResult({document,rendered:new Map(owned),errors:failed});
+    });
     return () => controller.abort();
   }, [edits, document, sourceDocument, retain]);
   return retain && result.document === document

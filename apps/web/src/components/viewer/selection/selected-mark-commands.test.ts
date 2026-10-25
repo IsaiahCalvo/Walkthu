@@ -80,4 +80,36 @@ it('leaves selected text markup fixed while moving another selected mark in one 
  const selected=hosts(),native=selected[0]!.data!.native![0]!;native.stroke=buildTextMarkupStroke({kind:'highlight',text:'Selected',quads:[[{xPct:.1,yPct:.1},{xPct:.3,yPct:.1},{xPct:.1,yPct:.2},{xPct:.3,yPct:.2}]]});
  expect(await runSelectedMarkCommand(selected,{type:'transform',transform:{kind:'move',dx:5,dy:6}})).toEqual({ok:true});expect(mocks.commit.mock.calls[0]![0].operations).toEqual([]);expect(mocks.commit.mock.calls[0]![0].groups[0].edits[0].box.leftPct).toBe(.35);
 });
+import {textBoxPoints} from '../stroke-layer/text-box-geometry';
 import {buildTextMarkupStroke} from '../text-markup/text-markup-model';
+it('applies floating box paint to matching roles in native and imported text with one reversible save',async()=>{
+ const selected=hosts(),native=selected[0]!.data!.native![0]!,imported=selected[1]!.data!.imported!.annotations[0]!;
+ const points=textBoxPoints({x:10,y:10,width:70,height:50,angle:0},100,100);native.stroke.points=points;native.stroke.geometry={type:'centerline',segments:[points]};
+ native.stroke.text={kind:'text',value:'Native text',fontSizePx:24,format:{borderColor:'#0000ff',borderWidth:2,fillColor:'transparent'}};
+ imported.subtype='FreeText';imported.contents='Imported text';imported.sourceText={value:'Imported text',fontSizePx:24,color:'#000000'};
+ const patch={color:'#ff0000',widthPx:8,opacity:.3,fillColor:'#00ff00',fillOpacity:.4};
+ expect(await runSelectedMarkCommand(selected,{type:'paint',patch,...{paintRole:'box' as const}})).toEqual({ok:true});
+ const input=mocks.commit.mock.calls[0]![0],stroke=input.operations[0].stroke,style=input.groups[0].edits[0].style;
+ expect(mocks.commit).toHaveBeenCalledTimes(1);expect(stroke.color).toBe('#000000');expect(stroke.opacity).toBe(1);expect(stroke.text.fontSizePx).toBe(24);expect(stroke.text.format).toMatchObject({borderColor:'#ff0000',borderWidth:8,borderOpacity:.3,fillColor:'#00ff00',fillOpacity:.4});
+ expect(style).toMatchObject({color:'#ff0000',widthPx:8,borderOpacity:.3,fillColor:'#00ff00',fillOpacity:.4});expect(style.opacity).toBeUndefined();expect(style.text).toBeUndefined();
+ const history=mocks.history.mock.calls[0]![0];expect(history.undo.changes[0].operation.stroke.text.format.borderColor).toBe('#0000ff');expect(history.undo.selectedGroups[0].edits[0].style).toBeUndefined();
+});
+it('keeps the rotated text origin when imported text height reflows',async()=>{
+ const selected=hosts()[1]!,mark=selected.data!.imported!.annotations[0]!;Object.assign(mark,{subtype:'FreeText',contents:'Text',sourceText:{value:'Text',fontSizePx:16},left:300,top:300,width:120,height:40,rotation:90});
+ selected.data!.width=1000;selected.data!.height=1000;selected.data!.imported!.width=1000;selected.data!.imported!.height=1000;
+ expect(await runSelectedMarkCommand([selected],{type:'text',patch:{value:'First\nSecond\nThird'}})).toEqual({ok:true});
+ const box=mocks.commit.mock.calls[0]![0].groups[0].edits[0].box,dh=box.heightPct*1000-40;
+ expect(box.leftPct*1000).toBeCloseTo(300-dh/2);expect(box.topPct*1000).toBeCloseTo(300-dh/2);
+ expect(mocks.history.mock.calls[0]![0].undo.selectedGroups[0].edits[0].box).toMatchObject({leftPct:.3,topPct:.3,heightPct:.04});
+});
+
+import {copySelectedMarks,pasteSelectedMarks} from './selected-mark-clipboard';
+import {usePageMarkDestination} from './page-mark-stack';
+it('keeps intrinsic rotation out of duplicate, cross-page paste, and Undo/Redo payloads',async()=>{
+ const host=hosts()[1]!,mark=host.data!.imported!.annotations[0]!;Object.assign(mark,{subtype:'FreeText',rotation:120,sourceTextFrame:{rotation:90,width:20,height:20,paintBounds:{left:0,top:0,width:1,height:1}}});
+ expect(await runSelectedMarkCommand([host],{type:'duplicate'})).toEqual({ok:true});let edit=mocks.commit.mock.calls.at(-1)![0].groups[0].edits[0];expect(edit.rotationDeg).toBe(30);expect(edit.copyOrigin.annotation).not.toHaveProperty('sourceTextFrame');
+ const history=mocks.history.mock.calls.at(-1)![0];expect(history.undo.selectedGroups[0].edits[0].rotationDeg).toBe(30);expect(history.redo.selectedGroups[0].edits[0].rotationDeg).toBe(30);
+ const replay=renderHook(()=>useAnnotationHistoryActions({walkthroughId:wid,setAnnotationPatch:vi.fn(),markAnnotationDeleted:vi.fn(),restoreAnnotationDeleted:vi.fn()}));const undone=await act(()=>replay.result.current('undo',history));expect(undone.ok).toBe(true);expect(mocks.commit.mock.calls.at(-1)![0].groups[0].edits[0].rotationDeg).toBe(30);if(!undone.ok||!undone.command)throw new Error('Undo failed');await act(()=>replay.result.current('redo',undone.command!));expect(mocks.commit.mock.calls.at(-1)![0].groups[0].edits[0].rotationDeg).toBe(30);
+ const scope={...host.data!.imported!.scope,pageIndex:1};renderHook(()=>usePageMarkDestination(wid,'floor:1',{width:200,height:160,scope}));copySelectedMarks([host]);
+ vi.stubGlobal('CSS',{escape:(value:string)=>value});expect(await pasteSelectedMarks({walkthroughId:wid,pageKey:'floor:1',inPlace:true})).toEqual({ok:true});vi.unstubAllGlobals();edit=mocks.commit.mock.calls.at(-1)![0].groups[0].edits[0];expect(edit.rotationDeg).toBe(30);expect(edit.copyOrigin.sourcePageIndex).toBe(0);expect(edit.box.widthPct*200).toBeCloseTo(20);
+});

@@ -11,15 +11,21 @@ function normalizedColor(value:string){
 export function selectedMarksUsePaintSwatch(hosts:SelectedMarkHost[]){
  return hosts.some(host=>(host.data?.native??[]).some(a=>Boolean(a.stroke.text||a.stroke.shape&&["rect","ellipse","polygon"].includes(a.stroke.shape.kind)))||(host.data?.imported?.annotations??[]).some(a=>["square","circle","polygon","freetext"].includes(a.subtype.toLowerCase())));
 }
-export function selectedMarkStyle(hosts:SelectedMarkHost[]):WalkthroughStrokeSelectionStyle|null{
+export function selectedMarkStyle(hosts:SelectedMarkHost[],paintRole?:"box"):WalkthroughStrokeSelectionStyle|null{
  const styles:WalkthroughStrokeSelectionStyle[]=hosts.flatMap(host=>[
   ...(host.data?.native??[]).map(annotation=>{const s=annotation.stroke;return {kind:annotation.kind,tool:s.textMarkup?"text-markup":s.text?.kind??(s.shape?`shape-${s.shape.kind}`:annotation.kind),color:normalizedColor(s.color),widthPx:s.text?.fontSizePx??s.widthPx,opacity:s.opacity,lineStyle:s.lineStyle??"solid",shapeStyle:s.shape,textFormat:s.text?.format} as WalkthroughStrokeSelectionStyle;}),
   ...(host.data?.imported?.annotations??[]).map(annotation=>{
    const subtype=annotation.subtype.toLowerCase(),shape=({square:"rect",circle:"ellipse",polygon:"polygon",line:"line",polyline:"polyline"} as const)[subtype as "square"],s=annotation.style??{};
-   if(subtype==='freetext'){const text=importedTextModel(annotation);return {kind:'pen',tool:'text',color:normalizedColor(text.color!),widthPx:text.fontSizePx!,opacity:s.opacity??annotation.sourceOpacity??1,lineStyle:s.lineStyle??'solid',textFormat:importedTextFormat(annotation),shapeStyle:{cloudIntensity:s.cloudIntensity??2,fillColor:s.fillColor??annotation.metadata.fillColor??'none',fillOpacity:s.fillOpacity??1}} as WalkthroughStrokeSelectionStyle;}
+   if(subtype==='freetext'){const text=importedTextModel(annotation);return {kind:'pen',tool:'text',color:normalizedColor(text.color!),widthPx:text.fontSizePx!,opacity:s.opacity??annotation.sourceOpacity??1,lineStyle:s.lineStyle??annotation.sourceTextStyle?.lineStyle??'solid',textFormat:importedTextFormat(annotation),shapeStyle:{cloudIntensity:s.cloudIntensity??2,fillColor:s.fillColor??annotation.metadata.fillColor??'none',fillOpacity:s.fillOpacity??1}} as WalkthroughStrokeSelectionStyle;}
    return {kind:"pen",tool:shape?`shape-${shape}`:subtype==="freetext"?"text":"pen",color:normalizedColor(s.color??annotation.metadata.color??"#111827"),widthPx:s.widthPx??(annotation.metadata.borderWidth??2)*4/3,opacity:s.opacity??annotation.sourceOpacity??1,lineStyle:s.lineStyle??"solid",...(shape?{shapeStyle:{cloudIntensity:s.cloudIntensity??2,fillColor:s.fillColor??annotation.metadata.fillColor??"none",fillOpacity:s.fillOpacity??1}}:{})} as WalkthroughStrokeSelectionStyle;
   }),
  ]);
+ if(paintRole==='box')for(let i=0;i<styles.length;i++){
+  const style=styles[i]!;if(style.tool!=='text'&&style.tool!=='callout')continue;
+  const format=style.textFormat??{};
+  styles[i]={...style,color:normalizedColor(format.borderColor??style.color),widthPx:format.borderWidth??2,opacity:format.borderOpacity??style.opacity,
+   shapeStyle:{cloudIntensity:format.cloudIntensity??2,fillColor:format.fillColor==='transparent'?'none':format.fillColor??'none',fillOpacity:format.fillOpacity??1}};
+ }
  const first=styles.find(style=>style.tool!=="text-markup")??styles[0];if(!first)return null;
  const differs=(value:(style:WalkthroughStrokeSelectionStyle)=>unknown)=>styles.some(style=>value(style)!==value(first));
  const group=(style:WalkthroughStrokeSelectionStyle)=>style.tool==="text-markup"?"selection":style.tool?.startsWith("shape-")||style.tool?.startsWith("measure-")?"shapes":style.tool==="text"||style.tool==="callout"?"text":"draw";

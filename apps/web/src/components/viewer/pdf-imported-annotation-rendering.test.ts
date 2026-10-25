@@ -269,3 +269,13 @@ describe("imported PDF annotation appearance planning", () => {
     expect(result.passCount).toBe(2);
   });
 });
+
+import {importedAppearanceSelectionFrame} from './pdf-imported-annotation-rendering';
+it.each([0,90])('frames expanded paint about the logical center once at %s degrees',rotation=>{
+ const logical={left:100,top:100,width:120,height:40,rotation};
+ const frame=importedAppearanceSelectionFrame(logical,{left:-.1,top:-.25,width:1.3,height:1.5});
+ expect(frame.left+frame.width/2).toBeCloseTo(160);
+ expect(frame.top+frame.height/2).toBeCloseTo(120);
+ expect(frame.width).toBeCloseTo(168);expect(frame.height).toBe(60);expect(frame.rotation).toBe(rotation);
+ expect(logical).toEqual({left:100,top:100,width:120,height:40,rotation});
+});

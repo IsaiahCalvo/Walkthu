@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
-import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRawStream, PDFString, decodePDFRawStream } from 'pdf-lib';
+import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFString, decodePDFRawStream } from 'pdf-lib';
+import {appearanceBounds} from './imported-appearance-frame';
 import { bakeAnnotationsIntoPdf } from './bake-annotations';
 import type { ConfirmedImportedPdfAnnotationEdit } from './imported-edit-snapshot';
 afterEach(() => vi.unstubAllGlobals());
@@ -19,11 +20,12 @@ it('preloads the original Unicode Contents for a format-only imported edit and r
   const reopened = await PDFDocument.load(bytes as Uint8Array), annotation = reopened.context.lookup(ref) as PDFDict;
   expect((annotation.lookup(PDFName.of('Contents')) as PDFHexString).decodeText()).toBe(originalText);
   const normal = (annotation.lookup(PDFName.of('AP')) as PDFDict).lookup(PDFName.of('N')) as PDFRawStream;
-  const resources = normal.dict.lookup(PDFName.of('Resources')) as PDFDict;
+  const child = ((normal.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('XObject')) as PDFDict).lookup(PDFName.of('Content')) as PDFRawStream;
+  const resources = child.dict.lookup(PDFName.of('Resources')) as PDFDict;
   expect((resources.lookup(PDFName.of('Font')) as PDFDict).keys().length).toBeGreaterThan(1);
-  const bounds = (normal.dict.lookup(PDFName.of('BBox')) as PDFArray).asArray().map(n => (n as PDFNumber).asNumber());
-  expect(bounds[2]! - bounds[0]!).toBeCloseTo(80);
-  expect(bounds[3]! - bounds[1]!).toBeCloseTo(180);
-  const content = Buffer.from(decodePDFRawStream(normal).decode()).toString();
+  const bounds=appearanceBounds(normal);
+  expect(bounds.right-bounds.left).toBeGreaterThanOrEqual(80);
+  expect(bounds.top-bounds.bottom).toBeGreaterThanOrEqual(180);
+  const content = Buffer.from(decodePDFRawStream(child).decode()).toString();
   expect(content).toContain('15 Tf'); expect(content).not.toMatch(/NaN|Infinity/);
 });

@@ -8,7 +8,7 @@ export function importedTextModel(annotation:PdfImportedAnnotation):ImportedPdfT
 }
 export function importedTextFormat(annotation:PdfImportedAnnotation):AnnotationTextFormat{
  const {value:_,color:__,fontSizePx:___,...text}=importedTextModel(annotation);void _;void __;void ___;
- const style=annotation.style;
+ const style={...annotation.sourceTextStyle,...annotation.style};
  return {...text,cloudIntensity:style?.cloudIntensity??2,borderColor:style?.color??annotation.metadata.color??'#000000',borderWidth:style?.widthPx??(annotation.metadata.borderWidth??2)*4/3,borderOpacity:style?.borderOpacity??style?.opacity??annotation.sourceOpacity??1,fillColor:(style?.fillColor??annotation.metadata.fillColor??'none')==='none'?'transparent':style?.fillColor??annotation.metadata.fillColor,fillOpacity:style?.fillOpacity??1};
 }
 /** Translate the source Text controls without conflating font size and border width. */

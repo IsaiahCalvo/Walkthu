@@ -158,6 +158,9 @@ export function PdfImportedAnnotationItem({
   const suppressSelectionClickRef=useRef(false);
   const support = importedAnnotationEditSupport(annotation.subtype);
   const annotationBox = scaledImportedAnnotationBox(annotation, userScale);
+  const paintBounds=appearance?.paintBounds??annotation.sourceTextFrame?.paintBounds;
+  const originalFrame=!appearance?.editKey?annotation.sourceTextFrame:undefined;
+  const sourceBox=annotation.sourceBox;
   const inkStrokeWidth = Math.max(annotation.style?.widthPx??annotation.metadata.borderWidth ?? 2, 1);
   const overrides=importedPdfPaintOverrides(annotation.style,annotation.sourceOpacity??(annotation.copyOrigin?null:1));
   const styled=[overrides.fillColor,overrides.fillOpacity,overrides.color,overrides.widthPx,overrides.opacity,overrides.lineStyle].some(value=>value!==undefined);
@@ -237,9 +240,11 @@ export function PdfImportedAnnotationItem({
           data-pdf-imported-text-edit={appearance.editKey}
           style={{
             position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
+            left: `${(paintBounds?.left??0)*100}%`,
+            top: `${(paintBounds?.top??0)*100}%`,
+            width: `${(paintBounds?.width??1)*100}%`,
+            height: `${(paintBounds?.height??1)*100}%`,
+            ...(originalFrame&&sourceBox?{left:(annotation.width-sourceBox.width)*userScale/2,top:(annotation.height-sourceBox.height)*userScale/2,width:sourceBox.width*userScale,height:sourceBox.height*userScale,transform:`scale(${annotation.width/originalFrame.width},${annotation.height/originalFrame.height}) rotate(${-originalFrame.rotation}deg)`,transformOrigin:'50% 50%'}:{}),
             pointerEvents: "none",
           }}
         />
@@ -333,9 +338,10 @@ export function PdfImportedAnnotationItem({
           title={annotation.label}
           style={{
             position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
+            left: `${(paintBounds?.left??0)*100}%`,
+            top: `${(paintBounds?.top??0)*100}%`,
+            width: `${(paintBounds?.width??1)*100}%`,
+            height: `${(paintBounds?.height??1)*100}%`,
             padding: 0,
             border: "0",
             background: "transparent",

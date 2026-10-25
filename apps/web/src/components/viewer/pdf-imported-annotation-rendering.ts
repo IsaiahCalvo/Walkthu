@@ -78,6 +78,7 @@ export type PdfAnnotationAppearancePage = {
 };
 
 export type PdfImportedAnnotationAppearance = {
+  paintBounds?:{left:number;top:number;width:number;height:number};
   editKey?:string;
   previewError?:boolean;
   canvas: HTMLCanvasElement;
@@ -459,4 +460,12 @@ export async function renderImportedPdfAnnotationAppearances({
     rasterScale,
     unsupportedIds: Array.from(new Set(unsupportedIds)),
   };
+}
+
+/** Enclose paint while keeping the shared rotation pivot at the logical center. */
+export function importedAppearanceSelectionFrame<T extends {left:number;top:number;width:number;height:number;rotation:number}>(annotation:T,paint?:{left:number;top:number;width:number;height:number}):T {
+ if(!paint)return annotation;
+ const width=annotation.width*2*Math.max(.5-paint.left,paint.left+paint.width-.5);
+ const height=annotation.height*2*Math.max(.5-paint.top,paint.top+paint.height-.5);
+ return {...annotation,width,height,left:annotation.left+(annotation.width-width)/2,top:annotation.top+(annotation.height-height)/2};
 }

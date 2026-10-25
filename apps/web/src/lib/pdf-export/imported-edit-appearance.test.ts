@@ -83,7 +83,7 @@ it('writes a uniform intentional FreeText edit using the copied source text layo
  const doc=await PDFDocument.create(),page=doc.addPage([300,300]);const ap=doc.context.register(doc.context.flateStream('BT /Original 16 Tf (old) Tj ET',{Type:'XObject',Subtype:'Form',BBox:[0,0,160,80],Resources:{Font:{Original:{Type:'Font',Subtype:'Type1',BaseFont:'Courier'}}}}));
  const ref=doc.context.register(doc.context.obj({Type:'Annot',Subtype:'FreeText',Rect:[20,20,180,100],DA:PDFString.of('/Original 16 Tf 0 0 1 rg'),Contents:PDFString.of('old'),C:[1,0,0],IC:[1,1,.8],AP:{N:ap}}));page.node.set(PDFName.of('Annots'),doc.context.obj([ref]));
  applyImportedPdfAnnotationEdits(doc,[{sourceId:`${ref.objectNumber}R`,box:{leftPct:.1,topPct:.1,widthPct:.6,heightPct:.3},rotationDeg:0,hidden:false,style:{text:{value:'New text\nSecond line',fontSizePx:24,fontFamily:'Times New Roman',bold:true,italic:true,underline:true,strike:true,textAlign:'right',verticalAlign:'bottom',color:'#123456'},widthPx:8,fillColor:'#abcdef'},revision:1,updatedAt:'2026-10-25T00:00:00Z',pageIndex:0} as ConfirmedImportedPdfAnnotationEdit]);
- const reopened=await PDFDocument.load(await doc.save()),annotation=reopened.context.lookup(ref) as PDFDict,normal=(annotation.lookup(PDFName.of('AP')) as PDFDict).lookup(PDFName.of('N')) as PDFRawStream,content=Buffer.from(decodePDFRawStream(normal).decode()).toString();
+ const reopened=await PDFDocument.load(await doc.save()),annotation=reopened.context.lookup(ref) as PDFDict,wrapper=(annotation.lookup(PDFName.of('AP')) as PDFDict).lookup(PDFName.of('N')) as PDFRawStream,normal=((wrapper.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('XObject')) as PDFDict).lookup(PDFName.of('Content')) as PDFRawStream,content=Buffer.from(decodePDFRawStream(normal).decode()).toString();
  expect((annotation.lookup(PDFName.of('Contents')) as PDFHexString).decodeText()).toBe('New text\nSecond line');expect(content).toContain('18 Tf');expect(content).toContain('6 w');expect(content).not.toContain('(old)');
  const fonts=(normal.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('Font')) as PDFDict;expect(fonts.keys().map(key=>(fonts.lookup(key) as PDFDict).lookup(PDFName.of('BaseFont'))?.toString())).toContain('/Times-BoldItalic');
 });
@@ -92,4 +92,23 @@ it.each(['FreeText','Square','Circle'])('changes %s cloud bumps with the copied 
  const doc=await PDFDocument.create();doc.addPage([200,200]);const source=doc.context.flateStream('0 0 80 40 re S BT /Original 16 Tf (original) Tj ET',{Type:'XObject',Subtype:'Form',BBox:[0,0,400,200],Resources:{Font:{Original:{Type:'Font',Subtype:'Type1',BaseFont:'Helvetica-Bold'}}}});
  const read=(bump:number)=>Buffer.from(decodePDFRawStream(importedEditAppearance(doc,source,{lineStyle:'cloud',...{cloudIntensity:bump}},subtype,0)).decode()).toString();
  expect(read(8)).not.toBe(read(2));if(subtype==='FreeText')expect(read(8)).toContain('/Original 16 Tf (original) Tj');
+});
+it('changes dash operators without altering strings, comments, or nested Form glyph bytes',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([200,200]);
+ const glyph='BT /F 16 Tf (literal [3] 0 d) Tj [(array [3] 0 d) % ] ET [3] 0 d\n 4 (tail)] TJ ET';
+ const child=doc.context.flateStream(`[3] 0 d 0 0 80 40 re S ${glyph}\n% literal [3] 0 d\n`,{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Resources:{}});
+ const source=doc.context.flateStream('/Child Do',{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Resources:{XObject:{Child:doc.context.register(child)}}});
+ const output=importedEditAppearance(doc,source,{lineStyle:'dashed',widthPx:8},'FreeText',0);
+ const edited=((output.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('XObject')) as PDFDict).lookup(PDFName.of('Child')) as PDFRawStream;
+ const content=Buffer.from(decodePDFRawStream(edited).decode()).toString();expect(content).toContain(glyph);expect(content).toContain('% literal [3] 0 d');expect(content).toContain('q 6 w [24 15] 0 d S Q');
+});
+it('paints missing default border state and adds an originally absent FreeText background',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([200,200]);const glyph='BT /F 16 Tf (text) Tj ET',source=doc.context.flateStream(`0 0 80 40 re S ${glyph}`,{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Resources:{Font:{F:{Type:'Font',Subtype:'Type1',BaseFont:'Helvetica'}}}});
+ const edited=importedEditAppearance(doc,source,{color:'#ff0000',widthPx:8,fillColor:'#00ff00'},'FreeText',0);
+ const content=Buffer.from(decodePDFRawStream(edited).decode()).toString();expect(content).toContain('1 0 0 RG');expect(content).toContain('6 w');expect(content).toContain('0 1 0 rg');expect(content).toMatch(/0 0 80 40 re f/);expect(content).toContain(glyph);expect((edited.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('Font'))?.toString()).toBe((source.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('Font'))?.toString());
+});
+it('keeps inherited glyph paint separate from background and border state',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([200,200]);const source=doc.context.flateStream('0.1 0.2 0.3 rg 0.4 0.5 0.6 RG 2 w [3] 0 d 0 0 80 40 re B BT /F 16 Tf (inherited ink) Tj ET',{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Resources:{}});
+ const edited=importedEditAppearance(doc,source,{color:'#ff0000',fillColor:'#00ff00',widthPx:8,lineStyle:'dashed'},'FreeText',0);
+ const body=Buffer.from(decodePDFRawStream(edited).decode()).toString();expect(body).toMatch(/^0\.1 0\.2 0\.3 rg 0\.4 0\.5 0\.6 RG 2 w \[3\] 0 d/);expect(body).toContain('q 1 0 0 RG 6 w [24 15] 0 d 0 1 0 rg /WalkthruFill gs B Q BT /F 16 Tf (inherited ink) Tj ET');
 });

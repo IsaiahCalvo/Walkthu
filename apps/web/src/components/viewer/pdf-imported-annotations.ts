@@ -2,6 +2,7 @@ export type RawPdfAnnotation = {
   id?: string;
   subtype?: string;
   rect?: number[];
+  textFrame?:{bbox:number[];matrix:number[];insets:number[]};
   titleObj?: { str?: string };
   contentsObj?: { str?: string };
   contents?: string;
@@ -16,6 +17,7 @@ export type RawPdfAnnotation = {
 };
 
 export type PdfViewportWithRect = {
+  rotation?:number;
   width?: number;
   height?: number;
   convertToViewportRectangle: (rect: number[]) => number[];
@@ -42,6 +44,8 @@ export type PdfImportedAnnotation = {
   copyOrigin?:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin;
   sourcePageIndex?:number;
   sourceOpacity?:number;
+  sourceTextStyle?:import('@/lib/imported-pdf-annotation-edit-contract').ImportedPdfAnnotationStyle;
+  sourceTextFrame?:{rotation:number;width:number;height:number;paintBounds:{left:number;top:number;width:number;height:number}};
   sourceText?:import("@/lib/imported-pdf-text-style").ImportedPdfTextStyle;
   sourceBox?: { left: number; top: number; width: number; height: number };
   editRevision?: number;
@@ -219,6 +223,8 @@ export function mapPdfAnnotation(
   const contents = annotationText(annotation);
   const inkPaths = mapInkPaths(annotation, viewport, left, top);
   const vertexPaths = mapVertexPath(annotation, viewport, left, top);
+  const sourceTextFrame=annotation.subtype==='FreeText'?recoverImportedTextFrame(annotation.textFrame,viewportScale,viewport.rotation??0):undefined;
+  const logical=sourceTextFrame?{left:left+(width-sourceTextFrame.width)/2,top:top+(height-sourceTextFrame.height)/2,width:sourceTextFrame.width,height:sourceTextFrame.height,rotation:sourceTextFrame.rotation,sourceTextFrame}:undefined;
   return {
     id: annotation.id ?? `${pageKey}:pdf-annotation:${index}`,
     subtype,
@@ -229,6 +235,7 @@ export function mapPdfAnnotation(
     width,
     height,
     rotation: 0,
+    ...logical,
     sourceBox: { left, top, width, height },
     editRevision: 0,
     inkPaths,
@@ -244,4 +251,14 @@ export function mapPdfAnnotation(
       modificationDate: annotation.modificationDate,
     },
   };
+}
+
+/** Survey FreeText RD/BBox/Matrix recovery; callers supply only versioned wrapper metadata. */
+export function recoverImportedTextFrame(frame:RawPdfAnnotation['textFrame'],scale:number,pageRotation=0):PdfImportedAnnotation['sourceTextFrame']{
+ if(!frame)return undefined;
+ const [a,b]=frame.matrix,boxWidth=(frame.bbox[2]!-frame.bbox[0]!)*scale,boxHeight=(frame.bbox[3]!-frame.bbox[1]!)*scale;
+ const width=boxWidth-(frame.insets[0]!+frame.insets[2]!)*scale,height=boxHeight-(frame.insets[1]!+frame.insets[3]!)*scale;
+ const rotation=((-Math.atan2(b!,a!)*180/Math.PI+pageRotation)%360+360)%360;
+ if(width<=0||height<=0||![width,height,rotation].every(Number.isFinite))return undefined;
+ return {rotation,width,height,paintBounds:{left:-frame.insets[0]!*scale/width,top:-frame.insets[3]!*scale/height,width:boxWidth/width,height:boxHeight/height}};
 }

@@ -27,6 +27,7 @@ export type SelectedMarkCommand = {type:"text";patch:SelectedTextPatch} | {
     };
 } | {
     type: "paint";
+    paintRole?: "box";
     patch: ImportedPdfAnnotationStyle;
 } | {
     type: "lock";
@@ -101,7 +102,13 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
                 }
                 else {
                     if(command.type==='text'&&stroke.text){const patch=command.patch;stroke={...stroke,...(patch.color===undefined?{}:{color:patch.color}),...(patch.opacity===undefined?{}:{opacity:patch.opacity}),...(patch.lineStyle===undefined?{}:{lineStyle:patch.lineStyle}),text:{...stroke.text,...(patch.fontSizePx===undefined?{}:{fontSizePx:patch.fontSizePx}),...(patch.value===undefined?{}:{value:patch.value}),...(patch.format?{format:{...stroke.text.format,...patch.format}}:{})}};}
-                    if (command.type === "paint") {
+                    if (command.type === "paint" && command.paintRole === 'box' && stroke.text) {
+                        const {color,widthPx,opacity,fillColor,fillOpacity,lineStyle,cloudIntensity}=command.patch;
+                        stroke={...stroke,...(lineStyle===undefined?{}:{lineStyle}),text:{...stroke.text,format:{...stroke.text.format,
+                          ...(color===undefined?{}:{borderColor:color}),...(widthPx===undefined?{}:{borderWidth:widthPx}),...(opacity===undefined?{}:{borderOpacity:opacity}),
+                          ...(fillColor===undefined?{}:{fillColor:fillColor==='none'?'transparent':fillColor}),...(fillOpacity===undefined?{}:{fillOpacity}),...(cloudIntensity===undefined?{}:{cloudIntensity})}}};
+                    }
+                    else if (command.type === "paint") {
                         const { cloudIntensity, fillColor, fillOpacity, text: importedText, borderOpacity, ...patch } = command.patch;void importedText;void borderOpacity;
                         stroke = { ...stroke, ...patch, ...(stroke.shape ? { shape: { ...stroke.shape, ...(cloudIntensity === undefined ? {} : {cloudIntensity}), ...(fillColor === undefined ? {} : { fillColor }), ...(fillOpacity === undefined ? {} : { fillOpacity }) } } : {}), ...(stroke.text && command.patch.widthPx ? { widthPx: stroke.widthPx, text: { ...stroke.text, fontSizePx: Math.max(6, command.patch.widthPx) } } : {}) };
                     }
@@ -135,10 +142,16 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
                       if(Array.from(importedTextModel(after).value??'').length>IMPORTED_TEXT_MAX_LENGTH)throw new Error(`Use at most ${IMPORTED_TEXT_MAX_LENGTH} characters.`);
                       const {importedTextReflowHeight}=await import('@/lib/pdf-export/imported-text-appearance');
                       after.height=Math.min(height-after.top,importedTextReflowHeight(importedTextModel(after),after.width,await metrics()));
+                      const delta=(after.height-annotation.height)/2,radians=annotation.rotation*Math.PI/180;
+                      after.left-=Math.sin(radians)*delta;after.top+=(Math.cos(radians)-1)*delta;
+                      // The existing proposal clamp still fits edits at page edges.
                     }
                 }
-                if (command.type === "paint")
-                    after.style = { ...(annotation.metadata.fillColor ? { fillColor: annotation.metadata.fillColor } : {}), ...after.style, ...command.patch };
+                if (command.type === "paint") {
+                    const {opacity,...paint}=command.patch;
+                    const patch=command.paintRole==='box'&&annotation.subtype.toLowerCase()==='freetext'?{...paint,...(opacity===undefined?{}:{borderOpacity:opacity})}:command.patch;
+                    after.style = { ...(annotation.metadata.fillColor ? { fillColor: annotation.metadata.fillColor } : {}), ...after.style, ...patch };
+                }
                 if (command.type === "lock")
                     after.style = { ...after.style, locked: command.locked };
                 if (command.type === "arrange")
