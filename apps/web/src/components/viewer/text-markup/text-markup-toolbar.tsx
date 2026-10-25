@@ -1,6 +1,7 @@
 'use client';
 import {useState,useRef} from 'react';
 import './text-markup-toolbar.css';
+import '../survey/survey-dropdown-controls.css';
 import TextSelectionActionBar from '../survey/components/TextSelectionActionBar';
 import TextSelectionQuickMenu from '../survey/components/TextSelectionQuickMenu';
 import CompactColorPicker from '../survey/components/CompactColorPicker';
@@ -45,7 +46,7 @@ export function TextMarkupToolbar({walkthroughId,activeTool,readOnly=false}:{wal
   void textMarkupStore.run(walkthroughId,{kind:'link',...(url?{url}:{}),...(destination?.assetId?{pageTarget:{floorId:destination.floorId,assetId:destination.assetId,pageIndex:destination.pageIndex}}:{})});setLinkOpen(false);
  };
  const open=()=>{if(link?.url){const url=safeTextMarkupUrl(link.url);if(url)window.open(url,'_blank','noopener,noreferrer');}else if(target?.assetId){void navigation.open({floorId:target.floorId,assetId:target.assetId,pageIndex:target.pageIndex}).then(ok=>{if(!ok)setError('That page is unavailable.');});}else setError('That page has been removed from this PDF.');};
- return <div ref={hostRef} data-text-markup-host="" aria-busy={state.busy} className="text-markup-host">
+ return <div ref={hostRef} data-text-markup-host="" aria-busy={state.busy} className="text-markup-host survey-controls">
   {!readOnly&&<div className="flex h-6 items-center justify-center gap-2" onPointerDown={event=>{if(!(event.target instanceof HTMLInputElement))event.preventDefault();}}>
    <QuickColourDots value={paint.color} onPick={color=>changePaint(paintKind,color,paint.opacity)} onOpenPicker={()=>setFocused(paintKind)}/>
    <AnnotationDropdown preserveFocus open={blendOpen} onOpenChange={setBlendOpen} label="Blend" value={overlap} options={[{value:'layered',label:'See-through'},{value:'uniform',label:'Solid'}]} onSelect={next=>{const overlapMode=next==='uniform'?'uniform':'layered';textMarkupStore.set(walkthroughId,{overlapMode});if(types.includes(paintKind))void textMarkupStore.run(walkthroughId,{kind:paintKind,overlapMode});}} dataMarker="data-blend-menu" preview={<BlendSample solid={overlap==='uniform'}/>} renderOption={option=><><span className="annotation-dropdown__sample"><BlendSample solid={option.value==='uniform'} size={16}/></span><span>{option.label}</span></>} width="var(--chrome-field-w-blend)" contentWidth="var(--chrome-field-w-blend)"/>

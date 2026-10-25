@@ -80,7 +80,7 @@
  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
  --chrome-gap: 6px;
  --chrome-field-h: 20px; --chrome-field-radius: 10px;
- --chrome-field-w: 72px; --chrome-field-w-style: 92px; --chrome-field-w-fontsize: 62px;
+ --chrome-field-w: 72px; --chrome-field-w-style: 92px; --chrome-field-w-fontsize: 62px; --chrome-field-w-blend: 118px;
  --chrome-field-pad-x: 6px; --chrome-field-pad-l: 8px; --chrome-field-trigger-w: 20px;
  --chrome-menu-pad: 5px; --chrome-menu-row-h: 26px; --chrome-menu-sample-w: 24px; --chrome-menu-w: 126px;
  --hover: var(--surface-hover); --pressed: var(--surface-hover-strong);
