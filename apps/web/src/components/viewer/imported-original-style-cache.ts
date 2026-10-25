@@ -13,3 +13,15 @@ export function originalImportedStyles(document:SurveyPdfCacheDocument):Promise<
   return styles;
  })();cache.set(document,pending);return pending;
 }
+
+
+/** Resolve the immutable source default even when a pasted page has no original. */
+export async function withImportedCopyDefaults(annotations:import('./pdf-imported-annotations').PdfImportedAnnotation[],documentForOrigin:(origin:import('@/lib/imported-annotation-copy-origin').ImportedAnnotationCopyOrigin)=>Promise<SurveyPdfCacheDocument>){
+ const documents=new Map<string,Promise<ReadonlyMap<string,ImportedPdfAnnotationStyle>>>();
+ return Promise.all(annotations.map(async annotation=>{
+  const origin=annotation.copyOrigin;if(!origin||annotation.sourceOpacity!==undefined)return annotation;
+  let styles=documents.get(origin.assetId);if(!styles){styles=documentForOrigin(origin).then(originalImportedStyles);documents.set(origin.assetId,styles);}
+  const original=(await styles).get(`${origin.sourcePageIndex}:${origin.annotation.id}`);
+  return original?{...annotation,sourceOpacity:original.opacity,metadata:{...annotation.metadata,...(annotation.metadata.fillColor===undefined?{fillColor:original.fillColor}:{})}}:annotation;
+ }));
+}

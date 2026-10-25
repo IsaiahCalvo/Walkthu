@@ -1,3 +1,4 @@
+import {importedPdfPaintOverrides} from "@/lib/imported-pdf-paint-overrides";
 import {ShapeStrokeView} from "./stroke-layer/shape-render";
 import {importedMarkPaintStroke} from "./selection/imported-mark-paint";
 import {useRef} from "react";
@@ -156,7 +157,8 @@ export function PdfImportedAnnotationItem({
   const support = importedAnnotationEditSupport(annotation.subtype);
   const annotationBox = scaledImportedAnnotationBox(annotation, userScale);
   const inkStrokeWidth = Math.max(annotation.style?.widthPx??annotation.metadata.borderWidth ?? 2, 1);
-  const styled=annotation.style&&[annotation.style.fillColor,annotation.style.fillOpacity,annotation.style.color,annotation.style.widthPx,annotation.style.opacity,annotation.style.lineStyle].some(value=>value!==undefined);
+  const overrides=importedPdfPaintOverrides(annotation.style,annotation.sourceOpacity??(annotation.copyOrigin?null:1));
+  const styled=[overrides.fillColor,overrides.fillOpacity,overrides.color,overrides.widthPx,overrides.opacity,overrides.lineStyle].some(value=>value!==undefined);
   const painted=styled?importedMarkPaintStroke(annotation):null;
   const coordinateWidth =
     annotation.sourceBox && annotation.sourceBox.width > 0

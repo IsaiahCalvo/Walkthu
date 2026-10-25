@@ -1,9 +1,11 @@
+import {importedPdfPaintOverrides} from "../imported-pdf-paint-overrides";
 import {PDFArray,PDFDict,PDFName,PDFNumber,PDFRawStream,decodePDFRawStream,type PDFDocument} from "pdf-lib";
 import type {ImportedPdfAnnotationStyle} from "../imported-pdf-annotation-edit-contract";
 import {buildCloudRenderPaths,ellipseCloudPoints} from "@/components/viewer/survey/utils/pdfAnnotationAppearance";
 
 function rgb(hex:string){const raw=hex.slice(1),value=raw.length<=4?raw.slice(0,3).split("").map(c=>c+c).join(""):raw.slice(0,6);return [0,2,4].map(i=>parseInt(value.slice(i,i+2),16)/255).join(" ");}
 export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style:ImportedPdfAnnotationStyle,subtype:string,rotation:number,originalStyle:ImportedPdfAnnotationStyle={}):PDFRawStream{
+ style=importedPdfPaintOverrides(style,originalStyle.opacity??1);
  const shapePaint=["Square","Circle"].includes(subtype)&&[style.color,style.fillColor,style.fillOpacity,style.widthPx,style.opacity,style.lineStyle].some(value=>value!==undefined);
  // The screen paints semantic Square/Circle paths after a style edit. Build
  // those paths here too; source XObjects may set their own device colors.
@@ -40,7 +42,7 @@ export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style
   const w=lineWidth??Number((content.match(/([-+\d.]+)\s+w\b/)??[])[1]??2),stroke=style.color?rgb(style.color):(content.match(/((?:[-+\d.]+\s+){3})RG\b/)??[])[1]??"0 0 0";
   const path=subtype==="Square"?`0 0 ${width} ${height} re`:`${width} ${height/2} m ${width} ${height*.776142} ${width*.776142} ${height} ${width/2} ${height} c ${width*.223858} ${height} 0 ${height*.776142} 0 ${height/2} c 0 ${height*.223858} ${width*.223858} 0 ${width/2} 0 c ${width*.776142} 0 ${width} ${height*.223858} ${width} ${height/2} c h`;
   const dash=style.lineStyle==="dashed"?`[${w*4} ${w*2.5}] 0 d`:style.lineStyle==="dotted"?`[0 ${w*2.2}] 0 d`:"[] 0 d";
-  content=`${style.fillColor!=="none"?`q /WalkthruFill gs ${rgb(style.fillColor)} rg ${path} f Q\n`:""}${stroke} RG ${w} w ${dash} ${path} S`;
+  content=`q 1 0 0 1 ${x1} ${y1} cm ${style.fillColor!=="none"?`q /WalkthruFill gs ${rgb(style.fillColor)} rg ${path} f Q\n`:""}${stroke} RG ${w} w ${dash} ${path} S Q`;
  }
  const resources=source.dict.lookup(PDFName.of("Resources"));
  const dictionary=source.dict.clone(doc.context);dictionary.delete(PDFName.of("Filter"));dictionary.delete(PDFName.of("DecodeParms"));dictionary.delete(PDFName.of("Length"));

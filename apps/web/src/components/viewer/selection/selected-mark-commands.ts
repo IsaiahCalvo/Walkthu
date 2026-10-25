@@ -127,7 +127,7 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
                 if (command.type === "arrange")
                     after.style = { ...after.style, order: command.order ?? ranks?.get(`imported:${annotation.id}`) };
                 if (command.type === "duplicate")
-                    after = { ...after, id: `copy:${crypto.randomUUID()}`, copySourceId: annotation.copyOrigin?.annotation.id ?? annotation.copySourceId ?? annotation.id, copyOrigin: copyOriginFor(annotation, scope), left: Math.min(width - after.width, after.left + (command.offset?.dx ?? 16)), top: Math.min(height - after.height, after.top + (command.offset?.dy ?? 16)), editRevision: 0, style: { ...after.style, opacity:after.style?.opacity??after.sourceOpacity??1, order: command.offset ? after.style?.order : copyRank(`imported:${annotation.id}`), locked: false } };
+                    after = { ...after, id: `copy:${crypto.randomUUID()}`, copySourceId: annotation.copyOrigin?.annotation.id ?? annotation.copySourceId ?? annotation.id, copyOrigin: copyOriginFor(annotation, scope), left: Math.min(width - after.width, after.left + (command.offset?.dx ?? 16)), top: Math.min(height - after.height, after.top + (command.offset?.dy ?? 16)), editRevision: 0, style: { ...after.style, ...(after.style?.opacity===undefined&&after.sourceOpacity!==undefined&&after.sourceOpacity!==1?{opacity:after.sourceOpacity}:{}), order: command.offset ? after.style?.order : copyRank(`imported:${annotation.id}`), locked: false } };
                 if (command.type === "transform") {
                     const t = hostTransform!;
                     if (t.kind === "move")

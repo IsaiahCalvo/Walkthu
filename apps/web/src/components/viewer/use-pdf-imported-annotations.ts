@@ -1,4 +1,4 @@
-import {originalImportedStyles} from "./imported-original-style-cache";
+import {originalImportedStyles,withImportedCopyDefaults} from "./imported-original-style-cache";
 import {
   useCallback,
   useEffect,
@@ -54,14 +54,16 @@ export function usePdfImportedAnnotations({
   debugLogs?: boolean;
 }) {
   const editScope = useImportedPdfAnnotationEditPageScope(pageKey);
-  const sourceDocuments=useRef(new Map<string,Promise<{getPage:(index:number)=>Promise<PdfAnnotationPage>;destroy:()=>Promise<void>}>>());
+  const sourceDocuments=useRef(new Map<string,Promise<import("./survey-pdf-page-adapter").SurveyPdfCacheDocument&{destroy:()=>Promise<void>}>>());
   useEffect(()=>()=>{for(const pending of sourceDocuments.current.values())void pending.then(doc=>doc.destroy()).catch(()=>{});sourceDocuments.current.clear();},[]);
-  const sourcePage=useCallback(async(origin:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin)=>{
-    if(cacheDocument&&origin.assetId===editScope?.assetId)return await cacheDocument.getPage(origin.sourcePageIndex+1) as PdfAnnotationPage;
+  const sourceDocument=useCallback(async(origin:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin)=>{
+    if(cacheDocument&&origin.assetId===editScope?.assetId)return cacheDocument;
     let pending=sourceDocuments.current.get(origin.assetId);
-    if(!pending){pending=import("react-pdf").then(({pdfjs})=>pdfjs.getDocument({url:`/api/floor-assets/${encodeURIComponent(origin.assetId)}/file`}).promise as unknown as Promise<{getPage:(index:number)=>Promise<PdfAnnotationPage>;destroy:()=>Promise<void>}>);sourceDocuments.current.set(origin.assetId,pending);}
-    return (await pending).getPage(origin.sourcePageIndex+1);
+    if(!pending){pending=import("react-pdf").then(({pdfjs})=>pdfjs.getDocument({url:`/api/floor-assets/${encodeURIComponent(origin.assetId)}/file`}).promise as unknown as Promise<import("./survey-pdf-page-adapter").SurveyPdfCacheDocument&{destroy:()=>Promise<void>}>);sourceDocuments.current.set(origin.assetId,pending);}
+    return await pending;
   },[cacheDocument,editScope?.assetId]);
+  const sourcePage=useCallback(async(origin:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin)=>(await sourceDocument(origin)).getPage(origin.sourcePageIndex+1) as Promise<PdfAnnotationPage>,[sourceDocument]);
+  const copyDefaults=useCallback((annotations:PdfImportedAnnotation[])=>withImportedCopyDefaults(annotations,sourceDocument),[sourceDocument]);
   const [annotations, setAnnotationState] = useState<PdfImportedAnnotation[]>([]);
   const annotationMutationVersionRef = useRef(0);
   const setAnnotations = useCallback<
@@ -177,6 +179,17 @@ export function usePdfImportedAnnotations({
     );
   }, [annotations, retainAnnotationAppearances]);
 
+  useEffect(()=>{
+    const missing=annotations.filter(annotation=>annotation.copyOrigin&&annotation.sourceOpacity===undefined);if(!missing.length)return;
+    let active=true;
+    void copyDefaults(missing).then(resolved=>{
+      if(!active)return;
+      const defaults=new Map(resolved.filter(annotation=>annotation.sourceOpacity!==undefined).map(annotation=>[annotation.id,annotation]));if(!defaults.size)return;
+      setAnnotationState(current=>{let changed=false;const next=current.map(annotation=>{const original=defaults.get(annotation.id),origin=annotation.copyOrigin;if(!original||annotation.sourceOpacity!==undefined||!origin||origin.assetId!==original.copyOrigin?.assetId||origin.sourcePageIndex!==original.copyOrigin.sourcePageIndex||origin.annotation.id!==original.copyOrigin.annotation.id)return annotation;changed=true;return {...annotation,sourceOpacity:original.sourceOpacity,metadata:{...original.metadata,...annotation.metadata}};});return changed?next:current;});
+    }).catch(()=>{});
+    return()=>{active=false;};
+  },[annotations,copyDefaults]);
+
   const loadAnnotations = useCallback(
     (page: PdfAnnotationPage): Promise<PdfImportedAnnotation[]> => {
       if (
@@ -234,7 +247,7 @@ export function usePdfImportedAnnotations({
       const promise = (async () => {
         try {
           const { mapped, pageSize, total } = await metadataPromise;
-          const hydrated =
+          const hydrated = await copyDefaults(
             editScope && pageSize
               ? applyImportedPdfAnnotationEdits(
                   mapped,
@@ -242,7 +255,7 @@ export function usePdfImportedAnnotations({
                   pageSize.width,
                   pageSize.height,
                 )
-              : mapped;
+              : mapped);
           if (
             annotationLoadRef.current?.id === loadId &&
             annotationMutationVersionRef.current === annotationMutationVersion
@@ -291,6 +304,7 @@ export function usePdfImportedAnnotations({
     [
       annotationCacheKey,
       cacheDocument,
+      copyDefaults,
       debugLogs,
       editScope,
       floorId,
