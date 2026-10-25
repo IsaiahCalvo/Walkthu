@@ -577,6 +577,7 @@ export function useViewerPageNavigation({
   },[handleJump,sheetEntries]);
 
   return {
+    pageViewChangingRef,
     activePageKey,
     capturePageView,
     beginPageViewChange,

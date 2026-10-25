@@ -46,6 +46,7 @@ type UseViewerZoomControlsArgs = {
   animateToTransform?: (next: ViewerTransform, mode?: "tween" | "chase") => void;
   zoomTargetRef?: MutableRefObject<ViewerTransform | null>;
   isActive?: boolean;
+  cameraHeldRef?:RefObject<boolean>;
   explicitFitPageRef?:MutableRefObject<string|null>;
   zoomMode?: ZoomMode;
 };
@@ -67,6 +68,7 @@ export function useViewerZoomControls({
   animateToTransform,
   zoomTargetRef,
   isActive = true,
+  cameraHeldRef,
   explicitFitPageRef,
   zoomMode = "custom",
 }: UseViewerZoomControlsArgs) {
@@ -74,7 +76,7 @@ export function useViewerZoomControls({
   const applyZoomButton = useCallback(
     (computeNext: (oldScale: number) => number) => {
       const viewport = viewportRef.current;
-      if (!viewport) return;
+      if (!viewport||cameraHeldRef?.current||!isActive) return;
       const cw = viewport.clientWidth;
       const ch = viewport.clientHeight;
       const room = viewerSideInsets(viewport);
@@ -134,6 +136,8 @@ export function useViewerZoomControls({
     },
     [
       applyLiveTransform,
+      cameraHeldRef,
+      isActive,
       debugLogs,
       layerNaturalRef,
       notifyViewerInteraction,
@@ -165,7 +169,7 @@ export function useViewerZoomControls({
 
   const fit = useCallback((mode: Exclude<ZoomMode, "custom">) => {
     const viewport = viewportRef.current;
-    if (!viewport) return;
+    if (!viewport||cameraHeldRef?.current||!isActive) return;
     const pages = measureViewerPages(viewport, transformRef.current);
     const page = pages.find(p => p.key === activePageKey) ?? pages[0];
     if (!page) return;
@@ -176,11 +180,11 @@ export function useViewerZoomControls({
     notifyViewerInteraction();
     (animateToTransform ?? applyLiveTransform)(next);
     setZoomMode(mode);
-  }, [viewportRef, transformRef, activePageKey, notifyViewerInteraction, animateToTransform, applyLiveTransform, setZoomMode,explicitFitPageRef]);
+  }, [viewportRef, transformRef, activePageKey, notifyViewerInteraction, animateToTransform, applyLiveTransform, setZoomMode,explicitFitPageRef,cameraHeldRef,isActive]);
   const refitAfterLayoutChange = useEffectEvent(() => {
-    if (zoomMode === "custom" || !isActive) { lastFit.current = null; return; }
+    if (zoomMode === "custom" || !isActive || cameraHeldRef?.current) { lastFit.current = null; return; }
     const viewport = viewportRef.current;
-    if (!viewport) return;
+    if (!viewport||cameraHeldRef?.current||!isActive) return;
     const pages = measureViewerPages(viewport, transformRef.current);
     const previous = lastFit.current;
     const page = pages.find(page => page.key === explicitFitPageRef?.current) ?? pages.find(page => page.key === previous?.key) ?? pages.find(page => page.key === activePageKey) ?? pages[0];
@@ -188,7 +192,8 @@ export function useViewerZoomControls({
     const width = viewport.clientWidth, height = viewport.clientHeight;
     const room={...viewerSideInsets(viewport),top:viewerTopInset(viewport)};
     lastFit.current = { key: page.key, mode: zoomMode, width, height, ...room };
-    if (!previous || previous.mode !== zoomMode || (width === previous.width && height === previous.height && room.left === previous.left && room.right === previous.right && room.top === previous.top)) return;
+    if (!previous || previous.mode !== zoomMode || (width === previous.width && height === previous.height && room.left === previous.left && room.right === previous.right)) return;
+    // Strip changes only add scroll room; they must not move the picked mark.
     // Survey auto-refits measure the last fitted sheet and preserve the viewed
     // middle; only an explicit fit command lands that sheet on screen.
     const current = transformRef.current;

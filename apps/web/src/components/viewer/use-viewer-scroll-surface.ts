@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, type RefObject } from "react";
 import type { ViewerTransform } from "./viewer-transform";
-import { clampViewerTransform, viewerSideInsets } from "./viewer-side-room";
+import {viewerTopRoom} from "./viewer-top-room";
+import { clampViewerTransform, viewerSideInsets, viewerTopInset } from "./viewer-side-room";
 
 export type ViewerTransformStore = {
   subscribe: (listener: () => void) => () => void;
@@ -22,13 +23,14 @@ type Options = {
 export function createViewerScrollSurface(options: Omit<Options, "transformStore">) {
   const events = new EventTarget();
   const { viewportRef, layerNaturalRef, transformRef } = options;
+  const topRoom=()=>{const viewport=viewportRef.current;return viewport?viewerTopRoom(viewport,viewerTopInset(viewport),layerNaturalRef.current.h*transformRef.current.scale,transformRef.current.ty):{padTop:0,scrollHeight:0};};
   const setScroll = (axis: "tx" | "ty", offset: number) => {
     if (!Number.isFinite(offset)) return;
     const viewport = viewportRef.current;
     if (!viewport) return;
     options.notifyViewerInteraction();
     options.applyLiveTransform(clampViewerTransform(
-      { ...transformRef.current, [axis]: axis === "tx" ? viewerSideInsets(viewport).left - offset : -offset },
+      { ...transformRef.current, [axis]: axis === "tx" ? viewerSideInsets(viewport).left - offset : topRoom().padTop-offset },
       viewport, layerNaturalRef.current,
     ));
   };
@@ -40,10 +42,10 @@ export function createViewerScrollSurface(options: Omit<Options, "transformStore
       const room = viewport ? viewerSideInsets(viewport) : { left: 0, right: 0 };
       return Math.max(this.clientWidth, layerNaturalRef.current.w * transformRef.current.scale + room.left + room.right);
     },
-    get scrollHeight() { return Math.max(this.clientHeight, layerNaturalRef.current.h * transformRef.current.scale); },
+    get scrollHeight() { return Math.max(this.clientHeight, topRoom().scrollHeight); },
     get scrollLeft() { return Math.max(0, (viewportRef.current ? viewerSideInsets(viewportRef.current).left : 0) - transformRef.current.tx); },
     set scrollLeft(offset: number) { setScroll("tx", offset); },
-    get scrollTop() { return Math.max(0, -transformRef.current.ty); },
+    get scrollTop() { return Math.max(0, topRoom().padTop-transformRef.current.ty); },
     set scrollTop(offset: number) { setScroll("ty", offset); },
     addEventListener(type: string, listener: EventListener, settings?: AddEventListenerOptions) {
       (type === "scroll" ? events : viewportRef.current)?.addEventListener(type, listener, settings);

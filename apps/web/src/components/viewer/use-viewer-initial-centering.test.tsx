@@ -7,7 +7,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-it("keeps the page under the pointer when selection opens a formatting row", async () => {
+it.each([{held:false,active:true},{held:true,active:true},{held:false,active:false}])("keeps the camera owner when a row opens: %j", async ({held,active}) => {
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -26,6 +26,8 @@ it("keeps the page under the pointer when selection opens a formatting row", asy
       size = useRef({ w: 800, h: 600 }),
       layerSize = useRef({ w: 1000, h: 2000 });
     useViewerInitialCentering({
+      isActive:active,
+      cameraHeldRef:{current:held},
       viewportRef,
       zoomLayerRef,
       userMovedRef: moved,
@@ -56,6 +58,7 @@ it("keeps the page under the pointer when selection opens a formatting row", asy
       document.createElement("div"),
     );
   });
+  if(held||!active){expect(apply).not.toHaveBeenCalled();expect(setTransform).not.toHaveBeenCalled();return;}
   expect(apply).toHaveBeenLastCalledWith({ tx: 20, ty: 58, scale: 2 });
   expect(setTransform).toHaveBeenLastCalledWith({ tx: 20, ty: 58, scale: 2 });
 });

@@ -8,6 +8,7 @@ import {
   type SetStateAction,
 } from "react";
 import { clampTransform, type ViewerTransform } from "./viewer-transform";
+import {initializeViewerTopRoom} from "./viewer-top-room";
 import {viewerSideInsets,viewerTopInset} from "./viewer-side-room";
 import { fitPageTransform, measureViewerPages } from "./viewer-fit";
 
@@ -18,6 +19,8 @@ type ViewerSize = {
 
 type UseViewerInitialCenteringArgs = {
   viewportRef: RefObject<HTMLDivElement | null>;
+  isActive?:boolean;
+  cameraHeldRef?:RefObject<boolean>;
   zoomLayerRef: RefObject<HTMLDivElement | null>;
   userMovedRef: MutableRefObject<boolean>;
   layerNaturalRef: MutableRefObject<ViewerSize>;
@@ -30,6 +33,8 @@ type UseViewerInitialCenteringArgs = {
 const VIEWER_TOP_INSET = 24;
 
 export function useViewerInitialCentering({
+  isActive=true,
+  cameraHeldRef,
   viewportRef,
   zoomLayerRef,
   userMovedRef,
@@ -57,7 +62,11 @@ export function useViewerInitialCentering({
     let previousTop = viewport.getBoundingClientRect().top;
     let measured = false;
     const recenter = () => {
+      if(!isActive||cameraHeldRef?.current)return;
       const { layerW, layerH, viewportW, viewportH } = measure();
+      if(layerW>0&&layerH>0&&viewportW>0&&viewportH>0){
+        initializeViewerTopRoom(viewport,viewerTopInset(viewport),layerH*transformRef.current.scale,transformRef.current.ty);
+      }
       const top = viewport.getBoundingClientRect().top;
       const topDelta = top - previousTop;
       previousTop = top;
@@ -109,6 +118,8 @@ export function useViewerInitialCentering({
       chromeObserver.disconnect();
     };
   }, [
+    isActive,
+    cameraHeldRef,
     layerNaturalRef,
     applyLiveTransform,
     setTransform,

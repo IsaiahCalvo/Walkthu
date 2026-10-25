@@ -209,6 +209,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
   const isEmpty = floorCount === 0;
   const {
     activePageKey,
+    pageViewChangingRef,
     capturePageView,
     beginPageViewChange,
     restorePageView,
@@ -309,6 +310,8 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
   });
 
   useViewerInitialCentering({
+    isActive,
+    cameraHeldRef:pageViewChangingRef,
     applyLiveTransform,
     viewportRef,
     zoomLayerRef,
@@ -327,6 +330,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     onFitWidth,
     onFitHeight,
   } = useViewerZoomControls({
+    cameraHeldRef:pageViewChangingRef,
     zoomMode,
     explicitFitPageRef,
     isActive,

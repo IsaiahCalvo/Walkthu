@@ -25,7 +25,7 @@ function fixture(reduced = false, panel = false) {
   const transformRef = { current: { tx: panel ? 260 : 0, ty: 0, scale: 1 } as ViewerTransform };
   const applyLiveTransform = vi.fn((value: ViewerTransform) => { transformRef.current = value; });
   const hook = renderHook(() => useViewerPanSpring({ viewportRef: { current: viewport }, transformRef, layerNaturalRef: { current: { w: 1600, h: 1200 } }, applyLiveTransform }));
-  return { ...hook, layer, transformRef, applyLiveTransform, frame: (now: number) => frame(now) };
+  return { ...hook, viewport, layer, transformRef, applyLiveTransform, frame: (now: number) => frame(now) };
 }
 
 describe("Survey pointer edge spring in the viewer", () => {
@@ -62,4 +62,11 @@ describe("Survey pointer edge spring in the viewer", () => {
     act(() => { f.result.current.start(); expect(f.result.current.pan(100, 0)).toBe(false); });
     expect(f.applyLiveTransform).not.toHaveBeenCalled();
   });
+});
+
+it("pans and releases inside the format-row reserve using its scroll origin",()=>{
+ const f=fixture(),root=document.createElement('div'),main=document.createElement('div');root.dataset.testid='walkthrough-viewer';main.className='survey-toolbar-main';main.style.cssText='height:36px;border-bottom:1px solid';root.append(main,f.viewport);document.body.append(root);f.transformRef.current.ty=37;
+ act(()=>{f.result.current.start();f.result.current.pan(0,0);});expect(f.transformRef.current.ty).toBe(37);
+ act(()=>f.result.current.pan(0,-20));expect(f.transformRef.current.ty).toBe(17);
+ act(()=>{expect(f.result.current.release(0,-1).vy).toBe(-1);});root.remove();
 });
