@@ -1,5 +1,6 @@
 import {fitPageTransform} from "./viewer-fit";
-import {viewerSideInsets,viewerTopInset} from "./viewer-side-room";
+import {VIEWER_PAGE_GAP} from "./viewer-zoom-units";
+import {viewerSideInsets,viewerTopInset,clampViewerTransform} from "./viewer-side-room";
 import type { PageOrderReference } from "@/lib/page-order";
 import {pageViewFromElement,pageViewPoint,pageViewSize} from "@/lib/page-view-transform";
 import {
@@ -327,7 +328,7 @@ export function useViewerPageNavigation({
   // The viewer has no native scroll; jumps query the mounted page wrapper or
   // asset canvas and reposition the zoom layer transform directly.
   const jumpToPage = useCallback(
-    async (floorId: string, pageIndex: number, fitToPage=false) => {
+    async (floorId: string, pageIndex: number, fitToPage=false, landBelowChrome=false) => {
       if (!zoomLayerRef.current || !viewportRef.current) return;
 
       const request = beginPageJump();
@@ -366,7 +367,7 @@ export function useViewerPageNavigation({
       {
         const prev=transformRef.current;
         const frame=target.closest<HTMLElement>("[data-page-frame]")??target;
-        const next = fitToPage?fitPageTransform("fit-page",{key:`${floorId}:${pageIndex}`,left:offset.left,top:offset.top,width:frame.offsetWidth,height:frame.offsetHeight},viewport.clientWidth,viewport.clientHeight,{...viewerSideInsets(viewport),top:viewerTopInset(viewport)}):transformForPageJump({
+        let next = fitToPage?fitPageTransform("fit-page",{key:`${floorId}:${pageIndex}`,left:offset.left,top:offset.top,width:frame.offsetWidth,height:frame.offsetHeight},viewport.clientWidth,viewport.clientHeight,{...viewerSideInsets(viewport),top:viewerTopInset(viewport)}):transformForPageJump({
           offset,
           targetWidth: target.closest<HTMLElement>("[data-page-frame]")?.offsetWidth??target.offsetWidth,
           viewportWidth: viewport.clientWidth,
@@ -375,6 +376,13 @@ export function useViewerPageNavigation({
           layerHeight: layerSize.h,
           currentScale: prev.scale,
         });
+        const inset=viewerTopInset(viewport);
+        if(landBelowChrome&&!fitToPage&&inset>0){
+          // Source goToPage keeps the zoom-scaled gap below live top strips.
+          // Only public page navigation lands here; saved views keep their camera.
+          const ty=inset+VIEWER_PAGE_GAP*prev.scale-offset.top*prev.scale;
+          next={...next,ty:clampViewerTransform({...next,ty},viewport,layerSize).ty};
+        }
         applyLiveTransform(next);
         setTransform(next);
         userMovedRef.current = true;
@@ -407,7 +415,7 @@ export function useViewerPageNavigation({
   const handleJump = useCallback(
     async (floorId: string, pageIndex: number, fitToPage = false) => {
       if (pageViewChangingRef.current) return false;
-      return jumpToPage(floorId, pageIndex, fitToPage);
+      return jumpToPage(floorId, pageIndex, fitToPage, true);
     }, [jumpToPage],
   );
 
@@ -415,7 +423,7 @@ export function useViewerPageNavigation({
     async (result: RailSearchResult) => {
       if (pageViewChangingRef.current) return;
       if (!result.bounds) {
-        const jumped = await handleJump(result.floorId, result.pageIndex);
+        const jumped = await jumpToPage(result.floorId, result.pageIndex);
         if (jumped) setActiveSearchResultId(result.id);
         return;
       }
@@ -439,7 +447,7 @@ export function useViewerPageNavigation({
         `[data-page-key="${result.sheetKey}"]`,
       ) as HTMLElement | null;
       if (!layer || !viewport || !target) {
-        const jumped = await handleJump(result.floorId, result.pageIndex);
+        const jumped = await jumpToPage(result.floorId, result.pageIndex);
         if (jumped) setActiveSearchResultId(result.id);
         return;
       }
@@ -476,7 +484,7 @@ export function useViewerPageNavigation({
       applyLiveTransform,
       activePdfDocuments,
       beginPageJump,
-      handleJump,
+      jumpToPage,
       isCurrentPageJump,
       layerNaturalRef,
       prepareGeometryForJump,

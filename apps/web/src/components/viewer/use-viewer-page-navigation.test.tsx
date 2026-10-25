@@ -215,7 +215,7 @@ function renderNavigationHarness({
   );
   act(() => hook.result.current.handlePagesLoaded("floor-1", 36));
 
-  return { ...hook, transformRef, layerNaturalRef, setTransform };
+  return { ...hook, viewport, transformRef, layerNaturalRef, setTransform };
 }
 
 function renderMultiFloorNavigationHarness(
@@ -310,6 +310,25 @@ describe("useViewerPageNavigation", () => {
     vi.clearAllMocks();
   });
 
+  it.each([37,84])("lands public page1/page2 jumps below the current %ipx chrome room",async inset=>{
+    const {result,viewport,transformRef}=renderNavigationHarness({offsets:{0:24,1:840},layerHeight:{current:3000}});
+    const root=document.createElement('div'),row=document.createElement('div'),main=document.createElement('div');root.dataset.testid='walkthrough-viewer';row.dataset.testid='viewer-tool-subrow-slot';main.className='survey-toolbar-main';main.style.cssText='height:36px;border-bottom:1px solid';root.append(main,row,viewport);document.body.append(root);
+    viewport.getBoundingClientRect=()=>({top:70,bottom:698,left:0,right:1000,width:1000,height:628}) as DOMRect;
+    row.getBoundingClientRect=()=>({top:70,bottom:70+(inset===37?0:inset),left:0,right:1000,width:1000,height:inset}) as DOMRect;
+    transformRef.current={tx:0,ty:0,scale:.75};
+    for(const [pageIndex,offset] of [[1,840],[0,24]]){
+      await act(async()=>{expect(await result.current.handleJump('floor-1',pageIndex!)).toBe(true);});
+      expect(transformRef.current.ty+offset!*.75).toBeCloseTo(inset+16);
+      expect(transformRef.current.scale).toBe(.75);
+    }
+    await act(async()=>{await result.current.handleJumpToSearchResult({id:'fallback',sheetKey:'floor-1:0',floorId:'floor-1',pageIndex:0,sheetNumber:1,matchIndex:0,length:4,snippet:'test',snippetMatchIndex:0,rectangles:[],bounds:null});});
+    expect(transformRef.current.ty).toBe(0);
+    const saved={activePageKey:'floor-1:0',transform:{tx:77,ty:-123,scale:.75},zoomMode:'custom' as const,selectedPageKeys:['floor-1:0'],pageOffset:{left:0,top:24}};
+    act(()=>result.current.beginPageViewChange());
+    await act(async()=>{await result.current.restorePageView(saved,[{floorId:'floor-1',assetId:'asset-1',pageIndex:0},{floorId:'floor-1',assetId:'asset-1',pageIndex:1}]);});
+    expect(transformRef.current).toEqual(saved.transform);
+  });
+
   it("restores stable portrait identity and exact camera after visiting its copy",async()=>{
     const {result,transformRef,setTransform}=renderNavigationHarness({offsets:{0:0,1:816,1000001:816},layerHeight:{current:2400}});
     const snapshot={activePageKey:"floor-1:0",transform:{tx:210,ty:24,scale:.75},zoomMode:"custom" as const,selectedPageKeys:["floor-1:0"],pageOffset:{left:0,top:0}};
@@ -342,6 +361,7 @@ describe("useViewerPageNavigation", () => {
     await waitFor(()=>expect(mocks.preparePdfPage).toHaveBeenCalledOnce());
     await act(async()=>{
       expect(await result.current.handleJump("floor-1",1)).toBe(false);
+      await result.current.handleJumpToSearchResult({id:'fallback-while-held',sheetKey:'floor-1:1',floorId:'floor-1',pageIndex:1,sheetNumber:2,matchIndex:0,length:4,snippet:'test',snippetMatchIndex:0,rectangles:[],bounds:null});
       await result.current.handleJumpToSearchResult({id:"late-search",sheetKey:"floor-1:1",floorId:"floor-1",pageIndex:1,sheetNumber:2,matchIndex:0,length:4,snippet:"test",snippetMatchIndex:0,rectangles:[],bounds:{x:20,y:30,width:40,height:10,centerX:40,centerY:35}});
     });
     expect(mocks.preparePdfPage).toHaveBeenCalledOnce();expect(setTransform).not.toHaveBeenCalled();
