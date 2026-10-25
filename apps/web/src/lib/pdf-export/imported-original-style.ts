@@ -17,7 +17,8 @@ export function importedOriginalStyle(annotation:PDFDict):ImportedPdfAnnotationS
  const da=parseDefaultAppearanceString(string('DA')),ds=parseDefaultStyleString(string('DS'));
  const ap=annotation.lookup(PDFName.of('AP')),normal=ap instanceof PDFDict?ap.lookup(PDFName.of('N')):undefined;
  const marker=normal instanceof PDFRawStream?normal.dict.lookup(PDFName.of('WalkthruTextFrame')):undefined,marked=marker instanceof PDFNumber&&marker.asNumber()===1;
- const fontColor=marked?da?.fontColor??ds?.fontColor:ds?.fontColor??da?.fontColor;
+ // Basic wrappers retain source APs whose DA may describe the border.
+ const fontColor=ds?.fontColor??da?.fontColor;
  const textColor=fontColor?`#${fontColor.map(c=>Math.round(Math.max(0,Math.min(1,c))*255).toString(16).padStart(2,'0')).join('')}`:'#000000';
  const subtype=annotation.lookup(PDFName.of('Subtype'));
  let text:ImportedPdfTextStyle|undefined=subtype instanceof PDFName&&subtype.decodeText()==='FreeText'?{value:string('Contents'),fontSizePx:(da?.fontSize??ds?.fontSize??12)*4/3,fontFamily:da?.fontName??ds?.fontName??'Helvetica',color:textColor,textAlign:ds?.textAlign??'left' as const}:undefined;

@@ -1,11 +1,14 @@
-import {editFreeTextPaint,freeTextHasFill} from "./imported-text-paint";
+import {PDF_EXPORT_LIMITS} from './limits';
+import {editFreeTextPaint,freeTextHasFill,inversePaintPoints,multiplyPaintMatrix,type PaintMatrix,type PaintPoint,type PaintRole} from "./imported-text-paint";
 import {importedPdfPaintOverrides} from "../imported-pdf-paint-overrides";
 import {PDFArray,PDFDict,PDFName,PDFNumber,PDFRawStream,decodePDFRawStream,type PDFDocument} from "pdf-lib";
 import type {ImportedPdfAnnotationStyle} from "../imported-pdf-annotation-edit-contract";
 import {buildCloudRenderPaths,ellipseCloudPoints} from "@/components/viewer/survey/utils/pdfAnnotationAppearance";
 
 function rgb(hex:string){const raw=hex.slice(1),value=raw.length<=4?raw.slice(0,3).split("").map(c=>c+c).join(""):raw.slice(0,6);return [0,2,4].map(i=>parseInt(value.slice(i,i+2),16)/255).join(" ");}
-export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style:ImportedPdfAnnotationStyle,subtype:string,rotation:number,originalStyle:ImportedPdfAnnotationStyle={},depth=0,textBox?:{left:number;bottom:number;right:number;top:number}):PDFRawStream{
+export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style:ImportedPdfAnnotationStyle,subtype:string,rotation:number,originalStyle:ImportedPdfAnnotationStyle={},depth=0,textBox?:{left:number;bottom:number;right:number;top:number},paintContext?:{box?:PaintPoint[];role?:PaintRole;budget:{remaining:number}}):PDFRawStream{
+ const budget=paintContext?.budget??{remaining:PDF_EXPORT_LIMITS.maxGeneratedObjects};
+ if(--budget.remaining<0)throw new Error('The imported text appearance exceeds the generated-object budget.');
  if(depth>8)throw new Error("The imported text appearance contains too many nested forms.");
  style=importedPdfPaintOverrides(style,originalStyle.opacity??1);
  if(textBox)style={...style,lineStyle:style.lineStyle??originalStyle.lineStyle??'solid'};
@@ -18,6 +21,10 @@ export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style
  const width=x2!-x1!,height=y2!-y1!;
  const bytes=decodePDFRawStream(source).decode();
  let content="";for(let offset=0;offset<bytes.length;offset+=16384)content+=String.fromCharCode(...bytes.subarray(offset,offset+16384));
+ const sourceResources=source.dict.lookup(PDFName.of('Resources')),sourceObjects=sourceResources instanceof PDFDict?sourceResources.lookup(PDFName.of('XObject')):undefined;
+ const editedObjects=sourceObjects instanceof PDFDict?sourceObjects.clone(doc.context):undefined,uses=new Map<string,number>(),instances=new Map<string,string>();
+ const logical=textBox??{left:x1!,bottom:y1!,right:x2!,top:y2!};
+ const targetBox=paintContext?paintContext.box:[{x:logical.left,y:logical.bottom},{x:logical.right,y:logical.bottom},{x:logical.right,y:logical.top},{x:logical.left,y:logical.top}];
  const numeric="[-+]?(?:\\d*\\.\\d+|\\d+)(?:[Ee][-+]?\\d+)?";
  if(subtype==="FreeText"){
   const hasFill=(form:PDFRawStream,level=0):boolean=>{
@@ -28,7 +35,19 @@ export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style
    return objects instanceof PDFDict&&objects.keys().some(key=>{const child=objects.lookup(key);return child instanceof PDFRawStream&&child.dict.lookup(PDFName.of('Subtype'))===PDFName.of('Form')&&hasFill(child,level+1);});
   };
   const addBackground=!textBox&&depth===0&&style.fillColor&&style.fillColor!=='none'&&style.lineStyle!=='cloud'&&!hasFill(source);
-  content=editFreeTextPaint(content,textBox?{...style,lineStyle:'cloud'}:style);
+  content=editFreeTextPaint(content,style,{box:targetBox,role:paintContext?.role,replaceBox:Boolean(textBox)||style.lineStyle==='cloud',form:(name,matrix,role)=>{
+   const instance=JSON.stringify([name,matrix,role]);const cached=instances.get(instance);if(cached)return cached;
+   const child=sourceObjects instanceof PDFDict?sourceObjects.lookup(PDFName.of(name)):undefined;
+   if(!(child instanceof PDFRawStream)||child.dict.lookup(PDFName.of('Subtype'))!==PDFName.of('Form')||!editedObjects)return undefined;
+   const childMatrix=child.dict.lookup(PDFName.of('Matrix')),values=childMatrix instanceof PDFArray?childMatrix.asArray().map(n=>n instanceof PDFNumber?n.asNumber():NaN):[1,0,0,1,0,0];
+   // One Form can be called at different placements or with a different paint
+   // role. Resolve its exact local box per call without changing shared input.
+   const localBox=targetBox&&values.length===6&&values.every(Number.isFinite)?inversePaintPoints(targetBox,multiplyPaintMatrix(matrix,values as PaintMatrix)):undefined;
+   const count=uses.get(name)??0;uses.set(name,count+1);let key=count?`${name}Walkthru${count}`:name;
+   while(count&&editedObjects.has(PDFName.of(key)))key+='X';
+   editedObjects.set(PDFName.of(key),doc.context.register(importedEditAppearance(doc,child,style,subtype,0,originalStyle,depth+1,textBox,{box:localBox,role,budget})));
+   const token=PDFName.of(key).toString();instances.set(instance,token);return token;
+  }});
   if(addBackground)content=`q /WalkthruFill gs ${rgb(style.fillColor!)} rg ${x1} ${y1} ${width} ${height} re f Q\n${content}`;
  }
  if(style.color&&subtype!=="FreeText"){
@@ -86,14 +105,7 @@ export function importedEditAppearance(doc:PDFDocument,source:PDFRawStream,style
  const dictionary=source.dict.clone(doc.context);dictionary.delete(PDFName.of("Filter"));dictionary.delete(PDFName.of("DecodeParms"));dictionary.delete(PDFName.of("Length"));
  if(expandedCloudBox)dictionary.set(PDFName.of('BBox'),doc.context.obj(expandedCloudBox));
  if(resources instanceof PDFDict)dictionary.set(PDFName.of("Resources"),resources.clone(doc.context));
- if(subtype==='FreeText'){
-  const res=dictionary.lookup(PDFName.of('Resources'));if(res instanceof PDFDict){
-   const objects=res.lookup(PDFName.of('XObject'));if(objects instanceof PDFDict){const cloned=objects.clone(doc.context);
-    for(const key of cloned.keys()){const child=cloned.lookup(key);if(child instanceof PDFRawStream&&child.dict.lookup(PDFName.of('Subtype'))===PDFName.of('Form'))cloned.set(key,doc.context.register(importedEditAppearance(doc,child,style,subtype,0,originalStyle,depth+1,textBox)));}
-    res.set(PDFName.of('XObject'),cloned);
-   }
-  }
- }
+ if(subtype==='FreeText'&&editedObjects){const res=dictionary.lookup(PDFName.of('Resources'));if(res instanceof PDFDict)res.set(PDFName.of('XObject'),editedObjects);}
  if(style.fillColor&&style.fillColor!=="none"||subtype==="FreeText"&&(style.fillOpacity!==undefined||style.lineStyle==="cloud"||Boolean(textBox))){
   const resources=dictionary.lookup(PDFName.of("Resources")),res=resources instanceof PDFDict?resources:doc.context.obj({});const ext=res.lookup(PDFName.of("ExtGState")),states=ext instanceof PDFDict?ext.clone(doc.context):doc.context.obj({});states.set(PDFName.of("WalkthruFill"),doc.context.obj({Type:"ExtGState",ca:(style.fillOpacity??1)*(style.opacity??(subtype==="FreeText"?originalStyle.opacity:1)??1)}));res.set(PDFName.of("ExtGState"),states);dictionary.set(PDFName.of("Resources"),res);
  }

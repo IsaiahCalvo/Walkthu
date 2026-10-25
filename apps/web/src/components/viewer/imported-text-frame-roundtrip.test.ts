@@ -1,5 +1,5 @@
 import {expect,it,vi} from 'vitest';
-import {PDFArray,PDFDict,PDFDocument,PDFName,PDFNumber,PDFRawStream,PDFString} from 'pdf-lib';
+import {PDFArray,PDFDict,PDFDocument,PDFName,PDFNumber,PDFRawStream,PDFString,decodePDFRawStream,degrees} from 'pdf-lib';
 import {applyImportedPdfAnnotationEdits as bake} from '@/lib/pdf-export/imported-edit-bake';
 import type {ConfirmedImportedPdfAnnotationEdit} from '@/lib/pdf-export/imported-edit-snapshot';
 import {originalImportedDocument,withImportedCopyDefaults} from './imported-original-style-cache';
@@ -60,4 +60,36 @@ it('reopens uniform text defaults from standard DA/DS/Q and font resources witho
  bake(parsed.pdf,[{sourceId:id,pageIndex:0,box:{leftPct:.2,topPct:.4,widthPct:230/600,heightPct:.1},rotationDeg:0,hidden:false,style:{text:{color:'#ee2200'}},revision:3,updatedAt:date} as ConfirmedImportedPdfAnnotationEdit]);
  const painted=await originalImportedDocument({getData:async()=>await parsed.pdf.save(),getPage:vi.fn()});expect(painted.styles.get(`0:${id}`)?.text).toMatchObject({...text,color:'#ee2200'});
  dict.delete(PDFName.of('DS'));expect(importedOriginalStyle(dict).text).toMatchObject({fontFamily:'Times-BoldItalic',fontSizePx:text.fontSizePx,bold:true,italic:true,textAlign:'right',color:'#ee2200'});
+});
+
+function appearanceBodies(dict:PDFDict):string[]{
+ const normal=(dict.lookup(PDFName.of('AP')) as PDFDict).lookup(PDFName.of('N')) as PDFRawStream;
+ const walk=(form:PDFRawStream):string[]=>{const resources=form.dict.lookup(PDFName.of('Resources')),objects=resources instanceof PDFDict?resources.lookup(PDFName.of('XObject')):undefined;return [Buffer.from(decodePDFRawStream(form).decode()).toString(),...(objects instanceof PDFDict?objects.keys().flatMap(key=>{const child=objects.lookup(key);return child instanceof PDFRawStream&&child.dict.lookup(PDFName.of('Subtype'))===PDFName.of('Form')?walk(child):[];}):[])];};return walk(normal);
+}
+it('retains uniform underline and strike paths through a marked basic ink edit',async()=>{
+ const {parsed,id,dict}=await fixture();const base={sourceId:id,pageIndex:0,box:{leftPct:.2,topPct:.4,widthPct:230/600,heightPct:.1},rotationDeg:0,hidden:false,revision:2,updatedAt:date};
+ bake(parsed.pdf,[{...base,style:{text:{underline:true,strike:true}}} as ConfirmedImportedPdfAnnotationEdit]);
+ const before=appearanceBodies(dict).find(body=>body.includes(' Tj'))!;expect(before.match(/\bS\b/g)?.length).toBeGreaterThanOrEqual(2);
+ bake(parsed.pdf,[{...base,style:{text:{color:'#ee2200'}}} as ConfirmedImportedPdfAnnotationEdit]);
+ const after=appearanceBodies(dict).find(body=>body.includes(' Tj'))!;
+ expect(after.slice(after.indexOf('/Text gs')).match(/\bS\b/g)).toHaveLength(2);expect(after).toContain('0.9333333333333333 0.13333333333333333 0 RG');
+});
+it.each([90,270])('keeps logical size and center through paint-only bake on a page rotated %s',async rotation=>{
+ const {parsed,id,dict}=await fixture();parsed.pdf.getPage(0).setRotation(degrees(rotation));
+ const viewport={width:800*4/3,height:600*4/3,rotation,convertToViewportRectangle:(r:number[])=>rotation===90?[r[1]!*4/3,r[0]!*4/3,r[3]!*4/3,r[2]!*4/3]:[(800-r[1]!)*4/3,(600-r[0]!)*4/3,(800-r[3]!)*4/3,(600-r[2]!)*4/3]};
+ const read=async()=>{const bytes=await parsed.pdf.save(),fresh=await originalImportedDocument({getData:async()=>bytes,getPage:vi.fn()}),rect=(dict.lookup(PDFName.of('Rect')) as PDFArray).asArray().map(n=>(n as PDFNumber).asNumber());return mapPdfAnnotation({id,subtype:'FreeText',rect,textFrame:fresh.textFrames.get(`0:${id}`)},0,{getViewport:()=>viewport},'page',4/3)!;};
+ const before=await read(),delta=30,effective={...before,rotation:(before.rotation+delta)%360};
+ for(const style of [{color:'#ff0000'},{fillColor:'#00ff00'}]){
+  const proposal={...importedPdfAnnotationProposal(effective,viewport.width,viewport.height),style};expect(proposal.rotationDeg).toBe(style.color?delta:0);
+  bake(parsed.pdf,[{...proposal,walkthroughId:wid,floorId:fid,assetId:aid,sourceAssetId:aid,pageIndex:0,revision:2,updatedAt:date}]);const after=await read();expect(after.width).toBeCloseTo(before.width);expect(after.height).toBeCloseTo(before.height);expect(after.left+after.width/2).toBeCloseTo(before.left+before.width/2);expect(after.top+after.height/2).toBeCloseTo(before.top+before.height/2);expect(after.rotation).toBeCloseTo(effective.rotation);
+  // A fresh second edit has no saved delta: its new AP already owns the angle.
+  Object.assign(effective,after);
+ }
+});
+it('keeps source DS text ink distinct from DA border ink through Cloud wrapping and later content editing',async()=>{
+ const {parsed,id,dict}=await fixture(false);dict.set(PDFName.of('DA'),PDFString.of('/F 16 Tf 1 0 0 rg'));dict.set(PDFName.of('DS'),PDFString.of('font-family:Helvetica;font-size:16pt;color:#0000ff'));
+ const base={sourceId:id,pageIndex:0,box:{leftPct:.2,topPct:.4,widthPct:230/600,heightPct:.1},rotationDeg:0,hidden:false,revision:2,updatedAt:date};expect(importedOriginalStyle(dict).text?.color).toBe('#0000ff');
+ bake(parsed.pdf,[{...base,style:{lineStyle:'cloud',cloudIntensity:8}} as ConfirmedImportedPdfAnnotationEdit]);
+ const fresh=await PDFDocument.load(await parsed.pdf.save()),next=fresh.context.lookup((fresh.getPage(0).node.lookup(PDFName.of('Annots')) as PDFArray).get(0)) as PDFDict;
+ expect(importedOriginalStyle(next).text?.color).toBe('#0000ff');bake(fresh,[{...base,style:{text:{value:'still blue'}}} as ConfirmedImportedPdfAnnotationEdit]);expect(importedOriginalStyle(next).text?.color).toBe('#0000ff');expect(appearanceBodies(next).join('\n')).toContain('0 0 1 rg');
 });

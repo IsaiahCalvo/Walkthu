@@ -22,6 +22,7 @@ import {
   displayedPageBox,
   normalizePageRotation,
   pctRectToPdfRect,
+  displaySizeForPage,
 } from "./coordinate-space";
 import { PdfExportError } from "./errors";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
@@ -160,25 +161,31 @@ export function applyImportedPdfAnnotationEdits(
     const rect = pctRectToPdfRect(edit.box, media, rotation);
     const sourceFrame=subtype.decodeText()==='FreeText'?readImportedTextFrame(annotation):undefined;
     const baseAppearance=uprightImportedTextAppearance(pdfDoc,normalAppearance,Boolean(sourceFrame));
-    const effectiveRotation=edit.rotationDeg+(sourceFrame?-Math.atan2(sourceFrame.matrix[1]!,sourceFrame.matrix[0]!)*180/Math.PI:0);
+    const uniformLayout=importedTextNeedsLayout(edit.style?.text)&&subtype.decodeText()==='FreeText';
+    // pctRectToPdfRect is an AABB; quarter-turn pages swap its sides.
+    // Recovered/uniform frames keep their upright logical sides and PDF center.
+    const display=displaySizeForPage(media,rotation),logical=Boolean(sourceFrame)||uniformLayout;
+    const logicalWidth=logical?edit.box.widthPct*display.widthPt:rect.x2-rect.x1,logicalHeight=logical?edit.box.heightPct*display.heightPt:rect.y2-rect.y1;
+    const frameLeft=(rect.x1+rect.x2-logicalWidth)/2,frameBottom=(rect.y1+rect.y2-logicalHeight)/2;
+    const effectiveRotation=edit.rotationDeg+(sourceFrame?-Math.atan2(sourceFrame.matrix[1]!,sourceFrame.matrix[0]!)*180/Math.PI:uniformLayout?-rotation:0);
     let textInsets:number[]|undefined;
     let frameBounds:{left:number;bottom:number;width:number;height:number}|undefined;
-    if(importedTextNeedsLayout(edit.style?.text)&&subtype.decodeText()==='FreeText'){
-      const reference=writeImportedTextAppearance(pdfDoc,page,annotation,edit.style!,rect.x2-rect.x1,rect.y2-rect.y1,textFonts);
+    if(uniformLayout){
+      const reference=writeImportedTextAppearance(pdfDoc,page,annotation,edit.style!,logicalWidth,logicalHeight,textFonts);
       const generated = (annotation.lookup(PDFName.of('AP')) as PDFDict).lookup(PDFName.of('N'));
       if (!isValidNormalFormAppearance(generated)) throw new PdfExportError('The edited text has no supported normal appearance.');
-      const frame=frameImportedAppearance(pdfDoc,generated,generated,rect.x2-rect.x1,rect.y2-rect.y1,effectiveRotation,reference);
+      const frame=frameImportedAppearance(pdfDoc,generated,generated,logicalWidth,logicalHeight,effectiveRotation,reference);
       annotation.set(PDFName.of('AP'),pdfDoc.context.obj({N:pdfDoc.context.register(frame.appearance)}));frameBounds=frame.bounds;textInsets=frame.insets;
     }else if(edit.style||edit.rotationDeg||sourceFrame){
       const freeText=subtype.decodeText()==='FreeText';
       const defaults=importedOriginalStyle(annotation),hasPaint=Object.keys(importedPdfPaintOverrides(edit.style,defaults.opacity??1)).some(key=>key!=='locked'&&key!=='order');
       const styled=sourceFrame&&!hasPaint?baseAppearance:importedEditAppearance(pdfDoc,baseAppearance,edit.style??{},subtype.decodeText(),freeText?0:edit.rotationDeg,defaults,0,sourceFrame?.reference);
       if(freeText&&(sourceFrame||edit.style?.lineStyle==='cloud'||edit.rotationDeg)){
-        const frame=frameImportedAppearance(pdfDoc,baseAppearance,styled,rect.x2-rect.x1,rect.y2-rect.y1,effectiveRotation,sourceFrame?.reference);
+        const frame=frameImportedAppearance(pdfDoc,baseAppearance,styled,logicalWidth,logicalHeight,effectiveRotation,sourceFrame?.reference);
         annotation.set(PDFName.of('AP'),pdfDoc.context.obj({N:pdfDoc.context.register(frame.appearance)}));frameBounds=frame.bounds;textInsets=frame.insets;
       }else annotation.set(PDFName.of('AP'),pdfDoc.context.obj({N:pdfDoc.context.register(styled)}));
     }
-    if(frameBounds)annotation.set(PDFName.of('Rect'),pdfDoc.context.obj([rect.x1+frameBounds.left,rect.y1+frameBounds.bottom,rect.x1+frameBounds.left+frameBounds.width,rect.y1+frameBounds.bottom+frameBounds.height]));
+    if(frameBounds)annotation.set(PDFName.of('Rect'),pdfDoc.context.obj([frameLeft+frameBounds.left,frameBottom+frameBounds.bottom,frameLeft+frameBounds.left+frameBounds.width,frameBottom+frameBounds.bottom+frameBounds.height]));
     else {
       const radians=edit.rotationDeg*Math.PI/180,w=rect.x2-rect.x1,h=rect.y2-rect.y1,cx=(rect.x1+rect.x2)/2,cy=(rect.y1+rect.y2)/2,ew=Math.abs(Math.cos(radians))*w+Math.abs(Math.sin(radians))*h,eh=Math.abs(Math.sin(radians))*w+Math.abs(Math.cos(radians))*h;
       annotation.set(PDFName.of('Rect'),pdfDoc.context.obj([cx-ew/2,cy-eh/2,cx+ew/2,cy+eh/2]));

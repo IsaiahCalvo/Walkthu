@@ -112,3 +112,32 @@ it('keeps inherited glyph paint separate from background and border state',async
  const edited=importedEditAppearance(doc,source,{color:'#ff0000',fillColor:'#00ff00',widthPx:8,lineStyle:'dashed'},'FreeText',0);
  const body=Buffer.from(decodePDFRawStream(edited).decode()).toString();expect(body).toMatch(/^0\.1 0\.2 0\.3 rg 0\.4 0\.5 0\.6 RG 2 w \[3\] 0 d/);expect(body).toContain('q 1 0 0 RG 6 w [24 15] 0 d 0 1 0 rg /WalkthruFill gs B Q BT /F 16 Tf (inherited ink) Tj ET');
 });
+it('replaces only the transformed logical box and retains unrelated paths in reused nested Forms',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([400,400]);
+ const child=doc.context.flateStream('0 0 80 40 re S 10 10 10 10 re S BT /F 12 Tf (same glyphs) Tj ET',{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Matrix:[2,0,0,2,10,20],Resources:{}});
+ const source=doc.context.flateStream('q /Child Do Q q 1 0 0 1 200 0 cm /Child Do Q',{Type:'XObject',Subtype:'Form',BBox:[10,20,170,100],Resources:{XObject:{Child:doc.context.register(child)}}});
+ const edited=importedEditAppearance(doc,source,{lineStyle:'cloud'},'FreeText',0),objects=(edited.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('XObject')) as PDFDict;
+ const body=(name:string)=>Buffer.from(decodePDFRawStream(objects.lookup(PDFName.of(name)) as PDFRawStream).decode()).toString();
+ expect(body('Child')).toContain('0 0 80 40 re n 10 10 10 10 re S');expect(body('ChildWalkthru1')).toContain('0 0 80 40 re S 10 10 10 10 re S');expect(body('Child')).toContain('(same glyphs) Tj');
+});
+it('carries text role through nested Forms and restores it after a q/Q box role',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([200,200]);
+ const child=doc.context.flateStream('q /Border gs 0 0 80 40 re S Q 8 8 m 50 8 l S',{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Resources:{ExtGState:{Border:{CA:1}}}});
+ const source=doc.context.flateStream('/Text gs /Child Do',{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Resources:{ExtGState:{Text:{CA:1}},XObject:{Child:doc.context.register(child)}}});
+ const edited=importedEditAppearance(doc,source,{lineStyle:'cloud',text:{color:'#ff0000'}},'FreeText',0),objects=(edited.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('XObject')) as PDFDict;
+ const body=Buffer.from(decodePDFRawStream(objects.lookup(PDFName.of('Child')) as PDFRawStream).decode()).toString();expect(body).toContain('re n Q 8 8 m 50 8 l q 1 0 0 RG S Q');
+});
+it('bounds distinct nested Form copies and leaves the source graph intact on budget failure',async()=>{
+ const doc=await PDFDocument.create(),child=doc.context.flateStream('0 0 1 1 re S',{Type:'XObject',Subtype:'Form',BBox:[0,0,1,1],Resources:{}});
+ const calls=Array.from({length:1001},(_,i)=>`q 1 0 0 1 ${i} 0 cm /Child Do Q`).join('\n');
+ const source=doc.context.flateStream(calls,{Type:'XObject',Subtype:'Form',BBox:[0,0,1002,10],Resources:{XObject:{Child:doc.context.register(child)}}}),before=source.dict.toString(),bytes=source.contents.slice(),childBytes=child.contents.slice();
+ expect(()=>importedEditAppearance(doc,source,{lineStyle:'cloud'},'FreeText',0)).toThrow('generated-object budget');
+ expect(source.dict.toString()).toBe(before);expect(source.contents).toEqual(bytes);expect(child.contents).toEqual(childBytes);
+});
+it('reuses equivalent nested placements and preserves escaped PDF resource names',async()=>{
+ const doc=await PDFDocument.create(),child=doc.context.flateStream('0 0 80 40 re S',{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Resources:{}});
+ const source=doc.context.flateStream('/Child#20Form Do /Child#20Form Do',{Type:'XObject',Subtype:'Form',BBox:[0,0,80,40],Resources:{XObject:{'Child Form':doc.context.register(child)}}});
+ const edited=importedEditAppearance(doc,source,{lineStyle:'cloud'},'FreeText',0),objects=(edited.dict.lookup(PDFName.of('Resources')) as PDFDict).lookup(PDFName.of('XObject')) as PDFDict;
+ expect(objects.keys()).toHaveLength(1);expect(Buffer.from(decodePDFRawStream(objects.lookup(PDFName.of('Child Form')) as PDFRawStream).decode()).toString()).toContain('re n');
+ expect(Buffer.from(decodePDFRawStream(edited).decode()).toString()).toContain('/Child#20Form Do /Child#20Form Do');
+});
