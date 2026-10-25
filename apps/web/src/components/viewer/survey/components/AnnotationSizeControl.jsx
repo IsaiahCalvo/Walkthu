@@ -232,7 +232,7 @@ export default function AnnotationSizeControl({
         <Popover.Content
           ref={contentBoundary}
           data-rich-text-toolbar="true"
-          className="annotation-size-control__popover"
+          className="survey-controls annotation-size-control__popover"
           data-annotation-size-popover="true"
           // Dismiss rules R1/R6: see AnnotationDropdown — never pull focus back
           // to this pill once the press that closed it focused another control.

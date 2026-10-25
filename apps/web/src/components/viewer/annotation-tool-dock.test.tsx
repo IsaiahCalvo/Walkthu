@@ -6,6 +6,8 @@ import {ToolbarSettingsContext} from "./survey/toolbar-settings";
 import { AnnotationToolDock } from "./annotation-tool-dock";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 
+afterEach(cleanup);
+
 describe("AnnotationToolDock", () => {
   afterEach(cleanup);
   beforeEach(() => {
@@ -117,4 +119,19 @@ it('activates an explicit plain Text border when the user changes its style',()=
  expect(store.getState().text).toMatchObject({lineStyle:'dashed',textFormat:{borderWidth:2}});
  fireEvent.click(screen.getByRole('button',{name:'Style'}));fireEvent.click(screen.getByText('Solid'));
  expect(store.getState().text).toMatchObject({lineStyle:'solid',textFormat:{borderWidth:2}});
+});
+
+it('collects text box settings and Aa into one source More menu',()=>{
+ render(<ToolbarSettingsContext.Provider value={{plan:{compact:[],overflow:['width','style','aa']},registerOverflow:()=>{}}}><AnnotationToolDock activeTool="text" placement="command-bar"/></ToolbarSettingsContext.Provider>);
+ expect(screen.getAllByRole('button',{name:'More settings'})).toHaveLength(1);
+ fireEvent.click(screen.getByRole('button',{name:'More settings'}));
+ expect(screen.getByRole('button',{name:'Edit text'})).toBeTruthy();
+ expect(screen.getByRole('button',{name:'Style'})).toBeTruthy();
+});
+
+it('keeps the inline text styles individual under the parent source plan',()=>{
+ const oldWidth=window.innerWidth;Object.defineProperty(window,'innerWidth',{configurable:true,value:504});
+ try{render(<ToolbarSettingsContext.Provider value={{plan:{compact:[],overflow:['width','style','aa'],textRowStep:'full'},registerOverflow:()=>{}}}><AnnotationToolDock activeTool="text" placement="command-bar"/></ToolbarSettingsContext.Provider>);
+ expect(screen.getByRole('button',{name:'Bold'})).toBeTruthy();expect(screen.getByRole('button',{name:'Italic'})).toBeTruthy();expect(screen.getByRole('button',{name:'Underline'})).toBeTruthy();expect(screen.getByRole('button',{name:'Strikethrough'})).toBeTruthy();
+ }finally{Object.defineProperty(window,'innerWidth',{configurable:true,value:oldWidth});}
 });

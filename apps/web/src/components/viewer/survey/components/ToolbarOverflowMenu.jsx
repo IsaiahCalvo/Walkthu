@@ -59,7 +59,7 @@ export default function ToolbarOverflowMenu({ items, tooltip }) {
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          className="annotation-dropdown__popover toolbar-overflow-menu"
+          className="survey-controls annotation-dropdown__popover toolbar-overflow-menu"
           data-toolbar-more-menu="true"
           data-rich-text-toolbar="true"
           align="end"

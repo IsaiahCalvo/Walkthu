@@ -1,10 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import type { AnnotationTextFormat } from "@/lib/annotation-text";
 import AnnotationDropdown from "./survey/components/AnnotationDropdown";
 import { SurveyIcon } from "./survey/SurveyIcon";
-import { planTextRowStep, textRowLook } from "./survey/utils/responsiveToolbar";
+import { textRowLook } from "./survey/utils/responsiveToolbar";
+
+import {ToolbarSettingsContext} from "./survey/toolbar-settings";
 
 const FONTS = [
   "Arial",
@@ -44,32 +46,10 @@ export function AnnotationTextControls({
 }) {
   const [fontsOpen, setFontsOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const [span, setSpan] = useState(1440);
-  const host = useRef<HTMLDivElement | null>(null);
-  useLayoutEffect(() => {
-    const target =
-      host.current?.closest('[data-testid="viewer-tool-subrow-slot"]') ??
-      host.current?.parentElement;
-    if (!target) return;
-    const measure = () =>
-      setSpan(
-        Math.min(window.innerWidth, target.clientWidth || window.innerWidth),
-      );
-    measure();
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(measure);
-    observer?.observe(target);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
-  const look = textRowLook(
-    planTextRowStep(span, { verticalAlign: !callout }).step,
-  );
+  // AppShell plans the inline text controls with the formatting row. Its
+  // separate text-row fold plan is used only when that row is mounted.
+  const context=useContext(ToolbarSettingsContext);
+  const look=textRowLook(context?.plan.textRowStep ?? 'full');
   const update = (patch: AnnotationTextFormat) =>
     onChange({ ...format, ...patch });
   const button = (
@@ -136,7 +116,6 @@ export function AnnotationTextControls({
     );
   return (
     <div
-      ref={host}
       className="flex min-w-0 items-center gap-2"
       data-text-row-step={look.step}
     >

@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useState,
   useRef,
@@ -320,9 +321,10 @@ export function PdfImportedAnnotationOverlay({
     [activeViewer.walkthroughId, ownsActiveViewer, pageKey],
   );
 
-  useEffect(() => {
-    if (!interactive) return;
-    function onKeyDown(e: KeyboardEvent) {
+  // A native key can arrive in the saved commit before passive effects run.
+  // Read that committed state while retaining all edit and ownership gates.
+  const onImportedKeyDown = useEffectEvent((e: KeyboardEvent) => {
+      if (!interactive) return;
       if(e.defaultPrevented||shouldIgnoreViewerHotkeyTarget(e.target))return;
       if (e.key === "Escape") {
         const drag=dragRef.current;dragRef.current=null;if(drag)replaceAnnotations(drag.originals);setSnapGuides(null);
@@ -390,21 +392,13 @@ export function PdfImportedAnnotationOverlay({
         apply,
       });
       void drainKeyboardEdits();
-    }
+  });
+  useEffect(() => {
+    if (!interactive) return;
+    const onKeyDown = (event: KeyboardEvent) => onImportedKeyDown(event);
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [
-    canEdit,
-    drainKeyboardEdits,
-    replaceAnnotations,
-    interactive,
-    pageHeight,
-    pageWidth,
-    primarySelectedAnnotationId,
-    effectiveSelectedAnnotationIds,
-    selectImportedAnnotations,
-    unsupportedAppearanceIds,
-  ]);
+  }, [interactive]);
 
   useEffect(() => {
     if (!ownsActiveViewer || !activeViewer.walkthroughId) return;

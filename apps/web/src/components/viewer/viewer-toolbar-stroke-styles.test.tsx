@@ -16,6 +16,7 @@ import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { ViewerModeProvider } from "./viewer-mode";
 import { ViewerToolbar } from "./viewer-toolbar";
 
+import {textMarkupStore} from './text-markup/text-markup-store';
 afterEach(cleanup);
 
 describe("viewer saved-stroke style controls", () => {
@@ -151,4 +152,13 @@ it('shows source mixed border/fill and Width: Mixed in the top Formatting row',(
  render(<ViewerActiveStateProvider value={{walkthroughId:'mixed-viewer',isActive:true}}><ViewerToolbar activeTool='select' onToolChange={()=>{}}/></ViewerActiveStateProvider>);
  act(()=>dispatchWalkthroughEvent('walkthrough.stroke.selectionStyle.changed',{walkthroughId:'mixed-viewer',selection:{kind:'pen',tool:'shape-rect',color:'#ff0000',widthPx:2,opacity:1,toolbarGroup:'selection',paintSwatch:true,mixed:{color:true,width:true,fillColor:true}}}));
  expect(screen.getByRole('button',{name:'Border and fill color (mixed)'})).toBeTruthy();expect(screen.getByRole('button',{name:'Width: Mixed'})).toBeTruthy();expect(screen.queryByRole('button',{name:'Red'})).toBeNull();expect(screen.getByRole('button',{name:'Rectangle Select'})).toBeTruthy();
+});
+
+it('places native text actions below the fixed Color and Blend formatting row',()=>{
+ const id='text-rows';textMarkupStore.set(id,{selection:{text:'Selected',anchor:{left:0,top:0,width:50,height:20},pages:[{floorId:'f',pageIndex:0,pageNumber:1,text:'Selected',quads:[]} ]}});
+ const {container}=render(<ViewerActiveStateProvider value={{walkthroughId:id,isActive:true}}><ViewerToolbar activeTool="text-select" onToolChange={()=>{}}/></ViewerActiveStateProvider>);
+ const format=container.querySelector('[data-chrome-format-row]')!,bar=screen.getByRole('toolbar',{name:'Text markup toolbar'});
+ expect(format.contains(screen.getByRole('button',{name:'Blend'}))).toBe(true);
+ expect(format.contains(bar)).toBe(false);
+ expect(container.querySelector('[data-text-selection-row]')?.contains(bar)).toBe(true);
 });

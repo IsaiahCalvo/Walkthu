@@ -40,6 +40,7 @@ export function CalloutStyleControls({
   lineStyleControl,
   showArrowhead = true,
   quick = false,
+  trailingSlots = [],
 }: {
   style: StrokeToolStyle;
   onChange: (
@@ -49,6 +50,7 @@ export function CalloutStyleControls({
   lineStyleControl: ReactNode|((compact:boolean)=>ReactNode);
   showArrowhead?:boolean;
   quick?:boolean;
+  trailingSlots?:{id:string;divider?:boolean;canCompact?:boolean;render:(compact:boolean)=>ReactNode}[];
 }) {
   const [open, setOpen] = useState(false);
   const format = style.textFormat ?? {},
@@ -105,7 +107,8 @@ export function CalloutStyleControls({
           })
         }
         preserveFocus
-      />}]:[])
+      />}]:[]),
+        ...trailingSlots
       ]}/>
     </div>
   );

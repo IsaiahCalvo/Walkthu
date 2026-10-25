@@ -86,6 +86,10 @@ function viewerBounds() {
   const host = selectionViewer()?.parentElement?.querySelector('[data-testid="viewer-toolbar"]');
   const hostRect = host && getComputedStyle(host).display !== 'none' ? host.getBoundingClientRect() : null;
   if (hostRect && hostRect.height > 0) top = Math.max(top, hostRect.bottom);
+  // Walkthru portals the formatting and action rows into this measured slot.
+  const strips = container?.closest('[data-testid="walkthrough-viewer"]')?.querySelector('[data-testid="viewer-tool-subrow-slot"]');
+  const stripRect = strips?.getBoundingClientRect();
+  if (stripRect?.height > 0) top = Math.max(top, stripRect.bottom);
   let left = Math.max(rect ? rect.left : 0, 0);
   let right = Math.min(rect ? rect.right : window.innerWidth, window.innerWidth);
   // The phone's tool rail floats over the viewer's side edge; keep clear of it.

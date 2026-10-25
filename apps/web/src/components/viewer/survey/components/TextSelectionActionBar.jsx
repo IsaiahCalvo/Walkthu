@@ -68,6 +68,7 @@ export default function TextSelectionActionBar({
   onLinkOpen,
   onLinkRemove,
   onLinkCancel,
+  onLinkEscape,
 }) {
   // UX: use the same below-row hints as the other chrome, including colour swatches.
   const chromeTip = useTooltip();
@@ -75,7 +76,7 @@ export default function TextSelectionActionBar({
   useEffect(() => { if (linkEditorOpen) linkInputRef.current?.focus({preventScroll:true}); }, [linkEditorOpen]);
   const hasSelection = Boolean(selection?.pages?.length);
   const toolbarRef = useRef(null), linkFormRef = useRef(null);
-  useToolbarPopover(linkEditorOpen && hasSelection, () => onLinkCancel?.(), toolbarRef, linkFormRef, true);
+  useToolbarPopover(linkEditorOpen && hasSelection, (event,reason) => reason === 'escape' ? (onLinkEscape || onLinkCancel)?.() : onLinkCancel?.(), toolbarRef, linkFormRef, true);
   if (!hasSelection) return null;
   const linkActive = activeMarkupTypes.includes('link');
   const redactActive = activeMarkupTypes.includes('redact');

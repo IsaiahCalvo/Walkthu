@@ -129,7 +129,7 @@ function StatefulEditableOverlay({
     }),
   ]);
   return (
-    <PdfImportedAnnotationOverlay
+    <><span data-testid="stateful-revision">{annotations[0]?.editRevision}</span><span data-testid="stateful-hidden">{String(annotations[0]?.hidden)}</span><PdfImportedAnnotationOverlay
       width={200}
       height={200}
       userScale={1}
@@ -138,7 +138,7 @@ function StatefulEditableOverlay({
       annotations={annotations}
       selectedAnnotationId={selected ? "note-1" : null}
       onAnnotationsChange={setAnnotations}
-    />
+    /></>
   );
 }
 
@@ -272,7 +272,7 @@ function editablePdfPageFixture() {
 }
 
 describe("PdfImportedAnnotationOverlay", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => vi.resetAllMocks());
   afterEach(() => {
     cleanup();
   });
@@ -557,6 +557,7 @@ describe("PdfImportedAnnotationOverlay", () => {
       ok: true,
       idempotent: false,
       edits: [
+        {sourceId:"array-first",box:{leftPct:.055,topPct:.06,widthPct:.15,heightPct:.1},rotationDeg:0,hidden:false,revision:1,updatedAt:"2026-07-15T20:00:00.000Z"},
         {
           sourceId: "primary-2",
           box: {
@@ -592,6 +593,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     fireEvent.keyDown(window, { key: "ArrowRight" });
 
     await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(document.querySelector("[data-pdf-imported-annotation-save-status='saved']")).not.toBeNull());
     expect(mocks.commit.mock.calls[0]?.[0].edits).toHaveLength(2);
     expect(mocks.commit.mock.calls[0]?.[0].edits[1]).toMatchObject({
       sourceId: "primary-2",
@@ -937,6 +939,8 @@ describe("PdfImportedAnnotationOverlay", () => {
       hidden: true,
       expectedRevision: 0,
     });
+    await waitFor(() => expect(screen.getByTestId("stateful-revision").textContent).toBe("1"));
+    expect(screen.getByTestId("stateful-hidden").textContent).toBe("true");
     expect(
       screen.queryByRole("button", {
         name: "Select imported PDF annotation: Panel note",

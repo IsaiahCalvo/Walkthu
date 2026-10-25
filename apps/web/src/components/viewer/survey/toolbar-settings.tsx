@@ -4,7 +4,7 @@ import ToolbarOverflowMenu from "./components/ToolbarOverflowMenu";
 import {slotDefinition} from "./utils/responsiveToolbar";
 
 type Slot={id:string;divider?:boolean;canCompact?:boolean;render:(compact:boolean)=>ReactNode};
-type Plan={compact:string[];overflow:string[]};
+type Plan={compact:string[];overflow:string[];textRowStep?:string};
 export const ToolbarSettingsContext=createContext<{plan:Plan;registerOverflow:(key:string,entries:{id:string;divider?:boolean}[])=>void}|null>(null);
 
 /** The source planner chooses the look; the same control moves into More. */
