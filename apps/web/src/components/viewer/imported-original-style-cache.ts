@@ -11,7 +11,11 @@ export function originalImportedStyles(document:SurveyPdfCacheDocument):Promise<
   const pdf=await PDFDocument.load(bytes,{updateMetadata:false});const styles=new Map<string,ImportedPdfAnnotationStyle>();
   pdf.getPages().forEach((page,index)=>{const annots=page.node.lookup(PDFName.of('Annots'));if(!(annots instanceof PDFArray))return;for(const ref of annots.asArray()){if(!(ref instanceof PDFRef))continue;const annotation=pdf.context.lookup(ref);if(annotation instanceof PDFDict)styles.set(`${index}:${ref.objectNumber}R${ref.generationNumber||''}`,importedOriginalStyle(annotation));}});
   return styles;
- })();cache.set(document,pending);return pending;
+ })().catch(error=>{
+  // Keep successful reads shared, but let the existing loader retry transient failures.
+  if(cache.get(document)===pending)cache.delete(document);
+  throw error;
+ });cache.set(document,pending);return pending;
 }
 
 
@@ -20,8 +24,13 @@ export async function withImportedCopyDefaults(annotations:import('./pdf-importe
  const documents=new Map<string,Promise<ReadonlyMap<string,ImportedPdfAnnotationStyle>>>();
  return Promise.all(annotations.map(async annotation=>{
   const origin=annotation.copyOrigin;if(!origin||annotation.sourceOpacity!==undefined)return annotation;
-  let styles=documents.get(origin.assetId);if(!styles){styles=documentForOrigin(origin).then(originalImportedStyles);documents.set(origin.assetId,styles);}
-  const original=(await styles).get(`${origin.sourcePageIndex}:${origin.annotation.id}`);
-  return original?{...annotation,sourceOpacity:original.opacity,metadata:{...annotation.metadata,...(annotation.metadata.fillColor===undefined?{fillColor:original.fillColor}:{})}}:annotation;
+  try{
+   let styles=documents.get(origin.assetId);if(!styles){styles=documentForOrigin(origin).then(originalImportedStyles);documents.set(origin.assetId,styles);}
+   const original=(await styles).get(`${origin.sourcePageIndex}:${origin.annotation.id}`);
+   return original?{...annotation,sourceOpacity:original.opacity,metadata:{...annotation.metadata,...(annotation.metadata.fillColor===undefined?{fillColor:original.fillColor}:{})}}:annotation;
+  }catch{
+   // Missing source defaults must not discard this copy or unrelated page marks.
+   return annotation;
+  }
  }));
 }

@@ -59,7 +59,10 @@ export function usePdfImportedAnnotations({
   const sourceDocument=useCallback(async(origin:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin)=>{
     if(cacheDocument&&origin.assetId===editScope?.assetId)return cacheDocument;
     let pending=sourceDocuments.current.get(origin.assetId);
-    if(!pending){pending=import("react-pdf").then(({pdfjs})=>pdfjs.getDocument({url:`/api/floor-assets/${encodeURIComponent(origin.assetId)}/file`}).promise as unknown as Promise<import("./survey-pdf-page-adapter").SurveyPdfCacheDocument&{destroy:()=>Promise<void>}>);sourceDocuments.current.set(origin.assetId,pending);}
+    if(!pending){pending=import("react-pdf").then(({pdfjs})=>pdfjs.getDocument({url:`/api/floor-assets/${encodeURIComponent(origin.assetId)}/file`}).promise as unknown as Promise<import("./survey-pdf-page-adapter").SurveyPdfCacheDocument&{destroy:()=>Promise<void>}>).catch(error=>{
+      if(sourceDocuments.current.get(origin.assetId)===pending)sourceDocuments.current.delete(origin.assetId);
+      throw error;
+    });sourceDocuments.current.set(origin.assetId,pending);}
     return await pending;
   },[cacheDocument,editScope?.assetId]);
   const sourcePage=useCallback(async(origin:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin)=>(await sourceDocument(origin)).getPage(origin.sourcePageIndex+1) as Promise<PdfAnnotationPage>,[sourceDocument]);
@@ -88,12 +91,16 @@ export function usePdfImportedAnnotations({
   >(null);
   const annotationMetadataLoadRef = useRef<{
     page: PdfAnnotationPage;
+    cacheDocument: typeof cacheDocument;
+    sourcePageIndex: number;
     pageKey: string;
     viewportScale: number;
     promise: Promise<PdfAnnotationMetadataLoad>;
   } | null>(null);
   const annotationLoadRef = useRef<{
     page: PdfAnnotationPage;
+    cacheDocument: typeof cacheDocument;
+    sourcePageIndex: number;
     key: string;
     id: symbol;
     promise: Promise<PdfImportedAnnotation[]>;
@@ -126,6 +133,11 @@ export function usePdfImportedAnnotations({
     [editScope],
   );
   const annotationCacheKey = `${pageKey}\u0000${viewportScale}\u0000${annotationEditScopeKey}`;
+
+  useLayoutEffect(() => () => {
+    // A late default read belongs to its source, even before the replacement loads.
+    annotationLoadRef.current = null;
+  }, [cacheDocument, sourcePageIndex, annotationCacheKey]);
 
   const setSelectedAnnotationId = useCallback((id: string | null) => {
     setSelectedAnnotationPrimaryId(id);
@@ -179,29 +191,46 @@ export function usePdfImportedAnnotations({
     );
   }, [annotations, retainAnnotationAppearances]);
 
+  const publishCopyDefaults=useCallback((resolved:PdfImportedAnnotation[])=>{
+    const defaults=new Map(resolved.filter(annotation=>annotation.sourceOpacity!==undefined).map(annotation=>[annotation.id,annotation]));if(!defaults.size)return;
+    setAnnotationState(current=>{let changed=false;const next=current.map(annotation=>{const original=defaults.get(annotation.id),origin=annotation.copyOrigin;if(!original||annotation.sourceOpacity!==undefined||!origin||origin.assetId!==original.copyOrigin?.assetId||origin.sourcePageIndex!==original.copyOrigin.sourcePageIndex||origin.annotation.id!==original.copyOrigin.annotation.id)return annotation;changed=true;return {...annotation,sourceOpacity:original.sourceOpacity,metadata:{...original.metadata,...annotation.metadata}};});return changed?next:current;});
+  },[]);
+
   useEffect(()=>{
     const missing=annotations.filter(annotation=>annotation.copyOrigin&&annotation.sourceOpacity===undefined);if(!missing.length)return;
     let active=true;
     void copyDefaults(missing).then(resolved=>{
       if(!active)return;
-      const defaults=new Map(resolved.filter(annotation=>annotation.sourceOpacity!==undefined).map(annotation=>[annotation.id,annotation]));if(!defaults.size)return;
-      setAnnotationState(current=>{let changed=false;const next=current.map(annotation=>{const original=defaults.get(annotation.id),origin=annotation.copyOrigin;if(!original||annotation.sourceOpacity!==undefined||!origin||origin.assetId!==original.copyOrigin?.assetId||origin.sourcePageIndex!==original.copyOrigin.sourcePageIndex||origin.annotation.id!==original.copyOrigin.annotation.id)return annotation;changed=true;return {...annotation,sourceOpacity:original.sourceOpacity,metadata:{...original.metadata,...annotation.metadata}};});return changed?next:current;});
+      publishCopyDefaults(resolved);
     }).catch(()=>{});
     return()=>{active=false;};
-  },[annotations,copyDefaults]);
+  },[annotations,copyDefaults,publishCopyDefaults]);
 
   const loadAnnotations = useCallback(
     (page: PdfAnnotationPage): Promise<PdfImportedAnnotation[]> => {
       if (
         annotationLoadRef.current?.page === page &&
+        annotationLoadRef.current.cacheDocument === cacheDocument &&
+        annotationLoadRef.current.sourcePageIndex === sourcePageIndex &&
         annotationLoadRef.current.key === annotationCacheKey
       ) {
-        return annotationLoadRef.current.promise;
+        const cached=annotationLoadRef.current;
+        const retry=cached.promise.then(async mapped=>{
+          if(!mapped.some(annotation=>annotation.copyOrigin&&annotation.sourceOpacity===undefined))return mapped;
+          const resolved=await copyDefaults(mapped);
+          // Retry defaults only; a cached metadata read must not reset newer edits.
+          if(annotationLoadRef.current===cached&&cached.promise===retry)publishCopyDefaults(resolved);
+          return resolved;
+        });
+        cached.promise=retry;
+        return retry;
       }
       const startedAt = performance.now();
       let metadataPromise: Promise<PdfAnnotationMetadataLoad>;
       if (
         annotationMetadataLoadRef.current?.page === page &&
+        annotationMetadataLoadRef.current.cacheDocument === cacheDocument &&
+        annotationMetadataLoadRef.current.sourcePageIndex === sourcePageIndex &&
         annotationMetadataLoadRef.current.pageKey === pageKey &&
         annotationMetadataLoadRef.current.viewportScale === viewportScale
       ) {
@@ -237,6 +266,8 @@ export function usePdfImportedAnnotations({
         })();
         annotationMetadataLoadRef.current = {
           page,
+          cacheDocument,
+          sourcePageIndex,
           pageKey,
           viewportScale,
           promise: metadataPromise,
@@ -295,6 +326,8 @@ export function usePdfImportedAnnotations({
       })();
       annotationLoadRef.current = {
         page,
+        cacheDocument,
+        sourcePageIndex,
         key: annotationCacheKey,
         id: loadId,
         promise,
@@ -311,6 +344,7 @@ export function usePdfImportedAnnotations({
       pageIndex,
       sourcePageIndex,
       pageKey,
+      publishCopyDefaults,
       viewportScale,
     ],
   );
