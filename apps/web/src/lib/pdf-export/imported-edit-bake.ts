@@ -138,11 +138,28 @@ export function applyImportedPdfAnnotationEdits(
       annotation instanceof PDFDict
         ? annotation.lookup(PDFName.of("Subtype"))
         : null;
-    // Undo of an imported text mark restores the source AP, including links
-    // with no AP. A confirmed visible row alone is not a geometry change.
-    if(!copied&&annotation instanceof PDFDict&&subtype instanceof PDFName&&['Highlight','Underline','StrikeOut','Squiggly','Redact','Link'].includes(subtype.decodeText())&&(!edit.style||!Object.keys(edit.style).length)&&!edit.rotationDeg){
-      const original=annotation.lookup(PDFName.of('Rect')),media=displayedPageBox(page.getMediaBox(),page.getCropBox()),rotation=normalizePageRotation(page.getRotation()?.angle??0),rect=pctRectToPdfRect(edit.box,media,rotation),expected=[rect.x1,rect.y1,rect.x2,rect.y2];
-      if(original instanceof PDFArray&&original.size()===4&&original.asArray().every((value,index)=>value instanceof PDFNumber&&Math.abs(value.asNumber()-expected[index]!)<.00001))continue;
+    // Lock/order edits and Undo retain the source dictionary, including a
+    // Link's absent AP. Paint, copies, and real geometry still use strict export.
+    const metadataOnly = Object.keys(edit.style ?? {}).every(key => key === 'locked' || key === 'order');
+    if (!copied && annotation instanceof PDFDict && subtype instanceof PDFName &&
+      ['Highlight', 'Underline', 'StrikeOut', 'Squiggly', 'Redact', 'Link'].includes(subtype.decodeText()) &&
+      metadataOnly && !edit.rotationDeg) {
+      const original = annotation.lookup(PDFName.of('Rect'));
+      const media = displayedPageBox(page.getMediaBox(), page.getCropBox());
+      const rotation = normalizePageRotation(page.getRotation()?.angle ?? 0);
+      const rect = pctRectToPdfRect(edit.box, media, rotation);
+      const expected = [rect.x1, rect.y1, rect.x2, rect.y2];
+      if (original instanceof PDFArray && original.size() === 4 &&
+        original.asArray().every((value, index) => value instanceof PDFNumber && Math.abs(value.asNumber() - expected[index]!) < .00001)) {
+        if (edit.style?.locked !== undefined) {
+          const sourceFlags = annotation.lookup(PDFName.of('F'));
+          const flags = sourceFlags instanceof PDFNumber ? sourceFlags.asNumber() : 0;
+          annotation.set(PDFName.of('F'), PDFNumber.of(((edit.style.locked ? flags | 128 | 512 : flags & ~128 & ~512) | 4) >>> 0));
+        }
+        if (edit.style?.order !== undefined) ranks.set(`${edit.pageIndex}:${edit.sourceId}`, edit.style.order);
+        if (edit.style?.locked !== undefined || edit.style?.order !== undefined) updated += 1;
+        continue;
+      }
     }
     if (
       !(annotation instanceof PDFDict) ||

@@ -514,3 +514,28 @@ it('copies a source appearance across portrait/landscape pages and foreign PDF a
   const output=await PDFDocument.load(result);const annots=output.getPage(1).node.lookup(PDFName.of('Annots')) as PDFArray;expect(annots.size()).toBe(2);const copied=output.context.lookup(annots.get(1)) as PDFDict;expect((copied.lookup(PDFName.of('NM')) as PDFString).decodeText()).toMatch(/^copy:/);expect((copied.lookup(PDFName.of('Contents')) as PDFString).decodeText()).toBe('kept text');expect(copied.lookup(PDFName.of('AP'))).toBeInstanceOf(PDFDict);const rect=(copied.lookup(PDFName.of('Rect')) as PDFArray).asArray().map(n=>(n as PDFNumber).asNumber());expect(rect[2]!-rect[0]!).toBeCloseTo(20);expect(rect[3]!-rect[1]!).toBeCloseTo(20);
  }
 });
+
+it("exports no-AP Link lock, unlock, arrange and restored history without repainting its source", async () => {
+  const document = await PDFDocument.create();
+  const page = document.addPage([200, 400]);
+  const link = document.context.obj({ Type: "Annot", Subtype: "Link", Rect: [20, 280, 60, 360], F: 2, A: { S: "URI", URI: PDFString.of("https://example.com/source") }, Border: [0, 0, 0] });
+  const target = document.context.register(link);
+  const other = document.context.register(document.context.obj({ Type: "Annot", Subtype: "Link", Rect: [80, 280, 120, 360], Dest: [page.ref, "Fit"] }));
+  page.node.set(PDFName.of("Annots"), document.context.obj([target, other]));
+  const source = await document.save();
+  // Each saved state exports from the immutable source, as Lock / Unlock /
+  // Arrange / Undo / Redo do through confirmed imported history.
+  for (const style of [{ locked: true }, { locked: false }, { order: 2048 }, { locked: false, order: 2048 }, { locked: false }, { locked: false, order: 2048 }, {}, undefined]) {
+    const result = await bakeAnnotationsIntoPdf(source, {}, { importedEdits: [edit(pdfjsId(target), { hidden: false, style })] }) as Uint8Array;
+    const output = await PDFDocument.load(result);
+    const after = output.context.lookup(target) as PDFDict;
+    expect(after.has(PDFName.of("AP"))).toBe(false);
+    expect(after.lookup(PDFName.of("F"))?.toString()).toBe(style?.locked === true ? "646" : style?.locked === false ? "6" : "2");
+    for (const [key, value] of link.entries()) if (key !== PDFName.of("F")) expect(after.get(key)?.toString()).toBe(value.toString());
+    const refs = (output.getPage(0).node.lookup(PDFName.of("Annots")) as PDFArray).asArray();
+    expect(refs.map(String)).toEqual(style?.order === 2048 ? [other, target].map(String) : [target, other].map(String));
+  }
+  for (const overrides of [{ style: { color: "#ff0000" } }, { style: { opacity: .35 } }, { style: { locked: true }, box: { leftPct: .11, topPct: .1, widthPct: .2, heightPct: .2 } }, { style: { order: 2048 }, rotationDeg: 5 }]) {
+    await expect(bakeAnnotationsIntoPdf(source, {}, { importedEdits: [edit(pdfjsId(target), { hidden: false, ...overrides })] })).rejects.toThrow("transformed imported");
+  }
+});
