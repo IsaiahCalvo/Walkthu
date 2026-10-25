@@ -89,3 +89,32 @@ describe("AnnotationToolDock", () => {
     expect(screen.getByRole("button", { name: "Style" })).toBeTruthy();
   });
 });
+
+it('stores typed plain Text border width, colors and dash style as renderable saved metadata',async()=>{
+ const {TextAnnotationView}=await import('./stroke-layer/text-annotation-view');
+ const {normalizeAnnotationStroke}=await import('@/lib/annotation-mutation');
+ const store=getStrokeStyleStore();store.setTextStyle({color:'#000000',opacity:1,widthPx:16,lineStyle:'solid',textFormat:{}});
+ const dock=render(<AnnotationToolDock activeTool="text" placement="command-bar"/>);
+ fireEvent.click(screen.getByRole('button',{name:'Width: 1.5 pt'}));const width=screen.getByRole('textbox',{name:'Width'});fireEvent.change(width,{target:{value:'3'}});fireEvent.keyDown(width,{key:'Enter'});fireEvent.keyDown(document.body,{key:'Escape'});
+ fireEvent.click(screen.getByRole('button',{name:'Border and fill color'}));fireEvent.click(screen.getByRole('button',{name:'#0000FF'}));
+ const borderOpacity=screen.getByRole('textbox',{name:'Opacity percentage'});fireEvent.change(borderOpacity,{target:{value:'30'}});fireEvent.blur(borderOpacity);
+ fireEvent.click(screen.getByRole('tab',{name:'Fill'}));fireEvent.click(screen.getByRole('button',{name:'#FF0000'}));
+ const fillOpacity=screen.getByRole('textbox',{name:'Opacity percentage'});fireEvent.change(fillOpacity,{target:{value:'40'}});fireEvent.blur(fillOpacity);fireEvent.keyDown(document.body,{key:'Escape'});
+ fireEvent.click(screen.getByRole('button',{name:'Style'}));fireEvent.click(screen.getByText('Dashed'));
+ const style=store.getState().text,points=[{xPct:.1,yPct:.1},{xPct:.6,yPct:.1},{xPct:.6,yPct:.4},{xPct:.1,yPct:.4},{xPct:.1,yPct:.1}];
+ const normalized=normalizeAnnotationStroke({points,geometry:{type:'centerline',segments:[points]},color:style.color,opacity:style.opacity,widthPx:style.widthPx,lineStyle:style.lineStyle,text:{kind:'text',value:'Saved note',fontSizePx:style.widthPx,format:style.textFormat}});
+ expect(normalized.ok).toBe(true);if(!normalized.ok)throw new Error('Invalid text metadata');
+ expect(normalized.value.text?.format).toMatchObject({borderWidth:4,borderColor:'#0000FF',borderOpacity:.3,fillColor:'#FF0000',fillOpacity:.4});
+ dock.unmount();const saved=JSON.parse(JSON.stringify(normalized.value));const view=render(<svg><TextAnnotationView stroke={saved} width={800} height={600}/></svg>);const rect=view.container.querySelector('rect')!;
+ expect(rect.getAttribute('stroke')).toBe('#0000FF');expect(rect.getAttribute('fill')).toBe('#FF0000');expect(rect.getAttribute('stroke-width')).toBe('4');expect(rect.getAttribute('stroke-dasharray')).toBe('6 4');
+});
+
+
+it('activates an explicit plain Text border when the user changes its style',()=>{
+ const store=getStrokeStyleStore();store.setTextStyle({color:'#000000',opacity:1,widthPx:16,lineStyle:'solid',textFormat:{}});
+ render(<AnnotationToolDock activeTool="text" placement="command-bar"/>);
+ fireEvent.click(screen.getByRole('button',{name:'Style'}));fireEvent.click(screen.getByText('Dashed'));
+ expect(store.getState().text).toMatchObject({lineStyle:'dashed',textFormat:{borderWidth:2}});
+ fireEvent.click(screen.getByRole('button',{name:'Style'}));fireEvent.click(screen.getByText('Solid'));
+ expect(store.getState().text).toMatchObject({lineStyle:'solid',textFormat:{borderWidth:2}});
+});

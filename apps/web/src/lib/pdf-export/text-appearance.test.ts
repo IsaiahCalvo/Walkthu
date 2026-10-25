@@ -144,3 +144,14 @@ describe("formatted text and callout PDF output", () => {
     expect(commands).not.toMatch(/NaN|Infinity/);
   });
 });
+
+it.each(['solid','dashed','dotted'] as const)('paints and describes a plain Text box with %s paint',async lineStyle=>{
+ const {dict,commands,ap}=await exportAndRead({...sample,callout:false,leader:undefined,lineStyle,format:{borderColor:'#0000ff',borderWidth:4,borderOpacity:.3,fillColor:'#ff0000',fillOpacity:.4}});
+ expect(commands).toContain('0 0 1 RG');expect(commands).toContain('1 0 0 rg');expect(commands).toContain('/Fill gs');expect(commands).toContain('3 w');
+ const bs=dict.lookup(PDFName.of('BS'),PDFDict);expect(bs.lookup(PDFName.of('W'))!.toString()).toBe('3');expect(bs.lookup(PDFName.of('S'))!.toString()).toBe(lineStyle==='solid'?'/S':'/D');
+ const states=ap.dict.lookup(PDFName.of('Resources'),PDFDict).lookup(PDFName.of('ExtGState'),PDFDict);
+ expect(states.lookup(PDFName.of('Border'),PDFDict).lookup(PDFName.of('CA'))!.toString()).toBe('0.3');expect(states.lookup(PDFName.of('Fill'),PDFDict).lookup(PDFName.of('ca'))!.toString()).toBe('0.4');
+});
+it('keeps legacy plain Text without paint borderless',async()=>{
+ const {dict,commands}=await exportAndRead({...sample,callout:false,leader:undefined,format:undefined,lineStyle:undefined});expect(dict.lookup(PDFName.of('Border'),PDFArray).get(2).toString()).toBe('0');expect(commands).not.toContain('/Fill gs');expect(commands).not.toContain('/Border gs');
+});

@@ -1744,7 +1744,7 @@ shouldPaintAnnotations
           />
         ) : null}
 
-        {textDraft && (textDraft.kind === "callout" || textStyle.lineStyle === "cloud") && pageRect.w > 0 ? <TextAnnotationView stroke={{
+        {textDraft && pageRect.w > 0 ? <TextAnnotationView stroke={{
           points: textBoxPoints(textDraft.box, pageRect.w, pageRect.h),
           geometry: { type: "centerline", segments: calloutSegments(textDraft.box, textDraft.leader, pageRect.w, pageRect.h) },
           color: textStyle.color, opacity: textStyle.opacity, widthPx: 2, lineStyle: textStyle.lineStyle,

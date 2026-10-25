@@ -480,7 +480,7 @@ function UndoRedoControls({
       : { canUndo: false, canRedo: false, busy: false };
 
   return (
-    <div className="flex items-center gap-0.5 border-r border-[var(--border-1)] pr-2">
+    <div data-undo-redo-controls="true" className="flex items-center" style={{gap:"var(--chrome-tool-gap, 6px)"}}>
       {(["undo", "redo"] as const).map((direction) => {
         const available =
           direction === "undo" ? availability.canUndo : availability.canRedo;
@@ -504,30 +504,7 @@ function UndoRedoControls({
               }}
               className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors enabled:hover:bg-[var(--bg-elev-2)] enabled:hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                className="h-3.5 w-3.5"
-              >
-                <path
-                  d={
-                    direction === "undo"
-                      ? "M9 14L5 10L9 6"
-                      : "M15 14L19 10L15 6"
-                  }
-                  {...lineAttrs()}
-                  strokeWidth={2}
-                />
-                <path
-                  d={
-                    direction === "undo"
-                      ? "M5 10H16C18.2091 10 20 11.7909 20 14C20 16.2091 18.2091 18 16 18H15"
-                      : "M19 10H8C5.79086 10 4 11.7909 4 14C4 16.2091 5.79086 18 8 18H9"
-                  }
-                  {...lineAttrs()}
-                  strokeWidth={2}
-                />
-              </svg>
+              <SurveyIcon name={direction} size={14}/>
             </button>
           </ToolButtonTooltip>
         );

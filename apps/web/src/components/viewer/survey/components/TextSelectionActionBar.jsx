@@ -1,3 +1,4 @@
+import {useToolbarPopover} from '../use-toolbar-popover';
 import {createPortal} from 'react-dom';
 import {useEffect,useRef} from 'react';
 import Icon from '../text-markup-icons';
@@ -73,6 +74,8 @@ export default function TextSelectionActionBar({
   const linkInputRef = useRef(null);
   useEffect(() => { if (linkEditorOpen) linkInputRef.current?.focus({preventScroll:true}); }, [linkEditorOpen]);
   const hasSelection = Boolean(selection?.pages?.length);
+  const toolbarRef = useRef(null), linkFormRef = useRef(null);
+  useToolbarPopover(linkEditorOpen && hasSelection, () => onLinkCancel?.(), toolbarRef, linkFormRef, true);
   if (!hasSelection) return null;
   const linkActive = activeMarkupTypes.includes('link');
   const redactActive = activeMarkupTypes.includes('redact');
@@ -90,7 +93,7 @@ export default function TextSelectionActionBar({
     buttons[nextIndex]?.focus({ preventScroll: true });
     buttons[nextIndex]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   };
-  const linkEditor = hasSelection && linkEditorOpen ? (<form className="text-selection-action-bar__link-form" data-text-link-editor="true" aria-label="Hyperlink controls" onSubmit={(event) => { event.preventDefault(); onLinkSubmit?.(); }}>
+  const linkEditor = hasSelection && linkEditorOpen ? (<form ref={linkFormRef} className="text-selection-action-bar__link-form" data-text-link-editor="true" aria-label="Hyperlink controls" onSubmit={(event) => { event.preventDefault(); onLinkSubmit?.(); }}>
           <div className="text-selection-action-bar__link-modes">
             {[['web', 'Web address'], ['page', 'Page in document']].map(([mode, label]) => (
               <button key={mode} data-text-link-control="true" type="button" aria-pressed={linkMode === mode} onClick={() => onLinkModeChange?.(mode)} style={{ height: 30, padding: '0 12px', border: 0, borderRadius: 5, background: linkMode === mode ? 'var(--surface-3)' : 'transparent', color: linkMode === mode ? 'var(--text-1)' : 'var(--text-2)', boxShadow: linkMode === mode ? '0 1px 3px rgba(0,0,0,.5)' : 'none', fontSize: 12, cursor: 'pointer' }}>{label}</button>
@@ -117,6 +120,7 @@ export default function TextSelectionActionBar({
   return (
     <div className="text-selection-action-bar" data-text-selection-action-bar="true">
       <div
+        ref={toolbarRef}
         className="text-selection-action-bar__toolbar"
         role="toolbar"
         aria-label="Text markup toolbar"

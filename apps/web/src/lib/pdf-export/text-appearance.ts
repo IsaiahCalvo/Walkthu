@@ -1,3 +1,4 @@
+import {textBoxPaint} from '@/components/viewer/stroke-layer/text-box-paint';
 import {textCloudStroke} from '@/components/viewer/stroke-layer/text-cloud-stroke';
 import {shapePaintModel} from '@/components/viewer/stroke-layer/shape-render-model';
 import {cloudCommandsToPathData} from '@/components/viewer/survey/utils/pdfAnnotationAppearance';
@@ -126,6 +127,7 @@ export function writeTextAnnotation(
   );
   const format = annotation.format ?? {},
     borderWidth = format.borderWidth ?? 2;
+  const paint=textBoxPaint(format,annotation.color,annotation.callout,annotation.lineStyle);
   const cloudStroke=annotation.lineStyle==='cloud'?textCloudStroke(corners,format,annotation.color,annotation.opacity,annotation.callout):null;
   const cloud=cloudStroke?shapePaintModel(cloudStroke,cssWidth,cssHeight)?.cloud:null;
   const cloudToPdf=(x:number,y:number)=>pctPointToPdfPoint({xPct:x/cssWidth,yPct:y/cssHeight},ctx.media,ctx.rotation);
@@ -148,12 +150,8 @@ export function writeTextAnnotation(
   const color = cssColorToRgbTriplet(annotation.color),
     borderColor = cssColorToRgbTriplet(format.borderColor ?? annotation.color);
   const commands: string[] = ["q", "1 J", "1 j"];
-  const dash =
-    annotation.lineStyle === "dashed"
-      ? `[${n(6 * factor)} ${n(4 * factor)}] 0 d`
-      : annotation.lineStyle === "dotted"
-        ? `[${n(2 * factor)} ${n(4 * factor)}] 0 d`
-        : "[] 0 d";
+  const dashValues = paint.dash?.map(value=>value*factor);
+  const dash = dashValues ? `[${dashValues.map(n).join(" ")}] 0 d` : "[] 0 d";
   const graphicsStates = {
     Text: { Type: "ExtGState", CA: annotation.opacity, ca: annotation.opacity },
     Border: {
@@ -254,21 +252,22 @@ export function writeTextAnnotation(
         );
       }
     }
-    if (!cloud && format.fillColor && format.fillColor !== "transparent")
-      commands.push(
-        "/Fill gs",
-        `${cssColorToRgbTriplet(format.fillColor).map(n).join(" ")} rg`,
-        path(box, true),
-        "f",
-      );
-    if(!cloud)commands.push(
-      "/Border gs",
-      `${n(Math.max(1, borderWidth * 0.7) * factor)} w`,
-      dash,
-      path(box, true),
-      "S",
-    );
   }
+  if (!cloud && paint.fill)
+    commands.push(
+      "/Fill gs",
+      `${cssColorToRgbTriplet(paint.fill).map(n).join(" ")} rg`,
+      path(box, true),
+      "f",
+    );
+  if(!cloud && paint.borderWidth > 0)commands.push(
+    "/Border gs",
+    `${borderColor.map(n).join(" ")} RG`,
+    `${n(paint.borderWidth * factor)} w`,
+    dash,
+    path(box, true),
+    "S",
+  );
   if(cloud&&cloudStroke){
     const map=(x:number,y:number)=>{const point=cloudToPdf(x,y);return{x:point.x-rect.x1,y:point.y-rect.y1};};
     if(cloud.fill&&cloudStroke.shape?.fillColor!=='none'){
@@ -412,11 +411,9 @@ export function writeTextAnnotation(
     ),
     C: borderColor,
     CA: annotation.opacity,
-    Border: [
-      0,
-      0,
-      annotation.callout || cloud ? cssPixelsToPdfPoints(borderWidth, ctx.userUnit) : 0,
-    ],
+    Border: [0, 0, (cloudStroke?.widthPx ?? paint.borderWidth) * factor],
+    BS: {W:(cloudStroke?.widthPx ?? paint.borderWidth)*factor,S:!cloud&&dashValues?'D':'S',...(!cloud&&dashValues?{D:dashValues}:{})},
+    ...(paint.fill?{IC:cssColorToRgbTriplet(paint.fill)}:{}),
     ...(cloud?{BE:{S:'C',I:format.cloudIntensity??2}}:{}),
     Q: format.textAlign === "center" ? 1 : format.textAlign === "right" ? 2 : 0,
     RD: [

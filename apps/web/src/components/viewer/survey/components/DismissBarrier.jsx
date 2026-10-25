@@ -72,6 +72,7 @@ export default function DismissBarrier({
   insideSelector = '',
   passthroughSelector = '',
   dismissOnEscape = true,
+  escapeClosesPopover = false,
   mode = 'light',
   menu = false,
 }) {
@@ -165,6 +166,12 @@ export default function DismissBarrier({
       close: (event) => dismiss(event),
       contains: (target) => inside(target),
       typingField,
+      // PDF selection tools retain their captured range while the whole popup
+      // closes. Other editors keep Survey's typing-first Escape behavior.
+      ...(escapeClosesPopover ? { endTyping: (event) => {
+        typingField()?.blur();
+        if (event?.type === 'keydown') dismiss(event);
+      } } : {}),
       passes: (target) => passesOwn(target),
       escape: dismissOnEscape,
     });
@@ -178,7 +185,7 @@ export default function DismissBarrier({
       window.removeEventListener('pointerdown', markPointerDown, true);
       document.removeEventListener('click', onClick, true);
     };
-  }, [active, canDismiss, dismissOnEscape, mode]);
+  }, [active, canDismiss, dismissOnEscape, escapeClosesPopover, mode]);
 
   return null;
 }

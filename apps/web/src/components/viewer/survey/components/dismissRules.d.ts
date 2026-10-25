@@ -7,3 +7,9 @@ export function registerLightPopover(entry: {
   passes?: (target: EventTarget | null) => boolean;
   escape?: boolean;
 }): () => void;
+
+export function watchLightPopover(entry: {
+  close: (event?: Event) => void;
+  contains: (target: EventTarget | null) => boolean;
+  escape?: boolean;
+}): () => void;

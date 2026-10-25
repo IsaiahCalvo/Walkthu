@@ -16,6 +16,7 @@ export async function buildSidecarResult(request:ExportPdfRequest,sourceBytes:Ui
  const included=(index:number)=>!hidden.has(index)&&(!visible||visible.has(index));
  const retained=(marks:ExportAnnotationsByPage):ExportAnnotationsByPage=>Object.fromEntries(Object.entries(marks).filter(([page])=>included(Number(page)-1)));
  const importedEdits=request.importedEdits?.filter(edit=>included(edit.pageIndex));
+ if(importedEdits?.some(edit=>edit.hidden))throw new PdfExportError('Export Annotated PDF to include deleted source annotations. Markup only and Review package cannot apply those deletions.');
  // A sidecar names the untouched source, so its pages and coordinates stay in
  // source order even when the viewer turns, mirrors, hides or reorders pages.
  const write=(bytes:Uint8Array,marks:ExportAnnotationsByPage)=>bake(bytes,retained(marks),request.signal,importedEdits,undefined,undefined,request.documentIdentity);

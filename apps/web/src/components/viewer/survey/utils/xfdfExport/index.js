@@ -59,6 +59,7 @@ export async function buildXfdfFromAnnotatedPdf({ sourceBytes, annotatedBytes, p
   const context = annotatedDoc.context;
   const summary = { written: 0, byElement: {}, skipped: 0, skippedBySubtype: {}, pages: [], customStamps: 0 };
   const annotLines = [];
+  const pageRefs = new Map(annotatedDoc.getPages().map((page, index) => [page.ref.toString(), index]));
 
   annotatedDoc.getPages().forEach((page, pageIndex) => {
     const sourcePage = pageIndex < sourceDoc.getPageCount() ? sourceDoc.getPage(pageIndex) : null;
@@ -66,7 +67,7 @@ export async function buildXfdfFromAnnotatedPdf({ sourceBytes, annotatedBytes, p
     for (const entry of pageAnnotEntries(page)) {
       if (original.has(annotEntryKey(entry)) && !includeSourceAnnotations.includes(`${pageIndex}:${annotEntryKey(entry)}`)) continue;
       const dict = context.lookup(entry);
-      const result = annotDictToXfdf(context, dict, pageIndex);
+      const result = annotDictToXfdf(context, dict, pageIndex, pageRefs);
       if (result.xml) {
         annotLines.push(result.xml);
         summary.written += 1;

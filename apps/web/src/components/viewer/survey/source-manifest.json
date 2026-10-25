@@ -395,7 +395,7 @@
       "source": "src/components/TextSelectionActionBar.jsx",
       "target": "components/TextSelectionActionBar.jsx",
       "sha256": "34d011114c204c7a4914a44ff7c3c4b9e8303b1f9ad3b62be80ce1533f10c8ff",
-      "targetSha256": "734eb9dccc6f72f50550443d9e0e9aa68a9512d08a9386104787e97674b6664b",
+      "targetSha256": "241889424b3aa2558ca52c24638af6539c3957b16db145824993aef71cdde2b6",
       "adaptation": "Walkthru imports, editor/viewer ownership, read-only and anchored portal adapters; source controls retained."
     },
     {
@@ -435,7 +435,7 @@
       "source": "src/AppShell.jsx",
       "target": "../annotation-tool-dock.tsx",
       "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
-      "targetSha256": "df1936bd0e5f9ed0393f2706fb2aaf93f9a816accdab50b82d784c58cdb51461",
+      "targetSha256": "113286269742fbab80bbebcfda21ef41e248413f1827946ca0f71e1e9af0aea2",
       "adaptation": "Extracted toolbar hosts/settings with Walkthru typed state, action and palette adapters; own pins retained; excluded Survey/Spaces/Layers."
     },
     {
@@ -767,7 +767,7 @@
       "source": "src/components/DismissBarrier.jsx",
       "target": "components/DismissBarrier.jsx",
       "sha256": "fa0614e1786dcb0f29ea5ae1644d1e4d36a20ee257e25e4132c3cabe4856d83c",
-      "targetSha256": "47014a63232af2862990cac25a289a52597b7eb261d86792d8b07190115afded",
+      "targetSha256": "607bcb0298d57bf8703ba24d1bab53f45f5d97809aaf687536b250296c68854c",
       "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
     },
     {
@@ -781,7 +781,7 @@
       "source": "src/components/CompactColorPicker.jsx",
       "target": "components/CompactColorPicker.jsx",
       "sha256": "0ac1c5efa4cd5e97f5d6c1f746a3fc6ac0c596c6cf15242d43b900699ab48fb9",
-      "targetSha256": "dc23f4befbd975138de4c7673c404345cce05755abb2f0f6a2f85bfed08fc579",
+      "targetSha256": "2fbeb164945ce9988d06c2c11e04e0076dc50b9253f2837d7e65dfde60f2d22f",
       "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
     },
     {
@@ -849,7 +849,7 @@
       "source": "src/utils/xfdfExport/annotToXfdf.js",
       "target": "utils/xfdfExport/annotToXfdf.js",
       "sha256": "acf294151a4479ff1bbf4af1065c53a872fd8df683ec02e3216756e894266de0",
-      "targetSha256": "acf294151a4479ff1bbf4af1065c53a872fd8df683ec02e3216756e894266de0"
+      "targetSha256": "0cefbc17ba653b3a878f45aa49a9db282d75a47585fbd358e7e15bab6fcc2fdc"
     },
     {
       "source": "src/utils/xfdfExport/deliverFile.js",
@@ -867,7 +867,7 @@
       "source": "src/utils/xfdfExport/index.js",
       "target": "utils/xfdfExport/index.js",
       "sha256": "3c627102c600e8a724df7e883cd8a16dccf43d93b2c57b3f295bc1349cb8d2da",
-      "targetSha256": "87dc9f8d7ef37c74f8077eb7c526e40dd0510b366fca0fbcb987cfcc0b49b2aa",
+      "targetSha256": "8c750998b0bba0b333e4a6cf62e23ad1761ed18bd5c819100f48fb9bdf211728",
       "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
     },
     {

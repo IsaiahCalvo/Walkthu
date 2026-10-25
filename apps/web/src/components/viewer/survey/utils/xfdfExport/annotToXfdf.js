@@ -5,7 +5,7 @@
 // Element and attribute names follow Adobe's XFDF 3.0 spec, which is what
 // Acrobat, Bluebeam, PDF-XChange and Foxit read.
 
-import { PDFName } from 'pdf-lib';
+import { PDFArray, PDFName, PDFRef } from 'pdf-lib';
 import {
   formatNumber,
   formatNumberList,
@@ -17,6 +17,7 @@ import {
   xmlTextElement,
 } from './xfdfXml.js';
 import {
+  lookup,
   readDict,
   readName,
   readNames,
@@ -103,7 +104,7 @@ const STANDARD_STAMP_NAMES = new Set([
   'Confidential', 'Final', 'Sold', 'Departmental', 'ForComment', 'TopSecret', 'Draft', 'ForPublicRelease',
 ]);
 
-function typeSpecific(element, context, dict) {
+function typeSpecific(element, context, dict, pageRefs) {
   const attrs = {};
   const children = [];
   if (element === 'line') {
@@ -154,6 +155,20 @@ function typeSpecific(element, context, dict) {
     if (uri) {
       const uriEl = xmlElement('URI', { Name: uri }, [], `${I3}  `);
       children.push(xmlElement('OnActivation', {}, [xmlElement('Action', {}, [uriEl], I3)], I2));
+    } else {
+      // Native page links use [page reference /Fit]. XFDF's Page is the
+      // zero-based source page index, never the PDF object number or UI order.
+      const destination = lookup(context, dict, 'Dest') || (action && readName(context, action, 'S') === 'GoTo' ? lookup(context, action, 'D') : null);
+      const ref = destination instanceof PDFArray ? destination.get(0) : null;
+      const fit = destination instanceof PDFArray ? destination.get(1) : null;
+      const page = ref instanceof PDFRef ? pageRefs.get(ref.toString()) : undefined;
+      if (page === undefined || !(fit instanceof PDFName) || fit.decodeText() !== 'Fit') {
+        throw new Error('Export Annotated PDF to preserve this unsupported link destination.');
+      }
+      const fitEl = xmlElement('Fit', { Page: String(page) }, [], `${I3}      `);
+      const destEl = xmlElement('Dest', {}, [fitEl], `${I3}    `);
+      const goTo = xmlElement('GoTo', {}, [destEl], `${I3}  `);
+      children.push(xmlElement('OnActivation', {}, [xmlElement('Action', {}, [goTo], I3)], I2));
     }
   }
   return { attrs, children };
@@ -162,11 +177,11 @@ function typeSpecific(element, context, dict) {
 /**
  * @returns {{ element: string, subtype: string, xml: string } | { skipped: string, subtype: string }}
  */
-export function annotDictToXfdf(context, dict, pageIndex) {
+export function annotDictToXfdf(context, dict, pageIndex, pageRefs = new Map()) {
   const subtype = dict?.get?.(PDFName.of('Subtype'))?.decodeText?.() || 'Unknown';
   const element = XFDF_ELEMENT_BY_SUBTYPE[subtype];
   if (!element) return { skipped: 'unsupported-subtype', subtype };
-  const extra = typeSpecific(element, context, dict);
+  const extra = typeSpecific(element, context, dict, pageRefs);
   if (!extra) return { skipped: 'missing-geometry', subtype };
   if (extra.skipped) return { skipped: extra.skipped, subtype };
   const attrs = { ...commonAttrs(context, dict, pageIndex), ...extra.attrs };

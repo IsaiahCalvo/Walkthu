@@ -279,6 +279,7 @@ const CompactColorPicker = ({
     // invisible full-screen backdrop, and a tap there must only close the sheet
     // — never fall through to the page or the strip behind it.
     dismissMode = 'light',
+    escapeClosesPopover = false,
 }) => {
     const isPhone = platform === 'phone';
     /*
@@ -1290,6 +1291,7 @@ const CompactColorPicker = ({
                still reaches the other swatch, no second tap needed. */
             passthroughSelector={COLOUR_TRIGGER_SELECTOR}
             mode={dismissMode}
+            escapeClosesPopover={escapeClosesPopover}
             onDismiss={onClose}
         />
         <div

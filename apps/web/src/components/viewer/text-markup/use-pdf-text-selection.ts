@@ -42,7 +42,7 @@ export function usePdfTextSelectionCapture(ref:RefObject<HTMLDivElement|null>,ac
   const id=active.walkthroughId;
   let preservingMarkup = false;
   const onPointerDown=(event:PointerEvent)=>{const target=event.target instanceof Element?event.target:null;preservingMarkup=Boolean(target?.closest('[data-text-markup-host], [data-text-selection-quick-menu], [data-rich-text-toolbar]'));if(!preservingMarkup&&!target?.closest('.pdfjsTextLayer'))textMarkupStore.set(id,{selection:null});};
-  const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'){preservingMarkup=false;textMarkupStore.set(id,{selection:null});window.getSelection()?.removeAllRanges();}};
+  const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented){preservingMarkup=false;textMarkupStore.set(id,{selection:null});window.getSelection()?.removeAllRanges();}};
   const capture=()=>{
    const shell=ref.current,selection=window.getSelection();if(!shell||!selection)return;
    const anchor=selection.anchorNode;

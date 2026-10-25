@@ -1,4 +1,5 @@
-import {describe,it,expect} from 'vitest';
+import {describe,it,expect,vi} from 'vitest';
+import * as thumbnails from '@/components/viewer/survey/utils/annotationBundle/thumbnails';
 import {PDFDocument,PDFName,PDFString} from 'pdf-lib';
 import {buildAnnotatedPdfBlob,type BakePdfLike,type FetchLike} from './download-export';
 import {bakeAnnotationsIntoPdf,type BakeResult} from './bake-annotations';
@@ -23,4 +24,53 @@ it('exports changed source-native marks while retaining their existing name',asy
 });
 it('keeps source sheet identity after the viewer reorders pages',async()=>{
  const doc=await PDFDocument.create();doc.addPage([300,400]);doc.addPage([300,400]);const bytes=await doc.save();const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',fileName:'Plan',format:'xfdf',pageOrder:[1,0],annotationsByPage:{1:[{type:'text-markup',id:'on-original-first-page',kind:'highlight',text:'',quads:[quad],color:'#ffff00',opacity:.4}]}},fetchBytes(bytes),bake);expect(await result.blob.text()).toContain('page="0"');
+});
+
+it.each([true,false])('keeps internal page links in original PDF order (stable=%s)',async stable=>{
+ const doc=await PDFDocument.create();doc.addPage([300,400]);doc.addPage([300,400]);const bytes=await doc.save();
+ const documentIdentity={floorId:'11111111-1111-4111-8111-111111111111',assetId:'22222222-2222-4222-8222-222222222222'};
+ const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',format:'xfdf',fileName:'Plan',pageOrder:[1,0],documentIdentity,annotationsByPage:{1:[{type:'text-markup',id:'page-link',kind:'link',text:'private selection',quads:[quad],color:'#000000',opacity:1,...(stable?{pageTarget:{...documentIdentity,pageIndex:1}}:{pageNumber:2})}]}},fetchBytes(bytes),bake);
+ const xml=await result.blob.text();expect(xml).toContain('<link page="0"');expect(xml).toContain('<GoTo>');expect(xml).toContain('<Fit Page="1"/>');expect(xml).not.toContain('private selection');
+});
+
+it.each(['line','polyline','polygon'] as const)('preserves %s dash metadata through native PDF and XFDF',async kind=>{
+ const doc=await PDFDocument.create();doc.addPage([300,400]);const bytes=await doc.save();
+ for(const lineStyle of ['dashed','dotted'] as const){
+  const points=[{xPct:.1,yPct:.1},{xPct:.8,yPct:.2},{xPct:.6,yPct:.7},...(kind==='polygon'?[{xPct:.1,yPct:.1}]:[])];
+  const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',format:'xfdf',fileName:'Plan',annotationsByPage:{1:[{type:'shape',id:'shape',stroke:{points,geometry:{type:'centerline',segments:[points]},color:'#123456',opacity:.7,widthPx:4,lineStyle,shape:{kind,arrowheadStyle:'none',startArrowheadStyle:'none'}}}]}},fetchBytes(bytes),bake);
+  const xml=await result.blob.text();expect(xml).toContain('style="dash"');expect(xml).toContain(lineStyle==='dashed'?'dashes="12,7.5"':'dashes="0,6.6"');
+ }
+});
+
+it.each(['xfdf','review'] as const)('refuses %s with included imported deletions but full PDF still removes them',async format=>{
+ const doc=await PDFDocument.create(),page=doc.addPage([300,400]);doc.addPage([300,400]);const ref=doc.context.register(doc.context.obj({Type:'Annot',Subtype:'Square',Rect:[10,10,30,30],AP:{N:doc.context.register(doc.context.flateStream('0 0 20 20 re S',{Type:'XObject',Subtype:'Form',BBox:[0,0,20,20]}))}}));page.node.set(PDFName.of('Annots'),doc.context.obj([ref]));const bytes=await doc.save();
+ const edit={walkthroughId:'w',floorId:'f',assetId:'a',sourceAssetId:'a',updatedAt:new Date().toISOString(),revision:1,pageIndex:0,sourceId:`${ref.objectNumber}R`,hidden:true,rotationDeg:0,box:{leftPct:.1,topPct:.1,widthPct:.2,heightPct:.2}};
+ const request={sourceUrl:'/pdf',fileName:'Plan',format,annotationsByPage:{},importedEdits:[edit]};
+ await expect(buildAnnotatedPdfBlob(request,fetchBytes(bytes),bake)).rejects.toThrow(/Export Annotated PDF.*delet/i);
+ const pdf=await buildAnnotatedPdfBlob({...request,format:'pdf'},fetchBytes(bytes),bake);expect(pdf.removed).toBe(1);
+ const read=await PDFDocument.load(await pdf.blob.arrayBuffer());expect(read.getPage(0).node.Annots()?.size()??0).toBe(0);
+ // A deleted mark on a page excluded from this sidecar must not block it.
+ const filtered=await buildAnnotatedPdfBlob({...request,format:'xfdf',pageOrder:[1]},fetchBytes(bytes),bake);expect(filtered.removed).toBe(0);
+ const hidden=await buildAnnotatedPdfBlob({...request,format:'xfdf',pageLayout:[{pageIndex:0,hidden:true},{pageIndex:1}]},fetchBytes(bytes),bake);expect(hidden.removed).toBe(0);
+ const undone=await buildAnnotatedPdfBlob({...request,format:'xfdf',importedEdits:[{...edit,hidden:false}]},fetchBytes(bytes),bake);expect(undone.removed).toBe(0);
+});
+
+
+it('includes working page links and text-border dashes in the actual review ZIP',async()=>{
+ // Only raster thumbnail drawing needs a browser; native bake, XFDF reader,
+ // audit, manifest and ZIP writer all run here.
+ const thumbnail=vi.spyOn(thumbnails,'renderBundleThumbnails').mockResolvedValue({files:[],pages:[1],truncated:false});
+ try{
+  const doc=await PDFDocument.create();doc.addPage([300,400]);doc.addPage([300,400]);const bytes=await doc.save();
+  const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',format:'review',fileName:'Plan',pageOrder:[1,0],annotationsByPage:{1:[
+   {type:'text-markup',id:'zip-link',kind:'link',text:'private selection',quads:[quad],color:'#000000',opacity:1,pageNumber:2},
+   {type:'text',id:'zip-text',leftPct:.1,topPct:.3,widthPct:.4,heightPct:.2,callout:false,value:'Visible note',fontSizePx:16,color:'#000000',opacity:1,lineStyle:'dotted',format:{borderColor:'#0000ff',borderWidth:4,fillColor:'#ff0000'}}
+  ]}},fetchBytes(bytes),bake);
+  expect(result.blob.type).toBe('application/zip');expect(result.written).toBe(2);const archive=await result.blob.text();expect(archive).toContain('annotations.xfdf');expect(archive).toContain('<Fit Page="1"/>');expect(archive).toContain('style="dash"');expect(archive).toContain('dashes="1.5,3"');expect(archive).not.toContain('private selection');
+ }finally{thumbnail.mockRestore();}
+});
+it('keeps cloud border metadata cloudy rather than dashed',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([300,400]);const bytes=await doc.save();
+ const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',format:'xfdf',fileName:'Plan',annotationsByPage:{1:[{type:'text',id:'cloud-text',leftPct:.1,topPct:.3,widthPct:.4,heightPct:.2,callout:false,value:'Cloud note',fontSizePx:16,color:'#000000',opacity:1,lineStyle:'cloud',format:{borderWidth:4,fillColor:'#ff0000'}}]}},fetchBytes(bytes),bake);
+ const xml=await result.blob.text();expect(xml).toContain('style="cloudy"');expect(xml).not.toContain('dashes=');
 });

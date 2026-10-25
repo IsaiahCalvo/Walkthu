@@ -75,3 +75,20 @@ class FakeCanvas {
     );
   }
 }
+
+const previewPdfjs=vi.hoisted(()=>({GlobalWorkerOptions:{workerSrc:'./pdf.worker.mjs'},getDocument:vi.fn()}));
+vi.mock('react-pdf',()=>({pdfjs:previewPdfjs}));
+it('prepares a first-upload preview without a viewer having set the PDF worker path',async()=>{
+ const {createPdfFirstPagePreview}=await import('./pdf-first-page-preview');
+ previewPdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.mjs';
+ const cleanup=vi.fn(),destroy=vi.fn(async()=>{}),render=vi.fn(()=>({promise:Promise.resolve()}));
+ previewPdfjs.getDocument.mockImplementation(()=>{
+  if(previewPdfjs.GlobalWorkerOptions.workerSrc!=='/pdf.worker.min.mjs')throw new Error('PDF.js default relative worker is not served by the app');
+  return {promise:Promise.resolve({getPage:async()=>({getViewport:({scale}:{scale:number})=>({width:640*scale,height:480*scale}),render,cleanup}),destroy})};
+ });
+ const originalCreateElement=document.createElement.bind(document),spy=vi.spyOn(document,'createElement').mockImplementation(((tagName:string)=>tagName==='canvas'?new FakeCanvas([]) as unknown as HTMLCanvasElement:originalCreateElement(tagName)) as typeof document.createElement);
+ try{
+  const file=new File(['%PDF-1.7'],'first-upload.pdf',{type:'application/pdf'});Object.defineProperty(file,'arrayBuffer',{value:async()=>new TextEncoder().encode('%PDF-1.7').buffer});
+  const result=await createPdfFirstPagePreview(file);expect(result.blob.type).toBe('image/jpeg');expect(result.blob.size).toBeLessThanOrEqual(300*1024);expect(render).toHaveBeenCalledOnce();expect(cleanup).toHaveBeenCalledOnce();expect(destroy).toHaveBeenCalledOnce();
+ }finally{spy.mockRestore();}
+});

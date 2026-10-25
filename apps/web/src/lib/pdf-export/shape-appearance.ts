@@ -41,7 +41,8 @@ export function writeShapeAnnotation(annotation:ExportShape,ctx:AdapterContext):
   commands.push(`${cssColorToRgbTriplet(model.fill).map(n).join(' ')} rg`,commandsForPath(fillPath,at),'f','Q');
  }
  commands.push('/Border gs',`${rgb} RG`,`${rgb} rg`,`${n(stroke.widthPx*factor)} w`);
- commands.push(stroke.lineStyle==='dashed'?`[${n(stroke.widthPx*4*factor)} ${n(stroke.widthPx*2.5*factor)}] 0 d`:stroke.lineStyle==='dotted'?`[0 ${n(stroke.widthPx*2.2*factor)}] 0 d`:'[] 0 d');
+ const dash=stroke.lineStyle==='dashed'?[stroke.widthPx*4*factor,stroke.widthPx*2.5*factor]:stroke.lineStyle==='dotted'?[0,stroke.widthPx*2.2*factor]:null;
+ commands.push(dash?`[${dash.map(n).join(' ')}] 0 d`:'[] 0 d');
  for(const path of paths)commands.push(commandsForPath(path,at),'S');
  commands.push('[] 0 d');
  for(const spec of model.heads){
@@ -66,5 +67,5 @@ export function writeShapeAnnotation(annotation:ExportShape,ctx:AdapterContext):
  const raw=stroke.geometry.segments[0]!.map(p=>pctPointToPdfPoint(p,ctx.media,ctx.rotation));
  const linear=shape.kind==='line'||shape.kind==='arrow',subtype=linear?'Line':shape.kind==='polyline'?'PolyLine':'Polygon';
  const scale=stroke.measure?.scale;
- return registerAnnotationDict(ctx.pdfDoc,{Type:'Annot',Subtype:subtype,NM:PDFString.of(annotationName(annotation.id)),Rect:[rect.x1,rect.y1,rect.x2,rect.y2],C:color,...(model.fill?{IC:cssColorToRgbTriplet(model.fill)}:{}),CA:stroke.opacity,F:4,Border:[0,0,stroke.widthPx*factor],AP:{N:ap},Contents:PDFString.of(label?.text??''),...(linear?{L:raw.slice(0,2).flatMap(p=>[p.x,p.y]),LE:[PDFName.of(endings[shape.startArrowheadStyle??'none']!),PDFName.of(endings[shape.arrowheadStyle??'none']!)]}:{Vertices:raw.flatMap(p=>[p.x,p.y])}),...(cloud?{BE:{S:'C',I:shape.cloudIntensity??2}}:{}),...(scale?{Measure:{Type:'Measure',Subtype:'RL',R:PDFString.of(scale.label),X:[{Type:'NumberFormat',U:PDFString.of(scale.unit),C:1/scale.ptPerUnit}],D:[{Type:'NumberFormat',U:PDFString.of(scale.unit),C:1/scale.ptPerUnit}],A:[{Type:'NumberFormat',U:PDFString.of(`sq ${scale.unit}`),C:1/(scale.ptPerUnit*scale.ptPerUnit)}]}}:{})});
+ return registerAnnotationDict(ctx.pdfDoc,{Type:'Annot',Subtype:subtype,NM:PDFString.of(annotationName(annotation.id)),Rect:[rect.x1,rect.y1,rect.x2,rect.y2],C:color,...(model.fill?{IC:cssColorToRgbTriplet(model.fill)}:{}),CA:stroke.opacity,F:4,Border:[0,0,stroke.widthPx*factor],BS:{W:stroke.widthPx*factor,S:dash?'D':'S',...(dash?{D:dash}:{})},AP:{N:ap},Contents:PDFString.of(label?.text??''),...(linear?{L:raw.slice(0,2).flatMap(p=>[p.x,p.y]),LE:[PDFName.of(endings[shape.startArrowheadStyle??'none']!),PDFName.of(endings[shape.arrowheadStyle??'none']!)]}:{Vertices:raw.flatMap(p=>[p.x,p.y])}),...(cloud?{BE:{S:'C',I:shape.cloudIntensity??2}}:{}),...(scale?{Measure:{Type:'Measure',Subtype:'RL',R:PDFString.of(scale.label),X:[{Type:'NumberFormat',U:PDFString.of(scale.unit),C:1/scale.ptPerUnit}],D:[{Type:'NumberFormat',U:PDFString.of(scale.unit),C:1/scale.ptPerUnit}],A:[{Type:'NumberFormat',U:PDFString.of(`sq ${scale.unit}`),C:1/(scale.ptPerUnit*scale.ptPerUnit)}]}}:{})});
 }

@@ -13,7 +13,7 @@ export async function createPdfFirstPagePreview(
   file: File,
 ): Promise<PdfFirstPagePreview> {
   const { pdfjs } = await import("react-pdf");
-  pdfjs.GlobalWorkerOptions.workerSrc ||= "/pdf.worker.min.mjs";
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
   const bytes = new Uint8Array(await file.arrayBuffer());
   const loadingTask = pdfjs.getDocument({ data: bytes });
   const document = await loadingTask.promise;

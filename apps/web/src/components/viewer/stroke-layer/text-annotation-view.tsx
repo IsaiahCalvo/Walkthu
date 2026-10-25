@@ -1,3 +1,4 @@
+import {textBoxPaint} from "./text-box-paint";
 import {ShapeStrokeView} from "./shape-render";
 import {textCloudStroke} from "./text-cloud-stroke";
 import type { CSSProperties } from "react";
@@ -63,12 +64,8 @@ export function TextAnnotationView({
   }));
   const color = format.borderColor ?? stroke.color,
     borderWidth = format.borderWidth ?? 2;
-  const dash =
-    stroke.lineStyle === "dashed"
-      ? "6 4"
-      : stroke.lineStyle === "dotted"
-        ? "2 4"
-        : undefined;
+  const paint = textBoxPaint(format,stroke.color,stroke.text.kind==="callout",stroke.lineStyle);
+  const dash = paint.dash?.join(" ");
   const headStyle = format.arrowheadStyle ?? "solidTriangle";
   const angle = line
     ? Math.atan2(line[2]!.y - line[1]!.y, line[2]!.x - line[1]!.x)
@@ -119,7 +116,7 @@ export function TextAnnotationView({
         </g>
       ) : null}
       <g transform={`rotate(${box.angle} ${box.x} ${box.y})`}>
-        {stroke.lineStyle === "cloud" ? <ShapeStrokeView stroke={textCloudStroke([{xPct:box.x/width,yPct:box.y/height},{xPct:(box.x+box.width)/width,yPct:box.y/height},{xPct:(box.x+box.width)/width,yPct:(box.y+box.height)/height},{xPct:box.x/width,yPct:(box.y+box.height)/height}],format,stroke.color,stroke.opacity,stroke.text.kind==="callout")} width={width} height={height}/> : stroke.text.kind === "callout" ? (
+        {stroke.lineStyle === "cloud" ? <ShapeStrokeView stroke={textCloudStroke([{xPct:box.x/width,yPct:box.y/height},{xPct:(box.x+box.width)/width,yPct:box.y/height},{xPct:(box.x+box.width)/width,yPct:(box.y+box.height)/height},{xPct:box.x/width,yPct:(box.y+box.height)/height}],format,stroke.color,stroke.opacity,stroke.text.kind==="callout")} width={width} height={height}/> : paint.fill || paint.borderWidth > 0 ? (
           <rect
             x={box.x}
             y={box.y}
@@ -128,9 +125,9 @@ export function TextAnnotationView({
             rx={0}
             fill={format.fillColor ?? "transparent"}
             fillOpacity={format.fillOpacity ?? 1}
-            stroke={color}
+            stroke={paint.borderWidth > 0 ? color : "none"}
             strokeOpacity={format.borderOpacity ?? stroke.opacity}
-            strokeWidth={Math.max(1, borderWidth * 0.7)}
+            strokeWidth={paint.borderWidth}
             strokeDasharray={dash}
           />
         ) : null}
