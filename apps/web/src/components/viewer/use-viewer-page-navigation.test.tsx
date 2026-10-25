@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { Dispatch, SetStateAction } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FloorRecord } from "@/lib/walkthroughs";
@@ -330,6 +330,28 @@ describe("useViewerPageNavigation", () => {
     await act(async()=>{await result.current.restorePageView(view,[{floorId:"floor-1",assetId:"asset-1",pageIndex:1},{floorId:"floor-1",assetId:"asset-1",pageIndex:0}]);slow.resolve(exactGeometry(1));await jump;});
     expect(transformRef.current).toEqual({tx:100,ty:-426,scale:.5});
     expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-1:0");
+  });
+
+  it.each(["undo", "copy"] as const)("keeps %s restoration in charge when outside page and search jumps arrive during exact geometry",async(phase)=>{
+    const {result,transformRef,setTransform}=renderNavigationHarness({offsets:{0:0,1:816,1000001:816},layerHeight:{current:2400}});
+    const view={activePageKey:"floor-1:0",transform:{tx:210,ty:24,scale:.75},zoomMode:"custom" as const,selectedPageKeys:["floor-1:0"],pageOffset:{left:0,top:0}};
+    const geometry=deferredGeometry();mocks.preparePdfPage.mockReturnValueOnce(geometry.promise);
+    act(()=>result.current.beginPageViewChange());
+    let restored!:ReturnType<typeof result.current.restorePageView>;
+    act(()=>{restored=result.current.restorePageView(view,[{floorId:"floor-1",assetId:"asset-1",pageIndex:0},{floorId:"floor-1",assetId:"asset-1",pageIndex:1},{floorId:"floor-1",assetId:"asset-1",pageIndex:1000001,sourcePageIndex:0}],phase==="copy"?["floor-1:1000001"]:undefined);});
+    await waitFor(()=>expect(mocks.preparePdfPage).toHaveBeenCalledOnce());
+    await act(async()=>{
+      expect(await result.current.handleJump("floor-1",1)).toBe(false);
+      await result.current.handleJumpToSearchResult({id:"late-search",sheetKey:"floor-1:1",floorId:"floor-1",pageIndex:1,sheetNumber:2,matchIndex:0,length:4,snippet:"test",snippetMatchIndex:0,rectangles:[],bounds:{x:20,y:30,width:40,height:10,centerX:40,centerY:35}});
+    });
+    expect(mocks.preparePdfPage).toHaveBeenCalledOnce();expect(setTransform).not.toHaveBeenCalled();
+    await act(async()=>{geometry.resolve(exactGeometry(phase==="copy"?1000001:0));await restored;});
+    expect(mocks.setActivePageKey).toHaveBeenLastCalledWith(phase==="copy"?"floor-1:1000001":"floor-1:0");
+    if(phase==="undo")expect(transformRef.current).toEqual(view.transform);
+    else expect((await restored).transform).toEqual(transformRef.current);
+    expect(result.current.activeSearchResultId).toBeNull();
+    act(()=>result.current.endPageViewChange());
+    await act(async()=>{expect(await result.current.handleJump("floor-1",1)).toBe(true);});
   });
 
   it("does not restore camera or page selection in a hidden viewer",async()=>{

@@ -326,7 +326,7 @@ export function useViewerPageNavigation({
 
   // The viewer has no native scroll; jumps query the mounted page wrapper or
   // asset canvas and reposition the zoom layer transform directly.
-  const handleJump = useCallback(
+  const jumpToPage = useCallback(
     async (floorId: string, pageIndex: number, fitToPage=false) => {
       if (!zoomLayerRef.current || !viewportRef.current) return;
 
@@ -402,8 +402,18 @@ export function useViewerPageNavigation({
     ],
   );
 
+  // Page changes hold navigation until their view settles. Restore uses the
+  // private jump directly; user page/search jumps cannot take its abort slot.
+  const handleJump = useCallback(
+    async (floorId: string, pageIndex: number, fitToPage = false) => {
+      if (pageViewChangingRef.current) return false;
+      return jumpToPage(floorId, pageIndex, fitToPage);
+    }, [jumpToPage],
+  );
+
   const handleJumpToSearchResult = useCallback(
     async (result: RailSearchResult) => {
+      if (pageViewChangingRef.current) return;
       if (!result.bounds) {
         const jumped = await handleJump(result.floorId, result.pageIndex);
         if (jumped) setActiveSearchResultId(result.id);
@@ -499,8 +509,8 @@ export function useViewerPageNavigation({
     pageJumpAbortRef.current?.abort();
   }, []);
   const endPageViewChange = useCallback(() => { pageViewChangingRef.current = false; }, []);
-  const currentNavigation = useRef({ prepareGeometryForJump, handleJump, sheetEntries });
-  useLayoutEffect(() => { currentNavigation.current = { prepareGeometryForJump, handleJump, sheetEntries }; });
+  const currentNavigation = useRef({ prepareGeometryForJump, jumpToPage, sheetEntries });
+  useLayoutEffect(() => { currentNavigation.current = { prepareGeometryForJump, jumpToPage, sheetEntries }; });
 
   const restorePageView = useCallback(async (
     view: PageHistoryView,
@@ -521,7 +531,7 @@ export function useViewerPageNavigation({
     if (!activeKey) return { ...view, activePageKey: null, selectedPageKeys };
     const split = activeKey.lastIndexOf(":"), floorId = activeKey.slice(0, split), pageIndex = Number(activeKey.slice(split + 1));
     if (selection || activeKey !== view.activePageKey) {
-      if (!(await currentNavigation.current.handleJump(floorId, pageIndex))) throw new Error("Page view is not ready.");
+      if (!(await currentNavigation.current.jumpToPage(floorId, pageIndex))) throw new Error("Page view is not ready.");
     } else {
       const request = beginPageJump();
       const snapshots = await currentNavigation.current.prepareGeometryForJump(floorId, pageIndex, request);

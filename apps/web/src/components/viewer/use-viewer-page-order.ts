@@ -116,11 +116,16 @@ export function useViewerPageOrder({
         return false;
       }
       const requestGeneration = generation.current;
+      let orderAcknowledged = false;
       const restoreView = async (snapshot: PageHistoryView, targetOrder: PageOrderReference[], selected?: string[]) => {
         try { return await view?.current?.restore(snapshot, targetOrder, selected); }
         catch {
           if (generation.current === requestGeneration) {
-            const next = { ...stateRef.current, error: "Page order updated, but the view could not be restored. Reload to reopen the page." };
+            const viewError = orderAcknowledged
+              ? "Pages saved, but the view could not be restored. Reload to reopen the page."
+              : "The view could not be restored. Reload to reopen the page.";
+            const reason = stateRef.current.error;
+            const next = { ...stateRef.current, error: reason ? `${reason} ${viewError}` : viewError };
             stateRef.current = next;
             setState(next);
           }
@@ -158,6 +163,7 @@ export function useViewerPageOrder({
           ? await copyPageOrderAction({ ...request, copies })
           : await savePageOrderAction(request);
         if (generation.current !== requestGeneration) return false;
+        orderAcknowledged = result.ok;
         const contentLoaded =
           result.ok && copies.length
             ? await refreshCopiedPageContent(walkthroughId)

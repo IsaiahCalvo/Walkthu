@@ -75,8 +75,22 @@ describe("viewer page order persistence", () => {
     const changed=[page(1),page(0)];save.mockResolvedValue({ok:true,order:changed,revision:1});
     const {result}=renderHook(()=>useViewerPageOrder({walkthroughId:"view-error",initialOrder:[page(0),page(1)],canEdit:true,view}));
     await act(async()=>{expect(await result.current.saveOrder(changed)).toBe(true);});
-    expect(result.current.order).toEqual(changed);expect(result.current.revision).toBe(1);expect(result.current.error).toContain("view could not be restored");
+    expect(result.current.order).toEqual(changed);expect(result.current.revision).toBe(1);expect(result.current.error).toContain("view could not be restored");expect(result.current.error).toContain("Pages saved");
   });
+  it.each(["rejected", "thrown", "notes"] as const)("keeps the real %s save error when rollback view also fails",async(failure)=>{
+    const snapshot={activePageKey:"floor:0",transform:{tx:110,ty:24,scale:.8},zoomMode:"custom" as const,selectedPageKeys:["floor:0"]};
+    const view={current:{capture:()=>snapshot,begin:vi.fn(),restore:vi.fn().mockRejectedValue(new Error("unmounted view")),end:vi.fn()}};
+    const before=[page(0),page(1)],after=[page(1),page(0)];
+    const {result}=renderHook(()=>useViewerPageOrder({walkthroughId:"failed-view-"+failure,initialOrder:before,canEdit:true,view}));
+    if(failure==="rejected")save.mockResolvedValue({ok:false,reason:"Permission changed. Reload and try again."});
+    else if(failure==="thrown")save.mockRejectedValue(new Error("offline"));
+    await act(async()=>{expect(await result.current.saveOrder(after,true,failure==="notes"?[{floorId:"floor",sourcePageIndex:0,pageIndex:1000001}]:[],failure==="notes"?async()=>false:undefined)).toBe(false);});
+    expect(result.current.order).toEqual(before);expect(result.current.revision).toBe(0);expect(result.current.pending).toBe(false);
+    expect(result.current.error).toContain(failure==="rejected"?"Permission changed":failure==="thrown"?"Could not save page order":"latest notes could not save");
+    expect(result.current.error).toContain("view could not be restored");expect(result.current.error).not.toContain("Page order updated");
+    if(failure==="notes")expect(copy).not.toHaveBeenCalled();
+  });
+
   it("waits for the latest notes and refreshed copy content before releasing the shared gate",async()=>{
     const record=vi.fn(),unregister=onPageHistory(record);let saveNotes!:(ok:boolean)=>void,loadContent!:(ok:boolean)=>void;
     const copied=[page(0),{...page(1000001),sourcePageIndex:0}],copies=[{floorId:"floor",sourcePageIndex:0,pageIndex:1000001}];
