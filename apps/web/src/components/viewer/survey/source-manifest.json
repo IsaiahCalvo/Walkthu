@@ -1072,7 +1072,7 @@
       "source": "src/components/PdfjsViewerContainer.jsx",
       "target": "../use-viewer-page-navigation.ts",
       "sha256": "1ba9911984b66ac85881be3d48b1ad792b75aa620db7e0bc94d1df2189cca6e2",
-      "targetSha256": "8c7df24254a3d2cae0d1dc84a80e032c45814f5bd3646b207ab56a0d53bf2ed5",
+      "targetSha256": "f58c8a7daa04eff6f22b31b72b92777b62134c14763e0daea34463662be34034",
       "adaptation": "Source plain-page landing expression adapted to host DPI/transform coordinates; stable identity, held private restore and precise/fallback search ownership retained."
     },
     {
@@ -1086,7 +1086,7 @@
       "source": "src/sidebar/SearchTextPanel.jsx",
       "target": "../floor-rail-pdf.ts",
       "sha256": "9a821026f2037958b76d9e5b1463ab27bc8df506269a83cada6b5d6e2a2f159a",
-      "targetSha256": "a19f8a835a36a5d5471b264d19156b970afd5a9e534d7006948fa5449136dae0",
+      "targetSha256": "00a984141fe84b1822151880805fe35ce9589201295b6ae2384c8408b8dc594c",
       "adaptation": "Source loadPageData item indices, hasEOL and separator rules; paired searchMatchNavigation.js gap thresholds retain host bounded PDF.js extraction and glyph geometry."
     },
     {
@@ -1130,6 +1130,47 @@
       "sha256": "ab0ef8d83401f7ec9a211139351e4d24221e1a698ce296ac67792e3ca7ef44a5",
       "targetSha256": "1dfe00cd3985b290f6b0a48298b59cd184fba1dc8e6be8260b41830c147938f7",
       "adaptation": "Source popup layer 6500 above owning SelectionQuickBar layer 5700; retain host color controls, portal ownership and popup-first Escape."
+    },
+    {
+      "source": "src/utils/pdfPageColumn.js",
+      "target": "utils/pdfPageColumn.js",
+      "sha256": "a5950c333755c8d78c44dab4724039f366240e11810f28685416bf38b63648a8",
+      "targetSha256": "a5950c333755c8d78c44dab4724039f366240e11810f28685416bf38b63648a8"
+    },
+    {
+      "source": "src/utils/pdfPageColumn.js",
+      "target": "utils/pdfPageColumn.d.ts",
+      "sha256": "a5950c333755c8d78c44dab4724039f366240e11810f28685416bf38b63648a8",
+      "targetSha256": "0e4867a79476ad0ebfecfb11d3daf5da547618b711fdba6b9e8ee2ddf6462e57",
+      "adaptation": "Host declarations for the exact copied Source document-column helpers."
+    },
+    {
+      "source": "src/utils/pdfPageColumn.js",
+      "target": "../viewer-navigation-frame.ts",
+      "sha256": "a5950c333755c8d78c44dab4724039f366240e11810f28685416bf38b63648a8",
+      "targetSha256": "57ce338280849ff740da0558115c6c778a9b6af06ba9dd4a520daeb1e8de008e",
+      "adaptation": "Map measured host PDF page frames, including centered wider pages with negative world origins, to Source column margins/side room/scroll bounds for public fit and search; private saved cameras remain exact."
+    },
+    {
+      "source": "src/utils/searchMatchNavigation.js",
+      "target": "utils/searchMatchNavigation.d.ts",
+      "sha256": "786230e03303d640cb00a221c889f35e4876c9197831958ff5ce27f14a2b463b",
+      "targetSha256": "7f49ab6f0715198c689497bbb4bdca7f6489960e15d813330809924190fc3b56",
+      "adaptation": "Host declarations for the copied readable-search scale and occlusion APIs; caller converts 96dpi canvas units to PDF points."
+    },
+    {
+      "source": "src/PDFViewer.jsx",
+      "target": "../viewer-dom-navigation.ts",
+      "sha256": "791f566b2d8c64135e0dbb0b518ae423dcfec02c1c908376c4d5dad6b76691c2",
+      "targetSha256": "cfdf0da7b39cbea3ae779cb4601030ef4fcdabd63e8d6fa124962fb23cc8a497",
+      "adaptation": "Source readable search zoom/no zoom-out/two-percent threshold and visible-band centering caller, adapted to the host single transform and canvas-to-point scale."
+    },
+    {
+      "source": "src/utils/pageNavigationMath.js",
+      "target": "../use-active-page-observer.ts",
+      "sha256": "981f8d7183a7a329b8ba202b1316b7f045fa1feb5be932068ccb41fa918cded8",
+      "targetSha256": "b6532247eee56e01abb3ee8ef09422711f9f3126ce1d2b477114790bda23c8f7",
+      "adaptation": "Retain the current page on tied visible fractions within Source 0.001 tolerance; preserve host active/disposed/suspended observer guards."
     }
   ]
 }
