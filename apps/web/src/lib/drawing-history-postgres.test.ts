@@ -1,3 +1,5 @@
+import {parseDrawingHistoryRow,resolveDrawingHistoryPages} from './drawing-history';
+import {deriveSheetEntries} from '@/components/viewer/floor-rail-model';
 import {buildTextMarkupStroke} from '@/components/viewer/text-markup/text-markup-model';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import type {PGlite} from '@electric-sql/pglite';
@@ -58,6 +60,13 @@ describe('transactional drawing history',()=>{
   await db.query('select public.commit_drawing_history($1,$2::jsonb)', ['copy',JSON.stringify(request)]);await db.query('select public.commit_drawing_history($1,$2::jsonb)', ['copy',JSON.stringify(request)]);
   const rows=await events(db);expect(rows).toHaveLength(3);expect(rows[2]).toMatchObject({writer:'copy',action_type:'create',annotation_type:'page',page_index:1000001,item_count:1,mark_ids:[]});
   await db.query('select public.commit_drawing_history($1,$2::jsonb)', ['page',JSON.stringify({p_walkthrough_id:WT,p_expected_revision:0,p_order:base})]);expect(await events(db)).toHaveLength(3);
+  const copiedHistory=parseDrawingHistoryRow(JSON.parse(JSON.stringify(rows[2])))!;
+  const floor={id:FLOOR,name:'Floor',level_index:0,active_asset_id:ASSET,floor_assets:[{id:ASSET,kind:'floor_plan',format:'pdf',storage_path:'fixture',original_filename:'fixture.pdf',width:100,height:100}]};
+  const entries=deriveSheetEntries([floor],[],{[FLOOR]:3},order);
+  expect(resolveDrawingHistoryPages([copiedHistory],entries)[0]).toMatchObject({pageIndex:1000001,page_number:2,pageUnavailable:false});
+  const reordered=[order[1]!,...base];
+  await db.query('select public.commit_drawing_history($1,$2::jsonb)', ['page',JSON.stringify({p_walkthrough_id:WT,p_expected_revision:2,p_order:reordered})]);
+  expect(resolveDrawingHistoryPages([copiedHistory],deriveSheetEntries([floor],[],{[FLOOR]:3},reordered))[0]).toMatchObject({pageIndex:1000001,page_number:1});
   await db.exec('reset role');expect((await db.query('select * from public.annotations')).rows).toHaveLength(2);
  });
  it('uses only authenticated invoker access and denies the wrong actor or writer',async()=>{

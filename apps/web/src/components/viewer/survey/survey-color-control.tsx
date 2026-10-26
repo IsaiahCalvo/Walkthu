@@ -108,7 +108,7 @@ export function SurveyColorControl({
               data-rich-text-toolbar=""
               role="dialog"
               aria-label={`${label} picker`}
-              className="survey-controls fixed z-[150]"
+              className="survey-controls fixed z-[6500]"
               style={{
                 left: position.left,
                 top: position.top,

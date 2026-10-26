@@ -146,7 +146,7 @@ export function FloorRail({
               pageTextCache={caches.pageText}
             />
           </div>
-          <div className={activeTab === "history"?"flex min-h-0 flex-1 flex-col":"hidden"}><HistoryPanel walkthroughId={walkthroughId} onJump={onJump}/></div>
+          <div className={activeTab === "history"?"flex min-h-0 flex-1 flex-col":"hidden"}><HistoryPanel walkthroughId={walkthroughId} entries={entries} onJump={onJump}/></div>
           <div className={activeTab === "bookmarks" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
             <BookmarksPanel
               key={walkthroughId}

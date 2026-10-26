@@ -127,8 +127,8 @@ it('removes only the requested imported type while preserving another native typ
  await runSelectedMarkCommand([host],{type:'markup',command:{kind:'highlight'},records:[native],paint:{color:'#ffff00',opacity:35},overlapMode:'layered'});const input=mocks.commit.mock.calls[0]![0];expect(input.operations).toEqual([]);expect(input.groups[0].edits[0].hidden).toBe(true);
 });
 it('does not publish an imported-to-native conversion when CAS rejects it',async()=>{mocks.commit.mockResolvedValue({ok:false,reason:'Revision changed'});expect(await runSelectedMarkCommand([importedMarkupHost()],{type:'markup',command:{kind:'highlight',paint:{color:'#ff0000',opacity:50}},records:[],paint:{color:'#ffff00',opacity:35},overlapMode:'layered'})).toEqual({ok:false,reason:'Revision changed'});expect(mocks.history).not.toHaveBeenCalled();expect(mocks.confirmed).not.toHaveBeenCalled();});
-it('retries an uncertain imported markup create with the same transaction and native id',async()=>{
- const selected=[importedMarkupHost()],command={type:'markup' as const,command:{kind:'underline' as const},records:[],paint:{color:'#ff0000',opacity:100},overlapMode:'layered' as const};mocks.commit.mockRejectedValueOnce(new Error('Lost response'));
+it.each(['reject','return'])('retries an uncertain imported markup create with the same transaction and native id (%s)',async mode=>{
+ const selected=[importedMarkupHost()],command={type:'markup' as const,command:{kind:'underline' as const},records:[],paint:{color:'#ff0000',opacity:100},overlapMode:'layered' as const};if(mode==='reject')mocks.commit.mockRejectedValueOnce(new Error('Lost response'));else mocks.commit.mockResolvedValueOnce({ok:false,reason:'Could not save selection. Try again.'});
  expect((await runSelectedMarkCommand(selected,command)).ok).toBe(false);expect((await runSelectedMarkCommand(selected,command)).ok).toBe(true);
  expect(mocks.commit.mock.calls[0]![0]).toEqual(mocks.commit.mock.calls[1]![0]);expect(mocks.history).toHaveBeenCalledTimes(1);
 });

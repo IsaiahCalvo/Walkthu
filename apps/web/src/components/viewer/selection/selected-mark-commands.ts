@@ -200,11 +200,11 @@ export async function runSelectedMarkCommand(hosts: SelectedMarkHost[], command:
         }
         if(!operations.length&&!groups.length)return {ok:true};
         const result = await commitSelectedAnnotationEditsAction({ walkthroughId, mutationId: markup?.mutationId??crypto.randomUUID(), operations, groups });
-        if(markup)finishSelectedMarkup(walkthroughId,markup.mutationId);
         if (!result.ok) {
             dispatchWalkthroughEvent("walkthrough.selection.mutation.failed", { walkthroughId, reason: result.reason });
             return result;
         }
+        if(markup)finishSelectedMarkup(walkthroughId,markup.mutationId);
         operations.forEach(operation => { const row = result.annotations.find(row => row.id === operation.annotationId); if (row)
             recordNativeMarkRevision(walkthroughId, row.id, operation.type === "create" ? 0 : operation.expectedRevision, row.revision); });
         const records = result.annotations.flatMap(row => { const original = [...nativeCopies, ...nativeBefore].find(annotation => annotation.id === row.id); return original ? [{ ...original, stroke: row.stroke ?? original.stroke, revision: row.revision, updated_at: row.updatedAt }] : []; });

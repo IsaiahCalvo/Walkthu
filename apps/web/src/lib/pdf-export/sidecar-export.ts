@@ -1,3 +1,5 @@
+import {PDFDocument} from 'pdf-lib';
+import {projectDrawingHistory,resolveDrawingHistoryPages} from '@/lib/drawing-history';
 import {buildAuditLog} from "@/components/viewer/survey/utils/annotationBundle/auditLog";
 import {buildXfdfFromAnnotatedPdf,xfdfFileNameForPdf} from '@/components/viewer/survey/utils/xfdfExport';
 import {createStoredZip} from '@/components/viewer/survey/utils/annotationBundle/zipStore';
@@ -34,8 +36,19 @@ export async function buildSidecarResult(request:ExportPdfRequest,sourceBytes:Ui
  const hash=async(data:Uint8Array)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',data.slice().buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');
  const sourceSha256=await hash(sourceBytes);
  const marks={total:summary.written+(summary.customStamps||0),byKind:summary.byElement,formFields:summary.fields,notInXfdf:summary.customStamps||0,changedSourceMarks:sidecar.audit.updated,deletedSourceMarks:sidecar.audit.removed};
- const audit=buildAuditLog({rows:request.historyRows??[],document:{name:fileName,sourceSha256},exportedAt,marks,historyAvailable:request.historyAvailable??false});
- audit.coverage.note += " Recorded web drawing commands only; tracking begins when enabled. Older and unwrapped client changes are not reconstructed. At most the latest 500 walkthrough events within the response size limit are included; whole events beyond either limit are omitted.";
+ // Review sidecars address the untouched source PDF, including its original
+ // ordinal gaps. Filter hidden/removed scopes without renumbering that source.
+ const sourcePageCount=(await PDFDocument.load(sourceBytes)).getPageCount();
+ const identity=request.documentIdentity;
+ const projected=identity?projectDrawingHistory(request.historyRows??[],identity.floorId,identity.assetId):[];
+ const historyRows=projected.flatMap(row=>{
+  const scopes=row.scopes.filter(scope=>scope.pageIndex!==null&&scope.pageIndex<sourcePageCount&&included(scope.pageIndex));
+  if(!scopes.length)return [];
+  return projectDrawingHistory([{...row,scopes}],identity!.floorId,identity!.assetId);
+ });
+ const pages=identity?Array.from({length:sourcePageCount},(_,pageIndex)=>({...identity,pageIndex,sheetNumber:pageIndex+1})):[];
+ const audit=buildAuditLog({rows:resolveDrawingHistoryPages(historyRows,pages),document:{name:fileName,sourceSha256},exportedAt,marks,historyAvailable:Boolean(identity&&request.historyAvailable)});
+ audit.coverage.note += " History lists only included pages in this source PDF; unavailable pages and other assets are excluded. Recorded web drawing commands only; tracking begins when enabled. Older and unwrapped client changes are not reconstructed. At most the latest 500 walkthrough events within the response size limit are included; whole events beyond either limit are omitted.";
  const coverage=audit.coverage;
  const encoder=new TextEncoder(),json=(value:unknown)=>encoder.encode(JSON.stringify(value,null,2)+'\n');
  const content:Array<{name:string;data:Uint8Array}>=[{name:'annotations.xfdf',data:encoder.encode(xfdf)},{name:'audit-log.json',data:json(audit)},...thumbs.files];

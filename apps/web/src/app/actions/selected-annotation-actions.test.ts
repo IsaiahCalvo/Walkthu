@@ -12,3 +12,11 @@ describe("selected annotation action",()=>{
  it("rejects wrong-scope and unconfirmed style rows",async()=>{const data=response();data.imported[0]!.rows[0]!.style.color="#000000";mocks.rpc.mockResolvedValue({data,error:null});expect((await commitSelectedAnnotationEditsAction(input)).ok).toBe(false);data.imported[0]!.rows[0]!.walkthrough_id=sid;expect((await commitSelectedAnnotationEditsAction(input)).ok).toBe(false);});
  it("does not call the transaction without write access",async()=>{mocks.access.mockResolvedValue(null);expect((await commitSelectedAnnotationEditsAction(input)).ok).toBe(false);expect(mocks.rpc).not.toHaveBeenCalled();});
 });
+
+it.each([false,true])("compares nested text across JSON transport (changed=%s)",async changed=>{
+ const request=structuredClone(input),data=response();
+ request.groups[0]!.edits[0]!.style={text:{value:'Saved note',fontFamily:'Arial',bold:true,color:'#123456'}};
+ Object.assign(data.imported[0]!.rows[0]!,{style:{text:{color:'#123456',bold:!changed,fontFamily:'Arial',value:'Saved note'}}});
+ mocks.rpc.mockResolvedValue({data:JSON.parse(JSON.stringify(data)),error:null});
+ expect((await commitSelectedAnnotationEditsAction(request)).ok).toBe(!changed);
+});

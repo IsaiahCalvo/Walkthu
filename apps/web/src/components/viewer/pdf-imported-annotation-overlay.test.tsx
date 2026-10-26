@@ -635,7 +635,7 @@ describe("PdfImportedAnnotationOverlay", () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
     });
 
-    expect(mocks.commit).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
     expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toMatchObject({
       expectedRevision: 0,
       box: { leftPct: 0.055 },
@@ -678,7 +678,8 @@ describe("PdfImportedAnnotationOverlay", () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
     });
-    expect(mocks.commit).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
+    expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toMatchObject({expectedRevision:0,box:{leftPct:0.055}});
 
     unmount();
     resolveFirst({

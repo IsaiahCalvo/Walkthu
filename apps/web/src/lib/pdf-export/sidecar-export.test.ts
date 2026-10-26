@@ -64,7 +64,7 @@ it.each([true,false])('keeps projected history and honest coverage in the actual
  try{
   const doc=await PDFDocument.create();doc.addPage([300,400]);doc.addPage([300,400]);const bytes=await doc.save();
   const history=parseDrawingHistoryRow({id:'confirmed-web-event',actor_id:'real-actor',actor_name:'Fixture Editor',floor_id:null,asset_id:null,page_index:null,direction:'commit',action_type:'edit',annotation_type:'mark',item_count:2,mark_ids:['this-pdf-mark','foreign-pdf-mark'],scopes:[{floorId:'floor',assetId:'asset',pageIndex:0,markIds:['this-pdf-mark'],itemCount:1},{floorId:'other',assetId:'other',pageIndex:9,markIds:['foreign-pdf-mark'],itemCount:1}],occurred_at:'2026-10-25T12:00:00Z'})!;
-  const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',format:'review',fileName:'Plan',pageOrder:[1,0],historyRows:projectDrawingHistory([history],'floor','asset'),historyAvailable,annotationsByPage:{1:[
+  const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',format:'review',fileName:'Plan',documentIdentity:{floorId:'floor',assetId:'asset'},pageOrder:[1,0],historyRows:projectDrawingHistory([history],'floor','asset'),historyAvailable,annotationsByPage:{1:[
    {type:'text-markup',id:'zip-link',kind:'link',text:'private selection',quads:[quad],color:'#000000',opacity:1,pageNumber:2},
    {type:'text',id:'zip-text',leftPct:.1,topPct:.3,widthPct:.4,heightPct:.2,callout:false,value:'Visible note',fontSizePx:16,color:'#000000',opacity:1,lineStyle:'dotted',format:{borderColor:'#0000ff',borderWidth:4,fillColor:'#ff0000'}}
   ]}},fetchBytes(bytes),bake);
@@ -75,4 +75,32 @@ it('keeps cloud border metadata cloudy rather than dashed',async()=>{
  const doc=await PDFDocument.create();doc.addPage([300,400]);const bytes=await doc.save();
  const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',format:'xfdf',fileName:'Plan',annotationsByPage:{1:[{type:'text',id:'cloud-text',leftPct:.1,topPct:.3,widthPct:.4,heightPct:.2,callout:false,value:'Cloud note',fontSizePx:16,color:'#000000',opacity:1,lineStyle:'cloud',format:{borderWidth:4,fillColor:'#ff0000'}}]}},fetchBytes(bytes),bake);
  const xml=await result.blob.text();expect(xml).toContain('style="cloudy"');expect(xml).not.toContain('dashes=');
+});
+async function zipJson(blob:Blob,name:string){
+ const bytes=new Uint8Array(await blob.arrayBuffer()),view=new DataView(bytes.buffer),decoder=new TextDecoder();
+ for(let offset=0;offset+30<=bytes.length&&view.getUint32(offset,true)===0x04034b50;){
+  const size=view.getUint32(offset+18,true),nameLength=view.getUint16(offset+26,true),extra=view.getUint16(offset+28,true),start=offset+30+nameLength+extra;
+  if(decoder.decode(bytes.slice(offset+30,offset+30+nameLength))===name)return JSON.parse(decoder.decode(bytes.slice(start,start+size)));
+  offset=start+size;
+ }
+ throw new Error(`Missing ZIP entry ${name}`);
+}
+it('uses each review PDF source ordinals and excludes hidden, copied, deleted and foreign asset scopes',async()=>{
+ const thumbnail=vi.spyOn(thumbnails,'renderBundleThumbnails').mockResolvedValue({files:[],pages:[],truncated:false});
+ try{
+  const doc=await PDFDocument.create();for(let i=0;i<3;i++)doc.addPage([300,400]);const bytes=await doc.save();
+  const scopes=[{floorId:'f',assetId:'a',pageIndex:2,markIds:['A3'],itemCount:1},{floorId:'f',assetId:'a',pageIndex:0,markIds:['hidden-A1'],itemCount:1},{floorId:'f',assetId:'a',pageIndex:1002001,markIds:['removed-copy'],itemCount:1},{floorId:'f',assetId:'old',pageIndex:2,markIds:['old-asset'],itemCount:1},{floorId:'g',assetId:'b',pageIndex:0,markIds:['B1'],itemCount:1}];
+  const history=parseDrawingHistoryRow({id:'multi-event',actor_id:'actor',floor_id:null,asset_id:null,page_index:null,direction:'commit',action_type:'edit',annotation_type:'mark',item_count:5,mark_ids:scopes.flatMap(scope=>scope.markIds),scopes,occurred_at:'2026-10-25T12:00:00Z'})!;
+  for(const [documentIdentity,pageOrder,pageLayout,wantedId,page] of [
+   [{floorId:'f',assetId:'a'},[2,1,0],[{pageIndex:0,hidden:true},{pageIndex:1},{pageIndex:2}], 'A3',3],
+   [{floorId:'g',assetId:'b'},[2,1,0],[], 'B1',1],
+  ] as const){
+   const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',fileName:'Plan',format:'review',annotationsByPage:{},documentIdentity,pageOrder,pageLayout,historyRows:[history],historyAvailable:true},fetchBytes(bytes),bake);
+   const audit=await zipJson(result.blob,'audit-log.json');expect(audit.events).toHaveLength(1);expect(audit.events[0]).toMatchObject({page,markIds:[wantedId]});expect(audit.events[0].summary).toContain('edited a mark');
+   expect(JSON.stringify(audit)).not.toMatch(/hidden-A1|removed-copy|old-asset/);expect(JSON.stringify(audit)).not.toContain(wantedId==='A3'?'B1':'A3');
+  }
+  const copied={pageIndex:1002001,sourcePageIndex:0},request={sourceUrl:'/pdf',fileName:'Plan',annotationsByPage:{},documentIdentity:{floorId:'f',assetId:'a'},pageOrder:[2,1002001,0,1],pageLayout:[{pageIndex:2},copied,{pageIndex:0},{pageIndex:1}]};
+  await expect(buildAnnotatedPdfBlob({...request,format:'review'},fetchBytes(bytes),bake)).rejects.toThrow('Markup-only files use the original PDF pages');
+  const copiedPdf=await buildAnnotatedPdfBlob({...request,format:'pdf'},fetchBytes(bytes),bake);expect((await PDFDocument.load(await copiedPdf.blob.arrayBuffer())).getPageCount()).toBe(4);
+ }finally{thumbnail.mockRestore();}
 });

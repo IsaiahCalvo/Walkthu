@@ -7,6 +7,14 @@ import {createClient} from "@/utils/supabase/server";
 import {authorizeWalkthroughAction} from "@/lib/walkthrough-action-access";
 import {normalizeAnnotationMutation,parseAnnotationMutationResult,type AnnotationMutationOperation,type AnnotationMutationRow} from "@/lib/annotation-mutation";
 import {encodedImportedPdfAnnotationEditBytes,isImportedPdfAnnotationEditUuid,validateImportedPdfAnnotationEditProposal,parsePersistedImportedPdfAnnotationEdit,type ImportedPdfAnnotationEditProposal,type PersistedImportedPdfAnnotationEdit} from "@/lib/imported-pdf-annotation-edit-contract";
+// Both inputs have already passed the bounded style contract. JSONB may reorder
+// object keys and always returns fresh nested text objects.
+function sameStyleValue(left:unknown,right:unknown):boolean {
+ if(left===right)return true;
+ if(!left||!right||typeof left!=="object"||typeof right!=="object"||Array.isArray(left)||Array.isArray(right))return false;
+ const a=Object.entries(left).filter(([,value])=>value!==undefined),b=Object.entries(right).filter(([,value])=>value!==undefined);
+ return a.length===b.length&&a.every(([key,value])=>Object.hasOwn(right,key)&&sameStyleValue(value,(right as Record<string,unknown>)[key]));
+}
 export type SelectedImportedGroup={floorId:string;assetId:string;sourceAssetId:string;pageIndex:number;edits:ImportedPdfAnnotationEditProposal[]};
 export type SelectedAnnotationInput={walkthroughId:string;mutationId:string;operations:AnnotationMutationOperation[];groups:SelectedImportedGroup[]};
 export type SelectedAnnotationResult={ok:true;annotations:AnnotationMutationRow[];groups:(Omit<SelectedImportedGroup,"edits">&{edits:PersistedImportedPdfAnnotationEdit[]})[]}|{ok:false;reason:string};
@@ -35,7 +43,7 @@ export async function commitSelectedAnnotationEditsAction(input:SelectedAnnotati
    for(const row of returned.rows){
     const edit=parsePersistedImportedPdfAnnotationEdit({sourceId:row.source_id,box:{leftPct:row.left_pct,topPct:row.top_pct,widthPct:row.width_pct,heightPct:row.height_pct},rotationDeg:row.rotation_deg,hidden:row.hidden,style:row.style,...(row.copy_source_id?{copySourceId:row.copy_source_id}:{}),...(row.copy_origin?{copyOrigin:row.copy_origin}:{}),revision:row.revision,updatedAt:row.updated_at});
     const before=requested.edits.find(candidate=>candidate.sourceId===row.source_id);
-    if(!edit||!before||!["committed","idempotent"].includes(row.status)||row.walkthrough_id!==input.walkthroughId||row.floor_id!==requested.floorId||row.asset_id!==requested.assetId||row.source_asset_id!==requested.sourceAssetId||row.page_index!==requested.pageIndex||edit.revision!==before.expectedRevision+1||edit.hidden!==before.hidden||edit.rotationDeg!==before.rotationDeg||JSON.stringify(edit.box)!==JSON.stringify(before.box)||(Object.keys(edit.style??{}).length!==Object.values(before.style??{}).filter(value=>value!==undefined).length||Object.entries(edit.style??{}).some(([key,value])=>(before.style as Record<string,unknown>|undefined)?.[key]!==value))||edit.copySourceId!==before.copySourceId||!sameImportedCopyOrigin(edit.copyOrigin,before.copyOrigin)||edits.some(e=>e.sourceId===edit.sourceId))return {ok:false,reason:"Could not confirm imported selection."};
+    if(!edit||!before||!["committed","idempotent"].includes(row.status)||row.walkthrough_id!==input.walkthroughId||row.floor_id!==requested.floorId||row.asset_id!==requested.assetId||row.source_asset_id!==requested.sourceAssetId||row.page_index!==requested.pageIndex||edit.revision!==before.expectedRevision+1||edit.hidden!==before.hidden||edit.rotationDeg!==before.rotationDeg||JSON.stringify(edit.box)!==JSON.stringify(before.box)||!sameStyleValue(edit.style??{},before.style??{})||edit.copySourceId!==before.copySourceId||!sameImportedCopyOrigin(edit.copyOrigin,before.copyOrigin)||edits.some(e=>e.sourceId===edit.sourceId))return {ok:false,reason:"Could not confirm imported selection."};
     edits.push(edit);
    }
    groups.push({floorId:requested.floorId,assetId:requested.assetId,sourceAssetId:requested.sourceAssetId,pageIndex:requested.pageIndex,edits});
