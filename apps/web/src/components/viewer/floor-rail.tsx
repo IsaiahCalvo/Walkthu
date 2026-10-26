@@ -37,6 +37,7 @@ type Props = {
   onJump: (floorId: string, pageIndex: number) => void;
   onJumpToSearchResult: (result: RailSearchResult) => void;
   footerAction?: ReactNode;
+  syncStatus?: ReactNode;
 };
 
 type RailTabId = "sheets" | "search" | "bookmarks" | "history";
@@ -47,7 +48,7 @@ const RAIL_ACCENT = "var(--accent)";
 const RAIL_TEXT_MUTED = "var(--text-secondary)";
 
 const tabs: Array<{ id: RailTabId; label: string; icon: string }> = [
-  { id: "sheets", label: "Sheets", icon: "pages" },
+  { id: "sheets", label: "Pages", icon: "pages" },
   { id: "search", label: "Search Text", icon: "search" },
   { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
   { id: "history", label: "History", icon: "history" },
@@ -71,6 +72,7 @@ export function FloorRail({
   onJump,
   onJumpToSearchResult,
   footerAction,
+  syncStatus,
 }: Props) {
   const entries = useMemo(
     () => sheetEntries ?? deriveSheetEntries(floors, nodes, pdfPageCounts),
@@ -186,9 +188,9 @@ export function FloorRail({
             );
           })}
         </div>
-        {footerAction ? (
+        {footerAction || syncStatus ? (
           <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1">
-            <button type="button" aria-label="Keyboard shortcuts" onClick={openKeyboardShortcuts} className="chrome-icon-btn flex h-10 w-full items-center justify-center text-[var(--text-muted)]" {...tip("Keyboard shortcuts","right")}><SurveyIcon name="keyboard" size={18}/></button><button type="button" aria-label="History" aria-expanded={!isCollapsed&&activeTab==="history"} onClick={()=>{setHasOpened(true);setActiveTab("history");setIsCollapsed(!isCollapsed&&activeTab==="history");}} className="mx-auto flex h-6 w-6 items-center justify-center text-[var(--text-muted)]" {...tip("History","right")}><SurveyIcon name="history" size={14}/></button>{footerAction}
+            <button type="button" aria-label="Keyboard shortcuts" onClick={openKeyboardShortcuts} className="chrome-icon-btn flex h-10 w-full items-center justify-center text-[var(--text-muted)]" {...tip("Keyboard shortcuts","right")}><SurveyIcon name="keyboard" size={18}/></button><div className="flex justify-center">{syncStatus}</div><button type="button" aria-label="History" aria-expanded={!isCollapsed&&activeTab==="history"} onClick={()=>{setHasOpened(true);setActiveTab("history");setIsCollapsed(!isCollapsed&&activeTab==="history");}} className="mx-auto flex h-6 w-6 items-center justify-center text-[var(--text-muted)]" {...tip("History","right")}><SurveyIcon name="history" size={14}/></button>{footerAction}
           </div>
         ) : null}
       </div>

@@ -285,7 +285,7 @@ export function SearchPanel({
       {!query&&!hasResults?<div className="h-3"/>:null}
     </div>
     <div ref={resultsRef} className="search-text-panel__results min-h-0 flex-1 overflow-y-auto app-scrollbar" role={hasResults?"listbox":undefined} aria-label={hasResults?"Search results":undefined}>
-      {isSearching&&!hasResults?<div className="search-text-panel__empty" role="status">Searching… ({progress.current}/{progress.total} sheets)</div>:null}
+      {isSearching&&!hasResults?<div className="search-text-panel__empty" role="status">Searching… ({progress.current}/{progress.total} pages)</div>:null}
       {!isSearching&&query.trim().length>=2&&!hasResults?<div className="search-text-panel__empty">No matches for “{query.trim()}”</div>:null}
       {!query&&!hasResults?<div className="search-text-panel__empty">Type a word to search</div>:null}
       {groups.map(group=><div className="search-text-group" key={`${group.sheetNumber}-${group.rows[0].index}`}>

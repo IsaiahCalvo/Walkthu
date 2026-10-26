@@ -29,6 +29,7 @@ export type TextItemLike = {
   height?: number;
   transform?: number[];
   fontName?: string;
+  hasEOL?: boolean;
 };
 
 export type PageTextStyles = Record<string, { fontFamily?: string }>;
@@ -36,7 +37,7 @@ export type PageTextStyles = Record<string, { fontFamily?: string }>;
 export type PageTextData = {
   text: string;
   items: TextItemLike[];
-  ranges: Array<{ start: number; end: number; itemIndex: number }>;
+  ranges: Array<{ start: number; end: number; itemIndex: number; textDivIndex?: number }>;
   viewportTransform: number[];
   styles?: PageTextStyles;
 };
@@ -268,7 +269,21 @@ export function normalizeTextItem(item: unknown): TextItemLike | null {
   if (!transform || transform.length < 6) return null;
   const fontName =
     typeof entry.fontName === "string" ? entry.fontName : undefined;
-  return { str, width, height, transform, fontName };
+  return { str, width, height, transform, fontName, ...(entry.hasEOL === true ? {hasEOL: true} : {}) };
+}
+
+// Source utils/searchMatchNavigation.js: preserve fragments within a word,
+// but separate native line breaks and visibly distinct drawing labels.
+export function needsTextItemSeparator(previous: TextItemLike, next: TextItemLike) {
+  const prevStr = previous.str ?? "", nextStr = next.str ?? "";
+  if (!prevStr || !nextStr || /\s$/.test(prevStr) || /^\s/.test(nextStr)) return false;
+  if (previous.hasEOL) return true;
+  const pt = previous.transform, nt = next.transform;
+  if (!pt || !nt) return false;
+  const fontHeight = Math.max(1, Math.abs(clampFinite(previous.height ?? 0)) || Math.hypot(clampFinite(pt[2]), clampFinite(pt[3])) || 1);
+  if (Math.abs(clampFinite(nt[5]) - clampFinite(pt[5])) > fontHeight * 0.5) return true;
+  const gap = clampFinite(nt[4]) - (clampFinite(pt[4]) + clampFinite(previous.width ?? 0));
+  return gap > fontHeight * 0.2 || gap < -fontHeight * 0.5;
 }
 
 export function normalizeTextStyles(styles: unknown): PageTextStyles {
@@ -467,17 +482,38 @@ export async function loadPageTextData(
       const page = await doc.getPage((entry.sourcePageIndex??entry.pageIndex) + 1);
       const textContent = await page.getTextContent();
       const viewport = page.getViewport({ scale: PDF_DPI_FACTOR });
-      const items = (textContent.items ?? [])
-        .map(normalizeTextItem)
-        .filter((item): item is TextItemLike => item !== null);
+      // Keep PDF.js item indices (including marked-content and empty items).
+      const items: TextItemLike[] = (textContent.items ?? []).map((raw) => {
+        if (typeof (raw as TextItemLike | null)?.str !== "string") return {};
+        const normalized = normalizeTextItem(raw);
+        if (normalized) return normalized;
+        const item = raw as TextItemLike | null;
+        return typeof item?.str === "string" ? {str: item.str, hasEOL: item.hasEOL} : {};
+      });
       let text = "";
       const ranges: PageTextData["ranges"] = [];
+      let textDivIndex = 0;
+      let previousItem: TextItemLike | null = null;
+      let pendingLineBreak = false;
 
       items.forEach((item, itemIndex) => {
-        const str = item.str ?? "";
+        if (typeof item.str !== "string") return;
+        const str = item.str;
+        const currentTextDivIndex = textDivIndex++;
+        if (!str) {
+          if (item.hasEOL) pendingLineBreak = true;
+          return;
+        }
+        // Source SearchTextPanel: separators never enter glyph ranges.
+        if (previousItem && (
+          (pendingLineBreak && !/\s$/.test(text) && !/^\s/.test(str)) ||
+          needsTextItemSeparator(previousItem, item)
+        )) text += " ";
+        pendingLineBreak = Boolean(item.hasEOL);
+        previousItem = item;
         const start = text.length;
         text += str;
-        ranges.push({ start, end: start + str.length, itemIndex });
+        ranges.push({start, end: start + str.length, itemIndex, textDivIndex: currentTextDivIndex});
       });
 
       return {

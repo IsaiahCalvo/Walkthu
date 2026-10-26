@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   buildRectanglesForMatch,
+  loadPageTextData,
   normalizeTextItem,
   normalizeTextStyles,
   resolveTextSegmentAdvance,
@@ -226,5 +227,43 @@ describe("floor rail PDF helpers", () => {
     }
 
     expect(measure).toHaveBeenCalledTimes(256);
+  });
+});
+
+
+describe("Source PDF text item joins", () => {
+  const item = (str: string, x: number, y: number, hasEOL = false) => ({str, width: str.length * 5, height: 10, transform: [10, 0, 0, 10, x, y], hasEOL});
+  async function load(items: unknown[]) {
+    const page = {getTextContent: async () => ({items}), getViewport: () => ({width: 600, height: 800, transform: [1,0,0,-1,0,800]}), render: vi.fn()};
+    const entry = {key: "floor:0", floorId: "floor", pageIndex: 0, sheetNumber: 1, title: "Page 1", nodeCount: 0, thumbnailHint: "PDF", assetFormat: "pdf" as const, signedUrl: "owned.pdf"};
+    return (await loadPageTextData(entry, new Map([["owned.pdf", Promise.resolve({getPage: async () => page})]]), new Map()))!;
+  }
+  it("finds pages. Use once across native line breaks with two real glyph rectangles", async () => {
+    const data = await load([item("pages.", 10, 700, true), item("Use", 10, 680)]);
+    expect(data.text).toBe("pages. Use");
+    expect(data.text.toLowerCase().split("pages. use")).toHaveLength(2);
+    expect(data.ranges).toEqual([{start:0,end:6,itemIndex:0,textDivIndex:0},{start:7,end:10,itemIndex:1,textDivIndex:1}]);
+    const rects = buildRectanglesForMatch(data, 0, 10, (a,b) => [b[0],b[1],-b[2],-b[3],b[4],800-b[5]], noMeasure);
+    expect(rects).toHaveLength(2);
+    expect(rects[0].x).toBeCloseTo(9.75);
+    expect(rects[0].y).toBeCloseTo(92.25);
+    expect(rects[1].y).toBeCloseTo(112.25);
+    expect(rects[0].width).toBeCloseTo(32.05);
+  });
+  it("retains empty EOL and original item/text-div indices without spacing fragmented words", async () => {
+    const data = await load([{type:"markedContent"}, item("pa", 10, 700), item("ges.",20,700), item("",40,700,true), item("Use",10,680)]);
+    expect(data.text).toBe("pages. Use");
+    expect(data.ranges.map(r=>[r.itemIndex,r.textDivIndex])).toEqual([[1,0],[2,1],[4,3]]);
+    expect(buildRectanglesForMatch(data,7,3,(a,b)=>b,noMeasure)).toHaveLength(1);
+  });
+  it("uses Source baseline/gap/overlap thresholds and preserves existing whitespace", async () => {
+    for (const [items,text] of [
+      [[item("Card",10,700),item("Reader",40,700)],"Card Reader"],
+      [[item("Card ",10,700,true),item("Reader",10,680)],"Card Reader"],
+      [[item("Card",10,700),item(" Reader",30,700)],"Card Reader"],
+      [[item("Card",10,700),item("Reader",10,680)],"Card Reader"],
+      [[item("Card",10,700),item("Reader",10,700)],"Card Reader"],
+      [[item("Read",10,700),item("er",30,700)],"Reader"],
+    ] as const) expect((await load([...items])).text).toBe(text);
   });
 });

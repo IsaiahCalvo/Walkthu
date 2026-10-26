@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+import {act,cleanup,fireEvent,render,screen} from '@testing-library/react';
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import {createDrawingSyncStore} from './drawing-sync-store';
+const m=vi.hoisted(()=>({account:'a' as string|null,ready:vi.fn(),refresh:vi.fn()}));
+const sync=createDrawingSyncStore();
+vi.mock('./drawing-client-state',()=>({drawingAccountId:()=>m.account,drawingSyncStore:sync,startDrawingClientState:m.ready,subscribeDrawingAccount:()=>()=>{}}));
+vi.mock('./viewer-session-history',()=>({refreshViewerHistory:m.refresh}));
+vi.mock('./survey/tabs/Tooltip',()=>({useTooltip:()=>()=>({})}));
+const {DrawingSyncStatus}=await import('./drawing-sync-status');
+const {trackDrawingMutation}=await import('./use-drawing-sync');
+beforeEach(()=>{vi.clearAllMocks();sync.clear();sync.online(true);m.account='a';m.ready.mockResolvedValue(undefined);m.refresh.mockResolvedValue(null);});
+afterEach(cleanup);
+it('shows real pending, refusal and acknowledgement without offering unsafe replay',async()=>{
+ render(<DrawingSyncStatus walkthroughId="one" ownsActiveViewer/>);
+ expect(screen.getByRole('button',{name:/Drawing status unconfirmed/})).toBeTruthy();
+ let release!:(v:{ok:boolean;reason?:string})=>void;
+ let work!:Promise<{ok:boolean;reason?:string}>;
+ act(()=>{work=trackDrawingMutation('one','native','one',()=>new Promise(done=>{release=done;}));});
+ await act(async()=>{await Promise.resolve();});
+ expect(screen.getByRole('button',{name:/Saving drawing changes/})).toBeTruthy();
+ await act(async()=>{release({ok:false,reason:'Drawing access denied.'});await work;});
+ fireEvent.click(screen.getByRole('button',{name:/Drawing save unconfirmed/}));
+ expect(screen.getByRole('dialog').textContent).toContain('Drawing access denied.');
+ expect(screen.queryByRole('button',{name:/retry/i})).toBeNull();
+ await act(async()=>{await trackDrawingMutation('one','native','two',async()=>({ok:true}));});
+ expect(screen.getByRole('button',{name:/Drawing save unconfirmed/})).toBeTruthy();
+ await act(async()=>{await m.refresh();});
+ expect(screen.getByRole('button',{name:/Drawing save unconfirmed/})).toBeTruthy();
+ await act(async()=>{await trackDrawingMutation('one','native','one',async()=>({ok:true}));});
+ expect(screen.getByRole('button',{name:/Drawing changes confirmed/})).toBeTruthy();
+ expect(screen.getByRole('dialog').textContent).toContain('confirmed');
+});
+it('keeps offline, readonly, hidden and another walkthrough separate',()=>{
+ const failed=sync.open('a','one').begin('page','failed');failed.fail('Could not save page order.');
+ const {rerender}=render(<DrawingSyncStatus walkthroughId="two" ownsActiveViewer/>);
+ expect(screen.getByRole('button',{name:/Drawing status unconfirmed/})).toBeTruthy();
+ act(()=>sync.online(false));
+ expect(screen.getByRole('button',{name:/Offline/})).toBeTruthy();
+ rerender(<DrawingSyncStatus walkthroughId="one" ownsActiveViewer readonly/>);
+ expect(screen.getByRole('button',{name:/Read-only drawing/})).toBeTruthy();
+ expect(screen.queryByRole('button',{name:/confirmed/})).toBeNull();
+ rerender(<DrawingSyncStatus walkthroughId="one" ownsActiveViewer={false}/>);
+ expect(screen.queryByRole('button')).toBeNull();
+});
+it('toggles useful details with keyboard and dismisses them with Escape',()=>{
+ render(<DrawingSyncStatus walkthroughId="one" ownsActiveViewer/>);
+ const chip=screen.getByRole('button');chip.focus();fireEvent.click(chip);
+ expect(chip.getAttribute('aria-expanded')).toBe('true');
+ expect(screen.getByRole('dialog').textContent).toContain('Notes, Media, Audio');
+ fireEvent.keyDown(document,{key:'Escape'});
+ expect(screen.queryByRole('dialog')).toBeNull();
+ expect(m.refresh).not.toHaveBeenCalled();
+});

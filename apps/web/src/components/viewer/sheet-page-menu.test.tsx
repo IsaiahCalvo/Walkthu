@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SheetPageMenu } from "./sheet-page-menu";
-afterEach(cleanup);
+afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 const menu = {key:"floor:0",keys:["floor:0"],x:100,y:100,opener:document.createElement("button")};
 
 describe("canvas additions to the shared page menu", () => {
@@ -34,4 +34,15 @@ describe("canvas additions to the shared page menu", () => {
     expect(screen.getByRole("menuitem",{name:"Paste in place"}).hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("menuitem",{name:"Select all on page"}).hasAttribute("disabled")).toBe(false);
   });
+});
+
+
+it("uses Source phone-screen mode for compact menu reachability",()=>{
+ const query={matches:true,addEventListener:vi.fn(),removeEventListener:vi.fn()};
+ vi.stubGlobal("matchMedia",vi.fn(()=>query));
+ render(<SheetPageMenu menu={menu} pageKeys={["floor:0","floor:1"]} clipboard={[]} onClose={vi.fn()} onPick={vi.fn()} canDelete/>);
+ expect(screen.getByRole("menu").style.minWidth).toBe("188px");
+ expect(screen.getByRole("menuitem",{name:"Duplicate"})).toBeTruthy();
+ fireEvent.click(screen.getByRole("menuitem",{name:"More"}));
+ expect(screen.getByRole("menuitem",{name:"Move down"})).toBeTruthy();
 });

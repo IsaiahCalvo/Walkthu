@@ -1,4 +1,5 @@
 "use client";
+import {isPhonePageRail, subscribePhonePageRail} from "./floor-rail-layout";
 import {thumbnailBoxStyle} from "./survey/sidebar/pageThumbnailBox";
 import {pageViewSize} from "@/lib/page-view-transform";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
@@ -9,8 +10,10 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -54,11 +57,13 @@ function SheetThumbnail({
   thumbnail,
   onVisible,
   selected = false,
+  children,
 }: {
   entry: SheetEntry;
   thumbnail: SheetThumbnailRecord | undefined;
   onVisible: (entry: SheetEntry) => void;
   selected?: boolean;
+  children?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -93,11 +98,12 @@ function SheetThumbnail({
   return (
     <div
       ref={ref}
-      className="relative mx-auto overflow-hidden rounded-[2px] bg-white"
+      className="walkthru-page-preview relative mx-auto overflow-hidden rounded-[2px] bg-white"
       data-page-preview=""
       style={{
         ...thumbnailBoxStyle(ratio),
-        outline: selected ? `1px solid ${RAIL_ACCENT}` : undefined,
+        outline: selected ? `2px solid ${RAIL_ACCENT}` : undefined,
+        outlineOffset: selected ? 1 : undefined,
       }}
     >
       {imageSrc ? (
@@ -110,10 +116,9 @@ function SheetThumbnail({
           draggable={false}
         />
       ) : (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] text-[var(--text-muted)]">
-          {entry.blank?"":"Loading..."}
-        </div>
+        <span className="sk-paper-sweep" aria-hidden="true" />
       )}
+      {children}
     </div>
   );
 }
@@ -139,6 +144,7 @@ export function SheetsPanel({
   pending?: boolean;
   error?: string | null;
 }) {
+  const phoneMode = useSyncExternalStore(subscribePhonePageRail, isPhonePageRail, () => false);
   const [picked, setPickedState] = useState<string[]>([]);
   const { walkthroughId } = useViewerActiveState();
   const setPicked = (pageKeys: string[]) => {
@@ -253,6 +259,7 @@ export function SheetsPanel({
   const draggedEntry = entries.find((entry) => entry.key === dragged);
   return (
     <div
+      data-phone-page-rail={phoneMode ? "true" : "false"}
       className="flex h-full min-h-0 flex-col bg-[var(--bg-chrome)]"
       style={{ fontFamily: FONT_FAMILY }}
     >
@@ -350,8 +357,8 @@ export function SheetsPanel({
                     thumbnail={thumbnails[entry.key]}
                     onVisible={onThumbnailVisible}
                     selected={active || selected}
-                  />
-                  <div className="pointer-events-none absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[10px] font-semibold text-[var(--text-secondary)]">
+                  >
+                  <div data-page-number="" className="walkthru-page-number">
                     {entry.sheetNumber}
                   </div>
                   {!disabled ? (
@@ -360,7 +367,7 @@ export function SheetsPanel({
                       aria-label={`Page ${entry.sheetNumber} actions`}
                       aria-haspopup="menu"
                       aria-expanded={menu?.key === entry.key}
-                      className="absolute bottom-1 right-1 z-[2] grid h-9 w-9 place-items-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+                      className="walkthru-page-more"
                       onMouseDown={(event) => event.stopPropagation()}
                       onTouchStart={(event) => event.stopPropagation()}
                       onKeyDown={(event) => event.stopPropagation()}
@@ -374,9 +381,10 @@ export function SheetsPanel({
                         });
                       }}
                     >
-                      <SurveyIcon name="moreHorizontal" size={14} />
+                      <span data-page-menu-anchor="true" aria-hidden="true"><SurveyIcon name="moreHorizontal" size={14} /></span>
                     </button>
                   ) : null}
+                  </SheetThumbnail>
                 </SortableSheetCard>
               );
             })}

@@ -233,7 +233,7 @@ export function deriveSheetEntries(
         assetId: activeAsset.id,
         pageIndex,
         sheetNumber,
-        title: `Sheet ${sheetNumber}`,
+        title: `Page ${sheetNumber}`,
         nodeCount,
         thumbnailHint: isPdf ? "PDF" : formatLabel,
         assetFormat: activeAsset.format,
@@ -243,7 +243,7 @@ export function deriveSheetEntries(
     }
   }
 
-  return orderPages(materializePageReferences(entries,pageOrder), pageOrder).map((entry, index) => ({ ...entry, nodeCount:nodes.filter(node=>node.floor_id===entry.floorId&&node.pageIndex===entry.pageIndex).length, sheetNumber: index + 1, title: `Sheet ${index + 1}` }));
+  return orderPages(materializePageReferences(entries,pageOrder), pageOrder).map((entry, index) => ({ ...entry, nodeCount:nodes.filter(node=>node.floor_id===entry.floorId&&node.pageIndex===entry.pageIndex).length, sheetNumber: index + 1, title: `Page ${index + 1}` }));
 }
 
 export function resolveActiveFloorAsset(floor: FloorRecord) {

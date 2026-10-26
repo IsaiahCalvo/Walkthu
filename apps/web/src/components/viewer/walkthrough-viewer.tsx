@@ -26,6 +26,7 @@ import {
 import { ViewerTopBar } from "./viewer-top-bar";
 import { TooltipProvider } from "./survey/tabs/Tooltip";
 import { FloorRail } from "./floor-rail";
+import { DrawingSyncStatus } from "./drawing-sync-status";
 import { useViewerPageOrder } from "./use-viewer-page-order";
 import type { PageHistoryViewController } from "./page-history-view";
 import { PageOrderDisplayProvider } from "./page-order-display";
@@ -458,6 +459,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
               onActiveSearchResultChange={setActiveSearchResultId}
               onJump={handleJump}
               onJumpToSearchResult={handleJumpToSearchResult}
+              syncStatus={<DrawingSyncStatus walkthroughId={initialData.id} ownsActiveViewer={isActive} readonly={mode === "readonly"}/>}
               footerAction={
                 mode === "edit" ? (
                   <ViewerRailActions

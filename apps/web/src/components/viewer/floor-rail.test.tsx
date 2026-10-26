@@ -18,11 +18,11 @@ describe("FloorRail panel chrome", () => {
   it("opens and swaps panels, closes from the header, and keeps panel state", () => {
     vi.useFakeTimers();
     render(<FloorRail walkthroughId="test" sheetEntries={[{ key: "p1" } as never]} floors={[]} nodes={[]} pdfPageCounts={{}} activePageKey="p1" searchResults={[]} activeSearchResultId={null} onSearchResultsChange={vi.fn()} onActiveSearchResultChange={vi.fn()} onJump={vi.fn()} onJumpToSearchResult={vi.fn()} />);
-    for (const name of ["Sheets", "Search Text", "Bookmarks"]) {
+    for (const name of ["Pages", "Search Text", "Bookmarks"]) {
       expect(screen.getByRole("button", { name }).querySelector("svg")).toBeTruthy();
     }
-    fireEvent.click(screen.getByRole("button", { name: "Sheets" }));
-    expect(screen.getByRole("heading", { name: "Sheets" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
+    expect(screen.getByRole("heading", { name: "Pages" })).toBeTruthy();
     fireEvent.change(screen.getByRole("textbox", { name: "Saved panel state" }), { target: { value: "kept" } });
     fireEvent.click(screen.getByRole("button", { name: "Search Text" }));
     expect(screen.getByRole("heading", { name: "Search text" })).toBeTruthy();
@@ -32,9 +32,9 @@ describe("FloorRail panel chrome", () => {
     act(() => vi.advanceTimersByTime(200));
     expect(screen.getByTestId("floor-rail").style.width).toBe("48px");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Search Text" }));
-    fireEvent.click(screen.getByRole("button", { name: "Sheets" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
     expect((screen.getByRole("textbox", { name: "Saved panel state" }) as HTMLInputElement).value).toBe("kept");
-    fireEvent.click(screen.getByRole("button", { name: "Sheets" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pages" }));
     expect(screen.getByTestId("floor-rail").dataset.open).toBe("false");
   });
 });

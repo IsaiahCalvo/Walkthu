@@ -170,3 +170,12 @@ describe("SheetsPanel", () => {
     });
   });
 });
+
+
+it("anchors Source number and menu overlays inside each paper preview", () => {
+  render(<SheetsPanel entries={[sheet({key:"floor:0",floorId:"floor",sheetNumber:1})]} activePageKey={null} thumbnails={{}} onThumbnailVisible={vi.fn()} onJump={vi.fn()} onOrderChange={vi.fn()}/>);
+  const preview=document.querySelector("[data-page-preview]")!;
+  expect(preview.querySelector("[data-page-number]")?.textContent).toBe("1");
+  expect(preview.contains(screen.getByRole("button",{name:"Page 1 actions"}))).toBe(true);
+  expect(preview.textContent).not.toContain("Loading");
+});

@@ -1,0 +1,16 @@
+/* Source SyncStatusChip: 28px compact control, 10px dot, 24px row pill. */
+.drawing-sync-root { position: relative; display: inline-flex; min-width: 0; max-width: 100%; }
+.drawing-sync-chip { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+.drawing-sync-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.drawing-sync-dot.is-pending { width: 14px; height: 14px; box-sizing: border-box; background: transparent !important; border: 2px solid var(--warning, #989c4a); border-right-color: transparent; animation: drawingSyncSpin .8s linear infinite; }
+.drawing-sync-chip--row { gap: 6px; width: auto; max-width: 100%; min-width: 0; height: 24px; box-sizing: border-box; padding: 0 9px; border: 1px solid var(--border-1); border-radius: 999px; background: var(--bg-elev-1); color: var(--text-secondary); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.drawing-sync-chip--row .drawing-sync-dot { width: 8px; height: 8px; }
+.drawing-sync-chip--row .drawing-sync-dot.is-pending { width: 12px; height: 12px; }
+.drawing-sync-chip--row > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.drawing-sync-details { position: absolute; left: 36px; bottom: -12px; width: min(320px, calc(100vw - 84px)); padding: 7px 8px 7px 10px; border-radius: var(--radius-md, 6px); border: 1px solid var(--border-1); background: var(--bg-chrome); color: var(--text-primary); box-shadow: var(--shadow-popover, 0 8px 24px rgba(0,0,0,.3)); z-index: 3000; font-size: 12px; line-height: 1.35; }
+.drawing-sync-details--row { left: auto; right: 0; bottom: calc(100% + 8px); }
+.drawing-sync-details p { margin: 0; }
+.drawing-sync-details p + p, .drawing-sync-details ul + p { margin-top: 6px; }
+.drawing-sync-details ul { margin: 6px 0; padding-left: 16px; overflow-wrap: anywhere; }
+@keyframes drawingSyncSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .drawing-sync-dot.is-pending { animation: none; } }

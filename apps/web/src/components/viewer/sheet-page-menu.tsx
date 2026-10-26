@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import {isPhonePageRail, subscribePhonePageRail} from "./floor-rail-layout";
 import DismissBarrier from "./survey/components/DismissBarrier";
 import { PageMenuList } from "./survey/sidebar/PageActionsMenu";
 import { buildCanvasPageItems, buildPageMenuItems, runPageMenuAction } from "./survey/sidebar/pageMenuItems";
@@ -40,9 +41,7 @@ export function SheetPageMenu({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const mobile =
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(max-width: 600px)").matches;
+  const mobile = useSyncExternalStore(subscribePhonePageRail, isPhonePageRail, () => false);
   const pageNumber = pageKeys.indexOf(menu.key) + 1;
   const place = useCallback(() => {
     const node = ref.current;
