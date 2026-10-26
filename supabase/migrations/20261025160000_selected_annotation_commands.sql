@@ -96,7 +96,7 @@ begin
   if receipt.payload is distinct from payload then raise exception 'selection mutation key reused' using errcode='22023'; end if;
   if exists(select 1 from jsonb_array_elements(receipt.result->'imported') g cross join lateral jsonb_array_elements(g->'rows') r left join public.imported_pdf_annotation_edits s on s.asset_id=(g->'scope'->>'assetId')::uuid and s.source_asset_id=(g->'scope'->>'sourceAssetId')::uuid and s.page_index=(g->'scope'->>'pageIndex')::integer and s.source_annotation_id=r->>'source_id' where s.id is null or s.revision<>(r->>'revision')::integer or s.style is distinct from r->'style') then raise exception 'selection changed after receipt' using errcode='40001'; end if;
   if jsonb_array_length(coalesce(receipt.result->'native'->'annotations','[]'::jsonb))>0 then
-   if exists(select 1 from jsonb_array_elements(receipt.result->'native'->'annotations') r left join public.annotations a on a.id=(r->>'id')::uuid where a.id is null or a.revision<>(r->>'revision')::integer) then raise exception 'selection changed after receipt' using errcode='40001'; end if;
+   if exists(select 1 from jsonb_array_elements(receipt.result->'native'->'annotations') r left join public.annotations a on a.id=(r->>'id')::uuid where a.id is null or a.version<>(r->>'revision')::integer) then raise exception 'selection changed after receipt' using errcode='40001'; end if;
   end if;
   return receipt.result;
  end if;
