@@ -112,8 +112,8 @@ describe("copying page attachments", () => {
     expect(source).toBe("original.png");
     expect(destination).toContain(`${USER}/walkthroughs/${WT}/nodes/`);
     const request = rpc.mock.calls.find(
-      (call) => call[0] === "copy_walkthrough_pages",
-    )![1];
+      (call) => call[0] === "commit_drawing_history",
+    )![1].p_input;
     expect(request.p_copies[0].nodeMap[NODE]).not.toBe(NODE);
     expect(request.p_copies[0].mediaMap[MEDIA]).toMatchObject({
       sourcePath: source,

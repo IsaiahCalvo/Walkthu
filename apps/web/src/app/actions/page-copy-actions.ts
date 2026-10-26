@@ -1,4 +1,6 @@
 "use server";
+import {commitDrawingHistory} from "@/lib/drawing-history-mutation";
+import type {HistoryDirection} from "@/lib/drawing-history";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
@@ -27,7 +29,7 @@ export async function copyPageOrderAction(input: {
   expectedRevision: number;
   order: PageOrderReference[];
   copies: PageCopyReference[];
-}): Promise<SavePageOrderResult> {
+},direction:HistoryDirection="commit"): Promise<SavePageOrderResult> {
   const order = parsePageOrder(input?.order);
   if (
     !order ||
@@ -208,12 +210,12 @@ export async function copyPageOrderAction(input: {
       }
     }
     commitAttempted = true;
-    const { data, error } = await supabase.rpc("copy_walkthrough_pages", {
+    const { data, error } = await commitDrawingHistory(supabase,"copy",{
       p_walkthrough_id: input.walkthroughId,
       p_expected_revision: input.expectedRevision,
       p_order: order,
       p_copies: prepared,
-    });
+    },direction);
     if (error)
       throw new PageCopyError(
         "Could not save the copied pages. Reload and try again.",

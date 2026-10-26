@@ -1,4 +1,6 @@
 "use server";
+import {commitDrawingHistory} from "@/lib/drawing-history-mutation";
+import type {HistoryDirection} from "@/lib/drawing-history";
 import {sameImportedCopyOrigin} from "@/lib/imported-annotation-copy-origin";
 import {requireUser} from "@/lib/auth";
 import {createClient} from "@/utils/supabase/server";
@@ -8,7 +10,7 @@ import {encodedImportedPdfAnnotationEditBytes,isImportedPdfAnnotationEditUuid,va
 export type SelectedImportedGroup={floorId:string;assetId:string;sourceAssetId:string;pageIndex:number;edits:ImportedPdfAnnotationEditProposal[]};
 export type SelectedAnnotationInput={walkthroughId:string;mutationId:string;operations:AnnotationMutationOperation[];groups:SelectedImportedGroup[]};
 export type SelectedAnnotationResult={ok:true;annotations:AnnotationMutationRow[];groups:(Omit<SelectedImportedGroup,"edits">&{edits:PersistedImportedPdfAnnotationEdit[]})[]}|{ok:false;reason:string};
-export async function commitSelectedAnnotationEditsAction(input:SelectedAnnotationInput):Promise<SelectedAnnotationResult>{
+export async function commitSelectedAnnotationEditsAction(input:SelectedAnnotationInput,direction:HistoryDirection="commit"):Promise<SelectedAnnotationResult>{
  if(!input||!isImportedPdfAnnotationEditUuid(input.walkthroughId)||!isImportedPdfAnnotationEditUuid(input.mutationId)||!Array.isArray(input.operations)||!Array.isArray(input.groups)||input.groups.length>8||input.operations.length>50||input.operations.length+input.groups.length===0||encodedImportedPdfAnnotationEditBytes(input)>655360)return {ok:false,reason:"Invalid selection batch."};
  const native=input.operations.length?normalizeAnnotationMutation({walkthroughId:input.walkthroughId,mutationId:input.mutationId,operations:input.operations}):null;
  if(native&&!native.ok)return native;
@@ -21,7 +23,7 @@ export async function commitSelectedAnnotationEditsAction(input:SelectedAnnotati
  const user=await requireUser(),supabase=await createClient();
  if(!await authorizeWalkthroughAction({supabase,userId:user.id,walkthroughId:input.walkthroughId,permission:"write"}))return {ok:false,reason:"Walkthrough unavailable."};
  try{
-  const {data,error}=await supabase.rpc("commit_selected_annotation_edits",{p_walkthrough_id:input.walkthroughId,p_mutation_id:input.mutationId,p_native_operations:native?.ok?native.value.operations:[],p_imported_groups:input.groups.map(group=>({...group,edits:group.edits.map(edit=>({sourceId:edit.sourceId,expectedRevision:edit.expectedRevision,leftPct:edit.box.leftPct,topPct:edit.box.topPct,widthPct:edit.box.widthPct,heightPct:edit.box.heightPct,rotationDeg:edit.rotationDeg,hidden:edit.hidden,style:Object.fromEntries(Object.entries(edit.style??{}).filter(([,value])=>value!==undefined)),copySourceId:edit.copySourceId??null,copyOrigin:edit.copyOrigin??null}))}))});
+  const {data,error}=await commitDrawingHistory(supabase,"selected",{p_walkthrough_id:input.walkthroughId,p_mutation_id:input.mutationId,p_native_operations:native?.ok?native.value.operations:[],p_imported_groups:input.groups.map(group=>({...group,edits:group.edits.map(edit=>({sourceId:edit.sourceId,expectedRevision:edit.expectedRevision,leftPct:edit.box.leftPct,topPct:edit.box.topPct,widthPct:edit.box.widthPct,heightPct:edit.box.heightPct,rotationDeg:edit.rotationDeg,hidden:edit.hidden,style:Object.fromEntries(Object.entries(edit.style??{}).filter(([,value])=>value!==undefined)),copySourceId:edit.copySourceId??null,copyOrigin:edit.copyOrigin??null}))}))},direction);
   if(error||!data||typeof data!=="object"||!Array.isArray(data.imported)||data.imported.length!==input.groups.length)return {ok:false,reason:"Could not save selection. Refresh and try again."};
   const parsedNative=native?.ok?parseAnnotationMutationResult(native.value,data.native):{ok:true as const,annotations:[]};
   if(!parsedNative.ok)return parsedNative;

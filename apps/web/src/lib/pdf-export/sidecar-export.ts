@@ -34,7 +34,8 @@ export async function buildSidecarResult(request:ExportPdfRequest,sourceBytes:Ui
  const hash=async(data:Uint8Array)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',data.slice().buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');
  const sourceSha256=await hash(sourceBytes);
  const marks={total:summary.written+(summary.customStamps||0),byKind:summary.byElement,formFields:summary.fields,notInXfdf:summary.customStamps||0,changedSourceMarks:sidecar.audit.updated,deletedSourceMarks:sidecar.audit.removed};
- const audit=buildAuditLog({rows:request.historyRows??[],document:{name:fileName,sourceSha256},exportedAt,marks,historyAvailable:false});
+ const audit=buildAuditLog({rows:request.historyRows??[],document:{name:fileName,sourceSha256},exportedAt,marks,historyAvailable:request.historyAvailable??false});
+ audit.coverage.note += " Recorded web drawing commands only; tracking begins when enabled. Older and unwrapped client changes are not reconstructed. At most the latest 500 walkthrough events are included.";
  const coverage=audit.coverage;
  const encoder=new TextEncoder(),json=(value:unknown)=>encoder.encode(JSON.stringify(value,null,2)+'\n');
  const content:Array<{name:string;data:Uint8Array}>=[{name:'annotations.xfdf',data:encoder.encode(xfdf)},{name:'audit-log.json',data:json(audit)},...thumbs.files];

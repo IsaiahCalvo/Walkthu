@@ -7,6 +7,7 @@ import {
   render,
   renderHook,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import type { Dispatch } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -80,7 +81,7 @@ describe("usePinLayerSmartDelete", () => {
     expect(mismatchedDispatch).not.toHaveBeenCalled();
   });
 
-  it("gives Backspace annotation deletion to only the active mounted viewer", () => {
+  it("gives Backspace annotation deletion to only the active mounted viewer", async () => {
     const dispatchA = vi.fn<Dispatch<PinLayerAction>>();
     const dispatchB = vi.fn<Dispatch<PinLayerAction>>();
     const { rerender } = render(
@@ -93,7 +94,7 @@ describe("usePinLayerSmartDelete", () => {
 
     fireEvent.keyDown(window, { key: "Backspace" });
 
-    expect(deleteAnnotationAction).toHaveBeenCalledTimes(1);
+    await waitFor(()=>expect(deleteAnnotationAction).toHaveBeenCalledTimes(1));
     expect(deleteAnnotationAction).toHaveBeenCalledWith({
       annotationId: "annotation-a",
     });
@@ -117,7 +118,7 @@ describe("usePinLayerSmartDelete", () => {
     );
     fireEvent.keyDown(window, { key: "Backspace" });
 
-    expect(deleteAnnotationAction).toHaveBeenCalledTimes(1);
+    await waitFor(()=>expect(deleteAnnotationAction).toHaveBeenCalledTimes(1));
     expect(deleteAnnotationAction).toHaveBeenCalledWith({
       annotationId: "annotation-b",
     });

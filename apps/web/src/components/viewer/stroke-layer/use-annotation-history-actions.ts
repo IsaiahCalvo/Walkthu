@@ -1,12 +1,12 @@
 "use client";
 
 import {nativeMarkReplayRevision,recordNativeMarkRevision} from "../selection/native-mark-revisions";
-import {commitSelectedAnnotationEditsAction} from "@/app/actions/selected-annotation-actions";
+import {commitSelectedAnnotationEditsAction} from "@/components/viewer/drawing-actions";
 import {publishConfirmedImportedEdits,replayRevision} from "../imported-annotation-history-bridge";
 import { useCallback } from "react";
 import {replayImportedHistory,renewImportedHistory} from "../imported-annotation-history-bridge";
 import {replayPageHistory} from "../page-history-bridge";
-import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
+import {mutateSavedAnnotationsAction} from "@/components/viewer/drawing-actions";
 import type { OptimisticAnnotationPatch } from "./stroke-layer-model";
 import {
   recordForRow,
@@ -71,7 +71,7 @@ export function useAnnotationHistoryActions({
       const payload = command[direction];
       if(payload.selectedGroups){
         const groups=payload.selectedGroups.map(group=>({...group,edits:group.edits.map(edit=>({...edit,expectedRevision:replayRevision({walkthroughId,...group},edit)}))}));
-        const result=await commitSelectedAnnotationEditsAction({walkthroughId,mutationId:payload.mutationId,operations:payload.changes.map(change=>({...change.operation,expectedRevision:nativeMarkReplayRevision(walkthroughId,change.annotation.id,change.operation.expectedRevision)})),groups});
+        const result=await commitSelectedAnnotationEditsAction({walkthroughId,mutationId:payload.mutationId,operations:payload.changes.map(change=>({...change.operation,expectedRevision:nativeMarkReplayRevision(walkthroughId,change.annotation.id,change.operation.expectedRevision)})),groups},direction);
         if(!result.ok){onFailure?.(result.reason);return {ok:false} as const;}
         for(const change of payload.changes){
           const expected=nativeMarkReplayRevision(walkthroughId,change.annotation.id,change.operation.expectedRevision);
@@ -89,12 +89,12 @@ export function useAnnotationHistoryActions({
         onSuccess?.();return {ok:true,command:next} as const;
       }
       if(payload.importedEdits){
-        const result=await replayImportedHistory(payload.importedEdits,payload.mutationId);
+        const result=await replayImportedHistory(payload.importedEdits,payload.mutationId,direction);
         if(!result.ok){onFailure?.(result.reason);return {ok:false} as const;}
         onSuccess?.();return {ok:true,command:renewImportedHistory(command,result.edits)} as const;
       }
       if (payload.pageOrder) {
-        const ok = await replayPageHistory(walkthroughId,payload.pageOrder,command[direction==="undo"?"redo":"undo"].pageOrder,payload.pageView);
+        const ok = await replayPageHistory(walkthroughId,payload.pageOrder,command[direction==="undo"?"redo":"undo"].pageOrder,payload.pageView,direction);
         if (ok) onSuccess?.(); else onFailure?.("Could not save the page change.");
         return ok ? {ok:true,command} as const : {ok:false} as const;
       }
@@ -106,7 +106,7 @@ export function useAnnotationHistoryActions({
           walkthroughId,
           mutationId: payload.mutationId,
           operations: payload.changes.map((change) => ({...change.operation,expectedRevision:nativeMarkReplayRevision(walkthroughId,change.annotation.id,change.operation.expectedRevision)})),
-        });
+        },direction);
       } catch {
         result = { ok: false, reason: "Connection interrupted." };
       }

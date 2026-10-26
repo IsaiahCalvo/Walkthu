@@ -7,8 +7,8 @@ import {
   registerPageHistory,
   setPageHistoryPending,
 } from "./page-history-bridge";
-import { savePageOrderAction } from "@/app/actions/page-order-actions";
-import { copyPageOrderAction } from "@/app/actions/page-copy-actions";
+import {savePageOrderAction} from "@/components/viewer/drawing-actions";
+import {copyPageOrderAction} from "@/components/viewer/drawing-actions";
 import { refreshCopiedPageContent } from "./refresh-copied-page-content";
 import type { PageOrderReference, PageCopyReference } from "@/lib/page-order";
 
@@ -94,6 +94,7 @@ export function useViewerPageOrder({
       prepareCopy?: () => Promise<boolean>,
       selection?: string[],
       replayView?: PageHistoryView,
+      direction:import("@/lib/drawing-history").HistoryDirection="commit",
     ) => {
       const previous = stateRef.current;
       if (
@@ -160,8 +161,8 @@ export function useViewerPageOrder({
           order,
         };
         const result = copies.length
-          ? await copyPageOrderAction({ ...request, copies })
-          : await savePageOrderAction(request);
+          ? await copyPageOrderAction({ ...request, copies },direction)
+          : await savePageOrderAction(request,direction);
         if (generation.current !== requestGeneration) return false;
         orderAcknowledged = result.ok;
         const contentLoaded =
@@ -232,7 +233,7 @@ export function useViewerPageOrder({
 
   useEffect(
     () =>
-      registerPageHistory(walkthroughId, (order, expected, replayView) => {
+      registerPageHistory(walkthroughId, (order, expected, replayView, direction) => {
         if (
           expected &&
           JSON.stringify(expected) !== JSON.stringify(stateRef.current.order)
@@ -246,7 +247,7 @@ export function useViewerPageOrder({
           setState(next);
           return Promise.resolve(false);
         }
-        return saveOrder(order, false, [], undefined, undefined, replayView);
+        return saveOrder(order, false, [], undefined, undefined, replayView, direction);
       }),
     [walkthroughId, saveOrder],
   );

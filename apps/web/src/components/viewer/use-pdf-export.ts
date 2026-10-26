@@ -1,6 +1,7 @@
 "use client";
 
-import {viewerPdfSessionHistory} from "./viewer-session-history";
+import {refreshViewerHistory} from "./viewer-session-history";
+import {projectDrawingHistory} from "@/lib/drawing-history";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/client";
@@ -149,9 +150,11 @@ export function usePdfExport({
           "@/lib/pdf-export/download-export"
         );
         if (runRef.current !== run || signal.aborted) return;
+        const history=format==="review"?await refreshViewerHistory(walkthroughId):null;
+        if(runRef.current!==run||signal.aborted)return;
         await exportAndDownloadPdf({
           ...(format!=="pdf"?{format}:{}),
-          ...(format==="review"?{historyRows:viewerPdfSessionHistory(walkthroughId,target.floorId,target.assetId)}:{}),
+          ...(format==="review"?{historyRows:history?.ok?projectDrawingHistory(history.rows,target.floorId,target.assetId):[],historyAvailable:Boolean(history?.ok&&!history.truncated)}:{}),
           sourceUrl: floorAssetFileProxyUrl({
             id: target.assetId,
             storage_path: target.storagePath,

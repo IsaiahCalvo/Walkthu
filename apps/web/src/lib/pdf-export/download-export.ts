@@ -14,6 +14,7 @@ export type ExportPdfRequest = {
   copySources?:Readonly<Record<string,Uint8Array>>;
   documentIdentity?: {floorId:string;assetId:string};
   historyRows?: readonly unknown[];
+  historyAvailable?: boolean;
   format?: "pdf"|"xfdf"|"review"|"print";
   sourceUrl: string;
   pageOrder?: readonly number[];

@@ -1,4 +1,6 @@
 "use server";
+import {commitDrawingHistory} from "@/lib/drawing-history-mutation";
+import type {HistoryDirection} from "@/lib/drawing-history";
 
 import { requireUser } from "@/lib/auth";
 import { parsePageOrder, type PageOrderReference } from "@/lib/page-order";
@@ -20,7 +22,7 @@ export async function savePageOrderAction(input: {
   walkthroughId: string;
   expectedRevision: number;
   order: PageOrderReference[];
-}): Promise<SavePageOrderResult> {
+},direction:HistoryDirection="commit"): Promise<SavePageOrderResult> {
   const order = parsePageOrder(input?.order);
   if (
     !order ||
@@ -43,11 +45,11 @@ export async function savePageOrderAction(input: {
       ok: false,
       reason: "You cannot reorder pages in this walkthrough.",
     };
-  const { data, error } = await supabase.rpc("save_walkthrough_page_order", {
+  const { data, error } = await commitDrawingHistory(supabase,"page",{
     p_walkthrough_id: input.walkthroughId,
     p_expected_revision: input.expectedRevision,
     p_order: order,
-  });
+  },direction);
   if (error)
     return {
       ok: false,

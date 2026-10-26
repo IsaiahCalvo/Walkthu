@@ -179,6 +179,7 @@ const TYPE_WORDS = {
   space: 'a space',
   region: 'a region',
   mark: 'a mark',
+  page: 'a page',
 };
 
 // The app's own glyph (src/Icons.jsx) for each kind of mark.
@@ -202,6 +203,7 @@ const TYPE_GLYPHS = {
   region: 'layers',
   marks: 'shapes',
   mark: 'shapes',
+  page: 'copy',
   excel: 'survey',
   undo: 'undo',
   redo: 'redo',
@@ -218,6 +220,7 @@ export function historyTypeKey(value, annotation = null) {
   if (tool === 'highlighter') return 'highlighter';
   if (data.lineStyle === 'cloud' || data.style?.lineStyle === 'cloud' || data.cloud === true || data.borderStyle === 'cloud') return 'cloud';
   if (!text) return 'mark';
+  if (text === 'page') return 'page';
   if (text.includes('survey') || text === 'highlight-survey') return 'surveyMarker';
   if (text === 'rect' || text === 'rectangle' || text === 'square') return 'rect';
   if (text === 'ellipse' || text === 'circle' || text === 'oval') return 'ellipse';
@@ -252,7 +255,7 @@ function surveyMarkerName(row) {
 }
 
 function nounFor(typeKey, row, count = 1) {
-  if (count > 1) return `${count} marks`;
+  if (count > 1) return `${count} ${typeKey === 'page' ? 'pages' : 'marks'}`;
   if (typeKey === 'surveyMarker') {
     const name = surveyMarkerName(row);
     return name ? `Survey Marker “${name}”` : 'a Survey Marker';

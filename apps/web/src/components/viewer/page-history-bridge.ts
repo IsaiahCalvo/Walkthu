@@ -29,7 +29,7 @@ type Change = {
 const controllers = new Map<
   string,
   {
-    replay: (order: PageOrderReference[],expected?:PageOrderReference[],view?:PageHistoryView) => Promise<boolean>;
+    replay: (order: PageOrderReference[],expected?:PageOrderReference[],view?:PageHistoryView,direction?:import("@/lib/drawing-history").HistoryDirection) => Promise<boolean>;
     pending: boolean;
   }
 >();
@@ -37,7 +37,7 @@ const changes = new Set<(change: Change) => void>();
 const pendingListeners = new Set<() => void>();
 export function registerPageHistory(
   walkthroughId: string,
-  replay: (order: PageOrderReference[],expected?:PageOrderReference[],view?:PageHistoryView) => Promise<boolean>,
+  replay: (order: PageOrderReference[],expected?:PageOrderReference[],view?:PageHistoryView,direction?:import("@/lib/drawing-history").HistoryDirection) => Promise<boolean>,
 ) {
   const controller = { replay, pending: false };
   controllers.set(walkthroughId, controller);
@@ -70,10 +70,11 @@ export async function replayPageHistory(
   order: PageOrderReference[],
   expected?:PageOrderReference[],
   view?:PageHistoryView,
+  direction:import("@/lib/drawing-history").HistoryDirection="commit",
 ) {
   const controller = controllers.get(walkthroughId);
   return controller && !controller.pending
-    ? view ? controller.replay(order, expected, view) : controller.replay(order, expected)
+    ? controller.replay(order, expected, view, direction)
     : false;
 }
 export function usePageHistoryPending(walkthroughId: string) {

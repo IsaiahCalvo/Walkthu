@@ -1,11 +1,8 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import {
-  createAnnotationAction,
-  mutateSavedAnnotationsAction,
-  type AnnotationStroke,
-} from "@/app/actions/annotation-actions";
+import {createAnnotationAction, mutateSavedAnnotationsAction} from "@/components/viewer/drawing-actions";
+import {type AnnotationStroke} from "@/app/actions/annotation-actions";
 import {
   isValidAnnotationRevision,
   type AnnotationMutationOperation,

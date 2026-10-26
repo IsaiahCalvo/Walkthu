@@ -234,7 +234,7 @@ function enqueueMutation({ deleted = false }: { deleted?: boolean } = {}) {
   fake.rpc.mockImplementationOnce(
     async (_name: string, args: Record<string, unknown>) => ({
       data: {
-        mutationId: args.p_mutation_id,
+        mutationId: (args.p_input as Record<string,unknown>).p_mutation_id,
         annotations: [
           {
             id: ANNOTATION_ID,
@@ -335,7 +335,7 @@ describe("annotation action walkthrough authorization", () => {
       supabase: fake.client,
       walkthroughId: WALKTHROUGH_ID,
     });
-    expect(fake.rpc).toHaveBeenCalledWith("mutate_saved_annotations", {
+    expect(fake.rpc).toHaveBeenCalledWith("commit_drawing_history", {p_writer:"native",p_direction:"commit",p_input:{
       p_walkthrough_id: WALKTHROUGH_ID,
       p_mutation_id: CREATE_MUTATION_ID,
       p_operations: [
@@ -351,7 +351,7 @@ describe("annotation action walkthrough authorization", () => {
           },
         },
       ],
-    });
+    }});
     expect(
       fake.operations.some(
         (operation) =>
@@ -475,9 +475,7 @@ describe("annotation action walkthrough authorization", () => {
     });
 
     expect(result.ok).toBe(true);
-    expect(fake.rpc).toHaveBeenCalledWith(
-      "mutate_saved_annotations",
-      expect.objectContaining({
+    expect(fake.rpc).toHaveBeenCalledWith("commit_drawing_history", {p_writer:"native",p_direction:"commit",p_input:expect.objectContaining({
         p_walkthrough_id: WALKTHROUGH_ID,
         p_operations: [
           expect.objectContaining({
@@ -486,8 +484,7 @@ describe("annotation action walkthrough authorization", () => {
             expectedRevision: 1,
           }),
         ],
-      }),
-    );
+      })});
   });
 
   it("rejects removed members before update", async () => {
@@ -519,9 +516,7 @@ describe("annotation action walkthrough authorization", () => {
     });
 
     expect(result).toEqual({ ok: true });
-    expect(fake.rpc).toHaveBeenCalledWith(
-      "mutate_saved_annotations",
-      expect.objectContaining({
+    expect(fake.rpc).toHaveBeenCalledWith("commit_drawing_history", {p_writer:"native",p_direction:"commit",p_input:expect.objectContaining({
         p_walkthrough_id: WALKTHROUGH_ID,
         p_operations: [
           {
@@ -530,8 +525,7 @@ describe("annotation action walkthrough authorization", () => {
             expectedRevision: 1,
           },
         ],
-      }),
-    );
+      })});
   });
 
   it("rejects missing annotations before delete", async () => {
@@ -566,7 +560,7 @@ describe("annotation action walkthrough authorization", () => {
     fake.rpc.mockImplementationOnce(
       async (_name: string, args: Record<string, unknown>) => ({
         data: {
-          mutationId: args.p_mutation_id,
+          mutationId: (args.p_input as Record<string,unknown>).p_mutation_id,
           annotations: [
             {
               id: ANNOTATION_ID,
@@ -606,7 +600,7 @@ describe("annotation action walkthrough authorization", () => {
       annotations: [{ id: ANNOTATION_ID, revision: 2 }],
     });
     expect(fake.rpc).toHaveBeenCalledTimes(1);
-    expect(fake.rpc.mock.calls[0]?.[1]).toMatchObject({
+    expect((fake.rpc.mock.calls[0]?.[1] as unknown as {p_input:unknown}).p_input).toMatchObject({
       p_walkthrough_id: WALKTHROUGH_ID,
       p_mutation_id: mutationId,
       p_operations: [
@@ -625,7 +619,7 @@ describe("annotation action walkthrough authorization", () => {
     fake.rpc.mockImplementationOnce(
       async (_name: string, args: Record<string, unknown>) => ({
         data: {
-          mutationId: args.p_mutation_id,
+          mutationId: (args.p_input as Record<string,unknown>).p_mutation_id,
           annotations: [
             {
               id: ANNOTATION_ID,
@@ -685,9 +679,7 @@ describe("annotation action walkthrough authorization", () => {
       ],
     });
     expect(fake.rpc).toHaveBeenCalledTimes(1);
-    expect(fake.rpc).toHaveBeenCalledWith(
-      "mutate_saved_annotations",
-      expect.objectContaining({
+    expect(fake.rpc).toHaveBeenCalledWith("commit_drawing_history", {p_writer:"native",p_direction:"commit",p_input:expect.objectContaining({
         p_walkthrough_id: WALKTHROUGH_ID,
         p_mutation_id: CREATE_MUTATION_ID,
         p_operations: [
@@ -697,8 +689,7 @@ describe("annotation action walkthrough authorization", () => {
           }),
           expect.objectContaining({ annotationId: restoredId }),
         ],
-      }),
-    );
+      })});
   });
 
   it("fails batch conflicts closed without leaking database details", async () => {

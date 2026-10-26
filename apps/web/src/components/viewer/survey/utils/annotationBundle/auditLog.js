@@ -1,7 +1,7 @@
 // audit-log.json for the review bundle (KAL-410).
 //
-// Source: the document's History rows (document_history_events, plus the
-// device's not-yet-uploaded copies), the same rows the History panel shows.
+// Walkthru supplies only persisted drawing history, projected to this PDF's
+// floor and asset. Pending local commands are not audit events.
 // Each row is read through the History panel's own describeHistoryRow, so the
 // log and the panel always agree on who did what to which mark and when.
 // The row's raw payload (full mark geometry, restore data) is left out: the
@@ -12,8 +12,7 @@ import { describeHistoryRow, historyRowKey } from '../historyFeed.js';
 export const AUDIT_LOG_FORMAT = 'survey-annotation-audit-log';
 export const AUDIT_LOG_VERSION = 1;
 
-// The server prunes History rows after 60 days (see documentHistoryService),
-// so the log can only cover that window.
+// Walkthru records confirmed web drawing commands from tracking enablement.
 export const HISTORY_RETENTION_DAYS = null;
 
 const iso = (ms) => (Number.isFinite(ms) && ms > 0 ? new Date(ms).toISOString() : null);
@@ -52,7 +51,7 @@ export function buildAuditLog({ rows = [], document = {}, exportedAt, marks = nu
   if (!historyAvailable && events.length) note = 'History could not be fully read when this was exported, so some changes may be missing.';
   else if (!historyAvailable) note = 'History could not be read when this was exported, so no changes are listed.';
   else if (!events.length) note = 'No changes are recorded for this document.';
-  else note = `Changes saved in History. History keeps the last ${HISTORY_RETENTION_DAYS} days.`;
+  else note = HISTORY_RETENTION_DAYS == null ? 'Recorded changes saved in History.' : `Changes saved in History. History keeps the last ${HISTORY_RETENTION_DAYS} days.`;
   return {
     format: AUDIT_LOG_FORMAT,
     version: AUDIT_LOG_VERSION,

@@ -1,0 +1,13 @@
+'use client';
+import {createAnnotationAction as create,mutateSavedAnnotationsAction as mutate} from '@/app/actions/annotation-actions';
+import {commitImportedPdfAnnotationEditsAction as imported} from '@/app/actions/imported-pdf-annotation-actions';
+import {commitSelectedAnnotationEditsAction as selected} from '@/app/actions/selected-annotation-actions';
+import {savePageOrderAction as page} from '@/app/actions/page-order-actions';
+import {copyPageOrderAction as copy} from '@/app/actions/page-copy-actions';
+import {trackDrawingMutation} from './use-drawing-sync';
+export const createAnnotationAction=(...args:Parameters<typeof create>)=>trackDrawingMutation(args[0].walkthroughId,'native',args[0].mutationId??crypto.randomUUID(),()=>create(...args));
+export const mutateSavedAnnotationsAction=(...args:Parameters<typeof mutate>)=>{const input=args[0] as {walkthroughId:string;mutationId:string};return trackDrawingMutation(input.walkthroughId,'native',input.mutationId,()=>mutate(...args));};
+export const commitImportedPdfAnnotationEditsAction=(...args:Parameters<typeof imported>)=>trackDrawingMutation(args[0].walkthroughId,'imported',args[0].mutationId,()=>imported(...args));
+export const commitSelectedAnnotationEditsAction=(...args:Parameters<typeof selected>)=>trackDrawingMutation(args[0].walkthroughId,'selected',args[0].mutationId,()=>selected(...args));
+export const savePageOrderAction=(...args:Parameters<typeof page>)=>trackDrawingMutation(args[0].walkthroughId,'page',String(args[0].expectedRevision),()=>args[1]&&args[1]!=="commit"?page(...args):page(args[0]));
+export const copyPageOrderAction=(...args:Parameters<typeof copy>)=>trackDrawingMutation(args[0].walkthroughId,'page',String(args[0].expectedRevision),()=>args[1]&&args[1]!=="commit"?copy(...args):copy(args[0]));

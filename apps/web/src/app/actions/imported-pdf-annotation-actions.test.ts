@@ -115,7 +115,7 @@ describe("commitImportedPdfAnnotationEditsAction", () => {
       walkthroughId: WALKTHROUGH,
       permission: "write",
     });
-    expect(rpc).toHaveBeenCalledWith("commit_imported_pdf_annotation_edits", {
+    expect(rpc).toHaveBeenCalledWith("commit_drawing_history", {p_writer:"imported",p_direction:"commit",p_input:{
       p_actor_id: ACTOR,
       p_walkthrough_id: WALKTHROUGH,
       p_floor_id: FLOOR,
@@ -135,7 +135,7 @@ describe("commitImportedPdfAnnotationEditsAction", () => {
           hidden: false,
         },
       ],
-    });
+    }});
   });
 
   it("persists per-axis landscape and portrait geometry unchanged", async () => {
@@ -210,9 +210,7 @@ describe("commitImportedPdfAnnotationEditsAction", () => {
         },
       ],
     });
-    expect(rpc).toHaveBeenCalledWith(
-      "commit_imported_pdf_annotation_edits",
-      expect.objectContaining({
+    expect(rpc).toHaveBeenCalledWith("commit_drawing_history", {p_writer:"imported",p_direction:"commit",p_input:expect.objectContaining({
         p_edits: [
           expect.objectContaining({
             leftPct: 10 / 200,
@@ -229,8 +227,7 @@ describe("commitImportedPdfAnnotationEditsAction", () => {
             rotationDeg: 90,
           }),
         ],
-      }),
-    );
+      })});
   });
 
   it("accepts a complete conflict including authoritative absence", async () => {

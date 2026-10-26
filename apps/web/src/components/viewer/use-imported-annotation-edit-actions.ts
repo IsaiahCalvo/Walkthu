@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { commitImportedPdfAnnotationEditsAction } from "@/app/actions/imported-pdf-annotation-actions";
+import {commitImportedPdfAnnotationEditsAction} from "@/components/viewer/drawing-actions";
 import {
   parsePersistedImportedPdfAnnotationEdit,
   validateImportedPdfAnnotationEditProposal,

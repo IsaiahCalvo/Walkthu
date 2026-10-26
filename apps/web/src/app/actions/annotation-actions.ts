@@ -1,4 +1,6 @@
 "use server";
+import {commitDrawingHistory} from "@/lib/drawing-history-mutation";
+import type {HistoryDirection} from "@/lib/drawing-history";
 
 import type { AnnotationTextMarkup } from "@/lib/annotation-text-markup";
 import type { AnnotationText } from "@/lib/annotation-text";
@@ -296,25 +298,27 @@ export async function deleteAnnotationAction(input: {
 
 export async function mutateSavedAnnotationsAction(
   input: unknown,
+  direction: HistoryDirection = "commit",
 ): Promise<AnnotationMutationResult> {
   const mutation = normalizeAnnotationMutation(input);
   if (!mutation.ok) return mutation;
 
   await requireUser();
   const supabase = await createClient();
-  return executeAnnotationMutation(supabase, mutation.value);
+  return executeAnnotationMutation(supabase, mutation.value, direction);
 }
 
 async function executeAnnotationMutation(
   supabase: SupabaseClient,
   mutation: CanonicalAnnotationMutation,
+  direction: HistoryDirection = "commit",
 ): Promise<AnnotationMutationResult> {
   try {
-    const { data, error } = await supabase.rpc("mutate_saved_annotations", {
+    const { data, error } = await commitDrawingHistory(supabase,"native",{
       p_walkthrough_id: mutation.walkthroughId,
       p_mutation_id: mutation.mutationId,
       p_operations: mutation.operations,
-    });
+    },direction);
     if (error) return { ok: false, reason: mutationErrorReason(error) };
     return parseAnnotationMutationResult(mutation, data);
   } catch {

@@ -1,5 +1,5 @@
 "use client";
-import {commitImportedPdfAnnotationEditsAction} from '@/app/actions/imported-pdf-annotation-actions';
+import {commitImportedPdfAnnotationEditsAction} from "@/components/viewer/drawing-actions";
 import {parsePersistedImportedPdfAnnotationEdit,type ImportedPdfAnnotationEditProposal,type PersistedImportedPdfAnnotationEdit} from '@/lib/imported-pdf-annotation-edit-contract';
 import type {ImportedPdfAnnotationEditPageScope} from './pdf-imported-annotation-overlay-edit-context';
 import type {AnnotationHistoryMutationCommand} from './stroke-layer/annotation-history-mutation';
@@ -45,10 +45,10 @@ export function replayRevision(scope:ImportedHistoryScope,edit:ImportedPdfAnnota
  while(chain?.has(revision))revision=chain.get(revision)!;
  return revision;
 }
-export async function replayImportedHistory(payload:ImportedHistoryPayload,mutationId:string) {
+export async function replayImportedHistory(payload:ImportedHistoryPayload,mutationId:string,direction:import("@/lib/drawing-history").HistoryDirection="commit") {
  try {
   const submitted=payload.edits.map(edit=>({...edit,expectedRevision:replayRevision(payload.scope,edit)}));
-  const result=await commitImportedPdfAnnotationEditsAction({...payload.scope,mutationId,edits:submitted});
+  const result=await commitImportedPdfAnnotationEditsAction({...payload.scope,mutationId,edits:submitted},direction);
   if(!result.ok)return {ok:false,reason:result.reason} as const;
   const rows=result.edits.map(parsePersistedImportedPdfAnnotationEdit);
   if(rows.length!==payload.edits.length || payload.edits.some(edit=>!rows.some(row=>row?.sourceId===edit.sourceId)))return {ok:false,reason:'Could not confirm imported PDF edits.'} as const;

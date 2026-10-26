@@ -115,7 +115,7 @@ describe("useAnnotationHistoryActions", () => {
     });
     expect(replay).toEqual({ ok: false });
     expect(mutateSavedAnnotationsAction).toHaveBeenCalledWith(
-      expect.objectContaining({ mutationId: current.undo.mutationId }),
+      expect.objectContaining({ mutationId: current.undo.mutationId }), "undo",
     );
     expect(callbacks.setAnnotationPatch).toHaveBeenLastCalledWith(
       annotationId,

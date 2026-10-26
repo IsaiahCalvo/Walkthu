@@ -1,4 +1,6 @@
 "use server";
+import {commitDrawingHistory} from "@/lib/drawing-history-mutation";
+import type {HistoryDirection} from "@/lib/drawing-history";
 
 import {commitSelectedAnnotationEditsAction} from "./selected-annotation-actions";
 import { requireUser } from "@/lib/auth";
@@ -195,12 +197,13 @@ function parseConflictRow(
 
 export async function commitImportedPdfAnnotationEditsAction(
   input: CommitImportedPdfAnnotationEditsInput,
+  direction: HistoryDirection = "commit",
 ): Promise<CommitImportedPdfAnnotationEditsResult> {
   const validationError = validateInput(input);
   if (validationError) return { ok: false, reason: validationError };
 
   if(input.edits.some(edit=>edit.style!==undefined||edit.copySourceId!==undefined||edit.copyOrigin!==undefined)){
-    const result=await commitSelectedAnnotationEditsAction({walkthroughId:input.walkthroughId,mutationId:input.mutationId,operations:[],groups:[{floorId:input.floorId,assetId:input.assetId,sourceAssetId:input.sourceAssetId,pageIndex:input.pageIndex,edits:input.edits}]});
+    const result=await commitSelectedAnnotationEditsAction({walkthroughId:input.walkthroughId,mutationId:input.mutationId,operations:[],groups:[{floorId:input.floorId,assetId:input.assetId,sourceAssetId:input.sourceAssetId,pageIndex:input.pageIndex,edits:input.edits}]},direction);
     return result.ok?{ok:true,idempotent:false,edits:result.groups[0]!.edits}:result;
   }
   const user = await requireUser();
@@ -215,7 +218,7 @@ export async function commitImportedPdfAnnotationEditsAction(
 
   let rpcResult: { data: unknown; error: unknown };
   try {
-    rpcResult = await supabase.rpc("commit_imported_pdf_annotation_edits", {
+    rpcResult = await commitDrawingHistory(supabase,"imported",{
       p_actor_id: user.id,
       p_walkthrough_id: input.walkthroughId,
       p_floor_id: input.floorId,
@@ -233,7 +236,7 @@ export async function commitImportedPdfAnnotationEditsAction(
         rotationDeg: edit.rotationDeg,
         hidden: edit.hidden,
       })),
-    });
+    },direction);
   } catch {
     return { ok: false, reason: IMPORTED_PDF_ANNOTATION_EDIT_RETRY_REASON };
   }

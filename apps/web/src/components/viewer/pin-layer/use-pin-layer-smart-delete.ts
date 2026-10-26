@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type Dispatch } from "react";
 import { annotationKeyWasHandled } from "../stroke-layer/annotation-clipboard";
+import {trackDrawingMutation} from "../use-drawing-sync";
 import { deleteAnnotationAction } from "@/app/actions/annotation-actions";
 import { deleteNodeAction } from "@/app/actions/node-actions";
 import { addWalkthroughEventListener, dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
@@ -105,7 +106,7 @@ export function usePinLayerSmartDelete({
       });
       for (const annotationId of annotationIds) {
         dispatch({ type: "ANNOTATION_DELETED", annotationId });
-        void deleteAnnotationAction({ annotationId });
+        void trackDrawingMutation(walkthroughId,"native",annotationId,()=>deleteAnnotationAction({ annotationId })).catch(()=>{});
       }
     },
     [dispatch, walkthroughId],
