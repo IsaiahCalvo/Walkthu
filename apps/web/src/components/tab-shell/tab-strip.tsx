@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { requestWalkthroughPdfExport } from "@/lib/pdf-export-requests";
@@ -121,7 +121,7 @@ export function TabStrip({
     <TooltipProvider>
       <div
         data-testid="tab-strip"
-        style={{ lineHeight: "normal" }}
+        style={{ lineHeight: "normal", "--viewer-font-sans": '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif' } as CSSProperties}
         className="viewer-editorial flex min-w-0 shrink-0 items-center justify-between border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3"
       >
         <div className="min-w-0 flex-1">
