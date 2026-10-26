@@ -1,3 +1,4 @@
+import {lineCurvePoints} from '../stroke-layer/line-edit-model';
 import {
   canonicalGeometry,
   type CanonicalAnnotationStroke,
@@ -79,7 +80,9 @@ export function transformStroke(
       ? nextGeometry.segments[0]
       : nextGeometry.polygons[0]?.[0];
   if (!mirror) return null;
-  return { ...stroke, points: mirror, geometry: nextGeometry };
+  let shape=stroke.shape;
+  if(shape?.midpoint){const p=applyTransform({x:shape.midpoint.xPct*pageWidth,y:shape.midpoint.yPct*pageHeight},transform),midpoint={xPct:round6(p.x/pageWidth),yPct:round6(p.y/pageHeight)};if(!isUnitPoint(midpoint))return null;shape={...shape,midpoint};}
+  return { ...stroke, ...(shape?{shape}:{}), points: mirror, geometry: nextGeometry };
 }
 
 export function transformGeometry(
@@ -165,6 +168,8 @@ function pixelPoints(
       ? geometry.segments.flat()
       : geometry.polygons.flat(2);
   if (source.length === 0 || source.length > MAX_TRANSFORM_POINTS) return null;
+  const curve=lineCurvePoints(stroke,pageWidth,pageHeight);
+  if(curve)return curve;
   const result: PixelPoint[] = [];
   for (const point of source) {
     if (!isUnitPoint(point)) return null;

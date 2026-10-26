@@ -2,15 +2,13 @@ import type {AnnotationStroke} from '@/app/actions/annotation-actions';
 import {canonicalGeometry} from './geometry-eraser';
 import {normalizeAnnotationStroke} from '@/lib/annotation-mutation';
 import type {EditablePoly,PolyPoint} from '../survey/utils/polyVertices';
-import {cloudOutlineBounds,CLOUD_FRAME_PAD_STROKE_RATIO} from '../survey/utils/cloudAnnotationGeometry';
+import {cloudSelectionChrome} from '../survey/utils/cloudAnnotationGeometry';
 import {shapePaintModel} from './shape-render-model';
 
 export function polyCloudFrame(stroke:AnnotationStroke,width:number,height:number) {
  const cloud=stroke.lineStyle==='cloud'?shapePaintModel(stroke,width,height)?.cloud:null;
- const bounds=cloud&&cloudOutlineBounds(cloud);
- if(!bounds)return null;
- const pad=stroke.widthPx*CLOUD_FRAME_PAD_STROKE_RATIO;
- return {left:bounds.left-pad,top:bounds.top-pad,width:bounds.width+pad*2,height:bounds.height+pad*2};
+ const chrome=cloud&&cloudSelectionChrome({}, {...cloud,points:[],origin:{x:0,y:0},pivot:{x:0,y:0},angle:0,strokeWidth:stroke.widthPx});
+ return chrome?.frame??null;
 }
 
 export function editablePoly(stroke:AnnotationStroke,width:number,height:number):EditablePoly|null {

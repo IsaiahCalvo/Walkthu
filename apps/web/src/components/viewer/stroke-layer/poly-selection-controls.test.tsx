@@ -2,6 +2,8 @@
 import {act,cleanup,fireEvent,render,screen} from '@testing-library/react';
 import {afterEach,expect,it,vi} from 'vitest';
 import {useState} from 'react';
+import {LineSelectionControls} from './line-selection-controls';
+import {strokeWithLine} from './line-edit-model';
 import {PolySelectionControls} from './poly-selection-controls';
 import {polyShapeStroke} from './shape-geometry';
 import type {AnnotationStroke} from '@/app/actions/annotation-actions';
@@ -57,4 +59,24 @@ it('deletes only the focused corner when Delete is pressed',()=>{
  fireEvent.pointerUp(document.querySelector('[data-poly-selection]')!,{pointerId:4,button:0,clientX:200,clientY:160});
  fireEvent.keyDown(window,{key:'Delete'});
  expect(save).toHaveBeenCalledTimes(1);expect(save.mock.calls[0]![1].points).toHaveLength(4);
+});
+
+it('bends and re-aims a line with Survey handles, without a resize box',()=>{
+ const points=[{xPct:.2,yPct:.2},{xPct:.8,yPct:.2}];
+ const stroke={points,geometry:{type:'centerline' as const,segments:[points]},color:'#000000',opacity:1,widthPx:2,shape:{kind:'line' as const}};
+ const commit=vi.fn();
+ vi.spyOn(Element.prototype,'getBoundingClientRect').mockReturnValue({x:0,y:0,left:0,top:0,right:1000,bottom:800,width:1000,height:800,toJSON:()=>({})});
+ const annotation={id:'line',walkthrough_id:'w',floor_id:'f',pageIndex:0,kind:'pen' as const,stroke,revision:1,updated_at:''};
+ const view=render(<svg><LineSelectionControls annotation={annotation} stroke={stroke} width={1000} height={800} inverseScale={1} enabled chainEnds={false} onPreview={()=>{}} onCommit={commit}/></svg>);
+ expect(screen.getAllByRole('button')).toHaveLength(3);
+ fireEvent.pointerDown(screen.getByRole('button',{name:'Drag to bend'}),{pointerId:7,button:0,clientX:500,clientY:160});
+ fireEvent.pointerMove(document.querySelector('[data-line-selection]')!,{pointerId:7,clientX:500,clientY:320});
+ fireEvent.pointerUp(document.querySelector('[data-line-selection]')!,{pointerId:7,button:0,clientX:500,clientY:320});
+ expect(commit).toHaveBeenCalledTimes(1);expect(commit.mock.calls[0]![1].shape.midpoint.xPct).toBeCloseTo(.5);expect(commit.mock.calls[0]![1].shape.midpoint.yPct).toBeCloseTo(.4);
+ const curved=commit.mock.calls[0]![1];
+ view.rerender(<svg><LineSelectionControls annotation={{...annotation,stroke:curved}} stroke={curved} width={1000} height={800} inverseScale={1} enabled chainEnds={false} onPreview={()=>{}} onCommit={commit}/></svg>);
+ fireEvent.pointerDown(screen.getByRole('button',{name:'Move line end'}),{pointerId:8,button:0,clientX:800,clientY:160});
+ fireEvent.pointerUp(document.querySelector('[data-line-selection]')!,{pointerId:8,button:0,clientX:700,clientY:240});
+ expect(commit.mock.calls[1]![1].points[1]).toEqual({xPct:.7,yPct:.3});
+ expect(strokeWithLine(curved,{x:200,y:160},{x:200,y:160},null,1000,800)).toBeNull();
 });

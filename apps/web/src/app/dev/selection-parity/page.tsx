@@ -61,7 +61,9 @@ function buildFixture(id: string, stress = false, vertices = false): Walkthrough
       ,...(vertices?([
         {id:"30000000-0000-4000-8000-000000000002",kind:"polygon",points:[{xPct:.55,yPct:.24},{xPct:.8,yPct:.2},{xPct:.85,yPct:.38},{xPct:.6,yPct:.4},{xPct:.55,yPct:.24}]},
         {id:"30000000-0000-4000-8000-000000000003",kind:"polyline",points:[{xPct:.5,yPct:.68},{xPct:.65,yPct:.78},{xPct:.8,yPct:.68}]},
-      ] as const).map(shape=>({id:shape.id,walkthrough_id:id,floor_id:floorId,pageIndex:0,kind:"pen" as const,revision:1,updated_at:"2026-10-26T00:00:00Z",stroke:{color:"#000000",widthPx:3,opacity:1,points:shape.points.map(p=>({...p})),geometry:{type:"centerline" as const,segments:[shape.points.map(p=>({...p}))]},shape:{kind:shape.kind}}})):[])
+        {id:"30000000-0000-4000-8000-000000000004",kind:"line",points:[{xPct:.15,yPct:.72},{xPct:.4,yPct:.8}]},
+        {id:"30000000-0000-4000-8000-000000000005",kind:"rect",points:[{xPct:.55,yPct:.5},{xPct:.8,yPct:.5},{xPct:.8,yPct:.56},{xPct:.55,yPct:.56},{xPct:.55,yPct:.5}]},
+      ] as const).map(shape=>({id:shape.id,walkthrough_id:id,floor_id:floorId,pageIndex:0,kind:"pen" as const,revision:1,updated_at:"2026-10-26T00:00:00Z",stroke:{...(shape.id.endsWith("005")?{lineStyle:"cloud" as const}:{}),color:"#000000",widthPx:3,opacity:1,points:shape.points.map(p=>({...p})),geometry:{type:"centerline" as const,segments:[shape.points.map(p=>({...p}))]},shape:{kind:shape.kind}}})):[])
     ]},
   };
 }

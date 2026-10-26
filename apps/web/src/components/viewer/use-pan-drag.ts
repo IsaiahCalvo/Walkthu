@@ -38,9 +38,10 @@ export function usePanDrag(
     cancelMomentumRef.current = stop;
     function down(event: PointerEvent) {
       if (event.button !== 0 || pointerId !== null) return;
-      if ((event.target as Element | null)?.closest(
-        "button, input, a, textarea, select, [contenteditable=true], [data-no-pan]",
-      )) return;
+      const blocked=(event.target as Element | null)?.closest("button, input, a, textarea, select, [contenteditable=true], [data-no-pan]");
+      // Imported text is a button for keyboard access. Pan still owns an
+      // unselected mark's drag; its short release picks it in the overlay.
+      if(blocked&&!blocked.matches('[data-pdf-imported-annotation-id][data-pdf-imported-annotation-selected="false"]'))return;
       if (!hasPanAnnotationAtPoint(el!, event) && panTextOwnsPress({toolIsPan:true,spaceHeld:false,state:el!.dataset.panText ?? "off",pointerType:event.pointerType,button:event.button,onTextLayer:isPanTextTarget(event.target)})) return;
       stop();
       lifecycle?.start();

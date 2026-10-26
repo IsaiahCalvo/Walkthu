@@ -163,11 +163,12 @@ function validShape(
 ): value is NonNullable<CanonicalAnnotationStroke["shape"]> {
   if (
     !isRecord(value) ||
-    !hasOnlyKeys(value, ["kind", "fillColor", "fillOpacity", "startArrowheadStyle", "arrowheadStyle", "cloudIntensity"]) || !validShapeStyle(value) ||
+    !hasOnlyKeys(value, ["kind", "fillColor", "fillOpacity", "startArrowheadStyle", "arrowheadStyle", "cloudIntensity", "midpoint"]) || !validShapeStyle(value) ||
     geometry.type !== "centerline"
   ) {
     return false;
   }
+  if(value.midpoint!==undefined&&(!['line','arrow'].includes(String(value.kind))||!validPoint(value.midpoint)))return false;
   const segments = geometry.segments;
   const closed = ["rect", "ellipse", "polygon"].includes(String(value.kind));
   if (!closed && (value.fillColor !== undefined || value.fillOpacity !== undefined)) return false;

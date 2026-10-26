@@ -43,3 +43,15 @@ it.each([false,true])('exports a cloud text border and its separate fill/line al
  expect(commands).toContain(' c\n');expect(commands).toContain('W* n');expect(commands).toContain('Tj');
  const states=ap.dict.lookup(PDFName.of('Resources'),PDFDict).lookup(PDFName.of('ExtGState'),PDFDict);expect(states.lookup(PDFName.of('Border'),PDFDict).get(PDFName.of('CA'))?.toString()).toBe('0.3');expect(states.lookup(PDFName.of('Fill'),PDFDict).get(PDFName.of('ca'))?.toString()).toBe('0.6');
 });
+
+it('exports a bent line as an exact cubic appearance and keeps its endpoints',async()=>{
+ const doc=await PDFDocument.create();doc.addPage([750,600]);
+ const points=[{xPct:.2,yPct:.2},{xPct:.8,yPct:.2}];
+ const stroke={points,geometry:{type:'centerline' as const,segments:[points]},color:'#123456',opacity:1,widthPx:2,shape:{kind:'line' as const,midpoint:{xPct:.5,yPct:.5}}};
+ const bytes=await bakeAnnotationsIntoPdf(await doc.save(),{1:[{type:'shape',id:'curve',stroke}]}) as Uint8Array;
+ const out=await PDFDocument.load(bytes),refs=out.getPage(0).node.lookup(PDFName.of('Annots'),PDFArray),dict=out.context.lookup(refs.get(0),PDFDict);
+ const ap=dict.lookup(PDFName.of('AP'),PDFDict).lookup(PDFName.of('N')) as PDFRawStream;
+ const commands=new TextDecoder().decode(decodePDFRawStream(ap).decode());
+ expect(commands).toContain(' c\n');expect(commands).not.toContain('NaN');
+ expect(dict.lookup(PDFName.of('L'),PDFArray).asArray().map(n=>Number(n.toString()))).toEqual([150,480,600,480]);
+});

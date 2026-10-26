@@ -36,3 +36,10 @@ it('rotates cloud crowns with an ellipse instead of rebuilding an upright ellips
  const firstA=a.outline[0]!,firstB=b.outline[0]!;
  expect(firstB[1]).toBeCloseTo(1000-(firstA[2] as number),3);expect(firstB[2]).toBeCloseTo(firstA[1] as number,3);
 });
+
+it('keeps a Survey through-point and renders its quadratic curve',()=>{
+ const stroke=shapeDraftStroke({tool:'shape-line',start:{xPct:.2,yPct:.2},end:{xPct:.8,yPct:.2},constrain:false,pageWidth:1000,pageHeight:800,color:'#000000',widthPx:2})!;
+ const curved={...stroke,shape:{...stroke.shape!,midpoint:{xPct:.5,yPct:.5}}};
+ expect(normalizeAnnotationStroke(curved)).toMatchObject({ok:true,value:{shape:{midpoint:{xPct:.5,yPct:.5}}}});
+ expect(shapePaintModel(curved,1000,800)?.path).toContain('Q');
+});

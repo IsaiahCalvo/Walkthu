@@ -974,7 +974,7 @@
       "source": "src/components/SelectionQuickBar.jsx",
       "target": "../selection/selection-quick-bar.tsx",
       "sha256": "734768603e8ae9613f16a8a5912495cf72d5584e4744e065183bd10ce8841907",
-      "targetSha256": "0e5164ae3e99197201f3eaab9dbf2cb758dfdc337eb72e1026cadf66c9f04507",
+      "targetSha256": "5bc716f8a65e2b1b710baac8b22361d266dcaa268a78f4f3a3e2f513ed5a95db",
       "adaptation": "Source placement, command groups, Line popup and paint controls; native/imported transaction host adapter, no Survey marker/entity/Counter branches. Whole-mark Delete/Backspace yields to the focused polygon vertex, independent of window capture listener mount order."
     },
     {
@@ -1205,6 +1205,25 @@
       "sha256": "f648c8452a15629ea77bf2e40ee19f223bb3db398f4c6727b9ed463f92bd840e",
       "targetSha256": "c8eb5c3c7ecd8434ccf6fe4f5a8e6ac36454f989923cecc28ab1a38aa05b9ca4",
       "adaptation": "Source chromeless text editor, overflow anchor opt-out and preventScroll focus rule, adapted to the host native textarea, geometry caret placement and saved stroke commands."
+    },
+    {
+      "source": "src/utils/lineDragMath.js",
+      "target": "utils/lineDragMath.js",
+      "sha256": "f21cff68ef085c2ece7151aef89ff775fa2d2664cb4c908f0d475433a502c1cc",
+      "targetSha256": "f21cff68ef085c2ece7151aef89ff775fa2d2664cb4c908f0d475433a502c1cc"
+    },
+    {
+      "source": "src/components/SVGAnnotationLayer.jsx",
+      "target": "../stroke-layer/line-selection-controls.tsx",
+      "sha256": "4f1ca329dbf9720496f5cd46f540cdeab8f1280586ddb84979e152cf490c990f",
+      "targetSha256": "bb45a25a11e55e1f145ff906d0d8327fe0492d8cd51c6f0829693059d514018e",
+      "adaptation": "Survey endpoint and bend grabbers, hit pads, handle artwork, pen chaining and lineDragMath; Walkthru percent-coordinate storage and mutation callbacks."
+    },
+    {
+      "source": "src/utils/offsetPreservingResize.js",
+      "target": "utils/offsetPreservingResize.js",
+      "sha256": "b890464ee0a225f6c7d590881626b47d4f59b31bc32b8788f3672b7fde8bae2e",
+      "targetSha256": "b890464ee0a225f6c7d590881626b47d4f59b31bc32b8788f3672b7fde8bae2e"
     }
   ]
 }

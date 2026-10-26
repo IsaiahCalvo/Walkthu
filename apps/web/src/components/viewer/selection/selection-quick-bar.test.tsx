@@ -5,6 +5,11 @@ vi.mock('./selected-mark-commands',()=>({runSelectedMarkCommand:vi.fn()}));
 import {SelectionQuickBar} from './selection-quick-bar';
 import type {SelectedMarkHost} from './selected-mark-host';
 afterEach(cleanup);
+it('separates the action group from More like Survey',()=>{
+ const hosts=[{walkthroughId:'w',boxes:[{left:20,top:20,width:40,height:40}],duplicate:vi.fn(),pending:false,locked:false,gesture:false}] as unknown as SelectedMarkHost[];
+ render(<SelectionQuickBar hosts={hosts} root={document.body}/>);
+ expect(screen.getByRole('button',{name:'More'}).previousElementSibling?.className).toBe('selection-quick-bar__divider');
+});
 it.each([{bottom:650,want:{x:240,y:252}},{bottom:500,want:{x:272,y:220}}])('opens More below when page room allows, otherwise beside: $bottom',({bottom,want})=>{
  const root=document.createElement('div'),page=document.createElement('div');page.dataset.pageKey='floor:0';root.append(page);document.body.append(root);
  const rect=(left:number,top:number,width:number,height:number)=>DOMRect.fromRect({x:left,y:top,width,height});

@@ -126,6 +126,39 @@ describe("StrokeLayer shapes", () => {
     expect(input.stroke.points).toEqual(input.stroke.geometry.segments[0]);
   });
 
+  it("keeps a new shape visible and saves it after pending Undo finishes",async()=>{
+    createAnnotationAction.mockImplementation(async input=>({ok:true,annotation:{...input,id:crypto.randomUUID(),revision:1,updatedAt:'2026-10-26T00:00:00Z'}}));
+    let finishUndo!:(value:unknown)=>void;
+    mutateSavedAnnotationsAction.mockImplementation(()=>new Promise(resolve=>{finishUndo=resolve;}));
+    render(<ViewerActiveStateProvider value={{walkthroughId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',isActive:true}}><div data-testid="viewer-viewport"><div data-page-key="floor-1:0"/><StrokeLayer walkthroughId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" floors={[{id:'floor-1',name:'Floor',level_index:0,active_asset_id:null,floor_assets:[]}]} pageCount={{'floor-1':1}} activeTool="shape-rect" annotationsByPage={{}}/></div></ViewerActiveStateProvider>);
+    const svg=await waitFor(()=>{const node=document.querySelector('[data-stroke-layer-page]');expect(node).toBeTruthy();return node!;});
+    fireEvent.pointerDown(svg,{pointerId:21,button:0,clientX:100,clientY:100});fireEvent.pointerUp(svg,{pointerId:21,button:0,clientX:300,clientY:200});
+    await waitFor(()=>expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    await waitFor(()=>expect(document.querySelector('[data-annotation-id]')).toBeTruthy());
+    fireEvent.keyDown(window,{key:'z',ctrlKey:true});
+    await waitFor(()=>expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    fireEvent.pointerDown(svg,{pointerId:22,button:0,clientX:500,clientY:250});fireEvent.pointerUp(svg,{pointerId:22,button:0,clientX:700,clientY:350});
+    expect(document.querySelector('[data-annotation-id^="optimistic-"]')).toBeTruthy();
+    expect(createAnnotationAction).toHaveBeenCalledTimes(1);
+    const op=mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0];
+    finishUndo({ok:true,annotations:[{id:op.annotationId,revision:2,deletedAt:'2026-10-26T00:00:00Z',updatedAt:'2026-10-26T00:00:00Z'}]});
+    await waitFor(()=>expect(createAnnotationAction).toHaveBeenCalledTimes(2));
+    await waitFor(()=>expect(document.querySelector('[data-annotation-id^="optimistic-"]')).toBeNull());
+  });
+
+  it('frames cloud crowns outside the raw box and keeps all eight resize handles',async()=>{
+    const points=[{xPct:.2,yPct:.2},{xPct:.4,yPct:.2},{xPct:.4,yPct:.25},{xPct:.2,yPct:.25},{xPct:.2,yPct:.2}];
+    const id='11111111-1111-4111-8111-111111111111';
+    render(<ViewerActiveStateProvider value={{walkthroughId:'walkthrough-1',isActive:true}}><div data-testid="viewer-viewport"><div data-page-key="floor-1:0"/><StrokeLayer walkthroughId="walkthrough-1" floors={[{id:'floor-1',name:'Floor',level_index:0,active_asset_id:null,floor_assets:[]}]} pageCount={{'floor-1':1}} activeTool="select" annotationsByPage={{'floor-1:0':[{id,walkthrough_id:'walkthrough-1',floor_id:'floor-1',pageIndex:0,kind:'pen',revision:1,updated_at:'',stroke:{points,geometry:{type:'centerline',segments:[points]},color:'#000000',widthPx:3,opacity:1,lineStyle:'cloud',shape:{kind:'rect'}}}]}}/></div></ViewerActiveStateProvider>);
+    const hit=await waitFor(()=>{const node=document.querySelector(`[data-stroke-hit-segment="${id}:0"]`);expect(node).toBeTruthy();return node!;});
+    fireEvent.pointerDown(hit,{pointerId:6,button:0,clientX:200,clientY:100});fireEvent.pointerUp(hit,{pointerId:6,button:0,clientX:200,clientY:100});
+    const overlay=document.querySelector('[data-selected-mark-union] .svg-selection-overlay')!;
+    const handles=Array.from(overlay.querySelectorAll('[data-handle-hit-pad]')).map(e=>e.getAttribute('data-handle-hit-pad')).filter(id=>id!=='mtr');
+    expect(handles).toHaveLength(8);
+    const box=overlay.querySelector('[data-selection-frame]')??overlay.querySelector('rect[stroke-dasharray]');
+    expect(Number(box?.getAttribute('x'))).toBeLessThan(200);
+  });
+
   it("fails closed when the mounted viewer is not exact-active", async () => {
     render(
       <ViewerActiveStateProvider

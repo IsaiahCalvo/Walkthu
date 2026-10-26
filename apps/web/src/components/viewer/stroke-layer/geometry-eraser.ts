@@ -1,3 +1,4 @@
+import {lineCurvePoints} from './line-edit-model';
 import {
   diff,
   intersection,
@@ -106,7 +107,9 @@ export function eraseStrokeGeometry({
   eraserRadiusPx: number;
   screenToPageScale: number;
 }): EraseStrokeResult {
-  const sourceGeometry = canonicalGeometry(stroke);
+  let sourceGeometry = canonicalGeometry(stroke);
+  const curve='shape' in stroke?lineCurvePoints(stroke as AnnotationStroke,pageWidth,pageHeight):null;
+  if(curve)sourceGeometry={type:'centerline',segments:[curve.map(p=>({xPct:p.x/pageWidth,yPct:p.y/pageHeight}))]};
   if (!sourceGeometry || !validStyle(stroke)) {
     return { kind: "rejected", reason: "invalid-stroke" };
   }

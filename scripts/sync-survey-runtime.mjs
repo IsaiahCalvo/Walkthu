@@ -12,7 +12,7 @@ const snapshots=[
   "utils/viewerSideOverlay.js", "annotation/toolCatalog.js", "utils/pageRasterLod.js", "utils/pageRasterQueue.js", "utils/pageViewDocument.js", "utils/pdfPageCacheTrim.js", "utils/nativeTextDragSelection.js", "utils/pdfjsTextContent.js", "utils/panTextSelect.js",
   ...["arrayExtrema","blankPageSize","calloutGeometry","contextMenuLayout","elasticEdges","floatingUiGeometry",
     "handleStyle","markToolGroup","pageAnchoredControls","pageSelectionOperations","panMomentum","responsiveToolbar",
-    "selectModes","zoomGlide","lassoSelection","polyVertices"].map(name=>`utils/${name}.js`),
+    "selectModes","zoomGlide","lassoSelection","polyVertices","lineGeometry","lineDragMath","offsetPreservingResize"].map(name=>`utils/${name}.js`),
 ];
 const entries=[];
 for(const path of snapshots){

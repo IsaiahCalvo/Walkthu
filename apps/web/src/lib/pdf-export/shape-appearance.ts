@@ -9,10 +9,22 @@ import {displaySizeForPage,pctPointToPdfPoint} from './coordinate-space';
 import {annotationName,cssColorToRgbTriplet,cssPixelsToPdfPoints,registerAnnotationDict} from './pdf-export-shared';
 import {pdfNumberToken as n} from './appearance-stream';
 type Point={x:number;y:number};
-// Source geometry emits only absolute M/L/C/Z, so its exact cubics survive PDF export.
+// Source geometry emits absolute M/L/Q/C/Z, so its exact cubics survive PDF export.
 export function commandsForPath(d:string,at:(x:number,y:number)=>Point):string {
- const tokens=d.match(/[MLCZ]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/gi)??[];const out:string[]=[];
- for(let i=0;i<tokens.length;){const op=tokens[i++]!.toUpperCase();if(op==='Z'){out.push('h');continue;}const count=op==='C'?3:1;const coords:string[]=[];for(let j=0;j<count;j++){const p=at(Number(tokens[i++]),Number(tokens[i++]));coords.push(n(p.x),n(p.y));}out.push(`${coords.join(' ')} ${op==='M'?'m':op==='C'?'c':'l'}`);}
+ const tokens=d.match(/[MLCQZ]|[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/gi)??[];const out:string[]=[];
+ let current={x:0,y:0};
+ for(let i=0;i<tokens.length;){
+  const op=tokens[i++]!.toUpperCase();if(op==='Z'){out.push('h');continue;}
+  const count=op==='C'?3:op==='Q'?2:1;
+  let points=Array.from({length:count},()=>({x:Number(tokens[i++]),y:Number(tokens[i++])}));
+  if(op==='Q'){
+   const [control,end]=points as [Point,Point];
+   points=[{x:current.x+(control.x-current.x)*2/3,y:current.y+(control.y-current.y)*2/3},{x:end.x+(control.x-end.x)*2/3,y:end.y+(control.y-end.y)*2/3},end];
+  }
+  current=points.at(-1)!;
+  const coords=points.flatMap(p=>{const q=at(p.x,p.y);return[n(q.x),n(q.y)];});
+  out.push(`${coords.join(' ')} ${op==='M'?'m':op==='C'||op==='Q'?'c':'l'}`);
+ }
  return out.join('\n');
 }
 const polyPath=(points:Point[],closed=false)=>points.map((p,i)=>`${i?'L':'M'} ${p.x} ${p.y}`).join(' ')+(closed?' Z':'');

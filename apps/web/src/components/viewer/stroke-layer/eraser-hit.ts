@@ -1,3 +1,4 @@
+import {lineCurvePoints} from './line-edit-model';
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { canonicalGeometry } from "./geometry-eraser";
 import type { StrokePoint } from "./stroke-path";
@@ -27,7 +28,8 @@ export function eraserTouchesStroke(stroke: AnnotationStroke, points: StrokePoin
   if (!geometry || !points.length || stroke.pageScale) return false;
   const pixel = (p: StrokePoint) => ({ x: p.xPct * width, y: p.yPct * height });
   const sweep = points.map(pixel);
-  const paths = (geometry.type === "centerline" ? geometry.segments : geometry.polygons.flat()).map(path => path.map(pixel));
+  const curve=lineCurvePoints(stroke,width,height);
+  const paths = curve?[curve]:(geometry.type === "centerline" ? geometry.segments : geometry.polygons.flat()).map(path => path.map(pixel));
   const polygons = geometry.type === "outline" ? geometry.polygons.map(polygon => polygon.map(ring => ring.map(pixel))) : [];
   const tolerance = radius + (geometry.type === "centerline" && !stroke.text ? stroke.widthPx / 2 : 0);
   for (let i = 0; i < sweep.length; i++) {

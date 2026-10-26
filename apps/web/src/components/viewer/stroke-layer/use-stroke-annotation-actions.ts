@@ -113,6 +113,9 @@ export function useStrokeAnnotationActions({
       });
 
       const commit = async () => {
+        // Undo may still be saving. Keep the new ink on screen and write it
+        // after replay so its history follows the confirmed Undo revision.
+        while (gate.isBusy() && gate.whenIdle) await gate.whenIdle();
         if (!gate.tryAcquire()) {
           removeOptimisticAnnotation(tempId);
           setMutationError({

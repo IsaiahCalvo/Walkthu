@@ -1,3 +1,4 @@
+import {resizeGrabOffset,signedLocalGrabDelta} from '../survey/utils/offsetPreservingResize';
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   canonicalGeometry,
@@ -237,8 +238,12 @@ export function transformForSession(
   const start = corners[handle];
   const anchor = corners[anchorKey[handle]];
   if (!free) current = snapResizePoint(current, handle, snapping!.targets, threshold);
-  const scaleX = start.x===anchor.x?1:Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
-  const scaleY = start.y===anchor.y?1:Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y));
+  const cloud=session.initialStroke.lineStyle==='cloud';
+  const frame={handleId:handle,anchorX:anchor.x,anchorY:anchor.y,centerX:center.x,centerY:center.y,width:bbox.width,height:bbox.height};
+  const offset=cloud?resizeGrabOffset({...frame,pointerX:session.start.x,pointerY:session.start.y}):{dx:0,dy:0};
+  const delta=signedLocalGrabDelta({...frame,pointerX:current.x,pointerY:current.y});
+  const scaleX = start.x===anchor.x?1:Math.max(0.05, (delta.dx-offset.dx) / bbox.width);
+  const scaleY = start.y===anchor.y?1:Math.max(0.05, (delta.dy-offset.dy) / bbox.height);
   const scale = Math.abs(scaleX - 1) >= Math.abs(scaleY - 1) ? scaleX : scaleY;
   return {
     kind: "resize",

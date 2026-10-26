@@ -154,7 +154,7 @@ export function PdfImportedAnnotationOverlay({
     annotationsRef.current = annotations;
   }, [annotations]);
 
-  const interactive = ownsActiveViewer && activeTool === "select";
+  const interactive = ownsActiveViewer && ["select","pan","text-select"].includes(activeTool);
   const safeUserScale = Number.isFinite(userScale) && userScale > 0 ? userScale : 1;
   const pageWidth = width / safeUserScale;
   const pageHeight = height / safeUserScale;
@@ -334,6 +334,25 @@ export function PdfImportedAnnotationOverlay({
     [activeViewer.walkthroughId, ownsActiveViewer, pageKey,editEntry,effectiveSelectedAnnotationIds],
   );
 
+  const pickAfterPan=useEffectEvent((id:string)=>selectImportedAnnotations([id]));
+  useEffect(()=>{
+    if(!interactive||activeTool!=="pan")return;
+    let press:{id:string;pointerId:number;x:number;y:number}|null=null;
+    const down=(event:PointerEvent)=>{
+      if(event.button!==0)return;
+      const hit=event.target instanceof Element?event.target.closest<HTMLElement>('[data-pdf-imported-annotation-id]'):null;
+      if(hit?.closest('[data-page-key]')?.getAttribute('data-page-key')!==pageKey)return;
+      const id=hit?.dataset.pdfImportedAnnotationId;
+      if(id)press={id,pointerId:event.pointerId,x:event.clientX,y:event.clientY};
+    };
+    const up=(event:PointerEvent)=>{
+      const start=press;if(!start||start.pointerId!==event.pointerId)return;press=null;
+      if(event.type==='pointerup'&&Math.hypot(event.clientX-start.x,event.clientY-start.y)<5)pickAfterPan(start.id);
+    };
+    window.addEventListener('pointerdown',down,true);window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
+    return()=>{window.removeEventListener('pointerdown',down,true);window.removeEventListener('pointerup',up,true);window.removeEventListener('pointercancel',up,true);};
+  },[interactive,activeTool,pageKey]);
+
   // A native key can arrive in the saved commit before passive effects run.
   // Read that committed state while retaining all edit and ownership gates.
   const onImportedKeyDown = useEffectEvent((e: KeyboardEvent) => {
@@ -500,6 +519,7 @@ export function PdfImportedAnnotationOverlay({
     captureTarget?:Element,
   ) {
     if(e.button!==0)return;
+    if(mode==="move"&&activeTool==="pan"&&!effectiveSelectedAnnotationIds.has(annotation.id))return;
     if (!canEdit || annotation.style?.locked || importedMarkupKind(annotation.subtype) || unsupportedAppearanceIds.has(annotation.id)) return;
     const hosts=selectedMarkHosts(activeViewer.walkthroughId??"",pageKey);
     if(hosts.reduce((sum,host)=>sum+host.boxes.length,0)>1&&effectiveSelectedAnnotationIds.has(annotation.id)){

@@ -1,3 +1,5 @@
+import {editableLine} from './line-edit-model';
+import {getCurvedPath,getControlPoint} from '../survey/utils/lineGeometry';
 import type {AnnotationStroke} from '@/app/actions/annotation-actions';
 import {buildCloudRenderPaths,type CloudCommand} from '../survey/utils/pdfAnnotationAppearance';
 import {buildArrowheadRenderSpec,lineEndingBodyInset,insetOpenPolylinePoints} from '../survey/utils/lineRenderHelpers';
@@ -20,7 +22,8 @@ export function shapePaintModel(stroke:AnnotationStroke,width:number,height:numb
  const startStyle=shape.startArrowheadStyle??'none',endStyle=shape.arrowheadStyle??(shape.kind==='arrow'?'vShape':'none');
  const modernEnds=shape.arrowheadStyle!==undefined||shape.startArrowheadStyle!==undefined;
  const body=closed||!modernEnds?points:insetOpenPolylinePoints(points,lineEndingBodyInset(startStyle,stroke.widthPx/HOST_UNITS_PER_POINT)*HOST_UNITS_PER_POINT,lineEndingBodyInset(endStyle,stroke.widthPx/HOST_UNITS_PER_POINT)*HOST_UNITS_PER_POINT);
- const path=body.map((p,i)=>`${i?'L':'M'} ${p.x} ${p.y}`).join(' ')+(closed?' Z':'');
+ const curve=editableLine(stroke,width,height);
+ const path=curve?.midpoint?getCurvedPath(curve.start,curve.end,curve.midpoint):body.map((p,i)=>`${i?'L':'M'} ${p.x} ${p.y}`).join(' ')+(closed?' Z':'');
  let cloud:ReturnType<typeof buildCloudRenderPaths>=null;
  if(stroke.lineStyle==='cloud'){
   // Survey fits crowns in the unrotated frame, then rotates the finished curves.
@@ -34,7 +37,7 @@ export function shapePaintModel(stroke:AnnotationStroke,width:number,height:numb
  }
  const heads=[];
  if(!closed&&modernEnds&&points.length>=2){
-  const a=points[0]!,b=points[1]!,c=points.at(-2)!,d=points.at(-1)!;
+  const a=points[0]!,d=points.at(-1)!,control=curve?.midpoint?getControlPoint(a,d,curve.midpoint):null,b=control??points[1]!,c=control??points.at(-2)!;
   heads.push(arrowhead(startStyle,a.x,a.y,Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI,stroke.color,stroke.widthPx));
   heads.push(arrowhead(endStyle,d.x,d.y,Math.atan2(d.y-c.y,d.x-c.x)*180/Math.PI,stroke.color,stroke.widthPx));
  }

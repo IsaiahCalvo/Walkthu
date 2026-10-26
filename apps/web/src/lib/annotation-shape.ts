@@ -2,7 +2,7 @@ export const LINE_ENDINGS = ['none','solidTriangle','openTriangle','openCircle',
 export type LineEnding = typeof LINE_ENDINGS[number];
 export type ShapeKind = 'rect'|'ellipse'|'line'|'arrow'|'polygon'|'polyline';
 export type ShapeStyle = {cloudIntensity?:number;fillColor?:string;fillOpacity?:number;startArrowheadStyle?:LineEnding;arrowheadStyle?:LineEnding};
-export type AnnotationShape = ShapeStyle & {kind:ShapeKind};
+export type AnnotationShape = ShapeStyle & {kind:ShapeKind;midpoint?:{xPct:number;yPct:number}};
 export type MeasureScale = {ptPerUnit:number;unit:'in'|'ft'|'yd'|'mm'|'cm'|'m';label:string};
 export type AnnotationMeasure = {kind:'length'|'area';scale?:MeasureScale};
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);

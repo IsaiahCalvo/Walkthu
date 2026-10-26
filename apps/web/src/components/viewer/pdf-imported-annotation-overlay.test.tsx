@@ -143,6 +143,15 @@ function StatefulEditableOverlay({
   );
 }
 
+afterEach(cleanup);
+it.each(['pan','text-select'] as const)('allows imported marks to be picked under %s',activeTool=>{
+ const onSelect=vi.fn();
+ renderEditable(<PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={`${FLOOR_ID}:0`} activeTool={activeTool} annotations={[annotation()]} onSelect={onSelect} onAnnotationsChange={vi.fn()}/>);
+ const hit=screen.getByRole('button',{name:'Select imported PDF annotation: Panel note'});
+ expect(hit.style.pointerEvents).toBe('auto');
+ fireEvent.click(hit);expect(onSelect).toHaveBeenCalledWith('annotation-1');
+});
+
 function MultiAnnotationEditableOverlay() {
   const [selectedIds,setSelectedIds]=useState(new Set(["dragged-1","keyboard-primary"]));
   const [annotations, setAnnotations] = useState([
@@ -1760,4 +1769,13 @@ describe('shared imported resize owner',()=>{
   await waitFor(()=>expect(selectedMarkHosts(WALKTHROUGH_ID)).toHaveLength(1));const layer=document.querySelector('[data-pdf-imported-annotation-layer]')!,capture=vi.fn();Object.defineProperty(layer,'setPointerCapture',{value:capture});Object.defineProperty(layer,'releasePointerCapture',{value:vi.fn()});
   fireEvent.pointerDown(screen.getByRole('button',{name:'External corner'}),{pointerId:4,clientX:100,clientY:110});expect(capture).toHaveBeenCalledWith(4);fireEvent.pointerMove(layer,{pointerId:4,clientX:90,clientY:120});expect(change.mock.calls.at(-1)![0][0]).toMatchObject({width:50,height:30,rotation:90});fireEvent.pointerUp(layer,{pointerId:4,clientX:90,clientY:120});await waitFor(()=>expect(mocks.commit).toHaveBeenCalled());
  });
+});
+
+it('picks an imported mark on a short Pan release but keeps a drag with the page',()=>{
+ const select=vi.fn();renderEditable(<div data-page-key={`${FLOOR_ID}:0`}><PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={`${FLOOR_ID}:0`} activeTool="pan" annotations={[annotation()]} onSelect={select} onAnnotationsChange={vi.fn()}/></div>);
+ const hit=screen.getByRole('button',{name:'Select imported PDF annotation: Panel note'});
+ fireEvent.pointerDown(hit,{pointerId:11,button:0,clientX:20,clientY:24});fireEvent.pointerUp(window,{pointerId:11,button:0,clientX:20,clientY:24});
+ expect(select).toHaveBeenCalledWith('annotation-1');select.mockClear();
+ fireEvent.pointerDown(hit,{pointerId:12,button:0,clientX:20,clientY:24});fireEvent.pointerUp(window,{pointerId:12,button:0,clientX:80,clientY:80});
+ expect(select).not.toHaveBeenCalled();
 });

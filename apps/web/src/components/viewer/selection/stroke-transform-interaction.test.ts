@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { strokeHitRegions } from "./stroke-transform-interaction";
+import { strokeHitRegions,transformForSession } from "./stroke-transform-interaction";
 
 describe("strokeHitRegions", () => {
   it("lets clicks inside text select the whole text box", () => {
@@ -66,4 +66,11 @@ describe("strokeHitRegions", () => {
       0, 1, 2, 3, 4, 5, 6, 7,
     ]);
   });
+});
+
+it('resizes a cloud by the pointer delta without jumping to its padded hull',()=>{
+ const stroke={points:[{xPct:.1,yPct:.1}],color:'#000000',opacity:1,widthPx:3,lineStyle:'cloud' as const};
+ const session={annotationId:'cloud',initialStroke:stroke,start:{x:330,y:210},bbox:{left:100,top:100,width:200,height:100},mode:'resize' as const,handle:'br' as const,pointerId:1};
+ expect(transformForSession(session,{x:330,y:210},false)).toMatchObject({scaleX:1,scaleY:1});
+ expect(transformForSession({...session,handle:'mr',start:{x:330,y:150}},{x:350,y:150},false)).toMatchObject({scaleX:1.1,scaleY:1});
 });
