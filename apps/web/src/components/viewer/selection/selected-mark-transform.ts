@@ -4,6 +4,7 @@ import {selectionUnion,selectionCapabilities,setSelectedMarkBusy,type SelectedMa
 import {runSelectedMarkCommand} from "./selected-mark-commands";
 let cancelActive:(()=>void)|null=null;
 export function beginSelectedMarkTransform(hosts:SelectedMarkHost[],event:ReactPointerEvent<Element>,mode:"move"|"resize"|"rotate",handle="br"){
+ if(event.button!==0)return false;
  if(!hosts.length||!selectionCapabilities(hosts).mutate||hosts.some(host=>!host.data?.screenRect))return false;
  const importedOwner=hosts.length===1&&hosts[0]?.data?.imported?.annotations.length===1?hosts[0]:null;
  if(mode==="resize"&&importedOwner?.resizeImported){importedOwner.resizeImported(event,handle);return true;}

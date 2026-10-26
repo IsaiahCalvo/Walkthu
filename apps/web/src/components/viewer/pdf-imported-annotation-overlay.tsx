@@ -317,6 +317,11 @@ export function PdfImportedAnnotationOverlay({
       const walkthroughId = activeViewer.walkthroughId;
       if (!ownsActiveViewer || !walkthroughId) return;
       const { selectionMode = "replace", ...rest } = detail;
+      // Survey replaces the whole pick on a new mark; pressing an existing
+      // member keeps a mixed selection available for a group move.
+      if(selectionMode==="replace"&&ids.length&&!ids.every(id=>effectiveSelectedAnnotationIds.has(id))){
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed",{walkthroughId,annotationIds:[]});
+      }
       ids.forEach(id=>editEntry.pick(id,effectiveSelectedAnnotationIds.has(id)));
       dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
         walkthroughId,
@@ -494,6 +499,7 @@ export function PdfImportedAnnotationOverlay({
     mode: ImportedAnnotationDragMode,
     captureTarget?:Element,
   ) {
+    if(e.button!==0)return;
     if (!canEdit || annotation.style?.locked || importedMarkupKind(annotation.subtype) || unsupportedAppearanceIds.has(annotation.id)) return;
     const hosts=selectedMarkHosts(activeViewer.walkthroughId??"",pageKey);
     if(hosts.reduce((sum,host)=>sum+host.boxes.length,0)>1&&effectiveSelectedAnnotationIds.has(annotation.id)){

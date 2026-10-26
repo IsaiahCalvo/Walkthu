@@ -3,6 +3,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import {ViewerActiveStateProvider} from "../viewer-active-state";
+import {addWalkthroughEventListener} from "@/lib/walkthrough-events";
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
 
 const PAGE = { floorId: "floor-1", pageIndex: 0, pageKey: "floor-1:0" };
@@ -49,7 +51,22 @@ function HookHarness() {
   );
 }
 
+function SelectHarness(){
+ const state=useStrokeAnnotationState({}, {walkthroughId:"walkthrough-1"});
+ return <button onClick={()=>state.selectAnnotation("native-1")}>Pick native</button>;
+}
+
 describe("useStrokeAnnotationState", () => {
+  it("clears imported marks for a new native pick, and preserves an existing mixed pick",()=>{
+    const picked=vi.fn();const remove=addWalkthroughEventListener("walkthrough.pdfAnnotations.selection.changed",event=>picked(event.detail));
+    try{
+      render(<ViewerActiveStateProvider value={{walkthroughId:"walkthrough-1",isActive:true}}><SelectHarness/></ViewerActiveStateProvider>);
+      fireEvent.click(screen.getByRole("button",{name:"Pick native"}));
+      expect(picked).toHaveBeenCalledWith(expect.objectContaining({walkthroughId:"walkthrough-1",annotationIds:[]}));
+      picked.mockClear();fireEvent.click(screen.getByRole("button",{name:"Pick native"}));
+      expect(picked).not.toHaveBeenCalled();
+    }finally{remove();}
+  });
   beforeEach(() => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});

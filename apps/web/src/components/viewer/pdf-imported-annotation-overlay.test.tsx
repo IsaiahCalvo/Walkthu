@@ -15,6 +15,7 @@ import {
   type ReactElement,
 } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {addWalkthroughEventListener} from "@/lib/walkthrough-events";
 import { PdfImportedAnnotationOverlay } from "./pdf-imported-annotation-overlay";
 import { ImportedPdfAnnotationEditProvider } from "./pdf-imported-annotation-overlay-edit-context";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
@@ -1219,6 +1220,19 @@ describe("PdfImportedAnnotationOverlay", () => {
         "[data-pdf-imported-annotation-appearance-id='hidden-source-1']",
       ),
     ).toBeNull();
+  });
+
+  it("clears native picks only when a new imported mark replaces the selection",()=>{
+    const picked=vi.fn();const remove=addWalkthroughEventListener("walkthrough.annotations.selection.changed",event=>picked(event.detail));
+    const props={width:200,height:200,userScale:1,pageKey:"floor-1:0",activeTool:"select" as const,annotations:[annotation({id:"note-1",subtype:"Stamp"})],onSelect:vi.fn(),onAnnotationsChange:vi.fn()};
+    try{
+      const view=render(<PdfImportedAnnotationOverlay {...props} selectedAnnotationId={null}/>);
+      fireEvent.click(screen.getByRole("button",{name:"Select imported PDF annotation: Panel note"}));
+      expect(picked).toHaveBeenCalledWith(expect.objectContaining({walkthroughId:"walkthrough-1",annotationIds:[]}));
+      picked.mockClear();view.rerender(<PdfImportedAnnotationOverlay {...props} selectedAnnotationId="note-1"/>);
+      fireEvent.click(screen.getByRole("button",{name:"Select imported PDF annotation: Panel note"}));
+      expect(picked).not.toHaveBeenCalled();
+    }finally{remove();}
   });
 
   it("selects annotations and emits the selection event", () => {

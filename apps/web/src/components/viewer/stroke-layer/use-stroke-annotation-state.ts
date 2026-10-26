@@ -193,6 +193,9 @@ export function useStrokeAnnotationState(
     (annotationId: string) => {
       setSelectedAnnotationIds(new Set([annotationId]));
       if (walkthroughId && ownsActiveViewer) {
+        if(!selectedAnnotationIds.has(annotationId)){
+          dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed",{walkthroughId,annotationIds:[]});
+        }
         dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
           walkthroughId,
           annotationIds: [annotationId],
@@ -200,7 +203,7 @@ export function useStrokeAnnotationState(
       }
       console.log("[draw:canvas:annotation-selected]", { annotationId });
     },
-    [ownsActiveViewer, walkthroughId],
+    [ownsActiveViewer, walkthroughId, selectedAnnotationIds],
   );
 
   const clearSelection = useCallback(() => {
