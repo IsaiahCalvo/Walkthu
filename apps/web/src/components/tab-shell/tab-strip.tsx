@@ -121,6 +121,7 @@ export function TabStrip({
     <TooltipProvider>
       <div
         data-testid="tab-strip"
+        style={{ lineHeight: "normal" }}
         className="viewer-editorial flex min-w-0 shrink-0 items-center justify-between border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3"
       >
         <div className="min-w-0 flex-1">
