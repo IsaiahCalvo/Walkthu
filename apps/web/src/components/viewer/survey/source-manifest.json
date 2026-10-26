@@ -925,8 +925,8 @@
       "source": "src/AppShell.jsx",
       "target": "toolbar-chrome.css",
       "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
-      "targetSha256": "a7e944c78d410860b5b980cc53fc77edc089d6a5f6c74d964ad917783b7080be",
-      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
+      "targetSha256": "5753d296fb2004e1f219eee71704e5f94b4cddb3ed7036feb219c9751fc29340",
+      "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained. Reviewed final integration also copies src/styles.css:68,601-618 chrome-control sizing into the separately mounted formatting row; anchor uses existing Source six-pixel gap."
     },
     {
       "source": "src/components/revisions/RevisionsPanel.jsx",
@@ -953,7 +953,7 @@
       "source": "src/components/revisions/RevisionsPanel.jsx",
       "target": "../floor-rail-history-panel.tsx",
       "sha256": "a5fa73d3e04a0f4497091fd4d7796a6cea6f6e763205637081216db424b744bf",
-      "targetSha256": "5e73d5cc81d2b4edce0a693eb530e0d13d2b01b482d0472f47eaad27dc81d184",
+      "targetSha256": "4beca7fd5f950d6f92bd47f6f2eee4d5612bbc887c74be62b0ad77197c01977b",
       "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained."
     },
     {
@@ -974,7 +974,7 @@
       "source": "src/components/SelectionQuickBar.jsx",
       "target": "../selection/selection-quick-bar.tsx",
       "sha256": "734768603e8ae9613f16a8a5912495cf72d5584e4744e065183bd10ce8841907",
-      "targetSha256": "24d0f6b0adef1cf3c02dd95159f26812d46053c9913b7d6ffdbaadc1240949ab",
+      "targetSha256": "88d10041b2a1e422cb34f16c3cc792363d61cb15f852730ab167c1a1601cc25c",
       "adaptation": "Source placement, command groups, Line popup and paint controls; native/imported transaction host adapter, no Survey marker/entity/Counter branches."
     },
     {
@@ -1123,6 +1123,13 @@
       "sha256": "8636b131003daf6c62b2e4a3cc5b91ab17a8ad31fdab380a40b1e76d56e2384c",
       "targetSha256": "4c56cd33ff6a8f35a999bc87d522b91680e86736790be6f8b5d7ffec68c62ea3",
       "adaptation": "Source thumbnail overlay metrics: number20, desktop target32, phone target44/circle28, actual paper-relative placement and 2px outline/1px offset."
+    },
+    {
+      "source": "src/components/AnchoredPopover.jsx",
+      "target": "survey-color-control.tsx",
+      "sha256": "ab0ef8d83401f7ec9a211139351e4d24221e1a698ce296ac67792e3ca7ef44a5",
+      "targetSha256": "1dfe00cd3985b290f6b0a48298b59cd184fba1dc8e6be8260b41830c147938f7",
+      "adaptation": "Source popup layer 6500 above owning SelectionQuickBar layer 5700; retain host color controls, portal ownership and popup-first Escape."
     }
   ]
 }
