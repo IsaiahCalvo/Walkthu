@@ -11,6 +11,7 @@ import {
 } from "./floor-rail-model";
 import {
   buildRectanglesForMatch,
+  resolveMatchLineHeight,
   loadPageTextData,
   type PageTextData,
   type PdfDocumentLike,
@@ -155,6 +156,7 @@ export function SearchPanel({
             snippetMatchIndex,
             rectangles,
             bounds: calculateSearchBounds(rectangles),
+            lineHeight: resolveMatchLineHeight(pageData, matchIndex, normalizedQuery.length),
           });
           matchIndex = lowerText.indexOf(normalizedQuery, matchIndex + 1);
         }

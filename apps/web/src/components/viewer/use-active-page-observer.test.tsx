@@ -99,6 +99,19 @@ describe("useActivePageObserver", () => {
     ).toBe("tie-top");
   });
 
+  it("keeps the current page when fully visible mixed pages tie, as Source does", () => {
+    expect(chooseActivePageKey([
+      {key:"portrait",ratio:1,top:100},
+      {key:"landscape",ratio:1,top:400},
+    ], "landscape")).toBe("landscape");
+    render(<ActivePageHarness />);
+    const a=screen.getByTestId("page-a"),b=screen.getByTestId("page-b");
+    act(()=>observerCallback?.([entry(a,true,.5,100),entry(b,true,1,400)],{} as IntersectionObserver));
+    expect(screen.getByTestId("active-page").textContent).toBe("floor-1:1");
+    act(()=>observerCallback?.([entry(a,true,1,100),entry(b,true,1,400)],{} as IntersectionObserver));
+    expect(screen.getByTestId("active-page").textContent).toBe("floor-1:1");
+  });
+
   it("observes page nodes and updates the active key", () => {
     const { unmount } = render(<ActivePageHarness />);
     const pageA = screen.getByTestId("page-a");

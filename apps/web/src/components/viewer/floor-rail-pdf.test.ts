@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   buildRectanglesForMatch,
+  resolveMatchLineHeight,
   loadPageTextData,
   normalizeTextItem,
   normalizeTextStyles,
@@ -265,5 +266,15 @@ describe("Source PDF text item joins", () => {
       [[item("Card",10,700),item("Reader",10,700)],"Card Reader"],
       [[item("Read",10,700),item("er",30,700)],"Reader"],
     ] as const) expect((await load([...items])).text).toBe(text);
+  });
+});
+
+describe("Source search line height", () => {
+  it("uses matched item heights in PDF points, not padded multiline highlight height", () => {
+    const data = pageData({text:"pages. Use",viewportTransform:[4/3,0,0,-4/3,0,1056],
+      items:[{str:"pages.",height:13},{str:"Use",transform:[13,0,0,13,0,0]}],
+      ranges:[{start:0,end:6,itemIndex:0},{start:7,end:10,itemIndex:1}]});
+    expect(resolveMatchLineHeight(data,0,10)).toBe(13);
+    expect(resolveMatchLineHeight(data,6,1)).toBeNull();
   });
 });

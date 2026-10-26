@@ -1324,7 +1324,7 @@ describe("PdfRenderer page geometry", () => {
     await act(async () => {
       await expect(apiRef.current?.jumpToSheet(20)).resolves.toBe(true);
     });
-    expect(pageShell(19).getBoundingClientRect().top).toBe(24);
+    expect(pageShell(19).getBoundingClientRect().top).toBeCloseTo(16 * 4 / 3);
     expect(screen.getByTestId("pdf-raster-20")).toBeTruthy();
 
     delayLateGeometry = true;
@@ -1334,7 +1334,7 @@ describe("PdfRenderer page geometry", () => {
     });
     await waitFor(() => expect(releaseLateGeometry).not.toBeNull());
 
-    expect(pageShell(19).getBoundingClientRect().top).toBe(24);
+    expect(pageShell(19).getBoundingClientRect().top).toBeCloseTo(16 * 4 / 3);
     expect(mountedRasterPageNumbers()).toEqual([
       18, 19, 20, 21, 22, 34, 35, 36,
     ]);
@@ -1344,7 +1344,7 @@ describe("PdfRenderer page geometry", () => {
     await act(async () => {
       await expect(supersedingJump).resolves.toBe(true);
     });
-    expect(pageShell(35).getBoundingClientRect().top).toBe(24);
+    expect(pageShell(35).getBoundingClientRect().top).toBeCloseTo(16 * 4 / 3);
     expect(screen.getByTestId("pdf-raster-36")).toBeTruthy();
   });
 
@@ -2069,7 +2069,7 @@ describe("PdfRenderer page geometry", () => {
     const targetTopAfterJump = target.offsetTop;
     const rectAfterJump = target.getBoundingClientRect();
     const transformAfterJump = apiRef.current?.getTransform();
-    expect(rectAfterJump.top).toBe(24);
+    expect(rectAfterJump.top).toBeCloseTo(16 * 4 / 3);
     expect(precedingDocument.getPage).toHaveBeenCalledTimes(2);
     expect(targetDocument.getPage).toHaveBeenCalledTimes(1);
 

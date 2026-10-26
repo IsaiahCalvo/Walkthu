@@ -9,11 +9,14 @@ export type VisiblePageCandidate = {
 
 export function chooseActivePageKey(
   candidates: Iterable<VisiblePageCandidate>,
+  currentKey: string | null = null,
 ): string | null {
   let bestKey: string | null = null;
   let bestRatio = 0;
   let bestTop = Infinity;
+  let currentRatio = -1;
   for (const candidate of candidates) {
+    if (candidate.key === currentKey) currentRatio = candidate.ratio;
     if (
       candidate.ratio > bestRatio ||
       (candidate.ratio === bestRatio && candidate.top < bestTop)
@@ -23,7 +26,8 @@ export function chooseActivePageKey(
       bestTop = candidate.top;
     }
   }
-  return bestKey;
+  // Source pickCurrentPage retains the chosen page when visible fractions tie.
+  return currentRatio > 0 && currentRatio >= bestRatio - 0.001 ? currentKey : bestKey;
 }
 
 export function useActivePageObserver({
@@ -57,10 +61,8 @@ export function useActivePageObserver({
     let disposed = false;
     const visible = new Map<string, { ratio: number; top: number }>();
     const chooseActive = () => {
-      const bestKey = chooseActivePageKey(
-        [...visible.entries()].map(([key, value]) => ({ key, ...value })),
-      );
-      if (bestKey) setActivePageKey(bestKey);
+      const candidates = [...visible.entries()].map(([key, value]) => ({ key, ...value }));
+      setActivePageKey(current => chooseActivePageKey(candidates, current) ?? current);
     };
 
     const observer = new IntersectionObserver(

@@ -1,6 +1,8 @@
-import {fitPageTransform} from "./viewer-fit";
+import {isPhonePageRail} from "./floor-rail-layout";
+import {clampPublicNavigation} from "./viewer-navigation-frame";
+import {fitPageTransform,measureViewerPages} from "./viewer-fit";
 import {VIEWER_PAGE_GAP} from "./viewer-zoom-units";
-import {viewerSideInsets,viewerTopInset,clampViewerTransform} from "./viewer-side-room";
+import {viewerSideInsets,viewerTopInset,viewerSearchInsets} from "./viewer-side-room";
 import type { PageOrderReference } from "@/lib/page-order";
 import {pageViewFromElement,pageViewPoint,pageViewSize} from "@/lib/page-view-transform";
 import {
@@ -365,23 +367,33 @@ export function useViewerPageNavigation({
       setActivePageKey(`${floorId}:${pageIndex}`);
 
       {
-        const prev=transformRef.current;
-        const frame=target.closest<HTMLElement>("[data-page-frame]")??target;
-        let next = fitToPage?fitPageTransform("fit-page",{key:`${floorId}:${pageIndex}`,left:offset.left,top:offset.top,width:frame.offsetWidth,height:frame.offsetHeight},viewport.clientWidth,viewport.clientHeight,{...viewerSideInsets(viewport),top:viewerTopInset(viewport)}):transformForPageJump({
-          offset,
-          targetWidth: target.closest<HTMLElement>("[data-page-frame]")?.offsetWidth??target.offsetWidth,
-          viewportWidth: viewport.clientWidth,
-          viewportHeight: viewport.clientHeight,
-          layerWidth: layerSize.w,
-          layerHeight: layerSize.h,
-          currentScale: prev.scale,
-        });
-        const inset=viewerTopInset(viewport);
-        if(landBelowChrome&&!fitToPage&&inset>0){
-          // Source goToPage keeps the zoom-scaled gap below live top strips.
-          // Only public page navigation lands here; saved views keep their camera.
-          const ty=inset+VIEWER_PAGE_GAP*prev.scale-offset.top*prev.scale;
-          next={...next,ty:clampViewerTransform({...next,ty},viewport,layerSize).ty};
+        const prev = transformRef.current;
+        const frame = target.closest<HTMLElement>("[data-page-frame]") ?? target;
+        const layoutPage = {
+          key: `${floorId}:${pageIndex}`, left:offset.left, top:offset.top,
+          width:frame.offsetWidth, height:frame.offsetHeight,
+        };
+        const insets = {...viewerSideInsets(viewport), top:viewerTopInset(viewport)};
+        let next: ViewerTransform;
+        if (landBelowChrome) {
+          const page = measureViewerPages(viewport, prev).find(page => page.key === layoutPage.key) ?? layoutPage;
+          const bandWidth = Math.max(80, viewport.clientWidth - insets.left - insets.right);
+          const raw = fitToPage
+            ? fitPageTransform("fit-page", page, viewport.clientWidth, viewport.clientHeight, insets)
+            : {
+              tx:insets.left + bandWidth / 2 - (page.left + page.width / 2) * prev.scale,
+              ty:insets.top + VIEWER_PAGE_GAP * prev.scale - page.top * prev.scale,
+              scale:prev.scale,
+            };
+          next = clampPublicNavigation(raw, viewport, prev);
+        } else {
+          next = fitToPage
+            ? fitPageTransform("fit-page", layoutPage, viewport.clientWidth, viewport.clientHeight, insets)
+            : transformForPageJump({
+              offset, targetWidth:frame.offsetWidth,
+              viewportWidth:viewport.clientWidth, viewportHeight:viewport.clientHeight,
+              layerWidth:layerSize.w, layerHeight:layerSize.h, currentScale:prev.scale,
+            });
         }
         applyLiveTransform(next);
         setTransform(next);
@@ -443,7 +455,7 @@ export function useViewerPageNavigation({
 
       const layer = zoomLayerRef.current;
       const viewport = viewportRef.current;
-      const target = document.querySelector(
+      const target = layer?.querySelector(
         `[data-page-key="${result.sheetKey}"]`,
       ) as HTMLElement | null;
       if (!layer || !viewport || !target) {
@@ -466,15 +478,19 @@ export function useViewerPageNavigation({
       layerNaturalRef.current = layerSize;
 
       const view=pageViewFromElement(target),size=pageViewSize(target.offsetWidth,target.offsetHeight,view),center=pageViewPoint({x:result.bounds.centerX/target.offsetWidth,y:result.bounds.centerY/target.offsetHeight},view);
-      const next = transformForSearchResult({
+      const matchSize = pageViewSize(result.bounds.width, result.bounds.height, view);
+      const next = clampPublicNavigation(transformForSearchResult({
         offset: getElementOffsetWithinLayer(target, layer),
-        bounds: {centerX:center.x*size.width,centerY:center.y*size.height},
+        bounds: {centerX:center.x*size.width,centerY:center.y*size.height, ...matchSize},
+        lineHeight: result.lineHeight,
+        insets: viewerSearchInsets(viewport),
+        phone: isPhonePageRail(),
         viewportWidth: viewport.clientWidth,
         viewportHeight: viewport.clientHeight,
         layerWidth: layerSize.w,
         layerHeight: layerSize.h,
         currentScale: transformRef.current.scale,
-      });
+      }), viewport, transformRef.current);
       setActiveSearchResultId(result.id);
       setActivePageKey(result.sheetKey);
       applyLiveTransform(next);

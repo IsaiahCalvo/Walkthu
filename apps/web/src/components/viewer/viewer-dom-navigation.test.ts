@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   getElementOffsetWithinLayer,
   getNavigationLayerSize,
-  SEARCH_RESULT_MIN_SCALE,
   transformForPageJump,
   transformForSearchResult,
 } from "./viewer-dom-navigation";
@@ -88,18 +87,36 @@ describe("viewer DOM navigation", () => {
     expect(next.ty + targetTop).toBe(24);
   });
 
-  it("zooms search hits to at least the search result scale", () => {
+  it("uses Source readable text scale and the unobstructed width for a cross-line hit", () => {
     const next = transformForSearchResult({
-      offset: { left: 100, top: 200 },
-      bounds: { centerX: 50, centerY: 75 },
-      viewportWidth: 1000,
-      viewportHeight: 800,
-      layerWidth: 1200,
-      layerHeight: 1400,
-      currentScale: 1,
+      offset: { left: 408, top: 21.333333 },
+      bounds: { centerX: 230, centerY: 179, width: 356, height: 60 },
+      lineHeight: 13,
+      viewportWidth: 1184,
+      viewportHeight: 731,
+      layerWidth: 1632,
+      layerHeight: 1936,
+      currentScale: 0.63,
+      insets: { left: 260, right: 0, top: 0, bottom: 0 },
     });
-
-    expect(next.scale).toBe(SEARCH_RESULT_MIN_SCALE);
-    expect(next).toEqual({ tx: 0, ty: -12.5, scale: SEARCH_RESULT_MIN_SCALE });
+    expect(next.scale * 4 / 3).toBeCloseTo(18 / 13);
+    expect(next.tx + (408 + 230) * next.scale).toBeCloseTo(260 + 924 / 2);
   });
+
+  it("caps a long match to Source's visible-width share and retains a closer manual zoom", () => {
+    const input = {
+      offset: { left: 408, top: 1000 },
+      bounds: { centerX: 230, centerY: 179, width: 356, height: 60 },
+      lineHeight: 13,
+      viewportWidth: 504,
+      viewportHeight: 731,
+      layerWidth: 1632,
+      layerHeight: 3000,
+      currentScale: 0.3,
+      insets: { left: 260, right: 0, top: 0, bottom: 0 },
+    };
+    expect(transformForSearchResult(input).scale * 356).toBeCloseTo(244 * 0.7);
+    expect(transformForSearchResult({...input, currentScale: 1.5}).scale).toBe(1.5);
+  });
+
 });

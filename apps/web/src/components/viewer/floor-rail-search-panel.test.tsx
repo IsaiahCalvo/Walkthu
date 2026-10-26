@@ -17,7 +17,8 @@ import {
   type ViewerActiveState,
 } from "./viewer-active-state";
 
-vi.mock("./floor-rail-pdf", () => ({
+vi.mock("./floor-rail-pdf", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./floor-rail-pdf")>(),
   buildRectanglesForMatch: vi.fn(() => [
     { x: 10, y: 20, width: 30, height: 40 },
   ]),

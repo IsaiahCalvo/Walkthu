@@ -1,3 +1,4 @@
+import {resolveViewerOcclusionInsets} from "./survey/utils/searchMatchNavigation";
 import {viewerTopRoom} from "./viewer-top-room";
 import { computeSideOverlayInsets } from "./survey/utils/viewerSideOverlay";
 import {clampTransform,type ViewerTransform} from "./viewer-transform";
@@ -22,4 +23,10 @@ export function clampViewerTransform(transform:ViewerTransform,viewport:HTMLElem
  const top=viewerTopRoom(viewport,viewerTopInset(viewport),natural.h*transform.scale,transform.ty,false);
  const maxScroll=Math.max(0,top.scrollHeight-viewport.clientHeight);
  return {...next,tx:next.tx+room.left,ty:Math.min(top.padTop,Math.max(top.padTop-maxScroll,transform.ty))};
+}
+
+export function viewerSearchInsets(viewport: HTMLElement) {
+  const root = viewport.closest('[data-testid="walkthrough-viewer"]');
+  const rects = root ? Array.from(root.querySelectorAll<HTMLElement>('[data-testid="floor-rail"], [data-testid="global-workspace-panel"]')).map(node => node.getBoundingClientRect()) : [];
+  return resolveViewerOcclusionInsets(viewport.getBoundingClientRect(), rects);
 }

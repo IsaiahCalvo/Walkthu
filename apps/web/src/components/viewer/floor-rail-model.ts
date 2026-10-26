@@ -58,6 +58,7 @@ export type RailSearchResult = {
   snippetMatchIndex: number;
   rectangles: SearchRectangle[];
   bounds: SearchBounds | null;
+  lineHeight?: number | null;
 };
 
 export function storageKeyForWalkthrough(walkthroughId: string) {

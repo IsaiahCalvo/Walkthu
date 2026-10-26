@@ -194,6 +194,7 @@ function renderNavigationHarness({
     },
   );
 
+  const applyLiveTransform = vi.fn();
   const hook = renderHook(() =>
     useViewerPageNavigation({
       isActive,
@@ -208,14 +209,14 @@ function renderNavigationHarness({
       layerNaturalRef,
       userMovedRef,
       setTransform,
-      applyLiveTransform: vi.fn(),
+      applyLiveTransform,
       setZoomMode: vi.fn() as Dispatch<SetStateAction<ZoomMode>>,
       notifyViewerInteraction: vi.fn(),
     }),
   );
   act(() => hook.result.current.handlePagesLoaded("floor-1", 36));
 
-  return { ...hook, viewport, transformRef, layerNaturalRef, setTransform };
+  return { ...hook, viewport, layer, transformRef, layerNaturalRef, setTransform, applyLiveTransform };
 }
 
 function renderMultiFloorNavigationHarness(
@@ -329,11 +330,32 @@ describe("useViewerPageNavigation", () => {
     expect(transformRef.current).toEqual(saved.transform);
   });
 
+  it("centers the active viewer's real mixed-size search bounds beside its rail", async () => {
+    const {result,viewport,layer,transformRef,applyLiveTransform}=renderNavigationHarness({offsets:{0:24,1:1101.333},layerHeight:{current:1941.333}});
+    const root=document.createElement('div'),rail=document.createElement('div');
+    root.dataset.testid='walkthrough-viewer';rail.dataset.testid='floor-rail';root.append(rail,viewport);viewport.append(layer);document.body.append(root);
+    viewport.getBoundingClientRect=()=>({left:0,right:1000,top:0,bottom:628,width:1000,height:628}) as DOMRect;
+    rail.getBoundingClientRect=()=>({left:0,right:260,top:0,bottom:628,width:260,height:628}) as DOMRect;
+    transformRef.current={tx:0,ty:0,scale:1};
+    for(const [i,p] of [...layer.children].entries()){
+      const box=i===0?{left:0,top:24,width:800,height:1056}:{left:-416,top:1101.333,width:1632,height:816};
+      p.getBoundingClientRect=()=>({...box,right:box.left+box.width,bottom:box.top+box.height}) as DOMRect;
+      Object.defineProperty(p,'offsetHeight',{value:box.height});
+    }
+    // A cached hidden viewer can have the same page key, but different geometry.
+    const hidden=document.createElement('div');hidden.dataset.pageKey='floor-1:0';hidden.dataset.pdfAssetId='another-asset';document.body.prepend(hidden);
+    await act(async()=>{await result.current.handleJumpToSearchResult({id:'match',sheetKey:'floor-1:0',floorId:'floor-1',pageIndex:0,sheetNumber:1,matchIndex:0,length:10,snippet:'pages. Use',snippetMatchIndex:0,rectangles:[],lineHeight:13,bounds:{x:53,y:149,width:352,height:60,centerX:229,centerY:179}});});
+    const next=applyLiveTransform.mock.calls[0]![0];
+    expect(next.scale*4/3).toBeCloseTo(18/13);
+    expect(next.tx+229*next.scale).toBeCloseTo(630);
+    expect(mocks.setActivePageKey).toHaveBeenLastCalledWith('floor-1:0');
+  });
+
   it("restores stable portrait identity and exact camera after visiting its copy",async()=>{
     const {result,transformRef,setTransform}=renderNavigationHarness({offsets:{0:0,1:816,1000001:816},layerHeight:{current:2400}});
     const snapshot={activePageKey:"floor-1:0",transform:{tx:210,ty:24,scale:.75},zoomMode:"custom" as const,selectedPageKeys:["floor-1:0"],pageOffset:{left:0,top:0}};
     await act(async()=>{await result.current.handleJump("floor-1",1000001);});
-    expect(transformRef.current.ty).not.toBe(24);
+    expect(transformRef.current.ty).not.toBeCloseTo(16 * 4 / 3);
     act(()=>result.current.beginPageViewChange());
     await act(async()=>{await result.current.restorePageView(snapshot,[{floorId:"floor-1",assetId:"asset-1",pageIndex:0},{floorId:"floor-1",assetId:"asset-1",pageIndex:1}]);});
     expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-1:0");
@@ -414,7 +436,7 @@ describe("useViewerPageNavigation", () => {
 
     expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-1:19");
     expect(layerNaturalRef.current.h).toBe(41_448);
-    expect(transformRef.current.ty + 21_816).toBe(24);
+    expect(transformRef.current.ty + 21_816).toBeCloseTo(16 * 4 / 3);
   });
 
   it("refuses to measure a PDF jump when preceding geometry is incomplete", async () => {
@@ -460,7 +482,7 @@ describe("useViewerPageNavigation", () => {
       pageTen.resolve(exactGeometry(9));
       await latestJump;
     });
-    expect(transformRef.current.ty + offsets[9]).toBe(24);
+    expect(transformRef.current.ty + offsets[9]).toBeCloseTo(16 * 4 / 3);
     expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-1:9");
     expect(setTransform).toHaveBeenCalledTimes(1);
 
@@ -468,7 +490,7 @@ describe("useViewerPageNavigation", () => {
       pageTwenty.resolve(exactGeometry(19));
       await olderJump;
     });
-    expect(transformRef.current.ty + offsets[9]).toBe(24);
+    expect(transformRef.current.ty + offsets[9]).toBeCloseTo(16 * 4 / 3);
     expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-1:9");
     expect(setTransform).toHaveBeenCalledTimes(1);
   });
@@ -503,7 +525,7 @@ describe("useViewerPageNavigation", () => {
       await jump;
     });
 
-    expect(transformRef.current.ty + offsetTop.current).toBe(24);
+    expect(transformRef.current.ty + offsetTop.current).toBeCloseTo(16 * 4 / 3);
     expect(setTransform).toHaveBeenCalledTimes(1);
     expect(mocks.setActivePageKey).toHaveBeenLastCalledWith("floor-2:0");
   });
@@ -548,7 +570,7 @@ describe("useViewerPageNavigation", () => {
       olderJump = result.current.handlePageNumberChange(20);
       await result.current.handlePageNumberChange(10);
     });
-    expect(transformRef.current.ty + offsets[9]).toBe(24);
+    expect(transformRef.current.ty + offsets[9]).toBeCloseTo(16 * 4 / 3);
     expect(setTransform).toHaveBeenCalledTimes(1);
 
     const oldSettlement = await Promise.race([

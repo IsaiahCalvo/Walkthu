@@ -1,13 +1,14 @@
 import {
-  MAX_SCALE,
-  MIN_SCALE,
-  clamp,
   clampTransform,
   type ViewerTransform,
 } from "./viewer-transform";
 
+import { resolveReadableSearchScale, SEARCH_READABLE_TEXT_PX, SEARCH_READABLE_TEXT_PX_PHONE } from "./survey/utils/searchMatchNavigation";
+import { canvasLengthToPoints, fromSurveyZoom, toSurveyZoom } from "./viewer-zoom-units";
+
 export const VIEWER_JUMP_TOP_INSET = 24;
-export const SEARCH_RESULT_MIN_SCALE = 1.5;
+
+export type NavigationInsets = {left:number;right:number;top?:number;bottom?:number};
 
 export type ElementOffset = {
   left: number;
@@ -17,6 +18,8 @@ export type ElementOffset = {
 export type SearchResultBounds = {
   centerX: number;
   centerY: number;
+  width?: number;
+  height?: number;
 };
 
 export type NavigationLayerSize = {
@@ -91,13 +94,8 @@ export function transformForPageJump({
 }
 
 export function transformForSearchResult({
-  offset,
-  bounds,
-  viewportWidth,
-  viewportHeight,
-  layerWidth,
-  layerHeight,
-  currentScale,
+  offset, bounds, viewportWidth, viewportHeight, currentScale,
+  lineHeight, insets = {left:0,right:0}, phone = false,
 }: {
   offset: ElementOffset;
   bounds: SearchResultBounds;
@@ -106,23 +104,28 @@ export function transformForSearchResult({
   layerWidth: number;
   layerHeight: number;
   currentScale: number;
+  lineHeight?: number | null;
+  insets?: NavigationInsets;
+  phone?: boolean;
 }): ViewerTransform {
-  const nextScale = clamp(
-    Math.max(currentScale, SEARCH_RESULT_MIN_SCALE),
-    MIN_SCALE,
-    MAX_SCALE,
-  );
-  const matchCenterX = offset.left + bounds.centerX;
-  const matchCenterY = offset.top + bounds.centerY;
-  return clampTransform(
-    {
-      tx: viewportWidth / 2 - matchCenterX * nextScale,
-      ty: viewportHeight / 2 - matchCenterY * nextScale,
-      scale: nextScale,
-    },
-    viewportWidth,
-    viewportHeight,
-    layerWidth,
-    layerHeight,
-  );
+  const visibleWidth = Math.max(80, viewportWidth - insets.left - insets.right);
+  const visibleHeight = Math.max(80, viewportHeight - (insets.top ?? 0) - (insets.bottom ?? 0));
+  const current = toSurveyZoom(currentScale);
+  const target = resolveReadableSearchScale({
+    currentScale: current,
+    lineHeight: lineHeight || canvasLengthToPoints(bounds.height ?? 0),
+    matchWidth: canvasLengthToPoints(bounds.width ?? 0),
+    visibleWidth,
+    targetTextPx: phone ? SEARCH_READABLE_TEXT_PX_PHONE : SEARCH_READABLE_TEXT_PX,
+  });
+  // Source ignores a zoom smaller than 2%; the host commits its transform
+  // synchronously, so no PDF rerender wait is needed before centering.
+  const scale = target > current * 1.02 ? fromSurveyZoom(target) : currentScale;
+  // Clamp against the measured document column in the caller; its first
+  // page box does not contain the negative x of wider centered pages.
+  return {
+    tx: insets.left + visibleWidth / 2 - (offset.left + bounds.centerX) * scale,
+    ty: (insets.top ?? 0) + visibleHeight / 2 - (offset.top + bounds.centerY) * scale,
+    scale,
+  };
 }

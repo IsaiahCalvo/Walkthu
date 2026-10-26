@@ -1,4 +1,5 @@
 "use client";
+import {clampPublicNavigation} from "./viewer-navigation-frame";
 import {fromSurveyZoom} from "./viewer-zoom-units";
 import { viewerSideInsets, viewerTopInset, clampViewerTransform } from "./viewer-side-room";
 
@@ -176,7 +177,7 @@ export function useViewerZoomControls({
     const room={...viewerSideInsets(viewport),top:viewerTopInset(viewport)};
     if(explicitFitPageRef)explicitFitPageRef.current=page.key;
     lastFit.current = { key: page.key, mode, width: viewport.clientWidth, height: viewport.clientHeight, ...room };
-    const next = fitPageTransform(mode, page, viewport.clientWidth, viewport.clientHeight, room,transformRef.current);
+    const next = clampPublicNavigation(fitPageTransform(mode, page, viewport.clientWidth, viewport.clientHeight, room,transformRef.current), viewport, transformRef.current);
     notifyViewerInteraction();
     (animateToTransform ?? applyLiveTransform)(next);
     setZoomMode(mode);

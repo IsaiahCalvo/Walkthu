@@ -309,6 +309,21 @@ function transformPdfMatrices(m1: number[], m2: number[]): number[] {
   return pdfUtil.Util.transform(m1, m2);
 }
 
+// Source SearchTextPanel resolves the unpadded line height in PDF points.
+export function resolveMatchLineHeight(pageData: PageTextData, matchStart: number, matchLength: number): number | null {
+  const matchEnd = matchStart + matchLength;
+  let height = 0;
+  for (const range of pageData.ranges) {
+    if (range.end <= matchStart) continue;
+    if (range.start >= matchEnd) break;
+    const item = pageData.items[range.itemIndex];
+    const itemHeight = Math.abs(Number(item?.height)) ||
+      Math.hypot(Number(item?.transform?.[2]) || 0, Number(item?.transform?.[3]) || 0);
+    if (Number.isFinite(itemHeight)) height = Math.max(height, itemHeight);
+  }
+  return height > 0 ? Math.round(height * 100) / 100 : null;
+}
+
 export function buildRectanglesForMatch(
   pageData: PageTextData,
   matchStart: number,
