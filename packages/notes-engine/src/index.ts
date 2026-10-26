@@ -36,6 +36,7 @@ import { refreshNotesTextSelection } from "./text-selection";
 import { installPointerCoordinateNormalization } from "./pointer-coordinates";
 import { disableNotesConnectionControls } from "./selection-controls";
 import { revealNotesPrimaryText } from "./primary-focus";
+import { createNotesStatePublisher } from "./state-publisher";
 import { installNotesLifecycleFlush } from "./lifecycle-flush";
 import { installNotesParagraphAlignment, notesAlignment, notesModelAlignment } from "./paragraph-alignment";
 import { captureNotesEditSelection, remapNotesEditSelection, restoreNotesEditSelection, notesSelectionOwner, revealNotesEditingCaret, installNotesCaretVisibility, type NotesEditSelection } from "./edit-selection";
@@ -339,7 +340,22 @@ async function create(options: NotesEngineOptions): Promise<NotesEngineSession> 
     const selectedSubTool = notesSelectedCallout(getGfx()) ? "callout" : kind === "shape" ? selectedPrimitiveTool("shapes") : kind === "ink" ? selectedPrimitiveTool("draw") : undefined;
     return {mode,tool,subTool:currentSubTool,contextTool,selectedSubTool,selectionKind:kind,textKind:textKind(),tableColumnWidth:columns?.[columnIndex]?.width ?? (table ? 180 : undefined),pendingNativeChanges:!options.readOnly && notesNativeInputChanged(input,entry.changed,entry.nativeRevision,inputRevision),canUndo:!options.readOnly && entry.store.canUndo,canRedo:!options.readOnly && entry.store.canRedo,zoom:getGfx()?.viewport.zoom ?? 1,style:{...style},capabilities,readOnly:!!options.readOnly};
   };
-  const state = () => { if (!disposed && std) { rememberWritingSelection(); deriveStyle(); options.onState?.(getState()); } };
+  const statePublisher = createNotesStatePublisher({
+    request: callback => host.ownerDocument.defaultView!.requestAnimationFrame(callback),
+    cancel: frame => host.ownerDocument.defaultView!.cancelAnimationFrame(frame),
+    ready: () => {
+      if (!active || !host.isConnected) return true;
+      const selection = std.selection.find(TextSelection);
+      return [selection?.from.blockId, selection?.to?.blockId].every(id => {
+        if (!id || !entry.store.getBlock(id)) return true;
+        const rich = getRichTextByModel(std, id);
+        return !!rich?.inlineEditor && !rich.inlineEditor.rendering;
+      });
+    },
+    read: () => { deriveStyle(); return getState(); },
+    publish: next => options.onState?.(next),
+  });
+  const state = () => { if (!disposed && std) { rememberWritingSelection(); statePublisher.request(); } };
   const flush = () => { if (saveTimer) { clearTimeout(saveTimer); saveTimer = undefined; } if (!disposed && notesNativeInputChanged(input,entry.changed,entry.nativeRevision,inputRevision) && !options.readOnly) { try { options.onChange?.(snapshot(entry)); entry.changed = false;state(); } catch(error) { options.onError?.(error instanceof Error ? error : new Error(String(error))); } } };
   const updated = (nativeUpdate=true) => {
     if(nativeUpdate && originArmed && active && notesNativeInputChanged(input,entry.changed,entry.nativeRevision,inputRevision) && !options.readOnly) {
@@ -1037,7 +1053,7 @@ async function create(options: NotesEngineOptions): Promise<NotesEngineSession> 
       flush();cleanupView();entry.listeners.delete(updated);destroyEntry(`${entry.store.readonly ? "readonly" : "editable"}:${options.id}`,entry);
       entry=acquire(options.id,validated,!!options.readOnly,host.clientWidth);entry.workspace.setMediaLoader(options.loadMedia);entry.listeners.add(updated);input=false;inputRevision=undefined;originArmed=false;lastWritingSelection=undefined;await mount();
     },
-    dispose:()=>{if(disposed)return;cancelGesture();flush();disposed=true;for(const name of ["keydown","keyup","keypress"])host.removeEventListener(name,mediaKeyboard);token++;pendingFocus=null;disposeLifecycleFlush();disposeMiddleNavigationGuard();disposePointerCancellation();disposeConnectorCancellation();disposeChecklistAccessibility();cleanupView();entry.listeners.delete(updated);release(options.id,entry);for(const name of readonlyEvents)readonlyRoot.removeEventListener(name,readonlyInput,true);readonlyRoot.removeEventListener("keydown",pendingTextInput,true);readonlyRoot.removeEventListener("keydown",cancelFormattingRestoration,true);readonlyRoot.removeEventListener("pointerdown",cancelPendingFocus,true);readonlyRoot.removeEventListener("pointerup",endPointer,true);readonlyRoot.removeEventListener("pointercancel",endPointer,true);readonlyRoot.removeEventListener("pointermove",movePointer,true);host.removeEventListener("beforeinput",armInput,true);host.removeEventListener("keydown",tableTab,true);host.removeEventListener("pointerdown",armInput,true);host.removeEventListener("paste",preventMedia,true);host.removeEventListener("drop",preventMedia,true);host.replaceChildren();host.classList.remove("walkthru-notes-engine","affine-page-viewport","affine-edgeless-viewport");},
+    dispose:()=>{if(disposed)return;cancelGesture();flush();disposed=true;statePublisher.dispose();for(const name of ["keydown","keyup","keypress"])host.removeEventListener(name,mediaKeyboard);token++;pendingFocus=null;disposeLifecycleFlush();disposeMiddleNavigationGuard();disposePointerCancellation();disposeConnectorCancellation();disposeChecklistAccessibility();cleanupView();entry.listeners.delete(updated);release(options.id,entry);for(const name of readonlyEvents)readonlyRoot.removeEventListener(name,readonlyInput,true);readonlyRoot.removeEventListener("keydown",pendingTextInput,true);readonlyRoot.removeEventListener("keydown",cancelFormattingRestoration,true);readonlyRoot.removeEventListener("pointerdown",cancelPendingFocus,true);readonlyRoot.removeEventListener("pointerup",endPointer,true);readonlyRoot.removeEventListener("pointercancel",endPointer,true);readonlyRoot.removeEventListener("pointermove",movePointer,true);host.removeEventListener("beforeinput",armInput,true);host.removeEventListener("keydown",tableTab,true);host.removeEventListener("pointerdown",armInput,true);host.removeEventListener("paste",preventMedia,true);host.removeEventListener("drop",preventMedia,true);host.replaceChildren();host.classList.remove("walkthru-notes-engine","affine-page-viewport","affine-edgeless-viewport");},
   };
   try { await mount(); return session; } catch(error) { session.dispose(); throw error; }
 }
