@@ -1,5 +1,6 @@
 "use client";
 import {importedMarkupKind} from "../imported-text-markup";
+import {polyVertexOwnsDelete} from "./poly-vertex-key-owner";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {addWalkthroughEventListener} from "@/lib/walkthrough-events";
 import {shouldIgnoreViewerHotkeyTarget} from "../viewer-hotkeys";
@@ -52,6 +53,7 @@ export function SelectionQuickBar({hosts,root}:{hosts:SelectedMarkHost[];root:HT
   if(!hosts.length||!root)return;
   const key=(event:KeyboardEvent)=>{
    if(event.defaultPrevented||shouldIgnoreViewerHotkeyTarget(event.target)||hosts.some(host=>host.pending))return;
+   if(polyVertexOwnsDelete(root,event.key))return;
    const step=event.shiftKey?10:1;
    if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)){
     event.preventDefault();event.stopImmediatePropagation();void runSelectedMarkCommand(hosts,{type:"transform",transform:{kind:"move",dx:event.key==="ArrowLeft"?-step:event.key==="ArrowRight"?step:0,dy:event.key==="ArrowUp"?-step:event.key==="ArrowDown"?step:0}});return;

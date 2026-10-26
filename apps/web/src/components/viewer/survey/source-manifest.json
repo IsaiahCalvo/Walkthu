@@ -974,8 +974,8 @@
       "source": "src/components/SelectionQuickBar.jsx",
       "target": "../selection/selection-quick-bar.tsx",
       "sha256": "734768603e8ae9613f16a8a5912495cf72d5584e4744e065183bd10ce8841907",
-      "targetSha256": "0af6692af47638435f95648b57da3f3c14fd36118789ab61344a8afd422b241c",
-      "adaptation": "Source placement, command groups, Line popup and paint controls; native/imported transaction host adapter, no Survey marker/entity/Counter branches."
+      "targetSha256": "0e5164ae3e99197201f3eaab9dbf2cb758dfdc337eb72e1026cadf66c9f04507",
+      "adaptation": "Source placement, command groups, Line popup and paint controls; native/imported transaction host adapter, no Survey marker/entity/Counter branches. Whole-mark Delete/Backspace yields to the focused polygon vertex, independent of window capture listener mount order."
     },
     {
       "source": "src/hooks/useInputModality.js",

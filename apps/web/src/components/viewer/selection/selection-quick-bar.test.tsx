@@ -33,3 +33,11 @@ it('places the floating bar below a top-page selection when the full markup subr
  expect(Number.parseFloat(bar.style.top)).toBeGreaterThanOrEqual(198);
  view.unmount();owner.remove();height.mockRestore();width.mockRestore();
 });
+it('leaves Delete and Backspace to a focused polygon vertex',()=>{
+ vi.mocked(runSelectedMarkCommand).mockClear();
+ const root=document.createElement('div');root.innerHTML='<svg><g data-poly-selection="polygon"><circle data-poly-vertex-focused="true"/></g></svg>';document.body.append(root);
+ const hosts=[{walkthroughId:'w',boxes:[{left:0,top:0,width:20,height:20}],pending:false,locked:false,gesture:false}] as unknown as SelectedMarkHost[];
+ const view=render(<SelectionQuickBar hosts={hosts} root={root}/>);
+ fireEvent.keyDown(window,{key:'Delete'});fireEvent.keyDown(window,{key:'Backspace'});
+ expect(runSelectedMarkCommand).not.toHaveBeenCalled();view.unmount();root.remove();
+});

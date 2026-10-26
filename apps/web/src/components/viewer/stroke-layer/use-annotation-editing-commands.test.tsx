@@ -18,15 +18,15 @@ beforeEach(()=>{
   createCopies.mockResolvedValue([{...stroke,id:"copy"}]);
 });
 afterEach(()=>{cleanup();act(()=>annotationClipboardStore.set(null));removers.splice(0).forEach(remove=>remove());vi.unstubAllGlobals();});
-function Commands({busy=false,empty=false}:{busy?:boolean;empty?:boolean}) {
-  const menu=useAnnotationEditingCommands({walkthroughId:"walk",enabled:true,busy,activeTool:"select",annotationsByPage:empty?{}:{"floor:0":[stroke,{...stroke,id:"stroke-two"}],"other:0":[{...stroke,id:"other-stroke"}]},selectedIds:new Set(),mutate,createCopies});
+function Commands({busy=false,empty=false,picked=false}:{busy?:boolean;empty?:boolean;picked?:boolean}) {
+  const menu=useAnnotationEditingCommands({walkthroughId:"walk",enabled:true,busy,activeTool:"select",annotationsByPage:empty?{}:{"floor:0":[stroke,{...stroke,id:"stroke-two"}],"other:0":[{...stroke,id:"other-stroke"}]},selectedIds:new Set(picked?["stroke"]:[]),mutate,createCopies});
   return <>{menu}</>;
 }
-function setup(empty=false) {
+function setup(empty=false,picked=false) {
   render(<PageActionsProvider entries={[{key:"floor:0",floorId:"floor",assetId:"asset",pageIndex:0,sheetNumber:1,title:"Sheet 1",nodeCount:0,thumbnailHint:"PDF",assetFormat:"pdf",signedUrl:"/sample.pdf"}]} pending={false} enabled onAction={vi.fn(async()=>true)} onOrderChange={vi.fn(async()=>true)}>
     <div data-testid="walkthrough-viewer" data-walkthrough-id="walk" data-viewer-active="true"><div data-page-key="floor:0" data-testid="page"><svg data-stroke-layer-page="floor:0"><g data-poly-selection="poly"><circle data-testid="vertex" data-poly-vertex-index="0"/></g></svg><div data-pdf-imported-annotation-id="imported-one"/><div data-pdf-imported-annotation-id="imported-one"/></div>
     <div data-page-key="other:0"><div data-pdf-imported-annotation-id="other-imported"/></div>
-    <Commands empty={empty}/></div>
+    <Commands empty={empty} picked={picked}/></div>
   </PageActionsProvider>);
   const svg=document.querySelector("svg")!;
   vi.spyOn(svg,"getBoundingClientRect").mockReturnValue({left:0,top:0,right:1000,bottom:1000,width:1000,height:1000,x:0,y:0,toJSON:()=>({})});
@@ -35,6 +35,23 @@ function setup(empty=false) {
 }
 function setClipboard(cut=false){act(()=>annotationClipboardStore.set({annotations:[stroke],width:1000,height:1000,cut}));}
 describe("canvas annotation commands",()=>{
+  it("keeps the annotation menu when a selected resize handle is right-clicked",()=>{
+    const selected=vi.fn();
+    removers.push(addWalkthroughEventListener("walkthrough.annotations.selection.changed",event=>selected(event.detail)));
+    const page=setup(false,true);selected.mockClear();
+    const frame=document.createElement("div");frame.setAttribute("data-selected-mark-union","");frame.setAttribute("data-stroke-selection","stroke");page.append(frame);
+    fireEvent.contextMenu(frame,{clientX:200,clientY:300});
+    expect(screen.queryByRole("menuitem",{name:"Select all on page"})).toBeNull();
+    expect(screen.getByRole("menuitem",{name:"Copy"})).toBeTruthy();
+    expect(selected).not.toHaveBeenCalled();
+  });
+  it("leaves Delete and Backspace to a focused polygon corner",()=>{
+    setup(false,true);
+    screen.getByTestId("vertex").setAttribute("data-poly-vertex-focused","true");
+    fireEvent.keyDown(window,{key:"Delete"});
+    fireEvent.keyDown(window,{key:"Backspace"});
+    expect(mutate).not.toHaveBeenCalled();
+  });
   it("leaves the vertex menu owned by the polygon controls",()=>{
     const selected=vi.fn();
     removers.push(addWalkthroughEventListener("walkthrough.annotations.selection.changed",event=>selected(event.detail)));

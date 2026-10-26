@@ -1,4 +1,5 @@
 "use client";
+import {polyVertexOwnsDelete} from "../selection/poly-vertex-key-owner";
 import {hasSelectedMarkClipboard} from "../selection/selected-mark-clipboard";
 import {SelectedMarkMenu,copySelectedMarks,pasteSelectedMarks} from "../selection/selected-mark-menu";
 import {selectedMarkHosts} from "../selection/selected-mark-host";
@@ -30,6 +31,8 @@ import {
 import type { SavedStrokeMutation } from "./use-stroke-annotation-actions";
 import type { MarkMenuItem } from "../survey/utils/contextMenuLayout";
 
+type CanvasMenuTarget = AnnotationMenuTarget & {preserveSelection?:boolean};
+
 type CopySpec = {
   floorId: string;
   pageIndex: number;
@@ -56,7 +59,7 @@ export function useAnnotationEditingCommands({
   createCopies: (copies: CopySpec[]) => Promise<AnnotationRecord[] | null>;
 }) {
   const pageActions=usePageActions();
-  const [target, setTarget] = useState<AnnotationMenuTarget | null>(null);
+  const [target, setTarget] = useState<CanvasMenuTarget | null>(null);
   const clipboard = useSyncExternalStore(
     annotationClipboardStore.subscribe,
     annotationClipboardStore.getSnapshot,
@@ -234,7 +237,7 @@ export function useAnnotationEditingCommands({
     if (!enabled || !["select", "pan"].includes(activeTool)) return;
     const describe = (
       event: MouseEvent | PointerEvent,
-    ): AnnotationMenuTarget | null => {
+    ): CanvasMenuTarget | null => {
       const element = event.target instanceof Element ? event.target : null,
         page = element?.closest<HTMLElement>("[data-page-key]");
       if (
@@ -249,16 +252,18 @@ export function useAnnotationEditingCommands({
         return null;
       const hit = element?.closest<HTMLElement>("[data-stroke-hit-segment]")
         ?.dataset.strokeHitSegment;
-      const id = hit?.slice(0, hit.lastIndexOf(":"));
+      const frame=element?.closest("[data-selected-mark-union]");
+      const id = hit?.slice(0, hit.lastIndexOf(":")) ?? frame?.getAttribute("data-stroke-selection") ?? undefined;
       return {
         x: event.clientX,
         y: event.clientY,
         pageKey,
+        preserveSelection:Boolean(frame),
         ids: id
           ? latest.current.selectedIds.has(id)
             ? [...latest.current.selectedIds]
             : [id]
-          : [],
+          : frame ? [...latest.current.selectedIds] : [],
         touch: event instanceof PointerEvent && event.pointerType !== "mouse",
       };
     };
@@ -267,7 +272,7 @@ export function useAnnotationEditingCommands({
       if (!descriptor || latest.current.busy) return;
       event.preventDefault();
       event.stopPropagation();
-      select(descriptor.ids);
+      if(!descriptor.preserveSelection)select(descriptor.ids);
       setTarget(descriptor);
     };
     const move = (event: PointerEvent) => {
@@ -316,6 +321,7 @@ export function useAnnotationEditingCommands({
   const keyAction = useRef<(event: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     keyAction.current = (event) => {
+      if(polyVertexOwnsDelete(ownedRoot(),event.key))return;
       if (
         !enabled ||
         busy ||
@@ -397,7 +403,7 @@ export function useAnnotationEditingCommands({
   }, []);
   if (!target || !enabled) return null;
   const selectedHosts=selectedMarkHosts(walkthroughId,target.pageKey);
-  if(target.ids.length&&selectedHosts.length)return <SelectedMarkMenu hosts={selectedHosts} target={target} onClose={close}/>;
+  if((target.ids.length||target.preserveSelection)&&selectedHosts.length)return <SelectedMarkMenu hosts={selectedHosts} target={target} onClose={close}/>;
   const rows = selected(target),
     editable =
       rows.length > 0 &&
