@@ -26,6 +26,7 @@ import {
 import { ViewerTopBar } from "./viewer-top-bar";
 import { TooltipProvider } from "./survey/tabs/Tooltip";
 import { FloorRail } from "./floor-rail";
+import { useViewerOpeningReady } from "./viewer-opening-state";
 import { DrawingSyncStatus } from "./drawing-sync-status";
 import { useViewerPageOrder } from "./use-viewer-page-order";
 import type { PageHistoryViewController } from "./page-history-view";
@@ -323,6 +324,8 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     setTransform,
   });
 
+  const openingReady = useViewerOpeningReady({ viewportRef, isActive, isEmpty });
+
   const {
     onZoomIn,
     onZoomOut,
@@ -399,6 +402,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
           data-testid="walkthrough-viewer"
           data-walkthrough-id={initialData.id}
           data-viewer-active={isActive?"true":"false"}
+          data-viewer-ready={openingReady ? "true" : "false"}
           data-mode={mode}
           className="viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
           style={viewerEditorialStyle}

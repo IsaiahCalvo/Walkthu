@@ -2,7 +2,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import {TabStrip} from "@/components/tab-shell/tab-strip";
 import {useTabState} from "@/components/tab-shell/tab-state";
-import { WalkthroughViewer } from "@/components/viewer/walkthrough-viewer";
+import { DeferredWalkthroughViewer } from "@/components/tab-shell/deferred-walkthrough-viewer";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 export function MarqueeViewerFixture({
@@ -25,7 +25,7 @@ export function MarqueeViewerFixture({
       ),
     [initialData.id],
   );
-  return <div className="flex h-screen min-h-0 flex-col">{withTabs?<FixtureTabs id={initialData.id}/>:null}<div className="min-h-0 flex-1"><WalkthroughViewer initialData={details} mode={mode} /></div></div>;
+  return <div className="flex h-screen min-h-0 flex-col">{withTabs?<FixtureTabs id={initialData.id}/>:null}<div className="min-h-0 flex-1"><DeferredWalkthroughViewer initialData={details} mode={mode} /></div></div>;
 }
 
 function FixtureTabs({id}:{id:string}) {

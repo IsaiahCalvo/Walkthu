@@ -498,33 +498,21 @@ afterEach(() => {
 });
 
 describe("PdfRenderer page geometry", () => {
-  it("paints a persisted first-page preview before PDF.js and removes it only after native page one renders", async () => {
-    render(
-      <PdfRenderer
-        signedUrl="https://example.test/cold-preview.pdf"
-        preview={{
-          url: "/api/floor-assets/pdf-1/preview",
-          width: 1224,
-          height: 1584,
-        }}
-        activeTool="select"
-        scale={1}
-        onPagesLoaded={vi.fn()}
-        floorId="floor-1"
-      />,
-    );
-
-    expect(
-      screen.getByTestId("pdf-first-page-preview").getAttribute("src"),
-    ).toBe("/api/floor-assets/pdf-1/preview");
+  it("keeps an incomplete preview off the canvas and does not remount the PDF when its preview URL changes", () => {
+    const props = {
+      signedUrl: "https://example.test/cold-preview.pdf",
+      preview: { url: "/api/floor-assets/pdf-1/preview", width: 1224, height: 1584 },
+      activeTool: "select" as const,
+      scale: 1,
+      onPagesLoaded: vi.fn(),
+      floorId: "floor-1",
+    };
+    const view = render(<PdfRenderer {...props} />);
+    expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull();
     fireEvent.click(screen.getByTestId("load-pdf-document"));
-    expect(screen.getByTestId("pdf-first-page-preview")).not.toBeNull();
-    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
-    expect(screen.getByTestId("pdf-first-page-preview")).not.toBeNull();
-    fireEvent.click(screen.getByTestId("render-pdf-page-1"));
-    await waitFor(() =>
-      expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull(),
-    );
+    const firstPage = screen.getByTestId("load-pdf-page-1");
+    view.rerender(<PdfRenderer {...props} preview={{ ...props.preview, url: "/refreshed-preview" }} />);
+    expect(screen.getByTestId("load-pdf-page-1")).toBe(firstPage);
   });
 
   it("streams the initial response while retaining PDF range support", () => {
@@ -551,7 +539,7 @@ describe("PdfRenderer page geometry", () => {
     ).toBe("none");
   });
 
-  it("starts annotation appearance work only after the base canvas is visible", async () => {
+  it("prepares visible annotation controls alongside the raster without repeating the work after paint", async () => {
     const observers = installControlledIntersectionObservers();
     render(
       <PdfRenderer
@@ -582,7 +570,7 @@ describe("PdfRenderer page geometry", () => {
         {} as IntersectionObserver,
       );
     });
-    expect(pdfMocks.loadAnnotationAppearances).not.toHaveBeenCalled();
+    expect(pdfMocks.loadAnnotationAppearances).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByTestId("render-pdf-page-1"));
     expect(

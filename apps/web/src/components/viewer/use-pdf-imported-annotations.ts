@@ -1,5 +1,5 @@
 import {readImportedTextMarkup,importedMarkupKind,resolveImportedMarkupLink,type PdfMarkupTextContent} from './imported-text-markup';
-import {useImportedTextAppearances,importedTextAppearanceKey} from "./use-imported-text-appearances";
+import {useImportedTextAppearances,importedTextAppearanceKey,hasImportedTextPaint} from "./use-imported-text-appearances";
 import {originalImportedDocument,withImportedCopyDefaults} from "./imported-original-style-cache";
 import {
   useCallback,
@@ -71,6 +71,7 @@ export function usePdfImportedAnnotations({
   const sourcePage=useCallback(async(origin:import("@/lib/imported-annotation-copy-origin").ImportedAnnotationCopyOrigin)=>(await sourceDocument(origin)).getPage(origin.sourcePageIndex+1) as Promise<PdfAnnotationPage>,[sourceDocument]);
   const copyDefaults=useCallback((annotations:PdfImportedAnnotation[])=>withImportedCopyDefaults(annotations,sourceDocument),[sourceDocument]);
   const [annotations, setAnnotationState] = useState<PdfImportedAnnotation[]>([]);
+  const [readyKey, setReadyKey] = useState<string | null>(null);
   const editedText=useImportedTextAppearances(annotations,cacheDocument,sourceDocument,retainAnnotationAppearances);
   const annotationMutationVersionRef = useRef(0);
   const setAnnotations = useCallback<
@@ -373,6 +374,9 @@ export function usePdfImportedAnnotations({
       appearanceAbortRef.current = controller;
       const promise = (async () => {
         const mapped = await loadAnnotations(page);
+        if (!controller.signal.aborted && shouldRetainThisLoad() && mapped.length === 0) {
+          setReadyKey(annotationCacheKey);
+        }
         if (
           controller.signal.aborted ||
           !shouldRetainThisLoad() ||
@@ -452,6 +456,10 @@ export function usePdfImportedAnnotations({
             pageKey,
             err,
           });
+        } finally {
+          if (!controller.signal.aborted && shouldRetainThisLoad()) {
+            setReadyKey(annotationCacheKey);
+          }
         }
       })();
       appearanceLoadRef.current = { page, key: annotationCacheKey, promise };
@@ -474,6 +482,9 @@ export function usePdfImportedAnnotations({
     return result;
   },[annotationAppearances,annotations,editedText.errors,editedText.rendered]);
   return {
+    ready: readyKey === annotationCacheKey && annotations.every(annotation =>
+      annotation.hidden || !hasImportedTextPaint(annotation) || editedText.errors.has(annotation.id) ||
+      editedText.rendered.get(annotation.id)?.key === importedTextAppearanceKey(annotation)),
     annotations,
     annotationAppearances:composedAppearances,
     unsupportedAppearanceIds,

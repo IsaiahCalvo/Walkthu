@@ -88,9 +88,12 @@ export function useViewerInitialCentering({
         return;
       }
       measured = true;
-      if (userMovedRef.current) return;
       if (layerW === 0 || viewportW === 0) return;
       const page = measureViewerPages(viewport, transformRef.current)[0];
+      if (userMovedRef.current) {
+        if (page) viewport.dataset.viewerPositioned = "true";
+        return;
+      }
       const next = page
         ? fitPageTransform("fit-page", page, viewportW, viewportH,{...viewerSideInsets(viewport),top:viewerTopInset(viewport)})
         : clampTransform(
@@ -106,6 +109,7 @@ export function useViewerInitialCentering({
           );
       // ResizeObserver runs before paint; do not wait for React to commit the fit.
       applyAutomaticTransform(next);
+      if (page) viewport.dataset.viewerPositioned = "true";
     };
 
     recenter();

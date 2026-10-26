@@ -229,6 +229,7 @@ function PdfjsTextLayer({ pdf, pageNumber, scale, rotation = 0, interactive = fa
     (async () => {
       const el = ref.current;
       if (!el || !pdf) return;
+      el.dataset.ready = 'false';
       try {
         const page = await pdf.getPage(pageNumber);
         if (cancelled || !ref.current) return;
@@ -249,6 +250,7 @@ function PdfjsTextLayer({ pdf, pageNumber, scale, rotation = 0, interactive = fa
         task = new TextLayer({ textContentSource: textContent, container: el, viewport });
         await task.render();
       } catch { /* cancelled or unsupported render — ignore */ }
+      finally { if (!cancelled && ref.current === el) el.dataset.ready = 'true'; }
     })();
     return () => { cancelled = true; try { task?.cancel?.(); } catch { /* noop */ } };
   }, [pdf, pageNumber, scale, rotation, onTextAvailability]);

@@ -146,6 +146,7 @@ function BaseScalePage({
   const virtual=sourcePageIndex!==pageIndex;
   const shouldRender=virtual?isPageNearViewport:requestedRender;
   const [hasBaseCanvasRendered, setHasBaseCanvasRendered] = useState(false);
+  const [nativeAnnotationsReady, setNativeAnnotationsReady] = useState(false);
   const [pageRotation, setPageRotation] = useState<PageRotation>(0);
 
   const lastLoggedRasterScaleRef = useRef<number | null>(null);
@@ -259,9 +260,10 @@ function BaseScalePage({
     pageWidth: outerWidth,
   });
   const retainAnnotationAppearances =
-    shouldRender && hasBaseCanvasRendered && isPageNearViewport;
+    shouldRender && isPageNearViewport;
 
   const {
+    ready: importedAnnotationsReady,
     annotations: pdfAnnotations,
     annotationAppearances,
     unsupportedAppearanceIds,
@@ -334,6 +336,7 @@ function BaseScalePage({
   }, [
     retainAnnotationAppearances,
     loadPdfAnnotationAppearances,
+    textDocument,
   ]);
 
   const handlePageRenderError = useCallback(
@@ -401,6 +404,7 @@ function BaseScalePage({
       id={`pdf-page-${pageIndex}`}
       data-page-index={pageIndex}
       data-pdf-page-painted={hasBaseCanvasRendered ? "true" : "false"}
+      data-pdf-page-ready={blank || (hasBaseCanvasRendered && importedAnnotationsReady && nativeAnnotationsReady) ? "true" : "false"}
       data-user-scale={roundMetric(userScale)}
       data-base-scale={roundMetric(baseScale)}
       data-settled-raster-scale={roundMetric(settledRasterScale)}
@@ -434,6 +438,8 @@ function BaseScalePage({
             renderForms
             filterAnnotations={nativePdfAnnotationsOnly}
             onRenderError={handlePageRenderError}
+            onRenderAnnotationLayerSuccess={() => setNativeAnnotationsReady(true)}
+            onRenderAnnotationLayerError={() => setNativeAnnotationsReady(true)}
             devicePixelRatio={dpr}
             loading={
               naturalSize ? (
@@ -492,12 +498,13 @@ function BaseScalePage({
           <PageShimmer width={renderWidth} height={renderHeight} />
         )}
       </div>
-      {(activeTool === "text-select" || activeTool === "pan") && shouldRender && !blank && textDocument ? (
+      {shouldRender && !blank && textDocument ? (
         <div data-pdf-text-selection-layer="" className={activeTool === "text-select" ? "pointer-events-none absolute inset-0 z-[35]" : "pointer-events-none absolute inset-0 z-[10]"}>
           <PdfjsTextLayer pdf={textDocument} pageNumber={1} scale={PDF_DPI_FACTOR}
             interactive={activeTool === "text-select"} panHover={activeTool === "pan"}/>
         </div>
       ):null}
+      {blank ? <div className="pdfjsTextLayer" data-ready="true" /> : null}
       <TextMarkupLinks floorId={floorId} pageIndex={pageIndex} activeTool={activeTool} imported={pdfAnnotations} width={naturalSize?.width??outerWidth/userScale} height={naturalSize?.height??outerHeight/userScale}/>
       <PdfBaseScaleOverlays
         outerWidth={outerWidth}

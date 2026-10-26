@@ -255,8 +255,8 @@
       "source": "src/components/PdfjsTextLayer.jsx",
       "target": "components/PdfjsTextLayer.jsx",
       "sha256": "c265a48c939edf577a0dc4ae5f8f42c36fd659abfbbba2b0c25b06933a465ba3",
-      "targetSha256": "18470c4be8d39faa8476b6e21ee2c9adcdd57f5a54abaf1446aca45461c3b9d3",
-      "adaptation": "Lazy engine import for Next.js client loading; selection and CSS retained."
+      "targetSha256": "447dc3bd176f84d68ab36ba4844b9d757df6532c378368326277d293227a001c",
+      "adaptation": "Lazy engine import and completed-render marker for the loading handoff; original text selection and CSS retained."
     },
     {
       "source": "src/components/PdfjsViewerContainer.jsx",
@@ -1171,6 +1171,13 @@
       "sha256": "981f8d7183a7a329b8ba202b1316b7f045fa1feb5be932068ccb41fa918cded8",
       "targetSha256": "b6532247eee56e01abb3ee8ef09422711f9f3126ce1d2b477114790bda23c8f7",
       "adaptation": "Retain the current page on tied visible fractions within Source 0.001 tolerance; preserve host active/disposed/suspended observer guards."
+    },
+    {
+      "source": "src/components/QuietLoading.jsx",
+      "target": "components/QuietLoading.jsx",
+      "sha256": "3747437d2e263571ea5e71cb66b269cc8ea412204e6e5f46c59808cc353c52fd",
+      "targetSha256": "3547946f47413f2b9bb5de570adab07ab252ff7923ccb8bc1c128f7e7696b48a",
+      "adaptation": "Original Survey opening loader with the host viewport selector; host supplies Walkthru theme variables."
     }
   ]
 }

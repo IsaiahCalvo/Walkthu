@@ -51,6 +51,7 @@ function HookHarness({
   const [appearanceLoadStatus, setAppearanceLoadStatus] = useState("idle");
   const [loadedLeft, setLoadedLeft] = useState<number | null>(null);
   const {
+    ready,
     annotations,
     selectedAnnotationId,
     setAnnotations,
@@ -75,6 +76,7 @@ function HookHarness({
 
   return (
     <div>
+      <span data-testid="interaction-ready">{String(ready)}</span>
       <span data-testid="count">{annotations.length}</span>
       <span data-testid="first-left">{annotations[0]?.left ?? "none"}</span>
       <span data-testid="first-rotation">
@@ -183,6 +185,15 @@ function HookHarness({
 }
 
 describe("usePdfImportedAnnotations", () => {
+  it("does not report interaction ready until pending annotation work ends, including an empty page", async () => {
+    let finish!: (value: RawPdfAnnotation[]) => void;
+    const pending = new Promise<RawPdfAnnotation[]>(resolve => { finish = resolve; });
+    render(<HookHarness pdfPage={page(() => pending)} />);
+    fireEvent.click(screen.getByText("Load appearances"));
+    expect(screen.getByTestId("interaction-ready").textContent).toBe("false");
+    finish([]);
+    await waitFor(() => expect(screen.getByTestId("interaction-ready").textContent).toBe("true"));
+  });
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();

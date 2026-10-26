@@ -115,7 +115,7 @@ export function PdfRenderer(props: Props) {
   const { signedUrl, ...sessionProps } = props;
   return (
     <PdfRendererSession
-      key={`${signedUrl}\u0000${sessionProps.preview?.url ?? ""}`}
+      key={signedUrl}
       {...sessionProps}
       file={signedUrl}
     />
@@ -124,7 +124,6 @@ export function PdfRenderer(props: Props) {
 
 function PdfRendererSession({
   file,
-  preview,
   isActive = true,
   activeTool,
   scale,
@@ -143,12 +142,7 @@ function PdfRendererSession({
   const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(
     null,
   );
-  const [previewDismissedFor, setPreviewDismissedFor] = useState<string | null>(
-    null,
-  );
-  const [previewFailed, setPreviewFailed] = useState(false);
   const firstPageReadyForRef = useRef<string | null>(null);
-  const previewDismissalFrameRef = useRef<number | null>(null);
   const onPagesLoadedRef = useRef(onPagesLoaded);
   useEffect(() => {
     onPagesLoadedRef.current = onPagesLoaded;
@@ -351,23 +345,8 @@ function PdfRendererSession({
       if (pageIndex !== 0 || firstPageReadyForRef.current === file) return;
       firstPageReadyForRef.current = file;
       setFirstPageReadyFor(file);
-      previewDismissalFrameRef.current = window.requestAnimationFrame(() => {
-        previewDismissalFrameRef.current = window.requestAnimationFrame(() => {
-          previewDismissalFrameRef.current = null;
-          setPreviewDismissedFor(file);
-        });
-      });
     },
     [file],
-  );
-
-  useEffect(
-    () => () => {
-      if (previewDismissalFrameRef.current !== null) {
-        window.cancelAnimationFrame(previewDismissalFrameRef.current);
-      }
-    },
-    [],
   );
 
   // Do not schedule neighboring pages until page one has painted. Afterwards,
@@ -609,7 +588,7 @@ function PdfRendererSession({
 
   if (error) {
     return (
-      <div className="rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] text-[var(--text-primary)]">
+      <div role="alert" className="rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] text-[var(--text-primary)]">
         Couldn&rsquo;t load PDF{" · "}
         {error.message}
       </div>
@@ -625,27 +604,6 @@ function PdfRendererSession({
       className={pagePositions ? "contents" : "relative"}
       style={{ width: pagePositions ? undefined : documentColumnWidth, ...({"--viewer-page-gap":`${VIEWER_PAGE_GAP}px`} as import("react").CSSProperties) }}
     >
-      {!pagePositions && preview && previewDismissedFor !== file && !previewFailed ? (
-        <div
-          className="pointer-events-none absolute left-1/2 top-0 z-[1] -translate-x-1/2 overflow-hidden bg-white"
-          style={{
-            width: SHIMMER_WIDTH_PX * scale,
-            height: SHIMMER_WIDTH_PX * scale * (preview.height / preview.width),
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- private no-store preview proxy. */}
-          <img
-            data-testid="pdf-first-page-preview"
-            data-pdf-first-page-preview="true"
-            src={preview.url}
-            alt="PDF first page preview"
-            decoding="async"
-            fetchPriority="high"
-            className="block h-full w-full object-contain"
-            onError={() => setPreviewFailed(true)}
-          />
-        </div>
-      ) : null}
       <Document
         file={file}
         options={PDF_DOCUMENT_RANGE_OPTIONS}

@@ -1,23 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
-import { readViewerSession } from "@/components/viewer/viewer-session";
-import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { WalkthroughLoading } from "./walkthrough-loading";
-import { selectedBootstrapPreview } from "./walkthrough-bootstrap-preview";
 
 type WalkthroughViewerComponent =
   (typeof import("@/components/viewer/walkthrough-viewer"))["WalkthroughViewer"];
 type Props = ComponentProps<WalkthroughViewerComponent>;
-const PREVIEW_HANDOFF_TIMEOUT_MS = 10_000;
 
 const LazyWalkthroughViewer = dynamic<Props>(
-  () =>
-    import("@/components/viewer/walkthrough-viewer").then(
-      (mod) => mod.WalkthroughViewer,
-    ),
+  () => import("@/components/viewer/walkthrough-viewer").then(mod => mod.WalkthroughViewer),
   { loading: () => <WalkthroughLoading /> },
 );
 
@@ -28,48 +21,32 @@ export function warmWalkthroughViewer() {
 }
 
 export function DeferredWalkthroughViewer(props: Props) {
-  const previewUrl = firstActivePreviewUrl(props.initialData);
-  const [handoffReady, setHandoffReady] = useState(previewUrl === null);
+  const [handoffReady, setHandoffReady] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!previewUrl || handoffReady) return;
-    let frameId = 0;
-    const timeoutId = window.setTimeout(
-      () => setHandoffReady(true),
-      PREVIEW_HANDOFF_TIMEOUT_MS,
-    );
-    const checkHandoff = () => {
-      const root = rootRef.current;
-      const canvas = root?.querySelector<HTMLCanvasElement>(
-        '[data-viewer-content] [data-page-index="0"][data-pdf-page-painted="true"] canvas',
-      );
-      if (
-        (canvas &&
-          canvas.width > 0 &&
-          canvas.height > 0 &&
-          hasVisibleBox(canvas))
-      ) {
-        setHandoffReady(true);
-        return;
-      }
-      frameId = window.requestAnimationFrame(checkHandoff);
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || handoffReady) return;
+    const check = () => {
+      if (root.querySelector('[data-viewer-ready="true"]')) setHandoffReady(true);
     };
-    frameId = window.requestAnimationFrame(checkHandoff);
-    return () => {
-      window.cancelAnimationFrame(frameId);
-      window.clearTimeout(timeoutId);
-    };
-  }, [handoffReady, previewUrl]);
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-viewer-ready"] });
+    return () => observer.disconnect();
+  }, [handoffReady]);
 
-  useEffect(() => {
-    if (!previewUrl?.startsWith("blob:")) return;
-    return () => URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
+  // Older cached payloads can still own a Blob preview. It is no longer shown
+  // as a usable page while the interactive layers are being prepared.
+  useEffect(() => () => {
+    for (const floor of props.initialData.floors) for (const asset of floor.floor_assets) {
+      if (asset.preview?.url.startsWith("blob:")) URL.revokeObjectURL(asset.preview.url);
+    }
+  }, [props.initialData.floors]);
 
   return (
     <div ref={rootRef} className="relative h-full min-h-0">
-      <div data-viewer-content className="h-full min-h-0">
+      <div data-viewer-content className="h-full min-h-0" inert={!handoffReady} style={{ opacity: handoffReady ? 1 : 0 }}>
         <DynamicLoadErrorBoundary
           title="Couldn’t load walkthrough"
           message="The viewer failed to load. Try it again."
@@ -79,39 +56,11 @@ export function DeferredWalkthroughViewer(props: Props) {
           <LazyWalkthroughViewer {...props} />
         </DynamicLoadErrorBoundary>
       </div>
-      {previewUrl && !handoffReady ? (
-        <div
-          data-bootstrap-preview-shell
-          className="absolute inset-0 z-10 bg-[var(--bg-canvas)]"
-        >
-          <WalkthroughLoading
-            previewUrl={previewUrl}
-            onPreviewError={() => setHandoffReady(true)}
-          />
+      {!handoffReady ? (
+        <div data-viewer-loading-shell className="absolute inset-0 z-10 bg-[var(--bg-canvas)]">
+          <WalkthroughLoading name={props.initialData.name} />
         </div>
       ) : null}
     </div>
   );
-}
-
-function hasVisibleBox(element: HTMLElement) {
-  const rect = element.getBoundingClientRect();
-  const style = window.getComputedStyle(element);
-  return (
-    rect.width > 0 &&
-    rect.height > 0 &&
-    style.display !== "none" &&
-    style.visibility !== "hidden"
-  );
-}
-
-function firstActivePreviewUrl(
-  initialData: Props["initialData"],
-): string | null {
-  const restoredPageKey = readViewerSession(initialData.id, {
-    min: MIN_SCALE,
-    max: MAX_SCALE,
-  })?.activePageKey;
-  return selectedBootstrapPreview(initialData, restoredPageKey)?.asset.preview
-    ?.url ?? null;
 }
