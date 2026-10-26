@@ -56,6 +56,11 @@ function mount(enabled = true) {
   return { onCommit, onCancel };
 }
 describe("Survey text editing", () => {
+  it("takes focus without scrolling the PDF page",()=>{
+    const focus=vi.spyOn(HTMLElement.prototype,"focus");
+    try{mount();expect(focus).toHaveBeenCalledWith({preventScroll:true});}
+    finally{focus.mockRestore();}
+  });
   it("dismisses the top Font popup before committing the active editor",()=>{
     const {onCommit}=mount();
     fireEvent.click(screen.getByRole("button",{name:"Font"}));

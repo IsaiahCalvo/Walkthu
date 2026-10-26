@@ -1198,6 +1198,13 @@
       "sha256": "ada46850a956325bc38cf12102d8cc4d947aa8a0bc33246093eaa2cd989bd434",
       "targetSha256": "a28bb5fd7b8ea663405ec499024f3b01eb2574d9dce2cff63a3481842f0e4b71",
       "adaptation": "Source text double-click selection age and trailing-drag guards, using the original resolveTextDoubleClick predicate across native and imported text."
+    },
+    {
+      "source": "src/components/TextEditOverlay.jsx",
+      "target": "../stroke-layer/text-box-editor.tsx",
+      "sha256": "f648c8452a15629ea77bf2e40ee19f223bb3db398f4c6727b9ed463f92bd840e",
+      "targetSha256": "c8eb5c3c7ecd8434ccf6fe4f5a8e6ac36454f989923cecc28ab1a38aa05b9ca4",
+      "adaptation": "Source chromeless text editor, overflow anchor opt-out and preventScroll focus rule, adapted to the host native textarea, geometry caret placement and saved stroke commands."
     }
   ]
 }

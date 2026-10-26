@@ -37,6 +37,11 @@ export function TextBoxEditor({
 }) {
   const input = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
+    if (draft.placing || !enabled) return;
+    // Survey keeps a visible mark in place when its editor takes focus.
+    input.current?.focus({ preventScroll: true });
+  }, [draft.placing, enabled]);
+  useLayoutEffect(() => {
     const node = input.current;
     if (!node || draft.placing || !enabled || !draft.annotationId) return;
     if (!placeTextEditorCaret(node, draft.caretPoint, pageWidth, pageHeight))
@@ -154,7 +159,6 @@ export function TextBoxEditor({
           >
             <textarea
               ref={input}
-              autoFocus
               data-annotation-editor=""
               disabled={!enabled}
               aria-label={
