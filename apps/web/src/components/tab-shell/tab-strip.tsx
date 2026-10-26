@@ -7,7 +7,6 @@ import { requestWalkthroughPdfExport } from "@/lib/pdf-export-requests";
 import TabBar, { type TabMenuAction } from "../viewer/survey/tabs/TabBar";
 import { TooltipProvider } from "../viewer/survey/tabs/Tooltip";
 import type { TabActions, TabId, TabState } from "./tab-state";
-import { AvatarMenu } from "./avatar-menu";
 
 type Props = {
   state: TabState;
@@ -145,7 +144,6 @@ export function TabStrip({
             )}
           />
         </div>
-        <div className="shrink-0 pl-2"><AvatarMenu user={user} /></div>
       </div>
       {rename ? (
         <div

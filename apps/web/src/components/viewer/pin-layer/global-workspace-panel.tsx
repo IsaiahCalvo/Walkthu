@@ -22,6 +22,7 @@ import {
   RAIL_OPEN_WIDTH,
   type WorkspaceTab,
 } from "./global-workspace-rail";
+import { readOpeningChrome } from "../opening-chrome-state";
 import { GlobalWorkspaceAudioTab } from "./global-workspace-audio-tab";
 import { GlobalWorkspaceMediaTab } from "./global-workspace-media-tab";
 import { GlobalWorkspaceMeetingNotesTab } from "./global-workspace-meeting-notes-tab";
@@ -84,7 +85,11 @@ export function GlobalWorkspacePanel({
     dispatch,
   });
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("notes");
+  const [openingChoice] = useState(() => readOpeningChrome(walkthroughId));
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(openingChoice.right ?? "notes");
+  useEffect(() => {
+    if (openingChoice.right) dispatch({ type: "DRAWER_TOGGLED", force: true });
+  }, [dispatch, openingChoice]);
   const activeAudioWorkspaceTab =
     open && (activeTab === "audio" || activeTab === "actions") ? activeTab : null;
   const audioWorkspace = useGlobalWorkspaceAudio({

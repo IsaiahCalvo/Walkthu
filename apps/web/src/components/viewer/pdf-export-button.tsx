@@ -19,6 +19,7 @@ export function PdfExportButton({
   compact = false,
   toolbar = false,
   onPdfTools,
+  onShare,
   onRequestError,
 }: {
   walkthroughId: string;
@@ -28,6 +29,7 @@ export function PdfExportButton({
   compact?: boolean;
   toolbar?: boolean;
   onPdfTools?:()=>void;
+  onShare?:()=>void;
   onRequestError?: (message:string|null)=>void;
 }) {
   const { status, error, canExport, exportActiveFloor } = usePdfExport({
@@ -73,13 +75,13 @@ export function PdfExportButton({
     };
     window.addEventListener("keydown",keydown);return()=>window.removeEventListener("keydown",keydown);
   },[toolbar,canExport,status,exportActiveFloor]);
-  if (!canExport) return requestError?<span role="alert" className="text-xs text-[var(--destructive)]">{requestError}</span>:null;
+  if (!canExport && !toolbar) return requestError?<span role="alert" className="text-xs text-[var(--destructive)]">{requestError}</span>:null;
   const working = status === "working";
 
   if(toolbar)return <div className="survey-controls flex h-7 shrink-0 items-center" aria-busy={working}>
-    <button type="button" data-testid="pdf-export-button" data-toolbar-export="true" aria-label={working?"Exporting PDF":"Export annotated PDF"} disabled={working} onClick={()=>void exportActiveFloor()} className="chrome-control" style={{border:'none',background:'transparent',color:'var(--text-secondary)',cursor:'pointer'}} {...tip('Export annotated PDF','below')}><SurveyIcon name="download" size={16}/></button>
-    <ExportMenu tooltip={tip('More export options','below')} items={working?[]:[{label:'Annotated PDF',onSelect:()=>void exportActiveFloor()},{label:'Markup only (XFDF)',title:'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.',onSelect:()=>void exportActiveFloor('xfdf')},{label:'Review package (ZIP)',title:'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.',onSelect:()=>void exportActiveFloor('review')},{label:'PDF tools…',title:'Merge, split, compress, make searchable and more.',onSelect:onPdfTools}]}/>
-    {error?<span role="alert" className="absolute right-2 top-full max-w-80 rounded border border-[var(--border-2)] bg-[var(--bg-chrome)] p-2 text-xs">{error}</span>:null}
+    <button type="button" data-testid="pdf-export-button" data-toolbar-export="true" aria-label={working?"Exporting PDF":"Export annotated PDF"} disabled={working || !canExport} onClick={()=>void exportActiveFloor()} className="chrome-control" style={{border:'none',background:'transparent',color:'var(--text-secondary)',cursor:'pointer'}} {...tip('Export annotated PDF','below')}><SurveyIcon name="download" size={16}/></button>
+    <ExportMenu tooltip={tip('More export options','below')} items={working?[]:[{label:'Annotated PDF',onSelect:()=>void exportActiveFloor()},{label:'Markup only (XFDF)',title:'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.',onSelect:()=>void exportActiveFloor('xfdf')},{label:'Review package (ZIP)',title:'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.',onSelect:()=>void exportActiveFloor('review')},{label:'PDF tools…',title:'Merge, split, compress, make searchable and more.',onSelect:onPdfTools},{label:'Share walkthrough…',onSelect:onShare}]}/>
+    {error || requestError ? <span role="alert" className="absolute right-2 top-full max-w-80 rounded border border-[var(--border-2)] bg-[var(--bg-chrome)] p-2 text-xs">{error || requestError}</span> : null}
   </div>;
 
   return (

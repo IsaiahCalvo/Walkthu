@@ -17,6 +17,7 @@ import { WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
 import { canDownloadWalkthrough } from "./tab-download";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
+import { AccountMenuProvider } from "./account-menu";
 
 type Props = {
   user: {
@@ -111,6 +112,7 @@ export function TabShell({ user, children }: Props) {
   };
 
   return (
+    <AccountMenuProvider user={user}>
     <div
       data-testid="tab-shell"
       className="flex h-screen min-h-0 flex-col bg-[var(--bg-canvas)]"
@@ -154,6 +156,7 @@ export function TabShell({ user, children }: Props) {
         >
           {isActiveWalkthroughWarming ? (
             <WalkthroughLoading
+              walkthroughId={activeWalkthroughId ?? undefined}
               name={
                 activeTab?.kind === "walkthrough"
                   ? activeTab.name
@@ -206,5 +209,6 @@ export function TabShell({ user, children }: Props) {
         ))}
       </div>
     </div>
+    </AccountMenuProvider>
   );
 }

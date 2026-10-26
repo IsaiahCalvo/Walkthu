@@ -114,7 +114,7 @@ export function GlobalWorkspaceRail({
           <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">{children}</div>
         </div>
       ) : null}
-      <div className="pointer-events-auto absolute inset-y-0 right-0 z-[1] flex w-12 flex-col bg-[var(--bg-chrome)]">
+      <div className="pointer-events-auto absolute inset-y-0 right-0 z-[1] flex w-[47px] flex-col bg-[var(--bg-chrome)]">
         <div className="relative flex flex-col gap-1 p-2">
           {TABS.map((tab) => {
             const isActive = open && activeTab === tab.id;

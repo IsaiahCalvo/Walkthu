@@ -11,6 +11,7 @@ type Props = {
 export function AvatarMenu({ user }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -20,14 +21,14 @@ export function AvatarMenu({ user }: Props) {
       }
     }
     if (open) {
+      const keydown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") { event.stopPropagation(); setOpen(false); triggerRef.current?.focus(); }
+      };
       document.addEventListener("mousedown", onClickOutside);
-      return () => document.removeEventListener("mousedown", onClickOutside);
+      document.addEventListener("keydown", keydown);
+      return () => { document.removeEventListener("mousedown", onClickOutside); document.removeEventListener("keydown", keydown); };
     }
   }, [open]);
-
-  const initialSource =
-    (user.displayName && user.displayName.trim()) || user.email || "?";
-  const initial = initialSource.charAt(0).toUpperCase();
 
   function openSettings() {
     setOpen(false);
@@ -36,20 +37,23 @@ export function AvatarMenu({ user }: Props) {
   }
 
   return (
-    <div ref={ref} className="relative" data-testid="avatar-menu">
+    <div ref={ref} className="survey-controls relative mx-auto w-7" data-testid="avatar-menu">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label="User menu"
+        title="Account"
+        aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-8 w-8 items-center justify-center rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+        className="flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--accent)]"
       >
-        {initial}
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></svg>
       </button>
       {open ? (
         <div
           data-testid="avatar-menu-panel"
-          className="absolute right-0 top-10 w-56 rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-chrome)] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)]"
+          className="absolute bottom-full left-0 z-[6500] mb-2 w-56 rounded-lg border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-2 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
           role="menu"
         >
           <div className="px-3 py-2">

@@ -59,7 +59,7 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10 })
             role="menu"
             aria-label="Export"
             data-export-menu="true" data-rich-toolbar="true"
-            className="annotation-dropdown__popover"
+            className="survey-controls annotation-dropdown__popover"
             style={{ position: 'absolute', top: '100%', left: '50%', marginTop: 6, transform: 'translate(-50%, 0)' }}
           >
             {visibleItems.map((item) => (

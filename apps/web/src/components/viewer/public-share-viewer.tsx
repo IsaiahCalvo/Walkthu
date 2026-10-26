@@ -15,7 +15,7 @@ type ViewerProps = {
 const Viewer = dynamic<ViewerProps>(
   () =>
     import("./walkthrough-viewer").then((mod) => mod.WalkthroughViewer),
-  { loading: () => <WalkthroughLoading /> },
+  { loading: () => <WalkthroughLoading readonly /> },
 );
 
 export function PublicShareViewer(props: ViewerProps) {

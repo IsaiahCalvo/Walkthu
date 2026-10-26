@@ -35,7 +35,9 @@ const routeConfigs = [
     name: "first-viewer-shell",
     routeDir: "walkthroughs/[id]/page",
     clientManifest: "walkthroughs/[id]/page_client-reference-manifest.js",
-    maxEntryGzipBytes: 185_000,
+    // The first response now includes real rails and toolbar controls. Keep
+    // the PDF/editor exclusion and a tight budget for that usable chrome.
+    maxEntryGzipBytes: 205_000,
   },
 ];
 

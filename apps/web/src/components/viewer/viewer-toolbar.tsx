@@ -1,14 +1,17 @@
 "use client";
+import {VIEWER_TOOLS, type ToolId} from "./viewer-tool-catalog";
+import {ToolbarToolButton,ToolButtonTooltip,ViewerToolGroupButton} from "./viewer-tool-button";
+export {VIEWER_TOOLS,ViewerToolIcon} from "./viewer-tool-catalog";
+export type {ToolId} from "./viewer-tool-catalog";
 import {useSelectedMarkHosts,selectedMarkHosts} from "./selection/selected-mark-host";
 import {selectedMarkStyle} from "./selection/selected-mark-style";
 import {runSelectedMarkCommand} from "./selection/selected-mark-commands";
-import {toolTooltip} from "./survey/utils/toolShortcuts";
 
-import { cloneElement, isValidElement, useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {pointsToCanvasLength} from "./viewer-zoom-units";
 import {isShapeToolButtonActive,resolveShapeToolPick} from "./survey/utils/cloudShapeTool";
 import {MeasureMenuButton} from "./survey/measure-menu-button";
-import {MeasureToolDock,isMeasureTool,type MeasureToolId} from "./measure-tool-dock";
+import {MeasureToolDock,isMeasureTool} from "./measure-tool-dock";
 import {TextMarkupToolbar} from "./text-markup/text-markup-toolbar";
 import {useTextMarkupState} from "./text-markup/text-markup-store";
 import {isToolGroupPressed} from "./survey/utils/toolbarToolPressed";
@@ -21,7 +24,6 @@ import {
 import { useViewerActiveState } from "./viewer-active-state";
 import { getStrokeStyleStore, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
-import type { ShapeToolId } from "./stroke-layer/shape-geometry";
 import {
   onAnnotationHistoryState,
   requestAnnotationHistory,
@@ -31,7 +33,7 @@ import { useTooltip } from "./survey/tabs/Tooltip";
 import { SurveyIcon } from "./survey/SurveyIcon";
 import {SelectionModeControls,LassoTouchControls} from "./survey/selection-mode-controls";
 import {selectionModeStore,useSelectionSettings} from "./survey/selection-mode-store";
-import {getSelectModeIconName,getSelectFamilyTransition,isSelectFamilyTool,type SelectMode} from "./survey/utils/selectModes";
+import {getSelectFamilyTransition,isSelectFamilyTool} from "./survey/utils/selectModes";
 import { AnnotationToolDock } from "./annotation-tool-dock";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import {
@@ -41,97 +43,6 @@ import {
   useFavoriteTools,
 } from "./favorite-tools-store";
 
-export type ToolId =
-  | "select"
-  | "text-select"
-  | "pan"
-  | "place-node"
-  | "pen"
-  | "highlighter"
-  | "eraser"
-  | "text"
-  | "callout"
-  | MeasureToolId
-  | ShapeToolId;
-
-export const VIEWER_TOOLS: Array<{
-  id: ToolId;
-  icon:
-    | "survey-select"
-    | "survey-pan"
-    | "record-node"
-    | "survey-pen"
-    | "survey-highlighter"
-    | "survey-eraser-ccw"
-    | "survey-text"
-    | "survey-callout"
-    | MeasureToolId
-    | ShapeToolId;
-  label: string;
-  ariaLabel: string;
-}> = [
-  {
-    id: "select",
-    icon: "survey-select",
-    label: "Select",
-    ariaLabel: "Select tool",
-  },
-  { id: "pan", icon: "survey-pan", label: "Pan", ariaLabel: "Pan tool" },
-  {
-    id: "place-node",
-    icon: "record-node",
-    label: "Node",
-    ariaLabel: "Node tool",
-  },
-  { id: "pen", icon: "survey-pen", label: "Pen", ariaLabel: "Pen tool" },
-  {
-    id: "highlighter",
-    icon: "survey-highlighter",
-    label: "Highlighter",
-    ariaLabel: "Highlighter tool",
-  },
-  {
-    id: "eraser",
-    icon: "survey-eraser-ccw",
-    label: "Eraser",
-    ariaLabel: "Eraser tool",
-  },
-  {
-    id: "shape-line",
-    icon: "shape-line",
-    label: "Line",
-    ariaLabel: "Line tool",
-  },
-  {
-    id: "shape-arrow",
-    icon: "shape-arrow",
-    label: "Arrow",
-    ariaLabel: "Arrow tool",
-  },
-  {
-    id: "shape-rect",
-    icon: "shape-rect",
-    label: "Rectangle",
-    ariaLabel: "Rectangle tool",
-  },
-  {
-    id: "shape-ellipse",
-    icon: "shape-ellipse",
-    label: "Ellipse",
-    ariaLabel: "Ellipse tool",
-  },
-  {id:"shape-polygon",icon:"shape-polygon",label:"Polygon",ariaLabel:"Polygon tool"},
-  {id:"shape-polyline",icon:"shape-polyline",label:"Polyline",ariaLabel:"Polyline tool"},
-  {id:"measure-length",icon:"measure-length",label:"Length",ariaLabel:"Length tool"},
-  {id:"measure-area",icon:"measure-area",label:"Area",ariaLabel:"Area tool"},
-  { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
-  {
-    id: "callout",
-    icon: "survey-callout",
-    label: "Callout",
-    ariaLabel: "Callout tool",
-  },
-];
 
 type Props = {
   activePage?:{floorId:string;pageIndex:number}|null;
@@ -143,7 +54,6 @@ type Props = {
   subRowPortalTarget?: HTMLElement | null;
 };
 
-type IconName = (typeof VIEWER_TOOLS)[number]["icon"];
 
 function lineAttrs() {
   return {
@@ -155,18 +65,6 @@ function lineAttrs() {
   };
 }
 
-export function ViewerToolIcon({ icon, selectionMode, size = 20 }: { icon: IconName; selectionMode?: SelectMode; size?: number }) {
-  const selection=useSelectionSettings();
-  const names: Record<IconName, string> = {
-    "survey-select": "select", "survey-pan": "pan", "record-node": "record-node",
-    "survey-pen": "pen", "survey-highlighter": "highlighter", "survey-eraser-ccw": "eraser",
-    "measure-length":"measureLength", "measure-area":"measureArea", "shape-polygon":"polygon", "shape-polyline":"polyline",
-    "shape-line": "line", "shape-arrow": "arrow", "shape-rect": "rect", "shape-ellipse": "ellipse",
-    "survey-text": "textBox", "survey-callout": "callout",
-  };
-  if (icon === "record-node") return <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: size, height: size }}><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg>;
-  return <SurveyIcon name={icon === "survey-select" ? getSelectModeIconName(selectionMode ?? selection.mode) : names[icon]} size={size} />;
-}
 
 // SHARE-01 — Tools available in readonly share-link view. Owner-only mutation
 // tools (place-node, pen, highlighter, eraser) are hidden.
@@ -183,51 +81,6 @@ const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["text", "callout"] as ToolId[]).includes(tool.id),
 );
 
-function ToolButtonTooltip({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  const tip = useTooltip();
-  return <span className="inline-flex shrink-0">
-    {isValidElement<HTMLAttributes<HTMLElement>>(children)
-      ? cloneElement(children, tip(label, "below"))
-      : children}
-  </span>;
-}
-
-function ToolbarToolButton({
-  tool,
-  activeTool,
-  onClick,
-  pressed,
-}: {
-  pressed?:boolean;
-  tool: (typeof VIEWER_TOOLS)[number];
-  activeTool: ToolId;
-  onClick: (toolId: ToolId) => void;
-}) {
-  const isActive = pressed ?? (tool.id === activeTool || (tool.id === "select" && activeTool === "text-select"));
-  return (
-    <ToolButtonTooltip label={toolTooltip(tool.label,tool.id)}>
-      <button
-        type="button"
-        onClick={event => {onClick(tool.id);if(tool.id==="shape-polygon"||tool.id==="shape-polyline")event.currentTarget.blur();}}
-        data-tool-switch=""
-        data-tool={tool.id}
-        data-morph-icon={tool.id==="shape-rect"?"rect":tool.id==="shape-ellipse"?"ellipse":tool.id==="shape-line"?"line":tool.id==="shape-arrow"?"arrow":tool.id==="shape-polygon"?"polygon":tool.id==="shape-polyline"?"polyline":tool.id==="text"?"textBox":tool.id}
-        data-active={isActive}
-        aria-pressed={isActive}
-        aria-label={tool.ariaLabel}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:text-[var(--accent)]"
-      >
-        {tool.id==="select"?<SurveyIcon name="selectGroup" size={16}/>:<ViewerToolIcon icon={tool.icon} size={16} />}
-      </button>
-    </ToolButtonTooltip>
-  );
-}
 
 export function ViewerToolbar({
   activeTool,
@@ -343,42 +196,9 @@ export function ViewerToolbar({
                   onClick={handleClick}
                 />
 </>:null}</>}
-    groups={!isReadonly?<>                <ToolButtonTooltip label="Draw">
-                  <button
-                    type="button"
-                    data-tool-switch=""
-                    aria-label="Draw tools"
-                    aria-pressed={isToolGroupPressed({activeTool,activeCategoryDropdown:null,group:"draw",toolIds:DRAW_TOOLS.map(tool=>tool.id)})}
-                    onClick={() => handleClick(drawTool.id)}
-                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:text-[var(--accent)]"
-                  >
-                    <SurveyIcon name="drawGroup" size={16} />
-                  </button>
-                </ToolButtonTooltip>
-                <ToolButtonTooltip label="Shapes">
-                  <button
-                    type="button"
-                    data-tool-switch=""
-                    aria-label="Shape tools"
-                    aria-pressed={isToolGroupPressed({activeTool:isMeasureTool(activeTool)?"shape-line":activeTool,activeCategoryDropdown:null,group:"shape",toolIds:SHAPE_TOOLS.map(tool=>tool.id)})}
-                    onClick={() => handleClick(shapeTool.id)}
-                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:text-[var(--accent)]"
-                  >
-                    <SurveyIcon name="shapes" size={16} />
-                  </button>
-                </ToolButtonTooltip>
-                <ToolButtonTooltip label="Text">
-                  <button
-                    type="button"
-                    data-tool-switch=""
-                    aria-label="Text tools"
-                    aria-pressed={isToolGroupPressed({activeTool,activeCategoryDropdown:null,group:"review",toolIds:TEXT_TOOLS.map(tool=>tool.id)})}
-                    onClick={() => handleClick(textTool.id)}
-                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:text-[var(--accent)]"
-                  >
-                    <SurveyIcon name="scanText" size={16} />
-                  </button>
-                </ToolButtonTooltip>
+    groups={!isReadonly?<>                <ViewerToolGroupButton label="Draw tools" icon="drawGroup" pressed={isToolGroupPressed({activeTool,activeCategoryDropdown:null,group:"draw",toolIds:DRAW_TOOLS.map(tool=>tool.id)})} onClick={()=>handleClick(drawTool.id)} />
+                <ViewerToolGroupButton label="Shape tools" icon="shapes" pressed={isToolGroupPressed({activeTool:isMeasureTool(activeTool)?"shape-line":activeTool,activeCategoryDropdown:null,group:"shape",toolIds:SHAPE_TOOLS.map(tool=>tool.id)})} onClick={()=>handleClick(shapeTool.id)} />
+                <ViewerToolGroupButton label="Text tools" icon="scanText" pressed={isToolGroupPressed({activeTool,activeCategoryDropdown:null,group:"review",toolIds:TEXT_TOOLS.map(tool=>tool.id)})} onClick={()=>handleClick(textTool.id)} />
 </>:null}
     loadout={isSelectFamilyTool(activeTool)&&!activeGroup?<SelectionModeControls onChange={mode=>{selectionModeStore.set({mode});onToolChange(getSelectFamilyTransition(mode).activeTool);}}/>:activeGroup==="draw"||activeGroup==="shapes"||activeGroup==="text"?<div data-chrome-subtools-host="true" className="flex items-center gap-1.5">{(activeGroup==="draw"?DRAW_TOOLS:activeGroup==="shapes"?SHAPE_TOOLS:TEXT_TOOLS).map(tool=><span key={tool.id} data-chrome-subtools-host="true" className="contents">
       <ToolbarToolButton tool={tool} activeTool={activeTool} pressed={isShapeTool(tool.id)?!isMeasureTool(activeTool)&&isShapeToolButtonActive(tool.id.slice(6),activeTool.startsWith("shape-")?activeTool.slice(6):activeTool,strokeStyles.pen.lineStyle??"solid"):undefined} onClick={handleClick}/>

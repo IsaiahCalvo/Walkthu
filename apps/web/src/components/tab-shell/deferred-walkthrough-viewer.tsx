@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
+import { clearOpeningChrome } from "@/components/viewer/opening-chrome-state";
 import { WalkthroughLoading } from "./walkthrough-loading";
 
 type WalkthroughViewerComponent =
@@ -11,7 +12,7 @@ type Props = ComponentProps<WalkthroughViewerComponent>;
 
 const LazyWalkthroughViewer = dynamic<Props>(
   () => import("@/components/viewer/walkthrough-viewer").then(mod => mod.WalkthroughViewer),
-  { loading: () => <WalkthroughLoading /> },
+  { loading: () => null },
 );
 
 // Like Survey's PDF open path, overlap viewer/worker setup with the download.
@@ -28,13 +29,27 @@ export function DeferredWalkthroughViewer(props: Props) {
     const root = rootRef.current;
     if (!root || handoffReady) return;
     const check = () => {
-      if (root.querySelector('[data-viewer-ready="true"]')) setHandoffReady(true);
+      if (root.querySelector('[data-viewer-chrome-ready="true"]')) setHandoffReady(true);
     };
     check();
     const observer = new MutationObserver(check);
-    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-viewer-ready"] });
+    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-viewer-chrome-ready"] });
     return () => observer.disconnect();
   }, [handoffReady]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !handoffReady) return;
+    // The notes rail mounts with the canvas. Keep early choices until those
+    // consumers have mounted, even though the chrome is already visible.
+    const clearWhenReady = () => {
+      if (root.querySelector('[data-viewer-ready="true"]')) clearOpeningChrome(props.initialData.id);
+    };
+    clearWhenReady();
+    const observer = new MutationObserver(clearWhenReady);
+    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-viewer-ready"] });
+    return () => observer.disconnect();
+  }, [handoffReady, props.initialData.id]);
 
   // Older cached payloads can still own a Blob preview. It is no longer shown
   // as a usable page while the interactive layers are being prepared.
@@ -58,7 +73,7 @@ export function DeferredWalkthroughViewer(props: Props) {
       </div>
       {!handoffReady ? (
         <div data-viewer-loading-shell className="absolute inset-0 z-10 bg-[var(--bg-canvas)]">
-          <WalkthroughLoading name={props.initialData.name} />
+          <WalkthroughLoading readonly={props.mode === "readonly"} walkthroughId={props.initialData.id} name={props.initialData.name} />
         </div>
       ) : null}
     </div>

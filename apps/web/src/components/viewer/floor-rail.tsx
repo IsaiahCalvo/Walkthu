@@ -12,6 +12,9 @@ import {shouldIgnoreViewerHotkeyTarget} from "./viewer-hotkeys";
 import {openKeyboardShortcuts} from "./shortcut-help";
 import {HistoryPanel} from "./floor-rail-history-panel";
 import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
+import { AccountMenu } from "@/components/tab-shell/account-menu";
+import {FloorRailButtons,FLOOR_RAIL_TABS,type FloorRailTab} from "./floor-rail-buttons";
+import {readOpeningChrome} from "./opening-chrome-state";
 import { SurveyIcon } from "./survey/SurveyIcon";
 import { RailPanelHeader, useRailPanelMotion } from "./rail-panel-chrome";
 import { useTooltip } from "./survey/tabs/Tooltip";
@@ -40,19 +43,12 @@ type Props = {
   syncStatus?: ReactNode;
 };
 
-type RailTabId = "sheets" | "search" | "bookmarks" | "history";
+type RailTabId = FloorRailTab;
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
-const RAIL_ACCENT = "var(--accent)";
-const RAIL_TEXT_MUTED = "var(--text-secondary)";
 
-const tabs: Array<{ id: RailTabId; label: string; icon: string }> = [
-  { id: "sheets", label: "Pages", icon: "pages" },
-  { id: "search", label: "Search Text", icon: "search" },
-  { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
-  { id: "history", label: "History", icon: "history" },
-];
+const tabs = FLOOR_RAIL_TABS;
 
 export function FloorRail({
   walkthroughId,
@@ -79,13 +75,13 @@ export function FloorRail({
     [floors, nodes, pdfPageCounts, sheetEntries],
   );
   const viewer=useViewerActiveState();
-  const [isCollapsed, setIsCollapsed] = useState(true);
-  const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
+  const [isCollapsed, setIsCollapsed] = useState(() => !readOpeningChrome(walkthroughId).left);
+  const [activeTab, setActiveTab] = useState<RailTabId>(() => readOpeningChrome(walkthroughId).left ?? "sheets");
   const tip = useTooltip();
   const railRef = useRef<HTMLElement>(null);
   const [bookmarksHeadHost, setBookmarksHeadHost] = useState<HTMLDivElement | null>(null);
   const { leaving, layoutOpen } = useRailPanelMotion(!isCollapsed);
-  const [hasOpened, setHasOpened] = useState(false);
+  const [hasOpened, setHasOpened] = useState(() => Boolean(readOpeningChrome(walkthroughId).left));
   const title = activeTab === "search" ? "Search text" : tabs.find(tab => tab.id === activeTab)!.label;
   const { caches, thumbnails, handleThumbnailVisible } = useFloorRailThumbnails({
     floors,
@@ -159,38 +155,13 @@ export function FloorRail({
           </div>
         </div>
       ) : null}
-      <div className="pointer-events-auto absolute inset-y-0 left-0 z-[1] flex w-12 flex-col bg-[var(--bg-chrome)]">
-        <div className="relative flex flex-col gap-1 p-2">
-          {tabs.filter(tab=>tab.id!=="history").map((tab) => {
-            const isActive = !isCollapsed && activeTab === tab.id;
-            return (
-            <div
-              key={tab.id}
-              className="relative"
-            >
-              <button
-                type="button"
-                {...tip(tab.label, "right")}
-                aria-controls={isActive ? `floor-rail-panel-${walkthroughId}` : undefined}
-                onClick={() => {
-                  setHasOpened(true);
-                  setIsCollapsed(!isCollapsed && isActive);
-                  setActiveTab(tab.id);
-                }}
-                className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
-                aria-label={tab.label}
-                aria-expanded={!isCollapsed && isActive}
-              >
-                <SurveyIcon name={tab.icon} size={18} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
-              </button>
-
-            </div>
-            );
-          })}
-        </div>
+      <div className="pointer-events-auto absolute inset-y-0 left-0 z-[1] flex w-[47px] flex-col bg-[var(--bg-chrome)]">
+        <FloorRailButtons selected={isCollapsed ? null : activeTab} panelId={`floor-rail-panel-${walkthroughId}`} onSelect={tab => {
+          setHasOpened(true); setIsCollapsed(!isCollapsed && activeTab === tab); setActiveTab(tab);
+        }} />
         {footerAction || syncStatus ? (
           <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1">
-            <button type="button" aria-label="Keyboard shortcuts" onClick={openKeyboardShortcuts} className="chrome-icon-btn flex h-10 w-full items-center justify-center text-[var(--text-muted)]" {...tip("Keyboard shortcuts","right")}><SurveyIcon name="keyboard" size={18}/></button><div className="flex justify-center">{syncStatus}</div><button type="button" aria-label="History" aria-expanded={!isCollapsed&&activeTab==="history"} onClick={()=>{setHasOpened(true);setActiveTab("history");setIsCollapsed(!isCollapsed&&activeTab==="history");}} className="mx-auto flex h-6 w-6 items-center justify-center text-[var(--text-muted)]" {...tip("History","right")}><SurveyIcon name="history" size={14}/></button>{footerAction}
+            <button type="button" aria-label="Keyboard shortcuts" onClick={openKeyboardShortcuts} className="chrome-icon-btn flex h-10 w-full items-center justify-center text-[var(--text-muted)]" {...tip("Keyboard shortcuts","right")}><SurveyIcon name="keyboard" size={18}/></button><div className="flex justify-center">{syncStatus}</div><button type="button" aria-label="History" aria-expanded={!isCollapsed&&activeTab==="history"} onClick={()=>{setHasOpened(true);setActiveTab("history");setIsCollapsed(!isCollapsed&&activeTab==="history");}} className="mx-auto flex h-6 w-6 items-center justify-center text-[var(--text-muted)]" {...tip("History","right")}><SurveyIcon name="history" size={14}/></button>{footerAction}<div className="flex justify-center"><AccountMenu /></div>
           </div>
         ) : null}
       </div>

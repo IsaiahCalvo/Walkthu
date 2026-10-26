@@ -1,3 +1,4 @@
+import { INLINE_ICON_ASSETS } from "./survey/inline-icon-assets";
 // @vitest-environment jsdom
 
 import {
@@ -62,9 +63,9 @@ describe("ViewerToolbar Survey layout", () => {
   it("keeps the Select group cursor fixed while its right-hand modes change", () => {
     render(<ToolbarHarness/>);
     const select=screen.getByRole("button",{name:"Select tool"});
-    expect(select.querySelector<HTMLElement>("span")?.style.mask).toContain("select-group-rounded.svg");
+    expect(select.querySelector<HTMLElement>("span")?.style.mask).toContain(INLINE_ICON_ASSETS["select-group-rounded.svg"]);
     fireEvent.click(select);fireEvent.click(screen.getByRole("button",{name:"Text Select"}));
-    expect(select.querySelector<HTMLElement>("span")?.style.mask).toContain("select-group-rounded.svg");
+    expect(select.querySelector<HTMLElement>("span")?.style.mask).toContain(INLINE_ICON_ASSETS["select-group-rounded.svg"]);
   });
 
   it("puts Select modes in the shared right-hand tool slot after every group icon", () => {
@@ -168,9 +169,9 @@ describe("ViewerToolbar Survey layout", () => {
       .getByRole("button", { name: "Pan tool" })
       .querySelector<HTMLElement>("span[aria-hidden='true']");
     expect(selectIcon?.style.mask).toContain(
-      "/survey-icons/select-group-rounded.svg",
+      INLINE_ICON_ASSETS["select-group-rounded.svg"],
     );
-    expect(panIcon?.style.mask).toContain("/survey-icons/pan-hand-closed.svg");
+    expect(panIcon?.style.mask).toContain(INLINE_ICON_ASSETS["pan-hand-closed.svg"]);
 
     expect(
       screen
@@ -183,7 +184,7 @@ describe("ViewerToolbar Survey layout", () => {
         .getByRole("button", { name: "Shape tools" })
         .querySelector("span[aria-hidden='true']")
         ?.getAttribute("style"),
-    ).toContain("/survey-icons/shapes.svg");
+    ).toContain(INLINE_ICON_ASSETS["shapes.svg"]);
     expect(
       screen
         .getByRole("button", { name: "Text tools" })
@@ -255,7 +256,7 @@ describe("ViewerToolbar Survey layout", () => {
     fireEvent.click(screen.getByRole("button", { name: "Text tools" }));
     const textRow = screen.getByTestId("viewer-tool-subrow");
     expect(within(textRow).getByRole("button", {name: "Font"})).toBeTruthy();
-    expect(within(toolbar).getByRole("button", { name: "Text tool" }).querySelector("span[aria-hidden='true']")?.getAttribute("style")).toContain("/survey-icons/text-box-selection.svg");
+    expect(within(toolbar).getByRole("button", { name: "Text tool" }).querySelector("span[aria-hidden='true']")?.getAttribute("style")).toContain(INLINE_ICON_ASSETS["text-box-selection.svg"]);
     expect(
       within(toolbar).getByRole("button", { name: "Text tool" }),
     ).toBeTruthy();

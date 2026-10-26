@@ -41,8 +41,9 @@ import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
 import {useViewerCommandShortcuts} from "./use-viewer-command-shortcuts";
 import {ShortcutHelp} from "./shortcut-help";
+import {readOpeningChrome} from "./opening-chrome-state";
+import {ViewerCanvasLoading} from "./viewer-canvas-loading";
 import {ViewerPdfControls} from "./pdf-tools-button";
-import { ViewerRailActions } from "./viewer-rail-actions";
 import { ZoomControls } from "./zoom-controls";
 import { WalkthroughViewerCanvasLayer } from "./walkthrough-viewer-canvas-layer";
 import { WalkthroughViewerEmptyState } from "./walkthrough-viewer-empty-state";
@@ -124,7 +125,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
   const initialViewerSession = useInitialViewerSession(initialData.id);
   const name = initialData.name;
   const { activeTool, setActiveTool } = useViewerToolState({
-    initialTool: initialViewerSession?.activeTool ?? "select",
+    initialTool: readOpeningChrome(initialData.id).tool ?? initialViewerSession?.activeTool ?? "select",
     readonly: mode === "readonly",
     isActive,
   });
@@ -405,6 +406,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
           data-walkthrough-id={initialData.id}
           data-viewer-active={isActive?"true":"false"}
           data-viewer-ready={openingReady ? "true" : "false"}
+          data-viewer-chrome-ready="true"
           data-mode={mode}
           className="viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
           style={viewerEditorialStyle}
@@ -466,16 +468,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
               onJump={handleJump}
               onJumpToSearchResult={handleJumpToSearchResult}
               syncStatus={<DrawingSyncStatus walkthroughId={initialData.id} ownsActiveViewer={isActive} readonly={mode === "readonly"}/>}
-              footerAction={
-                mode === "edit" ? (
-                  <ViewerRailActions
-                    walkthroughId={initialData.id}
-                    title={name}
-                    floors={initialData.floors}
-                    activeFloorId={activeSheetEntry?.floorId ?? null}
-                  />
-                ) : null
-              }
+
             />
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
@@ -502,6 +495,8 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
                       walkthroughId={initialData.id}
                     />
                   ) : (
+                    <>
+                    <div data-viewer-page-content inert={!openingReady} style={{opacity:openingReady?1:0}} className="absolute inset-0">
                     <WalkthroughViewerCanvasLayer
                       initialData={initialData}
                       isActive={isActive}
@@ -546,6 +541,9 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
                       onRendererReady={handleRendererReady}
                       onDeleteRecording={handleDeleteRecording}
                     />
+                    </div>
+                    {!openingReady ? <ViewerCanvasLoading name={name} /> : null}
+                    </>
                   )}
                 </div>
 
@@ -554,12 +552,12 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
                     scrollerRef={scrollerRef}
                     viewportRef={viewportRef}
                     contentRef={zoomLayerRef}
-                    disabled={!isActive || isEmpty}
+                    disabled={!isActive || isEmpty || !openingReady}
                     onScrollbarGrab={() => { stopPanGlide(); stopZoomGlide(); }}
                   />
                 </div>
 
-                {mode === "edit" && isActive ? (
+                {mode === "edit" && isActive && openingReady ? (
                   <FavoriteToolsDock
                     activeTool={activeTool}
                     onToolChange={setActiveTool}

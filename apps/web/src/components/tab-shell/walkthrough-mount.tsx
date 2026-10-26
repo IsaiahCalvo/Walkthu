@@ -132,5 +132,5 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
       />
     );
   }
-  return <WalkthroughLoading />;
+  return <WalkthroughLoading walkthroughId={walkthroughId} />;
 }

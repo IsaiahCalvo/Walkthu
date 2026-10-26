@@ -5,7 +5,7 @@ import {createContext,useCallback,useRef,useState,type ReactNode} from "react";
 import {createPortal} from "react-dom";
 import useLoadoutTransition,{useRowCrossfade,useLeavingRow} from "./hooks/useLoadoutTransition";
 import useResponsiveToolbar from "./hooks/useResponsiveToolbar";
-import "./toolbar-chrome.css";
+import {SurveyToolbarMainRow} from "./toolbar-main-row";
 import {ToolbarSettingsContext} from "./toolbar-settings";
 
 export const TextMarkupActionRowContext=createContext<HTMLElement|null>(null);
@@ -36,16 +36,7 @@ export function SurveyToolbarChrome({left,groups,loadout,extras,history,actions,
     <div ref={setFormatGhost} data-format-ghost-layer="true" aria-hidden="true" className="survey-toolbar-ghost"/>
   </div><div ref={setActionRow} data-text-selection-row="true" data-text-markup-host="" className="text-markup-host survey-controls"/></TextMarkupActionRowContext.Provider>;
   return <div data-testid="viewer-toolbar" data-readonly={readonly?"true":"false"} className="survey-toolbar-chrome relative z-50 shrink-0">
-    <div ref={hostRef} className="survey-toolbar-main h-9 border-b">
-      <div data-undo-redo-controls="true" className="survey-toolbar-history">{history}</div>
-      <div data-tool-toolbar="true" className="survey-tool-groups" style={{left:plan.shift?-plan.shift:undefined}}>
-        <div data-toolbar-left-block="true" className="survey-toolbar-left">{left}<div className="chrome-divider"/></div>
-        {groups}
-        <div ref={setSlot} data-toolbar-subtools="true" className="survey-toolbar-loadout">{loadout?<><div className="chrome-divider"/>{loadout}</>:null}</div>
-        <div ref={setGhost} data-loadout-ghost-layer="true" aria-hidden="true" className="survey-toolbar-ghost"/>
-      </div>
-      <div data-toolbar-export="true" className="survey-toolbar-actions">{extras}{actions}</div>
-    </div>
+    <SurveyToolbarMainRow hostRef={hostRef} slotRef={setSlot} ghostRef={setGhost} shift={plan.shift} left={left} groups={groups} loadout={loadout} history={history} actions={actions} extras={extras} />
     {portalTarget===undefined?row:portalTarget?createPortal(row,portalTarget):null}
   </div>;
 }

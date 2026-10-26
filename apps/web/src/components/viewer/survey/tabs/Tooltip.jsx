@@ -64,6 +64,7 @@ export const TOOLTIP_SURFACE = {
   padding: '4px 8px',
   borderRadius: '6px',
   fontSize: '11.5px',
+  lineHeight: 'normal',
   letterSpacing: 0,
   fontFamily: FONT_FAMILY,
   // One line for a name; a sentence-long hint wraps at 320px instead of

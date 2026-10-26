@@ -1,4 +1,5 @@
 import type { HomeSection } from "./home-types";
+import { AccountMenu } from "@/components/tab-shell/account-menu";
 
 export function EditorialSidebar({
   section,
@@ -69,6 +70,7 @@ export function EditorialSidebar({
         className="mt-auto border-t pt-3"
         style={{ borderColor: "var(--rule)" }}
       >
+        <AccountMenu />
         <button
           type="button"
           onClick={() => onChange("settings")}
