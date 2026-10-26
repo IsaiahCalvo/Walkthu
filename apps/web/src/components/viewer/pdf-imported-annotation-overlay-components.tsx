@@ -95,7 +95,12 @@ function importedAnnotationPointsDataAttribute(
   coordinateWidth: number,
   coordinateHeight: number,
 ): string | undefined {
-  const geometryPaths = annotation.geometryPaths ?? annotation.inkPaths;
+  let geometryPaths = annotation.geometryPaths ?? annotation.inkPaths;
+  const fill = annotation.style?.fillColor ?? annotation.metadata.fillColor ?? "none";
+  if (!geometryPaths?.length && ["square", "circle"].includes(annotation.subtype.toLowerCase()) &&
+      (fill === "none" || fill === "transparent" || annotation.style?.fillOpacity === 0)) {
+    geometryPaths = [importedMarkPaintStroke(annotation)!.points.map(point => ({ x:point.xPct*coordinateWidth, y:point.yPct*coordinateHeight }))];
+  }
   if (!geometryPaths || geometryPaths.length === 0) return undefined;
   if (coordinateWidth <= 0 || coordinateHeight <= 0) return undefined;
   return geometryPaths
@@ -179,8 +184,11 @@ export function PdfImportedAnnotationItem({
     coordinateHeight,
   );
   const geometryPaths = annotation.geometryPaths ?? annotation.inkPaths;
+  const boxShape = annotation.subtype.toLowerCase() === "square" ? "rect" : annotation.subtype.toLowerCase() === "circle" ? "ellipse" : null;
+  const fillColor = annotation.style?.fillColor ?? annotation.metadata.fillColor ?? "none";
+  const filled = fillColor !== "none" && fillColor !== "transparent" && (annotation.style?.fillOpacity ?? 1) > 0;
   const hasGeometryHitTarget =
-    !!geometryPaths?.length && coordinateWidth > 0 && coordinateHeight > 0;
+    (!!geometryPaths?.length || boxShape !== null) && coordinateWidth > 0 && coordinateHeight > 0;
   const hitStrokeWidth = Math.max(inkStrokeWidth, 8);
 
   function selectFromInteraction(
@@ -294,7 +302,7 @@ export function PdfImportedAnnotationItem({
         >
           <title>{annotation.label}</title>
           {!appearance&&!painted
-            ? geometryPaths.map((path, index) => (
+            ? (geometryPaths ?? []).map((path, index) => (
                 <polyline
                   key={`visual-${index}`}
                   data-pdf-imported-annotation-visual
@@ -310,7 +318,8 @@ export function PdfImportedAnnotationItem({
                 />
               ))
             : null}
-          {geometryPaths.map((path, index) => (
+          {boxShape === "rect" ? <rect data-pdf-imported-annotation-hit-target x={0} y={0} width={coordinateWidth} height={coordinateHeight} fill={filled ? "transparent" : "none"} stroke="transparent" strokeWidth={hitStrokeWidth} vectorEffect="non-scaling-stroke" pointerEvents={interactive ? filled ? "all" : "stroke" : "none"} /> : boxShape === "ellipse" ? <ellipse data-pdf-imported-annotation-hit-target cx={coordinateWidth/2} cy={coordinateHeight/2} rx={coordinateWidth/2} ry={coordinateHeight/2} fill={filled ? "transparent" : "none"} stroke="transparent" strokeWidth={hitStrokeWidth} vectorEffect="non-scaling-stroke" pointerEvents={interactive ? filled ? "all" : "stroke" : "none"} /> : null}
+          {(geometryPaths ?? []).map((path, index) => (
             <polyline
               key={index}
               data-pdf-imported-annotation-hit-target

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -10,12 +11,13 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DeferredWalkthroughViewer } from "./deferred-walkthrough-viewer";
+const rasterState = vi.hoisted(() => ({ painted: true }));
 
 vi.mock("next/dynamic", () => ({
   default: () =>
     function MockViewer({ isActive }: { isActive?: boolean }) {
       return isActive ? (
-        <div data-page-index="0">
+        <div data-page-index="0" data-pdf-page-painted={String(rasterState.painted)}>
           <canvas width={100} height={100} />
         </div>
       ) : (
@@ -32,9 +34,21 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   sessionStorage.clear();
+  rasterState.painted = true;
 });
 
 describe("DeferredWalkthroughViewer preview handoff", () => {
+  it("does not mistake an allocated canvas for a painted PDF page", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(DOMRect.fromRect({ width: 100, height: 100 }));
+    rasterState.painted = false;
+    const props = deferredProps(true);
+    const view = render(<DeferredWalkthroughViewer {...props} />);
+    await act(async () => { await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
+    expect(screen.queryByTestId("pdf-first-page-preview")).not.toBeNull();
+    rasterState.painted = true;
+    view.rerender(<DeferredWalkthroughViewer {...props} />);
+    await waitFor(() => expect(screen.queryByTestId("pdf-first-page-preview")).toBeNull());
+  });
   it("keeps the bootstrap preview until viewer pixels are ready", async () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
       DOMRect.fromRect({ width: 100, height: 100 }),

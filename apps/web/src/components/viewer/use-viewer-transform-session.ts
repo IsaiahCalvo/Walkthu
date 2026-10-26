@@ -91,7 +91,7 @@ export function useViewerTransformSession({
   const elasticReturnRef = useRef(false);
   const zoomGlideRef = useRef<ReturnType<typeof createZoomGlide> | null>(null);
   const transformSyncTimerRef = useRef<number | null>(null);
-  const userMovedRef = useRef(Boolean(initialViewerSession?.transform));
+  const userMovedRef = useRef(Boolean(initialViewerSession?.transform && initialViewerSession.zoomMode !== "fit-page"));
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const zoomLayerRef = useRef<HTMLDivElement | null>(null);
   const layerNaturalRef = useRef<ViewerSize>({ w: 0, h: 0 });

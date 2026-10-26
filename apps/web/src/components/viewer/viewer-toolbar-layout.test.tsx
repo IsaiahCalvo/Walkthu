@@ -13,6 +13,7 @@ import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { useState } from "react";
 import { TooltipProvider, resetTooltipTiming } from "./survey/tabs/Tooltip";
 import { ViewerToolIcon, ViewerToolbar, type ToolId } from "./viewer-toolbar";
+import { makeGhost } from "./survey/utils/loadoutTransition";
 
 function ToolbarHarness() {
   const [activeTool, setActiveTool] = useState<ToolId>("pan");
@@ -43,6 +44,15 @@ function PortaledToolbarHarness() {
 afterEach(() => { cleanup(); resetTooltipTiming(); vi.useRealTimers(); });
 
 describe("ViewerToolbar Survey layout", () => {
+  it("keeps the outgoing formatting row positioned after animation copies lose data hooks", () => {
+    render(<PortaledToolbarHarness />);
+    const holder = document.querySelector<HTMLElement>("[data-chrome-settings-holder]")!;
+    const copy = makeGhost(holder.cloneNode(true)) as HTMLElement;
+    expect(copy.hasAttribute("data-chrome-settings-holder")).toBe(false);
+    expect(copy.style.position).toBe("absolute");
+    expect(copy.style.top).toBe("50%");
+    expect(copy.style.display).toBe("flex");
+  });
   it("orders the shape slots like Survey so their glyphs morph into Draw and Text",()=>{
     render(<ToolbarHarness/>);fireEvent.click(screen.getByRole("button",{name:"Shape tools"}));
     const slot=document.querySelector("[data-toolbar-subtools]")!;

@@ -61,6 +61,13 @@ export function useViewerInitialCentering({
 
     let previousTop = viewport.getBoundingClientRect().top;
     let measured = false;
+    const applyAutomaticTransform = (next: ViewerTransform) => {
+      const wasMoved = userMovedRef.current;
+      applyLiveTransform(next);
+      userMovedRef.current = wasMoved;
+      transformRef.current = next;
+      setTransform(next);
+    };
     const recenter = () => {
       if(!isActive||cameraHeldRef?.current)return;
       const { layerW, layerH, viewportW, viewportH } = measure();
@@ -77,8 +84,7 @@ export function useViewerInitialCentering({
           ...transformRef.current,
           ty: transformRef.current.ty - topDelta,
         };
-        applyLiveTransform(next);
-        setTransform(next);
+        applyAutomaticTransform(next);
         return;
       }
       measured = true;
@@ -98,8 +104,8 @@ export function useViewerInitialCentering({
             layerW,
             layerH,
           );
-      transformRef.current = next;
-      setTransform(next);
+      // ResizeObserver runs before paint; do not wait for React to commit the fit.
+      applyAutomaticTransform(next);
     };
 
     recenter();

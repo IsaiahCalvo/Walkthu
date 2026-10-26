@@ -10,6 +10,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WalkthroughMount } from "./walkthrough-mount";
+vi.mock("./deferred-walkthrough-viewer", () => ({ warmWalkthroughViewer: () => {} }));
 
 afterEach(() => {
   cleanup();

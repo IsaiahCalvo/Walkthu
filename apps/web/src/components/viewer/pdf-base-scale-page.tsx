@@ -400,6 +400,7 @@ function BaseScalePage({
       frameTransform={pageColumnAlignment.transform}
       id={`pdf-page-${pageIndex}`}
       data-page-index={pageIndex}
+      data-pdf-page-painted={hasBaseCanvasRendered ? "true" : "false"}
       data-user-scale={roundMetric(userScale)}
       data-base-scale={roundMetric(baseScale)}
       data-settled-raster-scale={roundMetric(settledRasterScale)}

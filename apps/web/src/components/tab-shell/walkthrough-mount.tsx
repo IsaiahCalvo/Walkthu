@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { preload } from "react-dom";
+import { warmWalkthroughViewer } from "./deferred-walkthrough-viewer";
 import { readViewerSession } from "@/components/viewer/viewer-session";
 import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
@@ -78,7 +80,17 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
 
   useEffect(() => {
     previewHandedOffRef.current = false;
+    warmWalkthroughViewer();
   }, [walkthroughId]);
+
+  useEffect(() => {
+    const floorId = restoredPageKey?.split(":", 1)[0];
+    const floor = floorId ? readyDetails?.floors.find(floor => floor.id === floorId) : readyDetails?.floors[0];
+    const asset = floor?.floor_assets.find(asset => asset.id === floor.active_asset_id);
+    if (asset?.format === "pdf" && asset.signedUrl) {
+      preload(asset.signedUrl, { as: "fetch", crossOrigin: "anonymous", type: "application/pdf" });
+    }
+  }, [readyDetails, restoredPageKey]);
 
   useEffect(() => {
     const controller = new AbortController();

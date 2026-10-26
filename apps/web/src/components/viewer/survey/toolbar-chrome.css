@@ -7,6 +7,7 @@
 .survey-toolbar-history { position:absolute;left:10px;display:flex;align-items:center; }
 .survey-toolbar-actions { position:absolute;right:10px;display:flex;align-items:center;gap:6px; }
 .survey-toolbar-ghost { position:absolute;inset:0;pointer-events:none; }
+.survey-tool-groups [data-tool-switch][aria-pressed="true"] { background:transparent;box-shadow:none; }
 .survey-toolbar-chrome .chrome-divider { width:1px;height:16px;flex-shrink:0;background:var(--border-1);margin:0 2px; }
 .survey-format-row { --chrome-control-w:28px;--chrome-control-h:28px;position:relative;height:36px;background:var(--bg-chrome);border-color:var(--border-1);scrollbar-width:none;line-height:normal; }
 .survey-format-row[hidden] { display:none; }

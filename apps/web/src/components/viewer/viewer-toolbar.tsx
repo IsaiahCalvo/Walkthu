@@ -221,7 +221,7 @@ function ToolbarToolButton({
         data-active={isActive}
         aria-pressed={isActive}
         aria-label={tool.ariaLabel}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--accent)]"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:text-[var(--accent)]"
       >
         {tool.id==="select"?<SurveyIcon name="selectGroup" size={16}/>:<ViewerToolIcon icon={tool.icon} size={16} />}
       </button>
@@ -350,7 +350,7 @@ export function ViewerToolbar({
                     aria-label="Draw tools"
                     aria-pressed={isToolGroupPressed({activeTool,activeCategoryDropdown:null,group:"draw",toolIds:DRAW_TOOLS.map(tool=>tool.id)})}
                     onClick={() => handleClick(drawTool.id)}
-                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:text-[var(--accent)]"
                   >
                     <SurveyIcon name="drawGroup" size={16} />
                   </button>
@@ -362,7 +362,7 @@ export function ViewerToolbar({
                     aria-label="Shape tools"
                     aria-pressed={isToolGroupPressed({activeTool:isMeasureTool(activeTool)?"shape-line":activeTool,activeCategoryDropdown:null,group:"shape",toolIds:SHAPE_TOOLS.map(tool=>tool.id)})}
                     onClick={() => handleClick(shapeTool.id)}
-                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:text-[var(--accent)]"
                   >
                     <SurveyIcon name="shapes" size={16} />
                   </button>
@@ -374,7 +374,7 @@ export function ViewerToolbar({
                     aria-label="Text tools"
                     aria-pressed={isToolGroupPressed({activeTool,activeCategoryDropdown:null,group:"review",toolIds:TEXT_TOOLS.map(tool=>tool.id)})}
                     onClick={() => handleClick(textTool.id)}
-                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:text-[var(--accent)]"
                   >
                     <SurveyIcon name="scanText" size={16} />
                   </button>

@@ -5,6 +5,7 @@ import { useEffect, type Dispatch,type SetStateAction,type MutableRefObject } fr
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readViewerSession } from "./viewer-session";
 import type { ViewerTransform } from "./viewer-transform";
+import type { ViewerSessionSnapshot } from "./viewer-session";
 import {
   usePersistViewerSession,
   useViewerTransformSession,
@@ -21,6 +22,12 @@ type TransformHarnessApi = {
 };
 
 describe("useViewerTransformSession", () => {
+  it.each(["fit-page","custom"] as const)("refits a saved fit-page view while preserving a custom camera: %s",zoomMode=>{
+    const api:{current:TransformHarnessApi|null}={current:null};
+    render(<TransformHarness initialViewerSession={{activeTool:"pan",zoomMode,activePageKey:"floor:0",transform:{tx:123,ty:456,scale:.5},updatedAt:0}} onSession={value=>{api.current=value;}}/>);
+    expect(api.current!.userMovedRef.current).toBe(zoomMode==="custom");
+    expect(api.current!.transform).toEqual({tx:123,ty:456,scale:.5});
+  });
   beforeEach(() => {
     window.sessionStorage.clear();
     vi.useFakeTimers();
@@ -121,8 +128,10 @@ describe("useViewerTransformSession", () => {
 
 function TransformHarness({
   onSession,
+  initialViewerSession=null,
 }: {
   onSession: (session: TransformHarnessApi) => void;
+  initialViewerSession?: ViewerSessionSnapshot | null;
 }) {
   const {
     applyLiveTransform,
@@ -134,7 +143,7 @@ function TransformHarness({
     zoomDisplayStore,
     transformStore,
   } = useViewerTransformSession({
-    initialViewerSession: null,
+    initialViewerSession,
   });
 
   useEffect(() => {

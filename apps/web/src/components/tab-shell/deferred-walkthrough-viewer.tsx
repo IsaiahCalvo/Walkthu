@@ -21,6 +21,12 @@ const LazyWalkthroughViewer = dynamic<Props>(
   { loading: () => <WalkthroughLoading /> },
 );
 
+// Like Survey's PDF open path, overlap viewer/worker setup with the download.
+export function warmWalkthroughViewer() {
+  void import("@/components/viewer/walkthrough-viewer").catch(() => {});
+  void import("@/components/viewer/pdf-renderer").catch(() => {});
+}
+
 export function DeferredWalkthroughViewer(props: Props) {
   const previewUrl = firstActivePreviewUrl(props.initialData);
   const [handoffReady, setHandoffReady] = useState(previewUrl === null);
@@ -39,7 +45,7 @@ export function DeferredWalkthroughViewer(props: Props) {
         "[data-viewer-content] [data-pdf-first-page-preview=true]",
       );
       const canvas = root?.querySelector<HTMLCanvasElement>(
-        '[data-viewer-content] [data-page-index="0"] canvas',
+        '[data-viewer-content] [data-page-index="0"][data-pdf-page-painted="true"] canvas',
       );
       if (
         (preview?.complete &&

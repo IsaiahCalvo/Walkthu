@@ -34,8 +34,13 @@ describe("real imported PDF mark geometry for Pan", () => {
     const box = { ...mark, subtype: "FreeText", geometryPaths: undefined, rotation: 90 };
     expect(importedAnnotationContainsPoint(box, { x: 150, y: 40 }, 1)).toBe(true);
     expect(importedAnnotationContainsPoint(box, { x: 105, y: 55 }, 1)).toBe(false);
-    const circle = { ...mark, subtype: "Circle", geometryPaths: undefined };
+    const circle = { ...mark, subtype: "Circle", geometryPaths: undefined, metadata:{fillColor:"#ffffff"} };
     expect(importedAnnotationContainsPoint(circle, { x: 100, y: 50 }, 1)).toBe(false);
     expect(importedAnnotationContainsPoint(circle, { x: 150, y: 75 }, 1)).toBe(true);
+  });
+  it.each(["Square","Circle"])("leaves the empty centre of an unfilled %s as page space",subtype=>{
+    const shape={...mark,subtype,geometryPaths:undefined};
+    expect(importedAnnotationContainsPoint(shape,{x:150,y:75},1)).toBe(false);
+    expect(importedAnnotationContainsPoint(shape,{x:150,y:50},1)).toBe(true);
   });
 });

@@ -269,7 +269,7 @@
       "source": "src/Icons.jsx",
       "target": "SurveyIcon.jsx",
       "sha256": "8683986a042f1fd13355c1265361cb08269c86d7713284be744be0c2115e651d",
-      "targetSha256": "904e2f875f0726491af2c7d674810d14bcc5684d117c0591b5db89a1c9e2f098",
+      "targetSha256": "1ea7c5fd7b7bf4b9e5f5cfb2b409f5b9ed05079849a393238b97d3abf8eab4c2",
       "adaptation": "Survey SVG renderers with Walkthru asset/palette adapter."
     },
     {
@@ -428,7 +428,7 @@
       "source": "src/AppShell.jsx",
       "target": "toolbar-chrome.tsx",
       "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
-      "targetSha256": "345c37a5f574dc3daf94aa98c1e59f126af93eeb730045c301e31cae0e03e687",
+      "targetSha256": "92711d9e109600198e50895754c59999a61937638bf24dc6cc3b71822eba48f4",
       "adaptation": "Extracted toolbar hosts/settings with Walkthru typed state, action and palette adapters; own pins retained; excluded Survey/Spaces/Layers."
     },
     {
@@ -925,7 +925,7 @@
       "source": "src/AppShell.jsx",
       "target": "toolbar-chrome.css",
       "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
-      "targetSha256": "5753d296fb2004e1f219eee71704e5f94b4cddb3ed7036feb219c9751fc29340",
+      "targetSha256": "e8421b392b9ced0e84684536640c710505da63f4e64978b9a2e8ce77c3aeeca1",
       "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained. Reviewed final integration also copies src/styles.css:68,601-618 chrome-control sizing into the separately mounted formatting row; anchor uses existing Source six-pixel gap."
     },
     {
@@ -974,7 +974,7 @@
       "source": "src/components/SelectionQuickBar.jsx",
       "target": "../selection/selection-quick-bar.tsx",
       "sha256": "734768603e8ae9613f16a8a5912495cf72d5584e4744e065183bd10ce8841907",
-      "targetSha256": "88d10041b2a1e422cb34f16c3cc792363d61cb15f852730ab167c1a1601cc25c",
+      "targetSha256": "0af6692af47638435f95648b57da3f3c14fd36118789ab61344a8afd422b241c",
       "adaptation": "Source placement, command groups, Line popup and paint controls; native/imported transaction host adapter, no Survey marker/entity/Counter branches."
     },
     {

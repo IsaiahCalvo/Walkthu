@@ -7,6 +7,23 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+it("applies the first measured fit to the live layer before the browser paints", () => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  const moved={current:false};
+  const transform = { current: { tx: 0, ty: 0, scale: 1 } }, apply = vi.fn((next: {tx:number;ty:number;scale:number})=>{transform.current=next;moved.current=true;}), setTransform = vi.fn();
+  function Harness() {
+    const viewport = useRef<HTMLDivElement>(null), layer = useRef<HTMLDivElement>(null);
+    useViewerInitialCentering({viewportRef:viewport,zoomLayerRef:layer,userMovedRef:moved,layerNaturalRef:useRef({w:0,h:0}),viewportSizeRef:useRef({w:0,h:0}),transformRef:transform,setTransform,applyLiveTransform:apply});
+    return <div ref={el=>{viewport.current=el;if(el){Object.defineProperties(el,{clientWidth:{value:1000},clientHeight:{value:700}});el.getBoundingClientRect=()=>DOMRect.fromRect({width:1000,height:700});}}}><div ref={el=>{layer.current=el;if(el)Object.defineProperties(el,{offsetWidth:{value:816},offsetHeight:{value:1056}});}}><div data-page-key="floor:0" ref={el=>{if(el)el.getBoundingClientRect=()=>DOMRect.fromRect({width:816,height:1056});}}/></div></div>;
+  }
+  render(<Harness/>);
+  expect(apply).toHaveBeenCalledTimes(1);
+  const next=apply.mock.calls[0]![0];
+  expect(next.tx+816*next.scale/2).toBeCloseTo(500);
+  expect(next.scale).toBeCloseTo(0.6371359223);
+  expect(setTransform).toHaveBeenCalledWith(next);
+  expect(moved.current).toBe(false);
+});
 it.each([{held:false,active:true},{held:true,active:true},{held:false,active:false}])("keeps the camera owner when a row opens: %j", async ({held,active}) => {
   vi.stubGlobal(
     "ResizeObserver",

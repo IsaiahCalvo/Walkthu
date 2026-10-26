@@ -5,6 +5,15 @@ vi.mock('./selected-mark-commands',()=>({runSelectedMarkCommand:vi.fn()}));
 import {SelectionQuickBar} from './selection-quick-bar';
 import type {SelectedMarkHost} from './selected-mark-host';
 afterEach(cleanup);
+it.each([{bottom:650,want:{x:240,y:252}},{bottom:500,want:{x:272,y:220}}])('opens More below when page room allows, otherwise beside: $bottom',({bottom,want})=>{
+ const root=document.createElement('div'),page=document.createElement('div');page.dataset.pageKey='floor:0';root.append(page);document.body.append(root);
+ const rect=(left:number,top:number,width:number,height:number)=>DOMRect.fromRect({x:left,y:top,width,height});
+ root.getBoundingClientRect=()=>rect(0,0,1000,700);page.getBoundingClientRect=()=>rect(0,0,1000,bottom);
+ const more=vi.fn();const hosts=[{key:'m',pageKey:'floor:0',walkthroughId:'w',kind:'imported',boxes:[{left:200,top:150,width:40,height:40}],pending:false,locked:false,gesture:false,more}] as unknown as SelectedMarkHost[];
+ const view=render(<SelectionQuickBar hosts={hosts} root={root}/>);
+ const button=screen.getByRole('button',{name:'More'});button.getBoundingClientRect=()=>rect(240,220,28,28);fireEvent.click(button);
+ expect(more).toHaveBeenCalledWith(want);view.unmount();root.remove();
+});
 it('shows a mixed border/fill swatch and no false current width for a Square plus pen',()=>{
  const common={walkthroughId:'w',boxes:[{left:20,top:20,width:40,height:40}],paint:vi.fn(),pending:false,locked:false,gesture:false};
  const hosts=[{...common,data:{native:[{kind:'pen',stroke:{color:'#ff0000',widthPx:2,opacity:1}}]}},{...common,data:{imported:{annotations:[{subtype:'Square',metadata:{color:'#0000ff',borderWidth:3},style:{fillColor:'#00ff00'}}]}}}] as unknown as SelectedMarkHost[];

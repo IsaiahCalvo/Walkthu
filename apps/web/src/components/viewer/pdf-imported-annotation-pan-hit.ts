@@ -1,6 +1,7 @@
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import { scaledImportedAnnotationBox } from "./pdf-imported-annotation-overlay-model";
 import { distanceToSegment, pointInPolygonRing } from "./stroke-layer/eraser-hit";
+import { importedMarkPaintStroke } from "./selection/imported-mark-paint";
 
 const textMarkupSubtypes = new Set(["highlight", "underline", "strikeout", "squiggly"]);
 
@@ -21,6 +22,15 @@ export function importedAnnotationContainsPoint(annotation: PdfImportedAnnotatio
   const local = { x: dx * cos - dy * sin + width / 2, y: dx * sin + dy * cos + height / 2 };
   const sourceWidth = annotation.sourceBox?.width && annotation.sourceBox.width > 0 ? annotation.sourceBox.width : annotation.width;
   const sourceHeight = annotation.sourceBox?.height && annotation.sourceBox.height > 0 ? annotation.sourceBox.height : annotation.height;
+  if (["square", "circle"].includes(annotation.subtype.toLowerCase())) {
+    const stroke = importedMarkPaintStroke(annotation);
+    if (!stroke) return false;
+    const outline = stroke.points.map(point=>({x:point.xPct*width,y:point.yPct*height}));
+    const fill=stroke.shape?.fillColor;
+    if (fill && fill!=="none" && fill!=="transparent" && (stroke.shape?.fillOpacity??1)>0 && pointInPolygonRing(local,outline)) return true;
+    const radius=Math.max(stroke.widthPx,1)/2;
+    return outline.some((end,index)=>distanceToSegment(local,outline[Math.max(0,index-1)]!,end)<=radius);
+  }
   const paths = annotation.geometryPaths ?? annotation.inkPaths;
   if (paths?.length && sourceWidth > 0 && sourceHeight > 0) {
     // Invert the same source-viewBox stretch as the visible imported SVG.

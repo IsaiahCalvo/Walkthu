@@ -189,6 +189,13 @@ trash: (size, color, style, className) => (
         <path d="M14 11V17" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
+more: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <circle cx="12" cy="5" r="1.5" fill={color} />
+        <circle cx="12" cy="12" r="1.5" fill={color} />
+        <circle cx="12" cy="19" r="1.5" fill={color} />
+      </svg>
+    ),
 moreHorizontal: (size, color, style, className) => (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
         <circle cx="5" cy="12" r="1.6" fill={color} />
