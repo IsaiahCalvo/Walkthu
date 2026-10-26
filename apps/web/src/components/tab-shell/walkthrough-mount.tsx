@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { preload } from "react-dom";
 import { warmWalkthroughViewer } from "./deferred-walkthrough-viewer";
 import { readViewerSession } from "@/components/viewer/viewer-session";
@@ -9,10 +9,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
-import {
-  selectedBootstrapPreview,
-  withBootstrapPreviewUrl,
-} from "./walkthrough-bootstrap-preview";
+
 
 declare global {
   interface Window {
@@ -26,15 +23,7 @@ type LoadState =
   | { status: "not-found"; walkthroughId: string }
   | { status: "error"; walkthroughId: string };
 
-type PreviewState =
-  | { status: "loading"; walkthroughId: string }
-  | { status: "ready"; walkthroughId: string; objectUrl: string }
-  | { status: "missing"; walkthroughId: string };
-
-const PREVIEW_FETCH_TIMEOUT_MS = 1_000;
-
 export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
-  const previewUrl = `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/first-page-preview`;
   const restoredPageKey = useMemo(
     () =>
       readViewerSession(walkthroughId, {
@@ -48,38 +37,13 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
     status: "loading",
     walkthroughId,
   });
-  const [previewState, setPreviewState] = useState<PreviewState>({
-    status: "loading",
-    walkthroughId,
-  });
-  const previewHandedOffRef = useRef(false);
   const currentLoadState =
     loadState.walkthroughId === walkthroughId
       ? loadState
       : ({ status: "loading", walkthroughId } satisfies LoadState);
   const readyDetails =
     currentLoadState.status === "ready" ? currentLoadState.details : null;
-  const restoredPreview = useMemo(
-    () =>
-      restoredPageKey && readyDetails
-        ? selectedBootstrapPreview(readyDetails, restoredPageKey)
-        : null,
-    [readyDetails, restoredPageKey],
-  );
-  const currentPreviewState =
-    previewState.walkthroughId === walkthroughId
-      ? previewState
-      : ({ status: "loading", walkthroughId } satisfies PreviewState);
-  const effectivePreviewState = useMemo(
-    () =>
-      restoredPageKey && readyDetails && !restoredPreview
-        ? ({ status: "missing", walkthroughId } satisfies PreviewState)
-        : currentPreviewState,
-    [currentPreviewState, readyDetails, restoredPageKey, restoredPreview, walkthroughId],
-  );
-
   useEffect(() => {
-    previewHandedOffRef.current = false;
     warmWalkthroughViewer();
   }, [walkthroughId]);
 
@@ -130,46 +94,15 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
   }, [attempt, walkthroughId]);
 
   useEffect(() => {
-    if (restoredPageKey) return;
-    return fetchPreviewBlob({
-      walkthroughId,
-      url: previewUrl,
-      setPreviewState,
-      handedOffRef: previewHandedOffRef,
-    });
-  }, [previewUrl, restoredPageKey, walkthroughId]);
-
-  useEffect(() => {
-    if (!restoredPageKey || !restoredPreview) return;
-    return fetchPreviewBlob({
-      walkthroughId,
-      url: restoredPreview.asset.preview!.url,
-      setPreviewState,
-      handedOffRef: previewHandedOffRef,
-    });
-  }, [restoredPageKey, restoredPreview, walkthroughId]);
-
-  useEffect(() => {
-    if (!readyDetails || effectivePreviewState.status === "loading") return;
-    const deliveredDetails =
-      effectivePreviewState.status === "ready"
-        ? withBootstrapPreviewUrl(
-            readyDetails,
-            restoredPageKey,
-            effectivePreviewState.objectUrl,
-          )
-        : readyDetails;
-    if (effectivePreviewState.status === "ready") {
-      previewHandedOffRef.current = true;
-    }
+    if (!readyDetails) return;
     let cancelled = false;
     const deliver = () => {
       if (cancelled) return;
       (window.__walkthroughPayloadRegistry ??= new Map()).set(
-        deliveredDetails.id,
-        deliveredDetails,
+        readyDetails.id,
+        readyDetails,
       );
-      dispatchWalkthroughEvent("walkthrough.payload", deliveredDetails);
+      dispatchWalkthroughEvent("walkthrough.payload", readyDetails);
     };
     deliver();
     const timer = window.setTimeout(deliver, 0);
@@ -177,7 +110,7 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [effectivePreviewState, readyDetails, restoredPageKey]);
+  }, [readyDetails]);
 
   if (currentLoadState.status === "not-found") {
     return (
@@ -199,64 +132,5 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
       />
     );
   }
-  return (
-    <WalkthroughLoading
-      previewUrl={
-        effectivePreviewState.status === "ready"
-          ? effectivePreviewState.objectUrl
-          : undefined
-      }
-    />
-  );
-}
-
-function fetchPreviewBlob({
-  walkthroughId,
-  url,
-  setPreviewState,
-  handedOffRef,
-}: {
-  walkthroughId: string;
-  url: string;
-  setPreviewState: (state: PreviewState) => void;
-  handedOffRef: { current: boolean };
-}) {
-  const controller = new AbortController();
-  let objectUrl: string | null = null;
-  let finished = false;
-  const timeoutId = window.setTimeout(() => {
-    if (finished) return;
-    finished = true;
-    controller.abort();
-    setPreviewState({ status: "missing", walkthroughId });
-  }, PREVIEW_FETCH_TIMEOUT_MS);
-  void fetch(url, { cache: "no-store", signal: controller.signal })
-    .then(async (response) => {
-      if (finished) return;
-      if (!response.ok) {
-        finished = true;
-        window.clearTimeout(timeoutId);
-        setPreviewState({ status: "missing", walkthroughId });
-        return;
-      }
-      const blob = await response.blob();
-      if (finished) return;
-      finished = true;
-      window.clearTimeout(timeoutId);
-      objectUrl = URL.createObjectURL(blob);
-      setPreviewState({ status: "ready", walkthroughId, objectUrl });
-    })
-    .catch((error: unknown) => {
-      if (controller.signal.aborted) return;
-      finished = true;
-      window.clearTimeout(timeoutId);
-      console.error("[walkthrough] preview:failed", error);
-      setPreviewState({ status: "missing", walkthroughId });
-    });
-  return () => {
-    finished = true;
-    window.clearTimeout(timeoutId);
-    controller.abort();
-    if (objectUrl && !handedOffRef.current) URL.revokeObjectURL(objectUrl);
-  };
+  return <WalkthroughLoading />;
 }

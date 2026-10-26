@@ -41,16 +41,10 @@ export function DeferredWalkthroughViewer(props: Props) {
     );
     const checkHandoff = () => {
       const root = rootRef.current;
-      const preview = root?.querySelector<HTMLImageElement>(
-        "[data-viewer-content] [data-pdf-first-page-preview=true]",
-      );
       const canvas = root?.querySelector<HTMLCanvasElement>(
         '[data-viewer-content] [data-page-index="0"][data-pdf-page-painted="true"] canvas',
       );
       if (
-        (preview?.complete &&
-          preview.naturalWidth > 0 &&
-          hasVisibleBox(preview)) ||
         (canvas &&
           canvas.width > 0 &&
           canvas.height > 0 &&
