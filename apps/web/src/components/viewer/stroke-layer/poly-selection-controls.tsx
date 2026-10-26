@@ -11,29 +11,31 @@ import {movePolyVertexPoints} from '../survey/utils/polyDraft';
 import {canRemovePolyVertex,removePolyVertex,insertPolyVertex,insertVertexOnNearestEdge,polyVertexMenuLayout,createPolyEdgePressGate,type PolyPoint} from '../survey/utils/polyVertices';
 import {clientPointInSvg} from '../selection/stroke-transform-interaction';
 import {editablePoly,strokeWithPolyPoints,polyCloudFrame} from './poly-edit-model';
+import {annotationSnapEndpoints,snapAnnotationVertex,type VertexSnapProps} from './annotation-snapping';
+import {deriveMidpointFromPointer} from '../survey/utils/lineDragMath';
 
 type Press=ReactPointerEvent<SVGElement>;
 type Menu={x:number;y:number;touch:boolean;vertexIndex?:number;edge?:{segmentIndex:number;t:number}};
-type Drag={pointerId:number;annotation:AnnotationRecord;stroke:AnnotationStroke;points:PolyPoint[];index:number;start:PolyPoint;next:AnnotationStroke|null;inserted:boolean};
+type Drag={pointerId:number;annotation:AnnotationRecord;stroke:AnnotationStroke;points:PolyPoint[];index:number;start:PolyPoint;next:AnnotationStroke|null;inserted:boolean;snapEndpoints:PolyPoint[]};
 
 // Vertex artwork, hit pads, edge insertion and menus follow Survey's
 // SVGAnnotationLayer. Geometry is stored in Walkthru's page coordinates.
-export function PolySelectionControls({annotation,stroke,width,height,inverseScale,enabled,onPreview,onCommit,onMoveShape,onCancelMove}:{
+export function PolySelectionControls({annotation,stroke,width,height,inverseScale,enabled,onPreview,onCommit,onMoveShape,onCancelMove,snapAnnotations=[],onSnap}:{
  annotation:AnnotationRecord;stroke:AnnotationStroke;width:number;height:number;inverseScale:number;enabled:boolean;
  onPreview:(stroke:AnnotationStroke|null)=>void;onCommit:(annotation:AnnotationRecord,stroke:AnnotationStroke)=>void;
  onMoveShape:(event:Press)=>void;onCancelMove:()=>void;
-}) {
+}&VertexSnapProps) {
  const inputKind=useInputModality();
  const [pressGate]=useState(createPolyEdgePressGate);
  const [focused,setFocused]=useState<number|null>(null),[menu,setMenu]=useState<Menu|null>(null),[dragging,setDragging]=useState(false);
  const drag=useRef<Drag|null>(null),held=useRef<{timer:ReturnType<typeof setTimeout>;start:PolyPoint}|null>(null);
  const root=useRef<SVGGElement>(null),menuRef=useRef<HTMLDivElement>(null);
- const callbacks=useRef({onPreview,onCommit,onCancelMove});
- useEffect(()=>{callbacks.current={onPreview,onCommit,onCancelMove};});
+ const callbacks=useRef({onPreview,onCommit,onCancelMove,onSnap});
+ useEffect(()=>{callbacks.current={onPreview,onCommit,onCancelMove,onSnap};});
  const obj=editablePoly(stroke,width,height);
  const clearHold=()=>{if(held.current)clearTimeout(held.current.timer);held.current=null;pressGate.end();};
- const cancel=()=>{clearHold();drag.current=null;setDragging(false);callbacks.current.onCancelMove();callbacks.current.onPreview(null);};
- useEffect(()=>()=>{if(held.current)clearTimeout(held.current.timer);callbacks.current.onPreview(null);},[]);
+ const cancel=()=>{clearHold();drag.current=null;setDragging(false);callbacks.current.onCancelMove();callbacks.current.onPreview(null);onSnap?.(null);};
+ useEffect(()=>()=>{if(held.current)clearTimeout(held.current.timer);callbacks.current.onPreview(null);callbacks.current.onSnap?.(null);},[]);
  const eraseVertex=(index:number)=>{
   if(!enabled||!obj)return;
   const next=removePolyVertex(obj,index),changed=next&&strokeWithPolyPoints(stroke,next.points,width,height);
@@ -69,7 +71,7 @@ export function PolySelectionControls({annotation,stroke,width,height,inverseSca
   const startPoint=point(event);if(!startPoint)return;
   const next=insert?insertPolyVertex(obj,index,.5):obj;if(!next)return;
   const vertex=insert?index+1:index;
-  drag.current={pointerId:event.pointerId,annotation,stroke,points:next.points,index:vertex,start:startPoint,next:insert?strokeWithPolyPoints(stroke,next.points,width,height):null,inserted:insert};
+  drag.current={pointerId:event.pointerId,annotation,stroke,points:next.points,index:vertex,start:startPoint,next:insert?strokeWithPolyPoints(stroke,next.points,width,height):null,inserted:insert,snapEndpoints:[...annotationSnapEndpoints(snapAnnotations.filter(mark=>mark.id!==annotation.id),width,height),...next.points.filter((_,i)=>i!==vertex)]};
   setFocused(vertex);setDragging(true);
   if(insert)onPreview(drag.current.next);
   try{root.current?.setPointerCapture(event.pointerId);}catch{}
@@ -81,14 +83,17 @@ export function PolySelectionControls({annotation,stroke,width,height,inverseSca
   event.preventDefault();event.stopPropagation();
   const p=point(event);if(!p)return;
   if(!session.inserted&&Math.hypot(p.x-session.start.x,p.y-session.start.y)<.5*inverseScale)return;
-  const points=movePolyVertexPoints(session.points,session.index,p),next=strokeWithPolyPoints(session.stroke,points,width,height);
+  const original=session.points[session.index]!,at=deriveMidpointFromPointer(session.start,p,original);
+  const neighbour=session.index>0?session.points[session.index-1]:session.points[obj.type==='polygon'?session.points.length-1:1];
+  const snapped=snapAnnotationVertex(neighbour??null,at,session.snapEndpoints,inverseScale,event);onSnap?.(snapped.endpoint);
+  const points=movePolyVertexPoints(session.points,session.index,snapped.point),next=strokeWithPolyPoints(session.stroke,points,width,height);
   if(next){session.next=next;onPreview(next);}
  };
  const end=(event:Press)=>{
   clearHold();const session=drag.current;if(!session||session.pointerId!==event.pointerId)return;
   move(event);event.preventDefault();event.stopPropagation();drag.current=null;setDragging(false);
   try{root.current?.releasePointerCapture(event.pointerId);}catch{}
-  if(session.next)onCommit(session.annotation,session.next);onPreview(null);
+  if(session.next)onCommit(session.annotation,session.next);onPreview(null);onSnap?.(null);
  };
  const edge=(event:ReactPointerEvent<SVGElement>|React.MouseEvent<SVGElement>)=>{
   const svg=event.currentTarget.ownerSVGElement,p=svg?clientPointInSvg(svg,event.clientX,event.clientY):null;

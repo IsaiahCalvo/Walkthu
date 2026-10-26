@@ -80,3 +80,11 @@ it('bends and re-aims a line with Survey handles, without a resize box',()=>{
  expect(commit.mock.calls[1]![1].points[1]).toEqual({xPct:.7,yPct:.3});
  expect(strokeWithLine(curved,{x:200,y:160},{x:200,y:160},null,1000,800)).toBeNull();
 });
+
+it('preserves the grab offset when a polygon handle is pressed off-centre',()=>{
+ setup();
+ fireEvent.pointerDown(screen.getByRole('button',{name:'Move vertex 1'}),{pointerId:10,button:0,clientX:209,clientY:167});
+ fireEvent.pointerUp(document.querySelector('[data-poly-selection]')!,{pointerId:10,button:0,clientX:259,clientY:207});
+ expect(save).toHaveBeenCalledTimes(1);
+ expect(save.mock.calls[0]![1].points[0]).toEqual({xPct:expect.closeTo(.25,6),yPct:expect.closeTo(.25,6)});
+});

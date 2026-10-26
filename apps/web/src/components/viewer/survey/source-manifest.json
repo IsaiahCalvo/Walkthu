@@ -428,7 +428,7 @@
       "source": "src/AppShell.jsx",
       "target": "toolbar-chrome.tsx",
       "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
-      "targetSha256": "575a17dc42f398ebf6eb0d412d25e9b60d137e3f03b421b7d1a2f9e133665d89",
+      "targetSha256": "837afde67285fda2f4a589b95b225af235741c3cd47ba15a1e946d7c852e99ce",
       "adaptation": "Extracted toolbar hosts/settings with Walkthru typed state, action and palette adapters; own pins retained; excluded Survey/Spaces/Layers."
     },
     {
@@ -925,7 +925,7 @@
       "source": "src/AppShell.jsx",
       "target": "toolbar-chrome.css",
       "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
-      "targetSha256": "e8421b392b9ced0e84684536640c710505da63f4e64978b9a2e8ce77c3aeeca1",
+      "targetSha256": "c42f8a5b7dd437885be2c07fcc23da21a88b5aa40c759306116a88445636dc0a",
       "adaptation": "Survey implementation or extracted UI; Walkthru imports, palette and data/action adapters; agreed feature exclusions retained. Reviewed final integration also copies src/styles.css:68,601-618 chrome-control sizing into the separately mounted formatting row; anchor uses existing Source six-pixel gap."
     },
     {
@@ -1189,8 +1189,8 @@
       "source": "src/components/SVGAnnotationLayer.jsx",
       "target": "../stroke-layer/poly-selection-controls.tsx",
       "sha256": "4f1ca329dbf9720496f5cd46f540cdeab8f1280586ddb84979e152cf490c990f",
-      "targetSha256": "b6d72a47e6bd479187a6ddae69b565e147da5909a6127ad194f084d1efe15b3e",
-      "adaptation": "Source polygon/polyline vertex artwork, midpoint insertion, nearest-edge menu, hold timing, minimum-point rules and press gate, adapted to the host page coordinates and saved annotation command path."
+      "targetSha256": "ae7b2b7e6dd0d6ee52054932c54887b71d1e5ed3ec5962ca106bec076ac35d96",
+      "adaptation": "Survey SVGAnnotationLayer vertex artwork/menus and useSVGInteraction vertex drag: preserve the press offset, snap against the previous corner and page endpoints, preview then commit once. Walkthru page coordinates and annotation actions retained."
     },
     {
       "source": "src/hooks/useSVGInteraction.js",
@@ -1216,14 +1216,21 @@
       "source": "src/components/SVGAnnotationLayer.jsx",
       "target": "../stroke-layer/line-selection-controls.tsx",
       "sha256": "4f1ca329dbf9720496f5cd46f540cdeab8f1280586ddb84979e152cf490c990f",
-      "targetSha256": "bb45a25a11e55e1f145ff906d0d8327fe0492d8cd51c6f0829693059d514018e",
-      "adaptation": "Survey endpoint and bend grabbers, hit pads, handle artwork, pen chaining and lineDragMath; Walkthru percent-coordinate storage and mutation callbacks."
+      "targetSha256": "17e5471d7efe6068b2e8554617741b5499203e5cd30ba366d11beef1ead1e791",
+      "adaptation": "Survey endpoint/bend grabbers and lineDragMath; useSVGInteraction endpoint peak pinning, 45-degree snapping, minimum length, grab offset and snap-on-release. Walkthru stores final page coordinates and commits through host annotation actions."
     },
     {
       "source": "src/utils/offsetPreservingResize.js",
       "target": "utils/offsetPreservingResize.js",
       "sha256": "b890464ee0a225f6c7d590881626b47d4f59b31bc32b8788f3672b7fde8bae2e",
       "targetSha256": "b890464ee0a225f6c7d590881626b47d4f59b31bc32b8788f3672b7fde8bae2e"
+    },
+    {
+      "source": "src/hooks/useSVGInteraction.js",
+      "target": "../stroke-layer/annotation-snapping.ts",
+      "sha256": "ada46850a956325bc38cf12102d8cc4d947aa8a0bc33246093eaa2cd989bd434",
+      "targetSha256": "124c785ce40eebb4c195f4b20f8df12d8d132520b2bbd507fba62b413933d9ac",
+      "adaptation": "Use snapDraggedPoint drawSnapEventOptions/resolveDrawSnap for drawing and endpoint/vertex edits; host strokes provide final page-coordinate snap targets and retain Walkthru snapping preferences."
     }
   ]
 }
