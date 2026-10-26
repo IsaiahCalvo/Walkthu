@@ -634,31 +634,78 @@ describe("PdfRenderer page geometry", () => {
     expect(pdfMocks.document.getPage).not.toHaveBeenCalled();
   });
 
-  it("refuses full-document preparation before the PDF document is ready", async () => {
-    const rendererHandles: PdfRendererHandle[] = [];
+  it("waits for a loading PDF before preparing all mixed-size page geometry", async () => {
+    pdfMocks.document.numPages = 2;
+    pdfMocks.document.getPage.mockImplementation(async (pageNumber) => ({
+      getViewport: ({ scale }: { scale: number }) => ({
+        width: (pageNumber === 1 ? 612 : 1224) * scale,
+        height: (pageNumber === 1 ? 792 : 612) * scale,
+      }),
+    }));
+    const handles: PdfRendererHandle[] = [];
     render(
       <PdfRenderer
-        signedUrl="https://example.test/not-ready.pdf"
+        signedUrl="https://example.test/refreshed.pdf"
         activeTool="select"
         scale={1}
         onPagesLoaded={vi.fn()}
         floorId="floor-1"
-        onReady={(_floorId, event) => {
-          if (event.status === "ready") rendererHandles.push(event.handle);
+        onReady={(_floor, event) => {
+          if (event.status === "ready") handles.push(event.handle);
         }}
       />,
     );
-
-    await expect(
-      rendererHandles.at(-1)?.prepareDocumentGeometry(),
-    ).resolves.toMatchObject({
-      current: false,
-      complete: false,
-      exact: false,
-      lastPageIndex: 0,
+    let settled = false;
+    const preparation = handles.at(-1)!.prepareDocumentGeometry().then((result) => {
+      settled = true;
+      return result;
     });
+    await act(async () => { await Promise.resolve(); });
+    expect(settled).toBe(false);
     expect(pdfMocks.document.getPage).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    await act(async () => {
+      expect(await preparation).toMatchObject({
+        current: true, complete: true, exact: true, lastPageIndex: 1,
+      });
+    });
+    expect(pageShell(0).style.width).toBe("816px");
+    expect(pageShell(1).style.width).toBe("1632px");
   });
+
+  it.each(["failure", "unmount", "replacement"] as const)(
+    "settles pre-load geometry on document %s",
+    async (reason) => {
+      const handles: PdfRendererHandle[] = [];
+      const renderer = (url: string) => (
+        <PdfRenderer
+          signedUrl={url}
+          activeTool="select"
+          scale={1}
+          onPagesLoaded={vi.fn()}
+          floorId="floor-1"
+          onReady={(_floor, event) => {
+            if (event.status === "ready") handles.push(event.handle);
+          }}
+        />
+      );
+      const { unmount, rerender } = render(renderer("https://example.test/pending.pdf"));
+      let settled = false;
+      const preparation = handles.at(-1)!.prepareDocumentGeometry().then((result) => {
+        settled = true;
+        return result;
+      });
+      await act(async () => { await Promise.resolve(); });
+      expect(settled).toBe(false);
+      if (reason === "failure") fireEvent.click(screen.getByTestId("fail-pdf-document"));
+      if (reason === "unmount") unmount();
+      if (reason === "replacement") rerender(renderer("https://example.test/replacement.pdf"));
+      await act(async () => {
+        expect(await preparation).toMatchObject({ current: false, complete: false, exact: false });
+      });
+      expect(pdfMocks.document.getPage).not.toHaveBeenCalled();
+    },
+  );
 
   it("hydrates full-document geometry without rasterizing offscreen pages", async () => {
     vi.stubGlobal(

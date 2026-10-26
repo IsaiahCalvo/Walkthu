@@ -1,4 +1,5 @@
 "use client";
+import { flushSync } from "react-dom";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 export async function refreshCopiedPageContent(
@@ -26,7 +27,11 @@ export async function refreshCopiedPageContent(
       return false;
     window.__walkthroughPayloadRegistry ??= new Map();
     window.__walkthroughPayloadRegistry.set(walkthroughId, details);
-    dispatchWalkthroughEvent("walkthrough.content.refreshed", details);
+    // Restore reads the refreshed renderer immediately after this returns.
+    // Commit the parent payload and its effect cleanup/registration first.
+    flushSync(() =>
+      dispatchWalkthroughEvent("walkthrough.content.refreshed", details),
+    );
     return true;
   } catch {
     return false;

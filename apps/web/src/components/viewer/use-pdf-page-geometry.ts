@@ -98,6 +98,27 @@ export function usePdfPageGeometry({
   // must never mistake speculative/concurrent state for measured DOM geometry.
   const geometryRef = useRef(geometry);
   const documentRef = useRef<PdfGeometrySession | null>(null);
+  const documentLoadRef = useRef({
+    disposed: false,
+    failed: false,
+    waiters: new Set<(ready: boolean) => void>(),
+  });
+  const settleDocumentLoad = useCallback((ready: boolean) => {
+    for (const resolve of documentLoadRef.current.waiters) resolve(ready);
+    documentLoadRef.current.waiters.clear();
+  }, []);
+  const waitForDocument = useCallback((): Promise<boolean> => {
+    if (documentLoadRef.current.disposed || documentLoadRef.current.failed) {
+      return Promise.resolve(false);
+    }
+    if (documentRef.current?.file === file) return Promise.resolve(true);
+    return new Promise((resolve) => documentLoadRef.current.waiters.add(resolve));
+  }, [file]);
+  const handleDocumentError = useCallback(() => {
+    documentLoadRef.current.failed = true;
+    settleDocumentLoad(false);
+  }, [settleDocumentLoad]);
+
   const pageGeometryCacheRef = useRef<{
     session: PdfGeometrySession;
     cache: PdfPageGeometryCache;
@@ -108,22 +129,29 @@ export function usePdfPageGeometry({
   }, [geometry]);
 
   useEffect(() => {
+    const load = documentLoadRef.current;
+    load.disposed = false;
     return () => {
+      load.disposed = true;
+      settleDocumentLoad(false);
       if (documentRef.current?.file === file) {
         documentRef.current.abortController.abort();
         documentRef.current = null;
       }
     };
-  }, [file]);
+  }, [file, settleDocumentLoad]);
 
   const handleDocumentLoad = useCallback(
     (document: PdfGeometryDocument) => {
+      if (documentLoadRef.current.disposed) return;
       const previous = documentRef.current;
       if (previous?.file === file && previous.document === document) return;
 
       previous?.abortController.abort();
       const session = { file, document, abortController: new AbortController() };
       documentRef.current = session;
+      documentLoadRef.current.failed = false;
+      settleDocumentLoad(true);
       pageGeometryCacheRef.current = {
         session,
         cache: createPdfPageGeometryCache({
@@ -133,7 +161,7 @@ export function usePdfPageGeometry({
         }),
       };
     },
-    [file],
+    [file, settleDocumentLoad],
   );
 
   const handlePageLoadSuccess = useCallback(
@@ -324,6 +352,8 @@ export function usePdfPageGeometry({
     defaultPageSize: current.defaultPageSize,
     pageSizes: current.pageSizes,
     handleDocumentLoad,
+    handleDocumentError,
+    waitForDocument,
     handlePageLoadSuccess,
     preparePageGeometry,
   };

@@ -223,6 +223,8 @@ function PdfRendererSession({
     defaultPageSize,
     pageSizes,
     handleDocumentLoad,
+    handleDocumentError,
+    waitForDocument,
     handlePageLoadSuccess,
     preparePageGeometry,
   } = usePdfPageGeometry({ file, firstPageReady, isActive });
@@ -494,12 +496,16 @@ function PdfRendererSession({
   useEffect(() => {
     if (!onReady) return;
     const handle: PdfRendererHandle = {
-      prepareDocumentGeometry() {
+      async prepareDocumentGeometry() {
+        // Copy refreshes can renew the PDF URL. Its handle registers before
+        // PDF.js loads the new document; keep the restore pending until then.
+        await waitForDocument();
         const totalPages = pagesRef.current;
         return preparePageGeometry(totalPages ? totalPages - 1 : 0);
       },
       async preparePage(pageIndex: number, targetScale: number) {
-        if (!isActiveRef.current) return preparePageGeometry(pageIndex);
+        const ready = await waitForDocument();
+        if (!ready || !isActiveRef.current) return preparePageGeometry(pageIndex);
         // A prior exact preparation may already have committed its transform,
         // while its observer/RAF refresh is still pending. Capture the actual
         // viewport before replacing that destination so it remains the active
@@ -597,6 +603,7 @@ function PdfRendererSession({
     floorId,
     onReady,
     preparePageGeometry,
+    waitForDocument,
     refreshVisiblePages,
   ]);
 
@@ -652,9 +659,10 @@ function PdfRendererSession({
             INITIAL_BASE_SCALE,
           );
         }}
-        onLoadError={(e) =>
-          setError(e instanceof Error ? e : new Error(String(e)))
-        }
+        onLoadError={(e) => {
+          handleDocumentError();
+          setError(e instanceof Error ? e : new Error(String(e)));
+        }}
         loading={
           <PageShimmer
             width={SHIMMER_WIDTH_PX * scale}

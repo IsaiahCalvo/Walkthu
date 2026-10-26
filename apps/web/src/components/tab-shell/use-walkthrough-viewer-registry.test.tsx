@@ -4,6 +4,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
+import {refreshCopiedPageContent} from "@/components/viewer/refresh-copied-page-content";
 import {dispatchWalkthroughEvent} from "@/lib/walkthrough-events";
 
 describe("useWalkthroughViewerRegistry", () => {
@@ -22,6 +23,35 @@ describe("useWalkthroughViewerRegistry", () => {
     const refreshed={...original,nodes:[{id:"copied-node",floor_id:"floor",pageIndex:1000001,xPct:.2,yPct:.3,title:"Copied",nodeTypeId:null,created_during_recording_id:null,updated_at:"2026-10-17T00:00:00Z"}],nodeNotes:{"copied-node":{id:"copied-note",node_id:"copied-node",floor_id:"floor",walkthrough_id:original.id,input_kind:"typed" as const,text:"Latest saved note",updated_at:"2026-10-17T00:00:00Z"}}};
     act(()=>dispatchWalkthroughEvent("walkthrough.content.refreshed",refreshed));
     expect(result.current.viewerRegistry.get(original.id)?.nodes[0]?.id).toBe("copied-node");expect(result.current.viewerRegistry.get(original.id)?.nodeNotes["copied-node"].text).toBe("Latest saved note");
+  });
+  it("commits renewed PDF payloads before copy refresh returns to view restoration", async () => {
+    const original = {
+      ...makeDetailsWithPdf({ signedUrl: "/old.pdf", signedUrlExpiresAt: "2099-01-01T00:00:00Z" }),
+      detailLevel: "full" as const,
+    };
+    const others = Array.from({ length: 4 }, (_, index) => ({
+      ...makeDetails(`other-${index}`), detailLevel: "full" as const,
+    }));
+    window.__walkthroughPayloadRegistry = new Map(
+      [original, ...others].map((details) => [details.id, details]),
+    );
+    const { result } = renderHook(() => useWalkthroughViewerRegistry({ tabs: [] }));
+    const refreshed = {
+      ...original,
+      floors: original.floors.map((floor) => ({
+        ...floor,
+        floor_assets: floor.floor_assets.map((asset) => ({ ...asset, signedUrl: "/renewed.pdf" })),
+      })),
+    };
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      new Response(JSON.stringify({ details: refreshed }), { status: 200 }),
+    ));
+    await act(async () => {
+      expect(await refreshCopiedPageContent(original.id)).toBe(true);
+      // This is the point at which the order hook starts restoring the page.
+      expect(result.current.viewerRegistry.get(original.id)?.floors[0].floor_assets[0].signedUrl).toBe("/renewed.pdf");
+    });
+    for (const other of others) expect(result.current.viewerRegistry.get(other.id)).toBe(other);
   });
   beforeEach(() => {
     window.__walkthroughPayloadRegistry = new Map();
