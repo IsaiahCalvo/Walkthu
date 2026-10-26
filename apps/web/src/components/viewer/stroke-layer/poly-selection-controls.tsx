@@ -39,21 +39,27 @@ export function PolySelectionControls({annotation,stroke,width,height,inverseSca
  const eraseVertex=(index:number)=>{
   if(!enabled||!obj)return;
   const next=removePolyVertex(obj,index),changed=next&&strokeWithPolyPoints(stroke,next.points,width,height);
-  if(changed){onCommit(annotation,changed);setFocused(null);}setMenu(null);
+  if(changed)onCommit(annotation,changed);setFocused(null);setMenu(null);
  };
  useEffect(()=>{
   if(!enabled)return;
   const key=(event:KeyboardEvent)=>{
    if(event.target instanceof Element&&event.target.closest('input,textarea,[contenteditable="true"]'))return;
-   if(event.key==='Escape'&&(menu||drag.current)){event.preventDefault();event.stopImmediatePropagation();setMenu(null);cancel();return;}
+   if(event.key==='Escape'&&drag.current){event.preventDefault();event.stopImmediatePropagation();setMenu(null);cancel();return;}
+   if(event.key==='Escape'&&menu){setMenu(null);setFocused(null);return;}
    if(focused!==null&&(event.key==='Delete'||event.key==='Backspace')){event.preventDefault();event.stopImmediatePropagation();eraseVertex(focused);}
   };
   window.addEventListener('keydown',key,true);return()=>window.removeEventListener('keydown',key,true);
  });
  useEffect(()=>{
+  if(focused===null)return;
+  const outside=(event:PointerEvent)=>{if(!(event.target instanceof Element)||!event.target.closest('[data-poly-vertex-index],[data-poly-vertex-menu]'))setFocused(null);};
+  window.addEventListener('pointerdown',outside,true);return()=>window.removeEventListener('pointerdown',outside,true);
+ },[focused]);
+ useEffect(()=>{
   if(!menu)return;
   const outside=(event:PointerEvent)=>{if(!menuRef.current?.contains(event.target as Node))setMenu(null);};
-  const key=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.stopImmediatePropagation();setMenu(null);}};
+  const key=(event:KeyboardEvent)=>{if(event.key==='Escape')setMenu(null);};
   document.addEventListener('pointerdown',outside,true);window.addEventListener('keydown',key,true);
   return()=>{document.removeEventListener('pointerdown',outside,true);window.removeEventListener('keydown',key,true);};
  },[menu]);

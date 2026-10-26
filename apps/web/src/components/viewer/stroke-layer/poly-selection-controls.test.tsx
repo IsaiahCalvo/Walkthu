@@ -88,3 +88,32 @@ it('preserves the grab offset when a polygon handle is pressed off-centre',()=>{
  expect(save).toHaveBeenCalledTimes(1);
  expect(save.mock.calls[0]![1].points[0]).toEqual({xPct:expect.closeTo(.25,6),yPct:expect.closeTo(.25,6)});
 });
+
+it('lets Escape dismiss the vertex menu and reach the page selection handler',()=>{
+ setup();const escape=vi.fn();window.addEventListener('keydown',escape);
+ try{
+  fireEvent.contextMenu(screen.getByRole('button',{name:'Move vertex 1'}),{clientX:200,clientY:160});
+  fireEvent.keyDown(window,{key:'Escape'});
+  expect(screen.queryByRole('menu')).toBeNull();expect(escape).toHaveBeenCalledTimes(1);
+ }finally{window.removeEventListener('keydown',escape);}
+});
+it('drops corner focus at the triangle minimum so the next Delete reaches the whole mark',()=>{
+ setup();fireEvent.contextMenu(screen.getByRole('button',{name:'Move vertex 1'}),{clientX:200,clientY:160});
+ fireEvent.click(screen.getByRole('menuitem',{name:'Delete point'}));save.mockClear();
+ fireEvent.pointerDown(screen.getByRole('button',{name:'Move vertex 1'}),{pointerId:12,button:0,clientX:800,clientY:160});
+ fireEvent.pointerUp(document.querySelector('[data-poly-selection]')!,{pointerId:12,button:0,clientX:800,clientY:160});
+ const removeMark=vi.fn();window.addEventListener('keydown',removeMark);
+ try{
+  fireEvent.keyDown(window,{key:'Delete'});expect(removeMark).not.toHaveBeenCalled();expect(save).not.toHaveBeenCalled();
+  fireEvent.keyDown(window,{key:'Delete'});expect(removeMark).toHaveBeenCalledTimes(1);
+ }finally{window.removeEventListener('keydown',removeMark);}
+});
+it('drops corner focus when the next press is on an edge',()=>{
+ setup();
+ fireEvent.pointerDown(screen.getByRole('button',{name:'Move vertex 1'}),{pointerId:13,button:0,clientX:200,clientY:160});
+ fireEvent.pointerUp(document.querySelector('[data-poly-selection]')!,{pointerId:13,button:0,clientX:200,clientY:160});
+ fireEvent.pointerDown(document.querySelector('[data-poly-edge-hit]')!,{pointerId:14,button:0,clientX:500,clientY:160});
+ const removeMark=vi.fn();window.addEventListener('keydown',removeMark);
+ try{fireEvent.keyDown(window,{key:'Delete'});expect(removeMark).toHaveBeenCalledTimes(1);expect(save).not.toHaveBeenCalled();}
+ finally{window.removeEventListener('keydown',removeMark);}
+});

@@ -1189,7 +1189,7 @@
       "source": "src/components/SVGAnnotationLayer.jsx",
       "target": "../stroke-layer/poly-selection-controls.tsx",
       "sha256": "4f1ca329dbf9720496f5cd46f540cdeab8f1280586ddb84979e152cf490c990f",
-      "targetSha256": "ae7b2b7e6dd0d6ee52054932c54887b71d1e5ed3ec5962ca106bec076ac35d96",
+      "targetSha256": "3ca3f3b156a269e94041f9976baf38d1db61783be479990d9396c9295115fd7c",
       "adaptation": "Survey SVGAnnotationLayer vertex artwork/menus and useSVGInteraction vertex drag: preserve the press offset, snap against the previous corner and page endpoints, preview then commit once. Walkthru page coordinates and annotation actions retained."
     },
     {
