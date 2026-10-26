@@ -3,8 +3,8 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {SurveyIcon as Icon} from '../SurveyIcon';
 import {QUICK_ACTION_ICONS,moveMenuFocus,submenuSide} from '../utils/contextMenuLayout';
 import {DESKTOP_RIGHT_RAIL_WIDTH} from '../utils/floatingUiGeometry';
+import {useTooltip} from '../tabs/Tooltip';
 const MENU_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'];
-const useTooltip = () => label => ({title:label});
 export default function MarkMenuBody({ layout, touchRows }) {
   const tip = useTooltip();
   const rootRef = useRef(null);

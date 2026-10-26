@@ -74,6 +74,8 @@
 
 
 .survey-controls {
+ line-height: normal;
+ letter-spacing: 0;
  --sheet-menu-item-h: 44px;
  --sheet-section: 600 11px/16px var(--font-ui);
  --radius-xs: 4px;

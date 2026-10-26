@@ -1238,6 +1238,27 @@
       "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
       "targetSha256": "01fd8f170eca6f7735060674601963dceb4b6b0b720346816881db673e1ab008",
       "adaptation": "Survey main-row hosts separated from the lazy motion engine; Walkthru own Node/pin/Start controls retained. A distinct icon-group anchor keeps formatting centred in the narrow scrolling row."
+    },
+    {
+      "source": "src/hooks/useAnnotationContextMenu.jsx",
+      "target": "components/MarkMenuBody.jsx",
+      "sha256": "4e0497ad345da565dab32999a11d40c15bb5e43647dbc35ba0e0af240a3ba374",
+      "targetSha256": "451993c0f6035f1e6288af375b78d67013ca90ba3402cca043282132376470c8",
+      "adaptation": "Source MarkMenuBody including real useTooltip bindings; host SurveyIcon and module imports. No native-title tooltip replacement."
+    },
+    {
+      "source": "src/components/AnnotationDropdown.css",
+      "target": "survey-dropdown-controls.css",
+      "sha256": "fda8b9ef70459e83af6fbf6978f2da2ba38e7ba5cdf7bdf2b8102788fdbfe29c",
+      "targetSha256": "d57bcd1692fe3e0169543c80ae2fe69213dc6cc7a6c28e37efe0d45782f75b35",
+      "adaptation": "Survey dropdown rules with scoped Walkthru palette tokens and Source normal line height/zero letter spacing, isolated from the host Tailwind text reset."
+    },
+    {
+      "source": "src/styles/annotationContextMenu.css",
+      "target": "annotationContextMenu.css",
+      "sha256": "6b6d357d36cd89a5a58a261fcd86ef4059da0c89fcc859f95ed80721fe0d8c9c",
+      "targetSha256": "f747a64989d1931a61b6bc2e6069a0d6117612267af544c33d3148c9428c3f5f",
+      "adaptation": "Original Survey mark-menu sizing, hover, keyboard focus, submenu and motion styles."
     }
   ]
 }
