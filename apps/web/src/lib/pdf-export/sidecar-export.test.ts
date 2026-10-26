@@ -57,18 +57,18 @@ it.each(['xfdf','review'] as const)('refuses %s with included imported deletions
 });
 
 
-it('includes working page links and text-border dashes in the actual review ZIP',async()=>{
+it.each([true,false])('keeps projected history and honest coverage in the actual review ZIP (complete=%s)',async historyAvailable=>{
  // Only raster thumbnail drawing needs a browser; native bake, XFDF reader,
  // audit, manifest and ZIP writer all run here.
  const thumbnail=vi.spyOn(thumbnails,'renderBundleThumbnails').mockResolvedValue({files:[],pages:[1],truncated:false});
  try{
   const doc=await PDFDocument.create();doc.addPage([300,400]);doc.addPage([300,400]);const bytes=await doc.save();
   const history=parseDrawingHistoryRow({id:'confirmed-web-event',actor_id:'real-actor',actor_name:'Fixture Editor',floor_id:null,asset_id:null,page_index:null,direction:'commit',action_type:'edit',annotation_type:'mark',item_count:2,mark_ids:['this-pdf-mark','foreign-pdf-mark'],scopes:[{floorId:'floor',assetId:'asset',pageIndex:0,markIds:['this-pdf-mark'],itemCount:1},{floorId:'other',assetId:'other',pageIndex:9,markIds:['foreign-pdf-mark'],itemCount:1}],occurred_at:'2026-10-25T12:00:00Z'})!;
-  const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',format:'review',fileName:'Plan',pageOrder:[1,0],historyRows:projectDrawingHistory([history],'floor','asset'),historyAvailable:true,annotationsByPage:{1:[
+  const result=await buildAnnotatedPdfBlob({sourceUrl:'/pdf',format:'review',fileName:'Plan',pageOrder:[1,0],historyRows:projectDrawingHistory([history],'floor','asset'),historyAvailable,annotationsByPage:{1:[
    {type:'text-markup',id:'zip-link',kind:'link',text:'private selection',quads:[quad],color:'#000000',opacity:1,pageNumber:2},
    {type:'text',id:'zip-text',leftPct:.1,topPct:.3,widthPct:.4,heightPct:.2,callout:false,value:'Visible note',fontSizePx:16,color:'#000000',opacity:1,lineStyle:'dotted',format:{borderColor:'#0000ff',borderWidth:4,fillColor:'#ff0000'}}
   ]}},fetchBytes(bytes),bake);
-  expect(result.blob.type).toBe('application/zip');expect(result.written).toBe(2);const archive=await result.blob.text();expect(archive).toContain('annotations.xfdf');expect(archive).toContain('<Fit Page="1"/>');expect(archive).toContain('style="dash"');expect(archive).toContain('dashes="1.5,3"');expect(archive).not.toContain('private selection');expect(archive).toContain('confirmed-web-event');expect(archive).toContain('this-pdf-mark');expect(archive).not.toContain('foreign-pdf-mark');expect(archive).toContain('real-actor');expect(archive).toContain('Recorded web drawing commands only');expect(archive).not.toContain('null days');
+  expect(result.blob.type).toBe('application/zip');expect(result.written).toBe(2);const archive=await result.blob.text();expect(archive).toContain('annotations.xfdf');expect(archive).toContain('<Fit Page="1"/>');expect(archive).toContain('style="dash"');expect(archive).toContain('dashes="1.5,3"');expect(archive).not.toContain('private selection');expect(archive).toContain('confirmed-web-event');expect(archive).toContain('this-pdf-mark');expect(archive).not.toContain('foreign-pdf-mark');expect(archive).toContain('real-actor');expect(archive).toContain('Recorded web drawing commands only');expect(archive).not.toContain('null days');expect(archive).toContain('response size limit');if(!historyAvailable)expect(archive).toContain('some changes may be missing');
  }finally{thumbnail.mockRestore();}
 });
 it('keeps cloud border metadata cloudy rather than dashed',async()=>{

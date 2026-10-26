@@ -40,7 +40,7 @@ describe('transactional drawing history',()=>{
  });
  it('can roll back the additive surface and reapply without changing old RPCs',async()=>{
   const db=await database();await db.exec('reset role');const before=(await db.query("select pg_get_functiondef('public.mutate_saved_annotations(uuid,uuid,jsonb)'::regprocedure) definition")).rows;
-  await db.exec('drop function public.commit_drawing_history(text,jsonb,text);drop function private.commit_drawing_history(text,jsonb,text);drop table public.drawing_history_events;');
+  await db.exec('drop function public.read_drawing_history(uuid);drop function public.commit_drawing_history(text,jsonb,text);drop function private.commit_drawing_history(text,jsonb,text);drop table public.drawing_history_events;');
   await db.exec(migration);expect((await db.query("select pg_get_functiondef('public.mutate_saved_annotations(uuid,uuid,jsonb)'::regprocedure) definition")).rows).toEqual(before);
  });
 
@@ -85,8 +85,21 @@ describe('transactional drawing history',()=>{
  it('records the actual organization editor rather than the walkthrough owner',async()=>{
   const db=await database(),editor='99999999-9999-4999-8999-999999999999',org='88888888-8888-4888-8888-888888888888';
   await db.exec(`reset role;insert into auth.users values('${editor}');insert into public.organizations(id,created_by) values('${org}','${OWNER}');insert into public.organization_members(organization_id,user_id,role,status) values('${org}','${editor}','member','active');update public.walkthroughs set organization_id='${org}' where id='${WT}';`);
-  await become(db,editor);await commit(db,50,[create]);expect((await events(db))[0]).toMatchObject({actor_id:editor,walkthrough_id:WT});
-  await db.exec(`reset role;update public.organization_members set status='removed' where user_id='${editor}';`);await become(db,editor);expect(await events(db)).toHaveLength(0);await expect(commit(db,51,[{type:'delete',annotationId:MARK,expectedRevision:1}])).rejects.toMatchObject({code:'42501'});
+  await become(db,editor);await commit(db,50,[create]);expect((await db.query<{result:{rows:unknown[]}}>('select public.read_drawing_history($1) result',[WT])).rows[0]!.result.rows).toHaveLength(1);expect((await events(db))[0]).toMatchObject({actor_id:editor,walkthrough_id:WT});
+  await db.exec(`reset role;update public.organization_members set status='removed' where user_id='${editor}';`);await become(db,editor);expect(await events(db)).toHaveLength(0);await expect(db.query('select public.read_drawing_history($1)',[WT])).rejects.toMatchObject({code:'42501'});await expect(commit(db,51,[{type:'delete',annotationId:MARK,expectedRevision:1}])).rejects.toMatchObject({code:'42501'});
+ });
+
+ it('bounds whole large-scope history before DB transport and reports partial results',async()=>{
+  const db=await database();await commit(db,70,[create]);
+  const scopes=Array.from({length:4000},(_,pageIndex)=>({floorId:FLOOR,assetId:ASSET,pageIndex,markIds:[],itemCount:1}));
+  await db.exec('reset role');
+  await db.query(`insert into public.drawing_history_events(walkthrough_id,actor_id,command_key,writer,direction,scopes,action_type,annotation_type,item_count,mark_ids) select $1,$2,'large:'||n,'page','commit',$3::jsonb,'edit','page',4000,'[]'::jsonb from generate_series(1,20) n`,[WT,OWNER,JSON.stringify(scopes)]);
+  await become(db,READER);
+  const result=(await db.query<{result:{rows:Record<string,unknown>[];truncated:boolean}}>('select public.read_drawing_history($1) result',[WT])).rows[0]!.result;
+  expect(Buffer.byteLength(JSON.stringify(result))).toBeLessThanOrEqual(1048576);expect(result.truncated).toBe(true);expect(result.rows.length).toBeGreaterThan(0);expect(result.rows.length).toBeLessThan(20);
+  expect(result.rows.every(row=>Array.isArray(row.scopes)&&row.scopes.length===4000)).toBe(true);
+  expect((await db.query('select count(*)::integer count from public.drawing_history_events')).rows).toEqual([{count:21}]);
+  await become(db,OUTSIDER);await expect(db.query('select public.read_drawing_history($1)',[WT])).rejects.toMatchObject({code:'42501'});
  });
 
 });

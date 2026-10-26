@@ -9,10 +9,15 @@ export async function readDrawingHistoryAction(walkthroughId:string):Promise<Dra
  try{
   const user=await requireUser(),supabase=await createClient();
   if(!await authorizeWalkthroughAction({supabase,userId:user.id,walkthroughId,permission:'read'}))return {ok:false,reason:'Drawing unavailable.'};
-  const {data,error}=await supabase.from('drawing_history_events').select('id,scopes,actor_id,actor_name,floor_id,asset_id,page_index,direction,action_type,annotation_type,item_count,mark_ids,occurred_at').eq('walkthrough_id',walkthroughId).order('occurred_at',{ascending:false}).order('id',{ascending:false}).limit(501);
-  if(error||!data)return {ok:false,reason:'Could not load saved history.'};
-  const parsed=data.slice(0,500).map(parseDrawingHistoryRow);
-  if(parsed.some(row=>row===null))return {ok:false,reason:'Could not confirm saved history.'};
-  return {ok:true,userId:user.id,rows:parsed as ViewerHistoryRow[],truncated:data.length>500};
+  const {data,error}=await supabase.rpc('read_drawing_history',{p_walkthrough_id:walkthroughId});
+  if(error||!data||!Array.isArray(data.rows)||data.rows.length>500||typeof data.truncated!=='boolean')return {ok:false,reason:'Could not load saved history.'};
+  const rows:ViewerHistoryRow[]=[];let bytes=128,truncated=data.truncated;
+  for(const value of data.rows){
+   const row=parseDrawingHistoryRow(value);if(!row)return {ok:false,reason:'Could not confirm saved history.'};
+   const size=new TextEncoder().encode(JSON.stringify(row)).byteLength+1;
+   if(bytes+size>524288){truncated=true;break;}
+   rows.push(row);bytes+=size;
+  }
+  return {ok:true,userId:user.id,rows,truncated};
  }catch{return {ok:false,reason:'Could not load saved history.'};}
 }

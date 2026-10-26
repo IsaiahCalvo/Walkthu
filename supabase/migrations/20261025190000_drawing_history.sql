@@ -135,5 +135,36 @@ create function public.commit_drawing_history(p_writer text,p_input jsonb,p_dire
 returns jsonb language sql security invoker set search_path = '' as $$ select private.commit_drawing_history(p_writer,p_input,p_direction) $$;
 revoke all on function public.commit_drawing_history(text,jsonb,text) from public,anon,authenticated,service_role;
 grant execute on function public.commit_drawing_history(text,jsonb,text) to authenticated;
+-- Fetch one full event at a time; the cursor only holds small indexed IDs.
+-- A count-only LIMIT would still permit hundreds of MiB of page scopes.
+create function public.read_drawing_history(p_walkthrough_id uuid)
+returns jsonb language plpgsql security invoker set search_path = '' as $$
+declare
+ candidate record; item jsonb; items jsonb := '[]';
+ used_bytes integer := 64; item_bytes integer; included_count integer := 0;
+ partial boolean := false;
+begin
+ if auth.uid() is null or not private.current_user_can_read_walkthrough(p_walkthrough_id) then
+  raise exception 'walkthrough unavailable' using errcode='42501';
+ end if;
+ for candidate in select id from public.drawing_history_events
+  where walkthrough_id=p_walkthrough_id order by occurred_at desc,id desc limit 501
+ loop
+  if included_count=500 then partial:=true;exit;end if;
+  select jsonb_build_object('id',id,'scopes',scopes,'actor_id',actor_id,'actor_name',actor_name,
+   'floor_id',floor_id,'asset_id',asset_id,'page_index',page_index,'direction',direction,
+   'action_type',action_type,'annotation_type',annotation_type,'item_count',item_count,
+   'mark_ids',mark_ids,'occurred_at',occurred_at) into item
+  from public.drawing_history_events where id=candidate.id and walkthrough_id=p_walkthrough_id;
+  if item is null then continue;end if;
+  item_bytes:=octet_length(convert_to(item::text,'UTF8'))+2;
+  if used_bytes+item_bytes>1048576 then partial:=true;exit;end if;
+  items:=items||jsonb_build_array(item);used_bytes:=used_bytes+item_bytes;included_count:=included_count+1;
+ end loop;
+ return jsonb_build_object('rows',items,'truncated',partial);
+end $$;
+revoke all on function public.read_drawing_history(uuid) from public,anon,service_role;
+grant execute on function public.read_drawing_history(uuid) to authenticated;
+
 notify pgrst,'reload schema';
 commit;

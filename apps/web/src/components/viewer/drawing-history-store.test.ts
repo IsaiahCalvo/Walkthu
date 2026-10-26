@@ -19,3 +19,8 @@ it('discards old account reads and never retains rows on denied access',async()=
  let resolve!:(value:Awaited<ReturnType<Parameters<typeof createDrawingHistoryStore>[0]>>)=>void;
  const store=createDrawingHistoryStore(()=>new Promise(done=>{resolve=done;}));const pending=store.refresh('same');store.clear();resolve({ok:true,userId:'old',rows:[parseDrawingHistoryRow(raw)!],truncated:false});await pending;expect(store.snapshot('same').rows).toHaveLength(0);
 });
+
+it('keeps partial coverage across refresh and reload instead of implying complete history',async()=>{
+ const loader=async()=>({ok:true as const,userId:'real-user',rows:[parseDrawingHistoryRow(raw)!],truncated:true});
+ for(const store of [createDrawingHistoryStore(loader),createDrawingHistoryStore(loader)]){const result=await store.refresh('w');expect(result?.ok&&result.truncated).toBe(true);expect(store.snapshot('w')).toMatchObject({status:'ready',truncated:true});}
+});
