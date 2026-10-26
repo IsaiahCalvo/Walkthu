@@ -89,7 +89,7 @@ export function useShapeDrafts(p:Props){
  const lineStroke=(draft:NonNullable<typeof line>,shift=false)=>shapeDraftStroke({tool:'shape-line',start:draft.start,end:draft.end,constrain:shift||!!draft.constrain,pageWidth:p.width,pageHeight:p.height,...p.style,lineStyle:p.style.lineStyle==='cloud'?'solid':p.style.lineStyle,shapeStyle:shapeStyleForKind('line',p.style.shapeStyle)});
  function up(event:PointerEvent<SVGSVGElement>){
   if(!p.canMutate){cancel();return false;}
-  const draft=lineRef.current;if(!draft||draft.pointerId!==event.pointerId)return isPoly;
+  const draft=lineRef.current;if(!draft||draft.pointerId!==event.pointerId)return Boolean(polyRef.current);
   event.preventDefault();event.stopPropagation();event.currentTarget.releasePointerCapture?.(event.pointerId);
   const end=p.point(event)??draft.end;const stroke=lineStroke({...draft,end:p.snap?.(draft.start,end,event)??end,constrain:event.shiftKey},event.shiftKey);putLine(null);
   if(!stroke)return true;

@@ -7,3 +7,4 @@ export function isSelectFamilyTool(tool: string): boolean;
 export function getSelectModeIconName(mode?: SelectMode): string;
 export function getSelectFamilyTransition(mode?: SelectMode): {activeTool:"select"|"text-select";selectionMode:SelectMode};
 export function getToolSwitchSelectionClearReason(previous:string,next:string,options?:unknown): string|null;
+export function resolveTextDoubleClick(options?: {tool?:string;wasSelected?:boolean;pointerType?:string}): 'edit'|'select'|'tool';

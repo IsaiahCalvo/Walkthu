@@ -198,7 +198,11 @@ describe("StrokeLayer shapes", () => {
       </div></ViewerActiveStateProvider>);
     const hit = await waitFor(() => { const node = document.querySelector(`[data-stroke-hit-segment="${id}:0"]`); expect(node).not.toBeNull(); return node!; });
     fireEvent.doubleClick(hit);
+    expect(screen.queryByRole("textbox", { name: "Text annotation" })).toBeNull();
+    const pickedAt=Date.now();vi.spyOn(Date,"now").mockReturnValue(pickedAt+700);
+    fireEvent.doubleClick(hit);
     const input = await screen.findByRole("textbox", { name: "Text annotation" });
+    expect(input.style.outline).toBe("none");
     fireEvent.change(input, { target: { value: "" } });
     fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
     await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
@@ -237,4 +241,19 @@ describe("StrokeLayer shapes", () => {
     fireEvent.pointerUp(svg!, { pointerId: 7, clientX: 800, clientY: 100 });
     expect(createAnnotationAction).not.toHaveBeenCalled();
   });
+  it("shows Survey vertex controls on a selected polygon and bbox controls only on double-click", async () => {
+    const points = [{xPct:.2,yPct:.2},{xPct:.6,yPct:.2},{xPct:.7,yPct:.7},{xPct:.2,yPct:.7},{xPct:.2,yPct:.2}];
+    const annotation = {id:"poly-qa",walkthrough_id:"walkthrough-1",floor_id:"floor-1",updated_at:"2026-10-26T00:00:00Z",pageIndex:0,kind:"pen" as const,revision:1,stroke:{points,geometry:{type:"centerline" as const,segments:[points]},color:"#000000",widthPx:2,opacity:1,shape:{kind:"polygon" as const}}};
+    render(<ViewerActiveStateProvider value={{walkthroughId:"walkthrough-1",isActive:true}}><div data-testid="viewer-viewport"><div data-page-key="floor-1:0"/><StrokeLayer walkthroughId="walkthrough-1" floors={[{id:"floor-1",name:"Floor 1",level_index:0,active_asset_id:null,floor_assets:[]}]} pageCount={{"floor-1":1}} activeTool="select" annotationsByPage={{"floor-1:0":[annotation]}}/></div></ViewerActiveStateProvider>);
+    const hit=await waitFor(()=>{const el=document.querySelector('[data-stroke-hit-segment="poly-qa:0"]');expect(el).toBeTruthy();return el!;});
+    fireEvent.pointerDown(hit,{pointerId:1,button:0,clientX:200,clientY:100});
+    fireEvent.pointerUp(hit,{pointerId:1,button:0,clientX:200,clientY:100});
+    await waitFor(()=>expect(screen.getAllByRole("button",{name:"Add vertex"})).toHaveLength(4));
+    expect(document.querySelector('[data-poly-vertex-index="0"]')).toBeTruthy();
+    expect(document.querySelector('[data-selection-handle]')).toBeNull();
+    fireEvent.doubleClick(hit);
+    await waitFor(()=>expect(document.querySelector('[data-selection-handle]')).toBeTruthy());
+    expect(screen.queryAllByRole("button",{name:"Add vertex"})).toHaveLength(0);
+  });
+
 });

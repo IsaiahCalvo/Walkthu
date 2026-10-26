@@ -29,7 +29,6 @@ import {
   requestAnnotationHistory,
   type UndoRedoAvailability,
 } from "./stroke-layer/undo-command-bus";
-import { useTooltip } from "./survey/tabs/Tooltip";
 import { SurveyIcon } from "./survey/SurveyIcon";
 import {SelectionModeControls,LassoTouchControls} from "./survey/selection-mode-controls";
 import {selectionModeStore,useSelectionSettings} from "./survey/selection-mode-store";

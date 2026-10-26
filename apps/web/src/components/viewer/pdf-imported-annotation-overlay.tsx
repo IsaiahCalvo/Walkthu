@@ -1,4 +1,5 @@
 "use client";
+import {createMarkEditEntry} from "./selection/mark-edit-entry";
 import {importedMarkupKind} from "./imported-text-markup";
 import {ImportedFreeTextEditor} from "./imported-free-text-editor";
 
@@ -125,6 +126,7 @@ export function PdfImportedAnnotationOverlay({
   const isReadonly = useIsReadonly();
   const editScope = useImportedPdfAnnotationEditPageScope(pageKey);
   const [editingTextId,setEditingTextId]=useState<string|null>(null);
+  const [editEntry]=useState(createMarkEditEntry);
   const ownsActiveViewer =
     activeViewer.isActive && Boolean(activeViewer.walkthroughId);
   const layerRef = useRef<HTMLDivElement | null>(null);
@@ -315,6 +317,7 @@ export function PdfImportedAnnotationOverlay({
       const walkthroughId = activeViewer.walkthroughId;
       if (!ownsActiveViewer || !walkthroughId) return;
       const { selectionMode = "replace", ...rest } = detail;
+      ids.forEach(id=>editEntry.pick(id,effectiveSelectedAnnotationIds.has(id)));
       dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
         walkthroughId,
         annotationIds: ids,
@@ -323,7 +326,7 @@ export function PdfImportedAnnotationOverlay({
         ...(selectionMode === "replace" ? {} : { selectionMode }),
       });
     },
-    [activeViewer.walkthroughId, ownsActiveViewer, pageKey],
+    [activeViewer.walkthroughId, ownsActiveViewer, pageKey,editEntry,effectiveSelectedAnnotationIds],
   );
 
   // A native key can arrive in the saved commit before passive effects run.
@@ -578,6 +581,7 @@ export function PdfImportedAnnotationOverlay({
         drag.previewAnnotation,
       )
     ) {
+      editEntry.dragged();
       void editActions.commitEdits(drag.originals.map(before=>({before,after:drag.previews.find(annotation=>annotation.id===before.id)!})));
     } else if (drag.previewAnnotation !== drag.startAnnotation) {
       replaceAnnotations(drag.originals);
@@ -608,11 +612,14 @@ export function PdfImportedAnnotationOverlay({
         overflow: "hidden",
         contain: "layout style paint",
       }}
+      onPointerDownCapture={event=>editEntry.pointer(event.pointerType)}
       onDoubleClickCapture={event=>{
         if(!canEdit)return;const element=event.target instanceof Element?event.target.closest<HTMLElement>('[data-pdf-imported-annotation-id]'):null;
         const annotation=annotations.find(a=>a.id===element?.dataset.pdfImportedAnnotationId);
         if(!annotation||annotation.style?.locked||annotation.subtype.toLowerCase()!=='freetext')return;
-        event.preventDefault();event.stopPropagation();selectImportedAnnotations([annotation.id]);setEditingTextId(annotation.id);
+        event.preventDefault();event.stopPropagation();
+        const enter=editEntry.canEditText(annotation.id,effectiveSelectedAnnotationIds.has(annotation.id),activeTool);
+        selectImportedAnnotations([annotation.id]);if(enter)setEditingTextId(annotation.id);
       }}
       onContextMenuCapture={event=>{
         if(!interactive)return;

@@ -132,6 +132,7 @@ export function TextBoxEditor({
         height={box.height}
         transform={`rotate(${box.angle} ${box.x} ${box.y})`}
         pointerEvents="auto"
+        style={{ overflowAnchor: "none" }}
       >
         {draft.placing ? (
           <div className="h-full w-full border border-dashed border-[var(--accent)]" />
@@ -200,7 +201,7 @@ export function TextBoxEditor({
                 resize: "none",
                 border: "none",
                 borderRadius: 0,
-                outline: "1px solid var(--accent)",
+                outline: "none",
                 background: "transparent",
                 color: style.color,
                 padding: 0,

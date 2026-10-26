@@ -1178,6 +1178,26 @@
       "sha256": "3747437d2e263571ea5e71cb66b269cc8ea412204e6e5f46c59808cc353c52fd",
       "targetSha256": "3547946f47413f2b9bb5de570adab07ab252ff7923ccb8bc1c128f7e7696b48a",
       "adaptation": "Original Survey opening loader with the host viewport selector; host supplies Walkthru theme variables."
+    },
+    {
+      "source": "src/utils/polyVertices.js",
+      "target": "utils/polyVertices.js",
+      "sha256": "221063a4a5322702369cf674ca6993f58278423f0db482b756f0a712da5ef819",
+      "targetSha256": "221063a4a5322702369cf674ca6993f58278423f0db482b756f0a712da5ef819"
+    },
+    {
+      "source": "src/components/SVGAnnotationLayer.jsx",
+      "target": "../stroke-layer/poly-selection-controls.tsx",
+      "sha256": "4f1ca329dbf9720496f5cd46f540cdeab8f1280586ddb84979e152cf490c990f",
+      "targetSha256": "b6d72a47e6bd479187a6ddae69b565e147da5909a6127ad194f084d1efe15b3e",
+      "adaptation": "Source polygon/polyline vertex artwork, midpoint insertion, nearest-edge menu, hold timing, minimum-point rules and press gate, adapted to the host page coordinates and saved annotation command path."
+    },
+    {
+      "source": "src/hooks/useSVGInteraction.js",
+      "target": "../selection/mark-edit-entry.ts",
+      "sha256": "ada46850a956325bc38cf12102d8cc4d947aa8a0bc33246093eaa2cd989bd434",
+      "targetSha256": "a28bb5fd7b8ea663405ec499024f3b01eb2574d9dce2cff63a3481842f0e4b71",
+      "adaptation": "Source text double-click selection age and trailing-drag guards, using the original resolveTextDoubleClick predicate across native and imported text."
     }
   ]
 }

@@ -240,7 +240,7 @@ export function useAnnotationEditingCommands({
       if (
         !page || !ownedRoot()?.contains(page) ||
         element?.closest(
-          "[data-node-id], [data-rich-text-toolbar], [data-annotation-editor], [data-pdf-imported-annotation-id], [data-pdf-imported-annotation-layer]",
+          "[data-node-id], [data-rich-text-toolbar], [data-annotation-editor], [data-pdf-imported-annotation-id], [data-pdf-imported-annotation-layer], [data-poly-selection], [data-poly-vertex-menu]",
         )
       )
         return null;

@@ -3,6 +3,9 @@ import {importedMarkupKind} from "../imported-text-markup";
 import {PageMarkPortal} from "../selection/page-mark-compositor";
 import {nativePaintRank,usePageMarkRecords} from "../selection/page-mark-stack";
 import {recordNativeMarkRevision} from "../selection/native-mark-revisions";
+import {createMarkEditEntry} from "../selection/mark-edit-entry";
+import {PolySelectionControls} from "./poly-selection-controls";
+import {editablePoly} from "./poly-edit-model";
 import {useShapeDrafts} from "./use-shape-drafts";
 import {ShapeStrokeView} from "./shape-render";
 import {shapeStyleForKind} from "../shape-style-controls";
@@ -297,8 +300,9 @@ export const StrokeLayer = memo(function StrokeLayer({
     (annotation: AnnotationRecord) => {
       const command = historyCommandForCreate(annotation);
       if (command) commitHistory(command);
+      if (annotation.stroke.shape) selectAnnotation(annotation.id);
     },
-    [commitHistory],
+    [commitHistory, selectAnnotation],
   );
   const recordSavedMutationHistory = useCallback(
     (changes: SavedStrokeMutation[], rows: AnnotationMutationRow[]) => {
@@ -657,10 +661,14 @@ export function PageStrokeOverlay({
   onUpdateAnnotation,
   onPartialErase,
   onPartialEraseRejected,
-  onSelectAnnotation,
-  onClearSelection,
+  onSelectAnnotation: selectAnnotationProp,
+  onClearSelection: clearSelectionProp,
   onPageRendered,
 }: PageStrokeOverlayProps) {
+  const [bboxModeId,setBboxModeId]=useState<string|null>(null);
+  const [editEntry]=useState(createMarkEditEntry);
+  const onSelectAnnotation=useCallback((id:string)=>{editEntry.pick(id,selectedAnnotationIds.has(id));if(!selectedAnnotationIds.has(id))setBboxModeId(null);selectAnnotationProp(id);},[selectedAnnotationIds,selectAnnotationProp,editEntry]);
+  const onClearSelection=useCallback(()=>{setBboxModeId(null);clearSelectionProp();},[clearSelectionProp]);
   const scaleSource=useCanvasScaleSource();
   const annotations = useMemo(() => rankedAnnotations(unsortedAnnotations).map(row => row.annotation), [unsortedAnnotations]);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -738,7 +746,7 @@ export function PageStrokeOverlay({
   const isTextToolActive = activeTool === "text" || activeTool === "callout";
   const isEraserTool = activeTool === "eraser";
   useEraserCursor(svgRef, isEraserTool, eraserRadiusPx);
-  const isSelectTool = activeTool === "select" || activeTool === "pan" || activeTool === "text-select";
+  const isSelectTool = activeTool === "select" || activeTool === "pan" || activeTool === "text-select" || ((isShapeToolActive || isMeasureToolActive) && annotations.some(a=>selectedAnnotationIds.has(a.id)));
   const interactive =
     canMutate &&
     (isDrawingToolActive || isShapeToolActive || isMeasureToolActive || isTextToolActive || isEraserTool);
@@ -1106,7 +1114,7 @@ export function PageStrokeOverlay({
   const handlePointerDown = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
       if (!canMutate || erasePlanning || e.button !== 0 || eraseDragRef.current) return;
-      if(shapeDrafts.down(e))return;
+      if(shapeDrafts.down(e)){onClearSelection();return;}
       if (isEraserTool) {
         const point = eventToPercent(e);
         if (!point) return;
@@ -1194,6 +1202,7 @@ export function PageStrokeOverlay({
     },
     [
       shapeDrafts,
+      onClearSelection,
       resolveShapeSnap,
       commitTextDraft,
       editText,
@@ -1393,8 +1402,10 @@ export function PageStrokeOverlay({
           const annotation = annotations.find(
             (candidate) => candidate.id === transformSession.annotationId,
           );
-          if (annotation)
+          if (annotation) {
+            editEntry.dragged();
             onUpdateAnnotation(annotation, transformPreview.stroke);
+          }
         }
         setTransformSession(null);
         setTransformPreview(null);
@@ -1453,6 +1464,7 @@ export function PageStrokeOverlay({
     },
     [
       shapeDrafts,
+      editEntry,
       updateGroupDrag,
       resolveShapeSnap,
       resolveCalloutPoint,
@@ -1607,6 +1619,9 @@ export function PageStrokeOverlay({
   const singleImported=pageHosts.length===1&&pageHosts[0]?.data?.imported?.annotations.length===1?pageHosts[0].data.imported:null;
   const importedFrame=singleImported?(pageHosts[0]?.selectionFrame??singleImported.annotations[0]!):null;
   const unionBox=singleImported&&importedFrame&&pageRectOnScreen?{left:importedFrame.left*pageRect.w/singleImported.width,top:importedFrame.top*pageRect.h/singleImported.height,width:importedFrame.width*pageRect.w/singleImported.width,height:importedFrame.height*pageRect.h/singleImported.height,angle:importedFrame.rotation}:axisUnionBox;
+
+  const polySelection=selectedRows.length===1&&selectedAnnotation&&selectedStroke&&!selectedStroke.locked&&bboxModeId!==selectedAnnotation.id&&!pageHosts.some(host=>host.kind!=="native")&&editablePoly(selectedStroke,pageRect.w,pageRect.h);
+  const borderFlush=selectedRows.length===1&&selectedStroke?.lineStyle!=="cloud"&&Boolean(selectedStroke?.text||selectedStroke?.shape?.kind==="rect")||Boolean(singleImported&&["square","freetext"].includes(singleImported.annotations[0]!.subtype.toLowerCase()));
 
   // Live pointer frames must not rebuild every saved path on a dense page.
   const savedInk = useMemo(() => (
@@ -1770,7 +1785,7 @@ shouldPaintAnnotations
             onCommit={commitTextDraft} onCancel={() => { textCommitRef.current = textDraft; setTextDraft(null); }} />
         ) : null}
       </svg>
-      {isSelectTool&&unionBox?<svg viewBox={`0 0 ${pageRect.w} ${pageRect.h}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible",pointerEvents:"none",zIndex:62}} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerCancel}><g data-stroke-selection={selectedAnnotation?.id} data-selected-mark-union><SVGSelectionOverlay padding={0} hostHandleAttributes={handle=>({"data-selection-handle":handle==="mtr"?"rotate":handle})} bbox={unionBox} inverseScale={selectionFrame?.rect.width?pageRect.w/selectionFrame.rect.width:visualScreenToLocalScale} locked={pageHosts.some(host=>host.locked||host.data?.native?.some(annotation=>annotation.stroke.textMarkup)||host.data?.imported?.annotations.some(annotation=>importedMarkupKind(annotation.subtype)))} moveOnly={!canMutate} onHandleDrag={(event:ReactPointerEvent<SVGElement>,handle:string)=>{if(pageHosts.reduce((sum,host)=>sum+host.boxes.length,0)>1||pageHosts.some(host=>host.kind==="imported"))beginSelectedMarkTransform(pageHosts,event,handle==="mtr"?"rotate":"resize",handle);else if(selectedAnnotation)beginTransform(event,selectedAnnotation,handle==="mtr"?"rotate":"resize",handle==="mtr"?undefined:handle as ResizeHandle);}} /></g></svg>:null}
+      {isSelectTool&&unionBox?<svg viewBox={`0 0 ${pageRect.w} ${pageRect.h}`} style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible",pointerEvents:"none",zIndex:62}} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerCancel}><g data-stroke-selection={selectedAnnotation?.id} data-selected-mark-union>{polySelection?<PolySelectionControls annotation={selectedAnnotation!} stroke={selectedStroke!} width={pageRect.w} height={pageRect.h} inverseScale={visualScreenToLocalScale} enabled={canMutate&&!selectedAnnotation!.id.startsWith("optimistic-")} onPreview={stroke=>setTransformPreview(stroke?{annotationId:selectedAnnotation!.id,stroke}:null)} onCommit={(annotation,stroke)=>{editEntry.dragged();onUpdateAnnotation(annotation,stroke);}} onMoveShape={event=>beginTransform(event,selectedAnnotation!,"move")} onCancelMove={()=>{setTransformSession(null);setTransformPreview(null);}}/>:<SVGSelectionOverlay padding={borderFlush?0:2} hideBoundingBox={borderFlush} isGroupSelection={Boolean(textDraft?.annotationId)||Boolean(singleImported&&pageHosts[0]?.gesture)} hostHandleAttributes={handle=>({"data-selection-handle":handle==="mtr"?"rotate":handle})} bbox={unionBox} inverseScale={selectionFrame?.rect.width?pageRect.w/selectionFrame.rect.width:visualScreenToLocalScale} locked={pageHosts.some(host=>host.locked||host.data?.native?.some(annotation=>annotation.stroke.textMarkup)||host.data?.imported?.annotations.some(annotation=>importedMarkupKind(annotation.subtype)))} moveOnly={!canMutate} onHandleDrag={(event:ReactPointerEvent<SVGElement>,handle:string)=>{if(pageHosts.reduce((sum,host)=>sum+host.boxes.length,0)>1||pageHosts.some(host=>host.kind==="imported"))beginSelectedMarkTransform(pageHosts,event,handle==="mtr"?"rotate":"resize",handle);else if(selectedAnnotation)beginTransform(event,selectedAnnotation,handle==="mtr"?"rotate":"resize",handle==="mtr"?undefined:handle as ResizeHandle);}} />}</g></svg>:null}
       {shapeDrafts.dialog}
       {shapeDrafts.error?<div role="alert" className="absolute left-4 top-4 z-[100] bg-white p-2 text-red-700">{shapeDrafts.error}</div>:null}
 
@@ -1787,6 +1802,7 @@ shouldPaintAnnotations
                 onPointerDown={
                   isSelectTool
                     ? (event) => {
+                      editEntry.pointer(event.pointerType);
                       if(beginAnnotationArea(event,annotation))return;
                       if(selectedAnnotationIds.size<2 && annotation.stroke.text?.kind === "callout" && calloutLeader(annotation.stroke) && region.index === 0)beginCalloutPart(event,annotation,"box");
                       else beginTransform(event,annotation,"move");
@@ -1794,9 +1810,14 @@ shouldPaintAnnotations
                     : undefined
                 }
                 onDoubleClick={event => {
-                  if (!annotation.stroke.text || !isSelectTool) return;
+                  if (!isSelectTool || annotation.stroke.locked) return;
                   event.stopPropagation();
-                  editText(annotation,eventToPercent(event as unknown as ReactPointerEvent<SVGSVGElement>) ?? undefined);
+                  if(editEntry.justDragged())return;
+                  if(annotation.stroke.text){
+                    if(!editEntry.canEditText(annotation.id,selectedAnnotationIds.has(annotation.id),activeTool)){onSelectAnnotation(annotation.id);return;}
+                    editText(annotation,eventToPercent(event as unknown as ReactPointerEvent<SVGSVGElement>) ?? undefined);
+                  }
+                  else if(annotation.stroke.shape){onSelectAnnotation(annotation.id);setBboxModeId(annotation.id);}
                 }}
                 onPointerMove={(event) =>
                   handlePointerMove(
@@ -1821,7 +1842,7 @@ shouldPaintAnnotations
 })():null}</svg></PageMarkPortal>;
       })}
 
-      {isSelectTool && canMutate && selectedAnnotation && !selectedAnnotation.stroke.locked && selectedStroke ? <CalloutHandles
+      {isSelectTool && canMutate && !textDraft && selectedAnnotation && !selectedAnnotation.stroke.locked && selectedStroke ? <CalloutHandles
         annotation={selectedAnnotation} stroke={selectedStroke} width={pageRect.w} height={pageRect.h} scale={visualScreenToLocalScale}
         onStart={beginCalloutPart}
         onMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}

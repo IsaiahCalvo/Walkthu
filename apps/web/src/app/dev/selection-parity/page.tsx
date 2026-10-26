@@ -9,7 +9,7 @@ function safeRunId(value: string | string[] | undefined) {
   return slug ? `dev-marquee-${slug}` : "dev-marquee";
 }
 
-function buildFixture(id: string, stress = false): WalkthroughDetails {
+function buildFixture(id: string, stress = false, vertices = false): WalkthroughDetails {
   const floorId="10000000-0000-4000-8000-000000000001";
   const assetId="20000000-0000-4000-8000-000000000001";
   return {
@@ -58,6 +58,10 @@ function buildFixture(id: string, stress = false): WalkthroughDetails {
     audioRanges: [],
     annotationsByPage: {[`${floorId}:0`]:[
       {id:"30000000-0000-4000-8000-000000000001",walkthrough_id:id,floor_id:floorId,pageIndex:0,kind:"pen",revision:1,updated_at:"2026-10-25T00:00:00Z",stroke:{color:"#22c55e",widthPx:3,opacity:1,points:[{xPct:.15,yPct:.5},{xPct:.35,yPct:.5},{xPct:.35,yPct:.6},{xPct:.15,yPct:.6},{xPct:.15,yPct:.5}],geometry:{type:"centerline",segments:[[{xPct:.15,yPct:.5},{xPct:.35,yPct:.5},{xPct:.35,yPct:.6},{xPct:.15,yPct:.6},{xPct:.15,yPct:.5}]]},shape:{kind:"rect"}}}
+      ,...(vertices?([
+        {id:"30000000-0000-4000-8000-000000000002",kind:"polygon",points:[{xPct:.55,yPct:.24},{xPct:.8,yPct:.2},{xPct:.85,yPct:.38},{xPct:.6,yPct:.4},{xPct:.55,yPct:.24}]},
+        {id:"30000000-0000-4000-8000-000000000003",kind:"polyline",points:[{xPct:.5,yPct:.68},{xPct:.65,yPct:.78},{xPct:.8,yPct:.68}]},
+      ] as const).map(shape=>({id:shape.id,walkthrough_id:id,floor_id:floorId,pageIndex:0,kind:"pen" as const,revision:1,updated_at:"2026-10-26T00:00:00Z",stroke:{color:"#000000",widthPx:3,opacity:1,points:shape.points.map(p=>({...p})),geometry:{type:"centerline" as const,segments:[shape.points.map(p=>({...p}))]},shape:{kind:shape.kind}}})):[])
     ]},
   };
 }
@@ -65,7 +69,7 @@ function buildFixture(id: string, stress = false): WalkthroughDetails {
 export default async function MarqueeSelectionDevPage({
   searchParams,
 }: {
-  searchParams: Promise<{ run?: string | string[] | undefined; pdf?: string; edit?: string; tabs?: string; uuid?:string; stress?:string }>;
+  searchParams: Promise<{ run?: string | string[] | undefined; pdf?: string; edit?: string; tabs?: string; uuid?:string; stress?:string; vertices?:string }>;
 }) {
   if (process.env.NODE_ENV === "production") {
     notFound();
@@ -74,7 +78,7 @@ export default async function MarqueeSelectionDevPage({
   const query = await searchParams;
   return (
     <MarqueeViewerFixture
-      initialData={buildFixture(safeRunId(query.run??"11111111-1111-4111-8111-111111111111"), query.stress === "1")}
+      initialData={buildFixture(safeRunId(query.run??"11111111-1111-4111-8111-111111111111"), query.stress === "1", query.vertices === "1")}
       withTabs={query.tabs === "1"}
       mode={query.edit === "0" ? "readonly" : "edit"}
     />

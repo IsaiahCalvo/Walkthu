@@ -5,3 +5,4 @@ export function updatePolyDraftPreview(draft:PolyDraft,point:{x:number;y:number}
 export function isPointNearPolyDraftFirstPoint(point:{x:number;y:number},draft:PolyDraft,radius:number):boolean;
 export function resolvePolyDraftFinish(draft:PolyDraft,action?:'finish'|'close'):{ok:false;reason:string}|{ok:true;finalType:'polygon'|'polyline';points:{x:number;y:number}[];closed:boolean};
 export function canFinishPolyDraft(draft:PolyDraft):boolean;
+export function movePolyVertexPoints(points:{x:number;y:number}[],index:number,target:{x:number;y:number}):{x:number;y:number}[];
