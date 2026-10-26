@@ -18,8 +18,9 @@ export function readViewerOpeningState(viewport: HTMLElement): "loading" | "read
   }) ? "ready" : "loading";
 }
 
-export function useViewerOpeningReady({ viewportRef, isActive, isEmpty }: {
+export function useViewerOpeningReady({ viewportRef, initialFitDoneRef, isActive, isEmpty }: {
   viewportRef: RefObject<HTMLDivElement | null>;
+  initialFitDoneRef: RefObject<boolean>;
   isActive: boolean;
   isEmpty: boolean;
 }) {
@@ -39,6 +40,9 @@ export function useViewerOpeningReady({ viewportRef, isActive, isEmpty }: {
           return [page.dataset.pageKey, box.x, box.y, box.width, box.height].join(":");
         }).join("|");
         if (state === "error" || (state === "ready" && geometry === previous)) {
+          // Selection opens another toolbar during a drag. Its DOM changes
+          // must not restart the opening fit under the pointer.
+          initialFitDoneRef.current = true;
           setReady(true);
           return;
         }
@@ -48,6 +52,6 @@ export function useViewerOpeningReady({ viewportRef, isActive, isEmpty }: {
     };
     frame = requestAnimationFrame(check);
     return () => cancelAnimationFrame(frame);
-  }, [isActive, ready, viewportRef]);
+  }, [isActive, ready, viewportRef, initialFitDoneRef]);
   return ready;
 }

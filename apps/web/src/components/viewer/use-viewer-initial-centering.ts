@@ -21,6 +21,7 @@ type UseViewerInitialCenteringArgs = {
   viewportRef: RefObject<HTMLDivElement | null>;
   isActive?:boolean;
   cameraHeldRef?:RefObject<boolean>;
+  initialFitDoneRef?: RefObject<boolean>;
   zoomLayerRef: RefObject<HTMLDivElement | null>;
   userMovedRef: MutableRefObject<boolean>;
   layerNaturalRef: MutableRefObject<ViewerSize>;
@@ -35,6 +36,7 @@ const VIEWER_TOP_INSET = 24;
 export function useViewerInitialCentering({
   isActive=true,
   cameraHeldRef,
+  initialFitDoneRef,
   viewportRef,
   zoomLayerRef,
   userMovedRef,
@@ -90,7 +92,7 @@ export function useViewerInitialCentering({
       measured = true;
       if (layerW === 0 || viewportW === 0) return;
       const page = measureViewerPages(viewport, transformRef.current)[0];
-      if (userMovedRef.current) {
+      if (userMovedRef.current || initialFitDoneRef?.current) {
         if (page) viewport.dataset.viewerPositioned = "true";
         return;
       }
@@ -130,6 +132,7 @@ export function useViewerInitialCentering({
   }, [
     isActive,
     cameraHeldRef,
+    initialFitDoneRef,
     layerNaturalRef,
     applyLiveTransform,
     setTransform,

@@ -311,9 +311,11 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     transform,
   });
 
+  const initialFitDoneRef = useRef(false);
   useViewerInitialCentering({
     isActive,
     cameraHeldRef:pageViewChangingRef,
+    initialFitDoneRef,
     applyLiveTransform,
     viewportRef,
     zoomLayerRef,
@@ -324,7 +326,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
     setTransform,
   });
 
-  const openingReady = useViewerOpeningReady({ viewportRef, isActive, isEmpty });
+  const openingReady = useViewerOpeningReady({ viewportRef, initialFitDoneRef, isActive, isEmpty });
 
   const {
     onZoomIn,

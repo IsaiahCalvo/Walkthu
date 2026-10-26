@@ -9,7 +9,7 @@ function safeRunId(value: string | string[] | undefined) {
   return slug ? `dev-marquee-${slug}` : "dev-marquee";
 }
 
-function buildFixture(id: string): WalkthroughDetails {
+function buildFixture(id: string, stress = false): WalkthroughDetails {
   const floorId="10000000-0000-4000-8000-000000000001";
   const assetId="20000000-0000-4000-8000-000000000001";
   return {
@@ -34,7 +34,7 @@ function buildFixture(id: string): WalkthroughDetails {
             original_filename: "selection-parity.pdf",
             width: 960,
             height: 640,
-            signedUrl: "/dev/selection-parity/file",
+            signedUrl: `/dev/selection-parity/file${stress ? "?stress=1" : ""}`,
           },
         ],
       },
@@ -65,7 +65,7 @@ function buildFixture(id: string): WalkthroughDetails {
 export default async function MarqueeSelectionDevPage({
   searchParams,
 }: {
-  searchParams: Promise<{ run?: string | string[] | undefined; pdf?: string; edit?: string; tabs?: string; uuid?:string }>;
+  searchParams: Promise<{ run?: string | string[] | undefined; pdf?: string; edit?: string; tabs?: string; uuid?:string; stress?:string }>;
 }) {
   if (process.env.NODE_ENV === "production") {
     notFound();
@@ -74,7 +74,7 @@ export default async function MarqueeSelectionDevPage({
   const query = await searchParams;
   return (
     <MarqueeViewerFixture
-      initialData={buildFixture(safeRunId(query.run??"11111111-1111-4111-8111-111111111111"))}
+      initialData={buildFixture(safeRunId(query.run??"11111111-1111-4111-8111-111111111111"), query.stress === "1")}
       withTabs={query.tabs === "1"}
       mode={query.edit === "0" ? "readonly" : "edit"}
     />
