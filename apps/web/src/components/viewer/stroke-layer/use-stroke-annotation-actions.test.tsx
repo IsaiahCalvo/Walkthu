@@ -97,6 +97,32 @@ function renderActions(state = callbacks()) {
 }
 
 describe("useStrokeAnnotationActions", () => {
+  it("keeps consecutive edits visible and rebases each save on our prior confirmed revision", async () => {
+    let finishFirst!: (value: unknown) => void;
+    mutateSavedAnnotationsAction.mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }));
+    const last = {...next,color:'#ff0000'};
+    mutateSavedAnnotationsAction.mockResolvedValueOnce({ok:true,annotations:[{id:annotationId,revision:7,updatedAt:'second',deletedAt:null,stroke:last}]});
+    const confirmed=vi.fn(),state=callbacks();
+    const {result}=renderHook(()=>useStrokeAnnotationActions({walkthroughId,...state,onSavedMutationConfirmed:confirmed}),{wrapper:({children})=>wrapper({children})});
+    let first!:Promise<void>,second!:Promise<void>;
+    await act(async()=>{first=result.current.handleStrokeUpdated(annotation(),next);await Promise.resolve();});
+    await waitFor(()=>expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    await act(async()=>{second=result.current.handleStrokeUpdated({...annotation(),stroke:next},last);await Promise.resolve();});
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1);
+    expect(result.current.mutationError).toBeNull();
+    expect(state.setAnnotationPatch).toHaveBeenLastCalledWith(annotationId,expect.objectContaining({stroke:last}));
+    const pendingStart=state.setAnnotationPatch.mock.calls.length;
+    await act(async()=>{
+      finishFirst({ok:true,annotations:[{id:annotationId,revision:6,updatedAt:'first',deletedAt:null,stroke:next}]});
+      await Promise.all([first,second]);
+    });
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(2);
+    expect(mutateSavedAnnotationsAction.mock.calls[1]![0].operations[0]).toMatchObject({annotationId,expectedRevision:6,stroke:last});
+    expect(state.setAnnotationPatch.mock.calls.slice(pendingStart).every(call=>call[1].stroke===last)).toBe(true);
+    expect(state.setAnnotationPatch).toHaveBeenLastCalledWith(annotationId,{stroke:last,revision:7,updated_at:'second'});
+    expect(confirmed.mock.calls[1]![0][0].annotation).toMatchObject({stroke:next,revision:6});
+  });
+
   it("keeps rapid strokes visible and saves each in order while the first request is pending", async () => {
     let resolveFirst!: (value: unknown) => void;
     createAnnotationAction.mockImplementationOnce(() => new Promise(resolve => { resolveFirst = resolve; }));
@@ -522,4 +548,18 @@ describe("useStrokeAnnotationActions", () => {
       expect.objectContaining({ revision: 6 }),
     );
   });
+  it("rolls back and cancels queued edits when the earlier save conflicts", async () => {
+    let finish!: (value:unknown)=>void;
+    mutateSavedAnnotationsAction.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+    const {result,state}=renderActions();
+    let first!:Promise<void>,second!:Promise<void>;
+    await act(async()=>{first=result.current.handleStrokeUpdated(annotation(),next);await Promise.resolve();});
+    await act(async()=>{second=result.current.handleStrokeUpdated({...annotation(),stroke:next},{...next,color:'#ff0000'});await Promise.resolve();});
+    await act(async()=>{finish({ok:false,reason:'Stroke changed elsewhere.'});await Promise.all([first,second]);});
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1);
+    expect(state.setAnnotationPatch).toHaveBeenLastCalledWith(annotationId,{stroke:previous,revision:5,updated_at:'2026-07-14T00:00:00.000Z'});
+    expect(result.current.mutationError?.message).toMatch(/changed elsewhere/i);
+    expect(result.current.mutationError?.retryable).toBe(false);
+  });
+
 });

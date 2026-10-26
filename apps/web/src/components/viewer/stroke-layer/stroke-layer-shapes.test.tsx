@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
@@ -287,6 +287,43 @@ describe("StrokeLayer shapes", () => {
     fireEvent.doubleClick(hit);
     await waitFor(()=>expect(document.querySelector('[data-selection-handle]')).toBeTruthy());
     expect(screen.queryAllByRole("button",{name:"Add vertex"})).toHaveLength(0);
+  });
+
+  it("accepts another selected-line drag while the first drag is still saving", async () => {
+    const id='11111111-1111-4111-8111-111111111111';
+    const points=[{xPct:.2,yPct:.2},{xPct:.8,yPct:.2}];
+    const annotation={id,walkthrough_id:'walkthrough-1',floor_id:'floor-1',pageIndex:0,kind:'pen' as const,revision:1,updated_at:'',stroke:{points,geometry:{type:'centerline' as const,segments:[points]},color:'#000000',widthPx:2,opacity:1,shape:{kind:'line' as const}}};
+    let finish!: (value:unknown)=>void;
+    mutateSavedAnnotationsAction.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+    mutateSavedAnnotationsAction.mockImplementationOnce(async input=>({ok:true,annotations:[{id,revision:3,updatedAt:'second',deletedAt:null,stroke:input.operations[0].stroke}]}));
+    for(const revision of [4,5])mutateSavedAnnotationsAction.mockImplementationOnce(async input=>({ok:true,annotations:[{id,revision,updatedAt:'undo',deletedAt:null,stroke:input.operations[0].stroke}]}));
+    render(<ViewerActiveStateProvider value={{walkthroughId:'walkthrough-1',isActive:true}}><div data-testid="viewer-viewport"><div data-page-key="floor-1:0"/><StrokeLayer walkthroughId="walkthrough-1" floors={[{id:'floor-1',name:'Floor',level_index:0,active_asset_id:null,floor_assets:[]}]} pageCount={{'floor-1':1}} activeTool="select" annotationsByPage={{'floor-1:0':[annotation]}}/></div></ViewerActiveStateProvider>);
+    const hit=await waitFor(()=>{const el=document.querySelector('[data-stroke-hit-segment]');expect(el).toBeTruthy();return el!;});
+    fireEvent.pointerDown(hit,{pointerId:30,button:0,clientX:500,clientY:100});
+    fireEvent.pointerUp(hit,{pointerId:30,button:0,clientX:500,clientY:100});
+    const bend=await screen.findByRole('button',{name:'Drag to bend'});
+    fireEvent.pointerDown(bend,{pointerId:31,button:0,clientX:500,clientY:100});
+    fireEvent.pointerUp(document.querySelector('[data-line-selection]')!,{pointerId:31,button:0,clientX:500,clientY:250});
+    await waitFor(()=>expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    const firstStroke=mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0].stroke;
+    fireEvent.pointerDown(screen.getByRole('button',{name:'Move line end'}),{pointerId:32,button:0,clientX:800,clientY:100});
+    fireEvent.pointerUp(document.querySelector('[data-line-selection]')!,{pointerId:32,button:0,clientX:900,clientY:150});
+    expect(document.querySelector('[data-handle="p2"]')?.getAttribute('cx')).toBe('900');
+    expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1);
+    finish({ok:true,annotations:[{id,revision:2,updatedAt:'first',deletedAt:null,stroke:firstStroke}]});
+    await waitFor(()=>expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(2));
+    expect(mutateSavedAnnotationsAction.mock.calls[1]![0].operations[0]).toMatchObject({expectedRevision:2,stroke:{points:[{xPct:.2,yPct:.2},{xPct:.9,yPct:.3}]}});
+    await waitFor(()=>expect(document.querySelector('[data-handle="p2"]')?.getAttribute('cx')).toBe('900'));
+    await act(async()=>{await Promise.resolve();});
+    fireEvent.keyDown(window,{key:'z',ctrlKey:true});
+    await waitFor(()=>expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(3));
+    expect(mutateSavedAnnotationsAction.mock.calls[2]![0].operations[0]).toMatchObject({expectedRevision:3,stroke:firstStroke});
+    await waitFor(()=>expect(document.querySelector('[data-handle="p2"]')?.getAttribute('cx')).toBe('800'));
+    await act(async()=>{await Promise.resolve();});
+    fireEvent.keyDown(window,{key:'z',ctrlKey:true});
+    await waitFor(()=>expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(4));
+    expect(mutateSavedAnnotationsAction.mock.calls[3]![0].operations[0].stroke.shape.midpoint).toBeUndefined();
+
   });
 
 });

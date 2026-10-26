@@ -184,7 +184,7 @@ function usableRowSpan(rowRect) {
   return { left, right };
 }
 
-export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, overflowSlotsRef }) {
+export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, overflowSlotsRef, flow = false }) {
   const [plan, setPlan] = useState(DEFAULT_TOOLBAR_PLAN);
   const planRef = useRef(plan);
   planRef.current = plan;
@@ -213,7 +213,9 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
     const exportButton = host.querySelector('[data-toolbar-export]');
     const cluster = host.querySelector('[data-tool-toolbar]');
     if (!cluster) return false;
-    const clusterRect = cluster.getBoundingClientRect();
+    // Walkthru's retained Node/pin/Start controls need a scrolling narrow row.
+    // Its inline Pan/Select and loadout must not count as the group icons.
+    const clusterRect = (flow ? host.querySelector('[data-toolbar-group-icons]') || cluster : cluster).getBoundingClientRect();
 
     // RULED 2026-09-26 owner: fixed centred groups + animated loadouts (w47).
     // The group icons centre on the column between the two slim rails (the
@@ -242,7 +244,7 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
     const hostStyle = window.getComputedStyle(host);
     const toolGap = parseFloat(hostStyle.getPropertyValue('--chrome-tool-gap')) || 6;
     const surveyRoom = (parseFloat(hostStyle.getPropertyValue('--chrome-control-w')) || 28) + toolGap;
-    const top = planTopBar({
+    const top = flow ? { anchor: 'start', shift: 0, clusterLeft: clusterRect.left - hostRect.left } : planTopBar({
       barWidth: hostRect.width,
       startRight: rel(undo, 'right') ?? 0,
       leftBlockWidth: leftBlock ? leftBlock.getBoundingClientRect().width : 0,
@@ -354,7 +356,7 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
     planRef.current = next;
     setPlan(next);
     return true;
-  }, [hostRef, formatRowRef, overflowSlotsRef]);
+  }, [hostRef, formatRowRef, overflowSlotsRef, flow]);
 
   // Every render: the armed tool, the selection or a "Mixed" label may have
   // changed what the formatting row holds, or shown / hidden the row.

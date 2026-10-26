@@ -310,7 +310,7 @@
       "source": "src/hooks/useResponsiveToolbar.js",
       "target": "hooks/useResponsiveToolbar.js",
       "sha256": "598228b8d519a8df0610ab8dd4d9a0b1fbb7c10e51fcdcd7019403ffa65e2204",
-      "targetSha256": "598228b8d519a8df0610ab8dd4d9a0b1fbb7c10e51fcdcd7019403ffa65e2204"
+      "targetSha256": "3c22585ec3ebe007f059b7cb103415a10111c7ff48b25e249a6d72ae50271c86"
     },
     {
       "source": "src/utils/loadoutTransition.js",
@@ -428,7 +428,7 @@
       "source": "src/AppShell.jsx",
       "target": "toolbar-chrome.tsx",
       "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
-      "targetSha256": "837afde67285fda2f4a589b95b225af235741c3cd47ba15a1e946d7c852e99ce",
+      "targetSha256": "5c5f79f82f92ec020fe7f3fe89986785d188478a8bb4094376d22cf4150172e2",
       "adaptation": "Extracted toolbar hosts/settings with Walkthru typed state, action and palette adapters; own pins retained; excluded Survey/Spaces/Layers."
     },
     {
@@ -1231,6 +1231,13 @@
       "sha256": "ada46850a956325bc38cf12102d8cc4d947aa8a0bc33246093eaa2cd989bd434",
       "targetSha256": "124c785ce40eebb4c195f4b20f8df12d8d132520b2bbd507fba62b413933d9ac",
       "adaptation": "Use snapDraggedPoint drawSnapEventOptions/resolveDrawSnap for drawing and endpoint/vertex edits; host strokes provide final page-coordinate snap targets and retain Walkthru snapping preferences."
+    },
+    {
+      "source": "src/AppShell.jsx",
+      "target": "toolbar-main-row.tsx",
+      "sha256": "163b2cd0e09c60042c341e36e65574b21de92d43689a45de19a7fea89bc3b23f",
+      "targetSha256": "01fd8f170eca6f7735060674601963dceb4b6b0b720346816881db673e1ab008",
+      "adaptation": "Survey main-row hosts separated from the lazy motion engine; Walkthru own Node/pin/Start controls retained. A distinct icon-group anchor keeps formatting centred in the narrow scrolling row."
     }
   ]
 }

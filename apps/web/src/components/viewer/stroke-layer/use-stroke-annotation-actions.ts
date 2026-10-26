@@ -79,6 +79,16 @@ export function useStrokeAnnotationActions({
   const gate = mutationGate ?? localMutationGate;
   const [mutationBusy, setMutationBusy] = useState(false);
   const createQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const editQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const editSequenceRef = useRef(0);
+  const pendingEditsRef = useRef(new Map<string, { sequence: number; stroke: AnnotationStroke }>());
+  const cancelledEditsRef = useRef(new Map<string, number>());
+  const confirmedEditsRef = useRef(new Map<string, AnnotationRecord>());
+  const applySavedPatch = useCallback((id: string, patch: OptimisticAnnotationPatch) => {
+    const pending = pendingEditsRef.current.get(id);
+    // A confirmed earlier drag must not paint over a newer queued drag.
+    setAnnotationPatch(id, pending ? { ...patch, stroke: pending.stroke } : patch);
+  }, [setAnnotationPatch]);
 
   const requireActiveViewer = useCallback(() => {
     if (ownsActiveViewer) return true;
@@ -253,7 +263,7 @@ export function useStrokeAnnotationActions({
         setMutationError(null);
         for (const change of preparedChanges) {
           if (change.stroke) {
-            setAnnotationPatch(change.annotation.id, {
+            applySavedPatch(change.annotation.id, {
               stroke: change.stroke,
               revision: change.annotation.revision,
               updated_at: change.annotation.updated_at,
@@ -281,7 +291,11 @@ export function useStrokeAnnotationActions({
             const change = preparedChanges[index]!;
             const authoritative = result.annotations[index]!;
             if (change.stroke && authoritative.stroke) {
-              setAnnotationPatch(change.annotation.id, {
+              confirmedEditsRef.current.set(change.annotation.id, {
+                ...change.annotation, stroke: authoritative.stroke,
+                revision: authoritative.revision, updated_at: authoritative.updatedAt,
+              });
+              applySavedPatch(change.annotation.id, {
                 stroke: authoritative.stroke,
                 revision: authoritative.revision,
                 updated_at: authoritative.updatedAt,
@@ -295,6 +309,8 @@ export function useStrokeAnnotationActions({
         }
 
         for (const change of preparedChanges) {
+          pendingEditsRef.current.delete(change.annotation.id);
+          cancelledEditsRef.current.set(change.annotation.id, editSequenceRef.current);
           if (change.stroke) {
             setAnnotationPatch(
               change.annotation.id,
@@ -328,6 +344,7 @@ export function useStrokeAnnotationActions({
       requireActiveViewer,
       restoreAnnotationDeleted,
       setAnnotationPatch,
+      applySavedPatch,
       walkthroughId,
     ],
   );
@@ -363,12 +380,29 @@ export function useStrokeAnnotationActions({
 
   const handleStrokeUpdated = useCallback(
     async (annotation: AnnotationRecord, stroke: AnnotationStroke) => {
-      await commitSavedStrokeMutation(
-        [{ annotation, stroke }],
-        cryptoRandomUuid(),
-      );
+      if (!requireActiveViewer()) return;
+      if (!isValidAnnotationRevision(annotation.revision) || !canonicalGeometry(stroke) || (gate.isBusy() && !gate.whenIdle)) {
+        await commitSavedStrokeMutation([{ annotation, stroke }], cryptoRandomUuid());
+        return;
+      }
+      const sequence = ++editSequenceRef.current;
+      pendingEditsRef.current.set(annotation.id, { sequence, stroke });
+      setAnnotationPatch(annotation.id, { stroke, revision: annotation.revision, updated_at: annotation.updated_at });
+      const commit = async () => {
+        while (gate.isBusy() && gate.whenIdle) await gate.whenIdle();
+        if (sequence <= (cancelledEditsRef.current.get(annotation.id) ?? 0)) return;
+        const confirmed = confirmedEditsRef.current.get(annotation.id);
+        // Only our confirmed saves can advance a queued edit's revision.
+        // An unseen remote edit still fails the server's revision check.
+        const base = confirmed && (confirmed.revision ?? 0) >= (annotation.revision ?? 0) ? confirmed : annotation;
+        await commitSavedStrokeMutation([{ annotation: base, stroke }], cryptoRandomUuid());
+        if (pendingEditsRef.current.get(annotation.id)?.sequence === sequence) pendingEditsRef.current.delete(annotation.id);
+      };
+      const queued = editQueueRef.current.then(commit, commit);
+      editQueueRef.current = queued;
+      await queued;
     },
-    [commitSavedStrokeMutation],
+    [commitSavedStrokeMutation, gate, requireActiveViewer, setAnnotationPatch],
   );
 
   const handlePartialErase = useCallback(

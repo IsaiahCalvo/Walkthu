@@ -33,7 +33,7 @@ export function SurveyToolbarChrome({left,groups,loadout,extras,history,actions,
   const [ghost,setGhost]=useState<HTMLDivElement|null>(null);
   const [holder,setHolder]=useState<HTMLDivElement|null>(null);
   const [formatGhost,setFormatGhost]=useState<HTMLDivElement|null>(null);
-  const plan=useResponsiveToolbar({hostRef,formatRowRef:formatRef,enabled:true,overflowSlotsRef:overflowRef});
+  const plan=useResponsiveToolbar({hostRef,formatRowRef:formatRef,enabled:true,overflowSlotsRef:overflowRef,flow});
   useLoadoutTransition(slot,ghost,true);
   useRowCrossfade(holder,formatGhost,true);
   const attachFormat=useCallback((node:HTMLDivElement|null)=>{formatRef.current=node;setFormatEl(node)},[]);
