@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import { createPortal } from "react-dom";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { PinSidebarPanel } from "./pin-sidebar-panel";
@@ -284,10 +284,7 @@ export function PinSidebar({
     }
   }
 
-  // 03.5-09 polish: portal to #viewer-pin-sidebar-root (sibling of the canvas
-  // viewport, NOT document.body) so the sidebar inherits the canvas viewport's
-  // vertical bounds and never extends over the top header bar. Mirrors the
-  // notes-drawer portal-to-rail-root pattern.
+  // The viewer portal keeps the sidebar below the toolbar and within the canvas.
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
   useEffect(() => {
     queueMicrotask(() => {
@@ -297,16 +294,18 @@ export function PinSidebar({
 
   // The sidebar sits beside the workspace rail, so the canvas and zoom controls
   // must reserve their combined width even while the workspace is collapsed.
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!portalTarget) return;
+    const scope = portalTarget.closest<HTMLElement>('[data-testid="walkthrough-viewer"]') ?? portalTarget;
     if (open) {
-      document.documentElement.style.setProperty("--pin-sidebar-width", SIDEBAR_RESERVED_WIDTH);
+      scope.style.setProperty("--pin-sidebar-width", SIDEBAR_RESERVED_WIDTH);
     } else {
-      document.documentElement.style.removeProperty("--pin-sidebar-width");
+      scope.style.removeProperty("--pin-sidebar-width");
     }
     return () => {
-      document.documentElement.style.removeProperty("--pin-sidebar-width");
+      scope.style.removeProperty("--pin-sidebar-width");
     };
-  }, [open]);
+  }, [open, portalTarget]);
 
   if (!portalTarget) return null;
   return createPortal(

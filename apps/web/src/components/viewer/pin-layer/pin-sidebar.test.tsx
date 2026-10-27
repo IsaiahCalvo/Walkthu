@@ -12,7 +12,7 @@
 // header — the editor + carousels are out of scope for D-24.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, render, fireEvent, screen, cleanup } from "@testing-library/react";
+import { act, render, fireEvent, screen, cleanup, waitFor } from "@testing-library/react";
 import { updateNodeAction, upsertNodeNotesAction } from "@/app/actions/node-actions";
 import { ViewerModeProvider } from "../viewer-mode";
 import { draftKey } from "./pin-draft-persistence";
@@ -81,10 +81,7 @@ describe("PinSidebar — D-24: × dispatches SIDEBAR_CLOSED + POPUP_OPENED in or
     window.localStorage.clear();
     updateNodeMock.mockReset().mockResolvedValue({ ok: true, updatedAt: "2026-10-10T12:00:00Z" });
     upsertNotesMock.mockReset().mockResolvedValue({ ok: true, updatedAt: "2026-10-10T12:00:00Z" });
-    // 03.5-09 polish: PinSidebar portals to #viewer-pin-sidebar-root (a sibling
-    // of the canvas viewport in production). Inject one into the test DOM so
-    // the portal mounts; without it createPortal returns null and the sidebar
-    // never renders.
+    // Standalone tests supply the viewer portal used by the sidebar.
     if (!document.getElementById("viewer-pin-sidebar-root")) {
       const root = document.createElement("div");
       root.id = "viewer-pin-sidebar-root";
@@ -105,13 +102,32 @@ describe("PinSidebar — D-24: × dispatches SIDEBAR_CLOSED + POPUP_OPENED in or
     const sidebar = await screen.findByTestId("pin-sidebar");
     expect(sidebar.classList.contains("right-[var(--notes-rail-width,0px)]")).toBe(true);
     expect(sidebar.style.maxWidth).toBe("max(0px, calc(100% - var(--notes-rail-width, 0px)))");
-    expect(document.documentElement.style.getPropertyValue("--pin-sidebar-width")).toBe("calc(min(380px, max(0px, calc(100% - var(--notes-rail-width, 0px)))) + var(--notes-rail-width, 0px))");
+    expect(document.getElementById("viewer-pin-sidebar-root")!.style.getPropertyValue("--pin-sidebar-width")).toBe("calc(min(380px, max(0px, calc(100% - var(--notes-rail-width, 0px)))) + var(--notes-rail-width, 0px))");
     document.documentElement.style.setProperty("--notes-rail-width", "min(340px, calc(100vw - 16px))");
-    expect(document.documentElement.style.getPropertyValue("--pin-sidebar-width")).toBe("calc(min(380px, max(0px, calc(100% - var(--notes-rail-width, 0px)))) + var(--notes-rail-width, 0px))");
+    expect(document.getElementById("viewer-pin-sidebar-root")!.style.getPropertyValue("--pin-sidebar-width")).toBe("calc(min(380px, max(0px, calc(100% - var(--notes-rail-width, 0px)))) + var(--notes-rail-width, 0px))");
 
     rerender(<PinSidebar {...sidebarProps} open={false} />);
-    expect(document.documentElement.style.getPropertyValue("--pin-sidebar-width")).toBe("");
+    expect(document.getElementById("viewer-pin-sidebar-root")!.style.getPropertyValue("--pin-sidebar-width")).toBe("");
     expect(document.documentElement.style.getPropertyValue("--notes-rail-width")).toBe("min(340px, calc(100vw - 16px))");
+  });
+
+  it("keeps one viewer's pin reservation when another retained sidebar is closed", async () => {
+    const one=document.createElement("div"), two=document.createElement("div");
+    one.dataset.testid=two.dataset.testid="walkthrough-viewer";
+    one.style.setProperty("--notes-rail-width","308px");two.style.setProperty("--notes-rail-width","48px");
+    const a=document.createElement("div"), b=document.createElement("div");a.id="pin-rail-one";b.id="pin-rail-two";
+    one.append(a);two.append(b);document.body.append(one,two);
+    document.documentElement.style.setProperty("--pin-sidebar-width","11px");
+    try {
+      const view=render(<><PinSidebar key="one" {...sidebarProps} portalRootId="pin-rail-one"/><PinSidebar key="two" {...sidebarProps} walkthroughId="w2" portalRootId="pin-rail-two" open={false}/></>);
+      await waitFor(()=>expect(one.style.getPropertyValue("--pin-sidebar-width")).not.toBe(""));
+      expect(two.style.getPropertyValue("--pin-sidebar-width")).toBe("");
+      expect(document.documentElement.style.getPropertyValue("--pin-sidebar-width")).toBe("11px");
+      expect(one.style.getPropertyValue("--notes-rail-width")).toBe("308px");
+      view.rerender(<><PinSidebar key="one" {...sidebarProps} portalRootId="pin-rail-one"/></>);
+      expect(one.style.getPropertyValue("--pin-sidebar-width")).not.toBe("");
+      view.unmount();expect(one.style.getPropertyValue("--pin-sidebar-width")).toBe("");
+    } finally {one.remove();two.remove();document.documentElement.style.removeProperty("--pin-sidebar-width");}
   });
 
   it("restores a saved recovery title without discarding it on a failed save", async () => {

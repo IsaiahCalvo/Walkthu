@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type Dispatch, type ReactElement } from "react";
+import { useEffect, useLayoutEffect, useState, type Dispatch, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 import type {
   ActionItemRecord,
@@ -134,15 +134,18 @@ export function GlobalWorkspacePanel({
     });
   }, [dispatch, walkthroughId]);
 
-  useEffect(() => {
-    document.documentElement.style.setProperty(
+  useLayoutEffect(() => {
+    if (!portalTarget) return;
+    // Retained, hidden viewers must not resize another document's open rail.
+    const scope = portalTarget.closest<HTMLElement>('[data-testid="walkthrough-viewer"]') ?? portalTarget;
+    scope.style.setProperty(
       "--notes-rail-width",
       open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
     );
     return () => {
-      document.documentElement.style.removeProperty("--notes-rail-width");
+      scope.style.removeProperty("--notes-rail-width");
     };
-  }, [open]);
+  }, [open, portalTarget]);
 
   function openTab(tabId: WorkspaceTab) {
     setActiveTab(tabId);

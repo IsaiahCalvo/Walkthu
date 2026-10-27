@@ -62,7 +62,7 @@ vi.mock("./global-workspace-meeting-notes-tab", () => ({
   GlobalWorkspaceMeetingNotesTab: () => <div>Summary content</div>,
 }));
 
-function PanelHarness({ initiallyOpen = true }: { initiallyOpen?: boolean }) {
+function PanelHarness({ initiallyOpen = true, walkthroughId = "walkthrough-1", portalRootId }: { initiallyOpen?: boolean; walkthroughId?: string; portalRootId?: string }) {
   const [open, setOpen] = useState(initiallyOpen);
   const { activeTool } = useViewerToolState({ initialTool: "pen", readonly: false, isActive: true });
   const dispatch = (action: PinLayerAction) => {
@@ -71,7 +71,8 @@ function PanelHarness({ initiallyOpen = true }: { initiallyOpen?: boolean }) {
   return <>
     <output data-testid="pdf-tool">{activeTool}</output>
     <GlobalWorkspacePanel
-      walkthroughId="walkthrough-1"
+      walkthroughId={walkthroughId}
+      portalRootId={portalRootId}
       open={open}
       notes={null}
       globalMedia={[]}
@@ -105,11 +106,31 @@ describe("GlobalWorkspacePanel Notes integration", () => {
     const rail = await screen.findByTestId("global-workspace-panel");
     expect(rail.style.width).toBe("308px");
     expect(rail.style.maxWidth).toBe("100%");
-    expect(document.documentElement.style.getPropertyValue("--notes-rail-width")).toBe("308px");
+    expect(portal.style.getPropertyValue("--notes-rail-width")).toBe("308px");
     fireEvent.click(screen.getByRole("button", { name: "Notes" }));
     await waitFor(() => expect(rail.style.width).toBe("48px"));
     expect(rail.style.maxWidth).toBe("100%");
-    expect(document.documentElement.style.getPropertyValue("--notes-rail-width")).toBe("48px");
+    expect(portal.style.getPropertyValue("--notes-rail-width")).toBe("48px");
+  });
+
+  it("keeps each retained viewer's rail width through opening, resizing and unmounting another viewer", async () => {
+    const one=document.createElement("div"), two=document.createElement("div");
+    one.dataset.testid=two.dataset.testid="walkthrough-viewer";
+    const a=document.createElement("div"), b=document.createElement("div");
+    a.id="rail-one";b.id="rail-two";one.append(a);two.append(b);document.body.append(one,two);
+    document.documentElement.style.setProperty("--notes-rail-width","48px");
+    try {
+      const view=render(<><PanelHarness key="one" walkthroughId="one" portalRootId="rail-one"/><PanelHarness key="two" walkthroughId="two" portalRootId="rail-two" initiallyOpen={false}/></>);
+      await waitFor(()=>expect(one.style.getPropertyValue("--notes-rail-width")).toBe("308px"));
+      expect(two.style.getPropertyValue("--notes-rail-width")).toBe("48px");
+      window.dispatchEvent(new Event("resize"));
+      expect(one.style.getPropertyValue("--notes-rail-width")).toBe("308px");
+      expect(document.documentElement.style.getPropertyValue("--notes-rail-width")).toBe("48px");
+      view.rerender(<PanelHarness key="one" walkthroughId="one" portalRootId="rail-one"/>);
+      expect(one.style.getPropertyValue("--notes-rail-width")).toBe("308px");
+      expect(two.style.getPropertyValue("--notes-rail-width")).toBe("");
+      view.unmount();expect(one.style.getPropertyValue("--notes-rail-width")).toBe("");
+    } finally {one.remove();two.remove();document.documentElement.style.removeProperty("--notes-rail-width");}
   });
 
   it("retains one Notes editor through tab switches and rail collapse", async () => {
