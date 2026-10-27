@@ -56,7 +56,7 @@ describe("TipTapEditor readonly legacy rendering", () => {
     expect(container.querySelector("strong")?.textContent).toBe("Original bold note");
     expect(container.querySelector("table")?.textContent).toContain("Original table cell");
     expect(container.querySelector('img[src="/original-image.png"]')).not.toBeNull();
-    expect(container.querySelector("canvas")?.getAttribute("width")).toBe("320");
+    expect(container.querySelector('img[alt="Saved note drawing"]')?.getAttribute("width")).toBe("320");
     expect(screen.queryByRole("button", { name: "Format notes" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Pen tool" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Edit image width percent" })).toBeNull();
@@ -102,7 +102,7 @@ describe("TipTapEditor readonly legacy rendering", () => {
       expect(container.querySelector(".tiptap")?.getAttribute("contenteditable")).toBe("false");
       expect(screen.queryByRole("button", { name: "Pen tool" })).toBeNull();
     });
-    expect(container.querySelector("canvas")).not.toBeNull();
+    expect(container.querySelector('img[alt="Saved note drawing"]')).not.toBeNull();
     rerender(<TipTapEditor content={content} placeholder="Legacy notes" density="full" onChange={onChange} />);
     await screen.findByRole("button", { name: "Pen tool" });
     expect(container.querySelector(".tiptap")?.getAttribute("contenteditable")).toBe("true");

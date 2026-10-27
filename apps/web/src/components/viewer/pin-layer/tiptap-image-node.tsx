@@ -35,6 +35,7 @@ import {
   type NodeViewProps,
 } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
+import { useIsReadonly } from "../viewer-mode";
 
 function clampWidthPct(v: number): number {
   return Math.max(5, Math.min(100, v));
@@ -50,11 +51,13 @@ export function derivePctFromPx(committedPx: number, containerWidthPx: number): 
   return clampWidthPct(Math.round((committedPx / safeContainer) * 100));
 }
 
-function ImageWithWidthInputView({
+export function ImageWithWidthInputView({
   node,
+  editor,
   updateAttributes,
   selected,
 }: NodeViewProps) {
+  const isReadonly = useIsReadonly() || editor?.isEditable === false;
   const widthPct = (node.attrs.widthPct as number | null) ?? null;
   const width = (node.attrs.width as number | null) ?? null;
   const [editing, setEditing] = useState(false);
@@ -69,14 +72,15 @@ function ImageWithWidthInputView({
   // The guard `if (width == null) return` prevents an infinite loop: after we
   // write `width: null`, the effect re-runs but exits immediately.
   useEffect(() => {
-    if (width == null) return;
+    if (isReadonly || (editor?.isEditable as boolean) === false || width == null) return;
     const containerEl = wrapperRef.current?.parentElement;
     const containerWidth = containerEl?.getBoundingClientRect().width ?? 1;
     const derived = derivePctFromPx(width, containerWidth);
     updateAttributes({ widthPct: derived, width: null });
-  }, [width, updateAttributes]);
+  }, [width, updateAttributes, isReadonly, editor]);
 
   function commitInput(rawValue: string) {
+    if (isReadonly || (editor?.isEditable as boolean) === false) return;
     const parsed = Number(rawValue);
     if (!Number.isFinite(parsed)) {
       setEditing(false);
@@ -102,11 +106,12 @@ function ImageWithWidthInputView({
       <img
         src={(node.attrs.src as string | undefined) ?? ""}
         alt={(node.attrs.alt as string | undefined) ?? ""}
-        // STRICT: only widthPct drives style. Never fall back to attrs.width.
-        style={widthPct != null ? { width: `${widthPct}%` } : undefined}
+        // Readonly legacy pixels are displayed without normalizing stored attrs.
+        // A persisted widthPct still takes precedence over any stale pixel width.
+        style={widthPct != null ? { width: `${widthPct}%` } : isReadonly && width != null ? { width: `${width}px` } : undefined}
         draggable={false}
       />
-      {selected && (
+      {selected && !isReadonly && (
         <div className="image-width-input">
           {editing ? (
             <input
