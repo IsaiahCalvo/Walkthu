@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import { SurveyScrollbars } from "@/components/viewer/survey/survey-scrollbars";
+import { AgentToolsBridge } from "@/components/agents/agent-tools-bridge";
 import DevLogger from "@/components/dev/dev-logger";
+import { AppViewport } from "@/components/app-viewport";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,11 +26,12 @@ export const metadata: Metadata = {
 // Block native browser zoom (touch pinch on mobile, also a hint to desktop
 // browsers). The viewer has its own zoom layer; native zoom breaks layout.
 // Keyboard zoom and Ctrl+wheel are blocked in tab-shell.tsx.
-export const viewport = {
+export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -46,15 +49,18 @@ export default async function RootLayout({
         suppressHydrationWarning
         className="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
       >
-        <SurveyScrollbars />
-        {user ? (
-          <TabShellWrapper user={user}>{children}</TabShellWrapper>
-        ) : (
-          children
-        )}
-        {process.env.NODE_ENV === "development" || user?.accountPlan === "developer" ? (
-          <DevLogger />
-        ) : null}
+        <AppViewport>
+          <SurveyScrollbars />
+          {user ? <AgentToolsBridge authenticated /> : null}
+          {user ? (
+            <TabShellWrapper user={user}>{children}</TabShellWrapper>
+          ) : (
+            children
+          )}
+          {process.env.NODE_ENV === "development" || user?.accountPlan === "developer" ? (
+            <DevLogger />
+          ) : null}
+        </AppViewport>
       </body>
     </html>
   );

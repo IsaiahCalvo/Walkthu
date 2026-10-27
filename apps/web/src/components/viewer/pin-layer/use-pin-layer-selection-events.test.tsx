@@ -192,6 +192,29 @@ describe("active viewer annotation events", () => {
 
     removeListener();
   });
+
+  it("keeps select-all inside Notes canvas, expanded dialog and popover controls", () => {
+    render(<>
+      <SelectionViewerHarness walkthroughId="walk-a" isActive />
+      <section data-notes-document="walkthrough-notes">
+        <div data-testid="notes-canvas" data-notes-engine-host tabIndex={0} />
+      </section>
+      <dialog data-testid="notes-dialog" data-notes-shortcut-scope />
+      <div data-notes-shortcut-scope><button data-testid="notes-popover">Color</button></div>
+    </>);
+
+    for (const target of ["notes-canvas", "notes-dialog", "notes-popover"]) {
+      for (const modifier of [{ ctrlKey: true }, { metaKey: true }]) {
+        const event = new KeyboardEvent("keydown", { key: "a", ...modifier, bubbles: true, cancelable: true });
+        screen.getByTestId(target).dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+    }
+    expect(screen.getByTestId("walk-a-hotkey").textContent).toBe("");
+
+    act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "a", ctrlKey: true })); });
+    expect(screen.getByTestId("walk-a-hotkey").textContent).toBe("node-a|stroke-shared");
+  });
 });
 
 function TwoStrokeViewers({

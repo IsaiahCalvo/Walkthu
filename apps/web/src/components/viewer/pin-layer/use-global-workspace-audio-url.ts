@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getSignedReadUrlForRecordingAction } from "@/app/actions/audio-actions";
+import { useDevelopmentRecordingUrlAdapter } from "../../dev/recording-url-adapter";
 
 export type GlobalWorkspaceAudioUrlState = {
   audioUrl: string | null;
@@ -12,6 +13,7 @@ export function useGlobalWorkspaceAudioUrl(
   recordingId: string | null,
   enabled = true,
 ): GlobalWorkspaceAudioUrlState {
+  const developmentResolver = useDevelopmentRecordingUrlAdapter();
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
 
@@ -27,7 +29,10 @@ export function useGlobalWorkspaceAudioUrl(
     queueMicrotask(() => {
       if (!cancelled) setAudioError(null);
     });
-    void getSignedReadUrlForRecordingAction({ recordingId }).then((result) => {
+    const request = developmentResolver
+      ? developmentResolver(recordingId)
+      : getSignedReadUrlForRecordingAction({ recordingId });
+    void request.then((result) => {
       if (cancelled) return;
       if (result.ok) {
         setAudioUrl(result.signedReadUrl);
@@ -39,7 +44,7 @@ export function useGlobalWorkspaceAudioUrl(
     return () => {
       cancelled = true;
     };
-  }, [enabled, recordingId]);
+  }, [developmentResolver, enabled, recordingId]);
 
   return { audioUrl, audioError };
 }

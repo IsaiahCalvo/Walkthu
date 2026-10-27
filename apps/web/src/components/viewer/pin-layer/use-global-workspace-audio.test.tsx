@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   ActionItemRecord,
@@ -74,6 +74,41 @@ function transcript(
   };
 }
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
+}
+
+function transcriptContext(summary: string) {
+  return {
+    transcripts: [],
+    transcriptCues: [],
+    transcriptInsights: [{
+      id: "context-insight",
+      recording_id: newRecording.id,
+      transcript_id: "raw-1",
+      provider: "cloud",
+      model: "nova",
+      summary,
+      talking_points: [],
+      sections: [],
+      next_steps: [],
+      document_json: { type: "doc", content: [] },
+      created_at: "2026-05-29T12:08:00Z",
+    }],
+    actionItems: [],
+  };
+}
+
+function contextResponse(summary: string): Response {
+  return { ok: true, json: async () => transcriptContext(summary) } as Response;
+}
+
 function Harness({
   activeTab,
   transcripts = [transcript("raw-1", "Saved transcript")],
@@ -107,6 +142,7 @@ function Harness({
       <output data-testid="completed-count">{workspace.completedRecordings.length}</output>
       <output data-testid="audio-url">{workspace.audioTab.audioUrl ?? ""}</output>
       <output data-testid="copy-text">{workspace.audioTab.copyText}</output>
+      <output data-testid="insight-summary">{workspace.selectedInsight?.summary ?? ""}</output>
       <output data-testid="transcript-text">{workspace.transcriptText ?? ""}</output>
       <output data-testid="transcript-revision">
         {workspace.audioTab.visibleTranscriptRecord?.ai?.revision ?? 1}
@@ -292,6 +328,89 @@ describe("useGlobalWorkspaceAudio", () => {
       expect.stringContaining("/recordings/recording-new/transcript-context"),
       expect.objectContaining({ cache: "no-store" }),
     );
+  });
+
+  it("refetches unfinished context on reopen without a late failure clearing the new request", async () => {
+    const firstRequest = deferred<Response>();
+    const reopenedRequest = deferred<Response>();
+    const signals: AbortSignal[] = [];
+    vi.mocked(globalThis.fetch).mockImplementation((_input, init) => {
+      signals.push(init!.signal as AbortSignal);
+      return signals.length === 1 ? firstRequest.promise : reopenedRequest.promise;
+    });
+    const { rerender } = render(<Harness activeTab="actions" />);
+
+    await waitFor(() => expect(signals).toHaveLength(1));
+    rerender(<Harness activeTab={null} />);
+    expect(signals[0].aborted).toBe(true);
+    rerender(<Harness activeTab="actions" />);
+    await waitFor(() => expect(signals).toHaveLength(2));
+    expect(signals[1].aborted).toBe(false);
+
+    await act(async () => {
+      firstRequest.reject(new Error("Late canceled request failure"));
+    });
+    await act(async () => {
+      reopenedRequest.resolve(contextResponse("Current summary"));
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("insight-summary")).toHaveTextContent("Current summary");
+    });
+
+    rerender(<Harness activeTab={null} />);
+    rerender(<Harness activeTab="actions" />);
+    expect(screen.getByTestId("insight-summary")).toHaveTextContent("Current summary");
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["response", "body"] as const)(
+    "ignores canceled context that finishes its %s after the reopened request",
+    async (phase) => {
+      const abandonedResponse = deferred<Response>();
+      const abandonedBody = deferred<ReturnType<typeof transcriptContext>>();
+      const abandonedJson = vi.fn(() => abandonedBody.promise);
+      const staleResponse = new Response(null, {status: 200});
+      vi.spyOn(staleResponse, "json").mockImplementation(abandonedJson);
+      vi.mocked(globalThis.fetch)
+        .mockImplementationOnce(() => phase === "response"
+          ? abandonedResponse.promise
+          : Promise.resolve(staleResponse))
+        .mockResolvedValueOnce(contextResponse("Current summary"));
+      const { rerender } = render(<Harness activeTab="actions" />);
+
+      await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(1));
+      if (phase === "body") {
+        await waitFor(() => expect(abandonedJson).toHaveBeenCalledTimes(1));
+      }
+      rerender(<Harness activeTab={null} />);
+      rerender(<Harness activeTab="actions" />);
+      await waitFor(() => {
+        expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+        expect(screen.getByTestId("insight-summary")).toHaveTextContent("Current summary");
+      });
+
+      await act(async () => {
+        abandonedResponse.resolve(staleResponse);
+        abandonedBody.resolve(transcriptContext("Stale summary"));
+      });
+      expect(screen.getByTestId("insight-summary")).toHaveTextContent("Current summary");
+      expect(screen.getByTestId("insight-summary")).not.toHaveTextContent("Stale summary");
+      expect(abandonedJson).toHaveBeenCalledTimes(phase === "body" ? 1 : 0);
+    },
+  );
+
+  it("reuses completed context when the workspace closes and reopens", async () => {
+    vi.mocked(globalThis.fetch).mockResolvedValue(contextResponse("Cached summary"));
+    const { rerender } = render(<Harness activeTab="actions" />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("insight-summary")).toHaveTextContent("Cached summary");
+    });
+    rerender(<Harness activeTab={null} />);
+    rerender(<Harness activeTab="actions" />);
+
+    expect(screen.getByTestId("insight-summary")).toHaveTextContent("Cached summary");
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
 
   it("uses locally committed transcript revisions and cues for consecutive saves", async () => {

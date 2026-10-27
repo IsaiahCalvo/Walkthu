@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, type Dispatch } from "react";
-import { useIsReadonly } from "../viewer-mode";
+import { useEffect, useLayoutEffect, useMemo, type Dispatch } from "react";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import type { Extension } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
@@ -18,6 +17,7 @@ import { CustomBulletList, CustomOrderedList } from "./tiptap-list-styles";
 import { CustomTableCell, CustomTableHeader } from "./tiptap-table-styles";
 import { ResizableImage } from "./tiptap-image-node";
 import { DrawingCanvas } from "./tiptap-drawing-node";
+import { useIsReadonly } from "../viewer-mode";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import {
   TIPTAP_EDITOR_PROSE_CLASS,
@@ -56,6 +56,8 @@ export type TipTapEditorProps = {
   onChange: (json: string) => void;
   onFocus?: () => void;
   focusRequestId?: number;
+  /** Renders the original rich document without editing or uploads. */
+  readOnly?: boolean;
   // Phase 03.5-03 (D-11) — toolbar loadout state. Optional so existing call sites
   // that don't yet pass the reducer surface (Plan 04+ may add new callers) keep
   // working: when omitted the toolbar falls back to "default" + no-op dispatch.
@@ -106,8 +108,10 @@ export function TipTapEditor({
   toolbarLoadoutLockedByUser,
   dispatch,
   imageUploadHandler,
+  readOnly = false,
 }: TipTapEditorProps): React.ReactElement | null {
-  const isReadonly = useIsReadonly();
+  const contextReadonly = useIsReadonly();
+  const isReadonly = contextReadonly || readOnly;
   // 03.5-09 polish round 9: in compact (popup) density, drop the
   // prose's internal min-h so the prose only takes the height of its
   // actual content. The wrapper in popup.tsx enforces both the
@@ -144,7 +148,7 @@ export function TipTapEditor({
       // / `CustomTableHeader` below — those add the `verticalAlign` attribute
       // (D-05; D-11 Table-loadout vertical-align buttons rely on it). `resizable`
       // exposes column-resize drag handles (CSS in tiptap-editor-styles.ts).
-      TableKit.configure({ table: { resizable: true }, tableCell: false, tableHeader: false }),
+      TableKit.configure({ table: { resizable: !isReadonly }, tableCell: false, tableHeader: false }),
       CustomTableCell,
       CustomTableHeader,
       // D-14 / D-15 — block-level images. Native ResizableNodeView corner
@@ -157,7 +161,7 @@ export function TipTapEditor({
         inline: false,
         allowBase64: false,
         resize: {
-          enabled: true,
+          enabled: !isReadonly,
           directions: ["top-left", "top-right", "bottom-left", "bottom-right"],
           minWidth: 60,
           minHeight: 60,
@@ -181,9 +185,11 @@ export function TipTapEditor({
                 "image/gif",
               ],
               onPaste: (fhEditor, files) => {
+                if (!fhEditor.isEditable) return;
                 void imageUploadHandler(fhEditor as unknown as Editor, files);
               },
               onDrop: (fhEditor, files, pos) => {
+                if (!fhEditor.isEditable) return;
                 void imageUploadHandler(fhEditor as unknown as Editor, files, pos);
               },
             }),
@@ -222,9 +228,11 @@ export function TipTapEditor({
     [placeholder, imageUploadHandler, isReadonly],
   );
 
+  // Authorization-mode changes recreate plugins and NodeViews as well as the
+  // native editable flag, so stale media/drawing controls cannot survive them.
   const editor = useEditor({
-    editable: !isReadonly,
     immediatelyRender: false,               // RESEARCH.md Pitfall 1 — SSR hydration safety
+    editable: !isReadonly,
     extensions,
     content: content ? (JSON.parse(content) as object) : null,
     editorProps: {
@@ -233,12 +241,18 @@ export function TipTapEditor({
       },
     },
     onUpdate: ({ editor: e }) => {
-      if (!isReadonly) onChange(JSON.stringify(e.getJSON()));
+      if (isReadonly || !e.isEditable) return;
+      onChange(JSON.stringify(e.getJSON()));
     },
-    onFocus: () => {
+    onFocus: ({ editor: e }) => {
+      if (isReadonly || !e.isEditable) return;
       onFocus?.();
     },
-  });
+  }, [isReadonly]);
+
+  useLayoutEffect(() => {
+    if (editor && !editor.isDestroyed) editor.setEditable(!isReadonly, false);
+  }, [editor, isReadonly]);
 
   // RESEARCH.md Pitfall 10 / T-03-07-01: sync external content changes (popup ↔ sidebar).
   // When the `content` prop changes (e.g. the user edited notes in the sidebar and the
@@ -249,12 +263,10 @@ export function TipTapEditor({
     if (current !== content) {
       editor.commands.setContent(content ? (JSON.parse(content) as object) : null, { emitUpdate: false });
     }
-    // Deliberately omit `editor` from deps — editor identity is stable for the component lifetime.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [content]);
+  }, [content, editor]);
 
   useEffect(() => {
-    if (isReadonly || !editor || editor.isDestroyed || focusRequestId <= 0) return;
+    if (isReadonly || !editor || editor.isDestroyed || !editor.isEditable || focusRequestId <= 0) return;
     editor.chain().focus("end").run();
   }, [editor, focusRequestId, isReadonly]);
 
@@ -266,7 +278,7 @@ export function TipTapEditor({
   // contenteditable element focus the editor — clicks on the wrapper padding
   // do nothing, which feels broken in a tall drawer.
   function handleWrapperClick(e: React.MouseEvent<HTMLDivElement>) {
-    if (isReadonly || !editor || editor.isDestroyed) return;
+    if (isReadonly || !editor || editor.isDestroyed || !editor.isEditable) return;
     if (editor.isFocused) return;
     // Skip if the click landed inside the actual editor DOM — TipTap will
     // place the cursor at the click point. We only handle clicks OUTSIDE the
@@ -288,10 +300,10 @@ export function TipTapEditor({
 
   return (
     <div
-      className={`${TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS} ${layoutClass} ${proseDensityOverride}`.trim()}
+      className={`${TIPTAP_EDITOR_FOCUS_UNDERLINE_CLASS} ${isReadonly ? layoutClass.replace("cursor-text", "cursor-default") : layoutClass} ${proseDensityOverride}`.trim()}
       onClick={handleWrapperClick}
     >
-      {!isReadonly ? <TipTapToolbar
+      {!isReadonly && <TipTapToolbar
         editor={editor}
         density={density}
         // 03.5-03 D-11: thread the loadout reducer surface through. Each call site
@@ -305,7 +317,7 @@ export function TipTapEditor({
         // image button + opens the file picker on click. When omitted (drawer),
         // the slot is HIDDEN (per RESEARCH Risk #2 / PLAN-CHECK note 4).
         imageUploadHandler={imageUploadHandler}
-      /> : null}
+      />}
       <EditorContent
         editor={editor}
         className={

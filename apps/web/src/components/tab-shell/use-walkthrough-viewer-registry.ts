@@ -213,6 +213,19 @@ export function useWalkthroughViewerRegistry({
     [loadFullWalkthrough],
   );
 
+  const activeDetailLevel = activeWalkthroughId
+    ? viewerRegistry.get(activeWalkthroughId)?.detailLevel
+    : undefined;
+  useEffect(() => {
+    if (!activeWalkthroughId || activeDetailLevel !== "initial") return;
+    // The visible viewer needs its saved content now; background tabs retain
+    // their delayed warming budget. The loader deduplicates and audits content.
+    const timer = fullDetailsTimersRef.current.get(activeWalkthroughId);
+    if (timer !== undefined) window.clearTimeout(timer);
+    fullDetailsTimersRef.current.delete(activeWalkthroughId);
+    void loadFullWalkthrough(activeWalkthroughId);
+  }, [activeDetailLevel, activeWalkthroughId, loadFullWalkthrough]);
+
   const warmWalkthrough = useCallback(
     async (walkthroughId: string) => {
       if (viewerRegistryRef.current.has(walkthroughId)) return;

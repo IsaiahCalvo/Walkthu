@@ -186,13 +186,13 @@ export function usePinLayerSmartDelete({
   useEffect(() => {
     if (!ownsActiveViewer) return;
     function onKeyDown(e: KeyboardEvent) {
+      if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
       if (e.key === "Escape" && openPopupIds.size > 0) {
         e.preventDefault();
         dispatch({ type: "POPUPS_ALL_CLOSED" });
         return;
       }
       if (e.key !== "Delete" && e.key !== "Backspace") return;
-      if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
       const selectedPinIdList = Array.from(selectedPinIds);
       const selectedAnnotationIdList = Array.from(selectedAnnotationIds).filter(id => !annotationKeyWasHandled(e, id));
       if (selectedPinIdList.length === 0 && selectedAnnotationIdList.length === 0) return;

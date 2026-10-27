@@ -7,10 +7,10 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @walkthrough/web",
-    "dev:web": "npm run dev -w @walkthrough/web",
+    "dev": "npm run dev:web",
+    "dev:web": "npm run build -w @walkthrough/shared && npm run build -w @walkthrough/notes-engine && npm run dev -w @walkthrough/web",
     "dev:mobile": "npm run start -w @walkthrough/mobile",
-    "build": "npm run build -w @walkthrough/shared && npm run build -w @walkthrough/web",
+    "build": "npm run build -w @walkthrough/shared && npm run build -w @walkthrough/notes-engine && npm run build -w @walkthrough/web",
     "check:billing": "node scripts/check-billing-readiness.mjs",
     "check:vercel": "node scripts/check-vercel-cli.mjs",
     "lint": "npm run lint -w @walkthrough/shared && npm run lint -w @walkthrough/web",
@@ -21,12 +21,12 @@
     "supabase:stop": "supabase stop",
     "supabase:db:reset": "supabase db reset",
     "supabase:db:lint": "supabase db lint --local --schema public --fail-on error",
-    "test": "npm run test:survey-runtime && npm run test:supabase-access && npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile",
+    "test": "npm run test:survey-runtime && npm run test:supabase-access && npm run test -w @walkthrough/shared && npm run test -w @walkthrough/notes-engine && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile",
     "test:shared": "npm run test -w @walkthrough/shared",
     "test:web": "npm run test -w @walkthrough/web",
     "test:mobile": "npm run test -w @walkthrough/mobile",
     "test:web:smoke": "npm run test:smoke -w @walkthrough/web",
-    "typecheck": "npm run typecheck -w @walkthrough/shared && npm run typecheck -w @walkthrough/web && npm run typecheck -w @walkthrough/mobile",
+    "typecheck": "npm run typecheck -w @walkthrough/shared && npm run typecheck -w @walkthrough/notes-engine && npm run typecheck -w @walkthrough/web && npm run typecheck -w @walkthrough/mobile",
     "verify": "npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web",
     "verify:lint": "npm run lint && npm run verify",
     "verify:supabase:local": "npm run supabase:db:reset && npm run supabase:db:lint",
@@ -34,14 +34,14 @@
     "test:supabase-access": "node --test scripts/supabase-access.test.mjs"
   },
   "devDependencies": {
-    "@napi-rs/keyring": "2.1.1",
     "@vitest/coverage-v8": "^4.1.5",
     "jsdom": "^29.1.0",
     "next": "^16.2.7",
     "typescript": "^5.9.3",
     "vitest": "^4.0.16",
     "wrangler": "^4.87.0",
-    "xcode": "^3.0.1"
+    "xcode": "^3.0.1",
+    "@napi-rs/keyring": "2.1.1"
   },
   "overrides": {
     "next": {
@@ -50,5 +50,8 @@
     "xcode": {
       "uuid": "11.1.1"
     }
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

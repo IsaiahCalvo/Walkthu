@@ -31,7 +31,7 @@ export type CreateSignedUploadUrlForPinMediaResult =
 
 export type CreateSignedUploadUrlForWalkthroughMediaInput = {
   walkthroughId: string;
-  kind: "photo" | "video";
+  kind: "photo" | "video" | "audio";
   fileName: string;
   fileSize: number;
   fileType: string;
@@ -209,6 +209,9 @@ export async function createSignedUploadUrlForWalkthroughMediaAction(
   } else if (input.kind === "video") {
     if (!input.fileType.startsWith("video/"))
       return { ok: false, reason: "Video must be a video file." };
+  } else if (input.kind === "audio") {
+    const bareType = (input.fileType ?? "").split(";")[0].trim().toLowerCase();
+    if (!ALLOWED_AUDIO_MIME.has(bareType)) return { ok: false, reason: "Audio must be mp3, mp4/m4a, wav, or webm." };
   } else {
     return { ok: false, reason: "Unsupported media kind." };
   }

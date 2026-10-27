@@ -57,7 +57,7 @@ describe("GlobalWorkspaceRail", () => {
       </GlobalWorkspaceRail>,
     );
 
-    expect(screen.queryByText("Panel body")).toBeNull();
+    expect(screen.getByText("Panel body").closest<HTMLElement>("[data-testid=global-workspace-body]")?.hidden).toBe(true);
 
     fireEvent.click(screen.getByRole("button", { name: "Audio" }));
     expect(onSelectTab).toHaveBeenCalledWith("audio");

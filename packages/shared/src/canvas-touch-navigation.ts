@@ -1,0 +1,163 @@
+export type CanvasTouchTransform = { tx: number; ty: number; scale: number };
+
+type Options = {
+  getTransform: () => CanvasTouchTransform;
+  applyTransform: (transform: CanvasTouchTransform) => void;
+  minScale: number;
+  maxScale: number;
+  canNavigate?: () => boolean;
+  canPan?: () => boolean;
+  onPinchStart?: () => void;
+};
+
+/** Own each touch from its starting canvas, including moves outside its bounds. */
+export function installCanvasTouchNavigation(host: HTMLElement, options: Options): () => void {
+  const root = host.ownerDocument;
+  const page = root.defaultView;
+  if (!page) return () => {};
+  const owned = new Set<number>();
+  const pointers = new Map<number, PointerEvent>();
+  let pinching = false;
+  let heldAfterPinch = false;
+  let start: { ids: number[]; x: number; y: number; distance: number; transform: CanvasTouchTransform } | null = null;
+  let pending: CanvasTouchTransform | null = null;
+  let frame: number | null = null;
+  const enabled = () => options.canNavigate?.() !== false;
+  const flush = () => {
+    if (frame !== null) page.cancelAnimationFrame(frame);
+    frame = null;
+    if (pending && enabled()) options.applyTransform(pending);
+    pending = null;
+  };
+  const reset = () => {
+    if (frame !== null) page.cancelAnimationFrame(frame);
+    frame = null; pending = null; start = null;
+    owned.clear(); pointers.clear(); pinching = false; heldAfterPinch = false;
+  };
+  const beginPinch = () => {
+    if (pinching) return;
+    const activePointers = [...pointers.entries()];
+    // End the first finger's edit before the second finger starts navigation.
+    options.onPinchStart?.();
+    const Pointer = page.PointerEvent;
+    if (!options.onPinchStart && Pointer) {
+      for (const event of [...pointers.values()]) {
+        (event.target as EventTarget | null)?.dispatchEvent(new Pointer("pointercancel", {
+          pointerId: event.pointerId, pointerType: "touch", isPrimary: event.isPrimary,
+          clientX: event.clientX, clientY: event.clientY, bubbles: true,
+        }));
+      }
+    }
+    for (const [id, event] of activePointers) pointers.set(id, event);
+    pinching = true;
+    heldAfterPinch = true;
+  };
+  const points = (event: TouchEvent) => Array.from(event.touches).filter(touch => owned.has(touch.identifier));
+  const sample = (touches: Touch[]) => {
+    const rect = host.getBoundingClientRect();
+    const [first, second] = touches;
+    return {
+      x: (second ? (first.clientX + second.clientX) / 2 : first.clientX) - rect.left,
+      y: (second ? (first.clientY + second.clientY) / 2 : first.clientY) - rect.top,
+      distance: second ? Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY) : 0,
+    };
+  };
+  const rebase = (touches: Touch[]) => {
+    flush();
+    start = touches.length ? { ...sample(touches.slice(0, 2)), ids: touches.slice(0, 2).map(t => t.identifier), transform: options.getTransform() } : null;
+  };
+  const down = (event: TouchEvent) => {
+    if (!enabled()) return;
+    for (const touch of Array.from(event.changedTouches ?? event.targetTouches)) owned.add(touch.identifier);
+    const touches = points(event);
+    if (touches.length >= 2) {
+      beginPinch();
+      event.preventDefault();
+      if (!start || start.ids.length !== 2) rebase(touches);
+    } else if (touches.length === 1 && options.canPan?.() && !heldAfterPinch) {
+      event.preventDefault();
+      rebase(touches);
+    }
+  };
+  const move = (event: TouchEvent) => {
+    if (!owned.size) return;
+    if (!enabled()) { reset(); return; }
+    if (heldAfterPinch || options.canPan?.()) event.preventDefault();
+    if (!start) return;
+    const touches = points(event);
+    const selected = start.ids.map(id => touches.find(t => t.identifier === id));
+    if (selected.some(t => !t)) return;
+    const current = sample(selected as Touch[]);
+    if (start.ids.length === 2 && start.distance < 1) { rebase(touches); return; }
+    const base = start.transform;
+    const scale = Math.min(options.maxScale, Math.max(options.minScale,
+      start.ids.length === 2 ? base.scale * current.distance / start.distance : base.scale));
+    pending = {
+      scale,
+      tx: current.x - (start.x - base.tx) * scale / base.scale,
+      ty: current.y - (start.y - base.ty) * scale / base.scale,
+    };
+    if (frame === null) frame = page.requestAnimationFrame(flush);
+  };
+  const end = (event: TouchEvent) => {
+    if (!owned.size) return;
+    if (heldAfterPinch || start) event.preventDefault();
+    flush();
+    const touches = points(event);
+    const remaining = new Set(touches.map(t => t.identifier));
+    for (const id of owned) if (!remaining.has(id)) owned.delete(id);
+    if (!owned.size) { reset(); return; }
+    // A lifted finger must not turn the rest of a pinch into an edit or a pan.
+    if (heldAfterPinch && touches.length < 2) start = null;
+    else if (start?.ids.some(id => !remaining.has(id))) rebase(touches);
+  };
+  const pointerDown = (event: PointerEvent) => {
+    if (event.pointerType !== "touch" || !enabled()) return;
+    if (event.isPrimary && !pointers.has(event.pointerId)) reset();
+    if (pointers.size) beginPinch();
+    pointers.set(event.pointerId, event);
+    if (heldAfterPinch) { event.preventDefault(); event.stopImmediatePropagation(); }
+  };
+  const pointerMove = (event: PointerEvent) => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, event);
+    if (heldAfterPinch) { event.preventDefault(); event.stopImmediatePropagation(); }
+  };
+  const pointerEnd = (event: PointerEvent) => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.delete(event.pointerId);
+    if (heldAfterPinch) { event.preventDefault(); event.stopImmediatePropagation(); }
+  };
+  const cancel = (event: TouchEvent) => {
+    if (Array.from(event.changedTouches).some(touch => owned.has(touch.identifier))) reset();
+  };
+  const blur = (event: Event) => { if (event.target === page) reset(); };
+  const visibility = () => { if (root.hidden) reset(); };
+  const gesture = (event: Event) => { if (enabled()) event.preventDefault(); };
+  const active = { capture: true, passive: false };
+  host.addEventListener("touchstart", down, active);
+  root.addEventListener("touchmove", move, active);
+  root.addEventListener("touchend", end, active);
+  root.addEventListener("touchcancel", cancel, active);
+  host.addEventListener("pointerdown", pointerDown, active);
+  root.addEventListener("pointermove", pointerMove, active);
+  root.addEventListener("pointerup", pointerEnd, active);
+  root.addEventListener("pointercancel", pointerEnd, active);
+  for (const name of ["gesturestart", "gesturechange", "gestureend"]) host.addEventListener(name, gesture, active);
+  page.addEventListener("blur", blur);
+  root.addEventListener("visibilitychange", visibility);
+  return () => {
+    reset();
+    host.removeEventListener("touchstart", down, true);
+    root.removeEventListener("touchmove", move, true);
+    root.removeEventListener("touchend", end, true);
+    root.removeEventListener("touchcancel", cancel, true);
+    host.removeEventListener("pointerdown", pointerDown, true);
+    root.removeEventListener("pointermove", pointerMove, true);
+    root.removeEventListener("pointerup", pointerEnd, true);
+    root.removeEventListener("pointercancel", pointerEnd, true);
+    for (const name of ["gesturestart", "gesturechange", "gestureend"]) host.removeEventListener(name, gesture, true);
+    page.removeEventListener("blur", blur);
+    root.removeEventListener("visibilitychange", visibility);
+  };
+}

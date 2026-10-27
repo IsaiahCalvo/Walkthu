@@ -8,12 +8,18 @@ import type { MediaRecord, AudioRangeRecord, AudioRecordingRecord } from "@/lib/
 import type { PendingMediaUpload } from "./pin-state";
 import { POPUP_SECTION_CLASS } from "./popup-styles";
 import { TIPTAP_EDITOR_COMPACT_MIN_H } from "./tiptap-editor-styles";
-import type { TipTapEditorProps } from "./tiptap-editor";
-import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
+import type { NotesEditorProps } from "../../notes/notes-editor";
+import { DeferredNotesEditor } from "../../notes/deferred-notes-editor";
 import type { PendingPopupAudioPreview } from "./use-popup-audio-upload";
 
 export function PopupNotesTabPanel({
   content,
+  documentId,
+  mediaScope,
+  saveState,
+  saveError,
+  onRetrySave,
+  onFlushSave,
   dispatch,
   focusRequestId,
   imageUploadHandler,
@@ -21,8 +27,14 @@ export function PopupNotesTabPanel({
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
 }: Pick<
-  TipTapEditorProps,
+  NotesEditorProps,
   | "content"
+  | "documentId"
+  | "mediaScope"
+  | "saveState"
+  | "saveError"
+  | "onRetrySave"
+  | "onFlushSave"
   | "dispatch"
   | "focusRequestId"
   | "imageUploadHandler"
@@ -37,8 +49,15 @@ export function PopupNotesTabPanel({
       className={`${POPUP_SECTION_CLASS} flex-1 min-h-0`}
     >
       <div className={`${TIPTAP_EDITOR_COMPACT_MIN_H} h-full w-[215px] px-0 -mx-[10px]`}>
-        <DeferredTipTapEditor
+        <DeferredNotesEditor
+          scopeLabel="Pin Notes"
           content={content}
+          documentId={documentId}
+          mediaScope={mediaScope}
+          saveState={saveState}
+          saveError={saveError}
+          onRetrySave={onRetrySave}
+          onFlushSave={onFlushSave}
           placeholder="Type notes for this pin…"
           density="compact"
           onChange={onChange}

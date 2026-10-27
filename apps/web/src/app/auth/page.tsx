@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
+import { agentIdOrigin } from "@/lib/agents/agentid-config";
+import { signInWithAgentId } from "./agentid-action";
 import { signInAction, signUpAction } from "./actions";
 
 type AuthPageProps = {
@@ -133,6 +135,14 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               </Link>
             </form>
           )}
+
+          {!isCreateView && agentIdOrigin() ? (
+            <form action={signInWithAgentId} className="mt-3">
+              <button className="h-10 w-full rounded-md border border-[var(--border-2)] px-4 text-[13px] font-semibold">
+                Continue with AgentID
+              </button>
+            </form>
+          ) : null}
 
           {error ? (
             <p className="mt-5 rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] leading-6 text-[var(--text-primary)]">

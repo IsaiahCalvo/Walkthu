@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import { createPortal } from "react-dom";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { PinSidebarPanel } from "./pin-sidebar-panel";
+import { SIDEBAR_RESERVED_WIDTH } from "./pin-sidebar-styles";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
-import {deferNoteSave,flushDeferredNoteSave} from "./note-save-queue";
+import { enqueueNoteSave, hasPendingNoteSave } from "./note-save-queue";
+import { useNoteAutosave } from "./use-note-autosave";
+import { useIsReadonly } from "../viewer-mode";
 import {
   updateNodeAction,
   upsertNodeNotesAction,
@@ -66,32 +69,33 @@ export function PinSidebar({
   playbackSeekRef,
   portalRootId = "viewer-pin-sidebar-root",
 }: PinSidebarProps) {
+  const isReadonly = useIsReadonly();
   // Render the panel always (so the slide-out animation plays); inner content
   // only renders when `open` is true and `node` is non-null (avoids stale flash on close).
   const titleKey = node ? draftKey.node(walkthroughId, node.id, "title") : null;
   const notesKey = node ? draftKey.node(walkthroughId, node.id, "notes") : null;
 
   const initialNotesContent = node
-    ? (readDraft(draftKey.node(walkthroughId, node.id, "notes")) ?? notes?.text ?? null)
+    ? (isReadonly ? notes?.text ?? null : readDraft(draftKey.node(walkthroughId, node.id, "notes")) ?? notes?.text ?? null)
     : null;
   const [sidebarState, setSidebarState] = useState(() => ({
     lastSeenNodeId: node?.id ?? null,
-    titleVal: node?.title ?? "",
+    lastSeenReadonly: isReadonly,
+    titleVal: (!isReadonly && titleKey ? readDraft(titleKey) : null) ?? node?.title ?? "",
     notesContent: initialNotesContent,
-    noteCounted: !isNotesEmpty(initialNotesContent),
   }));
 
   // 03.5-09g: lightbox state — reused on every nodeId; reset on node change.
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const currentNodeId = node?.id ?? null;
-  if (currentNodeId !== sidebarState.lastSeenNodeId) {
+  if (currentNodeId !== sidebarState.lastSeenNodeId || isReadonly !== sidebarState.lastSeenReadonly) {
     // Flush state for the new node without a render cycle via "derived state from props" pattern.
     setSidebarState({
       lastSeenNodeId: currentNodeId,
-      titleVal: node?.title ?? "",
+      lastSeenReadonly: isReadonly,
+      titleVal: (!isReadonly && titleKey ? readDraft(titleKey) : null) ?? node?.title ?? "",
       notesContent: initialNotesContent,
-      noteCounted: !isNotesEmpty(initialNotesContent),
     });
   }
   const titleVal = sidebarState.titleVal;
@@ -99,8 +103,28 @@ export function PinSidebar({
 
   const [, startTitleSave] = useTransition();
 
-  // Notes auto-save with 750ms debounce (D-38 / UI-SPEC auto-save debounce).
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveNodeId = node?.id ?? null;
+  const saveNotes = useCallback((json: string) => saveNodeId
+    ? upsertNodeNotesAction({ nodeId: saveNodeId, text: json })
+    : Promise.resolve({ ok: false, reason: "No pin selected." }), [saveNodeId]);
+  const onNotesSaved = useCallback(() => {
+    if (!saveNodeId) return;
+    dispatchWalkthroughEvent("walkthrough.notes.saved", {
+      walkthroughId,
+      scope: "node",
+      id: saveNodeId,
+    });
+  }, [saveNodeId, walkthroughId]);
+  const notesAutosave = useNoteAutosave({
+    key: notesKey,
+    save: saveNotes,
+    onSaved: onNotesSaved,
+    debounceMs: NOTES_DEBOUNCE_MS,
+  });
+  const { flush: flushNotes } = notesAutosave;
+  useEffect(() => {
+    if (!open) void flushNotes();
+  }, [open, flushNotes]);
 
   // Hidden file input ref for Add media (D-26).
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -117,36 +141,41 @@ export function PinSidebar({
   );
 
   function handleTitleBlur() {
-    if (!node || !titleKey) return;
+    if (isReadonly || !node || !titleKey) return;
     const trimmed = titleVal.trim();
-    if (trimmed === node.title.trim()) {
-      clearDraft(titleKey);
+    if (trimmed === node.title.trim() && !hasPendingNoteSave(titleKey)) {
+      if (readDraft(titleKey) === titleVal) clearDraft(titleKey);
       return;
     }
     if (trimmed.length === 0) {
       setSidebarState((current) => ({ ...current, titleVal: node.title }));
-      clearDraft(titleKey);
+      if (readDraft(titleKey) === titleVal) clearDraft(titleKey);
       return;
     }
     startTitleSave(async () => {
-      const result = await updateNodeAction({ nodeId: node.id, title: trimmed });
-      if (result.ok) {
-        clearDraft(titleKey);
-        dispatchWalkthroughEvent("walkthrough.node.updated", {
-          walkthroughId,
-          nodeId: node.id,
-          fields: { title: trimmed },
+      try {
+        await enqueueNoteSave(titleKey, async () => {
+          const result = await updateNodeAction({ nodeId: node.id, title: trimmed });
+          if (!result.ok) return;
+          const currentDraft = readDraft(titleKey);
+          if (currentDraft !== null && currentDraft !== titleVal) return;
+          if (currentDraft === titleVal) clearDraft(titleKey);
+          dispatchWalkthroughEvent("walkthrough.node.updated", {
+            walkthroughId,
+            nodeId: node.id,
+            fields: { title: trimmed },
+          });
         });
-      } else {
-        setSidebarState((current) => ({ ...current, titleVal: node.title }));
+      } catch {
+        // Keep the entered title and its recovery draft when the action rejects.
       }
     });
   }
 
   function handleNotesChange(json: string) {
-    if (!node || !notesKey) return;
+    if (isReadonly || !node || !notesKey) return;
     const hasNotesNow = !isNotesEmpty(json);
-    if (hasNotesNow !== sidebarState.noteCounted) {
+    if (hasNotesNow !== !isNotesEmpty(notesAutosave.content ?? sidebarState.notesContent)) {
       dispatchWalkthroughEvent("walkthrough.notes.changed", {
         walkthroughId,
         scope: "node",
@@ -157,25 +186,13 @@ export function PinSidebar({
     setSidebarState((current) => ({
       ...current,
       notesContent: json,
-      noteCounted: hasNotesNow,
     }));
-    writeDraft(notesKey, json);
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    debounceTimer.current = deferNoteSave(notesKey, async () => {
-        const result = await upsertNodeNotesAction({ nodeId: node.id, text: json });
-        if(!result.ok)throw new Error("Could not save notes.");
-        if (readDraft(notesKey) === json) {
-          clearDraft(notesKey);
-          dispatchWalkthroughEvent("walkthrough.notes.saved", {
-            walkthroughId,
-            scope: "node",
-            id: node.id,
-          });
-        }
-    }, NOTES_DEBOUNCE_MS);
+    notesAutosave.schedule(json);
+    dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: node.id, text: json });
   }
 
   function handleTitleChange(value: string) {
+    if (isReadonly) return;
     setSidebarState((current) => ({ ...current, titleVal: value }));
     if (titleKey) writeDraft(titleKey, value);
     if (node) dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: node.id, title: value });
@@ -183,6 +200,7 @@ export function PinSidebar({
 
   function handleCloseSidebar() {
     if (!node) return;
+    void notesAutosave.flush();
     dispatch({ type: "SIDEBAR_CLOSED" });
     dispatch({ type: "POPUP_OPENED", pinId: node.id });
   }
@@ -266,11 +284,6 @@ export function PinSidebar({
     }
   }
 
-  // Keep the last edit when closing the sidebar or switching nodes.
-  useEffect(() => () => {
-    if (notesKey)void flushDeferredNoteSave(notesKey);
-  }, [notesKey]);
-
   // 03.5-09 polish: portal to #viewer-pin-sidebar-root (sibling of the canvas
   // viewport, NOT document.body) so the sidebar inherits the canvas viewport's
   // vertical bounds and never extends over the top header bar. Mirrors the
@@ -282,13 +295,11 @@ export function PinSidebar({
     });
   }, [portalRootId]);
 
-  // 03.5-09 polish: drive --pin-sidebar-width on document.documentElement so
-  // the canvas viewport (right-[max(--notes-rail-width,--pin-sidebar-width)])
-  // and zoom-controls reflow when the sidebar opens, mirroring how
-  // notes-drawer pushes the canvas via --notes-rail-width.
+  // The sidebar sits beside the workspace rail, so the canvas and zoom controls
+  // must reserve their combined width even while the workspace is collapsed.
   useEffect(() => {
     if (open) {
-      document.documentElement.style.setProperty("--pin-sidebar-width", "380px");
+      document.documentElement.style.setProperty("--pin-sidebar-width", SIDEBAR_RESERVED_WIDTH);
     } else {
       document.documentElement.style.removeProperty("--pin-sidebar-width");
     }
@@ -299,11 +310,16 @@ export function PinSidebar({
 
   if (!portalTarget) return null;
   return createPortal(
-    <PinSidebarPanel
+    <PinSidebarPanel walkthroughId={walkthroughId}
       open={open}
       node={node}
       titleVal={titleVal}
-      notesContent={notesContent}
+      notesContent={notesAutosave.content ?? notesContent}
+      notesDocumentId={notesKey ?? undefined}
+      notesSaveState={notesAutosave.status}
+      notesSaveError={notesAutosave.error ?? undefined}
+      onRetryNotesSave={notesAutosave.retry}
+      onFlushNotesSave={notesAutosave.flush}
       nodeMedia={nodeMedia}
       pendingMediaUploads={pendingMediaUploads}
       nodeAudio={nodeAudio}

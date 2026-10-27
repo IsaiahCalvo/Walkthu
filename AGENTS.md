@@ -40,3 +40,16 @@ ownership in the active thread or Linear issue.
 - Keep comments that explain non-obvious browser, framework, data, or ordering constraints.
 - Remove stale phase-plan archaeology when touching nearby code, or rewrite it as current intent.
 - Do not add comments that merely restate what the code already says.
+
+## Agent integrations
+
+For every new user-facing feature, follow [docs/agent-native.md](docs/agent-native.md#required-pattern-for-future-features).
+Review whether it should be exposed as an agent tool, keep discovery and server
+validation aligned, and test its authorization boundaries. Do not advertise
+unimplemented delegated authentication or infer access from agent owner claims.
+
+Keep the shared tool catalog, runtime schemas, server dispatch, browser lifecycle
+and /auth.md current in the same feature change. State the feature's agent-access
+decision in its handoff, including a reason when browser-only. Do not add a catalog
+entry without its server implementation and permission/cancellation tests. Verify
+actual native execution only in a supporting, authorized browser session.

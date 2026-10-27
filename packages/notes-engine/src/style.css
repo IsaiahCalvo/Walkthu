@@ -1,0 +1,24 @@
+.walkthru-notes-engine { position: relative; isolation: isolate; min-height: 0; width: 100%; height: 100%; color: #e8ece9; color-scheme: dark; overflow: hidden; --affine-editor-width: 100%; --affine-editor-side-padding: 20px; --affine-font-family: inherit; }
+.walkthru-notes-engine.affine-edgeless-viewport { touch-action: none; background: #0b0d12; --affine-text-primary-color: #d8eee0; }
+.walkthru-notes-engine > editor-host { display: block; min-height: 0; height: 100%; }
+.walkthru-notes-engine.affine-edgeless-viewport > editor-host { position: absolute; inset: 0; width: 100%; height: 100%; }
+.walkthru-notes-engine.affine-edgeless-viewport affine-edgeless-root { display: block; height: 100%; }
+.walkthru-notes-engine [contenteditable="true"] { outline: none; }
+.walkthru-notes-engine:focus-visible { outline: 2px solid #a5c6b3; outline-offset: -2px; }
+.walkthru-notes-engine [data-notes-alignment="left"] > .affine-block-component > .affine-paragraph-block-container > .affine-paragraph-rich-text-wrapper > rich-text,
+.walkthru-notes-engine [data-notes-alignment="left"] > .affine-block-component > .affine-list-block-container > .affine-list-rich-text-wrapper > rich-text { text-align: left; }
+.walkthru-notes-engine [data-notes-alignment="center"] > .affine-block-component > .affine-paragraph-block-container > .affine-paragraph-rich-text-wrapper > rich-text,
+.walkthru-notes-engine [data-notes-alignment="center"] > .affine-block-component > .affine-list-block-container > .affine-list-rich-text-wrapper > rich-text { text-align: center; }
+.walkthru-notes-engine [data-notes-alignment="right"] > .affine-block-component > .affine-paragraph-block-container > .affine-paragraph-rich-text-wrapper > rich-text,
+.walkthru-notes-engine [data-notes-alignment="right"] > .affine-block-component > .affine-list-block-container > .affine-list-rich-text-wrapper > rich-text { text-align: right; }
+.walkthru-notes-engine [data-notes-callout] { --affine-font-base: 14px; --affine-paragraph-margin: 0; --affine-line-height: 1.13; }
+.walkthru-notes-engine [data-notes-callout] [data-testid="edgeless-note-container"] { padding: 2px 6px; line-height: 1.13; }
+.walkthru-notes-engine [data-notes-callout] edgeless-note-background { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-color: var(--notes-callout-border-color, #d8eee0) !important; box-shadow: none !important; transition: none !important; }
+.walkthru-notes-engine [data-notes-callout] .affine-note-mask { top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; }
+.walkthru-notes-engine [data-notes-callout] [data-testid="edgeless-note-clip-container"] { overflow: clip !important; }
+.walkthru-notes-engine [data-notes-callout] [data-testid="edgeless-note-clip-container"] > div { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.walkthru-notes-engine [data-notes-callout] [data-testid="edgeless-note-collapse-button"], .walkthru-notes-engine [data-notes-callout] edgeless-page-block-title { display: none !important; }
+/* Native collapsed notes add an unlabelled overflow preview after the mask.
+   Its ordinary-note padding creates a second blue box below compact labels. */
+.walkthru-notes-engine [data-notes-callout] [data-testid="edgeless-note-container"] > div:not([data-testid]) { display: none !important; }
+.walkthru-notes-engine [data-notes-callout] rich-text { overflow-wrap: anywhere; }

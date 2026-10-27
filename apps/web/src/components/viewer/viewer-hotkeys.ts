@@ -64,6 +64,7 @@ export function shouldIgnoreViewerHotkeyTarget(
 ): boolean {
   const element = target as HTMLElement | null;
   if (!element) return false;
+  if (isNotesInteractionTarget(target)) return true;
   if (element.isContentEditable) return true;
 
   const tagName = element.tagName?.toLowerCase();
@@ -72,4 +73,10 @@ export function shouldIgnoreViewerHotkeyTarget(
   }
 
   return Boolean(element.closest?.("[contenteditable='true'],[role='dialog'],[role='menu'],[role='listbox'],[data-keyboard-shortcuts-modal],.annotationLayer"));
+}
+
+/** Notes owns shortcuts on its canvas and controls as well as editable text. */
+export function isNotesInteractionTarget(target: EventTarget | null): boolean {
+  const element = target as Element | null;
+  return Boolean(element?.closest?.("[data-notes-shortcut-scope], [data-notes-document], [data-notes-engine-host]"));
 }

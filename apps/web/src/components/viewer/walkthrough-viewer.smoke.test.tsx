@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import type { NotesEditorProps } from "../notes/notes-editor";
+import { draftKey } from "./pin-layer/pin-draft-persistence";
 import { WalkthroughViewer } from "./walkthrough-viewer";
 
 const mocks = vi.hoisted(() => ({
@@ -118,32 +120,36 @@ vi.mock("@/lib/walkthrough-audio", () => ({
   startWalkthroughRecorder: mocks.startWalkthroughRecorder,
 }));
 
-vi.mock("./pin-layer/tiptap-editor", async () => {
+vi.mock("../notes/deferred-notes-editor", async () => {
   const React = await import("react");
+  const { useIsReadonly } = await import("./viewer-mode");
+  const { useNotesSourceReady } = await import("../notes/notes-source-state");
   return {
-    TipTapEditor: ({
+    DeferredNotesEditor: ({
       content,
       onChange,
       placeholder,
-    }: {
-      content: string | null;
-      onChange: (json: string) => void;
-      placeholder: string;
-    }) => {
-      const [value, setValue] = React.useState(() => textFromTipTapJson(content));
-      React.useEffect(() => {
-        setValue(textFromTipTapJson(content));
-      }, [content]);
-      return React.createElement("textarea", {
-        "aria-label": placeholder,
-        "data-testid": "mock-tiptap-editor",
-        value,
-        onChange: (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-          const nextValue = event.currentTarget.value;
-          setValue(nextValue);
-          onChange(tipTapTextJson(nextValue));
-        },
-      });
+      documentId,
+      saveState,
+      readOnly,
+    }: NotesEditorProps) => {
+      const readonly = useIsReadonly() || readOnly === true;
+      const sourceReady = useNotesSourceReady();
+      if (!sourceReady && !content) return React.createElement("div", { role: "status" }, "Loading saved notes…");
+      return React.createElement("div", null,
+        React.createElement("textarea", {
+          "aria-label": placeholder,
+          "data-testid": "mock-notes-editor",
+          "data-document-id": documentId,
+          "data-save-state": saveState,
+          readOnly: readonly,
+          value: textFromTipTapJson(content),
+          onChange: (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+            if (!readonly) onChange(tipTapTextJson(event.currentTarget.value));
+          },
+        }),
+        React.createElement("output", { "aria-label": "Notes save status" }, readonly ? "View only" : saveState),
+      );
     },
   };
 });
@@ -364,11 +370,33 @@ describe("Walkthrough viewer smoke", () => {
     });
   });
 
-  afterEach(() => {
-    cleanup();
+  afterEach(async () => {
+    await act(async () => { cleanup(); });
+  });
+
+  it("passes live full-source readiness through the global Notes portal without an initialization save", async () => {
+    const initial = { ...walkthroughFixture(), detailLevel: "initial" as const };
+    const view = render(<WalkthroughViewer initialData={initial} />);
+    const notes = await screen.findByRole("button", { name: "Notes" });
+    fireEvent.click(notes);
+    expect(await screen.findByText("Loading saved notes…")).toBeInTheDocument();
+    expect(screen.queryByTestId("mock-notes-editor")).toBeNull();
+    expect(mocks.upsertWalkthroughNotesAction).not.toHaveBeenCalled();
+    const full: WalkthroughDetails = { ...initial, detailLevel: "full", walkthroughNotes: {
+      id: "walkthrough-note-1", text: tipTapTextJson("Saved content delivered after initial metadata"),
+      node_id: null, floor_id: null, walkthrough_id: initial.id, input_kind: "typed", updated_at: initial.updated_at,
+    } };
+    view.rerender(<WalkthroughViewer initialData={full} />);
+    await waitFor(() => expect(screen.getByTestId("mock-notes-editor")).toHaveValue("Saved content delivered after initial metadata"));
+    expect(screen.queryByText("Loading saved notes…")).toBeNull();
+    expect(mocks.upsertWalkthroughNotesAction).not.toHaveBeenCalled();
+    expect(mocks.upsertNodeNotesAction).not.toHaveBeenCalled();
   });
 
   it("renders a walkthrough-like viewer and opens a pin notes workflow", async () => {
+    let acknowledgeSave!: (value: { ok: true }) => void;
+    const saveAcknowledgement = new Promise<{ ok: true }>((resolve) => { acknowledgeSave = resolve; });
+    mocks.upsertNodeNotesAction.mockReturnValueOnce(saveAcknowledgement);
     const noteEvents: CustomEvent[] = [];
     const removeNotesChanged = addWalkthroughEventListener(
       "walkthrough.notes.changed",
@@ -410,6 +438,8 @@ describe("Walkthrough viewer smoke", () => {
     fireEvent.click(screen.getByRole("button", { name: "Add notes" }));
 
     const notesEditor = await screen.findByLabelText("Type notes for this pin…");
+    const key = draftKey.node("walkthrough-smoke", "node-1", "notes");
+    expect(notesEditor).toHaveAttribute("data-document-id", key);
     fireEvent.change(notesEditor, {
       target: { value: "Observed leak under fixture sink" },
     });
@@ -424,6 +454,17 @@ describe("Walkthrough viewer smoke", () => {
       id: "node-1",
       delta: 1,
     });
+    const serialized = tipTapTextJson("Observed leak under fixture sink");
+    expect(notesEditor).toHaveAttribute("data-save-state", "pending");
+    expect(window.localStorage.getItem(key)).toBe(serialized);
+    await waitFor(() => {
+      expect(mocks.upsertNodeNotesAction).toHaveBeenCalledExactlyOnceWith({ nodeId: "node-1", text: serialized });
+    }, { timeout: 5000 });
+    expect(notesEditor).toHaveAttribute("data-save-state", "saving");
+    expect(window.localStorage.getItem(key)).toBe(serialized);
+    await act(async () => { acknowledgeSave({ ok: true }); });
+    expect(notesEditor).toHaveAttribute("data-save-state", "saved");
+    expect(window.localStorage.getItem(key)).toBeNull();
 
     removeNotesChanged();
   });
@@ -437,5 +478,47 @@ describe("Walkthrough viewer smoke", () => {
       position: "relative",
       overflow: "hidden",
     });
+  });
+
+  it("zooms the floor canvas with two fingers and consumes the browser pinch", async () => {
+    render(<WalkthroughViewer initialData={walkthroughFixture()} />);
+    const viewport = screen.getByTestId("viewer-viewport");
+    const layer = viewport.querySelector<HTMLElement>("[data-viewer-zoom-layer]")!;
+    const before = layer.style.transform;
+    const send = (type: string, pointerId: number, clientX: number) => {
+      const event = new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, pointerType: "touch", clientX, clientY: 180 });
+      act(() => { viewport.dispatchEvent(event); });
+      return event;
+    };
+    send("pointerdown", 1, 100);
+    const start = send("pointerdown", 2, 200);
+    const move = send("pointermove", 2, 300);
+    await waitFor(() => expect(layer.style.transform).not.toBe(before));
+    expect(start.defaultPrevented).toBe(true);
+    expect(move.defaultPrevented).toBe(true);
+    expect(viewport.style.touchAction).toBe("none");
+    send("pointerup", 1, 100);
+    send("pointerup", 2, 300);
+  });
+
+  it("opens shared pin notes without exposing or saving an owner recovery draft", async () => {
+    const key = draftKey.node("walkthrough-smoke", "node-1", "notes");
+    const privateDraft = tipTapTextJson("Owner-only recovery draft");
+    window.localStorage.setItem(key, privateDraft);
+    render(<WalkthroughViewer initialData={walkthroughFixture()} mode="readonly" />);
+    const pin = await screen.findByRole("button", { name: "Pin Kitchen sink note" }, { timeout: 5000 });
+    fireEvent.doubleClick(pin);
+    await screen.findByTestId("pin-popup");
+    fireEvent.click(screen.getByRole("button", { name: "Add notes" }));
+    const notesEditor = await screen.findByLabelText("Type notes for this pin…");
+    expect(notesEditor).toHaveValue("");
+    expect(notesEditor).toHaveAttribute("readonly");
+    expect(notesEditor).toHaveAttribute("data-document-id", key);
+    expect(screen.getByLabelText("Notes save status")).toHaveTextContent("View only");
+    fireEvent.change(notesEditor, { target: { value: "Unauthorized edit" } });
+    await act(async () => { window.dispatchEvent(new Event("pagehide")); });
+    expect(mocks.upsertNodeNotesAction).not.toHaveBeenCalled();
+    expect(mocks.upsertWalkthroughNotesAction).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(key)).toBe(privateDraft);
   });
 });

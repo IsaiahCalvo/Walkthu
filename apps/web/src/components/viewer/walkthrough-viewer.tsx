@@ -33,7 +33,7 @@ import type { PageHistoryViewController } from "./page-history-view";
 import { PageOrderDisplayProvider } from "./page-order-display";
 import {planPageAction} from "./page-action-plan";
 import {PageActionsProvider} from "./page-actions-context";
-import {flushPageNoteSaves} from "./pin-layer/note-save-queue";
+import {flushPageNoteSaves} from "./pin-layer/use-note-autosave";
 import {useSurveySelectionPolicy} from "./survey/use-survey-selection-policy";
 import {SurveyCanvasRuntime} from "./survey/canvas-runtime";
 import { NodeDock } from "./node-dock";
@@ -61,7 +61,9 @@ import { useViewerScrollSurface } from "./use-viewer-scroll-surface";
 import { SurveyViewportScrollbars } from "./survey/survey-viewport-scrollbars";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
+import { NotesMediaProvider } from "../notes/notes-media-context";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
+import { NotesSourceReadyProvider } from "../notes/notes-source-state";
 import {
   useInitialViewerSession,
   usePersistViewerSession,
@@ -400,7 +402,9 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
       <SurveyCanvasRuntime scaleSource={zoomDisplayStore}>
       <PageOrderDisplayProvider order={pageOrder.order} pending={pageOrder.pending} keys={pageKeys} enabled={pageOrder.order.length > 0 && pageCountsReady}>
       <PageActionsProvider entries={sheetEntries} pending={pageOrder.pending} enabled={mode==="edit"&&isActive&&pageCountsReady} onAction={handlePageAction} onOrderChange={handlePageOrderChange}>
+      <NotesSourceReadyProvider ready={initialData.detailLevel !== "initial"}>
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
+        <NotesMediaProvider walkthroughId={initialData.id} records={initialData.mediaAssets}>
         <div
           data-testid="walkthrough-viewer"
           data-walkthrough-id={initialData.id}
@@ -574,12 +578,14 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
               {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
               <div
                 id={pinSidebarRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-[110]"
+                className="pointer-events-none absolute inset-0 z-40"
               />
             </div>
           </div>
         </div>
+        </NotesMediaProvider>
       </ViewerModeProvider>
+      </NotesSourceReadyProvider>
       </PageActionsProvider>
       </PageOrderDisplayProvider>
       </SurveyCanvasRuntime>

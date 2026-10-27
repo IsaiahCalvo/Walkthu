@@ -89,6 +89,54 @@ describe("useWalkthroughViewerRegistry", () => {
     expect(result.current.viewerRegistry.size).toBe(1);
   });
 
+  it("starts audited saved content immediately for the active viewer without waiting four seconds", async () => {
+    vi.useFakeTimers();
+    const initial = makeDetails("walk-1");
+    const full = {...initial, detailLevel: "full" as const};
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({details: initial})))
+      .mockResolvedValueOnce(new Response(JSON.stringify({details: full})));
+    vi.stubGlobal("fetch", fetchMock);
+    const {result} = renderHook(() => useWalkthroughViewerRegistry({activeWalkthroughId: "walk-1"}));
+    await act(async () => {await result.current.warmWalkthrough("walk-1");});
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/walkthroughs/walk-1/details?level=full", expect.objectContaining({signal: expect.any(AbortSignal)}));
+    expect(result.current.viewerRegistry.get("walk-1")?.detailLevel).toBe("full");
+    await act(async () => {await vi.advanceTimersByTimeAsync(4000);});
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("promotes a previously warmed tab on activation and deduplicates its pending full request", async () => {
+    vi.useFakeTimers();
+    let complete!: (response: Response) => void;
+    const initial = makeDetails("walk-1");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({details: initial})))
+      .mockImplementationOnce(() => new Promise<Response>(resolve => {complete = resolve;}));
+    vi.stubGlobal("fetch", fetchMock);
+    const {result, rerender} = renderHook(({active}: {active: string | null}) => useWalkthroughViewerRegistry({activeWalkthroughId: active}), {initialProps: {active: null as string | null}});
+    await act(async () => {await result.current.warmWalkthrough("walk-1");});
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    rerender({active: "walk-1"});
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await act(async () => {await vi.advanceTimersByTimeAsync(4000);});
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    act(() => result.current.closeWalkthroughViewer("walk-1"));
+    complete(new Response(JSON.stringify({details: {...initial, detailLevel: "full"}})));
+    await act(async () => {await Promise.resolve();});
+    expect(result.current.viewerRegistry.has("walk-1")).toBe(false);
+  });
+
+  it("keeps the content audit gate when promoting active details", async () => {
+    const initial = makeDetails("walk-1");
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({details: initial})))
+      .mockResolvedValueOnce(new Response(JSON.stringify({details: {...initial, detailLevel: "full", nodeContentAuditComplete: false}}))));
+    const {result} = renderHook(() => useWalkthroughViewerRegistry({activeWalkthroughId: "walk-1"}));
+    await act(async () => {await result.current.warmWalkthrough("walk-1");});
+    expect(result.current.viewerRegistry.get("walk-1")?.detailLevel).toBe("initial");
+    expect(result.current.viewerLoadErrors.get("walk-1")?.stage).toBe("full");
+  });
+
   it("tracks an initial failure and retries it with backoff", async () => {
     vi.useFakeTimers();
     const fetchMock = vi

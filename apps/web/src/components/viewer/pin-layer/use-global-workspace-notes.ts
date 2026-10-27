@@ -1,18 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type Dispatch,
+} from "react";
 import { upsertWalkthroughNotesAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import {
-  clearDraft,
-  draftKey,
-  readDraft,
-  writeDraft,
-} from "./pin-draft-persistence";
-import { deferNoteSave, flushDeferredNoteSave } from "./note-save-queue";
+import { useIsReadonly } from "../viewer-mode";
+import { draftKey, readDraft } from "./pin-draft-persistence";
+import { useNoteAutosave } from "./use-note-autosave";
 import type { PinLayerAction } from "./pin-state";
 import { isNotesEmpty } from "./smart-delete-behavior";
-import { useIsReadonly } from "../viewer-mode";
 
 export const GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS = 750;
 
@@ -35,22 +35,43 @@ export function useGlobalWorkspaceNotes({
 }: UseGlobalWorkspaceNotesArgs) {
   const isReadonly = useIsReadonly();
   const drawerKey = draftKey.drawer(walkthroughId);
-  const [content, setContent] = useState<string | null>(() => {
-    const draft = readDraft(drawerKey);
-    return draft ?? recentText ?? notes?.text ?? null;
+  const initialContent = isReadonly ? notes?.text ?? null : readDraft(drawerKey) ?? recentText ?? notes?.text ?? null;
+  const sourceKey = `${drawerKey}:${isReadonly ? "readonly" : "edit"}`;
+  const noteCountedRef = useRef({ key: sourceKey, counted: !isNotesEmpty(initialContent) });
+  const save = useCallback((json: string) => upsertWalkthroughNotesAction({
+    walkthroughId,
+    text: json,
+  }), [walkthroughId]);
+  const onSaved = useCallback(() => {
+    dispatchWalkthroughEvent("walkthrough.notes.saved", {
+      walkthroughId,
+      scope: "walkthrough",
+      id: walkthroughId,
+    });
+  }, [walkthroughId]);
+  const autosave = useNoteAutosave({
+    key: drawerKey,
+    save,
+    onSaved,
+    debounceMs: GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS,
   });
-  const noteCountedRef = useRef(
-    !isNotesEmpty(readDraft(drawerKey) ?? recentText ?? notes?.text ?? null),
-  );
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { schedule } = autosave;
+  // Initial walkthrough payloads omit note bodies. Until this document has local
+  // edits, follow the full server payload instead of freezing the initial null.
+  const displayedContent = autosave.content ?? initialContent;
+  useEffect(() => {
+    noteCountedRef.current = { key: sourceKey, counted: !isNotesEmpty(displayedContent) };
+  }, [displayedContent, sourceKey]);
 
   const handleNotesChange = useCallback(
     (json: string) => {
-      // Editor schema normalization can emit an update while opening notes.
       if (isReadonly) return;
+      if (noteCountedRef.current.key !== sourceKey) {
+        noteCountedRef.current = { key: sourceKey, counted: !isNotesEmpty(initialContent) };
+      }
       const hasNotesNow = !isNotesEmpty(json);
-      if (hasNotesNow !== noteCountedRef.current) {
-        noteCountedRef.current = hasNotesNow;
+      if (hasNotesNow !== noteCountedRef.current.counted) {
+        noteCountedRef.current.counted = hasNotesNow;
         dispatchWalkthroughEvent("walkthrough.notes.changed", {
           walkthroughId,
           scope: "walkthrough",
@@ -58,34 +79,19 @@ export function useGlobalWorkspaceNotes({
           delta: hasNotesNow ? 1 : -1,
         });
       }
-      setContent(json);
-      writeDraft(drawerKey, json);
+      schedule(json);
       dispatch({ type: "WALKTHROUGH_NOTES_OPTIMISTIC", text: json });
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
-      debounceTimer.current = deferNoteSave(
-        drawerKey,
-        async () => {
-          const result = await upsertWalkthroughNotesAction({
-            walkthroughId,
-            text: json,
-          });
-          if (!result.ok) throw new Error("Could not save notes.");
-          if (readDraft(drawerKey) === json) clearDraft(drawerKey);
-        },
-        GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS,
-      );
     },
-    [dispatch, drawerKey, isReadonly, walkthroughId],
+    [dispatch, initialContent, isReadonly, schedule, sourceKey, walkthroughId],
   );
 
-  useEffect(() => {
-    return () => {
-      if (drawerKey && !isReadonly) void flushDeferredNoteSave(drawerKey);
-    };
-  }, [drawerKey, isReadonly]);
-
   return {
-    content,
+    content: displayedContent,
     handleNotesChange,
+    documentId: drawerKey,
+    saveState: autosave.status,
+    saveError: autosave.error,
+    retrySave: autosave.retry,
+    flushSave: autosave.flush,
   };
 }

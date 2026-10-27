@@ -108,6 +108,7 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.node.deleted": WalkthroughNodeStatDeltaPayload;
   "walkthrough.node.updated": WalkthroughNodeUpdatedPayload;
   "walkthrough.nodeType.updated": WalkthroughNodeTypeUpdatedPayload;
+  "walkthrough.notes.flush-requested": { keys: readonly string[] };
   "walkthrough.notes.changed": WalkthroughNotesPayload;
   "walkthrough.notes.saved": Omit<WalkthroughNotesPayload, "delta">;
   "walkthrough.media.started": WalkthroughMediaStatDeltaPayload;

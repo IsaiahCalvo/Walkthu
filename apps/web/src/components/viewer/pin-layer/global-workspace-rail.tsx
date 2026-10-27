@@ -83,12 +83,14 @@ export function GlobalWorkspaceRail({
   onOpenChange,
   onSelectTab,
   railControls,
+  onTabIntent,
   children,
 }: {
   open: boolean;
   activeTab: WorkspaceTab;
   onOpenChange: (open: boolean) => void;
   onSelectTab: (tab: WorkspaceTab) => void;
+  onTabIntent?: (tab: WorkspaceTab) => void;
   railControls?: ReactElement<{ railOpen?: boolean }> | null;
   children: ReactNode;
 }) {
@@ -103,18 +105,16 @@ export function GlobalWorkspaceRail({
       data-testid="global-workspace-panel"
       data-open={open}
       className="pointer-events-none absolute inset-y-0 right-0 z-[80] flex flex-col overflow-visible border-l border-[var(--border-1)] bg-transparent text-[var(--text-primary)]"
-      style={{ width: layoutOpen ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH }}
+      style={{ width: layoutOpen ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100%" }}
     >
-      {layoutOpen ? (
-        <div id={panelId} inert={!open} data-side="right" data-leaving={leaving} className="viewer-rail-panel pointer-events-auto absolute inset-y-0 right-12 flex w-[260px] min-w-0 flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)]">
+      <div id={panelId} hidden={!layoutOpen} inert={!open} data-side="right" data-leaving={leaving} data-testid="global-workspace-body" style={{ width: 260, maxWidth: "calc(100% - 48px)" }} className="viewer-rail-panel pointer-events-auto absolute inset-y-0 right-12 flex min-w-0 flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)]">
           <RailPanelHeader title={title} onClose={fromKeyboard => {
             onOpenChange(false);
             if (fromKeyboard) railRef.current?.querySelector<HTMLButtonElement>(`button[aria-label="${title}"]`)?.focus();
           }} />
-          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">{children}</div>
+          <div className={`min-h-0 flex-1 overflow-x-hidden ${activeTab === "notes" ? "overflow-y-hidden" : "overflow-y-auto"}`}>{children}</div>
         </div>
-      ) : null}
-      <div className="pointer-events-auto absolute inset-y-0 right-0 z-[1] flex w-[47px] flex-col bg-[var(--bg-chrome)]">
+      <div data-testid="global-workspace-tab-strip" role="region" aria-label="Workspace tabs and floor plan controls" tabIndex={0} className="pointer-events-auto absolute inset-y-0 right-0 z-[1] flex w-[47px] flex-col overflow-y-auto bg-[var(--bg-chrome)]">
         <div className="relative flex flex-col gap-1 p-2">
           {TABS.map((tab) => {
             const isActive = open && activeTab === tab.id;
@@ -123,6 +123,9 @@ export function GlobalWorkspaceRail({
                 <button
                   type="button"
                   {...tip(tab.label, "left")}
+                  onPointerEnter={() => onTabIntent?.(tab.id)}
+                  onPointerDown={() => onTabIntent?.(tab.id)}
+                  onFocus={() => onTabIntent?.(tab.id)}
                   aria-controls={isActive ? panelId : undefined}
                   onClick={() => {
                     if (open && isActive) onOpenChange(false);
