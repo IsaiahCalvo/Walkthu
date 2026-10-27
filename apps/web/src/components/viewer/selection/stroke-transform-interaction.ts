@@ -1,4 +1,5 @@
 import {resizeGrabOffset,signedLocalGrabDelta} from '../survey/utils/offsetPreservingResize';
+import { svgScreenTransform } from "../svg-screen-transform";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   canonicalGeometry,
@@ -137,6 +138,14 @@ export function clientPointInSvg(
   clientX: number,
   clientY: number,
 ): { x: number; y: number } | null {
+  const screen = svgScreenTransform(svg);
+  if (screen) {
+    const determinant = screen.a * screen.d - screen.b * screen.c;
+    if (Math.abs(determinant) > 1e-12) {
+      const x = clientX - screen.e, y = clientY - screen.f;
+      return { x: (screen.d * x - screen.c * y) / determinant, y: (screen.a * y - screen.b * x) / determinant };
+    }
+  }
   const matrix = svg.getScreenCTM?.();
   if (matrix && typeof svg.createSVGPoint === "function") {
     try {
@@ -160,7 +169,7 @@ export function clientPointInSvg(
 }
 
 export function screenToLocalScale(svg: SVGSVGElement | null): number {
-  const matrix = svg?.getScreenCTM?.();
+  const matrix = svg ? svgScreenTransform(svg) ?? svg.getScreenCTM?.() : null;
   if (!matrix) return 1;
   const xScale = Math.hypot(matrix.a, matrix.b);
   const yScale = Math.hypot(matrix.c, matrix.d);

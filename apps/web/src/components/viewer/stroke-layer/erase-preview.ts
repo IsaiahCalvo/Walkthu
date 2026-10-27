@@ -4,6 +4,7 @@ import { strokeGeometryPoints } from "./geometry-eraser";
 import { strokeInkPaddingPx, strokePointBounds } from "./use-eraser-drag";
 import { eraserTouchesStroke } from "./eraser-hit";
 import { createEraserTrail } from "@walkthrough/shared";
+import { svgScreenTransform } from "../svg-screen-transform";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -25,8 +26,11 @@ export function createErasePreview(svg: SVGSVGElement, mask: SVGGElement, maskId
   const trail = createEraserTrail(svg);
   return {
     append(point: StrokePoint) {
-      const matrix = svg.getScreenCTM?.();
-      if (matrix) { const client = new DOMPoint(point.xPct * width, point.yPct * height).matrixTransform(matrix); trail.append(client.x, client.y); }
+      const matrix = svgScreenTransform(svg);
+      if (matrix) {
+        const x = point.xPct * width, y = point.yPct * height;
+        trail.append(matrix.a * x + matrix.c * y + matrix.e, matrix.b * x + matrix.d * y + matrix.f);
+      }
       const from = previous ?? point;
       for (const { annotation, bounds, element } of targets) {
         if (!bounds || !element) continue;
