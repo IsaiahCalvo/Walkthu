@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ToolButtonTooltip } from "../tool-button-tooltip";
 import { NOTES_SAVE_LABELS, type NotesSaveState } from "../viewer/pin-layer/notes-save-status";
 import styles from "./notes-sync-status.module.css";
+import { notesViewportBounds } from "./notes-viewport-bounds";
 
 export interface NotesSyncStatusProps {
   saveState?: NotesSaveState;
@@ -81,13 +82,13 @@ export function NotesSyncStatus({ active = true, className, ...props }: NotesSyn
     if (!ownerWindow) return;
     const position = () => {
       const anchor = trigger.getBoundingClientRect();
-      const viewport = ownerWindow.visualViewport;
+      const viewport = notesViewportBounds(ownerWindow);
       const rail = trigger.closest("[data-notes-document]")?.getBoundingClientRect();
       const boundary = rail && rail.width > 0 && rail.height > 0 ? rail : null;
-      const left = Math.max(viewport?.offsetLeft ?? 0, boundary?.left ?? 0);
-      const top = Math.max(viewport?.offsetTop ?? 0, boundary?.top ?? 0);
-      const right = Math.min((viewport?.offsetLeft ?? 0) + (viewport?.width ?? ownerWindow.innerWidth), boundary?.right ?? Infinity);
-      const bottom = Math.min((viewport?.offsetTop ?? 0) + (viewport?.height ?? ownerWindow.innerHeight), boundary?.bottom ?? Infinity);
+      const left = Math.max(viewport.left, boundary?.left ?? 0);
+      const top = Math.max(viewport.top, boundary?.top ?? 0);
+      const right = Math.min(viewport.right, boundary?.right ?? Infinity);
+      const bottom = Math.min(viewport.bottom, boundary?.bottom ?? Infinity);
       panel.style.width = `${Math.min(280, Math.max(0, right - left - 16))}px`;
       panel.style.maxHeight = `${Math.min(256, Math.max(0, bottom - top - 16))}px`;
       const bounds = panel.getBoundingClientRect();

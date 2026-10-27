@@ -8,6 +8,7 @@ import { NotesIcon, type NotesIconName } from "./notes-icons";
 import { NotesColorPicker } from "./notes-color-picker";
 import { NOTES_ALIGNMENTS, NOTES_COLORS, NOTES_ERASER_SIZES, NOTES_MARKS, NOTES_PRIMARY_TOOLS, NOTES_TABLE_COMMANDS, NOTES_WIDTHS, notesColumnWidths, notesListChoices, notesListPressed, notesMarkPressed, notesSizeChoices, notesStyleAvailable, notesToolChoices } from "./notes-toolbar-model";
 import styles from "./notes-toolbar.module.css";
+import { notesViewportBounds } from "./notes-viewport-bounds";
 
 export interface NotesToolbarProps {
   state: NotesEngineState;
@@ -91,15 +92,15 @@ function editingHost(element: HTMLElement, editorRoot: HTMLElement) {
 }
 
 function popupBounds(origin: Element, boundary?: Element | null) {
-  const viewport = window.visualViewport;
+  const viewport = notesViewportBounds(window);
   const modalRect = (boundary ?? origin).closest("dialog[data-notes-expanded]")?.getBoundingClientRect();
   const modal = modalRect && modalRect.width > 0 && modalRect.height > 0 ? modalRect : null;
   const rail = (boundary ?? origin.closest("[data-notes-document]"))?.getBoundingClientRect();
   const railBounds = rail && rail.width > 0 && rail.height > 0 ? rail : null;
-  const left = Math.max(viewport?.offsetLeft ?? 0, modal?.left ?? 0, railBounds?.left ?? 0);
-  const top = Math.max(viewport?.offsetTop ?? 0, modal?.top ?? 0, railBounds?.top ?? 0);
-  const right = Math.min((viewport?.offsetLeft ?? 0) + (viewport?.width ?? window.innerWidth), modal?.right ?? Infinity, railBounds?.right ?? Infinity);
-  const bottom = Math.min((viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight), modal?.bottom ?? Infinity, railBounds?.bottom ?? Infinity);
+  const left = Math.max(viewport.left, modal?.left ?? 0, railBounds?.left ?? 0);
+  const top = Math.max(viewport.top, modal?.top ?? 0, railBounds?.top ?? 0);
+  const right = Math.min(viewport.right, modal?.right ?? Infinity, railBounds?.right ?? Infinity);
+  const bottom = Math.min(viewport.bottom, modal?.bottom ?? Infinity, railBounds?.bottom ?? Infinity);
   return { left, top, right, bottom };
 }
 

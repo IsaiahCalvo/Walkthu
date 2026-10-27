@@ -1,4 +1,4 @@
-.root{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;height:100%;color:var(--text-primary,#e8eaed);background:var(--bg-chrome,#202124);font-family:inherit;overflow:hidden;isolation:isolate;container-type:inline-size;container-name:notesEditor}
+.root{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;height:100%;color:var(--text-primary,#e8eaed);background:var(--bg-chrome,#202124);font-family:inherit;overflow:clip;isolation:isolate;container-type:inline-size;container-name:notesEditor}
 .header{display:flex;align-items:center;gap:4px;flex-shrink:0;min-height:40px;padding:0 6px;border-bottom:1px solid var(--border-1,#3d4146)}
 .headerControls{flex:0 1 auto;justify-content:flex-start;gap:0;min-width:112px;min-height:36px;padding:0}
 .headerActions{margin-left:auto;display:flex;align-items:center;flex-shrink:0;gap:0}.iconButton{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;font-size:19px;cursor:pointer}
@@ -32,6 +32,10 @@
 }
 .inlineDialog{position:static;inset:auto;margin:0;width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;padding:0;border:0;background:transparent;color:inherit;overflow:hidden}
 .inlineDialog[open]{display:flex}.inlineDialog:has(.launcher){height:auto}
+.keyboardDialog{--notes-dialog-gap:0px;--notes-dialog-width:calc(var(--app-viewport-width) - var(--app-safe-left) - var(--app-safe-right));border:0;border-radius:0}
+.keyboardDialog [data-notes-toolbar]{display:flex}
+.keyboardDialog [aria-label="Notes tools"]{flex:0 0 240px}
+.keyboardDialog [data-notes-secondary-row]{flex:1;min-width:0}
 .dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}.expanded{height:100%;min-height:0}.expanded .host{min-height:0}
 @media(max-width:600px){.dialog{--notes-dialog-gap:0px;border:0;border-radius:0}}
 @media(pointer:coarse){.header{min-height:48px;padding-inline:4px;gap:2px}.headerControls{min-width:136px;min-height:44px}.iconButton{width:44px;height:44px}.error button{min-height:44px}}

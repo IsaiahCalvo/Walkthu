@@ -6,6 +6,7 @@ import { ToolButtonTooltip } from "../tool-button-tooltip";
 import type { NotesMediaReference } from "@walkthrough/notes-engine";
 import { NOTES_MEDIA_ACCEPT, type NotesMediaUploader } from "./notes-media-client";
 import styles from "./notes-attachment-button.module.css";
+import { notesViewportBounds } from "./notes-viewport-bounds";
 
 export interface NotesAttachmentButtonProps {
   uploadMedia?: NotesMediaUploader;
@@ -92,14 +93,14 @@ export function NotesAttachmentButton({ uploadMedia, onInsert, active, onBusyCha
       if (!button) return;
       const destination = button.closest("dialog[data-notes-expanded]") ?? document.body;
       setPortalRoot(current => current === destination ? current : destination);
-      const viewport = window.visualViewport;
+      const viewport = notesViewportBounds(window);
       const anchor = button.getBoundingClientRect();
       const rail = button.closest("[data-notes-document]")?.getBoundingClientRect();
       const validRail = rail && rail.width > 0 && rail.height > 0 ? rail : null;
-      const left = Math.max(viewport?.offsetLeft ?? 0, validRail?.left ?? 0) + 8;
-      const top = (viewport?.offsetTop ?? 0) + 8;
-      const right = Math.min((viewport?.offsetLeft ?? 0) + (viewport?.width ?? window.innerWidth), validRail?.right ?? Infinity) - 8;
-      const bottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight) - 8;
+      const left = Math.max(viewport.left, validRail?.left ?? 0) + 8;
+      const top = viewport.top + 8;
+      const right = Math.min(viewport.right, validRail?.right ?? Infinity) - 8;
+      const bottom = viewport.bottom - 8;
       const width = Math.min(280, Math.max(0, right - left));
       const height = disclosure?.getBoundingClientRect().height ?? 160;
       const below = anchor.bottom + 6;

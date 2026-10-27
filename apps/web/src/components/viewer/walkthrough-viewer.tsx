@@ -452,7 +452,7 @@ const WalkthroughViewerClient = memo(function WalkthroughViewerClient({
 
           <div
             data-popup-portal
-            className="relative flex flex-1 min-h-0 overflow-hidden"
+            className="relative flex flex-1 min-h-0 overflow-clip"
           >
             <FloorRail
               walkthroughId={initialData.id}

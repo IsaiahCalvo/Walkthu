@@ -86,3 +86,13 @@ test("shrinking the visual viewport reveals an owned touch caret above the keybo
   assert.deepEqual(calls,[[1.5,[400,600+(520-312)/1.5],false]]);
   root.getSelection=()=>({focusNode:{},focusOffset:0,rangeCount:1});revealNotesEditingCaret(host,viewport);assert.equal(calls.length,1);
 });
+
+test("Safari keyboard scroll keeps the caret in the short canvas without changing zoom",()=>{
+  const node={},calls=[];
+  const window={scrollX:0,scrollY:247,matchMedia:()=>({matches:true}),visualViewport:{pageLeft:0,pageTop:246.5,offsetLeft:0,offsetTop:246.5,width:1180,height:266}};
+  const root={defaultView:window,getSelection:()=>({focusNode:node,focusOffset:5,rangeCount:1}),createRange:()=>({setStart(){},collapse(){},getBoundingClientRect:()=>({left:100,top:220,right:101,bottom:256,height:36})})};
+  const host={ownerDocument:root,contains:value=>value===node,getBoundingClientRect:()=>({left:0,top:95.5,right:1180,bottom:245.5,width:1180,height:150})};
+  const viewport={zoom:1.71,viewScale:1,centerX:400,centerY:600,setViewport:(...value)=>calls.push(value)};
+  revealNotesEditingCaret(host,viewport);
+  assert.equal(calls.length,1);assert.equal(calls[0][0],1.71);assert.ok(calls[0][1][1]>600);
+});

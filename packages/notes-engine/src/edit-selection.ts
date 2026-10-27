@@ -86,9 +86,14 @@ export function revealNotesEditingCaret(host: HTMLElement, viewport: Viewport) {
   const caret=range.getBoundingClientRect(),bounds=host.getBoundingClientRect(),window=root.defaultView;
   if(caret.height <= 0 || bounds.width <= 0 || bounds.height <= 0)return;
   const visual=window?.visualViewport,coarse=window?.matchMedia?.("(pointer: coarse)").matches;
-  const left=Math.max(bounds.left,visual?.offsetLeft ?? 0)+12,top=Math.max(bounds.top,visual?.offsetTop ?? 0)+12;
-  const right=Math.min(bounds.right,visual ? visual.offsetLeft+visual.width : window?.innerWidth ?? bounds.right)-12;
-  const bottom=Math.min(bounds.bottom,visual ? visual.offsetTop+visual.height : window?.innerHeight ?? bounds.bottom)-(coarse ? 108 : 16);
+  // Safari can report its keyboard pan as both scrollY and offsetTop. DOM
+  // rectangles already include that scroll; pageTop gives the shared origin.
+  const visibleLeft=visual && Number.isFinite(visual.pageLeft) ? visual.pageLeft-(window?.scrollX ?? 0) : visual?.offsetLeft ?? 0;
+  const visibleTop=visual && Number.isFinite(visual.pageTop) ? visual.pageTop-(window?.scrollY ?? 0) : visual?.offsetTop ?? 0;
+  const left=Math.max(bounds.left,visibleLeft)+12,top=Math.max(bounds.top,visibleTop)+12;
+  const right=Math.min(bounds.right,visual ? visibleLeft+visual.width : window?.innerWidth ?? bounds.right)-12;
+  const reserve=coarse ? Math.min(108,Math.max(12,bounds.height-caret.height-24)) : 16;
+  const bottom=Math.min(bounds.bottom,visual ? visibleTop+visual.height : window?.innerHeight ?? bounds.bottom)-reserve;
   const [dx,dy]=notesCaretShift(caret,{left,top,right,bottom},viewport.zoom*viewport.viewScale);
   if(dx || dy)viewport.setViewport(viewport.zoom,[viewport.centerX+dx,viewport.centerY+dy],false);
 }
@@ -107,10 +112,14 @@ export function installNotesCaretVisibility(host: HTMLElement, getViewport: () =
     lastNode=node;lastOffset=offset;request();
   };
   root.addEventListener("selectionchange",selectionChanged);
+  // Dialog expansion and rail layout finish after Safari's viewport resize.
+  const resize=window?.ResizeObserver ? new window.ResizeObserver(request) : null;
+  resize?.observe(host);
   visual?.addEventListener("resize",request);visual?.addEventListener("scroll",request);
   return ()=>{
     disposed=true;if(frame !== undefined)window?.cancelAnimationFrame(frame);
     root.removeEventListener("selectionchange",selectionChanged);
+    resize?.disconnect();
     visual?.removeEventListener("resize",request);visual?.removeEventListener("scroll",request);
   };
 }

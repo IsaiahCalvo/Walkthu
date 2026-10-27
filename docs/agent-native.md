@@ -75,6 +75,8 @@ All Notes content, shape and table writes, media uploads, deletion, formatting,
 alignment and checklist edits remain browser-only. Continuous-sheet focus and
 reveal, pan/zoom, toolbar controls and Notes help are also browser-only: they
 operate on the mounted editor's selection, viewport and current input surface.
+Landscape keyboard expansion, caret reveal and Safari viewport bounds also stay
+browser-only: they adapt the mounted editor without changing content permissions.
 Camera-following formatting, list toggle-off, creation-tool cancellation and
 combined idle pan/object selection remain within that browser-only boundary.
 Drag-out primitives, free line/arrow movement and endpoint/midpoint curve handles

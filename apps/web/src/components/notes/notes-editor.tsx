@@ -11,6 +11,7 @@ import type { TipTapEditorProps } from "../viewer/pin-layer/tiptap-editor";
 import type { NotesSaveState } from "../viewer/pin-layer/notes-save-status";
 import { loadNotesEngine } from "./load-notes-engine";
 import { useNotesSourceReady } from "./notes-source-state";
+import { useNotesKeyboardExpansion } from "./use-notes-keyboard-expansion";
 import { NotesSelectionToolbar, NotesToolbar, NotesToolbarControls } from "./notes-toolbar";
 import { NotesSyncStatus } from "./notes-sync-status";
 import { NotesAttachmentButton } from "./notes-attachment-button";
@@ -67,12 +68,14 @@ function NotesEditorSurface(props: NotesEditorProps & { documentId: string; read
   const [attaching,setAttaching] = useState(false);
   const parsed = useMemo(() => parseNotesDocument(props.content), [props.content]);
   const preview = useMemo(() => parsed.kind === "canvas" ? parsed.document.summary.text : notesDocumentPlainText(props.content), [parsed, props.content]);
-  const [expanded, setExpanded] = useState(false);
+  const [manuallyExpanded, setExpanded] = useState(false);
   const [state, setState] = useState<NotesEngineState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [sessionGeneration, setSessionGeneration] = useState(0);
   const [editorRoot, setEditorRoot] = useState<HTMLDivElement | null>(null);
+  const { expanded: keyboardExpanded, dismiss: dismissKeyboard, restoreEditingFocus } = useNotesKeyboardExpansion(editorRoot, isActive && !readOnly);
+  const expanded = manuallyExpanded || keyboardExpanded;
   const host = useRef<HTMLDivElement>(null);
   const attachHost = useCallback((element: HTMLDivElement | null) => {
     host.current = element;
@@ -106,12 +109,13 @@ function NotesEditorSurface(props: NotesEditorProps & { documentId: string; read
   const close = useCallback(() => {
     session.current?.flush?.();
     if (!readOnly) void onFlushSave.current?.();
+    dismissKeyboard();
     setExpanded(false);
     requestAnimationFrame(() => {
       const trigger = expandedFrom.current === "launcher" ? launcherTrigger.current : expandTrigger.current;
       trigger?.focus({ preventScroll: true });
     });
-  }, [readOnly]);
+  }, [readOnly, dismissKeyboard]);
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -125,11 +129,11 @@ function NotesEditorSurface(props: NotesEditorProps & { documentId: string; read
     if (element.open) element.close();
     if (expanded) element.showModal();
     else element.show();
-    if (expanded && focused instanceof HTMLElement && host.current?.contains(focused)) {
+    if ((expanded || restoreEditingFocus.current) && focused instanceof HTMLElement && host.current?.contains(focused)) {
       focused.focus({ preventScroll: true });
       if (range) { selection?.removeAllRanges(); selection?.addRange(range); }
     }
-  }, [expanded]);
+  }, [expanded, restoreEditingFocus]);
 
   useEffect(() => {
     session.current?.setActive?.(isActive);
@@ -235,7 +239,7 @@ function NotesEditorSurface(props: NotesEditorProps & { documentId: string; read
     </>}
   </section>;
 
-  return <dialog ref={dialog} className={expanded ? styles.dialog : styles.inlineDialog}
+  return <dialog ref={dialog} className={expanded ? `${styles.dialog} ${keyboardExpanded ? styles.keyboardDialog : ""}` : styles.inlineDialog}
     role={expanded ? "dialog" : "presentation"} aria-label={expanded ? "Expanded Notes" : undefined}
     data-notes-expanded={expanded || undefined} data-notes-shortcut-scope
     onCancel={(event) => { event.preventDefault(); close(); }}>{surface}</dialog>;
