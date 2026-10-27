@@ -5,6 +5,8 @@ import { inkPolygons, storeInkPolygons, type NotesBrushElementModel, type NotesH
 import { subtractInk } from "./ink-geometry";
 import { sweptNotesElementHit } from "./eraser-hit-test";
 import { notesCalloutFor } from "./callout-model";
+import { createEraserTrail } from "@walkthrough/shared";
+import { beginInkErasePreview, endInkErasePreview } from "./ink-preview";
 
 type Point = number[];
 type Ink = NotesBrushElementModel | NotesHighlighterElementModel;
@@ -29,9 +31,11 @@ export class NotesEraserTool extends BaseTool<EraserOptions> {
   private ring: HTMLDivElement | null = null;
   private last: Point | null = null;
   private stopViewport: (()=>void) | null = null;
+  private trail: ReturnType<typeof createEraserTrail> | null = null;
   private readonly space = (event:KeyboardEvent) => {if(this.active && (event.code === "Space" || ((event.metaKey || event.ctrlKey) && ["z","y"].includes(event.key.toLowerCase()))))this.finish();};
   override activate() {
-    tools.set(this.gfx,this);this.gfx.cursor$.value="crosshair";
+    tools.set(this.gfx,this);this.gfx.cursor$.value="none";
+    if(this.std.host.ownerDocument.defaultView)this.trail=createEraserTrail(this.std.host);
     let zoom=this.gfx.viewport.zoom;const subscription=this.gfx.viewport.viewportUpdated.subscribe(()=>{if(zoom!==this.gfx.viewport.zoom){zoom=this.gfx.viewport.zoom;this.finish();}this.cursor();});
     this.stopViewport=()=>subscription.unsubscribe();this.std.host.ownerDocument.addEventListener("keydown",this.space,true);
   }
@@ -40,6 +44,7 @@ export class NotesEraserTool extends BaseTool<EraserOptions> {
   override pointerDown(e: PointerEventState) {
     if(e.button!==0 || this.doc.readonly || e.raw.isPrimary===false)return;
     this.finish();this.dragged=false;this.config={...this.activatedOption};this.down=this.gfx.viewport.toModelCoord(e.x,e.y);
+    this.last=[e.x,e.y];this.cursor();this.trail?.append(e.raw.clientX,e.raw.clientY);
     this.gfx.selection.set({elements:[],editing:false});this.std.selection.clear();
   }
   override pointerMove(e: PointerEventState) { this.last=[e.x,e.y];this.cursor(); }
@@ -54,10 +59,12 @@ export class NotesEraserTool extends BaseTool<EraserOptions> {
   override dragStart(e: PointerEventState) {
     if(e.button!==0 || this.doc.readonly || e.raw.isPrimary===false)return;
     this.dragged=true;this.config??={...this.activatedOption};this.previous=this.down??this.gfx.viewport.toModelCoord(e.x,e.y);
+    this.trail?.append(e.raw.clientX,e.raw.clientY);
     const next=this.gfx.viewport.toModelCoord(e.x,e.y);this.erase(this.previous,next);this.previous=next;
   }
   override dragMove(e: PointerEventState) {
     if(!this.previous)return;
+    this.last=[e.x,e.y];this.cursor();this.trail?.append(e.raw.clientX,e.raw.clientY);
     if(this.doc.readonly){this.finish();return;}
     const samples=e.raw.getCoalescedEvents?.() ?? [];
     const rect=this.std.host.getBoundingClientRect();
@@ -75,12 +82,14 @@ export class NotesEraserTool extends BaseTool<EraserOptions> {
   }
   /** Ordinary interruptions retain the preview; revoked access restores it. */
   finish() {
+    this.trail?.clear();
     const editable=!this.doc.readonly;
     const inks=[...this.inks.values()],removed=[...this.removed.values()];
     this.inks.clear();this.removed.clear();this.previous=null;this.down=null;this.config=null;
     this.doc.captureSync();
     this.doc.transact(()=>{
       for(const {model,original} of inks){
+        endInkErasePreview(model);
         if(!editable || model.isLocked() || removed.some(value=>value.model.id===model.id))model.walkthruInk=original;
         model.pop("walkthruInk");
       }
@@ -99,8 +108,8 @@ export class NotesEraserTool extends BaseTool<EraserOptions> {
     if(callout && (callout.note.isLocked() || callout.leader.isLocked()))return;
     const queue=(item:GfxModel)=>{
       if(this.removed.has(item.id))return;
-      if("flavour" in item){const view=this.std.view.getBlock(item.id);if(!view)return;const before=view.style.visibility;view.style.visibility="hidden";this.removed.set(item.id,{model:item,restore:()=>{view.style.visibility=before;}});}
-      else {const display=item.display;item.display=false;this.removed.set(item.id,{model:item,restore:()=>{item.display=display;}});}
+      if("flavour" in item){const view=this.std.view.getBlock(item.id);if(!view)return;const before=view.style.opacity;view.style.opacity=String(Number(before || 1)*.3);this.removed.set(item.id,{model:item,restore:()=>{view.style.opacity=before;}});}
+      else {const opacity=item.opacity ?? 1;item.stash?.("opacity");item.opacity=opacity*.3;this.removed.set(item.id,{model:item,restore:()=>{item.opacity=opacity;item.pop?.("opacity");}});}
     };
     if(callout){queue(callout.note);queue(callout.leader);}else queue(model);
   }
@@ -115,8 +124,12 @@ export class NotesEraserTool extends BaseTool<EraserOptions> {
         if(Math.max(a[0],b[0])+radius<0 || Math.min(a[0],b[0])-radius>model.w || Math.max(a[1],b[1])+radius<0 || Math.min(a[1],b[1])-radius>model.h)continue;
         const polygons=inkPolygons(model);if(!polygons)continue;
         const result=subtractInk(polygons,a,b,radius);if(result===null)continue;
-        if(config.mode==="whole" || !result.length){this.remove(model);continue;}
-        if(!this.inks.has(model.id)){this.inks.set(model.id,{model,original:model.walkthruInk});model.stash("walkthruInk");}
+        if(config.mode==="whole" || !result.length){
+          const preview=this.inks.get(model.id);
+          if(preview){model.walkthruInk=preview.original;endInkErasePreview(model);}
+          this.remove(model);continue;
+        }
+        if(!this.inks.has(model.id)){beginInkErasePreview(model);this.inks.set(model.id,{model,original:model.walkthruInk});model.stash("walkthruInk");}
         storeInkPolygons(model,result);
       }else if(sweptNotesElementHit(element,from,to,radius))this.remove(element);
     }

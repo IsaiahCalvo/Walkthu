@@ -3,11 +3,14 @@ import type { StrokePoint } from "./stroke-path";
 import { strokeGeometryPoints } from "./geometry-eraser";
 import { strokeInkPaddingPx, strokePointBounds } from "./use-eraser-drag";
 import { eraserTouchesStroke } from "./eraser-hit";
+import { createEraserTrail } from "@walkthrough/shared";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export function createErasePreview(svg: SVGSVGElement, mask: SVGGElement, maskId: string, annotations: AnnotationRecord[], width: number, height: number, radius: number, mode: "partial" | "entire") {
-  const elements = new Map(Array.from(svg.querySelectorAll<SVGElement>("[data-annotation-id]")).map(el => [el.dataset.annotationId, el]));
+  // Saved marks can live in sibling SVG portals in the same page compositor.
+  const page = svg.closest("[data-page-key]") ?? svg;
+  const elements = new Map(Array.from(page.querySelectorAll<SVGElement>("[data-annotation-id]")).map(el => [el.dataset.annotationId, el]));
   const targets = annotations.filter(a => !a.id.startsWith("optimistic-")).map(annotation => ({
     annotation,
     bounds: strokePointBounds(strokeGeometryPoints(annotation.stroke)),
@@ -18,8 +21,12 @@ export function createErasePreview(svg: SVGSVGElement, mask: SVGGElement, maskId
   let d = "";
   let previous: StrokePoint | null = null;
   const touched = new Set<SVGElement>();
+  const originalOpacity = new Map<SVGElement, string>();
+  const trail = createEraserTrail(svg);
   return {
     append(point: StrokePoint) {
+      const matrix = svg.getScreenCTM?.();
+      if (matrix) { const client = new DOMPoint(point.xPct * width, point.yPct * height).matrixTransform(matrix); trail.append(client.x, client.y); }
       const from = previous ?? point;
       for (const { annotation, bounds, element } of targets) {
         if (!bounds || !element) continue;
@@ -31,7 +38,8 @@ export function createErasePreview(svg: SVGSVGElement, mask: SVGGElement, maskId
             bounds.top * height > Math.max(from.yPct, point.yPct) * height + pad) continue;
         if (!eraserTouchesStroke(annotation.stroke, [from, point], radius, width, height)) continue;
         if (mode === "entire" || annotation.stroke.shape || annotation.stroke.text) {
-          element.style.visibility = "hidden";
+          originalOpacity.set(element, element.style.opacity);
+          element.style.opacity = String((Number(element.style.opacity || 1)) * .3);
         } else element.setAttribute("mask", `url(#${maskId})`);
         touched.add(element);
       }
@@ -39,7 +47,7 @@ export function createErasePreview(svg: SVGSVGElement, mask: SVGGElement, maskId
       if (!path || chunkSize >= 32) {
         path = document.createElementNS(SVG_NS, "path");
         path.setAttribute("fill", "none");
-        path.setAttribute("stroke", "black");
+        path.setAttribute("stroke", "#4d4d4d");
         path.setAttribute("stroke-width", String(radius * 2));
         path.setAttribute("stroke-linecap", "round");
         path.setAttribute("stroke-linejoin", "round");
@@ -53,10 +61,11 @@ export function createErasePreview(svg: SVGSVGElement, mask: SVGGElement, maskId
       previous = point;
     },
     clear() {
+      trail.clear();
       mask.replaceChildren();
       for (const element of touched) {
         element.removeAttribute("mask");
-        element.style.removeProperty("visibility");
+        if (originalOpacity.has(element)) element.style.opacity = originalOpacity.get(element)!;
       }
     },
   };

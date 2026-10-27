@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { ToolId } from "./viewer-toolbar";
 import { selectionModeStore } from "./survey/selection-mode-store";
 import { useViewerToolState } from "./use-viewer-tool-state";
+import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 
 function ToolHarness({
   viewerId = "viewer",
@@ -35,6 +36,15 @@ function ToolHarness({
 }
 
 describe("useViewerToolState", () => {
+  it("keeps the selected full or partial eraser mode when E activates it", () => {
+    render(<ToolHarness />);
+    const store=getStrokeStyleStore();
+    for(const mode of ["entire","partial"] as const) {
+      store.setEraserSettings({mode}); fireEvent.keyDown(window,{key:"e"});
+      expect(screen.getByTestId("viewer-active-tool").textContent).toBe("eraser");
+      expect(store.getState().eraser.mode).toBe(mode);
+    }
+  });
   afterEach(() => {
     cleanup();
   });

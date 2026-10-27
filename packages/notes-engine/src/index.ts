@@ -22,6 +22,7 @@ import { NotesWorkspace, type NotesDoc } from "./workspace";
 import { storeExtensions, viewExtensions, notesInlineManagerExtension } from "./extensions";
 import { canImportLegacy, importLegacy, UnsupportedLegacyError } from "./legacy";
 import { NotesEraserTool, finishNotesErasing } from "./eraser";
+import { notesInkPreviewRendererExtension } from "./ink-preview-renderer";
 import { validateNativeDocument } from "./validate";
 import { tableTabTarget } from "./table-navigation";
 import { guardReadonlyInput, guardNotesMediaKeyboard, isNotesMediaKeyboard } from "./readonly-input";
@@ -505,7 +506,7 @@ async function create(options: NotesEngineOptions): Promise<NotesEngineSession> 
     const theme = signal(ColorScheme.Dark);
     // Native selected-rect resize cleanup always requests the frame overlay,
     // including for shapes; registering it does not add frame creation tools.
-    std = new BlockStdScope({store:entry.store,extensions:[...viewExtensions.get("edgeless"),notesInlineManagerExtension,notesTableRangeExtension,notesCalloutRendererExtension,DocModeExtension(docMode),{setup:di=>{di.addFactory(EditPropsStore,provider=>new SessionEditProps(provider.get(StdIdentifier)),{override:true});di.addImpl(ThemeExtensionIdentifier,()=>({getAppTheme:()=>theme,getEdgelessTheme:()=>theme}));}},FrameOverlay,NotesStyles,NotesEraserTool,NotesPlacementTool,NotesShapeCreationTool,NotesCalloutCreationTool,NotesCanvasViewportExtension,NotesCanvasMovementExtension]});
+    std = new BlockStdScope({store:entry.store,extensions:[...viewExtensions.get("edgeless"),notesInlineManagerExtension,notesTableRangeExtension,notesCalloutRendererExtension,notesInkPreviewRendererExtension,DocModeExtension(docMode),{setup:di=>{di.addFactory(EditPropsStore,provider=>new SessionEditProps(provider.get(StdIdentifier)),{override:true});di.addImpl(ThemeExtensionIdentifier,()=>({getAppTheme:()=>theme,getEdgelessTheme:()=>theme}));}},FrameOverlay,NotesStyles,NotesEraserTool,NotesPlacementTool,NotesShapeCreationTool,NotesCalloutCreationTool,NotesCanvasViewportExtension,NotesCanvasMovementExtension]});
     effects.push(disableNotesConnectionControls(std));
     effects.push(installNotesParagraphAlignment(std));
     editor = std.render(); host.replaceChildren(editor); await editor.updateComplete;
@@ -533,7 +534,7 @@ async function create(options: NotesEngineOptions): Promise<NotesEngineSession> 
         previousName=name;
         // Track only native tool transitions, not reactive state read while
         // notifying the app. An idle/default tool must not close a parent menu.
-        untracked(()=>{if(returnedToSelect && !settingTool && tool !== "select"){tool="select";subTool=null;state();}});
+        untracked(()=>{if(name === "eraser" && !options.readOnly){setTool("draw","eraser");return;}if(returnedToSelect && !settingTool && tool !== "select"){tool="select";subTool=null;state();}});
       }));
     }
     std.event.active=active;state();
@@ -950,6 +951,14 @@ async function create(options: NotesEngineOptions): Promise<NotesEngineSession> 
     } finally { settingTool=false; }
     state();
   };
+  const eraserShortcut = (event: KeyboardEvent) => {
+    const target=event.target instanceof Element ? event.target : null;
+    if(disposed || !active || options.readOnly || event.defaultPrevented || event.isComposing || event.key.toLowerCase()!=="e" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || target?.closest("input,textarea,select,[contenteditable=true],[role=menu],[role=dialog],[role=listbox]"))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if(tool!=="draw" || subTool!=="eraser" || getGfx()?.tool.currentToolName$.peek()!=="walkthru-eraser")setTool("draw","eraser");
+  };
+  const shortcutRoot=host.closest("[data-notes-document]") ?? host;
+  shortcutRoot.addEventListener("keydown",eraserShortcut as EventListener,true);
   const setStyle = (patch:Partial<NotesStyle>) => {
     if(disposed || !active || options.readOnly)return;
     const next={...style,...patch};
@@ -1053,7 +1062,7 @@ async function create(options: NotesEngineOptions): Promise<NotesEngineSession> 
       flush();cleanupView();entry.listeners.delete(updated);destroyEntry(`${entry.store.readonly ? "readonly" : "editable"}:${options.id}`,entry);
       entry=acquire(options.id,validated,!!options.readOnly,host.clientWidth);entry.workspace.setMediaLoader(options.loadMedia);entry.listeners.add(updated);input=false;inputRevision=undefined;originArmed=false;lastWritingSelection=undefined;await mount();
     },
-    dispose:()=>{if(disposed)return;cancelGesture();flush();disposed=true;statePublisher.dispose();for(const name of ["keydown","keyup","keypress"])host.removeEventListener(name,mediaKeyboard);token++;pendingFocus=null;disposeLifecycleFlush();disposeMiddleNavigationGuard();disposePointerCancellation();disposeConnectorCancellation();disposeChecklistAccessibility();cleanupView();entry.listeners.delete(updated);release(options.id,entry);for(const name of readonlyEvents)readonlyRoot.removeEventListener(name,readonlyInput,true);readonlyRoot.removeEventListener("keydown",pendingTextInput,true);readonlyRoot.removeEventListener("keydown",cancelFormattingRestoration,true);readonlyRoot.removeEventListener("pointerdown",cancelPendingFocus,true);readonlyRoot.removeEventListener("pointerup",endPointer,true);readonlyRoot.removeEventListener("pointercancel",endPointer,true);readonlyRoot.removeEventListener("pointermove",movePointer,true);host.removeEventListener("beforeinput",armInput,true);host.removeEventListener("keydown",tableTab,true);host.removeEventListener("pointerdown",armInput,true);host.removeEventListener("paste",preventMedia,true);host.removeEventListener("drop",preventMedia,true);host.replaceChildren();host.classList.remove("walkthru-notes-engine","affine-page-viewport","affine-edgeless-viewport");},
+    dispose:()=>{if(disposed)return;cancelGesture();flush();disposed=true;statePublisher.dispose();shortcutRoot.removeEventListener("keydown",eraserShortcut as EventListener,true);for(const name of ["keydown","keyup","keypress"])host.removeEventListener(name,mediaKeyboard);token++;pendingFocus=null;disposeLifecycleFlush();disposeMiddleNavigationGuard();disposePointerCancellation();disposeConnectorCancellation();disposeChecklistAccessibility();cleanupView();entry.listeners.delete(updated);release(options.id,entry);for(const name of readonlyEvents)readonlyRoot.removeEventListener(name,readonlyInput,true);readonlyRoot.removeEventListener("keydown",pendingTextInput,true);readonlyRoot.removeEventListener("keydown",cancelFormattingRestoration,true);readonlyRoot.removeEventListener("pointerdown",cancelPendingFocus,true);readonlyRoot.removeEventListener("pointerup",endPointer,true);readonlyRoot.removeEventListener("pointercancel",endPointer,true);readonlyRoot.removeEventListener("pointermove",movePointer,true);host.removeEventListener("beforeinput",armInput,true);host.removeEventListener("keydown",tableTab,true);host.removeEventListener("pointerdown",armInput,true);host.removeEventListener("paste",preventMedia,true);host.removeEventListener("drop",preventMedia,true);host.replaceChildren();host.classList.remove("walkthru-notes-engine","affine-page-viewport","affine-edgeless-viewport");},
   };
   try { await mount(); return session; } catch(error) { session.dispose(); throw error; }
 }

@@ -94,7 +94,7 @@ function fixture({ mode = "partial", size = 4, zoom = 1 } = {}) {
   function addBlock(id, { flavour = "affine:note", box = [0, 0, 100, 80], lines = [[0, 0, 60, 20]], tables = [], visibility = "visible" } = {}) {
     const model = { id, flavour, xywh: JSON.stringify(box), isLocked() { return Boolean(this.testLocked); } };
     const clientRect = values => rect(hostRect.left + values[0] * gfx.viewport.zoom, hostRect.top + values[1] * gfx.viewport.zoom, values[2] * gfx.viewport.zoom, values[3] * gfx.viewport.zoom);
-    const view = { style: { visibility }, getBoundingClientRect: () => clientRect(box), querySelectorAll(selector) {
+    const view = { style: { visibility, opacity: "" }, getBoundingClientRect: () => clientRect(box), querySelectorAll(selector) {
       if (selector === "[contenteditable=true]") return [{ rects: lines.map(clientRect) }];
       if (selector === "affine-table") return tables.map(table => ({ getBoundingClientRect: () => clientRect(table) }));
       return [];
@@ -167,7 +167,7 @@ test("one sweep over native ink, a selected shape and a rendered note makes one 
     const ink = f.addInk("ink"), shape = f.addShape("shape", { x: 120 }), note = f.addBlock("note", { box: [160, 0, 100, 80], lines: [[160, 0, 60, 20]] });
     const original = structuredClone(ink.walkthruInk); f.gfx.selection.elements = [shape.id]; f.seal();
     f.start(-10, 10); f.tool.dragMove(f.event(230, 10));
-    assert.ok(inkArea(ink) < 2000); assert.equal(shape.display, false); assert.equal(f.views.get(note.id).style.visibility, "hidden");
+    assert.ok(inkArea(ink) < 2000); assert.equal(shape.display, true); assert.equal(shape.opacity, .3); assert.equal(f.views.get(note.id).style.opacity, "0.3");
     assert.equal(f.elements.has(shape.id), true); assert.equal(f.blocks.has(note.id), true); assert.equal(f.updates.length, 0);
     f.tool.dragEnd(f.event(230, 10));
     assert.equal(f.elements.has(shape.id), false); assert.equal(f.blocks.has(note.id), false); assert.equal(shape.display, true);
@@ -183,7 +183,7 @@ test("revoking edit access restores all local previews without a Yjs write or un
   try {
     const ink = f.addInk("ink", { native: true }), shape = f.addShape("shape", { x: 120 }), note = f.addBlock("note", { lines: [[160, 0, 60, 20]] });
     const original = structuredClone(ink.walkthruInk); f.seal(); f.start(-10, 10); f.tool.dragMove(f.event(230, 10));
-    assert.equal(shape.display, false); assert.equal(f.views.get(note.id).style.visibility, "hidden");
+    assert.equal(shape.display, true); assert.equal(shape.opacity, .3); assert.equal(f.views.get(note.id).style.opacity, "0.3");
     f.doc.readonly = true; f.tool.dragMove(f.event(240, 10));
     assert.deepEqual(ink.walkthruInk, original); assert.equal(shape.display, true); assert.equal(f.views.get(note.id).style.visibility, "visible");
     assert.equal(ink.yMap.has("walkthruInk"), false, "Restoring native ink must not materialize an optional Yjs field");
@@ -256,5 +256,19 @@ test("new locks restore protected previews while other swept content still commi
     ink.testLocked = true; locked.testLocked = true; f.tool.dragEnd(f.event(200, 10));
     assert.deepEqual(ink.walkthruInk, original); assert.equal(locked.display, true); assert.equal(f.elements.has(locked.id), true);
     assert.equal(f.elements.has(other.id), false); assert.equal(f.history.undoStack.length, 1);
+  } finally { f.dispose(); }
+});
+
+test("whole-ink fade stays local and restores the original opacity if access changes", () => {
+  const f = fixture({ mode: "whole", size: 4 });
+  try {
+    const ink = f.addInk("whole-ink"); ink.opacity = .4; const storedOpacity=ink.yMap.get("opacity"); f.seal();
+    f.start(50, -10); f.tool.dragMove(f.event(50, 30));
+    assert.equal(ink.opacity, .12); assert.equal(ink.yMap.get("opacity"), storedOpacity);
+    assert.equal(ink.display, true); assert.equal(f.updates.length, 0);
+    f.doc.readonly = true; finishNotesErasing(f.gfx);
+    assert.equal(ink.opacity, .4); assert.equal(ink.yMap.get("opacity"), storedOpacity);
+    assert.equal(f.elements.has(ink.id), true); assert.equal(f.updates.length, 0);
+    assert.equal(f.history.undoStack.length, 0);
   } finally { f.dispose(); }
 });
