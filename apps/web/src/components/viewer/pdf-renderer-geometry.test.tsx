@@ -128,6 +128,7 @@ vi.mock("react-pdf", async () => {
       onRenderSuccess,
       renderMode,
       renderAnnotationLayer,
+      onRenderAnnotationLayerSuccess,
     }: {
       pageNumber: number;
       onLoadSuccess: (page: {
@@ -139,6 +140,7 @@ vi.mock("react-pdf", async () => {
       onRenderSuccess: () => void;
       renderMode?: string;
       renderAnnotationLayer?: boolean;
+      onRenderAnnotationLayerSuccess?: () => void;
     }) => {
       const file = React.useContext(MockPdfFileContext);
       return (
@@ -176,6 +178,13 @@ vi.mock("react-pdf", async () => {
           >
             Render page {pageNumber}
           </button>
+          <button
+            type="button"
+            data-testid={`render-pdf-controls-${pageNumber}`}
+            onClick={onRenderAnnotationLayerSuccess}
+          >
+            Render controls {pageNumber}
+          </button>
         </div>
       );
     },
@@ -184,6 +193,7 @@ vi.mock("react-pdf", async () => {
 
 vi.mock("./use-pdf-imported-annotations", () => ({
   usePdfImportedAnnotations: () => ({
+    ready: true,
     annotations: [],
     annotationAppearances: new Map(),
     unsupportedAppearanceIds: new Set<string>(),
@@ -554,7 +564,7 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
     expect(
       screen.getByTestId("pdf-raster-1").dataset.renderAnnotationLayer,
-    ).toBe("false");
+    ).toBe("true");
 
     const pageObserver = observers.find(
       (candidate) =>
@@ -579,6 +589,19 @@ describe("PdfRenderer page geometry", () => {
     await waitFor(() =>
       expect(pdfMocks.loadAnnotationAppearances).toHaveBeenCalledTimes(1),
     );
+  });
+
+  it.each(["controls", "raster"])("keeps the opening cover until both controls and raster finish, with %s first", (first) => {
+    render(<PdfRenderer signedUrl="https://example.test/readiness.pdf" activeTool="select" scale={1} onPagesLoaded={vi.fn()} floorId="floor-1" />);
+    fireEvent.click(screen.getByTestId("load-pdf-document"));
+    fireEvent.click(screen.getByTestId("load-pdf-page-1"));
+    expect(screen.getByTestId("pdf-raster-1").dataset.renderAnnotationLayer).toBe("true");
+    const controls = screen.getByTestId("render-pdf-controls-1");
+    const raster = screen.getByTestId("render-pdf-page-1");
+    fireEvent.click(first === "controls" ? controls : raster);
+    expect(pageShell(0).dataset.pdfPageReady).toBe("false");
+    fireEvent.click(first === "controls" ? raster : controls);
+    expect(pageShell(0).dataset.pdfPageReady).toBe("true");
   });
 
   it("does not hydrate retained inactive PDF documents in the background", async () => {

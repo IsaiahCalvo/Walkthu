@@ -24,6 +24,20 @@ Record the observed mismatch before changing code. Reuse Survey's geometry and
 interaction code through the versioned source manifest. Adapt storage, revisions
 and permissions to Walkthru instead of replacing its data model.
 
+For cold-load checks, use the same synthetic PDF and starting tool in both apps.
+Disable the test tab's HTTP cache, then repeat at normal CPU speed and with a
+four-times CPU slowdown. Keep sign-in and document storage intact. Observe page
+bounds, ancestor visibility, painted pixels, text and input readiness on each
+animation frame; hidden layout changes are not visible centering failures.
+Measure from navigation to the first visible, usable PDF, then select a mark
+at once. Restore CPU speed and cache settings after the check. A recording that
+ends while the loading cover is still up cannot prove the first-frame result.
+
+Survey mounts native form controls alongside its raster work. Keep that work
+parallel in Walkthru too. The opening cover still waits for the raster, forms,
+imported marks, text, pin and stroke surfaces, and a stable fitted position.
+Starting forms after raster paint adds a second wait, especially on slower CPUs.
+
 For geometry saves, keep the latest local drag visible while earlier saves finish.
 Advance revisions only from our confirmed writes. A conflict stops dependent
 queued edits and restores confirmed geometry. Keep one Undo entry for each drag.

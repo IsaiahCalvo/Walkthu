@@ -1259,6 +1259,13 @@
       "sha256": "6b6d357d36cd89a5a58a261fcd86ef4059da0c89fcc859f95ed80721fe0d8c9c",
       "targetSha256": "f747a64989d1931a61b6bc2e6069a0d6117612267af544c33d3148c9428c3f5f",
       "adaptation": "Original Survey mark-menu sizing, hover, keyboard focus, submenu and motion styles."
+    },
+    {
+      "source": "src/PDFViewer.jsx",
+      "target": "../pdf-base-scale-page.tsx",
+      "sha256": "791f566b2d8c64135e0dbb0b518ae423dcfec02c1c908376c4d5dad6b76691c2",
+      "targetSha256": "f885ba245293c1afaaa91f2e79be264d2789f3d8024a823b769602e105e37c12",
+      "adaptation": "Mount native PDF controls alongside raster work, as in Survey PDFViewer. Keep Walkthru readiness, permission and storage adapters. Rechecked against deployed Survey 10697eab65237d7104d1469c2a93a86d57386654."
     }
   ]
 }
