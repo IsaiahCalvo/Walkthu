@@ -1,6 +1,7 @@
 "use client";
 import {createMarkEditEntry} from "./selection/mark-edit-entry";
 import {importedMarkupKind} from "./imported-text-markup";
+import {wordMarkupTakesPointer} from "./text-markup/pdf-text-pointer";
 import {ImportedFreeTextEditor} from "./imported-free-text-editor";
 
 import {
@@ -683,6 +684,7 @@ export function PdfImportedAnnotationOverlay({
           selected={effectiveSelectedAnnotationIds.has(annotation.id)}
           interactive={
             interactive && !unsupportedAppearanceIds.has(annotation.id)
+              && wordMarkupTakesPointer(activeTool, importedMarkupKind(annotation.subtype))
           }
           canTransform={canEdit && !importedMarkupKind(annotation.subtype) && !unsupportedAppearanceIds.has(annotation.id)}
           userScale={userScale}

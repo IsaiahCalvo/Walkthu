@@ -152,6 +152,16 @@ it.each(['pan','text-select'] as const)('allows imported marks to be picked unde
  fireEvent.click(hit);expect(onSelect).toHaveBeenCalledWith('annotation-1');
 });
 
+it.each(['Highlight','Underline','StrikeOut','Squiggly','Link'])('leaves PDF text drags through an imported %s in Text Select',subtype=>{
+ renderEditable(<PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={`${FLOOR_ID}:0`} activeTool="text-select" annotations={[annotation({subtype})]} onSelect={vi.fn()} onAnnotationsChange={vi.fn()}/>);
+ expect(screen.getByRole('button',{name:'Select imported PDF annotation: Panel note'}).style.pointerEvents).toBe('none');
+});
+
+it('keeps redaction hit behavior in Text Select',()=>{
+ renderEditable(<PdfImportedAnnotationOverlay width={200} height={200} userScale={1} pageKey={`${FLOOR_ID}:0`} activeTool="text-select" annotations={[annotation({subtype:'Redact'})]} onSelect={vi.fn()} onAnnotationsChange={vi.fn()}/>);
+ expect(screen.getByRole('button',{name:'Select imported PDF annotation: Panel note'}).style.pointerEvents).toBe('auto');
+});
+
 function MultiAnnotationEditableOverlay() {
   const [selectedIds,setSelectedIds]=useState(new Set(["dragged-1","keyboard-primary"]));
   const [annotations, setAnnotations] = useState([

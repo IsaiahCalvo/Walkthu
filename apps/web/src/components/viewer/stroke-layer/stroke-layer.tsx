@@ -1,5 +1,6 @@
 "use client";
 import {importedMarkupKind} from "../imported-text-markup";
+import {wordMarkupTakesPointer} from "../text-markup/pdf-text-pointer";
 import {PageMarkPortal} from "../selection/page-mark-compositor";
 import {nativePaintRank,usePageMarkRecords} from "../selection/page-mark-stack";
 import {recordNativeMarkRevision} from "../selection/native-mark-revisions";
@@ -1803,7 +1804,7 @@ shouldPaintAnnotations
       savedInk?.map((ink,index)=>{
         const annotation=annotations[index];if(!annotation||annotation.stroke.pageScale)return null;
         return <PageMarkPortal key={annotation.id} anchorRef={svgRef} id={annotation.id} kind="native" rank={nativePaintRank(annotation,index)}><svg data-native-mark={annotation.id} viewBox={`0 0 ${pageRect.w} ${pageRect.h}`} className="absolute inset-0 h-full w-full" style={{pointerEvents:"none",overflow:"visible"}}>{ink}{shouldPaintAnnotations&&canMutate&&isSelectTool?(()=>{
-            if(annotation.stroke.pageScale||annotation.id.startsWith("optimistic-")||annotation.id===textDraft?.annotationId)return [];
+            if(annotation.stroke.pageScale||annotation.id.startsWith("optimistic-")||annotation.id===textDraft?.annotationId||!wordMarkupTakesPointer(activeTool,annotation.stroke.textMarkup?.kind))return [];
             const stroke=groupPreview?.get(annotation.id)??(transformPreview?.annotationId===annotation.id?transformPreview.stroke:annotation.stroke);
             return strokeHitPaths(stroke,pageRect.w,pageRect.h).map(region=>(
               <g key={`${annotation.id}:${region.index}`} data-stroke-hit-segment={`${annotation.id}:${region.index}`} data-no-pan={activeTool !== "pan" || selectedAnnotationIds.has(annotation.id) ? "" : undefined} style={{cursor:activeTool === "pan" && !selectedAnnotationIds.has(annotation.id) ? "grab" : "move"}}

@@ -1266,6 +1266,13 @@
       "sha256": "791f566b2d8c64135e0dbb0b518ae423dcfec02c1c908376c4d5dad6b76691c2",
       "targetSha256": "f885ba245293c1afaaa91f2e79be264d2789f3d8024a823b769602e105e37c12",
       "adaptation": "Mount native PDF controls alongside raster work, as in Survey PDFViewer. Keep Walkthru readiness, permission and storage adapters. Rechecked against deployed Survey 10697eab65237d7104d1469c2a93a86d57386654."
+    },
+    {
+      "source": "src/components/SVGAnnotationLayer.jsx",
+      "target": "../text-markup/pdf-text-pointer.ts",
+      "sha256": "4f1ca329dbf9720496f5cd46f540cdeab8f1280586ddb84979e152cf490c990f",
+      "targetSha256": "7623af4dbfab3e29e75c6d1c5024b99e831d84defe7e9d5930ab0f8ec0f62aba",
+      "adaptation": "Survey Text Select leaves word-mark bodies to native PDF text. Host gates imported and saved mark hit surfaces; handle surfaces and redaction behavior stay separate. Rechecked against deployed Survey 10697eab65237d7104d1469c2a93a86d57386654."
     }
   ]
 }

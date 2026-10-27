@@ -79,6 +79,12 @@ describe("StrokeLayer shapes", () => {
     vi.unstubAllGlobals();
   });
 
+  it.each(["text-select", "select"] as const)("keeps a saved word-mark hit surface out of native text drags under %s", async activeTool => {
+    render(<ViewerActiveStateProvider value={{walkthroughId:"walkthrough-1",isActive:true}}><div data-testid="viewer-viewport"><div data-page-key="floor-1:0"/><StrokeLayer walkthroughId="walkthrough-1" floors={[{id:"floor-1",name:"Floor 1",level_index:0,active_asset_id:null,floor_assets:[]}]} pageCount={{"floor-1":1}} activeTool={activeTool} annotationsByPage={{"floor-1:0":[{id:"word-mark",walkthrough_id:"walkthrough-1",floor_id:"floor-1",pageIndex:0,updated_at:"",kind:"pen",stroke:{points:[{xPct:.1,yPct:.2},{xPct:.4,yPct:.25}],color:"#ff0000",opacity:1,widthPx:2,textMarkup:{kind:"strikeout",text:"Sample",quads:[[{xPct:.1,yPct:.2},{xPct:.4,yPct:.2},{xPct:.1,yPct:.25},{xPct:.4,yPct:.25}]]}},revision:1}]}}/></div></ViewerActiveStateProvider>);
+    await waitFor(()=>expect(document.querySelector('[data-annotation-id="word-mark"]')).toBeTruthy());
+    expect(Boolean(document.querySelector('[data-stroke-hit-segment="word-mark:0"]'))).toBe(activeTool!=="text-select");
+  });
+
   it("previews and persists a canonical arrow from the exact active viewer", async () => {
     render(
       <ViewerActiveStateProvider
