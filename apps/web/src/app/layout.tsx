@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import DevLogger from "@/components/dev/dev-logger";
+import { CrashReporter } from "@/components/crash/crash-reporter";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -50,6 +51,7 @@ export default async function RootLayout({
         ) : (
           children
         )}
+        <CrashReporter />
         {process.env.NODE_ENV === "development" || user?.accountPlan === "developer" ? (
           <DevLogger />
         ) : null}
