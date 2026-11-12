@@ -1,0 +1,83 @@
+// One switch board for unfinished features, shared by web and mobile.
+//
+// Walkthru ships two copies of each app from the same code and database:
+//   stable  - the normal app. Beta features never show here.
+//   nightly - "Walkthru Nightly". Every beta feature is on, for testers only.
+// A flag's stage decides where it shows:
+//   beta    - unfinished. Nightly only (owner 2026-11-12: experimental things
+//             like "you are here" go in a nightly build, as Survey does).
+//   rollout - ready for stable. On where its env var says so, on both copies.
+// How work moves from nightly to stable: docs/release-channels.md.
+
+export type ReleaseChannel = "stable" | "nightly";
+export type FeatureStage = "beta" | "rollout";
+
+export type FeatureFlag = {
+  label: string;
+  stage: FeatureStage;
+  /** Build-wide switch for a rollout flag ("1" on, "0" off). */
+  env?: string;
+};
+
+export const FEATURE_FLAGS = Object.freeze({
+  "you-are-here": Object.freeze({
+    label:
+      "You are here: save where you stood for each photo, video, note and audio clip, and show the trail on the plan",
+    stage: "beta",
+  }),
+} satisfies Record<string, FeatureFlag>);
+
+export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;
+
+type Env = Record<string, string | undefined>;
+
+export function parseReleaseChannel(raw: unknown): ReleaseChannel {
+  return typeof raw === "string" && raw.trim().toLowerCase() === "nightly"
+    ? "nightly"
+    : "stable";
+}
+
+export type FeatureContext = {
+  channel: ReleaseChannel;
+  env?: Env;
+  /** Dev servers and test runs follow every flag so tests can turn beta on. */
+  testBuild?: boolean;
+  /** Per-device override, e.g. from local storage: true/false wins. */
+  override?: boolean | null;
+};
+
+export function isFeatureOn(key: FeatureFlagKey, ctx: FeatureContext): boolean {
+  const flag: FeatureFlag | undefined = FEATURE_FLAGS[key];
+  if (!flag) return false;
+  if (flag.stage === "beta" && ctx.channel === "stable" && !ctx.testBuild) {
+    return false;
+  }
+  if (typeof ctx.override === "boolean") return ctx.override;
+  if (flag.stage === "beta" && ctx.channel === "nightly") return true;
+  if (flag.env) {
+    const value = ctx.env?.[flag.env]?.trim();
+    if (value === "1" || value === "true") return true;
+    if (value === "0" || value === "false") return false;
+  }
+  return false;
+}
+
+/**
+ * Who may open Walkthru Nightly: developer accounts, plus the emails listed in
+ * WALKTHROUGH_NIGHTLY_TESTER_EMAILS. Both copies share the live database, so
+ * this keeps strangers off unfinished features; it is not what protects data.
+ */
+export function canUseNightly(
+  user: { email?: string | null; accountPlan?: string | null } | null,
+  env: Env,
+): boolean {
+  if (!user) return false;
+  if (user.accountPlan === "developer") return true;
+  const email = user.email?.trim().toLowerCase();
+  if (!email) return false;
+  return (env.WALKTHROUGH_NIGHTLY_TESTER_EMAILS ?? "")
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(email);
+}

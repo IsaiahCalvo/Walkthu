@@ -53,4 +53,13 @@ describe("Stripe deployment env validation", () => {
       }),
     ).not.toThrow();
   });
+
+  it("skips the live Stripe check on the nightly copy", () => {
+    expect(() =>
+      validateStripeDeploymentEnv({
+        VERCEL_ENV: "production",
+        NEXT_PUBLIC_RELEASE_CHANNEL: "nightly",
+      }),
+    ).not.toThrow();
+  });
 });
