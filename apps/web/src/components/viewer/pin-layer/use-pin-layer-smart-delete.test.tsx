@@ -149,6 +149,78 @@ describe("usePinLayerSmartDelete", () => {
     expect(deleteNodeAction).not.toHaveBeenCalled();
   });
 
+  it("deletes a node that was just dropped and only exists in client state", () => {
+    const dispatch = vi.fn();
+    vi.mocked(deleteNodeAction).mockResolvedValue({ ok: true } as never);
+    const { result } = renderHook(() =>
+      usePinLayerSmartDelete({
+        walkthroughId: "walk-1",
+        nodes: [
+          {
+            id: "fresh-node",
+            floor_id: "floor-1",
+            title: "Node 1",
+            pageIndex: 0,
+            xPct: 10,
+            yPct: 10,
+            updated_at: "2026-11-12T00:00:00.000Z",
+          },
+        ],
+        nodeMedia: {},
+        nodeAudio: {},
+        nodeNotes: {},
+        nodeContentAuditComplete: true,
+        state: INITIAL_PIN_STATE,
+        dispatch,
+      }),
+    );
+
+    act(() => result.current.handleSmartDelete("fresh-node"));
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "NODE_DELETED", nodeId: "fresh-node" });
+    expect(deleteNodeAction).toHaveBeenCalledWith({ nodeId: "fresh-node" });
+  });
+
+  it("waits for the real id before deleting a node that is still being created", () => {
+    const dispatch = vi.fn();
+    vi.mocked(deleteNodeAction).mockResolvedValue({ ok: true } as never);
+    const baseProps = {
+      walkthroughId: "walk-1",
+      nodes: [
+        {
+          id: "optimistic-1",
+          floor_id: "floor-1",
+          title: "Node 1",
+          pageIndex: 0,
+          xPct: 10,
+          yPct: 10,
+          updated_at: "2026-11-12T00:00:00.000Z",
+        },
+      ],
+      nodeMedia: {},
+      nodeAudio: {},
+      nodeNotes: {},
+      nodeContentAuditComplete: true,
+      dispatch,
+    };
+    const { result, rerender } = renderHook(
+      ({ state }) => usePinLayerSmartDelete({ ...baseProps, state }),
+      { initialProps: { state: INITIAL_PIN_STATE } },
+    );
+
+    act(() => result.current.handleSmartDelete("optimistic-1"));
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "NODE_DELETED", nodeId: "optimistic-1" });
+    expect(deleteNodeAction).not.toHaveBeenCalled();
+
+    rerender({
+      state: { ...INITIAL_PIN_STATE, pendingServerNodeDeletes: new Set(["real-1"]) },
+    });
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "PENDING_NODE_DELETE_SENT", nodeId: "real-1" });
+    expect(deleteNodeAction).toHaveBeenCalledWith({ nodeId: "real-1" });
+  });
+
   it("keeps delete shortcuts inside selects and nested contenteditable text", () => {
     const dispatch = vi.fn<Dispatch<PinLayerAction>>();
     render(

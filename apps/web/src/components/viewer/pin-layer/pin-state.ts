@@ -106,6 +106,10 @@ export type PinLayerState = {
   // when the user deletes a node or media item we keep the id here and
   // pin-layer / carousel filter it out. Cleared by reload.
   deletedNodeIds: ReadonlySet<string>;
+  // Saved ids of nodes the user deleted while their create was still in
+  // flight. The temp id can't be deleted on the server, so the delete is
+  // sent once the create confirms with the real id.
+  pendingServerNodeDeletes: ReadonlySet<string>;
   deletedMediaIds: ReadonlySet<string>;
   // Phase 5 Plan 02 — node id currently highlighted by playback because the
   // master-audio playhead is inside its audio_ranges window. Null when no
@@ -155,6 +159,8 @@ export type PinLayerAction =
   | { type: "OPTIMISTIC_NODE_ADDED"; node: NodeRecord }
   | { type: "OPTIMISTIC_NODE_CONFIRMED"; tempId: string; node: NodeRecord }
   | { type: "OPTIMISTIC_NODE_REMOVED"; nodeId: string }
+  | { type: "PENDING_NODE_DELETE_SENT"; nodeId: string }
+  | { type: "NODE_DELETE_FAILED"; nodeId: string }
   // 03.5-09 polish: optimistic title update — fires on every title-input
   // keystroke so popup-close + reopen, popup → sidebar expand, and
   // sidebar → close + popup reopen all reflect the latest typed title
@@ -227,6 +233,7 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   pendingMediaUploads: new Map<string, ReadonlyArray<PendingMediaUpload>>(),
   confirmedMedia: new Map<string, ReadonlyArray<MediaRecord>>(),
   deletedNodeIds: new Set<string>(),
+  pendingServerNodeDeletes: new Set<string>(),
   deletedMediaIds: new Set<string>(),
   playbackHighlightedNodeId: null,
 };
@@ -391,11 +398,28 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       return { ...state, optimisticNodes: next };
     }
     case "OPTIMISTIC_NODE_CONFIRMED": {
+      if (state.deletedNodeIds.has(action.tempId)) {
+        // Deleted before the create came back: keep the saved node hidden
+        // and queue its server delete instead of bringing it back.
+        const optimisticNodes = new Map(state.optimisticNodes);
+        optimisticNodes.delete(action.tempId);
+        const deletedNodeIds = new Set(state.deletedNodeIds);
+        deletedNodeIds.add(action.node.id);
+        const pendingServerNodeDeletes = new Set(state.pendingServerNodeDeletes);
+        pendingServerNodeDeletes.add(action.node.id);
+        return { ...state, optimisticNodes, deletedNodeIds, pendingServerNodeDeletes };
+      }
       const next = confirmOptimisticNode(state, action.tempId, action.node);
       return {
         ...state,
         ...next,
       };
+    }
+    case "PENDING_NODE_DELETE_SENT": {
+      if (!state.pendingServerNodeDeletes.has(action.nodeId)) return state;
+      const pendingServerNodeDeletes = new Set(state.pendingServerNodeDeletes);
+      pendingServerNodeDeletes.delete(action.nodeId);
+      return { ...state, pendingServerNodeDeletes };
     }
     case "OPTIMISTIC_NODE_REMOVED": {
       const next = removeOptimisticNode(state, action.nodeId);
@@ -483,9 +507,13 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       next.add(action.nodeId);
       const selectedNext = new Set(state.selectedPinIds);
       selectedNext.delete(action.nodeId);
+      const openPopupsNext = new Set(state.openPopupIds);
+      openPopupsNext.delete(action.nodeId);
       return {
         ...state,
         deletedNodeIds: next,
+        openPopupIds: openPopupsNext,
+        freshNodeId: state.freshNodeId === action.nodeId ? null : state.freshNodeId,
         // Also clear any UI state pointing at the deleted node.
         selectedPinId: state.selectedPinId === action.nodeId ? null : state.selectedPinId,
         selectedPinIds: selectedNext,
@@ -493,6 +521,12 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         deleteDialogPinId:
           state.deleteDialogPinId === action.nodeId ? null : state.deleteDialogPinId,
       };
+    }
+    case "NODE_DELETE_FAILED": {
+      if (!state.deletedNodeIds.has(action.nodeId)) return state;
+      const deletedNodeIds = new Set(state.deletedNodeIds);
+      deletedNodeIds.delete(action.nodeId);
+      return { ...state, deletedNodeIds };
     }
     case "ANNOTATION_DELETED": {
       const selectedNext = new Set(state.selectedAnnotationIds);

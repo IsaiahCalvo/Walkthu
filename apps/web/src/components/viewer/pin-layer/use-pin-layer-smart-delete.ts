@@ -14,6 +14,7 @@ import { useViewerActiveState } from "../viewer-active-state";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { advanceDeleteQueue } from "./smart-delete-behavior";
 import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-layer-model";
+import { isOptimisticNodeId } from "./pin-state-nodes";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
 
 export function usePinLayerSmartDelete({
@@ -43,11 +44,11 @@ export function usePinLayerSmartDelete({
     activeViewer.walkthroughId === walkthroughId;
   const [confirmDeleteQueue, setConfirmDeleteQueue] = useState<string[]>([]);
   const {
-    activeTool,
     confirmedMedia,
     deletedMediaIds,
     deleteDialogPinId,
     openPopupIds,
+    pendingServerNodeDeletes,
     recentNoteText,
     selectedAnnotationIds,
     selectedPinIds,
@@ -78,22 +79,41 @@ export function usePinLayerSmartDelete({
     ],
   );
 
+  const deleteNodeOnServer = useCallback(
+    (nodeId: string) => {
+      void deleteNodeAction({ nodeId }).then((result) => {
+        if (result.ok) {
+          dispatchWalkthroughEvent("walkthrough.node.deleted", {
+            walkthroughId,
+            nodeId,
+          });
+        } else {
+          // Bring the pin back so the sheet matches what was saved.
+          dispatch({ type: "NODE_DELETE_FAILED", nodeId });
+        }
+      });
+    },
+    [dispatch, walkthroughId],
+  );
+
   const deletePinsNow = useCallback(
     (pinIds: string[]) => {
       for (const pinId of pinIds) {
         dispatch({ type: "NODE_DELETED", nodeId: pinId });
-        void deleteNodeAction({ nodeId: pinId }).then((result) => {
-          if (result.ok) {
-            dispatchWalkthroughEvent("walkthrough.node.deleted", {
-              walkthroughId,
-              nodeId: pinId,
-            });
-          }
-        });
+        // A node still being created has no server row yet. The reducer
+        // queues its delete when the create confirms (see effect below).
+        if (!isOptimisticNodeId(pinId)) deleteNodeOnServer(pinId);
       }
     },
-    [dispatch, walkthroughId],
+    [deleteNodeOnServer, dispatch],
   );
+
+  useEffect(() => {
+    for (const nodeId of pendingServerNodeDeletes) {
+      dispatch({ type: "PENDING_NODE_DELETE_SENT", nodeId });
+      deleteNodeOnServer(nodeId);
+    }
+  }, [deleteNodeOnServer, dispatch, pendingServerNodeDeletes]);
 
   const deleteAnnotationsNow = useCallback(
     (annotationIds: string[]) => {
@@ -120,18 +140,10 @@ export function usePinLayerSmartDelete({
         setConfirmDeleteQueue([pinId]);
         dispatch({ type: "DELETE_DIALOG_OPENED", pinId });
       } else {
-        dispatch({ type: "NODE_DELETED", nodeId: pinId });
-        void deleteNodeAction({ nodeId: pinId }).then((result) => {
-          if (result.ok) {
-            dispatchWalkthroughEvent("walkthrough.node.deleted", {
-              walkthroughId,
-              nodeId: pinId,
-            });
-          }
-        });
+        deletePinsNow([pinId]);
       }
     },
-    [dispatch, getNodeContentDetails, nodes, walkthroughId],
+    [deletePinsNow, dispatch, getNodeContentDetails, nodes],
   );
 
   const advanceContentDeleteDialog = useCallback(
@@ -184,8 +196,10 @@ export function usePinLayerSmartDelete({
       if (shouldIgnoreViewerHotkeyTarget(e.target)) return;
       const selectedPinIdList = Array.from(selectedPinIds);
       const selectedAnnotationIdList = Array.from(selectedAnnotationIds);
+      // Like Survey, a selection can be deleted whichever tool is active;
+      // selection survives a tool switch, so gating on the tool made Delete
+      // look broken after picking up the pen or a shape.
       if (selectedPinIdList.length === 0 && selectedAnnotationIdList.length === 0) return;
-      if (!["select", "pan", "place-node", "eraser"].includes(activeTool)) return;
       e.preventDefault();
       if (selectedPinIdList.length === 1 && selectedAnnotationIdList.length === 0) {
         handleSmartDelete(selectedPinIdList[0]);
@@ -197,7 +211,6 @@ export function usePinLayerSmartDelete({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
-    activeTool,
     dispatch,
     handleDeleteSelection,
     handleSmartDelete,

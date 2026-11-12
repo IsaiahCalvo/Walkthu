@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { NodeRecord } from "@/lib/walkthroughs";
+import { INITIAL_PIN_STATE, pinReducer } from "./pin-state";
 import {
   confirmOptimisticNode,
+  isOptimisticNodeId,
   removeOptimisticNode,
 } from "./pin-state-nodes";
 
@@ -65,5 +67,44 @@ describe("pin state node helpers", () => {
     expect(next.selectedPinId).toBeNull();
     expect(Array.from(next.selectedPinIds)).toEqual(["other"]);
     expect(next.freshNodeId).toBeNull();
+  });
+
+  it("keeps a node deleted before its create confirms hidden and queues the server delete", () => {
+    const tempId = "optimistic-abc";
+    let state = pinReducer(INITIAL_PIN_STATE, {
+      type: "OPTIMISTIC_NODE_ADDED",
+      node: node({ id: tempId }),
+    });
+    state = pinReducer(state, { type: "PIN_CREATED_OPEN_POPUP", nodeId: tempId });
+    state = pinReducer(state, { type: "NODE_DELETED", nodeId: tempId });
+
+    expect(state.openPopupIds.has(tempId)).toBe(false);
+    expect(state.freshNodeId).toBeNull();
+
+    state = pinReducer(state, {
+      type: "OPTIMISTIC_NODE_CONFIRMED",
+      tempId,
+      node: node({ id: "real-1" }),
+    });
+
+    expect(state.optimisticNodes.size).toBe(0);
+    expect(state.deletedNodeIds.has("real-1")).toBe(true);
+    expect(state.selectedPinIds.has("real-1")).toBe(false);
+    expect(Array.from(state.pendingServerNodeDeletes)).toEqual(["real-1"]);
+
+    state = pinReducer(state, { type: "PENDING_NODE_DELETE_SENT", nodeId: "real-1" });
+    expect(state.pendingServerNodeDeletes.size).toBe(0);
+  });
+
+  it("recognizes client ids for nodes still being created", () => {
+    expect(isOptimisticNodeId("optimistic-123")).toBe(true);
+    expect(isOptimisticNodeId("3f1c2a9e-0000-4000-8000-000000000000")).toBe(false);
+  });
+
+  it("brings a node back when its server delete fails", () => {
+    let state = pinReducer(INITIAL_PIN_STATE, { type: "NODE_DELETED", nodeId: "real-1" });
+    expect(state.deletedNodeIds.has("real-1")).toBe(true);
+    state = pinReducer(state, { type: "NODE_DELETE_FAILED", nodeId: "real-1" });
+    expect(state.deletedNodeIds.has("real-1")).toBe(false);
   });
 });

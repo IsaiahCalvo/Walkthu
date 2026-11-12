@@ -31,6 +31,7 @@ import {
   type MarqueeSelectable,
 } from "./marquee-selection";
 import { createNodeAction } from "@/app/actions/node-actions";
+import { OPTIMISTIC_NODE_ID_PREFIX } from "./pin-state-nodes";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type {
   MarqueeSelectionMode,
@@ -272,9 +273,9 @@ function PinOverlayComponent({
 
   function createTempNodeId(): string {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-      return `optimistic-${crypto.randomUUID()}`;
+      return `${OPTIMISTIC_NODE_ID_PREFIX}${crypto.randomUUID()}`;
     }
-    return `optimistic-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    return `${OPTIMISTIC_NODE_ID_PREFIX}${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }
 
   function placeNodeAt(clientX: number, clientY: number) {

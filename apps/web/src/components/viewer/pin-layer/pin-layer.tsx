@@ -216,7 +216,10 @@ export function PinLayer({
     handleSmartDelete,
   } = usePinLayerSmartDelete({
     walkthroughId,
-    nodes,
+    // Must include optimistic nodes: a node just dropped on the sheet lives
+    // only in client state until reload, and looking it up in the server
+    // list made Delete do nothing.
+    nodes: effectiveNodes,
     nodeMedia,
     nodeAudio,
     nodeNotes,

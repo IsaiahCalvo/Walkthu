@@ -11,6 +11,7 @@ import {
   CONFIRM_KEEP_BTN_CLASS,
 } from "./smart-delete-dialog-styles";
 import { deleteNodeAction } from "@/app/actions/node-actions";
+import { isOptimisticNodeId } from "./pin-state-nodes";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 
 export type SmartDeleteDialogProps = {
@@ -48,6 +49,8 @@ export function SmartDeleteDialog({
   function handleConfirm() {
     if (!nodeId) return;
     onDeleted?.(nodeId);
+    // Still being created: the pin layer sends the delete once it confirms.
+    if (isOptimisticNodeId(nodeId)) return;
     startTransition(async () => {
       const result = await deleteNodeAction({ nodeId });
       if (result.ok) {

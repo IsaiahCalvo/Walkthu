@@ -1,6 +1,13 @@
 import type { NodeRecord } from "@/lib/walkthroughs";
 import type { PinLayerState } from "./pin-state";
 
+/** Prefix for client ids given to a node before the server confirms it. */
+export const OPTIMISTIC_NODE_ID_PREFIX = "optimistic-";
+
+export function isOptimisticNodeId(nodeId: string): boolean {
+  return nodeId.startsWith(OPTIMISTIC_NODE_ID_PREFIX);
+}
+
 type OptimisticNodeConfirmation = Pick<
   PinLayerState,
   | "optimisticNodes"
