@@ -1,12 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest } from "next/server";
 
 import { getPublicSupabaseEnv } from "@/lib/env";
+import { nextWithPathname } from "@/lib/pathname-header";
 
 export const updateSession = async (request: NextRequest) => {
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+  let supabaseResponse = nextWithPathname(request);
   const { url, publishableKey } = getPublicSupabaseEnv("Supabase middleware client");
 
   const supabase = createServerClient(
@@ -22,9 +21,7 @@ export const updateSession = async (request: NextRequest) => {
             request.cookies.set(name, value),
           );
 
-          supabaseResponse = NextResponse.next({
-            request,
-          });
+          supabaseResponse = nextWithPathname(request);
 
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),

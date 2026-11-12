@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
+import { PATHNAME_HEADER } from "@/lib/pathname-header";
+import {
+  isNightlyPublicPath,
+  nightlyTitle,
+  webReleaseChannel,
+} from "@/lib/release-channel";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import DevLogger from "@/components/dev/dev-logger";
 import { NightlyBrand } from "@/components/nightly/nightly-brand";
 import { NightlyGate } from "@/components/nightly/nightly-gate";
-import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import { canUseNightly } from "@walkthrough/shared";
 import "./globals.css";
 
@@ -40,10 +46,13 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
+  const pathname = (await headers()).get(PATHNAME_HEADER) ?? "";
   // Nightly shares the live database; signed-in people off the tester list
-  // get the gate instead of the app. Signed-out pages (sign-in) still render.
+  // get the gate instead of the app. Signed-out pages (sign-in) and public
+  // share/invite URLs still render.
   const blockedFromNightly =
     isNightly && user !== null && !canUseNightly(user, process.env);
+  const onPublicPath = isNightlyPublicPath(pathname);
 
   return (
     <html
@@ -55,9 +64,9 @@ export default async function RootLayout({
         suppressHydrationWarning
         className="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
       >
-        {blockedFromNightly ? (
+        {blockedFromNightly && !onPublicPath ? (
           <NightlyGate stableUrl={process.env.WALKTHROUGH_STABLE_URL ?? null} />
-        ) : user ? (
+        ) : user && !blockedFromNightly ? (
           <TabShellWrapper user={user}>{children}</TabShellWrapper>
         ) : (
           children

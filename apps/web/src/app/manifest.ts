@@ -1,12 +1,15 @@
 import type { MetadataRoute } from "next";
+import { NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-channel";
 
 // App Router file-based metadata: Next serves this at /manifest.webmanifest and
 // auto-injects <link rel="manifest">. The maskable PWA icons live in public/
 // (copied from walkthrough-logo-kit/png/icon-{192,512}.png).
 export default function manifest(): MetadataRoute.Manifest {
+  const name =
+    webReleaseChannel() === "nightly" ? NIGHTLY_NAME : "Walkthrough";
   return {
-    name: "Walkthrough",
-    short_name: "Walkthrough",
+    name,
+    short_name: name,
     description:
       "Capture site visits as spatial records, not scattered files.",
     start_url: "/",

@@ -21,6 +21,18 @@ export function nightlyTitle(title: string): string {
   return t ? `${t} · ${NIGHTLY_NAME}` : NIGHTLY_NAME;
 }
 
+// Share viewer and invite-accept are reachable while signed in, including
+// for people who are not on the tester list. The root layout reads this
+// against the path stamped by proxy so those URLs keep rendering.
+export function isNightlyPublicPath(pathname: string): boolean {
+  return (
+    pathname === "/shared" ||
+    pathname.startsWith("/shared/") ||
+    pathname === "/invites" ||
+    pathname.startsWith("/invites/")
+  );
+}
+
 function readOverride(key: FeatureFlagKey): boolean | null {
   if (typeof window === "undefined") return null;
   try {

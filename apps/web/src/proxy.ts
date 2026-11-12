@@ -1,5 +1,6 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
+import { nextWithPathname } from "@/lib/pathname-header";
 import { isStorageSignedUrlProxyPath } from "@/lib/storage-signed-url-proxy";
 
 export async function proxy(request: NextRequest) {
@@ -9,7 +10,7 @@ export async function proxy(request: NextRequest) {
     isStorageSignedUrlProxyPath(request.nextUrl.pathname) &&
     request.nextUrl.searchParams.get("token")
   ) {
-    return NextResponse.next();
+    return nextWithPathname(request);
   }
 
   // SHARE-01 / SHARE-02 — public share-link routes (`/shared/<token>`) bypass
@@ -19,7 +20,7 @@ export async function proxy(request: NextRequest) {
   // this path would be a no-op anyway, but explicit short-circuit keeps the
   // public route's request lifecycle unmistakable.
   if (request.nextUrl.pathname.startsWith("/shared/")) {
-    return NextResponse.next();
+    return nextWithPathname(request);
   }
   return updateSession(request);
 }
