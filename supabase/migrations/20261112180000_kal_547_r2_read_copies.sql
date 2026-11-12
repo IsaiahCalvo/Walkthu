@@ -96,6 +96,7 @@ as $$
 $$;
 
 -- Reserves operations if they stay under the caps. false = refused, nothing recorded.
+-- Negative amounts refund a reservation the server timed out on and never used.
 create or replace function public.r2_reserve(p_class_a bigint, p_class_b bigint)
 returns boolean
 language plpgsql
@@ -107,20 +108,24 @@ declare
   v_a bigint;
   v_b bigint;
   v_day date := (now() at time zone 'utc')::date;
+  v_a_delta bigint := coalesce(p_class_a, 0);
+  v_b_delta bigint := coalesce(p_class_b, 0);
 begin
-  if coalesce(p_class_a, 0) < 0 or coalesce(p_class_b, 0) < 0 then
-    raise exception 'r2_reserve: negative amounts';
+  if (v_a_delta < 0 and v_b_delta > 0) or (v_a_delta > 0 and v_b_delta < 0) then
+    raise exception 'r2_reserve: mixed signs';
   end if;
   perform pg_advisory_xact_lock(hashtext('public.r2_reserve'));
-  select * into v_limits from public.r2_limits();
-  select coalesce(sum(class_a), 0), coalesce(sum(class_b), 0) into v_a, v_b
-    from public.r2_usage_daily where day > v_day - 31;
-  if v_a + coalesce(p_class_a, 0) > v_limits.max_class_a
-     or v_b + coalesce(p_class_b, 0) > v_limits.max_class_b then
-    return false;
+  if v_a_delta >= 0 and v_b_delta >= 0 then
+    select * into v_limits from public.r2_limits();
+    select coalesce(sum(class_a), 0), coalesce(sum(class_b), 0) into v_a, v_b
+      from public.r2_usage_daily where day > v_day - 31;
+    if v_a + v_a_delta > v_limits.max_class_a
+       or v_b + v_b_delta > v_limits.max_class_b then
+      return false;
+    end if;
   end if;
   insert into public.r2_usage_daily (day, class_a, class_b)
-    values (v_day, coalesce(p_class_a, 0), coalesce(p_class_b, 0))
+    values (v_day, v_a_delta, v_b_delta)
     on conflict (day) do update set
       class_a = public.r2_usage_daily.class_a + excluded.class_a,
       class_b = public.r2_usage_daily.class_b + excluded.class_b;
@@ -130,7 +135,9 @@ $$;
 
 -- Claims one copy: refused when another copy of the path started less than
 -- 15 minutes ago (so two servers never copy the same file), or when its bytes
--- or writes would pass the caps. Otherwise records both and returns true.
+-- or writes would pass the caps. Otherwise records both and returns true. A
+-- replacement clears src_etag so the old copy is not served while R2 is
+-- overwritten.
 create or replace function public.r2_claim_copy(p_path text, p_bytes bigint, p_class_a bigint)
 returns boolean
 language plpgsql
@@ -167,6 +174,7 @@ begin
     values (p_path, p_bytes, now())
     on conflict (path) do update set
       size = greatest(public.r2_object_copies.size, excluded.size),
+      src_etag = null,
       claimed_at = excluded.claimed_at;
   return true;
 end;
@@ -174,8 +182,8 @@ $$;
 
 -- Ends a claim. Success records the copy's source ETag and true size. A failed
 -- first copy leaves nothing in R2, so its row (and reserved bytes) goes away;
--- a failed replacement keeps the older row, which no longer matches Storage
--- and so is never served.
+-- a failed replacement keeps the older row (copied_at already set) with
+-- src_etag still cleared, so it is never served until a later copy finishes.
 create or replace function public.r2_finish_copy(p_path text, p_ok boolean, p_etag text, p_size bigint)
 returns void
 language plpgsql
@@ -188,7 +196,7 @@ begin
        set src_etag = p_etag, size = p_size, copied_at = now(), claimed_at = null
      where path = p_path;
   else
-    delete from public.r2_object_copies where path = p_path and src_etag is null;
+    delete from public.r2_object_copies where path = p_path and copied_at is null;
     update public.r2_object_copies set claimed_at = null where path = p_path;
   end if;
 end;

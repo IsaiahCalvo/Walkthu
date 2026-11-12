@@ -30,6 +30,7 @@ function makeDeps(
   options: {
     status?: R2StatusRow[] | "error" | "hang";
     reserve?: boolean;
+    reserveHangMs?: number;
     claim?: boolean;
   } = {},
 ) {
@@ -46,7 +47,19 @@ function makeDeps(
         return Promise.resolve({ data: options.status ?? [], error: null });
       }
       if (fn === "r2_reserve") {
-        return Promise.resolve({ data: options.reserve ?? true, error: null });
+        const result = {
+          data: options.reserve === false ? false : true,
+          error: null,
+        };
+        if (
+          options.reserveHangMs != null &&
+          calls.filter((c) => c.fn === "r2_reserve").length === 1
+        ) {
+          return new Promise((resolve) => {
+            setTimeout(() => resolve(result), options.reserveHangMs);
+          });
+        }
+        return Promise.resolve(result);
       }
       if (fn === "r2_claim_copy") {
         return Promise.resolve({ data: options.claim ?? true, error: null });
@@ -114,6 +127,26 @@ describe("resolveR2ReadUrls", () => {
   it("falls back when the reads are over the cap", async () => {
     const { deps } = makeDeps({ status: [row({ copy_ready: true })], reserve: false });
     expect((await resolveR2ReadUrls(["w/1/a.m4a"], 900, deps)).size).toBe(0);
+  });
+
+  it("refunds a reservation that committed after the client timed out", async () => {
+    const { deps, calls, background } = makeDeps({
+      status: [row({ copy_ready: true, storage_size: 600_000 })],
+      reserveHangMs: 50,
+    });
+    expect((await resolveR2ReadUrls(["w/1/a.m4a"], 900, deps)).size).toBe(0);
+    expect(background).toHaveLength(1);
+    await background[0]();
+    const reserves = calls.filter((c) => c.fn === "r2_reserve");
+    expect(reserves).toHaveLength(2);
+    expect(reserves[0]?.args).toEqual({
+      p_class_a: 0,
+      p_class_b: linkReadOps(600_000),
+    });
+    expect(reserves[1]?.args).toEqual({
+      p_class_a: 0,
+      p_class_b: -linkReadOps(600_000),
+    });
   });
 
   it("falls back on a status error or a slow answer", async () => {
@@ -202,5 +235,22 @@ describe("copyToR2", () => {
     expect(
       await copyToR2("w/1/a.m4a", { etag: "v1", size: 9 }, config, deps),
     ).toBe("size_mismatch");
+  });
+
+  it("refuses an upload whose byte count does not match Storage", async () => {
+    const { deps, calls } = makeDeps();
+    expect(
+      await copyToR2("w/1/a.m4a", { etag: "v1", size: 5 }, config, {
+        ...deps,
+        download: async () =>
+          new Response("hi", {
+            headers: { etag: '"v1"', "content-type": "audio/mp4" },
+          }),
+      }),
+    ).toBe("size_mismatch");
+    expect(calls.find((c) => c.fn === "r2_finish_copy")?.args).toMatchObject({
+      p_ok: false,
+      p_etag: null,
+    });
   });
 });

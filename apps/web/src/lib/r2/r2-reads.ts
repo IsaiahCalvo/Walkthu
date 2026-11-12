@@ -197,11 +197,19 @@ export async function resolveR2ReadUrls(
     if (ready.length === 0) return links;
 
     const reads = ready.reduce((sum, item) => sum + linkReadOps(item.size), 0);
-    const reserved = await withTimeout(
+    const reserveRpc = Promise.resolve(
       ledger.rpc("r2_reserve", { p_class_a: 0, p_class_b: reads }),
-      deps.timeoutMs,
     );
+    const reserved = await withTimeout(reserveRpc, deps.timeoutMs);
     if (!reserved || reserved.error || reserved.data !== true) {
+      if (!reserved) {
+        // Client gave up; the RPC may still commit. Refund if it does.
+        deps.background(async () => {
+          const result = await reserveRpc;
+          if (result.error || result.data !== true) return;
+          await ledger.rpc("r2_reserve", { p_class_a: 0, p_class_b: -reads });
+        });
+      }
       deps.log("over_budget_or_failed", {
         class_b: reads,
         message: reserved ? messageOf(reserved.error) : "timeout",
@@ -310,7 +318,7 @@ export async function copyToR2(
             fetchImpl: deps.fetchImpl,
           });
           size = put.size;
-          outcome = "copied";
+          outcome = size === expected.size ? "copied" : "size_mismatch";
         }
       }
     } catch (error) {

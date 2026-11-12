@@ -75,6 +75,44 @@ describe("KAL-547 R2 copy ledger", () => {
     ).toEqual({ copy_ready: false });
   });
 
+  it("does not treat a replacement claim as a ready copy", async () => {
+    const db = await migrated();
+    await db.exec(`
+      insert into storage.objects (bucket_id, name, metadata) values
+        ('walkthrough-assets', 'w/a.m4a', '{"eTag":"\\"v1\\"","size":5}');
+      select public.r2_claim_copy('w/a.m4a', 5, 1);
+      select public.r2_finish_copy('w/a.m4a', true, 'v1', 3);
+    `);
+    expect(
+      await one(db, `select src_etag, size from public.r2_object_copies`),
+    ).toEqual({ src_etag: "v1", size: 3 });
+    expect(
+      await one(db, `select copy_ready from public.r2_read_status(array['w/a.m4a'])`),
+    ).toEqual({ copy_ready: false });
+
+    await db.exec(`select public.r2_claim_copy('w/a.m4a', 5, 1)`);
+    expect(
+      await one(db, `select src_etag, size from public.r2_object_copies`),
+    ).toEqual({ src_etag: null, size: 5 });
+    expect(
+      await one(
+        db,
+        `select copy_ready, copy_claimed from public.r2_read_status(array['w/a.m4a'])`,
+      ),
+    ).toEqual({ copy_ready: false, copy_claimed: true });
+
+    await db.exec(`select public.r2_finish_copy('w/a.m4a', false, null, 5)`);
+    expect(
+      await one(
+        db,
+        `select src_etag, copied_at is not null as kept from public.r2_object_copies`,
+      ),
+    ).toEqual({ src_etag: null, kept: true });
+    expect(
+      await one(db, `select copy_ready from public.r2_read_status(array['w/a.m4a'])`),
+    ).toEqual({ copy_ready: false });
+  });
+
   it("gives back a failed first copy's bytes", async () => {
     const db = await migrated();
     await db.exec(`select public.r2_claim_copy('w/a.m4a', 5, 1)`);
@@ -90,6 +128,8 @@ describe("KAL-547 R2 copy ledger", () => {
 
     expect(await one(db, `select public.r2_reserve(0, 8000000) as ok`)).toEqual({ ok: true });
     expect(await one(db, `select public.r2_reserve(0, 1) as ok`)).toEqual({ ok: false });
+    expect(await one(db, `select public.r2_reserve(0, -1) as ok`)).toEqual({ ok: true });
+    expect(await one(db, `select public.r2_reserve(0, 1) as ok`)).toEqual({ ok: true });
     // One write was used by the claim above.
     expect(await one(db, `select public.r2_reserve(799999, 0) as ok`)).toEqual({ ok: true });
     expect(await one(db, `select public.r2_reserve(1, 0) as ok`)).toEqual({ ok: false });
