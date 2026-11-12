@@ -30,6 +30,20 @@ describe("mobile audio recording deletion", () => {
     );
   });
 
+  it("sends the audio-only choice to the server", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      Response.json({ ok: true }, { status: 200 }),
+    );
+
+    await deleteMobileAudioRecording(
+      { ...input, mode: "audio_only" },
+      { appUrl: "https://walkthru.example", fetchImpl },
+    );
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(
+      "https://walkthru.example/api/walkthroughs/11111111-1111-4111-8111-111111111111/recordings/22222222-2222-4222-8222-222222222222?mode=audio_only",
+    );
+  });
+
   it("keeps network and server failures retryable without exposing details", async () => {
     const networkFailure = deleteMobileAudioRecording(input, {
       appUrl: "https://walkthru.example",

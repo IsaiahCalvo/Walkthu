@@ -27,6 +27,13 @@ vi.mock("@/app/actions/audio-actions", () => ({
   deleteWalkthroughRecordingAction,
 }));
 
+vi.mock("@/app/actions/recording-deletion-actions", () => ({
+  listDeletedWalkthroughRecordingsAction: vi.fn(async () => ({
+    ok: true,
+    recordings: [],
+  })),
+  restoreWalkthroughRecordingAction: vi.fn(async () => ({ ok: true })),
+}));
 vi.mock("@/app/actions/transcript-actions", () => ({
   transcribeWalkthroughAudioAction,
   updateTranscriptCuesAction,

@@ -26,6 +26,8 @@ export const OBSERVABILITY_EVENTS = {
   audioStorageAttachFailed: "audio.storage.attach_failed",
   audioRecordingDeleted: "audio.recording.deleted",
   audioRecordingDeleteFailed: "audio.recording.delete_failed",
+  audioRecordingRestored: "audio.recording.restored",
+  audioRecordingRestoreFailed: "audio.recording.restore_failed",
   aiJobQueued: "ai.job.queued",
   aiJobStarted: "ai.job.started",
   aiJobRetrying: "ai.job.retrying",

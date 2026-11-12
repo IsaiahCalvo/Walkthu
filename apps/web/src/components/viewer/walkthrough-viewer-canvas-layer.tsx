@@ -45,6 +45,7 @@ type WalkthroughViewerCanvasLayerProps = {
     event: PdfRendererRegistrationEvent,
   ) => void;
   onDeleteRecording: (recordingId: string) => void;
+  onRestoreRecording: (recordingId: string) => void;
 };
 
 export function WalkthroughViewerCanvasLayer({
@@ -72,6 +73,7 @@ export function WalkthroughViewerCanvasLayer({
   onPagesLoaded,
   onRendererReady,
   onDeleteRecording,
+  onRestoreRecording,
 }: WalkthroughViewerCanvasLayerProps) {
   return (
     <ImportedPdfAnnotationEditProvider
@@ -149,6 +151,7 @@ export function WalkthroughViewerCanvasLayer({
           pinSidebarRootId={pinSidebarRootId}
           railControls={railControls}
           onDeleteRecording={onDeleteRecording}
+          onRestoreRecording={onRestoreRecording}
         />
         <StrokeLayer
           walkthroughId={initialData.id}
