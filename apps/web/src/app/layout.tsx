@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import DevLogger from "@/components/dev/dev-logger";
+import { CrashReporter } from "@/components/crash/crash-reporter";
 import { NightlyBrand } from "@/components/nightly/nightly-brand";
 import { NightlyGate } from "@/components/nightly/nightly-gate";
 import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
@@ -62,6 +63,7 @@ export default async function RootLayout({
         ) : (
           children
         )}
+        <CrashReporter />
         {isNightly ? <NightlyBrand /> : null}
         {process.env.NODE_ENV === "development" || user?.accountPlan === "developer" ? (
           <DevLogger />

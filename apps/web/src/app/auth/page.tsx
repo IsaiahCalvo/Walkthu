@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
-import { signInAction, signUpAction } from "./actions";
+import {
+  enabledOAuthProviders,
+  OAUTH_PROVIDER_LABELS,
+} from "@/lib/auth-redirect";
+import {
+  requestPasswordResetAction,
+  signInAction,
+  signInWithOAuthAction,
+  signUpAction,
+} from "./actions";
 
 type AuthPageProps = {
   searchParams: Promise<{ error?: string; view?: string }>;
@@ -12,12 +21,17 @@ const inputClassName =
 const labelClassName =
   "mt-4 block text-[12px] font-medium text-[var(--text-secondary)] sm:mt-5";
 
+const secondaryButtonClassName =
+  "mt-3 flex h-10 w-full items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)]";
+
 const formClassName =
   "rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)]";
 
 export default async function AuthPage({ searchParams }: AuthPageProps) {
   const { error, view } = await searchParams;
   const isCreateView = view === "create";
+  const isForgotView = view === "forgot";
+  const oauthProviders = enabledOAuthProviders();
 
   return (
     <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -49,7 +63,32 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
         </section>
 
         <section className="mx-auto w-full max-w-md">
-          {isCreateView ? (
+          {isForgotView ? (
+            <form action={requestPasswordResetAction} className={formClassName}>
+              <h2 className="text-[15px] font-semibold">Reset password</h2>
+              <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
+                Enter your email and we will send you a link to choose a new
+                password.
+              </p>
+              <label className={labelClassName} htmlFor="forgot-email">
+                Email
+              </label>
+              <input
+                id="forgot-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                className={inputClassName}
+              />
+              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]">
+                Send reset link
+              </button>
+              <Link href="/auth" className={secondaryButtonClassName}>
+                Back to sign in
+              </Link>
+            </form>
+          ) : isCreateView ? (
             <form action={signUpAction} className={formClassName}>
               <h2 className="text-[15px] font-semibold">Create account</h2>
               <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
@@ -122,7 +161,15 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 autoComplete="current-password"
                 className={inputClassName}
               />
-              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]">
+              <div className="mt-2 flex justify-end">
+                <Link
+                  href="/auth?view=forgot"
+                  className="text-[12px] font-medium text-[var(--text-secondary)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <button className="mt-5 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]">
                 Sign in
               </button>
               <Link
@@ -133,6 +180,27 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               </Link>
             </form>
           )}
+
+          {!isForgotView && oauthProviders.length > 0 ? (
+            <form
+              action={signInWithOAuthAction}
+              className={`${formClassName} mt-4`}
+            >
+              <p className="text-[12px] font-medium text-[var(--text-secondary)]">
+                Or continue with
+              </p>
+              {oauthProviders.map((provider) => (
+                <button
+                  key={provider}
+                  name="provider"
+                  value={provider}
+                  className={secondaryButtonClassName}
+                >
+                  {OAUTH_PROVIDER_LABELS[provider]}
+                </button>
+              ))}
+            </form>
+          ) : null}
 
           {error ? (
             <p className="mt-5 rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] leading-6 text-[var(--text-primary)]">

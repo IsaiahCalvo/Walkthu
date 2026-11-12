@@ -8,6 +8,10 @@
     {
       "path": "/api/internal/audio-cleanup",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/internal/crash-summary",
+      "schedule": "15 7 * * *"
     }
   ]
 }

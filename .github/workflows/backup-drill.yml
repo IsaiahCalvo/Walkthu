@@ -1,0 +1,97 @@
+name: Weekly database backup and restore drill
+
+# Walkthru's Supabase project is on the Free plan, which keeps no daily
+# backups. Once a week this job:
+#   1. dumps production's database (roles, schema, data) with the Supabase CLI,
+#   2. restores it into a throwaway local Supabase stack on the runner and
+#      checks every table came back with its row count and that row-level
+#      security and its policies are back on (scripts/backup-drill.mjs),
+#   3. keeps the dump as a private workflow artifact for 30 days, so there
+#      is always a recent restorable copy. Only people with access to this
+#      private repo can download it.
+# On failure it raises one `alert` issue; the next good run closes it.
+# Uses the same secrets as supabase-advisor.yml. Ported from Survey.
+
+on:
+  schedule:
+    - cron: '40 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: backup-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 2.111.0
+
+      - name: Link production database
+        id: link
+        continue-on-error: true
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+
+      - name: Dump, restore into a throwaway stack, and check
+        id: drill
+        if: steps.link.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: node scripts/backup-drill.mjs --linked --keep backup 2>&1 | tee drill.log; exit "${PIPESTATUS[0]}"
+
+      - name: Compress the dump
+        id: pack
+        if: steps.drill.outcome == 'success'
+        run: tar -czf "walkthru-db-$(date -u +%Y%m%d).tar.gz" -C backup . && rm -rf backup
+
+      - name: Keep the dump for 30 days
+        if: steps.pack.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: walkthru-db-backup
+          path: walkthru-db-*.tar.gz
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Raise or clear the backup issue
+        if: always()
+        shell: bash
+        env:
+          LINK: ${{ steps.link.outcome }}
+          DRILL: ${{ steps.drill.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Alert: weekly database backup failed"
+          gh label create alert --color B60205 --description "Production monitor" 2>/dev/null || true
+          open="$(gh issue list --label alert --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
+          problems=""
+          [ "$LINK" = success ] || problems="- Could not link the production database (check SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF)."
+          [ "$LINK" != success ] || [ "$DRILL" = success ] || problems="- The dump did not restore cleanly. See the run log."
+          if [ -n "$problems" ]; then
+            body="$(printf '%s\n\nRun: %s' "$problems" "$RUN_URL")"
+            if [ -n "$open" ]; then gh issue comment "$open" --body "$body"
+            else gh issue create --title "$title" --label alert --body "$body"; fi
+            exit 1
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Backup and restore worked again at $(date -u +%FT%TZ)."
+          fi

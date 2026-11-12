@@ -44,6 +44,9 @@ The web app expects Supabase public env vars in `apps/web/.env.local`:
 NEXT_PUBLIC_SUPABASE_URL=...
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
 NEXT_PUBLIC_APP_URL=http://localhost:3000
+# Optional: sign-in buttons to show, once switched on in Supabase Auth.
+# See docs/SIGN-IN.md.
+AUTH_OAUTH_PROVIDERS=
 ```
 
 Enterprise invite emails are optional. If these are missing, the app still
