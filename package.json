@@ -18,7 +18,7 @@
     "supabase:stop": "supabase stop",
     "supabase:db:reset": "supabase db reset",
     "supabase:db:lint": "supabase db lint --local --schema public --fail-on error",
-    "test": "npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile",
+    "test": "npm run test -w @walkthrough/shared && npm run test -w @walkthrough/web && npm run test -w @walkthrough/mobile && npm run test:scripts",
     "test:shared": "npm run test -w @walkthrough/shared",
     "test:web": "npm run test -w @walkthrough/web",
     "test:mobile": "npm run test -w @walkthrough/mobile",
@@ -26,7 +26,8 @@
     "typecheck": "npm run typecheck -w @walkthrough/shared && npm run typecheck -w @walkthrough/web && npm run typecheck -w @walkthrough/mobile",
     "verify": "npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web",
     "verify:lint": "npm run lint && npm run verify",
-    "verify:supabase:local": "npm run supabase:db:reset && npm run supabase:db:lint"
+    "verify:supabase:local": "npm run supabase:db:reset && npm run supabase:db:lint",
+    "test:scripts": "node --test scripts/*.test.mjs"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.5",

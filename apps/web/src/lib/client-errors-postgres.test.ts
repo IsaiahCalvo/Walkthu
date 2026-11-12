@@ -3,6 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CRASH_SPIKE_SQL, SERVER_ERRORS_SQL } from "../../../../scripts/backend-alerts.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 const clientErrorsSql = readFileSync(
@@ -88,6 +89,32 @@ describe("client_errors (crash reports)", () => {
       `select public.report_client_error('error', 'one more') as ok`,
     );
     expect(ok.rows[0]?.ok).toBe(false);
+  });
+});
+
+describe("hourly alert queries", () => {
+  it("find new crashes, known spikes and server errors in the last hour", async () => {
+    const db = await database();
+    await db.exec(clientErrorsSql);
+    await db.exec(`
+      insert into public.client_errors (kind, message, platform, repeats, received_at) values
+        ('error', 'brand new', 'web-phone', 12, now() - interval '5 minutes'),
+        ('error', 'known', 'web-desktop', 40, now() - interval '5 minutes'),
+        ('error', 'known', 'web-desktop', 1, now() - interval '2 days'),
+        ('react', 'known spike', 'ios-app', 150, now() - interval '10 minutes'),
+        ('react', 'known spike', 'ios-app', 1, now() - interval '3 days'),
+        ('server', 'upload.flow.failed', 'server-production', 6, now() - interval '20 minutes'),
+        ('server', 'old', 'server-production', 50, now() - interval '3 hours');
+    `);
+    const spikes = await db.query<{ message: string; times: number; seen_before: boolean }>(
+      CRASH_SPIKE_SQL,
+    );
+    expect(spikes.rows.map((r) => [r.message, r.times, r.seen_before])).toEqual([
+      ["known spike", 150, true],
+      ["brand new", 12, false],
+    ]);
+    const server = await db.query<{ n: number }>(SERVER_ERRORS_SQL);
+    expect(server.rows[0]?.n).toBe(6);
   });
 });
 
