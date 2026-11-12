@@ -49,19 +49,23 @@ flag needs a staged rollout to stable.
    on the stable Vercel project.
 3. A week or so later, delete the flag and the old path.
 
-## Setting up the Nightly web copy (one time)
+## The Nightly web copy
+
+Set up on 2026-11-12: Vercel project `walkthu-nightly`, served at
+https://walkthrough-nightly.vercel.app. The steps below are how it was made,
+in case it ever needs rebuilding.
 
 Walkthru ships every `master` push straight to production, so Nightly does not
 need Survey's alias workflow. A second Vercel project does it:
 
 1. In Vercel, add a new project from the same GitHub repo (name it
-   `walkthu-nightly`, giving `walkthu-nightly.vercel.app`). Same build settings
+   `walkthu-nightly`); its address is `walkthrough-nightly.vercel.app` (`walkthu-nightly.vercel.app` was taken). Same build settings
    as the stable project (`vercel.json` covers them).
 2. Copy the stable project's environment variables to it, then add:
    - `NEXT_PUBLIC_RELEASE_CHANNEL=nightly`
    - `WALKTHROUGH_NIGHTLY_TESTER_EMAILS=` the testers' emails, comma separated
    - `WALKTHROUGH_STABLE_URL=` the normal app's address (for the gate's button)
-   - `NEXT_PUBLIC_APP_URL=https://walkthu-nightly.vercel.app`
+   - `NEXT_PUBLIC_APP_URL=https://walkthrough-nightly.vercel.app`
 3. Remove the `crons` entry's effect on the copy: Vercel runs crons only on
    the production deployment of each project, so the nightly project would run
    `audio-cleanup` too. It is safe to run twice, but you can turn crons off in
