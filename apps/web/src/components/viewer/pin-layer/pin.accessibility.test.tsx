@@ -46,14 +46,14 @@ describe("Pin accessibility", () => {
     cleanup();
   });
 
-  it("selects the pin from the keyboard", () => {
+  it("selects the pin and opens its details from the keyboard", () => {
     const { dispatch } = renderPin();
 
     fireEvent.keyDown(screen.getByRole("button", { name: "Pin Kitchen" }), {
       key: "Enter",
     });
 
-    expect(dispatch).toHaveBeenCalledWith({ type: "PIN_SELECTED", pinId: "pin-1" });
+    expect(dispatch).toHaveBeenCalledWith({ type: "POPUP_OPENED", pinId: "pin-1" });
   });
 
   it("routes keyboard activation to eraser handling when the eraser tool is active", () => {

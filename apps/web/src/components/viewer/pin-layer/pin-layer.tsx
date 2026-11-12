@@ -172,9 +172,16 @@ export function PinLayer({
         nodes,
         optimisticNodes: state.optimisticNodes,
         optimisticTitles: state.optimisticTitles,
+        optimisticNodeTypeIds: state.optimisticNodeTypeIds,
         deletedNodeIds: state.deletedNodeIds,
       }),
-    [nodes, state.optimisticNodes, state.optimisticTitles, state.deletedNodeIds],
+    [
+      nodes,
+      state.optimisticNodes,
+      state.optimisticTitles,
+      state.optimisticNodeTypeIds,
+      state.deletedNodeIds,
+    ],
   );
 
   // Build a nodeId → NodeRecord lookup for popup rendering.
@@ -216,7 +223,10 @@ export function PinLayer({
     handleSmartDelete,
   } = usePinLayerSmartDelete({
     walkthroughId,
-    nodes,
+    // Must include nodes placed this session: they live only in optimistic
+    // state until a full reload, and a server-only list made Delete silently
+    // skip them.
+    nodes: effectiveNodes,
     nodeMedia,
     nodeAudio,
     nodeNotes,
@@ -343,6 +353,7 @@ export function PinLayer({
             latestCompletedRecording={latestCompletedRecording}
             audioRanges={audioRanges}
             playbackSeekRef={playbackSeekRef}
+            nodeTypes={nodeTypes}
           />
         );
       })}
