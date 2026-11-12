@@ -16,6 +16,11 @@ export function validateStripeDeploymentEnv(
   input: EnvInput = process.env,
 ): void {
   if (input.VERCEL_ENV !== "production") return;
+  // Walkthrough Nightly (docs/release-channels.md) is a test copy with billing
+  // left off, so it ships without the live Stripe keys.
+  if (input.NEXT_PUBLIC_RELEASE_CHANNEL?.trim().toLowerCase() === "nightly") {
+    return;
+  }
 
   const missing = REQUIRED_PRODUCTION_STRIPE_ENV.filter(
     (envName) => !optionalTrim(input[envName]),
