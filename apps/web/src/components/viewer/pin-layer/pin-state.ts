@@ -82,6 +82,8 @@ export type PinLayerState = {
   // by pin-layer.tsx so popup ↔ sidebar ↔ reopen all see fresh titles
   // without waiting for the (revalidatePath-skipping) server round trip.
   optimisticTitles: ReadonlyMap<string, string>;
+  /** Node type changes made this session, keyed by node id (null = no type). */
+  optimisticNodeTypeIds: ReadonlyMap<string, string | null>;
   // Phase 03.5-03 (D-11): active toolbar loadout. "default" on first mount; auto-swaps
   // to "table" when the cursor enters a tableCell/tableHeader (selectionUpdate handler
   // in tiptap-toolbar.tsx); swaps to "draw" when the user clicks the Draw button.
@@ -161,6 +163,7 @@ export type PinLayerAction =
   // without waiting for the server round-trip. Server save still fires
   // on blur via updateNodeAction; this just keeps the local view in sync.
   | { type: "NODE_TITLE_OPTIMISTIC"; pinId: string; title: string }
+  | { type: "NODE_TYPE_OPTIMISTIC"; pinId: string; nodeTypeId: string | null }
   // Phase 03.5-03 (D-11): toolbar loadout transitions.
   // bySelection=true → automatic swap from selectionUpdate (cursor entered a table cell);
   //   ignored when toolbarLoadoutLockedByUser is true so user choice (Draw) wins.
@@ -221,6 +224,7 @@ export const INITIAL_PIN_STATE: PinLayerState = {
   recentWalkthroughNoteText: null,
   optimisticNodes: new Map<string, NodeRecord>(),
   optimisticTitles: new Map<string, string>(),
+  optimisticNodeTypeIds: new Map<string, string | null>(),
   // Phase 03.5-03 (D-11): start in default loadout; no user lock.
   toolbarLoadout: "default",
   toolbarLoadoutLockedByUser: false,
@@ -413,6 +417,11 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         freshNodeId: state.freshNodeId === action.pinId ? null : state.freshNodeId,
       };
     }
+    case "NODE_TYPE_OPTIMISTIC": {
+      const next = new Map(state.optimisticNodeTypeIds);
+      next.set(action.pinId, action.nodeTypeId);
+      return { ...state, optimisticNodeTypeIds: next };
+    }
     // Phase 03.5-03 (D-11): toolbar loadout transitions.
     case "TOOLBAR_LOADOUT_SET": {
       // Auto-swap (bySelection=true) must NOT override a user-locked loadout —
@@ -487,6 +496,9 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         ...state,
         deletedNodeIds: next,
         // Also clear any UI state pointing at the deleted node.
+        openPopupIds: state.openPopupIds.has(action.nodeId)
+          ? new Set([...state.openPopupIds].filter((id) => id !== action.nodeId))
+          : state.openPopupIds,
         selectedPinId: state.selectedPinId === action.nodeId ? null : state.selectedPinId,
         selectedPinIds: selectedNext,
         sidebarPinId: state.sidebarPinId === action.nodeId ? null : state.sidebarPinId,

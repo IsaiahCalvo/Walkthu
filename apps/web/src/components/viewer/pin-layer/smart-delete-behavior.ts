@@ -11,6 +11,13 @@ export function hasAnyContent(audit: ContentAudit): boolean {
   return audit.mediaCount > 0 || audit.audioCount > 0 || audit.hasNotes;
 }
 
+/** Placeholder ids for nodes the server has not saved yet (see pin-overlay). */
+export const UNSAVED_NODE_ID_PREFIX = "optimistic-";
+
+export function isUnsavedNodeId(nodeId: string): boolean {
+  return nodeId.startsWith(UNSAVED_NODE_ID_PREFIX);
+}
+
 export function advanceDeleteQueue(queue: readonly string[], handledNodeId: string) {
   const remaining = queue.filter((id) => id !== handledNodeId);
   return {

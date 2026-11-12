@@ -261,7 +261,8 @@ export function Pin({
       dispatch({ type: "POPUP_CLOSED", pinId });
       return;
     }
-    dispatch({ type: "PIN_SELECTED", pinId });
+    // Selecting a node opens its details popup (POPUP_OPENED also selects it).
+    dispatch({ type: "POPUP_OPENED", pinId });
   }
 
   function onClick(e: React.MouseEvent) {
