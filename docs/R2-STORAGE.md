@@ -1,0 +1,78 @@
+# Audio and PDFs from Cloudflare R2 (KAL-547)
+
+Supabase charges for every byte downloaded from Storage past the plan's
+allowance, and playing a recording or opening a PDF downloads the whole file.
+Cloudflare R2 charges nothing for downloads. So reads can use a copy in R2
+while Supabase keeps doing everything else: sign-in, the database, uploads,
+and the decision about who may read which file. Survey has run the same setup
+for PDFs since October 2026 (Survey `docs/PDF-R2.md`).
+
+## How it works
+
+1. Uploads go to Supabase Storage exactly as before (web and mobile). Storage
+   stays the home of every file; R2 only holds copies.
+2. When the server makes a read link for a PDF (viewer, via
+   `createStorageUrlSigner`) or a recording (`getSignedReadUrlForRecordingAction`),
+   it first signs it with the user's own Supabase client, as before. That
+   signing is the access check (storage.objects rules). A path that fails it
+   never reaches R2 code.
+3. It then asks `public.r2_read_status` (one call for a batch of paths) whether
+   R2 holds a copy whose source ETag and size still match `storage.objects`.
+   - Yes: it reserves the reads the link can cause under the cap and hands out
+     a presigned R2 link with the same lifetime as the Supabase one.
+   - No: it copies the file into R2 after the response (Next `after()`) and
+     hands out the Supabase link this time.
+4. Anything else (R2 off, not configured, over the cap, a status answer slower
+   than 1.5 s, any error) and the Supabase link goes out exactly as before.
+
+A file rewritten in place gets a new ETag, so its old copy is never served and
+a new one is made on the next read. A deleted or moved file with a copy lands
+in `public.r2_object_deletes` (trigger on storage.objects), and the daily
+`/api/internal/audio-cleanup` cron deletes the R2 copy and re-applies the
+bucket's CORS rule.
+
+Code: `apps/web/src/lib/r2/` (`r2-client.ts` S3 signing with fetch + Web
+Crypto, no SDK; `r2-reads.ts`; `r2-sweep.ts`), migration
+`supabase/migrations/20261112180000_kal_547_r2_read_copies.sql`, rollback in
+`supabase/contract/`. Tests sit beside the code.
+
+Not covered yet: photos, the `/api/floor-assets/[id]/file` route (PDF export),
+public share links, and the transcription worker's server-side download.
+
+## Setting it up
+
+Owner, once:
+
+1. Make a Cloudflare account and turn on R2 (it asks for a card; the first
+   10 GB stored is free and downloads are always free).
+2. Create a bucket, e.g. `walkthru-files`. Keep it private (no public access).
+3. Create an R2 API token with **Object Read & Write** on that bucket only.
+   Note the Access Key ID, Secret Access Key and the account's S3 endpoint
+   (`https://<account id>.r2.cloudflarestorage.com`).
+4. Apply the migration to the Supabase project.
+5. In Vercel (Production), set `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`,
+   `R2_SECRET_ACCESS_KEY`, and redeploy.
+6. Run the cleanup cron once (or wait for 03:00 UTC). Its answer's
+   `r2.cors: "set"` proves the four secrets work and the bucket accepts
+   browser reads.
+7. Set `R2_READS=on` and redeploy. The first read of each file still comes
+   from Supabase; the next ones come from R2.
+
+Turning it off: set `R2_READS` to anything else and redeploy. Reads go
+straight back to Supabase. The cron keeps deleting copies of deleted files as
+long as the four R2 values stay set.
+
+## Never past the free tier
+
+R2 bills the card on file once a month passes 10 GB stored, 1 million Class A
+operations (writes) or 10 million Class B operations (reads), and Cloudflare
+has no spending cap. So Walkthru keeps its own, in Postgres:
+
+- Every R2 operation is reserved first (`public.r2_reserve`,
+  `public.r2_claim_copy`), refused at 80% of each allowance: 8 GB stored,
+  800,000 Class A and 8,000,000 Class B over a rolling 31 days.
+- A signed link is charged as the most reads it can cause: the file in
+  256 KB range requests plus a few. A copy is one write, or start + 8 MB parts
+  + finish. Deletes are free.
+- Past the cap, reads use Supabase. To change the caps, change
+  `public.r2_limits()` in a new migration.

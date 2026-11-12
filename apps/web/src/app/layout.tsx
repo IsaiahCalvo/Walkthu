@@ -4,6 +4,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import DevLogger from "@/components/dev/dev-logger";
 import { CrashReporter } from "@/components/crash/crash-reporter";
+import { NightlyBrand } from "@/components/nightly/nightly-brand";
+import { NightlyGate } from "@/components/nightly/nightly-gate";
+import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
+import { canUseNightly } from "@walkthrough/shared";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,8 +20,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const isNightly = webReleaseChannel() === "nightly";
+
 export const metadata: Metadata = {
-  title: "Walkthrough",
+  title: isNightly ? nightlyTitle("Walkthrough") : "Walkthrough",
   description: "Capture site visits as spatial records, not scattered files.",
 };
 
@@ -35,6 +41,10 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
+  // Nightly shares the live database; signed-in people off the tester list
+  // get the gate instead of the app. Signed-out pages (sign-in) still render.
+  const blockedFromNightly =
+    isNightly && user !== null && !canUseNightly(user, process.env);
 
   return (
     <html
@@ -46,12 +56,15 @@ export default async function RootLayout({
         suppressHydrationWarning
         className="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
       >
-        {user ? (
+        {blockedFromNightly ? (
+          <NightlyGate stableUrl={process.env.WALKTHROUGH_STABLE_URL ?? null} />
+        ) : user ? (
           <TabShellWrapper user={user}>{children}</TabShellWrapper>
         ) : (
           children
         )}
         <CrashReporter />
+        {isNightly ? <NightlyBrand /> : null}
         {process.env.NODE_ENV === "development" || user?.accountPlan === "developer" ? (
           <DevLogger />
         ) : null}
