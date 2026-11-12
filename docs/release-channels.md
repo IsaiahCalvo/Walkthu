@@ -59,7 +59,7 @@ Walkthru ships every `master` push straight to production, so Nightly does not
 need Survey's alias workflow. A second Vercel project does it:
 
 1. In Vercel, add a new project from the same GitHub repo (name it
-   `walkthu-nightly`), giving `walkthu-nightly.vercel.app`). Same build settings
+   `walkthu-nightly`, giving `walkthu-nightly.vercel.app`). Same build settings
    as the stable project (`vercel.json` covers them).
 2. Copy the stable project's environment variables to it, then add:
    - `NEXT_PUBLIC_RELEASE_CHANNEL=nightly`
