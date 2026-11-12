@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateStripeDeploymentEnv } from "./src/lib/stripe-deployment-env";
 import { createStorageSignedUrlRewrite } from "./src/lib/storage-signed-url-proxy";
+import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
 validateStripeDeploymentEnv();
 
@@ -12,6 +13,9 @@ const workspaceRoot = path.resolve(
 );
 
 const config: NextConfig = {
+  async headers() {
+    return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
+  },
   async rewrites() {
     // Keep PDF HEAD/Range traffic in the routing layer. A route handler would
     // re-run app authorization and Storage signing for every pdf.js chunk.

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { safeNextPath } from "@/lib/auth-redirect";
+import { requestOrigin, safeNextPath } from "@/lib/auth-redirect";
 import { createClient } from "@/utils/supabase/server";
 
 const CALLBACK_FAILED_MESSAGE =
@@ -10,7 +10,15 @@ const CALLBACK_FAILED_MESSAGE =
 // Kal Voe account sign-in. Swapping the code for a session sets the auth
 // cookies, then the person continues to `next` (same-site paths only).
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  // nextUrl.origin can name a different host than the browser used (the dev
+  // server reports localhost for 127.0.0.1, and proxies rewrite hosts). The
+  // session cookies belong to the host the browser asked for, so return there.
+  const hasHost =
+    request.headers.has("x-forwarded-host") || request.headers.has("host");
+  const origin = hasHost
+    ? requestOrigin(request.headers)
+    : request.nextUrl.origin;
   const code = searchParams.get("code");
   const next = safeNextPath(searchParams.get("next"));
 

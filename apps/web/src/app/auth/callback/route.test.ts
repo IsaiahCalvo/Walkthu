@@ -55,4 +55,31 @@ describe("auth callback", () => {
       expect(location.searchParams.get("error")).toContain("did not work");
     }
   });
+
+  it("returns to the host the browser used, not the server's own name", async () => {
+    const response = await GET(
+      new NextRequest(
+        "http://localhost:3000/auth/callback?code=abc&next=%2Fauth%2Fupdate-password",
+        { headers: { host: "127.0.0.1:3000" } },
+      ),
+    );
+
+    expect(response.headers.get("location")).toBe(
+      "http://127.0.0.1:3000/auth/update-password",
+    );
+  });
+
+  it("honours the proxy's forwarded host and protocol", async () => {
+    const response = await GET(
+      new NextRequest("http://internal:3000/auth/callback?code=abc", {
+        headers: {
+          host: "internal:3000",
+          "x-forwarded-host": "walkthru.example",
+          "x-forwarded-proto": "https",
+        },
+      }),
+    );
+
+    expect(response.headers.get("location")).toBe("https://walkthru.example/");
+  });
 });
