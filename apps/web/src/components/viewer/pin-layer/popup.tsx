@@ -13,6 +13,7 @@ import {
 } from "./popup-styles";
 import { PopupHeader } from "./popup-header";
 import { PopupPillHead } from "./popup-pill-head";
+import { NodeTypePicker } from "./node-type-picker";
 import { PopupIconRow } from "./popup-icon-row";
 import { PopupTabStrip } from "./popup-tab-strip";
 import {
@@ -35,6 +36,7 @@ import type {
   MediaRecord,
   AudioRangeRecord,
   AudioRecordingRecord,
+  NodeTypeRecord,
 } from "@/lib/walkthroughs";
 import { usePopupFloatingPosition } from "./use-popup-floating-position";
 import { usePopupMediaUpload } from "./use-popup-media-upload";
@@ -91,6 +93,8 @@ export type PopupProps = {
   latestCompletedRecording?: AudioRecordingRecord | null;
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
+  /** Template node types the user can switch this node to. */
+  nodeTypes?: readonly NodeTypeRecord[];
 };
 
 export function Popup({
@@ -111,6 +115,7 @@ export function Popup({
   latestCompletedRecording = null,
   audioRanges = [],
   playbackSeekRef,
+  nodeTypes = [],
 }: PopupProps) {
   const {
     context,
@@ -270,6 +275,13 @@ export function Popup({
               freshFocus={freshFocus}
               dispatch={dispatch}
             />
+            <NodeTypePicker
+              walkthroughId={walkthroughId}
+              nodeId={node.id}
+              nodeTypeId={node.nodeTypeId}
+              nodeTypes={nodeTypes}
+              dispatch={dispatch}
+            />
             <PopupIconRow
               onNotes={() => selectPopupTab("notes")}
               onAudio={() => selectPopupTab("audio")}
@@ -286,6 +298,13 @@ export function Popup({
               nodeId={node.id}
               initialTitle={node.title}
               freshFocus={freshFocus}
+              dispatch={dispatch}
+            />
+            <NodeTypePicker
+              walkthroughId={walkthroughId}
+              nodeId={node.id}
+              nodeTypeId={node.nodeTypeId}
+              nodeTypes={nodeTypes}
               dispatch={dispatch}
             />
 
