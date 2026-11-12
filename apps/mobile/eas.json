@@ -13,6 +13,13 @@
     },
     "production": {
       "autoIncrement": true
+    },
+    "nightly": {
+      "distribution": "internal",
+      "channel": "nightly",
+      "env": {
+        "EXPO_PUBLIC_RELEASE_CHANNEL": "nightly"
+      }
     }
   },
   "submit": {
