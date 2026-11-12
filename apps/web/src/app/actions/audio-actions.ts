@@ -22,6 +22,7 @@ import {
   createSupabaseAudioFinalizationBoundary,
   createSupabaseAudioUploadAuthorizationBoundary,
 } from "@/lib/supabase-audio-upload-finalization";
+import { resolveR2ReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
 
 // Audio lifecycle actions return typed results instead of redirecting. Mobile
@@ -851,7 +852,13 @@ export async function getSignedReadUrlForRecordingAction(
     };
   }
 
-  return { ok: true, signedReadUrl: signed.signedUrl };
+  // The user's own client signed the path above (the access check), so the
+  // Cloudflare R2 copy may stand in for it; with none, Supabase as before.
+  const r2Url = await resolveR2ReadUrl(
+    row.storage_path,
+    SIGNED_READ_URL_TTL_SECONDS,
+  ).catch(() => null);
+  return { ok: true, signedReadUrl: r2Url ?? signed.signedUrl };
 }
 
 export type DeleteAudioRangeInput = { rangeId: string };
