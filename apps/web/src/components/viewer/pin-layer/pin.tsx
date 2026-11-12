@@ -118,6 +118,11 @@ export function Pin({
   // can race within a single 350ms window). Set the flag in onDoubleClick and
   // suppress onClick's popup-close logic for 350ms.
   const justDoubleClickedRef = useRef(false);
+  // usePinDrag captures the pointer, so pointer-up still synthesizes a click on
+  // the pin (it follows the cursor past the 3px threshold). That trailing click
+  // used to dispatch PIN_SELECTED, a no-op after DRAG_STARTED already selected
+  // the pin. POPUP_OPENED / POPUP_CLOSED would toggle the details popup instead.
+  const justDraggedRef = useRef(false);
 
   // Report the pin element to PinLayer so Popup + PinHoverTooltip can anchor to it.
   const reportMount = useCallback(
@@ -152,6 +157,7 @@ export function Pin({
 
   usePinDrag(elRef, pinId, dragEnabled, {
     onDragStart: () => {
+      justDraggedRef.current = true;
       dispatch({ type: "DRAG_STARTED", pinId });
     },
     onDragMove: (_id, dx, dy) => {
@@ -267,6 +273,10 @@ export function Pin({
 
   function onClick(e: React.MouseEvent) {
     e.stopPropagation();
+    if (justDraggedRef.current) {
+      justDraggedRef.current = false;
+      return;
+    }
     activatePin();
   }
 

@@ -8,6 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { usePinDrag } from "./pin-drag";
 import { Pin, type PinProps } from "./pin";
 
 vi.mock("./pin-drag", () => ({
@@ -100,5 +101,52 @@ describe("Pin accessibility", () => {
       expect(Number.parseFloat(pin.style.left)).toBeCloseTo(80);
       expect(Number.parseFloat(pin.style.top)).toBeCloseTo(30);
     });
+  });
+});
+
+describe("Pin click after drag", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("opens the details popup on a normal click", () => {
+    const { dispatch } = renderPin();
+
+    fireEvent.click(screen.getByRole("button", { name: "Pin Kitchen" }));
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "POPUP_OPENED", pinId: "pin-1" });
+  });
+
+  it("does not open the details popup from the trailing click after a drag", () => {
+    const { dispatch } = renderPin();
+    const dragHandlers = vi.mocked(usePinDrag).mock.lastCall?.[3];
+
+    dragHandlers?.onDragStart("pin-1");
+    fireEvent.click(screen.getByRole("button", { name: "Pin Kitchen" }));
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "DRAG_STARTED", pinId: "pin-1" });
+    expect(dispatch).not.toHaveBeenCalledWith({ type: "POPUP_OPENED", pinId: "pin-1" });
+  });
+
+  it("does not close an open details popup from the trailing click after a drag", () => {
+    const { dispatch } = renderPin({ isPopupOpen: true, isSelected: true });
+    const dragHandlers = vi.mocked(usePinDrag).mock.lastCall?.[3];
+
+    dragHandlers?.onDragStart("pin-1");
+    fireEvent.click(screen.getByRole("button", { name: "Pin Kitchen" }));
+
+    expect(dispatch).not.toHaveBeenCalledWith({ type: "POPUP_CLOSED", pinId: "pin-1" });
+  });
+
+  it("opens the details popup on the next click after a drag", () => {
+    const { dispatch } = renderPin();
+    const dragHandlers = vi.mocked(usePinDrag).mock.lastCall?.[3];
+    const pin = screen.getByRole("button", { name: "Pin Kitchen" });
+
+    dragHandlers?.onDragStart("pin-1");
+    fireEvent.click(pin);
+    fireEvent.click(pin);
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "POPUP_OPENED", pinId: "pin-1" });
   });
 });
