@@ -14,7 +14,7 @@ import { deleteAnnotationAction } from "@/app/actions/annotation-actions";
 import { deleteNodeAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
-import { INITIAL_PIN_STATE, type PinLayerAction } from "./pin-state";
+import { INITIAL_PIN_STATE, pinReducer, type PinLayerAction } from "./pin-state";
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
 
 vi.mock("@/app/actions/node-actions", () => ({
@@ -25,7 +25,8 @@ vi.mock("@/app/actions/annotation-actions", () => ({
   deleteAnnotationAction: vi.fn(),
 }));
 
-vi.mock("@/lib/walkthrough-events", () => ({
+vi.mock("@/lib/walkthrough-events", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/walkthrough-events")>()),
   dispatchWalkthroughEvent: vi.fn(),
 }));
 
@@ -149,6 +150,53 @@ describe("usePinLayerSmartDelete", () => {
     expect(deleteNodeAction).not.toHaveBeenCalled();
   });
 
+  it("deletes a node placed this session when Delete is pressed", () => {
+    vi.mocked(deleteNodeAction).mockResolvedValue({ ok: true });
+    const dispatch = vi.fn<Dispatch<PinLayerAction>>();
+    const state = pinReducer(INITIAL_PIN_STATE, {
+      type: "PIN_SELECTED",
+      pinId: "node-new",
+    });
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walk-1", isActive: true }}>
+        <NodeDeleteHarness nodeId="node-new" state={state} dispatch={dispatch} />
+      </ViewerActiveStateProvider>,
+    );
+
+    fireEvent.keyDown(window, { key: "Delete" });
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "NODE_DELETED", nodeId: "node-new" });
+    expect(deleteNodeAction).toHaveBeenCalledWith({ nodeId: "node-new" });
+  });
+
+  it("waits for the real id before deleting a node that is still saving", () => {
+    vi.mocked(deleteNodeAction).mockResolvedValue({ ok: true });
+    const dispatch = vi.fn<Dispatch<PinLayerAction>>();
+    const tempId = "optimistic-abc";
+    const state = pinReducer(INITIAL_PIN_STATE, { type: "PIN_SELECTED", pinId: tempId });
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walk-1", isActive: true }}>
+        <NodeDeleteHarness nodeId={tempId} state={state} dispatch={dispatch} />
+      </ViewerActiveStateProvider>,
+    );
+
+    fireEvent.keyDown(window, { key: "Delete" });
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "NODE_DELETED", nodeId: tempId });
+    expect(deleteNodeAction).not.toHaveBeenCalled();
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent("walkthrough.node.created", {
+          detail: { walkthroughId: "walk-1", nodeId: "node-real", tempId },
+        }),
+      );
+    });
+
+    expect(dispatch).toHaveBeenCalledWith({ type: "NODE_DELETED", nodeId: "node-real" });
+    expect(deleteNodeAction).toHaveBeenCalledWith({ nodeId: "node-real" });
+  });
+
   it("keeps delete shortcuts inside selects and nested contenteditable text", () => {
     const dispatch = vi.fn<Dispatch<PinLayerAction>>();
     render(
@@ -249,4 +297,36 @@ function SmartDeleteHarness({
       </div>
     </>
   );
+}
+
+function NodeDeleteHarness({
+  nodeId,
+  state,
+  dispatch,
+}: {
+  nodeId: string;
+  state: typeof INITIAL_PIN_STATE;
+  dispatch: Dispatch<PinLayerAction>;
+}) {
+  usePinLayerSmartDelete({
+    walkthroughId: "walk-1",
+    nodes: [
+      {
+        id: nodeId,
+        floor_id: "floor-1",
+        title: "New node",
+        pageIndex: 0,
+        xPct: 0.5,
+        yPct: 0.5,
+        updated_at: "2026-11-12T00:00:00.000Z",
+      },
+    ],
+    nodeMedia: {},
+    nodeAudio: {},
+    nodeNotes: {},
+    nodeContentAuditComplete: true,
+    state,
+    dispatch,
+  });
+  return null;
 }

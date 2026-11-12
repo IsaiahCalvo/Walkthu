@@ -361,6 +361,7 @@ function PinOverlayComponent({
           walkthroughId,
           nodeId: result.node.id,
           counted: true,
+          tempId,
         });
       } else {
         dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: tempId });

@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type Dispatch } from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
 import { deleteAnnotationAction } from "@/app/actions/annotation-actions";
 import { deleteNodeAction } from "@/app/actions/node-actions";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import {
+  addWalkthroughEventListener,
+  dispatchWalkthroughEvent,
+} from "@/lib/walkthrough-events";
 import type {
   MediaRecord,
   NodeContentAudit,
@@ -12,7 +15,7 @@ import type {
 } from "@/lib/walkthroughs";
 import { useViewerActiveState } from "../viewer-active-state";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
-import { advanceDeleteQueue } from "./smart-delete-behavior";
+import { advanceDeleteQueue, isUnsavedNodeId } from "./smart-delete-behavior";
 import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-layer-model";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
 
@@ -78,21 +81,50 @@ export function usePinLayerSmartDelete({
     ],
   );
 
+  // A node dropped a moment ago still carries its placeholder id until the
+  // server answers. Deleting it then must wait for the real id, or the server
+  // call misses and the node comes back once the save lands.
+  const unsavedDeletesRef = useRef(new Set<string>());
+
+  const deleteNodeOnServer = useCallback(
+    (nodeId: string) => {
+      void deleteNodeAction({ nodeId }).then((result) => {
+        if (result.ok) {
+          dispatchWalkthroughEvent("walkthrough.node.deleted", {
+            walkthroughId,
+            nodeId,
+          });
+        }
+      });
+    },
+    [walkthroughId],
+  );
+
+  useEffect(
+    () =>
+      addWalkthroughEventListener("walkthrough.node.created", (event) => {
+        const detail = event.detail;
+        const realId = detail?.nodeId;
+        if (!detail?.tempId || !realId || detail.walkthroughId !== walkthroughId) return;
+        if (!unsavedDeletesRef.current.delete(detail.tempId)) return;
+        dispatch({ type: "NODE_DELETED", nodeId: realId });
+        deleteNodeOnServer(realId);
+      }),
+    [deleteNodeOnServer, dispatch, walkthroughId],
+  );
+
   const deletePinsNow = useCallback(
     (pinIds: string[]) => {
       for (const pinId of pinIds) {
         dispatch({ type: "NODE_DELETED", nodeId: pinId });
-        void deleteNodeAction({ nodeId: pinId }).then((result) => {
-          if (result.ok) {
-            dispatchWalkthroughEvent("walkthrough.node.deleted", {
-              walkthroughId,
-              nodeId: pinId,
-            });
-          }
-        });
+        if (isUnsavedNodeId(pinId)) {
+          unsavedDeletesRef.current.add(pinId);
+        } else {
+          deleteNodeOnServer(pinId);
+        }
       }
     },
-    [dispatch, walkthroughId],
+    [deleteNodeOnServer, dispatch],
   );
 
   const deleteAnnotationsNow = useCallback(
@@ -116,22 +148,14 @@ export function usePinLayerSmartDelete({
       if (!node) return;
 
       const contentDetails = getNodeContentDetails(pinId);
-      if (contentDetails.hasContent) {
+      if (contentDetails.hasContent && !isUnsavedNodeId(pinId)) {
         setConfirmDeleteQueue([pinId]);
         dispatch({ type: "DELETE_DIALOG_OPENED", pinId });
       } else {
-        dispatch({ type: "NODE_DELETED", nodeId: pinId });
-        void deleteNodeAction({ nodeId: pinId }).then((result) => {
-          if (result.ok) {
-            dispatchWalkthroughEvent("walkthrough.node.deleted", {
-              walkthroughId,
-              nodeId: pinId,
-            });
-          }
-        });
+        deletePinsNow([pinId]);
       }
     },
-    [dispatch, getNodeContentDetails, nodes, walkthroughId],
+    [deletePinsNow, dispatch, getNodeContentDetails, nodes],
   );
 
   const advanceContentDeleteDialog = useCallback(
@@ -157,7 +181,9 @@ export function usePinLayerSmartDelete({
       const pinsWithContent: string[] = [];
       const pinsWithoutContent: string[] = [];
       for (const pinId of pinIds) {
-        if (getNodeContentDetails(pinId).hasContent) pinsWithContent.push(pinId);
+        if (getNodeContentDetails(pinId).hasContent && !isUnsavedNodeId(pinId)) {
+          pinsWithContent.push(pinId);
+        }
         else pinsWithoutContent.push(pinId);
       }
 

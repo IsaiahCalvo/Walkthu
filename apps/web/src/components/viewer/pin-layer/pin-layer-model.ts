@@ -68,21 +68,32 @@ export function mergeEffectiveNodes({
   nodes,
   optimisticNodes,
   optimisticTitles,
+  optimisticNodeTypeIds = new Map(),
   deletedNodeIds,
 }: {
   nodes: readonly NodeRecord[];
   optimisticNodes: ReadonlyMap<string, NodeRecord>;
   optimisticTitles: ReadonlyMap<string, string>;
+  optimisticNodeTypeIds?: ReadonlyMap<string, string | null>;
   deletedNodeIds: ReadonlySet<string>;
 }): readonly NodeRecord[] {
   const hasTitleOverrides = optimisticTitles.size > 0;
+  const hasTypeOverrides = optimisticNodeTypeIds.size > 0;
   const hasOptimisticAdds = optimisticNodes.size > 0;
   const hasTombstones = deletedNodeIds.size > 0;
-  if (!hasTitleOverrides && !hasOptimisticAdds && !hasTombstones) return nodes;
+  if (!hasTitleOverrides && !hasTypeOverrides && !hasOptimisticAdds && !hasTombstones) {
+    return nodes;
+  }
 
   const apply = (node: NodeRecord): NodeRecord => {
+    let next = node;
     const title = optimisticTitles.get(node.id);
-    return title !== undefined && title !== node.title ? { ...node, title } : node;
+    if (title !== undefined && title !== node.title) next = { ...next, title };
+    if (optimisticNodeTypeIds.has(node.id)) {
+      const nodeTypeId = optimisticNodeTypeIds.get(node.id) ?? null;
+      if (nodeTypeId !== (node.nodeTypeId ?? null)) next = { ...next, nodeTypeId };
+    }
+    return next;
   };
 
   const serverIds = new Set(nodes.map((node) => node.id));

@@ -35,6 +35,7 @@ type WalkthroughNodeUpdatedPayload = {
   nodeId: string;
   fields: {
     title?: string;
+    nodeTypeId?: string | null;
   };
 };
 
@@ -92,6 +93,8 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.node.placed": WalkthroughNodeStatDeltaPayload;
   "walkthrough.node.created": WalkthroughNodeStatDeltaPayload & {
     counted?: boolean;
+    /** Client-side placeholder id the node had before the server saved it. */
+    tempId?: string;
   };
   "walkthrough.node.createFailed": WalkthroughNodeStatDeltaPayload;
   "walkthrough.node.deleted": WalkthroughNodeStatDeltaPayload;
