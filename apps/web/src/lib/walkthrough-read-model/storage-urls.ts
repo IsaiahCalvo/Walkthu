@@ -1,6 +1,7 @@
 import type { FloorAssetRecord, NodeTypeRecord } from "./types";
 import { createClient } from "@/utils/supabase/server";
 import { toSameOriginStorageSignedUrl } from "../storage-signed-url-proxy";
+import { createR2ReadResolver } from "../r2/r2-reads";
 
 // Client-safe proxy URL helpers live separately so browser callers do not
 // pull this module's Supabase server client (and next/headers) into their graph.
@@ -70,6 +71,9 @@ export type StorageUrlSigner = {
 export type StorageUrlSignerOptions = {
   signedUrlTtlSeconds?: number;
   supabaseUrl?: string;
+  // PDF links from the Cloudflare R2 copy (KAL-547). Asked only after the
+  // user's own client signed the same path, which is the access check.
+  pdfR2Link?: (storagePath: string) => Promise<string | null>;
 };
 
 export function createStorageUrlSigner(
@@ -91,6 +95,8 @@ export function createStorageUrlSigner(
       flushScheduled: boolean;
     }
   >();
+  const pdfR2Link =
+    options.pdfR2Link ?? createR2ReadResolver(SIGNED_PDF_URL_TTL_SECONDS);
   let clientPromise: Promise<StorageClient> | null = client
     ? Promise.resolve(client)
     : null;
@@ -189,6 +195,9 @@ export function createStorageUrlSigner(
         asset.storage_path,
         SIGNED_PDF_URL_TTL_SECONDS,
       );
+      if (!signed.signedUrl) return signed;
+      const r2Url = await pdfR2Link(asset.storage_path).catch(() => null);
+      if (r2Url) return { ...signed, signedUrl: r2Url };
       return {
         ...signed,
         signedUrl: signed.signedUrl

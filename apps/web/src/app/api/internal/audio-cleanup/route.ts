@@ -10,6 +10,8 @@ import {
   purgeExistingFloorUploadObjects,
   purgePdfPreviewObjects,
 } from "@/lib/floor-asset-object-cleanup";
+import { r2ConfigFromEnv } from "@/lib/r2/r2-client";
+import { sweepR2Copies } from "@/lib/r2/r2-sweep";
 
 export const maxDuration = 60;
 
@@ -84,6 +86,10 @@ export async function GET(request: Request) {
     }
 
     const backlogAfter = await readBacklog(admin);
+    // Cloudflare R2 copies of deleted files (KAL-547). Runs whenever R2 is
+    // configured, even with R2_READS off, so turning reads off still cleans up.
+    // Its failures are reported but do not fail the Supabase cleanup above.
+    const r2 = await sweepR2Copies(admin, r2ConfigFromEnv()).catch(() => null);
     const ok = reservations.failed === 0 &&
       recordings.failed === 0 &&
       walkthroughs.failed === 0 &&
@@ -98,6 +104,7 @@ export async function GET(request: Request) {
         walkthroughs,
         floorUploads,
         pdfPreviews,
+        r2,
         backlog: { before: backlogBefore, after: backlogAfter },
       },
       { status: ok ? 200 : 503 },

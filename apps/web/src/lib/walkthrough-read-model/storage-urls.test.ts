@@ -353,6 +353,45 @@ describe("walkthrough read-model storage URLs", () => {
       SIGNED_PDF_URL_TTL_SECONDS,
     );
   });
+
+  it("uses the Cloudflare R2 link for a PDF only after Storage signs it", async () => {
+    const createSignedUrls = vi.fn<CreateSignedUrlsForTest>(async (paths) => ({
+      data: paths.map((path) => ({
+        error: path === "floors/denied.pdf" ? "not allowed" : null,
+        path,
+        signedUrl:
+          path === "floors/denied.pdf"
+            ? null
+            : `https://project.supabase.co/storage/v1/object/sign/walkthrough-assets/${path}?token=t`,
+      })),
+      error: null,
+    }));
+    const pdfR2Link = vi.fn(async (path: string) =>
+      path === "floors/copied.pdf" ? `https://r2.test/${path}` : null,
+    );
+    const signer = createStorageUrlSigner(
+      mockStorageClient({ createSignedUrls }),
+      { supabaseUrl: "https://project.supabase.co", pdfR2Link },
+    );
+
+    const [copied, notYet, denied, photo] = await Promise.all([
+      signer.signedAssetUrl(makeAsset({ format: "pdf", storage_path: "floors/copied.pdf" })),
+      signer.signedAssetUrl(makeAsset({ format: "pdf", storage_path: "floors/new.pdf" })),
+      signer.signedAssetUrl(makeAsset({ format: "pdf", storage_path: "floors/denied.pdf" })),
+      signer.signedAssetUrl(makeAsset({ format: "jpg", storage_path: "floors/a.jpg" })),
+    ]);
+
+    expect(copied).toBe("https://r2.test/floors/copied.pdf");
+    expect(notYet).toBe(
+      "/storage/v1/object/sign/walkthrough-assets/floors/new.pdf?token=t",
+    );
+    expect(denied).toBeNull();
+    expect(photo).toContain("project.supabase.co");
+    expect(pdfR2Link.mock.calls.map(([path]) => path).sort()).toEqual([
+      "floors/copied.pdf",
+      "floors/new.pdf",
+    ]);
+  });
 });
 
 function mockStorageClient({
