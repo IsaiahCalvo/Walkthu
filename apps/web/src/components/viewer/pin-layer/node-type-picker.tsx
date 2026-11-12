@@ -6,6 +6,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import type { PinLayerAction } from "./pin-state";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
+import { useIsReadonly } from "../viewer-mode";
 
 const ROW_CLASS =
   "flex items-center gap-1.5 px-2 py-1 border-b-[1px] border-[var(--divider-on-surface)] text-[11px] text-[var(--text-on-surface-muted)] select-none";
@@ -40,6 +41,7 @@ export function NodeTypePicker({
     : undefined;
   // A node dropped a moment ago has no server id yet; wait for the save.
   const unsaved = isUnsavedNodeId(nodeId);
+  const readonly = useIsReadonly();
 
   function handleChange(event: React.ChangeEvent<HTMLSelectElement>) {
     const nextId = event.target.value || null;
@@ -69,7 +71,7 @@ export function NodeTypePicker({
   }
 
   const swatchColor = current
-    ? (current.fill_color ?? current.color ?? "transparent")
+    ? (current.color ?? current.fill_color ?? "transparent")
     : "transparent";
 
   return (
@@ -90,7 +92,7 @@ export function NodeTypePicker({
         data-testid="node-type-select"
         value={currentId ?? ""}
         onChange={handleChange}
-        disabled={pending || unsaved}
+        disabled={pending || unsaved || readonly}
         className={SELECT_CLASS}
       >
         <option value="">No type</option>
