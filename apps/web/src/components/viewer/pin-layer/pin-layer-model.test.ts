@@ -129,6 +129,29 @@ describe("pin layer model", () => {
     ]);
   });
 
+  it("applies node type changes and keeps everything else about the node", () => {
+    const serverNodes = [
+      node({ id: "node-1", nodeTypeId: "camera", title: "Lobby" }),
+      node({ id: "node-2", nodeTypeId: null }),
+    ];
+
+    expect(
+      mergeEffectiveNodes({
+        nodes: serverNodes,
+        optimisticNodes: new Map(),
+        optimisticTitles: new Map(),
+        optimisticNodeTypeIds: new Map([
+          ["node-1", null],
+          ["node-2", "door"],
+        ]),
+        deletedNodeIds: new Set(),
+      }),
+    ).toEqual([
+      node({ id: "node-1", nodeTypeId: null, title: "Lobby" }),
+      node({ id: "node-2", nodeTypeId: "door" }),
+    ]);
+  });
+
   it("merges confirmed media by carousel kind and respects tombstones", () => {
     const nodeMedia = {
       "node-1": [media("photo-1", "photo"), media("deleted-photo", "photo")],
