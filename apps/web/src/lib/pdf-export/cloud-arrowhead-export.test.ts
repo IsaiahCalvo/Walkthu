@@ -91,4 +91,66 @@ describe("clouds and line endings in exported PDFs", () => {
     });
     expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Line");
   });
+
+  it("exports a filled rectangle as a polygon with its own fill opacity", async () => {
+    const ring = [
+      { xPct: 0.1, yPct: 0.2 },
+      { xPct: 0.5, yPct: 0.2 },
+      { xPct: 0.5, yPct: 0.6 },
+      { xPct: 0.1, yPct: 0.6 },
+      { xPct: 0.1, yPct: 0.2 },
+    ];
+    const { dict, content } = await exportOne({
+      points: ring,
+      geometry: { type: "centerline", segments: [ring] },
+      color: "#000000",
+      opacity: 1,
+      widthPx: 2,
+      shape: { kind: "rect", fillColor: "#ff0000", fillOpacity: 0.3 },
+    });
+    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Polygon");
+    expect(dict.lookup(PDFName.of("IC"), PDFArray).asArray().map((n) => Number(n.toString()))).toEqual([1, 0, 0]);
+    expect(content).toMatch(/\bB\n|\bb\n|\nB$|\nb$|\nB\n/);
+    const gs = await extGState(dict);
+    expect(gs.ca).toBeCloseTo(0.3);
+    expect(gs.CA).toBeCloseTo(1);
+  });
+
+  it("fills the inside of a cloud before drawing its crowns", async () => {
+    const ring = [
+      { xPct: 0.1, yPct: 0.2 },
+      { xPct: 0.5, yPct: 0.2 },
+      { xPct: 0.5, yPct: 0.6 },
+      { xPct: 0.1, yPct: 0.6 },
+      { xPct: 0.1, yPct: 0.2 },
+    ];
+    const { dict, content } = await exportOne({
+      points: ring,
+      geometry: { type: "centerline", segments: [ring] },
+      color: "#000000",
+      opacity: 1,
+      widthPx: 2,
+      lineStyle: "cloud",
+      shape: { kind: "rect", fillColor: "#00ff00", fillOpacity: 0.6 },
+    });
+    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Ink");
+    const fillAt = content.indexOf("0 1 0 rg");
+    expect(fillAt).toBeGreaterThan(-1);
+    expect(content.indexOf("\nf\n")).toBeGreaterThan(fillAt);
+    expect(content.lastIndexOf("\nS")).toBeGreaterThan(content.indexOf("\nf\n"));
+    const gs = await extGState(dict);
+    expect(gs.ca).toBeCloseTo(0.6);
+  });
 });
+
+async function extGState(dict: PDFDict) {
+  const ap = dict.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N")) as PDFRawStream;
+  const gs0 = ap.dict
+    .lookup(PDFName.of("Resources"), PDFDict)
+    .lookup(PDFName.of("ExtGState"), PDFDict)
+    .lookup(PDFName.of("GS0"), PDFDict);
+  return {
+    CA: Number(gs0.lookup(PDFName.of("CA"))?.toString()),
+    ca: Number(gs0.lookup(PDFName.of("ca"))?.toString()),
+  };
+}

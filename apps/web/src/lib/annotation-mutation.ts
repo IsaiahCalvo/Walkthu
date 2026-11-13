@@ -40,6 +40,9 @@ export type CanonicalAnnotationStroke = {
     /** End caps of a line, arrow or polyline. */
     arrowheadStyle?: ArrowheadStyle;
     startArrowheadStyle?: ArrowheadStyle;
+    /** Inside colour of a rect, ellipse or polygon (#rgb or #rrggbb). */
+    fillColor?: string;
+    fillOpacity?: number;
   };
   measure?: AnnotationMeasure;
   textMarkup?: TextMarkup;
@@ -61,6 +64,8 @@ export type ArrowheadStyle = (typeof ARROWHEAD_STYLES)[number];
 
 /** Shapes that can wear the Cloud line style. */
 export const CLOUD_SHAPE_KINDS = ["rect", "ellipse", "polygon", "polyline"] as const;
+/** Shapes that can be filled. */
+export const FILL_SHAPE_KINDS = ["rect", "ellipse", "polygon"] as const;
 /** Shapes that can carry line endings. */
 export const ARROWHEAD_SHAPE_KINDS = ["line", "arrow", "polyline"] as const;
 
@@ -216,7 +221,14 @@ function validShape(
 ): value is NonNullable<CanonicalAnnotationStroke["shape"]> {
   if (
     !isRecord(value) ||
-    !hasOnlyKeys(value, ["kind", "cloudIntensity", "arrowheadStyle", "startArrowheadStyle"]) ||
+    !hasOnlyKeys(value, [
+      "kind",
+      "cloudIntensity",
+      "arrowheadStyle",
+      "startArrowheadStyle",
+      "fillColor",
+      "fillOpacity",
+    ]) ||
     geometry.type !== "centerline"
   ) {
     return false;
@@ -229,6 +241,25 @@ function validShape(
       value.cloudIntensity > 20)
   ) {
     return false;
+  }
+  if (value.fillColor !== undefined || value.fillOpacity !== undefined) {
+    if (!(FILL_SHAPE_KINDS as readonly unknown[]).includes(value.kind)) return false;
+    if (
+      value.fillColor !== undefined &&
+      (typeof value.fillColor !== "string" ||
+        (value.fillColor !== "none" && !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.fillColor)))
+    ) {
+      return false;
+    }
+    if (
+      value.fillOpacity !== undefined &&
+      (typeof value.fillOpacity !== "number" ||
+        !Number.isFinite(value.fillOpacity) ||
+        value.fillOpacity < 0 ||
+        value.fillOpacity > 1)
+    ) {
+      return false;
+    }
   }
   for (const key of ["arrowheadStyle", "startArrowheadStyle"] as const) {
     if (value[key] === undefined) continue;
@@ -532,6 +563,13 @@ function copyShape(
       : {}),
     ...(shape.startArrowheadStyle && shape.startArrowheadStyle !== "none"
       ? { startArrowheadStyle: shape.startArrowheadStyle }
+      : {}),
+    // No fill is the default, so "none" and an orphan opacity are dropped.
+    ...(shape.fillColor && shape.fillColor !== "none"
+      ? {
+          fillColor: shape.fillColor,
+          ...(shape.fillOpacity === undefined ? {} : { fillOpacity: shape.fillOpacity }),
+        }
       : {}),
   };
 }

@@ -16,7 +16,11 @@ import {
   useStrokeStyles,
   type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
-import { isShapeTool, type ShapeToolId } from "./stroke-layer/shape-geometry";
+import {
+  DEFAULT_FILL_OPACITY,
+  isShapeTool,
+  type ShapeToolId,
+} from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import {
   MEASURE_SET_SCALE_EVENT,
@@ -414,6 +418,85 @@ export function StyleControl({
   );
 }
 
+const FILL_OPACITIES = [0.3, 0.6, 1] as const;
+
+/** Tools whose shapes can be filled. */
+export const FILL_TOOLS: ReadonlySet<string> = new Set([
+  "shape-rect",
+  "shape-ellipse",
+  "shape-polygon",
+]);
+
+export function FillControl({
+  color,
+  opacity,
+  onChange,
+  placement,
+}: {
+  /** Absent or "none" for no fill. */
+  color: string | undefined;
+  opacity: number;
+  onChange: (patch: { fillColor?: string; fillOpacity?: number }) => void;
+  placement: NonNullable<AnnotationToolDockProps["placement"]>;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+  useDismiss(open, ref, () => setOpen(false));
+  const filled = Boolean(color && color !== "none");
+  const noFillSwatch = "linear-gradient(to top left, transparent calc(50% - 1px), #ff3737 50%, transparent calc(50% + 1px)), #fff";
+  return (
+    <div ref={ref} className="relative flex">
+      <button
+        type="button"
+        aria-label={filled ? `Fill ${color!.toUpperCase()}` : "Fill: none"}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex h-8 items-center gap-1.5 rounded-sm bg-[#2a3140] px-2 text-xs text-white hover:bg-[#343c4c]"
+      >
+        <span className="text-[#8d96a6]">Fill</span>
+        <span
+          className="h-4 w-4 rounded-[2px] border border-white/35"
+          style={{ background: filled ? color : noFillSwatch, opacity: filled ? opacity : 1 }}
+        />
+      </button>
+      {open ? (
+        <Popover placement={placement} className="w-[230px] p-3">
+          <div className="mb-2 text-[12px] font-semibold text-white">Fill</div>
+          <div role="listbox" aria-label="Fill colors" className="grid grid-cols-8 gap-1.5">
+            {COLORS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="option"
+                aria-label={option === "transparent" ? "No fill" : `Fill ${option.toUpperCase()}`}
+                aria-selected={option === "transparent" ? !filled : color?.toLowerCase() === option}
+                onClick={() => onChange({ fillColor: option === "transparent" ? "none" : option })}
+                className="h-6 w-6 rounded-[2px] border border-white/15 ring-[var(--accent)] aria-selected:ring-2"
+                style={{ background: option === "transparent" ? noFillSwatch : option }}
+              />
+            ))}
+          </div>
+          <div className="mt-3 flex items-center gap-1" role="group" aria-label="Fill opacity">
+            {FILL_OPACITIES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={`Fill opacity ${Math.round(value * 100)}%`}
+                aria-pressed={Math.abs(opacity - value) < 0.01}
+                disabled={!filled}
+                onClick={() => onChange({ fillOpacity: value })}
+                className="h-7 flex-1 rounded-sm text-[11px] text-[#d6dbe3] hover:bg-[#252b35] disabled:opacity-40 aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+              >
+                {Math.round(value * 100)}%
+              </button>
+            ))}
+          </div>
+        </Popover>
+      ) : null}
+    </div>
+  );
+}
+
 const HEAD_LABELS: Record<ArrowheadStyle, string> = {
   none: "None",
   solidTriangle: "Solid arrow",
@@ -661,6 +744,14 @@ export function AnnotationToolDock({
           onChange={(lineStyle) => change({ lineStyle })}
           placement={placement}
           allowCloud={CLOUD_TOOLS.has(activeTool)}
+        />
+      ) : null}
+      {FILL_TOOLS.has(activeTool) ? (
+        <FillControl
+          color={style.fillColor}
+          opacity={style.fillOpacity ?? DEFAULT_FILL_OPACITY}
+          onChange={change}
+          placement={placement}
         />
       ) : null}
       {activeTool === "shape-line" || activeTool === "shape-polyline" ? (

@@ -1,10 +1,14 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   CLOUD_SHAPE_KINDS,
+  FILL_SHAPE_KINDS,
   normalizeAnnotationStroke,
   type ArrowheadStyle,
 } from "@/lib/annotation-mutation";
 import type { StrokePoint } from "./stroke-path";
+
+/** A new fill lets the plan show through. */
+export const DEFAULT_FILL_OPACITY = 0.3;
 
 export const SHAPE_TOOL_IDS = [
   "shape-rect",
@@ -49,6 +53,17 @@ export function arrowheadFields(
   };
 }
 
+/** Fill fields for a closed shape; nothing for "none" or an open one. */
+export function fillFields(
+  kind: string,
+  fillColor: string | undefined,
+  fillOpacity: number | undefined,
+): { fillColor?: string; fillOpacity?: number } {
+  if (!fillColor || fillColor === "none") return {};
+  if (!(FILL_SHAPE_KINDS as readonly string[]).includes(kind)) return {};
+  return { fillColor, fillOpacity: fillOpacity ?? DEFAULT_FILL_OPACITY };
+}
+
 export function shapeDraftStroke({
   tool,
   start,
@@ -61,6 +76,8 @@ export function shapeDraftStroke({
   lineStyle = "solid",
   startArrowhead,
   endArrowhead,
+  fillColor,
+  fillOpacity,
 }: {
   tool: ShapeToolId;
   start: StrokePoint;
@@ -74,6 +91,8 @@ export function shapeDraftStroke({
   /** Endings for a line; ignored by other shapes. */
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;
+  fillColor?: string;
+  fillOpacity?: number;
 }): AnnotationStroke | null {
   if (!validPage(pageWidth, pageHeight) || !validPoint(start) || !validPoint(end)) {
     return null;
@@ -123,6 +142,7 @@ export function shapeDraftStroke({
     shape: {
       kind,
       ...(kind === "line" ? arrowheadFields(startArrowhead, endArrowhead) : {}),
+      ...fillFields(kind, fillColor, fillOpacity),
     },
   } satisfies AnnotationStroke;
   const normalized = normalizeAnnotationStroke(stroke);
@@ -437,6 +457,9 @@ export function restyledStroke<T extends AnnotationStroke>(
     lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
     startArrowhead?: ArrowheadStyle;
     endArrowhead?: ArrowheadStyle;
+    /** "none" clears the fill. */
+    fillColor?: string;
+    fillOpacity?: number;
   },
 ): T {
   const shape = stroke.shape;
@@ -461,6 +484,20 @@ export function restyledStroke<T extends AnnotationStroke>(
           patch.startArrowhead ?? startArrowheadStyle,
           patch.endArrowhead ?? arrowheadStyle,
         ),
+      },
+    };
+  }
+  if (
+    (patch.fillColor !== undefined || patch.fillOpacity !== undefined) &&
+    (FILL_SHAPE_KINDS as readonly string[]).includes(shape.kind)
+  ) {
+    const current = next.shape ?? shape;
+    const { fillColor, fillOpacity, ...rest } = current;
+    next = {
+      ...next,
+      shape: {
+        ...rest,
+        ...fillFields(shape.kind, patch.fillColor ?? fillColor, patch.fillOpacity ?? fillOpacity),
       },
     };
   }

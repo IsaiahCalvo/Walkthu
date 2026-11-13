@@ -31,8 +31,11 @@ import {
   AnnotationToolDock,
   ArrowheadControl,
   CLOUD_TOOLS,
+  FILL_TOOLS,
+  FillControl,
   StyleControl,
 } from "./annotation-tool-dock";
+import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import { isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
@@ -896,6 +899,14 @@ function StrokeStyleFlyout({
               CLOUD_TOOLS.has(`shape-${selectedStyle.shapeKind}`)
             }
           />
+          {FILL_TOOLS.has(`shape-${selectedStyle.shapeKind}`) && !selectedStyle.measure ? (
+            <FillControl
+              color={selectedStyle.fillColor}
+              opacity={selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY}
+              onChange={applyInk}
+              placement="command-bar"
+            />
+          ) : null}
           {selectedStyle.shapeKind === "line" || selectedStyle.shapeKind === "polyline" ? (
             <>
               <ArrowheadControl

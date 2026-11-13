@@ -87,6 +87,9 @@ export type WalkthroughStrokeSelectionStyle = {
   lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;
+  /** "none" when a closed shape has no fill. */
+  fillColor?: string;
+  fillOpacity?: number;
   /** Measurements keep a plain line: no cloud. */
   measure?: boolean;
 };
@@ -97,6 +100,8 @@ export type WalkthroughStrokeStylePatch = {
   lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;
+  fillColor?: string;
+  fillOpacity?: number;
 };
 
 export type WalkthroughBrowserEventPayloads = {

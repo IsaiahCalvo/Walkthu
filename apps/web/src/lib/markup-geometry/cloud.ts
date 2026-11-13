@@ -47,6 +47,29 @@ export function cloudCommands(
   strokeWidth: number,
   unitScale: number,
 ): CloudCommand[] | null {
+  return cloudPaths(kind, points, intensity, strokeWidth, unitScale, false)?.outline ?? null;
+}
+
+/** The closed scalloped region inside a cloud (for its fill), or null. */
+export function cloudFillCommands(
+  kind: CloudKind,
+  points: CloudPoint[],
+  intensity: number,
+  strokeWidth: number,
+  unitScale: number,
+): CloudCommand[] | null {
+  if (kind === "polyline") return null;
+  return cloudPaths(kind, points, intensity, strokeWidth, unitScale, true)?.fill ?? null;
+}
+
+function cloudPaths(
+  kind: CloudKind,
+  points: CloudPoint[],
+  intensity: number,
+  strokeWidth: number,
+  unitScale: number,
+  fill: boolean,
+): { outline: CloudCommand[]; fill: CloudCommand[] | null } | null {
   let corners = points.slice();
   const first = corners[0];
   const last = corners.at(-1);
@@ -66,9 +89,9 @@ export function cloudCommands(
       strokeWidth,
       unitScale > 0 && Number.isFinite(unitScale) ? unitScale : 1,
       kind,
-      { fill: false },
+      { fill },
     );
-    return paths?.outline.length ? paths.outline : null;
+    return paths?.outline.length ? { outline: paths.outline, fill: paths.fill } : null;
   } catch {
     return null;
   }

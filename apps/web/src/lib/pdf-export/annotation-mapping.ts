@@ -69,7 +69,38 @@ function mapShape(
         color,
         strokeWidthPx,
         opacity,
-        cloud: { kind: shapeKind, intensity: shape?.cloudIntensity ?? 2 },
+        cloud: {
+          kind: shapeKind,
+          intensity: shape?.cloudIntensity ?? 2,
+          ...(shape?.fillColor && shapeKind !== "polyline"
+            ? { fill: { color: shape.fillColor, opacity: shape.fillOpacity ?? 1 } }
+            : {}),
+        },
+      }];
+    }
+  }
+
+  // A filled rect, ellipse or polygon becomes a /Polygon with an inside colour.
+  if (
+    shape?.fillColor &&
+    (shapeKind === "rect" || shapeKind === "ellipse" || shapeKind === "polygon")
+  ) {
+    const ring = toPctPoints(source.stroke.geometry.segments[0] ?? []);
+    const first = ring[0];
+    const last = ring.at(-1);
+    if (first && last && first.xPct === last.xPct && first.yPct === last.yPct) ring.pop();
+    if (ring.length >= 3) {
+      return [{
+        type: "polygon",
+        id: source.id,
+        rings: [ring],
+        color,
+        fill: shape.fillColor,
+        fillOpacity: shape.fillOpacity ?? 1,
+        stroke: true,
+        strokeWidthPx,
+        opacity,
+        ...(lineStyle ? { lineStyle } : {}),
       }];
     }
   }
