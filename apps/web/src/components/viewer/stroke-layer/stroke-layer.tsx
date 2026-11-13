@@ -96,6 +96,7 @@ import { useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
 import { ArrowheadMarks, cloudSvgPath, hasArrowheads } from "./shape-decor";
 import {
   isShapeTool,
+  restyledStroke,
   shapeDraftStroke,
   shapeDragDistancePx,
 } from "./shape-geometry";
@@ -472,11 +473,10 @@ export function StrokeLayer({
           Number(patch.widthPx) <= 200
             ? Number(patch.widthPx)
             : annotation.stroke.widthPx;
-        void handleStrokeUpdated(annotation, {
-          ...annotation.stroke,
-          color,
-          widthPx,
-        });
+        void handleStrokeUpdated(
+          annotation,
+          restyledStroke({ ...annotation.stroke, color, widthPx }, patch),
+        );
       },
     );
   }, [
@@ -507,6 +507,15 @@ export function StrokeLayer({
               kind: annotation.kind,
               color: annotation.stroke.color,
               widthPx: annotation.stroke.widthPx,
+              ...(annotation.stroke.shape
+                ? {
+                    shapeKind: annotation.stroke.shape.kind,
+                    lineStyle: annotation.stroke.lineStyle ?? "solid",
+                    startArrowhead: annotation.stroke.shape.startArrowheadStyle ?? "none",
+                    endArrowhead: annotation.stroke.shape.arrowheadStyle ?? "none",
+                    measure: Boolean(annotation.stroke.measure),
+                  }
+                : {}),
             }
           : null,
     });
