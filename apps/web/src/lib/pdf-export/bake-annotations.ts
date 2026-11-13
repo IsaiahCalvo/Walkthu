@@ -142,6 +142,7 @@ function subtypeOf(annotation: ExportAnnotation): string {
     case "line":
       return "Line";
     case "text":
+    case "stamp":
     case "measure-label":
       return "FreeText";
     case "highlight":

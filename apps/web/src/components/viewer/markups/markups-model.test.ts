@@ -73,6 +73,23 @@ const pageSizes = new Map([
 ]);
 
 describe("markups model", () => {
+  it("lists stamps as their own kind, searchable by their words", () => {
+    const rows = buildMarkupRows(
+      {
+        "floor-1:0": [
+          annotation("s", { text: { kind: "stamp", value: "NOT IN SCOPE", fontSizePx: 15 } }),
+          annotation("t", { text: { kind: "text", value: "Room 201", fontSizePx: 14 } }),
+        ],
+      },
+      { sheetNumbers: new Map([["floor-1:0", 1]]) },
+    );
+    const stamp = rows.find((row) => row.id === "s")!;
+    expect(stamp.kind).toBe("stamp");
+    expect(stamp.kindLabel).toBe("Stamp");
+    expect(groupMarkupRows(rows).map((group) => group.label)).toEqual(["Text boxes", "Stamps"]);
+    expect(filterMarkupRows(rows, { query: "scope" }).map((row) => row.id)).toEqual(["s"]);
+  });
+
   it("lists marks of known sheets with kind, text, reading and centre", () => {
     const rows = buildMarkupRows(byPage, { sheetNumbers, pageSizes });
     expect(rows.map((row) => [row.id, row.kind, row.sheetNumber])).toEqual([

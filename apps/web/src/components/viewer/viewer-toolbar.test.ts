@@ -29,6 +29,7 @@ describe("viewer toolbar icon contract", () => {
       ["measure-area", "Measure area", "measure-area"],
       ["text", "Text", "survey-text"],
       ["callout", "Callout", "survey-callout"],
+      ["stamp", "Stamp", "stamp"],
     ]);
   });
 

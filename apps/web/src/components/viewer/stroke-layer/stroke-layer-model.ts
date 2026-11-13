@@ -69,6 +69,7 @@ export function isStrokeLayerTool(tool: ToolId): boolean {
     tool === "eraser" ||
     tool === "text" ||
     tool === "callout" ||
+    tool === "stamp" ||
     isShapeTool(tool) ||
     isClickPathTool(tool)
   );

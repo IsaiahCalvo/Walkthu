@@ -101,7 +101,7 @@ export type AnnotationStrokeShape = {
   opacity: number;
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted";
-  text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
+  text?: { kind: "text" | "callout" | "stamp"; value: string; fontSizePx: number };
   shape?: {
     kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
   };

@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { createPortal } from "react-dom";
 import {
   ERASER_MAX_RADIUS_PX,
   ERASER_MIN_RADIUS_PX,
@@ -15,10 +23,15 @@ import {
   isMeasureTool,
   type MeasureToolId,
 } from "./stroke-layer/measure-tool";
+import {
+  STAMP_PRESETS,
+  setStampChoice,
+  useStampChoice,
+} from "./stroke-layer/stamp-tool";
 import type { ToolId } from "./viewer-toolbar";
 
 type AnnotationToolDockProps = {
-  activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout"> | ShapeToolId | PathToolId | MeasureToolId;
+  activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout" | "stamp"> | ShapeToolId | PathToolId | MeasureToolId;
   placement?: "floating" | "command-bar";
 };
 
@@ -37,7 +50,11 @@ function useDismiss(
   useEffect(() => {
     if (!open) return;
     const pointer = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) close();
+      const target = event.target as Node;
+      if (ref.current?.contains(target)) return;
+      // Command-bar popovers render in a portal, outside the control.
+      if (target instanceof Element && target.closest("[data-tool-dock-popover]")) return;
+      close();
     };
     const key = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
@@ -60,11 +77,71 @@ function Popover({
   placement: NonNullable<AnnotationToolDockProps["placement"]>;
   className?: string;
 }) {
+  const anchorRef = useRef<HTMLSpanElement | null>(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+  const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
+  const portal = placement === "command-bar";
+
+  // The command bar's tool strip scrolls sideways and clips anything that
+  // hangs below it, so its popovers sit on the page, under their control.
+  useLayoutEffect(() => {
+    if (!portal) return;
+    const update = () => {
+      const control = anchorRef.current?.parentElement;
+      if (!control) return;
+      const rect = control.getBoundingClientRect();
+      const width = popoverRef.current?.offsetWidth ?? 0;
+      const half = width / 2;
+      const centre = rect.left + rect.width / 2;
+      const left = width
+        ? Math.min(Math.max(centre, half + 8), window.innerWidth - half - 8)
+        : centre;
+      setPosition((previous) =>
+        previous && previous.left === left && previous.top === rect.bottom + 8
+          ? previous
+          : { left, top: rect.bottom + 8 },
+      );
+    };
+    update();
+    const frame = window.requestAnimationFrame(update);
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [portal]);
+
+  const surface =
+    "rounded-md border border-[#303744] bg-[#10131a] shadow-[0_14px_34px_rgba(0,0,0,0.65)]";
+  if (portal) {
+    return (
+      <>
+        <span ref={anchorRef} hidden />
+        {typeof document !== "undefined"
+          ? createPortal(
+              <div
+                ref={popoverRef}
+                data-tool-dock-popover=""
+                className={`fixed z-[1000] -translate-x-1/2 ${surface} ${className}`}
+                style={{
+                  left: position?.left ?? 0,
+                  top: position?.top ?? 0,
+                  visibility: position ? "visible" : "hidden",
+                }}
+              >
+                {children}
+              </div>,
+              document.body,
+            )
+          : null}
+      </>
+    );
+  }
   return (
     <div
-      className={`absolute left-1/2 z-[100] -translate-x-1/2 rounded-md border border-[#303744] bg-[#10131a] shadow-[0_14px_34px_rgba(0,0,0,0.65)] ${
-        placement === "command-bar" ? "top-full mt-2" : "bottom-full mb-2"
-      } ${className}`}
+      className={`absolute bottom-full left-1/2 z-[100] mb-2 -translate-x-1/2 ${surface} ${className}`}
     >
       {children}
     </div>
@@ -312,6 +389,84 @@ function StyleControl({
   );
 }
 
+function StampControl({
+  placement,
+}: {
+  placement: NonNullable<AnnotationToolDockProps["placement"]>;
+}) {
+  const choice = useStampChoice();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+  useDismiss(open, ref, () => setOpen(false));
+  return (
+    <div ref={ref} className="relative flex">
+      <button
+        type="button"
+        aria-label="Stamp"
+        aria-expanded={open}
+        data-testid="stamp-picker-button"
+        onClick={() => setOpen((value) => !value)}
+        className="flex h-8 items-center gap-1 rounded px-2 text-xs font-semibold tracking-wide hover:bg-[var(--bg-elev-2)]"
+        style={{ color: choice.color }}
+      >
+        <span className="border-2 border-current px-1.5 py-[1px] leading-4">{choice.text}</span>
+        <span aria-hidden="true" className="text-[10px] text-[var(--text-muted)]">▾</span>
+      </button>
+      {open ? (
+        <Popover placement={placement} className="w-[264px] p-2">
+          <div className="mb-2 px-1 text-[12px] font-semibold text-white">Stamp</div>
+          <div role="listbox" aria-label="Stamps" className="grid grid-cols-2 gap-1.5">
+            {STAMP_PRESETS.map((text) => (
+              <button
+                key={text}
+                type="button"
+                role="option"
+                aria-selected={choice.text === text}
+                data-stamp-preset={text}
+                onClick={() => {
+                  setStampChoice({ text });
+                  setOpen(false);
+                }}
+                className="flex h-9 items-center justify-center rounded border border-transparent px-1 hover:bg-[#252b35] aria-selected:border-[var(--accent)]"
+              >
+                <span
+                  className="border-2 border-current px-1.5 text-[10px] font-bold leading-5 tracking-wide"
+                  style={{ color: choice.color }}
+                >
+                  {text}
+                </span>
+              </button>
+            ))}
+          </div>
+        </Popover>
+      ) : null}
+    </div>
+  );
+}
+
+function StampControlWithColor({
+  placement,
+  rootClass,
+}: {
+  placement: NonNullable<AnnotationToolDockProps["placement"]>;
+  rootClass: string;
+}) {
+  const choice = useStampChoice();
+  return (
+    <div data-testid="annotation-tool-dock" className={rootClass}>
+      <StampControl placement={placement} />
+      <ColorControl
+        style={{ color: choice.color, opacity: 1, widthPx: 2 }}
+        onChange={(patch) => {
+          if (patch.color) setStampChoice({ color: patch.color });
+        }}
+        placement={placement}
+      />
+      <span className="text-[11px] text-[var(--text-muted)]">Click the page to stamp</span>
+    </div>
+  );
+}
+
 export function AnnotationToolDock({
   activeTool,
   placement = "floating",
@@ -333,6 +488,12 @@ export function AnnotationToolDock({
         <input type="range" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size" onInput={(event) => store.setEraserSettings({ radiusPx: Number(event.currentTarget.value) })} className="h-1 w-20 cursor-pointer accent-[#d3a83f]" />
         <input type="number" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size value" onChange={(event) => store.setEraserSettings({ radiusPx: Number(event.target.value) })} className="h-8 w-12 rounded-sm bg-[#2a3140] text-center text-xs text-white outline-none" />
       </div>
+    );
+  }
+
+  if (activeTool === "stamp") {
+    return (
+      <StampControlWithColor placement={placement} rootClass={rootClass} />
     );
   }
 

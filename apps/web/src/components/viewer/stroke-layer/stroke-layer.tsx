@@ -120,6 +120,8 @@ import {
 } from "../markups/markups-store";
 import type { MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
+import { getStampChoice, stampStroke } from "./stamp-tool";
+import { stampLayout } from "@/lib/stamp-layout";
 import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
@@ -645,7 +647,9 @@ function PageStrokeOverlay({
     top: number;
   } | null>(null);
   const pageScale = useMemo(() => pageMeasureScale(annotations), [annotations]);
-  const isTextToolActive = activeTool === "text" || activeTool === "callout";
+  const isStampToolActive = activeTool === "stamp";
+  const isTextToolActive =
+    activeTool === "text" || activeTool === "callout" || isStampToolActive;
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
   const partialEraserActive = isEraserTool && eraserMode === "partial";
@@ -1063,6 +1067,31 @@ function PageStrokeOverlay({
         }
         return;
       }
+      if (isStampToolActive) {
+        if (e.button !== 0) return;
+        const point = eventToPercent(e);
+        if (!point) return;
+        e.preventDefault();
+        const choice = getStampChoice();
+        const stamp = stampStroke({
+          text: choice.text,
+          color: choice.color,
+          center: point,
+          pageWidth: pageRect.w,
+          pageHeight: pageRect.h,
+        });
+        if (!stamp) return;
+        onTextCreate({
+          pageKey,
+          floorId,
+          pageIndex,
+          kind: "pen",
+          points: stamp.points,
+          pointerId: -1,
+          shapeStroke: stamp,
+        });
+        return;
+      }
       if (isTextToolActive) {
         const point = eventToPercent(e);
         if (!point) return;
@@ -1132,7 +1161,9 @@ function PageStrokeOverlay({
       isDrawingToolActive,
       isShapeToolActive,
       isTextToolActive,
+      isStampToolActive,
       onStrokeStart,
+      onTextCreate,
       pageRect.h,
       pageRect.w,
       partialEraserActive,
@@ -1502,6 +1533,10 @@ function PageStrokeOverlay({
                 const top = Math.min(...ys);
                 const width = Math.max(1, Math.max(...xs) - left);
                 const height = Math.max(1, Math.max(...ys) - top);
+                const stamp =
+                  stroke.text.kind === "stamp"
+                    ? stampLayout(stroke.text.value, width, height)
+                    : null;
                 return (
                   <g
                     key={a.id}
@@ -1522,6 +1557,18 @@ function PageStrokeOverlay({
                         strokeWidth={1}
                         vectorEffect="non-scaling-stroke"
                       />
+                    ) : stamp ? (
+                      <rect
+                        data-stamp-frame=""
+                        x={left + stamp.border / 2}
+                        y={top + stamp.border / 2}
+                        width={Math.max(1, width - stamp.border)}
+                        height={Math.max(1, height - stamp.border)}
+                        fill="none"
+                        stroke={stroke.color}
+                        strokeOpacity={stroke.opacity}
+                        strokeWidth={stamp.border}
+                      />
                     ) : null}
                     <foreignObject x={left} y={top} width={width} height={height}>
                       <div
@@ -1537,6 +1584,20 @@ function PageStrokeOverlay({
                           lineHeight: 1.25,
                           whiteSpace: "pre-wrap",
                           overflow: "hidden",
+                          ...(stamp
+                            ? {
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                padding: 0,
+                                textAlign: "center" as const,
+                                whiteSpace: "nowrap" as const,
+                                fontWeight: 700,
+                                fontSize: `${stamp.fontSize}px`,
+                                lineHeight: 1,
+                                letterSpacing: `${stamp.letterSpacing}px`,
+                              }
+                            : {}),
                         }}
                       >
                         {stroke.text.value}

@@ -16,6 +16,7 @@ import { formatMeasurement, toPtPoints, type PageSizePt } from "../stroke-layer/
 export const MARKUP_KINDS = [
   ["callout", "Callout", "Callouts"],
   ["text", "Text box", "Text boxes"],
+  ["stamp", "Stamp", "Stamps"],
   ["rect", "Rectangle", "Rectangles"],
   ["ellipse", "Ellipse", "Ellipses"],
   ["polygon", "Polygon", "Polygons"],
@@ -68,7 +69,10 @@ export type MarkupRow = {
 export function markupKind(annotation: AnnotationRecord): MarkupKind {
   const stroke = annotation.stroke;
   if (stroke.measure) return "measure";
-  if (stroke.text) return stroke.text.kind === "callout" ? "callout" : "text";
+  if (stroke.text) {
+    if (stroke.text.kind === "callout" || stroke.text.kind === "stamp") return stroke.text.kind;
+    return "text";
+  }
   if (stroke.shape) return stroke.shape.kind;
   return annotation.kind;
 }
