@@ -124,6 +124,20 @@ export function mapSourceAnnotation(
     if (mapped.length === 0) {
       throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
     }
+    // A measurement carries its reading, as on screen.
+    if (stroke.measure && stroke.geometry.type === "centerline") {
+      const points = toPctPoints(stroke.geometry.segments[0] ?? []);
+      if (points.length >= 2) {
+        mapped.push({
+          type: "measure-label",
+          id: `${source.id}:measure-label`,
+          kind: stroke.measure.kind,
+          points,
+          ...(stroke.measure.scale ? { scale: { ...stroke.measure.scale } } : {}),
+          color: stroke.color,
+        });
+      }
+    }
     return mapped;
   }
 

@@ -81,6 +81,7 @@ function pointCount(annotation: ExportAnnotation): number {
   if (annotation.type === "ink") return annotation.paths.reduce((sum, path) => sum + path.length, 0);
   if (annotation.type === "polygon") return annotation.rings.reduce((sum, ring) => sum + ring.length, 0);
   if (annotation.type === "line") return 2;
+  if (annotation.type === "measure-label") return annotation.points.length;
   return 4;
 }
 
@@ -141,6 +142,7 @@ function subtypeOf(annotation: ExportAnnotation): string {
     case "line":
       return "Line";
     case "text":
+    case "measure-label":
       return "FreeText";
     case "highlight":
       return "Highlight";

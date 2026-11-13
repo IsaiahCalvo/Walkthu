@@ -3,7 +3,9 @@
 
 import { PDFName } from "pdf-lib";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
+import { measureLabelPt } from "@/lib/measure/measure-scale";
 import {
+  displaySizeForPage,
   pctPointToPdfPoint,
   pctRectToPdfRect,
   type MediaBoxSize,
@@ -15,6 +17,7 @@ import type {
   ExportHighlight,
   ExportInk,
   ExportLine,
+  ExportMeasureLabel,
   ExportPolygon,
   ExportSquare,
   ExportText,
@@ -525,6 +528,124 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
   });
 };
 
+// --- Measurement reading -----------------------------------------------------
+// Drawn as the viewer draws it: 12 CSS px (9 pt) Helvetica on a white halo,
+// turned with the segment it sits on. Helvetica is one of the standard 14
+// fonts, so the appearance names it without embedding anything.
+const MEASURE_LABEL_FONT_PT = 9;
+const MEASURE_LABEL_PAD_PT = 1.5;
+// Helvetica advance widths (per 1000 em) for what a reading can hold.
+const HELVETICA_WIDTHS: Record<string, number> = {
+  " ": 278, "'": 191, '"': 355, ".": 278, "(": 333, ")": 333, "-": 333,
+  "\u00b2": 333, f: 278, t: 278, i: 222, n: 556, m: 833, c: 500, q: 556, s: 500,
+  y: 500, d: 556, o: 556, a: 556, l: 222, e: 556,
+};
+
+function helveticaWidth(text: string, sizePt: number): number {
+  let units = 0;
+  for (const char of text) units += HELVETICA_WIDTHS[char] ?? 556;
+  return (units * sizePt) / 1000;
+}
+
+/** WinAnsi bytes as a PDF hex string; readings only hold ASCII and ². */
+function winAnsiHex(text: string): string {
+  let hex = "";
+  for (const char of text) {
+    const code = char.codePointAt(0) ?? 63;
+    hex += (code <= 0xff ? code : 63).toString(16).padStart(2, "0");
+  }
+  return `<${hex}>`;
+}
+
+export const adaptMeasureLabel: Adapter<ExportMeasureLabel> = (annotation, ctx) => {
+  const { media, rotation, pdfDoc, page } = ctx;
+  const display = displaySizeForPage(media, rotation);
+  if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
+  const label = measureLabelPt(
+    annotation.kind,
+    annotation.points.map((point) => ({
+      x: point.xPct * display.widthPt,
+      y: point.yPct * display.heightPt,
+    })),
+    annotation.scale,
+  );
+  if (!label) return null;
+
+  // Centre, reading direction and "up" in PDF user space. Going through the
+  // percent mapping handles the Y-flip and the page's /Rotate.
+  const toPdf = (x: number, y: number) =>
+    pctPointToPdfPoint({ xPct: x / display.widthPt, yPct: y / display.heightPt }, media, rotation);
+  const radians = (label.angle * Math.PI) / 180;
+  const centre = toPdf(label.x, label.y);
+  const along = toPdf(label.x + Math.cos(radians), label.y + Math.sin(radians));
+  const above = toPdf(label.x + Math.sin(radians), label.y - Math.cos(radians));
+  const u = { x: along.x - centre.x, y: along.y - centre.y };
+  const v = { x: above.x - centre.x, y: above.y - centre.y };
+
+  const size = MEASURE_LABEL_FONT_PT;
+  const halfW = helveticaWidth(label.text, size) / 2 + MEASURE_LABEL_PAD_PT;
+  const halfH = (size * 1.2) / 2 + MEASURE_LABEL_PAD_PT * 0.5;
+  const corner = (su: number, sv: number) => ({
+    x: centre.x + u.x * halfW * su + v.x * halfH * sv,
+    y: centre.y + u.y * halfW * su + v.y * halfH * sv,
+  });
+  const corners = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(corners);
+  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
+  if (!(rect.x2 > rect.x1) || !(rect.y2 > rect.y1)) return null;
+
+  const color = cssColorToRgbTriplet(annotation.color);
+  const local = (point: { x: number; y: number }) =>
+    `${pdfNumberToken(point.x - rect.x1)} ${pdfNumberToken(point.y - rect.y1)}`;
+  const origin = {
+    x: centre.x - u.x * (halfW - MEASURE_LABEL_PAD_PT) - v.x * size * 0.35,
+    y: centre.y - u.y * (halfW - MEASURE_LABEL_PAD_PT) - v.y * size * 0.35,
+  };
+  const commands = [
+    "1 1 1 rg",
+    `${local(corners[0]!)} m`,
+    `${local(corners[1]!)} l`,
+    `${local(corners[2]!)} l`,
+    `${local(corners[3]!)} l`,
+    "h",
+    "f",
+    "BT",
+    `/Helv ${pdfNumberToken(size)} Tf`,
+    `${color.map(pdfNumberToken).join(" ")} rg`,
+    `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${local(origin)} Tm`,
+    `${winAnsiHex(label.text)} Tj`,
+    "ET",
+  ].join("\n");
+  const appearance = pdfDoc.context.register(
+    pdfDoc.context.flateStream(`q\n${commands}\nQ\n`, {
+      Type: "XObject",
+      Subtype: "Form",
+      FormType: 1,
+      BBox: [0, 0, rect.x2 - rect.x1, rect.y2 - rect.y1],
+      Matrix: [1, 0, 0, 1, 0, 0],
+      Resources: {
+        Font: {
+          Helv: { Type: "Font", Subtype: "Type1", BaseFont: "Helvetica", Encoding: "WinAnsiEncoding" },
+        },
+      },
+    }),
+  );
+
+  return registerAnnotationDict(pdfDoc, {
+    Type: "Annot",
+    Subtype: "FreeText",
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
+    Contents: pdfString(label.text),
+    DA: pdfString(`/Helv ${pdfNumberToken(size)} Tf ${color.map(pdfNumberToken).join(" ")} rg`),
+    Border: borderArray(0),
+    Q: 1,
+    NM: pdfString(annotationName(annotation.id)),
+    P: page.ref,
+    F: 4,
+    AP: { N: appearance },
+  });
+};
+
 function clampOpacity(opacity: number): number {
   if (!Number.isFinite(opacity)) return 1;
   return Math.max(0, Math.min(1, opacity));
@@ -550,6 +671,8 @@ export function writeAnnotation(
       return adaptText(annotation, context);
     case "highlight":
       return adaptHighlight(annotation, context);
+    case "measure-label":
+      return adaptMeasureLabel(annotation, context);
     default: {
       const _exhaustive: never = annotation;
       return _exhaustive;

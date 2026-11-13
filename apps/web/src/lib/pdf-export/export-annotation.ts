@@ -101,8 +101,23 @@ export type ExportText = {
   callout: boolean;
 };
 
+/**
+ * A measurement's reading, written beside its line or inside its area as
+ * the viewer shows it. The reading is worked out when the page's size is
+ * known (in the adapter), from the same points and scale as the viewer.
+ */
+export type ExportMeasureLabel = {
+  type: "measure-label";
+  id: string;
+  kind: "length" | "area";
+  points: PctPoint[];
+  scale?: { ptPerUnit: number; unit: "in" | "ft" | "yd" | "mm" | "cm" | "m"; label: string };
+  color: string;
+};
+
 export type ExportAnnotation =
   | ExportInk
+  | ExportMeasureLabel
   | ExportPolygon
   | ExportSquare
   | ExportCircle
