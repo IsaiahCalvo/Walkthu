@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Bundled pdfjs-dist worker (Plan 02-01 — minified vendor file, not source).
     "public/**",
+    // Code copied as-is from Survey; re-copy rather than edit.
+    "src/vendor/**",
   ]),
 ]);
 

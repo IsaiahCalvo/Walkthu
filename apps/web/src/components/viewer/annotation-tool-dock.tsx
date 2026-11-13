@@ -29,6 +29,16 @@ import {
   useStampChoice,
 } from "./stroke-layer/stamp-tool";
 import type { ToolId } from "./viewer-toolbar";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
+import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
+
+/** Tools whose shapes can be drawn as a revision cloud. */
+const CLOUD_TOOLS: ReadonlySet<string> = new Set([
+  "shape-rect",
+  "shape-ellipse",
+  "shape-polygon",
+  "shape-polyline",
+]);
 
 type AnnotationToolDockProps = {
   activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout" | "stamp" | "text-highlight"> | ShapeToolId | PathToolId | MeasureToolId;
@@ -338,19 +348,28 @@ function WidthControl({
   );
 }
 
+type LineStyleOption = "solid" | "dashed" | "dotted" | "cloud";
+
 function StyleControl({
   value,
   onChange,
   placement,
+  allowCloud = false,
 }: {
-  value: "solid" | "dashed" | "dotted";
-  onChange: (value: "solid" | "dashed" | "dotted") => void;
+  value: LineStyleOption;
+  onChange: (value: LineStyleOption) => void;
   placement: NonNullable<AnnotationToolDockProps["placement"]>;
+  allowCloud?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
   useDismiss(open, ref, () => setOpen(false));
-  const label = value[0]!.toUpperCase() + value.slice(1);
+  // A cloud chosen on a rectangle draws a line or arrow solid.
+  const shown = value === "cloud" && !allowCloud ? "solid" : value;
+  const label = shown[0]!.toUpperCase() + shown.slice(1);
+  const options: LineStyleOption[] = allowCloud
+    ? ["solid", "dashed", "dotted", "cloud"]
+    : ["solid", "dashed", "dotted"];
   return (
     <div ref={ref} className="relative flex">
       <button
@@ -364,12 +383,12 @@ function StyleControl({
       </button>
       {open ? (
         <Popover placement={placement} className="w-32 p-1">
-          {(["solid", "dashed", "dotted"] as const).map((option) => (
+          {options.map((option) => (
             <button
               key={option}
               type="button"
               role="menuitemradio"
-              aria-checked={value === option}
+              aria-checked={shown === option}
               onClick={() => {
                 onChange(option);
                 setOpen(false);
@@ -377,10 +396,116 @@ function StyleControl({
               className="flex h-8 w-full items-center justify-between rounded px-2 text-xs capitalize text-[#d6dbe3] hover:bg-[#252b35]"
             >
               {option}
-              <span
-                className="w-8 border-t-2 border-current"
-                style={{ borderTopStyle: option }}
-              />
+              {option === "cloud" ? (
+                <svg width="32" height="8" viewBox="0 0 32 8" aria-hidden="true">
+                  <path d="M1 7 Q4.5 0 8 7 Q11.5 0 15 7 Q18.5 0 22 7 Q25.5 0 29 7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              ) : (
+                <span
+                  className="w-8 border-t-2 border-current"
+                  style={{ borderTopStyle: option }}
+                />
+              )}
+            </button>
+          ))}
+        </Popover>
+      ) : null}
+    </div>
+  );
+}
+
+const HEAD_LABELS: Record<ArrowheadStyle, string> = {
+  none: "None",
+  solidTriangle: "Solid arrow",
+  openTriangle: "Open arrow",
+  vShape: "Line arrow",
+  openCircle: "Circle",
+  diamond: "Diamond",
+  square: "Square",
+  horizontalLine: "Bar",
+  slash: "Slash",
+};
+const HEAD_ORDER: ArrowheadStyle[] = [
+  "none",
+  "solidTriangle",
+  "openTriangle",
+  "vShape",
+  "openCircle",
+  "diamond",
+  "square",
+  "horizontalLine",
+  "slash",
+];
+
+function HeadPreview({ style, end }: { style: ArrowheadStyle; end: "start" | "end" }) {
+  const tip = end === "end" ? { x: 28, y: 8 } : { x: 6, y: 8 };
+  const from = end === "end" ? { x: 6, y: 8 } : { x: 28, y: 8 };
+  const parts = arrowheadParts(style, tip, from, 1.5);
+  return (
+    <svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true" className="shrink-0">
+      <line x1={from.x} y1={8} x2={tip.x} y2={8} stroke="currentColor" strokeWidth="1.5" />
+      {parts.map((part, index) =>
+        part.type === "circle" ? (
+          <circle key={index} cx={part.cx} cy={part.cy} r={part.r * 0.6} fill="none" stroke="currentColor" strokeWidth="1.5" />
+        ) : (
+          <path
+            key={index}
+            d={`M ${part.points.map((p) => `${tip.x + (p.x - tip.x) * 0.6} ${8 + (p.y - 8) * 0.6}`).join(" L ")}${part.closed ? " Z" : ""}`}
+            fill={part.filled ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+        ),
+      )}
+    </svg>
+  );
+}
+
+function ArrowheadControl({
+  end,
+  value,
+  onChange,
+  placement,
+}: {
+  end: "start" | "end";
+  value: ArrowheadStyle;
+  onChange: (value: ArrowheadStyle) => void;
+  placement: NonNullable<AnnotationToolDockProps["placement"]>;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+  useDismiss(open, ref, () => setOpen(false));
+  const name = end === "start" ? "Start" : "End";
+  return (
+    <div ref={ref} className="relative flex">
+      <button
+        type="button"
+        aria-label={`${name} arrowhead: ${HEAD_LABELS[value]}`}
+        aria-expanded={open}
+        onClick={() => setOpen((next) => !next)}
+        className="flex h-8 items-center gap-1 rounded-sm bg-[#2a3140] px-1.5 text-xs text-white hover:bg-[#343c4c]"
+      >
+        <HeadPreview style={value} end={end} />
+        <span className="text-[#8d96a6]">⌄</span>
+      </button>
+      {open ? (
+        <Popover placement={placement} className="w-44 p-1">
+          {HEAD_ORDER.map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="menuitemradio"
+              aria-checked={value === option}
+              aria-label={`${name} ${HEAD_LABELS[option]}`}
+              onClick={() => {
+                onChange(option);
+                setOpen(false);
+              }}
+              className={`flex h-8 w-full items-center justify-between gap-2 rounded px-2 text-xs text-[#d6dbe3] hover:bg-[#252b35] ${value === option ? "bg-[#252b35]" : ""}`}
+            >
+              {HEAD_LABELS[option]}
+              <HeadPreview style={option} end={end} />
             </button>
           ))}
         </Popover>
@@ -531,7 +656,28 @@ export function AnnotationToolDock({
       <ColorControl style={style} onChange={change} placement={placement} />
       <WidthControl value={style.widthPx} onChange={(widthPx) => change({ widthPx })} placement={placement} label={kind === "text" ? "Font size" : "Width"} />
       {isShapeTool(activeTool) || isPathTool(activeTool) || isMeasureTool(activeTool) ? (
-        <StyleControl value={style.lineStyle ?? "solid"} onChange={(lineStyle) => change({ lineStyle })} placement={placement} />
+        <StyleControl
+          value={style.lineStyle ?? "solid"}
+          onChange={(lineStyle) => change({ lineStyle })}
+          placement={placement}
+          allowCloud={CLOUD_TOOLS.has(activeTool)}
+        />
+      ) : null}
+      {activeTool === "shape-line" || activeTool === "shape-polyline" ? (
+        <>
+          <ArrowheadControl
+            end="start"
+            value={style.startArrowhead ?? "none"}
+            onChange={(startArrowhead) => change({ startArrowhead })}
+            placement={placement}
+          />
+          <ArrowheadControl
+            end="end"
+            value={style.endArrowhead ?? "none"}
+            onChange={(endArrowhead) => change({ endArrowhead })}
+            placement={placement}
+          />
+        </>
       ) : null}
       {isMeasureTool(activeTool) ? (
         <button

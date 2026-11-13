@@ -1,5 +1,9 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
-import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
+import {
+  CLOUD_SHAPE_KINDS,
+  normalizeAnnotationStroke,
+  type ArrowheadStyle,
+} from "@/lib/annotation-mutation";
 import type { StrokePoint } from "./stroke-path";
 
 export const SHAPE_TOOL_IDS = [
@@ -25,6 +29,26 @@ export function shapeKindForTool(tool: ShapeToolId): ShapeKind {
   return tool.slice("shape-".length) as ShapeKind;
 }
 
+/** Cloud only fits shapes that enclose or trace a region. */
+export function shapeLineStyle(
+  kind: string,
+  lineStyle: "solid" | "dashed" | "dotted" | "cloud",
+): "solid" | "dashed" | "dotted" | "cloud" {
+  return lineStyle === "cloud" && !(CLOUD_SHAPE_KINDS as readonly string[]).includes(kind)
+    ? "solid"
+    : lineStyle;
+}
+
+export function arrowheadFields(
+  start: ArrowheadStyle | undefined,
+  end: ArrowheadStyle | undefined,
+): { startArrowheadStyle?: ArrowheadStyle; arrowheadStyle?: ArrowheadStyle } {
+  return {
+    ...(start && start !== "none" ? { startArrowheadStyle: start } : {}),
+    ...(end && end !== "none" ? { arrowheadStyle: end } : {}),
+  };
+}
+
 export function shapeDraftStroke({
   tool,
   start,
@@ -35,6 +59,8 @@ export function shapeDraftStroke({
   color,
   widthPx,
   lineStyle = "solid",
+  startArrowhead,
+  endArrowhead,
 }: {
   tool: ShapeToolId;
   start: StrokePoint;
@@ -44,7 +70,10 @@ export function shapeDraftStroke({
   pageHeight: number;
   color: string;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  /** Endings for a line; ignored by other shapes. */
+  startArrowhead?: ArrowheadStyle;
+  endArrowhead?: ArrowheadStyle;
 }): AnnotationStroke | null {
   if (!validPage(pageWidth, pageHeight) || !validPoint(start) || !validPoint(end)) {
     return null;
@@ -90,8 +119,11 @@ export function shapeDraftStroke({
     color,
     opacity: 1,
     widthPx,
-    lineStyle,
-    shape: { kind },
+    lineStyle: shapeLineStyle(kind, lineStyle),
+    shape: {
+      kind,
+      ...(kind === "line" ? arrowheadFields(startArrowhead, endArrowhead) : {}),
+    },
   } satisfies AnnotationStroke;
   const normalized = normalizeAnnotationStroke(stroke);
   return normalized.ok ? normalized.value : null;

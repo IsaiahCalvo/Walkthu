@@ -45,9 +45,36 @@ function mapShape(
   const color = source.stroke.color;
   const strokeWidthPx = source.stroke.widthPx;
   const opacity = source.stroke.opacity;
-  const lineStyle = source.stroke.lineStyle;
+  const rawLineStyle = source.stroke.lineStyle;
+  const lineStyle = rawLineStyle === "cloud" ? undefined : rawLineStyle;
+  const shape = source.stroke.shape;
+  const heads =
+    shape?.arrowheadStyle || shape?.startArrowheadStyle
+      ? {
+          ...(shape.startArrowheadStyle ? { start: shape.startArrowheadStyle } : {}),
+          ...(shape.arrowheadStyle ? { end: shape.arrowheadStyle } : {}),
+        }
+      : null;
 
-  if (shapeKind === "line") {
+  if (
+    rawLineStyle === "cloud" &&
+    (shapeKind === "rect" || shapeKind === "ellipse" || shapeKind === "polygon" || shapeKind === "polyline")
+  ) {
+    const ring = toPctPoints(source.stroke.geometry.segments[0] ?? []);
+    if (ring.length >= 2) {
+      return [{
+        type: "ink",
+        id: source.id,
+        paths: [ring],
+        color,
+        strokeWidthPx,
+        opacity,
+        cloud: { kind: shapeKind, intensity: shape?.cloudIntensity ?? 2 },
+      }];
+    }
+  }
+
+  if (shapeKind === "line" && !heads) {
     const shaft = source.stroke.geometry.segments[0];
     const endpoints = toPctPoints(shaft ?? []);
     if (endpoints.length !== 2) return [];
@@ -79,6 +106,7 @@ function mapShape(
     strokeWidthPx,
     opacity,
     ...(lineStyle ? { lineStyle } : {}),
+    ...(heads ? { arrowheads: heads } : {}),
   }];
 }
 

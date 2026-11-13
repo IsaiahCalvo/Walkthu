@@ -1,12 +1,17 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { ARROWHEAD_STYLES, type ArrowheadStyle } from "@/lib/annotation-mutation";
 
 export type StrokeToolStyle = {
   color: string;
   widthPx: number;
   opacity: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  /** "cloud" applies to rectangles, ellipses, polygons and polylines. */
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  /** Line and polyline endings. */
+  startArrowhead?: ArrowheadStyle;
+  endArrowhead?: ArrowheadStyle;
 };
 export type EraserMode = "partial" | "entire";
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
@@ -103,10 +108,20 @@ function sanitizeToolStyle(
         ? Number(raw?.opacity)
         : fallback.opacity,
     lineStyle:
-      raw?.lineStyle === "dashed" || raw?.lineStyle === "dotted"
+      raw?.lineStyle === "dashed" || raw?.lineStyle === "dotted" || raw?.lineStyle === "cloud"
         ? raw.lineStyle
         : "solid",
+    ...(isHead(raw?.startArrowhead) && raw.startArrowhead !== "none"
+      ? { startArrowhead: raw.startArrowhead }
+      : {}),
+    ...(isHead(raw?.endArrowhead) && raw.endArrowhead !== "none"
+      ? { endArrowhead: raw.endArrowhead }
+      : {}),
   };
+}
+
+function isHead(value: unknown): value is ArrowheadStyle {
+  return typeof value === "string" && (ARROWHEAD_STYLES as readonly string[]).includes(value);
 }
 
 function sanitizeEraserSettings(raw: Partial<EraserSettings> | undefined): EraserSettings {
