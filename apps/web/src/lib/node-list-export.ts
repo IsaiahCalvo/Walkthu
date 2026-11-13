@@ -1,0 +1,165 @@
+import type {
+  AudioRangeRecord,
+  MediaRecord,
+  NoteRecord,
+  TranscriptCueRecord,
+  WalkthroughDetails,
+} from "@/lib/walkthrough-read-model/types";
+
+/**
+ * The node list a design engineer takes into Plot: one row per node with
+ * where it is, what type it is, the salesperson's notes, how much media it
+ * holds, and what was said while it was being recorded. Survey's Excel
+ * export is the model; this is one-way, a file to read, not a sync.
+ */
+
+export const NODE_LIST_COLUMNS = [
+  "Node",
+  "Type",
+  "Floor",
+  "Page",
+  "X (%)",
+  "Y (%)",
+  "Notes",
+  "Photos",
+  "Videos",
+  "Audio clips",
+  "Talked about at",
+  "What was said",
+] as const;
+
+const MAX_CELL_CHARS = 4_000;
+
+export type NodeListInput = Pick<
+  WalkthroughDetails,
+  "floors" | "nodes" | "nodeTypes" | "nodeMedia" | "nodeAudio" | "nodeNotes" | "audioRanges"
+> & {
+  transcriptCues: Pick<TranscriptCueRecord, "start_ms" | "end_ms" | "text">[];
+};
+
+function tipTapText(node: unknown): string {
+  if (!node || typeof node !== "object") return "";
+  const record = node as { type?: unknown; text?: unknown; content?: unknown };
+  if (typeof record.text === "string") return record.text;
+  const children = Array.isArray(record.content) ? record.content : [];
+  const parts = children.map(tipTapText).filter(Boolean);
+  const blockTypes = new Set(["doc", "bulletList", "orderedList", "listItem", "table", "tableRow"]);
+  return parts.join(blockTypes.has(String(record.type)) ? "\n" : "");
+}
+
+/** Notes are stored as TipTap JSON; older rows may be plain text. */
+export function noteToPlainText(note: Pick<NoteRecord, "text"> | undefined) {
+  const raw = note?.text?.trim();
+  if (!raw) return "";
+  if (!raw.startsWith("{")) return raw;
+  try {
+    return tipTapText(JSON.parse(raw)).replace(/\n{3,}/g, "\n\n").trim();
+  } catch {
+    return raw;
+  }
+}
+
+export function formatClock(ms: number) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const mm = String(minutes).padStart(hours > 0 ? 2 : 1, "0");
+  const ss = String(seconds).padStart(2, "0");
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+function rangeEnd(range: AudioRangeRecord) {
+  if (range.end_ms !== null) return range.end_ms;
+  if (range.duration_ms !== null) return range.start_ms + range.duration_ms;
+  return range.start_ms;
+}
+
+function countKinds(media: MediaRecord[] | undefined) {
+  let photos = 0;
+  let videos = 0;
+  for (const item of media ?? []) {
+    if (item.kind === "photo") photos += 1;
+    else if (item.kind === "video") videos += 1;
+  }
+  return { photos, videos };
+}
+
+function clip(text: string) {
+  return text.length > MAX_CELL_CHARS ? `${text.slice(0, MAX_CELL_CHARS - 1)}…` : text;
+}
+
+export function buildNodeListRows(input: NodeListInput): string[][] {
+  const floorOrder = new Map(
+    [...input.floors]
+      .sort((a, b) => a.level_index - b.level_index)
+      .map((floor, index) => [floor.id, { index, name: floor.name }]),
+  );
+  const typeNames = new Map(input.nodeTypes.map((type) => [type.id, type.name]));
+  const rangesByNode = new Map<string, AudioRangeRecord[]>();
+  for (const range of input.audioRanges) {
+    const list = rangesByNode.get(range.node_id) ?? [];
+    list.push(range);
+    rangesByNode.set(range.node_id, list);
+  }
+  const cues = [...input.transcriptCues].sort((a, b) => a.start_ms - b.start_ms);
+
+  const nodes = input.nodes
+    .map((node, order) => ({ node, order }))
+    .sort((a, b) => {
+      const floorA = floorOrder.get(a.node.floor_id)?.index ?? Number.MAX_SAFE_INTEGER;
+      const floorB = floorOrder.get(b.node.floor_id)?.index ?? Number.MAX_SAFE_INTEGER;
+      return floorA - floorB || a.node.pageIndex - b.node.pageIndex || a.order - b.order;
+    });
+
+  return nodes.map(({ node }) => {
+    const ranges = [...(rangesByNode.get(node.id) ?? [])].sort(
+      (a, b) => a.start_ms - b.start_ms,
+    );
+    const said = cues
+      .filter((cue) =>
+        ranges.some((range) => cue.end_ms > range.start_ms && cue.start_ms < rangeEnd(range)),
+      )
+      .map((cue) => cue.text.trim())
+      .filter(Boolean)
+      .join(" ");
+    const { photos, videos } = countKinds(input.nodeMedia[node.id]);
+    return [
+      node.title,
+      (node.nodeTypeId && typeNames.get(node.nodeTypeId)) || "",
+      floorOrder.get(node.floor_id)?.name ?? "",
+      String(node.pageIndex + 1),
+      (node.xPct * 100).toFixed(1),
+      (node.yPct * 100).toFixed(1),
+      clip(noteToPlainText(input.nodeNotes[node.id])),
+      String(photos),
+      String(videos),
+      String(input.nodeAudio[node.id]?.length ?? 0),
+      ranges
+        .map((range) => `${formatClock(range.start_ms)}–${formatClock(rangeEnd(range))}`)
+        .join("; "),
+      clip(said),
+    ];
+  });
+}
+
+/** Spreadsheet apps run cells that start with these as formulas. */
+const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
+export function csvCell(value: string) {
+  const safe = FORMULA_PREFIX.test(value) ? `'${value}` : value;
+  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
+export function buildNodeListCsv(input: NodeListInput) {
+  const lines = [NODE_LIST_COLUMNS as readonly string[], ...buildNodeListRows(input)].map(
+    (row) => row.map(csvCell).join(","),
+  );
+  // The byte-order mark makes Excel read the file as UTF-8.
+  return `﻿${lines.join("\r\n")}\r\n`;
+}
+
+export function nodeListFileName(walkthroughName: string) {
+  const base = walkthroughName.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim() || "Walkthrough";
+  return `${base.slice(0, 120)} - nodes.csv`;
+}

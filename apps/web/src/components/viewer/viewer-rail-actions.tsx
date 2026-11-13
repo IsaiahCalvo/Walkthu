@@ -60,6 +60,18 @@ export function ViewerRailActions({
                 title={title}
               />
             </div>
+            <a
+              role="menuitem"
+              href={`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`}
+              download
+              // Close after the browser has started the download; removing
+              // the link inside its own click cancels the navigation.
+              onClick={() => window.setTimeout(() => setMenuOpen(false), 0)}
+              className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+            >
+              <ListIcon className="h-4 w-4" />
+              Download node list
+            </a>
           </div>
         ) : null}
         <button
@@ -89,6 +101,26 @@ function ShareIcon({ className }: { className: string }) {
       <circle cx="6" cy="12" r="3" />
       <circle cx="18" cy="19" r="3" />
       <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
+    </svg>
+  );
+}
+
+function ListIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <circle cx="4.5" cy="6" r="1" />
+      <circle cx="4.5" cy="12" r="1" />
+      <circle cx="4.5" cy="18" r="1" />
     </svg>
   );
 }
