@@ -107,7 +107,7 @@ export type AnnotationStrokeShape = {
   opacity: number;
   widthPx: number;
   lineStyle?: CanonicalAnnotationStroke["lineStyle"];
-  text?: { kind: "text" | "callout" | "stamp"; value: string; fontSizePx: number };
+  text?: CanonicalAnnotationStroke["text"];
   shape?: CanonicalAnnotationStroke["shape"];
   measure?: AnnotationMeasure;
   textMarkup?: TextMarkup;

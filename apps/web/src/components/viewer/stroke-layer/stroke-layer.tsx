@@ -126,6 +126,7 @@ import {
   strokeWithPoly,
   type EditablePoly,
 } from "./poly-edit";
+import { patchTextFormat, textFormatStyle, type TextFormat } from "@/lib/text-format";
 import {
   MEASURE_SET_SCALE_EVENT,
   isMeasureTool,
@@ -479,10 +480,14 @@ export function StrokeLayer({
           Number(patch.widthPx) <= 200
             ? Number(patch.widthPx)
             : annotation.stroke.widthPx;
-        void handleStrokeUpdated(
-          annotation,
-          restyledStroke({ ...annotation.stroke, color, widthPx }, patch),
-        );
+        const restyled = restyledStroke({ ...annotation.stroke, color, widthPx }, patch);
+        const text = restyled.text;
+        if (patch.textFormat && text && text.kind !== "stamp") {
+          const { format, ...rest } = text;
+          const nextFormat = patchTextFormat(format, patch.textFormat);
+          restyled.text = { ...rest, ...(nextFormat ? { format: nextFormat } : {}) };
+        }
+        void handleStrokeUpdated(annotation, restyled);
       },
     );
   }, [
@@ -522,6 +527,12 @@ export function StrokeLayer({
                     fillColor: annotation.stroke.shape.fillColor ?? "none",
                     fillOpacity: annotation.stroke.shape.fillOpacity,
                     measure: Boolean(annotation.stroke.measure),
+                  }
+                : {}),
+              ...(annotation.stroke.text && annotation.stroke.text.kind !== "stamp"
+                ? {
+                    textKind: annotation.stroke.text.kind,
+                    textFormat: annotation.stroke.text.format ?? {},
                   }
                 : {}),
             }
@@ -633,7 +644,7 @@ type PageStrokeOverlayProps = {
     | "fillOpacity"
   >;
   highlighterStyle: { color: string; widthPx: number };
-  textStyle: { color: string; widthPx: number; opacity: number };
+  textStyle: { color: string; widthPx: number; opacity: number; textFormat?: TextFormat };
   annotations: AnnotationRecord[];
   selectedAnnotationIds: ReadonlySet<string>;
   liveStroke: LiveStroke | null;
@@ -1773,6 +1784,7 @@ function PageStrokeOverlay({
         kind: textDraft.kind,
         value,
         fontSizePx: textStyle.widthPx,
+        ...(textStyle.textFormat ? { format: textStyle.textFormat } : {}),
       },
     };
     const shapeStroke =
@@ -2131,6 +2143,7 @@ function PageStrokeOverlay({
                           overflow: "hidden",
                           // Double-click edits the words; it must not select them.
                           userSelect: "none",
+                          ...textFormatStyle(stroke.text.format),
                           ...(stamp
                             ? {
                                 display: "flex",
@@ -2488,6 +2501,7 @@ function PageStrokeOverlay({
                 fontFamily: "Helvetica, Arial, sans-serif",
                 fontSize: `${editedAnnotation.stroke.text.fontSizePx}px`,
                 lineHeight: 1.25,
+                ...textFormatStyle(editedAnnotation.stroke.text.format),
               }}
             />
           </foreignObject>
@@ -2536,6 +2550,7 @@ function PageStrokeOverlay({
                 fontFamily: "Helvetica, Arial, sans-serif",
                 fontSize: `${textStyle.widthPx}px`,
                 lineHeight: 1.25,
+                ...textFormatStyle(textStyle.textFormat),
               }}
             />
           </foreignObject>

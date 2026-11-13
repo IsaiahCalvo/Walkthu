@@ -417,6 +417,46 @@ describe("annotation mutation contract", () => {
     ).toMatchObject({ ok: false });
   });
 
+  it("keeps a text box's format and refuses one the database would refuse", () => {
+    const box = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.2 },
+      { xPct: 0.1, yPct: 0.2 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const withFormat = (format: unknown) =>
+      normalizeAnnotationMutation(
+        mutation([
+          update(1, {
+            ...stroke,
+            points: box,
+            geometry: { type: "centerline", segments: [box] },
+            text: { kind: "text", value: "Hello", fontSizePx: 16, format },
+          }),
+        ]),
+      );
+    const ok = withFormat({ bold: true, textAlign: "center" });
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      const operation = ok.value.operations[0];
+      expect(operation?.type === "update" && operation.stroke.text).toEqual({
+        kind: "text",
+        value: "Hello",
+        fontSizePx: 16,
+        format: { bold: true, textAlign: "center" },
+      });
+    }
+    const empty = withFormat({});
+    expect(empty.ok).toBe(true);
+    if (empty.ok) {
+      const operation = empty.value.operations[0];
+      expect(operation?.type === "update" && operation.stroke.text?.format).toBeUndefined();
+    }
+    expect(withFormat({ bold: 1 })).toMatchObject({ ok: false });
+    expect(withFormat({ size: 3 })).toMatchObject({ ok: false });
+  });
+
   it("accepts a fill on closed shapes only and drops a 'none' fill", () => {
     const ring = [
       { xPct: 0.1, yPct: 0.1 },

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { ARROWHEAD_STYLES, type ArrowheadStyle } from "@/lib/annotation-mutation";
+import { patchTextFormat, type TextFormat } from "@/lib/text-format";
 
 export type StrokeToolStyle = {
   color: string;
@@ -15,6 +16,8 @@ export type StrokeToolStyle = {
   /** Inside colour of rectangles, ellipses and polygons; absent = no fill. */
   fillColor?: string;
   fillOpacity?: number;
+  /** Text tools: bold, italic, underline, strike and alignment. */
+  textFormat?: TextFormat;
 };
 export type EraserMode = "partial" | "entire";
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
@@ -126,7 +129,25 @@ function sanitizeToolStyle(
     ...(Number.isFinite(raw?.fillOpacity) && Number(raw?.fillOpacity) >= 0.05 && Number(raw?.fillOpacity) <= 1
       ? { fillOpacity: Number(raw?.fillOpacity) }
       : {}),
+    ...sanitizeTextFormat(raw?.textFormat),
   };
+}
+
+function sanitizeTextFormat(raw: unknown): { textFormat?: TextFormat } {
+  if (!raw || typeof raw !== "object") return {};
+  const value = raw as Record<string, unknown>;
+  const flag = (key: string) => (value[key] === true ? true : undefined);
+  const format = patchTextFormat(undefined, {
+    bold: flag("bold"),
+    italic: flag("italic"),
+    underline: flag("underline"),
+    strike: flag("strike"),
+    textAlign:
+      value.textAlign === "center" || value.textAlign === "right" || value.textAlign === "justify"
+        ? value.textAlign
+        : undefined,
+  });
+  return format ? { textFormat: format } : {};
 }
 
 function isHead(value: unknown): value is ArrowheadStyle {

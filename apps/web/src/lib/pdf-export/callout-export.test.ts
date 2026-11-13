@@ -60,4 +60,44 @@ describe("callouts in exported PDFs", () => {
     // RD (left, top, right, bottom) leaves exactly the box: 500..700 x 350..400.
     expect(numbers("RD")).toEqual([300, 0, 0, 150]);
   });
+
+  it("writes a text box's alignment and formatting", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([1000, 500]);
+    const record: FloorExportAnnotationRecord = {
+      id: "00000000-0000-4000-8000-000000000002",
+      walkthroughId,
+      floorId,
+      pageIndex: 0,
+      kind: "pen",
+      stroke: {
+        points: ring,
+        geometry: { type: "centerline", segments: [ring] },
+        color: "#ff0000",
+        opacity: 1,
+        widthPx: 1,
+        text: {
+          kind: "text",
+          value: "Bold note",
+          fontSizePx: 16,
+          format: { bold: true, italic: true, underline: true, textAlign: "center" },
+        },
+      },
+      revision: 1,
+    };
+    const result = (await bakeAnnotationsIntoPdf(
+      await doc.save(),
+      assembleFloorExportAnnotations([record], floorId),
+      { returnAudit: true },
+    )) as BakeResult;
+    const out = await PDFDocument.load(result.bytes);
+    const annots = out.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray);
+    const dict = out.context.lookup(annots.get(0)) as PDFDict;
+    expect(dict.lookup(PDFName.of("Q"))?.toString()).toBe("1");
+    const ds = dict.lookup(PDFName.of("DS"))?.toString() ?? "";
+    expect(ds).toContain("font: italic bold 12pt Helvetica");
+    expect(ds).toContain("text-align:center");
+    expect(ds).toContain("color:#ff0000");
+    expect(ds).toContain("text-decoration:underline");
+  });
 });

@@ -1,6 +1,7 @@
 // Each adapter converts one normalized annotation into exactly one native PDF
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
+import type { TextFormat } from "@/lib/text-format";
 import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
 import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import { PDFName } from "pdf-lib";
@@ -573,6 +574,30 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
   return registerAnnotationDict(pdfDoc, dict);
 };
 
+/** PDF /Q: 0 left, 1 centre, 2 right. PDF has no justify; it reads as left. */
+export function freeTextQuadding(align: TextFormat["textAlign"]): 0 | 1 | 2 {
+  return align === "center" ? 1 : align === "right" ? 2 : 0;
+}
+
+export function freeTextDefaultStyle(
+  format: TextFormat | undefined,
+  fontSizePt: number,
+  color: [number, number, number],
+): string {
+  const hex = color
+    .map((channel) => Math.round(Math.min(1, Math.max(0, channel)) * 255).toString(16).padStart(2, "0"))
+    .join("");
+  const lines = [format?.underline ? "underline" : "", format?.strike ? "line-through" : ""]
+    .filter(Boolean)
+    .join(" ");
+  return [
+    `font: ${format?.italic ? "italic " : ""}${format?.bold ? "bold " : ""}${pdfNumberToken(fontSizePt)}pt Helvetica`,
+    `text-align:${format?.textAlign ?? "left"}`,
+    `color:#${hex}`,
+    ...(lines ? [`text-decoration:${lines}`] : []),
+  ].join("; ");
+}
+
 export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
   if (!annotation.value.trim() || annotation.widthPct <= 0 || annotation.heightPct <= 0) {
     return null;
@@ -609,10 +634,13 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     Contents: pdfString(annotation.value),
     DA: pdfString(`/Helv ${pdfNumberToken(fontSize)} Tf ${color.map(pdfNumberToken).join(" ")} rg`),
+    // DS carries what DA cannot (weight, slant, lines); PDF editors that
+    // rebuild the box from it show the same formatting as the viewer.
+    DS: pdfString(freeTextDefaultStyle(annotation.format, fontSize, color)),
     C: color,
     Border: borderArray(annotation.callout ? 1 : 0),
     CA: clampOpacity(annotation.opacity),
-    Q: 0,
+    Q: freeTextQuadding(annotation.format?.textAlign),
     NM: pdfString(annotationName(annotation.id)),
     P: ctx.page.ref,
     F: 4,
