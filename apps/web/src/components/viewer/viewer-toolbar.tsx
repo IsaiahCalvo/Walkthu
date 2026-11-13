@@ -33,9 +33,11 @@ import {
   CLOUD_TOOLS,
   FILL_TOOLS,
   FillControl,
+  CloudBumpControl,
   StyleControl,
   TextFormatControl,
 } from "./annotation-tool-dock";
+import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
@@ -900,6 +902,12 @@ function StrokeStyleFlyout({
               CLOUD_TOOLS.has(`shape-${selectedStyle.shapeKind}`)
             }
           />
+          {selectedStyle.lineStyle === "cloud" ? (
+            <CloudBumpControl
+              value={selectedStyle.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY}
+              onChange={(cloudIntensity) => applyInk({ cloudIntensity })}
+            />
+          ) : null}
           {FILL_TOOLS.has(`shape-${selectedStyle.shapeKind}`) && !selectedStyle.measure ? (
             <FillControl
               color={selectedStyle.fillColor}

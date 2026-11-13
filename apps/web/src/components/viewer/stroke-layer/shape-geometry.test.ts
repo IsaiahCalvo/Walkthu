@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
-import { fillFields, restyledStroke, shapeDraftStroke, shapeDragDistancePx } from "./shape-geometry";
+import { cloudFields, fillFields, restyledStroke, shapeDraftStroke, shapeDragDistancePx } from "./shape-geometry";
 
 const common = {
   start: { xPct: 0.8, yPct: 0.75 },
@@ -308,5 +308,52 @@ describe("fillFields", () => {
   it("puts the fill on a drawn rectangle", () => {
     const stroke = shapeDraftStroke({ ...common, tool: "shape-rect", fillColor: "#ff0000", fillOpacity: 0.6 } as Parameters<typeof shapeDraftStroke>[0]);
     expect(stroke?.shape).toMatchObject({ kind: "rect", fillColor: "#ff0000", fillOpacity: 0.6 });
+  });
+});
+
+describe("cloud bump size", () => {
+  it("keeps a bump size only on a cloud, and leaves out the default", () => {
+    expect(cloudFields("cloud", 5)).toEqual({ cloudIntensity: 5 });
+    expect(cloudFields("cloud", 2)).toEqual({});
+    expect(cloudFields("dashed", 5)).toEqual({});
+    expect(cloudFields("cloud", 40)).toEqual({});
+  });
+
+  it("saves the bump on a drawn cloud rectangle", () => {
+    const stroke = shapeDraftStroke({
+      ...common,
+      tool: "shape-rect",
+      lineStyle: "cloud",
+      cloudIntensity: 8,
+    } as Parameters<typeof shapeDraftStroke>[0]);
+    expect(stroke?.shape).toEqual({ kind: "rect", cloudIntensity: 8 });
+    const line = shapeDraftStroke({
+      ...common,
+      tool: "shape-line",
+      lineStyle: "cloud",
+      cloudIntensity: 8,
+    } as Parameters<typeof shapeDraftStroke>[0]);
+    expect(line?.shape).toEqual({ kind: "line" });
+  });
+
+  it("changes the bump on a saved cloud but not on a plain shape", () => {
+    const ring = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.3 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const base = {
+      points: ring,
+      geometry: { type: "centerline" as const, segments: [ring] },
+      color: "#000000",
+      opacity: 1,
+      widthPx: 2,
+      shape: { kind: "polygon" as const },
+    };
+    const cloud = { ...base, lineStyle: "cloud" as const };
+    expect(restyledStroke(cloud, { cloudIntensity: 3 }).shape).toEqual({ kind: "polygon", cloudIntensity: 3 });
+    expect(restyledStroke({ ...cloud, shape: { kind: "polygon" as const, cloudIntensity: 3 } }, { cloudIntensity: 2 }).shape).toEqual({ kind: "polygon" });
+    expect(restyledStroke(base, { cloudIntensity: 3 }).shape).toEqual({ kind: "polygon" });
   });
 });

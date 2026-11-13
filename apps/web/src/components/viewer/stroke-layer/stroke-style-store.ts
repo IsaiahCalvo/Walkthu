@@ -16,6 +16,8 @@ export type StrokeToolStyle = {
   /** Inside colour of rectangles, ellipses and polygons; absent = no fill. */
   fillColor?: string;
   fillOpacity?: number;
+  /** Cloud bump size, 1–20 (Survey's scale). */
+  cloudIntensity?: number;
   /** Text tools: bold, italic, underline, strike and alignment. */
   textFormat?: TextFormat;
 };
@@ -128,6 +130,9 @@ function sanitizeToolStyle(
       : {}),
     ...(Number.isFinite(raw?.fillOpacity) && Number(raw?.fillOpacity) >= 0.05 && Number(raw?.fillOpacity) <= 1
       ? { fillOpacity: Number(raw?.fillOpacity) }
+      : {}),
+    ...(Number.isInteger(raw?.cloudIntensity) && Number(raw?.cloudIntensity) >= 1 && Number(raw?.cloudIntensity) <= 20
+      ? { cloudIntensity: Number(raw?.cloudIntensity) }
       : {}),
     ...sanitizeTextFormat(raw?.textFormat),
   };
