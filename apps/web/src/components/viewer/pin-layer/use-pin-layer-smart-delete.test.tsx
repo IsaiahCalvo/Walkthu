@@ -78,18 +78,20 @@ describe("usePinLayerSmartDelete", () => {
 
     fireEvent.keyDown(window, { key: "Backspace" });
 
-    expect(deleteAnnotationAction).toHaveBeenCalledTimes(1);
-    expect(deleteAnnotationAction).toHaveBeenCalledWith({
-      annotationId: "annotation-a",
-    });
+    // The stroke layer saves the delete so it lands on the undo timeline.
+    expect(deleteAnnotationAction).not.toHaveBeenCalled();
     expect(dispatchA).toHaveBeenCalledWith({
       type: "ANNOTATION_DELETED",
       annotationId: "annotation-a",
     });
     expect(dispatchB).not.toHaveBeenCalled();
     expect(dispatchWalkthroughEvent).toHaveBeenCalledWith(
-      "walkthrough.annotations.deleted",
-      { walkthroughId: "walk-a", annotationIds: ["annotation-a"] },
+      "walkthrough.annotations.delete.requested",
+      expect.objectContaining({
+        walkthroughId: "walk-a",
+        annotationIds: ["annotation-a"],
+        historyGroupId: expect.any(String),
+      }),
     );
 
     vi.clearAllMocks();
@@ -102,10 +104,13 @@ describe("usePinLayerSmartDelete", () => {
     );
     fireEvent.keyDown(window, { key: "Backspace" });
 
-    expect(deleteAnnotationAction).toHaveBeenCalledTimes(1);
-    expect(deleteAnnotationAction).toHaveBeenCalledWith({
-      annotationId: "annotation-b",
-    });
+    expect(dispatchWalkthroughEvent).toHaveBeenCalledWith(
+      "walkthrough.annotations.delete.requested",
+      expect.objectContaining({
+        walkthroughId: "walk-b",
+        annotationIds: ["annotation-b"],
+      }),
+    );
     expect(dispatchA).not.toHaveBeenCalled();
     expect(dispatchB).toHaveBeenCalledWith({
       type: "ANNOTATION_DELETED",

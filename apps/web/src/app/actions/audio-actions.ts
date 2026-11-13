@@ -24,6 +24,7 @@ import {
   createSupabaseAudioFinalizationBoundary,
   createSupabaseAudioUploadAuthorizationBoundary,
 } from "@/lib/supabase-audio-upload-finalization";
+import { resolveR2ReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
 
 // Audio lifecycle actions return typed results instead of redirecting. Mobile
@@ -866,7 +867,13 @@ export async function getSignedReadUrlForRecordingAction(
     };
   }
 
-  return { ok: true, signedReadUrl: signed.signedUrl };
+  // The user's own client signed the path above (the access check), so the
+  // Cloudflare R2 copy may stand in for it; with none, Supabase as before.
+  const r2Url = await resolveR2ReadUrl(
+    row.storage_path,
+    SIGNED_READ_URL_TTL_SECONDS,
+  ).catch(() => null);
+  return { ok: true, signedReadUrl: r2Url ?? signed.signedUrl };
 }
 
 export type DeleteAudioRangeInput = { rangeId: string };
@@ -912,5 +919,58 @@ export async function deleteAudioRangeAction(
   if (error) {
     return { ok: false, reason: error.message };
   }
+  return { ok: true };
+}
+
+/** Undo for deleteAudioRangeAction, and redo for a newly marked range. */
+export async function restoreAudioRangeAction(
+  input: DeleteAudioRangeInput,
+): Promise<DeleteAudioRangeResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  if (!input.rangeId) {
+    return { ok: false, reason: "Missing range reference." };
+  }
+
+  const { data: row, error: lookupError } = await supabase
+    .from("audio_ranges")
+    .select("walkthrough_id, recording_id, node_id, deleted_at")
+    .eq("id", input.rangeId)
+    .maybeSingle();
+  if (lookupError || !row) return { ok: false, reason: "Range not found." };
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Range not found." };
+  if (!row.deleted_at) return { ok: true };
+
+  const [{ data: node }, { data: recording }] = await Promise.all([
+    supabase
+      .from("nodes")
+      .select("id")
+      .eq("id", row.node_id)
+      .eq("walkthrough_id", access.walkthroughId)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    supabase
+      .from("audio_recordings")
+      .select("id")
+      .eq("id", row.recording_id)
+      .eq("walkthrough_id", access.walkthroughId)
+      .is("deleted_at", null)
+      .maybeSingle(),
+  ]);
+  if (!node) return { ok: false, reason: "The node was deleted." };
+  if (!recording) return { ok: false, reason: "The recording was deleted." };
+
+  const { error } = await supabase
+    .from("audio_ranges")
+    .update({ deleted_at: null })
+    .eq("id", input.rangeId)
+    .eq("walkthrough_id", access.walkthroughId);
+  if (error) return { ok: false, reason: error.message };
   return { ok: true };
 }

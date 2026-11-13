@@ -260,13 +260,6 @@ export async function deleteNodeAction(input: {
   });
   if (!access) return { ok: false, reason: "Node not found." };
 
-  const { data: mediaRows } = await supabase
-    .from("media_assets")
-    .select("storage_path")
-    .eq("node_id", input.nodeId)
-    .eq("walkthrough_id", access.walkthroughId)
-    .is("deleted_at", null);
-
   // Keep node and dependent tombstones for offline replay identity.
   const now = new Date().toISOString();
   const { error: nodeErr } = await supabase
@@ -293,25 +286,66 @@ export async function deleteNodeAction(input: {
     .eq("node_id", input.nodeId)
     .eq("walkthrough_id", access.walkthroughId);
 
-  // Remove exact DB-backed paths. Collaborator deletion
-  // is authorized from the referenced walkthrough, not the path creator.
-  const toRemove = ((mediaRows as Array<{ storage_path: string }> | null) ?? [])
-    .map((row) => row.storage_path)
-    .filter(Boolean);
-  if (toRemove.length > 0) {
-    const { error: rmErr } = await supabase.storage
-      .from("walkthrough-assets")
-      .remove(toRemove);
-    if (rmErr && process.env.NODE_ENV !== "production") {
-      console.warn(
-        "[deleteNodeAction] storage cleanup partial failure",
-        rmErr.message,
-      );
-    }
-  }
-
+  // Photo and video files stay in Storage while the rows are tombstoned so
+  // undo can bring the node back whole. restoreNodeAction clears the same
+  // tombstones.
   // Client state applies the tombstone without remounting PDF wrappers.
   return { ok: true };
+}
+
+export type RestoreNodeResult =
+  | { ok: true; updatedAt: string }
+  | { ok: false; reason: string };
+
+/**
+ * Undo for deleteNodeAction: clears the node tombstone and the tombstones its
+ * notes, media and audio ranges got in the same delete (same deleted_at).
+ * Rows deleted earlier on their own stay deleted.
+ */
+export async function restoreNodeAction(input: {
+  nodeId: string;
+}): Promise<RestoreNodeResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { data: node, error: lookupErr } = await supabase
+    .from("nodes")
+    .select("id, walkthrough_id, deleted_at, updated_at")
+    .eq("id", input.nodeId)
+    .maybeSingle();
+  if (lookupErr || !node) return { ok: false, reason: "Node not found." };
+
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: node.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Node not found." };
+  if (!node.deleted_at) return { ok: true, updatedAt: node.updated_at };
+
+  const deletedAt = node.deleted_at as string;
+  const { data, error } = await supabase
+    .from("nodes")
+    .update({ deleted_at: null })
+    .eq("id", input.nodeId)
+    .eq("walkthrough_id", access.walkthroughId)
+    .eq("deleted_at", deletedAt)
+    .select("updated_at")
+    .maybeSingle();
+  if (error || !data)
+    return { ok: false, reason: error?.message ?? "Restore failed." };
+
+  for (const table of ["notes", "media_assets", "audio_ranges"] as const) {
+    await supabase
+      .from(table)
+      .update({ deleted_at: null })
+      .eq("node_id", input.nodeId)
+      .eq("walkthrough_id", access.walkthroughId)
+      .eq("deleted_at", deletedAt);
+  }
+
+  return { ok: true, updatedAt: data.updated_at };
 }
 
 export type UpsertNodeNotesInput = {

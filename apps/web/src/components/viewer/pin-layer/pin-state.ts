@@ -157,6 +157,8 @@ export type PinLayerAction =
   | { type: "OPTIMISTIC_NODE_ADDED"; node: NodeRecord }
   | { type: "OPTIMISTIC_NODE_CONFIRMED"; tempId: string; node: NodeRecord }
   | { type: "OPTIMISTIC_NODE_REMOVED"; nodeId: string }
+  // Undo of a node delete: lift the client tombstone.
+  | { type: "NODE_RESTORED"; nodeId: string }
   // 03.5-09 polish: optimistic title update — fires on every title-input
   // keystroke so popup-close + reopen, popup → sidebar expand, and
   // sidebar → close + popup reopen all reflect the latest typed title
@@ -201,6 +203,9 @@ export type PinLayerAction =
   | { type: "NODE_DELETED"; nodeId: string }
   | { type: "ANNOTATION_DELETED"; annotationId: string }
   | { type: "MEDIA_DELETED"; pinId: string; mediaId: string }
+  // Undo of a photo/video/audio delete: lift the tombstone and keep the row
+  // visible even if it only lived in confirmedMedia.
+  | { type: "MEDIA_RESTORED"; pinId: string; record: MediaRecord }
   // Phase 5 Plan 02 — playback timeline crossing an audio_ranges window.
   // Dispatched by playback-timeline.tsx on the rAF tick when the playhead
   // enters a range; cleared when it leaves all ranges (or when playback pauses).
@@ -506,6 +511,12 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
           state.deleteDialogPinId === action.nodeId ? null : state.deleteDialogPinId,
       };
     }
+    case "NODE_RESTORED": {
+      if (!state.deletedNodeIds.has(action.nodeId)) return state;
+      const next = new Set(state.deletedNodeIds);
+      next.delete(action.nodeId);
+      return { ...state, deletedNodeIds: next };
+    }
     case "ANNOTATION_DELETED": {
       const selectedNext = new Set(state.selectedAnnotationIds);
       selectedNext.delete(action.annotationId);
@@ -525,6 +536,16 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
           action.mediaId,
         ),
       };
+    }
+    case "MEDIA_RESTORED": {
+      const deleted = new Set(state.deletedMediaIds);
+      deleted.delete(action.record.id);
+      const confirmed = new Map(state.confirmedMedia);
+      const list = confirmed.get(action.pinId) ?? [];
+      if (!list.some((media) => media.id === action.record.id)) {
+        confirmed.set(action.pinId, [...list, action.record]);
+      }
+      return { ...state, deletedMediaIds: deleted, confirmedMedia: confirmed };
     }
     case "PLAYBACK_HIGHLIGHTING_NODE":
       // No-op when the same node is already highlighted — keeps reducer

@@ -536,16 +536,56 @@ export async function deleteMediaAction(
     .eq("walkthrough_id", access.walkthroughId);
   if (updateErr) return { ok: false, reason: updateErr.message };
 
-  // Remove the exact referenced object best-effort; the tombstone already
-  // hides failed cleanup from readers.
-  const { error: rmErr } = await supabase.storage
-    .from("walkthrough-assets")
-    .remove([row.storage_path]);
-  if (rmErr && process.env.NODE_ENV !== "production") {
-    console.warn("[deleteMediaAction] storage removal failed", rmErr.message);
-  }
+  // The file stays in Storage while the row is tombstoned so undo can bring
+  // it back (restoreMediaAction).
 
   // Client state applies the tombstone without remounting the viewer.
+  return { ok: true };
+}
+
+export type RestoreMediaResult = { ok: true } | { ok: false; reason: string };
+
+/** Undo for deleteMediaAction / deleteAudioAction. */
+export async function restoreMediaAction(input: {
+  mediaAssetId: string;
+}): Promise<RestoreMediaResult> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  if (!input.mediaAssetId)
+    return { ok: false, reason: "Missing media reference." };
+
+  const { data: row, error: lookupErr } = await supabase
+    .from("media_assets")
+    .select("id, walkthrough_id, node_id, deleted_at")
+    .eq("id", input.mediaAssetId)
+    .maybeSingle();
+  if (lookupErr || !row) return { ok: false, reason: "Media not found." };
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: row.walkthrough_id,
+    permission: "write",
+  });
+  if (!access) return { ok: false, reason: "Media not found." };
+  if (!row.deleted_at) return { ok: true };
+
+  if (row.node_id) {
+    const { data: node } = await supabase
+      .from("nodes")
+      .select("id")
+      .eq("id", row.node_id)
+      .eq("walkthrough_id", access.walkthroughId)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (!node) return { ok: false, reason: "The node was deleted." };
+  }
+
+  const { error } = await supabase
+    .from("media_assets")
+    .update({ deleted_at: null })
+    .eq("id", input.mediaAssetId)
+    .eq("walkthrough_id", access.walkthroughId);
+  if (error) return { ok: false, reason: error.message };
   return { ok: true };
 }
 

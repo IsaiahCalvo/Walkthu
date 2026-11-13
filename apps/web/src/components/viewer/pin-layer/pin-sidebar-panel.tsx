@@ -48,6 +48,7 @@ type PinSidebarPanelProps = {
   lightboxIndex: number | null;
   onTitleChange: (value: string) => void;
   onTitleBlur: () => void;
+  onTitleFocus?: () => void;
   onFilesSelected: (event: ChangeEvent<HTMLInputElement>) => void;
   onCloseSidebar: () => void;
   onMediaItemClick: (index: number) => void;
@@ -76,6 +77,7 @@ export function PinSidebarPanel({
   lightboxIndex,
   onTitleChange,
   onTitleBlur,
+  onTitleFocus,
   onFilesSelected,
   onCloseSidebar,
   onMediaItemClick,
@@ -100,6 +102,7 @@ export function PinSidebarPanel({
               value={titleVal}
               onChange={(event) => onTitleChange(event.target.value)}
               onBlur={onTitleBlur}
+              onFocus={onTitleFocus}
               onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
                 if (event.key === "Enter") event.currentTarget.blur();
               }}

@@ -1,5 +1,5 @@
 import type { UserPreferences } from "@/lib/user-preferences";
-import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import type { AudioRangeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 
 type WalkthroughNodeStatDeltaPayload = {
   walkthroughId?: string;
@@ -106,6 +106,18 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.media.confirmed": WalkthroughMediaStatDeltaPayload;
   "walkthrough.media.failed": WalkthroughMediaStatDeltaPayload;
   "walkthrough.recording.completed": WalkthroughRecordingCompletedPayload;
+  /** Undo/redo of a walkthrough-wide (not node) media delete. */
+  "walkthrough.globalMedia.visibility": {
+    walkthroughId: string;
+    mediaId: string;
+    deleted: boolean;
+  };
+  /** A range mark was marked, deleted, or brought back by undo/redo. */
+  "walkthrough.audioRange.visibility": {
+    walkthroughId: string;
+    range: AudioRangeRecord;
+    deleted: boolean;
+  };
   "walkthrough.global-media.open": {
     walkthroughId?: string;
     nodeId?: string;
@@ -113,6 +125,10 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.annotations.selection.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.available.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
+  /** Ask the stroke layer to delete these saved annotations as one undo step. */
+  "walkthrough.annotations.delete.requested": WalkthroughAnnotationSelectionPayload & {
+    historyGroupId?: string | null;
+  };
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;

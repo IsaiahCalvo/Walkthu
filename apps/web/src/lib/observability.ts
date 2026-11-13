@@ -1,5 +1,7 @@
 import "server-only";
 
+import { reportServerError } from "@/lib/server-crash-report";
+
 export const OBSERVABILITY_SEVERITIES = [
   "debug",
   "info",
@@ -261,6 +263,12 @@ export function emitObservabilityEvent(
     console[method](event);
   } catch {
     // Logging must never change server action or workflow result contracts.
+  }
+
+  try {
+    reportServerError(event);
+  } catch {
+    // Same contract as logging.
   }
 
   return event;

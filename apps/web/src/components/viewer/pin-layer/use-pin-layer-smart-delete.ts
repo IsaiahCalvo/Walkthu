@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
-import { deleteAnnotationAction } from "@/app/actions/annotation-actions";
 import { deleteNodeAction } from "@/app/actions/node-actions";
 import {
   addWalkthroughEventListener,
@@ -18,6 +17,9 @@ import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { advanceDeleteQueue, isUnsavedNodeId } from "./smart-delete-behavior";
 import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-layer-model";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
+import { nodeDeleteCommand } from "./node-history";
+import { useRecordNodeHistory } from "./use-node-history";
+import { randomUuid } from "../stroke-layer/annotation-history-mutation";
 
 export function usePinLayerSmartDelete({
   walkthroughId,
@@ -86,16 +88,20 @@ export function usePinLayerSmartDelete({
   // call misses and the node comes back once the save lands.
   const unsavedDeletesRef = useRef(new Set<string>());
 
+  const recordNodeHistory = useRecordNodeHistory();
+
   const deleteNodeOnServer = useCallback(
-    (nodeId: string) => {
-      void deleteNodeAction({ nodeId }).then((result) => {
-        if (result.ok) {
-          dispatchWalkthroughEvent("walkthrough.node.deleted", {
-            walkthroughId,
-            nodeId,
-          });
-        }
-      });
+    async (nodeId: string): Promise<boolean> => {
+      const result = await deleteNodeAction({ nodeId }).catch(() => ({
+        ok: false as const,
+      }));
+      if (result.ok) {
+        dispatchWalkthroughEvent("walkthrough.node.deleted", {
+          walkthroughId,
+          nodeId,
+        });
+      }
+      return result.ok;
     },
     [walkthroughId],
   );
@@ -108,36 +114,50 @@ export function usePinLayerSmartDelete({
         if (!detail?.tempId || !realId || detail.walkthroughId !== walkthroughId) return;
         if (!unsavedDeletesRef.current.delete(detail.tempId)) return;
         dispatch({ type: "NODE_DELETED", nodeId: realId });
-        deleteNodeOnServer(realId);
+        void deleteNodeOnServer(realId).then((ok) => {
+          if (ok) recordNodeHistory(nodeDeleteCommand(walkthroughId, [realId]));
+        });
       }),
-    [deleteNodeOnServer, dispatch, walkthroughId],
+    [deleteNodeOnServer, dispatch, recordNodeHistory, walkthroughId],
   );
 
   const deletePinsNow = useCallback(
-    (pinIds: string[]) => {
+    (pinIds: string[], historyGroupId: string | null = null) => {
+      const saved: string[] = [];
       for (const pinId of pinIds) {
         dispatch({ type: "NODE_DELETED", nodeId: pinId });
         if (isUnsavedNodeId(pinId)) {
           unsavedDeletesRef.current.add(pinId);
         } else {
-          deleteNodeOnServer(pinId);
+          saved.push(pinId);
         }
       }
+      if (saved.length === 0) return;
+      void Promise.all(saved.map((pinId) => deleteNodeOnServer(pinId))).then(
+        (results) => {
+          const deleted = saved.filter((_, index) => results[index]);
+          recordNodeHistory(
+            nodeDeleteCommand(walkthroughId, deleted),
+            historyGroupId,
+          );
+        },
+      );
     },
-    [deleteNodeOnServer, dispatch],
+    [deleteNodeOnServer, dispatch, recordNodeHistory, walkthroughId],
   );
 
   const deleteAnnotationsNow = useCallback(
-    (annotationIds: string[]) => {
+    (annotationIds: string[], historyGroupId: string | null = null) => {
       if (annotationIds.length === 0) return;
-      dispatchWalkthroughEvent("walkthrough.annotations.deleted", {
-        walkthroughId,
-        annotationIds,
-      });
       for (const annotationId of annotationIds) {
         dispatch({ type: "ANNOTATION_DELETED", annotationId });
-        void deleteAnnotationAction({ annotationId });
       }
+      // The stroke layer saves the delete so it can be undone.
+      dispatchWalkthroughEvent("walkthrough.annotations.delete.requested", {
+        walkthroughId,
+        annotationIds,
+        historyGroupId,
+      });
     },
     [dispatch, walkthroughId],
   );
@@ -187,8 +207,10 @@ export function usePinLayerSmartDelete({
         else pinsWithoutContent.push(pinId);
       }
 
-      deletePinsNow(pinsWithoutContent);
-      deleteAnnotationsNow(annotationIds);
+      // One Delete press is one undo step, nodes and drawings together.
+      const historyGroupId = randomUuid();
+      deletePinsNow(pinsWithoutContent, historyGroupId);
+      deleteAnnotationsNow(annotationIds, historyGroupId);
 
       if (pinsWithContent.length > 0) {
         setConfirmDeleteQueue(pinsWithContent);

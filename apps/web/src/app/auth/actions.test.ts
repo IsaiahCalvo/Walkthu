@@ -3,12 +3,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const signInWithPasswordMock = vi.fn();
 const signUpMock = vi.fn();
 const signOutMock = vi.fn();
+const resetPasswordForEmailMock = vi.fn();
+const updateUserMock = vi.fn();
+const signInWithOAuthMock = vi.fn();
 const createClientMock = vi.fn(async () => ({
   auth: {
     signInWithPassword: signInWithPasswordMock,
     signUp: signUpMock,
     signOut: signOutMock,
+    resetPasswordForEmail: resetPasswordForEmailMock,
+    updateUser: updateUserMock,
+    signInWithOAuth: signInWithOAuthMock,
   },
+}));
+
+vi.mock("next/headers", () => ({
+  headers: async () =>
+    new Headers({
+      "x-forwarded-host": "walkthu-nightly.vercel.app",
+      "x-forwarded-proto": "https",
+    }),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -23,7 +37,13 @@ vi.mock("@/utils/supabase/server", () => ({
   createClient: () => createClientMock(),
 }));
 
-import { signInAction, signUpAction } from "./actions";
+import {
+  requestPasswordResetAction,
+  signInAction,
+  signInWithOAuthAction,
+  signUpAction,
+  updatePasswordAction,
+} from "./actions";
 
 describe("auth actions", () => {
   beforeEach(() => {
@@ -31,6 +51,94 @@ describe("auth actions", () => {
     signInWithPasswordMock.mockResolvedValue({ error: null });
     signUpMock.mockResolvedValue({ data: { session: null }, error: null });
     signOutMock.mockResolvedValue({ error: null });
+    resetPasswordForEmailMock.mockResolvedValue({ error: null });
+    updateUserMock.mockResolvedValue({ error: null });
+    signInWithOAuthMock.mockResolvedValue({
+      data: { url: "https://idp.example/authorize" },
+      error: null,
+    });
+    vi.unstubAllEnvs();
+  });
+
+  it("sends the reset link back through the callback to the new-password page", async () => {
+    const error = await captureRedirect(
+      requestPasswordResetAction(credentials("person@example.com", "")),
+    );
+
+    expect(resetPasswordForEmailMock).toHaveBeenCalledWith("person@example.com", {
+      redirectTo:
+        "https://walkthu-nightly.vercel.app/auth/callback?next=%2Fauth%2Fupdate-password",
+    });
+    expect(error.url).toContain("reset%20link");
+  });
+
+  it("answers the same whether or not a reset email exists", async () => {
+    const sent = await captureRedirect(
+      requestPasswordResetAction(credentials("person@example.com", "")),
+    );
+    resetPasswordForEmailMock.mockRejectedValueOnce(new Error("User not found"));
+    const missing = await captureRedirect(
+      requestPasswordResetAction(credentials("nobody@example.com", "")),
+    );
+
+    expect(missing.url).toBe(sent.url);
+    expect(missing.url).not.toContain("nobody");
+  });
+
+  it("rejects a short or mismatched new password before Supabase", async () => {
+    const short = new FormData();
+    short.set("password", "abc");
+    short.set("confirmPassword", "abc");
+    expect((await captureRedirect(updatePasswordAction(short))).url).toContain(
+      "at%20least%208",
+    );
+
+    const mismatch = new FormData();
+    mismatch.set("password", "long-enough-1");
+    mismatch.set("confirmPassword", "long-enough-2");
+    expect((await captureRedirect(updatePasswordAction(mismatch))).url).toContain(
+      "do%20not%20match",
+    );
+    expect(updateUserMock).not.toHaveBeenCalled();
+  });
+
+  it("saves a valid new password and goes home", async () => {
+    const form = new FormData();
+    form.set("password", "long-enough-1");
+    form.set("confirmPassword", "long-enough-1");
+
+    const error = await captureRedirect(updatePasswordAction(form));
+
+    expect(updateUserMock).toHaveBeenCalledWith({ password: "long-enough-1" });
+    expect(error.url).toBe("/");
+  });
+
+  it("refuses a sign-in provider that is not switched on", async () => {
+    vi.stubEnv("AUTH_OAUTH_PROVIDERS", "custom:kalvoe");
+    const form = new FormData();
+    form.set("provider", "google");
+
+    const error = await captureRedirect(signInWithOAuthAction(form));
+
+    expect(error.url).toContain("not%20available");
+    expect(signInWithOAuthMock).not.toHaveBeenCalled();
+  });
+
+  it("sends a switched-on provider to its sign-in page with a callback", async () => {
+    vi.stubEnv("AUTH_OAUTH_PROVIDERS", "custom:kalvoe");
+    const form = new FormData();
+    form.set("provider", "custom:kalvoe");
+
+    const error = await captureRedirect(signInWithOAuthAction(form));
+
+    expect(signInWithOAuthMock).toHaveBeenCalledWith({
+      provider: "custom:kalvoe",
+      options: {
+        redirectTo: "https://walkthu-nightly.vercel.app/auth/callback",
+        queryParams: { prompt: "select_account" },
+      },
+    });
+    expect(error.url).toBe("https://idp.example/authorize");
   });
 
   it("rejects a modified sign-in form with an invalid email before Supabase", async () => {

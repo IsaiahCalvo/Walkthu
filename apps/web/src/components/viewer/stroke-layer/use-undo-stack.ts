@@ -94,13 +94,26 @@ export function useUndoStack<TPayload>({
   }, [scopeEpoch, scopeKey]);
 
   const commit = useCallback(
-    (command: AnnotationHistoryCommand<TPayload>) => {
+    (
+      command: AnnotationHistoryCommand<TPayload>,
+      options?: {
+        /** Steps that do not use the annotation mutation gate (node edits). */
+        ignoreMutationGate?: boolean;
+        /**
+         * Folds this command into the newest step when it returns one, so one
+         * gesture that saves in several requests stays one undo step.
+         */
+        merge?: (
+          top: AnnotationHistoryCommand<TPayload>,
+        ) => AnnotationHistoryCommand<TPayload> | null;
+      },
+    ) => {
       if (
         scopeKey === null ||
         !mountedRef.current ||
         renderedScopeKeyRef.current !== scopeKey ||
         renderedScopeEpochRef.current !== scopeEpoch ||
-        gate.isBusy() ||
+        (!options?.ignoreMutationGate && gate.isBusy()) ||
         busyRef.current ||
         command.walkthroughId !== scopeKey
       ) {
@@ -109,7 +122,23 @@ export function useUndoStack<TPayload>({
       if (snapshot.scopeEpoch !== scopeEpoch) {
         historyRef.current = emptyAnnotationHistory();
       }
-      replaceHistory(pushConfirmedHistory(historyRef.current, command), scopeEpoch);
+      const current = historyRef.current;
+      const top = current.past[current.past.length - 1];
+      const merged =
+        top && current.future.length === 0 && options?.merge
+          ? options.merge(top.command)
+          : null;
+      if (merged && merged.walkthroughId === scopeKey) {
+        replaceHistory(
+          pushConfirmedHistory(
+            { past: current.past.slice(0, -1), future: [] },
+            merged,
+          ),
+          scopeEpoch,
+        );
+        return;
+      }
+      replaceHistory(pushConfirmedHistory(current, command), scopeEpoch);
     },
     [gate, replaceHistory, scopeEpoch, scopeKey, snapshot.scopeEpoch],
   );

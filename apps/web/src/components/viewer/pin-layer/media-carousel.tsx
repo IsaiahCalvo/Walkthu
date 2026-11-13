@@ -2,6 +2,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { CAROUSEL_THUMB_FULL_CLASS } from "./carousel-styles";
 import { deleteMediaAction } from "@/app/actions/media-actions";
+import { useRecordMediaDelete } from "./use-media-history";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { useIsReadonly } from "../viewer-mode";
 import {
@@ -50,6 +51,7 @@ export function MediaCarousel({
     getInitialMediaCarouselIndex(visibleItems.length),
   );
   const [, startDelete] = useTransition();
+  const recordMediaDelete = useRecordMediaDelete();
 
   const totalCount = getMediaCarouselTotalCount(
     visibleItems.length,
@@ -115,6 +117,7 @@ export function MediaCarousel({
     if (!item) return;
     // Optimistic — drop from the UI immediately so the click feels instant.
     const targetId = item.id;
+    const deletedRecord = item;
     onDeleted?.(targetId);
     const nextIndex = getMediaCarouselIndexAfterDelete({
       safeIndex,
@@ -125,6 +128,7 @@ export function MediaCarousel({
     }
     startDelete(async () => {
       const result = await deleteMediaAction({ mediaAssetId: targetId });
+      if (result.ok) recordMediaDelete(deletedRecord);
       if (!result.ok) {
         console.warn("[media-carousel] delete failed", {
           id: targetId,

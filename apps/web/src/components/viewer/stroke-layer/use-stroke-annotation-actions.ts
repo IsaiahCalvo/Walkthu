@@ -64,6 +64,7 @@ export function useStrokeAnnotationActions({
   onSavedMutationConfirmed?: (
     changes: SavedStrokeMutation[],
     rows: AnnotationMutationRow[],
+    meta?: { historyGroupId?: string | null },
   ) => void;
 }) {
   const activeViewer = useViewerActiveState();
@@ -184,7 +185,11 @@ export function useStrokeAnnotationActions({
   );
 
   const commitSavedStrokeMutation = useCallback(
-    async (changes: SavedStrokeMutation[], mutationId: string) => {
+    async (
+      changes: SavedStrokeMutation[],
+      mutationId: string,
+      historyGroupId: string | null = null,
+    ) => {
       if (!requireActiveViewer()) return;
       if (gate.isBusy()) {
         retryRef.current = null;
@@ -281,7 +286,9 @@ export function useStrokeAnnotationActions({
           }
           retryRef.current = null;
           setMutationError(null);
-          onSavedMutationConfirmed?.(preparedChanges, result.annotations);
+          onSavedMutationConfirmed?.(preparedChanges, result.annotations, {
+            historyGroupId,
+          });
           return;
         }
 
@@ -333,6 +340,18 @@ export function useStrokeAnnotationActions({
     [commitSavedStrokeMutation],
   );
 
+  const handleDeleteAnnotations = useCallback(
+    async (annotations: AnnotationRecord[], historyGroupId: string | null) => {
+      if (annotations.length === 0) return;
+      await commitSavedStrokeMutation(
+        annotations.map((annotation) => ({ annotation, stroke: null })),
+        cryptoRandomUuid(),
+        historyGroupId,
+      );
+    },
+    [commitSavedStrokeMutation],
+  );
+
   const handleStrokeUpdated = useCallback(
     async (annotation: AnnotationRecord, stroke: AnnotationStroke) => {
       await commitSavedStrokeMutation(
@@ -371,6 +390,7 @@ export function useStrokeAnnotationActions({
   return {
     handleStrokeFinalized,
     handleEraseAnnotation,
+    handleDeleteAnnotations,
     handleStrokeUpdated,
     handlePartialErase,
     reportPartialEraseRejected,

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { installMobileCrashReporter } from "@/lib/crashReporter";
 import {
   hasSessionPrincipalChanged,
   sessionPrincipalId,
@@ -19,6 +20,8 @@ export default function App() {
   const [activeWalkthrough, setActiveWalkthrough] =
     useState<LocalWalkthrough | null>(null);
   const sessionPrincipalRef = useRef<string | null>(null);
+
+  useEffect(() => installMobileCrashReporter(supabase, Platform.OS), []);
 
   useEffect(() => {
     const applySession = (nextSession: Session | null) => {

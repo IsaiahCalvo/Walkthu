@@ -4,10 +4,17 @@ import {
   useCallback,
   createContext,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { commitImportedPdfAnnotationEditsAction } from "@/app/actions/imported-pdf-annotation-actions";
+import type { AnnotationHistoryCommand } from "./stroke-layer/annotation-history";
+import { useViewerActiveState } from "./viewer-active-state";
+import { useViewerHistory } from "./viewer-history";
+import { useIsReadonly } from "./viewer-mode";
 import {
   isImportedPdfAnnotationEditUuid,
   parsePersistedImportedPdfAnnotationEdit,
@@ -23,7 +30,7 @@ type FloorIdentity = {
   }>;
 };
 
-type ImportedPdfAnnotationEditScopeIdentity = {
+export type ImportedPdfAnnotationEditScopeIdentity = {
   walkthroughId: string;
   floorId: string;
   assetId: string;
@@ -55,7 +62,37 @@ type ImportedPdfAnnotationEditContextValue = {
     scope: ImportedPdfAnnotationEditScopeIdentity,
     sourceId: string,
   ) => void;
+  registerEditApplier: (
+    scope: ImportedPdfAnnotationEditScopeIdentity,
+    apply: EditApplier,
+  ) => () => void;
 };
+
+type EditApplier = (edits: readonly PersistedImportedPdfAnnotationEdit[]) => void;
+
+/** One side of an undo step for an imported PDF markup edit. */
+export type ImportedPdfHistorySide = {
+  scope: ImportedPdfAnnotationEditScopeIdentity;
+  sourceId: string;
+  box: PersistedImportedPdfAnnotationEdit["box"];
+  rotationDeg: number;
+  hidden: boolean;
+  expectedRevision: number;
+};
+
+export type ImportedPdfHistoryCommand =
+  AnnotationHistoryCommand<ImportedPdfHistorySide>;
+
+function isImportedPdfHistoryCommand(
+  command: AnnotationHistoryCommand<unknown>,
+): command is ImportedPdfHistoryCommand {
+  const ok = (value: unknown) =>
+    !!value &&
+    typeof value === "object" &&
+    typeof (value as { sourceId?: unknown }).sourceId === "string" &&
+    !!(value as { scope?: unknown }).scope;
+  return ok(command.undo) && ok(command.redo);
+}
 
 export type ImportedPdfAnnotationEditPageScope =
   ImportedPdfAnnotationEditScopeIdentity & {
@@ -64,6 +101,7 @@ export type ImportedPdfAnnotationEditPageScope =
     edits: readonly PersistedImportedPdfAnnotationEdit[],
   ) => void;
   recordAuthoritativeEditAbsence?: (sourceId: string) => void;
+  registerEditApplier?: (apply: EditApplier) => () => void;
   };
 
 const ImportedPdfAnnotationEditContext =
@@ -128,6 +166,79 @@ export function ImportedPdfAnnotationEditProvider({
     },
     [updateAuthoritativeEdits],
   );
+  // Pages on screen apply undo/redo results to their local markup state;
+  // pages off screen pick them up from the authoritative store on load.
+  const appliersRef = useRef(new Map<string, Set<EditApplier>>());
+  const registerEditApplier = useCallback(
+    (scope: ImportedPdfAnnotationEditScopeIdentity, apply: EditApplier) => {
+      const key = importedPdfAnnotationEditScopeKey(scope);
+      const set = appliersRef.current.get(key) ?? new Set<EditApplier>();
+      set.add(apply);
+      appliersRef.current.set(key, set);
+      return () => {
+        set.delete(apply);
+        if (set.size === 0) appliersRef.current.delete(key);
+      };
+    },
+    [],
+  );
+
+  const activeViewer = useViewerActiveState();
+  const isReadonly = useIsReadonly();
+  const ownsActiveViewer =
+    !isReadonly &&
+    activeViewer.isActive &&
+    activeViewer.walkthroughId === walkthroughId;
+  const { register } = useViewerHistory();
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    return register("importedPdf", async (direction, command) => {
+      if (
+        !isImportedPdfHistoryCommand(command) ||
+        command.walkthroughId !== walkthroughId
+      ) {
+        return { ok: false };
+      }
+      const side = command[direction];
+      const opposite = direction === "undo" ? "redo" : "undo";
+      try {
+        const result = await commitImportedPdfAnnotationEditsAction({
+          ...side.scope,
+          mutationId: globalThis.crypto.randomUUID(),
+          edits: [
+            {
+              sourceId: side.sourceId,
+              box: side.box,
+              rotationDeg: side.rotationDeg,
+              hidden: side.hidden,
+              expectedRevision: side.expectedRevision,
+            },
+          ],
+        });
+        if (!result.ok) return { ok: false };
+        const parsed = result.edits.map(parsePersistedImportedPdfAnnotationEdit);
+        const edit = parsed[0];
+        if (parsed.length !== 1 || !edit || edit.sourceId !== side.sourceId) {
+          return { ok: false };
+        }
+        recordAuthoritativeEdits(side.scope, [edit]);
+        const appliers = appliersRef.current.get(
+          importedPdfAnnotationEditScopeKey(side.scope),
+        );
+        for (const apply of appliers ?? []) apply([edit]);
+        return {
+          ok: true,
+          command: {
+            ...command,
+            [opposite]: { ...command[opposite], expectedRevision: edit.revision },
+          },
+        };
+      } catch {
+        return { ok: false };
+      }
+    });
+  }, [ownsActiveViewer, recordAuthoritativeEdits, register, walkthroughId]);
+
   const value = useMemo(
     () => ({
       walkthroughId,
@@ -136,6 +247,7 @@ export function ImportedPdfAnnotationEditProvider({
       authoritativeEditsByScope,
       recordAuthoritativeEdits,
       recordAuthoritativeEditAbsence,
+      registerEditApplier,
     }),
     [
       authoritativeEditsByScope,
@@ -143,6 +255,7 @@ export function ImportedPdfAnnotationEditProvider({
       floors,
       recordAuthoritativeEditAbsence,
       recordAuthoritativeEdits,
+      registerEditApplier,
       walkthroughId,
     ],
   );
@@ -260,6 +373,8 @@ export function useImportedPdfAnnotationEditPageScope(
         context.recordAuthoritativeEdits(scopeIdentity, edits),
       recordAuthoritativeEditAbsence: (sourceId) =>
         context.recordAuthoritativeEditAbsence(scopeIdentity, sourceId),
+      registerEditApplier: (apply) =>
+        context.registerEditApplier(scopeIdentity, apply),
     };
   }, [context, pageKey]);
 }

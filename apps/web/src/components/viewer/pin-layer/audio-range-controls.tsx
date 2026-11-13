@@ -33,6 +33,11 @@ import type {
   AudioRangeRecord,
   AudioRecordingRecord,
 } from "@/lib/walkthroughs";
+import { useViewerActiveState } from "../viewer-active-state";
+import {
+  showAudioRangeLocally,
+  useRecordAudioRangeHistory,
+} from "./use-audio-range-history";
 
 function formatMmSs(ms: number): string {
   if (!Number.isFinite(ms) || ms < 0) return "0:00";
@@ -66,6 +71,8 @@ export function AudioRangeControls({
   const [openRangeStartMs, setOpenRangeStartMs] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+  const walkthroughId = useViewerActiveState().walkthroughId;
+  const recordRangeHistory = useRecordAudioRangeHistory();
 
   const recordingForRanges =
     latestCompletedRecording ?? activeRecording ?? null;
@@ -104,7 +111,17 @@ export function AudioRangeControls({
         endMs,
       });
       if (result.ok) {
-          console.log("[audio-range:saved]", {
+        const range: AudioRangeRecord = {
+          id: result.rangeId,
+          recording_id: recordingId,
+          node_id: nodeId,
+          start_ms: startMs,
+          end_ms: endMs,
+          duration_ms: Math.max(0, endMs - startMs),
+        };
+        if (walkthroughId) showAudioRangeLocally(walkthroughId, range, false);
+        recordRangeHistory("create", range);
+        console.log("[audio-range:saved]", {
           nodeId,
           recordingId,
           rangeId: result.rangeId,
@@ -113,7 +130,7 @@ export function AudioRangeControls({
         });
       } else {
         setError(result.reason);
-          console.warn("[audio-range:save-failed]", {
+        console.warn("[audio-range:save-failed]", {
           nodeId,
           recordingId,
           reason: result.reason,
@@ -122,14 +139,19 @@ export function AudioRangeControls({
     });
   }
 
-  function handleDeleteRange(rangeId: string) {
+  function handleDeleteRange(range: AudioRangeRecord) {
+    const rangeId = range.id;
+    setError(null);
+    if (walkthroughId) showAudioRangeLocally(walkthroughId, range, true);
     startTransition(async () => {
       const result = await deleteAudioRangeAction({ rangeId });
       if (result.ok) {
-          console.log("[audio-range:deleted]", { nodeId, rangeId });
+        recordRangeHistory("delete", range);
+        console.log("[audio-range:deleted]", { nodeId, rangeId });
       } else {
+        if (walkthroughId) showAudioRangeLocally(walkthroughId, range, false);
         setError(result.reason);
-          console.warn("[audio-range:save-failed]", {
+        console.warn("[audio-range:save-failed]", {
           nodeId,
           rangeId,
           reason: result.reason,
@@ -209,7 +231,7 @@ export function AudioRangeControls({
               <button
                 type="button"
                 aria-label="Delete range"
-                onClick={() => handleDeleteRange(r.id)}
+                onClick={() => handleDeleteRange(r)}
                 data-testid="audio-range-chip-delete"
                 className="inline-flex h-3.5 w-3.5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
               >
