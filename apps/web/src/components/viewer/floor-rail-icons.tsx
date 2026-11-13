@@ -11,7 +11,9 @@ export type RailIconName =
   | "plus"
   | "edit"
   | "trash"
-  | "grip";
+  | "grip"
+  | "markups"
+  | "download";
 
 export function RailIcon({
   name,
@@ -129,6 +131,19 @@ export function RailIcon({
         <svg {...common}>
           <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
           <path d="M10 11v6M14 11v6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "markups":
+      return (
+        <svg {...common}>
+          <path d="m3.5 6 1.5 1.5 3-3M3.5 12.5 5 14l3-3M3.5 19l1.5 1.5 3-3" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M11.5 6h9M11.5 12.5h9M11.5 19h9" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "download":
+      return (
+        <svg {...common}>
+          <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "grip":
