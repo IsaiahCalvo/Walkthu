@@ -1,7 +1,7 @@
 // Each adapter converts one normalized annotation into exactly one native PDF
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
-import { cloudCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
+import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
 import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import { PDFName } from "pdf-lib";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
@@ -153,6 +153,16 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
     annotation.arrowheads && pdfPaths[0]
       ? pathArrowheads(pdfPaths[0], annotation.arrowheads.start, annotation.arrowheads.end, strokeWidth)
       : [];
+  const cloudFill =
+    annotation.cloud?.fill && pdfPaths[0]
+      ? cloudFillCommands(
+          annotation.cloud.kind,
+          pdfPaths[0],
+          annotation.cloud.intensity,
+          strokeWidth,
+          1,
+        )
+      : null;
   const linePaths = cloud ? [...sampleCloudCommands(cloud), ...pdfPaths.slice(1)] : pdfPaths;
   const headPaths = heads.map((part) =>
     part.type === "circle" ? circlePolyline(part) : part.closed ? [...part.points, part.points[0]!] : part.points,
@@ -179,20 +189,25 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   const opacity = clampOpacity(annotation.opacity);
   const at = (x: number, y: number) =>
     `${pdfNumberToken(x - rect.x1)} ${pdfNumberToken(y - rect.y1)}`;
-  const cloudCommandsText = cloud
-    ? cloud
-        .map((command) =>
-          command[0] === "M"
-            ? `${at(command[1], command[2])} m`
-            : command[0] === "L"
-              ? `${at(command[1], command[2])} l`
-              : command[0] === "C"
-                ? `${at(command[1], command[2])} ${at(command[3], command[4])} ${at(command[5], command[6])} c`
-                : "h",
-        )
-        .concat("S")
-        .join("\n")
-    : null;
+  const commandsText = (commands: NonNullable<typeof cloud>, paint: string) =>
+    commands
+      .map((command) =>
+        command[0] === "M"
+          ? `${at(command[1], command[2])} m`
+          : command[0] === "L"
+            ? `${at(command[1], command[2])} l`
+            : command[0] === "C"
+              ? `${at(command[1], command[2])} ${at(command[3], command[4])} ${at(command[5], command[6])} c`
+              : "h",
+      )
+      .concat(paint)
+      .join("\n");
+  const cloudCommandsText = cloud ? commandsText(cloud, "S") : null;
+  const fillColor = annotation.cloud?.fill ? cssColorToRgbTriplet(annotation.cloud.fill.color) : null;
+  const cloudFillText =
+    cloudFill && fillColor
+      ? `${fillColor.map(pdfNumberToken).join(" ")} rg\n${commandsText(cloudFill, "f")}\n${color.map(pdfNumberToken).join(" ")} rg`
+      : null;
   const headCommands = heads
     .map((part) => {
       const points = part.type === "circle" ? circlePolyline(part) : part.points;
@@ -217,6 +232,9 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
     pdfDoc,
     rect,
     opacity,
+    ...(cloudFillText && annotation.cloud?.fill
+      ? { fillOpacity: clampOpacity(annotation.cloud.fill.opacity) }
+      : {}),
     commands: [
       `${pdfNumberToken(strokeWidth)} w`,
       "1 J",
@@ -224,6 +242,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
       lineDashCommand(annotation.lineStyle, strokeWidth),
       `${color.map(pdfNumberToken).join(" ")} RG`,
       `${color.map(pdfNumberToken).join(" ")} rg`,
+      cloudFillText,
       pathCommands,
       cloudCommandsText,
       // Endings are drawn solid even on a dashed line.
@@ -280,7 +299,10 @@ export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
     pdfDoc,
     rect,
     opacity,
-    commands: strokeAndFillCommands({
+    ...(annotation.fillOpacity === undefined
+      ? {}
+      : { fillOpacity: clampOpacity(annotation.fillOpacity) }),
+    commands: (annotation.lineStyle ? `${lineDashCommand(annotation.lineStyle, strokeWidth)}\n` : "") + strokeAndFillCommands({
       strokeWidth,
       stroke,
       fill,

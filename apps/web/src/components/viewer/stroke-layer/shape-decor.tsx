@@ -3,6 +3,7 @@ import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import {
   DEFAULT_CLOUD_INTENSITY,
   cloudCommands,
+  cloudFillCommands,
   cloudPathData,
   isCloudStroke,
 } from "@/lib/markup-geometry/cloud";
@@ -53,6 +54,41 @@ function buildCloudSvgPath(
     unitScale,
   );
   return commands ? cloudPathData(commands) : null;
+}
+
+/** The inside of a filled cloud, as SVG path data, or null. */
+export function cloudFillSvgPath(
+  stroke: DecorStroke,
+  pageWidth: number,
+  pageHeight: number,
+  unitScale: number,
+): string | null {
+  if (!isCloudStroke(stroke) || stroke.geometry?.type !== "centerline") return null;
+  const fill = stroke.shape.fillColor;
+  if (!fill || fill === "none") return null;
+  const key = `fill:${pageWidth}:${pageHeight}:${unitScale}`;
+  const cached = cloudFillCache.get(stroke);
+  if (cached?.key === key) return cached.d;
+  const ring = stroke.geometry.segments[0] ?? [];
+  const commands = cloudFillCommands(
+    stroke.shape.kind,
+    ring.map((point) => ({ x: point.xPct * pageWidth, y: point.yPct * pageHeight })),
+    stroke.shape.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY,
+    stroke.widthPx,
+    unitScale,
+  );
+  const d = commands ? cloudPathData(commands) : null;
+  cloudFillCache.set(stroke, { key, d });
+  return d;
+}
+const cloudFillCache = new WeakMap<object, { key: string; d: string | null }>();
+
+/** Fill paint for a closed shape, or none. */
+export function shapeFill(stroke: Pick<AnnotationStroke, "shape">) {
+  const fill = stroke.shape?.fillColor;
+  return fill && fill !== "none"
+    ? { fill, fillOpacity: stroke.shape?.fillOpacity ?? 1 }
+    : null;
 }
 
 /** True when the line or polyline has an ending to draw. */

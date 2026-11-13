@@ -12,6 +12,9 @@ export type StrokeToolStyle = {
   /** Line and polyline endings. */
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;
+  /** Inside colour of rectangles, ellipses and polygons; absent = no fill. */
+  fillColor?: string;
+  fillOpacity?: number;
 };
 export type EraserMode = "partial" | "entire";
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
@@ -116,6 +119,12 @@ function sanitizeToolStyle(
       : {}),
     ...(isHead(raw?.endArrowhead) && raw.endArrowhead !== "none"
       ? { endArrowhead: raw.endArrowhead }
+      : {}),
+    ...(typeof raw?.fillColor === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw.fillColor)
+      ? { fillColor: raw.fillColor }
+      : {}),
+    ...(Number.isFinite(raw?.fillOpacity) && Number(raw?.fillOpacity) >= 0.05 && Number(raw?.fillOpacity) <= 1
+      ? { fillOpacity: Number(raw?.fillOpacity) }
       : {}),
   };
 }

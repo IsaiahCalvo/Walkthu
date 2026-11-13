@@ -417,6 +417,56 @@ describe("annotation mutation contract", () => {
     ).toMatchObject({ ok: false });
   });
 
+  it("accepts a fill on closed shapes only and drops a 'none' fill", () => {
+    const ring = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.3 },
+      { xPct: 0.1, yPct: 0.3 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const closed = (shape: Record<string, unknown>) =>
+      normalizeAnnotationMutation(
+        mutation([
+          update(1, {
+            ...stroke,
+            points: ring,
+            geometry: { type: "centerline", segments: [ring] },
+            shape,
+          }),
+        ]),
+      );
+    const filled = closed({ kind: "rect", fillColor: "#ff0000", fillOpacity: 0.3 });
+    expect(filled.ok).toBe(true);
+    if (filled.ok) {
+      const operation = filled.value.operations[0];
+      expect(operation?.type === "update" && operation.stroke.shape).toEqual({
+        kind: "rect",
+        fillColor: "#ff0000",
+        fillOpacity: 0.3,
+      });
+    }
+    const cleared = closed({ kind: "polygon", fillColor: "none", fillOpacity: 0.3 });
+    expect(cleared.ok).toBe(true);
+    if (cleared.ok) {
+      const operation = cleared.value.operations[0];
+      expect(operation?.type === "update" && operation.stroke.shape).toEqual({ kind: "polygon" });
+    }
+    expect(closed({ kind: "rect", fillColor: "red" })).toMatchObject({ ok: false });
+    expect(closed({ kind: "rect", fillColor: "#ff0000", fillOpacity: 2 })).toMatchObject({ ok: false });
+    expect(
+      normalizeAnnotationMutation(
+        mutation([
+          update(1, {
+            ...stroke,
+            geometry: { type: "centerline", segments: [stroke.points] },
+            shape: { kind: "line", fillColor: "#ff0000" },
+          }),
+        ]),
+      ),
+    ).toMatchObject({ ok: false });
+  });
+
   it("normalizes legacy points to one canonical segment", () => {
     const result = normalizeAnnotationMutation({
       walkthroughId: WALKTHROUGH_ID,

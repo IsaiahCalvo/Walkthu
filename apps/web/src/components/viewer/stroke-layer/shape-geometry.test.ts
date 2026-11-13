@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
-import { restyledStroke, shapeDraftStroke, shapeDragDistancePx } from "./shape-geometry";
+import { fillFields, restyledStroke, shapeDraftStroke, shapeDragDistancePx } from "./shape-geometry";
 
 const common = {
   start: { xPct: 0.8, yPct: 0.75 },
@@ -280,5 +280,33 @@ describe("restyledStroke", () => {
     expect(restyledStroke(line, { endArrowhead: "none" }).shape).toEqual({ kind: "line" });
     const rect = { ...base, shape: { kind: "rect" as const } };
     expect(restyledStroke(rect, { endArrowhead: "diamond" }).shape).toEqual({ kind: "rect" });
+  });
+
+  it("adds, changes and clears a fill on closed shapes but not on lines", () => {
+    const rect = { ...base, shape: { kind: "rect" as const } };
+    const filled = restyledStroke(rect, { fillColor: "#00ff00" });
+    expect(filled.shape).toEqual({ kind: "rect", fillColor: "#00ff00", fillOpacity: 0.3 });
+    expect(restyledStroke(filled, { fillOpacity: 1 }).shape).toEqual({
+      kind: "rect",
+      fillColor: "#00ff00",
+      fillOpacity: 1,
+    });
+    expect(restyledStroke(filled, { fillColor: "none" }).shape).toEqual({ kind: "rect" });
+    const line = { ...base, shape: { kind: "line" as const } };
+    expect(restyledStroke(line, { fillColor: "#00ff00" }).shape).toEqual({ kind: "line" });
+  });
+});
+
+describe("fillFields", () => {
+  it("fills only rectangles, ellipses and polygons", () => {
+    expect(fillFields("ellipse", "#123456", undefined)).toEqual({ fillColor: "#123456", fillOpacity: 0.3 });
+    expect(fillFields("polygon", "#123456", 0.6)).toEqual({ fillColor: "#123456", fillOpacity: 0.6 });
+    expect(fillFields("line", "#123456", 0.6)).toEqual({});
+    expect(fillFields("rect", "none", 0.6)).toEqual({});
+  });
+
+  it("puts the fill on a drawn rectangle", () => {
+    const stroke = shapeDraftStroke({ ...common, tool: "shape-rect", fillColor: "#ff0000", fillOpacity: 0.6 } as Parameters<typeof shapeDraftStroke>[0]);
+    expect(stroke?.shape).toMatchObject({ kind: "rect", fillColor: "#ff0000", fillOpacity: 0.6 });
   });
 });

@@ -93,7 +93,13 @@ import {
 } from "./use-stroke-annotation-actions";
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
 import { useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
-import { ArrowheadMarks, cloudSvgPath, hasArrowheads } from "./shape-decor";
+import {
+  ArrowheadMarks,
+  cloudFillSvgPath,
+  cloudSvgPath,
+  hasArrowheads,
+  shapeFill,
+} from "./shape-decor";
 import {
   isShapeTool,
   restyledStroke,
@@ -513,6 +519,8 @@ export function StrokeLayer({
                     lineStyle: annotation.stroke.lineStyle ?? "solid",
                     startArrowhead: annotation.stroke.shape.startArrowheadStyle ?? "none",
                     endArrowhead: annotation.stroke.shape.arrowheadStyle ?? "none",
+                    fillColor: annotation.stroke.shape.fillColor ?? "none",
+                    fillOpacity: annotation.stroke.shape.fillOpacity,
                     measure: Boolean(annotation.stroke.measure),
                   }
                 : {}),
@@ -616,7 +624,13 @@ type PageStrokeOverlayProps = {
   eraserRadiusPx: number;
   penStyle: Pick<
     StrokeToolStyle,
-    "color" | "widthPx" | "lineStyle" | "startArrowhead" | "endArrowhead"
+    | "color"
+    | "widthPx"
+    | "lineStyle"
+    | "startArrowhead"
+    | "endArrowhead"
+    | "fillColor"
+    | "fillOpacity"
   >;
   highlighterStyle: { color: string; widthPx: number };
   textStyle: { color: string; widthPx: number; opacity: number };
@@ -1100,6 +1114,8 @@ function PageStrokeOverlay({
         lineStyle: penStyle.lineStyle ?? "solid",
         startArrowhead: penStyle.startArrowhead,
         endArrowhead: penStyle.endArrowhead,
+        fillColor: penStyle.fillColor,
+        fillOpacity: penStyle.fillOpacity,
       });
       if (!stroke) return;
       onTextCreate({
@@ -1121,6 +1137,8 @@ function PageStrokeOverlay({
       pageScale,
       penStyle.color,
       penStyle.endArrowhead,
+      penStyle.fillColor,
+      penStyle.fillOpacity,
       penStyle.lineStyle,
       penStyle.startArrowhead,
       penStyle.widthPx,
@@ -1622,6 +1640,8 @@ function PageStrokeOverlay({
             lineStyle: penStyle.lineStyle ?? "solid",
             startArrowhead: penStyle.startArrowhead,
             endArrowhead: penStyle.endArrowhead,
+            fillColor: penStyle.fillColor,
+            fillOpacity: penStyle.fillOpacity,
           });
           return shapeStroke
             ? { ...stroke, points: shapeStroke.points, shapeStroke }
@@ -1654,6 +1674,8 @@ function PageStrokeOverlay({
       penStyle.lineStyle,
       penStyle.startArrowhead,
       penStyle.endArrowhead,
+      penStyle.fillColor,
+      penStyle.fillOpacity,
     ],
   );
 
@@ -1695,6 +1717,8 @@ function PageStrokeOverlay({
           lineStyle: penStyle.lineStyle ?? "solid",
           startArrowhead: penStyle.startArrowhead,
           endArrowhead: penStyle.endArrowhead,
+          fillColor: penStyle.fillColor,
+          fillOpacity: penStyle.fillOpacity,
         })
       : null;
   // Cloud scallops are sized in PDF points, like Survey's.
@@ -2134,6 +2158,7 @@ function PageStrokeOverlay({
               const cloud = outline
                 ? null
                 : cloudSvgPath(stroke, pageRect.w, pageRect.h, cloudUnitScale);
+              const fillPaint = outline ? null : shapeFill(stroke);
               const path = outline
                 ? outlineGeometryToSvgPath(outline, pageRect.w, pageRect.h)
                 : cloud
@@ -2174,8 +2199,8 @@ function PageStrokeOverlay({
                   }
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  fill={outline ? stroke.color : "none"}
-                  fillOpacity={outline ? stroke.opacity : undefined}
+                  fill={outline ? stroke.color : !cloud && fillPaint ? fillPaint.fill : "none"}
+                  fillOpacity={outline ? stroke.opacity : !cloud && fillPaint ? fillPaint.fillOpacity : undefined}
                   fillRule={outline ? "evenodd" : undefined}
                   // Non-scaling stroke keeps the visual width steady regardless of
                   // the outer zoom transform — matches how the user expects ink to
@@ -2186,6 +2211,19 @@ function PageStrokeOverlay({
                   }}
                 />
               );
+              const cloudFill =
+                cloud ? cloudFillSvgPath(stroke, pageRect.w, pageRect.h, cloudUnitScale) : null;
+              const fillUnder =
+                cloudFill && fillPaint ? (
+                  <path
+                    data-cloud-fill={a.id}
+                    d={cloudFill}
+                    fill={fillPaint.fill}
+                    fillOpacity={fillPaint.fillOpacity}
+                    stroke="none"
+                    style={{ pointerEvents: "none" }}
+                  />
+                ) : null;
               const heads =
                 !outline && hasArrowheads(stroke) ? (
                   <ArrowheadMarks
@@ -2195,9 +2233,10 @@ function PageStrokeOverlay({
                     annotationId={a.id}
                   />
                 ) : null;
-              if ((!label || !pageSizePt) && !heads) return inkPath;
+              if ((!label || !pageSizePt) && !heads && !fillUnder) return inkPath;
               return (
                 <g key={a.id}>
+                  {fillUnder}
                   {inkPath}
                   {heads}
                   {label && pageSizePt ? <MeasureLabelText
@@ -2267,7 +2306,8 @@ function PageStrokeOverlay({
             }
             strokeLinecap="round"
             strokeLinejoin="round"
-            fill="none"
+            fill={liveShapeStroke ? (shapeFill(liveShapeStroke)?.fill ?? "none") : "none"}
+            fillOpacity={liveShapeStroke ? shapeFill(liveShapeStroke)?.fillOpacity : undefined}
             vectorEffect="non-scaling-stroke"
             pointerEvents="none"
           />

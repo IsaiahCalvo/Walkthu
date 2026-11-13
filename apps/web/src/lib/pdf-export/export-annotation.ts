@@ -22,7 +22,12 @@ export type ExportInk = {
   opacity: number;
   lineStyle?: "solid" | "dashed" | "dotted";
   /** Draw paths[0] as a revision cloud (Survey's engine, sized in points). */
-  cloud?: { kind: "rect" | "ellipse" | "polygon" | "polyline"; intensity: number };
+  cloud?: {
+    kind: "rect" | "ellipse" | "polygon" | "polyline";
+    intensity: number;
+    /** The scalloped inside, painted under the crowns. */
+    fill?: { color: string; opacity: number };
+  };
   /** Endings on paths[0]. */
   arrowheads?: { start?: ArrowheadStyle; end?: ArrowheadStyle };
 };
@@ -37,6 +42,11 @@ export type ExportPolygon = {
   fill: string | null;
   strokeWidthPx: number;
   opacity: number;
+  /** Fill opacity when it differs from the line's (a filled shape). */
+  fillOpacity?: number;
+  /** Set for a filled shape's border; erased outlines have none. */
+  stroke?: boolean;
+  lineStyle?: "solid" | "dashed" | "dotted";
 };
 
 /** Rectangle → PDF /Square. Percent box, top-left origin. */
