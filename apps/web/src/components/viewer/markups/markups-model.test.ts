@@ -73,6 +73,25 @@ const pageSizes = new Map([
 ]);
 
 describe("markups model", () => {
+  it("lists text highlights with the words they cover", () => {
+    const quad = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.1, yPct: 0.12 },
+      { xPct: 0.3, yPct: 0.12 },
+    ] as const;
+    const rows = buildMarkupRows(
+      {
+        "floor-1:0": [
+          annotation("h", { textMarkup: { kind: "highlight", text: "Panel  A", quads: [[...quad]] } }, 0, "highlighter"),
+        ],
+      },
+      { sheetNumbers: new Map([["floor-1:0", 1]]) },
+    );
+    expect(rows[0]).toMatchObject({ kind: "text-highlight", kindLabel: "Text highlight", text: "Panel A" });
+    expect(filterMarkupRows(rows, { query: "panel" })).toHaveLength(1);
+  });
+
   it("lists stamps as their own kind, searchable by their words", () => {
     const rows = buildMarkupRows(
       {

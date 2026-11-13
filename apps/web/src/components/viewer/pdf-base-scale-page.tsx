@@ -40,6 +40,7 @@ export {
   HIGH_FIDELITY_INTERACTION_IDLE_MS,
   VIEWER_INTERACTION_EVENT,
 } from "./use-pdf-high-fidelity-tiles";
+import { registerTextPage } from "./text-highlight/page-text-registry";
 
 export const INITIAL_BASE_SCALE = 2;
 export const SHIMMER_WIDTH_PX = 612;
@@ -172,6 +173,8 @@ function BaseScalePage({
     initialBaseScale: INITIAL_BASE_SCALE,
   });
   const pageKey = `${floorId}:${pageIndex}`;
+  // Pages unload when they scroll far away; their text goes with them.
+  useEffect(() => () => registerTextPage(pageKey, null), [pageKey]);
   const { sharpPageBitmap, settledRasterScale } = usePdfSharpPageBitmap({
     debugLogs: ENABLE_PDF_DEBUG_LOGS,
     shouldRender,
@@ -443,6 +446,7 @@ function BaseScalePage({
                 originalHeight: p.originalHeight,
               });
               pdfPageRef.current = pageProxy;
+              registerTextPage(pageKey, p as unknown as Parameters<typeof registerTextPage>[1]);
               setPageRotation(normalizePdfPageRotation(p.rotate));
               if (ENABLE_PDF_DEBUG_LOGS && naturalSize === null) {
                 console.log("[zoom:dpi]", { PDF_DPI_FACTOR });

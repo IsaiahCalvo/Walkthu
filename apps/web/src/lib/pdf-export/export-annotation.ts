@@ -85,6 +85,10 @@ export type ExportHighlight = {
   heightPct: number;
   color: string;
   opacity: number;
+  /** One band per line for a text highlight; the box above when absent. */
+  bands?: Array<{ leftPct: number; topPct: number; widthPct: number; heightPct: number }>;
+  /** The highlighted words, written as the annotation's contents. */
+  contents?: string;
 };
 
 export type ExportText = {

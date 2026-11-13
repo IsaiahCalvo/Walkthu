@@ -47,6 +47,7 @@ export type ToolId =
   | "text"
   | "callout"
   | "stamp"
+  | "text-highlight"
   | ShapeToolId
   | PathToolId
   | MeasureToolId;
@@ -63,6 +64,7 @@ export const VIEWER_TOOLS: Array<{
     | "survey-text"
     | "survey-callout"
     | "stamp"
+    | "text-highlight"
     | ShapeToolId
     | PathToolId
     | MeasureToolId;
@@ -151,6 +153,12 @@ export const VIEWER_TOOLS: Array<{
     ariaLabel: "Callout tool",
   },
   { id: "stamp", icon: "stamp", label: "Stamp", ariaLabel: "Stamp tool" },
+  {
+    id: "text-highlight",
+    icon: "text-highlight",
+    label: "Highlight text",
+    ariaLabel: "Highlight text tool",
+  },
 ];
 
 type Props = {
@@ -325,6 +333,14 @@ export function ViewerToolIcon({ icon }: { icon: IconName }) {
           <line x1="7" y1="12" x2="13" y2="12" {...stroke} />
         </svg>
       );
+    case "text-highlight":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <rect x="3" y="9" width="18" height="8" rx="1" fill="currentColor" opacity="0.35" />
+          <path d="M7 15 10 6h1l3 9M8 12h5" {...stroke} />
+          <line x1="16" y1="7" x2="16" y2="15" {...stroke} />
+        </svg>
+      );
     case "stamp":
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
@@ -349,7 +365,7 @@ function isShapeGroupTool(tool: ToolId) {
 }
 const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeGroupTool(tool.id));
 const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
-  (["text", "callout", "stamp"] as ToolId[]).includes(tool.id),
+  (["text", "callout", "stamp", "text-highlight"] as ToolId[]).includes(tool.id),
 );
 
 function ToolButtonTooltip({
@@ -603,6 +619,7 @@ export function ViewerToolbar({
                 activeTool === "text" ||
                 activeTool === "callout" ||
                 activeTool === "stamp" ||
+                activeTool === "text-highlight" ||
                 isShapeGroupTool(activeTool) ? (
                   <>
                     <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />

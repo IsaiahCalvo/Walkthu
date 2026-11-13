@@ -17,6 +17,7 @@ export const MARKUP_KINDS = [
   ["callout", "Callout", "Callouts"],
   ["text", "Text box", "Text boxes"],
   ["stamp", "Stamp", "Stamps"],
+  ["text-highlight", "Text highlight", "Text highlights"],
   ["rect", "Rectangle", "Rectangles"],
   ["ellipse", "Ellipse", "Ellipses"],
   ["polygon", "Polygon", "Polygons"],
@@ -69,6 +70,7 @@ export type MarkupRow = {
 export function markupKind(annotation: AnnotationRecord): MarkupKind {
   const stroke = annotation.stroke;
   if (stroke.measure) return "measure";
+  if (stroke.textMarkup) return "text-highlight";
   if (stroke.text) {
     if (stroke.text.kind === "callout" || stroke.text.kind === "stamp") return stroke.text.kind;
     return "text";
@@ -144,7 +146,9 @@ export function buildMarkupRows(
         sheetNumber,
         kind,
         kindLabel: KIND_WORD[kind],
-        text: (annotation.stroke.text?.value ?? "").replace(/\s+/g, " ").trim(),
+        text: (annotation.stroke.text?.value ?? annotation.stroke.textMarkup?.text ?? "")
+          .replace(/\s+/g, " ")
+          .trim(),
         color: annotation.stroke.color || null,
         updatedAt: annotation.updated_at,
         measure: markupMeasure(annotation, size),

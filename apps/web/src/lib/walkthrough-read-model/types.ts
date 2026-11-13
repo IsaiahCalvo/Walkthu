@@ -1,3 +1,4 @@
+import type { TextMarkup } from "@/lib/text-markup";
 import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type {
   MeetingDocumentJson,
@@ -106,6 +107,7 @@ export type AnnotationStrokeShape = {
     kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
   };
   measure?: AnnotationMeasure;
+  textMarkup?: TextMarkup;
 };
 export type AnnotationRecord = {
   id: string;

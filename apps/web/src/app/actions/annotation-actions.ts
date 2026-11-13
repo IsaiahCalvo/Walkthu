@@ -1,5 +1,6 @@
 "use server";
 
+import type { TextMarkup } from "@/lib/text-markup";
 import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import { randomUUID } from "node:crypto";
 import { requireUser } from "@/lib/auth";
@@ -97,6 +98,7 @@ export type AnnotationStroke = {
     kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
   };
   measure?: AnnotationMeasure;
+  textMarkup?: TextMarkup;
 };
 
 export type CreateAnnotationInput = {

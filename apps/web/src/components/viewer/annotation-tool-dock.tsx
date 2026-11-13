@@ -31,7 +31,7 @@ import {
 import type { ToolId } from "./viewer-toolbar";
 
 type AnnotationToolDockProps = {
-  activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout" | "stamp"> | ShapeToolId | PathToolId | MeasureToolId;
+  activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout" | "stamp" | "text-highlight"> | ShapeToolId | PathToolId | MeasureToolId;
   placement?: "floating" | "command-bar";
 };
 
@@ -494,6 +494,21 @@ export function AnnotationToolDock({
   if (activeTool === "stamp") {
     return (
       <StampControlWithColor placement={placement} rootClass={rootClass} />
+    );
+  }
+
+  if (activeTool === "text-highlight") {
+    return (
+      <div data-testid="annotation-tool-dock" className={rootClass}>
+        <ColorControl
+          style={{ ...styles.highlighter, opacity: 1 }}
+          onChange={(patch) => {
+            if (patch.color) store.setHighlighterStyle({ color: patch.color });
+          }}
+          placement={placement}
+        />
+        <span className="text-[11px] text-[var(--text-muted)]">Drag across the sheet&rsquo;s words</span>
+      </div>
     );
   }
 

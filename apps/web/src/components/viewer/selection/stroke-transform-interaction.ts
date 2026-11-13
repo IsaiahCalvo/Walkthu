@@ -44,6 +44,17 @@ export function strokeHitRegions(
   ) {
     return [];
   }
+  if (stroke.textMarkup) {
+    // A text highlight is picked anywhere on its bands.
+    return stroke.textMarkup.quads.map((quad, index) => ({
+      index,
+      left: quad[0].xPct * pageWidth,
+      top: quad[0].yPct * pageHeight,
+      width: Math.max(1, (quad[1].xPct - quad[0].xPct) * pageWidth),
+      height: Math.max(1, (quad[2].yPct - quad[0].yPct) * pageHeight),
+      angleDeg: 0,
+    }));
+  }
   const geometry = canonicalGeometry(stroke);
   if (!geometry) return [];
   const hitHeight = Math.max(stroke.widthPx, 10) * screenToLocal;

@@ -441,38 +441,31 @@ export const adaptLine: Adapter<ExportLine> = (annotation, ctx) => {
 // /Highlight QuadPoints use TL, TR, BL, BR order.
 export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
   const { media, rotation, pdfDoc, page } = ctx;
-  if (annotation.widthPct <= 0 || annotation.heightPct <= 0) return null;
+  const bands = (annotation.bands?.length ? annotation.bands : [annotation]).filter(
+    (band) => band.widthPct > 0 && band.heightPct > 0,
+  );
+  if (bands.length === 0) return null;
 
-  const tl = pctPointToPdfPoint(
-    { xPct: annotation.leftPct, yPct: annotation.topPct },
-    media,
-    rotation,
-  );
-  const tr = pctPointToPdfPoint(
-    { xPct: annotation.leftPct + annotation.widthPct, yPct: annotation.topPct },
-    media,
-    rotation,
-  );
-  const bl = pctPointToPdfPoint(
-    { xPct: annotation.leftPct, yPct: annotation.topPct + annotation.heightPct },
-    media,
-    rotation,
-  );
-  const br = pctPointToPdfPoint(
-    {
-      xPct: annotation.leftPct + annotation.widthPct,
-      yPct: annotation.topPct + annotation.heightPct,
-    },
-    media,
-    rotation,
-  );
-  const quadPoints = [
+  const corners = bands.map((band) => {
+    const at = (xPct: number, yPct: number) => pctPointToPdfPoint({ xPct, yPct }, media, rotation);
+    const right = band.leftPct + band.widthPct;
+    const bottom = band.topPct + band.heightPct;
+    return {
+      tl: at(band.leftPct, band.topPct),
+      tr: at(right, band.topPct),
+      bl: at(band.leftPct, bottom),
+      br: at(right, bottom),
+    };
+  });
+  const quadPoints = corners.flatMap(({ tl, tr, bl, br }) => [
     tl.x, tl.y,
     tr.x, tr.y,
     bl.x, bl.y,
     br.x, br.y,
-  ];
-  const { minX, minY, maxX, maxY } = boundsFromPdfPoints([tl, tr, bl, br]);
+  ]);
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(
+    corners.flatMap(({ tl, tr, bl, br }) => [tl, tr, bl, br]),
+  );
   const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
   const color = cssColorToRgbTriplet(annotation.color, "#FFFF00");
   const opacity = clampOpacity(annotation.opacity);
@@ -482,11 +475,13 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
     opacity,
     commands: [
       `${color.map(pdfNumberToken).join(" ")} rg`,
-      `${appearancePoint(tl, rect)} m`,
-      `${appearancePoint(tr, rect)} l`,
-      `${appearancePoint(br, rect)} l`,
-      `${appearancePoint(bl, rect)} l`,
-      "h",
+      ...corners.flatMap(({ tl, tr, bl, br }) => [
+        `${appearancePoint(tl, rect)} m`,
+        `${appearancePoint(tr, rect)} l`,
+        `${appearancePoint(br, rect)} l`,
+        `${appearancePoint(bl, rect)} l`,
+        "h",
+      ]),
       "f",
     ].join("\n"),
   });
@@ -498,7 +493,7 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
     QuadPoints: quadPoints,
     C: color,
     CA: opacity,
-    Contents: pdfString(""),
+    Contents: pdfString(annotation.contents ?? ""),
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
     F: 4,
