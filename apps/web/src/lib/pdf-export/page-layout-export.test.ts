@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { PDFArray, PDFDocument, PDFName, type PDFRef, StandardFonts } from "pdf-lib";
+import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
+import type { ExportAnnotationsByPage } from "./export-annotation";
+
+const floorId = "00000000-0000-4000-8000-000000000020";
+const assetId = "00000000-0000-4000-8000-000000000021";
+
+async function threePagePdf() {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const label of ["ALPHA", "BRAVO", "CHARLIE"]) {
+    const page = doc.addPage([200 + label.length, 300]);
+    page.drawText(label, { x: 20, y: 150, size: 12, font });
+  }
+  return doc.save({ useObjectStreams: false });
+}
+
+async function pageWidths(bytes: Uint8Array) {
+  const doc = await PDFDocument.load(bytes);
+  return doc.getPages().map((page) => page.getWidth());
+}
+
+describe("page order in exported PDFs", () => {
+  it("puts pages in display order and leaves deleted pages out, content and all", async () => {
+    const source = await threePagePdf();
+    const result = (await bakeAnnotationsIntoPdf(source, {}, {
+      returnAudit: true,
+      pageLayout: {
+        floorId,
+        assetId,
+        order: [
+          { floorId, assetId, pageIndex: 2 },
+          { floorId, assetId, pageIndex: 0 },
+          { floorId, assetId, pageIndex: 1, hidden: true },
+        ],
+      },
+    })) as BakeResult;
+    // Widths identify the pages: ALPHA 205, BRAVO 205, CHARLIE 207.
+    expect(await pageWidths(result.bytes)).toEqual([207, 205]);
+    const doc = await PDFDocument.load(result.bytes);
+    expect(doc.getPage(0).node.get(PDFName.of("Parent"))).toBeDefined();
+    // The deleted page and its drawing are gone from the file, not just unlinked.
+    const before = await PDFDocument.load(source);
+    const bravo = before.getPage(1);
+    const contentRefs = (index: number) =>
+      (before.getPage(index).node.lookup(PDFName.of("Contents"), PDFArray).asArray() as PDFRef[]);
+    expect(contentRefs(1).length).toBeGreaterThan(0);
+    expect(doc.context.lookup(bravo.ref)).toBeUndefined();
+    for (const ref of contentRefs(1)) expect(doc.context.lookup(ref)).toBeUndefined();
+    for (const ref of contentRefs(2)) expect(doc.context.lookup(ref)).toBeDefined();
+  });
+
+  it("keeps the file as it is when nothing moved", async () => {
+    const source = await threePagePdf();
+    const result = (await bakeAnnotationsIntoPdf(source, {}, {
+      returnAudit: true,
+      pageLayout: { floorId, assetId, order: [] },
+    })) as BakeResult;
+    expect(await pageWidths(result.bytes)).toEqual([205, 205, 207]);
+  });
+
+  it("skips marks on deleted pages", async () => {
+    const source = await threePagePdf();
+    const annotationsByPage: ExportAnnotationsByPage = {
+      "2": [
+        {
+          id: "00000000-0000-4000-8000-000000000099",
+          kind: "ink",
+          pageIndex: 1,
+          color: { r: 1, g: 0, b: 0 },
+          opacity: 1,
+          widthPt: 2,
+          paths: [[{ xPct: 0.1, yPct: 0.1 }, { xPct: 0.5, yPct: 0.5 }]],
+        } as never,
+      ],
+    };
+    const result = (await bakeAnnotationsIntoPdf(source, annotationsByPage, {
+      returnAudit: true,
+      pageLayout: {
+        floorId,
+        assetId,
+        order: [{ floorId, assetId, pageIndex: 1, hidden: true }],
+      },
+    })) as BakeResult;
+    expect(result.audit.written).toBe(0);
+    expect(await pageWidths(result.bytes)).toEqual([205, 207]);
+  });
+
+  it("refuses to export a file whose pages are all deleted", async () => {
+    const source = await threePagePdf();
+    await expect(
+      bakeAnnotationsIntoPdf(source, {}, {
+        pageLayout: {
+          floorId,
+          assetId,
+          order: [0, 1, 2].map((pageIndex) => ({ floorId, assetId, pageIndex, hidden: true as const })),
+        },
+      }),
+    ).rejects.toThrow("Every page of this file is deleted");
+  });
+});

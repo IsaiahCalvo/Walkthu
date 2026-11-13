@@ -17,7 +17,6 @@ import {
 import { PinLayer } from "./pin-layer";
 import type { PinLayerAction } from "./pin-layer/pin-state";
 import type { PdfRendererRegistrationEvent } from "./pdf-renderer";
-import { ViewerHistoryProvider } from "./viewer-history";
 import { ImportedPdfAnnotationEditProvider } from "./pdf-imported-annotation-overlay-edit-context";
 import { StrokeLayer } from "./stroke-layer/stroke-layer";
 import type { ToolId } from "./viewer-toolbar";
@@ -80,7 +79,6 @@ export function WalkthroughViewerCanvasLayer({
   onDeleteRecording,
 }: WalkthroughViewerCanvasLayerProps) {
   return (
-    <ViewerHistoryProvider walkthroughId={initialData.id}>
       <ImportedPdfAnnotationEditProvider
         walkthroughId={initialData.id}
         floors={initialData.floors}
@@ -166,6 +164,5 @@ export function WalkthroughViewerCanvasLayer({
           />
         </div>
       </ImportedPdfAnnotationEditProvider>
-    </ViewerHistoryProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { orderPages, type PageOrderReference } from "@/lib/page-order";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 
 export type SheetEntry = {
@@ -208,6 +209,7 @@ export function deriveSheetEntries(
   floors: FloorRecord[],
   nodes: NodeRecord[],
   pdfPageCounts: Record<string, number>,
+  pageOrder: readonly PageOrderReference[] = [],
 ): SheetEntry[] {
   const entries: SheetEntry[] = [];
   let sheetNumber = 1;
@@ -243,7 +245,21 @@ export function deriveSheetEntries(
     }
   }
 
-  return entries;
+  // Sheet numbers follow the display order; deleted pages get none.
+  if (!pageOrder.length) return entries;
+  return orderPages(entries, pageOrder).map((entry, index) => ({
+    ...entry,
+    sheetNumber: index + 1,
+    title: `Sheet ${index + 1}`,
+  }));
+}
+
+/** Every page with a known source, deleted ones included, in natural order. */
+export function deriveAllPageEntries(
+  floors: FloorRecord[],
+  pdfPageCounts: Record<string, number>,
+) {
+  return deriveSheetEntries(floors, [], pdfPageCounts);
 }
 
 export function resolveActiveFloorAsset(floor: FloorRecord) {

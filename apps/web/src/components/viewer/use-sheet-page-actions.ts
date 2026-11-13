@@ -1,0 +1,92 @@
+"use client";
+
+import { useMemo } from "react";
+import {
+  buildPageOrder,
+  hiddenPageKeys,
+  isNaturalPageOrder,
+  movePageKeys,
+  orderPages,
+  pageOrderKey,
+  type PageOrderReference,
+} from "@/lib/page-order";
+import type { FloorRecord } from "@/lib/walkthroughs";
+import { deriveAllPageEntries, resolveActiveFloorAsset } from "./floor-rail-model";
+import type { SheetPageActions } from "./floor-rail-sheets-panel";
+import { useSavePageOrderWithHistory } from "./page-order-history";
+import type { PageOrderSaveResult } from "./use-viewer-page-order";
+
+/** True once every PDF floor has reported its page count. */
+export function pageCountsReady(
+  floors: readonly FloorRecord[],
+  pdfPageCounts: Record<string, number>,
+) {
+  return floors.every((floor) => {
+    const asset = resolveActiveFloorAsset(floor);
+    return !asset || asset.format !== "pdf" || Boolean(pdfPageCounts[floor.id]);
+  });
+}
+
+/** Which pages show, in what order, and whether the canvas must re-lay them. */
+export function usePageOrderLayout(
+  floors: FloorRecord[],
+  pdfPageCounts: Record<string, number>,
+  order: readonly PageOrderReference[],
+) {
+  return useMemo(() => {
+    const ready = pageCountsReady(floors, pdfPageCounts);
+    const pages = deriveAllPageEntries(floors, pdfPageCounts);
+    const visibleKeys = orderPages(pages, order).map(pageOrderKey);
+    const hiddenKeys = hiddenPageKeys(pages, order);
+    return {
+      ready,
+      pages,
+      visibleKeys,
+      hiddenKeys,
+      changed: ready && !isNaturalPageOrder(pages, order),
+    };
+  }, [floors, order, pdfPageCounts]);
+}
+
+export function useSheetPageActions({
+  walkthroughId,
+  layout,
+  enabled,
+  pending,
+  error,
+  clearError,
+  saveOrder,
+}: {
+  walkthroughId: string;
+  layout: ReturnType<typeof usePageOrderLayout>;
+  enabled: boolean;
+  pending: boolean;
+  error: string | null;
+  clearError: () => void;
+  saveOrder: (order: PageOrderReference[]) => Promise<PageOrderSaveResult>;
+}): SheetPageActions | undefined {
+  const save = useSavePageOrderWithHistory(walkthroughId, saveOrder);
+  return useMemo(() => {
+    if (!enabled || !layout.ready) return undefined;
+    const pages = layout.pages.flatMap((page) =>
+      page.assetId ? [{ ...page, assetId: page.assetId }] : [],
+    );
+    if (pages.length !== layout.pages.length) return undefined;
+    return {
+      pending,
+      error,
+      onDismissError: clearError,
+      onMovePage: (key, targetKey, position) => {
+        const next = movePageKeys(layout.visibleKeys, [key], targetKey, position);
+        const order = buildPageOrder(pages, next, layout.hiddenKeys);
+        if (order) void save(order);
+      },
+      onDeletePages: (keys) => {
+        const hidden = new Set([...layout.hiddenKeys, ...keys]);
+        const next = layout.visibleKeys.filter((key) => !hidden.has(key));
+        const order = buildPageOrder(pages, next, hidden);
+        if (order) void save(order);
+      },
+    };
+  }, [clearError, enabled, error, layout, pending, save]);
+}

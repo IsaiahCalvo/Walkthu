@@ -8,11 +8,13 @@ import {
 import type { ExportAnnotationsByPage } from "./export-annotation";
 import { PDF_EXPORT_LIMITS } from "./limits";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
+import type { ExportPageLayout } from "./page-layout-export";
 
 export type ExportPdfRequest = {
   sourceUrl: string;
   annotationsByPage: ExportAnnotationsByPage;
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[];
+  pageLayout?: ExportPageLayout;
   fileName: string;
   signal?: AbortSignal;
 };
@@ -40,6 +42,7 @@ export type BakePdfLike = (
   annotationsByPage: ExportAnnotationsByPage,
   signal?: AbortSignal,
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[],
+  pageLayout?: ExportPageLayout,
 ) => Promise<BakeResult>;
 
 const bakePdfInDefaultWorker: BakePdfLike = (
@@ -47,6 +50,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
   annotationsByPage,
   signal,
   importedEdits,
+  pageLayout,
 ) =>
   bakePdfInWorker(
     sourceBytes,
@@ -54,6 +58,7 @@ const bakePdfInDefaultWorker: BakePdfLike = (
     signal,
     undefined,
     importedEdits,
+    pageLayout,
   );
 
 const OBJECT_URL_REVOKE_DELAY_MS = 1_000;
@@ -149,6 +154,7 @@ export async function buildAnnotatedPdfBlob(
     request.annotationsByPage,
     request.signal,
     request.importedEdits,
+    request.pageLayout,
   );
   throwIfPdfExportAborted(request.signal);
   const blobBytes =

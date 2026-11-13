@@ -18,6 +18,7 @@ import {
 } from "@/lib/pdf-export/errors";
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 import { useViewerActiveState } from "./viewer-active-state";
+import { usePageOrderDisplay } from "./page-order-display";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
@@ -69,6 +70,7 @@ export function usePdfExport({
   title: string;
 }) {
   const activeViewer = useViewerActiveState();
+  const { order: pageOrder } = usePageOrderDisplay();
   const [state, setState] = useState<{
     scopeKey: string | null;
     status: PdfExportStatus;
@@ -150,6 +152,13 @@ export function usePdfExport({
           }),
           annotationsByPage,
           importedEdits,
+          pageLayout: {
+            floorId: target.floorId,
+            assetId: target.assetId,
+            order: pageOrder.filter(
+              (page) => page.floorId === target.floorId && page.assetId === target.assetId,
+            ),
+          },
           fileName: target.fileName,
           signal,
         });
@@ -180,7 +189,7 @@ export function usePdfExport({
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
     }
-  }, [ownsTarget, scopeKey, target, walkthroughId]);
+  }, [ownsTarget, pageOrder, scopeKey, target, walkthroughId]);
 
   return {
     status: visibleState.status,

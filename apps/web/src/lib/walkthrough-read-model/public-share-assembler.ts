@@ -1,3 +1,4 @@
+import { parsePageOrder } from "@/lib/page-order";
 import {
   mapMedia,
   mapNodes,
@@ -35,6 +36,8 @@ export type PublicShareWalkthroughRow = {
   status: string;
   updated_at: string;
   owner_id: string;
+  /** Present once the share function returns it (20261113230000). */
+  page_order?: unknown;
 };
 
 export type PublicShareFloorRow = Omit<FloorRecord, "floor_assets"> & {
@@ -170,6 +173,7 @@ export async function assemblePublicShareDetails({
     status: rows.walkthrough.status,
     updated_at: rows.walkthrough.updated_at,
     owner_id: rows.walkthrough.owner_id,
+    pageOrder: parsePageOrder(rows.walkthrough.page_order) ?? [],
     floors,
     shares: [],
     nodes,
