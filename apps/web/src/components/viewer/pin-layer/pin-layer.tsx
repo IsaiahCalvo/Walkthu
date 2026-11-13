@@ -28,6 +28,10 @@ import {
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
 import { useNodeHistoryHandler, useRecordNodeHistory } from "./use-node-history";
 import { useMediaHistoryHandler } from "./use-media-history";
+import {
+  useAudioRangeHistoryHandler,
+  useLiveAudioRanges,
+} from "./use-audio-range-history";
 import { nodeDeleteCommand } from "./node-history";
 import type { ToolId } from "../viewer-toolbar";
 import type {
@@ -115,6 +119,8 @@ export type PinLayerProps = {
   onDeleteRecording?: (recordingId: string) => void;
 };
 
+const EMPTY_AUDIO_RANGES: ReadonlyArray<AudioRangeRecord> = [];
+
 export function PinLayer({
   walkthroughId,
   floors,
@@ -140,7 +146,7 @@ export function PinLayer({
   hasActiveRecording = activeRecording !== null,
   audioRecordings = [],
   latestCompletedRecording = null,
-  audioRanges = [],
+  audioRanges: serverAudioRanges = EMPTY_AUDIO_RANGES,
   transcripts = [],
   transcriptCues = [],
   transcriptInsights = [],
@@ -157,6 +163,8 @@ export function PinLayer({
   usePinLayerDispatchRef(dispatchRef, dispatch);
   useNodeHistoryHandler({ walkthroughId, dispatch });
   useMediaHistoryHandler({ walkthroughId, dispatch });
+  useAudioRangeHistoryHandler(walkthroughId);
+  const audioRanges = useLiveAudioRanges(walkthroughId, serverAudioRanges);
   const recordNodeHistory = useRecordNodeHistory();
 
   // Sync activeTool prop into reducer state (single source of truth: parent's tool state).

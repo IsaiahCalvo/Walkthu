@@ -1,5 +1,5 @@
 import type { UserPreferences } from "@/lib/user-preferences";
-import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import type { AudioRangeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 
 type WalkthroughNodeStatDeltaPayload = {
   walkthroughId?: string;
@@ -110,6 +110,12 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.globalMedia.visibility": {
     walkthroughId: string;
     mediaId: string;
+    deleted: boolean;
+  };
+  /** A range mark was marked, deleted, or brought back by undo/redo. */
+  "walkthrough.audioRange.visibility": {
+    walkthroughId: string;
+    range: AudioRangeRecord;
     deleted: boolean;
   };
   "walkthrough.global-media.open": {
