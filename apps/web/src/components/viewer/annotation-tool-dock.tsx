@@ -1,5 +1,6 @@
 "use client";
 
+import { patchTextFormat, type TextFormat, type TextFormatPatch } from "@/lib/text-format";
 import {
   useEffect,
   useLayoutEffect,
@@ -497,6 +498,74 @@ export function FillControl({
   );
 }
 
+const FORMAT_FLAGS = [
+  { key: "bold", label: "Bold", glyph: "B", style: { fontWeight: 700 } },
+  { key: "italic", label: "Italic", glyph: "I", style: { fontStyle: "italic", fontFamily: "Georgia, serif" } },
+  { key: "underline", label: "Underline", glyph: "U", style: { textDecoration: "underline" } },
+  { key: "strike", label: "Strikethrough", glyph: "S", style: { textDecoration: "line-through" } },
+] as const;
+const FORMAT_ALIGNS = [
+  { value: "left", label: "Align left", lines: [[2, 12], [2, 9], [2, 12], [2, 7]] },
+  { value: "center", label: "Align center", lines: [[2, 12], [4, 8], [2, 12], [5, 6]] },
+  { value: "right", label: "Align right", lines: [[2, 12], [5, 9], [2, 12], [7, 7]] },
+] as const;
+
+/** Bold, italic, underline, strike and alignment for words in a box. */
+export function TextFormatControl({
+  format,
+  onChange,
+}: {
+  format: TextFormat | undefined;
+  onChange: (patch: TextFormatPatch) => void;
+}) {
+  const align = format?.textAlign ?? "left";
+  const buttonClass =
+    "flex h-8 w-7 items-center justify-center rounded-sm text-[13px] text-[#d6dbe3] hover:bg-[#2a3140] aria-pressed:bg-[#343c4c] aria-pressed:text-white";
+  return (
+    <div className="flex items-center gap-0.5" role="group" aria-label="Text format">
+      {FORMAT_FLAGS.map((flag) => (
+        <button
+          key={flag.key}
+          type="button"
+          aria-label={flag.label}
+          aria-pressed={Boolean(format?.[flag.key])}
+          onClick={() => onChange({ [flag.key]: !format?.[flag.key] })}
+          className={buttonClass}
+          style={flag.style}
+        >
+          {flag.glyph}
+        </button>
+      ))}
+      <span className="mx-1 h-5 w-px bg-white/15" aria-hidden />
+      {FORMAT_ALIGNS.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-label={option.label}
+          aria-pressed={align === option.value}
+          onClick={() => onChange({ textAlign: option.value })}
+          className={buttonClass}
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+            {option.lines.map(([x, w], index) => (
+              <line
+                key={index}
+                x1={x}
+                x2={x + w}
+                y1={2.5 + index * 3}
+                y2={2.5 + index * 3}
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+            ))}
+          </svg>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const HEAD_LABELS: Record<ArrowheadStyle, string> = {
   none: "None",
   solidTriangle: "Solid arrow",
@@ -752,6 +821,12 @@ export function AnnotationToolDock({
           opacity={style.fillOpacity ?? DEFAULT_FILL_OPACITY}
           onChange={change}
           placement={placement}
+        />
+      ) : null}
+      {kind === "text" ? (
+        <TextFormatControl
+          format={style.textFormat}
+          onChange={(patch) => change({ textFormat: patchTextFormat(style.textFormat, patch) })}
         />
       ) : null}
       {activeTool === "shape-line" || activeTool === "shape-polyline" ? (

@@ -1,3 +1,4 @@
+import type { TextFormat } from "@/lib/text-format";
 // Normalized, storage-agnostic annotation model consumed by the pdf-export
 // adapters. Walkthrough's on-disk shape (AnnotationStroke percent points,
 // shape markers and post-erase outline rings) is mapped into
@@ -120,6 +121,7 @@ export type ExportText = {
   callout: boolean;
   /** A callout's leader: [arrow tip, knee, box anchor]. */
   leader?: Array<{ xPct: number; yPct: number }>;
+  format?: TextFormat;
 };
 
 /**

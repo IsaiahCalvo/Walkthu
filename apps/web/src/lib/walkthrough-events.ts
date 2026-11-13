@@ -1,3 +1,4 @@
+import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { UserPreferences } from "@/lib/user-preferences";
 import type { AudioRangeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
@@ -92,6 +93,9 @@ export type WalkthroughStrokeSelectionStyle = {
   fillOpacity?: number;
   /** Measurements keep a plain line: no cloud. */
   measure?: boolean;
+  /** Set for a text box or callout, whose words can be formatted. */
+  textKind?: "text" | "callout";
+  textFormat?: TextFormat;
 };
 
 export type WalkthroughStrokeStylePatch = {
@@ -102,6 +106,7 @@ export type WalkthroughStrokeStylePatch = {
   endArrowhead?: ArrowheadStyle;
   fillColor?: string;
   fillOpacity?: number;
+  textFormat?: TextFormatPatch;
 };
 
 export type WalkthroughBrowserEventPayloads = {

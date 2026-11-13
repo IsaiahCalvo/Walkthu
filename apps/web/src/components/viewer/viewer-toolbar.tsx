@@ -34,6 +34,7 @@ import {
   FILL_TOOLS,
   FillControl,
   StyleControl,
+  TextFormatControl,
 } from "./annotation-tool-dock";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
@@ -924,6 +925,12 @@ function StrokeStyleFlyout({
             </>
           ) : null}
         </>
+      ) : null}
+      {selected && selectedStyle?.textKind ? (
+        <TextFormatControl
+          format={selectedStyle.textFormat}
+          onChange={(textFormat) => applyInk({ textFormat })}
+        />
       ) : null}
     </div>
   );

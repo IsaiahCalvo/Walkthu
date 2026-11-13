@@ -1,4 +1,5 @@
 import { normalizeTextMarkup, type TextMarkup } from "@/lib/text-markup";
+import { normalizeTextFormat, type TextFormat } from "@/lib/text-format";
 import {
   isValidAnnotationMeasure,
   type AnnotationMeasure,
@@ -32,7 +33,12 @@ export type CanonicalAnnotationStroke = {
   widthPx: number;
   /** "cloud" draws scallops; only rect, ellipse, polygon and polyline. */
   lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
-  text?: { kind: "text" | "callout" | "stamp"; value: string; fontSizePx: number };
+  text?: {
+    kind: "text" | "callout" | "stamp";
+    value: string;
+    fontSizePx: number;
+    format?: TextFormat;
+  };
   shape?: {
     kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
     /** Scallop size for a cloud, 1-20 (Survey's "Bump"). */
@@ -489,10 +495,15 @@ export function normalizeAnnotationStroke(
       return { ok: false };
     }
   }
+  let textFormat: TextFormat | null = null;
   if (value.text !== undefined) {
+    if (isRecord(value.text) && value.text.format !== undefined) {
+      textFormat = normalizeTextFormat(value.text.format);
+      if (!textFormat) return { ok: false };
+    }
     if (
       !isRecord(value.text) ||
-      !hasOnlyKeys(value.text, ["kind", "value", "fontSizePx"]) ||
+      !hasOnlyKeys(value.text, ["kind", "value", "fontSizePx", "format"]) ||
       (value.text.kind !== "text" && value.text.kind !== "callout" && value.text.kind !== "stamp") ||
       typeof value.text.value !== "string" ||
       value.text.value.trim().length === 0 ||
@@ -532,6 +543,7 @@ export function normalizeAnnotationStroke(
               kind: value.text.kind as "text" | "callout" | "stamp",
               value: String(value.text.value),
               fontSizePx: Number(value.text.fontSizePx),
+              ...(textFormat && Object.keys(textFormat).length > 0 ? { format: textFormat } : {}),
             },
           }
         : {}),
