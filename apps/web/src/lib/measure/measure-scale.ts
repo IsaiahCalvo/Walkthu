@@ -160,6 +160,56 @@ export function polylineMidpoint(points: ReadonlyArray<PtPoint>): PtPoint | null
   return { ...points[0]! };
 }
 
+export type MeasureLabelPt = {
+  text: string;
+  /** Where the label sits, in the points' own space. */
+  x: number;
+  y: number;
+  /** Degrees in a Y-down space, kept upright (between -90 and 90). */
+  angle: number;
+};
+
+/**
+ * What to write for a measurement and where, from its points in PDF points
+ * (Y-down, as the page is shown): a length sits halfway along the run,
+ * turned with the segment there; an area sits at its corners' centre.
+ * Shared by the viewer and the PDF export so both read the same.
+ */
+export function measureLabelPt(
+  kind: MeasureKind,
+  pts: ReadonlyArray<PtPoint>,
+  scale: MeasureScale | undefined,
+): MeasureLabelPt | null {
+  if (pts.length < 2) return null;
+  if (kind === "area") {
+    const first = pts[0]!;
+    const last = pts[pts.length - 1]!;
+    const ring = first.x === last.x && first.y === last.y ? pts.slice(0, -1) : pts;
+    if (ring.length < 3) return null;
+    const x = ring.reduce((sum, point) => sum + point.x, 0) / ring.length;
+    const y = ring.reduce((sum, point) => sum + point.y, 0) / ring.length;
+    return { text: formatMeasureArea(polygonAreaPt(ring), scale), x, y, angle: 0 };
+  }
+  const mid = polylineMidpoint(pts);
+  if (!mid) return null;
+  const half = polylineLengthPt(pts) / 2;
+  let walked = 0;
+  let angle = 0;
+  for (let i = 1; i < pts.length; i += 1) {
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    const segment = Math.hypot(b.x - a.x, b.y - a.y);
+    if (segment > 0 && walked + segment >= half) {
+      angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+      break;
+    }
+    walked += segment;
+  }
+  if (angle > 90) angle -= 180;
+  if (angle < -90) angle += 180;
+  return { text: formatMeasureLength(polylineLengthPt(pts), scale), x: mid.x, y: mid.y, angle };
+}
+
 /** Shoelace area of a ring; a repeated closing point adds nothing. */
 export function polygonAreaPt(points: ReadonlyArray<PtPoint>) {
   let sum = 0;

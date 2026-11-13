@@ -4,9 +4,9 @@ import {
   formatMeasureArea,
   formatMeasureLength,
   isValidMeasureScale,
+  measureLabelPt,
   polygonAreaPt,
   polylineLengthPt,
-  polylineMidpoint,
   type MeasureKind,
   type MeasureScale,
   type PtPoint,
@@ -131,48 +131,13 @@ export function measurementLabel(
   scale: MeasureScale | undefined,
   size: PageSizePt,
 ): MeasurementLabel | null {
-  if (points.length < 2) return null;
-  const pts = toPtPoints(points, size);
-  if (kind === "area") {
-    const ring =
-      pts.length > 1 &&
-      pts[0]!.x === pts[pts.length - 1]!.x &&
-      pts[0]!.y === pts[pts.length - 1]!.y
-        ? pts.slice(0, -1)
-        : pts;
-    if (ring.length < 3) return null;
-    const cx = ring.reduce((sum, point) => sum + point.x, 0) / ring.length;
-    const cy = ring.reduce((sum, point) => sum + point.y, 0) / ring.length;
-    return {
-      text: formatMeasureArea(polygonAreaPt(ring), scale),
-      xPct: cx / size.width,
-      yPct: cy / size.height,
-      angle: 0,
-    };
-  }
-  const mid = polylineMidpoint(pts);
-  if (!mid) return null;
-  // Turn the label with the segment it sits on.
-  const half = polylineLengthPt(pts) / 2;
-  let walked = 0;
-  let angle = 0;
-  for (let i = 1; i < pts.length; i += 1) {
-    const a = pts[i - 1]!;
-    const b = pts[i]!;
-    const segment = Math.hypot(b.x - a.x, b.y - a.y);
-    if (segment > 0 && walked + segment >= half) {
-      angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-      break;
-    }
-    walked += segment;
-  }
-  if (angle > 90) angle -= 180;
-  if (angle < -90) angle += 180;
+  const label = measureLabelPt(kind, toPtPoints(points, size), scale);
+  if (!label) return null;
   return {
-    text: formatMeasureLength(polylineLengthPt(pts), scale),
-    xPct: mid.x / size.width,
-    yPct: mid.y / size.height,
-    angle,
+    text: label.text,
+    xPct: label.x / size.width,
+    yPct: label.y / size.height,
+    angle: label.angle,
   };
 }
 
