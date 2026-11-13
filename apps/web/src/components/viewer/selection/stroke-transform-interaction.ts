@@ -12,7 +12,7 @@ export type TransformSession = {
   initialStroke: AnnotationStroke;
   start: { x: number; y: number };
   bbox: SelectionBBox;
-  mode: "move" | "resize" | "rotate";
+  mode: "move" | "resize" | "rotate" | "tip";
   handle?: ResizeCorner;
   pointerId: number;
 };
@@ -57,6 +57,31 @@ export function strokeHitRegions(
   }
   const geometry = canonicalGeometry(stroke);
   if (!geometry) return [];
+  if (stroke.text && geometry.type === "centerline" && geometry.segments[0]?.length) {
+    // A text box is picked anywhere inside it, a callout also on its leader.
+    const ring = geometry.segments[0];
+    const xs = ring.map((point) => point.xPct * pageWidth);
+    const ys = ring.map((point) => point.yPct * pageHeight);
+    const box: StrokeHitRegion = {
+      index: 0,
+      left: Math.min(...xs),
+      top: Math.min(...ys),
+      width: Math.max(1, Math.max(...xs) - Math.min(...xs)),
+      height: Math.max(1, Math.max(...ys) - Math.min(...ys)),
+      angleDeg: 0,
+    };
+    const leader = geometry.segments[1];
+    if (!leader || leader.length < 2) return [box];
+    return [
+      box,
+      ...strokeHitRegions(
+        { ...stroke, text: undefined, points: leader, geometry: { type: "centerline", segments: [leader] } },
+        pageWidth,
+        pageHeight,
+        screenToLocal,
+      ).map((region, index) => ({ ...region, index: index + 1 })),
+    ];
+  }
   const hitHeight = Math.max(stroke.widthPx, 10) * screenToLocal;
   const chains =
     geometry.type === "centerline"

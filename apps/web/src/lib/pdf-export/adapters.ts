@@ -506,12 +506,35 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
   if (!annotation.value.trim() || annotation.widthPct <= 0 || annotation.heightPct <= 0) {
     return null;
   }
-  const rect = pctRectToPdfRect(annotation, ctx.media, ctx.rotation);
+  const box = pctRectToPdfRect(annotation, ctx.media, ctx.rotation);
   const color = cssColorToRgbTriplet(annotation.color);
   const fontSize = cssPixelsToPdfPoints(annotation.fontSizePx, ctx.userUnit);
+  // A callout's leader rides as the PDF's own callout line (/CL), so PDF
+  // editors show and move it as part of the box. /Rect then covers box and
+  // leader, and /RD says where the box sits inside it.
+  const leader =
+    annotation.callout && annotation.leader?.length === 3
+      ? annotation.leader.map((point) => pctPointToPdfPoint(point, ctx.media, ctx.rotation))
+      : null;
+  const rect = leader
+    ? {
+        x1: Math.min(box.x1, ...leader.map((point) => point.x)),
+        y1: Math.min(box.y1, ...leader.map((point) => point.y)),
+        x2: Math.max(box.x2, ...leader.map((point) => point.x)),
+        y2: Math.max(box.y2, ...leader.map((point) => point.y)),
+      }
+    : box;
   return registerAnnotationDict(ctx.pdfDoc, {
     Type: "Annot",
     Subtype: "FreeText",
+    ...(leader
+      ? {
+          IT: "FreeTextCallout",
+          CL: leader.flatMap((point) => [point.x, point.y]),
+          LE: "ClosedArrow",
+          RD: [box.x1 - rect.x1, rect.y2 - box.y2, rect.x2 - box.x2, box.y1 - rect.y1],
+        }
+      : {}),
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     Contents: pdfString(annotation.value),
     DA: pdfString(`/Helv ${pdfNumberToken(fontSize)} Tf ${color.map(pdfNumberToken).join(" ")} rg`),
