@@ -102,6 +102,19 @@ export function mapSourceAnnotation(
     }
     const leftPct = Math.min(...xs);
     const topPct = Math.min(...ys);
+    if (stroke.text.kind === "stamp") {
+      return [{
+        type: "stamp",
+        id: source.id,
+        leftPct,
+        topPct,
+        widthPct: Math.max(...xs) - leftPct,
+        heightPct: Math.max(...ys) - topPct,
+        value: stroke.text.value,
+        color: stroke.color,
+        opacity: stroke.opacity,
+      }];
+    }
     return [{
       type: "text",
       id: source.id,

@@ -115,8 +115,22 @@ export type ExportMeasureLabel = {
   color: string;
 };
 
+/** A stamp: boxed bold words, drawn to fill its box as the viewer does. */
+export type ExportStamp = {
+  type: "stamp";
+  id: string;
+  leftPct: number;
+  topPct: number;
+  widthPct: number;
+  heightPct: number;
+  value: string;
+  color: string;
+  opacity: number;
+};
+
 export type ExportAnnotation =
   | ExportInk
+  | ExportStamp
   | ExportMeasureLabel
   | ExportPolygon
   | ExportSquare

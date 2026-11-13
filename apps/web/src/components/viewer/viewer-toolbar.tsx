@@ -46,6 +46,7 @@ export type ToolId =
   | "eraser"
   | "text"
   | "callout"
+  | "stamp"
   | ShapeToolId
   | PathToolId
   | MeasureToolId;
@@ -61,6 +62,7 @@ export const VIEWER_TOOLS: Array<{
     | "survey-eraser-ccw"
     | "survey-text"
     | "survey-callout"
+    | "stamp"
     | ShapeToolId
     | PathToolId
     | MeasureToolId;
@@ -148,6 +150,7 @@ export const VIEWER_TOOLS: Array<{
     label: "Callout",
     ariaLabel: "Callout tool",
   },
+  { id: "stamp", icon: "stamp", label: "Stamp", ariaLabel: "Stamp tool" },
 ];
 
 type Props = {
@@ -322,6 +325,13 @@ export function ViewerToolIcon({ icon }: { icon: IconName }) {
           <line x1="7" y1="12" x2="13" y2="12" {...stroke} />
         </svg>
       );
+    case "stamp":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <rect x="3" y="7" width="18" height="10" {...stroke} />
+          <line x1="7" y1="12" x2="17" y2="12" {...stroke} />
+        </svg>
+      );
   }
 }
 
@@ -339,7 +349,7 @@ function isShapeGroupTool(tool: ToolId) {
 }
 const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeGroupTool(tool.id));
 const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
-  (["text", "callout"] as ToolId[]).includes(tool.id),
+  (["text", "callout", "stamp"] as ToolId[]).includes(tool.id),
 );
 
 function ToolButtonTooltip({
@@ -592,6 +602,7 @@ export function ViewerToolbar({
                 activeTool === "eraser" ||
                 activeTool === "text" ||
                 activeTool === "callout" ||
+                activeTool === "stamp" ||
                 isShapeGroupTool(activeTool) ? (
                   <>
                     <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />

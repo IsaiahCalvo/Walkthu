@@ -4,6 +4,7 @@
 import { PDFName } from "pdf-lib";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
 import { measureLabelPt } from "@/lib/measure/measure-scale";
+import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
 import {
   displaySizeForPage,
   pctPointToPdfPoint,
@@ -18,6 +19,7 @@ import type {
   ExportInk,
   ExportLine,
   ExportMeasureLabel,
+  ExportStamp,
   ExportPolygon,
   ExportSquare,
   ExportText,
@@ -646,6 +648,95 @@ export const adaptMeasureLabel: Adapter<ExportMeasureLabel> = (annotation, ctx) 
   });
 };
 
+// --- Stamp -------------------------------------------------------------------
+// Square border and centred bold capitals, sized to the box by the same rule
+// the viewer uses (stamp-layout.ts). Helvetica-Bold is a standard font, so
+// nothing is embedded. The box stays upright on the shown page.
+export const adaptStamp: Adapter<ExportStamp> = (annotation, ctx) => {
+  const value = annotation.value.trim();
+  if (!value || !(annotation.widthPct > 0) || !(annotation.heightPct > 0)) return null;
+  const { media, rotation, pdfDoc, page } = ctx;
+  const display = displaySizeForPage(media, rotation);
+  if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
+  const widthPt = annotation.widthPct * display.widthPt;
+  const heightPt = annotation.heightPct * display.heightPt;
+  const layout = stampLayout(value, widthPt, heightPt);
+
+  // Shown-page points → PDF user space, through the percent mapping so the
+  // Y-flip and /Rotate are handled once.
+  const toPdf = (x: number, y: number) =>
+    pctPointToPdfPoint({ xPct: x / display.widthPt, yPct: y / display.heightPt }, media, rotation);
+  const left = annotation.leftPct * display.widthPt;
+  const top = annotation.topPct * display.heightPt;
+  const at = (x: number, y: number) => toPdf(left + x, top + y);
+  const origin = at(0, 0);
+  const alongEnd = at(1, 0);
+  const upEnd = at(0, -1);
+  const u = { x: alongEnd.x - origin.x, y: alongEnd.y - origin.y };
+  const v = { x: upEnd.x - origin.x, y: upEnd.y - origin.y };
+  const corners = [at(0, 0), at(widthPt, 0), at(widthPt, heightPt), at(0, heightPt)];
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(corners);
+  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
+  if (!(rect.x2 > rect.x1) || !(rect.y2 > rect.y1)) return null;
+
+  const local = (point: { x: number; y: number }) =>
+    `${pdfNumberToken(point.x - rect.x1)} ${pdfNumberToken(point.y - rect.y1)}`;
+  const half = layout.border / 2;
+  const frame = [at(half, half), at(widthPt - half, half), at(widthPt - half, heightPt - half), at(half, heightPt - half)];
+  const textWidth = stampTextWidth(value, layout.fontSize);
+  // Cap height of Helvetica-Bold is about 0.72 em; centre the capitals.
+  const baseline = at((widthPt - textWidth) / 2, heightPt / 2 + layout.fontSize * 0.36);
+  const color = cssColorToRgbTriplet(annotation.color).map(pdfNumberToken).join(" ");
+  const commands = [
+    `${color} RG`,
+    `${pdfNumberToken(layout.border)} w`,
+    "0 j",
+    `${local(frame[0]!)} m`,
+    `${local(frame[1]!)} l`,
+    `${local(frame[2]!)} l`,
+    `${local(frame[3]!)} l`,
+    "h",
+    "S",
+    "BT",
+    `/HeBo ${pdfNumberToken(layout.fontSize)} Tf`,
+    `${pdfNumberToken(layout.letterSpacing)} Tc`,
+    `${color} rg`,
+    `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${local(baseline)} Tm`,
+    `${winAnsiHex(value)} Tj`,
+    "ET",
+  ].join("\n");
+  const appearance = pdfDoc.context.register(
+    pdfDoc.context.flateStream(`q\n${commands}\nQ\n`, {
+      Type: "XObject",
+      Subtype: "Form",
+      FormType: 1,
+      BBox: [0, 0, rect.x2 - rect.x1, rect.y2 - rect.y1],
+      Matrix: [1, 0, 0, 1, 0, 0],
+      Resources: {
+        Font: {
+          HeBo: { Type: "Font", Subtype: "Type1", BaseFont: "Helvetica-Bold", Encoding: "WinAnsiEncoding" },
+        },
+      },
+    }),
+  );
+
+  return registerAnnotationDict(pdfDoc, {
+    Type: "Annot",
+    Subtype: "FreeText",
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
+    Contents: pdfString(value),
+    DA: pdfString(`/Helv ${pdfNumberToken(layout.fontSize)} Tf ${color} rg`),
+    C: cssColorToRgbTriplet(annotation.color),
+    Border: borderArray(layout.border),
+    CA: clampOpacity(annotation.opacity),
+    Q: 1,
+    NM: pdfString(annotationName(annotation.id)),
+    P: page.ref,
+    F: 4,
+    AP: { N: appearance },
+  });
+};
+
 function clampOpacity(opacity: number): number {
   if (!Number.isFinite(opacity)) return 1;
   return Math.max(0, Math.min(1, opacity));
@@ -673,6 +764,8 @@ export function writeAnnotation(
       return adaptHighlight(annotation, context);
     case "measure-label":
       return adaptMeasureLabel(annotation, context);
+    case "stamp":
+      return adaptStamp(annotation, context);
     default: {
       const _exhaustive: never = annotation;
       return _exhaustive;

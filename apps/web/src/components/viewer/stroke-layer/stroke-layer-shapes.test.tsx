@@ -185,6 +185,56 @@ describe("StrokeLayer shapes", () => {
     expect(payload.geometry.segments[0]).toHaveLength(5);
   });
 
+  it("drops the picked stamp centred on each click and keeps the tool on", async () => {
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="stamp"
+            annotationsByPage={{}}
+          />
+        </div>
+      </ViewerActiveStateProvider>,
+    );
+    const svg = await waitFor(() =>
+      document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
+    );
+    let saved = 0;
+    createAnnotationAction.mockImplementation(async (input: { stroke: unknown }) => ({
+      ok: true,
+      annotation: {
+        id: `11111111-1111-4111-8111-00000000000${++saved}`,
+        walkthroughId: "walkthrough-1",
+        floorId: "floor-1",
+        pageIndex: 0,
+        kind: "pen",
+        stroke: input.stroke,
+        revision: 1,
+        updatedAt: "2026-11-13T00:00:00.000Z",
+      },
+    }));
+    fireEvent.pointerDown(svg!, { pointerId: 9, button: 0, clientX: 500, clientY: 250 });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(document.querySelector("[data-stamp-frame]")).not.toBeNull());
+    fireEvent.pointerDown(svg!, { pointerId: 10, button: 0, clientX: 200, clientY: 100 });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(document.querySelectorAll("[data-stamp-frame]")).toHaveLength(2));
+    expect(screen.getAllByText("EXISTING")).toHaveLength(2);
+    const payload = createAnnotationAction.mock.calls[0]![0].stroke;
+    expect(payload.text).toEqual({ kind: "stamp", value: "EXISTING", fontSizePx: 15 });
+    expect(payload.color).toBe("#e5484d");
+    const box = payload.geometry.segments[0] as Array<{ xPct: number; yPct: number }>;
+    expect(box).toHaveLength(5);
+    const xs = box.map((point) => point.xPct);
+    const ys = box.map((point) => point.yPct);
+    expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(0.5, 5);
+    expect((Math.min(...ys) + Math.max(...ys)) / 2).toBeCloseTo(0.5, 5);
+  });
+
   it("does not persist a degenerate shape drag", async () => {
     render(
       <ViewerActiveStateProvider

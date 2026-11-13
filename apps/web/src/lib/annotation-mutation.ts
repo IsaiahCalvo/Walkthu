@@ -30,7 +30,7 @@ export type CanonicalAnnotationStroke = {
   opacity: number;
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted";
-  text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
+  text?: { kind: "text" | "callout" | "stamp"; value: string; fontSizePx: number };
   shape?: {
     kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
   };
@@ -391,7 +391,7 @@ export function normalizeAnnotationStroke(
     if (
       !isRecord(value.text) ||
       !hasOnlyKeys(value.text, ["kind", "value", "fontSizePx"]) ||
-      (value.text.kind !== "text" && value.text.kind !== "callout") ||
+      (value.text.kind !== "text" && value.text.kind !== "callout" && value.text.kind !== "stamp") ||
       typeof value.text.value !== "string" ||
       value.text.value.trim().length === 0 ||
       value.text.value.length > 4_000 ||
@@ -421,7 +421,7 @@ export function normalizeAnnotationStroke(
       ...(value.text
         ? {
             text: {
-              kind: value.text.kind as "text" | "callout",
+              kind: value.text.kind as "text" | "callout" | "stamp",
               value: String(value.text.value),
               fontSizePx: Number(value.text.fontSizePx),
             },
