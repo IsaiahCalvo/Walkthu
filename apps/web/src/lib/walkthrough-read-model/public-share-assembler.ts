@@ -36,7 +36,7 @@ export type PublicShareWalkthroughRow = {
   status: string;
   updated_at: string;
   owner_id: string;
-  /** Present once the share function returns it (20261113230000). */
+  /** Present once the share function returns it (20261113222651). */
   page_order?: unknown;
 };
 
