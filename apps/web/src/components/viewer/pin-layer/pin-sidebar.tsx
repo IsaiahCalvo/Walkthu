@@ -14,6 +14,9 @@ import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions
 import { uploadPinMedia } from "@/lib/pin-media";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { isNotesEmpty } from "./smart-delete-behavior";
+import { nodeUpdateCommand } from "./node-history";
+import { useRecordNodeHistory } from "./use-node-history";
+import { useTitleEditBaseline } from "./use-title-edit-baseline";
 import type { PendingMediaUpload, PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type {
   NodeRecord,
@@ -69,6 +72,8 @@ export function PinSidebar({
   // Render the panel always (so the slide-out animation plays); inner content
   // only renders when `open` is true and `node` is non-null (avoids stale flash on close).
   const titleKey = node ? draftKey.node(walkthroughId, node.id, "title") : null;
+  const recordNodeHistory = useRecordNodeHistory();
+  const titleBaseline = useTitleEditBaseline(node?.title ?? "");
   const notesKey = node ? draftKey.node(walkthroughId, node.id, "notes") : null;
 
   const initialNotesContent = node
@@ -117,28 +122,38 @@ export function PinSidebar({
   );
 
   function handleTitleBlur() {
+    const baseline = titleBaseline.take();
     if (!node || !titleKey) return;
     const trimmed = titleVal.trim();
-    if (trimmed === node.title.trim()) {
+    const nodeId = node.id;
+    if (trimmed === baseline.trim()) {
       clearDraft(titleKey);
+      if (node.title !== baseline) {
+        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
+      }
       return;
     }
     if (trimmed.length === 0) {
-      setSidebarState((current) => ({ ...current, titleVal: node.title }));
+      setSidebarState((current) => ({ ...current, titleVal: baseline }));
       clearDraft(titleKey);
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
       return;
     }
     startTitleSave(async () => {
-      const result = await updateNodeAction({ nodeId: node.id, title: trimmed });
+      const result = await updateNodeAction({ nodeId, title: trimmed });
       if (result.ok) {
         clearDraft(titleKey);
+        recordNodeHistory(
+          nodeUpdateCommand(walkthroughId, nodeId, { title: baseline }, { title: trimmed }),
+        );
         dispatchWalkthroughEvent("walkthrough.node.updated", {
           walkthroughId,
-          nodeId: node.id,
+          nodeId,
           fields: { title: trimmed },
         });
       } else {
-        setSidebarState((current) => ({ ...current, titleVal: node.title }));
+        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
+        setSidebarState((current) => ({ ...current, titleVal: baseline }));
       }
     });
   }
@@ -320,6 +335,7 @@ export function PinSidebar({
       lightboxIndex={lightboxIndex}
       onTitleChange={handleTitleChange}
       onTitleBlur={handleTitleBlur}
+      onTitleFocus={titleBaseline.begin}
       onFilesSelected={onFilesSelected}
       onCloseSidebar={handleCloseSidebar}
       onMediaItemClick={setLightboxIndex}

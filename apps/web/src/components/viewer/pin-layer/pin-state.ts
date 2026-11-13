@@ -157,6 +157,8 @@ export type PinLayerAction =
   | { type: "OPTIMISTIC_NODE_ADDED"; node: NodeRecord }
   | { type: "OPTIMISTIC_NODE_CONFIRMED"; tempId: string; node: NodeRecord }
   | { type: "OPTIMISTIC_NODE_REMOVED"; nodeId: string }
+  // Undo of a node delete: lift the client tombstone.
+  | { type: "NODE_RESTORED"; nodeId: string }
   // 03.5-09 polish: optimistic title update — fires on every title-input
   // keystroke so popup-close + reopen, popup → sidebar expand, and
   // sidebar → close + popup reopen all reflect the latest typed title
@@ -505,6 +507,12 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         deleteDialogPinId:
           state.deleteDialogPinId === action.nodeId ? null : state.deleteDialogPinId,
       };
+    }
+    case "NODE_RESTORED": {
+      if (!state.deletedNodeIds.has(action.nodeId)) return state;
+      const next = new Set(state.deletedNodeIds);
+      next.delete(action.nodeId);
+      return { ...state, deletedNodeIds: next };
     }
     case "ANNOTATION_DELETED": {
       const selectedNext = new Set(state.selectedAnnotationIds);

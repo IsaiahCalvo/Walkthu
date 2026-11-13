@@ -35,10 +35,6 @@ import { useIsReadonly } from "../viewer-mode";
 import { useViewerActiveState } from "../viewer-active-state";
 import type { ToolId } from "../viewer-toolbar";
 import {
-  annotationHistoryDirection,
-  shouldIgnoreViewerHotkeyTarget,
-} from "../viewer-hotkeys";
-import {
   selectionBBox,
   transformStroke,
 } from "../selection/stroke-selection-model";
@@ -79,12 +75,9 @@ import { useAnnotationHistoryActions } from "./use-annotation-history-actions";
 import {
   historyCommandForCreate,
   historyCommandForSavedMutation,
+  type AnnotationHistoryMutationCommand,
 } from "./annotation-history-mutation";
-import {
-  onAnnotationHistoryRequest,
-  publishAnnotationHistoryState,
-} from "./undo-command-bus";
-import { useUndoStack } from "./use-undo-stack";
+import { useViewerHistory } from "../viewer-history";
 import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
 import {
   useStrokeAnnotationActions,
@@ -184,7 +177,9 @@ export function StrokeLayer({
     lazyLoad: !isReadonly,
   });
 
-  const mutationGate = useAnnotationMutationGate();
+  const viewerHistory = useViewerHistory();
+  const localMutationGate = useAnnotationMutationGate();
+  const mutationGate = viewerHistory.mutationGate ?? localMutationGate;
   const discardMutationRetryRef = useRef<() => void>(() => {});
   const discardMutationRetryBeforeReplay = useCallback(
     () => discardMutationRetryRef.current(),
@@ -212,43 +207,53 @@ export function StrokeLayer({
     onFailure: reportHistoryFailure,
     onSuccess: clearHistoryError,
   });
-  const history = useUndoStack({
-    walkthroughId,
+  const { commit: commitViewerHistory, register: registerViewerHistory } =
+    viewerHistory;
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    return registerViewerHistory(
+      "annotation",
+      (direction, command) =>
+        applyHistory(direction, command as AnnotationHistoryMutationCommand),
+      discardMutationRetryBeforeReplay,
+    );
+  }, [
+    applyHistory,
+    discardMutationRetryBeforeReplay,
     ownsActiveViewer,
-    apply: applyHistory,
-    mutationGate,
-    beforeReplay: discardMutationRetryBeforeReplay,
-  });
-  const {
-    commit: commitHistory,
-    undo: undoHistory,
-    redo: redoHistory,
-    canUndo,
-    canRedo,
-    busy: historyBusy,
-  } = history;
+    registerViewerHistory,
+  ]);
   const recordCreateHistory = useCallback(
     (annotation: AnnotationRecord) => {
       const command = historyCommandForCreate(annotation);
-      if (command) commitHistory(command);
+      if (command) commitViewerHistory("annotation", command);
     },
-    [commitHistory],
+    [commitViewerHistory],
   );
   const recordSavedMutationHistory = useCallback(
-    (changes: SavedStrokeMutation[], rows: AnnotationMutationRow[]) => {
+    (
+      changes: SavedStrokeMutation[],
+      rows: AnnotationMutationRow[],
+      meta?: { historyGroupId?: string | null },
+    ) => {
       const command = historyCommandForSavedMutation({
         walkthroughId,
         changes,
         rows,
       });
-      if (command) commitHistory(command);
+      if (command) {
+        commitViewerHistory("annotation", command, {
+          groupId: meta?.historyGroupId ?? null,
+        });
+      }
     },
-    [commitHistory, walkthroughId],
+    [commitViewerHistory, walkthroughId],
   );
 
   const {
     handleStrokeFinalized,
     handleEraseAnnotation,
+    handleDeleteAnnotations,
     handleStrokeUpdated,
     handlePartialErase,
     mutationError,
@@ -278,46 +283,36 @@ export function StrokeLayer({
     };
   }, [discardMutationRetry]);
 
+  const { reportBusy: reportHistoryBusy } = viewerHistory;
   useEffect(() => {
     if (!ownsActiveViewer) return;
-    publishAnnotationHistoryState(walkthroughId, {
-      canUndo,
-      canRedo,
-      busy: historyBusy || mutationBusy,
-    });
-    const removeRequest = onAnnotationHistoryRequest(
-      walkthroughId,
-      (direction) => {
-        if (direction === "undo") void undoHistory();
-        else void redoHistory();
+    reportHistoryBusy("annotation", mutationBusy);
+    return () => reportHistoryBusy("annotation", false);
+  }, [mutationBusy, ownsActiveViewer, reportHistoryBusy]);
+
+  // Delete from the node layer's selection (marquee + Delete). Routed through
+  // the saved-mutation path so it lands on the shared undo timeline.
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    return addWalkthroughEventListener(
+      "walkthrough.annotations.delete.requested",
+      ({ detail }) => {
+        if (!detail || detail.walkthroughId !== walkthroughId) return;
+        const wanted = new Set(detail.annotationIds ?? []);
+        if (wanted.size === 0) return;
+        const records = Object.values(effectiveByPage)
+          .flat()
+          .filter((annotation) => wanted.has(annotation.id));
+        if (records.length === 0) return;
+        clearSelection();
+        void handleDeleteAnnotations(records, detail.historyGroupId ?? null);
       },
     );
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
-      const direction = annotationHistoryDirection(event);
-      if (!direction) return;
-      event.preventDefault();
-      if (direction === "undo") void undoHistory();
-      else void redoHistory();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      removeRequest();
-      window.removeEventListener("keydown", handleKeyDown);
-      publishAnnotationHistoryState(walkthroughId, {
-        canUndo: false,
-        canRedo: false,
-        busy: false,
-      });
-    };
   }, [
-    canRedo,
-    canUndo,
-    historyBusy,
-    mutationBusy,
+    clearSelection,
+    effectiveByPage,
+    handleDeleteAnnotations,
     ownsActiveViewer,
-    redoHistory,
-    undoHistory,
     walkthroughId,
   ]);
 
@@ -447,7 +442,7 @@ export function StrokeLayer({
             pageIndex={pageIndex}
             pageKey={pageKey}
             activeTool={activeTool}
-            canMutate={ownsActiveViewer && !mutationBusy && !historyBusy}
+            canMutate={ownsActiveViewer && !mutationBusy}
             eraserMode={strokeStyles.eraser.mode}
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
             penStyle={strokeStyles.pen}

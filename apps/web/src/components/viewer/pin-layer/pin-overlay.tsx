@@ -31,6 +31,8 @@ import {
   type MarqueeSelectable,
 } from "./marquee-selection";
 import { createNodeAction } from "@/app/actions/node-actions";
+import { nodeCreateCommand } from "./node-history";
+import { useRecordNodeHistory } from "./use-node-history";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type {
   MarqueeSelectionMode,
@@ -241,6 +243,7 @@ function PinOverlayComponent({
   const ownsActiveViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
   const [, startTransition] = useTransition();
+  const recordNodeHistory = useRecordNodeHistory();
   const [marquee, setMarquee] = useState<{
     rect: MarqueeRect;
     direction: MarqueeDirection;
@@ -357,6 +360,7 @@ function PinOverlayComponent({
             created_during_recording_id: result.node.createdDuringRecordingId,
           },
         });
+        recordNodeHistory(nodeCreateCommand(walkthroughId, result.node.id));
         dispatchWalkthroughEvent("walkthrough.node.created", {
           walkthroughId,
           nodeId: result.node.id,

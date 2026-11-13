@@ -1,0 +1,284 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import type { AnnotationHistoryCommand } from "./stroke-layer/annotation-history";
+import {
+  useAnnotationMutationGate,
+  type AnnotationMutationGate,
+} from "./stroke-layer/use-annotation-mutation-gate";
+import {
+  useUndoStack,
+  type HistoryReplayResult,
+} from "./stroke-layer/use-undo-stack";
+import {
+  onAnnotationHistoryRequest,
+  publishAnnotationHistoryState,
+} from "./stroke-layer/undo-command-bus";
+import {
+  annotationHistoryDirection,
+  shouldIgnoreViewerHotkeyTarget,
+} from "./viewer-hotkeys";
+import { useViewerActiveState } from "./viewer-active-state";
+
+/**
+ * One undo timeline for the whole viewer: drawn annotations and nodes share
+ * it, so Undo always reverts the newest step whatever kind it was, and any
+ * new step clears Redo. Each layer registers a handler for its own kind and
+ * commits steps after the server confirms them.
+ */
+export type ViewerHistoryKind = "annotation" | "node";
+
+export type ViewerHistoryPart = {
+  kind: ViewerHistoryKind;
+  command: AnnotationHistoryCommand<unknown>;
+};
+
+export type ViewerHistoryStep = {
+  /** Steps committed with the same group id fold into one undo step. */
+  groupId: string | null;
+  parts: ViewerHistoryPart[];
+};
+
+export type ViewerHistoryHandler = (
+  direction: "undo" | "redo",
+  command: AnnotationHistoryCommand<unknown>,
+) => Promise<HistoryReplayResult<unknown>>;
+
+type ViewerHistoryCommand = AnnotationHistoryCommand<ViewerHistoryStep>;
+
+export type ViewerHistoryApi = {
+  mutationGate: AnnotationMutationGate | null;
+  commit: (
+    kind: ViewerHistoryKind,
+    command: AnnotationHistoryCommand<unknown>,
+    options?: { groupId?: string | null },
+  ) => void;
+  register: (
+    kind: ViewerHistoryKind,
+    handler: ViewerHistoryHandler,
+    beforeReplay?: () => void,
+  ) => () => void;
+  reportBusy: (kind: ViewerHistoryKind, busy: boolean) => void;
+};
+
+const noopHistory: ViewerHistoryApi = {
+  mutationGate: null,
+  commit: () => {},
+  register: () => () => {},
+  reportBusy: () => {},
+};
+
+const ViewerHistoryContext = createContext<ViewerHistoryApi>(noopHistory);
+
+export function useViewerHistory(): ViewerHistoryApi {
+  return useContext(ViewerHistoryContext);
+}
+
+/** Runs a step's parts in order (undo runs them backwards). */
+export async function replayViewerHistoryStep(
+  direction: "undo" | "redo",
+  step: ViewerHistoryStep,
+  handlers: ReadonlyMap<ViewerHistoryKind, ViewerHistoryHandler>,
+): Promise<{ ok: true; step: ViewerHistoryStep } | { ok: false }> {
+  const order = step.parts.map((_, index) => index);
+  if (direction === "undo") order.reverse();
+  const renewed = [...step.parts];
+  const done: number[] = [];
+  for (const index of order) {
+    const part = step.parts[index]!;
+    const handler = handlers.get(part.kind);
+    let result: HistoryReplayResult<unknown> = { ok: false };
+    if (handler) {
+      try {
+        result = await handler(direction, part.command);
+      } catch {
+        result = { ok: false };
+      }
+    }
+    if (!result.ok) {
+      // Put back what this step already changed, newest first.
+      const opposite = direction === "undo" ? "redo" : "undo";
+      for (const doneIndex of [...done].reverse()) {
+        const donePart = renewed[doneIndex]!;
+        const doneHandler = handlers.get(donePart.kind);
+        try {
+          await doneHandler?.(opposite, donePart.command);
+        } catch {
+          // The failure message from the first handler already shows.
+        }
+      }
+      return { ok: false };
+    }
+    if (result.command) renewed[index] = { ...part, command: result.command };
+    done.push(index);
+  }
+  return { ok: true, step: { ...step, parts: renewed } };
+}
+
+export function ViewerHistoryProvider({
+  walkthroughId,
+  children,
+}: {
+  walkthroughId: string;
+  children: ReactNode;
+}) {
+  const activeViewer = useViewerActiveState();
+  const ownsActiveViewer =
+    activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
+  const mutationGate = useAnnotationMutationGate();
+  const handlersRef = useRef(
+    new Map<ViewerHistoryKind, ViewerHistoryHandler>(),
+  );
+  const beforeReplayRef = useRef(new Map<ViewerHistoryKind, () => void>());
+  const [busyKinds, setBusyKinds] = useState<ReadonlySet<ViewerHistoryKind>>(
+    () => new Set(),
+  );
+
+  const apply = useCallback(
+    async (
+      direction: "undo" | "redo",
+      command: ViewerHistoryCommand,
+    ): Promise<HistoryReplayResult<ViewerHistoryStep>> => {
+      const result = await replayViewerHistoryStep(
+        direction,
+        command.undo,
+        handlersRef.current,
+      );
+      if (!result.ok) return { ok: false };
+      return {
+        ok: true,
+        command: {
+          walkthroughId: command.walkthroughId,
+          undo: result.step,
+          redo: result.step,
+        },
+      };
+    },
+    [],
+  );
+  const beforeReplay = useCallback(() => {
+    for (const callback of beforeReplayRef.current.values()) callback();
+  }, []);
+
+  const history = useUndoStack<ViewerHistoryStep>({
+    walkthroughId,
+    ownsActiveViewer,
+    apply,
+    mutationGate,
+    beforeReplay,
+  });
+  const { commit: commitStep, undo, redo, canUndo, canRedo, busy } = history;
+
+  const commit = useCallback<ViewerHistoryApi["commit"]>(
+    (kind, command, options) => {
+      const groupId = options?.groupId ?? null;
+      const part: ViewerHistoryPart = { kind, command };
+      const step: ViewerHistoryStep = { groupId, parts: [part] };
+      commitStep(
+        { walkthroughId: command.walkthroughId, undo: step, redo: step },
+        {
+          ignoreMutationGate: kind !== "annotation",
+          merge: groupId
+            ? (top) => {
+                if (top.undo.groupId !== groupId) return null;
+                const merged: ViewerHistoryStep = {
+                  groupId,
+                  parts: [...top.undo.parts, part],
+                };
+                return {
+                  walkthroughId: top.walkthroughId,
+                  undo: merged,
+                  redo: merged,
+                };
+              }
+            : undefined,
+        },
+      );
+    },
+    [commitStep],
+  );
+
+  const register = useCallback<ViewerHistoryApi["register"]>(
+    (kind, handler, before) => {
+      handlersRef.current.set(kind, handler);
+      if (before) beforeReplayRef.current.set(kind, before);
+      return () => {
+        if (handlersRef.current.get(kind) === handler) {
+          handlersRef.current.delete(kind);
+        }
+        if (before && beforeReplayRef.current.get(kind) === before) {
+          beforeReplayRef.current.delete(kind);
+        }
+      };
+    },
+    [],
+  );
+
+  const reportBusy = useCallback<ViewerHistoryApi["reportBusy"]>(
+    (kind, isBusy) => {
+      setBusyKinds((current) => {
+        if (current.has(kind) === isBusy) return current;
+        const next = new Set(current);
+        if (isBusy) next.add(kind);
+        else next.delete(kind);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const anyBusy = busy || busyKinds.size > 0;
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    publishAnnotationHistoryState(walkthroughId, {
+      canUndo,
+      canRedo,
+      busy: anyBusy,
+    });
+    const removeRequest = onAnnotationHistoryRequest(
+      walkthroughId,
+      (direction) => {
+        if (direction === "undo") void undo();
+        else void redo();
+      },
+    );
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      const direction = annotationHistoryDirection(event);
+      if (!direction) return;
+      event.preventDefault();
+      if (direction === "undo") void undo();
+      else void redo();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      removeRequest();
+      window.removeEventListener("keydown", handleKeyDown);
+      publishAnnotationHistoryState(walkthroughId, {
+        canUndo: false,
+        canRedo: false,
+        busy: false,
+      });
+    };
+  }, [anyBusy, canRedo, canUndo, ownsActiveViewer, redo, undo, walkthroughId]);
+
+  const value = useMemo<ViewerHistoryApi>(
+    () => ({ mutationGate, commit, register, reportBusy }),
+    [commit, mutationGate, register, reportBusy],
+  );
+
+  return (
+    <ViewerHistoryContext.Provider value={value}>
+      {children}
+    </ViewerHistoryContext.Provider>
+  );
+}

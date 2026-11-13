@@ -1,0 +1,148 @@
+// @vitest-environment jsdom
+
+import { act, cleanup, render } from "@testing-library/react";
+import { useEffect } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ViewerActiveStateProvider } from "./viewer-active-state";
+import {
+  ViewerHistoryProvider,
+  replayViewerHistoryStep,
+  useViewerHistory,
+  type ViewerHistoryApi,
+  type ViewerHistoryHandler,
+  type ViewerHistoryKind,
+} from "./viewer-history";
+import { requestAnnotationHistory } from "./stroke-layer/undo-command-bus";
+
+afterEach(() => cleanup());
+
+const WALK = "walk-1";
+
+function command(label: string) {
+  return { walkthroughId: WALK, undo: { label }, redo: { label } };
+}
+
+function recordingHandler(log: string[], kind: string): ViewerHistoryHandler {
+  return async (direction, cmd) => {
+    log.push(`${kind}:${direction}:${(cmd.undo as { label: string }).label}`);
+    return { ok: true, command: cmd };
+  };
+}
+
+function Harness({
+  onApi,
+  handlers,
+}: {
+  onApi: (api: ViewerHistoryApi) => void;
+  handlers: Partial<Record<ViewerHistoryKind, ViewerHistoryHandler>>;
+}) {
+  const api = useViewerHistory();
+  useEffect(() => {
+    onApi(api);
+    const removers = Object.entries(handlers).map(([kind, handler]) =>
+      api.register(kind as ViewerHistoryKind, handler!),
+    );
+    return () => removers.forEach((remove) => remove());
+  }, [api, handlers, onApi]);
+  return null;
+}
+
+function renderHistory(
+  handlers: Partial<Record<ViewerHistoryKind, ViewerHistoryHandler>>,
+) {
+  let api: ViewerHistoryApi | null = null;
+  render(
+    <ViewerActiveStateProvider value={{ walkthroughId: WALK, isActive: true }}>
+      <ViewerHistoryProvider walkthroughId={WALK}>
+        <Harness onApi={(next) => (api = next)} handlers={handlers} />
+      </ViewerHistoryProvider>
+    </ViewerActiveStateProvider>,
+  );
+  return () => api!;
+}
+
+async function press(direction: "undo" | "redo") {
+  await act(async () => {
+    requestAnnotationHistory(WALK, direction);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
+describe("ViewerHistoryProvider", () => {
+  it("undoes node and drawing steps on one timeline, newest first", async () => {
+    const log: string[] = [];
+    const getApi = renderHistory({
+      annotation: recordingHandler(log, "annotation"),
+      node: recordingHandler(log, "node"),
+    });
+    act(() => {
+      getApi().commit("annotation", command("stroke"));
+      getApi().commit("node", command("node-delete"));
+    });
+
+    await press("undo");
+    await press("undo");
+    await press("redo");
+
+    expect(log).toEqual([
+      "node:undo:node-delete",
+      "annotation:undo:stroke",
+      "annotation:redo:stroke",
+    ]);
+  });
+
+  it("folds steps that share a group id into one undo step", async () => {
+    const log: string[] = [];
+    const getApi = renderHistory({
+      annotation: recordingHandler(log, "annotation"),
+      node: recordingHandler(log, "node"),
+    });
+    act(() => {
+      getApi().commit("node", command("nodes"), { groupId: "press-1" });
+      getApi().commit("annotation", command("strokes"), { groupId: "press-1" });
+    });
+
+    await press("undo");
+    expect(log).toEqual(["annotation:undo:strokes", "node:undo:nodes"]);
+
+    log.length = 0;
+    await press("redo");
+    expect(log).toEqual(["node:redo:nodes", "annotation:redo:strokes"]);
+  });
+
+  it("presses Ctrl+Z through the provider", async () => {
+    const log: string[] = [];
+    const getApi = renderHistory({ node: recordingHandler(log, "node") });
+    act(() => getApi().commit("node", command("move")));
+    await act(async () => {
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "z", ctrlKey: true }),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(log).toEqual(["node:undo:move"]);
+  });
+});
+
+describe("replayViewerHistoryStep", () => {
+  it("puts back finished parts when a later part fails", async () => {
+    const log: string[] = [];
+    const handlers = new Map<ViewerHistoryKind, ViewerHistoryHandler>([
+      ["node", recordingHandler(log, "node")],
+      ["annotation", vi.fn(async () => ({ ok: false as const }))],
+    ]);
+    const result = await replayViewerHistoryStep(
+      "redo",
+      {
+        groupId: "g",
+        parts: [
+          { kind: "node", command: command("nodes") },
+          { kind: "annotation", command: command("strokes") },
+        ],
+      },
+      handlers,
+    );
+    expect(result.ok).toBe(false);
+    expect(log).toEqual(["node:redo:nodes", "node:undo:nodes"]);
+  });
+});
