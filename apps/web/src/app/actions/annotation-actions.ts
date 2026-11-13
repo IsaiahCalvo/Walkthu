@@ -1,5 +1,6 @@
 "use server";
 
+import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import { randomUUID } from "node:crypto";
 import { requireUser } from "@/lib/auth";
 import {
@@ -92,7 +93,10 @@ export type AnnotationStroke = {
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted";
   text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
-  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
+  shape?: {
+    kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
+  };
+  measure?: AnnotationMeasure;
 };
 
 export type CreateAnnotationInput = {

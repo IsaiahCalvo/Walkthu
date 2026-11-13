@@ -2,6 +2,7 @@ import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
 import type { ToolId } from "../viewer-toolbar";
 import { isShapeTool, type ShapeToolId } from "./shape-geometry";
+import { isPathTool } from "./path-tool";
 import type { StrokePoint } from "./stroke-path";
 
 // Style defaults — keep in sync with tiptap-drawing-canvas-tools.ts so users
@@ -68,7 +69,8 @@ export function isStrokeLayerTool(tool: ToolId): boolean {
     tool === "eraser" ||
     tool === "text" ||
     tool === "callout" ||
-    isShapeTool(tool)
+    isShapeTool(tool) ||
+    isPathTool(tool)
   );
 }
 

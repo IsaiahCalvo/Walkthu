@@ -1,3 +1,8 @@
+import {
+  isValidAnnotationMeasure,
+  type AnnotationMeasure,
+} from "@/lib/measure/measure-scale";
+
 export const ANNOTATION_MUTATION_LIMITS = {
   maxOperations: 50,
   maxSegmentsPerStroke: 64,
@@ -26,7 +31,10 @@ export type CanonicalAnnotationStroke = {
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted";
   text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
-  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
+  shape?: {
+    kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
+  };
+  measure?: AnnotationMeasure;
 };
 
 export type AnnotationMutationOperation =
@@ -147,6 +155,30 @@ function samePoint(
   );
 }
 
+function copyMeasure(measure: AnnotationMeasure): AnnotationMeasure {
+  return {
+    kind: measure.kind,
+    ...(measure.scale
+      ? {
+          scale: {
+            ptPerUnit: measure.scale.ptPerUnit,
+            unit: measure.scale.unit,
+            label: measure.scale.label,
+          },
+        }
+      : {}),
+  };
+}
+
+/** Shoelace sum over a closed ring, as the database validator computes it. */
+function ringArea(ring: AnnotationPoint[]) {
+  let area = 0;
+  for (let i = 0; i < ring.length - 1; i += 1) {
+    area += ring[i]!.xPct * ring[i + 1]!.yPct - ring[i + 1]!.xPct * ring[i]!.yPct;
+  }
+  return area;
+}
+
 function validShape(
   value: unknown,
   geometry: CanonicalAnnotationStroke["geometry"],
@@ -187,6 +219,20 @@ function validShape(
       distinctPointCount(segment) === 4
     );
   }
+  if (value.kind === "polyline") {
+    const segment = segments[0];
+    return segments.length === 1 && distinctPointCount(segment ?? []) >= 2;
+  }
+  if (value.kind === "polygon") {
+    const segment = segments[0] ?? [];
+    return (
+      segments.length === 1 &&
+      segment.length >= 4 &&
+      samePoint(segment[0], segment[segment.length - 1]) &&
+      distinctPointCount(segment) >= 3 &&
+      Math.abs(ringArea(segment)) > 1e-10
+    );
+  }
   if (value.kind === "ellipse") {
     const segment = segments[0];
     return (
@@ -215,6 +261,7 @@ export function normalizeAnnotationStroke(
       "lineStyle",
       "text",
       "shape",
+      "measure",
     ]) ||
     !Array.isArray(value.points)
   ) {
@@ -323,6 +370,16 @@ export function normalizeAnnotationStroke(
     return { ok: false };
   }
   if (
+    value.measure !== undefined &&
+    (value.text !== undefined ||
+      !isValidAnnotationMeasure(
+        value.measure,
+        isRecord(value.shape) ? String(value.shape.kind) : undefined,
+      ))
+  ) {
+    return { ok: false };
+  }
+  if (
     value.lineStyle !== undefined &&
     value.lineStyle !== "solid" &&
     value.lineStyle !== "dashed" &&
@@ -379,6 +436,9 @@ export function normalizeAnnotationStroke(
               ).kind,
             },
           }),
+      ...(value.measure === undefined
+        ? {}
+        : { measure: copyMeasure(value.measure as AnnotationMeasure) }),
     },
     points: pointCount,
   };

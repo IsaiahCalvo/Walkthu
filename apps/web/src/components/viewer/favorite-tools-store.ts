@@ -74,6 +74,8 @@ const TOOL_IDS: ReadonlySet<ToolId> = new Set([
   "shape-arrow",
   "shape-rect",
   "shape-ellipse",
+  "shape-polyline",
+  "shape-polygon",
 ]);
 
 const TOOL_LABELS: Record<ToolId, string> = {
@@ -89,6 +91,8 @@ const TOOL_LABELS: Record<ToolId, string> = {
   "shape-arrow": "Arrow",
   "shape-rect": "Rectangle",
   "shape-ellipse": "Ellipse",
+  "shape-polyline": "Polyline",
+  "shape-polygon": "Polygon",
 };
 
 const DEFAULT_FAVORITES: FavoriteToolPreset[] = [

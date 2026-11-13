@@ -59,6 +59,76 @@ describe("annotation mutation contract", () => {
     })).toEqual({ ok: false, reason: "Invalid annotation stroke." });
   });
 
+  it("accepts polylines, polygons and measurements the database accepts", () => {
+    const create = (strokeValue: Record<string, unknown>) =>
+      normalizeAnnotationMutation({
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: MUTATION_ID,
+        operations: [{
+          type: "create",
+          annotationId: ANNOTATION_ID,
+          floorId: FLOOR_ID,
+          pageIndex: 0,
+          kind: "pen",
+          stroke: { color: "#111111", opacity: 1, widthPx: 2, ...strokeValue },
+        }],
+      });
+    const run = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.4, yPct: 0.1 },
+      { xPct: 0.4, yPct: 0.5 },
+    ];
+    const ring = [...run, run[0]!];
+    const flat = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.2, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const line = run.slice(0, 2);
+    const geometry = (points: typeof run) => ({ type: "centerline", segments: [points] });
+    const scale = { ptPerUnit: 18, unit: "ft", label: '1/4" = 1\'' };
+
+    expect(create({ points: run, geometry: geometry(run), shape: { kind: "polyline" } }).ok).toBe(true);
+    expect(create({ points: ring, geometry: geometry(ring), shape: { kind: "polygon" } }).ok).toBe(true);
+    // Open, flat or two-corner polygons are refused, as in the database.
+    expect(create({ points: run, geometry: geometry(run), shape: { kind: "polygon" } }).ok).toBe(false);
+    expect(create({ points: flat, geometry: geometry(flat), shape: { kind: "polygon" } }).ok).toBe(false);
+
+    const measured = create({
+      points: line,
+      geometry: geometry(line),
+      shape: { kind: "line" },
+      measure: { kind: "length", scale },
+    });
+    expect(measured.ok).toBe(true);
+    expect(
+      measured.ok && measured.value.operations[0]!.type === "create"
+        ? measured.value.operations[0]!.stroke.measure
+        : null,
+    ).toEqual({ kind: "length", scale });
+    expect(create({
+      points: ring,
+      geometry: geometry(ring),
+      shape: { kind: "polygon" },
+      measure: { kind: "area", scale },
+    }).ok).toBe(true);
+    // Length on a polygon, a measure on plain ink and a bad unit are refused.
+    expect(create({
+      points: ring,
+      geometry: geometry(ring),
+      shape: { kind: "polygon" },
+      measure: { kind: "length", scale },
+    }).ok).toBe(false);
+    expect(create({ points: line, geometry: geometry(line), measure: { kind: "length", scale } }).ok).toBe(false);
+    expect(create({
+      points: line,
+      geometry: geometry(line),
+      shape: { kind: "line" },
+      measure: { kind: "length", scale: { ...scale, unit: "mi" } },
+    }).ok).toBe(false);
+  });
+
   it("normalizes deterministic create and restore operations", () => {
     const shapeStroke = {
       ...stroke,

@@ -91,6 +91,14 @@ import {
   shapeDragDistancePx,
 } from "./shape-geometry";
 import {
+  PATH_CLOSE_SNAP_PX,
+  addPathClick,
+  isPathTool,
+  pathDraftStroke,
+  pathPreviewPoints,
+  type PathDraft,
+} from "./path-tool";
+import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
   isPartialErasePageWithinBudget,
@@ -575,15 +583,33 @@ function PageStrokeOverlay({
     value: string;
   } | null>(null);
 
+  const [pathDraft, setPathDraftState] = useState<PathDraft | null>(null);
+  // Mirrors pathDraft for the tool-switch cleanup, which runs after the
+  // render that changed tools and so cannot read the state it closed over.
+  const pathDraftRef = useRef<PathDraft | null>(null);
+  const setPathDraft = useCallback((next: PathDraft | null) => {
+    pathDraftRef.current = next;
+    setPathDraftState(next);
+  }, []);
+  const [pathHover, setPathHover] = useState<{
+    point: StrokePoint;
+    constrain: boolean;
+  } | null>(null);
+
   const isDrawingToolActive = isDrawingTool(activeTool);
   const isShapeToolActive = isShapeTool(activeTool);
+  const isPathToolActive = isPathTool(activeTool);
   const isTextToolActive = activeTool === "text" || activeTool === "callout";
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
   const partialEraserActive = isEraserTool && eraserMode === "partial";
   const interactive =
     canMutate &&
-    (isDrawingToolActive || isShapeToolActive || isTextToolActive || partialEraserActive);
+    (isDrawingToolActive ||
+      isShapeToolActive ||
+      isPathToolActive ||
+      isTextToolActive ||
+      partialEraserActive);
   const rootPointerEvents =
     canMutate && isNearViewport && interactive ? "auto" : "none";
   const shouldPaintAnnotations = isNearViewport || liveStroke !== null;
@@ -785,6 +811,84 @@ function PageStrokeOverlay({
     ],
   );
 
+  const commitPathDraft = useCallback(
+    (draft: PathDraft) => {
+      setPathDraft(null);
+      setPathHover(null);
+      const stroke = pathDraftStroke({
+        draft,
+        color: penStyle.color,
+        widthPx: penStyle.widthPx,
+        lineStyle: penStyle.lineStyle ?? "solid",
+      });
+      if (!stroke) return;
+      onTextCreate({
+        pageKey,
+        floorId,
+        pageIndex,
+        kind: "pen",
+        points: stroke.points,
+        pointerId: -1,
+        shapeStroke: stroke,
+      });
+    },
+    [
+      floorId,
+      onTextCreate,
+      pageIndex,
+      pageKey,
+      penStyle.color,
+      penStyle.lineStyle,
+      penStyle.widthPx,
+      setPathDraft,
+    ],
+  );
+  const commitPathDraftRef = useRef(commitPathDraft);
+  useEffect(() => {
+    commitPathDraftRef.current = commitPathDraft;
+  }, [commitPathDraft]);
+
+  // Enter finishes, Escape cancels, Backspace takes back the last corner.
+  // Capture phase so viewer shortcuts (Escape to Select, Delete selection)
+  // don't also act while a path is open.
+  useEffect(() => {
+    if (!pathDraft) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        event.stopPropagation();
+        commitPathDraft(pathDraft);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setPathDraft(null);
+        setPathHover(null);
+      } else if (event.key === "Backspace" || event.key === "Delete") {
+        event.preventDefault();
+        event.stopPropagation();
+        setPathDraft(
+          pathDraft.points.length > 1
+            ? { ...pathDraft, points: pathDraft.points.slice(0, -1) }
+            : null,
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [commitPathDraft, pathDraft, setPathDraft]);
+
+  // Switching tools (or leaving the page) keeps a path that is already long
+  // enough to save.
+  useEffect(() => {
+    if (!isPathToolActive) return;
+    return () => {
+      const draft = pathDraftRef.current;
+      if (draft) {
+        commitPathDraftRef.current(draft);
+      }
+    };
+  }, [activeTool, isPathToolActive]);
+
   const handlePointerDown = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
       if (!canMutate) return;
@@ -801,6 +905,24 @@ function PageStrokeOverlay({
         eraseDragRef.current = drag;
         eraseBudgetRejectedRef.current = false;
         previewPartialErase(drag.points);
+        return;
+      }
+      if (isPathToolActive && isPathTool(activeTool)) {
+        if (e.button !== 0) return;
+        const point = eventToPercent(e);
+        if (!point) return;
+        e.preventDefault();
+        const result = addPathClick(pathDraft, activeTool, point, {
+          pageWidth: pageRect.w,
+          pageHeight: pageRect.h,
+          constrain: e.shiftKey,
+        });
+        if (result.type === "finish") {
+          commitPathDraft(result.draft);
+        } else {
+          setPathDraft(result.draft);
+          setPathHover(null);
+        }
         return;
       }
       if (isTextToolActive) {
@@ -866,16 +988,22 @@ function PageStrokeOverlay({
     [
       activeTool,
       canMutate,
+      commitPathDraft,
       eventToPercent,
       floorId,
       isDrawingToolActive,
+      isPathToolActive,
       isShapeToolActive,
       isTextToolActive,
       onStrokeStart,
+      pageRect.h,
+      pageRect.w,
       partialEraserActive,
+      pathDraft,
       pageIndex,
       pageKey,
       previewPartialErase,
+      setPathDraft,
     ],
   );
 
@@ -924,6 +1052,11 @@ function PageStrokeOverlay({
         }
         return;
       }
+      if (pathDraft) {
+        const point = eventToPercent(e);
+        if (point) setPathHover({ point, constrain: e.shiftKey });
+        return;
+      }
       if (!liveStroke) return;
       if (e.pointerId !== liveStroke.pointerId) return;
       const point = eventToPercent(e);
@@ -951,6 +1084,7 @@ function PageStrokeOverlay({
       pageKey,
       pageRect.h,
       pageRect.w,
+      pathDraft,
       previewPartialErase,
       transformSession,
     ],
@@ -1173,7 +1307,11 @@ function PageStrokeOverlay({
           pointerEvents: rootPointerEvents,
           // Pen/highlighter: crosshair cursor matches place-node UX.
           cursor:
-            isDrawingToolActive || isShapeToolActive || isTextToolActive || partialEraserActive
+            isDrawingToolActive ||
+            isShapeToolActive ||
+            isPathToolActive ||
+            isTextToolActive ||
+            partialEraserActive
               ? "crosshair"
               : isEraserTool
                 ? "pointer"
@@ -1184,6 +1322,7 @@ function PageStrokeOverlay({
             canMutate &&
             (isDrawingToolActive ||
               isShapeToolActive ||
+              isPathToolActive ||
               isTextToolActive ||
               isEraserTool ||
               isSelectTool)
@@ -1367,6 +1506,54 @@ function PageStrokeOverlay({
             vectorEffect="non-scaling-stroke"
             pointerEvents="none"
           />
+        ) : null}
+
+        {pathDraft && pageRect.w > 0 && pageRect.h > 0 ? (
+          <g data-path-draft={pathDraft.tool} pointerEvents="none">
+            <path
+              d={pointsToSvgPath(
+                pathPreviewPoints(pathDraft, pathHover?.point ?? null, {
+                  pageWidth: pageRect.w,
+                  pageHeight: pageRect.h,
+                  constrain: pathHover?.constrain ?? false,
+                }),
+                pageRect.w,
+                pageRect.h,
+              )}
+              stroke={penStyle.color}
+              strokeWidth={penStyle.widthPx}
+              strokeDasharray={
+                penStyle.lineStyle === "dashed"
+                  ? `${penStyle.widthPx * 4} ${penStyle.widthPx * 2.5}`
+                  : penStyle.lineStyle === "dotted"
+                    ? `0 ${penStyle.widthPx * 2.2}`
+                    : undefined
+              }
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+              vectorEffect="non-scaling-stroke"
+            />
+            {pathDraft.points.map((point, index) => (
+              <circle
+                key={index}
+                data-path-corner={index}
+                cx={point.xPct * pageRect.w}
+                cy={point.yPct * pageRect.h}
+                r={
+                  (index === 0 &&
+                  pathDraft.tool === "shape-polygon" &&
+                  pathDraft.points.length >= 3
+                    ? PATH_CLOSE_SNAP_PX * 0.6
+                    : 3.5) * visualScreenToLocalScale
+                }
+                fill="var(--bg-elev-1, #ffffff)"
+                stroke="var(--accent, #2563eb)"
+                strokeWidth={1.5}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </g>
         ) : null}
 
         {textDraft && pageRect.w > 0 && pageRect.h > 0 ? (
