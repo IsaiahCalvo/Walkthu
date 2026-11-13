@@ -127,6 +127,7 @@ import {
   type EditablePoly,
 } from "./poly-edit";
 import { patchTextFormat, textFormatStyle, type TextFormat } from "@/lib/text-format";
+import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import {
   MEASURE_SET_SCALE_EVENT,
   isMeasureTool,
@@ -526,6 +527,7 @@ export function StrokeLayer({
                     endArrowhead: annotation.stroke.shape.arrowheadStyle ?? "none",
                     fillColor: annotation.stroke.shape.fillColor ?? "none",
                     fillOpacity: annotation.stroke.shape.fillOpacity,
+                    cloudIntensity: annotation.stroke.shape.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY,
                     measure: Boolean(annotation.stroke.measure),
                   }
                 : {}),
@@ -642,6 +644,7 @@ type PageStrokeOverlayProps = {
     | "endArrowhead"
     | "fillColor"
     | "fillOpacity"
+    | "cloudIntensity"
   >;
   highlighterStyle: { color: string; widthPx: number };
   textStyle: { color: string; widthPx: number; opacity: number; textFormat?: TextFormat };
@@ -1127,6 +1130,7 @@ function PageStrokeOverlay({
         endArrowhead: penStyle.endArrowhead,
         fillColor: penStyle.fillColor,
         fillOpacity: penStyle.fillOpacity,
+        cloudIntensity: penStyle.cloudIntensity,
       });
       if (!stroke) return;
       onTextCreate({
@@ -1150,6 +1154,7 @@ function PageStrokeOverlay({
       penStyle.endArrowhead,
       penStyle.fillColor,
       penStyle.fillOpacity,
+      penStyle.cloudIntensity,
       penStyle.lineStyle,
       penStyle.startArrowhead,
       penStyle.widthPx,
@@ -1653,6 +1658,7 @@ function PageStrokeOverlay({
             endArrowhead: penStyle.endArrowhead,
             fillColor: penStyle.fillColor,
             fillOpacity: penStyle.fillOpacity,
+            cloudIntensity: penStyle.cloudIntensity,
           });
           return shapeStroke
             ? { ...stroke, points: shapeStroke.points, shapeStroke }
@@ -1687,6 +1693,7 @@ function PageStrokeOverlay({
       penStyle.endArrowhead,
       penStyle.fillColor,
       penStyle.fillOpacity,
+      penStyle.cloudIntensity,
     ],
   );
 
@@ -1730,6 +1737,7 @@ function PageStrokeOverlay({
           endArrowhead: penStyle.endArrowhead,
           fillColor: penStyle.fillColor,
           fillOpacity: penStyle.fillOpacity,
+          cloudIntensity: penStyle.cloudIntensity,
         })
       : null;
   // Cloud scallops are sized in PDF points, like Survey's.

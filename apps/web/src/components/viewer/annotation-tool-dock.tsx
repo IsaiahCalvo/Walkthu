@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { patchTextFormat, type TextFormat, type TextFormatPatch } from "@/lib/text-format";
 import {
   useEffect,
@@ -18,6 +19,7 @@ import {
   type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
 import {
+  CLOUD_BUMP_SIZES,
   DEFAULT_FILL_OPACITY,
   isShapeTool,
   type ShapeToolId,
@@ -498,6 +500,33 @@ export function FillControl({
   );
 }
 
+/** A cloud's bump size, as a row of steps on Survey's 1–20 scale. */
+export function CloudBumpControl({
+  value,
+  onChange,
+}: {
+  value: number;
+  onChange: (cloudIntensity: number) => void;
+}) {
+  return (
+    <div className="flex items-center gap-0.5" role="group" aria-label="Cloud bump size">
+      <span className="mr-1 text-xs text-[#8d96a6]">Bump</span>
+      {CLOUD_BUMP_SIZES.map((size) => (
+        <button
+          key={size}
+          type="button"
+          aria-label={`Bump ${size}`}
+          aria-pressed={value === size}
+          onClick={() => onChange(size)}
+          className="flex h-8 min-w-6 items-center justify-center rounded-sm px-1 text-[12px] text-[#d6dbe3] hover:bg-[#2a3140] aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+        >
+          {size}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const FORMAT_FLAGS = [
   { key: "bold", label: "Bold", glyph: "B", style: { fontWeight: 700 } },
   { key: "italic", label: "Italic", glyph: "I", style: { fontStyle: "italic", fontFamily: "Georgia, serif" } },
@@ -813,6 +842,12 @@ export function AnnotationToolDock({
           onChange={(lineStyle) => change({ lineStyle })}
           placement={placement}
           allowCloud={CLOUD_TOOLS.has(activeTool)}
+        />
+      ) : null}
+      {style.lineStyle === "cloud" && CLOUD_TOOLS.has(activeTool) ? (
+        <CloudBumpControl
+          value={style.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY}
+          onChange={(cloudIntensity) => change({ cloudIntensity })}
         />
       ) : null}
       {FILL_TOOLS.has(activeTool) ? (

@@ -91,6 +91,8 @@ export type WalkthroughStrokeSelectionStyle = {
   /** "none" when a closed shape has no fill. */
   fillColor?: string;
   fillOpacity?: number;
+  /** A cloud's bump size, 1–20. */
+  cloudIntensity?: number;
   /** Measurements keep a plain line: no cloud. */
   measure?: boolean;
   /** Set for a text box or callout, whose words can be formatted. */
@@ -106,6 +108,7 @@ export type WalkthroughStrokeStylePatch = {
   endArrowhead?: ArrowheadStyle;
   fillColor?: string;
   fillOpacity?: number;
+  cloudIntensity?: number;
   textFormat?: TextFormatPatch;
 };
 

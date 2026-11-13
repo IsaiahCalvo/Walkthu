@@ -1,6 +1,6 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { normalizeAnnotationStroke, type ArrowheadStyle } from "@/lib/annotation-mutation";
-import { arrowheadFields, fillFields } from "./shape-geometry";
+import { arrowheadFields, cloudFields, fillFields } from "./shape-geometry";
 import type { StrokePoint } from "./stroke-path";
 import { isMeasureTool, type MeasureToolId } from "./measure-tool";
 
@@ -143,6 +143,7 @@ export function pathDraftStroke({
   endArrowhead,
   fillColor,
   fillOpacity,
+  cloudIntensity,
 }: {
   draft: PathDraft;
   color: string;
@@ -152,6 +153,7 @@ export function pathDraftStroke({
   endArrowhead?: ArrowheadStyle;
   fillColor?: string;
   fillOpacity?: number;
+  cloudIntensity?: number;
 }): AnnotationStroke | null {
   const corners = draft.points.slice(0, PATH_MAX_POINTS - 1);
   const distinct = distinctCount(corners);
@@ -166,8 +168,16 @@ export function pathDraftStroke({
     widthPx,
     lineStyle,
     shape: isPolygon
-      ? { kind: "polygon" as const, ...fillFields("polygon", fillColor, fillOpacity) }
-      : { kind: "polyline" as const, ...arrowheadFields(startArrowhead, endArrowhead) },
+      ? {
+          kind: "polygon" as const,
+          ...fillFields("polygon", fillColor, fillOpacity),
+          ...cloudFields(lineStyle, cloudIntensity),
+        }
+      : {
+          kind: "polyline" as const,
+          ...arrowheadFields(startArrowhead, endArrowhead),
+          ...cloudFields(lineStyle, cloudIntensity),
+        },
   } satisfies AnnotationStroke;
   const normalized = normalizeAnnotationStroke(stroke);
   return normalized.ok ? normalized.value : null;
