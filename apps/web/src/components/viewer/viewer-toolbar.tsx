@@ -29,6 +29,7 @@ import {
 import { AnnotationToolDock } from "./annotation-tool-dock";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
+import { isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
 import {
   captureFavoriteToolPreset,
   favoriteToolPresetMatches,
@@ -46,7 +47,8 @@ export type ToolId =
   | "text"
   | "callout"
   | ShapeToolId
-  | PathToolId;
+  | PathToolId
+  | MeasureToolId;
 
 export const VIEWER_TOOLS: Array<{
   id: ToolId;
@@ -60,7 +62,8 @@ export const VIEWER_TOOLS: Array<{
     | "survey-text"
     | "survey-callout"
     | ShapeToolId
-    | PathToolId;
+    | PathToolId
+    | MeasureToolId;
   label: string;
   ariaLabel: string;
 }> = [
@@ -125,6 +128,18 @@ export const VIEWER_TOOLS: Array<{
     icon: "shape-polygon",
     label: "Polygon",
     ariaLabel: "Polygon tool",
+  },
+  {
+    id: "measure-length",
+    icon: "measure-length",
+    label: "Measure length",
+    ariaLabel: "Measure length tool",
+  },
+  {
+    id: "measure-area",
+    icon: "measure-area",
+    label: "Measure area",
+    ariaLabel: "Measure area tool",
   },
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
@@ -276,6 +291,20 @@ export function ViewerToolIcon({ icon }: { icon: IconName }) {
           <polygon points="12 3 21 10 17 20 7 20 3 10" {...stroke} />
         </svg>
       );
+    case "measure-length":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <rect x="2.5" y="8" width="19" height="8" rx="1" {...stroke} />
+          <path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5" {...stroke} />
+        </svg>
+      );
+    case "measure-area":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <path d="M4 4h16v16H4z" {...stroke} strokeDasharray="3 2" />
+          <path d="M8 16V8l8 8V8" {...stroke} />
+        </svg>
+      );
     case "survey-text":
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
@@ -306,7 +335,7 @@ const DRAW_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["pen", "highlighter", "eraser"] as ToolId[]).includes(tool.id),
 );
 function isShapeGroupTool(tool: ToolId) {
-  return isShapeTool(tool) || isPathTool(tool);
+  return isShapeTool(tool) || isPathTool(tool) || isMeasureTool(tool);
 }
 const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeGroupTool(tool.id));
 const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>

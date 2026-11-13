@@ -10,10 +10,15 @@ import {
 } from "./stroke-layer/stroke-style-store";
 import { isShapeTool, type ShapeToolId } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
+import {
+  MEASURE_SET_SCALE_EVENT,
+  isMeasureTool,
+  type MeasureToolId,
+} from "./stroke-layer/measure-tool";
 import type { ToolId } from "./viewer-toolbar";
 
 type AnnotationToolDockProps = {
-  activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout"> | ShapeToolId | PathToolId;
+  activeTool: Extract<ToolId, "pen" | "highlighter" | "eraser" | "text" | "callout"> | ShapeToolId | PathToolId | MeasureToolId;
   placement?: "floating" | "command-bar";
 };
 
@@ -349,8 +354,18 @@ export function AnnotationToolDock({
     <div data-testid="annotation-tool-dock" className={rootClass}>
       <ColorControl style={style} onChange={change} placement={placement} />
       <WidthControl value={style.widthPx} onChange={(widthPx) => change({ widthPx })} placement={placement} label={kind === "text" ? "Font size" : "Width"} />
-      {isShapeTool(activeTool) || isPathTool(activeTool) ? (
+      {isShapeTool(activeTool) || isPathTool(activeTool) || isMeasureTool(activeTool) ? (
         <StyleControl value={style.lineStyle ?? "solid"} onChange={(lineStyle) => change({ lineStyle })} placement={placement} />
+      ) : null}
+      {isMeasureTool(activeTool) ? (
+        <button
+          type="button"
+          data-testid="measure-set-scale"
+          onClick={() => window.dispatchEvent(new CustomEvent(MEASURE_SET_SCALE_EVENT))}
+          className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] hover:bg-[#2a3140] hover:text-white"
+        >
+          Set scale
+        </button>
       ) : null}
     </div>
   );

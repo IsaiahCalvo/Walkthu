@@ -93,11 +93,28 @@ import {
 import {
   PATH_CLOSE_SNAP_PX,
   addPathClick,
-  isPathTool,
+  closesRing,
+  isClickPathTool,
   pathDraftStroke,
   pathPreviewPoints,
   type PathDraft,
 } from "./path-tool";
+import {
+  MEASURE_SET_SCALE_EVENT,
+  isMeasureTool,
+  measureKindForTool,
+  measuredValuePt,
+  measurementLabel,
+  measurementStroke,
+  pageMeasureScale,
+  readPageSizePt,
+  restampMeasurements,
+  type MeasurementLabel,
+  type PageSizePt,
+} from "./measure-tool";
+import { MeasureScalePrompt } from "./measure-scale-prompt";
+import type { MeasureScale } from "@/lib/measure/measure-scale";
+import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
@@ -511,7 +528,7 @@ type PageStrokeOverlayProps = {
     annotation: ServerAnnotationRecord,
     stroke: AnnotationStroke,
   ) => void;
-  onPartialErase: (changes: SavedStrokeMutation[]) => void;
+  onPartialErase: (changes: SavedStrokeMutation[]) => void | Promise<void>;
   onPartialEraseRejected: () => void;
   onSelectAnnotation: (annotationId: string) => void;
   onClearSelection: () => void;
@@ -598,7 +615,18 @@ function PageStrokeOverlay({
 
   const isDrawingToolActive = isDrawingTool(activeTool);
   const isShapeToolActive = isShapeTool(activeTool);
-  const isPathToolActive = isPathTool(activeTool);
+  const isPathToolActive = isClickPathTool(activeTool);
+  const isMeasureToolActive = isMeasureTool(activeTool);
+  const [pageSizePt, setPageSizePt] = useState<PageSizePt | null>(null);
+  // Set scale was pressed: the next measurement asks for the scale again.
+  const [calibrating, setCalibrating] = useState(false);
+  const [scalePrompt, setScalePrompt] = useState<{
+    draft: PathDraft;
+    /** Screen position (CSS px) beside the last corner, kept in the window. */
+    left: number;
+    top: number;
+  } | null>(null);
+  const pageScale = useMemo(() => pageMeasureScale(annotations), [annotations]);
   const isTextToolActive = activeTool === "text" || activeTool === "callout";
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
@@ -633,6 +661,10 @@ function PageStrokeOverlay({
       const height = svg.clientHeight || parent.clientHeight || rect.height;
       setPageRect((prev) =>
         prev.w === width && prev.h === height ? prev : { w: width, h: height },
+      );
+      const sizePt = readPageSizePt(svg);
+      setPageSizePt((prev) =>
+        prev?.width === sizePt?.width && prev?.height === sizePt?.height ? prev : sizePt,
       );
       const nextScale = screenToLocalScale(svg);
       setVisualScreenToLocalScale((previous) =>
@@ -811,12 +843,13 @@ function PageStrokeOverlay({
     ],
   );
 
-  const commitPathDraft = useCallback(
-    (draft: PathDraft) => {
-      setPathDraft(null);
-      setPathHover(null);
-      const stroke = pathDraftStroke({
-        draft,
+  const saveMeasurement = useCallback(
+    (draft: PathDraft, scale: MeasureScale) => {
+      if (!isMeasureTool(draft.tool)) return;
+      const stroke = measurementStroke({
+        kind: measureKindForTool(draft.tool),
+        corners: draft.points,
+        scale,
         color: penStyle.color,
         widthPx: penStyle.widthPx,
         lineStyle: penStyle.lineStyle ?? "solid",
@@ -840,6 +873,81 @@ function PageStrokeOverlay({
       penStyle.color,
       penStyle.lineStyle,
       penStyle.widthPx,
+    ],
+  );
+
+  const applyScaleFromPrompt = useCallback(
+    async (scale: MeasureScale) => {
+      const draft = scalePrompt?.draft ?? null;
+      setScalePrompt(null);
+      setCalibrating(false);
+      // Re-stamp this sheet's other measurements first (one undo step); the
+      // save lock takes one change at a time.
+      const changes = restampMeasurements(annotations, scale).slice(
+        0,
+        ANNOTATION_MUTATION_LIMITS.maxOperations,
+      );
+      if (changes.length > 0) await onPartialErase(changes);
+      if (draft) saveMeasurement(draft, scale);
+    },
+    [annotations, onPartialErase, saveMeasurement, scalePrompt],
+  );
+
+  const commitPathDraft = useCallback(
+    (draft: PathDraft) => {
+      setPathDraft(null);
+      setPathHover(null);
+      if (isMeasureTool(draft.tool)) {
+        if (!calibrating && pageScale) {
+          saveMeasurement(draft, pageScale);
+        } else if (
+          new Set(draft.points.map((point) => `${point.xPct}:${point.yPct}`)).size >=
+          (closesRing(draft.tool) ? 3 : 2)
+        ) {
+          const svgRect = svgRef.current?.getBoundingClientRect();
+          const last = draft.points[draft.points.length - 1]!;
+          const promptWidth = 260;
+          const promptHeight = 240;
+          const viewportWidth = typeof window === "undefined" ? 1024 : window.innerWidth;
+          const viewportHeight = typeof window === "undefined" ? 768 : window.innerHeight;
+          const anchorX = svgRect ? svgRect.left + last.xPct * svgRect.width : 0;
+          const anchorY = svgRect ? svgRect.top + last.yPct * svgRect.height : 0;
+          setScalePrompt({
+            draft,
+            left: Math.max(8, Math.min(anchorX + 12, viewportWidth - promptWidth - 8)),
+            top: Math.max(8, Math.min(anchorY + 12, viewportHeight - promptHeight - 8)),
+          });
+        }
+        return;
+      }
+      const stroke = pathDraftStroke({
+        draft,
+        color: penStyle.color,
+        widthPx: penStyle.widthPx,
+        lineStyle: penStyle.lineStyle ?? "solid",
+      });
+      if (!stroke) return;
+      onTextCreate({
+        pageKey,
+        floorId,
+        pageIndex,
+        kind: "pen",
+        points: stroke.points,
+        pointerId: -1,
+        shapeStroke: stroke,
+      });
+    },
+    [
+      floorId,
+      onTextCreate,
+      pageIndex,
+      pageKey,
+      calibrating,
+      pageScale,
+      penStyle.color,
+      penStyle.lineStyle,
+      penStyle.widthPx,
+      saveMeasurement,
       setPathDraft,
     ],
   );
@@ -877,6 +985,13 @@ function PageStrokeOverlay({
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [commitPathDraft, pathDraft, setPathDraft]);
 
+  useEffect(() => {
+    if (!isMeasureToolActive) return;
+    const onSetScale = () => setCalibrating(true);
+    window.addEventListener(MEASURE_SET_SCALE_EVENT, onSetScale);
+    return () => window.removeEventListener(MEASURE_SET_SCALE_EVENT, onSetScale);
+  }, [isMeasureToolActive]);
+
   // Switching tools (or leaving the page) keeps a path that is already long
   // enough to save.
   useEffect(() => {
@@ -907,7 +1022,8 @@ function PageStrokeOverlay({
         previewPartialErase(drag.points);
         return;
       }
-      if (isPathToolActive && isPathTool(activeTool)) {
+      if (isClickPathTool(activeTool)) {
+        if (scalePrompt) return;
         if (e.button !== 0) return;
         const point = eventToPercent(e);
         if (!point) return;
@@ -992,7 +1108,6 @@ function PageStrokeOverlay({
       eventToPercent,
       floorId,
       isDrawingToolActive,
-      isPathToolActive,
       isShapeToolActive,
       isTextToolActive,
       onStrokeStart,
@@ -1003,6 +1118,7 @@ function PageStrokeOverlay({
       pageIndex,
       pageKey,
       previewPartialErase,
+      scalePrompt,
       setPathDraft,
     ],
   );
@@ -1414,7 +1530,16 @@ function PageStrokeOverlay({
                 : geometry?.type === "centerline"
                   ? segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
                   : "";
-              return (
+              const label =
+                stroke.measure && pageSizePt && geometry?.type === "centerline"
+                  ? measurementLabel(
+                      stroke.measure.kind,
+                      geometry.segments[0] ?? [],
+                      stroke.measure.scale,
+                      pageSizePt,
+                    )
+                  : null;
+              const inkPath = (
                 <path
                   key={a.id}
                   data-annotation-id={a.id}
@@ -1448,6 +1573,19 @@ function PageStrokeOverlay({
                     pointerEvents: "none",
                   }}
                 />
+              );
+              if (!label || !pageSizePt) return inkPath;
+              return (
+                <g key={a.id}>
+                  {inkPath}
+                  <MeasureLabelText
+                    label={label}
+                    color={stroke.color}
+                    pageRect={pageRect}
+                    pageSizePt={pageSizePt}
+                    annotationId={a.id}
+                  />
+                </g>
               );
             })
           : null}
@@ -1542,7 +1680,7 @@ function PageStrokeOverlay({
                 cy={point.yPct * pageRect.h}
                 r={
                   (index === 0 &&
-                  pathDraft.tool === "shape-polygon" &&
+                  closesRing(pathDraft.tool) &&
                   pathDraft.points.length >= 3
                     ? PATH_CLOSE_SNAP_PX * 0.6
                     : 3.5) * visualScreenToLocalScale
@@ -1553,7 +1691,51 @@ function PageStrokeOverlay({
                 vectorEffect="non-scaling-stroke"
               />
             ))}
+            {isMeasureTool(pathDraft.tool) && pageSizePt
+              ? (() => {
+                  const preview = pathPreviewPoints(pathDraft, pathHover?.point ?? null, {
+                    pageWidth: pageRect.w,
+                    pageHeight: pageRect.h,
+                    constrain: pathHover?.constrain ?? false,
+                  });
+                  const kind = measureKindForTool(pathDraft.tool);
+                  const label = measurementLabel(
+                    kind,
+                    kind === "area" && preview.length >= 3 ? [...preview, preview[0]!] : preview,
+                    calibrating ? undefined : (pageScale ?? undefined),
+                    pageSizePt,
+                  );
+                  return label ? (
+                    <MeasureLabelText
+                      label={label}
+                      color={penStyle.color}
+                      pageRect={pageRect}
+                      pageSizePt={pageSizePt}
+                    />
+                  ) : null;
+                })()
+              : null}
           </g>
+        ) : null}
+
+        {scalePrompt && pageRect.w > 0 && pageRect.h > 0 ? (
+          <path
+            data-scale-prompt-line=""
+            d={pointsToSvgPath(
+              closesRing(scalePrompt.draft.tool)
+                ? [...scalePrompt.draft.points, scalePrompt.draft.points[0]!]
+                : scalePrompt.draft.points,
+              pageRect.w,
+              pageRect.h,
+            )}
+            stroke={penStyle.color}
+            strokeWidth={penStyle.widthPx}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+            vectorEffect="non-scaling-stroke"
+            pointerEvents="none"
+          />
         ) : null}
 
         {textDraft && pageRect.w > 0 && pageRect.h > 0 ? (
@@ -1604,6 +1786,36 @@ function PageStrokeOverlay({
           </foreignObject>
         ) : null}
       </svg>
+
+      {scalePrompt && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              style={{
+                position: "fixed",
+                left: scalePrompt.left,
+                top: scalePrompt.top,
+                zIndex: 1000,
+              }}
+            >
+              <MeasureScalePrompt
+                calibrationLengthPt={
+                  scalePrompt.draft.tool === "measure-length" &&
+                  scalePrompt.draft.points.length === 2 &&
+                  pageSizePt
+                    ? measuredValuePt("length", scalePrompt.draft.points, pageSizePt)
+                    : null
+                }
+                current={pageScale}
+                onApply={(scale) => void applyScaleFromPrompt(scale)}
+                onCancel={() => {
+                  setScalePrompt(null);
+                  setCalibrating(false);
+                }}
+              />
+            </div>,
+            document.body,
+          )
+        : null}
 
       {shouldPaintAnnotations &&
       canMutate &&
@@ -1801,4 +2013,44 @@ function PortalToPageWrapper({
 
   if (!target) return null;
   return createPortal(children, target);
+}
+
+/** A measurement's text with a white halo, sized like 12 px at 100% zoom. */
+function MeasureLabelText({
+  label,
+  color,
+  pageRect,
+  pageSizePt,
+  annotationId,
+}: {
+  label: MeasurementLabel;
+  color: string;
+  pageRect: { w: number; h: number };
+  pageSizePt: PageSizePt;
+  annotationId?: string;
+}) {
+  // Page CSS px at 100% zoom are PDF points x 96/72.
+  const fontSize = Math.max(6, (12 * pageRect.w) / (pageSizePt.width * (96 / 72)));
+  const x = label.xPct * pageRect.w;
+  const y = label.yPct * pageRect.h;
+  return (
+    <text
+      data-measure-label={annotationId ?? "draft"}
+      x={x}
+      y={y - fontSize * 0.45}
+      transform={label.angle ? `rotate(${label.angle} ${x} ${y})` : undefined}
+      textAnchor="middle"
+      fontFamily="Helvetica, Arial, sans-serif"
+      fontSize={fontSize}
+      fontWeight={600}
+      fill={color}
+      stroke="#ffffff"
+      strokeWidth={fontSize * 0.28}
+      strokeLinejoin="round"
+      paintOrder="stroke"
+      pointerEvents="none"
+    >
+      {label.text}
+    </text>
+  );
 }
