@@ -14,6 +14,10 @@ const profileNameSql = readFileSync(
   join(repoRoot, "supabase/migrations/20261112200000_profile_name_from_oauth.sql"),
   "utf8",
 );
+const profileNameSkipEmailsSql = readFileSync(
+  join(repoRoot, "supabase/migrations/20261113170000_profile_name_skip_emails.sql"),
+  "utf8",
+);
 const databases: PGlite[] = [];
 
 afterEach(async () => {
@@ -131,6 +135,7 @@ describe("profile name for Kal Voe / Google / Microsoft sign-ins", () => {
       );
     `);
     await db.exec(profileNameSql);
+    await db.exec(profileNameSkipEmailsSql);
     await db.exec(`
       create trigger create_profile_for_user after insert on auth.users
       for each row execute function app_private.create_profile_for_user();
@@ -138,11 +143,20 @@ describe("profile name for Kal Voe / Google / Microsoft sign-ins", () => {
         ('00000000-0000-4000-8000-000000000001', 'a@x.co', '{"display_name":"Dee"}'),
         ('00000000-0000-4000-8000-000000000002', 'b@x.co', '{"full_name":"Bea Full","name":"B"}'),
         ('00000000-0000-4000-8000-000000000003', 'c@x.co', '{"name":"Cee","full_name":"  "}'),
-        ('00000000-0000-4000-8000-000000000004', 'dave@x.co', '{}');
+        ('00000000-0000-4000-8000-000000000004', 'dave@x.co', '{}'),
+        ('00000000-0000-4000-8000-000000000005', 'erin@x.co', '{"name":"erin@x.co"}'),
+        ('00000000-0000-4000-8000-000000000006', 'fay@x.co', '{"full_name":"fay@x.co","name":"Fay"}');
     `);
     const names = await db.query<{ display_name: string }>(
       "select display_name from public.profiles order by id",
     );
-    expect(names.rows.map((r) => r.display_name)).toEqual(["Dee", "Bea Full", "Cee", "dave"]);
+    expect(names.rows.map((r) => r.display_name)).toEqual([
+      "Dee",
+      "Bea Full",
+      "Cee",
+      "dave",
+      "erin",
+      "Fay",
+    ]);
   });
 });
