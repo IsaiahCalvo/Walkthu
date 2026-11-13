@@ -1,3 +1,4 @@
+import { loadCachedPdfBytesWithin } from "@/lib/device-cache/pdf-byte-cache";
 import type { SearchRectangle, SheetEntry } from "./floor-rail-model";
 
 type PdfjsModule = (typeof import("react-pdf"))["pdfjs"];
@@ -438,17 +439,40 @@ export function buildRectanglesForMatch(
   return rects;
 }
 
+// The rail opens its own pdf.js document; a copy already on this device
+// spares it a second download of the same file.
+const RAIL_DEVICE_LOOKUP_TIMEOUT_MS = 400;
+
 async function loadPdfDocument(
-  signedUrl: string,
+  entry: SheetEntry,
   cache: Map<string, Promise<PdfDocumentLike>>,
 ) {
+  const signedUrl = entry.signedUrl!;
   let promise = cache.get(signedUrl);
   if (!promise) {
-    promise = getPdfjs().then(
-      (pdfjs) =>
-        pdfjs.getDocument(signedUrl).promise as unknown as PdfDocumentLike,
-    );
+    promise = (async () => {
+      const [pdfjs, cached] = await Promise.all([
+        getPdfjs(),
+        entry.assetId && entry.assetStoragePath
+          ? loadCachedPdfBytesWithin(
+              {
+                assetId: entry.assetId,
+                storagePath: entry.assetStoragePath,
+              },
+              RAIL_DEVICE_LOOKUP_TIMEOUT_MS,
+            )
+          : Promise.resolve(null),
+      ]);
+      const task = cached
+        ? pdfjs.getDocument({ data: cached })
+        : pdfjs.getDocument(signedUrl);
+      return task.promise as unknown as PdfDocumentLike;
+    })();
     cache.set(signedUrl, promise);
+    // A failed open must not poison later attempts with the same link.
+    promise.catch(() => {
+      if (cache.get(signedUrl) === promise) cache.delete(signedUrl);
+    });
   }
   return promise;
 }
@@ -462,7 +486,7 @@ export async function loadPageTextData(
   let promise = pageCache.get(entry.key);
   if (!promise) {
     promise = (async () => {
-      const doc = await loadPdfDocument(entry.signedUrl!, pdfCache);
+      const doc = await loadPdfDocument(entry, pdfCache);
       const page = await doc.getPage(entry.pageIndex + 1);
       const textContent = await page.getTextContent();
       const viewport = page.getViewport({ scale: PDF_DPI_FACTOR });
@@ -497,7 +521,7 @@ export async function renderPdfThumbnail(
   pdfCache: Map<string, Promise<PdfDocumentLike>>,
 ) {
   if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
-  const doc = await loadPdfDocument(entry.signedUrl, pdfCache);
+  const doc = await loadPdfDocument(entry, pdfCache);
   const page = await doc.getPage(entry.pageIndex + 1);
   const viewport = page.getViewport({ scale: THUMBNAIL_SCALE });
   const canvas = document.createElement("canvas");
