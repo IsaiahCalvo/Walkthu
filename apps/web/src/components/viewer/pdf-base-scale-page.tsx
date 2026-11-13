@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, memo, useRef, useState } from "react";
 import { Page } from "react-pdf";
+import { pageOrderStyle, usePageOrderDisplay } from "./page-order-display";
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
 import {
@@ -240,6 +241,7 @@ function BaseScalePage({
     shimmerWidth: SHIMMER_WIDTH_PX,
     shimmerHeight: SHIMMER_HEIGHT_PX,
   });
+  const pageOrder = usePageOrderDisplay();
   const pageColumnAlignment = getPdfPageColumnAlignment({
     columnWidth: documentColumnWidth,
     pageWidth: outerWidth,
@@ -390,14 +392,16 @@ function BaseScalePage({
       data-page-width-pt={originalSize?.width}
       data-page-height-pt={originalSize?.height}
       data-pdf-asset-id={assetId}
-      data-pdf-page-inline-offset={pageColumnAlignment.inlineOffset}
+      data-pdf-page-inline-offset={pageOrder.positions ? 0 : pageColumnAlignment.inlineOffset}
       className="relative bg-white shadow-lg"
       style={{
         width: outerWidth,
         height: outerHeight,
         position: "relative",
         overflow: "hidden",
-        transform: pageColumnAlignment.transform,
+        // Moved pages share one centred column, so they need no offset.
+        transform: pageOrder.positions ? undefined : pageColumnAlignment.transform,
+        ...pageOrderStyle(pageOrder, pageKey),
         transformOrigin: "top left",
       }}
     >

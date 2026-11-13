@@ -39,6 +39,7 @@ import {
   initialRenderedPageIndices,
   replaceRenderedPageIndices,
 } from "./pdf-renderer-model";
+import { usePageOrderDisplay } from "./page-order-display";
 import { PdfRendererPages } from "./pdf-renderer-pages";
 import { usePdfDeviceSource } from "./use-pdf-device-source";
 import {
@@ -141,6 +142,7 @@ function PdfRendererSession({
   searchResultsByPage,
   activeSearchResultId,
 }: PdfRendererSessionProps) {
+  const pageOrder = usePageOrderDisplay();
   const [pages, setPages] = useState<number | null>(null);
   const deviceCacheKey = useMemo(
     () => (storagePath ? { assetId, storagePath } : null),
@@ -627,10 +629,10 @@ function PdfRendererSession({
       data-floor-id={floorId}
       data-pdf-asset-id={assetId}
       data-pdf-source={documentSource}
-      className="relative"
-      style={{ width: documentColumnWidth }}
+      className={pageOrder.positions ? "contents" : "relative"}
+      style={pageOrder.positions ? undefined : { width: documentColumnWidth }}
     >
-      {preview && previewDismissedFor !== file && !previewFailed ? (
+      {!pageOrder.positions && preview && previewDismissedFor !== file && !previewFailed ? (
         <div
           className="pointer-events-none absolute left-1/2 top-0 z-[1] -translate-x-1/2 overflow-hidden bg-white"
           style={{
@@ -679,7 +681,7 @@ function PdfRendererSession({
               height={SHIMMER_HEIGHT_PX * scale}
             />
           }
-          className="flex w-full flex-col gap-6"
+          className={pageOrder.positions ? "contents" : "flex w-full flex-col gap-6"}
         >
           <PdfRendererPages
             pages={pages}

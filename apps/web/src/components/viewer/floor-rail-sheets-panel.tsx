@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
 
 const FONT_FAMILY =
@@ -76,34 +78,198 @@ function SheetThumbnail({
   );
 }
 
+export type SheetPageActions = {
+  /** Moves a page before or after another. */
+  onMovePage: (key: string, targetKey: string, position: "before" | "after") => void;
+  /** Deletes pages from view (Undo brings them back). */
+  onDeletePages: (keys: string[]) => void;
+  pending?: boolean;
+  error?: string | null;
+  onDismissError?: () => void;
+};
+
+type DropMark = { key: string; position: "before" | "after" };
+type MenuState = { key: string; x: number; y: number };
+
+const MENU_WIDTH = 168;
+
+function SheetPageMenu({
+  menu,
+  index,
+  count,
+  disabled,
+  onMoveUp,
+  onMoveDown,
+  onDelete,
+  onClose,
+}: {
+  menu: MenuState;
+  index: number;
+  count: number;
+  disabled: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onDelete: () => void;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) onClose();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKeyDown);
+    ref.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
+
+  const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
+  const top = Math.max(8, Math.min(menu.y, window.innerHeight - 160));
+  const item =
+    "flex w-full items-center gap-2 rounded px-2 py-[6px] text-left text-[12px] disabled:cursor-default disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)]";
+  return createPortal(
+    <div
+      ref={ref}
+      role="menu"
+      aria-label={`Page ${index + 1}`}
+      data-sheet-page-menu
+      className="fixed z-[1200] rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] p-1 shadow-[0_4px_16px_rgba(0,0,0,0.35)]"
+      style={{ left, top, width: MENU_WIDTH, fontFamily: FONT_FAMILY }}
+    >
+      <div className="px-2 pb-1 pt-[2px] text-[11px] font-medium text-[var(--text-muted)]">
+        Page {index + 1}
+      </div>
+      <button
+        type="button"
+        role="menuitem"
+        className={`${item} text-[var(--text-primary)]`}
+        disabled={disabled || index === 0}
+        onClick={onMoveUp}
+      >
+        <RailIcon name="chevronUp" size={14} color="currentColor" />
+        Move up
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        className={`${item} text-[var(--text-primary)]`}
+        disabled={disabled || index >= count - 1}
+        onClick={onMoveDown}
+      >
+        <RailIcon name="chevronDown" size={14} color="currentColor" />
+        Move down
+      </button>
+      <div className="my-1 h-px bg-[var(--border-1)]" />
+      <button
+        type="button"
+        role="menuitem"
+        className={`${item} text-[var(--destructive)]`}
+        // A walkthrough keeps at least one page.
+        disabled={disabled || count <= 1}
+        onClick={onDelete}
+      >
+        <RailIcon name="trash" size={14} color="currentColor" />
+        Delete page
+      </button>
+    </div>,
+    document.body,
+  );
+}
+
 export function SheetsPanel({
   entries,
   activePageKey,
   thumbnails,
   onThumbnailVisible,
   onJump,
+  pageActions,
 }: {
   entries: SheetEntry[];
   activePageKey: string | null;
   thumbnails: Record<string, SheetThumbnailRecord>;
   onThumbnailVisible: (entry: SheetEntry) => void;
   onJump: (floorId: string, pageIndex: number) => void;
+  pageActions?: SheetPageActions;
 }) {
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  const [dropMark, setDropMark] = useState<DropMark | null>(null);
+  const [menu, setMenu] = useState<MenuState | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const busy = Boolean(pageActions?.pending);
+  const menuIndex = menu ? entries.findIndex((entry) => entry.key === menu.key) : -1;
+
+  const endDrag = () => {
+    setDragKey(null);
+    setDropMark(null);
+  };
+
   return (
     <div
       className="flex h-full flex-col bg-[var(--bg-chrome)]"
       style={{ fontFamily: FONT_FAMILY }}
     >
-      <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar">
+      {pageActions?.error ? (
+        <div
+          role="alert"
+          className="mx-[6px] mt-[6px] flex items-start gap-2 rounded border border-[var(--destructive)] bg-[var(--destructive-bg)] px-2 py-[6px] text-[11px] text-[var(--text-primary)]"
+        >
+          <span className="flex-1">{pageActions.error}</span>
+          {pageActions.onDismissError ? (
+            <button
+              type="button"
+              aria-label="Dismiss"
+              className="shrink-0 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              onClick={pageActions.onDismissError}
+            >
+              <RailIcon name="close" size={12} color="currentColor" />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <div
+        data-testid="sheets-list"
+        className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar"
+      >
         {entries.map((entry) => {
           const isSelected = entry.key === activePageKey;
-          return (
+          const card = (
             <button
-              key={entry.key}
+              key={pageActions ? undefined : entry.key}
               type="button"
               draggable
+              data-sheet-key={entry.key}
               onClick={() => onJump(entry.floorId, entry.pageIndex)}
-              className="relative cursor-grab rounded-md border p-1 text-left transition-colors active:cursor-grabbing"
+              onContextMenu={
+                pageActions
+                  ? (event) => {
+                      event.preventDefault();
+                      setMenu({ key: entry.key, x: event.clientX, y: event.clientY });
+                    }
+                  : undefined
+              }
+              onDragStart={
+                pageActions
+                  ? (event) => {
+                      if (busy) {
+                        event.preventDefault();
+                        return;
+                      }
+                      event.dataTransfer.effectAllowed = "move";
+                      event.dataTransfer.setData("text/plain", entry.key);
+                      setDragKey(entry.key);
+                    }
+                  : undefined
+              }
+              onDragEnd={pageActions ? endDrag : undefined}
+              className={`relative w-full cursor-grab rounded-md border p-1 text-left transition-colors active:cursor-grabbing ${
+                dragKey === entry.key ? "opacity-40" : ""
+              }`}
               style={{
                 background: isSelected ? RAIL_ACCENT_BG : "transparent",
                 borderColor: isSelected ? RAIL_ACCENT : "transparent",
@@ -125,8 +291,89 @@ export function SheetsPanel({
               />
             </button>
           );
+          if (!pageActions) return card;
+          const mark = dropMark?.key === entry.key ? dropMark.position : null;
+          return (
+            <div
+              key={entry.key}
+              data-sheet-card={entry.key}
+              data-drop-position={mark ?? undefined}
+              className="group relative"
+              onDragOver={(event) => {
+                if (!dragKey || dragKey === entry.key) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                const rect = event.currentTarget.getBoundingClientRect();
+                const position =
+                  event.clientY < rect.top + rect.height / 2 ? "before" : "after";
+                if (mark !== position) setDropMark({ key: entry.key, position });
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                const source = dragKey;
+                const position = mark;
+                endDrag();
+                if (source && position && source !== entry.key) {
+                  pageActions.onMovePage(source, entry.key, position);
+                }
+              }}
+            >
+              {mark ? (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-1 z-[2] h-[3px] rounded-full bg-[var(--accent)]"
+                  style={mark === "before" ? { top: -3 } : { bottom: -3 }}
+                />
+              ) : null}
+              {card}
+              <button
+                type="button"
+                aria-label={`Page ${entry.sheetNumber} options`}
+                aria-haspopup="menu"
+                className="absolute bottom-[8px] right-[8px] z-[2] flex h-6 w-6 items-center justify-center rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[var(--text-secondary)] opacity-0 shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-opacity hover:text-[var(--text-primary)] focus-visible:opacity-100 group-hover:opacity-100 data-[open=true]:opacity-100"
+                data-open={menu?.key === entry.key}
+                onClick={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  setMenu((current) =>
+                    current?.key === entry.key
+                      ? null
+                      : { key: entry.key, x: rect.left, y: rect.bottom + 4 },
+                  );
+                }}
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden fill="currentColor">
+                  <circle cx="3.5" cy="8" r="1.4" />
+                  <circle cx="8" cy="8" r="1.4" />
+                  <circle cx="12.5" cy="8" r="1.4" />
+                </svg>
+              </button>
+            </div>
+          );
         })}
       </div>
+      {pageActions && menu && menuIndex >= 0 ? (
+        <SheetPageMenu
+          menu={menu}
+          index={menuIndex}
+          count={entries.length}
+          disabled={busy}
+          onClose={closeMenu}
+          onMoveUp={() => {
+            closeMenu();
+            const target = entries[menuIndex - 1];
+            if (target) pageActions.onMovePage(menu.key, target.key, "before");
+          }}
+          onMoveDown={() => {
+            closeMenu();
+            const target = entries[menuIndex + 1];
+            if (target) pageActions.onMovePage(menu.key, target.key, "after");
+          }}
+          onDelete={() => {
+            closeMenu();
+            pageActions.onDeletePages([menu.key]);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

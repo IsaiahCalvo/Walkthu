@@ -27,6 +27,11 @@ import {
 import { enforcePdfSourceStructureLimits } from "./source-structure-preflight";
 import { applyImportedPdfAnnotationEdits } from "./imported-edit-bake";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
+import {
+  applyExportPageLayout,
+  resolveExportPageLayout,
+  type ExportPageLayout,
+} from "./page-layout-export";
 
 export type BakeAudit = {
   totalConsidered: number;
@@ -41,6 +46,8 @@ export type BakeOptions = {
   /** Return { bytes, audit } instead of just bytes. */
   returnAudit?: boolean;
   signal?: AbortSignal;
+  /** Page order and deleted pages to apply (lib/page-order.ts). */
+  pageLayout?: ExportPageLayout;
 };
 
 export type BakeResult = { bytes: Uint8Array; audit: BakeAudit };
@@ -229,6 +236,8 @@ export async function bakeAnnotationsIntoPdf(
   // are rejected even when the saved-annotation snapshot is empty or touches
   // only a different page.
   enforceSourceNativeAnnotationLimit(pdfDoc);
+  const pageLayout = resolveExportPageLayout(options.pageLayout, pageCount);
+  const keptPages = pageLayout ? new Set(pageLayout) : null;
   const audit: BakeAudit = {
     totalConsidered: 0,
     written: 0,
@@ -249,6 +258,8 @@ export async function bakeAnnotationsIntoPdf(
     if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= pageCount) {
       throw new PdfExportError("An annotation points to a page missing from the source PDF.");
     }
+    // Marks on a deleted page leave with it.
+    if (keptPages && !keptPages.has(pageIndex)) continue;
     const page = pdfDoc.getPage(pageIndex);
     const media = pageBoxSize(page);
     const rotation = pageRotation(page);
@@ -283,6 +294,7 @@ export async function bakeAnnotationsIntoPdf(
     }
   }
 
+  if (pageLayout) applyExportPageLayout(pdfDoc, pageLayout);
   throwIfPdfExportAborted(options.signal);
   // Nothing in this export lane queues embeddable fonts/images, but flushing
   // keeps the size preflight exact if that changes. Default-page insertion and

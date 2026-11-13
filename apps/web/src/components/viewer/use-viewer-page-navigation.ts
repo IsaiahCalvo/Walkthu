@@ -1,3 +1,4 @@
+import type { PageOrderReference } from "@/lib/page-order";
 import {
   useCallback,
   useEffect,
@@ -83,9 +84,12 @@ function hasExactCurrentGeometry(
   );
 }
 
+const NO_PAGE_ORDER: readonly PageOrderReference[] = [];
+
 type UseViewerPageNavigationOptions = {
   isActive: boolean;
   initialActivePageKey: string | null;
+  pageOrder?: readonly PageOrderReference[];
   isEmpty: boolean;
   floors: FloorRecord[];
   nodes: NodeRecord[];
@@ -104,6 +108,7 @@ type UseViewerPageNavigationOptions = {
 export function useViewerPageNavigation({
   isActive,
   initialActivePageKey,
+  pageOrder = NO_PAGE_ORDER,
   isEmpty,
   floors,
   nodes,
@@ -139,8 +144,8 @@ export function useViewerPageNavigation({
     [searchResults],
   );
   const sheetEntries = useMemo(
-    () => deriveSheetEntries(floors, nodes, pdfPageCounts),
-    [floors, nodes, pdfPageCounts],
+    () => deriveSheetEntries(floors, nodes, pdfPageCounts, pageOrder),
+    [floors, nodes, pdfPageCounts, pageOrder],
   );
   const activePdfDocuments = useMemo(() => {
     const documents = new Map<string, PdfFloorDocument>();

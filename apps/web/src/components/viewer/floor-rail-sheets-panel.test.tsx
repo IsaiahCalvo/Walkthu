@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SheetsPanel } from "./floor-rail-sheets-panel";
+import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { SheetEntry } from "./floor-rail-model";
 
 function sheet(
@@ -115,6 +115,97 @@ describe("SheetsPanel", () => {
 
     await waitFor(() => {
       expect(onThumbnailVisible).toHaveBeenCalledWith(entry);
+    });
+  });
+
+  describe("page actions", () => {
+    const entries = [
+      sheet({ key: "f:0", floorId: "f", pageIndex: 0, sheetNumber: 1 }),
+      sheet({ key: "f:1", floorId: "f", pageIndex: 1, sheetNumber: 2 }),
+      sheet({ key: "g:0", floorId: "g", pageIndex: 0, sheetNumber: 3 }),
+    ];
+    function renderWithActions(overrides: Partial<SheetPageActions> = {}) {
+      const actions: SheetPageActions = {
+        onMovePage: vi.fn(),
+        onDeletePages: vi.fn(),
+        ...overrides,
+      };
+      render(
+        <SheetsPanel
+          entries={entries}
+          activePageKey={null}
+          thumbnails={{}}
+          onThumbnailVisible={vi.fn()}
+          onJump={vi.fn()}
+          pageActions={actions}
+        />,
+      );
+      return actions;
+    }
+
+    it("moves and deletes pages from the page menu", () => {
+      const actions = renderWithActions();
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Move up" }));
+      expect(actions.onMovePage).toHaveBeenCalledWith("f:1", "f:0", "before");
+
+      fireEvent.contextMenu(document.querySelector<HTMLElement>('[data-sheet-key="f:0"]')!);
+      expect(screen.getByRole("menuitem", { name: "Move up" })).toHaveProperty("disabled", true);
+      fireEvent.click(screen.getByRole("menuitem", { name: "Move down" }));
+      expect(actions.onMovePage).toHaveBeenCalledWith("f:0", "f:1", "after");
+
+      fireEvent.click(screen.getByRole("button", { name: "Page 3 options" }));
+      expect(screen.getByRole("menuitem", { name: "Move down" })).toHaveProperty("disabled", true);
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete page" }));
+      expect(actions.onDeletePages).toHaveBeenCalledWith(["g:0"]);
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    it("drops a dragged page before or after another", () => {
+      const actions = renderWithActions();
+      const source = document.querySelector<HTMLElement>('[data-sheet-key="g:0"]')!;
+      const target = document.querySelector<HTMLElement>('[data-sheet-card="f:0"]')!;
+      target.getBoundingClientRect = () =>
+        ({ top: 100, height: 100, bottom: 200, left: 0, right: 100, width: 100, x: 0, y: 100, toJSON() {} }) as DOMRect;
+      const dataTransfer = { setData: vi.fn(), effectAllowed: "", dropEffect: "" };
+      // jsdom has no DragEvent, so give the generic event its pointer row.
+      const drag = (type: "dragOver" | "drop", clientY: number) => {
+        const event = createEvent[type](target, { dataTransfer });
+        Object.defineProperty(event, "clientY", { value: clientY });
+        fireEvent(target, event);
+      };
+      fireEvent.dragStart(source, { dataTransfer });
+      drag("dragOver", 120);
+      expect(target.getAttribute("data-drop-position")).toBe("before");
+      drag("dragOver", 180);
+      expect(target.getAttribute("data-drop-position")).toBe("after");
+      drag("drop", 180);
+      expect(actions.onMovePage).toHaveBeenCalledWith("g:0", "f:0", "after");
+      expect(target.getAttribute("data-drop-position")).toBeNull();
+    });
+
+    it("keeps the last page and shows save errors", () => {
+      const onDismissError = vi.fn();
+      render(
+        <SheetsPanel
+          entries={[entries[0]!]}
+          activePageKey={null}
+          thumbnails={{}}
+          onThumbnailVisible={vi.fn()}
+          onJump={vi.fn()}
+          pageActions={{
+            onMovePage: vi.fn(),
+            onDeletePages: vi.fn(),
+            error: "Could not save the page order. Try again.",
+            onDismissError,
+          }}
+        />,
+      );
+      expect(screen.getByRole("alert").textContent).toContain("Could not save the page order");
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+      expect(onDismissError).toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
+      expect(screen.getByRole("menuitem", { name: "Delete page" })).toHaveProperty("disabled", true);
     });
   });
 });

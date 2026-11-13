@@ -18,6 +18,11 @@ import {
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
+import { PageOrderDisplayProvider } from "./page-order-display";
+import { PageOrderHistoryHandler } from "./page-order-history";
+import { useSheetPageActions, usePageOrderLayout } from "./use-sheet-page-actions";
+import { useViewerPageOrder } from "./use-viewer-page-order";
+import { ViewerHistoryProvider } from "./viewer-history";
 import type { MarkupRow } from "./markups/markups-model";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { NodeDock } from "./node-dock";
@@ -74,6 +79,19 @@ function notifyViewerInteraction() {
     viewerInteractionRafId = null;
     dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
   });
+}
+
+type FloorRailProps = Parameters<typeof FloorRail>[0];
+
+/** The rail's page menu and drag, inside the undo list's provider. */
+function FloorRailWithPageActions({
+  pageActionsInput,
+  ...railProps
+}: FloorRailProps & {
+  pageActionsInput: Parameters<typeof useSheetPageActions>[0];
+}) {
+  const pageActions = useSheetPageActions(pageActionsInput);
+  return <FloorRail {...railProps} pageActions={pageActions} />;
 }
 
 export const WalkthroughViewer = memo(function WalkthroughViewer({
@@ -150,6 +168,13 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     initialViewerSession,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
+  const canEditPages = mode === "edit" && isActive;
+  const pageOrder = useViewerPageOrder({
+    walkthroughId: initialData.id,
+    initialOrder: initialData.pageOrder,
+    initialRevision: initialData.pageOrderRevision,
+    canEdit: canEditPages,
+  });
   const floorCount = initialData.floors.length;
   const isEmpty = floorCount === 0;
   const {
@@ -171,6 +196,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   } = useViewerPageNavigation({
     isActive,
     initialActivePageKey: initialViewerSession?.activePageKey ?? null,
+    pageOrder: pageOrder.order,
     isEmpty,
     floors: initialData.floors,
     nodes: initialData.nodes,
@@ -205,6 +231,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
       }
     },
     [handleJump, handleJumpToPagePoint, mode, setActiveTool, walkthroughId],
+  );
+
+  const pageLayout = usePageOrderLayout(
+    initialData.floors,
+    pdfPageCounts,
+    pageOrder.order,
   );
 
   useLiveThumbnailCapture({
@@ -282,6 +314,18 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     <ViewerActiveStateProvider
       value={{ walkthroughId: initialData.id, isActive }}
     >
+      <ViewerHistoryProvider walkthroughId={initialData.id}>
+      <PageOrderHistoryHandler
+        walkthroughId={initialData.id}
+        enabled={canEditPages}
+        saveOrder={pageOrder.saveOrder}
+      />
+      <PageOrderDisplayProvider
+        enabled={pageLayout.changed}
+        visibleKeys={pageLayout.visibleKeys}
+        hiddenKeys={pageLayout.hiddenKeys}
+        order={pageOrder.order}
+      >
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
         <div
           data-testid="walkthrough-viewer"
@@ -325,7 +369,17 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             data-popup-portal
             className="relative flex flex-1 min-h-0 overflow-hidden"
           >
-            <FloorRail
+            <FloorRailWithPageActions
+              pageActionsInput={{
+                walkthroughId: initialData.id,
+                layout: pageLayout,
+                enabled: canEditPages,
+                pending: pageOrder.pending,
+                error: pageOrder.error,
+                clearError: pageOrder.clearError,
+                saveOrder: pageOrder.saveOrder,
+              }}
+              pageOrder={pageOrder.order}
               walkthroughId={initialData.id}
               floors={initialData.floors}
               nodes={initialData.nodes}
@@ -441,6 +495,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
           </div>
         </div>
       </ViewerModeProvider>
+      </PageOrderDisplayProvider>
+      </ViewerHistoryProvider>
     </ViewerActiveStateProvider>
   );
 });

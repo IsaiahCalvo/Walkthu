@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildPageOrder,
+  floorExportPageLayout,
+  hiddenPageKeys,
+  isNaturalPageOrder,
+  movePageKeys,
+  orderPages,
+  parsePageOrder,
+} from "./page-order";
+
+const floorA = "00000000-0000-4000-8000-00000000000a";
+const floorB = "00000000-0000-4000-8000-00000000000b";
+const assetA = "00000000-0000-4000-8000-0000000000a1";
+const assetB = "00000000-0000-4000-8000-0000000000b1";
+const pages = [
+  { floorId: floorA, assetId: assetA, pageIndex: 0 },
+  { floorId: floorA, assetId: assetA, pageIndex: 1 },
+  { floorId: floorA, assetId: assetA, pageIndex: 2 },
+  { floorId: floorB, assetId: assetB, pageIndex: 0 },
+];
+const key = (p: { floorId: string; pageIndex: number }) => `${p.floorId}:${p.pageIndex}`;
+
+describe("page order", () => {
+  it("reads only a list it can trust", () => {
+    expect(parsePageOrder([])).toEqual([]);
+    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1, hidden: true }])).toEqual([
+      { floorId: floorA, assetId: assetA, pageIndex: 1, hidden: true },
+    ]);
+    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1, hidden: false }])).toBeNull();
+    expect(parsePageOrder([{ floorId: "x", assetId: assetA, pageIndex: 1 }])).toBeNull();
+    expect(
+      parsePageOrder([
+        { floorId: floorA, assetId: assetA, pageIndex: 1 },
+        { floorId: floorA, assetId: assetA, pageIndex: 1 },
+      ]),
+    ).toBeNull();
+    expect(parsePageOrder(null)).toBeNull();
+    // Copied pages are a server feature Walkthru does not show yet.
+    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1_000_001, sourcePageIndex: 0 }])).toEqual([]);
+  });
+
+  it("puts listed pages first, then the rest in natural order, and drops deleted ones", () => {
+    const order = [
+      { floorId: floorB, assetId: assetB, pageIndex: 0 },
+      { floorId: floorA, assetId: assetA, pageIndex: 2 },
+      { floorId: floorA, assetId: assetA, pageIndex: 0, hidden: true as const },
+    ];
+    expect(orderPages(pages, order).map(key)).toEqual([
+      `${floorB}:0`,
+      `${floorA}:2`,
+      `${floorA}:1`,
+    ]);
+    expect(hiddenPageKeys(pages, order)).toEqual(new Set([`${floorA}:0`]));
+  });
+
+  it("ignores references to a floor's older file", () => {
+    const order = [
+      { floorId: floorA, assetId: assetB, pageIndex: 2 },
+      { floorId: floorA, assetId: assetB, pageIndex: 0, hidden: true as const },
+    ];
+    expect(orderPages(pages, order)).toEqual(pages);
+    expect(isNaturalPageOrder(pages, order)).toBe(true);
+  });
+
+  it("moves a page before or after another", () => {
+    const keys = pages.map(key);
+    expect(movePageKeys(keys, [keys[0]!], keys[2]!, "after")).toEqual([keys[1], keys[2], keys[0], keys[3]]);
+    expect(movePageKeys(keys, [keys[3]!], keys[0]!, "before")).toEqual([keys[3], keys[0], keys[1], keys[2]]);
+    expect(movePageKeys(keys, [keys[1]!], keys[1]!, "before")).toEqual(keys);
+  });
+
+  it("builds the full list with deleted pages last and keeps one page", () => {
+    const visible = [`${floorB}:0`, `${floorA}:0`, `${floorA}:2`];
+    expect(buildPageOrder(pages, visible, new Set([`${floorA}:1`]))).toEqual([
+      { floorId: floorB, assetId: assetB, pageIndex: 0 },
+      { floorId: floorA, assetId: assetA, pageIndex: 0 },
+      { floorId: floorA, assetId: assetA, pageIndex: 2 },
+      { floorId: floorA, assetId: assetA, pageIndex: 1, hidden: true },
+    ]);
+    expect(buildPageOrder(pages, [], new Set(pages.map(key)))).toBeNull();
+    // A page that is neither shown nor deleted means the caller lost track.
+    expect(buildPageOrder(pages, visible, new Set())).toBeNull();
+  });
+
+  it("tells a natural order apart from a changed one", () => {
+    expect(isNaturalPageOrder(pages, [])).toBe(true);
+    expect(isNaturalPageOrder(pages, buildPageOrder(pages, pages.map(key), new Set())!)).toBe(true);
+    expect(isNaturalPageOrder(pages, [{ floorId: floorA, assetId: assetA, pageIndex: 1 }])).toBe(false);
+    expect(isNaturalPageOrder(pages, [{ floorId: floorB, assetId: assetB, pageIndex: 0, hidden: true }])).toBe(false);
+  });
+
+  it("gives each floor's export its visible pages in display order", () => {
+    const order = [
+      { floorId: floorA, assetId: assetA, pageIndex: 2 },
+      { floorId: floorB, assetId: assetB, pageIndex: 0 },
+      { floorId: floorA, assetId: assetA, pageIndex: 0 },
+      { floorId: floorA, assetId: assetA, pageIndex: 1, hidden: true as const },
+    ];
+    expect(floorExportPageLayout(floorA, assetA, 3, order)).toEqual([2, 0]);
+    expect(floorExportPageLayout(floorA, assetA, 4, order)).toEqual([2, 0, 3]);
+    expect(floorExportPageLayout(floorB, assetB, 1, order)).toEqual([0]);
+  });
+});

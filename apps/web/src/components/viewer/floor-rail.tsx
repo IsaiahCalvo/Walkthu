@@ -11,7 +11,8 @@ import { MarkupsPanel } from "./floor-rail-markups-panel";
 import type { MarkupRow } from "./markups/markups-model";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { SearchPanel } from "./floor-rail-search-panel";
-import { SheetsPanel } from "./floor-rail-sheets-panel";
+import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
+import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 
 type Props = {
@@ -28,6 +29,8 @@ type Props = {
   onJumpToSearchResult: (result: RailSearchResult) => void;
   onOpenMarkup?: (row: MarkupRow) => void;
   footerAction?: ReactNode;
+  pageOrder?: readonly PageOrderReference[];
+  pageActions?: SheetPageActions;
 };
 
 type RailTabId = "sheets" | "search" | "bookmarks" | "markups";
@@ -60,10 +63,12 @@ export function FloorRail({
   onJumpToSearchResult,
   onOpenMarkup,
   footerAction,
+  pageOrder,
+  pageActions,
 }: Props) {
   const entries = useMemo(
-    () => deriveSheetEntries(floors, nodes, pdfPageCounts),
-    [floors, nodes, pdfPageCounts],
+    () => deriveSheetEntries(floors, nodes, pdfPageCounts, pageOrder),
+    [floors, nodes, pdfPageCounts, pageOrder],
   );
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
@@ -147,6 +152,7 @@ export function FloorRail({
                 thumbnails={thumbnails}
                 onThumbnailVisible={handleThumbnailVisible}
                 onJump={onJump}
+                pageActions={pageActions}
               />
             </div>
             <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>

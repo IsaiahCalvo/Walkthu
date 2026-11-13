@@ -6,6 +6,7 @@ import {
   PDF_EXPORT_LIMITS,
 } from "./limits";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
+import type { ExportPageLayout } from "./page-layout-export";
 
 type WorkerResult =
   | { ok: true; bytes: Uint8Array; audit: BakeAudit }
@@ -92,6 +93,7 @@ export function bakePdfInWorker(
   signal?: AbortSignal,
   createWorker: PdfBakeWorkerFactory = createPdfBakeWorker,
   importedEdits: readonly ConfirmedImportedPdfAnnotationEdit[] = [],
+  pageLayout?: ExportPageLayout,
 ): Promise<BakeResult> {
   if (signal?.aborted) return Promise.reject(abortedPdfExportError());
 
@@ -149,7 +151,7 @@ export function bakePdfInWorker(
         : sourceBytes.slice();
     try {
       worker.postMessage(
-        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits },
+        { sourceBytes: transferable.buffer, annotationsByPage, importedEdits, pageLayout },
         [transferable.buffer],
       );
     } catch {
