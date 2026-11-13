@@ -18,6 +18,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
@@ -104,8 +105,19 @@ import {
   isClickPathTool,
   pathDraftStroke,
   pathPreviewPoints,
+  constrainPathPoint,
   type PathDraft,
 } from "./path-tool";
+import {
+  canRemovePolyPoint,
+  editablePoly,
+  insertPolyPoint,
+  movePolyPoint,
+  nearestPolySide,
+  removePolyPoint,
+  strokeWithPoly,
+  type EditablePoly,
+} from "./poly-edit";
 import {
   MEASURE_SET_SCALE_EVENT,
   isMeasureTool,
@@ -701,6 +713,18 @@ function PageStrokeOverlay({
     value: string;
   } | null>(null);
 
+  // A polygon or polyline corner picked for Delete, and its right-click menu.
+  const [focusedVertex, setFocusedVertex] = useState<{
+    annotationId: string;
+    index: number;
+  } | null>(null);
+  const [vertexMenu, setVertexMenu] = useState<{
+    annotationId: string;
+    index: number;
+    x: number;
+    y: number;
+  } | null>(null);
+
   const [pathDraft, setPathDraftState] = useState<PathDraft | null>(null);
   // Mirrors pathDraft for the tool-switch cleanup, which runs after the
   // render that changed tools and so cannot read the state it closed over.
@@ -934,6 +958,7 @@ function PageStrokeOverlay({
       annotation: AnnotationRecord,
       mode: TransformSession["mode"],
       handle?: ResizeCorner,
+      vertex?: { index: number; stroke?: AnnotationStroke },
     ) => {
       if (!canMutate || annotation.id.startsWith("optimistic-")) return;
       const point = eventToPercent(event as ReactPointerEvent<SVGSVGElement>);
@@ -959,14 +984,18 @@ function PageStrokeOverlay({
       onSelectAnnotation(annotation.id);
       setTransformSession({
         annotationId: annotation.id,
-        initialStroke: annotation.stroke,
+        initialStroke: vertex?.stroke ?? annotation.stroke,
         start: { x: point.xPct * pageRect.w, y: point.yPct * pageRect.h },
         bbox,
         mode,
         handle,
+        vertexIndex: vertex?.index,
         pointerId: event.pointerId,
       });
-      setTransformPreview(null);
+      // A corner just added on a side saves even if the pointer never moves.
+      setTransformPreview(
+        vertex?.stroke ? { annotationId: annotation.id, stroke: vertex.stroke } : null,
+      );
     },
     [
       canMutate,
@@ -1363,6 +1392,36 @@ function PageStrokeOverlay({
           });
           return;
         }
+        if (transformSession.mode === "vertex") {
+          const poly = editablePoly(transformSession.initialStroke, pageRect.w, pageRect.h);
+          const index = transformSession.vertexIndex ?? -1;
+          if (!poly || !poly.points[index]) return;
+          let at = point;
+          if (e.shiftKey) {
+            // Shift keeps the side from the previous corner at 45° steps.
+            const previous =
+              poly.points[index - 1] ??
+              (poly.kind === "polygon" ? poly.points.at(-1) : poly.points[1]);
+            if (previous) {
+              at = constrainPathPoint(
+                { xPct: previous.x / pageRect.w, yPct: previous.y / pageRect.h },
+                point,
+                pageRect.w,
+                pageRect.h,
+              );
+            }
+          }
+          const next = strokeWithPoly(
+            transformSession.initialStroke,
+            movePolyPoint(poly, index, { x: at.xPct * pageRect.w, y: at.yPct * pageRect.h }),
+            pageRect.w,
+            pageRect.h,
+          );
+          if (next) {
+            setTransformPreview({ annotationId: transformSession.annotationId, stroke: next });
+          }
+          return;
+        }
         const current = {
           x: point.xPct * pageRect.w,
           y: point.yPct * pageRect.h,
@@ -1743,7 +1802,96 @@ function PageStrokeOverlay({
   const selectedTip =
     selectedStroke && !textEdit ? calloutTip(selectedStroke as CanonicalAnnotationStroke) : null;
 
-  const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup
+  // One saved polygon or polyline: edit its corners instead of a box.
+  const selectedPoly: EditablePoly | null =
+    selectedAnnotation && selectedStroke && selectedAnnotationIds.size === 1
+      ? editablePoly(selectedStroke, pageRect.w, pageRect.h)
+      : null;
+  const selectedPolyId = selectedPoly ? selectedAnnotation!.id : null;
+
+  const savePoly = useCallback(
+    (annotationId: string, change: (poly: EditablePoly) => EditablePoly | null) => {
+      const annotation = annotations.find((candidate) => candidate.id === annotationId);
+      if (!annotation || !canMutate) return null;
+      const poly = editablePoly(annotation.stroke, pageRect.w, pageRect.h);
+      const changed = poly && change(poly);
+      const next = changed && strokeWithPoly(annotation.stroke, changed, pageRect.w, pageRect.h);
+      if (next) onUpdateAnnotation(annotation, next);
+      return next ? changed : null;
+    },
+    [annotations, canMutate, onUpdateAnnotation, pageRect.h, pageRect.w],
+  );
+  const deleteVertex = useCallback(
+    (annotationId: string, index: number) => {
+      savePoly(annotationId, (poly) => removePolyPoint(poly, index));
+      setFocusedVertex(null);
+      setVertexMenu(null);
+    },
+    [savePoly],
+  );
+  const addVertexAt = useCallback(
+    (annotationId: string, event: { clientX: number; clientY: number }) => {
+      const svg = svgRef.current;
+      const rect = svg?.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return false;
+      const at = {
+        x: ((event.clientX - rect.left) / rect.width) * pageRect.w,
+        y: ((event.clientY - rect.top) / rect.height) * pageRect.h,
+      };
+      let added: number | null = null;
+      savePoly(annotationId, (poly) => {
+        const hit = nearestPolySide(poly, at, 12 * visualScreenToLocalScale);
+        if (!hit) return null;
+        added = hit.side + 1;
+        return insertPolyPoint(poly, hit.side, hit.t);
+      });
+      if (added === null) return false;
+      setFocusedVertex({ annotationId, index: added });
+      return true;
+    },
+    [pageRect.h, pageRect.w, savePoly, visualScreenToLocalScale],
+  );
+
+  // Delete or Backspace removes the picked corner, not the whole shape.
+  // Capture phase so the viewer's delete-selection shortcut stays out.
+  useEffect(() => {
+    if (!focusedVertex && !vertexMenu) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (!vertexMenu && !focusedVertex) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setVertexMenu(null);
+        setFocusedVertex(null);
+        return;
+      }
+      if (!focusedVertex || (event.key !== "Delete" && event.key !== "Backspace")) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.("input, textarea, [contenteditable='true']")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      deleteVertex(focusedVertex.annotationId, focusedVertex.index);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [deleteVertex, focusedVertex, vertexMenu]);
+
+  // A picked corner or open menu belongs to the selected shape only.
+  const focusedVertexLive =
+    focusedVertex && focusedVertex.annotationId === selectedPolyId ? focusedVertex : null;
+  const vertexMenuLive =
+    vertexMenu && vertexMenu.annotationId === selectedPolyId ? vertexMenu : null;
+  useEffect(() => {
+    if (!vertexMenuLive) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if ((event.target as Element | null)?.closest?.("[data-poly-vertex-menu]")) return;
+      setVertexMenu(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => document.removeEventListener("pointerdown", onPointerDown, true);
+  }, [vertexMenuLive]);
+
+  const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup && !selectedPoly
     ? visibleResizeCorners({
         bbox: selectedBBox,
         screenToLocalScale: visualScreenToLocalScale,
@@ -2026,7 +2174,7 @@ function PageStrokeOverlay({
             })
           : null}
 
-        {isSelectTool && canMutate && selectedAnnotation && selectedBBox ? (
+        {isSelectTool && canMutate && selectedAnnotation && selectedBBox && !selectedPoly ? (
           <g data-stroke-selection={selectedAnnotation.id} pointerEvents="none">
             <rect
               x={selectedBBox.left}
@@ -2384,7 +2532,12 @@ function PageStrokeOverlay({
                         event.stopPropagation();
                         beginTextEdit(annotation);
                       }
-                    : undefined
+                    : isSelectTool && annotation.id === selectedPolyId
+                      ? (event) => {
+                          event.stopPropagation();
+                          addVertexAt(annotation.id, event);
+                        }
+                      : undefined
                 }
                 onPointerMove={(event) =>
                   handlePointerMove(
@@ -2488,7 +2641,105 @@ function PageStrokeOverlay({
               }
             />
           ) : null}
-          {selectedStroke?.textMarkup || selectedStroke?.text ? null : (
+          {selectedPoly ? (
+            <PolyVertexHandles
+              poly={selectedPoly}
+              dragging={Boolean(transformSession)}
+              scale={visualScreenToLocalScale}
+              focusedIndex={focusedVertexLive?.index ?? null}
+              onCornerDown={(event, index) => {
+                if (event.button !== 0) return;
+                setVertexMenu(null);
+                if (event.altKey) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  deleteVertex(selectedAnnotation.id, index);
+                  return;
+                }
+                setFocusedVertex({ annotationId: selectedAnnotation.id, index });
+                beginTransform(event, selectedAnnotation, "vertex", undefined, { index });
+              }}
+              onCornerMenu={(event, index) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setFocusedVertex({ annotationId: selectedAnnotation.id, index });
+                setVertexMenu({
+                  annotationId: selectedAnnotation.id,
+                  index,
+                  x: event.clientX,
+                  y: event.clientY,
+                });
+              }}
+              onAddDown={(event, side) => {
+                if (event.button !== 0) return;
+                const added = insertPolyPoint(selectedPoly, side, 0.5);
+                const stroke = added && strokeWithPoly(selectedAnnotation.stroke, added, pageRect.w, pageRect.h);
+                if (!stroke) return;
+                setVertexMenu(null);
+                setFocusedVertex({ annotationId: selectedAnnotation.id, index: side + 1 });
+                beginTransform(event, selectedAnnotation, "vertex", undefined, {
+                  index: side + 1,
+                  stroke,
+                });
+              }}
+              onPointerMove={(event) =>
+                handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)
+              }
+              onPointerUp={(event) =>
+                handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)
+              }
+              onPointerCancel={(event) =>
+                handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)
+              }
+            />
+          ) : null}
+          {selectedPoly && vertexMenuLive
+            ? createPortal(
+                <div
+                  role="menu"
+                  data-poly-vertex-menu=""
+                  onContextMenu={(event) => event.preventDefault()}
+                  style={{
+                    position: "fixed",
+                    left: Math.max(8, Math.min(vertexMenuLive.x, window.innerWidth - 148)),
+                    top: Math.max(8, Math.min(vertexMenuLive.y, window.innerHeight - 54)),
+                    zIndex: 10000,
+                    minWidth: 140,
+                    padding: 4,
+                    borderRadius: 8,
+                    border: "1px solid var(--border)",
+                    background: "var(--bg-chrome)",
+                    color: "var(--text)",
+                    boxShadow: "0 6px 20px rgba(0,0,0,.18)",
+                    font: "13px system-ui, sans-serif",
+                  }}
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={!canRemovePolyPoint(selectedPoly)}
+                    onClick={() => deleteVertex(vertexMenuLive.annotationId, vertexMenuLive.index)}
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      textAlign: "left",
+                      padding: "8px 12px",
+                      border: 0,
+                      borderRadius: 6,
+                      background: "transparent",
+                      color: "inherit",
+                      font: "inherit",
+                      cursor: canRemovePolyPoint(selectedPoly) ? "pointer" : "default",
+                      opacity: canRemovePolyPoint(selectedPoly) ? 1 : 0.5,
+                    }}
+                  >
+                    Delete point
+                  </button>
+                </div>,
+                document.body,
+              )
+            : null}
+          {selectedStroke?.textMarkup || selectedStroke?.text || selectedPoly ? null : (
           <button
             type="button"
             aria-label="Rotate stroke"
@@ -2612,5 +2863,105 @@ function MeasureLabelText({
     >
       {label.text}
     </text>
+  );
+}
+
+type HandlePress = ReactPointerEvent<HTMLButtonElement>;
+
+/** Corner and "add corner" handles for one selected polygon or polyline. */
+function PolyVertexHandles({
+  poly,
+  dragging,
+  scale,
+  focusedIndex,
+  onCornerDown,
+  onCornerMenu,
+  onAddDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+}: {
+  poly: EditablePoly;
+  dragging: boolean;
+  scale: number;
+  focusedIndex: number | null;
+  onCornerDown: (event: HandlePress, index: number) => void;
+  onCornerMenu: (event: ReactMouseEvent<HTMLButtonElement>, index: number) => void;
+  onAddDown: (event: HandlePress, side: number) => void;
+  onPointerMove: (event: HandlePress) => void;
+  onPointerUp: (event: HandlePress) => void;
+  onPointerCancel: (event: HandlePress) => void;
+}) {
+  const corner = 12 * scale;
+  const add = 11 * scale;
+  const sides = poly.kind === "polygon" ? poly.points.length : poly.points.length - 1;
+  const passthrough = { onPointerMove, onPointerUp, onPointerCancel };
+  return (
+    <>
+      {Array.from({ length: sides }, (_, side) => {
+        const a = poly.points[side]!;
+        const b = poly.points[(side + 1) % poly.points.length]!;
+        // Short sides get no "+": it would cover the corners. A drag in
+        // progress keeps every handle so the pressed one stays mounted.
+        const hidden = !dragging && Math.hypot(b.x - a.x, b.y - a.y) < corner * 3;
+        return (
+          <button
+            key={`add-${side}`}
+            type="button"
+            aria-label={`Add point on side ${side + 1}`}
+            data-add-vertex={side}
+            style={{
+              position: "absolute",
+              left: (a.x + b.x) / 2 - add / 2,
+              top: (a.y + b.y) / 2 - add / 2,
+              width: add,
+              height: add,
+              padding: 0,
+              border: "1px solid var(--accent)",
+              borderRadius: "999px",
+              background: "#fff",
+              color: "var(--accent)",
+              fontSize: 8 * scale,
+              lineHeight: `${add - 2 * scale}px`,
+              cursor: "copy",
+              zIndex: 57,
+              visibility: hidden || dragging ? "hidden" : "visible",
+              touchAction: "none",
+            }}
+            onPointerDown={(event) => onAddDown(event, side)}
+            {...passthrough}
+          >
+            +
+          </button>
+        );
+      })}
+      {poly.points.map((point, index) => (
+        <button
+          key={`corner-${index}`}
+          type="button"
+          aria-label={`Move point ${index + 1}`}
+          data-poly-vertex={index}
+          data-focused={focusedIndex === index ? "true" : undefined}
+          style={{
+            position: "absolute",
+            left: point.x - corner / 2,
+            top: point.y - corner / 2,
+            width: corner,
+            height: corner,
+            padding: 0,
+            border: "1px solid var(--accent)",
+            borderRadius: "999px",
+            background: focusedIndex === index ? "var(--accent)" : "#fff",
+            boxShadow: "0 1px 3px rgba(0,0,0,.25)",
+            cursor: "grab",
+            zIndex: 58,
+            touchAction: "none",
+          }}
+          onPointerDown={(event) => onCornerDown(event, index)}
+          onContextMenu={(event) => onCornerMenu(event, index)}
+          {...passthrough}
+        />
+      ))}
+    </>
   );
 }
