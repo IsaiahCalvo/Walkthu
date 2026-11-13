@@ -92,7 +92,8 @@ import {
   type SavedStrokeMutation,
 } from "./use-stroke-annotation-actions";
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
-import { useStrokeStyles } from "./stroke-style-store";
+import { useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
+import { ArrowheadMarks, cloudSvgPath, hasArrowheads } from "./shape-decor";
 import {
   isShapeTool,
   shapeDraftStroke,
@@ -604,11 +605,10 @@ type PageStrokeOverlayProps = {
   canMutate: boolean;
   eraserMode: "partial" | "entire";
   eraserRadiusPx: number;
-  penStyle: {
-    color: string;
-    widthPx: number;
-    lineStyle?: "solid" | "dashed" | "dotted";
-  };
+  penStyle: Pick<
+    StrokeToolStyle,
+    "color" | "widthPx" | "lineStyle" | "startArrowhead" | "endArrowhead"
+  >;
   highlighterStyle: { color: string; widthPx: number };
   textStyle: { color: string; widthPx: number; opacity: number };
   annotations: AnnotationRecord[];
@@ -1016,7 +1016,7 @@ function PageStrokeOverlay({
         scale,
         color: penStyle.color,
         widthPx: penStyle.widthPx,
-        lineStyle: penStyle.lineStyle ?? "solid",
+        lineStyle: penStyle.lineStyle === "cloud" ? "solid" : penStyle.lineStyle ?? "solid",
       });
       if (!stroke) return;
       onTextCreate({
@@ -1089,6 +1089,8 @@ function PageStrokeOverlay({
         color: penStyle.color,
         widthPx: penStyle.widthPx,
         lineStyle: penStyle.lineStyle ?? "solid",
+        startArrowhead: penStyle.startArrowhead,
+        endArrowhead: penStyle.endArrowhead,
       });
       if (!stroke) return;
       onTextCreate({
@@ -1109,7 +1111,9 @@ function PageStrokeOverlay({
       calibrating,
       pageScale,
       penStyle.color,
+      penStyle.endArrowhead,
       penStyle.lineStyle,
+      penStyle.startArrowhead,
       penStyle.widthPx,
       saveMeasurement,
       setPathDraft,
@@ -1607,6 +1611,8 @@ function PageStrokeOverlay({
             color: penStyle.color,
             widthPx: penStyle.widthPx,
             lineStyle: penStyle.lineStyle ?? "solid",
+            startArrowhead: penStyle.startArrowhead,
+            endArrowhead: penStyle.endArrowhead,
           });
           return shapeStroke
             ? { ...stroke, points: shapeStroke.points, shapeStroke }
@@ -1637,6 +1643,8 @@ function PageStrokeOverlay({
       penStyle.color,
       penStyle.widthPx,
       penStyle.lineStyle,
+      penStyle.startArrowhead,
+      penStyle.endArrowhead,
     ],
   );
 
@@ -1676,8 +1684,13 @@ function PageStrokeOverlay({
           color: penStyle.color,
           widthPx: penStyle.widthPx,
           lineStyle: penStyle.lineStyle ?? "solid",
+          startArrowhead: penStyle.startArrowhead,
+          endArrowhead: penStyle.endArrowhead,
         })
       : null;
+  // Cloud scallops are sized in PDF points, like Survey's.
+  const cloudUnitScale =
+    pageSizePt && pageSizePt.width > 0 && pageRect.w > 0 ? pageRect.w / pageSizePt.width : 1;
   const selectedAnnotation = annotations.find((annotation) =>
     selectedAnnotationIds.has(annotation.id),
   );
@@ -2109,11 +2122,16 @@ function PageStrokeOverlay({
               }
               const outline =
                 geometry?.type === "outline" ? geometry.polygons : null;
+              const cloud = outline
+                ? null
+                : cloudSvgPath(stroke, pageRect.w, pageRect.h, cloudUnitScale);
               const path = outline
                 ? outlineGeometryToSvgPath(outline, pageRect.w, pageRect.h)
-                : geometry?.type === "centerline"
-                  ? segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
-                  : "";
+                : cloud
+                  ? cloud
+                  : geometry?.type === "centerline"
+                    ? segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
+                    : "";
               const label =
                 stroke.measure && pageSizePt && geometry?.type === "centerline"
                   ? measurementLabel(
@@ -2135,6 +2153,7 @@ function PageStrokeOverlay({
                   stroke={outline ? "none" : stroke.color}
                   strokeOpacity={stroke.opacity}
                   strokeWidth={stroke.widthPx}
+                  data-cloud={cloud ? "" : undefined}
                   strokeDasharray={
                     stroke.shape
                       ? stroke.lineStyle === "dashed"
@@ -2158,17 +2177,27 @@ function PageStrokeOverlay({
                   }}
                 />
               );
-              if (!label || !pageSizePt) return inkPath;
+              const heads =
+                !outline && hasArrowheads(stroke) ? (
+                  <ArrowheadMarks
+                    stroke={stroke}
+                    pageWidth={pageRect.w}
+                    pageHeight={pageRect.h}
+                    annotationId={a.id}
+                  />
+                ) : null;
+              if ((!label || !pageSizePt) && !heads) return inkPath;
               return (
                 <g key={a.id}>
                   {inkPath}
-                  <MeasureLabelText
+                  {heads}
+                  {label && pageSizePt ? <MeasureLabelText
                     label={label}
                     color={stroke.color}
                     pageRect={pageRect}
                     pageSizePt={pageSizePt}
                     annotationId={a.id}
-                  />
+                  /> : null}
                 </g>
               );
             })
@@ -2206,7 +2235,10 @@ function PageStrokeOverlay({
             data-live-stroke=""
             data-live-shape={liveStroke.shapeTool}
             d={
-              liveShapeStroke?.geometry?.type === "centerline"
+              liveShapeStroke &&
+              cloudSvgPath(liveShapeStroke, pageRect.w, pageRect.h, cloudUnitScale)
+                ? cloudSvgPath(liveShapeStroke, pageRect.w, pageRect.h, cloudUnitScale)!
+                : liveShapeStroke?.geometry?.type === "centerline"
                 ? segmentsToSvgPath(
                     liveShapeStroke.geometry.segments,
                     pageRect.w,
@@ -2229,6 +2261,13 @@ function PageStrokeOverlay({
             fill="none"
             vectorEffect="non-scaling-stroke"
             pointerEvents="none"
+          />
+        ) : null}
+        {liveStroke && liveShapeStroke && pageRect.w > 0 ? (
+          <ArrowheadMarks
+            stroke={liveShapeStroke}
+            pageWidth={pageRect.w}
+            pageHeight={pageRect.h}
           />
         ) : null}
 

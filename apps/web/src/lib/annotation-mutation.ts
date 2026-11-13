@@ -30,14 +30,43 @@ export type CanonicalAnnotationStroke = {
   color: string;
   opacity: number;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  /** "cloud" draws scallops; only rect, ellipse, polygon and polyline. */
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
   text?: { kind: "text" | "callout" | "stamp"; value: string; fontSizePx: number };
   shape?: {
     kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
+    /** Scallop size for a cloud, 1-20 (Survey's "Bump"). */
+    cloudIntensity?: number;
+    /** End caps of a line, arrow or polyline. */
+    arrowheadStyle?: ArrowheadStyle;
+    startArrowheadStyle?: ArrowheadStyle;
   };
   measure?: AnnotationMeasure;
   textMarkup?: TextMarkup;
 };
+
+/** Line endings the database accepts (Survey's set). */
+export const ARROWHEAD_STYLES = [
+  "none",
+  "solidTriangle",
+  "openTriangle",
+  "openCircle",
+  "vShape",
+  "horizontalLine",
+  "diamond",
+  "square",
+  "slash",
+] as const;
+export type ArrowheadStyle = (typeof ARROWHEAD_STYLES)[number];
+
+/** Shapes that can wear the Cloud line style. */
+export const CLOUD_SHAPE_KINDS = ["rect", "ellipse", "polygon", "polyline"] as const;
+/** Shapes that can carry line endings. */
+export const ARROWHEAD_SHAPE_KINDS = ["line", "arrow", "polyline"] as const;
+
+function isArrowheadStyle(value: unknown): value is ArrowheadStyle {
+  return typeof value === "string" && (ARROWHEAD_STYLES as readonly string[]).includes(value);
+}
 
 export type AnnotationMutationOperation =
   | {
@@ -187,10 +216,28 @@ function validShape(
 ): value is NonNullable<CanonicalAnnotationStroke["shape"]> {
   if (
     !isRecord(value) ||
-    !hasOnlyKeys(value, ["kind"]) ||
+    !hasOnlyKeys(value, ["kind", "cloudIntensity", "arrowheadStyle", "startArrowheadStyle"]) ||
     geometry.type !== "centerline"
   ) {
     return false;
+  }
+  if (
+    value.cloudIntensity !== undefined &&
+    (typeof value.cloudIntensity !== "number" ||
+      !Number.isFinite(value.cloudIntensity) ||
+      value.cloudIntensity < 1 ||
+      value.cloudIntensity > 20)
+  ) {
+    return false;
+  }
+  for (const key of ["arrowheadStyle", "startArrowheadStyle"] as const) {
+    if (value[key] === undefined) continue;
+    if (
+      !isArrowheadStyle(value[key]) ||
+      !(ARROWHEAD_SHAPE_KINDS as readonly unknown[]).includes(value.kind)
+    ) {
+      return false;
+    }
   }
   const segments = geometry.segments;
   if (value.kind === "line") {
@@ -386,7 +433,16 @@ export function normalizeAnnotationStroke(
     value.lineStyle !== undefined &&
     value.lineStyle !== "solid" &&
     value.lineStyle !== "dashed" &&
-    value.lineStyle !== "dotted"
+    value.lineStyle !== "dotted" &&
+    value.lineStyle !== "cloud"
+  ) {
+    return { ok: false };
+  }
+  if (
+    value.lineStyle === "cloud" &&
+    (!isRecord(value.shape) ||
+      !(CLOUD_SHAPE_KINDS as readonly unknown[]).includes(value.shape.kind) ||
+      value.measure !== undefined)
   ) {
     return { ok: false };
   }
@@ -451,11 +507,9 @@ export function normalizeAnnotationStroke(
       ...(value.shape === undefined
         ? {}
         : {
-            shape: {
-              kind: (
-                value.shape as NonNullable<CanonicalAnnotationStroke["shape"]>
-              ).kind,
-            },
+            shape: copyShape(
+              value.shape as NonNullable<CanonicalAnnotationStroke["shape"]>,
+            ),
           }),
       ...(value.measure === undefined
         ? {}
@@ -463,6 +517,22 @@ export function normalizeAnnotationStroke(
       ...(textMarkup ? { textMarkup } : {}),
     },
     points: pointCount,
+  };
+}
+
+function copyShape(
+  shape: NonNullable<CanonicalAnnotationStroke["shape"]>,
+): NonNullable<CanonicalAnnotationStroke["shape"]> {
+  return {
+    kind: shape.kind,
+    ...(shape.cloudIntensity === undefined ? {} : { cloudIntensity: shape.cloudIntensity }),
+    // "none" is the default, so it is not stored.
+    ...(shape.arrowheadStyle && shape.arrowheadStyle !== "none"
+      ? { arrowheadStyle: shape.arrowheadStyle }
+      : {}),
+    ...(shape.startArrowheadStyle && shape.startArrowheadStyle !== "none"
+      ? { startArrowheadStyle: shape.startArrowheadStyle }
+      : {}),
   };
 }
 

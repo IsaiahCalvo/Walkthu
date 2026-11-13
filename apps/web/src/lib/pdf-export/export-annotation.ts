@@ -10,6 +10,7 @@
 // performs the Y-flip and /Rotate compensation when each adapter writes.
 
 import type { PctPoint } from "./coordinate-space";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 
 /** Freehand ink: one or more percent-space polylines (sub-paths). */
 export type ExportInk = {
@@ -20,6 +21,10 @@ export type ExportInk = {
   strokeWidthPx: number;
   opacity: number;
   lineStyle?: "solid" | "dashed" | "dotted";
+  /** Draw paths[0] as a revision cloud (Survey's engine, sized in points). */
+  cloud?: { kind: "rect" | "ellipse" | "polygon" | "polyline"; intensity: number };
+  /** Endings on paths[0]. */
+  arrowheads?: { start?: ArrowheadStyle; end?: ArrowheadStyle };
 };
 
 /** Post-erase outline with one ring. Hole-bearing outlines are rejected. */

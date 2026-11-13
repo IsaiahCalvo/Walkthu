@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from "pdf-lib";
+import { assembleFloorExportAnnotations, type FloorExportAnnotationRecord } from "./assemble-floor-export";
+import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
+
+const walkthroughId = "00000000-0000-4000-8000-000000000010";
+const floorId = "00000000-0000-4000-8000-000000000020";
+
+async function exportOne(stroke: FloorExportAnnotationRecord["stroke"]) {
+  const doc = await PDFDocument.create();
+  doc.addPage([1000, 500]);
+  const record: FloorExportAnnotationRecord = {
+    id: "00000000-0000-4000-8000-000000000001",
+    walkthroughId,
+    floorId,
+    pageIndex: 0,
+    kind: "pen",
+    stroke,
+    revision: 1,
+    updatedAt: "2026-11-13T00:00:00.000Z",
+  } as FloorExportAnnotationRecord;
+  const result = (await bakeAnnotationsIntoPdf(
+    await doc.save(),
+    assembleFloorExportAnnotations([record], floorId),
+    { returnAudit: true },
+  )) as BakeResult;
+  expect(result.audit.written).toBe(1);
+  const out = await PDFDocument.load(result.bytes);
+  const annots = out.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray);
+  const dict = out.context.lookup(annots.get(0)) as PDFDict;
+  const ap = dict.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N")) as PDFRawStream;
+  const content = new TextDecoder().decode(decodePDFRawStream(ap).decode());
+  return { dict, content };
+}
+
+describe("clouds and line endings in exported PDFs", () => {
+  it("draws a cloud rectangle with curved crowns", async () => {
+    const ring = [
+      { xPct: 0.1, yPct: 0.2 },
+      { xPct: 0.5, yPct: 0.2 },
+      { xPct: 0.5, yPct: 0.6 },
+      { xPct: 0.1, yPct: 0.6 },
+      { xPct: 0.1, yPct: 0.2 },
+    ];
+    const { dict, content } = await exportOne({
+      points: ring,
+      geometry: { type: "centerline", segments: [ring] },
+      color: "#c42747",
+      opacity: 1,
+      widthPx: 2,
+      lineStyle: "cloud",
+      shape: { kind: "rect" },
+    });
+    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Ink");
+    expect((content.match(/ c\n/g) ?? []).length).toBeGreaterThan(20);
+    // Crowns bulge past the corners, so the box is wider than the 400 pt shape.
+    const rect = dict.lookup(PDFName.of("Rect"), PDFArray).asArray().map((n) => Number(n.toString()));
+    expect(rect[2]! - rect[0]!).toBeGreaterThan(400);
+  });
+
+  it("draws a line's endings and keeps them in the ink list", async () => {
+    const line = [
+      { xPct: 0.1, yPct: 0.5 },
+      { xPct: 0.6, yPct: 0.5 },
+    ];
+    const { dict, content } = await exportOne({
+      points: line,
+      geometry: { type: "centerline", segments: [line] },
+      color: "#000000",
+      opacity: 1,
+      widthPx: 2,
+      shape: { kind: "line", arrowheadStyle: "solidTriangle", startArrowheadStyle: "openCircle" },
+    });
+    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Ink");
+    expect(dict.lookup(PDFName.of("InkList"), PDFArray).size()).toBe(3);
+    expect(content).toContain("h\nb");
+  });
+
+  it("keeps a plain line as a PDF line", async () => {
+    const line = [
+      { xPct: 0.1, yPct: 0.5 },
+      { xPct: 0.6, yPct: 0.5 },
+    ];
+    const { dict } = await exportOne({
+      points: line,
+      geometry: { type: "centerline", segments: [line] },
+      color: "#000000",
+      opacity: 1,
+      widthPx: 2,
+      shape: { kind: "line" },
+    });
+    expect(dict.lookup(PDFName.of("Subtype"))?.toString()).toBe("/Line");
+  });
+});

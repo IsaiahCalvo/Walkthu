@@ -1,5 +1,7 @@
 "use server";
 
+import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+
 import type { TextMarkup } from "@/lib/text-markup";
 import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import { randomUUID } from "node:crypto";
@@ -92,11 +94,9 @@ export type AnnotationStroke = {
   color: string;
   opacity: number;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: CanonicalAnnotationStroke["lineStyle"];
   text?: { kind: "text" | "callout" | "stamp"; value: string; fontSizePx: number };
-  shape?: {
-    kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
-  };
+  shape?: CanonicalAnnotationStroke["shape"];
   measure?: AnnotationMeasure;
   textMarkup?: TextMarkup;
 };

@@ -1,6 +1,8 @@
 // Each adapter converts one normalized annotation into exactly one native PDF
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
+import { cloudCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
+import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import { PDFName } from "pdf-lib";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
 import { measureLabelPt } from "@/lib/measure/measure-scale";
@@ -132,13 +134,34 @@ function lineDashCommand(
 // Freehand ink → /Ink with an InkList (array of [x,y,x,y,...] sub-paths).
 export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   const { media, rotation, pdfDoc, page, userUnit } = ctx;
+  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
+  const pdfPaths = annotation.paths
+    .filter((path) => Array.isArray(path) && path.length > 0)
+    .map((path) => path.map((pct) => pctPointToPdfPoint(pct, media, rotation)));
+  // A cloud replaces its corner path with Survey's crowns, sized in points.
+  const cloud =
+    annotation.cloud && pdfPaths[0]
+      ? cloudCommands(
+          annotation.cloud.kind,
+          pdfPaths[0],
+          annotation.cloud.intensity,
+          strokeWidth,
+          1,
+        )
+      : null;
+  const heads =
+    annotation.arrowheads && pdfPaths[0]
+      ? pathArrowheads(pdfPaths[0], annotation.arrowheads.start, annotation.arrowheads.end, strokeWidth)
+      : [];
+  const linePaths = cloud ? [...sampleCloudCommands(cloud), ...pdfPaths.slice(1)] : pdfPaths;
+  const headPaths = heads.map((part) =>
+    part.type === "circle" ? circlePolyline(part) : part.closed ? [...part.points, part.points[0]!] : part.points,
+  );
   const inkList: number[][] = [];
   const bboxPoints: { x: number; y: number }[] = [];
-  for (const path of annotation.paths) {
-    if (!Array.isArray(path) || path.length === 0) continue;
+  for (const path of [...linePaths, ...headPaths]) {
     const flat: number[] = [];
-    for (const pct of path) {
-      const p = pctPointToPdfPoint(pct, media, rotation);
+    for (const p of path) {
       flat.push(p.x, p.y);
       bboxPoints.push(p);
     }
@@ -147,7 +170,6 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   if (inkList.length === 0) return null;
 
   const { minX, minY, maxX, maxY } = boundsFromPdfPoints(bboxPoints);
-  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
   const rect = strokePaddedPdfRect(
     { x1: minX, y1: minY, x2: maxX, y2: maxY },
     strokeWidth,
@@ -155,20 +177,41 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   );
   const color = cssColorToRgbTriplet(annotation.color);
   const opacity = clampOpacity(annotation.opacity);
-  const pathCommands = inkList
-    .map((path) => {
-      const [x, y, ...rest] = path;
-      const commands = [
-        `${pdfNumberToken(x! - rect.x1)} ${pdfNumberToken(y! - rect.y1)} m`,
-      ];
-      for (let index = 0; index < rest.length; index += 2) {
-        commands.push(
-          `${pdfNumberToken(rest[index]! - rect.x1)} ${pdfNumberToken(rest[index + 1]! - rect.y1)} l`,
-        );
-      }
-      commands.push("S");
-      return commands.join("\n");
+  const at = (x: number, y: number) =>
+    `${pdfNumberToken(x - rect.x1)} ${pdfNumberToken(y - rect.y1)}`;
+  const cloudCommandsText = cloud
+    ? cloud
+        .map((command) =>
+          command[0] === "M"
+            ? `${at(command[1], command[2])} m`
+            : command[0] === "L"
+              ? `${at(command[1], command[2])} l`
+              : command[0] === "C"
+                ? `${at(command[1], command[2])} ${at(command[3], command[4])} ${at(command[5], command[6])} c`
+                : "h",
+        )
+        .concat("S")
+        .join("\n")
+    : null;
+  const headCommands = heads
+    .map((part) => {
+      const points = part.type === "circle" ? circlePolyline(part) : part.points;
+      const body = points
+        .map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`)
+        .join("\n");
+      if (part.type === "circle") return `${body}\nh\nS`;
+      return `${body}\n${part.filled ? "h\nb" : part.closed ? "h\nS" : "S"}`;
     })
+    .join("\n");
+  const plainPaths = cloud ? pdfPaths.slice(1) : pdfPaths;
+  const pathCommands = plainPaths
+    .filter((path) => path.length > 0)
+    .map((path) =>
+      [
+        ...path.map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`),
+        "S",
+      ].join("\n"),
+    )
     .join("\n");
   const appearance = registerNormalAppearance({
     pdfDoc,
@@ -180,8 +223,14 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
       "1 j",
       lineDashCommand(annotation.lineStyle, strokeWidth),
       `${color.map(pdfNumberToken).join(" ")} RG`,
+      `${color.map(pdfNumberToken).join(" ")} rg`,
       pathCommands,
-    ].join("\n"),
+      cloudCommandsText,
+      // Endings are drawn solid even on a dashed line.
+      headCommands ? `[] 0 d\n${headCommands}` : null,
+    ]
+      .filter((value): value is string => Boolean(value))
+      .join("\n"),
   });
   const dict = {
     Type: "Annot",
