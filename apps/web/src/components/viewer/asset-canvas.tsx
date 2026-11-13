@@ -96,6 +96,7 @@ export function AssetCanvas({
             onPagesLoaded={(pages) => onPagesLoaded(floorId, pages)}
             floorId={floorId}
             assetId={asset.id}
+            storagePath={asset.storage_path}
             viewportRef={viewportRef}
             onReady={onRendererReady}
             searchResultsByPage={searchResultsByPage}

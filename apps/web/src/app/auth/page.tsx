@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
+import { DeviceCacheReset } from "@/components/device-cache-reset";
 import {
   enabledOAuthProviders,
   OAUTH_PROVIDER_LABELS,
@@ -35,6 +36,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
 
   return (
     <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <DeviceCacheReset />
       <div className="mx-auto grid min-h-full w-full max-w-6xl items-center gap-5 px-5 py-6 sm:gap-8 sm:py-10 lg:grid-cols-[0.92fr_1.08fr]">
         <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
           <div className="flex min-h-[280px] flex-col justify-between sm:min-h-[360px]">

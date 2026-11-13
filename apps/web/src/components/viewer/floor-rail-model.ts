@@ -10,6 +10,9 @@ export type SheetEntry = {
   thumbnailHint: string;
   assetFormat: string;
   signedUrl: string | null | undefined;
+  /** Identify the asset's bytes for the on-device cache. */
+  assetId?: string;
+  assetStoragePath?: string;
 };
 
 export type RailBookmark = {
@@ -233,6 +236,8 @@ export function deriveSheetEntries(
         thumbnailHint: isPdf ? "PDF" : formatLabel,
         assetFormat: activeAsset.format,
         signedUrl: activeAsset.signedUrl,
+        assetId: activeAsset.id,
+        assetStoragePath: activeAsset.storage_path,
       });
       sheetNumber += 1;
     }

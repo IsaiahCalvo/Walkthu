@@ -29,6 +29,8 @@ function sheet(
     thumbnailHint: overrides.thumbnailHint ?? "PDF",
     assetFormat: overrides.assetFormat ?? "pdf",
     signedUrl: overrides.signedUrl ?? "https://example.com/sheet.pdf",
+    assetId: overrides.assetId,
+    assetStoragePath: overrides.assetStoragePath,
   };
 }
 
@@ -38,14 +40,20 @@ function ThumbnailHarness({
   entry,
   floors = DEFAULT_FLOORS,
   renderThumbnail,
+  previewCache,
 }: {
   entry: SheetEntry;
   floors?: FloorRecord[];
   renderThumbnail: Parameters<typeof useFloorRailThumbnails>[0]["renderThumbnail"];
+  previewCache?: Parameters<typeof useFloorRailThumbnails>[0]["previewCache"];
 }) {
   const { handleThumbnailVisible, thumbnails } = useFloorRailThumbnails({
     floors,
     renderThumbnail,
+    previewCache: previewCache ?? {
+      load: async () => null,
+      store: async () => false,
+    },
   });
 
   return (
@@ -103,5 +111,109 @@ describe("useFloorRailThumbnails", () => {
     fireEvent.click(screen.getByTestId("thumbnail"));
 
     expect(renderThumbnail).not.toHaveBeenCalled();
+  });
+
+  it("shows a preview kept on the device without drawing the page", async () => {
+    const entry = sheet({
+      key: "floor-1:2",
+      floorId: "floor-1",
+      sheetNumber: 3,
+      pageIndex: 2,
+      assetId: "asset-1",
+      assetStoragePath: "w/floor.pdf",
+    });
+    const renderThumbnail = vi.fn();
+    const load = vi.fn(async () => ({
+      src: "data:image/jpeg;base64,kept",
+      width: 180,
+      height: 120,
+    }));
+    const store = vi.fn(async () => true);
+
+    render(
+      <ThumbnailHarness
+        entry={entry}
+        renderThumbnail={renderThumbnail}
+        previewCache={{ load, store }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("thumbnail"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("thumbnail").getAttribute("data-src")).toBe(
+        "data:image/jpeg;base64,kept",
+      );
+    });
+    expect(load).toHaveBeenCalledWith(
+      { assetId: "asset-1", storagePath: "w/floor.pdf" },
+      2,
+    );
+    expect(renderThumbnail).not.toHaveBeenCalled();
+    expect(store).not.toHaveBeenCalled();
+  });
+
+  it("keeps a freshly drawn preview on the device", async () => {
+    const entry = sheet({
+      key: "floor-1:0",
+      floorId: "floor-1",
+      sheetNumber: 1,
+      assetId: "asset-1",
+      assetStoragePath: "w/floor.pdf",
+    });
+    const drawn = { src: "data:image/jpeg;base64,drawn", width: 180, height: 120 };
+    const renderThumbnail = vi.fn(async () => drawn);
+    const store = vi.fn(async () => true);
+
+    render(
+      <ThumbnailHarness
+        entry={entry}
+        renderThumbnail={renderThumbnail}
+        previewCache={{ load: async () => null, store }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("thumbnail"));
+
+    await waitFor(() => {
+      expect(store).toHaveBeenCalledWith(
+        { assetId: "asset-1", storagePath: "w/floor.pdf" },
+        0,
+        drawn,
+      );
+    });
+  });
+
+  it("keeps drawn previews when a refresh brings the same files", async () => {
+    const entry = sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1 });
+    const renderThumbnail = vi.fn(async () => ({
+      src: "data:image/jpeg;base64,thumb",
+      width: 180,
+      height: 120,
+    }));
+
+    const { rerender } = render(
+      <ThumbnailHarness
+        entry={entry}
+        floors={[floor("floor-1")]}
+        renderThumbnail={renderThumbnail}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("thumbnail"));
+    await waitFor(() => {
+      expect(screen.getByTestId("thumbnail").getAttribute("data-src")).toBe(
+        "data:image/jpeg;base64,thumb",
+      );
+    });
+
+    rerender(
+      <ThumbnailHarness
+        entry={entry}
+        floors={[floor("floor-1")]}
+        renderThumbnail={renderThumbnail}
+      />,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId("thumbnail").getAttribute("data-src")).toBe(
+      "data:image/jpeg;base64,thumb",
+    );
   });
 });
