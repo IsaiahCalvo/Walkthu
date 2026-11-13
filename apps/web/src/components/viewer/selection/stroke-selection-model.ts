@@ -1,3 +1,4 @@
+import { calloutTip, withCalloutLeader } from "../stroke-layer/callout-leader";
 import {
   canonicalGeometry,
   type CanonicalAnnotationStroke,
@@ -32,6 +33,11 @@ export function selectionBBox(
   pageHeight: number,
   screenToPageScale = 1,
 ): SelectionBBox | null {
+  // A callout's handles frame its box; its arrow has a handle of its own.
+  if (calloutTip(stroke) && stroke.geometry?.type === "centerline") {
+    const ring = stroke.geometry.segments[0]!;
+    stroke = { ...stroke, points: ring, geometry: { type: "centerline", segments: [ring] } };
+  }
   const points = pixelPoints(stroke, pageWidth, pageHeight);
   if (!points) return null;
   let left = Infinity;
@@ -67,6 +73,23 @@ export function transformStroke(
   if (!points || !validTransform(transform)) return null;
   const geometry = canonicalGeometry(stroke);
   if (!geometry) return null;
+  // A callout's box moves and resizes; its arrow keeps pointing at its spot.
+  const tip = calloutTip({ ...stroke, geometry });
+  if (tip && geometry.type === "centerline") {
+    const box = transformGeometry(
+      { type: "centerline", segments: [geometry.segments[0]!] },
+      transform,
+      pageWidth,
+      pageHeight,
+    );
+    if (!box || box.type !== "centerline") return null;
+    return withCalloutLeader(
+      { ...stroke, points: box.segments[0]!, geometry: box },
+      tip,
+      pageWidth,
+      pageHeight,
+    );
+  }
   const nextGeometry = transformGeometry(
     geometry,
     transform,

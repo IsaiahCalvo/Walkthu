@@ -103,6 +103,8 @@ export type ExportText = {
   color: string;
   opacity: number;
   callout: boolean;
+  /** A callout's leader: [arrow tip, knee, box anchor]. */
+  leader?: Array<{ xPct: number; yPct: number }>;
 };
 
 /**

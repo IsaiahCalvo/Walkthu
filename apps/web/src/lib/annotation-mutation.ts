@@ -414,7 +414,13 @@ export function normalizeAnnotationStroke(
       Number(value.text.fontSizePx) < 6 ||
       Number(value.text.fontSizePx) > 200 ||
       geometry.type !== "centerline" ||
-      geometry.segments.length !== 1 ||
+      // A callout may carry a leader: [tip, knee, anchor].
+      !(
+        geometry.segments.length === 1 ||
+        (value.text.kind === "callout" &&
+          geometry.segments.length === 2 &&
+          geometry.segments[1]?.length === 3)
+      ) ||
       geometry.segments[0]?.length !== 5 ||
       !samePoint(geometry.segments[0][0], geometry.segments[0][4])
     ) {

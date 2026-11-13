@@ -150,6 +150,9 @@ export function mapSourceAnnotation(
       color: stroke.color,
       opacity: stroke.opacity,
       callout: stroke.text.kind === "callout",
+      ...(stroke.text.kind === "callout" && stroke.geometry.segments[1]?.length === 3
+        ? { leader: toPctPoints(stroke.geometry.segments[1]) }
+        : {}),
     }];
   }
 

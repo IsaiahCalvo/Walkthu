@@ -53,8 +53,15 @@ import {
   eraseStrokeGeometry,
   outlineGeometryToSvgPath,
   strokeGeometryPoints,
+  type CanonicalAnnotationStroke,
   type StrokeGeometry,
 } from "./geometry-eraser";
+import {
+  calloutLeaderPx,
+  calloutTip,
+  defaultCalloutBoxOrigin,
+  withCalloutLeader,
+} from "./callout-leader";
 import {
   pointsToSvgPath,
   segmentsToSvgPath,
@@ -139,6 +146,58 @@ import {
   strokePointBounds,
   type PartialEraserDrag,
 } from "./use-eraser-drag";
+
+/** A callout's leader with a solid arrowhead at the spot it points to. */
+function CalloutLeader({
+  points,
+  color,
+  opacity,
+  widthPx,
+  preview = false,
+}: {
+  points: ReadonlyArray<{ x: number; y: number }>;
+  color: string;
+  opacity: number;
+  widthPx: number;
+  preview?: boolean;
+}) {
+  const [tip, next] = points;
+  if (!tip || !next) return null;
+  const lineWidth = Math.max(1.25, widthPx);
+  const size = 7 + lineWidth * 2;
+  // Point the head along the first leg; a leg too short to aim falls back level.
+  const legLength = Math.hypot(next.x - tip.x, next.y - tip.y);
+  const ux = legLength > 0.5 ? (next.x - tip.x) / legLength : 1;
+  const uy = legLength > 0.5 ? (next.y - tip.y) / legLength : 0;
+  const baseX = tip.x + ux * size;
+  const baseY = tip.y + uy * size;
+  const half = size * 0.45;
+  const head = `${tip.x},${tip.y} ${baseX - uy * half},${baseY + ux * half} ${baseX + uy * half},${baseY - ux * half}`;
+  return (
+    <g data-callout-leader={preview ? "preview" : ""} opacity={opacity}>
+      <polyline
+        points={[{ x: baseX, y: baseY }, ...points.slice(1)].map((point) => `${point.x},${point.y}`).join(" ")}
+        fill="none"
+        stroke={color}
+        strokeWidth={lineWidth}
+        strokeLinejoin="round"
+        strokeDasharray={preview ? "4 3" : undefined}
+      />
+      <polygon data-callout-arrowhead="" points={head} fill={color} />
+    </g>
+  );
+}
+
+/** A text box's size on the page, as fractions, for this many lines. */
+function textBoxSize(pageWidth: number, pageHeight: number, fontSizePx: number, lines: number) {
+  return {
+    widthPct: Math.min(0.42, Math.max(120 / pageWidth, 0.22)),
+    heightPct: Math.min(
+      0.28,
+      Math.max((fontSizePx * 1.5 * Math.max(1, lines) + 18) / pageHeight, 0.07),
+    ),
+  };
+}
 
 // Re-export the server-side row shape so consumers don't have to know two types.
 export type AnnotationRecord = ServerAnnotationRecord;
@@ -625,6 +684,20 @@ function PageStrokeOverlay({
     kind: "text" | "callout";
     xPct: number;
     yPct: number;
+    value: string;
+    /** Where a callout's arrow points. */
+    tip?: StrokePoint;
+  } | null>(null);
+  // A callout starts with a press on the spot it points at; the release
+  // places its box (a plain click puts the box beside the spot).
+  const calloutPressRef = useRef<{ pointerId: number; tip: StrokePoint } | null>(null);
+  const [calloutPreview, setCalloutPreview] = useState<{
+    tip: StrokePoint;
+    end: StrokePoint;
+  } | null>(null);
+  // Editing the words of a saved text box or callout (double-click it).
+  const [textEdit, setTextEdit] = useState<{
+    annotationId: string;
     value: string;
   } | null>(null);
 
@@ -1144,12 +1217,25 @@ function PageStrokeOverlay({
         });
         return;
       }
+      if (isTextToolActive && activeTool === "callout") {
+        const point = eventToPercent(e);
+        if (!point) return;
+        e.preventDefault();
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Capture can fail when browser dispatch already ended.
+        }
+        calloutPressRef.current = { pointerId: e.pointerId, tip: point };
+        setCalloutPreview({ tip: point, end: point });
+        return;
+      }
       if (isTextToolActive) {
         const point = eventToPercent(e);
         if (!point) return;
         e.preventDefault();
         setTextDraft({
-          kind: activeTool === "callout" ? "callout" : "text",
+          kind: "text",
           xPct: point.xPct,
           yPct: point.yPct,
           value: "",
@@ -1231,6 +1317,12 @@ function PageStrokeOverlay({
 
   const handlePointerMove = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      const calloutPress = calloutPressRef.current;
+      if (calloutPress && calloutPress.pointerId === e.pointerId) {
+        const point = eventToPercent(e);
+        if (point) setCalloutPreview({ tip: calloutPress.tip, end: point });
+        return;
+      }
       const highlightDrag = highlightDragRef.current;
       if (highlightDrag && highlightDrag.pointerId === e.pointerId) {
         const point = eventToPercent(e);
@@ -1259,6 +1351,18 @@ function PageStrokeOverlay({
       if (transformSession && e.pointerId === transformSession.pointerId) {
         const point = eventToPercent(e);
         if (!point) return;
+        if (transformSession.mode === "tip") {
+          setTransformPreview({
+            annotationId: transformSession.annotationId,
+            stroke: withCalloutLeader(
+              transformSession.initialStroke as CanonicalAnnotationStroke,
+              point,
+              pageRect.w,
+              pageRect.h,
+            ),
+          });
+          return;
+        }
         const current = {
           x: point.xPct * pageRect.w,
           y: point.yPct * pageRect.h,
@@ -1324,6 +1428,33 @@ function PageStrokeOverlay({
 
   const handlePointerUp = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      const calloutPress = calloutPressRef.current;
+      if (calloutPress && calloutPress.pointerId === e.pointerId) {
+        calloutPressRef.current = null;
+        setCalloutPreview(null);
+        if (pageRect.w <= 0 || pageRect.h <= 0) return;
+        const end = eventToPercent(e) ?? calloutPress.tip;
+        const { widthPct, heightPct } = textBoxSize(pageRect.w, pageRect.h, textStyle.widthPx, 1);
+        const dragged =
+          Math.hypot(
+            (end.xPct - calloutPress.tip.xPct) * pageRect.w,
+            (end.yPct - calloutPress.tip.yPct) * pageRect.h,
+          ) > 10;
+        const origin = dragged
+          ? {
+              xPct: Math.min(Math.max(end.xPct, 0), 1 - widthPct),
+              yPct: Math.min(Math.max(end.yPct - heightPct / 2, 0), 1 - heightPct),
+            }
+          : defaultCalloutBoxOrigin(calloutPress.tip, widthPct, heightPct, pageRect.w, pageRect.h);
+        setTextDraft({
+          kind: "callout",
+          xPct: origin.xPct,
+          yPct: origin.yPct,
+          value: "",
+          tip: calloutPress.tip,
+        });
+        return;
+      }
       const highlightDrag = highlightDragRef.current;
       if (highlightDrag && highlightDrag.pointerId === e.pointerId) {
         highlightDragRef.current = null;
@@ -1429,6 +1560,7 @@ function PageStrokeOverlay({
     [
       floorId,
       highlighterStyle.color,
+      textStyle.widthPx,
       onTextCreate,
       pageIndex,
       pageKey,
@@ -1451,6 +1583,8 @@ function PageStrokeOverlay({
 
   const handlePointerCancel = useCallback(
     (event: ReactPointerEvent<SVGSVGElement>) => {
+      calloutPressRef.current = null;
+      setCalloutPreview(null);
       highlightDragRef.current = null;
       setHighlightPreview(null);
       eraseDragRef.current = null;
@@ -1509,11 +1643,11 @@ function PageStrokeOverlay({
       setTextDraft(null);
       return;
     }
-    const widthPct = Math.min(0.42, Math.max(120 / pageRect.w, 0.22));
-    const lines = Math.max(1, value.split("\n").length);
-    const heightPct = Math.min(
-      0.28,
-      Math.max((textStyle.widthPx * 1.5 * lines + 18) / pageRect.h, 0.07),
+    const { widthPct, heightPct } = textBoxSize(
+      pageRect.w,
+      pageRect.h,
+      textStyle.widthPx,
+      value.split("\n").length,
     );
     const left = Math.min(textDraft.xPct, 1 - widthPct);
     const top = Math.min(textDraft.yPct, 1 - heightPct);
@@ -1524,6 +1658,22 @@ function PageStrokeOverlay({
       { xPct: left, yPct: top + heightPct },
       { xPct: left, yPct: top },
     ];
+    const boxStroke: CanonicalAnnotationStroke = {
+      points,
+      geometry: { type: "centerline", segments: [points] },
+      color: textStyle.color,
+      opacity: textStyle.opacity,
+      widthPx: 1,
+      text: {
+        kind: textDraft.kind,
+        value,
+        fontSizePx: textStyle.widthPx,
+      },
+    };
+    const shapeStroke =
+      textDraft.kind === "callout" && textDraft.tip
+        ? withCalloutLeader(boxStroke, textDraft.tip, pageRect.w, pageRect.h)
+        : boxStroke;
     onTextCreate({
       pageKey,
       floorId,
@@ -1531,21 +1681,68 @@ function PageStrokeOverlay({
       kind: "pen",
       points,
       pointerId: -1,
-      shapeStroke: {
-        points,
-        geometry: { type: "centerline", segments: [points] },
-        color: textStyle.color,
-        opacity: textStyle.opacity,
-        widthPx: 1,
-        text: {
-          kind: textDraft.kind,
-          value,
-          fontSizePx: textStyle.widthPx,
-        },
-      },
+      shapeStroke: shapeStroke as LiveStroke["shapeStroke"],
     });
     setTextDraft(null);
   }, [floorId, onTextCreate, pageIndex, pageKey, pageRect.h, pageRect.w, textDraft, textStyle]);
+  const commitTextEdit = useCallback(() => {
+    if (!textEdit) return;
+    setTextEdit(null);
+    const annotation = annotations.find((candidate) => candidate.id === textEdit.annotationId);
+    const stroke = annotation?.stroke as CanonicalAnnotationStroke | undefined;
+    const value = textEdit.value.trim();
+    if (!annotation || !stroke?.text || !value || value === stroke.text.value) return;
+    if (pageRect.w <= 0 || pageRect.h <= 0) return;
+    const ring = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] : null;
+    if (!ring || ring.length !== 5) return;
+    // Grow the box downward if the new words need more lines; never shrink it.
+    const top = Math.min(...ring.map((point) => point.yPct));
+    const bottom = Math.max(...ring.map((point) => point.yPct));
+    const { heightPct } = textBoxSize(
+      pageRect.w,
+      pageRect.h,
+      stroke.text.fontSizePx,
+      value.split("\n").length,
+    );
+    const nextBottom = Math.min(1, Math.max(bottom, top + heightPct));
+    const nextRing = ring.map((point) =>
+      point.yPct === bottom ? { ...point, yPct: nextBottom } : point,
+    );
+    let next: CanonicalAnnotationStroke = {
+      ...stroke,
+      points: nextRing,
+      geometry: {
+        type: "centerline",
+        segments: [nextRing, ...(stroke.geometry?.type === "centerline" ? stroke.geometry.segments.slice(1) : [])],
+      },
+      text: { ...stroke.text, value },
+    };
+    const tip = calloutTip(stroke);
+    if (tip) next = withCalloutLeader(next, tip, pageRect.w, pageRect.h);
+    onUpdateAnnotation(annotation, next as AnnotationStroke);
+  }, [annotations, onUpdateAnnotation, pageRect.h, pageRect.w, textEdit]);
+
+  const beginTextEdit = useCallback(
+    (annotation: AnnotationRecord) => {
+      const text = annotation.stroke.text;
+      if (!canMutate || !text || text.kind === "stamp" || annotation.id.startsWith("optimistic-")) {
+        return;
+      }
+      onSelectAnnotation(annotation.id);
+      setTextEdit({ annotationId: annotation.id, value: text.value });
+    },
+    [canMutate, onSelectAnnotation],
+  );
+  const editedAnnotation = textEdit
+    ? annotations.find((candidate) => candidate.id === textEdit.annotationId) ?? null
+    : null;
+  const editedRing =
+    editedAnnotation?.stroke.geometry?.type === "centerline"
+      ? editedAnnotation.stroke.geometry.segments[0] ?? null
+      : null;
+  const selectedTip =
+    selectedStroke && !textEdit ? calloutTip(selectedStroke as CanonicalAnnotationStroke) : null;
+
   const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup
     ? visibleResizeCorners({
         bbox: selectedBBox,
@@ -1669,6 +1866,14 @@ function PageStrokeOverlay({
                   stroke.text.kind === "stamp"
                     ? stampLayout(stroke.text.value, width, height)
                     : null;
+                const leader =
+                  stroke.text.kind === "callout" && geometry.segments[1]?.length === 3
+                    ? geometry.segments[1].map((point) => ({
+                        x: point.xPct * pageRect.w,
+                        y: point.yPct * pageRect.h,
+                      }))
+                    : null;
+                const editing = textEdit?.annotationId === a.id;
                 return (
                   <g
                     key={a.id}
@@ -1677,6 +1882,14 @@ function PageStrokeOverlay({
                     data-annotation-stroke-width={stroke.widthPx}
                     pointerEvents="none"
                   >
+                    {leader ? (
+                      <CalloutLeader
+                        points={leader}
+                        color={stroke.color}
+                        opacity={stroke.opacity}
+                        widthPx={stroke.widthPx}
+                      />
+                    ) : null}
                     {stroke.text.kind === "callout" ? (
                       <rect
                         x={left}
@@ -1702,7 +1915,13 @@ function PageStrokeOverlay({
                         strokeWidth={stamp.border}
                       />
                     ) : null}
-                    <foreignObject x={left} y={top} width={width} height={height}>
+                    <foreignObject
+                      x={left}
+                      y={top}
+                      width={width}
+                      height={height}
+                      visibility={editing ? "hidden" : undefined}
+                    >
                       <div
                         style={{
                           boxSizing: "border-box",
@@ -1716,6 +1935,8 @@ function PageStrokeOverlay({
                           lineHeight: 1.25,
                           whiteSpace: "pre-wrap",
                           overflow: "hidden",
+                          // Double-click edits the words; it must not select them.
+                          userSelect: "none",
                           ...(stamp
                             ? {
                                 display: "flex",
@@ -1818,14 +2039,16 @@ function PageStrokeOverlay({
               strokeDasharray="4 3"
               vectorEffect="non-scaling-stroke"
             />
-            <line
-              x1={selectedBBox.left + selectedBBox.width / 2}
-              y1={selectedBBox.top}
-              x2={selectedBBox.left + selectedBBox.width / 2}
-              y2={selectedBBox.top - 24 * visualScreenToLocalScale}
-              stroke="var(--accent)"
-              vectorEffect="non-scaling-stroke"
-            />
+            {selectedStroke?.text ? null : (
+              <line
+                x1={selectedBBox.left + selectedBBox.width / 2}
+                y1={selectedBBox.top}
+                x2={selectedBBox.left + selectedBBox.width / 2}
+                y2={selectedBBox.top - 24 * visualScreenToLocalScale}
+                stroke="var(--accent)"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
           </g>
         ) : null}
 
@@ -1953,6 +2176,87 @@ function PageStrokeOverlay({
           />
         ) : null}
 
+        {calloutPreview && pageRect.w > 0 ? (
+          <CalloutLeader
+            preview
+            points={[
+              { x: calloutPreview.tip.xPct * pageRect.w, y: calloutPreview.tip.yPct * pageRect.h },
+              { x: calloutPreview.end.xPct * pageRect.w, y: calloutPreview.end.yPct * pageRect.h },
+            ]}
+            color={textStyle.color}
+            opacity={1}
+            widthPx={1}
+          />
+        ) : null}
+
+        {textDraft?.tip && pageRect.w > 0 && pageRect.h > 0 ? (
+          <CalloutLeader
+            preview
+            points={calloutLeaderPx(
+              (() => {
+                const { widthPct, heightPct } = textBoxSize(pageRect.w, pageRect.h, textStyle.widthPx, 1);
+                const left = Math.min(textDraft.xPct, 1 - widthPct) * pageRect.w;
+                const top = Math.min(textDraft.yPct, 1 - heightPct) * pageRect.h;
+                return { left, top, right: left + widthPct * pageRect.w, bottom: top + heightPct * pageRect.h };
+              })(),
+              { x: textDraft.tip.xPct * pageRect.w, y: textDraft.tip.yPct * pageRect.h },
+            )}
+            color={textStyle.color}
+            opacity={1}
+            widthPx={1}
+          />
+        ) : null}
+
+        {textEdit && editedAnnotation?.stroke.text && editedRing && pageRect.w > 0 ? (
+          <foreignObject
+            x={Math.min(...editedRing.map((point) => point.xPct)) * pageRect.w}
+            y={Math.min(...editedRing.map((point) => point.yPct)) * pageRect.h}
+            width={Math.max(120, (Math.max(...editedRing.map((point) => point.xPct)) - Math.min(...editedRing.map((point) => point.xPct))) * pageRect.w)}
+            height={Math.max(60, (Math.max(...editedRing.map((point) => point.yPct)) - Math.min(...editedRing.map((point) => point.yPct))) * pageRect.h)}
+            pointerEvents="auto"
+          >
+            <textarea
+              autoFocus
+              aria-label="Edit text"
+              data-text-edit={textEdit.annotationId}
+              value={textEdit.value}
+              onPointerDown={(event) => event.stopPropagation()}
+              onFocus={(event) => event.currentTarget.select()}
+              onChange={(event) =>
+                setTextEdit((current) =>
+                  current ? { ...current, value: event.target.value } : current,
+                )
+              }
+              onBlur={commitTextEdit}
+              onKeyDown={(event) => {
+                event.stopPropagation();
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setTextEdit(null);
+                }
+                if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                  event.currentTarget.blur();
+                }
+              }}
+              style={{
+                boxSizing: "border-box",
+                width: "100%",
+                height: "100%",
+                resize: "none",
+                border: `1px solid ${editedAnnotation.stroke.color}`,
+                borderRadius: 3,
+                outline: "2px solid var(--accent)",
+                background: "rgba(255,255,255,.96)",
+                color: editedAnnotation.stroke.color,
+                padding: editedAnnotation.stroke.text.kind === "callout" ? 6 : 2,
+                fontFamily: "Helvetica, Arial, sans-serif",
+                fontSize: `${editedAnnotation.stroke.text.fontSizePx}px`,
+                lineHeight: 1.25,
+              }}
+            />
+          </foreignObject>
+        ) : null}
+
         {textDraft && pageRect.w > 0 && pageRect.h > 0 ? (
           <foreignObject
             x={Math.min(textDraft.xPct, 0.72) * pageRect.w}
@@ -2038,7 +2342,9 @@ function PageStrokeOverlay({
         ? annotations.flatMap((annotation) => {
             if (
               annotation.id.startsWith("optimistic-") ||
-              erasePreview.get(annotation.id) === "deleted"
+              erasePreview.get(annotation.id) === "deleted" ||
+              // The editor sits where the box is; let it take the clicks.
+              annotation.id === textEdit?.annotationId
             ) {
               return [];
             }
@@ -2070,6 +2376,14 @@ function PageStrokeOverlay({
                 onPointerDown={
                   isSelectTool
                     ? (event) => beginTransform(event, annotation, "move")
+                    : undefined
+                }
+                onDoubleClick={
+                  isSelectTool && annotation.stroke.text
+                    ? (event) => {
+                        event.stopPropagation();
+                        beginTextEdit(annotation);
+                      }
                     : undefined
                 }
                 onPointerMove={(event) =>
@@ -2145,7 +2459,36 @@ function PageStrokeOverlay({
                 }
               />
             ))}
-          {selectedStroke?.textMarkup ? null : (
+          {selectedTip ? (
+            <button
+              type="button"
+              aria-label="Move callout arrow"
+              data-selection-handle="tip"
+              style={{
+                position: "absolute",
+                left: selectedTip.xPct * pageRect.w - 6 * visualScreenToLocalScale,
+                top: selectedTip.yPct * pageRect.h - 6 * visualScreenToLocalScale,
+                width: 12 * visualScreenToLocalScale,
+                height: 12 * visualScreenToLocalScale,
+                border: "1px solid var(--accent)",
+                borderRadius: "999px",
+                background: "var(--accent)",
+                zIndex: 58,
+                cursor: "crosshair",
+              }}
+              onPointerDown={(event) => beginTransform(event, selectedAnnotation, "tip")}
+              onPointerMove={(event) =>
+                handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)
+              }
+              onPointerUp={(event) =>
+                handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)
+              }
+              onPointerCancel={(event) =>
+                handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)
+              }
+            />
+          ) : null}
+          {selectedStroke?.textMarkup || selectedStroke?.text ? null : (
           <button
             type="button"
             aria-label="Rotate stroke"
