@@ -29,6 +29,7 @@ import { useViewerAudioSession } from "./use-viewer-audio-session";
 import { useViewerDragPan } from "./use-viewer-drag-pan";
 import { useViewerInitialCentering } from "./use-viewer-initial-centering";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
+import { useLiveThumbnailCapture } from "./use-live-thumbnail-capture";
 import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
@@ -179,6 +180,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     applyLiveTransform,
     setZoomMode,
     notifyViewerInteraction,
+  });
+
+  useLiveThumbnailCapture({
+    walkthroughId: initialData.id,
+    floors: initialData.floors,
+    enabled: mode === "edit" && isActive,
   });
 
   usePersistViewerSession({

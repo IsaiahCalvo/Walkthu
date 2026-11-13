@@ -18,12 +18,17 @@
  */
 
 export const DEVICE_CACHE_DB_NAME = "walkthru-device-cache";
-const DEVICE_CACHE_DB_VERSION = 1;
+// v2 added liveThumbnails; upgrades only ever add stores.
+const DEVICE_CACHE_DB_VERSION = 2;
 const META_STORE = "meta";
 const REQUEST_TIMEOUT_MS = 4_000;
 
-export type DeviceCacheStoreName = "pdfBytes" | "pagePreviews";
-const DATA_STORES: DeviceCacheStoreName[] = ["pdfBytes", "pagePreviews"];
+export type DeviceCacheStoreName = "pdfBytes" | "pagePreviews" | "liveThumbnails";
+const DATA_STORES: DeviceCacheStoreName[] = [
+  "pdfBytes",
+  "pagePreviews",
+  "liveThumbnails",
+];
 
 type MetaRecord = {
   key: string;
