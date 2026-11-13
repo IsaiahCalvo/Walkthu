@@ -33,7 +33,7 @@ import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
 
 /** Tools whose shapes can be drawn as a revision cloud. */
-const CLOUD_TOOLS: ReadonlySet<string> = new Set([
+export const CLOUD_TOOLS: ReadonlySet<string> = new Set([
   "shape-rect",
   "shape-ellipse",
   "shape-polygon",
@@ -350,7 +350,7 @@ function WidthControl({
 
 type LineStyleOption = "solid" | "dashed" | "dotted" | "cloud";
 
-function StyleControl({
+export function StyleControl({
   value,
   onChange,
   placement,
@@ -462,7 +462,7 @@ function HeadPreview({ style, end }: { style: ArrowheadStyle; end: "start" | "en
   );
 }
 
-function ArrowheadControl({
+export function ArrowheadControl({
   end,
   value,
   onChange,

@@ -6,6 +6,7 @@ import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
   type WalkthroughStrokeSelectionStyle,
+  type WalkthroughStrokeStylePatch,
 } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "./viewer-active-state";
 import {
@@ -26,7 +27,12 @@ import {
   requestAnnotationHistory,
   type UndoRedoAvailability,
 } from "./stroke-layer/undo-command-bus";
-import { AnnotationToolDock } from "./annotation-tool-dock";
+import {
+  AnnotationToolDock,
+  ArrowheadControl,
+  CLOUD_TOOLS,
+  StyleControl,
+} from "./annotation-tool-dock";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import { isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
@@ -828,7 +834,7 @@ function StrokeStyleFlyout({
     : activeTool === "highlighter"
       ? "highlighter"
       : "pen";
-  const applyInk = (patch: { color?: string; widthPx?: number }) => {
+  const applyInk = (patch: WalkthroughStrokeStylePatch) => {
     if (selected) {
       if (selectedStyle && ownsActiveViewer && activeWalkthroughId) {
         dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
@@ -878,6 +884,35 @@ function StrokeStyleFlyout({
           current={selectedStyle ?? styles[inkTool]}
           onChange={applyInk}
         />
+      ) : null}
+      {selected && selectedStyle?.shapeKind ? (
+        <>
+          <StyleControl
+            value={selectedStyle.lineStyle ?? "solid"}
+            onChange={(lineStyle) => applyInk({ lineStyle })}
+            placement="command-bar"
+            allowCloud={
+              !selectedStyle.measure &&
+              CLOUD_TOOLS.has(`shape-${selectedStyle.shapeKind}`)
+            }
+          />
+          {selectedStyle.shapeKind === "line" || selectedStyle.shapeKind === "polyline" ? (
+            <>
+              <ArrowheadControl
+                end="start"
+                value={selectedStyle.startArrowhead ?? "none"}
+                onChange={(startArrowhead) => applyInk({ startArrowhead })}
+                placement="command-bar"
+              />
+              <ArrowheadControl
+                end="end"
+                value={selectedStyle.endArrowhead ?? "none"}
+                onChange={(endArrowhead) => applyInk({ endArrowhead })}
+                placement="command-bar"
+              />
+            </>
+          ) : null}
+        </>
       ) : null}
     </div>
   );

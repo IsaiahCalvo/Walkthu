@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
-import { shapeDraftStroke, shapeDragDistancePx } from "./shape-geometry";
+import { restyledStroke, shapeDraftStroke, shapeDragDistancePx } from "./shape-geometry";
 
 const common = {
   start: { xPct: 0.8, yPct: 0.75 },
@@ -240,4 +240,45 @@ describe("shapeDraftStroke", () => {
       ).toBeNull();
     },
   );
+});
+
+describe("restyledStroke", () => {
+  const ring = [
+    { xPct: 0.1, yPct: 0.1 },
+    { xPct: 0.3, yPct: 0.1 },
+    { xPct: 0.3, yPct: 0.3 },
+    { xPct: 0.1, yPct: 0.1 },
+  ];
+  const base = {
+    points: ring,
+    geometry: { type: "centerline" as const, segments: [ring] },
+    color: "#000000",
+    opacity: 1,
+    widthPx: 2,
+  };
+
+  it("puts a cloud on a polygon but not on a line or a measurement", () => {
+    const polygon: Parameters<typeof restyledStroke>[0] = { ...base, shape: { kind: "polygon" } };
+    expect(restyledStroke(polygon, { lineStyle: "cloud" }).lineStyle).toBe("cloud");
+    const line = { ...base, lineStyle: "dashed" as const, shape: { kind: "line" as const } };
+    expect(restyledStroke(line, { lineStyle: "cloud" }).lineStyle).toBe("dashed");
+    const area = {
+      ...base,
+      shape: { kind: "polygon" as const },
+      measure: { kind: "area" as const },
+    } as Parameters<typeof restyledStroke>[0];
+    expect(restyledStroke(area, { lineStyle: "cloud" }).lineStyle).toBeUndefined();
+  });
+
+  it("changes one ending and keeps the other; ignores endings on closed shapes", () => {
+    const line = { ...base, shape: { kind: "line" as const, arrowheadStyle: "vShape" as const } };
+    expect(restyledStroke(line, { startArrowhead: "diamond" }).shape).toEqual({
+      kind: "line",
+      startArrowheadStyle: "diamond",
+      arrowheadStyle: "vShape",
+    });
+    expect(restyledStroke(line, { endArrowhead: "none" }).shape).toEqual({ kind: "line" });
+    const rect = { ...base, shape: { kind: "rect" as const } };
+    expect(restyledStroke(rect, { endArrowhead: "diamond" }).shape).toEqual({ kind: "rect" });
+  });
 });

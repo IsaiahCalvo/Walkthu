@@ -425,3 +425,44 @@ function toPercent(point: PixelPoint, width: number, height: number): StrokePoin
 function round4(value: number): number {
   return Math.round(value * 10_000) / 10_000;
 }
+
+/**
+ * A saved shape with a new line style or endings from the style bar. A
+ * choice the shape can't wear (a cloud on a line or a measurement, endings
+ * on a closed shape) leaves that part as it was.
+ */
+export function restyledStroke<T extends AnnotationStroke>(
+  stroke: T,
+  patch: {
+    lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+    startArrowhead?: ArrowheadStyle;
+    endArrowhead?: ArrowheadStyle;
+  },
+): T {
+  const shape = stroke.shape;
+  if (!shape) return stroke;
+  let next: T = stroke;
+  if (patch.lineStyle) {
+    const fits =
+      patch.lineStyle !== "cloud" ||
+      ((CLOUD_SHAPE_KINDS as readonly string[]).includes(shape.kind) && !stroke.measure);
+    if (fits) next = { ...next, lineStyle: patch.lineStyle };
+  }
+  if (
+    (patch.startArrowhead !== undefined || patch.endArrowhead !== undefined) &&
+    (shape.kind === "line" || shape.kind === "polyline" || shape.kind === "arrow")
+  ) {
+    const { arrowheadStyle, startArrowheadStyle, ...rest } = shape;
+    next = {
+      ...next,
+      shape: {
+        ...rest,
+        ...arrowheadFields(
+          patch.startArrowhead ?? startArrowheadStyle,
+          patch.endArrowhead ?? arrowheadStyle,
+        ),
+      },
+    };
+  }
+  return next;
+}
