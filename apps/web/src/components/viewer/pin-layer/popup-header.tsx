@@ -10,6 +10,7 @@ import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persist
 import { updateNodeAction } from "@/app/actions/node-actions";
 import { nodeUpdateCommand } from "./node-history";
 import { useRecordNodeHistory } from "./use-node-history";
+import { useTitleEditBaseline } from "./use-title-edit-baseline";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
 
@@ -31,6 +32,7 @@ export function PopupHeader({
   const inputRef = useRef<HTMLInputElement>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
   const recordNodeHistory = useRecordNodeHistory();
+  const titleBaseline = useTitleEditBaseline(initialTitle);
 
   const [titleFocused, setTitleFocused] = useState(false);
   const [titleState, setTitleState] = useState(() => {
@@ -96,6 +98,7 @@ export function PopupHeader({
 
   function handleBlur() {
     setTitleFocused(false);
+    const baseline = titleBaseline.take();
     const trimmed = name.trim();
     const focusedPreviousTitle = titleState.focusedPreviousTitle;
     setTitleState((current) => ({ ...current, focusedPreviousTitle: null }));
@@ -108,7 +111,10 @@ export function PopupHeader({
       clearDraft(titleKey);
       return;
     }
-    if (trimmed === initialTitle.trim()) {
+    if (trimmed === baseline.trim()) {
+      if (initialTitle !== baseline) {
+        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
+      }
       // No change — clear the draft (it equals the saved value).
       clearDraft(titleKey);
       return;
@@ -117,15 +123,15 @@ export function PopupHeader({
       // Don't allow untitled nodes. Revert to the server auto-name.
       setTitleState((current) => ({
         ...current,
-        name: initialTitle,
+        name: baseline,
         focusedPreviousTitle: null,
       }));
       clearDraft(titleKey);
-      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: initialTitle });
+      dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
       return;
     }
 
-    const savedTitle = initialTitle;
+    const savedTitle = baseline;
     startTransition(async () => {
       const result = await updateNodeAction({ nodeId, title: trimmed });
       if (result.ok) {
@@ -139,10 +145,10 @@ export function PopupHeader({
           fields: { title: trimmed },
         });
       } else {
-        // Server rejection — revert to last seen initial; keep draft so the user can retry.
+        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
         setTitleState((current) => ({
           ...current,
-          name: initialTitle,
+          name: baseline,
           focusedPreviousTitle: null,
         }));
       }
@@ -196,6 +202,7 @@ export function PopupHeader({
           autoFocus={freshFocus}
           onFocus={(e) => {
             setTitleFocused(true);
+            titleBaseline.begin();
             if (freshFocus) e.currentTarget.select();
           }}
           disabled={pending}

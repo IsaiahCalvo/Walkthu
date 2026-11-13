@@ -11,6 +11,7 @@ import {
 import { updateNodeAction } from "@/app/actions/node-actions";
 import { nodeUpdateCommand } from "./node-history";
 import { useRecordNodeHistory } from "./use-node-history";
+import { useTitleEditBaseline } from "./use-title-edit-baseline";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
@@ -40,6 +41,7 @@ export function PopupPillHead({
   const inputRef = useRef<HTMLInputElement>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
   const recordNodeHistory = useRecordNodeHistory();
+  const titleBaseline = useTitleEditBaseline(initialTitle);
   const [titleFocused, setTitleFocused] = useState(false);
   const [titleState, setTitleState] = useState(() => ({
     titleKey,
@@ -80,6 +82,7 @@ export function PopupPillHead({
 
   function handleBlur() {
     setTitleFocused(false);
+    const baseline = titleBaseline.take();
     const trimmed = name.trim();
     const focusedPreviousTitle = titleState.focusedPreviousTitle;
     setTitleState((current) => ({ ...current, focusedPreviousTitle: null }));
@@ -92,25 +95,28 @@ export function PopupPillHead({
       clearDraft(titleKey);
       return;
     }
-    if (trimmed === initialTitle.trim()) {
+    if (trimmed === baseline.trim()) {
+      if (initialTitle !== baseline) {
+        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
+      }
       clearDraft(titleKey);
       return;
     }
     if (trimmed.length === 0) {
       setTitleState((current) => ({
         ...current,
-        name: initialTitle,
+        name: baseline,
         focusedPreviousTitle: null,
       }));
       clearDraft(titleKey);
       dispatch({
         type: "NODE_TITLE_OPTIMISTIC",
         pinId: nodeId,
-        title: initialTitle,
+        title: baseline,
       });
       return;
     }
-    const savedTitle = initialTitle;
+    const savedTitle = baseline;
     startTransition(async () => {
       const result = await updateNodeAction({ nodeId, title: trimmed });
       if (result.ok) {
@@ -124,9 +130,10 @@ export function PopupPillHead({
           fields: { title: trimmed },
         });
       } else {
+        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
         setTitleState((current) => ({
           ...current,
-          name: initialTitle,
+          name: baseline,
           focusedPreviousTitle: null,
         }));
       }
@@ -160,6 +167,7 @@ export function PopupPillHead({
         autoFocus={freshFocus}
         onFocus={(event) => {
           setTitleFocused(true);
+          titleBaseline.begin();
           if (freshFocus) event.currentTarget.select();
         }}
         disabled={pending}
