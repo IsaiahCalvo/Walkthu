@@ -2,6 +2,7 @@
 
 import {
   memo,
+  useCallback,
   useRef,
   useState,
   type Dispatch,
@@ -17,6 +18,8 @@ import {
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
+import type { MarkupRow } from "./markups/markups-model";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
@@ -161,6 +164,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setActiveSearchResultId,
     handleJump,
     handleJumpToSearchResult,
+    handleJumpToPagePoint,
     handlePageNumberChange,
     handlePagesLoaded,
     handleRendererReady,
@@ -181,6 +185,27 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setZoomMode,
     notifyViewerInteraction,
   });
+
+  // A row in the Markups list: go to the mark and pick it.
+  const walkthroughId = initialData.id;
+  const handleOpenMarkup = useCallback(
+    async (row: MarkupRow) => {
+      if (!row.floorId) return;
+      if (mode === "edit") setActiveTool("select");
+      if (row.center) {
+        await handleJumpToPagePoint(row.floorId, row.pageIndex, row.center);
+      } else {
+        await handleJump(row.floorId, row.pageIndex);
+      }
+      if (mode === "edit") {
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+          walkthroughId,
+          annotationIds: [row.id],
+        });
+      }
+    },
+    [handleJump, handleJumpToPagePoint, mode, setActiveTool, walkthroughId],
+  );
 
   useLiveThumbnailCapture({
     walkthroughId: initialData.id,
@@ -312,6 +337,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               onActiveSearchResultChange={setActiveSearchResultId}
               onJump={handleJump}
               onJumpToSearchResult={handleJumpToSearchResult}
+              onOpenMarkup={handleOpenMarkup}
               footerAction={
                 mode === "edit" ? (
                   <ViewerRailActions

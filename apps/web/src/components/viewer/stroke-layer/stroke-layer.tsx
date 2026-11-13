@@ -113,6 +113,11 @@ import {
   type PageSizePt,
 } from "./measure-tool";
 import { MeasureScalePrompt } from "./measure-scale-prompt";
+import {
+  publishMarkups,
+  registerMarkupsLoader,
+  setMarkupPageSize,
+} from "../markups/markups-store";
 import type { MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import {
@@ -197,10 +202,23 @@ export function StrokeLayer({
     selectAnnotation,
     clearSelection,
     loadPageAnnotations,
+    loadAllAnnotations,
   } = useStrokeAnnotationState(annotationsByPage, {
     walkthroughId,
     lazyLoad: !isReadonly,
   });
+
+  // The rail's Markups list reads the live marks of the viewer in front.
+  const isFrontViewer =
+    activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
+  useEffect(() => {
+    if (!isFrontViewer) return;
+    publishMarkups(walkthroughId, effectiveByPage, selectedAnnotationIds);
+  }, [effectiveByPage, isFrontViewer, selectedAnnotationIds, walkthroughId]);
+  useEffect(() => {
+    if (!isFrontViewer) return;
+    return registerMarkupsLoader(walkthroughId, loadAllAnnotations);
+  }, [isFrontViewer, loadAllAnnotations, walkthroughId]);
 
   const viewerHistory = useViewerHistory();
   const localMutationGate = useAnnotationMutationGate();
@@ -676,6 +694,10 @@ function PageStrokeOverlay({
     ro.observe(parent);
     return () => ro.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (pageSizePt) setMarkupPageSize(pageKey, pageSizePt);
+  }, [pageKey, pageSizePt]);
 
   useEffect(() => {
     if (!isSelectTool || selectedAnnotationIds.size === 0) return;

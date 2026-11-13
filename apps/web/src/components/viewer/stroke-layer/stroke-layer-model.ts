@@ -98,6 +98,10 @@ export function pageAnnotationsApiUrl({
   return `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/annotations?${searchParams.toString()}`;
 }
 
+export function allAnnotationsApiUrl(walkthroughId: string): string {
+  return `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/annotations/all`;
+}
+
 // Enumerate all (floorId, pageIndex) pairs. Same as PinLayer.
 export function enumerateStrokeLayerPages(
   floors: ReadonlyArray<Pick<FloorRecord, "id">>,

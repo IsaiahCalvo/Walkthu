@@ -1,0 +1,251 @@
+import {
+  MEASURE_UNITS,
+  isValidMeasureScale,
+  polygonAreaPt,
+  polylineLengthPt,
+} from "@/lib/measure/measure-scale";
+import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { formatMeasurement, toPtPoints, type PageSizePt } from "../stroke-layer/measure-tool";
+
+/**
+ * The Markups list, after Survey's (src/utils/markupList.js): every mark in
+ * the walkthrough in one list, grouped by kind, with a search, kind chips,
+ * measurement totals and a CSV copy. Pure part: annotations in, rows out.
+ * Walkthru has no authors or layers on a mark, so those filters are left out.
+ */
+export const MARKUP_KINDS = [
+  ["callout", "Callout", "Callouts"],
+  ["text", "Text box", "Text boxes"],
+  ["rect", "Rectangle", "Rectangles"],
+  ["ellipse", "Ellipse", "Ellipses"],
+  ["polygon", "Polygon", "Polygons"],
+  ["polyline", "Polyline", "Polylines"],
+  ["line", "Line", "Lines"],
+  ["arrow", "Arrow", "Arrows"],
+  ["measure", "Measurement", "Measurements"],
+  ["pen", "Pen", "Pen strokes"],
+  ["highlighter", "Highlighter", "Highlighter strokes"],
+] as const;
+
+export type MarkupKind = (typeof MARKUP_KINDS)[number][0];
+
+const KIND_WORD = Object.fromEntries(MARKUP_KINDS.map(([key, one]) => [key, one])) as Record<
+  MarkupKind,
+  string
+>;
+const KIND_ORDER = Object.fromEntries(MARKUP_KINDS.map(([key], i) => [key, i])) as Record<
+  MarkupKind,
+  number
+>;
+
+export type MarkupMeasure = {
+  kind: "length" | "area";
+  name: string;
+  /** The reading as the page shows it, like 17' 0". */
+  text: string;
+  /** A plain number in `unit`, so totals and spreadsheets can add it up. */
+  quantity: number;
+  unit: string;
+};
+
+export type MarkupRow = {
+  id: string;
+  floorId: string | null;
+  pageIndex: number;
+  pageKey: string;
+  sheetNumber: number;
+  kind: MarkupKind;
+  kindLabel: string;
+  text: string;
+  color: string | null;
+  updatedAt: string;
+  /** Null until the sheet's paper size is known (its page has loaded). */
+  measure: MarkupMeasure | null;
+  /** Where the mark sits, as a fraction of the page, to centre on it. */
+  center: { xPct: number; yPct: number } | null;
+};
+
+export function markupKind(annotation: AnnotationRecord): MarkupKind {
+  const stroke = annotation.stroke;
+  if (stroke.measure) return "measure";
+  if (stroke.text) return stroke.text.kind === "callout" ? "callout" : "text";
+  if (stroke.shape) return stroke.shape.kind;
+  return annotation.kind;
+}
+
+function markupCenter(annotation: AnnotationRecord) {
+  const points = annotation.stroke.points.filter(
+    (point) => Number.isFinite(point.xPct) && Number.isFinite(point.yPct),
+  );
+  if (points.length === 0) return null;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const point of points) {
+    minX = Math.min(minX, point.xPct);
+    minY = Math.min(minY, point.yPct);
+    maxX = Math.max(maxX, point.xPct);
+    maxY = Math.max(maxY, point.yPct);
+  }
+  return { xPct: (minX + maxX) / 2, yPct: (minY + maxY) / 2 };
+}
+
+export function markupMeasure(
+  annotation: AnnotationRecord,
+  size: PageSizePt | null,
+): MarkupMeasure | null {
+  const measure = annotation.stroke.measure;
+  if (!measure || !size) return null;
+  const scale = measure.scale && isValidMeasureScale(measure.scale) ? measure.scale : undefined;
+  const pts = toPtPoints(annotation.stroke.points, size);
+  const valuePt = measure.kind === "area" ? polygonAreaPt(pts) : polylineLengthPt(pts);
+  // Without a scale the reading is in paper inches, as the label says.
+  const per = scale ? scale.ptPerUnit : 72;
+  const units = MEASURE_UNITS[scale ? scale.unit : "in"];
+  const quantity = measure.kind === "area" ? valuePt / (per * per) : valuePt / per;
+  return {
+    kind: measure.kind,
+    name: measure.kind === "area" ? "Area" : "Length",
+    text: formatMeasurement(measure.kind, valuePt, scale),
+    quantity: Math.round(quantity * 1000) / 1000,
+    unit: measure.kind === "area" ? units.area : units.label,
+  };
+}
+
+export function buildMarkupRows(
+  annotationsByPage: Record<string, AnnotationRecord[]>,
+  {
+    sheetNumbers,
+    pageSizes,
+  }: {
+    /** pageKey → sheet number as the rail counts it. Pages without one are skipped. */
+    sheetNumbers: ReadonlyMap<string, number>;
+    /** pageKey → paper size in PDF points, for measurement readings. */
+    pageSizes?: ReadonlyMap<string, PageSizePt>;
+  },
+): MarkupRow[] {
+  const rows: MarkupRow[] = [];
+  for (const [pageKey, annotations] of Object.entries(annotationsByPage)) {
+    const sheetNumber = sheetNumbers.get(pageKey);
+    if (sheetNumber === undefined) continue;
+    const size = pageSizes?.get(pageKey) ?? null;
+    for (const annotation of annotations) {
+      const kind = markupKind(annotation);
+      rows.push({
+        id: annotation.id,
+        floorId: annotation.floor_id,
+        pageIndex: annotation.pageIndex,
+        pageKey,
+        sheetNumber,
+        kind,
+        kindLabel: KIND_WORD[kind],
+        text: (annotation.stroke.text?.value ?? "").replace(/\s+/g, " ").trim(),
+        color: annotation.stroke.color || null,
+        updatedAt: annotation.updated_at,
+        measure: markupMeasure(annotation, size),
+        center: markupCenter(annotation),
+      });
+    }
+  }
+  return rows.sort((a, b) => a.sheetNumber - b.sheetNumber);
+}
+
+/**
+ * Rows that match every search word (kind, text, reading, "p3" / "sheet 3")
+ * and the picked kinds. Empty filters keep everything.
+ */
+export function filterMarkupRows(
+  rows: ReadonlyArray<MarkupRow>,
+  { query = "", kinds }: { query?: string; kinds?: ReadonlySet<MarkupKind> },
+): MarkupRow[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return rows.filter((row) => {
+    if (kinds && kinds.size > 0 && !kinds.has(row.kind)) return false;
+    if (words.length === 0) return true;
+    const hay = [
+      row.kindLabel,
+      row.text,
+      row.measure?.name,
+      row.measure?.text,
+      row.measure?.unit,
+      `p${row.sheetNumber}`,
+      `sheet ${row.sheetNumber}`,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return words.every((word) => hay.includes(word));
+  });
+}
+
+export type MarkupGroup = { kind: MarkupKind; label: string; rows: MarkupRow[] };
+
+export function groupMarkupRows(rows: ReadonlyArray<MarkupRow>): MarkupGroup[] {
+  const groups = new Map<MarkupKind, MarkupRow[]>();
+  for (const row of rows) {
+    const list = groups.get(row.kind) ?? [];
+    list.push(row);
+    groups.set(row.kind, list);
+  }
+  return [...groups.entries()]
+    .sort((a, b) => KIND_ORDER[a[0]] - KIND_ORDER[b[0]])
+    .map(([kind, list]) => ({
+      kind,
+      label: MARKUP_KINDS.find(([key]) => key === kind)![2],
+      rows: list,
+    }));
+}
+
+export type MarkupTotal = { kind: "length" | "area"; name: string; unit: string; quantity: number; count: number };
+
+/** Measurement totals, like with like (same kind, same unit). */
+export function markupTotals(rows: ReadonlyArray<MarkupRow>): MarkupTotal[] {
+  const totals = new Map<string, MarkupTotal>();
+  for (const row of rows) {
+    const measure = row.measure;
+    if (!measure) continue;
+    const key = `${measure.kind}|${measure.unit}`;
+    const total = totals.get(key) ?? {
+      kind: measure.kind,
+      name: measure.name,
+      unit: measure.unit,
+      quantity: 0,
+      count: 0,
+    };
+    total.quantity += measure.quantity;
+    total.count += 1;
+    totals.set(key, total);
+  }
+  return [...totals.values()]
+    .map((total) => ({ ...total, quantity: Math.round(total.quantity * 100) / 100 }))
+    .sort((a, b) => (a.kind === b.kind ? a.unit.localeCompare(b.unit) : a.kind === "length" ? -1 : 1));
+}
+
+function csvCell(value: string | number | null | undefined) {
+  const text = value == null ? "" : String(value);
+  // A leading = + - @ would run as a formula in a spreadsheet.
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
+/** Header plus one line per mark; Quantity is a plain number in Unit. */
+export function markupRowsToCsv(rows: ReadonlyArray<MarkupRow>): string {
+  const lines = [["Sheet", "Kind", "Text", "Colour", "Updated", "Reading", "Quantity", "Unit"].join(",")];
+  for (const row of rows) {
+    lines.push(
+      [
+        row.sheetNumber,
+        row.kindLabel,
+        row.text,
+        row.color ?? "",
+        row.updatedAt,
+        row.measure?.text ?? "",
+        row.measure?.quantity ?? "",
+        row.measure?.unit ?? "",
+      ]
+        .map(csvCell)
+        .join(","),
+    );
+  }
+  return `${lines.join("\r\n")}\r\n`;
+}

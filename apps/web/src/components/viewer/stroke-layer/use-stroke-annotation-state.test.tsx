@@ -13,6 +13,7 @@ function HookHarness() {
     addOptimisticAnnotation,
     markAnnotationDeleted,
     loadPageAnnotations,
+    loadAllAnnotations,
   } = useStrokeAnnotationState(
     {},
     { walkthroughId: "walkthrough-1", lazyLoad: true },
@@ -21,6 +22,12 @@ function HookHarness() {
 
   return (
     <div>
+      <output data-testid="all-pages">
+        {Object.keys(effectiveByPage).sort().join(",")}
+      </output>
+      <button type="button" onClick={() => void loadAllAnnotations()}>
+        Load all
+      </button>
       <output data-testid="ids">
         {annotations.map((annotation) => annotation.id).join(",")}
       </output>
@@ -79,6 +86,36 @@ describe("useStrokeAnnotationState", () => {
       expect(screen.getByTestId("ids").textContent).toBe("server-1");
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("loads every sheet at once and skips those sheets' own fetch", async () => {
+    const fetchMock = vi.fn(async (url: string) =>
+      url.endsWith("/annotations/all")
+        ? new Response(
+            JSON.stringify({
+              annotationsByPage: {
+                "floor-1:0": [annotationRecord({ id: "server-1" })],
+                "floor-2:3": [annotationRecord({ id: "server-2", floor_id: "floor-2", pageIndex: 3 })],
+              },
+            }),
+            { status: 200 },
+          )
+        : new Response(JSON.stringify({ annotations: [] }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<HookHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Load all" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("all-pages").textContent).toBe("floor-1:0,floor-2:3");
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/walkthroughs/walkthrough-1/annotations/all",
+      expect.anything(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Load page" }));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("ids").textContent).toBe("server-1");
   });
 
   it("keeps optimistic adds and deletes when a page fetch resolves", async () => {
