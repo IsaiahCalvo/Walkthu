@@ -28,6 +28,7 @@ import {
 } from "./stroke-layer/undo-command-bus";
 import { AnnotationToolDock } from "./annotation-tool-dock";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
+import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import {
   captureFavoriteToolPreset,
   favoriteToolPresetMatches,
@@ -44,7 +45,8 @@ export type ToolId =
   | "eraser"
   | "text"
   | "callout"
-  | ShapeToolId;
+  | ShapeToolId
+  | PathToolId;
 
 export const VIEWER_TOOLS: Array<{
   id: ToolId;
@@ -57,7 +59,8 @@ export const VIEWER_TOOLS: Array<{
     | "survey-eraser-ccw"
     | "survey-text"
     | "survey-callout"
-    | ShapeToolId;
+    | ShapeToolId
+    | PathToolId;
   label: string;
   ariaLabel: string;
 }> = [
@@ -110,6 +113,18 @@ export const VIEWER_TOOLS: Array<{
     icon: "shape-ellipse",
     label: "Ellipse",
     ariaLabel: "Ellipse tool",
+  },
+  {
+    id: "shape-polyline",
+    icon: "shape-polyline",
+    label: "Polyline",
+    ariaLabel: "Polyline tool",
+  },
+  {
+    id: "shape-polygon",
+    icon: "shape-polygon",
+    label: "Polygon",
+    ariaLabel: "Polygon tool",
   },
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
@@ -249,6 +264,18 @@ export function ViewerToolIcon({ icon }: { icon: IconName }) {
           <circle cx="12" cy="12" r="10" {...stroke} />
         </svg>
       );
+    case "shape-polyline":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <polyline points="3 18 9 8 15 15 21 5" {...stroke} />
+        </svg>
+      );
+    case "shape-polygon":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <polygon points="12 3 21 10 17 20 7 20 3 10" {...stroke} />
+        </svg>
+      );
     case "survey-text":
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
@@ -278,7 +305,10 @@ const READONLY_VISIBLE_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
 const DRAW_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["pen", "highlighter", "eraser"] as ToolId[]).includes(tool.id),
 );
-const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeTool(tool.id));
+function isShapeGroupTool(tool: ToolId) {
+  return isShapeTool(tool) || isPathTool(tool);
+}
+const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeGroupTool(tool.id));
 const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["text", "callout"] as ToolId[]).includes(tool.id),
 );
@@ -369,7 +399,7 @@ export function ViewerToolbar({
     activeViewer.walkthroughId,
     activeViewer.isActive,
   );
-  const activeGroup = isShapeTool(activeTool)
+  const activeGroup = isShapeGroupTool(activeTool)
     ? "shapes"
     : DRAW_TOOLS.some((tool) => tool.id === activeTool)
       ? "draw"
@@ -387,7 +417,7 @@ export function ViewerToolbar({
       return;
     }
     if (DRAW_TOOLS.some((tool) => tool.id === toolId)) setLastDrawTool(toolId);
-    if (isShapeTool(toolId)) setLastShapeTool(toolId);
+    if (isShapeGroupTool(toolId)) setLastShapeTool(toolId);
     if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
     onToolChange(toolId);
   }
@@ -533,7 +563,7 @@ export function ViewerToolbar({
                 activeTool === "eraser" ||
                 activeTool === "text" ||
                 activeTool === "callout" ||
-                isShapeTool(activeTool) ? (
+                isShapeGroupTool(activeTool) ? (
                   <>
                     <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
                     <AnnotationToolDock

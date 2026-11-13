@@ -1,3 +1,4 @@
+import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type {
   MeetingDocumentJson,
   MeetingNoteSection,
@@ -101,7 +102,10 @@ export type AnnotationStrokeShape = {
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted";
   text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
-  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
+  shape?: {
+    kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
+  };
+  measure?: AnnotationMeasure;
 };
 export type AnnotationRecord = {
   id: string;
