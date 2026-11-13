@@ -122,6 +122,14 @@ import type { MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { getStampChoice, stampStroke } from "./stamp-tool";
 import { stampLayout } from "@/lib/stamp-layout";
+import type { PctRect } from "@/lib/text-markup";
+import type { PageTextData } from "../floor-rail-pdf";
+import { loadTextForPage } from "../text-highlight/page-text-registry";
+import {
+  TEXT_HIGHLIGHT_OPACITY,
+  pickTextBetween,
+  textHighlightStroke,
+} from "../text-highlight/text-highlight-tool";
 import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
@@ -648,8 +656,19 @@ function PageStrokeOverlay({
   } | null>(null);
   const pageScale = useMemo(() => pageMeasureScale(annotations), [annotations]);
   const isStampToolActive = activeTool === "stamp";
+  const isTextHighlightActive = activeTool === "text-highlight";
+  const pageTextRef = useRef<PageTextData | null>(null);
+  const highlightDragRef = useRef<{
+    start: StrokePoint;
+    end: StrokePoint;
+    pointerId: number;
+  } | null>(null);
+  const [highlightPreview, setHighlightPreview] = useState<PctRect[] | null>(null);
   const isTextToolActive =
-    activeTool === "text" || activeTool === "callout" || isStampToolActive;
+    activeTool === "text" ||
+    activeTool === "callout" ||
+    isStampToolActive ||
+    isTextHighlightActive;
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
   const partialEraserActive = isEraserTool && eraserMode === "partial";
@@ -702,6 +721,18 @@ function PageStrokeOverlay({
   useEffect(() => {
     if (pageSizePt) setMarkupPageSize(pageKey, pageSizePt);
   }, [pageKey, pageSizePt]);
+
+  // Read the sheet's own words ahead of the first drag.
+  useEffect(() => {
+    if (!isTextHighlightActive || !isNearViewport) return;
+    let live = true;
+    void loadTextForPage(pageKey).then((data) => {
+      if (live) pageTextRef.current = data;
+    });
+    return () => {
+      live = false;
+    };
+  }, [isNearViewport, isTextHighlightActive, pageKey]);
 
   useEffect(() => {
     if (!isSelectTool || selectedAnnotationIds.size === 0) return;
@@ -777,7 +808,7 @@ function PageStrokeOverlay({
         return;
       }
       const candidates = annotations.filter((annotation) => {
-        if (annotation.stroke.text) return false;
+        if (annotation.stroke.text || annotation.stroke.textMarkup) return false;
         const inkRadius =
           strokeInkPaddingPx(annotation.stroke) * screenToPageScale;
         return strokeIntersectsEraserBounds(
@@ -842,6 +873,11 @@ function PageStrokeOverlay({
       if (!point || !bbox) return;
       event.preventDefault();
       event.stopPropagation();
+      if (annotation.stroke.textMarkup) {
+        // A text highlight belongs to its words: pick it, never move it.
+        onSelectAnnotation(annotation.id);
+        return;
+      }
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
       } catch {
@@ -1067,6 +1103,22 @@ function PageStrokeOverlay({
         }
         return;
       }
+      if (isTextHighlightActive) {
+        if (e.button !== 0) return;
+        const point = eventToPercent(e);
+        if (!point) return;
+        e.preventDefault();
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Capture can fail in synthetic environments.
+        }
+        highlightDragRef.current = { start: point, end: point, pointerId: e.pointerId };
+        const data = pageTextRef.current;
+        const pick = data ? pickTextBetween(data, point, point) : null;
+        setHighlightPreview(pick?.rects ?? null);
+        return;
+      }
       if (isStampToolActive) {
         if (e.button !== 0) return;
         const point = eventToPercent(e);
@@ -1162,6 +1214,7 @@ function PageStrokeOverlay({
       isShapeToolActive,
       isTextToolActive,
       isStampToolActive,
+      isTextHighlightActive,
       onStrokeStart,
       onTextCreate,
       pageRect.h,
@@ -1178,6 +1231,16 @@ function PageStrokeOverlay({
 
   const handlePointerMove = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      const highlightDrag = highlightDragRef.current;
+      if (highlightDrag && highlightDrag.pointerId === e.pointerId) {
+        const point = eventToPercent(e);
+        if (!point) return;
+        highlightDrag.end = point;
+        const data = pageTextRef.current;
+        const pick = data ? pickTextBetween(data, highlightDrag.start, point) : null;
+        setHighlightPreview(pick?.rects ?? null);
+        return;
+      }
       const eraseDrag = eraseDragRef.current;
       if (eraseDrag) {
         const point = eventToPercent(e);
@@ -1261,6 +1324,29 @@ function PageStrokeOverlay({
 
   const handlePointerUp = useCallback(
     (e: ReactPointerEvent<SVGSVGElement>) => {
+      const highlightDrag = highlightDragRef.current;
+      if (highlightDrag && highlightDrag.pointerId === e.pointerId) {
+        highlightDragRef.current = null;
+        const end = eventToPercent(e) ?? highlightDrag.end;
+        void loadTextForPage(pageKey).then((data) => {
+          setHighlightPreview(null);
+          if (!data) return;
+          pageTextRef.current = data;
+          const pick = pickTextBetween(data, highlightDrag.start, end);
+          if (!pick) return;
+          const stroke = textHighlightStroke(pick, highlighterStyle.color);
+          onTextCreate({
+            pageKey,
+            floorId,
+            pageIndex,
+            kind: "highlighter",
+            points: stroke.points,
+            pointerId: -1,
+            shapeStroke: stroke,
+          });
+        });
+        return;
+      }
       const eraseDrag = eraseDragRef.current;
       if (eraseDrag) {
         const preview = erasePreviewRef.current;
@@ -1341,6 +1427,11 @@ function PageStrokeOverlay({
       onStrokeEnd(e.pointerId);
     },
     [
+      floorId,
+      highlighterStyle.color,
+      onTextCreate,
+      pageIndex,
+      pageKey,
       liveStroke,
       annotations,
       onPartialErase,
@@ -1360,6 +1451,8 @@ function PageStrokeOverlay({
 
   const handlePointerCancel = useCallback(
     (event: ReactPointerEvent<SVGSVGElement>) => {
+      highlightDragRef.current = null;
+      setHighlightPreview(null);
       eraseDragRef.current = null;
       erasePreviewRef.current = new Map();
       eraseBudgetRejectedRef.current = false;
@@ -1453,7 +1546,7 @@ function PageStrokeOverlay({
     });
     setTextDraft(null);
   }, [floorId, onTextCreate, pageIndex, pageKey, pageRect.h, pageRect.w, textDraft, textStyle]);
-  const selectedResizeCorners = selectedBBox
+  const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup
     ? visibleResizeCorners({
         bbox: selectedBBox,
         screenToLocalScale: visualScreenToLocalScale,
@@ -1514,6 +1607,21 @@ function PageStrokeOverlay({
         // (CSS touch-action; the inline style key uses kebab via a stringly
         // assignment below to avoid TS typing on the React style object.)
       >
+        {highlightPreview ? (
+          <g data-text-highlight-preview="" pointerEvents="none" style={{ mixBlendMode: "multiply" }}>
+            {highlightPreview.map((rect, index) => (
+              <rect
+                key={index}
+                x={rect.left * pageRect.w}
+                y={rect.top * pageRect.h}
+                width={Math.max(1, (rect.right - rect.left) * pageRect.w)}
+                height={Math.max(1, (rect.bottom - rect.top) * pageRect.h)}
+                fill={highlighterStyle.color}
+                fillOpacity={TEXT_HIGHLIGHT_OPACITY}
+              />
+            ))}
+          </g>
+        ) : null}
         {/* Saved and preview ink. Narrow HTML hit regions own selection/deletion. */}
         {shouldPaintAnnotations
           ? annotations.map((a) => {
@@ -1524,6 +1632,30 @@ function PageStrokeOverlay({
                   ? transformPreview.stroke
                   : a.stroke;
               const geometry = erased?.geometry ?? canonicalGeometry(stroke);
+              if (stroke.textMarkup) {
+                return (
+                  <g
+                    key={a.id}
+                    data-annotation-id={a.id}
+                    data-text-highlight={a.id}
+                    data-annotation-points={strokePointsDataAttribute(stroke.points)}
+                    pointerEvents="none"
+                    style={{ mixBlendMode: "multiply" }}
+                  >
+                    {stroke.textMarkup.quads.map((quad, index) => (
+                      <rect
+                        key={index}
+                        x={quad[0].xPct * pageRect.w}
+                        y={quad[0].yPct * pageRect.h}
+                        width={Math.max(1, (quad[1].xPct - quad[0].xPct) * pageRect.w)}
+                        height={Math.max(1, (quad[2].yPct - quad[0].yPct) * pageRect.h)}
+                        fill={stroke.color}
+                        fillOpacity={stroke.opacity}
+                      />
+                    ))}
+                  </g>
+                );
+              }
               if (stroke.text && geometry?.type === "centerline") {
                 const boxPoints = geometry.segments[0] ?? [];
                 const xs = boxPoints.map((point) => point.xPct * pageRect.w);
@@ -2013,6 +2145,7 @@ function PageStrokeOverlay({
                 }
               />
             ))}
+          {selectedStroke?.textMarkup ? null : (
           <button
             type="button"
             aria-label="Rotate stroke"
@@ -2050,6 +2183,7 @@ function PageStrokeOverlay({
               )
             }
           />
+          )}
         </>
       ) : null}
     </>

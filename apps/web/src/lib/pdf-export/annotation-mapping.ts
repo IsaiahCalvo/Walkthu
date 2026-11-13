@@ -93,6 +93,29 @@ export function mapSourceAnnotation(
     throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
   }
 
+  if (stroke.textMarkup) {
+    const bands = stroke.textMarkup.quads.map((quad) => ({
+      leftPct: quad[0].xPct,
+      topPct: quad[0].yPct,
+      widthPct: quad[1].xPct - quad[0].xPct,
+      heightPct: quad[2].yPct - quad[0].yPct,
+    }));
+    const leftPct = Math.min(...bands.map((band) => band.leftPct));
+    const topPct = Math.min(...bands.map((band) => band.topPct));
+    return [{
+      type: "highlight",
+      id: source.id,
+      leftPct,
+      topPct,
+      widthPct: Math.max(...bands.map((band) => band.leftPct + band.widthPct)) - leftPct,
+      heightPct: Math.max(...bands.map((band) => band.topPct + band.heightPct)) - topPct,
+      color: stroke.color,
+      opacity: stroke.opacity,
+      bands,
+      contents: stroke.textMarkup.text,
+    }];
+  }
+
   if (stroke.text && stroke.geometry.type === "centerline") {
     const points = stroke.geometry.segments[0] ?? [];
     const xs = points.map((point) => point.xPct);

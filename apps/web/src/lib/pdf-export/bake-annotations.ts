@@ -82,6 +82,7 @@ function pointCount(annotation: ExportAnnotation): number {
   if (annotation.type === "polygon") return annotation.rings.reduce((sum, ring) => sum + ring.length, 0);
   if (annotation.type === "line") return 2;
   if (annotation.type === "measure-label") return annotation.points.length;
+  if (annotation.type === "highlight") return 4 * (annotation.bands?.length || 1);
   return 4;
 }
 

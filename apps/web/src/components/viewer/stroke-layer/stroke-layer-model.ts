@@ -70,6 +70,7 @@ export function isStrokeLayerTool(tool: ToolId): boolean {
     tool === "text" ||
     tool === "callout" ||
     tool === "stamp" ||
+    tool === "text-highlight" ||
     isShapeTool(tool) ||
     isClickPathTool(tool)
   );

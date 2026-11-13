@@ -1,3 +1,4 @@
+import { normalizeTextMarkup, type TextMarkup } from "@/lib/text-markup";
 import {
   isValidAnnotationMeasure,
   type AnnotationMeasure,
@@ -35,6 +36,7 @@ export type CanonicalAnnotationStroke = {
     kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
   };
   measure?: AnnotationMeasure;
+  textMarkup?: TextMarkup;
 };
 
 export type AnnotationMutationOperation =
@@ -262,6 +264,7 @@ export function normalizeAnnotationStroke(
       "text",
       "shape",
       "measure",
+      "textMarkup",
     ]) ||
     !Array.isArray(value.points)
   ) {
@@ -387,6 +390,18 @@ export function normalizeAnnotationStroke(
   ) {
     return { ok: false };
   }
+  let textMarkup: TextMarkup | null = null;
+  if (value.textMarkup !== undefined) {
+    textMarkup = normalizeTextMarkup(value.textMarkup);
+    if (
+      !textMarkup ||
+      value.text !== undefined ||
+      value.shape !== undefined ||
+      value.measure !== undefined
+    ) {
+      return { ok: false };
+    }
+  }
   if (value.text !== undefined) {
     if (
       !isRecord(value.text) ||
@@ -439,6 +454,7 @@ export function normalizeAnnotationStroke(
       ...(value.measure === undefined
         ? {}
         : { measure: copyMeasure(value.measure as AnnotationMeasure) }),
+      ...(textMarkup ? { textMarkup } : {}),
     },
     points: pointCount,
   };

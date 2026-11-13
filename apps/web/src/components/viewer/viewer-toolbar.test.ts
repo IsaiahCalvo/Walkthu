@@ -30,6 +30,7 @@ describe("viewer toolbar icon contract", () => {
       ["text", "Text", "survey-text"],
       ["callout", "Callout", "survey-callout"],
       ["stamp", "Stamp", "stamp"],
+      ["text-highlight", "Highlight text", "text-highlight"],
     ]);
   });
 
