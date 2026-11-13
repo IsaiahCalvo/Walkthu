@@ -106,6 +106,12 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.media.confirmed": WalkthroughMediaStatDeltaPayload;
   "walkthrough.media.failed": WalkthroughMediaStatDeltaPayload;
   "walkthrough.recording.completed": WalkthroughRecordingCompletedPayload;
+  /** Undo/redo of a walkthrough-wide (not node) media delete. */
+  "walkthrough.globalMedia.visibility": {
+    walkthroughId: string;
+    mediaId: string;
+    deleted: boolean;
+  };
   "walkthrough.global-media.open": {
     walkthroughId?: string;
     nodeId?: string;

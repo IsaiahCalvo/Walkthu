@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { deleteAudioAction } from "@/app/actions/media-actions";
+import { useRecordMediaDelete } from "./use-media-history";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import {
   getAudioCarouselPendingIndex,
@@ -59,6 +60,7 @@ export function AudioCarousel({
   // the prev arrow.
   const [index, setIndex] = useState(() => Math.max(0, visibleItems.length - 1));
   const [, startDelete] = useTransition();
+  const recordMediaDelete = useRecordMediaDelete();
   const pendingSlide = hasAudioCarouselPendingSlide({ recording, uploading, pendingAudio });
   const totalCount = getAudioCarouselTotalCount(visibleItems.length, pendingSlide);
   const pendingKey = getAudioCarouselPendingKey({ recording, uploading, pendingAudio });
@@ -87,12 +89,14 @@ export function AudioCarousel({
     // warning (the soft-delete is best-effort idempotent so a retry on
     // next page load is fine).
     const targetId = item.id;
+    const deletedRecord = item;
     onDeleted?.(targetId);
     if (safeIndex >= visibleItems.length - 1 && safeIndex > 0) {
       setIndex(safeIndex - 1);
     }
     startDelete(async () => {
       const result = await deleteAudioAction({ audioId: targetId });
+      if (result.ok) recordMediaDelete(deletedRecord);
       if (!result.ok) {
         console.warn("[audio-carousel] delete failed", { id: targetId, reason: result.reason });
       }

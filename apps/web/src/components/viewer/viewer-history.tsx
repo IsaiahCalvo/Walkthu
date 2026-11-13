@@ -35,7 +35,7 @@ import { useViewerActiveState } from "./viewer-active-state";
  * new step clears Redo. Each layer registers a handler for its own kind and
  * commits steps after the server confirms them.
  */
-export type ViewerHistoryKind = "annotation" | "node";
+export type ViewerHistoryKind = "annotation" | "node" | "media" | "importedPdf";
 
 export type ViewerHistoryPart = {
   kind: ViewerHistoryKind;

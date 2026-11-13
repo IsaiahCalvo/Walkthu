@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   purgeWalkthroughs: vi.fn(),
   purgeFloorUploads: vi.fn(),
   purgePdfPreviews: vi.fn(),
+  purgeDeletedMedia: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase-audio-upload-finalization", () => ({
@@ -28,6 +29,10 @@ vi.mock("@/lib/walkthrough-deletion-cleanup", () => ({
 vi.mock("@/lib/floor-asset-object-cleanup", () => ({
   purgeExistingFloorUploadObjects: mocks.purgeFloorUploads,
   purgePdfPreviewObjects: mocks.purgePdfPreviews,
+}));
+
+vi.mock("@/lib/deleted-media-file-cleanup", () => ({
+  purgeDeletedMediaFiles: mocks.purgeDeletedMedia,
 }));
 
 import { GET } from "./route";
@@ -70,6 +75,11 @@ beforeEach(() => {
   mocks.purgePdfPreviews.mockResolvedValue({
     claimed: 1,
     purged: 1,
+    failed: 0,
+  });
+  mocks.purgeDeletedMedia.mockResolvedValue({
+    claimed: 0,
+    purged: 0,
     failed: 0,
   });
 });
