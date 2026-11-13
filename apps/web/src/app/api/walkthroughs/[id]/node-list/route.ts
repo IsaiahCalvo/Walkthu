@@ -1,0 +1,83 @@
+import { getCurrentUser } from "@/lib/auth";
+import {
+  buildNodeListCsv,
+  nodeListFileName,
+  type NodeListInput,
+} from "@/lib/node-list-export";
+import { getWalkthroughDetails } from "@/lib/walkthroughs";
+import { createClient } from "@/utils/supabase/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+type Params = Promise<{ id: string }>;
+
+const MAX_CUES = 20_000;
+
+/** Cues of the transcript that matches the recording the node ranges use. */
+async function loadCuesForRanges(
+  walkthroughId: string,
+  details: NonNullable<Awaited<ReturnType<typeof getWalkthroughDetails>>>,
+): Promise<NodeListInput["transcriptCues"]> {
+  const recordingId =
+    details.audioRanges[0]?.recording_id ??
+    details.latestCompletedRecording?.id ??
+    null;
+  if (!recordingId) return [];
+  const candidates = details.transcripts.filter((t) => t.recording_id === recordingId);
+  const transcript =
+    candidates.find((t) => t.kind === "cleaned") ??
+    candidates.find((t) => t.kind === "raw");
+  if (!transcript) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transcript_cues")
+    .select("start_ms,end_ms,text")
+    .eq("transcript_id", transcript.id)
+    .eq("walkthrough_id", walkthroughId)
+    .is("deleted_at", null)
+    .order("cue_index", { ascending: true })
+    .limit(MAX_CUES);
+  if (error || !Array.isArray(data)) return [];
+  return data as NodeListInput["transcriptCues"];
+}
+
+export async function GET(
+  _request: Request,
+  ctx: { params: Params },
+): Promise<Response> {
+  // A download must not save the sign-in page as a .csv file.
+  if (!(await getCurrentUser())) {
+    return new Response("Sign in to download the node list.", {
+      status: 401,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+  const { id } = await ctx.params;
+  const details = await getWalkthroughDetails(id, { detailLevel: "full" });
+  if (!details) {
+    return new Response("Walkthrough not found", {
+      status: 404,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+  const csv = buildNodeListCsv({
+    floors: details.floors,
+    nodes: details.nodes,
+    nodeTypes: details.nodeTypes,
+    nodeMedia: details.nodeMedia,
+    nodeAudio: details.nodeAudio,
+    nodeNotes: details.nodeNotes,
+    audioRanges: details.audioRanges,
+    transcriptCues: await loadCuesForRanges(id, details),
+  });
+  const fileName = nodeListFileName(details.name);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${fileName.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+}

@@ -34,4 +34,19 @@ describe("ViewerRailActions", () => {
     );
     expect(screen.getByRole("dialog").textContent).toBe("Share dialog");
   });
+
+  it("offers the node list as a download", () => {
+    render(
+      <ViewerRailActions
+        walkthroughId="w 1"
+        title="Plan"
+        floors={[]}
+        activeFloorId={null}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Share or download" }));
+    const link = screen.getByRole("menuitem", { name: "Download node list" });
+    expect(link.getAttribute("href")).toBe("/api/walkthroughs/w%201/node-list");
+    expect(link.hasAttribute("download")).toBe(true);
+  });
 });
