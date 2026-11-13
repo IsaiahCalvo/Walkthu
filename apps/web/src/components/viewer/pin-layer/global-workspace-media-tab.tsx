@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
 import { uploadWalkthroughMedia } from "@/lib/pin-media";
 import type { MediaRecord } from "@/lib/walkthroughs";
@@ -25,6 +26,23 @@ export function GlobalWorkspaceMediaTab({
   const [pendingMediaUploads, setPendingMediaUploads] = useState<PendingMediaUpload[]>([]);
   const [confirmedMedia, setConfirmedMedia] = useState<MediaRecord[]>([]);
   const [deletedMediaIds, setDeletedMediaIds] = useState<Set<string>>(() => new Set());
+  // Undo/redo of a walkthrough-wide media delete.
+  useEffect(
+    () =>
+      addWalkthroughEventListener(
+        "walkthrough.globalMedia.visibility",
+        ({ detail }) => {
+          if (!detail || detail.walkthroughId !== walkthroughId) return;
+          setDeletedMediaIds((prev) => {
+            const next = new Set(prev);
+            if (detail.deleted) next.add(detail.mediaId);
+            else next.delete(detail.mediaId);
+            return next;
+          });
+        },
+      ),
+    [walkthroughId],
+  );
   const [mediaLightboxIndex, setMediaLightboxIndex] = useState<number | null>(null);
   const visibleGlobalMedia = useMemo(() => {
     const base = globalMedia.filter((item) => !deletedMediaIds.has(item.id));

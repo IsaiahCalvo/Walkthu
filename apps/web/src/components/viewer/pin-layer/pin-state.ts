@@ -203,6 +203,9 @@ export type PinLayerAction =
   | { type: "NODE_DELETED"; nodeId: string }
   | { type: "ANNOTATION_DELETED"; annotationId: string }
   | { type: "MEDIA_DELETED"; pinId: string; mediaId: string }
+  // Undo of a photo/video/audio delete: lift the tombstone and keep the row
+  // visible even if it only lived in confirmedMedia.
+  | { type: "MEDIA_RESTORED"; pinId: string; record: MediaRecord }
   // Phase 5 Plan 02 — playback timeline crossing an audio_ranges window.
   // Dispatched by playback-timeline.tsx on the rAF tick when the playhead
   // enters a range; cleared when it leaves all ranges (or when playback pauses).
@@ -533,6 +536,16 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
           action.mediaId,
         ),
       };
+    }
+    case "MEDIA_RESTORED": {
+      const deleted = new Set(state.deletedMediaIds);
+      deleted.delete(action.record.id);
+      const confirmed = new Map(state.confirmedMedia);
+      const list = confirmed.get(action.pinId) ?? [];
+      if (!list.some((media) => media.id === action.record.id)) {
+        confirmed.set(action.pinId, [...list, action.record]);
+      }
+      return { ...state, deletedMediaIds: deleted, confirmedMedia: confirmed };
     }
     case "PLAYBACK_HIGHLIGHTING_NODE":
       // No-op when the same node is already highlighted — keeps reducer

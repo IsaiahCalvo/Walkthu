@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { commitImportedPdfAnnotationEditsAction } from "@/app/actions/imported-pdf-annotation-actions";
 import {
   parsePersistedImportedPdfAnnotationEdit,
@@ -13,7 +13,11 @@ import {
   importedPdfAnnotationProposal,
   restoreImportedPdfAnnotationSource,
 } from "./pdf-imported-annotation-edits";
-import type { ImportedPdfAnnotationEditPageScope } from "./pdf-imported-annotation-overlay-edit-context";
+import type {
+  ImportedPdfAnnotationEditPageScope,
+  ImportedPdfHistoryCommand,
+} from "./pdf-imported-annotation-overlay-edit-context";
+import { useViewerHistory } from "./viewer-history";
 import { useViewerActiveState } from "./viewer-active-state";
 import { useIsReadonly } from "./viewer-mode";
 
@@ -27,6 +31,8 @@ type PendingEdit = {
   mutationId: string;
   proposal: ImportedPdfAnnotationEditProposal;
   before: PdfImportedAnnotation;
+  /** The pre-edit state as a proposal, for the undo step. */
+  beforeProposal: ImportedPdfAnnotationEditProposal;
 };
 
 export function useImportedAnnotationEditActions({
@@ -51,6 +57,13 @@ export function useImportedAnnotationEditActions({
   const [canRetry, setCanRetry] = useState(false);
   const pendingRef = useRef<PendingEdit | null>(null);
   const inFlightRef = useRef(false);
+  const { commit: commitHistory } = useViewerHistory();
+  // Undo/redo replays land here while this page is on screen.
+  const registerEditApplier = scope?.registerEditApplier;
+  useEffect(
+    () => registerEditApplier?.(applyPersistedEdits),
+    [applyPersistedEdits, registerEditApplier],
+  );
   const applyAuthoritativeEdits = useCallback(
     (edits: readonly PersistedImportedPdfAnnotationEdit[]) => {
       applyPersistedEdits(edits);
@@ -127,6 +140,33 @@ export function useImportedAnnotationEditActions({
           return false;
         }
         applyAuthoritativeEdits([authoritative[0]]);
+        const scopeIdentity = {
+          walkthroughId: scope.walkthroughId,
+          floorId: scope.floorId,
+          assetId: scope.assetId,
+          sourceAssetId: scope.sourceAssetId,
+          pageIndex: scope.pageIndex,
+        };
+        const historyCommand: ImportedPdfHistoryCommand = {
+          walkthroughId: scope.walkthroughId,
+          undo: {
+            scope: scopeIdentity,
+            sourceId: pending.beforeProposal.sourceId,
+            box: pending.beforeProposal.box,
+            rotationDeg: pending.beforeProposal.rotationDeg,
+            hidden: pending.beforeProposal.hidden,
+            expectedRevision: authoritative[0].revision,
+          },
+          redo: {
+            scope: scopeIdentity,
+            sourceId: pending.proposal.sourceId,
+            box: pending.proposal.box,
+            rotationDeg: pending.proposal.rotationDeg,
+            hidden: pending.proposal.hidden,
+            expectedRevision: pending.proposal.expectedRevision,
+          },
+        };
+        commitHistory("importedPdf", historyCommand);
         pendingRef.current = null;
         setCanRetry(false);
         setStatus("saved");
@@ -141,7 +181,7 @@ export function useImportedAnnotationEditActions({
         inFlightRef.current = false;
       }
     },
-    [applyAuthoritativeEdits, rollbackAnnotation, scope],
+    [applyAuthoritativeEdits, commitHistory, rollbackAnnotation, scope],
   );
 
   const commitEdit = useCallback(
@@ -181,6 +221,11 @@ export function useImportedAnnotationEditActions({
         mutationId: globalThis.crypto.randomUUID(),
         proposal,
         before,
+        beforeProposal: importedPdfAnnotationProposal(
+          before,
+          pageWidth,
+          pageHeight,
+        ),
       };
       pendingRef.current = pending;
       return perform(pending);

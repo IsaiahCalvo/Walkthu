@@ -27,6 +27,7 @@ import {
 } from "./use-pin-layer-selection-events";
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
 import { useNodeHistoryHandler, useRecordNodeHistory } from "./use-node-history";
+import { useMediaHistoryHandler } from "./use-media-history";
 import { nodeDeleteCommand } from "./node-history";
 import type { ToolId } from "../viewer-toolbar";
 import type {
@@ -155,6 +156,7 @@ export function PinLayer({
   const { pinElements, onPinMount } = usePinElementRegistry();
   usePinLayerDispatchRef(dispatchRef, dispatch);
   useNodeHistoryHandler({ walkthroughId, dispatch });
+  useMediaHistoryHandler({ walkthroughId, dispatch });
   const recordNodeHistory = useRecordNodeHistory();
 
   // Sync activeTool prop into reducer state (single source of truth: parent's tool state).
