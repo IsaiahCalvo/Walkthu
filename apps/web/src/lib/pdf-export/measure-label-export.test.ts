@@ -35,7 +35,7 @@ async function freeTexts(bytes: Uint8Array, pageIndex: number) {
       const rect = (dict.lookup(PDFName.of("Rect")) as PDFArray).asArray().map((n) => Number(n.toString()));
       const ap = (dict.lookup(PDFName.of("AP")) as PDFDict).lookup(PDFName.of("N")) as PDFRawStream;
       const content = new TextDecoder().decode(decodePDFRawStream(ap).decode());
-      const contents = (dict.lookup(PDFName.of("Contents")) as { decodeText(): string }).decodeText();
+      const contents = (dict.lookup(PDFName.of("Contents")) as unknown as { decodeText(): string }).decodeText();
       return { rect, content, contents };
     });
 }
