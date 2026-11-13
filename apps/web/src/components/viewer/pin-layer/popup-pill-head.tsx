@@ -9,6 +9,8 @@ import {
   type KeyboardEvent,
 } from "react";
 import { updateNodeAction } from "@/app/actions/node-actions";
+import { nodeUpdateCommand } from "./node-history";
+import { useRecordNodeHistory } from "./use-node-history";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { PinLayerAction } from "./pin-state";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
@@ -37,6 +39,7 @@ export function PopupPillHead({
 }: PopupPillHeadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const titleKey = draftKey.node(walkthroughId, nodeId, "title");
+  const recordNodeHistory = useRecordNodeHistory();
   const [titleFocused, setTitleFocused] = useState(false);
   const [titleState, setTitleState] = useState(() => ({
     titleKey,
@@ -107,10 +110,14 @@ export function PopupPillHead({
       });
       return;
     }
+    const savedTitle = initialTitle;
     startTransition(async () => {
       const result = await updateNodeAction({ nodeId, title: trimmed });
       if (result.ok) {
         clearDraft(titleKey);
+        recordNodeHistory(
+          nodeUpdateCommand(walkthroughId, nodeId, { title: savedTitle }, { title: trimmed }),
+        );
         dispatchWalkthroughEvent("walkthrough.node.updated", {
           walkthroughId,
           nodeId,

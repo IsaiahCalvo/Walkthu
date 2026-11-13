@@ -14,6 +14,8 @@ import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions
 import { uploadPinMedia } from "@/lib/pin-media";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { isNotesEmpty } from "./smart-delete-behavior";
+import { nodeUpdateCommand } from "./node-history";
+import { useRecordNodeHistory } from "./use-node-history";
 import type { PendingMediaUpload, PinLayerAction, ToolbarLoadout } from "./pin-state";
 import type {
   NodeRecord,
@@ -69,6 +71,7 @@ export function PinSidebar({
   // Render the panel always (so the slide-out animation plays); inner content
   // only renders when `open` is true and `node` is non-null (avoids stale flash on close).
   const titleKey = node ? draftKey.node(walkthroughId, node.id, "title") : null;
+  const recordNodeHistory = useRecordNodeHistory();
   const notesKey = node ? draftKey.node(walkthroughId, node.id, "notes") : null;
 
   const initialNotesContent = node
@@ -128,10 +131,15 @@ export function PinSidebar({
       clearDraft(titleKey);
       return;
     }
+    const savedTitle = node.title;
+    const nodeId = node.id;
     startTitleSave(async () => {
-      const result = await updateNodeAction({ nodeId: node.id, title: trimmed });
+      const result = await updateNodeAction({ nodeId, title: trimmed });
       if (result.ok) {
         clearDraft(titleKey);
+        recordNodeHistory(
+          nodeUpdateCommand(walkthroughId, nodeId, { title: savedTitle }, { title: trimmed }),
+        );
         dispatchWalkthroughEvent("walkthrough.node.updated", {
           walkthroughId,
           nodeId: node.id,

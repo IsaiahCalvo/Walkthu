@@ -113,6 +113,10 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.annotations.selection.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.available.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
+  /** Ask the stroke layer to delete these saved annotations as one undo step. */
+  "walkthrough.annotations.delete.requested": WalkthroughAnnotationSelectionPayload & {
+    historyGroupId?: string | null;
+  };
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;

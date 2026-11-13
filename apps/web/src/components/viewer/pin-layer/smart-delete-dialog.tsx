@@ -20,6 +20,8 @@ export type SmartDeleteDialogProps = {
   attachedContent?: string[];
   onClose: () => void;
   onDeleted?: (nodeId: string) => void;
+  /** Fires once the server confirms the delete (records the undo step). */
+  onDeleteConfirmed?: (nodeId: string) => void;
 };
 
 const TITLE_COPY = "Are you sure you want to delete";
@@ -33,6 +35,7 @@ export function SmartDeleteDialog({
   attachedContent = [],
   onClose,
   onDeleted,
+  onDeleteConfirmed,
 }: SmartDeleteDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [, startTransition] = useTransition();
@@ -52,6 +55,7 @@ export function SmartDeleteDialog({
       const result = await deleteNodeAction({ nodeId });
       if (result.ok) {
         dispatchWalkthroughEvent("walkthrough.node.deleted", { nodeId });
+        onDeleteConfirmed?.(nodeId);
       } else {
         console.warn("[smart-delete] delete failed", {
           nodeId,

@@ -2,6 +2,8 @@
 
 import { useTransition, type Dispatch } from "react";
 import { updateNodeAction } from "@/app/actions/node-actions";
+import { nodeUpdateCommand } from "./node-history";
+import { useRecordNodeHistory } from "./use-node-history";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import type { PinLayerAction } from "./pin-state";
@@ -42,6 +44,7 @@ export function NodeTypePicker({
   // A node dropped a moment ago has no server id yet; wait for the save.
   const unsaved = isUnsavedNodeId(nodeId);
   const readonly = useIsReadonly();
+  const recordNodeHistory = useRecordNodeHistory();
 
   function handleChange(event: React.ChangeEvent<HTMLSelectElement>) {
     const nextId = event.target.value || null;
@@ -62,6 +65,14 @@ export function NodeTypePicker({
         });
         return;
       }
+      recordNodeHistory(
+        nodeUpdateCommand(
+          walkthroughId,
+          nodeId,
+          { nodeTypeId: previousId },
+          { nodeTypeId: nextId },
+        ),
+      );
       dispatchWalkthroughEvent("walkthrough.node.updated", {
         walkthroughId,
         nodeId,

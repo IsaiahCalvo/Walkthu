@@ -22,6 +22,9 @@ import {
 } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
 import { updateNodeAction } from "@/app/actions/node-actions";
+import { useViewerActiveState } from "../viewer-active-state";
+import { nodeUpdateCommand } from "./node-history";
+import { useRecordNodeHistory } from "./use-node-history";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import type { PageRotation } from "@walkthrough/shared";
 
@@ -105,6 +108,8 @@ export function Pin({
   zoom = 1,
 }: PinProps) {
   const elRef = useRef<HTMLDivElement>(null);
+  const viewerWalkthroughId = useViewerActiveState().walkthroughId;
+  const recordNodeHistory = useRecordNodeHistory();
   // React-tracked hover so we can compose `transform` inline. Tailwind hover
   // utilities can't combine with the inline counter-scale (same property,
   // last write wins).
@@ -213,7 +218,23 @@ export function Pin({
       dispatch({ type: "DRAG_ENDED" });
       clearInlineStyles(newXPct, newYPct);
 
-      await updateNodeAction({ nodeId: pinId, xPct: newXPct, yPct: newYPct, pageIndex, floorId });
+      const result = await updateNodeAction({
+        nodeId: pinId,
+        xPct: newXPct,
+        yPct: newYPct,
+        pageIndex,
+        floorId,
+      });
+      if (result.ok && viewerWalkthroughId) {
+        recordNodeHistory(
+          nodeUpdateCommand(
+            viewerWalkthroughId,
+            pinId,
+            { xPct, yPct },
+            { xPct: newXPct, yPct: newYPct },
+          ),
+        );
+      }
     },
   });
 
