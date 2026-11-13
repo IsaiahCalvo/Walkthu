@@ -382,6 +382,10 @@ function BaseScalePage({
       data-settled-raster-scale={roundMetric(settledRasterScale)}
       data-page-key={pageKey}
       data-page-rotation={pageRotation}
+      // Paper size in PDF points (1/72 in) as displayed; measurements read it
+      // so scales like 1/4" = 1' work at any zoom and on any screen.
+      data-page-width-pt={originalSize?.width}
+      data-page-height-pt={originalSize?.height}
       data-pdf-asset-id={assetId}
       data-pdf-page-inline-offset={pageColumnAlignment.inlineOffset}
       className="relative bg-white shadow-lg"

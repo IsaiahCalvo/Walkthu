@@ -1,0 +1,218 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ViewerActiveStateProvider } from "../viewer-active-state";
+import { StrokeLayer } from "./stroke-layer";
+import { MEASURE_SET_SCALE_EVENT } from "./measure-tool";
+import { scaleFromPreset } from "@/lib/measure/measure-scale";
+import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
+
+const createAnnotationAction = vi.fn();
+const mutateSavedAnnotationsAction = vi.fn();
+vi.mock("@/app/actions/annotation-actions", () => ({
+  createAnnotationAction: (...args: unknown[]) => createAnnotationAction(...args),
+  mutateSavedAnnotationsAction: (...args: unknown[]) => mutateSavedAnnotationsAction(...args),
+}));
+
+describe("StrokeLayer measure tools", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(private callback: IntersectionObserverCallback) {}
+        observe(target: Element) {
+          this.callback(
+            [{ isIntersecting: true, target } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          );
+        }
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal("CSS", { escape: (value: string) => value });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 1_000,
+      bottom: 500,
+      width: 1_000,
+      height: 500,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    createAnnotationAction.mockResolvedValue({
+      ok: true,
+      annotation: {
+        id: "11111111-1111-4111-8111-111111111111",
+        walkthroughId: "walkthrough-1",
+        floorId: "floor-1",
+        pageIndex: 0,
+        kind: "pen",
+        stroke: {
+          points: [
+            { xPct: 0.1, yPct: 0.2 },
+            { xPct: 0.8, yPct: 0.7 },
+          ],
+          geometry: {
+            type: "centerline",
+            segments: [[
+              { xPct: 0.1, yPct: 0.2 },
+              { xPct: 0.8, yPct: 0.7 },
+            ]],
+          },
+          color: "#000000",
+          opacity: 1,
+          widthPx: 2,
+        },
+        revision: 1,
+        updatedAt: "2026-07-14T00:00:00.000Z",
+      },
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  // A 36" x 24" sheet drawn 1000 x 500 px on screen (see the mocked rect).
+  function layer(
+    activeTool: "measure-length" | "measure-area",
+    annotations: AnnotationRecord[] = [],
+  ) {
+    return (
+      <ViewerActiveStateProvider
+        value={{ walkthroughId: "walkthrough-1", isActive: true }}
+      >
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" data-page-width-pt={36 * 72} data-page-height-pt={24 * 72} />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={[
+              {
+                id: "floor-1",
+                name: "Floor 1",
+                level_index: 0,
+                active_asset_id: null,
+                floor_assets: [],
+              },
+            ]}
+            pageCount={{ "floor-1": 1 }}
+            activeTool={activeTool}
+            annotationsByPage={{ "floor-1:0": annotations }}
+          />
+        </div>
+      </ViewerActiveStateProvider>
+    );
+  }
+
+  async function renderLayer(...args: Parameters<typeof layer>) {
+    render(layer(...args));
+    return waitFor(() => {
+      const element = document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]');
+      expect(element).not.toBeNull();
+      return element!;
+    });
+  }
+
+  function click(svg: SVGSVGElement, x: number, y: number) {
+    fireEvent.pointerDown(svg, { pointerId: 1, button: 0, clientX: x, clientY: y });
+    fireEvent.pointerUp(svg, { pointerId: 1, button: 0, clientX: x, clientY: y });
+  }
+
+  const quarter = scaleFromPreset("1/4")!;
+  function savedMeasurement(id: string, scale = quarter): AnnotationRecord {
+    const points = [{ xPct: 0.1, yPct: 0.8 }, { xPct: 0.3, yPct: 0.8 }];
+    return {
+      id,
+      walkthrough_id: "walkthrough-1",
+      floor_id: "floor-1",
+      pageIndex: 0,
+      kind: "pen",
+      stroke: {
+        points,
+        geometry: { type: "centerline", segments: [points] },
+        color: "#000000",
+        opacity: 1,
+        widthPx: 2,
+        shape: { kind: "line" },
+        measure: { kind: "length", scale },
+      },
+      revision: 1,
+      updated_at: "2026-11-01T00:00:00.000Z",
+    };
+  }
+
+  it("asks for the scale on a sheet's first measurement and calibrates from the line", async () => {
+    const svg = await renderLayer("measure-length");
+    // 250 px to 750 px of a 1000 px-wide 36" sheet: 18 paper inches.
+    click(svg, 250, 250);
+    fireEvent.pointerMove(svg, { pointerId: 1, clientX: 750, clientY: 250 });
+    expect(document.querySelector('[data-measure-label="draft"]')?.textContent).toBe("18 in (no scale)");
+    click(svg, 750, 250);
+    click(svg, 750, 250);
+    expect(screen.getByTestId("measure-scale-prompt")).toBeTruthy();
+    expect(createAnnotationAction).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Real length of the line"), { target: { value: `36'` } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    const stroke = createAnnotationAction.mock.calls[0]![0].stroke;
+    expect(stroke.shape).toEqual({ kind: "line" });
+    expect(stroke.measure.kind).toBe("length");
+    expect(stroke.measure.scale.unit).toBe("ft");
+    // 18 paper inches = 36 ft, so 1 ft = 36 pt.
+    expect(stroke.measure.scale.ptPerUnit).toBeCloseTo(36, 9);
+    expect(screen.queryByTestId("measure-scale-prompt")).toBeNull();
+  });
+
+  it("uses the sheet's scale for later measurements and labels saved ones", async () => {
+    const svg = await renderLayer("measure-area", [savedMeasurement("m1")]);
+    // 0.2 of 36" is 7.2 paper inches = 28' 10" at 1/4" = 1'.
+    expect(document.querySelector('[data-measure-label="m1"]')?.textContent).toBe(`28' 10"`);
+    click(svg, 100, 100);
+    click(svg, 400, 100);
+    click(svg, 400, 400);
+    click(svg, 101, 101);
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    const stroke = createAnnotationAction.mock.calls[0]![0].stroke;
+    expect(stroke.shape).toEqual({ kind: "polygon" });
+    expect(stroke.measure).toEqual({ kind: "area", scale: quarter });
+    expect(screen.queryByTestId("measure-scale-prompt")).toBeNull();
+  });
+
+  it("Set scale asks again and re-stamps the sheet's measurements", async () => {
+    mutateSavedAnnotationsAction.mockResolvedValue({
+      ok: true,
+      annotations: [{ id: "11111111-1111-4111-8111-111111111111", stroke: null, revision: 2, updatedAt: "2026-11-13T00:00:00.000Z" }],
+    });
+    const existing = savedMeasurement("11111111-1111-4111-8111-111111111111");
+    const svg = await renderLayer("measure-length", [existing]);
+    fireEvent(window, new CustomEvent(MEASURE_SET_SCALE_EVENT));
+    click(svg, 100, 100);
+    click(svg, 300, 100);
+    click(svg, 500, 300);
+    click(svg, 500, 300);
+    // Three corners cannot calibrate, so only the printed scale is offered.
+    expect(screen.queryByLabelText("Real length of the line")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Drawing scale"), { target: { value: "1/8" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    const operation = mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0];
+    expect(operation.type).toBe("update");
+    expect(operation.stroke.measure.scale).toEqual(scaleFromPreset("1/8"));
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    const stroke = createAnnotationAction.mock.calls[0]![0].stroke;
+    expect(stroke.shape).toEqual({ kind: "polyline" });
+    expect(stroke.measure.scale).toEqual(scaleFromPreset("1/8"));
+  });
+});

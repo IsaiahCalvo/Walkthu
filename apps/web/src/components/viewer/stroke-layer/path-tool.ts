@@ -1,6 +1,7 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import type { StrokePoint } from "./stroke-path";
+import { isMeasureTool, type MeasureToolId } from "./measure-tool";
 
 /**
  * Polyline and polygon: click to add corners, double-click or Enter to
@@ -18,13 +19,25 @@ export const PATH_CLOSE_SNAP_PX = 10;
 const PATH_DUPLICATE_PX = 3;
 export const PATH_MAX_POINTS = 500;
 
+/** Tools drawn by clicking corners: the two shapes and the two measures. */
+export type ClickPathTool = PathToolId | MeasureToolId;
+
 export type PathDraft = {
-  tool: PathToolId;
+  tool: ClickPathTool;
   points: StrokePoint[];
 };
 
 export function isPathTool(tool: string): tool is PathToolId {
   return (PATH_TOOL_IDS as readonly string[]).includes(tool);
+}
+
+export function isClickPathTool(tool: string): tool is ClickPathTool {
+  return isPathTool(tool) || isMeasureTool(tool);
+}
+
+/** Polygon and Area close on their first corner. */
+export function closesRing(tool: ClickPathTool) {
+  return tool === "shape-polygon" || tool === "measure-area";
 }
 
 function distancePx(a: StrokePoint, b: StrokePoint, w: number, h: number) {
@@ -64,7 +77,7 @@ export type PathClickResult =
  */
 export function addPathClick(
   draft: PathDraft | null,
-  tool: PathToolId,
+  tool: ClickPathTool,
   rawPoint: StrokePoint,
   {
     pageWidth,
@@ -81,7 +94,7 @@ export function addPathClick(
     : rawPoint;
   const first = draft.points[0]!;
   if (
-    tool === "shape-polygon" &&
+    closesRing(tool) &&
     draft.points.length >= 3 &&
     distancePx(first, rawPoint, pageWidth, pageHeight) <= PATH_CLOSE_SNAP_PX
   ) {
@@ -133,7 +146,7 @@ export function pathDraftStroke({
 }): AnnotationStroke | null {
   const corners = draft.points.slice(0, PATH_MAX_POINTS - 1);
   const distinct = distinctCount(corners);
-  const isPolygon = draft.tool === "shape-polygon";
+  const isPolygon = closesRing(draft.tool);
   if (isPolygon ? distinct < 3 : distinct < 2) return null;
   const points = isPolygon ? [...corners, corners[0]!] : corners;
   const stroke = {
