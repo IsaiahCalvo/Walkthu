@@ -153,7 +153,14 @@ import {
   strokeWithPoly,
   type EditablePoly,
 } from "./poly-edit";
-import { markFontVars, patchTextFormat, textBoxFrame, textFormatStyle, type TextFormat } from "@/lib/text-format";
+import {
+  markFontVars,
+  patchTextFormat,
+  textBoxFrame,
+  textFormatStyle,
+  textVerticalStyle,
+  type TextFormat,
+} from "@/lib/text-format";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import {
   MEASURE_SET_SCALE_EVENT,
@@ -2628,6 +2635,7 @@ function PageStrokeOverlay({
                           // Double-click edits the words; it must not select them.
                           userSelect: "none",
                           ...textFormatStyle(stroke.text.format),
+                          ...textVerticalStyle(stroke.text.format),
                           ...(stamp
                             ? {
                                 display: "flex",

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { normalizeTextFormat, patchTextFormat, textBoxFrame, textFormatStyle } from "./text-format";
+import {
+  normalizeTextFormat,
+  patchTextFormat,
+  textBoxFrame,
+  textFormatStyle,
+  textVerticalStyle,
+} from "./text-format";
 
 describe("text format", () => {
   it("accepts the keys the database accepts and refuses others", () => {
@@ -78,5 +84,14 @@ describe("text format", () => {
     // A width alone gives a plain box no border; a callout's border thickens.
     expect(textBoxFrame("text", "#ff0000", { borderWidth: 4 }).border).toBeNull();
     expect(textBoxFrame("callout", "#ff0000", { borderWidth: 4 }).border?.widthPx).toBe(4);
+  });
+
+  it("places the words top, middle or bottom", () => {
+    expect(patchTextFormat(undefined, { verticalAlign: "middle" })).toEqual({ verticalAlign: "middle" });
+    expect(patchTextFormat({ verticalAlign: "bottom" }, { verticalAlign: "top" })).toBeUndefined();
+    expect(normalizeTextFormat({ verticalAlign: "bottom" })).toEqual({ verticalAlign: "bottom" });
+    expect(textVerticalStyle(undefined)).toEqual({});
+    expect(textVerticalStyle({ verticalAlign: "middle" }).justifyContent).toBe("center");
+    expect(textVerticalStyle({ verticalAlign: "bottom" }).justifyContent).toBe("flex-end");
   });
 });

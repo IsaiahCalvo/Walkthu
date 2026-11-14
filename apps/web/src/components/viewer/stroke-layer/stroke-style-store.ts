@@ -156,6 +156,8 @@ function sanitizeTextFormat(raw: unknown): { textFormat?: TextFormat } {
       value.textAlign === "center" || value.textAlign === "right" || value.textAlign === "justify"
         ? value.textAlign
         : undefined,
+    verticalAlign:
+      value.verticalAlign === "middle" || value.verticalAlign === "bottom" ? value.verticalAlign : undefined,
     fontFamily: typeof value.fontFamily === "string" ? value.fontFamily : undefined,
     fillColor: typeof value.fillColor === "string" ? value.fillColor : undefined,
     borderColor:
