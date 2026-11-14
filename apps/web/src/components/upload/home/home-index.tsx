@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
 import { EmptyHomeHero } from "./empty-home-hero";
 import { NewWalkthroughPanel } from "./new-walkthrough-panel";
 import { WalkthroughCard } from "./walkthrough-card";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
+import {
+  WalkthroughCardMenu,
+  type WalkthroughCardAction,
+  type WalkthroughCardMenuState,
+} from "./walkthrough-card-menu";
 
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
@@ -21,6 +26,7 @@ export function HomeIndex({
   onExitSelectMode,
   onDeleteSelected,
   onShareSelected,
+  onWalkthroughAction,
   hasMoreWalkthroughs,
   isLoadingMoreWalkthroughs,
   loadMoreWalkthroughsError,
@@ -43,6 +49,8 @@ export function HomeIndex({
   onExitSelectMode: () => void;
   onDeleteSelected: () => void;
   onShareSelected: () => void;
+  /** One walkthrough's ⋯ / right-click menu. Without it cards show no menu. */
+  onWalkthroughAction?: (action: WalkthroughCardAction, walkthrough: Walkthrough) => void;
   hasMoreWalkthroughs: boolean;
   isLoadingMoreWalkthroughs: boolean;
   loadMoreWalkthroughsError: string | null;
@@ -56,6 +64,13 @@ export function HomeIndex({
   const [layout, setLayout] = useState<"list" | "grid">("list");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "synced" | "draft">("all");
+  const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);
+  const closeCardMenu = useCallback(() => setCardMenu(null), []);
+  const openCardMenu = onWalkthroughAction
+    ? (walkthroughId: string) =>
+        (at: { x: number; y: number; touch: boolean }) =>
+          setCardMenu({ walkthroughId, ...at })
+    : null;
   // The server serializes one request-scoped clock value, so SSR and hydration
   // use the same relative-date thresholds. Refresh only after hydration.
   const [updatedAtReferenceTimeMs, setUpdatedAtReferenceTimeMs] = useState(
@@ -332,6 +347,7 @@ export function HomeIndex({
                   layout="grid"
                   selectMode={selectMode}
                   selected={selectedIds.has(w.id)}
+                  onOpenMenu={openCardMenu?.(w.id)}
                   onClick={() =>
                     selectMode
                       ? onToggleSelect(w.id)
@@ -353,6 +369,7 @@ export function HomeIndex({
                   layout="list"
                   selectMode={selectMode}
                   selected={selectedIds.has(w.id)}
+                  onOpenMenu={openCardMenu?.(w.id)}
                   onClick={() =>
                     selectMode
                       ? onToggleSelect(w.id)
@@ -407,6 +424,16 @@ export function HomeIndex({
           onRetry={onRetryUpload}
         />
       </div>
+      {cardMenu && onWalkthroughAction ? (
+        <WalkthroughCardMenu
+          menu={cardMenu}
+          onClose={closeCardMenu}
+          onAction={(action, id) => {
+            const walkthrough = walkthroughs.find((item) => item.id === id);
+            if (walkthrough) onWalkthroughAction(action, walkthrough);
+          }}
+        />
+      ) : null}
     </main>
   );
 }

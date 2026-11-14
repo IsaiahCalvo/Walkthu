@@ -19,7 +19,10 @@ import {
   consumeWalkthroughStatDeltas,
   type WalkthroughStats,
 } from "./home-stats";
-import { deleteWalkthroughsAction } from "@/app/actions/walkthrough-management-actions";
+import {
+  deleteWalkthroughsAction,
+  renameWalkthroughAction,
+} from "@/app/actions/walkthrough-management-actions";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type {
   TemplateRecord,
@@ -33,12 +36,15 @@ import {
   type WalkthroughHomeStatDeltaEventType,
 } from "@/lib/walkthrough-events";
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
 import { SettingsView } from "./home/settings-view";
+import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
+import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
 
 const DeferredTemplatesPanel = dynamic(() =>
   import("./templates-panel").then((mod) => mod.TemplatesPanel),
@@ -119,6 +125,7 @@ export function HomeTabContent({
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [shareTargetId, setShareTargetId] = useState<string | null>(null);
+  const [renameTarget, setRenameTarget] = useState<Walkthrough | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [, startDeleteTransition] = useTransition();
   const router = useRouter();
@@ -363,6 +370,45 @@ export function HomeTabContent({
     });
   }
 
+  function handleWalkthroughAction(action: WalkthroughCardAction, walkthrough: Walkthrough) {
+    if (action === "open") {
+      openWalkthroughTab(walkthrough.id, walkthrough.name);
+    } else if (action === "share") {
+      setShareTargetId(walkthrough.id);
+    } else if (action === "rename") {
+      setRenameTarget(walkthrough);
+    } else if (action === "delete") {
+      const confirmed = window.confirm(
+        `Delete "${walkthrough.name}"? This cannot be undone.`,
+      );
+      if (!confirmed) return;
+      startDeleteTransition(async () => {
+        setDeleteError(null);
+        const result = await deleteWalkthroughsAction([walkthrough.id]);
+        if (!result.ok) {
+          setDeleteError(result.reason);
+          return;
+        }
+        setVisibleWalkthroughs((prev) => prev.filter((item) => item.id !== walkthrough.id));
+        router.refresh();
+      });
+    }
+  }
+
+  async function handleRename(walkthrough: Walkthrough, name: string): Promise<string | null> {
+    const result = await renameWalkthroughAction({ walkthroughId: walkthrough.id, name });
+    if (!result.ok) return result.reason;
+    setVisibleWalkthroughs((prev) =>
+      prev.map((item) =>
+        item.id === walkthrough.id ? { ...item, name, updated_at: result.updatedAt } : item,
+      ),
+    );
+    // An open tab for this walkthrough shows the new name too.
+    dispatchWalkthroughEvent("walkthrough.renamed", { walkthroughId: walkthrough.id, name });
+    router.refresh();
+    return null;
+  }
+
   function handleShareSelected() {
     if (selectedIds.size !== 1) return;
     setShareTargetId([...selectedIds][0] ?? null);
@@ -456,6 +502,7 @@ export function HomeTabContent({
           onExitSelectMode={exitSelectMode}
           onDeleteSelected={handleDeleteSelected}
           onShareSelected={handleShareSelected}
+          onWalkthroughAction={handleWalkthroughAction}
           hasMoreWalkthroughs={walkthroughPageInfo.hasNextPage}
           isLoadingMoreWalkthroughs={isLoadingMoreWalkthroughs}
           loadMoreWalkthroughsError={loadMoreWalkthroughsError}
@@ -485,6 +532,14 @@ export function HomeTabContent({
           derivedName={deriveWalkthroughName({ fileName: selected.name })}
           percent={percent}
           phase={phase === "opening" ? "opening" : "uploading"}
+        />
+      ) : null}
+
+      {renameTarget ? (
+        <RenameWalkthroughDialog
+          initialName={renameTarget.name}
+          onSave={(name) => handleRename(renameTarget, name)}
+          onClose={() => setRenameTarget(null)}
         />
       ) : null}
 

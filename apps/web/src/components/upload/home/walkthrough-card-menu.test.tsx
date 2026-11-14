@@ -1,0 +1,105 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { HomeIndex } from "./home-index";
+import type { Walkthrough } from "./home-types";
+import { RenameWalkthroughDialog } from "./rename-walkthrough-dialog";
+
+afterEach(() => cleanup());
+
+const card: Walkthrough = {
+  id: "w-1",
+  name: "Lobby walk",
+  address: "1 Main St",
+  status: "synced",
+  updated_at: "2026-05-29T11:00:00Z",
+};
+
+function renderHome(props: Partial<Parameters<typeof HomeIndex>[0]> = {}) {
+  return render(
+    <HomeIndex
+      initialUpdatedAtReferenceTimeMs={Date.parse("2026-05-29T12:00:00Z")}
+      walkthroughs={[card]}
+      templates={[]}
+      selectMode={false}
+      selectedIds={new Set()}
+      deleteError={null}
+      onToggleSelect={vi.fn()}
+      onOpenWalkthrough={vi.fn()}
+      onEnterSelectMode={vi.fn()}
+      onExitSelectMode={vi.fn()}
+      onDeleteSelected={vi.fn()}
+      onShareSelected={vi.fn()}
+      hasMoreWalkthroughs={false}
+      isLoadingMoreWalkthroughs={false}
+      loadMoreWalkthroughsError={null}
+      onLoadMoreWalkthroughs={vi.fn()}
+      onJumpToTemplates={vi.fn()}
+      onUpload={vi.fn()}
+      uploadDisabled={false}
+      uploadError={null}
+      onRetryUpload={vi.fn()}
+      {...props}
+    />,
+  );
+}
+
+describe("walkthrough card menu", () => {
+  it("opens from the ⋯ button and runs the picked action", () => {
+    const onWalkthroughAction = vi.fn();
+    renderHome({ onWalkthroughAction });
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
+    const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
+    expect(items).toEqual(["Open", "Rename…", "Share…", "Delete…"]);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
+    expect(onWalkthroughAction).toHaveBeenCalledWith("rename", card);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("opens on right-click and closes on Escape", () => {
+    renderHome({ onWalkthroughAction: vi.fn() });
+    const cardButton = document.querySelector("[data-walkthrough-card='w-1']")!;
+    fireEvent.contextMenu(cardButton, { clientX: 40, clientY: 50 });
+    expect(screen.getByRole("menu", { name: "Walkthrough actions" })).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("shows no ⋯ button in select mode or without a handler", () => {
+    renderHome({ onWalkthroughAction: vi.fn(), selectMode: true });
+    expect(screen.queryByTestId("walkthrough-card-more")).toBeNull();
+    cleanup();
+    renderHome();
+    expect(screen.queryByTestId("walkthrough-card-more")).toBeNull();
+  });
+});
+
+describe("RenameWalkthroughDialog", () => {
+  it("saves the trimmed name and shows a server error", async () => {
+    const onSave = vi.fn().mockResolvedValueOnce("Name is too long.").mockResolvedValueOnce(null);
+    const onClose = vi.fn();
+    render(<RenameWalkthroughDialog initialName="Lobby walk" onSave={onSave} onClose={onClose} />);
+    const input = screen.getByLabelText("Walkthrough name");
+    fireEvent.change(input, { target: { value: "  Lobby walk 2  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(onSave).toHaveBeenCalledWith("Lobby walk 2");
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it("will not save a blank name and closes without saving when unchanged", () => {
+    const onSave = vi.fn();
+    const onClose = vi.fn();
+    render(<RenameWalkthroughDialog initialName="Lobby walk" onSave={onSave} onClose={onClose} />);
+    const input = screen.getByLabelText("Walkthrough name");
+    fireEvent.change(input, { target: { value: "   " } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("alert").textContent).toBe("Name cannot be blank.");
+    fireEvent.change(input, { target: { value: "Lobby walk" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onClose).toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+});
