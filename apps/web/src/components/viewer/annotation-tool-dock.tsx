@@ -32,9 +32,18 @@ import {
 } from "./stroke-layer/measure-tool";
 import {
   STAMP_PRESETS,
+  setCustomStamps,
   setStampChoice,
+  useCustomStamps,
   useStampChoice,
 } from "./stroke-layer/stamp-tool";
+import { saveCustomStampsAction } from "@/app/actions/account-actions";
+import {
+  MAX_CUSTOM_STAMPS,
+  MAX_STAMP_LENGTH,
+  normalizeCustomStamps,
+} from "@/lib/user-preferences";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
@@ -701,9 +710,39 @@ function StampControl({
   placement: NonNullable<AnnotationToolDockProps["placement"]>;
 }) {
   const choice = useStampChoice();
+  const custom = useCustomStamps();
   const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [saveError, setSaveError] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
   useDismiss(open, ref, () => setOpen(false));
+  // The list shows at once; the account save follows and is undone if it fails.
+  const saveWords = (next: string[]) => {
+    const before = [...custom];
+    setCustomStamps(next);
+    setSaveError(null);
+    void saveCustomStampsAction(next)
+      .catch(() => ({ ok: false as const, reason: "Connection interrupted." }))
+      .then((result) => {
+        if (result.ok) {
+          dispatchWalkthroughEvent("walkthrough.preferences.updated", {
+            preferences: result.preferences,
+          });
+        } else {
+          setCustomStamps(before);
+          setSaveError("Couldn’t save your stamps. Try again.");
+        }
+      });
+  };
+  const addWord = () => {
+    const word = draft.replace(/\s+/g, " ").trim();
+    if (!word) return;
+    const next = normalizeCustomStamps([...custom, word]);
+    setDraft("");
+    setStampChoice({ text: word });
+    if (next.length !== custom.length) saveWords(next);
+  };
+  const full = custom.length >= MAX_CUSTOM_STAMPS;
   return (
     <div ref={ref} className="relative flex">
       <button
@@ -744,6 +783,72 @@ function StampControl({
               </button>
             ))}
           </div>
+          {custom.length > 0 ? (
+            <>
+              <div className="mb-1 mt-3 px-1 text-[11px] font-medium text-[var(--text-muted)]">Your stamps</div>
+              <div role="listbox" aria-label="Your stamps" className="grid grid-cols-2 gap-1.5">
+                {custom.map((text) => (
+                  <div key={text} className="group relative flex">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={choice.text === text}
+                      data-custom-stamp={text}
+                      onClick={() => {
+                        setStampChoice({ text });
+                        setOpen(false);
+                      }}
+                      className="flex h-9 w-full min-w-0 items-center justify-center rounded border border-transparent px-1 hover:bg-[#252b35] aria-selected:border-[var(--accent)]"
+                    >
+                      <span
+                        className="truncate border-2 border-current px-1.5 text-[10px] font-bold leading-5 tracking-wide"
+                        style={{ color: choice.color }}
+                      >
+                        {text}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove stamp ${text}`}
+                      onClick={() => saveWords(custom.filter((word) => word !== text))}
+                      className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--bg-elev-2)] text-[10px] leading-none text-[var(--text-secondary)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : null}
+          <form
+            className="mt-3 flex gap-1.5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              addWord();
+            }}
+          >
+            <input
+              aria-label="New stamp words"
+              placeholder={full ? "20 stamps is the most" : "New stamp…"}
+              value={draft}
+              maxLength={MAX_STAMP_LENGTH}
+              disabled={full}
+              onChange={(event) => setDraft(event.target.value)}
+              className="min-w-0 flex-1 rounded border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-1 text-[12px] text-white placeholder:text-[var(--text-muted)]"
+            />
+            <button
+              type="submit"
+              disabled={full || !draft.trim()}
+              className="rounded bg-[var(--accent)] px-2.5 text-[12px] font-medium text-white disabled:opacity-40"
+            >
+              Add
+            </button>
+          </form>
+          {saveError ? (
+            <div role="status" className="mt-1.5 px-1 text-[11px] text-[var(--destructive)]">
+              {saveError}
+            </div>
+          ) : null}
         </Popover>
       ) : null}
     </div>

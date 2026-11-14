@@ -12,6 +12,7 @@ import { useHomeStatDeltas } from "./use-home-stat-deltas";
 import { useTabActivation } from "./use-tab-activation";
 import { useTabShellHydration } from "./use-tab-shell-hydration";
 import { useTabShellPreferences } from "./use-tab-shell-preferences";
+import { setCustomStamps } from "@/components/viewer/stroke-layer/stamp-tool";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
 import { WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
@@ -34,6 +35,7 @@ export function TabShell({ user, children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const preferences = useTabShellPreferences(user.preferences);
+  useEffect(() => setCustomStamps(preferences.customStamps ?? []), [preferences.customStamps]);
   const activeTab = tab.tabs[tab.activeIndex];
   const activeWalkthroughId =
     activeTab?.kind === "walkthrough" ? activeTab.walkthroughId : null;

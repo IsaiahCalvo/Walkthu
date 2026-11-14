@@ -76,6 +76,12 @@ export async function updateAccountSettingsAction(
   ) {
     cleanPrefs.transcriptionMode = "auto";
   }
+  // Stamp words are edited from the stamp picker, not this form: keep the
+  // saved list so a settings page opened earlier cannot wipe new words.
+  const current = await supabase.auth.getUser();
+  cleanPrefs.customStamps = parseUserPreferences(
+    (current.data.user?.user_metadata as Record<string, unknown> | undefined)?.preferences,
+  ).customStamps;
   const { data, error } = await supabase.auth.updateUser({
     data: { display_name: trimmedName, preferences: cleanPrefs },
   });
@@ -85,6 +91,28 @@ export async function updateAccountSettingsAction(
     typeof meta.display_name === "string" ? meta.display_name : trimmedName;
   const savedPrefs = parseUserPreferences(meta.preferences);
   return { ok: true, displayName: savedName, preferences: savedPrefs };
+}
+
+export type SaveCustomStampsResult =
+  | { ok: true; preferences: import("@/lib/user-preferences").UserPreferences }
+  | { ok: false; reason: string };
+
+/** Saves the user's own stamp words, keeping every other preference. */
+export async function saveCustomStampsAction(words: unknown): Promise<SaveCustomStampsResult> {
+  await requireUser();
+  const { normalizeCustomStamps, parseUserPreferences } = await import("@/lib/user-preferences");
+  const supabase = await createClient();
+  const current = await supabase.auth.getUser();
+  if (current.error || !current.data.user) return { ok: false, reason: "Sign in again to save stamps." };
+  const meta = (current.data.user.user_metadata ?? {}) as Record<string, unknown>;
+  const preferences = {
+    ...parseUserPreferences(meta.preferences),
+    customStamps: normalizeCustomStamps(words),
+  };
+  const { data, error } = await supabase.auth.updateUser({ data: { preferences } });
+  if (error) return { ok: false, reason: error.message };
+  const saved = (data?.user?.user_metadata ?? {}) as Record<string, unknown>;
+  return { ok: true, preferences: parseUserPreferences(saved.preferences) };
 }
 
 export async function deleteAccountAction(input: {
