@@ -33,6 +33,7 @@ import {
   copyMarks,
   markCanCopy,
   markClipboardCommand,
+  marksBounds,
   pastedMarks,
   readCopiedMarks,
   shiftMarks,
@@ -903,6 +904,17 @@ function PageStrokeOverlay({
     annotationId: string;
     stroke: AnnotationStroke;
   } | null>(null);
+  // Dragging one of several picked marks moves them all: the others ride
+  // along here, and the group stops whole at the page edge.
+  const groupMoveRef = useRef<{
+    members: AnnotationRecord[];
+    bounds: { left: number; top: number; right: number; bottom: number };
+  } | null>(null);
+  const [groupPreview, setGroupPreview] = useState<ReadonlyMap<string, AnnotationStroke> | null>(null);
+  const previewStroke = (annotation: AnnotationRecord): AnnotationStroke =>
+    transformPreview?.annotationId === annotation.id
+      ? transformPreview.stroke
+      : groupPreview?.get(annotation.id) ?? annotation.stroke;
   const [shapeConstrain, setShapeConstrain] = useState(false);
   const [textDraft, setTextDraft] = useState<{
     kind: "text" | "callout";
@@ -1209,7 +1221,25 @@ function PageStrokeOverlay({
       } catch {
         // Capture can fail when browser dispatch already ended.
       }
-      onSelectAnnotation(annotation.id);
+      const members =
+        mode === "move" && selectedAnnotationIds.size > 1 && selectedAnnotationIds.has(annotation.id)
+          ? annotations.filter(
+              (candidate) =>
+                candidate.id !== annotation.id &&
+                selectedAnnotationIds.has(candidate.id) &&
+                !candidate.id.startsWith("optimistic-") &&
+                !candidate.stroke.textMarkup,
+            )
+          : [];
+      const bounds =
+        members.length > 0
+          ? marksBounds(
+              [annotation, ...members].map((member) => member.stroke as CanonicalAnnotationStroke),
+            )
+          : null;
+      groupMoveRef.current = bounds ? { members, bounds } : null;
+      setGroupPreview(null);
+      if (!groupMoveRef.current) onSelectAnnotation(annotation.id);
       setTransformSession({
         annotationId: annotation.id,
         initialStroke: vertex?.stroke ?? annotation.stroke,
@@ -1226,11 +1256,13 @@ function PageStrokeOverlay({
       );
     },
     [
+      annotations,
       canMutate,
       eventToPercent,
       onSelectAnnotation,
       pageRect.h,
       pageRect.w,
+      selectedAnnotationIds,
       visualScreenToLocalScale,
     ],
   );
@@ -1668,11 +1700,26 @@ function PageStrokeOverlay({
           x: point.xPct * pageRect.w,
           y: point.yPct * pageRect.h,
         };
-        const transform = transformForSession(
+        let transform = transformForSession(
           transformSession,
           current,
           e.shiftKey,
         );
+        const group = groupMoveRef.current;
+        if (group && transform.kind === "move") {
+          const { bounds } = group;
+          transform = {
+            kind: "move",
+            dx: Math.max(-bounds.left * pageRect.w, Math.min((1 - bounds.right) * pageRect.w, transform.dx)),
+            dy: Math.max(-bounds.top * pageRect.h, Math.min((1 - bounds.bottom) * pageRect.h, transform.dy)),
+          };
+          const moved = new Map<string, AnnotationStroke>();
+          for (const member of group.members) {
+            const next = transformStroke(member.stroke, transform, pageRect.w, pageRect.h);
+            if (next) moved.set(member.id, next as AnnotationStroke);
+          }
+          setGroupPreview(moved);
+        }
         const stroke = transformStroke(
           transformSession.initialStroke,
           transform,
@@ -1813,9 +1860,22 @@ function PageStrokeOverlay({
           const annotation = annotations.find(
             (candidate) => candidate.id === transformSession.annotationId,
           );
-          if (annotation)
+          const group = groupMoveRef.current;
+          if (annotation && group && groupPreview) {
+            // One save and one undo step for the whole group.
+            void onPartialErase([
+              { annotation, stroke: transformPreview.stroke },
+              ...group.members.flatMap((member) => {
+                const stroke = groupPreview.get(member.id);
+                return stroke ? [{ annotation: member, stroke }] : [];
+              }),
+            ]);
+          } else if (annotation) {
             onUpdateAnnotation(annotation, transformPreview.stroke);
+          }
         }
+        groupMoveRef.current = null;
+        setGroupPreview(null);
         setTransformSession(null);
         setTransformPreview(null);
         return;
@@ -1881,6 +1941,7 @@ function PageStrokeOverlay({
       onPartialEraseRejected,
       onStrokeEnd,
       onUpdateAnnotation,
+      groupPreview,
       transformPreview,
       transformSession,
       eventToPercent,
@@ -2445,10 +2506,7 @@ function PageStrokeOverlay({
           ? annotations.map((a) => {
               const erased = erasePreview.get(a.id);
               if (erased === "deleted") return null;
-              const stroke =
-                transformPreview?.annotationId === a.id
-                  ? transformPreview.stroke
-                  : a.stroke;
+              const stroke = previewStroke(a);
               const geometry = erased?.geometry ?? canonicalGeometry(stroke);
               if (stroke.textMarkup) {
                 return (
@@ -3029,10 +3087,7 @@ function PageStrokeOverlay({
             ) {
               return [];
             }
-            const stroke =
-              transformPreview?.annotationId === annotation.id
-                ? transformPreview.stroke
-                : annotation.stroke;
+            const stroke = previewStroke(annotation);
             return strokeHitRegions(
               stroke,
               pageRect.w,
