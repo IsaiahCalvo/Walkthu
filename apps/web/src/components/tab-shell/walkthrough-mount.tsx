@@ -5,6 +5,7 @@ import { readViewerSession } from "@/components/viewer/viewer-session";
 import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { readWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
 import { WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
 import {
@@ -121,7 +122,7 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
     if (restoredPageKey) return;
     return fetchPreviewBlob({
       walkthroughId,
-      url: previewUrl,
+      url: readWalkthroughPreviewUrl(walkthroughId) ?? previewUrl,
       setPreviewState,
       handedOffRef: previewHandedOffRef,
     });
