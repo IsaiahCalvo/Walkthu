@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import {
   fmtDuration,
@@ -16,6 +17,7 @@ export function WalkthroughCard({
   selectMode,
   selected,
   onClick,
+  onOpenIntent,
 }: {
   w: Walkthrough;
   updatedAtReferenceTimeMs: number;
@@ -23,7 +25,10 @@ export function WalkthroughCard({
   selectMode: boolean;
   selected: boolean;
   onClick: () => void;
+  /** Hover, press or focus: a hint that this card is about to be opened. */
+  onOpenIntent?: () => void;
 }) {
+  const intentProps = useOpenIntent(onOpenIntent);
   const isSynced = w.status === "synced";
   const statusLabel = isSynced ? "Synced" : "Draft";
   const fileType = fmtFileType(w.stats?.fileFormat);
@@ -38,6 +43,7 @@ export function WalkthroughCard({
       <button
         type="button"
         onClick={onClick}
+        {...intentProps}
         data-walkthrough-card={w.id}
         aria-pressed={selectMode ? selected : undefined}
         className="group relative flex flex-col overflow-hidden rounded-[2px] border text-left transition-colors"
@@ -120,6 +126,7 @@ export function WalkthroughCard({
     <button
       type="button"
       onClick={onClick}
+      {...intentProps}
       data-walkthrough-card={w.id}
       aria-pressed={selectMode ? selected : undefined}
       className="group relative grid grid-cols-[128px_1fr_auto] items-center gap-5 rounded-[2px] border px-4 py-4 text-left transition-colors"
@@ -234,4 +241,41 @@ function SelectCheckbox({
       ✓
     </span>
   );
+}
+
+// A pointer resting on a card for a moment, a press, or keyboard focus. A
+// pointer sweeping across the grid does not count.
+const HOVER_INTENT_DELAY_MS = 90;
+
+function useOpenIntent(onOpenIntent: (() => void) | undefined) {
+  const timerRef = useRef<number | null>(null);
+  const callbackRef = useRef(onOpenIntent);
+  useEffect(() => {
+    callbackRef.current = onOpenIntent;
+  });
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
+  const clear = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+  const fire = () => {
+    clear();
+    callbackRef.current?.();
+  };
+  return {
+    onPointerEnter: () => {
+      if (timerRef.current !== null) return;
+      timerRef.current = window.setTimeout(fire, HOVER_INTENT_DELAY_MS);
+    },
+    onPointerLeave: clear,
+    onPointerDown: fire,
+    onFocus: fire,
+  };
 }

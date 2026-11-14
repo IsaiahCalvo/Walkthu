@@ -6,6 +6,10 @@ import { MAX_SCALE, MIN_SCALE } from "@/components/viewer/viewer-transform";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { readWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
+import {
+  initialWalkthroughDetailsUrl,
+  takePrefetchedWalkthroughDetails,
+} from "@/lib/walkthrough-open-warmup";
 import { WalkthroughLoading } from "./walkthrough-loading";
 import { WalkthroughLoadFailure } from "./walkthrough-load-failure";
 import {
@@ -86,10 +90,12 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
 
     async function load() {
       try {
-        const response = await fetch(
-          `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/details?level=initial`,
-          { signal: controller.signal },
-        );
+        const response = await (takePrefetchedWalkthroughDetails(
+          walkthroughId,
+        ) ??
+          fetch(initialWalkthroughDetailsUrl(walkthroughId), {
+            signal: controller.signal,
+          }));
         if (response.status === 404) {
           setLoadState({ status: "not-found", walkthroughId });
           return;

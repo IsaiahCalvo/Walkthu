@@ -34,6 +34,7 @@ import {
 } from "@/lib/walkthrough-events";
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
+import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
@@ -261,6 +262,25 @@ export function HomeTabContent({
     );
     return () => {
       for (const removeListener of removeListeners) removeListener();
+    };
+  }, []);
+
+  useEffect(() => {
+    // Fetch and evaluate the viewer's code while Home sits idle, so the first
+    // open in this session doesn't wait on it.
+    const idle =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(() => void preloadWalkthroughViewerCode(), {
+            timeout: 3000,
+          })
+        : null;
+    const fallback =
+      idle === null
+        ? window.setTimeout(() => void preloadWalkthroughViewerCode(), 1500)
+        : null;
+    return () => {
+      if (idle !== null) window.cancelIdleCallback(idle);
+      if (fallback !== null) window.clearTimeout(fallback);
     };
   }, []);
 
