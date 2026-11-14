@@ -25,13 +25,21 @@ export type ListDeletedRecordingsResult =
 export async function listDeletedWalkthroughRecordingsAction(input: {
   walkthroughId: string;
 }): Promise<ListDeletedRecordingsResult> {
-  await requireUser();
+  const user = await requireUser();
   if (!input.walkthroughId) {
     return { ok: false, reason: "Missing walkthrough reference." };
   }
   const supabase = await createClient();
-  // The database function checks read access to the walkthrough itself.
-  const { data, error } = await supabase.rpc(
+  const access = await authorizeWalkthroughAction({
+    supabase,
+    userId: user.id,
+    walkthroughId: input.walkthroughId,
+    permission: "read",
+  });
+  if (!access) return { ok: false, reason: "Could not load deleted recordings." };
+  // The function is server-only (not callable by signed-in users directly),
+  // so the read check above is the gate.
+  const { data, error } = await createSupabaseAdminClient().rpc(
     "list_walkthrough_deleted_recordings",
     { p_walkthrough_id: input.walkthroughId },
   );

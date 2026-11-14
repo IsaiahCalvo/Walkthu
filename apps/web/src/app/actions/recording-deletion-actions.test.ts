@@ -37,7 +37,7 @@ beforeEach(() => {
 
 describe("recently deleted recordings", () => {
   it("maps the database rows and drops unknown modes", async () => {
-    mocks.userRpc.mockResolvedValue({
+    mocks.adminRpc.mockResolvedValue({
       data: [
         {
           recording_id: "rec-1",
@@ -65,7 +65,10 @@ describe("recently deleted recordings", () => {
       walkthroughId: "wt-1",
     });
 
-    expect(mocks.userRpc).toHaveBeenCalledWith(
+    expect(mocks.authorize).toHaveBeenCalledWith(
+      expect.objectContaining({ walkthroughId: "wt-1", permission: "read" }),
+    );
+    expect(mocks.adminRpc).toHaveBeenCalledWith(
       "list_walkthrough_deleted_recordings",
       { p_walkthrough_id: "wt-1" },
     );
@@ -83,6 +86,20 @@ describe("recently deleted recordings", () => {
         },
       ],
     });
+  });
+
+  it("refuses the list without read access", async () => {
+    mocks.authorize.mockResolvedValue(null);
+
+    const result = await listDeletedWalkthroughRecordingsAction({
+      walkthroughId: "wt-1",
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Could not load deleted recordings.",
+    });
+    expect(mocks.adminRpc).not.toHaveBeenCalled();
   });
 
   it("restores through the trusted database function", async () => {

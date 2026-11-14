@@ -425,8 +425,7 @@ grant execute on function public.complete_audio_recording_deletion_purge(uuid, u
   to service_role;
 
 -- What the walkthrough's "Recently deleted" list and the "Source audio
--- deleted" marker read. Readers of the walkthrough may call it; it reports
--- only recordings of that walkthrough.
+-- deleted" marker read. Only the server calls it, after its own read check.
 create or replace function public.list_walkthrough_deleted_recordings(
   p_walkthrough_id uuid
 )
@@ -460,8 +459,8 @@ as $$
 $$;
 
 revoke all on function public.list_walkthrough_deleted_recordings(uuid)
-  from public, anon;
+  from public, anon, authenticated;
 grant execute on function public.list_walkthrough_deleted_recordings(uuid)
-  to authenticated, service_role;
+  to service_role;
 
 commit;

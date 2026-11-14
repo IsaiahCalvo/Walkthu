@@ -189,10 +189,9 @@ describe("KAL-387 recording delete choices", () => {
     expect(gone.row_exists).toBe(false);
   });
 
-  it("lists deleted recordings to readers with mode and undo deadline", async () => {
+  it("lists deleted recordings to the server only, with mode and undo deadline", async () => {
     const db = await createDatabase();
     await schedule(db, "audio_only");
-    await becomeAuthenticated(db, OWNER);
     const listed = await one<{
       recording_id: string;
       deletion_mode: string;
@@ -207,12 +206,13 @@ describe("KAL-387 recording delete choices", () => {
       deletion_mode: "audio_only",
       restorable: true,
     });
-    await db.exec("reset session authorization");
-    await becomeAuthenticated(db, STRANGER);
-    const hidden = await db.query(
-      `select * from public.list_walkthrough_deleted_recordings('${WALKTHROUGH}')`,
-    );
-    expect(hidden.rows).toHaveLength(0);
+    // Signed-in users go through the server's read check instead.
+    await becomeAuthenticated(db, OWNER);
+    await expect(
+      db.query(
+        `select * from public.list_walkthrough_deleted_recordings('${WALKTHROUGH}')`,
+      ),
+    ).rejects.toThrow(/permission denied/);
   });
 });
 
