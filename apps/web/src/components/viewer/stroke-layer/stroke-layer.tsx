@@ -42,6 +42,7 @@ import {
 import { visibleResizeCorners } from "../selection/selection-handle-visibility";
 import {
   clientPointInSvg,
+  svgPointToClient,
   resizeCornerPoints,
   screenToLocalScale,
   strokeHitRegions,
@@ -1105,14 +1106,16 @@ function PageStrokeOverlay({
           new Set(draft.points.map((point) => `${point.xPct}:${point.yPct}`)).size >=
           (closesRing(draft.tool) ? 3 : 2)
         ) {
-          const svgRect = svgRef.current?.getBoundingClientRect();
           const last = draft.points[draft.points.length - 1]!;
+          const anchor = svgRef.current
+            ? svgPointToClient(svgRef.current, last.xPct * pageRect.w, last.yPct * pageRect.h)
+            : null;
           const promptWidth = 260;
           const promptHeight = 240;
           const viewportWidth = typeof window === "undefined" ? 1024 : window.innerWidth;
           const viewportHeight = typeof window === "undefined" ? 768 : window.innerHeight;
-          const anchorX = svgRect ? svgRect.left + last.xPct * svgRect.width : 0;
-          const anchorY = svgRect ? svgRect.top + last.yPct * svgRect.height : 0;
+          const anchorX = anchor?.x ?? 0;
+          const anchorY = anchor?.y ?? 0;
           setScalePrompt({
             draft,
             left: Math.max(8, Math.min(anchorX + 12, viewportWidth - promptWidth - 8)),
@@ -1149,6 +1152,8 @@ function PageStrokeOverlay({
       pageIndex,
       pageKey,
       calibrating,
+      pageRect.h,
+      pageRect.w,
       pageScale,
       penStyle.color,
       penStyle.endArrowhead,
@@ -1903,12 +1908,9 @@ function PageStrokeOverlay({
   const addVertexAt = useCallback(
     (annotationId: string, event: { clientX: number; clientY: number }) => {
       const svg = svgRef.current;
-      const rect = svg?.getBoundingClientRect();
-      if (!rect || rect.width <= 0 || rect.height <= 0) return false;
-      const at = {
-        x: ((event.clientX - rect.left) / rect.width) * pageRect.w,
-        y: ((event.clientY - rect.top) / rect.height) * pageRect.h,
-      };
+      // Screen-matrix mapping also holds on a turned page.
+      const at = svg ? clientPointInSvg(svg, event.clientX, event.clientY) : null;
+      if (!at) return false;
       let added: number | null = null;
       savePoly(annotationId, (poly) => {
         const hit = nearestPolySide(poly, at, 12 * visualScreenToLocalScale);
@@ -1920,7 +1922,7 @@ function PageStrokeOverlay({
       setFocusedVertex({ annotationId, index: added });
       return true;
     },
-    [pageRect.h, pageRect.w, savePoly, visualScreenToLocalScale],
+    [savePoly, visualScreenToLocalScale],
   );
 
   // Delete or Backspace removes the picked corner, not the whole shape.

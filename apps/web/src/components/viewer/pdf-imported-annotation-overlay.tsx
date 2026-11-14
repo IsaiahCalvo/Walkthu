@@ -1,6 +1,12 @@
 "use client";
 
 import {
+  clientPointToLocalFraction,
+  screenDeltaToLocal,
+  unturnedScreenSize,
+  viewRotationOf,
+} from "./page-view-rotation";
+import {
   useCallback,
   useEffect,
   useMemo,
@@ -405,31 +411,35 @@ export function PdfImportedAnnotationOverlay({
 
   if (!width || !height || visibleAnnotations.length === 0) return null;
 
+  // The layer turns with its page, so screen moves map back through the turn.
   function localDelta(e: ReactPointerEvent<Element>) {
-    const rect = layerRef.current?.getBoundingClientRect();
+    const layer = layerRef.current;
+    const rotation = viewRotationOf(layer);
+    const rect = layer ? unturnedScreenSize(layer.getBoundingClientRect(), rotation) : null;
     const scaleX = rect && width > 0 ? rect.width / width : 1;
     const scaleY = rect && height > 0 ? rect.height / height : 1;
     const drag = dragRef.current;
+    const move = screenDeltaToLocal(
+      e.clientX - (drag?.startX ?? e.clientX),
+      e.clientY - (drag?.startY ?? e.clientY),
+      rotation,
+    );
     return {
-      dx:
-        (e.clientX - (drag?.startX ?? e.clientX)) /
-        scaleX /
-        safeUserScale,
-      dy:
-        (e.clientY - (drag?.startY ?? e.clientY)) /
-        scaleY /
-        safeUserScale,
+      dx: move.dx / scaleX / safeUserScale,
+      dy: move.dy / scaleY / safeUserScale,
     };
   }
 
   function localPoint(e: ReactPointerEvent<Element>) {
-    const rect = layerRef.current?.getBoundingClientRect();
-    const scaleX = rect && width > 0 ? rect.width / width : 1;
-    const scaleY = rect && height > 0 ? rect.height / height : 1;
-    return {
-      x: (rect ? (e.clientX - rect.left) / scaleX : e.clientX) / safeUserScale,
-      y: (rect ? (e.clientY - rect.top) / scaleY : e.clientY) / safeUserScale,
-    };
+    const layer = layerRef.current;
+    if (!layer) return { x: e.clientX / safeUserScale, y: e.clientY / safeUserScale };
+    const { u, v } = clientPointToLocalFraction(
+      layer.getBoundingClientRect(),
+      e.clientX,
+      e.clientY,
+      viewRotationOf(layer),
+    );
+    return { x: (u * width) / safeUserScale, y: (v * height) / safeUserScale };
   }
 
   function startDrag(

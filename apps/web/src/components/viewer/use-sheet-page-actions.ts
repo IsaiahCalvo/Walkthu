@@ -8,6 +8,8 @@ import {
   movePageKeys,
   orderPages,
   pageOrderKey,
+  pageRotations,
+  turnPageRotation,
   type PageOrderReference,
 } from "@/lib/page-order";
 import type { FloorRecord } from "@/lib/walkthroughs";
@@ -38,11 +40,13 @@ export function usePageOrderLayout(
     const pages = deriveAllPageEntries(floors, pdfPageCounts);
     const visibleKeys = orderPages(pages, order).map(pageOrderKey);
     const hiddenKeys = hiddenPageKeys(pages, order);
+    const rotations = pageRotations(pages, order);
     return {
       ready,
       pages,
       visibleKeys,
       hiddenKeys,
+      rotations,
       changed: ready && !isNaturalPageOrder(pages, order),
     };
   }, [floors, order, pdfPageCounts]);
@@ -72,19 +76,26 @@ export function useSheetPageActions({
       page.assetId ? [{ ...page, assetId: page.assetId }] : [],
     );
     if (pages.length !== layout.pages.length) return undefined;
+    const turned = new Map<string, number>(Object.entries(layout.rotations));
     return {
       pending,
       error,
       onDismissError: clearError,
       onMovePage: (key, targetKey, position) => {
         const next = movePageKeys(layout.visibleKeys, [key], targetKey, position);
-        const order = buildPageOrder(pages, next, layout.hiddenKeys);
+        const order = buildPageOrder(pages, next, layout.hiddenKeys, turned);
         if (order) void save(order);
       },
       onDeletePages: (keys) => {
         const hidden = new Set([...layout.hiddenKeys, ...keys]);
         const next = layout.visibleKeys.filter((key) => !hidden.has(key));
-        const order = buildPageOrder(pages, next, hidden);
+        const order = buildPageOrder(pages, next, hidden, turned);
+        if (order) void save(order);
+      },
+      onRotatePage: (key, direction) => {
+        const rotations = new Map(turned);
+        rotations.set(key, turnPageRotation(turned.get(key), direction));
+        const order = buildPageOrder(pages, layout.visibleKeys, layout.hiddenKeys, rotations);
         if (order) void save(order);
       },
     };

@@ -1,3 +1,9 @@
+import {
+  clientPointToLocalFraction,
+  unturnedScreenSize,
+  viewRotationOf,
+} from "./page-view-rotation";
+
 /**
  * Draws one viewer page, with its drawings and nodes, into a small picture
  * for the Home card. It reuses what the viewer already painted: the page
@@ -115,12 +121,15 @@ export function collectPinMarks(page: HTMLElement): PinMark[] {
     ) {
       return;
     }
+    // Thumbnails are drawn upright; a turned page's own box is the frame.
+    const local = clientPointToLocalFraction(pageRect, cx, cy, viewRotationOf(page));
+    const ownSize = unturnedScreenSize(pageRect, viewRotationOf(page));
     const style = getComputedStyle(pin);
     const glyphEl = pin.querySelector<HTMLElement>("span[aria-hidden='true'].font-mono");
     marks.push({
-      xPct: (cx - pageRect.left) / pageRect.width,
-      yPct: (cy - pageRect.top) / pageRect.height,
-      radiusPct: rect.width / 2 / pageRect.width,
+      xPct: local.u,
+      yPct: local.v,
+      radiusPct: rect.width / 2 / ownSize.width,
       ring: style.borderTopColor || "#2563eb",
       fill: style.backgroundColor || "#ffffff",
       glyph: glyphEl?.textContent?.trim() ?? "",

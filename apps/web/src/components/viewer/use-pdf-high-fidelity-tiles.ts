@@ -1,3 +1,4 @@
+import { rectsInPageFrame, viewRotationOf } from "./page-view-rotation";
 import {
   WALKTHROUGH_VIEWER_INTERACTION_EVENT,
   addWalkthroughSignalListener,
@@ -219,8 +220,12 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
         return;
       }
 
-      const pageRect = pageEl.getBoundingClientRect();
-      const viewportRect = viewportEl.getBoundingClientRect();
+      // A turned page plans tiles in its own upright frame.
+      const { pageRect, other: viewportRect } = rectsInPageFrame(
+        pageEl.getBoundingClientRect(),
+        viewportEl.getBoundingClientRect(),
+        viewRotationOf(pageEl),
+      );
       const tilePlan = planHighFidelityTiles({
         pageRect,
         viewportRect,

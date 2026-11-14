@@ -1,3 +1,8 @@
+import {
+  clientPointToLocalFraction,
+  unturnedScreenSize,
+  viewRotationOf,
+} from "../page-view-rotation";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   canonicalGeometry,
@@ -167,12 +172,27 @@ export function clientPointInSvg(
   }
   const rect = svg.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
-  const width = svg.clientWidth || rect.width;
-  const height = svg.clientHeight || rect.height;
-  return {
-    x: ((clientX - rect.left) / rect.width) * width,
-    y: ((clientY - rect.top) / rect.height) * height,
-  };
+  const rotation = viewRotationOf(svg);
+  const size = unturnedScreenSize(rect, rotation);
+  const width = svg.clientWidth || size.width;
+  const height = svg.clientHeight || size.height;
+  const { u, v } = clientPointToLocalFraction(rect, clientX, clientY, rotation);
+  return { x: u * width, y: v * height };
+}
+
+/** Where a point in the SVG's own units sits on screen. */
+export function svgPointToClient(
+  svg: SVGSVGElement,
+  x: number,
+  y: number,
+): { x: number; y: number } | null {
+  const matrix = svg.getScreenCTM?.();
+  if (!matrix || typeof svg.createSVGPoint !== "function") return null;
+  const point = svg.createSVGPoint();
+  point.x = x;
+  point.y = y;
+  const client = point.matrixTransform(matrix);
+  return Number.isFinite(client.x) && Number.isFinite(client.y) ? { x: client.x, y: client.y } : null;
 }
 
 export function screenToLocalScale(svg: SVGSVGElement | null): number {

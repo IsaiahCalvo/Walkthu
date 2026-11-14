@@ -6,7 +6,9 @@ import {
   isNaturalPageOrder,
   movePageKeys,
   orderPages,
+  pageRotations,
   parsePageOrder,
+  turnPageRotation,
 } from "./page-order";
 
 const floorA = "00000000-0000-4000-8000-00000000000a";
@@ -100,5 +102,39 @@ describe("page order", () => {
     expect(floorExportPageLayout(floorA, assetA, 3, order)).toEqual([2, 0]);
     expect(floorExportPageLayout(floorA, assetA, 4, order)).toEqual([2, 0, 3]);
     expect(floorExportPageLayout(floorB, assetB, 1, order)).toEqual([0]);
+  });
+
+  it("keeps page turns through reading, saving and moving", () => {
+    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1, rotation: 90 }])).toEqual([
+      { floorId: floorA, assetId: assetA, pageIndex: 1, rotation: 90 },
+    ]);
+    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1, rotation: 45 }])).toBeNull();
+    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1, rotation: 0 }])).toBeNull();
+
+    const visible = pages.map(key);
+    const saved = buildPageOrder(pages, visible.slice(0, 3), new Set([key(pages[3])]), new Map([
+      [key(pages[1]), 270],
+      [key(pages[3]), 180],
+      [key(pages[2]), 0],
+    ]))!;
+    expect(saved[1]).toEqual({ floorId: floorA, assetId: assetA, pageIndex: 1, rotation: 270 });
+    expect(saved[2]).toEqual({ floorId: floorA, assetId: assetA, pageIndex: 2 });
+    expect(saved[3]).toEqual({ floorId: floorB, assetId: assetB, pageIndex: 0, hidden: true, rotation: 180 });
+    expect(pageRotations(pages, saved)).toEqual({ [key(pages[1])]: 270, [key(pages[3])]: 180 });
+  });
+
+  it("treats a turned page as a changed layout, and forgets turns of a replaced file", () => {
+    const turned = [{ floorId: floorA, assetId: assetA, pageIndex: 0, rotation: 90 as const }];
+    expect(isNaturalPageOrder(pages, turned)).toBe(false);
+    const replaced = [{ floorId: floorA, assetId: assetB, pageIndex: 0, rotation: 90 as const }];
+    expect(pageRotations(pages, replaced)).toEqual({});
+    expect(isNaturalPageOrder(pages, replaced)).toBe(true);
+  });
+
+  it("turns a page a quarter at a time both ways", () => {
+    expect(turnPageRotation(undefined, 1)).toBe(90);
+    expect(turnPageRotation(270, 1)).toBe(0);
+    expect(turnPageRotation(0, -1)).toBe(270);
+    expect(turnPageRotation(180, -1)).toBe(90);
   });
 });

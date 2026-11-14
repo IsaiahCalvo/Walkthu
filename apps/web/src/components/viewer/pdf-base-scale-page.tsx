@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, memo, useRef, useState } from "react";
 import { Page } from "react-pdf";
-import { pageOrderStyle, usePageOrderDisplay } from "./page-order-display";
+import { pageOrderStyle, pageViewRotation, usePageOrderDisplay } from "./page-order-display";
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
 import {
@@ -377,7 +377,34 @@ function BaseScalePage({
     safeRasterScale,
   ]);
 
+  // A turned page keeps its own box (and so its pins and marks) and is drawn
+  // turned inside a frame that takes the turned size in the page column.
+  const viewRotation = pageViewRotation(pageOrder, pageKey);
+  const quarterTurn = viewRotation === 90 || viewRotation === 270;
+  const frameWidth = quarterTurn ? outerHeight : outerWidth;
+  const frameHeight = quarterTurn ? outerWidth : outerHeight;
+  const layoutStyle = {
+    // Moved pages share one centred column, so they need no offset.
+    transform: pageOrder.positions ? undefined : pageColumnAlignment.transform,
+    ...pageOrderStyle(pageOrder, pageKey),
+    transformOrigin: "top left",
+  };
+
   return (
+    <div
+      data-page-frame={pageKey}
+      style={
+        viewRotation
+          ? {
+              position: "relative",
+              flexShrink: 0,
+              width: frameWidth,
+              height: frameHeight,
+              ...layoutStyle,
+            }
+          : { display: "contents" }
+      }
+    >
     <div
       ref={pageShellRef}
       id={`pdf-page-${pageIndex}`}
@@ -387,6 +414,7 @@ function BaseScalePage({
       data-settled-raster-scale={roundMetric(settledRasterScale)}
       data-page-key={pageKey}
       data-page-rotation={pageRotation}
+      data-view-rotation={viewRotation || undefined}
       // Paper size in PDF points (1/72 in) as displayed; measurements read it
       // so scales like 1/4" = 1' work at any zoom and on any screen.
       data-page-width-pt={originalSize?.width}
@@ -397,12 +425,16 @@ function BaseScalePage({
       style={{
         width: outerWidth,
         height: outerHeight,
-        position: "relative",
+        position: viewRotation ? "absolute" : "relative",
         overflow: "hidden",
-        // Moved pages share one centred column, so they need no offset.
-        transform: pageOrder.positions ? undefined : pageColumnAlignment.transform,
-        ...pageOrderStyle(pageOrder, pageKey),
-        transformOrigin: "top left",
+        ...(viewRotation
+          ? {
+              left: (frameWidth - outerWidth) / 2,
+              top: (frameHeight - outerHeight) / 2,
+              transform: `rotate(${viewRotation}deg)`,
+              transformOrigin: "center",
+            }
+          : layoutStyle),
       }}
     >
       <div
@@ -505,6 +537,7 @@ function BaseScalePage({
         highFidelityTiles={highFidelityTiles}
         fullPageRasterScale={settledRasterScale}
       />
+    </div>
     </div>
   );
 }

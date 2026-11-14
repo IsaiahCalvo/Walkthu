@@ -13,7 +13,9 @@ export type RailIconName =
   | "trash"
   | "grip"
   | "markups"
-  | "download";
+  | "download"
+  | "rotateRight"
+  | "rotateLeft";
 
 export function RailIcon({
   name,
@@ -144,6 +146,14 @@ export function RailIcon({
       return (
         <svg {...common}>
           <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "rotateRight":
+    case "rotateLeft":
+      return (
+        <svg {...common} style={name === "rotateLeft" ? { transform: "scaleX(-1)" } : undefined}>
+          <path d="M19 8.5A8 8 0 1 0 20 13" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M19.5 3.5v5h-5" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "grip":
