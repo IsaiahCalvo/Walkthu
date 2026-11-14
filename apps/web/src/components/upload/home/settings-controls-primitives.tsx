@@ -50,9 +50,8 @@ export function FieldRow({
 }) {
   return (
     <div
-      className="grid items-start gap-6 py-5"
+      className="grid grid-cols-[200px_1fr] items-start gap-6 py-5 max-sm:grid-cols-1 max-sm:gap-3"
       style={{
-        gridTemplateColumns: "200px 1fr",
         borderBottom: "1px solid var(--rule)",
       }}
     >

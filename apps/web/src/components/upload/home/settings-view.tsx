@@ -42,20 +42,21 @@ export function SettingsView({
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
   return (
-    <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[240px_1fr]">
+    <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[240px_1fr] max-sm:grid-cols-1">
       <aside
         aria-label="Settings navigation"
-        className="border-r"
+        className="border-r max-sm:border-b max-sm:border-r-0"
         style={{ borderColor: "var(--rule)" }}
       >
-        <div className="sticky top-0 py-14 pr-6">
+        <div className="sticky top-0 py-14 pr-6 max-sm:static max-sm:py-2 max-sm:pr-0">
           <p
-            className="mb-4 px-4 font-mono text-[10.5px] uppercase tracking-[0.18em]"
+            className="mb-4 px-4 font-mono text-[10.5px] uppercase tracking-[0.18em] max-sm:hidden"
             style={{ color: "var(--ink-quiet)" }}
           >
             Settings
           </p>
-          <div className="grid">
+          {/* On a phone the sections scroll sideways in one row. */}
+          <div className="grid max-sm:flex max-sm:overflow-x-auto max-sm:px-2 max-sm:[scrollbar-width:none]">
             {sections.map((s) => {
               const active = section === s.id;
               return (
@@ -63,7 +64,7 @@ export function SettingsView({
                   key={s.id}
                   type="button"
                   onClick={() => setSection(s.id)}
-                  className="text-left text-[13.5px] transition-colors"
+                  className="text-left text-[13.5px] transition-colors max-sm:shrink-0 max-sm:whitespace-nowrap"
                   style={{
                     padding: "9px 16px",
                     borderLeft: active
@@ -81,7 +82,7 @@ export function SettingsView({
         </div>
       </aside>
 
-      <main className="max-w-[760px] px-14 py-14">
+      <main className="max-w-[760px] px-14 py-14 max-sm:min-w-0 max-sm:px-4 max-sm:py-6">
         <p
           className="font-mono text-[11px] uppercase tracking-[0.18em]"
           style={{ color: "var(--ink-quiet)" }}
@@ -89,7 +90,7 @@ export function SettingsView({
           Settings · {currentLabel}
         </p>
         <h1
-          className="mb-3 mt-3 text-[44px] font-medium leading-[1.05] tracking-[-0.02em]"
+          className="mb-3 mt-3 text-[44px] font-medium leading-[1.05] tracking-[-0.02em] max-sm:text-[32px]"
           style={{ color: "var(--ink)" }}
         >
           {currentLabel}
