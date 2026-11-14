@@ -156,6 +156,15 @@ function sanitizeTextFormat(raw: unknown): { textFormat?: TextFormat } {
       value.textAlign === "center" || value.textAlign === "right" || value.textAlign === "justify"
         ? value.textAlign
         : undefined,
+    fontFamily: typeof value.fontFamily === "string" ? value.fontFamily : undefined,
+    fillColor: typeof value.fillColor === "string" ? value.fillColor : undefined,
+    borderColor:
+      value.borderOpacity === 0
+        ? "none"
+        : typeof value.borderColor === "string"
+          ? value.borderColor
+          : undefined,
+    borderWidth: typeof value.borderWidth === "number" ? value.borderWidth : undefined,
   });
   return format ? { textFormat: format } : {};
 }

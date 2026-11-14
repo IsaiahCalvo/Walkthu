@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeTextFormat, patchTextFormat, textFormatStyle } from "./text-format";
+import { normalizeTextFormat, patchTextFormat, textBoxFrame, textFormatStyle } from "./text-format";
 
 describe("text format", () => {
   it("accepts the keys the database accepts and refuses others", () => {
@@ -37,5 +37,46 @@ describe("text format", () => {
       textAlign: "center",
     });
     expect(textFormatStyle(undefined)).toEqual({});
+  });
+
+  it("sets the font, fill and border, and drops their defaults", () => {
+    expect(patchTextFormat(undefined, { fontFamily: "Times" })).toEqual({ fontFamily: "Times" });
+    expect(patchTextFormat({ fontFamily: "Times" }, { fontFamily: "Helvetica" })).toBeUndefined();
+    expect(patchTextFormat(undefined, { fontFamily: "Comic Sans" })).toBeUndefined();
+    expect(patchTextFormat(undefined, { fillColor: "transparent" })).toEqual({ fillColor: "transparent" });
+    expect(patchTextFormat({ fillColor: "#ff0000", fillOpacity: 0.5 }, { fillColor: null })).toBeUndefined();
+    expect(patchTextFormat(undefined, { borderColor: "none" })).toEqual({ borderOpacity: 0 });
+    expect(patchTextFormat({ borderOpacity: 0 }, { borderColor: "#00ff00" })).toEqual({ borderColor: "#00ff00" });
+    expect(patchTextFormat({ borderColor: "#00ff00", borderWidth: 4 }, { borderColor: null })).toEqual({ borderWidth: 4 });
+    expect(patchTextFormat({ borderWidth: 4 }, { borderWidth: 1 })).toBeUndefined();
+    // Every result is one the database takes.
+    const full = patchTextFormat(undefined, {
+      fontFamily: "Courier",
+      fillColor: "#ffff00",
+      borderColor: "none",
+      borderWidth: 2,
+    });
+    expect(normalizeTextFormat(full)).toEqual(full);
+    expect(textFormatStyle({ fontFamily: "Courier" }).fontFamily).toContain("Courier New");
+  });
+
+  it("works out the box behind the words", () => {
+    expect(textBoxFrame("text", "#ff0000", undefined)).toEqual({ fill: null, border: null });
+    expect(textBoxFrame("callout", "#ff0000", undefined)).toEqual({
+      fill: { color: "#ffffff", opacity: 0.92 },
+      border: { color: "#ff0000", opacity: 1, widthPx: 1 },
+    });
+    expect(
+      textBoxFrame("callout", "#ff0000", { fillColor: "transparent", borderOpacity: 0 }),
+    ).toEqual({ fill: null, border: null });
+    expect(
+      textBoxFrame("text", "#ff0000", { fillColor: "#ffff00", borderColor: "#0000ff", borderWidth: 2 }),
+    ).toEqual({
+      fill: { color: "#ffff00", opacity: 1 },
+      border: { color: "#0000ff", opacity: 1, widthPx: 2 },
+    });
+    // A width alone gives a plain box no border; a callout's border thickens.
+    expect(textBoxFrame("text", "#ff0000", { borderWidth: 4 }).border).toBeNull();
+    expect(textBoxFrame("callout", "#ff0000", { borderWidth: 4 }).border?.widthPx).toBe(4);
   });
 });

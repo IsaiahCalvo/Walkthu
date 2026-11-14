@@ -151,7 +151,7 @@ import {
   strokeWithPoly,
   type EditablePoly,
 } from "./poly-edit";
-import { patchTextFormat, textFormatStyle, type TextFormat } from "@/lib/text-format";
+import { markFontVars, patchTextFormat, textBoxFrame, textFormatStyle, type TextFormat } from "@/lib/text-format";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import {
   MEASURE_SET_SCALE_EVENT,
@@ -2470,6 +2470,10 @@ function PageStrokeOverlay({
                       }))
                     : null;
                 const editing = textEdit?.annotationId === a.id;
+                const frame =
+                  stroke.text.kind === "stamp"
+                    ? null
+                    : textBoxFrame(stroke.text.kind, stroke.color, stroke.text.format);
                 return (
                   <g
                     key={a.id}
@@ -2486,16 +2490,19 @@ function PageStrokeOverlay({
                         widthPx={stroke.widthPx}
                       />
                     ) : null}
-                    {stroke.text.kind === "callout" ? (
+                    {frame && (frame.fill || frame.border) ? (
                       <rect
+                        data-text-frame=""
                         x={left}
                         y={top}
                         width={width}
                         height={height}
                         rx={3}
-                        fill="rgba(255,255,255,0.92)"
-                        stroke={stroke.color}
-                        strokeWidth={1}
+                        fill={frame.fill?.color ?? "none"}
+                        fillOpacity={frame.fill?.opacity}
+                        stroke={frame.border?.color ?? "none"}
+                        strokeOpacity={frame.border?.opacity}
+                        strokeWidth={frame.border?.widthPx ?? 0}
                         vectorEffect="non-scaling-stroke"
                       />
                     ) : stamp ? (
@@ -2519,7 +2526,9 @@ function PageStrokeOverlay({
                       visibility={editing ? "hidden" : undefined}
                     >
                       <div
+                        data-mark-font=""
                         style={{
+                          ...markFontVars(stroke.text.format, stamp?.letterSpacing),
                           boxSizing: "border-box",
                           width: "100%",
                           height: "100%",
@@ -2877,7 +2886,9 @@ function PageStrokeOverlay({
                   event.currentTarget.blur();
                 }
               }}
+              data-mark-font=""
               style={{
+                ...markFontVars(editedAnnotation.stroke.text.format),
                 boxSizing: "border-box",
                 width: "100%",
                 height: "100%",
@@ -2926,7 +2937,9 @@ function PageStrokeOverlay({
                   event.currentTarget.blur();
                 }
               }}
+              data-mark-font=""
               style={{
+                ...markFontVars(textStyle.textFormat),
                 boxSizing: "border-box",
                 width: "100%",
                 height: "100%",

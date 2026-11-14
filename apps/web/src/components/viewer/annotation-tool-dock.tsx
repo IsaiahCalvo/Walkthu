@@ -1,7 +1,15 @@
 "use client";
 
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
-import { patchTextFormat, type TextFormat, type TextFormatPatch } from "@/lib/text-format";
+import {
+  TEXT_BORDER_WIDTHS,
+  TEXT_FONTS,
+  patchTextFormat,
+  textBoxFrame,
+  textFont,
+  type TextFormat,
+  type TextFormatPatch,
+} from "@/lib/text-format";
 import {
   useEffect,
   useLayoutEffect,
@@ -548,13 +556,19 @@ const FORMAT_ALIGNS = [
   { value: "right", label: "Align right", lines: [[2, 12], [5, 9], [2, 12], [7, 7]] },
 ] as const;
 
-/** Bold, italic, underline, strike and alignment for words in a box. */
+/** Bold, italic, underline, strike, alignment, font and the box behind the words. */
 export function TextFormatControl({
   format,
   onChange,
+  boxKind,
+  markColor,
+  placement,
 }: {
   format: TextFormat | undefined;
   onChange: (patch: TextFormatPatch) => void;
+  boxKind: "text" | "callout";
+  markColor: string;
+  placement: NonNullable<AnnotationToolDockProps["placement"]>;
 }) {
   const align = format?.textAlign ?? "left";
   const buttonClass =
@@ -600,6 +614,146 @@ export function TextFormatControl({
           </svg>
         </button>
       ))}
+      <span className="mx-1 h-5 w-px bg-white/15" aria-hidden />
+      <select
+        aria-label="Font"
+        value={textFont(format).value}
+        onChange={(event) => onChange({ fontFamily: event.target.value })}
+        className="h-8 rounded-sm bg-[#2a3140] px-1.5 text-xs text-white hover:bg-[#343c4c]"
+      >
+        {TEXT_FONTS.map((font) => (
+          <option key={font.value} value={font.value} style={{ fontFamily: font.css }}>
+            {font.label}
+          </option>
+        ))}
+      </select>
+      <TextBoxControl
+        format={format}
+        onChange={onChange}
+        boxKind={boxKind}
+        markColor={markColor}
+        placement={placement}
+      />
+    </div>
+  );
+}
+
+const NO_COLOR_SWATCH =
+  "linear-gradient(to top left, transparent calc(50% - 1px), #ff3737 50%, transparent calc(50% + 1px)), #fff";
+
+/** The fill and border of the box behind a text box's or callout's words. */
+function TextBoxControl({
+  format,
+  onChange,
+  boxKind,
+  markColor,
+  placement,
+}: {
+  format: TextFormat | undefined;
+  onChange: (patch: TextFormatPatch) => void;
+  boxKind: "text" | "callout";
+  markColor: string;
+  placement: NonNullable<AnnotationToolDockProps["placement"]>;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+  useDismiss(open, ref, () => setOpen(false));
+  const frame = textBoxFrame(boxKind, markColor, format);
+  const swatchClass = "h-6 w-6 rounded-[2px] border border-white/15 ring-[var(--accent)] aria-selected:ring-2";
+  const fillChoice = format?.fillColor?.toLowerCase();
+  const borderChoice = format?.borderOpacity === 0 ? "none" : format?.borderColor?.toLowerCase();
+  return (
+    <div ref={ref} className="relative flex">
+      <button
+        type="button"
+        aria-label="Box fill and border"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex h-8 items-center gap-1.5 rounded-sm bg-[#2a3140] px-2 text-xs text-white hover:bg-[#343c4c]"
+      >
+        <span className="text-[#8d96a6]">Box</span>
+        <span
+          className="h-4 w-4 rounded-[2px]"
+          style={{
+            background: frame.fill ? frame.fill.color : NO_COLOR_SWATCH,
+            border: frame.border ? `2px solid ${frame.border.color}` : "1px dashed rgba(255,255,255,.45)",
+          }}
+        />
+      </button>
+      {open ? (
+        <Popover placement={placement} className="w-[230px] p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-[12px] font-semibold text-white">Fill</span>
+            <button
+              type="button"
+              aria-label="Default fill"
+              aria-pressed={fillChoice === undefined}
+              onClick={() => onChange({ fillColor: null })}
+              className="rounded-sm px-1.5 py-0.5 text-[11px] text-[#d6dbe3] hover:bg-[#252b35] aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+            >
+              Default
+            </button>
+          </div>
+          <div role="listbox" aria-label="Box fill colors" className="grid grid-cols-8 gap-1.5">
+            {COLORS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="option"
+                aria-label={option === "transparent" ? "No fill" : `Box fill ${option.toUpperCase()}`}
+                aria-selected={fillChoice === option}
+                onClick={() => onChange({ fillColor: option })}
+                className={swatchClass}
+                style={{ background: option === "transparent" ? NO_COLOR_SWATCH : option }}
+              />
+            ))}
+          </div>
+          <div className="mb-2 mt-3 flex items-center justify-between">
+            <span className="text-[12px] font-semibold text-white">Border</span>
+            <button
+              type="button"
+              aria-label="Default border"
+              aria-pressed={borderChoice === undefined}
+              onClick={() => onChange({ borderColor: null })}
+              className="rounded-sm px-1.5 py-0.5 text-[11px] text-[#d6dbe3] hover:bg-[#252b35] aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+            >
+              Default
+            </button>
+          </div>
+          <div role="listbox" aria-label="Box border colors" className="grid grid-cols-8 gap-1.5">
+            {COLORS.map((option) => {
+              const value = option === "transparent" ? "none" : option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  role="option"
+                  aria-label={value === "none" ? "No border" : `Box border ${option.toUpperCase()}`}
+                  aria-selected={borderChoice === value}
+                  onClick={() => onChange({ borderColor: value })}
+                  className={swatchClass}
+                  style={{ background: value === "none" ? NO_COLOR_SWATCH : option }}
+                />
+              );
+            })}
+          </div>
+          <div className="mt-3 flex items-center gap-1" role="group" aria-label="Border width">
+            {TEXT_BORDER_WIDTHS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={`Border width ${value}`}
+                aria-pressed={(format?.borderWidth ?? 1) === value}
+                disabled={!frame.border}
+                onClick={() => onChange({ borderWidth: value })}
+                className="flex h-7 flex-1 items-center justify-center rounded-sm hover:bg-[#252b35] disabled:opacity-40 aria-pressed:bg-[#343c4c]"
+              >
+                <span className="w-6 rounded-full bg-[#d6dbe3]" style={{ height: value }} />
+              </button>
+            ))}
+          </div>
+        </Popover>
+      ) : null}
     </div>
   );
 }
@@ -1000,6 +1154,9 @@ export function AnnotationToolDock({
         <TextFormatControl
           format={style.textFormat}
           onChange={(patch) => change({ textFormat: patchTextFormat(style.textFormat, patch) })}
+          boxKind={activeTool === "callout" ? "callout" : "text"}
+          markColor={style.color}
+          placement={placement}
         />
       ) : null}
       {activeTool === "shape-line" || activeTool === "shape-polyline" ? (
