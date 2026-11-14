@@ -33,6 +33,7 @@ import {
   type WalkthroughHomeStatDeltaEventType,
 } from "@/lib/walkthrough-events";
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
+import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
@@ -266,6 +267,11 @@ export function HomeTabContent({
   function openWalkthroughTab(id: string, name: string) {
     // Authenticated Home is owned by TabShell. A location fallback remounts
     // the app before the shell listener can paint its immediate loading state.
+    rememberWalkthroughPreviewUrl(
+      id,
+      visibleWalkthroughs.find((walkthrough) => walkthrough.id === id)
+        ?.thumbnail?.signedUrl,
+    );
     dispatchQueuedWalkthroughOpen({ walkthroughId: id, name });
   }
 

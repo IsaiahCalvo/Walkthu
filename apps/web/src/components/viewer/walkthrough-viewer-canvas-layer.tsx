@@ -1,10 +1,11 @@
 "use client";
 
-import type {
-  Dispatch,
-  MutableRefObject,
-  RefObject,
-  ReactElement,
+import {
+  useLayoutEffect,
+  type Dispatch,
+  type MutableRefObject,
+  type RefObject,
+  type ReactElement,
 } from "react";
 import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
@@ -80,6 +81,17 @@ export function WalkthroughViewerCanvasLayer({
   onDeleteRecording,
   onRestoreRecording,
 }: WalkthroughViewerCanvasLayerProps) {
+  const layerTransform = `translate(${transform.tx}px, ${transform.ty}px) scale(${transform.scale})`;
+  // A reload restores the saved view from sessionStorage, which the server
+  // render cannot see. React keeps the server's style on hydration, so the
+  // layer stayed at 100% while the zoom box read the saved zoom. Write it
+  // once the value is known, and again whenever it changes.
+  useLayoutEffect(() => {
+    const layer = zoomLayerRef.current;
+    if (layer && layer.style.transform !== layerTransform) {
+      layer.style.transform = layerTransform;
+    }
+  }, [layerTransform, zoomLayerRef]);
   return (
       <ImportedPdfAnnotationEditProvider
         walkthroughId={initialData.id}
@@ -92,7 +104,7 @@ export function WalkthroughViewerCanvasLayer({
             position: "absolute",
             top: 0,
             left: 0,
-            transform: `translate(${transform.tx}px, ${transform.ty}px) scale(${transform.scale})`,
+            transform: layerTransform,
             transformOrigin: "0 0",
             willChange: "transform",
           }}

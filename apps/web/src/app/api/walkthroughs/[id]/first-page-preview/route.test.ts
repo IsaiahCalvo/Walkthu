@@ -42,7 +42,7 @@ describe("walkthrough first-page preview route", () => {
     );
     expect(download).toHaveBeenCalledWith("floors/first-page.jpg");
     expect(response.status).toBe(200);
-    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("cache-control")).toBe("private, max-age=30");
     expect(response.headers.get("vary")).toBeNull();
   });
 

@@ -1,4 +1,5 @@
 import { createClient } from "@/utils/supabase/server";
+import { PRIVATE_SHORT_PREVIEW_CACHE } from "@/lib/http-cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -59,7 +60,7 @@ export async function GET(
 
   return new Response(bytes, {
     headers: {
-      "Cache-Control": "private, no-store",
+      "Cache-Control": PRIVATE_SHORT_PREVIEW_CACHE,
       "Content-Length": String(bytes.byteLength),
       "Content-Type": "image/jpeg",
       "X-Content-Type-Options": "nosniff",
