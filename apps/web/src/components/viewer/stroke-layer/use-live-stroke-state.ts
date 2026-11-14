@@ -5,7 +5,7 @@ import type { StrokePoint } from "./stroke-path";
 import type { LiveStroke } from "./stroke-layer-model";
 
 export function useLiveStrokeState(
-  onStrokeFinalized: (stroke: LiveStroke) => void | Promise<void>,
+  onStrokeFinalized: (stroke: LiveStroke) => unknown,
 ) {
   // The active in-progress stroke. Single one at a time; pointerup commits.
   const [liveStroke, setLiveStroke] = useState<LiveStroke | null>(null);

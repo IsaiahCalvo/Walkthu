@@ -30,14 +30,15 @@ import type { SheetPageActions } from "../floor-rail-sheets-panel";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import {
   MARK_PASTE_OFFSET_PCT,
-  copyMark,
+  copyMarks,
   markCanCopy,
   markClipboardCommand,
-  pastedMarkStroke,
-  readCopiedMark,
-  shiftMark,
+  pastedMarks,
+  readCopiedMarks,
+  shiftMarks,
   shortcutModifier,
-  subscribeCopiedMark,
+  subscribeCopiedMarks,
+  type CopiedMark,
   type MarkClipboardCommand,
 } from "./mark-clipboard";
 import { createPortal } from "react-dom";
@@ -383,9 +384,11 @@ export function StrokeLayer({
     registerViewerHistory,
   ]);
   const recordCreateHistory = useCallback(
-    (annotation: AnnotationRecord) => {
+    (annotation: AnnotationRecord, meta?: { historyGroupId?: string | null }) => {
       const command = historyCommandForCreate(annotation);
-      if (command) commitViewerHistory("annotation", command);
+      if (command) {
+        commitViewerHistory("annotation", command, { groupId: meta?.historyGroupId ?? null });
+      }
     },
     [commitViewerHistory],
   );
@@ -584,54 +587,62 @@ export function StrokeLayer({
   // Survey's mark commands, from the right-click menu and ⌘/Ctrl keys.
   const canvasPageActions = useCanvasPageActions(walkthroughId);
   const hasCopiedMark = useSyncExternalStore(
-    subscribeCopiedMark,
-    () => readCopiedMark() !== null,
+    subscribeCopiedMarks,
+    () => readCopiedMarks() !== null,
     () => false,
   );
   const runMarkCommand = useCallback(
     (
       command: MarkCommand,
-      annotation: AnnotationRecord | null,
+      targets: readonly AnnotationRecord[],
       target?: { pageKey: string; at?: StrokePoint | null },
     ) => {
       const pageOf = (pageKey: string | undefined) =>
         pageKey ? pages.find((page) => page.pageKey === pageKey) ?? null : null;
-      const create = (
-        pageKey: string | undefined,
-        kind: AnnotationRecord["kind"],
-        stroke: CanonicalAnnotationStroke | null,
-      ) => {
-        const page = pageOf(pageKey);
-        if (!page || !stroke) return;
-        void handleStrokeFinalized({
-          pageKey: page.pageKey,
-          floorId: page.floorId,
-          pageIndex: page.pageIndex,
-          kind,
-          points: stroke.points,
-          pointerId: -1,
-          shapeStroke: stroke as AnnotationStroke,
-        });
+      // New marks save one at a time (the save gate allows one), sharing a
+      // history group so one undo removes the whole paste.
+      const createAll = async (made: Array<CopiedMark & { pageKey: string }>) => {
+        const historyGroupId = made.length > 1 ? crypto.randomUUID() : null;
+        for (const mark of made) {
+          const page = pageOf(mark.pageKey);
+          if (!page) continue;
+          const saved = await handleStrokeFinalized(
+            {
+              pageKey: page.pageKey,
+              floorId: page.floorId,
+              pageIndex: page.pageIndex,
+              kind: mark.kind,
+              points: mark.stroke.points,
+              pointerId: -1,
+              shapeStroke: mark.stroke as AnnotationStroke,
+            },
+            { historyGroupId },
+          );
+          if (!saved) return;
+        }
       };
       if (command === "paste") {
-        const mark = readCopiedMark();
+        const clip = readCopiedMarks();
         const pageKey =
-          target?.pageKey ?? (annotation ? annotationPageKey(annotation) : mark?.pageKey);
-        if (!mark || !pageOf(pageKey)) return;
-        create(pageKey, mark.kind, pastedMarkStroke(pageKey!, target?.at));
+          target?.pageKey ??
+          (targets[0] ? annotationPageKey(targets[0]) : clip?.pageKey);
+        if (!clip || !pageKey || !pageOf(pageKey)) return;
+        const marks = pastedMarks(pageKey, target?.at) ?? [];
+        void createAll(marks.map((mark) => ({ ...mark, pageKey })));
         return;
       }
-      if (!annotation || annotation.id.startsWith("optimistic-")) return;
-      const stroke = annotation.stroke as CanonicalAnnotationStroke;
-      const pageKey = annotationPageKey(annotation);
+      const saved = targets.filter((annotation) => !annotation.id.startsWith("optimistic-"));
+      if (saved.length === 0) return;
       if (command === "delete") {
         clearSelection();
-        void handleDeleteAnnotations([annotation], null);
+        void handleDeleteAnnotations([...saved], null);
         return;
       }
       if (command === "front" || command === "back") {
+        if (saved.length !== 1) return;
+        const annotation = saved[0]!;
         const stackOrder = restackedOrder(
-          effectiveByPage[pageKey] ?? [],
+          effectiveByPage[annotationPageKey(annotation)] ?? [],
           annotation.id,
           command,
         );
@@ -640,19 +651,31 @@ export function StrokeLayer({
         }
         return;
       }
-      if (!markCanCopy(stroke)) return;
+      const copyable = saved.filter((annotation) => markCanCopy(annotation.stroke));
+      if (copyable.length === 0) return;
+      const marks = copyable.map((annotation) => ({
+        kind: annotation.kind,
+        stroke: annotation.stroke as CanonicalAnnotationStroke,
+        pageKey: annotationPageKey(annotation),
+      }));
       if (command === "duplicate") {
-        create(
-          pageKey,
-          annotation.kind,
-          shiftMark(stroke, MARK_PASTE_OFFSET_PCT, MARK_PASTE_OFFSET_PCT),
+        // Each page's marks step off together and keep their layout.
+        const byPage = new Map<string, typeof marks>();
+        for (const mark of marks) byPage.set(mark.pageKey, [...(byPage.get(mark.pageKey) ?? []), mark]);
+        void createAll(
+          [...byPage.values()].flatMap((group) =>
+            shiftMarks(group, MARK_PASTE_OFFSET_PCT, MARK_PASTE_OFFSET_PCT),
+          ),
         );
         return;
       }
-      copyMark({ kind: annotation.kind, stroke, pageKey });
+      copyMarks(
+        marks.map(({ kind, stroke }) => ({ kind, stroke })),
+        marks[0]!.pageKey,
+      );
       if (command === "cut") {
         clearSelection();
-        void handleDeleteAnnotations([annotation], null);
+        void handleDeleteAnnotations(copyable, null);
       }
     },
     [
@@ -673,18 +696,12 @@ export function StrokeLayer({
       // Copying words the user picked stays the browser's job.
       const picked = window.getSelection?.();
       if ((command === "copy" || command === "cut") && picked && !picked.isCollapsed) return;
-      const selectedId =
-        selectedAnnotationIds.size === 1
-          ? (selectedAnnotationIds.values().next().value as string | undefined)
-          : undefined;
-      const selected = selectedId
-        ? Object.values(effectiveByPage)
-            .flat()
-            .find((candidate) => candidate.id === selectedId) ?? null
-        : null;
+      const selected = Object.values(effectiveByPage)
+        .flat()
+        .filter((candidate) => selectedAnnotationIds.has(candidate.id));
       if (command === "paste") {
-        if (!readCopiedMark()) return;
-      } else if (!selected || !markCanCopy(selected.stroke)) {
+        if (!readCopiedMarks()) return;
+      } else if (!selected.some((annotation) => markCanCopy(annotation.stroke))) {
         return;
       }
       event.preventDefault();
@@ -822,7 +839,7 @@ type PageStrokeOverlayProps = {
   pageActions?: SheetPageActions;
   onMarkCommand: (
     command: MarkCommand,
-    annotation: AnnotationRecord | null,
+    targets: readonly AnnotationRecord[],
     target?: { pageKey: string; at?: StrokePoint | null },
   ) => void;
 };
@@ -2151,7 +2168,8 @@ function PageStrokeOverlay({
   }, []);
   const openCanvasMenu = useCallback(
     (point: { x: number; y: number; touch: boolean }, annotationId: string | null) => {
-      if (annotationId) onSelectAnnotation(annotationId);
+      // A press on one of the picked marks keeps the others picked.
+      if (annotationId && !selectedAnnotationIds.has(annotationId)) onSelectAnnotation(annotationId);
       setVertexMenu(null);
       setCanvasMenu({
         ...point,
@@ -2159,7 +2177,7 @@ function PageStrokeOverlay({
         at: clientToPagePoint(point.x, point.y),
       });
     },
-    [clientToPagePoint, onSelectAnnotation],
+    [clientToPagePoint, onSelectAnnotation, selectedAnnotationIds],
   );
   // iPad Safari sends no contextmenu for a held finger: a still hold opens
   // the same menu (Survey's long press on a mark or the page).
@@ -2245,6 +2263,14 @@ function PageStrokeOverlay({
   const menuAnnotation = canvasMenu?.annotationId
     ? annotations.find((annotation) => annotation.id === canvasMenu.annotationId) ?? null
     : null;
+  // A press on one of several picked marks acts on all of them.
+  const menuTargets = useMemo(() => {
+    if (!menuAnnotation) return [];
+    if (!selectedAnnotationIds.has(menuAnnotation.id) || selectedAnnotationIds.size < 2) {
+      return [menuAnnotation];
+    }
+    return annotations.filter((annotation) => selectedAnnotationIds.has(annotation.id));
+  }, [annotations, menuAnnotation, selectedAnnotationIds]);
   const canvasMenuItems = useMemo((): CanvasMenuItem[] => {
     if (!canvasMenu) return [];
     const mod = shortcutModifier();
@@ -2253,25 +2279,26 @@ function PageStrokeOverlay({
       icon: "paste",
       shortcut: `${mod}V`,
       disabled: !hasCopiedMark,
-      onSelect: () => onMarkCommand("paste", null, { pageKey, at: canvasMenu.at }),
+      onSelect: () => onMarkCommand("paste", [], { pageKey, at: canvasMenu.at }),
     };
     if (canvasMenu.annotationId) {
       if (!menuAnnotation) return [];
-      const copyable = markCanCopy(menuAnnotation.stroke);
+      const copyable = menuTargets.some((annotation) => markCanCopy(annotation.stroke));
+      const single = menuTargets.length === 1;
       return [
         {
           label: "Cut",
           icon: "cut",
           shortcut: `${mod}X`,
           disabled: !copyable,
-          onSelect: () => onMarkCommand("cut", menuAnnotation),
+          onSelect: () => onMarkCommand("cut", menuTargets),
         },
         {
           label: "Copy",
           icon: "copy",
           shortcut: `${mod}C`,
           disabled: !copyable,
-          onSelect: () => onMarkCommand("copy", menuAnnotation),
+          onSelect: () => onMarkCommand("copy", menuTargets),
         },
         paste,
         {
@@ -2279,28 +2306,28 @@ function PageStrokeOverlay({
           icon: "plus",
           shortcut: `${mod}D`,
           disabled: !copyable,
-          onSelect: () => onMarkCommand("duplicate", menuAnnotation),
+          onSelect: () => onMarkCommand("duplicate", menuTargets),
         },
         "separator",
         {
           label: "Bring to front",
           icon: "bringFront",
-          disabled: annotations[annotations.length - 1]?.id === menuAnnotation.id,
-          onSelect: () => onMarkCommand("front", menuAnnotation),
+          disabled: !single || annotations[annotations.length - 1]?.id === menuAnnotation.id,
+          onSelect: () => onMarkCommand("front", menuTargets),
         },
         {
           label: "Send to back",
           icon: "sendBack",
-          disabled: annotations[0]?.id === menuAnnotation.id,
-          onSelect: () => onMarkCommand("back", menuAnnotation),
+          disabled: !single || annotations[0]?.id === menuAnnotation.id,
+          onSelect: () => onMarkCommand("back", menuTargets),
         },
         "separator",
         {
-          label: "Delete",
+          label: single ? "Delete" : `Delete ${menuTargets.length} markups`,
           icon: "trash",
           shortcut: "Del",
           destructive: true,
-          onSelect: () => onMarkCommand("delete", menuAnnotation),
+          onSelect: () => onMarkCommand("delete", menuTargets),
         },
       ];
     }
@@ -2334,7 +2361,7 @@ function PageStrokeOverlay({
       onSelect: () => onDeletePages([pageKey]),
     });
     return items;
-  }, [annotations, canvasMenu, hasCopiedMark, menuAnnotation, onMarkCommand, pageActions, pageKey]);
+  }, [annotations, canvasMenu, hasCopiedMark, menuAnnotation, menuTargets, onMarkCommand, pageActions, pageKey]);
 
   const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup && !selectedPoly
     ? visibleResizeCorners({
@@ -3322,7 +3349,13 @@ function PageStrokeOverlay({
           x={canvasMenu.x}
           y={canvasMenu.y}
           touch={canvasMenu.touch}
-          label={canvasMenu.annotationId ? "Markup" : "Page"}
+          label={
+            canvasMenu.annotationId
+              ? menuTargets.length > 1
+                ? `${menuTargets.length} markups`
+                : "Markup"
+              : "Page"
+          }
           items={canvasMenuItems}
           onClose={closeCanvasMenu}
         />

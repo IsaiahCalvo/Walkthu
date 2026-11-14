@@ -60,7 +60,10 @@ export function useStrokeAnnotationActions({
   ) => void;
   strokeStyles?: StrokeStyleState;
   mutationGate?: AnnotationMutationGate;
-  onCreateConfirmed?: (annotation: AnnotationRecord) => void;
+  onCreateConfirmed?: (
+    annotation: AnnotationRecord,
+    meta?: { historyGroupId?: string | null },
+  ) => void;
   onSavedMutationConfirmed?: (
     changes: SavedStrokeMutation[],
     rows: AnnotationMutationRow[],
@@ -91,8 +94,15 @@ export function useStrokeAnnotationActions({
   }, [ownsActiveViewer]);
 
   const handleStrokeFinalized = useCallback(
-    async (stroke: LiveStroke) => {
-      if (!requireActiveViewer()) return;
+    /**
+     * Saves a new mark; resolves true once it is saved. Marks made together
+     * (a paste of several) share a history group, so one undo takes them all.
+     */
+    async (
+      stroke: LiveStroke,
+      options?: { historyGroupId?: string | null },
+    ): Promise<boolean> => {
+      if (!requireActiveViewer()) return false;
       const payload = strokePayloadForLiveStroke(
         stroke,
         strokeStyles?.[stroke.kind],
@@ -114,13 +124,13 @@ export function useStrokeAnnotationActions({
         tempId,
       });
 
-      const commit = async () => {
+      const commit = async (): Promise<boolean> => {
         if (!gate.tryAcquire()) {
           setMutationError({
             message: "Another annotation change is still saving. Try again.",
             retryable: false,
           });
-          return;
+          return false;
         }
         setMutationBusy(true);
         setMutationError(null);
@@ -146,18 +156,18 @@ export function useStrokeAnnotationActions({
           const real = savedAnnotationToRecord(result.annotation);
           replaceOptimisticAnnotation(tempId, real);
           retryRef.current = null;
-          onCreateConfirmed?.(real);
+          onCreateConfirmed?.(real, { historyGroupId: options?.historyGroupId ?? null });
           console.log("[draw:canvas:stroke-saved]", {
             annotationId: real.id,
             kind: real.kind,
             pageKey: stroke.pageKey,
             revision: real.revision,
           });
-          return;
+          return true;
         }
         removeOptimisticAnnotation(tempId);
         const retryable = !/invalid|unavailable|not found/i.test(result.reason);
-        retryRef.current = retryable ? commit : null;
+        retryRef.current = retryable ? async () => void (await commit()) : null;
         setMutationError({
           message: retryable
             ? "Couldn’t save that stroke. Try again."
@@ -169,8 +179,9 @@ export function useStrokeAnnotationActions({
           kind: stroke.kind,
           pageKey: stroke.pageKey,
         });
+        return false;
       };
-      await commit();
+      return commit();
     },
     [
       addOptimisticAnnotation,

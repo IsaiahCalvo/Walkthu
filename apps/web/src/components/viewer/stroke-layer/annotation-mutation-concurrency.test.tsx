@@ -77,7 +77,7 @@ describe("annotation mutation concurrency", () => {
     );
     const { result } = renderHook(useHarness, { wrapper });
     act(() => result.current.history.commit(historyCommand));
-    let create!: Promise<void>;
+    let create!: Promise<boolean>;
     act(() => {
       create = result.current.actions.handleStrokeFinalized({
         pageKey: `${floorId}:0`,
