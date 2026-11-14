@@ -9,6 +9,10 @@ const migrationSql = readFileSync(
   join(repoRoot, "supabase/migrations/20261112180000_kal_547_r2_read_copies.sql"),
   "utf8",
 );
+const sharedTierSql = readFileSync(
+  join(repoRoot, "supabase/migrations/20261114120000_r2_shared_free_tier.sql"),
+  "utf8",
+);
 const rollbackSql = readFileSync(
   join(repoRoot, "supabase/contract/20261112180000_rollback_kal_547_r2_read_copies.sql"),
   "utf8",
@@ -37,6 +41,7 @@ async function migrated() {
   databases.push(db);
   await db.exec(baseline);
   await db.exec(migrationSql);
+  await db.exec(sharedTierSql);
   return db;
 }
 
@@ -82,16 +87,16 @@ describe("KAL-547 R2 copy ledger", () => {
     expect(await one(db, `select count(*)::int as n from public.r2_object_copies`)).toEqual({ n: 0 });
   });
 
-  it("refuses past 80% of the free tier", async () => {
+  it("refuses past Walkthru's share of the free tier", async () => {
     const db = await migrated();
-    expect(await one(db, `select public.r2_claim_copy('w/big.pdf', 8000000001, 1) as ok`)).toEqual({ ok: false });
-    expect(await one(db, `select public.r2_claim_copy('w/ok.pdf', 7999999999, 1) as ok`)).toEqual({ ok: true });
+    expect(await one(db, `select public.r2_claim_copy('w/big.pdf', 1500000001, 1) as ok`)).toEqual({ ok: false });
+    expect(await one(db, `select public.r2_claim_copy('w/ok.pdf', 1499999999, 1) as ok`)).toEqual({ ok: true });
     expect(await one(db, `select public.r2_claim_copy('w/more.pdf', 2, 1) as ok`)).toEqual({ ok: false });
 
-    expect(await one(db, `select public.r2_reserve(0, 8000000) as ok`)).toEqual({ ok: true });
+    expect(await one(db, `select public.r2_reserve(0, 1500000) as ok`)).toEqual({ ok: true });
     expect(await one(db, `select public.r2_reserve(0, 1) as ok`)).toEqual({ ok: false });
     // One write was used by the claim above.
-    expect(await one(db, `select public.r2_reserve(799999, 0) as ok`)).toEqual({ ok: true });
+    expect(await one(db, `select public.r2_reserve(149999, 0) as ok`)).toEqual({ ok: true });
     expect(await one(db, `select public.r2_reserve(1, 0) as ok`)).toEqual({ ok: false });
     // Reads made 31+ days ago no longer count.
     await db.exec(`update public.r2_usage_daily set day = day - 31`);
