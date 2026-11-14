@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const saveStamps = vi.hoisted(() => vi.fn());
+vi.mock("@/app/actions/account-actions", () => ({ saveCustomStampsAction: saveStamps }));
 import { AnnotationToolDock } from "./annotation-tool-dock";
 import { getStrokeStyleStore } from "./stroke-layer/stroke-style-store";
 
@@ -54,5 +57,40 @@ describe("AnnotationToolDock", () => {
     render(<AnnotationToolDock activeTool="shape-arrow" />);
     expect(screen.getByRole("button", { name: "Color" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Style" })).toBeTruthy();
+  });
+});
+
+describe("Stamp picker: your own words", () => {
+  afterEach(cleanup);
+  it("adds a word, picks it, saves it to the account and can remove it", async () => {
+    const { setCustomStamps, getStampChoice } = await import("./stroke-layer/stamp-tool");
+    setCustomStamps([]);
+    saveStamps.mockResolvedValue({ ok: true, preferences: {} });
+    render(<AnnotationToolDock activeTool="stamp" />);
+    fireEvent.click(screen.getByTestId("stamp-picker-button"));
+    fireEvent.change(screen.getByRole("textbox", { name: "New stamp words" }), {
+      target: { value: "  Card reader " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(saveStamps).toHaveBeenCalledWith(["Card reader"]);
+    expect(getStampChoice().text).toBe("Card reader");
+    expect(screen.getByRole("option", { name: "Card reader" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove stamp Card reader" }));
+    expect(saveStamps).toHaveBeenLastCalledWith([]);
+    expect(screen.queryByRole("option", { name: "Card reader" })).toBeNull();
+  });
+
+  it("puts the list back when the save fails", async () => {
+    const { setCustomStamps } = await import("./stroke-layer/stamp-tool");
+    setCustomStamps([]);
+    saveStamps.mockResolvedValue({ ok: false, reason: "offline" });
+    render(<AnnotationToolDock activeTool="stamp" />);
+    fireEvent.click(screen.getByTestId("stamp-picker-button"));
+    fireEvent.change(screen.getByRole("textbox", { name: "New stamp words" }), {
+      target: { value: "NVR" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByRole("status")).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "NVR" })).toBeNull();
   });
 });

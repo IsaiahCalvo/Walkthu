@@ -13,7 +13,28 @@ export type UserPreferences = {
   transcriptionMode: "auto" | "offline" | "cloud";
   offlineTranscriptionPack: "not-installed" | "installed";
   nodeToolbarVisibleCount: number;
+  /** The salesperson's own stamp words (Survey's custom stamps). */
+  customStamps: string[];
 };
+
+export const MAX_CUSTOM_STAMPS = 20;
+export const MAX_STAMP_LENGTH = 40;
+
+/** Trims, drops blanks, too-long words and repeats (any case), keeps 20. */
+export function normalizeCustomStamps(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const words: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const word = item.replace(/\s+/g, " ").trim();
+    if (!word || word.length > MAX_STAMP_LENGTH || seen.has(word.toLowerCase())) continue;
+    seen.add(word.toLowerCase());
+    words.push(word);
+    if (words.length === MAX_CUSTOM_STAMPS) break;
+  }
+  return words;
+}
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   shareExpiry: "7d",
@@ -26,6 +47,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   transcriptionMode: "auto",
   offlineTranscriptionPack: "not-installed",
   nodeToolbarVisibleCount: 6,
+  customStamps: [],
 };
 
 const SHARE_EXPIRY = new Set(["24h", "3d", "7d", "30d", "never"] as const);
@@ -88,5 +110,6 @@ export function parseUserPreferences(raw: unknown): UserPreferences {
     transcriptionMode,
     offlineTranscriptionPack,
     nodeToolbarVisibleCount,
+    customStamps: normalizeCustomStamps(r.customStamps),
   };
 }

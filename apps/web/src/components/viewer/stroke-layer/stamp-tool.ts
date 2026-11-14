@@ -94,9 +94,11 @@ function load() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw) as Partial<StampChoice>;
-    const text = (STAMP_PRESETS as readonly string[]).includes(parsed.text ?? "")
-      ? (parsed.text as string)
-      : choice.text;
+    // A preset or one of the user's own words (up to 40 letters).
+    const text =
+      typeof parsed.text === "string" && parsed.text.trim() && parsed.text.length <= 40
+        ? parsed.text.trim()
+        : choice.text;
     const color =
       typeof parsed.color === "string" && /^#[0-9a-f]{6}$/i.test(parsed.color)
         ? parsed.color
@@ -136,6 +138,35 @@ const SERVER_CHOICE: StampChoice = { text: STAMP_PRESETS[0], color: STAMP_DEFAUL
 
 export function useStampChoice(): StampChoice {
   return useSyncExternalStore(subscribe, getStampChoice, () => SERVER_CHOICE);
+}
+
+// --- The user's own stamp words ---------------------------------------------
+// Saved on the account (preferences.customStamps); the tab shell seeds this
+// list and the picker edits it.
+
+let customStamps: readonly string[] = [];
+const customListeners = new Set<() => void>();
+const NO_STAMPS: readonly string[] = [];
+
+export function setCustomStamps(words: readonly string[]) {
+  if (words.length === customStamps.length && words.every((word, i) => word === customStamps[i])) {
+    return;
+  }
+  customStamps = [...words];
+  for (const listener of customListeners) listener();
+}
+
+export function useCustomStamps(): readonly string[] {
+  return useSyncExternalStore(
+    (listener) => {
+      customListeners.add(listener);
+      return () => {
+        customListeners.delete(listener);
+      };
+    },
+    () => customStamps,
+    () => NO_STAMPS,
+  );
 }
 
 /** Tests only. */

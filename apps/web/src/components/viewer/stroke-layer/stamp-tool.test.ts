@@ -75,8 +75,11 @@ describe("stamp choice", () => {
     expect(getStampChoice()).toEqual({ text: "REMOVE", color: "#2e7de9" });
   });
 
-  it("ignores a stored stamp that is not a preset", () => {
-    window.localStorage.setItem("walkthru.stamp-tool.v1", JSON.stringify({ text: "HACK", color: "red" }));
+  it("keeps a stored own word but not a bad colour or an overlong word", () => {
+    window.localStorage.setItem("walkthru.stamp-tool.v1", JSON.stringify({ text: "Card reader", color: "red" }));
+    expect(getStampChoice()).toEqual({ text: "Card reader", color: "#e5484d" });
+    resetStampChoice();
+    window.localStorage.setItem("walkthru.stamp-tool.v1", JSON.stringify({ text: "X".repeat(41) }));
     expect(getStampChoice()).toEqual({ text: STAMP_PRESETS[0], color: "#e5484d" });
   });
 });
