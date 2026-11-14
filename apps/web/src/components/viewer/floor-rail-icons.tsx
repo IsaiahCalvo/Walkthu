@@ -20,7 +20,9 @@ export type RailIconName =
   | "cut"
   | "paste"
   | "bringFront"
-  | "sendBack";
+  | "sendBack"
+  | "lock"
+  | "unlock";
 
 export function RailIcon({
   name,
@@ -173,6 +175,14 @@ export function RailIcon({
         <svg {...common}>
           <path d="M9 4h6v3H9z" stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
           <path d="M9 5.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15" stroke={color} strokeWidth="1.6" />
+        </svg>
+      );
+    case "lock":
+    case "unlock":
+      return (
+        <svg {...common}>
+          <rect x="5" y="11" width="14" height="9" rx="1.5" stroke={color} strokeWidth="1.6" />
+          <path d={name === "lock" ? "M8 11V8a4 4 0 0 1 8 0v3" : "M8 11V8a4 4 0 0 1 7.5-2"} stroke={color} strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       );
     case "bringFront":

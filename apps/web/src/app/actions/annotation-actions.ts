@@ -100,6 +100,7 @@ export type AnnotationStroke = {
   measure?: AnnotationMeasure;
   textMarkup?: TextMarkup;
   stackOrder?: number;
+  locked?: boolean;
 };
 
 export type CreateAnnotationInput = {

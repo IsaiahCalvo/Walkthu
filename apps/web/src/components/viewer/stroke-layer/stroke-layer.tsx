@@ -550,6 +550,7 @@ export function StrokeLayer({
       walkthroughId,
       selection:
         annotation &&
+        !annotation.stroke.locked &&
         (annotation.kind === "pen" || annotation.kind === "highlighter")
           ? {
               kind: annotation.kind,
@@ -641,9 +642,22 @@ export function StrokeLayer({
       }
       const saved = targets.filter((annotation) => !annotation.id.startsWith("optimistic-"));
       if (saved.length === 0) return;
+      const unlocked = saved.filter((annotation) => !annotation.stroke.locked);
       if (command === "delete") {
+        if (unlocked.length === 0) return;
         clearSelection();
-        void handleDeleteAnnotations([...saved], null);
+        void handleDeleteAnnotations(unlocked, null);
+        return;
+      }
+      if (command === "lock" || command === "unlock") {
+        const changes = saved.flatMap((annotation) => {
+          if (Boolean(annotation.stroke.locked) === (command === "lock")) return [];
+          const { locked: _locked, ...rest } = annotation.stroke;
+          void _locked;
+          const stroke = (command === "lock" ? { ...rest, locked: true } : rest) as AnnotationStroke;
+          return [{ annotation, stroke }];
+        });
+        if (changes.length > 0) void handlePartialErase(changes);
         return;
       }
       if (command === "front" || command === "back") {
@@ -682,14 +696,17 @@ export function StrokeLayer({
         marks[0]!.pageKey,
       );
       if (command === "cut") {
+        const removable = copyable.filter((annotation) => !annotation.stroke.locked);
+        if (removable.length === 0) return;
         clearSelection();
-        void handleDeleteAnnotations(copyable, null);
+        void handleDeleteAnnotations(removable, null);
       }
     },
     [
       clearSelection,
       effectiveByPage,
       handleDeleteAnnotations,
+      handlePartialErase,
       handleStrokeFinalized,
       handleStrokeUpdated,
       pages,
@@ -794,7 +811,7 @@ export function StrokeLayer({
   );
 }
 
-type MarkCommand = MarkClipboardCommand | "delete" | "front" | "back";
+type MarkCommand = MarkClipboardCommand | "delete" | "front" | "back" | "lock" | "unlock";
 
 type PageStrokeOverlayProps = {
   floorId: string;
@@ -1152,7 +1169,7 @@ function PageStrokeOverlay({
         return;
       }
       const candidates = annotations.filter((annotation) => {
-        if (annotation.stroke.text || annotation.stroke.textMarkup) return false;
+        if (annotation.stroke.text || annotation.stroke.textMarkup || annotation.stroke.locked) return false;
         const inkRadius =
           strokeInkPaddingPx(annotation.stroke) * screenToPageScale;
         return strokeIntersectsEraserBounds(
@@ -1208,6 +1225,13 @@ function PageStrokeOverlay({
       vertex?: { index: number; stroke?: AnnotationStroke },
     ) => {
       if (!canMutate || annotation.id.startsWith("optimistic-")) return;
+      if (annotation.stroke.locked) {
+        // A locked mark can be picked (for its menu) but not moved or changed.
+        event.preventDefault();
+        event.stopPropagation();
+        if (!selectedAnnotationIds.has(annotation.id)) onSelectAnnotation(annotation.id);
+        return;
+      }
       const point = eventToPercent(event as ReactPointerEvent<SVGSVGElement>);
       const bbox = selectionBBox(
         annotation.stroke,
@@ -1235,7 +1259,8 @@ function PageStrokeOverlay({
                 candidate.id !== annotation.id &&
                 selectedAnnotationIds.has(candidate.id) &&
                 !candidate.id.startsWith("optimistic-") &&
-                !candidate.stroke.textMarkup,
+                !candidate.stroke.textMarkup &&
+                !candidate.stroke.locked,
             )
           : [];
       const bounds =
@@ -2118,7 +2143,13 @@ function PageStrokeOverlay({
   const beginTextEdit = useCallback(
     (annotation: AnnotationRecord) => {
       const text = annotation.stroke.text;
-      if (!canMutate || !text || text.kind === "stamp" || annotation.id.startsWith("optimistic-")) {
+      if (
+        !canMutate ||
+        !text ||
+        text.kind === "stamp" ||
+        annotation.stroke.locked ||
+        annotation.id.startsWith("optimistic-")
+      ) {
         return;
       }
       onSelectAnnotation(annotation.id);
@@ -2133,12 +2164,15 @@ function PageStrokeOverlay({
     editedAnnotation?.stroke.geometry?.type === "centerline"
       ? editedAnnotation.stroke.geometry.segments[0] ?? null
       : null;
+  const selectedLocked = Boolean(selectedStroke?.locked);
   const selectedTip =
-    selectedStroke && !textEdit ? calloutTip(selectedStroke as CanonicalAnnotationStroke) : null;
+    selectedStroke && !textEdit && !selectedLocked
+      ? calloutTip(selectedStroke as CanonicalAnnotationStroke)
+      : null;
 
   // One saved polygon or polyline: edit its corners instead of a box.
   const selectedPoly: EditablePoly | null =
-    selectedAnnotation && selectedStroke && selectedAnnotationIds.size === 1
+    selectedAnnotation && selectedStroke && selectedAnnotationIds.size === 1 && !selectedStroke.locked
       ? editablePoly(selectedStroke, pageRect.w, pageRect.h)
       : null;
   const selectedPolyId = selectedPoly ? selectedAnnotation!.id : null;
@@ -2353,12 +2387,14 @@ function PageStrokeOverlay({
       if (!menuAnnotation) return [];
       const copyable = menuTargets.some((annotation) => markCanCopy(annotation.stroke));
       const single = menuTargets.length === 1;
+      const anyUnlocked = menuTargets.some((annotation) => !annotation.stroke.locked);
+      const allLocked = !anyUnlocked;
       return [
         {
           label: "Cut",
           icon: "cut",
           shortcut: `${mod}X`,
-          disabled: !copyable,
+          disabled: !copyable || allLocked,
           onSelect: () => onMarkCommand("cut", menuTargets),
         },
         {
@@ -2378,6 +2414,11 @@ function PageStrokeOverlay({
         },
         "separator",
         {
+          label: allLocked ? "Unlock" : "Lock",
+          icon: allLocked ? "unlock" : "lock",
+          onSelect: () => onMarkCommand(allLocked ? "unlock" : "lock", menuTargets),
+        },
+        {
           label: "Bring to front",
           icon: "bringFront",
           disabled: !single || annotations[annotations.length - 1]?.id === menuAnnotation.id,
@@ -2395,6 +2436,7 @@ function PageStrokeOverlay({
           icon: "trash",
           shortcut: "Del",
           destructive: true,
+          disabled: allLocked,
           onSelect: () => onMarkCommand("delete", menuTargets),
         },
       ];
@@ -2757,7 +2799,11 @@ function PageStrokeOverlay({
           : null}
 
         {isSelectTool && canMutate && selectedAnnotation && selectedBBox && !selectedPoly ? (
-          <g data-stroke-selection={selectedAnnotation.id} pointerEvents="none">
+          <g
+            data-stroke-selection={selectedAnnotation.id}
+            data-selection-locked={selectedLocked ? "" : undefined}
+            pointerEvents="none"
+          >
             <rect
               x={selectedBBox.left}
               y={selectedBBox.top}
@@ -2769,7 +2815,17 @@ function PageStrokeOverlay({
               strokeDasharray="4 3"
               vectorEffect="non-scaling-stroke"
             />
-            {selectedStroke?.text ? null : (
+            {selectedLocked ? (
+              // A small padlock on the box's corner says why it has no handles.
+              <g
+                data-lock-badge=""
+                transform={`translate(${selectedBBox.left + selectedBBox.width} ${selectedBBox.top}) scale(${visualScreenToLocalScale})`}
+              >
+                <circle cx={0} cy={0} r={9} fill="var(--accent)" />
+                <rect x={-4} y={-1} width={8} height={6} rx={1} fill="#fff" />
+                <path d="M-2.5 -1 V-3 a2.5 2.5 0 0 1 5 0 V-1" fill="none" stroke="#fff" strokeWidth={1.4} />
+              </g>
+            ) : selectedStroke?.text ? null : (
               <line
                 x1={selectedBBox.left + selectedBBox.width / 2}
                 y1={selectedBBox.top}
@@ -3181,7 +3237,7 @@ function PageStrokeOverlay({
                   isEraserTool
                     ? (event) => {
                         event.stopPropagation();
-                        onEraseAnnotation(annotation);
+                        if (!annotation.stroke.locked) onEraseAnnotation(annotation);
                       }
                     : undefined
                 }
@@ -3190,7 +3246,7 @@ function PageStrokeOverlay({
           })
         : null}
 
-      {isSelectTool && canMutate && selectedAnnotation && selectedBBox ? (
+      {isSelectTool && canMutate && selectedAnnotation && selectedBBox && !selectedLocked ? (
         <>
           {(
             Object.entries(resizeCornerPoints(selectedBBox)) as Array<

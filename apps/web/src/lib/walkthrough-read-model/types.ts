@@ -112,6 +112,7 @@ export type AnnotationStrokeShape = {
   measure?: AnnotationMeasure;
   textMarkup?: TextMarkup;
   stackOrder?: number;
+  locked?: boolean;
 };
 export type AnnotationRecord = {
   id: string;
