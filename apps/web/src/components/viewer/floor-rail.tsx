@@ -14,6 +14,7 @@ import { SearchPanel } from "./floor-rail-search-panel";
 import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
+import { isPhoneWidth } from "./use-phone-width";
 
 type Props = {
   walkthroughId: string;
@@ -74,6 +75,19 @@ export function FloorRail({
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
   const [hoveredTabId, setHoveredTabId] = useState<RailTabId | null>(null);
   const visibleHoveredTabId = isCollapsed ? hoveredTabId : null;
+  // On a phone the open rail covers the sheet, so picking a place in it
+  // closes the rail to show that place.
+  const closeOnPhone = () => {
+    if (isPhoneWidth()) setIsCollapsed(true);
+  };
+  const jump = (floorId: string, pageIndex: number) => {
+    onJump(floorId, pageIndex);
+    closeOnPhone();
+  };
+  const jumpToSearchResult = (result: RailSearchResult) => {
+    onJumpToSearchResult(result);
+    closeOnPhone();
+  };
   const { caches, thumbnails, handleThumbnailVisible } = useFloorRailThumbnails({
     floors,
   });
@@ -81,14 +95,25 @@ export function FloorRail({
   if (entries.length === 0) return null;
 
   return (
+    // The slot holds the rail's place in the row. On a phone it stays 48 px
+    // while the open rail floats over the canvas (272 px of a 390 px screen
+    // left the sheet a sliver).
+    <div
+      data-testid="floor-rail-slot"
+      className={`relative z-50 h-full shrink-0 transition-[width] duration-200 ease-out ${
+        isCollapsed ? "w-12" : "w-[272px] max-sm:w-12"
+      }`}
+    >
     <aside
       data-testid="floor-rail"
       data-open={!isCollapsed}
-      // relative z-50 so the rail paints OVER the pin popup (popup is z-10
-      // and lives in the sibling `[data-popup-portal]` container; the popup
-      // is intentionally allowed to extend leftward into rail territory and
-      // be visually covered).
-      className="relative z-50 flex h-full shrink-0 flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out"
+      // z-50 (on the slot) so the rail paints OVER the pin popup (popup is
+      // z-10 and lives in the sibling `[data-popup-portal]` container; the
+      // popup is intentionally allowed to extend leftward into rail
+      // territory and be visually covered).
+      className={`absolute inset-y-0 left-0 flex h-full flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out ${
+        isCollapsed ? "" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
+      }`}
       style={{
         width: isCollapsed ? "48px" : "272px",
         fontFamily: FONT_FAMILY,
@@ -151,7 +176,7 @@ export function FloorRail({
                 activePageKey={activePageKey}
                 thumbnails={thumbnails}
                 onThumbnailVisible={handleThumbnailVisible}
-                onJump={onJump}
+                onJump={jump}
                 pageActions={pageActions}
               />
             </div>
@@ -162,7 +187,7 @@ export function FloorRail({
                 activeSearchResultId={activeSearchResultId}
                 onSearchResultsChange={onSearchResultsChange}
                 onActiveSearchResultChange={onActiveSearchResultChange}
-                onJumpToSearchResult={onJumpToSearchResult}
+                onJumpToSearchResult={jumpToSearchResult}
                 pdfCache={caches.pdf}
                 pageTextCache={caches.pageText}
               />
@@ -173,7 +198,7 @@ export function FloorRail({
                 walkthroughId={walkthroughId}
                 entries={entries}
                 activePageKey={activePageKey}
-                onJump={onJump}
+                onJump={jump}
               />
             </div>
             <div className={activeTab === "markups" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
@@ -184,6 +209,7 @@ export function FloorRail({
                 onOpenMarkup={(row) => {
                   if (onOpenMarkup) onOpenMarkup(row);
                   else if (row.floorId) onJump(row.floorId, row.pageIndex);
+                  closeOnPhone();
                 }}
               />
             </div>
@@ -228,5 +254,6 @@ export function FloorRail({
         </div>
       ) : null}
     </aside>
+    </div>
   );
 }
