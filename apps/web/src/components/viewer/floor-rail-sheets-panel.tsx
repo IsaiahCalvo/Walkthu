@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
+import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-long-press";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
@@ -122,7 +123,8 @@ export type SheetPageActions = {
 };
 
 type DropMark = { key: string; position: "before" | "after" };
-type MenuState = { key: string; x: number; y: number };
+/** `touch`: a finger or pen opened it, so its rows are finger-sized. */
+type MenuState = { key: string; x: number; y: number; touch?: boolean };
 
 const MENU_WIDTH = 168;
 
@@ -172,9 +174,20 @@ function SheetPageMenu({
   }, [onClose]);
 
   const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
-  const top = Math.max(8, Math.min(menu.y, window.innerHeight - 160 - (onRotate ? 70 : 0) - (onInsertBlank ? 70 : 0) - (onCopy ? 36 : 0)));
-  const item =
-    "flex w-full items-center gap-2 rounded px-2 py-[6px] text-left text-[12px] disabled:cursor-default disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)]";
+  const rows = 3 + (onRotate ? 2 : 0) + (onInsertBlank ? 2 : 0) + (onCopy ? 1 : 0);
+  const rowHeight = menu.touch ? TOUCH_MENU_ROW_PX : 30;
+  const top = Math.max(8, Math.min(menu.y, window.innerHeight - 40 - rows * rowHeight));
+  // The estimate above places the first paint; the real height keeps the
+  // whole menu on screen (finger-sized rows make it tall).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const height = el.getBoundingClientRect().height;
+    el.style.top = `${Math.max(8, Math.min(menu.y, window.innerHeight - 8 - height))}px`;
+  }, [menu.y, rows, menu.touch]);
+  const item = `flex w-full items-center gap-2 rounded px-2 text-left disabled:cursor-default disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)] ${
+    menu.touch ? "min-h-[44px] text-[14px]" : "py-[6px] text-[12px]"
+  }`;
   return createPortal(
     <div
       ref={ref}
@@ -182,7 +195,8 @@ function SheetPageMenu({
       aria-label={`Page ${index + 1}`}
       data-sheet-page-menu
       className="fixed z-[1200] rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] p-1 shadow-[0_4px_16px_rgba(0,0,0,0.35)]"
-      style={{ left, top, width: MENU_WIDTH, fontFamily: FONT_FAMILY }}
+      data-touch-menu={menu.touch ? "" : undefined}
+      style={{ left, top, width: menu.touch ? MENU_WIDTH + 32 : MENU_WIDTH, fontFamily: FONT_FAMILY }}
     >
       <div className="px-2 pb-1 pt-[2px] text-[11px] font-medium text-[var(--text-muted)]">
         Page {index + 1}
@@ -305,6 +319,15 @@ export function SheetsPanel({
   const [dropMark, setDropMark] = useState<DropMark | null>(null);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
+  // iPad Safari sends no contextmenu for a held finger: a still hold on a
+  // card opens its page menu, like Survey.
+  const pressedKeyRef = useRef<string | null>(null);
+  const longPress = useTouchLongPress(
+    useCallback((press: LongPress) => {
+      const key = pressedKeyRef.current;
+      if (key) setMenu({ key, x: press.x, y: press.y, touch: true });
+    }, []),
+  );
   const busy = Boolean(pageActions?.pending);
   const menuIndex = menu ? entries.findIndex((entry) => entry.key === menu.key) : -1;
 
@@ -348,19 +371,40 @@ export function SheetsPanel({
               type="button"
               draggable
               data-sheet-key={entry.key}
-              onClick={() => onJump(entry.floorId, entry.pageIndex)}
+              onClick={() => {
+                // The lift that ends a long press is not a tap.
+                if (longPress.consumeClick()) return;
+                onJump(entry.floorId, entry.pageIndex);
+              }}
+              onPointerDown={
+                pageActions
+                  ? (event) => {
+                      pressedKeyRef.current = entry.key;
+                      longPress.onPointerDown(event);
+                    }
+                  : undefined
+              }
               onContextMenu={
                 pageActions
                   ? (event) => {
                       event.preventDefault();
-                      setMenu({ key: entry.key, x: event.clientX, y: event.clientY });
+                      longPress.cancelForNativeMenu();
+                      const pointerType = (event.nativeEvent as PointerEvent).pointerType;
+                      setMenu({
+                        key: entry.key,
+                        x: event.clientX,
+                        y: event.clientY,
+                        touch: pointerType === "touch" || pointerType === "pen",
+                      });
                     }
                   : undefined
               }
               onDragStart={
                 pageActions
                   ? (event) => {
-                      if (busy) {
+                      // A held finger can also start a drag on iPad; once the
+                      // hold opened the menu, it does not.
+                      if (busy || menu) {
                         event.preventDefault();
                         return;
                       }
@@ -377,6 +421,10 @@ export function SheetsPanel({
               style={{
                 background: isSelected ? RAIL_ACCENT_BG : "transparent",
                 borderColor: isSelected ? RAIL_ACCENT : "transparent",
+                // No iOS picture callout or text selection on a hold.
+                WebkitTouchCallout: "none",
+                WebkitUserSelect: "none",
+                userSelect: "none",
               }}
               onMouseEnter={(event) => {
                 if (!isSelected) event.currentTarget.style.background = RAIL_PANEL_BG;
