@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SheetsPanel } from "./floor-rail-sheets-panel";
+import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { SheetEntry } from "./floor-rail-model";
 
 function sheet(
@@ -18,6 +18,8 @@ function sheet(
     thumbnailHint: overrides.thumbnailHint ?? "PDF",
     assetFormat: overrides.assetFormat ?? "pdf",
     signedUrl: overrides.signedUrl ?? "https://example.com/sheet.pdf",
+    ...(overrides.rotation ? { rotation: overrides.rotation } : {}),
+    ...(overrides.blank ? { blank: true as const, sourcePageIndex: overrides.sourcePageIndex } : {}),
   };
 }
 
@@ -74,6 +76,43 @@ describe("SheetsPanel", () => {
     );
   });
 
+  it("turns a turned page's thumbnail the same way", () => {
+    render(
+      <SheetsPanel
+        entries={[sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1, rotation: 90 })]}
+        activePageKey={null}
+        thumbnails={{
+          "floor-1:0": { src: "data:image/jpeg;base64,thumb", width: 180, height: 120 },
+        }}
+        onThumbnailVisible={vi.fn()}
+        onJump={vi.fn()}
+      />,
+    );
+    const image = screen.getByAltText("Sheet 1");
+    expect(image.style.transform).toBe("translate(-50%, -50%) rotate(90deg)");
+    // A landscape page turned a quarter shows as a portrait box.
+    expect((image.parentElement as HTMLElement).style.paddingBottom).toBe("150%");
+  });
+
+  it("shows a blank page as an empty card shaped like its source page", () => {
+    render(
+      <SheetsPanel
+        entries={[
+          sheet({ key: "floor-1:1000001", floorId: "floor-1", pageIndex: 1000001, sheetNumber: 1, blank: true, sourcePageIndex: 0 }),
+        ]}
+        activePageKey={null}
+        thumbnails={{
+          "floor-1:0": { src: "data:image/jpeg;base64,thumb", width: 200, height: 100 },
+        }}
+        onThumbnailVisible={vi.fn()}
+        onJump={vi.fn()}
+      />,
+    );
+    expect(screen.queryByAltText("Sheet 1")).toBeNull();
+    const card = document.querySelector<HTMLElement>("[data-blank-thumbnail]")!;
+    expect((card.parentElement as HTMLElement).style.paddingBottom).toBe("50%");
+  });
+
   it("renders image sheets directly from their signed URL", () => {
     render(
       <SheetsPanel
@@ -115,6 +154,172 @@ describe("SheetsPanel", () => {
 
     await waitFor(() => {
       expect(onThumbnailVisible).toHaveBeenCalledWith(entry);
+    });
+  });
+
+  describe("page actions", () => {
+    const entries = [
+      sheet({ key: "f:0", floorId: "f", pageIndex: 0, sheetNumber: 1 }),
+      sheet({ key: "f:1", floorId: "f", pageIndex: 1, sheetNumber: 2 }),
+      sheet({ key: "g:0", floorId: "g", pageIndex: 0, sheetNumber: 3 }),
+    ];
+    function renderWithActions(overrides: Partial<SheetPageActions> = {}) {
+      const actions: SheetPageActions = {
+        onMovePage: vi.fn(),
+        onDeletePages: vi.fn(),
+        ...overrides,
+      };
+      render(
+        <SheetsPanel
+          entries={entries}
+          activePageKey={null}
+          thumbnails={{}}
+          onThumbnailVisible={vi.fn()}
+          onJump={vi.fn()}
+          pageActions={actions}
+        />,
+      );
+      return actions;
+    }
+
+    it("moves and deletes pages from the page menu", () => {
+      const actions = renderWithActions();
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Move up" }));
+      expect(actions.onMovePage).toHaveBeenCalledWith("f:1", "f:0", "before");
+
+      fireEvent.contextMenu(document.querySelector<HTMLElement>('[data-sheet-key="f:0"]')!);
+      expect(screen.getByRole("menuitem", { name: "Move up" })).toHaveProperty("disabled", true);
+      fireEvent.click(screen.getByRole("menuitem", { name: "Move down" }));
+      expect(actions.onMovePage).toHaveBeenCalledWith("f:0", "f:1", "after");
+
+      fireEvent.click(screen.getByRole("button", { name: "Page 3 options" }));
+      expect(screen.getByRole("menuitem", { name: "Move down" })).toHaveProperty("disabled", true);
+      fireEvent.click(screen.getByRole("menuitem", { name: "Delete page" }));
+      expect(actions.onDeletePages).toHaveBeenCalledWith(["g:0"]);
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    it("turns a PDF page from the page menu", () => {
+      const onRotatePage = vi.fn();
+      renderWithActions({ onRotatePage });
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Rotate right" }));
+      expect(onRotatePage).toHaveBeenCalledWith("f:1", 1);
+      fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Rotate left" }));
+      expect(onRotatePage).toHaveBeenCalledWith("f:0", -1);
+    });
+
+    it("adds a blank page above or below from the page menu", () => {
+      const onInsertBlankPage = vi.fn();
+      renderWithActions({ onInsertBlankPage });
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Blank page above" }));
+      expect(onInsertBlankPage).toHaveBeenCalledWith("f:1", "before");
+      fireEvent.click(screen.getByRole("button", { name: "Page 3 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Blank page below" }));
+      expect(onInsertBlankPage).toHaveBeenCalledWith("g:0", "after");
+    });
+
+    it("duplicates a PDF page from the page menu", () => {
+      const onCopyPage = vi.fn();
+      renderWithActions({ onCopyPage });
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate page" }));
+      expect(onCopyPage).toHaveBeenCalledWith("f:1");
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    it("opens the page menu with finger-sized rows on a long press, without jumping", () => {
+      vi.useFakeTimers();
+      try {
+        const onJump = vi.fn();
+        render(
+          <SheetsPanel
+            entries={entries}
+            activePageKey={null}
+            thumbnails={{}}
+            onThumbnailVisible={vi.fn()}
+            onJump={onJump}
+            pageActions={{ onMovePage: vi.fn(), onDeletePages: vi.fn() }}
+          />,
+        );
+        const card = document.querySelector<HTMLElement>('[data-sheet-key="f:1"]')!;
+        // jsdom has no PointerEvent, so give the generic event its pointer fields.
+        const pointer = (type: "pointerDown" | "pointerUp", fields: Record<string, unknown>) => {
+          const event = createEvent[type](card);
+          for (const [name, value] of Object.entries({ pointerId: 7, isPrimary: true, clientX: 40, clientY: 60, ...fields })) {
+            Object.defineProperty(event, name, { value });
+          }
+          fireEvent(card, event);
+        };
+        pointer("pointerDown", { pointerType: "mouse" });
+        act(() => vi.advanceTimersByTime(1000));
+        expect(screen.queryByRole("menu")).toBeNull();
+
+        pointer("pointerDown", { pointerType: "touch" });
+        act(() => vi.advanceTimersByTime(379));
+        expect(screen.queryByRole("menu")).toBeNull();
+        act(() => vi.advanceTimersByTime(1));
+        const menu = screen.getByRole("menu", { name: "Page 2" });
+        expect(menu.hasAttribute("data-touch-menu")).toBe(true);
+        pointer("pointerUp", { pointerType: "touch" });
+        fireEvent.click(card);
+        expect(onJump).not.toHaveBeenCalled();
+        // The next tap jumps as usual.
+        fireEvent.click(card);
+        expect(onJump).toHaveBeenCalledWith("f", 1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("drops a dragged page before or after another", () => {
+      const actions = renderWithActions();
+      const source = document.querySelector<HTMLElement>('[data-sheet-key="g:0"]')!;
+      const target = document.querySelector<HTMLElement>('[data-sheet-card="f:0"]')!;
+      target.getBoundingClientRect = () =>
+        ({ top: 100, height: 100, bottom: 200, left: 0, right: 100, width: 100, x: 0, y: 100, toJSON() {} }) as DOMRect;
+      const dataTransfer = { setData: vi.fn(), effectAllowed: "", dropEffect: "" };
+      // jsdom has no DragEvent, so give the generic event its pointer row.
+      const drag = (type: "dragOver" | "drop", clientY: number) => {
+        const event = createEvent[type](target, { dataTransfer });
+        Object.defineProperty(event, "clientY", { value: clientY });
+        fireEvent(target, event);
+      };
+      fireEvent.dragStart(source, { dataTransfer });
+      drag("dragOver", 120);
+      expect(target.getAttribute("data-drop-position")).toBe("before");
+      drag("dragOver", 180);
+      expect(target.getAttribute("data-drop-position")).toBe("after");
+      drag("drop", 180);
+      expect(actions.onMovePage).toHaveBeenCalledWith("g:0", "f:0", "after");
+      expect(target.getAttribute("data-drop-position")).toBeNull();
+    });
+
+    it("keeps the last page and shows save errors", () => {
+      const onDismissError = vi.fn();
+      render(
+        <SheetsPanel
+          entries={[entries[0]!]}
+          activePageKey={null}
+          thumbnails={{}}
+          onThumbnailVisible={vi.fn()}
+          onJump={vi.fn()}
+          pageActions={{
+            onMovePage: vi.fn(),
+            onDeletePages: vi.fn(),
+            error: "Could not save the page order. Try again.",
+            onDismissError,
+          }}
+        />,
+      );
+      expect(screen.getByRole("alert").textContent).toContain("Could not save the page order");
+      fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+      expect(onDismissError).toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
+      expect(screen.getByRole("menuitem", { name: "Delete page" })).toHaveProperty("disabled", true);
     });
   });
 });

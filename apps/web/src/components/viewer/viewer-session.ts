@@ -37,7 +37,11 @@ export function isToolId(value: unknown): value is ToolId {
     value === "shape-rect" ||
     value === "shape-ellipse" ||
     value === "shape-line" ||
-    value === "shape-arrow"
+    value === "shape-arrow" ||
+    value === "shape-polyline" ||
+    value === "shape-polygon" ||
+    value === "measure-length" ||
+    value === "measure-area"
   );
 }
 

@@ -1,3 +1,4 @@
+import { loadCachedPdfBytesWithin } from "@/lib/device-cache/pdf-byte-cache";
 import type { SearchRectangle, SheetEntry } from "./floor-rail-model";
 
 type PdfjsModule = (typeof import("react-pdf"))["pdfjs"];
@@ -38,6 +39,8 @@ export type PageTextData = {
   items: TextItemLike[];
   ranges: Array<{ start: number; end: number; itemIndex: number }>;
   viewportTransform: number[];
+  /** Page size at the same scale (CSS px at 100%), turned with the page. */
+  viewportSize?: { width: number; height: number };
   styles?: PageTextStyles;
 };
 
@@ -285,6 +288,19 @@ export function normalizeTextStyles(styles: unknown): PageTextStyles {
   return normalized;
 }
 
+/** pdf.js's Util.transform, without waiting for pdf.js to load. */
+export function multiplyPdfMatrices(m1: number[], m2: number[]): number[] {
+  if (m1.length < 6 || m2.length < 6) return [];
+  return [
+    m1[0]! * m2[0]! + m1[2]! * m2[1]!,
+    m1[1]! * m2[0]! + m1[3]! * m2[1]!,
+    m1[0]! * m2[2]! + m1[2]! * m2[3]!,
+    m1[1]! * m2[2]! + m1[3]! * m2[3]!,
+    m1[0]! * m2[4]! + m1[2]! * m2[5]! + m1[4]!,
+    m1[1]! * m2[4]! + m1[3]! * m2[5]! + m1[5]!,
+  ];
+}
+
 function transformPdfMatrices(m1: number[], m2: number[]): number[] {
   if (!pdfjsResolved) return [];
   const pdfUtil = pdfjsResolved as unknown as {
@@ -438,19 +454,146 @@ export function buildRectanglesForMatch(
   return rects;
 }
 
+// The rail opens its own pdf.js document; a copy already on this device
+// spares it a second download of the same file.
+const RAIL_DEVICE_LOOKUP_TIMEOUT_MS = 400;
+
 async function loadPdfDocument(
-  signedUrl: string,
+  entry: SheetEntry,
   cache: Map<string, Promise<PdfDocumentLike>>,
 ) {
+  const signedUrl = entry.signedUrl!;
   let promise = cache.get(signedUrl);
   if (!promise) {
-    promise = getPdfjs().then(
-      (pdfjs) =>
-        pdfjs.getDocument(signedUrl).promise as unknown as PdfDocumentLike,
-    );
+    promise = (async () => {
+      const [pdfjs, cached] = await Promise.all([
+        getPdfjs(),
+        entry.assetId && entry.assetStoragePath
+          ? loadCachedPdfBytesWithin(
+              {
+                assetId: entry.assetId,
+                storagePath: entry.assetStoragePath,
+              },
+              RAIL_DEVICE_LOOKUP_TIMEOUT_MS,
+            )
+          : Promise.resolve(null),
+      ]);
+      const task = cached
+        ? pdfjs.getDocument({ data: cached })
+        : pdfjs.getDocument(signedUrl);
+      return task.promise as unknown as PdfDocumentLike;
+    })();
     cache.set(signedUrl, promise);
+    // A failed open must not poison later attempts with the same link.
+    promise.catch(() => {
+      if (cache.get(signedUrl) === promise) cache.delete(signedUrl);
+    });
   }
   return promise;
+}
+
+/** A page's text in content order, with where each item sits (CSS px at 100%). */
+export async function buildPageTextData(
+  page: Pick<PdfPageLike, "getTextContent" | "getViewport">,
+): Promise<PageTextData> {
+  const textContent = await page.getTextContent();
+  const viewport = page.getViewport({ scale: PDF_DPI_FACTOR });
+  const items = (textContent.items ?? [])
+    .map(normalizeTextItem)
+    .filter((item): item is TextItemLike => item !== null);
+  let text = "";
+  const ranges: PageTextData["ranges"] = [];
+
+  items.forEach((item, itemIndex) => {
+    const str = item.str ?? "";
+    const start = text.length;
+    text += str;
+    ranges.push({ start, end: start + str.length, itemIndex });
+  });
+
+  return {
+    text,
+    items,
+    ranges,
+    viewportTransform: viewport.transform,
+    viewportSize: { width: viewport.width, height: viewport.height },
+    styles: normalizeTextStyles(textContent.styles),
+  };
+}
+
+type TextItemBox = {
+  start: number;
+  end: number;
+  origin: [number, number];
+  advance: [number, number];
+  up: [number, number];
+  width: number;
+  ascent: number;
+  descent: number;
+};
+
+const itemBoxCache = new WeakMap<PageTextData, TextItemBox[]>();
+
+function textItemBoxes(pageData: PageTextData): TextItemBox[] {
+  const cached = itemBoxCache.get(pageData);
+  if (cached) return cached;
+  const viewportScale =
+    Math.hypot(
+      clampFinite(pageData.viewportTransform[0] ?? 0),
+      clampFinite(pageData.viewportTransform[1] ?? 0),
+    ) || 1;
+  const boxes: TextItemBox[] = [];
+  for (const range of pageData.ranges) {
+    const item = pageData.items[range.itemIndex];
+    if (!item?.str || !item.transform || !item.str.trim()) continue;
+    const m = multiplyPdfMatrices(pageData.viewportTransform, item.transform);
+    if (m.length < 6) continue;
+    const advanceLength = Math.hypot(clampFinite(m[0]), clampFinite(m[1]));
+    const upLength = Math.hypot(clampFinite(m[2]), clampFinite(m[3]));
+    const fontHeight = upLength || clampFinite(item.height ?? 0, 12) * viewportScale || 12;
+    boxes.push({
+      start: range.start,
+      end: range.end,
+      origin: [m[4], m[5]],
+      advance: advanceLength > 0 ? [m[0] / advanceLength, m[1] / advanceLength] : [1, 0],
+      up: upLength > 0 ? [m[2] / upLength, m[3] / upLength] : [0, -1],
+      width: clampFinite(item.width ?? 0) * viewportScale || item.str.length * fontHeight * 0.5,
+      ascent: fontHeight * 0.85,
+      descent: fontHeight * 0.25,
+    });
+  }
+  itemBoxCache.set(pageData, boxes);
+  return boxes;
+}
+
+/**
+ * The text offset nearest a point (CSS px at 100%, like the search boxes):
+ * the closest item by distance to its box, then the glyph boundary along its
+ * baseline, assuming even glyph widths. Null when no text is within `reach`.
+ */
+export function textOffsetAtPoint(
+  pageData: PageTextData,
+  x: number,
+  y: number,
+  reach = Infinity,
+): number | null {
+  let best: { distance: number; offset: number } | null = null;
+  for (const box of textItemBoxes(pageData)) {
+    const dx = x - box.origin[0];
+    const dy = y - box.origin[1];
+    const along = dx * box.advance[0] + dy * box.advance[1];
+    const rise = dx * box.up[0] + dy * box.up[1];
+    const outsideAlong = along < 0 ? -along : along > box.width ? along - box.width : 0;
+    const outsideRise = rise > box.ascent ? rise - box.ascent : rise < -box.descent ? -box.descent - rise : 0;
+    // Lines matter more than columns: being on the wrong line costs more.
+    const distance = Math.hypot(outsideAlong, outsideRise * 3);
+    if (distance > reach) continue;
+    if (best && distance >= best.distance) continue;
+    const length = box.end - box.start;
+    const fraction = box.width > 0 ? Math.min(1, Math.max(0, along / box.width)) : 0;
+    best = { distance, offset: box.start + Math.round(fraction * length) };
+  }
+  return best?.offset ?? null;
 }
 
 export async function loadPageTextData(
@@ -462,30 +605,9 @@ export async function loadPageTextData(
   let promise = pageCache.get(entry.key);
   if (!promise) {
     promise = (async () => {
-      const doc = await loadPdfDocument(entry.signedUrl!, pdfCache);
+      const doc = await loadPdfDocument(entry, pdfCache);
       const page = await doc.getPage(entry.pageIndex + 1);
-      const textContent = await page.getTextContent();
-      const viewport = page.getViewport({ scale: PDF_DPI_FACTOR });
-      const items = (textContent.items ?? [])
-        .map(normalizeTextItem)
-        .filter((item): item is TextItemLike => item !== null);
-      let text = "";
-      const ranges: PageTextData["ranges"] = [];
-
-      items.forEach((item, itemIndex) => {
-        const str = item.str ?? "";
-        const start = text.length;
-        text += str;
-        ranges.push({ start, end: start + str.length, itemIndex });
-      });
-
-      return {
-        text,
-        items,
-        ranges,
-        viewportTransform: viewport.transform,
-        styles: normalizeTextStyles(textContent.styles),
-      };
+      return buildPageTextData(page);
     })();
     pageCache.set(entry.key, promise);
   }
@@ -497,7 +619,7 @@ export async function renderPdfThumbnail(
   pdfCache: Map<string, Promise<PdfDocumentLike>>,
 ) {
   if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
-  const doc = await loadPdfDocument(entry.signedUrl, pdfCache);
+  const doc = await loadPdfDocument(entry, pdfCache);
   const page = await doc.getPage(entry.pageIndex + 1);
   const viewport = page.getViewport({ scale: THUMBNAIL_SCALE });
   const canvas = document.createElement("canvas");

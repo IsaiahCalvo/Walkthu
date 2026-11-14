@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  loadCachedPagePreview,
+  storePagePreview,
+} from "@/lib/device-cache/page-preview-cache";
 import type { FloorRecord } from "@/lib/walkthroughs";
-import type { SheetEntry } from "./floor-rail-model";
+import { resolveActiveFloorAsset, type SheetEntry } from "./floor-rail-model";
 import {
   renderPdfThumbnail,
   type PageTextData,
@@ -18,12 +22,40 @@ export type FloorRailThumbnailCaches = {
   pageText: Map<string, Promise<PageTextData | null>>;
 };
 
+type PreviewCache = {
+  load: typeof loadCachedPagePreview;
+  store: typeof storePagePreview;
+};
+
+const DEVICE_PREVIEW_CACHE: PreviewCache = {
+  load: loadCachedPagePreview,
+  store: storePagePreview,
+};
+
+function deviceKeyFor(entry: SheetEntry) {
+  return entry.assetId && entry.assetStoragePath
+    ? { assetId: entry.assetId, storagePath: entry.assetStoragePath }
+    : null;
+}
+
+/** Changes only when a floor's file changes, not on every data refresh. */
+function floorAssetSignature(floors: FloorRecord[]) {
+  return floors
+    .map((floor) => {
+      const asset = resolveActiveFloorAsset(floor);
+      return `${floor.id}:${asset?.id ?? ""}:${asset?.storage_path ?? ""}`;
+    })
+    .join("|");
+}
+
 export function useFloorRailThumbnails({
   floors,
   renderThumbnail = renderPdfThumbnail,
+  previewCache = DEVICE_PREVIEW_CACHE,
 }: {
   floors: FloorRecord[];
   renderThumbnail?: ThumbnailRenderer;
+  previewCache?: PreviewCache;
 }) {
   const [thumbnails, setThumbnails] = useState<
     Record<string, SheetThumbnailRecord>
@@ -42,16 +74,31 @@ export function useFloorRailThumbnails({
     thumbnailsRef.current = thumbnails;
   }, [thumbnails]);
 
+  const assetSignature = floorAssetSignature(floors);
+  const previousSignatureRef = useRef(assetSignature);
   useEffect(() => {
+    if (previousSignatureRef.current === assetSignature) return;
+    previousSignatureRef.current = assetSignature;
     caches.pageText.clear();
     loadingThumbsRef.current.clear();
     thumbnailsRef.current = {};
     queueMicrotask(() => setThumbnails({}));
-  }, [caches, floors]);
+  }, [caches, assetSignature]);
 
   const handleThumbnailVisible = useCallback(
-    (entry: SheetEntry) => {
-      if (entry.assetFormat !== "pdf") return;
+    (shown: SheetEntry) => {
+      if (shown.assetFormat !== "pdf") return;
+      // An added page uses its source page's thumbnail: a copy shows it, a
+      // blank page takes only its shape.
+      const entry =
+        shown.sourcePageIndex !== undefined
+          ? {
+              ...shown,
+              blank: undefined,
+              key: `${shown.floorId}:${shown.sourcePageIndex}`,
+              pageIndex: shown.sourcePageIndex,
+            }
+          : shown;
       if (
         thumbnailsRef.current[entry.key] ||
         loadingThumbsRef.current.has(entry.key)
@@ -59,7 +106,19 @@ export function useFloorRailThumbnails({
         return;
       }
       loadingThumbsRef.current.add(entry.key);
-      renderThumbnail(entry, caches.pdf)
+      const deviceKey = deviceKeyFor(entry);
+      const loadThumbnail = async () => {
+        if (deviceKey) {
+          const cached = await previewCache.load(deviceKey, entry.pageIndex);
+          if (cached) return cached;
+        }
+        const rendered = await renderThumbnail(entry, caches.pdf);
+        if (rendered && deviceKey) {
+          void previewCache.store(deviceKey, entry.pageIndex, rendered);
+        }
+        return rendered;
+      };
+      loadThumbnail()
         .then((thumbnail) => {
           if (!thumbnail) return;
           setThumbnails((current) => {
@@ -75,7 +134,7 @@ export function useFloorRailThumbnails({
           loadingThumbsRef.current.delete(entry.key);
         });
     },
-    [caches.pdf, renderThumbnail],
+    [caches.pdf, previewCache, renderThumbnail],
   );
 
   return {

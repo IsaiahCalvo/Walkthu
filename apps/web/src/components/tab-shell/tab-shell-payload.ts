@@ -100,6 +100,22 @@ export function mergeWalkthroughPayload(
   return next;
 }
 
+/**
+ * Takes a fresh full load's content (nodes, marks, notes, attachments, page
+ * order) after the server added rows, such as a page copy. Floors keep their
+ * loaded file links, so the open sheets do not load again.
+ */
+export function replaceWalkthroughContent(
+  prev: Map<string, WalkthroughDetails>,
+  details: WalkthroughDetails,
+): Map<string, WalkthroughDetails> {
+  const existing = prev.get(details.id);
+  if (!existing) return prev;
+  const next = new Map(prev);
+  next.set(details.id, { ...details, floors: existing.floors });
+  return next;
+}
+
 export function applyNodeTypePatchToRegistry(
   prev: Map<string, WalkthroughDetails>,
   patch: WalkthroughNodeTypePatch,

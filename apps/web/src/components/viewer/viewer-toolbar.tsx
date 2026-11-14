@@ -6,6 +6,7 @@ import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
   type WalkthroughStrokeSelectionStyle,
+  type WalkthroughStrokeStylePatch,
 } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "./viewer-active-state";
 import {
@@ -26,8 +27,21 @@ import {
   requestAnnotationHistory,
   type UndoRedoAvailability,
 } from "./stroke-layer/undo-command-bus";
-import { AnnotationToolDock } from "./annotation-tool-dock";
+import {
+  AnnotationToolDock,
+  ArrowheadControl,
+  CLOUD_TOOLS,
+  FILL_TOOLS,
+  FillControl,
+  CloudBumpControl,
+  StyleControl,
+  TextFormatControl,
+} from "./annotation-tool-dock";
+import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
+import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
+import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
+import { isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
 import {
   captureFavoriteToolPreset,
   favoriteToolPresetMatches,
@@ -44,7 +58,11 @@ export type ToolId =
   | "eraser"
   | "text"
   | "callout"
-  | ShapeToolId;
+  | "stamp"
+  | "text-highlight"
+  | ShapeToolId
+  | PathToolId
+  | MeasureToolId;
 
 export const VIEWER_TOOLS: Array<{
   id: ToolId;
@@ -57,7 +75,11 @@ export const VIEWER_TOOLS: Array<{
     | "survey-eraser-ccw"
     | "survey-text"
     | "survey-callout"
-    | ShapeToolId;
+    | "stamp"
+    | "text-highlight"
+    | ShapeToolId
+    | PathToolId
+    | MeasureToolId;
   label: string;
   ariaLabel: string;
 }> = [
@@ -111,12 +133,43 @@ export const VIEWER_TOOLS: Array<{
     label: "Ellipse",
     ariaLabel: "Ellipse tool",
   },
+  {
+    id: "shape-polyline",
+    icon: "shape-polyline",
+    label: "Polyline",
+    ariaLabel: "Polyline tool",
+  },
+  {
+    id: "shape-polygon",
+    icon: "shape-polygon",
+    label: "Polygon",
+    ariaLabel: "Polygon tool",
+  },
+  {
+    id: "measure-length",
+    icon: "measure-length",
+    label: "Measure length",
+    ariaLabel: "Measure length tool",
+  },
+  {
+    id: "measure-area",
+    icon: "measure-area",
+    label: "Measure area",
+    ariaLabel: "Measure area tool",
+  },
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
     id: "callout",
     icon: "survey-callout",
     label: "Callout",
     ariaLabel: "Callout tool",
+  },
+  { id: "stamp", icon: "stamp", label: "Stamp", ariaLabel: "Stamp tool" },
+  {
+    id: "text-highlight",
+    icon: "text-highlight",
+    label: "Highlight text",
+    ariaLabel: "Highlight text tool",
   },
 ];
 
@@ -249,6 +302,32 @@ export function ViewerToolIcon({ icon }: { icon: IconName }) {
           <circle cx="12" cy="12" r="10" {...stroke} />
         </svg>
       );
+    case "shape-polyline":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <polyline points="3 18 9 8 15 15 21 5" {...stroke} />
+        </svg>
+      );
+    case "shape-polygon":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <polygon points="12 3 21 10 17 20 7 20 3 10" {...stroke} />
+        </svg>
+      );
+    case "measure-length":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <rect x="2.5" y="8" width="19" height="8" rx="1" {...stroke} />
+          <path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5" {...stroke} />
+        </svg>
+      );
+    case "measure-area":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <path d="M4 4h16v16H4z" {...stroke} strokeDasharray="3 2" />
+          <path d="M8 16V8l8 8V8" {...stroke} />
+        </svg>
+      );
     case "survey-text":
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
@@ -266,6 +345,21 @@ export function ViewerToolIcon({ icon }: { icon: IconName }) {
           <line x1="7" y1="12" x2="13" y2="12" {...stroke} />
         </svg>
       );
+    case "text-highlight":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <rect x="3" y="9" width="18" height="8" rx="1" fill="currentColor" opacity="0.35" />
+          <path d="M7 15 10 6h1l3 9M8 12h5" {...stroke} />
+          <line x1="16" y1="7" x2="16" y2="15" {...stroke} />
+        </svg>
+      );
+    case "stamp":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+          <rect x="3" y="7" width="18" height="10" {...stroke} />
+          <line x1="7" y1="12" x2="17" y2="12" {...stroke} />
+        </svg>
+      );
   }
 }
 
@@ -278,9 +372,12 @@ const READONLY_VISIBLE_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
 const DRAW_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["pen", "highlighter", "eraser"] as ToolId[]).includes(tool.id),
 );
-const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeTool(tool.id));
+function isShapeGroupTool(tool: ToolId) {
+  return isShapeTool(tool) || isPathTool(tool) || isMeasureTool(tool);
+}
+const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeGroupTool(tool.id));
 const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
-  (["text", "callout"] as ToolId[]).includes(tool.id),
+  (["text", "callout", "stamp", "text-highlight"] as ToolId[]).includes(tool.id),
 );
 
 function ToolButtonTooltip({
@@ -369,7 +466,7 @@ export function ViewerToolbar({
     activeViewer.walkthroughId,
     activeViewer.isActive,
   );
-  const activeGroup = isShapeTool(activeTool)
+  const activeGroup = isShapeGroupTool(activeTool)
     ? "shapes"
     : DRAW_TOOLS.some((tool) => tool.id === activeTool)
       ? "draw"
@@ -387,7 +484,7 @@ export function ViewerToolbar({
       return;
     }
     if (DRAW_TOOLS.some((tool) => tool.id === toolId)) setLastDrawTool(toolId);
-    if (isShapeTool(toolId)) setLastShapeTool(toolId);
+    if (isShapeGroupTool(toolId)) setLastShapeTool(toolId);
     if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
     onToolChange(toolId);
   }
@@ -533,7 +630,9 @@ export function ViewerToolbar({
                 activeTool === "eraser" ||
                 activeTool === "text" ||
                 activeTool === "callout" ||
-                isShapeTool(activeTool) ? (
+                activeTool === "stamp" ||
+                activeTool === "text-highlight" ||
+                isShapeGroupTool(activeTool) ? (
                   <>
                     <span className="mx-1 h-5 w-px bg-[var(--border-1)]" />
                     <AnnotationToolDock
@@ -741,7 +840,7 @@ function StrokeStyleFlyout({
     : activeTool === "highlighter"
       ? "highlighter"
       : "pen";
-  const applyInk = (patch: { color?: string; widthPx?: number }) => {
+  const applyInk = (patch: WalkthroughStrokeStylePatch) => {
     if (selected) {
       if (selectedStyle && ownsActiveViewer && activeWalkthroughId) {
         dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
@@ -751,8 +850,11 @@ function StrokeStyleFlyout({
       }
       return;
     }
-    if (inkTool === "pen") store.setPenStyle(patch);
-    else store.setHighlighterStyle(patch);
+    // Text format applies only to a selected text box; pens have none.
+    const { textFormat, ...inkPatch } = patch;
+    void textFormat;
+    if (inkTool === "pen") store.setPenStyle(inkPatch);
+    else store.setHighlighterStyle(inkPatch);
   };
 
   return (
@@ -790,6 +892,58 @@ function StrokeStyleFlyout({
           )}
           current={selectedStyle ?? styles[inkTool]}
           onChange={applyInk}
+        />
+      ) : null}
+      {selected && selectedStyle?.shapeKind ? (
+        <>
+          <StyleControl
+            value={selectedStyle.lineStyle ?? "solid"}
+            onChange={(lineStyle) => applyInk({ lineStyle })}
+            placement="command-bar"
+            allowCloud={
+              !selectedStyle.measure &&
+              CLOUD_TOOLS.has(`shape-${selectedStyle.shapeKind}`)
+            }
+          />
+          {selectedStyle.lineStyle === "cloud" ? (
+            <CloudBumpControl
+              value={selectedStyle.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY}
+              onChange={(cloudIntensity) => applyInk({ cloudIntensity })}
+            />
+          ) : null}
+          {FILL_TOOLS.has(`shape-${selectedStyle.shapeKind}`) && !selectedStyle.measure ? (
+            <FillControl
+              color={selectedStyle.fillColor}
+              opacity={selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY}
+              onChange={applyInk}
+              placement="command-bar"
+            />
+          ) : null}
+          {selectedStyle.shapeKind === "line" || selectedStyle.shapeKind === "polyline" ? (
+            <>
+              <ArrowheadControl
+                end="start"
+                value={selectedStyle.startArrowhead ?? "none"}
+                onChange={(startArrowhead) => applyInk({ startArrowhead })}
+                placement="command-bar"
+              />
+              <ArrowheadControl
+                end="end"
+                value={selectedStyle.endArrowhead ?? "none"}
+                onChange={(endArrowhead) => applyInk({ endArrowhead })}
+                placement="command-bar"
+              />
+            </>
+          ) : null}
+        </>
+      ) : null}
+      {selected && selectedStyle?.textKind ? (
+        <TextFormatControl
+          format={selectedStyle.textFormat}
+          onChange={(textFormat) => applyInk({ textFormat })}
+          boxKind={selectedStyle.textKind}
+          markColor={selectedStyle.color}
+          placement="command-bar"
         />
       ) : null}
     </div>

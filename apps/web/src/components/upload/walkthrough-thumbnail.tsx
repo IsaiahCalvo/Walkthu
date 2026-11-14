@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  loadLiveThumbnail,
+  onLiveThumbnailChanged,
+  type LiveThumbnail,
+} from "@/lib/device-cache/live-thumbnail-cache";
 import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
 
 type Thumbnail = {
@@ -50,7 +55,63 @@ function aspectFromSize(width: number | null, height: number | null) {
   return "4 / 3";
 }
 
+/**
+ * The picture the viewer last made of this walkthrough on this device, with
+ * nodes and markup. Null until loaded, so the server render still matches.
+ */
+function useLiveThumbnail(walkthroughId: string) {
+  const [live, setLive] = useState<LiveThumbnail | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      void loadLiveThumbnail(walkthroughId).then((next) => {
+        if (!cancelled && next) setLive(next);
+      });
+    };
+    load();
+    const stop = onLiveThumbnailChanged((changedId) => {
+      if (changedId === walkthroughId) load();
+    });
+    return () => {
+      cancelled = true;
+      stop();
+    };
+  }, [walkthroughId]);
+  return live;
+}
+
 export function WalkthroughThumbnail({
+  walkthroughId,
+  thumbnail,
+}: {
+  walkthroughId: string;
+  thumbnail?: Thumbnail;
+}) {
+  const live = useLiveThumbnail(walkthroughId);
+  if (live) {
+    return (
+      <div
+        className="w-full overflow-hidden bg-white"
+        style={{ aspectRatio: `${live.width} / ${live.height}` }}
+      >
+        {/* Data URL made on this device by the viewer. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          data-live-thumbnail="true"
+          src={live.src}
+          alt="Walkthrough preview"
+          className="h-full w-full object-contain"
+          draggable={false}
+        />
+      </div>
+    );
+  }
+  return (
+    <ServerThumbnail walkthroughId={walkthroughId} thumbnail={thumbnail} />
+  );
+}
+
+function ServerThumbnail({
   walkthroughId,
   thumbnail,
 }: {

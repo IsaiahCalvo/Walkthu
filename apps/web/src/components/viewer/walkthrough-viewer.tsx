@@ -2,6 +2,8 @@
 
 import {
   memo,
+  useCallback,
+  useEffect,
   useRef,
   useState,
   type Dispatch,
@@ -17,6 +19,14 @@ import {
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
+import { PageOrderDisplayProvider } from "./page-order-display";
+import { PageOrderHistoryHandler } from "./page-order-history";
+import { useSheetPageActions, usePageOrderLayout } from "./use-sheet-page-actions";
+import { useViewerPageOrder } from "./use-viewer-page-order";
+import { ViewerHistoryProvider } from "./viewer-history";
+import type { MarkupRow } from "./markups/markups-model";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { publishCanvasPageActions } from "./canvas-page-actions";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
@@ -29,6 +39,7 @@ import { useViewerAudioSession } from "./use-viewer-audio-session";
 import { useViewerDragPan } from "./use-viewer-drag-pan";
 import { useViewerInitialCentering } from "./use-viewer-initial-centering";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
+import { useLiveThumbnailCapture } from "./use-live-thumbnail-capture";
 import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
@@ -70,6 +81,28 @@ function notifyViewerInteraction() {
     viewerInteractionRafId = null;
     dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
   });
+}
+
+type FloorRailProps = Parameters<typeof FloorRail>[0];
+
+/** The rail's page menu and drag, inside the undo list's provider. */
+function FloorRailWithPageActions({
+  pageActionsInput,
+  ...railProps
+}: FloorRailProps & {
+  pageActionsInput: Parameters<typeof useSheetPageActions>[0];
+}) {
+  const { walkthroughId } = pageActionsInput;
+  const onPageCopied = useCallback(
+    () => dispatchWalkthroughEvent("walkthrough.content.reload", { walkthroughId }),
+    [walkthroughId],
+  );
+  const pageActions = useSheetPageActions({ ...pageActionsInput, onPageCopied });
+  useEffect(
+    () => publishCanvasPageActions(walkthroughId, pageActions),
+    [pageActions, walkthroughId],
+  );
+  return <FloorRail {...railProps} pageActions={pageActions} />;
 }
 
 export const WalkthroughViewer = memo(function WalkthroughViewer({
@@ -147,6 +180,13 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     initialViewerSession,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
+  const canEditPages = mode === "edit" && isActive;
+  const pageOrder = useViewerPageOrder({
+    walkthroughId: initialData.id,
+    initialOrder: initialData.pageOrder,
+    initialRevision: initialData.pageOrderRevision,
+    canEdit: canEditPages,
+  });
   const floorCount = initialData.floors.length;
   const isEmpty = floorCount === 0;
   const {
@@ -161,12 +201,14 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setActiveSearchResultId,
     handleJump,
     handleJumpToSearchResult,
+    handleJumpToPagePoint,
     handlePageNumberChange,
     handlePagesLoaded,
     handleRendererReady,
   } = useViewerPageNavigation({
     isActive,
     initialActivePageKey: initialViewerSession?.activePageKey ?? null,
+    pageOrder: pageOrder.order,
     isEmpty,
     floors: initialData.floors,
     nodes: initialData.nodes,
@@ -180,6 +222,39 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     applyLiveTransform,
     setZoomMode,
     notifyViewerInteraction,
+  });
+
+  // A row in the Markups list: go to the mark and pick it.
+  const walkthroughId = initialData.id;
+  const handleOpenMarkup = useCallback(
+    async (row: MarkupRow) => {
+      if (!row.floorId) return;
+      if (mode === "edit") setActiveTool("select");
+      if (row.center) {
+        await handleJumpToPagePoint(row.floorId, row.pageIndex, row.center);
+      } else {
+        await handleJump(row.floorId, row.pageIndex);
+      }
+      if (mode === "edit") {
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+          walkthroughId,
+          annotationIds: [row.id],
+        });
+      }
+    },
+    [handleJump, handleJumpToPagePoint, mode, setActiveTool, walkthroughId],
+  );
+
+  const pageLayout = usePageOrderLayout(
+    initialData.floors,
+    pdfPageCounts,
+    pageOrder.order,
+  );
+
+  useLiveThumbnailCapture({
+    walkthroughId: initialData.id,
+    floors: initialData.floors,
+    enabled: mode === "edit" && isActive,
   });
 
   usePersistViewerSession({
@@ -209,6 +284,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     onFitHeight,
   } = useViewerZoomControls({
     viewportRef,
+    zoomLayerRef,
+    activePageKey,
     transformRef,
     layerNaturalRef,
     zoomPerfRef,
@@ -251,6 +328,20 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     <ViewerActiveStateProvider
       value={{ walkthroughId: initialData.id, isActive }}
     >
+      <ViewerHistoryProvider walkthroughId={initialData.id}>
+      <PageOrderHistoryHandler
+        walkthroughId={initialData.id}
+        enabled={canEditPages}
+        saveOrder={pageOrder.saveOrder}
+      />
+      <PageOrderDisplayProvider
+        enabled={pageLayout.changed}
+        visibleKeys={pageLayout.visibleKeys}
+        hiddenKeys={pageLayout.hiddenKeys}
+        order={pageOrder.order}
+        rotations={pageLayout.rotations}
+        addedPages={pageLayout.addedPages}
+      >
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
         <div
           data-testid="walkthrough-viewer"
@@ -294,7 +385,17 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             data-popup-portal
             className="relative flex flex-1 min-h-0 overflow-hidden"
           >
-            <FloorRail
+            <FloorRailWithPageActions
+              pageActionsInput={{
+                walkthroughId: initialData.id,
+                layout: pageLayout,
+                enabled: canEditPages,
+                pending: pageOrder.pending,
+                error: pageOrder.error,
+                clearError: pageOrder.clearError,
+                saveOrder: pageOrder.saveOrder,
+              }}
+              pageOrder={pageOrder.order}
               walkthroughId={initialData.id}
               floors={initialData.floors}
               nodes={initialData.nodes}
@@ -306,6 +407,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               onActiveSearchResultChange={setActiveSearchResultId}
               onJump={handleJump}
               onJumpToSearchResult={handleJumpToSearchResult}
+              onOpenMarkup={handleOpenMarkup}
               footerAction={
                 mode === "edit" ? (
                   <ViewerRailActions
@@ -410,6 +512,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
           </div>
         </div>
       </ViewerModeProvider>
+      </PageOrderDisplayProvider>
+      </ViewerHistoryProvider>
     </ViewerActiveStateProvider>
   );
 });

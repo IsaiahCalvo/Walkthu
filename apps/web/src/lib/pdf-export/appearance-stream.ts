@@ -36,11 +36,14 @@ export function registerNormalAppearance({
   pdfDoc,
   rect,
   opacity,
+  fillOpacity,
   commands,
 }: {
   pdfDoc: PDFDocument;
   rect: PdfAnnotationRect;
   opacity: number;
+  /** Opacity of fills (ca) when it differs from the lines' (CA). */
+  fillOpacity?: number;
   commands: string;
 }): PDFRef {
   const width = rect.x2 - rect.x1;
@@ -59,7 +62,7 @@ export function registerNormalAppearance({
         GS0: {
           Type: "ExtGState",
           CA: opacity,
-          ca: opacity,
+          ca: fillOpacity ?? opacity,
         },
       },
     },

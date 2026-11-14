@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type RefObject,
@@ -38,7 +39,9 @@ import {
   initialRenderedPageIndices,
   replaceRenderedPageIndices,
 } from "./pdf-renderer-model";
+import { usePageOrderDisplay } from "./page-order-display";
 import { PdfRendererPages } from "./pdf-renderer-pages";
+import { usePdfDeviceSource } from "./use-pdf-device-source";
 import {
   usePdfPageGeometry,
   type PdfPageGeometryPreparationResult,
@@ -86,6 +89,11 @@ type Props = {
   // Page wrappers use floorId in data-page-key for rail navigation.
   floorId: string;
   assetId?: string;
+  /**
+   * Write-once storage path of the asset. With `assetId` it keys the copy of
+   * the PDF kept on this device; without it nothing is cached.
+   */
+  storagePath?: string | null;
   /** Observer root; defaults to the browser viewport. */
   viewportRef?: RefObject<HTMLElement | null>;
   /** Registers the renderer handle by floor; callbacks survive next/dynamic. */
@@ -128,12 +136,23 @@ function PdfRendererSession({
   onPagesLoaded,
   floorId,
   assetId = floorId,
+  storagePath = null,
   viewportRef,
   onReady,
   searchResultsByPage,
   activeSearchResultId,
 }: PdfRendererSessionProps) {
+  const pageOrder = usePageOrderDisplay();
   const [pages, setPages] = useState<number | null>(null);
+  const deviceCacheKey = useMemo(
+    () => (storagePath ? { assetId, storagePath } : null),
+    [assetId, storagePath],
+  );
+  const {
+    documentFile,
+    source: documentSource,
+    rememberDocument,
+  } = usePdfDeviceSource(file, deviceCacheKey);
   const [error, setError] = useState<Error | null>(null);
   const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(
     null,
@@ -609,10 +628,11 @@ function PdfRendererSession({
       data-state={isActive ? "active" : "inactive"}
       data-floor-id={floorId}
       data-pdf-asset-id={assetId}
-      className="relative"
-      style={{ width: documentColumnWidth }}
+      data-pdf-source={documentSource}
+      className={pageOrder.positions ? "contents" : "relative"}
+      style={pageOrder.positions ? undefined : { width: documentColumnWidth }}
     >
-      {preview && previewDismissedFor !== file && !previewFailed ? (
+      {!pageOrder.positions && preview && previewDismissedFor !== file && !previewFailed ? (
         <div
           className="pointer-events-none absolute left-1/2 top-0 z-[1] -translate-x-1/2 overflow-hidden bg-white"
           style={{
@@ -633,47 +653,55 @@ function PdfRendererSession({
           />
         </div>
       ) : null}
-      <Document
-        file={file}
-        options={PDF_DOCUMENT_RANGE_OPTIONS}
-        onLoadSuccess={(pdf) => {
-          pagesRef.current = pdf.numPages;
-          handleDocumentLoad(pdf);
-          setPages(pdf.numPages);
-          ensurePagesReady(
-            initialPageLoadIndices(pdf.numPages),
-            INITIAL_BASE_SCALE,
-          );
-        }}
-        onLoadError={(e) =>
-          setError(e instanceof Error ? e : new Error(String(e)))
-        }
-        loading={
-          <PageShimmer
-            width={SHIMMER_WIDTH_PX * scale}
-            height={SHIMMER_HEIGHT_PX * scale}
-          />
-        }
-        className="flex w-full flex-col gap-6"
-      >
-        <PdfRendererPages
-          pages={pages}
-          scale={scale}
-          pageBaseScales={pageBaseScales}
-          renderedPageIndices={renderedPageIndices}
-          floorId={floorId}
-          assetId={assetId}
-          activeTool={activeTool}
-          searchResultsByPage={searchResultsByPage}
-          activeSearchResultId={activeSearchResultId}
-          documentKey={file}
-          documentColumnWidth={documentColumnWidth}
-          defaultPageSize={defaultPageSize}
-          pageSizes={pageSizes}
-          onPageLoadSuccess={handlePageLoadSuccess}
-          onPageRenderSuccess={handlePageRenderSuccess}
+      {documentFile === null ? (
+        <PageShimmer
+          width={SHIMMER_WIDTH_PX * scale}
+          height={SHIMMER_HEIGHT_PX * scale}
         />
-      </Document>
+      ) : (
+        <Document
+          file={documentFile}
+          options={PDF_DOCUMENT_RANGE_OPTIONS}
+          onLoadSuccess={(pdf) => {
+            rememberDocument(pdf);
+            pagesRef.current = pdf.numPages;
+            handleDocumentLoad(pdf);
+            setPages(pdf.numPages);
+            ensurePagesReady(
+              initialPageLoadIndices(pdf.numPages),
+              INITIAL_BASE_SCALE,
+            );
+          }}
+          onLoadError={(e) =>
+            setError(e instanceof Error ? e : new Error(String(e)))
+          }
+          loading={
+            <PageShimmer
+              width={SHIMMER_WIDTH_PX * scale}
+              height={SHIMMER_HEIGHT_PX * scale}
+            />
+          }
+          className={pageOrder.positions ? "contents" : "flex w-full flex-col gap-6"}
+        >
+          <PdfRendererPages
+            pages={pages}
+            scale={scale}
+            pageBaseScales={pageBaseScales}
+            renderedPageIndices={renderedPageIndices}
+            floorId={floorId}
+            assetId={assetId}
+            activeTool={activeTool}
+            searchResultsByPage={searchResultsByPage}
+            activeSearchResultId={activeSearchResultId}
+            documentKey={file}
+            documentColumnWidth={documentColumnWidth}
+            defaultPageSize={defaultPageSize}
+            pageSizes={pageSizes}
+            onPageLoadSuccess={handlePageLoadSuccess}
+            onPageRenderSuccess={handlePageRenderSuccess}
+          />
+        </Document>
+      )}
     </div>
   );
 }

@@ -1,7 +1,10 @@
 import {
   PDF_DPI_FACTOR,
+  basePageRasterScale,
   maxFullPageSharpRasterScale,
   maxRasterScaleForPage,
+  pdfRasterPixelBudget,
+  type PdfRasterPixelBudget,
 } from "./pdf-render-math";
 
 export type PdfPageSize = {
@@ -52,13 +55,22 @@ export function getPdfBaseScaleMetrics({
   devicePixelRatio,
   originalSize,
   naturalSize,
+  layoutSize = null,
   initialBaseScale,
+  budgetDevicePixelRatio = devicePixelRatio,
+  pixelBudget = pdfRasterPixelBudget(),
 }: {
   baseScale: number;
   devicePixelRatio: number;
   originalSize: PdfPageSize | null;
   naturalSize: PdfPageSize | null;
+  /** Page size known before the page loads; sizes the canvas budget early. */
+  layoutSize?: PdfPageSize | null;
   initialBaseScale: number;
+  /** DPR the budget is figured with. Kept steady across zoom so the retained
+   * canvas is not redrawn when the render DPR drops at deep zoom. */
+  budgetDevicePixelRatio?: number;
+  pixelBudget?: PdfRasterPixelBudget;
 }): PdfBaseScaleMetrics {
   const dpr = devicePixelRatio;
   const safeRasterScale = originalSize
@@ -67,7 +79,16 @@ export function getPdfBaseScaleMetrics({
         maxRasterScaleForPage(originalSize.width, originalSize.height, dpr),
       )
     : baseScale;
-  const cheapPageRasterScale = initialBaseScale;
+  const sizeForBudget = naturalSize ?? layoutSize;
+  const cheapPageRasterScale = sizeForBudget
+    ? basePageRasterScale(
+        sizeForBudget.width,
+        sizeForBudget.height,
+        budgetDevicePixelRatio,
+        initialBaseScale,
+        pixelBudget.basePixels,
+      )
+    : initialBaseScale;
   const effectiveVisibleDpr = dpr;
   const fullPageSharpRasterScale =
     naturalSize && originalSize
@@ -77,7 +98,8 @@ export function getPdfBaseScaleMetrics({
             naturalSize.width,
             naturalSize.height,
             dpr,
-            initialBaseScale,
+            cheapPageRasterScale,
+            pixelBudget.sharpPixels,
           ),
         )
       : safeRasterScale;

@@ -24,7 +24,10 @@ import {
   polylineBounds,
   resolvePointHit,
   resolveMarqueeHits,
+  localScale,
+  overlayScreenRect,
   screenBoundsToLocalBounds,
+  type ScreenRect,
   screenPointToLocalPoint,
   type MarqueeDirection,
   type MarqueeRect,
@@ -149,21 +152,6 @@ function annotationGeometryFromElement(
   };
 }
 
-function geometryScale({
-  overlayRect,
-  localWidth,
-  localHeight,
-}: {
-  overlayRect: DOMRect;
-  localWidth: number;
-  localHeight: number;
-}) {
-  return {
-    x: overlayRect.width > 0 && localWidth > 0 ? overlayRect.width / localWidth : 1,
-    y: overlayRect.height > 0 && localHeight > 0 ? overlayRect.height / localHeight : 1,
-  };
-}
-
 function importedAnnotationGeometriesFromElement({
   annotationEl,
   overlayRect,
@@ -171,7 +159,7 @@ function importedAnnotationGeometriesFromElement({
   localHeight,
 }: {
   annotationEl: HTMLElement | SVGElement;
-  overlayRect: DOMRect;
+  overlayRect: ScreenRect;
   localWidth: number;
   localHeight: number;
 }): MarqueeGeometry[] {
@@ -195,7 +183,7 @@ function importedAnnotationGeometriesFromElement({
   if (localBoxWidth <= 0 || localBoxHeight <= 0) return [];
 
   const strokeWidth = Number(annotationEl.dataset.pdfImportedAnnotationStrokeWidth);
-  const scale = geometryScale({ overlayRect, localWidth, localHeight });
+  const scale = localScale({ overlayRect, localWidth, localHeight });
   const averageScale = (scale.x + scale.y) / 2 || 1;
   const localStrokeWidth = Number.isFinite(strokeWidth)
     ? Math.max(strokeWidth, 8) / averageScale
@@ -378,7 +366,7 @@ function PinOverlayComponent({
   }
 
   function buildNodeSelectables(overlay: HTMLElement): MarqueeSelectable[] {
-    const overlayRect = overlay.getBoundingClientRect();
+    const overlayRect = overlayScreenRect(overlay);
     const localWidth = overlay.offsetWidth;
     const localHeight = overlay.offsetHeight;
     return nodes.map((node) => {
@@ -421,7 +409,7 @@ function PinOverlayComponent({
   function buildAnnotationSelectables(overlay: HTMLElement): MarqueeSelectable[] {
     const pageWrapper = overlay.parentElement;
     if (!pageWrapper) return [];
-    const overlayRect = overlay.getBoundingClientRect();
+    const overlayRect = overlayScreenRect(overlay);
     const localWidth = overlay.offsetWidth;
     const localHeight = overlay.offsetHeight;
     return Array.from(pageWrapper.querySelectorAll<SVGGraphicsElement>("[data-annotation-id]"))
@@ -456,7 +444,7 @@ function PinOverlayComponent({
   function buildImportedPdfAnnotationSelectables(overlay: HTMLElement): MarqueeSelectable[] {
     const pageWrapper = overlay.parentElement;
     if (!pageWrapper) return [];
-    const overlayRect = overlay.getBoundingClientRect();
+    const overlayRect = overlayScreenRect(overlay);
     const localWidth = overlay.offsetWidth;
     const localHeight = overlay.offsetHeight;
     const items: MarqueeSelectable[] = [];
@@ -512,7 +500,7 @@ function PinOverlayComponent({
     const point = screenPointToLocalPoint({
       clientX,
       clientY,
-      overlayRect: overlay.getBoundingClientRect(),
+      overlayRect: overlayScreenRect(overlay),
       localWidth: overlay.offsetWidth,
       localHeight: overlay.offsetHeight,
     });
@@ -655,7 +643,7 @@ function PinOverlayComponent({
     const start = screenPointToLocalPoint({
       clientX,
       clientY,
-      overlayRect: overlay.getBoundingClientRect(),
+      overlayRect: overlayScreenRect(overlay),
       localWidth: overlay.offsetWidth,
       localHeight: overlay.offsetHeight,
     });
@@ -685,7 +673,7 @@ function PinOverlayComponent({
     const end = screenPointToLocalPoint({
       clientX,
       clientY,
-      overlayRect: overlay.getBoundingClientRect(),
+      overlayRect: overlayScreenRect(overlay),
       localWidth: overlay.offsetWidth,
       localHeight: overlay.offsetHeight,
     });

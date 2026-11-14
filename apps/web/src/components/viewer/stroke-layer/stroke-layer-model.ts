@@ -2,6 +2,7 @@ import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
 import type { ToolId } from "../viewer-toolbar";
 import { isShapeTool, type ShapeToolId } from "./shape-geometry";
+import { isClickPathTool } from "./path-tool";
 import type { StrokePoint } from "./stroke-path";
 
 // Style defaults — keep in sync with tiptap-drawing-canvas-tools.ts so users
@@ -68,7 +69,10 @@ export function isStrokeLayerTool(tool: ToolId): boolean {
     tool === "eraser" ||
     tool === "text" ||
     tool === "callout" ||
-    isShapeTool(tool)
+    tool === "stamp" ||
+    tool === "text-highlight" ||
+    isShapeTool(tool) ||
+    isClickPathTool(tool)
   );
 }
 
@@ -96,10 +100,15 @@ export function pageAnnotationsApiUrl({
   return `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/annotations?${searchParams.toString()}`;
 }
 
+export function allAnnotationsApiUrl(walkthroughId: string): string {
+  return `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/annotations/all`;
+}
+
 // Enumerate all (floorId, pageIndex) pairs. Same as PinLayer.
 export function enumerateStrokeLayerPages(
   floors: ReadonlyArray<Pick<FloorRecord, "id">>,
   pageCount: Record<string, number>,
+  addedPages: readonly { floorId: string; pageIndex: number }[] = [],
 ): StrokeLayerPage[] {
   const result: StrokeLayerPage[] = [];
   for (const f of floors) {
@@ -110,6 +119,11 @@ export function enumerateStrokeLayerPages(
         pageIndex: i,
         pageKey: pageKeyFor(f.id, i),
       });
+    }
+    // Blank pages take marks like any page.
+    for (const page of addedPages) {
+      if (page.floorId !== f.id) continue;
+      result.push({ floorId: f.id, pageIndex: page.pageIndex, pageKey: pageKeyFor(f.id, page.pageIndex) });
     }
   }
   return result;

@@ -9,6 +9,8 @@ import {
 } from "react";
 import { recordViewerPerfEvent } from "./viewer-perf-telemetry";
 import type { ZoomMode } from "./zoom-controls";
+import type { FitMode } from "./zoom-controls-model";
+import { findFitPageRect, fitTransformForPage } from "./viewer-fit";
 import {
   MAX_SCALE,
   MIN_SCALE,
@@ -29,6 +31,8 @@ type ViewerZoomPerfSample = {
 
 type UseViewerZoomControlsArgs = {
   viewportRef: RefObject<HTMLDivElement | null>;
+  zoomLayerRef?: RefObject<HTMLDivElement | null>;
+  activePageKey?: string | null;
   transformRef: MutableRefObject<ViewerTransform>;
   layerNaturalRef: MutableRefObject<ViewerSize>;
   zoomPerfRef: MutableRefObject<ViewerZoomPerfSample>;
@@ -44,6 +48,8 @@ function roundMetric(value: number): number {
 
 export function useViewerZoomControls({
   viewportRef,
+  zoomLayerRef,
+  activePageKey = null,
   transformRef,
   layerNaturalRef,
   zoomPerfRef,
@@ -140,20 +146,56 @@ export function useViewerZoomControls({
     [applyZoomButton, setZoomMode],
   );
 
-  const onFitPage = useCallback(() => {
-    applyZoomButton(() => 1);
-    setZoomMode("fit-page");
-  }, [applyZoomButton, setZoomMode]);
+  // Fit the current page to the viewer, like Survey's Fit page / width /
+  // height. Falls back to 100% when no page has been laid out yet.
+  const applyFit = useCallback(
+    (mode: FitMode) => {
+      const viewport = viewportRef.current;
+      const layer = zoomLayerRef?.current ?? null;
+      const prev = transformRef.current;
+      const pageRect =
+        viewport && layer
+          ? findFitPageRect(viewport, layer, prev.scale, activePageKey)
+          : null;
+      const next =
+        viewport && pageRect
+          ? fitTransformForPage(
+              mode,
+              { w: viewport.clientWidth, h: viewport.clientHeight },
+              layerNaturalRef.current,
+              pageRect,
+            )
+          : null;
+      if (!next) {
+        applyZoomButton(() => 1);
+      } else {
+        notifyViewerInteraction();
+        applyLiveTransform(next);
+        recordViewerPerfEvent("zoom", {
+          source: mode,
+          percentZoom: Math.round(next.scale * 100),
+          scale: roundMetric(next.scale),
+          previousScale: roundMetric(prev.scale),
+        });
+      }
+      setZoomMode(mode);
+    },
+    [
+      activePageKey,
+      applyLiveTransform,
+      applyZoomButton,
+      layerNaturalRef,
+      notifyViewerInteraction,
+      setZoomMode,
+      transformRef,
+      viewportRef,
+      zoomLayerRef,
+    ],
+  );
 
-  const onFitWidth = useCallback(() => {
-    applyZoomButton(() => 1.5);
-    setZoomMode("fit-width");
-  }, [applyZoomButton, setZoomMode]);
-
-  const onFitHeight = useCallback(() => {
-    applyZoomButton(() => 1);
-    setZoomMode("fit-height");
-  }, [applyZoomButton, setZoomMode]);
+  const onFitPage = useCallback(() => applyFit("fit-page"), [applyFit]);
+  const onFitWidth = useCallback(() => applyFit("fit-width"), [applyFit]);
+  const onFitHeight = useCallback(() => applyFit("fit-height"), [applyFit]);
 
   return {
     onZoomIn,

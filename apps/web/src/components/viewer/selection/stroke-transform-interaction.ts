@@ -1,3 +1,8 @@
+import {
+  clientPointToLocalFraction,
+  unturnedScreenSize,
+  viewRotationOf,
+} from "../page-view-rotation";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   canonicalGeometry,
@@ -12,8 +17,10 @@ export type TransformSession = {
   initialStroke: AnnotationStroke;
   start: { x: number; y: number };
   bbox: SelectionBBox;
-  mode: "move" | "resize" | "rotate";
+  mode: "move" | "resize" | "rotate" | "tip" | "vertex";
   handle?: ResizeCorner;
+  /** The polygon or polyline corner a "vertex" drag moves. */
+  vertexIndex?: number;
   pointerId: number;
 };
 
@@ -44,8 +51,44 @@ export function strokeHitRegions(
   ) {
     return [];
   }
+  if (stroke.textMarkup) {
+    // A text highlight is picked anywhere on its bands.
+    return stroke.textMarkup.quads.map((quad, index) => ({
+      index,
+      left: quad[0].xPct * pageWidth,
+      top: quad[0].yPct * pageHeight,
+      width: Math.max(1, (quad[1].xPct - quad[0].xPct) * pageWidth),
+      height: Math.max(1, (quad[2].yPct - quad[0].yPct) * pageHeight),
+      angleDeg: 0,
+    }));
+  }
   const geometry = canonicalGeometry(stroke);
   if (!geometry) return [];
+  if (stroke.text && geometry.type === "centerline" && geometry.segments[0]?.length) {
+    // A text box is picked anywhere inside it, a callout also on its leader.
+    const ring = geometry.segments[0];
+    const xs = ring.map((point) => point.xPct * pageWidth);
+    const ys = ring.map((point) => point.yPct * pageHeight);
+    const box: StrokeHitRegion = {
+      index: 0,
+      left: Math.min(...xs),
+      top: Math.min(...ys),
+      width: Math.max(1, Math.max(...xs) - Math.min(...xs)),
+      height: Math.max(1, Math.max(...ys) - Math.min(...ys)),
+      angleDeg: 0,
+    };
+    const leader = geometry.segments[1];
+    if (!leader || leader.length < 2) return [box];
+    return [
+      box,
+      ...strokeHitRegions(
+        { ...stroke, text: undefined, points: leader, geometry: { type: "centerline", segments: [leader] } },
+        pageWidth,
+        pageHeight,
+        screenToLocal,
+      ).map((region, index) => ({ ...region, index: index + 1 })),
+    ];
+  }
   const hitHeight = Math.max(stroke.widthPx, 10) * screenToLocal;
   const chains =
     geometry.type === "centerline"
@@ -129,12 +172,27 @@ export function clientPointInSvg(
   }
   const rect = svg.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
-  const width = svg.clientWidth || rect.width;
-  const height = svg.clientHeight || rect.height;
-  return {
-    x: ((clientX - rect.left) / rect.width) * width,
-    y: ((clientY - rect.top) / rect.height) * height,
-  };
+  const rotation = viewRotationOf(svg);
+  const size = unturnedScreenSize(rect, rotation);
+  const width = svg.clientWidth || size.width;
+  const height = svg.clientHeight || size.height;
+  const { u, v } = clientPointToLocalFraction(rect, clientX, clientY, rotation);
+  return { x: u * width, y: v * height };
+}
+
+/** Where a point in the SVG's own units sits on screen. */
+export function svgPointToClient(
+  svg: SVGSVGElement,
+  x: number,
+  y: number,
+): { x: number; y: number } | null {
+  const matrix = svg.getScreenCTM?.();
+  if (!matrix || typeof svg.createSVGPoint !== "function") return null;
+  const point = svg.createSVGPoint();
+  point.x = x;
+  point.y = y;
+  const client = point.matrixTransform(matrix);
+  return Number.isFinite(client.x) && Number.isFinite(client.y) ? { x: client.x, y: client.y } : null;
 }
 
 export function screenToLocalScale(svg: SVGSVGElement | null): number {

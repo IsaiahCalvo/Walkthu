@@ -1,0 +1,89 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getWalkthroughDetails } from "@/lib/walkthroughs";
+import { GET } from "./route";
+
+const getCurrentUser = vi.fn(async (): Promise<{ id: string } | null> => ({ id: "user-1" }));
+vi.mock("@/lib/auth", () => ({
+  getCurrentUser: () => getCurrentUser(),
+}));
+
+vi.mock("@/lib/walkthroughs", () => ({
+  getWalkthroughDetails: vi.fn(),
+}));
+
+const cueQuery = {
+  select: vi.fn(() => cueQuery),
+  eq: vi.fn(() => cueQuery),
+  is: vi.fn(() => cueQuery),
+  order: vi.fn(() => cueQuery),
+  limit: vi.fn(async () => ({
+    data: [{ start_ms: 0, end_ms: 2_000, text: "Here it is." }],
+    error: null,
+  })),
+};
+const from = vi.fn(() => cueQuery);
+vi.mock("@/utils/supabase/server", () => ({
+  createClient: vi.fn(async () => ({ from })),
+}));
+
+const getDetails = vi.mocked(getWalkthroughDetails);
+
+const details = {
+  id: "w1",
+  name: "West Wing",
+  floors: [{ id: "f1", name: "L1", level_index: 0, active_asset_id: null, floor_assets: [] }],
+  nodes: [
+    { id: "n1", floor_id: "f1", nodeTypeId: null, title: "Camera 1", pageIndex: 0, xPct: 0.5, yPct: 0.5, updated_at: "" },
+  ],
+  nodeTypes: [],
+  nodeMedia: {},
+  nodeAudio: {},
+  nodeNotes: {},
+  audioRanges: [
+    { id: "r", recording_id: "rec", node_id: "n1", start_ms: 0, end_ms: 1_000, duration_ms: 1_000 },
+  ],
+  transcripts: [
+    { id: "raw", recording_id: "rec", kind: "raw", storage_path: "", created_at: "" },
+    { id: "clean", recording_id: "rec", kind: "cleaned", storage_path: "", created_at: "" },
+  ],
+  latestCompletedRecording: null,
+};
+
+describe("node list download", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("returns a private CSV attachment using the cleaned transcript", async () => {
+    getDetails.mockResolvedValue(details as never);
+    const response = await GET(new Request("http://localhost/x"), {
+      params: Promise.resolve({ id: "w1" }),
+    });
+    expect(getDetails).toHaveBeenCalledWith("w1", { detailLevel: "full" });
+    expect(response.headers.get("content-type")).toBe("text/csv; charset=utf-8");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("content-disposition")).toContain("West Wing - nodes.csv");
+    expect(from).toHaveBeenCalledWith("transcript_cues");
+    expect(cueQuery.eq).toHaveBeenCalledWith("transcript_id", "clean");
+    const text = await response.text();
+    expect(text).toContain("Camera 1");
+    expect(text).toContain("Here it is.");
+  });
+
+  it("answers 404 for a walkthrough the user cannot see", async () => {
+    getDetails.mockResolvedValue(null);
+    const response = await GET(new Request("http://localhost/x"), {
+      params: Promise.resolve({ id: "nope" }),
+    });
+    expect(response.status).toBe(404);
+  });
+
+  it("answers 401 instead of redirecting when signed out", async () => {
+    getCurrentUser.mockResolvedValueOnce(null);
+    const response = await GET(new Request("http://localhost/x"), {
+      params: Promise.resolve({ id: "w1" }),
+    });
+    expect(response.status).toBe(401);
+    expect(getDetails).not.toHaveBeenCalled();
+  });
+});

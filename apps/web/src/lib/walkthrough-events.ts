@@ -1,3 +1,5 @@
+import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { UserPreferences } from "@/lib/user-preferences";
 import type { AudioRangeRecord, WalkthroughDetails } from "@/lib/walkthroughs";
 
@@ -81,6 +83,33 @@ export type WalkthroughStrokeSelectionStyle = {
   kind: "pen" | "highlighter";
   color: string;
   widthPx: number;
+  /** Set for a saved shape, whose line style and endings can change too. */
+  shapeKind?: string;
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  startArrowhead?: ArrowheadStyle;
+  endArrowhead?: ArrowheadStyle;
+  /** "none" when a closed shape has no fill. */
+  fillColor?: string;
+  fillOpacity?: number;
+  /** A cloud's bump size, 1–20. */
+  cloudIntensity?: number;
+  /** Measurements keep a plain line: no cloud. */
+  measure?: boolean;
+  /** Set for a text box or callout, whose words can be formatted. */
+  textKind?: "text" | "callout";
+  textFormat?: TextFormat;
+};
+
+export type WalkthroughStrokeStylePatch = {
+  color?: string;
+  widthPx?: number;
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  startArrowhead?: ArrowheadStyle;
+  endArrowhead?: ArrowheadStyle;
+  fillColor?: string;
+  fillOpacity?: number;
+  cloudIntensity?: number;
+  textFormat?: TextFormatPatch;
 };
 
 export type WalkthroughBrowserEventPayloads = {
@@ -90,6 +119,8 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.preferences.updated": { preferences: UserPreferences };
   "walkthrough.tab.activated": WalkthroughTabActivatedPayload;
   "walkthrough.payload": WalkthroughDetails;
+  /** The server added rows (a page copy); load the walkthrough's content again. */
+  "walkthrough.content.reload": { walkthroughId: string };
   "walkthrough.node.placed": WalkthroughNodeStatDeltaPayload;
   "walkthrough.node.created": WalkthroughNodeStatDeltaPayload & {
     counted?: boolean;
@@ -132,7 +163,7 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;
-    patch: { color?: string; widthPx?: number };
+    patch: WalkthroughStrokeStylePatch;
   };
   "walkthrough.stroke.selectionStyle.changed": {
     walkthroughId: string;

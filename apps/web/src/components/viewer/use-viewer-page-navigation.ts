@@ -1,3 +1,5 @@
+import { isAddedPageIndex } from "@/lib/page-order";
+import type { PageOrderReference } from "@/lib/page-order";
 import {
   useCallback,
   useEffect,
@@ -83,9 +85,12 @@ function hasExactCurrentGeometry(
   );
 }
 
+const NO_PAGE_ORDER: readonly PageOrderReference[] = [];
+
 type UseViewerPageNavigationOptions = {
   isActive: boolean;
   initialActivePageKey: string | null;
+  pageOrder?: readonly PageOrderReference[];
   isEmpty: boolean;
   floors: FloorRecord[];
   nodes: NodeRecord[];
@@ -104,6 +109,7 @@ type UseViewerPageNavigationOptions = {
 export function useViewerPageNavigation({
   isActive,
   initialActivePageKey,
+  pageOrder = NO_PAGE_ORDER,
   isEmpty,
   floors,
   nodes,
@@ -139,8 +145,8 @@ export function useViewerPageNavigation({
     [searchResults],
   );
   const sheetEntries = useMemo(
-    () => deriveSheetEntries(floors, nodes, pdfPageCounts),
-    [floors, nodes, pdfPageCounts],
+    () => deriveSheetEntries(floors, nodes, pdfPageCounts, pageOrder),
+    [floors, nodes, pdfPageCounts, pageOrder],
   );
   const activePdfDocuments = useMemo(() => {
     const documents = new Map<string, PdfFloorDocument>();
@@ -241,7 +247,8 @@ export function useViewerPageNavigation({
           ? activePdfDocuments.get(candidateFloorId)
           : undefined;
         if (!document) continue;
-        if (index === targetFloorIndex) {
+        // A blank page is not in the file, so the whole file's layout is readied.
+        if (index === targetFloorIndex && !isAddedPageIndex(pageIndex)) {
           requirements.push({
             document,
             kind: "page",
@@ -450,6 +457,68 @@ export function useViewerPageNavigation({
     ],
   );
 
+  // Centre on a point of a sheet (a mark picked in the Markups list), zoomed
+  // in like a search hit. Falls back to a plain page jump.
+  const handleJumpToPagePoint = useCallback(
+    async (
+      floorId: string,
+      pageIndex: number,
+      point: { xPct: number; yPct: number },
+    ) => {
+      const request = beginPageJump();
+      const snapshots = await prepareGeometryForJump(floorId, pageIndex, request);
+      if (!snapshots || !isCurrentPageJump({ ...request, snapshots })) return false;
+      const layer = zoomLayerRef.current;
+      const viewport = viewportRef.current;
+      const sheetKey = `${floorId}:${pageIndex}`;
+      const target = document.querySelector(
+        `[data-page-key="${sheetKey}"]`,
+      ) as HTMLElement | null;
+      if (!layer || !viewport || !target || target.offsetWidth === 0) {
+        return handleJump(floorId, pageIndex);
+      }
+      const targetPdfDocument = activePdfDocuments.get(floorId);
+      if (
+        targetPdfDocument &&
+        target.dataset.pdfAssetId !== targetPdfDocument.assetId
+      ) {
+        return false;
+      }
+      const layerSize = getNavigationLayerSize(layer, layerNaturalRef.current);
+      layerNaturalRef.current = layerSize;
+      const next = transformForSearchResult({
+        offset: getElementOffsetWithinLayer(target, layer),
+        bounds: {
+          centerX: point.xPct * target.offsetWidth,
+          centerY: point.yPct * target.offsetHeight,
+        },
+        viewportWidth: viewport.clientWidth,
+        viewportHeight: viewport.clientHeight,
+        layerWidth: layerSize.w,
+        layerHeight: layerSize.h,
+        currentScale: transformRef.current.scale,
+      });
+      setActivePageKey(sheetKey);
+      applyLiveTransform(next);
+      setZoomMode("custom");
+      return true;
+    },
+    [
+      applyLiveTransform,
+      activePdfDocuments,
+      beginPageJump,
+      handleJump,
+      isCurrentPageJump,
+      layerNaturalRef,
+      prepareGeometryForJump,
+      setActivePageKey,
+      setZoomMode,
+      transformRef,
+      viewportRef,
+      zoomLayerRef,
+    ],
+  );
+
   const handlePageNumberChange = useCallback(
     (pageNumber: number) => {
       const entry = findSheetEntryByPageNumber(sheetEntries, pageNumber);
@@ -470,6 +539,7 @@ export function useViewerPageNavigation({
     setActiveSearchResultId,
     handleJump,
     handleJumpToSearchResult,
+    handleJumpToPagePoint,
     handlePageNumberChange,
     handlePagesLoaded,
     handleRendererReady,

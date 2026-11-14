@@ -1,5 +1,5 @@
 import {
-  IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX,
+  isImportedPdfAnnotationEditPageIndex,
   isImportedPdfAnnotationEditUuid,
   parsePersistedImportedPdfAnnotationEdit,
   type PersistedImportedPdfAnnotationEdit,
@@ -99,9 +99,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
       row.floor_id !== floorId ||
       row.asset_id !== assetId ||
       row.source_asset_id !== sourceAssetId ||
-      !Number.isInteger(row.page_index) ||
-      Number(row.page_index) < 0 ||
-      Number(row.page_index) > IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX
+      !isImportedPdfAnnotationEditPageIndex(row.page_index)
     ) {
       throw new PdfExportError("Confirmed imported PDF edits contain invalid data.");
     }

@@ -59,6 +59,76 @@ describe("annotation mutation contract", () => {
     })).toEqual({ ok: false, reason: "Invalid annotation stroke." });
   });
 
+  it("accepts polylines, polygons and measurements the database accepts", () => {
+    const create = (strokeValue: Record<string, unknown>) =>
+      normalizeAnnotationMutation({
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: MUTATION_ID,
+        operations: [{
+          type: "create",
+          annotationId: ANNOTATION_ID,
+          floorId: FLOOR_ID,
+          pageIndex: 0,
+          kind: "pen",
+          stroke: { color: "#111111", opacity: 1, widthPx: 2, ...strokeValue },
+        }],
+      });
+    const run = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.4, yPct: 0.1 },
+      { xPct: 0.4, yPct: 0.5 },
+    ];
+    const ring = [...run, run[0]!];
+    const flat = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.2, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const line = run.slice(0, 2);
+    const geometry = (points: typeof run) => ({ type: "centerline", segments: [points] });
+    const scale = { ptPerUnit: 18, unit: "ft", label: '1/4" = 1\'' };
+
+    expect(create({ points: run, geometry: geometry(run), shape: { kind: "polyline" } }).ok).toBe(true);
+    expect(create({ points: ring, geometry: geometry(ring), shape: { kind: "polygon" } }).ok).toBe(true);
+    // Open, flat or two-corner polygons are refused, as in the database.
+    expect(create({ points: run, geometry: geometry(run), shape: { kind: "polygon" } }).ok).toBe(false);
+    expect(create({ points: flat, geometry: geometry(flat), shape: { kind: "polygon" } }).ok).toBe(false);
+
+    const measured = create({
+      points: line,
+      geometry: geometry(line),
+      shape: { kind: "line" },
+      measure: { kind: "length", scale },
+    });
+    expect(measured.ok).toBe(true);
+    expect(
+      measured.ok && measured.value.operations[0]!.type === "create"
+        ? measured.value.operations[0]!.stroke.measure
+        : null,
+    ).toEqual({ kind: "length", scale });
+    expect(create({
+      points: ring,
+      geometry: geometry(ring),
+      shape: { kind: "polygon" },
+      measure: { kind: "area", scale },
+    }).ok).toBe(true);
+    // Length on a polygon, a measure on plain ink and a bad unit are refused.
+    expect(create({
+      points: ring,
+      geometry: geometry(ring),
+      shape: { kind: "polygon" },
+      measure: { kind: "length", scale },
+    }).ok).toBe(false);
+    expect(create({ points: line, geometry: geometry(line), measure: { kind: "length", scale } }).ok).toBe(false);
+    expect(create({
+      points: line,
+      geometry: geometry(line),
+      shape: { kind: "line" },
+      measure: { kind: "length", scale: { ...scale, unit: "mi" } },
+    }).ok).toBe(false);
+  });
+
   it("normalizes deterministic create and restore operations", () => {
     const shapeStroke = {
       ...stroke,
@@ -343,6 +413,96 @@ describe("annotation mutation contract", () => {
     expect(
       normalizeAnnotationMutation(
         mutation([update(1, { ...stroke, geometry, shape })]),
+      ),
+    ).toMatchObject({ ok: false });
+  });
+
+  it("keeps a text box's format and refuses one the database would refuse", () => {
+    const box = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.2 },
+      { xPct: 0.1, yPct: 0.2 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const withFormat = (format: unknown) =>
+      normalizeAnnotationMutation(
+        mutation([
+          update(1, {
+            ...stroke,
+            points: box,
+            geometry: { type: "centerline", segments: [box] },
+            text: { kind: "text", value: "Hello", fontSizePx: 16, format },
+          }),
+        ]),
+      );
+    const ok = withFormat({ bold: true, textAlign: "center" });
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      const operation = ok.value.operations[0];
+      expect(operation?.type === "update" && operation.stroke.text).toEqual({
+        kind: "text",
+        value: "Hello",
+        fontSizePx: 16,
+        format: { bold: true, textAlign: "center" },
+      });
+    }
+    const empty = withFormat({});
+    expect(empty.ok).toBe(true);
+    if (empty.ok) {
+      const operation = empty.value.operations[0];
+      expect(operation?.type === "update" && operation.stroke.text?.format).toBeUndefined();
+    }
+    expect(withFormat({ bold: 1 })).toMatchObject({ ok: false });
+    expect(withFormat({ size: 3 })).toMatchObject({ ok: false });
+  });
+
+  it("accepts a fill on closed shapes only and drops a 'none' fill", () => {
+    const ring = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.3 },
+      { xPct: 0.1, yPct: 0.3 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const closed = (shape: Record<string, unknown>) =>
+      normalizeAnnotationMutation(
+        mutation([
+          update(1, {
+            ...stroke,
+            points: ring,
+            geometry: { type: "centerline", segments: [ring] },
+            shape,
+          }),
+        ]),
+      );
+    const filled = closed({ kind: "rect", fillColor: "#ff0000", fillOpacity: 0.3 });
+    expect(filled.ok).toBe(true);
+    if (filled.ok) {
+      const operation = filled.value.operations[0];
+      expect(operation?.type === "update" && operation.stroke.shape).toEqual({
+        kind: "rect",
+        fillColor: "#ff0000",
+        fillOpacity: 0.3,
+      });
+    }
+    const cleared = closed({ kind: "polygon", fillColor: "none", fillOpacity: 0.3 });
+    expect(cleared.ok).toBe(true);
+    if (cleared.ok) {
+      const operation = cleared.value.operations[0];
+      expect(operation?.type === "update" && operation.stroke.shape).toEqual({ kind: "polygon" });
+    }
+    expect(closed({ kind: "rect", fillColor: "red" })).toMatchObject({ ok: false });
+    expect(closed({ kind: "rect", fillColor: "#ff0000", fillOpacity: 2 })).toMatchObject({ ok: false });
+    expect(
+      normalizeAnnotationMutation(
+        mutation([
+          update(1, {
+            ...stroke,
+            geometry: { type: "centerline", segments: [stroke.points] },
+            shape: { kind: "line", fillColor: "#ff0000" },
+          }),
+        ]),
       ),
     ).toMatchObject({ ok: false });
   });

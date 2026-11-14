@@ -70,10 +70,16 @@ const TOOL_IDS: ReadonlySet<ToolId> = new Set([
   "eraser",
   "text",
   "callout",
+  "stamp",
+  "text-highlight",
   "shape-line",
   "shape-arrow",
   "shape-rect",
   "shape-ellipse",
+  "shape-polyline",
+  "shape-polygon",
+  "measure-length",
+  "measure-area",
 ]);
 
 const TOOL_LABELS: Record<ToolId, string> = {
@@ -85,10 +91,16 @@ const TOOL_LABELS: Record<ToolId, string> = {
   eraser: "Eraser",
   text: "Text",
   callout: "Callout",
+  stamp: "Stamp",
+  "text-highlight": "Highlight text",
   "shape-line": "Line",
   "shape-arrow": "Arrow",
   "shape-rect": "Rectangle",
   "shape-ellipse": "Ellipse",
+  "shape-polyline": "Polyline",
+  "shape-polygon": "Polygon",
+  "measure-length": "Measure length",
+  "measure-area": "Measure area",
 };
 
 const DEFAULT_FAVORITES: FavoriteToolPreset[] = [

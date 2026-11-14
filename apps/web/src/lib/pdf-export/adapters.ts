@@ -1,9 +1,16 @@
 // Each adapter converts one normalized annotation into exactly one native PDF
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
+import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
+import { textBoxFrame, textFont, type TextFormat } from "@/lib/text-format";
+import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
+import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import { PDFName } from "pdf-lib";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
+import { measureLabelPt } from "@/lib/measure/measure-scale";
+import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
 import {
+  displaySizeForPage,
   pctPointToPdfPoint,
   pctRectToPdfRect,
   type MediaBoxSize,
@@ -15,6 +22,8 @@ import type {
   ExportHighlight,
   ExportInk,
   ExportLine,
+  ExportMeasureLabel,
+  ExportStamp,
   ExportPolygon,
   ExportSquare,
   ExportText,
@@ -127,13 +136,44 @@ function lineDashCommand(
 // Freehand ink → /Ink with an InkList (array of [x,y,x,y,...] sub-paths).
 export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   const { media, rotation, pdfDoc, page, userUnit } = ctx;
+  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
+  const pdfPaths = annotation.paths
+    .filter((path) => Array.isArray(path) && path.length > 0)
+    .map((path) => path.map((pct) => pctPointToPdfPoint(pct, media, rotation)));
+  // A cloud replaces its corner path with Survey's crowns, sized in points.
+  const cloud =
+    annotation.cloud && pdfPaths[0]
+      ? cloudCommands(
+          annotation.cloud.kind,
+          pdfPaths[0],
+          annotation.cloud.intensity,
+          strokeWidth,
+          1,
+        )
+      : null;
+  const heads =
+    annotation.arrowheads && pdfPaths[0]
+      ? pathArrowheads(pdfPaths[0], annotation.arrowheads.start, annotation.arrowheads.end, strokeWidth)
+      : [];
+  const cloudFill =
+    annotation.cloud?.fill && pdfPaths[0]
+      ? cloudFillCommands(
+          annotation.cloud.kind,
+          pdfPaths[0],
+          annotation.cloud.intensity,
+          strokeWidth,
+          1,
+        )
+      : null;
+  const linePaths = cloud ? [...sampleCloudCommands(cloud), ...pdfPaths.slice(1)] : pdfPaths;
+  const headPaths = heads.map((part) =>
+    part.type === "circle" ? circlePolyline(part) : part.closed ? [...part.points, part.points[0]!] : part.points,
+  );
   const inkList: number[][] = [];
   const bboxPoints: { x: number; y: number }[] = [];
-  for (const path of annotation.paths) {
-    if (!Array.isArray(path) || path.length === 0) continue;
+  for (const path of [...linePaths, ...headPaths]) {
     const flat: number[] = [];
-    for (const pct of path) {
-      const p = pctPointToPdfPoint(pct, media, rotation);
+    for (const p of path) {
       flat.push(p.x, p.y);
       bboxPoints.push(p);
     }
@@ -142,7 +182,6 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   if (inkList.length === 0) return null;
 
   const { minX, minY, maxX, maxY } = boundsFromPdfPoints(bboxPoints);
-  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
   const rect = strokePaddedPdfRect(
     { x1: minX, y1: minY, x2: maxX, y2: maxY },
     strokeWidth,
@@ -150,33 +189,69 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   );
   const color = cssColorToRgbTriplet(annotation.color);
   const opacity = clampOpacity(annotation.opacity);
-  const pathCommands = inkList
-    .map((path) => {
-      const [x, y, ...rest] = path;
-      const commands = [
-        `${pdfNumberToken(x! - rect.x1)} ${pdfNumberToken(y! - rect.y1)} m`,
-      ];
-      for (let index = 0; index < rest.length; index += 2) {
-        commands.push(
-          `${pdfNumberToken(rest[index]! - rect.x1)} ${pdfNumberToken(rest[index + 1]! - rect.y1)} l`,
-        );
-      }
-      commands.push("S");
-      return commands.join("\n");
+  const at = (x: number, y: number) =>
+    `${pdfNumberToken(x - rect.x1)} ${pdfNumberToken(y - rect.y1)}`;
+  const commandsText = (commands: NonNullable<typeof cloud>, paint: string) =>
+    commands
+      .map((command) =>
+        command[0] === "M"
+          ? `${at(command[1], command[2])} m`
+          : command[0] === "L"
+            ? `${at(command[1], command[2])} l`
+            : command[0] === "C"
+              ? `${at(command[1], command[2])} ${at(command[3], command[4])} ${at(command[5], command[6])} c`
+              : "h",
+      )
+      .concat(paint)
+      .join("\n");
+  const cloudCommandsText = cloud ? commandsText(cloud, "S") : null;
+  const fillColor = annotation.cloud?.fill ? cssColorToRgbTriplet(annotation.cloud.fill.color) : null;
+  const cloudFillText =
+    cloudFill && fillColor
+      ? `${fillColor.map(pdfNumberToken).join(" ")} rg\n${commandsText(cloudFill, "f")}\n${color.map(pdfNumberToken).join(" ")} rg`
+      : null;
+  const headCommands = heads
+    .map((part) => {
+      const points = part.type === "circle" ? circlePolyline(part) : part.points;
+      const body = points
+        .map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`)
+        .join("\n");
+      if (part.type === "circle") return `${body}\nh\nS`;
+      return `${body}\n${part.filled ? "h\nb" : part.closed ? "h\nS" : "S"}`;
     })
+    .join("\n");
+  const plainPaths = cloud ? pdfPaths.slice(1) : pdfPaths;
+  const pathCommands = plainPaths
+    .filter((path) => path.length > 0)
+    .map((path) =>
+      [
+        ...path.map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`),
+        "S",
+      ].join("\n"),
+    )
     .join("\n");
   const appearance = registerNormalAppearance({
     pdfDoc,
     rect,
     opacity,
+    ...(cloudFillText && annotation.cloud?.fill
+      ? { fillOpacity: clampOpacity(annotation.cloud.fill.opacity) }
+      : {}),
     commands: [
       `${pdfNumberToken(strokeWidth)} w`,
       "1 J",
       "1 j",
       lineDashCommand(annotation.lineStyle, strokeWidth),
       `${color.map(pdfNumberToken).join(" ")} RG`,
+      `${color.map(pdfNumberToken).join(" ")} rg`,
+      cloudFillText,
       pathCommands,
-    ].join("\n"),
+      cloudCommandsText,
+      // Endings are drawn solid even on a dashed line.
+      headCommands ? `[] 0 d\n${headCommands}` : null,
+    ]
+      .filter((value): value is string => Boolean(value))
+      .join("\n"),
   });
   const dict = {
     Type: "Annot",
@@ -226,7 +301,10 @@ export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
     pdfDoc,
     rect,
     opacity,
-    commands: strokeAndFillCommands({
+    ...(annotation.fillOpacity === undefined
+      ? {}
+      : { fillOpacity: clampOpacity(annotation.fillOpacity) }),
+    commands: (annotation.lineStyle ? `${lineDashCommand(annotation.lineStyle, strokeWidth)}\n` : "") + strokeAndFillCommands({
       strokeWidth,
       stroke,
       fill,
@@ -436,64 +514,99 @@ export const adaptLine: Adapter<ExportLine> = (annotation, ctx) => {
 // /Highlight QuadPoints use TL, TR, BL, BR order.
 export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
   const { media, rotation, pdfDoc, page } = ctx;
-  if (annotation.widthPct <= 0 || annotation.heightPct <= 0) return null;
+  const bands = (annotation.bands?.length ? annotation.bands : [annotation]).filter(
+    (band) => band.widthPct > 0 && band.heightPct > 0,
+  );
+  if (bands.length === 0) return null;
 
-  const tl = pctPointToPdfPoint(
-    { xPct: annotation.leftPct, yPct: annotation.topPct },
-    media,
-    rotation,
-  );
-  const tr = pctPointToPdfPoint(
-    { xPct: annotation.leftPct + annotation.widthPct, yPct: annotation.topPct },
-    media,
-    rotation,
-  );
-  const bl = pctPointToPdfPoint(
-    { xPct: annotation.leftPct, yPct: annotation.topPct + annotation.heightPct },
-    media,
-    rotation,
-  );
-  const br = pctPointToPdfPoint(
-    {
-      xPct: annotation.leftPct + annotation.widthPct,
-      yPct: annotation.topPct + annotation.heightPct,
-    },
-    media,
-    rotation,
-  );
-  const quadPoints = [
+  const corners = bands.map((band) => {
+    const at = (xPct: number, yPct: number) => pctPointToPdfPoint({ xPct, yPct }, media, rotation);
+    const right = band.leftPct + band.widthPct;
+    const bottom = band.topPct + band.heightPct;
+    return {
+      tl: at(band.leftPct, band.topPct),
+      tr: at(right, band.topPct),
+      bl: at(band.leftPct, bottom),
+      br: at(right, bottom),
+    };
+  });
+  const quadPoints = corners.flatMap(({ tl, tr, bl, br }) => [
     tl.x, tl.y,
     tr.x, tr.y,
     bl.x, bl.y,
     br.x, br.y,
-  ];
-  const { minX, minY, maxX, maxY } = boundsFromPdfPoints([tl, tr, bl, br]);
+  ]);
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(
+    corners.flatMap(({ tl, tr, bl, br }) => [tl, tr, bl, br]),
+  );
   const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
-  const color = cssColorToRgbTriplet(annotation.color, "#FFFF00");
+  const line = annotation.markupKind ? markupLinePlacement(annotation.markupKind) : null;
+  const color = cssColorToRgbTriplet(annotation.color, line ? "#FF0000" : "#FFFF00");
   const opacity = clampOpacity(annotation.opacity);
+  const mix = (a: { x: number; y: number }, b: { x: number; y: number }, t: number) => ({
+    x: a.x + (b.x - a.x) * t,
+    y: a.y + (b.y - a.y) * t,
+  });
+  const commands = line
+    ? [
+        `${color.map(pdfNumberToken).join(" ")} RG`,
+        ...corners.flatMap(({ tl, tr, bl, br }) => {
+          const lineHeight = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+          const width = `${pdfNumberToken(Math.max(0.5, lineHeight * line.thickness))} w`;
+          const from = mix(tl, bl, line.at);
+          const to = mix(tr, br, line.at);
+          if (annotation.markupKind === "squiggly") {
+            // The same wave the viewer draws, across the line toward its bottom.
+            const down = lineHeight > 0 ? 0.12 : 0;
+            const wave = squigglyPoints(
+              from,
+              to,
+              { x: (bl.x - tl.x) * down, y: (bl.y - tl.y) * down },
+              Math.max(1, lineHeight * 0.18),
+            );
+            return [
+              width,
+              "1 j",
+              ...wave.map((point, index) => `${appearancePoint(point, rect)} ${index === 0 ? "m" : "l"}`),
+              "S",
+            ];
+          }
+          return [width, `${appearancePoint(from, rect)} m`, `${appearancePoint(to, rect)} l`, "S"];
+        }),
+      ]
+    : [
+        `${color.map(pdfNumberToken).join(" ")} rg`,
+        ...corners.flatMap(({ tl, tr, bl, br }) => [
+          `${appearancePoint(tl, rect)} m`,
+          `${appearancePoint(tr, rect)} l`,
+          `${appearancePoint(br, rect)} l`,
+          `${appearancePoint(bl, rect)} l`,
+          "h",
+        ]),
+        "f",
+      ];
   const appearance = registerNormalAppearance({
     pdfDoc,
     rect,
     opacity,
-    commands: [
-      `${color.map(pdfNumberToken).join(" ")} rg`,
-      `${appearancePoint(tl, rect)} m`,
-      `${appearancePoint(tr, rect)} l`,
-      `${appearancePoint(br, rect)} l`,
-      `${appearancePoint(bl, rect)} l`,
-      "h",
-      "f",
-    ].join("\n"),
+    commands: commands.join("\n"),
   });
 
   const dict = {
     Type: "Annot",
-    Subtype: "Highlight",
+    Subtype:
+      annotation.markupKind === "underline"
+        ? "Underline"
+        : annotation.markupKind === "strikeout"
+          ? "StrikeOut"
+          : annotation.markupKind === "squiggly"
+            ? "Squiggly"
+            : "Highlight",
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     QuadPoints: quadPoints,
     C: color,
     CA: opacity,
-    Contents: pdfString(""),
+    Contents: pdfString(annotation.contents ?? ""),
     NM: pdfString(annotationName(annotation.id)),
     P: page.ref,
     F: 4,
@@ -502,26 +615,296 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
   return registerAnnotationDict(pdfDoc, dict);
 };
 
+/** PDF /Q: 0 left, 1 centre, 2 right. PDF has no justify; it reads as left. */
+export function freeTextQuadding(align: TextFormat["textAlign"]): 0 | 1 | 2 {
+  return align === "center" ? 1 : align === "right" ? 2 : 0;
+}
+
+export function freeTextDefaultStyle(
+  format: TextFormat | undefined,
+  fontSizePt: number,
+  color: [number, number, number],
+): string {
+  const hex = color
+    .map((channel) => Math.round(Math.min(1, Math.max(0, channel)) * 255).toString(16).padStart(2, "0"))
+    .join("");
+  const lines = [format?.underline ? "underline" : "", format?.strike ? "line-through" : ""]
+    .filter(Boolean)
+    .join(" ");
+  return [
+    `font: ${format?.italic ? "italic " : ""}${format?.bold ? "bold " : ""}${pdfNumberToken(fontSizePt)}pt ${textFont(format).value}`,
+    `text-align:${format?.textAlign ?? "left"}`,
+    `color:#${hex}`,
+    ...(lines ? [`text-decoration:${lines}`] : []),
+  ].join("; ");
+}
+
 export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
   if (!annotation.value.trim() || annotation.widthPct <= 0 || annotation.heightPct <= 0) {
     return null;
   }
-  const rect = pctRectToPdfRect(annotation, ctx.media, ctx.rotation);
+  const box = pctRectToPdfRect(annotation, ctx.media, ctx.rotation);
   const color = cssColorToRgbTriplet(annotation.color);
   const fontSize = cssPixelsToPdfPoints(annotation.fontSizePx, ctx.userUnit);
+  const frame = textBoxFrame(annotation.callout ? "callout" : "text", annotation.color, annotation.format);
+  const fillColor = frame.fill ? cssColorToRgbTriplet(frame.fill.color) : null;
+  const borderColor = frame.border ? cssColorToRgbTriplet(frame.border.color) : null;
+  // A callout's leader rides as the PDF's own callout line (/CL), so PDF
+  // editors show and move it as part of the box. /Rect then covers box and
+  // leader, and /RD says where the box sits inside it.
+  const leader =
+    annotation.callout && annotation.leader?.length === 3
+      ? annotation.leader.map((point) => pctPointToPdfPoint(point, ctx.media, ctx.rotation))
+      : null;
+  const rect = leader
+    ? {
+        x1: Math.min(box.x1, ...leader.map((point) => point.x)),
+        y1: Math.min(box.y1, ...leader.map((point) => point.y)),
+        x2: Math.max(box.x2, ...leader.map((point) => point.x)),
+        y2: Math.max(box.y2, ...leader.map((point) => point.y)),
+      }
+    : box;
   return registerAnnotationDict(ctx.pdfDoc, {
     Type: "Annot",
     Subtype: "FreeText",
+    ...(leader
+      ? {
+          IT: "FreeTextCallout",
+          CL: leader.flatMap((point) => [point.x, point.y]),
+          LE: "ClosedArrow",
+          RD: [box.x1 - rect.x1, rect.y2 - box.y2, rect.x2 - box.x2, box.y1 - rect.y1],
+        }
+      : {}),
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     Contents: pdfString(annotation.value),
-    DA: pdfString(`/Helv ${pdfNumberToken(fontSize)} Tf ${color.map(pdfNumberToken).join(" ")} rg`),
-    C: color,
-    Border: borderArray(annotation.callout ? 1 : 0),
+    // DA names one of the standard fonts and, when the box has a border,
+    // its color as the stroke color.
+    DA: pdfString(
+      [
+        `/${textFont(annotation.format).pdf} ${pdfNumberToken(fontSize)} Tf`,
+        `${color.map(pdfNumberToken).join(" ")} rg`,
+        ...(borderColor ? [`${borderColor.map(pdfNumberToken).join(" ")} RG`] : []),
+      ].join(" "),
+    ),
+    // DS carries what DA cannot (weight, slant, lines); PDF editors that
+    // rebuild the box from it show the same formatting as the viewer.
+    DS: pdfString(freeTextDefaultStyle(annotation.format, fontSize, color)),
+    // On a FreeText, /C is the box's fill (Acrobat and Survey read it so);
+    // a box with no fill leaves it out so it stays clear.
+    ...(fillColor ? { C: fillColor } : {}),
+    Border: borderArray(frame.border ? cssPixelsToPdfPoints(frame.border.widthPx, ctx.userUnit) : 0),
     CA: clampOpacity(annotation.opacity),
-    Q: 0,
+    Q: freeTextQuadding(annotation.format?.textAlign),
     NM: pdfString(annotationName(annotation.id)),
     P: ctx.page.ref,
     F: 4,
+  });
+};
+
+// --- Measurement reading -----------------------------------------------------
+// Drawn as the viewer draws it: 12 CSS px (9 pt) Helvetica on a white halo,
+// turned with the segment it sits on. Helvetica is one of the standard 14
+// fonts, so the appearance names it without embedding anything.
+const MEASURE_LABEL_FONT_PT = 9;
+const MEASURE_LABEL_PAD_PT = 1.5;
+// Helvetica advance widths (per 1000 em) for what a reading can hold.
+const HELVETICA_WIDTHS: Record<string, number> = {
+  " ": 278, "'": 191, '"': 355, ".": 278, "(": 333, ")": 333, "-": 333,
+  "\u00b2": 333, f: 278, t: 278, i: 222, n: 556, m: 833, c: 500, q: 556, s: 500,
+  y: 500, d: 556, o: 556, a: 556, l: 222, e: 556,
+};
+
+function helveticaWidth(text: string, sizePt: number): number {
+  let units = 0;
+  for (const char of text) units += HELVETICA_WIDTHS[char] ?? 556;
+  return (units * sizePt) / 1000;
+}
+
+/** WinAnsi bytes as a PDF hex string; readings only hold ASCII and ². */
+function winAnsiHex(text: string): string {
+  let hex = "";
+  for (const char of text) {
+    const code = char.codePointAt(0) ?? 63;
+    hex += (code <= 0xff ? code : 63).toString(16).padStart(2, "0");
+  }
+  return `<${hex}>`;
+}
+
+export const adaptMeasureLabel: Adapter<ExportMeasureLabel> = (annotation, ctx) => {
+  const { media, rotation, pdfDoc, page } = ctx;
+  const display = displaySizeForPage(media, rotation);
+  if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
+  const label = measureLabelPt(
+    annotation.kind,
+    annotation.points.map((point) => ({
+      x: point.xPct * display.widthPt,
+      y: point.yPct * display.heightPt,
+    })),
+    annotation.scale,
+  );
+  if (!label) return null;
+
+  // Centre, reading direction and "up" in PDF user space. Going through the
+  // percent mapping handles the Y-flip and the page's /Rotate.
+  const toPdf = (x: number, y: number) =>
+    pctPointToPdfPoint({ xPct: x / display.widthPt, yPct: y / display.heightPt }, media, rotation);
+  const radians = (label.angle * Math.PI) / 180;
+  const centre = toPdf(label.x, label.y);
+  const along = toPdf(label.x + Math.cos(radians), label.y + Math.sin(radians));
+  const above = toPdf(label.x + Math.sin(radians), label.y - Math.cos(radians));
+  const u = { x: along.x - centre.x, y: along.y - centre.y };
+  const v = { x: above.x - centre.x, y: above.y - centre.y };
+
+  const size = MEASURE_LABEL_FONT_PT;
+  const halfW = helveticaWidth(label.text, size) / 2 + MEASURE_LABEL_PAD_PT;
+  const halfH = (size * 1.2) / 2 + MEASURE_LABEL_PAD_PT * 0.5;
+  const corner = (su: number, sv: number) => ({
+    x: centre.x + u.x * halfW * su + v.x * halfH * sv,
+    y: centre.y + u.y * halfW * su + v.y * halfH * sv,
+  });
+  const corners = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(corners);
+  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
+  if (!(rect.x2 > rect.x1) || !(rect.y2 > rect.y1)) return null;
+
+  const color = cssColorToRgbTriplet(annotation.color);
+  const local = (point: { x: number; y: number }) =>
+    `${pdfNumberToken(point.x - rect.x1)} ${pdfNumberToken(point.y - rect.y1)}`;
+  const origin = {
+    x: centre.x - u.x * (halfW - MEASURE_LABEL_PAD_PT) - v.x * size * 0.35,
+    y: centre.y - u.y * (halfW - MEASURE_LABEL_PAD_PT) - v.y * size * 0.35,
+  };
+  const commands = [
+    "1 1 1 rg",
+    `${local(corners[0]!)} m`,
+    `${local(corners[1]!)} l`,
+    `${local(corners[2]!)} l`,
+    `${local(corners[3]!)} l`,
+    "h",
+    "f",
+    "BT",
+    `/Helv ${pdfNumberToken(size)} Tf`,
+    `${color.map(pdfNumberToken).join(" ")} rg`,
+    `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${local(origin)} Tm`,
+    `${winAnsiHex(label.text)} Tj`,
+    "ET",
+  ].join("\n");
+  const appearance = pdfDoc.context.register(
+    pdfDoc.context.flateStream(`q\n${commands}\nQ\n`, {
+      Type: "XObject",
+      Subtype: "Form",
+      FormType: 1,
+      BBox: [0, 0, rect.x2 - rect.x1, rect.y2 - rect.y1],
+      Matrix: [1, 0, 0, 1, 0, 0],
+      Resources: {
+        Font: {
+          Helv: { Type: "Font", Subtype: "Type1", BaseFont: "Helvetica", Encoding: "WinAnsiEncoding" },
+        },
+      },
+    }),
+  );
+
+  return registerAnnotationDict(pdfDoc, {
+    Type: "Annot",
+    Subtype: "FreeText",
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
+    Contents: pdfString(label.text),
+    DA: pdfString(`/Helv ${pdfNumberToken(size)} Tf ${color.map(pdfNumberToken).join(" ")} rg`),
+    Border: borderArray(0),
+    Q: 1,
+    NM: pdfString(annotationName(annotation.id)),
+    P: page.ref,
+    F: 4,
+    AP: { N: appearance },
+  });
+};
+
+// --- Stamp -------------------------------------------------------------------
+// Square border and centred bold capitals, sized to the box by the same rule
+// the viewer uses (stamp-layout.ts). Helvetica-Bold is a standard font, so
+// nothing is embedded. The box stays upright on the shown page.
+export const adaptStamp: Adapter<ExportStamp> = (annotation, ctx) => {
+  const value = annotation.value.trim();
+  if (!value || !(annotation.widthPct > 0) || !(annotation.heightPct > 0)) return null;
+  const { media, rotation, pdfDoc, page } = ctx;
+  const display = displaySizeForPage(media, rotation);
+  if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
+  const widthPt = annotation.widthPct * display.widthPt;
+  const heightPt = annotation.heightPct * display.heightPt;
+  const layout = stampLayout(value, widthPt, heightPt);
+
+  // Shown-page points → PDF user space, through the percent mapping so the
+  // Y-flip and /Rotate are handled once.
+  const toPdf = (x: number, y: number) =>
+    pctPointToPdfPoint({ xPct: x / display.widthPt, yPct: y / display.heightPt }, media, rotation);
+  const left = annotation.leftPct * display.widthPt;
+  const top = annotation.topPct * display.heightPt;
+  const at = (x: number, y: number) => toPdf(left + x, top + y);
+  const origin = at(0, 0);
+  const alongEnd = at(1, 0);
+  const upEnd = at(0, -1);
+  const u = { x: alongEnd.x - origin.x, y: alongEnd.y - origin.y };
+  const v = { x: upEnd.x - origin.x, y: upEnd.y - origin.y };
+  const corners = [at(0, 0), at(widthPt, 0), at(widthPt, heightPt), at(0, heightPt)];
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints(corners);
+  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
+  if (!(rect.x2 > rect.x1) || !(rect.y2 > rect.y1)) return null;
+
+  const local = (point: { x: number; y: number }) =>
+    `${pdfNumberToken(point.x - rect.x1)} ${pdfNumberToken(point.y - rect.y1)}`;
+  const half = layout.border / 2;
+  const frame = [at(half, half), at(widthPt - half, half), at(widthPt - half, heightPt - half), at(half, heightPt - half)];
+  const textWidth = stampTextWidth(value, layout.fontSize);
+  // Cap height of Helvetica-Bold is about 0.72 em; centre the capitals.
+  const baseline = at((widthPt - textWidth) / 2, heightPt / 2 + layout.fontSize * 0.36);
+  const color = cssColorToRgbTriplet(annotation.color).map(pdfNumberToken).join(" ");
+  const commands = [
+    `${color} RG`,
+    `${pdfNumberToken(layout.border)} w`,
+    "0 j",
+    `${local(frame[0]!)} m`,
+    `${local(frame[1]!)} l`,
+    `${local(frame[2]!)} l`,
+    `${local(frame[3]!)} l`,
+    "h",
+    "S",
+    "BT",
+    `/HeBo ${pdfNumberToken(layout.fontSize)} Tf`,
+    `${pdfNumberToken(layout.letterSpacing)} Tc`,
+    `${color} rg`,
+    `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${local(baseline)} Tm`,
+    `${winAnsiHex(value)} Tj`,
+    "ET",
+  ].join("\n");
+  const appearance = pdfDoc.context.register(
+    pdfDoc.context.flateStream(`q\n${commands}\nQ\n`, {
+      Type: "XObject",
+      Subtype: "Form",
+      FormType: 1,
+      BBox: [0, 0, rect.x2 - rect.x1, rect.y2 - rect.y1],
+      Matrix: [1, 0, 0, 1, 0, 0],
+      Resources: {
+        Font: {
+          HeBo: { Type: "Font", Subtype: "Type1", BaseFont: "Helvetica-Bold", Encoding: "WinAnsiEncoding" },
+        },
+      },
+    }),
+  );
+
+  return registerAnnotationDict(pdfDoc, {
+    Type: "Annot",
+    Subtype: "FreeText",
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
+    Contents: pdfString(value),
+    DA: pdfString(`/Helv ${pdfNumberToken(layout.fontSize)} Tf ${color} rg`),
+    C: cssColorToRgbTriplet(annotation.color),
+    Border: borderArray(layout.border),
+    CA: clampOpacity(annotation.opacity),
+    Q: 1,
+    NM: pdfString(annotationName(annotation.id)),
+    P: page.ref,
+    F: 4,
+    AP: { N: appearance },
   });
 };
 
@@ -550,6 +933,10 @@ export function writeAnnotation(
       return adaptText(annotation, context);
     case "highlight":
       return adaptHighlight(annotation, context);
+    case "measure-label":
+      return adaptMeasureLabel(annotation, context);
+    case "stamp":
+      return adaptStamp(annotation, context);
     default: {
       const _exhaustive: never = annotation;
       return _exhaustive;

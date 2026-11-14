@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
+import { registerTextPage, resetTextPages } from "../text-highlight/page-text-registry";
 
 const createAnnotationAction = vi.fn();
 vi.mock("@/app/actions/annotation-actions", () => ({
@@ -183,6 +184,121 @@ describe("StrokeLayer shapes", () => {
     const payload = createAnnotationAction.mock.calls[0]![0].stroke;
     expect(payload.text).toEqual({ kind: "text", value: "Room 201", fontSizePx: 16 });
     expect(payload.geometry.segments[0]).toHaveLength(5);
+  });
+
+  it("drops the picked stamp centred on each click and keeps the tool on", async () => {
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="stamp"
+            annotationsByPage={{}}
+          />
+        </div>
+      </ViewerActiveStateProvider>,
+    );
+    const svg = await waitFor(() =>
+      document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
+    );
+    let saved = 0;
+    createAnnotationAction.mockImplementation(async (input: { stroke: unknown }) => ({
+      ok: true,
+      annotation: {
+        id: `11111111-1111-4111-8111-00000000000${++saved}`,
+        walkthroughId: "walkthrough-1",
+        floorId: "floor-1",
+        pageIndex: 0,
+        kind: "pen",
+        stroke: input.stroke,
+        revision: 1,
+        updatedAt: "2026-11-13T00:00:00.000Z",
+      },
+    }));
+    fireEvent.pointerDown(svg!, { pointerId: 9, button: 0, clientX: 500, clientY: 250 });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(document.querySelector("[data-stamp-frame]")).not.toBeNull());
+    fireEvent.pointerDown(svg!, { pointerId: 10, button: 0, clientX: 200, clientY: 100 });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(document.querySelectorAll("[data-stamp-frame]")).toHaveLength(2));
+    expect(screen.getAllByText("EXISTING")).toHaveLength(2);
+    const payload = createAnnotationAction.mock.calls[0]![0].stroke;
+    expect(payload.text).toEqual({ kind: "stamp", value: "EXISTING", fontSizePx: 15 });
+    expect(payload.color).toBe("#e5484d");
+    const box = payload.geometry.segments[0] as Array<{ xPct: number; yPct: number }>;
+    expect(box).toHaveLength(5);
+    const xs = box.map((point) => point.xPct);
+    const ys = box.map((point) => point.yPct);
+    expect((Math.min(...xs) + Math.max(...xs)) / 2).toBeCloseTo(0.5, 5);
+    expect((Math.min(...ys) + Math.max(...ys)) / 2).toBeCloseTo(0.5, 5);
+  });
+
+  it("highlights the sheet's own words dragged across, and draws the bands", async () => {
+    // A 600 x 400 pt page with one line of 10 pt text, 6 pt a glyph.
+    const line = "Room 201 Lobby";
+    registerTextPage("floor-1:0", {
+      getTextContent: async () => ({
+        items: [{ str: line, width: line.length * 6, height: 10, transform: [10, 0, 0, 10, 100, 300], fontName: "f" }],
+        styles: {},
+      }),
+      getViewport: ({ scale }: { scale: number }) => ({
+        width: 600 * scale,
+        height: 400 * scale,
+        transform: [scale, 0, 0, -scale, 0, 400 * scale],
+      }),
+    });
+    createAnnotationAction.mockImplementation(async (input: { stroke: unknown }) => ({
+      ok: true,
+      annotation: {
+        id: "11111111-1111-4111-8111-000000000009",
+        walkthroughId: "walkthrough-1",
+        floorId: "floor-1",
+        pageIndex: 0,
+        kind: "highlighter",
+        stroke: input.stroke,
+        revision: 1,
+        updatedAt: "2026-11-13T00:00:00.000Z",
+      },
+    }));
+    try {
+      render(
+        <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+          <div data-testid="viewer-viewport">
+            <div data-page-key="floor-1:0" />
+            <StrokeLayer
+              walkthroughId="walkthrough-1"
+              floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+              pageCount={{ "floor-1": 1 }}
+              activeTool="text-highlight"
+              annotationsByPage={{}}
+            />
+          </div>
+        </ViewerActiveStateProvider>,
+      );
+      const svg = await waitFor(() =>
+        document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
+      );
+      // The sheet shows 1000 x 500 px: "Room" starts at 100/600 across, the
+      // line sits at 96/400 down; "201" ends at 148/600.
+      const at = (x: number, y: number) => ({ clientX: (x / 600) * 1000, clientY: (y / 400) * 500 });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fireEvent.pointerDown(svg!, { pointerId: 4, button: 0, ...at(101, 96) });
+      fireEvent.pointerMove(svg!, { pointerId: 4, ...at(147, 96) });
+      fireEvent.pointerUp(svg!, { pointerId: 4, ...at(147, 96) });
+
+      await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+      const payload = createAnnotationAction.mock.calls[0]![0];
+      expect(payload.kind).toBe("highlighter");
+      expect(payload.stroke.textMarkup.kind).toBe("highlight");
+      expect(payload.stroke.textMarkup.text).toBe("Room 201");
+      expect(payload.stroke.textMarkup.quads).toHaveLength(1);
+      await waitFor(() => expect(document.querySelector("[data-text-highlight] rect")).not.toBeNull());
+    } finally {
+      resetTextPages();
+    }
   });
 
   it("does not persist a degenerate shape drag", async () => {

@@ -1,3 +1,10 @@
+import { normalizeTextMarkup, type TextMarkup } from "@/lib/text-markup";
+import { normalizeTextFormat, type TextFormat } from "@/lib/text-format";
+import {
+  isValidAnnotationMeasure,
+  type AnnotationMeasure,
+} from "@/lib/measure/measure-scale";
+
 export const ANNOTATION_MUTATION_LIMITS = {
   maxOperations: 50,
   maxSegmentsPerStroke: 64,
@@ -24,10 +31,105 @@ export type CanonicalAnnotationStroke = {
   color: string;
   opacity: number;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
-  text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
-  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
+  /** "cloud" draws scallops; only rect, ellipse, polygon and polyline. */
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  text?: {
+    kind: "text" | "callout" | "stamp";
+    value: string;
+    fontSizePx: number;
+    format?: TextFormat;
+  };
+  shape?: {
+    kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
+    /** Scallop size for a cloud, 1-20 (Survey's "Bump"). */
+    cloudIntensity?: number;
+    /** End caps of a line, arrow or polyline. */
+    arrowheadStyle?: ArrowheadStyle;
+    startArrowheadStyle?: ArrowheadStyle;
+    /** Inside colour of a rect, ellipse or polygon (#rgb or #rrggbb). */
+    fillColor?: string;
+    fillOpacity?: number;
+  };
+  measure?: AnnotationMeasure;
+  textMarkup?: TextMarkup;
+  /**
+   * Draw order on its page (Survey's Bring to front / Send to back): higher
+   * draws on top; marks without one count as 0 and keep their saved order.
+   */
+  stackOrder?: number;
+  /** Survey's Lock: the mark can't be moved, changed, erased or deleted until unlocked. */
+  locked?: boolean;
 };
+
+/**
+ * True when a change may reach a mark: any change to an unlocked mark, and
+ * for a locked one only its lock (to unlock it) or its draw order.
+ */
+export function lockedChangeAllowed(
+  before: { locked?: boolean; [key: string]: unknown },
+  after: { locked?: boolean; [key: string]: unknown } | null,
+): boolean {
+  if (!before.locked) return true;
+  if (!after) return false;
+  const rest = (stroke: object) => {
+    const { locked: _locked, stackOrder: _order, ...others } = stroke as Record<string, unknown>;
+    void _locked;
+    void _order;
+    return JSON.stringify(others);
+  };
+  return rest(before) === rest(after);
+}
+
+/** Largest stack order the database accepts, either sign. */
+export const MAX_STACK_ORDER = 1_000_000_000;
+
+/**
+ * The stack order that puts a mark on top of (or under) every other mark on
+ * its page. Null when nothing else is on the page or the order would run out.
+ */
+export function restackedOrder(
+  marks: readonly { id: string; stroke: { stackOrder?: number } }[],
+  id: string,
+  to: "front" | "back",
+): number | null {
+  const others = marks.filter((mark) => mark.id !== id).map((mark) => mark.stroke.stackOrder ?? 0);
+  if (others.length === 0) return null;
+  const next = to === "front" ? Math.max(...others) + 1 : Math.min(...others) - 1;
+  return Math.abs(next) > MAX_STACK_ORDER ? null : next;
+}
+
+/** Sorts marks into draw order, bottom first. Ties keep their given order. */
+export function sortByStackOrder<T extends { stroke: { stackOrder?: number } }>(
+  marks: readonly T[],
+): T[] {
+  if (!marks.some((mark) => mark.stroke.stackOrder)) return marks as T[];
+  return [...marks].sort((a, b) => (a.stroke.stackOrder ?? 0) - (b.stroke.stackOrder ?? 0));
+}
+
+/** Line endings the database accepts (Survey's set). */
+export const ARROWHEAD_STYLES = [
+  "none",
+  "solidTriangle",
+  "openTriangle",
+  "openCircle",
+  "vShape",
+  "horizontalLine",
+  "diamond",
+  "square",
+  "slash",
+] as const;
+export type ArrowheadStyle = (typeof ARROWHEAD_STYLES)[number];
+
+/** Shapes that can wear the Cloud line style. */
+export const CLOUD_SHAPE_KINDS = ["rect", "ellipse", "polygon", "polyline"] as const;
+/** Shapes that can be filled. */
+export const FILL_SHAPE_KINDS = ["rect", "ellipse", "polygon"] as const;
+/** Shapes that can carry line endings. */
+export const ARROWHEAD_SHAPE_KINDS = ["line", "arrow", "polyline"] as const;
+
+function isArrowheadStyle(value: unknown): value is ArrowheadStyle {
+  return typeof value === "string" && (ARROWHEAD_STYLES as readonly string[]).includes(value);
+}
 
 export type AnnotationMutationOperation =
   | {
@@ -147,16 +249,84 @@ function samePoint(
   );
 }
 
+function copyMeasure(measure: AnnotationMeasure): AnnotationMeasure {
+  return {
+    kind: measure.kind,
+    ...(measure.scale
+      ? {
+          scale: {
+            ptPerUnit: measure.scale.ptPerUnit,
+            unit: measure.scale.unit,
+            label: measure.scale.label,
+          },
+        }
+      : {}),
+  };
+}
+
+/** Shoelace sum over a closed ring, as the database validator computes it. */
+function ringArea(ring: AnnotationPoint[]) {
+  let area = 0;
+  for (let i = 0; i < ring.length - 1; i += 1) {
+    area += ring[i]!.xPct * ring[i + 1]!.yPct - ring[i + 1]!.xPct * ring[i]!.yPct;
+  }
+  return area;
+}
+
 function validShape(
   value: unknown,
   geometry: CanonicalAnnotationStroke["geometry"],
 ): value is NonNullable<CanonicalAnnotationStroke["shape"]> {
   if (
     !isRecord(value) ||
-    !hasOnlyKeys(value, ["kind"]) ||
+    !hasOnlyKeys(value, [
+      "kind",
+      "cloudIntensity",
+      "arrowheadStyle",
+      "startArrowheadStyle",
+      "fillColor",
+      "fillOpacity",
+    ]) ||
     geometry.type !== "centerline"
   ) {
     return false;
+  }
+  if (
+    value.cloudIntensity !== undefined &&
+    (typeof value.cloudIntensity !== "number" ||
+      !Number.isFinite(value.cloudIntensity) ||
+      value.cloudIntensity < 1 ||
+      value.cloudIntensity > 20)
+  ) {
+    return false;
+  }
+  if (value.fillColor !== undefined || value.fillOpacity !== undefined) {
+    if (!(FILL_SHAPE_KINDS as readonly unknown[]).includes(value.kind)) return false;
+    if (
+      value.fillColor !== undefined &&
+      (typeof value.fillColor !== "string" ||
+        (value.fillColor !== "none" && !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.fillColor)))
+    ) {
+      return false;
+    }
+    if (
+      value.fillOpacity !== undefined &&
+      (typeof value.fillOpacity !== "number" ||
+        !Number.isFinite(value.fillOpacity) ||
+        value.fillOpacity < 0 ||
+        value.fillOpacity > 1)
+    ) {
+      return false;
+    }
+  }
+  for (const key of ["arrowheadStyle", "startArrowheadStyle"] as const) {
+    if (value[key] === undefined) continue;
+    if (
+      !isArrowheadStyle(value[key]) ||
+      !(ARROWHEAD_SHAPE_KINDS as readonly unknown[]).includes(value.kind)
+    ) {
+      return false;
+    }
   }
   const segments = geometry.segments;
   if (value.kind === "line") {
@@ -187,6 +357,20 @@ function validShape(
       distinctPointCount(segment) === 4
     );
   }
+  if (value.kind === "polyline") {
+    const segment = segments[0];
+    return segments.length === 1 && distinctPointCount(segment ?? []) >= 2;
+  }
+  if (value.kind === "polygon") {
+    const segment = segments[0] ?? [];
+    return (
+      segments.length === 1 &&
+      segment.length >= 4 &&
+      samePoint(segment[0], segment[segment.length - 1]) &&
+      distinctPointCount(segment) >= 3 &&
+      Math.abs(ringArea(segment)) > 1e-10
+    );
+  }
   if (value.kind === "ellipse") {
     const segment = segments[0];
     return (
@@ -215,6 +399,10 @@ export function normalizeAnnotationStroke(
       "lineStyle",
       "text",
       "shape",
+      "measure",
+      "textMarkup",
+      "stackOrder",
+      "locked",
     ]) ||
     !Array.isArray(value.points)
   ) {
@@ -323,18 +511,63 @@ export function normalizeAnnotationStroke(
     return { ok: false };
   }
   if (
-    value.lineStyle !== undefined &&
-    value.lineStyle !== "solid" &&
-    value.lineStyle !== "dashed" &&
-    value.lineStyle !== "dotted"
+    value.measure !== undefined &&
+    (value.text !== undefined ||
+      !isValidAnnotationMeasure(
+        value.measure,
+        isRecord(value.shape) ? String(value.shape.kind) : undefined,
+      ))
   ) {
     return { ok: false };
   }
+  if (
+    value.lineStyle !== undefined &&
+    value.lineStyle !== "solid" &&
+    value.lineStyle !== "dashed" &&
+    value.lineStyle !== "dotted" &&
+    value.lineStyle !== "cloud"
+  ) {
+    return { ok: false };
+  }
+  if (
+    value.lineStyle === "cloud" &&
+    (!isRecord(value.shape) ||
+      !(CLOUD_SHAPE_KINDS as readonly unknown[]).includes(value.shape.kind) ||
+      value.measure !== undefined)
+  ) {
+    return { ok: false };
+  }
+  if (
+    value.stackOrder !== undefined &&
+    (typeof value.stackOrder !== "number" ||
+      !Number.isFinite(value.stackOrder) ||
+      Math.abs(value.stackOrder) > MAX_STACK_ORDER)
+  ) {
+    return { ok: false };
+  }
+  if (value.locked !== undefined && typeof value.locked !== "boolean") return { ok: false };
+  let textMarkup: TextMarkup | null = null;
+  if (value.textMarkup !== undefined) {
+    textMarkup = normalizeTextMarkup(value.textMarkup);
+    if (
+      !textMarkup ||
+      value.text !== undefined ||
+      value.shape !== undefined ||
+      value.measure !== undefined
+    ) {
+      return { ok: false };
+    }
+  }
+  let textFormat: TextFormat | null = null;
   if (value.text !== undefined) {
+    if (isRecord(value.text) && value.text.format !== undefined) {
+      textFormat = normalizeTextFormat(value.text.format);
+      if (!textFormat) return { ok: false };
+    }
     if (
       !isRecord(value.text) ||
-      !hasOnlyKeys(value.text, ["kind", "value", "fontSizePx"]) ||
-      (value.text.kind !== "text" && value.text.kind !== "callout") ||
+      !hasOnlyKeys(value.text, ["kind", "value", "fontSizePx", "format"]) ||
+      (value.text.kind !== "text" && value.text.kind !== "callout" && value.text.kind !== "stamp") ||
       typeof value.text.value !== "string" ||
       value.text.value.trim().length === 0 ||
       value.text.value.length > 4_000 ||
@@ -342,7 +575,13 @@ export function normalizeAnnotationStroke(
       Number(value.text.fontSizePx) < 6 ||
       Number(value.text.fontSizePx) > 200 ||
       geometry.type !== "centerline" ||
-      geometry.segments.length !== 1 ||
+      // A callout may carry a leader: [tip, knee, anchor].
+      !(
+        geometry.segments.length === 1 ||
+        (value.text.kind === "callout" &&
+          geometry.segments.length === 2 &&
+          geometry.segments[1]?.length === 3)
+      ) ||
       geometry.segments[0]?.length !== 5 ||
       !samePoint(geometry.segments[0][0], geometry.segments[0][4])
     ) {
@@ -364,23 +603,53 @@ export function normalizeAnnotationStroke(
       ...(value.text
         ? {
             text: {
-              kind: value.text.kind as "text" | "callout",
+              kind: value.text.kind as "text" | "callout" | "stamp",
               value: String(value.text.value),
               fontSizePx: Number(value.text.fontSizePx),
+              ...(textFormat && Object.keys(textFormat).length > 0 ? { format: textFormat } : {}),
             },
           }
         : {}),
       ...(value.shape === undefined
         ? {}
         : {
-            shape: {
-              kind: (
-                value.shape as NonNullable<CanonicalAnnotationStroke["shape"]>
-              ).kind,
-            },
+            shape: copyShape(
+              value.shape as NonNullable<CanonicalAnnotationStroke["shape"]>,
+            ),
           }),
+      ...(value.measure === undefined
+        ? {}
+        : { measure: copyMeasure(value.measure as AnnotationMeasure) }),
+      ...(textMarkup ? { textMarkup } : {}),
+      ...(typeof value.stackOrder === "number" && value.stackOrder !== 0
+        ? { stackOrder: value.stackOrder }
+        : {}),
+      ...(value.locked === true ? { locked: true } : {}),
     },
     points: pointCount,
+  };
+}
+
+function copyShape(
+  shape: NonNullable<CanonicalAnnotationStroke["shape"]>,
+): NonNullable<CanonicalAnnotationStroke["shape"]> {
+  return {
+    kind: shape.kind,
+    ...(shape.cloudIntensity === undefined ? {} : { cloudIntensity: shape.cloudIntensity }),
+    // "none" is the default, so it is not stored.
+    ...(shape.arrowheadStyle && shape.arrowheadStyle !== "none"
+      ? { arrowheadStyle: shape.arrowheadStyle }
+      : {}),
+    ...(shape.startArrowheadStyle && shape.startArrowheadStyle !== "none"
+      ? { startArrowheadStyle: shape.startArrowheadStyle }
+      : {}),
+    // No fill is the default, so "none" and an orphan opacity are dropped.
+    ...(shape.fillColor && shape.fillColor !== "none"
+      ? {
+          fillColor: shape.fillColor,
+          ...(shape.fillOpacity === undefined ? {} : { fillOpacity: shape.fillOpacity }),
+        }
+      : {}),
   };
 }
 

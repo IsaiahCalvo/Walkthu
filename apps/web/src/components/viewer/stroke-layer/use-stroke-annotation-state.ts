@@ -10,6 +10,7 @@ import { useViewerActiveState } from "../viewer-active-state";
 import {
   annotationIdsForAvailableEvent,
   mergeEffectiveAnnotations,
+  allAnnotationsApiUrl,
   mergeFetchedAnnotationsByPage,
   pageAnnotationsApiUrl,
   type OptimisticAnnotationPatch,
@@ -135,6 +136,40 @@ export function useStrokeAnnotationState(
     },
     [lazyLoad, walkthroughId],
   );
+
+  // Every sheet's marks at once, for the Markups list. Sheets already loaded
+  // keep their copy; the rest are filled in and skip their own fetch later.
+  const loadAllAnnotations = useCallback(async () => {
+    if (!walkthroughId) return;
+    if (!lazyLoad) return;
+    const response = await fetch(allAnnotationsApiUrl(walkthroughId), {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const payload = (await response.json()) as {
+      annotationsByPage?: Record<string, AnnotationRecord[]>;
+    };
+    const byPage =
+      payload.annotationsByPage && typeof payload.annotationsByPage === "object"
+        ? payload.annotationsByPage
+        : {};
+    const fresh = Object.entries(byPage).filter(
+      ([pageKey, list]) =>
+        Array.isArray(list) && !pageRequestCacheRef.current.has(pageKey),
+    );
+    if (fresh.length === 0) return;
+    const nextCache = new Map(pageRequestCacheRef.current);
+    for (const [pageKey] of fresh) nextCache.set(pageKey, Promise.resolve());
+    pageRequestCacheRef.current = nextCache;
+    setLoadedAnnotationsByPage((prev) => {
+      let next = prev;
+      for (const [pageKey, list] of fresh) {
+        next = mergeFetchedAnnotationsByPage(next, pageKey, list);
+      }
+      return next;
+    });
+  }, [lazyLoad, walkthroughId]);
 
   const removeOptimisticAnnotation = useCallback((annotationId: string) => {
     setOptimisticAdded((prev) => {
@@ -273,5 +308,6 @@ export function useStrokeAnnotationState(
     selectAnnotation,
     clearSelection,
     loadPageAnnotations,
+    loadAllAnnotations,
   };
 }

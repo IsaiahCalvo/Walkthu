@@ -1,3 +1,4 @@
+import type { TextFormat } from "@/lib/text-format";
 // Normalized, storage-agnostic annotation model consumed by the pdf-export
 // adapters. Walkthrough's on-disk shape (AnnotationStroke percent points,
 // shape markers and post-erase outline rings) is mapped into
@@ -10,6 +11,7 @@
 // performs the Y-flip and /Rotate compensation when each adapter writes.
 
 import type { PctPoint } from "./coordinate-space";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 
 /** Freehand ink: one or more percent-space polylines (sub-paths). */
 export type ExportInk = {
@@ -20,6 +22,15 @@ export type ExportInk = {
   strokeWidthPx: number;
   opacity: number;
   lineStyle?: "solid" | "dashed" | "dotted";
+  /** Draw paths[0] as a revision cloud (Survey's engine, sized in points). */
+  cloud?: {
+    kind: "rect" | "ellipse" | "polygon" | "polyline";
+    intensity: number;
+    /** The scalloped inside, painted under the crowns. */
+    fill?: { color: string; opacity: number };
+  };
+  /** Endings on paths[0]. */
+  arrowheads?: { start?: ArrowheadStyle; end?: ArrowheadStyle };
 };
 
 /** Post-erase outline with one ring. Hole-bearing outlines are rejected. */
@@ -32,6 +43,11 @@ export type ExportPolygon = {
   fill: string | null;
   strokeWidthPx: number;
   opacity: number;
+  /** Fill opacity when it differs from the line's (a filled shape). */
+  fillOpacity?: number;
+  /** Set for a filled shape's border; erased outlines have none. */
+  stroke?: boolean;
+  lineStyle?: "solid" | "dashed" | "dotted";
 };
 
 /** Rectangle → PDF /Square. Percent box, top-left origin. */
@@ -85,6 +101,12 @@ export type ExportHighlight = {
   heightPct: number;
   color: string;
   opacity: number;
+  /** One band per line for a text highlight; the box above when absent. */
+  bands?: Array<{ leftPct: number; topPct: number; widthPct: number; heightPct: number }>;
+  /** A line under or through the words instead of a colour band. */
+  markupKind?: "underline" | "strikeout" | "squiggly";
+  /** The highlighted words, written as the annotation's contents. */
+  contents?: string;
 };
 
 export type ExportText = {
@@ -99,10 +121,42 @@ export type ExportText = {
   color: string;
   opacity: number;
   callout: boolean;
+  /** A callout's leader: [arrow tip, knee, box anchor]. */
+  leader?: Array<{ xPct: number; yPct: number }>;
+  format?: TextFormat;
+};
+
+/**
+ * A measurement's reading, written beside its line or inside its area as
+ * the viewer shows it. The reading is worked out when the page's size is
+ * known (in the adapter), from the same points and scale as the viewer.
+ */
+export type ExportMeasureLabel = {
+  type: "measure-label";
+  id: string;
+  kind: "length" | "area";
+  points: PctPoint[];
+  scale?: { ptPerUnit: number; unit: "in" | "ft" | "yd" | "mm" | "cm" | "m"; label: string };
+  color: string;
+};
+
+/** A stamp: boxed bold words, drawn to fill its box as the viewer does. */
+export type ExportStamp = {
+  type: "stamp";
+  id: string;
+  leftPct: number;
+  topPct: number;
+  widthPct: number;
+  heightPct: number;
+  value: string;
+  color: string;
+  opacity: number;
 };
 
 export type ExportAnnotation =
   | ExportInk
+  | ExportStamp
+  | ExportMeasureLabel
   | ExportPolygon
   | ExportSquare
   | ExportCircle

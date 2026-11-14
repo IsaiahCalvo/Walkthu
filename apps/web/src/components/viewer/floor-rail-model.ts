@@ -1,3 +1,11 @@
+import {
+  addedPages,
+  blankPageSizePt,
+  orderPages,
+  pageRotations,
+  type PageOrderReference,
+  type PageRotationDegrees,
+} from "@/lib/page-order";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 
 export type SheetEntry = {
@@ -10,6 +18,18 @@ export type SheetEntry = {
   thumbnailHint: string;
   assetFormat: string;
   signedUrl: string | null | undefined;
+  /** Identify the asset's bytes for the on-device cache. */
+  assetId?: string;
+  assetStoragePath?: string;
+  /** Clockwise view turn (Rotate page). */
+  rotation?: PageRotationDegrees;
+  /** An added empty page, sized like its source page of the file. */
+  blank?: true;
+  /** For an added page (blank or copy), the file page it shows or is sized from. */
+  sourcePageIndex?: number;
+  /** A blank page's picked size in PDF points (else its source's size). */
+  widthPt?: number;
+  heightPt?: number;
 };
 
 export type RailBookmark = {
@@ -205,6 +225,8 @@ export function deriveSheetEntries(
   floors: FloorRecord[],
   nodes: NodeRecord[],
   pdfPageCounts: Record<string, number>,
+  pageOrder: readonly PageOrderReference[] = [],
+  orderDisplay = true,
 ): SheetEntry[] {
   const entries: SheetEntry[] = [];
   let sheetNumber = 1;
@@ -233,12 +255,56 @@ export function deriveSheetEntries(
         thumbnailHint: isPdf ? "PDF" : formatLabel,
         assetFormat: activeAsset.format,
         signedUrl: activeAsset.signedUrl,
+        assetId: activeAsset.id,
+        assetStoragePath: activeAsset.storage_path,
+      });
+      sheetNumber += 1;
+    }
+
+    // Blank pages and copies the salesperson added to this floor's file.
+    if (!isPdf) continue;
+    for (const added of addedPages(floor.id, activeAsset.id, pageOrder)) {
+      if (added.sourcePageIndex >= pageCount) continue;
+      entries.push({
+        key: `${floor.id}:${added.pageIndex}`,
+        floorId: floor.id,
+        pageIndex: added.pageIndex,
+        sheetNumber,
+        title: `Sheet ${sheetNumber}`,
+        nodeCount: nodes.filter(
+          (node) => node.floor_id === floor.id && node.pageIndex === added.pageIndex,
+        ).length,
+        thumbnailHint: added.blank ? "Blank" : "PDF",
+        assetFormat: activeAsset.format,
+        signedUrl: activeAsset.signedUrl,
+        assetId: activeAsset.id,
+        assetStoragePath: activeAsset.storage_path,
+        ...(added.blank ? { blank: true as const } : {}),
+        ...(blankPageSizePt(added) ?? {}),
+        sourcePageIndex: added.sourcePageIndex,
       });
       sheetNumber += 1;
     }
   }
 
-  return entries;
+  // Sheet numbers follow the display order; deleted pages get none.
+  if (!orderDisplay || !pageOrder.length) return entries;
+  const rotations = pageRotations(entries, pageOrder);
+  return orderPages(entries, pageOrder).map((entry, index) => ({
+    ...entry,
+    sheetNumber: index + 1,
+    title: `Sheet ${index + 1}`,
+    ...(rotations[entry.key] ? { rotation: rotations[entry.key] } : {}),
+  }));
+}
+
+/** Every page with a known source, deleted ones included, in natural order. */
+export function deriveAllPageEntries(
+  floors: FloorRecord[],
+  pdfPageCounts: Record<string, number>,
+  pageOrder: readonly PageOrderReference[] = [],
+) {
+  return deriveSheetEntries(floors, [], pdfPageCounts, pageOrder, false);
 }
 
 export function resolveActiveFloorAsset(floor: FloorRecord) {

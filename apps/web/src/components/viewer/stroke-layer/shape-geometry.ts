@@ -1,6 +1,15 @@
+import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
-import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
+import {
+  CLOUD_SHAPE_KINDS,
+  FILL_SHAPE_KINDS,
+  normalizeAnnotationStroke,
+  type ArrowheadStyle,
+} from "@/lib/annotation-mutation";
 import type { StrokePoint } from "./stroke-path";
+
+/** A new fill lets the plan show through. */
+export const DEFAULT_FILL_OPACITY = 0.3;
 
 export const SHAPE_TOOL_IDS = [
   "shape-rect",
@@ -25,6 +34,50 @@ export function shapeKindForTool(tool: ShapeToolId): ShapeKind {
   return tool.slice("shape-".length) as ShapeKind;
 }
 
+/** Cloud only fits shapes that enclose or trace a region. */
+export function shapeLineStyle(
+  kind: string,
+  lineStyle: "solid" | "dashed" | "dotted" | "cloud",
+): "solid" | "dashed" | "dotted" | "cloud" {
+  return lineStyle === "cloud" && !(CLOUD_SHAPE_KINDS as readonly string[]).includes(kind)
+    ? "solid"
+    : lineStyle;
+}
+
+export function arrowheadFields(
+  start: ArrowheadStyle | undefined,
+  end: ArrowheadStyle | undefined,
+): { startArrowheadStyle?: ArrowheadStyle; arrowheadStyle?: ArrowheadStyle } {
+  return {
+    ...(start && start !== "none" ? { startArrowheadStyle: start } : {}),
+    ...(end && end !== "none" ? { arrowheadStyle: end } : {}),
+  };
+}
+
+/** Bump sizes offered for a cloud, on Survey's 1–20 scale. */
+export const CLOUD_BUMP_SIZES = [1, 2, 3, 5, 8] as const;
+
+/** A cloud's bump size; the default (2) is left out of the saved shape. */
+export function cloudFields(
+  lineStyle: string | undefined,
+  intensity: number | undefined,
+): { cloudIntensity?: number } {
+  if (lineStyle !== "cloud" || intensity === undefined) return {};
+  if (!Number.isFinite(intensity) || intensity < 1 || intensity > 20) return {};
+  return intensity === DEFAULT_CLOUD_INTENSITY ? {} : { cloudIntensity: intensity };
+}
+
+/** Fill fields for a closed shape; nothing for "none" or an open one. */
+export function fillFields(
+  kind: string,
+  fillColor: string | undefined,
+  fillOpacity: number | undefined,
+): { fillColor?: string; fillOpacity?: number } {
+  if (!fillColor || fillColor === "none") return {};
+  if (!(FILL_SHAPE_KINDS as readonly string[]).includes(kind)) return {};
+  return { fillColor, fillOpacity: fillOpacity ?? DEFAULT_FILL_OPACITY };
+}
+
 export function shapeDraftStroke({
   tool,
   start,
@@ -35,6 +88,11 @@ export function shapeDraftStroke({
   color,
   widthPx,
   lineStyle = "solid",
+  startArrowhead,
+  endArrowhead,
+  fillColor,
+  fillOpacity,
+  cloudIntensity,
 }: {
   tool: ShapeToolId;
   start: StrokePoint;
@@ -44,7 +102,14 @@ export function shapeDraftStroke({
   pageHeight: number;
   color: string;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  /** Endings for a line; ignored by other shapes. */
+  startArrowhead?: ArrowheadStyle;
+  endArrowhead?: ArrowheadStyle;
+  fillColor?: string;
+  fillOpacity?: number;
+  /** Bump size when the line style is cloud. */
+  cloudIntensity?: number;
 }): AnnotationStroke | null {
   if (!validPage(pageWidth, pageHeight) || !validPoint(start) || !validPoint(end)) {
     return null;
@@ -90,8 +155,13 @@ export function shapeDraftStroke({
     color,
     opacity: 1,
     widthPx,
-    lineStyle,
-    shape: { kind },
+    lineStyle: shapeLineStyle(kind, lineStyle),
+    shape: {
+      kind,
+      ...(kind === "line" ? arrowheadFields(startArrowhead, endArrowhead) : {}),
+      ...fillFields(kind, fillColor, fillOpacity),
+      ...cloudFields(shapeLineStyle(kind, lineStyle), cloudIntensity),
+    },
   } satisfies AnnotationStroke;
   const normalized = normalizeAnnotationStroke(stroke);
   return normalized.ok ? normalized.value : null;
@@ -392,4 +462,69 @@ function toPercent(point: PixelPoint, width: number, height: number): StrokePoin
 
 function round4(value: number): number {
   return Math.round(value * 10_000) / 10_000;
+}
+
+/**
+ * A saved shape with a new line style or endings from the style bar. A
+ * choice the shape can't wear (a cloud on a line or a measurement, endings
+ * on a closed shape) leaves that part as it was.
+ */
+export function restyledStroke<T extends AnnotationStroke>(
+  stroke: T,
+  patch: {
+    lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+    startArrowhead?: ArrowheadStyle;
+    endArrowhead?: ArrowheadStyle;
+    /** "none" clears the fill. */
+    fillColor?: string;
+    fillOpacity?: number;
+    /** Bump size; only applies to a cloud. */
+    cloudIntensity?: number;
+  },
+): T {
+  const shape = stroke.shape;
+  if (!shape) return stroke;
+  let next: T = stroke;
+  if (patch.lineStyle) {
+    const fits =
+      patch.lineStyle !== "cloud" ||
+      ((CLOUD_SHAPE_KINDS as readonly string[]).includes(shape.kind) && !stroke.measure);
+    if (fits) next = { ...next, lineStyle: patch.lineStyle };
+  }
+  if (
+    (patch.startArrowhead !== undefined || patch.endArrowhead !== undefined) &&
+    (shape.kind === "line" || shape.kind === "polyline" || shape.kind === "arrow")
+  ) {
+    const { arrowheadStyle, startArrowheadStyle, ...rest } = shape;
+    next = {
+      ...next,
+      shape: {
+        ...rest,
+        ...arrowheadFields(
+          patch.startArrowhead ?? startArrowheadStyle,
+          patch.endArrowhead ?? arrowheadStyle,
+        ),
+      },
+    };
+  }
+  if (
+    (patch.fillColor !== undefined || patch.fillOpacity !== undefined) &&
+    (FILL_SHAPE_KINDS as readonly string[]).includes(shape.kind)
+  ) {
+    const current = next.shape ?? shape;
+    const { fillColor, fillOpacity, ...rest } = current;
+    next = {
+      ...next,
+      shape: {
+        ...rest,
+        ...fillFields(shape.kind, patch.fillColor ?? fillColor, patch.fillOpacity ?? fillOpacity),
+      },
+    };
+  }
+  if (patch.cloudIntensity !== undefined && next.lineStyle === "cloud") {
+    const { cloudIntensity: _old, ...rest } = next.shape ?? shape;
+    void _old;
+    next = { ...next, shape: { ...rest, ...cloudFields("cloud", patch.cloudIntensity) } };
+  }
+  return next;
 }

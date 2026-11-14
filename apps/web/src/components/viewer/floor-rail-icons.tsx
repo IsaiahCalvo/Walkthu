@@ -11,7 +11,18 @@ export type RailIconName =
   | "plus"
   | "edit"
   | "trash"
-  | "grip";
+  | "grip"
+  | "markups"
+  | "download"
+  | "rotateRight"
+  | "rotateLeft"
+  | "copy"
+  | "cut"
+  | "paste"
+  | "bringFront"
+  | "sendBack"
+  | "lock"
+  | "unlock";
 
 export function RailIcon({
   name,
@@ -129,6 +140,71 @@ export function RailIcon({
         <svg {...common}>
           <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
           <path d="M10 11v6M14 11v6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "markups":
+      return (
+        <svg {...common}>
+          <path d="m3.5 6 1.5 1.5 3-3M3.5 12.5 5 14l3-3M3.5 19l1.5 1.5 3-3" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M11.5 6h9M11.5 12.5h9M11.5 19h9" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "download":
+      return (
+        <svg {...common}>
+          <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "copy":
+      return (
+        <svg {...common}>
+          <rect x="8" y="8" width="12" height="12" rx="2" stroke={color} strokeWidth="1.6" />
+          <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke={color} strokeWidth="1.6" />
+        </svg>
+      );
+    case "cut":
+      return (
+        <svg {...common}>
+          <circle cx="6.5" cy="17.5" r="2.5" stroke={color} strokeWidth="1.6" />
+          <circle cx="17.5" cy="17.5" r="2.5" stroke={color} strokeWidth="1.6" />
+          <path d="M8.3 15.7 18 4M15.7 15.7 6 4" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+    case "paste":
+      return (
+        <svg {...common}>
+          <path d="M9 4h6v3H9z" stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M9 5.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15" stroke={color} strokeWidth="1.6" />
+        </svg>
+      );
+    case "lock":
+    case "unlock":
+      return (
+        <svg {...common}>
+          <rect x="5" y="11" width="14" height="9" rx="1.5" stroke={color} strokeWidth="1.6" />
+          <path d={name === "lock" ? "M8 11V8a4 4 0 0 1 8 0v3" : "M8 11V8a4 4 0 0 1 7.5-2"} stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+    case "bringFront":
+      return (
+        <svg {...common}>
+          <rect x="4" y="9" width="11" height="11" rx="1.5" stroke={color} strokeWidth="1.6" strokeDasharray="2 2" />
+          <rect x="9" y="4" width="11" height="11" rx="1.5" fill={color} fillOpacity="0.25" stroke={color} strokeWidth="1.6" />
+        </svg>
+      );
+    case "sendBack":
+      return (
+        <svg {...common}>
+          <rect x="9" y="4" width="11" height="11" rx="1.5" fill={color} fillOpacity="0.25" stroke={color} strokeWidth="1.6" />
+          <rect x="4" y="9" width="11" height="11" rx="1.5" fill="var(--bg-chrome)" stroke={color} strokeWidth="1.6" />
+        </svg>
+      );
+    case "rotateRight":
+    case "rotateLeft":
+      return (
+        <svg {...common} style={name === "rotateLeft" ? { transform: "scaleX(-1)" } : undefined}>
+          <path d="M19 8.5A8 8 0 1 0 20 13" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M19.5 3.5v5h-5" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "grip":

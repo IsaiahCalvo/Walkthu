@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, memo, useRef, useState } from "react";
 import { Page } from "react-pdf";
+import { pageOrderStyle, pageViewRotation, usePageOrderDisplay } from "./page-order-display";
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
 import {
@@ -40,6 +41,7 @@ export {
   HIGH_FIDELITY_INTERACTION_IDLE_MS,
   VIEWER_INTERACTION_EVENT,
 } from "./use-pdf-high-fidelity-tiles";
+import { registerTextPage } from "./text-highlight/page-text-registry";
 
 export const INITIAL_BASE_SCALE = 2;
 export const SHIMMER_WIDTH_PX = 612;
@@ -83,6 +85,12 @@ export function PageShimmer({
 
 type BaseScalePageProps = {
   pageIndex: number;
+  /**
+   * For a copied page (Survey's Copy page): the file page it draws. The copy
+   * keeps its own page index for nodes and marks, and stays out of the
+   * file-page window and size reports, which only know file pages.
+   */
+  copyOf?: number;
   userScale: number;
   baseScale: number;
   shouldRender: boolean;
@@ -102,6 +110,7 @@ type BaseScalePageProps = {
 // the inner shell owns the cheap raster box and scales it into that page box.
 function BaseScalePage({
   pageIndex,
+  copyOf,
   userScale,
   baseScale,
   shouldRender,
@@ -155,10 +164,8 @@ function BaseScalePage({
 
   // Keep HiDPI at normal zoom, then drop DPR at high zoom so generated PDF
   // bitmaps stay below browser canvas limits.
-  const dpr =
-    typeof window !== "undefined"
-      ? pdfDevicePixelRatioForBaseScale(baseScale, window.devicePixelRatio)
-      : 1;
+  const windowDpr = typeof window !== "undefined" ? window.devicePixelRatio : 1;
+  const dpr = pdfDevicePixelRatioForBaseScale(baseScale, windowDpr);
   const {
     safeRasterScale,
     cheapPageRasterScale,
@@ -169,9 +176,13 @@ function BaseScalePage({
     devicePixelRatio: dpr,
     originalSize,
     naturalSize,
+    layoutSize,
     initialBaseScale: INITIAL_BASE_SCALE,
+    budgetDevicePixelRatio: pdfDevicePixelRatioForBaseScale(0, windowDpr),
   });
   const pageKey = `${floorId}:${pageIndex}`;
+  // Pages unload when they scroll far away; their text goes with them.
+  useEffect(() => () => registerTextPage(pageKey, null), [pageKey]);
   const { sharpPageBitmap, settledRasterScale } = usePdfSharpPageBitmap({
     debugLogs: ENABLE_PDF_DEBUG_LOGS,
     shouldRender,
@@ -237,6 +248,7 @@ function BaseScalePage({
     shimmerWidth: SHIMMER_WIDTH_PX,
     shimmerHeight: SHIMMER_HEIGHT_PX,
   });
+  const pageOrder = usePageOrderDisplay();
   const pageColumnAlignment = getPdfPageColumnAlignment({
     columnWidth: documentColumnWidth,
     pageWidth: outerWidth,
@@ -341,9 +353,10 @@ function BaseScalePage({
     ],
   );
 
+  const isCopy = copyOf !== undefined;
   const handlePageRenderSuccess = useCallback(() => {
     setHasBaseCanvasRendered(true);
-    onPageRenderSuccess?.(pageIndex);
+    if (!isCopy) onPageRenderSuccess?.(pageIndex);
     const startedAt = renderStartedAtRef.current;
     if (ENABLE_PDF_DEBUG_LOGS) {
       console.log("[pdf:page-render-success]", {
@@ -366,32 +379,72 @@ function BaseScalePage({
     cheapPageRasterScale,
     dpr,
     floorId,
+    isCopy,
     onPageRenderSuccess,
     pageIndex,
     pageKey,
     safeRasterScale,
   ]);
 
+  // A turned page keeps its own box (and so its pins and marks) and is drawn
+  // turned inside a frame that takes the turned size in the page column.
+  const viewRotation = pageViewRotation(pageOrder, pageKey);
+  const quarterTurn = viewRotation === 90 || viewRotation === 270;
+  const frameWidth = quarterTurn ? outerHeight : outerWidth;
+  const frameHeight = quarterTurn ? outerWidth : outerHeight;
+  const layoutStyle = {
+    // Moved pages share one centred column, so they need no offset.
+    transform: pageOrder.positions ? undefined : pageColumnAlignment.transform,
+    ...pageOrderStyle(pageOrder, pageKey),
+    transformOrigin: "top left",
+  };
+
   return (
     <div
+      data-page-frame={pageKey}
+      style={
+        viewRotation
+          ? {
+              position: "relative",
+              flexShrink: 0,
+              width: frameWidth,
+              height: frameHeight,
+              ...layoutStyle,
+            }
+          : { display: "contents" }
+      }
+    >
+    <div
       ref={pageShellRef}
-      id={`pdf-page-${pageIndex}`}
-      data-page-index={pageIndex}
+      id={isCopy ? undefined : `pdf-page-${pageIndex}`}
+      data-page-index={isCopy ? undefined : pageIndex}
+      data-copy-of={copyOf}
       data-user-scale={roundMetric(userScale)}
       data-base-scale={roundMetric(baseScale)}
       data-settled-raster-scale={roundMetric(settledRasterScale)}
       data-page-key={pageKey}
       data-page-rotation={pageRotation}
+      data-view-rotation={viewRotation || undefined}
+      // Paper size in PDF points (1/72 in) as displayed; measurements read it
+      // so scales like 1/4" = 1' work at any zoom and on any screen.
+      data-page-width-pt={originalSize?.width}
+      data-page-height-pt={originalSize?.height}
       data-pdf-asset-id={assetId}
-      data-pdf-page-inline-offset={pageColumnAlignment.inlineOffset}
+      data-pdf-page-inline-offset={pageOrder.positions ? 0 : pageColumnAlignment.inlineOffset}
       className="relative bg-white shadow-lg"
       style={{
         width: outerWidth,
         height: outerHeight,
-        position: "relative",
+        position: viewRotation ? "absolute" : "relative",
         overflow: "hidden",
-        transform: pageColumnAlignment.transform,
-        transformOrigin: "top left",
+        ...(viewRotation
+          ? {
+              left: (frameWidth - outerWidth) / 2,
+              top: (frameHeight - outerHeight) / 2,
+              transform: `rotate(${viewRotation}deg)`,
+              transformOrigin: "center",
+            }
+          : layoutStyle),
       }}
     >
       <div
@@ -404,12 +457,15 @@ function BaseScalePage({
           transform: `scale(${ratio})`,
           transformOrigin: "top left",
           // Keep base-raster scaling on the compositor during zoom settles.
-          willChange: "transform",
+          // Only pages in the render window get a layer: one page-sized
+          // layer per sheet of a 240-sheet set cost seconds of compositor
+          // work on every scroll frame.
+          willChange: shouldRender ? "transform" : undefined,
         }}
       >
         {shouldRender ? (
           <Page
-            pageNumber={pageIndex + 1}
+            pageNumber={(copyOf ?? pageIndex) + 1}
             scale={cheapPageRasterScale * PDF_DPI_FACTOR}
             renderMode="none"
             renderTextLayer={false}
@@ -439,6 +495,7 @@ function BaseScalePage({
                 originalHeight: p.originalHeight,
               });
               pdfPageRef.current = pageProxy;
+              registerTextPage(pageKey, p as unknown as Parameters<typeof registerTextPage>[1]);
               setPageRotation(normalizePdfPageRotation(p.rotate));
               if (ENABLE_PDF_DEBUG_LOGS && naturalSize === null) {
                 console.log("[zoom:dpi]", { PDF_DPI_FACTOR });
@@ -450,7 +507,7 @@ function BaseScalePage({
                   height: p.originalHeight,
                 },
               );
-              onPageLoadSuccess?.(pageIndex, nextNaturalSize);
+              if (!isCopy) onPageLoadSuccess?.(pageIndex, nextNaturalSize);
             }}
           >
             {({ page }) => (
@@ -493,6 +550,7 @@ function BaseScalePage({
         highFidelityTiles={highFidelityTiles}
         fullPageRasterScale={settledRasterScale}
       />
+    </div>
     </div>
   );
 }

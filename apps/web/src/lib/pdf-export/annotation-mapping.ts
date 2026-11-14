@@ -45,9 +45,67 @@ function mapShape(
   const color = source.stroke.color;
   const strokeWidthPx = source.stroke.widthPx;
   const opacity = source.stroke.opacity;
-  const lineStyle = source.stroke.lineStyle;
+  const rawLineStyle = source.stroke.lineStyle;
+  const lineStyle = rawLineStyle === "cloud" ? undefined : rawLineStyle;
+  const shape = source.stroke.shape;
+  const heads =
+    shape?.arrowheadStyle || shape?.startArrowheadStyle
+      ? {
+          ...(shape.startArrowheadStyle ? { start: shape.startArrowheadStyle } : {}),
+          ...(shape.arrowheadStyle ? { end: shape.arrowheadStyle } : {}),
+        }
+      : null;
 
-  if (shapeKind === "line") {
+  if (
+    rawLineStyle === "cloud" &&
+    (shapeKind === "rect" || shapeKind === "ellipse" || shapeKind === "polygon" || shapeKind === "polyline")
+  ) {
+    const ring = toPctPoints(source.stroke.geometry.segments[0] ?? []);
+    if (ring.length >= 2) {
+      return [{
+        type: "ink",
+        id: source.id,
+        paths: [ring],
+        color,
+        strokeWidthPx,
+        opacity,
+        cloud: {
+          kind: shapeKind,
+          intensity: shape?.cloudIntensity ?? 2,
+          ...(shape?.fillColor && shapeKind !== "polyline"
+            ? { fill: { color: shape.fillColor, opacity: shape.fillOpacity ?? 1 } }
+            : {}),
+        },
+      }];
+    }
+  }
+
+  // A filled rect, ellipse or polygon becomes a /Polygon with an inside colour.
+  if (
+    shape?.fillColor &&
+    (shapeKind === "rect" || shapeKind === "ellipse" || shapeKind === "polygon")
+  ) {
+    const ring = toPctPoints(source.stroke.geometry.segments[0] ?? []);
+    const first = ring[0];
+    const last = ring.at(-1);
+    if (first && last && first.xPct === last.xPct && first.yPct === last.yPct) ring.pop();
+    if (ring.length >= 3) {
+      return [{
+        type: "polygon",
+        id: source.id,
+        rings: [ring],
+        color,
+        fill: shape.fillColor,
+        fillOpacity: shape.fillOpacity ?? 1,
+        stroke: true,
+        strokeWidthPx,
+        opacity,
+        ...(lineStyle ? { lineStyle } : {}),
+      }];
+    }
+  }
+
+  if (shapeKind === "line" && !heads) {
     const shaft = source.stroke.geometry.segments[0];
     const endpoints = toPctPoints(shaft ?? []);
     if (endpoints.length !== 2) return [];
@@ -79,6 +137,7 @@ function mapShape(
     strokeWidthPx,
     opacity,
     ...(lineStyle ? { lineStyle } : {}),
+    ...(heads ? { arrowheads: heads } : {}),
   }];
 }
 
@@ -93,6 +152,30 @@ export function mapSourceAnnotation(
     throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
   }
 
+  if (stroke.textMarkup) {
+    const bands = stroke.textMarkup.quads.map((quad) => ({
+      leftPct: quad[0].xPct,
+      topPct: quad[0].yPct,
+      widthPct: quad[1].xPct - quad[0].xPct,
+      heightPct: quad[2].yPct - quad[0].yPct,
+    }));
+    const leftPct = Math.min(...bands.map((band) => band.leftPct));
+    const topPct = Math.min(...bands.map((band) => band.topPct));
+    return [{
+      type: "highlight",
+      id: source.id,
+      leftPct,
+      topPct,
+      widthPct: Math.max(...bands.map((band) => band.leftPct + band.widthPct)) - leftPct,
+      heightPct: Math.max(...bands.map((band) => band.topPct + band.heightPct)) - topPct,
+      color: stroke.color,
+      opacity: stroke.opacity,
+      bands,
+      ...(stroke.textMarkup.kind === "highlight" ? {} : { markupKind: stroke.textMarkup.kind }),
+      contents: stroke.textMarkup.text,
+    }];
+  }
+
   if (stroke.text && stroke.geometry.type === "centerline") {
     const points = stroke.geometry.segments[0] ?? [];
     const xs = points.map((point) => point.xPct);
@@ -102,6 +185,19 @@ export function mapSourceAnnotation(
     }
     const leftPct = Math.min(...xs);
     const topPct = Math.min(...ys);
+    if (stroke.text.kind === "stamp") {
+      return [{
+        type: "stamp",
+        id: source.id,
+        leftPct,
+        topPct,
+        widthPct: Math.max(...xs) - leftPct,
+        heightPct: Math.max(...ys) - topPct,
+        value: stroke.text.value,
+        color: stroke.color,
+        opacity: stroke.opacity,
+      }];
+    }
     return [{
       type: "text",
       id: source.id,
@@ -114,6 +210,10 @@ export function mapSourceAnnotation(
       color: stroke.color,
       opacity: stroke.opacity,
       callout: stroke.text.kind === "callout",
+      ...(stroke.text.format ? { format: stroke.text.format } : {}),
+      ...(stroke.text.kind === "callout" && stroke.geometry.segments[1]?.length === 3
+        ? { leader: toPctPoints(stroke.geometry.segments[1]) }
+        : {}),
     }];
   }
 
@@ -123,6 +223,20 @@ export function mapSourceAnnotation(
     const mapped = mapShape(source, shapeKind);
     if (mapped.length === 0) {
       throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
+    }
+    // A measurement carries its reading, as on screen.
+    if (stroke.measure && stroke.geometry.type === "centerline") {
+      const points = toPctPoints(stroke.geometry.segments[0] ?? []);
+      if (points.length >= 2) {
+        mapped.push({
+          type: "measure-label",
+          id: `${source.id}:measure-label`,
+          kind: stroke.measure.kind,
+          points,
+          ...(stroke.measure.scale ? { scale: { ...stroke.measure.scale } } : {}),
+          color: stroke.color,
+        });
+      }
     }
     return mapped;
   }

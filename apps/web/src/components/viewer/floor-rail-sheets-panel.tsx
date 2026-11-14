@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { BlankPageDialog } from "./blank-page-dialog";
+import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
+import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-long-press";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
@@ -46,12 +50,28 @@ function SheetThumbnail({
     return () => observer.disconnect();
   }, [entry, onVisible]);
 
+  // A turned page shows its thumbnail turned the same way.
+  const rotation = entry.rotation ?? 0;
+  const quarterTurn = rotation === 90 || rotation === 270;
+  // A blank page of a picked size has its own shape.
+  const picked =
+    entry.blank && entry.widthPt && entry.heightPt
+      ? { width: entry.widthPt, height: entry.heightPt }
+      : null;
+  const shape = picked ?? thumbnail;
   const ratio =
-    thumbnail?.width && thumbnail.height
-      ? (thumbnail.height / thumbnail.width) * 100
-      : 129;
-  const imageSrc =
-    entry.assetFormat === "pdf" ? thumbnail?.src : entry.signedUrl ?? undefined;
+    shape?.width && shape.height
+      ? ((quarterTurn ? shape.width : shape.height) /
+          (quarterTurn ? shape.height : shape.width)) *
+        100
+      : quarterTurn
+        ? 10000 / 129
+        : 129;
+  const imageSrc = entry.blank
+    ? undefined
+    : entry.assetFormat === "pdf"
+      ? thumbnail?.src
+      : (entry.signedUrl ?? undefined);
 
   return (
     <div
@@ -64,9 +84,26 @@ function SheetThumbnail({
         <img
           src={imageSrc}
           alt={entry.title}
-          className="absolute inset-0 block h-full w-full object-contain"
+          data-thumbnail-rotation={rotation || undefined}
+          className={
+            rotation
+              ? "absolute left-1/2 top-1/2 block object-contain"
+              : "absolute inset-0 block h-full w-full object-contain"
+          }
+          style={
+            rotation
+              ? {
+                  // Before the turn the image is as wide as the box is tall.
+                  width: quarterTurn ? `${ratio}%` : "100%",
+                  height: quarterTurn ? `${10000 / ratio}%` : "100%",
+                  transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+                }
+              : undefined
+          }
           draggable={false}
         />
+      ) : entry.blank ? (
+        <div data-blank-thumbnail className="absolute inset-0" />
       ) : (
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] text-[var(--text-muted)]">
           Loading...
@@ -76,37 +113,346 @@ function SheetThumbnail({
   );
 }
 
+export type SheetPageActions = {
+  /** Moves a page before or after another. */
+  onMovePage: (key: string, targetKey: string, position: "before" | "after") => void;
+  /** Deletes pages from view (Undo brings them back). */
+  onDeletePages: (keys: string[]) => void;
+  /**
+   * Adds an empty page before or after this one: this page's size, or the
+   * size picked in points.
+   */
+  onInsertBlankPage?: (
+    key: string,
+    position: "before" | "after",
+    size?: { widthPt: number; heightPt: number },
+  ) => void;
+  /** Turns a page a quarter clockwise (1) or anticlockwise (-1). */
+  onRotatePage?: (key: string, direction: 1 | -1) => void;
+  /** Adds a copy of a page, with its nodes and marks, right after it. */
+  onCopyPage?: (key: string) => void;
+  /** Pages shown now; a walkthrough keeps at least one. */
+  visibleCount?: number;
+  pending?: boolean;
+  error?: string | null;
+  onDismissError?: () => void;
+};
+
+type DropMark = { key: string; position: "before" | "after" };
+/** `touch`: a finger or pen opened it, so its rows are finger-sized. */
+type MenuState = { key: string; x: number; y: number; touch?: boolean };
+
+const MENU_WIDTH = 168;
+
+function SheetPageMenu({
+  menu,
+  index,
+  count,
+  disabled,
+  onMoveUp,
+  onMoveDown,
+  onRotate,
+  onInsertBlank,
+  onCopy,
+  onDelete,
+  onClose,
+}: {
+  menu: MenuState;
+  index: number;
+  count: number;
+  disabled: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  /** Absent when the page cannot turn. */
+  onRotate?: (direction: 1 | -1) => void;
+  /** Absent when blank pages cannot be added here. "pick" opens the size picker. */
+  onInsertBlank?: (position: "before" | "after" | "pick") => void;
+  /** Absent when the page cannot be copied. */
+  onCopy?: () => void;
+  onDelete: () => void;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) onClose();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKeyDown);
+    ref.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
+
+  const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
+  const rows = 3 + (onRotate ? 2 : 0) + (onInsertBlank ? 3 : 0) + (onCopy ? 1 : 0);
+  const rowHeight = menu.touch ? TOUCH_MENU_ROW_PX : 30;
+  const top = Math.max(8, Math.min(menu.y, window.innerHeight - 40 - rows * rowHeight));
+  // The estimate above places the first paint; the real height keeps the
+  // whole menu on screen (finger-sized rows make it tall).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const height = el.getBoundingClientRect().height;
+    el.style.top = `${Math.max(8, Math.min(menu.y, window.innerHeight - 8 - height))}px`;
+  }, [menu.y, rows, menu.touch]);
+  const item = `flex w-full items-center gap-2 rounded px-2 text-left disabled:cursor-default disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)] ${
+    menu.touch ? "min-h-[44px] text-[14px]" : "py-[6px] text-[12px]"
+  }`;
+  return createPortal(
+    <div
+      ref={ref}
+      role="menu"
+      aria-label={`Page ${index + 1}`}
+      data-sheet-page-menu
+      className="fixed z-[1200] rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] p-1 shadow-[0_4px_16px_rgba(0,0,0,0.35)]"
+      data-touch-menu={menu.touch ? "" : undefined}
+      style={{ left, top, width: menu.touch ? MENU_WIDTH + 32 : MENU_WIDTH, fontFamily: FONT_FAMILY }}
+    >
+      <div className="px-2 pb-1 pt-[2px] text-[11px] font-medium text-[var(--text-muted)]">
+        Page {index + 1}
+      </div>
+      <button
+        type="button"
+        role="menuitem"
+        className={`${item} text-[var(--text-primary)]`}
+        disabled={disabled || index === 0}
+        onClick={onMoveUp}
+      >
+        <RailIcon name="chevronUp" size={14} color="currentColor" />
+        Move up
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        className={`${item} text-[var(--text-primary)]`}
+        disabled={disabled || index >= count - 1}
+        onClick={onMoveDown}
+      >
+        <RailIcon name="chevronDown" size={14} color="currentColor" />
+        Move down
+      </button>
+      {onRotate ? (
+        <>
+          <div className="my-1 h-px bg-[var(--border-1)]" />
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[var(--text-primary)]`}
+            disabled={disabled}
+            onClick={() => onRotate(1)}
+          >
+            <RailIcon name="rotateRight" size={14} color="currentColor" />
+            Rotate right
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[var(--text-primary)]`}
+            disabled={disabled}
+            onClick={() => onRotate(-1)}
+          >
+            <RailIcon name="rotateLeft" size={14} color="currentColor" />
+            Rotate left
+          </button>
+        </>
+      ) : null}
+      {onInsertBlank || onCopy ? <div className="my-1 h-px bg-[var(--border-1)]" /> : null}
+      {onCopy ? (
+        <button
+          type="button"
+          role="menuitem"
+          className={`${item} text-[var(--text-primary)]`}
+          disabled={disabled}
+          onClick={onCopy}
+        >
+          <RailIcon name="copy" size={14} color="currentColor" />
+          Duplicate page
+        </button>
+      ) : null}
+      {onInsertBlank ? (
+        <>
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[var(--text-primary)]`}
+            disabled={disabled}
+            onClick={() => onInsertBlank("before")}
+          >
+            <RailIcon name="plus" size={14} color="currentColor" />
+            Blank page above
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[var(--text-primary)]`}
+            disabled={disabled}
+            onClick={() => onInsertBlank("after")}
+          >
+            <RailIcon name="plus" size={14} color="currentColor" />
+            Blank page below
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[var(--text-primary)]`}
+            disabled={disabled}
+            onClick={() => onInsertBlank("pick")}
+          >
+            <RailIcon name="plus" size={14} color="currentColor" />
+            Blank page, pick size…
+          </button>
+        </>
+      ) : null}
+      <div className="my-1 h-px bg-[var(--border-1)]" />
+      <button
+        type="button"
+        role="menuitem"
+        className={`${item} text-[var(--destructive)]`}
+        // A walkthrough keeps at least one page.
+        disabled={disabled || count <= 1}
+        onClick={onDelete}
+      >
+        <RailIcon name="trash" size={14} color="currentColor" />
+        Delete page
+      </button>
+    </div>,
+    document.body,
+  );
+}
+
 export function SheetsPanel({
   entries,
   activePageKey,
   thumbnails,
   onThumbnailVisible,
   onJump,
+  pageActions,
 }: {
   entries: SheetEntry[];
   activePageKey: string | null;
   thumbnails: Record<string, SheetThumbnailRecord>;
   onThumbnailVisible: (entry: SheetEntry) => void;
   onJump: (floorId: string, pageIndex: number) => void;
+  pageActions?: SheetPageActions;
 }) {
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  const [dropMark, setDropMark] = useState<DropMark | null>(null);
+  const [menu, setMenu] = useState<MenuState | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const [blankPicker, setBlankPicker] = useState<{ key: string; index: number } | null>(null);
+  const closeBlankPicker = useCallback(() => setBlankPicker(null), []);
+  // iPad Safari sends no contextmenu for a held finger: a still hold on a
+  // card opens its page menu, like Survey.
+  const pressedKeyRef = useRef<string | null>(null);
+  const longPress = useTouchLongPress(
+    useCallback((press: LongPress) => {
+      const key = pressedKeyRef.current;
+      if (key) setMenu({ key, x: press.x, y: press.y, touch: true });
+    }, []),
+  );
+  const busy = Boolean(pageActions?.pending);
+  const menuIndex = menu ? entries.findIndex((entry) => entry.key === menu.key) : -1;
+
+  const endDrag = () => {
+    setDragKey(null);
+    setDropMark(null);
+  };
+
   return (
     <div
       className="flex h-full flex-col bg-[var(--bg-chrome)]"
       style={{ fontFamily: FONT_FAMILY }}
     >
-      <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar">
+      {pageActions?.error ? (
+        <div
+          role="alert"
+          className="mx-[6px] mt-[6px] flex items-start gap-2 rounded border border-[var(--destructive)] bg-[var(--destructive-bg)] px-2 py-[6px] text-[11px] text-[var(--text-primary)]"
+        >
+          <span className="flex-1">{pageActions.error}</span>
+          {pageActions.onDismissError ? (
+            <button
+              type="button"
+              aria-label="Dismiss"
+              className="shrink-0 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              onClick={pageActions.onDismissError}
+            >
+              <RailIcon name="close" size={12} color="currentColor" />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <div
+        data-testid="sheets-list"
+        className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar"
+      >
         {entries.map((entry) => {
           const isSelected = entry.key === activePageKey;
-          return (
+          const card = (
             <button
-              key={entry.key}
+              key={pageActions ? undefined : entry.key}
               type="button"
               draggable
-              onClick={() => onJump(entry.floorId, entry.pageIndex)}
-              className="relative cursor-grab rounded-md border p-1 text-left transition-colors active:cursor-grabbing"
+              data-sheet-key={entry.key}
+              onClick={() => {
+                // The lift that ends a long press is not a tap.
+                if (longPress.consumeClick()) return;
+                onJump(entry.floorId, entry.pageIndex);
+              }}
+              onPointerDown={
+                pageActions
+                  ? (event) => {
+                      pressedKeyRef.current = entry.key;
+                      longPress.onPointerDown(event);
+                    }
+                  : undefined
+              }
+              onContextMenu={
+                pageActions
+                  ? (event) => {
+                      event.preventDefault();
+                      longPress.cancelForNativeMenu();
+                      const pointerType = (event.nativeEvent as PointerEvent).pointerType;
+                      setMenu({
+                        key: entry.key,
+                        x: event.clientX,
+                        y: event.clientY,
+                        touch: pointerType === "touch" || pointerType === "pen",
+                      });
+                    }
+                  : undefined
+              }
+              onDragStart={
+                pageActions
+                  ? (event) => {
+                      // A held finger can also start a drag on iPad; once the
+                      // hold opened the menu, it does not.
+                      if (busy || menu) {
+                        event.preventDefault();
+                        return;
+                      }
+                      event.dataTransfer.effectAllowed = "move";
+                      event.dataTransfer.setData("text/plain", entry.key);
+                      setDragKey(entry.key);
+                    }
+                  : undefined
+              }
+              onDragEnd={pageActions ? endDrag : undefined}
+              className={`relative w-full cursor-grab rounded-md border p-1 text-left transition-colors active:cursor-grabbing ${
+                dragKey === entry.key ? "opacity-40" : ""
+              }`}
               style={{
                 background: isSelected ? RAIL_ACCENT_BG : "transparent",
                 borderColor: isSelected ? RAIL_ACCENT : "transparent",
+                // No iOS picture callout or text selection on a hold.
+                WebkitTouchCallout: "none",
+                WebkitUserSelect: "none",
+                userSelect: "none",
               }}
               onMouseEnter={(event) => {
                 if (!isSelected) event.currentTarget.style.background = RAIL_PANEL_BG;
@@ -120,13 +466,133 @@ export function SheetsPanel({
               </div>
               <SheetThumbnail
                 entry={entry}
-                thumbnail={thumbnails[entry.key]}
+                thumbnail={
+                  thumbnails[entry.key] ??
+                  (entry.sourcePageIndex !== undefined
+                    ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`]
+                    : undefined)
+                }
                 onVisible={onThumbnailVisible}
               />
             </button>
           );
+          if (!pageActions) return card;
+          const mark = dropMark?.key === entry.key ? dropMark.position : null;
+          return (
+            <div
+              key={entry.key}
+              data-sheet-card={entry.key}
+              data-drop-position={mark ?? undefined}
+              className="group relative"
+              onDragOver={(event) => {
+                if (!dragKey || dragKey === entry.key) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                const rect = event.currentTarget.getBoundingClientRect();
+                const position =
+                  event.clientY < rect.top + rect.height / 2 ? "before" : "after";
+                if (mark !== position) setDropMark({ key: entry.key, position });
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                const source = dragKey;
+                const position = mark;
+                endDrag();
+                if (source && position && source !== entry.key) {
+                  pageActions.onMovePage(source, entry.key, position);
+                }
+              }}
+            >
+              {mark ? (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-1 z-[2] h-[3px] rounded-full bg-[var(--accent)]"
+                  style={mark === "before" ? { top: -3 } : { bottom: -3 }}
+                />
+              ) : null}
+              {card}
+              <button
+                type="button"
+                aria-label={`Page ${entry.sheetNumber} options`}
+                aria-haspopup="menu"
+                className="absolute bottom-[8px] right-[8px] z-[2] flex h-6 w-6 items-center justify-center rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[var(--text-secondary)] opacity-0 shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-opacity hover:text-[var(--text-primary)] focus-visible:opacity-100 group-hover:opacity-100 data-[open=true]:opacity-100"
+                data-open={menu?.key === entry.key}
+                onClick={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  setMenu((current) =>
+                    current?.key === entry.key
+                      ? null
+                      : { key: entry.key, x: rect.left, y: rect.bottom + 4 },
+                  );
+                }}
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden fill="currentColor">
+                  <circle cx="3.5" cy="8" r="1.4" />
+                  <circle cx="8" cy="8" r="1.4" />
+                  <circle cx="12.5" cy="8" r="1.4" />
+                </svg>
+              </button>
+            </div>
+          );
         })}
       </div>
+      {pageActions && menu && menuIndex >= 0 ? (
+        <SheetPageMenu
+          menu={menu}
+          index={menuIndex}
+          count={entries.length}
+          disabled={busy}
+          onClose={closeMenu}
+          onMoveUp={() => {
+            closeMenu();
+            const target = entries[menuIndex - 1];
+            if (target) pageActions.onMovePage(menu.key, target.key, "before");
+          }}
+          onMoveDown={() => {
+            closeMenu();
+            const target = entries[menuIndex + 1];
+            if (target) pageActions.onMovePage(menu.key, target.key, "after");
+          }}
+          onRotate={
+            pageActions.onRotatePage && entries[menuIndex]?.assetFormat === "pdf"
+              ? (direction) => {
+                  closeMenu();
+                  pageActions.onRotatePage?.(menu.key, direction);
+                }
+              : undefined
+          }
+          onInsertBlank={
+            pageActions.onInsertBlankPage && entries[menuIndex]?.assetFormat === "pdf"
+              ? (position) => {
+                  closeMenu();
+                  if (position === "pick") setBlankPicker({ key: menu.key, index: menuIndex });
+                  else pageActions.onInsertBlankPage?.(menu.key, position);
+                }
+              : undefined
+          }
+          onCopy={
+            pageActions.onCopyPage && entries[menuIndex]?.assetFormat === "pdf"
+              ? () => {
+                  closeMenu();
+                  pageActions.onCopyPage?.(menu.key);
+                }
+              : undefined
+          }
+          onDelete={() => {
+            closeMenu();
+            pageActions.onDeletePages([menu.key]);
+          }}
+        />
+      ) : null}
+      {blankPicker && pageActions?.onInsertBlankPage ? (
+        <BlankPageDialog
+          pageLabel={`Page ${blankPicker.index + 1}`}
+          onClose={closeBlankPicker}
+          onAdd={(position, size) =>
+            pageActions.onInsertBlankPage?.(blankPicker.key, position, size)
+          }
+        />
+      ) : null}
     </div>
   );
 }

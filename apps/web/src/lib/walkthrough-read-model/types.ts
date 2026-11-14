@@ -1,8 +1,12 @@
+import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
+import type { TextMarkup } from "@/lib/text-markup";
+import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
 import type {
   MeetingDocumentJson,
   MeetingNoteSection,
 } from "@walkthrough/shared";
 import type { AiOutputFreshness } from "../ai-job-lifecycle";
+import type { PageOrderReference } from "../page-order";
 
 export type WalkthroughSummary = {
   id: string;
@@ -33,6 +37,9 @@ export type WalkthroughSummary = {
 
 export type WalkthroughDetails = WalkthroughSummary & {
   detailLevel?: "initial" | "full";
+  /** Page display order and deleted pages (lib/page-order.ts). */
+  pageOrder?: PageOrderReference[];
+  pageOrderRevision?: number;
   /** Lightweight server audit used by destructive decisions before secondary content hydrates. */
   nodeContentAudit?: Record<string, NodeContentAudit>;
   /** False when either server query needed to prove content absence failed. */
@@ -99,9 +106,13 @@ export type AnnotationStrokeShape = {
   color: string;
   opacity: number;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
-  text?: { kind: "text" | "callout"; value: string; fontSizePx: number };
-  shape?: { kind: "line" | "arrow" | "rect" | "ellipse" };
+  lineStyle?: CanonicalAnnotationStroke["lineStyle"];
+  text?: CanonicalAnnotationStroke["text"];
+  shape?: CanonicalAnnotationStroke["shape"];
+  measure?: AnnotationMeasure;
+  textMarkup?: TextMarkup;
+  stackOrder?: number;
+  locked?: boolean;
 };
 export type AnnotationRecord = {
   id: string;

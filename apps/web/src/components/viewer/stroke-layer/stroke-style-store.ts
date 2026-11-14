@@ -1,12 +1,27 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { ARROWHEAD_STYLES, type ArrowheadStyle } from "@/lib/annotation-mutation";
+import { patchTextFormat, type TextFormat } from "@/lib/text-format";
 
 export type StrokeToolStyle = {
   color: string;
   widthPx: number;
   opacity: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  /** "cloud" applies to rectangles, ellipses, polygons and polylines. */
+  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  /** Line and polyline endings. */
+  startArrowhead?: ArrowheadStyle;
+  endArrowhead?: ArrowheadStyle;
+  /** Inside colour of rectangles, ellipses and polygons; absent = no fill. */
+  fillColor?: string;
+  fillOpacity?: number;
+  /** Cloud bump size, 1–20 (Survey's scale). */
+  cloudIntensity?: number;
+  /** Text tools: bold, italic, underline, strike and alignment. */
+  textFormat?: TextFormat;
+  /** Sheet-words tool: highlight (default), underline or strikeout. */
+  textMarkupKind?: "underline" | "strikeout" | "squiggly";
 };
 export type EraserMode = "partial" | "entire";
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
@@ -103,10 +118,61 @@ function sanitizeToolStyle(
         ? Number(raw?.opacity)
         : fallback.opacity,
     lineStyle:
-      raw?.lineStyle === "dashed" || raw?.lineStyle === "dotted"
+      raw?.lineStyle === "dashed" || raw?.lineStyle === "dotted" || raw?.lineStyle === "cloud"
         ? raw.lineStyle
         : "solid",
+    ...(isHead(raw?.startArrowhead) && raw.startArrowhead !== "none"
+      ? { startArrowhead: raw.startArrowhead }
+      : {}),
+    ...(isHead(raw?.endArrowhead) && raw.endArrowhead !== "none"
+      ? { endArrowhead: raw.endArrowhead }
+      : {}),
+    ...(typeof raw?.fillColor === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw.fillColor)
+      ? { fillColor: raw.fillColor }
+      : {}),
+    ...(Number.isFinite(raw?.fillOpacity) && Number(raw?.fillOpacity) >= 0.05 && Number(raw?.fillOpacity) <= 1
+      ? { fillOpacity: Number(raw?.fillOpacity) }
+      : {}),
+    ...(Number.isInteger(raw?.cloudIntensity) && Number(raw?.cloudIntensity) >= 1 && Number(raw?.cloudIntensity) <= 20
+      ? { cloudIntensity: Number(raw?.cloudIntensity) }
+      : {}),
+    ...sanitizeTextFormat(raw?.textFormat),
+    ...(raw?.textMarkupKind === "underline" || raw?.textMarkupKind === "strikeout" || raw?.textMarkupKind === "squiggly"
+      ? { textMarkupKind: raw.textMarkupKind }
+      : {}),
   };
+}
+
+function sanitizeTextFormat(raw: unknown): { textFormat?: TextFormat } {
+  if (!raw || typeof raw !== "object") return {};
+  const value = raw as Record<string, unknown>;
+  const flag = (key: string) => (value[key] === true ? true : undefined);
+  const format = patchTextFormat(undefined, {
+    bold: flag("bold"),
+    italic: flag("italic"),
+    underline: flag("underline"),
+    strike: flag("strike"),
+    textAlign:
+      value.textAlign === "center" || value.textAlign === "right" || value.textAlign === "justify"
+        ? value.textAlign
+        : undefined,
+    verticalAlign:
+      value.verticalAlign === "middle" || value.verticalAlign === "bottom" ? value.verticalAlign : undefined,
+    fontFamily: typeof value.fontFamily === "string" ? value.fontFamily : undefined,
+    fillColor: typeof value.fillColor === "string" ? value.fillColor : undefined,
+    borderColor:
+      value.borderOpacity === 0
+        ? "none"
+        : typeof value.borderColor === "string"
+          ? value.borderColor
+          : undefined,
+    borderWidth: typeof value.borderWidth === "number" ? value.borderWidth : undefined,
+  });
+  return format ? { textFormat: format } : {};
+}
+
+function isHead(value: unknown): value is ArrowheadStyle {
+  return typeof value === "string" && (ARROWHEAD_STYLES as readonly string[]).includes(value);
 }
 
 function sanitizeEraserSettings(raw: Partial<EraserSettings> | undefined): EraserSettings {

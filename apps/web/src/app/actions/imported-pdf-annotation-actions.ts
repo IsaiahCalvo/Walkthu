@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import {
   encodedImportedPdfAnnotationEditBytes,
   IMPORTED_PDF_ANNOTATION_EDIT_MAX_BATCH,
-  IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX,
+  isImportedPdfAnnotationEditPageIndex,
   IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAYLOAD_BYTES,
   IMPORTED_PDF_ANNOTATION_EDIT_RETRY_REASON,
   isImportedPdfAnnotationEditUuid,
@@ -73,9 +73,7 @@ function validateInput(
     !isImportedPdfAnnotationEditUuid(input.assetId) ||
     !isImportedPdfAnnotationEditUuid(input.sourceAssetId) ||
     !isImportedPdfAnnotationEditUuid(input.mutationId) ||
-    !Number.isInteger(input.pageIndex) ||
-    input.pageIndex < 0 ||
-    input.pageIndex > IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX
+    !isImportedPdfAnnotationEditPageIndex(input.pageIndex)
   ) {
     return "Invalid edit scope.";
   }

@@ -1,5 +1,17 @@
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_BATCH = 64;
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX = 9_999;
+// Copied pages take an index above 1,000,000 (see page-order.ts); the database
+// accepts edits there too.
+const FIRST_ADDED_PAGE_INDEX = 1_000_001;
+
+/** A page index an imported edit may name: a file page or a copied page. */
+export function isImportedPdfAnnotationEditPageIndex(value: unknown): value is number {
+  return (
+    Number.isSafeInteger(value) &&
+    ((value as number) >= 0 && ((value as number) <= IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX ||
+      (value as number) >= FIRST_ADDED_PAGE_INDEX))
+  );
+}
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_READ_ROWS = 10_000;
 export const IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAYLOAD_BYTES = 131_072;
 export const IMPORTED_PDF_ANNOTATION_SOURCE_ID_MAX_LENGTH = 256;

@@ -52,6 +52,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
       transcriptionMode: initialPrefs.transcriptionMode,
       offlineTranscriptionPack: initialPrefs.offlineTranscriptionPack,
       nodeToolbarVisibleCount: initialPrefs.nodeToolbarVisibleCount,
+      customStamps: initialPrefs.customStamps,
     };
   }
 

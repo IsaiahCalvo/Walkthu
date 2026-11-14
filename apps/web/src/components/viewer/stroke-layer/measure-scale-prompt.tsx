@@ -1,0 +1,152 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import {
+  MEASURE_PRESETS,
+  MEASURE_UNITS,
+  isMeasureUnit,
+  parseRealLength,
+  scaleFromCalibration,
+  scaleFromPreset,
+  type MeasureScale,
+  type MeasureUnit,
+} from "@/lib/measure/measure-scale";
+
+/**
+ * Asks for the sheet's scale the first time something is measured on it, or
+ * after Set scale. A drawn two-point line can calibrate ("this line is
+ * 20' 6"") as in Survey; otherwise pick the drawing's printed scale.
+ */
+export function MeasureScalePrompt({
+  calibrationLengthPt,
+  current,
+  onApply,
+  onCancel,
+}: {
+  /** The drawn line's length in PDF points, when it can calibrate. */
+  calibrationLengthPt: number | null;
+  current: MeasureScale | null;
+  onApply: (scale: MeasureScale) => void;
+  onCancel: () => void;
+}) {
+  const canCalibrate = calibrationLengthPt !== null && calibrationLengthPt > 0;
+  const [mode, setMode] = useState<"calibrate" | "preset">(canCalibrate ? "calibrate" : "preset");
+  const [presetId, setPresetId] = useState<string>(
+    MEASURE_PRESETS.find((preset) => preset.label === current?.label)?.id ?? "1/4",
+  );
+  const [length, setLength] = useState("");
+  const [unit, setUnit] = useState<MeasureUnit>(current?.unit ?? "ft");
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = (event?: FormEvent) => {
+    event?.preventDefault();
+    if (mode === "preset") {
+      const scale = scaleFromPreset(presetId);
+      if (scale) onApply(scale);
+      return;
+    }
+    const real = parseRealLength(length, unit);
+    const scale =
+      real !== null && calibrationLengthPt ? scaleFromCalibration(calibrationLengthPt, real, unit) : null;
+    if (!scale) {
+      setError(`Type a length, like 20' 6" or 6 m.`);
+      return;
+    }
+    onApply(scale);
+  };
+
+  return (
+    <form
+      data-testid="measure-scale-prompt"
+      onSubmit={submit}
+      onPointerDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        // Keep the open path's Enter / Escape / Backspace keys out of the form.
+        event.stopPropagation();
+        if (event.key === "Escape") onCancel();
+      }}
+      className="flex w-[248px] flex-col gap-2 rounded-md border border-[#303744] bg-[#10131a] p-3 text-xs text-white shadow-[0_14px_34px_rgba(0,0,0,0.65)]"
+    >
+      <div className="text-[13px] font-medium">Set the sheet scale</div>
+      {canCalibrate ? (
+        <label className="flex items-center gap-2">
+          <input
+            type="radio"
+            name="measure-scale-mode"
+            checked={mode === "calibrate"}
+            onChange={() => setMode("calibrate")}
+          />
+          This line is
+        </label>
+      ) : null}
+      {canCalibrate && mode === "calibrate" ? (
+        <div className="flex gap-2 pl-5">
+          <input
+            autoFocus
+            aria-label="Real length of the line"
+            value={length}
+            placeholder={`20' 6"`}
+            onChange={(event) => {
+              setLength(event.target.value);
+              setError(null);
+            }}
+            className="h-8 min-w-0 flex-1 rounded-sm bg-[#2a3140] px-2 text-white outline-none"
+          />
+          <select
+            aria-label="Unit"
+            value={unit}
+            onChange={(event) => {
+              if (isMeasureUnit(event.target.value)) setUnit(event.target.value);
+            }}
+            className="h-8 rounded-sm bg-[#2a3140] px-1 text-white outline-none"
+          >
+            {(Object.keys(MEASURE_UNITS) as MeasureUnit[]).map((key) => (
+              <option key={key} value={key}>
+                {MEASURE_UNITS[key].label}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+      <label className="flex items-center gap-2">
+        {canCalibrate ? (
+          <input
+            type="radio"
+            name="measure-scale-mode"
+            checked={mode === "preset"}
+            onChange={() => setMode("preset")}
+          />
+        ) : null}
+        Drawing scale
+      </label>
+      {mode === "preset" ? (
+        <select
+          autoFocus={!canCalibrate}
+          aria-label="Drawing scale"
+          value={presetId}
+          onChange={(event) => setPresetId(event.target.value)}
+          className={`h-8 rounded-sm bg-[#2a3140] px-1 text-white outline-none ${canCalibrate ? "ml-5" : ""}`}
+        >
+          {MEASURE_PRESETS.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {preset.label}
+            </option>
+          ))}
+        </select>
+      ) : null}
+      {error ? (
+        <div role="alert" className="text-[#ff8a8a]">
+          {error}
+        </div>
+      ) : null}
+      <div className="flex justify-end gap-2 pt-1">
+        <button type="button" onClick={onCancel} className="h-8 rounded px-3 text-[var(--text-secondary,#c7cbd3)] hover:bg-[#2a3140]">
+          Cancel
+        </button>
+        <button type="submit" className="h-8 rounded bg-[#2e7de9] px-3 font-medium text-white hover:bg-[#3d8bf5]">
+          Save
+        </button>
+      </div>
+    </form>
+  );
+}

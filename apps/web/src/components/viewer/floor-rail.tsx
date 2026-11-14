@@ -7,9 +7,12 @@ import {
   type RailSearchResult,
 } from "./floor-rail-model";
 import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
+import { MarkupsPanel } from "./floor-rail-markups-panel";
+import type { MarkupRow } from "./markups/markups-model";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { SearchPanel } from "./floor-rail-search-panel";
-import { SheetsPanel } from "./floor-rail-sheets-panel";
+import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
+import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 
 type Props = {
@@ -24,10 +27,13 @@ type Props = {
   onActiveSearchResultChange: (id: string | null) => void;
   onJump: (floorId: string, pageIndex: number) => void;
   onJumpToSearchResult: (result: RailSearchResult) => void;
+  onOpenMarkup?: (row: MarkupRow) => void;
   footerAction?: ReactNode;
+  pageOrder?: readonly PageOrderReference[];
+  pageActions?: SheetPageActions;
 };
 
-type RailTabId = "sheets" | "search" | "bookmarks";
+type RailTabId = "sheets" | "search" | "bookmarks" | "markups";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
@@ -40,6 +46,7 @@ const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
   { id: "sheets", label: "Sheets", icon: "pages" },
   { id: "search", label: "Search Text", icon: "search" },
   { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
+  { id: "markups", label: "Markups", icon: "markups" },
 ];
 
 export function FloorRail({
@@ -54,11 +61,14 @@ export function FloorRail({
   onActiveSearchResultChange,
   onJump,
   onJumpToSearchResult,
+  onOpenMarkup,
   footerAction,
+  pageOrder,
+  pageActions,
 }: Props) {
   const entries = useMemo(
-    () => deriveSheetEntries(floors, nodes, pdfPageCounts),
-    [floors, nodes, pdfPageCounts],
+    () => deriveSheetEntries(floors, nodes, pdfPageCounts, pageOrder),
+    [floors, nodes, pdfPageCounts, pageOrder],
   );
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
@@ -142,6 +152,7 @@ export function FloorRail({
                 thumbnails={thumbnails}
                 onThumbnailVisible={handleThumbnailVisible}
                 onJump={onJump}
+                pageActions={pageActions}
               />
             </div>
             <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
@@ -163,6 +174,17 @@ export function FloorRail({
                 entries={entries}
                 activePageKey={activePageKey}
                 onJump={onJump}
+              />
+            </div>
+            <div className={activeTab === "markups" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+              <MarkupsPanel
+                walkthroughId={walkthroughId}
+                entries={entries}
+                isActive={activeTab === "markups"}
+                onOpenMarkup={(row) => {
+                  if (onOpenMarkup) onOpenMarkup(row);
+                  else if (row.floorId) onJump(row.floorId, row.pageIndex);
+                }}
               />
             </div>
           </div>

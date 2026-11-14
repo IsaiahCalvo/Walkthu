@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
-import { shapeDraftStroke, shapeDragDistancePx } from "./shape-geometry";
+import { cloudFields, fillFields, restyledStroke, shapeDraftStroke, shapeDragDistancePx } from "./shape-geometry";
 
 const common = {
   start: { xPct: 0.8, yPct: 0.75 },
@@ -240,4 +240,120 @@ describe("shapeDraftStroke", () => {
       ).toBeNull();
     },
   );
+});
+
+describe("restyledStroke", () => {
+  const ring = [
+    { xPct: 0.1, yPct: 0.1 },
+    { xPct: 0.3, yPct: 0.1 },
+    { xPct: 0.3, yPct: 0.3 },
+    { xPct: 0.1, yPct: 0.1 },
+  ];
+  const base = {
+    points: ring,
+    geometry: { type: "centerline" as const, segments: [ring] },
+    color: "#000000",
+    opacity: 1,
+    widthPx: 2,
+  };
+
+  it("puts a cloud on a polygon but not on a line or a measurement", () => {
+    const polygon: Parameters<typeof restyledStroke>[0] = { ...base, shape: { kind: "polygon" } };
+    expect(restyledStroke(polygon, { lineStyle: "cloud" }).lineStyle).toBe("cloud");
+    const line = { ...base, lineStyle: "dashed" as const, shape: { kind: "line" as const } };
+    expect(restyledStroke(line, { lineStyle: "cloud" }).lineStyle).toBe("dashed");
+    const area = {
+      ...base,
+      shape: { kind: "polygon" as const },
+      measure: { kind: "area" as const },
+    } as Parameters<typeof restyledStroke>[0];
+    expect(restyledStroke(area, { lineStyle: "cloud" }).lineStyle).toBeUndefined();
+  });
+
+  it("changes one ending and keeps the other; ignores endings on closed shapes", () => {
+    const line = { ...base, shape: { kind: "line" as const, arrowheadStyle: "vShape" as const } };
+    expect(restyledStroke(line, { startArrowhead: "diamond" }).shape).toEqual({
+      kind: "line",
+      startArrowheadStyle: "diamond",
+      arrowheadStyle: "vShape",
+    });
+    expect(restyledStroke(line, { endArrowhead: "none" }).shape).toEqual({ kind: "line" });
+    const rect = { ...base, shape: { kind: "rect" as const } };
+    expect(restyledStroke(rect, { endArrowhead: "diamond" }).shape).toEqual({ kind: "rect" });
+  });
+
+  it("adds, changes and clears a fill on closed shapes but not on lines", () => {
+    const rect = { ...base, shape: { kind: "rect" as const } };
+    const filled = restyledStroke(rect, { fillColor: "#00ff00" });
+    expect(filled.shape).toEqual({ kind: "rect", fillColor: "#00ff00", fillOpacity: 0.3 });
+    expect(restyledStroke(filled, { fillOpacity: 1 }).shape).toEqual({
+      kind: "rect",
+      fillColor: "#00ff00",
+      fillOpacity: 1,
+    });
+    expect(restyledStroke(filled, { fillColor: "none" }).shape).toEqual({ kind: "rect" });
+    const line = { ...base, shape: { kind: "line" as const } };
+    expect(restyledStroke(line, { fillColor: "#00ff00" }).shape).toEqual({ kind: "line" });
+  });
+});
+
+describe("fillFields", () => {
+  it("fills only rectangles, ellipses and polygons", () => {
+    expect(fillFields("ellipse", "#123456", undefined)).toEqual({ fillColor: "#123456", fillOpacity: 0.3 });
+    expect(fillFields("polygon", "#123456", 0.6)).toEqual({ fillColor: "#123456", fillOpacity: 0.6 });
+    expect(fillFields("line", "#123456", 0.6)).toEqual({});
+    expect(fillFields("rect", "none", 0.6)).toEqual({});
+  });
+
+  it("puts the fill on a drawn rectangle", () => {
+    const stroke = shapeDraftStroke({ ...common, tool: "shape-rect", fillColor: "#ff0000", fillOpacity: 0.6 } as Parameters<typeof shapeDraftStroke>[0]);
+    expect(stroke?.shape).toMatchObject({ kind: "rect", fillColor: "#ff0000", fillOpacity: 0.6 });
+  });
+});
+
+describe("cloud bump size", () => {
+  it("keeps a bump size only on a cloud, and leaves out the default", () => {
+    expect(cloudFields("cloud", 5)).toEqual({ cloudIntensity: 5 });
+    expect(cloudFields("cloud", 2)).toEqual({});
+    expect(cloudFields("dashed", 5)).toEqual({});
+    expect(cloudFields("cloud", 40)).toEqual({});
+  });
+
+  it("saves the bump on a drawn cloud rectangle", () => {
+    const stroke = shapeDraftStroke({
+      ...common,
+      tool: "shape-rect",
+      lineStyle: "cloud",
+      cloudIntensity: 8,
+    } as Parameters<typeof shapeDraftStroke>[0]);
+    expect(stroke?.shape).toEqual({ kind: "rect", cloudIntensity: 8 });
+    const line = shapeDraftStroke({
+      ...common,
+      tool: "shape-line",
+      lineStyle: "cloud",
+      cloudIntensity: 8,
+    } as Parameters<typeof shapeDraftStroke>[0]);
+    expect(line?.shape).toEqual({ kind: "line" });
+  });
+
+  it("changes the bump on a saved cloud but not on a plain shape", () => {
+    const ring = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.1 },
+      { xPct: 0.3, yPct: 0.3 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const base = {
+      points: ring,
+      geometry: { type: "centerline" as const, segments: [ring] },
+      color: "#000000",
+      opacity: 1,
+      widthPx: 2,
+      shape: { kind: "polygon" as const },
+    };
+    const cloud = { ...base, lineStyle: "cloud" as const };
+    expect(restyledStroke(cloud, { cloudIntensity: 3 }).shape).toEqual({ kind: "polygon", cloudIntensity: 3 });
+    expect(restyledStroke({ ...cloud, shape: { kind: "polygon" as const, cloudIntensity: 3 } }, { cloudIntensity: 2 }).shape).toEqual({ kind: "polygon" });
+    expect(restyledStroke(base, { cloudIntensity: 3 }).shape).toEqual({ kind: "polygon" });
+  });
 });

@@ -1,0 +1,102 @@
+"use client";
+
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { PageOrderReference, PageRotationDegrees } from "@/lib/page-order";
+
+/**
+ * How the canvas lays pages out when the salesperson has moved or deleted
+ * pages. Null positions mean the natural layout: each floor's pages in file
+ * order. Otherwise every page wrapper joins one column and takes its CSS
+ * `order` from its spot in the list, and deleted pages are not drawn. Pins
+ * and marks live inside the page wrappers, so they move with their pages.
+ */
+type PageOrderDisplay = {
+  positions: ReadonlyMap<string, number> | null;
+  hidden: ReadonlySet<string>;
+  /** The saved order itself, for exports. */
+  order: readonly PageOrderReference[];
+  /** Turned pages by key (Rotate page); missing means upright. */
+  rotations: Readonly<Record<string, PageRotationDegrees>>;
+  /** Pages added to the floors' files (blank pages and copies), deleted ones included. */
+  addedPages: readonly AddedPage[];
+};
+
+export type AddedPage = {
+  floorId: string;
+  assetId: string;
+  pageIndex: number;
+  /** The file page a copy shows, or a blank page takes its size from. */
+  sourcePageIndex: number;
+  blank: boolean;
+  /** A blank page's picked size in PDF points (else its source's size). */
+  widthPt?: number;
+  heightPt?: number;
+};
+
+const EMPTY_HIDDEN: ReadonlySet<string> = new Set();
+const NO_ROTATIONS: Readonly<Record<string, PageRotationDegrees>> = {};
+const NO_ADDED_PAGES: readonly AddedPage[] = [];
+const NATURAL: PageOrderDisplay = {
+  positions: null,
+  hidden: EMPTY_HIDDEN,
+  order: [],
+  rotations: NO_ROTATIONS,
+  addedPages: NO_ADDED_PAGES,
+};
+const PageOrderDisplayContext = createContext<PageOrderDisplay>(NATURAL);
+
+export function PageOrderDisplayProvider({
+  visibleKeys,
+  hiddenKeys,
+  enabled,
+  order,
+  rotations = NO_ROTATIONS,
+  addedPages = NO_ADDED_PAGES,
+  children,
+}: {
+  visibleKeys: readonly string[];
+  hiddenKeys: ReadonlySet<string>;
+  enabled: boolean;
+  order: readonly PageOrderReference[];
+  rotations?: Readonly<Record<string, PageRotationDegrees>>;
+  addedPages?: readonly AddedPage[];
+  children: ReactNode;
+}) {
+  const value = useMemo<PageOrderDisplay>(
+    () =>
+      enabled
+        ? {
+            positions: new Map(visibleKeys.map((key, index) => [key, index])),
+            hidden: hiddenKeys,
+            order,
+            rotations,
+            addedPages,
+          }
+        : { ...NATURAL, order },
+    [addedPages, enabled, hiddenKeys, order, rotations, visibleKeys],
+  );
+  return (
+    <PageOrderDisplayContext.Provider value={value}>
+      {children}
+    </PageOrderDisplayContext.Provider>
+  );
+}
+
+export function usePageOrderDisplay(): PageOrderDisplay {
+  return useContext(PageOrderDisplayContext);
+}
+
+/** Inline style for one page wrapper under the current layout. */
+export function pageOrderStyle(
+  display: PageOrderDisplay,
+  pageKey: string,
+): { order?: number; display?: "none" } {
+  if (!display.positions) return {};
+  if (display.hidden.has(pageKey)) return { display: "none" };
+  return { order: display.positions.get(pageKey) };
+}
+
+/** The page's view turn under the current layout. */
+export function pageViewRotation(display: PageOrderDisplay, pageKey: string): 0 | PageRotationDegrees {
+  return display.rotations[pageKey] ?? 0;
+}
