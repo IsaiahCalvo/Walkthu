@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type Dispatch, type ReactElement } from "react";
 import { createPortal } from "react-dom";
+import { usePhoneWidth } from "../use-phone-width";
 import type {
   ActionItemRecord,
   AudioRecordingRecord,
@@ -117,15 +118,17 @@ export function GlobalWorkspacePanel({
     });
   }, [dispatch, walkthroughId]);
 
+  // On a phone the open panel covers the drawing rather than pushing it.
+  const isPhone = usePhoneWidth();
   useEffect(() => {
     document.documentElement.style.setProperty(
       "--notes-rail-width",
-      open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
+      open && !isPhone ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
     );
     return () => {
       document.documentElement.style.removeProperty("--notes-rail-width");
     };
-  }, [open]);
+  }, [open, isPhone]);
 
   function openTab(tabId: WorkspaceTab) {
     setActiveTab(tabId);
