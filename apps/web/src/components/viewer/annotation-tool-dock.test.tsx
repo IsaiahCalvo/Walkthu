@@ -53,6 +53,30 @@ describe("AnnotationToolDock", () => {
     expect(store.getState().eraser.radiusPx).toBe(28);
   });
 
+  it("picks a text box's font, fill and border", () => {
+    const store = getStrokeStyleStore();
+    store.setTextStyle({ textFormat: undefined });
+    render(<AnnotationToolDock activeTool="callout" />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Font" }), { target: { value: "Times" } });
+    expect(store.getState().text.textFormat).toEqual({ fontFamily: "Times" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Box fill and border" }));
+    fireEvent.click(screen.getByRole("option", { name: "Box fill #FFF340" }));
+    fireEvent.click(screen.getByRole("option", { name: "No border" }));
+    expect(store.getState().text.textFormat).toEqual({
+      fontFamily: "Times",
+      fillColor: "#fff340",
+      borderOpacity: 0,
+    });
+    // No border: the width choice is off until a border comes back.
+    expect((screen.getByRole("button", { name: "Border width 2" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Default border" }));
+    fireEvent.click(screen.getByRole("button", { name: "Border width 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Default fill" }));
+    expect(store.getState().text.textFormat).toEqual({ fontFamily: "Times", borderWidth: 2 });
+    store.setTextStyle({ textFormat: undefined });
+  });
+
   it("uses pen settings for shapes", () => {
     render(<AnnotationToolDock activeTool="shape-arrow" />);
     expect(screen.getByRole("button", { name: "Color" })).toBeTruthy();

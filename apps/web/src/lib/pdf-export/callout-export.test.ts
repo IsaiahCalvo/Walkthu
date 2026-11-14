@@ -100,4 +100,66 @@ describe("callouts in exported PDFs", () => {
     expect(ds).toContain("color:#ff0000");
     expect(ds).toContain("text-decoration:underline");
   });
+
+  async function bakeOne(text: NonNullable<FloorExportAnnotationRecord["stroke"]["text"]>, segments = [ring]) {
+    const doc = await PDFDocument.create();
+    doc.addPage([1000, 500]);
+    const record: FloorExportAnnotationRecord = {
+      id: "00000000-0000-4000-8000-000000000003",
+      walkthroughId,
+      floorId,
+      pageIndex: 0,
+      kind: "pen",
+      stroke: {
+        points: ring,
+        geometry: { type: "centerline", segments },
+        color: "#ff0000",
+        opacity: 1,
+        widthPx: 1,
+        text,
+      },
+      revision: 1,
+    };
+    const result = (await bakeAnnotationsIntoPdf(
+      await doc.save(),
+      assembleFloorExportAnnotations([record], floorId),
+      { returnAudit: true },
+    )) as BakeResult;
+    const out = await PDFDocument.load(result.bytes);
+    const annots = out.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray);
+    return out.context.lookup(annots.get(0)) as PDFDict;
+  }
+  const numbers = (dict: PDFDict, key: string) =>
+    dict.lookup(PDFName.of(key), PDFArray).asArray().map((n) => Number(n.toString()));
+
+  it("writes a box's font, fill and border", async () => {
+    const dict = await bakeOne({
+      kind: "text",
+      value: "Typed",
+      fontSizePx: 16,
+      format: { fontFamily: "Courier", fillColor: "#ffff00", borderColor: "#0000ff", borderWidth: 2 },
+    });
+    const da = dict.lookup(PDFName.of("DA"))?.toString() ?? "";
+    expect(da).toContain("/Cour 12 Tf");
+    expect(da).toContain("0 0 1 RG");
+    expect(dict.lookup(PDFName.of("DS"))?.toString()).toContain("12pt Courier");
+    expect(numbers(dict, "C")).toEqual([1, 1, 0]);
+    expect(numbers(dict, "Border")[2]).toBe(1.5);
+  });
+
+  it("leaves a plain box clear and gives a callout its white box", async () => {
+    const plain = await bakeOne({ kind: "text", value: "Plain", fontSizePx: 16 });
+    expect(plain.lookup(PDFName.of("C"))).toBeUndefined();
+    expect(numbers(plain, "Border")[2]).toBe(0);
+    expect(plain.lookup(PDFName.of("DA"))?.toString()).toContain("/Helv");
+    const callout = await bakeOne({ kind: "callout", value: "Panel", fontSizePx: 16 }, [ring, leader]);
+    expect(numbers(callout, "C")).toEqual([1, 1, 1]);
+    expect(numbers(callout, "Border")[2]).toBeGreaterThan(0);
+    const bare = await bakeOne(
+      { kind: "callout", value: "Panel", fontSizePx: 16, format: { fillColor: "transparent", borderOpacity: 0 } },
+      [ring, leader],
+    );
+    expect(bare.lookup(PDFName.of("C"))).toBeUndefined();
+    expect(numbers(bare, "Border")[2]).toBe(0);
+  });
 });

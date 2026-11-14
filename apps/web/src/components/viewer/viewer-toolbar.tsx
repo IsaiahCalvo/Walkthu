@@ -850,8 +850,11 @@ function StrokeStyleFlyout({
       }
       return;
     }
-    if (inkTool === "pen") store.setPenStyle(patch);
-    else store.setHighlighterStyle(patch);
+    // Text format applies only to a selected text box; pens have none.
+    const { textFormat, ...inkPatch } = patch;
+    void textFormat;
+    if (inkTool === "pen") store.setPenStyle(inkPatch);
+    else store.setHighlighterStyle(inkPatch);
   };
 
   return (
@@ -938,6 +941,9 @@ function StrokeStyleFlyout({
         <TextFormatControl
           format={selectedStyle.textFormat}
           onChange={(textFormat) => applyInk({ textFormat })}
+          boxKind={selectedStyle.textKind}
+          markColor={selectedStyle.color}
+          placement="command-bar"
         />
       ) : null}
     </div>

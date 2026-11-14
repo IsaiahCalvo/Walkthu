@@ -2,7 +2,7 @@
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
 import { markupLinePlacement } from "@/lib/text-markup";
-import type { TextFormat } from "@/lib/text-format";
+import { textBoxFrame, textFont, type TextFormat } from "@/lib/text-format";
 import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
 import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import { PDFName } from "pdf-lib";
@@ -613,7 +613,7 @@ export function freeTextDefaultStyle(
     .filter(Boolean)
     .join(" ");
   return [
-    `font: ${format?.italic ? "italic " : ""}${format?.bold ? "bold " : ""}${pdfNumberToken(fontSizePt)}pt Helvetica`,
+    `font: ${format?.italic ? "italic " : ""}${format?.bold ? "bold " : ""}${pdfNumberToken(fontSizePt)}pt ${textFont(format).value}`,
     `text-align:${format?.textAlign ?? "left"}`,
     `color:#${hex}`,
     ...(lines ? [`text-decoration:${lines}`] : []),
@@ -627,6 +627,9 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
   const box = pctRectToPdfRect(annotation, ctx.media, ctx.rotation);
   const color = cssColorToRgbTriplet(annotation.color);
   const fontSize = cssPixelsToPdfPoints(annotation.fontSizePx, ctx.userUnit);
+  const frame = textBoxFrame(annotation.callout ? "callout" : "text", annotation.color, annotation.format);
+  const fillColor = frame.fill ? cssColorToRgbTriplet(frame.fill.color) : null;
+  const borderColor = frame.border ? cssColorToRgbTriplet(frame.border.color) : null;
   // A callout's leader rides as the PDF's own callout line (/CL), so PDF
   // editors show and move it as part of the box. /Rect then covers box and
   // leader, and /RD says where the box sits inside it.
@@ -655,12 +658,22 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
       : {}),
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     Contents: pdfString(annotation.value),
-    DA: pdfString(`/Helv ${pdfNumberToken(fontSize)} Tf ${color.map(pdfNumberToken).join(" ")} rg`),
+    // DA names one of the standard fonts and, when the box has a border,
+    // its color as the stroke color.
+    DA: pdfString(
+      [
+        `/${textFont(annotation.format).pdf} ${pdfNumberToken(fontSize)} Tf`,
+        `${color.map(pdfNumberToken).join(" ")} rg`,
+        ...(borderColor ? [`${borderColor.map(pdfNumberToken).join(" ")} RG`] : []),
+      ].join(" "),
+    ),
     // DS carries what DA cannot (weight, slant, lines); PDF editors that
     // rebuild the box from it show the same formatting as the viewer.
     DS: pdfString(freeTextDefaultStyle(annotation.format, fontSize, color)),
-    C: color,
-    Border: borderArray(annotation.callout ? 1 : 0),
+    // On a FreeText, /C is the box's fill (Acrobat and Survey read it so);
+    // a box with no fill leaves it out so it stays clear.
+    ...(fillColor ? { C: fillColor } : {}),
+    Border: borderArray(frame.border ? cssPixelsToPdfPoints(frame.border.widthPx, ctx.userUnit) : 0),
     CA: clampOpacity(annotation.opacity),
     Q: freeTextQuadding(annotation.format?.textAlign),
     NM: pdfString(annotationName(annotation.id)),

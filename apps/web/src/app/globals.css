@@ -119,6 +119,13 @@
   letter-spacing: 0 !important;
 }
 
+/* Words drawn on a sheet (text boxes, callouts, stamps) keep the font and
+   spacing the mark picked, which the PDF export writes too. */
+.viewer-editorial [data-mark-font] {
+  font-family: var(--mark-font) !important;
+  letter-spacing: var(--mark-letter-spacing, 0) !important;
+}
+
 .viewer-editorial .font-mono {
   font-family: var(--viewer-font-mono) !important;
   letter-spacing: 0.08em !important;
