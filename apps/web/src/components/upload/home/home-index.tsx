@@ -6,6 +6,7 @@ import type { Walkthrough } from "./home-types";
 import { EmptyHomeHero } from "./empty-home-hero";
 import { NewWalkthroughPanel } from "./new-walkthrough-panel";
 import { WalkthroughCard } from "./walkthrough-card";
+import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
 
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
@@ -336,6 +337,9 @@ export function HomeIndex({
                       ? onToggleSelect(w.id)
                       : onOpenWalkthrough(w.id, w.name)
                   }
+                  onOpenIntent={
+                    selectMode ? undefined : () => warmWalkthroughOpen(w.id)
+                  }
                 />
               ))}
             </div>
@@ -353,6 +357,9 @@ export function HomeIndex({
                     selectMode
                       ? onToggleSelect(w.id)
                       : onOpenWalkthrough(w.id, w.name)
+                  }
+                  onOpenIntent={
+                    selectMode ? undefined : () => warmWalkthroughOpen(w.id)
                   }
                 />
               ))}
