@@ -10,6 +10,7 @@ import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import {
   applyNodeTypePatchToRegistry,
   mergeWalkthroughPayload,
+  replaceWalkthroughContent,
 } from "./tab-shell-payload";
 import type { TabId } from "./tab-state";
 import {
@@ -386,12 +387,43 @@ export function useWalkthroughViewerRegistry({
       "walkthrough.nodeType.updated",
       onNodeTypeUpdated,
     );
+    async function onContentReload(
+      event: WalkthroughBrowserEvent<"walkthrough.content.reload">,
+    ) {
+      const walkthroughId = event.detail?.walkthroughId;
+      if (!walkthroughId || !viewerRegistryRef.current.has(walkthroughId)) return;
+      try {
+        const response = await fetch(
+          `/api/walkthroughs/${walkthroughId}/details?level=full`,
+        );
+        if (!response.ok) throw new Error(`Details request failed (${response.status}).`);
+        const payload = (await response.json()) as { details?: WalkthroughDetails };
+        const details = payload.details;
+        if (details?.detailLevel !== "full" || details.nodeContentAuditComplete !== true) {
+          throw new Error("Details response was incomplete.");
+        }
+        window.__walkthroughPayloadRegistry?.set(walkthroughId, details);
+        setViewerRegistry((previous) => {
+          const next = replaceWalkthroughContent(previous, details);
+          viewerRegistryRef.current = next;
+          return next;
+        });
+      } catch (error) {
+        // The change is saved; it shows on the next load.
+        console.warn("[tab-shell:content-reload-failed]", { walkthroughId, error });
+      }
+    }
+    const removeContentReload = addWalkthroughEventListener(
+      "walkthrough.content.reload",
+      (event) => void onContentReload(event),
+    );
     for (const details of window.__walkthroughPayloadRegistry?.values() ?? []) {
       onPayload(createWalkthroughEvent("walkthrough.payload", details));
     }
     return () => {
       removePayload();
       removeNodeType();
+      removeContentReload();
     };
   }, [clearLoadFailure, scheduleFullWalkthrough]);
 

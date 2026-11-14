@@ -114,6 +114,8 @@ export type SheetPageActions = {
   onInsertBlankPage?: (key: string, position: "before" | "after") => void;
   /** Turns a page a quarter clockwise (1) or anticlockwise (-1). */
   onRotatePage?: (key: string, direction: 1 | -1) => void;
+  /** Adds a copy of a page, with its nodes and marks, right after it. */
+  onCopyPage?: (key: string) => void;
   pending?: boolean;
   error?: string | null;
   onDismissError?: () => void;
@@ -133,6 +135,7 @@ function SheetPageMenu({
   onMoveDown,
   onRotate,
   onInsertBlank,
+  onCopy,
   onDelete,
   onClose,
 }: {
@@ -146,6 +149,8 @@ function SheetPageMenu({
   onRotate?: (direction: 1 | -1) => void;
   /** Absent when blank pages cannot be added here. */
   onInsertBlank?: (position: "before" | "after") => void;
+  /** Absent when the page cannot be copied. */
+  onCopy?: () => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
@@ -167,7 +172,7 @@ function SheetPageMenu({
   }, [onClose]);
 
   const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
-  const top = Math.max(8, Math.min(menu.y, window.innerHeight - 160 - (onRotate ? 70 : 0) - (onInsertBlank ? 70 : 0)));
+  const top = Math.max(8, Math.min(menu.y, window.innerHeight - 160 - (onRotate ? 70 : 0) - (onInsertBlank ? 70 : 0) - (onCopy ? 36 : 0)));
   const item =
     "flex w-full items-center gap-2 rounded px-2 py-[6px] text-left text-[12px] disabled:cursor-default disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)]";
   return createPortal(
@@ -227,9 +232,21 @@ function SheetPageMenu({
           </button>
         </>
       ) : null}
+      {onInsertBlank || onCopy ? <div className="my-1 h-px bg-[var(--border-1)]" /> : null}
+      {onCopy ? (
+        <button
+          type="button"
+          role="menuitem"
+          className={`${item} text-[var(--text-primary)]`}
+          disabled={disabled}
+          onClick={onCopy}
+        >
+          <RailIcon name="copy" size={14} color="currentColor" />
+          Duplicate page
+        </button>
+      ) : null}
       {onInsertBlank ? (
         <>
-          <div className="my-1 h-px bg-[var(--border-1)]" />
           <button
             type="button"
             role="menuitem"
@@ -375,7 +392,9 @@ export function SheetsPanel({
                 entry={entry}
                 thumbnail={
                   thumbnails[entry.key] ??
-                  (entry.blank ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`] : undefined)
+                  (entry.sourcePageIndex !== undefined
+                    ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`]
+                    : undefined)
                 }
                 onVisible={onThumbnailVisible}
               />
@@ -471,6 +490,14 @@ export function SheetsPanel({
               ? (position) => {
                   closeMenu();
                   pageActions.onInsertBlankPage?.(menu.key, position);
+                }
+              : undefined
+          }
+          onCopy={
+            pageActions.onCopyPage && entries[menuIndex]?.assetFormat === "pdf"
+              ? () => {
+                  closeMenu();
+                  pageActions.onCopyPage?.(menu.key);
                 }
               : undefined
           }

@@ -7,6 +7,7 @@ import {
   movePageKeys,
   orderPages,
   addedBlankPages,
+  addedPages,
   nextAddedPageIndex,
   pageRotations,
   parsePageOrder,
@@ -40,8 +41,10 @@ describe("page order", () => {
       ]),
     ).toBeNull();
     expect(parsePageOrder(null)).toBeNull();
-    // Copied pages are a server feature Walkthru does not show yet.
-    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1_000_001, sourcePageIndex: 0 }])).toEqual([]);
+    // A copied page names the file page it shows.
+    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1_000_001, sourcePageIndex: 0 }])).toEqual([
+      { floorId: floorA, assetId: assetA, pageIndex: 1_000_001, sourcePageIndex: 0 },
+    ]);
   });
 
   it("puts listed pages first, then the rest in natural order, and drops deleted ones", () => {
@@ -147,8 +150,6 @@ describe("page order", () => {
     expect(parsePageOrder([{ ...blank, sourcePageIndex: undefined }])).toBeNull();
     expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1, sourcePageIndex: 0 }])).toBeNull();
     expect(parsePageOrder([{ ...blank, blank: false }])).toBeNull();
-    // Copied pages are not made by Walkthru yet and are left out.
-    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1000002, sourcePageIndex: 0 }])).toEqual([]);
 
     const withBlank = [...pages, blank];
     const visible = [key(pages[0]), key(blank), key(pages[1]), key(pages[2]), key(pages[3])];
@@ -161,5 +162,18 @@ describe("page order", () => {
     expect(floorExportPageLayout(floorA, assetA, 3, order)).toEqual([0, 1000001, 1, 2]);
     expect(nextAddedPageIndex(withBlank, floorA)).toBe(1000002);
     expect(nextAddedPageIndex(withBlank, floorB)).toBe(1000001);
+  });
+
+  it("keeps copied pages, which show the file page they name, in display and export order", () => {
+    const copy = { floorId: floorA, assetId: assetA, pageIndex: 1000003, sourcePageIndex: 1 };
+    const withCopy = [...pages, copy];
+    const visible = [key(pages[0]), key(pages[1]), key(copy), key(pages[2]), key(pages[3])];
+    const order = buildPageOrder(withCopy, visible, new Set())!;
+    expect(order[2]).toEqual(copy);
+    expect(addedPages(floorA, assetA, order)).toEqual([copy]);
+    expect(addedBlankPages(floorA, assetA, order)).toEqual([]);
+    expect(floorExportPageLayout(floorA, assetA, 3, order)).toEqual([0, 1, 1000003, 2]);
+    // Indices still holding rows from an undone copy are skipped.
+    expect(nextAddedPageIndex(withCopy, floorA, [1000007])).toBe(1000008);
   });
 });

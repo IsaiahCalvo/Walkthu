@@ -90,7 +90,12 @@ function FloorRailWithPageActions({
 }: FloorRailProps & {
   pageActionsInput: Parameters<typeof useSheetPageActions>[0];
 }) {
-  const pageActions = useSheetPageActions(pageActionsInput);
+  const { walkthroughId } = pageActionsInput;
+  const onPageCopied = useCallback(
+    () => dispatchWalkthroughEvent("walkthrough.content.reload", { walkthroughId }),
+    [walkthroughId],
+  );
+  const pageActions = useSheetPageActions({ ...pageActionsInput, onPageCopied });
   return <FloorRail {...railProps} pageActions={pageActions} />;
 }
 

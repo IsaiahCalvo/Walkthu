@@ -222,6 +222,15 @@ describe("SheetsPanel", () => {
       expect(onInsertBlankPage).toHaveBeenCalledWith("g:0", "after");
     });
 
+    it("duplicates a PDF page from the page menu", () => {
+      const onCopyPage = vi.fn();
+      renderWithActions({ onCopyPage });
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate page" }));
+      expect(onCopyPage).toHaveBeenCalledWith("f:1");
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+
     it("drops a dragged page before or after another", () => {
       const actions = renderWithActions();
       const source = document.querySelector<HTMLElement>('[data-sheet-key="g:0"]')!;

@@ -51,7 +51,7 @@ export function PdfRendererPages({
   const pageOrder = usePageOrderDisplay();
   if (!pages) return null;
 
-  const blanks = pageOrder.addedPages.filter(
+  const added = pageOrder.addedPages.filter(
     (page) =>
       page.floorId === floorId &&
       page.assetId === assetId.toLowerCase() &&
@@ -86,16 +86,36 @@ export function PdfRendererPages({
   return (
     <>
       {filePages}
-      {blanks.map((blank) => (
-        <BlankPage
-          key={`${documentKey}:${blank.pageIndex}`}
-          floorId={floorId}
-          assetId={assetId}
-          pageIndex={blank.pageIndex}
-          userScale={scale}
-          size={pageSizes?.[blank.sourcePageIndex] ?? defaultPageSize ?? null}
-        />
-      ))}
+      {added.map((page) =>
+        page.blank ? (
+          <BlankPage
+            key={`${documentKey}:${page.pageIndex}`}
+            floorId={floorId}
+            assetId={assetId}
+            pageIndex={page.pageIndex}
+            userScale={scale}
+            size={pageSizes?.[page.sourcePageIndex] ?? defaultPageSize ?? null}
+          />
+        ) : (
+          // Copies are few and sit anywhere in the order, outside the
+          // file-page window, so they always render.
+          <MemoBaseScalePage
+            key={`${documentKey}:${page.pageIndex}`}
+            pageIndex={page.pageIndex}
+            copyOf={page.sourcePageIndex}
+            userScale={scale}
+            baseScale={pageBaseScales[page.sourcePageIndex] ?? INITIAL_BASE_SCALE}
+            shouldRender
+            floorId={floorId}
+            assetId={assetId}
+            activeTool={activeTool}
+            searchResults={EMPTY_SEARCH_RESULTS}
+            activeSearchResultId={null}
+            layoutSize={pageSizes?.[page.sourcePageIndex] ?? defaultPageSize ?? null}
+            documentColumnWidth={documentColumnWidth}
+          />
+        ),
+      )}
     </>
   );
 }

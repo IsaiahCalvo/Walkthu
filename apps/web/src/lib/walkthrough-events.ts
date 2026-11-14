@@ -119,6 +119,8 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.preferences.updated": { preferences: UserPreferences };
   "walkthrough.tab.activated": WalkthroughTabActivatedPayload;
   "walkthrough.payload": WalkthroughDetails;
+  /** The server added rows (a page copy); load the walkthrough's content again. */
+  "walkthrough.content.reload": { walkthroughId: string };
   "walkthrough.node.placed": WalkthroughNodeStatDeltaPayload;
   "walkthrough.node.created": WalkthroughNodeStatDeltaPayload & {
     counted?: boolean;

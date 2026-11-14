@@ -1,13 +1,14 @@
 import { PDFArray, PDFDict, PDFName, PDFRef, degrees } from "pdf-lib";
 import type { PDFDocument } from "pdf-lib";
 import {
-  addedBlankPages,
+  addedPages,
   floorExportPageLayout,
   isAddedPageIndex,
   pageRotations,
   type PageOrderReference,
 } from "@/lib/page-order";
 import { PdfExportError } from "./errors";
+import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 /** The page order to apply to one floor's file while exporting it. */
 export type ExportPageLayout = {
@@ -41,7 +42,7 @@ export function resolveExportPageRotations(
     assetId: layout.assetId,
     pageIndex,
   }));
-  const all = [...pages, ...addedBlankPages(layout.floorId, layout.assetId, layout.order)];
+  const all = [...pages, ...addedPages(layout.floorId, layout.assetId, layout.order)];
   const turned = pageRotations(all, layout.order);
   return new Map(
     all.flatMap((page) => {
@@ -51,38 +52,92 @@ export function resolveExportPageRotations(
   );
 }
 
+/** Where each added page landed, and which file page a copy was copied from. */
+export type PlacedExportPages = Map<number, { at: number; copyOf?: number }>;
+
 /**
- * Adds the blank pages the layout shows to the end of the file, each the size
- * its source page shows at, and returns where each one landed. Deleted blank
- * pages are not added.
+ * Adds the added pages the layout shows to the end of the file and returns
+ * where each one landed. A blank page is empty and sized like the page its
+ * source shows at; a copy is a full copy of its source page, drawing and the
+ * file's own marks included. Deleted added pages are not added. Run this
+ * before imported edits change the source pages, so copies start from the
+ * page as the file has it, the same way Walkthru shows them.
  */
-export function appendBlankExportPages(
+export async function appendAddedExportPages(
   pdfDoc: PDFDocument,
   layout: ExportPageLayout | undefined,
   shown: readonly number[] | null,
-): Map<number, number> {
-  const placed = new Map<number, number>();
+): Promise<PlacedExportPages> {
+  const placed: PlacedExportPages = new Map();
   if (!layout || !shown) return placed;
   const visible = new Set(shown);
   const pages = pdfDoc.getPages();
-  for (const blank of addedBlankPages(layout.floorId, layout.assetId, layout.order)) {
-    if (!visible.has(blank.pageIndex)) continue;
-    const source = pages[blank.sourcePageIndex];
-    if (!source) throw new PdfExportError("A blank page takes its size from a page missing from the PDF.");
-    const { width, height } = source.getSize();
-    const turned = source.getRotation().angle % 180 !== 0;
-    pdfDoc.addPage(turned ? [height, width] : [width, height]);
-    placed.set(blank.pageIndex, pdfDoc.getPageCount() - 1);
+  for (const added of addedPages(layout.floorId, layout.assetId, layout.order)) {
+    if (!visible.has(added.pageIndex)) continue;
+    const source = pages[added.sourcePageIndex];
+    if (!source) throw new PdfExportError("An added page points to a page missing from the PDF.");
+    if (added.blank) {
+      const { width, height } = source.getSize();
+      const turned = source.getRotation().angle % 180 !== 0;
+      pdfDoc.addPage(turned ? [height, width] : [width, height]);
+      placed.set(added.pageIndex, { at: pdfDoc.getPageCount() - 1 });
+    } else {
+      const [copy] = await pdfDoc.copyPages(pdfDoc, [added.sourcePageIndex]);
+      pdfDoc.addPage(copy);
+      placed.set(added.pageIndex, { at: pdfDoc.getPageCount() - 1, copyOf: added.sourcePageIndex });
+    }
   }
   return placed;
 }
 
-/** A layout or rotation index in the file after blank pages were added. */
-export function exportPageIndex(index: number, placed: ReadonlyMap<number, number>) {
+const PDFJS_REF = /^([1-9]\d*)R(\d*)$/;
+
+function annotRefs(page: ReturnType<PDFDocument["getPage"]>): unknown[] {
+  const annots = page.node.lookup(PDFName.of("Annots"));
+  return annots instanceof PDFArray ? annots.asArray() : [];
+}
+
+/**
+ * Points each imported edit made on a copied page at the copy's own mark.
+ * Copied marks keep their spot in the page's mark list, so the edit's source
+ * mark is found on the source page and the mark at that spot on the copy is
+ * the one it names. Edits on added pages that were not added are dropped.
+ */
+export function placeImportedEditsOnCopies(
+  pdfDoc: PDFDocument,
+  edits: readonly ConfirmedImportedPdfAnnotationEdit[],
+  placed: PlacedExportPages,
+): ConfirmedImportedPdfAnnotationEdit[] {
+  return edits.flatMap((edit) => {
+    if (!isAddedPageIndex(edit.pageIndex)) return [edit];
+    const added = placed.get(edit.pageIndex);
+    if (!added || added.copyOf === undefined) return [];
+    const match = PDFJS_REF.exec(edit.sourceId);
+    const sourceRefs = annotRefs(pdfDoc.getPage(added.copyOf));
+    const index = match
+      ? sourceRefs.findIndex(
+          (ref) =>
+            ref instanceof PDFRef &&
+            ref.objectNumber === Number(match[1]) &&
+            ref.generationNumber === Number(match[2] || 0),
+        )
+      : -1;
+    const copied = index >= 0 ? annotRefs(pdfDoc.getPage(added.at))[index] : undefined;
+    if (!(copied instanceof PDFRef)) {
+      if (edit.hidden) return [];
+      throw new PdfExportError("An imported PDF edit no longer matches the source PDF.");
+    }
+    const sourceId = `${copied.objectNumber}R${copied.generationNumber ? copied.generationNumber : ""}`;
+    return [{ ...edit, pageIndex: added.at, sourceId }];
+  });
+}
+
+/** A layout or rotation index in the file after added pages were added. */
+export function exportPageIndex(index: number, placed: PlacedExportPages) {
   if (!isAddedPageIndex(index)) return index;
-  const at = placed.get(index);
-  if (at === undefined) throw new PdfExportError("The page order points to a blank page that was not added.");
-  return at;
+  const added = placed.get(index);
+  if (added === undefined) throw new PdfExportError("The page order points to an added page that was not added.");
+  return added.at;
 }
 
 /**

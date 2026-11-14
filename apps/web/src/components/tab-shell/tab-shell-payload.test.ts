@@ -8,6 +8,7 @@ import {
   applyNodeTypePatchToRegistry,
   mergeWalkthroughPayload,
   nodeTypeSignature,
+  replaceWalkthroughContent,
   templateSignature,
 } from "./tab-shell-payload";
 
@@ -212,6 +213,32 @@ describe("mergeWalkthroughPayload", () => {
     expect(merged?.templates).toBe(existing.templates);
     expect(merged?.notes).toBe(incoming.notes);
     expect(merged?.nodeMedia).toBe(incoming.nodeMedia);
+  });
+});
+
+describe("replaceWalkthroughContent", () => {
+  it("takes the new content but keeps the loaded floors", () => {
+    const existing = makeDetails();
+    const incoming = makeDetails({
+      floors: [],
+      nodes: [
+        {
+          id: "node-copy",
+          floor_id: "floor-1",
+          title: "Pin",
+          pageIndex: 1000001,
+          xPct: 20,
+          yPct: 30,
+          updated_at: "2026-11-14T00:00:00.000Z",
+        },
+      ] as WalkthroughDetails["nodes"],
+    });
+    const next = replaceWalkthroughContent(new Map([["walk-1", existing]]), incoming);
+    expect(next.get("walk-1")?.nodes.map((node) => node.id)).toEqual(["node-copy"]);
+    expect(next.get("walk-1")?.floors).toBe(existing.floors);
+    // Nothing to replace for a walkthrough that is not open.
+    const empty = new Map<string, WalkthroughDetails>();
+    expect(replaceWalkthroughContent(empty, incoming)).toBe(empty);
   });
 });
 

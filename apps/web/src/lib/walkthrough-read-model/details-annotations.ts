@@ -1,7 +1,7 @@
 import { pgrErrorFields } from "./errors";
 import { mapAnnotationsByPage, type RawAnnotation } from "./details-mappers";
 import {
-  IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX,
+  isImportedPdfAnnotationEditPageIndex,
   IMPORTED_PDF_ANNOTATION_EDIT_MAX_READ_ROWS,
   isImportedPdfAnnotationEditUuid,
   parsePersistedImportedPdfAnnotationEdit,
@@ -157,10 +157,7 @@ export function mapImportedPdfAnnotationEditsByAssetPage(
       !isImportedPdfAnnotationEditUuid(row.floor_id) ||
       !isImportedPdfAnnotationEditUuid(row.asset_id) ||
       !isImportedPdfAnnotationEditUuid(row.source_asset_id) ||
-      !Number.isInteger(row.page_index) ||
-      (row.page_index as number) < 0 ||
-      (row.page_index as number) >
-        IMPORTED_PDF_ANNOTATION_EDIT_MAX_PAGE_INDEX
+      !isImportedPdfAnnotationEditPageIndex(row.page_index)
     ) {
       return {};
     }

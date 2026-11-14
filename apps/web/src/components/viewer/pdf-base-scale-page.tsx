@@ -85,6 +85,12 @@ export function PageShimmer({
 
 type BaseScalePageProps = {
   pageIndex: number;
+  /**
+   * For a copied page (Survey's Copy page): the file page it draws. The copy
+   * keeps its own page index for nodes and marks, and stays out of the
+   * file-page window and size reports, which only know file pages.
+   */
+  copyOf?: number;
   userScale: number;
   baseScale: number;
   shouldRender: boolean;
@@ -104,6 +110,7 @@ type BaseScalePageProps = {
 // the inner shell owns the cheap raster box and scales it into that page box.
 function BaseScalePage({
   pageIndex,
+  copyOf,
   userScale,
   baseScale,
   shouldRender,
@@ -346,9 +353,10 @@ function BaseScalePage({
     ],
   );
 
+  const isCopy = copyOf !== undefined;
   const handlePageRenderSuccess = useCallback(() => {
     setHasBaseCanvasRendered(true);
-    onPageRenderSuccess?.(pageIndex);
+    if (!isCopy) onPageRenderSuccess?.(pageIndex);
     const startedAt = renderStartedAtRef.current;
     if (ENABLE_PDF_DEBUG_LOGS) {
       console.log("[pdf:page-render-success]", {
@@ -371,6 +379,7 @@ function BaseScalePage({
     cheapPageRasterScale,
     dpr,
     floorId,
+    isCopy,
     onPageRenderSuccess,
     pageIndex,
     pageKey,
@@ -407,8 +416,9 @@ function BaseScalePage({
     >
     <div
       ref={pageShellRef}
-      id={`pdf-page-${pageIndex}`}
-      data-page-index={pageIndex}
+      id={isCopy ? undefined : `pdf-page-${pageIndex}`}
+      data-page-index={isCopy ? undefined : pageIndex}
+      data-copy-of={copyOf}
       data-user-scale={roundMetric(userScale)}
       data-base-scale={roundMetric(baseScale)}
       data-settled-raster-scale={roundMetric(settledRasterScale)}
@@ -452,7 +462,7 @@ function BaseScalePage({
       >
         {shouldRender ? (
           <Page
-            pageNumber={pageIndex + 1}
+            pageNumber={(copyOf ?? pageIndex) + 1}
             scale={cheapPageRasterScale * PDF_DPI_FACTOR}
             renderMode="none"
             renderTextLayer={false}
@@ -494,7 +504,7 @@ function BaseScalePage({
                   height: p.originalHeight,
                 },
               );
-              onPageLoadSuccess?.(pageIndex, nextNaturalSize);
+              if (!isCopy) onPageLoadSuccess?.(pageIndex, nextNaturalSize);
             }}
           >
             {({ page }) => (

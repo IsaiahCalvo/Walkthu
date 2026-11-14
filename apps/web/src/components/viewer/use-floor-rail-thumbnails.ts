@@ -88,9 +88,10 @@ export function useFloorRailThumbnails({
   const handleThumbnailVisible = useCallback(
     (shown: SheetEntry) => {
       if (shown.assetFormat !== "pdf") return;
-      // A blank page has no picture; its source page's thumbnail gives its shape.
+      // An added page uses its source page's thumbnail: a copy shows it, a
+      // blank page takes only its shape.
       const entry =
-        shown.blank && shown.sourcePageIndex !== undefined
+        shown.sourcePageIndex !== undefined
           ? {
               ...shown,
               blank: undefined,

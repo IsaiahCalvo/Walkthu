@@ -162,5 +162,54 @@ describe("page order in exported PDFs", () => {
     });
     expect(annotated).toEqual([0, 1, 0, 0]);
   });
-});
 
+  it("adds a copy of a page at its spot, with the file's own marks, and points its edits at the copy", async () => {
+    const doc = await PDFDocument.load(await threePagePdf());
+    const square = (x: number) =>
+      doc.context.register(
+        doc.context.obj({ Type: "Annot", Subtype: "Square", Rect: [x, 10, x + 20, 30] }),
+      );
+    const kept = square(10);
+    const hiddenOnCopy = square(50);
+    doc.getPage(2).node.set(PDFName.of("Annots"), doc.context.obj([kept, hiddenOnCopy]));
+    const source = await doc.save({ useObjectStreams: false });
+    const result = (await bakeAnnotationsIntoPdf(source, {}, {
+      returnAudit: true,
+      importedEdits: [
+        {
+          walkthroughId: "00000000-0000-4000-8000-000000000010",
+          floorId,
+          assetId,
+          sourceAssetId: assetId,
+          pageIndex: 1000001,
+          sourceId: `${hiddenOnCopy.objectNumber}R`,
+          box: { leftPct: 0.1, topPct: 0.1, widthPct: 0.2, heightPct: 0.2 },
+          rotationDeg: 0,
+          hidden: true,
+          revision: 1,
+          updatedAt: "2026-11-14T00:00:00.000Z",
+        },
+      ],
+      pageLayout: {
+        floorId,
+        assetId,
+        order: [
+          { floorId, assetId, pageIndex: 0 },
+          { floorId, assetId, pageIndex: 1000001, sourcePageIndex: 2 },
+          { floorId, assetId, pageIndex: 1 },
+          { floorId, assetId, pageIndex: 2 },
+          { floorId, assetId, pageIndex: 1000002, sourcePageIndex: 1, hidden: true },
+        ],
+      },
+    })) as BakeResult;
+    expect(await pageWidths(result.bytes)).toEqual([205, 207, 205, 207]);
+    const out = await PDFDocument.load(result.bytes);
+    const annotCount = (index: number) => {
+      const annots = out.getPage(index).node.lookup(PDFName.of("Annots"));
+      return annots instanceof PDFArray ? annots.size() : 0;
+    };
+    // The copy lost the mark its edit hid; the source page kept both.
+    expect([annotCount(1), annotCount(3)]).toEqual([1, 2]);
+    expect(result.audit.removed).toBe(1);
+  });
+});
