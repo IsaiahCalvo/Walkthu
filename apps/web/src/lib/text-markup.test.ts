@@ -9,9 +9,15 @@ describe("text markup", () => {
     expect(result!.quads[0]).not.toBe(value.quads[0]);
   });
 
+  it("accepts underlines and strikeouts", () => {
+    const quad = quadFromRect({ left: 0.1, top: 0.1, right: 0.3, bottom: 0.12 });
+    expect(normalizeTextMarkup({ kind: "underline", text: "A", quads: [quad] })?.kind).toBe("underline");
+    expect(normalizeTextMarkup({ kind: "strikeout", text: "A", quads: [quad] })?.kind).toBe("strikeout");
+  });
+
   it("refuses shapes the database refuses", () => {
     const quad = quadFromRect({ left: 0.1, top: 0.1, right: 0.3, bottom: 0.12 });
-    expect(normalizeTextMarkup({ kind: "underline", text: "", quads: [quad] })).toBeNull();
+    expect(normalizeTextMarkup({ kind: "squiggly", text: "", quads: [quad] })).toBeNull();
     expect(normalizeTextMarkup({ kind: "highlight", text: "", quads: [] })).toBeNull();
     expect(normalizeTextMarkup({ kind: "highlight", text: "", quads: [[quad[1], quad[0], quad[3], quad[2]]] })).toBeNull();
     expect(normalizeTextMarkup({ kind: "highlight", text: "", quads: [quad], extra: 1 })).toBeNull();

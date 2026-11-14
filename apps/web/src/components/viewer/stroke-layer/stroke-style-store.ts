@@ -20,6 +20,8 @@ export type StrokeToolStyle = {
   cloudIntensity?: number;
   /** Text tools: bold, italic, underline, strike and alignment. */
   textFormat?: TextFormat;
+  /** Sheet-words tool: highlight (default), underline or strikeout. */
+  textMarkupKind?: "underline" | "strikeout";
 };
 export type EraserMode = "partial" | "entire";
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
@@ -135,6 +137,9 @@ function sanitizeToolStyle(
       ? { cloudIntensity: Number(raw?.cloudIntensity) }
       : {}),
     ...sanitizeTextFormat(raw?.textFormat),
+    ...(raw?.textMarkupKind === "underline" || raw?.textMarkupKind === "strikeout"
+      ? { textMarkupKind: raw.textMarkupKind }
+      : {}),
   };
 }
 

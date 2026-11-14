@@ -103,6 +103,8 @@ export type ExportHighlight = {
   opacity: number;
   /** One band per line for a text highlight; the box above when absent. */
   bands?: Array<{ leftPct: number; topPct: number; widthPct: number; heightPct: number }>;
+  /** A line under or through the words instead of a colour band. */
+  markupKind?: "underline" | "strikeout";
   /** The highlighted words, written as the annotation's contents. */
   contents?: string;
 };

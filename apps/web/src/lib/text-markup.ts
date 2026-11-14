@@ -7,7 +7,20 @@
 export type TextMarkupPoint = { xPct: number; yPct: number };
 /** Top-left, top-right, bottom-left, bottom-right, as PDF QuadPoints order them. */
 export type TextMarkupQuad = [TextMarkupPoint, TextMarkupPoint, TextMarkupPoint, TextMarkupPoint];
-export type TextMarkup = { kind: "highlight"; text: string; quads: TextMarkupQuad[] };
+export const TEXT_MARKUP_KINDS = ["highlight", "underline", "strikeout"] as const;
+export type TextMarkupKind = (typeof TEXT_MARKUP_KINDS)[number];
+export type TextMarkup = { kind: TextMarkupKind; text: string; quads: TextMarkupQuad[] };
+
+/**
+ * Where an underline or strikeout line sits in a line box, from its top
+ * (0) to its bottom (1), and how thick it is as a share of the box height.
+ * Text boxes span ascender to descender, so the baseline is near 0.82.
+ */
+export function markupLinePlacement(kind: TextMarkupKind): { at: number; thickness: number } | null {
+  if (kind === "underline") return { at: 0.86, thickness: 0.07 };
+  if (kind === "strikeout") return { at: 0.55, thickness: 0.07 };
+  return null;
+}
 
 export const TEXT_MARKUP_MAX_QUADS = 32;
 export const TEXT_MARKUP_MAX_TEXT = 16_000;
@@ -43,7 +56,7 @@ export function normalizeTextMarkup(value: unknown): TextMarkup | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
   if (Object.keys(raw).some((key) => key !== "kind" && key !== "text" && key !== "quads")) return null;
-  if (raw.kind !== "highlight") return null;
+  if (!(TEXT_MARKUP_KINDS as readonly unknown[]).includes(raw.kind)) return null;
   if (typeof raw.text !== "string" || raw.text.length > TEXT_MARKUP_MAX_TEXT) return null;
   if (!Array.isArray(raw.quads) || raw.quads.length < 1 || raw.quads.length > TEXT_MARKUP_MAX_QUADS) return null;
   const quads: TextMarkupQuad[] = [];
@@ -62,7 +75,7 @@ export function normalizeTextMarkup(value: unknown): TextMarkup | null {
     }
     quads.push([{ ...tl }, { ...tr }, { ...bl }, { ...br }]);
   }
-  return { kind: "highlight", text: raw.text, quads };
+  return { kind: raw.kind as TextMarkupKind, text: raw.text, quads };
 }
 
 /**

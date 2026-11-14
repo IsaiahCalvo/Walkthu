@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PDFArray, PDFDict, PDFDocument, PDFName, degrees } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, degrees } from "pdf-lib";
 import { assembleFloorExportAnnotations, type FloorExportAnnotationRecord } from "./assemble-floor-export";
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 
@@ -69,5 +69,54 @@ describe("text highlights in exported PDFs", () => {
     expect(q.slice(0, 8).map((n) => Math.round(n * 10) / 10)).toEqual([72, 648, 360, 648, 72, 633.6, 360, 633.6]);
     expect(numbers(plain!, "Rect").map(Math.round)).toEqual([72, 576, 360, 648]);
     expect(numbers(onTurned!, "QuadPoints")).toHaveLength(16);
+  });
+
+  it("writes underlines and strikeouts as their own PDF kinds with a drawn line", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([720, 720]);
+    const points = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.5, yPct: 0.1 },
+      { xPct: 0.5, yPct: 0.2 },
+      { xPct: 0.1, yPct: 0.2 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const record = (identity: number, kind: "underline" | "strikeout"): FloorExportAnnotationRecord => ({
+      id: `00000000-0000-4000-8000-${String(identity).padStart(12, "0")}`,
+      walkthroughId,
+      floorId,
+      pageIndex: 0,
+      kind: "highlighter",
+      stroke: {
+        points,
+        geometry: { type: "centerline", segments: [points] },
+        color: "#ff0000",
+        opacity: 1,
+        widthPx: 1,
+        textMarkup: { kind, text: "Room 201", quads: [quad(0.1, 0.1, 0.5, 0.2)] },
+      },
+      revision: 1,
+    });
+    const result = (await bakeAnnotationsIntoPdf(
+      await doc.save(),
+      assembleFloorExportAnnotations([record(1, "underline"), record(2, "strikeout")], floorId),
+      { returnAudit: true },
+    )) as BakeResult;
+    expect(result.audit.written).toBe(2);
+    const out = await PDFDocument.load(result.bytes);
+    const annots = (out.getPage(0).node.lookup(PDFName.of("Annots")) as PDFArray)
+      .asArray()
+      .map((ref) => out.context.lookup(ref) as PDFDict);
+    const subtypes = annots.map((dict) => dict.lookup(PDFName.of("Subtype"))?.toString());
+    expect(subtypes).toEqual(["/Underline", "/StrikeOut"]);
+    const content = (dict: PDFDict) => {
+      const ap = dict.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N")) as PDFRawStream;
+      return new TextDecoder().decode(decodePDFRawStream(ap).decode());
+    };
+    // Band is 72 pt tall: the underline sits 86% down (y 10.08 from the
+    // bottom of the box), the strikeout 55% down (y 32.4), both 5.04 pt wide.
+    expect(content(annots[0]!)).toContain("5.04 w\n0 10.08 m\n288 10.08 l\nS");
+    expect(content(annots[1]!)).toContain("0 32.4 m\n288 32.4 l\nS");
+    expect(content(annots[0]!)).not.toContain(" f");
   });
 });
