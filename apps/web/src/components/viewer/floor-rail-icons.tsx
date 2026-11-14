@@ -16,7 +16,9 @@ export type RailIconName =
   | "download"
   | "rotateRight"
   | "rotateLeft"
-  | "copy";
+  | "copy"
+  | "cut"
+  | "paste";
 
 export function RailIcon({
   name,
@@ -149,7 +151,6 @@ export function RailIcon({
           <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
-    case "rotateRight":
     case "copy":
       return (
         <svg {...common}>
@@ -157,6 +158,22 @@ export function RailIcon({
           <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke={color} strokeWidth="1.6" />
         </svg>
       );
+    case "cut":
+      return (
+        <svg {...common}>
+          <circle cx="6.5" cy="17.5" r="2.5" stroke={color} strokeWidth="1.6" />
+          <circle cx="17.5" cy="17.5" r="2.5" stroke={color} strokeWidth="1.6" />
+          <path d="M8.3 15.7 18 4M15.7 15.7 6 4" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+    case "paste":
+      return (
+        <svg {...common}>
+          <path d="M9 4h6v3H9z" stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M9 5.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15" stroke={color} strokeWidth="1.6" />
+        </svg>
+      );
+    case "rotateRight":
     case "rotateLeft":
       return (
         <svg {...common} style={name === "rotateLeft" ? { transform: "scaleX(-1)" } : undefined}>

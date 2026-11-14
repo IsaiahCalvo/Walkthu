@@ -19,9 +19,26 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { usePageOrderDisplay } from "../page-order-display";
+import { useCanvasPageActions } from "../canvas-page-actions";
+import { CanvasContextMenu, type CanvasMenuItem } from "../canvas-context-menu";
+import type { SheetPageActions } from "../floor-rail-sheets-panel";
+import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
+import {
+  MARK_PASTE_OFFSET_PCT,
+  copyMark,
+  markCanCopy,
+  markClipboardCommand,
+  pastedMarkStroke,
+  readCopiedMark,
+  shiftMark,
+  shortcutModifier,
+  subscribeCopiedMark,
+  type MarkClipboardCommand,
+} from "./mark-clipboard";
 import { createPortal } from "react-dom";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationMutationRow } from "@/lib/annotation-mutation";
@@ -75,6 +92,7 @@ import {
   PEN_DEFAULT,
   POINT_LOG_EVERY_N,
   annotationHydrationSummary,
+  annotationPageKey,
   enumerateStrokeLayerPages,
   isDrawingTool,
   isStrokeLayerTool,
@@ -558,6 +576,101 @@ export function StrokeLayer({
     [addedPages, floors, pageCount],
   );
 
+  // Survey's mark commands, from the right-click menu and ⌘/Ctrl keys.
+  const canvasPageActions = useCanvasPageActions(walkthroughId);
+  const hasCopiedMark = useSyncExternalStore(
+    subscribeCopiedMark,
+    () => readCopiedMark() !== null,
+    () => false,
+  );
+  const runMarkCommand = useCallback(
+    (
+      command: MarkCommand,
+      annotation: AnnotationRecord | null,
+      target?: { pageKey: string; at?: StrokePoint | null },
+    ) => {
+      const pageOf = (pageKey: string | undefined) =>
+        pageKey ? pages.find((page) => page.pageKey === pageKey) ?? null : null;
+      const create = (
+        pageKey: string | undefined,
+        kind: AnnotationRecord["kind"],
+        stroke: CanonicalAnnotationStroke | null,
+      ) => {
+        const page = pageOf(pageKey);
+        if (!page || !stroke) return;
+        void handleStrokeFinalized({
+          pageKey: page.pageKey,
+          floorId: page.floorId,
+          pageIndex: page.pageIndex,
+          kind,
+          points: stroke.points,
+          pointerId: -1,
+          shapeStroke: stroke as AnnotationStroke,
+        });
+      };
+      if (command === "paste") {
+        const mark = readCopiedMark();
+        const pageKey =
+          target?.pageKey ?? (annotation ? annotationPageKey(annotation) : mark?.pageKey);
+        if (!mark || !pageOf(pageKey)) return;
+        create(pageKey, mark.kind, pastedMarkStroke(pageKey!, target?.at));
+        return;
+      }
+      if (!annotation || annotation.id.startsWith("optimistic-")) return;
+      const stroke = annotation.stroke as CanonicalAnnotationStroke;
+      const pageKey = annotationPageKey(annotation);
+      if (command === "delete") {
+        clearSelection();
+        void handleDeleteAnnotations([annotation], null);
+        return;
+      }
+      if (!markCanCopy(stroke)) return;
+      if (command === "duplicate") {
+        create(
+          pageKey,
+          annotation.kind,
+          shiftMark(stroke, MARK_PASTE_OFFSET_PCT, MARK_PASTE_OFFSET_PCT),
+        );
+        return;
+      }
+      copyMark({ kind: annotation.kind, stroke, pageKey });
+      if (command === "cut") {
+        clearSelection();
+        void handleDeleteAnnotations([annotation], null);
+      }
+    },
+    [clearSelection, handleDeleteAnnotations, handleStrokeFinalized, pages],
+  );
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const command = markClipboardCommand(event);
+      if (!command || event.defaultPrevented) return;
+      if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      // Copying words the user picked stays the browser's job.
+      const picked = window.getSelection?.();
+      if ((command === "copy" || command === "cut") && picked && !picked.isCollapsed) return;
+      const selectedId =
+        selectedAnnotationIds.size === 1
+          ? (selectedAnnotationIds.values().next().value as string | undefined)
+          : undefined;
+      const selected = selectedId
+        ? Object.values(effectiveByPage)
+            .flat()
+            .find((candidate) => candidate.id === selectedId) ?? null
+        : null;
+      if (command === "paste") {
+        if (!readCopiedMark()) return;
+      } else if (!selected || !markCanCopy(selected.stroke)) {
+        return;
+      }
+      event.preventDefault();
+      runMarkCommand(command, selected);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [effectiveByPage, ownsActiveViewer, runMarkCommand, selectedAnnotationIds]);
+
   const visibleMutationError = mutationError ?? historyError;
 
   return (
@@ -623,12 +736,17 @@ export function StrokeLayer({
             onSelectAnnotation={selectAnnotation}
             onClearSelection={clearSelection}
             onPageRendered={loadPageAnnotations}
+            hasCopiedMark={hasCopiedMark}
+            pageActions={canvasPageActions}
+            onMarkCommand={runMarkCommand}
           />
         </PortalToPageWrapper>
       ))}
     </>
   );
 }
+
+type MarkCommand = MarkClipboardCommand | "delete";
 
 type PageStrokeOverlayProps = {
   floorId: string;
@@ -676,6 +794,14 @@ type PageStrokeOverlayProps = {
     pageIndex: number;
     pageKey: string;
   }) => void;
+  hasCopiedMark: boolean;
+  /** The Sheets panel's page commands, for the page's right-click menu. */
+  pageActions?: SheetPageActions;
+  onMarkCommand: (
+    command: MarkCommand,
+    annotation: AnnotationRecord | null,
+    target?: { pageKey: string; at?: StrokePoint | null },
+  ) => void;
 };
 
 function PageStrokeOverlay({
@@ -704,6 +830,9 @@ function PageStrokeOverlay({
   onSelectAnnotation,
   onClearSelection,
   onPageRendered,
+  hasCopiedMark,
+  pageActions,
+  onMarkCommand,
 }: PageStrokeOverlayProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   // Counter for rate-limited [draw:canvas:stroke-point] logging.
@@ -766,6 +895,18 @@ function PageStrokeOverlay({
     /** A finger or pen opened it: finger-sized row. */
     touch?: boolean;
   } | null>(null);
+
+  // Right-click (or a still finger) on a mark or an empty spot of the page.
+  const [canvasMenu, setCanvasMenu] = useState<{
+    x: number;
+    y: number;
+    touch: boolean;
+    /** The mark under the press; null on an empty spot. */
+    annotationId: string | null;
+    /** Where on the page, for Paste. */
+    at: StrokePoint | null;
+  } | null>(null);
+  const closeCanvasMenu = useCallback(() => setCanvasMenu(null), []);
 
   const [pathDraft, setPathDraftState] = useState<PathDraft | null>(null);
   // Mirrors pathDraft for the tool-switch cleanup, which runs after the
@@ -1968,6 +2109,191 @@ function PageStrokeOverlay({
     return () => document.removeEventListener("pointerdown", onPointerDown, true);
   }, [vertexMenuLive]);
 
+  const clientToPagePoint = useCallback((clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    if (!svg) return null;
+    const local = clientPointInSvg(svg, clientX, clientY);
+    const width = svg.clientWidth;
+    const height = svg.clientHeight;
+    if (!local || width <= 0 || height <= 0) return null;
+    return {
+      xPct: Math.max(0, Math.min(1, local.x / width)),
+      yPct: Math.max(0, Math.min(1, local.y / height)),
+    };
+  }, []);
+  const openCanvasMenu = useCallback(
+    (point: { x: number; y: number; touch: boolean }, annotationId: string | null) => {
+      if (annotationId) onSelectAnnotation(annotationId);
+      setVertexMenu(null);
+      setCanvasMenu({
+        ...point,
+        annotationId,
+        at: clientToPagePoint(point.x, point.y),
+      });
+    },
+    [clientToPagePoint, onSelectAnnotation],
+  );
+  // iPad Safari sends no contextmenu for a held finger: a still hold opens
+  // the same menu (Survey's long press on a mark or the page).
+  const pressedMarkRef = useRef<string | null>(null);
+  const markLongPress = useTouchLongPress(
+    useCallback(
+      (press: LongPress) => {
+        // The hold is a menu, not the start of a move.
+        setTransformSession(null);
+        setTransformPreview(null);
+        openCanvasMenu({ x: press.x, y: press.y, touch: true }, pressedMarkRef.current);
+      },
+      [openCanvasMenu],
+    ),
+  );
+  const canvasMenuEnabled = isSelectTool && canMutate && isNearViewport;
+  const selectedIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    selectedIdRef.current = selectedAnnotation?.id ?? null;
+  });
+  const {
+    onPointerDown: armMarkLongPress,
+    cancelForNativeMenu: cancelMarkLongPress,
+    consumeClick: consumeMarkLongPressClick,
+  } = markLongPress;
+  useEffect(() => {
+    const page = svgRef.current?.parentElement;
+    if (!page || !canvasMenuEnabled) return;
+    // Pins, handles, editors and marks keep their own presses.
+    const own =
+      "[data-pin-id], [data-stroke-hit-segment], [data-selection-handle], [data-poly-vertex], [data-add-vertex], input, textarea, select, button, a, [contenteditable='true'], [role='menu']";
+    const isOwn = (target: EventTarget | null) =>
+      Boolean((target as Element | null)?.closest?.(own));
+    const onContextMenu = (event: MouseEvent) => {
+      if (event.defaultPrevented) return;
+      // The picked mark's own handles (box corners, side "+") give its menu.
+      const onHandle = (event.target as Element | null)?.closest?.(
+        "[data-add-vertex], [data-selection-handle]",
+      );
+      if (!onHandle && isOwn(event.target)) return;
+      // Picked PDF words keep the browser's menu (Copy).
+      const picked = window.getSelection?.();
+      if (picked && !picked.isCollapsed) return;
+      event.preventDefault();
+      cancelMarkLongPress();
+      const pointerType = (event as PointerEvent).pointerType;
+      openCanvasMenu(
+        {
+          x: event.clientX,
+          y: event.clientY,
+          touch: pointerType === "touch" || pointerType === "pen",
+        },
+        onHandle ? selectedIdRef.current : null,
+      );
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (isOwn(event.target)) return;
+      pressedMarkRef.current = null;
+      armMarkLongPress(event);
+    };
+    // The lift that ends a hold must not also clear the selection or place
+    // anything.
+    const onClick = (event: MouseEvent) => {
+      if (!consumeMarkLongPressClick()) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    page.addEventListener("contextmenu", onContextMenu);
+    page.addEventListener("pointerdown", onPointerDown);
+    page.addEventListener("click", onClick, true);
+    return () => {
+      page.removeEventListener("contextmenu", onContextMenu);
+      page.removeEventListener("pointerdown", onPointerDown);
+      page.removeEventListener("click", onClick, true);
+    };
+  }, [
+    armMarkLongPress,
+    cancelMarkLongPress,
+    canvasMenuEnabled,
+    consumeMarkLongPressClick,
+    openCanvasMenu,
+  ]);
+  const menuAnnotation = canvasMenu?.annotationId
+    ? annotations.find((annotation) => annotation.id === canvasMenu.annotationId) ?? null
+    : null;
+  const canvasMenuItems = useMemo((): CanvasMenuItem[] => {
+    if (!canvasMenu) return [];
+    const mod = shortcutModifier();
+    const paste: CanvasMenuItem = {
+      label: canvasMenu.annotationId ? "Paste" : "Paste here",
+      icon: "paste",
+      shortcut: `${mod}V`,
+      disabled: !hasCopiedMark,
+      onSelect: () => onMarkCommand("paste", null, { pageKey, at: canvasMenu.at }),
+    };
+    if (canvasMenu.annotationId) {
+      if (!menuAnnotation) return [];
+      const copyable = markCanCopy(menuAnnotation.stroke);
+      return [
+        {
+          label: "Cut",
+          icon: "cut",
+          shortcut: `${mod}X`,
+          disabled: !copyable,
+          onSelect: () => onMarkCommand("cut", menuAnnotation),
+        },
+        {
+          label: "Copy",
+          icon: "copy",
+          shortcut: `${mod}C`,
+          disabled: !copyable,
+          onSelect: () => onMarkCommand("copy", menuAnnotation),
+        },
+        paste,
+        {
+          label: "Duplicate",
+          icon: "plus",
+          shortcut: `${mod}D`,
+          disabled: !copyable,
+          onSelect: () => onMarkCommand("duplicate", menuAnnotation),
+        },
+        "separator",
+        {
+          label: "Delete",
+          icon: "trash",
+          shortcut: "Del",
+          destructive: true,
+          onSelect: () => onMarkCommand("delete", menuAnnotation),
+        },
+      ];
+    }
+    const items: CanvasMenuItem[] = [paste];
+    if (!pageActions) return items;
+    const busy = Boolean(pageActions.pending);
+    const { onRotatePage, onCopyPage, onInsertBlankPage, onDeletePages } = pageActions;
+    items.push("separator");
+    if (onRotatePage) {
+      items.push(
+        { label: "Rotate page right", icon: "rotateRight", disabled: busy, onSelect: () => onRotatePage(pageKey, 1) },
+        { label: "Rotate page left", icon: "rotateLeft", disabled: busy, onSelect: () => onRotatePage(pageKey, -1) },
+      );
+    }
+    if (onCopyPage) {
+      items.push({ label: "Duplicate page", icon: "copy", disabled: busy, onSelect: () => onCopyPage(pageKey) });
+    }
+    if (onInsertBlankPage) {
+      items.push(
+        { label: "Blank page above", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "before") },
+        { label: "Blank page below", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "after") },
+      );
+    }
+    items.push("separator", {
+      label: "Delete page",
+      icon: "trash",
+      destructive: true,
+      // A walkthrough keeps at least one page.
+      disabled: busy || (pageActions.visibleCount ?? 2) <= 1,
+      onSelect: () => onDeletePages([pageKey]),
+    });
+    return items;
+  }, [canvasMenu, hasCopiedMark, menuAnnotation, onMarkCommand, pageActions, pageKey]);
+
   const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup && !selectedPoly
     ? visibleResizeCorners({
         bbox: selectedBBox,
@@ -2648,7 +2974,34 @@ function PageStrokeOverlay({
                 }}
                 onPointerDown={
                   isSelectTool
-                    ? (event) => beginTransform(event, annotation, "move")
+                    ? (event) => {
+                        // A right-click opens the menu; it never moves the mark.
+                        if (event.button === 2) {
+                          event.stopPropagation();
+                          return;
+                        }
+                        pressedMarkRef.current = annotation.id;
+                        armMarkLongPress(event);
+                        beginTransform(event, annotation, "move");
+                      }
+                    : undefined
+                }
+                onContextMenu={
+                  isSelectTool
+                    ? (event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        cancelMarkLongPress();
+                        const pointerType = (event.nativeEvent as PointerEvent).pointerType;
+                        openCanvasMenu(
+                          {
+                            x: event.clientX,
+                            y: event.clientY,
+                            touch: pointerType === "touch" || pointerType === "pen",
+                          },
+                          annotation.id,
+                        );
+                      }
                     : undefined
                 }
                 onDoubleClick={
@@ -2901,6 +3254,16 @@ function PageStrokeOverlay({
           />
           )}
         </>
+      ) : null}
+      {canvasMenu && canvasMenuEnabled && canvasMenuItems.length > 0 ? (
+        <CanvasContextMenu
+          x={canvasMenu.x}
+          y={canvasMenu.y}
+          touch={canvasMenu.touch}
+          label={canvasMenu.annotationId ? "Markup" : "Page"}
+          items={canvasMenuItems}
+          onClose={closeCanvasMenu}
+        />
       ) : null}
     </>
   );

@@ -117,6 +117,8 @@ export type SheetPageActions = {
   onRotatePage?: (key: string, direction: 1 | -1) => void;
   /** Adds a copy of a page, with its nodes and marks, right after it. */
   onCopyPage?: (key: string) => void;
+  /** Pages shown now; a walkthrough keeps at least one. */
+  visibleCount?: number;
   pending?: boolean;
   error?: string | null;
   onDismissError?: () => void;
