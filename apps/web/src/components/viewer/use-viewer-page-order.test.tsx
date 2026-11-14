@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import type { PageOrderReference } from "@/lib/page-order";
 import { useViewerPageOrder } from "./use-viewer-page-order";
 
-vi.mock("@/app/actions/page-order-actions", () => ({ savePageOrderAction: vi.fn() }));
+vi.mock("@/app/actions/page-order-actions", () => ({
+  savePageOrderAction: vi.fn(),
+  copyPageAction: vi.fn(),
+}));
 
 const floorId = "00000000-0000-4000-8000-00000000000a";
 const assetId = "00000000-0000-4000-8000-0000000000a1";
@@ -51,6 +54,24 @@ describe("useViewerPageOrder", () => {
     expect(result.current.error).toBe("Could not save the page order. Try again.");
     act(() => result.current.clearError());
     expect(result.current.error).toBeNull();
+  });
+
+  it("sends a page copy to the copy action, not the plain save", async () => {
+    const copied = [page(0), { floorId, assetId, pageIndex: 1000002, sourcePageIndex: 0 }];
+    const save = vi.fn();
+    const copyPage = vi.fn(async () => ({ ok: true as const, order: copied, revision: 3 }));
+    const { result } = renderHook(() =>
+      useViewerPageOrder({ walkthroughId: "w", canEdit: true, initialRevision: 2, save, copyPage }),
+    );
+    const request = { floorId, contentPageIndex: 0, pageIndex: 1000001 };
+    const asked = [page(0), { floorId, assetId, pageIndex: 1000001, sourcePageIndex: 0 }];
+    await act(async () => {
+      expect(await result.current.saveOrder(asked, request)).toMatchObject({ ok: true, after: copied });
+    });
+    expect(save).not.toHaveBeenCalled();
+    expect(copyPage).toHaveBeenCalledWith({ walkthroughId: "w", expectedRevision: 2, order: asked, copy: request });
+    // The server may move the copy to a free index; its order wins.
+    expect(result.current.order).toEqual(copied);
   });
 
   it("shows the order that won when another window saved first", async () => {

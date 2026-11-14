@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import {
   buildPageOrder,
   hiddenPageKeys,
+  isAddedPageIndex,
   isNaturalPageOrder,
   movePageKeys,
   nextAddedPageIndex,
@@ -17,7 +18,7 @@ import type { FloorRecord } from "@/lib/walkthroughs";
 import { deriveAllPageEntries, resolveActiveFloorAsset } from "./floor-rail-model";
 import type { SheetPageActions } from "./floor-rail-sheets-panel";
 import { useSavePageOrderWithHistory } from "./page-order-history";
-import type { PageOrderSaveResult } from "./use-viewer-page-order";
+import type { PageCopyRequest, PageOrderSaveResult } from "./use-viewer-page-order";
 
 /** True once every PDF floor has reported its page count. */
 export function pageCountsReady(
@@ -43,13 +44,14 @@ export function usePageOrderLayout(
     const hiddenKeys = hiddenPageKeys(pages, order);
     const rotations = pageRotations(pages, order);
     const addedPages = pages.flatMap((page) =>
-      page.blank && page.assetId && page.sourcePageIndex !== undefined
+      isAddedPageIndex(page.pageIndex) && page.assetId && page.sourcePageIndex !== undefined
         ? [
             {
               floorId: page.floorId,
               assetId: page.assetId,
               pageIndex: page.pageIndex,
               sourcePageIndex: page.sourcePageIndex,
+              blank: Boolean(page.blank),
             },
           ]
         : [],
@@ -74,6 +76,7 @@ export function useSheetPageActions({
   error,
   clearError,
   saveOrder,
+  onPageCopied,
 }: {
   walkthroughId: string;
   layout: ReturnType<typeof usePageOrderLayout>;
@@ -81,7 +84,9 @@ export function useSheetPageActions({
   pending: boolean;
   error: string | null;
   clearError: () => void;
-  saveOrder: (order: PageOrderReference[]) => Promise<PageOrderSaveResult>;
+  saveOrder: (order: PageOrderReference[], copy?: PageCopyRequest) => Promise<PageOrderSaveResult>;
+  /** Reloads the walkthrough so the copy's new nodes and marks show. */
+  onPageCopied?: () => void;
 }): SheetPageActions | undefined {
   const save = useSavePageOrderWithHistory(walkthroughId, saveOrder);
   return useMemo(() => {
@@ -128,6 +133,39 @@ export function useSheetPageActions({
         const order = buildPageOrder([...pages, blank], next, layout.hiddenKeys, turned);
         if (order) void save(order);
       },
+      onCopyPage: (key) => {
+        const at = pages.find((page) => pageOrderKey(page) === key);
+        const index = layout.visibleKeys.indexOf(key);
+        if (!at || index < 0) return;
+        // A copy shows the same file page as its source; a copy of a blank
+        // page is blank. The server copies the page's own nodes and marks,
+        // and may move the copy to a later index no row has used.
+        const copy = {
+          floorId: at.floorId,
+          assetId: at.assetId,
+          pageIndex: nextAddedPageIndex(pages, at.floorId),
+          sourcePageIndex: at.sourcePageIndex ?? at.pageIndex,
+          ...(at.blank ? { blank: true as const } : {}),
+        };
+        const next = [
+          ...layout.visibleKeys.slice(0, index + 1),
+          pageOrderKey(copy),
+          ...layout.visibleKeys.slice(index + 1),
+        ];
+        // The copy starts turned the way its source shows.
+        const rotations = new Map(turned);
+        const rotation = turned.get(key);
+        if (rotation) rotations.set(pageOrderKey(copy), rotation);
+        const order = buildPageOrder([...pages, copy], next, layout.hiddenKeys, rotations);
+        if (!order) return;
+        void save(order, {
+          floorId: at.floorId,
+          contentPageIndex: at.pageIndex,
+          pageIndex: copy.pageIndex,
+        }).then((saved) => {
+          if (saved) onPageCopied?.();
+        });
+      },
       onRotatePage: (key, direction) => {
         const rotations = new Map(turned);
         rotations.set(key, turnPageRotation(turned.get(key), direction));
@@ -135,5 +173,5 @@ export function useSheetPageActions({
         if (order) void save(order);
       },
     };
-  }, [clearError, enabled, error, layout, pending, save]);
+  }, [clearError, enabled, error, layout, onPageCopied, pending, save]);
 }

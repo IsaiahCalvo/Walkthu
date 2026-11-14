@@ -17,7 +17,7 @@ type PageOrderDisplay = {
   order: readonly PageOrderReference[];
   /** Turned pages by key (Rotate page); missing means upright. */
   rotations: Readonly<Record<string, PageRotationDegrees>>;
-  /** Blank pages added to the floors' files, deleted ones included. */
+  /** Pages added to the floors' files (blank pages and copies), deleted ones included. */
   addedPages: readonly AddedPage[];
 };
 
@@ -25,7 +25,9 @@ export type AddedPage = {
   floorId: string;
   assetId: string;
   pageIndex: number;
+  /** The file page a copy shows, or a blank page takes its size from. */
   sourcePageIndex: number;
+  blank: boolean;
 };
 
 const EMPTY_HIDDEN: ReadonlySet<string> = new Set();

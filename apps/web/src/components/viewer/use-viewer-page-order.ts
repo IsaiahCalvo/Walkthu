@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { savePageOrderAction } from "@/app/actions/page-order-actions";
+import { copyPageAction, savePageOrderAction } from "@/app/actions/page-order-actions";
 import type { PageOrderReference } from "@/lib/page-order";
 
 const EMPTY_ORDER: PageOrderReference[] = [];
@@ -13,6 +13,9 @@ type PageOrderState = {
   pending: boolean;
   error: string | null;
 };
+
+/** A page copy that rides along with an order save (Copy page). */
+export type PageCopyRequest = { floorId: string; contentPageIndex: number; pageIndex: number };
 
 export type PageOrderSaveResult =
   | { ok: true; before: PageOrderReference[]; after: PageOrderReference[] }
@@ -29,12 +32,14 @@ export function useViewerPageOrder({
   initialRevision = 0,
   canEdit,
   save = savePageOrderAction,
+  copyPage = copyPageAction,
 }: {
   walkthroughId: string;
   initialOrder?: PageOrderReference[];
   initialRevision?: number;
   canEdit: boolean;
   save?: typeof savePageOrderAction;
+  copyPage?: typeof copyPageAction;
 }) {
   const [state, setState] = useState<PageOrderState>(() => ({
     walkthroughId,
@@ -64,7 +69,7 @@ export function useViewerPageOrder({
   const inFlight = useRef(false);
 
   const saveOrder = useCallback(
-    async (order: PageOrderReference[]): Promise<PageOrderSaveResult> => {
+    async (order: PageOrderReference[], copy?: PageCopyRequest): Promise<PageOrderSaveResult> => {
       const previous = stateRef.current;
       if (!canEdit || inFlight.current || previous.walkthroughId !== walkthroughId) {
         return { ok: false };
@@ -82,11 +87,8 @@ export function useViewerPageOrder({
         setState(next);
       };
       try {
-        const result = await save({
-          walkthroughId,
-          expectedRevision: previous.revision,
-          order,
-        });
+        const request = { walkthroughId, expectedRevision: previous.revision, order };
+        const result = copy ? await copyPage({ ...request, copy }) : await save(request);
         if (result.ok) {
           settle({ walkthroughId, order: result.order, revision: result.revision, pending: false, error: null });
           return { ok: true, before: previous.order, after: result.order };
@@ -108,7 +110,7 @@ export function useViewerPageOrder({
         inFlight.current = false;
       }
     },
-    [canEdit, save, walkthroughId],
+    [canEdit, copyPage, save, walkthroughId],
   );
 
   const clearError = useCallback(() => {

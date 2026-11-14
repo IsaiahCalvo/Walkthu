@@ -29,10 +29,11 @@ import { enforcePdfSourceStructureLimits } from "./source-structure-preflight";
 import { applyImportedPdfAnnotationEdits } from "./imported-edit-bake";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 import {
-  appendBlankExportPages,
+  appendAddedExportPages,
   applyExportPageLayout,
   applyExportPageRotations,
   exportPageIndex,
+  placeImportedEditsOnCopies,
   resolveExportPageLayout,
   resolveExportPageRotations,
   type ExportPageLayout,
@@ -243,9 +244,9 @@ export async function bakeAnnotationsIntoPdf(
   enforceSourceNativeAnnotationLimit(pdfDoc);
   const pageLayout = resolveExportPageLayout(options.pageLayout, pageCount);
   const keptPages = pageLayout ? new Set(pageLayout) : null;
-  // Blank pages go on the end first, so their marks have a page to land on;
-  // the layout then moves them into place.
-  const blankPages = appendBlankExportPages(pdfDoc, options.pageLayout, pageLayout);
+  // Added pages (blank pages and copies) go on the end first, so their marks
+  // have a page to land on; the layout then moves them into place.
+  const addedPages = await appendAddedExportPages(pdfDoc, options.pageLayout, pageLayout);
   const audit: BakeAudit = {
     totalConsidered: 0,
     written: 0,
@@ -255,7 +256,7 @@ export async function bakeAnnotationsIntoPdf(
   };
   const importedAudit = applyImportedPdfAnnotationEdits(
     pdfDoc,
-    importedEdits,
+    placeImportedEditsOnCopies(pdfDoc, importedEdits, addedPages),
   );
   audit.removed += importedAudit.removed;
   audit.updated += importedAudit.updated;
@@ -269,8 +270,8 @@ export async function bakeAnnotationsIntoPdf(
     }
     // Marks on a deleted page leave with it.
     if (keptPages && !keptPages.has(pageIndex)) continue;
-    if (added && !blankPages.has(pageIndex)) continue;
-    const page = pdfDoc.getPage(exportPageIndex(pageIndex, blankPages));
+    if (added && !addedPages.has(pageIndex)) continue;
+    const page = pdfDoc.getPage(exportPageIndex(pageIndex, addedPages));
     const media = pageBoxSize(page);
     const rotation = pageRotation(page);
     const annots = ensureAnnotsArray(pdfDoc, page);
@@ -309,14 +310,14 @@ export async function bakeAnnotationsIntoPdf(
     pdfDoc,
     new Map(
       [...rotations]
-        .filter(([index]) => !isAddedPageIndex(index) || blankPages.has(index))
-        .map(([index, rotation]) => [exportPageIndex(index, blankPages), rotation]),
+        .filter(([index]) => !isAddedPageIndex(index) || addedPages.has(index))
+        .map(([index, rotation]) => [exportPageIndex(index, addedPages), rotation]),
     ),
   );
   if (pageLayout) {
     applyExportPageLayout(
       pdfDoc,
-      pageLayout.map((index) => exportPageIndex(index, blankPages)),
+      pageLayout.map((index) => exportPageIndex(index, addedPages)),
     );
   }
   throwIfPdfExportAborted(options.signal);

@@ -1,5 +1,5 @@
 import {
-  addedBlankPages,
+  addedPages,
   orderPages,
   pageRotations,
   type PageOrderReference,
@@ -24,6 +24,7 @@ export type SheetEntry = {
   rotation?: PageRotationDegrees;
   /** An added empty page, sized like its source page of the file. */
   blank?: true;
+  /** For an added page (blank or copy), the file page it shows or is sized from. */
   sourcePageIndex?: number;
 };
 
@@ -256,26 +257,26 @@ export function deriveSheetEntries(
       sheetNumber += 1;
     }
 
-    // Blank pages the salesperson added to this floor's file.
+    // Blank pages and copies the salesperson added to this floor's file.
     if (!isPdf) continue;
-    for (const blank of addedBlankPages(floor.id, activeAsset.id, pageOrder)) {
-      if (blank.sourcePageIndex >= pageCount) continue;
+    for (const added of addedPages(floor.id, activeAsset.id, pageOrder)) {
+      if (added.sourcePageIndex >= pageCount) continue;
       entries.push({
-        key: `${floor.id}:${blank.pageIndex}`,
+        key: `${floor.id}:${added.pageIndex}`,
         floorId: floor.id,
-        pageIndex: blank.pageIndex,
+        pageIndex: added.pageIndex,
         sheetNumber,
         title: `Sheet ${sheetNumber}`,
         nodeCount: nodes.filter(
-          (node) => node.floor_id === floor.id && node.pageIndex === blank.pageIndex,
+          (node) => node.floor_id === floor.id && node.pageIndex === added.pageIndex,
         ).length,
-        thumbnailHint: "Blank",
+        thumbnailHint: added.blank ? "Blank" : "PDF",
         assetFormat: activeAsset.format,
         signedUrl: activeAsset.signedUrl,
         assetId: activeAsset.id,
         assetStoragePath: activeAsset.storage_path,
-        blank: true,
-        sourcePageIndex: blank.sourcePageIndex,
+        ...(added.blank ? { blank: true as const } : {}),
+        sourcePageIndex: added.sourcePageIndex,
       });
       sheetNumber += 1;
     }
