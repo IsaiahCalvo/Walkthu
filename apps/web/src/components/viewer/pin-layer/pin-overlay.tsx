@@ -391,7 +391,7 @@ function PinOverlayComponent({
         };
       }
 
-      const radius = zoom > 1 ? 11 / Math.sqrt(zoom) : 11;
+      const radius = 11;
       const centerX = node.xPct * localWidth;
       const centerY = node.yPct * localHeight;
       return {

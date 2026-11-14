@@ -15,7 +15,7 @@ describe("popup floating position helpers", () => {
       popupScale: 0.5,
     });
     expect(getPopupScaleFactors(4)).toEqual({
-      pinVisualScale: 2,
+      pinVisualScale: 4,
       popupScale: 1,
     });
   });

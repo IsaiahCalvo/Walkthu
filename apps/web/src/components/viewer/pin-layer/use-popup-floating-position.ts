@@ -14,7 +14,7 @@ const STABLE_PIN_BASE = 22;
 export function getPopupScaleFactors(zoom: number) {
   const safeZoom = Math.max(zoom, 0.01);
   return {
-    pinVisualScale: safeZoom > 1 ? Math.sqrt(safeZoom) : safeZoom,
+    pinVisualScale: safeZoom,
     popupScale: Math.min(safeZoom, 1),
   };
 }
