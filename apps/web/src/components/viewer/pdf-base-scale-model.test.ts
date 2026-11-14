@@ -55,6 +55,7 @@ describe("PDF base scale model", () => {
       originalSize: { width: 612, height: 2000 },
       naturalSize: { width: 816, height: 2666.67 },
       initialBaseScale: 2,
+      pixelBudget: { basePixels: 50_000_000, sharpPixels: 24_000_000 },
     });
 
     expect(metrics.safeRasterScale).toBeLessThan(14);
@@ -63,6 +64,52 @@ describe("PDF base scale model", () => {
     expect(metrics.fullPageSharpRasterScale).toBeLessThanOrEqual(
       metrics.safeRasterScale,
     );
+  });
+
+  it("keeps a drawing sheet's page canvas inside the pixel budget", () => {
+    // 36 x 24 in sheet: 3456 x 2304 CSS px.
+    const sheet = { width: 3456, height: 2304 };
+    const metrics = getPdfBaseScaleMetrics({
+      baseScale: 2.2,
+      devicePixelRatio: 2,
+      originalSize: { width: 2592, height: 1728 },
+      naturalSize: sheet,
+      initialBaseScale: 2,
+      pixelBudget: { basePixels: 4_000_000, sharpPixels: 8_000_000 },
+    });
+    const basePixels =
+      sheet.width * sheet.height * (metrics.cheapPageRasterScale * 2) ** 2;
+    expect(basePixels).toBeLessThanOrEqual(4_000_001);
+    const sharpPixels =
+      sheet.width * sheet.height * (metrics.fullPageSharpRasterScale * 2) ** 2;
+    expect(sharpPixels).toBeLessThanOrEqual(8_000_001);
+  });
+
+  it("sizes the page canvas budget from the layout size before the page loads", () => {
+    const metrics = getPdfBaseScaleMetrics({
+      baseScale: 2.2,
+      devicePixelRatio: 1,
+      originalSize: null,
+      naturalSize: null,
+      layoutSize: { width: 3456, height: 2304 },
+      initialBaseScale: 2,
+      pixelBudget: { basePixels: 8_000_000, sharpPixels: 16_000_000 },
+    });
+    expect(metrics.cheapPageRasterScale).toBeCloseTo(
+      Math.sqrt(8_000_000 / (3456 * 2304)),
+    );
+  });
+
+  it("leaves a letter page's canvas at the preferred scale", () => {
+    const metrics = getPdfBaseScaleMetrics({
+      baseScale: 2.2,
+      devicePixelRatio: 1,
+      originalSize: { width: 612, height: 792 },
+      naturalSize: { width: 816, height: 1056 },
+      initialBaseScale: 2,
+      pixelBudget: { basePixels: 8_000_000, sharpPixels: 16_000_000 },
+    });
+    expect(metrics.cheapPageRasterScale).toBe(2);
   });
 
   it("inflates PDF point size to CSS pixels", () => {

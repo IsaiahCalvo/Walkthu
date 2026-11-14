@@ -9,6 +9,9 @@ import {
   PDF_DPI_FACTOR,
   isPdfRenderCancellation,
   maxFullPageSharpRasterScale,
+  basePageRasterScale,
+  pdfRasterPixelBudget,
+  MIN_BASE_PAGE_RASTER_SCALE,
   maxRasterScaleForPage,
   pdfDevicePixelRatioForBaseScale,
   qualityLabel,
@@ -78,5 +81,22 @@ describe("PDF render math", () => {
     expect(
       naturalW * naturalH * dpr * dpr * rasterScale * rasterScale,
     ).toBeCloseTo(MAX_FULL_PAGE_SHARP_BITMAP_PIXELS);
+  });
+
+  it("caps the retained page canvas by area, with a floor", () => {
+    expect(basePageRasterScale(816, 1056, 1, 2, 8_000_000)).toBe(2);
+    const sheetScale = basePageRasterScale(3456, 2304, 2, 2, 4_000_000);
+    expect(3456 * 2304 * (sheetScale * 2) ** 2).toBeCloseTo(4_000_000);
+    expect(basePageRasterScale(100_000, 100_000, 2, 2, 4_000_000)).toBe(
+      MIN_BASE_PAGE_RASTER_SCALE,
+    );
+    expect(basePageRasterScale(0, 100, 1, 2, 4_000_000)).toBe(2);
+  });
+
+  it("gives touch devices the smaller canvas budget", () => {
+    expect(pdfRasterPixelBudget(true).basePixels).toBeLessThan(
+      pdfRasterPixelBudget(false).basePixels,
+    );
+    expect(pdfRasterPixelBudget(true).sharpPixels).toBeLessThan(16_777_216);
   });
 });
