@@ -9,7 +9,7 @@ export const FIT_OPTIONS: Array<{ id: FitMode; label: string }> = [
   { id: "fit-height", label: "Fit Height" },
 ];
 
-export const MIN_ZOOM_PERCENT = 25;
+export const MIN_ZOOM_PERCENT = 5;
 export const MAX_ZOOM_PERCENT = 1400;
 
 export function getFitLabel(zoomMode: ZoomMode) {

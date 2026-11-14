@@ -1552,6 +1552,15 @@ function PageStrokeOverlay({
         });
         return;
       }
+      // A click away from an open text box finishes it, as in Survey. The
+      // press below calls preventDefault, which stops the box from losing
+      // focus, so without this the typed words were dropped for a new box.
+      if (isTextToolActive && textDraft) {
+        e.preventDefault();
+        const active = document.activeElement;
+        if (active instanceof HTMLElement) active.blur();
+        return;
+      }
       if (isTextToolActive && activeTool === "callout") {
         const point = eventToPercent(e);
         if (!point) return;
@@ -1647,6 +1656,7 @@ function PageStrokeOverlay({
       previewPartialErase,
       scalePrompt,
       setPathDraft,
+      textDraft,
     ],
   );
 

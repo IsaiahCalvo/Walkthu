@@ -283,6 +283,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     onFitHeight,
   } = useViewerZoomControls({
     viewportRef,
+    zoomLayerRef,
+    activePageKey,
     transformRef,
     layerNaturalRef,
     zoomPerfRef,
