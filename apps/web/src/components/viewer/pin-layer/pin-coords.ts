@@ -7,6 +7,7 @@ import {
   type PinCoord,
 } from "@walkthrough/shared";
 import { normalizePdfPageRotation } from "../pdf-page-pin-rotation";
+import { clientPointToLocalFraction, viewRotationOf } from "../page-view-rotation";
 export { toCanonical, fromCanonical };
 
 export type CanonicalCoord = { floorId: string; pageIndex: number; xPct: number; yPct: number };
@@ -45,11 +46,13 @@ export function tapToCanonical(clientX: number, clientY: number): CanonicalCoord
   const rect = wrapper.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
 
+  // A turned page (view rotation) maps the tap back to its upright box first.
+  const local = clientPointToLocalFraction(rect, clientX, clientY, viewRotationOf(wrapper));
   const canonical = toCanonical({
     pageIndex: key.pageIndex,
-    pxX: clientX - rect.left,
-    pxY: clientY - rect.top,
-    pageRect: { width: rect.width, height: rect.height },
+    pxX: local.u,
+    pxY: local.v,
+    pageRect: { width: 1, height: 1 },
     rotation: pageRotation(wrapper),
   });
   return { floorId: key.floorId, ...canonical };

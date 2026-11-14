@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import type { PageOrderReference } from "@/lib/page-order";
+import type { PageOrderReference, PageRotationDegrees } from "@/lib/page-order";
 
 /**
  * How the canvas lays pages out when the salesperson has moved or deleted
@@ -15,10 +15,18 @@ type PageOrderDisplay = {
   hidden: ReadonlySet<string>;
   /** The saved order itself, for exports. */
   order: readonly PageOrderReference[];
+  /** Turned pages by key (Rotate page); missing means upright. */
+  rotations: Readonly<Record<string, PageRotationDegrees>>;
 };
 
 const EMPTY_HIDDEN: ReadonlySet<string> = new Set();
-const NATURAL: PageOrderDisplay = { positions: null, hidden: EMPTY_HIDDEN, order: [] };
+const NO_ROTATIONS: Readonly<Record<string, PageRotationDegrees>> = {};
+const NATURAL: PageOrderDisplay = {
+  positions: null,
+  hidden: EMPTY_HIDDEN,
+  order: [],
+  rotations: NO_ROTATIONS,
+};
 const PageOrderDisplayContext = createContext<PageOrderDisplay>(NATURAL);
 
 export function PageOrderDisplayProvider({
@@ -26,12 +34,14 @@ export function PageOrderDisplayProvider({
   hiddenKeys,
   enabled,
   order,
+  rotations = NO_ROTATIONS,
   children,
 }: {
   visibleKeys: readonly string[];
   hiddenKeys: ReadonlySet<string>;
   enabled: boolean;
   order: readonly PageOrderReference[];
+  rotations?: Readonly<Record<string, PageRotationDegrees>>;
   children: ReactNode;
 }) {
   const value = useMemo<PageOrderDisplay>(
@@ -41,9 +51,10 @@ export function PageOrderDisplayProvider({
             positions: new Map(visibleKeys.map((key, index) => [key, index])),
             hidden: hiddenKeys,
             order,
+            rotations,
           }
         : { ...NATURAL, order },
-    [enabled, hiddenKeys, order, visibleKeys],
+    [enabled, hiddenKeys, order, rotations, visibleKeys],
   );
   return (
     <PageOrderDisplayContext.Provider value={value}>
@@ -64,4 +75,9 @@ export function pageOrderStyle(
   if (!display.positions) return {};
   if (display.hidden.has(pageKey)) return { display: "none" };
   return { order: display.positions.get(pageKey) };
+}
+
+/** The page's view turn under the current layout. */
+export function pageViewRotation(display: PageOrderDisplay, pageKey: string): 0 | PageRotationDegrees {
+  return display.rotations[pageKey] ?? 0;
 }

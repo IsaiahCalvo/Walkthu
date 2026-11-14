@@ -29,7 +29,9 @@ import { applyImportedPdfAnnotationEdits } from "./imported-edit-bake";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 import {
   applyExportPageLayout,
+  applyExportPageRotations,
   resolveExportPageLayout,
+  resolveExportPageRotations,
   type ExportPageLayout,
 } from "./page-layout-export";
 
@@ -294,6 +296,7 @@ export async function bakeAnnotationsIntoPdf(
     }
   }
 
+  applyExportPageRotations(pdfDoc, resolveExportPageRotations(options.pageLayout, pageCount));
   if (pageLayout) applyExportPageLayout(pdfDoc, pageLayout);
   throwIfPdfExportAborted(options.signal);
   // Nothing in this export lane queues embeddable fonts/images, but flushing

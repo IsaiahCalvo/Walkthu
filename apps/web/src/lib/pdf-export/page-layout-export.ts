@@ -1,6 +1,10 @@
-import { PDFArray, PDFDict, PDFName, PDFRef } from "pdf-lib";
+import { PDFArray, PDFDict, PDFName, PDFRef, degrees } from "pdf-lib";
 import type { PDFDocument } from "pdf-lib";
-import { floorExportPageLayout, type PageOrderReference } from "@/lib/page-order";
+import {
+  floorExportPageLayout,
+  pageRotations,
+  type PageOrderReference,
+} from "@/lib/page-order";
 import { PdfExportError } from "./errors";
 
 /** The page order to apply to one floor's file while exporting it. */
@@ -22,6 +26,41 @@ export function resolveExportPageLayout(
   }
   const unchanged = pages.length === pageCount && pages.every((page, index) => page === index);
   return unchanged ? null : pages;
+}
+
+/** Source pages (0-based) the salesperson turned, with the clockwise turn. */
+export function resolveExportPageRotations(
+  layout: ExportPageLayout | undefined,
+  pageCount: number,
+): Map<number, number> {
+  if (!layout) return new Map();
+  const pages = Array.from({ length: pageCount }, (_, pageIndex) => ({
+    floorId: layout.floorId,
+    assetId: layout.assetId,
+    pageIndex,
+  }));
+  const turned = pageRotations(pages, layout.order);
+  return new Map(
+    pages.flatMap((page) => {
+      const rotation = turned[`${page.floorId}:${page.pageIndex}`];
+      return rotation ? [[page.pageIndex, rotation] as const] : [];
+    }),
+  );
+}
+
+/**
+ * Adds the view turn to each page's own /Rotate, so the file opens the way
+ * the page shows in Walkthru. Marks are written in page space before this,
+ * so they turn with the page.
+ */
+export function applyExportPageRotations(pdfDoc: PDFDocument, rotations: ReadonlyMap<number, number>) {
+  const pages = pdfDoc.getPages();
+  for (const [index, rotation] of rotations) {
+    const page = pages[index];
+    if (!page) throw new PdfExportError("The page order points to a page missing from the PDF.");
+    const current = page.getRotation().angle;
+    page.setRotation(degrees((((current + rotation) % 360) + 360) % 360));
+  }
 }
 
 function refsIn(value: unknown): PDFRef[] {

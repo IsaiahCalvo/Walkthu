@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PDFArray, PDFDocument, PDFName, type PDFRef, StandardFonts } from "pdf-lib";
+import { PDFArray, PDFDocument, PDFName, type PDFRef, StandardFonts, degrees } from "pdf-lib";
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 import type { ExportAnnotationsByPage } from "./export-annotation";
 
@@ -98,5 +98,29 @@ describe("page order in exported PDFs", () => {
         },
       }),
     ).rejects.toThrow("Every page of this file is deleted");
+  });
+
+  it("adds the view turn to each turned page, on top of its own /Rotate", async () => {
+    const doc = await PDFDocument.load(await threePagePdf());
+    doc.getPage(2).setRotation(degrees(90));
+    const source = await doc.save({ useObjectStreams: false });
+    const result = (await bakeAnnotationsIntoPdf(source, {}, {
+      returnAudit: true,
+      pageLayout: {
+        floorId,
+        assetId,
+        order: [
+          { floorId, assetId, pageIndex: 0, rotation: 90 },
+          { floorId, assetId, pageIndex: 2, rotation: 270 },
+          { floorId, assetId, pageIndex: 1 },
+        ],
+      },
+    })) as BakeResult;
+    const out = await PDFDocument.load(result.bytes);
+    expect(out.getPages().map((page) => [page.getWidth(), page.getRotation().angle])).toEqual([
+      [205, 90],
+      [207, 0],
+      [205, 0],
+    ]);
   });
 });

@@ -1,4 +1,9 @@
-import { orderPages, type PageOrderReference } from "@/lib/page-order";
+import {
+  orderPages,
+  pageRotations,
+  type PageOrderReference,
+  type PageRotationDegrees,
+} from "@/lib/page-order";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 
 export type SheetEntry = {
@@ -14,6 +19,8 @@ export type SheetEntry = {
   /** Identify the asset's bytes for the on-device cache. */
   assetId?: string;
   assetStoragePath?: string;
+  /** Clockwise view turn (Rotate page). */
+  rotation?: PageRotationDegrees;
 };
 
 export type RailBookmark = {
@@ -247,10 +254,12 @@ export function deriveSheetEntries(
 
   // Sheet numbers follow the display order; deleted pages get none.
   if (!pageOrder.length) return entries;
+  const rotations = pageRotations(entries, pageOrder);
   return orderPages(entries, pageOrder).map((entry, index) => ({
     ...entry,
     sheetNumber: index + 1,
     title: `Sheet ${index + 1}`,
+    ...(rotations[entry.key] ? { rotation: rotations[entry.key] } : {}),
   }));
 }
 

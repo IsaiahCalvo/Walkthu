@@ -18,6 +18,7 @@ function sheet(
     thumbnailHint: overrides.thumbnailHint ?? "PDF",
     assetFormat: overrides.assetFormat ?? "pdf",
     signedUrl: overrides.signedUrl ?? "https://example.com/sheet.pdf",
+    ...(overrides.rotation ? { rotation: overrides.rotation } : {}),
   };
 }
 
@@ -72,6 +73,24 @@ describe("SheetsPanel", () => {
     expect(screen.getByAltText("Sheet 1").getAttribute("src")).toBe(
       "data:image/jpeg;base64,thumb",
     );
+  });
+
+  it("turns a turned page's thumbnail the same way", () => {
+    render(
+      <SheetsPanel
+        entries={[sheet({ key: "floor-1:0", floorId: "floor-1", sheetNumber: 1, rotation: 90 })]}
+        activePageKey={null}
+        thumbnails={{
+          "floor-1:0": { src: "data:image/jpeg;base64,thumb", width: 180, height: 120 },
+        }}
+        onThumbnailVisible={vi.fn()}
+        onJump={vi.fn()}
+      />,
+    );
+    const image = screen.getByAltText("Sheet 1");
+    expect(image.style.transform).toBe("translate(-50%, -50%) rotate(90deg)");
+    // A landscape page turned a quarter shows as a portrait box.
+    expect((image.parentElement as HTMLElement).style.paddingBottom).toBe("150%");
   });
 
   it("renders image sheets directly from their signed URL", () => {
@@ -159,6 +178,17 @@ describe("SheetsPanel", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "Delete page" }));
       expect(actions.onDeletePages).toHaveBeenCalledWith(["g:0"]);
       expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    it("turns a PDF page from the page menu", () => {
+      const onRotatePage = vi.fn();
+      renderWithActions({ onRotatePage });
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Rotate right" }));
+      expect(onRotatePage).toHaveBeenCalledWith("f:1", 1);
+      fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Rotate left" }));
+      expect(onRotatePage).toHaveBeenCalledWith("f:0", -1);
     });
 
     it("drops a dragged page before or after another", () => {

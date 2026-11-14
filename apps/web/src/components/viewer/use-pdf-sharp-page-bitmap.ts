@@ -1,3 +1,4 @@
+import { unturnedScreenSize, viewRotationOf } from "./page-view-rotation";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { enqueuePdfRender } from "./pdf-render-queue";
 import {
@@ -280,7 +281,8 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
       const pageEl = pageShellRef.current;
       const displayedScale =
         pageEl && naturalWidth > 0
-          ? pageEl.getBoundingClientRect().width / naturalWidth
+          ? unturnedScreenSize(pageEl.getBoundingClientRect(), viewRotationOf(pageEl)).width /
+            naturalWidth
           : baseScale;
       const bestRasterScale = Math.max(targetRasterScale, cheapPageRasterScale);
       const qualityRatio =

@@ -1,3 +1,10 @@
+import {
+  clientPointToLocalFraction,
+  unturnedScreenSize,
+  viewRotationOf,
+  type ViewRotation,
+} from "../page-view-rotation";
+
 export type MarqueeDirection = "window" | "crossing";
 
 export type MarqueePoint = {
@@ -33,14 +40,28 @@ export type MarqueeSelectable = {
 
 export const MARQUEE_MIN_DRAG_PX = 5;
 
-type ScreenRect = {
+export type ScreenRect = {
   left: number;
   top: number;
   width: number;
   height: number;
+  /** The page's view turn; the rect is then the turned box on screen. */
+  rotation?: ViewRotation;
 };
 
-function localScale({
+/** A layer's screen rect, with the turn of the page it sits on. */
+export function overlayScreenRect(element: Element): ScreenRect {
+  const rect = element.getBoundingClientRect();
+  return {
+    left: rect.left,
+    top: rect.top,
+    width: rect.width,
+    height: rect.height,
+    rotation: viewRotationOf(element),
+  };
+}
+
+export function localScale({
   overlayRect,
   localWidth,
   localHeight,
@@ -49,9 +70,10 @@ function localScale({
   localWidth: number;
   localHeight: number;
 }) {
+  const size = unturnedScreenSize(overlayRect, overlayRect.rotation ?? 0);
   return {
-    x: overlayRect.width > 0 && localWidth > 0 ? overlayRect.width / localWidth : 1,
-    y: overlayRect.height > 0 && localHeight > 0 ? overlayRect.height / localHeight : 1,
+    x: size.width > 0 && localWidth > 0 ? size.width / localWidth : 1,
+    y: size.height > 0 && localHeight > 0 ? size.height / localHeight : 1,
   };
 }
 
@@ -68,11 +90,13 @@ export function screenPointToLocalPoint({
   localWidth: number;
   localHeight: number;
 }) {
-  const scale = localScale({ overlayRect, localWidth, localHeight });
-  return {
-    x: (clientX - overlayRect.left) / scale.x,
-    y: (clientY - overlayRect.top) / scale.y,
-  };
+  const { u, v } = clientPointToLocalFraction(
+    overlayRect,
+    clientX,
+    clientY,
+    overlayRect.rotation ?? 0,
+  );
+  return { x: u * localWidth, y: v * localHeight };
 }
 
 export function screenBoundsToLocalBounds({
@@ -86,12 +110,27 @@ export function screenBoundsToLocalBounds({
   localWidth: number;
   localHeight: number;
 }): MarqueeSelectable["bounds"] {
-  const scale = localScale({ overlayRect, localWidth, localHeight });
+  const corners = [
+    screenPointToLocalPoint({
+      clientX: bounds.left,
+      clientY: bounds.top,
+      overlayRect,
+      localWidth,
+      localHeight,
+    }),
+    screenPointToLocalPoint({
+      clientX: bounds.right,
+      clientY: bounds.bottom,
+      overlayRect,
+      localWidth,
+      localHeight,
+    }),
+  ];
   return {
-    left: (bounds.left - overlayRect.left) / scale.x,
-    top: (bounds.top - overlayRect.top) / scale.y,
-    right: (bounds.right - overlayRect.left) / scale.x,
-    bottom: (bounds.bottom - overlayRect.top) / scale.y,
+    left: Math.min(corners[0].x, corners[1].x),
+    top: Math.min(corners[0].y, corners[1].y),
+    right: Math.max(corners[0].x, corners[1].x),
+    bottom: Math.max(corners[0].y, corners[1].y),
   };
 }
 

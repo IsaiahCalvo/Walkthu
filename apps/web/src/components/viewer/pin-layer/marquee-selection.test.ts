@@ -112,4 +112,20 @@ describe("marquee selection", () => {
       }),
     ).toEqual({ x: 100, y: 100 });
   });
+
+  it("maps points and boxes on a turned page into the page's own box", () => {
+    // A 200×100 local page turned 90° shows as a 100×200 screen box at (10, 20).
+    const overlayRect = { left: 10, top: 20, width: 100, height: 200, rotation: 90 as const };
+    expect(
+      screenPointToLocalPoint({ clientX: 110, clientY: 20, overlayRect, localWidth: 200, localHeight: 100 }),
+    ).toEqual({ x: 0, y: 0 });
+    expect(
+      screenBoundsToLocalBounds({
+        bounds: { left: 60, top: 20, right: 110, bottom: 120 },
+        overlayRect,
+        localWidth: 200,
+        localHeight: 100,
+      }),
+    ).toEqual({ left: 0, top: 0, right: 100, bottom: 50 });
+  });
 });

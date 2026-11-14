@@ -1,4 +1,10 @@
 "use client";
+import {
+  screenDeltaToLocal,
+  unturnedScreenSize,
+  viewRotationOf,
+  type ViewRotation,
+} from "../page-view-rotation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
 import { usePinDrag } from "./pin-drag";
 import {
@@ -114,6 +120,7 @@ export function Pin({
   // utilities can't combine with the inline counter-scale (same property,
   // last write wins).
   const [isHovered, setIsHovered] = useState(false);
+  const [viewRotation, setViewRotation] = useState<ViewRotation>(0);
   const [intrinsicPageRotation, setIntrinsicPageRotation] =
     useState<PageRotation>(0);
 
@@ -144,13 +151,16 @@ export function Pin({
   useEffect(() => {
     const wrapper = elRef.current?.closest<HTMLElement>("[data-page-key]");
     if (!wrapper) return;
-    const syncRotation = () => setIntrinsicPageRotation(pageRotation(wrapper));
+    const syncRotation = () => {
+      setIntrinsicPageRotation(pageRotation(wrapper));
+      setViewRotation(viewRotationOf(wrapper));
+    };
     syncRotation();
     if (typeof MutationObserver === "undefined") return;
     const observer = new MutationObserver(syncRotation);
     observer.observe(wrapper, {
       attributes: true,
-      attributeFilter: ["data-page-rotation"],
+      attributeFilter: ["data-page-rotation", "data-view-rotation"],
     });
     return () => observer.disconnect();
   }, [floorId, pageIndex]);
@@ -179,8 +189,9 @@ export function Pin({
           { xPct, yPct },
           wrapper ? pageRotation(wrapper) : 0,
         );
-        target.style.left = `calc(${displayed.xPct * 100}% + ${dx / safeZoom}px)`;
-        target.style.top = `calc(${displayed.yPct * 100}% + ${dy / safeZoom}px)`;
+        const move = screenDeltaToLocal(dx, dy, viewRotationOf(wrapper));
+        target.style.left = `calc(${displayed.xPct * 100}% + ${move.dx / safeZoom}px)`;
+        target.style.top = `calc(${displayed.yPct * 100}% + ${move.dy / safeZoom}px)`;
       }
     },
     onDragEnd: async (_id, dx, dy) => {
@@ -190,7 +201,10 @@ export function Pin({
         clearInlineStyles();
         return;
       }
-      const rect = wrapper.getBoundingClientRect();
+      // A turned page: the move and the box in the page's own directions.
+      const viewRotation = viewRotationOf(wrapper);
+      const rect = unturnedScreenSize(wrapper.getBoundingClientRect(), viewRotation);
+      const move = screenDeltaToLocal(dx, dy, viewRotation);
       // Clamp so the pin's full 22px circle stays inside the canvas. Use
       // offsetWidth/offsetHeight (pre-transform CSS size) so the boundary is
       // 11/wrapper.offsetWidth in xPct units regardless of zoom.
@@ -199,8 +213,8 @@ export function Pin({
       const rotation = pageRotation(wrapper);
       const canonical = draggedCanonicalCoordinate({
         coord: { pageIndex, xPct, yPct },
-        dx,
-        dy,
+        dx: move.dx,
+        dy: move.dy,
         pageRect: { width: rect.width, height: rect.height },
         rotation,
         halfXFrac,
@@ -318,7 +332,10 @@ export function Pin({
   const zoomCompensation = safeZoom > 1 ? 1 / Math.sqrt(safeZoom) : 1;
   const hoverFactor = isHovered && !isDragging ? 1.15 : 1;
   const composedScale = hoverFactor * zoomCompensation;
-  const composedTransform = `translate(-50%, -50%) scale(${composedScale})`;
+  // On a turned page the node turns back, so its glyph stays upright.
+  const composedTransform = `translate(-50%, -50%) scale(${composedScale})${
+    viewRotation ? ` rotate(${-viewRotation}deg)` : ""
+  }`;
 
   const isFullbleed =
     nodeType?.icon_mode === "fullbleed" && Boolean(nodeType?.iconSignedUrl);

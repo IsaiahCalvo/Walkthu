@@ -48,10 +48,17 @@ function SheetThumbnail({
     return () => observer.disconnect();
   }, [entry, onVisible]);
 
+  // A turned page shows its thumbnail turned the same way.
+  const rotation = entry.rotation ?? 0;
+  const quarterTurn = rotation === 90 || rotation === 270;
   const ratio =
     thumbnail?.width && thumbnail.height
-      ? (thumbnail.height / thumbnail.width) * 100
-      : 129;
+      ? ((quarterTurn ? thumbnail.width : thumbnail.height) /
+          (quarterTurn ? thumbnail.height : thumbnail.width)) *
+        100
+      : quarterTurn
+        ? 10000 / 129
+        : 129;
   const imageSrc =
     entry.assetFormat === "pdf" ? thumbnail?.src : entry.signedUrl ?? undefined;
 
@@ -66,7 +73,22 @@ function SheetThumbnail({
         <img
           src={imageSrc}
           alt={entry.title}
-          className="absolute inset-0 block h-full w-full object-contain"
+          data-thumbnail-rotation={rotation || undefined}
+          className={
+            rotation
+              ? "absolute left-1/2 top-1/2 block object-contain"
+              : "absolute inset-0 block h-full w-full object-contain"
+          }
+          style={
+            rotation
+              ? {
+                  // Before the turn the image is as wide as the box is tall.
+                  width: quarterTurn ? `${ratio}%` : "100%",
+                  height: quarterTurn ? `${10000 / ratio}%` : "100%",
+                  transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+                }
+              : undefined
+          }
           draggable={false}
         />
       ) : (
@@ -83,6 +105,8 @@ export type SheetPageActions = {
   onMovePage: (key: string, targetKey: string, position: "before" | "after") => void;
   /** Deletes pages from view (Undo brings them back). */
   onDeletePages: (keys: string[]) => void;
+  /** Turns a page a quarter clockwise (1) or anticlockwise (-1). */
+  onRotatePage?: (key: string, direction: 1 | -1) => void;
   pending?: boolean;
   error?: string | null;
   onDismissError?: () => void;
@@ -100,6 +124,7 @@ function SheetPageMenu({
   disabled,
   onMoveUp,
   onMoveDown,
+  onRotate,
   onDelete,
   onClose,
 }: {
@@ -109,6 +134,8 @@ function SheetPageMenu({
   disabled: boolean;
   onMoveUp: () => void;
   onMoveDown: () => void;
+  /** Absent when the page cannot turn. */
+  onRotate?: (direction: 1 | -1) => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
@@ -130,7 +157,7 @@ function SheetPageMenu({
   }, [onClose]);
 
   const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
-  const top = Math.max(8, Math.min(menu.y, window.innerHeight - 160));
+  const top = Math.max(8, Math.min(menu.y, window.innerHeight - (onRotate ? 230 : 160)));
   const item =
     "flex w-full items-center gap-2 rounded px-2 py-[6px] text-left text-[12px] disabled:cursor-default disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)]";
   return createPortal(
@@ -165,6 +192,31 @@ function SheetPageMenu({
         <RailIcon name="chevronDown" size={14} color="currentColor" />
         Move down
       </button>
+      {onRotate ? (
+        <>
+          <div className="my-1 h-px bg-[var(--border-1)]" />
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[var(--text-primary)]`}
+            disabled={disabled}
+            onClick={() => onRotate(1)}
+          >
+            <RailIcon name="rotateRight" size={14} color="currentColor" />
+            Rotate right
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[var(--text-primary)]`}
+            disabled={disabled}
+            onClick={() => onRotate(-1)}
+          >
+            <RailIcon name="rotateLeft" size={14} color="currentColor" />
+            Rotate left
+          </button>
+        </>
+      ) : null}
       <div className="my-1 h-px bg-[var(--border-1)]" />
       <button
         type="button"
@@ -368,6 +420,14 @@ export function SheetsPanel({
             const target = entries[menuIndex + 1];
             if (target) pageActions.onMovePage(menu.key, target.key, "after");
           }}
+          onRotate={
+            pageActions.onRotatePage && entries[menuIndex]?.assetFormat === "pdf"
+              ? (direction) => {
+                  closeMenu();
+                  pageActions.onRotatePage?.(menu.key, direction);
+                }
+              : undefined
+          }
           onDelete={() => {
             closeMenu();
             pageActions.onDeletePages([menu.key]);

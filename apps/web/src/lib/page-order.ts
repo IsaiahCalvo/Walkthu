@@ -6,12 +6,23 @@
  * after the listed ones, and a `hidden` page is deleted from view (undo puts
  * it back).
  */
+export type PageRotationDegrees = 90 | 180 | 270;
 export type PageOrderReference = {
   floorId: string;
   assetId: string;
   pageIndex: number;
   hidden?: true;
+  /** Clockwise view turn, after Survey's Rotate page. Marks stay in page coordinates. */
+  rotation?: PageRotationDegrees;
 };
+
+const ROTATIONS: readonly unknown[] = [90, 180, 270];
+
+/** Turns a page a quarter clockwise (1) or anticlockwise (-1); 0 means upright. */
+export function turnPageRotation(current: number | undefined, direction: 1 | -1): 0 | PageRotationDegrees {
+  const next = ((((current ?? 0) + direction * 90) % 360) + 360) % 360;
+  return next as 0 | PageRotationDegrees;
+}
 
 export const MAX_ORDERED_PAGES = 2_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,7 +50,8 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
       typeof record.pageIndex !== "number" ||
       !Number.isSafeInteger(record.pageIndex) ||
       record.pageIndex < 0 ||
-      ("hidden" in record && record.hidden !== true)
+      ("hidden" in record && record.hidden !== true) ||
+      ("rotation" in record && !ROTATIONS.includes(record.rotation))
     ) {
       return null;
     }
@@ -49,6 +61,9 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
       assetId: record.assetId.toLowerCase(),
       pageIndex: record.pageIndex,
       ...(record.hidden === true ? { hidden: true as const } : {}),
+      ...(ROTATIONS.includes(record.rotation)
+        ? { rotation: record.rotation as PageRotationDegrees }
+        : {}),
     };
     const key = pageOrderKey(page);
     if (seen.has(key)) return null;
@@ -125,7 +140,12 @@ export function buildPageOrder(
   pages: readonly (OrderablePage & { assetId: string })[],
   visibleKeys: readonly string[],
   hiddenKeys: ReadonlySet<string>,
+  rotations: ReadonlyMap<string, number> = new Map(),
 ): PageOrderReference[] | null {
+  const turn = (key: string) => {
+    const rotation = rotations.get(key);
+    return ROTATIONS.includes(rotation) ? { rotation: rotation as PageRotationDegrees } : {};
+  };
   const byKey = new Map(pages.map((page) => [pageOrderKey(page), page]));
   const seen = new Set<string>();
   const result: PageOrderReference[] = [];
@@ -133,7 +153,12 @@ export function buildPageOrder(
     const page = byKey.get(key);
     if (!page || seen.has(key) || hiddenKeys.has(key)) return null;
     seen.add(key);
-    result.push({ floorId: page.floorId, assetId: page.assetId, pageIndex: page.pageIndex });
+    result.push({
+      floorId: page.floorId,
+      assetId: page.assetId,
+      pageIndex: page.pageIndex,
+      ...turn(key),
+    });
   }
   if (!result.length) return null;
   for (const page of pages) {
@@ -146,7 +171,23 @@ export function buildPageOrder(
       assetId: page.assetId,
       pageIndex: page.pageIndex,
       hidden: true,
+      ...turn(key),
     });
+  }
+  return result;
+}
+
+/** Turned pages by key. A reference to an older file of a floor no longer applies. */
+export function pageRotations(
+  pages: readonly OrderablePage[],
+  order: readonly PageOrderReference[],
+): Record<string, PageRotationDegrees> {
+  const byKey = new Map(order.map((page) => [pageOrderKey(page), page]));
+  const result: Record<string, PageRotationDegrees> = {};
+  for (const page of pages) {
+    const key = pageOrderKey(page);
+    const listed = byKey.get(key);
+    if (listed?.rotation && sameSource(page, listed)) result[key] = listed.rotation;
   }
   return result;
 }
@@ -159,6 +200,7 @@ export function isNaturalPageOrder(
   const ordered = orderPages(pages, order, { includeHidden: true });
   if (ordered.length !== pages.length) return false;
   if (hiddenPageKeys(pages, order).size > 0) return false;
+  if (Object.keys(pageRotations(pages, order)).length > 0) return false;
   return ordered.every((page, index) => page === pages[index]);
 }
 
