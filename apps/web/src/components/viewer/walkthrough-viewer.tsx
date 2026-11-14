@@ -142,6 +142,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     handleActiveRecordingPausedChange,
     handleRecordingCompleted,
     handleDeleteRecording,
+    handleRestoreRecording,
   } = useViewerAudioSession({
     walkthroughId: initialData.id,
     initialActiveRecording: initialData.activeRecording,
@@ -483,6 +484,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                       onPagesLoaded={handlePagesLoaded}
                       onRendererReady={handleRendererReady}
                       onDeleteRecording={handleDeleteRecording}
+                      onRestoreRecording={handleRestoreRecording}
                     />
                   )}
                 </div>

@@ -59,6 +59,28 @@ describe("mobile audio deletion route", () => {
     );
   });
 
+  it("passes the audio-only choice through", async () => {
+    const response = await DELETE(request("?mode=audio_only"), context);
+
+    expect(response.status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledWith(
+      "schedule_audio_recording_deletion_for_walkthrough",
+      {
+        p_actor_id: "33333333-3333-4333-8333-333333333333",
+        p_recording_id: recordingId,
+        p_walkthrough_id: walkthroughId,
+        p_mode: "audio_only",
+      },
+    );
+  });
+
+  it("rejects an unknown delete choice", async () => {
+    const response = await DELETE(request("?mode=everything"), context);
+
+    expect(response.status).toBe(400);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
   it("returns a redacted conflict instead of database details", async () => {
     mocks.rpc.mockResolvedValueOnce({
       data: null,
@@ -91,8 +113,8 @@ describe("mobile audio deletion route", () => {
   });
 });
 
-function request() {
-  return new Request("https://walkthru.example/api/recording", {
+function request(query = "") {
+  return new Request(`https://walkthru.example/api/recording${query}`, {
     method: "DELETE",
     headers: { authorization: "Bearer access-token" },
   });

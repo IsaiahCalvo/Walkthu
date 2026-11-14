@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isRecordingDeletionMode } from "@walkthrough/shared";
 import {
   OBSERVABILITY_EVENTS,
   emitObservabilityEvent,
@@ -15,7 +16,14 @@ export async function DELETE(request: Request, context: RecordingRouteContext) {
   if (!accessToken) return unauthorizedResponse();
 
   const { id: walkthroughId, recordingId } = await context.params;
-  if (!isUuid(walkthroughId) || !isUuid(recordingId)) {
+  // Older app builds send no mode and keep the old audio-and-derived delete.
+  const rawMode = new URL(request.url).searchParams.get("mode");
+  const mode = rawMode ?? "audio_and_derived";
+  if (
+    !isUuid(walkthroughId) ||
+    !isUuid(recordingId) ||
+    !isRecordingDeletionMode(mode)
+  ) {
     return Response.json(
       {
         ok: false,
@@ -32,11 +40,18 @@ export async function DELETE(request: Request, context: RecordingRouteContext) {
 
   const { data: scheduled, error } = await admin.rpc(
     "schedule_audio_recording_deletion_for_walkthrough",
-    {
-      p_actor_id: auth.user.id,
-      p_recording_id: recordingId,
-      p_walkthrough_id: walkthroughId,
-    },
+    mode === "audio_and_derived"
+      ? {
+          p_actor_id: auth.user.id,
+          p_recording_id: recordingId,
+          p_walkthrough_id: walkthroughId,
+        }
+      : {
+          p_actor_id: auth.user.id,
+          p_recording_id: recordingId,
+          p_walkthrough_id: walkthroughId,
+          p_mode: mode,
+        },
   );
   if (error) {
     emitObservabilityEvent({
@@ -94,7 +109,7 @@ export async function DELETE(request: Request, context: RecordingRouteContext) {
       workflowId: recordingId,
       walkthroughId,
     },
-    metadata: { cleanupDeferred: true },
+    metadata: { cleanupDeferred: true, mode },
   });
   return Response.json({ ok: true });
 }

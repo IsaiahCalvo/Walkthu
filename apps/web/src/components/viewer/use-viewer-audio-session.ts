@@ -138,6 +138,17 @@ export function useViewerAudioSession({
     [activeRecordingId],
   );
 
+  // Undo of a recording delete (KAL-387): show it again right away; the
+  // caller refreshes server data for recordings deleted before page load.
+  const handleRestoreRecording = useCallback((recordingId: string) => {
+    setDeletedRecordingIds((prev) => {
+      if (!prev.has(recordingId)) return prev;
+      const next = new Set(prev);
+      next.delete(recordingId);
+      return next;
+    });
+  }, []);
+
   return {
     activeRecordingId,
     activeRecordingPausedAt,
@@ -149,5 +160,6 @@ export function useViewerAudioSession({
     handleActiveRecordingPausedChange,
     handleRecordingCompleted,
     handleDeleteRecording,
+    handleRestoreRecording,
   };
 }

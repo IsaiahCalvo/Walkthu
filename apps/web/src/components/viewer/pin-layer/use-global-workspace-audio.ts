@@ -13,6 +13,7 @@ import {
   buildEvenTranscriptCues,
   type AudioTranscriptionStatus,
   type MeetingDocumentJson,
+  type RecordingDeletionMode,
   type TranscriptCue,
 } from "@walkthrough/shared";
 import { canUseCloudTranscription, type AccountPlan } from "@/lib/account-plan";
@@ -41,7 +42,9 @@ import {
   selectedRecordingForIndex,
   type TranscriptView,
 } from "./global-workspace-model";
+import type { DeletedRecording } from "@/lib/deleted-recordings";
 import { useGlobalWorkspaceAudioUrl } from "./use-global-workspace-audio-url";
+import { useGlobalWorkspaceDeletedRecordings } from "./use-global-workspace-deleted-recordings";
 import { useGlobalWorkspaceRecordingDelete } from "./use-global-workspace-recording-delete";
 import {
   useGlobalWorkspaceTranscriptEdit,
@@ -71,6 +74,12 @@ export type GlobalWorkspaceAudioTabState = {
   copyState: CopyState;
   copyText: string;
   deleteRecordingError: string | null;
+  /** Recordings deleted in the last 30 days (and audio-only deletes after that). */
+  deletedRecordings: DeletedRecording[];
+  restoringRecordingId: string | null;
+  restoreRecordingError: string | null;
+  /** Set when the selected recording's audio was deleted but its transcript kept. */
+  sourceAudioDeleted: DeletedRecording | null;
   editableCues: TranscriptCue[];
   editingTranscriptId: string | null;
   hasActiveRecording: boolean;
@@ -97,11 +106,12 @@ export type GlobalWorkspaceAudioTabState = {
   onAudioTimeUpdate: (currentMs: number) => void;
   onCancelDeleteRecording: () => void;
   onCancelTranscriptEdit: () => void;
-  onConfirmDeleteRecording: () => void;
+  onConfirmDeleteRecording: (mode: RecordingDeletionMode) => void;
   onCopyMeetingNotes: () => void;
   onDeleteRecordingRequest: () => void;
   onNextRecording: () => void;
   onPreviousRecording: () => void;
+  onRestoreRecording: (recordingId: string) => void;
   onRunTranscription: () => void;
   onSaveCorrectionsForFutureChange: () => void;
   onSaveTranscriptEdit: () => void;
@@ -138,6 +148,7 @@ type UseGlobalWorkspaceAudioArgs = {
   transcriptInsights: TranscriptInsightRecord[];
   actionItems: ActionItemRecord[];
   onDeleteRecording?: (recordingId: string) => void;
+  onRestoreRecording?: (recordingId: string) => void;
 };
 
 export function useGlobalWorkspaceAudio({
@@ -153,14 +164,30 @@ export function useGlobalWorkspaceAudio({
   transcriptInsights,
   actionItems,
   onDeleteRecording,
+  onRestoreRecording,
 }: UseGlobalWorkspaceAudioArgs): GlobalWorkspaceAudioState {
   const router = useRouter();
   const workspaceAudioActive = activeTab !== null;
   const audioTabActive = activeTab === "audio";
   const transcriptTextLoadEnabled = workspaceAudioActive;
-  const activeAudioRecordings = workspaceAudioActive
-    ? audioRecordings
-    : EMPTY_AUDIO_RECORDINGS;
+  const deletedRecordingsState = useGlobalWorkspaceDeletedRecordings({
+    enabled: workspaceAudioActive,
+    walkthroughId,
+    onRestored: (restoredId) => {
+      onRestoreRecording?.(restoredId);
+      router.refresh();
+    },
+  });
+  const { sourceDeletedRecordings } = deletedRecordingsState;
+  const activeAudioRecordings = useMemo(() => {
+    if (!workspaceAudioActive) return EMPTY_AUDIO_RECORDINGS;
+    if (sourceDeletedRecordings.length === 0) return audioRecordings;
+    const liveIds = new Set(audioRecordings.map((recording) => recording.id));
+    return [
+      ...audioRecordings,
+      ...sourceDeletedRecordings.filter((recording) => !liveIds.has(recording.id)),
+    ];
+  }, [audioRecordings, sourceDeletedRecordings, workspaceAudioActive]);
   const activeTranscripts = workspaceAudioActive ? transcripts : EMPTY_TRANSCRIPTS;
   const activeTranscriptCues = workspaceAudioActive
     ? transcriptCues
@@ -245,6 +272,10 @@ export function useGlobalWorkspaceAudio({
     activeLatestCompletedRecording,
   );
   const recordingId = selectedRecording?.id ?? null;
+  const sourceAudioDeleted =
+    deletedRecordingsState.deletedRecordings.find(
+      (item) => item.recordingId === recordingId && item.mode === "audio_only",
+    ) ?? null;
   const rawTranscriptRecord =
     allTranscripts.find(
       (transcript) =>
@@ -371,10 +402,14 @@ export function useGlobalWorkspaceAudio({
     cloudAllowed,
     durationMs: selectedRecording?.duration_ms ?? null,
   });
-  const { audioUrl, audioError } = useGlobalWorkspaceAudioUrl(recordingId, audioTabActive);
+  const { audioUrl, audioError } = useGlobalWorkspaceAudioUrl(
+    sourceAudioDeleted ? null : recordingId,
+    audioTabActive,
+  );
   const recordingDelete = useGlobalWorkspaceRecordingDelete({
-    recordingId,
+    recordingId: sourceAudioDeleted ? null : recordingId,
     onDeleteRecording,
+    onDeleted: deletedRecordingsState.reloadDeletedRecordings,
   });
   const transcription = useGlobalWorkspaceTranscription({
     enabled: audioTabActive,
@@ -621,13 +656,18 @@ export function useGlobalWorkspaceAudio({
       audioCurrentMs,
       audioError,
       audioUrl,
-      canRunTranscription: transcription.canRunTranscription,
+      canRunTranscription:
+        transcription.canRunTranscription && sourceAudioDeleted === null,
       cloudAllowed,
       completedRecordings,
       confirmDeleteRecordingOpen: recordingDelete.confirmDeleteRecordingOpen,
       copyState,
       copyText,
       deleteRecordingError: recordingDelete.deleteRecordingError,
+      deletedRecordings: deletedRecordingsState.deletedRecordings,
+      restoringRecordingId: deletedRecordingsState.restoringId,
+      restoreRecordingError: deletedRecordingsState.restoreError,
+      sourceAudioDeleted,
       editableCues: transcriptEdit.editableCues,
       editingTranscriptId: transcriptEdit.editingTranscriptId,
       hasActiveRecording,
@@ -662,6 +702,7 @@ export function useGlobalWorkspaceAudio({
           nextRecordingIndex(index, completedRecordings.length),
         ),
       onPreviousRecording: () => setRecordingIndex(previousRecordingIndex),
+      onRestoreRecording: deletedRecordingsState.restoreRecording,
       onRunTranscription: transcription.onRunTranscription,
       onSaveCorrectionsForFutureChange:
         transcriptEdit.onSaveCorrectionsForFutureChange,

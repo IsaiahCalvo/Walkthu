@@ -118,6 +118,7 @@ export type PinLayerProps = {
   /** Forwarded to the global Audio panel — fires after a successful soft-delete
    * so the viewer can drop the recording from its merged list. */
   onDeleteRecording?: (recordingId: string) => void;
+  onRestoreRecording?: (recordingId: string) => void;
 };
 
 const EMPTY_AUDIO_RANGES: ReadonlyArray<AudioRangeRecord> = [];
@@ -157,6 +158,7 @@ export function PinLayer({
   notesRailRootId,
   pinSidebarRootId,
   onDeleteRecording,
+  onRestoreRecording,
 }: PinLayerProps) {
   const [state, dispatch] = usePinReducer();
   const availableAnnotationIdsRef = useAvailableAnnotationIds(annotationsByPage);
@@ -463,6 +465,7 @@ export function PinLayer({
         railControls={railControls}
         portalRootId={notesRailRootId}
         onDeleteRecording={onDeleteRecording}
+        onRestoreRecording={onRestoreRecording}
       />
 
       {/* Plan 08: audio attach modal — state-driven open/close via audioModalPinId. */}

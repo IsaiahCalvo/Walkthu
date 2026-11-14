@@ -51,6 +51,7 @@ type WalkthroughViewerCanvasLayerProps = {
     event: PdfRendererRegistrationEvent,
   ) => void;
   onDeleteRecording: (recordingId: string) => void;
+  onRestoreRecording: (recordingId: string) => void;
 };
 
 export function WalkthroughViewerCanvasLayer({
@@ -78,6 +79,7 @@ export function WalkthroughViewerCanvasLayer({
   onPagesLoaded,
   onRendererReady,
   onDeleteRecording,
+  onRestoreRecording,
 }: WalkthroughViewerCanvasLayerProps) {
   const layerTransform = `translate(${transform.tx}px, ${transform.ty}px) scale(${transform.scale})`;
   // A reload restores the saved view from sessionStorage, which the server
@@ -166,6 +168,7 @@ export function WalkthroughViewerCanvasLayer({
             pinSidebarRootId={pinSidebarRootId}
             railControls={railControls}
             onDeleteRecording={onDeleteRecording}
+            onRestoreRecording={onRestoreRecording}
           />
           <StrokeLayer
             walkthroughId={initialData.id}

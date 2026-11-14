@@ -436,6 +436,41 @@ describe("audio action observability", () => {
     });
   });
 
+  it("sends the audio-only choice to the scheduler", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    mockAudioMaybeSingle.mockResolvedValueOnce({
+      data: { id: "rec-1", walkthrough_id: "wt-1", storage_path: null },
+      error: null,
+    });
+
+    const result = await deleteWalkthroughRecordingAction({
+      recordingId: "rec-1",
+      mode: "audio_only",
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(mockAdminRpc).toHaveBeenCalledWith(
+      "schedule_audio_recording_deletion",
+      { p_recording_id: "rec-1", p_actor_id: "user-1", p_mode: "audio_only" },
+    );
+  });
+
+  it("rejects an unknown delete choice before touching the database", async () => {
+    const result = await deleteWalkthroughRecordingAction({
+      recordingId: "rec-1",
+      mode: "everything" as never,
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Choose how to delete the recording.",
+    });
+    expect(mockAdminRpc).not.toHaveBeenCalledWith(
+      "schedule_audio_recording_deletion",
+      expect.anything(),
+    );
+  });
+
   it("returns a generic error when atomic deletion scheduling fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     mockAudioMaybeSingle.mockResolvedValueOnce({

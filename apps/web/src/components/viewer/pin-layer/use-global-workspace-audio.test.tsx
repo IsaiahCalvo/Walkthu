@@ -27,6 +27,16 @@ vi.mock("@/app/actions/audio-actions", () => ({
   deleteWalkthroughRecordingAction,
 }));
 
+const listDeletedWalkthroughRecordingsAction = vi.hoisted(() =>
+  vi.fn(async () => ({ ok: true, recordings: [] as unknown[] })),
+);
+const restoreWalkthroughRecordingAction = vi.hoisted(() =>
+  vi.fn(async () => ({ ok: true })),
+);
+vi.mock("@/app/actions/recording-deletion-actions", () => ({
+  listDeletedWalkthroughRecordingsAction,
+  restoreWalkthroughRecordingAction,
+}));
 vi.mock("@/app/actions/transcript-actions", () => ({
   transcribeWalkthroughAudioAction,
   updateTranscriptCuesAction,
@@ -111,6 +121,15 @@ function Harness({
       <output data-testid="transcript-revision">
         {workspace.audioTab.visibleTranscriptRecord?.ai?.revision ?? 1}
       </output>
+      <output data-testid="source-deleted">
+        {workspace.audioTab.sourceAudioDeleted?.recordingId ?? ""}
+      </output>
+      <button
+        type="button"
+        onClick={() => workspace.audioTab.onRestoreRecording("recording-gone")}
+      >
+        Restore gone
+      </button>
       <output data-testid="transcript-cue-count">
         {workspace.audioTab.visibleTranscriptCues.length}
       </output>
@@ -145,6 +164,45 @@ function Harness({
 }
 
 describe("useGlobalWorkspaceAudio", () => {
+  it("keeps an audio-only deleted recording in the pager without loading audio, and restores it", async () => {
+    listDeletedWalkthroughRecordingsAction.mockResolvedValueOnce({
+      ok: true,
+      recordings: [
+        {
+          recordingId: "recording-gone",
+          startedAt: "2026-05-29T12:10:00Z",
+          durationMs: 60_000,
+          deletedAt: "2026-05-29T12:20:00Z",
+          mode: "audio_only",
+          restorableUntil: "2099-01-01T00:00:00Z",
+          restorable: true,
+        },
+      ],
+    });
+
+    render(<Harness activeTab="audio" />);
+
+    await waitFor(() =>
+      expect(screen.getByTestId("completed-count")).toHaveTextContent("3"),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("recording-id")).toHaveTextContent("recording-gone"),
+    );
+    expect(screen.getByTestId("source-deleted")).toHaveTextContent("recording-gone");
+    expect(getSignedReadUrlForRecordingAction).not.toHaveBeenCalledWith(
+      expect.objectContaining({ recordingId: "recording-gone" }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Restore gone" }));
+    await waitFor(() =>
+      expect(restoreWalkthroughRecordingAction).toHaveBeenCalledWith({
+        walkthroughId: "walkthrough-1",
+        recordingId: "recording-gone",
+      }),
+    );
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
   beforeEach(() => {
     getSignedReadUrlForRecordingAction.mockResolvedValue({
       ok: true,

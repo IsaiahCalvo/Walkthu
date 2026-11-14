@@ -61,6 +61,10 @@ function audioTabProps(
     copyState: "idle",
     copyText: "Scope confirmed.",
     deleteRecordingError: null,
+    deletedRecordings: [],
+    restoringRecordingId: null,
+    restoreRecordingError: null,
+    sourceAudioDeleted: null,
     editableCues: [],
     editingTranscriptId: null,
     hasActiveRecording: false,
@@ -92,6 +96,7 @@ function audioTabProps(
     onDeleteRecordingRequest: vi.fn(),
     onNextRecording: vi.fn(),
     onPreviousRecording: vi.fn(),
+    onRestoreRecording: vi.fn(),
     onRunTranscription: vi.fn(),
     onSaveCorrectionsForFutureChange: vi.fn(),
     onSaveTranscriptEdit: vi.fn(),
@@ -196,10 +201,47 @@ describe("GlobalWorkspaceAudioTab", () => {
     expect(screen.getByRole("dialog", { name: "Delete recording confirmation" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Delete audio only/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /^Delete audio and everything made from it/ }),
+    );
 
     expect(onCancelDeleteRecording).toHaveBeenCalled();
-    expect(onConfirmDeleteRecording).toHaveBeenCalled();
+    expect(onConfirmDeleteRecording).toHaveBeenNthCalledWith(1, "audio_only");
+    expect(onConfirmDeleteRecording).toHaveBeenNthCalledWith(2, "audio_and_derived");
+  });
+
+  it("marks kept transcripts whose audio was deleted and offers undo", () => {
+    const onRestoreRecording = vi.fn();
+    const deleted = {
+      recordingId: "recording-1",
+      startedAt: "2026-05-29T12:00:00Z",
+      durationMs: 60_000,
+      deletedAt: new Date().toISOString(),
+      mode: "audio_only" as const,
+      restorableUntil: new Date(Date.now() + 29.5 * 86_400_000).toISOString(),
+      restorable: true,
+    };
+
+    render(
+      <GlobalWorkspaceAudioTab
+        {...audioTabProps({
+          sourceAudioDeleted: deleted,
+          deletedRecordings: [deleted],
+          onRestoreRecording,
+        })}
+      />,
+    );
+
+    expect(screen.getByText(/Source audio deleted · 29 days left to undo/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Delete recording session" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Restore audio" }));
+    expect(onRestoreRecording).toHaveBeenCalledWith("recording-1");
+
+    fireEvent.click(screen.getByRole("button", { name: /Recently deleted \(1\)/ }));
+    expect(screen.getByText(/Audio deleted, transcript kept/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Restore" }));
+    expect(onRestoreRecording).toHaveBeenCalledTimes(2);
   });
 
   it("renders summary copy state and forwards copy clicks", () => {

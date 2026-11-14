@@ -1,7 +1,11 @@
 "use client";
 
-import { type AudioTranscriptionStatus } from "@walkthrough/shared";
+import {
+  formatRestoreTimeLeft,
+  type AudioTranscriptionStatus,
+} from "@walkthrough/shared";
 import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
+import { GlobalWorkspaceDeletedRecordings } from "./global-workspace-deleted-recordings";
 import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
 import { TimedTranscript } from "./global-workspace-transcript";
 import type { GlobalWorkspaceAudioTabState } from "./use-global-workspace-audio";
@@ -27,6 +31,10 @@ export function GlobalWorkspaceAudioTab({
   copyState,
   copyText,
   deleteRecordingError,
+  deletedRecordings,
+  restoringRecordingId,
+  restoreRecordingError,
+  sourceAudioDeleted,
   editableCues,
   editingTranscriptId,
   hasActiveRecording,
@@ -58,6 +66,7 @@ export function GlobalWorkspaceAudioTab({
   onDeleteRecordingRequest,
   onNextRecording,
   onPreviousRecording,
+  onRestoreRecording,
   onRunTranscription,
   onSaveCorrectionsForFutureChange,
   onSaveTranscriptEdit,
@@ -105,7 +114,28 @@ export function GlobalWorkspaceAudioTab({
       </div>
 
       <div className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3">
-        {audioUrl && recordingId ? (
+        {sourceAudioDeleted ? (
+          <div className="flex items-center justify-between gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] p-3 text-[12px] text-[var(--text-secondary)]">
+            <span>
+              Source audio deleted
+              {sourceAudioDeleted.restorable
+                ? ` · ${formatRestoreTimeLeft(sourceAudioDeleted.restorableUntil) ?? "undo ending"}`
+                : ""}
+            </span>
+            {sourceAudioDeleted.restorable ? (
+              <button
+                type="button"
+                onClick={() => onRestoreRecording(sourceAudioDeleted.recordingId)}
+                disabled={restoringRecordingId === sourceAudioDeleted.recordingId}
+                className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:opacity-60"
+              >
+                {restoringRecordingId === sourceAudioDeleted.recordingId
+                  ? "Restoring"
+                  : "Restore audio"}
+              </button>
+            ) : null}
+          </div>
+        ) : audioUrl && recordingId ? (
           <WalkthroughAudioPlayer
             src={audioUrl}
             seedKey={recordingId}
@@ -119,7 +149,7 @@ export function GlobalWorkspaceAudioTab({
           </div>
         )}
         <div className="mt-3 flex items-center justify-between gap-2">
-          {recordingId ? (
+          {recordingId && !sourceAudioDeleted ? (
             <button
               type="button"
               aria-label="Delete recording session"
@@ -182,22 +212,35 @@ export function GlobalWorkspaceAudioTab({
             className="mt-3 flex flex-col gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-3"
           >
             <p className="text-[12px] text-[var(--text-primary)]">
-              Delete this walkthrough recording? Audio, transcripts, and meeting notes for this session will be removed.
+              Delete this recording? You can undo it for 30 days. Notes, photos and videos stay either way.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col gap-1.5">
+              <button
+                type="button"
+                onClick={() => onConfirmDeleteRecording("audio_only")}
+                className="rounded border border-[var(--destructive,#dc2626)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--destructive,#dc2626)] hover:bg-[var(--bg-elev-1)]"
+              >
+                Delete audio only
+                <span className="block text-[11px] font-normal text-[var(--text-muted)]">
+                  Keep the transcript, summary and action items.
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onConfirmDeleteRecording("audio_and_derived")}
+                className="rounded bg-[var(--destructive,#dc2626)] px-3 py-1.5 text-left text-[12px] font-medium text-white hover:brightness-110"
+              >
+                Delete audio and everything made from it
+                <span className="block text-[11px] font-normal text-white/80">
+                  Also removes the transcript, summary and action items.
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={onCancelDeleteRecording}
                 className="rounded px-3 py-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
               >
                 Cancel
-              </button>
-              <button
-                type="button"
-                onClick={onConfirmDeleteRecording}
-                className="rounded bg-[var(--destructive,#dc2626)] px-3 py-1 text-[12px] font-medium text-white hover:brightness-110"
-              >
-                Delete
               </button>
             </div>
           </div>
@@ -319,6 +362,12 @@ export function GlobalWorkspaceAudioTab({
           </button>
         </section>
       ) : null}
+      <GlobalWorkspaceDeletedRecordings
+        deletedRecordings={deletedRecordings}
+        restoringRecordingId={restoringRecordingId}
+        restoreRecordingError={restoreRecordingError}
+        onRestoreRecording={onRestoreRecording}
+      />
     </div>
   );
 }

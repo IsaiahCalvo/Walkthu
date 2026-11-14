@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import {
   computePausedDurationMs,
   computeRecordingDurationMs,
+  isRecordingDeletionMode,
+  type RecordingDeletionMode,
 } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
@@ -600,7 +602,11 @@ export async function attachWalkthroughRecordingStoragePathAction(
   return { ok: true };
 }
 
-export type DeleteWalkthroughRecordingInput = { recordingId: string };
+export type DeleteWalkthroughRecordingInput = {
+  recordingId: string;
+  /** Older callers send no mode; they keep the old audio-and-derived delete. */
+  mode?: RecordingDeletionMode;
+};
 export type DeleteWalkthroughRecordingResult =
   { ok: true } | { ok: false; reason: string };
 
@@ -612,6 +618,10 @@ export async function deleteWalkthroughRecordingAction(
 
   if (!input.recordingId) {
     return { ok: false, reason: "Missing recording reference." };
+  }
+  const mode = input.mode ?? "audio_and_derived";
+  if (!isRecordingDeletionMode(mode)) {
+    return { ok: false, reason: "Choose how to delete the recording." };
   }
 
   const { data: rec, error: lookupErr } = await supabase
@@ -659,12 +669,16 @@ export async function deleteWalkthroughRecordingAction(
     return { ok: false, reason: "Recording deletion is not allowed." };
   }
 
-  // One trusted transaction captures a >=28h cleanup identity, cancels any
-  // reservation/finalization lease, and soft-deletes all dependent rows.
+  // One trusted transaction records a 30-day undo tombstone, cancels any
+  // reservation/finalization lease, and hides the rows the chosen mode
+  // covers. The audio-and-derived delete keeps using the two-argument call so
+  // it works before and after the KAL-387 migration is applied.
   const admin = createSupabaseAdminClient();
   const { data: scheduled, error: scheduleError } = await admin.rpc(
     "schedule_audio_recording_deletion",
-    { p_recording_id: rec.id, p_actor_id: user.id },
+    mode === "audio_and_derived"
+      ? { p_recording_id: rec.id, p_actor_id: user.id }
+      : { p_recording_id: rec.id, p_actor_id: user.id, p_mode: mode },
   );
   if (scheduleError || scheduled !== true) {
     emitObservabilityEvent({
@@ -689,6 +703,7 @@ export async function deleteWalkthroughRecordingAction(
     metadata: {
       hadStoragePath: Boolean(rec.storage_path),
       cleanupDeferred: true,
+      mode,
     },
   });
 

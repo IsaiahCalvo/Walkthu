@@ -1,6 +1,7 @@
 import {
   createOutboxReplayError,
   sanitizeOutboxErrorMessage,
+  type RecordingDeletionMode,
 } from "@walkthrough/shared";
 import { mobileAppUrl } from "@/lib/env";
 
@@ -8,6 +9,8 @@ type MobileAudioDeletionInput = {
   accessToken: string;
   walkthroughId: string;
   recordingId: string;
+  /** Omitted by older queued deletes; the server treats that as audio_and_derived. */
+  mode?: RecordingDeletionMode;
 };
 
 type MobileAudioDeletionResponse = {
@@ -36,7 +39,7 @@ export async function deleteMobileAudioRecording(
   let result: MobileAudioDeletionResponse;
   try {
     response = await (options.fetchImpl ?? fetch)(
-      `${baseUrl}/api/walkthroughs/${encodeURIComponent(input.walkthroughId)}/recordings/${encodeURIComponent(input.recordingId)}`,
+      `${baseUrl}/api/walkthroughs/${encodeURIComponent(input.walkthroughId)}/recordings/${encodeURIComponent(input.recordingId)}${input.mode ? `?mode=${encodeURIComponent(input.mode)}` : ""}`,
       {
         method: "DELETE",
         headers: { authorization: `Bearer ${input.accessToken}` },

@@ -2,6 +2,7 @@ import NetInfo from "@react-native-community/netinfo";
 import {
   createOutboxReplayError,
   decideOutboxMutationReplay,
+  isRecordingDeletionMode,
   planOutboxFailure,
 } from "@walkthrough/shared";
 import {
@@ -480,10 +481,12 @@ async function replayOutboxPlan(
             "Audio recording deletion is missing its walkthrough identity.",
           );
         }
+        const payloadMode = (plan.payload as Record<string, unknown>)["mode"];
         await deleteMobileAudioRecording({
           accessToken,
           walkthroughId,
           recordingId: plan.entityId,
+          mode: isRecordingDeletionMode(payloadMode) ? payloadMode : undefined,
         });
         return { error: null };
       }

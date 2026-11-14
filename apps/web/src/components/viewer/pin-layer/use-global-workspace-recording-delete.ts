@@ -1,22 +1,26 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import type { RecordingDeletionMode } from "@walkthrough/shared";
 import { deleteWalkthroughRecordingAction } from "@/app/actions/audio-actions";
 
 type UseGlobalWorkspaceRecordingDeleteArgs = {
   recordingId: string | null;
   onDeleteRecording?: (recordingId: string) => void;
+  /** Runs once the server has the delete, so the "Recently deleted" list can refresh. */
+  onDeleted?: () => void;
 };
 
 export function useGlobalWorkspaceRecordingDelete({
   recordingId,
   onDeleteRecording,
+  onDeleted,
 }: UseGlobalWorkspaceRecordingDeleteArgs) {
   const [, startDeleteRecording] = useTransition();
   const [confirmDeleteRecordingOpen, setConfirmDeleteRecordingOpen] = useState(false);
   const [deleteRecordingError, setDeleteRecordingError] = useState<string | null>(null);
 
-  function confirmDeleteRecording() {
+  function confirmDeleteRecording(mode: RecordingDeletionMode) {
     if (!recordingId) return;
     setDeleteRecordingError(null);
     const targetId = recordingId;
@@ -25,13 +29,19 @@ export function useGlobalWorkspaceRecordingDelete({
     setConfirmDeleteRecordingOpen(false);
     onDeleteRecording?.(targetId);
     startDeleteRecording(async () => {
-      const result = await deleteWalkthroughRecordingAction({ recordingId: targetId });
+      const result = await deleteWalkthroughRecordingAction({
+        recordingId: targetId,
+        mode,
+      });
       if (!result.ok) {
         console.warn("[global-audio] delete recording failed", {
           id: targetId,
           reason: result.reason,
         });
+        setDeleteRecordingError(result.reason);
+        return;
       }
+      onDeleted?.();
     });
   }
 
