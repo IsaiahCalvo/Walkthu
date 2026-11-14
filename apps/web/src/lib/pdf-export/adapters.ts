@@ -1,7 +1,7 @@
 // Each adapter converts one normalized annotation into exactly one native PDF
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
-import { markupLinePlacement } from "@/lib/text-markup";
+import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { textBoxFrame, textFont, type TextFormat } from "@/lib/text-format";
 import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
 import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
@@ -550,12 +550,29 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
   const commands = line
     ? [
         `${color.map(pdfNumberToken).join(" ")} RG`,
-        ...corners.flatMap(({ tl, tr, bl, br }) => [
-          `${pdfNumberToken(Math.max(0.5, Math.hypot(bl.x - tl.x, bl.y - tl.y) * line.thickness))} w`,
-          `${appearancePoint(mix(tl, bl, line.at), rect)} m`,
-          `${appearancePoint(mix(tr, br, line.at), rect)} l`,
-          "S",
-        ]),
+        ...corners.flatMap(({ tl, tr, bl, br }) => {
+          const lineHeight = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+          const width = `${pdfNumberToken(Math.max(0.5, lineHeight * line.thickness))} w`;
+          const from = mix(tl, bl, line.at);
+          const to = mix(tr, br, line.at);
+          if (annotation.markupKind === "squiggly") {
+            // The same wave the viewer draws, across the line toward its bottom.
+            const down = lineHeight > 0 ? 0.12 : 0;
+            const wave = squigglyPoints(
+              from,
+              to,
+              { x: (bl.x - tl.x) * down, y: (bl.y - tl.y) * down },
+              Math.max(1, lineHeight * 0.18),
+            );
+            return [
+              width,
+              "1 j",
+              ...wave.map((point, index) => `${appearancePoint(point, rect)} ${index === 0 ? "m" : "l"}`),
+              "S",
+            ];
+          }
+          return [width, `${appearancePoint(from, rect)} m`, `${appearancePoint(to, rect)} l`, "S"];
+        }),
       ]
     : [
         `${color.map(pdfNumberToken).join(" ")} rg`,
@@ -582,7 +599,9 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
         ? "Underline"
         : annotation.markupKind === "strikeout"
           ? "StrikeOut"
-          : "Highlight",
+          : annotation.markupKind === "squiggly"
+            ? "Squiggly"
+            : "Highlight",
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     QuadPoints: quadPoints,
     C: color,

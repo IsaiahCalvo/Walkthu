@@ -20,6 +20,7 @@ export const MARKUP_KINDS = [
   ["text-highlight", "Text highlight", "Text highlights"],
   ["text-underline", "Text underline", "Text underlines"],
   ["text-strikeout", "Text strikeout", "Text strikeouts"],
+  ["text-squiggly", "Text squiggly", "Text squigglies"],
   ["rect", "Rectangle", "Rectangles"],
   ["ellipse", "Ellipse", "Ellipses"],
   ["polygon", "Polygon", "Polygons"],
@@ -75,6 +76,7 @@ export function markupKind(annotation: AnnotationRecord): MarkupKind {
   if (stroke.textMarkup) {
     if (stroke.textMarkup.kind === "underline") return "text-underline";
     if (stroke.textMarkup.kind === "strikeout") return "text-strikeout";
+    if (stroke.textMarkup.kind === "squiggly") return "text-squiggly";
     return "text-highlight";
   }
   if (stroke.text) {

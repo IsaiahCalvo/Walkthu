@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TEXT_MARKUP_MAX_QUADS, mergeLineRects, normalizeTextMarkup, quadFromRect } from "./text-markup";
+import { TEXT_MARKUP_MAX_QUADS, mergeLineRects, normalizeTextMarkup, quadFromRect, squigglyPoints } from "./text-markup";
 
 describe("text markup", () => {
   it("accepts a highlight the database accepts and copies it", () => {
@@ -13,11 +13,20 @@ describe("text markup", () => {
     const quad = quadFromRect({ left: 0.1, top: 0.1, right: 0.3, bottom: 0.12 });
     expect(normalizeTextMarkup({ kind: "underline", text: "A", quads: [quad] })?.kind).toBe("underline");
     expect(normalizeTextMarkup({ kind: "strikeout", text: "A", quads: [quad] })?.kind).toBe("strikeout");
+    expect(normalizeTextMarkup({ kind: "squiggly", text: "A", quads: [quad] })?.kind).toBe("squiggly");
+  });
+
+  it("draws a squiggly wave along the line", () => {
+    const points = squigglyPoints({ x: 0, y: 10 }, { x: 10, y: 10 }, { x: 0, y: 2 }, 2.5);
+    expect(points).toHaveLength(5);
+    expect(points[0]).toEqual({ x: 0, y: 9 });
+    expect(points[1]).toEqual({ x: 2.5, y: 11 });
+    expect(points.at(-1)!.x).toBe(10);
   });
 
   it("refuses shapes the database refuses", () => {
     const quad = quadFromRect({ left: 0.1, top: 0.1, right: 0.3, bottom: 0.12 });
-    expect(normalizeTextMarkup({ kind: "squiggly", text: "", quads: [quad] })).toBeNull();
+    expect(normalizeTextMarkup({ kind: "redact", text: "", quads: [quad] })).toBeNull();
     expect(normalizeTextMarkup({ kind: "highlight", text: "", quads: [] })).toBeNull();
     expect(normalizeTextMarkup({ kind: "highlight", text: "", quads: [[quad[1], quad[0], quad[3], quad[2]]] })).toBeNull();
     expect(normalizeTextMarkup({ kind: "highlight", text: "", quads: [quad], extra: 1 })).toBeNull();

@@ -7,7 +7,7 @@
 export type TextMarkupPoint = { xPct: number; yPct: number };
 /** Top-left, top-right, bottom-left, bottom-right, as PDF QuadPoints order them. */
 export type TextMarkupQuad = [TextMarkupPoint, TextMarkupPoint, TextMarkupPoint, TextMarkupPoint];
-export const TEXT_MARKUP_KINDS = ["highlight", "underline", "strikeout"] as const;
+export const TEXT_MARKUP_KINDS = ["highlight", "underline", "strikeout", "squiggly"] as const;
 export type TextMarkupKind = (typeof TEXT_MARKUP_KINDS)[number];
 export type TextMarkup = { kind: TextMarkupKind; text: string; quads: TextMarkupQuad[] };
 
@@ -19,7 +19,31 @@ export type TextMarkup = { kind: TextMarkupKind; text: string; quads: TextMarkup
 export function markupLinePlacement(kind: TextMarkupKind): { at: number; thickness: number } | null {
   if (kind === "underline") return { at: 0.86, thickness: 0.07 };
   if (kind === "strikeout") return { at: 0.55, thickness: 0.07 };
+  if (kind === "squiggly") return { at: 0.86, thickness: 0.06 };
   return null;
+}
+
+type Xy = { x: number; y: number };
+
+/**
+ * A squiggly line's zigzag from a to b. `across` points from the line to one
+ * side (down the words) with the wave's height as its length; the wave
+ * steps about every `step` along the line. Works in any 2-D space, so the
+ * viewer and the PDF export draw the same wave.
+ */
+export function squigglyPoints(a: Xy, b: Xy, across: Xy, step: number): Xy[] {
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  const count = Math.max(2, Math.round(length / Math.max(step, 0.01)));
+  const points: Xy[] = [];
+  for (let index = 0; index <= count; index += 1) {
+    const t = index / count;
+    const side = index % 2 === 0 ? -0.5 : 0.5;
+    points.push({
+      x: a.x + (b.x - a.x) * t + across.x * side,
+      y: a.y + (b.y - a.y) * t + across.y * side,
+    });
+  }
+  return points;
 }
 
 export const TEXT_MARKUP_MAX_QUADS = 32;

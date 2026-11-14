@@ -185,7 +185,7 @@ import type { MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { getStampChoice, stampStroke } from "./stamp-tool";
 import { stampLayout } from "@/lib/stamp-layout";
-import { markupLinePlacement, type PctRect, type TextMarkupKind } from "@/lib/text-markup";
+import { markupLinePlacement, squigglyPoints, type PctRect, type TextMarkupKind } from "@/lib/text-markup";
 import type { PageTextData } from "../floor-rail-pdf";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
 import {
@@ -815,7 +815,7 @@ type PageStrokeOverlayProps = {
     | "fillOpacity"
     | "cloudIntensity"
   >;
-  highlighterStyle: { color: string; widthPx: number; textMarkupKind?: "underline" | "strikeout" };
+  highlighterStyle: { color: string; widthPx: number; textMarkupKind?: "underline" | "strikeout" | "squiggly" };
   textStyle: { color: string; widthPx: number; opacity: number; textFormat?: TextFormat };
   annotations: AnnotationRecord[];
   selectedAnnotationIds: ReadonlySet<string>;
@@ -3502,6 +3502,26 @@ function TextMarkupBand({
     );
   }
   const thickness = Math.max(1, height * line.thickness);
+  if (kind === "squiggly") {
+    const y = top + height * line.at;
+    const points = squigglyPoints(
+      { x: left, y },
+      { x: left + Math.max(1, width), y },
+      { x: 0, y: Math.max(2, height * 0.12) },
+      Math.max(2, height * 0.18),
+    );
+    return (
+      <polyline
+        data-text-markup-line={kind}
+        points={points.map((point) => `${point.x},${point.y}`).join(" ")}
+        fill="none"
+        stroke={color}
+        strokeOpacity={opacity}
+        strokeWidth={thickness}
+        strokeLinejoin="round"
+      />
+    );
+  }
   return (
     <rect
       data-text-markup-line={kind}
