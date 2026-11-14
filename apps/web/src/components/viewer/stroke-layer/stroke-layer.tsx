@@ -25,6 +25,7 @@ import {
 import { usePageOrderDisplay } from "../page-order-display";
 import { useCanvasPageActions } from "../canvas-page-actions";
 import { CanvasContextMenu, type CanvasMenuItem } from "../canvas-context-menu";
+import { BlankPageDialog } from "../blank-page-dialog";
 import type { SheetPageActions } from "../floor-rail-sheets-panel";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import {
@@ -907,6 +908,8 @@ function PageStrokeOverlay({
     at: StrokePoint | null;
   } | null>(null);
   const closeCanvasMenu = useCallback(() => setCanvasMenu(null), []);
+  const [blankPicker, setBlankPicker] = useState(false);
+  const closeBlankPicker = useCallback(() => setBlankPicker(false), []);
 
   const [pathDraft, setPathDraftState] = useState<PathDraft | null>(null);
   // Mirrors pathDraft for the tool-switch cleanup, which runs after the
@@ -2281,6 +2284,7 @@ function PageStrokeOverlay({
       items.push(
         { label: "Blank page above", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "before") },
         { label: "Blank page below", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "after") },
+        { label: "Blank page, pick size…", icon: "plus", disabled: busy, onSelect: () => setBlankPicker(true) },
       );
     }
     items.push("separator", {
@@ -3254,6 +3258,13 @@ function PageStrokeOverlay({
           />
           )}
         </>
+      ) : null}
+      {blankPicker && pageActions?.onInsertBlankPage ? (
+        <BlankPageDialog
+          pageLabel="this page"
+          onClose={closeBlankPicker}
+          onAdd={(position, size) => pageActions.onInsertBlankPage?.(pageKey, position, size)}
+        />
       ) : null}
       {canvasMenu && canvasMenuEnabled && canvasMenuItems.length > 0 ? (
         <CanvasContextMenu

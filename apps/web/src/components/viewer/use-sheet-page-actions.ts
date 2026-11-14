@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import {
+  blankPageSizePt,
   buildPageOrder,
   hiddenPageKeys,
   isAddedPageIndex,
@@ -52,6 +53,7 @@ export function usePageOrderLayout(
               pageIndex: page.pageIndex,
               sourcePageIndex: page.sourcePageIndex,
               blank: Boolean(page.blank),
+              ...(blankPageSizePt(page) ?? {}),
             },
           ]
         : [],
@@ -112,16 +114,18 @@ export function useSheetPageActions({
         const order = buildPageOrder(pages, next, hidden, turned);
         if (order) void save(order);
       },
-      onInsertBlankPage: (key, position) => {
+      onInsertBlankPage: (key, position, size) => {
         const at = pages.find((page) => pageOrderKey(page) === key);
         if (!at) return;
         const blank = {
           floorId: at.floorId,
           assetId: at.assetId,
           pageIndex: nextAddedPageIndex(pages, at.floorId),
-          // A blank page takes the size of the page it was added next to.
+          // A blank page takes the size of the page it was added next to,
+          // unless the size picker gave one.
           sourcePageIndex: at.sourcePageIndex ?? at.pageIndex,
           blank: true as const,
+          ...(size ? blankPageSizePt({ blank: true, ...size }) ?? {} : {}),
         };
         const blankKey = pageOrderKey(blank);
         const index = layout.visibleKeys.indexOf(key) + (position === "after" ? 1 : 0);
@@ -147,6 +151,7 @@ export function useSheetPageActions({
           pageIndex: nextAddedPageIndex(pages, at.floorId),
           sourcePageIndex: at.sourcePageIndex ?? at.pageIndex,
           ...(at.blank ? { blank: true as const } : {}),
+          ...(blankPageSizePt(at) ?? {}),
         };
         const next = [
           ...layout.visibleKeys.slice(0, index + 1),

@@ -113,6 +113,29 @@ describe("copyPageAction", () => {
     expect(remove).toHaveBeenCalledWith([copy.mock.calls[0]![1]]);
   });
 
+  it("copies a blank page of a picked size, nodes and size included", async () => {
+    tables.nodes = [{ id: nodeId, page_index: 1000001 }];
+    tables.media_assets = [];
+    const sized = { blank: true as const, widthPt: 1728, heightPt: 2592 };
+    const blankOrder = [
+      { floorId, assetId, pageIndex: 0 },
+      { floorId, assetId, pageIndex: 1000001, sourcePageIndex: 0, ...sized },
+      { floorId, assetId, pageIndex: 1000002, sourcePageIndex: 0, ...sized },
+    ];
+    rpc.mockImplementation(async (_name, args) => ({
+      data: { status: "saved", revision: 4, order: args.p_order },
+      error: null,
+    }));
+    const result = await copyPageAction({
+      walkthroughId,
+      expectedRevision: 3,
+      order: blankOrder,
+      copy: { floorId, contentPageIndex: 1000001, pageIndex: 1000002 },
+    });
+    expect(result.ok && result.order[2]).toMatchObject({ blank: true, widthPt: 1728, heightPt: 2592 });
+    expect(rpc.mock.calls[0]![1].p_copies[0]).toMatchObject({ sourcePageIndex: 1000001 });
+  });
+
   it("refuses a copy the order does not show", async () => {
     const result = await copyPageAction({
       walkthroughId,

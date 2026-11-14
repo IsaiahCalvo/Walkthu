@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { BlankPageDialog } from "./blank-page-dialog";
 import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
 import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-long-press";
@@ -52,10 +53,16 @@ function SheetThumbnail({
   // A turned page shows its thumbnail turned the same way.
   const rotation = entry.rotation ?? 0;
   const quarterTurn = rotation === 90 || rotation === 270;
+  // A blank page of a picked size has its own shape.
+  const picked =
+    entry.blank && entry.widthPt && entry.heightPt
+      ? { width: entry.widthPt, height: entry.heightPt }
+      : null;
+  const shape = picked ?? thumbnail;
   const ratio =
-    thumbnail?.width && thumbnail.height
-      ? ((quarterTurn ? thumbnail.width : thumbnail.height) /
-          (quarterTurn ? thumbnail.height : thumbnail.width)) *
+    shape?.width && shape.height
+      ? ((quarterTurn ? shape.width : shape.height) /
+          (quarterTurn ? shape.height : shape.width)) *
         100
       : quarterTurn
         ? 10000 / 129
@@ -111,8 +118,15 @@ export type SheetPageActions = {
   onMovePage: (key: string, targetKey: string, position: "before" | "after") => void;
   /** Deletes pages from view (Undo brings them back). */
   onDeletePages: (keys: string[]) => void;
-  /** Adds an empty page, the size of this one, before or after it. */
-  onInsertBlankPage?: (key: string, position: "before" | "after") => void;
+  /**
+   * Adds an empty page before or after this one: this page's size, or the
+   * size picked in points.
+   */
+  onInsertBlankPage?: (
+    key: string,
+    position: "before" | "after",
+    size?: { widthPt: number; heightPt: number },
+  ) => void;
   /** Turns a page a quarter clockwise (1) or anticlockwise (-1). */
   onRotatePage?: (key: string, direction: 1 | -1) => void;
   /** Adds a copy of a page, with its nodes and marks, right after it. */
@@ -151,8 +165,8 @@ function SheetPageMenu({
   onMoveDown: () => void;
   /** Absent when the page cannot turn. */
   onRotate?: (direction: 1 | -1) => void;
-  /** Absent when blank pages cannot be added here. */
-  onInsertBlank?: (position: "before" | "after") => void;
+  /** Absent when blank pages cannot be added here. "pick" opens the size picker. */
+  onInsertBlank?: (position: "before" | "after" | "pick") => void;
   /** Absent when the page cannot be copied. */
   onCopy?: () => void;
   onDelete: () => void;
@@ -176,7 +190,7 @@ function SheetPageMenu({
   }, [onClose]);
 
   const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
-  const rows = 3 + (onRotate ? 2 : 0) + (onInsertBlank ? 2 : 0) + (onCopy ? 1 : 0);
+  const rows = 3 + (onRotate ? 2 : 0) + (onInsertBlank ? 3 : 0) + (onCopy ? 1 : 0);
   const rowHeight = menu.touch ? TOUCH_MENU_ROW_PX : 30;
   const top = Math.max(8, Math.min(menu.y, window.innerHeight - 40 - rows * rowHeight));
   // The estimate above places the first paint; the real height keeps the
@@ -283,6 +297,16 @@ function SheetPageMenu({
             <RailIcon name="plus" size={14} color="currentColor" />
             Blank page below
           </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[var(--text-primary)]`}
+            disabled={disabled}
+            onClick={() => onInsertBlank("pick")}
+          >
+            <RailIcon name="plus" size={14} color="currentColor" />
+            Blank page, pick size…
+          </button>
         </>
       ) : null}
       <div className="my-1 h-px bg-[var(--border-1)]" />
@@ -321,6 +345,8 @@ export function SheetsPanel({
   const [dropMark, setDropMark] = useState<DropMark | null>(null);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
+  const [blankPicker, setBlankPicker] = useState<{ key: string; index: number } | null>(null);
+  const closeBlankPicker = useCallback(() => setBlankPicker(null), []);
   // iPad Safari sends no contextmenu for a held finger: a still hold on a
   // card opens its page menu, like Survey.
   const pressedKeyRef = useRef<string | null>(null);
@@ -539,7 +565,8 @@ export function SheetsPanel({
             pageActions.onInsertBlankPage && entries[menuIndex]?.assetFormat === "pdf"
               ? (position) => {
                   closeMenu();
-                  pageActions.onInsertBlankPage?.(menu.key, position);
+                  if (position === "pick") setBlankPicker({ key: menu.key, index: menuIndex });
+                  else pageActions.onInsertBlankPage?.(menu.key, position);
                 }
               : undefined
           }
@@ -555,6 +582,15 @@ export function SheetsPanel({
             closeMenu();
             pageActions.onDeletePages([menu.key]);
           }}
+        />
+      ) : null}
+      {blankPicker && pageActions?.onInsertBlankPage ? (
+        <BlankPageDialog
+          pageLabel={`Page ${blankPicker.index + 1}`}
+          onClose={closeBlankPicker}
+          onAdd={(position, size) =>
+            pageActions.onInsertBlankPage?.(blankPicker.key, position, size)
+          }
         />
       ) : null}
     </div>

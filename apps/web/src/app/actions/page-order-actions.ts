@@ -132,7 +132,8 @@ export async function copyPageAction(input: {
     (page) => pageOrderKey(page) === pageOrderKey({ floorId, pageIndex: copy.pageIndex }),
   );
   const entry = order[entryAt];
-  if (!entry || entry.hidden || entry.blank || entry.sourcePageIndex === undefined) {
+  // A copy of a blank page is blank too; its nodes and marks still copy.
+  if (!entry || entry.hidden || entry.sourcePageIndex === undefined) {
     return { ok: false, reason: "Invalid page copy." };
   }
   const user = await requireUser();
