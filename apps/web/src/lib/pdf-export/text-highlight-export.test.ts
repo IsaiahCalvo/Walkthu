@@ -81,7 +81,7 @@ describe("text highlights in exported PDFs", () => {
       { xPct: 0.1, yPct: 0.2 },
       { xPct: 0.1, yPct: 0.1 },
     ];
-    const record = (identity: number, kind: "underline" | "strikeout"): FloorExportAnnotationRecord => ({
+    const record = (identity: number, kind: "underline" | "strikeout" | "squiggly"): FloorExportAnnotationRecord => ({
       id: `00000000-0000-4000-8000-${String(identity).padStart(12, "0")}`,
       walkthroughId,
       floorId,
@@ -99,16 +99,16 @@ describe("text highlights in exported PDFs", () => {
     });
     const result = (await bakeAnnotationsIntoPdf(
       await doc.save(),
-      assembleFloorExportAnnotations([record(1, "underline"), record(2, "strikeout")], floorId),
+      assembleFloorExportAnnotations([record(1, "underline"), record(2, "strikeout"), record(3, "squiggly")], floorId),
       { returnAudit: true },
     )) as BakeResult;
-    expect(result.audit.written).toBe(2);
+    expect(result.audit.written).toBe(3);
     const out = await PDFDocument.load(result.bytes);
     const annots = (out.getPage(0).node.lookup(PDFName.of("Annots")) as PDFArray)
       .asArray()
       .map((ref) => out.context.lookup(ref) as PDFDict);
     const subtypes = annots.map((dict) => dict.lookup(PDFName.of("Subtype"))?.toString());
-    expect(subtypes).toEqual(["/Underline", "/StrikeOut"]);
+    expect(subtypes).toEqual(["/Underline", "/StrikeOut", "/Squiggly"]);
     const content = (dict: PDFDict) => {
       const ap = dict.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N")) as PDFRawStream;
       return new TextDecoder().decode(decodePDFRawStream(ap).decode());
@@ -118,5 +118,11 @@ describe("text highlights in exported PDFs", () => {
     expect(content(annots[0]!)).toContain("5.04 w\n0 10.08 m\n288 10.08 l\nS");
     expect(content(annots[1]!)).toContain("0 32.4 m\n288 32.4 l\nS");
     expect(content(annots[0]!)).not.toContain(" f");
+    // The squiggly is a wave about the underline's spot: 22 steps of about
+    // 13 pt, alternating 4.32 pt above and below it.
+    const wave = content(annots[2]!);
+    expect(wave).toContain("0 14.4 m");
+    expect(wave.match(/ l\n/g)).toHaveLength(22);
+    expect(wave).toMatch(/13\.09\d* 5\.76 l/);
   });
 });

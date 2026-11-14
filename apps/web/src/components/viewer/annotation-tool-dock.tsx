@@ -1099,6 +1099,7 @@ export function AnnotationToolDock({
               ["highlight", "Highlight"],
               ["underline", "Underline"],
               ["strikeout", "Strikeout"],
+              ["squiggly", "Squiggly"],
             ] as const
           ).map(([value, label]) => {
             const current = styles.highlighter.textMarkupKind ?? "highlight";
@@ -1117,7 +1118,14 @@ export function AnnotationToolDock({
                   style={
                     value === "highlight"
                       ? { background: "rgba(253,224,71,.45)", padding: "0 2px" }
-                      : { textDecoration: value === "underline" ? "underline" : "line-through" }
+                      : {
+                          textDecoration:
+                            value === "underline"
+                              ? "underline"
+                              : value === "squiggly"
+                                ? "underline wavy"
+                                : "line-through",
+                        }
                   }
                 >
                   {label}
