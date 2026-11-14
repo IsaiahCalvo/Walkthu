@@ -3,6 +3,7 @@ import {
   mergeLineRects,
   quadFromRect,
   type PctRect,
+  type TextMarkupKind,
 } from "@/lib/text-markup";
 import {
   buildRectanglesForMatch,
@@ -89,7 +90,11 @@ function textBetween(pageData: PageTextData, lo: number, hi: number): string {
 }
 
 /** The saved mark: its quads, plus their outer box as the stroke's outline. */
-export function textHighlightStroke(pick: TextHighlightPick, color: string): AnnotationStrokeShape {
+export function textHighlightStroke(
+  pick: TextHighlightPick,
+  color: string,
+  kind: TextMarkupKind = "highlight",
+): AnnotationStrokeShape {
   const left = Math.min(...pick.rects.map((rect) => rect.left));
   const top = Math.min(...pick.rects.map((rect) => rect.top));
   const right = Math.max(...pick.rects.map((rect) => rect.right));
@@ -105,10 +110,11 @@ export function textHighlightStroke(pick: TextHighlightPick, color: string): Ann
     points,
     geometry: { type: "centerline", segments: [points] },
     color,
-    opacity: TEXT_HIGHLIGHT_OPACITY,
+    // Lines are drawn solid; only the highlight band is see-through.
+    opacity: kind === "highlight" ? TEXT_HIGHLIGHT_OPACITY : 1,
     widthPx: 1,
     textMarkup: {
-      kind: "highlight",
+      kind,
       text: pick.text.slice(0, 16_000),
       quads: pick.rects.map(quadFromRect),
     },

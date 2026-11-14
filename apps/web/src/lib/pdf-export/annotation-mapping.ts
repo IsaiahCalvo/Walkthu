@@ -171,6 +171,7 @@ export function mapSourceAnnotation(
       color: stroke.color,
       opacity: stroke.opacity,
       bands,
+      ...(stroke.textMarkup.kind === "highlight" ? {} : { markupKind: stroke.textMarkup.kind }),
       contents: stroke.textMarkup.text,
     }];
   }

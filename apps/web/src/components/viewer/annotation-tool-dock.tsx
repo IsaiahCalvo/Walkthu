@@ -813,6 +813,39 @@ export function AnnotationToolDock({
           }}
           placement={placement}
         />
+        <div className="flex items-center gap-0.5" role="group" aria-label="Text mark">
+          {(
+            [
+              ["highlight", "Highlight"],
+              ["underline", "Underline"],
+              ["strikeout", "Strikeout"],
+            ] as const
+          ).map(([value, label]) => {
+            const current = styles.highlighter.textMarkupKind ?? "highlight";
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-label={`Mark: ${label}`}
+                aria-pressed={current === value}
+                onClick={() =>
+                  store.setHighlighterStyle({ textMarkupKind: value === "highlight" ? undefined : value })
+                }
+                className="flex h-8 items-center rounded-sm px-2 text-[12px] text-[#d6dbe3] hover:bg-[#2a3140] aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+              >
+                <span
+                  style={
+                    value === "highlight"
+                      ? { background: "rgba(253,224,71,.45)", padding: "0 2px" }
+                      : { textDecoration: value === "underline" ? "underline" : "line-through" }
+                  }
+                >
+                  {label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
         <span className="text-[11px] text-[var(--text-muted)]">Drag across the sheet&rsquo;s words</span>
       </div>
     );

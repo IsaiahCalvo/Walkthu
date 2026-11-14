@@ -38,4 +38,14 @@ describe("pickTextBetween", () => {
     expect(stroke.textMarkup?.text).toBe("Room 201");
     expect(normalizeAnnotationStroke(stroke).ok).toBe(true);
   });
+
+  it("makes solid underline and strikeout marks", () => {
+    const pick = pickTextBetween(fakePageText(), px(101, 96), px(147, 96), measure)!;
+    for (const kind of ["underline", "strikeout"] as const) {
+      const stroke = textHighlightStroke(pick, "#ff0000", kind);
+      expect(stroke.textMarkup?.kind).toBe(kind);
+      expect(stroke.opacity).toBe(1);
+      expect(normalizeAnnotationStroke(stroke).ok).toBe(true);
+    }
+  });
 });

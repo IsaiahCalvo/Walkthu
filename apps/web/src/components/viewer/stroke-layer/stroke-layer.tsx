@@ -151,7 +151,7 @@ import type { MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { getStampChoice, stampStroke } from "./stamp-tool";
 import { stampLayout } from "@/lib/stamp-layout";
-import type { PctRect } from "@/lib/text-markup";
+import { markupLinePlacement, type PctRect, type TextMarkupKind } from "@/lib/text-markup";
 import type { PageTextData } from "../floor-rail-pdf";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
 import {
@@ -646,7 +646,7 @@ type PageStrokeOverlayProps = {
     | "fillOpacity"
     | "cloudIntensity"
   >;
-  highlighterStyle: { color: string; widthPx: number };
+  highlighterStyle: { color: string; widthPx: number; textMarkupKind?: "underline" | "strikeout" };
   textStyle: { color: string; widthPx: number; opacity: number; textFormat?: TextFormat };
   annotations: AnnotationRecord[];
   selectedAnnotationIds: ReadonlySet<string>;
@@ -1571,7 +1571,11 @@ function PageStrokeOverlay({
           pageTextRef.current = data;
           const pick = pickTextBetween(data, highlightDrag.start, end);
           if (!pick) return;
-          const stroke = textHighlightStroke(pick, highlighterStyle.color);
+          const stroke = textHighlightStroke(
+            pick,
+            highlighterStyle.color,
+            highlighterStyle.textMarkupKind ?? "highlight",
+          );
           onTextCreate({
             pageKey,
             floorId,
@@ -1671,6 +1675,7 @@ function PageStrokeOverlay({
     [
       floorId,
       highlighterStyle.color,
+      highlighterStyle.textMarkupKind,
       textStyle.widthPx,
       onTextCreate,
       pageIndex,
@@ -2019,16 +2024,17 @@ function PageStrokeOverlay({
         // assignment below to avoid TS typing on the React style object.)
       >
         {highlightPreview ? (
-          <g data-text-highlight-preview="" pointerEvents="none" style={{ mixBlendMode: "multiply" }}>
+          <g data-text-highlight-preview="" pointerEvents="none" style={highlighterStyle.textMarkupKind ? undefined : { mixBlendMode: "multiply" }}>
             {highlightPreview.map((rect, index) => (
-              <rect
+              <TextMarkupBand
                 key={index}
-                x={rect.left * pageRect.w}
-                y={rect.top * pageRect.h}
-                width={Math.max(1, (rect.right - rect.left) * pageRect.w)}
-                height={Math.max(1, (rect.bottom - rect.top) * pageRect.h)}
-                fill={highlighterStyle.color}
-                fillOpacity={TEXT_HIGHLIGHT_OPACITY}
+                kind={highlighterStyle.textMarkupKind ?? "highlight"}
+                left={rect.left * pageRect.w}
+                top={rect.top * pageRect.h}
+                width={(rect.right - rect.left) * pageRect.w}
+                height={(rect.bottom - rect.top) * pageRect.h}
+                color={highlighterStyle.color}
+                opacity={highlighterStyle.textMarkupKind ? 1 : TEXT_HIGHLIGHT_OPACITY}
               />
             ))}
           </g>
@@ -2049,19 +2055,21 @@ function PageStrokeOverlay({
                     key={a.id}
                     data-annotation-id={a.id}
                     data-text-highlight={a.id}
+                    data-text-markup-kind={stroke.textMarkup.kind}
                     data-annotation-points={strokePointsDataAttribute(stroke.points)}
                     pointerEvents="none"
-                    style={{ mixBlendMode: "multiply" }}
+                    style={stroke.textMarkup.kind === "highlight" ? { mixBlendMode: "multiply" } : undefined}
                   >
                     {stroke.textMarkup.quads.map((quad, index) => (
-                      <rect
+                      <TextMarkupBand
                         key={index}
-                        x={quad[0].xPct * pageRect.w}
-                        y={quad[0].yPct * pageRect.h}
-                        width={Math.max(1, (quad[1].xPct - quad[0].xPct) * pageRect.w)}
-                        height={Math.max(1, (quad[2].yPct - quad[0].yPct) * pageRect.h)}
-                        fill={stroke.color}
-                        fillOpacity={stroke.opacity}
+                        kind={stroke.textMarkup!.kind}
+                        left={quad[0].xPct * pageRect.w}
+                        top={quad[0].yPct * pageRect.h}
+                        width={(quad[1].xPct - quad[0].xPct) * pageRect.w}
+                        height={(quad[2].yPct - quad[0].yPct) * pageRect.h}
+                        color={stroke.color}
+                        opacity={stroke.opacity}
                       />
                     ))}
                   </g>
@@ -2938,6 +2946,51 @@ function PortalToPageWrapper({
 }
 
 /** A measurement's text with a white halo, sized like 12 px at 100% zoom. */
+/** One line of a text markup: a colour band, or a line under or through it. */
+function TextMarkupBand({
+  kind,
+  left,
+  top,
+  width,
+  height,
+  color,
+  opacity,
+}: {
+  kind: TextMarkupKind;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  color: string;
+  opacity: number;
+}) {
+  const line = markupLinePlacement(kind);
+  if (!line) {
+    return (
+      <rect
+        x={left}
+        y={top}
+        width={Math.max(1, width)}
+        height={Math.max(1, height)}
+        fill={color}
+        fillOpacity={opacity}
+      />
+    );
+  }
+  const thickness = Math.max(1, height * line.thickness);
+  return (
+    <rect
+      data-text-markup-line={kind}
+      x={left}
+      y={top + height * line.at - thickness / 2}
+      width={Math.max(1, width)}
+      height={thickness}
+      fill={color}
+      fillOpacity={opacity}
+    />
+  );
+}
+
 function MeasureLabelText({
   label,
   color,

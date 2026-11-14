@@ -1,6 +1,7 @@
 // Each adapter converts one normalized annotation into exactly one native PDF
 // annotation object. Returning null rejects unsupported or degenerate geometry.
 
+import { markupLinePlacement } from "@/lib/text-markup";
 import type { TextFormat } from "@/lib/text-format";
 import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
 import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
@@ -539,28 +540,49 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
     corners.flatMap(({ tl, tr, bl, br }) => [tl, tr, bl, br]),
   );
   const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
-  const color = cssColorToRgbTriplet(annotation.color, "#FFFF00");
+  const line = annotation.markupKind ? markupLinePlacement(annotation.markupKind) : null;
+  const color = cssColorToRgbTriplet(annotation.color, line ? "#FF0000" : "#FFFF00");
   const opacity = clampOpacity(annotation.opacity);
+  const mix = (a: { x: number; y: number }, b: { x: number; y: number }, t: number) => ({
+    x: a.x + (b.x - a.x) * t,
+    y: a.y + (b.y - a.y) * t,
+  });
+  const commands = line
+    ? [
+        `${color.map(pdfNumberToken).join(" ")} RG`,
+        ...corners.flatMap(({ tl, tr, bl, br }) => [
+          `${pdfNumberToken(Math.max(0.5, Math.hypot(bl.x - tl.x, bl.y - tl.y) * line.thickness))} w`,
+          `${appearancePoint(mix(tl, bl, line.at), rect)} m`,
+          `${appearancePoint(mix(tr, br, line.at), rect)} l`,
+          "S",
+        ]),
+      ]
+    : [
+        `${color.map(pdfNumberToken).join(" ")} rg`,
+        ...corners.flatMap(({ tl, tr, bl, br }) => [
+          `${appearancePoint(tl, rect)} m`,
+          `${appearancePoint(tr, rect)} l`,
+          `${appearancePoint(br, rect)} l`,
+          `${appearancePoint(bl, rect)} l`,
+          "h",
+        ]),
+        "f",
+      ];
   const appearance = registerNormalAppearance({
     pdfDoc,
     rect,
     opacity,
-    commands: [
-      `${color.map(pdfNumberToken).join(" ")} rg`,
-      ...corners.flatMap(({ tl, tr, bl, br }) => [
-        `${appearancePoint(tl, rect)} m`,
-        `${appearancePoint(tr, rect)} l`,
-        `${appearancePoint(br, rect)} l`,
-        `${appearancePoint(bl, rect)} l`,
-        "h",
-      ]),
-      "f",
-    ].join("\n"),
+    commands: commands.join("\n"),
   });
 
   const dict = {
     Type: "Annot",
-    Subtype: "Highlight",
+    Subtype:
+      annotation.markupKind === "underline"
+        ? "Underline"
+        : annotation.markupKind === "strikeout"
+          ? "StrikeOut"
+          : "Highlight",
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     QuadPoints: quadPoints,
     C: color,

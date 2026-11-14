@@ -18,6 +18,8 @@ export const MARKUP_KINDS = [
   ["text", "Text box", "Text boxes"],
   ["stamp", "Stamp", "Stamps"],
   ["text-highlight", "Text highlight", "Text highlights"],
+  ["text-underline", "Text underline", "Text underlines"],
+  ["text-strikeout", "Text strikeout", "Text strikeouts"],
   ["rect", "Rectangle", "Rectangles"],
   ["ellipse", "Ellipse", "Ellipses"],
   ["polygon", "Polygon", "Polygons"],
@@ -70,7 +72,11 @@ export type MarkupRow = {
 export function markupKind(annotation: AnnotationRecord): MarkupKind {
   const stroke = annotation.stroke;
   if (stroke.measure) return "measure";
-  if (stroke.textMarkup) return "text-highlight";
+  if (stroke.textMarkup) {
+    if (stroke.textMarkup.kind === "underline") return "text-underline";
+    if (stroke.textMarkup.kind === "strikeout") return "text-strikeout";
+    return "text-highlight";
+  }
   if (stroke.text) {
     if (stroke.text.kind === "callout" || stroke.text.kind === "stamp") return stroke.text.kind;
     return "text";
