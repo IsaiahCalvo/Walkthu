@@ -14,7 +14,7 @@ Therefore the server cannot prove that an otherwise valid JPEG contains pixels
 from the linked PDF. A hostile authenticated writer could substitute an
 unrelated bounded JPEG. This is an integrity limitation, not an authorization
 bypass: RLS and server actions still scope both objects to the writer's
-walkthrough, and previews are private no-store responses.
+walkthrough, and previews are private responses (never stored by shared caches).
 
 Trusted backfill runs outside Vercel with `pdftoppm` and derives the preview
 from the stored source. Closing the residual client-integrity gap would require

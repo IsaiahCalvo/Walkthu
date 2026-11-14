@@ -37,7 +37,7 @@ describe("floor asset first-page preview route", () => {
     expect(download).toHaveBeenCalledWith("floors/first-page.jpg");
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/jpeg");
-    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("cache-control")).toBe("private, max-age=604800, immutable");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(
       new Uint8Array([0xff, 0xd8, 0xff, 0xd9]),

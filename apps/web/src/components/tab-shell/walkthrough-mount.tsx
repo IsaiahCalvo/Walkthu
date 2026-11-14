@@ -218,7 +218,7 @@ function fetchPreviewBlob({
     controller.abort();
     setPreviewState({ status: "missing", walkthroughId });
   }, PREVIEW_FETCH_TIMEOUT_MS);
-  void fetch(url, { cache: "no-store", signal: controller.signal })
+  void fetch(url, { signal: controller.signal })
     .then(async (response) => {
       if (finished) return;
       if (!response.ok) {
