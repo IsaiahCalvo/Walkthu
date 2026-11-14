@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { isPhoneWidth } from "./use-phone-width";
 import type { ToolId } from "./viewer-toolbar";
 import {
   DEFAULT_STROKE_STYLE_STATE,
@@ -516,13 +517,24 @@ function createToolSetId(): string {
   return `tool-set-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+/**
+ * The dock's first placement on this device. On a phone the drawing is
+ * under 300 px wide between the rails, so a side dock covers a sixth of it;
+ * a bottom bar costs 49 px of height instead.
+ */
+export function defaultFavoriteToolsState(phone: boolean): FavoriteToolsState {
+  return phone
+    ? { ...DEFAULT_FAVORITE_TOOLS_STATE, placement: "bottom" }
+    : DEFAULT_FAVORITE_TOOLS_STATE;
+}
+
 function loadState(): FavoriteToolsState {
   if (typeof window === "undefined") return DEFAULT_FAVORITE_TOOLS_STATE;
   try {
     const value = window.localStorage.getItem(STORAGE_KEY);
     return value
       ? sanitizeFavoriteToolsState(JSON.parse(value))
-      : DEFAULT_FAVORITE_TOOLS_STATE;
+      : defaultFavoriteToolsState(isPhoneWidth());
   } catch {
     return DEFAULT_FAVORITE_TOOLS_STATE;
   }

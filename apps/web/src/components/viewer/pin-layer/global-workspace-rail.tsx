@@ -122,7 +122,7 @@ export function GlobalWorkspaceRail({
           aria-label={open ? "Collapse workspace" : "Expand workspace"}
           title={open ? "Collapse workspace" : "Expand workspace"}
           onClick={() => onOpenChange(!open)}
-          className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
+          className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] pointer-coarse:p-2"
         >
           <WorkspaceIcon
             name={open ? "chevronRight" : "chevronLeft"}
@@ -168,7 +168,7 @@ export function GlobalWorkspaceRail({
           </div>
         </>
       ) : (
-        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2">
+        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2 pointer-coarse:px-1">
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (

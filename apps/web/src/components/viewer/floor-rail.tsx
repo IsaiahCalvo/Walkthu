@@ -126,7 +126,7 @@ export function FloorRail({
             setHoveredTabId(null);
             setIsCollapsed((current) => !current);
           }}
-          className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
+          className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] pointer-coarse:p-2"
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
@@ -216,7 +216,7 @@ export function FloorRail({
           </div>
         </>
       ) : (
-        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2">
+        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2 pointer-coarse:px-1">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (

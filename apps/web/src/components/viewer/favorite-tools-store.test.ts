@@ -4,6 +4,7 @@ import {
   chooseFavoriteDockPlacement,
   chooseFavoriteDockPlacementForBounds,
   createFavoriteToolsStore,
+  defaultFavoriteToolsState,
   favoriteToolPresetMatches,
   sanitizeFavoriteToolsState,
 } from "./favorite-tools-store";
@@ -309,5 +310,15 @@ describe("favorite tools store", () => {
         favorites: [],
       }).placement,
     ).toBe("right");
+  });
+});
+
+describe("defaultFavoriteToolsState", () => {
+  it("starts the dock as a bottom bar on a phone and on the right elsewhere", () => {
+    expect(defaultFavoriteToolsState(true).placement).toBe("bottom");
+    expect(defaultFavoriteToolsState(false).placement).toBe("right");
+    expect(defaultFavoriteToolsState(true).favorites).toEqual(
+      defaultFavoriteToolsState(false).favorites,
+    );
   });
 });
