@@ -17,6 +17,63 @@ export const MAX_FULL_PAGE_SHARP_BITMAP_PIXELS = 24_000_000;
 // bounded full-page raster remains a cheap backdrop.
 export const MAX_FULL_PAGE_SHARP_RASTER_SCALE = 2.5;
 
+// The retained page canvas used to be a fixed 2x the page's CSS size. For a
+// 36 x 24 in drawing sheet that is a 32 MP canvas (127 MP at DPR 2): every
+// scroll frame spent seconds handing those textures to the compositor, and
+// iOS Safari leaves any canvas over about 16.7 MP blank. Hold it to an area
+// budget instead; the sharp bitmap and detail tiles add sharpness when the
+// view is zoomed in. Touch devices get a smaller budget (Survey uses 3 MP).
+export const MAX_BASE_PAGE_BITMAP_PIXELS = 8_000_000;
+export const MAX_BASE_PAGE_BITMAP_PIXELS_TOUCH = 4_000_000;
+export const MAX_FULL_PAGE_SHARP_BITMAP_PIXELS_TOUCH = 8_000_000;
+// Desktop sharp-bitmap budget for the page canvas budget above (the 24 MP
+// ceiling stays the hard limit for any one full-page render).
+export const MAX_FULL_PAGE_SHARP_BITMAP_PIXELS_DESKTOP = 16_000_000;
+export const MIN_BASE_PAGE_RASTER_SCALE = 0.25;
+
+export type PdfRasterPixelBudget = {
+  basePixels: number;
+  sharpPixels: number;
+};
+
+export function isTouchPrimaryDevice(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
+export function pdfRasterPixelBudget(
+  touch: boolean = isTouchPrimaryDevice(),
+): PdfRasterPixelBudget {
+  return touch
+    ? {
+        basePixels: MAX_BASE_PAGE_BITMAP_PIXELS_TOUCH,
+        sharpPixels: MAX_FULL_PAGE_SHARP_BITMAP_PIXELS_TOUCH,
+      }
+    : {
+        basePixels: MAX_BASE_PAGE_BITMAP_PIXELS,
+        sharpPixels: MAX_FULL_PAGE_SHARP_BITMAP_PIXELS_DESKTOP,
+      };
+}
+
+/** Raster scale for the retained page canvas: the preferred scale, unless
+ * that would put the canvas over `maxPixels`. */
+export function basePageRasterScale(
+  naturalW: number,
+  naturalH: number,
+  dpr: number,
+  preferredScale: number,
+  maxPixels: number,
+): number {
+  const pagePixels = naturalW * naturalH * dpr * dpr;
+  if (!(pagePixels > 0)) return preferredScale;
+  return Math.min(
+    preferredScale,
+    Math.max(MIN_BASE_PAGE_RASTER_SCALE, Math.sqrt(maxPixels / pagePixels)),
+  );
+}
+
 // Drop DPR to 1 at high page scales.
 // This trades DPR multiplier for base-scale multiplier so high zoom levels
 // remain under Chrome's canvas dimension limit.
@@ -67,6 +124,7 @@ export function maxFullPageSharpRasterScale(
   naturalH: number,
   dpr: number,
   fallbackRasterScale: number,
+  maxPixels: number = MAX_FULL_PAGE_SHARP_BITMAP_PIXELS,
 ): number {
   const pagePixels = naturalW * naturalH * dpr * dpr;
   if (pagePixels <= 0) return fallbackRasterScale;
@@ -74,7 +132,7 @@ export function maxFullPageSharpRasterScale(
     fallbackRasterScale,
     Math.min(
       MAX_FULL_PAGE_SHARP_RASTER_SCALE,
-      Math.sqrt(MAX_FULL_PAGE_SHARP_BITMAP_PIXELS / pagePixels),
+      Math.sqrt(maxPixels / pagePixels),
     ),
   );
 }

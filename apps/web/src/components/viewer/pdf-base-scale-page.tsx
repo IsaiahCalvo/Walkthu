@@ -164,10 +164,8 @@ function BaseScalePage({
 
   // Keep HiDPI at normal zoom, then drop DPR at high zoom so generated PDF
   // bitmaps stay below browser canvas limits.
-  const dpr =
-    typeof window !== "undefined"
-      ? pdfDevicePixelRatioForBaseScale(baseScale, window.devicePixelRatio)
-      : 1;
+  const windowDpr = typeof window !== "undefined" ? window.devicePixelRatio : 1;
+  const dpr = pdfDevicePixelRatioForBaseScale(baseScale, windowDpr);
   const {
     safeRasterScale,
     cheapPageRasterScale,
@@ -178,7 +176,9 @@ function BaseScalePage({
     devicePixelRatio: dpr,
     originalSize,
     naturalSize,
+    layoutSize,
     initialBaseScale: INITIAL_BASE_SCALE,
+    budgetDevicePixelRatio: pdfDevicePixelRatioForBaseScale(0, windowDpr),
   });
   const pageKey = `${floorId}:${pageIndex}`;
   // Pages unload when they scroll far away; their text goes with them.
@@ -457,7 +457,10 @@ function BaseScalePage({
           transform: `scale(${ratio})`,
           transformOrigin: "top left",
           // Keep base-raster scaling on the compositor during zoom settles.
-          willChange: "transform",
+          // Only pages in the render window get a layer: one page-sized
+          // layer per sheet of a 240-sheet set cost seconds of compositor
+          // work on every scroll frame.
+          willChange: shouldRender ? "transform" : undefined,
         }}
       >
         {shouldRender ? (

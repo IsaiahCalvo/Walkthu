@@ -10,8 +10,11 @@ export type ViewRotation = 0 | 90 | 180 | 270;
 type Rect = { left: number; top: number; width: number; height: number };
 type FullRect = Rect & { right: number; bottom: number };
 
+// Copy fields one by one: a DOMRect keeps them as getters on its prototype,
+// so spreading one gives {} (that left every detail tile NaN-sized).
 function fullRect(rect: Rect): FullRect {
-  return { ...rect, right: rect.left + rect.width, bottom: rect.top + rect.height };
+  const { left, top, width, height } = rect;
+  return { left, top, width, height, right: left + width, bottom: top + height };
 }
 
 export function normalizeViewRotation(value: unknown): ViewRotation {

@@ -59,4 +59,21 @@ describe("page view rotation", () => {
     expect(framed.other).toMatchObject({ left: -50, top: 50, width: 50, height: 100 });
     expect(rectsInPageFrame(page, viewport, 0).other).toMatchObject({ right: 100, bottom: 50 });
   });
+
+  it("reads DOMRect-style rects whose fields are prototype getters", () => {
+    class GetterRect {
+      constructor(private readonly box: { left: number; top: number; width: number; height: number }) {}
+      get left() { return this.box.left; }
+      get top() { return this.box.top; }
+      get width() { return this.box.width; }
+      get height() { return this.box.height; }
+    }
+    const framed = rectsInPageFrame(
+      new GetterRect({ left: 10, top: 20, width: 300, height: 400 }),
+      new GetterRect({ left: 0, top: 0, width: 100, height: 50 }),
+      0,
+    );
+    expect(framed.pageRect).toEqual({ left: 10, top: 20, width: 300, height: 400, right: 310, bottom: 420 });
+    expect(framed.other).toEqual({ left: 0, top: 0, width: 100, height: 50, right: 100, bottom: 50 });
+  });
 });
