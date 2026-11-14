@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   MARK_PASTE_OFFSET_PCT,
-  clearCopiedMark,
-  copyMark,
+  clearCopiedMarks,
+  copyMarks,
   markCenteredAt,
   markClipboardCommand,
-  pastedMarkStroke,
-  readCopiedMark,
+  pastedMarks,
+  readCopiedMarks,
   shiftMark,
+  shiftMarks,
 } from "./mark-clipboard";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 
@@ -30,7 +31,7 @@ const callout: CanonicalAnnotationStroke = {
   text: { kind: "callout", value: "Panel", fontSizePx: 14 },
 };
 
-beforeEach(() => clearCopiedMark());
+beforeEach(() => clearCopiedMarks());
 
 describe("shiftMark", () => {
   it("moves every point, the callout arrow too, and keeps the rest", () => {
@@ -56,8 +57,11 @@ describe("shiftMark", () => {
       textMarkup: { kind: "highlight", quads: [] },
     } as unknown as CanonicalAnnotationStroke;
     expect(shiftMark(highlight, 0.1, 0.1)).toBeNull();
-    expect(copyMark({ kind: "highlighter", stroke: highlight, pageKey: "f:0" })).toBe(false);
-    expect(readCopiedMark()).toBeNull();
+    expect(copyMarks([{ kind: "highlighter", stroke: highlight }], "f:0")).toBe(false);
+    expect(readCopiedMarks()).toBeNull();
+    // Mixed with a mark that copies, only the highlight is left out.
+    expect(copyMarks([{ kind: "highlighter", stroke: highlight }, { kind: "pen", stroke: callout }], "f:0")).toBe(true);
+    expect(readCopiedMarks()!.marks).toHaveLength(1);
   });
 
   it("centres a mark on a point", () => {
@@ -67,21 +71,58 @@ describe("shiftMark", () => {
   });
 });
 
-describe("pastedMarkStroke", () => {
+const square: CanonicalAnnotationStroke = {
+  points: [
+    { xPct: 0.7, yPct: 0.7 },
+    { xPct: 0.9, yPct: 0.9 },
+  ],
+  geometry: { type: "centerline", segments: [[{ xPct: 0.7, yPct: 0.7 }, { xPct: 0.9, yPct: 0.9 }]] },
+  color: "#000000",
+  opacity: 1,
+  widthPx: 2,
+};
+
+describe("pastedMarks", () => {
   it("fans repeated pastes out on the source page and keeps the spot elsewhere", () => {
-    expect(pastedMarkStroke("f:0")).toBeNull();
-    copyMark({ kind: "pen", stroke: callout, pageKey: "f:0" });
-    const first = pastedMarkStroke("f:0")!;
-    const second = pastedMarkStroke("f:0")!;
+    expect(pastedMarks("f:0")).toBeNull();
+    copyMarks([{ kind: "pen", stroke: callout }], "f:0");
+    const first = pastedMarks("f:0")![0]!.stroke;
+    const second = pastedMarks("f:0")![0]!.stroke;
     expect(first.points[0]!.xPct).toBeCloseTo(0.2 + MARK_PASTE_OFFSET_PCT);
     expect(second.points[0]!.xPct).toBeCloseTo(0.2 + 2 * MARK_PASTE_OFFSET_PCT);
-    expect(pastedMarkStroke("f:1")!.points[0]!.xPct).toBeCloseTo(0.2 + 2 * MARK_PASTE_OFFSET_PCT);
+    expect(pastedMarks("f:1")![0]!.stroke.points[0]!.xPct).toBeCloseTo(0.2 + 2 * MARK_PASTE_OFFSET_PCT);
   });
 
   it("pastes at a pressed point", () => {
-    copyMark({ kind: "pen", stroke: callout, pageKey: "f:0" });
-    const at = pastedMarkStroke("f:3", { xPct: 0.5, yPct: 0.5 })!;
+    copyMarks([{ kind: "pen", stroke: callout }], "f:0");
+    const at = pastedMarks("f:3", { xPct: 0.5, yPct: 0.5 })![0]!.stroke;
     expect(at.points[0]).toEqual({ xPct: 0.45, yPct: 0.35 });
+  });
+
+  it("moves several marks together and keeps their layout", () => {
+    copyMarks([{ kind: "pen", stroke: callout }, { kind: "highlighter", stroke: square }], "f:0");
+    const [a, b] = pastedMarks("f:0")!;
+    expect(a!.kind).toBe("pen");
+    expect(b!.kind).toBe("highlighter");
+    expect(a!.stroke.points[0]!.xPct).toBeCloseTo(0.2 + MARK_PASTE_OFFSET_PCT);
+    expect(b!.stroke.points[0]!.xPct).toBeCloseTo(0.7 + MARK_PASTE_OFFSET_PCT);
+    // Centred on a point: the group's box (x 0.1-0.9) centres there as one.
+    const [c, d] = pastedMarks("f:2", { xPct: 0.5, yPct: 0.5 })!;
+    expect(d!.stroke.points[0]!.xPct - c!.stroke.points[0]!.xPct).toBeCloseTo(0.5);
+  });
+
+  it("stops the whole group at the page edge", () => {
+    const moved = shiftMarks(
+      [
+        { kind: "pen" as const, stroke: callout },
+        { kind: "pen" as const, stroke: square },
+      ],
+      0.5,
+      0,
+    );
+    // The square's right edge (0.9) can only go 0.1 further; the callout too.
+    expect(moved[1]!.stroke.points[1]!.xPct).toBeCloseTo(1);
+    expect(moved[0]!.stroke.points[0]!.xPct).toBeCloseTo(0.3);
   });
 });
 

@@ -13,7 +13,11 @@ export const MARK_PASTE_OFFSET_PCT = 0.02;
 export type CopiedMark = {
   kind: "pen" | "highlighter";
   stroke: CanonicalAnnotationStroke;
-  /** Page it came from: a paste there steps off it instead of covering it. */
+};
+
+export type CopiedMarks = {
+  marks: CopiedMark[];
+  /** Page they came from: a paste there steps off them instead of covering them. */
   pageKey: string;
 };
 
@@ -42,6 +46,26 @@ export function markBounds(stroke: CanonicalAnnotationStroke) {
   };
 }
 
+/** The box around several marks. */
+export function marksBounds(strokes: readonly CanonicalAnnotationStroke[]) {
+  const boxes = strokes.flatMap((stroke) => {
+    const bounds = markBounds(stroke);
+    return bounds ? [bounds] : [];
+  });
+  if (boxes.length === 0) return null;
+  return {
+    left: Math.min(...boxes.map((box) => box.left)),
+    top: Math.min(...boxes.map((box) => box.top)),
+    right: Math.max(...boxes.map((box) => box.right)),
+    bottom: Math.max(...boxes.map((box) => box.bottom)),
+  };
+}
+
+/** A shift cut short so a box from low to high stays on the page. */
+function clampShift(shift: number, low: number, high: number) {
+  return high - low >= 1 ? -low : Math.max(-low, Math.min(1 - high, shift));
+}
+
 const round6 = (value: number) => Math.round(value * 1e6) / 1e6;
 
 /**
@@ -57,10 +81,8 @@ export function shiftMark(
   const source = canonicalGeometry(stroke);
   const bounds = markBounds(stroke);
   if (!source || !bounds) return null;
-  const clamp = (shift: number, low: number, high: number) =>
-    high - low >= 1 ? -low : Math.max(-low, Math.min(1 - high, shift));
-  const sx = clamp(dx, bounds.left, bounds.right);
-  const sy = clamp(dy, bounds.top, bounds.bottom);
+  const sx = clampShift(dx, bounds.left, bounds.right);
+  const sy = clampShift(dy, bounds.top, bounds.bottom);
   const move = (point: AnnotationPoint): AnnotationPoint => ({
     ...point,
     xPct: round6(point.xPct + sx),
@@ -81,35 +103,57 @@ export function shiftMark(
   return { ...stroke, points: stroke.points.map(move), geometry };
 }
 
-/** The mark moved so the middle of its box sits on a point. */
-export function markCenteredAt(
-  stroke: CanonicalAnnotationStroke,
-  at: AnnotationPoint,
-): CanonicalAnnotationStroke | null {
-  const bounds = markBounds(stroke);
-  if (!bounds) return null;
-  return shiftMark(
-    stroke,
+/**
+ * Several marks moved together, so they keep their places to each other. The
+ * shift is cut short where the group would leave the page.
+ */
+export function shiftMarks<T extends CopiedMark>(marks: readonly T[], dx: number, dy: number): T[] {
+  const bounds = marksBounds(marks.map((mark) => mark.stroke));
+  if (!bounds) return [];
+  const sx = clampShift(dx, bounds.left, bounds.right);
+  const sy = clampShift(dy, bounds.top, bounds.bottom);
+  return marks.flatMap((mark) => {
+    const stroke = shiftMark(mark.stroke, sx, sy);
+    return stroke ? [{ ...mark, stroke }] : [];
+  });
+}
+
+/** The marks moved so the middle of their box sits on a point. */
+export function marksCenteredAt<T extends CopiedMark>(marks: readonly T[], at: AnnotationPoint): T[] {
+  const bounds = marksBounds(marks.map((mark) => mark.stroke));
+  if (!bounds) return [];
+  return shiftMarks(
+    marks,
     at.xPct - (bounds.left + bounds.right) / 2,
     at.yPct - (bounds.top + bounds.bottom) / 2,
   );
 }
 
-let copied: CopiedMark | null = null;
+/** One mark moved so the middle of its box sits on a point. */
+export function markCenteredAt(
+  stroke: CanonicalAnnotationStroke,
+  at: AnnotationPoint,
+): CanonicalAnnotationStroke | null {
+  return marksCenteredAt([{ kind: "pen", stroke }], at)[0]?.stroke ?? null;
+}
+
+let copied: CopiedMarks | null = null;
 const listeners = new Set<() => void>();
 
-export function copyMark(mark: CopiedMark) {
-  if (!markCanCopy(mark.stroke)) return false;
-  copied = mark;
+/** Copies the marks that can be copied; false when none can. */
+export function copyMarks(marks: readonly CopiedMark[], pageKey: string) {
+  const copyable = marks.filter((mark) => markCanCopy(mark.stroke));
+  if (copyable.length === 0) return false;
+  copied = { marks: copyable, pageKey };
   for (const listener of listeners) listener();
   return true;
 }
 
-export function readCopiedMark() {
+export function readCopiedMarks() {
   return copied;
 }
 
-export function subscribeCopiedMark(listener: () => void) {
+export function subscribeCopiedMarks(listener: () => void) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -117,23 +161,24 @@ export function subscribeCopiedMark(listener: () => void) {
 }
 
 /**
- * The stroke a paste onto a page makes. At a point: centred there. With no
- * point: on the source page it steps down and right of the last paste (so
- * pasting again fans the copies out, like Survey); elsewhere it keeps its spot.
+ * The marks a paste onto a page makes. At a point: centred there. With no
+ * point: on the source page they step down and right of the last paste (so
+ * pasting again fans the copies out, like Survey); elsewhere they keep their
+ * spots.
  */
-export function pastedMarkStroke(pageKey: string, at?: AnnotationPoint | null) {
-  const mark = copied;
-  if (!mark) return null;
-  if (at) return markCenteredAt(mark.stroke, at);
-  if (mark.pageKey !== pageKey) return shiftMark(mark.stroke, 0, 0);
-  const stroke = shiftMark(mark.stroke, MARK_PASTE_OFFSET_PCT, MARK_PASTE_OFFSET_PCT);
+export function pastedMarks(pageKey: string, at?: AnnotationPoint | null): CopiedMark[] | null {
+  const clip = copied;
+  if (!clip) return null;
+  if (at) return marksCenteredAt(clip.marks, at);
+  if (clip.pageKey !== pageKey) return shiftMarks(clip.marks, 0, 0);
+  const marks = shiftMarks(clip.marks, MARK_PASTE_OFFSET_PCT, MARK_PASTE_OFFSET_PCT);
   // The next paste steps from this one.
-  if (stroke) copied = { ...mark, stroke };
-  return stroke;
+  if (marks.length > 0) copied = { ...clip, marks };
+  return marks;
 }
 
 /** Test hook. */
-export function clearCopiedMark() {
+export function clearCopiedMarks() {
   copied = null;
   for (const listener of listeners) listener();
 }
