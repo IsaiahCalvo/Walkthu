@@ -47,7 +47,7 @@ export function ZoomPageControl({
         onClick={() => onPageNumberChange(activePageNumber - 1)}
         disabled={activePageNumber <= 1}
         aria-label="Previous page"
-        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:pointer-events-none disabled:opacity-35"
+        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] pointer-coarse:h-10 pointer-coarse:w-10 hover:bg-[var(--bg-elev-2)] disabled:pointer-events-none disabled:opacity-35"
       >
         <PageChevron direction="back" />
       </button>
@@ -80,7 +80,7 @@ export function ZoomPageControl({
           <button
             type="button"
             onClick={beginPageEdit}
-            className={`${railOpen ? "h-4" : "h-[15px]"} rounded px-0.5 text-[10px] leading-[15px] tabular-nums text-[var(--accent)] hover:bg-[var(--bg-elev-2)]`}
+            className={`${railOpen ? "h-4" : "h-[15px]"} rounded px-0.5 text-[10px] leading-[15px] pointer-coarse:h-8 pointer-coarse:min-w-8 pointer-coarse:text-[12px] pointer-coarse:leading-8 tabular-nums text-[var(--accent)] hover:bg-[var(--bg-elev-2)]`}
             aria-label="Edit page number"
           >
             {activePageNumber}
@@ -102,7 +102,7 @@ export function ZoomPageControl({
         onClick={() => onPageNumberChange(activePageNumber + 1)}
         disabled={activePageNumber >= pageCount}
         aria-label="Next page"
-        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:pointer-events-none disabled:opacity-35"
+        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] pointer-coarse:h-10 pointer-coarse:w-10 hover:bg-[var(--bg-elev-2)] disabled:pointer-events-none disabled:opacity-35"
       >
         <PageChevron direction="forward" />
       </button>

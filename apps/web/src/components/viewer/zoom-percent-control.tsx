@@ -52,7 +52,7 @@ export function ZoomPercentControl({
         type="button"
         onClick={onZoomOut}
         aria-label="Zoom out"
-        className="flex h-7 w-7 items-center justify-center rounded text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+        className="flex h-7 w-7 items-center justify-center rounded text-[13px] pointer-coarse:h-10 pointer-coarse:w-10 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
       >
         <span aria-hidden="true">-</span>
       </button>
@@ -95,7 +95,7 @@ export function ZoomPercentControl({
         type="button"
         onClick={onZoomIn}
         aria-label="Zoom in"
-        className="flex h-7 w-7 items-center justify-center rounded text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+        className="flex h-7 w-7 items-center justify-center rounded text-[13px] pointer-coarse:h-10 pointer-coarse:w-10 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
       >
         <span aria-hidden="true">+</span>
       </button>
