@@ -2,6 +2,7 @@ import { PDFArray, PDFDict, PDFName, PDFRef, degrees } from "pdf-lib";
 import type { PDFDocument } from "pdf-lib";
 import {
   addedPages,
+  blankPageSizePt,
   floorExportPageLayout,
   isAddedPageIndex,
   pageRotations,
@@ -77,6 +78,12 @@ export async function appendAddedExportPages(
     const source = pages[added.sourcePageIndex];
     if (!source) throw new PdfExportError("An added page points to a page missing from the PDF.");
     if (added.blank) {
+      const picked = blankPageSizePt(added);
+      if (picked) {
+        pdfDoc.addPage([picked.widthPt, picked.heightPt]);
+        placed.set(added.pageIndex, { at: pdfDoc.getPageCount() - 1 });
+        continue;
+      }
       const { width, height } = source.getSize();
       const turned = source.getRotation().angle % 180 !== 0;
       pdfDoc.addPage(turned ? [height, width] : [width, height]);

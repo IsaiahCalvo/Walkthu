@@ -163,6 +163,24 @@ describe("page order in exported PDFs", () => {
     expect(annotated).toEqual([0, 1, 0, 0]);
   });
 
+  it("gives a blank page its picked size", async () => {
+    const result = (await bakeAnnotationsIntoPdf(await threePagePdf(), {}, {
+      returnAudit: true,
+      pageLayout: {
+        floorId,
+        assetId,
+        order: [
+          { floorId, assetId, pageIndex: 0 },
+          { floorId, assetId, pageIndex: 1000001, sourcePageIndex: 2, blank: true, widthPt: 2592, heightPt: 1728 },
+          { floorId, assetId, pageIndex: 1 },
+          { floorId, assetId, pageIndex: 2 },
+        ],
+      },
+    })) as BakeResult;
+    const doc = await PDFDocument.load(result.bytes);
+    expect(doc.getPages().map((page) => [page.getWidth(), page.getHeight()])[1]).toEqual([2592, 1728]);
+  });
+
   it("adds a copy of a page at its spot, with the file's own marks, and points its edits at the copy", async () => {
     const doc = await PDFDocument.load(await threePagePdf());
     const square = (x: number) =>

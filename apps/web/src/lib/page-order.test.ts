@@ -7,6 +7,7 @@ import {
   movePageKeys,
   orderPages,
   addedBlankPages,
+  blankPageSizePt,
   addedPages,
   nextAddedPageIndex,
   pageRotations,
@@ -162,6 +163,20 @@ describe("page order", () => {
     expect(floorExportPageLayout(floorA, assetA, 3, order)).toEqual([0, 1000001, 1, 2]);
     expect(nextAddedPageIndex(withBlank, floorA)).toBe(1000002);
     expect(nextAddedPageIndex(withBlank, floorB)).toBe(1000001);
+  });
+
+  it("keeps a blank page's picked size, and only on a blank page", () => {
+    const blank = { floorId: floorA, assetId: assetA, pageIndex: 1000001, sourcePageIndex: 2, blank: true, widthPt: 1728, heightPt: 2592 };
+    expect(parsePageOrder([blank])).toEqual([blank]);
+    expect(parsePageOrder([{ ...blank, heightPt: undefined }])).toBeNull();
+    expect(parsePageOrder([{ ...blank, widthPt: 10 }])).toBeNull();
+    expect(parsePageOrder([{ ...blank, widthPt: 20_000 }])).toBeNull();
+    expect(parsePageOrder([{ ...blank, blank: undefined }])).toBeNull();
+    const withBlank = [...pages, blank];
+    const order = buildPageOrder(withBlank, [key(blank), ...pages.map(key)], new Set())!;
+    expect(order[0]).toEqual(blank);
+    expect(blankPageSizePt(blank)).toEqual({ widthPt: 1728, heightPt: 2592 });
+    expect(blankPageSizePt({ ...blank, blank: undefined })).toBeUndefined();
   });
 
   it("keeps copied pages, which show the file page they name, in display and export order", () => {

@@ -94,7 +94,11 @@ export function PdfRendererPages({
             assetId={assetId}
             pageIndex={page.pageIndex}
             userScale={scale}
-            size={pageSizes?.[page.sourcePageIndex] ?? defaultPageSize ?? null}
+            size={
+              page.widthPt && page.heightPt
+                ? { width: page.widthPt * PDF_DPI_FACTOR, height: page.heightPt * PDF_DPI_FACTOR }
+                : pageSizes?.[page.sourcePageIndex] ?? defaultPageSize ?? null
+            }
           />
         ) : (
           // Copies are few and sit anywhere in the order, outside the

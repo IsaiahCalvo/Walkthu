@@ -28,6 +28,9 @@ export type AddedPage = {
   /** The file page a copy shows, or a blank page takes its size from. */
   sourcePageIndex: number;
   blank: boolean;
+  /** A blank page's picked size in PDF points (else its source's size). */
+  widthPt?: number;
+  heightPt?: number;
 };
 
 const EMPTY_HIDDEN: ReadonlySet<string> = new Set();

@@ -21,7 +21,35 @@ export type PageOrderReference = {
   sourcePageIndex?: number;
   /** An added empty page, after Survey's Insert blank page. */
   blank?: true;
+  /**
+   * A blank page's own size in PDF points, from the size picker (Survey's
+   * Letter, Tabloid, ARCH D...). Without it the page takes its source's size.
+   */
+  widthPt?: number;
+  heightPt?: number;
 };
+
+/** Smallest and largest blank page side, in PDF points (1 in to 200 in). */
+export const MIN_PAGE_SIDE_PT = 72;
+export const MAX_PAGE_SIDE_PT = 14_400;
+
+function isPageSidePt(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    value >= MIN_PAGE_SIDE_PT &&
+    value <= MAX_PAGE_SIDE_PT
+  );
+}
+
+/** A blank page's picked size, or undefined when it takes its source's. */
+export function blankPageSizePt(
+  page: { blank?: boolean; widthPt?: number; heightPt?: number },
+): { widthPt: number; heightPt: number } | undefined {
+  return page.blank && isPageSidePt(page.widthPt) && isPageSidePt(page.heightPt)
+    ? { widthPt: page.widthPt, heightPt: page.heightPt }
+    : undefined;
+}
 
 const ROTATIONS: readonly unknown[] = [90, 180, 270];
 
@@ -64,6 +92,9 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
       ("hidden" in record && record.hidden !== true) ||
       ("rotation" in record && !ROTATIONS.includes(record.rotation)) ||
       ("blank" in record && record.blank !== true) ||
+      ("widthPt" in record) !== ("heightPt" in record) ||
+      ("widthPt" in record &&
+        (record.blank !== true || !isPageSidePt(record.widthPt) || !isPageSidePt(record.heightPt))) ||
       (record.pageIndex > MAX_SOURCE_PAGE_INDEX) !== ("sourcePageIndex" in record) ||
       ("sourcePageIndex" in record &&
         (typeof record.sourcePageIndex !== "number" ||
@@ -85,6 +116,7 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
         ? { sourcePageIndex: record.sourcePageIndex }
         : {}),
       ...(record.blank === true ? { blank: true as const } : {}),
+      ...(blankPageSizePt(record as { blank?: boolean; widthPt?: number; heightPt?: number }) ?? {}),
     };
     const key = pageOrderKey(page);
     if (seen.has(key)) return null;
@@ -100,6 +132,8 @@ type OrderablePage = {
   pageIndex: number;
   sourcePageIndex?: number;
   blank?: boolean;
+  widthPt?: number;
+  heightPt?: number;
 };
 
 function addedFields(page: OrderablePage) {
@@ -107,6 +141,7 @@ function addedFields(page: OrderablePage) {
   return {
     sourcePageIndex: page.sourcePageIndex,
     ...(page.blank ? { blank: true as const } : {}),
+    ...(blankPageSizePt(page) ?? {}),
   };
 }
 
