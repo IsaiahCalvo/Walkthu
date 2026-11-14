@@ -12,13 +12,13 @@
 //   - select: narrow HTML hit regions stay interactive; the SVG passes through.
 //   - other tools: pointer-events:none so PinLayer / smart-delete still work.
 //
+import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "../touch-long-press";
 import {
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { usePageOrderDisplay } from "../page-order-display";
@@ -763,6 +763,8 @@ function PageStrokeOverlay({
     index: number;
     x: number;
     y: number;
+    /** A finger or pen opened it: finger-sized row. */
+    touch?: boolean;
   } | null>(null);
 
   const [pathDraft, setPathDraftState] = useState<PathDraft | null>(null);
@@ -2782,16 +2784,12 @@ function PageStrokeOverlay({
                 setFocusedVertex({ annotationId: selectedAnnotation.id, index });
                 beginTransform(event, selectedAnnotation, "vertex", undefined, { index });
               }}
-              onCornerMenu={(event, index) => {
-                event.preventDefault();
-                event.stopPropagation();
+              onCornerMenu={(point, index) => {
+                // A long press began as a corner drag; the menu ends it unmoved.
+                setTransformSession(null);
+                setTransformPreview(null);
                 setFocusedVertex({ annotationId: selectedAnnotation.id, index });
-                setVertexMenu({
-                  annotationId: selectedAnnotation.id,
-                  index,
-                  x: event.clientX,
-                  y: event.clientY,
-                });
+                setVertexMenu({ annotationId: selectedAnnotation.id, index, ...point });
               }}
               onAddDown={(event, side) => {
                 if (event.button !== 0) return;
@@ -2825,7 +2823,7 @@ function PageStrokeOverlay({
                   style={{
                     position: "fixed",
                     left: Math.max(8, Math.min(vertexMenuLive.x, window.innerWidth - 148)),
-                    top: Math.max(8, Math.min(vertexMenuLive.y, window.innerHeight - 54)),
+                    top: Math.max(8, Math.min(vertexMenuLive.y, window.innerHeight - 70)),
                     zIndex: 10000,
                     minWidth: 140,
                     padding: 4,
@@ -2847,6 +2845,7 @@ function PageStrokeOverlay({
                       width: "100%",
                       textAlign: "left",
                       padding: "8px 12px",
+                      minHeight: vertexMenuLive.touch ? TOUCH_MENU_ROW_PX : undefined,
                       border: 0,
                       borderRadius: 6,
                       background: "transparent",
@@ -3054,7 +3053,8 @@ function PolyVertexHandles({
   scale: number;
   focusedIndex: number | null;
   onCornerDown: (event: HandlePress, index: number) => void;
-  onCornerMenu: (event: ReactMouseEvent<HTMLButtonElement>, index: number) => void;
+  /** Right-click, or a long press by touch, on a corner. */
+  onCornerMenu: (point: { x: number; y: number; touch: boolean }, index: number) => void;
   onAddDown: (event: HandlePress, side: number) => void;
   onPointerMove: (event: HandlePress) => void;
   onPointerUp: (event: HandlePress) => void;
@@ -3062,6 +3062,18 @@ function PolyVertexHandles({
 }) {
   const corner = 12 * scale;
   const add = 11 * scale;
+  // iPad Safari sends no contextmenu for a held finger (Survey: long-press on
+  // a corner opens Delete point).
+  const pressedCornerRef = useRef<number | null>(null);
+  const longPress = useTouchLongPress(
+    useCallback(
+      (press: LongPress) => {
+        const index = pressedCornerRef.current;
+        if (index !== null) onCornerMenu({ x: press.x, y: press.y, touch: true }, index);
+      },
+      [onCornerMenu],
+    ),
+  );
   const sides = poly.kind === "polygon" ? poly.points.length : poly.points.length - 1;
   const passthrough = { onPointerMove, onPointerUp, onPointerCancel };
   return (
@@ -3125,8 +3137,25 @@ function PolyVertexHandles({
             zIndex: 58,
             touchAction: "none",
           }}
-          onPointerDown={(event) => onCornerDown(event, index)}
-          onContextMenu={(event) => onCornerMenu(event, index)}
+          onPointerDown={(event) => {
+            pressedCornerRef.current = index;
+            longPress.onPointerDown(event);
+            onCornerDown(event, index);
+          }}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            longPress.cancelForNativeMenu();
+            const pointerType = (event.nativeEvent as PointerEvent).pointerType;
+            onCornerMenu(
+              {
+                x: event.clientX,
+                y: event.clientY,
+                touch: pointerType === "touch" || pointerType === "pen",
+              },
+              index,
+            );
+          }}
           {...passthrough}
         />
       ))}

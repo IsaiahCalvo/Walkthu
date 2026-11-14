@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { SheetEntry } from "./floor-rail-model";
@@ -229,6 +229,50 @@ describe("SheetsPanel", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate page" }));
       expect(onCopyPage).toHaveBeenCalledWith("f:1");
       expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    it("opens the page menu with finger-sized rows on a long press, without jumping", () => {
+      vi.useFakeTimers();
+      try {
+        const onJump = vi.fn();
+        render(
+          <SheetsPanel
+            entries={entries}
+            activePageKey={null}
+            thumbnails={{}}
+            onThumbnailVisible={vi.fn()}
+            onJump={onJump}
+            pageActions={{ onMovePage: vi.fn(), onDeletePages: vi.fn() }}
+          />,
+        );
+        const card = document.querySelector<HTMLElement>('[data-sheet-key="f:1"]')!;
+        // jsdom has no PointerEvent, so give the generic event its pointer fields.
+        const pointer = (type: "pointerDown" | "pointerUp", fields: Record<string, unknown>) => {
+          const event = createEvent[type](card);
+          for (const [name, value] of Object.entries({ pointerId: 7, isPrimary: true, clientX: 40, clientY: 60, ...fields })) {
+            Object.defineProperty(event, name, { value });
+          }
+          fireEvent(card, event);
+        };
+        pointer("pointerDown", { pointerType: "mouse" });
+        act(() => vi.advanceTimersByTime(1000));
+        expect(screen.queryByRole("menu")).toBeNull();
+
+        pointer("pointerDown", { pointerType: "touch" });
+        act(() => vi.advanceTimersByTime(379));
+        expect(screen.queryByRole("menu")).toBeNull();
+        act(() => vi.advanceTimersByTime(1));
+        const menu = screen.getByRole("menu", { name: "Page 2" });
+        expect(menu.hasAttribute("data-touch-menu")).toBe(true);
+        pointer("pointerUp", { pointerType: "touch" });
+        fireEvent.click(card);
+        expect(onJump).not.toHaveBeenCalled();
+        // The next tap jumps as usual.
+        fireEvent.click(card);
+        expect(onJump).toHaveBeenCalledWith("f", 1);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it("drops a dragged page before or after another", () => {
