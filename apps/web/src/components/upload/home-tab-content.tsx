@@ -447,7 +447,7 @@ export function HomeTabContent({
     <div
       data-testid="home-tab-content"
       style={editorialVars}
-      className={`flex h-full min-h-0 ${
+      className={`flex h-full min-h-0 max-sm:flex-col ${
         homeSection === "settings" ? "overflow-y-scroll" : ""
       }`}
     >

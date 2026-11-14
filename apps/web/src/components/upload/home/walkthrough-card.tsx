@@ -152,7 +152,7 @@ export function WalkthroughCard({
       onContextMenu={onContextMenu}
       data-walkthrough-card={w.id}
       aria-pressed={selectMode ? selected : undefined}
-      className={`relative grid grid-cols-[128px_1fr_auto] items-center gap-5 rounded-[2px] border px-4 py-4 text-left transition-colors ${showMenu ? "pr-14" : ""}`}
+      className={`relative grid grid-cols-[128px_1fr_auto] items-center gap-5 rounded-[2px] border px-4 py-4 text-left transition-colors max-sm:grid-cols-[72px_1fr] max-sm:gap-3 max-sm:px-3 max-sm:py-3 ${showMenu ? "pr-14" : ""}`}
       style={{
         background: "var(--paper)",
         borderColor: isSelected ? "var(--accent)" : "var(--rule)",
@@ -160,7 +160,7 @@ export function WalkthroughCard({
     >
       {selectMode ? <SelectCheckbox checked={isSelected} inline /> : null}
       <div
-        className="relative flex w-[128px] items-center justify-center overflow-hidden rounded-[2px] border"
+        className="relative flex w-[128px] items-center justify-center overflow-hidden rounded-[2px] border max-sm:w-[72px]"
         style={{
           background: "var(--paper-deep)",
           borderColor: "var(--rule)",
@@ -192,8 +192,19 @@ export function WalkthroughCard({
         >
           {w.address || "—"}
         </p>
+        {/* The status column is hidden on a phone; its facts move here. */}
+        <p
+          className="mt-0.5 hidden items-center gap-1.5 text-[12px] max-sm:flex"
+          style={{ color: "var(--ink-quiet)" }}
+        >
+          <span
+            className="inline-block h-1.5 w-1.5 rounded-full"
+            style={{ background: isSynced ? "var(--ok)" : "var(--warn)" }}
+          />
+          {statusLabel} · {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
+        </p>
         <dl
-          className="mt-3 flex items-center gap-6 font-mono text-[11px]"
+          className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[11px] max-sm:mt-2 max-sm:gap-x-3"
           style={{ color: "var(--ink-muted)" }}
         >
           <Stat label="floors" value={floors} />
@@ -202,7 +213,7 @@ export function WalkthroughCard({
           <Stat label="audio" value={audio} />
         </dl>
       </div>
-      <div className="flex flex-col items-end gap-2">
+      <div className="flex flex-col items-end gap-2 max-sm:hidden">
         <span
           className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em]"
           style={{ color: isSynced ? "var(--ok)" : "var(--warn)" }}

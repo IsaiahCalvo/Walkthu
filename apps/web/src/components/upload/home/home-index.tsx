@@ -123,9 +123,9 @@ export function HomeIndex({
   }
 
   return (
-    <main className="mx-auto min-h-0 w-full max-w-[1240px] flex-1 overflow-y-auto px-10 py-10">
+    <main className="mx-auto min-h-0 w-full max-w-[1240px] flex-1 overflow-y-auto px-10 py-10 max-sm:px-4 max-sm:py-6">
       <header
-        className="flex items-end justify-between gap-6 border-b pb-8"
+        className="flex items-end justify-between gap-6 border-b pb-8 max-sm:flex-wrap max-sm:gap-4 max-sm:pb-6"
         style={{ borderColor: "var(--rule)" }}
       >
         <div>
@@ -138,7 +138,7 @@ export function HomeIndex({
             {walkthroughs.length === 1 ? "" : "s"}
           </p>
           <h1
-            className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em]"
+            className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em] max-sm:text-[32px]"
             style={{ color: "var(--ink)" }}
           >
             Your walkthroughs
@@ -148,8 +148,12 @@ export function HomeIndex({
             style={{ color: "var(--ink-muted)" }}
           >
             {isEmpty
-              ? "Drop a floor plan on the right to start your first one."
-              : "Open one to keep working, or drop a new floor plan on the right to start fresh."}
+              ? "Drop a floor plan "
+              : "Open one to keep working, or drop a new floor plan "}
+            {/* The drop panel sits below the list until the lg breakpoint. */}
+            <span className="max-lg:hidden">on the right</span>
+            <span className="hidden max-lg:inline">below</span>
+            {isEmpty ? " to start your first one." : " to start fresh."}
           </p>
         </div>
         {!isEmpty ? (
@@ -221,10 +225,10 @@ export function HomeIndex({
         </div>
       ) : null}
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px]">
+      <div className="mt-8 grid gap-10 max-sm:mt-6 lg:grid-cols-[1fr_360px]">
         <section className="min-w-0">
-          <div className="flex items-center gap-2 pb-4">
-            <div className="relative max-w-[360px] flex-1">
+          <div className="flex flex-wrap items-center gap-2 pb-4">
+            <div className="relative max-w-[360px] flex-1 max-sm:max-w-none max-sm:basis-full">
               <svg
                 viewBox="0 0 16 16"
                 className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
@@ -338,7 +342,7 @@ export function HomeIndex({
               </p>
             </div>
           ) : layout === "grid" ? (
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
               {filtered.map((w) => (
                 <WalkthroughCard
                   key={w.id}
