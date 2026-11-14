@@ -57,7 +57,28 @@ export type CanonicalAnnotationStroke = {
    * draws on top; marks without one count as 0 and keep their saved order.
    */
   stackOrder?: number;
+  /** Survey's Lock: the mark can't be moved, changed, erased or deleted until unlocked. */
+  locked?: boolean;
 };
+
+/**
+ * True when a change may reach a mark: any change to an unlocked mark, and
+ * for a locked one only its lock (to unlock it) or its draw order.
+ */
+export function lockedChangeAllowed(
+  before: { locked?: boolean; [key: string]: unknown },
+  after: { locked?: boolean; [key: string]: unknown } | null,
+): boolean {
+  if (!before.locked) return true;
+  if (!after) return false;
+  const rest = (stroke: object) => {
+    const { locked: _locked, stackOrder: _order, ...others } = stroke as Record<string, unknown>;
+    void _locked;
+    void _order;
+    return JSON.stringify(others);
+  };
+  return rest(before) === rest(after);
+}
 
 /** Largest stack order the database accepts, either sign. */
 export const MAX_STACK_ORDER = 1_000_000_000;
@@ -381,6 +402,7 @@ export function normalizeAnnotationStroke(
       "measure",
       "textMarkup",
       "stackOrder",
+      "locked",
     ]) ||
     !Array.isArray(value.points)
   ) {
@@ -523,6 +545,7 @@ export function normalizeAnnotationStroke(
   ) {
     return { ok: false };
   }
+  if (value.locked !== undefined && typeof value.locked !== "boolean") return { ok: false };
   let textMarkup: TextMarkup | null = null;
   if (value.textMarkup !== undefined) {
     textMarkup = normalizeTextMarkup(value.textMarkup);
@@ -601,6 +624,7 @@ export function normalizeAnnotationStroke(
       ...(typeof value.stackOrder === "number" && value.stackOrder !== 0
         ? { stackOrder: value.stackOrder }
         : {}),
+      ...(value.locked === true ? { locked: true } : {}),
     },
     points: pointCount,
   };

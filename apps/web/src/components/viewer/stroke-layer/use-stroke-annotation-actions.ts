@@ -8,6 +8,7 @@ import {
 } from "@/app/actions/annotation-actions";
 import {
   isValidAnnotationRevision,
+  lockedChangeAllowed,
   type AnnotationMutationOperation,
   type AnnotationMutationRow,
 } from "@/lib/annotation-mutation";
@@ -211,6 +212,16 @@ export function useStrokeAnnotationActions({
         });
         return;
       }
+      // Locked marks keep still: they can only be unlocked or reordered.
+      const allowed = changes.filter((change) =>
+        lockedChangeAllowed(change.annotation.stroke, change.stroke),
+      );
+      if (allowed.length === 0) {
+        retryRef.current = null;
+        setMutationError({ message: "That markup is locked. Unlock it first.", retryable: false });
+        return;
+      }
+      changes = allowed;
       const preparedChanges: SavedStrokeMutation[] = [];
       const operations: AnnotationMutationOperation[] = [];
       for (const change of changes) {
