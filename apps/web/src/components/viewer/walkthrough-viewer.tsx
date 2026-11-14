@@ -3,6 +3,7 @@
 import {
   memo,
   useCallback,
+  useEffect,
   useRef,
   useState,
   type Dispatch,
@@ -25,6 +26,7 @@ import { useViewerPageOrder } from "./use-viewer-page-order";
 import { ViewerHistoryProvider } from "./viewer-history";
 import type { MarkupRow } from "./markups/markups-model";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { publishCanvasPageActions } from "./canvas-page-actions";
 import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
@@ -96,6 +98,10 @@ function FloorRailWithPageActions({
     [walkthroughId],
   );
   const pageActions = useSheetPageActions({ ...pageActionsInput, onPageCopied });
+  useEffect(
+    () => publishCanvasPageActions(walkthroughId, pageActions),
+    [pageActions, walkthroughId],
+  );
   return <FloorRail {...railProps} pageActions={pageActions} />;
 }
 

@@ -100,6 +100,7 @@ export function useSheetPageActions({
       pending,
       error,
       onDismissError: clearError,
+      visibleCount: layout.visibleKeys.length,
       onMovePage: (key, targetKey, position) => {
         const next = movePageKeys(layout.visibleKeys, [key], targetKey, position);
         const order = buildPageOrder(pages, next, layout.hiddenKeys, turned);
