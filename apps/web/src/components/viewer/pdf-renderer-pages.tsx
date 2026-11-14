@@ -5,6 +5,13 @@ import {
 } from "./pdf-base-scale-page";
 import type { PdfPageSize } from "./pdf-base-scale-model";
 import type { ToolId } from "./viewer-toolbar";
+import {
+  pageOrderStyle,
+  pageViewRotation,
+  usePageOrderDisplay,
+} from "./page-order-display";
+import { PDF_DPI_FACTOR } from "./pdf-render-math";
+import { SHIMMER_HEIGHT_PX, SHIMMER_WIDTH_PX } from "./pdf-base-scale-page";
 
 const EMPTY_SEARCH_RESULTS: RailSearchResult[] = [];
 
@@ -41,12 +48,20 @@ export function PdfRendererPages({
   onPageLoadSuccess?: (pageIndex: number, naturalSize: PdfPageSize) => void;
   onPageRenderSuccess?: (pageIndex: number) => void;
 }) {
+  const pageOrder = usePageOrderDisplay();
   if (!pages) return null;
+
+  const blanks = pageOrder.addedPages.filter(
+    (page) =>
+      page.floorId === floorId &&
+      page.assetId === assetId.toLowerCase() &&
+      page.sourcePageIndex < pages,
+  );
 
   // Every wrapper stays mounted so rail/search jumps and active-page
   // observation always have a stable DOM target. `shouldRender` still limits
   // expensive React-PDF raster work to page one, then the visible window.
-  return Array.from({ length: pages }, (_, pageIndex) => {
+  const filePages = Array.from({ length: pages }, (_, pageIndex) => {
     return (
       <MemoBaseScalePage
         key={`${documentKey}:${pageIndex}`}
@@ -68,4 +83,83 @@ export function PdfRendererPages({
       />
     );
   });
+  return (
+    <>
+      {filePages}
+      {blanks.map((blank) => (
+        <BlankPage
+          key={`${documentKey}:${blank.pageIndex}`}
+          floorId={floorId}
+          assetId={assetId}
+          pageIndex={blank.pageIndex}
+          userScale={scale}
+          size={pageSizes?.[blank.sourcePageIndex] ?? defaultPageSize ?? null}
+        />
+      ))}
+    </>
+  );
+}
+
+/**
+ * An added empty page (Survey's Insert blank page). It has no PDF content, so
+ * it is a white box the size of its source page that hosts nodes and marks
+ * like any page. Blank pages only exist in a custom order, so the page sits
+ * in the shared centred column.
+ */
+function BlankPage({
+  floorId,
+  assetId,
+  pageIndex,
+  userScale,
+  size,
+}: {
+  floorId: string;
+  assetId: string;
+  pageIndex: number;
+  userScale: number;
+  size: PdfPageSize | null;
+}) {
+  const pageOrder = usePageOrderDisplay();
+  const pageKey = `${floorId}:${pageIndex}`;
+  const width = (size?.width ?? SHIMMER_WIDTH_PX) * userScale;
+  const height = (size?.height ?? SHIMMER_HEIGHT_PX) * userScale;
+  const viewRotation = pageViewRotation(pageOrder, pageKey);
+  const quarterTurn = viewRotation === 90 || viewRotation === 270;
+  const frameWidth = quarterTurn ? height : width;
+  const frameHeight = quarterTurn ? width : height;
+  const layoutStyle = pageOrderStyle(pageOrder, pageKey);
+  return (
+    <div
+      data-page-frame={pageKey}
+      style={
+        viewRotation
+          ? { position: "relative", flexShrink: 0, width: frameWidth, height: frameHeight, ...layoutStyle }
+          : { display: "contents" }
+      }
+    >
+      <div
+        data-page-key={pageKey}
+        data-blank-page
+        data-pdf-asset-id={assetId}
+        data-view-rotation={viewRotation || undefined}
+        data-page-width-pt={size ? size.width / PDF_DPI_FACTOR : undefined}
+        data-page-height-pt={size ? size.height / PDF_DPI_FACTOR : undefined}
+        className="relative bg-white shadow-lg"
+        style={{
+          width,
+          height,
+          position: viewRotation ? "absolute" : "relative",
+          overflow: "hidden",
+          ...(viewRotation
+            ? {
+                left: (frameWidth - width) / 2,
+                top: (frameHeight - height) / 2,
+                transform: `rotate(${viewRotation}deg)`,
+                transformOrigin: "center",
+              }
+            : layoutStyle),
+        }}
+      />
+    </div>
+  );
 }

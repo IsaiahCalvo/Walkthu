@@ -326,6 +326,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         hiddenKeys={pageLayout.hiddenKeys}
         order={pageOrder.order}
         rotations={pageLayout.rotations}
+        addedPages={pageLayout.addedPages}
       >
       <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
         <div

@@ -24,6 +24,49 @@ describe("floor rail model", () => {
     };
   }
 
+  it("lists blank pages with their floor and numbers them in display order", () => {
+    const floorId = "0000000a-0000-4000-8000-00000000000a";
+    const assetId = "000000a1-0000-4000-8000-0000000000a1";
+    const floors = [
+      {
+        id: floorId,
+        name: "Level 1",
+        level_index: 0,
+        active_asset_id: assetId,
+        floor_assets: [
+          {
+            id: assetId,
+            kind: "source",
+            format: "pdf",
+            storage_path: "level-1.pdf",
+            original_filename: "Level 1.pdf",
+            width: null,
+            height: null,
+            signedUrl: "https://example.test/level-1.pdf",
+          },
+        ],
+      },
+    ] as never;
+    const blank = { floorId, assetId, pageIndex: 1000001, sourcePageIndex: 1, blank: true as const };
+    const order = [
+      { floorId, assetId, pageIndex: 0 },
+      blank,
+      { floorId, assetId, pageIndex: 1 },
+    ];
+    const nodes = [{ floor_id: floorId, pageIndex: 1000001 }] as never;
+    const entries = deriveSheetEntries(floors, nodes, { [floorId]: 2 }, order);
+    expect(entries.map((entry) => [entry.key, entry.sheetNumber, entry.blank ?? false])).toEqual([
+      [`${floorId}:0`, 1, false],
+      [`${floorId}:1000001`, 2, true],
+      [`${floorId}:1`, 3, false],
+    ]);
+    expect(entries[1]).toMatchObject({ sourcePageIndex: 1, nodeCount: 1 });
+    // A blank page sized from a page the file no longer has is left out.
+    expect(deriveSheetEntries(floors, [], { [floorId]: 1 }, order).map((entry) => entry.key)).toEqual([
+      `${floorId}:0`,
+    ]);
+  });
+
   it("labels PDF pages and image floors as Sheets with per-sheet node counts", () => {
     const entries = deriveSheetEntries(
       [

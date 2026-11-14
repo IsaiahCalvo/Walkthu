@@ -30,12 +30,17 @@ export function pinLayerPageKey({
 export function buildPinLayerPages(
   floors: readonly FloorRecord[],
   pageCount: Record<string, number>,
+  addedPages: readonly { floorId: string; pageIndex: number }[] = [],
 ): PinLayerPage[] {
   const result: PinLayerPage[] = [];
   for (const floor of floors) {
     const count = pageCount[floor.id] ?? 1;
     for (let pageIndex = 0; pageIndex < count; pageIndex++) {
       result.push({ floorId: floor.id, pageIndex });
+    }
+    // Blank pages host nodes like any page.
+    for (const page of addedPages) {
+      if (page.floorId === floor.id) result.push({ floorId: floor.id, pageIndex: page.pageIndex });
     }
   }
   return result;

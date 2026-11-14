@@ -6,6 +6,7 @@ import {
   hiddenPageKeys,
   isNaturalPageOrder,
   movePageKeys,
+  nextAddedPageIndex,
   orderPages,
   pageOrderKey,
   pageRotations,
@@ -37,11 +38,24 @@ export function usePageOrderLayout(
 ) {
   return useMemo(() => {
     const ready = pageCountsReady(floors, pdfPageCounts);
-    const pages = deriveAllPageEntries(floors, pdfPageCounts);
+    const pages = deriveAllPageEntries(floors, pdfPageCounts, order);
     const visibleKeys = orderPages(pages, order).map(pageOrderKey);
     const hiddenKeys = hiddenPageKeys(pages, order);
     const rotations = pageRotations(pages, order);
+    const addedPages = pages.flatMap((page) =>
+      page.blank && page.assetId && page.sourcePageIndex !== undefined
+        ? [
+            {
+              floorId: page.floorId,
+              assetId: page.assetId,
+              pageIndex: page.pageIndex,
+              sourcePageIndex: page.sourcePageIndex,
+            },
+          ]
+        : [],
+    );
     return {
+      addedPages,
       ready,
       pages,
       visibleKeys,
@@ -90,6 +104,28 @@ export function useSheetPageActions({
         const hidden = new Set([...layout.hiddenKeys, ...keys]);
         const next = layout.visibleKeys.filter((key) => !hidden.has(key));
         const order = buildPageOrder(pages, next, hidden, turned);
+        if (order) void save(order);
+      },
+      onInsertBlankPage: (key, position) => {
+        const at = pages.find((page) => pageOrderKey(page) === key);
+        if (!at) return;
+        const blank = {
+          floorId: at.floorId,
+          assetId: at.assetId,
+          pageIndex: nextAddedPageIndex(pages, at.floorId),
+          // A blank page takes the size of the page it was added next to.
+          sourcePageIndex: at.sourcePageIndex ?? at.pageIndex,
+          blank: true as const,
+        };
+        const blankKey = pageOrderKey(blank);
+        const index = layout.visibleKeys.indexOf(key) + (position === "after" ? 1 : 0);
+        if (index < 0) return;
+        const next = [
+          ...layout.visibleKeys.slice(0, index),
+          blankKey,
+          ...layout.visibleKeys.slice(index),
+        ];
+        const order = buildPageOrder([...pages, blank], next, layout.hiddenKeys, turned);
         if (order) void save(order);
       },
       onRotatePage: (key, direction) => {

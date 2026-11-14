@@ -17,15 +17,26 @@ type PageOrderDisplay = {
   order: readonly PageOrderReference[];
   /** Turned pages by key (Rotate page); missing means upright. */
   rotations: Readonly<Record<string, PageRotationDegrees>>;
+  /** Blank pages added to the floors' files, deleted ones included. */
+  addedPages: readonly AddedPage[];
+};
+
+export type AddedPage = {
+  floorId: string;
+  assetId: string;
+  pageIndex: number;
+  sourcePageIndex: number;
 };
 
 const EMPTY_HIDDEN: ReadonlySet<string> = new Set();
 const NO_ROTATIONS: Readonly<Record<string, PageRotationDegrees>> = {};
+const NO_ADDED_PAGES: readonly AddedPage[] = [];
 const NATURAL: PageOrderDisplay = {
   positions: null,
   hidden: EMPTY_HIDDEN,
   order: [],
   rotations: NO_ROTATIONS,
+  addedPages: NO_ADDED_PAGES,
 };
 const PageOrderDisplayContext = createContext<PageOrderDisplay>(NATURAL);
 
@@ -35,6 +46,7 @@ export function PageOrderDisplayProvider({
   enabled,
   order,
   rotations = NO_ROTATIONS,
+  addedPages = NO_ADDED_PAGES,
   children,
 }: {
   visibleKeys: readonly string[];
@@ -42,6 +54,7 @@ export function PageOrderDisplayProvider({
   enabled: boolean;
   order: readonly PageOrderReference[];
   rotations?: Readonly<Record<string, PageRotationDegrees>>;
+  addedPages?: readonly AddedPage[];
   children: ReactNode;
 }) {
   const value = useMemo<PageOrderDisplay>(
@@ -52,9 +65,10 @@ export function PageOrderDisplayProvider({
             hidden: hiddenKeys,
             order,
             rotations,
+            addedPages,
           }
         : { ...NATURAL, order },
-    [enabled, hiddenKeys, order, rotations, visibleKeys],
+    [addedPages, enabled, hiddenKeys, order, rotations, visibleKeys],
   );
   return (
     <PageOrderDisplayContext.Provider value={value}>

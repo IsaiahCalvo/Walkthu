@@ -19,6 +19,7 @@ function sheet(
     assetFormat: overrides.assetFormat ?? "pdf",
     signedUrl: overrides.signedUrl ?? "https://example.com/sheet.pdf",
     ...(overrides.rotation ? { rotation: overrides.rotation } : {}),
+    ...(overrides.blank ? { blank: true as const, sourcePageIndex: overrides.sourcePageIndex } : {}),
   };
 }
 
@@ -91,6 +92,25 @@ describe("SheetsPanel", () => {
     expect(image.style.transform).toBe("translate(-50%, -50%) rotate(90deg)");
     // A landscape page turned a quarter shows as a portrait box.
     expect((image.parentElement as HTMLElement).style.paddingBottom).toBe("150%");
+  });
+
+  it("shows a blank page as an empty card shaped like its source page", () => {
+    render(
+      <SheetsPanel
+        entries={[
+          sheet({ key: "floor-1:1000001", floorId: "floor-1", pageIndex: 1000001, sheetNumber: 1, blank: true, sourcePageIndex: 0 }),
+        ]}
+        activePageKey={null}
+        thumbnails={{
+          "floor-1:0": { src: "data:image/jpeg;base64,thumb", width: 200, height: 100 },
+        }}
+        onThumbnailVisible={vi.fn()}
+        onJump={vi.fn()}
+      />,
+    );
+    expect(screen.queryByAltText("Sheet 1")).toBeNull();
+    const card = document.querySelector<HTMLElement>("[data-blank-thumbnail]")!;
+    expect((card.parentElement as HTMLElement).style.paddingBottom).toBe("50%");
   });
 
   it("renders image sheets directly from their signed URL", () => {
@@ -189,6 +209,17 @@ describe("SheetsPanel", () => {
       fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
       fireEvent.click(screen.getByRole("menuitem", { name: "Rotate left" }));
       expect(onRotatePage).toHaveBeenCalledWith("f:0", -1);
+    });
+
+    it("adds a blank page above or below from the page menu", () => {
+      const onInsertBlankPage = vi.fn();
+      renderWithActions({ onInsertBlankPage });
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Blank page above" }));
+      expect(onInsertBlankPage).toHaveBeenCalledWith("f:1", "before");
+      fireEvent.click(screen.getByRole("button", { name: "Page 3 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Blank page below" }));
+      expect(onInsertBlankPage).toHaveBeenCalledWith("g:0", "after");
     });
 
     it("drops a dragged page before or after another", () => {
