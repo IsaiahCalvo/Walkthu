@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import { createPortal } from "react-dom";
+import { usePhoneWidth } from "../use-phone-width";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { PinSidebarPanel } from "./pin-sidebar-panel";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
@@ -302,8 +303,10 @@ export function PinSidebar({
   // the canvas viewport (right-[max(--notes-rail-width,--pin-sidebar-width)])
   // and zoom-controls reflow when the sidebar opens, mirroring how
   // notes-drawer pushes the canvas via --notes-rail-width.
+  // On a phone the sidebar covers the drawing rather than pushing it.
+  const isPhone = usePhoneWidth();
   useEffect(() => {
-    if (open) {
+    if (open && !isPhone) {
       document.documentElement.style.setProperty("--pin-sidebar-width", "380px");
     } else {
       document.documentElement.style.removeProperty("--pin-sidebar-width");
@@ -311,7 +314,7 @@ export function PinSidebar({
     return () => {
       document.documentElement.style.removeProperty("--pin-sidebar-width");
     };
-  }, [open]);
+  }, [open, isPhone]);
 
   if (!portalTarget) return null;
   return createPortal(
