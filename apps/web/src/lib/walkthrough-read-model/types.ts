@@ -111,6 +111,7 @@ export type AnnotationStrokeShape = {
   shape?: CanonicalAnnotationStroke["shape"];
   measure?: AnnotationMeasure;
   textMarkup?: TextMarkup;
+  stackOrder?: number;
 };
 export type AnnotationRecord = {
   id: string;

@@ -1,4 +1,4 @@
-import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
+import { normalizeAnnotationStroke, sortByStackOrder } from "@/lib/annotation-mutation";
 import type { FloorExportAnnotationRecord } from "./assemble-floor-export";
 import { PdfExportError, throwIfPdfExportAborted } from "./errors";
 import { PDF_EXPORT_LIMITS } from "./limits";
@@ -106,5 +106,6 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
       revision: Number(row.version),
     });
   }
-  return snapshot;
+  // Bring to front / Send to back: later entries draw on top.
+  return sortByStackOrder(snapshot);
 }

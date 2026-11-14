@@ -99,6 +99,7 @@ export type AnnotationStroke = {
   shape?: CanonicalAnnotationStroke["shape"];
   measure?: AnnotationMeasure;
   textMarkup?: TextMarkup;
+  stackOrder?: number;
 };
 
 export type CreateAnnotationInput = {

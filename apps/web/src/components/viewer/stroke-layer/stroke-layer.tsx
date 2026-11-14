@@ -42,7 +42,11 @@ import {
 } from "./mark-clipboard";
 import { createPortal } from "react-dom";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
-import type { AnnotationMutationRow } from "@/lib/annotation-mutation";
+import {
+  restackedOrder,
+  sortByStackOrder,
+  type AnnotationMutationRow,
+} from "@/lib/annotation-mutation";
 import type {
   AnnotationRecord as ServerAnnotationRecord,
   FloorRecord,
@@ -625,6 +629,17 @@ export function StrokeLayer({
         void handleDeleteAnnotations([annotation], null);
         return;
       }
+      if (command === "front" || command === "back") {
+        const stackOrder = restackedOrder(
+          effectiveByPage[pageKey] ?? [],
+          annotation.id,
+          command,
+        );
+        if (stackOrder !== null) {
+          void handleStrokeUpdated(annotation, { ...annotation.stroke, stackOrder });
+        }
+        return;
+      }
       if (!markCanCopy(stroke)) return;
       if (command === "duplicate") {
         create(
@@ -640,7 +655,14 @@ export function StrokeLayer({
         void handleDeleteAnnotations([annotation], null);
       }
     },
-    [clearSelection, handleDeleteAnnotations, handleStrokeFinalized, pages],
+    [
+      clearSelection,
+      effectiveByPage,
+      handleDeleteAnnotations,
+      handleStrokeFinalized,
+      handleStrokeUpdated,
+      pages,
+    ],
   );
   useEffect(() => {
     if (!ownsActiveViewer) return;
@@ -747,7 +769,7 @@ export function StrokeLayer({
   );
 }
 
-type MarkCommand = MarkClipboardCommand | "delete";
+type MarkCommand = MarkClipboardCommand | "delete" | "front" | "back";
 
 type PageStrokeOverlayProps = {
   floorId: string;
@@ -816,7 +838,7 @@ function PageStrokeOverlay({
   penStyle,
   highlighterStyle,
   textStyle,
-  annotations,
+  annotations: pageAnnotations,
   selectedAnnotationIds,
   liveStroke,
   onStrokeStart,
@@ -835,6 +857,9 @@ function PageStrokeOverlay({
   pageActions,
   onMarkCommand,
 }: PageStrokeOverlayProps) {
+  // Draw order (Bring to front / Send to back): later marks paint and take
+  // clicks on top.
+  const annotations = useMemo(() => sortByStackOrder(pageAnnotations), [pageAnnotations]);
   const svgRef = useRef<SVGSVGElement | null>(null);
   // Counter for rate-limited [draw:canvas:stroke-point] logging.
   const pointCounterRef = useRef(0);
@@ -2258,6 +2283,19 @@ function PageStrokeOverlay({
         },
         "separator",
         {
+          label: "Bring to front",
+          icon: "bringFront",
+          disabled: annotations[annotations.length - 1]?.id === menuAnnotation.id,
+          onSelect: () => onMarkCommand("front", menuAnnotation),
+        },
+        {
+          label: "Send to back",
+          icon: "sendBack",
+          disabled: annotations[0]?.id === menuAnnotation.id,
+          onSelect: () => onMarkCommand("back", menuAnnotation),
+        },
+        "separator",
+        {
           label: "Delete",
           icon: "trash",
           shortcut: "Del",
@@ -2296,7 +2334,7 @@ function PageStrokeOverlay({
       onSelect: () => onDeletePages([pageKey]),
     });
     return items;
-  }, [canvasMenu, hasCopiedMark, menuAnnotation, onMarkCommand, pageActions, pageKey]);
+  }, [annotations, canvasMenu, hasCopiedMark, menuAnnotation, onMarkCommand, pageActions, pageKey]);
 
   const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup && !selectedPoly
     ? visibleResizeCorners({
