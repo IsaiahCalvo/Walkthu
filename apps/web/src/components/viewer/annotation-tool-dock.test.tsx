@@ -57,6 +57,9 @@ describe("AnnotationToolDock", () => {
     const store = getStrokeStyleStore();
     store.setTextStyle({ textFormat: undefined });
     render(<AnnotationToolDock activeTool="callout" />);
+    fireEvent.click(screen.getByRole("button", { name: "Words in middle" }));
+    expect(store.getState().text.textFormat).toEqual({ verticalAlign: "middle" });
+    fireEvent.click(screen.getByRole("button", { name: "Words at top" }));
     fireEvent.change(screen.getByRole("combobox", { name: "Font" }), { target: { value: "Times" } });
     expect(store.getState().text.textFormat).toEqual({ fontFamily: "Times" });
 

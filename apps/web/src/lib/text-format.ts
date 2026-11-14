@@ -92,7 +92,7 @@ export function textFont(format: TextFormat | undefined) {
 export const TEXT_BORDER_WIDTHS = [1, 2, 4] as const;
 
 export type TextFormatPatch = Partial<
-  Pick<TextFormat, (typeof FLAGS)[number] | "textAlign" | "fontFamily" | "borderWidth">
+  Pick<TextFormat, (typeof FLAGS)[number] | "textAlign" | "verticalAlign" | "fontFamily" | "borderWidth">
 > & {
   /** A hex color, "transparent" for no fill, or null for the box's own default. */
   fillColor?: string | null;
@@ -114,6 +114,12 @@ export function patchTextFormat(
   if (patch.textAlign !== undefined) {
     if (patch.textAlign === "left") delete next.textAlign;
     else if ((TEXT_ALIGNS as readonly string[]).includes(patch.textAlign)) next.textAlign = patch.textAlign;
+  }
+  if (patch.verticalAlign !== undefined) {
+    if (patch.verticalAlign === "top") delete next.verticalAlign;
+    else if (patch.verticalAlign === "middle" || patch.verticalAlign === "bottom") {
+      next.verticalAlign = patch.verticalAlign;
+    }
   }
   if (patch.fontFamily !== undefined) {
     if (patch.fontFamily === DEFAULT_FONT) delete next.fontFamily;
@@ -175,6 +181,20 @@ export function markFontVars(format: TextFormat | undefined, letterSpacingPx?: n
     "--mark-font": textFont(format).css,
     ...(letterSpacingPx ? { "--mark-letter-spacing": `${letterSpacingPx}px` } : {}),
   } as Record<string, string>;
+}
+
+/**
+ * Places the words at the top, middle or bottom of their box (Survey's
+ * vertical alignment). For the shown box only: an editor stays top-aligned.
+ */
+export function textVerticalStyle(format: TextFormat | undefined) {
+  const align = format?.verticalAlign;
+  if (align !== "middle" && align !== "bottom") return {};
+  return {
+    display: "flex",
+    flexDirection: "column" as const,
+    justifyContent: align === "middle" ? "center" : "flex-end",
+  };
 }
 
 export type TextBoxFrame = {

@@ -550,6 +550,11 @@ const FORMAT_FLAGS = [
   { key: "underline", label: "Underline", glyph: "U", style: { textDecoration: "underline" } },
   { key: "strike", label: "Strikethrough", glyph: "S", style: { textDecoration: "line-through" } },
 ] as const;
+const FORMAT_VERTICAL = [
+  { value: "top", label: "Words at top", y: 3 },
+  { value: "middle", label: "Words in middle", y: 6.5 },
+  { value: "bottom", label: "Words at bottom", y: 10 },
+] as const;
 const FORMAT_ALIGNS = [
   { value: "left", label: "Align left", lines: [[2, 12], [2, 9], [2, 12], [2, 7]] },
   { value: "center", label: "Align center", lines: [[2, 12], [4, 8], [2, 12], [5, 6]] },
@@ -611,6 +616,22 @@ export function TextFormatControl({
                 strokeLinecap="round"
               />
             ))}
+          </svg>
+        </button>
+      ))}
+      <span className="mx-1 h-5 w-px bg-white/15" aria-hidden />
+      {FORMAT_VERTICAL.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-label={option.label}
+          aria-pressed={(format?.verticalAlign ?? "top") === option.value}
+          onClick={() => onChange({ verticalAlign: option.value })}
+          className={buttonClass}
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+            <rect x="1.5" y="1.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" strokeOpacity="0.45" />
+            <line x1="4" x2="10" y1={option.y} y2={option.y} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
         </button>
       ))}
