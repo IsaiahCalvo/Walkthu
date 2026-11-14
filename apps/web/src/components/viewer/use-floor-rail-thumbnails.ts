@@ -86,8 +86,18 @@ export function useFloorRailThumbnails({
   }, [caches, assetSignature]);
 
   const handleThumbnailVisible = useCallback(
-    (entry: SheetEntry) => {
-      if (entry.assetFormat !== "pdf") return;
+    (shown: SheetEntry) => {
+      if (shown.assetFormat !== "pdf") return;
+      // A blank page has no picture; its source page's thumbnail gives its shape.
+      const entry =
+        shown.blank && shown.sourcePageIndex !== undefined
+          ? {
+              ...shown,
+              blank: undefined,
+              key: `${shown.floorId}:${shown.sourcePageIndex}`,
+              pageIndex: shown.sourcePageIndex,
+            }
+          : shown;
       if (
         thumbnailsRef.current[entry.key] ||
         loadingThumbsRef.current.has(entry.key)

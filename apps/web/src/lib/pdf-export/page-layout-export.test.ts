@@ -123,4 +123,44 @@ describe("page order in exported PDFs", () => {
       [205, 0],
     ]);
   });
+
+  it("adds blank pages at their spot, sized like their source page, with their marks", async () => {
+    const source = await threePagePdf();
+    const ink = (id: string) => ({
+      type: "ink" as const,
+      id,
+      color: "#ff0000",
+      opacity: 1,
+      strokeWidthPx: 2,
+      paths: [[{ xPct: 0.1, yPct: 0.1 }, { xPct: 0.5, yPct: 0.5 }]],
+    });
+    const annotations: ExportAnnotationsByPage = {
+      1000002: [ink("00000000-0000-4000-8000-0000000000b1")],
+      1000003: [ink("00000000-0000-4000-8000-0000000000b2")],
+    };
+    const result = (await bakeAnnotationsIntoPdf(source, annotations, {
+      returnAudit: true,
+      pageLayout: {
+        floorId,
+        assetId,
+        order: [
+          { floorId, assetId, pageIndex: 0 },
+          { floorId, assetId, pageIndex: 1000001, sourcePageIndex: 2, blank: true },
+          { floorId, assetId, pageIndex: 1 },
+          { floorId, assetId, pageIndex: 2 },
+          { floorId, assetId, pageIndex: 1000002, sourcePageIndex: 2, blank: true, hidden: true },
+        ],
+      },
+    })) as BakeResult;
+    expect(await pageWidths(result.bytes)).toEqual([205, 207, 205, 207]);
+    const doc = await PDFDocument.load(result.bytes);
+    // The mark on the shown blank page lands on it; the deleted blank page and its mark are left out.
+    expect(result.audit.written).toBe(1);
+    const annotated = doc.getPages().map((page) => {
+      const annots = page.node.lookup(PDFName.of("Annots"));
+      return annots instanceof PDFArray ? annots.size() : 0;
+    });
+    expect(annotated).toEqual([0, 1, 0, 0]);
+  });
 });
+

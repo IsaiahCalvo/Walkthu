@@ -1,3 +1,4 @@
+import { isAddedPageIndex } from "@/lib/page-order";
 import type { PageOrderReference } from "@/lib/page-order";
 import {
   useCallback,
@@ -246,7 +247,8 @@ export function useViewerPageNavigation({
           ? activePdfDocuments.get(candidateFloorId)
           : undefined;
         if (!document) continue;
-        if (index === targetFloorIndex) {
+        // A blank page is not in the file, so the whole file's layout is readied.
+        if (index === targetFloorIndex && !isAddedPageIndex(pageIndex)) {
           requirements.push({
             document,
             kind: "page",

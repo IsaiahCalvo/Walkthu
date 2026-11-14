@@ -6,6 +6,8 @@ import {
   isNaturalPageOrder,
   movePageKeys,
   orderPages,
+  addedBlankPages,
+  nextAddedPageIndex,
   pageRotations,
   parsePageOrder,
   turnPageRotation,
@@ -136,5 +138,28 @@ describe("page order", () => {
     expect(turnPageRotation(270, 1)).toBe(0);
     expect(turnPageRotation(0, -1)).toBe(270);
     expect(turnPageRotation(180, -1)).toBe(90);
+  });
+
+  it("keeps blank pages, which name the file page they are sized from", () => {
+    const blank = { floorId: floorA, assetId: assetA, pageIndex: 1000001, sourcePageIndex: 2, blank: true };
+    expect(parsePageOrder([blank])).toEqual([blank]);
+    // An added index needs a source page, and only added indices may name one.
+    expect(parsePageOrder([{ ...blank, sourcePageIndex: undefined }])).toBeNull();
+    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1, sourcePageIndex: 0 }])).toBeNull();
+    expect(parsePageOrder([{ ...blank, blank: false }])).toBeNull();
+    // Copied pages are not made by Walkthru yet and are left out.
+    expect(parsePageOrder([{ floorId: floorA, assetId: assetA, pageIndex: 1000002, sourcePageIndex: 0 }])).toEqual([]);
+
+    const withBlank = [...pages, blank];
+    const visible = [key(pages[0]), key(blank), key(pages[1]), key(pages[2]), key(pages[3])];
+    const order = buildPageOrder(withBlank, visible, new Set())!;
+    expect(order[1]).toEqual(blank);
+    expect(isNaturalPageOrder(withBlank, order)).toBe(false);
+    expect(orderPages(withBlank, order).map(key)).toEqual(visible);
+    expect(addedBlankPages(floorA, assetA, order)).toEqual([blank]);
+    expect(addedBlankPages(floorA, assetB, order)).toEqual([]);
+    expect(floorExportPageLayout(floorA, assetA, 3, order)).toEqual([0, 1000001, 1, 2]);
+    expect(nextAddedPageIndex(withBlank, floorA)).toBe(1000002);
+    expect(nextAddedPageIndex(withBlank, floorB)).toBe(1000001);
   });
 });

@@ -59,8 +59,11 @@ function SheetThumbnail({
       : quarterTurn
         ? 10000 / 129
         : 129;
-  const imageSrc =
-    entry.assetFormat === "pdf" ? thumbnail?.src : entry.signedUrl ?? undefined;
+  const imageSrc = entry.blank
+    ? undefined
+    : entry.assetFormat === "pdf"
+      ? thumbnail?.src
+      : (entry.signedUrl ?? undefined);
 
   return (
     <div
@@ -91,6 +94,8 @@ function SheetThumbnail({
           }
           draggable={false}
         />
+      ) : entry.blank ? (
+        <div data-blank-thumbnail className="absolute inset-0" />
       ) : (
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] text-[var(--text-muted)]">
           Loading...
@@ -105,6 +110,8 @@ export type SheetPageActions = {
   onMovePage: (key: string, targetKey: string, position: "before" | "after") => void;
   /** Deletes pages from view (Undo brings them back). */
   onDeletePages: (keys: string[]) => void;
+  /** Adds an empty page, the size of this one, before or after it. */
+  onInsertBlankPage?: (key: string, position: "before" | "after") => void;
   /** Turns a page a quarter clockwise (1) or anticlockwise (-1). */
   onRotatePage?: (key: string, direction: 1 | -1) => void;
   pending?: boolean;
@@ -125,6 +132,7 @@ function SheetPageMenu({
   onMoveUp,
   onMoveDown,
   onRotate,
+  onInsertBlank,
   onDelete,
   onClose,
 }: {
@@ -136,6 +144,8 @@ function SheetPageMenu({
   onMoveDown: () => void;
   /** Absent when the page cannot turn. */
   onRotate?: (direction: 1 | -1) => void;
+  /** Absent when blank pages cannot be added here. */
+  onInsertBlank?: (position: "before" | "after") => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
@@ -157,7 +167,7 @@ function SheetPageMenu({
   }, [onClose]);
 
   const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
-  const top = Math.max(8, Math.min(menu.y, window.innerHeight - (onRotate ? 230 : 160)));
+  const top = Math.max(8, Math.min(menu.y, window.innerHeight - 160 - (onRotate ? 70 : 0) - (onInsertBlank ? 70 : 0)));
   const item =
     "flex w-full items-center gap-2 rounded px-2 py-[6px] text-left text-[12px] disabled:cursor-default disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)]";
   return createPortal(
@@ -214,6 +224,31 @@ function SheetPageMenu({
           >
             <RailIcon name="rotateLeft" size={14} color="currentColor" />
             Rotate left
+          </button>
+        </>
+      ) : null}
+      {onInsertBlank ? (
+        <>
+          <div className="my-1 h-px bg-[var(--border-1)]" />
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[var(--text-primary)]`}
+            disabled={disabled}
+            onClick={() => onInsertBlank("before")}
+          >
+            <RailIcon name="plus" size={14} color="currentColor" />
+            Blank page above
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={`${item} text-[var(--text-primary)]`}
+            disabled={disabled}
+            onClick={() => onInsertBlank("after")}
+          >
+            <RailIcon name="plus" size={14} color="currentColor" />
+            Blank page below
           </button>
         </>
       ) : null}
@@ -338,7 +373,10 @@ export function SheetsPanel({
               </div>
               <SheetThumbnail
                 entry={entry}
-                thumbnail={thumbnails[entry.key]}
+                thumbnail={
+                  thumbnails[entry.key] ??
+                  (entry.blank ? thumbnails[`${entry.floorId}:${entry.sourcePageIndex}`] : undefined)
+                }
                 onVisible={onThumbnailVisible}
               />
             </button>
@@ -425,6 +463,14 @@ export function SheetsPanel({
               ? (direction) => {
                   closeMenu();
                   pageActions.onRotatePage?.(menu.key, direction);
+                }
+              : undefined
+          }
+          onInsertBlank={
+            pageActions.onInsertBlankPage && entries[menuIndex]?.assetFormat === "pdf"
+              ? (position) => {
+                  closeMenu();
+                  pageActions.onInsertBlankPage?.(menu.key, position);
                 }
               : undefined
           }

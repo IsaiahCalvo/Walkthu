@@ -1,4 +1,5 @@
 import {
+  addedBlankPages,
   orderPages,
   pageRotations,
   type PageOrderReference,
@@ -21,6 +22,9 @@ export type SheetEntry = {
   assetStoragePath?: string;
   /** Clockwise view turn (Rotate page). */
   rotation?: PageRotationDegrees;
+  /** An added empty page, sized like its source page of the file. */
+  blank?: true;
+  sourcePageIndex?: number;
 };
 
 export type RailBookmark = {
@@ -217,6 +221,7 @@ export function deriveSheetEntries(
   nodes: NodeRecord[],
   pdfPageCounts: Record<string, number>,
   pageOrder: readonly PageOrderReference[] = [],
+  orderDisplay = true,
 ): SheetEntry[] {
   const entries: SheetEntry[] = [];
   let sheetNumber = 1;
@@ -250,10 +255,34 @@ export function deriveSheetEntries(
       });
       sheetNumber += 1;
     }
+
+    // Blank pages the salesperson added to this floor's file.
+    if (!isPdf) continue;
+    for (const blank of addedBlankPages(floor.id, activeAsset.id, pageOrder)) {
+      if (blank.sourcePageIndex >= pageCount) continue;
+      entries.push({
+        key: `${floor.id}:${blank.pageIndex}`,
+        floorId: floor.id,
+        pageIndex: blank.pageIndex,
+        sheetNumber,
+        title: `Sheet ${sheetNumber}`,
+        nodeCount: nodes.filter(
+          (node) => node.floor_id === floor.id && node.pageIndex === blank.pageIndex,
+        ).length,
+        thumbnailHint: "Blank",
+        assetFormat: activeAsset.format,
+        signedUrl: activeAsset.signedUrl,
+        assetId: activeAsset.id,
+        assetStoragePath: activeAsset.storage_path,
+        blank: true,
+        sourcePageIndex: blank.sourcePageIndex,
+      });
+      sheetNumber += 1;
+    }
   }
 
   // Sheet numbers follow the display order; deleted pages get none.
-  if (!pageOrder.length) return entries;
+  if (!orderDisplay || !pageOrder.length) return entries;
   const rotations = pageRotations(entries, pageOrder);
   return orderPages(entries, pageOrder).map((entry, index) => ({
     ...entry,
@@ -267,8 +296,9 @@ export function deriveSheetEntries(
 export function deriveAllPageEntries(
   floors: FloorRecord[],
   pdfPageCounts: Record<string, number>,
+  pageOrder: readonly PageOrderReference[] = [],
 ) {
-  return deriveSheetEntries(floors, [], pdfPageCounts);
+  return deriveSheetEntries(floors, [], pdfPageCounts, pageOrder, false);
 }
 
 export function resolveActiveFloorAsset(floor: FloorRecord) {

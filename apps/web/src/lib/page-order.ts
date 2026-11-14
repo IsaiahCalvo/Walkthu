@@ -14,6 +14,10 @@ export type PageOrderReference = {
   hidden?: true;
   /** Clockwise view turn, after Survey's Rotate page. Marks stay in page coordinates. */
   rotation?: PageRotationDegrees;
+  /** Added pages (index above the file's) name the file page they take their size from. */
+  sourcePageIndex?: number;
+  /** An added empty page, after Survey's Insert blank page. */
+  blank?: true;
 };
 
 const ROTATIONS: readonly unknown[] = [90, 180, 270];
@@ -26,9 +30,14 @@ export function turnPageRotation(current: number | undefined, direction: 1 | -1)
 
 export const MAX_ORDERED_PAGES = 2_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// The server also accepts copied ("virtual") pages above this index. Walkthru
-// does not make them yet, so they are left out of what it shows.
-const MAX_SOURCE_PAGE_INDEX = 1_000_000;
+// Pages added in Walkthru (blank pages) take an index above this one, so they
+// never clash with a page of the file. The server also accepts copied pages
+// there; Walkthru does not make those yet, so they are left out.
+export const MAX_SOURCE_PAGE_INDEX = 1_000_000;
+
+export function isAddedPageIndex(pageIndex: number) {
+  return pageIndex > MAX_SOURCE_PAGE_INDEX;
+}
 
 export function pageOrderKey(page: { floorId: string; pageIndex: number }) {
   return `${page.floorId}:${page.pageIndex}`;
@@ -51,11 +60,18 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
       !Number.isSafeInteger(record.pageIndex) ||
       record.pageIndex < 0 ||
       ("hidden" in record && record.hidden !== true) ||
-      ("rotation" in record && !ROTATIONS.includes(record.rotation))
+      ("rotation" in record && !ROTATIONS.includes(record.rotation)) ||
+      ("blank" in record && record.blank !== true) ||
+      (record.pageIndex > MAX_SOURCE_PAGE_INDEX) !== ("sourcePageIndex" in record) ||
+      ("sourcePageIndex" in record &&
+        (typeof record.sourcePageIndex !== "number" ||
+          !Number.isSafeInteger(record.sourcePageIndex) ||
+          record.sourcePageIndex < 0 ||
+          record.sourcePageIndex > MAX_SOURCE_PAGE_INDEX))
     ) {
       return null;
     }
-    if (record.pageIndex > MAX_SOURCE_PAGE_INDEX) continue;
+    if (record.pageIndex > MAX_SOURCE_PAGE_INDEX && record.blank !== true) continue;
     const page: PageOrderReference = {
       floorId: record.floorId.toLowerCase(),
       assetId: record.assetId.toLowerCase(),
@@ -63,6 +79,9 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
       ...(record.hidden === true ? { hidden: true as const } : {}),
       ...(ROTATIONS.includes(record.rotation)
         ? { rotation: record.rotation as PageRotationDegrees }
+        : {}),
+      ...(typeof record.sourcePageIndex === "number"
+        ? { sourcePageIndex: record.sourcePageIndex, blank: true as const }
         : {}),
     };
     const key = pageOrderKey(page);
@@ -73,7 +92,19 @@ export function parsePageOrder(value: unknown): PageOrderReference[] | null {
   return result;
 }
 
-type OrderablePage = { floorId: string; assetId?: string; pageIndex: number };
+type OrderablePage = {
+  floorId: string;
+  assetId?: string;
+  pageIndex: number;
+  sourcePageIndex?: number;
+  blank?: boolean;
+};
+
+function addedFields(page: OrderablePage) {
+  return isAddedPageIndex(page.pageIndex) && page.sourcePageIndex !== undefined
+    ? { sourcePageIndex: page.sourcePageIndex, blank: true as const }
+    : {};
+}
 
 function sameSource(page: OrderablePage, reference: PageOrderReference) {
   return !page.assetId || page.assetId.toLowerCase() === reference.assetId;
@@ -157,6 +188,7 @@ export function buildPageOrder(
       floorId: page.floorId,
       assetId: page.assetId,
       pageIndex: page.pageIndex,
+      ...addedFields(page),
       ...turn(key),
     });
   }
@@ -171,6 +203,7 @@ export function buildPageOrder(
       assetId: page.assetId,
       pageIndex: page.pageIndex,
       hidden: true,
+      ...addedFields(page),
       ...turn(key),
     });
   }
@@ -201,12 +234,13 @@ export function isNaturalPageOrder(
   if (ordered.length !== pages.length) return false;
   if (hiddenPageKeys(pages, order).size > 0) return false;
   if (Object.keys(pageRotations(pages, order)).length > 0) return false;
+  if (pages.some((page) => isAddedPageIndex(page.pageIndex))) return false;
   return ordered.every((page, index) => page === pages[index]);
 }
 
 /**
- * A floor's source pages (0-based) in export order: its visible pages in
- * display order. Deleted pages are left out.
+ * A floor's pages (0-based) in export order: its visible pages in display
+ * order, blank pages included by their added index. Deleted pages are left out.
  */
 export function floorExportPageLayout(
   floorId: string,
@@ -214,10 +248,40 @@ export function floorExportPageLayout(
   pageCount: number,
   order: readonly PageOrderReference[],
 ): number[] {
-  const pages = Array.from({ length: pageCount }, (_, pageIndex) => ({
-    floorId,
-    assetId,
-    pageIndex,
-  }));
+  const pages = [
+    ...Array.from({ length: pageCount }, (_, pageIndex) => ({
+      floorId,
+      assetId,
+      pageIndex,
+    })),
+    ...addedBlankPages(floorId, assetId, order),
+  ];
   return orderPages(pages, order).map((page) => page.pageIndex);
+}
+
+/** The blank pages the order adds to one floor's file, in index order. */
+export function addedBlankPages(
+  floorId: string,
+  assetId: string,
+  order: readonly PageOrderReference[],
+): (PageOrderReference & { sourcePageIndex: number })[] {
+  return order
+    .filter(
+      (page): page is PageOrderReference & { sourcePageIndex: number } =>
+        page.floorId === floorId &&
+        page.assetId === assetId.toLowerCase() &&
+        page.blank === true &&
+        page.sourcePageIndex !== undefined,
+    )
+    .sort((a, b) => a.pageIndex - b.pageIndex);
+}
+
+/** The index for a new blank page on a floor: one past the highest added page. */
+export function nextAddedPageIndex(pages: readonly { floorId: string; pageIndex: number }[], floorId: string) {
+  return (
+    pages.reduce(
+      (max, page) => (page.floorId === floorId ? Math.max(max, page.pageIndex) : max),
+      MAX_SOURCE_PAGE_INDEX,
+    ) + 1
+  );
 }

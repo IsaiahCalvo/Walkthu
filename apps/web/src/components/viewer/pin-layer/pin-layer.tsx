@@ -9,6 +9,7 @@ import { GlobalWorkspacePanel } from "./global-workspace-panel";
 import { AudioAttachModal } from "./audio-attach-modal";
 import { usePinReducer } from "./pin-state";
 import { PortalToPageWrapper } from "./page-wrapper-portal";
+import { usePageOrderDisplay } from "../page-order-display";
 import {
   bucketPinLayerNodesByPage,
   buildPinLayerPages,
@@ -173,7 +174,11 @@ export function PinLayer({
   }, [activeTool, dispatch]);
 
   // Enumerate all (floorId, pageIndex) pairs we need an overlay for.
-  const pages = useMemo(() => buildPinLayerPages(floors, pageCount), [floors, pageCount]);
+  const { addedPages } = usePageOrderDisplay();
+  const pages = useMemo(
+    () => buildPinLayerPages(floors, pageCount, addedPages),
+    [addedPages, floors, pageCount],
+  );
 
   // Merge server-fetched nodes with client-side optimistic adds (newly-placed
   // pins). Server wins on duplicate id — when revalidatePath does eventually

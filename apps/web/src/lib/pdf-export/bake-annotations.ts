@@ -5,6 +5,7 @@
 // Server- or browser-runnable: pdf-lib is isomorphic and this module imports
 // nothing Node-specific.
 
+import { isAddedPageIndex } from "@/lib/page-order";
 import { PDFArray, PDFName, PDFNumber, PDFWriter } from "pdf-lib";
 import type { PDFDocument, PDFPage } from "pdf-lib";
 import { writeAndAttach, type AdapterContext } from "./adapters";
@@ -28,8 +29,10 @@ import { enforcePdfSourceStructureLimits } from "./source-structure-preflight";
 import { applyImportedPdfAnnotationEdits } from "./imported-edit-bake";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 import {
+  appendBlankExportPages,
   applyExportPageLayout,
   applyExportPageRotations,
+  exportPageIndex,
   resolveExportPageLayout,
   resolveExportPageRotations,
   type ExportPageLayout,
@@ -240,6 +243,9 @@ export async function bakeAnnotationsIntoPdf(
   enforceSourceNativeAnnotationLimit(pdfDoc);
   const pageLayout = resolveExportPageLayout(options.pageLayout, pageCount);
   const keptPages = pageLayout ? new Set(pageLayout) : null;
+  // Blank pages go on the end first, so their marks have a page to land on;
+  // the layout then moves them into place.
+  const blankPages = appendBlankExportPages(pdfDoc, options.pageLayout, pageLayout);
   const audit: BakeAudit = {
     totalConsidered: 0,
     written: 0,
@@ -257,12 +263,14 @@ export async function bakeAnnotationsIntoPdf(
   // exact deterministic /NM is replaced immediately before its rewrite.
   for (const [pageKey, annotations] of Object.entries(annotationsByPage)) {
     const pageIndex = Number.parseInt(pageKey, 10) - 1;
-    if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= pageCount) {
+    const added = isAddedPageIndex(pageIndex);
+    if (!Number.isInteger(pageIndex) || pageIndex < 0 || (!added && pageIndex >= pageCount)) {
       throw new PdfExportError("An annotation points to a page missing from the source PDF.");
     }
     // Marks on a deleted page leave with it.
     if (keptPages && !keptPages.has(pageIndex)) continue;
-    const page = pdfDoc.getPage(pageIndex);
+    if (added && !blankPages.has(pageIndex)) continue;
+    const page = pdfDoc.getPage(exportPageIndex(pageIndex, blankPages));
     const media = pageBoxSize(page);
     const rotation = pageRotation(page);
     const annots = ensureAnnotsArray(pdfDoc, page);
@@ -296,8 +304,21 @@ export async function bakeAnnotationsIntoPdf(
     }
   }
 
-  applyExportPageRotations(pdfDoc, resolveExportPageRotations(options.pageLayout, pageCount));
-  if (pageLayout) applyExportPageLayout(pdfDoc, pageLayout);
+  const rotations = resolveExportPageRotations(options.pageLayout, pageCount);
+  applyExportPageRotations(
+    pdfDoc,
+    new Map(
+      [...rotations]
+        .filter(([index]) => !isAddedPageIndex(index) || blankPages.has(index))
+        .map(([index, rotation]) => [exportPageIndex(index, blankPages), rotation]),
+    ),
+  );
+  if (pageLayout) {
+    applyExportPageLayout(
+      pdfDoc,
+      pageLayout.map((index) => exportPageIndex(index, blankPages)),
+    );
+  }
   throwIfPdfExportAborted(options.signal);
   // Nothing in this export lane queues embeddable fonts/images, but flushing
   // keeps the size preflight exact if that changes. Default-page insertion and

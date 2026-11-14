@@ -21,6 +21,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { usePageOrderDisplay } from "../page-order-display";
 import { createPortal } from "react-dom";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationMutationRow } from "@/lib/annotation-mutation";
@@ -551,9 +552,10 @@ export function StrokeLayer({
     handleStrokeCancel,
   } = useLiveStrokeState(handleStrokeFinalized);
 
+  const { addedPages } = usePageOrderDisplay();
   const pages = useMemo(
-    () => enumerateStrokeLayerPages(floors, pageCount),
-    [floors, pageCount],
+    () => enumerateStrokeLayerPages(floors, pageCount, addedPages),
+    [addedPages, floors, pageCount],
   );
 
   const visibleMutationError = mutationError ?? historyError;

@@ -108,6 +108,7 @@ export function allAnnotationsApiUrl(walkthroughId: string): string {
 export function enumerateStrokeLayerPages(
   floors: ReadonlyArray<Pick<FloorRecord, "id">>,
   pageCount: Record<string, number>,
+  addedPages: readonly { floorId: string; pageIndex: number }[] = [],
 ): StrokeLayerPage[] {
   const result: StrokeLayerPage[] = [];
   for (const f of floors) {
@@ -118,6 +119,11 @@ export function enumerateStrokeLayerPages(
         pageIndex: i,
         pageKey: pageKeyFor(f.id, i),
       });
+    }
+    // Blank pages take marks like any page.
+    for (const page of addedPages) {
+      if (page.floorId !== f.id) continue;
+      result.push({ floorId: f.id, pageIndex: page.pageIndex, pageKey: pageKeyFor(f.id, page.pageIndex) });
     }
   }
   return result;

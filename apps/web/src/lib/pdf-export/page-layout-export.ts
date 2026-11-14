@@ -1,7 +1,9 @@
 import { PDFArray, PDFDict, PDFName, PDFRef, degrees } from "pdf-lib";
 import type { PDFDocument } from "pdf-lib";
 import {
+  addedBlankPages,
   floorExportPageLayout,
+  isAddedPageIndex,
   pageRotations,
   type PageOrderReference,
 } from "@/lib/page-order";
@@ -39,13 +41,48 @@ export function resolveExportPageRotations(
     assetId: layout.assetId,
     pageIndex,
   }));
-  const turned = pageRotations(pages, layout.order);
+  const all = [...pages, ...addedBlankPages(layout.floorId, layout.assetId, layout.order)];
+  const turned = pageRotations(all, layout.order);
   return new Map(
-    pages.flatMap((page) => {
+    all.flatMap((page) => {
       const rotation = turned[`${page.floorId}:${page.pageIndex}`];
       return rotation ? [[page.pageIndex, rotation] as const] : [];
     }),
   );
+}
+
+/**
+ * Adds the blank pages the layout shows to the end of the file, each the size
+ * its source page shows at, and returns where each one landed. Deleted blank
+ * pages are not added.
+ */
+export function appendBlankExportPages(
+  pdfDoc: PDFDocument,
+  layout: ExportPageLayout | undefined,
+  shown: readonly number[] | null,
+): Map<number, number> {
+  const placed = new Map<number, number>();
+  if (!layout || !shown) return placed;
+  const visible = new Set(shown);
+  const pages = pdfDoc.getPages();
+  for (const blank of addedBlankPages(layout.floorId, layout.assetId, layout.order)) {
+    if (!visible.has(blank.pageIndex)) continue;
+    const source = pages[blank.sourcePageIndex];
+    if (!source) throw new PdfExportError("A blank page takes its size from a page missing from the PDF.");
+    const { width, height } = source.getSize();
+    const turned = source.getRotation().angle % 180 !== 0;
+    pdfDoc.addPage(turned ? [height, width] : [width, height]);
+    placed.set(blank.pageIndex, pdfDoc.getPageCount() - 1);
+  }
+  return placed;
+}
+
+/** A layout or rotation index in the file after blank pages were added. */
+export function exportPageIndex(index: number, placed: ReadonlyMap<number, number>) {
+  if (!isAddedPageIndex(index)) return index;
+  const at = placed.get(index);
+  if (at === undefined) throw new PdfExportError("The page order points to a blank page that was not added.");
+  return at;
 }
 
 /**
