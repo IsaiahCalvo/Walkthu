@@ -8,6 +8,7 @@ import {
   type SetStateAction,
 } from "react";
 import { clampTransform, type ViewerTransform } from "./viewer-transform";
+import { findFitPageRect, fitTransformForPage } from "./viewer-fit";
 
 type ViewerSize = {
   w: number;
@@ -50,21 +51,53 @@ export function useViewerInitialCentering({
       return { layerW, layerH, viewportW, viewportH };
     };
 
+    // Open on the first page fitted to the viewer, as Survey does, so a
+    // 36 x 24 in sheet opens whole rather than as a corner at 100%.
+    // Refit when pages get their real sizes or the viewer gets wider or
+    // narrower, but not when only its height changes: a tool's sub-row
+    // opening must not move the page under the pointer.
+    let fittedFor: { layerW: number; layerH: number; viewportW: number } | null = null;
     const recenter = () => {
       const { layerW, layerH, viewportW, viewportH } = measure();
       if (userMovedRef.current) return;
       if (layerW === 0 || viewportW === 0) return;
-      const next = clampTransform(
-        {
-          tx: Math.max(0, (viewportW - layerW) / 2),
-          ty: VIEWER_TOP_INSET,
-          scale: 1,
-        },
-        viewportW,
-        viewportH,
-        layerW,
-        layerH,
-      );
+      if (
+        fittedFor &&
+        fittedFor.layerW === layerW &&
+        fittedFor.layerH === layerH &&
+        fittedFor.viewportW === viewportW
+      ) {
+        return;
+      }
+      fittedFor = { layerW, layerH, viewportW };
+      const firstPageKey =
+        layer.querySelector<HTMLElement>("[data-page-key]")?.dataset.pageKey ?? null;
+      const pageRect = firstPageKey
+        ? findFitPageRect(viewport, layer, transformRef.current.scale, firstPageKey)
+        : null;
+      const fitted = pageRect
+        ? fitTransformForPage(
+            "fit-page",
+            { w: viewportW, h: viewportH },
+            { w: layerW, h: layerH },
+            pageRect,
+          )
+        : null;
+      const next =
+        fitted ??
+        clampTransform(
+          {
+            tx: Math.max(0, (viewportW - layerW) / 2),
+            ty: VIEWER_TOP_INSET,
+            scale: 1,
+          },
+          viewportW,
+          viewportH,
+          layerW,
+          layerH,
+        );
+      const prev = transformRef.current;
+      if (prev.tx === next.tx && prev.ty === next.ty && prev.scale === next.scale) return;
       transformRef.current = next;
       setTransform(next);
     };

@@ -1,0 +1,106 @@
+import type { FitMode } from "./zoom-controls-model";
+import {
+  MAX_SCALE,
+  MIN_SCALE,
+  clamp,
+  clampTransform,
+  type ViewerTransform,
+} from "./viewer-transform";
+
+/** Space kept between a fitted page and the viewer's edges, in screen px. */
+export const FIT_MARGIN_PX = 16;
+
+type Size = { w: number; h: number };
+/** A page's box inside the zoom layer, in unscaled layer px. */
+export type LayerPageRect = { x: number; y: number; w: number; h: number };
+
+/** The zoom that fits one page to the viewer (Survey's fitPage / fitWidth / fitHeight). */
+export function fitScaleForPage(
+  mode: FitMode,
+  viewport: Size,
+  page: Size,
+  margin: number = FIT_MARGIN_PX,
+): number | null {
+  if (!(page.w > 0) || !(page.h > 0) || !(viewport.w > 0) || !(viewport.h > 0)) {
+    return null;
+  }
+  const widthScale = Math.max(1, viewport.w - margin * 2) / page.w;
+  const heightScale = Math.max(1, viewport.h - margin * 2) / page.h;
+  const scale =
+    mode === "fit-width"
+      ? widthScale
+      : mode === "fit-height"
+        ? heightScale
+        : Math.min(widthScale, heightScale);
+  return clamp(scale, MIN_SCALE, MAX_SCALE);
+}
+
+/**
+ * The view that fits `page` with the given mode: centred across, and centred
+ * down when it fits the height, otherwise its top just under the margin.
+ */
+export function fitTransformForPage(
+  mode: FitMode,
+  viewport: Size,
+  layer: Size,
+  page: LayerPageRect,
+  margin: number = FIT_MARGIN_PX,
+): ViewerTransform | null {
+  const scale = fitScaleForPage(mode, viewport, page, margin);
+  if (scale === null) return null;
+  const pageScreenH = page.h * scale;
+  const tx = viewport.w / 2 - (page.x + page.w / 2) * scale;
+  const ty =
+    pageScreenH <= viewport.h - margin * 2
+      ? viewport.h / 2 - (page.y + page.h / 2) * scale
+      : margin - page.y * scale;
+  return clampTransform({ tx, ty, scale }, viewport.w, viewport.h, layer.w, layer.h);
+}
+
+/**
+ * The page to fit: the active page when it is in the layer, else the page
+ * nearest the middle of the viewer. Returns its box in unscaled layer px.
+ */
+export function findFitPageRect(
+  viewport: HTMLElement,
+  layer: HTMLElement,
+  scale: number,
+  activePageKey: string | null,
+): LayerPageRect | null {
+  if (!(scale > 0)) return null;
+  const pages = [...layer.querySelectorAll<HTMLElement>("[data-page-key]")];
+  if (pages.length === 0) return null;
+  const viewportRect = viewport.getBoundingClientRect();
+  const midY = viewportRect.top + viewportRect.height / 2;
+  let page =
+    (activePageKey &&
+      pages.find((candidate) => candidate.dataset.pageKey === activePageKey)) ||
+    null;
+  if (!page) {
+    let best = Infinity;
+    for (const candidate of pages) {
+      const rect = candidate.getBoundingClientRect();
+      const distance =
+        midY < rect.top ? rect.top - midY : midY > rect.bottom ? midY - rect.bottom : 0;
+      if (distance < best) {
+        best = distance;
+        page = candidate;
+      }
+    }
+  }
+  if (!page) return null;
+  const layerRect = layer.getBoundingClientRect();
+  // Read the scale the layer is drawn at now; the caller's copy can be a
+  // frame ahead of what is on screen.
+  const drawnScale =
+    layer.offsetWidth > 0 && layerRect.width > 0
+      ? layerRect.width / layer.offsetWidth
+      : scale;
+  const rect = page.getBoundingClientRect();
+  return {
+    x: (rect.left - layerRect.left) / drawnScale,
+    y: (rect.top - layerRect.top) / drawnScale,
+    w: rect.width / drawnScale,
+    h: rect.height / drawnScale,
+  };
+}

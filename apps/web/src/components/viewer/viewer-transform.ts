@@ -1,6 +1,7 @@
 export type ViewerTransform = { tx: number; ty: number; scale: number };
 
-export const MIN_SCALE = 0.25;
+// Low enough to fit a 36 x 24 in sheet on a phone (about 8%).
+export const MIN_SCALE = 0.05;
 export const MAX_SCALE = 14;
 export const MAX_SETTLED_RASTER_SCALE = MAX_SCALE;
 export const WHEEL_ZOOM_SENSITIVITY_MOUSE = 0.00145;
