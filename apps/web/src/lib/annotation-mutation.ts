@@ -52,7 +52,38 @@ export type CanonicalAnnotationStroke = {
   };
   measure?: AnnotationMeasure;
   textMarkup?: TextMarkup;
+  /**
+   * Draw order on its page (Survey's Bring to front / Send to back): higher
+   * draws on top; marks without one count as 0 and keep their saved order.
+   */
+  stackOrder?: number;
 };
+
+/** Largest stack order the database accepts, either sign. */
+export const MAX_STACK_ORDER = 1_000_000_000;
+
+/**
+ * The stack order that puts a mark on top of (or under) every other mark on
+ * its page. Null when nothing else is on the page or the order would run out.
+ */
+export function restackedOrder(
+  marks: readonly { id: string; stroke: { stackOrder?: number } }[],
+  id: string,
+  to: "front" | "back",
+): number | null {
+  const others = marks.filter((mark) => mark.id !== id).map((mark) => mark.stroke.stackOrder ?? 0);
+  if (others.length === 0) return null;
+  const next = to === "front" ? Math.max(...others) + 1 : Math.min(...others) - 1;
+  return Math.abs(next) > MAX_STACK_ORDER ? null : next;
+}
+
+/** Sorts marks into draw order, bottom first. Ties keep their given order. */
+export function sortByStackOrder<T extends { stroke: { stackOrder?: number } }>(
+  marks: readonly T[],
+): T[] {
+  if (!marks.some((mark) => mark.stroke.stackOrder)) return marks as T[];
+  return [...marks].sort((a, b) => (a.stroke.stackOrder ?? 0) - (b.stroke.stackOrder ?? 0));
+}
 
 /** Line endings the database accepts (Survey's set). */
 export const ARROWHEAD_STYLES = [
@@ -349,6 +380,7 @@ export function normalizeAnnotationStroke(
       "shape",
       "measure",
       "textMarkup",
+      "stackOrder",
     ]) ||
     !Array.isArray(value.points)
   ) {
@@ -483,6 +515,14 @@ export function normalizeAnnotationStroke(
   ) {
     return { ok: false };
   }
+  if (
+    value.stackOrder !== undefined &&
+    (typeof value.stackOrder !== "number" ||
+      !Number.isFinite(value.stackOrder) ||
+      Math.abs(value.stackOrder) > MAX_STACK_ORDER)
+  ) {
+    return { ok: false };
+  }
   let textMarkup: TextMarkup | null = null;
   if (value.textMarkup !== undefined) {
     textMarkup = normalizeTextMarkup(value.textMarkup);
@@ -558,6 +598,9 @@ export function normalizeAnnotationStroke(
         ? {}
         : { measure: copyMeasure(value.measure as AnnotationMeasure) }),
       ...(textMarkup ? { textMarkup } : {}),
+      ...(typeof value.stackOrder === "number" && value.stackOrder !== 0
+        ? { stackOrder: value.stackOrder }
+        : {}),
     },
     points: pointCount,
   };

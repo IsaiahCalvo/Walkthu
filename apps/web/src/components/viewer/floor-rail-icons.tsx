@@ -18,7 +18,9 @@ export type RailIconName =
   | "rotateLeft"
   | "copy"
   | "cut"
-  | "paste";
+  | "paste"
+  | "bringFront"
+  | "sendBack";
 
 export function RailIcon({
   name,
@@ -171,6 +173,20 @@ export function RailIcon({
         <svg {...common}>
           <path d="M9 4h6v3H9z" stroke={color} strokeWidth="1.6" strokeLinejoin="round" />
           <path d="M9 5.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15" stroke={color} strokeWidth="1.6" />
+        </svg>
+      );
+    case "bringFront":
+      return (
+        <svg {...common}>
+          <rect x="4" y="9" width="11" height="11" rx="1.5" stroke={color} strokeWidth="1.6" strokeDasharray="2 2" />
+          <rect x="9" y="4" width="11" height="11" rx="1.5" fill={color} fillOpacity="0.25" stroke={color} strokeWidth="1.6" />
+        </svg>
+      );
+    case "sendBack":
+      return (
+        <svg {...common}>
+          <rect x="9" y="4" width="11" height="11" rx="1.5" fill={color} fillOpacity="0.25" stroke={color} strokeWidth="1.6" />
+          <rect x="4" y="9" width="11" height="11" rx="1.5" fill="var(--bg-chrome)" stroke={color} strokeWidth="1.6" />
         </svg>
       );
     case "rotateRight":
