@@ -1,0 +1,74 @@
+name: Full backup
+
+# Manual full copy of the hosted Supabase project: database roles, schema and
+# data (sign-in accounts included) through the Supabase CLI, and every stored
+# file through the service key the Management API hands out at run time.
+# Written for the suite move (KAL-577): Walkthru's project is on the Free plan,
+# which keeps no backups. The copy is a workflow artifact of this private repo,
+# kept 90 days. The log shows counts only.
+#
+# Manual only (workflow_dispatch): like the advisor gate, the access token is
+# never given to pull requests.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 2.109.0
+
+      - name: Link hosted Supabase project
+        run: supabase link --project-ref "${SUPABASE_PROJECT_REF}" --yes
+
+      - name: Dump database (roles, schema, data)
+        run: |
+          mkdir -p backup
+          supabase db dump --linked --role-only -f backup/roles.sql
+          supabase db dump --linked -f backup/schema.sql
+          supabase db dump --linked --use-copy --data-only -f backup/data.sql
+          # Rows per table, from the COPY blocks (counts only in the log).
+          awk '/^COPY /{t=$2; n=0; next} /^\\\.$/{if (t) print t "\t" n; t=""; next} t{n++}' backup/data.sql > backup/row-counts.tsv
+          echo "[full-backup] $(wc -l < backup/row-counts.tsv) tables, $(awk -F'\t' '{s+=$2} END {print s+0}' backup/row-counts.tsv) rows"
+
+      - name: Download every stored file
+        shell: bash
+        run: |
+          key="$(curl --fail --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.name == "service_role" or .type == "secret") | .api_key][0] // empty')"
+          [ -n "$key" ] || { echo "No service key from the Management API."; exit 1; }
+          echo "::add-mask::$key"
+          SUPABASE_URL="https://$SUPABASE_PROJECT_REF.supabase.co" SUPABASE_SERVICE_ROLE_KEY="$key" \
+            node scripts/full-backup-files.mjs backup
+
+      - name: Save the copy
+        uses: actions/upload-artifact@v7
+        with:
+          name: supabase-full-backup-${{ github.run_id }}
+          path: backup/
+          retention-days: 90
+          if-no-files-found: error
