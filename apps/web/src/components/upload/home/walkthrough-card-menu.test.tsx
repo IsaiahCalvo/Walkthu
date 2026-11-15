@@ -50,10 +50,25 @@ describe("walkthrough card menu", () => {
     renderHome({ onWalkthroughAction });
     fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual(["Open", "Rename…", "Share…", "Delete…"]);
+    expect(items).toEqual(["Open", "Rename…", "Duplicate", "Share…", "Delete…"]);
     fireEvent.click(screen.getByRole("menuitem", { name: "Rename…" }));
     expect(onWalkthroughAction).toHaveBeenCalledWith("rename", card);
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("offers Duplicate and shows its progress and failure", () => {
+    const onWalkthroughAction = vi.fn();
+    renderHome({ onWalkthroughAction });
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate" }));
+    expect(onWalkthroughAction).toHaveBeenCalledWith("duplicate", card);
+
+    cleanup();
+    renderHome({ actionNotice: { kind: "busy", text: "Duplicating “Lobby walk”…" } });
+    expect(screen.getByRole("status").textContent).toBe("Duplicating “Lobby walk”…");
+    cleanup();
+    renderHome({ actionNotice: { kind: "error", text: "Couldn’t duplicate: try again." } });
+    expect(screen.getByRole("alert").textContent).toBe("Couldn’t duplicate: try again.");
   });
 
   it("opens on right-click and closes on Escape", () => {

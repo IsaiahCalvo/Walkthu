@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-export type WalkthroughCardAction = "open" | "rename" | "share" | "delete";
+export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "delete";
 
 export type WalkthroughCardMenuState = {
   walkthroughId: string;
@@ -17,6 +17,7 @@ const MENU_WIDTH = 180;
 const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: boolean }> = [
   { action: "open", label: "Open" },
   { action: "rename", label: "Rename…" },
+  { action: "duplicate", label: "Duplicate" },
   { action: "share", label: "Share…" },
   { action: "delete", label: "Delete…", danger: true },
 ];
