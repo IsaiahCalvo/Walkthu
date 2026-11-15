@@ -15,7 +15,12 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } fr
 import * as Clipboard from "expo-clipboard";
 import type { Session } from "@supabase/supabase-js";
 import { buildAudioRange, captureWindowForTimestamp } from "@walkthrough/shared";
-import type { LocalWalkthrough, LocalNode, LocalNote } from "@/storage/localDatabase";
+import type {
+  LocalWalkthrough,
+  LocalNode,
+  LocalNodeType,
+  LocalNote,
+} from "@/storage/localDatabase";
 import {
   createMediaAsset,
   createNode,
@@ -23,6 +28,7 @@ import {
   deleteNode,
   deleteNote,
   getLocalAudioRecording,
+  listCachedNodeTypes,
   listNodes,
   listNotes,
   updateNode,
@@ -33,7 +39,8 @@ import {
   ensureWalkthroughFolders,
   writeWalkthroughManifest,
 } from "@/storage/walkthroughFiles";
-import { syncOutbox } from "@/sync/syncQueue";
+import { pullRemoteNodeFields, syncOutbox } from "@/sync/syncQueue";
+import { isMobileFeatureOn } from "@/lib/releaseChannel";
 import { CameraCapture } from "./CameraCapture";
 import {
   runRecordingStartOnce,
@@ -89,6 +96,11 @@ export function CaptureScreen({
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [nodeTitle, setNodeTitle] = useState("");
+  const [nodeLocation, setNodeLocation] = useState("");
+  const [nodeTypes, setNodeTypes] = useState<LocalNodeType[]>([]);
+  // New nodes get the Category picked last (KAL-586). Null = Default node.
+  const [nextNodeTypeId, setNextNodeTypeId] = useState<string | null>(null);
+  const suiteOn = isMobileFeatureOn("suite");
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -118,6 +130,10 @@ export function CaptureScreen({
     setNodeTitle(selectedNode?.title ?? "");
   }, [selectedNode?.id, selectedNode?.title]);
 
+  useEffect(() => {
+    setNodeLocation(selectedNode?.location ?? "");
+  }, [selectedNode?.id, selectedNode?.location]);
+
   async function bootstrap() {
     await ensureWalkthroughFolders(walkthrough.id);
     await writeWalkthroughManifest(walkthrough.id, walkthrough);
@@ -127,6 +143,7 @@ export function CaptureScreen({
   async function reloadLocalContent() {
     setNodes(await listNodes(walkthrough.id, session.user.id));
     setNotes(await listNotes(walkthrough.id, session.user.id));
+    setNodeTypes(await listCachedNodeTypes(walkthrough.id, session.user.id));
   }
 
   async function startRecording() {
@@ -238,6 +255,9 @@ export function CaptureScreen({
       xPct: 0.5,
       yPct: 0.5,
       recordingMs: elapsedMs,
+      nodeTypeId: nodeTypes.some((type) => type.id === nextNodeTypeId)
+        ? nextNodeTypeId
+        : null,
     });
     setSelectedNodeId(id);
     await reloadLocalContent();
@@ -273,6 +293,30 @@ export function CaptureScreen({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
       title: nodeTitle,
+    });
+    await reloadLocalContent();
+  }
+
+  async function chooseCategory(nodeTypeId: string | null) {
+    setNextNodeTypeId(nodeTypeId);
+    if (!selectedNode || selectedNode.node_type_id === nodeTypeId) return;
+    await updateNode({
+      id: selectedNode.id,
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+      nodeTypeId,
+    });
+    await reloadLocalContent();
+  }
+
+  async function saveSelectedNodeLocation() {
+    if (!selectedNode) return;
+    if ((selectedNode.location ?? "") === nodeLocation.trim()) return;
+    await updateNode({
+      id: selectedNode.id,
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+      location: nodeLocation,
     });
     await reloadLocalContent();
   }
@@ -390,6 +434,14 @@ export function CaptureScreen({
 
   async function runSync() {
     const result = await syncOutbox(session.user.id);
+    if (result.outcome !== "offline" && result.outcome !== "aborted") {
+      try {
+        await pullRemoteNodeFields(session.user.id);
+      } catch {
+        // Web edits come down on the next sync; local work is unaffected.
+      }
+      await reloadLocalContent();
+    }
     if (lastRecordingId) {
       setSyncMessage(
         audioSyncMessage(await getLocalAudioRecording(lastRecordingId)),
@@ -481,6 +533,38 @@ export function CaptureScreen({
           </Pressable>
         </View>
 
+        {nodeTypes.length > 0 ? (
+          <View style={styles.panel}>
+            <Text style={styles.panelTitle}>
+              {selectedNode ? "Category" : "Category for new nodes"}
+            </Text>
+            <View style={styles.buttonRow}>
+              {[{ id: null, name: "Default", color: null }, ...nodeTypes].map((type) => {
+                const active = selectedNode
+                  ? (selectedNode.node_type_id ?? null) === type.id
+                  : nextNodeTypeId === type.id;
+                return (
+                  <Pressable
+                    key={type.id ?? "default"}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => void chooseCategory(type.id)}
+                    style={[
+                      styles.chip,
+                      active && styles.chipActive,
+                      type.color ? { borderColor: type.color } : null,
+                    ]}
+                  >
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                      {type.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+
         {selectedNode ? (
           <View style={styles.panel}>
             <Text style={styles.panelTitle}>Selected node</Text>
@@ -490,6 +574,17 @@ export function CaptureScreen({
               placeholder="Node title"
               style={styles.singleLineInput}
             />
+            {suiteOn ? (
+              <TextInput
+                value={nodeLocation}
+                onChangeText={setNodeLocation}
+                onBlur={() => void saveSelectedNodeLocation()}
+                onSubmitEditing={() => void saveSelectedNodeLocation()}
+                placeholder="Location (room or area)"
+                maxLength={200}
+                style={styles.singleLineInput}
+              />
+            ) : null}
             <View style={styles.buttonRow}>
               <Pressable onPress={renameSelectedNode} style={styles.secondaryButton}>
                 <Text style={styles.secondaryButtonText}>Rename node</Text>
@@ -671,5 +766,16 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   selectedNoteRow: { borderWidth: 1, borderColor: "#2563eb" },
+  chip: {
+    borderWidth: 1,
+    borderColor: "#cbd3df",
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: "#fff",
+  },
+  chipActive: { backgroundColor: "#1d4ed8", borderColor: "#1d4ed8" },
+  chipText: { color: "#344054", fontWeight: "600" },
+  chipTextActive: { color: "#fff" },
   noteRowText: { color: "#344054" },
 });

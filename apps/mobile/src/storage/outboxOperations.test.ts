@@ -121,7 +121,8 @@ describe("mobile outbox replay planning", () => {
         owner_id: "owner-1",
         walkthrough_id: "wt-1",
         floor_id: "floor-1",
-        node_type_id: "forged-cross-scope-type",
+        node_type_id: "5d9f2f1c-1111-4222-8333-944455556666",
+        location: "Kitchen",
         client_id: "node-1",
         title: "Pin",
         page_index: 0,
@@ -146,13 +147,13 @@ describe("mobile outbox replay planning", () => {
         page_index: 0,
         x_pct: 0.5,
         y_pct: 0.25,
+        // The database refuses a Category outside this walkthrough's scope.
+        node_type_id: "5d9f2f1c-1111-4222-8333-944455556666",
+        location: "Kitchen",
       },
     });
     expect((insert as { payload: Record<string, unknown> }).payload).not.toHaveProperty(
       "updated_at",
-    );
-    expect((insert as { payload: Record<string, unknown> }).payload).not.toHaveProperty(
-      "node_type_id",
     );
 
     const update = buildOutboxReplayPlan({
@@ -187,6 +188,83 @@ describe("mobile outbox replay planning", () => {
     expect((update as { patch: Record<string, unknown> }).patch).not.toHaveProperty(
       "node_id",
     );
+  });
+
+  it("carries a node's Category and Location offline (KAL-586/587)", () => {
+    const typeId = "5d9f2f1c-1111-4222-8333-944455556666";
+    const insert = buildOutboxReplayPlan({
+      entity: "nodes",
+      entityId: "node-2",
+      operation: "insert",
+      payload: {
+        id: "node-2",
+        owner_id: "owner-1",
+        walkthrough_id: "wt-1",
+        floor_id: "floor-1",
+        client_id: "node-2",
+        title: "Node 2",
+        page_index: 0,
+        x_pct: 0.5,
+        y_pct: 0.5,
+        node_type_id: typeId,
+        location: "Lobby",
+        suite_device_id: "forged",
+        building: "forged",
+      },
+      version: 1,
+    });
+    const payload = (insert as { payload: Record<string, unknown> }).payload;
+    expect(payload).toMatchObject({ node_type_id: typeId, location: "Lobby" });
+    // The server owns the shared id and the page's Building, Wing and Floor.
+    expect(payload).not.toHaveProperty("suite_device_id");
+    expect(payload).not.toHaveProperty("building");
+
+    const update = buildOutboxReplayPlan({
+      entity: "nodes",
+      entityId: "node-2",
+      operation: "update",
+      payload: {
+        id: "node-2",
+        walkthrough_id: "wt-1",
+        base_updated_at: "2026-11-15T10:00:00.000Z",
+        node_type_id: null,
+        location: null,
+      },
+      version: 1,
+    });
+    expect(update).toMatchObject({
+      action: "update",
+      patch: { node_type_id: null, location: null },
+    });
+
+    expect(() =>
+      buildOutboxReplayPlan({
+        entity: "nodes",
+        entityId: "node-2",
+        operation: "update",
+        payload: {
+          id: "node-2",
+          walkthrough_id: "wt-1",
+          base_updated_at: null,
+          node_type_id: "not-a-category-id",
+        },
+        version: 1,
+      }),
+    ).toThrow("invalid node_type_id");
+    expect(() =>
+      buildOutboxReplayPlan({
+        entity: "nodes",
+        entityId: "node-2",
+        operation: "update",
+        payload: {
+          id: "node-2",
+          walkthrough_id: "wt-1",
+          base_updated_at: null,
+          location: "x".repeat(201),
+        },
+        version: 1,
+      }),
+    ).toThrow("invalid location");
   });
 
   it("requires scoped CAS identity for node and note mutations", () => {

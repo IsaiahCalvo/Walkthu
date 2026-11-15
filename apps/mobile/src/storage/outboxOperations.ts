@@ -6,6 +6,7 @@ import type {
   UploadPayload,
 } from "@walkthrough/shared";
 import {
+  NODE_LOCATION_MAX,
   OUTBOX_ENTRY_VERSION,
   createOutboxReplayError,
   isOutboxOperation,
@@ -283,6 +284,10 @@ const NODE_INSERT_FIELDS = [
   "page_index",
   "x_pct",
   "y_pct",
+  // KAL-586/587. The database checks the Category is in this walkthrough's
+  // scope, so a queued id from another account is refused there.
+  "node_type_id",
+  "location",
   // Retained only so already-queued v1 inserts remain replayable.
   "x",
   "y",
@@ -305,6 +310,8 @@ const NODE_MUTABLE_FIELDS = [
   "page_index",
   "x_pct",
   "y_pct",
+  "node_type_id",
+  "location",
 ] as const;
 
 const NOTE_MUTABLE_FIELDS = [
@@ -368,7 +375,9 @@ function validateCanonicalNodeInsert(payload: Record<string, unknown>) {
     typeof payload.y_pct === "number" &&
     Number.isFinite(payload.y_pct) &&
     payload.y_pct >= 0 &&
-    payload.y_pct <= 1;
+    payload.y_pct <= 1 &&
+    isOptionalNodeTypeId(payload) &&
+    isOptionalLocation(payload);
   if (!valid) {
     throw createOutboxReplayError(
       "malformed_payload",
@@ -405,6 +414,24 @@ function validateCanonicalNoteInsert(payload: Record<string, unknown>) {
       "Outbox payload has an invalid canonical note insert.",
     );
   }
+}
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isOptionalNodeTypeId(payload: Record<string, unknown>) {
+  if (!hasOwnKey(payload, "node_type_id")) return true;
+  const value = payload.node_type_id;
+  return value === null || (typeof value === "string" && UUID_PATTERN.test(value));
+}
+
+function isOptionalLocation(payload: Record<string, unknown>) {
+  if (!hasOwnKey(payload, "location")) return true;
+  const value = payload.location;
+  return (
+    value === null ||
+    (typeof value === "string" && value.length <= NODE_LOCATION_MAX)
+  );
 }
 
 function scopedMutationIdentity(
@@ -466,6 +493,8 @@ function validateMutablePatch(
     ) {
       invalidPatch("page_index");
     }
+    if (!isOptionalNodeTypeId(patch)) invalidPatch("node_type_id");
+    if (!isOptionalLocation(patch)) invalidPatch("location");
     for (const field of ["x_pct", "y_pct"] as const) {
       if (
         field in patch &&

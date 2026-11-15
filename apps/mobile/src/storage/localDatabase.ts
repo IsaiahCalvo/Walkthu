@@ -4,6 +4,7 @@ import type {
   OutboxFailurePlan,
   OutboxRecoveryState,
 } from "@walkthrough/shared";
+import { NODE_LOCATION_MAX, normalizeSuiteText } from "@walkthrough/shared";
 import { createLocalId, createUuid } from "@/lib/ids";
 import type {
   LocalOutboxAction,
@@ -41,6 +42,21 @@ export type LocalNode = {
   synced: number;
   base_updated_at: string | null;
   deleted_at: string | null;
+  /** Category (KAL-586). Null for a Default node with no Category. */
+  node_type_id: string | null;
+  /** Room or area (KAL-587). */
+  location: string | null;
+};
+
+/** A Category the signed-in user can pick on the phone, cached for offline. */
+export type LocalNodeType = {
+  user_id: string;
+  id: string;
+  walkthrough_id: string | null;
+  template_id: string | null;
+  name: string;
+  color: string | null;
+  sort_order: number;
 };
 
 export type LocalNote = {
@@ -193,7 +209,20 @@ async function initializeLocalDatabaseOnce() {
       recording_ms integer not null,
       synced integer not null default 0,
       base_updated_at text,
-      deleted_at text
+      deleted_at text,
+      node_type_id text,
+      location text
+    );
+
+    create table if not exists node_types_cache (
+      user_id text not null,
+      id text not null,
+      walkthrough_id text,
+      template_id text,
+      name text not null,
+      color text,
+      sort_order integer not null default 0,
+      primary key (user_id, id)
     );
 
     create table if not exists notes (
@@ -302,6 +331,9 @@ async function ensureOfflineMutationColumns(db: SQLite.SQLiteDatabase) {
     ["page_index", "integer not null default 0"],
     ["base_updated_at", "text"],
     ["deleted_at", "text"],
+    // KAL-586/587: older phone databases upgrade in place; both start empty.
+    ["node_type_id", "text"],
+    ["location", "text"],
   ]);
   await ensureColumns(db, "notes", [
     ["base_updated_at", "text"],
@@ -769,10 +801,14 @@ export async function createNode(input: {
   xPct: number;
   yPct: number;
   recordingMs: number;
+  nodeTypeId?: string | null;
+  location?: string | null;
 }) {
   const db = await database();
   const id = createUuid();
-  const payload = {
+  const nodeTypeId = input.nodeTypeId || null;
+  const location = normalizeLocalLocation(input.location);
+  const payload: Record<string, unknown> = {
     id,
     owner_id: input.ownerId,
     walkthrough_id: input.walkthroughId,
@@ -783,11 +819,15 @@ export async function createNode(input: {
     x_pct: input.xPct,
     y_pct: input.yPct,
   };
+  // Only send the suite fields when set, so a phone talking to a database
+  // without them still syncs plain nodes.
+  if (nodeTypeId) payload.node_type_id = nodeTypeId;
+  if (location) payload.location = location;
 
   await runInLocalTransaction(db, async (transaction) => {
     await transaction.runAsync(
-      `insert into nodes (id, walkthrough_id, floor_id, title, x, y, page_index, recording_ms, synced)
-       values (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `insert into nodes (id, walkthrough_id, floor_id, title, x, y, page_index, recording_ms, synced, node_type_id, location)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         input.walkthroughId,
@@ -798,6 +838,8 @@ export async function createNode(input: {
         input.pageIndex,
         input.recordingMs,
         0,
+        nodeTypeId,
+        location,
       ],
     );
     await enqueueOperationWithDatabase(
@@ -810,6 +852,140 @@ export async function createNode(input: {
     );
   });
   return id;
+}
+
+function normalizeLocalLocation(value: string | null | undefined) {
+  const result = normalizeSuiteText(value, "Location", NODE_LOCATION_MAX);
+  if (!result.ok) throw new Error(result.reason);
+  return result.value;
+}
+
+/** Replaces this user's cached Categories with the latest list from the server. */
+export async function replaceCachedNodeTypes(
+  userId: string,
+  nodeTypes: ReadonlyArray<Omit<LocalNodeType, "user_id">>,
+) {
+  const db = await database();
+  await runInLocalTransaction(db, async (transaction) => {
+    await transaction.runAsync("delete from node_types_cache where user_id = ?", [
+      userId,
+    ]);
+    for (const nodeType of nodeTypes) {
+      await transaction.runAsync(
+        `insert into node_types_cache (user_id, id, walkthrough_id, template_id, name, color, sort_order)
+         values (?, ?, ?, ?, ?, ?, ?)
+         on conflict(user_id, id) do update set
+           walkthrough_id = excluded.walkthrough_id,
+           template_id = excluded.template_id,
+           name = excluded.name,
+           color = excluded.color,
+           sort_order = excluded.sort_order`,
+        [
+          userId,
+          nodeType.id,
+          nodeType.walkthrough_id,
+          nodeType.template_id,
+          nodeType.name,
+          nodeType.color,
+          nodeType.sort_order,
+        ],
+      );
+    }
+  });
+}
+
+/** Categories for one walkthrough: shared ones plus that walkthrough's own. */
+export async function listCachedNodeTypes(walkthroughId: string, userId: string) {
+  const db = await database();
+  return db.getAllAsync<LocalNodeType>(
+    `select * from node_types_cache
+     where user_id = ?
+       and (walkthrough_id is null or walkthrough_id = ?)
+     order by sort_order asc, name asc`,
+    [userId, walkthroughId],
+  );
+}
+
+export type RemoteNodeSuiteFields = {
+  id: string;
+  walkthrough_id: string;
+  title: string;
+  page_index: number;
+  x_pct: number;
+  y_pct: number;
+  node_type_id: string | null;
+  location: string | null;
+  updated_at: string;
+};
+
+/**
+ * Brings the web's latest copy (Tag, place, Category, Location) down onto
+ * nodes this phone holds, matched by the server's updated_at.
+ * Only rows with nothing waiting to sync are touched, so an offline edit is
+ * never overwritten; the pending edit syncs first and wins or conflicts as
+ * usual.
+ */
+export async function applyRemoteNodeSuiteFields(
+  userId: string,
+  rows: ReadonlyArray<RemoteNodeSuiteFields>,
+) {
+  if (rows.length === 0) return 0;
+  const db = await database();
+  let changed = 0;
+  await runInLocalTransaction(db, async (transaction) => {
+    for (const row of rows) {
+      const result = await transaction.runAsync(
+        `update nodes
+         set title = ?, page_index = ?, x = ?, y = ?,
+             node_type_id = ?, location = ?, base_updated_at = ?
+         where id = ?
+           and walkthrough_id = ?
+           and synced = 1
+           and deleted_at is null
+           and base_updated_at is not ?
+           and exists (
+             select 1 from walkthrough_cache_access access
+             where access.walkthrough_id = nodes.walkthrough_id and access.user_id = ?
+           )
+           and not exists (
+             select 1 from outbox
+             where outbox.entity = 'nodes'
+               and outbox.entity_id = nodes.id
+               and outbox.state in ('pending', 'retrying', 'dead_letter')
+           )`,
+        [
+          row.title,
+          row.page_index,
+          Number(row.x_pct) * 100,
+          Number(row.y_pct) * 100,
+          row.node_type_id,
+          row.location,
+          row.updated_at,
+          row.id,
+          row.walkthrough_id,
+          row.updated_at,
+          userId,
+        ],
+      );
+      changed += result.changes;
+    }
+  });
+  return changed;
+}
+
+/** Ids of nodes this phone holds that have nothing waiting to sync. */
+export async function listSyncedLocalNodeIds(userId: string) {
+  const db = await database();
+  const rows = await db.getAllAsync<{ id: string }>(
+    `select n.id from nodes n
+     where n.synced = 1 and n.deleted_at is null
+       and exists (
+         select 1 from walkthrough_cache_access access
+         where access.walkthrough_id = n.walkthrough_id and access.user_id = ?
+       )`,
+    [userId],
+  );
+  return rows.map((row) => row.id);
 }
 
 export async function createNote(input: {
@@ -856,10 +1032,13 @@ export async function updateNode(input: {
   pageIndex?: number;
   xPct?: number;
   yPct?: number;
+  /** A Category id, or null to make it a Default node. */
+  nodeTypeId?: string | null;
+  location?: string | null;
 }) {
   const db = await database();
   const assignments: string[] = [];
-  const values: Array<string | number> = [];
+  const values: Array<string | number | null> = [];
   const payload: Record<string, unknown> = {
     id: input.id,
     walkthrough_id: input.walkthroughId,
@@ -891,6 +1070,18 @@ export async function updateNode(input: {
     assignments.push("y = ?");
     values.push(input.yPct * 100);
     payload.y_pct = input.yPct;
+  }
+  if (input.nodeTypeId !== undefined) {
+    const nodeTypeId = input.nodeTypeId || null;
+    assignments.push("node_type_id = ?");
+    values.push(nodeTypeId);
+    payload.node_type_id = nodeTypeId;
+  }
+  if (input.location !== undefined) {
+    const location = normalizeLocalLocation(input.location);
+    assignments.push("location = ?");
+    values.push(location);
+    payload.location = location;
   }
   if (assignments.length === 0) throw new Error("No node fields were changed.");
 

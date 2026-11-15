@@ -16,6 +16,9 @@ import {
   listOutboxOperations,
   markOutboxFailed,
   markOutboxSynced,
+  applyRemoteNodeSuiteFields,
+  listSyncedLocalNodeIds,
+  replaceCachedNodeTypes,
   replaceCachedWalkthroughAccess,
   updateOutboxPayload,
   upsertCachedWalkthroughs,
@@ -127,8 +130,76 @@ export async function cacheRemoteWalkthroughs(
     options.userId,
     accessibleWalkthroughIds,
   );
+  await cacheRemoteNodeTypes(options.userId, accessibleWalkthroughIds);
+  try {
+    await pullRemoteNodeFields(options.userId);
+  } catch {
+    // Pulling web edits is a bonus on top of the walkthrough list; a failure
+    // here must not stop the list from refreshing. The next refresh retries.
+  }
 
   return { cached };
+}
+
+const NODE_TYPE_CACHE_LIMIT = 1000;
+
+/**
+ * Caches the Categories this account can use (KAL-586) so a node dropped
+ * offline can still get one. Same list as the web viewer: shared Categories
+ * plus each cached walkthrough's own.
+ */
+async function cacheRemoteNodeTypes(
+  userId: string,
+  walkthroughIds: readonly string[],
+) {
+  const { data, error } = await supabase
+    .from("node_types")
+    .select("id,walkthrough_id,template_id,name,color,sort_order")
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true })
+    .limit(NODE_TYPE_CACHE_LIMIT);
+  if (error) throw error;
+  const allowedWalkthroughs = new Set(walkthroughIds);
+  const rows = (data ?? []).filter(
+    (row) => row.walkthrough_id === null || allowedWalkthroughs.has(row.walkthrough_id),
+  );
+  await assertActiveSessionUser(userId);
+  await replaceCachedNodeTypes(
+    userId,
+    rows.map((row) => ({
+      id: row.id,
+      walkthrough_id: row.walkthrough_id ?? null,
+      template_id: row.template_id ?? null,
+      name: row.name,
+      color: row.color ?? null,
+      sort_order: typeof row.sort_order === "number" ? row.sort_order : 0,
+    })),
+  );
+}
+
+const NODE_PULL_CHUNK = 200;
+
+/**
+ * Brings web edits (Tag, place, Category, Location) down onto nodes this
+ * phone already holds. Nodes with an edit waiting to sync are left alone.
+ * Returns how many local nodes changed.
+ */
+export async function pullRemoteNodeFields(userId: string): Promise<number> {
+  const ids = await listSyncedLocalNodeIds(userId);
+  let changed = 0;
+  for (let start = 0; start < ids.length; start += NODE_PULL_CHUNK) {
+    const chunk = ids.slice(start, start + NODE_PULL_CHUNK);
+    const { data, error } = await supabase
+      .from("nodes")
+      .select("id,walkthrough_id,title,page_index,x_pct,y_pct,node_type_id,location,updated_at")
+      .in("id", chunk)
+      .is("deleted_at", null);
+    if (error) throw error;
+    await assertActiveSessionUser(userId);
+    changed += await applyRemoteNodeSuiteFields(userId, data ?? []);
+  }
+  return changed;
 }
 
 async function assertActiveSessionUser(userId: string) {

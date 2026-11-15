@@ -4,6 +4,7 @@ export * from "./naming";
 export * from "./storage";
 export * from "./sync";
 export * from "./types";
+export * from "./suite-location";
 export * from "./coords";
 export * from "./outbox";
 export * from "./transcription";

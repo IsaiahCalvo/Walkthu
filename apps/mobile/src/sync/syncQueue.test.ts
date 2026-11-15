@@ -58,7 +58,29 @@ const mocks = vi.hoisted(() => {
   floorQuery.eq.mockReturnValue(floorQuery);
   floorQuery.is.mockReturnValue(floorQuery);
 
+  const nodeTypeQuery = {
+    select: vi.fn(),
+    is: vi.fn(),
+    order: vi.fn(),
+    limit: vi.fn(),
+  };
+  nodeTypeQuery.select.mockReturnValue(nodeTypeQuery);
+  nodeTypeQuery.is.mockReturnValue(nodeTypeQuery);
+  nodeTypeQuery.order.mockReturnValue(nodeTypeQuery);
+  const nodePullQuery = {
+    select: vi.fn(),
+    in: vi.fn(),
+    is: vi.fn(),
+  };
+  nodePullQuery.select.mockReturnValue(nodePullQuery);
+  nodePullQuery.in.mockReturnValue(nodePullQuery);
+
   return {
+    nodeTypeQuery,
+    nodePullQuery,
+    replaceCachedNodeTypes: vi.fn(),
+    listSyncedLocalNodeIds: vi.fn(),
+    applyRemoteNodeSuiteFields: vi.fn(),
     netInfoFetch: vi.fn(),
     listOutboxOperations: vi.fn(),
     markOutboxFailed: vi.fn(),
@@ -153,6 +175,9 @@ vi.mock("@/storage/localDatabase", () => ({
   upsertCachedWalkthroughs: mocks.upsertCachedWalkthroughs,
   replaceCachedWalkthroughAccess: mocks.replaceCachedWalkthroughAccess,
   getLocalAudioRecording: mocks.getLocalAudioRecording,
+  replaceCachedNodeTypes: mocks.replaceCachedNodeTypes,
+  listSyncedLocalNodeIds: mocks.listSyncedLocalNodeIds,
+  applyRemoteNodeSuiteFields: mocks.applyRemoteNodeSuiteFields,
 }));
 
 type QueuedOutboxOperation = {
@@ -224,8 +249,14 @@ beforeEach(() => {
   mocks.from.mockReset().mockImplementation((table: string) => {
     if (table === "walkthroughs") return mocks.walkthroughQuery;
     if (table === "floors") return mocks.floorQuery;
+    if (table === "node_types") return mocks.nodeTypeQuery;
     return mocks.tableApi;
   });
+  mocks.nodeTypeQuery.limit.mockReset().mockResolvedValue({ data: [], error: null });
+  mocks.nodePullQuery.is.mockReset().mockResolvedValue({ data: [], error: null });
+  mocks.replaceCachedNodeTypes.mockReset().mockResolvedValue(undefined);
+  mocks.listSyncedLocalNodeIds.mockReset().mockResolvedValue([]);
+  mocks.applyRemoteNodeSuiteFields.mockReset().mockResolvedValue(0);
   mocks.tableApi.upsert.mockReset().mockResolvedValue({ error: null });
   mocks.tableApi.update.mockReset().mockReturnValue(mocks.tableApi);
   mocks.tableApi.select.mockReset().mockReturnValue(mocks.tableApi);
@@ -346,6 +377,62 @@ describe("mobile remote walkthrough cache", () => {
       "owner-1",
       ["wt-1", "wt-2", "wt-3"],
     );
+  });
+
+  it("caches this account's Categories and pulls web edits onto synced nodes", async () => {
+    mocks.walkthroughQuery.range.mockResolvedValueOnce({
+      data: [walkthroughRow("wt-1", "2026-05-30T12:00:00Z")],
+      error: null,
+    });
+    mocks.nodeTypeQuery.limit.mockResolvedValueOnce({
+      data: [
+        { id: "type-shared", walkthrough_id: null, template_id: "tpl-1", name: "Camera", color: "#f00", sort_order: 1 },
+        { id: "type-own", walkthrough_id: "wt-1", template_id: null, name: "Door", color: null, sort_order: 0 },
+        { id: "type-other", walkthrough_id: "wt-gone", template_id: null, name: "Other", color: null, sort_order: 0 },
+      ],
+      error: null,
+    });
+    mocks.listSyncedLocalNodeIds.mockResolvedValueOnce(["node-1"]);
+    const remoteNode = {
+      id: "node-1",
+      walkthrough_id: "wt-1",
+      title: "Camera 1",
+      page_index: 0,
+      x_pct: 0.5,
+      y_pct: 0.5,
+      node_type_id: "type-shared",
+      location: "Lobby",
+      updated_at: "2026-11-15T11:00:00Z",
+    };
+    mocks.from.mockImplementation((table: string) => {
+      if (table === "walkthroughs") return mocks.walkthroughQuery;
+      if (table === "floors") return mocks.floorQuery;
+      if (table === "node_types") return mocks.nodeTypeQuery;
+      if (table === "nodes") return mocks.nodePullQuery;
+      return mocks.tableApi;
+    });
+    mocks.nodePullQuery.is.mockResolvedValueOnce({ data: [remoteNode], error: null });
+
+    await cacheRemoteWalkthroughs({ userId: "owner-1", pageSize: 5 });
+
+    expect(mocks.replaceCachedNodeTypes).toHaveBeenCalledWith("owner-1", [
+      { id: "type-shared", walkthrough_id: null, template_id: "tpl-1", name: "Camera", color: "#f00", sort_order: 1 },
+      { id: "type-own", walkthrough_id: "wt-1", template_id: null, name: "Door", color: null, sort_order: 0 },
+    ]);
+    expect(mocks.nodePullQuery.in).toHaveBeenCalledWith("id", ["node-1"]);
+    expect(mocks.applyRemoteNodeSuiteFields).toHaveBeenCalledWith("owner-1", [remoteNode]);
+  });
+
+  it("keeps the walkthrough refresh working when pulling web edits fails", async () => {
+    mocks.walkthroughQuery.range.mockResolvedValueOnce({
+      data: [walkthroughRow("wt-1", "2026-05-30T12:00:00Z")],
+      error: null,
+    });
+    mocks.listSyncedLocalNodeIds.mockRejectedValueOnce(new Error("disk busy"));
+
+    await expect(
+      cacheRemoteWalkthroughs({ userId: "owner-1", pageSize: 5 }),
+    ).resolves.toEqual({ cached: 1 });
   });
 
   it("throws remote cache errors without mutating the local cache", async () => {

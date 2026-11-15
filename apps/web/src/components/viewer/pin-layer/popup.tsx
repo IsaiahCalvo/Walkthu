@@ -14,6 +14,8 @@ import {
 import { PopupHeader } from "./popup-header";
 import { PopupPillHead } from "./popup-pill-head";
 import { NodeTypePicker } from "./node-type-picker";
+import { NodeSuiteRow } from "./node-suite-row";
+import { isWebFeatureOn } from "@/lib/release-channel";
 import { PopupIconRow } from "./popup-icon-row";
 import { PopupTabStrip } from "./popup-tab-strip";
 import {
@@ -117,6 +119,8 @@ export function Popup({
   playbackSeekRef,
   nodeTypes = [],
 }: PopupProps) {
+  // Read once per popup; the flag only changes between builds or reloads.
+  const [suiteOn] = useState(() => isWebFeatureOn("suite"));
   const {
     context,
     floatingStyles,
@@ -282,6 +286,7 @@ export function Popup({
               nodeTypes={nodeTypes}
               dispatch={dispatch}
             />
+            {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={node} /> : null}
             <PopupIconRow
               onNotes={() => selectPopupTab("notes")}
               onAudio={() => selectPopupTab("audio")}
@@ -307,6 +312,7 @@ export function Popup({
               nodeTypes={nodeTypes}
               dispatch={dispatch}
             />
+            {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={node} /> : null}
 
             {/* 03.5-09g: tabbed body. Tab strip swaps the body between the
                 Notes editor, the Audio scrubber/uploader, and the Media
