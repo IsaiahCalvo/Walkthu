@@ -1708,7 +1708,12 @@ describe("PdfRenderer page geometry", () => {
     rerender(renderer(true));
     await waitFor(() => {
       expect(
-        observers.filter((observer) => observer.observed.length === 36),
+        // Page-window observers only, not the shared page-preview one.
+        observers.filter(
+          (observer) =>
+            observer.observed.length === 36 &&
+            observer.options?.rootMargin === `${PRELOAD_ROOT_MARGIN_PX}px 0px`,
+        ),
       ).toHaveLength(2);
     });
 
