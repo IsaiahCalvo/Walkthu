@@ -1,0 +1,260 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createRequire } from "node:module";
+
+// @types/node in this workspace predates node:sqlite, so type the slice used.
+type SqliteStatement = {
+  all: (...params: Array<string | number | null>) => unknown[];
+  get: (...params: Array<string | number | null>) => unknown;
+  run: (...params: Array<string | number | null>) => unknown;
+};
+type DatabaseSync = {
+  exec: (sql: string) => void;
+  prepare: (sql: string) => SqliteStatement;
+};
+const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as {
+  DatabaseSync: new (path: string) => DatabaseSync;
+};
+
+// Runs the phone's real SQL against a real SQLite engine, so the Category
+// column, the upgrade path and the remote merge rules are checked end to end.
+const sqlite = vi.hoisted(() => ({ current: null as unknown }));
+
+vi.mock("expo-sqlite", () => ({
+  openDatabaseAsync: async () => sqlite.current,
+}));
+
+type Params = Array<string | number | null>;
+
+function expoAdapter(db: DatabaseSync) {
+  return {
+    execAsync: async (sql: string) => {
+      db.exec(sql);
+    },
+    getAllAsync: async (sql: string, params: Params = []) =>
+      db.prepare(sql).all(...params),
+    getFirstAsync: async (sql: string, params: Params = []) =>
+      db.prepare(sql).get(...params) ?? null,
+    runAsync: async (sql: string, params: Params = []) =>
+      db.prepare(sql).run(...params),
+  };
+}
+
+let raw: DatabaseSync;
+
+function openRaw() {
+  raw = new DatabaseSync(":memory:");
+  const adapter = {
+    ...expoAdapter(raw),
+    withExclusiveTransactionAsync: async (
+      task: (transaction: unknown) => Promise<void>,
+    ) => {
+      raw.exec("begin");
+      try {
+        await task(adapter);
+        raw.exec("commit");
+      } catch (error) {
+        raw.exec("rollback");
+        throw error;
+      }
+    },
+  };
+  sqlite.current = adapter;
+}
+
+const OWNER = "11111111-1111-4111-8111-111111111111";
+const WALKTHROUGH = "22222222-2222-4222-8222-222222222222";
+const FLOOR = "33333333-3333-4333-8333-333333333333";
+const CAMERA = "44444444-4444-4444-8444-444444444444";
+const DOOR = "55555555-5555-4555-8555-555555555555";
+
+async function load() {
+  vi.resetModules();
+  const local = await import("./localDatabase");
+  await local.initializeLocalDatabase();
+  await local.upsertCachedWalkthroughs([
+    {
+      id: WALKTHROUGH,
+      name: "Site",
+      address: null,
+      status: "active",
+      owner_id: OWNER,
+      updated_at: "2026-11-15T00:00:00.000Z",
+      default_floor_id: FLOOR,
+    },
+  ]);
+  await local.replaceCachedWalkthroughAccess(OWNER, [WALKTHROUGH]);
+  return local;
+}
+
+function remoteNode(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "66666666-6666-4666-8666-666666666666",
+    walkthrough_id: WALKTHROUGH,
+    floor_id: FLOOR,
+    title: "C-1-01",
+    x_pct: 0.25,
+    y_pct: 0.75,
+    page_index: 0,
+    node_type_id: CAMERA,
+    updated_at: "2026-11-15T10:00:00.000+00:00",
+    deleted_at: null,
+    ...overrides,
+  };
+}
+
+function queuedPayloads() {
+  return (
+    raw.prepare("select payload from outbox order by rowid").all() as Array<{
+      payload: string;
+    }>
+  ).map((row) => JSON.parse(row.payload));
+}
+
+beforeEach(() => {
+  openRaw();
+});
+
+describe("phone node Category (real SQLite)", () => {
+  it("upgrades an old phone database in place without losing nodes", async () => {
+    raw.exec(`
+      create table nodes (
+        id text primary key, walkthrough_id text not null, floor_id text,
+        title text not null, x real not null, y real not null,
+        recording_ms integer not null, synced integer not null default 0
+      );
+      insert into nodes values ('old-node', '${WALKTHROUGH}', '${FLOOR}', 'Old', 10, 20, 0, 1);
+    `);
+    const local = await load();
+
+    const nodes = await local.listNodes(WALKTHROUGH, OWNER);
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0]).toMatchObject({ id: "old-node", title: "Old", node_type_id: null });
+  });
+
+  it("creates a node offline with its Category and queues it for the server", async () => {
+    const local = await load();
+    const id = await local.createNode({
+      walkthroughId: WALKTHROUGH,
+      ownerId: OWNER,
+      floorId: FLOOR,
+      title: "Node 1",
+      pageIndex: 0,
+      xPct: 0.5,
+      yPct: 0.5,
+      recordingMs: 0,
+      nodeTypeId: CAMERA,
+    });
+
+    const [node] = await local.listNodes(WALKTHROUGH, OWNER);
+    expect(node).toMatchObject({ id, node_type_id: CAMERA, synced: 0 });
+    const [queued] = queuedPayloads();
+    expect(queued).toMatchObject({
+      id,
+      node_type_id: CAMERA,
+    });
+  });
+
+  it("queues a Category change, and clearing it sends null", async () => {
+    const local = await load();
+    const id = await local.createNode({
+      walkthroughId: WALKTHROUGH,
+      ownerId: OWNER,
+      floorId: FLOOR,
+      title: "Node 1",
+      pageIndex: 0,
+      xPct: 0.5,
+      yPct: 0.5,
+      recordingMs: 0,
+    });
+    await local.updateNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER, nodeTypeId: DOOR });
+    await local.updateNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER, nodeTypeId: null });
+
+    const [node] = await local.listNodes(WALKTHROUGH, OWNER);
+    expect(node.node_type_id).toBeNull();
+    const payloads = queuedPayloads();
+    expect(payloads.map((payload) => payload.node_type_id)).toEqual([null, DOOR, null]);
+  });
+
+  it("brings a web node and its Category down to the phone", async () => {
+    const local = await load();
+    await local.applyRemoteNodes(WALKTHROUGH, [remoteNode()]);
+
+    const [node] = await local.listNodes(WALKTHROUGH, OWNER);
+    expect(node).toMatchObject({
+      title: "C-1-01",
+      node_type_id: CAMERA,
+      x: 25,
+      y: 75,
+      synced: 1,
+      base_updated_at: "2026-11-15T10:00:00.000+00:00",
+    });
+  });
+
+  it("applies a later web Category change to a synced phone node", async () => {
+    const local = await load();
+    await local.applyRemoteNodes(WALKTHROUGH, [remoteNode()]);
+    await local.applyRemoteNodes(WALKTHROUGH, [
+      remoteNode({ node_type_id: DOOR, updated_at: "2026-11-15T11:00:00.000+00:00" }),
+    ]);
+
+    const [node] = await local.listNodes(WALKTHROUGH, OWNER);
+    expect(node.node_type_id).toBe(DOOR);
+  });
+
+  it("keeps an unsynced phone change instead of the web copy", async () => {
+    const local = await load();
+    await local.applyRemoteNodes(WALKTHROUGH, [remoteNode()]);
+    const id = remoteNode().id;
+    await local.updateNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER, nodeTypeId: DOOR });
+
+    await local.applyRemoteNodes(WALKTHROUGH, [
+      remoteNode({ node_type_id: null, updated_at: "2026-11-15T11:00:00.000+00:00" }),
+    ]);
+
+    const [node] = await local.listNodes(WALKTHROUGH, OWNER);
+    expect(node.node_type_id).toBe(DOOR);
+    expect(node.synced).toBe(0);
+  });
+
+  it("ignores an older web copy and removes a node deleted on the web", async () => {
+    const local = await load();
+    await local.applyRemoteNodes(WALKTHROUGH, [
+      remoteNode({ updated_at: "2026-11-15T12:00:00.000+00:00" }),
+    ]);
+    await local.applyRemoteNodes(WALKTHROUGH, [remoteNode({ node_type_id: DOOR })]);
+    expect((await local.listNodes(WALKTHROUGH, OWNER))[0].node_type_id).toBe(CAMERA);
+
+    await local.applyRemoteNodes(WALKTHROUGH, [
+      remoteNode({
+        updated_at: "2026-11-15T13:00:00.000+00:00",
+        deleted_at: "2026-11-15T13:00:00.000+00:00",
+      }),
+    ]);
+    expect(await local.listNodes(WALKTHROUGH, OWNER)).toHaveLength(0);
+  });
+
+  it("does not insert a node that was already deleted on the web", async () => {
+    const local = await load();
+    await local.applyRemoteNodes(WALKTHROUGH, [
+      remoteNode({ deleted_at: "2026-11-15T13:00:00.000+00:00" }),
+    ]);
+    expect(raw.prepare("select count(*) as n from nodes").get()).toEqual({ n: 0 });
+  });
+
+  it("caches the Categories for this walkthrough, shared ones included", async () => {
+    const local = await load();
+    await local.replaceCachedNodeTypes(OWNER, WALKTHROUGH, [
+      { id: DOOR, walkthrough_id: WALKTHROUGH, template_id: null, name: "Door", color: "#f00", sort_order: 2 },
+      { id: CAMERA, walkthrough_id: null, template_id: "t", name: "Camera", color: "#00f", sort_order: 1 },
+    ]);
+    expect((await local.listNodeTypes(WALKTHROUGH, OWNER)).map((type) => type.name)).toEqual([
+      "Camera",
+      "Door",
+    ]);
+    expect(await local.listNodeTypes("other-walkthrough", OWNER)).toHaveLength(1);
+    expect(await local.listNodeTypes(WALKTHROUGH, "someone-else")).toHaveLength(0);
+
+    await local.replaceCachedNodeTypes(OWNER, WALKTHROUGH, []);
+    expect(await local.listNodeTypes(WALKTHROUGH, OWNER)).toHaveLength(0);
+  });
+});

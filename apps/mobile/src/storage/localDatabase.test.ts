@@ -395,6 +395,7 @@ describe("mobile local outbox database", () => {
         0,
         1_250,
         0,
+        null,
       ],
     );
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
@@ -420,6 +421,7 @@ describe("mobile local outbox database", () => {
       page_index: 0,
       x_pct: 0.5,
       y_pct: 0.25,
+      node_type_id: null,
     });
     expect(payload).not.toHaveProperty("x");
     expect(payload).not.toHaveProperty("y");

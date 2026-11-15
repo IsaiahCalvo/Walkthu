@@ -15,7 +15,12 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } fr
 import * as Clipboard from "expo-clipboard";
 import type { Session } from "@supabase/supabase-js";
 import { buildAudioRange, captureWindowForTimestamp } from "@walkthrough/shared";
-import type { LocalWalkthrough, LocalNode, LocalNote } from "@/storage/localDatabase";
+import type {
+  LocalWalkthrough,
+  LocalNode,
+  LocalNodeType,
+  LocalNote,
+} from "@/storage/localDatabase";
 import {
   createMediaAsset,
   createNode,
@@ -23,6 +28,7 @@ import {
   deleteNode,
   deleteNote,
   getLocalAudioRecording,
+  listNodeTypes,
   listNodes,
   listNotes,
   updateNode,
@@ -33,8 +39,9 @@ import {
   ensureWalkthroughFolders,
   writeWalkthroughManifest,
 } from "@/storage/walkthroughFiles";
-import { syncOutbox } from "@/sync/syncQueue";
+import { refreshWalkthroughNodes, syncOutbox } from "@/sync/syncQueue";
 import { CameraCapture } from "./CameraCapture";
+import { CategoryChips, nodeTypeColor } from "./CategoryChips";
 import {
   runRecordingStartOnce,
   startMasterAudioRecording,
@@ -85,6 +92,8 @@ export function CaptureScreen({
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [nodes, setNodes] = useState<LocalNode[]>([]);
+  const [nodeTypes, setNodeTypes] = useState<LocalNodeType[]>([]);
+  const [newNodeTypeId, setNewNodeTypeId] = useState<string | null>(null);
   const [notes, setNotes] = useState<LocalNote[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
@@ -122,11 +131,26 @@ export function CaptureScreen({
     await ensureWalkthroughFolders(walkthrough.id);
     await writeWalkthroughManifest(walkthrough.id, walkthrough);
     await reloadLocalContent();
+    await refreshFromServer();
   }
 
   async function reloadLocalContent() {
     setNodes(await listNodes(walkthrough.id, session.user.id));
+    setNodeTypes(await listNodeTypes(walkthrough.id, session.user.id));
     setNotes(await listNotes(walkthrough.id, session.user.id));
+  }
+
+  /** Pulls Categories and web edits down; offline, the phone copy stands. */
+  async function refreshFromServer() {
+    try {
+      await refreshWalkthroughNodes({
+        userId: session.user.id,
+        walkthroughId: walkthrough.id,
+      });
+    } catch {
+      return;
+    }
+    await reloadLocalContent();
   }
 
   async function startRecording() {
@@ -238,6 +262,7 @@ export function CaptureScreen({
       xPct: 0.5,
       yPct: 0.5,
       recordingMs: elapsedMs,
+      nodeTypeId: newNodeTypeId,
     });
     setSelectedNodeId(id);
     await reloadLocalContent();
@@ -263,6 +288,17 @@ export function CaptureScreen({
     }
     setSelectedNoteId(null);
     setNoteText("");
+    await reloadLocalContent();
+  }
+
+  async function setSelectedNodeCategory(nodeTypeId: string | null) {
+    if (!selectedNode || selectedNode.node_type_id === nodeTypeId) return;
+    await updateNode({
+      id: selectedNode.id,
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+      nodeTypeId,
+    });
     await reloadLocalContent();
   }
 
@@ -390,6 +426,9 @@ export function CaptureScreen({
 
   async function runSync() {
     const result = await syncOutbox(session.user.id);
+    if (result.outcome !== "offline" && result.outcome !== "aborted") {
+      await refreshFromServer();
+    }
     if (lastRecordingId) {
       setSyncMessage(
         audioSyncMessage(await getLocalAudioRecording(lastRecordingId)),
@@ -436,7 +475,10 @@ export function CaptureScreen({
               {
                 left: `${node.x}%`,
                 top: `${node.y}%`,
-                borderColor: selectedNodeId === node.id ? "#b42318" : "#2563eb",
+                borderColor:
+                  selectedNodeId === node.id
+                    ? "#b42318"
+                    : nodeTypeColor(nodeTypes, node.node_type_id) ?? "#2563eb",
               },
             ]}
           />
@@ -472,6 +514,13 @@ export function CaptureScreen({
           <Text style={styles.syncMessage}>{recordingNotice}</Text>
         ) : null}
 
+        <CategoryChips
+          label="Category for new nodes"
+          nodeTypes={nodeTypes}
+          selectedId={newNodeTypeId}
+          onSelect={setNewNodeTypeId}
+        />
+
         <View style={styles.buttonRow}>
           <Pressable onPress={addNode} style={styles.secondaryButton}>
             <Text style={styles.secondaryButtonText}>Place node</Text>
@@ -489,6 +538,12 @@ export function CaptureScreen({
               onChangeText={setNodeTitle}
               placeholder="Tag"
               style={styles.singleLineInput}
+            />
+            <CategoryChips
+              label="Category"
+              nodeTypes={nodeTypes}
+              selectedId={selectedNode.node_type_id}
+              onSelect={(nodeTypeId) => void setSelectedNodeCategory(nodeTypeId)}
             />
             <View style={styles.buttonRow}>
               <Pressable onPress={renameSelectedNode} style={styles.secondaryButton}>
