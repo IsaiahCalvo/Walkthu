@@ -4,6 +4,12 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
+## Kal Voe suite rules — read first
+
+This repo is one of three suite apps (Walkthru, Plot, Survey). Read
+`docs/suite/SUITE-RULES.md` before building any ticket: check the ticket isn't
+taken, claim it, start from the newest default branch.
+
 ## Verification
 
 - Run `npm run verify` before handing back code changes when dependencies are installed.

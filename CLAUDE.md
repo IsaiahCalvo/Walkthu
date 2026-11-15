@@ -1,5 +1,7 @@
 @AGENTS.md
 
+@docs/suite/SUITE-RULES.md
+
 ## Agent skills
 
 ### Issue tracker
