@@ -3,6 +3,7 @@
 import {
   type CSSProperties,
   useEffect,
+  useRef,
   useState,
   useTransition,
 } from "react";
@@ -23,6 +24,7 @@ import {
   deleteWalkthroughsAction,
   renameWalkthroughAction,
 } from "@/app/actions/walkthrough-management-actions";
+import { duplicateWalkthroughAction } from "@/app/actions/walkthrough-duplicate-actions";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type {
   TemplateRecord,
@@ -127,6 +129,10 @@ export function HomeTabContent({
   const [shareTargetId, setShareTargetId] = useState<string | null>(null);
   const [renameTarget, setRenameTarget] = useState<Walkthrough | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<
+    { kind: "busy" | "error"; text: string } | null
+  >(null);
+  const duplicatingRef = useRef(false);
   const [, startDeleteTransition] = useTransition();
   const router = useRouter();
 
@@ -377,6 +383,8 @@ export function HomeTabContent({
       setShareTargetId(walkthrough.id);
     } else if (action === "rename") {
       setRenameTarget(walkthrough);
+    } else if (action === "duplicate") {
+      void handleDuplicate(walkthrough);
     } else if (action === "delete") {
       const confirmed = window.confirm(
         `Delete "${walkthrough.name}"? This cannot be undone.`,
@@ -392,6 +400,28 @@ export function HomeTabContent({
         setVisibleWalkthroughs((prev) => prev.filter((item) => item.id !== walkthrough.id));
         router.refresh();
       });
+    }
+  }
+
+  async function handleDuplicate(walkthrough: Walkthrough) {
+    if (duplicatingRef.current) return;
+    duplicatingRef.current = true;
+    setActionNotice({ kind: "busy", text: `Duplicating “${walkthrough.name}”…` });
+    try {
+      const result = await duplicateWalkthroughAction({ walkthroughId: walkthrough.id });
+      if (!result.ok) {
+        setActionNotice({ kind: "error", text: `Couldn’t duplicate: ${result.reason}` });
+        return;
+      }
+      setActionNotice(null);
+      router.refresh();
+    } catch {
+      setActionNotice({
+        kind: "error",
+        text: "Couldn’t duplicate: check your connection and try again.",
+      });
+    } finally {
+      duplicatingRef.current = false;
     }
   }
 
@@ -496,6 +526,7 @@ export function HomeTabContent({
           selectMode={selectMode}
           selectedIds={selectedIds}
           deleteError={deleteError}
+          actionNotice={actionNotice}
           onToggleSelect={toggleSelected}
           onOpenWalkthrough={openWalkthroughTab}
           onEnterSelectMode={() => setSelectMode(true)}

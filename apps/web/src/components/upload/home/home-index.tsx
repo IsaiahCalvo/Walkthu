@@ -20,6 +20,7 @@ export function HomeIndex({
   selectMode,
   selectedIds,
   deleteError,
+  actionNotice = null,
   onToggleSelect,
   onOpenWalkthrough,
   onEnterSelectMode,
@@ -43,6 +44,8 @@ export function HomeIndex({
   selectMode: boolean;
   selectedIds: Set<string>;
   deleteError: string | null;
+  /** Progress or a failure from a walkthrough's menu action, such as Duplicate. */
+  actionNotice?: { kind: "busy" | "error"; text: string } | null;
   onToggleSelect: (id: string) => void;
   onOpenWalkthrough: (id: string, name: string) => void;
   onEnterSelectMode: () => void;
@@ -222,6 +225,20 @@ export function HomeIndex({
           }}
         >
           Couldn&rsquo;t delete: {deleteError}
+        </div>
+      ) : null}
+      {actionNotice ? (
+        <div
+          role={actionNotice.kind === "error" ? "alert" : "status"}
+          data-testid="home-action-notice"
+          className="mt-4 rounded-[2px] border px-3 py-2 text-[13px]"
+          style={{
+            borderColor: actionNotice.kind === "error" ? "var(--accent)" : "var(--rule)",
+            background: actionNotice.kind === "error" ? "var(--accent-tint)" : "transparent",
+            color: actionNotice.kind === "error" ? "var(--ink)" : "var(--ink-muted)",
+          }}
+        >
+          {actionNotice.text}
         </div>
       ) : null}
 
