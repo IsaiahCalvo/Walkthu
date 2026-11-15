@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, memo, useRef, useState } from "react";
+import { useCallback, useEffect, memo, useRef, useState, type CSSProperties } from "react";
 import { Page } from "react-pdf";
 import { pageOrderStyle, pageViewRotation, usePageOrderDisplay } from "./page-order-display";
 import type { RailSearchResult } from "./floor-rail-model";
@@ -582,6 +582,22 @@ function BaseScalePage({
         highFidelityTiles={highFidelityTiles}
         fullPageRasterScale={settledRasterScale}
       />
+      {originalSize && originalSize.width > 0 ? (
+        // Page grid (Nightly): hidden unless <html data-page-grid="on">
+        // (page-grid.ts, globals.css). Above the page picture, below the
+        // imported PDF annotations, nodes and Walkthru annotations.
+        <div
+          data-pdf-page-grid
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={
+            {
+              zIndex: 4,
+              "--page-grid-px-per-pt": outerWidth / originalSize.width,
+            } as CSSProperties
+          }
+        />
+      ) : null}
     </div>
     </div>
   );
