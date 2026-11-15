@@ -66,13 +66,17 @@ long as the four R2 values stay set.
 
 R2 bills the card on file once a month passes 10 GB stored, 1 million Class A
 operations (writes) or 10 million Class B operations (reads), and Cloudflare
-has no spending cap. So Walkthru keeps its own, in Postgres:
+has no spending cap. The free tier is per Cloudflare account, and Survey,
+Walkthru and Plot share one account, so the three apps split 80% of it:
+Survey gets 5 GB / 500,000 Class A / 5,000,000 Class B, and Walkthru and Plot
+get 1.5 GB / 150,000 / 1,500,000 each. Walkthru keeps its own cap, in Postgres:
 
 - Every R2 operation is reserved first (`public.r2_reserve`,
-  `public.r2_claim_copy`), refused at 80% of each allowance: 8 GB stored,
-  800,000 Class A and 8,000,000 Class B over a rolling 31 days.
+  `public.r2_claim_copy`), refused at Walkthru's share: 1.5 GB stored,
+  150,000 Class A and 1,500,000 Class B over a rolling 31 days.
 - A signed link is charged as the most reads it can cause: the file in
   256 KB range requests plus a few. A copy is one write, or start + 8 MB parts
   + finish. Deletes are free.
 - Past the cap, reads use Supabase. To change the caps, change
-  `public.r2_limits()` in a new migration.
+  `public.r2_limits()` in a new migration, and keep the three apps' shares
+  under the account's free tier together.
