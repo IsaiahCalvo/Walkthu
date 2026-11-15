@@ -164,7 +164,7 @@ describe("usePdfRendererRegistry", () => {
     expect(rendererHandle.preparePage).toHaveBeenCalledTimes(1);
   });
 
-  it("applies the low-zoom detail raster floor on initial registration", () => {
+  it("keeps low-zoom detail headroom over the view on initial registration", () => {
     const rendererHandle = handle();
     const { getByText } = render(
       <RegistryHarness scale={0.5} rendererHandle={rendererHandle} />,
@@ -172,7 +172,7 @@ describe("usePdfRendererRegistry", () => {
 
     fireEvent.click(getByText("Register"));
 
-    expect(rendererHandle.commitSettle).toHaveBeenCalledWith(2.2);
+    expect(rendererHandle.commitSettle).toHaveBeenCalledWith(0.75);
   });
 
   it("debounces settle commits after scale changes", () => {

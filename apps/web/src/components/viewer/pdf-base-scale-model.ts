@@ -59,6 +59,7 @@ export function getPdfBaseScaleMetrics({
   initialBaseScale,
   budgetDevicePixelRatio = devicePixelRatio,
   pixelBudget = pdfRasterPixelBudget(),
+  screenSize = currentScreenSize(),
 }: {
   baseScale: number;
   devicePixelRatio: number;
@@ -71,6 +72,9 @@ export function getPdfBaseScaleMetrics({
    * canvas is not redrawn when the render DPR drops at deep zoom. */
   budgetDevicePixelRatio?: number;
   pixelBudget?: PdfRasterPixelBudget;
+  /** The device screen; the retained canvas need not be sharper than a page
+   * fitted to it. Sharp bitmaps and tiles cover zooming in. */
+  screenSize?: PdfPageSize | null;
 }): PdfBaseScaleMetrics {
   const dpr = devicePixelRatio;
   const safeRasterScale = originalSize
@@ -85,7 +89,10 @@ export function getPdfBaseScaleMetrics({
         sizeForBudget.width,
         sizeForBudget.height,
         budgetDevicePixelRatio,
-        initialBaseScale,
+        Math.min(
+          initialBaseScale,
+          screenFitRasterScale(sizeForBudget, screenSize),
+        ),
         pixelBudget.basePixels,
       )
     : initialBaseScale;
@@ -156,4 +163,24 @@ export function getPdfCssSizeFromOriginalSize({
     width: originalWidth * PDF_DPI_FACTOR,
     height: originalHeight * PDF_DPI_FACTOR,
   };
+}
+
+function currentScreenSize(): PdfPageSize | null {
+  if (typeof window === "undefined" || !window.screen) return null;
+  const { width, height } = window.screen;
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
+/**
+ * Raster scale at which a page fits inside a square as wide as the screen's
+ * long side (so turning a phone or tablet does not redraw it). A fitted
+ * 36 x 24 in sheet on a 1440 px screen needs about 0.42, not 2.
+ */
+export function screenFitRasterScale(
+  page: PdfPageSize,
+  screen: PdfPageSize | null,
+): number {
+  const pageLong = Math.max(page.width, page.height);
+  if (!screen || !(pageLong > 0)) return Number.POSITIVE_INFINITY;
+  return Math.max(screen.width, screen.height) / pageLong;
 }
