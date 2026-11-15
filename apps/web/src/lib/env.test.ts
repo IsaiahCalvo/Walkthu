@@ -74,7 +74,18 @@ describe("getPublicSupabaseEnv", () => {
     ).toEqual({
       url: "https://example.supabase.co",
       publishableKey: "publishable-key",
+      dbSchema: "public",
     });
+  });
+
+  it("reads the schema that holds Walkthru's tables", () => {
+    expect(
+      getPublicSupabaseEnv("Supabase tests", {
+        url: "https://example.supabase.co",
+        publishableKey: "publishable-key",
+        dbSchema: "walkthru",
+      }).dbSchema,
+    ).toBe("walkthru");
   });
 
   it("names the missing public Supabase variable", () => {

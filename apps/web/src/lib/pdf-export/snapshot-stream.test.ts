@@ -37,6 +37,7 @@ describe("fetchBoundedPdfSnapshotRows", () => {
       env: {
         url: "https://example.supabase.co",
         publishableKey: "publishable-key",
+        dbSchema: "walkthru",
       },
     });
 
@@ -44,6 +45,7 @@ describe("fetchBoundedPdfSnapshotRows", () => {
       supabaseUrl: "https://example.supabase.co",
       publishableKey: "publishable-key",
       accessToken: "access-token",
+      dbSchema: "walkthru",
     });
   });
 
