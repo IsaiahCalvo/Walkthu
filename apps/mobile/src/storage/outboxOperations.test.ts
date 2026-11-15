@@ -151,8 +151,11 @@ describe("mobile outbox replay planning", () => {
     expect((insert as { payload: Record<string, unknown> }).payload).not.toHaveProperty(
       "updated_at",
     );
-    expect((insert as { payload: Record<string, unknown> }).payload).not.toHaveProperty(
+    // The Category travels with the node; replay checks it is in scope
+    // before the row is written (syncQueue assertNodeTypeAvailable).
+    expect((insert as { payload: Record<string, unknown> }).payload).toHaveProperty(
       "node_type_id",
+      "forged-cross-scope-type",
     );
 
     const update = buildOutboxReplayPlan({
@@ -187,6 +190,66 @@ describe("mobile outbox replay planning", () => {
     expect((update as { patch: Record<string, unknown> }).patch).not.toHaveProperty(
       "node_id",
     );
+  });
+
+  it("carries a node's Category on inserts and edits, and rejects a malformed one", () => {
+    const base = {
+      id: "node-1",
+      owner_id: "owner-1",
+      walkthrough_id: "wt-1",
+      floor_id: "floor-1",
+      client_id: "node-1",
+      title: "Node 1",
+      page_index: 0,
+      x_pct: 0.5,
+      y_pct: 0.5,
+    };
+    expect(
+      buildOutboxReplayPlan({
+        entity: "nodes",
+        entityId: "node-1",
+        operation: "insert",
+        payload: { ...base, node_type_id: null },
+        version: 1,
+      }),
+    ).toMatchObject({ action: "insert", payload: { node_type_id: null } });
+    expect(() =>
+      buildOutboxReplayPlan({
+        entity: "nodes",
+        entityId: "node-1",
+        operation: "insert",
+        payload: { ...base, node_type_id: 7 },
+        version: 1,
+      }),
+    ).toThrow("invalid canonical node insert");
+
+    const update = buildOutboxReplayPlan({
+      entity: "nodes",
+      entityId: "node-1",
+      operation: "update",
+      payload: {
+        id: "node-1",
+        walkthrough_id: "wt-1",
+        base_updated_at: "2026-11-15T10:00:00.000Z",
+        node_type_id: "type-2",
+      },
+      version: 1,
+    });
+    expect(update).toMatchObject({ action: "update", patch: { node_type_id: "type-2" } });
+    expect(() =>
+      buildOutboxReplayPlan({
+        entity: "nodes",
+        entityId: "node-1",
+        operation: "update",
+        payload: {
+          id: "node-1",
+          walkthrough_id: "wt-1",
+          base_updated_at: "2026-11-15T10:00:00.000Z",
+          node_type_id: { forged: true },
+        },
+        version: 1,
+      }),
+    ).toThrow();
   });
 
   it("requires scoped CAS identity for node and note mutations", () => {

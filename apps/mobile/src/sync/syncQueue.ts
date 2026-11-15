@@ -11,12 +11,16 @@ import {
   supabase,
 } from "@/lib/supabase";
 import {
+  applyRemoteNodes,
   type EntityRevisionOutboxTarget,
   getLocalAudioRecording,
+  type LocalNodeType,
   listOutboxOperations,
   markOutboxFailed,
   markOutboxSynced,
+  replaceCachedNodeTypes,
   replaceCachedWalkthroughAccess,
+  type RemoteNodeRow,
   updateOutboxPayload,
   upsertCachedWalkthroughs,
 } from "@/storage/localDatabase";
@@ -129,6 +133,62 @@ export async function cacheRemoteWalkthroughs(
   );
 
   return { cached };
+}
+
+const NODE_TYPE_CACHE_SELECT = "id,walkthrough_id,template_id,name,color,sort_order";
+const REMOTE_NODE_SELECT =
+  "id,walkthrough_id,floor_id,title,x_pct,y_pct,page_index,node_type_id,updated_at,deleted_at";
+const REMOTE_NODE_PAGE_SIZE = 500;
+
+/**
+ * Brings one walkthrough's Categories and nodes down to the phone, so a
+ * Category set on the web shows here. Local edits that haven't synced keep
+ * winning until the outbox replays them.
+ */
+export async function refreshWalkthroughNodes(options: {
+  userId: string;
+  walkthroughId: string;
+}) {
+  await assertActiveSessionUser(options.userId);
+  const [globalTypes, walkthroughTypes] = await Promise.all([
+    supabase
+      .from("node_types")
+      .select(NODE_TYPE_CACHE_SELECT)
+      .is("deleted_at", null)
+      .is("walkthrough_id", null)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("node_types")
+      .select(NODE_TYPE_CACHE_SELECT)
+      .is("deleted_at", null)
+      .eq("walkthrough_id", options.walkthroughId)
+      .order("sort_order", { ascending: true }),
+  ]);
+  if (globalTypes.error) throw globalTypes.error;
+  if (walkthroughTypes.error) throw walkthroughTypes.error;
+
+  const nodes: RemoteNodeRow[] = [];
+  for (let start = 0; ; start += REMOTE_NODE_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("nodes")
+      .select(REMOTE_NODE_SELECT)
+      .eq("walkthrough_id", options.walkthroughId)
+      .order("id", { ascending: true })
+      .range(start, start + REMOTE_NODE_PAGE_SIZE - 1);
+    if (error) throw error;
+    const rows = (data ?? []) as RemoteNodeRow[];
+    nodes.push(...rows);
+    if (rows.length < REMOTE_NODE_PAGE_SIZE) break;
+  }
+
+  await assertActiveSessionUser(options.userId);
+  const nodeTypes = [
+    ...((globalTypes.data ?? []) as LocalNodeType[]),
+    ...((walkthroughTypes.data ?? []) as LocalNodeType[]),
+  ].map((row) => ({ ...row, sort_order: row.sort_order ?? 0 }));
+  await replaceCachedNodeTypes(options.userId, options.walkthroughId, nodeTypes);
+  await applyRemoteNodes(options.walkthroughId, nodes);
+  return { nodeTypes: nodeTypes.length, nodes: nodes.length };
 }
 
 async function assertActiveSessionUser(userId: string) {
@@ -530,6 +590,13 @@ async function replayScopedUpdate(
   knownRevision?: string,
 ) {
   await assertAccessibleWalkthrough(replayClient, plan.identity.walkthroughId);
+  if (plan.entity === "nodes") {
+    await assertNodeTypeAvailable(
+      replayClient,
+      plan.patch.node_type_id,
+      plan.identity.walkthroughId,
+    );
+  }
   const remote = await loadScopedRemoteRow({
     replayClient,
     table: plan.table,
@@ -786,6 +853,11 @@ async function validateInsertRelationships(
         label: "floor",
       });
     }
+    await assertNodeTypeAvailable(
+      replayClient,
+      plan.payload.node_type_id,
+      identity.walkthroughId,
+    );
     return;
   }
 
@@ -810,6 +882,35 @@ async function validateInsertRelationships(
         label: "node",
       });
     }
+  }
+}
+
+/**
+ * Same rule as the web's node actions: a Category must be visible to this
+ * account and be either shared (no walkthrough) or made for this walkthrough.
+ */
+async function assertNodeTypeAvailable(
+  replayClient: ReplaySupabaseClient,
+  nodeTypeId: unknown,
+  walkthroughId: string,
+) {
+  if (typeof nodeTypeId !== "string") return;
+  const { data, error } = await replayClient
+    .from("node_types")
+    .select("id,walkthrough_id")
+    .eq("id", nodeTypeId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  if (
+    !data ||
+    data.id !== nodeTypeId ||
+    (data.walkthrough_id !== null && data.walkthrough_id !== walkthroughId)
+  ) {
+    throw createOutboxReplayError(
+      "payload_mismatch",
+      "The queued Category is not available in this walkthrough.",
+    );
   }
 }
 

@@ -283,6 +283,7 @@ const NODE_INSERT_FIELDS = [
   "page_index",
   "x_pct",
   "y_pct",
+  "node_type_id",
   // Retained only so already-queued v1 inserts remain replayable.
   "x",
   "y",
@@ -305,6 +306,7 @@ const NODE_MUTABLE_FIELDS = [
   "page_index",
   "x_pct",
   "y_pct",
+  "node_type_id",
 ] as const;
 
 const NOTE_MUTABLE_FIELDS = [
@@ -368,7 +370,10 @@ function validateCanonicalNodeInsert(payload: Record<string, unknown>) {
     typeof payload.y_pct === "number" &&
     Number.isFinite(payload.y_pct) &&
     payload.y_pct >= 0 &&
-    payload.y_pct <= 1;
+    payload.y_pct <= 1 &&
+    (!hasOwnKey(payload, "node_type_id") ||
+      payload.node_type_id === null ||
+      typeof payload.node_type_id === "string");
   if (!valid) {
     throw createOutboxReplayError(
       "malformed_payload",
@@ -476,6 +481,13 @@ function validateMutablePatch(
       ) {
         invalidPatch(field);
       }
+    }
+    if (
+      "node_type_id" in patch &&
+      patch.node_type_id !== null &&
+      typeof patch.node_type_id !== "string"
+    ) {
+      invalidPatch("node_type_id");
     }
     return;
   }
