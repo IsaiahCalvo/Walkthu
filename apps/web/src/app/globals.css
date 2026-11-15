@@ -384,3 +384,35 @@ body {
   border: 0;
   border-radius: 6px;
 }
+
+/*
+ * Dark pages (Nightly, flag "dark-pages"; components/viewer/dark-pages.ts),
+ * as in Survey. Inverts only the page pictures: the retained canvas, the
+ * sharp copy, deep-zoom tiles and the small preview. hue-rotate puts colours
+ * back after the invert, so a red cloud on the drawing stays red-ish.
+ * invert(0.9) gives soft near-black paper and soft white ink. The page box
+ * behind them turns dark too. Nodes and annotations keep their colours.
+ * Never printed.
+ */
+html[data-dark-pages="on"] :is(
+    [data-pdf-base-raster] canvas,
+    [data-pdf-sharp-page-bitmap],
+    [data-pdf-high-fidelity-tile],
+    img[data-pdf-page-preview]
+  ) {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+html[data-dark-pages="on"] [data-page-key][data-page-index],
+html[data-dark-pages="on"] [data-page-key][data-copy-of] {
+  background-color: #1a1a1a;
+}
+@media print {
+  html[data-dark-pages="on"] :is(
+      [data-pdf-base-raster] canvas,
+      [data-pdf-sharp-page-bitmap],
+      [data-pdf-high-fidelity-tile],
+      img[data-pdf-page-preview]
+    ) {
+    filter: none;
+  }
+}

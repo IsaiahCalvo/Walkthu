@@ -25,6 +25,10 @@ export const FEATURE_FLAGS = Object.freeze({
       "You are here: save where you stood for each photo, video, note and audio clip, and show the trail on the plan",
     stage: "beta",
   }),
+  "dark-pages": Object.freeze({
+    label: "Dark pages: show drawings light on dark, easier on the eyes at night",
+    stage: "beta",
+  }),
 } satisfies Record<string, FeatureFlag>);
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;

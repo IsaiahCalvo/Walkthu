@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import { PdfExportButton } from "./pdf-export-button";
 import { ShareModal } from "./share-modal";
+import { useDarkPages } from "./dark-pages";
 
 type Props = {
   walkthroughId: string;
@@ -21,6 +22,7 @@ export function ViewerRailActions({
   const [menuOpen, setMenuOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const [darkPagesEnabled, darkPagesOn, toggleDarkPages] = useDarkPages();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -33,6 +35,23 @@ export function ViewerRailActions({
 
   return (
     <>
+      {darkPagesEnabled ? (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            data-testid="dark-pages-toggle"
+            aria-label="Dark pages"
+            aria-pressed={darkPagesOn}
+            title={darkPagesOn ? "Light pages" : "Dark pages"}
+            onClick={toggleDarkPages}
+            className={`flex h-10 w-10 items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${darkPagesOn ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill={darkPagesOn ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
+          </button>
+        </div>
+      ) : null}
       <div ref={rootRef} className="relative flex justify-center">
         {menuOpen ? (
           <div
