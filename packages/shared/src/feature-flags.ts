@@ -29,6 +29,10 @@ export const FEATURE_FLAGS = Object.freeze({
     label: "Dark pages: show drawings light on dark, easier on the eyes at night",
     stage: "beta",
   }),
+  "page-grid": Object.freeze({
+    label: "Page grid: draw a light grid over every page, fine, normal or wide",
+    stage: "beta",
+  }),
 } satisfies Record<string, FeatureFlag>);
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;

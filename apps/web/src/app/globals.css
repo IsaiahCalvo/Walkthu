@@ -416,3 +416,33 @@ html[data-dark-pages="on"] [data-page-key][data-copy-of] {
     filter: none;
   }
 }
+
+/*
+ * Page grid (Nightly, flag "page-grid"; components/viewer/page-grid.ts), as
+ * in Survey. Each page carries an empty [data-pdf-page-grid] layer and its
+ * own --page-grid-px-per-pt; the cell size in PDF points sits on <html>, so
+ * the grid follows zoom with no JavaScript. Never printed or exported.
+ */
+[data-pdf-page-grid] {
+  display: none;
+}
+html[data-page-grid="on"] [data-pdf-page-grid] {
+  display: block;
+  --page-grid-step: calc(
+    var(--page-grid-px-per-pt, 1) * var(--page-grid-step-pt, 36) * 1px
+  );
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.18) 1px, transparent 1px);
+  background-size: var(--page-grid-step) var(--page-grid-step);
+}
+html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
+  background-image:
+    linear-gradient(to right, rgba(147, 197, 253, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(147, 197, 253, 0.2) 1px, transparent 1px);
+}
+@media print {
+  html[data-page-grid="on"] [data-pdf-page-grid] {
+    display: none;
+  }
+}
