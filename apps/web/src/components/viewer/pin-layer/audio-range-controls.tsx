@@ -18,7 +18,7 @@
 //    soft-deletes via `deleteAudioRangeAction`.
 //
 // 3. When neither active nor completed recording exists, show a small
-//    disabled hint: "Start a walkthrough to attach audio to this pin."
+//    disabled hint: "Start a walkthrough to attach audio to this node."
 //
 // All meaningful state changes emit `[audio-range:*]` console seams per
 // `feedback_debug_when_asking_test.md` so the next Ctrl+Shift+L dump can
@@ -176,7 +176,7 @@ export function AudioRangeControls({
         data-testid="audio-range-controls-empty"
         className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
       >
-        Start a walkthrough to attach audio to this pin.
+        Start a walkthrough to attach audio to this node.
       </div>
     );
   }

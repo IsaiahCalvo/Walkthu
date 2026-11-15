@@ -49,7 +49,7 @@ describe("Pin accessibility", () => {
   it("selects the pin and opens its details from the keyboard", () => {
     const { dispatch } = renderPin();
 
-    fireEvent.keyDown(screen.getByRole("button", { name: "Pin Kitchen" }), {
+    fireEvent.keyDown(screen.getByRole("button", { name: "Node Kitchen" }), {
       key: "Enter",
     });
 
@@ -60,7 +60,7 @@ describe("Pin accessibility", () => {
     const onEraserClick = vi.fn();
     renderPin({ activeTool: "eraser", onEraserClick });
 
-    fireEvent.keyDown(screen.getByRole("button", { name: "Pin Kitchen" }), {
+    fireEvent.keyDown(screen.getByRole("button", { name: "Node Kitchen" }), {
       key: " ",
     });
 
@@ -88,7 +88,7 @@ describe("Pin accessibility", () => {
       onPinMount: vi.fn(),
     };
     const rendered = render(<Pin {...props} />, { container: wrapper });
-    const pin = rendered.getByRole("button", { name: "Pin Rotated" });
+    const pin = rendered.getByRole("button", { name: "Node Rotated" });
 
     await waitFor(() => {
       expect(Number.parseFloat(pin.style.left)).toBeCloseTo(30);

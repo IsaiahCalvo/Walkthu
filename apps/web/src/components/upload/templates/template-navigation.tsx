@@ -32,7 +32,7 @@ export function TemplatesPanelHeader({
           style={{ color: "var(--ink-muted)" }}
         >
           Reusable kits of node categories. Pick one before a walkthrough to
-          keep your pins consistent.
+          keep your nodes consistent.
         </p>
       </div>
       <button

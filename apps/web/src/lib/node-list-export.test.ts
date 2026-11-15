@@ -75,6 +75,10 @@ describe("buildNodeListRows", () => {
       "Camera",
       "Level 1",
       "2",
+      "",
+      "",
+      "",
+      "",
       "12.3",
       "90.0",
       "Mount outside\nNeeds PoE",
@@ -86,9 +90,22 @@ describe("buildNodeListRows", () => {
     ]);
   });
 
+  it("carries Building, Wing, Floor and Location when the suite fields loaded", () => {
+    const base = input();
+    const rows = buildNodeListRows({
+      ...base,
+      nodes: base.nodes.map((node) =>
+        node.title === "Camera 1"
+          ? { ...node, building: "HP 20", wing: "East", floorLabel: "Level 2", location: "Lobby" }
+          : node,
+      ),
+    });
+    expect(rows[1]?.slice(4, 8)).toEqual(["HP 20", "East", "Level 2", "Lobby"]);
+  });
+
   it("leaves empty cells for a bare node", () => {
     const door = buildNodeListRows(input())[0];
-    expect(door.slice(6)).toEqual(["", "0", "0", "0", "", ""]);
+    expect(door.slice(10)).toEqual(["", "0", "0", "0", "", ""]);
   });
 });
 
@@ -101,7 +118,7 @@ describe("csv helpers", () => {
 
   it("writes a BOM, a header and CRLF rows", () => {
     const csv = buildNodeListCsv(input());
-    expect(csv.startsWith("﻿Node,Type,Floor,Page")).toBe(true);
+    expect(csv.startsWith("﻿Tag,Category,File,Page,Building,Wing,Floor,Location")).toBe(true);
     expect(csv.split("\r\n")).toHaveLength(5);
   });
 

@@ -171,7 +171,7 @@ export function PopupPillHead({
           if (freshFocus) event.currentTarget.select();
         }}
         disabled={pending}
-        aria-label="Pin title"
+        aria-label="Tag"
         className={POPUP_TITLE_INPUT_CLASS}
       />
       <button

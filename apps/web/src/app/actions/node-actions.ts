@@ -43,7 +43,7 @@ export async function createNodeAction(
 
   // Validate
   if (!input.walkthroughId || !input.floorId)
-    return { ok: false, reason: "Missing walkthrough or floor reference." };
+    return { ok: false, reason: "Missing walkthrough or page reference." };
   if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0)
     return { ok: false, reason: "Invalid page index." };
   if (!Number.isFinite(input.xPct) || input.xPct < 0 || input.xPct > 1)
@@ -66,7 +66,7 @@ export async function createNodeAction(
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
-  if (floorError || !floor) return { ok: false, reason: "Floor not found." };
+  if (floorError || !floor) return { ok: false, reason: "Page not found." };
 
   if (input.nodeTypeId) {
     const { data: nodeType, error: nodeTypeErr } = await supabase
@@ -81,7 +81,7 @@ export async function createNodeAction(
       (nodeType.walkthrough_id !== null &&
         nodeType.walkthrough_id !== access.walkthroughId)
     ) {
-      return { ok: false, reason: "Node type not found." };
+      return { ok: false, reason: "Category not found." };
     }
   }
 
@@ -171,7 +171,7 @@ export async function updateNodeAction(
   if (typeof input.title === "string") {
     const t = input.title.trim();
     if (t.length > 200)
-      return { ok: false, reason: "Title too long (max 200)." };
+      return { ok: false, reason: "Tag too long (max 200)." };
     patch.title = t.length === 0 ? "Untitled node" : t;
   }
   if (input.pageIndex !== undefined) {
@@ -197,7 +197,7 @@ export async function updateNodeAction(
       .eq("walkthrough_id", access.walkthroughId)
       .is("deleted_at", null)
       .maybeSingle();
-    if (floorError || !floor) return { ok: false, reason: "Floor not found." };
+    if (floorError || !floor) return { ok: false, reason: "Page not found." };
     patch.floor_id = input.floorId;
   }
   if (input.nodeTypeId !== undefined) {
@@ -214,7 +214,7 @@ export async function updateNodeAction(
         (nodeType.walkthrough_id !== null &&
           nodeType.walkthrough_id !== access.walkthroughId)
       ) {
-        return { ok: false, reason: "Node type not found." };
+        return { ok: false, reason: "Category not found." };
       }
     }
     patch.node_type_id = input.nodeTypeId || null;

@@ -107,11 +107,11 @@ describe("ViewerToolbar Survey layout", () => {
     ).toBe("4 7 4 4 20 4 20 7");
     expect(
       screen.getByRole("button", {
-        name: /current tool is pinned|pin current tool/i,
+        name: /current tool is in favorites|add current tool to favorites/i,
       }),
     ).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: /^(hide|show) pinned tools$/i }),
+      screen.getByRole("button", { name: /^(hide|show) favorite tools$/i }),
     ).toBeTruthy();
   });
 

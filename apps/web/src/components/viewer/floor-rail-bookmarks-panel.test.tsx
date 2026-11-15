@@ -161,7 +161,7 @@ describe("BookmarksPanel", () => {
     });
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Group" }));
     expect(within(dialog).getByRole("alert").textContent).toContain(
-      "valid sheet number",
+      "valid page number",
     );
     expect(storedBookmarks()).toEqual([]);
   });

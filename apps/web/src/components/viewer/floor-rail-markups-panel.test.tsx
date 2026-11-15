@@ -70,7 +70,7 @@ describe("MarkupsPanel", () => {
     await act(async () => {});
     expect(loader).toHaveBeenCalledOnce();
     expect(screen.getByTestId("markups-summary").textContent).toBe(
-      "No markups yet. Marks you draw show up here.",
+      "No annotations yet. Marks you draw show up here.",
     );
 
     act(() => {
@@ -88,7 +88,7 @@ describe("MarkupsPanel", () => {
       );
     });
 
-    expect(screen.getByTestId("markups-summary").textContent).toBe("3 markups");
+    expect(screen.getByTestId("markups-summary").textContent).toBe("3 annotations");
     expect(screen.getByTestId("markups-totals").textContent).toContain("16 ft");
     const lengthRow = document.querySelector('[data-markup-row="len-1"]') as HTMLElement;
     expect(lengthRow.textContent).toContain(`16' 0"`);
@@ -101,13 +101,13 @@ describe("MarkupsPanel", () => {
     );
 
     fireEvent.click(within(screen.getByRole("group", { name: "Show kinds" })).getByText("Pen strokes"));
-    expect(screen.getByTestId("markups-summary").textContent).toBe("1 of 3 markups");
+    expect(screen.getByTestId("markups-summary").textContent).toBe("1 of 3 annotations");
     expect(document.querySelector('[data-markup-row="pen-1"]')).not.toBeNull();
     expect(document.querySelector('[data-markup-row="len-1"]')).toBeNull();
 
     fireEvent.click(screen.getByText("Clear"));
-    fireEvent.change(screen.getByLabelText("Search markups"), { target: { value: "panel" } });
-    expect(screen.getByTestId("markups-summary").textContent).toBe("1 of 3 markups");
+    fireEvent.change(screen.getByLabelText("Search annotations"), { target: { value: "panel" } });
+    expect(screen.getByTestId("markups-summary").textContent).toBe("1 of 3 annotations");
     expect(document.querySelector('[data-markup-row="note-1"]')).not.toBeNull();
   });
 });

@@ -8,16 +8,22 @@ import type {
 
 /**
  * The node list a design engineer takes into Plot: one row per node with
- * where it is, what type it is, the salesperson's notes, how much media it
+ * where it is, its Category, the salesperson's notes, how much media it
  * holds, and what was said while it was being recorded. Survey's Excel
  * export is the model; this is one-way, a file to read, not a sync.
  */
 
 export const NODE_LIST_COLUMNS = [
-  "Node",
-  "Type",
-  "Floor",
+  "Tag",
+  "Category",
+  // The uploaded plan the node sits on. "Floor" now means the building floor.
+  "File",
   "Page",
+  // Suite fields (KAL-587). Empty unless the `suite` flag loaded them.
+  "Building",
+  "Wing",
+  "Floor",
+  "Location",
   "X (%)",
   "Y (%)",
   "Notes",
@@ -129,6 +135,10 @@ export function buildNodeListRows(input: NodeListInput): string[][] {
       (node.nodeTypeId && typeNames.get(node.nodeTypeId)) || "",
       floorOrder.get(node.floor_id)?.name ?? "",
       String(node.pageIndex + 1),
+      node.building ?? "",
+      node.wing ?? "",
+      node.floorLabel ?? "",
+      node.location ?? "",
       (node.xPct * 100).toFixed(1),
       (node.yPct * 100).toFixed(1),
       clip(noteToPlainText(input.nodeNotes[node.id])),

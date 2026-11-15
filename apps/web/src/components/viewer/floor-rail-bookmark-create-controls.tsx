@@ -90,12 +90,12 @@ export function BookmarkCreateMenu({
                 className="mb-2 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
               />
               <label className="sr-only" htmlFor={`${menuId}-sheet`}>
-                Sheet number
+                Page number
               </label>
               <input
                 id={`${menuId}-sheet`}
                 type="text"
-                placeholder="Sheet number"
+                placeholder="Page number"
                 value={newBookmarkSheet}
                 onChange={(event) =>
                   onBookmarkSheetChange(
@@ -111,7 +111,7 @@ export function BookmarkCreateMenu({
                 onClick={onUseCurrentSheet}
                 className="mb-2 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-[6px] text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover-strong)]"
               >
-                Current Sheet
+                Current page
               </button>
               <button
                 type="button"
@@ -345,7 +345,7 @@ function GroupDraftList({
                           ),
                         );
                       }}
-                      placeholder="Sheet number"
+                      placeholder="Page number"
                       inputMode="numeric"
                       pattern="[0-9]*"
                       className="w-full rounded border border-[var(--border-1)] bg-[var(--bg-elev-2)] px-2 py-[6px] text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
@@ -457,7 +457,7 @@ function ModalFooter({
 function draftError(drafts: GroupBookmarkDraft[], maxSheetNumber: number) {
   if (!drafts.length) return "Add at least one bookmark to the group.";
   if (invalidGroupDraftCount(drafts, maxSheetNumber)) {
-    return "Use a name and valid sheet number for every new bookmark.";
+    return "Use a name and valid page number for every new bookmark.";
   }
   return null;
 }
