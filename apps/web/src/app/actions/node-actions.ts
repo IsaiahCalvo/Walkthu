@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { NODE_LOCATION_MAX, normalizeSuiteText } from "@walkthrough/shared";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import { requireUser } from "@/lib/auth";
 import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security";
@@ -137,6 +138,8 @@ export type UpdateNodeInput = {
   yPct?: number;
   floorId?: string;
   nodeTypeId?: string | null;
+  /** Room or area (KAL-587). Blank clears it. */
+  location?: string | null;
 };
 export type UpdateNodeResult =
   { ok: true; updatedAt: string } | { ok: false; reason: string };
@@ -215,6 +218,11 @@ export async function updateNodeAction(
       }
     }
     patch.node_type_id = input.nodeTypeId || null;
+  }
+  if (input.location !== undefined) {
+    const location = normalizeSuiteText(input.location, "Location", NODE_LOCATION_MAX);
+    if (!location.ok) return { ok: false, reason: location.reason };
+    patch.location = location.value;
   }
   if (Object.keys(patch).length === 0)
     return { ok: false, reason: "No fields to update." };

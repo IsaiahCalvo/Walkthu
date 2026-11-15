@@ -20,8 +20,9 @@ look.
 | Annotation | Markup | Lines, clouds, text, shapes and pen that aren't a device. | `annotations`, `markups/*` |
 | Plan | Floor | One uploaded drawing file. It can hold several pages. | `floors`, `floor_assets` |
 | Page | Sheet | One page of a plan. | `pageIndex` |
-| Floor | Floor level | Which building floor a page shows. Not built yet. | none |
-| Building, Wing, Location | Zone | Where a device sits. Not built yet. | none |
+| Floor | Floor level | Which building floor a page shows. Set on the page with Building and Wing, behind the `suite` flag. | `page_locations.floor_label`, `nodes.floor_label` |
+| Building, Wing, Location | Zone | Where a device sits. Building and Wing are set per page and copied onto its nodes; Location is set per node. Behind the `suite` flag. | `page_locations`, `nodes.building`, `nodes.wing`, `nodes.location` |
+| Shared id | | The id one device keeps across Walkthru, Plot and Survey. Set the first time a node has a Category; never changes; copies keep it. | `nodes.suite_device_id` |
 | Media | Attachments | Photo, Video, Audio recording, Transcript and Note. | `media_assets`, `audio_recordings`, `notes` |
 | Company | Org, Team | The account a team shares; one sign-in across the suite. | `organizations` |
 

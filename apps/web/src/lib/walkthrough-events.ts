@@ -38,6 +38,7 @@ type WalkthroughNodeUpdatedPayload = {
   fields: {
     title?: string;
     nodeTypeId?: string | null;
+    location?: string | null;
   };
 };
 

@@ -1,0 +1,92 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { NODE_LOCATION_MAX, formatSuiteLocation } from "@walkthrough/shared";
+import { updateNodeAction } from "@/app/actions/node-actions";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import type { NodeRecord } from "@/lib/walkthroughs";
+import { isUnsavedNodeId } from "./smart-delete-behavior";
+import { useIsReadonly } from "../viewer-mode";
+
+const ROW_CLASS =
+  "flex flex-col gap-0.5 px-2 py-1 border-b-[1px] border-[var(--divider-on-surface)] text-[11px] text-[var(--text-on-surface-muted)]";
+const INPUT_CLASS =
+  "min-w-0 w-full rounded-sm bg-transparent py-0.5 text-[12px] text-[var(--text-on-surface)] outline-none placeholder:text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] focus-visible:ring-1 focus-visible:ring-[var(--accent)] disabled:cursor-default disabled:opacity-60";
+
+export type NodeSuiteRowProps = {
+  walkthroughId: string;
+  node: Pick<NodeRecord, "id" | "location" | "building" | "wing" | "floorLabel">;
+};
+
+/**
+ * Suite fields for one node (KAL-587, behind the `suite` flag): the node's
+ * Location, plus the Building, Wing and Floor it takes from its page.
+ */
+export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
+  const saved = node.location ?? "";
+  const [value, setValue] = useState(saved);
+  const [lastSaved, setLastSaved] = useState(saved);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const readonly = useIsReadonly();
+  const unsaved = isUnsavedNodeId(node.id);
+  const fromPage = formatSuiteLocation({
+    building: node.building,
+    wing: node.wing,
+    floorLabel: node.floorLabel,
+  });
+
+  function save() {
+    const next = value.trim();
+    if (next === lastSaved.trim()) return;
+    startTransition(async () => {
+      const result = await updateNodeAction({ nodeId: node.id, location: next });
+      if (!result.ok) {
+        setError(result.reason);
+        setValue(lastSaved);
+        return;
+      }
+      setError(null);
+      setLastSaved(next);
+      dispatchWalkthroughEvent("walkthrough.node.updated", {
+        walkthroughId,
+        nodeId: node.id,
+        fields: { location: next || null },
+      });
+    });
+  }
+
+  return (
+    <div className={ROW_CLASS} data-testid="node-suite-row">
+      <label className="sr-only" htmlFor={`node-location-${node.id}`}>
+        Location
+      </label>
+      <input
+        id={`node-location-${node.id}`}
+        data-testid="node-location-input"
+        value={value}
+        maxLength={NODE_LOCATION_MAX}
+        placeholder="Location (room or area)"
+        onChange={(event) => setValue(event.target.value)}
+        onBlur={save}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+          if (event.key === "Escape") {
+            setValue(lastSaved);
+            event.currentTarget.blur();
+          }
+        }}
+        disabled={pending || unsaved || readonly}
+        className={INPUT_CLASS}
+      />
+      <span data-testid="node-page-location">
+        {fromPage ? fromPage : "No Building, Wing or Floor on this page"}
+      </span>
+      {error ? (
+        <span role="alert" className="text-[var(--destructive)]">
+          {error}
+        </span>
+      ) : null}
+    </div>
+  );
+}

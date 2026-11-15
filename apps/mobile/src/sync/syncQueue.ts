@@ -137,7 +137,7 @@ export async function cacheRemoteWalkthroughs(
 
 const NODE_TYPE_CACHE_SELECT = "id,walkthrough_id,template_id,name,color,sort_order";
 const REMOTE_NODE_SELECT =
-  "id,walkthrough_id,floor_id,title,x_pct,y_pct,page_index,node_type_id,updated_at,deleted_at";
+  "id,walkthrough_id,floor_id,title,x_pct,y_pct,page_index,node_type_id,location,updated_at,deleted_at";
 const REMOTE_NODE_PAGE_SIZE = 500;
 
 /**
