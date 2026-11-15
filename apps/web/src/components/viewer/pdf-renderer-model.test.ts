@@ -36,4 +36,10 @@ describe("PDF renderer model", () => {
     expect(bumpPageBaseScales(previous, [1], 2, 2)).toBe(previous);
     expect(bumpPageBaseScales(previous, [0, 1], 4, 2)).toEqual({ 0: 4, 1: 4 });
   });
+
+  it("gives joining pages the current target and forgets pages that left", () => {
+    const previous = { 0: 5, 1: 5 };
+    expect(bumpPageBaseScales(previous, [1, 2], 0.8, 0.25)).toEqual({ 1: 5, 2: 0.8 });
+    expect(bumpPageBaseScales({}, [0], 0.1, 0.25)).toEqual({ 0: 0.25 });
+  });
 });

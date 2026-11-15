@@ -139,4 +139,18 @@ describe("PDF base scale model", () => {
       }),
     ).toEqual({ inlineOffset: -384, transform: "translateX(-384px)" });
   });
+  it("keeps the retained canvas no sharper than a page fitted to the screen", () => {
+    const sheet = { width: 3456, height: 2304 };
+    const metrics = getPdfBaseScaleMetrics({
+      baseScale: 0.8,
+      devicePixelRatio: 1,
+      originalSize: { width: 2592, height: 1728 },
+      naturalSize: sheet,
+      initialBaseScale: 2,
+      pixelBudget: { basePixels: 8_000_000, sharpPixels: 16_000_000 },
+      screenSize: { width: 1440, height: 900 },
+    });
+    expect(metrics.cheapPageRasterScale).toBeCloseTo(1440 / 3456);
+    expect(metrics.fullPageSharpRasterScale).toBeCloseTo(0.8);
+  });
 });

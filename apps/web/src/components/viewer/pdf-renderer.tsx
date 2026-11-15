@@ -32,6 +32,7 @@ import {
   PRELOAD_PAGE_RADIUS,
 } from "./pdf-page-window";
 import { MAX_FULL_PAGE_SHARP_RASTER_SCALE } from "./pdf-render-math";
+import { MIN_RASTER_TARGET } from "./viewer-transform";
 import { createPdfPageVisibilityRegistry } from "./pdf-page-visibility-registry";
 import {
   bumpPageBaseScales,
@@ -256,11 +257,7 @@ function PdfRendererSession({
         totalPages,
       );
 
-      const nextTarget = Math.max(INITIAL_BASE_SCALE, targetScale);
-      latestTargetRasterScaleRef.current = Math.max(
-        latestTargetRasterScaleRef.current,
-        nextTarget,
-      );
+      const nextTarget = Math.max(MIN_RASTER_TARGET, targetScale);
 
       setRenderedPageIndices((prev) =>
         replaceRenderedPageIndices(prev, mountedWindow),
@@ -271,7 +268,7 @@ function PdfRendererSession({
           prev,
           mountedWindow,
           nextTarget,
-          INITIAL_BASE_SCALE,
+          MIN_RASTER_TARGET,
         );
       });
     },
@@ -522,6 +519,10 @@ function PdfRendererSession({
           INITIAL_BASE_SCALE,
           targetScale,
         );
+        latestTargetRasterScaleRef.current = Math.max(
+          MIN_RASTER_TARGET,
+          targetScale,
+        );
         const totalPages = pagesRef.current;
         const requestedWindow = totalPages
           ? preloadIndicesForPage({
@@ -575,9 +576,10 @@ function PdfRendererSession({
           INITIAL_BASE_SCALE,
           targetScale,
         );
+        // Pages that join the window draw at the zoom they are seen at.
         latestTargetRasterScaleRef.current = Math.max(
-          latestTargetRasterScaleRef.current,
-          currentWindowScaleRef.current,
+          MIN_RASTER_TARGET,
+          targetScale,
         );
         const pageWindow = ensureVisiblePagesReady(
           currentWindowScaleRef.current,
@@ -669,7 +671,7 @@ function PdfRendererSession({
             setPages(pdf.numPages);
             ensurePagesReady(
               initialPageLoadIndices(pdf.numPages),
-              INITIAL_BASE_SCALE,
+              latestTargetRasterScaleRef.current,
             );
           }}
           onLoadError={(e) =>
