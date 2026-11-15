@@ -40,6 +40,7 @@ import {
   writeWalkthroughManifest,
 } from "@/storage/walkthroughFiles";
 import { refreshWalkthroughNodes, syncOutbox } from "@/sync/syncQueue";
+import { isMobileFeatureOn } from "@/lib/releaseChannel";
 import { CameraCapture } from "./CameraCapture";
 import { CategoryChips, nodeTypeColor } from "./CategoryChips";
 import {
@@ -98,6 +99,8 @@ export function CaptureScreen({
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [nodeTitle, setNodeTitle] = useState("");
+  const [nodeLocation, setNodeLocation] = useState("");
+  const suiteOn = isMobileFeatureOn("suite");
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -126,6 +129,10 @@ export function CaptureScreen({
   useEffect(() => {
     setNodeTitle(selectedNode?.title ?? "");
   }, [selectedNode?.id, selectedNode?.title]);
+
+  useEffect(() => {
+    setNodeLocation(selectedNode?.location ?? "");
+  }, [selectedNode?.id, selectedNode?.location]);
 
   async function bootstrap() {
     await ensureWalkthroughFolders(walkthrough.id);
@@ -298,6 +305,19 @@ export function CaptureScreen({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
       nodeTypeId,
+    });
+    await reloadLocalContent();
+  }
+
+  async function saveSelectedNodeLocation() {
+    if (!selectedNode) return;
+    const next = nodeLocation.trim() || null;
+    if (next === (selectedNode.location ?? null)) return;
+    await updateNode({
+      id: selectedNode.id,
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+      location: next,
     });
     await reloadLocalContent();
   }
@@ -545,6 +565,17 @@ export function CaptureScreen({
               selectedId={selectedNode.node_type_id}
               onSelect={(nodeTypeId) => void setSelectedNodeCategory(nodeTypeId)}
             />
+            {suiteOn ? (
+              <TextInput
+                value={nodeLocation}
+                onChangeText={setNodeLocation}
+                onBlur={() => void saveSelectedNodeLocation()}
+                onSubmitEditing={() => void saveSelectedNodeLocation()}
+                placeholder="Location (room or area)"
+                maxLength={200}
+                style={styles.singleLineInput}
+              />
+            ) : null}
             <View style={styles.buttonRow}>
               <Pressable onPress={renameSelectedNode} style={styles.secondaryButton}>
                 <Text style={styles.secondaryButtonText}>Rename node</Text>

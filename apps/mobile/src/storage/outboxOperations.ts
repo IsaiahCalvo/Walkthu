@@ -6,6 +6,7 @@ import type {
   UploadPayload,
 } from "@walkthrough/shared";
 import {
+  NODE_LOCATION_MAX,
   OUTBOX_ENTRY_VERSION,
   createOutboxReplayError,
   isOutboxOperation,
@@ -307,6 +308,7 @@ const NODE_MUTABLE_FIELDS = [
   "x_pct",
   "y_pct",
   "node_type_id",
+  "location",
 ] as const;
 
 const NOTE_MUTABLE_FIELDS = [
@@ -488,6 +490,14 @@ function validateMutablePatch(
       typeof patch.node_type_id !== "string"
     ) {
       invalidPatch("node_type_id");
+    }
+    if (
+      "location" in patch &&
+      patch.location !== null &&
+      (typeof patch.location !== "string" ||
+        patch.location.length > NODE_LOCATION_MAX)
+    ) {
+      invalidPatch("location");
     }
     return;
   }

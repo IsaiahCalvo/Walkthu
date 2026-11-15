@@ -25,6 +25,7 @@ export type {
   ShareRecord,
   NodeRecord,
   NodeTypeRecord,
+  PageLocationRecord,
   TemplateRecord,
   MediaRecord,
   NoteRecord,

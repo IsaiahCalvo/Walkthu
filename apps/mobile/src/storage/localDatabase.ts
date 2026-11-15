@@ -4,6 +4,7 @@ import type {
   OutboxFailurePlan,
   OutboxRecoveryState,
 } from "@walkthrough/shared";
+import { NODE_LOCATION_MAX } from "@walkthrough/shared";
 import { createLocalId, createUuid } from "@/lib/ids";
 import type {
   LocalOutboxAction,
@@ -42,6 +43,8 @@ export type LocalNode = {
   base_updated_at: string | null;
   deleted_at: string | null;
   node_type_id: string | null;
+  /** Room or area the node is in (KAL-587). */
+  location: string | null;
 };
 
 /** A Category the signed-in user can put on a node, cached for offline use. */
@@ -64,6 +67,7 @@ export type RemoteNodeRow = {
   y_pct: number;
   page_index: number;
   node_type_id: string | null;
+  location?: string | null;
   updated_at: string;
   deleted_at: string | null;
 };
@@ -219,7 +223,8 @@ async function initializeLocalDatabaseOnce() {
       synced integer not null default 0,
       base_updated_at text,
       deleted_at text,
-      node_type_id text
+      node_type_id text,
+      location text
     );
 
     create table if not exists node_type_cache (
@@ -340,6 +345,7 @@ async function ensureOfflineMutationColumns(db: SQLite.SQLiteDatabase) {
     ["base_updated_at", "text"],
     ["deleted_at", "text"],
     ["node_type_id", "text"],
+    ["location", "text"],
   ]);
   await ensureColumns(db, "notes", [
     ["base_updated_at", "text"],
@@ -947,8 +953,8 @@ export async function applyRemoteNodes(
       await transaction.runAsync(
         `insert into nodes
            (id, walkthrough_id, floor_id, title, x, y, page_index, recording_ms,
-            synced, base_updated_at, deleted_at, node_type_id)
-         values (?, ?, ?, ?, ?, ?, ?, 0, 1, ?, null, ?)
+            synced, base_updated_at, deleted_at, node_type_id, location)
+         values (?, ?, ?, ?, ?, ?, ?, 0, 1, ?, null, ?, ?)
          on conflict (id) do update set
            floor_id = excluded.floor_id,
            title = excluded.title,
@@ -956,6 +962,7 @@ export async function applyRemoteNodes(
            y = excluded.y,
            page_index = excluded.page_index,
            node_type_id = excluded.node_type_id,
+           location = excluded.location,
            base_updated_at = excluded.base_updated_at
          where nodes.walkthrough_id = excluded.walkthrough_id
            and nodes.deleted_at is null
@@ -970,6 +977,7 @@ export async function applyRemoteNodes(
           row.page_index,
           row.updated_at,
           row.node_type_id,
+          row.location ?? null,
           ...nodeEntities,
           row.updated_at,
         ],
@@ -1014,6 +1022,15 @@ export async function createNote(input: {
   return id;
 }
 
+/** Trims a Location; blank means none. Same limit as the server column. */
+export function normalizeLocalLocation(value: string | null) {
+  const location = value?.trim() ?? "";
+  if (location.length > NODE_LOCATION_MAX) {
+    throw new Error(`Location must be ${NODE_LOCATION_MAX} characters or fewer.`);
+  }
+  return location || null;
+}
+
 export async function updateNode(input: {
   id: string;
   walkthroughId: string;
@@ -1023,6 +1040,7 @@ export async function updateNode(input: {
   xPct?: number;
   yPct?: number;
   nodeTypeId?: string | null;
+  location?: string | null;
 }) {
   const db = await database();
   const assignments: string[] = [];
@@ -1064,6 +1082,12 @@ export async function updateNode(input: {
     assignments.push("node_type_id = ?");
     values.push(nodeTypeId);
     payload.node_type_id = nodeTypeId;
+  }
+  if (input.location !== undefined) {
+    const location = normalizeLocalLocation(input.location);
+    assignments.push("location = ?");
+    values.push(location);
+    payload.location = location;
   }
   if (assignments.length === 0) throw new Error("No node fields were changed.");
 

@@ -25,6 +25,11 @@ export const FEATURE_FLAGS = Object.freeze({
       "You are here: save where you stood for each photo, video, note and audio clip, and show the trail on the plan",
     stage: "beta",
   }),
+  suite: Object.freeze({
+    label:
+      "Suite: Building, Wing, Floor and Location on pages and nodes, for the hand-off to Plot and Survey",
+    stage: "beta",
+  }),
   "dark-pages": Object.freeze({
     label: "Dark pages: show drawings light on dark, easier on the eyes at night",
     stage: "beta",
