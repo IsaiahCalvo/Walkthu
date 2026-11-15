@@ -76,7 +76,7 @@ export function MarkupsPanel({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "markups.csv";
+    link.download = "annotations.csv";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -144,7 +144,7 @@ export function MarkupsPanel({
               ? loading
                 ? "Loading annotations…"
                 : snapshot.status === "error"
-                  ? "Couldn’t load every page’s annotations."
+                  ? "Couldn’t load every sheet’s annotations."
                   : "No annotations yet. Marks you draw show up here."
               : filtered
                 ? `${shown.length} of ${rows.length} annotations`

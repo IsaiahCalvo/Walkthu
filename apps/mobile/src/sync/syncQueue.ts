@@ -11,15 +11,16 @@ import {
   supabase,
 } from "@/lib/supabase";
 import {
+  applyRemoteNodes,
   type EntityRevisionOutboxTarget,
   getLocalAudioRecording,
+  type LocalNodeType,
   listOutboxOperations,
   markOutboxFailed,
   markOutboxSynced,
-  applyRemoteNodeSuiteFields,
-  listSyncedLocalNodeIds,
   replaceCachedNodeTypes,
   replaceCachedWalkthroughAccess,
+  type RemoteNodeRow,
   updateOutboxPayload,
   upsertCachedWalkthroughs,
 } from "@/storage/localDatabase";
@@ -130,76 +131,64 @@ export async function cacheRemoteWalkthroughs(
     options.userId,
     accessibleWalkthroughIds,
   );
-  await cacheRemoteNodeTypes(options.userId, accessibleWalkthroughIds);
-  try {
-    await pullRemoteNodeFields(options.userId);
-  } catch {
-    // Pulling web edits is a bonus on top of the walkthrough list; a failure
-    // here must not stop the list from refreshing. The next refresh retries.
-  }
 
   return { cached };
 }
 
-const NODE_TYPE_CACHE_LIMIT = 1000;
+const NODE_TYPE_CACHE_SELECT = "id,walkthrough_id,template_id,name,color,sort_order";
+const REMOTE_NODE_SELECT =
+  "id,walkthrough_id,floor_id,title,x_pct,y_pct,page_index,node_type_id,updated_at,deleted_at";
+const REMOTE_NODE_PAGE_SIZE = 500;
 
 /**
- * Caches the Categories this account can use (KAL-586) so a node dropped
- * offline can still get one. Same list as the web viewer: shared Categories
- * plus each cached walkthrough's own.
+ * Brings one walkthrough's Categories and nodes down to the phone, so a
+ * Category set on the web shows here. Local edits that haven't synced keep
+ * winning until the outbox replays them.
  */
-async function cacheRemoteNodeTypes(
-  userId: string,
-  walkthroughIds: readonly string[],
-) {
-  const { data, error } = await supabase
-    .from("node_types")
-    .select("id,walkthrough_id,template_id,name,color,sort_order")
-    .is("deleted_at", null)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true })
-    .limit(NODE_TYPE_CACHE_LIMIT);
-  if (error) throw error;
-  const allowedWalkthroughs = new Set(walkthroughIds);
-  const rows = (data ?? []).filter(
-    (row) => row.walkthrough_id === null || allowedWalkthroughs.has(row.walkthrough_id),
-  );
-  await assertActiveSessionUser(userId);
-  await replaceCachedNodeTypes(
-    userId,
-    rows.map((row) => ({
-      id: row.id,
-      walkthrough_id: row.walkthrough_id ?? null,
-      template_id: row.template_id ?? null,
-      name: row.name,
-      color: row.color ?? null,
-      sort_order: typeof row.sort_order === "number" ? row.sort_order : 0,
-    })),
-  );
-}
+export async function refreshWalkthroughNodes(options: {
+  userId: string;
+  walkthroughId: string;
+}) {
+  await assertActiveSessionUser(options.userId);
+  const [globalTypes, walkthroughTypes] = await Promise.all([
+    supabase
+      .from("node_types")
+      .select(NODE_TYPE_CACHE_SELECT)
+      .is("deleted_at", null)
+      .is("walkthrough_id", null)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("node_types")
+      .select(NODE_TYPE_CACHE_SELECT)
+      .is("deleted_at", null)
+      .eq("walkthrough_id", options.walkthroughId)
+      .order("sort_order", { ascending: true }),
+  ]);
+  if (globalTypes.error) throw globalTypes.error;
+  if (walkthroughTypes.error) throw walkthroughTypes.error;
 
-const NODE_PULL_CHUNK = 200;
-
-/**
- * Brings web edits (Tag, place, Category, Location) down onto nodes this
- * phone already holds. Nodes with an edit waiting to sync are left alone.
- * Returns how many local nodes changed.
- */
-export async function pullRemoteNodeFields(userId: string): Promise<number> {
-  const ids = await listSyncedLocalNodeIds(userId);
-  let changed = 0;
-  for (let start = 0; start < ids.length; start += NODE_PULL_CHUNK) {
-    const chunk = ids.slice(start, start + NODE_PULL_CHUNK);
+  const nodes: RemoteNodeRow[] = [];
+  for (let start = 0; ; start += REMOTE_NODE_PAGE_SIZE) {
     const { data, error } = await supabase
       .from("nodes")
-      .select("id,walkthrough_id,title,page_index,x_pct,y_pct,node_type_id,location,updated_at")
-      .in("id", chunk)
-      .is("deleted_at", null);
+      .select(REMOTE_NODE_SELECT)
+      .eq("walkthrough_id", options.walkthroughId)
+      .order("id", { ascending: true })
+      .range(start, start + REMOTE_NODE_PAGE_SIZE - 1);
     if (error) throw error;
-    await assertActiveSessionUser(userId);
-    changed += await applyRemoteNodeSuiteFields(userId, data ?? []);
+    const rows = (data ?? []) as RemoteNodeRow[];
+    nodes.push(...rows);
+    if (rows.length < REMOTE_NODE_PAGE_SIZE) break;
   }
-  return changed;
+
+  await assertActiveSessionUser(options.userId);
+  const nodeTypes = [
+    ...((globalTypes.data ?? []) as LocalNodeType[]),
+    ...((walkthroughTypes.data ?? []) as LocalNodeType[]),
+  ].map((row) => ({ ...row, sort_order: row.sort_order ?? 0 }));
+  await replaceCachedNodeTypes(options.userId, options.walkthroughId, nodeTypes);
+  await applyRemoteNodes(options.walkthroughId, nodes);
+  return { nodeTypes: nodeTypes.length, nodes: nodes.length };
 }
 
 async function assertActiveSessionUser(userId: string) {
@@ -601,6 +590,13 @@ async function replayScopedUpdate(
   knownRevision?: string,
 ) {
   await assertAccessibleWalkthrough(replayClient, plan.identity.walkthroughId);
+  if (plan.entity === "nodes") {
+    await assertNodeTypeAvailable(
+      replayClient,
+      plan.patch.node_type_id,
+      plan.identity.walkthroughId,
+    );
+  }
   const remote = await loadScopedRemoteRow({
     replayClient,
     table: plan.table,
@@ -857,6 +853,11 @@ async function validateInsertRelationships(
         label: "floor",
       });
     }
+    await assertNodeTypeAvailable(
+      replayClient,
+      plan.payload.node_type_id,
+      identity.walkthroughId,
+    );
     return;
   }
 
@@ -881,6 +882,35 @@ async function validateInsertRelationships(
         label: "node",
       });
     }
+  }
+}
+
+/**
+ * Same rule as the web's node actions: a Category must be visible to this
+ * account and be either shared (no walkthrough) or made for this walkthrough.
+ */
+async function assertNodeTypeAvailable(
+  replayClient: ReplaySupabaseClient,
+  nodeTypeId: unknown,
+  walkthroughId: string,
+) {
+  if (typeof nodeTypeId !== "string") return;
+  const { data, error } = await replayClient
+    .from("node_types")
+    .select("id,walkthrough_id")
+    .eq("id", nodeTypeId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  if (
+    !data ||
+    data.id !== nodeTypeId ||
+    (data.walkthrough_id !== null && data.walkthrough_id !== walkthroughId)
+  ) {
+    throw createOutboxReplayError(
+      "payload_mismatch",
+      "The queued Category is not available in this walkthrough.",
+    );
   }
 }
 

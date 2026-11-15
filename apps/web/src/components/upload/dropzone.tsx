@@ -92,7 +92,7 @@ export function Dropzone({ variant, onFilePicked, disabled }: DropzoneProps) {
         Drop a file here, or click to browse
       </p>
       <p className="mt-1 text-[12px] text-[var(--text-muted)]">
-        PDF (multi-page plans), image, or aerial shot
+        PDF (multi-page floors), image, or aerial shot
       </p>
       <p className="mt-2 text-[12px] text-[var(--text-muted)]">
         .pdf{" · "}.jpg{" · "}.png{" · "}.heic

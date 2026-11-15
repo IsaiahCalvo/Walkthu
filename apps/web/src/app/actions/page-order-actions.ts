@@ -8,7 +8,6 @@ import {
   pageOrderKey,
   type PageOrderReference,
 } from "@/lib/page-order";
-import { copyPageLocation } from "@/lib/page-locations";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
 
@@ -286,12 +285,5 @@ export async function copyPageAction(input: {
     await removeCopies();
     return { ok: false, reason: "Could not confirm the page copy. Reload and try again." };
   }
-  await copyPageLocation(supabase, {
-    ownerId: user.id,
-    walkthroughId: input.walkthroughId,
-    floorId,
-    fromPageIndex: copy.contentPageIndex,
-    toPageIndex: pageIndex,
-  });
   return { ok: true, order: savedOrder, revision };
 }

@@ -59,28 +59,6 @@ export type Node = SyncableEntity & {
   pageIndex: number;
   xPct: number;
   yPct: number;
-  /**
-   * Suite fields (KAL-587). Optional so rows and clients from before the suite
-   * work still type-check. `suiteDeviceId` is the device's shared id across
-   * Walkthru, Plot and Survey: the server sets it to the node's own id the
-   * first time the node has a Category, and copies keep it. Building, Wing and
-   * Floor always come from the node's page; Location is set per node.
-   */
-  suiteDeviceId?: EntityId | null;
-  building?: string | null;
-  wing?: string | null;
-  floorLabel?: string | null;
-  location?: string | null;
-};
-
-/** Building, Wing and Floor for one page, keyed by (floorId, pageIndex). */
-export type PageLocation = {
-  walkthroughId: EntityId;
-  floorId: EntityId;
-  pageIndex: number;
-  building: string | null;
-  wing: string | null;
-  floorLabel: string | null;
 };
 
 export type MediaKind = "photo" | "video" | "audio";

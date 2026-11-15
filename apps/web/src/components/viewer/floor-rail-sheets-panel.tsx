@@ -3,10 +3,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BlankPageDialog } from "./blank-page-dialog";
-import {
-  PageLocationDialog,
-  type PageLocationValues,
-} from "./page-location-dialog";
 import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
 import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-long-press";
@@ -135,12 +131,6 @@ export type SheetPageActions = {
   onRotatePage?: (key: string, direction: 1 | -1) => void;
   /** Adds a copy of a page, with its nodes and marks, right after it. */
   onCopyPage?: (key: string) => void;
-  /** A page's Building, Wing and Floor (KAL-587); only with the `suite` flag. */
-  pageLocationFor?: (key: string) => PageLocationValues | null;
-  onSavePageLocation?: (
-    key: string,
-    values: PageLocationValues,
-  ) => Promise<{ ok: true } | { ok: false; reason: string }>;
   /** Pages shown now; a walkthrough keeps at least one. */
   visibleCount?: number;
   pending?: boolean;
@@ -164,7 +154,6 @@ function SheetPageMenu({
   onRotate,
   onInsertBlank,
   onCopy,
-  onEditLocation,
   onDelete,
   onClose,
 }: {
@@ -180,8 +169,6 @@ function SheetPageMenu({
   onInsertBlank?: (position: "before" | "after" | "pick") => void;
   /** Absent when the page cannot be copied. */
   onCopy?: () => void;
-  /** Absent unless the `suite` flag is on. */
-  onEditLocation?: () => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
@@ -203,8 +190,7 @@ function SheetPageMenu({
   }, [onClose]);
 
   const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
-  const rows =
-    3 + (onRotate ? 2 : 0) + (onInsertBlank ? 3 : 0) + (onCopy ? 1 : 0) + (onEditLocation ? 1 : 0);
+  const rows = 3 + (onRotate ? 2 : 0) + (onInsertBlank ? 3 : 0) + (onCopy ? 1 : 0);
   const rowHeight = menu.touch ? TOUCH_MENU_ROW_PX : 30;
   const top = Math.max(8, Math.min(menu.y, window.innerHeight - 40 - rows * rowHeight));
   // The estimate above places the first paint; the real height keeps the
@@ -323,21 +309,6 @@ function SheetPageMenu({
           </button>
         </>
       ) : null}
-      {onEditLocation ? (
-        <>
-          <div className="my-1 h-px bg-[var(--border-1)]" />
-          <button
-            type="button"
-            role="menuitem"
-            className={`${item} text-[var(--text-primary)]`}
-            disabled={disabled}
-            onClick={onEditLocation}
-          >
-            <RailIcon name="edit" size={14} color="currentColor" />
-            Building, Wing, Floor…
-          </button>
-        </>
-      ) : null}
       <div className="my-1 h-px bg-[var(--border-1)]" />
       <button
         type="button"
@@ -376,10 +347,6 @@ export function SheetsPanel({
   const closeMenu = useCallback(() => setMenu(null), []);
   const [blankPicker, setBlankPicker] = useState<{ key: string; index: number } | null>(null);
   const closeBlankPicker = useCallback(() => setBlankPicker(null), []);
-  const [locationEditor, setLocationEditor] = useState<{ key: string; index: number } | null>(
-    null,
-  );
-  const closeLocationEditor = useCallback(() => setLocationEditor(null), []);
   // iPad Safari sends no contextmenu for a held finger: a still hold on a
   // card opens its page menu, like Survey.
   const pressedKeyRef = useRef<string | null>(null);
@@ -611,28 +578,10 @@ export function SheetsPanel({
                 }
               : undefined
           }
-          onEditLocation={
-            pageActions.onSavePageLocation
-              ? () => {
-                  closeMenu();
-                  setLocationEditor({ key: menu.key, index: menuIndex });
-                }
-              : undefined
-          }
           onDelete={() => {
             closeMenu();
             pageActions.onDeletePages([menu.key]);
           }}
-        />
-      ) : null}
-      {locationEditor && pageActions?.onSavePageLocation ? (
-        <PageLocationDialog
-          pageLabel={`Page ${locationEditor.index + 1}`}
-          initial={pageActions.pageLocationFor?.(locationEditor.key) ?? null}
-          onClose={closeLocationEditor}
-          onSave={(values) =>
-            pageActions.onSavePageLocation!(locationEditor.key, values)
-          }
         />
       ) : null}
       {blankPicker && pageActions?.onInsertBlankPage ? (

@@ -237,7 +237,7 @@ export function BookmarkRow({
         {!isFolder && isEditMode ? (
           <input
             type="text"
-            aria-label={`Page for ${bookmark.name}`}
+            aria-label={`Sheet for ${bookmark.name}`}
             inputMode="numeric"
             pattern="[0-9]*"
             value={editSheet}

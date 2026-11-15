@@ -24,6 +24,6 @@ describe("assembleFloorExportAnnotations", () => {
   });
 
   it("fails closed on mixed-floor state", () => {
-    expect(() => assembleFloorExportAnnotations([record({ floorId: "other" })], record().floorId)).toThrow(/changed pages/i);
+    expect(() => assembleFloorExportAnnotations([record({ floorId: "other" })], record().floorId)).toThrow(/changed plans/i);
   });
 });

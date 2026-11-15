@@ -73,7 +73,7 @@ describe("FavoriteToolsDock", () => {
       );
     }
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     const dropZones = screen.getByTestId("favorite-tools-drop-zones");
     expect(dropZones.dataset.visible).toBe("false");
@@ -154,7 +154,7 @@ describe("FavoriteToolsDock", () => {
       );
     }
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
@@ -217,7 +217,7 @@ describe("FavoriteToolsDock", () => {
       );
     }
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
@@ -292,7 +292,7 @@ describe("FavoriteToolsDock", () => {
     expect(dock.dataset.placement).toBe("left");
     expect(screen.getByText("8")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /^Use favorite Pen,/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Use pinned Pen,/ }));
     expect(onToolChange).toHaveBeenCalledWith("pen");
 
     fireEvent.click(
@@ -314,7 +314,7 @@ describe("FavoriteToolsDock", () => {
     expect(screen.queryByText("Dock floating")).toBeNull();
 
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
@@ -424,7 +424,7 @@ describe("FavoriteToolsDock", () => {
     );
 
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
@@ -434,7 +434,7 @@ describe("FavoriteToolsDock", () => {
     });
 
     const dock = screen.getByTestId("favorite-tools-dock");
-    const tool = screen.getByRole("button", { name: /^Use favorite Pen,/ });
+    const tool = screen.getByRole("button", { name: /^Use pinned Pen,/ });
     expect(tool.getAttribute("aria-pressed")).toBe("true");
     expect(tool.className).toContain("aria-pressed:text-[var(--accent)]");
     expect(dock.textContent).toContain(
@@ -444,7 +444,7 @@ describe("FavoriteToolsDock", () => {
       'span[aria-hidden="true"]',
     )?.style.backgroundColor;
     expect(screen.getByTestId("favorite-tools-dock")).toBe(dock);
-    expect(screen.getByRole("button", { name: /^Use favorite Pen,/ })).toBe(tool);
+    expect(screen.getByRole("button", { name: /^Use pinned Pen,/ })).toBe(tool);
     expect(
       tool.querySelector<HTMLElement>('span[aria-hidden="true"]')?.style
         .backgroundColor,
@@ -490,7 +490,7 @@ describe("FavoriteToolsDock", () => {
       };
     });
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
@@ -552,7 +552,7 @@ describe("FavoriteToolsDock", () => {
 
     const dock = screen.getByTestId("favorite-tools-dock");
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
@@ -614,7 +614,7 @@ describe("FavoriteToolsDock", () => {
       );
     }
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
@@ -689,7 +689,7 @@ describe("FavoriteToolsDock", () => {
       );
     }
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
@@ -732,7 +732,7 @@ describe("FavoriteToolsDock", () => {
 
       const dock = screen.getByTestId("favorite-tools-dock");
       const moveButton = screen.getByRole("button", {
-        name: "Move favorite tools",
+        name: "Move pinned tools",
       });
       const readTranslation = () => {
         const match = dock.style.transform.match(
@@ -856,7 +856,7 @@ describe("FavoriteToolsDock", () => {
       );
     }
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
 
@@ -916,7 +916,7 @@ describe("FavoriteToolsDock", () => {
       );
     }
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
@@ -967,7 +967,7 @@ describe("FavoriteToolsDock", () => {
       />,
     );
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     fireEvent.keyDown(moveButton, { key: "ArrowLeft" });
     expect(store.getState().placement).toBe("left");
@@ -977,7 +977,7 @@ describe("FavoriteToolsDock", () => {
     expect(store.getState().placement).toBe("bottom");
     expect(
       screen.getByRole("button", {
-        name: "Use favorite Pen, 2 pixels, 100% opacity, color #000000",
+        name: "Use pinned Pen, 2 pixels, 100% opacity, color #000000",
       }),
     ).toBeTruthy();
   });
@@ -1003,7 +1003,7 @@ describe("FavoriteToolsDock", () => {
     );
     const dock = screen.getByTestId("favorite-tools-dock");
     const moveButton = screen.getByRole("button", {
-      name: "Move favorite tools",
+      name: "Move pinned tools",
     });
     moveButton.setPointerCapture = vi.fn();
     fireEvent.pointerDown(moveButton, {
@@ -1071,7 +1071,7 @@ describe("FavoriteToolsDock", () => {
         store={store}
       />,
     );
-    const tool = screen.getByRole("button", { name: /^Use favorite Pen,/ });
+    const tool = screen.getByRole("button", { name: /^Use pinned Pen,/ });
     fireEvent.mouseEnter(tool.parentElement as HTMLElement);
     act(() => vi.advanceTimersByTime(350));
     expect(screen.getByRole("tooltip").textContent).toBe("Pen · 2px");
@@ -1123,15 +1123,15 @@ describe("FavoriteToolsDock", () => {
     });
     expect(settings.className).toContain("order-1");
     expect(
-      screen.getByRole("button", { name: "Move favorite tools" }).className,
+      screen.getByRole("button", { name: "Move pinned tools" }).className,
     ).toContain("order-5");
 
     fireEvent.click(settings);
     expect(screen.getByText("Tool sets")).toBeTruthy();
     expect(screen.queryByText("Add or manage pinned tools")).toBeNull();
 
-    const edit = screen.getByRole("menuitem", { name: "Edit favorites" });
-    const hide = screen.getByRole("menuitem", { name: "Hide favorite tools" });
+    const edit = screen.getByRole("menuitem", { name: "Edit pinned tools" });
+    const hide = screen.getByRole("menuitem", { name: "Hide pinned tools" });
     expect(edit.textContent).toBe("");
     expect(hide.textContent).toBe("");
 
@@ -1142,7 +1142,7 @@ describe("FavoriteToolsDock", () => {
     );
     expect(store.getState().favorites).toEqual([]);
     expect(screen.getByTestId("favorite-tools-dock")).toBeTruthy();
-    expect(screen.getByText("Add a tool")).toBeTruthy();
+    expect(screen.getByText("Pin a tool")).toBeTruthy();
     expect(
       screen.getByRole("menuitemradio", { name: "Tool set 2" }),
     ).toBeTruthy();
@@ -1243,19 +1243,19 @@ describe("FavoriteToolsDock", () => {
       screen.getByRole("button", { name: "Open tool set settings" }),
     );
     fireEvent.click(
-      screen.getByRole("menuitem", { name: "Edit favorites" }),
+      screen.getByRole("menuitem", { name: "Edit pinned tools" }),
     );
     expect(
-      screen.getByRole("button", { name: "Remove Pen from favorites" }),
+      screen.getByRole("button", { name: "Remove pinned Pen" }),
     ).toBeTruthy();
     fireEvent.click(
       screen.getByRole("button", { name: "Open tool set settings" }),
     );
     fireEvent.click(
-      screen.getByRole("menuitem", { name: "Done editing favorites" }),
+      screen.getByRole("menuitem", { name: "Done editing pinned tools" }),
     );
     expect(
-      screen.queryByRole("button", { name: "Remove Pen from favorites" }),
+      screen.queryByRole("button", { name: "Remove pinned Pen" }),
     ).toBeNull();
   });
 
@@ -1283,9 +1283,9 @@ describe("FavoriteToolsDock", () => {
       screen.getByRole("button", { name: "Open tool set settings" }),
     );
     fireEvent.click(
-      screen.getByRole("menuitem", { name: "Edit favorites" }),
+      screen.getByRole("menuitem", { name: "Edit pinned tools" }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Remove Pen from favorites" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove pinned Pen" }));
     expect(animate).toHaveBeenCalledWith(
       expect.arrayContaining([
         expect.objectContaining({ opacity: 0, transform: "scale(0.72)" }),

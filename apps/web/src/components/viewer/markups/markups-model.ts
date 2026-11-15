@@ -186,7 +186,7 @@ export function filterMarkupRows(
       row.measure?.text,
       row.measure?.unit,
       `p${row.sheetNumber}`,
-      `page ${row.sheetNumber}`,
+      `sheet ${row.sheetNumber}`,
     ]
       .join(" ")
       .toLowerCase();
@@ -246,7 +246,7 @@ function csvCell(value: string | number | null | undefined) {
 
 /** Header plus one line per mark; Quantity is a plain number in Unit. */
 export function markupRowsToCsv(rows: ReadonlyArray<MarkupRow>): string {
-  const lines = [["Page", "Kind", "Text", "Colour", "Updated", "Reading", "Quantity", "Unit"].join(",")];
+  const lines = [["Sheet", "Kind", "Text", "Colour", "Updated", "Reading", "Quantity", "Unit"].join(",")];
   for (const row of rows) {
     lines.push(
       [

@@ -28,7 +28,7 @@ import {
   deleteNode,
   deleteNote,
   getLocalAudioRecording,
-  listCachedNodeTypes,
+  listNodeTypes,
   listNodes,
   listNotes,
   updateNode,
@@ -39,9 +39,9 @@ import {
   ensureWalkthroughFolders,
   writeWalkthroughManifest,
 } from "@/storage/walkthroughFiles";
-import { pullRemoteNodeFields, syncOutbox } from "@/sync/syncQueue";
-import { isMobileFeatureOn } from "@/lib/releaseChannel";
+import { refreshWalkthroughNodes, syncOutbox } from "@/sync/syncQueue";
 import { CameraCapture } from "./CameraCapture";
+import { CategoryChips, nodeTypeColor } from "./CategoryChips";
 import {
   runRecordingStartOnce,
   startMasterAudioRecording,
@@ -92,15 +92,12 @@ export function CaptureScreen({
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [nodes, setNodes] = useState<LocalNode[]>([]);
+  const [nodeTypes, setNodeTypes] = useState<LocalNodeType[]>([]);
+  const [newNodeTypeId, setNewNodeTypeId] = useState<string | null>(null);
   const [notes, setNotes] = useState<LocalNote[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [nodeTitle, setNodeTitle] = useState("");
-  const [nodeLocation, setNodeLocation] = useState("");
-  const [nodeTypes, setNodeTypes] = useState<LocalNodeType[]>([]);
-  // New nodes get the Category picked last (KAL-586). Null = Default node.
-  const [nextNodeTypeId, setNextNodeTypeId] = useState<string | null>(null);
-  const suiteOn = isMobileFeatureOn("suite");
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -130,20 +127,30 @@ export function CaptureScreen({
     setNodeTitle(selectedNode?.title ?? "");
   }, [selectedNode?.id, selectedNode?.title]);
 
-  useEffect(() => {
-    setNodeLocation(selectedNode?.location ?? "");
-  }, [selectedNode?.id, selectedNode?.location]);
-
   async function bootstrap() {
     await ensureWalkthroughFolders(walkthrough.id);
     await writeWalkthroughManifest(walkthrough.id, walkthrough);
     await reloadLocalContent();
+    await refreshFromServer();
   }
 
   async function reloadLocalContent() {
     setNodes(await listNodes(walkthrough.id, session.user.id));
+    setNodeTypes(await listNodeTypes(walkthrough.id, session.user.id));
     setNotes(await listNotes(walkthrough.id, session.user.id));
-    setNodeTypes(await listCachedNodeTypes(walkthrough.id, session.user.id));
+  }
+
+  /** Pulls Categories and web edits down; offline, the phone copy stands. */
+  async function refreshFromServer() {
+    try {
+      await refreshWalkthroughNodes({
+        userId: session.user.id,
+        walkthroughId: walkthrough.id,
+      });
+    } catch {
+      return;
+    }
+    await reloadLocalContent();
   }
 
   async function startRecording() {
@@ -241,7 +248,7 @@ export function CaptureScreen({
   async function addNode() {
     if (!walkthrough.default_floor_id) {
       Alert.alert(
-        "This walkthrough has no page yet. Add a page on the web app, then refresh mobile before placing nodes.",
+        "This walkthrough has no active plan. Add a plan on the web app, then refresh mobile before capturing nodes.",
       );
       return;
     }
@@ -255,9 +262,7 @@ export function CaptureScreen({
       xPct: 0.5,
       yPct: 0.5,
       recordingMs: elapsedMs,
-      nodeTypeId: nodeTypes.some((type) => type.id === nextNodeTypeId)
-        ? nextNodeTypeId
-        : null,
+      nodeTypeId: newNodeTypeId,
     });
     setSelectedNodeId(id);
     await reloadLocalContent();
@@ -286,19 +291,7 @@ export function CaptureScreen({
     await reloadLocalContent();
   }
 
-  async function renameSelectedNode() {
-    if (!selectedNode || !nodeTitle.trim()) return;
-    await updateNode({
-      id: selectedNode.id,
-      ownerId: session.user.id,
-      walkthroughId: walkthrough.id,
-      title: nodeTitle,
-    });
-    await reloadLocalContent();
-  }
-
-  async function chooseCategory(nodeTypeId: string | null) {
-    setNextNodeTypeId(nodeTypeId);
+  async function setSelectedNodeCategory(nodeTypeId: string | null) {
     if (!selectedNode || selectedNode.node_type_id === nodeTypeId) return;
     await updateNode({
       id: selectedNode.id,
@@ -309,14 +302,13 @@ export function CaptureScreen({
     await reloadLocalContent();
   }
 
-  async function saveSelectedNodeLocation() {
-    if (!selectedNode) return;
-    if ((selectedNode.location ?? "") === nodeLocation.trim()) return;
+  async function renameSelectedNode() {
+    if (!selectedNode || !nodeTitle.trim()) return;
     await updateNode({
       id: selectedNode.id,
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
-      location: nodeLocation,
+      title: nodeTitle,
     });
     await reloadLocalContent();
   }
@@ -435,12 +427,7 @@ export function CaptureScreen({
   async function runSync() {
     const result = await syncOutbox(session.user.id);
     if (result.outcome !== "offline" && result.outcome !== "aborted") {
-      try {
-        await pullRemoteNodeFields(session.user.id);
-      } catch {
-        // Web edits come down on the next sync; local work is unaffected.
-      }
-      await reloadLocalContent();
+      await refreshFromServer();
     }
     if (lastRecordingId) {
       setSyncMessage(
@@ -478,7 +465,7 @@ export function CaptureScreen({
       </View>
 
       <View style={styles.canvas}>
-        <Text style={styles.canvasLabel}>Page</Text>
+        <Text style={styles.canvasLabel}>Plan</Text>
         {nodes.map((node) => (
           <Pressable
             key={node.id}
@@ -488,7 +475,10 @@ export function CaptureScreen({
               {
                 left: `${node.x}%`,
                 top: `${node.y}%`,
-                borderColor: selectedNodeId === node.id ? "#b42318" : "#2563eb",
+                borderColor:
+                  selectedNodeId === node.id
+                    ? "#b42318"
+                    : nodeTypeColor(nodeTypes, node.node_type_id) ?? "#2563eb",
               },
             ]}
           />
@@ -524,6 +514,13 @@ export function CaptureScreen({
           <Text style={styles.syncMessage}>{recordingNotice}</Text>
         ) : null}
 
+        <CategoryChips
+          label="Category for new nodes"
+          nodeTypes={nodeTypes}
+          selectedId={newNodeTypeId}
+          onSelect={setNewNodeTypeId}
+        />
+
         <View style={styles.buttonRow}>
           <Pressable onPress={addNode} style={styles.secondaryButton}>
             <Text style={styles.secondaryButtonText}>Place node</Text>
@@ -532,38 +529,6 @@ export function CaptureScreen({
             <Text style={styles.secondaryButtonText}>Photo/video</Text>
           </Pressable>
         </View>
-
-        {nodeTypes.length > 0 ? (
-          <View style={styles.panel}>
-            <Text style={styles.panelTitle}>
-              {selectedNode ? "Category" : "Category for new nodes"}
-            </Text>
-            <View style={styles.buttonRow}>
-              {[{ id: null, name: "Default", color: null }, ...nodeTypes].map((type) => {
-                const active = selectedNode
-                  ? (selectedNode.node_type_id ?? null) === type.id
-                  : nextNodeTypeId === type.id;
-                return (
-                  <Pressable
-                    key={type.id ?? "default"}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => void chooseCategory(type.id)}
-                    style={[
-                      styles.chip,
-                      active && styles.chipActive,
-                      type.color ? { borderColor: type.color } : null,
-                    ]}
-                  >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                      {type.name}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        ) : null}
 
         {selectedNode ? (
           <View style={styles.panel}>
@@ -574,20 +539,15 @@ export function CaptureScreen({
               placeholder="Tag"
               style={styles.singleLineInput}
             />
-            {suiteOn ? (
-              <TextInput
-                value={nodeLocation}
-                onChangeText={setNodeLocation}
-                onBlur={() => void saveSelectedNodeLocation()}
-                onSubmitEditing={() => void saveSelectedNodeLocation()}
-                placeholder="Location (room or area)"
-                maxLength={200}
-                style={styles.singleLineInput}
-              />
-            ) : null}
+            <CategoryChips
+              label="Category"
+              nodeTypes={nodeTypes}
+              selectedId={selectedNode.node_type_id}
+              onSelect={(nodeTypeId) => void setSelectedNodeCategory(nodeTypeId)}
+            />
             <View style={styles.buttonRow}>
               <Pressable onPress={renameSelectedNode} style={styles.secondaryButton}>
-                <Text style={styles.secondaryButtonText}>Save Tag</Text>
+                <Text style={styles.secondaryButtonText}>Rename node</Text>
               </Pressable>
               <Pressable
                 onPress={confirmDeleteSelectedNode}
@@ -766,16 +726,5 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   selectedNoteRow: { borderWidth: 1, borderColor: "#2563eb" },
-  chip: {
-    borderWidth: 1,
-    borderColor: "#cbd3df",
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: "#fff",
-  },
-  chipActive: { backgroundColor: "#1d4ed8", borderColor: "#1d4ed8" },
-  chipText: { color: "#344054", fontWeight: "600" },
-  chipTextActive: { color: "#fff" },
   noteRowText: { color: "#344054" },
 });

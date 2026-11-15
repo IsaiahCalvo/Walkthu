@@ -656,16 +656,16 @@ export function ViewerToolbar({
                 <ToolButtonTooltip
                   label={
                     activeToolIsPinned
-                      ? "Current tool is in favorites"
-                      : "Add current tool to favorites"
+                      ? "Current tool is pinned"
+                      : "Pin current tool"
                   }
                 >
                   <button
                     type="button"
                     aria-label={
                       activeToolIsPinned
-                        ? "Current tool is in favorites"
-                        : "Add current tool to favorites"
+                        ? "Current tool is pinned"
+                        : "Pin current tool"
                     }
                     aria-pressed={activeToolIsPinned}
                     onClick={() =>
@@ -685,16 +685,16 @@ export function ViewerToolbar({
                 <ToolButtonTooltip
                   label={
                     favoriteTools.visible
-                      ? "Hide favorite tools"
-                      : "Show favorite tools"
+                      ? "Hide pinned tools"
+                      : "Show pinned tools"
                   }
                 >
                   <button
                     type="button"
                     aria-label={
                       favoriteTools.visible
-                        ? "Hide favorite tools"
-                        : "Show favorite tools"
+                        ? "Hide pinned tools"
+                        : "Show pinned tools"
                     }
                     aria-pressed={favoriteTools.visible}
                     onClick={() => favoriteStore.toggleVisible()}

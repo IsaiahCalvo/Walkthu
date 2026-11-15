@@ -941,9 +941,9 @@ export function FavoriteToolsDock({
             <button
               ref={handleRef}
               type="button"
-              aria-label="Move favorite tools"
+              aria-label="Move pinned tools"
               aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown"
-              title="Drag favorite tools, or use arrow keys"
+              title="Drag pinned tools, or use arrow keys"
               onPointerDown={handlePointerDown}
               onKeyDown={handleDockKeyDown}
               className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
@@ -970,7 +970,7 @@ export function FavoriteToolsDock({
             >
               {state.favorites.length === 0 ? (
                 <span className="px-2 py-1 text-center text-[10px] leading-tight text-[var(--text-muted)]">
-                  Add a tool
+                  Pin a tool
                 </span>
               ) : null}
               {state.favorites.map((favorite) => {
@@ -1004,7 +1004,7 @@ export function FavoriteToolsDock({
                     {editing ? (
                       <button
                         type="button"
-                        aria-label={`Remove ${favorite.label} from favorites`}
+                        aria-label={`Remove pinned ${favorite.label}`}
                         title={`Remove ${favorite.label}`}
                         onClick={() => removeFavorite(favorite)}
                         className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border-1)] bg-[var(--bg-chrome)] text-[10px] leading-none text-[var(--text-secondary)] shadow"
@@ -1334,8 +1334,8 @@ export function FavoriteToolsDock({
                   <IconMenuButton
                     label={
                       editing
-                        ? "Done editing favorites"
-                        : "Edit favorites"
+                        ? "Done editing pinned tools"
+                        : "Edit pinned tools"
                     }
                     icon={Pencil}
                     checked={editing}
@@ -1345,7 +1345,7 @@ export function FavoriteToolsDock({
                     }}
                   />
                   <IconMenuButton
-                    label="Hide favorite tools"
+                    label="Hide pinned tools"
                     icon={EyeOff}
                     onClick={() => {
                       store.setVisible(false);
@@ -1617,7 +1617,7 @@ function FavoriteDockTooltip({
 }
 
 function favoriteAccessibleLabel(favorite: FavoriteToolPreset) {
-  const parts = [`Use favorite ${favorite.label}`];
+  const parts = [`Use pinned ${favorite.label}`];
   if (favorite.strokeStyle) {
     parts.push(`${favorite.strokeStyle.widthPx} pixels`);
     parts.push(`${Math.round(favorite.strokeStyle.opacity * 100)}% opacity`);

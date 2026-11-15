@@ -25,18 +25,29 @@ export function replaceRenderedPageIndices(
   return next;
 }
 
+/**
+ * Raster targets for the mounted page window. A page already in the window
+ * only moves up (zooming out keeps its sharper drawing); a page that joins
+ * takes the current target, and pages that left the window are forgotten so
+ * they come back at the zoom they are seen at, not the deepest one visited.
+ */
 export function bumpPageBaseScales(
   previous: Record<number, number>,
   indices: Iterable<number>,
   targetScale: number,
-  initialBaseScale: number,
+  minBaseScale: number,
 ): Record<number, number> {
-  const nextTarget = Math.max(initialBaseScale, targetScale);
+  const nextTarget = Math.max(minBaseScale, targetScale);
+  const window = new Set(indices);
   let changed = false;
-  const next = { ...previous };
-  for (const index of indices) {
-    const current = next[index] ?? initialBaseScale;
-    if (nextTarget > current) {
+  const next: Record<number, number> = {};
+  for (const [key, value] of Object.entries(previous)) {
+    if (window.has(Number(key))) next[Number(key)] = value;
+    else changed = true;
+  }
+  for (const index of window) {
+    const current = next[index];
+    if (current === undefined || nextTarget > current) {
       next[index] = nextTarget;
       changed = true;
     }

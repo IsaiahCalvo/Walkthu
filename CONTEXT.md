@@ -1,32 +1,33 @@
-# Walkthru Context
+# Walkthru context
 
-Walkthru is the first app in the Kal Voe suite (Walkthru, Plot, Survey). Sales
-walks a site, drops nodes on the plan, and talks, writes and takes photos as
-they go. The suite spec is Linear KAL-584. These are the words Walkthru shows
-on screen. Code and table names keep their old names (`nodes`, `node_types`,
-`floors`, `pin-layer`, `markups`); only screen text follows this list.
+Walkthru is the first app in the Kal Voe suite. A salesperson walks a site with
+the customer and captures everything; Plot turns it into a design; Survey
+documents the install. These are the words people see on screen. Code, tables
+and stored values still use the old names until the suite rename tickets run
+(after the database backup, KAL-577), so the "Code name" column says where to
+look.
 
 ## Words
 
-| Use | Means | Avoid |
-| --- | --- | --- |
-| **Node** | A spot dropped on a page. Notes, photos, video and audio hang off it. | Pin (Survey has Counter Pins) |
-| **Category** | What kind of node it is (Camera, Door). Defined per account, grouped in a Template. A node with no Category is a Default node. | Node type, Type |
-| **Tag** | The node's name, the same name the device keeps in Plot and Survey (e.g. Camera 1). | Node title, Pin title, Title |
-| **Annotation** | A drawn mark that is not a node: pen, highlighter, shapes, text, measure. | Markup |
-| **Page** | One page of an uploaded plan, as shown in the rail. | Floor (for the page), Sheet |
-| **Building** | Which building a page shows. One plan set can hold several. | |
-| **Wing** | Which wing of the building a page shows. | |
-| **Floor** | Which floor of the building a page shows. Set on the page with Building and Wing. | Floor level |
-| **Location** | The room or area a node is in, set per node. | Zone, Area |
-| **Favorites** | Tools kept in the favorites bar. | Pinned tools |
+| Say | Avoid | Meaning | Code name |
+| --- | --- | --- | --- |
+| Node | Pin | Anything dropped on the plan. With a Category it gets a Tag and travels to Plot and Survey. | `nodes`, `pin-layer/*`, `Pin` |
+| Default node | Untyped pin | A node with no Category. It stays in Walkthru. | `node_type_id = null` |
+| Category | Node type | A kind of thing on the job (Camera, Door, Speaker). Comes from a Template. | `node_types`, `nodeType*` |
+| Category Type | Subtype | An optional kind under a Category (PTZ, Fisheye). Not built yet. | none |
+| Tag | Node title, Pin title | The device's name, such as C-1-01. | `nodes.title` |
+| Template | Kit | A reusable set of Categories (Security, Cameras, Paging). | `templates` |
+| Annotation | Markup | Lines, clouds, text, shapes and pen that aren't a device. | `annotations`, `markups/*` |
+| Plan | Floor | One uploaded drawing file. It can hold several pages. | `floors`, `floor_assets` |
+| Page | Sheet | One page of a plan. | `pageIndex` |
+| Floor | Floor level | Which building floor a page shows. Not built yet. | none |
+| Building, Wing, Location | Zone | Where a device sits. Not built yet. | none |
+| Media | Attachments | Photo, Video, Audio recording, Transcript and Note. | `media_assets`, `audio_recordings`, `notes` |
+| Company | Org, Team | The account a team shares; one sign-in across the suite. | `organizations` |
 
-## Rules
+## Notes
 
-- A page's Building, Wing and Floor are copied onto every node on it, and onto
-  nodes placed there later. A node cannot set them itself.
-- A node with a Category gets a shared id (`suite_device_id`) the first time it
-  has one. The id never changes, and copies keep it. This is how one device is
-  tracked from Walkthru into Plot and Survey.
-- Building, Wing, Floor and Location show only behind the `suite` flag
-  (Walkthru Nightly) until the hand-off ships.
+- "Pin" as a verb for keeping a tool in the dock ("Pin current tool") is not the
+  old node word and stays.
+- "Floor plan" is the everyday name for the drawing and stays.
+- Survey's Counter Pin is a separate Survey tool, not a node.

@@ -40,8 +40,6 @@ export type WalkthroughDetails = WalkthroughSummary & {
   /** Page display order and deleted pages (lib/page-order.ts). */
   pageOrder?: PageOrderReference[];
   pageOrderRevision?: number;
-  /** Building, Wing and Floor per page (KAL-587); only with the `suite` flag. */
-  pageLocations?: PageLocationRecord[];
   /** Lightweight server audit used by destructive decisions before secondary content hydrates. */
   nodeContentAudit?: Record<string, NodeContentAudit>;
   /** False when either server query needed to prove content absence failed. */
@@ -192,21 +190,6 @@ export type NodeRecord = {
   updated_at: string;
   created_during_recording_id?: string | null;
   createdDuringRecordingStartedAt?: string | null;
-  /** Suite fields (KAL-587); present only when the `suite` flag is on. */
-  suiteDeviceId?: string | null;
-  building?: string | null;
-  wing?: string | null;
-  floorLabel?: string | null;
-  location?: string | null;
-};
-
-/** Building, Wing and Floor for one page, keyed by (floorId, pageIndex). */
-export type PageLocationRecord = {
-  floorId: string;
-  pageIndex: number;
-  building: string | null;
-  wing: string | null;
-  floorLabel: string | null;
 };
 
 export type NodeTypeRecord = {

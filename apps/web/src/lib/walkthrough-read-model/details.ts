@@ -28,8 +28,6 @@ import {
   type RawNote,
 } from "./details-mappers";
 import { createStorageUrlSigner } from "./storage-urls";
-import { loadSuiteFields, withSuiteFields } from "./suite-fields";
-import { isWebFeatureOn } from "@/lib/release-channel";
 import type {
   WalkthroughDetails,
   FloorRecord,
@@ -141,7 +139,6 @@ export async function getWalkthroughDetails(
     { data: transcripts, error: transcriptsErr },
     { nodeTypes: nodeTypeRows, errors: nodeTypeErrors },
     importedPdfAnnotationEditsByAssetPage,
-    suiteFields,
   ] = await Promise.all([
     walkthroughPromise,
     supabase
@@ -189,9 +186,6 @@ export async function getWalkthroughDetails(
       : Promise.resolve({ data: [], error: null }),
     scopedNodeTypesPromise,
     importedPdfAnnotationEditsPromise,
-    isWebFeatureOn("suite")
-      ? loadSuiteFields({ supabase, walkthroughId })
-      : Promise.resolve(null),
   ]);
 
   if (error || !walkthrough) {
@@ -293,13 +287,10 @@ export async function getWalkthroughDetails(
     (audioRecordings as AudioRecordingRecord[] | null) ?? [],
   );
 
-  const baseNodes = mapNodes(
+  const mappedNodes = mapNodes(
     nodes as RawNode[] | null,
     recordingStartedAtById,
   );
-  const mappedNodes = suiteFields
-    ? withSuiteFields(baseNodes, suiteFields.nodeFields)
-    : baseNodes;
 
   const allMedia = includeSecondary
     ? await mapMedia(
@@ -384,7 +375,6 @@ export async function getWalkthroughDetails(
         ? rawPageOrderRevision
         : 0,
     detailLevel,
-    ...(suiteFields ? { pageLocations: suiteFields.pageLocations } : {}),
     nodeContentAudit,
     nodeContentAuditComplete,
     floors: floorsWithUrls,

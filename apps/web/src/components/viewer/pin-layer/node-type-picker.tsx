@@ -106,14 +106,14 @@ export function NodeTypePicker({
         disabled={pending || unsaved || readonly}
         className={SELECT_CLASS}
       >
-        <option value="">No Category</option>
+        <option value="">No category</option>
         {nodeTypes.map((type) => (
           <option key={type.id} value={type.id}>
             {type.name}
           </option>
         ))}
         {currentId && !current ? (
-          <option value={currentId}>Unknown Category</option>
+          <option value={currentId}>Unknown category</option>
         ) : null}
       </select>
     </div>

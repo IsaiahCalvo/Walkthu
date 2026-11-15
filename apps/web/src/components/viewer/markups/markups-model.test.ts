@@ -162,7 +162,7 @@ describe("markups model", () => {
       { sheetNumbers },
     );
     expect(markupRowsToCsv(rows)).toBe(
-      'Page,Kind,Text,Colour,Updated,Reading,Quantity,Unit\r\n1,Callout,"\'=SUM(A1), ""x""",#ff0000,2026-11-13T00:00:00.000Z,,,\r\n',
+      'Sheet,Kind,Text,Colour,Updated,Reading,Quantity,Unit\r\n1,Callout,"\'=SUM(A1), ""x""",#ff0000,2026-11-13T00:00:00.000Z,,,\r\n',
     );
   });
 });

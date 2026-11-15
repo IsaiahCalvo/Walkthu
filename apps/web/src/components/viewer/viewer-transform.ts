@@ -9,7 +9,8 @@ export const WHEEL_ZOOM_SENSITIVITY_PINCH = 0.0125;
 export const PINCH_DELTA_THRESHOLD = 50;
 export const PAGE_LAYOUT_SCALE = 1;
 export const RASTERIZE_SETTLE_MS = 180;
-export const LOW_ZOOM_DETAIL_RASTER_SCALE = 2.2;
+export const LOW_ZOOM_DETAIL_RASTER_SCALE = 1.5;
+export const MIN_RASTER_TARGET = 0.25;
 export const WHEEL_PAN_SPEED = 1.35;
 export const WHEEL_SHIFT_PAN_SPEED = 1.6;
 export const WHEEL_DELTA_LINE_PX = 40;
@@ -24,8 +25,11 @@ export function clamp(value: number, min: number, max: number): number {
 }
 
 export function rasterTargetForDisplayScale(displayScale: number): number {
+  // Below 100% keep 1.5x headroom over the view rather than a fixed 2.2x:
+  // a 36 x 24 in sheet fitted to the screen (about 35%) drew 6x the pixels
+  // it showed, and every scroll frame paid for it.
   if (displayScale <= 1) {
-    return Math.max(displayScale, LOW_ZOOM_DETAIL_RASTER_SCALE);
+    return Math.max(MIN_RASTER_TARGET, displayScale * LOW_ZOOM_DETAIL_RASTER_SCALE);
   }
   return Math.min(displayScale, MAX_SETTLED_RASTER_SCALE);
 }

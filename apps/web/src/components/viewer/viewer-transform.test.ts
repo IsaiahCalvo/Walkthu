@@ -16,8 +16,9 @@ describe("viewer transform model", () => {
   });
 
   it("picks PDF raster targets from display scale", () => {
-    expect(rasterTargetForDisplayScale(0.5)).toBe(2.2);
-    expect(rasterTargetForDisplayScale(1)).toBe(2.2);
+    expect(rasterTargetForDisplayScale(0.5)).toBeCloseTo(0.75);
+    expect(rasterTargetForDisplayScale(0.05)).toBe(0.25);
+    expect(rasterTargetForDisplayScale(1)).toBe(1.5);
     expect(rasterTargetForDisplayScale(3)).toBe(3);
     expect(rasterTargetForDisplayScale(99)).toBe(MAX_SCALE);
   });

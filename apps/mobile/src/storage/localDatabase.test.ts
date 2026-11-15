@@ -355,9 +355,9 @@ describe("mobile local outbox database", () => {
     expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
       expect.stringContaining("state = 'dead_letter'"),
       [
-        "Offline node cannot sync because its walkthrough has no page.",
+        "Offline node cannot sync because its walkthrough has no active plan.",
         "payload_mismatch",
-        "Offline node cannot sync because its walkthrough has no page.",
+        "Offline node cannot sync because its walkthrough has no active plan.",
         "22222222-2222-4222-8222-222222222222",
       ],
     );
@@ -396,7 +396,6 @@ describe("mobile local outbox database", () => {
         1_250,
         0,
         null,
-        null,
       ],
     );
     expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
@@ -422,141 +421,10 @@ describe("mobile local outbox database", () => {
       page_index: 0,
       x_pct: 0.5,
       y_pct: 0.25,
+      node_type_id: null,
     });
     expect(payload).not.toHaveProperty("x");
     expect(payload).not.toHaveProperty("y");
-  });
-
-  it("creates a phone node with its Category and Location (KAL-586)", async () => {
-    const nodeId = "11111111-1111-4111-8111-111111111111";
-    const typeId = "66666666-6666-4666-8666-666666666666";
-    vi.stubGlobal("crypto", { randomUUID: vi.fn(() => nodeId) });
-    const { createNode } = await importLocalDatabase();
-
-    await createNode({
-      walkthroughId: "22222222-2222-4222-8222-222222222222",
-      ownerId: "33333333-3333-4333-8333-333333333333",
-      floorId: "44444444-4444-4444-8444-444444444444",
-      title: "Node 1",
-      pageIndex: 0,
-      xPct: 0.5,
-      yPct: 0.5,
-      recordingMs: 0,
-      nodeTypeId: typeId,
-      location: "  Lobby ",
-    });
-
-    const localRow = sqliteMock.db.runAsync.mock.calls[0]?.[1] as unknown[];
-    expect(localRow.slice(-2)).toEqual([typeId, "Lobby"]);
-    const payload = JSON.parse(
-      String(sqliteMock.db.runAsync.mock.calls[1]?.[1]?.[6]),
-    );
-    expect(payload).toMatchObject({ node_type_id: typeId, location: "Lobby" });
-    expect(payload).not.toHaveProperty("suite_device_id");
-  });
-
-  it("upgrades an older phone database with the Category and Location columns", async () => {
-    sqliteMock.db.getAllAsync.mockImplementation(async (sql: string) => {
-      if (sql.includes("table_info(nodes)")) {
-        return [{ name: "id" }, { name: "page_index" }, { name: "base_updated_at" }, { name: "deleted_at" }];
-      }
-      return currentOutboxColumns;
-    });
-    const { initializeLocalDatabase } = await importLocalDatabase();
-
-    await initializeLocalDatabase();
-
-    const execStatements = sqliteMock.db.execAsync.mock.calls
-      .map(([statement]) => String(statement))
-      .join("\n");
-    expect(execStatements).toContain("alter table nodes add column node_type_id text");
-    expect(execStatements).toContain("alter table nodes add column location text");
-    expect(execStatements).toContain("create table if not exists node_types_cache");
-    expect(execStatements).not.toContain("drop table");
-  });
-
-  it("queues a Category change and clearing it back to a Default node", async () => {
-    sqliteMock.db.getFirstAsync.mockResolvedValue({
-      id: "11111111-1111-4111-8111-111111111111",
-      walkthrough_id: "22222222-2222-4222-8222-222222222222",
-      base_updated_at: "2026-11-15T10:00:00.000Z",
-      deleted_at: null,
-    });
-    const { updateNode } = await importLocalDatabase();
-
-    await updateNode({
-      id: "11111111-1111-4111-8111-111111111111",
-      walkthroughId: "22222222-2222-4222-8222-222222222222",
-      ownerId: "33333333-3333-4333-8333-333333333333",
-      nodeTypeId: "",
-      location: "Roof",
-    });
-
-    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
-      1,
-      expect.stringContaining("node_type_id = ?, location = ?"),
-      [null, "Roof", "11111111-1111-4111-8111-111111111111"],
-    );
-    expect(JSON.parse(String(sqliteMock.db.runAsync.mock.calls[1]?.[1]?.[6]))).toMatchObject({
-      node_type_id: null,
-      location: "Roof",
-    });
-  });
-
-  it("brings the web's Category down only onto nodes with nothing waiting to sync", async () => {
-    sqliteMock.db.runAsync.mockResolvedValue({ changes: 1 });
-    const { applyRemoteNodeSuiteFields } = await importLocalDatabase();
-
-    const changed = await applyRemoteNodeSuiteFields("user-1", [
-      {
-        id: "node-1",
-        walkthrough_id: "wt-1",
-        title: "Camera 1",
-        page_index: 0,
-        x_pct: 0.5,
-        y_pct: 0.25,
-        node_type_id: "66666666-6666-4666-8666-666666666666",
-        location: "Lobby",
-        updated_at: "2026-11-15T11:00:00.000Z",
-      },
-    ]);
-
-    expect(changed).toBe(1);
-    const [sql, params] = sqliteMock.db.runAsync.mock.calls[0] ?? [];
-    expect(String(sql)).toContain("synced = 1");
-    expect(String(sql)).toContain("not exists");
-    expect(String(sql)).toContain("from outbox");
-    expect(params).toEqual([
-      "Camera 1",
-      0,
-      50,
-      25,
-      "66666666-6666-4666-8666-666666666666",
-      "Lobby",
-      "2026-11-15T11:00:00.000Z",
-      "node-1",
-      "wt-1",
-      "2026-11-15T11:00:00.000Z",
-      "user-1",
-    ]);
-  });
-
-  it("replaces one user's cached Categories in one transaction", async () => {
-    const { replaceCachedNodeTypes } = await importLocalDatabase();
-
-    await replaceCachedNodeTypes("user-1", [
-      { id: "type-1", walkthrough_id: null, template_id: "tpl-1", name: "Camera", color: "#f00", sort_order: 0 },
-    ]);
-
-    expect(sqliteMock.db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);
-    expect(sqliteMock.db.runAsync).toHaveBeenNthCalledWith(
-      1,
-      "delete from node_types_cache where user_id = ?",
-      ["user-1"],
-    );
-    expect(sqliteMock.db.runAsync.mock.calls[1]?.[1]).toEqual([
-      "user-1", "type-1", null, "tpl-1", "Camera", "#f00", 0,
-    ]);
   });
 
   it("atomically creates a UUID note and its insert outbox row", async () => {

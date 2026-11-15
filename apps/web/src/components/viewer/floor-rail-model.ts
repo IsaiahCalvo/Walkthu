@@ -250,7 +250,7 @@ export function deriveSheetEntries(
         floorId: floor.id,
         pageIndex,
         sheetNumber,
-        title: `Page ${sheetNumber}`,
+        title: `Sheet ${sheetNumber}`,
         nodeCount,
         thumbnailHint: isPdf ? "PDF" : formatLabel,
         assetFormat: activeAsset.format,
@@ -270,7 +270,7 @@ export function deriveSheetEntries(
         floorId: floor.id,
         pageIndex: added.pageIndex,
         sheetNumber,
-        title: `Page ${sheetNumber}`,
+        title: `Sheet ${sheetNumber}`,
         nodeCount: nodes.filter(
           (node) => node.floor_id === floor.id && node.pageIndex === added.pageIndex,
         ).length,
@@ -293,7 +293,7 @@ export function deriveSheetEntries(
   return orderPages(entries, pageOrder).map((entry, index) => ({
     ...entry,
     sheetNumber: index + 1,
-    title: `Page ${index + 1}`,
+    title: `Sheet ${index + 1}`,
     ...(rotations[entry.key] ? { rotation: rotations[entry.key] } : {}),
   }));
 }

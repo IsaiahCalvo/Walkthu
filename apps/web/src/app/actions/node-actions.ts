@@ -1,7 +1,6 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { NODE_LOCATION_MAX, normalizeSuiteText } from "@walkthrough/shared";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
 import { requireUser } from "@/lib/auth";
 import { assertSafeTipTapContentJsonString } from "@/lib/tiptap-content-security";
@@ -43,7 +42,7 @@ export async function createNodeAction(
 
   // Validate
   if (!input.walkthroughId || !input.floorId)
-    return { ok: false, reason: "Missing walkthrough or page reference." };
+    return { ok: false, reason: "Missing walkthrough or plan reference." };
   if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0)
     return { ok: false, reason: "Invalid page index." };
   if (!Number.isFinite(input.xPct) || input.xPct < 0 || input.xPct > 1)
@@ -66,7 +65,7 @@ export async function createNodeAction(
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
-  if (floorError || !floor) return { ok: false, reason: "Page not found." };
+  if (floorError || !floor) return { ok: false, reason: "Plan not found." };
 
   if (input.nodeTypeId) {
     const { data: nodeType, error: nodeTypeErr } = await supabase
@@ -138,8 +137,6 @@ export type UpdateNodeInput = {
   yPct?: number;
   floorId?: string;
   nodeTypeId?: string | null;
-  /** Room or area (KAL-587). Blank clears it. */
-  location?: string | null;
 };
 export type UpdateNodeResult =
   { ok: true; updatedAt: string } | { ok: false; reason: string };
@@ -171,7 +168,7 @@ export async function updateNodeAction(
   if (typeof input.title === "string") {
     const t = input.title.trim();
     if (t.length > 200)
-      return { ok: false, reason: "Tag too long (max 200)." };
+      return { ok: false, reason: "Title too long (max 200)." };
     patch.title = t.length === 0 ? "Untitled node" : t;
   }
   if (input.pageIndex !== undefined) {
@@ -197,7 +194,7 @@ export async function updateNodeAction(
       .eq("walkthrough_id", access.walkthroughId)
       .is("deleted_at", null)
       .maybeSingle();
-    if (floorError || !floor) return { ok: false, reason: "Page not found." };
+    if (floorError || !floor) return { ok: false, reason: "Plan not found." };
     patch.floor_id = input.floorId;
   }
   if (input.nodeTypeId !== undefined) {
@@ -218,11 +215,6 @@ export async function updateNodeAction(
       }
     }
     patch.node_type_id = input.nodeTypeId || null;
-  }
-  if (input.location !== undefined) {
-    const location = normalizeSuiteText(input.location, "Location", NODE_LOCATION_MAX);
-    if (!location.ok) return { ok: false, reason: location.reason };
-    patch.location = location.value;
   }
   if (Object.keys(patch).length === 0)
     return { ok: false, reason: "No fields to update." };
