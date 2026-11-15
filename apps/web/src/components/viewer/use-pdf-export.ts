@@ -103,7 +103,9 @@ export function usePdfExport({
     };
   }, [scopeKey]);
 
-  const exportActiveFloor = useCallback(async () => {
+  const exportActiveFloor = useCallback(async (
+    mode: "download" | "print" = "download",
+  ) => {
     if (!ownsTarget || !target) return;
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -141,11 +143,13 @@ export function usePdfExport({
           target.floorId,
         );
         assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
-        const { exportAndDownloadPdf } = await import(
-          "@/lib/pdf-export/download-export"
-        );
+        const exportModule = await import("@/lib/pdf-export/download-export");
         if (runRef.current !== run || signal.aborted) return;
-        await exportAndDownloadPdf({
+        const deliver =
+          mode === "print"
+            ? exportModule.exportAndPrintPdf
+            : exportModule.exportAndDownloadPdf;
+        await deliver({
           sourceUrl: floorAssetFileProxyUrl({
             id: target.assetId,
             storage_path: target.storagePath,

@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ViewerRailActions } from "./viewer-rail-actions";
 
 vi.mock("./pdf-export-button", () => ({
-  PdfExportButton: () => <button type="button">Download PDF</button>,
+  PdfExportButton: ({ mode }: { mode?: "download" | "print" }) => (
+    <button type="button">{mode === "print" ? "Print" : "Download PDF"}</button>
+  ),
 }));
 
 vi.mock("./share-modal", () => ({
@@ -28,6 +30,7 @@ describe("ViewerRailActions", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Share or download" }));
     expect(screen.getByRole("button", { name: "Download PDF" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Print" })).toBeTruthy();
 
     fireEvent.click(
       screen.getByRole("menuitem", { name: "Share walkthrough" }),
