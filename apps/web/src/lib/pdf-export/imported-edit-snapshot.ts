@@ -79,6 +79,7 @@ export async function fetchConfirmedImportedPdfAnnotationEditSnapshot({
     url,
     accessToken: transport.accessToken,
     publishableKey: transport.publishableKey,
+    dbSchema: transport.dbSchema,
     signal,
     byteBudget: activeBudget,
     fetchImpl: transport.fetchImpl,

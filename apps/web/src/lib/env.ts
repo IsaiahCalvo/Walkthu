@@ -1,3 +1,5 @@
+import { parseSupabaseDbSchema } from "@walkthrough/shared";
+
 export class EnvValidationError extends Error {
   readonly envName: string;
 
@@ -87,11 +89,14 @@ export function optionalEnvValue(
 export type PublicSupabaseEnv = {
   url: string;
   publishableKey: string;
+  /** Schema holding Walkthru's tables (KAL-579). */
+  dbSchema: string;
 };
 
 type PublicSupabaseEnvInput = {
   url?: string;
   publishableKey?: string;
+  dbSchema?: string;
 };
 
 export function getPublicSupabaseEnv(
@@ -108,6 +113,7 @@ export function getPublicSupabaseEnv(
       input.publishableKey,
       { context },
     ),
+    dbSchema: parseSupabaseDbSchema(input.dbSchema),
   };
 }
 
@@ -115,6 +121,7 @@ function readPublicSupabaseEnv(): PublicSupabaseEnvInput {
   return {
     url: process.env.NEXT_PUBLIC_SUPABASE_URL,
     publishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    dbSchema: process.env.NEXT_PUBLIC_SUPABASE_DB_SCHEMA,
   };
 }
 

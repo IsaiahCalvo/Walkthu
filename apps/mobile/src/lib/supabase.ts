@@ -8,11 +8,13 @@ export const mobileSupabaseUrl = env.url;
 
 export function createMobileSupabaseReplayClient(accessToken: string) {
   return createClient(env.url, env.publishableKey, {
+    db: { schema: env.dbSchema },
     accessToken: async () => accessToken,
   });
 }
 
 export const supabase = createClient(env.url, env.publishableKey, {
+  db: { schema: env.dbSchema },
   auth: {
     storage: AsyncStorage,
     autoRefreshToken: true,
