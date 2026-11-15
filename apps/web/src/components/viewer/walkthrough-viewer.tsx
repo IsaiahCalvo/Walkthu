@@ -107,11 +107,21 @@ function FloorRailWithPageActions({
     [walkthroughId],
   );
   const basePageActions = useSheetPageActions({ ...pageActionsInput, onPageCopied });
-  const pageActions = usePageLocationActions(
+  const locatedPageActions = usePageLocationActions(
     walkthroughId,
     basePageActions,
     pageLocations,
     onPageCopied,
+  );
+  // A new drawing version changes the page's file, which the open viewer
+  // loaded at start, so the page reloads with it (KAL-600).
+  const pageActions = useMemo<SheetPageActions | undefined>(
+    () =>
+      locatedPageActions && {
+        ...locatedPageActions,
+        drawingVersions: { walkthroughId, onRevised: () => window.location.reload() },
+      },
+    [locatedPageActions, walkthroughId],
   );
   useEffect(
     () => publishCanvasPageActions(walkthroughId, pageActions),

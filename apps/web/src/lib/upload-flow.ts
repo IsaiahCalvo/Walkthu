@@ -38,7 +38,7 @@ const MAX_BYTES = 100 * 1024 * 1024;
 const SVG_PREFIX_RE =
   /^\s*(<\?xml[^>]*\?>\s*)?(<!DOCTYPE\s+svg[^>]*>\s*)?<svg\b/i;
 
-async function sniffSvgPrefix(file: File): Promise<boolean> {
+export async function sniffSvgPrefix(file: File): Promise<boolean> {
   const head = file.slice(0, 64);
   const buf = await head.arrayBuffer();
   // UTF-8 lossy decode — non-text bytes become replacement chars, which can
@@ -99,7 +99,7 @@ function putSignedUpload({
   });
 }
 
-async function putSignedUploads(
+export async function putSignedUploads(
   uploads: Array<{
     uploadUrl: string;
     body: Blob;
