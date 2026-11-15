@@ -63,7 +63,16 @@ describe("mobile env validation", () => {
     ).toEqual({
       url: "https://example.supabase.co",
       publishableKey: "publishable-key",
+      dbSchema: "public",
     });
+
+    expect(
+      supabaseEnv({
+        url: "https://example.supabase.co",
+        publishableKey: "publishable-key",
+        dbSchema: "walkthru",
+      }).dbSchema,
+    ).toBe("walkthru");
   });
 
   it("validates and normalizes the mobile app URL", () => {

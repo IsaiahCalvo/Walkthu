@@ -5,12 +5,13 @@ import { getPublicSupabaseEnv } from "@/lib/env";
 
 export const createClient = async () => {
   const cookieStore = await cookies();
-  const { url, publishableKey } = getPublicSupabaseEnv("Supabase server client");
+  const { url, publishableKey, dbSchema } = getPublicSupabaseEnv("Supabase server client");
 
   return createServerClient(
     url,
     publishableKey,
     {
+      db: { schema: dbSchema },
       cookies: {
         getAll() {
           return cookieStore.getAll();

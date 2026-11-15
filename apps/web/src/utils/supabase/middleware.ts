@@ -7,12 +7,13 @@ export const updateSession = async (request: NextRequest) => {
   let supabaseResponse = NextResponse.next({
     request,
   });
-  const { url, publishableKey } = getPublicSupabaseEnv("Supabase middleware client");
+  const { url, publishableKey, dbSchema } = getPublicSupabaseEnv("Supabase middleware client");
 
   const supabase = createServerClient(
     url,
     publishableKey,
     {
+      db: { schema: dbSchema },
       cookies: {
         getAll() {
           return request.cookies.getAll();

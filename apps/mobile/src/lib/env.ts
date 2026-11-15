@@ -1,3 +1,5 @@
+import { parseSupabaseDbSchema } from "@walkthrough/shared";
+
 export class MobileEnvValidationError extends Error {
   readonly envName: string;
 
@@ -43,6 +45,7 @@ export function requireMobileEnvValue(
 export type MobileSupabaseEnvInput = {
   url?: string;
   publishableKey?: string;
+  dbSchema?: string;
 };
 
 export function mobileAppUrl(value = process.env.EXPO_PUBLIC_APP_URL) {
@@ -77,6 +80,8 @@ export function supabaseEnv(
       input.publishableKey,
       { context: "mobile Supabase client" },
     ),
+    /** Schema holding Walkthru's tables (KAL-579). */
+    dbSchema: parseSupabaseDbSchema(input.dbSchema),
   };
 }
 
@@ -84,6 +89,7 @@ function readMobileSupabaseEnv(): MobileSupabaseEnvInput {
   return {
     url: process.env.EXPO_PUBLIC_SUPABASE_URL,
     publishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    dbSchema: process.env.EXPO_PUBLIC_SUPABASE_DB_SCHEMA,
   };
 }
 

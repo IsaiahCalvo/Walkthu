@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   snapshot: vi.fn(),
   importedSnapshot: vi.fn(),
   exportPdf: vi.fn(),
+  printPdf: vi.fn(),
   client: {},
   transport: {
     supabaseUrl: "https://example.supabase.co",
@@ -32,6 +33,7 @@ vi.mock("@/lib/pdf-export/imported-edit-snapshot", () => ({
 }));
 vi.mock("@/lib/pdf-export/download-export", () => ({
   exportAndDownloadPdf: (...args: unknown[]) => mocks.exportPdf(...args),
+  exportAndPrintPdf: (...args: unknown[]) => mocks.printPdf(...args),
 }));
 vi.mock("@/lib/pdf-export/snapshot-stream", () => ({
   createPdfExportSnapshotTransport: (...args: unknown[]) =>
@@ -183,6 +185,31 @@ describe("PdfExportButton", () => {
       sourceUrl: floorAssetFileProxyUrl({ id: "asset-b", storage_path: `${floorB}.pdf` }),
       annotationsByPage: { 1: [expect.objectContaining({ id: confirmedRecord(floorB).id })] },
       importedEdits: [importedEdit],
+    }));
+  });
+
+  it("prints the same marked-up PDF instead of downloading it", async () => {
+    mocks.snapshot.mockResolvedValue([confirmedRecord(floorB)]);
+    mocks.importedSnapshot.mockResolvedValue([]);
+    mocks.printPdf.mockResolvedValue({
+      blob: new Blob(),
+      fileName: "b.pdf",
+      written: 1,
+      removed: 0,
+      updated: 0,
+    });
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>
+        <PdfExportButton walkthroughId={walkthroughId} floors={[pdfFloor(floorA, "asset-a"), pdfFloor(floorB, "asset-b")]} activeFloorId={floorB} title="Walk" mode="print" />
+      </ViewerActiveStateProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Print" })).toBeTruthy();
+    fireEvent.click(screen.getByTestId("pdf-print-button"));
+    await waitFor(() => expect(mocks.printPdf).toHaveBeenCalledTimes(1));
+    expect(mocks.exportPdf).not.toHaveBeenCalled();
+    expect(mocks.printPdf).toHaveBeenCalledWith(expect.objectContaining({
+      sourceUrl: floorAssetFileProxyUrl({ id: "asset-b", storage_path: `${floorB}.pdf` }),
+      annotationsByPage: { 1: [expect.objectContaining({ id: confirmedRecord(floorB).id })] },
     }));
   });
 

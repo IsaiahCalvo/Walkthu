@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, memo, useRef, useState } from "react";
+import { useCallback, useEffect, memo, useRef, useState, type CSSProperties } from "react";
 import { Page } from "react-pdf";
 import { pageOrderStyle, pageViewRotation, usePageOrderDisplay } from "./page-order-display";
 import type { RailSearchResult } from "./floor-rail-model";
@@ -42,6 +42,8 @@ export {
   VIEWER_INTERACTION_EVENT,
 } from "./use-pdf-high-fidelity-tiles";
 import { registerTextPage } from "./text-highlight/page-text-registry";
+import { usePdfPagePreview } from "./use-pdf-page-preview";
+import type { PdfDeviceCacheKey } from "@/lib/device-cache/pdf-byte-cache";
 
 export const INITIAL_BASE_SCALE = 2;
 export const SHIMMER_WIDTH_PX = 612;
@@ -96,6 +98,7 @@ type BaseScalePageProps = {
   shouldRender: boolean;
   floorId: string;
   assetId: string;
+  deviceCacheKey?: PdfDeviceCacheKey | null;
   activeTool: ToolId;
   searchResults: RailSearchResult[];
   activeSearchResultId: string | null;
@@ -116,6 +119,7 @@ function BaseScalePage({
   shouldRender,
   floorId,
   assetId,
+  deviceCacheKey = null,
   activeTool,
   searchResults,
   activeSearchResultId,
@@ -138,6 +142,13 @@ function BaseScalePage({
   const pageShellRef = useRef<HTMLDivElement | null>(null);
   const [isPageNearViewport, setIsPageNearViewport] = useState(false);
   const [hasBaseCanvasRendered, setHasBaseCanvasRendered] = useState(false);
+  // A page that leaves the render window loses its canvas; it has not drawn
+  // again until its next render succeeds.
+  const [renderedWhileMounted, setRenderedWhileMounted] = useState(shouldRender);
+  if (renderedWhileMounted !== shouldRender) {
+    setRenderedWhileMounted(shouldRender);
+    if (!shouldRender) setHasBaseCanvasRendered(false);
+  }
   const [pageRotation, setPageRotation] = useState<PageRotation>(0);
 
   const lastLoggedRasterScaleRef = useRef<number | null>(null);
@@ -181,6 +192,14 @@ function BaseScalePage({
     budgetDevicePixelRatio: pdfDevicePixelRatioForBaseScale(0, windowDpr),
   });
   const pageKey = `${floorId}:${pageIndex}`;
+  const pagePreview = usePdfPagePreview({
+    deviceKey: deviceCacheKey,
+    fallbackKey: `${floorId}:${assetId}`,
+    pageIndex: copyOf ?? pageIndex,
+    pageShellRef,
+    drawn: shouldRender && hasBaseCanvasRendered,
+    originalSize,
+  });
   // Pages unload when they scroll far away; their text goes with them.
   useEffect(() => () => registerTextPage(pageKey, null), [pageKey]);
   const { sharpPageBitmap, settledRasterScale } = usePdfSharpPageBitmap({
@@ -447,7 +466,20 @@ function BaseScalePage({
           : layoutStyle),
       }}
     >
+      {pagePreview ? (
+        // eslint-disable-next-line @next/next/no-img-element -- local data URL preview.
+        <img
+          data-pdf-page-preview
+          src={pagePreview.src}
+          alt=""
+          aria-hidden
+          decoding="async"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full select-none"
+        />
+      ) : null}
       <div
+        data-pdf-base-raster
         style={{
           width: renderWidth,
           height: renderHeight,
@@ -550,6 +582,22 @@ function BaseScalePage({
         highFidelityTiles={highFidelityTiles}
         fullPageRasterScale={settledRasterScale}
       />
+      {originalSize && originalSize.width > 0 ? (
+        // Page grid (Nightly): hidden unless <html data-page-grid="on">
+        // (page-grid.ts, globals.css). Above the page picture, below the
+        // imported PDF annotations, nodes and Walkthru annotations.
+        <div
+          data-pdf-page-grid
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={
+            {
+              zIndex: 4,
+              "--page-grid-px-per-pt": outerWidth / originalSize.width,
+            } as CSSProperties
+          }
+        />
+      ) : null}
     </div>
     </div>
   );

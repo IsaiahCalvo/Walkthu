@@ -50,6 +50,7 @@ import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
+import { KeyboardShortcutsSheet } from "./keyboard-shortcuts-sheet";
 import {
   useInitialViewerSession,
   usePersistViewerSession,
@@ -567,6 +568,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             </div>
           </div>
         </div>
+        {/* Cached viewers stay mounted; only the one on screen owns "?". */}
+        {isActive ? <KeyboardShortcutsSheet /> : null}
       </ViewerModeProvider>
       </PageOrderDisplayProvider>
       </ViewerHistoryProvider>

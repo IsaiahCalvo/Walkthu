@@ -3,6 +3,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { parseSupabaseDbSchema } from "@walkthrough/shared";
 
 function readDevRootEnv(name: string) {
   if (process.env.NODE_ENV === "production") return undefined;
@@ -36,6 +37,12 @@ export function createSupabaseAdminClient() {
     throw new Error("Supabase admin credentials are not configured.");
   }
   return createClient(url, serviceRoleKey, {
+    db: {
+      schema: parseSupabaseDbSchema(
+        process.env.NEXT_PUBLIC_SUPABASE_DB_SCHEMA ??
+          readDevRootEnv("NEXT_PUBLIC_SUPABASE_DB_SCHEMA"),
+      ),
+    },
     auth: {
       autoRefreshToken: false,
       persistSession: false,

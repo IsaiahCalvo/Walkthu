@@ -8,6 +8,7 @@ import {
   type PublicSupabaseEnv,
 } from "@/lib/env";
 import type { PdfExportSnapshotByteBudget } from "./snapshot-budget";
+import { supabaseSchemaHeaders } from "@walkthrough/shared";
 
 type SnapshotResponse = {
   ok: boolean;
@@ -30,6 +31,8 @@ export type PdfExportSnapshotTransport = {
   supabaseUrl: string;
   publishableKey: string;
   accessToken: string;
+  /** Schema holding Walkthru's tables; absent means public. */
+  dbSchema?: string;
   fetchImpl?: PdfSnapshotFetch;
 };
 
@@ -62,6 +65,7 @@ export async function createPdfExportSnapshotTransport({
     supabaseUrl: env.url,
     publishableKey: env.publishableKey,
     accessToken,
+    dbSchema: env.dbSchema,
   };
 }
 
@@ -69,6 +73,7 @@ export async function fetchBoundedPdfSnapshotRows({
   url,
   accessToken,
   publishableKey,
+  dbSchema = "public",
   signal,
   byteBudget,
   fetchImpl = fetch,
@@ -77,6 +82,7 @@ export async function fetchBoundedPdfSnapshotRows({
   url: URL;
   accessToken: string;
   publishableKey: string;
+  dbSchema?: string;
   signal: AbortSignal;
   byteBudget: PdfExportSnapshotByteBudget;
   fetchImpl?: PdfSnapshotFetch;
@@ -89,6 +95,7 @@ export async function fetchBoundedPdfSnapshotRows({
       Accept: "application/json",
       apikey: publishableKey,
       Authorization: `Bearer ${accessToken}`,
+      ...supabaseSchemaHeaders(dbSchema),
     },
     signal,
     cache: "no-store",

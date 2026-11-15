@@ -17,3 +17,4 @@ export * from "./ai-jobs";
 export * from "./recording-deletion";
 export * from "./crash-report";
 export * from "./feature-flags";
+export * from "./db-schema";
