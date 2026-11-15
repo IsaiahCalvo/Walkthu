@@ -210,3 +210,74 @@ export async function exportAndDownloadPdf(
   triggerBrowserDownload(result.blob, result.fileName);
   return result;
 }
+
+/** How long a print frame and its object URL stay after printing starts.
+ * The print dialog reads the document from the frame while it is open. */
+const PRINT_FRAME_LEASE_MS = 10 * 60 * 1000;
+
+/** Safari (Mac, iPhone, iPad) prints a PDF in a frame as a blank page, so
+ * there the PDF opens in a tab with Safari's own print button instead. */
+function framePrintUnreliable(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const agent = navigator.userAgent;
+  const appleTouch =
+    /iP(hone|ad|od)/.test(agent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const safari = /Safari\//.test(agent) && !/Chrom(e|ium)|Edg|Firefox|OPR/.test(agent);
+  return appleTouch || safari;
+}
+
+/**
+ * Opens the browser's print dialog for a PDF, as Survey's Print does. The
+ * PDF loads in a frame kept off screen; where a frame cannot print it
+ * (Safari), it opens in a new tab with the browser's own print button.
+ */
+export function printPdfBlob(blob: Blob): () => void {
+  if (typeof document === "undefined" || typeof URL === "undefined") return () => {};
+  const objectUrl = URL.createObjectURL(blob);
+  const frame = document.createElement("iframe");
+  let done = false;
+  const cleanup = () => {
+    if (done) return;
+    done = true;
+    frame.remove();
+    URL.revokeObjectURL(objectUrl);
+  };
+  const openInTab = () => {
+    window.open(objectUrl, "_blank", "noopener");
+    window.setTimeout(cleanup, PRINT_FRAME_LEASE_MS);
+  };
+  if (framePrintUnreliable()) {
+    openInTab();
+    return cleanup;
+  }
+  frame.setAttribute("aria-hidden", "true");
+  frame.tabIndex = -1;
+  frame.style.cssText =
+    // Off screen rather than hidden: Chrome does not load the PDF viewer in
+    // a hidden frame, and then prints nothing.
+    "position:fixed;left:-10000px;top:0;width:800px;height:600px;border:0;";
+  frame.onload = () => {
+    try {
+      frame.contentWindow?.focus();
+      frame.contentWindow?.print();
+      window.setTimeout(cleanup, PRINT_FRAME_LEASE_MS);
+    } catch {
+      frame.remove();
+      openInTab();
+    }
+  };
+  frame.src = objectUrl;
+  document.body.appendChild(frame);
+  return cleanup;
+}
+
+export async function exportAndPrintPdf(
+  request: ExportPdfRequest,
+  fetchImpl: FetchLike = fetch,
+): Promise<ExportPdfResult> {
+  const result = await buildAnnotatedPdfBlob(request, fetchImpl);
+  throwIfPdfExportAborted(request.signal);
+  printPdfBlob(result.blob);
+  return result;
+}

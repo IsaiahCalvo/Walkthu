@@ -37,7 +37,7 @@ export function ViewerRailActions({
         {menuOpen ? (
           <div
             role="menu"
-            aria-label="Share or download"
+            aria-label="Share, download or print"
             className="absolute bottom-full left-2 z-[90] mb-2 w-44 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
           >
             <button
@@ -58,6 +58,13 @@ export function ViewerRailActions({
                 floors={floors}
                 activeFloorId={activeFloorId}
                 title={title}
+              />
+              <PdfExportButton
+                walkthroughId={walkthroughId}
+                floors={floors}
+                activeFloorId={activeFloorId}
+                title={title}
+                mode="print"
               />
             </div>
             <a
