@@ -1315,4 +1315,117 @@ describe("FavoriteToolsDock", () => {
       expect.objectContaining({ duration: 190 }),
     );
   });
+
+  it("drags a pinned tool to a new slot without picking it", () => {
+    const onToolChange = vi.fn();
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [
+        { id: "a", tool: "pen", label: "Pen" },
+        { id: "b", tool: "text", label: "Text" },
+        { id: "c", tool: "shape-rect", label: "Rectangle" },
+      ],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="select"
+        onToolChange={onToolChange}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    const slots = [
+      ...document.querySelectorAll<HTMLElement>("[data-favorite-slot]"),
+    ];
+    slots.forEach((slot, index) => {
+      slot.getBoundingClientRect = vi.fn(() =>
+        testRect(100 + index * 34, 10, 32, 32),
+      );
+    });
+    const pen = screen.getByRole("button", { name: /Use pinned Pen/ });
+    fireEvent.pointerDown(pen, {
+      pointerId: 7,
+      button: 0,
+      pointerType: "mouse",
+      clientX: 116,
+      clientY: 26,
+    });
+    fireEvent.pointerMove(window, { pointerId: 7, clientX: 190, clientY: 26 });
+    expect(slots[0]?.style.transform).toContain("translateX(74px)");
+    expect(slots[1]?.style.transform).toBe("translateX(-34px)");
+    fireEvent.pointerUp(window, { pointerId: 7, clientX: 190, clientY: 26 });
+    fireEvent.click(pen);
+    expect(store.getState().favorites.map((f) => f.id)).toEqual(["b", "c", "a"]);
+    expect(onToolChange).not.toHaveBeenCalled();
+  });
+
+  it("lifts a pinned tool only after a finger holds it", () => {
+    vi.useFakeTimers();
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [
+        { id: "a", tool: "pen", label: "Pen" },
+        { id: "b", tool: "text", label: "Text" },
+      ],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="select"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    const slots = [
+      ...document.querySelectorAll<HTMLElement>("[data-favorite-slot]"),
+    ];
+    slots.forEach((slot, index) => {
+      slot.getBoundingClientRect = vi.fn(() =>
+        testRect(100 + index * 34, 10, 32, 32),
+      );
+    });
+    const pen = screen.getByRole("button", { name: /Use pinned Pen/ });
+    // A quick swipe scrolls: nothing moves.
+    fireEvent.pointerDown(pen, { pointerId: 1, button: 0, pointerType: "touch", clientX: 116, clientY: 26 });
+    fireEvent.pointerMove(window, { pointerId: 1, pointerType: "touch", clientX: 160, clientY: 26 });
+    fireEvent.pointerUp(window, { pointerId: 1, pointerType: "touch", clientX: 160, clientY: 26 });
+    expect(store.getState().favorites.map((f) => f.id)).toEqual(["a", "b"]);
+    // Held, then dragged: it moves.
+    fireEvent.pointerDown(pen, { pointerId: 2, button: 0, pointerType: "touch", clientX: 116, clientY: 26 });
+    act(() => {
+      vi.advanceTimersByTime(320);
+    });
+    fireEvent.pointerMove(window, { pointerId: 2, pointerType: "touch", clientX: 160, clientY: 26 });
+    fireEvent.pointerUp(window, { pointerId: 2, pointerType: "touch", clientX: 160, clientY: 26 });
+    expect(store.getState().favorites.map((f) => f.id)).toEqual(["b", "a"]);
+  });
+
+  it("moves a pinned tool with Alt+arrow keys", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "right",
+      favorites: [
+        { id: "a", tool: "pen", label: "Pen" },
+        { id: "b", tool: "text", label: "Text" },
+      ],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="select"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole("button", { name: /Use pinned Pen/ }), {
+      key: "ArrowDown",
+      altKey: true,
+    });
+    expect(store.getState().favorites.map((f) => f.id)).toEqual(["b", "a"]);
+  });
 });

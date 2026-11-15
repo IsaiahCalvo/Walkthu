@@ -47,6 +47,7 @@ export type FavoriteToolsStore = {
   subscribe: (listener: () => void) => () => void;
   addFavorite: (preset: FavoriteToolPreset) => void;
   removeFavorite: (id: string) => void;
+  moveFavorite: (id: string, toIndex: number) => void;
   setPlacement: (placement: FavoriteDockPlacement) => void;
   setVisible: (visible: boolean) => void;
   toggleVisible: () => void;
@@ -312,6 +313,20 @@ export function createFavoriteToolsStore(
         (favorite) => favorite.id !== id,
       );
       update(withActiveFavorites(state, favorites, favorites.length > 0));
+    },
+    moveFavorite(id, toIndex) {
+      const from = state.favorites.findIndex((favorite) => favorite.id === id);
+      if (from < 0) return;
+      const to = Math.max(
+        0,
+        Math.min(state.favorites.length - 1, Math.round(toIndex)),
+      );
+      if (to === from) return;
+      const favorites = [...state.favorites];
+      const [moved] = favorites.splice(from, 1);
+      if (!moved) return;
+      favorites.splice(to, 0, moved);
+      update(withActiveFavorites(state, favorites, state.visible));
     },
     setPlacement(placement) {
       update({

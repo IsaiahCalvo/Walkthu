@@ -11,6 +11,36 @@ import {
 import { DEFAULT_STROKE_STYLE_STATE } from "./stroke-layer/stroke-style-store";
 
 describe("favorite tools store", () => {
+  it("moves a pinned tool and saves the new order in its tool set", () => {
+    const persist = vi.fn();
+    const store = createFavoriteToolsStore(
+      {
+        visible: true,
+        placement: "right",
+        favorites: [
+          { id: "a", tool: "pen", label: "Pen" },
+          { id: "b", tool: "text", label: "Text" },
+          { id: "c", tool: "shape-rect", label: "Rectangle" },
+        ],
+      },
+      persist,
+    );
+    store.moveFavorite("c", 0);
+    expect(store.getState().favorites.map((f) => f.id)).toEqual(["c", "a", "b"]);
+    const active = store
+      .getState()
+      .toolSets.find((set) => set.id === store.getState().activeToolSetId);
+    expect(active?.favorites.map((f) => f.id)).toEqual(["c", "a", "b"]);
+    expect(persist).toHaveBeenLastCalledWith(store.getState());
+
+    store.moveFavorite("c", 99);
+    expect(store.getState().favorites.map((f) => f.id)).toEqual(["a", "b", "c"]);
+    const calls = persist.mock.calls.length;
+    store.moveFavorite("c", 2);
+    store.moveFavorite("missing", 0);
+    expect(persist.mock.calls.length).toBe(calls);
+  });
+
   it("keeps saved settings for separate presets of the same tool", () => {
     const persist = vi.fn();
     const store = createFavoriteToolsStore(
