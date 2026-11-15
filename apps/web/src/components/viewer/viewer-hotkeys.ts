@@ -1,21 +1,11 @@
+import { DEFAULT_TOOL_KEYS, toolKeyTable } from "./tool-key-bindings";
 import type { ToolId } from "./viewer-toolbar";
 
-export const VIEWER_TOOL_HOTKEYS = {
-  v: "select",
-  n: "place-node",
-  p: "pen",
-  h: "highlighter",
-  e: "eraser",
-  r: "shape-rect",
-  o: "shape-ellipse",
-  l: "shape-line",
-  a: "shape-arrow",
-  t: "text",
-} as const satisfies Record<string, ToolId>;
+/** Tool keys out of the box; the person can change them (tool-key-bindings). */
+export const VIEWER_TOOL_HOTKEYS = DEFAULT_TOOL_KEYS;
 
 export function getViewerToolHotkey(key: string): ToolId | null {
-  const normalizedKey = key.toLowerCase() as keyof typeof VIEWER_TOOL_HOTKEYS;
-  return VIEWER_TOOL_HOTKEYS[normalizedKey] ?? null;
+  return toolKeyTable()[key.toLowerCase()] ?? null;
 }
 
 export function isSpacePanHotkey(key: string, code: string): boolean {
