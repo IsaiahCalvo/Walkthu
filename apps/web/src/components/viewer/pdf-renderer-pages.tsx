@@ -5,6 +5,7 @@ import {
 } from "./pdf-base-scale-page";
 import type { PdfPageSize } from "./pdf-base-scale-model";
 import type { ToolId } from "./viewer-toolbar";
+import type { PdfDeviceCacheKey } from "@/lib/device-cache/pdf-byte-cache";
 import {
   pageOrderStyle,
   pageViewRotation,
@@ -26,6 +27,7 @@ export function PdfRendererPages({
   searchResultsByPage,
   activeSearchResultId,
   documentKey,
+  deviceCacheKey = null,
   documentColumnWidth,
   defaultPageSize,
   pageSizes,
@@ -42,6 +44,8 @@ export function PdfRendererPages({
   searchResultsByPage?: Record<string, RailSearchResult[]>;
   activeSearchResultId?: string | null;
   documentKey: string;
+  /** Keys page previews in the device cache. */
+  deviceCacheKey?: PdfDeviceCacheKey | null;
   documentColumnWidth: number;
   defaultPageSize?: PdfPageSize | null;
   pageSizes?: Record<number, PdfPageSize>;
@@ -71,6 +75,7 @@ export function PdfRendererPages({
         shouldRender={renderedPageIndices.has(pageIndex)}
         floorId={floorId}
         assetId={assetId}
+        deviceCacheKey={deviceCacheKey}
         activeTool={activeTool}
         searchResults={
           searchResultsByPage?.[`${floorId}:${pageIndex}`] ?? EMPTY_SEARCH_RESULTS
@@ -112,6 +117,7 @@ export function PdfRendererPages({
             shouldRender
             floorId={floorId}
             assetId={assetId}
+            deviceCacheKey={deviceCacheKey}
             activeTool={activeTool}
             searchResults={EMPTY_SEARCH_RESULTS}
             activeSearchResultId={null}

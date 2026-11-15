@@ -34,6 +34,7 @@ import {
 import { MAX_FULL_PAGE_SHARP_RASTER_SCALE } from "./pdf-render-math";
 import { MIN_RASTER_TARGET } from "./viewer-transform";
 import { createPdfPageVisibilityRegistry } from "./pdf-page-visibility-registry";
+import { fillPagePreviews, previewFillOrder } from "./use-pdf-page-preview";
 import {
   bumpPageBaseScales,
   initialPageLoadIndices,
@@ -52,6 +53,11 @@ import {
 // CRITICAL — public/-hosted path NOT bundler-resolved; sidesteps the Turbopack
 // worker bug (https://github.com/wojtekmaj/react-pdf/issues/1856).
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+
+/** Pages each side of the screen that get a preview made in idle time. */
+const PREVIEW_FILL_RADIUS = 12;
+/** Preview making waits this long after the view last moved. */
+const PREVIEW_FILL_QUIET_MS = 500;
 
 export type PdfRendererHandle = {
   /** Re-rasterizes only the visible page window after zoom settles. */
@@ -322,6 +328,54 @@ function PdfRendererSession({
     [clearPreparedPageWindow],
   );
 
+  const pdfDocumentRef = useRef<Parameters<typeof fillPagePreviews>[0]["pdf"] | null>(null);
+  const lastViewerInteractionRef = useRef(0);
+  const previewFillTimerRef = useRef<number | null>(null);
+  const previewFillSignalRef = useRef<{ canceled: boolean } | null>(null);
+  const schedulePreviewFill = useCallback(
+    (visibleIndices: Set<number>) => {
+      const pdf = pdfDocumentRef.current;
+      const totalPages = pagesRef.current;
+      if (!pdf || !totalPages || visibleIndices.size === 0) return;
+      const order = previewFillOrder(visibleIndices, totalPages, PREVIEW_FILL_RADIUS);
+      if (previewFillTimerRef.current !== null) {
+        window.clearTimeout(previewFillTimerRef.current);
+      }
+      if (previewFillSignalRef.current) previewFillSignalRef.current.canceled = true;
+      const signal = { canceled: false };
+      previewFillSignalRef.current = signal;
+      previewFillTimerRef.current = window.setTimeout(() => {
+        previewFillTimerRef.current = null;
+        const isBusy = () =>
+          performance.now() - lastViewerInteractionRef.current < PREVIEW_FILL_QUIET_MS;
+        void fillPagePreviews({
+          pdf,
+          deviceKey: deviceCacheKey,
+          fallbackKey: `${floorId}:${assetId}`,
+          pageIndices: order,
+          isBusy,
+          signal,
+        });
+      }, PREVIEW_FILL_QUIET_MS);
+    },
+    [assetId, deviceCacheKey, floorId],
+  );
+  useEffect(() => {
+    const removeListener = addWalkthroughSignalListener(
+      WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+      () => {
+        lastViewerInteractionRef.current = performance.now();
+      },
+    );
+    return () => {
+      removeListener();
+      if (previewFillTimerRef.current !== null) {
+        window.clearTimeout(previewFillTimerRef.current);
+      }
+      if (previewFillSignalRef.current) previewFillSignalRef.current.canceled = true;
+    };
+  }, []);
+
   const refreshVisiblePages = useCallback(() => {
     const totalPages = pagesRef.current;
     if (!isActiveRef.current || !totalPages) return;
@@ -348,10 +402,12 @@ function PdfRendererSession({
         latestTargetRasterScaleRef.current,
       );
     }
+    schedulePreviewFill(visibleIndices);
   }, [
     ensureVisiblePagesReady,
     floorId,
     releasePreparedWindowIfVisible,
+    schedulePreviewFill,
     viewportRef,
   ]);
 
@@ -666,6 +722,7 @@ function PdfRendererSession({
           options={PDF_DOCUMENT_RANGE_OPTIONS}
           onLoadSuccess={(pdf) => {
             rememberDocument(pdf);
+            pdfDocumentRef.current = pdf;
             pagesRef.current = pdf.numPages;
             handleDocumentLoad(pdf);
             setPages(pdf.numPages);
@@ -696,6 +753,7 @@ function PdfRendererSession({
             searchResultsByPage={searchResultsByPage}
             activeSearchResultId={activeSearchResultId}
             documentKey={file}
+            deviceCacheKey={deviceCacheKey}
             documentColumnWidth={documentColumnWidth}
             defaultPageSize={defaultPageSize}
             pageSizes={pageSizes}
