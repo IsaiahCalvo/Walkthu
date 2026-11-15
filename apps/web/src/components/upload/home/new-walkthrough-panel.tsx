@@ -54,7 +54,7 @@ export function NewWalkthroughPanel({
           >
             Drop a floor&nbsp;plan.
             <br />
-            Start placing pins.
+            Start placing nodes.
           </h2>
         </div>
 

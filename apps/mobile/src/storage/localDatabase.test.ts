@@ -355,9 +355,9 @@ describe("mobile local outbox database", () => {
     expect(sqliteMock.db.runAsync).toHaveBeenCalledWith(
       expect.stringContaining("state = 'dead_letter'"),
       [
-        "Offline node cannot sync because its walkthrough has no active floor.",
+        "Offline node cannot sync because its walkthrough has no active plan.",
         "payload_mismatch",
-        "Offline node cannot sync because its walkthrough has no active floor.",
+        "Offline node cannot sync because its walkthrough has no active plan.",
         "22222222-2222-4222-8222-222222222222",
       ],
     );

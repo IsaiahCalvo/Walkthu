@@ -66,7 +66,7 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
   throwIfPdfExportAborted(signal);
   if (data.length > PDF_EXPORT_LIMITS.maxAnnotations) {
     throw new PdfExportError(
-      `This floor has more than ${PDF_EXPORT_LIMITS.maxAnnotations} annotations and is too large to export safely.`,
+      `This plan has more than ${PDF_EXPORT_LIMITS.maxAnnotations} annotations and is too large to export safely.`,
     );
   }
 
@@ -93,7 +93,7 @@ export async function fetchConfirmedFloorAnnotationSnapshot({
     totalPoints += normalized.points;
     if (totalPoints > PDF_EXPORT_LIMITS.maxPoints) {
       throw new PdfExportError(
-        `This floor has more than ${PDF_EXPORT_LIMITS.maxPoints.toLocaleString()} annotation points and is too large to export safely.`,
+        `This plan has more than ${PDF_EXPORT_LIMITS.maxPoints.toLocaleString()} annotation points and is too large to export safely.`,
       );
     }
     snapshot.push({

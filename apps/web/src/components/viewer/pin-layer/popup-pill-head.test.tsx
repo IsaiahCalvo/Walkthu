@@ -55,7 +55,7 @@ describe("PopupPillHead", () => {
   it("writes title drafts and dispatches optimistic updates while typing", () => {
     const props = renderPill();
 
-    fireEvent.change(screen.getByLabelText("Pin title"), {
+    fireEvent.change(screen.getByLabelText("Tag"), {
       target: { value: "Pantry" },
     });
 
@@ -75,7 +75,7 @@ describe("PopupPillHead", () => {
     );
     renderPill();
 
-    const input = screen.getByLabelText("Pin title");
+    const input = screen.getByLabelText("Tag");
     fireEvent.change(input, { target: { value: "Pantry" } });
     fireEvent.blur(input);
 
@@ -92,7 +92,7 @@ describe("PopupPillHead", () => {
 
   it("blurs from Enter to save the title", async () => {
     renderPill();
-    const input = screen.getByLabelText("Pin title");
+    const input = screen.getByLabelText("Tag");
 
     fireEvent.change(input, { target: { value: "Pantry" } });
     fireEvent.keyDown(input, { key: "Enter" });
@@ -107,7 +107,7 @@ describe("PopupPillHead", () => {
 
   it("reverts and clears drafts from Escape", () => {
     renderPill();
-    const input = screen.getByLabelText("Pin title") as HTMLInputElement;
+    const input = screen.getByLabelText("Tag") as HTMLInputElement;
 
     fireEvent.change(input, { target: { value: "Pantry" } });
     fireEvent.keyDown(input, { key: "Escape" });
@@ -118,7 +118,7 @@ describe("PopupPillHead", () => {
 
   it("reverts empty titles on blur", () => {
     const props = renderPill();
-    const input = screen.getByLabelText("Pin title") as HTMLInputElement;
+    const input = screen.getByLabelText("Tag") as HTMLInputElement;
 
     fireEvent.change(input, { target: { value: "" } });
     fireEvent.blur(input);

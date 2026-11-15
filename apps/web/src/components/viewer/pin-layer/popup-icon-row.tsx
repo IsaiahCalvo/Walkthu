@@ -71,7 +71,7 @@ export function PopupIconRow({
     <div
       className={ICON_ROW_CLASS}
       role="toolbar"
-      aria-label="Pin actions"
+      aria-label="Node actions"
       data-testid="popup-icon-row"
     >
       <button

@@ -76,7 +76,7 @@ export function MarkupsPanel({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "markups.csv";
+    link.download = "annotations.csv";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -97,8 +97,8 @@ export function MarkupsPanel({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search markups"
-              aria-label="Search markups"
+              placeholder="Search annotations"
+              aria-label="Search annotations"
               className="w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-2 pl-8 pr-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
             />
           </div>
@@ -142,13 +142,13 @@ export function MarkupsPanel({
           <span data-testid="markups-summary">
             {rows.length === 0
               ? loading
-                ? "Loading markups…"
+                ? "Loading annotations…"
                 : snapshot.status === "error"
-                  ? "Couldn’t load every sheet’s markups."
-                  : "No markups yet. Marks you draw show up here."
+                  ? "Couldn’t load every sheet’s annotations."
+                  : "No annotations yet. Marks you draw show up here."
               : filtered
-                ? `${shown.length} of ${rows.length} markups`
-                : `${rows.length} ${rows.length === 1 ? "markup" : "markups"}`}
+                ? `${shown.length} of ${rows.length} annotations`
+                : `${rows.length} ${rows.length === 1 ? "annotation" : "annotations"}`}
           </span>
           {filtered ? (
             <button

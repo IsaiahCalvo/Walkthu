@@ -224,7 +224,7 @@ export function CaptureScreen({
   async function addNode() {
     if (!walkthrough.default_floor_id) {
       Alert.alert(
-        "This walkthrough has no active floor. Add a floor on the web app, then refresh mobile before capturing nodes.",
+        "This walkthrough has no active plan. Add a plan on the web app, then refresh mobile before capturing nodes.",
       );
       return;
     }
@@ -426,7 +426,7 @@ export function CaptureScreen({
       </View>
 
       <View style={styles.canvas}>
-        <Text style={styles.canvasLabel}>Floor canvas</Text>
+        <Text style={styles.canvasLabel}>Plan</Text>
         {nodes.map((node) => (
           <Pressable
             key={node.id}
@@ -487,7 +487,7 @@ export function CaptureScreen({
             <TextInput
               value={nodeTitle}
               onChangeText={setNodeTitle}
-              placeholder="Node title"
+              placeholder="Tag"
               style={styles.singleLineInput}
             />
             <View style={styles.buttonRow}>

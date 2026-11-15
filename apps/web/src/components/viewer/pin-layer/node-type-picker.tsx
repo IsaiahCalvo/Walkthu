@@ -96,7 +96,7 @@ export function NodeTypePicker({
         }}
       />
       <label className="sr-only" htmlFor={`node-type-${nodeId}`}>
-        Node type
+        Category
       </label>
       <select
         id={`node-type-${nodeId}`}
@@ -106,14 +106,14 @@ export function NodeTypePicker({
         disabled={pending || unsaved || readonly}
         className={SELECT_CLASS}
       >
-        <option value="">No type</option>
+        <option value="">No category</option>
         {nodeTypes.map((type) => (
           <option key={type.id} value={type.id}>
             {type.name}
           </option>
         ))}
         {currentId && !current ? (
-          <option value={currentId}>Unknown type</option>
+          <option value={currentId}>Unknown category</option>
         ) : null}
       </select>
     </div>

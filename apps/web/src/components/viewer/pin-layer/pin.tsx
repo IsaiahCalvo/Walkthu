@@ -390,7 +390,7 @@ export function Pin({
       data-pin-id={pinId}
       data-no-pan
       role="button"
-      aria-label={`Pin ${title}`}
+      aria-label={`Node ${title}`}
       tabIndex={0}
       onClick={onClick}
       onDoubleClick={onDoubleClick}

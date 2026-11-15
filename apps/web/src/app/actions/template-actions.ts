@@ -602,7 +602,7 @@ export async function createTemplateNodeTypeAction(input: {
   const supabase = await createClient();
 
   if (!input.templateId) return { ok: false, reason: "Missing template." };
-  const name = cleanName(input.name, "Node type name");
+  const name = cleanName(input.name, "Category name");
   if (typeof name !== "string") return { ok: false, reason: name.reason };
   const color = cleanOptionalColor(input.color);
   if (color && typeof color !== "string")

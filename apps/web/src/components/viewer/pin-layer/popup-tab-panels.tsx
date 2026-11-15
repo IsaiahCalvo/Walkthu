@@ -39,7 +39,7 @@ export function PopupNotesTabPanel({
       <div className={`${TIPTAP_EDITOR_COMPACT_MIN_H} h-full w-[215px] px-0 -mx-[10px]`}>
         <DeferredTipTapEditor
           content={content}
-          placeholder="Type notes for this pin…"
+          placeholder="Type notes for this node…"
           density="compact"
           onChange={onChange}
           focusRequestId={focusRequestId}

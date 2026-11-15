@@ -596,7 +596,7 @@ async function deadLetterLegacyNodesWithoutFloor(
     .map((walkthrough) => walkthrough.id);
   if (walkthroughIds.length === 0) return;
   const message =
-    "Offline node cannot sync because its walkthrough has no active floor.";
+    "Offline node cannot sync because its walkthrough has no active plan.";
 
   await runInLocalTransaction(db, async (transaction) => {
     for (const walkthroughId of walkthroughIds) {
@@ -866,7 +866,7 @@ export async function updateNode(input: {
   };
   if (input.title !== undefined) {
     const title = input.title.trim();
-    if (title.length > 200) throw new Error("Node title is too long.");
+    if (title.length > 200) throw new Error("Tag is too long.");
     const normalized = title || "Untitled node";
     assignments.push("title = ?");
     values.push(normalized);
