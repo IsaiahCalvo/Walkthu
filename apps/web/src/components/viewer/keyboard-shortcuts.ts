@@ -1,5 +1,5 @@
-import { VIEWER_TOOL_HOTKEYS } from "./viewer-hotkeys";
-import { VIEWER_TOOLS } from "./viewer-toolbar";
+import { toolKeyFor } from "./tool-key-bindings";
+import { VIEWER_TOOLS, type ToolId } from "./viewer-toolbar";
 
 /** Window event that opens the keyboard shortcuts sheet. */
 export const OPEN_KEYBOARD_SHORTCUTS_EVENT = "walkthrough:open-keyboard-shortcuts";
@@ -10,6 +10,8 @@ export type ShortcutRow = {
   /** Another way to do the same, shown after "or". */
   orKeys?: string[];
   label: string;
+  /** A tool row: its key can be changed in the list. */
+  tool?: ToolId;
 };
 
 export type ShortcutSection = { title: string; rows: ShortcutRow[] };
@@ -26,16 +28,24 @@ export function isKeyboardShortcutsKey(event: {
   return event.key === "/" && (event.ctrlKey || event.metaKey);
 }
 
+export function toolLabel(tool: ToolId): string {
+  return VIEWER_TOOLS.find((entry) => entry.id === tool)?.label ?? tool;
+}
+
 /**
- * The rows the sheet lists. Tool keys come straight from the key handler's
- * own table, so the sheet cannot drift from what the keys do.
+ * The rows the sheet lists. Tool keys come from the same table the key
+ * handler reads, so the sheet cannot drift from what the keys do. Every
+ * toolbar tool is listed, keyed first, so any of them can be given a key.
  */
 export function keyboardShortcutSections(): ShortcutSection[] {
-  const toolLabel = new Map(VIEWER_TOOLS.map((tool) => [tool.id, tool.label]));
-  const toolRows = Object.entries(VIEWER_TOOL_HOTKEYS).map(([key, tool]) => ({
-    keys: [key.toUpperCase()],
-    label: toolLabel.get(tool) ?? tool,
-  }));
+  const toolRows: ShortcutRow[] = VIEWER_TOOLS.map((tool) => {
+    const key = toolKeyFor(tool.id);
+    return {
+      keys: key ? [key.toUpperCase()] : [],
+      label: tool.label,
+      tool: tool.id,
+    };
+  }).sort((a, b) => Number(b.keys.length > 0) - Number(a.keys.length > 0));
   return [
     {
       title: "Tools",

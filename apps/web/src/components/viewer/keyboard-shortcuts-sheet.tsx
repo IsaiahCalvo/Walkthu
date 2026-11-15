@@ -7,9 +7,18 @@ import {
   isKeyboardShortcutsKey,
   keyboardShortcutSections,
   keycapText,
+  toolLabel,
   type ShortcutRow,
 } from "./keyboard-shortcuts";
+import {
+  TOOL_KEYS_EVENT,
+  assignToolKey,
+  clearToolKey,
+  isDefaultToolKey,
+  resetToolKey,
+} from "./tool-key-bindings";
 import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
+import type { ToolId } from "./viewer-toolbar";
 
 function Keys({ keys, apple }: { keys: string[]; apple: boolean }) {
   return (
@@ -43,6 +52,83 @@ function Row({ row, apple }: { row: ShortcutRow; apple: boolean }) {
   );
 }
 
+/** A tool row: click its key, then press a new one (Survey's remapping). */
+function ToolRow({
+  row,
+  tool,
+  listening,
+  onListen,
+  onError,
+}: {
+  row: ShortcutRow;
+  tool: ToolId;
+  listening: boolean;
+  onListen: (tool: ToolId | null) => void;
+  onError: (message: string) => void;
+}) {
+  const key = row.keys[0] ?? null;
+  return (
+    <li className="flex items-center justify-between gap-4 py-1">
+      <span className="text-[13px] text-[var(--text-secondary)]">{row.label}</span>
+      <span className="flex shrink-0 items-center gap-1.5">
+        {!isDefaultToolKey(tool) ? (
+          <button
+            type="button"
+            aria-label={`Reset the key for ${row.label}`}
+            onClick={() => onError(resetToolKey(tool, toolLabel) ?? "")}
+            className="rounded px-1.5 py-0.5 text-[11px] text-[var(--text-muted)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+          >
+            Reset
+          </button>
+        ) : null}
+        <button
+          type="button"
+          aria-label={`Key for ${row.label}`}
+          aria-pressed={listening}
+          title="Click, then press a letter or number. Backspace removes the key."
+          onClick={() => {
+            onError("");
+            onListen(listening ? null : tool);
+          }}
+          onBlur={() => {
+            if (listening) onListen(null);
+          }}
+          onKeyDown={(event) => {
+            if (!listening) return;
+            // Keeps the key from also switching tools or closing the list.
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.key === "Escape") {
+              onListen(null);
+              return;
+            }
+            if (event.key === "Backspace" || event.key === "Delete") {
+              clearToolKey(tool);
+              onListen(null);
+              return;
+            }
+            if (event.altKey || event.ctrlKey || event.metaKey) {
+              onError("Tool keys are one letter or number, with no Ctrl or ⌘.");
+              return;
+            }
+            if (event.key.length !== 1) return;
+            const error = assignToolKey(tool, event.key, toolLabel);
+            onError(error ?? "");
+            if (!error) onListen(null);
+          }}
+          className={`min-w-14 rounded border px-1.5 py-0.5 text-center text-[11px] ${
+            listening
+              ? "border-[var(--accent)] text-[var(--text-primary)]"
+              : "border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[var(--text-primary)] hover:border-[var(--text-muted)]"
+          }`}
+        >
+          {listening ? "Press a key" : key ?? <span className="text-[var(--text-muted)]">Add key</span>}
+        </button>
+      </span>
+    </li>
+  );
+}
+
 /**
  * The keyboard shortcuts list, as in Survey: "?" or ⌘/Ctrl + / opens and
  * closes it (not while typing), as does the open event. Esc, the close button
@@ -50,6 +136,9 @@ function Row({ row, apple }: { row: ShortcutRow; apple: boolean }) {
  */
 export function KeyboardShortcutsSheet() {
   const [open, setOpen] = useState(false);
+  const [listeningTool, setListeningTool] = useState<ToolId | null>(null);
+  const [keyError, setKeyError] = useState("");
+  const [, setKeysVersion] = useState(0);
   const openRef = useRef(open);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -71,11 +160,14 @@ export function KeyboardShortcutsSheet() {
       setOpen((current) => !current);
     };
     const onOpen = () => setOpen(true);
+    const onKeysChanged = () => setKeysVersion((version) => version + 1);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener(OPEN_KEYBOARD_SHORTCUTS_EVENT, onOpen);
+    window.addEventListener(TOOL_KEYS_EVENT, onKeysChanged);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener(OPEN_KEYBOARD_SHORTCUTS_EVENT, onOpen);
+      window.removeEventListener(TOOL_KEYS_EVENT, onKeysChanged);
     };
   }, []);
 
@@ -118,11 +210,32 @@ export function KeyboardShortcutsSheet() {
               <h3 className="pb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                 {section.title}
               </h3>
+              {section.title === "Tools" ? (
+                <p className="pb-1 text-[12px] text-[var(--text-muted)]">
+                  Click a key to change it.
+                </p>
+              ) : null}
               <ul className="divide-y divide-[var(--border-1)]">
-                {section.rows.map((row) => (
-                  <Row key={row.label} row={row} apple={apple} />
-                ))}
+                {section.rows.map((row) =>
+                  row.tool ? (
+                    <ToolRow
+                      key={row.tool}
+                      row={row}
+                      tool={row.tool}
+                      listening={listeningTool === row.tool}
+                      onListen={setListeningTool}
+                      onError={setKeyError}
+                    />
+                  ) : (
+                    <Row key={row.label} row={row} apple={apple} />
+                  ),
+                )}
               </ul>
+              {section.title === "Tools" && keyError ? (
+                <p role="alert" className="pt-1 text-[12px] text-[var(--danger,#f87171)]">
+                  {keyError}
+                </p>
+              ) : null}
             </section>
           ))}
         </div>

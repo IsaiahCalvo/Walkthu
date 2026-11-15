@@ -1,14 +1,19 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { KeyboardShortcutsSheet } from "./keyboard-shortcuts-sheet";
 import {
   OPEN_KEYBOARD_SHORTCUTS_EVENT,
   isKeyboardShortcutsKey,
   keyboardShortcutSections,
 } from "./keyboard-shortcuts";
-import { VIEWER_TOOL_HOTKEYS } from "./viewer-hotkeys";
+import { resetToolKeysForTest } from "./tool-key-bindings";
+import { VIEWER_TOOL_HOTKEYS, getViewerToolHotkey } from "./viewer-hotkeys";
 
+beforeEach(() => {
+  window.localStorage.clear();
+  resetToolKeysForTest();
+});
 afterEach(cleanup);
 
 describe("keyboard shortcuts", () => {
@@ -47,5 +52,30 @@ describe("keyboard shortcuts", () => {
     expect(screen.getByTestId("keyboard-shortcuts-sheet")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByTestId("keyboard-shortcuts-sheet")).toBeNull();
+  });
+
+  it("changes a tool key from the list without switching tools", () => {
+    let toolKeysSeenByWindow = 0;
+    const onWindowKey = () => {
+      toolKeysSeenByWindow += 1;
+    };
+    render(<KeyboardShortcutsSheet />);
+    fireEvent.keyDown(window, { key: "?" });
+    window.addEventListener("keydown", onWindowKey);
+    const penKey = screen.getByRole("button", { name: "Key for Pen" });
+    expect(penKey.textContent).toBe("P");
+    fireEvent.click(penKey);
+    expect(penKey.textContent).toBe("Press a key");
+    fireEvent.keyDown(penKey, { key: "h" });
+    expect(screen.getByRole("alert").textContent).toBe("H is already Highlighter.");
+    fireEvent.keyDown(penKey, { key: "q" });
+    window.removeEventListener("keydown", onWindowKey);
+    expect(toolKeysSeenByWindow).toBe(0);
+    expect(penKey.textContent).toBe("Q");
+    expect(getViewerToolHotkey("q")).toBe("pen");
+    expect(screen.getByTestId("keyboard-shortcuts-sheet")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reset the key for Pen" }));
+    expect(screen.getByRole("button", { name: "Key for Pen" }).textContent).toBe("P");
+    expect(screen.getByRole("button", { name: "Key for Polyline" }).textContent).toBe("Add key");
   });
 });
