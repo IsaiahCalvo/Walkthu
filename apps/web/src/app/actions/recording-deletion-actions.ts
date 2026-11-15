@@ -15,8 +15,9 @@ import { createClient } from "@/utils/supabase/server";
 
 // KAL-387: the "Recently deleted" list and undo for recording deletes. The
 // delete itself lives in audio-actions (deleteWalkthroughRecordingAction).
-
-export type { DeletedRecording };
+// Import the DeletedRecording type from @/lib/deleted-recordings: a
+// "use server" file may only export async functions, and a re-exported type
+// is emitted as a value reference that throws at module load.
 
 export type ListDeletedRecordingsResult =
   | { ok: true; recordings: DeletedRecording[] }
