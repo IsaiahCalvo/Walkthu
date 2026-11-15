@@ -6,6 +6,7 @@ import { PdfExportButton } from "./pdf-export-button";
 import { ShareModal } from "./share-modal";
 import { useDarkPages } from "./dark-pages";
 import { PAGE_GRID_SIZES, usePageGrid } from "./page-grid";
+import { FavoriteToolsRailButton } from "./favorite-tools-rail-button";
 
 type Props = {
   walkthroughId: string;
@@ -57,6 +58,7 @@ export function ViewerRailActions({
 
   return (
     <>
+      <FavoriteToolsRailButton />
       {pageGridEnabled ? (
         <div ref={gridRootRef} className="relative flex justify-center">
           {gridMenuOpen ? (

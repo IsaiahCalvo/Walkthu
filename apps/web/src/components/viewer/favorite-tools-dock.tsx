@@ -42,6 +42,7 @@ import {
   ToolSetSortableList,
   ToolSetSortableRow,
 } from "./tool-set-sortable-list";
+import { useFavoriteReorder } from "./favorite-tools-reorder";
 
 type Props = {
   activeTool: ToolId;
@@ -116,6 +117,7 @@ export function FavoriteToolsDock({
   const dockRef = useRef<HTMLDivElement | null>(null);
   const handleRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const favoritesListRef = useRef<HTMLDivElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const controlRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -716,6 +718,14 @@ export function FavoriteToolsDock({
     };
   }, []);
 
+  const reorder = useFavoriteReorder({
+    listRef: favoritesListRef,
+    vertical: state.placement !== "bottom",
+    disabled: editing || Boolean(drag?.activated),
+    ids: state.favorites.map((favorite) => favorite.id),
+    move: store.moveFavorite,
+  });
+
   if (!state.visible) return null;
 
   const dragActive = Boolean(drag?.activated && !settling);
@@ -962,6 +972,7 @@ export function FavoriteToolsDock({
             />
 
             <div
+              ref={favoritesListRef}
               className={`flex items-center gap-0.5 ${
                 vertical
                   ? "order-3 min-h-0 flex-1 flex-col overflow-y-auto"
@@ -986,7 +997,11 @@ export function FavoriteToolsDock({
                     selectedNodeTypeId,
                   );
                 return (
-                  <div key={favorite.id} className="relative shrink-0">
+                  <div
+                    key={favorite.id}
+                    data-favorite-slot={favorite.id}
+                    className="relative shrink-0 [-webkit-touch-callout:none]"
+                  >
                     <FavoriteDockTooltip
                       label={favoriteTooltipLabel(favorite)}
                       disabled={dragActive}
@@ -995,7 +1010,22 @@ export function FavoriteToolsDock({
                         type="button"
                         aria-label={favoriteAccessibleLabel(favorite)}
                         aria-pressed={active}
-                        onClick={() => applyFavorite(favorite)}
+                        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+                        onPointerDown={(event) =>
+                          reorder.onPointerDown(event, favorite.id)
+                        }
+                        onKeyDown={(event) =>
+                          reorder.onKeyDown(event, favorite.id)
+                        }
+                        onContextMenu={(event) => {
+                          // A finger's long press lifts the tool to drag it;
+                          // Android also calls that a right-click.
+                          if (reorder.isDragging()) event.preventDefault();
+                        }}
+                        onClick={() => {
+                          if (reorder.shouldSuppressClick()) return;
+                          applyFavorite(favorite);
+                        }}
                         className="relative flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
                       >
                         <FavoriteToolFace favorite={favorite} tool={tool} />
