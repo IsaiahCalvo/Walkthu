@@ -135,7 +135,7 @@ export async function createAnnotationAction(
     return { ok: false, reason: "Missing walkthrough." };
   }
   if (input.floorId !== null && !isUuid(input.floorId)) {
-    return { ok: false, reason: "Floor not found." };
+    return { ok: false, reason: "Plan not found." };
   }
   if (input.annotationId !== undefined && !isUuid(input.annotationId)) {
     return { ok: false, reason: "Missing annotation id." };
@@ -171,7 +171,7 @@ export async function createAnnotationAction(
     floorId !== null &&
     !(await floorBelongsToWalkthrough(supabase, floorId, access.walkthroughId))
   ) {
-    return { ok: false, reason: "Floor not found." };
+    return { ok: false, reason: "Plan not found." };
   }
 
   const annotationId = input.annotationId?.toLowerCase() ?? randomUUID();

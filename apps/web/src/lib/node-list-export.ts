@@ -16,7 +16,7 @@ import type {
 export const NODE_LIST_COLUMNS = [
   "Node",
   "Type",
-  "Floor",
+  "Plan",
   "Page",
   "X (%)",
   "Y (%)",

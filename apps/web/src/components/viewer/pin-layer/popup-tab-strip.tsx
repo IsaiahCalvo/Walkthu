@@ -19,7 +19,7 @@ export function PopupTabStrip({
   return (
     <div
       role="tablist"
-      aria-label="Pin content"
+      aria-label="Node content"
       className="flex items-stretch gap-0 border-b border-[var(--divider-on-surface)]"
     >
       {POPUP_TABS.map(({ tab, label, Icon }) => {

@@ -285,7 +285,7 @@ describe("annotation action walkthrough authorization", () => {
         ...createInput,
         floorId: "not-a-uuid",
       }),
-    ).resolves.toEqual({ ok: false, reason: "Floor not found." });
+    ).resolves.toEqual({ ok: false, reason: "Plan not found." });
     await expect(
       createAnnotationAction({ ...createInput, annotationId: "bad" }),
     ).resolves.toEqual({ ok: false, reason: "Missing annotation id." });
@@ -398,7 +398,7 @@ describe("annotation action walkthrough authorization", () => {
       floorId: OTHER_FLOOR_ID,
     });
 
-    expect(result).toEqual({ ok: false, reason: "Floor not found." });
+    expect(result).toEqual({ ok: false, reason: "Plan not found." });
     expect(
       fake.operations.some(
         (operation) =>

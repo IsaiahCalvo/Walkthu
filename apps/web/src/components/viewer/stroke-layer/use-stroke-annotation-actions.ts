@@ -218,7 +218,7 @@ export function useStrokeAnnotationActions({
       );
       if (allowed.length === 0) {
         retryRef.current = null;
-        setMutationError({ message: "That markup is locked. Unlock it first.", retryable: false });
+        setMutationError({ message: "That annotation is locked. Unlock it first.", retryable: false });
         return;
       }
       changes = allowed;

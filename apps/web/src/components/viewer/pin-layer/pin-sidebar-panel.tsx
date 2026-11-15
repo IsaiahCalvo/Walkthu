@@ -107,7 +107,7 @@ export function PinSidebarPanel({
                 if (event.key === "Enter") event.currentTarget.blur();
               }}
               placeholder="Untitled node"
-              aria-label="Pin title"
+              aria-label="Tag"
               className={SIDEBAR_TITLE_INPUT_CLASS}
             />
 
@@ -184,7 +184,7 @@ export function PinSidebarPanel({
               <div className={TIPTAP_EDITOR_FULL_MIN_H}>
                 <DeferredTipTapEditor
                   content={notesContent}
-                  placeholder="Type notes for this pin…"
+                  placeholder="Type notes for this node…"
                   density="full"
                   onChange={onNotesChange}
                   toolbarLoadout={toolbarLoadout}

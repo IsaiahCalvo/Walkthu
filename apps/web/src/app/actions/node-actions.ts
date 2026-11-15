@@ -42,7 +42,7 @@ export async function createNodeAction(
 
   // Validate
   if (!input.walkthroughId || !input.floorId)
-    return { ok: false, reason: "Missing walkthrough or floor reference." };
+    return { ok: false, reason: "Missing walkthrough or plan reference." };
   if (!Number.isInteger(input.pageIndex) || input.pageIndex < 0)
     return { ok: false, reason: "Invalid page index." };
   if (!Number.isFinite(input.xPct) || input.xPct < 0 || input.xPct > 1)
@@ -65,7 +65,7 @@ export async function createNodeAction(
     .eq("walkthrough_id", access.walkthroughId)
     .is("deleted_at", null)
     .maybeSingle();
-  if (floorError || !floor) return { ok: false, reason: "Floor not found." };
+  if (floorError || !floor) return { ok: false, reason: "Plan not found." };
 
   if (input.nodeTypeId) {
     const { data: nodeType, error: nodeTypeErr } = await supabase
@@ -80,7 +80,7 @@ export async function createNodeAction(
       (nodeType.walkthrough_id !== null &&
         nodeType.walkthrough_id !== access.walkthroughId)
     ) {
-      return { ok: false, reason: "Node type not found." };
+      return { ok: false, reason: "Category not found." };
     }
   }
 
@@ -194,7 +194,7 @@ export async function updateNodeAction(
       .eq("walkthrough_id", access.walkthroughId)
       .is("deleted_at", null)
       .maybeSingle();
-    if (floorError || !floor) return { ok: false, reason: "Floor not found." };
+    if (floorError || !floor) return { ok: false, reason: "Plan not found." };
     patch.floor_id = input.floorId;
   }
   if (input.nodeTypeId !== undefined) {
@@ -211,7 +211,7 @@ export async function updateNodeAction(
         (nodeType.walkthrough_id !== null &&
           nodeType.walkthrough_id !== access.walkthroughId)
       ) {
-        return { ok: false, reason: "Node type not found." };
+        return { ok: false, reason: "Category not found." };
       }
     }
     patch.node_type_id = input.nodeTypeId || null;

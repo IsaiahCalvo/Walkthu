@@ -206,7 +206,7 @@ export function PopupHeader({
             if (freshFocus) e.currentTarget.select();
           }}
           disabled={pending}
-          aria-label="Pin title"
+          aria-label="Tag"
           className={`${POPUP_TITLE_INPUT_CLASS} text-center`}
         />
         <button

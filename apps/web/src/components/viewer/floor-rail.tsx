@@ -47,7 +47,7 @@ const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
   { id: "sheets", label: "Sheets", icon: "pages" },
   { id: "search", label: "Search Text", icon: "search" },
   { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
-  { id: "markups", label: "Markups", icon: "markups" },
+  { id: "markups", label: "Annotations", icon: "markups" },
 ];
 
 export function FloorRail({

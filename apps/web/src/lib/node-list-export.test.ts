@@ -101,7 +101,7 @@ describe("csv helpers", () => {
 
   it("writes a BOM, a header and CRLF rows", () => {
     const csv = buildNodeListCsv(input());
-    expect(csv.startsWith("﻿Node,Type,Floor,Page")).toBe(true);
+    expect(csv.startsWith("﻿Node,Type,Plan,Page")).toBe(true);
     expect(csv.split("\r\n")).toHaveLength(5);
   });
 

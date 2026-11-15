@@ -399,7 +399,7 @@ describe("Walkthrough viewer smoke", () => {
 
     const pin = await screen.findByRole(
       "button",
-      { name: "Pin Kitchen sink note" },
+      { name: "Node Kitchen sink note" },
       { timeout: 5000 },
     );
     fireEvent.doubleClick(pin);
@@ -409,7 +409,7 @@ describe("Walkthrough viewer smoke", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Add notes" }));
 
-    const notesEditor = await screen.findByLabelText("Type notes for this pin…");
+    const notesEditor = await screen.findByLabelText("Type notes for this node…");
     fireEvent.change(notesEditor, {
       target: { value: "Observed leak under fixture sink" },
     });

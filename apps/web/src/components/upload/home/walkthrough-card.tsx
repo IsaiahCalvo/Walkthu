@@ -124,7 +124,7 @@ export function WalkthroughCard({
             className="mt-3 flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.06em]"
             style={{ color: "var(--ink-quiet)" }}
           >
-            <span>{floors}fl</span>
+            <span>{floors}pl</span>
             <span>{nodes}n</span>
             <span>{photos}px</span>
             <span>{audio}</span>
@@ -207,7 +207,7 @@ export function WalkthroughCard({
           className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[11px] max-sm:mt-2 max-sm:gap-x-3"
           style={{ color: "var(--ink-muted)" }}
         >
-          <Stat label="floors" value={floors} />
+          <Stat label="plans" value={floors} />
           <Stat label="nodes" value={nodes} />
           <Stat label="photos" value={photos} />
           <Stat label="audio" value={audio} />

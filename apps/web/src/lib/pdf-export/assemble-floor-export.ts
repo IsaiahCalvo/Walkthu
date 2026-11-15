@@ -20,7 +20,7 @@ export function assembleFloorExportAnnotations(
   const byPage: ExportAnnotationsByPage = {};
   for (const record of records) {
     if (record.floorId !== floorId) {
-      throw new PdfExportError("The annotation snapshot changed floors during export.");
+      throw new PdfExportError("The annotation snapshot changed plans during export.");
     }
     const pageNumber = record.pageIndex + 1;
     if (!Number.isInteger(pageNumber) || pageNumber < 1) {

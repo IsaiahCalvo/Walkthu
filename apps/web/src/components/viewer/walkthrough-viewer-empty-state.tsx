@@ -65,7 +65,7 @@ export function WalkthroughViewerEmptyState({
             onClick={() => fileRef.current?.click()}
             className="rounded-md bg-[var(--accent)] px-4 py-2 text-[14px] font-semibold text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
           >
-            {uploading ? "Preparing floor…" : "Add floor"}
+            {uploading ? "Preparing plan…" : "Add plan"}
           </button>
           {error ? (
             <p role="alert" className="mt-3 text-[12px] text-red-400">

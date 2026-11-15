@@ -2442,7 +2442,7 @@ function PageStrokeOverlay({
         },
         "separator",
         {
-          label: single ? "Delete" : `Delete ${menuTargets.length} markups`,
+          label: single ? "Delete" : `Delete ${menuTargets.length} annotations`,
           icon: "trash",
           shortcut: "Del",
           destructive: true,
@@ -3481,8 +3481,8 @@ function PageStrokeOverlay({
           label={
             canvasMenu.annotationId
               ? menuTargets.length > 1
-                ? `${menuTargets.length} markups`
-                : "Markup"
+                ? `${menuTargets.length} annotations`
+                : "Annotation"
               : "Page"
           }
           items={canvasMenuItems}
