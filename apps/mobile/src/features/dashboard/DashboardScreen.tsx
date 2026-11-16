@@ -19,7 +19,8 @@ import {
   type LocalWalkthrough,
 } from "@/storage/localDatabase";
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
-import { colors, fonts, radius, type } from "@/theme";
+import { fonts, radius } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 import { DashboardSyncStatus } from "./DashboardSyncStatus";
 import { runDashboardRefresh } from "./dashboardRefresh";
 import { PlanThumb } from "./PlanThumb";
@@ -32,6 +33,8 @@ export function DashboardScreen({
   session: Session;
   onOpenWalkthrough: (walkthrough: LocalWalkthrough) => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [walkthroughs, setWalkthroughs] = useState<LocalWalkthrough[]>([]);
   const [loading, setLoading] = useState(true);
@@ -154,7 +157,7 @@ export function DashboardScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   titleRow: { flexDirection: "row", alignItems: "baseline", gap: 10, paddingHorizontal: 16 },
   count: { fontFamily: fonts.mono, fontSize: 13, color: colors.inkMuted },
@@ -221,4 +224,4 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
     lineHeight: 21,
   },
-});
+}));

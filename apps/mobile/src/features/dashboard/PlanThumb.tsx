@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { planImageUri } from "@/lib/planImage";
-import { colors } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 
 const HEIGHT = 60;
 
@@ -10,6 +10,7 @@ const HEIGHT = 60;
  * there is no border of empty paper around it.
  */
 export function PlanThumb({ floorId }: { floorId: string | null }) {
+  const styles = useStyles();
   const [uri, setUri] = useState<string | null>(null);
   const [aspect, setAspect] = useState(4 / 3);
 
@@ -34,7 +35,7 @@ export function PlanThumb({ floorId }: { floorId: string | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   box: {
     height: HEIGHT,
     backgroundColor: colors.pageWhite,
@@ -42,4 +43,4 @@ const styles = StyleSheet.create({
     borderRadius: 1,
   },
   empty: { backgroundColor: colors.paperRaised },
-});
+}));

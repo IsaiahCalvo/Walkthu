@@ -9,7 +9,8 @@ import {
   type PairingState,
   type TrackerTransport,
 } from "@walkthrough/shared";
-import { colors, fonts, radius } from "@/theme";
+import { fonts, radius } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 import { openTrackerLog, type TrackerLogWriter } from "./trackerLogFile";
 import { trackerSavedText } from "./trackerLogPayload";
 
@@ -26,6 +27,7 @@ function signalBars(rssi: number) {
 }
 
 export function TrackerCard({ walkthroughId, recording, transport: given }: Props) {
+  const styles = useStyles();
   const transport = useMemo(() => given ?? new SimulatedTrackerTransport(), [given]);
   const pairing = useMemo(() => new TrackerPairing(transport), [transport]);
   const [state, setState] = useState<PairingState>(pairing.state);
@@ -171,7 +173,7 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   panel: {
     backgroundColor: colors.paper,
     borderRadius: radius,
@@ -192,4 +194,4 @@ const styles = StyleSheet.create({
   primaryText: { fontFamily: fonts.medium, color: colors.paper },
   secondary: { borderWidth: 1, borderColor: colors.ruleStrong, borderRadius: radius, paddingHorizontal: 14, paddingVertical: 10 },
   secondaryText: { fontFamily: fonts.medium, color: colors.ink },
-});
+}));

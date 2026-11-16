@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Button } from "@/components/ui";
-import { colors, fonts, type } from "@/theme";
+import { fonts } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 
 export function CameraCapture({
   onCapture,
@@ -11,6 +12,7 @@ export function CameraCapture({
   onCapture: (input: { uri: string; kind: "photo" | "video" }) => void;
   onClose: () => void;
 }) {
+  const styles = useStyles();
   const camera = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [recording, setRecording] = useState(false);
@@ -77,7 +79,7 @@ export function CameraCapture({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors, type) => ({
   container: { flex: 1, backgroundColor: "#000" },
   camera: { flex: 1 },
   controls: {
@@ -116,4 +118,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paperDeep,
   },
   permissionText: { ...type.body, textAlign: "center", marginBottom: 6 },
-});
+}));

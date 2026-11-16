@@ -7,7 +7,6 @@ import {
   Linking,
   Platform,
   Pressable,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -18,7 +17,8 @@ import * as WebBrowser from "expo-web-browser";
 import Svg, { Path, Rect } from "react-native-svg";
 import { supabase } from "@/lib/supabase";
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
-import { colors, fonts, radius, type } from "@/theme";
+import { fonts, radius } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 import { MOBILE_OAUTH_PROVIDERS, parseAuthCallback, type MobileOAuthProvider } from "./oauthCallback";
 
 // walkthrough://auth-callback in the installed app, exp://…/--/auth-callback in Expo Go.
@@ -28,6 +28,8 @@ WebBrowser.maybeCompleteAuthSession();
 
 /** Sign in the way Survey does: Google or Microsoft, no password. */
 export function AuthScreen() {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [pending, setPending] = useState<MobileOAuthProvider | "finishing" | null>(null);
   // The in-app browser and the link listener can both hand back the same code.
@@ -194,7 +196,7 @@ function MicrosoftMark() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, paddingHorizontal: 24, backgroundColor: colors.paperDeep },
   middle: { flex: 1, justifyContent: "center", gap: 14 },
   title: { fontFamily: fonts.semibold, fontSize: 30, lineHeight: 36, letterSpacing: -0.5, color: colors.ink },
@@ -229,4 +231,4 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.45 },
   finishing: { textAlign: "center" },
   foot: { textAlign: "center", color: colors.inkMuted },
-});
+}));

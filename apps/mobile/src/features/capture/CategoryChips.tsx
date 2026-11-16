@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { LocalNodeType } from "@/storage/localDatabase";
-import { colors, fonts, type } from "@/theme";
+import { fonts } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 
 /** One row of Category choices; "None" leaves the node a default node. */
 export function CategoryChips({
@@ -14,6 +15,7 @@ export function CategoryChips({
   selectedId: string | null;
   onSelect: (nodeTypeId: string | null) => void;
 }) {
+  const styles = useStyles();
   if (nodeTypes.length === 0) return null;
   const choices: Array<{ id: string | null; name: string; color: string | null }> = [
     { id: null, name: "None", color: null },
@@ -59,7 +61,7 @@ export function nodeTypeColor(
   return nodeTypes.find((nodeType) => nodeType.id === nodeTypeId)?.color ?? null;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors, type) => ({
   wrap: { gap: 8 },
   label: type.label,
   row: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
@@ -78,4 +80,4 @@ const styles = StyleSheet.create({
   swatch: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, backgroundColor: "#ffffff" },
   chipText: { fontFamily: fonts.medium, fontSize: 13.5, color: colors.inkSoft },
   selectedChipText: { color: colors.ink },
-});
+}));
