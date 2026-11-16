@@ -88,4 +88,25 @@ describe("GuestJoin", () => {
     render(<GuestJoin />);
     expect(await screen.findByText("This guest link is not whole")).toBeTruthy();
   });
+
+  it("keeps the link through \"Sign in instead\" without putting the secret in a URL", async () => {
+    supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
+    render(<GuestJoin />);
+    const link = await screen.findByText("Sign in instead");
+    expect(link.getAttribute("href")).toBe("/auth?next=%2Fguest");
+    fireEvent.click(link);
+    cleanup();
+
+    // Back from sign-in at /guest with no #secret: the tab's copy is used once.
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...window.location, hash: "", pathname: "/guest", replace },
+    });
+    supabase.auth.getSession.mockResolvedValue({
+      data: { session: { user: { user_metadata: { display_name: "Gus" } } } },
+    });
+    render(<GuestJoin />);
+    expect(await screen.findByTestId("guest-join")).toBeTruthy();
+    expect(window.sessionStorage.getItem("walkthru.guest-link-pending")).toBeNull();
+  });
 });
