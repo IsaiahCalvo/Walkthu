@@ -102,7 +102,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
     else void load({ folder: "" }, "OneDrive");
   }
 
-  const row = "flex w-full items-center gap-3 border-b px-4 py-2.5 text-left text-[13px] hover:bg-[var(--paper-deep)]";
+  const row = "flex w-full items-center gap-3 border-b px-4 py-2.5 text-left text-[13px] hover:bg-[var(--surface-hover)]";
 
   return createPortal(
     <div
@@ -116,24 +116,24 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
         aria-modal="true"
         aria-label="Open a plan from OneDrive or SharePoint"
         className="flex max-h-[80vh] w-full max-w-[520px] flex-col overflow-hidden rounded-[2px] border"
-        style={{ background: "var(--paper)", borderColor: "var(--rule)", color: "var(--ink)" }}
+        style={{ background: "var(--surface-card)", borderColor: "var(--divider-on-surface)", color: "var(--text-on-surface)" }}
       >
-        <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: "var(--rule)" }}>
+        <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: "var(--divider-on-surface)" }}>
           <div className="min-w-0">
             <p className="text-[15px] font-medium">Open from OneDrive or SharePoint</p>
             {email ? (
-              <p className="truncate text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              <p className="truncate text-[12px]" style={{ color: "var(--text-on-surface-muted)" }}>
                 {email}
               </p>
             ) : null}
           </div>
-          <button type="button" aria-label="Close" onClick={onClose} className="px-1 text-[20px] leading-none" style={{ color: "var(--ink-quiet)" }}>
+          <button type="button" aria-label="Close" onClick={onClose} className="px-1 text-[20px] leading-none" style={{ color: "var(--text-on-surface-quiet)" }}>
             ×
           </button>
         </div>
 
         {view.kind === "checking" || view.kind === "busy" || view.kind === "connecting" ? (
-          <p className="px-4 py-10 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
+          <p className="px-4 py-10 text-center text-[13px]" style={{ color: "var(--text-on-surface-muted)" }}>
             {view.kind === "busy"
               ? view.text
               : view.kind === "connecting"
@@ -144,7 +144,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
 
         {view.kind === "connect" ? (
           <div className="px-4 py-8 text-center">
-            <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
+            <p className="text-[13px]" style={{ color: "var(--text-on-surface-muted)" }}>
               Walkthru uses the same Microsoft sign-in as Survey. Connect once and both apps can open your files.
             </p>
             {view.error ? (
@@ -156,7 +156,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
               type="button"
               onClick={connect}
               className="mt-4 rounded-[2px] px-4 py-2 text-[13px] font-medium"
-              style={{ background: "var(--ink)", color: "var(--paper)" }}
+              style={{ background: "var(--text-on-surface)", color: "var(--surface-card)" }}
             >
               Connect Microsoft
             </button>
@@ -172,7 +172,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
               type="button"
               onClick={() => (view.reconnect ? void connect() : void load({ folder: "" }, "OneDrive"))}
               className="mt-4 rounded-[2px] px-4 py-2 text-[13px] font-medium"
-              style={{ background: "var(--ink)", color: "var(--paper)" }}
+              style={{ background: "var(--text-on-surface)", color: "var(--surface-card)" }}
             >
               {view.reconnect ? "Connect Microsoft again" : "Try again"}
             </button>
@@ -183,7 +183,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
           <>
             <form
               className="flex gap-2 border-b px-4 py-2.5"
-              style={{ borderColor: "var(--rule)" }}
+              style={{ borderColor: "var(--divider-on-surface)" }}
               onSubmit={(e) => {
                 e.preventDefault();
                 const text = search.trim();
@@ -196,13 +196,13 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
                 placeholder="Search PDFs in OneDrive, SharePoint and Teams"
                 aria-label="Search PDFs"
                 className="min-w-0 flex-1 rounded-[2px] border px-2 py-1.5 text-[13px]"
-                style={{ borderColor: "var(--rule-strong)", background: "var(--paper-deep)", color: "var(--ink)" }}
+                style={{ borderColor: "var(--border-2)", background: "var(--surface-section)", color: "var(--text-on-surface)" }}
               />
-              <button type="submit" className="rounded-[2px] border px-3 text-[12px]" style={{ borderColor: "var(--rule-strong)" }}>
+              <button type="submit" className="rounded-[2px] border px-3 text-[12px]" style={{ borderColor: "var(--border-2)" }}>
                 Search
               </button>
             </form>
-            <div className="flex items-center gap-2 px-4 py-2 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            <div className="flex items-center gap-2 px-4 py-2 text-[12px]" style={{ color: "var(--text-on-surface-muted)" }}>
               {view.search || parentFolder(view.folder) !== null ? (
                 <button
                   type="button"
@@ -214,9 +214,9 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
               ) : null}
               <span className="truncate">{view.title}</span>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto border-t" style={{ borderColor: "var(--rule)" }}>
+            <div className="min-h-0 flex-1 overflow-y-auto border-t" style={{ borderColor: "var(--divider-on-surface)" }}>
               {view.listing.places.map((p) => (
-                <button key={p.folder} type="button" className={row} style={{ borderColor: "var(--rule)" }} onClick={() => void load({ folder: p.folder }, p.name)}>
+                <button key={p.folder} type="button" className={row} style={{ borderColor: "var(--divider-on-surface)" }} onClick={() => void load({ folder: p.folder }, p.name)}>
                   <span aria-hidden>🔗</span>
                   <span className="truncate">{p.name}</span>
                 </button>
@@ -226,7 +226,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
                   key={name}
                   type="button"
                   className={row}
-                  style={{ borderColor: "var(--rule)" }}
+                  style={{ borderColor: "var(--divider-on-surface)" }}
                   onClick={() => void load({ folder: childFolder(view.folder, name) }, name)}
                 >
                   <span aria-hidden>📁</span>
@@ -234,30 +234,30 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
                 </button>
               ))}
               {view.listing.files.map((f) => (
-                <button key={f.itemId} type="button" className={row} style={{ borderColor: "var(--rule)" }} onClick={() => void pick(f)}>
+                <button key={f.itemId} type="button" className={row} style={{ borderColor: "var(--divider-on-surface)" }} onClick={() => void pick(f)}>
                   <span aria-hidden>📄</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{f.name}</span>
                     {f.where ? (
-                      <span className="block truncate text-[11px]" style={{ color: "var(--ink-quiet)" }}>
+                      <span className="block truncate text-[11px]" style={{ color: "var(--text-on-surface-quiet)" }}>
                         {f.where}
                       </span>
                     ) : null}
                   </span>
-                  <span className="font-mono text-[11px]" style={{ color: "var(--ink-quiet)" }}>
+                  <span className="font-mono text-[11px]" style={{ color: "var(--text-on-surface-quiet)" }}>
                     {formatDriveSize(f.size)}
                   </span>
                 </button>
               ))}
               {!view.listing.places.length && !view.listing.folders.length && !view.listing.files.length ? (
-                <p className="px-4 py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
+                <p className="px-4 py-8 text-center text-[13px]" style={{ color: "var(--text-on-surface-muted)" }}>
                   No folders or PDFs here.
                 </p>
               ) : null}
             </div>
             <form
               className="flex gap-2 border-t px-4 py-2.5"
-              style={{ borderColor: "var(--rule)" }}
+              style={{ borderColor: "var(--divider-on-surface)" }}
               onSubmit={(e) => {
                 e.preventDefault();
                 const pasted = link.trim();
@@ -270,9 +270,9 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
                 placeholder="Or paste a SharePoint or Teams link"
                 aria-label="SharePoint or Teams link"
                 className="min-w-0 flex-1 rounded-[2px] border px-2 py-1.5 text-[13px]"
-                style={{ borderColor: "var(--rule-strong)", background: "var(--paper-deep)", color: "var(--ink)" }}
+                style={{ borderColor: "var(--border-2)", background: "var(--surface-section)", color: "var(--text-on-surface)" }}
               />
-              <button type="submit" className="rounded-[2px] border px-3 text-[12px]" style={{ borderColor: "var(--rule-strong)" }}>
+              <button type="submit" className="rounded-[2px] border px-3 text-[12px]" style={{ borderColor: "var(--border-2)" }}>
                 Open
               </button>
             </form>
