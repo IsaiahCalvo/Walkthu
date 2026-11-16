@@ -154,7 +154,7 @@ export function ViewerRailActions({
             // so the menu opens leftward to stay on screen. On a short screen
             // (a phone held sideways) there is no room above the button, so
             // the menu opens beside it instead.
-            className="absolute bottom-full left-2 z-[90] mb-2 w-44 max-sm:[[data-open=true]_&]:left-auto max-sm:[[data-open=true]_&]:right-0 [@media(max-height:500px)]:bottom-0 [@media(max-height:500px)]:left-full [@media(max-height:500px)]:mb-0 [@media(max-height:500px)]:ml-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
+            className="absolute bottom-full left-2 z-[90] mb-2 w-56 max-sm:[[data-open=true]_&]:left-auto max-sm:[[data-open=true]_&]:right-0 [@media(max-height:500px)]:bottom-0 [@media(max-height:500px)]:left-full [@media(max-height:500px)]:mb-0 [@media(max-height:500px)]:ml-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
           >
             {guestSession ? null : (
               <button

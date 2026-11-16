@@ -166,14 +166,9 @@ export function TemplateCategoryGrid({
                 <ToolbarIcon name="trash" />
               </ToolbarButton>
             </>
-          ) : (
-            <ToolbarButton
-              disabled={nodeTypes.length === 0}
-              onClick={onStartSelect}
-            >
-              Select
-            </ToolbarButton>
-          )
+          ) : nodeTypes.length > 0 ? (
+            <ToolbarButton onClick={onStartSelect}>Select</ToolbarButton>
+          ) : null
         ) : null}
       </div>
 
