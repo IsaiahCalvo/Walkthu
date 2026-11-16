@@ -45,7 +45,7 @@ export function EmptyHomeHero({
             First walkthrough · let&rsquo;s begin
           </p>
           <h1
-            className="mt-2.5 text-[44px] font-medium leading-[1.04] tracking-[-0.025em]"
+            className="mt-2.5 text-[44px] font-medium leading-[1.04] tracking-[-0.025em] max-sm:text-[32px] [@media(max-height:500px)]:text-[28px]"
             style={{ color: "var(--ink)" }}
           >
             Drop in a plan,

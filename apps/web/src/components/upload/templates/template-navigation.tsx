@@ -22,7 +22,7 @@ export function TemplatesPanelHeader({
           Templates · {templateCount}
         </p>
         <h1
-          className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em] max-sm:text-[32px]"
+          className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em] max-sm:text-[32px] [@media(max-height:500px)]:text-[28px]"
           style={{ color: "var(--ink)" }}
         >
           Templates

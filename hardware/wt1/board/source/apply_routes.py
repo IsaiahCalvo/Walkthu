@@ -1,4 +1,7 @@
-import sys,json,pcbnew
+"""Puts the router's tracks and vias on the board and adds the outer GND pours. Usage: apply_routes.py in.kicad_pcb routes.json out.kicad_pcb"""
+import sys,os,json,pcbnew
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import design
 mm=pcbnew.FromMM
 b=pcbnew.LoadBoard(sys.argv[1]); r=json.load(open(sys.argv[2]))
 LAY={0:pcbnew.F_Cu,1:pcbnew.B_Cu}
@@ -23,8 +26,8 @@ for x,y,n in r["vias"]:
     v.SetNet(b.FindNet(n)); b.Add(v)
 for f in b.GetFootprints():
     if f.GetReference()=="U4": f.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
-# GND pours on outer layers
-W,H=44.0,48.0
+# GND pours on outer layers (they stop at the antenna-reserve end)
+W,H=44.0,design.ANT_Y
 for layer in (pcbnew.F_Cu,pcbnew.B_Cu):
     z=pcbnew.ZONE(b); z.SetLayer(layer); z.SetNet(b.FindNet("GND"))
     o=z.Outline(); o.NewOutline()

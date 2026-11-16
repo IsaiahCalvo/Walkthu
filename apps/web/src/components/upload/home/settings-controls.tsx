@@ -39,15 +39,15 @@ export function SettingsActions({
           {error}
         </p>
       ) : null}
-      <div className="mt-8 flex items-center gap-3 border-t pt-5" style={{ borderColor: "var(--rule)" }}>
-        <span className="mr-auto font-mono text-[10.5px] uppercase tracking-[0.1em]" style={{ color: "var(--ink-quiet)" }}>
+      <div className="mt-8 flex flex-wrap items-center gap-3 border-t pt-5" style={{ borderColor: "var(--rule)" }}>
+        <span className="mr-auto whitespace-nowrap font-mono max-lg:basis-full text-[10.5px] uppercase tracking-[0.1em]" style={{ color: "var(--ink-quiet)" }}>
           {settingsActionStatusLabel({ dirty, pending, savedAt })}
         </span>
         <button
           type="button"
           onClick={onDiscard}
           disabled={!dirty || pending}
-          className="px-4 py-2 text-[13px]"
+          className="whitespace-nowrap px-4 py-2 text-[13px]"
           style={{
             border: "1px solid var(--rule)",
             background: "var(--paper-deep)",
@@ -62,7 +62,7 @@ export function SettingsActions({
           type="button"
           onClick={onSave}
           disabled={!dirty || pending}
-          className="px-4 py-2 text-[13px] font-medium"
+          className="whitespace-nowrap px-4 py-2 text-[13px] font-medium"
           style={{
             border: "1px solid var(--ink)",
             background: "var(--ink)",
