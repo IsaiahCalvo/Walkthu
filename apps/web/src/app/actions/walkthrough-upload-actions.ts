@@ -1,6 +1,6 @@
 "use server";
 
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deriveWalkthroughName } from "@walkthrough/shared";
@@ -13,7 +13,11 @@ import { createClient } from "@/utils/supabase/server";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import { assertWalkthroughStorageAvailable } from "@/lib/storage-quota";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { jpegDimensions } from "@/lib/pdf-preview-validation";
+import {
+  MAX_PDF_PREVIEW_BYTES,
+  MAX_PDF_PREVIEW_EDGE_PX,
+  validatePdfPreviewUpload,
+} from "@/lib/pdf-preview-upload";
 import {
   emitObservabilityEvent,
   OBSERVABILITY_EVENTS,
@@ -69,8 +73,6 @@ export type CancelFloorAssetUploadResult =
   { ok: true } | { ok: false; reason: string };
 
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
-const MAX_PDF_PREVIEW_BYTES = 300 * 1024;
-const MAX_PDF_PREVIEW_EDGE_PX = 1_280;
 const ALLOWED_FLOOR_ASSET_MIME = new Set([
   "application/pdf",
   "image/heic",
@@ -920,65 +922,6 @@ async function findPdfPreviewAsset(input: {
     .maybeSingle();
   if (error) return { ok: false, reason: error.message };
   return { ok: true, row: data };
-}
-
-async function validatePdfPreviewUpload(input: {
-  supabase: Awaited<ReturnType<typeof createClient>>;
-  storagePath: string;
-  expectedWidth: number;
-  expectedHeight: number;
-  cacheNonce: string;
-}): Promise<
-  | { ok: true; byteSize: number; sha256: string }
-  | { ok: false; reason: string }
-> {
-  // Trust boundary: the Vercel Node runtime does not include a deterministic
-  // PDF rasterizer, so this server can prove JPEG shape/size and actor-scoped
-  // linkage, but not pixel provenance. The normal UI derives these bytes from
-  // page 1 before upload; the residual authenticated-client risk is documented
-  // in docs/pdf-first-page-preview-trust-boundary.md.
-  const { data: blob, error } = await input.supabase.storage
-    .from("walkthrough-assets")
-    .download(
-      input.storagePath,
-      { cacheNonce: input.cacheNonce },
-      { cache: "no-store" },
-    );
-  if (error || !blob) {
-    return { ok: false, reason: "PDF preview was not found." };
-  }
-  const mimeType = blob.type.split(";")[0].trim().toLowerCase();
-  if (
-    mimeType !== "image/jpeg" ||
-    blob.size < 4 ||
-    blob.size > MAX_PDF_PREVIEW_BYTES
-  ) {
-    return { ok: false, reason: "PDF preview is invalid." };
-  }
-
-  const bytes = new Uint8Array(await blob.arrayBuffer());
-  if (
-    bytes[0] !== 0xff ||
-    bytes[1] !== 0xd8 ||
-    bytes.at(-2) !== 0xff ||
-    bytes.at(-1) !== 0xd9
-  ) {
-    return { ok: false, reason: "PDF preview is invalid." };
-  }
-  const dimensions = jpegDimensions(bytes);
-  if (
-    !dimensions ||
-    dimensions.width !== input.expectedWidth ||
-    dimensions.height !== input.expectedHeight ||
-    Math.max(dimensions.width, dimensions.height) > MAX_PDF_PREVIEW_EDGE_PX
-  ) {
-    return { ok: false, reason: "PDF preview dimensions do not match." };
-  }
-  return {
-    ok: true,
-    byteSize: bytes.byteLength,
-    sha256: createHash("sha256").update(bytes).digest("hex"),
-  };
 }
 
 async function validateFloorAssetUploadWithFallback(input: {

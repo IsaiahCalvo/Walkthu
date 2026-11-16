@@ -2,6 +2,8 @@ export type PdfFirstPagePreview = {
   blob: Blob;
   width: number;
   height: number;
+  /** Pages in the whole file (set by createPdfFirstPagePreview). */
+  pageCount?: number;
 };
 
 const MAX_PREVIEW_EDGE_PX = 1_280;
@@ -13,7 +15,9 @@ export async function createPdfFirstPagePreview(
   file: File,
 ): Promise<PdfFirstPagePreview> {
   const { pdfjs } = await import("react-pdf");
-  pdfjs.GlobalWorkerOptions.workerSrc ||= "/pdf.worker.min.mjs";
+  // react-pdf sets its own default ("pdf.worker.mjs"), which this app does
+  // not serve, so `||=` never took effect and pdf.js fell back to a fake worker.
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
   const bytes = new Uint8Array(await file.arrayBuffer());
   const loadingTask = pdfjs.getDocument({ data: bytes });
   const document = await loadingTask.promise;
@@ -35,7 +39,7 @@ export async function createPdfFirstPagePreview(
     await page.render({ canvas, canvasContext: context, viewport }).promise;
     const encoded = await encodePdfPreviewCanvas(canvas);
     page.cleanup();
-    return encoded;
+    return { ...encoded, pageCount: document.numPages };
   } finally {
     await document.destroy();
   }

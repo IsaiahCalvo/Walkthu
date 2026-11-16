@@ -5,6 +5,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { SheetEntry } from "./floor-rail-model";
 
+const versionMocks = vi.hoisted(() => ({
+  list: vi.fn(async () => ({
+    ok: true as const,
+    versions: [
+      { assetId: "a2", version: 2, fileName: "Rev B.pdf", format: "pdf", uploadedAt: "2026-11-15T10:00:00Z", current: true },
+      { assetId: "a1", version: 1, fileName: "Set.pdf", format: "pdf", uploadedAt: "2026-11-01T10:00:00Z", current: false },
+    ],
+  })),
+  upload: vi.fn(async () => ({ ok: true as const, version: 3 })),
+}));
+vi.mock("@/app/actions/drawing-revision-actions", () => ({
+  listDrawingVersionsAction: versionMocks.list,
+  openDrawingVersionAction: vi.fn(),
+}));
+vi.mock("@/lib/drawing-revision-upload", () => ({ uploadDrawingRevision: versionMocks.upload }));
+
 function sheet(
   overrides: Partial<SheetEntry> & Pick<SheetEntry, "key" | "floorId" | "sheetNumber">,
 ): SheetEntry {
@@ -229,6 +245,37 @@ describe("SheetsPanel", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate page" }));
       expect(onCopyPage).toHaveBeenCalledWith("f:1");
       expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    it("shows a drawing's versions and uploads a new one from the page menu", async () => {
+      const onRevised = vi.fn();
+      renderWithActions({ drawingVersions: { walkthroughId: "w", onRevised } });
+      fireEvent.click(screen.getByRole("button", { name: "Page 3 options" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Drawing versions…" }));
+      expect(versionMocks.list).toHaveBeenCalledWith({ walkthroughId: "w", floorId: "g" });
+      expect(await screen.findByText("Rev B.pdf")).toBeTruthy();
+      expect(screen.getAllByRole("button", { name: "Open" })).toHaveLength(1);
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+
+      fireEvent.click(screen.getByRole("button", { name: "Page 2 options" }));
+      const input = document.querySelector<HTMLInputElement>("[data-drawing-version-input]")!;
+      const pick = vi.spyOn(input, "click");
+      fireEvent.click(screen.getByRole("menuitem", { name: "Upload new version…" }));
+      expect(pick).toHaveBeenCalled();
+      const file = new File(["%PDF"], "Rev C.pdf", { type: "application/pdf" });
+      fireEvent.change(input, { target: { files: [file] } });
+      await waitFor(() => expect(onRevised).toHaveBeenCalledWith(3));
+      expect(versionMocks.upload).toHaveBeenCalledWith(
+        expect.objectContaining({ walkthroughId: "w", floorId: "f", file }),
+      );
+    });
+
+    it("leaves drawing versions out of the menu when they are off", () => {
+      renderWithActions();
+      fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
+      expect(screen.queryByRole("menuitem", { name: "Upload new version…" })).toBeNull();
+      expect(screen.queryByRole("menuitem", { name: "Drawing versions…" })).toBeNull();
     });
 
     it("opens the page menu with finger-sized rows on a long press, without jumping", () => {

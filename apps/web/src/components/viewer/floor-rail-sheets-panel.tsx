@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BlankPageDialog } from "./blank-page-dialog";
+import { DRAWING_FILE_ACCEPT, DrawingVersionsDialog } from "./drawing-versions-dialog";
 import {
   PageLocationDialog,
   type PageLocationValues,
@@ -141,6 +142,11 @@ export type SheetPageActions = {
     key: string,
     values: PageLocationValues,
   ) => Promise<{ ok: true } | { ok: false; reason: string }>;
+  /**
+   * Drawing revisions (KAL-600): upload a new version of the page's drawing
+   * and see older ones. `onRevised` runs once the new file is current.
+   */
+  drawingVersions?: { walkthroughId: string; onRevised: (version: number) => void };
   /** Pages shown now; a walkthrough keeps at least one. */
   visibleCount?: number;
   pending?: boolean;
@@ -165,6 +171,8 @@ function SheetPageMenu({
   onInsertBlank,
   onCopy,
   onEditLocation,
+  onUploadVersion,
+  onShowVersions,
   onDelete,
   onClose,
 }: {
@@ -182,6 +190,9 @@ function SheetPageMenu({
   onCopy?: () => void;
   /** Absent unless the `suite` flag is on. */
   onEditLocation?: () => void;
+  /** Absent when drawing versions are off. */
+  onUploadVersion?: () => void;
+  onShowVersions?: () => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
@@ -204,7 +215,13 @@ function SheetPageMenu({
 
   const left = Math.max(8, Math.min(menu.x, window.innerWidth - MENU_WIDTH - 8));
   const rows =
-    3 + (onRotate ? 2 : 0) + (onInsertBlank ? 3 : 0) + (onCopy ? 1 : 0) + (onEditLocation ? 1 : 0);
+    3 +
+    (onRotate ? 2 : 0) +
+    (onInsertBlank ? 3 : 0) +
+    (onCopy ? 1 : 0) +
+    (onEditLocation ? 1 : 0) +
+    (onUploadVersion ? 1 : 0) +
+    (onShowVersions ? 1 : 0);
   const rowHeight = menu.touch ? TOUCH_MENU_ROW_PX : 30;
   const top = Math.max(8, Math.min(menu.y, window.innerHeight - 40 - rows * rowHeight));
   // The estimate above places the first paint; the real height keeps the
@@ -323,6 +340,35 @@ function SheetPageMenu({
           </button>
         </>
       ) : null}
+      {onUploadVersion || onShowVersions ? (
+        <>
+          <div className="my-1 h-px bg-[var(--border-1)]" />
+          {onUploadVersion ? (
+            <button
+              type="button"
+              role="menuitem"
+              className={`${item} text-[var(--text-primary)]`}
+              disabled={disabled}
+              onClick={onUploadVersion}
+            >
+              <RailIcon name="plus" size={14} color="currentColor" />
+              Upload new version…
+            </button>
+          ) : null}
+          {onShowVersions ? (
+            <button
+              type="button"
+              role="menuitem"
+              className={`${item} text-[var(--text-primary)]`}
+              disabled={disabled}
+              onClick={onShowVersions}
+            >
+              <RailIcon name="copy" size={14} color="currentColor" />
+              Drawing versions…
+            </button>
+          ) : null}
+        </>
+      ) : null}
       {onEditLocation ? (
         <>
           <div className="my-1 h-px bg-[var(--border-1)]" />
@@ -380,6 +426,13 @@ export function SheetsPanel({
     null,
   );
   const closeLocationEditor = useCallback(() => setLocationEditor(null), []);
+  const [versionsFor, setVersionsFor] = useState<
+    { floorId: string; index: number; file: File | null } | null
+  >(null);
+  const closeVersions = useCallback(() => setVersionsFor(null), []);
+  // The menu's click picks the file directly, so browsers allow the picker.
+  const versionInputRef = useRef<HTMLInputElement | null>(null);
+  const versionTargetRef = useRef<{ floorId: string; index: number } | null>(null);
   // iPad Safari sends no contextmenu for a held finger: a still hold on a
   // card opens its page menu, like Survey.
   const pressedKeyRef = useRef<string | null>(null);
@@ -619,10 +672,57 @@ export function SheetsPanel({
                 }
               : undefined
           }
+          onUploadVersion={
+            pageActions.drawingVersions && entries[menuIndex]
+              ? () => {
+                  closeMenu();
+                  versionTargetRef.current = {
+                    floorId: entries[menuIndex].floorId,
+                    index: menuIndex,
+                  };
+                  versionInputRef.current?.click();
+                }
+              : undefined
+          }
+          onShowVersions={
+            pageActions.drawingVersions && entries[menuIndex]
+              ? () => {
+                  closeMenu();
+                  setVersionsFor({ floorId: entries[menuIndex].floorId, index: menuIndex, file: null });
+                }
+              : undefined
+          }
           onDelete={() => {
             closeMenu();
             pageActions.onDeletePages([menu.key]);
           }}
+        />
+      ) : null}
+      {pageActions?.drawingVersions ? (
+        <input
+          ref={versionInputRef}
+          type="file"
+          aria-label="Choose the new version"
+          className="sr-only"
+          tabIndex={-1}
+          accept={DRAWING_FILE_ACCEPT}
+          data-drawing-version-input=""
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            const target = versionTargetRef.current;
+            event.currentTarget.value = "";
+            if (file && target) setVersionsFor({ ...target, file });
+          }}
+        />
+      ) : null}
+      {versionsFor && pageActions?.drawingVersions ? (
+        <DrawingVersionsDialog
+          walkthroughId={pageActions.drawingVersions.walkthroughId}
+          floorId={versionsFor.floorId}
+          pageLabel={`Page ${versionsFor.index + 1}`}
+          initialFile={versionsFor.file}
+          onRevised={pageActions.drawingVersions.onRevised}
+          onClose={closeVersions}
         />
       ) : null}
       {locationEditor && pageActions?.onSavePageLocation ? (
