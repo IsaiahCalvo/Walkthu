@@ -9,6 +9,11 @@ import {
   type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
+import {
+  DRAG_GLIDE_EASING,
+  DRAG_GLIDE_MS,
+  prefersReducedMotion,
+} from "@/lib/drag-motion";
 
 // Drag a pinned tool along the pinned tools bar to move it (owner
 // 2026-11-15, the same in Survey's PinnedToolsDock). The lifted tool follows
@@ -19,9 +24,10 @@ import { flushSync } from "react-dom";
 
 export const DRAG_START_PX = 6;
 export const TOUCH_HOLD_MS = 300;
-const SLIDE_MS = 180;
-const SLIDE_EASING = "cubic-bezier(0.25, 0.55, 0.35, 1)";
-const LIFT_SCALE = 1.08;
+// The suite's one glide (lib/drag-motion.ts). The held tool lifts with the
+// shared look (`data-drag-lifted`), not a grow.
+const SLIDE_MS = DRAG_GLIDE_MS;
+const SLIDE_EASING = DRAG_GLIDE_EASING;
 
 type Rect = { left: number; top: number; width: number; height: number };
 
@@ -51,10 +57,6 @@ export function reorderShift(index: number, from: number, to: number): number {
   const final = among < to ? among : among + 1;
   return final - index;
 }
-
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
 export function useFavoriteReorder({
   listRef,
@@ -97,6 +99,7 @@ export function useFavoriteReorder({
         el.style.transition = "none";
         el.style.removeProperty("transform");
         el.style.removeProperty("z-index");
+        delete el.dataset.dragLifted;
       });
       flushSync(mutate);
       slots().forEach((el) => {
@@ -107,13 +110,10 @@ export function useFavoriteReorder({
         const now = el.getBoundingClientRect();
         const dx = was.left - now.left;
         const dy = was.top - now.top;
-        const lifted = Math.abs(was.width - now.width) > 0.5;
-        if (Math.hypot(dx, dy) < 0.5 && !lifted) return;
+        if (Math.hypot(dx, dy) < 0.5) return;
         el.animate(
           [
-            {
-              transform: `translate(${dx}px, ${dy}px)${lifted ? ` scale(${LIFT_SCALE})` : ""}`,
-            },
+            { transform: `translate(${dx}px, ${dy}px)` },
             { transform: "translate(0px, 0px)" },
           ],
           { duration: SLIDE_MS, easing: SLIDE_EASING },
@@ -166,6 +166,7 @@ export function useFavoriteReorder({
         active = true;
         draggingRef.current = true;
         slotEl.style.zIndex = "2";
+        slotEl.dataset.dragLifted = "";
         others.forEach((el) => {
           el.style.transition = `transform ${SLIDE_MS}ms ${SLIDE_EASING}`;
         });
@@ -178,7 +179,7 @@ export function useFavoriteReorder({
         const sx = list.scrollLeft - scroll0.x;
         const sy = list.scrollTop - scroll0.y;
         const offset = vertical ? y - startY + sy : x - startX + sx;
-        slotEl.style.transform = `${axis()}(${offset}px) scale(${LIFT_SCALE})`;
+        slotEl.style.transform = `${axis()}(${offset}px)`;
         const next = reorderIndexAt({ x: x + sx, y: y + sy }, rects, vertical);
         if (next === target) return;
         target = next;

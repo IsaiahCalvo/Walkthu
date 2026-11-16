@@ -45,6 +45,7 @@ import {
   subscribeToOrderChanges,
   writeOrderSnapshot,
 } from "./node-dock-model";
+import { useReorderGlide } from "@/lib/drag-motion";
 import { DockTile, NodeDockCategoryTile } from "./node-dock-tile";
 import { TemplateDropup } from "./node-dock-template-dropup";
 
@@ -115,6 +116,11 @@ export function NodeDock({
   );
   const [overflowOpen, setOverflowOpen] = useState(false);
   const dockRef = useRef<HTMLDivElement>(null);
+  // Tiles swap as a held one passes them; they slide, never jump.
+  useReorderGlide(
+    dockRef,
+    categoryNodeTypes.map((nodeType) => nodeType.id).join(" "),
+  );
 
   const isDefaultActive = selectedNodeTypeId === null;
 
@@ -178,6 +184,9 @@ export function NodeDock({
     if (!draggingId || event.pointerId !== dragPointerIdRef.current) return;
     const element = document.elementFromPoint(event.clientX, event.clientY);
     const target = element?.closest<HTMLElement>("[data-node-dock-node-id]");
+    // A tile still gliding is drawn short of its slot; swapping on it would
+    // swap straight back.
+    if (target?.getAnimations?.().some((glide) => glide.playState === "running")) return;
     const targetId = target?.dataset.nodeDockNodeId;
     if (targetId) moveDraggedNode(targetId);
   }

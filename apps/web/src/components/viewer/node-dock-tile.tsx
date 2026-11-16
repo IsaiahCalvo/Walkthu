@@ -142,9 +142,11 @@ export function DockTile({
       title={title}
       data-active={active}
       data-node-dock-node-id={nodeId}
+      data-glide-key={nodeId}
+      data-drag-lifted={dragging ? "" : undefined}
       className={`relative flex min-w-[44px] max-w-[68px] flex-col items-center justify-center gap-1 rounded-sm border border-transparent px-1.5 py-0.5 transition-colors ${
         dragging
-          ? "scale-[1.03] cursor-grabbing border-[var(--accent)] bg-[var(--bg-elev-1)] shadow-[0_8px_18px_rgba(0,0,0,0.35)]"
+          ? ""
           : active
             ? "after:absolute after:bottom-0 after:left-1 after:right-1 after:h-[2px] after:bg-[var(--accent)]"
             : "border-transparent hover:border-[var(--border-2)] hover:bg-[var(--bg-elev-1)]"
@@ -155,6 +157,7 @@ export function DockTile({
           dock's dark chrome - matches the canvas appearance. */}
       <span
         aria-hidden="true"
+        data-drag-keep-fill
         className={`relative flex h-[16px] w-[16px] flex-shrink-0 items-center justify-center ${
           isFullbleed ? "" : "overflow-hidden rounded-full"
         }`}

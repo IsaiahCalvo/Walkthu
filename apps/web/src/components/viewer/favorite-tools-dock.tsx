@@ -1132,7 +1132,7 @@ export function FavoriteToolsDock({
                     >
                       {state.toolSets.map((toolSet) => (
                         <ToolSetSortableRow key={toolSet.id} id={toolSet.id}>
-                          {({ dragHandleProps, isDragging }) =>
+                          {({ dragHandleProps }) =>
                             pendingDeleteToolSetId === toolSet.id ? (
                               <div
                                 role="group"
@@ -1201,7 +1201,7 @@ export function FavoriteToolsDock({
                                   state.activeToolSetId === toolSet.id
                                     ? "border-[color-mix(in_srgb,var(--accent)_35%,var(--border-1))] bg-[var(--bg-elev-3)]"
                                     : "border-[var(--border-1)] bg-[var(--bg-chrome)]"
-                                } ${isDragging ? "shadow-[0_8px_18px_rgba(0,0,0,0.34)]" : ""}`}
+                                }`}
                               >
                                 <button
                                   type="button"
@@ -1564,11 +1564,11 @@ function DropZone({
       className={`absolute flex items-center justify-center overflow-hidden transition-[background-color,box-shadow,opacity] duration-200 ease-out motion-reduce:transition-none ${className} ${
         active
           ? placement === "bottom"
-            ? "border-t-2 border-dashed border-[var(--accent)] bg-[color-mix(in_srgb,var(--bg-chrome)_88%,transparent)] opacity-100"
-            : "rounded-md border-2 border-dashed border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_20%,transparent)] opacity-100"
+            ? "bg-[var(--drag-lift-bg)] shadow-[inset_0_2px_0_var(--accent)] opacity-100"
+            : "rounded-md bg-[var(--drag-lift-bg)] shadow-[inset_0_0_0_2px_var(--accent)] opacity-100"
           : placement === "bottom"
-            ? "border-t border-dashed border-[color-mix(in_srgb,var(--accent)_60%,transparent)] bg-[color-mix(in_srgb,var(--bg-chrome)_50%,transparent)] opacity-70"
-            : "rounded-md border-2 border-dashed border-[color-mix(in_srgb,var(--accent)_60%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] opacity-70"
+            ? "bg-[color-mix(in_srgb,var(--bg-chrome)_60%,transparent)] shadow-[inset_0_1px_0_var(--border-2)] opacity-80"
+            : "rounded-md bg-[color-mix(in_srgb,var(--bg-chrome)_60%,transparent)] shadow-[inset_0_0_0_1px_var(--border-2)] opacity-80"
       }`}
     />
   );
@@ -1626,6 +1626,7 @@ function FavoriteToolFace({
         <span
           aria-hidden="true"
           className="absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full border border-[var(--edge)]"
+          data-drag-keep-fill
           style={{ backgroundColor: favorite.strokeStyle.color }}
         />
       ) : null}
