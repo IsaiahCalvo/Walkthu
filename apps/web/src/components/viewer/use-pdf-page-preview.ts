@@ -15,6 +15,18 @@ import type { PdfDeviceCacheKey } from "@/lib/device-cache/pdf-byte-cache";
 /** Same size and encoding as the Sheets panel thumbnails, so each side can
  * use the other's (page-preview-cache format v1). */
 export const PAGE_PREVIEW_SCALE = 0.18;
+/** The Sheets panel shows a thumbnail about this wide (CSS px). */
+const PAGE_PREVIEW_MIN_WIDTH = 260;
+
+/**
+ * Scale for one page's preview. Big drawings use PAGE_PREVIEW_SCALE; a small
+ * page (letter, A4) is drawn larger so its thumbnail is not a blur with thin
+ * lines missing.
+ */
+export function pagePreviewScale(pageWidthPt: number): number {
+  if (!(pageWidthPt > 0)) return PAGE_PREVIEW_SCALE;
+  return Math.min(1, Math.max(PAGE_PREVIEW_SCALE, PAGE_PREVIEW_MIN_WIDTH / pageWidthPt));
+}
 const PAGE_PREVIEW_JPEG_QUALITY = 0.72;
 const PAGE_PREVIEW_MAX_DPR = 1.5;
 /** Previews load for pages this far beyond the screen, so a fling meets
@@ -102,8 +114,9 @@ export function previewFromCanvas(
   devicePixelRatio: number,
 ): CachedPagePreview | null {
   if (!(source.width > 0) || !(source.height > 0)) return null;
-  const width = pageSizePt.width * PAGE_PREVIEW_SCALE;
-  const height = pageSizePt.height * PAGE_PREVIEW_SCALE;
+  const scale = pagePreviewScale(pageSizePt.width);
+  const width = pageSizePt.width * scale;
+  const height = pageSizePt.height * scale;
   const dpr = Math.min(devicePixelRatio || 1, PAGE_PREVIEW_MAX_DPR);
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(width * dpr));
@@ -232,7 +245,9 @@ async function renderPagePreview(
   pageIndex: number,
 ): Promise<CachedPagePreview | null> {
   const page = (await pdf.getPage(pageIndex + 1)) as PreviewablePdfPage;
-  const viewport = page.getViewport({ scale: PAGE_PREVIEW_SCALE });
+  const viewport = page.getViewport({
+    scale: pagePreviewScale(page.getViewport({ scale: 1 }).width),
+  });
   const dpr = Math.min(window.devicePixelRatio || 1, PAGE_PREVIEW_MAX_DPR);
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(viewport.width * dpr));
