@@ -747,3 +747,32 @@ html[data-focus-ring="pointer"]
     --motion-state: 0ms;
   }
 }
+
+/*
+ * One tooltip (src/lib/tooltip-host.ts; docs/suite/SUITE-RULES.md, "One look
+ * for every control"). The chip sits on <body>, over everything (modal
+ * dialogs too), and never takes the pointer.
+ */
+.app-tooltip {
+  position: fixed;
+  /* It is a popover where the browser has them: undo the centring. */
+  inset: 0 auto auto 0;
+  margin: 0;
+  overflow: visible;
+  z-index: 2147483000;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 12px));
+  padding: 4px 8px;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  background: var(--bg-elev-2);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  visibility: hidden;
+}

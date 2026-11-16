@@ -390,35 +390,10 @@ function ToolButtonTooltip({
   label: string;
   children: ReactNode;
 }) {
-  const [anchor, setAnchor] = useState<{ left: number; top: number } | null>(
-    null,
-  );
-  const show = (element: HTMLElement) => {
-    const rect = element.getBoundingClientRect();
-    setAnchor({ left: rect.left + rect.width / 2, top: rect.bottom + 8 });
-  };
-
+  // The app's one tooltip (lib/tooltip-host.ts) reads data-tip.
   return (
-    <span
-      className="inline-flex shrink-0"
-      onMouseEnter={(event) => show(event.currentTarget)}
-      onMouseLeave={() => setAnchor(null)}
-      onFocusCapture={(event) => show(event.currentTarget)}
-      onBlurCapture={() => setAnchor(null)}
-    >
+    <span className="inline-flex shrink-0" data-tip={label} data-tip-side="below">
       {children}
-      {anchor && typeof document !== "undefined"
-        ? createPortal(
-            <span
-              role="tooltip"
-              className="pointer-events-none fixed z-[999999] -translate-x-1/2 whitespace-nowrap rounded border border-[#2a3140] bg-[#1e1e1e] px-2 py-1 text-[11px] font-medium text-[#e8e2d4] shadow-[0_4px_16px_rgba(0,0,0,0.6)]"
-              style={anchor}
-            >
-              {label}
-            </span>,
-            document.body,
-          )
-        : null}
     </span>
   );
 }
