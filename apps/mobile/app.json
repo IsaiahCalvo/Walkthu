@@ -18,7 +18,8 @@
         ],
         "ITSAppUsesNonExemptEncryption": false
       },
-      "bundleIdentifier": "com.kalvoe.walkthrough"
+      "bundleIdentifier": "com.kalvoe.walkthrough",
+      "appleTeamId": "T3KR4X5869"
     },
     "android": {
       "permissions": [
@@ -53,13 +54,25 @@
           "microphonePermission": false
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "./plugins/withIosBuildFixes"
     ],
     "extra": {
       "eas": {
         "projectId": "37099fcd-5298-4641-ad9f-a5002e64c4de"
       }
     },
-    "owner": "isaiahcalvo"
+    "owner": "isaiahcalvo",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/37099fcd-5298-4641-ad9f-a5002e64c4de",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      },
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
   }
 }

@@ -9,6 +9,10 @@ module.exports = ({ config }) => {
   return {
     ...config,
     name: "Walkthrough Nightly",
+    updates: {
+      ...config.updates,
+      requestHeaders: { ...config.updates?.requestHeaders, "expo-channel-name": "nightly" },
+    },
     slug: config.slug,
     ios: {
       ...config.ios,
