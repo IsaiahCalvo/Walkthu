@@ -41,6 +41,7 @@ import {
 } from "@/storage/walkthroughFiles";
 import { refreshWalkthroughNodes, syncOutbox } from "@/sync/syncQueue";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
+import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
 import { CategoryChips, nodeTypeColor } from "./CategoryChips";
 import {
@@ -101,6 +102,7 @@ export function CaptureScreen({
   const [nodeTitle, setNodeTitle] = useState("");
   const [nodeLocation, setNodeLocation] = useState("");
   const suiteOn = isMobileFeatureOn("suite");
+  const trackerOn = isMobileFeatureOn("you-are-here");
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -533,6 +535,8 @@ export function CaptureScreen({
         {recordingNotice ? (
           <Text style={styles.syncMessage}>{recordingNotice}</Text>
         ) : null}
+
+        {trackerOn ? <TrackerCard walkthroughId={walkthrough.id} recording={recording} /> : null}
 
         <CategoryChips
           label="Category for new nodes"
