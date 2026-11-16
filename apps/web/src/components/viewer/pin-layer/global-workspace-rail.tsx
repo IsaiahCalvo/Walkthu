@@ -112,12 +112,13 @@ export function GlobalWorkspaceRail({
     <aside
       data-testid="global-workspace-panel"
       data-open={open}
-      // A phone held sideways is about 340px tall, less than the closed
-      // rail's icons and zoom controls: there the closed rail scrolls.
+      // A small phone (360x572) or one held sideways (about 340px tall) has
+      // less height than the closed rail's icons and zoom controls: there
+      // the closed rail scrolls.
       className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-col overflow-visible border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out ${
         open
           ? ""
-          : "[@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:overflow-x-hidden [@media(max-height:500px)]:[scrollbar-width:none] [@media(max-height:500px)]:[&::-webkit-scrollbar]:hidden"
+          : "[@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:overflow-x-hidden [@media(max-height:640px)]:[scrollbar-width:none] [@media(max-height:640px)]:[&::-webkit-scrollbar]:hidden"
       }`}
       style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
     >

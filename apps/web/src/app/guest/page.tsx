@@ -1,5 +1,13 @@
-import { isWebFeatureOn } from "@/lib/release-channel";
+import type { Metadata } from "next";
+import { isWebFeatureOn, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import { GuestJoin } from "./guest-join";
+
+const TITLE = "Join as a guest · Walkthru";
+
+export const metadata: Metadata = {
+  title: webReleaseChannel() === "nightly" ? nightlyTitle(TITLE) : TITLE,
+  robots: { index: false, follow: false },
+};
 
 // Opening a guest edit link (Nightly, flag "guest-edit-links"): /guest#<secret>.
 export default function GuestLinkPage() {

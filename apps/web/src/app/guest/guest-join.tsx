@@ -12,6 +12,28 @@ import { createClient } from "@/utils/supabase/client";
 
 type Redeemed = { walkthrough_id: string };
 
+// "Sign in instead" leaves for /auth and comes back to /guest. The secret
+// rides along in this tab's sessionStorage, never in a URL a server sees.
+const STASH_KEY = "walkthru.guest-link-pending";
+
+function stashToken(token: string) {
+  try {
+    window.sessionStorage.setItem(STASH_KEY, token);
+  } catch {
+    // Storage blocked: the person can open the link again after signing in.
+  }
+}
+
+function takeStashedToken(): string | null {
+  try {
+    const value = window.sessionStorage.getItem(STASH_KEY);
+    window.sessionStorage.removeItem(STASH_KEY);
+    return guestTokenFromHash(value);
+  } catch {
+    return null;
+  }
+}
+
 export function GuestJoin() {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [signedIn, setSignedIn] = useState(false);
@@ -20,7 +42,11 @@ export function GuestJoin() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const found = guestTokenFromHash(window.location.hash);
+    let found = guestTokenFromHash(window.location.hash);
+    if (!found) {
+      found = takeStashedToken();
+      if (found) window.history.replaceState(null, "", `/guest#${found}`);
+    }
     let live = true;
     void createClient()
       .auth.getSession()
@@ -114,7 +140,7 @@ export function GuestJoin() {
         />
       </label>
       {error ? (
-        <p role="alert" className="mt-3 text-[13px] text-[var(--accent)]">
+        <p role="alert" className="mt-3 text-[13px] text-[var(--danger-text)]">
           {error}
         </p>
       ) : null}
@@ -127,7 +153,11 @@ export function GuestJoin() {
           {busy ? "Opening…" : "Open walkthrough"}
         </button>
         {signedIn ? null : (
-          <Link href="/auth" className="text-[13px] text-[var(--text-muted)] underline">
+          <Link
+            href={`/auth?next=${encodeURIComponent("/guest")}`}
+            onClick={() => stashToken(token)}
+            className="text-[13px] text-[var(--text-muted)] underline hover:text-[var(--text-primary)]"
+          >
             Sign in instead
           </Link>
         )}

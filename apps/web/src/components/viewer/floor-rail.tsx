@@ -113,10 +113,11 @@ export function FloorRail({
     // The slot holds the rail's place in the row. On a phone it stays 48 px
     // while the open rail floats over the canvas (272 px of a 390 px screen
     // left the sheet a sliver). Open, it also sits above the pinned tools bar
-    // (z-75), which would otherwise cover the rail's footer tools.
+    // (z-75), which would otherwise cover the rail's footer tools. So does
+    // an open share menu, which on a small phone reaches over that bar.
     <div
       data-testid="floor-rail-slot"
-      className={`relative z-50 h-full shrink-0 transition-[width] duration-200 ease-out ${
+      className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 transition-[width] duration-200 ease-out ${
         isCollapsed ? "w-12" : "w-[272px] max-sm:z-[80] max-sm:w-12"
       }`}
     >
@@ -261,9 +262,9 @@ export function FloorRail({
           </div>
         </>
       ) : (
-        // A phone held sideways is about 340px tall: the tab icons scroll
-        // there, so the footer below keeps its place.
-        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2 pointer-coarse:px-1 [@media(max-height:500px)]:min-h-0 [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:[scrollbar-width:none] [@media(max-height:500px)]:[&::-webkit-scrollbar]:hidden">
+        // On a short screen (a small phone, or one held sideways) the tab
+        // icons scroll, so the footer below keeps its place.
+        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2 pointer-coarse:px-1 [@media(max-height:640px)]:min-h-0 [@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:[scrollbar-width:none] [@media(max-height:640px)]:[&::-webkit-scrollbar]:hidden">
           {railTabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -302,7 +303,7 @@ export function FloorRail({
         <div
           className={`mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1 ${
             isCollapsed
-              ? "[@media(max-height:500px)]:[&>[data-rail-extra]]:hidden"
+              ? "[@media(max-height:640px)]:[&>[data-rail-extra]]:hidden"
               : "flex items-center justify-around"
           }`}
         >

@@ -47,14 +47,22 @@ export function formatExpiryLabel(
   if (!Number.isFinite(expiresMs)) return "Never expires";
   const deltaMs = expiresMs - now.getTime();
   if (deltaMs <= 0) return "Expired";
-  const minutes = Math.floor(deltaMs / 60000);
+  // Nearest, not rounded down: a 7-day link made a second ago said "6 days".
+  const minutes = Math.max(1, Math.round(deltaMs / 60_000));
   if (minutes < 60) {
     return `Expires in ${minutes} minute${minutes === 1 ? "" : "s"}`;
   }
-  const hours = Math.floor(minutes / 60);
+  const hours = Math.round(deltaMs / 3_600_000);
   if (hours < 24) {
     return `Expires in ${hours} hour${hours === 1 ? "" : "s"}`;
   }
-  const days = Math.floor(hours / 24);
+  const days = Math.round(deltaMs / 86_400_000);
   return `Expires in ${days} day${days === 1 ? "" : "s"}`;
+}
+
+/** Browser title for a public link: the walk's name, then the app. */
+export function shareTitle(name: string | null | undefined, nightly: boolean): string {
+  const app = nightly ? "Walkthru Nightly" : "Walkthru";
+  const walk = name?.trim();
+  return walk ? `${walk} · ${app}` : app;
 }

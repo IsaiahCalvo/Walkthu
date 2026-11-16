@@ -11,7 +11,8 @@ import {
 } from "react-native";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { planImageUri } from "@/lib/planImage";
-import { colors, fonts } from "@/theme";
+import { fonts } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 import { nodeTypeColor } from "./CategoryChips";
 import { fitPage } from "./planGeometry";
 
@@ -39,6 +40,8 @@ export function PlanView({
   onTapPage: (xPct: number, yPct: number) => void;
   onTapNode: (node: LocalNode) => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [uri, setUri] = useState<string | null>(null);
   const [aspect, setAspect] = useState<number | null>(null);
   const [loading, setLoading] = useState(Boolean(floorId));
@@ -147,7 +150,7 @@ export function PlanView({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   canvas: { flex: 1, backgroundColor: colors.paperDeep, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   zoomContent: { flexGrow: 1, alignItems: "center", justifyContent: "center" },
   page: { backgroundColor: colors.pageWhite },
@@ -181,4 +184,4 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   tagSelected: { backgroundColor: colors.accent, color: colors.onAccent },
-});
+}));

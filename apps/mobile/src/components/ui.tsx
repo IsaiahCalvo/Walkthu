@@ -12,7 +12,8 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, fonts, radius, type } from "@/theme";
+import { fonts, radius } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 
 export function Button({
   label,
@@ -29,6 +30,7 @@ export function Button({
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -75,6 +77,7 @@ export function IconButton({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -110,6 +113,8 @@ export function Sheet({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const slide = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -154,10 +159,12 @@ export function Sheet({
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
+  const { type } = useTheme();
+  const styles = useStyles();
   return <Text style={[type.label, styles.sectionLabel]}>{children}</Text>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   button: {
     minHeight: 40,
     paddingHorizontal: 14,
@@ -187,7 +194,7 @@ const styles = StyleSheet.create({
   },
   iconButtonActive: { backgroundColor: colors.accentTint },
   sheetLayer: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, elevation: 50 },
-  sheetBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "#00000080" },
+  sheetBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: colors.scrim },
   sheet: {
     maxHeight: "85%",
     backgroundColor: colors.paper,
@@ -224,4 +231,4 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionLabel: { marginBottom: -6 },
-});
+}));

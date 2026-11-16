@@ -29,7 +29,8 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
-import { colors, fonts } from "@/theme";
+import { fonts } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
 import { buildAudioRange, captureWindowForTimestamp } from "@walkthrough/shared";
 import type {
@@ -107,6 +108,8 @@ export function CaptureScreen({
   walkthrough: LocalWalkthrough;
   onClose: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const recorder = useAudioRecorder({
     ...RecordingPresets.HIGH_QUALITY,
     extension: ".m4a",
@@ -821,7 +824,7 @@ function formatElapsed(ms: number) {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   pageNav: { flexDirection: "row", alignItems: "center" },
   pageArrow: { minWidth: 30 },
   pageText: { minWidth: 44, textAlign: "center", fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },
@@ -931,4 +934,4 @@ const styles = StyleSheet.create({
   noteWhere: { fontFamily: fonts.monoMedium, fontSize: 10.5, letterSpacing: 0.8, textTransform: "uppercase", color: colors.inkMuted },
   noteText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   sheetNote: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkMuted },
-});
+}));
