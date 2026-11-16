@@ -40,7 +40,7 @@ export function composePinBoxShadow({
   isDragging: boolean;
   isPlaybackHighlighted: boolean;
 }): string {
-  const dragRing = isDragging ? "0 4px 16px rgba(224,122,94,0.4)" : null;
+  const dragRing = isDragging ? "0 4px 16px rgba(var(--viewer-accent-rgb), 0.4)" : null;
   const playbackRing = isPlaybackHighlighted
     ? "0 0 0 5px rgba(245,158,11,0.65)"
     : null;

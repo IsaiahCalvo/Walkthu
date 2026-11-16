@@ -27,7 +27,7 @@ export function UploadProgressOverlay({
     <div
       data-testid="upload-progress-overlay"
       data-phase={phase}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(15,17,21,0.9)] backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={title}

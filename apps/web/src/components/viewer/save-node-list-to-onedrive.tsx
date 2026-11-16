@@ -57,7 +57,7 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
       </button>
       {state.kind === "busy" ? <p className="pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
       {state.kind === "error" ? (
-        <p role="alert" className="pb-1 text-[var(--danger,#d9534f)]">
+        <p role="alert" className="pb-1 text-[var(--danger-text)]">
           {state.text}
         </p>
       ) : null}

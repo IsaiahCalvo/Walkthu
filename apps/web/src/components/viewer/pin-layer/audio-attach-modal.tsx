@@ -79,13 +79,13 @@ export function MicWaveform({
         x2={WAVE_VIEW_W}
         y1={WAVE_VIEW_H / 2}
         y2={WAVE_VIEW_H / 2}
-        stroke="rgba(255,255,255,0.12)"
+        stroke="var(--border-2)"
         strokeWidth={1}
       />
       <polyline
         points={points}
         fill="none"
-        stroke="#22c55e"
+        stroke="var(--ok)"
         strokeWidth={1.5}
         strokeLinejoin="round"
         strokeLinecap="round"

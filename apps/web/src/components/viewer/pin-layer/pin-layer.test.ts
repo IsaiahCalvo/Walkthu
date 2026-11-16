@@ -926,9 +926,9 @@ describe("smart-delete-dialog-styles (Tests 31-33)", () => {
     expect(CONFIRM_DIALOG_CLASS).toContain("rounded-[12px]");
   });
 
-  it("CONFIRM_DELETE_BTN_CLASS contains bg-[var(--destructive)], text-white, font-semibold (Test 32)", () => {
+  it("CONFIRM_DELETE_BTN_CLASS contains bg-[var(--destructive)], text-[var(--on-destructive)], font-semibold (Test 32)", () => {
     expect(CONFIRM_DELETE_BTN_CLASS).toContain("bg-[var(--destructive)]");
-    expect(CONFIRM_DELETE_BTN_CLASS).toContain("text-white");
+    expect(CONFIRM_DELETE_BTN_CLASS).toContain("text-[var(--on-destructive)]");
     expect(CONFIRM_DELETE_BTN_CLASS).toContain("font-semibold");
   });
 

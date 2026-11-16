@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   CreateTemplateForm,
   TemplateListSidebar,
@@ -20,20 +20,6 @@ type Props = {
 };
 
 export { resolveNodeGlyph } from "./templates/template-node-appearance";
-
-const editorialVars: CSSProperties & Record<`--${string}`, string> = {
-  "--paper": "#1c1c1e",
-  "--paper-deep": "#131315",
-  "--paper-overlay": "#1c1c1ecc",
-  "--ink": "#e8e7e2",
-  "--ink-soft": "#d2d1cc",
-  "--ink-muted": "#8c8c8a",
-  "--ink-quiet": "#5c5c5a",
-  "--rule": "#2c2c2f",
-  "--rule-strong": "#3f3f43",
-  "--accent": "#e07a5e",
-  "--accent-tint": "#e07a5e26",
-};
 
 export function TemplatesPanel({ templates }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -166,7 +152,6 @@ export function TemplatesPanel({ templates }: Props) {
 
   return (
     <div
-      style={editorialVars}
       className="mx-auto w-full max-w-[1240px] px-10 py-10 max-sm:px-4 max-sm:py-6"
     >
       <TemplatesPanelHeader

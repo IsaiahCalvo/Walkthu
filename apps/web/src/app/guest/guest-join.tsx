@@ -122,7 +122,7 @@ export function GuestJoin() {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-50"
+          className="rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-[var(--on-accent)] disabled:opacity-50"
         >
           {busy ? "Opening…" : "Open walkthrough"}
         </button>

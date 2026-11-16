@@ -232,7 +232,7 @@ export function KeyboardShortcutsSheet() {
                 )}
               </ul>
               {section.title === "Tools" && keyError ? (
-                <p role="alert" className="pt-1 text-[12px] text-[var(--danger,#f87171)]">
+                <p role="alert" className="pt-1 text-[12px] text-[var(--danger-text)]">
                   {keyError}
                 </p>
               ) : null}

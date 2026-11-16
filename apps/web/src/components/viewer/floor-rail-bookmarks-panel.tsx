@@ -103,9 +103,10 @@ export function BookmarksPanel({
         <button
           type="button"
           onClick={() => bookmarks.setIsEditMode((current) => !current)}
-          className="flex items-center gap-1 rounded-md px-[10px] py-[6px] text-[12px] font-medium text-white"
+          className="flex items-center gap-1 rounded-md px-[10px] py-[6px] text-[12px] font-medium"
           style={{
             background: bookmarks.isEditMode ? RAIL_ACCENT : RAIL_HOVER_BG,
+            color: bookmarks.isEditMode ? "var(--on-accent)" : "var(--text-primary)",
           }}
         >
           <RailIcon name="edit" size={12} color={RAIL_TEXT_MUTED} />

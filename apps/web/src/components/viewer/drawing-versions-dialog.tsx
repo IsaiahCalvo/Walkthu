@@ -205,7 +205,7 @@ export function DrawingVersionsDialog({
           </button>
           <button
             type="button"
-            className="rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-white disabled:opacity-40"
+            className="rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-40"
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
           >

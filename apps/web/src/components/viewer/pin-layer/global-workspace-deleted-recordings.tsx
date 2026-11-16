@@ -34,7 +34,7 @@ export function GlobalWorkspaceDeletedRecordings({
         <span aria-hidden>{open ? "−" : "+"}</span>
       </button>
       {restoreRecordingError ? (
-        <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
+        <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">
           {restoreRecordingError}
         </p>
       ) : null}

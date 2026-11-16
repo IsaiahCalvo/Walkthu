@@ -93,7 +93,7 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
             className="h-7 rounded border border-[var(--divider-on-surface-quiet)] bg-[var(--surface)] px-2 text-[12px] text-[var(--text-on-surface)] outline-none focus:border-[var(--accent)]"
           />
           {videoError && (
-            <span role="alert" className="text-[11px] text-[var(--accent-danger,#dc2626)]">
+            <span role="alert" className="text-[11px] text-[var(--danger-text)]">
               {videoError}
             </span>
           )}
@@ -108,7 +108,7 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
             <button
               type="button"
               onClick={handleInsert}
-              className="h-6 rounded bg-[var(--accent)] px-2 text-[11px] font-semibold text-white hover:opacity-90"
+              className="h-6 rounded bg-[var(--accent)] px-2 text-[11px] font-semibold text-[var(--on-accent)] hover:opacity-90"
             >
               Insert
             </button>

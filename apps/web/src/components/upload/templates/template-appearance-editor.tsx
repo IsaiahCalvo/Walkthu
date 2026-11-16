@@ -143,7 +143,7 @@ export function TemplateAppearanceEditor({
                   maxLength={60}
                   className="block w-full origin-left bg-transparent p-0 pb-[2px] text-[14px] font-medium leading-tight focus:outline-none"
                   style={{
-                    borderBottom: "1px solid #d37c4b",
+                    borderBottom: "1px solid var(--accent)",
                     color: "var(--ink)",
                     transform: "scale(1.04)",
                   }}

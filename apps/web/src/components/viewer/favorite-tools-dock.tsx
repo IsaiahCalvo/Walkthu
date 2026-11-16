@@ -1166,7 +1166,7 @@ export function FavoriteToolsDock({
                                     setPendingDeleteToolSetId(null);
                                     setToolSetActionsId(null);
                                   }}
-                                  className="flex h-6 w-6 items-center justify-center rounded bg-[var(--destructive)] text-white hover:opacity-85"
+                                  className="flex h-6 w-6 items-center justify-center rounded bg-[var(--destructive)] text-[var(--on-destructive)] hover:opacity-85"
                                 >
                                   <MorphIcon
                                     icon={Check}
@@ -1625,7 +1625,7 @@ function FavoriteToolFace({
       {favorite.strokeStyle ? (
         <span
           aria-hidden="true"
-          className="absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full border border-white/70"
+          className="absolute bottom-1 left-1 h-2.5 w-2.5 rounded-full border border-[var(--edge)]"
           style={{ backgroundColor: favorite.strokeStyle.color }}
         />
       ) : null}

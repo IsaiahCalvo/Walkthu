@@ -151,7 +151,7 @@ function Popover({
   }, [portal]);
 
   const surface =
-    "rounded-md border border-[#303744] bg-[#10131a] shadow-[0_14px_34px_rgba(0,0,0,0.65)]";
+    "rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] shadow-[var(--shadow-float)]";
   if (portal) {
     return (
       <>
@@ -220,13 +220,13 @@ function ColorControl({
         className="flex h-9 w-9 items-center justify-center rounded-sm hover:bg-[var(--bg-elev-2)]"
       >
         <span
-          className="h-6 w-6 rounded-full border border-white/35 shadow-[inset_0_0_0_2px_rgba(0,0,0,0.2)]"
+          className="h-6 w-6 rounded-full border border-[var(--edge)] shadow-[inset_0_0_0_2px_rgba(0,0,0,0.2)]"
           style={{ background: style.color, opacity: style.opacity }}
         />
       </button>
       {open ? (
         <Popover placement={placement} className="w-[258px] p-3">
-          <div className="mb-2 text-[12px] font-semibold text-white">Color</div>
+          <div className="mb-2 text-[12px] font-semibold text-[var(--text-primary)]">Color</div>
           <div role="listbox" aria-label="Preset colors" className="grid grid-cols-8 gap-1.5">
             {COLORS.map((color) => (
               <button
@@ -240,7 +240,7 @@ function ColorControl({
                     ? onChange({ opacity: 0.1 })
                     : onChange({ color, opacity: Math.max(style.opacity, 0.1) })
                 }
-                className="h-6 w-6 rounded-[2px] border border-white/15 ring-[var(--accent)] aria-selected:ring-2"
+                className="h-6 w-6 rounded-[2px] border border-[var(--border-2)] ring-[var(--accent)] aria-selected:ring-2"
                 style={{
                   background:
                     color === "transparent"
@@ -250,7 +250,7 @@ function ColorControl({
               />
             ))}
           </div>
-          <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold text-[#aeb6c3]">
+          <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold text-[var(--text-muted)]">
             <span>OPACITY</span>
             <input
               type="range"
@@ -261,14 +261,14 @@ function ColorControl({
               onInput={(event) =>
                 onChange({ opacity: Number(event.currentTarget.value) / 100 })
               }
-              className="h-1 flex-1 cursor-pointer accent-[#d3a83f]"
+              className="h-1 flex-1 cursor-pointer accent-[var(--accent)]"
             />
-            <span className="w-8 text-right tabular-nums text-white">
+            <span className="w-8 text-right tabular-nums text-[var(--text-primary)]">
               {Math.round(style.opacity * 100)}%
             </span>
           </div>
           <div className="mt-3 flex gap-2">
-            <label className="flex h-8 flex-1 items-center rounded border border-[#303744] bg-[#181c24] px-2 text-xs text-[#8d96a6]">
+            <label className="flex h-8 flex-1 items-center rounded border border-[var(--border-2)] bg-[var(--bg-well)] px-2 text-xs text-[var(--text-muted)]">
               #
               <input
                 value={hex}
@@ -277,10 +277,10 @@ function ColorControl({
                 onChange={(event) => setHex(event.target.value)}
                 onBlur={applyHex}
                 onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-                className="min-w-0 flex-1 bg-transparent pl-1 font-mono text-white outline-none"
+                className="min-w-0 flex-1 bg-transparent pl-1 font-mono text-[var(--text-primary)] outline-none"
               />
             </label>
-            <label className="flex h-8 w-[74px] items-center rounded border border-[#303744] bg-[#181c24] px-2 text-xs text-white">
+            <label className="flex h-8 w-[74px] items-center rounded border border-[var(--border-2)] bg-[var(--bg-well)] px-2 text-xs text-[var(--text-primary)]">
               <input
                 type="number"
                 min={10}
@@ -295,7 +295,7 @@ function ColorControl({
                 }
                 className="w-10 bg-transparent text-right outline-none"
               />
-              <span className="ml-1 text-[#8d96a6]">%</span>
+              <span className="ml-1 text-[var(--text-muted)]">%</span>
             </label>
           </div>
         </Popover>
@@ -323,7 +323,7 @@ function WidthControl({
     if (Number.isFinite(next)) onChange(Math.min(200, Math.max(1, next)));
   };
   return (
-    <div ref={ref} className="relative flex h-8 items-center rounded-sm bg-[#2a3140]">
+    <div ref={ref} className="relative flex h-8 items-center rounded-sm bg-[var(--bg-elev-2)]">
       <input
         type="number"
         min={1}
@@ -331,20 +331,20 @@ function WidthControl({
         value={value}
         aria-label={label}
         onChange={(event) => commit(event.target.value)}
-        className="h-8 w-12 appearance-none bg-transparent pl-2 text-center text-xs font-semibold tabular-nums text-white outline-none [&::-webkit-inner-spin-button]:appearance-none"
+        className="h-8 w-12 appearance-none bg-transparent pl-2 text-center text-xs font-semibold tabular-nums text-[var(--text-primary)] outline-none [&::-webkit-inner-spin-button]:appearance-none"
       />
       <button
         type="button"
         aria-label={`${label} presets`}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-8 w-8 items-center justify-center border-l border-[#3a4252] text-[#aeb6c3] hover:bg-[#343c4c]"
+        className="flex h-8 w-8 items-center justify-center border-l border-[var(--border-2)] text-[var(--text-muted)] hover:bg-[var(--bg-elev-3)]"
       >
         ⌄
       </button>
       {open ? (
         <Popover placement={placement} className="w-[126px] p-1.5">
-          <div className="border-b border-[#303744] px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[.08em] text-[#aeb6c3]">{label}</div>
+          <div className="border-b border-[var(--border-2)] px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[.08em] text-[var(--text-muted)]">{label}</div>
           <div role="listbox" aria-label={`${label} presets`} className="max-h-[410px] overflow-y-auto py-1">
             {WIDTHS.map((preset) => (
               <button
@@ -357,7 +357,7 @@ function WidthControl({
                   onChange(preset);
                   setOpen(false);
                 }}
-                className="grid min-h-[34px] w-full grid-cols-[68px_1fr] items-center gap-2 rounded px-2 text-xs font-semibold text-[#d6dbe3] hover:bg-[#252b35] aria-selected:bg-[#2b313a] aria-selected:text-white"
+                className="grid min-h-[34px] w-full grid-cols-[68px_1fr] items-center gap-2 rounded px-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-selected:bg-[var(--bg-elev-3)] aria-selected:text-[var(--text-primary)]"
               >
                 <span className="flex h-5 items-center">
                   <span
@@ -404,9 +404,9 @@ export function StyleControl({
         aria-label="Style"
         aria-expanded={open}
         onClick={() => setOpen((next) => !next)}
-        className="flex h-8 min-w-[76px] items-center justify-between gap-2 rounded-sm bg-[#2a3140] px-2 text-xs text-white hover:bg-[#343c4c]"
+        className="flex h-8 min-w-[76px] items-center justify-between gap-2 rounded-sm bg-[var(--bg-elev-2)] px-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
       >
-        <span>{label}</span><span className="text-[#8d96a6]">⌄</span>
+        <span>{label}</span><span className="text-[var(--text-muted)]">⌄</span>
       </button>
       {open ? (
         <Popover placement={placement} className="w-32 p-1">
@@ -420,7 +420,7 @@ export function StyleControl({
                 onChange(option);
                 setOpen(false);
               }}
-              className="flex h-8 w-full items-center justify-between rounded px-2 text-xs capitalize text-[#d6dbe3] hover:bg-[#252b35]"
+              className="flex h-8 w-full items-center justify-between rounded px-2 text-xs capitalize text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
             >
               {option}
               {option === "cloud" ? (
@@ -513,17 +513,17 @@ export function FillControl({
         aria-label={filled ? `Fill ${color!.toUpperCase()}` : "Fill: none"}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-8 items-center gap-1.5 rounded-sm bg-[#2a3140] px-2 text-xs text-white hover:bg-[#343c4c]"
+        className="flex h-8 items-center gap-1.5 rounded-sm bg-[var(--bg-elev-2)] px-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
       >
-        <span className="text-[#8d96a6]">Fill</span>
+        <span className="text-[var(--text-muted)]">Fill</span>
         <span
-          className="h-4 w-4 rounded-[2px] border border-white/35"
+          className="h-4 w-4 rounded-[2px] border border-[var(--edge)]"
           style={{ background: filled ? color : noFillSwatch, opacity: filled ? opacity : 1 }}
         />
       </button>
       {open ? (
         <Popover placement={placement} className="w-[230px] p-3">
-          <div className="mb-2 text-[12px] font-semibold text-white">Fill</div>
+          <div className="mb-2 text-[12px] font-semibold text-[var(--text-primary)]">Fill</div>
           <div role="listbox" aria-label="Fill colors" className="grid grid-cols-8 gap-1.5">
             {COLORS.map((option) => (
               <button
@@ -533,7 +533,7 @@ export function FillControl({
                 aria-label={option === "transparent" ? "No fill" : `Fill ${option.toUpperCase()}`}
                 aria-selected={option === "transparent" ? !filled : color?.toLowerCase() === option}
                 onClick={() => onChange({ fillColor: option === "transparent" ? "none" : option })}
-                className="h-6 w-6 rounded-[2px] border border-white/15 ring-[var(--accent)] aria-selected:ring-2"
+                className="h-6 w-6 rounded-[2px] border border-[var(--border-2)] ring-[var(--accent)] aria-selected:ring-2"
                 style={{ background: option === "transparent" ? noFillSwatch : option }}
               />
             ))}
@@ -547,7 +547,7 @@ export function FillControl({
                 aria-pressed={Math.abs(opacity - value) < 0.01}
                 disabled={!filled}
                 onClick={() => onChange({ fillOpacity: value })}
-                className="h-7 flex-1 rounded-sm text-[11px] text-[#d6dbe3] hover:bg-[#252b35] disabled:opacity-40 aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+                className="h-7 flex-1 rounded-sm text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:opacity-40 aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:text-[var(--text-primary)]"
               >
                 {Math.round(value * 100)}%
               </button>
@@ -555,7 +555,7 @@ export function FillControl({
           </div>
           {onHatchChange ? (
             <>
-              <div className="mb-1.5 mt-3 text-[12px] font-semibold text-white">Hatch</div>
+              <div className="mb-1.5 mt-3 text-[12px] font-semibold text-[var(--text-primary)]">Hatch</div>
               <div role="listbox" aria-label="Hatch patterns" className="flex items-center gap-1">
                 {(["none", ...HATCH_PATTERNS.map((p) => p.id)] as const).map((pattern) => (
                   <button
@@ -565,7 +565,7 @@ export function FillControl({
                     aria-label={pattern === "none" ? "No hatch" : HATCH_PATTERNS.find((p) => p.id === pattern)!.label}
                     aria-selected={(hatch ?? "none") === pattern}
                     onClick={() => onHatchChange(pattern)}
-                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[#d6dbe3] hover:bg-[#252b35] aria-selected:bg-[#343c4c] aria-selected:text-white"
+                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-selected:bg-[var(--bg-elev-3)] aria-selected:text-[var(--text-primary)]"
                   >
                     <HatchIcon pattern={pattern} />
                   </button>
@@ -593,7 +593,7 @@ export function CurveControl({
       aria-label="Curve"
       aria-pressed={value}
       onClick={() => onChange(!value)}
-      className="flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs text-[#d6dbe3] hover:bg-[#2a3140] aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+      className="flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:text-[var(--text-primary)]"
     >
       <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
         <path d="M2 12 C 5 2, 11 14, 14 4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
@@ -613,7 +613,7 @@ export function CloudBumpControl({
 }) {
   return (
     <div className="flex items-center gap-0.5" role="group" aria-label="Cloud bump size">
-      <span className="mr-1 text-xs text-[#8d96a6]">Bump</span>
+      <span className="mr-1 text-xs text-[var(--text-muted)]">Bump</span>
       {CLOUD_BUMP_SIZES.map((size) => (
         <button
           key={size}
@@ -621,7 +621,7 @@ export function CloudBumpControl({
           aria-label={`Bump ${size}`}
           aria-pressed={value === size}
           onClick={() => onChange(size)}
-          className="flex h-8 min-w-6 items-center justify-center rounded-sm px-1 text-[12px] text-[#d6dbe3] hover:bg-[#2a3140] aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+          className="flex h-8 min-w-6 items-center justify-center rounded-sm px-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:text-[var(--text-primary)]"
         >
           {size}
         </button>
@@ -663,7 +663,7 @@ export function TextFormatControl({
 }) {
   const align = format?.textAlign ?? "left";
   const buttonClass =
-    "flex h-8 w-7 items-center justify-center rounded-sm text-[13px] text-[#d6dbe3] hover:bg-[#2a3140] aria-pressed:bg-[#343c4c] aria-pressed:text-white";
+    "flex h-8 w-7 items-center justify-center rounded-sm text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:text-[var(--text-primary)]";
   return (
     <div className="flex items-center gap-0.5" role="group" aria-label="Text format">
       {FORMAT_FLAGS.map((flag) => (
@@ -679,7 +679,7 @@ export function TextFormatControl({
           {flag.glyph}
         </button>
       ))}
-      <span className="mx-1 h-5 w-px bg-white/15" aria-hidden />
+      <span className="mx-1 h-5 w-px bg-[var(--border-2)]" aria-hidden />
       {FORMAT_ALIGNS.map((option) => (
         <button
           key={option.value}
@@ -705,7 +705,7 @@ export function TextFormatControl({
           </svg>
         </button>
       ))}
-      <span className="mx-1 h-5 w-px bg-white/15" aria-hidden />
+      <span className="mx-1 h-5 w-px bg-[var(--border-2)]" aria-hidden />
       {FORMAT_VERTICAL.map((option) => (
         <button
           key={option.value}
@@ -721,12 +721,12 @@ export function TextFormatControl({
           </svg>
         </button>
       ))}
-      <span className="mx-1 h-5 w-px bg-white/15" aria-hidden />
+      <span className="mx-1 h-5 w-px bg-[var(--border-2)]" aria-hidden />
       <select
         aria-label="Font"
         value={textFont(format).value}
         onChange={(event) => onChange({ fontFamily: event.target.value })}
-        className="h-8 rounded-sm bg-[#2a3140] px-1.5 text-xs text-white hover:bg-[#343c4c]"
+        className="h-8 rounded-sm bg-[var(--bg-elev-2)] px-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
       >
         {TEXT_FONTS.map((font) => (
           <option key={font.value} value={font.value} style={{ fontFamily: font.css }}>
@@ -766,7 +766,7 @@ function TextBoxControl({
   const ref = useRef<HTMLDivElement | null>(null);
   useDismiss(open, ref, () => setOpen(false));
   const frame = textBoxFrame(boxKind, markColor, format);
-  const swatchClass = "h-6 w-6 rounded-[2px] border border-white/15 ring-[var(--accent)] aria-selected:ring-2";
+  const swatchClass = "h-6 w-6 rounded-[2px] border border-[var(--border-2)] ring-[var(--accent)] aria-selected:ring-2";
   const fillChoice = format?.fillColor?.toLowerCase();
   const borderChoice = format?.borderOpacity === 0 ? "none" : format?.borderColor?.toLowerCase();
   return (
@@ -776,27 +776,27 @@ function TextBoxControl({
         aria-label="Box fill and border"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-8 items-center gap-1.5 rounded-sm bg-[#2a3140] px-2 text-xs text-white hover:bg-[#343c4c]"
+        className="flex h-8 items-center gap-1.5 rounded-sm bg-[var(--bg-elev-2)] px-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
       >
-        <span className="text-[#8d96a6]">Box</span>
+        <span className="text-[var(--text-muted)]">Box</span>
         <span
           className="h-4 w-4 rounded-[2px]"
           style={{
             background: frame.fill ? frame.fill.color : NO_COLOR_SWATCH,
-            border: frame.border ? `2px solid ${frame.border.color}` : "1px dashed rgba(255,255,255,.45)",
+            border: frame.border ? `2px solid ${frame.border.color}` : "1px dashed var(--edge)",
           }}
         />
       </button>
       {open ? (
         <Popover placement={placement} className="w-[230px] p-3">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-white">Fill</span>
+            <span className="text-[12px] font-semibold text-[var(--text-primary)]">Fill</span>
             <button
               type="button"
               aria-label="Default fill"
               aria-pressed={fillChoice === undefined}
               onClick={() => onChange({ fillColor: null })}
-              className="rounded-sm px-1.5 py-0.5 text-[11px] text-[#d6dbe3] hover:bg-[#252b35] aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+              className="rounded-sm px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:text-[var(--text-primary)]"
             >
               Default
             </button>
@@ -816,13 +816,13 @@ function TextBoxControl({
             ))}
           </div>
           <div className="mb-2 mt-3 flex items-center justify-between">
-            <span className="text-[12px] font-semibold text-white">Border</span>
+            <span className="text-[12px] font-semibold text-[var(--text-primary)]">Border</span>
             <button
               type="button"
               aria-label="Default border"
               aria-pressed={borderChoice === undefined}
               onClick={() => onChange({ borderColor: null })}
-              className="rounded-sm px-1.5 py-0.5 text-[11px] text-[#d6dbe3] hover:bg-[#252b35] aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+              className="rounded-sm px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:text-[var(--text-primary)]"
             >
               Default
             </button>
@@ -853,9 +853,9 @@ function TextBoxControl({
                 aria-pressed={(format?.borderWidth ?? 1) === value}
                 disabled={!frame.border}
                 onClick={() => onChange({ borderWidth: value })}
-                className="flex h-7 flex-1 items-center justify-center rounded-sm hover:bg-[#252b35] disabled:opacity-40 aria-pressed:bg-[#343c4c]"
+                className="flex h-7 flex-1 items-center justify-center rounded-sm hover:bg-[var(--bg-elev-2)] disabled:opacity-40 aria-pressed:bg-[var(--bg-elev-3)]"
               >
-                <span className="w-6 rounded-full bg-[#d6dbe3]" style={{ height: value }} />
+                <span className="w-6 rounded-full bg-[var(--text-secondary)]" style={{ height: value }} />
               </button>
             ))}
           </div>
@@ -935,10 +935,10 @@ export function ArrowheadControl({
         aria-label={`${name} arrowhead: ${HEAD_LABELS[value]}`}
         aria-expanded={open}
         onClick={() => setOpen((next) => !next)}
-        className="flex h-8 items-center gap-1 rounded-sm bg-[#2a3140] px-1.5 text-xs text-white hover:bg-[#343c4c]"
+        className="flex h-8 items-center gap-1 rounded-sm bg-[var(--bg-elev-2)] px-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
       >
         <HeadPreview style={value} end={end} />
-        <span className="text-[#8d96a6]">⌄</span>
+        <span className="text-[var(--text-muted)]">⌄</span>
       </button>
       {open ? (
         <Popover placement={placement} className="w-44 p-1">
@@ -953,7 +953,7 @@ export function ArrowheadControl({
                 onChange(option);
                 setOpen(false);
               }}
-              className={`flex h-8 w-full items-center justify-between gap-2 rounded px-2 text-xs text-[#d6dbe3] hover:bg-[#252b35] ${value === option ? "bg-[#252b35]" : ""}`}
+              className={`flex h-8 w-full items-center justify-between gap-2 rounded px-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] ${value === option ? "bg-[var(--bg-elev-2)]" : ""}`}
             >
               {HEAD_LABELS[option]}
               <HeadPreview style={option} end={end} />
@@ -1023,7 +1023,7 @@ function StampControl({
       </button>
       {open ? (
         <Popover placement={placement} className="w-[264px] p-2">
-          <div className="mb-2 px-1 text-[12px] font-semibold text-white">Stamp</div>
+          <div className="mb-2 px-1 text-[12px] font-semibold text-[var(--text-primary)]">Stamp</div>
           <div role="listbox" aria-label="Stamps" className="grid grid-cols-2 gap-1.5">
             {STAMP_PRESETS.map((text) => (
               <button
@@ -1036,7 +1036,7 @@ function StampControl({
                   setStampChoice({ text });
                   setOpen(false);
                 }}
-                className="flex h-9 items-center justify-center rounded border border-transparent px-1 hover:bg-[#252b35] aria-selected:border-[var(--accent)]"
+                className="flex h-9 items-center justify-center rounded border border-transparent px-1 hover:bg-[var(--bg-elev-2)] aria-selected:border-[var(--accent)]"
               >
                 <span
                   className="border-2 border-current px-1.5 text-[10px] font-bold leading-5 tracking-wide"
@@ -1062,7 +1062,7 @@ function StampControl({
                         setStampChoice({ text });
                         setOpen(false);
                       }}
-                      className="flex h-9 w-full min-w-0 items-center justify-center rounded border border-transparent px-1 hover:bg-[#252b35] aria-selected:border-[var(--accent)]"
+                      className="flex h-9 w-full min-w-0 items-center justify-center rounded border border-transparent px-1 hover:bg-[var(--bg-elev-2)] aria-selected:border-[var(--accent)]"
                     >
                       <span
                         className="truncate border-2 border-current px-1.5 text-[10px] font-bold leading-5 tracking-wide"
@@ -1098,12 +1098,12 @@ function StampControl({
               maxLength={MAX_STAMP_LENGTH}
               disabled={full}
               onChange={(event) => setDraft(event.target.value)}
-              className="min-w-0 flex-1 rounded border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-1 text-[12px] text-white placeholder:text-[var(--text-muted)]"
+              className="min-w-0 flex-1 rounded border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-1 text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
             <button
               type="submit"
               disabled={full || !draft.trim()}
-              className="rounded bg-[var(--accent)] px-2.5 text-[12px] font-medium text-white disabled:opacity-40"
+              className="rounded bg-[var(--accent)] px-2.5 text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-40"
             >
               Add
             </button>
@@ -1159,11 +1159,11 @@ export function AnnotationToolDock({
     const radius = Math.round(styles.eraser.radiusPx);
     return (
       <div data-testid="annotation-tool-dock" className={rootClass}>
-        <button type="button" aria-label="Partial erase" aria-pressed={styles.eraser.mode === "partial"} onClick={() => store.setEraserSettings({ mode: "partial" })} className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[#2a3140] aria-pressed:text-white">Partial</button>
-        <button type="button" aria-label="Whole erase" aria-pressed={styles.eraser.mode === "entire"} onClick={() => store.setEraserSettings({ mode: "entire" })} className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[#2a3140] aria-pressed:text-white">Whole</button>
+        <button type="button" aria-label="Partial erase" aria-pressed={styles.eraser.mode === "partial"} onClick={() => store.setEraserSettings({ mode: "partial" })} className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--text-primary)]">Partial</button>
+        <button type="button" aria-label="Whole erase" aria-pressed={styles.eraser.mode === "entire"} onClick={() => store.setEraserSettings({ mode: "entire" })} className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--text-primary)]">Whole</button>
         <span className="h-5 w-px bg-[var(--border-1)]" />
-        <input type="range" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size" onInput={(event) => store.setEraserSettings({ radiusPx: Number(event.currentTarget.value) })} className="h-1 w-20 cursor-pointer accent-[#d3a83f]" />
-        <input type="number" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size value" onChange={(event) => store.setEraserSettings({ radiusPx: Number(event.target.value) })} className="h-8 w-12 rounded-sm bg-[#2a3140] text-center text-xs text-white outline-none" />
+        <input type="range" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size" onInput={(event) => store.setEraserSettings({ radiusPx: Number(event.currentTarget.value) })} className="h-1 w-20 cursor-pointer accent-[var(--accent)]" />
+        <input type="number" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size value" onChange={(event) => store.setEraserSettings({ radiusPx: Number(event.target.value) })} className="h-8 w-12 rounded-sm bg-[var(--bg-elev-2)] text-center text-xs text-[var(--text-primary)] outline-none" />
       </div>
     );
   }
@@ -1203,7 +1203,7 @@ export function AnnotationToolDock({
                 onClick={() =>
                   store.setHighlighterStyle({ textMarkupKind: value === "highlight" ? undefined : value })
                 }
-                className="flex h-8 items-center rounded-sm px-2 text-[12px] text-[#d6dbe3] hover:bg-[#2a3140] aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+                className="flex h-8 items-center rounded-sm px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-pressed:bg-[var(--bg-elev-3)] aria-pressed:text-[var(--text-primary)]"
               >
                 <span
                   style={
@@ -1307,7 +1307,7 @@ export function AnnotationToolDock({
           type="button"
           data-testid="measure-set-scale"
           onClick={() => window.dispatchEvent(new CustomEvent(MEASURE_SET_SCALE_EVENT))}
-          className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] hover:bg-[#2a3140] hover:text-white"
+          className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
         >
           Set scale
         </button>

@@ -21,9 +21,9 @@ import {
 import { formatExpiryLabel } from "@/lib/share-links";
 
 const FIELD =
-  "rounded-[2px] border border-[var(--rule,#2c2c2f)] bg-[var(--paper-deep,#131315)] px-2 py-1.5 text-[13px] text-[var(--ink,#e8e7e2)] outline-none";
+  "rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] px-2 py-1.5 text-[13px] text-[var(--ink)] outline-none";
 const HEADING =
-  "font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-quiet,#5c5c5a)]";
+  "font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-quiet)]";
 
 export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: string; open: boolean }) {
   const [links, setLinks] = useState<GuestEditLinkRecord[]>([]);
@@ -93,7 +93,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
     <section className="mt-4 space-y-4" data-testid="guest-links-section">
       <div>
         <h3 className={HEADING}>New guest edit link</h3>
-        <p className="mt-1 text-[12px] leading-5 text-[var(--ink-muted,#8c8c8a)]">
+        <p className="mt-1 text-[12px] leading-5 text-[var(--ink-muted)]">
           Anyone with the link types a name and can change this walkthrough like a team member:
           nodes, pages, marks, photos and recordings. Their files count against your storage.
         </p>
@@ -114,7 +114,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
             type="button"
             onClick={create}
             disabled={busy}
-            className="rounded-[2px] border border-[var(--accent,#e07a5e)] bg-[var(--accent,#e07a5e)] px-3 py-1.5 text-[13px] font-medium text-white disabled:opacity-50"
+            className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] disabled:opacity-50"
           >
             Make link
           </button>
@@ -134,13 +134,13 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
           </div>
         ) : null}
         {fresh ? (
-          <p className="mt-1 text-[12px] text-[var(--ink-muted,#8c8c8a)]">
+          <p className="mt-1 text-[12px] text-[var(--ink-muted)]">
             Copy it now: the link is shown only once.
           </p>
         ) : null}
-        {note ? <p className="mt-1 text-[12px] text-[var(--ink-muted,#8c8c8a)]">{note}</p> : null}
+        {note ? <p className="mt-1 text-[12px] text-[var(--ink-muted)]">{note}</p> : null}
         {error ? (
-          <p className="mt-1 text-[12px] text-[var(--accent,#e07a5e)]" role="alert">
+          <p className="mt-1 text-[12px] text-[var(--accent)]" role="alert">
             {error}
           </p>
         ) : null}
@@ -149,17 +149,17 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
       <div>
         <h3 className={HEADING}>Live guest links ({live.length})</h3>
         {live.length === 0 ? (
-          <p className="mt-2 text-[12px] text-[var(--ink-muted,#8c8c8a)]">No live guest links.</p>
+          <p className="mt-2 text-[12px] text-[var(--ink-muted)]">No live guest links.</p>
         ) : (
           <ul className="mt-2 space-y-2">
             {live.map((link) => (
               <li
                 key={link.id}
                 data-testid="guest-link-row"
-                className="flex items-center gap-2 rounded-[2px] border border-[var(--rule,#2c2c2f)] bg-[var(--paper-deep,#131315)] p-2 text-[12px]"
+                className="flex items-center gap-2 rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] p-2 text-[12px]"
               >
-                <div className="min-w-0 flex-1 text-[var(--ink-muted,#8c8c8a)]">
-                  <div className="text-[var(--ink,#e8e7e2)]">{formatExpiryLabel(link.expiresAt)}</div>
+                <div className="min-w-0 flex-1 text-[var(--ink-muted)]">
+                  <div className="text-[var(--ink)]">{formatExpiryLabel(link.expiresAt)}</div>
                   <div className="truncate">
                     {link.guests.length === 0
                       ? "No one has used it yet"
@@ -170,7 +170,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
                   type="button"
                   onClick={() => revoke(link.id)}
                   disabled={busy}
-                  className="rounded-[2px] border border-[var(--accent,#e07a5e)] px-2 py-1 text-[12px] text-[var(--accent,#e07a5e)] disabled:opacity-50"
+                  className="rounded-[2px] border border-[var(--accent)] px-2 py-1 text-[12px] text-[var(--accent)] disabled:opacity-50"
                 >
                   Turn off
                 </button>
@@ -179,7 +179,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
           </ul>
         )}
         {ended > 0 ? (
-          <p className="mt-2 text-[12px] text-[var(--ink-quiet,#5c5c5a)]">
+          <p className="mt-2 text-[12px] text-[var(--ink-quiet)]">
             {ended} ended or turned off.
           </p>
         ) : null}
