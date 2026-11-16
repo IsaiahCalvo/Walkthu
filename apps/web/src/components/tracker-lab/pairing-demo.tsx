@@ -2,7 +2,7 @@
 
 // Pairing and start/stop with a simulated tracker. The same TrackerPairing / TrackerSession code
 // runs in the phone app with real Bluetooth; iPad Safari has no Web Bluetooth.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SimulatedTrackerTransport, TrackerPairing, TrackerSession, detectMotion, type PairingState } from "@walkthrough/shared";
 
 function Bars({ rssi }: { rssi: number }) {
@@ -20,8 +20,13 @@ export function PairingDemo() {
   const transport = useMemo(() => new SimulatedTrackerTransport(), []);
   const pairing = useMemo(() => new TrackerPairing(transport), [transport]);
   const [state, setState] = useState<PairingState>(pairing.state);
-  const sessionRef = useRef<TrackerSession | null>(null);
-  const [, force] = useState(0);
+  const [session, setSession] = useState<TrackerSession | null>(null);
+  const [snap, setSnap] = useState<{ state: string; samples: number; steps: number; battery: number | null }>({
+    state: "connecting",
+    samples: 0,
+    steps: 0,
+    battery: null,
+  });
   useEffect(() => {
     const off = pairing.subscribe(setState);
     return () => {
@@ -29,18 +34,28 @@ export function PairingDemo() {
       void pairing.cancel();
     };
   }, [pairing]);
-  const session = sessionRef.current;
-  async function connectSession() {
-    if (state.step !== "paired" || !pairing.connection) return;
-    const s = new TrackerSession(transport, state.tracker.id);
-    sessionRef.current = s;
-    s.onChange(() => force((x) => x + 1));
-    await s.connect(pairing.connection);
-  }
+  const pairedId = state.step === "paired" ? state.tracker.id : null;
   useEffect(() => {
-    if (state.step === "paired" && !sessionRef.current) void connectSession();
-  });
-  const steps = session ? detectMotion(session.log.imu).steps.length : 0;
+    const conn = pairing.connection;
+    if (!pairedId || !conn) return;
+    const s = new TrackerSession(transport, pairedId);
+    let live = true;
+    const off = s.onChange(() =>
+      setSnap({
+        state: s.state,
+        samples: s.log.imu.length,
+        steps: detectMotion(s.log.imu).steps.length,
+        battery: s.status?.batteryPct ?? null,
+      }),
+    );
+    void s.connect(conn).then(() => {
+      if (live) setSession(s);
+    });
+    return () => {
+      live = false;
+      off();
+    };
+  }, [pairedId, pairing, transport]);
   const card = "rounded-lg bg-[var(--bg-elev-2)] p-3";
   return (
     <section className="rounded-xl border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-4" data-testid="pairing-demo">
@@ -99,17 +114,17 @@ export function PairingDemo() {
         {state.step === "paired" ? (
           <div className={card} data-testid="paired">
             <p className="text-sm">
-              <b>{state.tracker.name}</b> is paired · battery {session?.status?.batteryPct ?? state.status?.batteryPct ?? "?"}%
+              <b>{state.tracker.name}</b> is paired · battery {snap.battery ?? state.status?.batteryPct ?? "?"}%
             </p>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
-              {session?.state === "tracking"
-                ? `Tracking · ${session.log.imu.length} motion samples · ${steps} steps`
-                : session?.state === "stopped"
-                  ? `Stopped · ${session.log.imu.length} motion samples saved with the walk`
+              {snap.state === "tracking"
+                ? `Tracking · ${snap.samples} motion samples · ${snap.steps} steps`
+                : snap.state === "stopped"
+                  ? `Stopped · ${snap.samples} motion samples saved with the walk`
                   : "Ready. It starts with the walk recording, or hold its button for 1.5 seconds."}
             </p>
             <div className="mt-2 flex gap-2">
-              {session?.state === "tracking" ? (
+              {session && snap.state === "tracking" ? (
                 <button type="button" className="rounded-md bg-[var(--destructive)] px-3 py-1.5 text-sm text-white" onClick={() => void session.stop()}>
                   Stop tracking
                 </button>
