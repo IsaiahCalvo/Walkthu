@@ -1,7 +1,11 @@
 // Public share-link viewer. This route is intentionally unauthenticated, so
 // token-bound database reads stay behind the server-only service-role client.
 
+import { cache } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { webReleaseChannel } from "@/lib/release-channel";
+import { shareTitle } from "@/lib/share-links";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { PublicShareViewer } from "@/components/viewer/public-share-viewer";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
@@ -15,6 +19,22 @@ import { createPublicShareStorageUrlSigner } from "@/lib/walkthrough-read-model/
 
 type Params = Promise<{ token: string }>;
 
+// The title and the page both need the walk; one load per request.
+const loadShare = cache(fetchWalkthroughForShare);
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> {
+  const { token } = await params;
+  const result = await loadShare(token);
+  return {
+    title: shareTitle(result?.details.name, webReleaseChannel() === "nightly"),
+    robots: { index: false, follow: false },
+  };
+}
+
 export default async function SharedWalkthroughPage({
   params,
 }: {
@@ -26,7 +46,7 @@ export default async function SharedWalkthroughPage({
     tokenPrefix: token.slice(0, 8) + "...",
   });
 
-  const result = await fetchWalkthroughForShare(token);
+  const result = await loadShare(token);
   if (!result) {
     console.warn("[share:public-resolve-not-found]", {
       tokenPrefix: token.slice(0, 8) + "...",
