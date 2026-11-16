@@ -81,6 +81,11 @@ export const FEATURE_FLAGS = Object.freeze({
       "Page view in the fit menu: Single, Double or Cover (pages side by side, like an open book)",
     stage: "beta",
   }),
+  "guest-edit-links": Object.freeze({
+    label:
+      "Guest edit links in Share: someone with no seat opens one walkthrough and changes it like a team member, until the link ends",
+    stage: "beta",
+  }),
   ruler: Object.freeze({
     label:
       "Ruler: a straight edge over the pages; pen and highlighter lines drawn along it come out straight",

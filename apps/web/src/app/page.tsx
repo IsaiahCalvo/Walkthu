@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
 import { getCurrentUser, getCurrentUserProfile } from "@/lib/auth";
 import { getTemplates, getWalkthroughsPage } from "@/lib/walkthroughs";
+import { createClient } from "@/utils/supabase/server";
 
 async function getRequestReferenceTimeMs() {
   await connection();
@@ -52,6 +54,34 @@ export default async function Home() {
             </div>
           </section>
         </div>
+      </main>
+    );
+  }
+
+  if (quickUser.isGuest) {
+    // A guest from a guest edit link has no home of their own: open the
+    // walkthrough their newest link reaches, if it is still live.
+    const supabase = await createClient();
+    const { data: rows } = await supabase
+      .from("walkthrough_guests")
+      .select("walkthrough_id")
+      .eq("user_id", quickUser.id)
+      .order("joined_at", { ascending: false })
+      .limit(5);
+    for (const row of (rows ?? []) as { walkthrough_id: string }[]) {
+      const { data: role } = await supabase.rpc("current_user_walkthrough_guest_role", {
+        p_walkthrough_id: row.walkthrough_id,
+      });
+      if (role === "editor") redirect(`/walkthroughs/${encodeURIComponent(row.walkthrough_id)}`);
+    }
+    return (
+      <main className="flex h-full items-center justify-center bg-[var(--bg-canvas)] px-5 text-[var(--text-primary)]">
+        <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6">
+          <h1 className="text-xl font-semibold">Your guest link has ended</h1>
+          <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
+            Ask the person who shared it for a new link.
+          </p>
+        </section>
       </main>
     );
   }

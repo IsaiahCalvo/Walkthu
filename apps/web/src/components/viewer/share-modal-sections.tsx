@@ -5,18 +5,20 @@ import type { ExpiryChoice, ShareModalSection } from "./share-modal-model";
 export function ShareTabStrip({
   section,
   onSectionChange,
+  guestLinksOn = false,
 }: {
   section: ShareModalSection;
   onSectionChange: (section: ShareModalSection) => void;
+  guestLinksOn?: boolean;
 }) {
+  const tabs: ReadonlyArray<readonly [ShareModalSection, string]> = [
+    ["public-link", "Public link"],
+    ["invite", "Invite by email"],
+    ...(guestLinksOn ? ([["guest-edit", "Guest edit"]] as const) : []),
+  ];
   return (
     <div className="mt-4 flex gap-1 border-b border-[var(--rule,#2c2c2f)]">
-      {(
-        [
-          ["public-link", "Public link"],
-          ["invite", "Invite by email"],
-        ] as const
-      ).map(([id, label]) => (
+      {tabs.map(([id, label]) => (
         <button
           key={id}
           type="button"

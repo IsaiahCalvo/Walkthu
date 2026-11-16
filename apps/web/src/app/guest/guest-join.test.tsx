@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+afterEach(cleanup);
+
+const supabase = vi.hoisted(() => ({
+  auth: { getSession: vi.fn(), signInAnonymously: vi.fn() },
+  rpc: vi.fn(),
+}));
+vi.mock("@/utils/supabase/client", () => ({ createClient: () => supabase }));
+
+import { GuestJoin } from "./guest-join";
+
+const token = "0123456789abcdef".repeat(4);
+
+describe("GuestJoin", () => {
+  let replace: ReturnType<typeof vi.fn>;
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.history.replaceState(null, "", `/guest#${token}`);
+    replace = vi.fn();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...window.location, hash: `#${token}`, pathname: "/guest", replace },
+    });
+    supabase.rpc.mockResolvedValue({ data: [{ walkthrough_id: "w-1" }], error: null });
+  });
+
+  it("signs a new guest in anonymously under their name and opens the walkthrough", async () => {
+    supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
+    supabase.auth.signInAnonymously.mockResolvedValue({ error: null });
+    render(<GuestJoin />);
+    fireEvent.change(await screen.findByLabelText("Your name"), { target: { value: "  Gus " } });
+    await act(async () => {
+      fireEvent.click(screen.getByText("Open walkthrough"));
+    });
+    expect(supabase.auth.signInAnonymously).toHaveBeenCalledWith({
+      options: { data: { display_name: "Gus", guest: true } },
+    });
+    expect(supabase.rpc).toHaveBeenCalledWith("redeem_walkthrough_guest_link", { p_token: token, p_name: "Gus" });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/walkthroughs/w-1"));
+  });
+
+  it("uses an existing session and refuses an empty name", async () => {
+    supabase.auth.getSession.mockResolvedValue({
+      data: { session: { user: { user_metadata: {} } } },
+    });
+    render(<GuestJoin />);
+    const button = await screen.findByText("Open walkthrough");
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Type your name/);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Ann" } });
+    await act(async () => {
+      fireEvent.click(screen.getByText("Open walkthrough"));
+    });
+    expect(supabase.auth.signInAnonymously).not.toHaveBeenCalled();
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/walkthroughs/w-1"));
+  });
+
+  it("says when guest sign-in is closed or the link has ended", async () => {
+    supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
+    supabase.auth.signInAnonymously.mockResolvedValue({ error: { message: "Anonymous sign-ins are disabled" } });
+    render(<GuestJoin />);
+    fireEvent.change(await screen.findByLabelText("Your name"), { target: { value: "Gus" } });
+    await act(async () => {
+      fireEvent.click(screen.getByText("Open walkthrough"));
+    });
+    expect((await screen.findByRole("alert")).textContent).toMatch(/Sign in with an account/);
+
+    supabase.auth.signInAnonymously.mockResolvedValue({ error: null });
+    supabase.rpc.mockResolvedValue({ data: null, error: { message: "This guest link has ended or was turned off" } });
+    await act(async () => {
+      fireEvent.click(screen.getByText("Open walkthrough"));
+    });
+    expect((await screen.findByRole("alert")).textContent).toMatch(/ended or was turned off/);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("explains a link without its secret", async () => {
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...window.location, hash: "", pathname: "/guest", replace },
+    });
+    supabase.auth.getSession.mockResolvedValue({ data: { session: null } });
+    render(<GuestJoin />);
+    expect(await screen.findByText("This guest link is not whole")).toBeTruthy();
+  });
+});

@@ -388,3 +388,71 @@ function fakeQuery(data: unknown, error: { message: string } | null = null) {
   builder.select.mockReturnValue(builder);
   return builder;
 }
+
+describe("resolveWalkthroughAccess for guest edit links", () => {
+  function withGuestRole(supabase: WalkthroughAccessSupabase, role: string | null) {
+    const rpc = vi.fn(async () => ({ data: role, error: null }));
+    return { supabase: { ...supabase, rpc } as WalkthroughAccessSupabase, rpc };
+  }
+
+  it("lets a live guest read and write a personal walkthrough without managing", async () => {
+    const { supabase, rpc } = withGuestRole(
+      fakeSupabase({
+        actorId: "user-guest",
+        walkthrough: { id: "w-1", owner_id: "user-owner", organization_id: null },
+      }),
+      "editor",
+    );
+    await expect(resolveWalkthroughAccess({ supabase, walkthroughId: "w-1" })).resolves.toMatchObject({
+      actorRole: "guest",
+      canRead: true,
+      canWrite: true,
+      canManage: false,
+    });
+    expect(rpc).toHaveBeenCalledWith("current_user_walkthrough_guest_role", { p_walkthrough_id: "w-1" });
+  });
+
+  it("lets a live guest write a company walkthrough without managing", async () => {
+    const { supabase } = withGuestRole(
+      fakeSupabase({
+        actorId: "user-guest",
+        walkthrough: { id: "w-org", owner_id: "user-creator", organization_id: "org-1" },
+        membership: null,
+      }),
+      "editor",
+    );
+    await expect(resolveWalkthroughAccess({ supabase, walkthroughId: "w-org" })).resolves.toMatchObject({
+      actorRole: "guest",
+      canWrite: true,
+      canManage: false,
+    });
+  });
+
+  it("gives nothing once the link has ended", async () => {
+    const { supabase } = withGuestRole(
+      fakeSupabase({
+        actorId: "user-guest",
+        walkthrough: { id: "w-1", owner_id: "user-owner", organization_id: null },
+      }),
+      null,
+    );
+    await expect(resolveWalkthroughAccess({ supabase, walkthroughId: "w-1" })).resolves.toMatchObject({
+      actorRole: null,
+      canRead: false,
+      canWrite: false,
+      canManage: false,
+    });
+  });
+
+  it("never asks for a guest grant when the user is the owner or a member", async () => {
+    const owner = withGuestRole(
+      fakeSupabase({
+        actorId: "user-owner",
+        walkthrough: { id: "w-1", owner_id: "user-owner", organization_id: null },
+      }),
+      "editor",
+    );
+    await resolveWalkthroughAccess({ supabase: owner.supabase, walkthroughId: "w-1" });
+    expect(owner.rpc).not.toHaveBeenCalled();
+  });
+});

@@ -20,6 +20,8 @@ export type CurrentUser = {
   accountPlan: AccountPlan;
   billingPlanId: BillingPlanId;
   preferences: UserPreferences;
+  /** An anonymous session from a guest edit link (is_anonymous in the JWT). */
+  isGuest?: boolean;
 };
 
 export type CurrentUserProfile = CurrentUser & {
@@ -49,6 +51,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     preferences: parseUserPreferences(meta.preferences),
     accountPlan: accountPlanFromMetadata(meta, email, process.env, appMeta),
     billingPlanId: billingPlanIdFromMetadata(meta, email, process.env, appMeta),
+    isGuest: claims.is_anonymous === true,
   };
 }
 

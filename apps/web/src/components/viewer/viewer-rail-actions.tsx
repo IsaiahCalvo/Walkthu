@@ -8,6 +8,7 @@ import { useDarkPages } from "./dark-pages";
 import { PAGE_GRID_SIZES, usePageGrid } from "./page-grid";
 import { FavoriteToolsRailButton } from "./favorite-tools-rail-button";
 import { LaserRulerRailButtons } from "./laser-ruler-rail-buttons";
+import { useGuestSession } from "@/lib/use-guest-session";
 
 type Props = {
   walkthroughId: string;
@@ -24,6 +25,8 @@ export function ViewerRailActions({
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  // A guest from a guest edit link edits but never shares.
+  const guestSession = useGuestSession();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [darkPagesEnabled, darkPagesOn, toggleDarkPages] = useDarkPages();
   const [pageGridEnabled, pageGridSize, choosePageGrid] = usePageGrid();
@@ -135,18 +138,20 @@ export function ViewerRailActions({
             aria-label="Share, download or print"
             className="absolute bottom-full left-2 z-[90] mb-2 w-44 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
           >
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setMenuOpen(false);
-                setShareOpen(true);
-              }}
-              className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
-            >
-              <ShareIcon className="h-4 w-4" />
-              Share walkthrough
-            </button>
+            {guestSession ? null : (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setShareOpen(true);
+                }}
+                className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+              >
+                <ShareIcon className="h-4 w-4" />
+                Share walkthrough
+              </button>
+            )}
             <div className="[&_button]:h-9 [&_button]:w-full [&_button]:justify-start [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-2 [&_button]:text-xs">
               <PdfExportButton
                 walkthroughId={walkthroughId}

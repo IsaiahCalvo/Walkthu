@@ -1,7 +1,7 @@
 import type { ShareLinkRecord } from "@/app/actions/share-actions";
 import type { ExpiryPolicy } from "@/lib/share-links";
 
-export type ShareModalSection = "invite" | "public-link";
+export type ShareModalSection = "invite" | "public-link" | "guest-edit";
 export type ExpiryChoice = "7d" | "30d" | "never" | "custom";
 
 export function buildExpiryPolicy(

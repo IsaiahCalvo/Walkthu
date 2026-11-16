@@ -20,6 +20,8 @@ import {
   ShareTabStrip,
 } from "./share-modal-sections";
 import { SHARE_MODAL_CLASS } from "./share-modal-styles";
+import { GuestLinksSection } from "./guest-links-section";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
 
 type Props = {
   walkthroughId: string;
@@ -38,6 +40,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
   const [busy, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
+  const guestLinksOn = useWebFeatureOn("guest-edit-links");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -152,7 +155,11 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         </button>
       </div>
 
-      <ShareTabStrip section={section} onSectionChange={setSection} />
+      <ShareTabStrip
+        section={section}
+        onSectionChange={setSection}
+        guestLinksOn={guestLinksOn}
+      />
 
       {section === "public-link" ? (
         <PublicLinksSection
@@ -171,6 +178,8 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
           onRevoke={handleRevoke}
           onToggleRevoked={() => setShowRevoked((value) => !value)}
         />
+      ) : section === "guest-edit" && guestLinksOn ? (
+        <GuestLinksSection walkthroughId={walkthroughId} open={open} />
       ) : (
         <InviteSection walkthroughId={walkthroughId} />
       )}
