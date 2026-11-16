@@ -44,8 +44,16 @@ export function ViewerRailActions({
     const close = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setMenuOpen(false);
     };
+    // Escape puts it away, as it does the page grid menu.
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
     document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, [menuOpen]);
 
   useEffect(() => {
@@ -71,7 +79,7 @@ export function ViewerRailActions({
       <FavoriteToolsRailButton />
       <LaserRulerRailButtons />
       {pageGridEnabled ? (
-        <div ref={gridRootRef} className="relative flex justify-center">
+        <div ref={gridRootRef} data-rail-extra className="relative flex justify-center">
           {gridMenuOpen ? (
             <div
               role="menu"
@@ -121,7 +129,7 @@ export function ViewerRailActions({
         </div>
       ) : null}
       {darkPagesEnabled ? (
-        <div className="flex justify-center">
+        <div data-rail-extra className="flex justify-center">
           <button
             type="button"
             data-testid="dark-pages-toggle"
@@ -143,8 +151,10 @@ export function ViewerRailActions({
             role="menu"
             aria-label="Share, download or print"
             // In the open rail on a phone this button is the last in a row,
-            // so the menu opens leftward to stay on screen.
-            className="absolute bottom-full left-2 z-[90] mb-2 w-44 max-sm:[[data-open=true]_&]:left-auto max-sm:[[data-open=true]_&]:right-0 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
+            // so the menu opens leftward to stay on screen. On a short screen
+            // (a phone held sideways) there is no room above the button, so
+            // the menu opens beside it instead.
+            className="absolute bottom-full left-2 z-[90] mb-2 w-44 max-sm:[[data-open=true]_&]:left-auto max-sm:[[data-open=true]_&]:right-0 [@media(max-height:500px)]:bottom-0 [@media(max-height:500px)]:left-full [@media(max-height:500px)]:mb-0 [@media(max-height:500px)]:ml-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
           >
             {guestSession ? null : (
               <button

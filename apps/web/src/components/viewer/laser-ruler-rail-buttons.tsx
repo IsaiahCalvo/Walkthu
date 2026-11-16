@@ -58,7 +58,7 @@ export function LaserRulerRailButtons() {
   if (!laserEnabled && !rulerEnabled) return null;
 
   return (
-    <div ref={rootRef} className="contents">
+    <div ref={rootRef} data-rail-extra className="contents">
       {laserEnabled ? (
         <button
           type="button"
