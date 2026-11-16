@@ -214,7 +214,9 @@ void hal_sensors_enable(bool en) {
 
 void sensors_init(void) {
   lock = xSemaphoreCreateMutex(); mag_sem = xSemaphoreCreateBinary();
-  imu = add(0x68); mag = add(0x1E); baro = add(0x5C);
+  /* The magnet driver below is still the v0.2 LIS2MDL one, so it stays on 0x1E. A v0.3 board has an MMC5983MA at
+   * I2C_ADDR_MAG and reports a magnet fault until that driver is written. */
+  imu = add(I2C_ADDR_IMU); mag = add(0x1E); baro = add(I2C_ADDR_BARO);
   uint8_t id = 0;
   if (rd(imu, ICM_WHO_AM_I, &id, 1) != ESP_OK || id != 0x47) { g_sensor_faults |= WT_HEALTH_IMU_FAULT; ESP_LOGE(TAG, "ICM-42688-P missing (0x%02x)", id); }
   id = 0;
