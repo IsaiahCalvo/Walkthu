@@ -21,6 +21,23 @@ export type TabActions = {
 
 const HOME_ONLY: TabId[] = [{ kind: "home" }];
 
+/**
+ * Tabs with each walkthrough's loaded name. A tab opened from a link starts
+ * as "Walkthrough" and kept that label for good; this fixes it once the
+ * walkthrough loads. Returns the same array when nothing changes.
+ */
+export function renameTabs(tabs: TabId[], names: ReadonlyMap<string, string>): TabId[] {
+  let changed = false;
+  const next = tabs.map((t) => {
+    if (t.kind !== "walkthrough") return t;
+    const name = names.get(t.walkthroughId)?.trim();
+    if (!name || name === t.name) return t;
+    changed = true;
+    return { ...t, name };
+  });
+  return changed ? next : tabs;
+}
+
 export function loadTabsFromStorage(): TabId[] {
   if (typeof window === "undefined") return [...HOME_ONLY];
   try {
@@ -78,6 +95,8 @@ function persist(tabs: TabId[]) {
 
 export type UseTabStateReturn = TabState &
   TabActions & {
+    /** Give walkthrough tabs their loaded names without changing which tab is open. */
+    nameTabs(names: ReadonlyMap<string, string>): void;
     /**
      * Called by the parent ONCE post-mount with the hydrated initial tabs
      * (read from localStorage + synthesized from the `/walkthroughs/<id>`
@@ -168,6 +187,13 @@ export function useTabState(): UseTabStateReturn {
     });
   }
 
+  function nameTabs(names: ReadonlyMap<string, string>) {
+    setState((prev) => {
+      const tabs = renameTabs(prev.tabs, names);
+      return tabs === prev.tabs ? prev : { ...prev, tabs };
+    });
+  }
+
   function closeTab(index: number) {
     setState((prev) => {
       const target = prev.tabs[index];
@@ -211,6 +237,7 @@ export function useTabState(): UseTabStateReturn {
   return {
     ...state,
     openWalkthrough,
+    nameTabs,
     closeTab,
     setActive,
     applyHydratedTabs,
