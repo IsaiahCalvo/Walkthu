@@ -101,6 +101,7 @@ export type AnnotationStroke = {
   textMarkup?: TextMarkup;
   stackOrder?: number;
   locked?: boolean;
+  groupId?: string;
 };
 
 export type CreateAnnotationInput = {

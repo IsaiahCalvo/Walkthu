@@ -1,5 +1,6 @@
 import { normalizeTextMarkup, type TextMarkup } from "@/lib/text-markup";
 import { normalizeTextFormat, type TextFormat } from "@/lib/text-format";
+import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import {
   isValidAnnotationMeasure,
   type AnnotationMeasure,
@@ -49,6 +50,10 @@ export type CanonicalAnnotationStroke = {
     /** Inside colour of a rect, ellipse or polygon (#rgb or #rrggbb). */
     fillColor?: string;
     fillOpacity?: number;
+    /** Survey's Hatch fill: a line pattern inside a rect, ellipse or polygon, in the border colour. */
+    hatch?: HatchPattern;
+    /** Survey's Curved polyline: points are the drawn curve; clicked corner j is points[j * step]. */
+    spline?: { step: number };
   };
   measure?: AnnotationMeasure;
   textMarkup?: TextMarkup;
@@ -59,6 +64,8 @@ export type CanonicalAnnotationStroke = {
   stackOrder?: number;
   /** Survey's Lock: the mark can't be moved, changed, erased or deleted until unlocked. */
   locked?: boolean;
+  /** Survey's Group: marks with one group id pick and move together. */
+  groupId?: string;
 };
 
 /**
@@ -286,6 +293,8 @@ function validShape(
       "startArrowheadStyle",
       "fillColor",
       "fillOpacity",
+      "hatch",
+      "spline",
     ]) ||
     geometry.type !== "centerline"
   ) {
@@ -315,6 +324,28 @@ function validShape(
         !Number.isFinite(value.fillOpacity) ||
         value.fillOpacity < 0 ||
         value.fillOpacity > 1)
+    ) {
+      return false;
+    }
+  }
+  if (
+    value.hatch !== undefined &&
+    (!isHatchPattern(value.hatch) || !(FILL_SHAPE_KINDS as readonly unknown[]).includes(value.kind))
+  ) {
+    return false;
+  }
+  if (value.spline !== undefined) {
+    const spline = value.spline;
+    const step = isRecord(spline) && hasOnlyKeys(spline, ["step"]) ? spline.step : undefined;
+    const count = geometry.segments[0]?.length ?? 0;
+    if (
+      value.kind !== "polyline" ||
+      typeof step !== "number" ||
+      !Number.isInteger(step) ||
+      step < 2 ||
+      step > 32 ||
+      count < step + 1 ||
+      (count - 1) % step !== 0
     ) {
       return false;
     }
@@ -403,6 +434,7 @@ export function normalizeAnnotationStroke(
       "textMarkup",
       "stackOrder",
       "locked",
+      "groupId",
     ]) ||
     !Array.isArray(value.points)
   ) {
@@ -546,6 +578,10 @@ export function normalizeAnnotationStroke(
     return { ok: false };
   }
   if (value.locked !== undefined && typeof value.locked !== "boolean") return { ok: false };
+  if (value.groupId !== undefined && !isUuid(value.groupId)) return { ok: false };
+  if (isRecord(value.shape) && value.shape.hatch !== undefined && value.measure !== undefined) {
+    return { ok: false };
+  }
   let textMarkup: TextMarkup | null = null;
   if (value.textMarkup !== undefined) {
     textMarkup = normalizeTextMarkup(value.textMarkup);
@@ -625,6 +661,7 @@ export function normalizeAnnotationStroke(
         ? { stackOrder: value.stackOrder }
         : {}),
       ...(value.locked === true ? { locked: true } : {}),
+      ...(typeof value.groupId === "string" ? { groupId: value.groupId.toLowerCase() } : {}),
     },
     points: pointCount,
   };
@@ -650,6 +687,8 @@ function copyShape(
           ...(shape.fillOpacity === undefined ? {} : { fillOpacity: shape.fillOpacity }),
         }
       : {}),
+    ...(shape.hatch ? { hatch: shape.hatch } : {}),
+    ...(shape.spline ? { spline: { step: shape.spline.step } } : {}),
   };
 }
 

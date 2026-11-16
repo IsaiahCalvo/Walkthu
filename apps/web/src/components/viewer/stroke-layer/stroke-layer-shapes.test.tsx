@@ -333,4 +333,54 @@ describe("StrokeLayer shapes", () => {
     fireEvent.pointerUp(svg!, { pointerId: 7, clientX: 800, clientY: 100 });
     expect(createAnnotationAction).not.toHaveBeenCalled();
   });
+
+  it("draws a saved shape's hatch lines over it", async () => {
+    const ring = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.5, yPct: 0.1 },
+      { xPct: 0.5, yPct: 0.5 },
+      { xPct: 0.1, yPct: 0.5 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="select"
+            annotationsByPage={{
+              "floor-1:0": [
+                {
+                  id: "11111111-1111-4111-8111-111111111111",
+                  walkthrough_id: "walkthrough-1",
+                  floor_id: "floor-1",
+                  pageIndex: 0,
+                  kind: "pen",
+                  stroke: {
+                    points: ring,
+                    geometry: { type: "centerline", segments: [ring] },
+                    color: "#123456",
+                    opacity: 1,
+                    widthPx: 2,
+                    shape: { kind: "rect", hatch: "horizontal" },
+                  },
+                  updated_at: "2026-11-16T00:00:00.000Z",
+                },
+              ],
+            }}
+          />
+        </div>
+      </ViewerActiveStateProvider>,
+    );
+    const hatch = await waitFor(() => {
+      const path = document.querySelector('[data-hatch="11111111-1111-4111-8111-111111111111"]');
+      expect(path).not.toBeNull();
+      return path!;
+    });
+    expect(hatch.getAttribute("stroke")).toBe("#123456");
+    expect((hatch.getAttribute("d") ?? "").match(/M/g)?.length).toBeGreaterThan(3);
+  });
 });

@@ -6,7 +6,15 @@ import {
   normalizeAnnotationStroke,
   type ArrowheadStyle,
 } from "@/lib/annotation-mutation";
+import { canHoldHatch, isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { StrokePoint } from "./stroke-path";
+import {
+  SPLINE_MAX_CORNERS,
+  SPLINE_STEP,
+  sampleSplinePercent,
+  splineCorners,
+  splineStep,
+} from "./poly-spline";
 
 /** A new fill lets the plan show through. */
 export const DEFAULT_FILL_OPACITY = 0.3;
@@ -78,6 +86,11 @@ export function fillFields(
   return { fillColor, fillOpacity: fillOpacity ?? DEFAULT_FILL_OPACITY };
 }
 
+/** A hatch for a shape that can hold one; nothing otherwise. */
+export function hatchFields(kind: string, hatch: string | undefined): { hatch?: HatchPattern } {
+  return canHoldHatch(kind) && isHatchPattern(hatch) ? { hatch } : {};
+}
+
 export function shapeDraftStroke({
   tool,
   start,
@@ -93,6 +106,7 @@ export function shapeDraftStroke({
   fillColor,
   fillOpacity,
   cloudIntensity,
+  hatch,
 }: {
   tool: ShapeToolId;
   start: StrokePoint;
@@ -110,6 +124,8 @@ export function shapeDraftStroke({
   fillOpacity?: number;
   /** Bump size when the line style is cloud. */
   cloudIntensity?: number;
+  /** Line pattern inside a rect or ellipse. */
+  hatch?: HatchPattern;
 }): AnnotationStroke | null {
   if (!validPage(pageWidth, pageHeight) || !validPoint(start) || !validPoint(end)) {
     return null;
@@ -160,6 +176,7 @@ export function shapeDraftStroke({
       kind,
       ...(kind === "line" ? arrowheadFields(startArrowhead, endArrowhead) : {}),
       ...fillFields(kind, fillColor, fillOpacity),
+      ...hatchFields(kind, hatch),
       ...cloudFields(shapeLineStyle(kind, lineStyle), cloudIntensity),
     },
   } satisfies AnnotationStroke;
@@ -480,7 +497,13 @@ export function restyledStroke<T extends AnnotationStroke>(
     fillOpacity?: number;
     /** Bump size; only applies to a cloud. */
     cloudIntensity?: number;
+    /** "none" clears the hatch; only rects, ellipses and polygons hold one. */
+    hatch?: HatchPattern | "none";
+    /** Bend a polyline through its corners, or straighten it again. */
+    curved?: boolean;
   },
+  /** The page in any unit, for drawing a curve. */
+  frame?: { width: number; height: number },
 ): T {
   const shape = stroke.shape;
   if (!shape) return stroke;
@@ -526,5 +549,53 @@ export function restyledStroke<T extends AnnotationStroke>(
     void _old;
     next = { ...next, shape: { ...rest, ...cloudFields("cloud", patch.cloudIntensity) } };
   }
+  if (patch.hatch !== undefined && canHoldHatch(shape.kind) && !stroke.measure) {
+    const { hatch: _old, ...rest } = next.shape ?? shape;
+    void _old;
+    next = { ...next, shape: { ...rest, ...(isHatchPattern(patch.hatch) ? { hatch: patch.hatch } : {}) } };
+  }
+  if (patch.curved !== undefined && shape.kind === "polyline" && !stroke.measure) {
+    next = curvedPolyline(next, patch.curved, frame) ?? next;
+  }
   return next;
+}
+
+/**
+ * A polyline bent through its corners (the corners are its current points),
+ * or a curved one straightened back to its corners. Null when nothing
+ * changes or the result would not be valid.
+ */
+export function curvedPolyline<T extends AnnotationStroke>(
+  stroke: T,
+  curved: boolean,
+  frame?: { width: number; height: number },
+): T | null {
+  const shape = stroke.shape;
+  if (shape?.kind !== "polyline") return null;
+  if (stroke.geometry && (stroke.geometry.type !== "centerline" || stroke.geometry.segments.length !== 1)) {
+    return null;
+  }
+  const source = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0]! : stroke.points;
+  const step = splineStep(shape, source.length);
+  if (curved === Boolean(step)) return null;
+  const { spline: _old, ...rest } = shape;
+  void _old;
+  let points: StrokePoint[];
+  let nextShape: NonNullable<AnnotationStroke["shape"]> = rest;
+  if (curved) {
+    if (source.length < 3 || source.length > SPLINE_MAX_CORNERS) return null;
+    const width = frame && frame.width > 0 ? frame.width : 1;
+    const height = frame && frame.height > 0 ? frame.height : 1;
+    points = sampleSplinePercent(source, SPLINE_STEP, width, height);
+    nextShape = { ...rest, spline: { step: SPLINE_STEP } };
+  } else {
+    points = splineCorners(source, step);
+  }
+  const normalized = normalizeAnnotationStroke({
+    ...stroke,
+    points,
+    geometry: { type: "centerline", segments: [points] },
+    shape: nextShape,
+  });
+  return normalized.ok ? (normalized.value as T) : null;
 }

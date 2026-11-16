@@ -52,6 +52,18 @@ export const FEATURE_FLAGS = Object.freeze({
       "Properties panel: a card with typed X, Y, W, H and Turn for the picked marks (mark menu > Properties)",
     stage: "beta",
   }),
+  "hatch-fill": Object.freeze({
+    label: "Hatch fill: a line pattern inside rectangles, ellipses and polygons (fill menu)",
+    stage: "beta",
+  }),
+  "spline-polyline": Object.freeze({
+    label: "Curved polyline: a Curve switch that bends a polyline smoothly through its corners",
+    stage: "beta",
+  }),
+  "group-marks": Object.freeze({
+    label: "Group / Ungroup in the mark menu: a click on any member picks the whole group",
+    stage: "beta",
+  }),
   "page-spreads": Object.freeze({
     label:
       "Page view in the fit menu: Single, Double or Cover (pages side by side, like an open book)",

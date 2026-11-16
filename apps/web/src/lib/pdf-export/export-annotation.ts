@@ -12,6 +12,7 @@ import type { TextFormat } from "@/lib/text-format";
 
 import type { PctPoint } from "./coordinate-space";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
+import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 
 /** Freehand ink: one or more percent-space polylines (sub-paths). */
 export type ExportInk = {
@@ -31,6 +32,11 @@ export type ExportInk = {
   };
   /** Endings on paths[0]. */
   arrowheads?: { start?: ArrowheadStyle; end?: ArrowheadStyle };
+  /**
+   * Hatch fill: paths[0] is the shape's closed outline and the writer draws
+   * the pattern's lines inside it, 0.75 pt wide, laid out in page points.
+   */
+  hatch?: HatchPattern;
 };
 
 /** Post-erase outline with one ring. Hole-bearing outlines are rejected. */

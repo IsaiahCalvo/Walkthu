@@ -1,6 +1,8 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { normalizeAnnotationStroke, type ArrowheadStyle } from "@/lib/annotation-mutation";
-import { arrowheadFields, cloudFields, fillFields } from "./shape-geometry";
+import type { HatchPattern } from "@/lib/markup-geometry/hatch";
+import { arrowheadFields, cloudFields, fillFields, hatchFields } from "./shape-geometry";
+import { SPLINE_STEP, sampleSplinePercent } from "./poly-spline";
 import type { StrokePoint } from "./stroke-path";
 import { isMeasureTool, type MeasureToolId } from "./measure-tool";
 
@@ -144,6 +146,9 @@ export function pathDraftStroke({
   fillColor,
   fillOpacity,
   cloudIntensity,
+  hatch,
+  curved = false,
+  frame,
 }: {
   draft: PathDraft;
   color: string;
@@ -154,12 +159,23 @@ export function pathDraftStroke({
   fillColor?: string;
   fillOpacity?: number;
   cloudIntensity?: number;
+  /** Line pattern inside a polygon. */
+  hatch?: HatchPattern;
+  /** A polyline bends smoothly through its corners (three or more). */
+  curved?: boolean;
+  /** The page in any unit, for drawing a curve. */
+  frame?: { width: number; height: number };
 }): AnnotationStroke | null {
   const corners = draft.points.slice(0, PATH_MAX_POINTS - 1);
   const distinct = distinctCount(corners);
   const isPolygon = closesRing(draft.tool);
   if (isPolygon ? distinct < 3 : distinct < 2) return null;
-  const points = isPolygon ? [...corners, corners[0]!] : corners;
+  const curve = curved && !isPolygon && distinct >= 3;
+  const points = isPolygon
+    ? [...corners, corners[0]!]
+    : curve
+      ? sampleSplinePercent(corners, SPLINE_STEP, frame?.width || 1, frame?.height || 1)
+      : corners;
   const stroke = {
     points,
     geometry: { type: "centerline", segments: [points] },
@@ -171,12 +187,14 @@ export function pathDraftStroke({
       ? {
           kind: "polygon" as const,
           ...fillFields("polygon", fillColor, fillOpacity),
+          ...hatchFields("polygon", hatch),
           ...cloudFields(lineStyle, cloudIntensity),
         }
       : {
           kind: "polyline" as const,
           ...arrowheadFields(startArrowhead, endArrowhead),
           ...cloudFields(lineStyle, cloudIntensity),
+          ...(curve ? { spline: { step: SPLINE_STEP } } : {}),
         },
   } satisfies AnnotationStroke;
   const normalized = normalizeAnnotationStroke(stroke);

@@ -77,6 +77,11 @@ export function setMarkupPageSize(pageKey: string, size: PageSizePt | null) {
   emit();
 }
 
+/** A rendered sheet's paper size in PDF points, or undefined. */
+export function getMarkupPageSize(pageKey: string): PageSizePt | undefined {
+  return pageSizes.get(pageKey);
+}
+
 /** The stroke layer registers how to load every sheet's marks. */
 export function registerMarkupsLoader(walkthroughId: string, loader: () => Promise<void>) {
   const entry = entryFor(walkthroughId);

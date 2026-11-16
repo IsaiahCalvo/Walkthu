@@ -16,6 +16,7 @@ import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import type { PctPoint } from "./coordinate-space";
 import type { ExportAnnotation } from "./export-annotation";
 import { UnsupportedPdfExportError } from "./errors";
+import { canHoldHatch } from "@/lib/markup-geometry/hatch";
 
 /** Minimal shape of a stored annotation row needed for export. */
 export type ExportSourceAnnotation = {
@@ -223,6 +224,26 @@ export function mapSourceAnnotation(
     const mapped = mapShape(source, shapeKind);
     if (mapped.length === 0) {
       throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
+    }
+    // Hatch lines sit on top of the shape, as on screen.
+    if (
+      stroke.shape?.hatch &&
+      canHoldHatch(shapeKind) &&
+      !stroke.measure &&
+      stroke.geometry.type === "centerline"
+    ) {
+      const ring = toPctPoints(stroke.geometry.segments[0] ?? []);
+      if (ring.length >= 3) {
+        mapped.push({
+          type: "ink",
+          id: `${source.id}:hatch`,
+          paths: [ring],
+          color: stroke.color,
+          strokeWidthPx: 1,
+          opacity: stroke.opacity,
+          hatch: stroke.shape.hatch,
+        });
+      }
     }
     // A measurement carries its reading, as on screen.
     if (stroke.measure && stroke.geometry.type === "centerline") {

@@ -55,6 +55,8 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
+import { HATCH_PATTERNS, type HatchPattern } from "@/lib/markup-geometry/hatch";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
 
 /** Tools whose shapes can be drawn as a revision cloud. */
 export const CLOUD_TOOLS: ReadonlySet<string> = new Set([
@@ -447,17 +449,56 @@ export const FILL_TOOLS: ReadonlySet<string> = new Set([
   "shape-polygon",
 ]);
 
+/** A small square drawing of a hatch pattern. */
+function HatchIcon({ pattern }: { pattern: HatchPattern | "none" }) {
+  const spec = HATCH_PATTERNS.find((p) => p.id === pattern);
+  return (
+    <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
+      <defs>
+        <clipPath id={`hatch-icon-${pattern}`}>
+          <rect x={2} y={2} width={12} height={12} />
+        </clipPath>
+      </defs>
+      <rect x={2} y={2} width={12} height={12} fill="none" stroke="currentColor" strokeOpacity={0.6} />
+      {spec ? (
+        <g clipPath={`url(#hatch-icon-${pattern})`} stroke="currentColor" strokeWidth={1}>
+          {spec.angles.flatMap((angle) =>
+            [-9, -4.5, 0, 4.5, 9].map((offset) => {
+              const rad = (angle * Math.PI) / 180;
+              const dx = Math.cos(rad);
+              const dy = Math.sin(rad);
+              const cx = 8 - dy * offset;
+              const cy = 8 + dx * offset;
+              return (
+                <line key={`${angle}:${offset}`} x1={cx - dx * 12} y1={cy - dy * 12} x2={cx + dx * 12} y2={cy + dy * 12} />
+              );
+            }),
+          )}
+        </g>
+      ) : (
+        <line x1={3} y1={13} x2={13} y2={3} stroke="#ff3737" strokeWidth={1.2} />
+      )}
+    </svg>
+  );
+}
+
 export function FillControl({
   color,
   opacity,
   onChange,
   placement,
+  hatch,
+  onHatchChange,
 }: {
   /** Absent or "none" for no fill. */
   color: string | undefined;
   opacity: number;
   onChange: (patch: { fillColor?: string; fillOpacity?: number }) => void;
   placement: NonNullable<AnnotationToolDockProps["placement"]>;
+  /** Hatch fill (Nightly): absent or "none" for no pattern. */
+  hatch?: HatchPattern | "none";
+  /** Shows the Hatch row when given. */
+  onHatchChange?: (hatch: HatchPattern | "none") => void;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -511,9 +552,53 @@ export function FillControl({
               </button>
             ))}
           </div>
+          {onHatchChange ? (
+            <>
+              <div className="mb-1.5 mt-3 text-[12px] font-semibold text-white">Hatch</div>
+              <div role="listbox" aria-label="Hatch patterns" className="flex items-center gap-1">
+                {(["none", ...HATCH_PATTERNS.map((p) => p.id)] as const).map((pattern) => (
+                  <button
+                    key={pattern}
+                    type="button"
+                    role="option"
+                    aria-label={pattern === "none" ? "No hatch" : HATCH_PATTERNS.find((p) => p.id === pattern)!.label}
+                    aria-selected={(hatch ?? "none") === pattern}
+                    onClick={() => onHatchChange(pattern)}
+                    className="flex h-7 w-7 items-center justify-center rounded-sm text-[#d6dbe3] hover:bg-[#252b35] aria-selected:bg-[#343c4c] aria-selected:text-white"
+                  >
+                    <HatchIcon pattern={pattern} />
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
         </Popover>
       ) : null}
     </div>
+  );
+}
+
+/** Survey's Curve switch for a polyline (Nightly). */
+export function CurveControl({
+  value,
+  onChange,
+}: {
+  value: boolean;
+  onChange: (curved: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label="Curve"
+      aria-pressed={value}
+      onClick={() => onChange(!value)}
+      className="flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs text-[#d6dbe3] hover:bg-[#2a3140] aria-pressed:bg-[#343c4c] aria-pressed:text-white"
+    >
+      <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
+        <path d="M2 12 C 5 2, 11 14, 14 4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
+      </svg>
+      Curve
+    </button>
   );
 }
 
@@ -1059,6 +1144,8 @@ export function AnnotationToolDock({
 }: AnnotationToolDockProps) {
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
+  const hatchOn = useWebFeatureOn("hatch-fill");
+  const curveOn = useWebFeatureOn("spline-polyline");
   const rootClass =
     placement === "command-bar"
       ? "flex min-w-max items-center gap-2"
@@ -1177,7 +1264,14 @@ export function AnnotationToolDock({
           opacity={style.fillOpacity ?? DEFAULT_FILL_OPACITY}
           onChange={change}
           placement={placement}
+          hatch={style.hatch}
+          onHatchChange={
+            hatchOn ? (hatch) => change({ hatch: hatch === "none" ? undefined : hatch }) : undefined
+          }
         />
+      ) : null}
+      {activeTool === "shape-polyline" && curveOn ? (
+        <CurveControl value={style.curved === true} onChange={(curved) => change({ curved })} />
       ) : null}
       {kind === "text" ? (
         <TextFormatControl

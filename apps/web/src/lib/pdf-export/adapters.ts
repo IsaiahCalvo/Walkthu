@@ -5,6 +5,7 @@ import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { textBoxFrame, textFont, type TextFormat } from "@/lib/text-format";
 import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
 import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
+import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { PDFName } from "pdf-lib";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
 import { measureLabelPt } from "@/lib/measure/measure-scale";
@@ -15,6 +16,7 @@ import {
   pctRectToPdfRect,
   type MediaBoxSize,
   type PageRotation,
+  type PctPoint,
 } from "./coordinate-space";
 import type {
   ExportAnnotation,
@@ -132,12 +134,28 @@ function lineDashCommand(
   return "[] 0 d";
 }
 
+// A hatch's lines, cut to its outline, in the page's displayed points (the
+// same page points the viewer lays them out in).
+function hatchPaths(
+  ring: readonly PctPoint[] | undefined,
+  pattern: HatchPattern,
+  media: MediaBoxSize,
+  rotation: PageRotation,
+): PctPoint[][] {
+  if (!ring) return [];
+  const display = displaySizeForPage(media, rotation);
+  return hatchSegments(ring, pattern, display.widthPt, display.heightPt).map(([a, b]) => [a, b]);
+}
+
 // --- Ink ---------------------------------------------------------------------
 // Freehand ink → /Ink with an InkList (array of [x,y,x,y,...] sub-paths).
 export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   const { media, rotation, pdfDoc, page, userUnit } = ctx;
-  const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
-  const pdfPaths = annotation.paths
+  const strokeWidth = annotation.hatch
+    ? HATCH_LINE_WIDTH_PT / userUnit
+    : cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
+  const sourcePaths = annotation.hatch ? hatchPaths(annotation.paths[0], annotation.hatch, media, rotation) : annotation.paths;
+  const pdfPaths = sourcePaths
     .filter((path) => Array.isArray(path) && path.length > 0)
     .map((path) => path.map((pct) => pctPointToPdfPoint(pct, media, rotation)));
   // A cloud replaces its corner path with Survey's crowns, sized in points.
