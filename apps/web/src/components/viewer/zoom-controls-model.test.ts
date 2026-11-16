@@ -53,4 +53,31 @@ describe("zoom controls model", () => {
       width: 144,
     });
   });
+
+  it("keeps a taller fit menu ending at the button and on screen", () => {
+    const rect = {
+      left: 345,
+      top: 560,
+      bottom: 596,
+      width: 36,
+    } as DOMRect;
+
+    expect(
+      getRailFitMenuStyle({
+        buttonRect: rect,
+        railOpen: false,
+        menuHeight: 171,
+        viewportHeight: 659,
+      }),
+    ).toMatchObject({ left: 195, top: 425 });
+    // A button at the very bottom: the menu stops 8px above the edge.
+    expect(
+      getRailFitMenuStyle({
+        buttonRect: { ...rect, top: 640, bottom: 676 } as DOMRect,
+        railOpen: false,
+        menuHeight: 171,
+        viewportHeight: 659,
+      }),
+    ).toMatchObject({ top: 480 });
+  });
 });

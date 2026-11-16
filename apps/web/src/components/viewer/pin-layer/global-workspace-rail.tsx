@@ -114,7 +114,7 @@ export function GlobalWorkspaceRail({
       data-testid="global-workspace-panel"
       data-open={open}
       className="pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-col overflow-visible border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out"
-      style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH }}
+      style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
     >
       <div className="flex justify-start border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
         <button

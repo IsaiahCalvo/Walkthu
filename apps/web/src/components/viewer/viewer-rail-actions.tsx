@@ -137,7 +137,9 @@ export function ViewerRailActions({
           <div
             role="menu"
             aria-label="Share, download or print"
-            className="absolute bottom-full left-2 z-[90] mb-2 w-44 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
+            // In the open rail on a phone this button is the last in a row,
+            // so the menu opens leftward to stay on screen.
+            className="absolute bottom-full left-2 z-[90] mb-2 w-44 max-sm:[[data-open=true]_&]:left-auto max-sm:[[data-open=true]_&]:right-0 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
           >
             {guestSession ? null : (
               <button

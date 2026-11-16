@@ -52,13 +52,16 @@ export function ViewerTopBar({
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
           <span>
-            Read-only share view
-            {shareCreatedAt
-              ? ` — created ${new Date(shareCreatedAt).toLocaleDateString()}`
-              : ""}
-            {shareExpiresAt !== undefined
-              ? `, ${formatExpiryLabel(shareExpiresAt ?? null).toLowerCase()}`
-              : ""}
+            Read-only<span className="max-sm:hidden"> share view</span>
+            {/* The dates don't fit a phone's bar; they would push it wide. */}
+            <span className="max-sm:hidden">
+              {shareCreatedAt
+                ? ` — created ${new Date(shareCreatedAt).toLocaleDateString()}`
+                : ""}
+              {shareExpiresAt !== undefined
+                ? `, ${formatExpiryLabel(shareExpiresAt ?? null).toLowerCase()}`
+                : ""}
+            </span>
           </span>
         </div>
       ) : (

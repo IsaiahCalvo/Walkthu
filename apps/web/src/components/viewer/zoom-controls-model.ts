@@ -44,24 +44,33 @@ export function normalizePageNumberInput(value: string, pageCount: number) {
   return String(numberValue);
 }
 
+export const FIT_MENU_BASE_HEIGHT = 102;
+
+// `menuHeight` grows when the menu has extra rows (page view), so the menu
+// still ends at the button and stays on screen.
 export function getRailFitMenuStyle({
   buttonRect,
   railOpen,
+  menuHeight = FIT_MENU_BASE_HEIGHT,
+  viewportHeight,
 }: {
   buttonRect: DOMRect;
   railOpen: boolean;
+  menuHeight?: number;
+  viewportHeight?: number;
 }): CSSProperties {
   const menuWidth = railOpen ? buttonRect.width : 144;
-  const menuHeight = 102;
   const left = railOpen ? buttonRect.left : buttonRect.left - menuWidth - 6;
   const top = railOpen
     ? buttonRect.top - menuHeight - 6
     : buttonRect.bottom - menuHeight;
+  const lowestTop =
+    viewportHeight === undefined ? top : viewportHeight - menuHeight - 8;
 
   return {
     position: "fixed",
     left: Math.max(8, left),
-    top: Math.max(96, top),
+    top: Math.max(96, Math.min(top, lowestTop)),
     width: menuWidth,
     zIndex: 1000,
   };

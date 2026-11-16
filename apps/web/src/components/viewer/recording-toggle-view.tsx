@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { WalkthroughWave } from "./walkthrough-wave";
 import { formatElapsed } from "./recording-toggle-model";
 
@@ -13,6 +14,7 @@ export function RecordingToggleView({
   onPause,
   onResume,
   onStop,
+  onDismissError,
 }: {
   isRecording: boolean;
   isPaused: boolean;
@@ -25,6 +27,7 @@ export function RecordingToggleView({
   onPause: () => void;
   onResume: () => void;
   onStop: () => void;
+  onDismissError?: () => void;
 }) {
   return (
     <div className="flex items-center gap-2" data-testid="recording-toggle">
@@ -43,7 +46,9 @@ export function RecordingToggleView({
         <div
           aria-label={isPaused ? "Recording paused" : "Recording"}
           title={isPaused ? "Paused" : "Recording"}
-          className={`flex h-8 w-[92px] items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-2 transition-opacity ${
+          // A phone's bar has no room for the wave: the dot and the clock
+          // say the same thing there.
+          className={`flex h-8 w-[92px] items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-2 transition-opacity max-sm:hidden ${
             isPaused ? "opacity-60" : "opacity-100"
           }`}
         >
@@ -85,20 +90,38 @@ export function RecordingToggleView({
             type="button"
             onClick={onStop}
             disabled={isPending}
+            aria-label="Stop Walkthrough"
             className="rounded-md border border-red-500 bg-red-500 px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-60"
           >
-            Stop Walkthrough
+            Stop<span className="max-sm:hidden"> Walkthrough</span>
           </button>
         </>
       )}
 
       {error ? (
-        <span
-          role="alert"
-          className="text-[12px] text-[var(--destructive,#dc2626)]"
-        >
-          {error}
-        </span>
+        <>
+          <span
+            role="alert"
+            className="text-[12px] text-[var(--destructive,#dc2626)] max-sm:hidden"
+          >
+            {error}
+          </span>
+          {/* In the bar on a phone this line pushed every tool off screen,
+              so there it is a note under the bar; a tap puts it away. It
+              goes on the body because the bar scrolls and would clip it. */}
+          {typeof document === "undefined"
+            ? null
+            : createPortal(
+                <div
+                  role="alert"
+                  onClick={onDismissError}
+                  className="viewer-editorial fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+96px)] z-[120] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12px] leading-5 text-[var(--destructive,#dc2626)] shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden"
+                >
+                  {error}
+                </div>,
+                document.body,
+              )}
+        </>
       ) : null}
     </div>
   );

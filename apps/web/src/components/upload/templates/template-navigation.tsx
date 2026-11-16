@@ -11,7 +11,7 @@ export function TemplatesPanelHeader({
 }) {
   return (
     <header
-      className="flex items-end justify-between gap-6 border-b pb-8"
+      className="flex items-end justify-between gap-6 border-b pb-8 max-sm:flex-wrap max-sm:gap-4 max-sm:pb-6"
       style={{ borderColor: "var(--rule)" }}
     >
       <div>
@@ -22,7 +22,7 @@ export function TemplatesPanelHeader({
           Templates · {templateCount}
         </p>
         <h1
-          className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em]"
+          className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em] max-sm:text-[32px]"
           style={{ color: "var(--ink)" }}
         >
           Templates
@@ -38,7 +38,7 @@ export function TemplatesPanelHeader({
       <button
         type="button"
         onClick={onCreateClick}
-        className="rounded-[2px] px-4 py-2 text-[13px] font-medium"
+        className="shrink-0 whitespace-nowrap rounded-[2px] px-4 py-2 text-[13px] font-medium"
         style={{ background: "var(--ink)", color: "var(--paper)" }}
       >
         New template

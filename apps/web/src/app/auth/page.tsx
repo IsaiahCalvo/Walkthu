@@ -42,7 +42,8 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
       <DeviceCacheReset />
       <div className="mx-auto grid min-h-full w-full max-w-6xl items-center gap-5 px-5 py-6 sm:gap-8 sm:py-10 lg:grid-cols-[0.92fr_1.08fr]">
         <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
-          <div className="flex min-h-[280px] flex-col justify-between sm:min-h-[360px]">
+          {/* On a phone the intro is short, so the form shows without a scroll. */}
+          <div className="flex flex-col justify-between sm:min-h-[360px]">
             <div>
               <Link
                 href="/"
@@ -51,15 +52,15 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               >
                 <WalkthroughLogo size={28} />
               </Link>
-              <h1 className="mt-7 max-w-xl text-3xl font-semibold tracking-normal sm:mt-8 sm:text-4xl">
+              <h1 className="mt-4 max-w-xl text-2xl font-semibold tracking-normal sm:mt-8 sm:text-4xl">
                 Field capture without stopping the conversation.
               </h1>
-              <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--text-muted)] sm:mt-5 sm:text-base sm:leading-7">
+              <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--text-muted)] max-sm:hidden sm:mt-5 sm:text-base sm:leading-7">
                 Sign in to prepare walkthroughs on desktop, cache them on mobile,
                 and sync the spatial record back after capture.
               </p>
             </div>
-            <p className="mt-8 text-[12px] leading-5 text-[var(--text-muted)] sm:mt-10">
+            <p className="mt-3 text-[12px] leading-5 text-[var(--text-muted)] sm:mt-10">
               {isCreateView
                 ? "Create an account, then return here to continue."
                 : `Sign in with your ${SUITE_ACCOUNT_NAME}. It is the same account on web and phone.`}
