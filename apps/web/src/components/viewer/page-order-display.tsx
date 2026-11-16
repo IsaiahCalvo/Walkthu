@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { PageOrderReference, PageRotationDegrees } from "@/lib/page-order";
+import { usePageSpread, type PageSpread } from "./page-spread";
 
 /**
  * How the canvas lays pages out when the salesperson has moved or deleted
@@ -9,6 +10,8 @@ import type { PageOrderReference, PageRotationDegrees } from "@/lib/page-order";
  * order. Otherwise every page wrapper joins one column and takes its CSS
  * `order` from its spot in the list, and deleted pages are not drawn. Pins
  * and marks live inside the page wrappers, so they move with their pages.
+ * A Double or Cover page view (Nightly) uses the same one-list layout, laid
+ * out two pages to a row.
  */
 type PageOrderDisplay = {
   positions: ReadonlyMap<string, number> | null;
@@ -19,6 +22,8 @@ type PageOrderDisplay = {
   rotations: Readonly<Record<string, PageRotationDegrees>>;
   /** Pages added to the floors' files (blank pages and copies), deleted ones included. */
   addedPages: readonly AddedPage[];
+  /** Single, Double or Cover page view. */
+  spread: PageSpread;
 };
 
 export type AddedPage = {
@@ -42,6 +47,7 @@ const NATURAL: PageOrderDisplay = {
   order: [],
   rotations: NO_ROTATIONS,
   addedPages: NO_ADDED_PAGES,
+  spread: "single",
 };
 const PageOrderDisplayContext = createContext<PageOrderDisplay>(NATURAL);
 
@@ -62,18 +68,20 @@ export function PageOrderDisplayProvider({
   addedPages?: readonly AddedPage[];
   children: ReactNode;
 }) {
+  const spread = usePageSpread();
   const value = useMemo<PageOrderDisplay>(
     () =>
-      enabled
+      enabled || spread !== "single"
         ? {
             positions: new Map(visibleKeys.map((key, index) => [key, index])),
             hidden: hiddenKeys,
             order,
             rotations,
             addedPages,
+            spread,
           }
         : { ...NATURAL, order },
-    [addedPages, enabled, hiddenKeys, order, rotations, visibleKeys],
+    [addedPages, enabled, hiddenKeys, order, rotations, spread, visibleKeys],
   );
   return (
     <PageOrderDisplayContext.Provider value={value}>
@@ -90,10 +98,13 @@ export function usePageOrderDisplay(): PageOrderDisplay {
 export function pageOrderStyle(
   display: PageOrderDisplay,
   pageKey: string,
-): { order?: number; display?: "none" } {
+): { order?: number; display?: "none"; gridColumnStart?: number } {
   if (!display.positions) return {};
   if (display.hidden.has(pageKey)) return { display: "none" };
-  return { order: display.positions.get(pageKey) };
+  const order = display.positions.get(pageKey);
+  // Cover view: the first page sits alone on the right, like a book's cover.
+  if (display.spread === "cover" && order === 0) return { order, gridColumnStart: 2 };
+  return { order };
 }
 
 /** The page's view turn under the current layout. */

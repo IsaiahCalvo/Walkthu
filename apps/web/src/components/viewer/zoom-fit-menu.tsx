@@ -9,6 +9,8 @@ import {
   type CSSProperties,
 } from "react";
 import { FitIcon } from "./zoom-control-primitives";
+import { isWebFeatureOn } from "@/lib/release-channel";
+import { PAGE_SPREADS, setPageSpread, usePageSpreadSetting } from "./page-spread";
 import {
   FIT_OPTIONS,
   getFitLabel,
@@ -34,6 +36,11 @@ export function ZoomFitMenu({
   onFitHeight: () => void;
 }) {
   const [fitOpen, setFitOpen] = useState(false);
+  const [spreadsEnabled, setSpreadsEnabled] = useState(false);
+  const spread = usePageSpreadSetting();
+  useEffect(() => {
+    queueMicrotask(() => setSpreadsEnabled(isWebFeatureOn("page-spreads")));
+  }, []);
   const fitButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
@@ -111,6 +118,26 @@ export function ZoomFitMenu({
               <span>{option.label}</span>
             </button>
           ))}
+          {spreadsEnabled ? (
+            <div role="group" aria-label="Page view" className="mt-0.5 border-t border-[var(--border-2)] pt-0.5">
+              {PAGE_SPREADS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={spread === option.id}
+                  data-active={spread === option.id}
+                  onClick={() => {
+                    setPageSpread(option.id);
+                    setFitOpen(false);
+                  }}
+                  className="flex h-8 w-full items-center gap-1.5 rounded px-2 text-left text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)]"
+                >
+                  <SpreadIcon spread={option.id} />
+                  <span>{option.label}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
       <button
@@ -162,5 +189,25 @@ export function ZoomFitMenu({
         ) : null}
       </button>
     </div>
+  );
+}
+
+function SpreadIcon({ spread }: { spread: "single" | "double" | "cover" }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.3">
+      {spread === "single" ? <rect x="5" y="2.5" width="6" height="11" rx="0.5" /> : null}
+      {spread === "double" ? (
+        <>
+          <rect x="1.5" y="2.5" width="6" height="11" rx="0.5" />
+          <rect x="8.5" y="2.5" width="6" height="11" rx="0.5" />
+        </>
+      ) : null}
+      {spread === "cover" ? (
+        <>
+          <rect x="8.5" y="2.5" width="6" height="11" rx="0.5" />
+          <path d="M1.5 2.5h6v11h-6" strokeDasharray="1.5 1.5" />
+        </>
+      ) : null}
+    </svg>
   );
 }

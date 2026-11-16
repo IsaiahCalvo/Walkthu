@@ -52,6 +52,11 @@ export const FEATURE_FLAGS = Object.freeze({
       "Properties panel: a card with typed X, Y, W, H and Turn for the picked marks (mark menu > Properties)",
     stage: "beta",
   }),
+  "page-spreads": Object.freeze({
+    label:
+      "Page view in the fit menu: Single, Double or Cover (pages side by side, like an open book)",
+    stage: "beta",
+  }),
   ruler: Object.freeze({
     label:
       "Ruler: a straight edge over the pages; pen and highlighter lines drawn along it come out straight",
