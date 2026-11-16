@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ExpoLinking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
@@ -80,7 +91,10 @@ export function AuthScreen() {
   }
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      style={[styles.screen, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
+    >
       <Pressable
         accessibilityLabel="Walkthrough"
         onPress={() => {
@@ -146,7 +160,7 @@ export function AuthScreen() {
         {pending === "finishing" ? <Text style={[type.meta, styles.finishing]}>Finishing sign-in…</Text> : null}
       </View>
       <Text style={[type.meta, styles.foot]}>Your walkthroughs save on this phone and sync when there is signal.</Text>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

@@ -100,7 +100,8 @@ export function DashboardScreen({
         </Pressable>
       </View>
 
-      <DashboardSyncStatus message={syncMessage} style={styles.syncMessage} />
+      {/* "Up to date." is the normal case and needs no banner. */}
+      <DashboardSyncStatus message={syncMessage === "Up to date." ? null : syncMessage} style={styles.syncMessage} />
 
       <ScrollView
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.inkMuted} />}

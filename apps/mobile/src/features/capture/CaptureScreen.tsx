@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  Keyboard,
   Modal,
   PermissionsAndroid,
   Platform,
@@ -311,6 +312,7 @@ export function CaptureScreen({
     }
     setSelectedNoteId(null);
     setNoteText("");
+    Keyboard.dismiss();
     await reloadLocalContent();
   }
 

@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import { Button } from "@/components/ui";
+import { colors, fonts, type } from "@/theme";
 
 export function CameraCapture({
   onCapture,
@@ -16,13 +18,9 @@ export function CameraCapture({
   if (!permission?.granted) {
     return (
       <View style={styles.permission}>
-        <Text style={styles.permissionText}>Camera access is needed for capture.</Text>
-        <Pressable onPress={requestPermission} style={styles.button}>
-          <Text style={styles.buttonText}>Allow camera</Text>
-        </Pressable>
-        <Pressable onPress={onClose} style={styles.secondaryButton}>
-          <Text>Close</Text>
-        </Pressable>
+        <Text style={styles.permissionText}>Walkthru needs the camera to add photos and videos to nodes.</Text>
+        <Button label="Allow camera" kind="primary" onPress={() => void requestPermission()} />
+        <Button label="Close" kind="quiet" onPress={onClose} />
       </View>
     );
   }
@@ -53,17 +51,26 @@ export function CameraCapture({
     <View style={styles.container}>
       <CameraView ref={camera} style={styles.camera} mode="video" mute />
       <View style={styles.controls}>
-        <Pressable onPress={takePhoto} style={styles.button}>
-          <Text style={styles.buttonText}>Photo</Text>
+        <Pressable onPress={onClose} style={styles.side} accessibilityRole="button">
+          <Text style={styles.sideText}>Close</Text>
         </Pressable>
         <Pressable
-          onPress={toggleVideo}
-          style={[styles.button, recording && styles.recording]}
+          onPress={() => void takePhoto()}
+          disabled={recording}
+          accessibilityRole="button"
+          accessibilityLabel="Take photo"
+          style={[styles.shutter, recording && styles.dim]}
         >
-          <Text style={styles.buttonText}>{recording ? "Stop" : "Muted video"}</Text>
+          <View style={styles.shutterInner} />
         </Pressable>
-        <Pressable onPress={onClose} style={styles.secondaryButton}>
-          <Text>Close</Text>
+        <Pressable
+          onPress={() => void toggleVideo()}
+          accessibilityRole="button"
+          accessibilityLabel={recording ? "Stop video" : "Record video without sound"}
+          style={styles.side}
+        >
+          <View style={[styles.videoDot, recording && styles.videoStop]} />
+          <Text style={styles.sideText}>{recording ? "Stop" : "Video"}</Text>
         </Pressable>
       </View>
     </View>
@@ -77,32 +84,36 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    bottom: 28,
+    bottom: 0,
+    paddingTop: 18,
+    paddingBottom: 40,
     flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    backgroundColor: "#131315cc",
+  },
+  side: { width: 84, alignItems: "center", gap: 6, paddingVertical: 8 },
+  sideText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
+  shutter: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    borderWidth: 3,
+    borderColor: colors.ink,
+    alignItems: "center",
     justifyContent: "center",
-    gap: 10,
   },
-  button: {
-    backgroundColor: "#2563eb",
-    borderRadius: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  recording: { backgroundColor: "#b42318" },
-  buttonText: { color: "#fff", fontWeight: "700" },
-  secondaryButton: {
-    backgroundColor: "#fff",
-    borderRadius: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
+  shutterInner: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.ink },
+  dim: { opacity: 0.4 },
+  videoDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: colors.danger },
+  videoStop: { borderRadius: 2 },
   permission: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    padding: 20,
+    padding: 24,
     gap: 12,
-    backgroundColor: "#f7f8fa",
+    backgroundColor: colors.paperDeep,
   },
-  permissionText: { color: "#344054", textAlign: "center" },
+  permissionText: { ...type.body, textAlign: "center", marginBottom: 6 },
 });
