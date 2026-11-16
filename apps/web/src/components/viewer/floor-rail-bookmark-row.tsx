@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import {
   BOOKMARK_INDENTATION_WIDTH,
   type BookmarkKeyboardMove,
@@ -55,7 +56,15 @@ export function BookmarkRow({
     transition,
     isDragging,
     isSorting,
-  } = useSortable({ id: bookmark.id });
+  } = useSortable({ id: bookmark.id, transition: dragGlide() });
+  const dropRef = useDropGlide<HTMLDivElement>(isDragging);
+  const setMovingRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setDraggableNodeRef(node);
+      dropRef.current = node;
+    },
+    [setDraggableNodeRef, dropRef],
+  );
   const [editName, setEditName] = useState(bookmark.name);
   const [editSheet, setEditSheet] = useState(
     bookmark.sheetNumber ? String(bookmark.sheetNumber) : "",
@@ -118,11 +127,11 @@ export function BookmarkRow({
       className="bookmark-tree-item relative py-px"
       style={{
         marginLeft: isDragging ? undefined : rowInset,
-        opacity: isDragging ? 0.92 : 1,
       }}
     >
       <div
-        ref={setDraggableNodeRef}
+        ref={setMovingRef}
+        data-drag-lifted={isDragging ? "" : undefined}
         className="flex h-[31px] items-center gap-[3px] rounded-[5px] border border-[var(--border-1)] px-1 py-[3px] text-[var(--text-primary)]"
         style={{
           transform: sortableTransform,
@@ -130,7 +139,6 @@ export function BookmarkRow({
           marginLeft: isDragging ? rowInset : undefined,
           width: isDragging ? `calc(100% - ${rowInset}px)` : "100%",
           background: isSelected ? "var(--bg-elev-3)" : "var(--bg-chrome)",
-          boxShadow: isDragging ? "0 12px 24px rgba(0,0,0,0.32)" : "none",
           pointerEvents: isSorting ? "none" : undefined,
           zIndex: isDragging ? 2 : undefined,
           position: "relative",

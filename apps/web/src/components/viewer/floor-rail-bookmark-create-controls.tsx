@@ -87,6 +87,9 @@ export function BookmarkCreateMenu({
                 placeholder="Bookmark name"
                 value={newBookmarkName}
                 onChange={(event) => onBookmarkNameChange(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") onCreateBookmark();
+                }}
                 className="mb-2 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
               />
               <label className="sr-only" htmlFor={`${menuId}-sheet`}>
@@ -102,6 +105,9 @@ export function BookmarkCreateMenu({
                     normalizeBookmarkSheetInput(event.target.value, entriesLength),
                   )
                 }
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") onCreateBookmark();
+                }}
                 inputMode="numeric"
                 pattern="[0-9]*"
                 className="mb-2 w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-2 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
