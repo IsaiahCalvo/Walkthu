@@ -74,7 +74,9 @@ export default async function RootLayout({
             <TabShellWrapper user={user}>{children}</TabShellWrapper>
           </AppViewport>
         ) : (
-          children
+          // Signed-out pages (sign-in, invites, share links, Try) need the
+          // same notch and home-bar edges: viewportFit is "cover".
+          <AppViewport>{children}</AppViewport>
         )}
         {appearanceScript ? <AppearanceSync /> : null}
         <CrashReporter />

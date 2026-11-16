@@ -42,13 +42,13 @@ export function SettingsView({
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
   return (
-    <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[240px_1fr] max-sm:grid-cols-1">
+    <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[240px_1fr] max-lg:grid-cols-[176px_1fr] max-sm:grid-cols-1">
       <aside
         aria-label="Settings navigation"
         className="border-r max-sm:border-b max-sm:border-r-0"
         style={{ borderColor: "var(--rule)" }}
       >
-        <div className="sticky top-0 py-14 pr-6 max-sm:static max-sm:py-2 max-sm:pr-0">
+        <div className="sticky top-0 py-14 pr-6 max-lg:py-8 max-lg:pr-3 max-sm:static max-sm:py-2 max-sm:pr-0">
           <p
             className="mb-4 px-4 font-mono text-[10.5px] uppercase tracking-[0.18em] max-sm:hidden"
             style={{ color: "var(--ink-quiet)" }}
@@ -82,7 +82,7 @@ export function SettingsView({
         </div>
       </aside>
 
-      <main className="max-w-[760px] px-14 py-14 max-sm:min-w-0 max-sm:px-4 max-sm:py-6">
+      <main className="min-w-0 max-w-[760px] px-14 py-14 max-lg:px-8 max-lg:py-8 max-sm:px-4 max-sm:py-6">
         <p
           className="font-mono text-[11px] uppercase tracking-[0.18em]"
           style={{ color: "var(--ink-quiet)" }}
@@ -90,7 +90,7 @@ export function SettingsView({
           Settings · {currentLabel}
         </p>
         <h1
-          className="mb-3 mt-3 text-[44px] font-medium leading-[1.05] tracking-[-0.02em] max-sm:text-[32px]"
+          className="mb-3 mt-3 text-[44px] font-medium leading-[1.05] tracking-[-0.02em] max-sm:text-[32px] [@media(max-height:500px)]:text-[28px]"
           style={{ color: "var(--ink)" }}
         >
           {currentLabel}
