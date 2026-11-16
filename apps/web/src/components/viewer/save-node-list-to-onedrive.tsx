@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 
-type State = { kind: "idle" } | { kind: "busy"; text: string } | { kind: "done"; name: string; webUrl: string | null } | { kind: "error"; text: string };
+type State = { kind: "idle" } | { kind: "busy"; text: string; connecting?: boolean } | { kind: "done"; name: string; webUrl: string | null } | { kind: "error"; text: string; connect?: boolean };
 
 /**
  * Save node list to OneDrive (Nightly flag `onedrive`): the same CSV as
@@ -30,10 +31,10 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
     const bytes = new Uint8Array(await response.arrayBuffer());
     let saved = await drive.saveToOneDrive(client, { name, bytes });
     if (drive.isDriveError(saved) && (saved.code === "not_connected" || saved.code === "reconnect")) {
-      setState({ kind: "busy", text: "Finish signing in to Microsoft in the new tab…" });
+      setState({ kind: "busy", text: "Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.", connecting: true });
       const connected = await drive.connectMicrosoft(client);
       if (!connected.ok) {
-        setState({ kind: "error", text: connected.error });
+        setState({ kind: "error", text: connected.error, connect: true });
         return;
       }
       setState({ kind: "busy", text: "Saving to OneDrive…" });
@@ -60,6 +61,9 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
           {state.text}
         </p>
       ) : null}
+      {/* While Connect waits it sees a typed code on its own; after it gave up, save again. */}
+      {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
+      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void save()} /> : null}
       {state.kind === "done" ? (
         <p className="pb-1 text-[var(--text-muted)]">
           Saved in OneDrive › Walkthru as{" "}
