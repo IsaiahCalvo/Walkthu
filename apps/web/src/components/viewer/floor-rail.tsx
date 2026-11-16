@@ -109,11 +109,12 @@ export function FloorRail({
   return (
     // The slot holds the rail's place in the row. On a phone it stays 48 px
     // while the open rail floats over the canvas (272 px of a 390 px screen
-    // left the sheet a sliver).
+    // left the sheet a sliver). Open, it also sits above the pinned tools bar
+    // (z-75), which would otherwise cover the rail's footer tools.
     <div
       data-testid="floor-rail-slot"
       className={`relative z-50 h-full shrink-0 transition-[width] duration-200 ease-out ${
-        isCollapsed ? "w-12" : "w-[272px] max-sm:w-12"
+        isCollapsed ? "w-12" : "w-[272px] max-sm:z-[80] max-sm:w-12"
       }`}
     >
     <aside

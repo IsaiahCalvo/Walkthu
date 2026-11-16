@@ -574,9 +574,11 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 ) : null}
               </div>
 
+              {/* On a phone the slot stays rail-wide and the open panel floats
+                  left over the drawing, so the slot must not clip it there. */}
               <div
                 id={notesRailRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)]"
+                className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)] max-sm:overflow-visible"
               />
               {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
               <div

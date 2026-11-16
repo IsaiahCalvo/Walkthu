@@ -167,7 +167,7 @@ export function TemplatesPanel({ templates }: Props) {
   return (
     <div
       style={editorialVars}
-      className="mx-auto w-full max-w-[1240px] px-10 py-10"
+      className="mx-auto w-full max-w-[1240px] px-10 py-10 max-sm:px-4 max-sm:py-6"
     >
       <TemplatesPanelHeader
         templateCount={templates.length}

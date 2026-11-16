@@ -6,16 +6,20 @@ import {
   arrow,
   flip,
   offset,
+  shift,
   useFloating,
 } from "@floating-ui/react";
+import { usePhoneWidth } from "../use-phone-width";
 
 const STABLE_PIN_BASE = 22;
 
-export function getPopupScaleFactors(zoom: number) {
+export function getPopupScaleFactors(zoom: number, phone = false) {
   const safeZoom = Math.max(zoom, 0.01);
   return {
     pinVisualScale: safeZoom,
-    popupScale: Math.min(safeZoom, 1),
+    // A whole page on a phone sits near 25% zoom; a pop-up shrunk to match
+    // can't be read or tapped, so on a phone it keeps its full size.
+    popupScale: phone ? 1 : Math.min(safeZoom, 1),
   };
 }
 
@@ -39,7 +43,8 @@ export function usePopupFloatingPosition({
   zoom: number;
 }) {
   const [arrowElement, setArrowElement] = useState<SVGSVGElement | null>(null);
-  const { pinVisualScale, popupScale } = getPopupScaleFactors(zoom);
+  const phone = usePhoneWidth();
+  const { pinVisualScale, popupScale } = getPopupScaleFactors(zoom, phone);
 
   // Virtual reference for Floating UI. Returns a square at the pin's visual
   // center sized to match the pin's actual on-screen size. Hover scale is
@@ -99,9 +104,22 @@ export function usePopupFloatingPosition({
       // portal root's top edge. shift() remains intentionally absent so side
       // chrome can paint over the popup instead of pushing it.
       flip({ padding: 8 }),
+      // A phone has no room to lose: there the full-size pop-up slides
+      // sideways to stay on the drawing, clear of the two rails.
+      ...(phone
+        ? [
+            shift({
+              padding: 8,
+              boundary:
+                pinElement?.closest<HTMLElement>(
+                  '[data-testid="viewer-viewport"]',
+                ) ?? undefined,
+            }),
+          ]
+        : []),
       ...(arrowElement ? [arrow({ element: arrowElement })] : []),
     ],
-    [arrowElement, pinGapPx],
+    [arrowElement, phone, pinElement, pinGapPx],
   );
 
   const { refs, floatingStyles, context, placement } = useFloating({
