@@ -27,6 +27,7 @@ static adc_oneshot_unit_handle_t adc;
 static adc_cali_handle_t cali;
 static bool cali_ok;
 static uint16_t last_batt_mv;
+static i2c_master_dev_handle_t gauge;   /* MAX17048 on v0.3 boards; NULL on v0.2 (battery read from the ADC divider) */
 static i2s_chan_handle_t mic;
 static RingbufHandle_t mic_ring;
 static volatile bool mic_on, mic_overflow, mic_lost;
@@ -76,8 +77,14 @@ void board_init(void) {
   for (int w = 0; w < 4; w++) hal_led(w, false);
   gpio_config_t in = { .pin_bit_mask = (1ULL << PIN_BTN_MARK), .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE };
   gpio_config(&in);
-  gpio_config_t vb = { .pin_bit_mask = (1ULL << PIN_VBUS_SENSE), .mode = GPIO_MODE_INPUT };
+  /* Charger PGOOD and CHG are open drain with 100k pull-ups on the board; the inside pull-ups only back them up. */
+  gpio_config_t vb = { .pin_bit_mask = (1ULL << PIN_VBUS_SENSE) | (1ULL << PIN_CHG_N), .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE };
   gpio_config(&vb);
+  /* v0.3 has a fuel gauge; its answer to a probe tells the two boards apart. */
+  if (i2c_master_probe(g_i2c, I2C_ADDR_GAUGE, 20) == ESP_OK) {
+    i2c_device_config_t gc = { .dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = I2C_ADDR_GAUGE, .scl_speed_hz = 400000 };
+    if (i2c_master_bus_add_device(g_i2c, &gc, &gauge) != ESP_OK) gauge = NULL;
+  }
 
   adc_oneshot_unit_init_cfg_t ac = { .unit_id = ADC_UNIT_1 };
   ESP_ERROR_CHECK(adc_oneshot_new_unit(&ac, &adc));
@@ -140,6 +147,13 @@ void hal_led(int w, bool on) {
 /* Battery in mV, 0 if it could not be read. Call from the main loop only (the ADC driver is not
  * shared safely); other tasks use wt_core_batt_mv(). */
 uint16_t hal_batt_mv(void) {
+  if (gauge) {
+    /* MAX17048 VCELL (register 0x02): 16 bits, big-endian, 78.125 uV a step */
+    uint8_t reg = 0x02, b[2];
+    if (i2c_master_transmit_receive(gauge, &reg, 1, b, 2, 20) != ESP_OK) return 0;
+    last_batt_mv = (uint16_t)((((uint32_t)b[0] << 8 | b[1]) * 78125u) / 1000000u);
+    return last_batt_mv;
+  }
   int sum = 0, got = 0;
   for (int i = 0; i < 8; i++) {
     int raw = 0, mv = 0;
@@ -151,12 +165,13 @@ uint16_t hal_batt_mv(void) {
   last_batt_mv = (uint16_t)(sum / got * 2);       /* 1M/1M divider */
   return last_batt_mv;
 }
-bool hal_usb_power(void) { return gpio_get_level(PIN_VBUS_SENSE) == 1; }
-/* No charger status pin on this board: on USB power and below "full" is taken as charging. */
-bool hal_charging(void) { return hal_usb_power() && last_batt_mv < 4150; }
+/* v0.3: the charger's PGOOD pin pulls low while USB power is good. */
+bool hal_usb_power(void) { return gpio_get_level(PIN_VBUS_SENSE) == 0; }
+/* v0.3: the charger's CHG pin (behind D7) pulls low while it charges. */
+bool hal_charging(void) { return hal_usb_power() && gpio_get_level(PIN_CHG_N) == 0; }
 
 void hal_health(wt_health_t *h) {
-  h->flags = g_sensor_faults | (cali_ok ? 0 : WT_HEALTH_ADC_UNCAL) | (mic_lost ? WT_HEALTH_AUDIO_LOST : 0);
+  h->flags = g_sensor_faults | (gauge || cali_ok ? 0 : WT_HEALTH_ADC_UNCAL) | (mic_lost ? WT_HEALTH_AUDIO_LOST : 0);
   h->i2c_errors = g_i2c_errors; h->imu_overflows = g_imu_overflows;
 }
 
@@ -200,10 +215,10 @@ void hal_deep_sleep(int wake) {
     rtc_gpio_pulldown_dis(PIN_BTN_MARK); rtc_gpio_pullup_en(PIN_BTN_MARK);
     esp_sleep_enable_ext1_wakeup_io(1ULL << PIN_BTN_MARK, ESP_EXT1_WAKEUP_ANY_LOW);
   }
-  /* USB power: the 10k/15k divider drives this pin both ways, so no pull is wanted. */
+  /* USB power: PGOOD is open drain with a 100k pull-up and goes low when USB is plugged in. */
   rtc_gpio_init(PIN_VBUS_SENSE);
   rtc_gpio_set_direction(PIN_VBUS_SENSE, RTC_GPIO_MODE_INPUT_ONLY);
-  rtc_gpio_pullup_dis(PIN_VBUS_SENSE); rtc_gpio_pulldown_dis(PIN_VBUS_SENSE);
-  esp_sleep_enable_ext0_wakeup(PIN_VBUS_SENSE, 1);
+  rtc_gpio_pulldown_dis(PIN_VBUS_SENSE); rtc_gpio_pullup_en(PIN_VBUS_SENSE);
+  esp_sleep_enable_ext0_wakeup(PIN_VBUS_SENSE, 0);
   esp_deep_sleep_start();
 }

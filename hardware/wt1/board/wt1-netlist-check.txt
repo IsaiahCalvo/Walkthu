@@ -1,0 +1,72 @@
+** WT-1 v0.3 netlist check **
+ok   every net joins at least two pins (55 nets)
+ok   GPIO35-37 (octal PSRAM inside the N16R8 module) are not used
+ok   GPIO26-32 (module flash) are not on module pins and not used
+ok   strapping pins GPIO3, GPIO45, GPIO46 are left open
+ok   strapping pin GPIO0 is used only for BOOT (10k pull-up + button)
+ok   32.768 kHz crystal is on GPIO15 / GPIO16 and nothing else is
+ok   crystal nets carry only the crystal, one load cap each and the module pin
+ok   USB data on GPIO19 / GPIO20
+ok   wake-capable signal BTN_MARK is on an RTC pin (GPIO7)
+ok   wake-capable signal USB_PGOOD_N is on an RTC pin (GPIO2)
+ok   wake-capable signal IMU_INT1 is on an RTC pin (GPIO4)
+ok   wake-capable signal IMU2_INT1 is on an RTC pin (GPIO14)
+ok   wake-capable signal GAUGE_ALRT_N is on an RTC pin (GPIO6)
+ok   wake-capable signal CELL_WAKE is on an RTC pin (GPIO21)
+ok   fallback battery ADC is on ADC1 (GPIO1), usable with Wi-Fi on
+note pin budget: IO0=BOOT, IO1=VBAT_SENSE, IO2=USB_PGOOD_N, IO4=IMU_INT1, IO5=MAG_INT, IO6=GAUGE_ALRT_N, IO7=BTN_MARK, IO8=I2C_SDA, IO9=I2C_SCL, IO10=I2S_SCK, IO11=I2S_WS, IO12=I2S_SD, IO13=MIC_EN_N, IO14=IMU2_INT1, IO15=XTAL_32K_P, IO16=XTAL_32K_N, IO17=LED_B2, IO18=LED_B3, IO19=USB_DN, IO20=USB_DP, IO21=CELL_WAKE, IO38=LED_STATUS, IO39=LED_B1, IO40=HAPTIC, IO41=CHG_N, IO42=CELL_EN, IO43=UART_TX, IO44=UART_RX, IO47=CELL_TX, IO48=CELL_RX
+note free GPIO after v0.3: none (GPIO3, 45, 46 are straps; 35-37 PSRAM; 43/44 are the UART test pads)
+ok   every part on the I2C bus has an address listed: ['U10', 'U11', 'U12', 'U5', 'U6', 'U7', 'U9']
+ok   I2C addresses are all different: U12 LTR-303ALS 0x29, U6 MMC5983MA 0x30, U9 MAX17048 0x36, U11 SHT40 0x44, U7 LPS22DF 0x5C, U5 ICM-42688-P 0x68, U10 LSM6DSV16X 0x6A
+ok   I2C_SDA: one 2.2k pull-up, est. 79 pF -> rise 147 ns (limit 300), sink 1.5 mA (limit 3)
+ok   I2C_SCL: one 2.2k pull-up, est. 79 pF -> rise 147 ns (limit 300), sink 1.5 mA (limit 3)
+ok   BTN_MARK has a fitted resistor to +3V3
+ok   USB_PGOOD_N has a fitted resistor to +3V3
+ok   CHG_N has a fitted resistor to +3V3
+ok   GAUGE_ALRT_N has a fitted resistor to +3V3
+ok   EN has a fitted resistor to +3V3
+ok   BOOT has a fitted resistor to +3V3
+ok   MIC_EN_N has a fitted resistor to +3V3
+ok   HAPTIC has a fitted resistor to GND
+ok   LDO_EN has a fitted resistor to GND
+ok   CC1 has a fitted resistor to GND
+ok   CC2 has a fitted resistor to GND
+ok   no path from USB or battery power into an ESP32 pin when the 3.3 V rail is off (D7 blocks the charge-light node)
+ok   slide switch drives the regulator enable, not the battery line
+ok   microphone power goes through Q1 (off when MIC_EN_N is high or floating)
+ok   charge current 405 mA typical (362-443) from R5 2.2k
+ok   charger ILIM resistor fitted (3.3k, 488 mA); input mode is the fixed 500 mA USB setting (EN2 low, EN1 = USB present)
+ok   charger: CE low (charge on), EN2 low, TD low (termination on), TMR open (default 5 h safety timer)
+ok   charger TS pin goes to the cell's NTC on J2 pin 2; R21 stand-in is not fitted
+ok   fuel gauge is powered from the cell side (keeps tracking with the switch off)
+note not fitted: ['C5', 'D6', 'R21', 'R7', 'R8']; build notes: M1 (hand-fit), U10 (boards 4 and 5 only)
+** 0 failed **
+** WT-1 v0.3 board check **
+ok   all pads connected (0 open connections)
+ok   antenna-reserve end (y >= 38 mm): parts reaching into it ['C14', 'C23', 'H2', 'U11', 'U7'], none over 1 mm tall
+ok   no copper pour below y = 37.70 mm (reserve starts at 38)
+ok   magnet sensor to USB-C (J1): 33.1 mm (rule: 10 or more)
+ok   magnet sensor to battery connector (J2): 20.3 mm (rule: 10 or more)
+ok   magnet sensor to charger (U2): 26.7 mm (rule: 10 or more)
+ok   magnet sensor to regulator (U3): 30.7 mm (rule: 10 or more)
+ok   magnet sensor to motor pads (MP1): 27.1 mm (rule: 10 or more)
+ok   magnet sensor to slide switch (SW1): 34.4 mm (rule: 10 or more)
+ok   magnet sensor to nearest LED (D3): 29.7 mm (rule: 10 or more)
+ok   magnet sensor to the battery bay: 35.0 mm
+ok   magnet sensor to nearest CHG_LED_K track: 21.9 mm (rule: 10 or more)
+ok   magnet sensor to nearest LED_B1_K track: 30.1 mm (rule: 10 or more)
+ok   magnet sensor to nearest LED_B2_K track: 31.7 mm (rule: 10 or more)
+ok   magnet sensor to nearest LED_B3_K track: 34.1 mm (rule: 10 or more)
+ok   magnet sensor to nearest LED_K track: 36.6 mm (rule: 10 or more)
+ok   magnet sensor to nearest MOTOR_N track: 29.3 mm (rule: 10 or more)
+ok   magnet sensor to nearest VBAT track: 19.6 mm (rule: 10 or more)
+ok   magnet sensor to nearest VBUS track: 24.2 mm (rule: 10 or more)
+ok   magnet sensor to nearest VBUS_DOCK track: 24.5 mm (rule: 10 or more)
+ok   magnet sensor to nearest VSYS track: 30.0 mm (rule: 10 or more)
+note magnet sensor to the module's 3.3 V pin (bursts up to ~350 mA, fed through the inner plane): 14.1 mm
+ok   I2C_SDA: 70 mm of track -> about 62 pF -> rise 116 ns with 2.2k (limit 300 ns at 400 kHz)
+ok   I2C_SCL: 79 mm of track -> about 63 pF -> rise 118 ns with 2.2k (limit 300 ns at 400 kHz)
+ok   XTAL_32K_P track length 3.5 mm (keep under 8)
+ok   XTAL_32K_N track length 3.5 mm (keep under 8)
+note track length, mm: VBUS 40, VBAT 17, VSYS 20, USB_DP 44, USB_DN 33
+** 0 failed **
