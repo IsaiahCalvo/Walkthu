@@ -34,7 +34,7 @@ export default async function UpdatePasswordPage({
       <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center px-5 py-6 sm:py-10">
         <Link
           href="/"
-          aria-label="Walkthrough home"
+          aria-label="Walkthru home"
           className="mb-6 inline-flex text-[var(--text-primary)]"
         >
           <WalkthroughLogo size={28} />

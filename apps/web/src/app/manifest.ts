@@ -5,8 +5,8 @@ import type { MetadataRoute } from "next";
 // (copied from walkthrough-logo-kit/png/icon-{192,512}.png).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Walkthrough",
-    short_name: "Walkthrough",
+    name: "Walkthru",
+    short_name: "Walkthru",
     description:
       "Capture site visits as spatial records, not scattered files.",
     start_url: "/",

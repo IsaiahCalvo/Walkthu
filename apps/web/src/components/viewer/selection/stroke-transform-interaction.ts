@@ -1,3 +1,4 @@
+import { svgScreenTransform } from "../svg-screen-transform";
 import {
   clientPointToLocalFraction,
   unturnedScreenSize,
@@ -158,6 +159,18 @@ export function clientPointInSvg(
   clientX: number,
   clientY: number,
 ): { x: number; y: number } | null {
+  const screen = svgScreenTransform(svg);
+  if (screen) {
+    const determinant = screen.a * screen.d - screen.b * screen.c;
+    if (Math.abs(determinant) > 1e-12) {
+      const x = clientX - screen.e;
+      const y = clientY - screen.f;
+      return {
+        x: (screen.d * x - screen.c * y) / determinant,
+        y: (screen.a * y - screen.b * x) / determinant,
+      };
+    }
+  }
   const matrix = svg.getScreenCTM?.();
   if (matrix && typeof svg.createSVGPoint === "function") {
     try {
@@ -186,17 +199,14 @@ export function svgPointToClient(
   x: number,
   y: number,
 ): { x: number; y: number } | null {
-  const matrix = svg.getScreenCTM?.();
-  if (!matrix || typeof svg.createSVGPoint !== "function") return null;
-  const point = svg.createSVGPoint();
-  point.x = x;
-  point.y = y;
-  const client = point.matrixTransform(matrix);
-  return Number.isFinite(client.x) && Number.isFinite(client.y) ? { x: client.x, y: client.y } : null;
+  const m = svgScreenTransform(svg);
+  if (!m) return null;
+  const client = { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f };
+  return Number.isFinite(client.x) && Number.isFinite(client.y) ? client : null;
 }
 
 export function screenToLocalScale(svg: SVGSVGElement | null): number {
-  const matrix = svg?.getScreenCTM?.();
+  const matrix = svg ? (svgScreenTransform(svg) ?? svg.getScreenCTM?.()) : null;
   if (!matrix) return 1;
   const xScale = Math.hypot(matrix.a, matrix.b);
   const yScale = Math.hypot(matrix.c, matrix.d);

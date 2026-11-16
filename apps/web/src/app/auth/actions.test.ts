@@ -173,6 +173,16 @@ describe("auth actions", () => {
     expect(createClientMock).not.toHaveBeenCalled();
   });
 
+  it("rejects a short password before Supabase on sign up", async () => {
+    const error = await captureRedirect(
+      signUpAction(credentials("person@example.com", "short")),
+    );
+
+    expect(error.url).toContain("view=create");
+    expect(error.url).toContain("Use%20at%20least%208%20characters");
+    expect(createClientMock).not.toHaveBeenCalled();
+  });
+
   it("returns the same external outcome for a new and duplicate signup", async () => {
     signUpMock
       .mockResolvedValueOnce({
@@ -185,10 +195,10 @@ describe("auth actions", () => {
       });
 
     const accepted = await captureRedirect(
-      signUpAction(credentials("person@example.com", "secret")),
+      signUpAction(credentials("person@example.com", "long-enough-1")),
     );
     const duplicate = await captureRedirect(
-      signUpAction(credentials("person@example.com", "secret")),
+      signUpAction(credentials("person@example.com", "long-enough-1")),
     );
 
     expect(accepted.url).toBe(duplicate.url);

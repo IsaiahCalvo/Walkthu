@@ -35,8 +35,8 @@ export default async function Home() {
               Start with your account
             </h2>
             <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
-              Sign in with your username and password, or create an account in
-              the next view.
+              Sign in with Google, Microsoft or your email. It is the same
+              account you use in Survey.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
               <Link

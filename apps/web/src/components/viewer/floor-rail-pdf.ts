@@ -1,4 +1,5 @@
 import { loadCachedPdfBytesWithin } from "@/lib/device-cache/pdf-byte-cache";
+import { pagePreviewScale } from "./use-pdf-page-preview";
 import type { SearchRectangle, SheetEntry } from "./floor-rail-model";
 
 type PdfjsModule = (typeof import("react-pdf"))["pdfjs"];
@@ -45,7 +46,6 @@ export type PageTextData = {
 };
 
 const PDF_DPI_FACTOR = 96 / 72;
-const THUMBNAIL_SCALE = 0.18;
 const THUMBNAIL_JPEG_QUALITY = 0.72;
 
 // These ratios pad measured glyph bounds enough to remain legible across
@@ -621,7 +621,9 @@ export async function renderPdfThumbnail(
   if (entry.assetFormat !== "pdf" || !entry.signedUrl) return null;
   const doc = await loadPdfDocument(entry, pdfCache);
   const page = await doc.getPage(entry.pageIndex + 1);
-  const viewport = page.getViewport({ scale: THUMBNAIL_SCALE });
+  const viewport = page.getViewport({
+    scale: pagePreviewScale(page.getViewport({ scale: 1 }).width),
+  });
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) return null;

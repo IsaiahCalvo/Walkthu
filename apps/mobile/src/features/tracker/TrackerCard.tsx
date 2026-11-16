@@ -1,0 +1,173 @@
+// Nightly only ("you-are-here" flag). Pairs a WT-1 worn tracker, and starts and stops it
+// with the walk recording. Simulated until the app has a development build with Bluetooth.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  SimulatedTrackerTransport,
+  TrackerPairing,
+  TrackerSession,
+  type PairingState,
+  type TrackerTransport,
+} from "@walkthrough/shared";
+import { colors, fonts, radius } from "@/theme";
+import { saveTrackerLog } from "./trackerLogFile";
+import { trackerLogPayload } from "./trackerLogPayload";
+
+type Props = {
+  walkthroughId: string;
+  /** True while the walk's master audio is recording; the tracker follows it. */
+  recording: boolean;
+  /** Real Bluetooth later (BlePlxTrackerTransport); simulated by default. */
+  transport?: TrackerTransport;
+};
+
+function signalBars(rssi: number) {
+  return rssi > -55 ? "▂▄▆█" : rssi > -65 ? "▂▄▆" : rssi > -75 ? "▂▄" : "▂";
+}
+
+export function TrackerCard({ walkthroughId, recording, transport: given }: Props) {
+  const transport = useMemo(() => given ?? new SimulatedTrackerTransport(), [given]);
+  const pairing = useMemo(() => new TrackerPairing(transport), [transport]);
+  const [state, setState] = useState<PairingState>(pairing.state);
+  const sessionRef = useRef<TrackerSession | null>(null);
+  const pairedId = useRef("");
+  const stopping = useRef(false);
+  const [, rerender] = useState(0);
+  const [saved, setSaved] = useState<string | null>(null);
+
+  useEffect(() => {
+    const off = pairing.subscribe(setState);
+    return () => {
+      off();
+      void pairing.cancel();
+    };
+  }, [pairing]);
+
+  useEffect(() => {
+    if (state.step !== "paired" || sessionRef.current || !pairing.connection) return;
+    pairedId.current = state.tracker.id;
+    const s = new TrackerSession(transport, state.tracker.id);
+    sessionRef.current = s;
+    s.onChange(() => rerender((x) => x + 1));
+    void s.connect(pairing.connection);
+  }, [state, pairing, transport]);
+
+  const session = sessionRef.current;
+
+  // Follow the walk recording: start with it, stop and save with it.
+  useEffect(() => {
+    if (!session) return;
+    if (recording && (session.state === "ready" || session.state === "stopped")) void session.start();
+    if (!recording && !stopping.current && (session.state === "tracking" || session.state === "reconnecting")) {
+      stopping.current = true;
+      void session.stop().finally(() => (stopping.current = false)).then(async () => {
+        const payload = trackerLogPayload(pairedId.current, session.log, session.timeSync);
+        try {
+          await saveTrackerLog(walkthroughId, payload);
+          setSaved(`Saved ${payload.log.imu.length} motion samples with this walk`);
+        } catch {
+          setSaved("Couldn't save the tracker data on this phone.");
+        }
+      });
+    }
+  }, [recording, session, session?.state, walkthroughId]);
+
+  const battery = session?.status?.batteryPct ?? (state.step === "paired" ? state.tracker.batteryPct : null);
+
+  return (
+    <View style={styles.panel} testID="tracker-card">
+      <Text style={styles.title}>Worn tracker</Text>
+
+      {state.step === "idle" ? (
+        <>
+          <Text style={styles.body}>Switch the tracker on and hold it near this phone.</Text>
+          <Pressable style={styles.primary} onPress={() => pairing.startScan()}>
+            <Text style={styles.primaryText}>Find tracker</Text>
+          </Pressable>
+        </>
+      ) : null}
+
+      {state.step === "scanning" ? (
+        <>
+          <Text style={styles.body}>Looking… the closest one is on top.</Text>
+          {state.found.map((t) => (
+            <View key={t.id} style={styles.row}>
+              <Text style={styles.bars}>{signalBars(t.rssi)}</Text>
+              <Text style={styles.rowText}>
+                {t.name}
+                {t.batteryPct !== null ? ` · ${t.batteryPct}%` : ""}
+              </Text>
+              <Pressable style={styles.small} onPress={() => void pairing.identify(t)}>
+                <Text style={styles.primaryText}>Use this one</Text>
+              </Pressable>
+            </View>
+          ))}
+        </>
+      ) : null}
+
+      {state.step === "identifying" ? (
+        <>
+          <Text style={styles.body}>Are the lights on {state.tracker.name} blinking?</Text>
+          <View style={styles.buttons}>
+            <Pressable style={styles.primary} onPress={() => void pairing.confirm()}>
+              <Text style={styles.primaryText}>Yes, pair it</Text>
+            </Pressable>
+            <Pressable style={styles.secondary} onPress={() => void pairing.cancel().then(() => pairing.startScan())}>
+              <Text style={styles.secondaryText}>No</Text>
+            </Pressable>
+          </View>
+        </>
+      ) : null}
+
+      {state.step === "pairing" ? <Text style={styles.body}>Pairing… your phone may ask you to confirm.</Text> : null}
+
+      {state.step === "failed" ? (
+        <>
+          <Text style={styles.body}>Couldn&apos;t pair: {state.reason}</Text>
+          <Pressable style={styles.primary} onPress={() => pairing.startScan()}>
+            <Text style={styles.primaryText}>Try again</Text>
+          </Pressable>
+        </>
+      ) : null}
+
+      {state.step === "paired" ? (
+        <>
+          <Text style={styles.body}>
+            {state.tracker.name}
+            {battery !== null ? ` · battery ${battery}%` : ""}
+          </Text>
+          <Text style={styles.caption}>
+            {session?.state === "tracking"
+              ? `Tracking · ${session.log.imu.length} motion samples`
+              : session?.state === "reconnecting"
+                ? "Out of reach. The tracker keeps recording and catches up when it's back."
+                : saved ?? "Ready. It starts and stops with the walk recording."}
+          </Text>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  panel: {
+    backgroundColor: colors.paper,
+    borderRadius: radius,
+    padding: 12,
+    gap: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+  },
+  title: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
+  body: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkSoft },
+  caption: { fontFamily: fonts.regular, fontSize: 13, color: colors.inkMuted },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  bars: { width: 40, color: colors.ink },
+  rowText: { flex: 1, fontFamily: fonts.regular, color: colors.inkSoft },
+  buttons: { flexDirection: "row", gap: 8 },
+  primary: { backgroundColor: colors.ink, borderRadius: radius, paddingHorizontal: 14, paddingVertical: 10, alignSelf: "flex-start" },
+  small: { backgroundColor: colors.ink, borderRadius: radius, paddingHorizontal: 10, paddingVertical: 6 },
+  primaryText: { fontFamily: fonts.medium, color: colors.paper },
+  secondary: { borderWidth: 1, borderColor: colors.ruleStrong, borderRadius: radius, paddingHorizontal: 14, paddingVertical: 10 },
+  secondaryText: { fontFamily: fonts.medium, color: colors.ink },
+});

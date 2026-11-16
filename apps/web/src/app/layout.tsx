@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
+import { AppViewport } from "@/components/app-viewport";
 import DevLogger from "@/components/dev/dev-logger";
 import { CrashReporter } from "@/components/crash/crash-reporter";
 import { NightlyBrand } from "@/components/nightly/nightly-brand";
@@ -22,18 +23,19 @@ const geistMono = Geist_Mono({
 const isNightly = webReleaseChannel() === "nightly";
 
 export const metadata: Metadata = {
-  title: isNightly ? nightlyTitle("Walkthrough") : "Walkthrough",
+  title: isNightly ? nightlyTitle("Walkthru") : "Walkthru",
   description: "Capture site visits as spatial records, not scattered files.",
 };
 
 // Block native browser zoom (touch pinch on mobile, also a hint to desktop
 // browsers). The viewer has its own zoom layer; native zoom breaks layout.
 // Keyboard zoom and Ctrl+wheel are blocked in tab-shell.tsx.
-export const viewport = {
+export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -57,7 +59,9 @@ export default async function RootLayout({
         {blockedFromNightly ? (
           <NightlyGate stableUrl={process.env.WALKTHROUGH_STABLE_URL ?? null} />
         ) : user ? (
-          <TabShellWrapper user={user}>{children}</TabShellWrapper>
+          <AppViewport>
+            <TabShellWrapper user={user}>{children}</TabShellWrapper>
+          </AppViewport>
         ) : (
           children
         )}

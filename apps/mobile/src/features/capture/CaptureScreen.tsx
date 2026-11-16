@@ -57,6 +57,7 @@ import {
 } from "@/storage/walkthroughFiles";
 import { refreshWalkthroughNodes, syncOutbox } from "@/sync/syncQueue";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
+import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
 import { CategoryChips } from "./CategoryChips";
 import { PlanView } from "./PlanView";
@@ -118,6 +119,7 @@ export function CaptureScreen({
   const [nodeTitle, setNodeTitle] = useState("");
   const [nodeLocation, setNodeLocation] = useState("");
   const suiteOn = isMobileFeatureOn("suite");
+  const trackerOn = isMobileFeatureOn("you-are-here");
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -571,6 +573,8 @@ export function CaptureScreen({
           </Text>
         </View>
       ) : null}
+
+      {trackerOn ? <TrackerCard walkthroughId={walkthrough.id} recording={recording} /> : null}
 
       <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom - 6, 8) }]}>
         <Pressable

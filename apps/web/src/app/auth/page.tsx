@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
+import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
 import {
   enabledOAuthProviders,
   OAUTH_PROVIDER_LABELS,
@@ -23,7 +25,7 @@ const labelClassName =
   "mt-4 block text-[12px] font-medium text-[var(--text-secondary)] sm:mt-5";
 
 const secondaryButtonClassName =
-  "mt-3 flex h-10 w-full items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)]";
+  "mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)]";
 
 const formClassName =
   "rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)]";
@@ -43,7 +45,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             <div>
               <Link
                 href="/"
-                aria-label="Walkthrough home"
+                aria-label="Walkthru home"
                 className="inline-flex text-[var(--text-primary)]"
               >
                 <WalkthroughLogo size={28} />
@@ -59,7 +61,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             <p className="mt-8 text-[12px] leading-5 text-[var(--text-muted)] sm:mt-10">
               {isCreateView
                 ? "Create an account, then return here to continue."
-                : "Use the same account on web and mobile."}
+                : "Use the same account on web and phone. It is also your Survey account."}
             </p>
           </div>
         </section>
@@ -104,14 +106,15 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 name="displayName"
                 className={inputClassName}
               />
-              <label className={labelClassName} htmlFor="signup-username">
-                Username
+              <label className={labelClassName} htmlFor="signup-email">
+                Email
               </label>
               <input
-                id="signup-username"
-                name="username"
+                id="signup-email"
+                name="email"
+                type="email"
                 required
-                autoComplete="username"
+                autoComplete="email"
                 className={inputClassName}
               />
               <label className={labelClassName} htmlFor="signup-password">
@@ -122,7 +125,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 name="password"
                 type="password"
                 required
-                minLength={6}
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 className={inputClassName}
               />
@@ -142,14 +145,15 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
                 Continue to your workspace.
               </p>
-              <label className={labelClassName} htmlFor="signin-username">
-                Username
+              <label className={labelClassName} htmlFor="signin-email">
+                Email
               </label>
               <input
-                id="signin-username"
-                name="username"
+                id="signin-email"
+                name="email"
+                type="email"
                 required
-                autoComplete="username"
+                autoComplete="email"
                 className={inputClassName}
               />
               <label className={labelClassName} htmlFor="signin-password">
@@ -198,6 +202,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                   value={provider}
                   className={secondaryButtonClassName}
                 >
+                  <OAuthProviderIcon provider={provider} />
                   {OAUTH_PROVIDER_LABELS[provider]}
                 </button>
               ))}
