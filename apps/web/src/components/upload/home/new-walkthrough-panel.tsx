@@ -3,6 +3,11 @@
 import { useRef, useState } from "react";
 import { deriveWalkthroughName } from "@walkthrough/shared";
 import { fmtBytes } from "./home-formatters";
+import dynamic from "next/dynamic";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
+
+// Loaded only when someone opens it, so the home page stays small.
+const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
 
 export function NewWalkthroughPanel({
   onUpload,
@@ -18,6 +23,8 @@ export function NewWalkthroughPanel({
   const [file, setFile] = useState<File | null>(null);
   const [over, setOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const oneDriveOn = useWebFeatureOn("onedrive");
+  const [driveOpen, setDriveOpen] = useState(false);
 
   function pick(f: File | null | undefined) {
     if (!f) return;
@@ -146,7 +153,21 @@ export function NewWalkthroughPanel({
                 onChange={(e) => pick(e.target.files?.[0])}
               />
             </div>
-          ) : (
+          ) : null}
+          {!file && oneDriveOn ? (
+            <button
+              type="button"
+              onClick={() => setDriveOpen(true)}
+              className="mt-2 w-full rounded-[2px] border py-2 text-[12.5px]"
+              style={{ borderColor: "var(--rule-strong)", color: "var(--ink)" }}
+            >
+              Open from OneDrive or SharePoint
+            </button>
+          ) : null}
+          {driveOpen ? (
+            <OneDrivePicker onPicked={(f) => pick(f)} onClose={() => setDriveOpen(false)} />
+          ) : null}
+          {file ? (
             <div
               className="rounded-[2px] border p-4"
               style={{
@@ -204,7 +225,7 @@ export function NewWalkthroughPanel({
                 </p>
               </div>
             </div>
-          )}
+          ) : null}
 
           <button
             type="button"

@@ -86,6 +86,11 @@ export const FEATURE_FLAGS = Object.freeze({
       "Guest edit links in Share: someone with no seat opens one walkthrough and changes it like a team member, until the link ends",
     stage: "beta",
   }),
+  onedrive: Object.freeze({
+    label:
+      "OneDrive and SharePoint: open a plan from OneDrive, SharePoint or Teams, with the same Microsoft sign-in Survey uses",
+    stage: "beta",
+  }),
   ruler: Object.freeze({
     label:
       "Ruler: a straight edge over the pages; pen and highlighter lines drawn along it come out straight",

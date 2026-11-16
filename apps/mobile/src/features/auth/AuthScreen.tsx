@@ -40,7 +40,7 @@ export function AuthScreen() {
       setPending(false);
       if (error) Alert.alert("Sign-in failed", error.message);
     }
-    void Linking.getInitialURL().then(handle);
+    void Linking.getInitialURL().then((url) => handle(url ?? null));
     const subscription = Linking.addEventListener("url", (event) => void handle(event.url));
     return () => subscription.remove();
   }, []);
