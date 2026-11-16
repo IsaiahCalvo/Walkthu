@@ -18,6 +18,7 @@ import {
   Camera,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   CirclePlus,
   ClipboardPaste,
   Copy,
@@ -57,6 +58,8 @@ import {
 } from "@/storage/walkthroughFiles";
 import { refreshWalkthroughNodes, syncOutbox } from "@/sync/syncQueue";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
+import { planPageCount, savePlanPagesForOffline } from "@/lib/planImage";
+import { pageCountFor } from "@/lib/planPages";
 import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
 import { CategoryChips } from "./CategoryChips";
@@ -120,6 +123,21 @@ export function CaptureScreen({
   const [nodeLocation, setNodeLocation] = useState("");
   const suiteOn = isMobileFeatureOn("suite");
   const trackerOn = isMobileFeatureOn("you-are-here");
+  const [pageIndex, setPageIndex] = useState(0);
+  const [pictureCount, setPictureCount] = useState(0);
+  const floorId = walkthrough.default_floor_id;
+  useEffect(() => {
+    if (!floorId) return;
+    let live = true;
+    void planPageCount(floorId).then((count) => {
+      if (live) setPictureCount(count);
+      // Bring the other pages down now, so they are here when the signal is gone.
+      void savePlanPagesForOffline(floorId);
+    });
+    return () => {
+      live = false;
+    };
+  }, [floorId]);
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
@@ -284,7 +302,7 @@ export function CaptureScreen({
       walkthroughId: walkthrough.id,
       floorId: walkthrough.default_floor_id,
       title: nextNodeTitle(nodes),
-      pageIndex: 0,
+      pageIndex,
       xPct,
       yPct,
       recordingMs: elapsedMs,
@@ -491,11 +509,18 @@ export function CaptureScreen({
   }
 
   const pageNodes = nodes.filter(
-    (node) => node.page_index === 0 && (!node.floor_id || node.floor_id === walkthrough.default_floor_id),
+    (node) => node.page_index === pageIndex && (!node.floor_id || node.floor_id === walkthrough.default_floor_id),
   );
+  const pageCount = pageCountFor(pictureCount, nodes);
   const otherPageNodes = nodes.length - pageNodes.length;
   const newCategory = nodeTypes.find((nodeType) => nodeType.id === newNodeTypeId) ?? null;
   const selectedNotes = notes.filter((note) => (selectedNodeId ? note.node_id === selectedNodeId : !note.node_id));
+
+  function goToPage(next: number) {
+    setSelectedNodeId(null);
+    setSheet(null);
+    setPageIndex(Math.min(Math.max(next, 0), pageCount - 1));
+  }
 
   function tapNode(node: LocalNode) {
     setSelectedNodeId(node.id);
@@ -533,6 +558,29 @@ export function CaptureScreen({
             {walkthrough.address ? ` · ${walkthrough.address}` : ""}
           </Text>
         </View>
+        {pageCount > 1 ? (
+          <View style={styles.pageNav}>
+            <IconButton
+              label="Previous page"
+              disabled={pageIndex === 0}
+              onPress={() => goToPage(pageIndex - 1)}
+              style={styles.pageArrow}
+            >
+              <ChevronLeft size={18} color={colors.ink} strokeWidth={1.75} />
+            </IconButton>
+            <Text style={styles.pageText} accessibilityLabel={`Page ${pageIndex + 1} of ${pageCount}`}>
+              {pageIndex + 1} / {pageCount}
+            </Text>
+            <IconButton
+              label="Next page"
+              disabled={pageIndex >= pageCount - 1}
+              onPress={() => goToPage(pageIndex + 1)}
+              style={styles.pageArrow}
+            >
+              <ChevronRight size={18} color={colors.ink} strokeWidth={1.75} />
+            </IconButton>
+          </View>
+        ) : null}
         <IconButton label="Sync now" onPress={() => void runSync()}>
           <RefreshCw size={19} color={colors.ink} strokeWidth={1.75} />
         </IconButton>
@@ -556,6 +604,7 @@ export function CaptureScreen({
         </View>
         <PlanView
           floorId={walkthrough.default_floor_id}
+          pageIndex={pageIndex}
           nodes={pageNodes}
           nodeTypes={nodeTypes}
           selectedNodeId={selectedNodeId}
@@ -569,7 +618,7 @@ export function CaptureScreen({
           <Text style={styles.noticeText} numberOfLines={2}>
             {tool === "node"
               ? `Tap the plan to place a ${newCategory ? newCategory.name : "node"}.`
-              : recordingNotice ?? syncMessage ?? `${otherPageNodes} node${otherPageNodes === 1 ? " is" : "s are"} on other pages. Open the web to see them.`}
+              : recordingNotice ?? syncMessage ?? `${otherPageNodes} node${otherPageNodes === 1 ? " is" : "s are"} on other pages.`}
           </Text>
         </View>
       ) : null}
@@ -773,6 +822,9 @@ function formatElapsed(ms: number) {
 }
 
 const styles = StyleSheet.create({
+  pageNav: { flexDirection: "row", alignItems: "center" },
+  pageArrow: { minWidth: 30 },
+  pageText: { minWidth: 44, textAlign: "center", fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   topBar: {
     flexDirection: "row",
