@@ -188,3 +188,33 @@ export function formatDriveSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
+
+/** Where Walkthru saves files in someone's OneDrive. Microsoft makes the folder on first save. */
+export const SAVE_FOLDER = "Walkthru";
+
+/**
+ * Save `bytes` as a new file in OneDrive (`folder` under the drive's top).
+ * A file with the same name stays; Microsoft numbers the new one.
+ */
+export async function saveToOneDrive(
+  client: FunctionsClient,
+  { name, bytes, folder = SAVE_FOLDER }: { name: string; bytes: Uint8Array; folder?: string },
+  fetchImpl: typeof fetch = globalThis.fetch,
+): Promise<{ name: string; webUrl: string | null } | { error: string; code?: string }> {
+  const made = await driveCall<{ uploadUrl?: string }>(client, "driveCreate", { folder, title: name });
+  if (isDriveError(made)) return made;
+  if (!made.uploadUrl) return { error: "Microsoft did not open an upload." };
+  try {
+    const total = bytes.byteLength;
+    const response = await fetchImpl(made.uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Range": `bytes 0-${Math.max(total - 1, 0)}/${total}` },
+      body: bytes as unknown as BodyInit,
+    });
+    if (!response.ok) return { error: `OneDrive did not take the file (${response.status}).` };
+    const item = (await response.json().catch(() => null)) as { name?: string; webUrl?: string } | null;
+    return { name: item?.name || name, webUrl: item?.webUrl || null };
+  } catch {
+    return { error: OFFLINE };
+  }
+}
