@@ -105,7 +105,7 @@ describe.skipIf(!dir)("WT-1 simulator end to end", () => {
         plan,
         truth: truth.path.filter((_, i) => i % 5 === 0),
         events: truth.events,
-        live: r.live.map((p) => ({ ms: Math.round(p.ms), x: +p.x.toFixed(2), y: +p.y.toFixed(2), floor: p.floor, s: +p.spreadM.toFixed(2) })),
+        live: r.live.map((p) => ({ ms: Math.round(p.ms), x: +p.x.toFixed(2), y: +p.y.toFixed(2), floor: p.floor, s: +p.spreadM.toFixed(2), c: p.confidence[0] })),
         smoothed: r.smoothed.map((p) => ({ ms: Math.round(p.ms), x: +p.x.toFixed(2), y: +p.y.toFixed(2), floor: p.floor })),
         nodes: app.nodes,
         marks: app.marks,

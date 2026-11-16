@@ -43,7 +43,7 @@ export function PairingDemo() {
     const off = s.onChange(() =>
       setSnap({
         state: s.state,
-        samples: s.log.imu.length,
+        samples: s.counts.imu,
         steps: detectMotion(s.log.imu).steps.length,
         battery: s.status?.batteryPct ?? null,
       }),

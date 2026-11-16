@@ -1,7 +1,7 @@
 // Turns raw motion samples into steps (when, how long, which way) and the barometer into Floors.
 // Works in the device's own frame: it finds "down" from gravity, so it doesn't matter how the
 // tracker is clipped on.
-import type { BaroSample, ImuSample } from "./protocol";
+import type { BaroSample, ImuSample, MagSample } from "./protocol";
 
 export type Step = {
   t: number; // device us, at the foot strike
@@ -10,7 +10,7 @@ export type Step = {
   vertical: boolean; // on stairs (height changing while stepping)
 };
 export type Still = { from: number; to: number };
-export type MotionResult = { steps: Step[]; still: Still[]; yawAt: (t: number) => number; gyroBiasDps: number[] };
+export type MotionResult = { steps: Step[]; still: Still[]; yawAt: (t: number) => number; gyroBiasDps: number[]; hardIronUt: number[] };
 
 const G = 9.80665;
 type V3 = [number, number, number];
@@ -23,13 +23,13 @@ const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
 
 export type MotionOptions = { weinbergK?: number; minStepGapS?: number; peakThreshold?: number };
 
-export function detectMotion(imu: ImuSample[], opts: MotionOptions = {}): MotionResult {
+export function detectMotion(imu: ImuSample[], opts: MotionOptions = {}, mag: MagSample[] = []): MotionResult {
   const K = opts.weinbergK ?? 0.47;
   const minGap = (opts.minStepGapS ?? 0.3) * 1e6;
   const thr = opts.peakThreshold ?? 1.0;
   const steps: Step[] = [];
   const still: Still[] = [];
-  if (imu.length < 10) return { steps, still, yawAt: () => 0, gyroBiasDps: [0, 0, 0] };
+  if (imu.length < 10) return { steps, still, yawAt: () => 0, gyroBiasDps: [0, 0, 0], hardIronUt: [0, 0, 0] };
 
   // 1) gyro bias from still stretches (quiet accel and gyro for >= 1.5 s)
   const win = 40;
@@ -60,7 +60,91 @@ export function detectMotion(imu: ImuSample[], opts: MotionOptions = {}): Motion
     }
     if (n > 100) bias = [s[0] / n, s[1] / n, s[2] / n];
   }
-  const biasAt = (_t: number): V3 => bias;
+  // A worn tracker is never truly still: a person standing and talking turns a little, and that
+  // slow turn reads as a false zero point. But while they stand in one spot, gravity and the
+  // magnetic field at that spot do not change (however bent the field is indoors). So over each
+  // pause, the turn the gyro added up is compared with the turn those two fixed directions show.
+  // The difference is the gyro's zero point, measured fresh at every pause.
+  const fixes: { t: number; b: V3 }[] = [];
+  let hardIronUt: number[] = [0, 0, 0];
+  if (mag.length > 20) {
+    // The battery and board add a fixed pull to the magnetic reading ("hard iron"). It turns with the
+    // device, so it must come off first: fit the centre of the ball the readings lie on.
+    const hard = hardIron(mag);
+    hardIronUt = hard;
+    mag = mag.map((m) => ({ t: m.t, b: [m.b[0] - hard[0], m.b[1] - hard[1], m.b[2] - hard[2]] }));
+    let mi = 0;
+    const meanMag = (t0: number, t1: number): V3 | null => {
+      while (mi > 0 && mag[mi].t > t0) mi--;
+      while (mi < mag.length - 1 && mag[mi].t < t0) mi++;
+      const m: V3 = [0, 0, 0];
+      let c = 0;
+      for (let k = mi; k < mag.length && mag[k].t <= t1; k++, c++) for (let a = 0; a < 3; a++) m[a] += mag[k].b[a];
+      return c >= 3 ? [m[0] / c, m[1] / c, m[2] / c] : null;
+    };
+    const triad = (acc: V3, m: V3): V3[] => {
+      const e1 = norm(acc), e2 = norm(cross(acc, m));
+      return [e1, e2, cross(e1, e2)];
+    };
+    let ii = 0;
+    for (const st of still) {
+      if (st.to - st.from < 5e6) continue;
+      const w = 0.75e6;
+      while (ii > 0 && imu[ii].t > st.from) ii--;
+      while (ii < imu.length - 1 && imu[ii].t < st.from) ii++;
+      const i0 = ii;
+      let i1 = i0;
+      while (i1 < imu.length - 1 && imu[i1].t < st.to) i1++;
+      const accMean = (from: number, to: number): V3 => {
+        const m: V3 = [0, 0, 0];
+        let c = 0;
+        for (let k = i0; k <= i1; k++) if (imu[k].t >= from && imu[k].t <= to) {
+          for (let a = 0; a < 3; a++) m[a] += imu[k].acc[a];
+          c++;
+        }
+        return [m[0] / (c || 1), m[1] / (c || 1), m[2] / (c || 1)];
+      };
+      const mA = meanMag(st.from, st.from + w), mB = meanMag(st.to - w, st.to);
+      if (!mA || !mB) continue;
+      const A = triad(accMean(st.from, st.from + w), mA), B = triad(accMean(st.to - w, st.to), mB);
+      // gyro: carry three world-fixed directions from the middle of the first window to the middle of the last
+      const tA = st.from + w / 2, tB = st.to - w / 2;
+      const G3: V3[] = A.map((v) => [...v] as V3);
+      for (let k = i0 + 1; k <= i1; k++) {
+        if (imu[k].t <= tA || imu[k].t > tB) continue;
+        const dt = (imu[k].t - imu[k - 1].t) / 1e6;
+        for (let j = 0; j < 3; j++) {
+          const c = cross(imu[k].gyr, G3[j]);
+          G3[j] = norm([G3[j][0] - c[0] * dt, G3[j][1] - c[1] * dt, G3[j][2] - c[2] * dt]);
+        }
+      }
+      // small turn that takes the true directions (B) onto the gyro's (G3): -bias * time
+      const e: V3 = [0, 0, 0];
+      for (let j = 0; j < 3; j++) {
+        const c = cross(B[j], G3[j]);
+        for (let a = 0; a < 3; a++) e[a] += c[a] / 2;
+      }
+      const T = (tB - tA) / 1e6;
+      const b: V3 = [-e[0] / T, -e[1] / T, -e[2] / T];
+      if (Math.hypot(...b) < 0.05) fixes.push({ t: (tA + tB) / 2, b }); // above about 3 deg/s it is not a zero point: skip
+    }
+  }
+  if (fixes.length) {
+    const m: V3 = [0, 0, 0];
+    for (const f of fixes) for (let a = 0; a < 3; a++) m[a] += f.b[a] / fixes.length;
+    bias = m;
+  }
+  let fi = 0;
+  const biasAt = (t: number): V3 => {
+    if (fixes.length < 2) return bias;
+    if (t <= fixes[0].t) return fixes[0].b;
+    if (t >= fixes[fixes.length - 1].t) return fixes[fixes.length - 1].b;
+    while (fi < fixes.length - 2 && fixes[fi + 1].t < t) fi++;
+    while (fi > 0 && fixes[fi].t > t) fi--;
+    const a = fixes[fi], b = fixes[fi + 1];
+    const f = (t - a.t) / (b.t - a.t || 1);
+    return [a.b[0] + f * (b.b[0] - a.b[0]), a.b[1] + f * (b.b[1] - a.b[1]), a.b[2] + f * (b.b[2] - a.b[2])];
+  };
 
   // 2) gravity direction (complementary filter) and heading about it
   let up: V3 = norm(imu[0].acc);
@@ -115,7 +199,47 @@ export function detectMotion(imu: ImuSample[], opts: MotionOptions = {}): Motion
     steps.push({ t: imu[i].t, length: K * Math.pow(hi - lo, 0.25), yaw: yawAt(imu[i].t), vertical: false });
     lastStep = imu[i].t;
   }
-  return { steps, still, yawAt, gyroBiasDps: bias.map((x) => (x * 180) / Math.PI) };
+  return { steps, still, yawAt, gyroBiasDps: bias.map((x) => (x * 180) / Math.PI), hardIronUt };
+}
+
+/** Centre of the sphere the magnetic readings lie on (least squares, gently pulled toward zero where the walk gives no evidence). */
+export function hardIron(mag: MagSample[]): V3 {
+  // |m|^2 = 2 m.h + c  ->  solve for [h, c]
+  const A = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  const y = [0, 0, 0, 0];
+  const stride = Math.max(1, Math.floor(mag.length / 4000));
+  let n = 0;
+  for (let i = 0; i < mag.length; i += stride) {
+    const b = mag[i].b;
+    const r = [2 * b[0], 2 * b[1], 2 * b[2], 1];
+    const q = b[0] * b[0] + b[1] * b[1] + b[2] * b[2];
+    for (let a = 0; a < 4; a++) {
+      y[a] += r[a] * q;
+      for (let c = 0; c < 4; c++) A[a][c] += r[a] * r[c];
+    }
+    n++;
+  }
+  for (let a = 0; a < 3; a++) A[a][a] += n * 4; // ridge: about 1 uT of prior
+  // Gaussian elimination
+  for (let i = 0; i < 4; i++) {
+    let p = i;
+    for (let k = i + 1; k < 4; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k;
+    [A[i], A[p]] = [A[p], A[i]];
+    [y[i], y[p]] = [y[p], y[i]];
+    if (Math.abs(A[i][i]) < 1e-9) return [0, 0, 0];
+    for (let k = i + 1; k < 4; k++) {
+      const f = A[k][i] / A[i][i];
+      for (let c = i; c < 4; c++) A[k][c] -= f * A[i][c];
+      y[k] -= f * y[i];
+    }
+  }
+  const x = [0, 0, 0, 0];
+  for (let i = 3; i >= 0; i--) {
+    let v = y[i];
+    for (let c = i + 1; c < 4; c++) v -= A[i][c] * x[c];
+    x[i] = v / A[i][i];
+  }
+  return [x[0], x[1], x[2]];
 }
 
 export type FloorChange = { t: number; from: number; to: number; kind: "stairs" | "elevator"; startedAt: number };

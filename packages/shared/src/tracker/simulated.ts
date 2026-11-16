@@ -12,8 +12,14 @@ function header(type: number, t: number, len: number) {
   v.setUint32(8, Math.floor(t / 2 ** 32), true);
   return { b, v };
 }
-export function encodeStatus(t: number, s: { mv: number; pct: number; charging: boolean; state: 0 | 1 | 2; audio: boolean; backlog: number }) {
-  const { b, v } = header(MsgType.Status, t, 16);
+/** With bootId it is the longer firmware 0.3 status; without, the 0.2 one. */
+export function encodeStatus(t: number, s: { mv: number; pct: number; charging: boolean; state: 0 | 1 | 2; audio: boolean; backlog: number; bootId?: number; resetReason?: number; health?: number }) {
+  const { b, v } = header(MsgType.Status, t, s.bootId === undefined ? 16 : 30);
+  if (s.bootId !== undefined) {
+    b[28] = s.resetReason ?? 1;
+    v.setUint16(30, s.health ?? 0, true);
+    v.setUint32(36, s.bootId, true);
+  }
   v.setUint16(12, s.mv, true);
   b[14] = s.pct;
   b[15] = s.charging ? 1 : 0;
@@ -74,9 +80,26 @@ export function fragment(msg: Uint8Array, seq: number, mtu: number): Uint8Array[
 
 export type SimulatedOptions = { devices?: FoundTracker[]; pairFails?: boolean; tickMs?: number };
 
+type SimDevice = {
+  info: FoundTracker;
+  t0: number;
+  tracking: boolean;
+  seq: number;
+  phase: number;
+  timer: ReturnType<typeof setInterval> | null;
+  /** DATA messages kept in flash, oldest first: made while nobody was listening, or sent but not acknowledged */
+  stored: { seq: number; msg: Uint8Array; sent: boolean }[];
+  bootId: number;
+  resetReason: number;
+  link: SimulatedConnection | null;
+};
+
 export class SimulatedTrackerTransport implements TrackerTransport {
   devices: FoundTracker[];
   identified: string | null = null;
+  /** how many times connect() succeeded */
+  connects = 0;
+  private state = new Map<string, SimDevice>();
   constructor(private opts: SimulatedOptions = {}) {
     this.devices = opts.devices ?? [
       { id: "sim-a1", name: "WT-1 A1C4", rssi: -48, batteryPct: 82, tracking: false },
@@ -92,10 +115,38 @@ export class SimulatedTrackerTransport implements TrackerTransport {
     return () => clearInterval(timer);
   }
   async connect(id: string): Promise<TrackerConnection> {
-    const dev = this.devices.find((d) => d.id === id);
-    if (!dev) throw new Error("Tracker not found. Is it switched on?");
+    const info = this.devices.find((d) => d.id === id);
+    if (!info) throw new Error("Tracker not found. Is it switched on?");
     if (this.opts.pairFails) throw new Error("Pairing was cancelled");
-    return new SimulatedConnection(this, dev, this.opts.tickMs ?? 100);
+    let dev = this.state.get(id);
+    if (!dev) this.state.set(id, (dev = { info, t0: Date.now() - 3000, tracking: false, seq: 0, phase: 0, timer: null, stored: [], link: null, bootId: 0xa1c401, resetReason: 1 }));
+    this.connects++;
+    return (dev.link = new SimulatedConnection(this, dev, this.opts.tickMs ?? 100));
+  }
+  /** test hook: the Bluetooth link drops; the tracker keeps recording into its store */
+  drop(id: string) {
+    this.state.get(id)?.link?.drop();
+  }
+  /**
+   * test hook: the tracker resets (crash, watchdog, brownout). Its clock starts again and it comes
+   * back idle. Like firmware 0.3, what was in flash survives and the boot event queues behind it.
+   */
+  reboot(id: string, reason = 3) {
+    const dev = this.state.get(id);
+    if (!dev) return;
+    if (dev.timer) clearInterval(dev.timer);
+    dev.timer = null;
+    dev.tracking = false;
+    dev.t0 = Date.now();
+    dev.bootId = (dev.bootId * 7 + 1) & 0xffffff;
+    dev.resetReason = reason;
+    dev.link?.drop();
+    if (!dev.stored.length) dev.seq = 0;
+    dev.stored.push({ seq: dev.seq++, msg: encodeEvent(0, 6, (reason << 24) | dev.bootId), sent: false });
+  }
+  /** test hook: how many DATA messages the tracker is still holding */
+  storedCount(id: string) {
+    return this.state.get(id)?.stored.length ?? 0;
   }
 }
 
@@ -103,45 +154,112 @@ class SimulatedConnection implements TrackerConnection {
   readonly mtu = 185;
   private notify = new Set<(ch: Characteristic, b: Uint8Array) => void>();
   private gone = new Set<() => void>();
-  private timer: ReturnType<typeof setInterval> | null = null;
-  private seq = 0;
-  private t0 = Date.now() - 3000;
-  private tracking = false;
-  private phase = 0;
+  private open = true;
+  /** acknowledged delivery (Cmd.Ack) is on for this connection */
+  private ackMode = false;
   constructor(
     private transport: SimulatedTrackerTransport,
-    readonly dev: FoundTracker,
+    private dev: SimDevice,
     private tickMs: number,
   ) {
-    this.id = dev.id;
+    this.id = dev.info.id;
   }
   readonly id: string;
   private nowUs() {
-    return (Date.now() - this.t0) * 1000;
+    return (Date.now() - this.dev.t0) * 1000;
   }
+  private get current() {
+    return this.dev.link ?? this;
+  }
+  private listening() {
+    const link = this.current;
+    return link.open && link.notify.size > 0 ? link : null;
+  }
+  private notifyAll(link: SimulatedConnection, ch: Characteristic, pkts: Uint8Array[]) {
+    for (const p of pkts) for (const cb of [...link.notify]) cb(ch, p);
+  }
+  // Like firmware 0.3: every DATA message takes the next seq. It goes out only while the app is
+  // subscribed and nothing older waits; otherwise it is stored. With Ack on, it is stored first
+  // and kept until acknowledged.
   private send(ch: Characteristic, msg: Uint8Array) {
-    const pkts = ch === "data" ? fragment(msg, this.seq++, this.mtu) : [msg];
-    for (const p of pkts) for (const cb of this.notify) cb(ch, p);
+    const link = this.listening();
+    if (ch !== "data") {
+      if (link) this.notifyAll(link, ch, [msg]);
+      return;
+    }
+    const dev = this.dev;
+    const seq = dev.seq++ & 0xffff;
+    const waiting = dev.stored.some((r) => !r.sent);
+    if (link && !link.ackMode && !waiting) {
+      this.notifyAll(link, ch, fragment(msg, seq, this.mtu));
+      return;
+    }
+    if (dev.stored.length >= 20000) return;
+    if (!(link?.ackMode)) msg[2] |= 1; // "backlog" flag
+    dev.stored.push({ seq, msg, sent: false });
+    if (link?.ackMode && !waiting) this.drain();
+  }
+  private drain() {
+    const link = this.listening();
+    if (!link) return;
+    const dev = this.dev;
+    const hadOld = dev.stored.some((r) => !r.sent && (r.msg[2] & 1) === 1);
+    for (const r of dev.stored) {
+      if (r.sent) continue;
+      r.sent = true;
+      this.notifyAll(link, "data", fragment(r.msg, r.seq, this.mtu));
+    }
+    if (!link.ackMode) dev.stored = [];
+    if (hadOld) this.send("data", encodeEvent(this.nowUs(), 5, 0));
+  }
+  /** link gone: what was sent but not acknowledged goes out again next time, marked as backlog */
+  private rewind() {
+    for (const r of this.dev.stored) {
+      r.sent = false;
+      r.msg[2] |= 1;
+    }
   }
   private status() {
-    return encodeStatus(this.nowUs(), { mv: 3990, pct: this.dev.batteryPct ?? 80, charging: false, state: this.tracking ? 1 : 0, audio: false, backlog: 0 });
+    const dev = this.dev;
+    return encodeStatus(this.nowUs(), {
+      mv: 3990,
+      pct: dev.info.batteryPct ?? 80,
+      charging: false,
+      state: dev.tracking ? 1 : 0,
+      audio: false,
+      backlog: dev.stored.length,
+      bootId: dev.bootId,
+      resetReason: dev.resetReason,
+      health: this.current.ackMode ? 0x40 : 0,
+    });
   }
   async write(bytes: Uint8Array) {
+    if (!this.open) throw new Error("Tracker is not connected");
+    const dev = this.dev;
     const cmd = bytes[0];
     if (cmd === 4) this.transport.identified = this.id;
     if (cmd === 3) {
       const tok = new DataView(bytes.buffer, bytes.byteOffset).getUint32(1, true);
       setTimeout(() => this.send("control", encodeReply(this.nowUs(), tok)), 8);
     }
-    if (cmd === 1 && !this.tracking) {
-      this.tracking = true;
+    if (cmd === 1 && !dev.tracking) {
+      dev.tracking = true;
       this.send("data", encodeEvent(this.nowUs(), 2, 0));
-      this.timer = setInterval(() => this.frame(), this.tickMs);
+      dev.timer = setInterval(() => this.frame(), this.tickMs);
     }
-    if (cmd === 2 && this.tracking) {
-      this.tracking = false;
-      if (this.timer) clearInterval(this.timer);
+    if (cmd === 2 && dev.tracking) {
+      dev.tracking = false;
+      if (dev.timer) clearInterval(dev.timer);
+      dev.timer = null;
       this.send("data", encodeEvent(this.nowUs(), 3, 0));
+    }
+    if (cmd === 7) this.drain();
+    if (cmd === 8 && this.listening() === this) {
+      this.ackMode = true;
+      if (bytes.length >= 3) {
+        const upTo = dev.stored.findIndex((r) => r.sent && r.seq === (bytes[1] | (bytes[2] << 8)));
+        if (upTo >= 0) dev.stored.splice(0, upTo + 1);
+      }
     }
     if (cmd === 1 || cmd === 2 || cmd === 5) this.send("status", this.status());
   }
@@ -149,12 +267,13 @@ class SimulatedConnection implements TrackerConnection {
     const t = this.nowUs() - 100000;
     const imu = [];
     for (let i = 0; i < 20; i++) {
-      this.phase += 2 * Math.PI * 1.8 * 0.005;
-      imu.push({ acc: [0.5 * Math.sin(this.phase), 9.80665 + 2.4 * Math.sin(this.phase), 0], gyr: [0, 0.05 * Math.sin(this.phase / 2), 0] });
+      this.dev.phase += 2 * Math.PI * 1.8 * 0.005;
+      imu.push({ acc: [0.5 * Math.sin(this.dev.phase), 9.80665 + 2.4 * Math.sin(this.dev.phase), 0], gyr: [0, 0.05 * Math.sin(this.dev.phase / 2), 0] });
     }
     this.send("data", encodeSensor(t, imu, 1013.2));
   }
   async readStatus() {
+    if (!this.open) throw new Error("Tracker is not connected");
     return this.status();
   }
   onNotify(cb: (ch: Characteristic, b: Uint8Array) => void) {
@@ -167,10 +286,20 @@ class SimulatedConnection implements TrackerConnection {
   }
   /** test hook: pretend the link dropped */
   drop() {
-    for (const cb of this.gone) cb();
+    if (!this.open) return;
+    this.open = false;
+    if (this.dev.link === this) this.dev.link = null;
+    this.rewind();
+    for (const cb of [...this.gone]) cb();
   }
   async disconnect() {
-    if (this.timer) clearInterval(this.timer);
-    this.tracking = false;
+    if (!this.open) return;
+    this.open = false;
+    if (this.dev.link === this) this.dev.link = null;
+    this.rewind();
+    // the app let go on purpose (cancel, close): the demo tracker stops too, so no timer is left running
+    if (this.dev.timer) clearInterval(this.dev.timer);
+    this.dev.timer = null;
+    this.dev.tracking = false;
   }
 }

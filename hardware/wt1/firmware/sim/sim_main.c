@@ -14,6 +14,7 @@
 #include <string.h>
 #include "../core/wt_core.h"
 #include "../core/wt_hal.h"
+#include "../core/wt_store.h"
 
 #define Q 8192
 static uint64_t now_us;
@@ -26,7 +27,7 @@ static wt_radio_t bles[128]; static int ble_n = -1;
 static int16_t aud[64000]; static int aud_n; static uint64_t aud_t0;
 static bool sens_on, radio_on, audio_on, btn, link_up, charging, slept;
 static uint16_t mtu = 185, batt = 4100;
-static uint8_t *store; static uint32_t s_head, s_len, S_CAP = 16u * 1024 * 1024 - 2u * 1024 * 1024; /* 14 MB data area */
+static uint8_t *store; static const uint32_t S_CAP = 16u * 1024 * 1024 - 2u * 1024 * 1024; /* 14 MB backlog flash, kept in memory */
 static uint32_t notify_budget;   /* packets the radio can take this tick (models a busy link) */
 static long n_notify, n_full;
 
@@ -48,7 +49,7 @@ int hal_baro_read(wt_baro_t *o, int max, uint64_t *t0, uint32_t *p) {
   memcpy(o, baro.v, n * sizeof *o); *t0 = baro.t[0]; *p = period(baro.t, n, 40000);
   memmove(baro.v, baro.v + n, (baro.n - n) * sizeof *o); memmove(baro.t, baro.t + n, (baro.n - n) * 8); baro.n -= n; return n;
 }
-void hal_radio_scan_enable(bool on) { radio_on = on; wifi_n = ble_n = -1; }
+void hal_radio_scan(int mode) { bool on = mode != WT_SCAN_OFF; if (on != radio_on) { radio_on = on; wifi_n = ble_n = -1; } }   /* scan times come from the walk file */
 int hal_wifi_poll(wt_radio_t *o, int max) { int n = wifi_n; if (n < 0) return -1; if (n > max) n = max; memcpy(o, wifi, n * sizeof *o); wifi_n = -1; return n; }
 int hal_ble_scan_poll(wt_radio_t *o, int max) { int n = ble_n; if (n < 0) return -1; if (n > max) n = max; memcpy(o, bles, n * sizeof *o); ble_n = -1; return n; }
 void hal_audio_enable(bool on) { audio_on = on; aud_n = 0; }
@@ -62,7 +63,9 @@ static int leds[4]; static long led_on_ticks[4];
 void hal_led(int w, bool on) { leds[w] = on; }
 uint16_t hal_batt_mv(void) { return batt; }
 bool hal_charging(void) { return charging; }
+bool hal_usb_power(void) { return charging; }
 bool hal_ble_connected(void) { return link_up; }
+bool hal_ble_subscribed(void) { return link_up; }   /* the simulated app listens as soon as the link is up */
 uint16_t hal_ble_mtu(void) { return mtu; }
 int hal_ble_tx_room(void) { return link_up ? (int)notify_budget : 0; }
 bool hal_ble_notify(int chr, const uint8_t *d, int len) {
@@ -73,16 +76,16 @@ bool hal_ble_notify(int chr, const uint8_t *d, int len) {
   fwrite(&now_us, 8, 1, fout); fwrite(&c, 1, 1, fout); fwrite(&l, 2, 1, fout); fwrite(d, 1, len, fout);
   return true;
 }
-bool hal_store_push(const uint8_t *d, int len) {
-  if (s_len + len > S_CAP) return false;
-  for (int i = 0; i < len; i++) store[(s_head + s_len + i) % S_CAP] = d[i];
-  s_len += len; return true;
-}
-int hal_store_peek(uint8_t *o, int max) { int n = s_len < (uint32_t)max ? (int)s_len : max; for (int i = 0; i < n; i++) o[i] = store[(s_head + i) % S_CAP]; return n; }
-void hal_store_drop(int len) { s_head = (s_head + len) % S_CAP; s_len -= len; }
-uint32_t hal_store_used(void) { return s_len; }
-uint32_t hal_store_free(void) { return S_CAP - s_len; }
-void hal_deep_sleep(void) { slept = true; }
+uint32_t hal_flash_sectors(void) { return S_CAP / WT_STORE_SECTOR; }
+bool hal_flash_read(uint32_t a, uint8_t *o, uint32_t n) { if (a + n > S_CAP) return false; memcpy(o, store + a, n); return true; }
+bool hal_flash_write(uint32_t a, const uint8_t *d, uint32_t n) { if (a + n > S_CAP) return false; for (uint32_t i = 0; i < n; i++) store[a + i] &= d[i]; return true; }
+bool hal_flash_erase(uint32_t sec) { memset(store + sec * WT_STORE_SECTOR, 0xFF, WT_STORE_SECTOR); return true; }
+int hal_keep_load(uint8_t *o, int max) { return 0; }
+void hal_keep_save(const uint8_t *d, int len) {}
+uint8_t hal_reset_reason(void) { return WT_RESET_POWER_ON; }
+uint32_t hal_random32(void) { return 0x00B007ED; }   /* fixed, so runs repeat exactly */
+void hal_health(wt_health_t *h) { memset(h, 0, sizeof *h); }
+void hal_deep_sleep(int wake) { slept = true; }
 
 static int rd(void *p, size_t n) { return fread(p, 1, n, fin) == n; }
 int main(int argc, char **argv) {
@@ -90,6 +93,8 @@ int main(int argc, char **argv) {
   fin = fopen(argv[1], "rb"); fout = fopen(argv[2], "wb");
   if (!fin || !fout) { perror("open"); return 1; }
   store = malloc(S_CAP);
+  if (!store) { perror("malloc"); return 1; }
+  memset(store, 0xFF, S_CAP);   /* erased flash */
   /* link model: at 2M PHY with 7.5-15 ms connection interval an iPad takes ~4-6 packets per 10 ms tick */
   const uint32_t PKTS_PER_TICK = argc > 3 ? atoi(argv[3]) : 6;
   wt_core_init();
@@ -125,7 +130,7 @@ int main(int argc, char **argv) {
           "\"sensor_msgs\":%u,\"radio_msgs\":%u,\"audio_msgs\":%u,\"marks\":%u,\"notify\":%ld,\"radio_busy\":%ld,"
           "\"backlog_left\":%u,\"slept\":%d,\"state\":%d,\"led_on_ticks\":[%ld,%ld,%ld,%ld]}\n",
           ticks, sens_ticks, wt_stats.msgs, wt_stats.frags, wt_stats.stored_msgs, wt_stats.dropped_msgs,
-          wt_stats.sensor_msgs, wt_stats.radio_msgs, wt_stats.audio_msgs, wt_stats.marks, n_notify, n_full, s_len, slept,
+          wt_stats.sensor_msgs, wt_stats.radio_msgs, wt_stats.audio_msgs, wt_stats.marks, n_notify, n_full, wt_store_used(), slept,
           wt_core_state(), led_on_ticks[0], led_on_ticks[1], led_on_ticks[2], led_on_ticks[3]);
   return 0;
 }

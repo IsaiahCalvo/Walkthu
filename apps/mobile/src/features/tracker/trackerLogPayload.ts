@@ -9,6 +9,7 @@ export type SavedTrackerLog = {
   log: TrackerLog;
 };
 
+/** The whole log as one JSON value. Fine for short logs and tests; a real walk is saved as it goes (trackerLogFile.ts). */
 export function trackerLogPayload(
   deviceId: string,
   log: TrackerLog,
@@ -18,4 +19,8 @@ export function trackerLogPayload(
   // Audio blocks stay out of the JSON; they get their own file once tracker audio is used.
   const finished = finishLog({ ...log, audio: [] });
   return { version: 1, deviceId, savedAt: now.toISOString(), timeSync: [...timeSync], log: finished };
+}
+
+export function trackerSavedText(motionSamples: number, allSaved: boolean) {
+  return allSaved ? `Saved ${motionSamples} motion samples with this walk` : "Couldn't save all the tracker data on this phone.";
 }
