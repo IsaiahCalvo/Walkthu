@@ -391,6 +391,8 @@ export function Pin({
       data-no-pan
       role="button"
       aria-label={`Node ${title}`}
+      // The node's own hover preview is its hint; no tooltip chip on top.
+      data-tip=""
       tabIndex={0}
       onClick={onClick}
       onDoubleClick={onDoubleClick}

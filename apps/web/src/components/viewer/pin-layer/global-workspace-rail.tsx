@@ -172,18 +172,17 @@ export function GlobalWorkspaceRail({
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
-              <div key={tab.id} className="group relative">
+              <div key={tab.id} className="relative">
                 <button
                   type="button"
                   onClick={() => onSelectTab(tab.id)}
                   className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
                   aria-label={tab.label}
+                  data-tip={tab.label}
+                  data-tip-side="left"
                 >
                   <WorkspaceIcon name={tab.icon} size={23} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
                 </button>
-                <div className="pointer-events-none absolute right-full top-1/2 z-[2000] mr-2 -translate-y-1/2 whitespace-nowrap rounded border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-[6px] text-[12px] text-[var(--text-primary)] opacity-0 shadow-[0_2px_8px_rgba(0,0,0,0.3)] transition-opacity group-hover:opacity-100">
-                  {tab.label}
-                </div>
               </div>
             );
           })}
