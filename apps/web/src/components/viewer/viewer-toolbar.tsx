@@ -23,6 +23,7 @@ import {
   type EraserMode,
 } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
+import { useScrollEdgeFade } from "./use-scroll-edge-fade";
 import type { ShapeToolId } from "./stroke-layer/shape-geometry";
 import {
   onAnnotationHistoryState,
@@ -441,6 +442,7 @@ export function ViewerToolbar({
   const [lastDrawTool, setLastDrawTool] = useState<ToolId>("pen");
   const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
+  const toolRowFade = useScrollEdgeFade();
   const selectedStrokeStyle = useSelectedStrokeStyle(
     activeViewer.walkthroughId,
     activeViewer.isActive,
@@ -569,7 +571,11 @@ export function ViewerToolbar({
           ) : null}
         </div>
 
-        <div className="flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          ref={toolRowFade.ref}
+          style={toolRowFade.style}
+          className="flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           <div className="mx-auto flex min-w-max items-center gap-0.5">
             <ToolbarToolButton
               tool={panTool}
