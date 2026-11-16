@@ -5,6 +5,7 @@ import { describe, it, expect } from "vitest";
 import {
   formatExpiryLabel,
   expiryPolicyToTimestamp,
+  shareTitle,
 } from "./share-links";
 import {
   generateShareToken,
@@ -55,7 +56,7 @@ describe("formatExpiryLabel", () => {
   });
 
   it("returns 'Expires in N hours' under 24h but over 1h", () => {
-    expect(formatExpiryLabel("2026-04-30T18:30:00Z", now)).toBe(
+    expect(formatExpiryLabel("2026-04-30T18:20:00Z", now)).toBe(
       "Expires in 6 hours",
     );
   });
@@ -64,6 +65,13 @@ describe("formatExpiryLabel", () => {
     expect(formatExpiryLabel("2026-04-30T12:25:00Z", now)).toBe(
       "Expires in 25 minutes",
     );
+  });
+
+  it("says the length a link was just made for, not one less", () => {
+    expect(formatExpiryLabel("2026-05-07T11:59:58Z", now)).toBe("Expires in 7 days");
+    expect(formatExpiryLabel("2026-05-01T11:59:58Z", now)).toBe("Expires in 1 day");
+    expect(formatExpiryLabel("2026-04-30T12:59:30Z", now)).toBe("Expires in 1 hour");
+    expect(formatExpiryLabel("2026-04-30T12:00:10Z", now)).toBe("Expires in 1 minute");
   });
 
   it("handles Date input as well as string", () => {
@@ -115,5 +123,14 @@ describe("expiryPolicyToTimestamp", () => {
     expect(
       expiryPolicyToTimestamp({ customExpiresAt: "not a date" }),
     ).toBeNull();
+  });
+});
+
+describe("shareTitle", () => {
+  it("names the walk, then the app", () => {
+    expect(shareTitle("Collier NYC ", false)).toBe("Collier NYC · Walkthru");
+    expect(shareTitle("Collier NYC", true)).toBe("Collier NYC · Walkthru Nightly");
+    expect(shareTitle("  ", false)).toBe("Walkthru");
+    expect(shareTitle(null, true)).toBe("Walkthru Nightly");
   });
 });
