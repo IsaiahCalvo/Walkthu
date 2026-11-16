@@ -7,6 +7,11 @@
     "iad1"
   ],
   "outputDirectory": "apps/web/.next",
+  "git": {
+    "deploymentEnabled": {
+      "claude/**": false
+    }
+  },
   "crons": [
     {
       "path": "/api/internal/audio-cleanup",

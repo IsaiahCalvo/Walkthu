@@ -38,3 +38,13 @@ describe("page previews", () => {
     vi.restoreAllMocks();
   });
 });
+
+describe("pagePreviewScale", () => {
+  it("keeps the small scale for big drawings and draws small pages larger", async () => {
+    const { pagePreviewScale, PAGE_PREVIEW_SCALE } = await import("./use-pdf-page-preview");
+    expect(pagePreviewScale(2592)).toBe(PAGE_PREVIEW_SCALE);
+    expect(pagePreviewScale(792) * 792).toBeCloseTo(260);
+    expect(pagePreviewScale(100)).toBe(1);
+    expect(pagePreviewScale(0)).toBe(PAGE_PREVIEW_SCALE);
+  });
+});
