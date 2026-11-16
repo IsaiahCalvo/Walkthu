@@ -180,5 +180,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 10,
   },
-  tagSelected: { backgroundColor: colors.accent, color: "#ffffff" },
+  tagSelected: { backgroundColor: colors.accent, color: colors.onAccent },
 });
