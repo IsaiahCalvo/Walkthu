@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/utils/supabase/client";
 import {
@@ -15,6 +15,19 @@ import {
   type DriveFile,
   type DriveListing,
 } from "@/lib/microsoft-drive";
+
+// The home page's palette. The picker renders on document.body, outside the
+// home wrapper that sets these, so it sets them itself.
+const PALETTE = {
+  "--paper": "#1c1c1e",
+  "--paper-deep": "#131315",
+  "--ink": "#e8e7e2",
+  "--ink-muted": "#8c8c8a",
+  "--ink-quiet": "#5c5c5a",
+  "--rule": "#2c2c2f",
+  "--rule-strong": "#3f3f43",
+  "--accent": "#e07a5e",
+} as CSSProperties;
 
 type View =
   | { kind: "checking" }
@@ -107,6 +120,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
   return createPortal(
     <div
       className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/40 px-4"
+      style={PALETTE}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
