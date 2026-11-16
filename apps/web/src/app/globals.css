@@ -491,3 +491,259 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
     display: none;
   }
 }
+
+/*
+ * One look for every control (docs/suite/SUITE-RULES.md, KAL-657): hover is
+ * one step lighter, pressed is darker than rest, selected is not repainted by
+ * hover, a focus ring shows only after a keyboard move, disabled shows
+ * neither.
+ *
+ * The fill is an inset shadow, so it sits over whatever background a control
+ * sets (most set theirs inline, which a background rule could not reach) and
+ * under its content. It is joined with Tailwind's shadow variables so ring
+ * and shadow utilities keep working. The rules are unlayered with zero
+ * specificity: they beat utility classes, and any component rule or inline
+ * shadow still wins.
+ *
+ * - A coloured button (coral, the light ink one, red) gets its own three
+ *   steps. It is found by its fill; data-tone ("accent", "ink", "danger")
+ *   names one the selectors below can't see.
+ * - The colour set's own names (--accent-hover, --accent-pressed, --on-accent,
+ *   --focus) come from the palette at the top of this file; the values after
+ *   the comma here only cover the time before that palette defines them.
+ * - data-plain-states opts out: full-screen backdrops, colour swatches, and
+ *   things on the plan.
+ */
+:root {
+  /* 3.5% white lifts each dark grey one step: ground to panel, panel to
+     raised, raised to raised-2. 32% black takes a panel down to ground. */
+  --state-hover: rgba(255, 255, 255, 0.035);
+  --state-pressed: rgba(0, 0, 0, 0.32);
+  --ink-hover: #f7f6f2;
+  --ink-pressed: #c2c1bc;
+  --danger-hover: #f26a6a;
+  --danger-pressed: #c93636;
+  --motion-state: 150ms;
+  --ease-state: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Light mode: hover is one step darker (white to raised), pressed one more. */
+html[data-theme="light"] {
+  --state-hover: rgba(0, 0, 0, 0.04);
+  --state-pressed: rgba(0, 0, 0, 0.08);
+}
+
+@layer base {
+  :where(
+      button,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="menuitemradio"],
+      [role="menuitemcheckbox"],
+      [role="option"],
+      [role="switch"],
+      summary,
+      select,
+      label[for],
+      input[type="checkbox"],
+      input[type="radio"]
+    ) {
+    cursor: pointer;
+  }
+
+  :where(button, select, input):disabled,
+  :where([aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+
+  /* The chosen tab or row is already where a click would take you. */
+  :where([role="tab"], [role="option"])[aria-selected="true"],
+  :where([aria-current="page"]) {
+    cursor: default;
+  }
+
+  :where(
+      button,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="menuitemradio"],
+      [role="menuitemcheckbox"],
+      [role="option"],
+      [role="switch"],
+      summary
+    ) {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: var(--motion-state);
+    transition-timing-function: var(--ease-state);
+  }
+
+  :where(
+      button,
+      a[href],
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="menuitemradio"],
+      [role="menuitemcheckbox"],
+      [role="option"],
+      [role="switch"],
+      summary,
+      select,
+      input[type="checkbox"],
+      input[type="radio"]
+    ):focus-visible {
+    outline: 2px solid var(--focus, rgba(232, 231, 226, 0.75));
+    outline-offset: 2px;
+  }
+}
+
+/* After a press, a key that is not a focus move (a tool shortcut, Escape)
+   must not light a ring on the control that was clicked. Text fields keep
+   their focus look. lib/focus-ring-source.ts sets the attribute. */
+html[data-focus-ring="pointer"]
+  :focus-visible:not(
+    textarea,
+    select,
+    [contenteditable],
+    [contenteditable] *,
+    input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="button"],
+        [type="submit"],
+        [type="reset"],
+        [type="color"],
+        [type="file"]
+      )
+  ) {
+  outline: none;
+}
+
+:where(
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    [role="menuitemcheckbox"],
+    [role="option"],
+    [role="switch"],
+    summary
+  ):where(:not(:disabled, [aria-disabled="true"], [data-plain-states])) {
+  --state-fill-hover: var(--state-hover);
+  --state-fill-press: var(--state-pressed);
+}
+
+/* A coloured button is found by its fill, so no component has to opt in;
+   data-tone names one whose fill these selectors can't see. */
+:where(
+    [data-tone="accent"],
+    [class*="bg-[var(--accent)]"],
+    [class*="bg-[var(--accent,"],
+    [style*="background: var(--accent)"],
+    [style*="background-color: var(--accent)"]
+  ) {
+  --state-fill-hover: var(--accent-hover, #e89179);
+  --state-fill-press: var(--accent-pressed, #c7634a);
+  /* White words on the coral measure 2.9:1; the suite's colour set asks for
+     dark words on a coral fill in dark mode. */
+  color: var(--on-accent, #131315);
+}
+
+:where(
+    [data-tone="ink"],
+    [class*="bg-[var(--ink)]"],
+    [class*="bg-[var(--ink,"],
+    [style*="background: var(--ink)"],
+    [style*="background-color: var(--ink)"]
+  ) {
+  --state-fill-hover: var(--ink-hover);
+  --state-fill-press: var(--ink-pressed);
+}
+
+:where(
+    [data-tone="danger"],
+    [class*="bg-[var(--destructive)]"],
+    [style*="background: var(--destructive)"]
+  ) {
+  --state-fill-hover: var(--danger-hover);
+  --state-fill-press: var(--danger-pressed);
+}
+
+/* A coral button's hover is its own hover step, not a fade or a glow some
+   components still ask for (hover:opacity-90, hover:brightness-110). */
+:where(
+    [data-tone="accent"],
+    [class*="bg-[var(--accent)]"],
+    [class*="bg-[var(--accent,"]
+  ):where(:not(:disabled)):hover {
+  opacity: 1;
+  filter: none;
+}
+
+/* A selected control keeps its selected fill under the mouse. A press still
+   shows. */
+:where(
+    [aria-selected="true"],
+    [aria-pressed="true"],
+    [aria-checked="true"],
+    [aria-current="page"],
+    [aria-current="true"],
+    [data-active="true"],
+    [data-selected="true"]
+  ) {
+  --state-fill-hover: transparent;
+}
+
+@media (hover: hover) {
+  :where(
+      button,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="menuitemradio"],
+      [role="menuitemcheckbox"],
+      [role="option"],
+      [role="switch"],
+      summary
+    ):where(:not(:disabled, [aria-disabled="true"], [data-plain-states])):hover {
+    box-shadow:
+      inset 0 0 0 999px var(--state-fill-hover),
+      var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+  }
+}
+
+/* Pressed shows at once: no fade on the way down. */
+:where(
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    [role="menuitemcheckbox"],
+    [role="option"],
+    [role="switch"],
+    summary
+  ):where(:not(:disabled, [aria-disabled="true"], [data-plain-states])):active {
+  transition-duration: 0s;
+  box-shadow:
+    inset 0 0 0 999px var(--state-fill-press),
+    var(--tw-inset-shadow, 0 0 #0000),
+    var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-state: 0ms;
+  }
+}

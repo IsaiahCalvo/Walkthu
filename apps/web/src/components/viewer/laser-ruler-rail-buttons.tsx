@@ -58,7 +58,7 @@ export function LaserRulerRailButtons() {
   if (!laserEnabled && !rulerEnabled) return null;
 
   return (
-    <div ref={rootRef} className="flex flex-col items-center">
+    <div ref={rootRef} className="contents">
       {laserEnabled ? (
         <button
           type="button"

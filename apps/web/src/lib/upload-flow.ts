@@ -9,6 +9,7 @@ import {
   registerFloorAssetAction,
 } from "@/app/actions/walkthrough-upload-actions";
 import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
+import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
 
 export type UploadProgress = {
   percent: number;
@@ -263,6 +264,11 @@ export async function uploadAndCreateWalkthrough({
       code: "server",
     };
   }
+  savePdfPageRastersInBackground(file, {
+    walkthroughId: prep.walkthroughId,
+    floorId: prep.floorId,
+    sourceAssetId: prep.assetId,
+  });
 
   return {
     ok: true,
@@ -405,6 +411,11 @@ export async function uploadFloorPlanToWalkthrough({
     }).catch(() => {});
     return { ok: false, reason: finalized.reason, code: "server" };
   }
+  savePdfPageRastersInBackground(file, {
+    walkthroughId: prep.walkthroughId,
+    floorId: prep.floorId,
+    sourceAssetId: prep.assetId,
+  });
 
   return {
     ok: true,

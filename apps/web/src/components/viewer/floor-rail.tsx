@@ -48,7 +48,7 @@ const RAIL_TEXT_MUTED = "var(--text-muted)";
 
 const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
   { id: "sheets", label: "Sheets", icon: "pages" },
-  { id: "search", label: "Search Text", icon: "search" },
+  { id: "search", label: "Search", icon: "search" },
   { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
   { id: "markups", label: "Annotations", icon: "markups" },
 ];
@@ -155,12 +155,18 @@ export function FloorRail({
           <div className="flex overflow-x-auto border-b border-[var(--border-1)] bg-[var(--bg-chrome)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {railTabs.map((tab) => {
               const isActive = activeTab === tab.id;
+              // The rail fits four names. With more tabs, only the open one
+              // keeps its name so none is cut off at the edge.
+              const showLabel = railTabs.length <= 4 || isActive;
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className="flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 px-2 py-[10px] text-[11px] transition-all"
+                  aria-label={tab.label}
+                  aria-pressed={isActive}
+                  title={showLabel ? undefined : tab.label}
+                  className="flex min-w-0 flex-auto flex-col items-center gap-1 whitespace-nowrap border-b-2 px-2 py-[10px] text-[11px] transition-all"
                   style={{
                     background: "transparent",
                     borderBottomColor: "transparent",
@@ -175,7 +181,7 @@ export function FloorRail({
                   }}
                 >
                   <RailIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
-                  <span>{tab.label}</span>
+                  {showLabel ? <span>{tab.label}</span> : <span aria-hidden="true">&nbsp;</span>}
                 </button>
               );
             })}
@@ -284,7 +290,12 @@ export function FloorRail({
         </div>
       )}
       {footerAction ? (
-        <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1">
+        // A column in the closed rail, one row along the bottom of the open one.
+        <div
+          className={`mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1 ${
+            isCollapsed ? "" : "flex items-center justify-around"
+          }`}
+        >
           {footerAction}
         </div>
       ) : null}

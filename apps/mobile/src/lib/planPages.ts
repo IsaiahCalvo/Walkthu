@@ -1,0 +1,46 @@
+// Which saved pictures make up a drawing's pages. No phone APIs here, so it can be tested.
+export type RasterRow = {
+  id: string;
+  storage_path: string;
+  source_asset_id: string | null;
+  original_filename?: string | null;
+};
+
+// The web app also saves "page-<n>.jpg" for the later pages of a PDF. This
+// picks the plan's first page, so those must never win.
+function isLaterPage(row: RasterRow) {
+  return /^page-\d+\.jpg$/.test(row.original_filename ?? "");
+}
+
+export function pickRaster(rows: readonly RasterRow[], activeAssetId: string | null): RasterRow | null {
+  const firstPages = rows.filter((row) => !isLaterPage(row));
+  if (firstPages.length === 0) return null;
+  return (
+    firstPages.find((row) => activeAssetId && row.source_asset_id === activeAssetId) ?? firstPages[0]
+  );
+}
+
+export type PlanPage = { id: string; storage_path: string; page: number };
+
+/** The pictures of one drawing's pages, in page order. `page` counts from 0. */
+export function pagesFor(rows: readonly RasterRow[], activeAssetId: string | null): PlanPage[] {
+  const first = pickRaster(rows, activeAssetId);
+  if (!first) return [];
+  const pages: PlanPage[] = [{ id: first.id, storage_path: first.storage_path, page: 0 }];
+  const seen = new Set([0]);
+  for (const row of rows) {
+    const match = /^page-(\d+)\.jpg$/.exec(row.original_filename ?? "");
+    if (!match || !first.source_asset_id || row.source_asset_id !== first.source_asset_id) continue;
+    const page = Number(match[1]) - 1;
+    // Rows come newest first, so the newest picture of a page wins.
+    if (page < 1 || seen.has(page)) continue;
+    seen.add(page);
+    pages.push({ id: row.id, storage_path: row.storage_path, page });
+  }
+  return pages.sort((a, b) => a.page - b.page);
+}
+
+/** Pages to offer: every page with a picture, and every page a node sits on. */
+export function pageCountFor(pictureCount: number, nodes: readonly { page_index: number }[]) {
+  return Math.max(1, pictureCount, ...nodes.map((node) => node.page_index + 1));
+}

@@ -132,7 +132,12 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
       ref={dialogRef}
       data-testid="share-modal"
       onClose={onClose}
-      onCancel={(e) => e.preventDefault()}
+      // Escape closes it, like every other dialog. The parent unmounts the
+      // dialog, so the browser's own close is not needed.
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       onClick={(e) => {
         if (
           e.target === e.currentTarget &&

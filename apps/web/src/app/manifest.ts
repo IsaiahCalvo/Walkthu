@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Capture site visits as spatial records, not scattered files.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0f1115",
-    theme_color: "#0f1115",
+    background_color: "#1c1c1e",
+    theme_color: "#131315",
     icons: [
       {
         src: "/icon-192.png",

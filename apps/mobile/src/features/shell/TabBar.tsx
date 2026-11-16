@@ -1,0 +1,63 @@
+import type { ComponentType } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FileText, LayoutTemplate, Settings } from "lucide-react-native";
+import { colors, fonts } from "@/theme";
+
+export type HomeTab = "walkthroughs" | "templates" | "settings";
+
+const TABS: Array<{ id: HomeTab; label: string; Icon: ComponentType<{ size?: number; color?: string; strokeWidth?: number }> }> = [
+  { id: "walkthroughs", label: "Walkthroughs", Icon: FileText },
+  { id: "templates", label: "Templates", Icon: LayoutTemplate },
+  { id: "settings", label: "Settings", Icon: Settings },
+];
+
+/** The bottom bar Survey's phone app uses, with the same three places as Walkthru's desktop sidebar. */
+export function TabBar({ tab, onChange }: { tab: HomeTab; onChange: (tab: HomeTab) => void }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom - 8, 6) }]} accessibilityRole="tablist">
+      {TABS.map(({ id, label, Icon }) => {
+        const active = id === tab;
+        return (
+          <Pressable
+            key={id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={label}
+            onPress={() => onChange(id)}
+            style={[styles.tab, active && styles.tabActive]}
+          >
+            <Icon size={19} strokeWidth={1.75} color={active ? colors.ink : colors.inkMuted} />
+            <Text style={[styles.label, active && styles.labelActive]}>{label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: "row",
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingTop: 6,
+    backgroundColor: colors.paperDeep,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+  },
+  tab: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    paddingVertical: 8,
+    borderRadius: 2,
+    borderTopWidth: 2,
+    borderColor: "transparent",
+  },
+  tabActive: { backgroundColor: colors.paperRaised, borderColor: colors.accent },
+  label: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.inkMuted },
+  labelActive: { color: colors.ink },
+});

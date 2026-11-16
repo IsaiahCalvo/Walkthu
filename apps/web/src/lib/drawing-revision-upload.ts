@@ -6,6 +6,7 @@ import {
   startDrawingRevisionAction,
 } from "@/app/actions/drawing-revision-actions";
 import type { PdfFirstPagePreview } from "./pdf-first-page-preview";
+import { savePdfPageRastersInBackground } from "./pdf-page-rasters-background";
 import { putSignedUploads, sniffSvgPrefix } from "./upload-flow";
 
 const SUPPORTED = ["pdf", "png", "jpg", "jpeg", "webp"];
@@ -90,5 +91,9 @@ export async function uploadDrawingRevision({
     return { ok: false, reason: error instanceof Error ? error.message : "Upload failed" };
   }
 
-  return finishDrawingRevisionAction({ ...ref, pageCount });
+  const finished = await finishDrawingRevisionAction({ ...ref, pageCount });
+  if (finished.ok && pageCount > 1) {
+    savePdfPageRastersInBackground(file, { walkthroughId, floorId, sourceAssetId: ref.assetId });
+  }
+  return finished;
 }
