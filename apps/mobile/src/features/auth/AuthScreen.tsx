@@ -1,3 +1,4 @@
+import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -107,7 +108,7 @@ export function AuthScreen() {
       <View style={styles.middle}>
         <Text style={styles.title}>Walk the site.{"\n"}Drop nodes as you go.</Text>
         <Text style={[type.body, styles.lead]}>
-          Sign in with the same Google or Microsoft account you use for Walkthru and Survey.
+          Sign in to your {SUITE_ACCOUNT_NAME} with Google or Microsoft.
         </Text>
         <View style={styles.buttons}>
           {MOBILE_OAUTH_PROVIDERS.map(({ provider, label }) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/utils/supabase/client";
@@ -159,7 +160,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
         {view.kind === "connect" ? (
           <div className="px-4 py-8 text-center">
             <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
-              Walkthru uses the same Microsoft sign-in as Survey. Connect once and both apps can open your files.
+              Connect Microsoft once to your {SUITE_ACCOUNT_NAME}, and Walkthru can open your files.
             </p>
             {view.error ? (
               <p role="alert" className="mt-3 text-[12px]" style={{ color: "var(--accent)" }}>
