@@ -4,21 +4,30 @@
 // Survey's phone app (title row, search, bordered list, bottom tab bar).
 import { StyleSheet } from "react-native";
 
+// Values from the suite colour rule (docs/suite/SUITE-RULES.md, "One colour
+// set"), dark column, the same names as the web app's globals.css.
 export const colors = {
-  paper: "#1c1c1e",
-  paperDeep: "#131315",
-  paperRaised: "#242426",
-  ink: "#e8e7e2",
-  inkSoft: "#d2d1cc",
-  inkMuted: "#8c8c8a",
-  inkQuiet: "#5c5c5a",
-  rule: "#2c2c2f",
-  ruleStrong: "#3f3f43",
+  paper: "#1c1c1e", // panel
+  paperDeep: "#131315", // ground
+  paperRaised: "#242426", // raised
+  paperRaised2: "#2c2c2f", // raised-2
+  ink: "#e8e7e2", // text
+  inkSoft: "#d2d1cc", // text-2
+  inkMuted: "#9a9a97", // text-3: captions, placeholders, quiet icons
+  inkQuiet: "#5c5c5a", // text-off: disabled only, too faint to read on purpose
+  rule: "#2c2c2f", // line
+  ruleStrong: "#3f3f43", // line-strong
+  edge: "#737378",
   accent: "#e07a5e",
+  accentHover: "#e89179",
+  accentPressed: "#c7634a",
+  onAccent: "#131315",
   accentTint: "#e07a5e26",
   ok: "#8baa6e",
-  danger: "#e5534b",
-  dangerTint: "#e5534b26",
+  warn: "#d4a54a",
+  danger: "#ef4444",
+  dangerText: "#f87171",
+  dangerTint: "#ef444426",
   pageWhite: "#f5f2ea",
 } as const;
 

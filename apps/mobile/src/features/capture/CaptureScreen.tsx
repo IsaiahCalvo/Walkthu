@@ -686,7 +686,7 @@ export function CaptureScreen({
           onBlur={() => void renameSelectedNode()}
           onSubmitEditing={() => void renameSelectedNode()}
           placeholder="Tag, such as C-1-01"
-          placeholderTextColor={colors.inkQuiet}
+          placeholderTextColor={colors.inkMuted}
           style={styles.input}
         />
         {selectedNode ? (
@@ -706,7 +706,7 @@ export function CaptureScreen({
               onBlur={() => void saveSelectedNodeLocation()}
               onSubmitEditing={() => void saveSelectedNodeLocation()}
               placeholder="Room or area"
-              placeholderTextColor={colors.inkQuiet}
+              placeholderTextColor={colors.inkMuted}
               maxLength={200}
               style={styles.input}
             />
@@ -766,7 +766,7 @@ export function CaptureScreen({
           value={noteText}
           onChangeText={setNoteText}
           placeholder={selectedNode ? `A note for ${selectedNode.title}` : "A note for the whole walkthrough"}
-          placeholderTextColor={colors.inkQuiet}
+          placeholderTextColor={colors.inkMuted}
           style={[styles.input, styles.noteInput]}
         />
         {notes.length > 0 ? <SectionLabel>All notes</SectionLabel> : null}
