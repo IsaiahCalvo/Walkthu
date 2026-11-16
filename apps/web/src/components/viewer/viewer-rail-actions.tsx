@@ -7,6 +7,7 @@ import { ShareModal } from "./share-modal";
 import { useDarkPages } from "./dark-pages";
 import { PAGE_GRID_SIZES, usePageGrid } from "./page-grid";
 import { FavoriteToolsRailButton } from "./favorite-tools-rail-button";
+import { LaserRulerRailButtons } from "./laser-ruler-rail-buttons";
 
 type Props = {
   walkthroughId: string;
@@ -59,6 +60,7 @@ export function ViewerRailActions({
   return (
     <>
       <FavoriteToolsRailButton />
+      <LaserRulerRailButtons />
       {pageGridEnabled ? (
         <div ref={gridRootRef} className="relative flex justify-center">
           {gridMenuOpen ? (
