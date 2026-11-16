@@ -31,17 +31,35 @@ import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import {
   MARK_PASTE_OFFSET_PCT,
   copyMarks,
+  markBounds,
   markCanCopy,
   markClipboardCommand,
   marksBounds,
   pastedMarks,
   readCopiedMarks,
+  shiftMark,
   shiftMarks,
   shortcutModifier,
   subscribeCopiedMarks,
   type CopiedMark,
   type MarkClipboardCommand,
 } from "./mark-clipboard";
+import {
+  ALIGN_MENU,
+  DISTRIBUTE_MENU,
+  isNoopPlan,
+  planAlign,
+  planDistribute,
+  type AlignMode,
+  type DistributeMode,
+} from "./align-marks";
+import { isWebFeatureOn } from "@/lib/release-channel";
+import { PropertiesPanel } from "../properties-panel/properties-panel";
+import {
+  PROPERTIES_APPLY_EVENT,
+  setPropertiesPanelOpen,
+  type PropertiesApplyDetail,
+} from "../properties-panel/properties-panel-store";
 import { createPortal } from "react-dom";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
@@ -188,6 +206,7 @@ import { stampLayout } from "@/lib/stamp-layout";
 import { markupLinePlacement, squigglyPoints, type PctRect, type TextMarkupKind } from "@/lib/text-markup";
 import type { PageTextData } from "../floor-rail-pdf";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
+import { getRulerPlace, projectOntoEdge, rulerEdgeNear, type RulerEdge } from "../ruler";
 import {
   TEXT_HIGHLIGHT_OPACITY,
   pickTextBetween,
@@ -660,6 +679,45 @@ export function StrokeLayer({
         if (changes.length > 0) void handlePartialErase(changes);
         return;
       }
+      if (command.startsWith("align-") || command.startsWith("space-")) {
+        // Align and space (Nightly, flag "align-marks"): each page's
+        // unlocked picked marks move together as one Undo step.
+        const byPage = new Map<string, AnnotationRecord[]>();
+        for (const annotation of unlocked) {
+          const key = annotationPageKey(annotation);
+          byPage.set(key, [...(byPage.get(key) ?? []), annotation]);
+        }
+        const changes: Array<{ annotation: AnnotationRecord; stroke: AnnotationStroke }> = [];
+        for (const group of byPage.values()) {
+          const boxes = group.map((annotation) => {
+            const bounds = markBounds(annotation.stroke as CanonicalAnnotationStroke);
+            return bounds
+              ? {
+                  left: bounds.left,
+                  top: bounds.top,
+                  width: bounds.right - bounds.left,
+                  height: bounds.bottom - bounds.top,
+                }
+              : null;
+          });
+          const moves = command.startsWith("align-")
+            ? planAlign(boxes, command.slice("align-".length) as AlignMode)
+            : planDistribute(boxes, command.slice("space-".length) as DistributeMode);
+          if (isNoopPlan(moves)) continue;
+          group.forEach((annotation, index) => {
+            const move = moves[index]!;
+            if (Math.abs(move.dx) < 1e-6 && Math.abs(move.dy) < 1e-6) return;
+            const stroke = shiftMark(
+              annotation.stroke as CanonicalAnnotationStroke,
+              move.dx,
+              move.dy,
+            );
+            if (stroke) changes.push({ annotation, stroke: stroke as AnnotationStroke });
+          });
+        }
+        if (changes.length > 0) void handlePartialErase(changes);
+        return;
+      }
       if (command === "front" || command === "back") {
         if (saved.length !== 1) return;
         const annotation = saved[0]!;
@@ -738,8 +796,40 @@ export function StrokeLayer({
 
   const visibleMutationError = mutationError ?? historyError;
 
+  // Properties panel (Nightly): typed X / Y / W / H / Turn come back here and
+  // save like a drag, as one Undo step.
+  const [propertiesEnabled, setPropertiesEnabled] = useState(false);
+  useEffect(() => {
+    queueMicrotask(() => setPropertiesEnabled(isWebFeatureOn("properties-panel")));
+  }, []);
+  useEffect(() => {
+    if (!ownsActiveViewer || !propertiesEnabled) return;
+    const onApply = (event: Event) => {
+      const detail = (event as CustomEvent<PropertiesApplyDetail>).detail;
+      if (!detail || detail.walkthroughId !== walkthroughId) return;
+      const byId = new Map(
+        Object.values(effectiveByPage)
+          .flat()
+          .map((annotation) => [annotation.id, annotation] as const),
+      );
+      const changes = detail.changes.flatMap(({ annotationId, stroke }) => {
+        const annotation = byId.get(annotationId);
+        if (!annotation || annotation.id.startsWith("optimistic-") || annotation.stroke.locked) {
+          return [];
+        }
+        return [{ annotation, stroke: stroke as AnnotationStroke }];
+      });
+      if (changes.length > 0) void handlePartialErase(changes);
+    };
+    window.addEventListener(PROPERTIES_APPLY_EVENT, onApply);
+    return () => window.removeEventListener(PROPERTIES_APPLY_EVENT, onApply);
+  }, [effectiveByPage, handlePartialErase, ownsActiveViewer, propertiesEnabled, walkthroughId]);
+
   return (
     <>
+      {propertiesEnabled && ownsActiveViewer ? (
+        <PropertiesPanel walkthroughId={walkthroughId} />
+      ) : null}
       {visibleMutationError ? (
         <div
           role="status"
@@ -811,7 +901,15 @@ export function StrokeLayer({
   );
 }
 
-type MarkCommand = MarkClipboardCommand | "delete" | "front" | "back" | "lock" | "unlock";
+type ArrangeCommand = `align-${AlignMode}` | `space-${DistributeMode}`;
+type MarkCommand =
+  | MarkClipboardCommand
+  | ArrangeCommand
+  | "delete"
+  | "front"
+  | "back"
+  | "lock"
+  | "unlock";
 
 type PageStrokeOverlayProps = {
   floorId: string;
@@ -1135,11 +1233,11 @@ function PageStrokeOverlay({
     return () => observer.disconnect();
   }, []);
 
-  const eventToPercent = useCallback(
-    (e: ReactPointerEvent<SVGSVGElement>): StrokePoint | null => {
+  const clientToPercent = useCallback(
+    (clientX: number, clientY: number): StrokePoint | null => {
       const svg = svgRef.current;
       if (!svg) return null;
-      const local = clientPointInSvg(svg, e.clientX, e.clientY);
+      const local = clientPointInSvg(svg, clientX, clientY);
       const width = svg.clientWidth || pageRect.w;
       const height = svg.clientHeight || pageRect.h;
       if (!local || width <= 0 || height <= 0) return null;
@@ -1151,6 +1249,23 @@ function PageStrokeOverlay({
       };
     },
     [pageRect.h, pageRect.w],
+  );
+  const eventToPercent = useCallback(
+    (e: ReactPointerEvent<SVGSVGElement>): StrokePoint | null =>
+      clientToPercent(e.clientX, e.clientY),
+    [clientToPercent],
+  );
+  // Ruler (Nightly): a pen or highlighter line started just outside one of
+  // its long edges runs along that edge, so it comes out straight.
+  const rulerEdgeRef = useRef<RulerEdge | null>(null);
+  const eventToStrokePercent = useCallback(
+    (e: ReactPointerEvent<SVGSVGElement>): StrokePoint | null => {
+      const edge = rulerEdgeRef.current;
+      if (!edge) return clientToPercent(e.clientX, e.clientY);
+      const at = projectOntoEdge(edge, e.clientX, e.clientY);
+      return clientToPercent(at.x, at.y);
+    },
+    [clientToPercent],
   );
 
   const previewPartialErase = useCallback(
@@ -1589,7 +1704,10 @@ function PageStrokeOverlay({
       if (!isDrawingToolActive && !isShapeToolActive) return;
       // Drawing tools always start fresh ink; saved-stroke hit targets only
       // mount for select and whole-erase modes.
-      const point = eventToPercent(e);
+      const ruler =
+        activeTool === "pen" || activeTool === "highlighter" ? getRulerPlace() : null;
+      rulerEdgeRef.current = ruler ? rulerEdgeNear(ruler, e.clientX, e.clientY) : null;
+      const point = eventToStrokePercent(e);
       if (!point) return;
       e.preventDefault();
       // Capture the pointer so move/up keep firing even if the cursor leaves
@@ -1639,6 +1757,7 @@ function PageStrokeOverlay({
       canMutate,
       commitPathDraft,
       eventToPercent,
+      eventToStrokePercent,
       floorId,
       isDrawingToolActive,
       isShapeToolActive,
@@ -1785,7 +1904,7 @@ function PageStrokeOverlay({
       }
       if (!liveStroke) return;
       if (e.pointerId !== liveStroke.pointerId) return;
-      const point = eventToPercent(e);
+      const point = liveStroke.shapeTool ? eventToPercent(e) : eventToStrokePercent(e);
       if (!point) return;
       if (liveStroke.shapeTool) {
         setShapeConstrain(e.shiftKey);
@@ -1805,6 +1924,7 @@ function PageStrokeOverlay({
     },
     [
       eventToPercent,
+      eventToStrokePercent,
       liveStroke,
       onStrokePoint,
       pageKey,
@@ -2440,6 +2560,21 @@ function PageStrokeOverlay({
           disabled: !single || annotations[0]?.id === menuAnnotation.id,
           onSelect: () => onMarkCommand("back", menuTargets),
         },
+        ...arrangeMenuItems(menuTargets, onMarkCommand),
+        ...(isWebFeatureOn("properties-panel")
+          ? ([
+              "separator",
+              {
+                label: "Properties",
+                onSelect: () => {
+                  if (!selectedAnnotationIds.has(menuAnnotation.id)) {
+                    onSelectAnnotation(menuAnnotation.id);
+                  }
+                  setPropertiesPanelOpen(true);
+                },
+              },
+            ] satisfies CanvasMenuItem[])
+          : []),
         "separator",
         {
           label: single ? "Delete" : `Delete ${menuTargets.length} annotations`,
@@ -2481,7 +2616,7 @@ function PageStrokeOverlay({
       onSelect: () => onDeletePages([pageKey]),
     });
     return items;
-  }, [annotations, canvasMenu, hasCopiedMark, menuAnnotation, menuTargets, onMarkCommand, pageActions, pageKey]);
+  }, [annotations, canvasMenu, hasCopiedMark, menuAnnotation, menuTargets, onMarkCommand, onSelectAnnotation, pageActions, pageKey, selectedAnnotationIds]);
 
   const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup && !selectedPoly
     ? visibleResizeCorners({
@@ -3768,4 +3903,30 @@ function PolyVertexHandles({
       ))}
     </>
   );
+}
+
+/**
+ * Align and space rows for two or more picked marks (Nightly, flag
+ * "align-marks"), in Survey's words. Locked marks stay put, so they do not
+ * count; spacing needs three.
+ */
+function arrangeMenuItems(
+  targets: readonly AnnotationRecord[],
+  onMarkCommand: (command: MarkCommand, targets: readonly AnnotationRecord[]) => void,
+): CanvasMenuItem[] {
+  if (targets.length < 2 || !isWebFeatureOn("align-marks")) return [];
+  const movable = targets.filter((annotation) => !annotation.stroke.locked).length;
+  return [
+    "separator",
+    ...ALIGN_MENU.map(({ mode, label }) => ({
+      label,
+      disabled: movable < 2,
+      onSelect: () => onMarkCommand(`align-${mode}`, targets),
+    })),
+    ...DISTRIBUTE_MENU.map(({ mode, label }) => ({
+      label,
+      disabled: movable < 3,
+      onSelect: () => onMarkCommand(`space-${mode}`, targets),
+    })),
+  ];
 }

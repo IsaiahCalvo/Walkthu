@@ -38,6 +38,25 @@ export const FEATURE_FLAGS = Object.freeze({
     label: "Page grid: draw a light grid over every page, fine, normal or wide",
     stage: "beta",
   }),
+  "laser-pointer": Object.freeze({
+    label:
+      "Laser pointer: a glowing line that follows the pen, mouse or finger and fades away; never saved",
+    stage: "beta",
+  }),
+  "align-marks": Object.freeze({
+    label: "Align and space picked marks (mark menu)",
+    stage: "beta",
+  }),
+  "properties-panel": Object.freeze({
+    label:
+      "Properties panel: a card with typed X, Y, W, H and Turn for the picked marks (mark menu > Properties)",
+    stage: "beta",
+  }),
+  ruler: Object.freeze({
+    label:
+      "Ruler: a straight edge over the pages; pen and highlighter lines drawn along it come out straight",
+    stage: "beta",
+  }),
 } satisfies Record<string, FeatureFlag>);
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;
