@@ -1,0 +1,220 @@
+// Open a plan from OneDrive, SharePoint or Teams. Walkthru shares Survey's
+// database and users, so it calls Survey's `sheet-sync` function, which holds
+// the person's Microsoft sign-in (one sign-in for both apps). The server only
+// hands back a short-lived download link; the PDF bytes come straight from
+// Microsoft to the browser.
+
+export const DRIVE_FUNCTION = "sheet-sync";
+// The finish page (public/google-connected.html) leaves the sign-in code here,
+// under the same key Survey uses, for the tab that pressed Connect.
+export const CLAIM_KEY = "survey-sheet-sync-claim";
+const CLAIM_FRESH_MS = 10 * 60 * 1000;
+
+export type DriveFile = {
+  name: string;
+  driveId: string;
+  itemId: string;
+  size: number;
+  modifiedAt?: string | null;
+  where?: string | null;
+};
+export type DrivePlace = { name: string; folder: string };
+export type DriveListing = {
+  folder?: string;
+  name?: string;
+  folders: string[];
+  places: DrivePlace[];
+  files: DriveFile[];
+  file?: DriveFile;
+};
+export type DriveAnswer<T> = T | { error: string; code?: string };
+
+type FunctionsClient = {
+  functions: {
+    invoke: (
+      name: string,
+      options: { body: Record<string, unknown> },
+    ) => Promise<{ data: unknown; error: unknown }>;
+  };
+};
+
+const OFFLINE = "Could not reach Microsoft. Check your connection.";
+const SERVER_TROUBLE = "OneDrive hit a problem on our side. Try again in a moment.";
+
+export function isDriveError(value: unknown): value is { error: string; code?: string } {
+  return Boolean(value && typeof value === "object" && typeof (value as { error?: unknown }).error === "string");
+}
+
+async function errorOf(error: unknown): Promise<{ error: string; code?: string }> {
+  const err = error as { name?: string; context?: { json?: () => Promise<unknown> } };
+  try {
+    const body = (await err?.context?.json?.()) as { error?: unknown; code?: unknown } | undefined;
+    if (body && typeof body.error === "string") {
+      return { error: body.error, ...(typeof body.code === "string" ? { code: body.code } : {}) };
+    }
+  } catch {
+    // Not JSON.
+  }
+  if (err?.name === "FunctionsFetchError" || !err?.context) return { error: OFFLINE };
+  return { error: SERVER_TROUBLE };
+}
+
+export async function driveCall<T>(
+  client: FunctionsClient,
+  action: string,
+  body: Record<string, unknown> = {},
+): Promise<DriveAnswer<T>> {
+  try {
+    const { data, error } = await client.functions.invoke(DRIVE_FUNCTION, { body: { action, ...body } });
+    if (error) return errorOf(error);
+    return (data ?? {}) as T;
+  } catch {
+    return { error: OFFLINE };
+  }
+}
+
+/** One step down from `folder` (the drive's top is ""). */
+export function childFolder(folder: string, name: string): string {
+  return folder ? `${folder.replace(/\/$/, "")}/${name}` : name;
+}
+
+/** One step up, or null at the top. A shared place's own top goes back to "". */
+export function parentFolder(folder: string): string | null {
+  if (!folder) return null;
+  const parts = folder.split("/").filter(Boolean);
+  parts.pop();
+  return parts.join("/");
+}
+
+export function readClaim(since: number, storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): string | null {
+  try {
+    const raw = storage?.getItem(CLAIM_KEY);
+    const c = raw ? (JSON.parse(raw) as { provider?: unknown; code?: unknown; at?: unknown }) : null;
+    if (
+      c &&
+      c.provider === "msgraph" &&
+      typeof c.code === "string" &&
+      typeof c.at === "number" &&
+      c.at >= since - 1000 &&
+      Date.now() - c.at < CLAIM_FRESH_MS
+    ) {
+      return c.code;
+    }
+  } catch {
+    // Storage off.
+  }
+  return null;
+}
+
+export function forgetClaim(storage: Pick<Storage, "removeItem"> | undefined = globalThis.localStorage) {
+  try {
+    storage?.removeItem(CLAIM_KEY);
+  } catch {
+    // Nothing to forget.
+  }
+}
+
+type Status = { microsoft?: { connected?: boolean; email?: string | null } };
+
+export async function microsoftStatus(client: FunctionsClient) {
+  const res = await driveCall<Status>(client, "status");
+  if (isDriveError(res)) return res;
+  return { connected: Boolean(res.microsoft?.connected), email: res.microsoft?.email ?? null };
+}
+
+const CONNECT_POLL_MS = 2000;
+const CONNECT_FOR_MS = 5 * 60 * 1000;
+
+/**
+ * Microsoft's consent page in a new tab. It comes back to this site's finish
+ * page, which leaves a code that this tab sends to the server.
+ */
+export async function connectMicrosoft(
+  client: FunctionsClient,
+  {
+    open = (url: string) => window.open(url, "_blank", "noopener"),
+    origin = window.location.origin,
+    sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
+    now = () => Date.now(),
+  } = {},
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const res = await driveCall<{ url?: string }>(client, "connect", { appOrigin: origin, provider: "msgraph", client: "web" });
+  if (isDriveError(res)) return { ok: false, error: res.error };
+  if (!res.url) return { ok: false, error: "Could not start Microsoft sign-in." };
+  const started = now();
+  open(res.url);
+  while (now() < started + CONNECT_FOR_MS) {
+    await sleep(CONNECT_POLL_MS);
+    const code = readClaim(started);
+    if (code) {
+      forgetClaim();
+      const claimed = await driveCall(client, "claim", { provider: "msgraph", code });
+      if (isDriveError(claimed)) return { ok: false, error: claimed.error };
+    }
+    const status = await microsoftStatus(client);
+    if (!isDriveError(status) && status.connected) return { ok: true };
+  }
+  return { ok: false, error: "Microsoft sign-in did not finish. Try again." };
+}
+
+export function browseDrive(client: FunctionsClient, request: { folder?: string; search?: string; folderLink?: string }) {
+  return driveCall<DriveListing>(client, "driveBrowse", request);
+}
+
+/** A picked PDF as a File, downloaded straight from Microsoft. */
+export async function openDrivePdf(
+  client: FunctionsClient,
+  file: Pick<DriveFile, "driveId" | "itemId" | "name">,
+  fetchImpl: typeof fetch = globalThis.fetch,
+): Promise<File | { error: string; code?: string }> {
+  const opened = await driveCall<{ downloadUrl?: string; name?: string }>(client, "driveOpen", {
+    driveId: file.driveId,
+    itemId: file.itemId,
+  });
+  if (isDriveError(opened)) return opened;
+  if (!opened.downloadUrl) return { error: "Microsoft did not give a download link for that file." };
+  try {
+    const response = await fetchImpl(opened.downloadUrl);
+    if (!response.ok) return { error: `OneDrive did not send the file (${response.status}).` };
+    const bytes = await response.arrayBuffer();
+    return new File([bytes], opened.name || file.name || "Plan.pdf", { type: "application/pdf" });
+  } catch {
+    return { error: OFFLINE };
+  }
+}
+
+export function formatDriveSize(bytes: number): string {
+  if (!bytes) return "";
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/** Where Walkthru saves files in someone's OneDrive. Microsoft makes the folder on first save. */
+export const SAVE_FOLDER = "Walkthru";
+
+/**
+ * Save `bytes` as a new file in OneDrive (`folder` under the drive's top).
+ * A file with the same name stays; Microsoft numbers the new one.
+ */
+export async function saveToOneDrive(
+  client: FunctionsClient,
+  { name, bytes, folder = SAVE_FOLDER }: { name: string; bytes: Uint8Array; folder?: string },
+  fetchImpl: typeof fetch = globalThis.fetch,
+): Promise<{ name: string; webUrl: string | null } | { error: string; code?: string }> {
+  const made = await driveCall<{ uploadUrl?: string }>(client, "driveCreate", { folder, title: name });
+  if (isDriveError(made)) return made;
+  if (!made.uploadUrl) return { error: "Microsoft did not open an upload." };
+  try {
+    const total = bytes.byteLength;
+    const response = await fetchImpl(made.uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Range": `bytes 0-${Math.max(total - 1, 0)}/${total}` },
+      body: bytes as unknown as BodyInit,
+    });
+    if (!response.ok) return { error: `OneDrive did not take the file (${response.status}).` };
+    const item = (await response.json().catch(() => null)) as { name?: string; webUrl?: string } | null;
+    return { name: item?.name || name, webUrl: item?.webUrl || null };
+  } catch {
+    return { error: OFFLINE };
+  }
+}

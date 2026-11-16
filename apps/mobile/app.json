@@ -2,7 +2,7 @@
   "expo": {
     "name": "Walkthrough",
     "slug": "walkthrough",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/app-icon-1024.png",
     "scheme": "walkthrough",
@@ -38,8 +38,6 @@
       "package": "com.anonymous.walkthrough"
     },
     "plugins": [
-      "@config-plugins/react-native-blob-util",
-      "@config-plugins/react-native-pdf",
       [
         "expo-audio",
         {
@@ -64,7 +62,7 @@
     },
     "owner": "isaiahcalvo",
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "sdkVersion"
     },
     "updates": {
       "url": "https://u.expo.dev/37099fcd-5298-4641-ad9f-a5002e64c4de",

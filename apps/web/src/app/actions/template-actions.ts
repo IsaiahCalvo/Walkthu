@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/utils/supabase/server";
+import { linkCategoryToLibrary } from "@/lib/library-link";
+import { isWebFeatureOn } from "@/lib/release-channel";
 import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import {
@@ -656,6 +658,10 @@ export async function createTemplateNodeTypeAction(input: {
   if (error || !data)
     return { ok: false, reason: error?.message ?? "Create failed." };
 
+  if (isWebFeatureOn("suite")) {
+    await linkCategoryToLibrary(supabase as never, { nodeTypeId: data.id, name, userId: user.id });
+  }
+
   revalidatePath("/");
   return { ok: true, nodeTypeId: data.id };
 }
@@ -792,6 +798,10 @@ export async function updateTemplateNodeTypeAction(input: {
     .is("deleted_at", null);
 
   if (error) return { ok: false, reason: error.message };
+  // Only the Category's owner can make entries in their own library.
+  if (typeof patch.name === "string" && nodeType.owner_id === user.id && isWebFeatureOn("suite")) {
+    await linkCategoryToLibrary(supabase as never, { nodeTypeId: input.nodeTypeId, name: patch.name, userId: user.id });
+  }
   // Broad invalidation: template appearance changes are read by the home
   // page (templates list) AND every walkthrough detail page (node_types
   // join). Without the layout-scoped revalidate, an already-loaded

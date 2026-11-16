@@ -1,0 +1,107 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  CLAIM_KEY,
+  childFolder,
+  connectMicrosoft,
+  driveCall,
+  openDrivePdf,
+  parentFolder,
+  readClaim,
+} from "./microsoft-drive";
+
+function fakeClient(answers: Record<string, unknown>) {
+  const calls: Record<string, unknown>[] = [];
+  return {
+    calls,
+    functions: {
+      invoke: vi.fn(async (name: string, { body }: { body: Record<string, unknown> }): Promise<{ data: unknown; error: unknown }> => {
+        expect(name).toBe("sheet-sync");
+        calls.push(body);
+        const answer = answers[String(body.action)];
+        return typeof answer === "function"
+          ? (answer as () => { data: unknown; error: unknown })()
+          : { data: answer, error: null };
+      }),
+    },
+  };
+}
+
+describe("microsoft drive", () => {
+  it("walks folders down and back up", () => {
+    expect(childFolder("", "Jobs")).toBe("Jobs");
+    expect(childFolder("Jobs", "Collier")).toBe("Jobs/Collier");
+    expect(parentFolder("Jobs/Collier")).toBe("Jobs");
+    expect(parentFolder("Jobs")).toBe("");
+    expect(parentFolder("")).toBeNull();
+  });
+
+  it("passes the server's own words back on an error", async () => {
+    const client = fakeClient({
+      driveBrowse: () => ({
+        data: null,
+        error: { context: { json: async () => ({ error: "Connect Microsoft again.", code: "reconnect" }) } },
+      }),
+    });
+    expect(await driveCall(client, "driveBrowse")).toEqual({ error: "Connect Microsoft again.", code: "reconnect" });
+  });
+
+  it("reads only a fresh Microsoft code", () => {
+    const now = Date.now();
+    const store = (value: unknown) => ({ getItem: (k: string) => (k === CLAIM_KEY ? JSON.stringify(value) : null) });
+    expect(readClaim(now, store({ provider: "msgraph", code: "ABCD-EFGH", at: now }))).toBe("ABCD-EFGH");
+    expect(readClaim(now, store({ provider: "google", code: "ABCD-EFGH", at: now }))).toBeNull();
+    expect(readClaim(now, store({ provider: "msgraph", code: "ABCD-EFGH", at: now - 60_000 }))).toBeNull();
+  });
+
+  it("connects: opens consent, sends back the code, waits for connected", async () => {
+    let connected = false;
+    const client = fakeClient({
+      connect: { url: "https://login.microsoftonline.com/x" },
+      claim: () => {
+        connected = true;
+        return { data: { ok: true }, error: null };
+      },
+      status: () => ({ data: { microsoft: { connected } }, error: null }),
+    });
+    const items = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => items.get(k) ?? null,
+      removeItem: (k: string) => items.delete(k),
+    });
+    const open = vi.fn(() => {
+      items.set(CLAIM_KEY, JSON.stringify({ provider: "msgraph", code: "ABCD-EFGH", at: Date.now() }));
+      return null;
+    });
+    const result = await connectMicrosoft(client, { open, origin: "https://walkthru.tools", sleep: async () => {} });
+    vi.unstubAllGlobals();
+    expect(result).toEqual({ ok: true });
+    expect(open).toHaveBeenCalledWith("https://login.microsoftonline.com/x");
+    expect(client.calls[0]).toMatchObject({ action: "connect", appOrigin: "https://walkthru.tools", provider: "msgraph" });
+    expect(client.calls.find((c) => c.action === "claim")).toMatchObject({ code: "ABCD-EFGH" });
+    expect(items.has(CLAIM_KEY)).toBe(false);
+  });
+
+  it("downloads a picked PDF straight from Microsoft", async () => {
+    const client = fakeClient({ driveOpen: { downloadUrl: "https://dl.example/plan", name: "Level 2.pdf" } });
+    const fetchImpl = vi.fn(async () => new Response(new Uint8Array([37, 80, 68, 70]))) as unknown as typeof fetch;
+    const file = await openDrivePdf(client, { driveId: "d1", itemId: "i1", name: "x.pdf" }, fetchImpl);
+    expect(file).toBeInstanceOf(File);
+    expect((file as File).name).toBe("Level 2.pdf");
+    expect((file as File).type).toBe("application/pdf");
+    expect(client.calls[0]).toMatchObject({ action: "driveOpen", driveId: "d1", itemId: "i1" });
+  });
+});
+
+describe("saveToOneDrive", () => {
+  it("opens an upload in the Walkthru folder and sends the bytes in one piece", async () => {
+    const { saveToOneDrive } = await import("./microsoft-drive");
+    const client = fakeClient({ driveCreate: { uploadUrl: "https://up.example/1" } });
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ name: "Collier nodes 1.csv", webUrl: "https://od.example/x" }))) as unknown as typeof fetch;
+    const saved = await saveToOneDrive(client, { name: "Collier nodes.csv", bytes: new Uint8Array([1, 2, 3]) }, fetchImpl);
+    expect(saved).toEqual({ name: "Collier nodes 1.csv", webUrl: "https://od.example/x" });
+    expect(client.calls[0]).toMatchObject({ action: "driveCreate", folder: "Walkthru", title: "Collier nodes.csv" });
+    const [, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
+    expect(init.method).toBe("PUT");
+    expect((init.headers as Record<string, string>)["Content-Range"]).toBe("bytes 0-2/3");
+  });
+});
