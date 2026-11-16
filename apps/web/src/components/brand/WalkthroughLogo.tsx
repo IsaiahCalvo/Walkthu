@@ -31,7 +31,7 @@ export interface WalkthroughLogoProps extends React.HTMLAttributes<HTMLSpanEleme
 export function WalkthroughSymbol({
   size = 28,
   className,
-  title = 'Walkthrough',
+  title = 'Walkthru',
   ...rest
 }: { size?: number; className?: string; title?: string } & React.SVGProps<SVGSVGElement>) {
   return (
@@ -106,7 +106,7 @@ export function WalkthroughLogo({
               'var(--font-geist, Geist), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
           }}
         >
-          Walkthrough
+          Walkthru
         </span>
       )}
     </span>

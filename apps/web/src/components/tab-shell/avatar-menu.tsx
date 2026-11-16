@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOutAction } from "@/app/auth/actions";
+import { isWebFeatureOn, webReleaseChannel } from "@/lib/release-channel";
+import { surveyAppUrl } from "@/lib/suite-apps";
 
 type Props = {
   user: { id: string; email: string | null; displayName: string | null };
@@ -12,6 +14,10 @@ export function AvatarMenu({ user }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  // Read once after mount: the flag can be switched per browser, and the
+  // server render has no browser storage to read it from.
+  const [suiteOn, setSuiteOn] = useState(false);
+  useEffect(() => setSuiteOn(isWebFeatureOn("suite")), []);
 
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
@@ -70,6 +76,21 @@ export function AvatarMenu({ user }: Props) {
           >
             Settings
           </button>
+          {suiteOn ? (
+            <a
+              href={surveyAppUrl(webReleaseChannel())}
+              target="_blank"
+              rel="noopener"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="block w-full rounded-[2px] px-3 py-2 text-left text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
+            >
+              Open Survey
+              <span className="block text-[11px] text-[var(--text-muted)]">
+                Same account as Walkthru
+              </span>
+            </a>
+          ) : null}
           <form action={signOutAction}>
             <button
               type="submit"

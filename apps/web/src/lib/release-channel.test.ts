@@ -16,9 +16,9 @@ describe("webReleaseChannel", () => {
 
 describe("nightlyTitle", () => {
   it("names the nightly copy once", () => {
-    expect(nightlyTitle("Walkthrough")).toBe("Walkthrough Nightly");
-    expect(nightlyTitle("Walkthrough Nightly")).toBe("Walkthrough Nightly");
-    expect(nightlyTitle("Plans")).toBe("Plans · Walkthrough Nightly");
+    expect(nightlyTitle("Walkthru")).toBe("Walkthru Nightly");
+    expect(nightlyTitle("Walkthru Nightly")).toBe("Walkthru Nightly");
+    expect(nightlyTitle("Plans")).toBe("Plans · Walkthru Nightly");
   });
 });
 
