@@ -22,6 +22,7 @@ import type {
   ExportAnnotation,
   ExportCircle,
   ExportHighlight,
+  ExportImage,
   ExportInk,
   ExportLine,
   ExportMeasureLabel,
@@ -52,6 +53,8 @@ export type AdapterContext = {
   media: MediaBoxSize;
   rotation: PageRotation;
   userUnit: number;
+  /** Embedded pictures, by annotation id (Images on a page). */
+  images?: ReadonlyMap<string, PDFRef>;
 };
 
 type Adapter<T extends ExportAnnotation> = (
@@ -926,6 +929,56 @@ export const adaptStamp: Adapter<ExportStamp> = (annotation, ctx) => {
   });
 };
 
+// --- Image -------------------------------------------------------------------
+// A /Stamp whose appearance draws the embedded picture across the mark's four
+// corners, so a moved, stretched or turned image prints as it shows.
+export const adaptImage: Adapter<ExportImage> = (annotation, ctx) => {
+  const { media, rotation, pdfDoc, page } = ctx;
+  const picture = ctx.images?.get(annotation.id);
+  if (!picture) return null;
+  const [tl, tr, br, bl] = annotation.corners.map((point) => pctPointToPdfPoint(point, media, rotation));
+  if (!tl || !tr || !br || !bl) return null;
+  const { minX, minY, maxX, maxY } = boundsFromPdfPoints([tl, tr, br, bl]);
+  const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
+  if (!(rect.x2 > rect.x1) || !(rect.y2 > rect.y1)) return null;
+  // Image space is a unit square with (0,0) at its bottom-left: map it so
+  // (1,0) lands on the bottom-right corner and (0,1) on the top-left.
+  const matrix = [
+    br.x - bl.x,
+    br.y - bl.y,
+    tl.x - bl.x,
+    tl.y - bl.y,
+    bl.x - rect.x1,
+    bl.y - rect.y1,
+  ];
+  if (Math.abs(matrix[0]! * matrix[3]! - matrix[1]! * matrix[2]!) < 1e-9) return null;
+  const opacity = clampOpacity(annotation.opacity);
+  const appearance = pdfDoc.context.register(
+    pdfDoc.context.flateStream(`q\n/GS0 gs\n${matrix.map(pdfNumberToken).join(" ")} cm\n/Im0 Do\nQ\n`, {
+      Type: "XObject",
+      Subtype: "Form",
+      FormType: 1,
+      BBox: [0, 0, rect.x2 - rect.x1, rect.y2 - rect.y1],
+      Matrix: [1, 0, 0, 1, 0, 0],
+      Resources: {
+        XObject: { Im0: picture },
+        ExtGState: { GS0: { Type: "ExtGState", CA: opacity, ca: opacity } },
+      },
+    }),
+  );
+  return registerAnnotationDict(pdfDoc, {
+    Type: "Annot",
+    Subtype: "Stamp",
+    Name: PDFName.of("Image"),
+    Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
+    CA: opacity,
+    NM: pdfString(annotationName(annotation.id)),
+    P: page.ref,
+    F: 4,
+    AP: { N: appearance },
+  });
+};
+
 function clampOpacity(opacity: number): number {
   if (!Number.isFinite(opacity)) return 1;
   return Math.max(0, Math.min(1, opacity));
@@ -955,6 +1008,8 @@ export function writeAnnotation(
       return adaptMeasureLabel(annotation, context);
     case "stamp":
       return adaptStamp(annotation, context);
+    case "image":
+      return adaptImage(annotation, context);
     default: {
       const _exhaustive: never = annotation;
       return _exhaustive;

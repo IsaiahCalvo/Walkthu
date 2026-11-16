@@ -118,6 +118,8 @@ export type AnnotationStrokeShape = {
   groupId?: string;
   /** Layers (Nightly): none means the default layer. */
   layerId?: string;
+  /** Images on a page (Nightly): the picture inside a rect mark. */
+  image?: CanonicalAnnotationStroke["image"];
 };
 export type AnnotationRecord = {
   id: string;

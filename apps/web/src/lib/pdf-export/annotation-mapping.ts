@@ -153,6 +153,20 @@ export function mapSourceAnnotation(
     throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
   }
 
+  if (stroke.image && stroke.geometry.type === "centerline") {
+    const ring = toPctPoints(stroke.geometry.segments[0] ?? []);
+    if (ring.length < 4) {
+      throw new UnsupportedPdfExportError("An image annotation has unsupported geometry.");
+    }
+    return [{
+      type: "image",
+      id: source.id,
+      corners: [ring[0]!, ring[1]!, ring[2]!, ring[3]!],
+      src: stroke.image.src,
+      opacity: stroke.opacity,
+    }];
+  }
+
   if (stroke.textMarkup) {
     const bands = stroke.textMarkup.quads.map((quad) => ({
       leftPct: quad[0].xPct,

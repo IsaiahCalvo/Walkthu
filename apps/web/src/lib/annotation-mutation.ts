@@ -1,5 +1,6 @@
 import { normalizeTextMarkup, type TextMarkup } from "@/lib/text-markup";
 import { DEFAULT_LAYER_ID, LAYER_ID_PATTERN } from "@/lib/annotation-layers";
+import { isStrokeImage, type StrokeImage } from "@/lib/inserted-image";
 import { normalizeTextFormat, type TextFormat } from "@/lib/text-format";
 import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import {
@@ -69,6 +70,8 @@ export type CanonicalAnnotationStroke = {
   groupId?: string;
   /** Survey's Layers: the layer the mark is on; none means the default layer. */
   layerId?: string;
+  /** Survey's Images on a page: a picture drawn inside a rect mark. */
+  image?: StrokeImage;
 };
 
 /**
@@ -439,6 +442,7 @@ export function normalizeAnnotationStroke(
       "locked",
       "groupId",
       "layerId",
+      "image",
     ]) ||
     !Array.isArray(value.points)
   ) {
@@ -589,6 +593,20 @@ export function normalizeAnnotationStroke(
   ) {
     return { ok: false };
   }
+  if (
+    value.image !== undefined &&
+    (!isStrokeImage(value.image) ||
+      !isRecord(value.shape) ||
+      value.shape.kind !== "rect" ||
+      geometry.type !== "centerline" ||
+      geometry.segments.length !== 1 ||
+      geometry.segments[0]?.length !== 5 ||
+      value.text !== undefined ||
+      value.measure !== undefined ||
+      value.textMarkup !== undefined)
+  ) {
+    return { ok: false };
+  }
   if (isRecord(value.shape) && value.shape.hatch !== undefined && value.measure !== undefined) {
     return { ok: false };
   }
@@ -675,6 +693,15 @@ export function normalizeAnnotationStroke(
       ...(typeof value.layerId === "string" && value.layerId !== DEFAULT_LAYER_ID
         ? { layerId: value.layerId }
         : {}),
+      ...(value.image === undefined
+        ? {}
+        : {
+            image: {
+              src: (value.image as StrokeImage).src,
+              width: (value.image as StrokeImage).width,
+              height: (value.image as StrokeImage).height,
+            },
+          }),
     },
     points: pointCount,
   };

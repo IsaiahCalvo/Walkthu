@@ -217,6 +217,14 @@ import {
 import type { MeasureScale } from "@/lib/measure/measure-scale";
 import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
 import { getStampChoice, stampStroke } from "./stamp-tool";
+import {
+  INSERT_IMAGE_EVENT,
+  imageFileToStrokeImage,
+  imageMatrix,
+  imageStroke,
+  requestInsertImage,
+  type InsertImageRequest,
+} from "@/lib/inserted-image";
 import { stampLayout } from "@/lib/stamp-layout";
 import { markupLinePlacement, squigglyPoints, type PctRect, type TextMarkupKind } from "@/lib/text-markup";
 import type { PageTextData } from "../floor-rail-pdf";
@@ -873,6 +881,86 @@ export function StrokeLayer({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [effectiveByPage, ownsActiveViewer, runMarkCommand, selectedAnnotationIds]);
 
+  // Images on a page (Nightly): the toolbar's Image button and a pasted
+  // picture land where the pointer is over a page, else mid-view.
+  const insertImageOn = useWebFeatureOn("insert-image") && ownsActiveViewer;
+  useEffect(() => {
+    if (!insertImageOn) return;
+    let pointer: { clientX: number; clientY: number } | null = null;
+    const onMove = (event: PointerEvent) => {
+      pointer = { clientX: event.clientX, clientY: event.clientY };
+    };
+    const pageAt = (clientX: number, clientY: number) => {
+      for (const page of pages) {
+        const svg = document.querySelector<SVGSVGElement>(
+          `svg[data-stroke-layer-page="${CSS.escape(page.pageKey)}"]`,
+        );
+        if (!svg) continue;
+        const local = clientPointInSvg(svg, clientX, clientY);
+        const box = svg.getBoundingClientRect();
+        const width = svg.clientWidth || box.width;
+        const height = svg.clientHeight || box.height;
+        if (!local || width <= 0 || height <= 0) continue;
+        const xPct = local.x / width;
+        const yPct = local.y / height;
+        if (xPct < 0 || xPct > 1 || yPct < 0 || yPct > 1) continue;
+        return { page, center: { xPct, yPct }, aspect: height / width };
+      }
+      return null;
+    };
+    const onInsert = (event: Event) => {
+      const detail = (event as CustomEvent<InsertImageRequest>).detail;
+      if (!detail || detail.walkthroughId !== walkthroughId) return;
+      const at = detail.at ?? null;
+      const spot =
+        (at ? pageAt(at.clientX, at.clientY) : null) ??
+        pageAt(window.innerWidth / 2, window.innerHeight / 2);
+      if (!spot) {
+        setHistoryError({ message: "Scroll a page into view, then add the image again.", retryable: false });
+        return;
+      }
+      void imageFileToStrokeImage(detail.file)
+        .catch(() => null)
+        .then((image) => {
+          if (!image) {
+            setHistoryError({ message: "Could not read that image.", retryable: false });
+            return;
+          }
+          const pageSizePt = getMarkupPageSize(spot.page.pageKey) ?? {
+            width: 612,
+            height: 612 * spot.aspect,
+          };
+          const stroke = imageStroke({ image, center: spot.center, pageSizePt });
+          if (!stroke) return;
+          void handleStrokeFinalized({
+            pageKey: spot.page.pageKey,
+            floorId: spot.page.floorId,
+            pageIndex: spot.page.pageIndex,
+            kind: "pen",
+            points: stroke.points,
+            pointerId: -1,
+            shapeStroke: stroke as AnnotationStroke,
+          });
+        });
+    };
+    const onPaste = (event: ClipboardEvent) => {
+      if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      if (shouldIgnoreViewerHotkeyTarget(document.activeElement)) return;
+      const file = [...(event.clipboardData?.files ?? [])].find((f) => /^image\//i.test(f.type));
+      if (!file) return;
+      event.preventDefault();
+      requestInsertImage({ walkthroughId, file, at: pointer });
+    };
+    window.addEventListener("pointermove", onMove, true);
+    window.addEventListener(INSERT_IMAGE_EVENT, onInsert);
+    document.addEventListener("paste", onPaste);
+    return () => {
+      window.removeEventListener("pointermove", onMove, true);
+      window.removeEventListener(INSERT_IMAGE_EVENT, onInsert);
+      document.removeEventListener("paste", onPaste);
+    };
+  }, [handleStrokeFinalized, insertImageOn, pages, setHistoryError, walkthroughId]);
+
   const visibleMutationError = mutationError ?? historyError;
 
   // Properties panel (Nightly): typed X / Y / W / H / Turn come back here and
@@ -1376,7 +1464,13 @@ function PageStrokeOverlay({
         return;
       }
       const candidates = annotations.filter((annotation) => {
-        if (annotation.stroke.text || annotation.stroke.textMarkup || annotation.stroke.locked) return false;
+        if (
+          annotation.stroke.text ||
+          annotation.stroke.textMarkup ||
+          annotation.stroke.image ||
+          annotation.stroke.locked
+        )
+          return false;
         const inkRadius =
           strokeInkPaddingPx(annotation.stroke) * screenToPageScale;
         return strokeIntersectsEraserBounds(
@@ -2953,6 +3047,34 @@ function PageStrokeOverlay({
                         {stroke.text.value}
                       </div>
                     </foreignObject>
+                  </g>
+                );
+              }
+              if (stroke.image && geometry?.type === "centerline") {
+                const matrix = imageMatrix(geometry.segments[0] ?? [], pageRect.w, pageRect.h);
+                return (
+                  <g key={a.id}>
+                    {matrix ? (
+                      <image
+                        data-mark-image={a.id}
+                        href={stroke.image.src}
+                        width={1}
+                        height={1}
+                        preserveAspectRatio="none"
+                        transform={matrix}
+                        opacity={stroke.opacity}
+                        style={{ pointerEvents: "none" }}
+                      />
+                    ) : null}
+                    <path
+                      data-annotation-id={a.id}
+                      data-annotation-points={strokePointsDataAttribute(stroke.points)}
+                      data-annotation-stroke-width={stroke.widthPx}
+                      d={segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)}
+                      stroke="none"
+                      fill="none"
+                      style={{ pointerEvents: "none" }}
+                    />
                   </g>
                 );
               }
