@@ -121,12 +121,12 @@ follow steps 1 and 2 for the cursor, then move with the pointer with no lift.
 
 | | Survey | Walkthru | Plot |
 | --- | --- | --- | --- |
-| Hover | `--hover` | `--surface-hover` | `--fill` |
-| Pressed | `--pressed` | to add | to add |
+| Hover | `--hover` | `--state-hover` (a light tint, so it works over any fill) | `--fill` |
+| Pressed | `--pressed` | `--state-pressed` (a dark tint, for the same reason) | to add |
 | Selected | `--surface-3` | `--accent-bg` | `--accent-wash` |
-| Coloured button: hover, pressed | `--accent-light`, `--accent-press` | to add | `--accent-hover`, pressed to add |
-| Focus ring | `--focus`, 2px | to add | `--focus-ring`, 2px |
-| State time | `--motion-state` | Tailwind `transition-colors` (150ms) | to add; hovers were instant |
+| Coloured button: hover, pressed | `--accent-light`, `--accent-press` | `--accent-hover`, `--accent-pressed` (coral); `--ink-hover`, `--ink-pressed` (light); `--danger-hover`, `--danger-pressed` (red) | `--accent-hover`, pressed to add |
+| Focus ring | `--focus`, 2px | `--focus`, 2px; `src/lib/focus-ring-source.ts` | `--focus-ring`, 2px |
+| State time | `--motion-state` | `--motion-state`, `--ease-state` | to add; hovers were instant |
 | Drag | `--drag-lift-*`, `--motion-drag`, `src/reorder/dragMotion.js` | to add | to add |
 | Files | `src/styles/tokens.css`, `src/styles/states.css` | `apps/web/src/app/globals.css` | `src/styles/base.css`, `DESIGN.md` |
 

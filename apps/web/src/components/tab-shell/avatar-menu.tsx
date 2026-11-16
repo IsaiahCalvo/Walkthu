@@ -54,7 +54,10 @@ export function AvatarMenu({ user }: Props) {
       {open ? (
         <div
           data-testid="avatar-menu-panel"
-          className="absolute right-0 top-10 w-56 rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-chrome)] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)]"
+          // z-[90], the menu level: the page under the tab strip is positioned
+          // and later in the tree, so without it the page painted over this
+          // panel and the menu could not be seen or clicked.
+          className="absolute right-0 top-10 z-[90] w-56 rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-chrome)] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)]"
           role="menu"
         >
           <div className="px-3 py-2">
