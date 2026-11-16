@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Linking,
@@ -10,42 +11,64 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ExpoLinking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
+import Svg, { Path, Rect } from "react-native-svg";
 import { supabase } from "@/lib/supabase";
-import {
-  MOBILE_OAUTH_PROVIDERS,
-  parseAuthCallback,
-  type MobileOAuthProvider,
-} from "./oauthCallback";
+import { WalkthroughLogo } from "@/components/WalkthroughLogo";
+import { colors, fonts, radius, type } from "@/theme";
+import { MOBILE_OAUTH_PROVIDERS, parseAuthCallback, type MobileOAuthProvider } from "./oauthCallback";
 
 // walkthrough://auth-callback in the installed app, exp://…/--/auth-callback in Expo Go.
 const AUTH_CALLBACK = ExpoLinking.createURL("auth-callback");
 
+WebBrowser.maybeCompleteAuthSession();
+
+/** Sign in the way Survey does: Google or Microsoft, no password. */
 export function AuthScreen() {
+  const insets = useSafeAreaInsets();
+  const [pending, setPending] = useState<MobileOAuthProvider | "finishing" | null>(null);
+  // The in-app browser and the link listener can both hand back the same code.
+  const usedCodes = useRef(new Set<string>());
+  // Testers and app-store reviewers have no Google or Microsoft account for
+  // the app: five taps on the logo show an email sign-in for them.
+  const [testerOpen, setTesterOpen] = useState(false);
+  const logoTaps = useRef(0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
-  const [pending, setPending] = useState(false);
+
+  async function testerSignIn() {
+    setPending("finishing");
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setPending(null);
+    if (error) Alert.alert("Sign-in failed", error.message);
+  }
+
+  async function finish(url: string | null) {
+    const answer = parseAuthCallback(url, AUTH_CALLBACK);
+    if (!answer) return;
+    if (answer.kind === "error") {
+      Alert.alert("Sign-in failed", answer.message);
+      return;
+    }
+    if (usedCodes.current.has(answer.code)) return;
+    usedCodes.current.add(answer.code);
+    setPending("finishing");
+    const { error } = await supabase.auth.exchangeCodeForSession(answer.code);
+    setPending(null);
+    if (error) Alert.alert("Sign-in failed", error.message);
+  }
 
   useEffect(() => {
-    async function handle(url: string | null) {
-      const answer = parseAuthCallback(url, AUTH_CALLBACK);
-      if (!answer) return;
-      if (answer.kind === "error") {
-        Alert.alert("Sign-in failed", answer.message);
-        return;
-      }
-      setPending(true);
-      const { error } = await supabase.auth.exchangeCodeForSession(answer.code);
-      setPending(false);
-      if (error) Alert.alert("Sign-in failed", error.message);
-    }
-    void Linking.getInitialURL().then((url) => handle(url ?? null));
-    const subscription = Linking.addEventListener("url", (event) => void handle(event.url));
+    // A return link can also arrive from outside the in-app browser.
+    void Linking.getInitialURL().then((url) => finish(url ?? null));
+    const subscription = Linking.addEventListener("url", (event) => void finish(event.url));
     return () => subscription.remove();
   }, []);
 
   async function signInWith(provider: MobileOAuthProvider) {
+    setPending(provider);
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
@@ -55,131 +78,147 @@ export function AuthScreen() {
       },
     });
     if (error || !data?.url) {
+      setPending(null);
       Alert.alert("Sign-in failed", error?.message ?? "Could not open the sign-in page.");
       return;
     }
-    await Linking.openURL(data.url);
-  }
-
-  async function submit() {
-    setPending(true);
-    const authCall =
-      mode === "sign-in"
-        ? supabase.auth.signInWithPassword({ email, password })
-        : supabase.auth.signUp({ email, password });
-    const { error } = await authCall;
-    setPending(false);
-
-    if (error) {
-      Alert.alert("Authentication failed", error.message);
+    const result = await WebBrowser.openAuthSessionAsync(data.url, AUTH_CALLBACK);
+    if (result.type === "success") {
+      await finish(result.url);
+    } else {
+      setPending(null);
     }
   }
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={styles.screen}
+      style={[styles.screen, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
     >
-      <View style={styles.panel}>
-        <Text style={styles.brand}>Walkthrough</Text>
-        <Text style={styles.title}>Sign in before field capture</Text>
-        <Text style={styles.body}>
-          Walkthroughs cache locally for offline use, then sync through your
-          Supabase account when the device is back online.
+      <Pressable
+        accessibilityLabel="Walkthrough"
+        onPress={() => {
+          logoTaps.current += 1;
+          if (logoTaps.current >= 5) setTesterOpen(true);
+        }}
+      >
+        <WalkthroughLogo size={30} color={colors.ink} />
+      </Pressable>
+      <View style={styles.middle}>
+        <Text style={styles.title}>Walk the site.{"\n"}Drop nodes as you go.</Text>
+        <Text style={[type.body, styles.lead]}>
+          Sign in with the same Google or Microsoft account you use for Walkthru and Survey.
         </Text>
-
-        {MOBILE_OAUTH_PROVIDERS.map(({ provider, label }) => (
-          <Pressable
-            key={provider}
-            disabled={pending}
-            onPress={() => void signInWith(provider)}
-            style={[styles.providerButton, pending && styles.disabledButton]}
-          >
-            <Text style={styles.providerText}>{label}</Text>
-          </Pressable>
-        ))}
-        <Text style={styles.divider}>or use email</Text>
-
-        <TextInput
-          autoCapitalize="none"
-          inputMode="email"
-          placeholder="Email"
-          value={email}
-          onChangeText={setEmail}
-          style={styles.input}
-        />
-        <TextInput
-          placeholder="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          style={styles.input}
-        />
-        <Pressable
-          disabled={pending}
-          onPress={submit}
-          style={[styles.primaryButton, pending && styles.disabledButton]}
-        >
-          <Text style={styles.primaryText}>
-            {pending ? "Working..." : mode === "sign-in" ? "Sign in" : "Create account"}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setMode(mode === "sign-in" ? "sign-up" : "sign-in")}
-          style={styles.secondaryButton}
-        >
-          <Text style={styles.secondaryText}>
-            {mode === "sign-in" ? "Create an account" : "Use an existing account"}
-          </Text>
-        </Pressable>
+        <View style={styles.buttons}>
+          {MOBILE_OAUTH_PROVIDERS.map(({ provider, label }) => (
+            <Pressable
+              key={provider}
+              accessibilityRole="button"
+              disabled={pending !== null}
+              onPress={() => void signInWith(provider)}
+              style={({ pressed }) => [styles.provider, pressed && styles.pressed, pending && pending !== provider && styles.dim]}
+            >
+              {provider === "google" ? <GoogleMark /> : <MicrosoftMark />}
+              <Text style={styles.providerText}>{label}</Text>
+              {pending === provider ? <ActivityIndicator color={colors.inkMuted} style={styles.spinner} /> : null}
+            </Pressable>
+          ))}
+        </View>
+        {testerOpen ? (
+          <View style={styles.buttons}>
+            <TextInput
+              accessibilityLabel="Tester email"
+              autoCapitalize="none"
+              autoCorrect={false}
+              inputMode="email"
+              placeholder="Tester email"
+              placeholderTextColor={colors.inkQuiet}
+              value={email}
+              onChangeText={setEmail}
+              style={styles.input}
+            />
+            <TextInput
+              accessibilityLabel="Tester password"
+              placeholder="Password"
+              placeholderTextColor={colors.inkQuiet}
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+              onSubmitEditing={() => void testerSignIn()}
+              style={styles.input}
+            />
+            <Pressable
+              accessibilityRole="button"
+              disabled={pending !== null || !email.trim() || !password}
+              onPress={() => void testerSignIn()}
+              style={({ pressed }) => [styles.provider, styles.tester, pressed && styles.pressed]}
+            >
+              <Text style={styles.providerText}>Sign in as a tester</Text>
+            </Pressable>
+          </View>
+        ) : null}
+        {pending === "finishing" ? <Text style={[type.meta, styles.finishing]}>Finishing sign-in…</Text> : null}
       </View>
+      <Text style={[type.meta, styles.foot]}>Your walkthroughs save on this phone and sync when there is signal.</Text>
     </KeyboardAvoidingView>
   );
 }
 
+function GoogleMark() {
+  return (
+    <Svg width={18} height={18} viewBox="0 0 48 48">
+      <Path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z" />
+      <Path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z" />
+      <Path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z" />
+      <Path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z" />
+    </Svg>
+  );
+}
+
+function MicrosoftMark() {
+  return (
+    <Svg width={17} height={17} viewBox="0 0 22 22">
+      <Rect x={0} y={0} width={10} height={10} fill="#F25022" />
+      <Rect x={12} y={0} width={10} height={10} fill="#7FBA00" />
+      <Rect x={0} y={12} width={10} height={10} fill="#00A4EF" />
+      <Rect x={12} y={12} width={10} height={10} fill="#FFB900" />
+    </Svg>
+  );
+}
+
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#f7f8fa",
-    justifyContent: "center",
-    padding: 20,
-  },
-  panel: {
-    borderRadius: 8,
-    borderColor: "#d8dde8",
-    borderWidth: 1,
-    backgroundColor: "#fff",
-    padding: 20,
+  screen: { flex: 1, paddingHorizontal: 24, backgroundColor: colors.paperDeep },
+  middle: { flex: 1, justifyContent: "center", gap: 14 },
+  title: { fontFamily: fonts.semibold, fontSize: 30, lineHeight: 36, letterSpacing: -0.5, color: colors.ink },
+  lead: { color: colors.inkMuted, marginBottom: 12 },
+  buttons: { gap: 10 },
+  provider: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
+    height: 50,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    borderRadius: radius,
+    backgroundColor: colors.paper,
   },
-  brand: { color: "#2563eb", fontWeight: "700" },
-  title: { fontSize: 24, fontWeight: "700", color: "#14171f" },
-  body: { color: "#5b6475", lineHeight: 21 },
+  providerText: { flex: 1, fontFamily: fonts.medium, fontSize: 15.5, color: colors.ink },
   input: {
+    height: 46,
+    paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: "#cbd3df",
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
+    borderColor: colors.ruleStrong,
+    borderRadius: radius,
+    backgroundColor: colors.paperDeep,
+    color: colors.ink,
+    fontFamily: fonts.regular,
+    fontSize: 15,
   },
-  primaryButton: {
-    backgroundColor: "#2563eb",
-    borderRadius: 6,
-    padding: 12,
-    alignItems: "center",
-  },
-  disabledButton: { opacity: 0.6 },
-  providerButton: {
-    borderWidth: 1,
-    borderColor: "#cbd3df",
-    borderRadius: 6,
-    padding: 12,
-    alignItems: "center",
-  },
-  providerText: { color: "#14171f", fontWeight: "600" },
-  divider: { color: "#5b6475", textAlign: "center", fontSize: 13 },
-  primaryText: { color: "#fff", fontWeight: "700" },
-  secondaryButton: { padding: 10, alignItems: "center" },
-  secondaryText: { color: "#344054", fontWeight: "600" },
+  tester: { justifyContent: "center" },
+  spinner: { marginLeft: "auto" },
+  pressed: { backgroundColor: colors.paperRaised },
+  dim: { opacity: 0.45 },
+  finishing: { textAlign: "center" },
+  foot: { textAlign: "center", color: colors.inkQuiet },
 });

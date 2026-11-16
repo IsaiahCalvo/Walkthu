@@ -9,6 +9,7 @@ import {
   type PairingState,
   type TrackerTransport,
 } from "@walkthrough/shared";
+import { colors, fonts, radius } from "@/theme";
 import { saveTrackerLog } from "./trackerLogFile";
 import { trackerLogPayload } from "./trackerLogPayload";
 
@@ -149,17 +150,24 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
 }
 
 const styles = StyleSheet.create({
-  panel: { backgroundColor: "#fff", borderRadius: 8, padding: 12, gap: 8, borderWidth: 1, borderColor: "#eaecf0" },
-  title: { fontWeight: "700", color: "#14171f" },
-  body: { color: "#344054" },
-  caption: { color: "#667085" },
+  panel: {
+    backgroundColor: colors.paper,
+    borderRadius: radius,
+    padding: 12,
+    gap: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+  },
+  title: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
+  body: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkSoft },
+  caption: { fontFamily: fonts.regular, fontSize: 13, color: colors.inkMuted },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  bars: { width: 40, color: "#14171f" },
-  rowText: { flex: 1, color: "#344054" },
+  bars: { width: 40, color: colors.ink },
+  rowText: { flex: 1, fontFamily: fonts.regular, color: colors.inkSoft },
   buttons: { flexDirection: "row", gap: 8 },
-  primary: { backgroundColor: "#2563eb", borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, alignSelf: "flex-start" },
-  small: { backgroundColor: "#2563eb", borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6 },
-  primaryText: { color: "#fff", fontWeight: "700" },
-  secondary: { borderWidth: 1, borderColor: "#d0d5dd", borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10 },
-  secondaryText: { color: "#344054", fontWeight: "700" },
+  primary: { backgroundColor: colors.ink, borderRadius: radius, paddingHorizontal: 14, paddingVertical: 10, alignSelf: "flex-start" },
+  small: { backgroundColor: colors.ink, borderRadius: radius, paddingHorizontal: 10, paddingVertical: 6 },
+  primaryText: { fontFamily: fonts.medium, color: colors.paper },
+  secondary: { borderWidth: 1, borderColor: colors.ruleStrong, borderRadius: radius, paddingHorizontal: 14, paddingVertical: 10 },
+  secondaryText: { fontFamily: fonts.medium, color: colors.ink },
 });

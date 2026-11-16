@@ -1,0 +1,227 @@
+import { useEffect, useRef, type ReactNode } from "react";
+import {
+  Animated,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { colors, fonts, radius, type } from "@/theme";
+
+export function Button({
+  label,
+  onPress,
+  kind = "secondary",
+  disabled,
+  icon,
+  style,
+}: {
+  label: string;
+  onPress: () => void;
+  kind?: "primary" | "secondary" | "danger" | "quiet";
+  disabled?: boolean;
+  icon?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        kind === "primary" && styles.primary,
+        kind === "danger" && styles.danger,
+        kind === "quiet" && styles.quiet,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+        style,
+      ]}
+    >
+      {icon}
+      <Text
+        style={[
+          styles.buttonText,
+          kind === "primary" && styles.primaryText,
+          kind === "danger" && styles.dangerText,
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** A bare icon control. No circle or box behind it; a press tints it. */
+export function IconButton({
+  label,
+  onPress,
+  children,
+  active,
+  disabled,
+  style,
+}: {
+  label: string;
+  onPress: () => void;
+  children: ReactNode;
+  active?: boolean;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: Boolean(active), disabled: Boolean(disabled) }}
+      disabled={disabled}
+      hitSlop={6}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.iconButton,
+        active && styles.iconButtonActive,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+        style,
+      ]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+/** A sheet that slides up from the bottom, like Survey's phone sheets. */
+export function Sheet({
+  visible,
+  title,
+  onClose,
+  children,
+  footer,
+}: {
+  visible: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  const insets = useSafeAreaInsets();
+  const slide = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!visible) return;
+    slide.setValue(0);
+    Animated.timing(slide, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+  }, [visible, slide]);
+  if (!visible) return null;
+  // A plain overlay, not a native Modal: iOS will not open one Modal (the
+  // camera, or the next sheet) while another is still closing.
+  return (
+    <View style={styles.sheetLayer}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={styles.sheetBackdrop}
+      >
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
+        <Animated.View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom, 12) },
+            { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [320, 0] }) }] },
+          ]}
+        >
+          <View style={styles.grabber} />
+          <View style={styles.sheetHead}>
+            <Text style={type.title} numberOfLines={1}>
+              {title}
+            </Text>
+            <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">
+              <Text style={styles.sheetDone}>Done</Text>
+            </Pressable>
+          </View>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetBody}>
+            {children}
+          </ScrollView>
+          {footer ? <View style={styles.sheetFooter}>{footer}</View> : null}
+        </Animated.View>
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
+
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <Text style={[type.label, styles.sectionLabel]}>{children}</Text>;
+}
+
+const styles = StyleSheet.create({
+  button: {
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: radius,
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    backgroundColor: colors.paper,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  primary: { backgroundColor: colors.ink, borderColor: colors.ink },
+  danger: { borderColor: colors.danger, backgroundColor: colors.dangerTint },
+  quiet: { borderColor: "transparent", backgroundColor: "transparent" },
+  pressed: { opacity: 0.7 },
+  disabled: { opacity: 0.45 },
+  buttonText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
+  primaryText: { color: colors.paper },
+  dangerText: { color: colors.danger },
+  iconButton: {
+    minWidth: 40,
+    minHeight: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius,
+  },
+  iconButtonActive: { backgroundColor: colors.accentTint },
+  sheetLayer: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, elevation: 50 },
+  sheetBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "#00000080" },
+  sheet: {
+    maxHeight: "85%",
+    backgroundColor: colors.paper,
+    borderTopWidth: 1,
+    borderColor: colors.ruleStrong,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  grabber: {
+    alignSelf: "center",
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    marginTop: 8,
+    backgroundColor: colors.ruleStrong,
+  },
+  sheetHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.rule,
+  },
+  sheetDone: { fontFamily: fonts.medium, fontSize: 15, color: colors.accent },
+  sheetBody: { padding: 16, gap: 14 },
+  sheetFooter: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.rule,
+    flexDirection: "row",
+    gap: 8,
+  },
+  sectionLabel: { marginBottom: -6 },
+});
