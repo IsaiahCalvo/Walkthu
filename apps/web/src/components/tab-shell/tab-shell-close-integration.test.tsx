@@ -25,6 +25,7 @@ vi.mock("./tab-state", () => ({
     tabs,
     activeIndex: 1,
     openWalkthrough: vi.fn(),
+    nameTabs: vi.fn(),
     closeTab: closeTabMock,
     setActive: vi.fn(),
     applyHydratedTabs: vi.fn(),

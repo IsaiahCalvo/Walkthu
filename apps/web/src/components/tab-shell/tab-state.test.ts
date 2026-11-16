@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
-import { loadTabsFromStorage, STORAGE_KEY } from "./tab-state";
+import { loadTabsFromStorage, renameTabs, STORAGE_KEY, type TabId } from "./tab-state";
 
 // ---------------------------------------------------------------------------
 // SSR-contract tests for tab-state.
@@ -88,5 +88,24 @@ describe("useTabState — module-load SSR safety", () => {
     // (`vi.resetModules()` is the documented way to force re-evaluation.)
     vi.resetModules();
     await expect(import("./tab-state")).resolves.toBeDefined();
+  });
+});
+
+describe("renameTabs", () => {
+  const tabs: TabId[] = [
+    { kind: "home" },
+    { kind: "walkthrough", walkthroughId: "w1", name: "Walkthrough" },
+    { kind: "walkthrough", walkthroughId: "w2", name: "Lobby" },
+  ];
+
+  it("gives a tab opened from a link its loaded name", () => {
+    const next = renameTabs(tabs, new Map([["w1", "Collier NYC"]]));
+    expect(next[1]).toEqual({ kind: "walkthrough", walkthroughId: "w1", name: "Collier NYC" });
+    expect(next[2]).toBe(tabs[2]);
+  });
+
+  it("returns the same tabs when no name changes", () => {
+    expect(renameTabs(tabs, new Map([["w2", "Lobby"], ["w3", "Not open"]]))).toBe(tabs);
+    expect(renameTabs(tabs, new Map([["w1", "   "]]))).toBe(tabs);
   });
 });
