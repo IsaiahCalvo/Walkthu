@@ -81,7 +81,7 @@ class ExpoFileSource {
     const bytes =
       requestedBytes === 0
         ? new Uint8Array()
-        : this.handle.readBytes(requestedBytes);
+        : await this.handle.readBytes(requestedBytes);
     const done =
       start + bytes.byteLength >= this.size ||
       bytes.byteLength < requestedBytes;
