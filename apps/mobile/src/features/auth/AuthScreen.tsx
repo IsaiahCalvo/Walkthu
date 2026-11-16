@@ -21,8 +21,9 @@ export function AuthScreen() {
   // The in-app browser and the link listener can both hand back the same code.
   const usedCodes = useRef(new Set<string>());
   // Testers and app-store reviewers have no Google or Microsoft account for
-  // the app: a long press on the logo shows an email sign-in for them.
+  // the app: five taps on the logo show an email sign-in for them.
   const [testerOpen, setTesterOpen] = useState(false);
+  const logoTaps = useRef(0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -80,7 +81,13 @@ export function AuthScreen() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
-      <Pressable onLongPress={() => setTesterOpen(true)} delayLongPress={1200} accessibilityLabel="Walkthrough">
+      <Pressable
+        accessibilityLabel="Walkthrough"
+        onPress={() => {
+          logoTaps.current += 1;
+          if (logoTaps.current >= 5) setTesterOpen(true);
+        }}
+      >
         <WalkthroughLogo size={30} color={colors.ink} />
       </Pressable>
       <View style={styles.middle}>
