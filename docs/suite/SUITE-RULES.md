@@ -153,6 +153,7 @@ with a deeper coral, because the bright coral is too pale to read on white.
 | panel | Bars, rails, sheets, cards, dialogs | `#1c1c1e` | `#ffffff` |
 | raised | A field, a well, a menu, a raised card | `#242426` | `#f5f5f5` |
 | raised-2 | One step past raised | `#2c2c2f` | `#ebebeb` |
+| pressed-2 | Press on a control that rests on raised, such as a grey button | `#131315` | `#e0e0e0` |
 | line | A thin line between things | `#2c2c2f` | `#ececec` |
 | line-strong | A frame, a firmer divider | `#3f3f43` | `#d4d4d4` |
 | edge | The only thing that shows a control is there (an empty field, a ghost button, a checkbox) | `#737378` | `#8a8a8f` |
@@ -171,7 +172,9 @@ with a deeper coral, because the bright coral is too pale to read on white.
 | warn | A caution | `#d4a54a` | `#9a5b00` |
 
 Hover and pressed fills come from the states table above: hover is `raised`
-on a panel; pressed is `ground` in dark and `raised-2` in light.
+on a panel; pressed is `ground` in dark and `raised-2` in light. A control
+that already rests on `raised` (a grey button) hovers to `raised-2` and
+presses to `pressed-2`, so a press never matches its hover.
 
 Checked for contrast (WCAG 2.1). Text, text-2 and text-3 pass 4.5:1 on
 ground, panel, raised and raised-2 in both modes. Coral passes 4.5:1 as
