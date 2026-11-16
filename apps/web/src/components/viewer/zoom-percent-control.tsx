@@ -54,7 +54,7 @@ export function ZoomPercentControl({
         aria-label="Zoom out"
         className="flex h-7 w-7 items-center justify-center rounded text-[13px] pointer-coarse:h-10 pointer-coarse:w-10 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
       >
-        <span aria-hidden="true">-</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 12h14" /></svg>
       </button>
       {isEditingPercent ? (
         <span className="inline-flex h-4 w-[6ch] items-center justify-center text-[10px] tabular-nums text-[var(--text-secondary)]">
@@ -97,7 +97,7 @@ export function ZoomPercentControl({
         aria-label="Zoom in"
         className="flex h-7 w-7 items-center justify-center rounded text-[13px] pointer-coarse:h-10 pointer-coarse:w-10 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
       >
-        <span aria-hidden="true">+</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
       </button>
     </div>
   );

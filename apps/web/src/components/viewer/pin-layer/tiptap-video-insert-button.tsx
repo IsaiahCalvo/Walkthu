@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { isValidYoutubeUrl } from "@tiptap/extension-youtube";
 import type { Editor } from "@tiptap/react";
+import { Video } from "lucide";
+import { MorphIcon } from "morphicons/react";
 import {
   TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS,
   TIPTAP_TOOLBAR_BTN_CLASS,
@@ -63,7 +65,7 @@ export function TipTapVideoInsertButton({ editor }: TipTapVideoInsertButtonProps
           popoverOpen ? TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS : ""
         }`}
       >
-        ▶
+        <MorphIcon icon={Video} size={14} strokeWidth={1.8} reducedMotion="user" />
       </button>
       {popoverOpen && (
         <div

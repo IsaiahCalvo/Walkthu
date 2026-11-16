@@ -47,6 +47,8 @@ import {
   type NodeViewProps,
 } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
+import { Eraser, Highlighter, Pencil } from "lucide";
+import { MorphIcon } from "morphicons/react";
 import {
   type DrawTool,
   configureContext,
@@ -205,7 +207,7 @@ export function DrawingCanvasView({
             tool === "pen" ? DRAWING_TOOL_BTN_ACTIVE_CLASS : ""
           }`}
         >
-          ✎
+          <MorphIcon icon={Pencil} size={14} strokeWidth={1.8} reducedMotion="user" />
         </button>
         <button
           type="button"
@@ -218,7 +220,7 @@ export function DrawingCanvasView({
             tool === "highlighter" ? DRAWING_TOOL_BTN_ACTIVE_CLASS : ""
           }`}
         >
-          ▬
+          <MorphIcon icon={Highlighter} size={14} strokeWidth={1.8} reducedMotion="user" />
         </button>
         <button
           type="button"
@@ -231,7 +233,7 @@ export function DrawingCanvasView({
             tool === "eraser" ? DRAWING_TOOL_BTN_ACTIVE_CLASS : ""
           }`}
         >
-          ⌫
+          <MorphIcon icon={Eraser} size={14} strokeWidth={1.8} reducedMotion="user" />
         </button>
         <input
           type="color"

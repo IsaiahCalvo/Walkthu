@@ -126,10 +126,13 @@ export function GlobalWorkspaceMediaTab({
           <>
             <button
               type="button"
-              className="flex w-full items-center gap-1.5 px-2 py-1 text-left text-[12px] text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)]"
+              className="flex h-8 w-full items-center justify-center gap-1.5 rounded-[2px] border border-[var(--edge)] px-2 text-[12px] font-medium text-[var(--text-primary)]"
               onClick={() => mediaInputRef.current?.click()}
             >
-              Add media
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Add photos or video
             </button>
             <input
               ref={mediaInputRef}
@@ -170,7 +173,7 @@ export function GlobalWorkspaceMediaTab({
           </section>
         ) : (
           <div className="rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3 text-[12px] text-[var(--text-secondary)]">
-            No global media yet.
+            No photos or videos for the whole walkthrough yet.
           </div>
         )}
       </div>

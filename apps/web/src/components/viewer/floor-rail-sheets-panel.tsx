@@ -11,10 +11,10 @@ import {
 import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
 import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-long-press";
+import { useReorderGlide } from "@/lib/drag-motion";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
-const RAIL_PANEL_BG = "var(--bg-elev-1)";
 const RAIL_ACCENT = "var(--accent)";
 const RAIL_ACCENT_BG = "var(--accent-bg)";
 
@@ -154,7 +154,57 @@ export type SheetPageActions = {
   onDismissError?: () => void;
 };
 
-type DropMark = { key: string; position: "before" | "after" };
+/**
+ * Where a page dragged to `index` of `order` lands, said as the move the
+ * page actions take: after the page before it, or before the next one.
+ */
+export function dropTarget(
+  order: string[],
+  key: string,
+): { targetKey: string; position: "before" | "after" } | null {
+  const index = order.indexOf(key);
+  if (index < 0 || order.length < 2) return null;
+  if (index > 0) return { targetKey: order[index - 1]!, position: "after" };
+  return { targetKey: order[1]!, position: "before" };
+}
+
+function orderEntries(entries: SheetEntry[], keys: string[] | null): SheetEntry[] {
+  if (!keys) return entries;
+  const byKey = new Map(entries.map((entry) => [entry.key, entry]));
+  const shown = keys.flatMap((key) => {
+    const entry = byKey.get(key);
+    return entry ? [entry] : [];
+  });
+  return shown.length === entries.length ? shown : entries;
+}
+
+/** `order` with `key` moved before or after `overKey`. */
+export function previewMove(
+  order: string[],
+  key: string,
+  overKey: string,
+  position: "before" | "after",
+): string[] {
+  const rest = order.filter((k) => k !== key);
+  const at = rest.indexOf(overKey);
+  if (at < 0) return order;
+  rest.splice(position === "after" ? at + 1 : at, 0, key);
+  return rest;
+}
+
+// A 1x1 clear picture for the browser's drag image: the page itself lifts
+// and moves in the list, so the see-through copy the browser draws by
+// default is hidden (suite rules, Drag and drop).
+let clearDragImage: HTMLImageElement | null = null;
+function hideBrowserDragImage(dataTransfer: DataTransfer) {
+  if (typeof Image === "undefined" || typeof dataTransfer.setDragImage !== "function") return;
+  if (!clearDragImage) {
+    clearDragImage = new Image();
+    clearDragImage.src =
+      "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  }
+  dataTransfer.setDragImage(clearDragImage, 0, 0);
+}
 /** `touch`: a finger or pen opened it, so its rows are finger-sized. */
 type MenuState = { key: string; x: number; y: number; touch?: boolean };
 
@@ -417,7 +467,18 @@ export function SheetsPanel({
   pageActions?: SheetPageActions;
 }) {
   const [dragKey, setDragKey] = useState<string | null>(null);
-  const [dropMark, setDropMark] = useState<DropMark | null>(null);
+  // While a page is held, the order the list shows: the held page sits in
+  // the gap it would land in and the pages it passed slide aside. After a
+  // drop it holds until the saved order arrives, so nothing jumps back.
+  const [preview, setPreview] = useState<{ keys: string[]; base: string } | null>(null);
+  const [heldAfterDrop, setHeldAfterDrop] = useState(false);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  // A preview belongs to the order and error it was made from. Once the
+  // saved order arrives, or the save fails, it no longer applies.
+  const previewBase = `${entries.map((entry) => entry.key).join(" ")}|${pageActions?.error ?? ""}`;
+  const previewKeys = preview && preview.base === previewBase ? preview.keys : null;
+  const setPreviewKeys = (keys: string[] | null) =>
+    setPreview(keys ? { keys, base: previewBase } : null);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
   const [blankPicker, setBlankPicker] = useState<{ key: string; index: number } | null>(null);
@@ -445,9 +506,45 @@ export function SheetsPanel({
   const busy = Boolean(pageActions?.pending);
   const menuIndex = menu ? entries.findIndex((entry) => entry.key === menu.key) : -1;
 
-  const endDrag = () => {
+  // dragend: a drop in the list was handled by dropHere; anything else
+  // (Escape, or let go outside) is a cancel, and the page glides back.
+  const endDrag = (dropped: boolean) => {
     setDragKey(null);
-    setDropMark(null);
+    if (!dropped) setPreview(null);
+  };
+  // The save settled but no new order came: show the real order again.
+  useEffect(() => {
+    if (!heldAfterDrop || busy) return;
+    const timer = window.setTimeout(() => {
+      setHeldAfterDrop(false);
+      setPreview(null);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [busy, heldAfterDrop]);
+
+  const shownEntries = orderEntries(entries, previewKeys);
+  useReorderGlide(listRef, shownEntries.map((entry) => entry.key).join(" "));
+
+  const dropHere = () => {
+    const source = dragKey;
+    const order = previewKeys;
+    setDragKey(null);
+    if (!source || !order || !pageActions) {
+      setPreviewKeys(null);
+      return;
+    }
+    const before = entries.map((entry) => entry.key);
+    if (order.join(" ") === before.join(" ")) {
+      setPreviewKeys(null);
+      return;
+    }
+    const target = dropTarget(order, source);
+    if (!target) {
+      setPreviewKeys(null);
+      return;
+    }
+    setHeldAfterDrop(true);
+    pageActions.onMovePage(source, target.targetKey, target.position);
   };
 
   return (
@@ -474,10 +571,22 @@ export function SheetsPanel({
         </div>
       ) : null}
       <div
+        ref={listRef}
         data-testid="sheets-list"
         className="flex flex-1 flex-col gap-1 overflow-y-auto p-[6px] app-scrollbar"
+        onDragOver={(event) => {
+          if (!dragKey) return;
+          // Anywhere in the list takes the drop, the gaps included.
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+        }}
+        onDrop={(event) => {
+          if (!dragKey) return;
+          event.preventDefault();
+          dropHere();
+        }}
       >
-        {entries.map((entry) => {
+        {shownEntries.map((entry) => {
           const isSelected = entry.key === activePageKey;
           const card = (
             <button
@@ -524,14 +633,20 @@ export function SheetsPanel({
                       }
                       event.dataTransfer.effectAllowed = "move";
                       event.dataTransfer.setData("text/plain", entry.key);
+                      hideBrowserDragImage(event.dataTransfer);
+                      setHeldAfterDrop(false);
                       setDragKey(entry.key);
+                      setPreviewKeys(entries.map((item) => item.key));
                     }
                   : undefined
               }
-              onDragEnd={pageActions ? endDrag : undefined}
-              className={`relative w-full cursor-grab rounded-md border p-1 text-left transition-colors active:cursor-grabbing ${
-                dragKey === entry.key ? "opacity-40" : ""
-              }`}
+              onDragEnd={
+                pageActions
+                  ? (event) => endDrag(event.dataTransfer?.dropEffect === "move")
+                  : undefined
+              }
+              data-drag-lifted={dragKey === entry.key ? "" : undefined}
+              className="relative w-full cursor-grab rounded-md border p-1 text-left transition-colors active:cursor-grabbing"
               style={{
                 background: isSelected ? RAIL_ACCENT_BG : "transparent",
                 borderColor: isSelected ? RAIL_ACCENT : "transparent",
@@ -540,14 +655,8 @@ export function SheetsPanel({
                 WebkitUserSelect: "none",
                 userSelect: "none",
               }}
-              onMouseEnter={(event) => {
-                if (!isSelected) event.currentTarget.style.background = RAIL_PANEL_BG;
-              }}
-              onMouseLeave={(event) => {
-                if (!isSelected) event.currentTarget.style.background = "transparent";
-              }}
             >
-              <div className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[10px] font-semibold text-[var(--text-secondary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+              <div data-drag-keep-fill className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[10px] font-semibold text-[var(--text-secondary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
                 {entry.sheetNumber}
               </div>
               <SheetThumbnail
@@ -563,39 +672,29 @@ export function SheetsPanel({
             </button>
           );
           if (!pageActions) return card;
-          const mark = dropMark?.key === entry.key ? dropMark.position : null;
           return (
             <div
               key={entry.key}
               data-sheet-card={entry.key}
-              data-drop-position={mark ?? undefined}
+              data-glide-key={entry.key}
               className="group relative"
               onDragOver={(event) => {
-                if (!dragKey || dragKey === entry.key) return;
-                event.preventDefault();
-                event.dataTransfer.dropEffect = "move";
+                if (!dragKey || dragKey === entry.key || !previewKeys) return;
+                // A page still gliding is drawn short of its slot; moving on
+                // it would move straight back.
+                if (
+                  event.currentTarget
+                    .getAnimations?.()
+                    .some((glide) => glide.playState === "running")
+                )
+                  return;
                 const rect = event.currentTarget.getBoundingClientRect();
                 const position =
                   event.clientY < rect.top + rect.height / 2 ? "before" : "after";
-                if (mark !== position) setDropMark({ key: entry.key, position });
-              }}
-              onDrop={(event) => {
-                event.preventDefault();
-                const source = dragKey;
-                const position = mark;
-                endDrag();
-                if (source && position && source !== entry.key) {
-                  pageActions.onMovePage(source, entry.key, position);
-                }
+                const next = previewMove(previewKeys, dragKey, entry.key, position);
+                if (next.join(" ") !== previewKeys.join(" ")) setPreviewKeys(next);
               }}
             >
-              {mark ? (
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-x-1 z-[2] h-[3px] rounded-full bg-[var(--accent)]"
-                  style={mark === "before" ? { top: -3 } : { bottom: -3 }}
-                />
-              ) : null}
               {card}
               <button
                 type="button"

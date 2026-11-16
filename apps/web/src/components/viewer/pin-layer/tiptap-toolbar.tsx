@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, type Dispatch } from "react";
 import type { Editor } from "@tiptap/react";
+import { ImagePlus, Pencil } from "lucide";
+import { MorphIcon } from "morphicons/react";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
 import {
   TIPTAP_TOOLBAR_CLASS,
@@ -134,7 +136,7 @@ export function TipTapToolbar({
             onClick={() => imageFileInputRef.current?.click()}
             className={TIPTAP_TOOLBAR_BTN_CLASS}
           >
-            🖼
+            <MorphIcon icon={ImagePlus} size={14} strokeWidth={1.8} reducedMotion="user" />
           </button>
           <input
             ref={imageFileInputRef}
@@ -167,7 +169,7 @@ export function TipTapToolbar({
           className={dispatch ? TIPTAP_TOOLBAR_BTN_CLASS : TIPTAP_TOOLBAR_BTN_SLOT_CLASS}
           disabled={!dispatch}
         >
-          ✎
+          <MorphIcon icon={Pencil} size={14} strokeWidth={1.8} reducedMotion="user" />
         </button>
       )}
     </div>

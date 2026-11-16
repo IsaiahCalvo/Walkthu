@@ -914,3 +914,31 @@ html:has([data-drag-lifted]) * {
 :where([data-drag-handle]) {
   cursor: grab;
 }
+
+/*
+ * One look for every drop-down (KAL-654). The browser's own arrow differs
+ * by OS and sits at a different inset in each <select>; this draws one
+ * chevron in caption grey and keeps room for it whatever padding a
+ * component sets. The list itself stays the system's, themed by
+ * color-scheme. Set background-color, not the background shorthand, on a
+ * select, or the chevron is wiped.
+ */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%239a9a97' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 12px 12px;
+  padding-right: 26px !important;
+  text-overflow: ellipsis;
+}
+html[data-theme="light"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23666666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+}
+:where(select:not(:disabled)) {
+  cursor: pointer;
+}
+:where(select:disabled) {
+  cursor: not-allowed;
+}

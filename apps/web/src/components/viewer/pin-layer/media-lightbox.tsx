@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MediaRecord } from "@/lib/walkthroughs";
+import { Pause, Play } from "lucide";
+import { MorphIcon } from "morphicons/react";
 
 const PLAYBACK_RATES = [1, 1.5, 2] as const;
 type PlaybackRate = (typeof PLAYBACK_RATES)[number];
@@ -261,7 +263,7 @@ function MediaLightboxDialog({
                   aria-label={playing ? "Pause" : "Play"}
                   className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white/90 text-black hover:bg-white"
                 >
-                  {playing ? "❚❚" : "▶"}
+                  <MorphIcon icon={playing ? Pause : Play} size={16} strokeWidth={2} fill="currentColor" reducedMotion="user" />
                 </button>
                 <div
                   onClick={handleScrub}

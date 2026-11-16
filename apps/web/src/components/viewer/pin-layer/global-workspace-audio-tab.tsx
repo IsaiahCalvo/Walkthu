@@ -106,7 +106,7 @@ export function GlobalWorkspaceAudioTab({
             </button>
           </div>
         ) : (
-          <span className="text-[12px] text-[var(--text-muted)]">Global audio</span>
+          <span className="text-[12px] text-[var(--text-muted)]">Walkthrough audio</span>
         )}
         {/* The dedicated Polish (wand) button was removed because Transcribe
             already creates raw transcripts, cleaned transcripts, and action
@@ -142,11 +142,12 @@ export function GlobalWorkspaceAudioTab({
             onTimeUpdateMs={onAudioTimeUpdate}
           />
         ) : (
-          <div className="rounded-md border border-[var(--border-2)] bg-[var(--bg-chrome)] p-3 text-[12px] text-[var(--text-secondary)]">
+          // Plain words, not a box: a framed box here read as a text field.
+          <p className="py-1 text-[12px] text-[var(--text-secondary)]">
             {hasActiveRecording
               ? "Recording in progress."
-              : audioError ?? "No global audio yet."}
-          </div>
+              : audioError ?? "No audio for this walkthrough yet."}
+          </p>
         )}
         <div className="mt-3 flex items-center justify-between gap-2">
           {recordingId && !sourceAudioDeleted ? (

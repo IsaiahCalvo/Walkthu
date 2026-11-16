@@ -131,7 +131,7 @@ export function SelectInput({
       onChange={(e) => onChange(e.target.value)}
       className="w-full max-w-[360px] px-3 py-2 text-[14px] focus:outline-none"
       style={{
-        background: "var(--paper-deep)",
+        backgroundColor: "var(--paper-deep)",
         border: "1px solid var(--rule)",
         color: "var(--ink)",
       }}
@@ -195,40 +195,42 @@ export function Toggle({
   onChange: (v: boolean) => void;
   label: string;
 }) {
+  // A real switch: Tab reaches it, Space flips it, and ON is the coral
+  // accent (suite rules), so it never reads as a white block.
   return (
-    <label className="inline-flex cursor-pointer items-center gap-3">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="hidden"
-      />
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="group inline-flex items-center gap-3 text-left"
+    >
       <span
-        className="relative inline-block"
+        aria-hidden="true"
+        className="relative inline-block shrink-0 rounded-full border transition-colors duration-[var(--motion-state,150ms)]"
         style={{
           width: 36,
           height: 20,
-          background: checked ? "var(--ink)" : "var(--paper-deep)",
-          border: `1px solid ${checked ? "var(--ink)" : "var(--rule-strong)"}`,
+          background: checked ? "var(--accent)" : "var(--paper-deep)",
+          borderColor: checked ? "var(--accent)" : "var(--edge)",
         }}
       >
         <span
-          className="absolute"
+          className="absolute rounded-full transition-transform duration-[var(--motion-state,150ms)] motion-reduce:transition-none"
           style={{
             top: 2,
             left: 2,
             width: 14,
             height: 14,
-            background: checked ? "var(--paper-deep)" : "var(--ink-muted)",
+            background: checked ? "var(--on-accent)" : "var(--ink-muted)",
             transform: checked ? "translateX(16px)" : "translateX(0)",
-            transition: "transform .12s, background .12s",
           }}
         />
       </span>
       <span className="text-[13px]" style={{ color: "var(--ink)" }}>
         {label}
       </span>
-    </label>
+    </button>
   );
 }
 

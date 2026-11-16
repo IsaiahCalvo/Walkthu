@@ -6,7 +6,6 @@ import { MediaIcon } from "./popup-icon-row";
 export const RAIL_OPEN_WIDTH = "340px";
 export const RAIL_CLOSED_WIDTH = "48px";
 
-const RAIL_PANEL_BG = "var(--bg-elev-1)";
 const RAIL_TEXT = "var(--text-primary)";
 const RAIL_TEXT_MUTED = "var(--text-muted)";
 const RAIL_ACCENT = "var(--accent)";
@@ -149,18 +148,13 @@ export function GlobalWorkspaceRail({
                   key={tab.id}
                   type="button"
                   onClick={() => onSelectTab(tab.id)}
-                  className="flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 px-2 py-[10px] text-[11px] transition-all"
+                  aria-pressed={isActive}
+                  // Hover comes from the shared state rule. The old inline
+                  // mouseenter fill stuck on a tab clicked while hovered.
+                  className={`flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-2 py-[10px] text-[11px] transition-colors ${isActive ? "" : "hover:bg-[var(--bg-elev-1)]"}`}
                   style={{
-                    background: "transparent",
-                    borderBottomColor: "transparent",
                     color: isActive ? RAIL_TEXT : RAIL_TEXT_MUTED,
                     fontWeight: isActive ? 500 : 400,
-                  }}
-                  onMouseEnter={(event) => {
-                    if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
-                  }}
-                  onMouseLeave={(event) => {
-                    if (!isActive) event.currentTarget.style.background = "transparent";
                   }}
                 >
                   <WorkspaceIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />

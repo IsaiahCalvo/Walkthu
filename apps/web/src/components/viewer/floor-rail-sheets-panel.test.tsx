@@ -2,7 +2,12 @@
 
 import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
+import {
+  SheetsPanel,
+  dropTarget,
+  previewMove,
+  type SheetPageActions,
+} from "./floor-rail-sheets-panel";
 import type { SheetEntry } from "./floor-rail-model";
 
 const versionMocks = vi.hoisted(() => ({
@@ -322,27 +327,65 @@ describe("SheetsPanel", () => {
       }
     });
 
-    it("drops a dragged page before or after another", () => {
+    it("opens a gap as a page is dragged and drops it there", () => {
       const actions = renderWithActions();
       const source = document.querySelector<HTMLElement>('[data-sheet-key="g:0"]')!;
       const target = document.querySelector<HTMLElement>('[data-sheet-card="f:0"]')!;
+      const list = screen.getByTestId("sheets-list");
       target.getBoundingClientRect = () =>
         ({ top: 100, height: 100, bottom: 200, left: 0, right: 100, width: 100, x: 0, y: 100, toJSON() {} }) as DOMRect;
       const dataTransfer = { setData: vi.fn(), effectAllowed: "", dropEffect: "" };
+      const order = () =>
+        [...list.querySelectorAll<HTMLElement>("[data-sheet-card]")].map((card) => card.dataset.sheetCard);
       // jsdom has no DragEvent, so give the generic event its pointer row.
-      const drag = (type: "dragOver" | "drop", clientY: number) => {
-        const event = createEvent[type](target, { dataTransfer });
+      const dragOver = (clientY: number) => {
+        const event = createEvent.dragOver(target, { dataTransfer });
         Object.defineProperty(event, "clientY", { value: clientY });
         fireEvent(target, event);
       };
       fireEvent.dragStart(source, { dataTransfer });
-      drag("dragOver", 120);
-      expect(target.getAttribute("data-drop-position")).toBe("before");
-      drag("dragOver", 180);
-      expect(target.getAttribute("data-drop-position")).toBe("after");
-      drag("drop", 180);
+      // The held page lifts, with no see-through copy.
+      expect(source.hasAttribute("data-drag-lifted")).toBe(true);
+      expect(source.className).not.toContain("opacity");
+      dragOver(120);
+      expect(order()).toEqual(["g:0", "f:0", "f:1"]);
+      dragOver(180);
+      expect(order()).toEqual(["f:0", "g:0", "f:1"]);
+      // No drop line: the gap is the cue.
+      expect(list.querySelector("[data-drop-position]")).toBeNull();
+      fireEvent.drop(list, { dataTransfer });
       expect(actions.onMovePage).toHaveBeenCalledWith("g:0", "f:0", "after");
-      expect(target.getAttribute("data-drop-position")).toBeNull();
+      // It holds the new order until the saved one arrives.
+      expect(order()).toEqual(["f:0", "g:0", "f:1"]);
+    });
+
+    it("puts the page back when a drag is cancelled", () => {
+      const actions = renderWithActions();
+      const source = document.querySelector<HTMLElement>('[data-sheet-key="g:0"]')!;
+      const target = document.querySelector<HTMLElement>('[data-sheet-card="f:0"]')!;
+      const list = screen.getByTestId("sheets-list");
+      target.getBoundingClientRect = () =>
+        ({ top: 100, height: 100, bottom: 200, left: 0, right: 100, width: 100, x: 0, y: 100, toJSON() {} }) as DOMRect;
+      const dataTransfer = { setData: vi.fn(), effectAllowed: "", dropEffect: "" };
+      fireEvent.dragStart(source, { dataTransfer });
+      const event = createEvent.dragOver(target, { dataTransfer });
+      Object.defineProperty(event, "clientY", { value: 120 });
+      fireEvent(target, event);
+      // Escape: the browser ends the drag with no drop effect.
+      fireEvent.dragEnd(source, { dataTransfer: { dropEffect: "none" } });
+      const order = [...list.querySelectorAll<HTMLElement>("[data-sheet-card]")].map(
+        (card) => card.dataset.sheetCard,
+      );
+      expect(order).toEqual(["f:0", "f:1", "g:0"]);
+      expect(source.hasAttribute("data-drag-lifted")).toBe(false);
+      expect(actions.onMovePage).not.toHaveBeenCalled();
+    });
+
+    it("says where a dragged page lands as a page move", () => {
+      expect(dropTarget(["a", "b", "c"], "a")).toEqual({ targetKey: "b", position: "before" });
+      expect(dropTarget(["a", "b", "c"], "c")).toEqual({ targetKey: "b", position: "after" });
+      expect(previewMove(["a", "b", "c"], "c", "a", "before")).toEqual(["c", "a", "b"]);
+      expect(previewMove(["a", "b", "c"], "a", "c", "after")).toEqual(["b", "c", "a"]);
     });
 
     it("keeps the last page and shows save errors", () => {
