@@ -7,6 +7,7 @@ import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
 import {
   enabledOAuthProviders,
   OAUTH_PROVIDER_LABELS,
+  safeNextPath,
 } from "@/lib/auth-redirect";
 import {
   requestPasswordResetAction,
@@ -16,7 +17,7 @@ import {
 } from "./actions";
 
 type AuthPageProps = {
-  searchParams: Promise<{ error?: string; view?: string }>;
+  searchParams: Promise<{ error?: string; view?: string; next?: string }>;
 };
 
 const inputClassName =
@@ -32,7 +33,18 @@ const formClassName =
   "rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)]";
 
 export default async function AuthPage({ searchParams }: AuthPageProps) {
-  const { error, view } = await searchParams;
+  const { error, view, next: nextParam } = await searchParams;
+  // Where sign-in returns to, such as a Company invite. Home when unset.
+  const next = safeNextPath(nextParam);
+  const nextField =
+    next === "/" ? null : <input type="hidden" name="next" value={next} />;
+  const authHref = (nextView?: "create" | "forgot") => {
+    const query = new URLSearchParams();
+    if (nextView) query.set("view", nextView);
+    if (next !== "/") query.set("next", next);
+    const text = query.toString();
+    return text ? `/auth?${text}` : "/auth";
+  };
   const isCreateView = view === "create";
   const isForgotView = view === "forgot";
   const oauthProviders = enabledOAuthProviders();
@@ -90,12 +102,13 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
                 Send reset link
               </button>
-              <Link href="/auth" className={secondaryButtonClassName}>
+              <Link href={authHref()} className={secondaryButtonClassName}>
                 Back to sign in
               </Link>
             </form>
           ) : isCreateView ? (
             <form action={signUpAction} className={formClassName}>
+              {nextField}
               <h2 className="text-[15px] font-semibold">Create account</h2>
               <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
                 Start a shared owner profile.
@@ -135,7 +148,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 Create account
               </button>
               <Link
-                href="/auth"
+                href={authHref()}
                 className="mt-3 flex h-10 w-full items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)]"
               >
                 Back to sign in
@@ -143,6 +156,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             </form>
           ) : (
             <form action={signInAction} className={formClassName}>
+              {nextField}
               <h2 className="text-[15px] font-semibold">Sign in</h2>
               <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
                 Continue to your workspace.
@@ -171,7 +185,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               />
               <div className="mt-2 flex justify-end">
                 <Link
-                  href="/auth?view=forgot"
+                  href={authHref("forgot")}
                   className="text-[12px] font-medium text-[var(--text-secondary)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline"
                 >
                   Forgot password?
@@ -181,7 +195,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 Sign in
               </button>
               <Link
-                href="/auth?view=create"
+                href={authHref("create")}
                 className="mt-3 flex h-10 w-full items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)]"
               >
                 Create account
@@ -194,6 +208,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               action={signInWithOAuthAction}
               className={`${formClassName} mt-4`}
             >
+              {nextField}
               <p className="text-[12px] font-medium text-[var(--text-secondary)]">
                 Or continue with
               </p>

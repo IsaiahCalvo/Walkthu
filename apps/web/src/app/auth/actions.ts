@@ -7,6 +7,7 @@ import {
   enabledOAuthProviders,
   isOAuthProvider,
   requestOrigin,
+  safeNextPath,
 } from "@/lib/auth-redirect";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
 import { createClient } from "@/utils/supabase/server";
@@ -25,14 +26,28 @@ const PASSWORD_UPDATE_FAILED_MESSAGE =
   "Could not save the new password. Open the reset link again, or pick a different password.";
 const UPDATE_PASSWORD_PATH = "/auth/update-password";
 
+/** Where to go after signing in: a same-site path from the form, else Home. */
+function nextFrom(formData: FormData): string {
+  return safeNextPath(formData.get("next"));
+}
+
+/** Back to the sign-in page with a message, keeping where the person was going. */
+function authPage(error: string, next: string, view?: "create" | "forgot"): string {
+  const parts = [`error=${encodeURIComponent(error)}`];
+  if (view) parts.unshift(`view=${view}`);
+  if (next !== "/") parts.push(`next=${encodeURIComponent(next)}`);
+  return `/auth?${parts.join("&")}`;
+}
+
 export async function signInAction(formData: FormData) {
   const email = String(
     formData.get("username") ?? formData.get("email") ?? "",
   ).trim();
   const password = String(formData.get("password") ?? "");
+  const next = nextFrom(formData);
 
   if (!EMAIL_PATTERN.test(email)) {
-    redirect(`/auth?error=${encodeURIComponent(SIGN_IN_ERROR_MESSAGE)}`);
+    redirect(authPage(SIGN_IN_ERROR_MESSAGE, next));
   }
 
   const supabase = await createClient();
@@ -40,10 +55,10 @@ export async function signInAction(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    redirect(`/auth?error=${encodeURIComponent(SIGN_IN_ERROR_MESSAGE)}`);
+    redirect(authPage(SIGN_IN_ERROR_MESSAGE, next));
   }
 
-  redirect("/");
+  redirect(next);
 }
 
 export async function signUpAction(formData: FormData) {
@@ -52,16 +67,13 @@ export async function signUpAction(formData: FormData) {
   ).trim();
   const password = String(formData.get("password") ?? "");
   const displayName = String(formData.get("displayName") ?? "").trim();
+  const next = nextFrom(formData);
 
   if (!EMAIL_PATTERN.test(email)) {
-    redirect(
-      `/auth?view=create&error=${encodeURIComponent(INVALID_EMAIL_MESSAGE)}`,
-    );
+    redirect(authPage(INVALID_EMAIL_MESSAGE, next, "create"));
   }
   if (password.length < MIN_PASSWORD_LENGTH) {
-    redirect(
-      `/auth?view=create&error=${encodeURIComponent(PASSWORD_TOO_SHORT_MESSAGE)}`,
-    );
+    redirect(authPage(PASSWORD_TOO_SHORT_MESSAGE, next, "create"));
   }
 
   const supabase = await createClient();
@@ -71,7 +83,10 @@ export async function signUpAction(formData: FormData) {
       email,
       password,
       options: {
-        emailRedirectTo: authCallbackUrl(requestOrigin(await headers())),
+        emailRedirectTo: authCallbackUrl(
+          requestOrigin(await headers()),
+          next === "/" ? undefined : next,
+        ),
         data: {
           display_name: displayName || email.split("@")[0],
         },
@@ -85,7 +100,7 @@ export async function signUpAction(formData: FormData) {
     // requests so the action cannot be used to enumerate registered emails.
   }
 
-  redirect(`/auth?error=${encodeURIComponent(SIGN_UP_RESULT_MESSAGE)}`);
+  redirect(authPage(SIGN_UP_RESULT_MESSAGE, next));
 }
 
 export async function requestPasswordResetAction(formData: FormData) {
@@ -143,15 +158,19 @@ export async function updatePasswordAction(formData: FormData) {
 
 export async function signInWithOAuthAction(formData: FormData) {
   const provider = formData.get("provider");
+  const next = nextFrom(formData);
   if (!isOAuthProvider(provider) || !enabledOAuthProviders().includes(provider)) {
-    redirect(`/auth?error=${encodeURIComponent(OAUTH_FAILED_MESSAGE)}`);
+    redirect(authPage(OAUTH_FAILED_MESSAGE, next));
   }
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
-      redirectTo: authCallbackUrl(requestOrigin(await headers())),
+      redirectTo: authCallbackUrl(
+        requestOrigin(await headers()),
+        next === "/" ? undefined : next,
+      ),
       // Supabase needs Microsoft's email scope to make the account.
       ...(provider === "azure" ? { scopes: "email" } : {}),
       // Always let people pick which account, same as Survey.
@@ -160,7 +179,7 @@ export async function signInWithOAuthAction(formData: FormData) {
   });
 
   if (error || !data?.url) {
-    redirect(`/auth?error=${encodeURIComponent(OAUTH_FAILED_MESSAGE)}`);
+    redirect(authPage(OAUTH_FAILED_MESSAGE, next));
   }
 
   redirect(data.url);
