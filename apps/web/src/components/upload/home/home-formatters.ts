@@ -41,3 +41,26 @@ export function statOrDash(n: number | undefined | null): string {
   if (n === undefined || n === null || n === 0) return "—";
   return String(n);
 }
+
+/**
+ * A walkthrough card's facts in plain words ("1 plan", "3 nodes",
+ * "2 photos", "01:05 audio"). A count of zero, or one not known yet, is left
+ * out instead of shown as a dash or a code.
+ */
+export function cardFacts(stats: {
+  floors?: number | null;
+  nodes?: number | null;
+  photos?: number | null;
+  audioMs?: number | null;
+} | null | undefined): string[] {
+  const facts: string[] = [];
+  const count = (n: number | null | undefined, one: string, many: string) => {
+    if (n) facts.push(`${n} ${n === 1 ? one : many}`);
+  };
+  count(stats?.floors, "plan", "plans");
+  count(stats?.nodes, "node", "nodes");
+  count(stats?.photos, "photo", "photos");
+  const audio = fmtDuration(stats?.audioMs ?? 0);
+  if (audio !== "—") facts.push(`${audio} audio`);
+  return facts;
+}
