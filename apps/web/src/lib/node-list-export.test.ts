@@ -60,12 +60,30 @@ function input(overrides: Partial<NodeListInput> = {}): NodeListInput {
 }
 
 describe("buildNodeListRows", () => {
-  it("orders by floor level, then page, then placement order", () => {
+  it("orders by floor level, then page, then name", () => {
     expect(buildNodeListRows(input()).map((row) => row[0])).toEqual([
       "Door",
       "Camera 1",
       "Camera 2",
     ]);
+  });
+
+  it("puts numbered names on one page in number order, whatever order they came in", () => {
+    const names = buildNodeListRows(
+      input({
+        nodes: ["Node 10", "Node 2", "node 1", "C-1-02"].map((title, i) => ({
+          id: `x${i}`,
+          floor_id: "f1",
+          nodeTypeId: null,
+          title,
+          pageIndex: 0,
+          xPct: 0,
+          yPct: 0,
+          updated_at: "",
+        })),
+      }),
+    ).map((row) => row[0]);
+    expect(names).toEqual(["C-1-02", "node 1", "Node 2", "Node 10"]);
   });
 
   it("fills type, place, notes, media and what was said", () => {
@@ -118,7 +136,7 @@ describe("csv helpers", () => {
 
   it("writes a BOM, a header and CRLF rows", () => {
     const csv = buildNodeListCsv(input());
-    expect(csv.startsWith("﻿Node,Type,Plan,Page")).toBe(true);
+    expect(csv.startsWith("﻿Node,Category,Plan,Page")).toBe(true);
     expect(csv.split("\r\n")).toHaveLength(5);
   });
 

@@ -3,10 +3,10 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import { WalkthroughThumbnail } from "../walkthrough-thumbnail";
 import {
+  cardFacts,
   fmtDuration,
   fmtFileType,
   fmtUpdated,
-  statOrDash,
 } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 
@@ -35,9 +35,10 @@ export function WalkthroughCard({
   const isSynced = w.status === "synced";
   const statusLabel = isSynced ? "Synced" : "Draft";
   const fileType = fmtFileType(w.stats?.fileFormat);
-  const floors = statOrDash(w.stats?.floors);
-  const nodes = statOrDash(w.stats?.nodes);
-  const photos = statOrDash(w.stats?.photos);
+  const facts = cardFacts(w.stats);
+  const floors = w.stats?.floors ?? 0;
+  const nodes = w.stats?.nodes ?? 0;
+  const photos = w.stats?.photos ?? 0;
   const audio = fmtDuration(w.stats?.audioMs ?? 0);
   const isSelected = selectMode && selected;
   const showMenu = Boolean(onOpenMenu) && !selectMode;
@@ -85,27 +86,6 @@ export function WalkthroughCard({
               thumbnail={w.thumbnail}
             />
           </div>
-          <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
-            <span
-              className="inline-block h-1.5 w-1.5 rounded-full"
-              style={{ background: isSynced ? "var(--ok)" : "var(--accent)" }}
-            />
-            <span
-              className="font-mono text-[10px] uppercase tracking-[0.08em]"
-              style={{ color: "var(--ink-quiet)" }}
-            >
-              {statusLabel}
-            </span>
-          </div>
-          <div
-            className={`absolute top-2.5 rounded-[2px] px-1.5 py-0.5 font-mono ${showMenu ? "right-12" : "right-2.5"} text-[10px] uppercase tracking-[0.08em] backdrop-blur`}
-            style={{
-              background: "var(--paper-overlay)",
-              color: "var(--ink-quiet)",
-            }}
-          >
-            {fileType}
-          </div>
         </div>
         <div className="px-4 py-3.5">
           <h3
@@ -114,23 +94,32 @@ export function WalkthroughCard({
           >
             {w.name}
           </h3>
-          <p
-            className="mt-0.5 truncate text-[12px]"
+          {w.address ? (
+            <p
+              className="mt-0.5 truncate text-[12px]"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              {w.address}
+            </p>
+          ) : null}
+          {/* Status and file type sit here, not on the thumbnail, where they
+              fought the plan's own text and the select tick box. */}
+          <div
+            className="mt-2 flex items-center gap-1.5 text-[12px]"
             style={{ color: "var(--ink-muted)" }}
           >
-            {w.address || "—"}
-          </p>
-          <div
-            className="mt-3 flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.06em]"
-            style={{ color: "var(--ink-quiet)" }}
-          >
-            <span>{floors}pl</span>
-            <span>{nodes}n</span>
-            <span>{photos}px</span>
-            <span>{audio}</span>
             <span
-              className="ml-auto lowercase tracking-normal"
-              style={{ color: "var(--ink-muted)" }}
+              className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+              style={{ background: isSynced ? "var(--ok)" : "var(--accent)" }}
+            />
+            <span className="truncate">
+              {[statusLabel, fileType === "—" ? null : fileType, ...facts]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+            <span
+              className="ml-auto shrink-0 pl-2"
+              style={{ color: "var(--ink-quiet)" }}
             >
               {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
             </span>
@@ -179,19 +168,23 @@ export function WalkthroughCard({
           >
             {w.name}
           </h3>
-          <span
-            className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em]"
-            style={{ color: "var(--ink-quiet)" }}
-          >
-            {fileType}
-          </span>
+          {fileType === "—" ? null : (
+            <span
+              className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em]"
+              style={{ color: "var(--ink-quiet)" }}
+            >
+              {fileType}
+            </span>
+          )}
         </div>
-        <p
-          className="mt-0.5 truncate text-[13px]"
-          style={{ color: "var(--ink-muted)" }}
-        >
-          {w.address || "—"}
-        </p>
+        {w.address ? (
+          <p
+            className="mt-0.5 truncate text-[13px]"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            {w.address}
+          </p>
+        ) : null}
         {/* The status column is hidden on a phone; its facts move here. */}
         <p
           className="mt-0.5 hidden items-center gap-1.5 text-[12px] max-sm:flex"
@@ -207,10 +200,10 @@ export function WalkthroughCard({
           className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[11px] max-sm:mt-2 max-sm:gap-x-3"
           style={{ color: "var(--ink-muted)" }}
         >
-          <Stat label="plans" value={floors} />
-          <Stat label="nodes" value={nodes} />
-          <Stat label="photos" value={photos} />
-          <Stat label="audio" value={audio} />
+          <Stat label={floors === 1 ? "plan" : "plans"} value={floors} />
+          <Stat label={nodes === 1 ? "node" : "nodes"} value={nodes} />
+          <Stat label={photos === 1 ? "photo" : "photos"} value={photos} />
+          {audio === "—" ? null : <Stat label="audio" value={audio} />}
         </dl>
       </div>
       <div className="flex flex-col items-end gap-2 max-sm:hidden">
@@ -309,12 +302,11 @@ function SelectCheckbox({
       aria-hidden="true"
       className={`absolute left-3 top-3 z-10 inline-flex h-5 w-5 items-center justify-center rounded-[2px] border text-[11px]`}
       style={{
-        borderColor: checked ? "var(--accent)" : "var(--rule-strong)",
+        borderColor: checked ? "var(--accent)" : "var(--edge)",
         background: checked ? "var(--accent)" : "var(--paper)",
-        color: checked ? "white" : "transparent",
-        boxShadow: checked
-          ? "0 0 0 2px rgba(var(--viewer-accent-rgb), 0.22), 0 0 18px rgba(var(--viewer-accent-rgb), 0.5)"
-          : "none",
+        color: checked ? "var(--on-accent)" : "transparent",
+        // Lifts the box off a white plan thumbnail.
+        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.35)",
         // inline left/top tweak for the list layout's thumb position
         ...(inline ? { left: 8, top: 8 } : {}),
       }}

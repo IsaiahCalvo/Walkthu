@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  cardFacts,
   fmtBytes,
   fmtDuration,
   fmtFileType,
@@ -81,5 +82,15 @@ describe("home formatters", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("says a card's facts in plain words and leaves out what is empty", () => {
+    expect(cardFacts({ floors: 1, nodes: 3, photos: 0, audioMs: 5_000 })).toEqual([
+      "1 plan",
+      "3 nodes",
+      "00:05 audio",
+    ]);
+    expect(cardFacts({ floors: 2, nodes: 1, photos: 4 })).toEqual(["2 plans", "1 node", "4 photos"]);
+    expect(cardFacts(undefined)).toEqual([]);
   });
 });
