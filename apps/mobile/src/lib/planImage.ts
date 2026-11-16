@@ -6,11 +6,25 @@ import { supabase } from "@/lib/supabase";
 
 const BUCKET = "walkthrough-assets";
 
-type RasterRow = { id: string; storage_path: string; source_asset_id: string | null };
+type RasterRow = {
+  id: string;
+  storage_path: string;
+  source_asset_id: string | null;
+  original_filename?: string | null;
+};
+
+// The web app also saves "page-<n>.jpg" for the later pages of a PDF. This
+// picks the plan's first page, so those must never win.
+function isLaterPage(row: RasterRow) {
+  return /^page-\d+\.jpg$/.test(row.original_filename ?? "");
+}
 
 export function pickRaster(rows: readonly RasterRow[], activeAssetId: string | null): RasterRow | null {
-  if (rows.length === 0) return null;
-  return rows.find((row) => activeAssetId && row.source_asset_id === activeAssetId) ?? rows[0];
+  const firstPages = rows.filter((row) => !isLaterPage(row));
+  if (firstPages.length === 0) return null;
+  return (
+    firstPages.find((row) => activeAssetId && row.source_asset_id === activeAssetId) ?? firstPages[0]
+  );
 }
 
 function floorFolder(floorId: string) {
@@ -48,12 +62,12 @@ async function loadPlan(floorId: string): Promise<string | null> {
       .maybeSingle();
     const { data: rows, error } = await supabase
       .from("floor_assets")
-      .select("id,storage_path,source_asset_id")
+      .select("id,storage_path,source_asset_id,original_filename")
       .eq("floor_id", floorId)
       .eq("kind", "raster")
       .is("deleted_at", null)
       .order("updated_at", { ascending: false })
-      .limit(10);
+      .limit(200);
     if (error) throw error;
     const raster = pickRaster((rows ?? []) as RasterRow[], (floor as { active_asset_id?: string | null } | null)?.active_asset_id ?? null);
     if (!raster) return await cachedPlan(floorId);
