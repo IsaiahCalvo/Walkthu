@@ -290,7 +290,12 @@ export function FloorRail({
         </div>
       )}
       {footerAction ? (
-        <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1">
+        // A column in the closed rail, one row along the bottom of the open one.
+        <div
+          className={`mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1 ${
+            isCollapsed ? "" : "flex items-center justify-around"
+          }`}
+        >
           {footerAction}
         </div>
       ) : null}

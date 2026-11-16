@@ -5,6 +5,7 @@ import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import { AppViewport } from "@/components/app-viewport";
 import DevLogger from "@/components/dev/dev-logger";
 import { CrashReporter } from "@/components/crash/crash-reporter";
+import { FocusRingSource } from "@/components/focus-ring-source";
 import { NightlyBrand } from "@/components/nightly/nightly-brand";
 import { NightlyGate } from "@/components/nightly/nightly-gate";
 import { isBlockedFromNightly, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
@@ -66,6 +67,7 @@ export default async function RootLayout({
           children
         )}
         <CrashReporter />
+        <FocusRingSource />
         {isNightly ? <NightlyBrand /> : null}
         {process.env.NODE_ENV === "development" || user?.accountPlan === "developer" ? (
           <DevLogger />
