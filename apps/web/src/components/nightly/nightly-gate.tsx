@@ -25,7 +25,7 @@ export function NightlyGate({ stableUrl }: { stableUrl: string | null }) {
             className="inline-flex min-h-11 items-center rounded-[6px] px-5 font-semibold text-white"
             style={{ background: NIGHTLY_COLOR }}
           >
-            Open Walkthrough
+            Open Walkthru
           </a>
         ) : null}
         <form action={signOutAction} className="mt-3">

@@ -50,7 +50,7 @@ export function EmptyHomeHero({
           >
             Drop in a plan,
             <br />
-            pin what{" "}
+            mark what{" "}
             <em
               style={{
                 fontStyle: "italic",
@@ -66,7 +66,7 @@ export function EmptyHomeHero({
             className="mt-2.5 max-w-[50ch] text-[14.5px] leading-[1.5]"
             style={{ color: "var(--ink-soft)" }}
           >
-            Walkthrough turns a floor plan into a working surface. Place
+            Walkthru turns a floor plan into a working surface. Place
             nodes where you saw things, attach photos and audio, hand it
             off as a clean record.
           </p>

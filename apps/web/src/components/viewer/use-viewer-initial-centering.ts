@@ -57,10 +57,24 @@ export function useViewerInitialCentering({
     // narrower, but not when only its height changes: a tool's sub-row
     // opening must not move the page under the pointer.
     let fittedFor: { layerW: number; layerH: number; viewportW: number } | null = null;
+    let settledFor: string | null = null;
     const recenter = () => {
       const { layerW, layerH, viewportW, viewportH } = measure();
-      if (userMovedRef.current) return;
       if (layerW === 0 || viewportW === 0) return;
+      if (userMovedRef.current) {
+        // A view the user set (or one restored from the last visit) keeps its
+        // zoom and height, but must still sit inside this viewer's width: the
+        // side panel may have been open when it was saved and closed now.
+        if (settledFor === `${layerW}:${viewportW}`) return;
+        settledFor = `${layerW}:${viewportW}`;
+        const prev = transformRef.current;
+        const tx = clampTransform(prev, viewportW, viewportH, layerW, layerH).tx;
+        if (tx === prev.tx) return;
+        const next = { ...prev, tx };
+        transformRef.current = next;
+        setTransform(next);
+        return;
+      }
       if (
         fittedFor &&
         fittedFor.layerW === layerW &&
