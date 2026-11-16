@@ -1,5 +1,6 @@
 "use client";
 
+import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -33,6 +34,7 @@ import {
   CLOUD_TOOLS,
   FILL_TOOLS,
   FillControl,
+  CurveControl,
   CloudBumpControl,
   StyleControl,
   TextFormatControl,
@@ -834,6 +836,8 @@ function StrokeStyleFlyout({
 }) {
   const styles = useStrokeStyles();
   const store = getStrokeStyleStore();
+  const hatchOn = useWebFeatureOn("hatch-fill");
+  const curveOn = useWebFeatureOn("spline-polyline");
   const selected = activeTool === "select";
   const inkTool = selected
     ? (selectedStyle?.kind ?? null)
@@ -851,8 +855,10 @@ function StrokeStyleFlyout({
       return;
     }
     // Text format applies only to a selected text box; pens have none.
-    const { textFormat, ...inkPatch } = patch;
+    const { textFormat, hatch, ...rest } = patch;
     void textFormat;
+    const inkPatch =
+      hatch === undefined ? rest : { ...rest, hatch: hatch === "none" ? undefined : hatch };
     if (inkTool === "pen") store.setPenStyle(inkPatch);
     else store.setHighlighterStyle(inkPatch);
   };
@@ -917,6 +923,14 @@ function StrokeStyleFlyout({
               opacity={selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY}
               onChange={applyInk}
               placement="command-bar"
+              hatch={selectedStyle.hatch}
+              onHatchChange={hatchOn ? (hatch) => applyInk({ hatch }) : undefined}
+            />
+          ) : null}
+          {selectedStyle.shapeKind === "polyline" && !selectedStyle.measure && curveOn ? (
+            <CurveControl
+              value={selectedStyle.curved === true}
+              onChange={(curved) => applyInk({ curved })}
             />
           ) : null}
           {selectedStyle.shapeKind === "line" || selectedStyle.shapeKind === "polyline" ? (

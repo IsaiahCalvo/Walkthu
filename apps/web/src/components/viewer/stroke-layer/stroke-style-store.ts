@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { ARROWHEAD_STYLES, type ArrowheadStyle } from "@/lib/annotation-mutation";
+import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { patchTextFormat, type TextFormat } from "@/lib/text-format";
 
 export type StrokeToolStyle = {
@@ -18,6 +19,10 @@ export type StrokeToolStyle = {
   fillOpacity?: number;
   /** Cloud bump size, 1–20 (Survey's scale). */
   cloudIntensity?: number;
+  /** Line pattern inside rectangles, ellipses and polygons; absent = none. */
+  hatch?: HatchPattern;
+  /** Polylines bend smoothly through their corners. */
+  curved?: boolean;
   /** Text tools: bold, italic, underline, strike and alignment. */
   textFormat?: TextFormat;
   /** Sheet-words tool: highlight (default), underline or strikeout. */
@@ -136,6 +141,8 @@ function sanitizeToolStyle(
     ...(Number.isInteger(raw?.cloudIntensity) && Number(raw?.cloudIntensity) >= 1 && Number(raw?.cloudIntensity) <= 20
       ? { cloudIntensity: Number(raw?.cloudIntensity) }
       : {}),
+    ...(isHatchPattern(raw?.hatch) ? { hatch: raw.hatch } : {}),
+    ...(raw?.curved === true ? { curved: true } : {}),
     ...sanitizeTextFormat(raw?.textFormat),
     ...(raw?.textMarkupKind === "underline" || raw?.textMarkupKind === "strikeout" || raw?.textMarkupKind === "squiggly"
       ? { textMarkupKind: raw.textMarkupKind }

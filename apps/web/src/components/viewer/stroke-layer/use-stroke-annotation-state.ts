@@ -6,6 +6,8 @@ import {
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
+import { isWebFeatureOn } from "@/lib/release-channel";
+import { expandGroupSelection } from "./mark-groups";
 import { useViewerActiveState } from "../viewer-active-state";
 import {
   annotationIdsForAvailableEvent,
@@ -222,18 +224,27 @@ export function useStrokeAnnotationState(
     [],
   );
 
+  // A pick of one group member picks the whole group (Nightly).
+  const effectiveByPageRef = useRef<Record<string, AnnotationRecord[]>>({});
+  const withGroups = useCallback(
+    (ids: readonly string[]) =>
+      isWebFeatureOn("group-marks") ? expandGroupSelection(ids, effectiveByPageRef.current) : [...ids],
+    [],
+  );
+
   const selectAnnotation = useCallback(
     (annotationId: string) => {
-      setSelectedAnnotationIds(new Set([annotationId]));
+      const annotationIds = withGroups([annotationId]);
+      setSelectedAnnotationIds(new Set(annotationIds));
       if (walkthroughId && ownsActiveViewer) {
         dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
           walkthroughId,
-          annotationIds: [annotationId],
+          annotationIds,
         });
       }
       console.log("[draw:canvas:annotation-selected]", { annotationId });
     },
-    [ownsActiveViewer, walkthroughId],
+    [ownsActiveViewer, walkthroughId, withGroups],
   );
 
   const clearSelection = useCallback(() => {
@@ -253,7 +264,7 @@ export function useStrokeAnnotationState(
       (e) => {
         const detail = e.detail;
         if (!detail || detail.walkthroughId !== walkthroughId) return;
-        setSelectedAnnotationIds(new Set(detail.annotationIds ?? []));
+        setSelectedAnnotationIds(new Set(withGroups(detail.annotationIds ?? [])));
       },
     );
     const removeDeleted = addWalkthroughEventListener(
@@ -270,7 +281,7 @@ export function useStrokeAnnotationState(
       removeSelection();
       removeDeleted();
     };
-  }, [markAnnotationsDeletedFromEvent, ownsActiveViewer, walkthroughId]);
+  }, [markAnnotationsDeletedFromEvent, ownsActiveViewer, walkthroughId, withGroups]);
 
   const effectiveByPage = useMemo(
     () =>
@@ -287,6 +298,10 @@ export function useStrokeAnnotationState(
       optimisticUpdated,
     ],
   );
+
+  useEffect(() => {
+    effectiveByPageRef.current = effectiveByPage;
+  }, [effectiveByPage]);
 
   useEffect(() => {
     if (!walkthroughId || !ownsActiveViewer) return;

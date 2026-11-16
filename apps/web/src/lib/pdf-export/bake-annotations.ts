@@ -293,6 +293,8 @@ export async function bakeAnnotationsIntoPdf(
       audit.totalConsidered += 1;
       try {
         if (!writeAndAttach(annotation, context)) {
+          // A shape too small for one hatch line simply has none.
+          if (annotation.type === "ink" && annotation.hatch) continue;
           throw new PdfExportError("An annotation has unsupported PDF geometry.");
         }
       } catch (err) {

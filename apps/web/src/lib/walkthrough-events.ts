@@ -1,3 +1,4 @@
+import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { UserPreferences } from "@/lib/user-preferences";
@@ -94,6 +95,10 @@ export type WalkthroughStrokeSelectionStyle = {
   fillOpacity?: number;
   /** A cloud's bump size, 1–20. */
   cloudIntensity?: number;
+  /** "none" when a rect, ellipse or polygon has no hatch. */
+  hatch?: HatchPattern | "none";
+  /** A polyline drawn as a curve through its corners. */
+  curved?: boolean;
   /** Measurements keep a plain line: no cloud. */
   measure?: boolean;
   /** Set for a text box or callout, whose words can be formatted. */
@@ -110,6 +115,9 @@ export type WalkthroughStrokeStylePatch = {
   fillColor?: string;
   fillOpacity?: number;
   cloudIntensity?: number;
+  /** "none" clears the hatch. */
+  hatch?: HatchPattern | "none";
+  curved?: boolean;
   textFormat?: TextFormatPatch;
 };
 

@@ -167,10 +167,15 @@ import {
   insertPolyPoint,
   movePolyPoint,
   nearestPolySide,
+  polySideMidpoint,
   removePolyPoint,
   strokeWithPoly,
   type EditablePoly,
 } from "./poly-edit";
+import { SPLINE_STEP, sampleSplinePercent } from "./poly-spline";
+import { hatchSvgPath, strokeHatchSegments } from "./hatch-path";
+import { groupChanges, groupMates, groupMenuPlan, regroupedCopies } from "./mark-groups";
+import { HATCH_LINE_WIDTH_PT } from "@/lib/markup-geometry/hatch";
 import {
   markFontVars,
   patchTextFormat,
@@ -195,6 +200,7 @@ import {
 } from "./measure-tool";
 import { MeasureScalePrompt } from "./measure-scale-prompt";
 import {
+  getMarkupPageSize,
   publishMarkups,
   registerMarkupsLoader,
   setMarkupPageSize,
@@ -519,10 +525,11 @@ export function StrokeLayer({
         const annotationId = selectedAnnotationIds.values().next().value as
           string | undefined;
         if (!annotationId) return;
-        const annotation = Object.values(effectiveByPage)
-          .flat()
-          .find((candidate) => candidate.id === annotationId);
-        if (!annotation) return;
+        const found = Object.entries(effectiveByPage)
+          .flatMap(([pageKey, list]) => list.map((candidate) => ({ pageKey, candidate })))
+          .find(({ candidate }) => candidate.id === annotationId);
+        if (!found) return;
+        const annotation = found.candidate;
         const color =
           typeof patch.color === "string" &&
           /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(
@@ -536,7 +543,11 @@ export function StrokeLayer({
           Number(patch.widthPx) <= 200
             ? Number(patch.widthPx)
             : annotation.stroke.widthPx;
-        const restyled = restyledStroke({ ...annotation.stroke, color, widthPx }, patch);
+        const restyled = restyledStroke(
+          { ...annotation.stroke, color, widthPx },
+          patch,
+          getMarkupPageSize(found.pageKey),
+        );
         const text = restyled.text;
         if (patch.textFormat && text && text.kind !== "stamp") {
           const { format, ...rest } = text;
@@ -584,6 +595,8 @@ export function StrokeLayer({
                     fillColor: annotation.stroke.shape.fillColor ?? "none",
                     fillOpacity: annotation.stroke.shape.fillOpacity,
                     cloudIntensity: annotation.stroke.shape.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY,
+                    hatch: annotation.stroke.shape.hatch ?? "none",
+                    curved: Boolean(annotation.stroke.shape.spline),
                     measure: Boolean(annotation.stroke.measure),
                   }
                 : {}),
@@ -629,8 +642,10 @@ export function StrokeLayer({
         pageKey ? pages.find((page) => page.pageKey === pageKey) ?? null : null;
       // New marks save one at a time (the save gate allows one), sharing a
       // history group so one undo removes the whole paste.
-      const createAll = async (made: Array<CopiedMark & { pageKey: string }>) => {
-        const historyGroupId = made.length > 1 ? crypto.randomUUID() : null;
+      const createAll = async (copies: Array<CopiedMark & { pageKey: string }>) => {
+        const historyGroupId = copies.length > 1 ? crypto.randomUUID() : null;
+        // Copies of a group form a new group of their own.
+        const made = regroupedCopies(copies, () => crypto.randomUUID());
         for (const mark of made) {
           const page = pageOf(mark.pageKey);
           if (!page) continue;
@@ -676,6 +691,16 @@ export function StrokeLayer({
           const stroke = (command === "lock" ? { ...rest, locked: true } : rest) as AnnotationStroke;
           return [{ annotation, stroke }];
         });
+        if (changes.length > 0) void handlePartialErase(changes);
+        return;
+      }
+      if (command === "group" || command === "ungroup") {
+        const changes = groupChanges(
+          unlocked,
+          command,
+          annotationPageKey,
+          () => crypto.randomUUID(),
+        ) as Array<{ annotation: AnnotationRecord; stroke: AnnotationStroke }>;
         if (changes.length > 0) void handlePartialErase(changes);
         return;
       }
@@ -909,7 +934,9 @@ type MarkCommand =
   | "front"
   | "back"
   | "lock"
-  | "unlock";
+  | "unlock"
+  | "group"
+  | "ungroup";
 
 type PageStrokeOverlayProps = {
   floorId: string;
@@ -929,6 +956,8 @@ type PageStrokeOverlayProps = {
     | "fillColor"
     | "fillOpacity"
     | "cloudIntensity"
+    | "hatch"
+    | "curved"
   >;
   highlighterStyle: { color: string; widthPx: number; textMarkupKind?: "underline" | "strikeout" | "squiggly" };
   textStyle: { color: string; widthPx: number; opacity: number; textFormat?: TextFormat };
@@ -1103,6 +1132,15 @@ function PageStrokeOverlay({
   const isDrawingToolActive = isDrawingTool(activeTool);
   const isShapeToolActive = isShapeTool(activeTool);
   const isPathToolActive = isClickPathTool(activeTool);
+  // Nightly tools read the release channel only after hydration.
+  const [hatchOn, setHatchOn] = useState(false);
+  const [curveOn, setCurveOn] = useState(false);
+  useEffect(() => {
+    queueMicrotask(() => {
+      setHatchOn(isWebFeatureOn("hatch-fill"));
+      setCurveOn(isWebFeatureOn("spline-polyline"));
+    });
+  }, []);
   const isMeasureToolActive = isMeasureTool(activeTool);
   const [pageSizePt, setPageSizePt] = useState<PageSizePt | null>(null);
   // Set scale was pressed: the next measurement asks for the scale again.
@@ -1367,12 +1405,18 @@ function PageStrokeOverlay({
       } catch {
         // Capture can fail when browser dispatch already ended.
       }
+      const multi = selectedAnnotationIds.size > 1 && selectedAnnotationIds.has(annotation.id);
+      // A press on an unpicked group member drags its whole group (Nightly).
+      const mates =
+        mode === "move" && !multi && isWebFeatureOn("group-marks")
+          ? new Set(groupMates(annotation, annotations).map((mate) => mate.id))
+          : null;
       const members =
-        mode === "move" && selectedAnnotationIds.size > 1 && selectedAnnotationIds.has(annotation.id)
+        mode === "move" && (multi || (mates && mates.size > 0))
           ? annotations.filter(
               (candidate) =>
                 candidate.id !== annotation.id &&
-                selectedAnnotationIds.has(candidate.id) &&
+                (multi ? selectedAnnotationIds.has(candidate.id) : mates!.has(candidate.id)) &&
                 !candidate.id.startsWith("optimistic-") &&
                 !candidate.stroke.textMarkup &&
                 !candidate.stroke.locked,
@@ -1386,7 +1430,7 @@ function PageStrokeOverlay({
           : null;
       groupMoveRef.current = bounds ? { members, bounds } : null;
       setGroupPreview(null);
-      if (!groupMoveRef.current) onSelectAnnotation(annotation.id);
+      if (!groupMoveRef.current || !multi) onSelectAnnotation(annotation.id);
       setTransformSession({
         annotationId: annotation.id,
         initialStroke: vertex?.stroke ?? annotation.stroke,
@@ -1503,6 +1547,9 @@ function PageStrokeOverlay({
         fillColor: penStyle.fillColor,
         fillOpacity: penStyle.fillOpacity,
         cloudIntensity: penStyle.cloudIntensity,
+        hatch: hatchOn ? penStyle.hatch : undefined,
+        curved: curveOn && penStyle.curved === true,
+        frame: { width: pageRect.w, height: pageRect.h },
       });
       if (!stroke) return;
       onTextCreate({
@@ -1529,9 +1576,13 @@ function PageStrokeOverlay({
       penStyle.fillColor,
       penStyle.fillOpacity,
       penStyle.cloudIntensity,
+      penStyle.curved,
+      penStyle.hatch,
       penStyle.lineStyle,
       penStyle.startArrowhead,
       penStyle.widthPx,
+      hatchOn,
+      curveOn,
       saveMeasurement,
       setPathDraft,
     ],
@@ -2080,6 +2131,7 @@ function PageStrokeOverlay({
             fillColor: penStyle.fillColor,
             fillOpacity: penStyle.fillOpacity,
             cloudIntensity: penStyle.cloudIntensity,
+            hatch: hatchOn ? penStyle.hatch : undefined,
           });
           return shapeStroke
             ? { ...stroke, points: shapeStroke.points, shapeStroke }
@@ -2117,6 +2169,8 @@ function PageStrokeOverlay({
       penStyle.fillColor,
       penStyle.fillOpacity,
       penStyle.cloudIntensity,
+      penStyle.hatch,
+      hatchOn,
     ],
   );
 
@@ -2161,6 +2215,7 @@ function PageStrokeOverlay({
           fillColor: penStyle.fillColor,
           fillOpacity: penStyle.fillOpacity,
           cloudIntensity: penStyle.cloudIntensity,
+          hatch: hatchOn ? penStyle.hatch : undefined,
         })
       : null;
   // Cloud scallops are sized in PDF points, like Survey's.
@@ -2561,6 +2616,7 @@ function PageStrokeOverlay({
           onSelect: () => onMarkCommand("back", menuTargets),
         },
         ...arrangeMenuItems(menuTargets, onMarkCommand),
+        ...groupMenuItems(menuTargets, onMarkCommand),
         ...(isWebFeatureOn("properties-panel")
           ? ([
               "separator",
@@ -2925,11 +2981,33 @@ function PageStrokeOverlay({
                     annotationId={a.id}
                   />
                 ) : null;
-              if ((!label || !pageSizePt) && !heads && !fillUnder) return inkPath;
+              const hatchLines = outline
+                ? []
+                : strokeHatchSegments(
+                    stroke,
+                    pageSizePt?.width ?? pageRect.w,
+                    pageSizePt?.height ?? pageRect.h,
+                  );
+              const hatch =
+                hatchLines.length > 0 ? (
+                  <path
+                    data-hatch={a.id}
+                    d={hatchSvgPath(hatchLines, pageRect.w, pageRect.h)}
+                    stroke={stroke.color}
+                    strokeOpacity={stroke.opacity}
+                    // Page-bound like Survey's: 0.75 pt, growing with zoom.
+                    strokeWidth={HATCH_LINE_WIDTH_PT * cloudUnitScale}
+                    strokeLinecap="butt"
+                    fill="none"
+                    style={{ pointerEvents: "none" }}
+                  />
+                ) : null;
+              if ((!label || !pageSizePt) && !heads && !fillUnder && !hatch) return inkPath;
               return (
                 <g key={a.id}>
                   {fillUnder}
                   {inkPath}
+                  {hatch}
                   {heads}
                   {label && pageSizePt ? <MeasureLabelText
                     label={label}
@@ -3030,11 +3108,16 @@ function PageStrokeOverlay({
           <g data-path-draft={pathDraft.tool} pointerEvents="none">
             <path
               d={pointsToSvgPath(
-                pathPreviewPoints(pathDraft, pathHover?.point ?? null, {
-                  pageWidth: pageRect.w,
-                  pageHeight: pageRect.h,
-                  constrain: pathHover?.constrain ?? false,
-                }),
+                curvedPreview(
+                  pathPreviewPoints(pathDraft, pathHover?.point ?? null, {
+                    pageWidth: pageRect.w,
+                    pageHeight: pageRect.h,
+                    constrain: pathHover?.constrain ?? false,
+                  }),
+                  pathDraft.tool === "shape-polyline" && curveOn && penStyle.curved === true,
+                  pageRect.w,
+                  pageRect.h,
+                ),
                 pageRect.w,
                 pageRect.h,
               )}
@@ -3777,6 +3860,11 @@ function MeasureLabelText({
 
 type HandlePress = ReactPointerEvent<HTMLButtonElement>;
 
+/** A curved polyline's preview bends through its corners (three or more). */
+function curvedPreview(points: StrokePoint[], curved: boolean, width: number, height: number) {
+  return curved && points.length >= 3 ? sampleSplinePercent(points, SPLINE_STEP, width, height) : points;
+}
+
 /** Corner and "add corner" handles for one selected polygon or polyline. */
 function PolyVertexHandles({
   poly,
@@ -3826,6 +3914,7 @@ function PolyVertexHandles({
         // Short sides get no "+": it would cover the corners. A drag in
         // progress keeps every handle so the pressed one stays mounted.
         const hidden = !dragging && Math.hypot(b.x - a.x, b.y - a.y) < corner * 3;
+        const mid = polySideMidpoint(poly, side);
         return (
           <button
             key={`add-${side}`}
@@ -3834,8 +3923,8 @@ function PolyVertexHandles({
             data-add-vertex={side}
             style={{
               position: "absolute",
-              left: (a.x + b.x) / 2 - add / 2,
-              top: (a.y + b.y) / 2 - add / 2,
+              left: mid.x - add / 2,
+              top: mid.y - add / 2,
               width: add,
               height: add,
               padding: 0,
@@ -3910,6 +3999,21 @@ function PolyVertexHandles({
  * "align-marks"), in Survey's words. Locked marks stay put, so they do not
  * count; spacing needs three.
  */
+/** Survey's Group / Ungroup rows (Nightly, flag "group-marks"). */
+function groupMenuItems(
+  targets: readonly AnnotationRecord[],
+  onMarkCommand: (command: MarkCommand, targets: readonly AnnotationRecord[]) => void,
+): CanvasMenuItem[] {
+  if (!isWebFeatureOn("group-marks")) return [];
+  const plan = groupMenuPlan(targets.map((annotation) => annotation.stroke));
+  if (!plan.canGroup && !plan.canUngroup) return [];
+  return [
+    "separator",
+    ...(plan.canGroup ? [{ label: "Group", onSelect: () => onMarkCommand("group", targets) }] : []),
+    ...(plan.canUngroup ? [{ label: "Ungroup", onSelect: () => onMarkCommand("ungroup", targets) }] : []),
+  ];
+}
+
 function arrangeMenuItems(
   targets: readonly AnnotationRecord[],
   onMarkCommand: (command: MarkCommand, targets: readonly AnnotationRecord[]) => void,
