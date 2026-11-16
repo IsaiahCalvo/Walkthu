@@ -82,3 +82,50 @@ export async function sendOrganizationInviteEmail({
 
   return { ok: true, sent: true };
 }
+
+type SendCommentMentionEmailInput = {
+  to: string;
+  authorName: string;
+  walkthroughName: string;
+  body: string;
+  link: string;
+  env?: EnvLike;
+  fetchImpl?: typeof fetch;
+};
+
+/** Tells someone a comment mentions them (Comments on marks, as in Survey). */
+export async function sendCommentMentionEmail({
+  to,
+  authorName,
+  walkthroughName,
+  body,
+  link,
+  env = process.env,
+  fetchImpl = fetch,
+}: SendCommentMentionEmailInput): Promise<InviteEmailResult> {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  if (!apiKey) return { ok: true, sent: false, reason: "RESEND_API_KEY is not configured." };
+  const from = env.INVITE_EMAIL_FROM?.trim();
+  if (!from) return { ok: true, sent: false, reason: "INVITE_EMAIL_FROM is not configured." };
+  const excerpt = body.length > 500 ? `${body.slice(0, 500)}…` : body;
+  const response = await fetchImpl("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from,
+      to,
+      subject: `${authorName} mentioned you in ${walkthroughName}`,
+      text: [`${authorName} mentioned you in a comment on ${walkthroughName}:`, "", excerpt, "", "Open it:", link].join("\n"),
+      html: [
+        `<p><strong>${escapeHtml(authorName)}</strong> mentioned you in a comment on <strong>${escapeHtml(walkthroughName)}</strong>:</p>`,
+        `<blockquote style="white-space:pre-wrap">${escapeHtml(excerpt)}</blockquote>`,
+        `<p><a href="${escapeHtml(link)}">Open the comment</a></p>`,
+      ].join(""),
+    }),
+  });
+  if (!response.ok) {
+    const reason = await readResendError(response);
+    return { ok: true, sent: false, reason: `Email was not sent: ${reason}` };
+  }
+  return { ok: true, sent: true };
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
@@ -8,6 +8,7 @@ import {
 } from "./floor-rail-model";
 import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
 import { LayersPanel } from "./floor-rail-layers-panel";
+import { CommentsPanel } from "./floor-rail-comments-panel";
 import { MarkupsPanel } from "./floor-rail-markups-panel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { MarkupRow } from "./markups/markups-model";
@@ -36,7 +37,7 @@ type Props = {
   pageActions?: SheetPageActions;
 };
 
-type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers";
+type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "comments";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
@@ -51,6 +52,7 @@ const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
   { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
   { id: "markups", label: "Annotations", icon: "markups" },
 ];
+const commentsTab = { id: "comments" as const, label: "Comments", icon: "comment" as const };
 const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as const };
 
 export function FloorRail({
@@ -75,13 +77,18 @@ export function FloorRail({
     [floors, nodes, pdfPageCounts, pageOrder],
   );
   const layersOn = useWebFeatureOn("layers");
-  const railTabs = layersOn ? [...tabs, layersTab] : tabs;
+  const commentsOn = useWebFeatureOn("mark-comments");
+  const railTabs = [...tabs, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])];
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
   const [hoveredTabId, setHoveredTabId] = useState<RailTabId | null>(null);
   const visibleHoveredTabId = isCollapsed ? hoveredTabId : null;
   // On a phone the open rail covers the sheet, so picking a place in it
   // closes the rail to show that place.
+  const showComments = useCallback(() => {
+    setIsCollapsed(false);
+    setActiveTab("comments");
+  }, []);
   const closeOnPhone = () => {
     if (isPhoneWidth()) setIsCollapsed(true);
   };
@@ -218,6 +225,24 @@ export function FloorRail({
                 }}
               />
             </div>
+            {commentsOn ? (
+              <div className={activeTab === "comments" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+                <CommentsPanel
+                  walkthroughId={walkthroughId}
+                  entries={entries}
+                  activePageKey={activePageKey}
+                  canWrite={Boolean(pageActions)}
+                  isActive={!isCollapsed && activeTab === "comments"}
+                  onOpenMarkup={(row) => {
+                    if (onOpenMarkup) onOpenMarkup(row);
+                    else if (row.floorId) onJump(row.floorId, row.pageIndex);
+                    closeOnPhone();
+                  }}
+                  onJump={jump}
+                  onRequestShow={showComments}
+                />
+              </div>
+            ) : null}
             {layersOn ? (
               <div className={activeTab === "layers" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
                 <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} />

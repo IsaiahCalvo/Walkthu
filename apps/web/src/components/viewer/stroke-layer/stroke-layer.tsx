@@ -145,6 +145,7 @@ import {
   setLayerVisible,
 } from "@/lib/annotation-layers";
 import { changeLayers, useLayers } from "../layers/layers-store";
+import { requestOpenComments } from "../comments/comments-store";
 import { useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
 import {
   ArrowheadMarks,
@@ -2670,6 +2671,7 @@ function PageStrokeOverlay({
         },
         ...arrangeMenuItems(menuTargets, onMarkCommand),
         ...groupMenuItems(menuTargets, onMarkCommand),
+        ...commentMenuItems(single ? menuAnnotation : null),
         ...(isWebFeatureOn("properties-panel")
           ? ([
               "separator",
@@ -4052,6 +4054,28 @@ function PolyVertexHandles({
  * "align-marks"), in Survey's words. Locked marks stay put, so they do not
  * count; spacing needs three.
  */
+/** Survey's Comment row (Nightly, flag "mark-comments"): opens its thread. */
+function commentMenuItems(annotation: AnnotationRecord | null): CanvasMenuItem[] {
+  if (!annotation || !annotation.floor_id || annotation.id.startsWith("optimistic-") || !isWebFeatureOn("mark-comments")) {
+    return [];
+  }
+  const floorId = annotation.floor_id;
+  return [
+    "separator",
+    {
+      label: "Comment",
+      icon: "comment",
+      onSelect: () =>
+        requestOpenComments({
+          walkthroughId: annotation.walkthrough_id,
+          annotationId: annotation.id,
+          floorId,
+          pageIndex: annotation.pageIndex,
+        }),
+    },
+  ];
+}
+
 /** Survey's Group / Ungroup rows (Nightly, flag "group-marks"). */
 function groupMenuItems(
   targets: readonly AnnotationRecord[],
