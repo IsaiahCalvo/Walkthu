@@ -16,6 +16,8 @@ export type FloorExportAnnotationRecord = {
 export function assembleFloorExportAnnotations(
   records: ReadonlyArray<FloorExportAnnotationRecord>,
   floorId: string,
+  /** Layers (Nightly): marks on hidden layers are left out. */
+  leaveOut?: (record: FloorExportAnnotationRecord) => boolean,
 ): ExportAnnotationsByPage {
   const byPage: ExportAnnotationsByPage = {};
   for (const record of records) {
@@ -26,6 +28,7 @@ export function assembleFloorExportAnnotations(
     if (!Number.isInteger(pageNumber) || pageNumber < 1) {
       throw new PdfExportError("The annotation snapshot contains an invalid page.");
     }
+    if (leaveOut?.(record)) continue;
     const mapped = mapSourceAnnotations([
       { id: record.id, kind: record.kind, stroke: record.stroke },
     ]);

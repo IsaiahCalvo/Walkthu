@@ -402,6 +402,19 @@ html[data-dark-pages="on"] :is(
   ) {
   filter: invert(0.9) hue-rotate(180deg);
 }
+/*
+ * Layers (Nightly, flag "layers"; components/viewer/layers), as in Survey:
+ * the page picture's strength. The viewer in front sets the value on <html>
+ * only while it is below 100%, so nothing changes with layers off.
+ */
+:is(
+    [data-pdf-base-raster] canvas,
+    [data-pdf-sharp-page-bitmap],
+    [data-pdf-high-fidelity-tile],
+    img[data-pdf-page-preview]
+  ) {
+  opacity: var(--walkthru-pdf-content-opacity, 1);
+}
 html[data-dark-pages="on"] [data-page-key][data-page-index],
 html[data-dark-pages="on"] [data-page-key][data-copy-of] {
   background-color: #1a1a1a;

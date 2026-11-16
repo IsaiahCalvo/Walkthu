@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
 import { useCallback, useRef, useState } from "react";
 import {
   createAnnotationAction,
@@ -33,6 +34,16 @@ export type SavedStrokeMutation = {
   stroke: AnnotationStroke | null;
 };
 
+/**
+ * A new mark goes on the active layer, a pasted one too. The default layer
+ * is stored as no layerId, so marks read the same with layers off.
+ */
+export function withLayer(payload: AnnotationStroke, layerId: string | null): AnnotationStroke {
+  if (layerId === null) return payload;
+  const { layerId: _previous, ...rest } = payload;
+  return layerId === DEFAULT_LAYER_ID ? rest : { ...rest, layerId };
+}
+
 export function useStrokeAnnotationActions({
   walkthroughId,
   addOptimisticAnnotation,
@@ -45,6 +56,7 @@ export function useStrokeAnnotationActions({
   mutationGate,
   onCreateConfirmed,
   onSavedMutationConfirmed,
+  newMarkLayerIdRef,
 }: {
   walkthroughId: string;
   addOptimisticAnnotation: (annotation: AnnotationRecord) => void;
@@ -70,6 +82,8 @@ export function useStrokeAnnotationActions({
     rows: AnnotationMutationRow[],
     meta?: { historyGroupId?: string | null },
   ) => void;
+  /** Layers (Nightly): the layer new marks go on; null leaves marks unlayered. */
+  newMarkLayerIdRef?: { readonly current: string | null };
 }) {
   const activeViewer = useViewerActiveState();
   const ownsActiveViewer =
@@ -104,9 +118,9 @@ export function useStrokeAnnotationActions({
       options?: { historyGroupId?: string | null },
     ): Promise<boolean> => {
       if (!requireActiveViewer()) return false;
-      const payload = strokePayloadForLiveStroke(
-        stroke,
-        strokeStyles?.[stroke.kind],
+      const payload = withLayer(
+        strokePayloadForLiveStroke(stroke, strokeStyles?.[stroke.kind]),
+        newMarkLayerIdRef?.current ?? null,
       );
       const annotationId = cryptoRandomUuid();
       const mutationId = cryptoRandomUuid();
@@ -193,6 +207,7 @@ export function useStrokeAnnotationActions({
       walkthroughId,
       gate,
       onCreateConfirmed,
+      newMarkLayerIdRef,
     ],
   );
 

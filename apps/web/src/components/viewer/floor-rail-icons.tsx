@@ -22,7 +22,8 @@ export type RailIconName =
   | "bringFront"
   | "sendBack"
   | "lock"
-  | "unlock";
+  | "unlock"
+  | "layers";
 
 export function RailIcon({
   name,
@@ -140,6 +141,13 @@ export function RailIcon({
         <svg {...common}>
           <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
           <path d="M10 11v6M14 11v6" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "layers":
+      return (
+        <svg {...common}>
+          <path d="m12 3 9 5-9 5-9-5 9-5Z" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="m3 12 9 5 9-5M3 16l9 5 9-5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "markups":

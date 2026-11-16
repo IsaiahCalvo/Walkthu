@@ -137,6 +137,14 @@ import {
   type SavedStrokeMutation,
 } from "./use-stroke-annotation-actions";
 import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
+import {
+  hiddenLayerIds,
+  isOnHiddenLayer,
+  resolveLayerId,
+  setLayerVisible,
+} from "@/lib/annotation-layers";
+import { changeLayers, useLayers } from "../layers/layers-store";
 import { useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
 import {
   ArrowheadMarks,
@@ -361,6 +369,38 @@ export function StrokeLayer({
   // The rail's Markups list reads the live marks of the viewer in front.
   const isFrontViewer =
     activeViewer.isActive && activeViewer.walkthroughId === walkthroughId;
+
+  // Layers (Nightly): marks on hidden layers are not drawn and can't be
+  // picked; new marks go on the active layer; the page picture fades.
+  const layersOn = useWebFeatureOn("layers") && !isReadonly;
+  const layerSnapshot = useLayers(walkthroughId, layersOn);
+  const hiddenLayers = useMemo(
+    () => (layersOn ? hiddenLayerIds(layerSnapshot.layers) : null),
+    [layersOn, layerSnapshot.layers],
+  );
+  const shownByPage = useMemo(() => {
+    if (!hiddenLayers) return effectiveByPage;
+    const shown: typeof effectiveByPage = {};
+    for (const [pageKey, list] of Object.entries(effectiveByPage)) {
+      shown[pageKey] = list.filter(
+        (annotation) => !isOnHiddenLayer(annotation.stroke, layerSnapshot.layers, hiddenLayers),
+      );
+    }
+    return shown;
+  }, [effectiveByPage, hiddenLayers, layerSnapshot.layers]);
+  const newMarkLayerIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    newMarkLayerIdRef.current = layersOn ? layerSnapshot.activeLayerId : null;
+  }, [layersOn, layerSnapshot.activeLayerId]);
+  const pdfOpacity = layersOn ? layerSnapshot.layers.pdfOpacity : 1;
+  useEffect(() => {
+    if (!isFrontViewer || pdfOpacity === 1) return;
+    const root = document.documentElement;
+    root.style.setProperty("--walkthru-pdf-content-opacity", String(pdfOpacity));
+    return () => {
+      root.style.removeProperty("--walkthru-pdf-content-opacity");
+    };
+  }, [isFrontViewer, pdfOpacity]);
   useEffect(() => {
     if (!isFrontViewer) return;
     publishMarkups(walkthroughId, effectiveByPage, selectedAnnotationIds);
@@ -425,6 +465,18 @@ export function StrokeLayer({
     },
     [commitViewerHistory],
   );
+  // A mark drawn on a hidden layer would vanish as it lands: show the layer.
+  const recordCreateConfirmed = useCallback(
+    (annotation: AnnotationRecord, meta?: { historyGroupId?: string | null }) => {
+      recordCreateHistory(annotation, meta);
+      if (!layersOn) return;
+      const layerId = resolveLayerId(annotation.stroke, layerSnapshot.layers);
+      if (hiddenLayers?.has(layerId)) {
+        changeLayers(walkthroughId, (current) => setLayerVisible(current, layerId, true));
+      }
+    },
+    [hiddenLayers, layerSnapshot.layers, layersOn, recordCreateHistory, walkthroughId],
+  );
   const recordSavedMutationHistory = useCallback(
     (
       changes: SavedStrokeMutation[],
@@ -467,8 +519,9 @@ export function StrokeLayer({
     setAnnotationPatch,
     strokeStyles,
     mutationGate,
-    onCreateConfirmed: recordCreateHistory,
+    onCreateConfirmed: recordCreateConfirmed,
     onSavedMutationConfirmed: recordSavedMutationHistory,
+    newMarkLayerIdRef,
   });
 
   useEffect(() => {
@@ -899,7 +952,7 @@ export function StrokeLayer({
             penStyle={strokeStyles.pen}
             highlighterStyle={strokeStyles.highlighter}
             textStyle={strokeStyles.text}
-            annotations={effectiveByPage[pageKey] ?? []}
+            annotations={shownByPage[pageKey] ?? []}
             selectedAnnotationIds={selectedAnnotationIds}
             liveStroke={
               liveStroke && liveStroke.pageKey === pageKey ? liveStroke : null
