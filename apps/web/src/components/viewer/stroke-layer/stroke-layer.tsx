@@ -235,6 +235,7 @@ import {
   pickTextBetween,
   textHighlightStroke,
 } from "../text-highlight/text-highlight-tool";
+import { useEraserRing } from "../use-eraser-ring";
 import {
   advancePartialEraserDrag,
   beginPartialEraserDrag,
@@ -1311,6 +1312,7 @@ function PageStrokeOverlay({
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
   const partialEraserActive = isEraserTool && eraserMode === "partial";
+  useEraserRing(svgRef, canMutate && partialEraserActive, eraserRadiusPx);
   const interactive =
     canMutate &&
     (isDrawingToolActive ||
@@ -2849,9 +2851,12 @@ function PageStrokeOverlay({
             isDrawingToolActive ||
             isShapeToolActive ||
             isPathToolActive ||
-            isTextToolActive ||
-            partialEraserActive
+            isTextToolActive
               ? "crosshair"
+              : partialEraserActive && canMutate
+                ? "none"
+                : partialEraserActive
+                ? "crosshair"
               : isEraserTool
                 ? "pointer"
                 : "default",

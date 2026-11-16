@@ -19,3 +19,4 @@ export * from "./crash-report";
 export * from "./feature-flags";
 export * from "./db-schema";
 export * from "./tracker/index";
+export * from "./canvas-touch-navigation";

@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AppViewport } from "./app-viewport";
+
+class VisibleViewport extends EventTarget {
+  width = 1280;
+  height = 782;
+  offsetLeft = 0;
+  offsetTop = 0;
+  scale = 1;
+}
+
+describe("AppViewport", () => {
+  let viewport: VisibleViewport;
+  let frames: FrameRequestCallback[];
+  const value = (name: string) => document.documentElement.style.getPropertyValue(`--app-viewport-${name}`);
+  const paint = () => act(() => { const pending = frames.splice(0); pending.forEach(frame => frame(0)); });
+
+  beforeEach(() => {
+    viewport = new VisibleViewport(); frames = [];
+    vi.stubGlobal("visualViewport", viewport);
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(callback => { frames.push(callback); return frames.length; });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => { frames = []; });
+  });
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+  it("uses Safari's visible height rather than the full layout height", () => {
+    vi.stubGlobal("innerHeight", 960);
+    render(<AppViewport>Workspace</AppViewport>);
+    expect(value("height")).toBe("782px");
+    expect(value("width")).toBe("1280px");
+  });
+
+  it("tracks browser bars, rotation and split view without replacing the workspace", () => {
+    render(<AppViewport><textarea aria-label="Notes" defaultValue="Keep this draft" /></AppViewport>);
+    const notes = screen.getByLabelText("Notes");
+    viewport.width = 640; viewport.height = 700;
+    viewport.dispatchEvent(new Event("resize"));
+    window.dispatchEvent(new Event("orientationchange"));
+    expect(frames).toHaveLength(1); paint();
+    expect(value("height")).toBe("700px");
+    expect(value("width")).toBe("640px");
+    expect(screen.getByLabelText("Notes")).toBe(notes);
+  });
+
+  it("follows keyboard height and Safari's viewport pan, then restores the bounds", () => {
+    render(<AppViewport>Workspace</AppViewport>);
+    viewport.height = 420; viewport.offsetTop = 180; viewport.offsetLeft = 12;
+    viewport.dispatchEvent(new Event("resize")); viewport.dispatchEvent(new Event("scroll")); paint();
+    expect(value("height")).toBe("420px");
+    expect(value("top")).toBe("180px");
+    expect(value("left")).toBe("12px");
+    viewport.height = 782; viewport.offsetTop = 0; viewport.offsetLeft = 0;
+    window.dispatchEvent(new Event("pageshow")); paint();
+    expect(value("height")).toBe("782px"); expect(value("top")).toBe("0px");
+  });
+
+  it("keeps the layout stable during native page zoom", () => {
+    render(<AppViewport>Workspace</AppViewport>);
+    viewport.scale = 2; viewport.width = 640; viewport.height = 391;
+    viewport.dispatchEvent(new Event("resize")); paint();
+    expect(value("height")).toBe("782px"); expect(value("width")).toBe("1280px");
+    viewport.scale = 1; viewport.width = 768; viewport.height = 900;
+    viewport.dispatchEvent(new Event("resize")); paint();
+    expect(value("height")).toBe("900px");
+  });
+
+  it("ignores a transient empty viewport during a device change", () => {
+    render(<AppViewport>Workspace</AppViewport>);
+    viewport.height = 0; viewport.dispatchEvent(new Event("resize")); paint();
+    expect(value("height")).toBe("782px");
+  });
+
+  it("uses window bounds when the browser has no visual viewport API", () => {
+    vi.stubGlobal("visualViewport", undefined);
+    vi.stubGlobal("innerWidth", 900); vi.stubGlobal("innerHeight", 650);
+    render(<AppViewport>Workspace</AppViewport>);
+    expect(value("width")).toBe("900px"); expect(value("height")).toBe("650px");
+    vi.stubGlobal("innerHeight", 500); window.dispatchEvent(new Event("resize")); paint();
+    expect(value("height")).toBe("500px");
+  });
+
+  it("removes its listeners and pending frame on unmount", () => {
+    const { unmount } = render(<AppViewport>Workspace</AppViewport>);
+    viewport.dispatchEvent(new Event("resize")); unmount(); paint();
+    expect(value("height")).toBe("");
+    viewport.dispatchEvent(new Event("resize")); window.dispatchEvent(new Event("resize"));
+    expect(frames).toHaveLength(0);
+  });
+});
