@@ -49,7 +49,7 @@ export function TimedTranscript({
           type="button"
           className={`rounded-md px-2 py-1 text-left transition-colors ${
             index === activeIndex
-              ? "bg-[var(--accent)] text-white"
+              ? "bg-[var(--accent)] text-[var(--on-accent)]"
               : "hover:bg-[var(--bg-elev-2)]"
           }`}
         >

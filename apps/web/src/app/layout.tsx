@@ -9,6 +9,8 @@ import { FocusRingSource } from "@/components/focus-ring-source";
 import { TooltipHost } from "@/components/tooltip-host";
 import { NightlyBrand } from "@/components/nightly/nightly-brand";
 import { NightlyGate } from "@/components/nightly/nightly-gate";
+import { AppearanceSync } from "@/components/appearance-sync";
+import { appearanceBootScript } from "@/lib/appearance";
 import { isBlockedFromNightly, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import "./globals.css";
 
@@ -23,6 +25,8 @@ const geistMono = Geist_Mono({
 });
 
 const isNightly = webReleaseChannel() === "nightly";
+// Sets the light or dark mode before the first paint. Empty in the stable build.
+const appearanceScript = appearanceBootScript();
 
 export const metadata: Metadata = {
   title: isNightly ? nightlyTitle("Walkthru") : "Walkthru",
@@ -54,6 +58,11 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      {appearanceScript ? (
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
+        </head>
+      ) : null}
       <body
         suppressHydrationWarning
         className="h-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]"
@@ -67,6 +76,7 @@ export default async function RootLayout({
         ) : (
           children
         )}
+        {appearanceScript ? <AppearanceSync /> : null}
         <CrashReporter />
         <FocusRingSource />
         <TooltipHost />

@@ -58,9 +58,9 @@ export function BookmarkCreateMenu({
           onClick={onToggleCreateMenu}
           aria-expanded={showCreateMenu}
           aria-controls={menuId}
-          className="flex w-full items-center justify-center gap-[6px] rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-white hover:brightness-110"
+          className="flex w-full items-center justify-center gap-[6px] rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-[var(--on-accent)] hover:brightness-110"
         >
-          <RailIcon name="plus" size={14} color="#ffffff" />
+          <RailIcon name="plus" size={14} color="currentColor" />
           Add Bookmark
         </button>
 
@@ -116,7 +116,7 @@ export function BookmarkCreateMenu({
               <button
                 type="button"
                 onClick={onCreateBookmark}
-                className="w-full rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-white hover:brightness-110"
+                className="w-full rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-[var(--on-accent)] hover:brightness-110"
               >
                 Create Bookmark
               </button>
@@ -361,7 +361,7 @@ function GroupDraftList({
                 aria-label={`Remove ${draft.name || `bookmark ${index + 1}`}`}
                 className="shrink-0 rounded p-1 hover:bg-[var(--destructive-bg)]"
               >
-                <RailIcon name="trash" size={14} color="#ff6b6b" />
+                <RailIcon name="trash" size={14} color="var(--danger-text)" />
               </button>
             </div>
           ))}
@@ -430,7 +430,7 @@ function ModalFooter({
   return (
     <>
       {error ? (
-        <p role="alert" className="mb-3 text-[12px] text-[#ff6b6b]">
+        <p role="alert" className="mb-3 text-[12px] text-[var(--danger-text)]">
           {error}
         </p>
       ) : null}
@@ -445,7 +445,7 @@ function ModalFooter({
         <button
           type="button"
           onClick={onSave}
-          className="rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-white hover:brightness-110"
+          className="rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-[var(--on-accent)] hover:brightness-110"
         >
           {confirmLabel}
         </button>

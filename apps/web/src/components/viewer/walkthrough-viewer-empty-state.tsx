@@ -63,12 +63,12 @@ export function WalkthroughViewerEmptyState({
             type="button"
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
-            className="rounded-md bg-[var(--accent)] px-4 py-2 text-[14px] font-semibold text-white hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+            className="rounded-md bg-[var(--accent)] px-4 py-2 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
           >
             {uploading ? "Preparing plan…" : "Add plan"}
           </button>
           {error ? (
-            <p role="alert" className="mt-3 text-[12px] text-red-400">
+            <p role="alert" className="mt-3 text-[12px] text-[var(--danger-text)]">
               {error}
             </p>
           ) : null}

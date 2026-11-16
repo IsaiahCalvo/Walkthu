@@ -111,7 +111,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                 className="flex-1 px-1 py-[6px] text-[12px] transition-colors pointer-coarse:py-2"
                 style={{
                   background: on ? "var(--accent)" : "transparent",
-                  color: on ? "#fff" : "var(--text-muted)",
+                  color: on ? "var(--on-accent)" : "var(--text-muted)",
                 }}
               >
                 {word}

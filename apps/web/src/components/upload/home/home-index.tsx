@@ -191,7 +191,7 @@ export function HomeIndex({
                     background: "var(--accent-tint)",
                     color: "var(--accent)",
                     border: "1px solid var(--accent)",
-                    boxShadow: "0 0 18px rgba(224, 122, 94, 0.18)",
+                    boxShadow: "0 0 18px rgba(var(--viewer-accent-rgb), 0.18)",
                   }}
                 >
                   Delete ({selectedCount})

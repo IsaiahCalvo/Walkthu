@@ -88,7 +88,7 @@ export function WalkthroughCard({
           <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
             <span
               className="inline-block h-1.5 w-1.5 rounded-full"
-              style={{ background: isSynced ? "var(--ok)" : "var(--warn)" }}
+              style={{ background: isSynced ? "var(--ok)" : "var(--accent)" }}
             />
             <span
               className="font-mono text-[10px] uppercase tracking-[0.08em]"
@@ -199,7 +199,7 @@ export function WalkthroughCard({
         >
           <span
             className="inline-block h-1.5 w-1.5 rounded-full"
-            style={{ background: isSynced ? "var(--ok)" : "var(--warn)" }}
+            style={{ background: isSynced ? "var(--ok)" : "var(--accent)" }}
           />
           {statusLabel} · {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
         </p>
@@ -216,11 +216,11 @@ export function WalkthroughCard({
       <div className="flex flex-col items-end gap-2 max-sm:hidden">
         <span
           className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em]"
-          style={{ color: isSynced ? "var(--ok)" : "var(--warn)" }}
+          style={{ color: isSynced ? "var(--ok)" : "var(--accent)" }}
         >
           <span
             className="inline-block h-1.5 w-1.5 rounded-full"
-            style={{ background: isSynced ? "var(--ok)" : "var(--warn)" }}
+            style={{ background: isSynced ? "var(--ok)" : "var(--accent)" }}
           />
           {statusLabel}
         </span>
@@ -313,7 +313,7 @@ function SelectCheckbox({
         background: checked ? "var(--accent)" : "var(--paper)",
         color: checked ? "white" : "transparent",
         boxShadow: checked
-          ? "0 0 0 2px rgba(224, 122, 94, 0.22), 0 0 18px rgba(224, 122, 94, 0.5)"
+          ? "0 0 0 2px rgba(var(--viewer-accent-rgb), 0.22), 0 0 18px rgba(var(--viewer-accent-rgb), 0.5)"
           : "none",
         // inline left/top tweak for the list layout's thumb position
         ...(inline ? { left: 8, top: 8 } : {}),

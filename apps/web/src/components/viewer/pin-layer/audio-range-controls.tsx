@@ -193,7 +193,7 @@ export function AudioRangeControls({
           data-testid="audio-range-toggle"
           className={`inline-flex items-center justify-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors ${
             openRangeStartMs !== null
-              ? "bg-red-500/15 text-red-400 hover:bg-red-500/25"
+              ? "bg-[var(--destructive-bg)] text-[var(--danger-text)] hover:brightness-110"
               : "text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
           }`}
         >
@@ -201,7 +201,7 @@ export function AudioRangeControls({
             <>
               <span
                 aria-hidden
-                className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-red-500"
+                className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--destructive)]"
               />
               End Audio Range
             </>
@@ -216,7 +216,7 @@ export function AudioRangeControls({
           {pinRanges.map((r) => (
             <span
               key={r.id}
-              className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-elev-2,rgba(255,255,255,0.06))] px-2 py-0.5 text-[10px] tabular-nums text-[var(--text-primary)]"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-elev-2)] px-2 py-0.5 text-[10px] tabular-nums text-[var(--text-primary)]"
               data-testid="audio-range-chip"
             >
               <button
@@ -245,7 +245,7 @@ export function AudioRangeControls({
       {error ? (
         <span
           role="alert"
-          className="text-[10px] text-[var(--accent-danger,#f87171)]"
+          className="text-[10px] text-[var(--danger-text)]"
         >
           {error}
         </span>

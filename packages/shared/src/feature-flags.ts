@@ -91,6 +91,11 @@ export const FEATURE_FLAGS = Object.freeze({
       "OneDrive and SharePoint: open a plan from OneDrive, SharePoint or Teams, with the same Microsoft sign-in Survey uses",
     stage: "beta",
   }),
+  appearance: Object.freeze({
+    label:
+      "Appearance: Light, Dark or Match system for the whole app (Settings > Appearance)",
+    stage: "beta",
+  }),
   ruler: Object.freeze({
     label:
       "Ruler: a straight edge over the pages; pen and highlighter lines drawn along it come out straight",

@@ -196,7 +196,7 @@ export function BookmarkRow({
         <RailIcon
           name={isFolder ? "folder" : "bookmark"}
           size={12}
-          color={isFolder ? "#75b8eb" : RAIL_TEXT_MUTED}
+          color={isFolder ? "var(--accent)" : RAIL_TEXT_MUTED}
         />
 
         {isEditMode ? (
@@ -216,7 +216,7 @@ export function BookmarkRow({
                 event.currentTarget.blur();
               }
             }}
-            className="h-[22px] min-w-0 flex-1 rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-base)] px-[6px] text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            className="h-[22px] min-w-0 flex-1 rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-well)] px-[6px] text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
           />
         ) : (
           <button
@@ -259,7 +259,7 @@ export function BookmarkRow({
                 event.currentTarget.blur();
               }
             }}
-            className="h-[22px] w-[34px] rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-base)] px-[5px] text-center text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+            className="h-[22px] w-[34px] rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-well)] px-[5px] text-center text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
           />
         ) : !isFolder && bookmark.sheetNumber ? (
           <span className="w-9 shrink-0 text-right text-[10px] text-[var(--text-muted)] select-none">
@@ -275,7 +275,7 @@ export function BookmarkRow({
               onAddToGroup(bookmark.id);
             }}
             aria-label={`Add bookmarks to ${bookmark.name}`}
-            className="flex h-[22px] w-6 shrink-0 items-center justify-center rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-base)] text-[#75b8eb] hover:bg-[var(--bg-elev-2)]"
+            className="flex h-[22px] w-6 shrink-0 items-center justify-center rounded-[5px] border border-[var(--border-1)] bg-[var(--bg-well)] text-[var(--accent)] hover:bg-[var(--bg-elev-2)]"
           >
             <RailIcon name="plus" size={11} color="currentColor" />
           </button>
@@ -297,7 +297,7 @@ export function BookmarkRow({
             className="flex h-[22px] w-5 shrink-0 items-center justify-center rounded hover:bg-[var(--destructive-bg)]"
             aria-label={`Delete ${isFolder ? "group" : "bookmark"} ${bookmark.name}`}
           >
-            <RailIcon name="trash" size={12} color="#ff6b6b" />
+            <RailIcon name="trash" size={12} color="var(--danger-text)" />
           </button>
         ) : null}
       </div>
