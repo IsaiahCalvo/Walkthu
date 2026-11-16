@@ -141,6 +141,40 @@ describe("auth actions", () => {
     expect(error.url).toBe("https://idp.example/authorize");
   });
 
+  it("returns to where the person was going after a sign-in, such as an invite", async () => {
+    const form = credentials("person@example.com", "long-enough-1");
+    form.set("next", "/invites/abc");
+    expect((await captureRedirect(signInAction(form))).url).toBe("/invites/abc");
+
+    signInWithPasswordMock.mockResolvedValueOnce({ error: { message: "bad" } });
+    const failed = await captureRedirect(signInAction(form));
+    expect(failed.url).toContain("next=%2Finvites%2Fabc");
+  });
+
+  it("never returns to another site after a sign-in", async () => {
+    const form = credentials("person@example.com", "long-enough-1");
+    form.set("next", "//evil.example");
+    expect((await captureRedirect(signInAction(form))).url).toBe("/");
+  });
+
+  it("sends the return path through a provider's callback", async () => {
+    vi.stubEnv("AUTH_OAUTH_PROVIDERS", "custom:kalvoe");
+    const form = new FormData();
+    form.set("provider", "custom:kalvoe");
+    form.set("next", "/invites/abc");
+
+    await captureRedirect(signInWithOAuthAction(form));
+
+    expect(signInWithOAuthMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: expect.objectContaining({
+          redirectTo:
+            "https://walkthu-nightly.vercel.app/auth/callback?next=%2Finvites%2Fabc",
+        }),
+      }),
+    );
+  });
+
   it("rejects a modified sign-in form with an invalid email before Supabase", async () => {
     const error = await captureRedirect(
       signInAction(credentials("not-an-email", "secret")),
