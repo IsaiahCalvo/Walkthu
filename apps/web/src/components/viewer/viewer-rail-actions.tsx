@@ -9,6 +9,7 @@ import { PAGE_GRID_SIZES, usePageGrid } from "./page-grid";
 import { FavoriteToolsRailButton } from "./favorite-tools-rail-button";
 import { LaserRulerRailButtons } from "./laser-ruler-rail-buttons";
 import { useGuestSession } from "@/lib/use-guest-session";
+import { SaveNodeListToOneDrive } from "./save-node-list-to-onedrive";
 
 type Props = {
   walkthroughId: string;
@@ -179,6 +180,7 @@ export function ViewerRailActions({
               <ListIcon className="h-4 w-4" />
               Download node list
             </a>
+            <SaveNodeListToOneDrive walkthroughId={walkthroughId} />
           </div>
         ) : null}
         <button

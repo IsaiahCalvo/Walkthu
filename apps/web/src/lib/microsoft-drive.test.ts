@@ -91,3 +91,17 @@ describe("microsoft drive", () => {
     expect(client.calls[0]).toMatchObject({ action: "driveOpen", driveId: "d1", itemId: "i1" });
   });
 });
+
+describe("saveToOneDrive", () => {
+  it("opens an upload in the Walkthru folder and sends the bytes in one piece", async () => {
+    const { saveToOneDrive } = await import("./microsoft-drive");
+    const client = fakeClient({ driveCreate: { uploadUrl: "https://up.example/1" } });
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ name: "Collier nodes 1.csv", webUrl: "https://od.example/x" }))) as unknown as typeof fetch;
+    const saved = await saveToOneDrive(client, { name: "Collier nodes.csv", bytes: new Uint8Array([1, 2, 3]) }, fetchImpl);
+    expect(saved).toEqual({ name: "Collier nodes 1.csv", webUrl: "https://od.example/x" });
+    expect(client.calls[0]).toMatchObject({ action: "driveCreate", folder: "Walkthru", title: "Collier nodes.csv" });
+    const [, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
+    expect(init.method).toBe("PUT");
+    expect((init.headers as Record<string, string>)["Content-Range"]).toBe("bytes 0-2/3");
+  });
+});
