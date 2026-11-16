@@ -158,7 +158,7 @@ with a deeper coral, because the bright coral is too pale to read on white.
 | edge | The only thing that shows a control is there (an empty field, a ghost button, a checkbox) | `#737378` | `#8a8a8f` |
 | text | Headings, the row you are reading | `#e8e7e2` | `#131313` |
 | text-2 | Body | `#d2d1cc` | `#4b4b4b` |
-| text-3 | Captions, quiet icons | `#9a9a97` | `#6b6b6b` |
+| text-3 | Captions, quiet icons | `#9a9a97` | `#666666` |
 | text-off | Disabled. Too faint to read, on purpose | `#5c5c5a` | `#a3a3a3` |
 | coral | The accent: main button, an ON switch, a chosen icon, a link | `#e07a5e` | `#ba4f2c` |
 | coral-hover | Hover on a coral button | `#e89179` | `#a64525` |
@@ -174,14 +174,16 @@ Hover and pressed fills come from the states table above: hover is `raised`
 on a panel; pressed is `ground` in dark and `raised-2` in light.
 
 Checked for contrast (WCAG 2.1). Text, text-2 and text-3 pass 4.5:1 on
-ground, panel and raised in both modes. Coral passes 4.5:1 as words on
-ground, panel and raised. On-coral passes 4.5:1 on coral, coral-hover and
-coral-pressed. Edge passes 3:1 on ground, panel and raised. Line and
-line-strong are below 3:1 on purpose: they never stand alone.
+ground, panel, raised and raised-2 in both modes. Coral passes 4.5:1 as
+words on ground, panel and raised. On-coral passes 4.5:1 on coral,
+coral-hover and coral-pressed. Edge passes 3:1 on ground, panel and raised.
+Line and line-strong are below 3:1 on purpose: they never stand alone.
 
 - White words on the bright coral (`#e07a5e`) measure 2.9:1 and are not
   allowed. In dark mode a coral button has dark words. In light mode the
   coral is deeper and the words are white.
+- Coral words on raised-2 measure 4.2:1 in light mode. Put a coral link or
+  a chosen icon on ground, panel or raised, not on raised-2.
 - Coral and danger sit close. Never put a coral button beside a red one
   without a word on each.
 - No app adds a grey or a coral of its own. Need a new step? Add it here
@@ -223,19 +225,22 @@ Words drawn on a page keep the font their mark picked.
 
 | Name | Survey | Walkthru | Plot |
 | --- | --- | --- | --- |
-| ground | `--surface-0` | `--bg-canvas-deep`, `--paper-deep` | `--desk` |
-| panel | `--panel-bg` | `--bg-canvas`, `--bg-elev-1`, `--paper` | `--chrome`, `--panel` |
-| raised | `--surface-3` | `--bg-elev-2` | `--fill` |
+| ground | `--surface-0`, `--surface-1` | `--bg-canvas-deep`, `--paper-deep` | `--desk` |
+| panel | `--surface-2`, `--panel-bg` | `--bg-canvas`, `--bg-elev-1`, `--paper` | `--chrome`, `--panel` |
+| raised | `--hover` (raised-2 is `--surface-3`) | `--bg-elev-2` | `--fill` |
 | line, line-strong | `--border` | `--border-1`, `--border-2`, `--rule`, `--rule-strong` | `--hairline-mid`, `--hairline-strong` |
 | edge | `--border-strong` | to add | to add |
 | text, text-2, text-3 | `--text-1`, `--text-2`, `--text-3` | `--text-primary`, `--text-secondary`, `--text-muted`, `--ink`, `--ink-soft`, `--ink-muted` | `--ink`, `--ink-body`, `--ink-muted` |
 | coral | `--accent` | `--accent` | `--accent` |
 | on-coral | `--accent-text` | to add | `--ink-inverse` |
 | danger | `--danger`, `--danger-text` | `--destructive` | `--error` |
-| Files | `src/styles/tokens.css` | `apps/web/src/app/globals.css` | `src/styles/tokens.css` |
+| Files | `src/styles/tokens.css`, `src/suiteLook.js` | `apps/web/src/app/globals.css` | `src/styles/tokens.css` |
 
 Survey and Walkthru show the new colours and the light mode in Nightly
 first. When an app fills a "to add" cell, or its theme ships, write it here.
+
+Survey: built (KAL-663, PR 1505). The look sits behind the Nightly flag
+`one-look`. Appearance is in Settings, General.
 
 ## Shared words
 

@@ -20,6 +20,14 @@ describe("popup floating position helpers", () => {
     });
   });
 
+  it("keeps the popup full size on a phone, whatever the zoom", () => {
+    expect(getPopupScaleFactors(0.25, true)).toEqual({
+      pinVisualScale: 0.25,
+      popupScale: 1,
+    });
+    expect(getPopupScaleFactors(4, true).popupScale).toBe(1);
+  });
+
   it("anchors scale from the side nearest the pin", () => {
     expect(getPopupTransformOrigin("top")).toBe("50% 100%");
     expect(getPopupTransformOrigin("top-start")).toBe("50% 100%");

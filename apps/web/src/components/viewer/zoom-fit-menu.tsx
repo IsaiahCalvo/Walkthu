@@ -12,6 +12,7 @@ import { FitIcon } from "./zoom-control-primitives";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { PAGE_SPREADS, setPageSpread, usePageSpreadSetting } from "./page-spread";
 import {
+  FIT_MENU_BASE_HEIGHT,
   FIT_OPTIONS,
   getFitLabel,
   getRailFitMenuStyle,
@@ -68,8 +69,18 @@ export function ZoomFitMenu({
   const updateRailMenuStyle = useCallback(() => {
     const buttonRect = fitButtonRef.current?.getBoundingClientRect();
     if (!buttonRect) return;
-    setMenuStyle(getRailFitMenuStyle({ buttonRect, railOpen }));
-  }, [railOpen]);
+    setMenuStyle(
+      getRailFitMenuStyle({
+        buttonRect,
+        railOpen,
+        // The page view rows: a 5px divider gap, then 32px a row.
+        menuHeight: spreadsEnabled
+          ? FIT_MENU_BASE_HEIGHT + 5 + PAGE_SPREADS.length * 32
+          : FIT_MENU_BASE_HEIGHT,
+        viewportHeight: window.innerHeight,
+      }),
+    );
+  }, [railOpen, spreadsEnabled]);
 
   useLayoutEffect(() => {
     if (!fitOpen || placement !== "rail") return;

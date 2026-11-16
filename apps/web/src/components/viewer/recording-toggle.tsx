@@ -319,6 +319,7 @@ export function RecordingToggle({
       onPause={handlePause}
       onResume={handleResume}
       onStop={handleStop}
+      onDismissError={() => setError(null)}
     />
   );
 }

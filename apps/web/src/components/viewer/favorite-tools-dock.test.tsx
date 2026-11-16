@@ -1055,8 +1055,7 @@ describe("FavoriteToolsDock", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it("shows a real tooltip for a pinned preset", () => {
-    vi.useFakeTimers();
+  it("names a pinned preset in the shared tooltip", () => {
     const store = createFavoriteToolsStore({
       visible: true,
       placement: "bottom",
@@ -1072,9 +1071,8 @@ describe("FavoriteToolsDock", () => {
       />,
     );
     const tool = screen.getByRole("button", { name: /^Use pinned Pen,/ });
-    fireEvent.mouseEnter(tool.parentElement as HTMLElement);
-    act(() => vi.advanceTimersByTime(350));
-    expect(screen.getByRole("tooltip").textContent).toBe("Pen · 2px");
+    expect(tool.closest("[data-tip]")?.getAttribute("data-tip")).toBe("Pen · 2px");
+    expect(tool.hasAttribute("title")).toBe(false);
   });
 
   it("shows only the three fixed dock targets", () => {
