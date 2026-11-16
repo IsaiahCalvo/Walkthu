@@ -41,7 +41,7 @@ type Props = {
 type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "comments";
 
 const FONT_FAMILY =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+  "var(--font-geist-sans), system-ui, sans-serif";
 const RAIL_PANEL_BG = "var(--bg-elev-1)";
 const RAIL_ACCENT = "var(--accent)";
 const RAIL_TEXT = "var(--text-primary)";

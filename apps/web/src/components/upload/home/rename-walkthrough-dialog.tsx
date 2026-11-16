@@ -38,7 +38,7 @@ export function RenameWalkthroughDialog({
   // Rendered inside Home (not portalled) so it keeps Home's palette vars.
   return (
     <div
-      className="fixed inset-0 z-[210] flex items-center justify-center bg-black/40 px-4"
+      className="fixed inset-0 z-[210] flex items-center justify-center bg-[var(--scrim)] px-4"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget && !saving) onClose();
       }}

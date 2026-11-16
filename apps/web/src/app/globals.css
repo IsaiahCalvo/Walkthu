@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* One font for the chrome, as in every suite app: Geist for words, Geist Mono
+   for numbers that line up. next/font loads both in layout.tsx. Words drawn
+   on a page keep their own font (see [data-mark-font] below). */
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
 :root {
   --app-viewport-width: 100vw;
   --app-viewport-height: 100vh;
