@@ -96,11 +96,28 @@ export function findFitPageRect(
     layer.offsetWidth > 0 && layerRect.width > 0
       ? layerRect.width / layer.offsetWidth
       : scale;
-  const rect = page.getBoundingClientRect();
+  let rect: { left: number; top: number; right: number; bottom: number } =
+    page.getBoundingClientRect();
+  // Double and Cover page views (Nightly) fit the whole row: the pages that
+  // share this page's top.
+  const spread = layer.querySelector<HTMLElement>("[data-page-spread]")?.dataset.pageSpread;
+  if (spread && spread !== "single") {
+    const top = rect.top;
+    for (const candidate of pages) {
+      const other = candidate.getBoundingClientRect();
+      if (other.width <= 0 || Math.abs(other.top - top) > 1) continue;
+      rect = {
+        left: Math.min(rect.left, other.left),
+        top: Math.min(rect.top, other.top),
+        right: Math.max(rect.right, other.right),
+        bottom: Math.max(rect.bottom, other.bottom),
+      };
+    }
+  }
   return {
     x: (rect.left - layerRect.left) / drawnScale,
     y: (rect.top - layerRect.top) / drawnScale,
-    w: rect.width / drawnScale,
-    h: rect.height / drawnScale,
+    w: (rect.right - rect.left) / drawnScale,
+    h: (rect.bottom - rect.top) / drawnScale,
   };
 }

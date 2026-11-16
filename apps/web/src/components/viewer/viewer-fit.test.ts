@@ -74,4 +74,27 @@ describe("findFitPageRect", () => {
     // No active page: the one nearest the middle of the viewer.
     expect(findFitPageRect(viewportEl, layer, 1, null)).toEqual({ x: 0, y: 0, w: 1000, h: 800 });
   });
+
+  it("fits the whole row in a Double page view", () => {
+    const viewportEl = document.createElement("div");
+    const layer = document.createElement("div");
+    const grid = document.createElement("div");
+    grid.dataset.pageSpread = "double";
+    const left = document.createElement("div");
+    const right = document.createElement("div");
+    const below = document.createElement("div");
+    left.dataset.pageKey = "f:0";
+    right.dataset.pageKey = "f:1";
+    below.dataset.pageKey = "f:2";
+    grid.append(left, right, below);
+    layer.append(grid);
+    viewportEl.append(layer);
+    Object.defineProperty(layer, "offsetWidth", { value: 1000 });
+    box(viewportEl, { left: 0, top: 0, width: 800, height: 600 });
+    box(layer, { left: 0, top: 0, width: 1000, height: 1000 });
+    box(left, { left: 0, top: 0, width: 400, height: 300 });
+    box(right, { left: 424, top: 0, width: 400, height: 500 });
+    box(below, { left: 0, top: 524, width: 400, height: 300 });
+    expect(findFitPageRect(viewportEl, layer, 1, "f:1")).toEqual({ x: 0, y: 0, w: 824, h: 500 });
+  });
 });

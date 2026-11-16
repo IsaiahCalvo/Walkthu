@@ -11,6 +11,7 @@ import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { AssetCanvas } from "./asset-canvas";
+import { usePageOrderDisplay } from "./page-order-display";
 import {
   resolveActiveFloorAsset,
   type RailSearchResult,
@@ -92,6 +93,7 @@ export function WalkthroughViewerCanvasLayer({
       layer.style.transform = layerTransform;
     }
   }, [layerTransform, zoomLayerRef]);
+  const pageOrder = usePageOrderDisplay();
   return (
       <ImportedPdfAnnotationEditProvider
         walkthroughId={initialData.id}
@@ -109,7 +111,14 @@ export function WalkthroughViewerCanvasLayer({
             willChange: "transform",
           }}
         >
-          <div className="flex flex-col items-center gap-6">
+          <div
+            data-page-spread={pageOrder.spread}
+            className={
+              pageOrder.spread === "single"
+                ? "flex flex-col items-center gap-6"
+                : "grid grid-cols-[repeat(2,max-content)] items-start justify-center gap-6"
+            }
+          >
             {initialData.floors.map((floor) => {
               const activeAsset = resolveActiveFloorAsset(floor);
               if (!activeAsset) return null;
