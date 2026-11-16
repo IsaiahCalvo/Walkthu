@@ -18,6 +18,7 @@ import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { isPhoneWidth } from "./use-phone-width";
+import { useIsDeviceFile } from "./viewer-mode";
 
 type Props = {
   walkthroughId: string;
@@ -77,7 +78,9 @@ export function FloorRail({
     [floors, nodes, pdfPageCounts, pageOrder],
   );
   const layersOn = useWebFeatureOn("layers");
-  const commentsOn = useWebFeatureOn("mark-comments");
+  // Comments live in an account; a PDF kept on this device has none.
+  const deviceFile = useIsDeviceFile();
+  const commentsOn = useWebFeatureOn("mark-comments") && !deviceFile;
   const railTabs = [...tabs, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])];
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");

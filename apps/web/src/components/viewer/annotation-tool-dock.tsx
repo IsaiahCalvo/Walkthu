@@ -46,6 +46,7 @@ import {
   useStampChoice,
 } from "./stroke-layer/stamp-tool";
 import { saveCustomStampsAction } from "@/app/actions/account-actions";
+import { useIsDeviceFile } from "./viewer-mode";
 import {
   MAX_CUSTOM_STAMPS,
   MAX_STAMP_LENGTH,
@@ -971,6 +972,7 @@ function StampControl({
 }) {
   const choice = useStampChoice();
   const custom = useCustomStamps();
+  const deviceFile = useIsDeviceFile();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -981,6 +983,8 @@ function StampControl({
     const before = [...custom];
     setCustomStamps(next);
     setSaveError(null);
+    // With no account the words last until this tab closes.
+    if (deviceFile) return;
     void saveCustomStampsAction(next)
       .catch(() => ({ ok: false as const, reason: "Connection interrupted." }))
       .then((result) => {

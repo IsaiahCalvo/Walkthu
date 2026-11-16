@@ -1,5 +1,7 @@
 "use client";
 
+import { askForAccount } from "@/lib/device-walkthrough/account-needed";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   endWalkthroughRecordingAction,
@@ -151,6 +153,11 @@ export function RecordingToggle({
   }
 
   function handleStart() {
+    // A PDF opened with no account has nowhere to keep a recording.
+    if (isDeviceWalkthrough(walkthroughId)) {
+      askForAccount("recording");
+      return;
+    }
     setError(null);
     startTransition(async () => {
       // Open the mic FIRST — if the user denies permission we don't want a

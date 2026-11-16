@@ -10,6 +10,8 @@ import { FavoriteToolsRailButton } from "./favorite-tools-rail-button";
 import { LaserRulerRailButtons } from "./laser-ruler-rail-buttons";
 import { useGuestSession } from "@/lib/use-guest-session";
 import { SaveNodeListToOneDrive } from "./save-node-list-to-onedrive";
+import { askForAccount } from "@/lib/device-walkthrough/account-needed";
+import { useIsDeviceFile } from "./viewer-mode";
 
 type Props = {
   walkthroughId: string;
@@ -28,6 +30,9 @@ export function ViewerRailActions({
   const [shareOpen, setShareOpen] = useState(false);
   // A guest from a guest edit link edits but never shares.
   const guestSession = useGuestSession();
+  // A PDF opened with no account: Download and Print work, sharing asks
+  // for an account, and there are no nodes to list.
+  const deviceFile = useIsDeviceFile();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [darkPagesEnabled, darkPagesOn, toggleDarkPages] = useDarkPages();
   const [pageGridEnabled, pageGridSize, choosePageGrid] = usePageGrid();
@@ -147,7 +152,8 @@ export function ViewerRailActions({
                 role="menuitem"
                 onClick={() => {
                   setMenuOpen(false);
-                  setShareOpen(true);
+                  if (deviceFile) askForAccount("sharing");
+                  else setShareOpen(true);
                 }}
                 className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
               >
@@ -170,6 +176,7 @@ export function ViewerRailActions({
                 mode="print"
               />
             </div>
+            {deviceFile ? null : (
             <a
               role="menuitem"
               href={`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`}
@@ -182,7 +189,8 @@ export function ViewerRailActions({
               <ListIcon className="h-4 w-4" />
               Download node list
             </a>
-            <SaveNodeListToOneDrive walkthroughId={walkthroughId} />
+            )}
+            {deviceFile ? null : <SaveNodeListToOneDrive walkthroughId={walkthroughId} />}
           </div>
         ) : null}
         <button
@@ -196,11 +204,13 @@ export function ViewerRailActions({
           <ShareIcon className="h-5 w-5" />
         </button>
       </div>
-      <ShareModal
-        walkthroughId={walkthroughId}
-        open={shareOpen}
-        onClose={() => setShareOpen(false)}
-      />
+      {deviceFile ? null : (
+        <ShareModal
+          walkthroughId={walkthroughId}
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
     </>
   );
 }

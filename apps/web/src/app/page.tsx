@@ -53,6 +53,16 @@ export default async function Home() {
                 Create account
               </Link>
             </div>
+            <p className="mt-5 border-t border-[var(--border-1)] pt-4 text-[13px] leading-6 text-[var(--text-muted)]">
+              Just need to mark up a PDF?{" "}
+              <Link
+                href="/try"
+                className="font-semibold text-[var(--accent)] hover:underline"
+              >
+                Try it with no account
+              </Link>
+              .
+            </p>
           </section>
         </div>
       </main>

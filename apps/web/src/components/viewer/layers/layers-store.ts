@@ -11,7 +11,7 @@ import {
 import {
   loadAnnotationLayersAction,
   saveAnnotationLayersAction,
-} from "@/app/actions/annotation-layer-actions";
+} from "@/lib/device-walkthrough/layer-saves";
 
 // One layer list per walkthrough (Nightly, flag "layers"). A change shows at
 // once and is kept in this browser until the server has it, so layers work

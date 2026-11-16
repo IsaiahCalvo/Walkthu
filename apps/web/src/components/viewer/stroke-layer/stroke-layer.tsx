@@ -76,6 +76,7 @@ import {
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import { useIsReadonly } from "../viewer-mode";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useViewerActiveState } from "../viewer-active-state";
 import type { ToolId } from "../viewer-toolbar";
 import {
@@ -373,7 +374,8 @@ export function StrokeLayer({
     loadAllAnnotations,
   } = useStrokeAnnotationState(annotationsByPage, {
     walkthroughId,
-    lazyLoad: !isReadonly,
+    // A no-account file opens with every mark it has; there is no server copy.
+    lazyLoad: !isReadonly && !isDeviceWalkthrough(walkthroughId),
   });
 
   // The rail's Markups list reads the live marks of the viewer in front.
@@ -4186,6 +4188,7 @@ function commentMenuItems(annotation: AnnotationRecord | null): CanvasMenuItem[]
   if (!annotation || !annotation.floor_id || annotation.id.startsWith("optimistic-") || !isWebFeatureOn("mark-comments")) {
     return [];
   }
+  if (isDeviceWalkthrough(annotation.walkthrough_id)) return [];
   const floorId = annotation.floor_id;
   return [
     "separator",
