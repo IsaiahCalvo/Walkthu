@@ -2,7 +2,8 @@ import "server-only";
 
 import type { createClient } from "@/utils/supabase/server";
 
-export type WalkthroughActorRole = "owner" | "admin" | "member" | null;
+// "guest": a live guest edit link (reads and writes, never manages).
+export type WalkthroughActorRole = "owner" | "admin" | "member" | "guest" | null;
 
 export type WalkthroughAccess = {
   walkthroughId: string;
@@ -27,6 +28,10 @@ export type WalkthroughAccessSupabase = {
   from: (table: string) => {
     select: (columns: string) => unknown;
   };
+  rpc?: (
+    fn: "current_user_walkthrough_guest_role",
+    args: { p_walkthrough_id: string },
+  ) => PromiseLike<{ data: unknown; error: QueryError | null }>;
 };
 
 type QueryError = {
@@ -89,9 +94,11 @@ export async function resolveWalkthroughAccess(input: {
       .maybeSingle();
     if (membershipError) throw new Error("Could not resolve walkthrough access.");
 
-    const actorRole = isOrganizationRole(membership?.role)
+    const memberRole = isOrganizationRole(membership?.role)
       ? membership.role
       : null;
+    const actorRole =
+      memberRole ?? (await guestRole(input.supabase, walkthrough.id));
     const isActiveMember = actorRole !== null;
     return {
       walkthroughId: walkthrough.id,
@@ -107,17 +114,35 @@ export async function resolveWalkthroughAccess(input: {
 
   const isPersonalOwner =
     walkthrough.organization_id === null && walkthrough.owner_id === actorId;
+  const actorRole: WalkthroughActorRole = isPersonalOwner
+    ? "owner"
+    : await guestRole(input.supabase, walkthrough.id);
 
   return {
     walkthroughId: walkthrough.id,
     ownerId: walkthrough.owner_id,
     organizationId: walkthrough.organization_id,
     actorId,
-    actorRole: isPersonalOwner ? "owner" : null,
-    canRead: isPersonalOwner,
-    canWrite: isPersonalOwner,
+    actorRole,
+    canRead: actorRole !== null,
+    canWrite: actorRole !== null,
     canManage: isPersonalOwner,
   };
+}
+
+// A live guest edit link counts as an editor; the database reads the link
+// each time, so a turned-off or run-out link answers null.
+async function guestRole(
+  supabase: WalkthroughAccessSupabase,
+  walkthroughId: string,
+): Promise<"guest" | null> {
+  if (!supabase.rpc) return null;
+  const { data, error } = await supabase.rpc(
+    "current_user_walkthrough_guest_role",
+    { p_walkthrough_id: walkthroughId },
+  );
+  if (error) throw new Error("Could not resolve walkthrough access.");
+  return data === "editor" ? "guest" : null;
 }
 
 function isOrganizationRole(

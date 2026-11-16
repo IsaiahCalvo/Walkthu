@@ -1,0 +1,137 @@
+"use client";
+
+// Someone with no seat types a name; Walkthru signs them in as an anonymous
+// guest and opens the shared walkthrough. Someone already signed in joins
+// under the name they type. The secret stays in the #fragment, which the
+// browser never sends to a server.
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { cleanGuestName, GUEST_NAME_MAX, guestTokenFromHash } from "@/lib/guest-links";
+import { createClient } from "@/utils/supabase/client";
+
+type Redeemed = { walkthrough_id: string };
+
+export function GuestJoin() {
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+  const [signedIn, setSignedIn] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const found = guestTokenFromHash(window.location.hash);
+    let live = true;
+    void createClient()
+      .auth.getSession()
+      .then(({ data }) => {
+        if (!live) return;
+        const user = data.session?.user;
+        setSignedIn(Boolean(user));
+        const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
+        const known = typeof meta.display_name === "string" ? meta.display_name : "";
+        if (known) setName(cleanGuestName(known));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (live) setToken(found);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  async function join(event: React.FormEvent) {
+    event.preventDefault();
+    if (!token) return;
+    const clean = cleanGuestName(name);
+    if (!clean) {
+      setError("Type your name so others know who made each change.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const supabase = createClient();
+      if (!signedIn) {
+        const { error: signInError } = await supabase.auth.signInAnonymously({
+          options: { data: { display_name: clean, guest: true } },
+        });
+        if (signInError) {
+          throw new Error(
+            "Guest sign-in is not open right now. Sign in with an account, then open the link again.",
+          );
+        }
+        setSignedIn(true);
+      }
+      const { data, error: redeemError } = await supabase.rpc("redeem_walkthrough_guest_link", {
+        p_token: token,
+        p_name: clean,
+      });
+      const row = (Array.isArray(data) ? data[0] : data) as Redeemed | null | undefined;
+      if (redeemError || !row?.walkthrough_id) {
+        throw new Error(redeemError?.message || "This guest link has ended or was turned off.");
+      }
+      window.location.replace(`/walkthroughs/${encodeURIComponent(row.walkthrough_id)}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not open the guest link.");
+      setBusy(false);
+    }
+  }
+
+  if (token === undefined) return null;
+
+  if (!token) {
+    return (
+      <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6">
+        <h1 className="text-xl font-semibold">This guest link is not whole</h1>
+        <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
+          Open the full link you were sent, or ask for a new one.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={join}
+      data-testid="guest-join"
+      className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6"
+    >
+      <h1 className="text-xl font-semibold">Join a walkthrough as a guest</h1>
+      <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
+        You can change this one walkthrough until the link ends. Others see your name on what you
+        add.
+      </p>
+      <label className="mt-5 block text-[13px] font-medium">
+        Your name
+        <input
+          value={name}
+          maxLength={GUEST_NAME_MAX}
+          autoFocus
+          onChange={(e) => setName(e.target.value)}
+          className="mt-1 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-2 text-[13px] outline-none focus:border-[var(--accent)]"
+        />
+      </label>
+      {error ? (
+        <p role="alert" className="mt-3 text-[13px] text-[var(--accent)]">
+          {error}
+        </p>
+      ) : null}
+      <div className="mt-5 flex items-center gap-3">
+        <button
+          type="submit"
+          disabled={busy}
+          className="rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-50"
+        >
+          {busy ? "Opening…" : "Open walkthrough"}
+        </button>
+        {signedIn ? null : (
+          <Link href="/auth" className="text-[13px] text-[var(--text-muted)] underline">
+            Sign in instead
+          </Link>
+        )}
+      </div>
+    </form>
+  );
+}
