@@ -32,15 +32,14 @@
   overflow: hidden;
 }
 
-/* App accent — used for text selection highlight everywhere and for the
-   hover state of double-click-to-rename targets in the templates editor. */
+/* Text selection takes the accent, with the words that read on it. */
 ::selection {
-  background: #d37c4b;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 ::-moz-selection {
-  background: #d37c4b;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* Hover affordance for inline-rename targets (template H2 + category
@@ -48,93 +47,156 @@
    shifts to the app accent so the user discovers it's clickable. The solid
    underline is permanent so the target reads as editable at rest, too. */
 .rename-target:hover {
-  color: #d37c4b !important;
-  border-bottom-color: #d37c4b !important;
-  text-decoration-color: #d37c4b !important;
+  color: var(--accent) !important;
+  border-bottom-color: var(--accent) !important;
+  text-decoration-color: var(--accent) !important;
   transform: scale(1.04);
 }
 
+/*
+ * One colour set: grey and coral, dark and light (docs/suite/SUITE-RULES.md,
+ * "One colour set"). Every colour in the chrome comes from these names. The
+ * values are the rules table's; no component types a grey or a coral of its
+ * own. Dark sits on :root, so anything drawn on <body> (menus, dialogs) gets
+ * it too. Light sits under html[data-theme="light"], which the Appearance
+ * setting writes before first paint (lib/appearance.ts).
+ *
+ * Not part of the theme, on purpose: the paper a page is drawn on, colours
+ * the user picked (marks, swatches, Category and Node colours), the blue
+ * selection handles on the plan, other makers' logos, a person's own colour.
+ */
 :root {
+  color-scheme: dark;
+
   /* Brand wordmark font: map the WalkthroughLogo's --font-geist hook to the
      Geist face loaded via next/font in layout.tsx (--font-geist-sans). The
      component falls back to system-ui if this is ever unset. */
   --font-geist: var(--font-geist-sans);
 
-  /* WalkthroughLogo active-node accent. Matches the brand terracotta and the
-     viewer-editorial --accent; override per surface to retint the mark. */
-  --wt-accent: #e07a5e;
-
-  /* Surfaces (dark palette extracted from docs/mockups/walkthrough-screen.html
-     + home-screen.html, locked by 02-UI-SPEC.md §Color) */
-  --bg-canvas: #0f1115;
-  --bg-canvas-deep: #0a0c10;
-  --bg-chrome: #14171f;
-  --bg-tab-active: #1a1d24;
-  --bg-elev-1: #1e222b;
-  --bg-elev-2: #232a36;
-
-  /* Borders */
-  --border-1: #232730;
-  --border-2: #2a2f3a;
-
-  /* Text */
-  --text-primary: #e8eaed;
-  --text-secondary: #cbd1d9;
-  --text-muted: #9aa0a6;
-
-  /* Accent (reserved per 02-UI-SPEC §"Accent reserved for") */
-  --accent: #3b82f6;
-  --accent-bg: #1e2a44;
-  --accent-bg-hover: #11203a;
-
-  /* Destructive (used on the upload error banner per 02-UI-SPEC) */
-  --destructive: #ef4444;
-  --destructive-bg: #2a1717;
-
-  /* Dark-surface tokens — popup / drawer / notes editor interiors. Per user
-     preference (memory: feedback_dark_gray_ui.md) the Phase 3 light-surface
-     palette is replaced with a dark-gray palette that matches the canvas. */
-  --surface-card: #1e222b;          /* popup background */
-  --surface-section: #232a36;       /* section + header background */
-  --text-on-surface: #e8eaed;       /* primary text */
-  --text-on-surface-muted: #cbd1d9; /* secondary text */
-  --text-on-surface-quiet: #9aa0a6; /* placeholder + disabled */
-  --divider-on-surface: #2a2f3a;
-  --divider-on-surface-quiet: #232730;
-  --surface-hover: #2a2f3a;
-  --surface-hover-strong: #343a47;
-}
-
-.viewer-editorial {
+  /* Surfaces. Bars and rails take --bg-chrome, the space round a page takes
+     --bg-canvas, cards and menus take --bg-elev-1. */
   --bg-canvas: #1c1c1e;
   --bg-canvas-deep: #131315;
   --bg-chrome: #131315;
   --bg-tab-active: #1c1c1e;
   --bg-elev-1: #1c1c1e;
   --bg-elev-2: #242426;
+  --bg-elev-3: #2c2c2f;
+  /* A field or a well set into a card. */
+  --bg-well: #131315;
 
+  /* Lines. --edge is the only thing that shows an empty field, a ghost
+     button or a checkbox is there. */
   --border-1: #2c2c2f;
   --border-2: #3f3f43;
+  --edge: #737378;
 
+  /* Text. --text-off is for disabled things: too faint to read, on purpose. */
   --text-primary: #e8e7e2;
   --text-secondary: #d2d1cc;
-  --text-muted: #8c8c8a;
+  --text-muted: #9a9a97;
+  --text-off: #5c5c5a;
 
+  /* Coral, the one accent. Words on a coral fill take --on-accent. */
   --accent: #e07a5e;
+  --accent-hover: #e89179;
+  --accent-pressed: #c7634a;
+  --on-accent: #131315;
   --accent-bg: #e07a5e26;
   --accent-bg-hover: #e07a5e33;
-
-  --surface-card: #1c1c1e;
-  --surface-section: #131315;
-  --text-on-surface: #e8e7e2;
-  --text-on-surface-muted: #d2d1cc;
-  --text-on-surface-quiet: #8c8c8a;
-  --divider-on-surface: #2c2c2f;
-  --divider-on-surface-quiet: #242426;
-  --surface-hover: #242426;
-  --surface-hover-strong: #2c2c2f;
-
   --viewer-accent-rgb: 224, 122, 94;
+  --wt-accent: var(--accent);
+
+  /* States (rules, "One look for every control"). */
+  --surface-hover: var(--bg-elev-2);
+  --surface-hover-strong: var(--bg-elev-3);
+  --pressed: #131315;
+  --focus: var(--accent);
+
+  /* Meaning. --ok is a dot or a tick, never a button. */
+  --destructive: #ef4444;
+  --danger-text: #f87171;
+  --on-destructive: #ffffff;
+  /* Written out, not color-mix(): Turbopack drops the rest of the file after a
+     custom property set with color-mix(). */
+  --destructive-bg: #3a2223;
+  --ok: #8baa6e;
+  --warn: #d4a54a;
+
+  /* A dimmer behind a dialog, and the soft shadow under a floating thing. */
+  --scrim: rgba(19, 19, 21, 0.82);
+  --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --float-hairline: transparent;
+
+  /* The same colours under the names the home screens, templates and share
+     dialog use. */
+  --paper: var(--bg-elev-1);
+  --paper-deep: var(--bg-well);
+  --paper-overlay: rgba(28, 28, 30, 0.8);
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --ink-muted: var(--text-muted);
+  --ink-quiet: var(--text-off);
+  --rule: var(--border-1);
+  --rule-strong: var(--border-2);
+  --accent-tint: var(--accent-bg);
+
+  /* And under the names the node popup, drawer and notes editor use. */
+  --surface-card: var(--bg-elev-1);
+  --surface-section: var(--bg-well);
+  --text-on-surface: var(--text-primary);
+  --text-on-surface-muted: var(--text-secondary);
+  --text-on-surface-quiet: var(--text-muted);
+  --divider-on-surface: var(--border-1);
+  --divider-on-surface-quiet: var(--bg-elev-2);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --destructive-bg: #fae2e0;
+  --paper-overlay: rgba(255, 255, 255, 0.8);
+
+  --bg-canvas: #f4f4f6;
+  --bg-canvas-deep: #f4f4f6;
+  --bg-chrome: #ffffff;
+  --bg-tab-active: #f4f4f6;
+  --bg-elev-1: #ffffff;
+  --bg-elev-2: #f5f5f5;
+  --bg-elev-3: #ebebeb;
+  --bg-well: #f4f4f6;
+
+  --border-1: #ececec;
+  --border-2: #d4d4d4;
+  --edge: #8a8a8f;
+
+  --text-primary: #131313;
+  --text-secondary: #4b4b4b;
+  --text-muted: #666666;
+  --text-off: #a3a3a3;
+
+  --accent: #ba4f2c;
+  --accent-hover: #a64525;
+  --accent-pressed: #8f3a1e;
+  --on-accent: #ffffff;
+  --accent-bg: #ba4f2c1a;
+  --accent-bg-hover: #ba4f2c26;
+  --viewer-accent-rgb: 186, 79, 44;
+
+  --pressed: #ebebeb;
+
+  --destructive: #d92d20;
+  --danger-text: #b42318;
+  --ok: #1f7a4d;
+  --warn: #9a5b00;
+
+  /* Shadows are lighter on white, so a floating thing takes a hairline too. */
+  --scrim: rgba(19, 19, 21, 0.4);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.14);
+  --float-hairline: var(--border-1);
+}
+
+.viewer-editorial {
   --viewer-font-sans: var(--font-geist-sans), Arial, sans-serif;
   --viewer-font-mono: var(--font-geist-mono), "SFMono-Regular", Consolas, monospace;
   font-family: var(--viewer-font-sans);
@@ -173,12 +235,11 @@ body {
 }
 
 body {
-  color-scheme: dark;
   overflow: hidden;
 }
 
 .app-scrollbar {
-  scrollbar-color: rgba(154, 160, 166, 0.38) transparent;
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 38%, transparent) transparent;
   scrollbar-width: thin;
 }
 
@@ -191,17 +252,17 @@ body {
 }
 
 .app-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(154, 160, 166, 0.26);
+  background: color-mix(in srgb, var(--text-muted) 26%, transparent);
   border-radius: 999px;
 }
 
 .app-scrollbar:hover::-webkit-scrollbar-thumb {
-  background: rgba(154, 160, 166, 0.42);
+  background: color-mix(in srgb, var(--text-muted) 42%, transparent);
 }
 
 .notes-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(154, 160, 166, 0.32) transparent;
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 32%, transparent) transparent;
 }
 
 .notes-scrollbar::-webkit-scrollbar {
@@ -219,7 +280,7 @@ body {
 }
 
 .notes-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(154, 160, 166, 0.3);
+  background: color-mix(in srgb, var(--text-muted) 30%, transparent);
   border-radius: 999px;
 }
 
@@ -251,7 +312,7 @@ body {
 }
 .ProseMirror td.selectedCell,
 .ProseMirror th.selectedCell {
-  background-color: rgba(99, 102, 241, 0.12);
+  background-color: var(--accent-bg);
 }
 /* Phase 03.5-03 (D-05) — vertical-align toggle from the Table loadout toolbar.
    The `data-vertical-align` attribute is set by CustomTableCell / CustomTableHeader
@@ -531,6 +592,11 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
 html[data-theme="light"] {
   --state-hover: rgba(0, 0, 0, 0.04);
   --state-pressed: rgba(0, 0, 0, 0.08);
+  /* The ink button is near black here, so its steps lift it instead. */
+  --ink-hover: #2c2c2f;
+  --ink-pressed: #3f3f43;
+  --danger-hover: #b42318;
+  --danger-pressed: #912018;
 }
 
 @layer base {
@@ -775,4 +841,76 @@ html[data-focus-ring="pointer"]
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   pointer-events: none;
   visibility: hidden;
+}
+
+/*
+ * Drag and drop (docs/suite/SUITE-RULES.md, "Drag and drop"; the glide is
+ * src/lib/drag-motion.ts). Every drag-to-reorder item sets
+ * `data-drag-lifted` on the element that moves, and this is its whole look:
+ * the selected fill made solid, edge to edge, a soft shadow, 6px corners.
+ * No see-through copy, no ring, no grow. Children keep their words where
+ * they are but paint no fill of their own, so the item reads as one piece.
+ * What the user picked (a colour dot, a Category icon) carries
+ * `data-drag-keep-fill` and keeps its colour.
+ *
+ * !important: most Walkthru rows set their fill inline.
+ */
+:root {
+  /* The selected fill (coral at 15%) over a panel, made solid. Written out:
+     Tailwind wraps a color-mix() in a custom property in @supports, and the
+     build then drops everything after it. */
+  --drag-lift-bg: #392a28;
+  --drag-lift-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --drag-lift-radius: 6px;
+  --motion-drag: 200ms;
+}
+html[data-theme="light"] {
+  /* Coral at 10% over white. */
+  --drag-lift-bg: #f8ede9;
+  --drag-lift-shadow: 0 6px 18px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--border-1, #ececec);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-drag: 0ms;
+  }
+}
+[data-drag-lifted] {
+  background: var(--drag-lift-bg) !important;
+  box-shadow: var(--drag-lift-shadow) !important;
+  border-color: transparent !important;
+  border-radius: var(--drag-lift-radius) !important;
+  outline: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  scale: none !important;
+}
+[data-drag-lifted]
+  :not(
+    [data-drag-keep-fill],
+    [data-drag-keep-fill] *,
+    [role="switch"],
+    [role="switch"] *,
+    img,
+    canvas,
+    video,
+    svg,
+    svg *
+  ) {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+/* The row inside the moving wrapper gives its own edge to the lift's. */
+[data-drag-lifted] > :not([data-drag-keep-fill]) {
+  border-color: transparent !important;
+}
+/* Grabbing for the whole drag, over anything. */
+html:has([data-drag-lifted]),
+html:has([data-drag-lifted]) * {
+  cursor: grabbing !important;
+}
+/* Can be dragged. */
+:where([data-drag-handle]) {
+  cursor: grab;
 }

@@ -42,7 +42,7 @@ export default async function Home() {
             <div className="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
               <Link
                 href="/auth"
-                className="flex h-10 items-center justify-center rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]"
+                className="flex h-10 items-center justify-center rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
               >
                 Sign in
               </Link>
@@ -53,6 +53,16 @@ export default async function Home() {
                 Create account
               </Link>
             </div>
+            <p className="mt-5 border-t border-[var(--border-1)] pt-4 text-[13px] leading-6 text-[var(--text-muted)]">
+              Just need to mark up a PDF?{" "}
+              <Link
+                href="/try"
+                className="font-semibold text-[var(--accent)] hover:underline"
+              >
+                Try it with no account
+              </Link>
+              .
+            </p>
           </section>
         </div>
       </main>

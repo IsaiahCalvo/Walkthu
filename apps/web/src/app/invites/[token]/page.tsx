@@ -39,7 +39,7 @@ export default async function InvitePage({
         <form action={acceptInvite} className="mt-6">
           <button
             type="submit"
-            className="rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-white"
+            className="rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-[var(--on-accent)]"
           >
             Accept invite
           </button>

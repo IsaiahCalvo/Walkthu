@@ -125,7 +125,7 @@ export function BlankPageDialog({
           </button>
           <button
             type="button"
-            className="rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-white"
+            className="rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-[var(--on-accent)]"
             onClick={() => {
               onClose();
               onAdd(position, same ? undefined : presetPageSizePt(sizeId, orientation) ?? undefined);

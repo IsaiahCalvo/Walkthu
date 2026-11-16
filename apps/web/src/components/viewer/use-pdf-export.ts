@@ -22,6 +22,8 @@ import { usePageOrderDisplay } from "./page-order-display";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
 import { getLayersSnapshot } from "./layers/layers-store";
+import { readDeviceExportSource } from "@/lib/device-walkthrough/export-source";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
@@ -115,23 +117,32 @@ export function usePdfExport({
     abortRef.current = controller;
     const run = ++runRef.current;
     setState({ scopeKey, status: "working", error: null });
+    const deviceLink: { release: (() => void) | null } = { release: null };
     try {
       await withPdfExportDeadline(controller, async (signal) => {
-        const client = createClient();
-        const transport = await createPdfExportSnapshotTransport({
-          client,
-          signal,
-        });
-        const byteBudget = createPdfExportSnapshotByteBudget();
-        const snapshot = await fetchConfirmedFloorAnnotationSnapshot({
-          transport,
-          walkthroughId,
-          floorId: target.floorId,
-          signal,
-          byteBudget,
-        });
-        const importedEdits =
-          await fetchConfirmedImportedPdfAnnotationEditSnapshot({
+        // A no-account file has no server copy: its marks and bytes come
+        // from this browser's storage.
+        const deviceFile = isDeviceWalkthrough(walkthroughId);
+        const deviceSource = deviceFile ? await readDeviceExportSource(walkthroughId) : null;
+        if (deviceFile && !deviceSource) {
+          throw new PdfExportError("This file is no longer on this device.");
+        }
+        deviceLink.release = deviceSource?.release ?? null;
+        const serverSnapshot = async () => {
+          const client = createClient();
+          const transport = await createPdfExportSnapshotTransport({
+            client,
+            signal,
+          });
+          const byteBudget = createPdfExportSnapshotByteBudget();
+          const annotations = await fetchConfirmedFloorAnnotationSnapshot({
+            transport,
+            walkthroughId,
+            floorId: target.floorId,
+            signal,
+            byteBudget,
+          });
+          const edits = await fetchConfirmedImportedPdfAnnotationEditSnapshot({
             transport,
             walkthroughId,
             floorId: target.floorId,
@@ -140,6 +151,11 @@ export function usePdfExport({
             signal,
             byteBudget,
           });
+          return { snapshot: annotations, importedEdits: edits };
+        };
+        const { snapshot, importedEdits } = deviceSource
+          ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits }
+          : await serverSnapshot();
         if (runRef.current !== run || signal.aborted) return;
         const layers = isWebFeatureOn("layers") ? getLayersSnapshot(walkthroughId).layers : null;
         const hidden = layers ? hiddenLayerIds(layers) : null;
@@ -158,10 +174,12 @@ export function usePdfExport({
             ? exportModule.exportAndPrintPdf
             : exportModule.exportAndDownloadPdf;
         await deliver({
-          sourceUrl: floorAssetFileProxyUrl({
-            id: target.assetId,
-            storage_path: target.storagePath,
-          }),
+          sourceUrl:
+            deviceSource?.sourceUrl ??
+            floorAssetFileProxyUrl({
+              id: target.assetId,
+              storage_path: target.storagePath,
+            }),
           annotationsByPage,
           importedEdits,
           pageLayout: {
@@ -199,6 +217,7 @@ export function usePdfExport({
             : "Could not export this PDF. Try again.",
       });
     } finally {
+      deviceLink.release?.();
       if (abortRef.current === controller) abortRef.current = null;
     }
   }, [ownsTarget, pageOrder, scopeKey, target, walkthroughId]);

@@ -72,7 +72,7 @@ export function Dropzone({ variant, onFilePicked, disabled }: DropzoneProps) {
         ${
           isDragging
             ? "border-[var(--accent)] bg-[var(--accent-bg-hover)]"
-            : "border-[var(--border-2)] bg-[#11141a] hover:border-[var(--accent)] hover:bg-[var(--accent-bg-hover)]"
+            : "border-[var(--border-2)] bg-[var(--bg-well)] hover:border-[var(--accent)] hover:bg-[var(--accent-bg-hover)]"
         }
         ${disabled ? "pointer-events-none opacity-50" : ""}
       `}
@@ -98,7 +98,7 @@ export function Dropzone({ variant, onFilePicked, disabled }: DropzoneProps) {
         .pdf{" · "}.jpg{" · "}.png{" · "}.heic
       </p>
       {selected ? (
-        <div className="mt-4 rounded-lg border border-[#1e3a5f] bg-[var(--accent-bg-hover)] px-4 py-3 text-left text-[13px] text-[var(--text-primary)]">
+        <div className="mt-4 rounded-lg border border-[var(--accent)] bg-[var(--accent-bg-hover)] px-4 py-3 text-left text-[13px] text-[var(--text-primary)]">
           <button
             type="button"
             aria-label="Remove file"

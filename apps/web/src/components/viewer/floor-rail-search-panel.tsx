@@ -38,7 +38,7 @@ function highlightSnippet(
   return (
     <>
       {text.slice(0, matchIndex)}
-      <strong className="rounded-[2px] bg-[var(--accent)] px-[2px] text-white">
+      <strong className="rounded-[2px] bg-[var(--accent)] px-[2px] text-[var(--on-accent)]">
         {text.slice(matchIndex, matchIndex + queryLength)}
       </strong>
       {text.slice(matchIndex + queryLength)}
@@ -108,14 +108,15 @@ const SearchResultRow = memo(function SearchResultRow({
     >
       <div className="mb-1 flex items-center gap-2">
         <span
-          className="min-w-5 rounded px-[6px] py-[2px] text-center text-[10px] font-semibold text-white"
+          className="min-w-5 rounded px-[6px] py-[2px] text-center text-[10px] font-semibold"
           style={{
             background: isActive ? RAIL_ACCENT : RAIL_STRONG_HOVER_BG,
+            color: isActive ? "var(--on-accent)" : "var(--text-primary)",
           }}
         >
           {index + 1}
         </span>
-        <span className="rounded bg-[var(--accent-bg)] px-[6px] py-[2px] text-[11px] font-semibold text-[#8ab4ff]">
+        <span className="rounded bg-[var(--accent-bg)] px-[6px] py-[2px] text-[11px] font-semibold text-[var(--accent)]">
           Sheet {result.sheetNumber}
         </span>
       </div>

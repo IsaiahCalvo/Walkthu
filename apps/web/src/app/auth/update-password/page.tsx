@@ -71,7 +71,7 @@ export default async function UpdatePasswordPage({
             autoComplete="new-password"
             className={inputClassName}
           />
-          <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]">
+          <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
             Save password
           </button>
         </form>

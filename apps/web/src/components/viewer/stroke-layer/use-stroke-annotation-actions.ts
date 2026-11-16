@@ -2,11 +2,11 @@
 
 import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
 import { useCallback, useRef, useState } from "react";
+import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   createAnnotationAction,
   mutateSavedAnnotationsAction,
-  type AnnotationStroke,
-} from "@/app/actions/annotation-actions";
+} from "@/lib/device-walkthrough/annotation-saves";
 import {
   isValidAnnotationRevision,
   lockedChangeAllowed,

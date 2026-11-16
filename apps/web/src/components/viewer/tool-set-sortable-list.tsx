@@ -17,8 +17,9 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { HTMLAttributes, ReactNode } from "react";
+import { useCallback, type HTMLAttributes, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 
 const restrictToVerticalList: Modifier = ({
   transform,
@@ -90,17 +91,25 @@ export function ToolSetSortableRow({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id });
+  } = useSortable({ id, transition: dragGlide() });
+  const dropRef = useDropGlide<HTMLDivElement>(isDragging);
+  const ref = useCallback(
+    (node: HTMLDivElement | null) => {
+      setNodeRef(node);
+      dropRef.current = node;
+    },
+    [setNodeRef, dropRef],
+  );
 
   return (
     <div
-      ref={setNodeRef}
+      ref={ref}
       data-tool-set-row-id={id}
       data-dragging={isDragging ? "true" : "false"}
+      data-drag-lifted={isDragging ? "" : undefined}
       style={{
         transform: CSS.Translate.toString(transform),
         transition: isDragging ? undefined : transition,
-        opacity: isDragging ? 0.62 : 1,
         zIndex: isDragging ? 1 : 0,
         position: "relative",
         width: "100%",

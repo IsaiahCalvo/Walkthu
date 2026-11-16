@@ -88,7 +88,12 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   onedrive: Object.freeze({
     label:
-      "OneDrive and SharePoint: open a plan from OneDrive, SharePoint or Teams, with the same Microsoft sign-in Survey uses",
+      "OneDrive and SharePoint: open a plan from OneDrive, SharePoint or Teams, with the Microsoft sign-in on your Kal Voe account",
+    stage: "beta",
+  }),
+  appearance: Object.freeze({
+    label:
+      "Appearance: Light, Dark or Match system for the whole app (Settings > Appearance)",
     stage: "beta",
   }),
   ruler: Object.freeze({

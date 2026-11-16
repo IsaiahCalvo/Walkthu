@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { commitImportedPdfAnnotationEditsAction } from "@/app/actions/imported-pdf-annotation-actions";
+import { commitImportedPdfAnnotationEditsAction } from "@/lib/device-walkthrough/imported-edit-saves";
 import type { AnnotationHistoryCommand } from "./stroke-layer/annotation-history";
 import { useViewerActiveState } from "./viewer-active-state";
 import { useViewerHistory } from "./viewer-history";

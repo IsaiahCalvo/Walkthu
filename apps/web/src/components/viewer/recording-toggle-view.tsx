@@ -37,7 +37,7 @@ export function RecordingToggleView({
           title={isPaused ? "Paused" : "Recording"}
           data-testid="recording-indicator"
           className={`inline-block h-2.5 w-2.5 rounded-full ${
-            isPaused ? "bg-amber-400" : "animate-pulse bg-red-500"
+            isPaused ? "bg-[var(--warn)]" : "animate-pulse bg-[var(--destructive)]"
           }`}
         />
       ) : null}
@@ -72,7 +72,7 @@ export function RecordingToggleView({
           type="button"
           onClick={onStart}
           disabled={isPending || isUploading}
-          className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-60"
+          className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] transition-colors hover:opacity-90 disabled:opacity-60"
         >
           {isUploading ? "Saving…" : "Start"}
         </button>
@@ -91,7 +91,7 @@ export function RecordingToggleView({
             onClick={onStop}
             disabled={isPending}
             aria-label="Stop Walkthrough"
-            className="rounded-md border border-red-500 bg-red-500 px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-60"
+            className="rounded-md border border-[var(--destructive)] bg-[var(--destructive)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-destructive)] transition-colors hover:brightness-110 disabled:opacity-60"
           >
             Stop<span className="max-sm:hidden"> Walkthrough</span>
           </button>
@@ -102,7 +102,7 @@ export function RecordingToggleView({
         <>
           <span
             role="alert"
-            className="text-[12px] text-[var(--destructive,#dc2626)] max-sm:hidden"
+            className="text-[12px] text-[var(--danger-text)] max-sm:hidden"
           >
             {error}
           </span>
@@ -115,7 +115,7 @@ export function RecordingToggleView({
                 <div
                   role="alert"
                   onClick={onDismissError}
-                  className="viewer-editorial fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+96px)] z-[120] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12px] leading-5 text-[var(--destructive,#dc2626)] shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden"
+                  className="viewer-editorial fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+96px)] z-[120] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12px] leading-5 text-[var(--danger-text)] shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden"
                 >
                   {error}
                 </div>,

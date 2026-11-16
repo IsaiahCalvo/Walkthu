@@ -18,6 +18,7 @@ import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { isPhoneWidth } from "./use-phone-width";
+import { useIsDeviceFile } from "./viewer-mode";
 
 type Props = {
   walkthroughId: string;
@@ -77,7 +78,9 @@ export function FloorRail({
     [floors, nodes, pdfPageCounts, pageOrder],
   );
   const layersOn = useWebFeatureOn("layers");
-  const commentsOn = useWebFeatureOn("mark-comments");
+  // Comments live in an account; a PDF kept on this device has none.
+  const deviceFile = useIsDeviceFile();
+  const commentsOn = useWebFeatureOn("mark-comments") && !deviceFile;
   const railTabs = [...tabs, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])];
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
@@ -258,7 +261,9 @@ export function FloorRail({
           </div>
         </>
       ) : (
-        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2 pointer-coarse:px-1">
+        // A phone held sideways is about 340px tall: the tab icons scroll
+        // there, so the footer below keeps its place.
+        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2 pointer-coarse:px-1 [@media(max-height:500px)]:min-h-0 [@media(max-height:500px)]:overflow-y-auto [@media(max-height:500px)]:[scrollbar-width:none] [@media(max-height:500px)]:[&::-webkit-scrollbar]:hidden">
           {railTabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -291,10 +296,14 @@ export function FloorRail({
         </div>
       )}
       {footerAction ? (
-        // A column in the closed rail, one row along the bottom of the open one.
+        // A column in the closed rail, one row along the bottom of the open
+        // one. On a short screen the closed rail keeps only share; the tools
+        // marked `data-rail-extra` stay one tap away in the open rail's row.
         <div
           className={`mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1 ${
-            isCollapsed ? "" : "flex items-center justify-around"
+            isCollapsed
+              ? "[@media(max-height:500px)]:[&>[data-rail-extra]]:hidden"
+              : "flex items-center justify-around"
           }`}
         >
           {footerAction}

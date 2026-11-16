@@ -106,10 +106,15 @@ export function AuthScreen() {
         <WalkthroughLogo size={30} color={colors.ink} />
       </Pressable>
       <View style={styles.middle}>
-        <Text style={styles.title}>Walk the site.{"\n"}Drop nodes as you go.</Text>
-        <Text style={[type.body, styles.lead]}>
-          Sign in to your {SUITE_ACCOUNT_NAME} with Google or Microsoft.
-        </Text>
+        {/* The tester form needs the room once the keyboard is up. */}
+        {testerOpen ? null : (
+          <>
+            <Text style={styles.title}>Walk the site.{"\n"}Drop nodes as you go.</Text>
+            <Text style={[type.body, styles.lead]}>
+              Sign in to your {SUITE_ACCOUNT_NAME} with Google or Microsoft.
+            </Text>
+          </>
+        )}
         <View style={styles.buttons}>
           {MOBILE_OAUTH_PROVIDERS.map(({ provider, label }) => (
             <Pressable
@@ -160,7 +165,9 @@ export function AuthScreen() {
         ) : null}
         {pending === "finishing" ? <Text style={[type.meta, styles.finishing]}>Finishing sign-in…</Text> : null}
       </View>
-      <Text style={[type.meta, styles.foot]}>Your walkthroughs save on this phone and sync when there is signal.</Text>
+      {testerOpen ? null : (
+        <Text style={[type.meta, styles.foot]}>Your walkthroughs save on this phone and sync when there is signal.</Text>
+      )}
     </KeyboardAvoidingView>
   );
 }

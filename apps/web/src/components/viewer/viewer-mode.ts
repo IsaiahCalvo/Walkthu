@@ -32,6 +32,11 @@ export type ViewerModeContextValue = {
   shareCreatedAt?: string | null;
   /** ISO date string when the share link expires; null = never. */
   shareExpiresAt?: string | null;
+  /**
+   * A PDF opened with no account (KAL-666): it lives in this browser only.
+   * Marks, pages and export work; anything that needs an account says so.
+   */
+  deviceFile?: boolean;
 };
 
 const ViewerModeContext = createContext<ViewerModeContextValue>({
@@ -42,6 +47,10 @@ export const ViewerModeProvider = ViewerModeContext.Provider;
 
 export function useViewerMode(): ViewerModeContextValue {
   return useContext(ViewerModeContext);
+}
+
+export function useIsDeviceFile(): boolean {
+  return useContext(ViewerModeContext).deviceFile === true;
 }
 
 export function useIsReadonly(): boolean {

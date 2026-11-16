@@ -132,7 +132,7 @@ export function PageLocationDialog({
           <button
             type="submit"
             disabled={saving}
-            className="rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-white disabled:opacity-60"
+            className="rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-60"
           >
             {saving ? "Saving…" : "Save"}
           </button>

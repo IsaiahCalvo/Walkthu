@@ -49,19 +49,36 @@ export type PdfPageRasterTarget = {
   sourceAssetId: string;
 };
 
+/** The PDF's bytes, or a way to get them only once they are needed. */
+export type PdfSource = Blob | (() => Promise<Blob | null>);
+
 /**
  * Saves a picture for every page after the first. Safe to call again: pages
- * that already have one are skipped. Returns how many it saved.
+ * that already have one are skipped. With `pageCountHint`, a PDF whose pages
+ * all have pictures is never downloaded or opened. Returns how many it saved.
  */
 export async function savePdfPageRasters(
-  file: Blob,
+  source: PdfSource,
   target: PdfPageRasterTarget,
+  { pageCountHint }: { pageCountHint?: number } = {},
 ): Promise<number> {
   const supabase = createClient();
   const { data: auth } = await supabase.auth.getUser();
   const userId = auth.user?.id;
   if (!userId) return 0;
 
+  const { data: existing, error } = await supabase
+    .from("floor_assets")
+    .select("original_filename")
+    .eq("source_asset_id", target.sourceAssetId)
+    .eq("kind", "raster")
+    .is("deleted_at", null);
+  if (error) return 0;
+  const have = (existing ?? []).map((row) => row.original_filename as string | null);
+  if (pageCountHint !== undefined && pagesNeedingRasters(pageCountHint, have).length === 0) return 0;
+
+  const file = typeof source === "function" ? await source() : source;
+  if (!file) return 0;
   const { pdfjs } = await import("react-pdf");
   pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
   const document = await pdfjs.getDocument({
@@ -69,18 +86,7 @@ export async function savePdfPageRasters(
   }).promise;
   let saved = 0;
   try {
-    if (document.numPages < 2) return 0;
-    const { data: existing, error } = await supabase
-      .from("floor_assets")
-      .select("original_filename")
-      .eq("source_asset_id", target.sourceAssetId)
-      .eq("kind", "raster")
-      .is("deleted_at", null);
-    if (error) return 0;
-    const pages = pagesNeedingRasters(
-      document.numPages,
-      (existing ?? []).map((row) => row.original_filename as string | null),
-    );
+    const pages = pagesNeedingRasters(document.numPages, have);
 
     for (const pageNumber of pages) {
       try {

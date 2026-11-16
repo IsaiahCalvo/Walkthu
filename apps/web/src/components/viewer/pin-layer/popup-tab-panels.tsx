@@ -102,7 +102,7 @@ export function PopupAudioTabPanel({
         <button
           type="button"
           className={`flex-1 rounded px-2 py-1 text-[11px] hover:bg-[var(--bg-elev-2)] ${
-            audioRecording ? "text-[var(--accent-danger,#ef4444)]" : "text-[var(--text-primary)]"
+            audioRecording ? "text-[var(--danger-text)]" : "text-[var(--text-primary)]"
           }`}
           onClick={audioRecording ? stopRecording : startRecording}
           disabled={audioUploading}
@@ -132,7 +132,7 @@ export function PopupAudioTabPanel({
       </div>
       {audioError && !audioRecording && (
         <div
-          className="flex min-h-[24px] items-center justify-center px-1 text-[11px] text-[var(--accent-danger,#f87171)]"
+          className="flex min-h-[24px] items-center justify-center px-1 text-[11px] text-[var(--danger-text)]"
           role="alert"
         >
           {audioError}

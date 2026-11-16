@@ -50,7 +50,7 @@ export function TemplateEditorHeader({
             className="mt-1 inline-block w-auto origin-left bg-transparent p-0 pb-[2px] text-[24px] font-medium leading-[1.05] tracking-[-0.015em] focus:outline-none"
             style={
               {
-                borderBottom: "1px solid #d37c4b",
+                borderBottom: "1px solid var(--accent)",
                 color: "var(--ink)",
                 fieldSizing: "content",
                 minWidth: "1ch",

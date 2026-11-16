@@ -22,7 +22,7 @@ export const DRAWING_TOOL_BTN_CLASS =
   "flex h-6 w-6 items-center justify-center rounded text-[11px] font-semibold text-[var(--text-on-surface-muted)] transition-colors hover:bg-[var(--surface-hover-strong)]";
 
 export const DRAWING_TOOL_BTN_ACTIVE_CLASS =
-  "bg-[var(--accent)] text-white hover:bg-[var(--accent)]";
+  "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)]";
 
 // Native <input type="color"> + <input type="range"> get a small consistent
 // box. Per CONTEXT "Discretion": native pickers chosen over a custom swatch

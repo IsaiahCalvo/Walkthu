@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   CLAIM_KEY,
+  CLAIM_RESULT_KEY,
   childFolder,
+  claimMicrosoftCode,
   connectMicrosoft,
   driveCall,
   openDrivePdf,
@@ -79,6 +81,49 @@ describe("microsoft drive", () => {
     expect(client.calls[0]).toMatchObject({ action: "connect", appOrigin: "https://walkthru.tools", provider: "msgraph" });
     expect(client.calls.find((c) => c.action === "claim")).toMatchObject({ code: "ABCD-EFGH" });
     expect(items.has(CLAIM_KEY)).toBe(false);
+  });
+
+  it("tells the finish page a refused code was refused, before it removes the code", async () => {
+    const client = fakeClient({
+      connect: { url: "https://login.microsoftonline.com/x" },
+      claim: () => ({
+        data: null,
+        error: { context: { json: async () => ({ error: "That code belongs to another account." }) } },
+      }),
+    });
+    const items = new Map<string, string>();
+    const order: string[] = [];
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => items.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        order.push(`set ${k}`);
+        items.set(k, v);
+      },
+      removeItem: (k: string) => {
+        order.push(`remove ${k}`);
+        items.delete(k);
+      },
+    });
+    const open = vi.fn(() => {
+      items.set(CLAIM_KEY, JSON.stringify({ provider: "msgraph", code: "ABCD-EFGH", at: Date.now() }));
+      return null;
+    });
+    const result = await connectMicrosoft(client, { open, origin: "https://walkthru.tools", sleep: async () => {} });
+    const told = JSON.parse(items.get(CLAIM_RESULT_KEY) ?? "null");
+    vi.unstubAllGlobals();
+    expect(result).toEqual({ ok: false, error: "That code belongs to another account." });
+    expect(told).toMatchObject({ provider: "msgraph", ok: false });
+    expect(order).toEqual([`set ${CLAIM_RESULT_KEY}`, `remove ${CLAIM_KEY}`]);
+  });
+
+  it("sends a typed code in capitals and passes back the server's words when it fails", async () => {
+    const good = fakeClient({ claim: { ok: true } });
+    expect(await claimMicrosoftCode(good, " abcd-efgh ")).toEqual({ ok: true });
+    expect(good.calls[0]).toMatchObject({ action: "claim", provider: "msgraph", code: "ABCD-EFGH" });
+    const bad = fakeClient({
+      claim: () => ({ data: null, error: { context: { json: async () => ({ error: "That code does not match." }) } } }),
+    });
+    expect(await claimMicrosoftCode(bad, "ABCD-EFGH")).toEqual({ ok: false, error: "That code does not match." });
   });
 
   it("downloads a picked PDF straight from Microsoft", async () => {

@@ -201,7 +201,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                     type="button"
                     onClick={saveMeetingNotesEdit}
                     disabled={savingMeetingNotes}
-                    className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-white disabled:opacity-60"
+                    className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-60"
                   >
                     {savingMeetingNotes ? "Saving" : "Save"}
                   </button>
@@ -228,7 +228,7 @@ export function GlobalWorkspaceMeetingNotesTab({
             </div>
           </div>
           {meetingNotesError ? (
-            <p role="alert" className="rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-2 text-[12px] text-[var(--destructive,#dc2626)]">
+            <p role="alert" className="rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-2 text-[12px] text-[var(--danger-text)]">
               {meetingNotesError}
             </p>
           ) : null}
