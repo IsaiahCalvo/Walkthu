@@ -842,3 +842,75 @@ html[data-focus-ring="pointer"]
   pointer-events: none;
   visibility: hidden;
 }
+
+/*
+ * Drag and drop (docs/suite/SUITE-RULES.md, "Drag and drop"; the glide is
+ * src/lib/drag-motion.ts). Every drag-to-reorder item sets
+ * `data-drag-lifted` on the element that moves, and this is its whole look:
+ * the selected fill made solid, edge to edge, a soft shadow, 6px corners.
+ * No see-through copy, no ring, no grow. Children keep their words where
+ * they are but paint no fill of their own, so the item reads as one piece.
+ * What the user picked (a colour dot, a Category icon) carries
+ * `data-drag-keep-fill` and keeps its colour.
+ *
+ * !important: most Walkthru rows set their fill inline.
+ */
+:root {
+  /* The selected fill (coral at 15%) over a panel, made solid. Written out:
+     Tailwind wraps a color-mix() in a custom property in @supports, and the
+     build then drops everything after it. */
+  --drag-lift-bg: #392a28;
+  --drag-lift-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --drag-lift-radius: 6px;
+  --motion-drag: 200ms;
+}
+html[data-theme="light"] {
+  /* Coral at 10% over white. */
+  --drag-lift-bg: #f8ede9;
+  --drag-lift-shadow: 0 6px 18px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--border-1, #ececec);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-drag: 0ms;
+  }
+}
+[data-drag-lifted] {
+  background: var(--drag-lift-bg) !important;
+  box-shadow: var(--drag-lift-shadow) !important;
+  border-color: transparent !important;
+  border-radius: var(--drag-lift-radius) !important;
+  outline: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  scale: none !important;
+}
+[data-drag-lifted]
+  :not(
+    [data-drag-keep-fill],
+    [data-drag-keep-fill] *,
+    [role="switch"],
+    [role="switch"] *,
+    img,
+    canvas,
+    video,
+    svg,
+    svg *
+  ) {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+/* The row inside the moving wrapper gives its own edge to the lift's. */
+[data-drag-lifted] > :not([data-drag-keep-fill]) {
+  border-color: transparent !important;
+}
+/* Grabbing for the whole drag, over anything. */
+html:has([data-drag-lifted]),
+html:has([data-drag-lifted]) * {
+  cursor: grabbing !important;
+}
+/* Can be dragged. */
+:where([data-drag-handle]) {
+  cursor: grab;
+}

@@ -18,7 +18,14 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useMemo,
+  useState,
+} from "react";
+import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 
@@ -251,24 +258,31 @@ function SortableTemplateCategoryTile({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: nodeType.id });
+  } = useSortable({ id: nodeType.id, transition: dragGlide() });
+  const dropRef = useDropGlide<HTMLDivElement>(isDragging);
+  const ref = useCallback(
+    (node: HTMLDivElement | null) => {
+      setNodeRef(node);
+      dropRef.current = node;
+    },
+    [setNodeRef, dropRef],
+  );
   const style: CSSProperties = {
-    transform: CSS.Transform.toString(transform),
+    // Move only; a held tile never grows (suite drag rule).
+    transform: CSS.Translate.toString(transform),
     transition,
-    opacity: isDragging ? 0.82 : 1,
     position: "relative",
     zIndex: isDragging ? 2 : 0,
   };
 
   return (
-    <div ref={setNodeRef} style={style}>
+    <div ref={ref} style={style} data-drag-lifted={isDragging ? "" : undefined}>
       <TemplateCategoryTile
         nodeType={nodeType}
         active={active}
         selectMode={selectMode}
         selected={selected}
         onSelect={onSelect}
-        dragging={isDragging}
         dragHandle={
           <DragHandleButton
             nodeTypeName={nodeType.name}
@@ -290,7 +304,6 @@ function TemplateCategoryTile({
   selected,
   onSelect,
   dragHandle,
-  dragging = false,
 }: {
   nodeType: NodeTypeRecord;
   active: boolean;
@@ -298,7 +311,6 @@ function TemplateCategoryTile({
   selected: boolean;
   onSelect: () => void;
   dragHandle?: ReactNode;
-  dragging?: boolean;
 }) {
   return (
     <div
@@ -306,7 +318,6 @@ function TemplateCategoryTile({
       style={{
         borderColor: active ? "var(--ink)" : "var(--rule)",
         background: "var(--paper)",
-        boxShadow: dragging ? "0 12px 28px rgba(0,0,0,0.24)" : "none",
       }}
     >
       {dragHandle}
@@ -315,6 +326,7 @@ function TemplateCategoryTile({
         onClick={onSelect}
         className="flex min-w-0 flex-1 items-center gap-3 self-stretch border-0 bg-transparent p-0 text-left"
       >
+        <span data-drag-keep-fill className="contents">
         <NodePin
           type={{
             color: nodeType.color,
@@ -330,6 +342,7 @@ function TemplateCategoryTile({
           }}
           size={26}
         />
+        </span>
         <span
           className="min-w-0 flex-1 truncate text-[13px] font-medium"
           style={{ color: "var(--ink)" }}
