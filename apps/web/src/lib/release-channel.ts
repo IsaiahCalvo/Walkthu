@@ -12,13 +12,13 @@ export function webReleaseChannel(): ReleaseChannel {
   return parseReleaseChannel(process.env.NEXT_PUBLIC_RELEASE_CHANNEL);
 }
 
-export const NIGHTLY_NAME = "Walkthrough Nightly";
+export const NIGHTLY_NAME = "Walkthru Nightly";
 export const NIGHTLY_COLOR = "#8b5cf6";
 
 export function nightlyTitle(title: string): string {
   const t = title.trim();
   if (t.includes(NIGHTLY_NAME)) return t;
-  if (/\bWalkthrough\b/.test(t)) return t.replace(/\bWalkthrough\b/, NIGHTLY_NAME);
+  if (/\bWalkthru\b/.test(t)) return t.replace(/\bWalkthru\b/, NIGHTLY_NAME);
   return t ? `${t} · ${NIGHTLY_NAME}` : NIGHTLY_NAME;
 }
 

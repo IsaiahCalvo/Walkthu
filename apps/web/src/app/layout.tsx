@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 const isNightly = webReleaseChannel() === "nightly";
 
 export const metadata: Metadata = {
-  title: isNightly ? nightlyTitle("Walkthrough") : "Walkthrough",
+  title: isNightly ? nightlyTitle("Walkthru") : "Walkthru",
   description: "Capture site visits as spatial records, not scattered files.",
 };
 

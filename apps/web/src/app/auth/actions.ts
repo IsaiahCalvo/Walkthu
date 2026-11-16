@@ -58,6 +58,11 @@ export async function signUpAction(formData: FormData) {
       `/auth?view=create&error=${encodeURIComponent(INVALID_EMAIL_MESSAGE)}`,
     );
   }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    redirect(
+      `/auth?view=create&error=${encodeURIComponent(PASSWORD_TOO_SHORT_MESSAGE)}`,
+    );
+  }
 
   const supabase = await createClient();
 
