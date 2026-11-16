@@ -17,7 +17,7 @@ export function FavoriteToolsRailButton({
   const { visible } = useFavoriteTools(store);
   if (visible) return null;
   return (
-    <div className="flex justify-center">
+    <div data-rail-extra className="flex justify-center">
       <button
         type="button"
         data-testid="pinned-tools-rail-show"
