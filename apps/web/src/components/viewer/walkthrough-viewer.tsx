@@ -26,6 +26,7 @@ import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
 import { PageOrderDisplayProvider } from "./page-order-display";
 import { PageOrderHistoryHandler } from "./page-order-history";
+import { usePageRasterBackfill } from "./use-page-raster-backfill";
 import { useSheetPageActions, usePageOrderLayout } from "./use-sheet-page-actions";
 import { useViewerPageOrder } from "./use-viewer-page-order";
 import { ViewerHistoryProvider } from "./viewer-history";
@@ -308,6 +309,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setZoomMode,
     notifyViewerInteraction,
   });
+
+  usePageRasterBackfill({ enabled: canEditPages, walkthroughId: initialData.id, entries: sheetEntries });
 
   // A row in the Markups list: go to the mark and pick it.
   const walkthroughId = initialData.id;
