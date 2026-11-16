@@ -1,3 +1,4 @@
+import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import Link from "next/link";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
@@ -61,7 +62,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             <p className="mt-8 text-[12px] leading-5 text-[var(--text-muted)] sm:mt-10">
               {isCreateView
                 ? "Create an account, then return here to continue."
-                : "Use the same account on web and phone. It is also your Survey account."}
+                : `Sign in with your ${SUITE_ACCOUNT_NAME}. It is the same account on web and phone.`}
             </p>
           </div>
         </section>

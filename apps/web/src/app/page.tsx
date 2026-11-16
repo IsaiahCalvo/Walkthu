@@ -1,3 +1,4 @@
+import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -35,8 +36,8 @@ export default async function Home() {
               Start with your account
             </h2>
             <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
-              Sign in with Google, Microsoft or your email. It is the same
-              account you use in Survey.
+              Sign in to your {SUITE_ACCOUNT_NAME} with Google, Microsoft or
+              your email.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
               <Link
