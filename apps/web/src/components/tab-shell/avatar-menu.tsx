@@ -14,10 +14,9 @@ export function AvatarMenu({ user }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  // Read once after mount: the flag can be switched per browser, and the
-  // server render has no browser storage to read it from.
-  const [suiteOn, setSuiteOn] = useState(false);
-  useEffect(() => setSuiteOn(isWebFeatureOn("suite")), []);
+  // The panel only renders after a click, never on the server, so reading the
+  // per-browser flag override here cannot cause a hydration mismatch.
+  const [suiteOn] = useState(() => isWebFeatureOn("suite"));
 
   useEffect(() => {
     function onClickOutside(e: MouseEvent) {
