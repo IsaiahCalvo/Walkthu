@@ -16,6 +16,7 @@ import {
   type DriveFile,
   type DriveListing,
 } from "@/lib/microsoft-drive";
+import { MicrosoftCodeBox } from "./microsoft-code-box";
 
 // The home page's palette. The picker renders on document.body, outside the
 // home wrapper that sets these, so it sets them itself.
@@ -116,6 +117,12 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
     else void load({ folder: "" }, "OneDrive");
   }
 
+  // A code typed here finished the sign-in. While Connect is still waiting it
+  // sees that on its own; from any other view, open the files now.
+  function codeDone() {
+    if (view.kind !== "connecting") void load({ folder: "" }, "OneDrive");
+  }
+
   const row = "flex w-full items-center gap-3 border-b px-4 py-2.5 text-left text-[13px] hover:bg-[var(--paper-deep)]";
 
   return createPortal(
@@ -147,14 +154,19 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
           </button>
         </div>
 
-        {view.kind === "checking" || view.kind === "busy" || view.kind === "connecting" ? (
+        {view.kind === "checking" || view.kind === "busy" ? (
           <p className="px-4 py-10 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
-            {view.kind === "busy"
-              ? view.text
-              : view.kind === "connecting"
-                ? "Finish signing in to Microsoft in the new tab…"
-                : "Checking your Microsoft sign-in…"}
+            {view.kind === "busy" ? view.text : "Checking your Microsoft sign-in…"}
           </p>
+        ) : null}
+
+        {view.kind === "connecting" ? (
+          <div className="px-4 py-8 text-center">
+            <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
+              Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.
+            </p>
+            <MicrosoftCodeBox onDone={codeDone} />
+          </div>
         ) : null}
 
         {view.kind === "connect" ? (
@@ -175,6 +187,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
             >
               Connect Microsoft
             </button>
+            <MicrosoftCodeBox onDone={codeDone} />
           </div>
         ) : null}
 
@@ -191,6 +204,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
             >
               {view.reconnect ? "Connect Microsoft again" : "Try again"}
             </button>
+            {view.reconnect ? <MicrosoftCodeBox onDone={codeDone} /> : null}
           </div>
         ) : null}
 

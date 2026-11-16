@@ -10,7 +10,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { createPortal, flushSync } from "react-dom";
+import { flushSync } from "react-dom";
 import {
   Check,
   EyeOff,
@@ -1583,65 +1583,11 @@ function FavoriteDockTooltip({
   disabled: boolean;
   children: ReactNode;
 }) {
-  const [anchor, setAnchor] = useState<{ left: number; top: number } | null>(
-    null,
-  );
-  const timerRef = useRef<number | null>(null);
-
-  const hide = () => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    timerRef.current = null;
-    setAnchor(null);
-  };
-  const show = (element: HTMLElement, delayed: boolean) => {
-    if (disabled) return;
-    const reveal = () => {
-      const rect = element.getBoundingClientRect();
-      setAnchor({ left: rect.left + rect.width / 2, top: rect.top - 8 });
-    };
-    if (!delayed) {
-      reveal();
-      return;
-    }
-    timerRef.current = window.setTimeout(reveal, 350);
-  };
-
-  useEffect(() => {
-    let cancelled = false;
-    if (disabled) {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-      queueMicrotask(() => {
-        if (!cancelled) setAnchor(null);
-      });
-    }
-    return () => {
-      cancelled = true;
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-    };
-  }, [disabled]);
-
+  // The app's one tooltip (lib/tooltip-host.ts) reads data-tip. No hint
+  // while a tool is being dragged.
   return (
-    <span
-      className="inline-flex"
-      onMouseEnter={(event) => show(event.currentTarget, true)}
-      onMouseLeave={hide}
-      onFocusCapture={(event) => show(event.currentTarget, false)}
-      onBlurCapture={hide}
-    >
+    <span className="inline-flex" data-tip={disabled ? "" : label} data-tip-side="above">
       {children}
-      {anchor && typeof document !== "undefined"
-        ? createPortal(
-            <span
-              role="tooltip"
-              className="pointer-events-none fixed z-[999999] -translate-x-1/2 -translate-y-full whitespace-nowrap rounded border border-[#2a3140] bg-[#1e1e1e] px-2 py-1 text-[11px] font-medium text-[#e8e2d4] shadow-[0_4px_16px_rgba(0,0,0,0.6)]"
-              style={anchor}
-            >
-              {label}
-            </span>,
-            document.body,
-          )
-        : null}
     </span>
   );
 }

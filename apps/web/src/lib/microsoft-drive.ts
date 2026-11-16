@@ -114,6 +114,29 @@ export function forgetClaim(storage: Pick<Storage, "removeItem"> | undefined = g
   }
 }
 
+// How the claim ended, for the finish page: it reads this when the code goes,
+// so it never says "connected" when the server refused the code. Same key as
+// Survey. Write it before forgetClaim.
+export const CLAIM_RESULT_KEY = "survey-sheet-sync-claim-result";
+
+export function tellClaimResult(ok: boolean, storage: Pick<Storage, "setItem"> | undefined = globalThis.localStorage) {
+  try {
+    storage?.setItem(CLAIM_RESULT_KEY, JSON.stringify({ provider: "msgraph", ok, at: Date.now() }));
+  } catch {
+    // The page falls back to "go back to Walkthru".
+  }
+}
+
+/** Finish a sign-in said yes to in another browser or on another device, from the code its last page shows. */
+export async function claimMicrosoftCode(
+  client: FunctionsClient,
+  code: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const claimed = await driveCall(client, "claim", { provider: "msgraph", code: code.trim().toUpperCase() });
+  if (isDriveError(claimed)) return { ok: false, error: claimed.error || "That code did not work. Try again." };
+  return { ok: true };
+}
+
 type Status = { microsoft?: { connected?: boolean; email?: string | null } };
 
 export async function microsoftStatus(client: FunctionsClient) {
@@ -123,7 +146,8 @@ export async function microsoftStatus(client: FunctionsClient) {
 }
 
 const CONNECT_POLL_MS = 2000;
-const CONNECT_FOR_MS = 5 * 60 * 1000;
+// As long as the sign-in code works, so the finish page and this tab end together.
+const CONNECT_FOR_MS = CLAIM_FRESH_MS;
 
 /**
  * Microsoft's consent page in a new tab. It comes back to this site's finish
@@ -147,8 +171,9 @@ export async function connectMicrosoft(
     await sleep(CONNECT_POLL_MS);
     const code = readClaim(started);
     if (code) {
-      forgetClaim();
       const claimed = await driveCall(client, "claim", { provider: "msgraph", code });
+      tellClaimResult(!isDriveError(claimed));
+      forgetClaim();
       if (isDriveError(claimed)) return { ok: false, error: claimed.error };
     }
     const status = await microsoftStatus(client);
