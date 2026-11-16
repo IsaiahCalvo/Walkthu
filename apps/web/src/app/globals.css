@@ -136,7 +136,7 @@
   --ink: var(--text-primary);
   --ink-soft: var(--text-secondary);
   --ink-muted: var(--text-muted);
-  --ink-quiet: var(--text-off);
+  --ink-quiet: var(--text-muted);
   --rule: var(--border-1);
   --rule-strong: var(--border-2);
   --accent-tint: var(--accent-bg);
