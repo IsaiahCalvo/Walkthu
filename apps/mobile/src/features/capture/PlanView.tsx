@@ -18,12 +18,13 @@ import { fitPage } from "./planGeometry";
 const NODE = 22;
 
 /**
- * The plan's first page with the walkthrough's nodes on it. Pinch to zoom
+ * One page of the plan with the walkthrough's nodes on it. Pinch to zoom
  * (iOS). A tap on the page reports where it landed, as a share of the page's
  * width and height, so a node lands exactly under the finger.
  */
 export function PlanView({
   floorId,
+  pageIndex,
   nodes,
   nodeTypes,
   selectedNodeId,
@@ -31,6 +32,7 @@ export function PlanView({
   onTapNode,
 }: {
   floorId: string | null;
+  pageIndex: number;
   nodes: readonly LocalNode[];
   nodeTypes: readonly LocalNodeType[];
   selectedNodeId: string | null;
@@ -46,7 +48,8 @@ export function PlanView({
     let live = true;
     if (!floorId) return;
     setLoading(true);
-    void planImageUri(floorId).then((next) => {
+    setUri(null);
+    void planImageUri(floorId, pageIndex).then((next) => {
       if (!live) return;
       setUri(next);
       if (!next) {
@@ -66,7 +69,7 @@ export function PlanView({
     return () => {
       live = false;
     };
-  }, [floorId]);
+  }, [floorId, pageIndex]);
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -82,7 +85,11 @@ export function PlanView({
       ) : loading ? (
         <ActivityIndicator color={colors.inkMuted} />
       ) : !page ? (
-        <Text style={styles.message}>No plan picture on this phone yet. Open this walkthrough once with signal to bring it down.</Text>
+        <Text style={styles.message}>
+          {pageIndex > 0
+            ? `No picture of page ${pageIndex + 1} on this phone yet. Open the walkthrough on the web once, then come back with signal.`
+            : "No plan picture on this phone yet. Open this walkthrough once with signal to bring it down."}
+        </Text>
       ) : (
         <ScrollView
           style={StyleSheet.absoluteFill}
