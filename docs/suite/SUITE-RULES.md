@@ -227,13 +227,16 @@ Words drawn on a page keep the font their mark picked.
 | --- | --- | --- | --- |
 | ground | `--surface-0`, `--surface-1` | `--bg-canvas-deep`, `--paper-deep` | `--desk` |
 | panel | `--surface-2`, `--panel-bg` | `--bg-canvas`, `--bg-elev-1`, `--paper` | `--chrome`, `--panel` |
-| raised | `--hover` (raised-2 is `--surface-3`) | `--bg-elev-2` | `--fill` |
+| raised | `--hover` (raised-2 is `--surface-3`) | `--bg-elev-2` (raised-2 is `--bg-elev-3`) | `--fill` |
 | line, line-strong | `--border` | `--border-1`, `--border-2`, `--rule`, `--rule-strong` | `--hairline-mid`, `--hairline-strong` |
-| edge | `--border-strong` | to add | to add |
+| edge | `--border-strong` | `--edge` | to add |
 | text, text-2, text-3 | `--text-1`, `--text-2`, `--text-3` | `--text-primary`, `--text-secondary`, `--text-muted`, `--ink`, `--ink-soft`, `--ink-muted` | `--ink`, `--ink-body`, `--ink-muted` |
+| text-off | `--text-disabled` | `--text-off` | to add |
 | coral | `--accent` | `--accent` | `--accent` |
-| on-coral | `--accent-text` | to add | `--ink-inverse` |
-| danger | `--danger`, `--danger-text` | `--destructive` | `--error` |
+| on-coral | `--accent-text` | `--on-accent` | `--ink-inverse` |
+| danger | `--danger`, `--danger-text` | `--destructive`, `--danger-text`; words on a red fill `--on-destructive` | `--error` |
+| ok, warn | `--success`, `--warning` | `--ok`, `--warn` | `--ok`, `--warn` |
+| scrim, floating shadow | to add | `--scrim`; `--shadow-float` with `--float-hairline` | to add |
 | Files | `src/styles/tokens.css`, `src/suiteLook.js` | `apps/web/src/app/globals.css` | `src/styles/tokens.css` |
 
 Survey and Walkthru show the new colours and the light mode in Nightly
@@ -241,6 +244,11 @@ first. When an app fills a "to add" cell, or its theme ships, write it here.
 
 Survey: built (KAL-663, PR 1505). The look sits behind the Nightly flag
 `one-look`. Appearance is in Settings, General.
+
+Walkthru: built (KAL-663, PR 218). Light mode sits on
+`html[data-theme="light"]`. Appearance is in Settings, behind the Nightly
+flag `appearance`, saved in `walkthrough.appearance`. The first-paint script
+comes from `apps/web/src/lib/appearance.ts`.
 
 ## Shared words
 
