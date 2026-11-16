@@ -87,7 +87,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 autoComplete="email"
                 className={inputClassName}
               />
-              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]">
+              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
                 Send reset link
               </button>
               <Link href="/auth" className={secondaryButtonClassName}>
@@ -131,7 +131,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 autoComplete="new-password"
                 className={inputClassName}
               />
-              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]">
+              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
                 Create account
               </button>
               <Link
@@ -177,7 +177,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                   Forgot password?
                 </Link>
               </div>
-              <button className="mt-5 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#c9674f]">
+              <button className="mt-5 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
                 Sign in
               </button>
               <Link

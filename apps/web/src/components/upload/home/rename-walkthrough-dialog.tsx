@@ -76,7 +76,7 @@ export function RenameWalkthroughDialog({
           }}
         />
         {error ? (
-          <p role="alert" className="mt-2 text-[12px]" style={{ color: "#e5484d" }}>
+          <p role="alert" className="mt-2 text-[12px]" style={{ color: "var(--danger-text)" }}>
             {error}
           </p>
         ) : null}
@@ -93,7 +93,7 @@ export function RenameWalkthroughDialog({
           <button
             type="submit"
             disabled={saving}
-            className="h-9 rounded-[2px] bg-[var(--accent)] px-4 text-[13px] font-semibold text-white disabled:opacity-60"
+            className="h-9 rounded-[2px] bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] disabled:opacity-60"
           >
             {saving ? "Saving…" : "Save"}
           </button>

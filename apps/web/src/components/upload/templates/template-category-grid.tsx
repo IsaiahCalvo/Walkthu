@@ -450,7 +450,7 @@ function CreateCategoryTile({
         className="w-full min-w-0 bg-transparent pb-[2px] text-[12px] leading-none focus:outline-none"
         style={{
           color: "var(--ink)",
-          borderBottom: "1px solid #d37c4b",
+          borderBottom: "1px solid var(--accent)",
         }}
       />
       <div className="flex items-center justify-end gap-1.5">

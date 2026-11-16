@@ -197,10 +197,10 @@ export function WalkthroughAudioPlayer({
                   height: `${Math.max(4, amp * 28)}px`,
                   background:
                     fillPct <= 0
-                      ? "rgba(255,255,255,0.18)"
+                      ? "var(--border-2)"
                       : fillPct >= 100
-                        ? "var(--accent, #4d8dff)"
-                        : `linear-gradient(to right, var(--accent, #4d8dff) ${fillPct}%, rgba(255,255,255,0.18) ${fillPct}%)`,
+                        ? "var(--accent)"
+                        : `linear-gradient(to right, var(--accent) ${fillPct}%, var(--border-2) ${fillPct}%)`,
                 }}
               />
             );
@@ -232,7 +232,7 @@ export function WalkthroughAudioPlayer({
 
         <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center gap-1">
           {rateOpen ? (
-            <div className="flex items-center gap-1 rounded-full bg-[var(--bg-elev-2,rgba(255,255,255,0.06))] p-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]">
+            <div className="flex items-center gap-1 rounded-full bg-[var(--bg-elev-2)] p-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]">
               {PLAYBACK_RATES.map((option) => (
                 <button
                   key={option}
@@ -241,7 +241,7 @@ export function WalkthroughAudioPlayer({
                   onClick={() => chooseRate(option)}
                   className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
                     option === rate
-                      ? "bg-[var(--accent)] text-white"
+                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -255,7 +255,7 @@ export function WalkthroughAudioPlayer({
             aria-label={`Playback speed ${rate}x`}
             aria-expanded={rateOpen}
             onClick={() => setRateOpen((open) => !open)}
-            className="rounded-full bg-[var(--bg-elev-2,rgba(255,255,255,0.06))] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-elev-3,rgba(255,255,255,0.1))]"
+            className="rounded-full bg-[var(--bg-elev-2)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
           >
             {rate}&times;
           </button>

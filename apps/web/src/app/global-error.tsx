@@ -30,14 +30,14 @@ export default function GlobalError({
           display: "grid",
           placeItems: "center",
           fontFamily: "system-ui, sans-serif",
-          background: "#111",
-          color: "#eee",
+          background: "#131315",
+          color: "#e8e7e2",
           padding: 16,
         }}
       >
         <div style={{ maxWidth: 360, textAlign: "center" }}>
           <h1 style={{ fontSize: 18, margin: "0 0 8px" }}>Something went wrong</h1>
-          <p style={{ fontSize: 14, color: "#aaa", margin: "0 0 16px" }}>
+          <p style={{ fontSize: 14, color: "#9a9a97", margin: "0 0 16px" }}>
             We have been told about it. Your saved work is safe.
           </p>
           <button
@@ -46,8 +46,8 @@ export default function GlobalError({
               padding: "10px 16px",
               borderRadius: 8,
               border: "none",
-              background: "#d9785e",
-              color: "#fff",
+              background: "#e07a5e",
+              color: "#131315",
               fontWeight: 600,
               cursor: "pointer",
             }}

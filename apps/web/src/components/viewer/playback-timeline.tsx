@@ -283,7 +283,7 @@ export function PlaybackTimeline({
       >
         <span
           className={`h-2 w-2 rounded-full ${
-            isPaused ? "bg-amber-400" : "animate-pulse bg-red-500"
+            isPaused ? "bg-[var(--warn)]" : "animate-pulse bg-[var(--destructive)]"
           }`}
           aria-hidden
         />
@@ -350,11 +350,11 @@ export function PlaybackTimeline({
         aria-valuenow={currentMs}
         tabIndex={0}
         onClick={handleScrubClick}
-        className="relative h-2 flex-1 cursor-pointer rounded-full bg-[var(--bg-elev-2,rgba(255,255,255,0.08))]"
+        className="relative h-2 flex-1 cursor-pointer rounded-full bg-[var(--bg-elev-2)]"
         data-testid="playback-scrub"
       >
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-[var(--accent,#4d8dff)]"
+          className="absolute inset-y-0 left-0 rounded-full bg-[var(--accent)]"
           style={{ width: `${progress * 100}%` }}
         />
       </div>
@@ -364,7 +364,7 @@ export function PlaybackTimeline({
       {signedUrlError ? (
         <span
           role="alert"
-          className="ml-2 max-w-[180px] truncate text-[11px] text-[var(--accent-danger,#f87171)]"
+          className="ml-2 max-w-[180px] truncate text-[11px] text-[var(--danger-text)]"
           title={signedUrlError}
         >
           {signedUrlError}

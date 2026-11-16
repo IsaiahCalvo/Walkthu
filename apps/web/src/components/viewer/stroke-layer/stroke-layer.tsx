@@ -3794,9 +3794,9 @@ function PageStrokeOverlay({
                     minWidth: 140,
                     padding: 4,
                     borderRadius: 8,
-                    border: "1px solid var(--border)",
+                    border: "1px solid var(--border-1)",
                     background: "var(--bg-chrome)",
-                    color: "var(--text)",
+                    color: "var(--text-primary)",
                     boxShadow: "0 6px 20px rgba(0,0,0,.18)",
                     font: "13px system-ui, sans-serif",
                   }}

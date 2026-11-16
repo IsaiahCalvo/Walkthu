@@ -52,23 +52,9 @@ const DeferredTemplatesPanel = dynamic(() =>
   import("./templates-panel").then((mod) => mod.TemplatesPanel),
 );
 
-// Editorial "ink" palette from Walkthrough Redesign v1c.
-// Scoped via inline CSS vars on the wrapper so it doesn't leak into the
-// walkthrough viewer (which keeps the existing dark-gray UI).
-const editorialVars: CSSProperties & Record<`--${string}`, string> = {
-  "--paper": "#1c1c1e",
-  "--paper-deep": "#131315",
-  "--paper-overlay": "#1c1c1ecc",
-  "--ink": "#e8e7e2",
-  "--ink-soft": "#d2d1cc",
-  "--ink-muted": "#8c8c8a",
-  "--ink-quiet": "#5c5c5a",
-  "--rule": "#2c2c2f",
-  "--rule-strong": "#3f3f43",
-  "--accent": "#e07a5e",
-  "--accent-tint": "#e07a5e26",
-  "--ok": "#8baa6e",
-  "--warn": "#e07a5e",
+// The home screens read the shared colour names from globals.css (--paper,
+// --ink, --rule and so on), so they follow the Appearance setting.
+const homeSurface: CSSProperties = {
   background: "var(--paper)",
   color: "var(--ink)",
 };
@@ -476,7 +462,7 @@ export function HomeTabContent({
   return (
     <div
       data-testid="home-tab-content"
-      style={editorialVars}
+      style={homeSurface}
       className={`flex h-full min-h-0 max-sm:flex-col ${
         homeSection === "settings" ? "overflow-y-scroll" : ""
       }`}

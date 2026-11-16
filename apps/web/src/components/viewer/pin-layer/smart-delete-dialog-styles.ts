@@ -18,7 +18,7 @@ export const CONFIRM_FOOTER_CLASS =
   "flex justify-end gap-3 px-5 pt-3 pb-5";
 
 export const CONFIRM_DELETE_BTN_CLASS =
-  "rounded-md bg-[var(--destructive)] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#d63d3d]";
+  "rounded-md bg-[var(--destructive)] px-4 py-2 text-[13px] font-semibold text-[var(--on-destructive)] transition-colors hover:brightness-110";
 
 export const CONFIRM_KEEP_BTN_CLASS =
   "rounded-md border border-[var(--divider-on-surface)] bg-transparent px-4 py-2 text-[13px] font-semibold text-[var(--text-on-surface)] transition-colors hover:bg-[var(--surface-hover)]";

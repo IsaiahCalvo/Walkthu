@@ -154,7 +154,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
           type="button"
           onClick={onClose}
           aria-label="Close share dialog"
-          className="rounded-[2px] px-1 text-[18px] leading-none text-[var(--ink-muted,#8c8c8a)] hover:bg-[var(--paper-deep,#131315)] hover:text-[var(--ink,#e8e7e2)]"
+          className="rounded-[2px] px-1 text-[18px] leading-none text-[var(--ink-muted)] hover:bg-[var(--paper-deep)] hover:text-[var(--ink)]"
         >
           ×
         </button>

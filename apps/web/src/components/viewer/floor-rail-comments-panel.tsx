@@ -137,7 +137,7 @@ function CommentBox({
           type="button"
           disabled={!trimmed || busy}
           onClick={() => void submit()}
-          className="rounded-md px-2 py-1 text-[12px] font-medium text-white disabled:opacity-50"
+          className="rounded-md px-2 py-1 text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-50"
           style={{ background: "var(--accent)" }}
         >
           {submitLabel}

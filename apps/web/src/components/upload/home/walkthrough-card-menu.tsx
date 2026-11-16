@@ -88,7 +88,7 @@ export function WalkthroughCardMenu({
           className={`flex w-full items-center rounded-[2px] px-2 text-left hover:bg-[var(--paper-deep)] focus:bg-[var(--paper-deep)] focus:outline-none ${
             menu.touch ? "min-h-[44px] text-[14px]" : "py-[6px] text-[13px]"
           }`}
-          style={{ color: item.danger ? "#e5484d" : "var(--ink)" }}
+          style={{ color: item.danger ? "var(--danger-text)" : "var(--ink)" }}
         >
           {item.label}
         </button>

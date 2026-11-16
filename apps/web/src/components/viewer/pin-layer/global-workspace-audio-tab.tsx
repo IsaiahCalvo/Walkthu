@@ -93,14 +93,14 @@ export function GlobalWorkspaceAudioTab({
             <button
               type="button"
               onClick={() => onTranscriptViewChange("raw")}
-              className={`px-3 py-1.5 ${transcriptView === "raw" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"}`}
+              className={`px-3 py-1.5 ${transcriptView === "raw" ? "bg-[var(--accent)] text-[var(--on-accent)]" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"}`}
             >
               Original
             </button>
             <button
               type="button"
               onClick={() => onTranscriptViewChange("cleaned")}
-              className={`px-3 py-1.5 ${transcriptView === "cleaned" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"}`}
+              className={`px-3 py-1.5 ${transcriptView === "cleaned" ? "bg-[var(--accent)] text-[var(--on-accent)]" : "text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)]"}`}
             >
               Polished
             </button>
@@ -155,7 +155,7 @@ export function GlobalWorkspaceAudioTab({
               aria-label="Delete recording session"
               title="Delete recording session"
               onClick={onDeleteRecordingRequest}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover-strong)] hover:text-[var(--destructive,#dc2626)]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover-strong)] hover:text-[var(--danger-text)]"
             >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M3 6h18" />
@@ -190,7 +190,7 @@ export function GlobalWorkspaceAudioTab({
           </p>
         ) : null}
         {transcriptionError ? (
-          <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
+          <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">
             {transcriptionError}
           </p>
         ) : null}
@@ -200,7 +200,7 @@ export function GlobalWorkspaceAudioTab({
           </p>
         ) : null}
         {deleteRecordingError ? (
-          <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
+          <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">
             {deleteRecordingError}
           </p>
         ) : null}
@@ -218,7 +218,7 @@ export function GlobalWorkspaceAudioTab({
               <button
                 type="button"
                 onClick={() => onConfirmDeleteRecording("audio_only")}
-                className="rounded border border-[var(--destructive,#dc2626)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--destructive,#dc2626)] hover:bg-[var(--bg-elev-1)]"
+                className="rounded border border-[var(--destructive)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--danger-text)] hover:bg-[var(--bg-elev-1)]"
               >
                 Delete audio only
                 <span className="block text-[11px] font-normal text-[var(--text-muted)]">
@@ -228,10 +228,10 @@ export function GlobalWorkspaceAudioTab({
               <button
                 type="button"
                 onClick={() => onConfirmDeleteRecording("audio_and_derived")}
-                className="rounded bg-[var(--destructive,#dc2626)] px-3 py-1.5 text-left text-[12px] font-medium text-white hover:brightness-110"
+                className="rounded bg-[var(--destructive)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--on-destructive)] hover:brightness-110"
               >
                 Delete audio and everything made from it
-                <span className="block text-[11px] font-normal text-white/80">
+                <span className="block text-[11px] font-normal text-[var(--on-destructive)] opacity-80">
                   Also removes the transcript, summary and action items.
                 </span>
               </button>
@@ -266,7 +266,7 @@ export function GlobalWorkspaceAudioTab({
                   type="button"
                   onClick={onSaveTranscriptEdit}
                   disabled={savingTranscript}
-                  className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-white disabled:opacity-60"
+                  className="rounded bg-[var(--accent)] px-2 py-1 text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-60"
                 >
                   {savingTranscript ? "Saving" : "Save"}
                 </button>
@@ -287,7 +287,7 @@ export function GlobalWorkspaceAudioTab({
             Loading transcript...
           </p>
         ) : transcriptTextError ? (
-          <p role="alert" className="text-[13px] text-[var(--destructive,#dc2626)]">
+          <p role="alert" className="text-[13px] text-[var(--danger-text)]">
             {transcriptTextError}
           </p>
         ) : visibleTranscript && visibleTranscriptCues.length > 0 ? (
@@ -307,7 +307,7 @@ export function GlobalWorkspaceAudioTab({
           </p>
         )}
         {transcriptEditError ? (
-          <p role="alert" className="mt-2 text-[12px] text-[var(--destructive,#dc2626)]">
+          <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">
             {transcriptEditError}
           </p>
         ) : null}

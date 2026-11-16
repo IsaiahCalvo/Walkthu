@@ -28,7 +28,7 @@ export const CAROUSEL_THUMB_DELETE_X_CLASS =
 // UI-SPEC §Color: audio play button and scrub thumb use var(--accent).
 
 export const AUDIO_PLAY_BTN_CLASS =
-  "flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-white flex-shrink-0";
+  "flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] flex-shrink-0";
 
 export const AUDIO_SCRUB_BAR_CLASS =
   "relative flex-1 h-1 rounded-full bg-[var(--divider-on-surface)] overflow-hidden";

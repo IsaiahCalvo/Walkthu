@@ -86,7 +86,7 @@ export function RealMediaSlide({
           aria-label={
             isVideo ? "Delete video confirmation" : "Delete photo confirmation"
           }
-          className="absolute inset-0 z-10 flex flex-col justify-center gap-3 rounded-md bg-[var(--surface-card,#1f2430)] px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+          className="absolute inset-0 z-10 flex flex-col justify-center gap-3 rounded-md bg-[var(--surface-card)] px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
           data-testid="media-delete-confirm"
         >
           <p className="m-0 text-center text-[13px] font-medium text-[var(--text-primary)]">
@@ -106,7 +106,7 @@ export function RealMediaSlide({
                 setConfirmOpen(false);
                 onDelete?.();
               }}
-              className="rounded bg-[var(--accent-danger,#dc2626)] px-3 py-1 text-[11px] font-medium text-white hover:brightness-110"
+              className="rounded bg-[var(--destructive)] px-3 py-1 text-[11px] font-medium text-[var(--on-destructive)] hover:brightness-110"
               data-testid="media-delete-confirm-button"
             >
               Confirm
@@ -174,11 +174,11 @@ export function PendingMediaSlide({
           <>
             <span
               aria-hidden="true"
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent-danger,#dc2626)] text-[12px] font-semibold text-white"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--destructive)] text-[12px] font-semibold text-[var(--on-destructive)]"
             >
               !
             </span>
-            <span className="line-clamp-2 break-all text-[10px] leading-tight text-[var(--accent-danger,#dc2626)]">
+            <span className="line-clamp-2 break-all text-[10px] leading-tight text-[var(--danger-text)]">
               {entry.error ?? "Upload failed"}
             </span>
           </>
@@ -191,7 +191,7 @@ export function PendingMediaSlide({
             <button
               type="button"
               onClick={() => onRetry(entry.localId)}
-              className="rounded bg-[var(--accent)] px-2 py-0.5 text-[10px] font-medium text-white hover:brightness-110"
+              className="rounded bg-[var(--accent)] px-2 py-0.5 text-[10px] font-medium text-[var(--on-accent)] hover:brightness-110"
               data-testid="media-pending-retry"
             >
               Retry

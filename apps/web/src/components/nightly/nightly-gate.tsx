@@ -9,13 +9,13 @@ export function NightlyGate({ stableUrl }: { stableUrl: string | null }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="nightly-gate-title"
-      className="flex h-full items-center justify-center bg-[#0d0f14] px-4 text-[#f4f1ea]"
+      className="flex h-full items-center justify-center bg-[var(--bg-canvas)] px-4 text-[var(--text-primary)]"
     >
       <div className="max-w-[420px] text-center">
         <h1 id="nightly-gate-title" className="mb-2 text-[22px] font-semibold">
           {NIGHTLY_NAME} is for testers
         </h1>
-        <p className="mb-5 text-[#c9c4b8]">
+        <p className="mb-5 text-[var(--text-secondary)]">
           This test copy has features that are not finished. Your account is not
           on the tester list, so use the normal app instead.
         </p>
@@ -31,7 +31,7 @@ export function NightlyGate({ stableUrl }: { stableUrl: string | null }) {
         <form action={signOutAction} className="mt-3">
           <button
             type="submit"
-            className="min-h-11 px-4 text-[#c9c4b8] underline"
+            className="min-h-11 px-4 text-[var(--text-secondary)] underline"
           >
             Sign out
           </button>

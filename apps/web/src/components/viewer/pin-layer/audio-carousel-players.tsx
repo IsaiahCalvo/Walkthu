@@ -18,7 +18,7 @@ export function UploadingPlayer() {
       data-testid="audio-uploading-slide"
     >
       <div className="flex h-5 items-center justify-end">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent,#4d8dff)]" aria-hidden />
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--accent)]" aria-hidden />
       </div>
       <div className="flex items-center gap-1">
         <span className="min-w-[31px] text-[11px] tabular-nums text-[var(--text-secondary)]">
@@ -32,7 +32,7 @@ export function UploadingPlayer() {
             <span
               key={i}
               aria-hidden="true"
-              className="flex-1 animate-pulse rounded-sm bg-[var(--accent,#4d8dff)]"
+              className="flex-1 animate-pulse rounded-sm bg-[var(--accent)]"
               style={{
                 height: `${Math.max(4, amp * 28)}px`,
                 opacity: 0.22 + ((i % 5) / 10),
@@ -69,7 +69,7 @@ export function RecordingPlayer({
     >
       <div className="flex h-5 items-center justify-end">
         <span
-          className={`h-2 w-2 rounded-full bg-red-500 ${paused ? "" : "animate-pulse"}`}
+          className={`h-2 w-2 rounded-full bg-[var(--destructive)] ${paused ? "" : "animate-pulse"}`}
           aria-hidden
         />
       </div>
@@ -291,10 +291,10 @@ export function AudioPlayer({
                   height: `${Math.max(4, amp * 28)}px`,
                   background:
                     fillPct <= 0
-                      ? "rgba(255,255,255,0.18)"
+                      ? "var(--border-2)"
                       : fillPct >= 100
-                        ? "var(--accent, #4d8dff)"
-                        : `linear-gradient(to right, var(--accent, #4d8dff) ${fillPct}%, rgba(255,255,255,0.18) ${fillPct}%)`,
+                        ? "var(--accent)"
+                        : `linear-gradient(to right, var(--accent) ${fillPct}%, var(--border-2) ${fillPct}%)`,
                 }}
               />
             );
@@ -328,7 +328,7 @@ export function AudioPlayer({
         <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center gap-1">
           {rateOpen && (
             <div
-              className="flex items-center gap-1 rounded-full bg-[var(--bg-elev-2,rgba(255,255,255,0.06))] p-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]"
+              className="flex items-center gap-1 rounded-full bg-[var(--bg-elev-2)] p-0.5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]"
               data-testid="audio-rate-options"
             >
               {PLAYBACK_RATES.map((option) => (
@@ -339,7 +339,7 @@ export function AudioPlayer({
                   onClick={() => chooseRate(option)}
                   className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
                     option === rate
-                      ? "bg-[var(--accent)] text-white"
+                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -353,7 +353,7 @@ export function AudioPlayer({
             aria-label={`Playback speed ${rate}x`}
             aria-expanded={rateOpen}
             onClick={() => setRateOpen((open) => !open)}
-            className="rounded-full bg-[var(--bg-elev-2,rgba(255,255,255,0.06))] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-elev-3,rgba(255,255,255,0.1))]"
+            className="rounded-full bg-[var(--bg-elev-2)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
             data-testid="audio-rate"
           >
             {rate}&times;
@@ -366,7 +366,7 @@ export function AudioPlayer({
           role="dialog"
           aria-modal="true"
           aria-label="Delete audio confirmation"
-          className="absolute inset-0 z-10 flex flex-col justify-center gap-3 rounded-md bg-[var(--surface-card,#1f2430)] px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+          className="absolute inset-0 z-10 flex flex-col justify-center gap-3 rounded-md bg-[var(--surface-card)] px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
           data-testid="audio-delete-confirm"
         >
           <p className="m-0 text-center text-[13px] font-medium text-[var(--text-primary)]">
@@ -386,7 +386,7 @@ export function AudioPlayer({
                 setConfirmDeleteOpen(false);
                 onDelete();
               }}
-              className="rounded bg-[var(--accent-danger,#dc2626)] px-3 py-1 text-[11px] font-medium text-white hover:brightness-110"
+              className="rounded bg-[var(--destructive)] px-3 py-1 text-[11px] font-medium text-[var(--on-destructive)] hover:brightness-110"
               data-testid="audio-delete-confirm-button"
             >
               Confirm

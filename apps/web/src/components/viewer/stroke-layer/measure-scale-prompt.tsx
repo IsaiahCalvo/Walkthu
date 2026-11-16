@@ -65,7 +65,7 @@ export function MeasureScalePrompt({
         event.stopPropagation();
         if (event.key === "Escape") onCancel();
       }}
-      className="flex w-[248px] flex-col gap-2 rounded-md border border-[#303744] bg-[#10131a] p-3 text-xs text-white shadow-[0_14px_34px_rgba(0,0,0,0.65)]"
+      className="flex w-[248px] flex-col gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-3 text-xs text-[var(--text-primary)] shadow-[var(--shadow-float)]"
     >
       <div className="text-[13px] font-medium">Set the sheet scale</div>
       {canCalibrate ? (
@@ -90,7 +90,7 @@ export function MeasureScalePrompt({
               setLength(event.target.value);
               setError(null);
             }}
-            className="h-8 min-w-0 flex-1 rounded-sm bg-[#2a3140] px-2 text-white outline-none"
+            className="h-8 min-w-0 flex-1 rounded-sm bg-[var(--bg-elev-2)] px-2 text-[var(--text-primary)] outline-none"
           />
           <select
             aria-label="Unit"
@@ -98,7 +98,7 @@ export function MeasureScalePrompt({
             onChange={(event) => {
               if (isMeasureUnit(event.target.value)) setUnit(event.target.value);
             }}
-            className="h-8 rounded-sm bg-[#2a3140] px-1 text-white outline-none"
+            className="h-8 rounded-sm bg-[var(--bg-elev-2)] px-1 text-[var(--text-primary)] outline-none"
           >
             {(Object.keys(MEASURE_UNITS) as MeasureUnit[]).map((key) => (
               <option key={key} value={key}>
@@ -125,7 +125,7 @@ export function MeasureScalePrompt({
           aria-label="Drawing scale"
           value={presetId}
           onChange={(event) => setPresetId(event.target.value)}
-          className={`h-8 rounded-sm bg-[#2a3140] px-1 text-white outline-none ${canCalibrate ? "ml-5" : ""}`}
+          className={`h-8 rounded-sm bg-[var(--bg-elev-2)] px-1 text-[var(--text-primary)] outline-none ${canCalibrate ? "ml-5" : ""}`}
         >
           {MEASURE_PRESETS.map((preset) => (
             <option key={preset.id} value={preset.id}>
@@ -135,15 +135,15 @@ export function MeasureScalePrompt({
         </select>
       ) : null}
       {error ? (
-        <div role="alert" className="text-[#ff8a8a]">
+        <div role="alert" className="text-[var(--danger-text)]">
           {error}
         </div>
       ) : null}
       <div className="flex justify-end gap-2 pt-1">
-        <button type="button" onClick={onCancel} className="h-8 rounded px-3 text-[var(--text-secondary,#c7cbd3)] hover:bg-[#2a3140]">
+        <button type="button" onClick={onCancel} className="h-8 rounded px-3 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]">
           Cancel
         </button>
-        <button type="submit" className="h-8 rounded bg-[#2e7de9] px-3 font-medium text-white hover:bg-[#3d8bf5]">
+        <button type="submit" className="h-8 rounded bg-[var(--accent)] px-3 font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)]">
           Save
         </button>
       </div>
