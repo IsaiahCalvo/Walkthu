@@ -52,6 +52,8 @@ import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { KeyboardShortcutsSheet } from "./keyboard-shortcuts-sheet";
+import { askForAccount } from "@/lib/device-walkthrough/account-needed";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import {
   useInitialViewerSession,
   usePersistViewerSession,
@@ -90,6 +92,13 @@ function notifyViewerInteraction() {
   });
 }
 
+/** A no-account file has no nodes: say so instead of arming the Node tool. */
+function refuseNodeTool(tool: string): boolean {
+  if (tool !== "place-node") return false;
+  askForAccount("nodes");
+  return true;
+}
+
 type FloorRailProps = Parameters<typeof FloorRail>[0];
 
 /** The rail's page menu and drag, inside the undo list's provider. */
@@ -120,7 +129,10 @@ function FloorRailWithPageActions({
     () =>
       locatedPageActions && {
         ...locatedPageActions,
-        drawingVersions: { walkthroughId, onRevised: () => window.location.reload() },
+        // A no-account file has one version: the file on this device.
+        ...(isDeviceWalkthrough(walkthroughId)
+          ? {}
+          : { drawingVersions: { walkthroughId, onRevised: () => window.location.reload() } }),
       },
     [locatedPageActions, walkthroughId],
   );
@@ -184,10 +196,16 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 }: Props) {
   const initialViewerSession = useInitialViewerSession(initialData.id);
   const name = initialData.name;
+  // A PDF opened with no account: marks and pages work, nodes need an account.
+  const deviceFile = isDeviceWalkthrough(initialData.id);
   const { activeTool, setActiveTool } = useViewerToolState({
-    initialTool: initialViewerSession?.activeTool ?? "select",
+    initialTool:
+      deviceFile && initialViewerSession?.activeTool === "place-node"
+        ? "select"
+        : (initialViewerSession?.activeTool ?? "select"),
     readonly: mode === "readonly",
     isActive,
+    refuseTool: deviceFile ? refuseNodeTool : undefined,
   });
   const {
     selectedTemplateId,
@@ -397,6 +415,11 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
   });
 
+  const viewerMode = useMemo(
+    () => ({ mode, shareCreatedAt, shareExpiresAt, deviceFile }),
+    [deviceFile, mode, shareCreatedAt, shareExpiresAt],
+  );
+
   return (
     <ViewerActiveStateProvider
       value={{ walkthroughId: initialData.id, isActive }}
@@ -415,7 +438,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         rotations={pageLayout.rotations}
         addedPages={pageLayout.addedPages}
       >
-      <ViewerModeProvider value={{ mode, shareCreatedAt, shareExpiresAt }}>
+      <ViewerModeProvider value={viewerMode}>
         <div
           data-testid="walkthrough-viewer"
           data-mode={mode}

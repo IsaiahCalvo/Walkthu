@@ -28,6 +28,8 @@ import { GlobalWorkspaceMediaTab } from "./global-workspace-media-tab";
 import { GlobalWorkspaceMeetingNotesTab } from "./global-workspace-meeting-notes-tab";
 import { useGlobalWorkspaceAudio } from "./use-global-workspace-audio";
 import { useGlobalWorkspaceNotes } from "./use-global-workspace-notes";
+import { AccountNeededNote } from "@/components/device/account-needed-note";
+import { useIsDeviceFile } from "../viewer-mode";
 
 const RAIL_ROOT_ID = "viewer-notes-rail-root";
 
@@ -80,6 +82,8 @@ export function GlobalWorkspacePanel({
   railControls,
   portalRootId = RAIL_ROOT_ID,
 }: GlobalWorkspacePanelProps) {
+  // A PDF opened with no account has no notes, media or recordings to show.
+  const deviceFile = useIsDeviceFile();
   const { content, handleNotesChange } = useGlobalWorkspaceNotes({
     walkthroughId,
     notes,
@@ -154,47 +158,55 @@ export function GlobalWorkspacePanel({
         }
       }}
     >
-      {activeTab === "notes" ? (
-        <div className="h-full p-3">
-          <DeferredTipTapEditor
-            content={content}
-            placeholder="Notes for the whole walkthrough - type anything you want to remember."
-            density="full"
-            onChange={handleNotesChange}
+      {deviceFile ? (
+        <AccountNeededNote>
+          Notes, media, audio and summaries are part of a walkthrough in an account.
+        </AccountNeededNote>
+      ) : (
+        <>
+        {activeTab === "notes" ? (
+          <div className="h-full p-3">
+            <DeferredTipTapEditor
+              content={content}
+              placeholder="Notes for the whole walkthrough - type anything you want to remember."
+              density="full"
+              onChange={handleNotesChange}
+              toolbarLoadout={toolbarLoadout}
+              toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
+              dispatch={dispatch}
+            />
+          </div>
+        ) : null}
+
+        {activeTab === "media" ? (
+          <GlobalWorkspaceMediaTab
+            walkthroughId={walkthroughId}
+            globalMedia={globalMedia}
+          />
+        ) : null}
+
+        {activeTab === "audio" ? (
+          <GlobalWorkspaceAudioTab {...audioWorkspace.audioTab} />
+        ) : null}
+
+        {activeTab === "actions" ? (
+          <GlobalWorkspaceMeetingNotesTab
+            walkthroughId={walkthroughId}
+            completedRecordingCount={audioWorkspace.completedRecordings.length}
+            recordingIndex={audioWorkspace.recordingIndex}
+            startedAt={audioWorkspace.selectedRecording?.started_at}
+            selectedInsight={audioWorkspace.selectedInsight}
+            selectedActionItems={audioWorkspace.selectedActionItems}
+            transcriptText={audioWorkspace.transcriptText}
             toolbarLoadout={toolbarLoadout}
             toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
             dispatch={dispatch}
+            onRecordingIndexChange={audioWorkspace.setRecordingIndex}
+            onMeetingNotesSaved={audioWorkspace.handleMeetingNotesSaved}
           />
-        </div>
-      ) : null}
-
-      {activeTab === "media" ? (
-        <GlobalWorkspaceMediaTab
-          walkthroughId={walkthroughId}
-          globalMedia={globalMedia}
-        />
-      ) : null}
-
-      {activeTab === "audio" ? (
-        <GlobalWorkspaceAudioTab {...audioWorkspace.audioTab} />
-      ) : null}
-
-      {activeTab === "actions" ? (
-        <GlobalWorkspaceMeetingNotesTab
-          walkthroughId={walkthroughId}
-          completedRecordingCount={audioWorkspace.completedRecordings.length}
-          recordingIndex={audioWorkspace.recordingIndex}
-          startedAt={audioWorkspace.selectedRecording?.started_at}
-          selectedInsight={audioWorkspace.selectedInsight}
-          selectedActionItems={audioWorkspace.selectedActionItems}
-          transcriptText={audioWorkspace.transcriptText}
-          toolbarLoadout={toolbarLoadout}
-          toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
-          dispatch={dispatch}
-          onRecordingIndexChange={audioWorkspace.setRecordingIndex}
-          onMeetingNotesSaved={audioWorkspace.handleMeetingNotesSaved}
-        />
-      ) : null}
+        ) : null}
+        </>
+      )}
     </GlobalWorkspaceRail>
   );
 

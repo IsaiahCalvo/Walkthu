@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
+import { mutateSavedAnnotationsAction } from "@/lib/device-walkthrough/annotation-saves";
 import type { OptimisticAnnotationPatch } from "./stroke-layer-model";
 import {
   recordForRow,

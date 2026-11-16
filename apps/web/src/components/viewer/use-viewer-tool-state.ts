@@ -18,10 +18,16 @@ export function useViewerToolState({
   initialTool,
   readonly,
   isActive,
+  refuseTool,
 }: {
   initialTool: ToolId;
   readonly: boolean;
   isActive: boolean;
+  /**
+   * True for a tool that can't be used here (a no-account file has no
+   * nodes); it also tells the person why. Must keep its identity.
+   */
+  refuseTool?: (tool: ToolId) => boolean;
 }) {
   const [activeTool, setActiveToolState] = useState<ToolId>(() =>
     normalizeToolForMode(initialTool, readonly),
@@ -33,11 +39,12 @@ export function useViewerToolState({
     (tool: ToolId) => {
       const nextTool = normalizeToolForMode(tool, readonly);
       if (readonly && nextTool !== tool) return;
+      if (refuseTool?.(nextTool)) return;
       spacePanRestoreToolRef.current = null;
       activeToolRef.current = nextTool;
       setActiveToolState(nextTool);
     },
-    [readonly],
+    [readonly, refuseTool],
   );
 
   useEffect(() => {
@@ -85,6 +92,7 @@ export function useViewerToolState({
       const nextTool = getViewerToolHotkey(event.key);
       if (!nextTool) return;
       if (readonly && !READONLY_TOOL_IDS.has(nextTool)) return;
+      if (refuseTool?.(nextTool)) return;
       event.preventDefault();
       spacePanRestoreToolRef.current = null;
       activeToolRef.current = nextTool;
@@ -107,7 +115,7 @@ export function useViewerToolState({
       window.removeEventListener("blur", restoreSpacePanTool);
       restoreSpacePanTool();
     };
-  }, [isActive, readonly, restoreSpacePanTool]);
+  }, [isActive, readonly, refuseTool, restoreSpacePanTool]);
 
   return { activeTool, setActiveTool };
 }

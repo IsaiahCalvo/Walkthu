@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { copyPageAction, savePageOrderAction } from "@/app/actions/page-order-actions";
+import { copyPageAction, savePageOrderAction } from "@/lib/device-walkthrough/page-order-saves";
 import type { PageOrderReference } from "@/lib/page-order";
 
 const EMPTY_ORDER: PageOrderReference[] = [];
