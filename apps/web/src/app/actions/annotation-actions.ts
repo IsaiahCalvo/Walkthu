@@ -103,6 +103,7 @@ export type AnnotationStroke = {
   locked?: boolean;
   groupId?: string;
   layerId?: string;
+  image?: CanonicalAnnotationStroke["image"];
 };
 
 export type CreateAnnotationInput = {

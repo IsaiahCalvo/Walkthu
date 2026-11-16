@@ -68,6 +68,10 @@ export const FEATURE_FLAGS = Object.freeze({
     label: "Layers tab in the side panel: put marks on layers, hide a layer, fade the page",
     stage: "beta",
   }),
+  "insert-image": Object.freeze({
+    label: "Image button in the toolbar, and paste a picture onto a page as a mark",
+    stage: "beta",
+  }),
   "group-marks": Object.freeze({
     label: "Group / Ungroup in the mark menu: a click on any member picks the whole group",
     stage: "beta",

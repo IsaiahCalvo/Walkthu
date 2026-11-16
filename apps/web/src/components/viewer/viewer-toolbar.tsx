@@ -1,6 +1,7 @@
 "use client";
 
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { pickImageToInsert } from "@/lib/inserted-image";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -458,6 +459,7 @@ export function ViewerToolbar({
 }: Props) {
   const isReadonly = useIsReadonly();
   const activeViewer = useViewerActiveState();
+  const insertImageOn = useWebFeatureOn("insert-image");
   const strokeStyles = useStrokeStyles();
   const favoriteTools = useFavoriteTools();
   const favoriteStore = getFavoriteToolsStore();
@@ -553,6 +555,24 @@ export function ViewerToolbar({
               onClick={handleClick}
             />
           ))}
+          {insertImageOn && activeViewer.walkthroughId ? (
+            <ToolButtonTooltip label="Image">
+              <button
+                type="button"
+                aria-label="Add an image"
+                onClick={() => {
+                  if (activeViewer.walkthroughId) pickImageToInsert(activeViewer.walkthroughId);
+                }}
+                className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+              >
+                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" {...lineAttrs()}>
+                  <rect x="3" y="4" width="14" height="12" rx="1.5" />
+                  <circle cx="7.5" cy="8.5" r="1.4" />
+                  <path d="M3.5 14.5l4.5-4 3 2.5 2.5-2 3 3" />
+                </svg>
+              </button>
+            </ToolButtonTooltip>
+          ) : null}
         </div>
       ) : null}
     </div>

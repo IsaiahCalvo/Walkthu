@@ -7,7 +7,8 @@
 
 import { isAddedPageIndex } from "@/lib/page-order";
 import { PDFArray, PDFName, PDFNumber, PDFWriter } from "pdf-lib";
-import type { PDFDocument, PDFPage } from "pdf-lib";
+import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
+import { imageBytes } from "@/lib/inserted-image";
 import { writeAndAttach, type AdapterContext } from "./adapters";
 import {
   displayedPageBox,
@@ -161,7 +162,30 @@ function subtypeOf(annotation: ExportAnnotation): string {
       return "FreeText";
     case "highlight":
       return "Highlight";
+    case "image":
+      return "Stamp";
   }
+}
+
+/** Embeds each picture once, before any page changes; keyed by annotation id. */
+async function embedImages(
+  pdfDoc: PDFDocument,
+  annotations: readonly ExportAnnotation[],
+): Promise<Map<string, PDFRef>> {
+  const refs = new Map<string, PDFRef>();
+  for (const annotation of annotations) {
+    if (annotation.type !== "image") continue;
+    const picture = imageBytes(annotation.src);
+    if (!picture) throw new UnsupportedPdfExportError("An image annotation could not be read.");
+    try {
+      const embedded =
+        picture.kind === "png" ? await pdfDoc.embedPng(picture.bytes) : await pdfDoc.embedJpg(picture.bytes);
+      refs.set(annotation.id, embedded.ref);
+    } catch {
+      throw new UnsupportedPdfExportError("An image annotation could not be read.");
+    }
+  }
+  return refs;
 }
 
 async function enforceOutputAllocationLimit(pdfDoc: PDFDocument): Promise<number> {
@@ -213,8 +237,10 @@ export async function bakeAnnotationsIntoPdf(
     );
   }
   const totalPoints = allAnnotations.reduce((sum, annotation) => sum + pointCount(annotation), 0);
+  // A picture adds its image and see-through mask to the annotation's two.
+  const imageCount = allAnnotations.filter((annotation) => annotation.type === "image").length;
   if (
-    allAnnotations.length * PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION >
+    allAnnotations.length * PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION + imageCount * 2 >
     PDF_EXPORT_LIMITS.maxGeneratedObjects
   ) {
     throw new PdfExportError("The export would create too many PDF objects.");
@@ -242,6 +268,8 @@ export async function bakeAnnotationsIntoPdf(
   // are rejected even when the saved-annotation snapshot is empty or touches
   // only a different page.
   enforceSourceNativeAnnotationLimit(pdfDoc);
+  const images = await embedImages(pdfDoc, allAnnotations);
+  throwIfPdfExportAborted(options.signal);
   const pageLayout = resolveExportPageLayout(options.pageLayout, pageCount);
   const keptPages = pageLayout ? new Set(pageLayout) : null;
   // Added pages (blank pages and copies) go on the end first, so their marks
@@ -286,6 +314,7 @@ export async function bakeAnnotationsIntoPdf(
       media,
       rotation,
       userUnit: pageUserUnit(page),
+      images,
     };
 
     for (const annotation of annotations) {
@@ -323,8 +352,8 @@ export async function bakeAnnotationsIntoPdf(
     );
   }
   throwIfPdfExportAborted(options.signal);
-  // Nothing in this export lane queues embeddable fonts/images, but flushing
-  // keeps the size preflight exact if that changes. Default-page insertion and
+  // Pictures (Images on a page) are queued embeds: flushing writes them now so
+  // the size preflight below is exact. Default-page insertion and
   // field appearance updates stay disabled so save cannot add objects after it.
   await pdfDoc.flush();
   const expectedOutputSize = await enforceOutputAllocationLimit(pdfDoc);

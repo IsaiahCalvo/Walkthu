@@ -159,8 +159,21 @@ export type ExportStamp = {
   opacity: number;
 };
 
+/**
+ * A picture placed on the page (Images on a page): drawn to fill its four
+ * corners, given top-left, top-right, bottom-right, bottom-left.
+ */
+export type ExportImage = {
+  type: "image";
+  id: string;
+  corners: [PctPoint, PctPoint, PctPoint, PctPoint];
+  src: string;
+  opacity: number;
+};
+
 export type ExportAnnotation =
   | ExportInk
+  | ExportImage
   | ExportStamp
   | ExportMeasureLabel
   | ExportPolygon
