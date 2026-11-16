@@ -18,4 +18,10 @@ describe("parseAuthCallback", () => {
     expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}`)).toBeNull();
     expect(parseAuthCallback(null)).toBeNull();
   });
+
+  it("reads Expo Go's return link", () => {
+    const go = "exp://192.168.1.5:8081/--/auth-callback";
+    expect(parseAuthCallback(`${go}?code=xyz`, go)).toEqual({ kind: "code", code: "xyz" });
+    expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}?code=xyz`, go)).toBeNull();
+  });
 });
