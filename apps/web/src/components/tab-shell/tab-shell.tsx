@@ -64,6 +64,16 @@ export function TabShell({ user, children }: Props) {
     ? viewerLoadErrors.get(activeWalkthroughId) ?? null
     : null;
 
+  // Loaded walkthroughs name their tabs (a tab opened from a link has none).
+  const { nameTabs } = tab;
+  useEffect(() => {
+    const names = new Map<string, string>();
+    for (const [walkthroughId, details] of viewerRegistry) {
+      if (typeof details.name === "string") names.set(walkthroughId, details.name);
+    }
+    if (names.size > 0) nameTabs(names);
+  }, [viewerRegistry, nameTabs]);
+
   useHomeStatDeltas();
   useDisableNativeZoom();
 

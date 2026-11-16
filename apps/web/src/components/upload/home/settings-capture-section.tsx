@@ -180,8 +180,9 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
       <div
         className="sticky bottom-0 z-10 mt-12 flex flex-wrap items-center gap-3 py-5"
         style={{
-          background:
-            "linear-gradient(180deg, transparent, var(--paper) 40%)",
+          // Solid, so rows scrolling under the bar never show through it.
+          background: "var(--paper)",
+          borderTop: "1px solid var(--rule)",
         }}
       >
         <span

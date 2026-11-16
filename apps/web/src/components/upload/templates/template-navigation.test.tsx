@@ -103,10 +103,13 @@ describe("template navigation", () => {
         templates={[]}
         selectedTemplateId=""
         onSelectTemplate={onSelectTemplate}
+        onStartSelect={vi.fn()}
       />,
     );
 
     expect(screen.getByText("No templates yet.")).toBeTruthy();
+    // Nothing to select, so no Select button at all.
+    expect(screen.queryByRole("button", { name: "Select" })).toBeNull();
 
     const first = template("template-1", "Electrical", [
       nodeType("type-1", "Door"),
