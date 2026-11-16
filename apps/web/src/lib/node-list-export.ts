@@ -8,14 +8,15 @@ import type {
 
 /**
  * The node list a design engineer takes into Plot: one row per node with
- * where it is, what type it is, the salesperson's notes, how much media it
+ * where it is, its Category, the salesperson's notes, how much media it
  * holds, and what was said while it was being recorded. Survey's Excel
  * export is the model; this is one-way, a file to read, not a sync.
  */
 
 export const NODE_LIST_COLUMNS = [
   "Node",
-  "Type",
+  // The suite word (docs/suite/SUITE-RULES.md); Walkthru's old name was "Node type".
+  "Category",
   "Plan",
   "Page",
   // Suite fields (KAL-587). Empty unless the `suite` flag loaded them.
@@ -94,6 +95,9 @@ function clip(text: string) {
   return text.length > MAX_CELL_CHARS ? `${text.slice(0, MAX_CELL_CHARS - 1)}…` : text;
 }
 
+// "Node 2" before "Node 10", and C-1-02 before C-1-10.
+const byName = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+
 export function buildNodeListRows(input: NodeListInput): string[][] {
   const floorOrder = new Map(
     [...input.floors]
@@ -114,7 +118,12 @@ export function buildNodeListRows(input: NodeListInput): string[][] {
     .sort((a, b) => {
       const floorA = floorOrder.get(a.node.floor_id)?.index ?? Number.MAX_SAFE_INTEGER;
       const floorB = floorOrder.get(b.node.floor_id)?.index ?? Number.MAX_SAFE_INTEGER;
-      return floorA - floorB || a.node.pageIndex - b.node.pageIndex || a.order - b.order;
+      return (
+        floorA - floorB ||
+        a.node.pageIndex - b.node.pageIndex ||
+        byName.compare(a.node.title, b.node.title) ||
+        a.order - b.order
+      );
     });
 
   return nodes.map(({ node }) => {
