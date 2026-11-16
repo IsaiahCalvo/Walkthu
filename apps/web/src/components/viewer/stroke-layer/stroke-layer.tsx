@@ -188,6 +188,7 @@ import { stampLayout } from "@/lib/stamp-layout";
 import { markupLinePlacement, squigglyPoints, type PctRect, type TextMarkupKind } from "@/lib/text-markup";
 import type { PageTextData } from "../floor-rail-pdf";
 import { loadTextForPage } from "../text-highlight/page-text-registry";
+import { getRulerPlace, projectOntoEdge, rulerEdgeNear, type RulerEdge } from "../ruler";
 import {
   TEXT_HIGHLIGHT_OPACITY,
   pickTextBetween,
@@ -1135,11 +1136,11 @@ function PageStrokeOverlay({
     return () => observer.disconnect();
   }, []);
 
-  const eventToPercent = useCallback(
-    (e: ReactPointerEvent<SVGSVGElement>): StrokePoint | null => {
+  const clientToPercent = useCallback(
+    (clientX: number, clientY: number): StrokePoint | null => {
       const svg = svgRef.current;
       if (!svg) return null;
-      const local = clientPointInSvg(svg, e.clientX, e.clientY);
+      const local = clientPointInSvg(svg, clientX, clientY);
       const width = svg.clientWidth || pageRect.w;
       const height = svg.clientHeight || pageRect.h;
       if (!local || width <= 0 || height <= 0) return null;
@@ -1151,6 +1152,23 @@ function PageStrokeOverlay({
       };
     },
     [pageRect.h, pageRect.w],
+  );
+  const eventToPercent = useCallback(
+    (e: ReactPointerEvent<SVGSVGElement>): StrokePoint | null =>
+      clientToPercent(e.clientX, e.clientY),
+    [clientToPercent],
+  );
+  // Ruler (Nightly): a pen or highlighter line started just outside one of
+  // its long edges runs along that edge, so it comes out straight.
+  const rulerEdgeRef = useRef<RulerEdge | null>(null);
+  const eventToStrokePercent = useCallback(
+    (e: ReactPointerEvent<SVGSVGElement>): StrokePoint | null => {
+      const edge = rulerEdgeRef.current;
+      if (!edge) return clientToPercent(e.clientX, e.clientY);
+      const at = projectOntoEdge(edge, e.clientX, e.clientY);
+      return clientToPercent(at.x, at.y);
+    },
+    [clientToPercent],
   );
 
   const previewPartialErase = useCallback(
@@ -1589,7 +1607,10 @@ function PageStrokeOverlay({
       if (!isDrawingToolActive && !isShapeToolActive) return;
       // Drawing tools always start fresh ink; saved-stroke hit targets only
       // mount for select and whole-erase modes.
-      const point = eventToPercent(e);
+      const ruler =
+        activeTool === "pen" || activeTool === "highlighter" ? getRulerPlace() : null;
+      rulerEdgeRef.current = ruler ? rulerEdgeNear(ruler, e.clientX, e.clientY) : null;
+      const point = eventToStrokePercent(e);
       if (!point) return;
       e.preventDefault();
       // Capture the pointer so move/up keep firing even if the cursor leaves
@@ -1639,6 +1660,7 @@ function PageStrokeOverlay({
       canMutate,
       commitPathDraft,
       eventToPercent,
+      eventToStrokePercent,
       floorId,
       isDrawingToolActive,
       isShapeToolActive,
@@ -1785,7 +1807,7 @@ function PageStrokeOverlay({
       }
       if (!liveStroke) return;
       if (e.pointerId !== liveStroke.pointerId) return;
-      const point = eventToPercent(e);
+      const point = liveStroke.shapeTool ? eventToPercent(e) : eventToStrokePercent(e);
       if (!point) return;
       if (liveStroke.shapeTool) {
         setShapeConstrain(e.shiftKey);
@@ -1805,6 +1827,7 @@ function PageStrokeOverlay({
     },
     [
       eventToPercent,
+      eventToStrokePercent,
       liveStroke,
       onStrokePoint,
       pageKey,

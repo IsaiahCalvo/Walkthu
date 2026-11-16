@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
+import { RULER_WIDTH, setRulerOn, setRulerPlace } from "../ruler";
 
 const createAnnotationAction = vi.fn();
 vi.mock("@/app/actions/annotation-actions", () => ({
@@ -105,7 +106,7 @@ describe("StrokeLayer polyline and polygon", () => {
     );
   }
 
-  function renderLayer(activeTool: "shape-polyline" | "shape-polygon") {
+  function renderLayer(activeTool: "shape-polyline" | "shape-polygon" | "pen") {
     const view = render(layer(activeTool));
     return waitFor(() => {
       const element = document.querySelector<SVGSVGElement>(
@@ -186,5 +187,28 @@ describe("StrokeLayer polyline and polygon", () => {
     svg.view.rerender(layer("pen"));
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     expect(createAnnotationAction.mock.calls[0]![0].stroke.points).toHaveLength(2);
+  });
+
+  it("runs a pen line along the ruler's edge", async () => {
+    setRulerPlace({ cx: 500, cy: 250, angle: 0, length: 600 });
+    setRulerOn(true);
+    try {
+      const svg = await renderLayer("pen");
+      const edgeY = 250 - RULER_WIDTH / 2;
+      fireEvent.pointerDown(svg, { pointerId: 1, button: 0, clientX: 300, clientY: edgeY - 8 });
+      fireEvent.pointerMove(svg, { pointerId: 1, clientX: 400, clientY: edgeY - 20 });
+      fireEvent.pointerMove(svg, { pointerId: 1, clientX: 500, clientY: edgeY - 3 });
+      fireEvent.pointerUp(svg, { pointerId: 1, button: 0, clientX: 500, clientY: edgeY - 3 });
+      await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+      const points = createAnnotationAction.mock.calls[0]![0].stroke.points as Array<{
+        xPct: number;
+        yPct: number;
+      }>;
+      expect(points.length).toBeGreaterThan(1);
+      for (const point of points) expect(point.yPct).toBeCloseTo(edgeY / 500, 5);
+    } finally {
+      setRulerOn(false);
+      setRulerPlace(null);
+    }
   });
 });
