@@ -60,9 +60,9 @@ Do these in order, every time.
 ## One look for every control
 
 Owner, 2026-11-16: hover, press, drag and drop must look and act the same in
-all three apps (KAL-657). Each app keeps its own colours (Plot is light,
-Survey and Walkthru are dark). The steps, the timing and the cursors below
-are the same everywhere. A control that skips a step is a bug.
+all three apps (KAL-657). The colours come from the colour set below
+(KAL-663). The steps, the timing and the cursors below are the same
+everywhere. A control that skips a step is a bug.
 
 ### The states
 
@@ -122,12 +122,12 @@ follow steps 1 and 2 for the cursor, then move with the pointer with no lift.
 | | Survey | Walkthru | Plot |
 | --- | --- | --- | --- |
 | Hover | `--hover` | `--state-hover` (a light tint, so it works over any fill) | `--fill` |
-| Pressed | `--pressed` | `--state-pressed` (a dark tint, for the same reason) | to add |
+| Pressed | `--pressed` | `--state-pressed` (a dark tint, for the same reason) | `--pressed` |
 | Selected | `--surface-3` | `--accent-bg` | `--accent-wash` |
-| Coloured button: hover, pressed | `--accent-light`, `--accent-press` | `--accent-hover`, `--accent-pressed` (coral); `--ink-hover`, `--ink-pressed` (light); `--danger-hover`, `--danger-pressed` (red) | `--accent-hover`, pressed to add |
+| Coloured button: hover, pressed | `--accent-light`, `--accent-press` | `--accent-hover`, `--accent-pressed` (coral); `--ink-hover`, `--ink-pressed` (light); `--danger-hover`, `--danger-pressed` (red) | `--accent-hover`, `--accent-press` (coral); `--error-hover`, `--error-press` (red) |
 | Focus ring | `--focus`, 2px | `--focus`, 2px; `src/lib/focus-ring-source.ts` | `--focus-ring`, 2px |
-| State time | `--motion-state` | `--motion-state`, `--ease-state` | to add; hovers were instant |
-| Drag | `--drag-lift-*`, `--motion-drag`, `src/reorder/dragMotion.js` | to add | to add |
+| State time | `--motion-state` | `--motion-state`, `--ease-state` | `--motion-state` |
+| Drag | `--drag-lift-*`, `--motion-drag`, `src/reorder/dragMotion.js` | to add | `--drag-lift-*`, `--drop-outline`, `--motion-drag` |
 | Files | `src/styles/tokens.css`, `src/styles/states.css` | `apps/web/src/app/globals.css` | `src/styles/base.css`, `DESIGN.md` |
 
 Survey has the full set today and is the one to copy the behaviour from.
@@ -229,12 +229,12 @@ Words drawn on a page keep the font their mark picked.
 | panel | `--surface-2`, `--panel-bg` | `--bg-canvas`, `--bg-elev-1`, `--paper` | `--chrome`, `--panel` |
 | raised | `--hover` (raised-2 is `--surface-3`) | `--bg-elev-2` (raised-2 is `--bg-elev-3`) | `--fill` |
 | line, line-strong | `--border` | `--border-1`, `--border-2`, `--rule`, `--rule-strong` | `--hairline-mid`, `--hairline-strong` |
-| edge | `--border-strong` | `--edge` | to add |
+| edge | `--border-strong` | `--edge` | `--edge` |
 | text, text-2, text-3 | `--text-1`, `--text-2`, `--text-3` | `--text-primary`, `--text-secondary`, `--text-muted`, `--ink`, `--ink-soft`, `--ink-muted` | `--ink`, `--ink-body`, `--ink-muted` |
 | text-off | `--text-disabled` | `--text-off` | to add |
 | coral | `--accent` | `--accent` | `--accent` |
 | on-coral | `--accent-text` | `--on-accent` | `--ink-inverse` |
-| danger | `--danger`, `--danger-text` | `--destructive`, `--danger-text`; words on a red fill `--on-destructive` | `--error` |
+| danger | `--danger`, `--danger-text` | `--destructive`, `--danger-text`; words on a red fill `--on-destructive` | `--error`, `--error-text` |
 | ok, warn | `--success`, `--warning` | `--ok`, `--warn` | `--ok`, `--warn` |
 | scrim, floating shadow | to add | `--scrim`; `--shadow-float` with `--float-hairline` | to add |
 | Files | `src/styles/tokens.css`, `src/suiteLook.js` | `apps/web/src/app/globals.css` | `src/styles/tokens.css` |
@@ -249,6 +249,9 @@ Walkthru: built (KAL-663, PR 218). Light mode sits on
 `html[data-theme="light"]`. Appearance is in Settings, behind the Nightly
 flag `appearance`, saved in `walkthrough.appearance`. The first-paint script
 comes from `apps/web/src/lib/appearance.ts`.
+
+Plot: built and shipped, no flag (KAL-663, PR 420). Plot opens light until
+the user picks.
 
 ## Shared words
 
