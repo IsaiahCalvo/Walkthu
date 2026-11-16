@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ExpoLinking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
@@ -20,6 +20,18 @@ export function AuthScreen() {
   const [pending, setPending] = useState<MobileOAuthProvider | "finishing" | null>(null);
   // The in-app browser and the link listener can both hand back the same code.
   const usedCodes = useRef(new Set<string>());
+  // Testers and app-store reviewers have no Google or Microsoft account for
+  // the app: a long press on the logo shows an email sign-in for them.
+  const [testerOpen, setTesterOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  async function testerSignIn() {
+    setPending("finishing");
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setPending(null);
+    if (error) Alert.alert("Sign-in failed", error.message);
+  }
 
   async function finish(url: string | null) {
     const answer = parseAuthCallback(url, AUTH_CALLBACK);
@@ -68,7 +80,9 @@ export function AuthScreen() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
-      <WalkthroughLogo size={30} color={colors.ink} />
+      <Pressable onLongPress={() => setTesterOpen(true)} delayLongPress={1200} accessibilityLabel="Walkthrough">
+        <WalkthroughLogo size={30} color={colors.ink} />
+      </Pressable>
       <View style={styles.middle}>
         <Text style={styles.title}>Walk the site.{"\n"}Drop nodes as you go.</Text>
         <Text style={[type.body, styles.lead]}>
@@ -89,6 +103,39 @@ export function AuthScreen() {
             </Pressable>
           ))}
         </View>
+        {testerOpen ? (
+          <View style={styles.buttons}>
+            <TextInput
+              accessibilityLabel="Tester email"
+              autoCapitalize="none"
+              autoCorrect={false}
+              inputMode="email"
+              placeholder="Tester email"
+              placeholderTextColor={colors.inkQuiet}
+              value={email}
+              onChangeText={setEmail}
+              style={styles.input}
+            />
+            <TextInput
+              accessibilityLabel="Tester password"
+              placeholder="Password"
+              placeholderTextColor={colors.inkQuiet}
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+              onSubmitEditing={() => void testerSignIn()}
+              style={styles.input}
+            />
+            <Pressable
+              accessibilityRole="button"
+              disabled={pending !== null || !email.trim() || !password}
+              onPress={() => void testerSignIn()}
+              style={({ pressed }) => [styles.provider, styles.tester, pressed && styles.pressed]}
+            >
+              <Text style={styles.providerText}>Sign in as a tester</Text>
+            </Pressable>
+          </View>
+        ) : null}
         {pending === "finishing" ? <Text style={[type.meta, styles.finishing]}>Finishing sign-in…</Text> : null}
       </View>
       <Text style={[type.meta, styles.foot]}>Your walkthroughs save on this phone and sync when there is signal.</Text>
@@ -136,6 +183,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper,
   },
   providerText: { flex: 1, fontFamily: fonts.medium, fontSize: 15.5, color: colors.ink },
+  input: {
+    height: 46,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    borderRadius: radius,
+    backgroundColor: colors.paperDeep,
+    color: colors.ink,
+    fontFamily: fonts.regular,
+    fontSize: 15,
+  },
+  tester: { justifyContent: "center" },
   spinner: { marginLeft: "auto" },
   pressed: { backgroundColor: colors.paperRaised },
   dim: { opacity: 0.45 },

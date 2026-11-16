@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
+  Animated,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -111,14 +111,29 @@ export function Sheet({
   footer?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const slide = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!visible) return;
+    slide.setValue(0);
+    Animated.timing(slide, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+  }, [visible, slide]);
+  if (!visible) return null;
+  // A plain overlay, not a native Modal: iOS will not open one Modal (the
+  // camera, or the next sheet) while another is still closing.
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <View style={styles.sheetLayer}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.sheetBackdrop}
       >
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <Animated.View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom, 12) },
+            { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [320, 0] }) }] },
+          ]}
+        >
           <View style={styles.grabber} />
           <View style={styles.sheetHead}>
             <Text style={type.title} numberOfLines={1}>
@@ -132,9 +147,9 @@ export function Sheet({
             {children}
           </ScrollView>
           {footer ? <View style={styles.sheetFooter}>{footer}</View> : null}
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
-    </Modal>
+    </View>
   );
 }
 
@@ -171,6 +186,7 @@ const styles = StyleSheet.create({
     borderRadius: radius,
   },
   iconButtonActive: { backgroundColor: colors.accentTint },
+  sheetLayer: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, elevation: 50 },
   sheetBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "#00000080" },
   sheet: {
     maxHeight: "85%",
