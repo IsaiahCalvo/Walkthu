@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { MOBILE_AUTH_CALLBACK, parseAuthCallback } from "./oauthCallback";
+
+describe("parseAuthCallback", () => {
+  it("reads the one-time code", () => {
+    expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}?code=abc123`)).toEqual({ kind: "code", code: "abc123" });
+    expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}#code=abc123`)).toEqual({ kind: "code", code: "abc123" });
+  });
+
+  it("reads an error from the sign-in server", () => {
+    expect(
+      parseAuthCallback(`${MOBILE_AUTH_CALLBACK}?error=access_denied&error_description=User+cancelled`),
+    ).toEqual({ kind: "error", message: "User cancelled" });
+  });
+
+  it("ignores other links", () => {
+    expect(parseAuthCallback("walkthrough://walkthroughs/1")).toBeNull();
+    expect(parseAuthCallback(`${MOBILE_AUTH_CALLBACK}`)).toBeNull();
+    expect(parseAuthCallback(null)).toBeNull();
+  });
+});
