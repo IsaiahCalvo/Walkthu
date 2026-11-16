@@ -3,7 +3,8 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/lib/supabase";
-import { colors, fonts, radius, type } from "@/theme";
+import { fonts, radius } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 
 type TemplateRow = { id: string; name: string; categories: Array<{ id: string; name: string; color: string | null }> };
 
@@ -38,6 +39,8 @@ async function loadTemplates(): Promise<TemplateRow[]> {
 
 /** Templates and their Categories, as on the desktop's Templates page. Read here, edited on the web. */
 export function TemplatesTab({ userId }: { userId: string }) {
+  const { colors, type } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [rows, setRows] = useState<TemplateRow[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -102,7 +105,7 @@ export function TemplatesTab({ userId }: { userId: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   titleRow: { flexDirection: "row", alignItems: "baseline", gap: 10, paddingHorizontal: 16 },
   count: { fontFamily: fonts.mono, fontSize: 13, color: colors.inkMuted },
@@ -139,4 +142,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     color: colors.inkMuted,
   },
-});
+}));

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
@@ -23,9 +23,19 @@ import { startSyncCoordinator } from "@/sync/syncCoordinator";
 import { TabBar, type HomeTab } from "@/features/shell/TabBar";
 import { TemplatesTab } from "@/features/home/TemplatesTab";
 import { SettingsTab } from "@/features/home/SettingsTab";
-import { colors } from "@/theme";
+import { AppearanceProvider, makeStyles, useTheme } from "@/appearance";
 
 export default function App() {
+  return (
+    <AppearanceProvider>
+      <AppShell />
+    </AppearanceProvider>
+  );
+}
+
+function AppShell() {
+  const { theme } = useTheme();
+  const styles = useStyles();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeWalkthrough, setActiveWalkthrough] =
@@ -80,7 +90,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style={theme === "light" ? "dark" : "light"} />
       {!session ? (
         <AuthScreen />
       ) : activeWalkthrough ? (
@@ -111,7 +121,7 @@ export default function App() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   loading: {
     flex: 1,
     alignItems: "center",
@@ -119,4 +129,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paperDeep,
   },
   home: { flex: 1, backgroundColor: colors.paperDeep },
-});
+}));

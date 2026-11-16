@@ -2,7 +2,8 @@ import type { ComponentType } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FileText, LayoutTemplate, Settings } from "lucide-react-native";
-import { colors, fonts } from "@/theme";
+import { fonts } from "@/theme";
+import { makeStyles, useTheme } from "@/appearance";
 
 export type HomeTab = "walkthroughs" | "templates" | "settings";
 
@@ -14,6 +15,8 @@ const TABS: Array<{ id: HomeTab; label: string; Icon: ComponentType<{ size?: num
 
 /** The bottom bar Survey's phone app uses, with the same three places as Walkthru's desktop sidebar. */
 export function TabBar({ tab, onChange }: { tab: HomeTab; onChange: (tab: HomeTab) => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom - 8, 6) }]} accessibilityRole="tablist">
@@ -37,7 +40,7 @@ export function TabBar({ tab, onChange }: { tab: HomeTab; onChange: (tab: HomeTa
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   bar: {
     flexDirection: "row",
     gap: 4,
@@ -60,4 +63,4 @@ const styles = StyleSheet.create({
   tabActive: { backgroundColor: colors.paperRaised, borderColor: colors.accent },
   label: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.inkMuted },
   labelActive: { color: colors.ink },
-});
+}));
