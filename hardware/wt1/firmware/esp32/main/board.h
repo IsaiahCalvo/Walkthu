@@ -18,8 +18,13 @@
 #include <stdbool.h>
 #include "driver/i2c_master.h"
 extern i2c_master_bus_handle_t g_i2c;
+/* Fault counters and WT_HEALTH_* sensor bits, reported to the app in STATUS (see hal_health). */
+extern volatile uint16_t g_i2c_errors, g_imu_overflows, g_sensor_faults;
 void board_init(void);
 void sensors_init(void);
 void radio_init(void);
 void ble_init(void);
 void store_init(void);
+void ble_scan_enable(bool on);
+/* CONTROL writes travel from the Bluetooth task to the main loop in this shape. */
+typedef struct { uint8_t len; uint8_t d[63]; } ctrl_msg_t;

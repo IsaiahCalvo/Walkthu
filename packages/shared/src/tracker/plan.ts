@@ -12,7 +12,56 @@ export type TrackerPlan = {
   floors: TrackerFloor[];
   /** walls shared by all Floors when a Floor has none of its own */
   walls: Wall[];
+  /** false when nobody set the plan's scale (an aerial photo, a sketch): the tracker then works the scale out itself */
+  scaleKnown?: boolean;
+  /** how far to trust the walls, 0..1: a CAD export is about 0.95, a sketch about 0.35. Default 0.95. */
+  wallTrust?: number;
+  /** the building's outline in metres, when known. Without it the box around the walls is used. */
+  outline?: [number, number][];
 };
+
+/** The directions the building's walls run in (radians, 0..PI/2), or null when the plan has no clear grid. */
+export function planAxis(walls: Wall[]): number | null {
+  const bins = new Float64Array(90);
+  let total = 0;
+  for (const w of walls) {
+    const L = Math.hypot(w[2] - w[0], w[3] - w[1]);
+    if (L < 0.5) continue;
+    let a = (Math.atan2(w[3] - w[1], w[2] - w[0]) * 180) / Math.PI;
+    a = ((a % 90) + 90) % 90;
+    bins[Math.floor(a) % 90] += L;
+    total += L;
+  }
+  if (total < 20) return null;
+  let best = 0, bestSum = 0;
+  for (let i = 0; i < 90; i++) {
+    let sum = 0;
+    for (let d = -4; d <= 4; d++) sum += bins[(i + d + 90) % 90];
+    if (sum > bestSum) {
+      bestSum = sum;
+      best = i;
+    }
+  }
+  if (bestSum / total < 0.6) return null;
+  // weighted mean inside the winning window (wrapping at 90)
+  let sx = 0, sy = 0;
+  for (let d = -4; d <= 4; d++) {
+    const b = (best + d + 90) % 90;
+    const ang = ((b + 0.5) * 4 * Math.PI) / 180;
+    sx += bins[b] * Math.cos(ang);
+    sy += bins[b] * Math.sin(ang);
+  }
+  return ((Math.atan2(sy, sx) / 4) + Math.PI * 2) % (Math.PI / 2);
+}
+
+export function insidePolygon(poly: [number, number][], x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
 
 export function pctToMetres(plan: TrackerPlan, xPct: number, yPct: number): [number, number] {
   return [(xPct * plan.pageW - plan.originPx[0]) / plan.pxPerM, (yPct * plan.pageH - plan.originPx[1]) / plan.pxPerM];

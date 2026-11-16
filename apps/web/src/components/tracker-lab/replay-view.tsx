@@ -5,7 +5,9 @@
 import { useEffect, useMemo, useState } from "react";
 import fixture from "./replay-fixture.json";
 
-type P = { ms: number; x: number; y: number; floor: number; s?: number };
+type P = { ms: number; x: number; y: number; floor: number; s?: number; c?: "g" | "f" | "p" };
+const SURE = { g: "Sure of the spot", f: "Rough area only", p: "Not sure where you are" } as const;
+const SURE_COLOUR = { g: "#2563eb", f: "#d97706", p: "#dc2626" } as const;
 type Fixture = {
   plan: { pxPerM: number; pageW: number; pageH: number; originPx: [number, number] };
   truth: P[];
@@ -67,6 +69,8 @@ export function ReplayView() {
   const track = which === "live" ? F.live : F.smoothed;
   const dot = at(track, ms);
   const truthNow = at(F.truth, ms);
+  // the grade comes from the live path: it is what the tracker itself believed at that moment
+  const sure = at(F.live, ms).c ?? "g";
   const floor = pinnedFloor ?? dot.floor;
   useEffect(() => {
     if (!playing) return;
@@ -135,8 +139,8 @@ export function ReplayView() {
             ))}
           {dot.floor === floor ? (
             <g>
-              <circle cx={px(dot.x)} cy={py(dot.y)} r={Math.max(14, (dot.s ?? 0.8) * F.plan.pxPerM)} fill="#2563eb" opacity={0.15} />
-              <circle cx={px(dot.x)} cy={py(dot.y)} r={12} fill="#2563eb" stroke="white" strokeWidth={4} />
+              <circle cx={px(dot.x)} cy={py(dot.y)} r={Math.max(14, (dot.s ?? 0.8) * F.plan.pxPerM)} fill={SURE_COLOUR[sure]} opacity={0.15} />
+              <circle cx={px(dot.x)} cy={py(dot.y)} r={12} fill={SURE_COLOUR[sure]} stroke="white" strokeWidth={4} />
             </g>
           ) : null}
         </svg>
@@ -149,7 +153,7 @@ export function ReplayView() {
         <span className="w-14 text-right font-mono text-sm">{Math.round((ms - start) / 1000)} s</span>
       </div>
       <p className="mt-2 text-sm text-[var(--text-muted)]" data-testid="replay-status">
-        Off by {err.toFixed(1)} m now{inDrop ? " · Bluetooth dropped: the tracker is saving to its memory" : ""}. Whole walk: {res.meanM.toFixed(1)} m on average, 9 in 10 points within{" "}
+        <span data-testid="replay-sure" style={{ color: SURE_COLOUR[sure] }}>{SURE[sure]}</span> · Off by {err.toFixed(1)} m now{inDrop ? " · Bluetooth dropped: the tracker is saving to its memory" : ""}. Whole walk: {res.meanM.toFixed(1)} m on average, 9 in 10 points within{" "}
         {res.p90M.toFixed(1)} m, right Floor {(res.floorRight * 100).toFixed(0)}% of the time.
       </p>
       <p className="mt-1 text-xs text-[var(--text-muted)]">

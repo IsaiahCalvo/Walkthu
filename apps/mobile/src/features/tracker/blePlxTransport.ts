@@ -84,8 +84,18 @@ const CHARS: Record<Characteristic, string> = {
   status: WT_UUID.status,
 };
 
+/** Notifications kept while nobody listens yet (pairing screen still up). Enough for minutes of an idle tracker. */
+const MAX_EARLY = 4096;
+
+/**
+ * When the app makes the BleManager (development build, later ticket), give it a
+ * `restoreStateIdentifier` so iOS can bring the app back into a live tracker link.
+ */
 export class BlePlxTrackerTransport implements TrackerTransport {
-  constructor(private manager: BleManagerLike) {}
+  constructor(
+    private manager: BleManagerLike,
+    private now: () => number = () => Date.now(),
+  ) {}
 
   scan(onFound: (t: FoundTracker) => void) {
     this.manager.startDeviceScan([WT_UUID.service], { allowDuplicates: true }, (error, device) => {
@@ -98,13 +108,36 @@ export class BlePlxTrackerTransport implements TrackerTransport {
 
   async connect(id: string): Promise<TrackerConnection> {
     this.manager.stopDeviceScan();
-    let device = await this.manager.connectToDevice(id, { requestMTU: 247 });
-    device = await device.discoverAllServicesAndCharacteristics();
-    // The tracker requires an encrypted link for everything except Identify. The
-    // first encrypted read makes iOS/Android show their own "Pair" prompt.
-    await device.readCharacteristicForService(WT_UUID.service, WT_UUID.status);
+    const d = await (await this.manager.connectToDevice(id, { requestMTU: 247 })).discoverAllServicesAndCharacteristics();
     const svc = WT_UUID.service;
-    const d = device;
+    type Listener = (ch: Characteristic, bytes: Uint8Array, receivedMs?: number) => void;
+    const listeners = new Set<Listener>();
+    let early: [Characteristic, Uint8Array, number][] = [];
+    // One subscription per characteristic for the life of the link, shared by every listener.
+    // A second native subscription would hand each packet over twice.
+    const monitor = (ch: Characteristic) =>
+      d.monitorCharacteristicForService(svc, CHARS[ch], (err, c) => {
+        const at = this.now(); // before any decoding: time sync depends on it
+        if (err || !c?.value) return;
+        const bytes = base64ToBytes(c.value);
+        if (listeners.size === 0) {
+          if (early.length < MAX_EARLY) early.push([ch, bytes, at]);
+          return;
+        }
+        for (const cb of [...listeners]) cb(ch, bytes, at);
+      });
+    // Subscribe to DATA before the first encrypted read. The tracker starts sending stored
+    // data as soon as the link is encrypted and subscribed, and deletes what it has sent;
+    // subscribing second would throw that data away.
+    const subs = [monitor("data"), monitor("control"), monitor("status")];
+    try {
+      // The first encrypted read makes iOS/Android show their own "Pair" prompt.
+      await d.readCharacteristicForService(svc, WT_UUID.status);
+    } catch (e) {
+      subs.forEach((s) => s.remove());
+      await d.cancelConnection().catch(() => {});
+      throw e;
+    }
     return {
       id,
       mtu: d.mtu,
@@ -113,18 +146,19 @@ export class BlePlxTrackerTransport implements TrackerTransport {
       },
       readStatus: async () => base64ToBytes((await d.readCharacteristicForService(svc, WT_UUID.status)).value ?? ""),
       onNotify: (cb) => {
-        const subs = (Object.keys(CHARS) as Characteristic[]).map((ch) =>
-          d.monitorCharacteristicForService(svc, CHARS[ch], (err, c) => {
-            if (!err && c?.value) cb(ch, base64ToBytes(c.value));
-          }),
-        );
-        return () => subs.forEach((s) => s.remove());
+        listeners.add(cb);
+        const waiting = early;
+        early = [];
+        for (const [ch, bytes, at] of waiting) cb(ch, bytes, at);
+        return () => listeners.delete(cb);
       },
       onDisconnect: (cb) => {
         const sub = d.onDisconnected(cb);
         return () => sub.remove();
       },
       disconnect: async () => {
+        subs.forEach((s) => s.remove());
+        listeners.clear();
         await d.cancelConnection();
       },
     };

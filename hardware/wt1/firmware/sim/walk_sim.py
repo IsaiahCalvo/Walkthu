@@ -8,9 +8,9 @@ Outputs (in OUT dir):
   plan.json  the plan (walls, scale) the tracker may use
   floor-1.svg, floor-2.svg  the Pages
 """
-import json, math, os, struct, sys
+import importlib, json, math, os, struct, sys
 import numpy as np
-import building as B
+B = importlib.import_module(os.environ.get("BUILDING", "building"))   # building.py, school.py, warehouse.py, tower.py
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
 SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 7
@@ -18,13 +18,17 @@ os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(SEED)
 HARD = float(os.environ.get("HARD", "1"))   # >1 scales sensor errors up
 PLAN_ERROR = os.environ.get("PLAN_ERROR") == "1"   # the plan shows a wall where room 203's door is
+MOUNT = os.environ.get("MOUNT", "belt")      # belt | lanyard (swings, hangs on the chest) | pocket (loose, tilted)
+TWIST = float(os.environ.get("TWIST", "0"))  # degrees the device turns on the body part-way through (lanyard flips, pocket shifts)
+NODE_FAR = float(os.environ.get("NODE_FAR", "0"))   # share of Nodes dropped from across the room (6 to 10 m off)
+START_OFF = float(os.environ.get("START_OFF", "0.4"))  # how far off the start tap is, metres (1 sigma)
 FS = 200.0; DT = 1 / FS
 G = 9.80665
 
 # ---------------- route ----------------
 # legs: ("walk", [(x,y),...], floor) | ("pause", seconds, tag) | ("stairs", [...]) | ("elevator", dz) | ("turn", deg)
 F1, F2 = 0, 1
-route = [
+DEFAULT_ROUTE = [
     ("pause", 15, "start"),
     ("walk", [(5, 11.5), (12, 11.5), (12, 10), (12, 6)]),
     ("pause", 20, "node:Camera in 102"),
@@ -48,12 +52,16 @@ route = [
     ("pause", 12, "end"),
 ]
 
+route = getattr(B, "ROUTE", DEFAULT_ROUTE)
+START = getattr(B, "START", (5.0, 11.5))
+NFLOORS = getattr(B, "FLOORS", 2)
+
 def smooth_heading(h_target, h_prev, tau=0.25):
     d = (h_target - h_prev + math.pi) % (2 * math.pi) - math.pi
     return h_prev + d * min(1.0, DT / tau)
 
 T = []  # rows: t, x, y, z, floor, heading(plan, rad, 0 = +x, CW positive since y down), speed, stepping(0/1), stair(0/1)
-state = dict(t=0.0, x=5.0, y=11.5, z=0.0, h=0.0, phase=0.0)
+state = dict(t=0.0, x=START[0], y=START[1], z=0.0, h=0.0, phase=0.0)
 events = []
 
 def emit(x, y, z, h, v, stepping, mode):
@@ -167,11 +175,19 @@ R_body = rot_zyx(yaw_w, pitch, roll)              # body -> world (body x forwar
 def Rm():
     base = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float).T  # columns: device axes in body frame
     base = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)     # device x=body x, device y=body z, device z=-body y
-    tilt = math.radians(9); ct, st = math.cos(tilt), math.sin(tilt)
+    tilt = math.radians({"belt": 9, "lanyard": 14, "pocket": 28}[MOUNT]); ct, st = math.cos(tilt), math.sin(tilt)
     Rt = np.array([[ct, 0, st], [0, 1, 0], [-st, 0, ct]])
     return Rt @ base.T
 R_mount = Rm()                                      # device -> body
-R_dev = R_body @ R_mount                            # device -> world
+# how the device moves on the body: a lanyard swings with each step and can flip; a pocket shifts
+swing_deg = {"belt": 0.0, "lanyard": 9.0, "pocket": 4.0}[MOUNT]
+dev_yaw = np.deg2rad(swing_deg) * amp * np.sin(phase / 2 + 1.1) + np.deg2rad(swing_deg * 0.5) * np.convolve(rng.normal(0, 1, N), np.ones(400) / 400, "same") * 20 * amp
+if TWIST:
+    tw_t = 0.45 * DUR
+    dev_yaw = dev_yaw + np.deg2rad(TWIST) / (1 + np.exp(-(t - tw_t) / 0.4))
+dev_pitch = np.deg2rad(swing_deg * 0.6) * amp * np.sin(phase + 0.5)
+R_wear = rot_zyx(dev_yaw, dev_pitch, np.zeros(N))   # extra turn of the device about the body's up axis
+R_dev = R_body @ R_wear @ R_mount                   # device -> world
 acc_dev = np.einsum("nji,nj->ni", R_dev, a_w)       # R^T a
 # gyro from rotation increments
 dR = np.einsum("nji,njk->nik", R_dev[:-1], R_dev[1:])
@@ -181,23 +197,28 @@ gyr_dev = np.vstack([w, w[-1:]])                    # rad/s
 # magnetic field: Earth (NYC: 20 uT horizontal, 46 uT down), building north 25 deg left of page-up
 north_yaw = math.radians(90 + 25)
 B_earth = np.array([20 * math.cos(north_yaw), 20 * math.sin(north_yaw), -46.0])
-cols = [(x, y) for x in range(0, 41, 8) for y in (0, 10, 13, 24)]
+cols = getattr(B, "COLUMNS", [(x, y) for x in range(0, 41, 8) for y in (0, 10, 13, 24)])
 def B_dist(x, y, z):
     b = np.zeros((len(x), 3))
     for cx, cyy in cols:
         dx = x - cx; dy = -(y - cyy); r2 = dx * dx + dy * dy + 0.6
         s = 9.0 / r2
         b[:, 0] += s * dx / np.sqrt(r2) * 0.8; b[:, 1] += s * dy / np.sqrt(r2) * 0.8; b[:, 2] += s * 0.6
-    elev = (x < 3) & (y > 9.5) & (y < 13.5)
-    b[elev] += [35, -20, 25]
-    stair = (x > 32) & (y < 10)
-    b[stair] += [6, 8, -5]
+    for zone, add in ((getattr(B, "ELEVATOR", None), [35, -20, 25]), (getattr(B, "STAIRS", None), [6, 8, -5])):
+        if zone:
+            inz = (x > zone["x"][0]) & (x < zone["x"][1]) & (y > zone["y"][0]) & (y < zone["y"][1])
+            b[inz] += add
     return b
 Bw = B_earth + B_dist(X, Y, Z)
 mag_dev = np.einsum("nji,nj->ni", R_dev, Bw)
 
 # ---------------- sensor errors ----------------
-gyro_bias = HARD * np.deg2rad(np.array([0.35, -0.5, 0.25])) + np.cumsum(rng.normal(0, np.deg2rad(0.0015), (N, 3)), 0)
+# gyro zero point: a fixed offset, a slow wander, and a warm-up shift (ICM-42688-P: about 0.005 dps per deg C).
+# GYRO_WANDER=1 is a pessimistic real chip (about 0.04 dps after 10 minutes); the first runs used 12, far worse than real.
+GW = float(os.environ.get("GYRO_WANDER", "1"))
+gyro_bias = (HARD * np.deg2rad(np.array([0.35, -0.5, 0.25]))
+             + np.cumsum(rng.normal(0, np.deg2rad(0.000125 * GW), (N, 3)), 0)
+             + GW * np.deg2rad(np.array([0.02, -0.03, 0.025]))[None, :] * (1 - np.exp(-t / 240))[:, None])
 gyro = gyr_dev * (1 + 0.004 * HARD) + gyro_bias + rng.normal(0, HARD * np.deg2rad(0.05), (N, 3))
 accel = acc_dev * 1.003 + HARD * np.array([0.12, -0.08, 0.15]) + rng.normal(0, 0.012 * HARD, (N, 3))
 hard_iron = np.array([7.5, -4.0, 11.0])
@@ -255,7 +276,7 @@ for ts in np.arange(1.0, DUR, 2.5):
         rssi = -38 - 10 * 2.6 * math.log10(d) - 3.0 * n_walls(x, y, ax_, ay_) - 14 * abs(f - fl) + shadow[key] + rng.normal(0, 2)
         if rssi > -92: seen.append(mac(i, 0) + struct.pack("<bB", int(rssi), 1 + 5 * (i % 3)))
     R_(ts + 0.12, b'W', bytes([len(seen)]) + b"".join(seen))
-BEACONS = [(0, 9, 11.5), (0, 30, 11.5), (1, 9, 11.5), (1, 30, 11.5), (0, 36, 5), (1, 36, 5)]
+BEACONS = getattr(B, "BEACONS", [(0, 9, 11.5), (0, 30, 11.5), (1, 9, 11.5), (1, 30, 11.5), (0, 36, 5), (1, 36, 5)])
 for ts in np.arange(1.6, DUR, 1.0):
     j = int(ts * FS); x, y, z = X[j], Y[j], Z[j]; fl = z / B.FLOOR_HEIGHT; seen = []
     for i, (f, bx, by) in enumerate(BEACONS):
@@ -281,7 +302,7 @@ for s0 in range(int(1.0 * AUD_FS), int(DUR * AUD_FS) - blk, blk):
     R_(s0 / AUD_FS, b'A', struct.pack("<H", blk) + np.clip(x, -32768, 32767).astype("<i2").tobytes())
 
 # Button: short press at "mark" events; app side commands
-app = {"epochMs": APP_EPOCH_MS, "startPoint": None, "nodes": [], "marks": [], "timeSync": [], "pageIds": ["floor-1", "floor-2"],
+app = {"epochMs": APP_EPOCH_MS, "startPoint": None, "nodes": [], "marks": [], "timeSync": [], "pageIds": [f"floor-{i+1}" for i in range(NFLOORS)],
        "recording": {}, "linkDrops": []}
 def control(tt, body): R_(tt, b'C', bytes([len(body)]) + body)
 def link(tt, up, mtu=185): R_(tt, b'N', struct.pack("<BH", up, mtu))
@@ -298,11 +319,11 @@ for k in range(6): sync(1.0 + 0.3 * k)
 start_t = 4.0
 control(start_t, bytes([1, 1]))                 # START, audio on
 app["recording"]["startMs"] = app_ms(start_t)
-px, py = B.to_pct(5 + rng.normal(0, 0.4), 11.5 + rng.normal(0, 0.4))
+px, py = B.to_pct(START[0] + rng.normal(0, START_OFF), START[1] + rng.normal(0, START_OFF))
 app["startPoint"] = {"pageId": "floor-1", "xPct": round(px, 4), "yPct": round(py, 4), "atMs": app_ms(3.0)}
 for ts in np.arange(30, DUR, 30): sync(ts)
 # link drop on Floor 2 corridor
-drop_t = next(tt for tt, z, x in zip(t, Z, X) if z > 3.9 and x < 30)
+drop_t = next((tt for tt, z, x in zip(t, Z, X) if z > 3.9 and x < 30), 0.5 * DUR)
 link(drop_t, 0); link(drop_t + 45, 1, 185)
 app["linkDrops"].append({"fromMs": app_ms(drop_t), "toMs": app_ms(drop_t + 45)})
 for ts in (drop_t + 45.5, drop_t + 45.8, drop_t + 46.1): sync(ts)
@@ -313,7 +334,10 @@ for e in events:
         other = tag.startswith("node_other_floor")
         fl = 0 if other else e["floor"]
         if other:
-            x, y = 31.0, 18.5     # the customer points at a panel downstairs: dropped on Floor 1's Page
+            x, y = getattr(B, "OTHER_FLOOR_NODE", (31.0, 18.5))     # the customer points at a panel downstairs: dropped on Floor 1's Page
+        elif rng.random() < NODE_FAR:
+            ang = rng.uniform(0, 2 * math.pi); far = rng.uniform(6, 10)   # dropped where the device will go, across the room
+            x, y = min(B.W - 0.5, max(0.5, e["x"] + far * math.cos(ang))), min(B.H - 0.5, max(0.5, e["y"] + far * math.sin(ang)))
         else:
             x, y = e["x"] + rng.normal(0, 1.2), e["y"] + rng.normal(0, 1.2)
         px, py = B.to_pct(x, y)
@@ -345,11 +369,11 @@ truth = {"boot_s": BOOT, "drift": DRIFT, "appEpochMs": APP_EPOCH_MS,
 json.dump(truth, open(os.path.join(OUT, "truth.json"), "w"))
 json.dump(app, open(os.path.join(OUT, "app.json"), "w"), indent=1)
 plan = {"pxPerM": B.PX_PER_M, "pageW": B.PAGE_W, "pageH": B.PAGE_H, "originPx": B.ORIGIN_PX, "floorHeightM": B.FLOOR_HEIGHT,
-        "floors": [{"pageId": "floor-1", "name": "Floor 1", "level": 0}, {"pageId": "floor-2", "name": "Floor 2", "level": 1}],
+        "floors": [{"pageId": f"floor-{i+1}", "name": f"Floor {i+1}", "level": i} for i in range(NFLOORS)],
         "walls": [list(w) for w in walls]}
 if PLAN_ERROR:
     plan["walls"].append([19.4, 10.0, 20.6, 10.0])
 json.dump(plan, open(os.path.join(OUT, "plan.json"), "w"))
-for i, name in enumerate(("Floor 1", "Floor 2")):
-    open(os.path.join(OUT, f"floor-{i+1}.svg"), "w").write(B.plan_svg(name))
+for i in range(NFLOORS):
+    open(os.path.join(OUT, f"floor-{i+1}.svg"), "w").write(B.plan_svg(f"Floor {i+1}"))
 print("records", len(recs), "nodes", len(app["nodes"]), "marks", len(app["marks"]), "drop at", round(drop_t, 1))

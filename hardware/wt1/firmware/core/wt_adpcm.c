@@ -27,7 +27,12 @@ static int16_t dec1(wt_adpcm_t *s, uint8_t code) {
   return s->pred;
 }
 void wt_adpcm_encode(wt_adpcm_t *st, const int16_t *pcm, int n, uint8_t *out) {
-  for (int i = 0; i < n; i += 2) out[i / 2] = step1(st, pcm[i]) | (step1(st, pcm[i + 1]) << 4);
+  for (int i = 0; i < n; i += 2) {
+    /* two statements on purpose: in one expression the compiler may encode the second sample first */
+    uint8_t lo = step1(st, pcm[i]);
+    uint8_t hi = step1(st, pcm[i + 1]);
+    out[i / 2] = (uint8_t)(lo | hi << 4);
+  }
 }
 void wt_adpcm_decode(wt_adpcm_t *st, const uint8_t *in, int n, int16_t *pcm) {
   for (int i = 0; i < n; i += 2) { pcm[i] = dec1(st, in[i / 2] & 15); pcm[i + 1] = dec1(st, in[i / 2] >> 4); }

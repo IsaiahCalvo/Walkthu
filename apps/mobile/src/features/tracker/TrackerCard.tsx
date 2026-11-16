@@ -10,8 +10,8 @@ import {
   type TrackerTransport,
 } from "@walkthrough/shared";
 import { colors, fonts, radius } from "@/theme";
-import { saveTrackerLog } from "./trackerLogFile";
-import { trackerLogPayload } from "./trackerLogPayload";
+import { openTrackerLog, type TrackerLogWriter } from "./trackerLogFile";
+import { trackerSavedText } from "./trackerLogPayload";
 
 type Props = {
   walkthroughId: string;
@@ -30,7 +30,7 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
   const pairing = useMemo(() => new TrackerPairing(transport), [transport]);
   const [state, setState] = useState<PairingState>(pairing.state);
   const sessionRef = useRef<TrackerSession | null>(null);
-  const pairedId = useRef("");
+  const writerRef = useRef<TrackerLogWriter | null>(null);
   const stopping = useRef(false);
   const [, rerender] = useState(0);
   const [saved, setSaved] = useState<string | null>(null);
@@ -45,12 +45,38 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
 
   useEffect(() => {
     if (state.step !== "paired" || sessionRef.current || !pairing.connection) return;
-    pairedId.current = state.tracker.id;
-    const s = new TrackerSession(transport, state.tracker.id);
+    // Records wait here until the walk's file is open, then go to it as they come. The file is
+    // added to every few seconds, so a crash mid-walk loses seconds, not the walk.
+    let held: Uint8Array[] | null = [];
+    const s = new TrackerSession(transport, state.tracker.id, undefined, {
+      keepAudio: false,
+      // the tracker keeps its own copy of everything until told it is in the file
+      ackSaved: true,
+      onRaw: (record) => (held ? held.push(record) : writerRef.current?.push(record)),
+    });
     sessionRef.current = s;
+    // the session already holds these back to a few a second
     s.onChange(() => rerender((x) => x + 1));
+    void openTrackerLog(walkthroughId, state.tracker.id, new Date(), {
+      mark: () => s.lastDataSeq,
+      onSaved: (seq) => void s.ack(seq).catch(() => {}),
+    })
+      .then(({ writer }) => {
+        writerRef.current = writer;
+        for (const r of held ?? []) writer.push(r);
+      })
+      .catch(() => {})
+      .finally(() => (held = null));
     void s.connect(pairing.connection);
-  }, [state, pairing, transport]);
+  }, [state, pairing, transport, walkthroughId]);
+
+  useEffect(
+    () => () => {
+      void sessionRef.current?.close();
+      void writerRef.current?.close();
+    },
+    [],
+  );
 
   const session = sessionRef.current;
 
@@ -61,16 +87,12 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
     if (!recording && !stopping.current && (session.state === "tracking" || session.state === "reconnecting")) {
       stopping.current = true;
       void session.stop().finally(() => (stopping.current = false)).then(async () => {
-        const payload = trackerLogPayload(pairedId.current, session.log, session.timeSync);
-        try {
-          await saveTrackerLog(walkthroughId, payload);
-          setSaved(`Saved ${payload.log.imu.length} motion samples with this walk`);
-        } catch {
-          setSaved("Couldn't save the tracker data on this phone.");
-        }
+        const writer = writerRef.current;
+        await writer?.flush();
+        setSaved(trackerSavedText(session.counts.imu, !!writer?.allSaved));
       });
     }
-  }, [recording, session, session?.state, walkthroughId]);
+  }, [recording, session, session?.state]);
 
   const battery = session?.status?.batteryPct ?? (state.step === "paired" ? state.tracker.batteryPct : null);
 
@@ -138,7 +160,7 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
           </Text>
           <Text style={styles.caption}>
             {session?.state === "tracking"
-              ? `Tracking · ${session.log.imu.length} motion samples`
+              ? `Tracking · ${session.counts.imu} motion samples`
               : session?.state === "reconnecting"
                 ? "Out of reach. The tracker keeps recording and catches up when it's back."
                 : saved ?? "Ready. It starts and stops with the walk recording."}
