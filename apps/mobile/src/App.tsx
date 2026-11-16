@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useFonts } from "expo-font";
+import { Geist_400Regular } from "@expo-google-fonts/geist/400Regular";
+import { Geist_500Medium } from "@expo-google-fonts/geist/500Medium";
+import { Geist_600SemiBold } from "@expo-google-fonts/geist/600SemiBold";
+import { GeistMono_400Regular } from "@expo-google-fonts/geist-mono/400Regular";
+import { GeistMono_500Medium } from "@expo-google-fonts/geist-mono/500Medium";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { installMobileCrashReporter } from "@/lib/crashReporter";
@@ -13,6 +20,10 @@ import { AuthScreen } from "@/features/auth/AuthScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
 import { CaptureScreen } from "@/features/capture/CaptureScreen";
 import { startSyncCoordinator } from "@/sync/syncCoordinator";
+import { TabBar, type HomeTab } from "@/features/shell/TabBar";
+import { TemplatesTab } from "@/features/home/TemplatesTab";
+import { SettingsTab } from "@/features/home/SettingsTab";
+import { colors } from "@/theme";
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -20,6 +31,14 @@ export default function App() {
   const [activeWalkthrough, setActiveWalkthrough] =
     useState<LocalWalkthrough | null>(null);
   const sessionPrincipalRef = useRef<string | null>(null);
+  const [tab, setTab] = useState<HomeTab>("walkthroughs");
+  const [fontsLoaded, fontError] = useFonts({
+    Geist_400Regular,
+    Geist_500Medium,
+    Geist_600SemiBold,
+    GeistMono_400Regular,
+    GeistMono_500Medium,
+  });
 
   useEffect(() => installMobileCrashReporter(supabase, Platform.OS), []);
 
@@ -51,7 +70,7 @@ export default function App() {
     return startSyncCoordinator(session.user.id);
   }, [session?.user.id]);
 
-  if (loading) {
+  if (loading || (!fontsLoaded && !fontError)) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator />
@@ -60,8 +79,8 @@ export default function App() {
   }
 
   return (
-    <>
-      <StatusBar style="dark" />
+    <SafeAreaProvider>
+      <StatusBar style="light" />
       {!session ? (
         <AuthScreen />
       ) : activeWalkthrough ? (
@@ -71,13 +90,24 @@ export default function App() {
           onClose={() => setActiveWalkthrough(null)}
         />
       ) : (
-        <DashboardScreen
-          key={session.user.id}
-          session={session}
-          onOpenWalkthrough={setActiveWalkthrough}
-        />
+        <View style={styles.home}>
+          <View style={styles.home}>
+            {tab === "walkthroughs" ? (
+              <DashboardScreen
+                key={session.user.id}
+                session={session}
+                onOpenWalkthrough={setActiveWalkthrough}
+              />
+            ) : tab === "templates" ? (
+              <TemplatesTab userId={session.user.id} />
+            ) : (
+              <SettingsTab session={session} />
+            )}
+          </View>
+          <TabBar tab={tab} onChange={setTab} />
+        </View>
       )}
-    </>
+    </SafeAreaProvider>
   );
 }
 
@@ -86,6 +116,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#f7f8fa",
+    backgroundColor: colors.paperDeep,
   },
+  home: { flex: 1, backgroundColor: colors.paperDeep },
 });

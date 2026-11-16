@@ -5,7 +5,6 @@ import {
   PermissionsAndroid,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -13,6 +12,22 @@ import {
 } from "react-native";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  Camera,
+  ChevronDown,
+  ChevronLeft,
+  CirclePlus,
+  ClipboardPaste,
+  Copy,
+  MessageSquareText,
+  MousePointer2,
+  RefreshCw,
+  StickyNote,
+  Trash2,
+} from "lucide-react-native";
+import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
+import { colors, fonts } from "@/theme";
 import type { Session } from "@supabase/supabase-js";
 import { buildAudioRange, captureWindowForTimestamp } from "@walkthrough/shared";
 import type {
@@ -42,7 +57,8 @@ import {
 import { refreshWalkthroughNodes, syncOutbox } from "@/sync/syncQueue";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
 import { CameraCapture } from "./CameraCapture";
-import { CategoryChips, nodeTypeColor } from "./CategoryChips";
+import { CategoryChips } from "./CategoryChips";
+import { PlanView } from "./PlanView";
 import {
   runRecordingStartOnce,
   startMasterAudioRecording,
@@ -108,6 +124,9 @@ export function CaptureScreen({
   const [lastRecordingId, setLastRecordingId] = useState<string | null>(null);
   const [startingRecording, setStartingRecording] = useState(false);
   const recordingStartInFlightRef = useRef(false);
+  const insets = useSafeAreaInsets();
+  const [tool, setTool] = useState<"select" | "node">("select");
+  const [sheet, setSheet] = useState<"node" | "notes" | "category" | null>(null);
 
   const recording = startedAt !== null;
 
@@ -252,22 +271,19 @@ export function CaptureScreen({
     );
   }
 
-  async function addNode() {
+  async function addNodeAt(xPct: number, yPct: number) {
     if (!walkthrough.default_floor_id) {
-      Alert.alert(
-        "This walkthrough has no active plan. Add a plan on the web app, then refresh mobile before capturing nodes.",
-      );
+      Alert.alert("This walkthrough has no plan yet. Add one on the web, then pull down on the list.");
       return;
     }
-    const index = nodes.length + 1;
     const id = await createNode({
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
       floorId: walkthrough.default_floor_id,
-      title: `Node ${index}`,
+      title: nextNodeTitle(nodes),
       pageIndex: 0,
-      xPct: 0.5,
-      yPct: 0.5,
+      xPct,
+      yPct,
       recordingMs: elapsedMs,
       nodeTypeId: newNodeTypeId,
     });
@@ -470,196 +486,277 @@ export function CaptureScreen({
     }
   }
 
+  const pageNodes = nodes.filter(
+    (node) => node.page_index === 0 && (!node.floor_id || node.floor_id === walkthrough.default_floor_id),
+  );
+  const otherPageNodes = nodes.length - pageNodes.length;
+  const newCategory = nodeTypes.find((nodeType) => nodeType.id === newNodeTypeId) ?? null;
+  const selectedNotes = notes.filter((note) => (selectedNodeId ? note.node_id === selectedNodeId : !note.node_id));
+
+  function tapNode(node: LocalNode) {
+    setSelectedNodeId(node.id);
+    setSelectedNoteId(null);
+    setNoteText("");
+    setSheet("node");
+  }
+
+  function tapPage(xPct: number, yPct: number) {
+    if (tool === "node") {
+      void addNodeAt(xPct, yPct);
+      return;
+    }
+    setSelectedNodeId(null);
+  }
+
+  function openNotes() {
+    setSelectedNoteId(null);
+    setNoteText("");
+    setSheet("notes");
+  }
+
   return (
     <View style={styles.screen}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>{walkthrough.name}</Text>
-          <Text style={styles.caption}>
-            {formatElapsed(elapsedMs)} · {recording ? "recording" : "not recording"}
+      <View style={[styles.topBar, { paddingTop: insets.top + 4 }]}>
+        <IconButton label="Back to walkthroughs" onPress={onClose}>
+          <ChevronLeft size={24} color={colors.ink} strokeWidth={1.75} />
+        </IconButton>
+        <View style={styles.titleBox}>
+          <Text style={styles.title} numberOfLines={1}>
+            {walkthrough.name}
+          </Text>
+          <Text style={styles.subtitle} numberOfLines={1}>
+            {pageNodes.length} node{pageNodes.length === 1 ? "" : "s"}
+            {walkthrough.address ? ` · ${walkthrough.address}` : ""}
           </Text>
         </View>
-        <Pressable onPress={onClose} style={styles.secondaryButton}>
-          <Text style={styles.secondaryButtonText}>Close</Text>
+        <IconButton label="Sync now" onPress={() => void runSync()}>
+          <RefreshCw size={19} color={colors.ink} strokeWidth={1.75} />
+        </IconButton>
+      </View>
+
+      <View style={styles.body}>
+        <View style={styles.rail}>
+          <IconButton label="Select" active={tool === "select"} onPress={() => setTool("select")}>
+            <MousePointer2 size={20} color={tool === "select" ? colors.accent : colors.ink} strokeWidth={1.75} />
+          </IconButton>
+          <IconButton label="Place nodes" active={tool === "node"} onPress={() => setTool("node")}>
+            <CirclePlus size={21} color={tool === "node" ? colors.accent : colors.ink} strokeWidth={1.75} />
+          </IconButton>
+          <View style={styles.railRule} />
+          <IconButton label="Photo or video" onPress={() => setCameraOpen(true)}>
+            <Camera size={20} color={colors.ink} strokeWidth={1.75} />
+          </IconButton>
+          <IconButton label="Notes" onPress={openNotes}>
+            <StickyNote size={20} color={colors.ink} strokeWidth={1.75} />
+          </IconButton>
+        </View>
+        <PlanView
+          floorId={walkthrough.default_floor_id}
+          nodes={pageNodes}
+          nodeTypes={nodeTypes}
+          selectedNodeId={selectedNodeId}
+          onTapPage={tapPage}
+          onTapNode={tapNode}
+        />
+      </View>
+
+      {tool === "node" || syncMessage || recordingNotice || otherPageNodes > 0 ? (
+        <View style={styles.notice}>
+          <Text style={styles.noticeText} numberOfLines={2}>
+            {tool === "node"
+              ? `Tap the plan to place a ${newCategory ? newCategory.name : "node"}.`
+              : recordingNotice ?? syncMessage ?? `${otherPageNodes} node${otherPageNodes === 1 ? " is" : "s are"} on other pages. Open the web to see them.`}
+          </Text>
+        </View>
+      ) : null}
+
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom - 6, 8) }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Category for new nodes"
+          onPress={() => setSheet("category")}
+          style={styles.categoryPill}
+        >
+          <View style={[styles.swatch, { borderColor: newCategory?.color ?? colors.inkMuted }]} />
+          <Text style={styles.categoryText} numberOfLines={1}>
+            {newCategory?.name ?? "No category"}
+          </Text>
+          <ChevronDown size={14} color={colors.inkMuted} />
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={recording ? "Stop recording" : "Start recording"}
+          disabled={startingRecording}
+          onPress={recording ? stopRecording : startRecording}
+          style={[styles.recordPill, recording && styles.recordPillOn, startingRecording && styles.dim]}
+        >
+          <View style={[styles.recordDot, recording && styles.recordDotOn]} />
+          <Text style={styles.recordText}>
+            {recording ? `${formatElapsed(elapsedMs)}  Stop` : startingRecording ? "Starting…" : "Record"}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Notes"
+          onPress={openNotes}
+          style={styles.notesButton}
+        >
+          <MessageSquareText size={19} color={colors.ink} strokeWidth={1.75} />
+          <Text style={styles.notesCount}>{notes.length}</Text>
         </Pressable>
       </View>
 
-      <View style={styles.canvas}>
-        <Text style={styles.canvasLabel}>Plan</Text>
-        {nodes.map((node) => (
-          <Pressable
-            key={node.id}
-            onPress={() => setSelectedNodeId(node.id)}
-            style={[
-              styles.node,
-              {
-                left: `${node.x}%`,
-                top: `${node.y}%`,
-                borderColor:
-                  selectedNodeId === node.id
-                    ? "#b42318"
-                    : nodeTypeColor(nodeTypes, node.node_type_id) ?? "#2563eb",
-              },
-            ]}
-          />
-        ))}
-      </View>
-
-      <ScrollView contentContainerStyle={styles.controls}>
-        <View style={styles.buttonRow}>
-          <Pressable
-            onPress={recording ? stopRecording : startRecording}
-            disabled={startingRecording}
-            style={[
-              styles.primaryButton,
-              recording && styles.dangerButton,
-              startingRecording && styles.disabledButton,
-            ]}
-          >
-            <Text style={styles.primaryButtonText}>
-              {recording
-                ? "Stop master audio"
-                : startingRecording
-                  ? "Starting…"
-                  : "Start walkthrough"}
-            </Text>
-          </Pressable>
-          <Pressable onPress={runSync} style={styles.secondaryButton}>
-            <Text style={styles.secondaryButtonText}>Sync</Text>
-          </Pressable>
-        </View>
-
-        {syncMessage ? <Text style={styles.syncMessage}>{syncMessage}</Text> : null}
-        {recordingNotice ? (
-          <Text style={styles.syncMessage}>{recordingNotice}</Text>
-        ) : null}
-
-        <CategoryChips
-          label="Category for new nodes"
-          nodeTypes={nodeTypes}
-          selectedId={newNodeTypeId}
-          onSelect={setNewNodeTypeId}
+      <Sheet
+        visible={sheet === "node" && Boolean(selectedNode)}
+        title={selectedNode ? selectedNode.title : "Node"}
+        onClose={() => {
+          void renameSelectedNode();
+          void saveSelectedNodeLocation();
+          setSheet(null);
+        }}
+        footer={
+          <>
+            <Button label="Photo" onPress={() => setCameraOpen(true)} icon={<Camera size={16} color={colors.ink} />} style={styles.grow} />
+            <Button label="Note" onPress={() => setSheet("notes")} icon={<StickyNote size={16} color={colors.ink} />} style={styles.grow} />
+            <Button label="Delete" kind="danger" onPress={confirmDeleteSelectedNode} style={styles.grow} />
+          </>
+        }
+      >
+        <SectionLabel>Tag</SectionLabel>
+        <TextInput
+          value={nodeTitle}
+          onChangeText={setNodeTitle}
+          onBlur={() => void renameSelectedNode()}
+          onSubmitEditing={() => void renameSelectedNode()}
+          placeholder="Tag, such as C-1-01"
+          placeholderTextColor={colors.inkQuiet}
+          style={styles.input}
         />
-
-        <View style={styles.buttonRow}>
-          <Pressable onPress={addNode} style={styles.secondaryButton}>
-            <Text style={styles.secondaryButtonText}>Place node</Text>
-          </Pressable>
-          <Pressable onPress={() => setCameraOpen(true)} style={styles.secondaryButton}>
-            <Text style={styles.secondaryButtonText}>Photo/video</Text>
-          </Pressable>
-        </View>
-
         {selectedNode ? (
-          <View style={styles.panel}>
-            <Text style={styles.panelTitle}>Selected node</Text>
-            <TextInput
-              value={nodeTitle}
-              onChangeText={setNodeTitle}
-              placeholder="Tag"
-              style={styles.singleLineInput}
-            />
-            <CategoryChips
-              label="Category"
-              nodeTypes={nodeTypes}
-              selectedId={selectedNode.node_type_id}
-              onSelect={(nodeTypeId) => void setSelectedNodeCategory(nodeTypeId)}
-            />
-            {suiteOn ? (
-              <TextInput
-                value={nodeLocation}
-                onChangeText={setNodeLocation}
-                onBlur={() => void saveSelectedNodeLocation()}
-                onSubmitEditing={() => void saveSelectedNodeLocation()}
-                placeholder="Location (room or area)"
-                maxLength={200}
-                style={styles.singleLineInput}
-              />
-            ) : null}
-            <View style={styles.buttonRow}>
-              <Pressable onPress={renameSelectedNode} style={styles.secondaryButton}>
-                <Text style={styles.secondaryButtonText}>Rename node</Text>
-              </Pressable>
-              <Pressable
-                onPress={confirmDeleteSelectedNode}
-                style={[styles.secondaryButton, styles.destructiveOutlineButton]}
-              >
-                <Text style={styles.destructiveOutlineButtonText}>Delete node</Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : null}
-
-        <View style={styles.panel}>
-          <Text style={styles.panelTitle}>
-            {selectedNoteId
-              ? "Edit note"
-              : selectedNode
-                ? `Notes for ${selectedNode.title}`
-                : "Global notes"}
-          </Text>
-          <TextInput
-            multiline
-            value={noteText}
-            onChangeText={setNoteText}
-            placeholder="Type during capture without interrupting the walkthrough."
-            style={styles.noteInput}
+          <CategoryChips
+            label="Category"
+            nodeTypes={nodeTypes}
+            selectedId={selectedNode.node_type_id}
+            onSelect={(nodeTypeId) => void setSelectedNodeCategory(nodeTypeId)}
           />
-          <View style={styles.buttonRow}>
-            <Pressable onPress={saveNote} style={styles.primaryButton}>
-              <Text style={styles.primaryButtonText}>
-                {selectedNoteId ? "Update note" : "Save note"}
-              </Text>
-            </Pressable>
-            <Pressable onPress={copySelectedNote} style={styles.secondaryButton}>
-              <Text style={styles.secondaryButtonText}>Copy</Text>
-            </Pressable>
-            <Pressable onPress={pasteNoteText} style={styles.secondaryButton}>
-              <Text style={styles.secondaryButtonText}>Paste</Text>
-            </Pressable>
-            {selectedNoteId ? (
-              <>
-                <Pressable onPress={cancelNoteEditing} style={styles.secondaryButton}>
-                  <Text style={styles.secondaryButtonText}>Cancel edit</Text>
-                </Pressable>
-                <Pressable
-                  onPress={confirmDeleteSelectedNote}
-                  style={[styles.secondaryButton, styles.destructiveOutlineButton]}
-                >
-                  <Text style={styles.destructiveOutlineButtonText}>Delete note</Text>
-                </Pressable>
-              </>
-            ) : null}
-          </View>
-        </View>
+        ) : null}
+        {suiteOn ? (
+          <>
+            <SectionLabel>Location</SectionLabel>
+            <TextInput
+              value={nodeLocation}
+              onChangeText={setNodeLocation}
+              onBlur={() => void saveSelectedNodeLocation()}
+              onSubmitEditing={() => void saveSelectedNodeLocation()}
+              placeholder="Room or area"
+              placeholderTextColor={colors.inkQuiet}
+              maxLength={200}
+              style={styles.input}
+            />
+          </>
+        ) : null}
+        {selectedNotes.length > 0 ? (
+          <>
+            <SectionLabel>Notes</SectionLabel>
+            {selectedNotes.map((note) => (
+              <Pressable
+                key={note.id}
+                onPress={() => {
+                  selectNoteForEditing(note);
+                  setSheet("notes");
+                }}
+                style={styles.noteRow}
+              >
+                <Text style={styles.noteText}>{note.text}</Text>
+              </Pressable>
+            ))}
+          </>
+        ) : null}
+      </Sheet>
 
-        <View style={styles.panel}>
-          <Text style={styles.panelTitle}>Recent notes</Text>
-          {notes.map((note) => (
+      <Sheet
+        visible={sheet === "notes"}
+        title={selectedNoteId ? "Edit note" : selectedNode ? `Notes · ${selectedNode.title}` : "Notes"}
+        onClose={() => {
+          cancelNoteEditing();
+          setSheet(null);
+        }}
+        footer={
+          <>
+            <Button
+              label={selectedNoteId ? "Save" : "Add note"}
+              kind="primary"
+              onPress={() => void saveNote()}
+              disabled={!noteText.trim()}
+              style={styles.grow}
+            />
+            <IconButton label="Paste" onPress={() => void pasteNoteText()}>
+              <ClipboardPaste size={19} color={colors.ink} strokeWidth={1.75} />
+            </IconButton>
+            <IconButton label="Copy" onPress={() => void copySelectedNote()}>
+              <Copy size={19} color={colors.ink} strokeWidth={1.75} />
+            </IconButton>
+            {selectedNoteId ? (
+              <IconButton label="Delete note" onPress={confirmDeleteSelectedNote}>
+                <Trash2 size={19} color={colors.danger} strokeWidth={1.75} />
+              </IconButton>
+            ) : null}
+          </>
+        }
+      >
+        <TextInput
+          multiline
+          value={noteText}
+          onChangeText={setNoteText}
+          placeholder={selectedNode ? `A note for ${selectedNode.title}` : "A note for the whole walkthrough"}
+          placeholderTextColor={colors.inkQuiet}
+          style={[styles.input, styles.noteInput]}
+        />
+        {notes.length > 0 ? <SectionLabel>All notes</SectionLabel> : null}
+        {notes.map((note) => {
+          const node = nodes.find((n) => n.id === note.node_id);
+          return (
             <Pressable
               key={note.id}
               onPress={() => selectNoteForEditing(note)}
-              style={[
-                styles.noteRow,
-                selectedNoteId === note.id && styles.selectedNoteRow,
-              ]}
+              style={[styles.noteRow, selectedNoteId === note.id && styles.noteRowSelected]}
             >
-              <Text style={styles.noteRowText}>
-                {note.node_id ? "Linked" : "Global"} · {note.text}
-              </Text>
+              <Text style={styles.noteWhere}>{node ? node.title : "Whole walkthrough"}</Text>
+              <Text style={styles.noteText}>{note.text}</Text>
             </Pressable>
-          ))}
-        </View>
-      </ScrollView>
+          );
+        })}
+      </Sheet>
+
+      <Sheet visible={sheet === "category"} title="Category for new nodes" onClose={() => setSheet(null)}>
+        {nodeTypes.length === 0 ? (
+          <Text style={styles.sheetNote}>This walkthrough has no Categories yet. Add a Template on the web.</Text>
+        ) : (
+          <CategoryChips
+            label="New nodes get"
+            nodeTypes={nodeTypes}
+            selectedId={newNodeTypeId}
+            onSelect={(id) => {
+              setNewNodeTypeId(id);
+              setTool("node");
+              setSheet(null);
+            }}
+          />
+        )}
+      </Sheet>
 
       <Modal visible={cameraOpen} animationType="slide">
-        <CameraCapture
-          onCapture={handleCameraCapture}
-          onClose={() => setCameraOpen(false)}
-        />
+        <CameraCapture onCapture={handleCameraCapture} onClose={() => setCameraOpen(false)} />
       </Modal>
     </View>
   );
+}
+
+/** Same default as the web (node-default-title.ts): "Node <count + 1>". */
+export function nextNodeTitle(nodes: readonly unknown[]) {
+  return `Node ${nodes.length + 1}`;
 }
 
 function formatElapsed(ms: number) {
@@ -670,92 +767,110 @@ function formatElapsed(ms: number) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#f7f8fa", paddingTop: 52 },
-  header: {
-    paddingHorizontal: 16,
-    paddingBottom: 12,
+  screen: { flex: 1, backgroundColor: colors.paperDeep },
+  topBar: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingBottom: 6,
+    backgroundColor: colors.paperDeep,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
   },
-  title: { fontSize: 22, fontWeight: "700", color: "#14171f" },
-  caption: { color: "#667085", marginTop: 2 },
-  canvas: {
-    marginHorizontal: 16,
-    height: 320,
-    borderRadius: 8,
+  titleBox: { flex: 1, minWidth: 0, paddingHorizontal: 4 },
+  title: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
+  subtitle: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkMuted, marginTop: 1 },
+  body: { flex: 1, flexDirection: "row" },
+  rail: {
+    width: 52,
+    alignItems: "center",
+    gap: 6,
+    paddingTop: 10,
+    backgroundColor: colors.paperDeep,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+  },
+  railRule: { width: 24, height: StyleSheet.hairlineWidth, backgroundColor: colors.ruleStrong, marginVertical: 4 },
+  notice: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    backgroundColor: colors.paper,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+  },
+  noticeText: { fontFamily: fonts.regular, fontSize: 13, color: colors.inkSoft },
+  bottomBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 10,
+    paddingTop: 8,
+    backgroundColor: colors.paperDeep,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+  },
+  categoryPill: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    height: 40,
+    paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: "#b9c2d0",
-    backgroundColor: "#eef2f7",
-    overflow: "hidden",
+    borderColor: colors.ruleStrong,
+    borderRadius: 2,
+    backgroundColor: colors.paper,
   },
-  canvasLabel: { position: "absolute", top: 12, left: 12, color: "#667085" },
-  node: {
-    position: "absolute",
-    width: 18,
-    height: 18,
-    marginLeft: -9,
-    marginTop: -9,
-    borderRadius: 9,
-    borderWidth: 2,
-    backgroundColor: "#fff",
+  swatch: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, backgroundColor: "#ffffff" },
+  categoryText: { flex: 1, fontFamily: fonts.medium, fontSize: 13.5, color: colors.ink },
+  recordPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    height: 40,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    borderRadius: 20,
+    backgroundColor: colors.paper,
   },
-  controls: { padding: 16, gap: 12 },
-  buttonRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  primaryButton: {
-    backgroundColor: "#2563eb",
-    borderRadius: 6,
+  recordPillOn: { borderColor: colors.danger, backgroundColor: colors.dangerTint },
+  recordDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
+  recordDotOn: { width: 9, height: 9, borderRadius: 1 },
+  recordText: { fontFamily: fonts.monoMedium, fontSize: 13, color: colors.ink },
+  dim: { opacity: 0.55 },
+  notesButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    height: 40,
+    paddingHorizontal: 10,
+  },
+  notesCount: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
+  grow: { flex: 1 },
+  input: {
+    minHeight: 42,
     paddingHorizontal: 12,
     paddingVertical: 10,
-  },
-  dangerButton: { backgroundColor: "#b42318" },
-  disabledButton: { opacity: 0.55 },
-  primaryButtonText: { color: "#fff", fontWeight: "700" },
-  secondaryButton: {
-    backgroundColor: "#fff",
     borderWidth: 1,
-    borderColor: "#cbd3df",
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderColor: colors.ruleStrong,
+    borderRadius: 2,
+    backgroundColor: colors.paperDeep,
+    color: colors.ink,
+    fontFamily: fonts.regular,
+    fontSize: 15,
   },
-  secondaryButtonText: { color: "#344054", fontWeight: "700" },
-  destructiveOutlineButton: { borderColor: "#fda29b" },
-  destructiveOutlineButtonText: { color: "#b42318", fontWeight: "700" },
-  syncMessage: {
-    borderRadius: 6,
-    backgroundColor: "#eff6ff",
-    color: "#1d4ed8",
-    padding: 10,
-  },
-  panel: {
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#d8dde8",
-    backgroundColor: "#fff",
-    padding: 12,
-    gap: 10,
-  },
-  panelTitle: { fontWeight: "700", color: "#14171f" },
-  noteInput: {
-    borderWidth: 1,
-    borderColor: "#cbd3df",
-    borderRadius: 6,
-    padding: 10,
-    minHeight: 88,
-    textAlignVertical: "top",
-  },
-  singleLineInput: {
-    borderWidth: 1,
-    borderColor: "#cbd3df",
-    borderRadius: 6,
-    padding: 10,
-  },
+  noteInput: { minHeight: 96, textAlignVertical: "top" },
   noteRow: {
-    backgroundColor: "#f1f4f9",
-    borderRadius: 6,
-    padding: 10,
+    gap: 3,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.rule,
   },
-  selectedNoteRow: { borderWidth: 1, borderColor: "#2563eb" },
-  noteRowText: { color: "#344054" },
+  noteRowSelected: { borderLeftWidth: 2, borderLeftColor: colors.accent, paddingLeft: 10 },
+  noteWhere: { fontFamily: fonts.monoMedium, fontSize: 10.5, letterSpacing: 0.8, textTransform: "uppercase", color: colors.inkMuted },
+  noteText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
+  sheetNote: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkMuted },
 });

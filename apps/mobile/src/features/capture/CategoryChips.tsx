@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { LocalNodeType } from "@/storage/localDatabase";
+import { colors, fonts, type } from "@/theme";
 
 /** One row of Category choices; "None" leaves the node a default node. */
 export function CategoryChips({
@@ -37,7 +38,7 @@ export function CategoryChips({
               style={[styles.chip, selected && styles.selectedChip]}
             >
               {choice.color ? (
-                <View style={[styles.swatch, { backgroundColor: choice.color }]} />
+                <View style={[styles.swatch, { borderColor: choice.color }]} />
               ) : null}
               <Text style={[styles.chipText, selected && styles.selectedChipText]}>
                 {choice.name}
@@ -59,22 +60,22 @@ export function nodeTypeColor(
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6 },
-  label: { color: "#667085", fontWeight: "600" },
+  wrap: { gap: 8 },
+  label: type.label,
   row: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 7,
     minHeight: 36,
     paddingHorizontal: 12,
-    borderRadius: 18,
+    borderRadius: 2,
     borderWidth: 1,
-    borderColor: "#d0d5dd",
-    backgroundColor: "#fff",
+    borderColor: colors.ruleStrong,
+    backgroundColor: colors.paper,
   },
-  selectedChip: { borderColor: "#2563eb", backgroundColor: "#eff4ff" },
-  swatch: { width: 10, height: 10, borderRadius: 5 },
-  chipText: { color: "#344054", fontWeight: "600" },
-  selectedChipText: { color: "#1d4ed8" },
+  selectedChip: { borderColor: colors.accent, backgroundColor: colors.accentTint },
+  swatch: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, backgroundColor: "#ffffff" },
+  chipText: { fontFamily: fonts.medium, fontSize: 13.5, color: colors.inkSoft },
+  selectedChipText: { color: colors.ink },
 });

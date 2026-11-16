@@ -63,7 +63,7 @@ export function WalkthroughLogo({
   accent = '#e07a5e',
   variant = 'lockup',
   style,
-  fontFamily = 'Geist',
+  fontFamily = 'Geist_600SemiBold',
 }: WalkthroughLogoProps) {
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: size * 0.36 }, style]}>
@@ -72,7 +72,6 @@ export function WalkthroughLogo({
         <Text
           style={{
             color,
-            fontWeight: '600',
             fontSize: size * 0.72,
             letterSpacing: -0.6,
             fontFamily,
