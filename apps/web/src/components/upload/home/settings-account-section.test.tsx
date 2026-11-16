@@ -34,13 +34,13 @@ describe("AccountSection account deletion", () => {
     vi.clearAllMocks();
   });
 
-  it("requires the exact email and explains survivor-organization transfer", () => {
+  it("requires the exact email and explains what happens to shared Company content", () => {
     render(<AccountSection user={user} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Delete this account" }));
 
     expect(
-      screen.getByText(/shared organization content transfers to a surviving member/i),
+      screen.getByText(/shared Company content passes to another member/i),
     ).toBeTruthy();
     const confirmation = screen.getByRole("textbox", {
       name: /type owner@example\.com to confirm/i,

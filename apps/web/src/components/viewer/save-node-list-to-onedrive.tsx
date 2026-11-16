@@ -45,19 +45,20 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
   }
 
   return (
-    <div className="px-2 py-1 text-xs">
+    <div className="text-xs">
       <button
         type="button"
         role="menuitem"
         disabled={state.kind === "busy"}
         onClick={() => void save()}
-        className="flex h-9 w-full items-center gap-2 rounded px-0 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-60"
+        className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] disabled:cursor-progress disabled:opacity-60"
       >
+        <CloudIcon className="h-4 w-4 shrink-0" />
         Save node list to OneDrive
       </button>
-      {state.kind === "busy" ? <p className="pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
+      {state.kind === "busy" ? <p className="px-2 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
       {state.kind === "error" ? (
-        <p role="alert" className="pb-1 text-[var(--danger-text)]">
+        <p role="alert" className="px-2 pb-1 text-[var(--danger-text)]">
           {state.text}
         </p>
       ) : null}
@@ -65,7 +66,7 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
       {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
       {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void save()} /> : null}
       {state.kind === "done" ? (
-        <p className="pb-1 text-[var(--text-muted)]">
+        <p className="px-2 pb-1 text-[var(--text-muted)]">
           Saved in OneDrive › Walkthru as{" "}
           {state.webUrl ? (
             <a href={state.webUrl} target="_blank" rel="noreferrer" className="underline">
@@ -77,5 +78,13 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
         </p>
       ) : null}
     </div>
+  );
+}
+
+function CloudIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5H7Z" />
+    </svg>
   );
 }

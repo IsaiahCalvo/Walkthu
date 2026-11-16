@@ -87,12 +87,6 @@ export function EditorialSidebar({
           >
             Settings
           </span>
-          <span
-            className="font-mono text-[10px] uppercase tracking-[0.08em]"
-            style={{ color: "var(--ink-quiet)" }}
-          >
-            --
-          </span>
         </button>
       </div>
     </nav>

@@ -31,8 +31,8 @@ export function TemplatesPanelHeader({
           className="mt-3 max-w-[52ch] text-[14px]"
           style={{ color: "var(--ink-muted)" }}
         >
-          Reusable kits of node categories. Pick one before a walkthrough to
-          keep your nodes consistent.
+          Reusable sets of Categories. Pick one before a walkthrough to keep
+          your nodes consistent.
         </p>
       </div>
       <button
@@ -176,14 +176,9 @@ export function TemplateListSidebar({
                 <ToolbarIcon name="trash" />
               </ToolbarButton>
             </>
-          ) : (
-            <ToolbarButton
-              disabled={templates.length === 0}
-              onClick={onStartSelect}
-            >
-              Select
-            </ToolbarButton>
-          )
+          ) : templates.length > 0 ? (
+            <ToolbarButton onClick={onStartSelect}>Select</ToolbarButton>
+          ) : null
         ) : null}
       </div>
       <div className="grid gap-1">

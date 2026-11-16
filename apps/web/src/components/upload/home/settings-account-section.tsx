@@ -9,7 +9,7 @@ import {
 import type { UserPreferences } from "@/lib/user-preferences";
 import { fmtUpdated } from "./home-formatters";
 import type { SettingsUser } from "./home-types";
-import { FieldDesc, FieldRow, Segment, SelectInput, SessionRow, SettingsBlock, TextInput, Toggle } from "./settings-controls";
+import { FieldDesc, FieldRow, Segment, SessionRow, SettingsBlock, TextInput, Toggle } from "./settings-controls";
 
 export function AccountSection({ user }: { user: SettingsUser }) {
   const initialName = user.displayName ?? "";
@@ -143,15 +143,8 @@ export function AccountSection({ user }: { user: SettingsUser }) {
         <FieldRow label="Email" hint="Used to sign in">
           <TextInput value={email} onChange={() => {}} type="email" readOnly />
           <FieldDesc>
-            Managed by Supabase Auth — change requires a verification flow.
+            The email you sign in with. You can&rsquo;t change it here yet.
           </FieldDesc>
-        </FieldRow>
-        <FieldRow label="Studio" hint="Workspace label">
-          <SelectInput
-            value={studio}
-            onChange={markDirty(setStudio)}
-            options={["Personal", "Carter Studio"]}
-          />
         </FieldRow>
       </SettingsBlock>
 
@@ -223,8 +216,8 @@ export function AccountSection({ user }: { user: SettingsUser }) {
             style={{ color: "var(--ink-muted)" }}
           >
             Permanently removes your account and personal content. Shared
-            organization content transfers to a surviving member when one is
-            available. An organization with no surviving member is removed.
+            Company content passes to another member when there is one. A
+            Company with no other member is removed.
             Files already downloaded by recipients are not affected.
           </p>
           {deleteOpen ? (
@@ -351,8 +344,9 @@ export function AccountSection({ user }: { user: SettingsUser }) {
       <div
         className="sticky bottom-0 z-10 mt-12 flex items-center gap-3 py-5"
         style={{
-          background:
-            "linear-gradient(180deg, transparent, var(--paper) 40%)",
+          // Solid, so rows scrolling under the bar never show through it.
+          background: "var(--paper)",
+          borderTop: "1px solid var(--rule)",
         }}
       >
         <span
