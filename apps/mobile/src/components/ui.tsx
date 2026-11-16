@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   buttonText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   primaryText: { color: colors.paper },
-  dangerText: { color: colors.danger },
+  dangerText: { color: colors.dangerText },
   iconButton: {
     minWidth: 40,
     minHeight: 40,

@@ -83,7 +83,7 @@ export function DashboardScreen({
             value={search}
             onChangeText={setSearch}
             placeholder="Search walkthroughs"
-            placeholderTextColor={colors.inkQuiet}
+            placeholderTextColor={colors.inkMuted}
             style={styles.searchInput}
             returnKeyType="search"
             autoCorrect={false}
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingRight: 10 },
   rowPressed: { backgroundColor: colors.paperRaised },
   rowText: { flex: 1, minWidth: 0, gap: 3 },
-  state: { marginTop: 2, color: colors.inkQuiet },
+  state: { marginTop: 2, color: colors.inkMuted },
   empty: {
     borderWidth: 1,
     borderStyle: "dashed",

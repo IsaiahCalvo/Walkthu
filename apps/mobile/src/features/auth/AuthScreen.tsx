@@ -138,7 +138,7 @@ export function AuthScreen() {
               autoCorrect={false}
               inputMode="email"
               placeholder="Tester email"
-              placeholderTextColor={colors.inkQuiet}
+              placeholderTextColor={colors.inkMuted}
               value={email}
               onChangeText={setEmail}
               style={styles.input}
@@ -146,7 +146,7 @@ export function AuthScreen() {
             <TextInput
               accessibilityLabel="Tester password"
               placeholder="Password"
-              placeholderTextColor={colors.inkQuiet}
+              placeholderTextColor={colors.inkMuted}
               secureTextEntry
               value={password}
               onChangeText={setPassword}
@@ -228,5 +228,5 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.paperRaised },
   dim: { opacity: 0.45 },
   finishing: { textAlign: "center" },
-  foot: { textAlign: "center", color: colors.inkQuiet },
+  foot: { textAlign: "center", color: colors.inkMuted },
 });
