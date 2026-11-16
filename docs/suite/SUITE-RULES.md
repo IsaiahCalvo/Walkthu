@@ -134,6 +134,109 @@ Survey has the full set today and is the one to copy the behaviour from.
 "To add" means the app has no shared colour or rule for it yet: add one
 token, then use it everywhere. When an app adds one, fill it in here.
 
+## One colour set: grey and coral, light and dark
+
+Owner, 2026-11-16: all three apps wear Walkthru's grey and coral (KAL-663).
+Every app has a light mode and a dark mode. Coral is the one accent. Plot's
+blue and Survey's blue and gold are gone from the chrome, and from every
+logo, app icon, tab icon, loading mark and email. Green is never an accent
+(it is Drawboard's colour). It may only say "done" or "synced".
+
+The dark values are Walkthru's own. The light values are Plot's own greys
+with a deeper coral, because the bright coral is too pale to read on white.
+
+### The colours
+
+| Name | Job | Dark | Light |
+| --- | --- | --- | --- |
+| ground | Behind everything, and round the page | `#131315` | `#f4f4f6` |
+| panel | Bars, rails, sheets, cards, dialogs | `#1c1c1e` | `#ffffff` |
+| raised | A field, a well, a menu, a raised card | `#242426` | `#f5f5f5` |
+| raised-2 | One step past raised | `#2c2c2f` | `#ebebeb` |
+| line | A thin line between things | `#2c2c2f` | `#ececec` |
+| line-strong | A frame, a firmer divider | `#3f3f43` | `#d4d4d4` |
+| edge | The only thing that shows a control is there (an empty field, a ghost button, a checkbox) | `#737378` | `#8a8a8f` |
+| text | Headings, the row you are reading | `#e8e7e2` | `#131313` |
+| text-2 | Body | `#d2d1cc` | `#4b4b4b` |
+| text-3 | Captions, quiet icons | `#9a9a97` | `#6b6b6b` |
+| text-off | Disabled. Too faint to read, on purpose | `#5c5c5a` | `#a3a3a3` |
+| coral | The accent: main button, an ON switch, a chosen icon, a link | `#e07a5e` | `#ba4f2c` |
+| coral-hover | Hover on a coral button | `#e89179` | `#a64525` |
+| coral-pressed | Press on a coral button | `#c7634a` | `#8f3a1e` |
+| on-coral | Words and icons on a coral fill | `#131315` | `#ffffff` |
+| coral-wash | A soft coral tint: coral at 15% (dark), 10% (light) | `#e07a5e26` | `#ba4f2c1a` |
+| danger | A delete icon, a red fill | `#ef4444` | `#d92d20` |
+| danger-text | The word "Delete" | `#f87171` | `#b42318` |
+| ok | Done, synced. A dot or a tick, never a button | `#8baa6e` | `#1f7a4d` |
+| warn | A caution | `#d4a54a` | `#9a5b00` |
+
+Hover and pressed fills come from the states table above: hover is `raised`
+on a panel; pressed is `ground` in dark and `raised-2` in light.
+
+Checked for contrast (WCAG 2.1). Text, text-2 and text-3 pass 4.5:1 on
+ground, panel and raised in both modes. Coral passes 4.5:1 as words on
+ground, panel and raised. On-coral passes 4.5:1 on coral, coral-hover and
+coral-pressed. Edge passes 3:1 on ground, panel and raised. Line and
+line-strong are below 3:1 on purpose: they never stand alone.
+
+- White words on the bright coral (`#e07a5e`) measure 2.9:1 and are not
+  allowed. In dark mode a coral button has dark words. In light mode the
+  coral is deeper and the words are white.
+- Coral and danger sit close. Never put a coral button beside a red one
+  without a word on each.
+- No app adds a grey or a coral of its own. Need a new step? Add it here
+  first, in all three repos.
+
+### What the theme never paints
+
+- The paper a page, a thumbnail or a print preview is drawn on.
+- Ink the user picked: mark colours, swatches, Category colours, Node and
+  Block colours.
+- Selection handles and the marquee on the plan. They stay blue
+  (`#4a90e2`), so they stand off coral marks and red clouds.
+- Other makers' logos (Microsoft, Google, Apple).
+- A person's own colour (live cursors, avatars).
+
+### Light and dark
+
+- Each app has one setting, **Appearance**: Light, Dark, or Match system.
+  It is saved on the device, not on the account.
+- Until the user picks: Survey and Walkthru open dark, Plot opens light, as
+  they did before.
+- The choice sits on `<html>` as `data-theme="light"` or
+  `data-theme="dark"`, with `color-scheme` set to match. Colour names take
+  their values from that one attribute. A component never asks which mode
+  it is in.
+- The mode is set before the first paint, so the app never flashes the
+  wrong one.
+- Shadows are lighter in light mode. A floating thing in light mode also
+  takes a `line` hairline, since a shadow alone is weak on white.
+- Every screen is checked on screen in both modes before it ships.
+
+### One font
+
+Geist for every word in the chrome, Geist Mono for numbers that line up.
+Walkthru and Plot have it. Survey uses the system font today: to change.
+Words drawn on a page keep the font their mark picked.
+
+### Where each app keeps the colours
+
+| Name | Survey | Walkthru | Plot |
+| --- | --- | --- | --- |
+| ground | `--surface-0` | `--bg-canvas-deep`, `--paper-deep` | `--desk` |
+| panel | `--panel-bg` | `--bg-canvas`, `--bg-elev-1`, `--paper` | `--chrome`, `--panel` |
+| raised | `--surface-3` | `--bg-elev-2` | `--fill` |
+| line, line-strong | `--border` | `--border-1`, `--border-2`, `--rule`, `--rule-strong` | `--hairline-mid`, `--hairline-strong` |
+| edge | `--border-strong` | to add | to add |
+| text, text-2, text-3 | `--text-1`, `--text-2`, `--text-3` | `--text-primary`, `--text-secondary`, `--text-muted`, `--ink`, `--ink-soft`, `--ink-muted` | `--ink`, `--ink-body`, `--ink-muted` |
+| coral | `--accent` | `--accent` | `--accent` |
+| on-coral | `--accent-text` | to add | `--ink-inverse` |
+| danger | `--danger`, `--danger-text` | `--destructive` | `--error` |
+| Files | `src/styles/tokens.css` | `apps/web/src/app/globals.css` | `src/styles/tokens.css` |
+
+Survey and Walkthru show the new colours and the light mode in Nightly
+first. When an app fills a "to add" cell, or its theme ships, write it here.
+
 ## Shared words
 
 | Walkthru | Plot | Survey | Meaning |
