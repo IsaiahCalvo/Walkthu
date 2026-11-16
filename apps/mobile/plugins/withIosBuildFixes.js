@@ -7,8 +7,8 @@
 //    template still starts React Native from the app delegate's window, so we
 //    add a scene manifest and a SceneDelegate that starts React Native in the
 //    scene's window instead.
-// 2. Pod deployment targets. Some pods (react-native-blob-util, async-storage
-//    resource bundles) still ask for iOS 11/13, which current Xcode refuses.
+// 2. Pod deployment targets. Some pods (async-storage resource bundles) still
+//    ask for iOS 11/13, which current Xcode refuses.
 const { withAppDelegate, withDangerousMod, withInfoPlist } = require("expo/config-plugins");
 const fs = require("fs");
 const path = require("path");

@@ -10,13 +10,16 @@ import {
   TextInput,
   View,
 } from "react-native";
+import * as ExpoLinking from "expo-linking";
 import { supabase } from "@/lib/supabase";
 import {
-  MOBILE_AUTH_CALLBACK,
   MOBILE_OAUTH_PROVIDERS,
   parseAuthCallback,
   type MobileOAuthProvider,
 } from "./oauthCallback";
+
+// walkthrough://auth-callback in the installed app, exp://…/--/auth-callback in Expo Go.
+const AUTH_CALLBACK = ExpoLinking.createURL("auth-callback");
 
 export function AuthScreen() {
   const [email, setEmail] = useState("");
@@ -26,7 +29,7 @@ export function AuthScreen() {
 
   useEffect(() => {
     async function handle(url: string | null) {
-      const answer = parseAuthCallback(url);
+      const answer = parseAuthCallback(url, AUTH_CALLBACK);
       if (!answer) return;
       if (answer.kind === "error") {
         Alert.alert("Sign-in failed", answer.message);
@@ -46,7 +49,7 @@ export function AuthScreen() {
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: MOBILE_AUTH_CALLBACK,
+        redirectTo: AUTH_CALLBACK,
         skipBrowserRedirect: true,
         ...(provider === "azure" ? { scopes: "email" } : {}),
       },

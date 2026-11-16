@@ -1,7 +1,7 @@
 // Google and Microsoft sign-in on the phone. The app opens the provider's page
-// in the browser with the core Linking API (no extra native module, so it can
-// ship as an over-the-air update), and the sign-in server sends the person
-// back to walkthrough://auth-callback with a one-time code (PKCE flow).
+// in the browser, and the sign-in server sends the person back with a one-time
+// code (PKCE flow): to walkthrough://auth-callback in the installed app, or to
+// exp://<host>/--/auth-callback inside Expo Go (expo-linking's createURL).
 
 export const MOBILE_AUTH_CALLBACK = "walkthrough://auth-callback";
 
@@ -18,9 +18,12 @@ export type AuthCallback =
   | null;
 
 /** Reads the sign-in server's answer from a return link, or null if the link is something else. */
-export function parseAuthCallback(url: string | null | undefined): AuthCallback {
-  if (!url || !url.startsWith(MOBILE_AUTH_CALLBACK)) return null;
-  const rest = url.slice(MOBILE_AUTH_CALLBACK.length);
+export function parseAuthCallback(
+  url: string | null | undefined,
+  callback: string = MOBILE_AUTH_CALLBACK,
+): AuthCallback {
+  if (!url || !url.startsWith(callback)) return null;
+  const rest = url.slice(callback.length);
   const params = new URLSearchParams(rest.replace(/^[/?#]+/, "").replace(/#/g, "&"));
   const error = params.get("error_description") ?? params.get("error");
   if (error) return { kind: "error", message: error.replace(/\+/g, " ") };
