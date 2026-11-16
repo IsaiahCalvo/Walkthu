@@ -7,7 +7,9 @@ import {
   type RailSearchResult,
 } from "./floor-rail-model";
 import { BookmarksPanel } from "./floor-rail-bookmarks-panel";
+import { LayersPanel } from "./floor-rail-layers-panel";
 import { MarkupsPanel } from "./floor-rail-markups-panel";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { MarkupRow } from "./markups/markups-model";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { SearchPanel } from "./floor-rail-search-panel";
@@ -34,7 +36,7 @@ type Props = {
   pageActions?: SheetPageActions;
 };
 
-type RailTabId = "sheets" | "search" | "bookmarks" | "markups";
+type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers";
 
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
@@ -49,6 +51,7 @@ const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
   { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
   { id: "markups", label: "Annotations", icon: "markups" },
 ];
+const layersTab = { id: "layers" as const, label: "Layers", icon: "layers" as const };
 
 export function FloorRail({
   walkthroughId,
@@ -71,6 +74,8 @@ export function FloorRail({
     () => deriveSheetEntries(floors, nodes, pdfPageCounts, pageOrder),
     [floors, nodes, pdfPageCounts, pageOrder],
   );
+  const layersOn = useWebFeatureOn("layers");
+  const railTabs = layersOn ? [...tabs, layersTab] : tabs;
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
   const [hoveredTabId, setHoveredTabId] = useState<RailTabId | null>(null);
@@ -141,7 +146,7 @@ export function FloorRail({
       {!isCollapsed ? (
         <>
           <div className="flex overflow-x-auto border-b border-[var(--border-1)] bg-[var(--bg-chrome)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {tabs.map((tab) => {
+            {railTabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
                 <button
@@ -213,11 +218,16 @@ export function FloorRail({
                 }}
               />
             </div>
+            {layersOn ? (
+              <div className={activeTab === "layers" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+                <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} />
+              </div>
+            ) : null}
           </div>
         </>
       ) : (
         <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2 pointer-coarse:px-1">
-          {tabs.map((tab) => {
+          {railTabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
             <div

@@ -102,6 +102,7 @@ export type AnnotationStroke = {
   stackOrder?: number;
   locked?: boolean;
   groupId?: string;
+  layerId?: string;
 };
 
 export type CreateAnnotationInput = {

@@ -19,6 +19,9 @@ import {
 import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset-proxy-url";
 import { useViewerActiveState } from "./viewer-active-state";
 import { usePageOrderDisplay } from "./page-order-display";
+import { isWebFeatureOn } from "@/lib/release-channel";
+import { hiddenLayerIds, isOnHiddenLayer } from "@/lib/annotation-layers";
+import { getLayersSnapshot } from "./layers/layers-store";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
@@ -138,9 +141,14 @@ export function usePdfExport({
             byteBudget,
           });
         if (runRef.current !== run || signal.aborted) return;
+        const layers = isWebFeatureOn("layers") ? getLayersSnapshot(walkthroughId).layers : null;
+        const hidden = layers ? hiddenLayerIds(layers) : null;
         const annotationsByPage = assembleFloorExportAnnotations(
           snapshot,
           target.floorId,
+          layers && hidden
+            ? (record) => isOnHiddenLayer(record.stroke, layers, hidden)
+            : undefined,
         );
         assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
         const exportModule = await import("@/lib/pdf-export/download-export");

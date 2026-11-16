@@ -1,4 +1,5 @@
 import { normalizeTextMarkup, type TextMarkup } from "@/lib/text-markup";
+import { DEFAULT_LAYER_ID, LAYER_ID_PATTERN } from "@/lib/annotation-layers";
 import { normalizeTextFormat, type TextFormat } from "@/lib/text-format";
 import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import {
@@ -66,6 +67,8 @@ export type CanonicalAnnotationStroke = {
   locked?: boolean;
   /** Survey's Group: marks with one group id pick and move together. */
   groupId?: string;
+  /** Survey's Layers: the layer the mark is on; none means the default layer. */
+  layerId?: string;
 };
 
 /**
@@ -435,6 +438,7 @@ export function normalizeAnnotationStroke(
       "stackOrder",
       "locked",
       "groupId",
+      "layerId",
     ]) ||
     !Array.isArray(value.points)
   ) {
@@ -579,6 +583,12 @@ export function normalizeAnnotationStroke(
   }
   if (value.locked !== undefined && typeof value.locked !== "boolean") return { ok: false };
   if (value.groupId !== undefined && !isUuid(value.groupId)) return { ok: false };
+  if (
+    value.layerId !== undefined &&
+    (typeof value.layerId !== "string" || !LAYER_ID_PATTERN.test(value.layerId))
+  ) {
+    return { ok: false };
+  }
   if (isRecord(value.shape) && value.shape.hatch !== undefined && value.measure !== undefined) {
     return { ok: false };
   }
@@ -662,6 +672,9 @@ export function normalizeAnnotationStroke(
         : {}),
       ...(value.locked === true ? { locked: true } : {}),
       ...(typeof value.groupId === "string" ? { groupId: value.groupId.toLowerCase() } : {}),
+      ...(typeof value.layerId === "string" && value.layerId !== DEFAULT_LAYER_ID
+        ? { layerId: value.layerId }
+        : {}),
     },
     points: pointCount,
   };

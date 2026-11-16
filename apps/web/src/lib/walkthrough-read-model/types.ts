@@ -115,6 +115,9 @@ export type AnnotationStrokeShape = {
   textMarkup?: TextMarkup;
   stackOrder?: number;
   locked?: boolean;
+  groupId?: string;
+  /** Layers (Nightly): none means the default layer. */
+  layerId?: string;
 };
 export type AnnotationRecord = {
   id: string;
