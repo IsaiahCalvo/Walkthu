@@ -1,0 +1,77 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { createClient } from "@/utils/supabase/client";
+import { claimMicrosoftCode } from "@/lib/microsoft-drive";
+
+/**
+ * Sits under every Connect Microsoft button. A sign-in finished in another
+ * browser or on another device ends on a page that shows a code; this is the
+ * one place that code is typed. Colours come from the text around it.
+ */
+export function MicrosoftCodeBox({ onDone }: { onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const ready = code.replace(/[^A-Za-z0-9]/g, "").length === 8;
+
+  async function send(event: FormEvent) {
+    event.preventDefault();
+    if (!ready || sending) return;
+    setSending(true);
+    setError("");
+    const result = await claimMicrosoftCode(createClient(), code);
+    setSending(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setCode("");
+    setOpen(false);
+    onDone();
+  }
+
+  if (!open) {
+    return (
+      <p className="mt-3 text-[12px] opacity-70" data-claim-code="closed">
+        Signed in to Microsoft in another browser or on another device?{" "}
+        <button type="button" className="cursor-pointer underline underline-offset-2" onClick={() => setOpen(true)}>
+          Enter its code
+        </button>
+      </p>
+    );
+  }
+  return (
+    <form onSubmit={send} className="mt-3 text-left text-[12px]" data-claim-code="open">
+      <label htmlFor="microsoft-claim-code" className="block opacity-70">
+        Type the code from the last page of the Microsoft sign-in.
+      </label>
+      <div className="mt-1.5 flex gap-2">
+        <input
+          id="microsoft-claim-code"
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 9))}
+          placeholder="ABCD-EFGH"
+          autoComplete="one-time-code"
+          autoCapitalize="characters"
+          spellCheck={false}
+          autoFocus
+          className="min-w-0 flex-1 rounded-[2px] border border-current/30 bg-transparent px-2 py-1.5 font-mono text-[13px] tracking-wider outline-none focus-visible:border-current"
+        />
+        <button
+          type="submit"
+          disabled={!ready || sending}
+          className="cursor-pointer rounded-[2px] border border-current/40 px-3 py-1.5 font-medium disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {sending ? "Checking…" : "Finish"}
+        </button>
+      </div>
+      {error ? (
+        <p role="alert" className="mt-1.5">
+          {error}
+        </p>
+      ) : null}
+    </form>
+  );
+}
