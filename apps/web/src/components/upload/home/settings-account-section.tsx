@@ -264,7 +264,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
                   type="button"
                   disabled={!deletionConfirmed || deletePending}
                   onClick={handleDeleteAccount}
-                  className="px-4 py-2 text-[13px] font-medium"
+                  className="whitespace-nowrap px-4 py-2 text-[13px] font-medium"
                   style={{
                     border: "1px solid var(--accent)",
                     color: "var(--paper)",
@@ -288,7 +288,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
                     setDeleteConfirmation("");
                     setDeleteError(null);
                   }}
-                  className="px-4 py-2 text-[13px]"
+                  className="whitespace-nowrap px-4 py-2 text-[13px]"
                   style={{
                     border: "1px solid var(--rule)",
                     color: "var(--ink)",
@@ -310,7 +310,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
                   : "delete-account-verification-unavailable"
               }
               onClick={() => setDeleteOpen(true)}
-              className="px-4 py-2 text-[13px]"
+              className="whitespace-nowrap px-4 py-2 text-[13px]"
               style={{
                 border: "1px solid var(--accent)",
                 color: "var(--accent)",
@@ -349,14 +349,14 @@ export function AccountSection({ user }: { user: SettingsUser }) {
       ) : null}
 
       <div
-        className="sticky bottom-0 z-10 mt-12 flex items-center gap-3 py-5"
+        className="sticky bottom-0 z-10 mt-12 flex flex-wrap items-center gap-3 py-5"
         style={{
           background:
             "linear-gradient(180deg, transparent, var(--paper) 40%)",
         }}
       >
         <span
-          className="mr-auto font-mono text-[11px] uppercase tracking-[0.08em]"
+          className="mr-auto whitespace-nowrap font-mono max-lg:basis-full text-[11px] uppercase tracking-[0.08em]"
           style={{ color: "var(--ink-quiet)" }}
         >
           {savePending
@@ -371,7 +371,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
           type="button"
           onClick={handleDiscard}
           disabled={!dirty || savePending}
-          className="px-4 py-2 text-[13px]"
+          className="whitespace-nowrap px-4 py-2 text-[13px]"
           style={{
             border: "1px solid var(--rule)",
             background: "var(--paper-deep)",
@@ -386,7 +386,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
           type="button"
           onClick={handleSave}
           disabled={!dirty || savePending}
-          className="px-4 py-2 text-[13px] font-medium"
+          className="whitespace-nowrap px-4 py-2 text-[13px] font-medium"
           style={{
             border: "1px solid var(--ink)",
             background: "var(--ink)",

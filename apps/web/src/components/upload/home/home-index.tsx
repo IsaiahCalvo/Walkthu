@@ -126,9 +126,9 @@ export function HomeIndex({
   }
 
   return (
-    <main className="mx-auto min-h-0 w-full max-w-[1240px] flex-1 overflow-y-auto px-10 py-10 max-sm:px-4 max-sm:py-6">
+    <main className="mx-auto min-h-0 w-full max-w-[1240px] flex-1 overflow-y-auto px-10 py-10 max-sm:px-4 max-sm:py-6 [@media(max-height:500px)]:py-6">
       <header
-        className="flex items-end justify-between gap-6 border-b pb-8 max-sm:flex-wrap max-sm:gap-4 max-sm:pb-6"
+        className="flex items-end justify-between gap-6 border-b pb-8 max-sm:flex-wrap max-sm:gap-4 max-sm:pb-6 [@media(max-height:500px)]:pb-5"
         style={{ borderColor: "var(--rule)" }}
       >
         <div>
@@ -141,7 +141,7 @@ export function HomeIndex({
             {walkthroughs.length === 1 ? "" : "s"}
           </p>
           <h1
-            className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em] max-sm:text-[32px]"
+            className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em] max-sm:text-[32px] [@media(max-height:500px)]:text-[28px]"
             style={{ color: "var(--ink)" }}
           >
             Your walkthroughs
