@@ -6,8 +6,7 @@ import DevLogger from "@/components/dev/dev-logger";
 import { CrashReporter } from "@/components/crash/crash-reporter";
 import { NightlyBrand } from "@/components/nightly/nightly-brand";
 import { NightlyGate } from "@/components/nightly/nightly-gate";
-import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
-import { canUseNightly } from "@walkthrough/shared";
+import { isBlockedFromNightly, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -42,9 +41,8 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
   // Nightly shares the live database; signed-in people off the tester list
-  // get the gate instead of the app. Signed-out pages (sign-in) still render.
-  const blockedFromNightly =
-    isNightly && user !== null && !canUseNightly(user, process.env);
+  // get the gate instead of the app.
+  const blockedFromNightly = isBlockedFromNightly(user, process.env);
 
   return (
     <html

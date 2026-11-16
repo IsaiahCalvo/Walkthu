@@ -1,4 +1,5 @@
 import {
+  canUseNightly,
   isFeatureOn,
   parseReleaseChannel,
   type FeatureFlagKey,
@@ -40,4 +41,18 @@ export function isWebFeatureOn(key: FeatureFlagKey): boolean {
     testBuild: process.env.NODE_ENV !== "production",
     override: readOverride(key),
   });
+}
+
+/**
+ * Whether the Nightly copy shows its tester gate instead of the app. Signed-out
+ * pages still render. A guest-link session has no email and reaches only the
+ * one walkthrough a tester shared with it, so it is let through.
+ */
+export function isBlockedFromNightly(
+  user: { email?: string | null; accountPlan?: string | null; isGuest?: boolean } | null,
+  env: Record<string, string | undefined>,
+  channel: ReleaseChannel = webReleaseChannel(),
+): boolean {
+  if (channel !== "nightly" || user === null || user.isGuest) return false;
+  return !canUseNightly(user, env);
 }
