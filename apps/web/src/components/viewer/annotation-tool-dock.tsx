@@ -19,6 +19,8 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { Bold, Italic, Strikethrough, Underline } from "lucide";
+import { MorphIcon } from "morphicons/react";
 import {
   ERASER_MAX_RADIUS_PX,
   ERASER_MIN_RADIUS_PX,
@@ -631,10 +633,10 @@ export function CloudBumpControl({
 }
 
 const FORMAT_FLAGS = [
-  { key: "bold", label: "Bold", glyph: "B", style: { fontWeight: 700 } },
-  { key: "italic", label: "Italic", glyph: "I", style: { fontStyle: "italic", fontFamily: "Georgia, serif" } },
-  { key: "underline", label: "Underline", glyph: "U", style: { textDecoration: "underline" } },
-  { key: "strike", label: "Strikethrough", glyph: "S", style: { textDecoration: "line-through" } },
+  { key: "bold", label: "Bold", icon: Bold },
+  { key: "italic", label: "Italic", icon: Italic },
+  { key: "underline", label: "Underline", icon: Underline },
+  { key: "strike", label: "Strikethrough", icon: Strikethrough },
 ] as const;
 const FORMAT_VERTICAL = [
   { value: "top", label: "Words at top", y: 3 },
@@ -674,9 +676,8 @@ export function TextFormatControl({
           aria-pressed={Boolean(format?.[flag.key])}
           onClick={() => onChange({ [flag.key]: !format?.[flag.key] })}
           className={buttonClass}
-          style={flag.style}
         >
-          {flag.glyph}
+          <MorphIcon icon={flag.icon} size={14} strokeWidth={1.8} reducedMotion="user" />
         </button>
       ))}
       <span className="mx-1 h-5 w-px bg-[var(--border-2)]" aria-hidden />

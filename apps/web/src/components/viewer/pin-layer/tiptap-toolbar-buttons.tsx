@@ -1,4 +1,5 @@
 import type { Editor } from "@tiptap/react";
+import { MorphIcon } from "morphicons/react";
 import {
   TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS,
   TIPTAP_TOOLBAR_BTN_CLASS,
@@ -19,7 +20,11 @@ export function renderToolbarButton(button: ToolbarBtn, editor: Editor) {
       onClick={() => button.onClick(editor)}
       className={`${TIPTAP_TOOLBAR_BTN_CLASS} ${active ? TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS : ""}`}
     >
-      {button.glyph}
+      {button.icon ? (
+        <MorphIcon icon={button.icon} size={14} strokeWidth={1.8} reducedMotion="user" />
+      ) : (
+        button.glyph
+      )}
     </button>
   );
 }

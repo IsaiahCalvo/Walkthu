@@ -1,3 +1,32 @@
+import {
+  AlignVerticalJustifyCenter,
+  AlignVerticalJustifyEnd,
+  AlignVerticalJustifyStart,
+  BetweenHorizontalEnd,
+  BetweenHorizontalStart,
+  BetweenVerticalEnd,
+  BetweenVerticalStart,
+  Bold,
+  Columns3,
+  Highlighter,
+  Italic,
+  List,
+  ListOrdered,
+  ListTodo,
+  PanelTop,
+  Rows3,
+  Strikethrough,
+  Table,
+  TableCellsMerge,
+  TableCellsSplit,
+  TextAlignCenter,
+  TextAlignEnd,
+  TextAlignJustify,
+  TextAlignStart,
+  Trash2,
+  Underline,
+  type IconNode,
+} from "lucide";
 import type { Editor } from "@tiptap/react";
 import type { BulletListStyle, OrderedListStyle } from "./tiptap-list-styles";
 
@@ -5,7 +34,9 @@ export type ToolbarBtn = {
   id: string;
   label: string;
   ariaLabel: string;
+  /** Text fallback; shown only when there is no icon. */
   glyph: string;
+  icon?: IconNode;
   isActive: (editor: Editor) => boolean;
   onClick: (editor: Editor) => void;
 };
@@ -15,6 +46,7 @@ const BUTTON_BOLD: ToolbarBtn = {
   label: "Bold",
   ariaLabel: "Toggle bold",
   glyph: "B",
+  icon: Bold,
   isActive: (editor) => editor.isActive("bold"),
   onClick: (editor) => {
     editor.chain().focus().toggleBold().run();
@@ -26,6 +58,7 @@ const BUTTON_ITALIC: ToolbarBtn = {
   label: "Italic",
   ariaLabel: "Toggle italic",
   glyph: "I",
+  icon: Italic,
   isActive: (editor) => editor.isActive("italic"),
   onClick: (editor) => {
     editor.chain().focus().toggleItalic().run();
@@ -37,6 +70,7 @@ const BUTTON_UNDERLINE: ToolbarBtn = {
   label: "Underline",
   ariaLabel: "Toggle underline",
   glyph: "U",
+  icon: Underline,
   isActive: (editor) => editor.isActive("underline"),
   onClick: (editor) => {
     editor.chain().focus().toggleUnderline().run();
@@ -48,6 +82,7 @@ const BUTTON_STRIKE: ToolbarBtn = {
   label: "Strikethrough",
   ariaLabel: "Toggle strikethrough",
   glyph: "S",
+  icon: Strikethrough,
   isActive: (editor) => editor.isActive("strike"),
   onClick: (editor) => {
     editor.chain().focus().toggleStrike().run();
@@ -59,6 +94,7 @@ const BUTTON_HIGHLIGHT: ToolbarBtn = {
   label: "Highlight",
   ariaLabel: "Toggle highlight",
   glyph: "H",
+  icon: Highlighter,
   isActive: (editor) => editor.isActive("highlight"),
   onClick: (editor) => {
     editor.chain().focus().toggleHighlight().run();
@@ -70,6 +106,7 @@ const BUTTON_ALIGN_LEFT: ToolbarBtn = {
   label: "Align left",
   ariaLabel: "Align text left",
   glyph: "⬱",
+  icon: TextAlignStart,
   isActive: (editor) => editor.isActive({ textAlign: "left" }),
   onClick: (editor) => {
     editor.chain().focus().setTextAlign("left").run();
@@ -81,6 +118,7 @@ const BUTTON_ALIGN_CENTER: ToolbarBtn = {
   label: "Align center",
   ariaLabel: "Align text center",
   glyph: "≡",
+  icon: TextAlignCenter,
   isActive: (editor) => editor.isActive({ textAlign: "center" }),
   onClick: (editor) => {
     editor.chain().focus().setTextAlign("center").run();
@@ -92,6 +130,7 @@ const BUTTON_ALIGN_RIGHT: ToolbarBtn = {
   label: "Align right",
   ariaLabel: "Align text right",
   glyph: "⬲",
+  icon: TextAlignEnd,
   isActive: (editor) => editor.isActive({ textAlign: "right" }),
   onClick: (editor) => {
     editor.chain().focus().setTextAlign("right").run();
@@ -103,6 +142,7 @@ const BUTTON_ALIGN_JUSTIFY: ToolbarBtn = {
   label: "Justify",
   ariaLabel: "Align text justify",
   glyph: "⬰",
+  icon: TextAlignJustify,
   isActive: (editor) => editor.isActive({ textAlign: "justify" }),
   onClick: (editor) => {
     editor.chain().focus().setTextAlign("justify").run();
@@ -127,6 +167,7 @@ const BUTTON_BULLET_LIST: ToolbarBtn = {
   label: "Bullet list (click to toggle, click again to switch dot/dash)",
   ariaLabel: "Toggle bullet list",
   glyph: "•",
+  icon: List,
   isActive: (editor) => editor.isActive("bulletList"),
   onClick: bulletListClick,
 };
@@ -158,6 +199,7 @@ const BUTTON_ORDERED_LIST: ToolbarBtn = {
   label: "Numbered list (click to toggle, click again to cycle 1/A/a/I/i)",
   ariaLabel: "Toggle numbered list",
   glyph: "1.",
+  icon: ListOrdered,
   isActive: (editor) => editor.isActive("orderedList"),
   onClick: orderedListClick,
 };
@@ -167,6 +209,7 @@ const BUTTON_TASK_LIST: ToolbarBtn = {
   label: "Checklist",
   ariaLabel: "Toggle checklist",
   glyph: "☑",
+  icon: ListTodo,
   isActive: (editor) => editor.isActive("taskList"),
   onClick: (editor) => {
     editor.chain().focus().toggleList("taskList", "taskItem").run();
@@ -178,6 +221,7 @@ const BUTTON_INSERT_TABLE: ToolbarBtn = {
   label: "Insert table",
   ariaLabel: "Insert 3x3 table",
   glyph: "⊞",
+  icon: Table,
   isActive: () => false,
   onClick: (editor) => {
     editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
@@ -215,6 +259,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Insert column before",
     ariaLabel: "Insert column before",
     glyph: "⇤+",
+    icon: BetweenVerticalStart,
     isActive: () => false,
     onClick: (editor) => {
       editor.chain().focus().addColumnBefore().run();
@@ -225,6 +270,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Insert column after",
     ariaLabel: "Insert column after",
     glyph: "+⇥",
+    icon: BetweenVerticalEnd,
     isActive: () => false,
     onClick: (editor) => {
       editor.chain().focus().addColumnAfter().run();
@@ -235,6 +281,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Insert row above",
     ariaLabel: "Insert row above",
     glyph: "⤒+",
+    icon: BetweenHorizontalStart,
     isActive: () => false,
     onClick: (editor) => {
       editor.chain().focus().addRowBefore().run();
@@ -245,6 +292,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Insert row below",
     ariaLabel: "Insert row below",
     glyph: "+⤓",
+    icon: BetweenHorizontalEnd,
     isActive: () => false,
     onClick: (editor) => {
       editor.chain().focus().addRowAfter().run();
@@ -255,6 +303,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Delete column",
     ariaLabel: "Delete column",
     glyph: "−|",
+    icon: Columns3,
     isActive: () => false,
     onClick: (editor) => {
       editor.chain().focus().deleteColumn().run();
@@ -265,6 +314,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Delete row",
     ariaLabel: "Delete row",
     glyph: "−–",
+    icon: Rows3,
     isActive: () => false,
     onClick: (editor) => {
       editor.chain().focus().deleteRow().run();
@@ -275,6 +325,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Delete table",
     ariaLabel: "Delete table",
     glyph: "✕⊞",
+    icon: Trash2,
     isActive: () => false,
     onClick: (editor) => {
       editor.chain().focus().deleteTable().run();
@@ -285,6 +336,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Toggle header row",
     ariaLabel: "Toggle header row",
     glyph: "⊤",
+    icon: PanelTop,
     isActive: () => false,
     onClick: (editor) => {
       editor.chain().focus().toggleHeaderRow().run();
@@ -295,6 +347,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Merge cells",
     ariaLabel: "Merge cells",
     glyph: "⇆",
+    icon: TableCellsMerge,
     isActive: () => false,
     onClick: (editor) => {
       editor.chain().focus().mergeCells().run();
@@ -305,6 +358,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Split cell",
     ariaLabel: "Split cell",
     glyph: "⇄",
+    icon: TableCellsSplit,
     isActive: () => false,
     onClick: (editor) => {
       editor.chain().focus().splitCell().run();
@@ -315,6 +369,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Vertical align top",
     ariaLabel: "Vertical align top",
     glyph: "⊤",
+    icon: AlignVerticalJustifyStart,
     isActive: (editor) => editor.getAttributes("tableCell").verticalAlign === "top",
     onClick: (editor) => {
       editor.chain().focus().updateAttributes("tableCell", { verticalAlign: "top" }).run();
@@ -325,6 +380,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Vertical align middle",
     ariaLabel: "Vertical align middle",
     glyph: "⊟",
+    icon: AlignVerticalJustifyCenter,
     isActive: (editor) => editor.getAttributes("tableCell").verticalAlign === "middle",
     onClick: (editor) => {
       editor.chain().focus().updateAttributes("tableCell", { verticalAlign: "middle" }).run();
@@ -335,6 +391,7 @@ export const TABLE_BUTTONS: ToolbarBtn[] = [
     label: "Vertical align bottom",
     ariaLabel: "Vertical align bottom",
     glyph: "⊥",
+    icon: AlignVerticalJustifyEnd,
     isActive: (editor) => editor.getAttributes("tableCell").verticalAlign === "bottom",
     onClick: (editor) => {
       editor.chain().focus().updateAttributes("tableCell", { verticalAlign: "bottom" }).run();

@@ -161,7 +161,7 @@ export function EnterpriseWorkspaceSection({
                   }
                   className="px-2 py-1 text-[12px]"
                   style={{
-                    background: "var(--paper)",
+                    backgroundColor: "var(--paper)",
                     border: "1px solid var(--rule)",
                     color: "var(--ink)",
                   }}
@@ -215,7 +215,7 @@ export function EnterpriseWorkspaceSection({
                 }
                 className="px-3 py-2 text-[13px]"
                 style={{
-                  background: "var(--paper-deep)",
+                  backgroundColor: "var(--paper-deep)",
                   border: "1px solid var(--rule)",
                   color: "var(--ink)",
                 }}
