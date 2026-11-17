@@ -350,6 +350,17 @@ export function CaptureScreen({
     await reloadLocalContent();
   }
 
+  async function moveNode(node: LocalNode, xPct: number, yPct: number) {
+    await updateNode({
+      id: node.id,
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+      xPct,
+      yPct,
+    });
+    await reloadLocalContent();
+  }
+
   async function saveSelectedNodeLocation() {
     if (!selectedNode) return;
     const next = nodeLocation.trim() || null;
@@ -613,6 +624,7 @@ export function CaptureScreen({
           selectedNodeId={selectedNodeId}
           onTapPage={tapPage}
           onTapNode={tapNode}
+          onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
         />
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
         {tool === "node" || syncMessage || recordingNotice || otherPageNodes > 0 ? (
