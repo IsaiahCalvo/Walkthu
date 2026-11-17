@@ -32,6 +32,13 @@ import {
 } from "@/lib/device-walkthrough/store";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { SignInLink } from "./sign-in-link";
+import {
+  PAGE_CARD,
+  PAGE_COUNT,
+  PAGE_TITLE,
+  PICK_ON,
+  buttonClass,
+} from "@/components/upload/home/home-control-classes";
 
 const Viewer = dynamic(
   () => import("@/components/viewer/walkthrough-viewer").then((mod) => mod.WalkthroughViewer),
@@ -292,122 +299,123 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
     );
   }
 
+  const fileCount = files?.length ?? 0;
+  const openButton = signedIn ? null : (
+    <button
+      type="button"
+      disabled={busy}
+      aria-busy={busy || undefined}
+      onClick={() => inputRef.current?.click()}
+      className={buttonClass("primary")}
+    >
+      <UploadIcon />
+      {busy ? "Opening…" : "Open a PDF"}
+    </button>
+  );
+
+  // Survey's Documents page with no account (KAL-789): the side menu, a page
+  // head with the coral button last, and one list card that takes a drop.
   return (
-    <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas-deep)] text-[var(--text-primary)]">
-      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-5 px-5 py-8 sm:py-12">
-        <header className="flex items-center justify-between gap-3">
-          <Link href="/" aria-label="Walkthru home" className="-m-1 rounded-md p-1 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] active:transition-none">
-            <WalkthroughLogo size={24} />
-          </Link>
+    <main className="viewer-editorial flex h-full min-h-0 bg-[var(--paper-deep)] text-[var(--ink)] max-sm:flex-col">
+      <nav
+        aria-label="Walkthru"
+        className="flex w-[168px] shrink-0 flex-col gap-0.5 border-r border-[var(--rule)] px-2.5 py-4 max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:border-b max-sm:border-r-0 max-sm:px-2 max-sm:py-1.5"
+      >
+        <Link
+          href="/"
+          aria-label="Walkthru home"
+          className="mb-4 inline-flex self-start rounded-[6px] text-[var(--ink)] max-sm:mb-0"
+        >
+          <WalkthroughLogo size={21} />
+        </Link>
+        <span
+          aria-current="page"
+          className={`flex h-[29px] items-center gap-2 rounded-[6px] px-2 text-[12px] max-sm:ml-2 ${PICK_ON}`}
+        >
+          <span className="min-w-0 flex-1 truncate">On this device</span>
+          <span className="tabular-nums text-[var(--ink-muted)]">{fileCount}</span>
+        </span>
+        <div className="mt-auto border-t border-[var(--rule)] pt-2 max-sm:ml-auto max-sm:mt-0 max-sm:border-t-0 max-sm:pt-0">
           {signedIn ? (
-            <Link
-              href="/"
-              className="flex h-9 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--bg-canvas-deep)]"
-            >
+            <Link href="/" className={`${buttonClass("ghost", "md")} w-full`}>
               My walkthroughs
             </Link>
           ) : (
-            <SignInLink className="flex h-9 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--bg-canvas-deep)]" />
+            <SignInLink className={`${buttonClass("accent-outline", "md")} w-full`} />
           )}
+        </div>
+      </nav>
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
+        <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:px-3">
+          <div className="min-w-0">
+            <h1 className={PAGE_TITLE}>
+              {signedIn ? "Move your PDFs into your account" : "Mark up a PDF"}
+            </h1>
+            <p className={`mt-2 ${PAGE_COUNT}`}>
+              {signedIn
+                ? "These PDFs are only in this browser. Move one into your account to keep it, with its marks and pages."
+                : `${fileCount} ${fileCount === 1 ? "file" : "files"} · no account needed. Files stay in this browser.`}
+            </p>
+          </div>
+          {openButton}
+          <input
+            ref={inputRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            className="hidden"
+            data-testid="device-file-input"
+            onChange={(event) => {
+              const picked = event.target.files?.[0];
+              event.target.value = "";
+              void addFile(picked);
+            }}
+          />
         </header>
 
-        {signedIn ? null : (
         <section
-          data-testid="device-open"
+          data-testid={signedIn ? "device-move" : "device-open"}
+          data-state={dropping ? "over" : "idle"}
           onDragOver={(event) => {
+            if (signedIn) return;
             event.preventDefault();
             setDropping(true);
           }}
           onDragLeave={() => setDropping(false)}
           onDrop={(event) => {
+            if (signedIn) return;
             event.preventDefault();
             setDropping(false);
             void addFile(event.dataTransfer.files?.[0]);
           }}
-          className={`rounded-lg border bg-[var(--bg-elev-1)] p-6 transition-colors sm:p-8 ${
-            dropping
-              ? "border-[var(--accent)] bg-[var(--accent-bg)] outline outline-2 outline-[var(--accent)]"
-              : "border-[var(--border-1)]"
+          className={`mx-2 mb-2 flex min-h-[320px] flex-1 flex-col overflow-hidden ${PAGE_CARD} ${
+            dropping ? "bg-[var(--accent-bg)] outline outline-2 outline-[var(--accent)]" : ""
           }`}
         >
-          <h1 className="text-2xl font-semibold tracking-normal sm:text-3xl">Mark up a PDF. No account needed.</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-muted)]">
-            Open a PDF, draw on it, move, turn or delete pages, and export it. The file stays in this
-            browser. It is not sent anywhere.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => inputRef.current?.click()}
-              className="flex h-10 items-center justify-center rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold disabled:cursor-progress disabled:opacity-60"
-            >
-              {busy ? "Opening…" : "Open a PDF"}
-            </button>
-            <span className="text-[13px] text-[var(--text-muted)]">or drop one here</span>
-            <input
-              ref={inputRef}
-              type="file"
-              accept="application/pdf,.pdf"
-              className="hidden"
-              data-testid="device-file-input"
-              onChange={(event) => {
-                const picked = event.target.files?.[0];
-                event.target.value = "";
-                void addFile(picked);
-              }}
-            />
-          </div>
           {error ? (
-            <p role="alert" className="mt-4 text-[13px] text-[var(--destructive)]">
+            <p role="alert" className="border-b border-[var(--rule)] px-[18px] py-2.5 text-[12px] text-[var(--danger-text)]">
               {error}
             </p>
           ) : null}
           {open.status === "missing" ? (
-            <p role="status" className="mt-4 text-[13px] text-[var(--text-muted)]">
+            <p role="status" className="border-b border-[var(--rule)] px-[18px] py-2.5 text-[12px] text-[var(--ink-muted)]">
               That file is no longer on this device.
             </p>
           ) : null}
-        </section>
-        )}
-
-        {signedIn ? (
-          <section data-testid="device-move">
-            <h1 className="text-2xl font-semibold tracking-normal sm:text-3xl">Move your PDFs into your account</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-muted)]">
-              These PDFs are only in this browser. Move one into your account to keep it, with its marks
-              and pages, and to use every tool on it.
+          {moveError && !files?.some((file) => file.id === moveError.id) ? (
+            <p role="alert" className="border-b border-[var(--rule)] px-[18px] py-2.5 text-[12px] text-[var(--danger-text)]">
+              {moveError.reason}
             </p>
-            {open.status === "missing" ? (
-              <p role="status" className="mt-4 text-[13px] text-[var(--text-muted)]">
-                That file is no longer on this device.
-              </p>
-            ) : null}
-          </section>
-        ) : null}
+          ) : null}
 
-        {files && files.length > 0 ? (
-          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)]">
-            <h2 className="px-5 pt-4 text-[13px] font-semibold">On this device</h2>
-            <p className="px-5 pb-3 pt-1 text-[13px] text-[var(--text-muted)]">
-              {signedIn
-                ? "Clearing this browser's data removes them. A file moved into your account is kept there."
-                : "These files are only in this browser. Clearing its data removes them."}
-            </p>
-            <ul className="border-t border-[var(--border-1)]">
+          {files && files.length > 0 ? (
+            <ul>
               {files.map((file) => (
-                <li
-                  key={file.id}
-                  data-testid="device-file-row"
-                  className="border-b border-[var(--border-1)] px-2 last:border-b-0"
-                >
-                  <div className="flex items-center gap-2">
+                <li key={file.id} data-testid="device-file-row" className="border-b border-[var(--rule)]">
+                  <div className="flex min-h-[52px] items-center gap-2 pr-3">
                     {signedIn ? (
-                      <div className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3">
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{file.name}</span>
-                        <span className="hidden shrink-0 text-[12px] text-[var(--text-muted)] sm:inline">
-                          {dateText(file.updatedAt)} · {sizeText(file.size)}
-                        </span>
+                      <div className="flex min-w-0 flex-1 items-center gap-3 px-[18px] py-2">
+                        <FileName file={file} />
                       </div>
                     ) : (
                       <button
@@ -416,12 +424,9 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
                           showFileInAddress(file.id);
                           void openFile(file.id);
                         }}
-                        className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-3 text-left"
+                        className="flex min-h-[52px] min-w-0 flex-1 cursor-pointer items-center gap-3 px-[18px] py-2 text-left"
                       >
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{file.name}</span>
-                        <span className="shrink-0 text-[12px] text-[var(--text-muted)]">
-                          {dateText(file.updatedAt)} · {sizeText(file.size)}
-                        </span>
+                        <FileName file={file} />
                       </button>
                     )}
                     {signedIn ? (
@@ -430,7 +435,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
                         disabled={moving !== null}
                         aria-busy={moving?.id === file.id}
                         onClick={() => void moveFile(file.id)}
-                        className="flex h-8 shrink-0 items-center rounded-md bg-[var(--accent)] px-3 text-[13px] font-semibold disabled:opacity-60 aria-busy:cursor-progress aria-busy:opacity-100"
+                        className={buttonClass("primary")}
                       >
                         {moving?.id === file.id
                           ? moving.percent === null
@@ -443,38 +448,89 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
                       type="button"
                       disabled={moving?.id === file.id}
                       onClick={() => void deleteFile(file)}
-                      className="flex h-8 shrink-0 items-center rounded-md px-3 text-[13px] text-[var(--text-secondary)] hover:text-[var(--destructive)]"
+                      className={buttonClass("danger-outline")}
                     >
                       Delete
                     </button>
                   </div>
                   {moveError?.id === file.id ? (
-                    <p role="alert" className="px-3 pb-3 text-[13px] text-[var(--destructive)]">
+                    <p role="alert" className="px-[18px] pb-3 text-[12px] text-[var(--danger-text)]">
                       {moveError.reason}
                     </p>
                   ) : null}
                 </li>
               ))}
             </ul>
-          </section>
-        ) : null}
+          ) : null}
 
-        {moveError && !files?.some((file) => file.id === moveError.id) ? (
-          <p role="alert" className="text-[13px] text-[var(--destructive)]">
-            {moveError.reason}
-          </p>
-        ) : null}
+          {files && files.length === 0 && !signedIn ? (
+            <div className="m-auto flex flex-col items-center px-6 py-16 text-center">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] bg-[var(--bg-elev-2)] text-[var(--ink-soft)]"
+              >
+                <UploadIcon size={16} />
+              </span>
+              <p className="mt-3 text-[13px] font-semibold text-[var(--ink)]">No PDFs yet</p>
+              <p className="mt-1 max-w-[46ch] text-[12px] leading-[1.5] text-[var(--ink-muted)]">
+                Open a PDF, or drag one here, to mark it up. It stays in this browser.
+              </p>
+              <div className="mt-4">{openButton}</div>
+            </div>
+          ) : null}
+
+          {files && files.length > 0 ? (
+            <p className="mt-auto px-[18px] py-3 text-[12px] text-[var(--ink-muted)]">
+              {signedIn
+                ? "Clearing this browser's data removes them. A file moved into your account is kept there."
+                : "These files are only in this browser. Clearing its data removes them."}
+            </p>
+          ) : null}
+        </section>
 
         {signedIn ? null : (
-          <p className="text-[13px] leading-6 text-[var(--text-muted)]">
+          <p className="px-[18px] pb-4 pt-1 text-[12px] leading-[1.5] text-[var(--ink-muted)] max-sm:px-3">
             A walkthrough with nodes, photos, recording and sharing needs an account.{" "}
-            <SignInLink view="create" className="font-semibold text-[var(--accent)] hover:underline active:text-[var(--accent-pressed)]">
+            <SignInLink
+              view="create"
+              className="cursor-pointer font-semibold text-[var(--ink)] underline underline-offset-2 hover:text-[var(--accent)]"
+            >
               Create one
             </SignInLink>
-            .
           </p>
         )}
       </div>
     </main>
+  );
+}
+
+function FileName({ file }: { file: DeviceWalkthrough }) {
+  return (
+    <>
+      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[var(--ink)]">
+        {file.name}
+      </span>
+      <span className="hidden shrink-0 text-[12px] tabular-nums text-[var(--ink-muted)] sm:inline">
+        {dateText(file.updatedAt)} · {sizeText(file.size)}
+      </span>
+    </>
+  );
+}
+
+function UploadIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
+    </svg>
   );
 }

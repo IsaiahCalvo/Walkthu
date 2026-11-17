@@ -10,6 +10,11 @@ type Props = {
   user: { id: string; email: string | null; displayName: string | null };
 };
 
+const ROW_BASE =
+  "block w-full cursor-pointer rounded-[4px] px-2.5 text-left text-[13px] text-[var(--ink)]";
+const ROW = `${ROW_BASE} h-7 leading-7`;
+const ROW_TWO_LINES = `${ROW_BASE} py-1.5 leading-[1.4]`;
+
 export function AvatarMenu({ user }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -57,24 +62,26 @@ export function AvatarMenu({ user }: Props) {
           // z-[90], the menu level: the page under the tab strip is positioned
           // and later in the tree, so without it the page painted over this
           // panel and the menu could not be seen or clicked.
-          className="absolute right-0 top-8 z-[90] w-56 rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-chrome)] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)]"
+          // Survey's menu look (KAL-789), as the walkthrough card menu.
+          className="absolute right-0 top-8 z-[90] w-56 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-float)]"
           role="menu"
         >
-          <div className="px-3 py-2">
+          <div className="px-2.5 py-1.5">
             {user.displayName && user.displayName.trim() ? (
-              <div className="truncate text-[13px] font-medium text-[var(--text-primary)]">
+              <div className="truncate text-[13px] font-semibold text-[var(--ink)]">
                 {user.displayName}
               </div>
             ) : null}
-            <div className="truncate text-[12px] text-[var(--text-muted)]">
+            <div className="truncate text-[12px] text-[var(--ink-muted)]">
               {user.email ?? "(no email)"}
             </div>
           </div>
-          <div className="my-1 border-t border-[var(--border-1)]" />
+          <div role="separator" className="mx-[-4px] my-1 h-px bg-[var(--rule)]" />
           <button
             type="button"
+            role="menuitem"
             onClick={openSettings}
-            className="block w-full rounded-[2px] px-3 py-2 text-left text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
+            className={ROW}
           >
             Settings
           </button>
@@ -85,10 +92,10 @@ export function AvatarMenu({ user }: Props) {
               rel="noopener"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="block w-full rounded-[2px] px-3 py-2 text-left text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
+              className={ROW_TWO_LINES}
             >
               Open Survey
-              <span className="block text-[11px] text-[var(--text-muted)]">
+              <span className="block text-[11px] text-[var(--ink-muted)]">
                 Same account as Walkthru
               </span>
             </a>
@@ -96,7 +103,8 @@ export function AvatarMenu({ user }: Props) {
           <form action={signOutAction}>
             <button
               type="submit"
-              className="block w-full rounded-[2px] px-3 py-2 text-left text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"
+              role="menuitem"
+              className={ROW}
             >
               Sign out
             </button>
