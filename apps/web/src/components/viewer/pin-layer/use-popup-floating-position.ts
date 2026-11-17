@@ -13,13 +13,18 @@ import { usePhoneWidth } from "../use-phone-width";
 
 const STABLE_PIN_BASE = 22;
 
+// A pop-up shrinks with the drawing when zoomed out, so it stays near its
+// node, but no further than this: a new plan opens near 60% zoom, where a
+// pop-up at full shrink had 7 px words nobody could read (KAL-786).
+export const MIN_POPUP_SCALE = 0.85;
+
 export function getPopupScaleFactors(zoom: number, phone = false) {
   const safeZoom = Math.max(zoom, 0.01);
   return {
     pinVisualScale: safeZoom,
     // A whole page on a phone sits near 25% zoom; a pop-up shrunk to match
     // can't be read or tapped, so on a phone it keeps its full size.
-    popupScale: phone ? 1 : Math.min(safeZoom, 1),
+    popupScale: phone ? 1 : Math.min(Math.max(safeZoom, MIN_POPUP_SCALE), 1),
   };
 }
 

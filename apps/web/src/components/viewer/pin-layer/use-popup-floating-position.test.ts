@@ -2,18 +2,20 @@ import { describe, expect, it } from "vitest";
 import {
   getPopupScaleFactors,
   getPopupTransformOrigin,
+  MIN_POPUP_SCALE,
 } from "./use-popup-floating-position";
 
 describe("popup floating position helpers", () => {
-  it("keeps popup scale capped while matching pin visual scale behavior", () => {
+  it("shrinks the popup with the drawing, but never below a readable size, and never past full", () => {
     expect(getPopupScaleFactors(0)).toEqual({
       pinVisualScale: 0.01,
-      popupScale: 0.01,
+      popupScale: MIN_POPUP_SCALE,
     });
     expect(getPopupScaleFactors(0.5)).toEqual({
       pinVisualScale: 0.5,
-      popupScale: 0.5,
+      popupScale: MIN_POPUP_SCALE,
     });
+    expect(getPopupScaleFactors(0.9).popupScale).toBe(0.9);
     expect(getPopupScaleFactors(4)).toEqual({
       pinVisualScale: 4,
       popupScale: 1,
