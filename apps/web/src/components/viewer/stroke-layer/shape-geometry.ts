@@ -62,8 +62,6 @@ export function arrowheadFields(
   };
 }
 
-/** Bump sizes offered for a cloud, on Survey's 1–20 scale. */
-
 /** A cloud's bump size; the default (2) is left out of the saved shape. */
 export function cloudFields(
   lineStyle: string | undefined,
