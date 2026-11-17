@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from "expo-audio";
 import * as Clipboard from "expo-clipboard";
@@ -66,7 +67,8 @@ import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
 import { CategoryChips } from "./CategoryChips";
 import { PlanView } from "./PlanView";
-import { nodeListRows } from "./nodeList";
+import { PageCard } from "./PageCard";
+import { nodeListRows, nodesOnPage } from "./nodeList";
 import {
   runRecordingStartOnce,
   startMasterAudioRecording,
@@ -112,6 +114,7 @@ export function CaptureScreen({
 }) {
   const { colors, theme } = useTheme();
   const styles = useStyles();
+  const { width: screenWidth } = useWindowDimensions();
   const recorder = useAudioRecorder({
     ...RecordingPresets.HIGH_QUALITY,
     extension: ".m4a",
@@ -152,7 +155,7 @@ export function CaptureScreen({
   const recordingStartInFlightRef = useRef(false);
   const insets = useSafeAreaInsets();
   const [tool, setTool] = useState<"select" | "node">("select");
-  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | null>(null);
+  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | null>(null);
   const [nodeSearch, setNodeSearch] = useState("");
   const [planFocus, setPlanFocus] = useState<{ nodeId: string; key: number } | null>(null);
 
@@ -600,9 +603,17 @@ export function CaptureScreen({
             >
               <ChevronLeft size={18} color={colors.ink} strokeWidth={1.75} />
             </IconButton>
-            <Text style={styles.pageText} accessibilityLabel={`Page ${pageIndex + 1} of ${pageCount}`}>
-              {pageIndex + 1} / {pageCount}
-            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Page ${pageIndex + 1} of ${pageCount}. Show all pages`}
+              onPress={() => setSheet("pages")}
+              hitSlop={6}
+              style={({ pressed }) => [styles.pageButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.pageText}>
+                {pageIndex + 1} / {pageCount}
+              </Text>
+            </Pressable>
             <IconButton
               label="Next page"
               disabled={pageIndex >= pageCount - 1}
@@ -883,6 +894,25 @@ export function CaptureScreen({
         )}
       </Sheet>
 
+      <Sheet visible={sheet === "pages"} title={`Pages · ${pageCount}`} onClose={() => setSheet(null)}>
+        {walkthrough.default_floor_id ? (
+          <View style={styles.pageGrid}>
+            {Array.from({ length: pageCount }, (_, index) => (
+              <PageCard
+                key={index}
+                floorId={walkthrough.default_floor_id!}
+                pageIndex={index}
+                width={Math.floor((screenWidth - 32 - 10) / 2)}
+                nodes={nodesOnPage(nodes, walkthrough.default_floor_id, index)}
+                nodeTypes={nodeTypes}
+                current={index === pageIndex}
+                onPress={() => goToPage(index)}
+              />
+            ))}
+          </View>
+        ) : null}
+      </Sheet>
+
       <Sheet visible={sheet === "category"} title="Category for new nodes" onClose={() => setSheet(null)}>
         {nodeTypes.length === 0 ? (
           <Text style={styles.sheetNote}>This walkthrough has no Categories yet. Add a Template on the web.</Text>
@@ -922,6 +952,8 @@ function formatElapsed(ms: number) {
 const useStyles = makeStyles((colors) => ({
   pageNav: { flexDirection: "row", alignItems: "center" },
   pageArrow: { minWidth: 30 },
+  pageButton: { height: 30, justifyContent: "center", borderRadius: 2 },
+  pageGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 10 },
   pageText: { minWidth: 44, textAlign: "center", fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   topBar: {
