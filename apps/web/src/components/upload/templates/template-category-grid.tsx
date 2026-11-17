@@ -28,7 +28,7 @@ import {
 import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
-import { GHOST, BUTTON, buttonClass } from "../home/home-control-classes";
+import { GHOST, buttonClass } from "../home/home-control-classes";
 
 export function TemplateCategoryGrid({
   nodeTypes,
@@ -487,7 +487,6 @@ function CreateCategoryTile({
 function ToolbarButton({
   children,
   danger = false,
-  iconOnly = false,
   label,
   muted = false,
   disabled = false,

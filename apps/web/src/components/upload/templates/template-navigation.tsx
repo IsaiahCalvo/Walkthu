@@ -2,10 +2,8 @@ import type { ReactNode } from "react";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 import {
-  BUTTON,
   BUTTON_PRIMARY,
   FIELD,
-  GHOST,
   LABEL,
   PAGE_CARD,
   PAGE_COUNT,
@@ -259,7 +257,6 @@ function TemplateListItem({
 function ToolbarButton({
   children,
   danger = false,
-  iconOnly = false,
   label,
   muted = false,
   disabled = false,

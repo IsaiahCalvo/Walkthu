@@ -1,6 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DialogCloseButton } from "../dialog-close-button";
+import {
+  DIALOG_BODY,
+  DIALOG_CARD,
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_INPUT,
+  DIALOG_LABEL,
+  DIALOG_SCRIM,
+  DIALOG_SUB,
+  DIALOG_TITLE,
+  buttonClass,
+} from "../dialog-look";
+import { PICK_OFF, PICK_ON } from "../upload/home/home-control-classes";
 import { createPortal } from "react-dom";
 import { PAGE_SIZE_PRESETS, presetPageSizePt, type PageOrientation } from "@/lib/page-sizes";
 
@@ -44,15 +58,15 @@ export function BlankPageDialog({
   }, [onClose]);
 
   const same = sizeId === SAME;
+  // A segmented pick, as Settings and Survey draw them.
   const choice = (selected: boolean) =>
-    `flex-1 rounded px-2 py-[6px] text-[12px] disabled:opacity-40 ${
-      selected
-        ? "bg-[var(--accent-bg)] text-[var(--accent)] font-medium"
-        : "text-[var(--text-secondary)]"
+    `h-7 flex-1 px-2.5 text-[12px] disabled:cursor-not-allowed disabled:text-[var(--text-off)] [&+&]:border-l [&+&]:border-[var(--rule-strong)] ${
+      selected ? `${PICK_ON} font-semibold` : PICK_OFF
     }`;
+  const group = "mb-3 flex overflow-hidden rounded-[6px] border border-[var(--rule-strong)] bg-[var(--paper-deep)]";
   return createPortal(
     <div
-      className="fixed inset-0 z-[1300] flex items-center justify-center bg-[var(--scrim)] px-4"
+      className={`${DIALOG_SCRIM} z-[1300]`}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -63,19 +77,25 @@ export function BlankPageDialog({
         aria-modal="true"
         aria-label="Add blank page"
         data-blank-page-dialog=""
-        className="w-full max-w-[320px] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-float)]"
+        className={`${DIALOG_CARD} max-w-[340px]`}
         style={{ fontFamily: FONT_FAMILY }}
       >
-        <div className="text-[14px] font-medium">Add blank page</div>
-        <div className="mb-3 text-[11px] text-[var(--text-muted)]">Next to {pageLabel}</div>
-        <label className="mb-1 block text-[11px] text-[var(--text-muted)]" htmlFor="blank-page-size">
+        <div className={DIALOG_HEAD}>
+          <div className="min-w-0">
+            <div className={DIALOG_TITLE}>Add blank page</div>
+            <div className={DIALOG_SUB}>Next to {pageLabel}</div>
+          </div>
+          <DialogCloseButton onClick={onClose} />
+        </div>
+        <div className={DIALOG_BODY}>
+        <label className={`${DIALOG_LABEL} mb-1.5 block`} htmlFor="blank-page-size">
           Size
         </label>
         <select
           id="blank-page-size"
           value={sizeId}
           onChange={(event) => setSizeId(event.target.value)}
-          className="mb-3 w-full rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-[6px] text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+          className={`${DIALOG_INPUT} mb-3 cursor-pointer`}
         >
           <option value={SAME}>Same as this page</option>
           {PAGE_SIZE_PRESETS.map((preset) => (
@@ -84,8 +104,8 @@ export function BlankPageDialog({
             </option>
           ))}
         </select>
-        <div className="mb-1 text-[11px] text-[var(--text-muted)]">Orientation</div>
-        <div role="radiogroup" aria-label="Orientation" className="mb-3 flex gap-1 rounded border border-[var(--border-1)] p-[2px]">
+        <div className={`${DIALOG_LABEL} mb-1.5`}>Orientation</div>
+        <div role="radiogroup" aria-label="Orientation" className={group}>
           {(["portrait", "landscape"] as const).map((value) => (
             <button
               key={value}
@@ -93,6 +113,7 @@ export function BlankPageDialog({
               role="radio"
               aria-checked={!same && orientation === value}
               disabled={same}
+              data-active={!same && orientation === value}
               className={choice(!same && orientation === value)}
               onClick={() => setOrientation(value)}
             >
@@ -100,14 +121,15 @@ export function BlankPageDialog({
             </button>
           ))}
         </div>
-        <div className="mb-1 text-[11px] text-[var(--text-muted)]">Where</div>
-        <div role="radiogroup" aria-label="Where" className="mb-4 flex gap-1 rounded border border-[var(--border-1)] p-[2px]">
+        <div className={`${DIALOG_LABEL} mb-1.5`}>Where</div>
+        <div role="radiogroup" aria-label="Where" className={group.replace("mb-3 ", "")}>
           {(["before", "after"] as const).map((value) => (
             <button
               key={value}
               type="button"
               role="radio"
               aria-checked={position === value}
+              data-active={position === value}
               className={choice(position === value)}
               onClick={() => setPosition(value)}
             >
@@ -115,17 +137,18 @@ export function BlankPageDialog({
             </button>
           ))}
         </div>
-        <div className="flex justify-end gap-2">
+        </div>
+        <div className={DIALOG_FOOT}>
           <button
             type="button"
-            className="rounded px-3 py-[6px] text-[12px] text-[var(--text-secondary)]"
+            className={buttonClass("ghost")}
             onClick={onClose}
           >
             Cancel
           </button>
           <button
             type="button"
-            className="rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-[var(--on-accent)]"
+            className={buttonClass("primary")}
             onClick={() => {
               onClose();
               onAdd(position, same ? undefined : presetPageSizePt(sizeId, orientation) ?? undefined);

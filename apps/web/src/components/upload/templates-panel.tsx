@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BUTTON, BUTTON_PRIMARY, FIELD, LABEL, PAGE_CARD, SELECT_FIELD, buttonClass } from "./home/home-control-classes";
+import { BUTTON, BUTTON_PRIMARY, FIELD, PAGE_CARD, SELECT_FIELD, buttonClass } from "./home/home-control-classes";
 import {
   CreateTemplateForm,
   TemplateListSidebar,

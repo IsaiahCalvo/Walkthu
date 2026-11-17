@@ -1,6 +1,13 @@
 import { inviteViewerAction, type ShareLinkRecord } from "@/app/actions/share-actions";
 import { formatExpiryLabel } from "@/lib/share-links";
 import type { ExpiryChoice, ShareModalSection } from "./share-modal-model";
+import { PICK_OFF, PICK_ON } from "../upload/home/home-control-classes";
+import {
+  DIALOG_INPUT,
+  DIALOG_SECTION,
+  DIALOG_SELECT,
+  buttonClass,
+} from "../dialog-look";
 
 export function ShareTabStrip({
   section,
@@ -17,18 +24,22 @@ export function ShareTabStrip({
     ...(guestLinksOn ? ([["guest-edit", "Guest edit"]] as const) : []),
   ];
   return (
-    <div className="mt-4 flex gap-1 border-b border-[var(--rule)]">
-      {tabs.map(([id, label]) => (
+    <div
+      role="tablist"
+      aria-label="Share options"
+      className="inline-flex w-fit overflow-hidden rounded-[6px] border border-[var(--rule-strong)] bg-[var(--paper-deep)]"
+    >
+      {tabs.map(([id, label], i) => (
         <button
           key={id}
           type="button"
+          role="tab"
+          aria-selected={section === id}
           onClick={() => onSectionChange(id)}
           data-active={section === id}
-          className={`-mb-px rounded-t-[2px] border border-b-0 px-3 py-1.5 text-[12px] font-medium ${
-            section === id
-              ? "border-[var(--rule)] bg-[var(--accent-bg)] text-[var(--ink)]"
-              : "border-transparent text-[var(--ink-muted)] hover:bg-[var(--state-hover)] hover:text-[var(--ink)] active:bg-[var(--state-pressed)] active:transition-none"
-          }`}
+          className={`h-7 px-2.5 text-[12px] ${
+            section === id ? `${PICK_ON} font-semibold` : PICK_OFF
+          } ${i < tabs.length - 1 ? "border-r border-[var(--rule-strong)]" : ""}`}
         >
           {label}
         </button>
@@ -69,9 +80,9 @@ export function PublicLinksSection({
   onToggleRevoked: () => void;
 }) {
   return (
-    <section className="mt-4 space-y-4">
+    <section className="mt-4 space-y-5">
       <div>
-        <h3 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-quiet)]">
+        <h3 className={DIALOG_SECTION}>
           Create new link
         </h3>
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -79,7 +90,7 @@ export function PublicLinksSection({
             aria-label="Expiry"
             value={expiryChoice}
             onChange={(e) => onExpiryChoiceChange(e.target.value as ExpiryChoice)}
-            className="cursor-pointer rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] px-2 py-1.5 text-[13px] text-[var(--ink)] outline-none transition-colors hover:bg-[var(--bg-elev-3)]"
+            className={DIALOG_SELECT}
           >
             <option value="7d">Expires in 7 days</option>
             <option value="30d">Expires in 30 days</option>
@@ -91,14 +102,14 @@ export function PublicLinksSection({
               type="date"
               value={customExpiry}
               onChange={(e) => onCustomExpiryChange(e.target.value)}
-              className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] px-2 py-1.5 text-[13px] text-[var(--ink)] outline-none"
+              className={`${DIALOG_INPUT} h-[30px] w-auto text-[12px]`}
             />
           ) : null}
           <button
             type="button"
             onClick={onCreate}
             disabled={busy}
-            className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] disabled:opacity-50 hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] active:border-[var(--accent-pressed)] active:bg-[var(--accent-pressed)] active:transition-none disabled:cursor-not-allowed disabled:hover:bg-[var(--accent)]"
+            className={buttonClass("primary")}
           >
             Create link
           </button>
@@ -116,7 +127,7 @@ export function PublicLinksSection({
       </div>
 
       <div>
-        <h3 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-quiet)]">
+        <h3 className={DIALOG_SECTION}>
           Active links ({active.length})
         </h3>
         {active.length === 0 ? (
@@ -124,7 +135,7 @@ export function PublicLinksSection({
             No active links yet.
           </p>
         ) : (
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-1">
             {active.map((link) => (
               <ShareLinkRow
                 key={link.id}
@@ -143,16 +154,16 @@ export function PublicLinksSection({
           <button
             type="button"
             onClick={onToggleRevoked}
-            className="text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            className={buttonClass("ghost", "xs")}
           >
             {showRevoked ? "Hide" : "Show"} revoked / expired ({revoked.length})
           </button>
           {showRevoked ? (
-            <ul className="mt-2 space-y-1 text-[12px] text-[var(--ink-muted)]">
+            <ul className="mt-1 text-[12px] text-[var(--ink-muted)]">
               {revoked.map((link) => (
                 <li
                   key={link.id}
-                  className="truncate rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] px-2 py-1 line-through"
+                  className="truncate border-b border-[var(--rule)] py-1.5 line-through last:border-b-0"
                   title={shareLinkDisplayValue(link)}
                 >
                   {shareLinkDisplayValue(link)}
@@ -181,14 +192,15 @@ function ShareLinkRow({
   return (
     <li
       data-testid="share-link-row"
-      className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] p-2 text-[12px]"
+      className="border-b border-[var(--rule)] py-2.5 text-[12px] last:border-b-0"
     >
       <div className="flex items-center gap-2">
         <input
           readOnly
           value={displayValue}
           onFocus={(e) => e.currentTarget.select()}
-          className="flex-1 rounded-[2px] border border-[var(--rule-strong)] bg-[var(--paper)] px-2 py-1 text-[12px] text-[var(--ink)] outline-none"
+          aria-label="Share link"
+          className={`${DIALOG_INPUT} h-7 flex-1 text-[12px]`}
         />
         <button
           type="button"
@@ -196,7 +208,7 @@ function ShareLinkRow({
             if (link.url) onCopy(link.url);
           }}
           disabled={!link.url}
-          className="rounded-[2px] border border-[var(--rule-strong)] bg-[var(--paper)] px-2 py-1 text-[12px] text-[var(--ink)] hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] active:transition-none disabled:cursor-not-allowed"
+          className={buttonClass("ghost")}
         >
           Copy
         </button>
@@ -204,12 +216,12 @@ function ShareLinkRow({
           type="button"
           onClick={() => onRevoke(link.id)}
           disabled={busy}
-          className="rounded-[2px] border border-[var(--accent)] px-2 py-1 text-[12px] text-[var(--accent)] disabled:opacity-50 hover:bg-[var(--accent-tint)] active:bg-[var(--state-pressed)] active:transition-none disabled:cursor-not-allowed"
+          className={buttonClass("danger-outline")}
         >
           Revoke
         </button>
       </div>
-      <div className="mt-1 flex items-center gap-3 text-[var(--ink-muted)]">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 text-[var(--ink-muted)]">
         <span>{formatExpiryLabel(link.expiresAt)}</span>
         <span>
           · {link.viewCount} view{link.viewCount === 1 ? "" : "s"}
@@ -229,7 +241,7 @@ function shareLinkDisplayValue(link: ShareLinkRecord): string {
 export function InviteSection({ walkthroughId }: { walkthroughId: string }) {
   return (
     <section className="mt-4">
-      <h3 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-quiet)]">
+      <h3 className={DIALOG_SECTION}>
         Invite by email
       </h3>
       <form action={inviteViewerAction} className="mt-2 flex items-center gap-2">
@@ -239,11 +251,11 @@ export function InviteSection({ walkthroughId }: { walkthroughId: string }) {
           type="email"
           required
           placeholder="name@example.com"
-          className="flex-1 rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] px-3 py-2 text-[13px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-quiet)] focus:border-[var(--accent)]"
+          className={`${DIALOG_INPUT} flex-1`}
         />
         <button
           type="submit"
-          className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-[13px] font-medium text-[var(--on-accent)] hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] active:border-[var(--accent-pressed)] active:bg-[var(--accent-pressed)] active:transition-none disabled:cursor-not-allowed disabled:hover:bg-[var(--accent)]"
+          className={buttonClass("primary", "md")}
         >
           Send invite
         </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DIALOG_CARD, DIALOG_CLOSE, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE } from "../dialog-look";
 import {
   OPEN_KEYBOARD_SHORTCUTS_EVENT,
   isAppleKeyboard,
@@ -26,7 +27,7 @@ function Keys({ keys, apple }: { keys: string[]; apple: boolean }) {
       {keys.map((key) => (
         <kbd
           key={key}
-          className="min-w-6 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-1.5 py-0.5 text-center font-sans text-[11px] text-[var(--text-primary)]"
+          className="min-w-6 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--bg-elev-2)] px-1.5 py-0.5 text-center font-sans text-[11px] text-[var(--text-primary)]"
         >
           {keycapText(key, apple)}
         </kbd>
@@ -175,7 +176,7 @@ export function KeyboardShortcutsSheet() {
   const apple = isAppleKeyboard();
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-[var(--scrim)] p-4"
+      className={`${DIALOG_SCRIM} z-[200] py-4`}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) setOpen(false);
       }}
@@ -186,10 +187,10 @@ export function KeyboardShortcutsSheet() {
         aria-modal="true"
         aria-labelledby="keyboard-shortcuts-title"
         data-testid="keyboard-shortcuts-sheet"
-        className="flex max-h-[min(640px,90vh)] w-full max-w-[560px] flex-col rounded-lg border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] shadow-[var(--shadow-float)]"
+        className={`${DIALOG_CARD} flex max-h-[min(640px,90vh)] max-w-[560px] flex-col`}
       >
-        <div className="flex items-center justify-between border-b border-[var(--border-2)] px-4 py-3">
-          <h2 id="keyboard-shortcuts-title" className="text-sm font-semibold text-[var(--text-primary)]">
+        <div className={`${DIALOG_HEAD} items-center border-b border-[var(--rule)]`}>
+          <h2 id="keyboard-shortcuts-title" className={DIALOG_TITLE}>
             Keyboard shortcuts
           </h2>
           <button
@@ -197,17 +198,17 @@ export function KeyboardShortcutsSheet() {
             type="button"
             aria-label="Close"
             onClick={() => setOpen(false)}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+            className={DIALOG_CLOSE}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
               <path d="M6 6L18 18M18 6L6 18" />
             </svg>
           </button>
         </div>
-        <div className="overflow-y-auto px-4 py-2">
+        <div className="overflow-y-auto px-[18px] py-2">
           {keyboardShortcutSections().map((section) => (
             <section key={section.title} className="py-2">
-              <h3 className="pb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+              <h3 className="pb-1 text-[13px] font-semibold text-[var(--ink)]">
                 {section.title}
               </h3>
               {section.title === "Tools" ? (
@@ -215,7 +216,7 @@ export function KeyboardShortcutsSheet() {
                   Click a key to change it.
                 </p>
               ) : null}
-              <ul className="divide-y divide-[var(--border-1)]">
+              <ul className="divide-y divide-[var(--rule)]">
                 {section.rows.map((row) =>
                   row.tool ? (
                     <ToolRow

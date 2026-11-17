@@ -1,6 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DialogCloseButton } from "../dialog-close-button";
+import {
+  DIALOG_BODY,
+  DIALOG_CARD,
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_SCRIM,
+  DIALOG_SUB,
+  DIALOG_TITLE,
+  buttonClass,
+} from "../dialog-look";
 import { createPortal } from "react-dom";
 import {
   listDrawingVersionsAction,
@@ -114,7 +125,7 @@ export function DrawingVersionsDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[1300] flex items-center justify-center bg-[var(--scrim)] px-4"
+      className={`${DIALOG_SCRIM} z-[1300]`}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget && !uploading) onClose();
       }}
@@ -124,18 +135,24 @@ export function DrawingVersionsDialog({
         aria-modal="true"
         aria-label="Drawing versions"
         data-drawing-versions-dialog=""
-        className="w-full max-w-[380px] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-float)]"
+        className={`${DIALOG_CARD} max-w-[400px]`}
         style={{ fontFamily: FONT_FAMILY }}
       >
-        <div className="text-[14px] font-medium">Drawing versions</div>
-        <div className="mb-3 text-[11px] text-[var(--text-muted)]">
-          The drawing on {pageLabel}. Nodes and annotations stay on their pages.
+        <div className={DIALOG_HEAD}>
+          <div className="min-w-0">
+            <div className={DIALOG_TITLE}>Drawing versions</div>
+            <div className={DIALOG_SUB}>
+              The drawing on {pageLabel}. Nodes and annotations stay on their pages.
+            </div>
+          </div>
+          <DialogCloseButton onClick={onClose} disabled={uploading} label="Close drawing versions" />
         </div>
+        <div className={DIALOG_BODY}>
 
         {error ? (
           <div
             role="alert"
-            className="mb-3 rounded border border-[var(--destructive)] bg-[var(--destructive-bg)] px-2 py-[6px] text-[12px]"
+            className="mb-3 rounded-[6px] border border-[var(--destructive)] bg-[var(--destructive-bg)] px-2.5 py-1.5 text-[12px]"
           >
             {error}
           </div>
@@ -144,20 +161,20 @@ export function DrawingVersionsDialog({
         {uploading ? (
           <div role="status" className="mb-3 text-[12px]" data-testid="drawing-revision-progress">
             Uploading new version… {progress}%
-            <div className="mt-1 h-1 overflow-hidden rounded bg-[var(--bg-elev-2)]">
+            <div className="mt-1 h-1 overflow-hidden rounded-full bg-[var(--bg-elev-3)]">
               <div className="h-full bg-[var(--accent)]" style={{ width: `${progress}%` }} />
             </div>
           </div>
         ) : null}
 
-        <ul className="mb-4 max-h-[240px] overflow-y-auto" aria-label="Versions">
+        <ul className="max-h-[240px] overflow-y-auto" aria-label="Versions">
           {versions === null && !error ? (
             <li className="py-2 text-[12px] text-[var(--text-muted)]">Loading…</li>
           ) : null}
           {versions?.map((item) => (
             <li
               key={item.assetId}
-              className="flex items-center gap-2 border-t border-[var(--border-1)] py-[7px] first:border-t-0"
+              className="flex min-h-11 items-center gap-2 border-t border-[var(--rule)] py-2 first:border-t-0"
             >
               <span className="w-7 shrink-0 text-[12px] font-medium">v{item.version}</span>
               <span className="min-w-0 flex-1">
@@ -172,7 +189,7 @@ export function DrawingVersionsDialog({
               {item.current ? null : (
                 <button
                   type="button"
-                  className="shrink-0 rounded px-2 py-[4px] text-[12px] text-[var(--accent)]"
+                  className={buttonClass("ghost")}
                   onClick={() => void open(item.assetId)}
                 >
                   Open
@@ -182,7 +199,8 @@ export function DrawingVersionsDialog({
           ))}
         </ul>
 
-        <div className="flex justify-end gap-2">
+        </div>
+        <div className={DIALOG_FOOT}>
           <input
             ref={fileRef}
             type="file"
@@ -197,7 +215,7 @@ export function DrawingVersionsDialog({
           />
           <button
             type="button"
-            className="rounded px-3 py-[6px] text-[12px] text-[var(--text-secondary)] disabled:opacity-40"
+            className={buttonClass("ghost")}
             disabled={uploading}
             onClick={onClose}
           >
@@ -205,7 +223,8 @@ export function DrawingVersionsDialog({
           </button>
           <button
             type="button"
-            className="rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-40"
+            aria-busy={uploading || undefined}
+            className={buttonClass("primary")}
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
           >
