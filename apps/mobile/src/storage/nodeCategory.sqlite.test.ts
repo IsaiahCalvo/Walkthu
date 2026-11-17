@@ -233,6 +233,72 @@ describe("phone node Category (real SQLite)", () => {
     expect(await local.listNodes(WALKTHROUGH, OWNER)).toHaveLength(0);
   });
 
+  it("brings Building, Wing and Floor down, even past an unsynced phone edit, never from an older copy", async () => {
+    const local = await load();
+    const id = remoteNode().id;
+    await local.applyRemoteNodes(WALKTHROUGH, [
+      remoteNode({ building: "A", wing: "East", floor_label: "2", updated_at: "2026-11-15T10:30:00.000+00:00" }),
+    ]);
+    expect((await local.listNodes(WALKTHROUGH, OWNER))[0]).toMatchObject({ building: "A", wing: "East", floor_label: "2" });
+    await local.applyRemoteNodes(WALKTHROUGH, [remoteNode({ building: "Old" })]);
+    expect((await local.listNodes(WALKTHROUGH, OWNER))[0].building).toBe("A");
+
+    await local.updateNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER, nodeTypeId: DOOR });
+    await local.applyRemoteNodes(WALKTHROUGH, [
+      remoteNode({ building: "B", wing: null, floor_label: "3", updated_at: "2026-11-15T11:00:00.000+00:00" }),
+    ]);
+    const [edited] = await local.listNodes(WALKTHROUGH, OWNER);
+    expect(edited).toMatchObject({ node_type_id: DOOR, building: "B", wing: null, floor_label: "3" });
+
+  });
+
+  it("brings typed web notes down by the node rules, and leaves drawings on the web", async () => {
+    const local = await load();
+    const note = (overrides: Record<string, unknown> = {}) => ({
+      id: "77777777-7777-4777-8777-777777777777",
+      walkthrough_id: WALKTHROUGH,
+      node_id: remoteNode().id,
+      text: "Check the lens",
+      updated_at: "2026-11-15T10:00:00.000+00:00",
+      deleted_at: null,
+      ...overrides,
+    });
+    await local.applyRemoteNotes(WALKTHROUGH, [
+      note(),
+      note({ id: "88888888-8888-4888-8888-888888888888", text: null }),
+    ]);
+    let notes = await local.listNotes(WALKTHROUGH, OWNER);
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({ text: "Check the lens", synced: 1 });
+
+    // A later web edit lands; an older copy does not.
+    await local.applyRemoteNotes(WALKTHROUGH, [note({ text: "Lens cleaned", updated_at: "2026-11-15T11:00:00.000+00:00" })]);
+    await local.applyRemoteNotes(WALKTHROUGH, [note({ text: "Stale" })]);
+    expect((await local.listNotes(WALKTHROUGH, OWNER))[0].text).toBe("Lens cleaned");
+
+    // An unsynced phone edit keeps winning.
+    await local.updateNote({ id: note().id, walkthroughId: WALKTHROUGH, ownerId: OWNER, text: "Phone edit" });
+    await local.applyRemoteNotes(WALKTHROUGH, [note({ text: "Web edit", updated_at: "2026-11-15T12:00:00.000+00:00" })]);
+    expect((await local.listNotes(WALKTHROUGH, OWNER))[0].text).toBe("Phone edit");
+  });
+
+  it("removes a note deleted on the web", async () => {
+    const local = await load();
+    const row = {
+      id: "77777777-7777-4777-8777-777777777777",
+      walkthrough_id: WALKTHROUGH,
+      node_id: null,
+      text: "Gate code",
+      updated_at: "2026-11-15T10:00:00.000+00:00",
+      deleted_at: null,
+    };
+    await local.applyRemoteNotes(WALKTHROUGH, [row]);
+    await local.applyRemoteNotes(WALKTHROUGH, [
+      { ...row, updated_at: "2026-11-15T11:00:00.000+00:00", deleted_at: "2026-11-15T11:00:00.000+00:00" },
+    ]);
+    expect(await local.listNotes(WALKTHROUGH, OWNER)).toHaveLength(0);
+  });
+
   it("does not insert a node that was already deleted on the web", async () => {
     const local = await load();
     await local.applyRemoteNodes(WALKTHROUGH, [
