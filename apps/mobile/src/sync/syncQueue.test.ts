@@ -786,6 +786,33 @@ describe("mobile sync outbox replay", () => {
     expect(result).toMatchObject({ synced: 1, failed: 0 });
   });
 
+  it("accepts a node insert after the server rounds its spot to 5 decimals", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([
+      canonicalNodeInsertOperation({ x_pct: 0.723930348, y_pct: 0.387572651 }),
+    ]);
+    mocks.tableApi.maybeSingle.mockResolvedValueOnce({
+      data: {
+        id: "node-1",
+        owner_id: "owner-1",
+        walkthrough_id: "wt-1",
+        floor_id: "floor-1",
+        client_id: "node-1",
+        title: "Node 1",
+        page_index: 0,
+        x_pct: 0.72393,
+        y_pct: 0.38757,
+        updated_at: "2026-11-17T15:12:27.532Z",
+        deleted_at: null,
+      },
+      error: null,
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.markOutboxFailed).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ synced: 1, failed: 0, deadLettered: 0 });
+  });
+
   it("rejects a canonical node insert whose floor is outside its walkthrough", async () => {
     mocks.listOutboxOperations.mockResolvedValue([canonicalNodeInsertOperation()]);
     mocks.floorQuery.maybeSingle.mockResolvedValueOnce({ data: null, error: null });
