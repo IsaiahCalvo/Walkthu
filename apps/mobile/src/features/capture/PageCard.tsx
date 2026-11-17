@@ -4,7 +4,7 @@ import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { nodeTypeColor } from "./CategoryChips";
+import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
 
 const DOT = 7;
 
@@ -73,7 +73,7 @@ export function PageCard({
                   {
                     left: (node.x / 100) * pictureWidth - DOT / 2,
                     top: (node.y / 100) * pictureHeight - DOT / 2,
-                    backgroundColor: nodeTypeColor(nodeTypes, node.node_type_id) ?? colors.accent,
+                    backgroundColor: nodeTypeColor(nodeTypes, node.node_type_id) ?? DEFAULT_NODE_RING,
                   },
                 ]}
               />

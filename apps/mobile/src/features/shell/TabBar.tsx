@@ -60,7 +60,7 @@ const useStyles = makeStyles((colors) => ({
     borderTopWidth: 2,
     borderColor: "transparent",
   },
-  tabActive: { backgroundColor: colors.paperRaised, borderColor: colors.accent },
+  tabActive: { backgroundColor: colors.paperRaised2, borderColor: colors.accent },
   tabPressed: { backgroundColor: colors.pressTint },
   label: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.inkMuted },
   labelActive: { color: colors.ink },

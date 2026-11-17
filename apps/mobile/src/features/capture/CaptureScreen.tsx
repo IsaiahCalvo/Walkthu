@@ -68,7 +68,7 @@ import { planPageCount, savePlanPagesForOffline } from "@/lib/planImage";
 import { pageCountFor } from "@/lib/planPages";
 import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
-import { CategoryChips } from "./CategoryChips";
+import { CategoryChips, DEFAULT_NODE_RING } from "./CategoryChips";
 import { PlanView } from "./PlanView";
 import { PageCard } from "./PageCard";
 import { MediaStrip } from "./MediaStrip";
@@ -677,21 +677,21 @@ export function CaptureScreen({
 
       <View style={styles.body}>
         <View style={styles.rail}>
-          <IconButton label="Select" active={tool === "select"} onPress={() => setTool("select")}>
-            <MousePointer2 size={20} color={tool === "select" ? colors.accent : colors.ink} strokeWidth={1.75} />
+          <IconButton style={styles.railButton} label="Select" active={tool === "select"} onPress={() => setTool("select")}>
+            <MousePointer2 size={18} color={tool === "select" ? colors.accent : colors.ink} strokeWidth={1.75} />
           </IconButton>
-          <IconButton label="Place nodes" active={tool === "node"} onPress={() => setTool("node")}>
-            <CirclePlus size={21} color={tool === "node" ? colors.accent : colors.ink} strokeWidth={1.75} />
+          <IconButton style={styles.railButton} label="Place nodes" active={tool === "node"} onPress={() => setTool("node")}>
+            <CirclePlus size={19} color={tool === "node" ? colors.accent : colors.ink} strokeWidth={1.75} />
           </IconButton>
           <View style={styles.railRule} />
-          <IconButton label="Photo or video" onPress={() => setCameraOpen(true)}>
-            <Camera size={20} color={colors.ink} strokeWidth={1.75} />
+          <IconButton style={styles.railButton} label="Photo or video" onPress={() => setCameraOpen(true)}>
+            <Camera size={18} color={colors.ink} strokeWidth={1.75} />
           </IconButton>
-          <IconButton label="Notes" onPress={openNotes}>
-            <StickyNote size={20} color={colors.ink} strokeWidth={1.75} />
+          <IconButton style={styles.railButton} label="Notes" onPress={openNotes}>
+            <StickyNote size={18} color={colors.ink} strokeWidth={1.75} />
           </IconButton>
-          <IconButton label="All nodes" active={sheet === "nodes"} onPress={openNodeList}>
-            <List size={20} color={sheet === "nodes" ? colors.accent : colors.ink} strokeWidth={1.75} />
+          <IconButton style={styles.railButton} label="All nodes" active={sheet === "nodes"} onPress={openNodeList}>
+            <List size={18} color={sheet === "nodes" ? colors.accent : colors.ink} strokeWidth={1.75} />
           </IconButton>
         </View>
         <PlanView
@@ -985,7 +985,7 @@ export function CaptureScreen({
                   onPress={() => openFromList(node)}
                   style={({ pressed }) => [styles.nodeRow, pressed && styles.pressed]}
                 >
-                  <View style={[styles.swatch, { borderColor: category?.color ?? colors.accent }]} />
+                  <View style={[styles.swatch, { borderColor: category?.color ?? DEFAULT_NODE_RING }]} />
                   <View style={styles.nodeRowText}>
                     <Text style={styles.nodeRowTitle} numberOfLines={1}>
                       {node.title}
@@ -1091,15 +1091,17 @@ const useStyles = makeStyles((colors) => ({
   title: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   subtitle: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkMuted, marginTop: 1 },
   body: { flex: 1, flexDirection: "row" },
+  // Survey's phone rail: narrow, on the panel colour, beside the darker ground the plan sits on.
   rail: {
-    width: 52,
+    width: 46,
     alignItems: "center",
-    gap: 6,
-    paddingTop: 10,
-    backgroundColor: colors.paperDeep,
+    gap: 4,
+    paddingTop: 8,
+    backgroundColor: colors.paper,
     borderRightWidth: StyleSheet.hairlineWidth,
     borderColor: colors.ruleStrong,
   },
+  railButton: { minWidth: 36, minHeight: 36 },
   railRule: { width: 24, height: StyleSheet.hairlineWidth, backgroundColor: colors.ruleStrong, marginVertical: 4 },
   notice: {
     position: "absolute",

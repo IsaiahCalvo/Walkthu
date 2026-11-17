@@ -40,7 +40,10 @@ const useStyles = makeStyles((colors) => ({
     height: HEIGHT,
     backgroundColor: colors.pageWhite,
     overflow: "hidden",
-    borderRadius: 1,
+    // Survey frames its thumbnails, so a white page still shows on a white row.
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+    borderRadius: 3,
   },
   empty: { backgroundColor: colors.paperRaised },
 }));

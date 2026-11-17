@@ -16,7 +16,7 @@ import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { nodeTypeColor } from "./CategoryChips";
+import { DEFAULT_NODE_RING, nodeTypeColor } from "./CategoryChips";
 import { dropSpot, fitPage, focusRect } from "./planGeometry";
 
 const NODE = 22;
@@ -196,7 +196,7 @@ export function PlanView({
                 key={node.id}
                 node={node}
                 page={page}
-                ring={nodeTypeColor(nodeTypes, node.node_type_id) ?? colors.accent}
+                ring={nodeTypeColor(nodeTypes, node.node_type_id) ?? DEFAULT_NODE_RING}
                 selected={node.id === selectedNodeId}
                 zoom={zoom}
                 onDragging={setDragging}
