@@ -222,6 +222,12 @@ export function formatDriveSize(bytes: number): string {
 export const SAVE_FOLDER = "Walkthru";
 
 /**
+ * Microsoft takes at most 60 MiB in one upload piece, and every piece but the
+ * last must be a whole number of 320 KiB blocks. 10 MiB is 32 blocks.
+ */
+export const UPLOAD_PIECE_BYTES = 320 * 1024 * 32;
+
+/**
  * Save `bytes` as a new file in OneDrive (`folder` under the drive's top).
  * A file with the same name stays; Microsoft numbers the new one.
  */
@@ -235,12 +241,18 @@ export async function saveToOneDrive(
   if (!made.uploadUrl) return { error: "Microsoft did not open an upload." };
   try {
     const total = bytes.byteLength;
-    const response = await fetchImpl(made.uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Range": `bytes 0-${Math.max(total - 1, 0)}/${total}` },
-      body: bytes as unknown as BodyInit,
-    });
-    if (!response.ok) return { error: `OneDrive did not take the file (${response.status}).` };
+    let start = 0;
+    let response: Response;
+    do {
+      const end = Math.min(start + UPLOAD_PIECE_BYTES, total);
+      response = await fetchImpl(made.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Range": `bytes ${start}-${Math.max(end - 1, 0)}/${total}` },
+        body: (start === 0 && end === total ? bytes : bytes.subarray(start, end)) as unknown as BodyInit,
+      });
+      if (!response.ok) return { error: `OneDrive did not take the file (${response.status}).` };
+      start = end;
+    } while (start < total);
     const item = (await response.json().catch(() => null)) as { name?: string; webUrl?: string } | null;
     return { name: item?.name || name, webUrl: item?.webUrl || null };
   } catch {

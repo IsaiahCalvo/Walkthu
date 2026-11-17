@@ -149,4 +149,34 @@ describe("saveToOneDrive", () => {
     expect(init.method).toBe("PUT");
     expect((init.headers as Record<string, string>)["Content-Range"]).toBe("bytes 0-2/3");
   });
+
+  it("sends a big file in 10 MiB pieces and reads the file from the last answer", async () => {
+    const { saveToOneDrive, UPLOAD_PIECE_BYTES } = await import("./microsoft-drive");
+    const client = fakeClient({ driveCreate: { uploadUrl: "https://up.example/2" } });
+    const total = UPLOAD_PIECE_BYTES * 2 + 5;
+    const fetchImpl = vi.fn(async (_url: string, init: RequestInit) => {
+      const range = (init.headers as Record<string, string>)["Content-Range"];
+      return range.endsWith(`-${total - 1}/${total}`)
+        ? new Response(JSON.stringify({ name: "Plan (annotated).pdf", webUrl: "https://od.example/p" }), { status: 201 })
+        : new Response(JSON.stringify({ nextExpectedRanges: [] }), { status: 202 });
+    }) as unknown as typeof fetch;
+    const saved = await saveToOneDrive(client, { name: "Plan (annotated).pdf", bytes: new Uint8Array(total) }, fetchImpl);
+    expect(saved).toEqual({ name: "Plan (annotated).pdf", webUrl: "https://od.example/p" });
+    const calls = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls as [string, RequestInit][];
+    expect(calls.map(([, init]) => (init.headers as Record<string, string>)["Content-Range"])).toEqual([
+      `bytes 0-${UPLOAD_PIECE_BYTES - 1}/${total}`,
+      `bytes ${UPLOAD_PIECE_BYTES}-${UPLOAD_PIECE_BYTES * 2 - 1}/${total}`,
+      `bytes ${UPLOAD_PIECE_BYTES * 2}-${total - 1}/${total}`,
+    ]);
+    expect((calls[2][1].body as Uint8Array).byteLength).toBe(5);
+  });
+
+  it("stops when OneDrive refuses a piece", async () => {
+    const { saveToOneDrive, UPLOAD_PIECE_BYTES } = await import("./microsoft-drive");
+    const client = fakeClient({ driveCreate: { uploadUrl: "https://up.example/3" } });
+    const fetchImpl = vi.fn(async () => new Response("", { status: 416 })) as unknown as typeof fetch;
+    const saved = await saveToOneDrive(client, { name: "Plan.pdf", bytes: new Uint8Array(UPLOAD_PIECE_BYTES + 1) }, fetchImpl);
+    expect(saved).toEqual({ error: "OneDrive did not take the file (416)." });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
 });
