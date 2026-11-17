@@ -10,6 +10,7 @@ import { FavoriteToolsRailButton } from "./favorite-tools-rail-button";
 import { LaserRulerRailButtons } from "./laser-ruler-rail-buttons";
 import { useGuestSession } from "@/lib/use-guest-session";
 import { SaveNodeListToOneDrive } from "./save-node-list-to-onedrive";
+import { SavePdfToOneDrive } from "./save-pdf-to-onedrive";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile } from "./viewer-mode";
@@ -173,7 +174,7 @@ export function ViewerRailActions({
                 Share walkthrough
               </button>
             )}
-            <div className="[&_button]:h-9 [&_button]:w-full [&_button]:justify-start [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-2 [&_button]:text-xs">
+            <div className="[&_button]:h-9 [&_button]:w-full [&_button]:justify-start [&_button]:gap-2 [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-2 [&_button]:text-xs [&_svg]:h-4 [&_svg]:w-4">
               <PdfExportButton
                 walkthroughId={walkthroughId}
                 floors={floors}
@@ -188,6 +189,14 @@ export function ViewerRailActions({
                 mode="print"
               />
             </div>
+            {deviceFile ? null : (
+              <SavePdfToOneDrive
+                walkthroughId={walkthroughId}
+                floors={floors}
+                activeFloorId={activeFloorId}
+                title={title}
+              />
+            )}
             {deviceFile ? null : (
             <a
               role="menuitem"

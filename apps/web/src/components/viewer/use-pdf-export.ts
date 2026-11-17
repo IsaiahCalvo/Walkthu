@@ -27,6 +27,11 @@ import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 
 export type PdfExportStatus = "idle" | "working" | "success" | "error";
 
+/** "build" makes the marked-up PDF and hands it back without saving it anywhere. */
+export type PdfExportMode = "download" | "print" | "build";
+
+export type BuiltPdf = { blob: Blob; fileName: string };
+
 type ActivePdfFloor = {
   floorId: string;
   assetId: string;
@@ -109,15 +114,16 @@ export function usePdfExport({
   }, [scopeKey]);
 
   const exportActiveFloor = useCallback(async (
-    mode: "download" | "print" = "download",
-  ) => {
-    if (!ownsTarget || !target) return;
+    mode: PdfExportMode = "download",
+  ): Promise<BuiltPdf | null> => {
+    if (!ownsTarget || !target) return null;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     const run = ++runRef.current;
     setState({ scopeKey, status: "working", error: null });
     const deviceLink: { release: (() => void) | null } = { release: null };
+    let built: BuiltPdf | null = null;
     try {
       await withPdfExportDeadline(controller, async (signal) => {
         // A no-account file has no server copy: its marks and bytes come
@@ -172,8 +178,11 @@ export function usePdfExport({
         const deliver =
           mode === "print"
             ? exportModule.exportAndPrintPdf
-            : exportModule.exportAndDownloadPdf;
-        await deliver({
+            : mode === "build"
+              ? (request: Parameters<typeof exportModule.buildAnnotatedPdfBlob>[0]) =>
+                  exportModule.buildAnnotatedPdfBlob(request, fetch)
+              : exportModule.exportAndDownloadPdf;
+        const result = await deliver({
           sourceUrl:
             deviceSource?.sourceUrl ??
             floorAssetFileProxyUrl({
@@ -192,21 +201,24 @@ export function usePdfExport({
           fileName: target.fileName,
           signal,
         });
+        built = { blob: result.blob, fileName: result.fileName };
       });
       if (runRef.current === run && !controller.signal.aborted) {
         setState({ scopeKey, status: "success", error: null });
+        return built;
       }
+      return null;
     } catch (caught) {
       if (caught instanceof PdfExportTimeoutError && runRef.current === run) {
         setState({ scopeKey, status: "error", error: caught.message });
-        return;
+        return null;
       }
       if (
         controller.signal.aborted ||
         (caught instanceof DOMException && caught.name === "AbortError") ||
         runRef.current !== run
       ) {
-        return;
+        return null;
       }
       setState({
         scopeKey,
@@ -216,6 +228,7 @@ export function usePdfExport({
             ? caught.message
             : "Could not export this PDF. Try again.",
       });
+      return null;
     } finally {
       deviceLink.release?.();
       if (abortRef.current === controller) abortRef.current = null;

@@ -38,6 +38,13 @@ function toPctPoints(
     .map((p) => ({ xPct: p.xPct, yPct: p.yPct }));
 }
 
+const DOT_LENGTH_PCT = 1e-6;
+
+function dotPath(point: PctPoint): PctPoint[] {
+  const step = point.xPct > 0.5 ? -DOT_LENGTH_PCT : DOT_LENGTH_PCT;
+  return [point, { xPct: point.xPct + step, yPct: point.yPct }];
+}
+
 function mapShape(
   source: ExportSourceAnnotation,
   shapeKind: NonNullable<CanonicalAnnotationStroke["shape"]>["kind"],
@@ -304,9 +311,12 @@ export function mapSourceAnnotation(
     return mapped;
   }
 
-  // 3) Freehand ink (pen or highlighter).
+  // 3) Freehand ink (pen or highlighter). A tap is one point, which the
+  // screen draws as a round dot; a hair-short line with round caps draws
+  // the same dot in the PDF.
   const paths = stroke.geometry.segments
     .map((segment) => toPctPoints(segment))
+    .map((segment) => (segment.length === 1 ? dotPath(segment[0]!) : segment))
     .filter((segment) => segment.length >= 2);
   if (paths.length === 0) {
     throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
