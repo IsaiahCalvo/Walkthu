@@ -1,7 +1,7 @@
 "use client";
 
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/utils/supabase/client";
 import {
@@ -36,6 +36,10 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
   const [search, setSearch] = useState("");
   const [link, setLink] = useState("");
   const [email, setEmail] = useState<string | null>(null);
+  // The newest PDFs the sign-in reaches, shown above the folders as Survey's
+  // picker and Microsoft's own do. Asked once; a refusal hides the list only.
+  const [recent, setRecent] = useState<DriveFile[] | null>(null);
+  const listed = view.kind === "list";
 
   // Kept in refs so a parent re-render never reloads the listing.
   const onPickedRef = useRef(onPicked);
@@ -90,6 +94,17 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
   }, [load]);
 
   useEffect(() => {
+    if (!listed || recent) return;
+    let live = true;
+    void browseDrive(createClient(), { search: "", recent: true }).then((res) => {
+      if (live) setRecent(!isDriveError(res) && Array.isArray(res.files) ? res.files : []);
+    });
+    return () => {
+      live = false;
+    };
+  }, [listed, recent]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -111,6 +126,24 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
   }
 
   const row = "flex w-full items-center gap-3 border-b px-4 py-2.5 text-left text-[13px] hover:bg-[var(--paper-deep)]";
+  const head = "border-b px-4 pb-1.5 pt-3 text-[11px] font-medium uppercase tracking-[0.06em]";
+  const atTop = view.kind === "list" && !view.search && view.folder === "";
+  const fileRow = (f: DriveFile, keyPrefix = "") => (
+    <button key={keyPrefix + f.itemId} type="button" className={row} style={{ borderColor: "var(--rule)" }} onClick={() => void pick(f)}>
+      <FileIcon />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate">{f.name}</span>
+        {f.where ? (
+          <span className="block truncate text-[11px]" style={{ color: "var(--ink-quiet)" }}>
+            {f.where}
+          </span>
+        ) : null}
+      </span>
+      <span className="font-mono text-[11px]" style={{ color: "var(--ink-quiet)" }}>
+        {formatDriveSize(f.size)}
+      </span>
+    </button>
+  );
 
   return createPortal(
     <div
@@ -217,22 +250,36 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
                 Search
               </button>
             </form>
-            <div className="flex items-center gap-2 px-4 py-2 text-[12px]" style={{ color: "var(--ink-muted)" }}>
-              {view.search || parentFolder(view.folder) !== null ? (
-                <button
-                  type="button"
-                  onClick={() => void load({ folder: view.search ? "" : (parentFolder(view.folder) ?? "") }, "OneDrive")}
-                  className="underline"
-                >
-                  ← Back
-                </button>
-              ) : null}
-              <span className="truncate">{view.title}</span>
-            </div>
+            {/* At the top with Recent showing, the list's own headings name the place. */}
+            {atTop && recent?.length ? null : (
+              <div className="flex items-center gap-2 px-4 py-2 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+                {view.search || parentFolder(view.folder) !== null ? (
+                  <button
+                    type="button"
+                    onClick={() => void load({ folder: view.search ? "" : (parentFolder(view.folder) ?? "") }, "OneDrive")}
+                    className="underline"
+                  >
+                    ← Back
+                  </button>
+                ) : null}
+                <span className="truncate">{view.title}</span>
+              </div>
+            )}
             <div className="min-h-0 flex-1 overflow-y-auto border-t" style={{ borderColor: "var(--rule)" }}>
+              {atTop && recent?.length ? (
+                <>
+                  <p className={head} style={{ borderColor: "var(--rule)", color: "var(--ink-muted)" }}>
+                    Recent
+                  </p>
+                  {recent.map((f) => fileRow(f, "recent-"))}
+                  <p className={head} style={{ borderColor: "var(--rule)", color: "var(--ink-muted)" }}>
+                    {view.title}
+                  </p>
+                </>
+              ) : null}
               {view.listing.places.map((p) => (
                 <button key={p.folder} type="button" className={row} style={{ borderColor: "var(--rule)" }} onClick={() => void load({ folder: p.folder }, p.name)}>
-                  <span aria-hidden>🔗</span>
+                  <LinkIcon />
                   <span className="truncate">{p.name}</span>
                 </button>
               ))}
@@ -244,26 +291,11 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
                   style={{ borderColor: "var(--rule)" }}
                   onClick={() => void load({ folder: childFolder(view.folder, name) }, name)}
                 >
-                  <span aria-hidden>📁</span>
+                  <FolderIcon />
                   <span className="truncate">{name}</span>
                 </button>
               ))}
-              {view.listing.files.map((f) => (
-                <button key={f.itemId} type="button" className={row} style={{ borderColor: "var(--rule)" }} onClick={() => void pick(f)}>
-                  <span aria-hidden>📄</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{f.name}</span>
-                    {f.where ? (
-                      <span className="block truncate text-[11px]" style={{ color: "var(--ink-quiet)" }}>
-                        {f.where}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="font-mono text-[11px]" style={{ color: "var(--ink-quiet)" }}>
-                    {formatDriveSize(f.size)}
-                  </span>
-                </button>
-              ))}
+              {view.listing.files.map((f) => fileRow(f))}
               {!view.listing.places.length && !view.listing.folders.length && !view.listing.files.length ? (
                 <p className="px-4 py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
                   No folders or PDFs here.
@@ -296,5 +328,49 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
       </div>
     </div>,
     document.body,
+  );
+}
+
+function LineIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      className="h-4 w-4 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ color: "var(--ink-muted)" }}
+    >
+      {children}
+    </svg>
+  );
+}
+
+function FileIcon() {
+  return (
+    <LineIcon>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5" />
+    </LineIcon>
+  );
+}
+
+function FolderIcon() {
+  return (
+    <LineIcon>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </LineIcon>
+  );
+}
+
+function LinkIcon() {
+  return (
+    <LineIcon>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </LineIcon>
   );
 }
