@@ -8,6 +8,7 @@ import { draftKey } from "./pin-draft-persistence";
 import { PopupPillHead } from "./popup-pill-head";
 
 vi.mock("@/app/actions/node-actions", () => ({
+  deleteNodeAction: vi.fn(),
   updateNodeAction: vi.fn(),
 }));
 

@@ -11,8 +11,7 @@ import {
   updateNodeAction,
   upsertNodeNotesAction,
 } from "@/app/actions/node-actions";
-import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
-import { uploadPinMedia } from "@/lib/pin-media";
+import { uploadOrKeepMedia } from "./media-upload-or-keep";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { isNotesEmpty } from "./smart-delete-behavior";
 import { nodeUpdateCommand } from "./node-history";
@@ -221,49 +220,8 @@ export function PinSidebar({
 
   function startUpload(localId: string, file: File, kind: "photo" | "video") {
     if (!node) return;
-    void (async () => {
-      const result = await uploadPinMedia({ nodeId: node.id, file });
-      if (!result.ok) {
-        dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: result.reason });
-        dispatchWalkthroughEvent("walkthrough.media.failed", {
-          walkthroughId,
-          nodeId: node.id,
-          localId,
-          kind,
-          counted: true,
-        });
-        return;
-      }
-      const urlRes = await getSignedReadUrlForMediaAssetAction({
-        mediaAssetId: result.mediaAssetId,
-      });
-      if (!urlRes.ok) {
-        dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: node.id, localId, error: urlRes.reason });
-        dispatchWalkthroughEvent("walkthrough.media.failed", {
-          walkthroughId,
-          nodeId: node.id,
-          localId,
-          kind,
-          counted: true,
-        });
-        return;
-      }
-      dispatch({
-        type: "MEDIA_UPLOAD_CONFIRMED",
-        pinId: node.id,
-        localId,
-        record: {
-          id: result.mediaAssetId,
-          kind,
-          node_id: node.id,
-          captured_at_ms: Date.now(),
-          storage_path: "",
-          created_during_recording_id: result.createdDuringRecordingId,
-          createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
-          signedUrl: urlRes.signedReadUrl,
-        },
-      });
-    })();
+    // Offline (KAL-688): the file is kept on this device and uploads later.
+    void uploadOrKeepMedia({ dispatch, walkthroughId, nodeId: node.id, localId, file, kind });
   }
 
   // Add media file picker handler (D-26) — same as popup but sidebar uses thumbSize="full".

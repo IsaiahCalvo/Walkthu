@@ -18,6 +18,7 @@ import { INITIAL_PIN_STATE, pinReducer, type PinLayerAction } from "./pin-state"
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
 
 vi.mock("@/app/actions/node-actions", () => ({
+  updateNodeAction: vi.fn(),
   deleteNodeAction: vi.fn(),
 }));
 

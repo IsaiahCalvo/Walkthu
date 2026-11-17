@@ -1,0 +1,160 @@
+import type { Dispatch } from "react";
+import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { dropPendingMedia, keepPendingMedia, listPendingMedia } from "@/lib/pending-media";
+import { uploadPinMedia } from "@/lib/pin-media";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import type { MediaRecord } from "@/lib/walkthroughs";
+import type { PinLayerAction } from "./pin-state";
+import { isUnsavedNodeId } from "./smart-delete-behavior";
+
+export const WAITING_TO_UPLOAD = "Waiting to upload. It goes up when the connection is back.";
+
+const OFFLINE_REASON = /check your connection|failed to fetch|network/i;
+
+type Kind = "photo" | "video";
+
+type Outcome =
+  | { state: "uploaded"; record: MediaRecord }
+  | { state: "offline" }
+  | { state: "refused"; reason: string };
+
+async function tryUpload(nodeId: string, file: File, kind: Kind): Promise<Outcome> {
+  // A Node placed offline has no saved id yet: its files wait for it.
+  if (isUnsavedNodeId(nodeId)) return { state: "offline" };
+  let result: Awaited<ReturnType<typeof uploadPinMedia>>;
+  try {
+    result = await uploadPinMedia({ nodeId, file });
+  } catch {
+    return { state: "offline" };
+  }
+  if (!result.ok) {
+    if (result.code === "transport" && OFFLINE_REASON.test(result.reason)) return { state: "offline" };
+    return { state: "refused", reason: result.reason };
+  }
+  const url = await getSignedReadUrlForMediaAssetAction({ mediaAssetId: result.mediaAssetId }).catch(() => null);
+  return {
+    state: "uploaded",
+    record: {
+      id: result.mediaAssetId,
+      kind,
+      node_id: nodeId,
+      captured_at_ms: Date.now(),
+      storage_path: "",
+      created_during_recording_id: result.createdDuringRecordingId,
+      createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
+      // Uploaded but the link couldn't be fetched: the next open shows it.
+      signedUrl: url && url.ok ? url.signedReadUrl : null,
+    },
+  };
+}
+
+function confirm(
+  dispatch: Dispatch<PinLayerAction>,
+  walkthroughId: string,
+  nodeId: string,
+  localId: string,
+  record: MediaRecord,
+) {
+  dispatch({ type: "MEDIA_UPLOAD_CONFIRMED", pinId: nodeId, localId, record });
+  dispatchWalkthroughEvent("walkthrough.media.confirmed", {
+    walkthroughId,
+    nodeId,
+    mediaId: record.id,
+    kind: record.kind as Kind,
+    counted: true,
+  });
+}
+
+function fail(
+  dispatch: Dispatch<PinLayerAction>,
+  walkthroughId: string,
+  nodeId: string,
+  localId: string,
+  kind: Kind,
+  reason: string,
+) {
+  dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: nodeId, localId, error: reason });
+  dispatchWalkthroughEvent("walkthrough.media.failed", {
+    walkthroughId,
+    nodeId,
+    localId,
+    kind,
+    counted: true,
+  });
+}
+
+/**
+ * Uploads a picked photo or video. With no connection it is kept on this
+ * device and shown as waiting (KAL-688); usePendingMedia sends it later.
+ */
+export async function uploadOrKeepMedia({
+  dispatch,
+  walkthroughId,
+  nodeId,
+  localId,
+  file,
+  kind,
+}: {
+  dispatch: Dispatch<PinLayerAction>;
+  walkthroughId: string;
+  nodeId: string;
+  localId: string;
+  file: File;
+  kind: Kind;
+}) {
+  const outcome = await tryUpload(nodeId, file, kind);
+  if (outcome.state === "uploaded") {
+    confirm(dispatch, walkthroughId, nodeId, localId, outcome.record);
+    return;
+  }
+  if (
+    outcome.state === "offline" &&
+    !isDeviceWalkthrough(walkthroughId) &&
+    (await keepPendingMedia({ localId, walkthroughId, nodeId, kind, file }))
+  ) {
+    dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: nodeId, localId });
+    return;
+  }
+  fail(
+    dispatch,
+    walkthroughId,
+    nodeId,
+    localId,
+    kind,
+    outcome.state === "refused" ? outcome.reason : "Upload failed — check your connection.",
+  );
+}
+
+const running = new Map<string, Promise<number>>();
+
+/** Uploads every file waiting for a walkthrough, oldest first. */
+export function flushPendingMedia(
+  walkthroughId: string,
+  dispatch: Dispatch<PinLayerAction>,
+): Promise<number> {
+  const current = running.get(walkthroughId);
+  if (current) return current;
+  const run = (async () => {
+    let sent = 0;
+    for (const media of await listPendingMedia(walkthroughId)) {
+      if (isUnsavedNodeId(media.nodeId)) continue;
+      dispatch({ type: "MEDIA_UPLOAD_RETRY", pinId: media.nodeId, localId: media.localId });
+      const outcome = await tryUpload(media.nodeId, media.file, media.kind);
+      if (outcome.state === "offline") {
+        dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: media.nodeId, localId: media.localId });
+        break;
+      }
+      await dropPendingMedia(media.localId);
+      if (outcome.state === "uploaded") {
+        confirm(dispatch, walkthroughId, media.nodeId, media.localId, outcome.record);
+        sent += 1;
+      } else {
+        fail(dispatch, walkthroughId, media.nodeId, media.localId, media.kind, outcome.reason);
+      }
+    }
+    return sent;
+  })().finally(() => running.delete(walkthroughId));
+  running.set(walkthroughId, run);
+  return run;
+}

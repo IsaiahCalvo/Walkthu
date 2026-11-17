@@ -78,7 +78,7 @@ describe("replayNodeHistoryCommand", () => {
       type: "NODE_RESTORED",
       nodeId: "n1",
     });
-    expect(save).toHaveBeenCalledWith({ type: "restore", nodeId: "n1" });
+    expect(save).toHaveBeenCalledWith({ type: "restore", nodeId: "n1" }, expect.any(String));
   });
 
   it("puts the screen and server back when a save fails", async () => {

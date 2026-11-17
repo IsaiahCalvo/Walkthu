@@ -14,6 +14,7 @@ import { PopupHeader } from "./popup-header";
 import type { PinLayerAction } from "./pin-state";
 
 vi.mock("@/app/actions/node-actions", () => ({
+  deleteNodeAction: vi.fn(),
   updateNodeAction: vi.fn(async () => ({ ok: true, updatedAt: "now" })),
 }));
 

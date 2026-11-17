@@ -405,6 +405,7 @@ export function PinLayer({
       {/* D-15: smart-delete confirm dialog — only shown when pin has content. */}
       <SmartDeleteDialog
         open={state.deleteDialogPinId !== null}
+        walkthroughId={walkthroughId}
         nodeId={state.deleteDialogPinId}
         nodeTitle={deleteDialogNode?.title ?? null}
         attachedContent={deleteDialogContent}

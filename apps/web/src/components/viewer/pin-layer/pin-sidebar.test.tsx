@@ -28,6 +28,7 @@ vi.mock("./audio-carousel", () => ({
 }));
 // Server actions get called from inside the component; stub them.
 vi.mock("@/app/actions/node-actions", () => ({
+  deleteNodeAction: vi.fn(),
   updateNodeAction: vi.fn(async () => ({ ok: true })),
   upsertNodeNotesAction: vi.fn(async () => ({ ok: true })),
 }));

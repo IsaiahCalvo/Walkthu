@@ -1,6 +1,9 @@
 import type { Dispatch } from "react";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { ConfirmedNode } from "./node-outbox";
+import { flushPendingNodeChanges, renamePendingNodeChange } from "./node-change-outbox";
+import { renamePendingMediaNode } from "@/lib/pending-media";
+import { flushPendingMedia } from "./media-upload-or-keep";
 import type { PinLayerAction } from "./pin-state";
 
 /** Swaps a placed Node's stand-in for the saved one and tells the app it exists. */
@@ -30,6 +33,12 @@ export function confirmPlacedNode({
       created_during_recording_id: node.createdDuringRecordingId,
     },
   });
+  // Moves or a Category picked while it waited now go to its saved id.
+  renamePendingNodeChange(walkthroughId, tempId, node.id);
+  void flushPendingNodeChanges(walkthroughId).catch(() => 0);
+  void renamePendingMediaNode(walkthroughId, tempId, node.id)
+    .then(() => flushPendingMedia(walkthroughId, dispatch))
+    .catch(() => 0);
   dispatchWalkthroughEvent("walkthrough.node.created", {
     walkthroughId,
     nodeId: node.id,

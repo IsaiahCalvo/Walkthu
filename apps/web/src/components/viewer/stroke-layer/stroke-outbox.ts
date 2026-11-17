@@ -118,3 +118,116 @@ async function flushOnce(walkthroughId: string, env: FlushMarksEnv): Promise<num
   }
   return sent;
 }
+
+/**
+ * Edits to saved marks made with no connection (KAL-688): a move, a restyle,
+ * an erase or a delete. Each is kept as the exact change it was (its own
+ * mutation id, operations and the revisions it expects), in order, and sent
+ * when the connection is back. The server takes a mutation id once, so a
+ * resend never applies twice. While a change waits, the mark on screen
+ * carries the revision the server will give it (one more per change), so a
+ * second offline edit to the same mark lines up behind the first.
+ *
+ * A change the server refuses (the mark changed elsewhere meanwhile) is
+ * dropped; the viewer says so and a reload shows the saved version.
+ */
+export type PendingMarkPatch = {
+  annotationId: string;
+  /** The stroke after the change, or null for a delete. */
+  stroke: AnnotationRecord["stroke"] | null;
+  revision: number;
+};
+
+export type PendingMarkChange = {
+  mutationId: string;
+  operations: unknown[];
+  patches: PendingMarkPatch[];
+};
+
+const CHANGES_PREFIX = "walkthru:pending-mark-changes:";
+
+function readChanges(walkthroughId: string): PendingMarkChange[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(`${CHANGES_PREFIX}${walkthroughId}`);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? (parsed as PendingMarkChange[]).filter(
+          (row) => row && typeof row.mutationId === "string" && Array.isArray(row.operations) && Array.isArray(row.patches),
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeChanges(walkthroughId: string, rows: PendingMarkChange[]): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const key = `${CHANGES_PREFIX}${walkthroughId}`;
+    if (rows.length === 0) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, JSON.stringify(rows));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function keepPendingMarkChange(walkthroughId: string, change: PendingMarkChange): boolean {
+  const rows = readChanges(walkthroughId).filter((row) => row.mutationId !== change.mutationId);
+  return writeChanges(walkthroughId, [...rows, change]);
+}
+
+export function listPendingMarkChanges(walkthroughId: string): PendingMarkChange[] {
+  return readChanges(walkthroughId);
+}
+
+export function hasPendingMarkChangeFor(walkthroughId: string, annotationId: string) {
+  return readChanges(walkthroughId).some((row) => row.patches.some((patch) => patch.annotationId === annotationId));
+}
+
+function dropPendingMarkChange(walkthroughId: string, mutationId: string) {
+  writeChanges(
+    walkthroughId,
+    readChanges(walkthroughId).filter((row) => row.mutationId !== mutationId),
+  );
+}
+
+export type MutateResult =
+  | { ok: true; annotations: Array<{ id: string; revision: number; updatedAt: string; stroke?: unknown }> }
+  | { ok: false; reason: string };
+
+export type FlushMarkChangesEnv = {
+  mutate: (input: { walkthroughId: string; mutationId: string; operations: unknown[] }) => Promise<MutateResult>;
+  onSaved: (change: PendingMarkChange, rows: Extract<MutateResult, { ok: true }>["annotations"]) => void;
+  onRefused: (change: PendingMarkChange, reason: string) => void;
+};
+
+const runningChanges = new Map<string, Promise<number>>();
+
+/** Sends every waiting mark edit of a walkthrough, in the order they were made. */
+export function flushPendingMarkChanges(walkthroughId: string, env: FlushMarkChangesEnv): Promise<number> {
+  const current = runningChanges.get(walkthroughId);
+  if (current) return current;
+  const run = flushChangesOnce(walkthroughId, env).finally(() => runningChanges.delete(walkthroughId));
+  runningChanges.set(walkthroughId, run);
+  return run;
+}
+
+async function flushChangesOnce(walkthroughId: string, env: FlushMarkChangesEnv): Promise<number> {
+  let sent = 0;
+  for (const change of readChanges(walkthroughId)) {
+    const result = await orUnreachable(
+      env.mutate({ walkthroughId, mutationId: change.mutationId, operations: change.operations }),
+    );
+    if (isUnreachable(result)) break;
+    dropPendingMarkChange(walkthroughId, change.mutationId);
+    if (result.ok) {
+      env.onSaved(change, result.annotations);
+      sent += 1;
+    } else {
+      env.onRefused(change, result.reason);
+    }
+  }
+  return sent;
+}
