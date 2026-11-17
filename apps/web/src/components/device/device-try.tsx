@@ -254,7 +254,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
 
   if (open.status === "ready") {
     return (
-      <div className="viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]" data-testid="device-viewer">
+      <div className="viewer-editorial viewer-surfaces flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]" data-testid="device-viewer">
         <div className="flex h-10 shrink-0 items-center gap-3 border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 text-[13px] text-[var(--text-secondary)]">
           <button
             type="button"

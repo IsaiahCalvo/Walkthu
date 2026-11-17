@@ -45,8 +45,9 @@ export const ERASER_MIN_RADIUS_PX = 4;
 export const ERASER_MAX_RADIUS_PX = 64;
 
 export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
-  pen: { color: "#000000", widthPx: 2, opacity: 1, lineStyle: "solid" },
-  highlighter: { color: "#fde047", widthPx: 12, opacity: 0.4, lineStyle: "solid" },
+  // Survey's first quick colours and widths, so a new pen draws the same in both apps.
+  pen: { color: "#ff0000", widthPx: 3, opacity: 1, lineStyle: "solid" },
+  highlighter: { color: "#ffff00", widthPx: 12, opacity: 0.4, lineStyle: "solid" },
   text: { color: "#000000", widthPx: 16, opacity: 1, lineStyle: "solid" },
   eraser: { radiusPx: 12, mode: "partial" },
 };

@@ -11,7 +11,7 @@ type Props = {
 
 export function TabPill({ tab, isActive, onActivate, onClose }: Props) {
   const baseClasses =
-    "relative flex h-10 min-w-0 items-center gap-2 px-3 text-[12px] font-medium truncate transition-colors";
+    "relative flex h-8 min-w-0 items-center gap-2 px-3 text-[12px] font-medium truncate transition-colors";
   const activeClasses = isActive
     ? "bg-[var(--bg-tab-active)] text-[var(--text-primary)] border-b-2 border-[var(--accent)]"
     : "bg-[var(--bg-chrome)] text-[var(--text-muted)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-secondary)] border-r border-[var(--border-1)]";

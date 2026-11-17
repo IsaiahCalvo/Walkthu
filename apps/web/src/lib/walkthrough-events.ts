@@ -85,6 +85,8 @@ export type WalkthroughStrokeSelectionStyle = {
   kind: "pen" | "highlighter";
   color: string;
   widthPx: number;
+  /** 0–1. */
+  opacity?: number;
   /** Set for a saved shape, whose line style and endings can change too. */
   shapeKind?: string;
   lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
@@ -109,6 +111,8 @@ export type WalkthroughStrokeSelectionStyle = {
 export type WalkthroughStrokeStylePatch = {
   color?: string;
   widthPx?: number;
+  /** 0.05–1. */
+  opacity?: number;
   lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;

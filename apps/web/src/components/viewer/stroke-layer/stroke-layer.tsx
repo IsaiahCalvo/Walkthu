@@ -88,12 +88,25 @@ import {
   clientPointInSvg,
   svgPointToClient,
   resizeCornerPoints,
+  resizeEdgePoints,
   screenToLocalScale,
   strokeHitRegions,
   transformForSession,
   type ResizeCorner,
+  type ResizeEdge,
+  type ResizeHandle,
   type TransformSession,
 } from "../selection/stroke-transform-interaction";
+import { SelectionQuickBar, type QuickBarMark } from "../selection/selection-quick-bar";
+import {
+  HANDLE_FILL,
+  HANDLE_RING,
+  cornerHandleStyle,
+  edgeHandleStyle,
+  rotateHandleStyle,
+  SELECTION_ROTATE_OFFSET_PX,
+  RotateGlyph,
+} from "../selection/selection-handle-look";
 import {
   canonicalGeometry,
   eraseStrokeGeometry,
@@ -216,7 +229,7 @@ import {
   setMarkupPageSize,
 } from "../markups/markups-store";
 import type { MeasureScale } from "@/lib/measure/measure-scale";
-import { ANNOTATION_MUTATION_LIMITS } from "@/lib/annotation-mutation";
+import { ANNOTATION_MUTATION_LIMITS, CLOUD_SHAPE_KINDS } from "@/lib/annotation-mutation";
 import { getStampChoice, stampStroke } from "./stamp-tool";
 import {
   INSERT_IMAGE_EVENT,
@@ -608,8 +621,14 @@ export function StrokeLayer({
           Number(patch.widthPx) <= 200
             ? Number(patch.widthPx)
             : annotation.stroke.widthPx;
+        const opacity =
+          Number.isFinite(patch.opacity) &&
+          Number(patch.opacity) >= 0.05 &&
+          Number(patch.opacity) <= 1
+            ? Number(patch.opacity)
+            : annotation.stroke.opacity;
         const restyled = restyledStroke(
-          { ...annotation.stroke, color, widthPx },
+          { ...annotation.stroke, color, widthPx, opacity },
           patch,
           getMarkupPageSize(found.pageKey),
         );
@@ -651,6 +670,7 @@ export function StrokeLayer({
               kind: annotation.kind,
               color: annotation.stroke.color,
               widthPx: annotation.stroke.widthPx,
+              opacity: annotation.stroke.opacity,
               ...(annotation.stroke.shape
                 ? {
                     shapeKind: annotation.stroke.shape.kind,
@@ -1064,6 +1084,7 @@ export function StrokeLayer({
             hasCopiedMark={hasCopiedMark}
             pageActions={canvasPageActions}
             onMarkCommand={runMarkCommand}
+            walkthroughId={walkthroughId}
           />
         </PortalToPageWrapper>
       ))}
@@ -1084,6 +1105,7 @@ type MarkCommand =
   | "ungroup";
 
 type PageStrokeOverlayProps = {
+  walkthroughId: string;
   floorId: string;
   pageIndex: number;
   pageKey: string;
@@ -1170,6 +1192,7 @@ function PageStrokeOverlay({
   hasCopiedMark,
   pageActions,
   onMarkCommand,
+  walkthroughId,
 }: PageStrokeOverlayProps) {
   // Draw order (Bring to front / Send to back): later marks paint and take
   // clicks on top.
@@ -1526,7 +1549,7 @@ function PageStrokeOverlay({
       event: ReactPointerEvent<HTMLElement | SVGElement>,
       annotation: AnnotationRecord,
       mode: TransformSession["mode"],
-      handle?: ResizeCorner,
+      handle?: ResizeHandle,
       vertex?: { index: number; stroke?: AnnotationStroke },
     ) => {
       if (!canMutate || annotation.id.startsWith("optimistic-")) return;
@@ -2827,6 +2850,26 @@ function PageStrokeOverlay({
     return items;
   }, [annotations, canvasMenu, hasCopiedMark, menuAnnotation, menuTargets, onMarkCommand, onSelectAnnotation, pageActions, pageKey, selectedAnnotationIds]);
 
+  const selectionFrameRef = useRef<SVGRectElement | null>(null);
+  // Survey draws the frame and its grabbers 2px clear of the mark.
+  const paddedSelectedBBox = selectedBBox
+    ? {
+        left: selectedBBox.left - 2 * visualScreenToLocalScale,
+        top: selectedBBox.top - 2 * visualScreenToLocalScale,
+        width: selectedBBox.width + 4 * visualScreenToLocalScale,
+        height: selectedBBox.height + 4 * visualScreenToLocalScale,
+      }
+    : null;
+  // Survey's edge pills show only when the frame has room for them beside
+  // the corners (11 + 28 + 2 x 4 px). A text box keeps its corners only.
+  const selectedEdgeHandles = Boolean(
+    paddedSelectedBBox &&
+      !selectedStroke?.textMarkup &&
+      !selectedStroke?.text &&
+      !selectedPoly &&
+      paddedSelectedBBox.width >= 47 * visualScreenToLocalScale &&
+      paddedSelectedBBox.height >= 47 * visualScreenToLocalScale,
+  );
   const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup && !selectedPoly
     ? visibleResizeCorners({
         bbox: selectedBBox,
@@ -3211,37 +3254,30 @@ function PageStrokeOverlay({
             data-selection-locked={selectedLocked ? "" : undefined}
             pointerEvents="none"
           >
+            {/* Survey's frame: a 2px blue dashed box, 2px clear of the mark. */}
             <rect
-              x={selectedBBox.left}
-              y={selectedBBox.top}
-              width={selectedBBox.width}
-              height={selectedBBox.height}
+              ref={selectionFrameRef}
+              x={selectedBBox.left - 2 * visualScreenToLocalScale}
+              y={selectedBBox.top - 2 * visualScreenToLocalScale}
+              width={selectedBBox.width + 4 * visualScreenToLocalScale}
+              height={selectedBBox.height + 4 * visualScreenToLocalScale}
               fill="none"
-              stroke="var(--accent)"
-              strokeWidth={1}
-              strokeDasharray="4 3"
+              stroke={HANDLE_RING}
+              strokeWidth={2}
+              strokeDasharray="4 4"
               vectorEffect="non-scaling-stroke"
             />
             {selectedLocked ? (
               // A small padlock on the box's corner says why it has no handles.
               <g
                 data-lock-badge=""
-                transform={`translate(${selectedBBox.left + selectedBBox.width} ${selectedBBox.top}) scale(${visualScreenToLocalScale})`}
+                transform={`translate(${selectedBBox.left + selectedBBox.width + 2 * visualScreenToLocalScale} ${selectedBBox.top - 2 * visualScreenToLocalScale}) scale(${visualScreenToLocalScale})`}
               >
-                <circle cx={0} cy={0} r={9} fill="var(--accent)" />
-                <rect x={-4} y={-1} width={8} height={6} rx={1} fill="#fff" />
-                <path d="M-2.5 -1 V-3 a2.5 2.5 0 0 1 5 0 V-1" fill="none" stroke="#fff" strokeWidth={1.4} />
+                <circle cx={0} cy={0} r={10} fill={HANDLE_FILL} stroke={HANDLE_RING} strokeWidth={1} />
+                <rect x={-4} y={-1} width={8} height={6} rx={1} fill={HANDLE_RING} />
+                <path d="M-2.5 -1 V-3 a2.5 2.5 0 0 1 5 0 V-1" fill="none" stroke={HANDLE_RING} strokeWidth={1.4} />
               </g>
-            ) : selectedStroke?.text ? null : (
-              <line
-                x1={selectedBBox.left + selectedBBox.width / 2}
-                y1={selectedBBox.top}
-                x2={selectedBBox.left + selectedBBox.width / 2}
-                y2={selectedBBox.top - 24 * visualScreenToLocalScale}
-                stroke="var(--accent)"
-                vectorEffect="non-scaling-stroke"
-              />
-            )}
+            ) : null}
           </g>
         ) : null}
 
@@ -3661,7 +3697,7 @@ function PageStrokeOverlay({
       {isSelectTool && canMutate && selectedAnnotation && selectedBBox && !selectedLocked ? (
         <>
           {(
-            Object.entries(resizeCornerPoints(selectedBBox)) as Array<
+            Object.entries(resizeCornerPoints(paddedSelectedBBox!)) as Array<
               [ResizeCorner, { x: number; y: number }]
             >
           )
@@ -3672,17 +3708,8 @@ function PageStrokeOverlay({
                 type="button"
                 aria-label={`Resize stroke ${corner}`}
                 data-selection-handle={corner}
-                style={{
-                  position: "absolute",
-                  left: point.x - 5 * visualScreenToLocalScale,
-                  top: point.y - 5 * visualScreenToLocalScale,
-                  width: 10 * visualScreenToLocalScale,
-                  height: 10 * visualScreenToLocalScale,
-                  border: "1px solid var(--accent)",
-                  borderRadius: "999px",
-                  background: "var(--bg-chrome)",
-                  zIndex: 57,
-                }}
+                data-tip=""
+                style={cornerHandleStyle(point, visualScreenToLocalScale)}
                 onPointerDown={(event) =>
                   beginTransform(event, selectedAnnotation, "resize", corner)
                 }
@@ -3703,20 +3730,48 @@ function PageStrokeOverlay({
                 }
               />
             ))}
+          {(
+            (selectedEdgeHandles
+              ? Object.entries(resizeEdgePoints(paddedSelectedBBox!))
+              : []) as Array<[ResizeEdge, { x: number; y: number }]>
+          ).map(([edge, point]) => (
+                <button
+                  key={edge}
+                  type="button"
+                  aria-label={EDGE_HANDLE_LABEL[edge]}
+                  data-selection-handle={edge}
+                  data-tip=""
+                  style={edgeHandleStyle(point, edge === "mt" || edge === "mb" ? "h" : "v", visualScreenToLocalScale)}
+                  onPointerDown={(event) =>
+                    beginTransform(event, selectedAnnotation, "resize", edge)
+                  }
+                  onPointerMove={(event) =>
+                    handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)
+                  }
+                  onPointerUp={(event) =>
+                    handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)
+                  }
+                  onPointerCancel={(event) =>
+                    handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)
+                  }
+                />
+              ))}
           {selectedTip ? (
             <button
               type="button"
               aria-label="Move callout arrow"
               data-selection-handle="tip"
+              data-tip=""
               style={{
                 position: "absolute",
                 left: selectedTip.xPct * pageRect.w - 6 * visualScreenToLocalScale,
                 top: selectedTip.yPct * pageRect.h - 6 * visualScreenToLocalScale,
                 width: 12 * visualScreenToLocalScale,
                 height: 12 * visualScreenToLocalScale,
-                border: "1px solid var(--accent)",
+                border: `1.5px solid ${HANDLE_RING}`,
                 borderRadius: "999px",
-                background: "var(--accent)",
+                background: HANDLE_RING,
+                boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
                 zIndex: 58,
                 cursor: "crosshair",
               }}
@@ -3832,20 +3887,14 @@ function PageStrokeOverlay({
             type="button"
             aria-label="Rotate stroke"
             data-selection-handle="rotate"
-            style={{
-              position: "absolute",
-              left:
-                selectedBBox.left +
-                selectedBBox.width / 2 -
-                5 * visualScreenToLocalScale,
-              top: selectedBBox.top - 29 * visualScreenToLocalScale,
-              width: 10 * visualScreenToLocalScale,
-              height: 10 * visualScreenToLocalScale,
-              border: "1px solid var(--accent)",
-              borderRadius: "999px",
-              background: "var(--bg-chrome)",
-              zIndex: 57,
-            }}
+            data-tip=""
+            style={rotateHandleStyle(
+              {
+                x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
+                y: paddedSelectedBBox!.top - SELECTION_ROTATE_OFFSET_PX * visualScreenToLocalScale,
+              },
+              visualScreenToLocalScale,
+            )}
             onPointerDown={(event) =>
               beginTransform(event, selectedAnnotation, "rotate")
             }
@@ -3864,9 +3913,36 @@ function PageStrokeOverlay({
                 event as unknown as ReactPointerEvent<SVGSVGElement>,
               )
             }
-          />
+          >
+            <RotateGlyph />
+          </button>
           )}
         </>
+      ) : null}
+      {isSelectTool &&
+      canMutate &&
+      selectedAnnotation &&
+      selectedStroke &&
+      selectedBBox &&
+      selectedAnnotationIds.size === 1 &&
+      !selectedStroke.textMarkup ? (
+        <SelectionQuickBar
+          frameRef={selectionFrameRef}
+          visible={!transformSession}
+          mark={quickBarMark(selectedAnnotation.kind, selectedStroke)}
+          onStyle={(patch) =>
+            dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
+              walkthroughId,
+              patch,
+            })
+          }
+          onDuplicate={() => onMarkCommand("duplicate", [selectedAnnotation])}
+          onDelete={() => onMarkCommand("delete", [selectedAnnotation])}
+          onProperties={
+            isWebFeatureOn("properties-panel") ? () => setPropertiesPanelOpen(true) : undefined
+          }
+          onMore={(point) => openCanvasMenu({ ...point, touch: false }, selectedAnnotation.id)}
+        />
       ) : null}
       {blankPicker && pageActions?.onInsertBlankPage ? (
         <BlankPageDialog
@@ -4074,7 +4150,7 @@ function PolyVertexHandles({
   onPointerUp: (event: HandlePress) => void;
   onPointerCancel: (event: HandlePress) => void;
 }) {
-  const corner = 12 * scale;
+  const corner = 11 * scale;
   const add = 11 * scale;
   // iPad Safari sends no contextmenu for a held finger (Survey: long-press on
   // a corner opens Delete point).
@@ -4112,10 +4188,10 @@ function PolyVertexHandles({
               width: add,
               height: add,
               padding: 0,
-              border: "1px solid var(--accent)",
+              border: `1px solid ${HANDLE_RING}`,
               borderRadius: "999px",
-              background: "#fff",
-              color: "var(--accent)",
+              background: HANDLE_FILL,
+              color: HANDLE_RING,
               fontSize: 8 * scale,
               lineHeight: `${add - 2 * scale}px`,
               cursor: "copy",
@@ -4144,10 +4220,10 @@ function PolyVertexHandles({
             width: corner,
             height: corner,
             padding: 0,
-            border: "1px solid var(--accent)",
+            border: `1.5px solid ${HANDLE_RING}`,
             borderRadius: "999px",
-            background: focusedIndex === index ? "var(--accent)" : "#fff",
-            boxShadow: "0 1px 3px rgba(0,0,0,.25)",
+            background: focusedIndex === index ? HANDLE_RING : HANDLE_FILL,
+            boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
             cursor: "grab",
             zIndex: 58,
             touchAction: "none",
@@ -4241,3 +4317,38 @@ function arrangeMenuItems(
     })),
   ];
 }
+
+/** What the picked mark's quick bar shows, read from the mark itself. */
+function quickBarMark(kind: AnnotationRecord["kind"], stroke: AnnotationStroke): QuickBarMark {
+  const shapeKind = stroke.shape?.kind;
+  const shapeTool = shapeKind ? `shape-${shapeKind}` : null;
+  const fillable = Boolean(
+    shapeKind && ["rect", "ellipse", "polygon"].includes(shapeKind) && !stroke.measure,
+  );
+  const cloudable = Boolean(
+    shapeKind && (CLOUD_SHAPE_KINDS as readonly string[]).includes(shapeKind) && !stroke.measure,
+  );
+  return {
+    tool: kind === "highlighter" ? "highlighter" : shapeTool ?? "pen",
+    color: stroke.color,
+    opacity: stroke.opacity,
+    widthPx: stroke.widthPx,
+    lineStyle: stroke.lineStyle ?? "solid",
+    fillable,
+    fillColor: stroke.shape?.fillColor ?? "none",
+    fillOpacity: stroke.shape?.fillOpacity,
+    lineStyles: shapeKind
+      ? cloudable
+        ? ["solid", "dashed", "dotted", "cloud"]
+        : ["solid", "dashed", "dotted"]
+      : [],
+    locked: Boolean(stroke.locked),
+  };
+}
+
+const EDGE_HANDLE_LABEL: Record<ResizeEdge, string> = {
+  mt: "Stretch top",
+  mb: "Stretch bottom",
+  ml: "Stretch left",
+  mr: "Stretch right",
+};

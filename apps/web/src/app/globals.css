@@ -204,6 +204,84 @@ html[data-theme="light"] {
   --float-hairline: var(--border-1);
 }
 
+/*
+ * Survey's colour names, for the parts copied from Survey as-is
+ * (src/vendor/survey-color: the colour picker and the quick colour discs).
+ * Each one points at the Walkthru colour with the same value, in both modes,
+ * so those parts look exactly as they do in Survey.
+ */
+:root {
+  --surface-1: var(--bg-well);
+  --surface-2: var(--bg-elev-1);
+  --surface-3: var(--bg-elev-3);
+  --hover: var(--bg-elev-2);
+  --border: var(--border-1);
+  --border-strong: var(--edge);
+  --text-1: var(--text-primary);
+  --text-2: var(--text-secondary);
+  --text-3: var(--text-muted);
+  --text-disabled: var(--text-off);
+  --danger: var(--destructive);
+  --font-ui: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ink-ring: rgba(255, 255, 255, 0.22);
+  --ink-ring-strong: rgba(255, 255, 255, 0.55);
+  --shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.5);
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-glide: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-menu-open: 180ms;
+  --chrome-field-h: 20px;
+  --chrome-menu-row-h: 26px;
+  --chrome-menu-sample-w: 24px;
+  --chrome-menu-pad: 5px;
+  --focus-ring: var(--focus);
+  --pressed-2: #131315;
+  /* Survey's chrome sizes (Survey src/styles.css), so the markup bars match. */
+  --chrome-bar-h: 36px;
+  --chrome-control: 28px;
+  --chrome-glyph: 16px;
+  --chrome-gap: 6px;
+  --chrome-colour-btn: 22px;
+  --chrome-colour-gap: 4px;
+  --chrome-field-radius: 10px;
+  --chrome-field-w: 72px;
+  --chrome-field-w-style: 92px;
+  --chrome-field-w-arrowhead: 90px;
+  --chrome-field-pad-x: 6px;
+  --chrome-field-pad-l: 8px;
+  --chrome-menu-w: 126px;
+}
+
+html[data-theme="light"] {
+  --pressed-2: #e0e0e0;
+  --ink-ring: rgba(0, 0, 0, 0.18);
+  --ink-ring-strong: rgba(0, 0, 0, 0.5);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* Survey's parts paint their own hover and press (or none, on a colour
+   swatch), so Walkthru's shared tint stays off them. */
+[data-survey-part] :where(button, [role="button"], [role="option"]),
+.quick-style__dot,
+.quick-style__swatch {
+  --state-fill-hover: transparent;
+  --state-fill-press: transparent;
+}
+
+/*
+ * The viewer's own surfaces, as Survey's viewer has them: bars and rails on
+ * the panel grey, the space round the page on the ground grey. (The tab strip
+ * above the viewer stays on the ground grey, as Survey's does.)
+ */
+.viewer-surfaces {
+  --bg-chrome: var(--bg-elev-1);
+  --bg-canvas: var(--bg-canvas-deep);
+}
+
 .viewer-editorial {
   --viewer-font-sans: var(--font-geist-sans), Arial, sans-serif;
   --viewer-font-mono: var(--font-geist-mono), "SFMono-Regular", Consolas, monospace;

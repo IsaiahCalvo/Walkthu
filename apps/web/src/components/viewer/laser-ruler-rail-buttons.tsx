@@ -11,7 +11,7 @@ import { useViewerActiveState } from "./viewer-active-state";
 // Survey and both Nightly only. Each is a rail switch; neither makes a mark.
 
 const BUTTON =
-  "flex h-10 w-10 items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]";
+  "mx-auto flex h-10 w-[31px] items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]";
 
 export function LaserRulerRailButtons() {
   const { isActive } = useViewerActiveState();
@@ -67,9 +67,9 @@ export function LaserRulerRailButtons() {
           aria-pressed={laserOn}
           title={laserOn ? "Put the laser down (Esc)" : "Laser pointer"}
           onClick={() => setLaserOn((on) => !on)}
-          className={`${BUTTON} ${laserOn ? "text-[#ff2d2d]" : "text-[var(--text-muted)]"}`}
+          className={`${BUTTON} ${laserOn ? "text-[#ff2d2d]" : "text-[var(--text-secondary)]"}`}
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <circle cx="12" cy="12" r="3" fill={laserOn ? "currentColor" : "none"} />
             <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
           </svg>
@@ -83,9 +83,9 @@ export function LaserRulerRailButtons() {
           aria-pressed={rulerOn}
           title={rulerOn ? "Put the ruler away" : "Ruler"}
           onClick={toggleRuler}
-          className={`${BUTTON} ${rulerOn ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}`}
+          className={`${BUTTON} ${rulerOn ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`}
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
             <path d="M3 16.5 16.5 3 21 7.5 7.5 21Z" />
             <path d="M7 12.5l1.8 1.8M9.8 9.7l1.2 1.2M12.5 7l1.8 1.8M15.3 4.2l1.2 1.2" strokeLinecap="round" />
           </svg>

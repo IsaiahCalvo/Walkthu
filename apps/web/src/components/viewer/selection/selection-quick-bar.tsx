@@ -1,0 +1,315 @@
+"use client";
+
+/**
+ * Survey's quick bar under a picked mark (Survey src/components/
+ * SelectionQuickBar.jsx and .css): the colour discs, Line (width, see-through
+ * and style), Duplicate, Delete, Properties and More. It sits 18px under the
+ * mark, turns above it when there is no room, and is gone while the mark is
+ * being dragged.
+ */
+
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
+import { ColourCluster, type ColourChange } from "../markup-style-controls";
+import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
+import "./selection-quick-bar.css";
+
+const LINE_CARD_ROOM = 200;
+const QUICK_BAR_WIDTHS = [1, 2, 3, 4, 6, 8] as const;
+const QUICK_BAR_OPACITIES = [25, 50, 75, 100] as const;
+const GAP_PX = 18;
+type LineStyle = "solid" | "dashed" | "dotted" | "cloud";
+
+export type QuickBarMark = {
+  tool: string;
+  color: string;
+  opacity: number;
+  widthPx: number;
+  lineStyle?: LineStyle;
+  /** Shapes that can be filled show one swatch with Fill and Border tabs. */
+  fillable: boolean;
+  fillColor?: string;
+  fillOpacity?: number;
+  /** Line styles this mark can take; none hides the style rows. */
+  lineStyles: LineStyle[];
+  locked: boolean;
+};
+
+function LineSample({ style }: { style: LineStyle }) {
+  const d =
+    style === "dashed"
+      ? "M1 6H6M9.5 6H14.5M18 6H23"
+      : style === "dotted"
+        ? "M1.5 6h0M5.5 6h0M9.5 6h0M13.5 6h0M17.5 6h0M21.5 6h0"
+        : style === "cloud"
+          ? "M1 8 Q4 2 7 8 Q10 2 13 8 Q16 2 19 8 Q21 4 23 8"
+          : "M1 6H23";
+  return (
+    <svg width="24" height="12" viewBox="0 0 24 12" fill="none" aria-hidden="true">
+      <path d={d} stroke="currentColor" strokeWidth={style === "dotted" ? 2 : 1.5} strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const ICONS: Record<string, ReactNode> = {
+  duplicate: (
+    <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="15" x2="15" y1="12" y2="18" />
+      <line x1="12" x2="18" y1="15" y2="15" />
+      <rect width="14" height="14" x="8" y="8" rx="1.56" ry="1.56" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </g>
+  ),
+  trash: (
+    <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 6H5H21" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z" />
+      <path d="M10 11V17" />
+      <path d="M14 11V17" />
+    </g>
+  ),
+  expandMenu: (
+    <g stroke="currentColor" strokeWidth="1.5">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="1.67" />
+      <path d="M14 4.5V19.5" />
+      <path d="M16.5 9H18M16.5 12H18M16.5 15H18" strokeLinecap="round" />
+    </g>
+  ),
+  more: (
+    <g fill="currentColor">
+      <circle cx="12" cy="5" r="1.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="12" cy="19" r="1.5" />
+    </g>
+  ),
+};
+
+export function SelectionQuickBar({
+  frameRef,
+  visible,
+  mark,
+  onStyle,
+  onDuplicate,
+  onDelete,
+  onProperties,
+  onMore,
+}: {
+  /** The picked mark's frame on the page; the bar follows it. */
+  frameRef: RefObject<Element | null>;
+  visible: boolean;
+  mark: QuickBarMark;
+  onStyle: (patch: WalkthroughStrokeStylePatch) => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+  onProperties?: () => void;
+  onMore: (point: { x: number; y: number }) => void;
+}) {
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const lineRef = useRef<HTMLDivElement | null>(null);
+  const [place, setPlace] = useState<{ left: number; top: number; side: "above" | "below" } | null>(null);
+  const [lineOpen, setLineOpen] = useState(false);
+  // The Line card opens on whichever side of the bar has room for it.
+  const [lineSide, setLineSide] = useState<"above" | "below">("below");
+
+  // The frame moves with zoom and scroll, which fire no event the bar could
+  // hear, so it follows the frame each frame while it shows.
+  useLayoutEffect(() => {
+    if (!visible) return;
+    let frame = 0;
+    const follow = () => {
+      const target = frameRef.current;
+      const bar = barRef.current;
+      if (target && bar) {
+        const rect = target.getBoundingClientRect();
+        const width = bar.offsetWidth;
+        const height = bar.offsetHeight;
+        const centre = rect.left + rect.width / 2;
+        const left = Math.round(Math.min(Math.max(centre - width / 2, 8), window.innerWidth - width - 8));
+        const below = rect.bottom + GAP_PX;
+        const side = below + height <= window.innerHeight - 8 ? "below" : "above";
+        const top = Math.round(side === "below" ? below : Math.max(8, rect.top - GAP_PX - height));
+        setPlace((previous) =>
+          previous && previous.left === left && previous.top === top && previous.side === side
+            ? previous
+            : { left, top, side },
+        );
+      }
+      frame = window.requestAnimationFrame(follow);
+    };
+    follow();
+    return () => window.cancelAnimationFrame(frame);
+  }, [frameRef, visible]);
+
+  useLayoutEffect(() => {
+    if (!lineOpen) return;
+    const close = (event: PointerEvent) => {
+      if (lineRef.current?.contains(event.target as Node)) return;
+      setLineOpen(false);
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLineOpen(false);
+    };
+    document.addEventListener("pointerdown", close, true);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", close, true);
+      document.removeEventListener("keydown", key);
+    };
+  }, [lineOpen]);
+
+  if (typeof document === "undefined") return null;
+  const shown = visible && place !== null;
+  const button = (label: string, icon: string, onActivate: (element: HTMLButtonElement) => void, tone?: "danger") => (
+    <button
+      type="button"
+      className="selection-quick-bar__button"
+      data-tone-text={tone}
+      aria-label={label}
+      data-tip={label}
+      data-tip-side={place?.side === "above" ? "above" : "below"}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => onActivate(event.currentTarget)}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        {ICONS[icon]}
+      </svg>
+    </button>
+  );
+
+  return createPortal(
+    <div
+      ref={barRef}
+      className="selection-quick-bar"
+      data-survey-part=""
+      data-selection-quick-bar=""
+      data-visible={shown ? "true" : "false"}
+      role="toolbar"
+      aria-label="Selection actions"
+      style={{ left: place?.left ?? 0, top: place?.top ?? 0 }}
+      onPointerDown={(event) => event.stopPropagation()}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      {!mark.locked ? (
+        <>
+          <div className="selection-quick-bar__group" data-annotation-color-trigger="">
+            <ColourCluster
+              tool={mark.tool}
+              color={mark.color}
+              opacity={mark.opacity}
+              fillColor={mark.fillable ? mark.fillColor : undefined}
+              fillOpacity={mark.fillable ? mark.fillOpacity : undefined}
+              hasFill={mark.fillable}
+              swatch={mark.fillable}
+              onChange={(change: ColourChange) => {
+                const patch: WalkthroughStrokeStylePatch = {};
+                if (change.color) patch.color = change.color.toLowerCase();
+                if (change.opacity !== undefined) patch.opacity = change.opacity;
+                if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
+                if (change.fillOpacity !== undefined) patch.fillOpacity = Math.max(0.05, change.fillOpacity);
+                onStyle(patch);
+              }}
+            />
+          </div>
+          <span className="selection-quick-bar__divider" aria-hidden="true" />
+          <div ref={lineRef} className="relative inline-flex">
+            <button
+              type="button"
+              className={`selection-quick-bar__button${lineOpen ? " is-open" : ""}`}
+              aria-label="Line"
+              aria-haspopup="dialog"
+              aria-expanded={lineOpen}
+              data-tip={lineOpen ? undefined : "Line"}
+              data-tip-side={place?.side === "above" ? "above" : "below"}
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                setLineSide(rect.bottom + LINE_CARD_ROOM > window.innerHeight ? "above" : "below");
+                setLineOpen((open) => !open);
+              }}
+            >
+              <LineSample style={mark.lineStyle ?? "solid"} />
+            </button>
+            {lineOpen ? (
+              <div
+                className="selection-quick-bar__popover"
+                data-side={lineSide}
+                role="dialog"
+                aria-label="Line"
+              >
+                <div className="selection-quick-bar__widths" role="group" aria-label="Line width">
+                  {QUICK_BAR_WIDTHS.map((width) => {
+                    const current = Math.abs(mark.widthPx - width) < 0.05;
+                    return (
+                      <button
+                        key={width}
+                        type="button"
+                        className={`selection-quick-bar__width${current ? " is-current" : ""}`}
+                        aria-label={`Width ${width} px`}
+                        aria-pressed={current}
+                        onClick={() => onStyle({ widthPx: width })}
+                      >
+                        <span className="selection-quick-bar__width-line" aria-hidden="true" style={{ height: Math.min(6, width) }} />
+                        <span aria-hidden="true">{width}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="selection-quick-bar__opacities" role="group" aria-label="Opacity">
+                  {QUICK_BAR_OPACITIES.map((value) => {
+                    const current = Math.round(mark.opacity * 100) === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        className={`selection-quick-bar__opacity${current ? " is-current" : ""}`}
+                        aria-label={`Opacity ${value}%`}
+                        aria-pressed={current}
+                        onClick={() => onStyle({ opacity: value / 100 })}
+                      >
+                        <span className="selection-quick-bar__opacity-sample" aria-hidden="true" style={{ opacity: value / 100 }} />
+                        <span aria-hidden="true">{value}%</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {mark.lineStyles.length > 0 ? (
+                  <div className="selection-quick-bar__styles" role="group" aria-label="Line style">
+                    {mark.lineStyles.map((style) => {
+                      const current = (mark.lineStyle ?? "solid") === style;
+                      return (
+                        <button
+                          key={style}
+                          type="button"
+                          className={`selection-quick-bar__style${current ? " is-current" : ""}`}
+                          aria-pressed={current}
+                          onClick={() => onStyle({ lineStyle: style })}
+                        >
+                          <LineSample style={style} />
+                          <span>{style[0]!.toUpperCase() + style.slice(1)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          <span className="selection-quick-bar__divider" aria-hidden="true" />
+          {button("Duplicate", "duplicate", onDuplicate)}
+          {button("Delete", "trash", onDelete, "danger")}
+        </>
+      ) : null}
+      {onProperties ? (
+        <>
+          {!mark.locked ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
+          {button("Properties", "expandMenu", onProperties)}
+        </>
+      ) : null}
+      <span className="selection-quick-bar__divider" aria-hidden="true" />
+      {button("More", "more", (element) => {
+        const rect = element.getBoundingClientRect();
+        onMore({ x: rect.left, y: rect.bottom + 4 });
+      })}
+    </div>,
+    document.body,
+  );
+}

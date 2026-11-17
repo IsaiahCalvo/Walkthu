@@ -183,7 +183,7 @@ export function GlobalWorkspaceRail({
                   data-tip={tab.label}
                   data-tip-side="left"
                 >
-                  <WorkspaceIcon name={tab.icon} size={23} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
+                  <WorkspaceIcon name={tab.icon} size={20} color={isActive ? RAIL_ACCENT : "var(--text-secondary)"} />
                 </button>
               </div>
             );

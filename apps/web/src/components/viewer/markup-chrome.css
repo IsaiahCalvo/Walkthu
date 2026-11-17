@@ -1,0 +1,447 @@
+/*
+ * The markup bar's setting pills and their menus, copied from Survey so the
+ * two apps' bars are the same to the pixel: Survey src/styles.css
+ * (.chrome-pill), src/components/AnnotationDropdown.css (the menu) and
+ * src/components/AnnotationSizeControl.css (the size card). Survey's colour
+ * names are mapped onto Walkthru's in globals.css. Change Survey first, then
+ * copy the values here.
+ */
+
+.chrome-pill {
+  width: var(--chrome-pill-w, var(--chrome-field-w));
+  min-width: var(--chrome-pill-w, var(--chrome-field-w));
+  height: var(--chrome-field-h);
+  padding: 0 var(--chrome-field-pad-x) 0 var(--chrome-field-pad-l);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--chrome-gap);
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  color: var(--text-2);
+  background: var(--surface-3);
+  border: 0;
+  border-radius: var(--chrome-field-radius);
+  font: 600 11px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  --state-fill-hover: transparent;
+  --state-fill-press: transparent;
+  transition: background-color var(--motion-state, 150ms) var(--ease-state, ease-out),
+    color var(--motion-state, 150ms) var(--ease-state, ease-out);
+}
+
+@media (hover: hover) {
+  .chrome-pill:hover {
+    color: var(--text-1);
+    background: var(--hover);
+  }
+}
+
+.chrome-pill:not(:disabled):active {
+  background-color: var(--pressed-2);
+  transition: none;
+}
+
+.chrome-pill[data-state="open"] {
+  color: var(--text-1);
+  background: var(--surface-3);
+}
+
+.chrome-pill:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.chrome-pill:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+.chrome-pill__preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.chrome-pill__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.chrome-pill__chevron {
+  flex: 0 0 auto;
+  color: var(--text-3);
+  line-height: 0;
+  transition: rotate var(--motion-menu-open) var(--ease-glide);
+}
+
+.chrome-pill[data-state="open"] .chrome-pill__chevron {
+  rotate: 180deg;
+}
+
+/* A text-format toggle (B / I / U / S): 22x20 on no fill, the chosen one is
+   a coral glyph only. */
+.chrome-text-toggle {
+  width: 22px;
+  min-width: 22px;
+  height: var(--chrome-field-h);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  --state-fill-hover: transparent;
+  --state-fill-press: transparent;
+}
+
+@media (hover: hover) {
+  .chrome-text-toggle:hover {
+    color: var(--text-1);
+    background: var(--hover);
+  }
+}
+
+.chrome-text-toggle:active {
+  background: var(--pressed);
+}
+
+.chrome-text-toggle[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+/* The rule between groups in a bar: 16px tall, 8px clear each side. */
+.chrome-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 calc(8px - var(--chrome-gap));
+  flex: 0 0 auto;
+  background: var(--border);
+}
+
+.chrome-label {
+  color: var(--text-3);
+  font: 600 11px/1 var(--font-ui);
+  white-space: nowrap;
+}
+
+/* A menu is a card on a panel. */
+.chrome-menu {
+  min-width: var(--chrome-menu-field-w, var(--chrome-menu-w));
+  width: max-content;
+  max-width: min(280px, calc(100vw - 24px));
+  max-height: min(520px, calc(100vh - 24px));
+  padding: var(--chrome-menu-pad);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  font-family: var(--font-ui);
+  animation: chrome-menu-in var(--motion-menu-open) var(--ease-glide);
+}
+
+.chrome-menu[data-side="top"] {
+  animation-name: chrome-menu-in-up;
+}
+
+.chrome-menu__option {
+  width: 100%;
+  min-height: var(--chrome-menu-row-h);
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  box-sizing: border-box;
+  font: 600 11px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+  --state-fill-hover: transparent;
+  --state-fill-press: transparent;
+}
+
+.chrome-menu__option:focus-visible {
+  color: var(--text-1);
+  background: var(--hover);
+  outline: 0;
+}
+
+@media (hover: hover) {
+  .chrome-menu__option:not(.is-active):hover {
+    color: var(--text-1);
+    background: var(--hover);
+  }
+}
+
+.chrome-menu__option:active {
+  background: var(--pressed-2);
+}
+
+.chrome-menu__option.is-active {
+  color: var(--text-1);
+  font-weight: 600;
+  background: var(--surface-3);
+}
+
+.chrome-menu__sample {
+  width: var(--chrome-menu-sample-w);
+  min-width: var(--chrome-menu-sample-w);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.chrome-menu__separator {
+  height: 1px;
+  margin: 4px 2px;
+  flex: none;
+  background: var(--border);
+}
+
+.chrome-menu__heading {
+  padding: 6px 6px 4px;
+  color: var(--text-3);
+  font: 600 11px/1 var(--font-ui);
+}
+
+/* The size card: the typed number on top, twelve quick picks under it. */
+.chrome-menu[data-size-card="true"] {
+  width: 232px;
+  padding: 8px;
+}
+
+.size-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.size-card__field {
+  width: 100%;
+  height: var(--chrome-field-h);
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  color: var(--text-1);
+  background: var(--surface-3);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: text;
+}
+
+.size-card__field:focus-within {
+  border-color: var(--text-3);
+}
+
+.size-card__field > input {
+  width: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font: 600 12px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.size-card__field > input::-webkit-inner-spin-button,
+.size-card__field > input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.size-card__unit {
+  color: var(--text-3);
+  font: 500 11px/1 var(--font-ui);
+}
+
+.size-card__chips {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+}
+
+.size-card__chip {
+  height: 40px;
+  padding: 3px 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font: 500 10.5px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 90ms ease-out;
+  --state-fill-hover: transparent;
+  --state-fill-press: transparent;
+}
+
+.size-card__chip:active {
+  transform: scale(0.94);
+}
+
+.size-card__chip-dot {
+  height: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.size-card__chip-dot > span {
+  display: block;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.size-card__chip-dot > span.size-card__chip-line {
+  width: 22px;
+  border-radius: 999px;
+}
+
+@media (hover: hover) {
+  .size-card__chip:hover {
+    color: var(--text-1);
+    background: var(--hover);
+  }
+}
+
+.size-card__chip:focus-visible {
+  color: var(--text-1);
+  background: var(--hover);
+  outline: 0;
+}
+
+.size-card__chip.is-active {
+  color: var(--text-1);
+  font-weight: 600;
+  background: var(--surface-3);
+}
+
+@keyframes chrome-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes chrome-menu-in-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome-menu { animation: none; }
+  .chrome-pill, .chrome-pill__chevron, .size-card__chip { transition: none; }
+}
+
+/* A pill that sizes to its words (Fill, Box, an arrowhead). */
+.chrome-pill.chrome-pill--auto {
+  width: auto;
+  min-width: 0;
+}
+
+/* A word toggle in the bar (Partial, Whole, Curve, a bump size): no fill at
+   rest, the chosen one is coral words only, as Survey's toggles are. */
+.chrome-toggle {
+  height: var(--chrome-field-h);
+  min-width: 22px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font: 600 11px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  --state-fill-hover: transparent;
+  --state-fill-press: transparent;
+}
+
+@media (hover: hover) {
+  .chrome-toggle:hover {
+    color: var(--text-1);
+    background: var(--hover);
+  }
+}
+
+.chrome-toggle:active {
+  background: var(--pressed);
+}
+
+.chrome-toggle[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.chrome-toggle:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+  background: transparent;
+}
+
+.chrome-toggle:focus-visible,
+.chrome-text-toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* A small number field in the bar (the eraser size). */
+.chrome-field {
+  width: 44px;
+  height: var(--chrome-field-h);
+  padding: 0 6px;
+  box-sizing: border-box;
+  color: var(--text-1);
+  background: var(--surface-3);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font: 600 11px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: 0;
+}
+
+.chrome-field:focus {
+  border-color: var(--text-3);
+}
+
+.chrome-slider {
+  width: 80px;
+  height: 4px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}

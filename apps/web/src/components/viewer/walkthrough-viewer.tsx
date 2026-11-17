@@ -450,7 +450,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         <div
           data-testid="walkthrough-viewer"
           data-mode={mode}
-          className="viewer-editorial flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
+          className="viewer-editorial viewer-surfaces flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]"
           style={viewerEditorialStyle}
         >
           <ViewerToolbar
