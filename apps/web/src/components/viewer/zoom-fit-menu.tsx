@@ -163,7 +163,7 @@ export function ZoomFitMenu({
         aria-label="Fit options"
         aria-expanded={fitOpen}
         data-active={zoomMode !== "custom"}
-        className={`h-8 rounded-[2px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}
+        className={`${railOpen ? "h-8" : "h-6"} rounded-[2px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}
       >
         {railOpen ? (
           <>

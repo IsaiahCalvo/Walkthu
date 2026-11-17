@@ -62,7 +62,7 @@ import {
   ensureWalkthroughFolders,
   writeWalkthroughManifest,
 } from "@/storage/walkthroughFiles";
-import { refreshWalkthroughNodes, syncOutbox } from "@/sync/syncQueue";
+import { refreshWalkthroughNodes, refreshWalkthroughPhotos, syncOutbox } from "@/sync/syncQueue";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
 import { planPageCount, savePlanPagesForOffline } from "@/lib/planImage";
 import { pageCountFor } from "@/lib/planPages";
@@ -222,6 +222,12 @@ export function CaptureScreen({
       return;
     }
     await reloadLocalContent();
+    // Photos can be slow to come down, so the plan and Nodes don't wait on them.
+    void refreshWalkthroughPhotos({ userId: session.user.id, walkthroughId: walkthrough.id })
+      .then(async (result) => {
+        if (result.saved > 0) setMedia(await listMediaAssets(walkthrough.id, session.user.id));
+      })
+      .catch(() => undefined);
   }
 
   async function startRecording() {

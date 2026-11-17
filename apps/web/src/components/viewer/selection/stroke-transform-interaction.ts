@@ -12,6 +12,9 @@ import {
 import type { SelectionBBox, StrokeTransform } from "./stroke-selection-model";
 
 export type ResizeCorner = "tl" | "tr" | "bl" | "br";
+/** Survey's edge grabbers: they stretch one way only. */
+export type ResizeEdge = "mt" | "mb" | "ml" | "mr";
+export type ResizeHandle = ResizeCorner | ResizeEdge;
 
 export type TransformSession = {
   annotationId: string;
@@ -19,7 +22,7 @@ export type TransformSession = {
   start: { x: number; y: number };
   bbox: SelectionBBox;
   mode: "move" | "resize" | "rotate" | "tip" | "vertex";
-  handle?: ResizeCorner;
+  handle?: ResizeHandle;
   /** The polygon or polyline corner a "vertex" drag moves. */
   vertexIndex?: number;
   pointerId: number;
@@ -225,6 +228,23 @@ export function resizeCornerPoints(
   };
 }
 
+export function resizeEdgePoints(
+  bbox: SelectionBBox,
+): Record<ResizeEdge, { x: number; y: number }> {
+  const cx = bbox.left + bbox.width / 2;
+  const cy = bbox.top + bbox.height / 2;
+  return {
+    mt: { x: cx, y: bbox.top },
+    mb: { x: cx, y: bbox.top + bbox.height },
+    ml: { x: bbox.left, y: cy },
+    mr: { x: bbox.left + bbox.width, y: cy },
+  };
+}
+
+function isResizeEdge(handle: ResizeHandle): handle is ResizeEdge {
+  return handle === "mt" || handle === "mb" || handle === "ml" || handle === "mr";
+}
+
 export function transformForSession(
   session: TransformSession,
   current: { x: number; y: number },
@@ -253,6 +273,23 @@ export function transformForSession(
   }
 
   const handle = session.handle ?? "br";
+  if (isResizeEdge(handle)) {
+    const edges = resizeEdgePoints(session.bbox);
+    const opposite: Record<ResizeEdge, ResizeEdge> = { mt: "mb", mb: "mt", ml: "mr", mr: "ml" };
+    const start = edges[handle];
+    const anchor = edges[opposite[handle]];
+    const vertical = handle === "mt" || handle === "mb";
+    const scale = vertical
+      ? Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y))
+      : Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
+    return {
+      kind: "resize",
+      anchorX: anchor.x,
+      anchorY: anchor.y,
+      scaleX: vertical ? 1 : scale,
+      scaleY: vertical ? scale : 1,
+    };
+  }
   const corners = resizeCornerPoints(session.bbox);
   const anchorKey: Record<ResizeCorner, ResizeCorner> = {
     tl: "br",

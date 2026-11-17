@@ -78,7 +78,7 @@ export function RecordingToggleView({
           aria-busy={isUploading || undefined}
           aria-label={isUploading ? "Saving the recording" : undefined}
           // Busy keeps the button's size: a spinner sits where the word was.
-          className={`relative rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] ${
+          className={`relative inline-flex h-7 items-center self-center rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12px] font-medium text-[var(--on-accent)] ${
             isUploading ? "cursor-progress" : "disabled:opacity-60"
           }`}
         >

@@ -47,7 +47,7 @@ export function AvatarMenu({ user }: Props) {
         onClick={() => setOpen((o) => !o)}
         aria-label="User menu"
         aria-expanded={open}
-        className="flex h-8 w-8 items-center justify-center rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+        className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[10px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
       >
         {initial}
       </button>
@@ -57,7 +57,7 @@ export function AvatarMenu({ user }: Props) {
           // z-[90], the menu level: the page under the tab strip is positioned
           // and later in the tree, so without it the page painted over this
           // panel and the menu could not be seen or clicked.
-          className="absolute right-0 top-10 z-[90] w-56 rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-chrome)] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)]"
+          className="absolute right-0 top-8 z-[90] w-56 rounded-[2px] border border-[var(--border-1)] bg-[var(--bg-chrome)] p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)]"
           role="menu"
         >
           <div className="px-3 py-2">

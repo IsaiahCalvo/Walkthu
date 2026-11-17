@@ -46,7 +46,7 @@ describe("ViewerToolbar Survey layout", () => {
     const subRow = screen.getByTestId("viewer-tool-subrow");
 
     expect(subRow.parentElement).toBe(slot);
-    expect(subRow.className).toContain("h-[34px]");
+    expect(subRow.className).toContain("h-9");
     expect(subRow.className).toContain("border-b");
     expect(subRow.className).toContain("overflow-x-auto");
     expect(subRow.className).toContain("overflow-y-hidden");
@@ -78,29 +78,19 @@ describe("ViewerToolbar Survey layout", () => {
     const panIcon = screen
       .getByRole("button", { name: "Pan tool" })
       .querySelector<HTMLElement>("span[aria-hidden='true']");
-    expect(selectIcon?.style.mask).toContain(
-      "/survey-icons/selection-cursor-rounded.svg",
-    );
-    expect(panIcon?.style.mask).toContain("/survey-icons/pan-hand-closed.svg");
-
-    expect(
-      screen
-        .getByRole("button", { name: "Draw tools" })
-        .querySelector("path")
-        ?.getAttribute("d"),
-    ).toContain("M.75,17.5");
-    expect(
-      screen
-        .getByRole("button", { name: "Shape tools" })
-        .querySelector("rect")
-        ?.getAttribute("width"),
-    ).toBe("18");
-    expect(
-      screen
-        .getByRole("button", { name: "Text tools" })
-        .querySelector("polyline")
-        ?.getAttribute("points"),
-    ).toBe("4 7 4 4 20 4 20 7");
+    expect(selectIcon?.style.mask).toContain("/survey-icons/tools/select.svg");
+    expect(panIcon?.style.mask).toContain("/survey-icons/tools/pan.svg");
+    for (const [name, file] of [
+      ["Draw tools", "draw-group"],
+      ["Shape tools", "shapes-group"],
+      ["Text tools", "text-group"],
+    ]) {
+      expect(
+        screen
+          .getByRole("button", { name })
+          .querySelector<HTMLElement>("span[aria-hidden='true']")?.style.mask,
+      ).toContain(`/survey-icons/tools/${file}.svg`);
+    }
     expect(
       screen.getByRole("button", {
         name: /current tool is pinned|pin current tool/i,
@@ -111,7 +101,7 @@ describe("ViewerToolbar Survey layout", () => {
     ).toBeTruthy();
   });
 
-  it("keeps the requested tool order and opens each group in the second row", () => {
+  it("keeps the requested tool order and opens each group inline, as Survey does", () => {
     render(<ToolbarHarness />);
     const toolbar = screen.getByTestId("viewer-toolbar");
     const orderedLabels = [
@@ -133,7 +123,7 @@ describe("ViewerToolbar Survey layout", () => {
     }
 
     fireEvent.click(screen.getByRole("button", { name: "Draw tools" }));
-    const drawRow = screen.getByTestId("viewer-tool-subrow");
+    const drawRow = screen.getByTestId("viewer-set-tools");
     expect(
       within(drawRow).getByRole("button", { name: "Pen tool" }),
     ).toBeTruthy();
@@ -146,7 +136,7 @@ describe("ViewerToolbar Survey layout", () => {
     expect(screen.getByTestId("annotation-tool-dock")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Shape tools" }));
-    const shapeRow = screen.getByTestId("viewer-tool-subrow");
+    const shapeRow = screen.getByTestId("viewer-set-tools");
     expect(
       within(shapeRow).getByRole("button", { name: "Line tool" }),
     ).toBeTruthy();
@@ -161,7 +151,7 @@ describe("ViewerToolbar Survey layout", () => {
     ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Text tools" }));
-    const textRow = screen.getByTestId("viewer-tool-subrow");
+    const textRow = screen.getByTestId("viewer-set-tools");
     expect(
       within(textRow).getByRole("button", { name: "Text tool" }),
     ).toBeTruthy();

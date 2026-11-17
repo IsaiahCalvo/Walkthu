@@ -299,6 +299,48 @@ describe("phone node Category (real SQLite)", () => {
     expect(await local.listNotes(WALKTHROUGH, OWNER)).toHaveLength(0);
   });
 
+  it("brings web photos down, keeps the phone's own file, and drops ones deleted on the web", async () => {
+    const local = await load();
+    const photo = (id: string, overrides: Record<string, unknown> = {}) => ({
+      id,
+      walkthrough_id: WALKTHROUGH,
+      node_id: "node-3",
+      kind: "photo",
+      storage_path: `p/${id}.png`,
+      captured_at_ms: 100,
+      deleted_at: null as string | null,
+      ...overrides,
+    });
+    // A photo taken on this phone and already synced.
+    raw.prepare(
+      `insert into media_assets (id, walkthrough_id, node_id, kind, local_path, captured_at_ms, synced)
+       values ('phone-1', ?, 'node-3', 'photo', 'file:///own/phone-1.jpg', 50, 1)`,
+    ).run(WALKTHROUGH);
+
+    await local.applyRemoteMedia(
+      WALKTHROUGH,
+      [photo("web-1", { captured_at_ms: 200 }), photo("phone-1"), photo("web-2")],
+      new Map([
+        ["web-1", "file:///web-media/web-1.png"],
+        ["phone-1", "file:///web-media/phone-1.png"],
+      ]),
+    );
+    let media = await local.listMediaAssets(WALKTHROUGH, OWNER);
+    // web-2 did not come down, so it is not listed; newest first.
+    expect(media.map((item) => [item.id, item.local_path])).toEqual([
+      ["web-1", "file:///web-media/web-1.png"],
+      ["phone-1", "file:///own/phone-1.jpg"],
+    ]);
+
+    await local.applyRemoteMedia(
+      WALKTHROUGH,
+      [photo("web-1", { deleted_at: "2026-11-17T10:00:00.000Z" })],
+      new Map(),
+    );
+    media = await local.listMediaAssets(WALKTHROUGH, OWNER);
+    expect(media.map((item) => item.id)).toEqual(["phone-1"]);
+  });
+
   it("does not insert a node that was already deleted on the web", async () => {
     const local = await load();
     await local.applyRemoteNodes(WALKTHROUGH, [

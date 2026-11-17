@@ -38,10 +38,10 @@ describe("viewer saved-stroke style controls", () => {
         selection: { kind: "pen", color: "#000000", widthPx: 2 },
       });
     });
-    fireEvent.click(screen.getByRole("button", { name: "Ink color #ef4444" }));
+    fireEvent.click(screen.getByRole("button", { name: "Red" }));
     expect(listener).toHaveBeenCalledWith({
       walkthroughId: "walk-a",
-      patch: { color: "#ef4444" },
+      patch: expect.objectContaining({ color: "#ff0000" }),
     });
     remove();
   });
@@ -56,9 +56,7 @@ describe("viewer saved-stroke style controls", () => {
     );
     expect(screen.queryByText("Select a stroke")).toBeNull();
     expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Ink color #ef4444" }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Red" })).toBeNull();
 
     act(() => {
       dispatchWalkthroughEvent("walkthrough.stroke.selectionStyle.changed", {
@@ -66,15 +64,16 @@ describe("viewer saved-stroke style controls", () => {
         selection: { kind: "highlighter", color: "#22d3ee", widthPx: 20 },
       });
     });
-    expect(screen.getByText("Selected stroke")).not.toBeNull();
-    expect(
-      screen.getByRole("button", { name: "Ink color #22d3ee" }),
-    ).not.toBeNull();
+    // The highlighter keeps its own quick colours; a colour outside them
+    // marks the custom disc, as in Survey.
+    expect(screen.getByTestId("stroke-style-panel")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Yellow" })).not.toBeNull();
     expect(
       screen
-        .getByRole("button", { name: "Stroke width 20 pixels" })
+        .getByRole("button", { name: "Custom color" })
         .getAttribute("aria-pressed"),
     ).toBe("true");
+    expect(screen.getByRole("button", { name: "Width: 20 px" })).not.toBeNull();
 
     rerender(
       <ViewerActiveStateProvider
@@ -92,10 +91,9 @@ describe("viewer saved-stroke style controls", () => {
         <ViewerToolbar activeTool="select" onToolChange={() => {}} />
       </ViewerActiveStateProvider>,
     );
-    expect(screen.getByText("Selected stroke")).not.toBeNull();
     expect(
       screen
-        .getByRole("button", { name: "Ink color #22d3ee" })
+        .getByRole("button", { name: "Custom color" })
         .getAttribute("aria-pressed"),
     ).toBe("true");
   });
