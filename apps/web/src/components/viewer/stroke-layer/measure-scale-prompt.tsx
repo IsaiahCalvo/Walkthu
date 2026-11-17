@@ -67,7 +67,7 @@ export function MeasureScalePrompt({
       }}
       className="flex w-[248px] flex-col gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-3 text-xs text-[var(--text-primary)] shadow-[var(--shadow-float)]"
     >
-      <div className="text-[13px] font-medium">Set the sheet scale</div>
+      <div className="text-[13px] font-medium">Set the page scale</div>
       {canCalibrate ? (
         <label className="flex items-center gap-2">
           <input

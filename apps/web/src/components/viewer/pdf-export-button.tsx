@@ -11,6 +11,7 @@ export function PdfExportButton({
   compact = false,
   mode = "download",
   inMenu = false,
+  onDone,
 }: {
   walkthroughId: string;
   floors: ReadonlyArray<FloorRecord>;
@@ -21,6 +22,9 @@ export function PdfExportButton({
   mode?: "download" | "print";
   /** A row in the Share or download menu, styled like its other items. */
   inMenu?: boolean;
+  /** Called once the file is downloaded or sent to print (a menu closes). A
+   * failure keeps the menu open so its message shows. */
+  onDone?: () => void;
 }) {
   const { status, error, canExport, exportActiveFloor } = usePdfExport({
     walkthroughId,
@@ -51,7 +55,11 @@ export function PdfExportButton({
         type="button"
         role={inMenu ? "menuitem" : undefined}
         data-testid={printing ? "pdf-print-button" : "pdf-export-button"}
-        onClick={() => void exportActiveFloor(mode)}
+        onClick={() => {
+          void exportActiveFloor(mode).then((built) => {
+            if (built) onDone?.();
+          });
+        }}
         disabled={working}
         aria-busy={working}
         aria-label={label}

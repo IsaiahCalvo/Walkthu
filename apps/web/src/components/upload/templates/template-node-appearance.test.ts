@@ -32,9 +32,18 @@ describe("template node appearance", () => {
 
   it("prefers unused preset ring colors", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
+    // Black is used and white is never a new ring, so red comes first.
     expect(pickUniqueRingColor([{ color: PRESET_COLORS[0] }])).toBe(
-      PRESET_COLORS[1],
+      PRESET_COLORS[2],
     );
     vi.restoreAllMocks();
+  });
+
+  it("never picks a white ring, which vanishes on the white fill", () => {
+    for (const r of [0, 0.1, 0.5, 0.99]) {
+      vi.spyOn(Math, "random").mockReturnValue(r);
+      expect(pickUniqueRingColor([])).not.toBe("#ffffff");
+      vi.restoreAllMocks();
+    }
   });
 });
