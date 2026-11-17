@@ -2,9 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
-import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
-import { uploadWalkthroughMedia } from "@/lib/pin-media";
+import { dropPendingMedia } from "@/lib/pending-media";
 import type { MediaRecord } from "@/lib/walkthroughs";
+import {
+  deletedGlobalMediaIds,
+  flushPendingGlobalMedia,
+  listPendingGlobalMedia,
+  onGlobalMediaSettled,
+  rememberGlobalMediaVisibility,
+  rememberUploadedGlobalMedia,
+  uploadedGlobalMedia,
+  uploadOrKeepGlobalMedia,
+} from "./global-media-outbox";
 import { useIsReadonly } from "../viewer-mode";
 import type { PendingMediaUpload } from "./pin-state";
 import { MediaCarousel } from "./media-carousel";
@@ -24,8 +33,56 @@ export function GlobalWorkspaceMediaTab({
   const isReadonly = useIsReadonly();
   const mediaInputRef = useRef<HTMLInputElement>(null);
   const [pendingMediaUploads, setPendingMediaUploads] = useState<PendingMediaUpload[]>([]);
-  const [confirmedMedia, setConfirmedMedia] = useState<MediaRecord[]>([]);
-  const [deletedMediaIds, setDeletedMediaIds] = useState<Set<string>>(() => new Set());
+  // What this page uploaded or deleted since load outlives the tab (KAL-696).
+  const [confirmedMedia, setConfirmedMedia] = useState<MediaRecord[]>(() =>
+    uploadedGlobalMedia(walkthroughId),
+  );
+  const [deletedMediaIds, setDeletedMediaIds] = useState<Set<string>>(() =>
+    deletedGlobalMediaIds(walkthroughId),
+  );
+  // Files kept on this device with no connection show again, marked waiting,
+  // and go up now if they can.
+  useEffect(() => {
+    let cancelled = false;
+    const stopListening = onGlobalMediaSettled((settledWalkthroughId, settled) => {
+      if (cancelled || settledWalkthroughId !== walkthroughId) return;
+      if (settled.state === "uploaded") {
+        setConfirmedMedia((prev) =>
+          prev.some((item) => item.id === settled.record.id) ? prev : [...prev, settled.record],
+        );
+        setPendingMediaUploads((prev) => prev.filter((entry) => entry.localId !== settled.localId));
+      } else {
+        setPendingMediaUploads((prev) =>
+          prev.map((entry) =>
+            entry.localId === settled.localId
+              ? { ...entry, status: "error", error: settled.reason }
+              : entry,
+          ),
+        );
+      }
+    });
+    void listPendingGlobalMedia(walkthroughId).then((rows) => {
+      if (cancelled) return;
+      setPendingMediaUploads((prev) => {
+        const known = new Set(prev.map((entry) => entry.localId));
+        const waiting = rows
+          .filter((media) => !known.has(media.localId))
+          .map((media): PendingMediaUpload => ({
+            localId: media.localId,
+            fileName: media.file.name,
+            kind: media.kind,
+            status: "waiting",
+            file: media.file,
+          }));
+        return waiting.length > 0 ? [...prev, ...waiting] : prev;
+      });
+      if (rows.length > 0) void flushPendingGlobalMedia(walkthroughId);
+    });
+    return () => {
+      cancelled = true;
+      stopListening();
+    };
+  }, [walkthroughId]);
   // Undo/redo of a walkthrough-wide media delete.
   useEffect(
     () =>
@@ -61,31 +118,17 @@ export function GlobalWorkspaceMediaTab({
 
   function uploadMediaFile(localId: string, file: File, kind: "photo" | "video") {
     void (async () => {
-      const result = await uploadWalkthroughMedia({ walkthroughId, file });
-      if (!result.ok) {
-        setMediaPending(localId, { status: "error", error: result.reason });
+      const outcome = await uploadOrKeepGlobalMedia({ walkthroughId, localId, file, kind });
+      if (outcome.state === "waiting") {
+        setMediaPending(localId, { status: "waiting", error: undefined });
         return;
       }
-
-      const urlResult = await getSignedReadUrlForMediaAssetAction({
-        mediaAssetId: result.mediaAssetId,
-      });
-      if (!urlResult.ok) {
-        setMediaPending(localId, { status: "error", error: urlResult.reason });
+      if (outcome.state === "refused") {
+        setMediaPending(localId, { status: "error", error: outcome.reason });
         return;
       }
-
-      const record: MediaRecord = {
-        id: result.mediaAssetId,
-        kind,
-        node_id: null,
-        captured_at_ms: Date.now(),
-        storage_path: "",
-        created_during_recording_id: result.createdDuringRecordingId,
-        createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
-        signedUrl: urlResult.signedReadUrl,
-      };
-      setConfirmedMedia((prev) => [...prev, record]);
+      rememberUploadedGlobalMedia(walkthroughId, outcome.record);
+      setConfirmedMedia((prev) => [...prev, outcome.record]);
       setPendingMediaUploads((prev) =>
         prev.filter((entry) => entry.localId !== localId),
       );
@@ -157,6 +200,7 @@ export function GlobalWorkspaceMediaTab({
               pendingUploads={pendingMediaUploads}
               onItemClick={(index) => setMediaLightboxIndex(index)}
               onDeleted={(mediaId) => {
+                rememberGlobalMediaVisibility(walkthroughId, mediaId, true);
                 setDeletedMediaIds((prev) => {
                   const next = new Set(prev);
                   next.add(mediaId);
@@ -164,11 +208,13 @@ export function GlobalWorkspaceMediaTab({
                 });
               }}
               onRetryUpload={retryMediaUpload}
-              onDismissUpload={(localId) =>
+              onDismissUpload={(localId) => {
+                // Remove on a waiting file also takes it off this device.
+                void dropPendingMedia(localId);
                 setPendingMediaUploads((prev) =>
                   prev.filter((entry) => entry.localId !== localId),
-                )
-              }
+                );
+              }}
             />
           </section>
         ) : (

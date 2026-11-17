@@ -138,19 +138,21 @@ export function flushPendingMedia(
   const run = (async () => {
     let sent = 0;
     for (const media of await listPendingMedia(walkthroughId)) {
-      if (isUnsavedNodeId(media.nodeId)) continue;
-      dispatch({ type: "MEDIA_UPLOAD_RETRY", pinId: media.nodeId, localId: media.localId });
-      const outcome = await tryUpload(media.nodeId, media.file, media.kind);
+      // Walkthrough-wide files go through global-media-outbox.ts.
+      if (!media.nodeId || isUnsavedNodeId(media.nodeId)) continue;
+      const nodeId = media.nodeId;
+      dispatch({ type: "MEDIA_UPLOAD_RETRY", pinId: nodeId, localId: media.localId });
+      const outcome = await tryUpload(nodeId, media.file, media.kind);
       if (outcome.state === "offline") {
-        dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: media.nodeId, localId: media.localId });
+        dispatch({ type: "MEDIA_UPLOAD_WAITING", pinId: nodeId, localId: media.localId });
         break;
       }
       await dropPendingMedia(media.localId);
       if (outcome.state === "uploaded") {
-        confirm(dispatch, walkthroughId, media.nodeId, media.localId, outcome.record);
+        confirm(dispatch, walkthroughId, nodeId, media.localId, outcome.record);
         sent += 1;
       } else {
-        fail(dispatch, walkthroughId, media.nodeId, media.localId, media.kind, outcome.reason);
+        fail(dispatch, walkthroughId, nodeId, media.localId, media.kind, outcome.reason);
       }
     }
     return sent;
