@@ -1,0 +1,276 @@
+/**
+ * A walk as the suite's job package (KAL-616): the `package.json` and
+ * `library.json` of a `.kvjob` file Plot opens. The format is `kalvoe.job`
+ * v1, the same one Plot writes (Plot `src/document/kvjob.ts`) and Survey reads
+ * (Survey `src/suite/jobPackage.js`); field names follow theirs exactly.
+ *
+ * - Each page shown in the walk is one page of the package, in display order,
+ *   each in its own file (`pages/<pageId>.pdf`, pageIndex 0).
+ * - Each node WITH a Category is an item with its shared id, Tag (the node's
+ *   name), Category and spot. A node with no Category stays in Walkthru.
+ * - `position` is the node's own x/y: 0 to 1 from the page's top left, the
+ *   page as drawn before any page turn (Walkthru's x_pct / y_pct).
+ *
+ * Pure: the route loads the rows and writes the zip (walk-package-zip.ts).
+ */
+
+export type WalkPackagePageInput = {
+  floorId: string;
+  floorName: string;
+  /** The page's index in Walkthru (an added page has its own high index). */
+  pageIndex: number;
+  widthPt: number;
+  heightPt: number;
+  /** The page's file in the package: "pdf", or an image kept as it is. */
+  fileExtension: string;
+};
+
+export type WalkPackageNodeInput = {
+  id: string;
+  floorId: string;
+  nodeTypeId: string | null;
+  title: string;
+  pageIndex: number;
+  xPct: number;
+  yPct: number;
+  suiteDeviceId?: string | null;
+  building?: string | null;
+  wing?: string | null;
+  floorLabel?: string | null;
+  location?: string | null;
+};
+
+export type WalkPackageCategoryInput = {
+  id: string;
+  name: string;
+  libraryEntryId?: string | null;
+};
+
+export type WalkPackagePageLocation = {
+  floorId: string;
+  pageIndex: number;
+  building: string | null;
+  wing: string | null;
+  floorLabel: string | null;
+};
+
+export type WalkPackageInput = {
+  walk: { id: string; name: string; address?: string | null };
+  /** Pages in display order, deleted pages left out. */
+  pages: readonly WalkPackagePageInput[];
+  nodes: readonly WalkPackageNodeInput[];
+  categories: readonly WalkPackageCategoryInput[];
+  pageLocations?: readonly WalkPackagePageLocation[];
+  /** Plain words about the file, such as a page that is a photo. */
+  notes?: readonly string[];
+  exportedAt: string;
+};
+
+type Source = { readonly app: "walkthru"; readonly nativeId: string };
+
+export type KvjobPage = {
+  readonly pageId: string;
+  readonly file: string;
+  readonly pageIndex: number;
+  readonly widthPt: number;
+  readonly heightPt: number;
+  readonly building?: string;
+  readonly wing?: string;
+  readonly floor?: string;
+  readonly title: string;
+  readonly source: Source;
+};
+
+export type KvjobLibrary = {
+  readonly categoryEntryId?: string;
+  readonly typeEntryId?: string;
+  readonly categoryName: string;
+  readonly typeName?: string;
+};
+
+export type KvjobItem = {
+  readonly suiteId: string;
+  readonly tag: string;
+  readonly library: KvjobLibrary;
+  readonly pageId: string;
+  readonly position: { readonly x: number; readonly y: number };
+  readonly rotationDeg?: number;
+  readonly building?: string;
+  readonly wing?: string;
+  readonly floor?: string;
+  readonly location?: string;
+  readonly mediaIds: readonly string[];
+  readonly source: Source & { readonly version: 1 };
+};
+
+export type KvjobLibraryEntry = {
+  readonly entryId: string;
+  readonly kind: "category" | "categoryType";
+  readonly name: string;
+  readonly parentEntryId?: string;
+  readonly scope: "mine";
+};
+
+export type KvjobPackage = {
+  readonly format: "kalvoe.job";
+  readonly version: 1;
+  readonly sourceApp: "walkthru";
+  readonly exportedAt: string;
+  readonly job: {
+    readonly suiteJobId: string;
+    readonly name: string;
+    readonly address?: string;
+    readonly source: Source;
+  };
+  readonly pages: readonly KvjobPage[];
+  readonly items: readonly KvjobItem[];
+  readonly annotations: readonly never[];
+  readonly media: readonly never[];
+  readonly notes?: readonly string[];
+};
+
+export const KVJOB_FORMAT = "kalvoe.job";
+export const KVJOB_VERSION = 1;
+
+const text = (value: string | null | undefined): string | undefined =>
+  typeof value === "string" && value.trim() ? value.trim() : undefined;
+
+const unit = (value: number): number =>
+  Number.isFinite(value) ? Math.min(1, Math.max(0, Number(value.toFixed(5)))) : 0;
+
+const pageKey = (floorId: string, pageIndex: number) => `${floorId}:${pageIndex}`;
+
+/** P01, P02 … in display order; wide enough for every page. */
+export function walkPageId(position: number, pageCount: number): string {
+  const width = Math.max(2, String(pageCount).length);
+  return `P${String(position + 1).padStart(width, "0")}`;
+}
+
+function pagesOf(input: WalkPackageInput): KvjobPage[] {
+  const locations = new Map(
+    (input.pageLocations ?? []).map((row) => [pageKey(row.floorId, row.pageIndex), row]),
+  );
+  const perFloor = new Map<string, number>();
+  for (const page of input.pages) perFloor.set(page.floorId, (perFloor.get(page.floorId) ?? 0) + 1);
+  const seenOnFloor = new Map<string, number>();
+  return input.pages.map((page, position) => {
+    const pageId = walkPageId(position, input.pages.length);
+    const nth = (seenOnFloor.get(page.floorId) ?? 0) + 1;
+    seenOnFloor.set(page.floorId, nth);
+    const name = text(page.floorName) ?? "Page";
+    const title = (perFloor.get(page.floorId) ?? 1) > 1 ? `${name}, page ${nth}` : name;
+    const where = locations.get(pageKey(page.floorId, page.pageIndex));
+    const building = text(where?.building);
+    const wing = text(where?.wing);
+    const floor = text(where?.floorLabel);
+    return {
+      pageId,
+      file: `pages/${pageId}.${page.fileExtension}`,
+      // One page a file, so each page is page 0 of its own file.
+      pageIndex: 0,
+      widthPt: Number(page.widthPt.toFixed(3)),
+      heightPt: Number(page.heightPt.toFixed(3)),
+      ...(building ? { building } : {}),
+      ...(wing ? { wing } : {}),
+      ...(floor ? { floor } : {}),
+      title,
+      source: { app: "walkthru", nativeId: pageKey(page.floorId, page.pageIndex) },
+    };
+  });
+}
+
+/** The package, its library and what it left out (plain nodes, nodes on deleted pages). */
+export function buildWalkPackage(input: WalkPackageInput): {
+  package: KvjobPackage;
+  library: KvjobLibraryEntry[];
+  left: { plainNodes: number; noPage: number };
+} {
+  const pages = pagesOf(input);
+  const pageByKey = new Map(
+    input.pages.map((page, position) => [pageKey(page.floorId, page.pageIndex), pages[position]!]),
+  );
+  const categoryById = new Map(input.categories.map((category) => [category.id, category]));
+  const items: KvjobItem[] = [];
+  let plainNodes = 0;
+  let noPage = 0;
+  for (const node of input.nodes) {
+    const category = node.nodeTypeId ? categoryById.get(node.nodeTypeId) : undefined;
+    const categoryName = text(category?.name);
+    if (!category || !categoryName) {
+      plainNodes += 1;
+      continue;
+    }
+    const page = pageByKey.get(pageKey(node.floorId, node.pageIndex));
+    if (!page) {
+      noPage += 1;
+      continue;
+    }
+    items.push(itemOf(node, page, categoryName, text(category.libraryEntryId)));
+  }
+  const address = text(input.walk.address);
+  const notes = (input.notes ?? []).map((note) => note.trim()).filter(Boolean);
+  const pkg: KvjobPackage = {
+    format: KVJOB_FORMAT,
+    version: KVJOB_VERSION,
+    sourceApp: "walkthru",
+    exportedAt: input.exportedAt,
+    job: {
+      suiteJobId: input.walk.id,
+      name: text(input.walk.name) ?? "Walkthrough",
+      ...(address ? { address } : {}),
+      source: { app: "walkthru", nativeId: input.walk.id },
+    },
+    pages,
+    items,
+    annotations: [],
+    media: [],
+    ...(notes.length ? { notes } : {}),
+  };
+  return { package: pkg, library: walkPackageLibrary(items), left: { plainNodes, noPage } };
+}
+
+function itemOf(
+  node: WalkPackageNodeInput,
+  page: KvjobPage,
+  categoryName: string,
+  categoryEntryId: string | undefined,
+): KvjobItem {
+  // The node's own place wins; its page gives the rest.
+  const building = text(node.building) ?? page.building;
+  const wing = text(node.wing) ?? page.wing;
+  const floor = text(node.floorLabel) ?? page.floor;
+  const location = text(node.location);
+  return {
+    // The database sets the shared id the first time a node has a Category;
+    // until then the node's own id is its shared id (SUITE-RULES).
+    suiteId: text(node.suiteDeviceId) ?? node.id,
+    tag: node.title.trim(),
+    library: { ...(categoryEntryId ? { categoryEntryId } : {}), categoryName },
+    pageId: page.pageId,
+    position: { x: unit(node.xPct), y: unit(node.yPct) },
+    ...(building ? { building } : {}),
+    ...(wing ? { wing } : {}),
+    ...(floor ? { floor } : {}),
+    ...(location ? { location } : {}),
+    mediaIds: [],
+    source: { app: "walkthru", nativeId: node.id, version: 1 },
+  };
+}
+
+/** The Categories the items name. Walkthru has no Category Types yet. */
+export function walkPackageLibrary(items: readonly KvjobItem[]): KvjobLibraryEntry[] {
+  const out = new Map<string, KvjobLibraryEntry>();
+  for (const item of items) {
+    const entryId = item.library.categoryEntryId ?? `walkthru-category:${item.library.categoryName}`;
+    if (!out.has(entryId)) {
+      out.set(entryId, { entryId, kind: "category", name: item.library.categoryName, scope: "mine" });
+    }
+  }
+  return [...out.values()];
+}
+
+/** `<walk name>.kvjob`, safe as a file name on Windows and macOS. */
+export function walkPackageFileName(name: string): string {
+  const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
+  return `${safe || "Walkthrough"}.kvjob`;
+}

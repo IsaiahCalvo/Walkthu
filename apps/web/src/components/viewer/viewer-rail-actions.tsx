@@ -11,6 +11,7 @@ import { LaserRulerRailButtons } from "./laser-ruler-rail-buttons";
 import { useGuestSession } from "@/lib/use-guest-session";
 import { SaveNodeListToOneDrive } from "./save-node-list-to-onedrive";
 import { SavePdfToOneDrive } from "./save-pdf-to-onedrive";
+import { SendToPlotMenuItem } from "./send-to-plot-menu-item";
 import { SaveBackToOneDrive } from "./save-back-to-onedrive";
 import { useFloorSaveBack } from "./use-floor-save-back";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
@@ -225,6 +226,7 @@ export function ViewerRailActions({
             )}
             {deviceFile ? null : <SaveNodeListToOneDrive walkthroughId={walkthroughId} />}
             {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} />}
+            {deviceFile ? null : <SendToPlotMenuItem walkthroughId={walkthroughId} title={title} />}
           </div>
         ) : null}
         <button
