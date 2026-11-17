@@ -96,3 +96,32 @@ describe("nodeSpot", () => {
     expect(nodeSpot({ x: -3, y: 140 })).toEqual({ xPct: 0, yPct: 1 });
   });
 });
+
+describe("Category filter", () => {
+  const door: LocalNodeType = { ...camera, id: "door", name: "Door", sort_order: 1 };
+  const nodes = [
+    node("a", "C-1", { node_type_id: "cam" }),
+    node("b", "D-1", { node_type_id: "door" }),
+    node("c", "C-2", { node_type_id: "cam" }),
+    node("d", "Note spot"),
+    node("e", "Lost type", { node_type_id: "gone" }),
+    node("f", "Other floor", { node_type_id: "cam", floor_id: "f2" }),
+  ];
+
+  it("counts each Category used on this floor, in Category order, with no-Category last", async () => {
+    const { nodeCategoryCounts } = await import("./nodeList");
+    expect(nodeCategoryCounts(nodes, [camera, door], "f1").map((row) => [row.name, row.count])).toEqual([
+      ["Camera", 2],
+      ["Door", 1],
+      ["No category", 2],
+    ]);
+  });
+
+  it("lists only the picked Category, or only Nodes with none, and still searches", () => {
+    const titles = (category: string | null) =>
+      nodeListRows(nodes, [camera, door], "f1", "", category).map((row) => row.node.title);
+    expect(titles("cam")).toEqual(["C-1", "C-2"]);
+    expect(titles(null)).toEqual(["Lost type", "Note spot"]);
+    expect(nodeListRows(nodes, [camera, door], "f1", "2", "cam").map((row) => row.node.title)).toEqual(["C-2"]);
+  });
+});

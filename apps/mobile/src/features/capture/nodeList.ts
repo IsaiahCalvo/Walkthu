@@ -34,6 +34,8 @@ export function nodeListRows(
   nodeTypes: readonly LocalNodeType[],
   floorId: string | null,
   search = "",
+  /** "all", null for Nodes with no Category, or one Category's id. */
+  category: CategoryFilter = "all",
 ): NodeListRow[] {
   const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return nodes
@@ -43,12 +45,39 @@ export function nodeListRows(
       category: nodeTypes.find((nodeType) => nodeType.id === node.node_type_id) ?? null,
       page: node.page_index + 1,
     }))
+    .filter((row) => category === "all" || (row.category?.id ?? null) === category)
     .filter((row) => {
       if (words.length === 0) return true;
       const text = [row.node.title, row.category?.name, row.node.location].filter(Boolean).join(" ").toLowerCase();
       return words.every((word) => text.includes(word));
     })
     .sort((a, b) => a.page - b.page || compareTags(a.node.title, b.node.title));
+}
+
+export type CategoryFilter = "all" | string | null;
+
+/**
+ * The Categories used on this floor, with how many Nodes each has, in the
+ * walkthrough's Category order; Nodes with no Category come last.
+ */
+export function nodeCategoryCounts(
+  nodes: readonly LocalNode[],
+  nodeTypes: readonly LocalNodeType[],
+  floorId: string | null,
+) {
+  const counts = new Map<string | null, number>();
+  for (const { node } of nodeListRows(nodes, nodeTypes, floorId)) {
+    const key = node.node_type_id && nodeTypes.some((t) => t.id === node.node_type_id) ? node.node_type_id : null;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const rows: Array<{ id: string | null; name: string; color: string | null; count: number }> = [];
+  for (const nodeType of nodeTypes) {
+    const count = counts.get(nodeType.id);
+    if (count) rows.push({ id: nodeType.id, name: nodeType.name, color: nodeType.color, count });
+  }
+  const none = counts.get(null);
+  if (none) rows.push({ id: null, name: "No category", color: null, count: none });
+  return rows;
 }
 
 /** The Nodes drawn on one page of the walkthrough's plan (page counted from 0). */

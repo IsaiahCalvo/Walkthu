@@ -6,6 +6,7 @@ import {
   PermissionsAndroid,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -71,7 +72,7 @@ import { CategoryChips } from "./CategoryChips";
 import { PlanView } from "./PlanView";
 import { PageCard } from "./PageCard";
 import { MediaStrip } from "./MediaStrip";
-import { nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage } from "./nodeList";
+import { nodeCategoryCounts, nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage, type CategoryFilter } from "./nodeList";
 import {
   runRecordingStartOnce,
   startMasterAudioRecording,
@@ -168,6 +169,7 @@ export function CaptureScreen({
   const [tool, setTool] = useState<"select" | "node">("select");
   const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | "pages" | null>(null);
   const [nodeSearch, setNodeSearch] = useState("");
+  const [nodeCategory, setNodeCategory] = useState<CategoryFilter>("all");
   const [planFocus, setPlanFocus] = useState<{ nodeId: string; key: number } | null>(null);
 
   const recording = startedAt !== null;
@@ -584,7 +586,11 @@ export function CaptureScreen({
 
   const mediaCount = (nodeId: string) => media.filter((item) => item.node_id === nodeId).length;
   const noteCount = (nodeId: string) => notes.filter((note) => note.node_id === nodeId).length;
-  const nodeRows = nodeListRows(nodes, nodeTypes, walkthrough.default_floor_id, nodeSearch);
+  const categoryCounts = nodeCategoryCounts(nodes, nodeTypes, walkthrough.default_floor_id);
+  // A Category with no Nodes left falls back to all, so the list never sits empty for no reason.
+  const activeNodeCategory =
+    nodeCategory === "all" || categoryCounts.some((row) => row.id === nodeCategory) ? nodeCategory : "all";
+  const nodeRows = nodeListRows(nodes, nodeTypes, walkthrough.default_floor_id, nodeSearch, activeNodeCategory);
 
   function openNodeList() {
     setNodeSearch("");
@@ -925,6 +931,36 @@ export function CaptureScreen({
           accessibilityLabel="Find a node"
           style={styles.input}
         />
+        {categoryCounts.length > 1 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Show Category"
+            contentContainerStyle={styles.filterRow}
+          >
+            {[{ id: "all" as CategoryFilter, name: "All", color: null as string | null, count: categoryCounts.reduce((sum, row) => sum + row.count, 0) }, ...categoryCounts].map(
+              (choice) => {
+                const selected = choice.id === activeNodeCategory;
+                return (
+                  <Pressable
+                    key={choice.id ?? "none"}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={`${choice.name}, ${choice.count}`}
+                    onPress={() => setNodeCategory(choice.id)}
+                    style={({ pressed }) => [styles.filterChip, selected && styles.filterChipSelected, pressed && styles.pressed]}
+                  >
+                    {choice.color ? <View style={[styles.swatch, { borderColor: choice.color }]} /> : null}
+                    <Text style={styles.filterChipText}>{choice.name}</Text>
+                    <Text style={styles.filterChipCount}>{choice.count}</Text>
+                  </Pressable>
+                );
+              },
+            )}
+          </ScrollView>
+        ) : null}
         {nodeRows.length === 0 ? (
           <Text style={styles.sheetNote}>
             {nodeSearch.trim()
@@ -1071,6 +1107,21 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.ruleStrong,
   },
   noticeText: { fontFamily: fonts.regular, fontSize: 13, color: colors.inkSoft },
+  filterRow: { gap: 6, paddingVertical: 2 },
+  filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    minHeight: 34,
+    paddingHorizontal: 11,
+    borderRadius: radius,
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    backgroundColor: colors.paper,
+  },
+  filterChipSelected: { borderColor: colors.accent, backgroundColor: colors.accentTint },
+  filterChipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
+  filterChipCount: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
   undoNotice: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
   undoButton: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius },
   undoText: { fontFamily: fonts.medium, fontSize: 14, color: colors.accent },
