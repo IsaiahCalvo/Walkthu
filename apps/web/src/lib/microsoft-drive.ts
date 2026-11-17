@@ -4,6 +4,8 @@
 // hands back a short-lived download link; the PDF bytes come straight from
 // Microsoft to the browser.
 
+import { rememberDriveSource } from "./drive-source";
+
 export const DRIVE_FUNCTION = "sheet-sync";
 // The finish page (public/google-connected.html) leaves the sign-in code here,
 // under the same key Survey uses, for the tab that pressed Connect.
@@ -196,7 +198,7 @@ export async function openDrivePdf(
   file: Pick<DriveFile, "driveId" | "itemId" | "name">,
   fetchImpl: typeof fetch = globalThis.fetch,
 ): Promise<File | { error: string; code?: string }> {
-  const opened = await driveCall<{ downloadUrl?: string; name?: string }>(client, "driveOpen", {
+  const opened = await driveCall<{ downloadUrl?: string; name?: string; eTag?: string | null; cTag?: string | null; webUrl?: string | null }>(client, "driveOpen", {
     driveId: file.driveId,
     itemId: file.itemId,
   });
@@ -206,7 +208,17 @@ export async function openDrivePdf(
     const response = await fetchImpl(opened.downloadUrl);
     if (!response.ok) return { error: `OneDrive did not send the file (${response.status}).` };
     const bytes = await response.arrayBuffer();
-    return new File([bytes], opened.name || file.name || "Plan.pdf", { type: "application/pdf" });
+    const name = opened.name || file.name || "Plan.pdf";
+    const picked = new File([bytes], name, { type: "application/pdf" });
+    rememberDriveSource(picked, {
+      driveId: file.driveId,
+      itemId: file.itemId,
+      name,
+      eTag: opened.eTag ?? null,
+      cTag: opened.cTag ?? null,
+      webUrl: opened.webUrl ?? null,
+    });
+    return picked;
   } catch {
     return { error: OFFLINE };
   }
@@ -239,13 +251,27 @@ export async function saveToOneDrive(
   const made = await driveCall<{ uploadUrl?: string }>(client, "driveCreate", { folder, title: name });
   if (isDriveError(made)) return made;
   if (!made.uploadUrl) return { error: "Microsoft did not open an upload." };
+  const item = await uploadInPieces(made.uploadUrl, bytes, fetchImpl);
+  if (isDriveError(item)) return item;
+  return { name: item.name || name, webUrl: item.webUrl || null };
+}
+
+/** What Microsoft answers once the last piece of an upload is in. */
+export type UploadedDriveItem = { name?: string; webUrl?: string; eTag?: string; cTag?: string };
+
+/** Send `bytes` to an upload link Microsoft opened, piece by piece. */
+export async function uploadInPieces(
+  uploadUrl: string,
+  bytes: Uint8Array,
+  fetchImpl: typeof fetch = globalThis.fetch,
+): Promise<UploadedDriveItem | { error: string; code?: string }> {
   try {
     const total = bytes.byteLength;
     let start = 0;
     let response: Response;
     do {
       const end = Math.min(start + UPLOAD_PIECE_BYTES, total);
-      response = await fetchImpl(made.uploadUrl, {
+      response = await fetchImpl(uploadUrl, {
         method: "PUT",
         headers: { "Content-Range": `bytes ${start}-${Math.max(end - 1, 0)}/${total}` },
         body: (start === 0 && end === total ? bytes : bytes.subarray(start, end)) as unknown as BodyInit,
@@ -253,8 +279,7 @@ export async function saveToOneDrive(
       if (!response.ok) return { error: `OneDrive did not take the file (${response.status}).` };
       start = end;
     } while (start < total);
-    const item = (await response.json().catch(() => null)) as { name?: string; webUrl?: string } | null;
-    return { name: item?.name || name, webUrl: item?.webUrl || null };
+    return ((await response.json().catch(() => null)) ?? {}) as UploadedDriveItem;
   } catch {
     return { error: OFFLINE };
   }
