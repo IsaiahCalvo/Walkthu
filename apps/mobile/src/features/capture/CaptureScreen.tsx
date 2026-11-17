@@ -154,6 +154,7 @@ export function CaptureScreen({
   const [tool, setTool] = useState<"select" | "node">("select");
   const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | null>(null);
   const [nodeSearch, setNodeSearch] = useState("");
+  const [planFocus, setPlanFocus] = useState<{ nodeId: string; key: number } | null>(null);
 
   const recording = startedAt !== null;
 
@@ -557,6 +558,7 @@ export function CaptureScreen({
     Keyboard.dismiss();
     setPageIndex(Math.min(Math.max(node.page_index, 0), Math.max(pageCount - 1, 0)));
     tapNode(node);
+    setPlanFocus({ nodeId: node.id, key: Date.now() });
   }
 
   function tapPage(xPct: number, yPct: number) {
@@ -644,6 +646,7 @@ export function CaptureScreen({
           onTapPage={tapPage}
           onTapNode={tapNode}
           onMoveNode={(node, xPct, yPct) => void moveNode(node, xPct, yPct)}
+          focus={sheet === "node" ? planFocus : null}
         />
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
         {tool === "node" || syncMessage || recordingNotice || otherPageNodes > 0 ? (
@@ -841,7 +844,6 @@ export function CaptureScreen({
           autoCorrect={false}
           autoCapitalize="none"
           clearButtonMode="while-editing"
-          returnKeyType="search"
           accessibilityLabel="Find a node"
           style={styles.input}
         />

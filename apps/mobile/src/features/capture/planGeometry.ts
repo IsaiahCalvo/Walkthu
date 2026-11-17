@@ -24,3 +24,25 @@ export function dropSpot(
     yPct: clamp(start.y / 100 + travel.dy / scale / page.height),
   };
 }
+
+/**
+ * The part of the plan to zoom to so a Node found from the list shows above
+ * the sheet that opens over the plan's lower half. `spot` is the Node's place
+ * in percent of the page; the page sits centred in a `box` the size of the
+ * plan area. The Node lands across the middle and `fromTop` of the way down,
+ * at `zoom` or more. The rect is in the zoom view's own (unzoomed) points.
+ */
+export function focusRect(
+  spot: { x: number; y: number },
+  page: { width: number; height: number },
+  box: { width: number; height: number },
+  zoom: number,
+  fromTop = 0.3,
+) {
+  const scale = Math.max(zoom, 1);
+  const width = box.width / scale;
+  const height = box.height / scale;
+  const nodeX = (box.width - page.width) / 2 + (spot.x / 100) * page.width;
+  const nodeY = (box.height - page.height) / 2 + (spot.y / 100) * page.height;
+  return { x: nodeX - width / 2, y: nodeY - height * fromTop, width, height };
+}
