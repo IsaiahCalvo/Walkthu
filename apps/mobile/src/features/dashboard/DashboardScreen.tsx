@@ -29,7 +29,13 @@ import { DashboardSyncStatus } from "./DashboardSyncStatus";
 import { runDashboardRefresh } from "./dashboardRefresh";
 import { PlanThumb } from "./PlanThumb";
 import { mobileAppUrl } from "@/lib/env";
-import { filterWalkthroughs, formatEdited, walkthroughWebLink, type WalkthroughSort } from "./walkthroughList";
+import {
+  filterWalkthroughs,
+  formatEdited,
+  walkthroughStatusLabel,
+  walkthroughWebLink,
+  type WalkthroughSort,
+} from "./walkthroughList";
 
 export function DashboardScreen({
   session,
@@ -205,7 +211,7 @@ export function DashboardScreen({
                     <Text style={type.meta} numberOfLines={1}>
                       {[walkthrough.address, formatEdited(walkthrough.updated_at)].filter(Boolean).join(" · ")}
                     </Text>
-                    <Text style={[type.label, styles.state]}>{walkthrough.status}</Text>
+                    <Text style={[type.label, styles.state]}>{walkthroughStatusLabel(walkthrough.status)}</Text>
                   </View>
                   <PlanThumb floorId={walkthrough.default_floor_id} />
                 </Pressable>
