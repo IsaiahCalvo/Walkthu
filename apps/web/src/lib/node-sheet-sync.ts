@@ -199,6 +199,28 @@ export function planSheetSync({
   return { writes, clashes, rows, keptRows, nextBaseline };
 }
 
+/**
+ * True when the workbook already holds exactly what a sync would write: the
+ * header in Walkthru's order and the same rows. Then a sync writes nothing,
+ * so OneDrive keeps no new version and the next check sees no change.
+ */
+export function sheetMatches(table: unknown[][] | null, rows: string[][]): boolean {
+  if (!table) return false;
+  const width = SHEET_COLUMNS.length;
+  const header = (table[0] ?? []).map(cleanCell);
+  if (header.slice(0, width).join("\u0000") !== SHEET_COLUMNS.join("\u0000") || header.slice(width).some(Boolean)) return false;
+  const lines = table
+    .slice(1)
+    .map((line) => (line ?? []).map(cleanCell))
+    .filter((line) => line.some(Boolean));
+  if (lines.length !== rows.length) return false;
+  return lines.every((line, index) => {
+    if (line.slice(width).some(Boolean)) return false;
+    const want = rows[index]!;
+    return SHEET_COLUMNS.every((_, at) => (line[at] ?? "") === cleanCell(want[at]));
+  });
+}
+
 /** Plain text from Excel as a notes document: one paragraph per line. */
 export function plainTextToNoteDoc(text: string): string {
   const content = text.split("\n").map((line) =>

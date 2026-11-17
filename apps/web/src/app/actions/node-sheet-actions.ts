@@ -10,6 +10,7 @@ import {
   planSheetSync,
   plainTextToNoteDoc,
   readSheetRows,
+  sheetMatches,
   withoutFailedWrites,
   type Baseline,
   type EditableField,
@@ -249,6 +250,23 @@ export async function syncNodeSheetAction(walkthroughId: string): Promise<NodeSh
     }
   }
   plan = withoutFailedWrites(app, plan, failed);
+  const summary = {
+    broughtIn: plan.writes.length,
+    clashes: plan.clashes.map((c) => ({ node: titleOf.get(c.nodeId) ?? "A node", field: FIELD_LABEL[c.field] })),
+    refused,
+    keptRows: plan.keptRows.length,
+    ...(table && !sheet ? { idColumnMissing: true } : {}),
+  };
+
+  if (sheetMatches(table, [...plan.rows, ...plan.keptRows])) {
+    // Nothing to write. Keep the file's tag, so the next check sees no change.
+    const now = new Date().toISOString();
+    await supabase
+      .from("node_sheet_links")
+      .update({ baseline: plan.nextBaseline, e_tag: opened.eTag ?? link.e_tag, last_synced_at: now, last_synced_by: user.id, updated_at: now })
+      .eq("walkthrough_id", walkthroughId);
+    return { ok: true, link: publicLink({ name: link.name, web_url: link.web_url, last_synced_at: now }), ...summary };
+  }
 
   const bytes = await writeNodeSheet([...plan.rows, ...plan.keptRows], existing);
   const session = await driveCall<{ uploadUrl?: string }>(supabase, "driveReplace", {
@@ -275,12 +293,32 @@ export async function syncNodeSheetAction(walkthroughId: string): Promise<NodeSh
   return {
     ok: true,
     link: publicLink({ name: update.name, web_url: update.web_url, last_synced_at: now }),
-    broughtIn: plan.writes.length,
-    clashes: plan.clashes.map((c) => ({ node: titleOf.get(c.nodeId) ?? "A node", field: FIELD_LABEL[c.field] })),
-    refused,
-    keptRows: plan.keptRows.length,
-    ...(table && !sheet ? { idColumnMissing: true } : {}),
+    ...summary,
   };
+}
+
+/**
+ * Has someone changed the workbook since Walkthru last synced it? A light
+ * check for the timer: it reads only the link row and asks Microsoft for the
+ * file's tag, and downloads nothing.
+ */
+export async function nodeSheetChangedAction(walkthroughId: string): Promise<{ ok: true; changed: boolean } | NodeSheetFailure> {
+  await requireUser();
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("node_sheet_links")
+    .select("drive_id,item_id,e_tag")
+    .eq("walkthrough_id", walkthroughId)
+    .maybeSingle();
+  const link = data as Pick<LinkRow, "drive_id" | "item_id" | "e_tag"> | null;
+  if (!link) return { ok: false, reason: "This walkthrough has no live Excel workbook.", code: "unlinked" };
+  const opened = await driveCall<{ eTag?: string | null }>(supabase, "driveOpen", {
+    kind: "xlsx",
+    driveId: link.drive_id,
+    itemId: link.item_id,
+  });
+  if (isDriveError(opened)) return driveFailure(opened);
+  return { ok: true, changed: !link.e_tag || !opened.eTag || opened.eTag !== link.e_tag };
 }
 
 /** Stops syncing. The workbook stays in OneDrive. */

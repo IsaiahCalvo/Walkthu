@@ -2,122 +2,47 @@
 
 import { useEffect, useState } from "react";
 import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { timeAgo } from "@/lib/time-ago";
-import type { NodeSheetLink, NodeSheetSyncResult } from "@/app/actions/node-sheet-actions";
+import type { NodeSheetSync } from "./use-node-sheet-sync";
 
-type State =
-  | { kind: "idle" }
-  | { kind: "busy"; text: string; connecting?: boolean }
-  | { kind: "done"; lines: string[] }
-  | { kind: "error"; text: string; connect?: boolean };
-
-const UNREACHABLE: NodeSheetSyncResult = { ok: false, reason: "Couldn't reach the server." };
-
-export function syncSummaryLines(result: Extract<NodeSheetSyncResult, { ok: true }>, made: boolean): string[] {
-  if (made) return ["Made the workbook in OneDrive › Walkthru. Change Node, Location or Notes there, then sync."];
-  const lines = [
-    result.broughtIn === 0
-      ? "Synced. Nothing new came in from Excel."
-      : `Synced. ${result.broughtIn} ${result.broughtIn === 1 ? "change" : "changes"} came in from Excel.`,
-  ];
-  if (result.idColumnMissing) lines.push("The hidden Walkthru id column is gone from the workbook, so nothing came in. Walkthru wrote it again.");
-  for (const clash of result.clashes.slice(0, 5)) {
-    lines.push(`${clash.node}: ${clash.field} changed in both. Walkthru's kept.`);
-  }
-  if (result.clashes.length > 5) lines.push(`${result.clashes.length - 5} more changed in both. Walkthru's kept.`);
-  for (const no of result.refused.slice(0, 5)) lines.push(`${no.node}: ${no.field} not saved. ${no.reason}`);
-  if (result.keptRows) {
-    const one = result.keptRows === 1;
-    lines.push(`${result.keptRows} ${one ? "row" : "rows"} typed in Excel ${one ? "has" : "have"} no node and ${one ? "stays" : "stay"} as typed.`);
-  }
-  return lines;
-}
+export { syncSummaryLines } from "./use-node-sheet-sync";
 
 function syncedAgo(at: string | null, now: number): string {
-  return at ? `Synced ${timeAgo(at, now)}` : "";
+  // The clock ticks every 30s, so a sync that just landed can be newer than it.
+  return at ? `Synced ${timeAgo(at, Math.max(now, Date.parse(at) || 0))}` : "";
 }
 
 /**
  * Sync node list with Excel (Nightly flag `onedrive`, KAL-644 slice 4): one
  * live workbook per walkthrough in OneDrive › Walkthru. Node, Location and
  * Notes changed in Excel come in; everything else is written from Walkthru.
+ * It keeps in step on its own while the walk is open (KAL-756); the work
+ * lives in useNodeSheetSync, which stays on while the menu is shut.
  */
-export function SyncNodeListWithExcel({ walkthroughId }: { walkthroughId: string }) {
-  const on = useWebFeatureOn("onedrive");
-  const [link, setLink] = useState<NodeSheetLink | null | undefined>(undefined);
-  const [state, setState] = useState<State>({ kind: "idle" });
+export function SyncNodeListWithExcel({ sheet }: { sheet: NodeSheetSync }) {
+  const { link, state, live } = sheet;
   const [now, setNow] = useState(() => Date.now());
-
   useEffect(() => {
-    if (!on) return;
-    let cancelled = false;
-    void import("@/app/actions/node-sheet-actions")
-      .then(({ nodeSheetStatusAction }) => nodeSheetStatusAction(walkthroughId))
-      .then((status) => {
-        if (!cancelled) setLink(status.ready ? status.link : undefined);
-      })
-      .catch(() => {
-        if (!cancelled) setLink(undefined);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [on, walkthroughId]);
+    const clock = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(clock);
+  }, []);
 
-  if (!on || link === undefined) return null;
-
-  async function run(make: boolean) {
-    setState({ kind: "busy", text: make ? "Making the workbook…" : "Syncing with Excel…" });
-    const actions = await import("@/app/actions/node-sheet-actions");
-    const once = () =>
-      (make ? actions.linkNodeSheetAction(walkthroughId) : actions.syncNodeSheetAction(walkthroughId)).catch(() => UNREACHABLE);
-    let result = await once();
-    if (!result.ok && (result.code === "not_connected" || result.code === "reconnect")) {
-      setState({ kind: "busy", text: "Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.", connecting: true });
-      const [{ createClient }, drive] = await Promise.all([import("@/utils/supabase/client"), import("@/lib/microsoft-drive")]);
-      const connected = await drive.connectMicrosoft(createClient());
-      if (!connected.ok) {
-        setState({ kind: "error", text: connected.error, connect: true });
-        return;
-      }
-      setState({ kind: "busy", text: make ? "Making the workbook…" : "Syncing with Excel…" });
-      result = await once();
-    }
-    if (!result.ok) {
-      setState({ kind: "error", text: result.reason });
-      return;
-    }
-    setLink(result.link);
-    setNow(Date.now());
-    setState({ kind: "done", lines: syncSummaryLines(result, make) });
-  }
-
-  async function stop() {
-    setState({ kind: "busy", text: "Stopping…" });
-    const { unlinkNodeSheetAction } = await import("@/app/actions/node-sheet-actions");
-    const result = await unlinkNodeSheetAction(walkthroughId).catch(() => UNREACHABLE);
-    if (!result.ok) {
-      setState({ kind: "error", text: result.reason });
-      return;
-    }
-    setLink(null);
-    setState({ kind: "done", lines: ["Stopped syncing. The workbook stays in OneDrive."] });
-  }
+  if (link === undefined) return null;
 
   const busy = state.kind === "busy";
+  const small =
+    "shrink-0 cursor-pointer rounded px-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60";
   const item =
     "flex h-9 w-full items-center gap-2 rounded px-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] disabled:cursor-progress disabled:opacity-60";
 
   return (
     <div className="text-xs">
-      <button type="button" role="menuitem" disabled={busy} aria-busy={busy} onClick={() => void run(!link)} className={item}>
+      <button type="button" role="menuitem" disabled={busy} aria-busy={busy} onClick={() => void sheet.run(!link)} className={item}>
         <SheetIcon className="h-4 w-4 shrink-0" />
         {link ? "Sync node list with Excel" : "Make a live Excel node list"}
       </button>
       {link ? (
-        // Two lines: the menu is narrow, and beside the time and Stop syncing
-        // the workbook's name shrank to its first letter.
+        // Several short lines, as for Save back: the menu is narrow.
         <div className="grid gap-0.5 px-2 pb-1 text-[var(--text-muted)]">
           {link.webUrl ? (
             <a href={link.webUrl} target="_blank" rel="noreferrer" className="min-w-0 cursor-pointer truncate underline transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)]">
@@ -126,14 +51,15 @@ export function SyncNodeListWithExcel({ walkthroughId }: { walkthroughId: string
           ) : (
             <span className="min-w-0 truncate">{link.name}</span>
           )}
-          <div className="flex items-center gap-2">
-            <span className="min-w-0 truncate">{syncedAgo(link.lastSyncedAt, now)}</span>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void stop()}
-              className="ml-auto shrink-0 rounded px-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-60"
-            >
+          <span className="min-w-0 truncate">
+            {syncedAgo(link.lastSyncedAt, now) || "Not synced yet"}. {live ? "Syncs on its own." : "Syncs when you press it."}
+          </span>
+          {/* Buttons on a row of their own: beside the words they pushed Stop syncing out of the menu. */}
+          <div className="-mx-1 flex items-center gap-1">
+            <button type="button" disabled={busy} onClick={() => sheet.setLive(!live)} className={small}>
+              {live ? "Turn off" : "Turn on"}
+            </button>
+            <button type="button" disabled={busy} onClick={() => void sheet.stop()} className={small}>
               Stop syncing
             </button>
           </div>
@@ -146,7 +72,7 @@ export function SyncNodeListWithExcel({ walkthroughId }: { walkthroughId: string
         </p>
       ) : null}
       {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
-      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void run(!link)} /> : null}
+      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void sheet.run(!link)} /> : null}
       {state.kind === "done" ? (
         <ul className="grid gap-0.5 px-2 pb-1 text-[var(--text-muted)]">
           {state.lines.map((line, index) => (

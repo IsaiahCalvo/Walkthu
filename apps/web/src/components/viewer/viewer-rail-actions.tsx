@@ -14,6 +14,7 @@ import { SavePdfToOneDrive } from "./save-pdf-to-onedrive";
 import { SaveBackToOneDrive } from "./save-back-to-onedrive";
 import { useFloorSaveBack } from "./use-floor-save-back";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
+import { useNodeSheetSync } from "./use-node-sheet-sync";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile } from "./viewer-mode";
 
@@ -45,6 +46,8 @@ export function ViewerRailActions({
   // Mounted with the rail, not the menu, so saving back on its own keeps
   // running while the menu is shut.
   const saveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !deviceFile });
+  const sheet = useNodeSheetSync({ walkthroughId, enabled: !deviceFile });
+  const attention = saveBack.needsAttention || sheet.needsAttention;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -218,21 +221,22 @@ export function ViewerRailActions({
             </a>
             )}
             {deviceFile ? null : <SaveNodeListToOneDrive walkthroughId={walkthroughId} />}
-            {deviceFile ? null : <SyncNodeListWithExcel walkthroughId={walkthroughId} />}
+            {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} />}
           </div>
         ) : null}
         <button
           type="button"
-          aria-label={saveBack.needsAttention ? "Share or download: saving back to OneDrive needs you" : "Share or download"}
+          aria-label={attention ? "Share or download: OneDrive needs you" : "Share or download"}
           aria-expanded={menuOpen}
           title="Share or download"
           onClick={() => setMenuOpen((open) => !open)}
           className="relative flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
         >
           <ShareIcon className="h-5 w-5" />
-          {saveBack.needsAttention ? (
-            // Saving back on its own stopped to ask something (the file
-            // changed in OneDrive, or Microsoft needs connecting again).
+          {attention ? (
+            // Saving back or the Excel node list stopped on its own to ask
+            // something (a file changed in OneDrive, Microsoft needs
+            // connecting again).
             <span
               data-save-back-attention=""
               aria-hidden="true"

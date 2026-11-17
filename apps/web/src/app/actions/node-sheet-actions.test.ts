@@ -6,7 +6,7 @@ import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { getWalkthroughDetails } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/server";
 import { updateNodeAction, upsertNodeNotesAction } from "./node-actions";
-import { linkNodeSheetAction, syncNodeSheetAction } from "./node-sheet-actions";
+import { linkNodeSheetAction, nodeSheetChangedAction, syncNodeSheetAction } from "./node-sheet-actions";
 
 vi.mock("@/lib/auth", () => ({ requireUser: vi.fn() }));
 vi.mock("@/utils/supabase/server", () => ({ createClient: vi.fn() }));
@@ -122,6 +122,7 @@ describe("node sheet actions", () => {
   it("a save in OneDrive during the sync is a conflict, said in Walkthru's words", async () => {
     vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Camera 1" }]) as never);
     await linkNodeSheetAction(walkthroughId);
+    vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Lobby camera" }]) as never);
     invoke.mockImplementationOnce(async () => ({ data: { downloadUrl: "https://dl.test/x", eTag: '"old"' }, error: null }));
     const synced = await syncNodeSheetAction(walkthroughId);
     expect(synced).toEqual({ ok: false, reason: "Someone saved the workbook while Walkthru was syncing. Sync again.", code: "conflict" });
@@ -134,5 +135,27 @@ describe("node sheet actions", () => {
       error: { context: { json: async () => ({ error: "Connect Microsoft first.", code: "not_connected" }) } },
     }));
     expect(await linkNodeSheetAction(walkthroughId)).toEqual({ ok: false, reason: "Connect Microsoft first.", code: "not_connected" });
+  });
+
+  it("a sync with nothing new writes nothing, and keeps the file's tag", async () => {
+    vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Camera 1" }]) as never);
+    await linkNodeSheetAction(walkthroughId);
+    invoke.mockClear();
+    const synced = await syncNodeSheetAction(walkthroughId);
+    expect(synced).toMatchObject({ ok: true, broughtIn: 0, clashes: [], refused: [], keptRows: 0 });
+    expect(invoke.mock.calls.map(([, { body }]) => body.action)).toEqual(["driveOpen"]);
+    expect(linkRow).toMatchObject({ e_tag: '"v2"' });
+  });
+
+  it("the timer's check says whether the workbook changed, without downloading it", async () => {
+    vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Camera 1" }]) as never);
+    expect(await nodeSheetChangedAction(walkthroughId)).toMatchObject({ ok: false, code: "unlinked" });
+    await linkNodeSheetAction(walkthroughId);
+    vi.mocked(fetch).mockClear();
+    expect(await nodeSheetChangedAction(walkthroughId)).toEqual({ ok: true, changed: false });
+    eTag = '"v7"';
+    expect(await nodeSheetChangedAction(walkthroughId)).toEqual({ ok: true, changed: true });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(getWalkthroughDetails).toHaveBeenCalledTimes(1);
   });
 });
