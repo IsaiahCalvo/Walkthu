@@ -897,7 +897,7 @@ export type LocalMediaAsset = {
   deleted_at: string | null;
 };
 
-/** The photos and videos taken on this phone for a walkthrough, newest first. */
+/** A walkthrough's photos and videos on this phone (taken here or brought down from the web), newest first. */
 export async function listMediaAssets(walkthroughId: string, userId: string) {
   const db = await database();
   return db.getAllAsync<LocalMediaAsset>(
@@ -909,7 +909,7 @@ export async function listMediaAssets(walkthroughId: string, userId: string) {
          where cache_access.walkthrough_id = media.walkthrough_id
            and cache_access.user_id = ?
        )
-     order by media.rowid desc`,
+     order by media.captured_at_ms desc, media.rowid desc`,
     [walkthroughId, userId],
   );
 }
@@ -1162,6 +1162,63 @@ export async function applyRemoteNotes(
            and notes.deleted_at is null
            and ${localIsClean}`,
         [row.id, walkthroughId, row.node_id, row.text, row.updated_at, ...noteEntities, row.updated_at],
+      );
+    }
+  });
+}
+
+export type RemoteMediaRow = {
+  id: string;
+  walkthrough_id: string;
+  node_id: string | null;
+  kind: string;
+  storage_path: string;
+  captured_at_ms: number;
+  deleted_at: string | null;
+};
+
+/** Ids of the photos and videos this phone already holds for a walkthrough. */
+export async function localMediaIds(walkthroughId: string): Promise<Set<string>> {
+  const db = await database();
+  const rows = await db.getAllAsync<{ id: string }>(
+    "select id from media_assets where walkthrough_id = ?",
+    [walkthroughId],
+  );
+  return new Set(rows.map((row) => row.id));
+}
+
+/**
+ * Applies the web's photo list. A photo saved on this phone (savedPaths) is
+ * added; one deleted on the web goes. A photo taken on this phone keeps its
+ * own file, and one still waiting to upload is never touched.
+ */
+export async function applyRemoteMedia(
+  walkthroughId: string,
+  rows: readonly RemoteMediaRow[],
+  savedPaths: ReadonlyMap<string, string>,
+) {
+  const db = await database();
+  await runInLocalTransaction(db, async (transaction) => {
+    for (const row of rows) {
+      if (row.walkthrough_id !== walkthroughId) continue;
+      if (row.deleted_at !== null) {
+        await transaction.runAsync(
+          `update media_assets set deleted_at = ?
+           where id = ? and walkthrough_id = ? and synced = 1 and deleted_at is null`,
+          [row.deleted_at, row.id, walkthroughId],
+        );
+        continue;
+      }
+      const localPath = savedPaths.get(row.id);
+      if (!localPath || (row.kind !== "photo" && row.kind !== "video")) continue;
+      await transaction.runAsync(
+        `insert into media_assets (id, walkthrough_id, node_id, kind, local_path, captured_at_ms, synced, deleted_at)
+         values (?, ?, ?, ?, ?, ?, 1, null)
+         on conflict (id) do update set node_id = excluded.node_id
+         where media_assets.walkthrough_id = excluded.walkthrough_id
+           and media_assets.synced = 1
+           and media_assets.deleted_at is null`,
+        [row.id, walkthroughId, row.node_id, row.kind, localPath, row.captured_at_ms],
       );
     }
   });

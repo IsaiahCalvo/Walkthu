@@ -12,7 +12,10 @@ import {
 } from "@/lib/supabase";
 import {
   applyRemoteNodes,
+  applyRemoteMedia,
   applyRemoteNotes,
+  localMediaIds,
+  type RemoteMediaRow,
   type EntityRevisionOutboxTarget,
   getLocalAudioRecording,
   type LocalNodeType,
@@ -39,6 +42,7 @@ import {
   uploadToSupabaseStorageResumable,
   type DurableTusUploadSession,
 } from "@/sync/resumableUpload";
+import { saveWebPhotos } from "@/lib/webPhotos";
 import { finalizeMobileAudioUpload } from "@/sync/audioFinalization";
 import { authorizeMobileAudioUpload } from "@/sync/audioUploadAuthorization";
 import { deleteMobileAudioRecording } from "@/sync/audioDeletion";
@@ -207,6 +211,40 @@ export async function refreshWalkthroughNodes(options: {
   await applyRemoteNodes(options.walkthroughId, nodes);
   await applyRemoteNotes(options.walkthroughId, notes);
   return { nodeTypes: nodeTypes.length, nodes: nodes.length, notes: notes.length };
+}
+
+const REMOTE_MEDIA_SELECT = "id,walkthrough_id,node_id,kind,storage_path,captured_at_ms,deleted_at";
+
+/**
+ * Brings photos added on the web down to the phone and saves each one, so
+ * they show offline later. Returns how many new photos were saved. Photos
+ * taken on this phone are not downloaded again.
+ */
+export async function refreshWalkthroughPhotos(options: {
+  userId: string;
+  walkthroughId: string;
+}) {
+  await assertActiveSessionUser(options.userId);
+  const rows: RemoteMediaRow[] = [];
+  for (let start = 0; ; start += REMOTE_NODE_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("media_assets")
+      .select(REMOTE_MEDIA_SELECT)
+      .eq("walkthrough_id", options.walkthroughId)
+      .eq("kind", "photo")
+      .order("id", { ascending: true })
+      .range(start, start + REMOTE_NODE_PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data ?? []) as RemoteMediaRow[];
+    rows.push(...page);
+    if (page.length < REMOTE_NODE_PAGE_SIZE) break;
+  }
+  const onPhone = await localMediaIds(options.walkthroughId);
+  const live = rows.filter((row) => row.deleted_at === null);
+  const saved = await saveWebPhotos(options.walkthroughId, live, onPhone);
+  await assertActiveSessionUser(options.userId);
+  await applyRemoteMedia(options.walkthroughId, rows, saved);
+  return { saved: live.filter((row) => !onPhone.has(row.id) && saved.has(row.id)).length };
 }
 
 async function assertActiveSessionUser(userId: string) {
