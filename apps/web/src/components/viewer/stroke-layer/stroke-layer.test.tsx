@@ -150,8 +150,9 @@ describe("StrokeLayer annotation loading", () => {
         document.querySelector('[data-selection-handle="rotate"]'),
       ).not.toBeNull();
     });
+    // Four corners, four edge pills and the turn grabber, as in Survey.
     expect(document.querySelectorAll("[data-selection-handle]")).toHaveLength(
-      5,
+      9,
     );
   });
 

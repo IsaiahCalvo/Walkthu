@@ -60,6 +60,14 @@ import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
 import { HATCH_PATTERNS, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import {
+  ColourCluster,
+  LineStylePill,
+  MenuOption,
+  PillChevron,
+  PillMenu,
+  WidthPill,
+} from "./markup-style-controls";
 
 /** Tools whose shapes can be drawn as a revision cloud. */
 export const CLOUD_TOOLS: ReadonlySet<string> = new Set([
@@ -79,7 +87,6 @@ const COLORS = [
   "#2e7de9", "#55dce9", "#74ee95", "#69ef4b", "#a9f444", "#fff340",
   "#f68a32", "#ffffff", "#858585", "#000000",
 ] as const;
-const WIDTHS = [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 32, 50] as const;
 
 function useDismiss(
   open: boolean,
@@ -136,9 +143,9 @@ function Popover({
         ? Math.min(Math.max(centre, half + 8), window.innerWidth - half - 8)
         : centre;
       setPosition((previous) =>
-        previous && previous.left === left && previous.top === rect.bottom + 8
+        previous && previous.left === left && previous.top === rect.bottom + 6
           ? previous
-          : { left, top: rect.bottom + 8 },
+          : { left, top: rect.bottom + 6 },
       );
     };
     update();
@@ -153,7 +160,7 @@ function Popover({
   }, [portal]);
 
   const surface =
-    "rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] shadow-[var(--shadow-float)]";
+    "rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-2)] shadow-[var(--shadow-popover)]";
   if (portal) {
     return (
       <>
@@ -190,191 +197,53 @@ function Popover({
 function ColorControl({
   style,
   onChange,
-  placement,
+  tool,
+  swatch = false,
+  firstPreset,
 }: {
   style: StrokeToolStyle;
   onChange: (patch: Partial<StrokeToolStyle>) => void;
-  placement: NonNullable<AnnotationToolDockProps["placement"]>;
+  placement?: NonNullable<AnnotationToolDockProps["placement"]>;
+  tool: string;
+  swatch?: boolean;
+  firstPreset?: "transparent" | "none";
 }) {
-  const [open, setOpen] = useState(false);
-  const [hex, setHex] = useState(style.color.replace("#", ""));
-  const ref = useRef<HTMLDivElement | null>(null);
-  useDismiss(open, ref, () => setOpen(false));
-
-  const applyHex = () => {
-    if (/^[0-9a-f]{6}$/i.test(hex)) {
-      onChange({ color: `#${hex.toLowerCase()}` });
-    } else {
-      setHex(style.color.replace("#", ""));
-    }
-  };
-
+  const hasFill = FILL_TOOLS.has(tool);
   return (
-    <div ref={ref} className="relative flex">
-      <button
-        type="button"
-        aria-label="Color"
-        aria-expanded={open}
-        onClick={() => {
-          if (!open) setHex(style.color.replace("#", ""));
-          setOpen((value) => !value);
-        }}
-        className="flex h-9 w-9 items-center justify-center rounded-sm hover:bg-[var(--bg-elev-2)]"
-      >
-        <span
-          className="h-6 w-6 rounded-full border border-[var(--edge)] shadow-[inset_0_0_0_2px_rgba(0,0,0,0.2)]"
-          style={{ background: style.color, opacity: style.opacity }}
-        />
-      </button>
-      {open ? (
-        <Popover placement={placement} className="w-[258px] p-3">
-          <div className="mb-2 text-[12px] font-semibold text-[var(--text-primary)]">Color</div>
-          <div role="listbox" aria-label="Preset colors" className="grid grid-cols-8 gap-1.5">
-            {COLORS.map((color) => (
-              <button
-                key={color}
-                type="button"
-                role="option"
-                aria-label={color === "transparent" ? "Transparent" : color.toUpperCase()}
-                aria-selected={style.color.toLowerCase() === color}
-                onClick={() =>
-                  color === "transparent"
-                    ? onChange({ opacity: 0.1 })
-                    : onChange({ color, opacity: Math.max(style.opacity, 0.1) })
-                }
-                className="h-6 w-6 rounded-[2px] border border-[var(--border-2)] ring-[var(--accent)] aria-selected:ring-2"
-                style={{
-                  background:
-                    color === "transparent"
-                      ? "repeating-conic-gradient(#777 0 25%,#eee 0 50%) 50%/8px 8px"
-                      : color,
-                }}
-              />
-            ))}
-          </div>
-          <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold text-[var(--text-muted)]">
-            <span>OPACITY</span>
-            <input
-              type="range"
-              min={10}
-              max={100}
-              value={Math.round(style.opacity * 100)}
-              aria-label="Opacity"
-              onInput={(event) =>
-                onChange({ opacity: Number(event.currentTarget.value) / 100 })
-              }
-              className="h-1 flex-1 cursor-pointer accent-[var(--accent)]"
-            />
-            <span className="w-8 text-right tabular-nums text-[var(--text-primary)]">
-              {Math.round(style.opacity * 100)}%
-            </span>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <label className="flex h-8 flex-1 items-center rounded border border-[var(--border-2)] bg-[var(--bg-well)] px-2 text-xs text-[var(--text-muted)]">
-              #
-              <input
-                value={hex}
-                aria-label="Color hex value"
-                maxLength={6}
-                onChange={(event) => setHex(event.target.value)}
-                onBlur={applyHex}
-                onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-                className="min-w-0 flex-1 bg-transparent pl-1 font-mono text-[var(--text-primary)] outline-none"
-              />
-            </label>
-            <label className="flex h-8 w-[74px] items-center rounded border border-[var(--border-2)] bg-[var(--bg-well)] px-2 text-xs text-[var(--text-primary)]">
-              <input
-                type="number"
-                min={10}
-                max={100}
-                value={Math.round(style.opacity * 100)}
-                aria-label="Opacity percentage"
-                onChange={(event) =>
-                  onChange({
-                    opacity:
-                      Math.min(100, Math.max(10, Number(event.target.value))) / 100,
-                  })
-                }
-                className="w-10 bg-transparent text-right outline-none"
-              />
-              <span className="ml-1 text-[var(--text-muted)]">%</span>
-            </label>
-          </div>
-        </Popover>
-      ) : null}
-    </div>
+    <ColourCluster
+      tool={tool}
+      color={style.color}
+      opacity={style.opacity}
+      fillColor={hasFill ? style.fillColor : undefined}
+      fillOpacity={hasFill ? style.fillOpacity ?? DEFAULT_FILL_OPACITY : undefined}
+      hasFill={hasFill}
+      swatch={swatch || hasFill}
+      firstPreset={firstPreset}
+      onChange={(change) => {
+        const patch: Partial<StrokeToolStyle> = {};
+        if (change.color) patch.color = change.color.toLowerCase();
+        if (change.opacity !== undefined) patch.opacity = change.opacity;
+        if (change.fillColor !== undefined) {
+          patch.fillColor = change.fillColor === "none" ? "none" : change.fillColor.toLowerCase();
+        }
+        if (change.fillOpacity !== undefined) patch.fillOpacity = Math.max(0.05, change.fillOpacity);
+        onChange(patch);
+      }}
+    />
   );
 }
 
 function WidthControl({
   value,
   onChange,
-  placement,
   label = "Width",
 }: {
   value: number;
   onChange: (value: number) => void;
-  placement: NonNullable<AnnotationToolDockProps["placement"]>;
+  placement?: NonNullable<AnnotationToolDockProps["placement"]>;
   label?: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
-  useDismiss(open, ref, () => setOpen(false));
-  const commit = (raw: string) => {
-    const next = Number(raw);
-    if (Number.isFinite(next)) onChange(Math.min(200, Math.max(1, next)));
-  };
-  return (
-    <div ref={ref} className="relative flex h-8 items-center rounded-sm bg-[var(--bg-elev-2)]">
-      <input
-        type="number"
-        min={1}
-        max={200}
-        value={value}
-        aria-label={label}
-        onChange={(event) => commit(event.target.value)}
-        className="h-8 w-12 appearance-none bg-transparent pl-2 text-center text-xs font-semibold tabular-nums text-[var(--text-primary)] outline-none [&::-webkit-inner-spin-button]:appearance-none"
-      />
-      <button
-        type="button"
-        aria-label={`${label} presets`}
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        className="flex h-8 w-8 items-center justify-center border-l border-[var(--border-2)] text-[var(--text-muted)] hover:bg-[var(--bg-elev-3)]"
-      >
-        ⌄
-      </button>
-      {open ? (
-        <Popover placement={placement} className="w-[126px] p-1.5">
-          <div className="border-b border-[var(--border-2)] px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[.08em] text-[var(--text-muted)]">{label}</div>
-          <div role="listbox" aria-label={`${label} presets`} className="max-h-[410px] overflow-y-auto py-1">
-            {WIDTHS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                role="option"
-                aria-label={String(preset)}
-                aria-selected={value === preset}
-                onClick={() => {
-                  onChange(preset);
-                  setOpen(false);
-                }}
-                className="grid min-h-[34px] w-full grid-cols-[68px_1fr] items-center gap-2 rounded px-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-selected:bg-[var(--accent-bg)] aria-selected:text-[var(--text-primary)]"
-              >
-                <span className="flex h-5 items-center">
-                  <span
-                    className="block w-16 rounded-full bg-current"
-                    style={{ height: Math.min(20, Math.max(1, preset / 2)) }}
-                  />
-                </span>
-                <span className="text-right tabular-nums">{preset}</span>
-              </button>
-            ))}
-          </div>
-        </Popover>
-      ) : null}
-    </div>
-  );
+  return <WidthPill value={value} onChange={onChange} label={label} />;
 }
 
 type LineStyleOption = "solid" | "dashed" | "dotted" | "cloud";
@@ -382,65 +251,14 @@ type LineStyleOption = "solid" | "dashed" | "dotted" | "cloud";
 export function StyleControl({
   value,
   onChange,
-  placement,
   allowCloud = false,
 }: {
   value: LineStyleOption;
   onChange: (value: LineStyleOption) => void;
-  placement: NonNullable<AnnotationToolDockProps["placement"]>;
+  placement?: NonNullable<AnnotationToolDockProps["placement"]>;
   allowCloud?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
-  useDismiss(open, ref, () => setOpen(false));
-  // A cloud chosen on a rectangle draws a line or arrow solid.
-  const shown = value === "cloud" && !allowCloud ? "solid" : value;
-  const label = shown[0]!.toUpperCase() + shown.slice(1);
-  const options: LineStyleOption[] = allowCloud
-    ? ["solid", "dashed", "dotted", "cloud"]
-    : ["solid", "dashed", "dotted"];
-  return (
-    <div ref={ref} className="relative flex">
-      <button
-        type="button"
-        aria-label="Style"
-        aria-expanded={open}
-        onClick={() => setOpen((next) => !next)}
-        className="flex h-8 min-w-[76px] items-center justify-between gap-2 rounded-sm bg-[var(--bg-elev-2)] px-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
-      >
-        <span>{label}</span><span className="text-[var(--text-muted)]">⌄</span>
-      </button>
-      {open ? (
-        <Popover placement={placement} className="w-32 p-1">
-          {options.map((option) => (
-            <button
-              key={option}
-              type="button"
-              role="menuitemradio"
-              aria-checked={shown === option}
-              onClick={() => {
-                onChange(option);
-                setOpen(false);
-              }}
-              className="flex h-8 w-full items-center justify-between rounded px-2 text-xs capitalize text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
-            >
-              {option}
-              {option === "cloud" ? (
-                <svg width="32" height="8" viewBox="0 0 32 8" aria-hidden="true">
-                  <path d="M1 7 Q4.5 0 8 7 Q11.5 0 15 7 Q18.5 0 22 7 Q25.5 0 29 7" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-              ) : (
-                <span
-                  className="w-8 border-t-2 border-current"
-                  style={{ borderTopStyle: option }}
-                />
-              )}
-            </button>
-          ))}
-        </Popover>
-      ) : null}
-    </div>
-  );
+  return <LineStylePill value={value} onChange={onChange} allowCloud={allowCloud} />;
 }
 
 const FILL_OPACITIES = [0.3, 0.6, 1] as const;
@@ -515,9 +333,10 @@ export function FillControl({
         aria-label={filled ? `Fill ${color!.toUpperCase()}` : "Fill: none"}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-8 items-center gap-1.5 rounded-sm bg-[var(--bg-elev-2)] px-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
+        className="chrome-pill chrome-pill--auto"
+        data-state={open ? "open" : "closed"}
       >
-        <span className="text-[var(--text-muted)]">Fill</span>
+        <span>Fill</span>
         <span
           className="h-4 w-4 rounded-[2px] border border-[var(--edge)]"
           style={{ background: filled ? color : noFillSwatch, opacity: filled ? opacity : 1 }}
@@ -581,6 +400,45 @@ export function FillControl({
   );
 }
 
+/** The hatch pattern inside a filled shape (Nightly), as one setting pill. */
+export function HatchControl({
+  value,
+  onChange,
+}: {
+  value: HatchPattern | "none";
+  onChange: (hatch: HatchPattern | "none") => void;
+}) {
+  const options = ["none", ...HATCH_PATTERNS.map((p) => p.id)] as const;
+  const labelOf = (pattern: HatchPattern | "none") =>
+    pattern === "none" ? "No hatch" : HATCH_PATTERNS.find((p) => p.id === pattern)!.label;
+  return (
+    <PillMenu
+      label="Hatch"
+      value={value === "none" ? "None" : labelOf(value)}
+      preview={<HatchIcon pattern={value} />}
+      width="96px"
+      testId="markup-hatch-pill"
+    >
+      {(close) =>
+        options.map((pattern) => (
+          <MenuOption
+            key={pattern}
+            label={labelOf(pattern)}
+            active={value === pattern}
+            sample={<HatchIcon pattern={pattern} />}
+            onPick={() => {
+              onChange(pattern);
+              close();
+            }}
+          >
+            {pattern === "none" ? "None" : labelOf(pattern)}
+          </MenuOption>
+        ))
+      }
+    </PillMenu>
+  );
+}
+
 /** Survey's Curve switch for a polyline (Nightly). */
 export function CurveControl({
   value,
@@ -595,7 +453,7 @@ export function CurveControl({
       aria-label="Curve"
       aria-pressed={value}
       onClick={() => onChange(!value)}
-      className="flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--text-primary)]"
+      className="chrome-toggle"
     >
       <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
         <path d="M2 12 C 5 2, 11 14, 14 4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
@@ -615,7 +473,7 @@ export function CloudBumpControl({
 }) {
   return (
     <div className="flex items-center gap-0.5" role="group" aria-label="Cloud bump size">
-      <span className="mr-1 text-xs text-[var(--text-muted)]">Bump</span>
+      <span className="chrome-label mr-1">Bump</span>
       {CLOUD_BUMP_SIZES.map((size) => (
         <button
           key={size}
@@ -623,7 +481,7 @@ export function CloudBumpControl({
           aria-label={`Bump ${size}`}
           aria-pressed={value === size}
           onClick={() => onChange(size)}
-          className="flex h-8 min-w-6 items-center justify-center rounded-sm px-1 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--text-primary)]"
+          className="chrome-toggle"
         >
           {size}
         </button>
@@ -665,9 +523,10 @@ export function TextFormatControl({
 }) {
   const align = format?.textAlign ?? "left";
   const buttonClass =
-    "flex h-8 w-7 items-center justify-center rounded-sm text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--text-primary)]";
+    "chrome-text-toggle";
   return (
     <div className="flex items-center gap-0.5" role="group" aria-label="Text format">
+      <span className="chrome-divider" aria-hidden="true" />
       {FORMAT_FLAGS.map((flag) => (
         <button
           key={flag.key}
@@ -680,7 +539,7 @@ export function TextFormatControl({
           <MorphIcon icon={flag.icon} size={14} strokeWidth={1.8} reducedMotion="user" />
         </button>
       ))}
-      <span className="mx-1 h-5 w-px bg-[var(--border-2)]" aria-hidden />
+      <span className="chrome-divider" aria-hidden="true" />
       {FORMAT_ALIGNS.map((option) => (
         <button
           key={option.value}
@@ -706,7 +565,7 @@ export function TextFormatControl({
           </svg>
         </button>
       ))}
-      <span className="mx-1 h-5 w-px bg-[var(--border-2)]" aria-hidden />
+      <span className="chrome-divider" aria-hidden="true" />
       {FORMAT_VERTICAL.map((option) => (
         <button
           key={option.value}
@@ -722,19 +581,28 @@ export function TextFormatControl({
           </svg>
         </button>
       ))}
-      <span className="mx-1 h-5 w-px bg-[var(--border-2)]" aria-hidden />
-      <select
-        aria-label="Font"
-        value={textFont(format).value}
-        onChange={(event) => onChange({ fontFamily: event.target.value })}
-        className="h-8 rounded-sm bg-[var(--bg-elev-2)] px-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
+      <span className="chrome-divider" aria-hidden="true" />
+      <PillMenu
+        label="Font"
+        value={<span style={{ fontFamily: textFont(format).css }}>{textFont(format).label}</span>}
+        testId="markup-font-pill"
       >
-        {TEXT_FONTS.map((font) => (
-          <option key={font.value} value={font.value} style={{ fontFamily: font.css }}>
-            {font.label}
-          </option>
-        ))}
-      </select>
+        {(close) =>
+          TEXT_FONTS.map((font) => (
+            <MenuOption
+              key={font.value}
+              label={font.label}
+              active={textFont(format).value === font.value}
+              onPick={() => {
+                onChange({ fontFamily: font.value });
+                close();
+              }}
+            >
+              <span style={{ fontFamily: font.css }}>{font.label}</span>
+            </MenuOption>
+          ))
+        }
+      </PillMenu>
       <TextBoxControl
         format={format}
         onChange={onChange}
@@ -777,9 +645,10 @@ function TextBoxControl({
         aria-label="Box fill and border"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-8 items-center gap-1.5 rounded-sm bg-[var(--bg-elev-2)] px-2 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
+        className="chrome-pill chrome-pill--auto"
+        data-state={open ? "open" : "closed"}
       >
-        <span className="text-[var(--text-muted)]">Box</span>
+        <span>Box</span>
         <span
           className="h-4 w-4 rounded-[2px]"
           style={{
@@ -936,10 +805,11 @@ export function ArrowheadControl({
         aria-label={`${name} arrowhead: ${HEAD_LABELS[value]}`}
         aria-expanded={open}
         onClick={() => setOpen((next) => !next)}
-        className="flex h-8 items-center gap-1 rounded-sm bg-[var(--bg-elev-2)] px-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--bg-elev-3)]"
+        className="chrome-pill chrome-pill--auto"
+        data-state={open ? "open" : "closed"}
       >
         <HeadPreview style={value} end={end} />
-        <span className="text-[var(--text-muted)]">⌄</span>
+        <span className="chrome-pill__chevron" aria-hidden="true"><PillChevron /></span>
       </button>
       {open ? (
         <Popover placement={placement} className="w-44 p-1">
@@ -954,7 +824,7 @@ export function ArrowheadControl({
                 onChange(option);
                 setOpen(false);
               }}
-              className={`flex h-8 w-full items-center justify-between gap-2 rounded px-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] ${value === option ? "bg-[var(--bg-elev-2)]" : ""}`}
+              className={`chrome-menu__option justify-between ${value === option ? "is-active" : ""}`}
             >
               {HEAD_LABELS[option]}
               <HeadPreview style={option} end={end} />
@@ -1016,11 +886,16 @@ function StampControl({
         aria-expanded={open}
         data-testid="stamp-picker-button"
         onClick={() => setOpen((value) => !value)}
-        className="flex h-8 items-center gap-1 rounded px-2 text-xs font-semibold tracking-wide hover:bg-[var(--bg-elev-2)]"
-        style={{ color: choice.color }}
+        className="chrome-pill chrome-pill--auto"
+        data-state={open ? "open" : "closed"}
       >
-        <span className="border-2 border-current px-1.5 py-[1px] leading-4">{choice.text}</span>
-        <span aria-hidden="true" className="text-[10px] text-[var(--text-muted)]">▾</span>
+        <span
+          className="border-[1.5px] border-current px-1 text-[9px] font-bold leading-[11px] tracking-wide"
+          style={{ color: choice.color }}
+        >
+          {choice.text}
+        </span>
+        <span className="chrome-pill__chevron" aria-hidden="true"><PillChevron /></span>
       </button>
       {open ? (
         <Popover placement={placement} className="w-[264px] p-2">
@@ -1137,8 +1012,9 @@ function StampControlWithColor({
           if (patch.color) setStampChoice({ color: patch.color });
         }}
         placement={placement}
+        tool="stamp"
       />
-      <span className="text-[11px] text-[var(--text-muted)]">Click the page to stamp</span>
+      <span className="chrome-label">Click the page to stamp</span>
     </div>
   );
 }
@@ -1153,18 +1029,18 @@ export function AnnotationToolDock({
   const curveOn = useWebFeatureOn("spline-polyline");
   const rootClass =
     placement === "command-bar"
-      ? "flex min-w-max items-center gap-2"
+      ? "flex min-w-max items-center gap-1.5"
       : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]";
 
   if (activeTool === "eraser") {
     const radius = Math.round(styles.eraser.radiusPx);
     return (
       <div data-testid="annotation-tool-dock" className={rootClass}>
-        <button type="button" aria-label="Partial erase" aria-pressed={styles.eraser.mode === "partial"} onClick={() => store.setEraserSettings({ mode: "partial" })} className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--text-primary)]">Partial</button>
-        <button type="button" aria-label="Whole erase" aria-pressed={styles.eraser.mode === "entire"} onClick={() => store.setEraserSettings({ mode: "entire" })} className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--text-primary)]">Whole</button>
-        <span className="h-5 w-px bg-[var(--border-1)]" />
-        <input type="range" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size" onInput={(event) => store.setEraserSettings({ radiusPx: Number(event.currentTarget.value) })} className="h-1 w-20 cursor-pointer accent-[var(--accent)]" />
-        <input type="number" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size value" onChange={(event) => store.setEraserSettings({ radiusPx: Number(event.target.value) })} className="h-8 w-12 rounded-sm bg-[var(--bg-elev-2)] text-center text-xs text-[var(--text-primary)] outline-none" />
+        <button type="button" aria-label="Partial erase" aria-pressed={styles.eraser.mode === "partial"} onClick={() => store.setEraserSettings({ mode: "partial" })} className="chrome-toggle">Partial</button>
+        <button type="button" aria-label="Whole erase" aria-pressed={styles.eraser.mode === "entire"} onClick={() => store.setEraserSettings({ mode: "entire" })} className="chrome-toggle">Whole</button>
+        <span className="chrome-divider" aria-hidden="true" />
+        <input type="range" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size" onInput={(event) => store.setEraserSettings({ radiusPx: Number(event.currentTarget.value) })} className="chrome-slider" />
+        <input type="number" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size value" onChange={(event) => store.setEraserSettings({ radiusPx: Number(event.target.value) })} className="chrome-field" />
       </div>
     );
   }
@@ -1184,7 +1060,9 @@ export function AnnotationToolDock({
             if (patch.color) store.setHighlighterStyle({ color: patch.color });
           }}
           placement={placement}
+          tool="highlighter"
         />
+        <span className="chrome-divider" aria-hidden="true" />
         <div className="flex items-center gap-0.5" role="group" aria-label="Text mark">
           {(
             [
@@ -1204,7 +1082,7 @@ export function AnnotationToolDock({
                 onClick={() =>
                   store.setHighlighterStyle({ textMarkupKind: value === "highlight" ? undefined : value })
                 }
-                className="flex h-8 items-center rounded-sm px-2 text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--text-primary)]"
+                className="chrome-toggle"
               >
                 <span
                   style={
@@ -1226,7 +1104,7 @@ export function AnnotationToolDock({
             );
           })}
         </div>
-        <span className="text-[11px] text-[var(--text-muted)]">Drag across the sheet&rsquo;s words</span>
+        <span className="chrome-label">Drag across the sheet&rsquo;s words</span>
       </div>
     );
   }
@@ -1247,7 +1125,14 @@ export function AnnotationToolDock({
 
   return (
     <div data-testid="annotation-tool-dock" className={rootClass}>
-      <ColorControl style={style} onChange={change} placement={placement} />
+      <ColorControl
+        style={style}
+        onChange={change}
+        placement={placement}
+        tool={activeTool === "highlighter" ? "highlighter" : activeTool}
+        firstPreset={kind === "text" ? "none" : undefined}
+      />
+      <span className="chrome-divider" aria-hidden="true" />
       <WidthControl value={style.widthPx} onChange={(widthPx) => change({ widthPx })} placement={placement} label={kind === "text" ? "Font size" : "Width"} />
       {isShapeTool(activeTool) || isPathTool(activeTool) || isMeasureTool(activeTool) ? (
         <StyleControl
@@ -1263,16 +1148,10 @@ export function AnnotationToolDock({
           onChange={(cloudIntensity) => change({ cloudIntensity })}
         />
       ) : null}
-      {FILL_TOOLS.has(activeTool) ? (
-        <FillControl
-          color={style.fillColor}
-          opacity={style.fillOpacity ?? DEFAULT_FILL_OPACITY}
-          onChange={change}
-          placement={placement}
-          hatch={style.hatch}
-          onHatchChange={
-            hatchOn ? (hatch) => change({ hatch: hatch === "none" ? undefined : hatch }) : undefined
-          }
+      {FILL_TOOLS.has(activeTool) && hatchOn ? (
+        <HatchControl
+          value={style.hatch ?? "none"}
+          onChange={(hatch) => change({ hatch: hatch === "none" ? undefined : hatch })}
         />
       ) : null}
       {activeTool === "shape-polyline" && curveOn ? (
@@ -1308,7 +1187,7 @@ export function AnnotationToolDock({
           type="button"
           data-testid="measure-set-scale"
           onClick={() => window.dispatchEvent(new CustomEvent(MEASURE_SET_SCALE_EVENT))}
-          className="h-8 rounded px-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+          className="chrome-toggle"
         >
           Set scale
         </button>

@@ -277,7 +277,7 @@ export function FloorRail({
                 className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
                 aria-label={tab.label}
               >
-                <RailIcon name={tab.icon} size={23} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
+                <RailIcon name={tab.icon} size={20} color={isActive ? RAIL_ACCENT : "var(--text-secondary)"} />
               </button>
               {visibleHoveredTabId === tab.id ? (
                 <div className="pointer-events-none absolute left-full top-1/2 z-[1000] ml-2 -translate-y-1/2 whitespace-nowrap rounded border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-[6px] text-[12px] text-[var(--text-primary)] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">

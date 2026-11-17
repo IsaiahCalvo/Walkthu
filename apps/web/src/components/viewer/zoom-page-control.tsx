@@ -49,7 +49,7 @@ export function ZoomPageControl({
         aria-label="Previous page"
         className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] pointer-coarse:h-10 pointer-coarse:w-10 enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-35"
       >
-        <PageChevron direction="back" />
+        <PageChevron direction="back" vertical={!railOpen} />
       </button>
       <div className={`flex ${railOpen ? "items-center gap-0.5" : "flex-col items-center gap-0"}`}>
         {isEditingPage ? (
@@ -104,7 +104,7 @@ export function ZoomPageControl({
         aria-label="Next page"
         className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] pointer-coarse:h-10 pointer-coarse:w-10 enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-35"
       >
-        <PageChevron direction="forward" />
+        <PageChevron direction="forward" vertical={!railOpen} />
       </button>
     </div>
   );

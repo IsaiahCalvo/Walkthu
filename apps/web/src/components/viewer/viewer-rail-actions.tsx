@@ -132,9 +132,9 @@ export function ViewerRailActions({
             aria-expanded={gridMenuOpen}
             title="Page grid"
             onClick={() => setGridMenuOpen((open) => !open)}
-            className={`flex h-10 w-10 items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${gridOn ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}`}
+            className={`flex h-10 w-[31px] items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${gridOn ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5">
               <rect x="4" y="4" width="16" height="16" rx="2" />
               <path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" />
             </svg>
@@ -150,9 +150,9 @@ export function ViewerRailActions({
             aria-pressed={darkPagesOn}
             title={darkPagesOn ? "Light pages" : "Dark pages"}
             onClick={toggleDarkPages}
-            className={`flex h-10 w-10 items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${darkPagesOn ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}`}
+            className={`flex h-10 w-[31px] items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${darkPagesOn ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill={darkPagesOn ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={darkPagesOn ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
               <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
             </svg>
           </button>
@@ -233,9 +233,9 @@ export function ViewerRailActions({
           aria-expanded={menuOpen}
           title="Share or download"
           onClick={() => setMenuOpen((open) => !open)}
-          className="relative flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+          className="relative flex h-10 w-[31px] items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
         >
-          <ShareIcon className="h-5 w-5" />
+          <ShareIcon className="h-[18px] w-[18px]" />
           {attention ? (
             // Saving back or the Excel node list stopped on its own to ask
             // something (a file changed in OneDrive, Microsoft needs

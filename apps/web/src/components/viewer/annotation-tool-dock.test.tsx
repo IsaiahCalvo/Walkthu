@@ -17,28 +17,19 @@ describe("AnnotationToolDock", () => {
     store.setEraserSettings({ mode: "partial", radiusPx: 12 });
   });
 
-  it("changes pen color, width, and opacity", () => {
+  it("changes pen color and width with Survey's discs and size card", () => {
     const store = getStrokeStyleStore();
     render(<AnnotationToolDock activeTool="pen" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Color" }));
-    fireEvent.click(screen.getByRole("option", { name: "#FF3737" }));
-    expect(store.getState().pen.color).toBe("#ff3737");
+    fireEvent.click(screen.getByRole("button", { name: "Red" }));
+    expect(store.getState().pen.color).toBe("#ff0000");
 
-    fireEvent.click(screen.getByRole("button", { name: "Width presets" }));
+    fireEvent.click(screen.getByRole("button", { name: "Custom color" }));
+    expect(screen.getByTestId("compact-color-picker")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Width: 2 px" }));
     fireEvent.click(screen.getByRole("option", { name: "6" }));
     expect(store.getState().pen.widthPx).toBe(6);
-
-    fireEvent.input(screen.getByRole("slider", { name: "Opacity" }), {
-      target: { value: "55" },
-    });
-    expect(store.getState().pen.opacity).toBe(0.55);
-
-    fireEvent.change(
-      screen.getByRole("spinbutton", { name: "Opacity percentage" }),
-      { target: { value: "65" } },
-    );
-    expect(store.getState().pen.opacity).toBe(0.65);
   });
 
   it("changes eraser mode and size", () => {
@@ -60,7 +51,8 @@ describe("AnnotationToolDock", () => {
     fireEvent.click(screen.getByRole("button", { name: "Words in middle" }));
     expect(store.getState().text.textFormat).toEqual({ verticalAlign: "middle" });
     fireEvent.click(screen.getByRole("button", { name: "Words at top" }));
-    fireEvent.change(screen.getByRole("combobox", { name: "Font" }), { target: { value: "Times" } });
+    fireEvent.click(screen.getByRole("button", { name: "Font" }));
+    fireEvent.click(screen.getByRole("option", { name: "Serif" }));
     expect(store.getState().text.textFormat).toEqual({ fontFamily: "Times" });
 
     fireEvent.click(screen.getByRole("button", { name: "Box fill and border" }));
@@ -82,8 +74,8 @@ describe("AnnotationToolDock", () => {
 
   it("uses pen settings for shapes", () => {
     render(<AnnotationToolDock activeTool="shape-arrow" />);
-    expect(screen.getByRole("button", { name: "Color" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Style" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Color" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Style: Solid" })).toBeTruthy();
   });
 });
 
