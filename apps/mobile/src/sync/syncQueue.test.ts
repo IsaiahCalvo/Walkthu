@@ -1003,6 +1003,55 @@ describe("mobile sync outbox replay", () => {
     expect(result).toMatchObject({ synced: 1, failed: 0, deadLettered: 0 });
   });
 
+  it("renames a walkthrough while the web still has the name it replaced", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([walkthroughRenameOperation()]);
+    mocks.from.mockImplementation(() => mocks.tableApi);
+    mocks.tableApi.maybeSingle
+      .mockResolvedValueOnce({ data: { id: "wt-1", name: "Site", deleted_at: null }, error: null })
+      .mockResolvedValueOnce({ data: { id: "wt-1" }, error: null });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.from).toHaveBeenCalledWith("walkthroughs");
+    expect(mocks.tableApi.update).toHaveBeenCalledWith({ name: "Collier lobby" });
+    expect(mocks.tableApi.eq).toHaveBeenCalledWith("name", "Site");
+    expect(mocks.markOutboxSynced).toHaveBeenCalledWith("op-1");
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("does not write a rename the web already has", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([walkthroughRenameOperation()]);
+    mocks.from.mockImplementation(() => mocks.tableApi);
+    mocks.tableApi.maybeSingle.mockResolvedValueOnce({
+      data: { id: "wt-1", name: "Collier lobby", deleted_at: null },
+      error: null,
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.tableApi.update).not.toHaveBeenCalled();
+    expect(mocks.markOutboxSynced).toHaveBeenCalledWith("op-1");
+    expect(result).toMatchObject({ synced: 1, failed: 0 });
+  });
+
+  it("holds a rename for attention when the web renamed it since", async () => {
+    mocks.listOutboxOperations.mockResolvedValue([walkthroughRenameOperation()]);
+    mocks.from.mockImplementation(() => mocks.tableApi);
+    mocks.tableApi.maybeSingle.mockResolvedValueOnce({
+      data: { id: "wt-1", name: "Renamed at the desk", deleted_at: null },
+      error: null,
+    });
+
+    const result = await syncOutbox("owner-1");
+
+    expect(mocks.tableApi.update).not.toHaveBeenCalled();
+    expect(mocks.markOutboxFailed).toHaveBeenCalledWith(
+      "op-1",
+      expect.objectContaining({ code: "conflict", state: "dead_letter" }),
+    );
+    expect(result).toMatchObject({ synced: 0, deadLettered: 1 });
+  });
+
   it("dead-letters a server-newer node update as an inspectable conflict", async () => {
     mocks.listOutboxOperations.mockResolvedValue([
       nodeMutationOperation({ operation: "update", title: "Local title" }),
@@ -2052,6 +2101,20 @@ function audioUploadOperation(input: {
       ended_at: "2026-07-10T20:00:12.345Z",
       uploadCompletedAt: input.uploadCompletedAt ?? null,
       uploadSession: input.uploadSession ?? null,
+    }),
+  });
+}
+
+function walkthroughRenameOperation() {
+  return queuedOperation({
+    entity: "walkthrough",
+    entity_id: "wt-1",
+    operation: "update",
+    payload: JSON.stringify({
+      id: "wt-1",
+      name: "Collier lobby",
+      base_name: "Site",
+      base_updated_at: "2026-07-14T10:00:00.000Z",
     }),
   });
 }

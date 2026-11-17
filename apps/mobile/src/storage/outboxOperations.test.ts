@@ -33,6 +33,35 @@ describe("mobile outbox replay planning", () => {
     );
   });
 
+  it("builds a walkthrough rename plan scoped to the walkthrough itself", () => {
+    expect(
+      buildOutboxReplayPlan({
+        entity: "walkthrough",
+        entityId: "wt-1",
+        operation: "update",
+        payload: { id: "wt-1", name: "Collier lobby", base_name: "Site", base_updated_at: "2026-11-15T00:00:00.000Z" },
+        version: 1,
+      }),
+    ).toMatchObject({
+      action: "update",
+      table: "walkthroughs",
+      identity: { walkthroughId: "wt-1", baseUpdatedAt: "2026-11-15T00:00:00.000Z" },
+      patch: { name: "Collier lobby" },
+      baseName: "Site",
+    });
+    for (const name of ["", "  padded  ", "x".repeat(201), "tab\there", 7]) {
+      expect(() =>
+        buildOutboxReplayPlan({
+          entity: "walkthrough",
+          entityId: "wt-1",
+          operation: "update",
+          payload: { id: "wt-1", name, base_name: "Site", base_updated_at: null },
+          version: 1,
+        }),
+      ).toThrow();
+    }
+  });
+
   it("builds insert, update, and delete plans with idempotent table targets", () => {
     expect(
       buildOutboxReplayPlan({

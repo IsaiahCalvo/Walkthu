@@ -11,17 +11,19 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowDownUp, EllipsisVertical, FolderOpen, RefreshCw, Search } from "lucide-react-native";
+import { ArrowDownUp, EllipsisVertical, FolderOpen, PencilLine, RefreshCw, Search } from "lucide-react-native";
 import type { Session } from "@supabase/supabase-js";
 import {
   initializeLocalDatabase,
   listCachedWalkthroughs,
+  renameWalkthrough,
   type LocalWalkthrough,
 } from "@/storage/localDatabase";
+import { walkthroughNameProblem } from "@/storage/walkthroughName";
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { Sheet } from "@/components/ui";
+import { Button, Sheet } from "@/components/ui";
 import { DashboardSyncStatus } from "./DashboardSyncStatus";
 import { runDashboardRefresh } from "./dashboardRefresh";
 import { PlanThumb } from "./PlanThumb";
@@ -43,6 +45,41 @@ export function DashboardScreen({
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<WalkthroughSort>("edited");
   const [menuFor, setMenuFor] = useState<LocalWalkthrough | null>(null);
+  const [renaming, setRenaming] = useState<LocalWalkthrough | null>(null);
+  const [draftName, setDraftName] = useState("");
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
+
+  function startRename(walkthrough: LocalWalkthrough) {
+    setDraftName(walkthrough.name);
+    setRenameError(null);
+    setRenaming(walkthrough);
+  }
+
+  async function saveRename() {
+    if (!renaming || savingName) return;
+    const problem = walkthroughNameProblem(draftName);
+    if (problem) {
+      setRenameError(problem);
+      return;
+    }
+    if (draftName.trim() === renaming.name) {
+      setRenaming(null);
+      return;
+    }
+    setSavingName(true);
+    try {
+      await renameWalkthrough({ id: renaming.id, ownerId: session.user.id, name: draftName });
+      setWalkthroughs(await listCachedWalkthroughs(session.user.id));
+      setRenaming(null);
+      // Sends it now when online; offline it waits in the queue like Node edits.
+      void refresh();
+    } catch (error) {
+      setRenameError(error instanceof Error ? error.message : "The name couldn't be saved.");
+    } finally {
+      setSavingName(false);
+    }
+  }
 
   async function refresh() {
     setLoading(true);
@@ -69,6 +106,7 @@ export function DashboardScreen({
   const menuActions = menuFor
     ? [
         { label: "Open", Icon: FolderOpen, run: () => onOpenWalkthrough(menuFor) },
+        { label: "Rename", Icon: PencilLine, run: () => startRename(menuFor) },
         { label: "Refresh from the web", Icon: RefreshCw, run: () => void refresh() },
       ]
     : [];
@@ -179,6 +217,41 @@ export function DashboardScreen({
           </View>
         </Sheet>
       </Modal>
+
+      <Modal visible={renaming !== null} transparent animationType="none" onRequestClose={() => setRenaming(null)}>
+        {/* The sheet's own "Done" (and a tap outside) keeps the new name, as iOS
+            does; Cancel is the way out without saving. */}
+        <Sheet
+          visible={renaming !== null}
+          title="Rename walkthrough"
+          onClose={() => void saveRename()}
+          footer={
+            <View style={styles.renameActions}>
+              <Button label="Cancel" kind="quiet" onPress={() => setRenaming(null)} />
+              <Button label="Save" kind="primary" disabled={savingName} onPress={() => void saveRename()} />
+            </View>
+          }
+        >
+          <TextInput
+            accessibilityLabel="Walkthrough name"
+            value={draftName}
+            onChangeText={(text) => {
+              setDraftName(text);
+              setRenameError(null);
+            }}
+            autoFocus
+            selectTextOnFocus
+            maxLength={240}
+            returnKeyType="done"
+            onSubmitEditing={() => void saveRename()}
+            style={styles.nameInput}
+            placeholderTextColor={colors.inkMuted}
+            keyboardAppearance={theme}
+          />
+          {renameError ? <Text style={styles.nameError}>{renameError}</Text> : null}
+          <Text style={type.meta}>Saved on this phone now. It reaches the web when the phone is online.</Text>
+        </Sheet>
+      </Modal>
     </View>
   );
 }
@@ -247,6 +320,19 @@ const useStyles = makeStyles((colors) => ({
   },
   menuRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 14 },
   menuText: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
+  nameInput: {
+    height: 44,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: colors.edge,
+    borderRadius: radius,
+    backgroundColor: colors.paper,
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  nameError: { fontFamily: fonts.regular, fontSize: 13, color: colors.dangerText },
+  renameActions: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
   rowText: { flex: 1, minWidth: 0, gap: 3 },
   state: { marginTop: 2, color: colors.inkMuted },
   empty: {

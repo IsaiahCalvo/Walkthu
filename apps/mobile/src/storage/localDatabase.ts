@@ -6,6 +6,7 @@ import type {
 } from "@walkthrough/shared";
 import { NODE_LOCATION_MAX } from "@walkthrough/shared";
 import { createLocalId, createUuid } from "@/lib/ids";
+import { checkWalkthroughName, walkthroughNameProblem } from "@/storage/walkthroughName";
 import type {
   LocalOutboxAction,
   MobileRevisionEntity,
@@ -706,7 +707,15 @@ export async function upsertCachedWalkthroughs(
         `insert into walkthroughs (id, name, address, status, owner_id, updated_at, default_floor_id)
          values (?, ?, ?, ?, ?, ?, ?)
          on conflict(id) do update set
-          name = excluded.name,
+          -- A rename made on this phone that has not synced yet keeps
+          -- showing until it lands (or fails and needs attention).
+          name = case when exists (
+            select 1 from outbox pending
+            where pending.entity = 'walkthrough'
+              and pending.entity_id = walkthroughs.id
+              and pending.operation = 'update'
+              and pending.state in ('pending', 'retrying')
+          ) then walkthroughs.name else excluded.name end,
           address = excluded.address,
           status = excluded.status,
           owner_id = excluded.owner_id,
@@ -774,6 +783,60 @@ export async function replaceCachedWalkthroughAccess(
              )
          )`,
       [message, "payload_mismatch", message, userId, userId],
+    );
+  });
+}
+
+/**
+ * Rename a walkthrough on this phone. The new name shows at once and syncs
+ * later. Renaming again before it syncs changes the queued name instead of
+ * queueing a second rename, so both are judged against the same web name.
+ */
+export async function renameWalkthrough(input: {
+  id: string;
+  ownerId: string;
+  name: string;
+}) {
+  const name = checkWalkthroughName(input.name);
+  if (name === null) throw new Error(walkthroughNameProblem(input.name) ?? "Name can't be saved.");
+  const db = await database();
+  await runInLocalTransaction(db, async (transaction) => {
+    const local = await transaction.getFirstAsync<{ name: string; updated_at: string }>(
+      "select name, updated_at from walkthroughs where id = ?",
+      [input.id],
+    );
+    if (!local) throw new Error("Walkthrough is not on this phone.");
+    await transaction.runAsync("update walkthroughs set name = ? where id = ?", [
+      name,
+      input.id,
+    ]);
+    const queued = await transaction.getFirstAsync<{ id: string; payload: string }>(
+      `select id, payload from outbox
+       where owner_id = ?
+         and entity = 'walkthrough'
+         and entity_id = ?
+         and operation = 'update'
+         and state in ('pending', 'retrying')
+       order by rowid desc
+       limit 1`,
+      [input.ownerId, input.id],
+    );
+    if (queued) {
+      await transaction.runAsync(
+        "update outbox set payload = json_set(payload, '$.name', ?) where id = ?",
+        [name, queued.id],
+      );
+      return;
+    }
+    await enqueueOperationWithDatabase(
+      transaction,
+      "walkthrough",
+      input.id,
+      "update",
+      // base_name is the web's name this rename replaces; the web may change
+      // other things (page order, marks) without making this rename stale.
+      { id: input.id, name, base_name: local.name, base_updated_at: local.updated_at },
+      input.ownerId,
     );
   });
 }

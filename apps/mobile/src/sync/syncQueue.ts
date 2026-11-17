@@ -526,6 +526,9 @@ async function replayOutboxPlan(
     }
     case "update":
       await ownerGuard.assertActive();
+      if (plan.entity === "walkthrough") {
+        return replayWalkthroughRename(plan, replayClient, plan.baseName);
+      }
       return replayScopedUpdate(plan, replayClient, knownRevision);
     case "delete":
       await ownerGuard.assertActive();
@@ -600,6 +603,55 @@ async function replayOutboxPlan(
         ownerId,
       );
   }
+}
+
+// A rename lands only while the web still has the name it replaced. If the
+// walkthrough was renamed on the web since, it needs attention instead of
+// quietly overwriting the newer name. Other web changes (page order, marks)
+// don't block it.
+async function replayWalkthroughRename(
+  plan: OutboxUpdateReplayPlan,
+  replayClient: ReplaySupabaseClient,
+  baseName: unknown,
+): Promise<{ error: unknown | null }> {
+  const name = plan.patch.name;
+  if (typeof name !== "string") {
+    throw createOutboxReplayError("malformed_payload", "Rename is missing its name.");
+  }
+  if (typeof baseName !== "string") {
+    throw createOutboxReplayError("malformed_payload", "Rename is missing the name it replaces.");
+  }
+  const { data: remote, error: readError } = (await replayClient
+    .from("walkthroughs")
+    .select("id,name,deleted_at")
+    .eq("id", plan.entityId)
+    .maybeSingle()) as unknown as {
+    data: { id: string; name: string; deleted_at: string | null } | null;
+    error: unknown | null;
+  };
+  if (readError) return { error: readError };
+  if (!remote || remote.id !== plan.entityId || remote.deleted_at) {
+    throw replayConflict("The walkthrough is no longer available to the active account.");
+  }
+  if (remote.name === name) return { error: null };
+  if (remote.name !== baseName) {
+    throw replayConflict("The walkthrough was renamed on the web after this rename was made.");
+  }
+  const { data, error } = (await replayClient
+    .from("walkthroughs")
+    .update({ name })
+    .eq("id", plan.entityId)
+    .eq("name", baseName)
+    .is("deleted_at", null)
+    .select("id")
+    .maybeSingle()) as unknown as { data: { id: string } | null; error: unknown | null };
+  if (error) return { error };
+  if (!data) {
+    throw replayConflict(
+      "The walkthrough could not be renamed by this account, or it was renamed while this synced.",
+    );
+  }
+  return { error: null };
 }
 
 async function replayScopedUpdate(
