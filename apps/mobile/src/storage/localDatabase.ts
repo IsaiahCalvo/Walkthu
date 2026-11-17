@@ -818,6 +818,8 @@ export async function createNode(input: {
   const db = await database();
   const id = createUuid();
   const nodeTypeId = input.nodeTypeId ?? null;
+  const xPct = roundNodeCoordinate(input.xPct);
+  const yPct = roundNodeCoordinate(input.yPct);
   const payload = {
     id,
     owner_id: input.ownerId,
@@ -826,8 +828,8 @@ export async function createNode(input: {
     client_id: id,
     title: input.title,
     page_index: input.pageIndex,
-    x_pct: input.xPct,
-    y_pct: input.yPct,
+    x_pct: xPct,
+    y_pct: yPct,
     node_type_id: nodeTypeId,
   };
 
@@ -840,8 +842,8 @@ export async function createNode(input: {
         input.walkthroughId,
         input.floorId,
         input.title,
-        input.xPct * 100,
-        input.yPct * 100,
+        xPct * 100,
+        yPct * 100,
         input.pageIndex,
         input.recordingMs,
         0,
@@ -1067,15 +1069,17 @@ export async function updateNode(input: {
   }
   if (input.xPct !== undefined) {
     assertUnitCoordinate(input.xPct, "x");
+    const xPct = roundNodeCoordinate(input.xPct);
     assignments.push("x = ?");
-    values.push(input.xPct * 100);
-    payload.x_pct = input.xPct;
+    values.push(xPct * 100);
+    payload.x_pct = xPct;
   }
   if (input.yPct !== undefined) {
     assertUnitCoordinate(input.yPct, "y");
+    const yPct = roundNodeCoordinate(input.yPct);
     assignments.push("y = ?");
-    values.push(input.yPct * 100);
-    payload.y_pct = input.yPct;
+    values.push(yPct * 100);
+    payload.y_pct = yPct;
   }
   if (input.nodeTypeId !== undefined) {
     const nodeTypeId = input.nodeTypeId || null;
@@ -1253,6 +1257,15 @@ async function findActiveLocalNote(
        )`,
     [input.id, input.walkthroughId, input.ownerId],
   );
+}
+
+/**
+ * nodes.x_pct and nodes.y_pct are numeric(8,5): the server keeps 5 decimals.
+ * Store and queue the same value so the replay check that reads the row back
+ * sees what it sent.
+ */
+export function roundNodeCoordinate(value: number) {
+  return Math.round(value * 100_000) / 100_000;
 }
 
 function assertUnitCoordinate(value: number, axis: "x" | "y") {
