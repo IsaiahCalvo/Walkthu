@@ -53,6 +53,12 @@ export function CategoryChips({
   );
 }
 
+/**
+ * A node with no Category wears the web's default ring (template-node-appearance.ts).
+ * Node colours are the user's ink, so they stay the same in light and dark.
+ */
+export const DEFAULT_NODE_RING = "#e07a5e";
+
 export function nodeTypeColor(
   nodeTypes: readonly LocalNodeType[],
   nodeTypeId: string | null,

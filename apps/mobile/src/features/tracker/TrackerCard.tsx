@@ -100,16 +100,20 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
 
   return (
     <View style={styles.panel} testID="tracker-card">
-      <Text style={styles.title}>Worn tracker</Text>
-
+      {/* Idle, it is one short row, so the plan keeps its room until a tracker is wanted. */}
       {state.step === "idle" ? (
-        <>
-          <Text style={styles.body}>Switch the tracker on and hold it near this phone.</Text>
-          <Pressable style={({ pressed }) => [styles.primary, pressed && styles.inkPressed]} onPress={() => pairing.startScan()}>
+        <View style={styles.row}>
+          <View style={styles.grow}>
+            <Text style={styles.title}>Worn tracker</Text>
+            <Text style={styles.caption}>Switch it on and hold it near this phone.</Text>
+          </View>
+          <Pressable style={({ pressed }) => [styles.small, pressed && styles.greyPressed]} onPress={() => pairing.startScan()}>
             <Text style={styles.primaryText}>Find tracker</Text>
           </Pressable>
-        </>
-      ) : null}
+        </View>
+      ) : (
+        <Text style={styles.title}>Worn tracker</Text>
+      )}
 
       {state.step === "scanning" ? (
         <>
@@ -121,7 +125,7 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
                 {t.name}
                 {t.batteryPct !== null ? ` · ${t.batteryPct}%` : ""}
               </Text>
-              <Pressable style={({ pressed }) => [styles.small, pressed && styles.inkPressed]} onPress={() => void pairing.identify(t)}>
+              <Pressable style={({ pressed }) => [styles.small, pressed && styles.greyPressed]} onPress={() => void pairing.identify(t)}>
                 <Text style={styles.primaryText}>Use this one</Text>
               </Pressable>
             </View>
@@ -133,7 +137,7 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
         <>
           <Text style={styles.body}>Are the lights on {state.tracker.name} blinking?</Text>
           <View style={styles.buttons}>
-            <Pressable style={({ pressed }) => [styles.primary, pressed && styles.inkPressed]} onPress={() => void pairing.confirm()}>
+            <Pressable style={({ pressed }) => [styles.primary, pressed && styles.greyPressed]} onPress={() => void pairing.confirm()}>
               <Text style={styles.primaryText}>Yes, pair it</Text>
             </Pressable>
             <Pressable style={({ pressed }) => [styles.secondary, pressed && styles.secondaryPressed]} onPress={() => void pairing.cancel().then(() => pairing.startScan())}>
@@ -148,7 +152,7 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
       {state.step === "failed" ? (
         <>
           <Text style={styles.body}>Couldn&apos;t pair: {state.reason}</Text>
-          <Pressable style={({ pressed }) => [styles.primary, pressed && styles.inkPressed]} onPress={() => pairing.startScan()}>
+          <Pressable style={({ pressed }) => [styles.primary, pressed && styles.greyPressed]} onPress={() => pairing.startScan()}>
             <Text style={styles.primaryText}>Try again</Text>
           </Pressable>
         </>
@@ -177,23 +181,41 @@ const useStyles = makeStyles((colors) => ({
   panel: {
     backgroundColor: colors.paper,
     borderRadius: radius,
-    padding: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     gap: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: colors.ruleStrong,
   },
   title: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   body: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkSoft },
-  caption: { fontFamily: fonts.regular, fontSize: 13, color: colors.inkMuted },
+  caption: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   bars: { width: 40, color: colors.ink },
   rowText: { flex: 1, fontFamily: fonts.regular, color: colors.inkSoft },
   buttons: { flexDirection: "row", gap: 8 },
-  primary: { backgroundColor: colors.ink, borderRadius: radius, paddingHorizontal: 14, paddingVertical: 10, alignSelf: "flex-start" },
-  small: { backgroundColor: colors.ink, borderRadius: radius, paddingHorizontal: 10, paddingVertical: 6 },
-  primaryText: { fontFamily: fonts.medium, color: colors.paper },
+  grow: { flex: 1, gap: 2 },
+  // Grey buttons, as Survey's phone uses for a step that isn't the main one on the screen.
+  primary: {
+    backgroundColor: colors.paperRaised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+    borderRadius: radius,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    alignSelf: "flex-start",
+  },
+  small: {
+    backgroundColor: colors.paperRaised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.ruleStrong,
+    borderRadius: radius,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  primaryText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
   secondary: { borderWidth: 1, borderColor: colors.ruleStrong, borderRadius: radius, paddingHorizontal: 14, paddingVertical: 10 },
   secondaryText: { fontFamily: fonts.medium, color: colors.ink },
-  inkPressed: { backgroundColor: colors.inkPressed },
+  greyPressed: { backgroundColor: colors.pressedOnRaised },
   secondaryPressed: { backgroundColor: colors.pressed },
 }));

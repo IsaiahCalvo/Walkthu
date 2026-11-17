@@ -84,7 +84,7 @@ export const radius = 2;
 
 export function makeType(colors: Colors) {
   return StyleSheet.create({
-    screenTitle: { fontFamily: fonts.semibold, fontSize: 26, color: colors.ink, letterSpacing: -0.3 },
+    screenTitle: { fontFamily: fonts.semibold, fontSize: 24, color: colors.ink, letterSpacing: -0.3 },
     title: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
     body: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkSoft, lineHeight: 20 },
     meta: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
