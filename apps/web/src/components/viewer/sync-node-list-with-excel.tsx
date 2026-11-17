@@ -13,7 +13,7 @@ type State =
 
 const UNREACHABLE: NodeSheetSyncResult = { ok: false, reason: "Couldn't reach the server." };
 
-function summary(result: Extract<NodeSheetSyncResult, { ok: true }>, made: boolean): string[] {
+export function syncSummaryLines(result: Extract<NodeSheetSyncResult, { ok: true }>, made: boolean): string[] {
   if (made) return ["Made the workbook in OneDrive › Walkthru. Change Node, Location or Notes there, then sync."];
   const lines = [
     result.broughtIn === 0
@@ -27,7 +27,8 @@ function summary(result: Extract<NodeSheetSyncResult, { ok: true }>, made: boole
   if (result.clashes.length > 5) lines.push(`${result.clashes.length - 5} more changed in both. Walkthru's kept.`);
   for (const no of result.refused.slice(0, 5)) lines.push(`${no.node}: ${no.field} not saved. ${no.reason}`);
   if (result.keptRows) {
-    lines.push(`${result.keptRows} ${result.keptRows === 1 ? "row" : "rows"} typed in Excel ${result.keptRows === 1 ? "has" : "have"} no node and stay as typed.`);
+    const one = result.keptRows === 1;
+    lines.push(`${result.keptRows} ${one ? "row" : "rows"} typed in Excel ${one ? "has" : "have"} no node and ${one ? "stays" : "stay"} as typed.`);
   }
   return lines;
 }
@@ -94,7 +95,7 @@ export function SyncNodeListWithExcel({ walkthroughId }: { walkthroughId: string
     }
     setLink(result.link);
     setNow(Date.now());
-    setState({ kind: "done", lines: summary(result, make) });
+    setState({ kind: "done", lines: syncSummaryLines(result, make) });
   }
 
   async function stop() {
@@ -120,7 +121,9 @@ export function SyncNodeListWithExcel({ walkthroughId }: { walkthroughId: string
         {link ? "Sync node list with Excel" : "Make a live Excel node list"}
       </button>
       {link ? (
-        <div className="flex items-center gap-2 px-2 pb-1 text-[var(--text-muted)]">
+        // Two lines: the menu is narrow, and beside the time and Stop syncing
+        // the workbook's name shrank to its first letter.
+        <div className="grid gap-0.5 px-2 pb-1 text-[var(--text-muted)]">
           {link.webUrl ? (
             <a href={link.webUrl} target="_blank" rel="noreferrer" className="min-w-0 truncate underline">
               {link.name}
@@ -128,15 +131,17 @@ export function SyncNodeListWithExcel({ walkthroughId }: { walkthroughId: string
           ) : (
             <span className="min-w-0 truncate">{link.name}</span>
           )}
-          <span className="shrink-0">{syncedAgo(link.lastSyncedAt, now)}</span>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void stop()}
-            className="ml-auto shrink-0 rounded px-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-60"
-          >
-            Stop syncing
-          </button>
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 truncate">{syncedAgo(link.lastSyncedAt, now)}</span>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void stop()}
+              className="ml-auto shrink-0 rounded px-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-60"
+            >
+              Stop syncing
+            </button>
+          </div>
         </div>
       ) : null}
       {state.kind === "busy" ? <p className="px-2 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
