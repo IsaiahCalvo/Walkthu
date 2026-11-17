@@ -804,7 +804,9 @@ html[data-focus-ring="pointer"]
       [role="option"],
       [role="switch"],
       summary
-    ):where(:not(:disabled, [aria-disabled="true"], [data-plain-states])):hover {
+    ):where(
+      :not(:disabled, [aria-disabled="true"], [data-plain-states], [class*="hover:bg-"])
+    ):hover {
     box-shadow:
       inset 0 0 0 999px var(--state-fill-hover),
       var(--tw-inset-shadow, 0 0 #0000),
@@ -815,7 +817,9 @@ html[data-focus-ring="pointer"]
   }
 }
 
-/* Pressed shows at once: no fade on the way down. */
+/* Pressed shows at once: no fade on the way down. A control that paints its
+   own hover or press fill (a hover:bg-* or active:bg-* class) keeps just that
+   one, so the two never stack into a darker tint than everywhere else. */
 :where(
     button,
     [role="button"],
@@ -826,7 +830,9 @@ html[data-focus-ring="pointer"]
     [role="option"],
     [role="switch"],
     summary
-  ):where(:not(:disabled, [aria-disabled="true"], [data-plain-states])):active {
+  ):where(
+    :not(:disabled, [aria-disabled="true"], [data-plain-states], [class*="active:bg-"])
+  ):active {
   transition-duration: 0s;
   box-shadow:
     inset 0 0 0 999px var(--state-fill-press),
