@@ -1,6 +1,6 @@
 "use client";
 
-import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, RefObject } from "react";
+import type { ChangeEvent, Dispatch, KeyboardEvent, MutableRefObject, ReactNode, RefObject } from "react";
 import { AudioCarousel } from "./audio-carousel";
 import { AudioRangeControls } from "./audio-range-controls";
 import { MediaCarousel } from "./media-carousel";
@@ -16,7 +16,6 @@ import {
   SIDEBAR_SECTION_EYEBROW_CLASS,
   SIDEBAR_TITLE_INPUT_CLASS,
 } from "./pin-sidebar-styles";
-import { POPUP_BTN_GHOST_CLASS } from "./popup-styles";
 import { TIPTAP_EDITOR_FULL_MIN_H } from "./tiptap-editor-styles";
 import { DeferredTipTapEditor } from "./deferred-tiptap-editor";
 import type { ImageUploadHandler } from "./tiptap-image-upload";
@@ -28,9 +27,14 @@ import type {
   NodeRecord,
 } from "@/lib/walkthroughs";
 
+// Shared hover and press come from globals.css (no own hover fill here).
+const SIDEBAR_ADD_BTN_CLASS =
+  "flex h-8 flex-1 items-center justify-center rounded-md border border-[var(--divider-on-surface)] px-2 text-[12px] text-[var(--text-on-surface)]";
+
 type PinSidebarPanelProps = {
   open: boolean;
   node: NodeRecord | null;
+  fields?: ReactNode;
   titleVal: string;
   notesContent: string | null;
   nodeMedia: MediaRecord[];
@@ -60,6 +64,7 @@ type PinSidebarPanelProps = {
 export function PinSidebarPanel({
   open,
   node,
+  fields = null,
   titleVal,
   notesContent,
   nodeMedia,
@@ -122,14 +127,28 @@ export function PinSidebarPanel({
             </button>
           </header>
 
+          {/* Lines up with the header's and the sections' left edge. */}
+          {fields ? <div className="px-2">{fields}</div> : null}
+
           <div className={SIDEBAR_BODY_CLASS}>
-            <button
-              type="button"
-              className={POPUP_BTN_GHOST_CLASS}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              Add media
-            </button>
+            {/* Two plain buttons in a row, not loose lines of text that read
+                as labels. */}
+            <div className="flex gap-2 border-b-[1px] border-[var(--divider-on-surface-quiet)] px-4 py-2">
+              <button
+                type="button"
+                className={SIDEBAR_ADD_BTN_CLASS}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                Add photo or video
+              </button>
+              <button
+                type="button"
+                className={SIDEBAR_ADD_BTN_CLASS}
+                onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
+              >
+                Add audio
+              </button>
+            </div>
             <input
               ref={fileInputRef}
               type="file"
@@ -152,14 +171,6 @@ export function PinSidebarPanel({
                 />
               </section>
             )}
-
-            <button
-              type="button"
-              className={POPUP_BTN_GHOST_CLASS}
-              onClick={() => dispatch({ type: "AUDIO_MODAL_OPENED", pinId: node.id })}
-            >
-              Add audio
-            </button>
 
             {nodeAudio.length > 0 && (
               <section className={SIDEBAR_SECTION_CLASS}>

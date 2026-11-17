@@ -42,6 +42,7 @@ import {
   pickUniqueRingColor,
 } from "./template-node-appearance";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import {
   flushPendingTemplateEdits,
   listPendingTemplateEdits,
@@ -124,6 +125,7 @@ export function useTemplateEditorActions({
 }: {
   templates: TemplateRecord[];
 }) {
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [selectedTemplateId, setSelectedTemplateId] = useState(
     savedTemplates[0]?.id ?? "",
   );
@@ -462,9 +464,17 @@ export function useTemplateEditorActions({
     });
   }
 
-  function deleteSelectedTemplates() {
+  async function deleteSelectedTemplates() {
     const ids = selectedTemplateIds;
     if (ids.length === 0) return;
+    const ok = await confirm({
+      title: ids.length === 1 ? "Delete this template?" : `Delete ${ids.length} templates?`,
+      message:
+        "Their Categories go too. Nodes already placed in walkthroughs keep their look. This can\u2019t be undone.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     startTransition(async () => {
       setError(null);
       const result = await orUnreachable(deleteTemplatesAction(ids));
@@ -524,9 +534,16 @@ export function useTemplateEditorActions({
     });
   }
 
-  function deleteSelectedCategories() {
+  async function deleteSelectedCategories() {
     const ids = selectedCategoryIds;
     if (ids.length === 0) return;
+    const ok = await confirm({
+      title: ids.length === 1 ? "Delete this Category?" : `Delete ${ids.length} Categories?`,
+      message: "This can\u2019t be undone.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     startTransition(async () => {
       setError(null);
       const result = await orUnreachable(deleteTemplateNodeTypesAction(ids));
@@ -872,6 +889,7 @@ export function useTemplateEditorActions({
   }
 
   return {
+    confirmDialog,
     templates,
     selectedTemplateId,
     selectedTypeId,

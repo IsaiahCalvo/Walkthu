@@ -47,6 +47,7 @@ import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
 import { SettingsView } from "./home/settings-view";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
 
 const DeferredTemplatesPanel = dynamic(() =>
@@ -112,6 +113,7 @@ export function HomeTabContent({
     useState<OrganizationWorkspace | null>(initialWorkspace);
 
   const [selectMode, setSelectMode] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [shareTargetId, setShareTargetId] = useState<string | null>(null);
   const [renameTarget, setRenameTarget] = useState<Walkthrough | null>(null);
@@ -372,12 +374,15 @@ export function HomeTabContent({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectMode]);
 
-  function handleDeleteSelected() {
+  async function handleDeleteSelected() {
     const ids = [...selectedIds];
     if (ids.length === 0) return;
-    const confirmed = window.confirm(
-      `Delete ${ids.length} walkthrough${ids.length === 1 ? "" : "s"}? This cannot be undone.`,
-    );
+    const confirmed = await confirm({
+      title: `Delete ${ids.length} walkthrough${ids.length === 1 ? "" : "s"}?`,
+      message: "Their Nodes, photos, notes and recordings go too. This can\u2019t be undone.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
     if (!confirmed) return;
 
     startDeleteTransition(async () => {
@@ -402,19 +407,23 @@ export function HomeTabContent({
     } else if (action === "duplicate") {
       void handleDuplicate(walkthrough);
     } else if (action === "delete") {
-      const confirmed = window.confirm(
-        `Delete "${walkthrough.name}"? This cannot be undone.`,
-      );
-      if (!confirmed) return;
-      startDeleteTransition(async () => {
-        setDeleteError(null);
-        const result = await deleteWalkthroughsAction([walkthrough.id]);
-        if (!result.ok) {
-          setDeleteError(result.reason);
-          return;
-        }
-        setVisibleWalkthroughs((prev) => prev.filter((item) => item.id !== walkthrough.id));
-        router.refresh();
+      void confirm({
+        title: `Delete \u201c${walkthrough.name}\u201d?`,
+        message: "Its Nodes, photos, notes and recordings go too. This can\u2019t be undone.",
+        confirmLabel: "Delete",
+        danger: true,
+      }).then((confirmed) => {
+        if (!confirmed) return;
+        startDeleteTransition(async () => {
+          setDeleteError(null);
+          const result = await deleteWalkthroughsAction([walkthrough.id]);
+          if (!result.ok) {
+            setDeleteError(result.reason);
+            return;
+          }
+          setVisibleWalkthroughs((prev) => prev.filter((item) => item.id !== walkthrough.id));
+          router.refresh();
+        });
       });
     }
   }
@@ -582,6 +591,7 @@ export function HomeTabContent({
         />
       ) : null}
 
+      {confirmDialog}
       {renameTarget ? (
         <RenameWalkthroughDialog
           initialName={renameTarget.name}

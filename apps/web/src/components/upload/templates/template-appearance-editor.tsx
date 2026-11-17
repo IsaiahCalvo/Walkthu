@@ -11,6 +11,7 @@ import { NodePin } from "./node-pin";
 import { PRESET_COLORS } from "./template-node-appearance";
 import type { TemplateIconMode } from "./template-appearance-model";
 import { GHOST } from "../home/home-control-classes";
+import { RenameButton } from "./template-editor-header";
 
 type ColorSection = "ring" | "fill" | "text";
 
@@ -97,6 +98,24 @@ export function TemplateAppearanceEditor({
   onSaveAppearance,
   onResetAppearance,
 }: TemplateAppearanceEditorProps) {
+  if (!selectedType) {
+    // With no Category picked (or none yet) the controls had nothing to
+    // change, yet still looked live.
+    return (
+      <aside className="self-start">
+        <p
+          className="rounded-[6px] border px-3 py-4 text-[12px] leading-[1.5]"
+          style={{
+            background: "var(--paper)",
+            borderColor: "var(--rule)",
+            color: "var(--ink-muted)",
+          }}
+        >
+          Pick a category, or add one, to set how its Node looks.
+        </p>
+      </aside>
+    );
+  }
   return (
     <>
       <aside className="grid gap-4 self-start">
@@ -150,19 +169,29 @@ export function TemplateAppearanceEditor({
                   }}
                 />
               ) : (
-                <div
-                  className={`rename-target block w-full origin-left cursor-text truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-150 ${
-                    selectedType ? "hover:border-[var(--edge)]" : ""
-                  }`}
-                  style={{ color: "var(--ink)" }}
-                  title={
-                    selectedType ? "Double-click to rename category" : undefined
-                  }
-                  onDoubleClick={() => {
-                    if (selectedType) onStartRename(selectedType);
-                  }}
-                >
-                  {selectedType?.name ?? "—"}
+                <div className="flex min-w-0 items-center gap-1">
+                  <div
+                    className={`rename-target block min-w-0 flex-1 origin-left cursor-text truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-150 ${
+                      selectedType ? "hover:border-[var(--edge)]" : ""
+                    }`}
+                    style={{ color: "var(--ink)" }}
+                    title={
+                      selectedType
+                        ? "Double-click to rename category"
+                        : undefined
+                    }
+                    onDoubleClick={() => {
+                      if (selectedType) onStartRename(selectedType);
+                    }}
+                  >
+                    {selectedType?.name ?? "—"}
+                  </div>
+                  {selectedType ? (
+                    <RenameButton
+                      label="Rename category"
+                      onClick={() => onStartRename(selectedType)}
+                    />
+                  ) : null}
                 </div>
               )}
               <div

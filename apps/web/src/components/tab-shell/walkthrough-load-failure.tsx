@@ -1,13 +1,18 @@
+import Link from "next/link";
+
 export function WalkthroughLoadFailure({
   title,
   message,
   onRetry,
   compact = false,
+  homeLink = false,
 }: {
   title: string;
   message: string;
   onRetry?: () => void;
   compact?: boolean;
+  /** A way out when there is nothing to retry, such as a deleted walkthrough. */
+  homeLink?: boolean;
 }) {
   return (
     <div
@@ -30,6 +35,14 @@ export function WalkthroughLoadFailure({
           >
             Retry
           </button>
+        ) : null}
+        {homeLink ? (
+          <Link
+            href="/"
+            className="mt-3 inline-block rounded border border-[var(--border-2)] px-3 py-1.5 text-sm text-[var(--text-primary)]"
+          >
+            Go to Home
+          </Link>
         ) : null}
       </div>
     </div>

@@ -16,6 +16,7 @@ import {
   type CommentPerson,
   type CommentThread,
 } from "@/lib/annotation-comments";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import { FONT_FAMILY } from "./floor-rail-bookmark-styles";
 import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
@@ -165,6 +166,7 @@ function CommentItem({
   onError: (message: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const author = comment.authorId ? peopleById.get(comment.authorId) : null;
   if (comment.deletedAt) {
     return (
@@ -175,6 +177,7 @@ function CommentItem({
   }
   return (
     <div data-comment-id={comment.id} className="group py-1">
+      {confirmDialog}
       <div className="flex items-center gap-1 text-[12px]">
         <span className="font-medium text-[var(--text-primary)]">{mine ? "You" : personLabel(author)}</span>
         <span className="text-[var(--text-muted)]">
@@ -193,7 +196,13 @@ function CommentItem({
               aria-label="Delete comment"
               title="Delete"
               onClick={async () => {
-                if (!window.confirm("Delete this comment? It is removed for everyone. Replies stay.")) return;
+                const ok = await confirm({
+                  title: "Delete this comment?",
+                  message: "It is removed for everyone. Replies stay.",
+                  confirmLabel: "Delete",
+                  danger: true,
+                });
+                if (!ok) return;
                 const error = await deleteComment(comment.walkthroughId, comment.id);
                 if (error) onError(error);
               }}
@@ -459,7 +468,7 @@ export function CommentsPanel({
           <p className="px-2 py-8 text-center text-[13px] text-[var(--text-muted)]">
             {view === "resolved"
               ? "No resolved threads."
-              : "No comments yet. Right-click an annotation and pick Comment, or comment on this page."}
+              : "No comments yet. Right-click an annotation (or press and hold it) and pick Comment, or comment on this page."}
           </p>
         ) : null}
 
