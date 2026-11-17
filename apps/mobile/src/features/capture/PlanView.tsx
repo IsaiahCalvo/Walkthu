@@ -225,7 +225,7 @@ function NodeMarker({
   return (
     // The outer box only centres the tag under the dot; the grip is the dot
     // and its tag, so a pan that starts beside a node still pans the plan.
-    <View pointerEvents="box-none" style={[styles.nodeWrap, { left, top }]}>
+    <View pointerEvents="box-none" style={[styles.nodeWrap, { left, top }, (selected || offset) && styles.nodeOnTop]}>
       <View
         accessible
         accessibilityRole="button"
@@ -252,6 +252,8 @@ const useStyles = makeStyles((colors) => ({
   message: { maxWidth: 280, textAlign: "center", fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkMuted },
   nodeWrap: { position: "absolute", width: 100, alignItems: "center" },
   nodeGrip: { alignItems: "center" },
+  // The chosen or held node draws over its neighbours.
+  nodeOnTop: { zIndex: 2, elevation: 2 },
   node: {
     width: NODE,
     height: NODE,
