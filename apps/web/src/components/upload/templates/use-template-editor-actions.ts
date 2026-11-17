@@ -43,6 +43,7 @@ import {
   DEFAULT_FILL,
   pickUniqueRingColor,
 } from "./template-node-appearance";
+import { orUnreachable } from "@/lib/server-reach";
 
 type TemplateAppearancePatches = Record<string, Partial<NodeTypeRecord>>;
 type CategoryOrderPatches = Record<string, string[]>;
@@ -196,7 +197,7 @@ export function useTemplateEditorActions({
 
   async function refreshIncomingShares() {
     setLoadingIncomingShares(true);
-    const result = await listTemplateLibrarySharesAction();
+    const result = await orUnreachable(listTemplateLibrarySharesAction());
     setLoadingIncomingShares(false);
     if (!result.ok) {
       setError(result.reason);
@@ -269,7 +270,7 @@ export function useTemplateEditorActions({
   function createTemplate() {
     startTransition(async () => {
       setError(null);
-      const result = await createTemplateAction({ name: newName });
+      const result = await orUnreachable(createTemplateAction({ name: newName }));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -321,7 +322,7 @@ export function useTemplateEditorActions({
     if (ids.length === 0) return;
     startTransition(async () => {
       setError(null);
-      const result = await duplicateTemplatesAction(ids);
+      const result = await orUnreachable(duplicateTemplatesAction(ids));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -337,7 +338,7 @@ export function useTemplateEditorActions({
     if (ids.length === 0) return;
     startTransition(async () => {
       setError(null);
-      const result = await deleteTemplatesAction(ids);
+      const result = await orUnreachable(deleteTemplatesAction(ids));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -383,7 +384,7 @@ export function useTemplateEditorActions({
     if (ids.length === 0) return;
     startTransition(async () => {
       setError(null);
-      const result = await duplicateTemplateNodeTypesAction(ids);
+      const result = await orUnreachable(duplicateTemplateNodeTypesAction(ids));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -399,7 +400,7 @@ export function useTemplateEditorActions({
     if (ids.length === 0) return;
     startTransition(async () => {
       setError(null);
-      const result = await deleteTemplateNodeTypesAction(ids);
+      const result = await orUnreachable(deleteTemplateNodeTypesAction(ids));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -431,11 +432,11 @@ export function useTemplateEditorActions({
     startTransition(async () => {
       setError(null);
       for (const id of dialog.itemIds) {
-        const result = await shareTemplateLibraryItemAction(
+        const result = await orUnreachable(shareTemplateLibraryItemAction(
           dialog.kind === "template"
             ? { kind: "template", templateId: id, recipientEmail }
             : { kind: "category", nodeTypeId: id, recipientEmail },
-        );
+        ));
         if (!result.ok) {
           setError(result.reason);
           return;
@@ -490,7 +491,7 @@ export function useTemplateEditorActions({
   function acceptIncomingTemplateShare(shareId: string) {
     startTransition(async () => {
       setError(null);
-      const result = await acceptTemplateLibraryShareAction({ shareId });
+      const result = await orUnreachable(acceptTemplateLibraryShareAction({ shareId }));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -515,10 +516,10 @@ export function useTemplateEditorActions({
     if (!dialog) return;
     startTransition(async () => {
       setError(null);
-      const result = await acceptTemplateLibraryShareAction({
+      const result = await orUnreachable(acceptTemplateLibraryShareAction({
         shareId: dialog.shareId,
         destinationTemplateId,
-      });
+      }));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -551,10 +552,10 @@ export function useTemplateEditorActions({
     if (trimmed.length === 0 || trimmed === tpl.name) return;
     startTransition(async () => {
       setError(null);
-      const result = await updateTemplateAction({
+      const result = await orUnreachable(updateTemplateAction({
         templateId: tpl.id,
         name: trimmed,
-      });
+      }));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -625,12 +626,12 @@ export function useTemplateEditorActions({
     setError(null);
 
     startTransition(async () => {
-      const result = await createTemplateNodeTypeAction({
+      const result = await orUnreachable(createTemplateNodeTypeAction({
         templateId: selectedTemplateId,
         name: trimmed,
         color: ringColor,
         fillColor: DEFAULT_FILL,
-      });
+      }));
       if (!result.ok) {
         setPendingTypes((prev) => prev.filter((pendingType) => pendingType.id !== tempId));
         setSelectedTypeId((prev) => (prev === tempId ? "" : prev));
@@ -665,10 +666,10 @@ export function useTemplateEditorActions({
 
     startTransition(async () => {
       setError(null);
-      const result = await reorderTemplateNodeTypesAction({
+      const result = await orUnreachable(reorderTemplateNodeTypesAction({
         templateId: template.id,
         nodeTypeIds: orderedIds,
-      });
+      }));
       if (!result.ok) {
         setError(result.reason);
         setCategoryOrderPatches((prev) => {
@@ -711,7 +712,7 @@ export function useTemplateEditorActions({
 
     startTransition(async () => {
       setError(null);
-      const result = await updateTemplateNodeTypeAction(appearanceUpdate.actionPayload);
+      const result = await orUnreachable(updateTemplateNodeTypeAction(appearanceUpdate.actionPayload));
       if (!result.ok) {
         setError(result.reason);
         setAppearancePatches((prev) => {

@@ -18,6 +18,7 @@ import {
   detectTemplateIconUpload,
   normalizeTemplateIconFile,
 } from "./template-icon-upload";
+import { orUnreachable } from "@/lib/server-reach";
 
 type TemplateAppearancePatches = Record<string, Partial<NodeTypeRecord>>;
 
@@ -79,10 +80,10 @@ export function useTemplateIconUpload({
     if (selectedType.id.startsWith("temp-")) return;
     startTransition(async () => {
       setError(null);
-      const result = await updateTemplateNodeTypeAction({
+      const result = await orUnreachable(updateTemplateNodeTypeAction({
         nodeTypeId: selectedType.id,
         iconStoragePath: null,
-      });
+      }));
       if (!result.ok) {
         setError(result.reason);
         return;

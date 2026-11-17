@@ -6,6 +6,7 @@ import {
 } from "@/app/actions/node-actions";
 import { clearDraft, readDraft } from "./pin-draft-persistence";
 import { enqueueNoteSave } from "./note-save-queue";
+import { isUnsavedNodeId } from "./smart-delete-behavior";
 
 /**
  * Sends again what was typed while offline (KAL-684).
@@ -48,6 +49,9 @@ export function draftTarget(walkthroughId: string, key: string): DraftTarget | n
   if (rest === "notes") return { kind: "walkthrough-notes" };
   const match = /^node:([^:]+):(notes|title)$/.exec(rest);
   if (!match) return null;
+  // A Node placed offline has no saved id yet; its drafts move to the saved
+  // id once node-outbox.ts sends it.
+  if (isUnsavedNodeId(match[1])) return null;
   return match[2] === "notes"
     ? { kind: "node-notes", nodeId: match[1] }
     : { kind: "node-title", nodeId: match[1] };

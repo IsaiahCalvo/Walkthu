@@ -12,6 +12,7 @@ import {
 } from "./smart-delete-dialog-styles";
 import { deleteNodeAction } from "@/app/actions/node-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { orUnreachable } from "@/lib/server-reach";
 
 export type SmartDeleteDialogProps = {
   open: boolean;
@@ -52,7 +53,7 @@ export function SmartDeleteDialog({
     if (!nodeId) return;
     onDeleted?.(nodeId);
     startTransition(async () => {
-      const result = await deleteNodeAction({ nodeId });
+      const result = await orUnreachable(deleteNodeAction({ nodeId }));
       if (result.ok) {
         dispatchWalkthroughEvent("walkthrough.node.deleted", { nodeId });
         onDeleteConfirmed?.(nodeId);

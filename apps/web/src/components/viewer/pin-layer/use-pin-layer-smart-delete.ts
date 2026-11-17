@@ -15,6 +15,7 @@ import type {
 import { useViewerActiveState } from "../viewer-active-state";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { advanceDeleteQueue, isUnsavedNodeId } from "./smart-delete-behavior";
+import { dropPendingNode } from "./node-outbox";
 import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-layer-model";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
 import { nodeDeleteCommand } from "./node-history";
@@ -128,6 +129,7 @@ export function usePinLayerSmartDelete({
         dispatch({ type: "NODE_DELETED", nodeId: pinId });
         if (isUnsavedNodeId(pinId)) {
           unsavedDeletesRef.current.add(pinId);
+          dropPendingNode(walkthroughId, pinId);
         } else {
           saved.push(pinId);
         }

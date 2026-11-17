@@ -16,6 +16,12 @@ export type CreateNodeInput = {
   xPct: number;
   yPct: number;
   nodeTypeId?: string | null;
+  /**
+   * The placing device's own id for this Node (KAL-687). A Node placed with no
+   * connection is sent again later; sending the same id returns the Node the
+   * first send made instead of making a second one.
+   */
+  clientId?: string;
 };
 export type CreateNodeResult =
   | {
@@ -34,6 +40,8 @@ export type CreateNodeResult =
       };
     }
   | { ok: false; reason: string };
+
+const CLIENT_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
 
 export async function createNodeAction(
   input: CreateNodeInput,
@@ -58,6 +66,38 @@ export async function createNodeAction(
     permission: "write",
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
+
+  const clientId = input.clientId?.trim() || null;
+  if (clientId !== null && !CLIENT_ID_PATTERN.test(clientId))
+    return { ok: false, reason: "Invalid client id." };
+  if (clientId !== null) {
+    const { data: existing, error: existingError } = await supabase
+      .from("nodes")
+      .select("id,title,page_index,x_pct,y_pct,floor_id,walkthrough_id,node_type_id,updated_at,created_during_recording_id")
+      .eq("walkthrough_id", access.walkthroughId)
+      .eq("client_id", clientId)
+      .is("deleted_at", null)
+      .limit(1)
+      .maybeSingle();
+    if (existingError) return { ok: false, reason: existingError.message };
+    if (existing) {
+      return {
+        ok: true,
+        node: {
+          id: existing.id,
+          title: existing.title,
+          pageIndex: existing.page_index,
+          xPct: Number(existing.x_pct),
+          yPct: Number(existing.y_pct),
+          floorId: existing.floor_id,
+          walkthroughId: existing.walkthrough_id,
+          nodeTypeId: existing.node_type_id ?? null,
+          updatedAt: existing.updated_at,
+          createdDuringRecordingId: existing.created_during_recording_id ?? null,
+        },
+      };
+    }
+  }
 
   const { data: floor, error: floorError } = await supabase
     .from("floors")
@@ -89,7 +129,7 @@ export async function createNodeAction(
     p_walkthrough_id: access.walkthroughId,
     p_floor_id: input.floorId,
     p_owner_id: user.id,
-    p_client_id: randomUUID(),
+    p_client_id: clientId ?? randomUUID(),
     p_page_index: input.pageIndex,
     p_x_pct: input.xPct,
     p_y_pct: input.yPct,
