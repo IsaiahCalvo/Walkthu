@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requestOrigin, safeNextPath } from "@/lib/auth-redirect";
+import {
+  companyDomainFrom,
+  companySignInPage,
+  companySignInRequiredMessage,
+  sessionNeedsCompanySignIn,
+} from "@/lib/company-sign-in";
 import { createClient } from "@/utils/supabase/server";
 
 const CALLBACK_FAILED_MESSAGE =
@@ -24,8 +30,18 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      // A company that asks for its own sign-in: a session made another way
+      // (Google, Microsoft, Kal Voe, an email link) is signed out here and
+      // the sign-in page opens on company sign-in, saying why.
+      if (await sessionNeedsCompanySignIn(supabase)) {
+        await supabase.auth.signOut({ scope: "local" });
+        const domain = companyDomainFrom(data?.user?.email ?? "");
+        return NextResponse.redirect(
+          new URL(companySignInPage(domain, companySignInRequiredMessage(domain), next), origin),
+        );
+      }
       return NextResponse.redirect(new URL(next, origin));
     }
   }

@@ -9,6 +9,14 @@ import {
   requestOrigin,
   safeNextPath,
 } from "@/lib/auth-redirect";
+import {
+  companyDomainFrom,
+  companySignInErrorMessage,
+  companySignInPage,
+  companySignInRequiredFor,
+  companySignInRequiredMessage,
+  sessionNeedsCompanySignIn,
+} from "@/lib/company-sign-in";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
 import { createClient } from "@/utils/supabase/server";
 
@@ -25,6 +33,7 @@ const PASSWORD_MISMATCH_MESSAGE = "The two passwords do not match.";
 const PASSWORD_UPDATE_FAILED_MESSAGE =
   "Could not save the new password. Open the reset link again, or pick a different password.";
 const UPDATE_PASSWORD_PATH = "/auth/update-password";
+const COMPANY_DOMAIN_MISSING_MESSAGE = "Enter your work email or your company's domain.";
 
 /** Where to go after signing in: a same-site path from the form, else Home. */
 function nextFrom(formData: FormData): string {
@@ -52,13 +61,62 @@ export async function signInAction(formData: FormData) {
 
   const supabase = await createClient();
 
+  // A company that asks for its own sign-in for this email's domain: steer
+  // to company sign-in instead of trying the password.
+  if (await companySignInRequiredFor(supabase, email)) {
+    const domain = companyDomainFrom(email);
+    redirect(companySignInPage(domain, companySignInRequiredMessage(domain), next));
+  }
+
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     redirect(authPage(SIGN_IN_ERROR_MESSAGE, next));
   }
 
+  if (await sessionNeedsCompanySignIn(supabase)) {
+    await supabase.auth.signOut({ scope: "local" });
+    const domain = companyDomainFrom(email);
+    redirect(companySignInPage(domain, companySignInRequiredMessage(domain), next));
+  }
+
   redirect(next);
+}
+
+export async function signInWithCompanyAction(formData: FormData) {
+  const typed = formData.get("company");
+  const domain = companyDomainFrom(typed);
+  const next = nextFrom(formData);
+  if (!domain) {
+    redirect(companySignInPage("", COMPANY_DOMAIN_MISSING_MESSAGE, next));
+  }
+
+  const supabase = await createClient();
+  let url: string | null = null;
+  let failure: unknown = null;
+  try {
+    const { data, error } = await supabase.auth.signInWithSSO({
+      domain,
+      options: {
+        // Without redirectTo Supabase sends everyone to the Site URL, which
+        // drops Nightly and preview users on the wrong app.
+        redirectTo: authCallbackUrl(
+          requestOrigin(await headers()),
+          next === "/" ? undefined : next,
+        ),
+      },
+    });
+    if (error) failure = error;
+    else url = data?.url ?? null;
+  } catch (error) {
+    failure = error;
+  }
+
+  if (!url) {
+    redirect(companySignInPage(domain, companySignInErrorMessage(failure, domain), next));
+  }
+
+  redirect(url);
 }
 
 export async function signUpAction(formData: FormData) {

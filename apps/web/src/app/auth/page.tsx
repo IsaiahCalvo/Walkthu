@@ -12,12 +12,18 @@ import {
 import {
   requestPasswordResetAction,
   signInAction,
+  signInWithCompanyAction,
   signInWithOAuthAction,
   signUpAction,
 } from "./actions";
 
 type AuthPageProps = {
-  searchParams: Promise<{ error?: string; view?: string; next?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    view?: string;
+    next?: string;
+    domain?: string;
+  }>;
 };
 
 const inputClassName =
@@ -33,12 +39,12 @@ const formClassName =
   "rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)]";
 
 export default async function AuthPage({ searchParams }: AuthPageProps) {
-  const { error, view, next: nextParam } = await searchParams;
+  const { error, view, next: nextParam, domain } = await searchParams;
   // Where sign-in returns to, such as a Company invite. Home when unset.
   const next = safeNextPath(nextParam);
   const nextField =
     next === "/" ? null : <input type="hidden" name="next" value={next} />;
-  const authHref = (nextView?: "create" | "forgot") => {
+  const authHref = (nextView?: "create" | "forgot" | "company") => {
     const query = new URLSearchParams();
     if (nextView) query.set("view", nextView);
     if (next !== "/") query.set("next", next);
@@ -47,6 +53,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
   };
   const isCreateView = view === "create";
   const isForgotView = view === "forgot";
+  const isCompanyView = view === "company";
   const oauthProviders = enabledOAuthProviders();
 
   return (
@@ -101,6 +108,33 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               />
               <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
                 Send reset link
+              </button>
+              <Link href={authHref()} className={secondaryButtonClassName}>
+                Back to sign in
+              </Link>
+            </form>
+          ) : isCompanyView ? (
+            <form action={signInWithCompanyAction} className={formClassName}>
+              {nextField}
+              <h2 className="text-[15px] font-semibold">Company sign-in</h2>
+              <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
+                For companies that set up their own sign-in, such as Microsoft
+                Entra. You go to your company&apos;s page, then come back here.
+              </p>
+              <label className={labelClassName} htmlFor="company-domain">
+                Work email or company domain
+              </label>
+              <input
+                id="company-domain"
+                name="company"
+                required
+                autoComplete="email"
+                placeholder="you@company.com"
+                defaultValue={domain ?? ""}
+                className={inputClassName}
+              />
+              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
+                Continue
               </button>
               <Link href={authHref()} className={secondaryButtonClassName}>
                 Back to sign in
@@ -203,7 +237,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
             </form>
           )}
 
-          {!isForgotView && oauthProviders.length > 0 ? (
+          {!isForgotView && !isCompanyView ? (
             <form
               action={signInWithOAuthAction}
               className={`${formClassName} mt-4`}
@@ -223,6 +257,14 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                   {OAUTH_PROVIDER_LABELS[provider]}
                 </button>
               ))}
+              <Link href={authHref("company")} className={secondaryButtonClassName}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16" />
+                  <path d="M15 9h4a1 1 0 0 1 1 1v11" />
+                  <path d="M3 21h18M8 8h3M8 12h3M8 16h3" />
+                </svg>
+                Your company&apos;s sign-in
+              </Link>
             </form>
           ) : null}
 
