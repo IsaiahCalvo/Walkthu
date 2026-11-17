@@ -77,6 +77,24 @@ export function retryPendingMediaUpload(
   return next;
 }
 
+export function waitPendingMediaUpload(
+  pendingMediaUploads: ReadonlyMap<string, ReadonlyArray<PendingMediaUpload>>,
+  pinId: string,
+  localId: string,
+): ReadonlyMap<string, ReadonlyArray<PendingMediaUpload>> {
+  const next = new Map(pendingMediaUploads);
+  const existing = next.get(pinId) ?? [];
+  next.set(
+    pinId,
+    existing.map((upload) =>
+      upload.localId === localId
+        ? { ...upload, status: "waiting" as const, error: undefined }
+        : upload,
+    ),
+  );
+  return next;
+}
+
 export function deleteConfirmedMedia(
   confirmedMedia: ReadonlyMap<string, ReadonlyArray<MediaRecord>>,
   pinId: string,

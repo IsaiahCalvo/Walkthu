@@ -1,5 +1,6 @@
 import type { CreateNodeInput, CreateNodeResult } from "@/app/actions/node-actions";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import { dropPendingNodeChange } from "./node-change-outbox";
 import { clearDraft, draftKey, readDraft, writeDraft, type FieldKey } from "./pin-draft-persistence";
 
 /**
@@ -82,6 +83,7 @@ export function listPendingNodes(walkthroughId: string): PendingNode[] {
 }
 
 export function dropPendingNode(walkthroughId: string, tempId: string) {
+  dropPendingNodeChange(walkthroughId, tempId);
   const rows = readAll(walkthroughId);
   const next = rows.filter((row) => row.tempId !== tempId);
   if (next.length !== rows.length) writeAll(walkthroughId, next);
@@ -135,16 +137,20 @@ export function flushPendingNodes(walkthroughId: string, env: FlushNodesEnv): Pr
 async function flushOnce(walkthroughId: string, env: FlushNodesEnv): Promise<number> {
   let sent = 0;
   for (const pending of readAll(walkthroughId)) {
+    // Deleted on this device since the run started.
+    if (!readAll(walkthroughId).some((row) => row.tempId === pending.tempId)) continue;
     const result = await orUnreachable(env.create(createInputFor(pending)));
     if (isUnreachable(result)) break;
-    // Deleted on this device while the send was in flight: the caller's
-    // created-event handler deletes the saved copy.
-    dropPendingNode(walkthroughId, pending.tempId);
+    // Deleted while the send was in flight: the caller's created-event
+    // handler deletes the saved copy.
     if (result.ok) {
+      const rows = readAll(walkthroughId).filter((row) => row.tempId !== pending.tempId);
+      writeAll(walkthroughId, rows);
       moveNodeDrafts(walkthroughId, pending.tempId, result.node.id);
       env.onConfirmed(pending, result.node);
       sent += 1;
     } else {
+      dropPendingNode(walkthroughId, pending.tempId);
       env.onRefused(pending, result.reason);
     }
   }

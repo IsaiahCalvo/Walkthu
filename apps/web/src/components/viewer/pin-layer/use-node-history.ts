@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, type Dispatch } from "react";
+import { restoreNodeAction } from "@/app/actions/node-actions";
 import {
-  deleteNodeAction,
-  restoreNodeAction,
-  updateNodeAction,
-} from "@/app/actions/node-actions";
+  cancelQueuedDelete,
+  deleteNodeKeepingOffline,
+  saveNodeChange,
+} from "./node-change-outbox";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useIsReadonly } from "../viewer-mode";
 import { useViewerActiveState } from "../viewer-active-state";
@@ -64,13 +65,20 @@ export function applyNodeHistoryOpLocally(
   }
 }
 
-export async function saveNodeHistoryOp(op: NodeHistoryOp): Promise<boolean> {
+export async function saveNodeHistoryOp(
+  op: NodeHistoryOp,
+  walkthroughId?: string,
+): Promise<boolean> {
   try {
+    // Offline (KAL-688): moves, Category changes and deletes are kept on this
+    // device and sent later, so Undo and Redo work with no connection too.
     if (op.type === "delete")
-      return (await deleteNodeAction({ nodeId: op.nodeId })).ok;
-    if (op.type === "restore")
+      return (await deleteNodeKeepingOffline(walkthroughId, op.nodeId)).ok;
+    if (op.type === "restore") {
+      if (walkthroughId && cancelQueuedDelete(walkthroughId, op.nodeId)) return true;
       return (await restoreNodeAction({ nodeId: op.nodeId })).ok;
-    return (await updateNodeAction({ nodeId: op.nodeId, ...op.fields })).ok;
+    }
+    return (await saveNodeChange(walkthroughId, op.nodeId, op.fields)).ok;
   } catch {
     return false;
   }
@@ -81,17 +89,17 @@ export async function replayNodeHistoryCommand(
   direction: "undo" | "redo",
   command: NodeHistoryCommand,
   dispatch: Dispatch<PinLayerAction>,
-  save: (op: NodeHistoryOp) => Promise<boolean> = saveNodeHistoryOp,
+  save: (op: NodeHistoryOp, walkthroughId?: string) => Promise<boolean> = saveNodeHistoryOp,
 ): Promise<boolean> {
   const ops = command[direction].ops;
   const inverse = command[direction === "undo" ? "redo" : "undo"].ops;
   for (const op of ops)
     applyNodeHistoryOpLocally(op, dispatch, command.walkthroughId);
   for (let index = 0; index < ops.length; index += 1) {
-    if (await save(ops[index]!)) continue;
+    if (await save(ops[index]!, command.walkthroughId)) continue;
     for (let done = index - 1; done >= 0; done -= 1) {
       const back = inverse[done];
-      if (back) await save(back);
+      if (back) await save(back, command.walkthroughId);
     }
     for (const back of inverse) {
       applyNodeHistoryOpLocally(back, dispatch, command.walkthroughId);

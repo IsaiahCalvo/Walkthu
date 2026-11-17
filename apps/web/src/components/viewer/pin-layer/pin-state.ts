@@ -10,6 +10,7 @@ import {
   failPendingMediaUpload,
   pruneUploadedPendingUploads,
   retryPendingMediaUpload,
+  waitPendingMediaUpload,
 } from "./pin-state-media";
 import { confirmOptimisticNode, removeOptimisticNode } from "./pin-state-nodes";
 
@@ -20,7 +21,8 @@ export type PendingMediaUpload = {
   localId: string;
   fileName: string;
   kind: "photo" | "video";
-  status: "uploading" | "uploaded" | "error";
+  /** "waiting": kept on this device until the connection is back (KAL-688). */
+  status: "uploading" | "uploaded" | "error" | "waiting";
   mediaId?: string;
   error?: string;
   // 03.5-09l: retained on the pending entry so the in-carousel Retry button
@@ -191,6 +193,8 @@ export type PinLayerAction =
   // in-carousel Retry button before re-firing uploadPinMedia. The popup
   // listens for the next FAILED/CONFIRMED to settle the entry.
   | { type: "MEDIA_UPLOAD_RETRY"; pinId: string; localId: string }
+  // Offline (KAL-688): kept on this device; uploads when the connection is back.
+  | { type: "MEDIA_UPLOAD_WAITING"; pinId: string; localId: string }
   // Confirmed: remove the pending entry AND push the real MediaRecord into
   // confirmedMedia so the carousel sees it instantly.
   | {
@@ -401,9 +405,19 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     }
     case "OPTIMISTIC_NODE_CONFIRMED": {
       const next = confirmOptimisticNode(state, action.tempId, action.node);
+      // Photos added while it waited (KAL-688) follow it to its saved id.
+      const waitingMedia = state.pendingMediaUploads.get(action.tempId);
+      let pendingMediaUploads = state.pendingMediaUploads;
+      if (waitingMedia) {
+        const moved = new Map(state.pendingMediaUploads);
+        moved.delete(action.tempId);
+        moved.set(action.node.id, [...(moved.get(action.node.id) ?? []), ...waitingMedia]);
+        pendingMediaUploads = moved;
+      }
       return {
         ...state,
         ...next,
+        pendingMediaUploads,
       };
     }
     case "OPTIMISTIC_NODE_REMOVED": {
@@ -479,6 +493,16 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         pendingMediaUploads: pruneUploadedPendingUploads(
           state.pendingMediaUploads,
           action.pinId,
+        ),
+      };
+    }
+    case "MEDIA_UPLOAD_WAITING": {
+      return {
+        ...state,
+        pendingMediaUploads: waitPendingMediaUpload(
+          state.pendingMediaUploads,
+          action.pinId,
+          action.localId,
         ),
       };
     }

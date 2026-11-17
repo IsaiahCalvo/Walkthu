@@ -33,6 +33,7 @@ function render(
 }
 
 vi.mock("@/app/actions/node-actions", () => ({
+  deleteNodeAction: vi.fn(),
   createNodeAction: vi.fn(async () => ({ ok: false })),
   updateNodeAction: vi.fn(async () => ({ ok: true })),
 }));

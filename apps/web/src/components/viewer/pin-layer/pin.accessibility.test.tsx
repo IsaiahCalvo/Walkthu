@@ -15,6 +15,7 @@ vi.mock("./pin-drag", () => ({
 }));
 
 vi.mock("@/app/actions/node-actions", () => ({
+  deleteNodeAction: vi.fn(),
   updateNodeAction: vi.fn(),
 }));
 

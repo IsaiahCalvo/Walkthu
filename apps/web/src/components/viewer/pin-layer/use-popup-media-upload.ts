@@ -1,10 +1,9 @@
 "use client";
 
 import { useRef, type ChangeEvent, type Dispatch } from "react";
-import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
-import { uploadPinMedia } from "@/lib/pin-media";
+import { dropPendingMedia } from "@/lib/pending-media";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import type { MediaRecord } from "@/lib/walkthroughs";
+import { uploadOrKeepMedia } from "./media-upload-or-keep";
 import type { PendingMediaUpload, PinLayerAction } from "./pin-state";
 
 export const MAX_MEDIA_FILES = 10; // UI-SPEC default: max-files-at-once 10
@@ -27,52 +26,8 @@ export function usePopupMediaUpload({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function startUpload(localId: string, file: File, kind: PopupMediaKind) {
-    void (async () => {
-      const result = await uploadPinMedia({ nodeId, file });
-      if (!result.ok) {
-        dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: nodeId, localId, error: result.reason });
-        dispatchWalkthroughEvent("walkthrough.media.failed", {
-          walkthroughId,
-          nodeId,
-          localId,
-          kind,
-          counted: true,
-        });
-        return;
-      }
-      const urlRes = await getSignedReadUrlForMediaAssetAction({
-        mediaAssetId: result.mediaAssetId,
-      });
-      if (!urlRes.ok) {
-        dispatch({ type: "MEDIA_UPLOAD_FAILED", pinId: nodeId, localId, error: urlRes.reason });
-        dispatchWalkthroughEvent("walkthrough.media.failed", {
-          walkthroughId,
-          nodeId,
-          localId,
-          kind,
-          counted: true,
-        });
-        return;
-      }
-      const record: MediaRecord = {
-        id: result.mediaAssetId,
-        kind,
-        node_id: nodeId,
-        captured_at_ms: Date.now(),
-        storage_path: "",
-        created_during_recording_id: result.createdDuringRecordingId,
-        createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
-        signedUrl: urlRes.signedReadUrl,
-      };
-      dispatch({ type: "MEDIA_UPLOAD_CONFIRMED", pinId: nodeId, localId, record });
-      dispatchWalkthroughEvent("walkthrough.media.confirmed", {
-        walkthroughId,
-        nodeId,
-        mediaId: record.id,
-        kind,
-        counted: true,
-      });
-    })();
+    // Offline (KAL-688): the file is kept on this device and uploads later.
+    void uploadOrKeepMedia({ dispatch, walkthroughId, nodeId, localId, file, kind });
   }
 
   function onFilesSelected(e: ChangeEvent<HTMLInputElement>) {
@@ -126,6 +81,7 @@ export function usePopupMediaUpload({
 
   function onDismissMediaUpload(localId: string) {
     dispatch({ type: "MEDIA_UPLOAD_DISMISSED", pinId: nodeId, localId });
+    void dropPendingMedia(localId);
   }
 
   return {

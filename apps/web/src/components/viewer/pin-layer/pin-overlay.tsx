@@ -48,6 +48,7 @@ import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { keepPendingNode } from "./node-outbox";
+import { dropPendingNodeChange } from "./node-change-outbox";
 import { confirmPlacedNode } from "./confirm-placed-node";
 
 export type PinOverlayProps = {
@@ -364,6 +365,7 @@ function PinOverlayComponent({
       ) {
         return;
       }
+      dropPendingNodeChange(walkthroughId, tempId);
       dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: tempId });
       dispatchWalkthroughEvent("walkthrough.node.createFailed", {
         walkthroughId,

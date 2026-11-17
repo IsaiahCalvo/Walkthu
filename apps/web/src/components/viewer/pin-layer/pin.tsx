@@ -27,7 +27,7 @@ import {
   pinScreenStyle,
 } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
-import { updateNodeAction } from "@/app/actions/node-actions";
+import { saveNodeChange } from "./node-change-outbox";
 import { useViewerActiveState } from "../viewer-active-state";
 import { nodeUpdateCommand } from "./node-history";
 import { useRecordNodeHistory } from "./use-node-history";
@@ -232,8 +232,8 @@ export function Pin({
       dispatch({ type: "DRAG_ENDED" });
       clearInlineStyles(newXPct, newYPct);
 
-      const result = await updateNodeAction({
-        nodeId: pinId,
+      // Offline (KAL-688): the move is kept on this device and sent later.
+      const result = await saveNodeChange(viewerWalkthroughId, pinId, {
         xPct: newXPct,
         yPct: newYPct,
         pageIndex,

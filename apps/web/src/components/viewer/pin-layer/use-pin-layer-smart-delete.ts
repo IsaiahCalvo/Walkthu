@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
-import { deleteNodeAction } from "@/app/actions/node-actions";
 import {
   addWalkthroughEventListener,
   dispatchWalkthroughEvent,
@@ -16,6 +15,7 @@ import { useViewerActiveState } from "../viewer-active-state";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import { advanceDeleteQueue, isUnsavedNodeId } from "./smart-delete-behavior";
 import { dropPendingNode } from "./node-outbox";
+import { deleteNodeKeepingOffline } from "./node-change-outbox";
 import { getNodeContentDetails as getNodeContentDetailsFromModel } from "./pin-layer-model";
 import type { PinLayerAction, PinLayerState } from "./pin-state";
 import { nodeDeleteCommand } from "./node-history";
@@ -93,9 +93,8 @@ export function usePinLayerSmartDelete({
 
   const deleteNodeOnServer = useCallback(
     async (nodeId: string): Promise<boolean> => {
-      const result = await deleteNodeAction({ nodeId }).catch(() => ({
-        ok: false as const,
-      }));
+      // Offline (KAL-688): the delete is kept on this device and sent later.
+      const result = await deleteNodeKeepingOffline(walkthroughId, nodeId);
       if (result.ok) {
         dispatchWalkthroughEvent("walkthrough.node.deleted", {
           walkthroughId,

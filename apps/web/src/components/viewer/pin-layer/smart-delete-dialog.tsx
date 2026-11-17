@@ -10,12 +10,13 @@ import {
   CONFIRM_DELETE_BTN_CLASS,
   CONFIRM_KEEP_BTN_CLASS,
 } from "./smart-delete-dialog-styles";
-import { deleteNodeAction } from "@/app/actions/node-actions";
+import { deleteNodeKeepingOffline } from "./node-change-outbox";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
-import { orUnreachable } from "@/lib/server-reach";
 
 export type SmartDeleteDialogProps = {
   open: boolean;
+  /** Lets a delete made offline wait on this device (KAL-688). */
+  walkthroughId?: string;
   nodeId: string | null;
   nodeTitle?: string | null;
   attachedContent?: string[];
@@ -31,6 +32,7 @@ const DELETE_COPY = "Delete Node";
 
 export function SmartDeleteDialog({
   open,
+  walkthroughId,
   nodeId,
   nodeTitle,
   attachedContent = [],
@@ -53,7 +55,7 @@ export function SmartDeleteDialog({
     if (!nodeId) return;
     onDeleted?.(nodeId);
     startTransition(async () => {
-      const result = await orUnreachable(deleteNodeAction({ nodeId }));
+      const result = await deleteNodeKeepingOffline(walkthroughId, nodeId);
       if (result.ok) {
         dispatchWalkthroughEvent("walkthrough.node.deleted", { nodeId });
         onDeleteConfirmed?.(nodeId);

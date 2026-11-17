@@ -131,6 +131,7 @@ export function PendingMediaSlide({
 }) {
   const isUploading = entry.status === "uploading";
   const isUploaded = entry.status === "uploaded";
+  const isWaiting = entry.status === "waiting";
   const isPendingImage = entry.kind === "photo";
   const isPendingVideo = entry.kind === "video";
   const pendingFallback = isUploading ? (
@@ -143,7 +144,7 @@ export function PendingMediaSlide({
         {entry.fileName}
       </span>
     </>
-  ) : isUploaded ? (
+  ) : isUploaded || isWaiting ? (
     <span className="line-clamp-2 break-all text-[10px] leading-tight text-[var(--text-secondary)]">
       {entry.fileName}
     </span>
@@ -158,7 +159,7 @@ export function PendingMediaSlide({
       <div
         className={`${thumbClass} flex flex-col items-center justify-center gap-1 px-1 text-center`}
       >
-        {(isUploading || isUploaded) &&
+        {(isUploading || isUploaded || isWaiting) &&
         entry.file &&
         (isPendingImage || isPendingVideo) ? (
           <PendingMediaPreview
@@ -184,6 +185,24 @@ export function PendingMediaSlide({
           </>
         )}
       </div>
+
+      {isWaiting && (
+        <div className="mt-1 flex flex-col items-center gap-1" data-testid="media-pending-waiting">
+          <span className="text-center text-[10px] leading-tight text-[var(--text-secondary)]">
+            Waiting to upload
+          </span>
+          {onDismiss && (
+            <button
+              type="button"
+              onClick={() => onDismiss(entry.localId)}
+              className="rounded px-2 py-0.5 text-[10px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+              data-testid="media-pending-remove"
+            >
+              Remove
+            </button>
+          )}
+        </div>
+      )}
 
       {entry.status === "error" && (
         <div className="mt-1 flex items-center justify-center gap-1">

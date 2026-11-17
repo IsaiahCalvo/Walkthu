@@ -4,6 +4,9 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { confirmPlacedNode } from "./confirm-placed-node";
 import { resendDrafts } from "./draft-resend";
 import { flushPendingNodes, listPendingNodes } from "./node-outbox";
+import { flushPendingNodeChanges, listPendingNodeChanges } from "./node-change-outbox";
+import { listPendingMedia } from "@/lib/pending-media";
+import { flushPendingMedia } from "./media-upload-or-keep";
 import type { PinLayerAction } from "./pin-state";
 
 /**
@@ -39,6 +42,41 @@ export function usePendingNodes({
       });
     }
 
+    // Moves, Category changes and deletes made offline (KAL-688).
+    for (const change of listPendingNodeChanges(walkthroughId)) {
+      if (change.deleted) {
+        dispatch({ type: "NODE_DELETED", nodeId: change.nodeId });
+        continue;
+      }
+      const { xPct, yPct, nodeTypeId, title } = change.fields;
+      if (typeof xPct === "number" && typeof yPct === "number") {
+        dispatch({ type: "NODE_POSITION_OPTIMISTIC", pinId: change.nodeId, xPct, yPct });
+      }
+      if (nodeTypeId !== undefined) {
+        dispatch({ type: "NODE_TYPE_OPTIMISTIC", pinId: change.nodeId, nodeTypeId });
+      }
+      if (typeof title === "string") {
+        dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: change.nodeId, title });
+      }
+    }
+
+    // Photos and videos added offline (KAL-688) show again, marked waiting.
+    void listPendingMedia(walkthroughId).then((rows) => {
+      for (const media of rows) {
+        dispatch({
+          type: "MEDIA_UPLOAD_STARTED",
+          pinId: media.nodeId,
+          upload: {
+            localId: media.localId,
+            fileName: media.file.name,
+            kind: media.kind,
+            status: "waiting",
+            file: media.file,
+          },
+        });
+      }
+    });
+
     let cancelled = false;
     const flush = () => {
       void flushPendingNodes(walkthroughId, {
@@ -57,8 +95,10 @@ export function usePendingNodes({
           });
         },
       })
-        .then((sent) => {
+        .then(async (sent) => {
           if (sent > 0) void resendDrafts(walkthroughId);
+          await flushPendingNodeChanges(walkthroughId);
+          if (!cancelled) await flushPendingMedia(walkthroughId, dispatch);
         })
         .catch(() => undefined);
     };

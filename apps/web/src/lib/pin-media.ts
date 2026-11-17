@@ -138,18 +138,9 @@ async function prepAndUpload(args: {
       code: "transport",
     };
   }
-
-  const finalize = await finalizeWalkthroughMediaAction({
-    mediaAssetId: prep.mediaAssetId,
-  });
-  if (!finalize.ok) {
-    return {
-      ok: false,
-      reason: finalize.reason,
-      transient: false,
-      code: "server",
-    };
-  }
+  // A Node's file is checked and made visible by attachMediaAction in
+  // uploadPinMedia. finalizeWalkthroughMediaAction is for walkthrough-wide
+  // media only: it refuses a file that belongs to a Node.
 
   return {
     ok: true,
@@ -263,6 +254,7 @@ export async function uploadPinMedia(args: {
     mediaAssetId: attempt.mediaAssetId,
   });
   if (!finalize.ok) {
+    await deleteMediaAction({ mediaAssetId: attempt.mediaAssetId }).catch(() => {});
     return { ok: false, reason: finalize.reason, code: "server" };
   }
 

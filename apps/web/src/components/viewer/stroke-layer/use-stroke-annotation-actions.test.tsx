@@ -503,6 +503,67 @@ describe("useStrokeAnnotationActions", () => {
     });
   });
 
+  it("keeps offline edits to a saved mark in order and sends them once back online (KAL-688)", async () => {
+    window.localStorage.clear();
+    mutateSavedAnnotationsAction.mockRejectedValue(new Error("Failed to fetch"));
+    const { result, state } = renderActions();
+    // Let the opening try of the (empty) queue finish.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await act(() => result.current.handleStrokeUpdated(annotation(), next));
+    // Kept on screen with the revision the server will give it.
+    expect(state.setAnnotationPatch).toHaveBeenLastCalledWith(
+      annotationId,
+      expect.objectContaining({ stroke: next, revision: 6 }),
+    );
+    expect(result.current.mutationError?.message).toMatch(/kept on this device/);
+
+    // A second edit, still offline, lines up behind the first: it is never
+    // sent ahead of it (the only call is a try of the queue, oldest first).
+    const third: AnnotationStroke = { ...next, color: "#ff0000" };
+    await act(() => result.current.handleStrokeUpdated(annotation(annotationId, 6), third));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    const offlineCalls = mutateSavedAnnotationsAction.mock.calls.length;
+    expect(
+      mutateSavedAnnotationsAction.mock.calls.map((call) => call[0].operations[0].expectedRevision),
+    ).toEqual(Array(offlineCalls).fill(5));
+    expect(window.localStorage.getItem(`walkthru:pending-mark-changes:${walkthroughId}`)).toContain("ff0000");
+
+    mutateSavedAnnotationsAction.mockImplementation(async (input: { operations: Array<{ expectedRevision: number; stroke: AnnotationStroke }> }) => ({
+      ok: true,
+      mutationId: "m",
+      annotations: [
+        {
+          id: annotationId,
+          revision: input.operations[0]!.expectedRevision + 1,
+          updatedAt: "saved",
+          deletedAt: null,
+          stroke: input.operations[0]!.stroke,
+        },
+      ],
+    }));
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+    });
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(offlineCalls + 2));
+    const sentRevisions = mutateSavedAnnotationsAction.mock.calls
+      .slice(offlineCalls)
+      .map((call) => call[0].operations[0].expectedRevision);
+    expect(sentRevisions).toEqual([5, 6]);
+    await waitFor(() =>
+      expect(state.setAnnotationPatch).toHaveBeenLastCalledWith(annotationId, {
+        stroke: expect.objectContaining({ color: "#ff0000" }),
+        revision: 7,
+        updated_at: "saved",
+      }),
+    );
+    expect(window.localStorage.getItem(`walkthru:pending-mark-changes:${walkthroughId}`)).toBeNull();
+    mutateSavedAnnotationsAction.mockReset();
+  });
+
   it("serializes mutations so a later outcome cannot arrive out of order", async () => {
     let finish!: (value: unknown) => void;
     mutateSavedAnnotationsAction.mockReturnValue(
