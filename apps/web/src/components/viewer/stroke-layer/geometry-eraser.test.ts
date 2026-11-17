@@ -181,7 +181,7 @@ describe("eraseStrokeGeometry", () => {
     expect(result.geometry.geometry.type).toBe("outline");
   });
 
-  it("matches non-scaling centerline width at the current zoom", () => {
+  it("keeps centerline width in page px at any zoom", () => {
     const normal = erase();
     const zoomed = eraseStrokeGeometry({
       stroke: base,
@@ -207,7 +207,7 @@ describe("eraseStrokeGeometry", () => {
       .flat(2)
       .map((point) => point.yPct);
     expect(Math.max(...normalY) - Math.min(...normalY)).toBeCloseTo(0.02, 4);
-    expect(Math.max(...zoomedY) - Math.min(...zoomedY)).toBeCloseTo(0.01, 4);
+    expect(Math.max(...zoomedY) - Math.min(...zoomedY)).toBeCloseTo(0.02, 4);
   });
 
   it("fails safely for malformed segment metadata and pathological work", () => {

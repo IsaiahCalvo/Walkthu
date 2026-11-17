@@ -73,7 +73,9 @@ export function TemplatesTab({ userId }: { userId: string }) {
     <View style={[styles.screen, { paddingTop: insets.top + 10 }]}>
       <View style={styles.titleRow}>
         <Text style={type.screenTitle}>Templates</Text>
-        <Text style={styles.count}>{rows?.length ?? ""}</Text>
+        <Text style={styles.count}>
+          {rows ? `${rows.length} template${rows.length === 1 ? "" : "s"}` : ""}
+        </Text>
       </View>
       <Text style={[type.meta, styles.lead]}>Edit Templates and Categories on the web. New nodes on this phone use them.</Text>
       {offline ? <Text style={[type.meta, styles.offline]}>Offline. Showing the last saved copy.</Text> : null}
@@ -108,7 +110,7 @@ export function TemplatesTab({ userId }: { userId: string }) {
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   titleRow: { flexDirection: "row", alignItems: "baseline", gap: 10, paddingHorizontal: 16 },
-  count: { fontFamily: fonts.mono, fontSize: 13, color: colors.inkMuted },
+  count: { fontFamily: fonts.medium, fontSize: 13, color: colors.inkSoft },
   lead: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12 },
   offline: { paddingHorizontal: 16, paddingBottom: 10, color: colors.accent },
   wrap: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },

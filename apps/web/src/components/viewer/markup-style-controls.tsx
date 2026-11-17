@@ -8,6 +8,7 @@
  * settings look the same wherever they show.
  */
 
+import { pagePxToPt, ptToPagePx } from "./markup-units";
 import {
   useCallback,
   useLayoutEffect,
@@ -305,10 +306,10 @@ export function WidthPill({
   value,
   onChange,
   label = "Width",
-  unit = "px",
+  unit = "pt",
   presets = MARKUP_WIDTHS,
   min = 1,
-  max = 200,
+  max = 150,
   shape = "line",
   width,
 }: {
@@ -322,10 +323,10 @@ export function WidthPill({
   shape?: "line" | "dot";
   width?: string;
 }) {
-  const shown = Math.round(value * 10) / 10;
+  const shown = pagePxToPt(value);
   return (
     <PillMenu label={label} value={`${shown} ${unit}`} width={width} sizeCard testId="markup-width-pill">
-      {(close) => <SizeCard value={shown} onChange={onChange} close={close} label={label} unit={unit} presets={presets} min={min} max={max} shape={shape} />}
+      {(close) => <SizeCard value={shown} onChange={(pt) => onChange(ptToPagePx(pt))} close={close} label={label} unit={unit} presets={presets} min={min} max={max} shape={shape} />}
     </PillMenu>
   );
 }
@@ -592,3 +593,5 @@ export function ColourCluster({
     </span>
   );
 }
+
+export { PT_PER_PAGE_PX, pagePxToPt, ptToPagePx } from "./markup-units";

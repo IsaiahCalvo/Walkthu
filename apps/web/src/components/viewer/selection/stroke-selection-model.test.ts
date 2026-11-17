@@ -27,12 +27,14 @@ describe("saved stroke selection geometry", () => {
     });
   });
 
-  it("keeps non-scaling stroke padding stable across zoom", () => {
-    expect(selectionBBox(stroke, 400, 200, 0.5)).toEqual({
-      left: 79,
-      top: 59,
-      width: 82,
-      height: 42,
+  it("pads by half the ink width in page px, at any zoom", () => {
+    const atHalf = selectionBBox(stroke, 400, 200, 0.5);
+    expect(atHalf).toEqual(selectionBBox(stroke, 400, 200, 2));
+    expect(atHalf).toEqual({
+      left: 78,
+      top: 58,
+      width: 84,
+      height: 44,
     });
   });
 

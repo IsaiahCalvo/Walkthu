@@ -132,7 +132,6 @@ export function ArrowheadMarks({
       strokeWidth={stroke.widthPx}
       strokeLinecap="round"
       strokeLinejoin="round"
-      vectorEffect="non-scaling-stroke"
       style={{ pointerEvents: "none" }}
     >
       {parts.map((part, index) =>
@@ -144,7 +143,6 @@ export function ArrowheadMarks({
             cy={part.cy}
             r={part.r}
             fill="none"
-            vectorEffect="non-scaling-stroke"
           />
         ) : (
           <path
@@ -153,7 +151,6 @@ export function ArrowheadMarks({
             d={`M ${part.points.map((point) => `${point.x} ${point.y}`).join(" L ")}${part.closed ? " Z" : ""}`}
             fill={part.filled ? stroke.color : "none"}
             fillOpacity={part.filled ? stroke.opacity : undefined}
-            vectorEffect="non-scaling-stroke"
           />
         ),
       )}

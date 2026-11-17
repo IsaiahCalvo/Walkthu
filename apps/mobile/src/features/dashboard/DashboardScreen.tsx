@@ -140,7 +140,9 @@ export function DashboardScreen({
     <View style={[styles.screen, { paddingTop: insets.top + 10 }]}>
       <View style={styles.titleRow}>
         <Text style={type.screenTitle}>Walkthroughs</Text>
-        <Text style={styles.count}>{walkthroughs.length}</Text>
+        <Text style={styles.count}>
+          {walkthroughs.length} walkthrough{walkthroughs.length === 1 ? "" : "s"}
+        </Text>
       </View>
 
       <View style={styles.tools}>
@@ -200,7 +202,7 @@ export function DashboardScreen({
                   style={({ pressed }) => [styles.rowMain, pressed && styles.rowPressed]}
                 >
                   <View style={styles.rowText}>
-                    <Text style={type.title} numberOfLines={1}>
+                    <Text style={styles.rowTitle} numberOfLines={1}>
                       {walkthrough.name}
                     </Text>
                     <Text style={type.meta} numberOfLines={1}>
@@ -292,29 +294,29 @@ export function DashboardScreen({
 const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   titleRow: { flexDirection: "row", alignItems: "baseline", gap: 10, paddingHorizontal: 16 },
-  count: { fontFamily: fonts.mono, fontSize: 13, color: colors.inkMuted },
-  tools: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 12 },
+  count: { fontFamily: fonts.medium, fontSize: 13, color: colors.inkSoft },
+  tools: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
   search: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    height: 40,
+    height: 34,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
+    borderColor: colors.edge,
     borderRadius: radius,
     backgroundColor: colors.paper,
   },
-  searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.ink, paddingVertical: 0 },
+  searchInput: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.ink, paddingVertical: 0 },
   sort: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    height: 40,
+    height: 34,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: colors.ruleStrong,
+    borderColor: colors.edge,
     borderRadius: radius,
     backgroundColor: colors.paper,
   },
@@ -358,7 +360,8 @@ const useStyles = makeStyles((colors) => ({
   row: { flexDirection: "row", alignItems: "stretch" },
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.ruleStrong },
   dots: { width: 28, alignItems: "center", justifyContent: "center" },
-  rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingRight: 10 },
+  rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 9, paddingRight: 12 },
+  rowTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
   rowPressed: { backgroundColor: colors.pressed },
   pressed: { backgroundColor: colors.pressed },
   menu: {

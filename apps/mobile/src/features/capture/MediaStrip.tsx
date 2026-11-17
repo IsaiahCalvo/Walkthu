@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 import { ImageOff, Play, X } from "lucide-react-native";
 import type { LocalMediaAsset } from "@/storage/localDatabase";
 import { fonts } from "@/theme";
@@ -66,6 +67,8 @@ export function MediaStrip({ media }: { media: readonly LocalMediaAsset[] }) {
 
       <Modal visible={Boolean(viewing)} animationType="fade" onRequestClose={() => setViewing(null)}>
         <View style={styles.viewer}>
+          {/* The viewer is black in both modes, so the clock and battery stay white over it. */}
+          {viewing ? <StatusBar style="light" /> : null}
           {viewing ? (
             <Image
               source={{ uri: viewing.local_path }}
