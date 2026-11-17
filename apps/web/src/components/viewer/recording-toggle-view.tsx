@@ -10,6 +10,7 @@ export function RecordingToggleView({
   isPending,
   isUploading,
   error,
+  errorTone = "danger",
   onStart,
   onPause,
   onResume,
@@ -23,6 +24,8 @@ export function RecordingToggleView({
   isPending: boolean;
   isUploading: boolean;
   error: string | null;
+  /** "info" for good news that still needs saying (KAL-684: kept on the device). */
+  errorTone?: "danger" | "info";
   onStart: () => void;
   onPause: () => void;
   onResume: () => void;
@@ -114,8 +117,8 @@ export function RecordingToggleView({
       {error ? (
         <>
           <span
-            role="alert"
-            className="text-[12px] text-[var(--danger-text)] max-sm:hidden"
+            role={errorTone === "info" ? "status" : "alert"}
+            className={`text-[12px] max-sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
           >
             {error}
           </span>
@@ -126,9 +129,9 @@ export function RecordingToggleView({
             ? null
             : createPortal(
                 <div
-                  role="alert"
+                  role={errorTone === "info" ? "status" : "alert"}
                   onClick={onDismissError}
-                  className="viewer-editorial fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+96px)] z-[120] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12px] leading-5 text-[var(--danger-text)] shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden"
+                  className={`viewer-editorial fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+96px)] z-[120] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[12px] leading-5 shadow-[0_12px_30px_rgba(0,0,0,0.55)] sm:hidden ${errorTone === "info" ? "text-[var(--text-secondary)]" : "text-[var(--danger-text)]"}`}
                 >
                   {error}
                 </div>,

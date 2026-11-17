@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  clampedRecordingEnd,
   computePausedDurationMs,
   computeRecordingDurationMs,
   deriveRecordingLifecycleState,
@@ -34,5 +35,24 @@ describe("recording lifecycle", () => {
         pausedDurationMs: 20_000,
       }),
     ).toBe(40_000);
+  });
+
+  // KAL-684: a recording stopped offline is ended later with Stop's time.
+  it("ends a recording at the time Stop was pressed, kept between start and now", () => {
+    const startedAt = "2026-05-01T12:00:00.000Z";
+    const now = new Date("2026-05-01T13:00:00.000Z");
+    expect(
+      clampedRecordingEnd({ requested: "2026-05-01T12:10:00.000Z", startedAt, now }).toISOString(),
+    ).toBe("2026-05-01T12:10:00.000Z");
+    expect(
+      clampedRecordingEnd({ requested: "2026-05-01T14:00:00.000Z", startedAt, now }).toISOString(),
+    ).toBe(now.toISOString());
+    expect(
+      clampedRecordingEnd({ requested: "2026-05-01T11:00:00.000Z", startedAt, now }).toISOString(),
+    ).toBe(startedAt);
+    expect(clampedRecordingEnd({ requested: "not a time", startedAt, now }).toISOString()).toBe(
+      now.toISOString(),
+    );
+    expect(clampedRecordingEnd({ startedAt, now }).toISOString()).toBe(now.toISOString());
   });
 });
