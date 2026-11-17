@@ -311,18 +311,20 @@ describe("createSignedUploadUrlAction storage path canonicalization", () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.storagePath).toMatch(/\/New document\.pdf$/);
-    expect(result.storagePath).not.toContain("%20");
+    // KAL-772: the stored name has no space, so Storage returns the same
+    // path and the database's %20 rewrite never runs as the person.
+    expect(result.storagePath).toMatch(/\/New-document\.pdf$/);
+    expect(result.storagePath).not.toContain("%");
     expect(adminMocks.rpc).toHaveBeenCalledWith(
       "create_walkthrough_pdf_upload_scaffold",
       expect.objectContaining({
         p_original_filename: "New document.pdf",
-        p_storage_path: expect.stringContaining("New%20document.pdf"),
+        p_storage_path: expect.stringContaining("/New-document.pdf"),
       }),
     );
-    expect(adminMocks.rpc).toHaveBeenCalledWith(
+    expect(adminMocks.rpc).not.toHaveBeenCalledWith(
       "rebind_walkthrough_upload_scaffold_path",
-      expect.objectContaining({ p_storage_path: result.storagePath }),
+      expect.anything(),
     );
   });
 
