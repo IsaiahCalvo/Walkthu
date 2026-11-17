@@ -191,10 +191,46 @@ async function onePagePdf(
   return out.save();
 }
 
+type Left = { plainNodes: number; noPage: number };
+
 /** The `.kvjob` file's bytes and its package. */
 export async function writeWalkPackageZip(
   input: WalkPackageZipInput,
-): Promise<{ bytes: Uint8Array; package: KvjobPackage; left: { plainNodes: number; noPage: number } }> {
+): Promise<{ bytes: Uint8Array; package: KvjobPackage; left: Left }> {
+  const built = await buildWalkPackageZip(input);
+  const bytes = await built.zip.generateAsync(ZIP_OPTIONS);
+  return { bytes, package: built.package, left: built.left };
+}
+
+/**
+ * The `.kvjob` file as a stream, so a big job file is sent as it is written
+ * instead of held whole in one response body.
+ */
+export async function streamWalkPackageZip(
+  input: WalkPackageZipInput,
+): Promise<{ stream: ReadableStream<Uint8Array>; package: KvjobPackage; left: Left }> {
+  const built = await buildWalkPackageZip(input);
+  const source = built.zip.generateInternalStream(ZIP_OPTIONS);
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      source
+        .on("data", (chunk: Uint8Array) => controller.enqueue(chunk))
+        .on("error", (error: Error) => controller.error(error))
+        .on("end", () => controller.close())
+        .resume();
+    },
+    cancel() {
+      source.pause();
+    },
+  });
+  return { stream, package: built.package, left: built.left };
+}
+
+const ZIP_OPTIONS = { type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 6 } } as const;
+
+async function buildWalkPackageZip(
+  input: WalkPackageZipInput,
+): Promise<{ zip: JSZip; package: KvjobPackage; left: Left }> {
   const notes: string[] = [];
   const planned = await planPages(input, notes);
   const turns = pageRotations(planned, input.pageOrder ?? []);
@@ -232,6 +268,5 @@ export async function writeWalkPackageZip(
   zip.file("library.json", JSON.stringify(built.library, null, 1));
   // No folder entries: the zip holds only the files, as Plot writes it.
   for (const file of files) zip.file(file.path, file.bytes, { createFolders: false });
-  const bytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 6 } });
-  return { bytes, package: built.package, left: built.left };
+  return { zip, package: built.package, left: built.left };
 }

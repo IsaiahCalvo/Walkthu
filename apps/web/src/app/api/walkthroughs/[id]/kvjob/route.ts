@@ -2,7 +2,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { walkPackageFileName } from "@/lib/suite/walk-package";
 import { loadWalkPackageInput } from "@/lib/suite/walk-package-load";
-import { writeWalkPackageZip } from "@/lib/suite/walk-package-zip";
+import { streamWalkPackageZip } from "@/lib/suite/walk-package-zip";
 import { createClient } from "@/utils/supabase/server";
 
 export const runtime = "nodejs";
@@ -15,7 +15,8 @@ const PRIVATE = { "Cache-Control": "private, no-store" };
 
 /**
  * Send to Plot (KAL-616): the walk as a `.kvjob` job file Plot opens. Behind
- * the Nightly `suite` flag, as every suite part in Walkthru is.
+ * the Nightly `suite` flag, as every suite part in Walkthru is. The file is
+ * streamed as it is written, so a big job file is not one response body.
  */
 export async function GET(_request: Request, ctx: { params: Params }): Promise<Response> {
   if (!isWebFeatureOn("suite")) return new Response("Not found", { status: 404, headers: PRIVATE });
@@ -25,22 +26,20 @@ export async function GET(_request: Request, ctx: { params: Params }): Promise<R
   }
   const { id } = await ctx.params;
   const supabase = await createClient();
-  let built: { bytes: Uint8Array<ArrayBuffer>; name: string } | null;
+  let built: { stream: ReadableStream<Uint8Array>; name: string } | null;
   try {
     const input = await loadWalkPackageInput(supabase, id);
-    built = input ? { bytes: new Uint8Array((await writeWalkPackageZip(input)).bytes), name: input.walk.name } : null;
+    built = input ? { stream: (await streamWalkPackageZip(input)).stream, name: input.walk.name } : null;
   } catch (error) {
     console.error("[kvjob] could not write the job file", { walkthroughId: id, error });
     return new Response("We couldn't make the job file. Try again.", { status: 500, headers: PRIVATE });
   }
   if (!built) return new Response("Walkthrough not found", { status: 404, headers: PRIVATE });
-  const { bytes } = built;
   const fileName = walkPackageFileName(built.name);
-  return new Response(bytes, {
+  return new Response(built.stream, {
     headers: {
       ...PRIVATE,
       "Content-Type": "application/zip",
-      "Content-Length": String(bytes.byteLength),
       "Content-Disposition": `attachment; filename="${fileName.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
       "X-Content-Type-Options": "nosniff",
     },
