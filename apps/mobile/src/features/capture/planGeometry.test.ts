@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropSpot, fitPage } from "./planGeometry";
+import { dropSpot, focusRect, fitPage } from "./planGeometry";
 
 describe("fitPage", () => {
   it("fits a wide plan to the width of a tall phone", () => {
@@ -23,5 +23,29 @@ describe("dropSpot", () => {
 
   it("keeps a drop past an edge on the page", () => {
     expect(dropSpot({ x: 90, y: 10 }, page, { dx: 500, dy: -500 })).toEqual({ xPct: 1, yPct: 0 });
+  });
+});
+
+describe("focusRect", () => {
+  const box = { width: 300, height: 600 };
+  const page = { width: 280, height: 210 };
+
+  it("puts the Node across the middle and 30% down, at the zoom asked", () => {
+    const rect = focusRect({ x: 50, y: 50 }, page, box, 2);
+    expect(rect.width).toBe(150);
+    expect(rect.height).toBe(300);
+    // Node at the page centre, which is the box centre (150, 300).
+    expect(rect.x + rect.width / 2).toBe(150);
+    expect(rect.y + rect.height * 0.3).toBe(300);
+  });
+
+  it("counts the margin round the centred page", () => {
+    const rect = focusRect({ x: 0, y: 0 }, page, box, 2);
+    expect(rect.x + rect.width / 2).toBe(10);
+    expect(rect.y + rect.height * 0.3).toBe(195);
+  });
+
+  it("never zooms out past the whole page", () => {
+    expect(focusRect({ x: 50, y: 50 }, page, box, 0.5).width).toBe(300);
   });
 });

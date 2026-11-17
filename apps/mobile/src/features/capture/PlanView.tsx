@@ -3,19 +3,21 @@ import {
   ActivityIndicator,
   Image,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   type LayoutChangeEvent,
+  type ScrollViewInstance,
 } from "react-native";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
 import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { nodeTypeColor } from "./CategoryChips";
-import { dropSpot, fitPage } from "./planGeometry";
+import { dropSpot, fitPage, focusRect } from "./planGeometry";
 
 const NODE = 22;
 
@@ -34,6 +36,7 @@ export function PlanView({
   onTapPage,
   onTapNode,
   onMoveNode,
+  focus = null,
 }: {
   floorId: string | null;
   pageIndex: number;
@@ -43,10 +46,14 @@ export function PlanView({
   onTapPage: (xPct: number, yPct: number) => void;
   onTapNode: (node: LocalNode) => void;
   onMoveNode: (node: LocalNode, xPct: number, yPct: number) => void;
+  /** A Node picked from the list: zoom in so it shows above the sheet. A new `key` asks again. */
+  focus?: { nodeId: string; key: number } | null;
 }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const [uri, setUri] = useState<string | null>(null);
+  // Which page the picture in `uri` is, so a jump to another page waits for its picture.
+  const [uriPage, setUriPage] = useState<number | null>(null);
   const [aspect, setAspect] = useState<number | null>(null);
   const [loading, setLoading] = useState(Boolean(floorId));
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -54,6 +61,9 @@ export function PlanView({
   // 10 / zoom points across the page.
   const zoom = useRef(1);
   const [dragging, setDragging] = useState(false);
+  const scroller = useRef<ScrollViewInstance>(null);
+  const focusedKey = useRef<number | null>(null);
+  const scrollState = useRef({ x: 0, y: 0, maxY: 0 });
 
   useEffect(() => {
     let live = true;
@@ -63,6 +73,7 @@ export function PlanView({
     void planImageUri(floorId, pageIndex).then((next) => {
       if (!live) return;
       setUri(next);
+      setUriPage(pageIndex);
       if (!next) {
         setLoading(false);
         return;
@@ -88,6 +99,31 @@ export function PlanView({
   };
 
   const page = uri && aspect && box.width > 0 ? fitPage(box, aspect, 12) : null;
+  const focusNode = focus ? nodes.find((node) => node.id === focus.nodeId) ?? null : null;
+  // Room below the page while a found Node is in focus, so one near the
+  // bottom edge can still scroll up clear of the sheet.
+  const focusInset = focus && page ? Math.round(box.height * 0.45) : 0;
+
+  useEffect(() => {
+    if (!focus || !focusNode || !page || loading || uriPage !== pageIndex || focusedKey.current === focus.key) return;
+    focusedKey.current = focus.key;
+    const rect = focusRect({ x: focusNode.x, y: focusNode.y }, page, box, Math.max(zoom.current, 2));
+    // zoomToRect is iOS only; elsewhere the plan stays as it is.
+    if (Platform.OS === "ios") scroller.current?.scrollResponderZoomTo({ ...rect, animated: true });
+  }, [focus, focusNode, page, box, loading, uriPage, pageIndex]);
+
+  // When the sheet closes the room below goes; bring the plan back inside its edges.
+  const hadInset = useRef(false);
+  useEffect(() => {
+    if (focusInset > 0) {
+      hadInset.current = true;
+      return;
+    }
+    if (!hadInset.current) return;
+    hadInset.current = false;
+    const { x, y, maxY } = scrollState.current;
+    if (y > maxY) scroller.current?.scrollTo({ x, y: maxY, animated: true });
+  }, [focusInset]);
 
   return (
     <View style={styles.canvas} onLayout={onLayout}>
@@ -103,7 +139,9 @@ export function PlanView({
         </Text>
       ) : (
         <ScrollView
+          ref={scroller}
           style={StyleSheet.absoluteFill}
+          contentInset={{ bottom: focusInset }}
           contentContainerStyle={styles.zoomContent}
           maximumZoomScale={5}
           minimumZoomScale={1}
@@ -111,7 +149,13 @@ export function PlanView({
           pinchGestureEnabled={!dragging}
           scrollEventThrottle={16}
           onScroll={(event) => {
-            zoom.current = event.nativeEvent.zoomScale || 1;
+            const { zoomScale, contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+            zoom.current = zoomScale || 1;
+            scrollState.current = {
+              x: contentOffset.x,
+              y: contentOffset.y,
+              maxY: Math.max(contentSize.height - layoutMeasurement.height, 0),
+            };
           }}
           bouncesZoom
           centerContent
