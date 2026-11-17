@@ -223,20 +223,24 @@ function NodeMarker({
   const left = (node.x / 100) * page.width - 50 + (offset?.dx ?? 0);
   const top = (node.y / 100) * page.height - NODE / 2 + (offset?.dy ?? 0);
   return (
-    <View
-      accessible
-      accessibilityRole="button"
-      accessibilityLabel={`Node ${node.title}`}
-      accessibilityHint="Drag to move it."
-      onAccessibilityTap={onTap}
-      hitSlop={10}
-      style={[styles.nodeWrap, { left, top }]}
-      {...responder.panHandlers}
-    >
-      <View style={[styles.node, { borderColor: ring }, selected && styles.nodeSelected]} />
-      <Text style={[styles.tag, selected && styles.tagSelected]} numberOfLines={1}>
-        {node.title}
-      </Text>
+    // The outer box only centres the tag under the dot; the grip is the dot
+    // and its tag, so a pan that starts beside a node still pans the plan.
+    <View pointerEvents="box-none" style={[styles.nodeWrap, { left, top }]}>
+      <View
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={`Node ${node.title}`}
+        accessibilityHint="Drag to move it."
+        onAccessibilityTap={onTap}
+        hitSlop={10}
+        style={styles.nodeGrip}
+        {...responder.panHandlers}
+      >
+        <View style={[styles.node, { borderColor: ring }, selected && styles.nodeSelected]} />
+        <Text style={[styles.tag, selected && styles.tagSelected]} numberOfLines={1}>
+          {node.title}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -247,6 +251,7 @@ const useStyles = makeStyles((colors) => ({
   page: { backgroundColor: colors.pageWhite },
   message: { maxWidth: 280, textAlign: "center", fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkMuted },
   nodeWrap: { position: "absolute", width: 100, alignItems: "center" },
+  nodeGrip: { alignItems: "center" },
   node: {
     width: NODE,
     height: NODE,
