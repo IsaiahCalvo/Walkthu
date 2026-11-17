@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { PAGE_LOCATION_FIELD_MAX } from "@walkthrough/shared";
 
 const FONT_FAMILY =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+  "var(--font-geist-sans), system-ui, sans-serif";
 
 export type PageLocationValues = {
   building: string | null;
@@ -74,7 +74,7 @@ export function PageLocationDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/40 px-4"
+      className="fixed inset-0 z-[1300] flex items-center justify-center bg-[var(--scrim)] px-4"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -85,7 +85,7 @@ export function PageLocationDialog({
         aria-modal="true"
         aria-label="Building, Wing and Floor"
         data-page-location-dialog=""
-        className="w-full max-w-[320px] rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] p-4 text-[var(--text-primary)] shadow-[0_8px_28px_rgba(0,0,0,0.4)]"
+        className="w-full max-w-[320px] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-float)]"
         style={{ fontFamily: FONT_FAMILY }}
         onSubmit={(event) => {
           event.preventDefault();
@@ -112,7 +112,7 @@ export function PageLocationDialog({
               onChange={(event) =>
                 setValues((current) => ({ ...current, [field.key]: event.target.value }))
               }
-              className="w-full rounded border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-[6px] text-[12px] text-[var(--text-primary)]"
+              className="w-full rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-[6px] text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
             />
           </div>
         ))}
@@ -124,7 +124,7 @@ export function PageLocationDialog({
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            className="rounded px-3 py-[6px] text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+            className="rounded px-3 py-[6px] text-[12px] text-[var(--text-secondary)]"
             onClick={onClose}
           >
             Cancel

@@ -6,7 +6,7 @@ import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { TOUCH_MENU_ROW_PX } from "./touch-long-press";
 
 const FONT_FAMILY =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+  "var(--font-geist-sans), system-ui, sans-serif";
 const MENU_WIDTH = 188;
 
 export type CanvasMenuItem =
@@ -81,7 +81,7 @@ export function CanvasContextMenu({
     el.style.top = `${Math.max(8, Math.min(y, window.innerHeight - 8 - height))}px`;
   }, [y, items.length, touch]);
 
-  const row = `flex w-full items-center gap-2 rounded px-2 text-left disabled:cursor-default disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)] focus-visible:bg-[var(--bg-elev-2)] focus-visible:outline-none ${
+  const row = `flex w-full items-center gap-2 rounded px-2 text-left disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)] focus-visible:bg-[var(--bg-elev-2)] focus-visible:outline-none ${
     touch ? "text-[14px]" : "py-[6px] text-[12px]"
   }`;
   return createPortal(
@@ -102,7 +102,7 @@ export function CanvasContextMenu({
         const step = event.key === "ArrowDown" ? 1 : -1;
         buttons[(at + step + buttons.length) % buttons.length]?.focus();
       }}
-      className="fixed z-[1200] rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] p-1 shadow-[0_4px_16px_rgba(0,0,0,0.35)]"
+      className="fixed z-[1200] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-float)]"
       style={{ left, top: Math.max(8, y), width, fontFamily: FONT_FAMILY }}
     >
       {items.map((item, index) =>

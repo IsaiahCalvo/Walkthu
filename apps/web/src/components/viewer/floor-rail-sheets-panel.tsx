@@ -14,7 +14,7 @@ import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-lo
 import { useReorderGlide } from "@/lib/drag-motion";
 
 const FONT_FAMILY =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+  "var(--font-geist-sans), system-ui, sans-serif";
 const RAIL_ACCENT = "var(--accent)";
 const RAIL_ACCENT_BG = "var(--accent-bg)";
 
@@ -208,7 +208,7 @@ function hideBrowserDragImage(dataTransfer: DataTransfer) {
 /** `touch`: a finger or pen opened it, so its rows are finger-sized. */
 type MenuState = { key: string; x: number; y: number; touch?: boolean };
 
-const MENU_WIDTH = 168;
+const MENU_WIDTH = 200;
 
 function SheetPageMenu({
   menu,
@@ -282,7 +282,7 @@ function SheetPageMenu({
     const height = el.getBoundingClientRect().height;
     el.style.top = `${Math.max(8, Math.min(menu.y, window.innerHeight - 8 - height))}px`;
   }, [menu.y, rows, menu.touch]);
-  const item = `flex w-full items-center gap-2 rounded px-2 text-left disabled:cursor-default disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)] ${
+  const item = `flex w-full items-center gap-2 whitespace-nowrap rounded px-2 text-left disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)] ${
     menu.touch ? "min-h-[44px] text-[14px]" : "py-[6px] text-[12px]"
   }`;
   return createPortal(
@@ -291,7 +291,7 @@ function SheetPageMenu({
       role="menu"
       aria-label={`Page ${index + 1}`}
       data-sheet-page-menu
-      className="fixed z-[1200] rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] p-1 shadow-[0_4px_16px_rgba(0,0,0,0.35)]"
+      className="fixed z-[1200] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-float)]"
       data-touch-menu={menu.touch ? "" : undefined}
       style={{ left, top, width: menu.touch ? MENU_WIDTH + 32 : MENU_WIDTH, fontFamily: FONT_FAMILY }}
     >
