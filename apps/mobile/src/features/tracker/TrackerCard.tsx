@@ -105,7 +105,7 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
       {state.step === "idle" ? (
         <>
           <Text style={styles.body}>Switch the tracker on and hold it near this phone.</Text>
-          <Pressable style={styles.primary} onPress={() => pairing.startScan()}>
+          <Pressable style={({ pressed }) => [styles.primary, pressed && styles.inkPressed]} onPress={() => pairing.startScan()}>
             <Text style={styles.primaryText}>Find tracker</Text>
           </Pressable>
         </>
@@ -121,7 +121,7 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
                 {t.name}
                 {t.batteryPct !== null ? ` · ${t.batteryPct}%` : ""}
               </Text>
-              <Pressable style={styles.small} onPress={() => void pairing.identify(t)}>
+              <Pressable style={({ pressed }) => [styles.small, pressed && styles.inkPressed]} onPress={() => void pairing.identify(t)}>
                 <Text style={styles.primaryText}>Use this one</Text>
               </Pressable>
             </View>
@@ -133,10 +133,10 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
         <>
           <Text style={styles.body}>Are the lights on {state.tracker.name} blinking?</Text>
           <View style={styles.buttons}>
-            <Pressable style={styles.primary} onPress={() => void pairing.confirm()}>
+            <Pressable style={({ pressed }) => [styles.primary, pressed && styles.inkPressed]} onPress={() => void pairing.confirm()}>
               <Text style={styles.primaryText}>Yes, pair it</Text>
             </Pressable>
-            <Pressable style={styles.secondary} onPress={() => void pairing.cancel().then(() => pairing.startScan())}>
+            <Pressable style={({ pressed }) => [styles.secondary, pressed && styles.secondaryPressed]} onPress={() => void pairing.cancel().then(() => pairing.startScan())}>
               <Text style={styles.secondaryText}>No</Text>
             </Pressable>
           </View>
@@ -148,7 +148,7 @@ export function TrackerCard({ walkthroughId, recording, transport: given }: Prop
       {state.step === "failed" ? (
         <>
           <Text style={styles.body}>Couldn&apos;t pair: {state.reason}</Text>
-          <Pressable style={styles.primary} onPress={() => pairing.startScan()}>
+          <Pressable style={({ pressed }) => [styles.primary, pressed && styles.inkPressed]} onPress={() => pairing.startScan()}>
             <Text style={styles.primaryText}>Try again</Text>
           </Pressable>
         </>
@@ -194,4 +194,6 @@ const useStyles = makeStyles((colors) => ({
   primaryText: { fontFamily: fonts.medium, color: colors.paper },
   secondary: { borderWidth: 1, borderColor: colors.ruleStrong, borderRadius: radius, paddingHorizontal: 14, paddingVertical: 10 },
   secondaryText: { fontFamily: fonts.medium, color: colors.ink },
+  inkPressed: { backgroundColor: colors.inkPressed },
+  secondaryPressed: { backgroundColor: colors.pressed },
 }));

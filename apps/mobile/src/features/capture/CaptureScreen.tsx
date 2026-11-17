@@ -108,7 +108,7 @@ export function CaptureScreen({
   walkthrough: LocalWalkthrough;
   onClose: () => void;
 }) {
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
   const styles = useStyles();
   const recorder = useAudioRecorder({
     ...RecordingPresets.HIGH_QUALITY,
@@ -614,17 +614,17 @@ export function CaptureScreen({
           onTapPage={tapPage}
           onTapNode={tapNode}
         />
+        {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
+        {tool === "node" || syncMessage || recordingNotice || otherPageNodes > 0 ? (
+          <View style={styles.notice}>
+            <Text style={styles.noticeText} numberOfLines={2}>
+              {tool === "node"
+                ? `Tap the plan to place a ${newCategory ? newCategory.name : "node"}.`
+                : recordingNotice ?? syncMessage ?? `${otherPageNodes} node${otherPageNodes === 1 ? " is" : "s are"} on other pages.`}
+            </Text>
+          </View>
+        ) : null}
       </View>
-
-      {tool === "node" || syncMessage || recordingNotice || otherPageNodes > 0 ? (
-        <View style={styles.notice}>
-          <Text style={styles.noticeText} numberOfLines={2}>
-            {tool === "node"
-              ? `Tap the plan to place a ${newCategory ? newCategory.name : "node"}.`
-              : recordingNotice ?? syncMessage ?? `${otherPageNodes} node${otherPageNodes === 1 ? " is" : "s are"} on other pages.`}
-          </Text>
-        </View>
-      ) : null}
 
       {trackerOn ? <TrackerCard walkthroughId={walkthrough.id} recording={recording} /> : null}
 
@@ -633,7 +633,7 @@ export function CaptureScreen({
           accessibilityRole="button"
           accessibilityLabel="Category for new nodes"
           onPress={() => setSheet("category")}
-          style={styles.categoryPill}
+          style={({ pressed }) => [styles.categoryPill, pressed && styles.pressed]}
         >
           <View style={[styles.swatch, { borderColor: newCategory?.color ?? colors.inkMuted }]} />
           <Text style={styles.categoryText} numberOfLines={1}>
@@ -647,7 +647,12 @@ export function CaptureScreen({
           accessibilityLabel={recording ? "Stop recording" : "Start recording"}
           disabled={startingRecording}
           onPress={recording ? stopRecording : startRecording}
-          style={[styles.recordPill, recording && styles.recordPillOn, startingRecording && styles.dim]}
+          style={({ pressed }) => [
+            styles.recordPill,
+            recording && styles.recordPillOn,
+            pressed && (recording ? styles.recordPillOnPressed : styles.pressed),
+            startingRecording && styles.dim,
+          ]}
         >
           <View style={[styles.recordDot, recording && styles.recordDotOn]} />
           <Text style={styles.recordText}>
@@ -659,7 +664,7 @@ export function CaptureScreen({
           accessibilityRole="button"
           accessibilityLabel="Notes"
           onPress={openNotes}
-          style={styles.notesButton}
+          style={({ pressed }) => [styles.notesButton, pressed && styles.pressed]}
         >
           <MessageSquareText size={19} color={colors.ink} strokeWidth={1.75} />
           <Text style={styles.notesCount}>{notes.length}</Text>
@@ -690,6 +695,7 @@ export function CaptureScreen({
           onSubmitEditing={() => void renameSelectedNode()}
           placeholder="Tag, such as C-1-01"
           placeholderTextColor={colors.inkMuted}
+          keyboardAppearance={theme}
           style={styles.input}
         />
         {selectedNode ? (
@@ -710,6 +716,7 @@ export function CaptureScreen({
               onSubmitEditing={() => void saveSelectedNodeLocation()}
               placeholder="Room or area"
               placeholderTextColor={colors.inkMuted}
+              keyboardAppearance={theme}
               maxLength={200}
               style={styles.input}
             />
@@ -725,7 +732,7 @@ export function CaptureScreen({
                   selectNoteForEditing(note);
                   setSheet("notes");
                 }}
-                style={styles.noteRow}
+                style={({ pressed }) => [styles.noteRow, pressed && styles.pressed]}
               >
                 <Text style={styles.noteText}>{note.text}</Text>
               </Pressable>
@@ -770,6 +777,7 @@ export function CaptureScreen({
           onChangeText={setNoteText}
           placeholder={selectedNode ? `A note for ${selectedNode.title}` : "A note for the whole walkthrough"}
           placeholderTextColor={colors.inkMuted}
+          keyboardAppearance={theme}
           style={[styles.input, styles.noteInput]}
         />
         {notes.length > 0 ? <SectionLabel>All notes</SectionLabel> : null}
@@ -779,7 +787,11 @@ export function CaptureScreen({
             <Pressable
               key={note.id}
               onPress={() => selectNoteForEditing(note)}
-              style={[styles.noteRow, selectedNoteId === note.id && styles.noteRowSelected]}
+              style={({ pressed }) => [
+                styles.noteRow,
+                selectedNoteId === note.id && styles.noteRowSelected,
+                pressed && styles.pressed,
+              ]}
             >
               <Text style={styles.noteWhere}>{node ? node.title : "Whole walkthrough"}</Text>
               <Text style={styles.noteText}>{note.text}</Text>
@@ -854,6 +866,10 @@ const useStyles = makeStyles((colors) => ({
   },
   railRule: { width: 24, height: StyleSheet.hairlineWidth, backgroundColor: colors.ruleStrong, marginVertical: 4 },
   notice: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
     paddingHorizontal: 14,
     paddingVertical: 8,
     backgroundColor: colors.paper,
@@ -898,11 +914,14 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.paper,
   },
   recordPillOn: { borderColor: colors.danger, backgroundColor: colors.dangerTint },
+  recordPillOnPressed: { backgroundColor: colors.dangerTintPressed },
+  pressed: { backgroundColor: colors.pressed },
   recordDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.danger },
   recordDotOn: { width: 9, height: 9, borderRadius: 1 },
   recordText: { fontFamily: fonts.monoMedium, fontSize: 13, color: colors.ink },
   dim: { opacity: 0.55 },
   notesButton: {
+    borderRadius: 2,
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
