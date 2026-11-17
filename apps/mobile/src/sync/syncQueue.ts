@@ -815,9 +815,14 @@ function patchMatchesRemote(
   );
 }
 
+// Node coordinates are numeric(8,5), so the server rounds what the phone sent
+// to 5 decimals (a change of up to 0.000005). Changes queued before the phone
+// rounded its own values still carry full precision.
+const REMOTE_NUMBER_TOLERANCE = 0.00001;
+
 function remoteValuesEqual(expected: unknown, actual: unknown) {
   if (typeof expected === "number" && typeof actual === "number") {
-    return Math.abs(expected - actual) < 0.000001;
+    return Math.abs(expected - actual) < REMOTE_NUMBER_TOLERANCE;
   }
   return Object.is(expected, actual);
 }
