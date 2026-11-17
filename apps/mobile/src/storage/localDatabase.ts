@@ -796,6 +796,35 @@ export async function listNotes(walkthroughId: string, userId: string) {
   );
 }
 
+/** A photo or video taken on this phone, kept for offline use until it uploads. */
+export type LocalMediaAsset = {
+  id: string;
+  walkthrough_id: string;
+  node_id: string | null;
+  kind: "photo" | "video";
+  local_path: string;
+  captured_at_ms: number;
+  synced: number;
+  deleted_at: string | null;
+};
+
+/** The photos and videos taken on this phone for a walkthrough, newest first. */
+export async function listMediaAssets(walkthroughId: string, userId: string) {
+  const db = await database();
+  return db.getAllAsync<LocalMediaAsset>(
+    `select media.* from media_assets media
+     where media.walkthrough_id = ?
+       and media.deleted_at is null
+       and exists (
+         select 1 from walkthrough_cache_access cache_access
+         where cache_access.walkthrough_id = media.walkthrough_id
+           and cache_access.user_id = ?
+       )
+     order by media.rowid desc`,
+    [walkthroughId, userId],
+  );
+}
+
 export async function getLocalAudioRecording(id: string) {
   const db = await database();
   return db.getFirstAsync<LocalAudioRecording>(

@@ -40,6 +40,7 @@ import type {
   LocalNode,
   LocalNodeType,
   LocalNote,
+  LocalMediaAsset,
 } from "@/storage/localDatabase";
 import {
   createMediaAsset,
@@ -48,6 +49,7 @@ import {
   deleteNode,
   deleteNote,
   getLocalAudioRecording,
+  listMediaAssets,
   listNodeTypes,
   listNodes,
   listNotes,
@@ -68,6 +70,7 @@ import { CameraCapture } from "./CameraCapture";
 import { CategoryChips } from "./CategoryChips";
 import { PlanView } from "./PlanView";
 import { PageCard } from "./PageCard";
+import { MediaStrip } from "./MediaStrip";
 import { nodeListRows, nodesOnPage } from "./nodeList";
 import {
   runRecordingStartOnce,
@@ -125,6 +128,7 @@ export function CaptureScreen({
   const [nodeTypes, setNodeTypes] = useState<LocalNodeType[]>([]);
   const [newNodeTypeId, setNewNodeTypeId] = useState<string | null>(null);
   const [notes, setNotes] = useState<LocalNote[]>([]);
+  const [media, setMedia] = useState<LocalMediaAsset[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [nodeTitle, setNodeTitle] = useState("");
@@ -195,6 +199,7 @@ export function CaptureScreen({
     setNodes(await listNodes(walkthrough.id, session.user.id));
     setNodeTypes(await listNodeTypes(walkthrough.id, session.user.id));
     setNotes(await listNotes(walkthrough.id, session.user.id));
+    setMedia(await listMediaAssets(walkthrough.id, session.user.id));
   }
 
   /** Pulls Categories and web edits down; offline, the phone copy stands. */
@@ -501,6 +506,7 @@ export function CaptureScreen({
     });
 
     setCameraOpen(false);
+    setMedia(await listMediaAssets(walkthrough.id, session.user.id));
   }
 
   async function runSync() {
@@ -535,6 +541,7 @@ export function CaptureScreen({
   const pageCount = pageCountFor(pictureCount, nodes);
   const otherPageNodes = nodes.length - pageNodes.length;
   const newCategory = nodeTypes.find((nodeType) => nodeType.id === newNodeTypeId) ?? null;
+  const selectedMedia = selectedNodeId ? media.filter((item) => item.node_id === selectedNodeId) : [];
   const selectedNotes = notes.filter((note) => (selectedNodeId ? note.node_id === selectedNodeId : !note.node_id));
 
   function goToPage(next: number) {
@@ -750,6 +757,12 @@ export function CaptureScreen({
             selectedId={selectedNode.node_type_id}
             onSelect={(nodeTypeId) => void setSelectedNodeCategory(nodeTypeId)}
           />
+        ) : null}
+        {selectedMedia.length > 0 ? (
+          <>
+            <SectionLabel>Media · {selectedMedia.length}</SectionLabel>
+            <MediaStrip media={selectedMedia} />
+          </>
         ) : null}
         {suiteOn ? (
           <>
