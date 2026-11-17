@@ -182,7 +182,11 @@ export async function connectMicrosoft(
   return { ok: false, error: "Microsoft sign-in did not finish. Try again." };
 }
 
-export function browseDrive(client: FunctionsClient, request: { folder?: string; search?: string; folderLink?: string }) {
+/** `recent` with an empty search lists the newest PDFs the sign-in reaches. */
+export function browseDrive(
+  client: FunctionsClient,
+  request: { folder?: string; search?: string; folderLink?: string; recent?: boolean },
+) {
   return driveCall<DriveListing>(client, "driveBrowse", request);
 }
 
