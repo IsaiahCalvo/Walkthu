@@ -50,3 +50,10 @@ export function nodeListRows(
     })
     .sort((a, b) => a.page - b.page || compareTags(a.node.title, b.node.title));
 }
+
+/** The Nodes drawn on one page of the walkthrough's plan (page counted from 0). */
+export function nodesOnPage(nodes: readonly LocalNode[], floorId: string | null, pageIndex: number) {
+  return nodes.filter(
+    (node) => !node.deleted_at && node.page_index === pageIndex && (!node.floor_id || node.floor_id === floorId),
+  );
+}
