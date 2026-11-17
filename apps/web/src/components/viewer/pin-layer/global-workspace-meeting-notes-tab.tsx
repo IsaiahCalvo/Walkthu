@@ -257,6 +257,7 @@ export function GlobalWorkspaceMeetingNotesTab({
             meetingSections.map((section) => (
               <section
                 key={`${section.title}-${section.kind}`}
+                data-selectable
                 className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-3"
               >
                 <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.5px] text-[var(--text-muted)]">

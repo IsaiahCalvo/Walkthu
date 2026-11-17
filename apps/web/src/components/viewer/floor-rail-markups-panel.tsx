@@ -193,8 +193,9 @@ export function MarkupsPanel({
                 <span className="flex-1">{group.label}</span>
                 <span className="text-[11px] font-normal text-[var(--text-muted)]">{group.rows.length}</span>
               </button>
-              {open
-                ? group.rows.map((row) => {
+              {open ? (
+                <div className="divide-y divide-[var(--border-1)]">
+                  {group.rows.map((row) => {
                     const selected = snapshot.selectedIds.has(row.id);
                     const title =
                       row.measure && !row.text.includes(row.measure.text) ? (
@@ -212,7 +213,7 @@ export function MarkupsPanel({
                         data-markup-row={row.id}
                         data-selected={selected || undefined}
                         onClick={() => onOpenMarkup(row)}
-                        className={`flex w-full items-center gap-2 rounded px-2 py-[6px] text-left text-[12px] ${
+                        className={`flex w-full items-center gap-2 px-2 py-[6px] text-left text-[12px] ${
                           selected
                             ? "bg-[var(--accent-bg)] text-[var(--text-primary)]"
                             : "text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
@@ -232,8 +233,9 @@ export function MarkupsPanel({
                         <span className="shrink-0 text-[11px] text-[var(--text-muted)]">p. {row.sheetNumber}</span>
                       </button>
                     );
-                  })
-                : null}
+                  })}
+                </div>
+              ) : null}
             </div>
           );
         })}

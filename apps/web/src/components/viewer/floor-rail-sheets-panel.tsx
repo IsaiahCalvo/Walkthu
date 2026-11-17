@@ -646,10 +646,11 @@ export function SheetsPanel({
                   : undefined
               }
               data-drag-lifted={dragKey === entry.key ? "" : undefined}
-              className="relative w-full cursor-grab rounded-md border p-1 text-left transition-colors active:cursor-grabbing"
+              className="relative w-full cursor-grab overflow-hidden rounded-md border-2 p-0 text-left transition-colors active:cursor-grabbing"
               style={{
                 background: isSelected ? RAIL_ACCENT_BG : "transparent",
-                borderColor: isSelected ? RAIL_ACCENT : "transparent",
+                // A white page on a white panel needs an edge in light mode.
+                borderColor: isSelected ? RAIL_ACCENT : "var(--border-1)",
                 // No iOS picture callout or text selection on a hold.
                 WebkitTouchCallout: "none",
                 WebkitUserSelect: "none",

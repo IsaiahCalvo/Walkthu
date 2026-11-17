@@ -58,7 +58,7 @@ export function BookmarkCreateMenu({
           onClick={onToggleCreateMenu}
           aria-expanded={showCreateMenu}
           aria-controls={menuId}
-          className="flex w-full items-center justify-center gap-[6px] rounded-md bg-[var(--accent)] px-3 py-2 text-[13px] font-medium text-[var(--on-accent)] hover:brightness-110"
+          className="flex h-8 w-full items-center justify-center gap-[6px] rounded-md bg-[var(--accent)] px-3 text-[12px] font-medium text-[var(--on-accent)]"
         >
           <RailIcon name="plus" size={14} color="currentColor" />
           Add Bookmark

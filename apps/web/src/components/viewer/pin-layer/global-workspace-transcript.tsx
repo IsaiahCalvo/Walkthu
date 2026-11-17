@@ -42,7 +42,7 @@ export function TimedTranscript({
   }
 
   return (
-    <div className="grid gap-1.5 text-[13px] leading-5 text-[var(--text-primary)]">
+    <div data-selectable className="grid gap-1.5 text-[13px] leading-5 text-[var(--text-primary)]">
       {cues.map((cue, index) => (
         <button
           key={`${cue.startMs}-${index}`}
