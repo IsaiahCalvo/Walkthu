@@ -156,12 +156,14 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                   }
                 }}
                 onDoubleClick={() => startRename(layer)}
-                className="group flex min-h-9 cursor-pointer items-center gap-1 rounded-md px-1 text-[13px] pointer-coarse:min-h-11"
-                style={{
-                  background: active ? "var(--bg-elev-2)" : "transparent",
-                  boxShadow: active ? "inset 2px 0 0 var(--accent)" : undefined,
-                  color: layer.visible ? "var(--text-primary)" : "var(--text-muted)",
-                }}
+                // The app's one selected fill, as in the annotation list. Hover
+                // never repaints the selected row; a press still shows.
+                className={`group flex min-h-9 items-center gap-1 rounded-md px-1 text-[13px] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-11 ${
+                  active
+                    ? "cursor-default bg-[var(--accent-bg)] active:bg-[var(--accent-bg-hover)]"
+                    : "cursor-pointer hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
+                }`}
+                style={{ color: layer.visible ? "var(--text-primary)" : "var(--text-muted)" }}
               >
                 <button
                   type="button"
@@ -173,7 +175,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                     event.stopPropagation();
                     commit((current) => setLayerVisible(current, layer.id, !layer.visible));
                   }}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-1)]"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
                 >
                   <EyeIcon open={layer.visible} />
                 </button>
@@ -207,7 +209,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                         event.stopPropagation();
                         startRename(layer);
                       }}
-                      className="flex h-7 w-7 items-center justify-center rounded hover:bg-[var(--bg-elev-1)]"
+                      className="flex h-7 w-7 items-center justify-center rounded hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
                     >
                       <RailIcon name="edit" size={14} color="var(--text-muted)" />
                     </button>
@@ -220,7 +222,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                           event.stopPropagation();
                           handleDelete(layer);
                         }}
-                        className="flex h-7 w-7 items-center justify-center rounded hover:bg-[var(--bg-elev-1)]"
+                        className="flex h-7 w-7 items-center justify-center rounded hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
                       >
                         <RailIcon name="trash" size={14} color="var(--text-muted)" />
                       </button>
