@@ -54,7 +54,7 @@ export function selectionBBox(
   const padding =
     canonicalGeometry(stroke)?.type === "outline"
       ? 0
-      : (stroke.widthPx / 2) * screenToPageScale;
+      : stroke.widthPx / 2;
   return {
     left: left - padding,
     top: top - padding,

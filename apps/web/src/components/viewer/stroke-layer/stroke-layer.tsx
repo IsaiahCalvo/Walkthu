@@ -1499,7 +1499,7 @@ function PageStrokeOverlay({
         )
           return false;
         const inkRadius =
-          strokeInkPaddingPx(annotation.stroke) * screenToPageScale;
+          strokeInkPaddingPx(annotation.stroke);
         return strokeIntersectsEraserBounds(
           annotation.stroke,
           bounds,
@@ -3037,7 +3037,6 @@ function PageStrokeOverlay({
                         stroke={frame.border?.color ?? "none"}
                         strokeOpacity={frame.border?.opacity}
                         strokeWidth={frame.border?.widthPx ?? 0}
-                        vectorEffect="non-scaling-stroke"
                       />
                     ) : stamp ? (
                       <rect
@@ -3177,10 +3176,8 @@ function PageStrokeOverlay({
                   fill={outline ? stroke.color : !cloud && fillPaint ? fillPaint.fill : "none"}
                   fillOpacity={outline ? stroke.opacity : !cloud && fillPaint ? fillPaint.fillOpacity : undefined}
                   fillRule={outline ? "evenodd" : undefined}
-                  // Non-scaling stroke keeps the visual width steady regardless of
-                  // the outer zoom transform — matches how the user expects ink to
-                  // look at any zoom level.
-                  vectorEffect="non-scaling-stroke"
+                  // Ink width is in page px (1 px = 0.75 pt), so it grows with
+                  // zoom, as in Survey and in the exported PDF.
                   style={{
                     pointerEvents: "none",
                   }}
@@ -3312,7 +3309,6 @@ function PageStrokeOverlay({
             strokeLinejoin="round"
             fill={liveShapeStroke ? (shapeFill(liveShapeStroke)?.fill ?? "none") : "none"}
             fillOpacity={liveShapeStroke ? shapeFill(liveShapeStroke)?.fillOpacity : undefined}
-            vectorEffect="non-scaling-stroke"
             pointerEvents="none"
           />
         ) : null}
@@ -3353,7 +3349,6 @@ function PageStrokeOverlay({
               strokeLinecap="round"
               strokeLinejoin="round"
               fill="none"
-              vectorEffect="non-scaling-stroke"
             />
             {pathDraft.points.map((point, index) => (
               <circle
@@ -3416,7 +3411,6 @@ function PageStrokeOverlay({
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
-            vectorEffect="non-scaling-stroke"
             pointerEvents="none"
           />
         ) : null}

@@ -43,6 +43,7 @@ import {
   ToolSetSortableRow,
 } from "./tool-set-sortable-list";
 import { useFavoriteReorder } from "./favorite-tools-reorder";
+import { pagePxToPt } from "./markup-units";
 
 type Props = {
   activeTool: ToolId;
@@ -1624,7 +1625,7 @@ function FavoriteDockTooltip({
 function favoriteAccessibleLabel(favorite: FavoriteToolPreset) {
   const parts = [`Use pinned ${favorite.label}`];
   if (favorite.strokeStyle) {
-    parts.push(`${favorite.strokeStyle.widthPx} pixels`);
+    parts.push(`${pagePxToPt(favorite.strokeStyle.widthPx)} points`);
     parts.push(`${Math.round(favorite.strokeStyle.opacity * 100)}% opacity`);
     parts.push(`color ${favorite.strokeStyle.color}`);
   } else if (favorite.eraserSettings) {
@@ -1634,8 +1635,11 @@ function favoriteAccessibleLabel(favorite: FavoriteToolPreset) {
 }
 
 function favoriteTooltipLabel(favorite: FavoriteToolPreset) {
-  const size =
-    favorite.strokeStyle?.widthPx ?? favorite.eraserSettings?.radiusPx;
+  // Line widths read in points, as in the bar; the eraser keeps screen px.
+  if (favorite.strokeStyle) {
+    return `${favorite.label} · ${pagePxToPt(favorite.strokeStyle.widthPx)} pt`;
+  }
+  const size = favorite.eraserSettings?.radiusPx;
   return size ? `${favorite.label} · ${size}px` : favorite.label;
 }
 

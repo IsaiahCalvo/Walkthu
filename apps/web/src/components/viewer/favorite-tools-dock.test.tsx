@@ -997,7 +997,7 @@ describe("FavoriteToolsDock", () => {
     expect(store.getState().placement).toBe("bottom");
     expect(
       screen.getByRole("button", {
-        name: "Use pinned Pen, 3 pixels, 100% opacity, color #ff0000",
+        name: "Use pinned Pen, 3 points, 100% opacity, color #ff0000",
       }),
     ).toBeTruthy();
   });
@@ -1091,7 +1091,7 @@ describe("FavoriteToolsDock", () => {
       />,
     );
     const tool = screen.getByRole("button", { name: /^Use pinned Pen,/ });
-    expect(tool.closest("[data-tip]")?.getAttribute("data-tip")).toBe("Pen · 3px");
+    expect(tool.closest("[data-tip]")?.getAttribute("data-tip")).toBe("Pen · 3 pt");
     expect(tool.hasAttribute("title")).toBe(false);
   });
 

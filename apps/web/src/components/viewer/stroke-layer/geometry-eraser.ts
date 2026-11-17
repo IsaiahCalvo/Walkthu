@@ -149,7 +149,7 @@ export function eraseStrokeGeometry({
   try {
     source = sourcePolygons(
       sourceGeometry,
-      stroke.widthPx * screenToPageScale,
+      stroke.widthPx,
       pageWidth,
       pageHeight,
     );
@@ -337,9 +337,8 @@ function sourcePolygons(
   | { polygons: MultiPolygon }
   | { kind: "rejected"; reason: "invalid-stroke" | "budget-exceeded" } {
   if (geometry.type === "outline") {
-    // Outline coordinates already describe filled ink in page space. They
-    // scale with the page; only centerline width needs the current inverse
-    // viewer scale to match SVG's non-scaling-stroke rendering.
+    // Outline coordinates already describe filled ink in page space, and a
+    // centerline's width is in page px too, so both scale with the page.
     const polygons: MultiPolygon = geometry.polygons.map((polygon) =>
       polygon.map((ring) =>
         closeRing(
