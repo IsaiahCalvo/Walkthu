@@ -32,6 +32,7 @@ int hal_audio_read(int16_t *pcm, int max, uint64_t *t0);   /* 16 kHz mono */
 bool hal_button_down(void);
 void hal_led(int which, bool on);
 uint16_t hal_batt_mv(void);
+int hal_batt_soc(void);                      /* fuel gauge charge, 0-100 %; -1 when there is no gauge or no reading */
 bool hal_charging(void);                     /* the battery is taking charge */
 bool hal_usb_power(void);                    /* USB power is present (true even when the battery is full) */
 bool hal_ble_connected(void);                /* link is up and encrypted */

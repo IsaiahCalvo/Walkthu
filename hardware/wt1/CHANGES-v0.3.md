@@ -11,7 +11,7 @@ Source reports (research round of 2026-11-16): `power.md`, `sensors.md`, `cellul
 | 1 | No modem | Still no modem. Reserved only: the battery end of the board (last 10 mm) has no copper pour and no part over 1 mm; test pads for a spare UART (IO47, IO48), an enable (IO42), a wake line (IO21) and the system rail; a 1 A cell and a 1 A connector | The phone already carries the data link, and finding a lost tracker is done in the app | cellular.md |
 | 2 | MCP73831 charger (U2), load on the battery pin, 500 mA | TI BQ24072RGTR with power path, 405 mA (R5 2.2k), 500 mA USB limit, cell temperature input, 5 h safety timer. Needs no firmware | The old charger never saw "full" while the tracker ran, had no timer and no temperature input, and a flat cell could boot-loop | power.md 0, 4 |
 | 3 | Battery percent from a 1M/1M divider on the ADC | MAX17048 fuel gauge (U9) on the cell, address 0x36, alert line to IO6. Divider kept as unfitted pads (R7, R8, C5) | A voltage reading is 10 to 20 % wrong and useless while charging | power.md 3 |
-| 4 | No slow crystal; LEDs on IO15 and IO16 | 32.768 kHz crystal (Y1, Epson FC-135) on IO15/IO16 with two 18 pF caps. Status LED moved to IO38, battery-bar LED 1 to IO39 | Bluetooth light sleep drops from about 3.3 mA to 0.23 mA, and the device clock stops drifting | power.md 0, code-review.md |
+| 4 | No slow crystal; LEDs on IO15 and IO16 | 32.768 kHz crystal (Y1, Epson FC-135, 7 pF load) on IO15/IO16 with two 6.8 pF caps (was the 12.5 pF part with 18 pF; see "Free checks" below). Status LED moved to IO38, battery-bar LED 1 to IO39 | Bluetooth light sleep drops from about 3.3 mA to 0.23 mA, and the device clock stops drifting | power.md 0, code-review.md |
 | 5 | Slide switch in the battery line | Slide switch drives the regulator's enable pin (1M pull-down, 100 nF) | The switch now carries micro-amps, not radio peaks. The cell still charges with the switch off | power.md 0 |
 | 6 | Microphone always powered | Microphone power goes through Q1 (AO3401A), off unless IO13 is driven low | Saves 12 uA asleep, and the mic is truly off when not recording | power.md 0 |
 | 7 | 2-pin battery plug | 3-pin JST-SH (SM03B): +, NTC, -. Cell: 503450 with protection board and 10k NTC | The charger stops when the cell is too hot or cold | power.md 2 |
@@ -28,7 +28,7 @@ Source reports (research round of 2026-11-16): `power.md`, `sensors.md`, `cellul
 | 18 | No pairing mark | Flat 14 mm patch on the back of the case for a QR label | Pairing with no guessing | sensors.md 6, phone.md |
 | 19 | I2C at 1 MHz with 4.7k pull-ups | I2C at 400 kHz, pull-ups 2.2k (R12, R13) | 1 MHz was out of spec. At 400 kHz with 7 parts on the bus, 4.7k gives about 360 ns rise (limit 300); 2.2k gives about 170 ns | code-review.md H3 |
 | 20 | Boot button far from its pin; reset parts far from theirs | Boot button beside module pin 27; reset parts beside pin 3; module supply caps at pin 2 | Shorter tracks, and it frees the left edge for the magnet sensor | layout |
-| 21 | One cap at the regulator input | 4.7 uF at the charger output (C25) plus 10 uF at the regulator (C3) | The charger datasheet wants its output cap at the chip | TI datasheet |
+| 21 | One cap at the regulator input | 4.7 uF at the charger output (C25) plus 22 uF at the regulator (C3; was 10 uF, see "Free checks") | The charger datasheet wants its output cap at the chip | TI datasheet |
 
 ## Where a decision met a datasheet
 
@@ -113,10 +113,25 @@ Done since: `board.c` now reads IO2 low as USB and wakes from deep sleep on IO2 
 1. `sensors.c`: the magnet driver is still the LIS2MDL one on 0x1E. It reports a magnet fault on v0.3 until an MMC5983MA driver is written. It was left on 0x1E on purpose: pointing LIS2MDL register writes at another chip is worse than a clean "missing".
 2. New: 32 kHz crystal as the slow clock (sdkconfig), mic power on IO13, motor on IO40, second motion sensor probe on 0x6A, light and humidity drivers, sleep holds for IO13 and IO40.
 
+## Free checks (KAL-690, 2026-11-17)
+
+Free tools other hardware makers use before ordering were run on this design: an ngspice model of the power path (cell, charger path, regulator, radio and motor bursts), KiCad's own design-rule check, an ESP-IDF build of the firmware, a QEMU boot, and the host tests under AddressSanitizer and UndefinedBehaviorSanitizer. What changed:
+
+| What the check found | Change |
+| --- | --- |
+| Power model: with an aged cell (0.3 ohm) and radio plus motor at once, the 3.3 V rail sags under 3.2 V below about 3.5 V at the cell. The firmware ran on to 3.40 V. | Firmware stops cleanly at 3.50 V (2 s in a row) and will not start a walk under 3.60 V without USB power. Rule in `wt_core.c`: the motor must never buzz during a radio scan or below about 3.6 V. |
+| The gauge was fitted but its own charge percent (register 0x04) was never read; the percent came from a voltage table. | New `hal_batt_soc()`. The firmware uses the gauge percent when there is a gauge, the voltage table otherwise. The voltage stop stays as a safety net. |
+| Gauge voltage maths: `raw * 78125` overflows 32 bits above about 4.29 V, so a full cell read wrong. | Now `raw * 5 / 64` (the same 78.125 uV step). |
+| C3, 10 uF 0603: at 4 V bias such a part keeps only about 5 uF, under the regulator datasheet's 10 uF. | 22 uF, 0603, 10 V X5R. With C25 (4.7 uF) on the same line that gives the regulator its 10 uF at 4 V. An 0805 keeps more, but moving to it broke the auto-routing, so the footprint stays 0603. |
+| Y1: the FC-135 can be up to 70 kOhm, the ESP32-S3's limit, and the 12.5 pF version is the hardest to start. | 7 pF version, with 6.8 pF caps (2 x (7 - 3.5 pF stray)). Its LCSC number is not filled in yet: find it before ordering. |
+| The STEP export has no part bodies (KiCad's 3D library is not installed here, and `run.sh` hides that error). | Not fixed. Do not use `wt1-board.step` for a fit check. Part heights were checked from the KiCad models by hand instead: SW1 under the motor still fits (4.2 of 4.7 mm). |
+
+`make test` (now with gauge tests), the sanitizer run and the ESP-IDF build pass. The ESP-IDF Python tools were installed from PyPI because Espressif's download server is blocked here.
+
 ## Unproven until real hardware
 
 1. Every current and every hour of battery life. Measure with a current profiler on board 1.
-2. That the 32.768 kHz crystal starts and stays within tolerance with 18 pF caps. The right value depends on the board's stray capacitance.
+2. That the 32.768 kHz crystal (7 pF part) starts and stays within tolerance with 6.8 pF caps. The right value depends on the board's stray capacitance.
 3. That Bluetooth really reaches light sleep between packets with Wi-Fi scans and a Bluetooth scan also running.
 4. The MMC5983MA footprint. KiCad's generic 16-pin 3 x 3 mm pattern is used; check it against MEMSIC's drawing before ordering. Same for LTR-303 and the BQ24072 pad.
 5. Magnet sensor readings next to the module's shield, the case screw (use brass or A2 stainless), the crystal and the tact switches. The motor's magnet is 30 mm away but is a permanent magnet.

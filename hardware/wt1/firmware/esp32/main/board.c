@@ -148,10 +148,11 @@ void hal_led(int w, bool on) {
  * shared safely); other tasks use wt_core_batt_mv(). */
 uint16_t hal_batt_mv(void) {
   if (gauge) {
-    /* MAX17048 VCELL (register 0x02): 16 bits, big-endian, 78.125 uV a step */
+    /* MAX17048 VCELL (register 0x02): 16 bits, big-endian, 78.125 uV (5/64 mV) a step.
+     * raw * 78125 would overflow 32 bits above about 4.29 V, so scale by 5/64. */
     uint8_t reg = 0x02, b[2];
     if (i2c_master_transmit_receive(gauge, &reg, 1, b, 2, 20) != ESP_OK) return 0;
-    last_batt_mv = (uint16_t)((((uint32_t)b[0] << 8 | b[1]) * 78125u) / 1000000u);
+    last_batt_mv = (uint16_t)(((uint32_t)b[0] << 8 | b[1]) * 5u / 64u);
     return last_batt_mv;
   }
   int sum = 0, got = 0;
@@ -164,6 +165,14 @@ uint16_t hal_batt_mv(void) {
   if (!got) return 0;
   last_batt_mv = (uint16_t)(sum / got * 2);       /* 1M/1M divider */
   return last_batt_mv;
+}
+/* MAX17048 SOC (register 0x04): high byte is whole percent, low byte 1/256 %. Main loop only, like hal_batt_mv. */
+int hal_batt_soc(void) {
+  if (!gauge) return -1;
+  uint8_t reg = 0x04, b[2];
+  if (i2c_master_transmit_receive(gauge, &reg, 1, b, 2, 20) != ESP_OK) return -1;
+  int pct = b[0] + (b[1] >= 128);
+  return pct > 100 ? 100 : pct;
 }
 /* v0.3: the charger's PGOOD pin pulls low while USB power is good. */
 bool hal_usb_power(void) { return gpio_get_level(PIN_VBUS_SENSE) == 0; }

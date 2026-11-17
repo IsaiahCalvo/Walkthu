@@ -23,13 +23,16 @@
 #define MAX_MSG         1024
 #define IMU_PER_MSG     60          /* 28 + 60*12 + 32*6 + 8*6 = 988 bytes, inside MAX_MSG */
 #define PKT_MAX         260
-/* Battery steps (percent from the smoothed voltage; the voltage test is the safety net). */
+/* Battery steps (percent from the fuel gauge when there is one, else from the smoothed voltage;
+ * the voltage test is the safety net either way). */
 #define LOW_BATT_PCT    15          /* tell the app, blink the bar */
 #define MIN_BATT_PCT    5           /* minimum mode: slow scans, microphone off */
 #define STOP_BATT_PCT   2           /* stop cleanly and sleep until USB power */
-#define STOP_BATT_MV    3400        /* ... or a raw reading under this ... */
+#define STOP_BATT_MV    3500        /* ... or a raw reading under this ... (the 3.3 V regulator needs headroom under radio load) */
 #define STOP_BATT_COUNT 4           /* ... for 4 readings in a row (2 s), so one radio burst cannot trigger it */
-#define START_MIN_MV    3500        /* refuse to start tracking below this without USB power */
+#define START_MIN_MV    3600        /* refuse to start tracking below this without USB power */
+/* A haptic motor (PIN_HAPTIC, not driven yet) must never buzz during a radio scan or below about 3.6 V:
+ * the two loads together can pull the cell under the regulator's dropout and reset the chip. */
 #define MAX_RESUMES     3
 
 wt_stats_t wt_stats;
@@ -44,7 +47,7 @@ static struct {
   /* audio */
   wt_adpcm_t adpcm;
   /* power */
-  uint16_t batt_mv; bool charging, usb, low_sent, min_sent;
+  uint16_t batt_mv; int16_t soc; bool charging, usb, low_sent, min_sent;
   uint8_t power, low_count; uint64_t sleep_at;
   /* movement, radio plan, crash recovery */
   bool still; uint64_t still_since, started_at; int scan_mode;
@@ -68,6 +71,10 @@ uint8_t wt_batt_pct(uint16_t mv) {
     if (mv >= c[i + 1]) return (uint8_t)(100 - 10 * i - (10 * (c[i] - mv)) / (c[i] - c[i + 1]));
   return 0;
 }
+
+/* The gauge's own percent when it has one; it knows the cell's age and load, the voltage table does not. */
+static uint8_t batt_pct(void) { return S.soc >= 0 ? (uint8_t)S.soc : wt_batt_pct(S.batt_mv); }
+uint8_t wt_core_batt_pct(void) { return batt_pct(); }
 
 /* Payload bytes per DATA notification. Capped so a larger MTU cannot overrun the packet buffer. */
 static int frag_room(void) {
@@ -156,7 +163,7 @@ static void event(uint8_t code, uint32_t arg) {
 
 int wt_core_status_payload(uint8_t *m) {
   uint8_t *p = hdr(m, WT_MSG_STATUS, 0, hal_time_us());
-  p = put16(p, S.batt_mv); *p++ = wt_batt_pct(S.batt_mv); *p++ = S.charging;
+  p = put16(p, S.batt_mv); *p++ = batt_pct(); *p++ = S.charging;
   *p++ = S.state; *p++ = S.audio_on; p = put16(p, WT_FW_VERSION);
   p = put32(p, wt_store_used()); p = put32(p, wt_store_free() / 1024);
   /* firmware 0.3 additions; older apps stop reading here */
@@ -201,7 +208,7 @@ static void set_audio(void) { hal_audio_enable(S.state == WT_STATE_TRACKING && S
 static void start_tracking(bool from_button, bool resumed) {
   if (S.state != WT_STATE_IDLE) return;                 /* tracking already, or stopping for low battery */
   if (!S.usb && S.batt_mv && S.batt_mv < START_MIN_MV) { /* too empty to start: say so, stay idle */
-    event(WT_EV_LOW_BATTERY, wt_batt_pct(S.batt_mv)); S.bar_until = hal_time_us() + BAR_SHOW_US; send_status();
+    event(WT_EV_LOW_BATTERY, batt_pct()); S.bar_until = hal_time_us() + BAR_SHOW_US; send_status();
     return;
   }
   S.state = WT_STATE_TRACKING; S.start_from_button = from_button;
@@ -293,9 +300,10 @@ static void pack_audio(void) {
   }
 }
 
-/* ---------- battery: warn at 15 %, minimum mode at 5 %, clean stop at 2 % or under 3.40 V for 2 s ---------- */
+/* ---------- battery: warn at 15 %, minimum mode at 5 %, clean stop at 2 % or under 3.50 V for 2 s ---------- */
 static void battery(uint64_t now) {
   uint16_t raw = hal_batt_mv();
+  int soc = hal_batt_soc(); S.soc = (int16_t)(soc > 100 ? 100 : soc < 0 ? -1 : soc);
   S.charging = hal_charging(); S.usb = hal_usb_power();
   if (raw) {                                             /* smooth over about 2 s; rounds away from zero so it settles exactly */
     int d = (int)raw - (int)S.batt_mv;
@@ -309,7 +317,7 @@ static void battery(uint64_t now) {
     }
     return;
   }
-  uint8_t pct = wt_batt_pct(S.batt_mv);
+  uint8_t pct = batt_pct();
   if (pct <= STOP_BATT_PCT || raw < STOP_BATT_MV) { if (S.low_count < 255) S.low_count++; } else S.low_count = 0;
   if (S.power == WT_POWER_STOPPING) return;
   if (S.low_count >= STOP_BATT_COUNT) {
@@ -334,7 +342,7 @@ static void battery(uint64_t now) {
 /* ---------- lights ---------- */
 static void lights(uint64_t now) {
   bool st = false, b[3] = {false, false, false};
-  uint8_t pct = wt_batt_pct(S.batt_mv);
+  uint8_t pct = batt_pct();
   bool blink = (now / 250000) & 1;
   if (now < S.identify_until) { st = b[0] = b[1] = b[2] = blink; }
   else if (S.power == WT_POWER_STOPPING) b[0] = (now / 125000) & 1;     /* empty: fast blink, then sleep */
@@ -378,7 +386,7 @@ void wt_core_init(void) {
   memset(&S, 0, sizeof S); memset(&wt_stats, 0, sizeof wt_stats);
   uint64_t now = hal_time_us();
   S.last_activity = now; S.next_status = now; S.next_batt = now; S.bar_until = now + BAR_SHOW_US;
-  S.batt_mv = hal_batt_mv(); S.charging = hal_charging(); S.usb = hal_usb_power();
+  S.batt_mv = hal_batt_mv(); S.soc = -1; S.charging = hal_charging(); S.usb = hal_usb_power();
   hal_sensors_enable(false); hal_radio_scan(WT_SCAN_OFF); hal_audio_enable(false);
   /* Flash backlog: find what an earlier boot left, and carry on its message numbering. */
   wt_store_init();
