@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -96,14 +96,27 @@ afterEach(() => {
 
 describe("audio cleanup cron", () => {
   it("is registered as the production daily Vercel cron", () => {
+    // The web projects deploy from apps/web (KAL-807), so its vercel.json is the one Vercel reads.
     const config = JSON.parse(
-      readFileSync(join(repoRoot, "vercel.json"), "utf8"),
+      readFileSync(join(repoRoot, "apps/web/vercel.json"), "utf8"),
     ) as { crons?: Array<{ path?: string; schedule?: string }> };
 
     expect(config.crons).toContainEqual({
       path: "/api/internal/audio-cleanup",
       schedule: "0 3 * * *",
     });
+  });
+
+  it("keeps the repo root's vercel.json in step while a project still deploys from the root", () => {
+    const rootFile = join(repoRoot, "vercel.json");
+    if (!existsSync(rootFile)) return;
+    type Config = { crons?: unknown; git?: unknown; regions?: unknown; framework?: unknown };
+    const root = JSON.parse(readFileSync(rootFile, "utf8")) as Config;
+    const web = JSON.parse(readFileSync(join(repoRoot, "apps/web/vercel.json"), "utf8")) as Config;
+    expect(web.crons).toEqual(root.crons);
+    expect(web.git).toEqual(root.git);
+    expect(web.regions).toEqual(root.regions);
+    expect(web.framework).toEqual(root.framework);
   });
 
   it("rejects requests before creating admin access", async () => {
