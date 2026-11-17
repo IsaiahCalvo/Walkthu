@@ -659,6 +659,7 @@ export function CaptureScreen({
               <Text style={styles.pageText}>
                 {pageIndex + 1} / {pageCount}
               </Text>
+              <ChevronDown size={13} color={colors.inkMuted} strokeWidth={1.75} />
             </Pressable>
             <IconButton
               label="Next page"
@@ -1073,9 +1074,21 @@ function formatElapsed(ms: number) {
 const useStyles = makeStyles((colors) => ({
   pageNav: { flexDirection: "row", alignItems: "center" },
   pageArrow: { minWidth: 30 },
-  pageButton: { height: 30, justifyContent: "center", borderRadius: 2 },
+  // Survey's page pill: framed, with a small arrow that says it opens the pages.
+  pageButton: {
+    height: 28,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    paddingLeft: 8,
+    paddingRight: 6,
+    marginHorizontal: 2,
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    borderRadius: 14,
+  },
   pageGrid: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 10 },
-  pageText: { minWidth: 44, textAlign: "center", fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },
+  pageText: { minWidth: 34, textAlign: "center", fontFamily: fonts.mono, fontSize: 12, color: colors.ink },
   screen: { flex: 1, backgroundColor: colors.paperDeep },
   topBar: {
     flexDirection: "row",
