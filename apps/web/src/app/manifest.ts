@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 
 // App Router file-based metadata: Next serves this at /manifest.webmanifest and
 // auto-injects <link rel="manifest">. The maskable PWA icons live in public/
@@ -8,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Walkthru",
     short_name: "Walkthru",
     description:
-      "Capture site visits as spatial records, not scattered files.",
+      WALKTHRU_TAGLINE,
     start_url: "/",
     display: "standalone",
     background_color: "#1c1c1e",

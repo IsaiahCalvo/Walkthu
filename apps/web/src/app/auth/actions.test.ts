@@ -5,6 +5,7 @@ const signUpMock = vi.fn();
 const signOutMock = vi.fn();
 const resetPasswordForEmailMock = vi.fn();
 const updateUserMock = vi.fn();
+const getUserMock = vi.fn();
 const signInWithOAuthMock = vi.fn();
 const signInWithSSOMock = vi.fn();
 const rpcMock = vi.fn();
@@ -18,6 +19,7 @@ const createClientMock = vi.fn(async () => ({
     signOut: signOutMock,
     resetPasswordForEmail: resetPasswordForEmailMock,
     updateUser: updateUserMock,
+    getUser: getUserMock,
     signInWithOAuth: signInWithOAuthMock,
   },
 }));
@@ -59,6 +61,7 @@ describe("auth actions", () => {
     signOutMock.mockResolvedValue({ error: null });
     resetPasswordForEmailMock.mockResolvedValue({ error: null });
     updateUserMock.mockResolvedValue({ error: null });
+    getUserMock.mockResolvedValue({ data: { user: { email: "person@example.com" } }, error: null });
     signInWithOAuthMock.mockResolvedValue({
       data: { url: "https://idp.example/authorize" },
       error: null,
@@ -185,17 +188,19 @@ describe("auth actions", () => {
     expect(missing.url).not.toContain("nobody");
   });
 
-  it("rejects a short or mismatched new password before Supabase", async () => {
-    const short = new FormData();
-    short.set("password", "abc");
-    short.set("confirmPassword", "abc");
-    expect((await captureRedirect(updatePasswordAction(short))).url).toContain(
-      "at%20least%208",
-    );
+  it("rejects a new password that misses Survey's rules, or doesn't match, before saving it", async () => {
+    for (const weak of ["abc", "long-enough-1", "Long enough 1!", "Person-Ladder-42!"]) {
+      const form = new FormData();
+      form.set("password", weak);
+      form.set("confirmPassword", weak);
+      expect((await captureRedirect(updatePasswordAction(form))).url).toContain(
+        "meets%20every%20rule",
+      );
+    }
 
     const mismatch = new FormData();
-    mismatch.set("password", "long-enough-1");
-    mismatch.set("confirmPassword", "long-enough-2");
+    mismatch.set("password", STRONG);
+    mismatch.set("confirmPassword", `${STRONG}x`);
     expect((await captureRedirect(updatePasswordAction(mismatch))).url).toContain(
       "do%20not%20match",
     );
@@ -204,13 +209,26 @@ describe("auth actions", () => {
 
   it("saves a valid new password and goes home", async () => {
     const form = new FormData();
-    form.set("password", "long-enough-1");
-    form.set("confirmPassword", "long-enough-1");
+    form.set("password", STRONG);
+    form.set("confirmPassword", STRONG);
 
     const error = await captureRedirect(updatePasswordAction(form));
 
-    expect(updateUserMock).toHaveBeenCalledWith({ password: "long-enough-1" });
+    expect(updateUserMock).toHaveBeenCalledWith({ password: STRONG });
     expect(error.url).toBe("/");
+  });
+
+  it("says plainly when the sign-in server turns a new password down", async () => {
+    updateUserMock.mockResolvedValueOnce({
+      error: { code: "weak_password", message: "Password is known to be weak and easy to guess" },
+    });
+    const form = new FormData();
+    form.set("password", STRONG);
+    form.set("confirmPassword", STRONG);
+
+    const error = await captureRedirect(updatePasswordAction(form));
+
+    expect(error.url).toContain("too%20easy%20to%20guess");
   });
 
   it("refuses a sign-in provider that is not switched on", async () => {
@@ -307,14 +325,42 @@ describe("auth actions", () => {
     expect(createClientMock).not.toHaveBeenCalled();
   });
 
-  it("rejects a short password before Supabase on sign up", async () => {
-    const error = await captureRedirect(
-      signUpAction(credentials("person@example.com", "short")),
-    );
+  it("rejects a password that misses Survey's rules before Supabase on sign up", async () => {
+    for (const weak of ["short", "long-enough-1", "Person-Ladder-42!"]) {
+      const error = await captureRedirect(
+        signUpAction(credentials("person@example.com", weak)),
+      );
+      expect(error.url).toContain("view=create");
+      expect(error.url).toContain("meets%20every%20rule");
+    }
+    const named = credentials("new@example.com", "Jordan-Ladder-42!");
+    named.set("displayName", "Jordan Reyes");
+    expect((await captureRedirect(signUpAction(named))).url).toContain("meets%20every%20rule");
+    expect(createClientMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects a sign-up whose two passwords don't match", async () => {
+    const form = credentials("person@example.com", STRONG);
+    form.set("confirmPassword", `${STRONG}x`);
+
+    const error = await captureRedirect(signUpAction(form));
 
     expect(error.url).toContain("view=create");
-    expect(error.url).toContain("Use%20at%20least%208%20characters");
-    expect(createClientMock).not.toHaveBeenCalled();
+    expect(error.url).toContain("do%20not%20match");
+    expect(signUpMock).not.toHaveBeenCalled();
+  });
+
+  it("says plainly when the sign-in server turns a sign-up password down", async () => {
+    signUpMock.mockResolvedValueOnce({
+      data: { session: null, user: null },
+      error: { code: "weak_password", message: "Password is known to be weak and easy to guess" },
+    });
+
+    const error = await captureRedirect(signUpAction(credentials("person@example.com", STRONG)));
+
+    expect(error.url).toContain("view=create");
+    expect(error.url).toContain("too%20easy%20to%20guess");
+    expect(error.url).not.toContain("person%40example.com");
   });
 
   it("returns the same external outcome for a new and duplicate signup", async () => {
@@ -329,10 +375,10 @@ describe("auth actions", () => {
       });
 
     const accepted = await captureRedirect(
-      signUpAction(credentials("person@example.com", "long-enough-1")),
+      signUpAction(credentials("person@example.com", STRONG)),
     );
     const duplicate = await captureRedirect(
-      signUpAction(credentials("person@example.com", "long-enough-1")),
+      signUpAction(credentials("person@example.com", STRONG)),
     );
 
     expect(accepted.url).toBe(duplicate.url);
@@ -343,6 +389,8 @@ describe("auth actions", () => {
     expect(signOutMock).toHaveBeenCalledWith({ scope: "local" });
   });
 });
+
+const STRONG = "Tidy-Ladder-42!";
 
 function credentials(email: string, password: string): FormData {
   const formData = new FormData();

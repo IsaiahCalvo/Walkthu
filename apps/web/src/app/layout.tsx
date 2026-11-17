@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
+import { WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import { AppViewport } from "@/components/app-viewport";
 import DevLogger from "@/components/dev/dev-logger";
@@ -30,7 +31,7 @@ const appearanceScript = appearanceBootScript();
 
 export const metadata: Metadata = {
   title: isNightly ? nightlyTitle("Walkthru") : "Walkthru",
-  description: "Capture site visits as spatial records, not scattered files.",
+  description: WALKTHRU_TAGLINE,
 };
 
 // Block native browser zoom (touch pinch on mobile, also a hint to desktop
