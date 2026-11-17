@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 
 export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "delete";
 
@@ -12,14 +12,71 @@ export type WalkthroughCardMenuState = {
   touch: boolean;
 };
 
-const MENU_WIDTH = 180;
+const MENU_WIDTH = 185;
 
-const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: boolean }> = [
-  { action: "open", label: "Open" },
-  { action: "rename", label: "Rename…" },
-  { action: "duplicate", label: "Duplicate" },
-  { action: "share", label: "Share…" },
-  { action: "delete", label: "Delete…", danger: true },
+const ICON = {
+  viewBox: "0 0 16 16",
+  width: 14,
+  height: 14,
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.3,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
+const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: boolean; icon: ReactNode }> = [
+  {
+    action: "open",
+    label: "Open",
+    icon: (
+      <svg {...ICON}>
+        <path d="M6.5 3.5h-3v9h9v-3M9 3h4v4M13 3 7.5 8.5" />
+      </svg>
+    ),
+  },
+  {
+    action: "rename",
+    label: "Rename…",
+    icon: (
+      <svg {...ICON}>
+        <path d="M10.5 2.5l3 3-8 8h-3v-3z" />
+      </svg>
+    ),
+  },
+  {
+    action: "duplicate",
+    label: "Duplicate",
+    icon: (
+      <svg {...ICON}>
+        <rect x="5.5" y="5.5" width="8" height="8" rx="1" />
+        <path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
+      </svg>
+    ),
+  },
+  {
+    action: "share",
+    label: "Share…",
+    icon: (
+      <svg {...ICON}>
+        <circle cx="4" cy="8" r="1.8" />
+        <circle cx="12" cy="3.8" r="1.8" />
+        <circle cx="12" cy="12.2" r="1.8" />
+        <path d="m5.6 7.1 4.8-2.4M5.6 8.9l4.8 2.4" />
+      </svg>
+    ),
+  },
+  {
+    action: "delete",
+    label: "Delete…",
+    danger: true,
+    icon: (
+      <svg {...ICON}>
+        <path d="M2.5 4.5h11M6.5 4.5v-2h3v2M4 4.5l.7 9h6.6l.7-9" />
+      </svg>
+    ),
+  },
 ];
 
 /** One walkthrough's actions on Home, from its ⋯ button or a right-click. */
@@ -66,32 +123,44 @@ export function WalkthroughCardMenu({
       role="menu"
       aria-label="Walkthrough actions"
       data-testid="walkthrough-card-menu"
-      className="fixed z-[200] rounded-[2px] border p-1 shadow-[0_12px_32px_rgba(0,0,0,0.28)]"
+      // Survey's menu (KAL-789): a panel with a line, 8px corners, 28px rows
+      // of 13px words behind a 14px icon, and a line above Delete.
+      className="fixed z-[200] rounded-[8px] border p-1 shadow-[var(--shadow-float)]"
       style={{
         left,
         top: menu.y,
         width: MENU_WIDTH,
         background: "var(--paper)",
-        borderColor: "var(--rule-strong)",
+        borderColor: "var(--rule)",
       }}
       onContextMenu={(event) => event.preventDefault()}
     >
       {ITEMS.map((item) => (
-        <button
-          key={item.action}
-          type="button"
-          role="menuitem"
-          onClick={() => {
-            onClose();
-            onAction(item.action, menu.walkthroughId);
-          }}
-          className={`flex w-full items-center rounded-[2px] px-2 text-left cursor-pointer focus-visible:bg-[var(--state-hover)] focus:outline-none ${
-            menu.touch ? "min-h-[44px] text-[14px]" : "py-[6px] text-[13px]"
-          }`}
-          style={{ color: item.danger ? "var(--danger-text)" : "var(--ink)" }}
-        >
-          {item.label}
-        </button>
+        <Fragment key={item.action}>
+          {item.danger ? (
+            <div role="separator" className="mx-[-4px] my-1 h-px" style={{ background: "var(--rule)" }} />
+          ) : null}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onClose();
+              onAction(item.action, menu.walkthroughId);
+            }}
+            className={`flex w-full items-center gap-2.5 rounded-[4px] px-2.5 text-left cursor-pointer focus-visible:bg-[var(--state-hover)] focus:outline-none ${
+              menu.touch ? "min-h-[44px] text-[14px]" : "h-7 text-[13px]"
+            }`}
+            style={{ color: item.danger ? "var(--danger-text)" : "var(--ink)" }}
+          >
+            <span
+              className="inline-flex shrink-0"
+              style={{ color: item.danger ? "var(--danger-text)" : "var(--ink-muted)" }}
+            >
+              {item.icon}
+            </span>
+            {item.label}
+          </button>
+        </Fragment>
       ))}
     </div>
   );

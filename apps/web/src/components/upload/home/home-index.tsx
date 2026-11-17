@@ -1,18 +1,37 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
-import { EmptyHomeHero } from "./empty-home-hero";
-import { NewWalkthroughPanel } from "./new-walkthrough-panel";
-import { WalkthroughCard } from "./walkthrough-card";
+import { LIST_COLUMNS, WalkthroughCard } from "./walkthrough-card";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
-import { FIELD, GHOST, PICK_OFF, PICK_ON } from "./home-control-classes";
+import {
+  BUTTON,
+  BUTTON_DANGER,
+  BUTTON_PRIMARY,
+  FIELD,
+  LABEL,
+  PAGE_CARD,
+  PAGE_COUNT,
+  PAGE_TITLE,
+  PICK_OFF,
+  PICK_ON,
+} from "./home-control-classes";
 import {
   WalkthroughCardMenu,
   type WalkthroughCardAction,
   type WalkthroughCardMenuState,
 } from "./walkthrough-card-menu";
+
+// Loaded only when someone opens it, so the home page stays small.
+const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
+
+export const PLAN_FILE_ACCEPT =
+  ".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif";
+
+const FILTER_LABELS = { all: "All", synced: "Synced", draft: "Draft" } as const;
 
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
@@ -70,6 +89,19 @@ export function HomeIndex({
   const [filter, setFilter] = useState<"all" | "synced" | "draft">("all");
   const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);
   const closeCardMenu = useCallback(() => setCardMenu(null), []);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  const [driveOpen, setDriveOpen] = useState(false);
+  const oneDriveOn = useWebFeatureOn("onedrive");
+  const pickFile = (file: File | null | undefined) => {
+    if (!file || uploadDisabled) return;
+    onUpload(file);
+  };
+  const onDragOver = (event: DragEvent<HTMLElement>) => {
+    if (!Array.from(event.dataTransfer.types).includes("Files")) return;
+    event.preventDefault();
+    if (!uploadDisabled) setOver(true);
+  };
   const openCardMenu = onWalkthroughAction
     ? (walkthroughId: string) =>
         (at: { x: number; y: number; touch: boolean }) =>
@@ -110,240 +142,276 @@ export function HomeIndex({
   const isEmpty = walkthroughs.length === 0;
   const selectedCount = selectedIds.size;
 
-  // First-run experience — replaces the populated index with an editorial
-  // hero, three-step explainer, and templates teaser. Reuses the same
-  // upload pipeline so a dropped file still routes through `handleUpload`.
-  if (isEmpty) {
-    return (
-      <EmptyHomeHero
-        templates={templates}
-        onUpload={onUpload}
-        uploadDisabled={uploadDisabled}
-        uploadError={uploadError}
-        onRetryUpload={onRetryUpload}
-        onJumpToTemplates={onJumpToTemplates}
-      />
-    );
-  }
+  const countLabel = isEmpty
+    ? "No walkthroughs yet"
+    : `${walkthroughs.length}${hasMoreWalkthroughs ? "+" : ""} walkthrough${
+        walkthroughs.length === 1 ? "" : "s"
+      }`;
 
   return (
-    <main className="mx-auto min-h-0 w-full max-w-[1240px] flex-1 overflow-y-auto px-10 py-10 max-sm:px-4 max-sm:py-6 [@media(max-height:500px)]:py-6">
-      <header
-        className="flex items-end justify-between gap-6 border-b pb-8 max-sm:flex-wrap max-sm:gap-4 max-sm:pb-6 [@media(max-height:500px)]:pb-5"
-        style={{ borderColor: "var(--rule)" }}
-      >
-        <div>
-          <p
-            className="font-mono text-[11px] uppercase tracking-[0.14em]"
-            style={{ color: "var(--ink-quiet)" }}
-          >
-            Index · {walkthroughs.length}
-            {hasMoreWalkthroughs ? "+" : ""} walkthrough
-            {walkthroughs.length === 1 ? "" : "s"}
-          </p>
-          <h1
-            className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em] max-sm:text-[32px] [@media(max-height:500px)]:text-[28px]"
-            style={{ color: "var(--ink)" }}
-          >
-            Your walkthroughs
-          </h1>
-          <p
-            className="mt-3 max-w-[52ch] text-[14px]"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            {isEmpty
-              ? "Drop a floor plan "
-              : "Open one to keep working, or drop a new floor plan "}
-            {/* The drop panel sits below the list until the lg breakpoint. */}
-            <span className="max-lg:hidden">on the right</span>
-            <span className="hidden max-lg:inline">below</span>
-            {isEmpty ? " to start your first one." : " to start fresh."}
+    <main
+      className="flex min-h-0 w-full flex-1 flex-col"
+      style={{ background: "var(--paper-deep)" }}
+    >
+      {/* Survey's page head (KAL-789): a 20px title and its count on the
+          left, 28px buttons on the right with the coral one last. */}
+      <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:flex-wrap max-sm:gap-3 max-sm:px-3">
+        <div className="min-w-0">
+          <h1 className={PAGE_TITLE}>Walkthroughs</h1>
+          <p className={`mt-2 ${PAGE_COUNT}`} data-testid="home-walkthrough-count">
+            {countLabel}
           </p>
         </div>
-        {!isEmpty ? (
-          <div className="flex shrink-0 items-center gap-2">
-            {selectMode && selectedCount > 0 ? (
-              <>
-                <button
-                  type="button"
-                  data-testid="share-selected-button"
-                  onClick={onShareSelected}
-                  disabled={selectedCount !== 1}
-                  title={
-                    selectedCount === 1
-                      ? "Share selected walkthrough"
-                      : "Select one walkthrough to share"
-                  }
-                  className={`rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium disabled:opacity-45 ${GHOST}`}
-                  style={{
-                    color: "var(--ink)",
-                    border: "1px solid var(--rule-strong)",
-                  }}
-                >
-                  Share
-                </button>
-                <button
-                  type="button"
-                  data-testid="delete-selected-button"
-                  onClick={onDeleteSelected}
-                  // A red delete, never coral (suite rules); globals.css gives it the
-                  // red hover and press.
-                  className="cursor-pointer rounded-[2px] bg-[var(--destructive)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--on-destructive)]"
-                >
-                  Delete ({selectedCount})
-                </button>
-              </>
-            ) : null}
+        <div className="flex flex-wrap items-center justify-end gap-[5px] max-sm:w-full max-sm:justify-start">
+          <label className="relative block w-[240px] max-sm:w-full">
+            <span className="sr-only">Search walkthroughs</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              <circle cx="7" cy="7" r="4.5" />
+              <path d="M10.5 10.5 L14 14" strokeLinecap="round" />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search walkthroughs"
+              className={`h-7 w-full rounded-[6px] bg-[var(--paper)] pl-7 pr-2.5 text-[12px] pointer-coarse:h-9 pointer-coarse:text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] ${FIELD}`}
+            />
+          </label>
+          {selectMode && selectedCount > 0 ? (
+            <>
+              <button
+                type="button"
+                data-testid="share-selected-button"
+                onClick={onShareSelected}
+                disabled={selectedCount !== 1}
+                title={
+                  selectedCount === 1
+                    ? "Share selected walkthrough"
+                    : "Select one walkthrough to share"
+                }
+                className={BUTTON}
+              >
+                Share
+              </button>
+              <button
+                type="button"
+                data-testid="delete-selected-button"
+                onClick={onDeleteSelected}
+                // A red delete, never coral (suite rules); globals.css gives it
+                // the red hover and press.
+                className={BUTTON_DANGER}
+              >
+                Delete ({selectedCount})
+              </button>
+            </>
+          ) : null}
+          {isEmpty ? null : (
+          <button
+            type="button"
+            data-testid="select-mode-toggle"
+            onClick={() => (selectMode ? onExitSelectMode() : onEnterSelectMode())}
+            className={BUTTON}
+          >
+            {selectMode ? "Cancel" : "Select"}
+          </button>
+          )}
+          {oneDriveOn ? (
             <button
               type="button"
-              data-testid="select-mode-toggle"
-              onClick={() => (selectMode ? onExitSelectMode() : onEnterSelectMode())}
-              className={`rounded-[2px] border px-3 py-1.5 text-[12.5px] text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
-              style={{ borderColor: "var(--rule)" }}
+              onClick={() => setDriveOpen(true)}
+              disabled={uploadDisabled}
+              className={BUTTON}
             >
-              {selectMode ? "Cancel" : "Select"}
+              <OneDriveIcon />
+              OneDrive
             </button>
-          </div>
-        ) : null}
+          ) : null}
+          <button
+            type="button"
+            data-testid="home-upload-button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploadDisabled}
+            className={BUTTON_PRIMARY}
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
+            </svg>
+            Upload
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={PLAN_FILE_ACCEPT}
+            className="hidden"
+            data-testid="home-upload-input"
+            onChange={(e) => {
+              pickFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          {driveOpen ? (
+            <OneDrivePicker onPicked={(f) => pickFile(f)} onClose={() => setDriveOpen(false)} />
+          ) : null}
+        </div>
       </header>
 
       {deleteError ? (
-        <div
-          role="alert"
-          className="mt-4 rounded-[2px] border px-3 py-2 text-[13px]"
-          style={{
-            borderColor: "var(--accent)",
-            background: "var(--accent-tint)",
-            color: "var(--ink)",
-          }}
-        >
-          Couldn&rsquo;t delete: {deleteError}
-        </div>
+        <Notice kind="error">Couldn&rsquo;t delete: {deleteError}</Notice>
       ) : null}
       {actionNotice ? (
-        <div
-          role={actionNotice.kind === "error" ? "alert" : "status"}
-          data-testid="home-action-notice"
-          className="mt-4 rounded-[2px] border px-3 py-2 text-[13px]"
-          style={{
-            borderColor: actionNotice.kind === "error" ? "var(--accent)" : "var(--rule)",
-            background: actionNotice.kind === "error" ? "var(--accent-tint)" : "transparent",
-            color: actionNotice.kind === "error" ? "var(--ink)" : "var(--ink-muted)",
-          }}
-        >
+        <Notice kind={actionNotice.kind} testId="home-action-notice">
           {actionNotice.text}
-        </div>
+        </Notice>
+      ) : null}
+      {uploadError ? (
+        <Notice kind="error">
+          <span className="min-w-0 flex-1">{uploadError}</span>
+          <button type="button" onClick={onRetryUpload} className={BUTTON}>
+            Retry
+          </button>
+        </Notice>
       ) : null}
 
-      <div className="mt-8 grid gap-10 max-sm:mt-6 lg:grid-cols-[1fr_360px]">
-        <section className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 pb-4">
-            <div className="relative max-w-[360px] flex-1 max-sm:max-w-none max-sm:basis-full">
-              <svg
-                viewBox="0 0 16 16"
-                className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                style={{ color: "var(--ink-quiet)" }}
+      {/* The list's card is also the drop target for a new plan: under a
+          dragged file it takes the selected fill and a 2px coral outline. */}
+      <section
+        className={`mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden ${PAGE_CARD} max-sm:mx-0 max-sm:mb-0 max-sm:rounded-none max-sm:border-x-0`}
+        data-testid="dropzone"
+        data-state={over ? "dragging-over" : "idle"}
+        style={
+          over
+            ? { background: "var(--bg-elev-3)", outline: "2px solid var(--accent)", outlineOffset: -2 }
+            : undefined
+        }
+        onDragEnter={onDragOver}
+        onDragOver={onDragOver}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          pickFile(e.dataTransfer.files?.[0]);
+        }}
+      >
+        <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 ${isEmpty ? "hidden" : ""}`}>
+          {(["all", "synced", "draft"] as const).map((f) => {
+            const active = filter === f;
+            return (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(f)}
+                className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] ${
+                  active ? PICK_ON : "cursor-pointer bg-[var(--paper-deep)] text-[var(--ink-soft)]"
+                }`}
               >
-                <circle cx="7" cy="7" r="4.5" />
-                <path d="M10.5 10.5 L14 14" strokeLinecap="round" />
+                {f === "all" ? null : (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-1.5 w-1.5 rounded-full"
+                    style={{ background: f === "synced" ? "var(--ok)" : "var(--accent)" }}
+                  />
+                )}
+                {FILTER_LABELS[f]}
+              </button>
+            );
+          })}
+          <div className="ml-auto flex items-center gap-0.5">
+            <button
+              type="button"
+              aria-label="List view"
+              aria-pressed={layout === "list"}
+              onClick={() => setLayout("list")}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] ${layout === "list" ? PICK_ON : PICK_OFF}`}
+            >
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                <line x1="2.5" y1="4" x2="13.5" y2="4" />
+                <line x1="2.5" y1="8" x2="13.5" y2="8" />
+                <line x1="2.5" y1="12" x2="13.5" y2="12" />
               </svg>
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search walkthroughs"
-                className={`w-full rounded-[2px] bg-transparent py-2 pl-9 pr-3 text-[13px] placeholder:opacity-70 ${FIELD}`}
-                style={{
-                  color: "var(--ink)",
-                }}
-              />
-            </div>
-
-            <div
-              className="flex items-center gap-0.5 rounded-[2px] border p-0.5"
-              style={{ borderColor: "var(--rule)" }}
+            </button>
+            <button
+              type="button"
+              aria-label="Grid view"
+              aria-pressed={layout === "grid"}
+              onClick={() => setLayout("grid")}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] ${layout === "grid" ? PICK_ON : PICK_OFF}`}
             >
-              {(["all", "synced", "draft"] as const).map((f) => {
-                const active = filter === f;
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setFilter(f)}
-                    className={`rounded-[2px] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] ${active ? PICK_ON : PICK_OFF}`}
-                  >
-                    {f}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div
-              className="ml-auto flex items-center gap-0.5 rounded-[2px] border p-0.5"
-              style={{ borderColor: "var(--rule)" }}
-            >
-              <button
-                type="button"
-                aria-label="List view"
-                aria-pressed={layout === "list"}
-                onClick={() => setLayout("list")}
-                className={`rounded-[2px] p-1.5 ${layout === "list" ? PICK_ON : PICK_OFF}`}
-              >
-                <svg
-                  viewBox="0 0 16 16"
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                >
-                  <line x1="2" y1="4" x2="14" y2="4" />
-                  <line x1="2" y1="8" x2="14" y2="8" />
-                  <line x1="2" y1="12" x2="14" y2="12" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                aria-label="Grid view"
-                aria-pressed={layout === "grid"}
-                onClick={() => setLayout("grid")}
-                className={`rounded-[2px] p-1.5 ${layout === "grid" ? PICK_ON : PICK_OFF}`}
-              >
-                <svg
-                  viewBox="0 0 16 16"
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                >
-                  <rect x="2" y="2" width="5" height="5" />
-                  <rect x="9" y="2" width="5" height="5" />
-                  <rect x="2" y="9" width="5" height="5" />
-                  <rect x="9" y="9" width="5" height="5" />
-                </svg>
-              </button>
-            </div>
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4">
+                <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="0.8" />
+                <rect x="9" y="2.5" width="4.5" height="4.5" rx="0.8" />
+                <rect x="2.5" y="9" width="4.5" height="4.5" rx="0.8" />
+                <rect x="9" y="9" width="4.5" height="4.5" rx="0.8" />
+              </svg>
+            </button>
           </div>
+        </div>
 
-          {filtered.length === 0 ? (
-            <div
-              className="rounded-[2px] border border-dashed py-16 text-center"
-              style={{
-                borderColor: "var(--rule-strong)",
-                color: "var(--ink-muted)",
-              }}
-            >
-              <p className="text-[14px]">
-                {isEmpty
-                  ? "Nothing here yet — drop a file on the right."
-                  : "No walkthroughs match."}
+        {layout === "list" && filtered.length > 0 ? (
+          <div
+            role="presentation"
+            className={`grid h-[41px] shrink-0 items-center border-y max-sm:hidden ${LIST_COLUMNS}`}
+            style={{ borderColor: "var(--rule)" }}
+          >
+            <span />
+            <span className={`px-3 ${LABEL}`}>Name</span>
+            <span className={LABEL}>Status</span>
+            <span className={LABEL}>Nodes</span>
+            <span className={LABEL}>Photos</span>
+            <span className={LABEL}>Audio</span>
+            <span className={LABEL}>Last edited</span>
+            <span />
+          </div>
+        ) : null}
+
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {isEmpty ? (
+            <FirstWalkthrough
+              templateCount={templates.length}
+              uploadDisabled={uploadDisabled}
+              oneDriveOn={oneDriveOn}
+              onUpload={() => fileInputRef.current?.click()}
+              onOneDrive={() => setDriveOpen(true)}
+              onJumpToTemplates={onJumpToTemplates}
+            />
+          ) : filtered.length === 0 ? (
+            <div className="flex flex-col items-center px-6 py-20 text-center">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[8px]"
+                style={{ background: "var(--bg-elev-2)", color: "var(--ink-soft)" }}
+              >
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                  <circle cx="7" cy="7" r="4.5" />
+                  <path d="M10.5 10.5 L14 14" />
+                </svg>
+              </span>
+              <p className="mt-3 text-[13px]" style={{ color: "var(--ink-soft)" }}>
+                No walkthroughs match.
               </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setFilter("all");
+                }}
+                className={`mt-3 ${BUTTON}`}
+              >
+                Show all walkthroughs
+              </button>
             </div>
           ) : layout === "grid" ? (
-            <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 p-3 max-sm:grid-cols-1">
               {filtered.map((w) => (
                 <WalkthroughCard
                   key={w.id}
@@ -365,10 +433,7 @@ export function HomeIndex({
               ))}
             </div>
           ) : (
-            <div
-              className="grid divide-y divide-[var(--rule)] overflow-hidden rounded-[2px] border"
-              style={{ borderColor: "var(--rule)" }}
-            >
+            <div className="grid divide-y divide-[var(--rule)] border-b" style={{ borderColor: "var(--rule)" }}>
               {filtered.map((w) => (
                 <WalkthroughCard
                   key={w.id}
@@ -392,16 +457,9 @@ export function HomeIndex({
           )}
 
           {hasMoreWalkthroughs || loadMoreWalkthroughsError ? (
-            <div
-              className="mt-6 flex items-center justify-between gap-3 border-t pt-5"
-              style={{ borderColor: "var(--rule)" }}
-            >
+            <div className="flex items-center justify-between gap-3 px-3 py-3">
               {loadMoreWalkthroughsError ? (
-                <p
-                  role="alert"
-                  className="text-[13px]"
-                  style={{ color: "var(--accent)" }}
-                >
+                <p role="alert" className="text-[12px]" style={{ color: "var(--danger-text)" }}>
                   {loadMoreWalkthroughsError}
                 </p>
               ) : (
@@ -412,26 +470,16 @@ export function HomeIndex({
                   type="button"
                   onClick={onLoadMoreWalkthroughs}
                   disabled={isLoadingMoreWalkthroughs}
-                  className={`ml-auto rounded-[2px] border px-3 py-1.5 text-[12.5px] disabled:opacity-50 ${GHOST}`}
-                  style={{
-                    borderColor: "var(--rule-strong)",
-                    color: "var(--ink)",
-                  }}
+                  aria-busy={isLoadingMoreWalkthroughs || undefined}
+                  className={`ml-auto ${BUTTON}`}
                 >
                   {isLoadingMoreWalkthroughs ? "Loading..." : "Load more"}
                 </button>
               ) : null}
             </div>
           ) : null}
-        </section>
-
-        <NewWalkthroughPanel
-          onUpload={onUpload}
-          disabled={uploadDisabled}
-          uploadError={uploadError}
-          onRetry={onRetryUpload}
-        />
-      </div>
+        </div>
+      </section>
       {cardMenu && onWalkthroughAction ? (
         <WalkthroughCardMenu
           menu={cardMenu}
@@ -443,5 +491,92 @@ export function HomeIndex({
         />
       ) : null}
     </main>
+  );
+}
+
+function Notice({
+  kind,
+  testId,
+  children,
+}: {
+  kind: "busy" | "error";
+  testId?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role={kind === "error" ? "alert" : "status"}
+      data-testid={testId}
+      className="mx-2 mb-2 flex items-center gap-3 rounded-[6px] border px-3 py-2 text-[12px] max-sm:mx-3"
+      style={{
+        borderColor: kind === "error" ? "var(--destructive)" : "var(--rule)",
+        background: kind === "error" ? "var(--destructive-bg)" : "var(--paper)",
+        color: kind === "error" ? "var(--ink)" : "var(--ink-soft)",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** Microsoft's own OneDrive mark, as Survey's button shows it (the theme
+ * never paints another maker's logo). */
+function OneDriveIcon() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/brand/onedrive-logo.svg" alt="" aria-hidden="true" width={17} height={12} className="h-3 w-[17px] object-contain" />
+  );
+}
+
+/** The list's card before the first walkthrough: Survey's empty state, a
+ * glyph in a raised square, one line, and the way to start. */
+function FirstWalkthrough({
+  templateCount,
+  uploadDisabled,
+  oneDriveOn,
+  onUpload,
+  onOneDrive,
+  onJumpToTemplates,
+}: {
+  templateCount: number;
+  uploadDisabled: boolean;
+  oneDriveOn: boolean;
+  onUpload: () => void;
+  onOneDrive: () => void;
+  onJumpToTemplates: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-center px-6 py-20 text-center" data-testid="home-first-walkthrough">
+      <span
+        aria-hidden="true"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-[8px]"
+        style={{ background: "var(--bg-elev-2)", color: "var(--ink-soft)" }}
+      >
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
+        </svg>
+      </span>
+      <p className="mt-3 text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
+        Drop a floor plan here to start
+      </p>
+      <p className="mt-1 max-w-[46ch] text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
+        A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on
+        each thing you find.
+      </p>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-[5px]">
+        <button type="button" onClick={onUpload} disabled={uploadDisabled} className={BUTTON_PRIMARY}>
+          Upload a plan
+        </button>
+        {oneDriveOn ? (
+          <button type="button" onClick={onOneDrive} disabled={uploadDisabled} className={BUTTON}>
+            <OneDriveIcon />
+            Open from OneDrive
+          </button>
+        ) : null}
+        <button type="button" onClick={onJumpToTemplates} className={BUTTON}>
+          {templateCount > 0 ? `Templates (${templateCount})` : "Set up a template"}
+        </button>
+      </div>
+    </div>
   );
 }
