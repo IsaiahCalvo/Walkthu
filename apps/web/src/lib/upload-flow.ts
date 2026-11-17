@@ -21,7 +21,7 @@ export type UploadResultErrorCode =
   "unsupported_format" | "too_large" | "empty" | "network" | "server";
 
 export type UploadResult =
-  | { ok: true; walkthroughId: string; floorId: string }
+  | { ok: true; walkthroughId: string; floorId: string; assetId?: string }
   | { ok: false; reason: string; code?: UploadResultErrorCode };
 
 const SUPPORTED_EXTENSIONS = ["pdf", "png", "jpg", "jpeg", "heic"] as const;
@@ -274,6 +274,7 @@ export async function uploadAndCreateWalkthrough({
     ok: true,
     walkthroughId: prep.walkthroughId,
     floorId: prep.floorId,
+    assetId: prep.assetId,
   };
 }
 

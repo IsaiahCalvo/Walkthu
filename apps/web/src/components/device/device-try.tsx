@@ -2,10 +2,12 @@
 
 // The no-account page (KAL-666): pick a PDF, or reopen one kept in this
 // browser, and mark it up in the real viewer. `?file=<id>` names the open
-// file, so a refresh comes back to it.
+// file, so a refresh comes back to it. Once signed in, the same page moves
+// the files into the account (KAL-673); `?file=` moves that one at once.
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
@@ -18,6 +20,7 @@ import {
   newDeviceWalkthrough,
   type DeviceWalkthrough,
 } from "@/lib/device-walkthrough/model";
+import { moveToAccount } from "@/lib/device-walkthrough/move-to-account-client";
 import { markDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import {
   DEVICE_WALKTHROUGH_MAX_BYTES,
@@ -28,6 +31,7 @@ import {
   removeDeviceWalkthrough,
 } from "@/lib/device-walkthrough/store";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { SignInLink } from "./sign-in-link";
 
 const Viewer = dynamic(
   () => import("@/components/viewer/walkthrough-viewer").then((mod) => mod.WalkthroughViewer),
@@ -66,7 +70,10 @@ function dateText(iso: string): string {
     : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
-export function DeviceTry() {
+type Moving = { id: string; percent: number | null };
+
+export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
+  const router = useRouter();
   const [open, setOpen] = useState<Open>({ status: "none" });
   const [files, setFiles] = useState<DeviceWalkthrough[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -75,6 +82,9 @@ export function DeviceTry() {
   const inputRef = useRef<HTMLInputElement>(null);
   const urlRef = useRef<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [moving, setMoving] = useState<Moving | null>(null);
+  const [moveError, setMoveError] = useState<{ id: string; reason: string } | null>(null);
+  const movingRef = useRef(false);
 
   // A tool that needs an account says so here, with a way to sign in.
   useEffect(() => {
@@ -102,9 +112,40 @@ export function DeviceTry() {
     setFiles(await listDeviceWalkthroughs());
   }, []);
 
+  const moveFile = useCallback(
+    async (id: string) => {
+      if (movingRef.current) return;
+      movingRef.current = true;
+      setMoveError(null);
+      setMoving({ id, percent: 0 });
+      const result = await moveToAccount(id, (fraction) =>
+        setMoving({ id, percent: fraction < 1 ? Math.round(fraction * 100) : null }),
+      );
+      if (result.ok) {
+        router.push(`/walkthroughs/${result.walkthroughId}`);
+        return;
+      }
+      movingRef.current = false;
+      setMoving(null);
+      setMoveError({ id, reason: result.reason });
+      void refreshFiles();
+    },
+    [refreshFiles, router],
+  );
+
   const openFile = useCallback(
     async (id: string | null) => {
       releaseUrl();
+      if (signedIn) {
+        // Someone signed in keeps the file in the account, not here.
+        setOpen({ status: "none" });
+        await refreshFiles();
+        if (id) {
+          showFileInAddress(null);
+          void moveFile(id);
+        }
+        return;
+      }
       if (!id) {
         setOpen({ status: "none" });
         void refreshFiles();
@@ -122,8 +163,13 @@ export function DeviceTry() {
       markDeviceWalkthrough(file.id);
       setOpen({ status: "ready", id, details: deviceWalkthroughDetails(file, url), url });
     },
-    [refreshFiles, releaseUrl],
+    [moveFile, refreshFiles, releaseUrl, signedIn],
   );
+
+  // Signed in with nothing left on this device: the account is home.
+  useEffect(() => {
+    if (signedIn && files && files.length === 0 && !moving && !moveError) router.replace("/");
+  }, [files, moveError, moving, router, signedIn]);
 
   useEffect(() => {
     const fromAddress = () => void openFile(fileIdFromLocation());
@@ -221,12 +267,7 @@ export function DeviceTry() {
             <span className="sm:hidden">On this device only.</span>
             <span className="hidden sm:inline">Kept on this device only. Sign in to keep it in your account.</span>
           </span>
-          <Link
-            href="/auth"
-            className="flex h-7 shrink-0 items-center rounded-md bg-[var(--accent)] px-3 font-semibold transition-shadow hover:shadow-[inset_0_0_0_999px_var(--state-fill-hover)] active:shadow-[inset_0_0_0_999px_var(--state-fill-press)]"
-          >
-            Sign in
-          </Link>
+          <SignInLink className="flex h-7 shrink-0 items-center rounded-md bg-[var(--accent)] px-3 font-semibold transition-shadow hover:shadow-[inset_0_0_0_999px_var(--state-fill-hover)] active:shadow-[inset_0_0_0_999px_var(--state-fill-press)]" />
         </div>
         <div className="min-h-0 flex-1">
           <DynamicLoadErrorBoundary
@@ -244,12 +285,7 @@ export function DeviceTry() {
             className="pointer-events-auto fixed bottom-6 left-1/2 z-[200] flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-4 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-4 py-2.5 text-[13px] text-[var(--text-primary)] shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
           >
             <span>{notice}</span>
-            <Link
-              href="/auth"
-              className="shrink-0 rounded font-semibold text-[var(--accent)] hover:underline"
-            >
-              Sign in
-            </Link>
+            <SignInLink className="shrink-0 rounded font-semibold text-[var(--accent)] hover:underline" />
           </div>
         ) : null}
       </div>
@@ -263,14 +299,19 @@ export function DeviceTry() {
           <Link href="/" aria-label="Walkthru home" className="rounded-md">
             <WalkthroughLogo size={24} />
           </Link>
-          <Link
-            href="/auth"
-            className="flex h-9 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--bg-canvas-deep)]"
-          >
-            Sign in
-          </Link>
+          {signedIn ? (
+            <Link
+              href="/"
+              className="flex h-9 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--bg-canvas-deep)]"
+            >
+              My walkthroughs
+            </Link>
+          ) : (
+            <SignInLink className="flex h-9 items-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--bg-canvas-deep)]" />
+          )}
         </header>
 
+        {signedIn ? null : (
         <section
           data-testid="device-open"
           onDragOver={(event) => {
@@ -328,52 +369,111 @@ export function DeviceTry() {
             </p>
           ) : null}
         </section>
+        )}
+
+        {signedIn ? (
+          <section data-testid="device-move">
+            <h1 className="text-2xl font-semibold tracking-normal sm:text-3xl">Move your PDFs into your account</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-muted)]">
+              These PDFs are only in this browser. Move one into your account to keep it, with its marks
+              and pages, and to use every tool on it.
+            </p>
+            {open.status === "missing" ? (
+              <p role="status" className="mt-4 text-[13px] text-[var(--text-muted)]">
+                That file is no longer on this device.
+              </p>
+            ) : null}
+          </section>
+        ) : null}
 
         {files && files.length > 0 ? (
           <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)]">
             <h2 className="px-5 pt-4 text-[13px] font-semibold">On this device</h2>
             <p className="px-5 pb-3 pt-1 text-[13px] text-[var(--text-muted)]">
-              These files are only in this browser. Clearing its data removes them.
+              {signedIn
+                ? "Clearing this browser's data removes them. A file moved into your account is kept there."
+                : "These files are only in this browser. Clearing its data removes them."}
             </p>
             <ul className="border-t border-[var(--border-1)]">
               {files.map((file) => (
                 <li
                   key={file.id}
-                  className="flex items-center gap-2 border-b border-[var(--border-1)] px-2 last:border-b-0"
+                  data-testid="device-file-row"
+                  className="border-b border-[var(--border-1)] px-2 last:border-b-0"
                 >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      showFileInAddress(file.id);
-                      void openFile(file.id);
-                    }}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-3 text-left"
-                  >
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{file.name}</span>
-                    <span className="shrink-0 text-[12px] text-[var(--text-muted)]">
-                      {dateText(file.updatedAt)} · {sizeText(file.size)}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void deleteFile(file)}
-                    className="flex h-8 shrink-0 items-center rounded-md px-3 text-[13px] text-[var(--text-secondary)] hover:text-[var(--destructive)]"
-                  >
-                    Delete
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {signedIn ? (
+                      <div className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3">
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{file.name}</span>
+                        <span className="hidden shrink-0 text-[12px] text-[var(--text-muted)] sm:inline">
+                          {dateText(file.updatedAt)} · {sizeText(file.size)}
+                        </span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          showFileInAddress(file.id);
+                          void openFile(file.id);
+                        }}
+                        className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-3 text-left"
+                      >
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{file.name}</span>
+                        <span className="shrink-0 text-[12px] text-[var(--text-muted)]">
+                          {dateText(file.updatedAt)} · {sizeText(file.size)}
+                        </span>
+                      </button>
+                    )}
+                    {signedIn ? (
+                      <button
+                        type="button"
+                        disabled={moving !== null}
+                        aria-busy={moving?.id === file.id}
+                        onClick={() => void moveFile(file.id)}
+                        className="flex h-8 shrink-0 items-center rounded-md bg-[var(--accent)] px-3 text-[13px] font-semibold disabled:opacity-60 aria-busy:cursor-progress aria-busy:opacity-100"
+                      >
+                        {moving?.id === file.id
+                          ? moving.percent === null
+                            ? "Saving…"
+                            : `Moving… ${moving.percent}%`
+                          : "Move to my account"}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={moving?.id === file.id}
+                      onClick={() => void deleteFile(file)}
+                      className="flex h-8 shrink-0 items-center rounded-md px-3 text-[13px] text-[var(--text-secondary)] hover:text-[var(--destructive)]"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                  {moveError?.id === file.id ? (
+                    <p role="alert" className="px-3 pb-3 text-[13px] text-[var(--destructive)]">
+                      {moveError.reason}
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>
           </section>
         ) : null}
 
-        <p className="text-[13px] leading-6 text-[var(--text-muted)]">
-          A walkthrough with nodes, photos, recording and sharing needs an account.{" "}
-          <Link href="/auth?view=create" className="font-semibold text-[var(--accent)] hover:underline">
-            Create one
-          </Link>
-          .
-        </p>
+        {moveError && !files?.some((file) => file.id === moveError.id) ? (
+          <p role="alert" className="text-[13px] text-[var(--destructive)]">
+            {moveError.reason}
+          </p>
+        ) : null}
+
+        {signedIn ? null : (
+          <p className="text-[13px] leading-6 text-[var(--text-muted)]">
+            A walkthrough with nodes, photos, recording and sharing needs an account.{" "}
+            <SignInLink view="create" className="font-semibold text-[var(--accent)] hover:underline">
+              Create one
+            </SignInLink>
+            .
+          </p>
+        )}
       </div>
     </main>
   );

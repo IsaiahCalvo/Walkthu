@@ -216,6 +216,7 @@ describe("uploadAndCreateWalkthrough — persisted PDF preview", () => {
       ok: true,
       walkthroughId: "walk-1",
       floorId: "floor-1",
+      assetId: "pdf-1",
     });
     expect(createPdfFirstPagePreview).toHaveBeenCalledWith(file);
     expect(createSignedUploadUrlAction).toHaveBeenCalledWith({
@@ -290,6 +291,7 @@ describe("uploadAndCreateWalkthrough — persisted PDF preview", () => {
       ok: true,
       walkthroughId: "walk-legacy",
       floorId: "floor-legacy",
+      assetId: "pdf-legacy",
     });
     expect(events).toEqual(["upload:source-legacy", "finalize"]);
   });

@@ -46,6 +46,26 @@ export type DeviceImportedEdit = PersistedImportedPdfAnnotationEdit & {
   pageIndex: number;
 };
 
+/**
+ * How far a move into the account got (KAL-673). Kept on the record so a
+ * second try carries on in the same walkthrough instead of making another.
+ */
+export type DeviceMove = {
+  walkthroughId: string;
+  floorId: string;
+  assetId: string;
+  layersSaved: boolean;
+  pageOrderSaved: boolean;
+  /** Marks the account already has, by id. */
+  marksSaved: string[];
+  /** A batch of marks sent but not yet confirmed: resent with the same id. */
+  pendingMarks: { mutationId: string; ids: string[] } | null;
+  /** Pages whose moved or hidden PDF marks the account already has. */
+  editPagesSaved: number[];
+  /** The id each page's moved PDF marks were sent with, so a resend is kept once. */
+  editMutations?: Record<string, string>;
+};
+
 export type DeviceWalkthrough = {
   id: string;
   floorId: string;
@@ -62,6 +82,7 @@ export type DeviceWalkthrough = {
   layers: AnnotationLayerState | null;
   layersRevision: number;
   importedEdits: DeviceImportedEdit[];
+  move?: DeviceMove;
 };
 
 type Clock = () => string;
