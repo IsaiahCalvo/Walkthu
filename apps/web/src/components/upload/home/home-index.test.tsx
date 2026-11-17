@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, type ComponentProps } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -41,7 +41,7 @@ describe("HomeIndex", () => {
       />,
     );
 
-    expect(screen.getByText(/Index/).textContent).toContain("1+ walkthrough");
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1+ walkthrough");
 
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
 
@@ -146,6 +146,49 @@ describe("HomeIndex", () => {
       vi.useRealTimers();
     }
   });
+
+  it("uploads a plan picked with Upload or dropped on the list, as Survey's Upload does", () => {
+    const onUpload = vi.fn();
+    render(<HomeIndex {...baseProps()} onUpload={onUpload} />);
+    const file = new File(["%PDF"], "Level 3.pdf", { type: "application/pdf" });
+
+    fireEvent.change(screen.getByTestId("home-upload-input"), { target: { files: [file] } });
+    expect(onUpload).toHaveBeenCalledWith(file);
+
+    const list = screen.getByTestId("dropzone");
+    fireEvent.dragOver(list, { dataTransfer: { types: ["Files"], files: [file] } });
+    expect(list.getAttribute("data-state")).toBe("dragging-over");
+    fireEvent.drop(list, { dataTransfer: { types: ["Files"], files: [file] } });
+    expect(onUpload).toHaveBeenCalledTimes(2);
+    expect(list.getAttribute("data-state")).toBe("idle");
+  });
+
+  it("takes no file while an upload is running", () => {
+    const onUpload = vi.fn();
+    render(<HomeIndex {...baseProps()} onUpload={onUpload} uploadDisabled />);
+    expect((screen.getByTestId("home-upload-button") as HTMLButtonElement).disabled).toBe(true);
+    const file = new File(["%PDF"], "Level 3.pdf", { type: "application/pdf" });
+    fireEvent.drop(screen.getByTestId("dropzone"), { dataTransfer: { types: ["Files"], files: [file] } });
+    expect(onUpload).not.toHaveBeenCalled();
+  });
+
+  it("shows the first-walkthrough empty state in the list's card before any walkthrough", () => {
+    const onJumpToTemplates = vi.fn();
+    render(<HomeIndex {...baseProps()} walkthroughs={[]} onJumpToTemplates={onJumpToTemplates} />);
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("No walkthroughs yet");
+    expect(screen.getByTestId("home-first-walkthrough")).toBeTruthy();
+    expect(screen.queryByTestId("select-mode-toggle")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Set up a template" }));
+    expect(onJumpToTemplates).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers a way back when the search finds nothing", () => {
+    render(<HomeIndex {...baseProps()} />);
+    fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: "zzz" } });
+    expect(screen.getByText("No walkthroughs match.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Show all walkthroughs" }));
+    expect(screen.queryByText("No walkthroughs match.")).toBeNull();
+  });
 });
 
 function walkthrough(overrides: Partial<Walkthrough> = {}): Walkthrough {
@@ -164,5 +207,31 @@ function walkthrough(overrides: Partial<Walkthrough> = {}): Walkthrough {
       fileFormat: "pdf",
     },
     ...overrides,
+  };
+}
+
+function baseProps(): ComponentProps<typeof HomeIndex> {
+  return {
+    initialUpdatedAtReferenceTimeMs: Date.parse("2026-05-29T12:00:00Z"),
+    walkthroughs: [walkthrough()],
+    templates: [],
+    selectMode: false,
+    selectedIds: new Set<string>(),
+    deleteError: null,
+    onToggleSelect: vi.fn(),
+    onOpenWalkthrough: vi.fn(),
+    onEnterSelectMode: vi.fn(),
+    onExitSelectMode: vi.fn(),
+    onDeleteSelected: vi.fn(),
+    onShareSelected: vi.fn(),
+    hasMoreWalkthroughs: false,
+    isLoadingMoreWalkthroughs: false,
+    loadMoreWalkthroughsError: null,
+    onLoadMoreWalkthroughs: vi.fn(),
+    onJumpToTemplates: vi.fn(),
+    onUpload: vi.fn(),
+    uploadDisabled: false,
+    uploadError: null,
+    onRetryUpload: vi.fn(),
   };
 }

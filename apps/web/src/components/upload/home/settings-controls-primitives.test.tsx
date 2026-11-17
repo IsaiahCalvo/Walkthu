@@ -33,7 +33,7 @@ describe("settings pick row", () => {
     const chosen = screen.getByRole("button", { name: "7d" });
     const other = screen.getByRole("button", { name: "24h" });
     expect(chosen.getAttribute("aria-pressed")).toBe("true");
-    expect(chosen.className).toContain("bg-[var(--accent-bg)]");
+    expect(chosen.className).toContain("bg-[var(--bg-elev-3)]");
     expect(other.getAttribute("aria-pressed")).toBe("false");
     // globals.css tints every button on hover and press; a fill of its own
     // here would stack a second tint on top.

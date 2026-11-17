@@ -58,7 +58,7 @@ export function WalkthroughCard({
 
   if (layout === "grid") {
     return (
-      <div className="group relative flex">
+      <div className="group relative flex self-start">
       <button
         type="button"
         onClick={onClick}
@@ -66,37 +66,39 @@ export function WalkthroughCard({
         onContextMenu={onContextMenu}
         data-walkthrough-card={w.id}
         aria-pressed={selectMode ? selected : undefined}
-        className="relative flex w-full flex-col overflow-hidden rounded-[2px] border text-left transition-colors"
+        className="relative flex w-full flex-col overflow-hidden rounded-[8px] border text-left transition-colors"
         style={{
-          background: "var(--paper)",
+          background: isSelected ? "var(--bg-elev-3)" : "var(--paper)",
           borderColor: isSelected ? "var(--accent)" : "var(--rule)",
         }}
       >
         {selectMode ? <SelectCheckbox checked={isSelected} /> : null}
+        {/* One shape for every card, so a tall page doesn't stretch its row;
+            the picture fills it and shows the page's top. */}
         <div
-          className="relative overflow-hidden border-b"
+          className="relative aspect-[4/3] w-full overflow-hidden border-b"
           style={{
             background: "var(--paper-deep)",
             borderColor: "var(--rule)",
           }}
         >
-          <div className="w-full">
+          <div className="absolute inset-0 [&>*]:h-full! [&>*]:aspect-auto! [&_img]:object-cover! [&_img]:object-top!">
             <WalkthroughThumbnail
               walkthroughId={w.id}
               thumbnail={w.thumbnail}
             />
           </div>
         </div>
-        <div className="px-4 py-3.5">
+        <div className="px-3 py-2.5">
           <h3
-            className="truncate text-[14px] font-medium leading-snug"
+            className="truncate text-[13px] font-semibold leading-[1.4]"
             style={{ color: "var(--ink)" }}
           >
             {w.name}
           </h3>
           {w.address ? (
             <p
-              className="mt-0.5 truncate text-[12px]"
+              className="truncate text-[12px] leading-[1.4]"
               style={{ color: "var(--ink-muted)" }}
             >
               {w.address}
@@ -105,22 +107,16 @@ export function WalkthroughCard({
           {/* Status and file type sit here, not on the thumbnail, where they
               fought the plan's own text and the select tick box. */}
           <div
-            className="mt-2 flex items-center gap-1.5 text-[12px]"
+            className="mt-1 flex items-center gap-1.5 text-[12px] leading-[1.4]"
             style={{ color: "var(--ink-muted)" }}
           >
-            <span
-              className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-              style={{ background: isSynced ? "var(--ok)" : "var(--accent)" }}
-            />
+            <StatusDot synced={isSynced} />
             <span className="truncate">
               {[statusLabel, fileType === "—" ? null : fileType, ...facts]
                 .filter(Boolean)
                 .join(" · ")}
             </span>
-            <span
-              className="ml-auto shrink-0 pl-2"
-              style={{ color: "var(--ink-quiet)" }}
-            >
+            <span className="ml-auto shrink-0 pl-2">
               {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
             </span>
           </div>
@@ -131,7 +127,9 @@ export function WalkthroughCard({
     );
   }
 
-  // List
+  // List: one row of Survey's ledger (KAL-789). The thumbnail runs edge to
+  // edge in its cell, with no margin round it, and the list draws the line
+  // between rows.
   return (
     <div className="group relative grid">
     <button
@@ -141,16 +139,14 @@ export function WalkthroughCard({
       onContextMenu={onContextMenu}
       data-walkthrough-card={w.id}
       aria-pressed={selectMode ? selected : undefined}
-      // A row of the list: the thumbnail runs edge to edge, with no margin
-      // round it, and the list draws the line between rows.
-      className={`relative grid grid-cols-[128px_1fr_auto] items-center gap-5 pr-4 text-left transition-colors max-sm:grid-cols-[72px_1fr] max-sm:gap-3 max-sm:pr-3 ${showMenu ? "pr-14" : ""}`}
+      className={`relative grid h-[62px] items-center text-left transition-colors ${LIST_COLUMNS}`}
       style={{
-        background: isSelected ? "var(--accent-bg)" : "var(--paper)",
+        background: isSelected ? "var(--bg-elev-3)" : "transparent",
       }}
     >
       {selectMode ? <SelectCheckbox checked={isSelected} inline /> : null}
       <div
-        className="relative min-h-24 w-[128px] self-stretch overflow-hidden border-r max-sm:min-h-[72px] max-sm:w-[72px]"
+        className="relative h-full overflow-hidden border-r"
         style={{
           background: "var(--paper-deep)",
           borderColor: "var(--rule)",
@@ -165,70 +161,81 @@ export function WalkthroughCard({
           />
         </div>
       </div>
-      <div className="min-w-0 py-4 max-sm:py-3">
-        <div className="flex items-baseline gap-3">
-          <h3
-            className="truncate text-[15px] font-medium"
-            style={{ color: "var(--ink)" }}
-          >
-            {w.name}
-          </h3>
-          {fileType === "—" ? null : (
-            <span
-              className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em]"
-              style={{ color: "var(--ink-quiet)" }}
-            >
-              {fileType}
-            </span>
-          )}
-        </div>
-        {w.address ? (
-          <p
-            className="mt-0.5 truncate text-[13px]"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            {w.address}
-          </p>
-        ) : null}
-        {/* The status column is hidden on a phone; its facts move here. */}
-        <p
-          className="mt-0.5 hidden items-center gap-1.5 text-[12px] max-sm:flex"
-          style={{ color: "var(--ink-quiet)" }}
+      <div className="min-w-0 px-3">
+        <h3
+          className="truncate text-[13px] font-semibold leading-[1.4]"
+          style={{ color: "var(--ink)" }}
         >
-          <span
-            className="inline-block h-1.5 w-1.5 rounded-full"
-            style={{ background: isSynced ? "var(--ok)" : "var(--accent)" }}
-          />
-          {statusLabel} · {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
-        </p>
-        <dl
-          className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[11px] max-sm:mt-2 max-sm:gap-x-3"
+          {w.name}
+        </h3>
+        <p
+          className="truncate text-[12px] leading-[1.4] max-sm:hidden"
           style={{ color: "var(--ink-muted)" }}
         >
-          <Stat label={floors === 1 ? "plan" : "plans"} value={floors} />
-          <Stat label={nodes === 1 ? "node" : "nodes"} value={nodes} />
-          <Stat label={photos === 1 ? "photo" : "photos"} value={photos} />
-          {audio === "—" ? null : <Stat label="audio" value={audio} />}
-        </dl>
-      </div>
-      <div className="flex flex-col items-end gap-2 max-sm:hidden">
-        <span
-          className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em]"
-          style={{ color: isSynced ? "var(--ok)" : "var(--accent)" }}
+          {w.address ||
+            [fileType === "—" ? null : fileType, `${floors} ${floors === 1 ? "plan" : "plans"}`]
+              .filter(Boolean)
+              .join(" · ")}
+        </p>
+        {/* The facts columns are hidden on a phone; the main ones move here. */}
+        <p
+          className="hidden items-center gap-1.5 truncate text-[12px] leading-[1.4] max-sm:flex"
+          style={{ color: "var(--ink-muted)" }}
         >
-          <span
-            className="inline-block h-1.5 w-1.5 rounded-full"
-            style={{ background: isSynced ? "var(--ok)" : "var(--accent)" }}
-          />
-          {statusLabel}
-        </span>
-        <span className="text-[12px]" style={{ color: "var(--ink-quiet)" }}>
+          <StatusDot synced={isSynced} />
+          {statusLabel} · {nodes} {nodes === 1 ? "node" : "nodes"} ·{" "}
           {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
-        </span>
+        </p>
       </div>
+      <span
+        className="flex items-center gap-1.5 text-[12px] max-sm:hidden"
+        style={{ color: "var(--ink-soft)" }}
+      >
+        <StatusDot synced={isSynced} />
+        {statusLabel}
+      </span>
+      <Fact value={nodes} />
+      <Fact value={photos} />
+      <Fact value={audio} />
+      <span
+        className="truncate text-[12px] max-sm:hidden"
+        style={{ color: "var(--ink-soft)" }}
+      >
+        {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
+      </span>
+      <span aria-hidden="true" />
     </button>
     {moreButton}
     </div>
+  );
+}
+
+/**
+ * The list's columns, shared with the column heads in HomeIndex: thumbnail,
+ * name, status, nodes, photos, audio, last edited, and room for the ⋯ button.
+ */
+export const LIST_COLUMNS =
+  "grid-cols-[88px_minmax(0,1fr)_88px_64px_64px_64px_88px_44px] max-sm:grid-cols-[72px_minmax(0,1fr)_44px]";
+
+function StatusDot({ synced }: { synced: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
+      style={{ background: synced ? "var(--ok)" : "var(--accent)" }}
+    />
+  );
+}
+
+function Fact({ value }: { value: string | number }) {
+  const empty = value === 0 || value === "—";
+  return (
+    <span
+      className="text-[12px] tabular-nums max-sm:hidden"
+      style={{ color: empty ? "var(--ink-muted)" : "var(--ink-soft)" }}
+    >
+      {value}
+    </span>
   );
 }
 
@@ -259,36 +266,19 @@ function MoreButton({
         const rect = event.currentTarget.getBoundingClientRect();
         onOpen({ x: rect.right - 180, y: rect.bottom + 4, touch: touchRef.current });
       }}
-      className={`absolute z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[2px] border bg-[var(--paper-overlay)] opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:h-10 pointer-coarse:w-10 pointer-coarse:opacity-100 ${
-        placement === "grid" ? "right-2 top-2" : "right-3 top-1/2 -translate-y-1/2"
+      className={`absolute z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:h-10 pointer-coarse:w-10 pointer-coarse:opacity-100 ${
+        placement === "grid"
+          ? "right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
+          : "right-2 top-1/2 -translate-y-1/2"
       }`}
-      style={{
-        borderColor: "var(--rule-strong)",
-        color: "var(--ink-soft)",
-      }}
+      style={{ color: "var(--ink-muted)" }}
     >
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
         <circle cx="3.5" cy="8" r="1.4" />
         <circle cx="8" cy="8" r="1.4" />
         <circle cx="12.5" cy="8" r="1.4" />
       </svg>
     </button>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="flex items-baseline gap-1.5">
-      <span className="tabular-nums" style={{ color: "var(--ink)" }}>
-        {value}
-      </span>
-      <span
-        className="text-[10px] uppercase tracking-[0.08em]"
-        style={{ color: "var(--ink-quiet)" }}
-      >
-        {label}
-      </span>
-    </div>
   );
 }
 
@@ -304,7 +294,7 @@ function SelectCheckbox({
       data-testid="walkthrough-card-checkbox"
       data-checked={checked ? "true" : "false"}
       aria-hidden="true"
-      className={`absolute left-3 top-3 z-10 inline-flex h-5 w-5 items-center justify-center rounded-[2px] border text-[11px]`}
+      className="absolute left-3 top-3 z-10 inline-flex h-4 w-4 items-center justify-center rounded-[4px] border text-[10px]"
       style={{
         borderColor: checked ? "var(--accent)" : "var(--edge)",
         background: checked ? "var(--accent)" : "var(--paper)",
