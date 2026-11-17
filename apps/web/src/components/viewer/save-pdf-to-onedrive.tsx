@@ -2,20 +2,24 @@
 
 import { useState } from "react";
 import type { FloorRecord } from "@/lib/walkthroughs";
-import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
+import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { usePdfExport } from "./use-pdf-export";
 
+// Loaded on first use: it brings the Microsoft and database clients.
+const OneDriveSaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((m) => m.OneDriveSaveDialog), { ssr: false });
+
 type State =
   | { kind: "idle" }
-  | { kind: "busy"; text: string; connecting?: boolean }
-  | { kind: "done"; name: string; webUrl: string | null }
-  | { kind: "error"; text: string; connect?: boolean };
+  | { kind: "busy"; text: string }
+  | { kind: "picking"; bytes: Uint8Array; name: string }
+  | { kind: "done"; name: string; webUrl: string | null; place: string };
 
 /**
  * Save PDF to OneDrive (Nightly flag `onedrive`): the same marked-up PDF as
- * Download PDF, saved in OneDrive › Walkthru with the Microsoft sign-in
- * Survey already holds. Connects Microsoft first if needed.
+ * Download PDF, saved to a folder you pick in OneDrive, SharePoint or Teams
+ * (KAL-759; OneDrive › Walkthru the first time) with the Microsoft sign-in
+ * Survey already holds.
  */
 export function SavePdfToOneDrive({
   walkthroughId,
@@ -41,34 +45,19 @@ export function SavePdfToOneDrive({
       setState({ kind: "idle" });
       return;
     }
-    const bytes = new Uint8Array(await built.blob.arrayBuffer());
-    const [{ createClient }, drive] = await Promise.all([import("@/utils/supabase/client"), import("@/lib/microsoft-drive")]);
-    const client = createClient();
-    setState({ kind: "busy", text: "Saving to OneDrive…" });
-    let saved = await drive.saveToOneDrive(client, { name: built.fileName, bytes });
-    if (drive.isDriveError(saved) && (saved.code === "not_connected" || saved.code === "reconnect")) {
-      setState({ kind: "busy", text: "Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.", connecting: true });
-      const connected = await drive.connectMicrosoft(client);
-      if (!connected.ok) {
-        setState({ kind: "error", text: connected.error, connect: true });
-        return;
-      }
-      setState({ kind: "busy", text: "Saving to OneDrive…" });
-      saved = await drive.saveToOneDrive(client, { name: built.fileName, bytes });
-    }
-    if (drive.isDriveError(saved)) setState({ kind: "error", text: saved.error });
-    else setState({ kind: "done", name: saved.name, webUrl: saved.webUrl });
+    setState({ kind: "picking", bytes: new Uint8Array(await built.blob.arrayBuffer()), name: built.fileName });
   }
 
   const busy = state.kind === "busy";
   const exportError = state.kind === "idle" && pdf.status === "error" ? pdf.error : null;
+  const picking = state.kind === "picking";
 
   return (
     <div className="text-xs">
       <button
         type="button"
         role="menuitem"
-        disabled={busy}
+        disabled={busy || picking}
         aria-busy={busy}
         onClick={() => void save()}
         className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] disabled:cursor-progress disabled:opacity-60"
@@ -77,17 +66,23 @@ export function SavePdfToOneDrive({
         Save PDF to OneDrive
       </button>
       {state.kind === "busy" ? <p className="px-2 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
-      {state.kind === "error" || exportError ? (
+      {exportError ? (
         <p role="alert" className="px-2 pb-1 text-[var(--danger-text)]">
-          {state.kind === "error" ? state.text : exportError}
+          {exportError}
         </p>
       ) : null}
-      {/* While Connect waits it sees a typed code on its own; after it gave up, save again. */}
-      {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
-      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void save()} /> : null}
+      {picking ? (
+        <OneDriveSaveDialog
+          heading="Save PDF to OneDrive"
+          defaultName={state.name}
+          bytes={state.bytes}
+          onSaved={(saved) => setState({ kind: "done", ...saved })}
+          onClose={() => setState((current) => (current.kind === "picking" ? { kind: "idle" } : current))}
+        />
+      ) : null}
       {state.kind === "done" ? (
         <p className="px-2 pb-1 text-[var(--text-muted)]">
-          Saved in OneDrive › Walkthru as{" "}
+          Saved in {state.place} as{" "}
           {state.webUrl ? (
             <a href={state.webUrl} target="_blank" rel="noreferrer" className="break-all underline">
               {state.name}
