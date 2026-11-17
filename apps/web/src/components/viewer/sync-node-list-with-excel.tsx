@@ -120,7 +120,7 @@ export function SyncNodeListWithExcel({ walkthroughId }: { walkthroughId: string
         // the workbook's name shrank to its first letter.
         <div className="grid gap-0.5 px-2 pb-1 text-[var(--text-muted)]">
           {link.webUrl ? (
-            <a href={link.webUrl} target="_blank" rel="noreferrer" className="min-w-0 truncate underline">
+            <a href={link.webUrl} target="_blank" rel="noreferrer" className="min-w-0 cursor-pointer truncate underline transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)]">
               {link.name}
             </a>
           ) : (

@@ -1199,7 +1199,7 @@ export function FavoriteToolsDock({
                               <div
                                 className={`my-px flex h-8 items-center gap-1 rounded-[5px] border px-1 transition-[background-color,border-color,box-shadow] duration-150 ${
                                   state.activeToolSetId === toolSet.id
-                                    ? "border-[color-mix(in_srgb,var(--accent)_35%,var(--border-1))] bg-[var(--bg-elev-3)]"
+                                    ? "border-[color-mix(in_srgb,var(--accent)_35%,var(--border-1))] bg-[var(--accent-bg)]"
                                     : "border-[var(--border-1)] bg-[var(--bg-chrome)]"
                                 }`}
                               >
@@ -1283,7 +1283,7 @@ export function FavoriteToolsDock({
                                           store.duplicateToolSet(toolSet.id);
                                           setToolSetActionsId(null);
                                         }}
-                                        className="flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+                                        className="flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-3)] enabled:hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
                                       >
                                         <DuplicateToolSetIcon />
                                         Duplicate
@@ -1322,7 +1322,14 @@ export function FavoriteToolsDock({
                         role="menuitemradio"
                         aria-checked={state.activeToolSetId === toolSet.id}
                         onClick={() => store.setActiveToolSet(toolSet.id)}
-                        className="flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+                        // menuitemradio sits outside the shared state rule in
+                        // globals.css, so it carries its own hover and press;
+                        // the chosen set takes the one selected fill.
+                        className={`flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs transition-colors ${
+                          state.activeToolSetId === toolSet.id
+                            ? "cursor-default bg-[var(--accent-bg)] text-[var(--text-primary)]"
+                            : "cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] active:bg-[var(--state-pressed)] active:transition-none"
+                        }`}
                       >
                         <span className="min-w-0 flex-1 truncate">
                           {toolSet.name}
@@ -1705,8 +1712,8 @@ function IconMenuButton({
       onClick={onClick}
       className={`flex h-7 w-7 items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
         checked
-          ? "bg-[var(--bg-elev-3)] text-[var(--accent)]"
-          : "text-[var(--text-muted)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+          ? "bg-[var(--accent-bg)] text-[var(--accent)]"
+          : "cursor-pointer text-[var(--text-muted)] enabled:hover:bg-[var(--state-hover)] enabled:hover:text-[var(--text-primary)] enabled:active:bg-[var(--state-pressed)] enabled:active:transition-none"
       }`}
     >
       {children ??
