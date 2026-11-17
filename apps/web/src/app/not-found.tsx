@@ -1,0 +1,24 @@
+import Link from "next/link";
+
+// Shown for a wrong address or a share link that no longer works. Next's own
+// 404 page paints the body white (or black in dark mode), which showed as
+// white bands beside the app on a phone held sideways, where the page leaves
+// room for the camera and rounded corners.
+export default function NotFound() {
+  return (
+    <main className="flex h-full min-h-0 w-full items-center justify-center overflow-y-auto px-6 py-10">
+      <div className="w-full max-w-[360px] text-center">
+        <h1 className="text-[20px] font-semibold">This page isn&apos;t here</h1>
+        <p className="mt-2 text-[14px] leading-[1.5] text-[var(--text-secondary)]">
+          The link may be old or mistyped.
+        </p>
+        <Link
+          href="/"
+          className="mt-6 inline-flex h-10 items-center rounded-[2px] bg-[var(--accent)] px-5 text-[13px] font-semibold text-[var(--on-accent)] transition-colors duration-150 hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)]"
+        >
+          Go home
+        </Link>
+      </div>
+    </main>
+  );
+}

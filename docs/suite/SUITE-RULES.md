@@ -128,7 +128,7 @@ follow steps 1 and 2 for the cursor, then move with the pointer with no lift.
 | Focus ring | `--focus`, 2px | `--focus`, 2px; `src/lib/focus-ring-source.ts` | `--focus-ring`, 2px |
 | State time | `--motion-state` | `--motion-state`, `--ease-state` | `--motion-state` |
 | Drag | `--drag-lift-*`, `--motion-drag`, `src/reorder/dragMotion.js` | `--drag-lift-*`, `--motion-drag`, `[data-drag-lifted]`; `src/lib/drag-motion.ts` | `--drag-lift-*`, `--drop-outline`, `--motion-drag` |
-| Files | `src/styles/tokens.css`, `src/styles/states.css` | `apps/web/src/app/globals.css` | `src/styles/base.css`, `DESIGN.md` |
+| Files | `src/styles/tokens.css`, `src/styles/states.css` | `apps/web/src/app/globals.css` | `src/styles/tokens.css`, `src/styles/states.css`, `DESIGN.md` |
 
 Survey has the full set today and is the one to copy the behaviour from.
 "To add" means the app has no shared colour or rule for it yet: add one
@@ -234,7 +234,7 @@ Words drawn on a page keep the font their mark picked.
 | line, line-strong | `--border` | `--border-1`, `--border-2`, `--rule`, `--rule-strong` | `--hairline-mid`, `--hairline-strong` |
 | edge | `--border-strong` | `--edge` | `--edge` |
 | text, text-2, text-3 | `--text-1`, `--text-2`, `--text-3` | `--text-primary`, `--text-secondary`, `--text-muted`, `--ink`, `--ink-soft`, `--ink-muted` | `--ink`, `--ink-body`, `--ink-muted` |
-| text-off | `--text-disabled` | `--text-off` | to add |
+| text-off | `--text-disabled` | `--text-off` | `--ink-off` |
 | coral | `--accent` | `--accent` | `--accent` |
 | on-coral | `--accent-text` | `--on-accent` | `--ink-inverse` |
 | danger | `--danger`, `--danger-text` | `--destructive`, `--danger-text`; words on a red fill `--on-destructive` | `--error`, `--error-text` |
