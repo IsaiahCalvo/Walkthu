@@ -7,7 +7,7 @@ import { EmptyHomeHero } from "./empty-home-hero";
 import { NewWalkthroughPanel } from "./new-walkthrough-panel";
 import { WalkthroughCard } from "./walkthrough-card";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
-import { GHOST, PICK_OFF, PICK_ON } from "./home-control-classes";
+import { FIELD, GHOST, PICK_OFF, PICK_ON } from "./home-control-classes";
 import {
   WalkthroughCardMenu,
   type WalkthroughCardAction,
@@ -254,9 +254,8 @@ export function HomeIndex({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search walkthroughs"
-                className="w-full rounded-[2px] border bg-transparent py-2 pl-9 pr-3 text-[13px] placeholder:opacity-70 focus:outline-none"
+                className={`w-full rounded-[2px] bg-transparent py-2 pl-9 pr-3 text-[13px] placeholder:opacity-70 ${FIELD}`}
                 style={{
-                  borderColor: "var(--rule)",
                   color: "var(--ink)",
                 }}
               />

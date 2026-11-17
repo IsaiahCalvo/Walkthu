@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { FIELD, SELECT_FIELD } from "./home/home-control-classes";
 import {
   CreateTemplateForm,
   TemplateListSidebar,
@@ -462,11 +463,8 @@ function ShareLibraryDialog({
             type="email"
             value={email}
             onChange={(event) => onEmailChange(event.target.value)}
-            className="mt-2 w-full rounded-[2px] border bg-transparent px-3 py-2 text-[14px] focus:outline-none"
-            style={{
-              borderColor: "var(--rule-strong)",
-              color: "var(--ink)",
-            }}
+            className={`mt-2 w-full rounded-[2px] bg-transparent px-3 py-2 text-[14px] ${FIELD}`}
+            style={{ color: "var(--ink)" }}
           />
         </label>
         <div className="mt-5 flex justify-end">
@@ -559,11 +557,8 @@ function CategoryDestinationDialog({
           <select
             value={effectiveTemplateId}
             onChange={(event) => onTemplateChange(event.target.value)}
-            className="mt-2 w-full rounded-[2px] border bg-transparent px-3 py-2 text-[14px] focus:outline-none"
-            style={{
-              borderColor: "var(--rule-strong)",
-              color: "var(--ink)",
-            }}
+            className={`mt-2 w-full rounded-[2px] bg-transparent px-3 py-2 text-[14px] ${SELECT_FIELD}`}
+            style={{ color: "var(--ink)" }}
           >
             {templates.length === 0 ? (
               <option value="">No other templates</option>

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Segment, Toggle } from "./settings-controls-primitives";
+import { Segment, SelectInput, TextInput, Toggle } from "./settings-controls-primitives";
 
 describe("settings switch", () => {
   it("is a switch the keyboard can reach and that says its state", () => {
@@ -41,5 +41,23 @@ describe("settings pick row", () => {
     expect(chosen.className).not.toMatch(/(hover|active):bg-/);
     fireEvent.click(other);
     expect(onChange).toHaveBeenCalledWith("24h");
+  });
+});
+
+describe("settings fields", () => {
+  it("firm up under the mouse and turn coral with focus, from classes an inline style can't beat", () => {
+    render(<TextInput value="" onChange={() => undefined} placeholder="Your name" />);
+    const field = screen.getByPlaceholderText("Your name");
+    expect(field.className).toContain("[&:read-write:hover]:border-[var(--edge)]");
+    expect(field.className).toContain("[&:read-write:focus]:border-[var(--accent)]");
+    expect(field.style.border).toBe("");
+  });
+
+  it("give a drop-down the hover tint and the same focus line", () => {
+    render(<SelectInput value="a" onChange={() => undefined} options={["a", "b"]} />);
+    const select = screen.getByRole("combobox");
+    expect(select.className).toContain("enabled:hover:shadow-[inset_0_0_0_100px_var(--state-hover)]");
+    expect(select.className).toContain("focus:border-[var(--accent)]");
+    expect(select.style.border).toBe("");
   });
 });

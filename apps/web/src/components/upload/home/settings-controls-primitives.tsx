@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { PICK_OFF, PICK_ON } from "./home-control-classes";
+import { FIELD, PICK_OFF, PICK_ON, SELECT_FIELD } from "./home-control-classes";
 
 export function SettingsBlock({
   title,
@@ -106,10 +106,9 @@ export function TextInput({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       readOnly={readOnly}
-      className="w-full max-w-[360px] px-3 py-2 text-[14px] focus:outline-none"
+      className={`w-full max-w-[360px] px-3 py-2 text-[14px] ${FIELD}`}
       style={{
         background: "var(--paper-deep)",
-        border: "1px solid var(--rule)",
         color: readOnly ? "var(--ink-muted)" : "var(--ink)",
         cursor: readOnly ? "default" : "text",
       }}
@@ -130,10 +129,9 @@ export function SelectInput({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full max-w-[360px] px-3 py-2 text-[14px] focus:outline-none"
+      className={`w-full max-w-[360px] px-3 py-2 text-[14px] ${SELECT_FIELD}`}
       style={{
         backgroundColor: "var(--paper-deep)",
-        border: "1px solid var(--rule)",
         color: "var(--ink)",
       }}
     >

@@ -1,3 +1,4 @@
+import { FIELD } from "./home-control-classes";
 import {
   PLAN_CONFIGS,
   PRO_CLOUD_TIERS,
@@ -362,10 +363,9 @@ export function EnterpriseCheckoutPanel({
               <input
                 value={companyName}
                 onChange={(event) => onCompanyNameChange(event.target.value)}
-                className="w-full max-w-[360px] px-3 py-2 text-[14px] focus:outline-none"
+                className={`w-full max-w-[360px] px-3 py-2 text-[14px] ${FIELD}`}
                 style={{
                   background: "var(--paper)",
-                  border: "1px solid var(--rule)",
                   color: "var(--ink)",
                 }}
                 placeholder="Calvo Electric"
