@@ -285,7 +285,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
             className="pointer-events-auto fixed bottom-6 left-1/2 z-[200] flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-4 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-4 py-2.5 text-[13px] text-[var(--text-primary)] shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
           >
             <span>{notice}</span>
-            <SignInLink className="shrink-0 rounded font-semibold text-[var(--accent)] hover:underline" />
+            <SignInLink className="shrink-0 rounded font-semibold text-[var(--accent)] hover:underline active:text-[var(--accent-pressed)]" />
           </div>
         ) : null}
       </div>
@@ -293,10 +293,10 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
   }
 
   return (
-    <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas-deep)] text-[var(--text-primary)]">
       <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-5 px-5 py-8 sm:py-12">
         <header className="flex items-center justify-between gap-3">
-          <Link href="/" aria-label="Walkthru home" className="rounded-md">
+          <Link href="/" aria-label="Walkthru home" className="-m-1 rounded-md p-1 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] active:transition-none">
             <WalkthroughLogo size={24} />
           </Link>
           {signedIn ? (
@@ -324,7 +324,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
             setDropping(false);
             void addFile(event.dataTransfer.files?.[0]);
           }}
-          className={`rounded-lg border bg-[var(--bg-chrome)] p-6 transition-colors sm:p-8 ${
+          className={`rounded-lg border bg-[var(--bg-elev-1)] p-6 transition-colors sm:p-8 ${
             dropping
               ? "border-[var(--accent)] bg-[var(--accent-bg)] outline outline-2 outline-[var(--accent)]"
               : "border-[var(--border-1)]"
@@ -387,7 +387,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
         ) : null}
 
         {files && files.length > 0 ? (
-          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)]">
+          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)]">
             <h2 className="px-5 pt-4 text-[13px] font-semibold">On this device</h2>
             <p className="px-5 pb-3 pt-1 text-[13px] text-[var(--text-muted)]">
               {signedIn
@@ -468,7 +468,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
         {signedIn ? null : (
           <p className="text-[13px] leading-6 text-[var(--text-muted)]">
             A walkthrough with nodes, photos, recording and sharing needs an account.{" "}
-            <SignInLink view="create" className="font-semibold text-[var(--accent)] hover:underline">
+            <SignInLink view="create" className="font-semibold text-[var(--accent)] hover:underline active:text-[var(--accent-pressed)]">
               Create one
             </SignInLink>
             .

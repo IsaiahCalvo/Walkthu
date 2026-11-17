@@ -18,9 +18,9 @@ export default async function Home() {
 
   if (!quickUser) {
     return (
-      <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas-deep)] text-[var(--text-primary)]">
         <div className="mx-auto grid min-h-full w-full max-w-6xl items-center gap-5 px-5 py-6 sm:gap-8 sm:py-10 md:grid-cols-[1.1fr_0.9fr]">
-          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
+          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
             <WalkthroughLogo size={28} />
             <h1 className="mt-7 max-w-3xl text-3xl font-semibold tracking-normal sm:mt-8 sm:text-4xl">
               Capture site visits as spatial records, not scattered files.
@@ -31,7 +31,7 @@ export default async function Home() {
               media after the walkthrough.
             </p>
           </section>
-          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
+          <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
             <h2 className="text-[15px] font-semibold">
               Start with your account
             </h2>
@@ -48,7 +48,7 @@ export default async function Home() {
               </Link>
               <Link
                 href="/auth?view=create"
-                className="flex h-10 items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)]"
+                className="flex h-10 items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--state-pressed)] active:transition-none"
               >
                 Create account
               </Link>
@@ -57,7 +57,7 @@ export default async function Home() {
               Just need to mark up a PDF?{" "}
               <Link
                 href="/try"
-                className="font-semibold text-[var(--accent)] hover:underline"
+                className="font-semibold text-[var(--accent)] hover:underline active:text-[var(--accent-pressed)]"
               >
                 Try it with no account
               </Link>
@@ -86,8 +86,8 @@ export default async function Home() {
       if (role === "editor") redirect(`/walkthroughs/${encodeURIComponent(row.walkthrough_id)}`);
     }
     return (
-      <main className="flex h-full items-center justify-center bg-[var(--bg-canvas)] px-5 text-[var(--text-primary)]">
-        <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6">
+      <main className="flex h-full items-center justify-center bg-[var(--bg-canvas-deep)] px-5 text-[var(--text-primary)]">
+        <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6">
           <h1 className="text-xl font-semibold">Your guest link has ended</h1>
           <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
             Ask the person who shared it for a new link.

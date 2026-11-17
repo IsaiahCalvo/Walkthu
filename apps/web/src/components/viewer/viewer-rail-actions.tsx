@@ -185,21 +185,21 @@ export function ViewerRailActions({
                 Share walkthrough
               </button>
             )}
-            <div className="[&_button]:h-9 [&_button]:w-full [&_button]:justify-start [&_button]:gap-2 [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-2 [&_button]:text-xs [&_svg]:h-4 [&_svg]:w-4">
-              <PdfExportButton
-                walkthroughId={walkthroughId}
-                floors={floors}
-                activeFloorId={activeFloorId}
-                title={title}
-              />
-              <PdfExportButton
-                walkthroughId={walkthroughId}
-                floors={floors}
-                activeFloorId={activeFloorId}
-                title={title}
-                mode="print"
-              />
-            </div>
+            <PdfExportButton
+              walkthroughId={walkthroughId}
+              floors={floors}
+              activeFloorId={activeFloorId}
+              title={title}
+              inMenu
+            />
+            <PdfExportButton
+              walkthroughId={walkthroughId}
+              floors={floors}
+              activeFloorId={activeFloorId}
+              title={title}
+              mode="print"
+              inMenu
+            />
             {deviceFile ? null : (
               <SavePdfToOneDrive
                 walkthroughId={walkthroughId}

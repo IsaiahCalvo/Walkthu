@@ -51,7 +51,7 @@ export function SyncNodeListWithExcel({ sheet }: { sheet: NodeSheetSync }) {
           ) : (
             <span className="min-w-0 truncate">{link.name}</span>
           )}
-          <span className="min-w-0 truncate">
+          <span className="min-w-0">
             {syncedAgo(link.lastSyncedAt, now) || "Not synced yet"}. {live ? "Syncs on its own." : "Syncs when you press it."}
           </span>
           {/* Buttons on a row of their own: beside the words they pushed Stop syncing out of the menu. */}

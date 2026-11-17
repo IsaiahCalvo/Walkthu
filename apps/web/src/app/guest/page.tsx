@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // Opening a guest edit link (Nightly, flag "guest-edit-links"): /guest#<secret>.
 export default function GuestLinkPage() {
   return (
-    <main className="flex min-h-full items-center justify-center bg-[var(--bg-canvas)] px-5 text-[var(--text-primary)]">
+    <main className="flex min-h-full items-center justify-center bg-[var(--bg-canvas-deep)] px-5 text-[var(--text-primary)]">
       {isWebFeatureOn("guest-edit-links") ? (
         <GuestJoin />
       ) : (

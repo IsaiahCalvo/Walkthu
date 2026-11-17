@@ -141,6 +141,17 @@ describe("PdfExportButton", () => {
     expect(screen.getByTestId("pdf-export-button")).toBeTruthy();
   });
 
+  it("is a menu row in the share menu, hovering one step past the menu's own fill", () => {
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>
+        <PdfExportButton walkthroughId={walkthroughId} floors={[pdfFloor(floorA, "asset-a")]} activeFloorId={floorA} title="Walk" inMenu />
+      </ViewerActiveStateProvider>,
+    );
+    const row = screen.getByRole("menuitem", { name: "Download PDF" });
+    expect(row.className).toContain("enabled:hover:bg-[var(--bg-elev-3)]");
+    expect(row.className).not.toContain("bg-[var(--bg-elev-1)]");
+  });
+
   it("loads confirmed state and exports only the exact active floor", async () => {
     mocks.snapshot.mockResolvedValue([confirmedRecord(floorB)]);
     const importedEdit = {

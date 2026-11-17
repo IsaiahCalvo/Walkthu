@@ -56,7 +56,7 @@ export function ViewerTopBar({
             {/* The dates don't fit a phone's bar; they would push it wide. */}
             <span className="max-sm:hidden">
               {shareCreatedAt
-                ? ` — created ${new Date(shareCreatedAt).toLocaleDateString()}`
+                ? `. Shared ${new Date(shareCreatedAt).toLocaleDateString()}`
                 : ""}
               {shareExpiresAt !== undefined
                 ? `, ${formatExpiryLabel(shareExpiresAt ?? null).toLowerCase()}`

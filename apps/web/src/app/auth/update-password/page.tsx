@@ -10,7 +10,7 @@ type UpdatePasswordPageProps = {
 };
 
 const inputClassName =
-  "mt-2 h-10 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-tab-active)]";
+  "mt-2 h-10 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]";
 
 const labelClassName =
   "mt-4 block text-[12px] font-medium text-[var(--text-secondary)] sm:mt-5";
@@ -30,7 +30,7 @@ export default async function UpdatePasswordPage({
   }
 
   return (
-    <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas-deep)] text-[var(--text-primary)]">
       <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center px-5 py-6 sm:py-10">
         <Link
           href="/"
@@ -41,7 +41,7 @@ export default async function UpdatePasswordPage({
         </Link>
         <form
           action={updatePasswordAction}
-          className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)]"
+          className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)]"
         >
           <h1 className="text-[15px] font-semibold">Choose a new password</h1>
           <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
