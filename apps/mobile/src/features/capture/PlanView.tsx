@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,14 +15,15 @@ import { planImageUri } from "@/lib/planImage";
 import { fonts } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import { nodeTypeColor } from "./CategoryChips";
-import { fitPage } from "./planGeometry";
+import { dropSpot, fitPage } from "./planGeometry";
 
 const NODE = 22;
 
 /**
  * One page of the plan with the walkthrough's nodes on it. Pinch to zoom
  * (iOS). A tap on the page reports where it landed, as a share of the page's
- * width and height, so a node lands exactly under the finger.
+ * width and height, so a node lands exactly under the finger. A node is
+ * dragged by pressing on it and moving; a press without a move opens it.
  */
 export function PlanView({
   floorId,
@@ -31,6 +33,7 @@ export function PlanView({
   selectedNodeId,
   onTapPage,
   onTapNode,
+  onMoveNode,
 }: {
   floorId: string | null;
   pageIndex: number;
@@ -39,6 +42,7 @@ export function PlanView({
   selectedNodeId: string | null;
   onTapPage: (xPct: number, yPct: number) => void;
   onTapNode: (node: LocalNode) => void;
+  onMoveNode: (node: LocalNode, xPct: number, yPct: number) => void;
 }) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -46,6 +50,10 @@ export function PlanView({
   const [aspect, setAspect] = useState<number | null>(null);
   const [loading, setLoading] = useState(Boolean(floorId));
   const [box, setBox] = useState({ width: 0, height: 0 });
+  // The ScrollView's pinch zoom: a finger moving 10 points on screen moves
+  // 10 / zoom points across the page.
+  const zoom = useRef(1);
+  const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -99,6 +107,12 @@ export function PlanView({
           contentContainerStyle={styles.zoomContent}
           maximumZoomScale={5}
           minimumZoomScale={1}
+          scrollEnabled={!dragging}
+          pinchGestureEnabled={!dragging}
+          scrollEventThrottle={16}
+          onScroll={(event) => {
+            zoom.current = event.nativeEvent.zoomScale || 1;
+          }}
           bouncesZoom
           centerContent
           showsHorizontalScrollIndicator={false}
@@ -115,37 +129,114 @@ export function PlanView({
             style={[styles.page, { width: page.width, height: page.height }]}
           >
             <Image source={{ uri: uri! }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
-            {nodes.map((node) => {
-              const selected = node.id === selectedNodeId;
-              const ring = nodeTypeColor(nodeTypes, node.node_type_id) ?? colors.accent;
-              return (
-                <Pressable
-                  key={node.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Node ${node.title}`}
-                  hitSlop={10}
-                  onPress={() => onTapNode(node)}
-                  style={[
-                    styles.nodeWrap,
-                    { left: (node.x / 100) * page.width - 50, top: (node.y / 100) * page.height - NODE / 2 },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.node,
-                      { borderColor: ring },
-                      selected && styles.nodeSelected,
-                    ]}
-                  />
-                  <Text style={[styles.tag, selected && styles.tagSelected]} numberOfLines={1}>
-                    {node.title}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {nodes.map((node) => (
+              <NodeMarker
+                key={node.id}
+                node={node}
+                page={page}
+                ring={nodeTypeColor(nodeTypes, node.node_type_id) ?? colors.accent}
+                selected={node.id === selectedNodeId}
+                zoom={zoom}
+                onDragging={setDragging}
+                onTap={() => onTapNode(node)}
+                onMove={(xPct, yPct) => onMoveNode(node, xPct, yPct)}
+              />
+            ))}
           </Pressable>
         </ScrollView>
       )}
+    </View>
+  );
+}
+
+/** Finger travel, in screen points, before a press on a node counts as a drag. */
+const DRAG_SLOP = 6;
+
+function NodeMarker({
+  node,
+  page,
+  ring,
+  selected,
+  zoom,
+  onDragging,
+  onTap,
+  onMove,
+}: {
+  node: LocalNode;
+  page: { width: number; height: number };
+  ring: string;
+  selected: boolean;
+  zoom: { current: number };
+  onDragging: (dragging: boolean) => void;
+  onTap: () => void;
+  onMove: (xPct: number, yPct: number) => void;
+}) {
+  const styles = useStyles();
+  const [offset, setOffset] = useState<{ dx: number; dy: number } | null>(null);
+  const latest = useRef({ node, page, onTap, onMove, onDragging });
+  latest.current = { node, page, onTap, onMove, onDragging };
+  // After a drop, hold the node where the finger left it until the saved
+  // spot comes back, so it does not flash at its old place in between.
+  useEffect(() => {
+    setOffset(null);
+  }, [node.x, node.y]);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+  }, []);
+
+  const responder = useMemo(() => {
+    const toPage = (dx: number, dy: number) => {
+      const scale = zoom.current || 1;
+      return { dx: dx / scale, dy: dy / scale };
+    };
+    const end = () => {
+      setOffset(null);
+      latest.current.onDragging(false);
+    };
+    return PanResponder.create({
+      // Claim the touch at once so the plan does not start to pan under it.
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => latest.current.onDragging(true),
+      onPanResponderMove: (_event, gesture) => {
+        if (Math.hypot(gesture.dx, gesture.dy) < DRAG_SLOP) return;
+        setOffset(toPage(gesture.dx, gesture.dy));
+      },
+      onPanResponderRelease: (_event, gesture) => {
+        const { node: current, page: size, onTap: tap, onMove: move } = latest.current;
+        latest.current.onDragging(false);
+        if (Math.hypot(gesture.dx, gesture.dy) < DRAG_SLOP) {
+          setOffset(null);
+          tap();
+          return;
+        }
+        if (holdTimer.current) clearTimeout(holdTimer.current);
+        holdTimer.current = setTimeout(() => setOffset(null), 1500);
+        const spot = dropSpot(current, size, gesture, zoom.current);
+        move(spot.xPct, spot.yPct);
+      },
+      onPanResponderTerminate: end,
+      onPanResponderTerminationRequest: () => false,
+    });
+  }, [zoom]);
+
+  const left = (node.x / 100) * page.width - 50 + (offset?.dx ?? 0);
+  const top = (node.y / 100) * page.height - NODE / 2 + (offset?.dy ?? 0);
+  return (
+    <View
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={`Node ${node.title}`}
+      accessibilityHint="Drag to move it."
+      onAccessibilityTap={onTap}
+      hitSlop={10}
+      style={[styles.nodeWrap, { left, top }]}
+      {...responder.panHandlers}
+    >
+      <View style={[styles.node, { borderColor: ring }, selected && styles.nodeSelected]} />
+      <Text style={[styles.tag, selected && styles.tagSelected]} numberOfLines={1}>
+        {node.title}
+      </Text>
     </View>
   );
 }
