@@ -1,4 +1,5 @@
 import { parseSupabaseDbSchema } from "@walkthrough/shared";
+import { PUBLIC_DEFAULTS, orDefault } from "./publicDefaults";
 
 export class MobileEnvValidationError extends Error {
   readonly envName: string;
@@ -48,7 +49,9 @@ export type MobileSupabaseEnvInput = {
   dbSchema?: string;
 };
 
-export function mobileAppUrl(value = process.env.EXPO_PUBLIC_APP_URL) {
+export function mobileAppUrl(
+  value = orDefault(process.env.EXPO_PUBLIC_APP_URL, PUBLIC_DEFAULTS.appUrl),
+) {
   const url = requireMobileEnvValue("EXPO_PUBLIC_APP_URL", value, {
     context: "mobile audio finalization",
     format: "url",
@@ -87,9 +90,14 @@ export function supabaseEnv(
 
 function readMobileSupabaseEnv(): MobileSupabaseEnvInput {
   return {
-    url: process.env.EXPO_PUBLIC_SUPABASE_URL,
-    publishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    dbSchema: process.env.EXPO_PUBLIC_SUPABASE_DB_SCHEMA,
+    // Expo only inlines EXPO_PUBLIC_* when read as process.env.NAME, so each
+    // is read directly here before falling back.
+    url: orDefault(process.env.EXPO_PUBLIC_SUPABASE_URL, PUBLIC_DEFAULTS.supabaseUrl),
+    publishableKey: orDefault(
+      process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      PUBLIC_DEFAULTS.supabasePublishableKey,
+    ),
+    dbSchema: orDefault(process.env.EXPO_PUBLIC_SUPABASE_DB_SCHEMA, PUBLIC_DEFAULTS.supabaseDbSchema),
   };
 }
 
