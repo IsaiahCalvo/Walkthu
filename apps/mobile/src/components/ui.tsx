@@ -1,6 +1,7 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Animated,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -118,6 +119,17 @@ export function Sheet({
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const slide = useRef(new Animated.Value(0)).current;
+  // With the keyboard up the home-bar inset sits under the keyboard, so the
+  // sheet drops it rather than leaving a gap above the keys.
+  const [keyboardUp, setKeyboardUp] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", () => setKeyboardUp(true));
+    const hide = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () => setKeyboardUp(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
   useEffect(() => {
     if (!visible) return;
     slide.setValue(0);
@@ -136,7 +148,7 @@ export function Sheet({
         <Animated.View
           style={[
             styles.sheet,
-            { paddingBottom: Math.max(insets.bottom, 12) },
+            { paddingBottom: keyboardUp ? 12 : Math.max(insets.bottom, 12) },
             { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [320, 0] }) }] },
           ]}
         >

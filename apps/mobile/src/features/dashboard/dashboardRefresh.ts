@@ -90,7 +90,7 @@ function syncResultMessage(result: SyncOutboxResult, remoteRefreshed: boolean) {
       : "Some queued changes are waiting to retry. Showing saved walkthroughs.";
   }
   if (result.synced > 0) {
-    const syncedMessage = `Synced ${result.synced} queued change(s).`;
+    const syncedMessage = `Synced ${result.synced} change${result.synced === 1 ? "" : "s"}.`;
     return remoteRefreshed
       ? syncedMessage
       : `${syncedMessage} ${DASHBOARD_REFRESH_FAILED_MESSAGE}`;

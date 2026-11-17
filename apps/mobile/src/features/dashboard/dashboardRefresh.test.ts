@@ -163,7 +163,7 @@ describe("dashboard refresh", () => {
 
     await expect(runDashboardRefresh("owner-1", deps)).resolves.toEqual({
       message:
-        "Synced 1 queued change(s). Couldn't refresh. Showing saved walkthroughs.",
+        "Synced 1 change. Couldn't refresh. Showing saved walkthroughs.",
     });
   });
 
@@ -338,7 +338,7 @@ describe("dashboard refresh", () => {
     calls.splice(0);
     const online = await runDashboardRefresh("owner-1", deps);
 
-    expect(online.message).toBe("Synced 1 queued change(s).");
+    expect(online.message).toBe("Synced 1 change.");
     expect(calls).toEqual([
       "list-cached",
       "publish",
