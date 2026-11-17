@@ -1,0 +1,41 @@
+// The real server actions and browser store behind a move (KAL-673). Only
+// call this for someone signed in: the actions redirect a visitor to /auth.
+
+import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
+import { saveAnnotationLayersAction } from "@/app/actions/annotation-layer-actions";
+import { commitImportedPdfAnnotationEditsAction } from "@/app/actions/imported-pdf-annotation-actions";
+import { savePageOrderAction } from "@/app/actions/page-order-actions";
+import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
+import { moveDeviceWalkthroughToAccount, type MoveDeps, type MoveResult } from "./move-to-account";
+import {
+  readDeviceWalkthrough,
+  readDeviceWalkthroughBytes,
+  removeDeviceWalkthrough,
+  updateDeviceWalkthrough,
+} from "./store";
+
+export function accountMoveDeps(onUploadProgress?: (fraction: number) => void): MoveDeps {
+  return {
+    upload: async (file) => {
+      const result = await uploadAndCreateWalkthrough({
+        file,
+        onProgress: (progress) => onUploadProgress?.(progress.percent / 100),
+      });
+      return result.ok ? result : { ok: false, reason: result.reason };
+    },
+    saveLayers: saveAnnotationLayersAction,
+    savePageOrder: savePageOrderAction,
+    mutateMarks: mutateSavedAnnotationsAction,
+    commitEdits: commitImportedPdfAnnotationEditsAction,
+    readFile: (id) => readDeviceWalkthrough(id),
+    readBytes: (id) => readDeviceWalkthroughBytes(id),
+    saveProgress: async (id, move) =>
+      (await updateDeviceWalkthrough(id, (file) => ({ file: { ...file, move }, result: true }))) === true,
+    remove: (id) => removeDeviceWalkthrough(id),
+    newId: () => crypto.randomUUID(),
+  };
+}
+
+export function moveToAccount(id: string, onUploadProgress?: (fraction: number) => void): Promise<MoveResult> {
+  return moveDeviceWalkthroughToAccount(id, accountMoveDeps(onUploadProgress));
+}
