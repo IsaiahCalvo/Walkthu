@@ -36,6 +36,8 @@ import {
 import { VIEWER_TOOLS, ViewerToolIcon, type ToolId } from "./viewer-toolbar";
 import {
   getStrokeStyleStore,
+  isShapeStyleTool,
+  styleForTool,
   useStrokeStyles,
 } from "./stroke-layer/stroke-style-store";
 import {
@@ -774,7 +776,7 @@ export function FavoriteToolsDock({
       } else if (favorite.tool === "text" || favorite.tool === "callout") {
         strokeStore.setTextStyle(favorite.strokeStyle);
       } else {
-        strokeStore.setPenStyle(favorite.strokeStyle);
+        strokeStore.setToolStyle(favorite.tool, favorite.strokeStyle);
       }
     }
     if (favorite.eraserSettings) {
@@ -1677,8 +1679,8 @@ function favoriteMatchesCurrent(
   strokeStyles: ReturnType<typeof useStrokeStyles>,
   selectedNodeTypeId: string | null,
 ) {
-  if (favorite.tool === "pen" || favorite.tool.startsWith("shape-")) {
-    return styleMatches(favorite.strokeStyle, strokeStyles.pen);
+  if (favorite.tool === "pen" || isShapeStyleTool(favorite.tool)) {
+    return styleMatches(favorite.strokeStyle, styleForTool(strokeStyles, favorite.tool));
   }
   if (favorite.tool === "highlighter") {
     return styleMatches(favorite.strokeStyle, strokeStyles.highlighter);

@@ -325,21 +325,24 @@ export function WidthPill({
   max = 150,
   shape = "line",
   width,
+  raw = false,
 }: {
   value: number;
   onChange: (value: number) => void;
   label?: string;
   unit?: string;
+  /** Show and set the value as given, with no page px to pt step. */
+  raw?: boolean;
   presets?: readonly number[];
   min?: number;
   max?: number;
   shape?: "line" | "dot";
   width?: string;
 }) {
-  const shown = pagePxToPt(value);
+  const shown = raw ? value : pagePxToPt(value);
   return (
     <PillMenu label={label} value={`${shown} ${unit}`} width={width} sizeCard testId="markup-width-pill">
-      {(close) => <SizeCard value={shown} onChange={(pt) => onChange(ptToPagePx(pt))} close={close} label={label} unit={unit} presets={presets} min={min} max={max} shape={shape} />}
+      {(close) => <SizeCard value={shown} onChange={(next) => onChange(raw ? next : ptToPagePx(next))} close={close} label={label} unit={unit} presets={presets} min={min} max={max} shape={shape} />}
     </PillMenu>
   );
 }

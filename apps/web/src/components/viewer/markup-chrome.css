@@ -445,3 +445,54 @@
   accent-color: var(--accent);
   cursor: pointer;
 }
+
+/* Survey's segmented toggle (the eraser's Full / Partial): no well, the
+   chosen segment steps up a surface and keeps white ink, never coral. */
+.chrome-segmented {
+  height: var(--chrome-field-h);
+  padding: 2px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  background: transparent;
+  border-radius: var(--chrome-field-radius);
+}
+
+.chrome-segmented > button {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 3px;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font: 600 11px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-state, 150ms) var(--ease-state, ease-out), color var(--motion-state, 150ms) var(--ease-state, ease-out);
+}
+
+@media (hover: hover) {
+  .chrome-segmented > button:hover {
+    color: var(--text-1);
+    background: var(--hover);
+  }
+}
+
+.chrome-segmented > button:active {
+  background: var(--pressed);
+  transition-duration: 0ms;
+}
+
+.chrome-segmented > button[aria-pressed="true"] {
+  color: var(--text-1);
+  background: var(--surface-3);
+}
+
+.chrome-segmented > button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}

@@ -182,7 +182,7 @@ describe("StrokeLayer shapes", () => {
 
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     const payload = createAnnotationAction.mock.calls[0]![0].stroke;
-    expect(payload.text).toEqual({ kind: "text", value: "Room 201", fontSizePx: 16 });
+    expect(payload.text).toEqual({ kind: "text", value: "Room 201", fontSizePx: 21.333 });
     expect(payload.geometry.segments[0]).toHaveLength(5);
   });
 

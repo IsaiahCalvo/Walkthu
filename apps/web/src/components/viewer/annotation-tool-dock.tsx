@@ -25,6 +25,7 @@ import {
   ERASER_MAX_RADIUS_PX,
   ERASER_MIN_RADIUS_PX,
   getStrokeStyleStore,
+  styleForTool,
   useStrokeStyles,
   type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
@@ -508,6 +509,40 @@ const FORMAT_ALIGNS = [
 ] as const;
 
 /** Bold, italic, underline, strike, alignment, font and the box behind the words. */
+/** Survey's font pill. It sits before the size, as in Survey's text row. */
+export function FontPill({
+  format,
+  onChange,
+}: {
+  format: TextFormat | undefined;
+  onChange: (patch: TextFormatPatch) => void;
+}) {
+  return (
+    <PillMenu
+      label="Font"
+      value={<span style={{ fontFamily: textFont(format).css }}>{textFont(format).label}</span>}
+      width="var(--chrome-field-w-font)"
+      testId="markup-font-pill"
+    >
+      {(close) =>
+        TEXT_FONTS.map((font) => (
+          <MenuOption
+            key={font.value}
+            label={font.label}
+            active={textFont(format).value === font.value}
+            onPick={() => {
+              onChange({ fontFamily: font.value });
+              close();
+            }}
+          >
+            <span style={{ fontFamily: font.css }}>{font.label}</span>
+          </MenuOption>
+        ))
+      }
+    </PillMenu>
+  );
+}
+
 export function TextFormatControl({
   format,
   onChange,
@@ -582,27 +617,6 @@ export function TextFormatControl({
         </button>
       ))}
       <span className="chrome-divider" aria-hidden="true" />
-      <PillMenu
-        label="Font"
-        value={<span style={{ fontFamily: textFont(format).css }}>{textFont(format).label}</span>}
-        testId="markup-font-pill"
-      >
-        {(close) =>
-          TEXT_FONTS.map((font) => (
-            <MenuOption
-              key={font.value}
-              label={font.label}
-              active={textFont(format).value === font.value}
-              onPick={() => {
-                onChange({ fontFamily: font.value });
-                close();
-              }}
-            >
-              <span style={{ fontFamily: font.css }}>{font.label}</span>
-            </MenuOption>
-          ))
-        }
-      </PillMenu>
       <TextBoxControl
         format={format}
         onChange={onChange}
@@ -1019,6 +1033,9 @@ function StampControlWithColor({
   );
 }
 
+/** Survey's eraser sizes, from the ring's smallest to its largest. */
+const ERASER_SIZES = [8, 12, 16, 20, 24, 32, 48, 64, 80, 100, 128] as const;
+
 export function AnnotationToolDock({
   activeTool,
   placement = "floating",
@@ -1033,14 +1050,44 @@ export function AnnotationToolDock({
       : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.55)]";
 
   if (activeTool === "eraser") {
-    const radius = Math.round(styles.eraser.radiusPx);
+    // Survey's eraser row: Full then Partial as two icon buttons, then the size
+    // pill. The size is the ring's width across, in screen pixels.
     return (
       <div data-testid="annotation-tool-dock" className={rootClass}>
-        <button type="button" aria-label="Partial erase" aria-pressed={styles.eraser.mode === "partial"} onClick={() => store.setEraserSettings({ mode: "partial" })} className="chrome-toggle">Partial</button>
-        <button type="button" aria-label="Whole erase" aria-pressed={styles.eraser.mode === "entire"} onClick={() => store.setEraserSettings({ mode: "entire" })} className="chrome-toggle">Whole</button>
+        <div className="chrome-segmented" role="group" aria-label="Eraser type" style={{ width: 72 }}>
+          {(
+            [
+              ["entire", "Full Eraser", "M3 15C6 8 9 7 12 12C15 17 18 16 21 9", undefined],
+              ["partial", "Partial Eraser", "M3 15C6 8 9 7 12 12C15 17 18 16 21 9", "2 3"],
+            ] as const
+          ).map(([mode, label, d, dash]) => (
+            <button
+              key={mode}
+              type="button"
+              aria-label={label}
+              data-tip={label}
+              data-tip-side="below"
+              aria-pressed={styles.eraser.mode === mode}
+              data-eraser-mode={mode}
+              onClick={() => store.setEraserSettings({ mode })}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d={d} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeDasharray={dash} />
+              </svg>
+            </button>
+          ))}
+        </div>
         <span className="chrome-divider" aria-hidden="true" />
-        <input type="range" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size" onInput={(event) => store.setEraserSettings({ radiusPx: Number(event.currentTarget.value) })} className="chrome-slider" />
-        <input type="number" min={ERASER_MIN_RADIUS_PX} max={ERASER_MAX_RADIUS_PX} value={radius} aria-label="Eraser size value" onChange={(event) => store.setEraserSettings({ radiusPx: Number(event.target.value) })} className="chrome-field" />
+        <WidthPill
+          value={Math.round(styles.eraser.radiusPx * 2)}
+          onChange={(size) => store.setEraserSettings({ radiusPx: size / 2 })}
+          label="Size"
+          raw
+          presets={ERASER_SIZES}
+          min={ERASER_MIN_RADIUS_PX * 2}
+          max={ERASER_MAX_RADIUS_PX * 2}
+          shape="dot"
+        />
       </div>
     );
   }
@@ -1115,13 +1162,8 @@ export function AnnotationToolDock({
       : activeTool === "text" || activeTool === "callout"
         ? "text"
         : "pen";
-  const style = styles[kind];
-  const change = (patch: Partial<StrokeToolStyle>) =>
-    kind === "pen"
-      ? store.setPenStyle(patch)
-      : kind === "highlighter"
-        ? store.setHighlighterStyle(patch)
-        : store.setTextStyle(patch);
+  const style = styleForTool(styles, activeTool);
+  const change = (patch: Partial<StrokeToolStyle>) => store.setToolStyle(activeTool, patch);
 
   return (
     <div data-testid="annotation-tool-dock" className={rootClass}>
@@ -1133,6 +1175,12 @@ export function AnnotationToolDock({
         firstPreset={kind === "text" ? "none" : undefined}
       />
       <span className="chrome-divider" aria-hidden="true" />
+      {kind === "text" ? (
+        <FontPill
+          format={style.textFormat}
+          onChange={(patch) => change({ textFormat: patchTextFormat(style.textFormat, patch) })}
+        />
+      ) : null}
       <WidthControl value={style.widthPx} onChange={(widthPx) => change({ widthPx })} placement={placement} label={kind === "text" ? "Font size" : "Width"} />
       {isShapeTool(activeTool) || isPathTool(activeTool) || isMeasureTool(activeTool) ? (
         <StyleControl
@@ -1166,7 +1214,7 @@ export function AnnotationToolDock({
           placement={placement}
         />
       ) : null}
-      {activeTool === "shape-line" || activeTool === "shape-polyline" ? (
+      {activeTool === "shape-line" ? (
         <>
           <ArrowheadControl
             end="start"
