@@ -656,8 +656,12 @@ export function useGlobalWorkspaceAudio({
       audioCurrentMs,
       audioError,
       audioUrl,
+      // A recording whose file never reached the server has nothing to
+      // transcribe; the server would only say so after the click.
       canRunTranscription:
-        transcription.canRunTranscription && sourceAudioDeleted === null,
+        transcription.canRunTranscription &&
+        sourceAudioDeleted === null &&
+        Boolean(selectedRecording?.storage_path),
       cloudAllowed,
       completedRecordings,
       confirmDeleteRecordingOpen: recordingDelete.confirmDeleteRecordingOpen,
