@@ -63,6 +63,7 @@ export function PlanView({
   const [dragging, setDragging] = useState(false);
   const scroller = useRef<ScrollViewInstance>(null);
   const focusedKey = useRef<number | null>(null);
+  const scrollState = useRef({ x: 0, y: 0, maxY: 0 });
 
   useEffect(() => {
     let live = true;
@@ -111,6 +112,19 @@ export function PlanView({
     if (Platform.OS === "ios") scroller.current?.scrollResponderZoomTo({ ...rect, animated: true });
   }, [focus, focusNode, page, box, loading, uriPage, pageIndex]);
 
+  // When the sheet closes the room below goes; bring the plan back inside its edges.
+  const hadInset = useRef(false);
+  useEffect(() => {
+    if (focusInset > 0) {
+      hadInset.current = true;
+      return;
+    }
+    if (!hadInset.current) return;
+    hadInset.current = false;
+    const { x, y, maxY } = scrollState.current;
+    if (y > maxY) scroller.current?.scrollTo({ x, y: maxY, animated: true });
+  }, [focusInset]);
+
   return (
     <View style={styles.canvas} onLayout={onLayout}>
       {!floorId ? (
@@ -135,7 +149,13 @@ export function PlanView({
           pinchGestureEnabled={!dragging}
           scrollEventThrottle={16}
           onScroll={(event) => {
-            zoom.current = event.nativeEvent.zoomScale || 1;
+            const { zoomScale, contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+            zoom.current = zoomScale || 1;
+            scrollState.current = {
+              x: contentOffset.x,
+              y: contentOffset.y,
+              maxY: Math.max(contentSize.height - layoutMeasurement.height, 0),
+            };
           }}
           bouncesZoom
           centerContent
