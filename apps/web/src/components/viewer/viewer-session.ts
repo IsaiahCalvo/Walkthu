@@ -101,3 +101,34 @@ export function writeViewerSession(
     // Session cache is an optimization; private mode / quota should not break viewing.
   }
 }
+
+/**
+ * Drops the saved zoom and position but keeps the tool and page. A new
+ * drawing version can change the page's size, and a saved view keeps its
+ * zoom and only clamps its left edge, so it would open off centre at the
+ * old zoom. Without one the viewer opens fitted, as on a first visit.
+ */
+export function forgetViewerTransform(walkthroughId: string) {
+  if (typeof window === "undefined") return;
+  try {
+    const key = storageKey(walkthroughId);
+    const raw = window.sessionStorage.getItem(key);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!isRecord(parsed)) {
+      window.sessionStorage.removeItem(key);
+      return;
+    }
+    const { transform: _transform, ...rest } = parsed;
+    void _transform;
+    window.sessionStorage.setItem(key, JSON.stringify({ ...rest, zoomMode: "fit-page", updatedAt: Date.now() }));
+  } catch {
+    // Same as writeViewerSession: the cache must not block the reload.
+  }
+}
+
+/** Reloads the walkthrough so it opens fitted, as after a new drawing version. */
+export function reloadViewerFitted(walkthroughId: string) {
+  forgetViewerTransform(walkthroughId);
+  window.location.reload();
+}

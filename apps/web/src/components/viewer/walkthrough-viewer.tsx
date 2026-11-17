@@ -44,6 +44,7 @@ import { useNodeDockSelection } from "./use-node-dock-selection";
 import { useViewerAudioSession } from "./use-viewer-audio-session";
 import { useViewerDragPan } from "./use-viewer-drag-pan";
 import { useViewerInitialCentering } from "./use-viewer-initial-centering";
+import { reloadViewerFitted } from "./viewer-session";
 import { useViewerPageNavigation } from "./use-viewer-page-navigation";
 import { useLiveThumbnailCapture } from "./use-live-thumbnail-capture";
 import { useViewerToolState } from "./use-viewer-tool-state";
@@ -126,7 +127,8 @@ function FloorRailWithPageActions({
     onPageCopied,
   );
   // A new drawing version changes the page's file, which the open viewer
-  // loaded at start, so the page reloads with it (KAL-600).
+  // loaded at start, so the page reloads with it (KAL-600), fitted afresh
+  // because the new file may be a different size.
   const pageActions = useMemo<SheetPageActions | undefined>(
     () =>
       locatedPageActions && {
@@ -134,7 +136,7 @@ function FloorRailWithPageActions({
         // A no-account file has one version: the file on this device.
         ...(isDeviceWalkthrough(walkthroughId)
           ? {}
-          : { drawingVersions: { walkthroughId, onRevised: () => window.location.reload() } }),
+          : { drawingVersions: { walkthroughId, onRevised: () => reloadViewerFitted(walkthroughId) } }),
       },
     [locatedPageActions, walkthroughId],
   );
