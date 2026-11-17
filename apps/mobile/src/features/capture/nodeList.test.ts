@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
-import { compareTags, nodeListRows } from "./nodeList";
+import { compareTags, nodeListRows, nodesOnPage } from "./nodeList";
 
 function node(id: string, title: string, extra: Partial<LocalNode> = {}): LocalNode {
   return {
@@ -63,5 +63,20 @@ describe("nodeListRows", () => {
     expect(nodeListRows(nodes, [camera], "f1", " c-1 lobby ").map((r) => r.node.id)).toEqual(["a"]);
     expect(nodeListRows(nodes, [camera], "f1", "camera stair")).toEqual([]);
     expect(nodeListRows(nodes, [camera], "f1", "")[0].category?.name).toBe("Camera");
+  });
+});
+
+describe("nodesOnPage", () => {
+  it("keeps the page's live Nodes on this floor", () => {
+    const nodes = [
+      node("a", "One"),
+      node("b", "Two", { page_index: 1 }),
+      node("c", "Gone", { deleted_at: "2026-11-17" }),
+      node("d", "Elsewhere", { floor_id: "f2" }),
+      node("e", "No floor", { floor_id: null }),
+    ];
+    expect(nodesOnPage(nodes, "f1", 0).map((n) => n.id)).toEqual(["a", "e"]);
+    expect(nodesOnPage(nodes, "f1", 1).map((n) => n.id)).toEqual(["b"]);
+    expect(nodesOnPage(nodes, "f1", 2)).toEqual([]);
   });
 });
