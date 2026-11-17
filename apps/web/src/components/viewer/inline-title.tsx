@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { orUnreachable } from "@/lib/server-reach";
 
 type Props = {
   walkthroughId: string;
@@ -52,10 +53,10 @@ export function InlineTitle({
     if (next === initialName.trim()) return;
 
     startTransition(async () => {
-      const result = await renameWalkthroughAction({
+      const result = await orUnreachable(renameWalkthroughAction({
         walkthroughId,
         name: next,
-      });
+      }));
       if (!result.ok) {
         onError(result.reason);
         setName(initialName);

@@ -248,6 +248,50 @@ describe("useStrokeAnnotationActions", () => {
     expect(onCreateConfirmed).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps a mark drawn offline and saves it with the same ids once back online (KAL-687)", async () => {
+    window.localStorage.clear();
+    createAnnotationAction.mockRejectedValueOnce(new Error("Failed to fetch"));
+    // Opening the viewer tries the (empty) queue first; nothing to send.
+    const { result, state } = renderActions();
+    await act(() =>
+      result.current.handleStrokeFinalized({
+        pageKey: `${floorId}:0`,
+        floorId,
+        pageIndex: 0,
+        kind: "pen",
+        points: previous.points,
+        pointerId: 1,
+      }),
+    );
+    expect(state.removeOptimisticAnnotation).not.toHaveBeenCalled();
+    expect(result.current.mutationError?.message).toMatch(/kept on this device/);
+    expect(result.current.mutationError?.retryable).toBe(false);
+
+    createAnnotationAction.mockResolvedValueOnce({
+      ok: true,
+      annotation: {
+        id: annotationId,
+        walkthroughId,
+        floorId,
+        pageIndex: 0,
+        kind: "pen",
+        stroke: previous,
+        revision: 1,
+        updatedAt: "2026-07-14T00:00:01.000Z",
+      },
+    });
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+    });
+    await waitFor(() => expect(state.replaceOptimisticAnnotation).toHaveBeenCalledTimes(1));
+    const first = createAnnotationAction.mock.calls[0]![0];
+    const second = createAnnotationAction.mock.calls[1]![0];
+    expect(second.annotationId).toBe(first.annotationId);
+    expect(second.mutationId).toBe(first.mutationId);
+    await waitFor(() => expect(result.current.mutationError).toBeNull());
+    expect(window.localStorage.getItem(`walkthru:pending-marks:${walkthroughId}`)).toBeNull();
+  });
+
   it.each(["line", "arrow", "rect", "ellipse"] as const)(
     "preserves the %s marker through a saved style update",
     async (kind) => {

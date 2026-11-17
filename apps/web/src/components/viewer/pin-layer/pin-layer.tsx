@@ -27,6 +27,9 @@ import {
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
+import { usePendingNodes } from "./use-pending-nodes";
+import { useIsReadonly } from "../viewer-mode";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useNodeHistoryHandler, useRecordNodeHistory } from "./use-node-history";
 import { useMediaHistoryHandler } from "./use-media-history";
 import {
@@ -167,6 +170,8 @@ export function PinLayer({
   useNodeHistoryHandler({ walkthroughId, dispatch });
   useMediaHistoryHandler({ walkthroughId, dispatch });
   useAudioRangeHistoryHandler(walkthroughId);
+  const readonly = useIsReadonly();
+  usePendingNodes({ walkthroughId, dispatch, enabled: !readonly && !isDeviceWalkthrough(walkthroughId) });
   const audioRanges = useLiveAudioRanges(walkthroughId, serverAudioRanges);
   const recordNodeHistory = useRecordNodeHistory();
 

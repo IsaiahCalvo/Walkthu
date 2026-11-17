@@ -28,6 +28,8 @@ describe("drafts typed offline are sent again (KAL-684)", () => {
     expect(draftTarget("w1", draftKey.node("w1", "n1", "title"))).toEqual({ kind: "node-title", nodeId: "n1" });
     expect(draftTarget("w1", draftKey.drawer("w2"))).toBeNull();
     expect(draftTarget("w1", "walkthrough:w1:something-else")).toBeNull();
+    // A Node placed offline has no saved id yet (KAL-687).
+    expect(draftTarget("w1", draftKey.node("w1", "optimistic-abc", "title"))).toBeNull();
   });
 
   it("sends each draft of the walkthrough and clears it once saved", async () => {

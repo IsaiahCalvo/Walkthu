@@ -19,6 +19,7 @@ import {
   type GuestLinkExpiry,
 } from "@/lib/guest-links";
 import { formatExpiryLabel } from "@/lib/share-links";
+import { orUnreachable } from "@/lib/server-reach";
 
 const FIELD =
   "rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] px-2 py-1.5 text-[13px] text-[var(--ink)] outline-none";
@@ -35,7 +36,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
 
   const refresh = useCallback(() => {
     startTransition(async () => {
-      const result = await listGuestEditLinksAction({ walkthroughId });
+      const result = await orUnreachable(listGuestEditLinksAction({ walkthroughId }));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -60,7 +61,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
     setError(null);
     setNote(null);
     startTransition(async () => {
-      const result = await createGuestEditLinkAction({ walkthroughId, expiresIn });
+      const result = await orUnreachable(createGuestEditLinkAction({ walkthroughId, expiresIn }));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -75,7 +76,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
   function revoke(linkId: string) {
     setError(null);
     startTransition(async () => {
-      const result = await revokeGuestEditLinkAction({ linkId });
+      const result = await orUnreachable(revokeGuestEditLinkAction({ linkId }));
       if (!result.ok) {
         setError(result.reason);
         return;

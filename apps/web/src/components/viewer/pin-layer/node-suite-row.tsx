@@ -7,6 +7,7 @@ import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NodeRecord } from "@/lib/walkthroughs";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 import { useIsReadonly } from "../viewer-mode";
+import { orUnreachable } from "@/lib/server-reach";
 
 const ROW_CLASS =
   "flex flex-col gap-0.5 px-2 py-1 border-b-[1px] border-[var(--divider-on-surface)] text-[11px] text-[var(--text-on-surface-muted)]";
@@ -40,7 +41,7 @@ export function NodeSuiteRow({ walkthroughId, node }: NodeSuiteRowProps) {
     const next = value.trim();
     if (next === lastSaved.trim()) return;
     startTransition(async () => {
-      const result = await updateNodeAction({ nodeId: node.id, location: next });
+      const result = await orUnreachable(updateNodeAction({ nodeId: node.id, location: next }));
       if (!result.ok) {
         setError(result.reason);
         setValue(lastSaved);

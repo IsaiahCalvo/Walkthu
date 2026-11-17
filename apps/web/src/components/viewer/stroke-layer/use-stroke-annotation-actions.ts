@@ -1,7 +1,7 @@
 "use client";
 
 import { DEFAULT_LAYER_ID } from "@/lib/annotation-layers";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
   createAnnotationAction,
@@ -24,6 +24,17 @@ import {
   type OptimisticAnnotationPatch,
 } from "./stroke-layer-model";
 import { canonicalGeometry } from "./geometry-eraser";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import {
+  dropPendingMark,
+  flushPendingMarks,
+  isPendingMarkId,
+  keepPendingMark,
+  listPendingMarks,
+} from "./stroke-outbox";
+
+const OFFLINE_MARK_NOTE =
+  "No connection. The mark is kept on this device and saves when the connection is back.";
 import {
   useAnnotationMutationGate,
   type AnnotationMutationGate,
@@ -96,6 +107,7 @@ export function useStrokeAnnotationActions({
   const localMutationGate = useAnnotationMutationGate();
   const gate = mutationGate ?? localMutationGate;
   const [mutationBusy, setMutationBusy] = useState(false);
+  const deletedPendingRef = useRef(new Set<string>());
 
   const requireActiveViewer = useCallback(() => {
     if (ownsActiveViewer) return true;
@@ -150,22 +162,37 @@ export function useStrokeAnnotationActions({
         setMutationBusy(true);
         setMutationError(null);
         addOptimisticAnnotation(optimisticRecord);
+        const input = {
+          annotationId,
+          mutationId,
+          walkthroughId,
+          floorId: stroke.floorId,
+          pageIndex: stroke.pageIndex,
+          kind: stroke.kind,
+          stroke: payload,
+        };
         let result: Awaited<ReturnType<typeof createAnnotationAction>>;
+        let unreachable = false;
         try {
-          result = await createAnnotationAction({
-            annotationId,
-            mutationId,
-            walkthroughId,
-            floorId: stroke.floorId,
-            pageIndex: stroke.pageIndex,
-            kind: stroke.kind,
-            stroke: payload,
-          });
+          result = await createAnnotationAction(input);
         } catch {
+          unreachable = true;
           result = { ok: false, reason: "Connection interrupted." };
         }
         gate.release();
         setMutationBusy(false);
+
+        // Offline (KAL-687): keep the mark on the page and send it when the
+        // connection is back. A file kept only on this device never gets here.
+        if (
+          unreachable &&
+          !isDeviceWalkthrough(walkthroughId) &&
+          keepPendingMark(walkthroughId, { tempId, input, record: optimisticRecord })
+        ) {
+          retryRef.current = null;
+          setMutationError({ message: OFFLINE_MARK_NOTE, retryable: false });
+          return false;
+        }
 
         if (result.ok) {
           const real = savedAnnotationToRecord(result.annotation);
@@ -367,26 +394,46 @@ export function useStrokeAnnotationActions({
     ],
   );
 
+  /** Marks drawn offline and not saved yet are simply taken off this device. */
+  const dropUnsavedMarks = useCallback(
+    (annotations: AnnotationRecord[]) => {
+      const saved: AnnotationRecord[] = [];
+      for (const annotation of annotations) {
+        if (isPendingMarkId(walkthroughId, annotation.id)) {
+          dropPendingMark(walkthroughId, annotation.id);
+          deletedPendingRef.current.add(annotation.id);
+          removeOptimisticAnnotation(annotation.id);
+        } else {
+          saved.push(annotation);
+        }
+      }
+      return saved;
+    },
+    [removeOptimisticAnnotation, walkthroughId],
+  );
+
   const handleEraseAnnotation = useCallback(
     async (annotation: AnnotationRecord) => {
+      if (dropUnsavedMarks([annotation]).length === 0) return;
       await commitSavedStrokeMutation(
         [{ annotation, stroke: null }],
         cryptoRandomUuid(),
       );
     },
-    [commitSavedStrokeMutation],
+    [commitSavedStrokeMutation, dropUnsavedMarks],
   );
 
   const handleDeleteAnnotations = useCallback(
     async (annotations: AnnotationRecord[], historyGroupId: string | null) => {
-      if (annotations.length === 0) return;
+      const saved = dropUnsavedMarks(annotations);
+      if (saved.length === 0) return;
       await commitSavedStrokeMutation(
-        annotations.map((annotation) => ({ annotation, stroke: null })),
+        saved.map((annotation) => ({ annotation, stroke: null })),
         cryptoRandomUuid(),
         historyGroupId,
       );
     },
-    [commitSavedStrokeMutation],
+    [commitSavedStrokeMutation, dropUnsavedMarks],
   );
 
   const handleStrokeUpdated = useCallback(
@@ -423,6 +470,54 @@ export function useStrokeAnnotationActions({
     retryRef.current = null;
     setMutationError(null);
   }, []);
+
+  // Shows marks drawn offline again after a reload, and sends them when the
+  // walkthrough opens and whenever the connection comes back (KAL-687).
+  const commitSavedRef = useRef(commitSavedStrokeMutation);
+  useEffect(() => {
+    commitSavedRef.current = commitSavedStrokeMutation;
+  }, [commitSavedStrokeMutation]);
+  useEffect(() => {
+    if (!ownsActiveViewer || isDeviceWalkthrough(walkthroughId)) return;
+    for (const mark of listPendingMarks(walkthroughId)) addOptimisticAnnotation(mark.record);
+    let cancelled = false;
+    const flush = () => {
+      void flushPendingMarks(walkthroughId, {
+        create: createAnnotationAction,
+        onSaved: (mark, saved) => {
+          if (cancelled) return;
+          const real = savedAnnotationToRecord(saved);
+          if (deletedPendingRef.current.delete(mark.tempId)) {
+            // Deleted here while it was on its way up: delete the saved copy.
+            void commitSavedRef.current([{ annotation: real, stroke: null }], cryptoRandomUuid());
+            return;
+          }
+          replaceOptimisticAnnotation(mark.tempId, real);
+        },
+        onRefused: (mark, reason) => {
+          console.warn("[draw:canvas:pending-mark-refused]", { tempId: mark.tempId, reason });
+          if (!cancelled) removeOptimisticAnnotation(mark.tempId);
+        },
+      })
+        .then((sent) => {
+          if (cancelled || sent === 0 || listPendingMarks(walkthroughId).length > 0) return;
+          setMutationError((current) => (current?.message === OFFLINE_MARK_NOTE ? null : current));
+        })
+        .catch(() => undefined);
+    };
+    flush();
+    window.addEventListener("online", flush);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", flush);
+    };
+  }, [
+    addOptimisticAnnotation,
+    ownsActiveViewer,
+    removeOptimisticAnnotation,
+    replaceOptimisticAnnotation,
+    walkthroughId,
+  ]);
 
   return {
     handleStrokeFinalized,

@@ -45,6 +45,10 @@ import type {
 import type { ToolId } from "../viewer-toolbar";
 import { useViewerActiveState } from "../viewer-active-state";
 import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
+import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { keepPendingNode } from "./node-outbox";
+import { confirmPlacedNode } from "./confirm-placed-node";
 
 export type PinOverlayProps = {
   walkthroughId: string;
@@ -261,6 +265,10 @@ function PinOverlayComponent({
         ? "cursor-default pointer-events-auto"
       : "pointer-events-none";                         // other tools: pass through
 
+  function createClientId(): string {
+    return createTempNodeId().slice("optimistic-".length);
+  }
+
   function createTempNodeId(): string {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
       return `optimistic-${crypto.randomUUID()}`;
@@ -323,45 +331,44 @@ function PinOverlayComponent({
       nodeId: tempId,
     });
 
+    const clientId = createClientId();
+    const input = {
+      walkthroughId,
+      floorId: coord.floorId,
+      pageIndex: coord.pageIndex,
+      xPct: coord.xPct,
+      yPct: coord.yPct,
+      nodeTypeId: selectedNodeTypeId,
+      clientId,
+    };
     startTransition(async () => {
-      const result = await createNodeAction({
-        walkthroughId,
-        floorId: coord.floorId,
-        pageIndex: coord.pageIndex,
-        xPct: coord.xPct,
-        yPct: coord.yPct,
-        nodeTypeId: selectedNodeTypeId,
-      });
+      const result = await orUnreachable(createNodeAction(input));
       if (result.ok) {
-        dispatch({
-          type: "OPTIMISTIC_NODE_CONFIRMED",
-          tempId,
-          node: {
-            id: result.node.id,
-            floor_id: result.node.floorId,
-            title: result.node.title,
-            nodeTypeId: result.node.nodeTypeId,
-            pageIndex: result.node.pageIndex,
-            xPct: result.node.xPct,
-            yPct: result.node.yPct,
-            updated_at: result.node.updatedAt,
-            created_during_recording_id: result.node.createdDuringRecordingId,
-          },
-        });
+        confirmPlacedNode({ dispatch, walkthroughId, tempId, node: result.node });
         recordNodeHistory(nodeCreateCommand(walkthroughId, result.node.id));
-        dispatchWalkthroughEvent("walkthrough.node.created", {
-          walkthroughId,
-          nodeId: result.node.id,
-          counted: true,
-          tempId,
-        });
-      } else {
-        dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: tempId });
-        dispatchWalkthroughEvent("walkthrough.node.createFailed", {
-          walkthroughId,
-          nodeId: tempId,
-        });
+        return;
       }
+      // Offline (KAL-687): keep the Node on the plan and send it when the
+      // connection is back (pin-layer's usePendingNodes). A file kept only on
+      // this device has no server to send it to.
+      if (
+        isUnreachable(result) &&
+        !isDeviceWalkthrough(walkthroughId) &&
+        keepPendingNode({
+          tempId,
+          ...input,
+          nodeTypeId: selectedNodeTypeId ?? null,
+          title: nextDefaultNodeTitleFromCount(allNodeCount),
+          placedAt: new Date().toISOString(),
+        })
+      ) {
+        return;
+      }
+      dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: tempId });
+      dispatchWalkthroughEvent("walkthrough.node.createFailed", {
+        walkthroughId,
+        nodeId: tempId,
+      });
     });
   }
 

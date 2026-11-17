@@ -22,6 +22,7 @@ import {
 import { SHARE_MODAL_CLASS } from "./share-modal-styles";
 import { GuestLinksSection } from "./guest-links-section";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { orUnreachable } from "@/lib/server-reach";
 
 type Props = {
   walkthroughId: string;
@@ -54,7 +55,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
 
   const refresh = useCallback(() => {
     startTransition(async () => {
-      const result = await listShareLinksAction({ walkthroughId });
+      const result = await orUnreachable(listShareLinksAction({ walkthroughId }));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -78,10 +79,10 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
       return;
     }
     startTransition(async () => {
-      const result = await createShareLinkAction({
+      const result = await orUnreachable(createShareLinkAction({
         walkthroughId,
         expiryPolicy: policy,
-      });
+      }));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -108,7 +109,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
   function handleRevoke(shareLinkId: string) {
     setError(null);
     startTransition(async () => {
-      const result = await revokeShareLinkAction({ shareLinkId });
+      const result = await orUnreachable(revokeShareLinkAction({ shareLinkId }));
       if (!result.ok) {
         setError(result.reason);
         return;

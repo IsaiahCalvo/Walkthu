@@ -9,6 +9,7 @@ import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import type { PinLayerAction } from "./pin-state";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 import { useIsReadonly } from "../viewer-mode";
+import { orUnreachable } from "@/lib/server-reach";
 
 const ROW_CLASS =
   "flex items-center gap-1.5 px-2 py-1 border-b-[1px] border-[var(--divider-on-surface)] text-[11px] text-[var(--text-on-surface-muted)] select-none";
@@ -52,7 +53,7 @@ export function NodeTypePicker({
     const previousId = currentId;
     dispatch({ type: "NODE_TYPE_OPTIMISTIC", pinId: nodeId, nodeTypeId: nextId });
     startTransition(async () => {
-      const result = await updateNodeAction({ nodeId, nodeTypeId: nextId });
+      const result = await orUnreachable(updateNodeAction({ nodeId, nodeTypeId: nextId }));
       if (!result.ok) {
         console.warn("[node-type-picker] type change failed", {
           nodeId,

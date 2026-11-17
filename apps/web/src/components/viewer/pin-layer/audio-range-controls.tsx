@@ -38,6 +38,7 @@ import {
   showAudioRangeLocally,
   useRecordAudioRangeHistory,
 } from "./use-audio-range-history";
+import { orUnreachable } from "@/lib/server-reach";
 
 function formatMmSs(ms: number): string {
   if (!Number.isFinite(ms) || ms < 0) return "0:00";
@@ -104,12 +105,12 @@ export function AudioRangeControls({
     console.log("[audio-range:close]", { nodeId, recordingId, startMs, endMs });
     setOpenRangeStartMs(null);
     startTransition(async () => {
-      const result = await attachNodeAudioRangeAction({
+      const result = await orUnreachable(attachNodeAudioRangeAction({
         recordingId,
         nodeId,
         startMs,
         endMs,
-      });
+      }));
       if (result.ok) {
         const range: AudioRangeRecord = {
           id: result.rangeId,
@@ -144,7 +145,7 @@ export function AudioRangeControls({
     setError(null);
     if (walkthroughId) showAudioRangeLocally(walkthroughId, range, true);
     startTransition(async () => {
-      const result = await deleteAudioRangeAction({ rangeId });
+      const result = await orUnreachable(deleteAudioRangeAction({ rangeId }));
       if (result.ok) {
         recordRangeHistory("delete", range);
         console.log("[audio-range:deleted]", { nodeId, rangeId });
