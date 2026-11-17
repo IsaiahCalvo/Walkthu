@@ -7,7 +7,7 @@ import { AccountSection } from "./settings-account-section";
 import { AppearanceSection } from "./settings-appearance-section";
 import { CaptureAudioSection } from "./settings-capture-section";
 import { ManageAccountSection } from "./settings-manage-account-section";
-import { PICK_OFF, PICK_ON } from "./home-control-classes";
+import { PAGE_CARD, PAGE_COUNT, PAGE_TITLE, PICK_OFF, PICK_ON } from "./home-control-classes";
 
 // ───────────────────────────────────────────────────────────────────────────
 // Settings
@@ -35,22 +35,25 @@ export function SettingsView({
   ];
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
+  // Survey's Settings (KAL-789): a card with the sections listed on the left
+  // in 32px rows of 13px words, and each section's 15px headings on the
+  // right. Walkthru keeps it on Home, under its own page head.
   return (
-    <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[240px_1fr] max-lg:grid-cols-[176px_1fr] max-sm:grid-cols-1">
-      <aside
-        aria-label="Settings navigation"
-        className="border-r max-sm:border-b max-sm:border-r-0"
-        style={{ borderColor: "var(--rule)" }}
+    <div className="flex min-h-full w-full flex-col" style={{ background: "var(--paper-deep)" }}>
+      <header className="shrink-0 px-[18px] pb-3 pt-4 max-sm:px-3">
+        <h1 className={PAGE_TITLE}>Settings</h1>
+        <p className={`mt-2 ${PAGE_COUNT}`}>{currentLabel}</p>
+      </header>
+      <div
+        className={`mx-2 mb-2 grid flex-1 grid-cols-[200px_minmax(0,1fr)] overflow-hidden max-sm:mx-0 max-sm:mb-0 max-sm:grid-cols-1 max-sm:rounded-none max-sm:border-x-0 ${PAGE_CARD}`}
       >
-        <div className="sticky top-0 py-14 pr-6 max-lg:py-8 max-lg:pr-3 max-sm:static max-sm:py-2 max-sm:pr-0">
-          <p
-            className="mb-4 px-4 font-mono text-[10.5px] uppercase tracking-[0.18em] max-sm:hidden"
-            style={{ color: "var(--ink-quiet)" }}
-          >
-            Settings
-          </p>
+        <aside
+          aria-label="Settings navigation"
+          className="border-r max-sm:border-b max-sm:border-r-0"
+          style={{ borderColor: "var(--rule)" }}
+        >
           {/* On a phone the sections scroll sideways in one row. */}
-          <div className="grid max-sm:flex max-sm:overflow-x-auto max-sm:px-2 max-sm:[scrollbar-width:none]">
+          <div className="sticky top-0 grid gap-0.5 p-2 max-sm:static max-sm:flex max-sm:overflow-x-auto max-sm:[scrollbar-width:none]">
             {sections.map((s) => {
               const active = section === s.id;
               return (
@@ -59,10 +62,8 @@ export function SettingsView({
                   type="button"
                   aria-current={active ? "page" : undefined}
                   onClick={() => setSection(s.id)}
-                  className={`rounded-[2px] px-4 py-[9px] text-left text-[13.5px] max-sm:shrink-0 max-sm:whitespace-nowrap ${
-                    active
-                      ? `${PICK_ON} font-medium`
-                      : PICK_OFF
+                  className={`flex h-8 items-center rounded-[6px] px-2.5 text-left text-[13px] max-sm:shrink-0 max-sm:whitespace-nowrap ${
+                    active ? PICK_ON : PICK_OFF
                   }`}
                 >
                   {s.label}
@@ -70,33 +71,21 @@ export function SettingsView({
               );
             })}
           </div>
-        </div>
-      </aside>
+        </aside>
 
-      <main className="min-w-0 max-w-[760px] px-14 py-14 max-lg:px-8 max-lg:py-8 max-sm:px-4 max-sm:py-6">
-        <p
-          className="font-mono text-[11px] uppercase tracking-[0.18em]"
-          style={{ color: "var(--ink-quiet)" }}
-        >
-          Settings · {currentLabel}
-        </p>
-        <h1
-          className="mb-3 mt-3 text-[44px] font-medium leading-[1.05] tracking-[-0.02em] max-sm:text-[32px] [@media(max-height:500px)]:text-[28px]"
-          style={{ color: "var(--ink)" }}
-        >
-          {currentLabel}
-        </h1>
-
-        {section === "account" ? (
-          <AccountSection user={user} />
-        ) : section === "appearance" ? (
-          <AppearanceSection user={user} />
-        ) : section === "manage-account" ? (
-          <ManageAccountSection user={user} workspace={workspace} />
-        ) : (
-          <CaptureAudioSection user={user} />
-        )}
-      </main>
+        <main className="min-w-0 max-w-[760px] px-6 py-5 max-sm:px-4">
+          <h2 className="sr-only">{currentLabel}</h2>
+          {section === "account" ? (
+            <AccountSection user={user} />
+          ) : section === "appearance" ? (
+            <AppearanceSection user={user} />
+          ) : section === "manage-account" ? (
+            <ManageAccountSection user={user} workspace={workspace} />
+          ) : (
+            <CaptureAudioSection user={user} />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

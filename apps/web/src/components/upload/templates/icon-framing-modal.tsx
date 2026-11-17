@@ -78,7 +78,7 @@ export function IconFramingModal({
       onClick={onClose}
     >
       <div
-        className="rounded-[2px] border p-6"
+        className="rounded-[6px] border p-6"
         style={{
           background: "var(--paper)",
           borderColor: "var(--rule-strong)",
@@ -87,7 +87,7 @@ export function IconFramingModal({
         onClick={(e) => e.stopPropagation()}
       >
         <h3
-          className="mb-1 font-mono text-[10px] uppercase tracking-[0.14em]"
+          className="mb-1 text-[11px] font-semibold"
           style={{ color: "var(--ink-quiet)" }}
         >
           Adjust icon
@@ -128,7 +128,7 @@ export function IconFramingModal({
 
         <div className="mt-4 grid gap-2">
           <label
-            className="font-mono text-[10px] uppercase tracking-[0.12em]"
+            className="text-[11px] font-semibold"
             style={{ color: "var(--ink-quiet)" }}
           >
             Zoom · {scale.toFixed(2)}×
@@ -146,7 +146,7 @@ export function IconFramingModal({
 
         <div className="mt-4 grid gap-2">
           <span
-            className="font-mono text-[10px] uppercase tracking-[0.12em]"
+            className="text-[11px] font-semibold"
             style={{ color: "var(--ink-quiet)" }}
           >
             Form factor
@@ -156,7 +156,7 @@ export function IconFramingModal({
               type="button"
               onClick={() => setIconMode("inset")}
               data-active={!isFullbleed}
-              className="flex-1 rounded-[2px] border px-3 py-1.5 text-[12px] transition-colors"
+              className="flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors"
               style={{
                 background: !isFullbleed ? "var(--ink)" : "transparent",
                 color: !isFullbleed ? "var(--paper)" : "var(--ink-muted)",
@@ -169,7 +169,7 @@ export function IconFramingModal({
               type="button"
               onClick={() => setIconMode("fullbleed")}
               data-active={isFullbleed}
-              className="flex-1 rounded-[2px] border px-3 py-1.5 text-[12px] transition-colors"
+              className="flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] transition-colors"
               style={{
                 background: isFullbleed ? "var(--ink)" : "transparent",
                 color: isFullbleed ? "var(--paper)" : "var(--ink-muted)",
@@ -197,8 +197,8 @@ export function IconFramingModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[2px] px-4 py-1.5 text-[12px] font-medium"
-            style={{ background: "var(--ink)", color: "var(--paper)" }}
+            className="rounded-[6px] px-4 py-1.5 text-[12px] font-medium"
+            style={{ background: "var(--accent)", color: "var(--on-accent)" }}
           >
             Done
           </button>

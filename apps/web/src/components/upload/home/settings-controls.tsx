@@ -1,6 +1,7 @@
 "use client";
 
 import type { UserPreferences } from "@/lib/user-preferences";
+import { PICK_OFF, PICK_ON, buttonClass } from "./home-control-classes";
 import {
   offlinePackStatusCopy,
   settingsActionStatusLabel,
@@ -35,26 +36,19 @@ export function SettingsActions({
   return (
     <>
       {error ? (
-        <p role="alert" className="mt-4 text-[13px]" style={{ color: "var(--accent)" }}>
+        <p role="alert" className="mt-4 text-[12px]" style={{ color: "var(--danger-text)" }}>
           {error}
         </p>
       ) : null}
-      <div className="mt-8 flex flex-wrap items-center gap-3 border-t pt-5" style={{ borderColor: "var(--rule)" }}>
-        <span className="mr-auto whitespace-nowrap font-mono max-lg:basis-full text-[10.5px] uppercase tracking-[0.1em]" style={{ color: "var(--ink-quiet)" }}>
+      <div className="mt-4 flex flex-wrap items-center gap-[5px] border-t pt-4" style={{ borderColor: "var(--rule)" }}>
+        <span className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full" style={{ color: "var(--ink-quiet)" }}>
           {settingsActionStatusLabel({ dirty, pending, savedAt })}
         </span>
         <button
           type="button"
           onClick={onDiscard}
           disabled={!dirty || pending}
-          className="whitespace-nowrap px-4 py-2 text-[13px]"
-          style={{
-            border: "1px solid var(--rule)",
-            background: "var(--paper-deep)",
-            color: "var(--ink)",
-            opacity: dirty && !pending ? 1 : 0.5,
-            cursor: dirty && !pending ? "pointer" : "not-allowed",
-          }}
+          className={buttonClass("ghost", "md")}
         >
           Discard
         </button>
@@ -62,14 +56,8 @@ export function SettingsActions({
           type="button"
           onClick={onSave}
           disabled={!dirty || pending}
-          className="whitespace-nowrap px-4 py-2 text-[13px] font-medium"
-          style={{
-            border: "1px solid var(--ink)",
-            background: "var(--ink)",
-            color: "var(--paper)",
-            opacity: dirty && !pending ? 1 : 0.5,
-            cursor: dirty && !pending ? "pointer" : "not-allowed",
-          }}
+          aria-busy={pending || undefined}
+          className={buttonClass("primary", "md")}
         >
           Save changes
         </button>
@@ -89,12 +77,13 @@ export function TranscriptionModePicker({
 }) {
   const options = transcriptionModeOptions(cloudAllowed);
 
+  // Same look as Segment: the chosen mode takes the selected fill.
   return (
     <div
-      className="inline-flex"
+      className="inline-flex w-fit self-start overflow-hidden rounded-[6px]"
       style={{
         background: "var(--paper-deep)",
-        border: "1px solid var(--rule)",
+        border: "1px solid var(--rule-strong)",
       }}
     >
       {options.map((o, i) => {
@@ -103,23 +92,20 @@ export function TranscriptionModePicker({
           <button
             key={o.id}
             type="button"
+            aria-pressed={active}
             onClick={() => {
               if (!o.disabled) onChange(o.id);
             }}
             disabled={o.disabled}
-            className="px-3.5 py-2 text-[13px]"
-            title={o.disabled ? "Cloud transcription is not available." : undefined}
+            aria-label={
+              o.disabled ? `${o.label} (not available on this account)` : undefined
+            }
+            className={`h-7 px-2.5 text-[12px] disabled:cursor-not-allowed disabled:text-[var(--text-off)] ${
+              active ? `${PICK_ON} font-semibold` : PICK_OFF
+            }`}
             style={{
               borderRight:
-                i < options.length - 1 ? "1px solid var(--rule)" : "0",
-              background: active ? "var(--ink)" : "transparent",
-              color: active
-                ? "var(--paper-deep)"
-                : o.disabled
-                  ? "var(--ink-quiet)"
-                  : "var(--ink-muted)",
-              cursor: o.disabled ? "not-allowed" : "pointer",
-              opacity: o.disabled ? 0.6 : 1,
+                i < options.length - 1 ? "1px solid var(--rule-strong)" : "0",
             }}
           >
             {o.label}
@@ -139,7 +125,7 @@ export function OfflinePackStatus({
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span
-        className="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em]"
+        className="rounded-[6px] px-2.5 py-1.5 text-[12px]"
         style={{
           border: "1px solid var(--rule)",
           background: "var(--paper-deep)",

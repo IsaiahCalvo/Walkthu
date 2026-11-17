@@ -44,7 +44,7 @@ describe("SettingsView", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "Capture & Audio", level: 1 }),
+      screen.getByRole("heading", { name: "Capture & Audio", level: 2 }),
     ).toBeTruthy();
     expect(screen.queryByText("Capture & audio")).toBeNull();
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FIELD, SELECT_FIELD } from "./home/home-control-classes";
+import { BUTTON, BUTTON_PRIMARY, FIELD, LABEL, PAGE_CARD, SELECT_FIELD, buttonClass } from "./home/home-control-classes";
 import {
   CreateTemplateForm,
   TemplateListSidebar,
@@ -154,7 +154,8 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
 
   return (
     <div
-      className="mx-auto w-full max-w-[1240px] px-10 py-10 max-sm:px-4 max-sm:py-6"
+      className="flex min-h-full w-full flex-col"
+      style={{ background: "var(--paper-deep)" }}
     >
       <TemplatesPanelHeader
         templateCount={templates.length}
@@ -164,10 +165,10 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
       {error ? (
         <div
           role="alert"
-          className="mt-4 rounded-[2px] border px-3 py-2 text-[13px]"
+          className="mx-2 mb-2 rounded-[6px] border px-3 py-2 text-[12px] max-sm:mx-3"
           style={{
-            borderColor: "var(--accent)",
-            background: "var(--accent-tint)",
+            borderColor: "var(--destructive)",
+            background: "var(--destructive-bg)",
             color: "var(--ink)",
           }}
         >
@@ -177,7 +178,7 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
 
       <div
         aria-live="polite"
-        className={`fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-[2px] border px-4 py-2 text-[12px] shadow-lg transition-all duration-700 ease-out ${
+        className={`fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-[6px] border px-4 py-2 text-[12px] shadow-lg transition-all duration-700 ease-out ${
           iconOnlyNotice
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-3 opacity-0"
@@ -211,7 +212,9 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
         />
       ) : null}
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[200px_1fr]">
+      {/* Survey's Templates page (KAL-789): the list, the open template and
+          its node's look sit in cards side by side on the ground. */}
+      <div className="grid flex-1 items-start gap-2 px-2 pb-2 max-sm:px-0 lg:grid-cols-[260px_minmax(0,1fr)]">
         <TemplateListSidebar
           templates={templates}
           selectedTemplateId={selectedTemplateId}
@@ -227,15 +230,9 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
           onDeleteSelected={deleteSelectedTemplates}
         />
 
-        <section className="min-w-0">
+        <section className={`min-w-0 overflow-hidden ${PAGE_CARD}`}>
           {!selectedTemplate ? (
-            <div
-              className="rounded-[2px] border border-dashed py-16 text-center text-[14px]"
-              style={{
-                borderColor: "var(--rule-strong)",
-                color: "var(--ink-muted)",
-              }}
-            >
+            <div className="px-6 py-20 text-center text-[13px]" style={{ color: "var(--ink-soft)" }}>
               Create a template to get started.
             </div>
           ) : (
@@ -250,7 +247,7 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
                 onCancelRename={cancelTemplateRename}
               />
 
-              <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_260px_240px]">
+              <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_260px_240px]">
                 <TemplateCategoryGrid
                   nodeTypes={selectedTemplate.nodeTypes}
                   selectedTypeId={selectedType?.id ?? null}
@@ -425,35 +422,30 @@ function ShareLibraryDialog({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-[420px] rounded-[2px] border p-5 shadow-2xl"
+        className="w-full max-w-[420px] rounded-[10px] border p-5 shadow-[var(--shadow-float)]"
         style={{
           background: "var(--paper)",
-          borderColor: "var(--rule-strong)",
+          borderColor: "var(--rule)",
           color: "var(--ink)",
         }}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <p
-              className="font-mono text-[10px] uppercase tracking-[0.12em]"
+              className="text-[11px] font-semibold"
               style={{ color: "var(--ink-quiet)" }}
             >
               {count} selected
             </p>
-            <h2 className="mt-1 text-[20px] font-medium">{title}</h2>
+            <h2 className="mt-1 text-[15px] font-bold tracking-[-0.3px]">{title}</h2>
           </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-[2px] border px-2 py-1 text-[12px]"
-            style={{ borderColor: "var(--rule-strong)", color: "var(--ink-muted)" }}
-          >
+          <button type="button" onClick={onCancel} className={BUTTON}>
             Cancel
           </button>
         </div>
         <label className="mt-5 block">
           <span
-            className="font-mono text-[10px] uppercase tracking-[0.12em]"
+            className="text-[11px] font-semibold"
             style={{ color: "var(--ink-quiet)" }}
           >
             Recipient email
@@ -463,7 +455,7 @@ function ShareLibraryDialog({
             type="email"
             value={email}
             onChange={(event) => onEmailChange(event.target.value)}
-            className={`mt-2 w-full rounded-[2px] bg-transparent px-3 py-2 text-[14px] ${FIELD}`}
+            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper-deep)] px-2.5 text-[13px] ${FIELD}`}
             style={{ color: "var(--ink)" }}
           />
         </label>
@@ -472,8 +464,7 @@ function ShareLibraryDialog({
             type="button"
             disabled={pending || !email.trim()}
             onClick={onConfirm}
-            className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40"
-            style={{ background: "var(--ink)", color: "var(--paper)" }}
+            className={buttonClass("primary", "md")}
           >
             Share
           </button>
@@ -521,35 +512,30 @@ function CategoryDestinationDialog({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-[420px] rounded-[2px] border p-5 shadow-2xl"
+        className="w-full max-w-[420px] rounded-[10px] border p-5 shadow-[var(--shadow-float)]"
         style={{
           background: "var(--paper)",
-          borderColor: "var(--rule-strong)",
+          borderColor: "var(--rule)",
           color: "var(--ink)",
         }}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <p
-              className="font-mono text-[10px] uppercase tracking-[0.12em]"
+              className="text-[11px] font-semibold"
               style={{ color: "var(--ink-quiet)" }}
             >
               {count} selected
             </p>
-            <h2 className="mt-1 text-[20px] font-medium">{title}</h2>
+            <h2 className="mt-1 text-[15px] font-bold tracking-[-0.3px]">{title}</h2>
           </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-[2px] border px-2 py-1 text-[12px]"
-            style={{ borderColor: "var(--rule-strong)", color: "var(--ink-muted)" }}
-          >
+          <button type="button" onClick={onCancel} className={BUTTON}>
             Cancel
           </button>
         </div>
         <label className="mt-5 block">
           <span
-            className="font-mono text-[10px] uppercase tracking-[0.12em]"
+            className="text-[11px] font-semibold"
             style={{ color: "var(--ink-quiet)" }}
           >
             Destination template
@@ -557,7 +543,7 @@ function CategoryDestinationDialog({
           <select
             value={effectiveTemplateId}
             onChange={(event) => onTemplateChange(event.target.value)}
-            className={`mt-2 w-full rounded-[2px] bg-transparent px-3 py-2 text-[14px] ${SELECT_FIELD}`}
+            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper-deep)] px-2 text-[13px] ${SELECT_FIELD}`}
             style={{ color: "var(--ink)" }}
           >
             {templates.length === 0 ? (
@@ -578,8 +564,7 @@ function CategoryDestinationDialog({
                 type="button"
                 disabled={pending || !effectiveTemplateId}
                 onClick={() => onConfirm(effectiveTemplateId, "copy")}
-                className="rounded-[2px] border px-4 py-2 text-[13px] font-medium disabled:opacity-40"
-                style={{ borderColor: "var(--rule-strong)", color: "var(--ink)" }}
+                className={buttonClass("ghost", "md")}
               >
                 Copy
               </button>
@@ -587,8 +572,7 @@ function CategoryDestinationDialog({
                 type="button"
                 disabled={pending || !effectiveTemplateId}
                 onClick={() => onConfirm(effectiveTemplateId, "move")}
-                className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40"
-                style={{ background: "var(--ink)", color: "var(--paper)" }}
+                className={buttonClass("primary", "md")}
               >
                 Move
               </button>
@@ -598,8 +582,7 @@ function CategoryDestinationDialog({
               type="button"
               disabled={pending || !effectiveTemplateId}
               onClick={() => onConfirm(effectiveTemplateId)}
-              className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40"
-              style={{ background: "var(--ink)", color: "var(--paper)" }}
+              className={buttonClass("primary", "md")}
             >
               {mode === "copy" ? "Copy" : mode === "move" ? "Move" : "Accept"}
             </button>
@@ -637,12 +620,12 @@ function IncomingTemplateShares({
 }) {
   return (
     <section
-      className="mt-6 rounded-[2px] border p-4"
+      className="mx-2 mb-2 rounded-[10px] border p-4 max-sm:mx-0"
       style={{ borderColor: "var(--rule)", background: "var(--paper-deep)" }}
     >
       <div className="flex items-center justify-between gap-3">
         <p
-          className="font-mono text-[10px] uppercase tracking-[0.12em]"
+          className="text-[11px] font-semibold"
           style={{ color: "var(--ink-quiet)" }}
         >
           Shared with me
@@ -658,8 +641,8 @@ function IncomingTemplateShares({
           {shares.map((share) => (
             <div
               key={share.id}
-              className="flex items-center justify-between gap-3 rounded-[2px] border px-3 py-2"
-              style={{ borderColor: "var(--rule-strong)" }}
+              className="flex items-center justify-between gap-3 rounded-[6px] border px-3 py-2"
+              style={{ borderColor: "var(--rule)" }}
             >
               <div className="min-w-0">
                 <div
@@ -669,7 +652,7 @@ function IncomingTemplateShares({
                   {share.title}
                 </div>
                 <div
-                  className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.08em]"
+                  className="mt-0.5 text-[11px] font-semibold"
                   style={{ color: "var(--ink-quiet)" }}
                 >
                   {share.kind}
@@ -683,8 +666,7 @@ function IncomingTemplateShares({
                   if (share.kind === "template") onAcceptTemplate(share.id);
                   else onAcceptCategory(share);
                 }}
-                className="rounded-[2px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-40"
-                style={{ background: "var(--ink)", color: "var(--paper)" }}
+                className={BUTTON_PRIMARY}
               >
                 Accept
               </button>

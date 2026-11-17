@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "./home-control-classes";
 import { useState, useTransition } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
@@ -81,7 +82,7 @@ export function ManageAccountSection({
   return (
     <>
       <p
-        className="mb-12 max-w-[56ch] text-[16px] leading-[1.5]"
+        className="mb-2 max-w-[60ch] text-[12px] leading-[1.5]"
         style={{ color: "var(--ink-muted)" }}
       >
         {MANAGE_ACCOUNT_INTRO_COPY}
@@ -93,6 +94,7 @@ export function ManageAccountSection({
           style={{
             // A note, not a success: green says only "done" or "synced".
             border: "1px solid var(--rule-strong)",
+            borderRadius: 8,
             background: "var(--paper-deep)",
             color: "var(--ink)",
           }}
@@ -110,9 +112,10 @@ export function ManageAccountSection({
               </div>
             </div>
             <span
-              className="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em]"
+              className="px-3 py-2 text-[12px]"
               style={{
                 border: "1px solid var(--rule-strong)",
+                borderRadius: 8,
                 background: "var(--paper)",
                 color: "var(--ink-soft)",
               }}
@@ -138,9 +141,10 @@ export function ManageAccountSection({
         <FieldRow label="Plan" hint="Access">
           <div className="flex flex-wrap items-center gap-3">
             <span
-              className="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em]"
+              className="px-3 py-2 text-[12px]"
               style={{
                 border: "1px solid var(--rule)",
+                borderRadius: 8,
                 background: "var(--paper-deep)",
                 color: "var(--ink-soft)",
               }}
@@ -159,14 +163,7 @@ export function ManageAccountSection({
                 type="button"
                 onClick={() => openBillingEndpoint("portal")}
                 disabled={pending}
-                className="px-4 py-2 text-[13px] font-medium"
-                style={{
-                  border: "1px solid var(--rule)",
-                  background: "var(--paper-deep)",
-                  color: "var(--ink)",
-                  opacity: pending ? 0.55 : 1,
-                  cursor: pending ? "wait" : "pointer",
-                }}
+                className={buttonClass("ghost", "md")}
               >
                 {pending ? "Opening..." : "Manage billing"}
               </button>
@@ -199,6 +196,7 @@ export function ManageAccountSection({
           className="mt-6 px-3 py-2 text-[13px]"
           style={{
             border: "1px solid var(--destructive)",
+            borderRadius: 8,
             background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
             color: "var(--ink)",
           }}
@@ -217,6 +215,7 @@ export function ManageAccountSection({
             className="max-h-[90vh] w-full max-w-[720px] overflow-y-auto"
             style={{
               border: "1px solid var(--rule)",
+              borderRadius: 8,
               background: "var(--paper)",
             }}
           >
@@ -228,12 +227,7 @@ export function ManageAccountSection({
               <button
                 type="button"
                 onClick={() => setCheckoutClientSecret(null)}
-                className="px-3 py-1.5 text-[13px]"
-                style={{
-                  border: "1px solid var(--rule)",
-                  background: "var(--paper-deep)",
-                  color: "var(--ink)",
-                }}
+                className={buttonClass("ghost", "md")}
               >
                 Close
               </button>
