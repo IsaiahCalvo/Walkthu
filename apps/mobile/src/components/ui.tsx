@@ -42,7 +42,7 @@ export function Button({
         kind === "primary" && styles.primary,
         kind === "danger" && styles.danger,
         kind === "quiet" && styles.quiet,
-        pressed && styles.pressed,
+        pressed && (kind === "primary" ? styles.primaryPressed : kind === "danger" ? styles.dangerPressed : styles.pressed),
         disabled && styles.disabled,
         style,
       ]}
@@ -53,6 +53,7 @@ export function Button({
           styles.buttonText,
           kind === "primary" && styles.primaryText,
           kind === "danger" && styles.dangerText,
+          disabled && styles.disabledText,
         ]}
       >
         {label}
@@ -90,7 +91,7 @@ export function IconButton({
         styles.iconButton,
         active && styles.iconButtonActive,
         pressed && styles.pressed,
-        disabled && styles.disabled,
+        disabled && styles.iconDisabled,
         style,
       ]}
     >
@@ -180,8 +181,14 @@ const useStyles = makeStyles((colors) => ({
   primary: { backgroundColor: colors.ink, borderColor: colors.ink },
   danger: { borderColor: colors.danger, backgroundColor: colors.dangerTint },
   quiet: { borderColor: "transparent", backgroundColor: "transparent" },
-  pressed: { opacity: 0.7 },
-  disabled: { opacity: 0.45 },
+  // Suite rule: a press is a darker fill, never a fade, and never the same as rest.
+  pressed: { backgroundColor: colors.pressed },
+  primaryPressed: { backgroundColor: colors.inkPressed, borderColor: colors.inkPressed },
+  dangerPressed: { backgroundColor: colors.dangerTintPressed },
+  // Disabled is dimmed ink on a quiet fill, whatever the kind.
+  disabled: { backgroundColor: colors.paperRaised, borderColor: colors.rule },
+  disabledText: { color: colors.inkQuiet },
+  iconDisabled: { opacity: 0.45 },
   buttonText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   primaryText: { color: colors.paper },
   dangerText: { color: colors.dangerText },
