@@ -110,3 +110,19 @@ describe("mobile env validation", () => {
     ).toMatchObject({ url: "http://localhost:54321" });
   });
 });
+
+describe("public defaults", () => {
+  it("falls back to the live suite when no .env was present", async () => {
+    const { PUBLIC_DEFAULTS, orDefault } = await import("./publicDefaults");
+    expect(orDefault(undefined, PUBLIC_DEFAULTS.supabaseUrl)).toBe(PUBLIC_DEFAULTS.supabaseUrl);
+    expect(orDefault("  ", "x")).toBe("x");
+    expect(orDefault("https://dev.example", "x")).toBe("https://dev.example");
+    const env = supabaseEnv({
+      url: PUBLIC_DEFAULTS.supabaseUrl,
+      publishableKey: PUBLIC_DEFAULTS.supabasePublishableKey,
+      dbSchema: PUBLIC_DEFAULTS.supabaseDbSchema,
+    });
+    expect(env.dbSchema).toBe("walkthru");
+    expect(mobileAppUrl(PUBLIC_DEFAULTS.appUrl)).toBe("https://walkthru.tools");
+  });
+});
