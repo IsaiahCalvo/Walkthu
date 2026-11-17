@@ -52,6 +52,9 @@ export function ViewerRailActions({
   useEffect(() => {
     if (!menuOpen) return;
     const close = (event: PointerEvent) => {
+      // A dialog a menu item opened (Save to OneDrive) sits outside the menu
+      // but belongs to it: closing the menu would close the dialog too.
+      if ((event.target as Element | null)?.closest?.("[data-share-menu-dialog]")) return;
       if (!rootRef.current?.contains(event.target as Node)) setMenuOpen(false);
     };
     // Escape puts it away, as it does the page grid menu.
