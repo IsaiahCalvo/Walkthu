@@ -1,6 +1,7 @@
 "use client";
 
 import { ProgressBar } from "./progress-bar";
+import { DIALOG_CARD, DIALOG_SCRIM, DIALOG_SUB, DIALOG_TITLE } from "@/components/dialog-look";
 
 type OverlayProps = {
   derivedName: string;
@@ -27,20 +28,17 @@ export function UploadProgressOverlay({
     <div
       data-testid="upload-progress-overlay"
       data-phase={phase}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] backdrop-blur-md"
+      className={`${DIALOG_SCRIM} z-50`}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-[360px] rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6 text-[var(--text-primary)]">
-        <div className="text-[36px] text-center">📄</div>
-        <h3 className="mt-3 text-[15px] font-semibold text-center">{title}</h3>
-        <p className="mt-1 text-[12px] text-[var(--text-muted)] text-center">
-          {subline}
-        </p>
+      <div className={`${DIALOG_CARD} max-w-[360px] p-[18px]`}>
+        <h3 className={DIALOG_TITLE}>{title}</h3>
+        <p className={DIALOG_SUB}>{subline}</p>
         <div className="mt-4">
           <ProgressBar percent={displayPercent} />
-          <p className="mt-2 text-right text-[12px] text-[var(--text-muted)]">
+          <p className="mt-2 text-right text-[12px] tabular-nums text-[var(--text-muted)]">
             {Math.round(displayPercent)}%
           </p>
         </div>

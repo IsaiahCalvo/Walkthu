@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { buttonClass } from "@/components/dialog-look";
 import { createClient } from "@/utils/supabase/client";
 import { claimMicrosoftCode } from "@/lib/microsoft-drive";
 
@@ -57,12 +58,12 @@ export function MicrosoftCodeBox({ onDone }: { onDone: () => void }) {
           autoCapitalize="characters"
           spellCheck={false}
           autoFocus
-          className="min-w-0 flex-1 rounded-[2px] border border-current/30 bg-transparent px-2 py-1.5 font-mono text-[13px] tracking-wider outline-none focus-visible:border-current"
+          className="h-8 min-w-0 flex-1 rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-2.5 font-mono text-[13px] tracking-wider text-[var(--ink)] outline-none focus:border-[var(--accent)]"
         />
         <button
           type="submit"
           disabled={!ready || sending}
-          className="cursor-pointer rounded-[2px] border border-current/40 px-3 py-1.5 font-medium disabled:cursor-not-allowed disabled:opacity-50"
+          className={buttonClass("ghost", "md")}
         >
           {sending ? "Checking…" : "Finish"}
         </button>

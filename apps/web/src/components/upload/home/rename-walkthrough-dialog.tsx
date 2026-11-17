@@ -1,6 +1,18 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { DialogCloseButton } from "@/components/dialog-close-button";
+import {
+  DIALOG_BODY,
+  DIALOG_CARD,
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_INPUT,
+  DIALOG_LABEL,
+  DIALOG_SCRIM,
+  DIALOG_TITLE,
+  buttonClass,
+} from "@/components/dialog-look";
 
 /** Rename a walkthrough from Home. `onSave` returns an error to show, or null. */
 export function RenameWalkthroughDialog({
@@ -38,7 +50,7 @@ export function RenameWalkthroughDialog({
   // Rendered inside Home (not portalled) so it keeps Home's palette vars.
   return (
     <div
-      className="fixed inset-0 z-[210] flex items-center justify-center bg-[var(--scrim)] px-4"
+      className={`${DIALOG_SCRIM} z-[210]`}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget && !saving) onClose();
       }}
@@ -51,49 +63,45 @@ export function RenameWalkthroughDialog({
         onKeyDown={(event) => {
           if (event.key === "Escape" && !saving) onClose();
         }}
-        className="w-full max-w-sm rounded-[2px] border p-5 shadow-[0_18px_45px_rgba(0,0,0,0.3)]"
-        style={{ background: "var(--paper)", borderColor: "var(--rule-strong)" }}
+        className={`${DIALOG_CARD} max-w-[380px]`}
       >
-        <h2
-          id="rename-walkthrough-title"
-          className="text-[15px] font-medium"
-          style={{ color: "var(--ink)" }}
-        >
-          Rename walkthrough
-        </h2>
-        <input
-          autoFocus
-          onFocus={(event) => event.currentTarget.select()}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          maxLength={200}
-          aria-label="Walkthrough name"
-          className="mt-4 h-10 w-full rounded-[2px] border px-3 text-[14px] outline-none focus:border-[var(--accent)]"
-          style={{
-            background: "var(--paper-deep)",
-            borderColor: "var(--rule-strong)",
-            color: "var(--ink)",
-          }}
-        />
-        {error ? (
-          <p role="alert" className="mt-2 text-[12px]" style={{ color: "var(--danger-text)" }}>
-            {error}
-          </p>
-        ) : null}
-        <div className="mt-5 flex justify-end gap-2">
+        <div className={DIALOG_HEAD}>
+          <h2 id="rename-walkthrough-title" className={DIALOG_TITLE}>
+            Rename walkthrough
+          </h2>
+          <DialogCloseButton onClick={onClose} disabled={saving} />
+        </div>
+        <label className={`${DIALOG_BODY} block`}>
+          <span className={`${DIALOG_LABEL} mb-1.5 block`}>Name</span>
+          <input
+            autoFocus
+            onFocus={(event) => event.currentTarget.select()}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={200}
+            aria-label="Walkthrough name"
+            className={DIALOG_INPUT}
+          />
+          {error ? (
+            <p role="alert" className="mt-2 text-[12px]" style={{ color: "var(--danger-text)" }}>
+              {error}
+            </p>
+          ) : null}
+        </label>
+        <div className={DIALOG_FOOT}>
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="h-9 rounded-[2px] border px-3 text-[13px]"
-            style={{ borderColor: "var(--rule-strong)", color: "var(--ink)" }}
+            className={buttonClass("ghost")}
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="h-9 rounded-[2px] bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] disabled:opacity-60"
+            aria-busy={saving || undefined}
+            className={buttonClass("primary")}
           >
             {saving ? "Saving…" : "Save"}
           </button>

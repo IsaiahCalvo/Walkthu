@@ -45,7 +45,7 @@ describe("OneDriveSaveDialog", () => {
     const { onSaved, onClose } = open();
     expect(await screen.findByText("Save in Walkthru")).toBeTruthy();
     expect(screen.getByText("No folders here. The file goes in Walkthru.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "← Back" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(await screen.findByText("Save in OneDrive")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Team site" }));
     expect(await screen.findByText("Save in Team site")).toBeTruthy();

@@ -20,6 +20,14 @@ import {
   ShareTabStrip,
 } from "./share-modal-sections";
 import { SHARE_MODAL_CLASS } from "./share-modal-styles";
+import { DialogCloseButton } from "../dialog-close-button";
+import {
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_SUB,
+  DIALOG_TITLE,
+  buttonClass,
+} from "../dialog-look";
 import { GuestLinksSection } from "./guest-links-section";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { orUnreachable } from "@/lib/server-reach";
@@ -149,46 +157,57 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
       }}
       className={SHARE_MODAL_CLASS}
     >
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-[15px] font-medium">Share walkthrough</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close share dialog"
-          className="rounded-[2px] px-1 text-[18px] leading-none text-[var(--ink-muted)] hover:bg-[var(--state-hover)] hover:text-[var(--ink)] active:bg-[var(--state-pressed)] active:transition-none"
-        >
-          ×
-        </button>
+      <div className={DIALOG_HEAD}>
+        <div className="min-w-0">
+          <h2 className={DIALOG_TITLE}>Share walkthrough</h2>
+          <p className={DIALOG_SUB}>
+            Send a view link, invite people, or let a guest edit.
+          </p>
+        </div>
+        <DialogCloseButton onClick={onClose} label="Close share dialog" />
       </div>
 
-      <ShareTabStrip
-        section={section}
-        onSectionChange={setSection}
-        guestLinksOn={guestLinksOn}
-      />
-
-      {section === "public-link" ? (
-        <PublicLinksSection
-          active={active}
-          revoked={revoked}
-          showRevoked={showRevoked}
-          expiryChoice={expiryChoice}
-          customExpiry={customExpiry}
-          busy={busy}
-          error={error}
-          copyFeedback={copyFeedback}
-          onExpiryChoiceChange={setExpiryChoice}
-          onCustomExpiryChange={setCustomExpiry}
-          onCreate={handleCreate}
-          onCopy={handleCopy}
-          onRevoke={handleRevoke}
-          onToggleRevoked={() => setShowRevoked((value) => !value)}
+      <div className="px-[18px]">
+        <ShareTabStrip
+          section={section}
+          onSectionChange={setSection}
+          guestLinksOn={guestLinksOn}
         />
-      ) : section === "guest-edit" && guestLinksOn ? (
-        <GuestLinksSection walkthroughId={walkthroughId} open={open} />
-      ) : (
-        <InviteSection walkthroughId={walkthroughId} />
-      )}
+      </div>
+
+      <div className="max-h-[min(60vh,520px)] overflow-y-auto px-[18px] pb-[18px]">
+        {section === "public-link" ? (
+          <PublicLinksSection
+            active={active}
+            revoked={revoked}
+            showRevoked={showRevoked}
+            expiryChoice={expiryChoice}
+            customExpiry={customExpiry}
+            busy={busy}
+            error={error}
+            copyFeedback={copyFeedback}
+            onExpiryChoiceChange={setExpiryChoice}
+            onCustomExpiryChange={setCustomExpiry}
+            onCreate={handleCreate}
+            onCopy={handleCopy}
+            onRevoke={handleRevoke}
+            onToggleRevoked={() => setShowRevoked((value) => !value)}
+          />
+        ) : section === "guest-edit" && guestLinksOn ? (
+          <GuestLinksSection walkthroughId={walkthroughId} open={open} />
+        ) : (
+          <InviteSection walkthroughId={walkthroughId} />
+        )}
+      </div>
+
+      <div className={`${DIALOG_FOOT} justify-between`}>
+        <span className="text-[12px] text-[var(--ink-muted)]">
+          {active.length} active link{active.length === 1 ? "" : "s"}
+        </span>
+        <button type="button" onClick={onClose} className={buttonClass("ghost")}>
+          Done
+        </button>
+      </div>
     </dialog>
   );
 }

@@ -1,6 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DialogCloseButton } from "../dialog-close-button";
+import {
+  DIALOG_BODY,
+  DIALOG_CARD,
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_INPUT,
+  DIALOG_LABEL,
+  DIALOG_SCRIM,
+  DIALOG_SUB,
+  DIALOG_TITLE,
+  buttonClass,
+} from "../dialog-look";
 import { createPortal } from "react-dom";
 import { PAGE_LOCATION_FIELD_MAX } from "@walkthrough/shared";
 
@@ -74,7 +87,7 @@ export function PageLocationDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[1300] flex items-center justify-center bg-[var(--scrim)] px-4"
+      className={`${DIALOG_SCRIM} z-[1300]`}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -85,21 +98,27 @@ export function PageLocationDialog({
         aria-modal="true"
         aria-label="Building, Wing and Floor"
         data-page-location-dialog=""
-        className="w-full max-w-[320px] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-float)]"
+        className={`${DIALOG_CARD} max-w-[380px]`}
         style={{ fontFamily: FONT_FAMILY }}
         onSubmit={(event) => {
           event.preventDefault();
           void save();
         }}
       >
-        <div className="text-[14px] font-medium">Building, Wing and Floor</div>
-        <div className="mb-3 text-[11px] text-[var(--text-muted)]">
-          {pageLabel}. Every node on this page carries these.
+        <div className={DIALOG_HEAD}>
+          <div className="min-w-0">
+            <div className={DIALOG_TITLE}>Building, Wing and Floor</div>
+            <div className={DIALOG_SUB}>
+              {pageLabel}. Every node on this page carries these.
+            </div>
+          </div>
+          <DialogCloseButton onClick={onClose} />
         </div>
+        <div className={DIALOG_BODY}>
         {FIELDS.map((field) => (
-          <div key={field.key} className="mb-3">
+          <div key={field.key} className="mb-3 last-of-type:mb-0">
             <label
-              className="mb-1 block text-[11px] text-[var(--text-muted)]"
+              className={`${DIALOG_LABEL} mb-1.5 block`}
               htmlFor={`page-location-${field.key}`}
             >
               {field.label}
@@ -112,19 +131,20 @@ export function PageLocationDialog({
               onChange={(event) =>
                 setValues((current) => ({ ...current, [field.key]: event.target.value }))
               }
-              className="w-full rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-[6px] text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+              className={DIALOG_INPUT}
             />
           </div>
         ))}
         {error ? (
-          <div role="alert" className="mb-3 text-[11px] text-[var(--destructive)]">
+          <div role="alert" className="text-[12px] text-[var(--danger-text)]">
             {error}
           </div>
         ) : null}
-        <div className="flex justify-end gap-2">
+        </div>
+        <div className={DIALOG_FOOT}>
           <button
             type="button"
-            className="rounded px-3 py-[6px] text-[12px] text-[var(--text-secondary)]"
+            className={buttonClass("ghost")}
             onClick={onClose}
           >
             Cancel
@@ -132,7 +152,8 @@ export function PageLocationDialog({
           <button
             type="submit"
             disabled={saving}
-            className="rounded bg-[var(--accent)] px-3 py-[6px] text-[12px] font-medium text-[var(--on-accent)] disabled:opacity-60"
+            aria-busy={saving || undefined}
+            className={buttonClass("primary")}
           >
             {saving ? "Saving…" : "Save"}
           </button>
