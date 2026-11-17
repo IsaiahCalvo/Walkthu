@@ -42,7 +42,6 @@ type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "com
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
-const RAIL_PANEL_BG = "var(--bg-elev-1)";
 const RAIL_ACCENT = "var(--accent)";
 const RAIL_TEXT = "var(--text-primary)";
 const RAIL_TEXT_MUTED = "var(--text-muted)";
@@ -171,18 +170,12 @@ export function FloorRail({
                   aria-label={tab.label}
                   aria-pressed={isActive}
                   title={showLabel ? undefined : tab.label}
-                  className="flex min-w-0 flex-auto flex-col items-center gap-1 whitespace-nowrap border-b-2 px-2 py-[10px] text-[11px] transition-all"
+                  // Hover and press come from the shared state rule; the
+                  // open tab takes the one selected fill.
+                  className={`flex min-w-0 flex-auto flex-col items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-2 py-[10px] text-[11px] transition-colors ${isActive ? "bg-[var(--accent-bg)]" : ""}`}
                   style={{
-                    background: "transparent",
-                    borderBottomColor: "transparent",
                     color: isActive ? RAIL_TEXT : RAIL_TEXT_MUTED,
                     fontWeight: isActive ? 500 : 400,
-                  }}
-                  onMouseEnter={(event) => {
-                    if (!isActive) event.currentTarget.style.background = RAIL_PANEL_BG;
-                  }}
-                  onMouseLeave={(event) => {
-                    if (!isActive) event.currentTarget.style.background = "transparent";
                   }}
                 >
                   <RailIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
