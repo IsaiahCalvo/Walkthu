@@ -170,11 +170,6 @@ export function DashboardScreen({
 
       {/* "Up to date." is the normal case and needs no banner. */}
       <DashboardSyncStatus message={syncMessage === "Up to date." ? null : syncMessage} style={styles.syncMessage} />
-      {notice ? (
-        <Text accessibilityLiveRegion="polite" style={styles.syncMessage}>
-          {notice}
-        </Text>
-      ) : null}
 
       <ScrollView
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.inkMuted} />}
@@ -224,6 +219,13 @@ export function DashboardScreen({
         ) : null}
       </ScrollView>
 
+      {/* Floats over the list so the rows don't jump while it shows. */}
+      {notice ? (
+        <Text accessibilityLiveRegion="polite" style={styles.toast}>
+          {notice}
+        </Text>
+      ) : null}
+
       {/* A native Modal so the sheet also covers the tab bar, as Survey's do. */}
       <Modal visible={menuFor !== null} transparent animationType="none" onRequestClose={() => setMenuFor(null)}>
         <Sheet visible={menuFor !== null} title={menuFor?.name ?? ""} onClose={() => setMenuFor(null)}>
@@ -254,6 +256,7 @@ export function DashboardScreen({
         <Sheet
           visible={renaming !== null}
           title="Rename walkthrough"
+          hideDone
           onClose={() => void saveRename()}
           footer={
             <View style={styles.renameActions}>
@@ -327,6 +330,22 @@ const useStyles = makeStyles((colors) => ({
     color: colors.inkSoft,
     fontFamily: fonts.regular,
     fontSize: 13,
+  },
+  toast: {
+    position: "absolute",
+    left: 16,
+    right: 16,
+    bottom: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: radius,
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    backgroundColor: colors.paperRaised,
+    color: colors.ink,
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    overflow: "hidden",
   },
   listWrap: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
   list: {

@@ -64,6 +64,9 @@ export function PlanView({
   const scroller = useRef<ScrollViewInstance>(null);
   const focusedKey = useRef<number | null>(null);
   const scrollState = useRef({ x: 0, y: 0, maxY: 0 });
+  // The view before a found Node was zoomed to, so closing its sheet puts the
+  // plan back where the user left it instead of leaving it zoomed past the page.
+  const viewBeforeFocus = useRef<{ zoom: number; x: number; y: number } | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -107,6 +110,7 @@ export function PlanView({
   useEffect(() => {
     if (!focus || !focusNode || !page || loading || uriPage !== pageIndex || focusedKey.current === focus.key) return;
     focusedKey.current = focus.key;
+    if (!viewBeforeFocus.current) viewBeforeFocus.current = { zoom: zoom.current, ...scrollState.current };
     const rect = focusRect({ x: focusNode.x, y: focusNode.y }, page, box, Math.max(zoom.current, 2));
     // zoomToRect is iOS only; elsewhere the plan stays as it is.
     if (Platform.OS === "ios") scroller.current?.scrollResponderZoomTo({ ...rect, animated: true });
@@ -121,9 +125,23 @@ export function PlanView({
     }
     if (!hadInset.current) return;
     hadInset.current = false;
+    const before = viewBeforeFocus.current;
+    viewBeforeFocus.current = null;
+    if (before && Platform.OS === "ios" && box.width > 0) {
+      // zoomToRect takes unzoomed content points; offsets are zoomed ones.
+      const scale = Math.max(before.zoom, 1);
+      scroller.current?.scrollResponderZoomTo({
+        x: before.x / scale,
+        y: before.y / scale,
+        width: box.width / scale,
+        height: box.height / scale,
+        animated: true,
+      });
+      return;
+    }
     const { x, y, maxY } = scrollState.current;
     if (y > maxY) scroller.current?.scrollTo({ x, y: maxY, animated: true });
-  }, [focusInset]);
+  }, [focusInset, box]);
 
   return (
     <View style={styles.canvas} onLayout={onLayout}>
