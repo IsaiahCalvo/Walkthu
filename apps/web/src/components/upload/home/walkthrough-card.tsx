@@ -259,11 +259,10 @@ function MoreButton({
         const rect = event.currentTarget.getBoundingClientRect();
         onOpen({ x: rect.right - 180, y: rect.bottom + 4, touch: touchRef.current });
       }}
-      className={`absolute z-10 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:h-10 pointer-coarse:w-10 pointer-coarse:opacity-100 ${
+      className={`absolute z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[2px] border bg-[var(--paper-overlay)] opacity-0 transition-opacity hover:bg-[var(--bg-elev-3)] active:bg-[var(--state-pressed)] focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:h-10 pointer-coarse:w-10 pointer-coarse:opacity-100 ${
         placement === "grid" ? "right-2 top-2" : "right-3 top-1/2 -translate-y-1/2"
       }`}
       style={{
-        background: "var(--paper-overlay)",
         borderColor: "var(--rule-strong)",
         color: "var(--ink-soft)",
       }}

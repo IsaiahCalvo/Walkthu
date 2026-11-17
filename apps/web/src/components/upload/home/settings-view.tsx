@@ -7,6 +7,7 @@ import { AccountSection } from "./settings-account-section";
 import { AppearanceSection } from "./settings-appearance-section";
 import { CaptureAudioSection } from "./settings-capture-section";
 import { ManageAccountSection } from "./settings-manage-account-section";
+import { PICK_OFF, PICK_ON } from "./home-control-classes";
 
 // ───────────────────────────────────────────────────────────────────────────
 // Settings
@@ -63,16 +64,13 @@ export function SettingsView({
                 <button
                   key={s.id}
                   type="button"
+                  aria-current={active ? "page" : undefined}
                   onClick={() => setSection(s.id)}
-                  className="text-left text-[13.5px] transition-colors max-sm:shrink-0 max-sm:whitespace-nowrap"
-                  style={{
-                    padding: "9px 16px",
-                    borderLeft: active
-                      ? "2px solid var(--ink)"
-                      : "2px solid transparent",
-                    color: active ? "var(--ink)" : "var(--ink-muted)",
-                    fontWeight: active ? 500 : 400,
-                  }}
+                  className={`rounded-[2px] px-4 py-[9px] text-left text-[13.5px] max-sm:shrink-0 max-sm:whitespace-nowrap ${
+                    active
+                      ? `${PICK_ON} font-medium`
+                      : PICK_OFF
+                  }`}
                 >
                   {s.label}
                 </button>

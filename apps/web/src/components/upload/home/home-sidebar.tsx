@@ -1,4 +1,5 @@
 import type { HomeSection } from "./home-types";
+import { PICK_OFF, PICK_ON } from "./home-control-classes";
 
 export function EditorialSidebar({
   section,
@@ -41,14 +42,12 @@ export function EditorialSidebar({
             type="button"
             onClick={() => onChange(it.id)}
             data-active={active}
-            className="group relative flex items-center justify-between rounded-[2px] px-3 py-2.5 text-left transition-colors max-sm:shrink-0 max-sm:gap-2"
-            style={{
-              background: active ? "var(--paper)" : "transparent",
-              borderLeft: active
-                ? "2px solid var(--ink)"
-                : "2px solid transparent",
-              color: active ? "var(--ink)" : "var(--ink-muted)",
-            }}
+            aria-current={active ? "page" : undefined}
+            className={`group relative flex items-center justify-between rounded-[2px] px-3 py-2.5 text-left max-sm:shrink-0 max-sm:gap-2 ${
+              active
+                ? PICK_ON
+                : PICK_OFF
+            }`}
           >
             <span
               className={`text-[13.5px] ${active ? "font-medium" : ""}`}
@@ -73,14 +72,12 @@ export function EditorialSidebar({
           type="button"
           onClick={() => onChange("settings")}
           data-active={settingsActive}
-          className="group relative flex w-full items-center justify-between rounded-[2px] px-3 py-2.5 text-left transition-colors"
-          style={{
-            background: settingsActive ? "var(--paper)" : "transparent",
-            borderLeft: settingsActive
-              ? "2px solid var(--ink)"
-              : "2px solid transparent",
-            color: settingsActive ? "var(--ink)" : "var(--ink-muted)",
-          }}
+          aria-current={settingsActive ? "page" : undefined}
+          className={`group relative flex w-full items-center justify-between rounded-[2px] px-3 py-2.5 text-left ${
+            settingsActive
+              ? PICK_ON
+              : PICK_OFF
+          }`}
         >
           <span
             className={`text-[13.5px] ${settingsActive ? "font-medium" : ""}`}
