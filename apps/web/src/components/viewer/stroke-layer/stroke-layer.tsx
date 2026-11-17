@@ -173,6 +173,7 @@ import {
   restyledStroke,
   shapeDraftStroke,
   shapeDragDistancePx,
+  type ShapeToolId,
 } from "./shape-geometry";
 import {
   PATH_CLOSE_SNAP_PX,
@@ -2292,7 +2293,7 @@ function PageStrokeOverlay({
             return null;
           }
           const shapeStroke = shapeDraftStroke({
-            tool: stroke.shapeTool!,
+            tool: drawnShapeKindTool(stroke.shapeTool!),
             start,
             end,
             constrain: e.shiftKey,
@@ -2376,7 +2377,7 @@ function PageStrokeOverlay({
   const liveShapeStroke =
     liveStroke?.shapeTool && liveStroke.points[0]
       ? shapeDraftStroke({
-          tool: liveStroke.shapeTool,
+          tool: drawnShapeKindTool(liveStroke.shapeTool),
           start: liveStroke.points[0],
           end: liveStroke.points[liveStroke.points.length - 1]!,
           constrain: shapeConstrain,
@@ -4367,3 +4368,11 @@ const EDGE_HANDLE_LABEL: Record<ResizeEdge, string> = {
   ml: "Stretch left",
   mr: "Stretch right",
 };
+
+/**
+ * As in Survey, the Arrow tool draws a line whose end wears a head, so its
+ * Ends pill can change both heads. Arrows drawn before keep their own kind.
+ */
+function drawnShapeKindTool(tool: ShapeToolId): ShapeToolId {
+  return tool === "shape-arrow" ? "shape-line" : tool;
+}

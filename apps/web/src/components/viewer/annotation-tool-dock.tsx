@@ -30,14 +30,12 @@ import {
   type StrokeToolStyle,
 } from "./stroke-layer/stroke-style-store";
 import {
-  CLOUD_BUMP_SIZES,
   DEFAULT_FILL_OPACITY,
   isShapeTool,
   type ShapeToolId,
 } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import {
-  MEASURE_SET_SCALE_EVENT,
   isMeasureTool,
   type MeasureToolId,
 } from "./stroke-layer/measure-tool";
@@ -57,12 +55,11 @@ import {
 } from "@/lib/user-preferences";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
-import type { ArrowheadStyle } from "@/lib/annotation-mutation";
-import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
 import { HATCH_PATTERNS, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
   ColourCluster,
+  EndsPill,
   LineStylePill,
   MenuOption,
   PillChevron,
@@ -75,6 +72,7 @@ export const CLOUD_TOOLS: ReadonlySet<string> = new Set([
   "shape-rect",
   "shape-ellipse",
   "shape-polygon",
+  "shape-cloud",
   "shape-polyline",
 ]);
 
@@ -269,6 +267,7 @@ export const FILL_TOOLS: ReadonlySet<string> = new Set([
   "shape-rect",
   "shape-ellipse",
   "shape-polygon",
+  "shape-cloud",
 ]);
 
 /** A small square drawing of a hatch pattern. */
@@ -472,22 +471,31 @@ export function CloudBumpControl({
   value: number;
   onChange: (cloudIntensity: number) => void;
 }) {
+  // Survey's Bump: the word, then a small number field, 1 to 20.
   return (
-    <div className="flex items-center gap-0.5" role="group" aria-label="Cloud bump size">
-      <span className="chrome-label mr-1">Bump</span>
-      {CLOUD_BUMP_SIZES.map((size) => (
-        <button
-          key={size}
-          type="button"
-          aria-label={`Bump ${size}`}
-          aria-pressed={value === size}
-          onClick={() => onChange(size)}
-          className="chrome-toggle"
-        >
-          {size}
-        </button>
-      ))}
-    </div>
+    <label className="chrome-label inline-flex items-center gap-1">
+      Bump
+      <input
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        value={value}
+        aria-label="Cloud bump size"
+        data-tip="Cloud bump size"
+        data-tip-side="below"
+        onChange={(event) => {
+          const raw = event.target.value;
+          if (raw === "" || /^\d+$/.test(raw)) {
+            onChange(raw === "" ? 1 : Math.max(1, Math.min(20, Number.parseInt(raw, 10))));
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+        }}
+        className="chrome-field"
+        style={{ width: 36 }}
+      />
+    </label>
   );
 }
 
@@ -743,107 +751,6 @@ function TextBoxControl({
               </button>
             ))}
           </div>
-        </Popover>
-      ) : null}
-    </div>
-  );
-}
-
-const HEAD_LABELS: Record<ArrowheadStyle, string> = {
-  none: "None",
-  solidTriangle: "Solid arrow",
-  openTriangle: "Open arrow",
-  vShape: "Line arrow",
-  openCircle: "Circle",
-  diamond: "Diamond",
-  square: "Square",
-  horizontalLine: "Bar",
-  slash: "Slash",
-};
-const HEAD_ORDER: ArrowheadStyle[] = [
-  "none",
-  "solidTriangle",
-  "openTriangle",
-  "vShape",
-  "openCircle",
-  "diamond",
-  "square",
-  "horizontalLine",
-  "slash",
-];
-
-function HeadPreview({ style, end }: { style: ArrowheadStyle; end: "start" | "end" }) {
-  const tip = end === "end" ? { x: 28, y: 8 } : { x: 6, y: 8 };
-  const from = end === "end" ? { x: 6, y: 8 } : { x: 28, y: 8 };
-  const parts = arrowheadParts(style, tip, from, 1.5);
-  return (
-    <svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true" className="shrink-0">
-      <line x1={from.x} y1={8} x2={tip.x} y2={8} stroke="currentColor" strokeWidth="1.5" />
-      {parts.map((part, index) =>
-        part.type === "circle" ? (
-          <circle key={index} cx={part.cx} cy={part.cy} r={part.r * 0.6} fill="none" stroke="currentColor" strokeWidth="1.5" />
-        ) : (
-          <path
-            key={index}
-            d={`M ${part.points.map((p) => `${tip.x + (p.x - tip.x) * 0.6} ${8 + (p.y - 8) * 0.6}`).join(" L ")}${part.closed ? " Z" : ""}`}
-            fill={part.filled ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-        ),
-      )}
-    </svg>
-  );
-}
-
-export function ArrowheadControl({
-  end,
-  value,
-  onChange,
-  placement,
-}: {
-  end: "start" | "end";
-  value: ArrowheadStyle;
-  onChange: (value: ArrowheadStyle) => void;
-  placement: NonNullable<AnnotationToolDockProps["placement"]>;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
-  useDismiss(open, ref, () => setOpen(false));
-  const name = end === "start" ? "Start" : "End";
-  return (
-    <div ref={ref} className="relative flex">
-      <button
-        type="button"
-        aria-label={`${name} arrowhead: ${HEAD_LABELS[value]}`}
-        aria-expanded={open}
-        onClick={() => setOpen((next) => !next)}
-        className="chrome-pill chrome-pill--auto"
-        data-state={open ? "open" : "closed"}
-      >
-        <HeadPreview style={value} end={end} />
-        <span className="chrome-pill__chevron" aria-hidden="true"><PillChevron /></span>
-      </button>
-      {open ? (
-        <Popover placement={placement} className="w-44 p-1">
-          {HEAD_ORDER.map((option) => (
-            <button
-              key={option}
-              type="button"
-              role="menuitemradio"
-              aria-checked={value === option}
-              aria-label={`${name} ${HEAD_LABELS[option]}`}
-              onClick={() => {
-                onChange(option);
-                setOpen(false);
-              }}
-              className={`chrome-menu__option justify-between ${value === option ? "is-active" : ""}`}
-            >
-              {HEAD_LABELS[option]}
-              <HeadPreview style={option} end={end} />
-            </button>
-          ))}
         </Popover>
       ) : null}
     </div>
@@ -1214,31 +1121,12 @@ export function AnnotationToolDock({
           placement={placement}
         />
       ) : null}
-      {activeTool === "shape-line" ? (
-        <>
-          <ArrowheadControl
-            end="start"
-            value={style.startArrowhead ?? "none"}
-            onChange={(startArrowhead) => change({ startArrowhead })}
-            placement={placement}
-          />
-          <ArrowheadControl
-            end="end"
-            value={style.endArrowhead ?? "none"}
-            onChange={(endArrowhead) => change({ endArrowhead })}
-            placement={placement}
-          />
-        </>
-      ) : null}
-      {isMeasureTool(activeTool) ? (
-        <button
-          type="button"
-          data-testid="measure-set-scale"
-          onClick={() => window.dispatchEvent(new CustomEvent(MEASURE_SET_SCALE_EVENT))}
-          className="chrome-toggle"
-        >
-          Set scale
-        </button>
+      {activeTool === "shape-line" || activeTool === "shape-arrow" ? (
+        <EndsPill
+          start={style.startArrowhead ?? "none"}
+          end={style.endArrowhead ?? "none"}
+          onChange={(side, head) => change(side === "start" ? { startArrowhead: head } : { endArrowhead: head })}
+        />
       ) : null}
     </div>
   );

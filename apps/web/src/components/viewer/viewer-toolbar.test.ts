@@ -22,6 +22,7 @@ describe("viewer toolbar icon contract", () => {
       ["shape-rect", "Rectangle", "shape-rect"],
       ["shape-ellipse", "Ellipse", "shape-ellipse"],
       ["shape-polygon", "Polygon", "shape-polygon"],
+      ["shape-cloud", "Cloud", "shape-cloud"],
       ["shape-polyline", "Polyline", "shape-polyline"],
       ["shape-line", "Line", "shape-line"],
       ["shape-arrow", "Arrow", "shape-arrow"],
