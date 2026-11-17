@@ -25,3 +25,11 @@ describe("walkthrough list", () => {
     expect(formatEdited("nope")).toBe("");
   });
 });
+
+describe("walkthroughWebLink", () => {
+  it("points at the walkthrough's web page, whatever the app address ends with", async () => {
+    const { walkthroughWebLink } = await import("./walkthroughList");
+    expect(walkthroughWebLink("https://walkthru.tools", "b9064d8f")).toBe("https://walkthru.tools/walkthroughs/b9064d8f");
+    expect(walkthroughWebLink("https://walkthru.tools//", "b9064d8f")).toBe("https://walkthru.tools/walkthroughs/b9064d8f");
+  });
+});
