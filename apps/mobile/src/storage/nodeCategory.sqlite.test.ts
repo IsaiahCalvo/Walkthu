@@ -324,3 +324,65 @@ describe("phone node Category (real SQLite)", () => {
     expect(await local.listNodeTypes(WALKTHROUGH, OWNER)).toHaveLength(0);
   });
 });
+
+describe("phone walkthrough rename (real SQLite)", () => {
+  beforeEach(() => openRaw());
+
+  function walkthroughName() {
+    return (raw.prepare("select name from walkthroughs where id = ?").get(WALKTHROUGH) as { name: string }).name;
+  }
+
+  function webCopy(name: string, updatedAt = "2026-11-16T00:00:00.000Z") {
+    return {
+      id: WALKTHROUGH,
+      name,
+      address: null,
+      status: "active",
+      owner_id: OWNER,
+      updated_at: updatedAt,
+      default_floor_id: FLOOR,
+    };
+  }
+
+  it("renames at once and queues one rename against the web name it replaces", async () => {
+    const local = await load();
+    await local.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, name: "  Collier lobby  " });
+    expect(walkthroughName()).toBe("Collier lobby");
+    expect(queuedPayloads()).toEqual([
+      { id: WALKTHROUGH, name: "Collier lobby", base_name: "Site", base_updated_at: "2026-11-15T00:00:00.000Z" },
+    ]);
+
+    // A second rename before it syncs changes the queued name, still judged
+    // against the web's "Site".
+    await local.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, name: "Collier lobby east" });
+    expect(walkthroughName()).toBe("Collier lobby east");
+    expect(queuedPayloads()).toEqual([
+      { id: WALKTHROUGH, name: "Collier lobby east", base_name: "Site", base_updated_at: "2026-11-15T00:00:00.000Z" },
+    ]);
+  });
+
+  it("refuses a blank or too-long name and changes nothing", async () => {
+    const local = await load();
+    await expect(local.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, name: "   " })).rejects.toThrow("blank");
+    await expect(
+      local.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, name: "x".repeat(201) }),
+    ).rejects.toThrow("too long");
+    expect(walkthroughName()).toBe("Site");
+    expect(queuedPayloads()).toEqual([]);
+  });
+
+  it("keeps the phone's name through a web refresh until the rename has synced", async () => {
+    const local = await load();
+    await local.renameWalkthrough({ id: WALKTHROUGH, ownerId: OWNER, name: "Collier lobby" });
+    await local.upsertCachedWalkthroughs([webCopy("Site")]);
+    expect(walkthroughName()).toBe("Collier lobby");
+
+    raw.exec("delete from outbox");
+    await local.upsertCachedWalkthroughs([webCopy("Collier lobby", "2026-11-16T01:00:00.000Z")]);
+    expect(walkthroughName()).toBe("Collier lobby");
+
+    // Once nothing is waiting, a later web rename wins as usual.
+    await local.upsertCachedWalkthroughs([webCopy("Renamed at the desk", "2026-11-16T02:00:00.000Z")]);
+    expect(walkthroughName()).toBe("Renamed at the desk");
+  });
+});

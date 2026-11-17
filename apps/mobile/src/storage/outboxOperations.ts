@@ -1,3 +1,4 @@
+import { checkWalkthroughName } from "@/storage/walkthroughName";
 import type {
   DeletePayload,
   OutboxEntity,
@@ -18,7 +19,7 @@ type SharedOutboxEntity = OutboxEntry["entity"];
 
 export type MobileOutboxEntity = Extract<
   SharedOutboxEntity,
-  "nodes" | "noteBlock" | "mediaAsset" | "audioRecording"
+  "walkthrough" | "nodes" | "noteBlock" | "mediaAsset" | "audioRecording"
 >;
 export type MobileQueuedOutboxEntry = Extract<
   OutboxEntry,
@@ -104,6 +105,8 @@ export type OutboxUpdateReplayPlan = {
   table: OutboxReplayTable;
   identity: OutboxMutationIdentity;
   patch: Record<string, unknown>;
+  /** Walkthrough rename only: the web name this rename replaces. */
+  baseName?: string;
   version: typeof OUTBOX_ENTRY_VERSION;
 };
 
@@ -239,6 +242,9 @@ export function buildOutboxReplayPlan(
         table,
         identity,
         patch,
+        ...(input.entity === "walkthrough" && typeof payload.base_name === "string"
+          ? { baseName: payload.base_name }
+          : {}),
         version,
       };
     }
@@ -310,6 +316,9 @@ const NODE_MUTABLE_FIELDS = [
   "node_type_id",
   "location",
 ] as const;
+
+// A walkthrough is renamed on the phone; nothing else about it is edited here.
+const WALKTHROUGH_MUTABLE_FIELDS = ["name"] as const;
 
 const NOTE_MUTABLE_FIELDS = [
   "text",
@@ -418,13 +427,18 @@ function scopedMutationIdentity(
   entity: string,
   payload: Record<string, unknown>,
 ): OutboxMutationIdentity {
-  if (!NODE_ENTITIES.has(entity) && !NOTE_ENTITIES.has(entity)) {
+  const isWalkthrough = entity === "walkthrough";
+  if (!isWalkthrough && !NODE_ENTITIES.has(entity) && !NOTE_ENTITIES.has(entity)) {
     throw createOutboxReplayError(
       "unsupported_action",
       `Update outbox replay is not supported for ${entity}.`,
     );
   }
-  const walkthroughId = requiredIdentityString(payload, "walkthrough_id");
+  // A walkthrough row is its own scope: its id is the walkthrough id.
+  const walkthroughId = requiredIdentityString(
+    payload,
+    isWalkthrough ? "id" : "walkthrough_id",
+  );
   if (!hasOwnKey(payload, "base_updated_at")) {
     throw createOutboxReplayError(
       "malformed_payload",
@@ -445,11 +459,14 @@ function mutablePatchForEntity(
   entity: string,
   payload: Record<string, unknown>,
 ) {
-  const fields = NODE_ENTITIES.has(entity)
-    ? NODE_MUTABLE_FIELDS
-    : NOTE_ENTITIES.has(entity)
-      ? NOTE_MUTABLE_FIELDS
-      : [];
+  const fields =
+    entity === "walkthrough"
+      ? WALKTHROUGH_MUTABLE_FIELDS
+      : NODE_ENTITIES.has(entity)
+        ? NODE_MUTABLE_FIELDS
+        : NOTE_ENTITIES.has(entity)
+          ? NOTE_MUTABLE_FIELDS
+          : [];
   const patch = pickPresent(payload, fields);
   validateMutablePatch(entity, patch);
   if (Object.keys(patch).length === 0) {
@@ -465,6 +482,15 @@ function validateMutablePatch(
   entity: string,
   patch: Record<string, unknown>,
 ) {
+  if (entity === "walkthrough") {
+    if (
+      typeof patch.name !== "string" ||
+      checkWalkthroughName(patch.name) !== patch.name
+    ) {
+      invalidPatch("name");
+    }
+    return;
+  }
   if (NODE_ENTITIES.has(entity)) {
     if ("title" in patch && typeof patch.title !== "string") invalidPatch("title");
     if (
@@ -540,7 +566,7 @@ function scopedDeletePlan(plan: OutboxDeleteReplayPlan): OutboxDeleteReplayPlan 
 
 function requiredIdentityString(
   payload: Record<string, unknown>,
-  field: "owner_id" | "walkthrough_id",
+  field: "owner_id" | "walkthrough_id" | "id",
 ) {
   const value = payload[field];
   if (typeof value !== "string" || value.trim().length === 0) {
