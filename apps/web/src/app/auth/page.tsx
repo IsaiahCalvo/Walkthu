@@ -2,7 +2,8 @@ import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
 import Link from "next/link";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
+import { NewPasswordFields } from "@/components/auth/new-password-fields";
+import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
 import {
   enabledOAuthProviders,
@@ -72,16 +73,15 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 <WalkthroughLogo size={28} />
               </Link>
               <h1 className="mt-4 max-w-xl text-2xl font-semibold tracking-normal sm:mt-8 sm:text-4xl">
-                Field capture without stopping the conversation.
+                {WALKTHRU_TAGLINE}
               </h1>
               <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--text-muted)] max-sm:hidden sm:mt-5 sm:text-base sm:leading-7">
-                Sign in to prepare walkthroughs on desktop, cache them on mobile,
-                and sync the spatial record back after capture.
+                {WALKTHRU_INTRO}
               </p>
             </div>
             <p className="mt-3 text-[12px] leading-5 text-[var(--text-muted)] sm:mt-10">
               {isCreateView
-                ? "Create an account, then return here to continue."
+                ? "Already have one from Survey or Plot? Sign in with it."
                 : `Sign in with your ${SUITE_ACCOUNT_NAME}. It is the same account on web and phone.`}
             </p>
           </div>
@@ -145,7 +145,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               {nextField}
               <h2 className="text-[15px] font-semibold">Create account</h2>
               <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
-                Start a shared owner profile.
+                One free {SUITE_ACCOUNT_NAME} for Survey, Walkthru and Plot.
               </p>
               <label className={labelClassName} htmlFor="signup-name">
                 Name
@@ -153,6 +153,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               <input
                 id="signup-name"
                 name="displayName"
+                autoComplete="name"
                 className={inputClassName}
               />
               <label className={labelClassName} htmlFor="signup-email">
@@ -166,17 +167,10 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 autoComplete="email"
                 className={inputClassName}
               />
-              <label className={labelClassName} htmlFor="signup-password">
-                Password
-              </label>
-              <input
-                id="signup-password"
-                name="password"
-                type="password"
-                required
-                minLength={MIN_PASSWORD_LENGTH}
-                autoComplete="new-password"
-                className={inputClassName}
+              <NewPasswordFields
+                idPrefix="signup"
+                inputClassName={inputClassName}
+                labelClassName={labelClassName}
               />
               <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
                 Create account

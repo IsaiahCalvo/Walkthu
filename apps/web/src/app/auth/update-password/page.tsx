@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { createClient } from "@/utils/supabase/server";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
+import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { updatePasswordAction } from "../actions";
 
 type UpdatePasswordPageProps = {
@@ -45,31 +45,15 @@ export default async function UpdatePasswordPage({
         >
           <h1 className="text-[15px] font-semibold">Choose a new password</h1>
           <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
-            For {data.user.email}. Use at least {MIN_PASSWORD_LENGTH} characters.
+            For {data.user.email}.
           </p>
-          <label className={labelClassName} htmlFor="new-password">
-            New password
-          </label>
-          <input
-            id="new-password"
-            name="password"
-            type="password"
-            required
-            minLength={MIN_PASSWORD_LENGTH}
-            autoComplete="new-password"
-            className={inputClassName}
-          />
-          <label className={labelClassName} htmlFor="confirm-password">
-            Type it again
-          </label>
-          <input
-            id="confirm-password"
-            name="confirmPassword"
-            type="password"
-            required
-            minLength={MIN_PASSWORD_LENGTH}
-            autoComplete="new-password"
-            className={inputClassName}
+          <NewPasswordFields
+            idPrefix="new"
+            label="New password"
+            confirmLabel="Type it again"
+            email={data.user.email ?? ""}
+            inputClassName={inputClassName}
+            labelClassName={labelClassName}
           />
           <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
             Save password

@@ -17,7 +17,7 @@ import {
   companySignInRequiredMessage,
   sessionNeedsCompanySignIn,
 } from "@/lib/company-sign-in";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
+import { passwordMeetsRules } from "@/lib/password-rules";
 import { createClient } from "@/utils/supabase/server";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -28,7 +28,12 @@ const SIGN_UP_RESULT_MESSAGE =
 const RESET_REQUEST_MESSAGE =
   "If that email has an account, a reset link is on its way. Check your inbox.";
 const OAUTH_FAILED_MESSAGE = "That sign-in option is not available right now.";
-const PASSWORD_TOO_SHORT_MESSAGE = "Use at least 8 characters.";
+const PASSWORD_RULES_MESSAGE =
+  "Pick a password that meets every rule under the box.";
+// The sign-in server also turns down a password it finds too easy to guess
+// or in a known leak. Saying so gives nothing away about who has an account.
+const PASSWORD_REFUSED_MESSAGE =
+  "That password is too easy to guess, or has shown up in a data leak. Pick another one.";
 const PASSWORD_MISMATCH_MESSAGE = "The two passwords do not match.";
 const PASSWORD_UPDATE_FAILED_MESSAGE =
   "Could not save the new password. Open the reset link again, or pick a different password.";
@@ -124,20 +129,25 @@ export async function signUpAction(formData: FormData) {
     formData.get("username") ?? formData.get("email") ?? "",
   ).trim();
   const password = String(formData.get("password") ?? "");
+  const confirm = formData.get("confirmPassword");
   const displayName = String(formData.get("displayName") ?? "").trim();
   const next = nextFrom(formData);
 
   if (!EMAIL_PATTERN.test(email)) {
     redirect(authPage(INVALID_EMAIL_MESSAGE, next, "create"));
   }
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    redirect(authPage(PASSWORD_TOO_SHORT_MESSAGE, next, "create"));
+  if (!passwordMeetsRules(password, { email, name: displayName })) {
+    redirect(authPage(PASSWORD_RULES_MESSAGE, next, "create"));
+  }
+  if (confirm !== null && String(confirm) !== password) {
+    redirect(authPage(PASSWORD_MISMATCH_MESSAGE, next, "create"));
   }
 
   const supabase = await createClient();
 
+  let refused = false;
   try {
-    const { data } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -150,6 +160,7 @@ export async function signUpAction(formData: FormData) {
         },
       },
     });
+    refused = isWeakPasswordError(error);
     if (data.session) {
       await supabase.auth.signOut({ scope: "local" });
     }
@@ -158,7 +169,15 @@ export async function signUpAction(formData: FormData) {
     // requests so the action cannot be used to enumerate registered emails.
   }
 
+  if (refused) {
+    redirect(authPage(PASSWORD_REFUSED_MESSAGE, next, "create"));
+  }
   redirect(authPage(SIGN_UP_RESULT_MESSAGE, next));
+}
+
+function isWeakPasswordError(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return code === "weak_password";
 }
 
 export async function requestPasswordResetAction(formData: FormData) {
@@ -192,9 +211,11 @@ export async function updatePasswordAction(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirmPassword") ?? "");
 
-  if (password.length < MIN_PASSWORD_LENGTH) {
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!passwordMeetsRules(password, { email: userData?.user?.email ?? "" })) {
     redirect(
-      `${UPDATE_PASSWORD_PATH}?error=${encodeURIComponent(PASSWORD_TOO_SHORT_MESSAGE)}`,
+      `${UPDATE_PASSWORD_PATH}?error=${encodeURIComponent(PASSWORD_RULES_MESSAGE)}`,
     );
   }
   if (password !== confirm) {
@@ -203,12 +224,12 @@ export async function updatePasswordAction(formData: FormData) {
     );
   }
 
-  const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
-    redirect(
-      `${UPDATE_PASSWORD_PATH}?error=${encodeURIComponent(PASSWORD_UPDATE_FAILED_MESSAGE)}`,
-    );
+    const message = isWeakPasswordError(error)
+      ? PASSWORD_REFUSED_MESSAGE
+      : PASSWORD_UPDATE_FAILED_MESSAGE;
+    redirect(`${UPDATE_PASSWORD_PATH}?error=${encodeURIComponent(message)}`);
   }
 
   redirect("/");

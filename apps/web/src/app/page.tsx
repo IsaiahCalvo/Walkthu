@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
+import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
 import { getCurrentUser, getCurrentUserProfile } from "@/lib/auth";
 import { getTemplates, getWalkthroughsPage } from "@/lib/walkthroughs";
@@ -23,12 +24,10 @@ export default async function Home() {
           <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
             <WalkthroughLogo size={28} />
             <h1 className="mt-7 max-w-3xl text-3xl font-semibold tracking-normal sm:mt-8 sm:text-4xl">
-              Capture site visits as spatial records, not scattered files.
+              {WALKTHRU_TAGLINE}
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--text-muted)] sm:mt-5 sm:text-base sm:leading-7">
-              Prepare floor plans on desktop, record the field session on
-              mobile, and review the synced nodes, notes, audio ranges, and
-              media after the walkthrough.
+              {WALKTHRU_INTRO}
             </p>
           </section>
           <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
