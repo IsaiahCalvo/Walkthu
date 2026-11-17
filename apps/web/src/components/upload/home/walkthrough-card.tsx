@@ -141,26 +141,31 @@ export function WalkthroughCard({
       onContextMenu={onContextMenu}
       data-walkthrough-card={w.id}
       aria-pressed={selectMode ? selected : undefined}
-      className={`relative grid grid-cols-[128px_1fr_auto] items-center gap-5 rounded-[2px] border px-4 py-4 text-left transition-colors max-sm:grid-cols-[72px_1fr] max-sm:gap-3 max-sm:px-3 max-sm:py-3 ${showMenu ? "pr-14" : ""}`}
+      // A row of the list: the thumbnail runs edge to edge, with no margin
+      // round it, and the list draws the line between rows.
+      className={`relative grid grid-cols-[128px_1fr_auto] items-center gap-5 pr-4 text-left transition-colors max-sm:grid-cols-[72px_1fr] max-sm:gap-3 max-sm:pr-3 ${showMenu ? "pr-14" : ""}`}
       style={{
-        background: "var(--paper)",
-        borderColor: isSelected ? "var(--accent)" : "var(--rule)",
+        background: isSelected ? "var(--accent-bg)" : "var(--paper)",
       }}
     >
       {selectMode ? <SelectCheckbox checked={isSelected} inline /> : null}
       <div
-        className="relative flex w-[128px] items-center justify-center overflow-hidden rounded-[2px] border max-sm:w-[72px]"
+        className="relative min-h-24 w-[128px] self-stretch overflow-hidden border-r max-sm:min-h-[72px] max-sm:w-[72px]"
         style={{
           background: "var(--paper-deep)",
           borderColor: "var(--rule)",
         }}
       >
-        <WalkthroughThumbnail
-          walkthroughId={w.id}
-          thumbnail={w.thumbnail}
-        />
+        {/* The picture fills the cell whatever the page's shape; a tall page
+            shows its top. */}
+        <div className="absolute inset-0 [&>*]:h-full! [&>*]:aspect-auto! [&_img]:object-cover! [&_img]:object-top!">
+          <WalkthroughThumbnail
+            walkthroughId={w.id}
+            thumbnail={w.thumbnail}
+          />
+        </div>
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 py-4 max-sm:py-3">
         <div className="flex items-baseline gap-3">
           <h3
             className="truncate text-[15px] font-medium"

@@ -381,7 +381,10 @@ export function HomeIndex({
               ))}
             </div>
           ) : (
-            <div className="grid gap-3">
+            <div
+              className="grid divide-y divide-[var(--rule)] overflow-hidden rounded-[2px] border"
+              style={{ borderColor: "var(--rule)" }}
+            >
               {filtered.map((w) => (
                 <WalkthroughCard
                   key={w.id}

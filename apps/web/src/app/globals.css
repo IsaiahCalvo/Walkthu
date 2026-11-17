@@ -608,6 +608,27 @@ html[data-theme="light"] {
 }
 
 @layer base {
+  /* Chrome words (labels, headings, buttons, rows) are not text to select:
+     a drag or a double click must not paint them blue. Fields, notes,
+     transcripts and anything marked data-selectable stay selectable. */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :where(
+      input,
+      textarea,
+      select,
+      [contenteditable]:not([contenteditable="false"]),
+      .ProseMirror,
+      [data-selectable]
+    ),
+  :where([data-selectable]) * {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
   :where(
       button,
       [role="button"],
