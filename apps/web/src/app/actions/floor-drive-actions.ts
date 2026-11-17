@@ -16,6 +16,10 @@ export type FloorDriveLink = {
   name: string;
   webUrl: string | null;
   lastSavedAt: string | null;
+  /** Save back on its own this many minutes after a change (KAL-754). */
+  syncMinutes: number;
+  /** Saving back on its own is off; a press still saves back. */
+  syncOff: boolean;
 };
 
 export type FloorDriveFailure = {
@@ -35,16 +39,23 @@ type LinkRow = {
   e_tag: string | null;
   c_tag: string | null;
   last_saved_at: string | null;
+  sync_minutes: number | null;
+  sync_off: boolean | null;
 };
 
-const LINK_COLUMNS = "floor_id,walkthrough_id,drive_id,item_id,name,web_url,e_tag,c_tag,last_saved_at";
+const LINK_COLUMNS = "floor_id,walkthrough_id,drive_id,item_id,name,web_url,e_tag,c_tag,last_saved_at,sync_minutes,sync_off";
 const NOT_FOUND: FloorDriveFailure = { ok: false, reason: "Walkthrough not found." };
+
+const clampMinutes = (value: unknown): number =>
+  Number.isInteger(value) ? Math.min(1440, Math.max(1, value as number)) : 5;
 
 const publicLink = (row: LinkRow): FloorDriveLink => ({
   floorId: row.floor_id,
   name: row.name,
   webUrl: row.web_url,
   lastSavedAt: row.last_saved_at,
+  syncMinutes: clampMinutes(row.sync_minutes),
+  syncOff: row.sync_off === true,
 });
 
 const text = (value: unknown, max: number): string | null =>
@@ -195,6 +206,24 @@ export async function floorSavedBackAction(
   };
   const { error } = await loaded.supabase.from("floor_drive_links").update(update).eq("floor_id", floorId);
   if (error) return { ok: false, reason: "Saved in OneDrive, but Walkthru could not note it. The next save back will ask first." };
+  return { ok: true, link: publicLink({ ...row, ...update }) };
+}
+
+/** How often a floor saves back on its own, or that it doesn't (KAL-754). */
+export async function floorDriveSettingsAction(
+  walkthroughId: string,
+  floorId: string,
+  settings: { syncMinutes?: number; syncOff?: boolean },
+): Promise<{ ok: true; link: FloorDriveLink } | FloorDriveFailure> {
+  const loaded = await forWrite(walkthroughId);
+  if (!loaded) return NOT_FOUND;
+  const row = await readLink(loaded.supabase, walkthroughId, floorId);
+  if (!row) return { ok: false, reason: "This floor has no OneDrive file to save back to." };
+  const update: { updated_at: string; sync_minutes?: number; sync_off?: boolean } = { updated_at: new Date().toISOString() };
+  if (Number.isInteger(settings?.syncMinutes)) update.sync_minutes = clampMinutes(settings.syncMinutes);
+  if (typeof settings?.syncOff === "boolean") update.sync_off = settings.syncOff;
+  const { error } = await loaded.supabase.from("floor_drive_links").update(update).eq("floor_id", floorId);
+  if (error) return { ok: false, reason: "Could not change saving back. Try again." };
   return { ok: true, link: publicLink({ ...row, ...update }) };
 }
 
