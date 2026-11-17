@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { safeNextPath } from "@/lib/auth-redirect";
 import { createClient } from "@/utils/supabase/server";
 import {
   parseUserPreferences,
@@ -78,11 +79,14 @@ export async function getCurrentUserProfile(): Promise<CurrentUserProfile | null
   };
 }
 
-export async function requireUser(): Promise<CurrentUser> {
+/** The signed-in user, or a trip to sign-in. `returnTo` is the page to come
+ * back to after signing in (a walkthrough link opened while signed out). */
+export async function requireUser(returnTo?: string): Promise<CurrentUser> {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/auth");
+    const next = safeNextPath(returnTo);
+    redirect(next === "/" ? "/auth" : `/auth?next=${encodeURIComponent(next)}`);
   }
 
   return user;

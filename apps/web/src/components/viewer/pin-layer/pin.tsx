@@ -381,7 +381,10 @@ export function Pin({
           borderRadius: 0,
         }
       : {}),
-    ...(cursorOverride ? { cursor: cursorOverride } : {}),
+    // Suite rule: grab on anything you can drag, grabbing while it moves.
+    cursor:
+      cursorOverride ??
+      (isDragging ? "grabbing" : dragEnabled && activeTool !== "eraser" ? "grab" : "pointer"),
   };
 
   return (
@@ -390,7 +393,7 @@ export function Pin({
       data-pin-id={pinId}
       data-no-pan
       role="button"
-      aria-label={`Node ${title}`}
+      aria-label={/^node\b/i.test(title.trim()) ? title : `Node ${title}`}
       // The node's own hover preview is its hint; no tooltip chip on top.
       data-tip=""
       tabIndex={0}

@@ -305,7 +305,11 @@ export function HomeTabContent({
     const result = await uploadAndCreateWalkthrough({
       file,
       onProgress: (p) => setPercent(p.percent),
-    });
+    }).catch(() => ({
+      ok: false as const,
+      reason: "Couldn\u2019t upload this plan. Check your connection and try again.",
+      code: "network" as const,
+    }));
 
     if (!result.ok) {
       console.error("[home] upload:failed", {
@@ -351,6 +355,22 @@ export function HomeTabContent({
     setSelectedIds(new Set());
     setDeleteError(null);
   }
+
+  // Escape leaves Select mode, as it closes every other mode in the app. A
+  // key meant for an open dialog or a field is left alone.
+  useEffect(() => {
+    if (!selectMode) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable], [role='dialog'], [role='menu']")) return;
+      setSelectMode(false);
+      setSelectedIds(new Set());
+      setDeleteError(null);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectMode]);
 
   function handleDeleteSelected() {
     const ids = [...selectedIds];

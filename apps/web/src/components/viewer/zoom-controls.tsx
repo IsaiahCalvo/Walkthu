@@ -52,7 +52,7 @@ export function ZoomControls({
       data-open={railOpen}
       className={
         placement === "floating"
-          ? "absolute bottom-4 right-[calc(max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))+2rem)] z-20 flex items-center gap-0.5 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition-[right] duration-200 ease-out"
+          ? "absolute bottom-4 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px)+2rem)] z-20 flex items-center gap-0.5 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.45)] transition-[right] duration-200 ease-out"
           : `flex ${railOpen ? "w-full items-center justify-center gap-1 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-1" : "flex-col items-center gap-1"}`
       }
     >

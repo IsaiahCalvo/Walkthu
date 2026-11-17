@@ -227,5 +227,54 @@ export function useTabActivation({
     warmWalkthrough,
   ]);
 
+  // Tab switches push plain history entries (pushState), which the Next
+  // router ignores on Back/Forward. Without this the address changed but the
+  // screen stayed on the old tab.
+  useEffect(() => {
+    function handlePopState() {
+      const target = tabForPath(window.location.pathname);
+      if (!target) return;
+      const current = tabRef.current;
+      if (target.kind === "home") {
+        const homeIndex = current.tabs.findIndex((t) => t.kind === "home");
+        if (homeIndex >= 0) current.setActive(homeIndex);
+        dispatchWalkthroughEvent("walkthrough.tab.activated", {
+          kind: "home",
+          cached: hasCachedHome,
+          path: "/",
+        });
+        return;
+      }
+      const { walkthroughId } = target;
+      const existing = current.tabs.find(
+        (t) => t.kind === "walkthrough" && t.walkthroughId === walkthroughId,
+      );
+      current.openWalkthrough(
+        walkthroughId,
+        existing?.kind === "walkthrough" ? existing.name : "",
+      );
+      const cached = viewerRegistry.has(walkthroughId);
+      dispatchWalkthroughEvent("walkthrough.tab.activated", {
+        kind: "walkthrough",
+        walkthroughId,
+        cached,
+        path: window.location.pathname,
+      });
+      if (!cached) void warmWalkthrough(walkthroughId);
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [hasCachedHome, viewerRegistry, warmWalkthrough]);
+
   return { activateHome, activateWalkthrough };
+}
+
+/** Which tab an address belongs to: Home, a walkthrough, or neither. */
+export function tabForPath(
+  pathname: string,
+): { kind: "home" } | { kind: "walkthrough"; walkthroughId: string } | null {
+  if (pathname === "/" || pathname === "") return { kind: "home" };
+  const match = /^\/walkthroughs\/([^/]+)\/?$/.exec(pathname);
+  if (!match) return null;
+  return { kind: "walkthrough", walkthroughId: decodeURIComponent(match[1]) };
 }

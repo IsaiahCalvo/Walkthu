@@ -530,7 +530,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"
-                className="relative z-[70] mr-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] shrink-0 empty:hidden transition-[margin-right] duration-200 ease-out"
+                className="relative z-[70] mr-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] shrink-0 empty:hidden transition-[margin-right] duration-200 ease-out"
               />
 
               <div className="relative min-h-0 flex-1">
@@ -538,7 +538,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   ref={viewportRef}
                   data-testid="viewer-viewport"
                   style={{ touchAction: "none" }}
-                  className={`absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
+                  className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"
@@ -611,10 +611,12 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 id={notesRailRootId}
                 className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)] max-sm:overflow-visible"
               />
-              {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
+              {/* Portal target for the per-pin sidebar. It sits left of the
+                  right rail: under the rail its close button could not be
+                  reached (iPad, no Escape key). */}
               <div
                 id={pinSidebarRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-40"
+                className="pointer-events-none absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-40"
               />
             </div>
           </div>

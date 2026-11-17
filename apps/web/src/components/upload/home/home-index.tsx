@@ -24,6 +24,7 @@ import {
   type WalkthroughCardAction,
   type WalkthroughCardMenuState,
 } from "./walkthrough-card-menu";
+import { HOME_STATUS_FILTERS, homeFilterLabel, walkthroughStatusDot, type HomeStatusFilter } from "./walkthrough-status";
 
 // Loaded only when someone opens it, so the home page stays small.
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
@@ -31,7 +32,6 @@ const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.
 export const PLAN_FILE_ACCEPT =
   ".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif";
 
-const FILTER_LABELS = { all: "All", synced: "Synced", draft: "Draft" } as const;
 
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
@@ -86,7 +86,7 @@ export function HomeIndex({
 }) {
   const [layout, setLayout] = useState<"list" | "grid">("list");
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | "synced" | "draft">("all");
+  const [filter, setFilter] = useState<HomeStatusFilter>("all");
   const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);
   const closeCardMenu = useCallback(() => setCardMenu(null), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -303,7 +303,7 @@ export function HomeIndex({
         }}
       >
         <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 ${isEmpty ? "hidden" : ""}`}>
-          {(["all", "synced", "draft"] as const).map((f) => {
+          {HOME_STATUS_FILTERS.map((f) => {
             const active = filter === f;
             return (
               <button
@@ -319,10 +319,10 @@ export function HomeIndex({
                   <span
                     aria-hidden="true"
                     className="inline-block h-1.5 w-1.5 rounded-full"
-                    style={{ background: f === "synced" ? "var(--ok)" : "var(--accent)" }}
+                    style={{ background: walkthroughStatusDot(f) }}
                   />
                 )}
-                {FILTER_LABELS[f]}
+                {homeFilterLabel(f)}
               </button>
             );
           })}

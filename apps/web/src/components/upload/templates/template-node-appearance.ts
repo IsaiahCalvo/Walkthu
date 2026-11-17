@@ -41,8 +41,11 @@ export function pickUniqueRingColor(
   const used = new Set(
     templateNodeTypes.map((t) => (t.color ?? "").toLowerCase()),
   );
-  const available = PRESET_COLORS.filter((c) => !used.has(c.toLowerCase()));
-  const pool = available.length > 0 ? available : PRESET_COLORS;
+  // Never pick a ring that matches the default white fill: a white ring on a
+  // white fill drew an invisible Node. White stays a colour users can pick.
+  const ringChoices = PRESET_COLORS.filter((c) => c.toLowerCase() !== DEFAULT_FILL);
+  const available = ringChoices.filter((c) => !used.has(c.toLowerCase()));
+  const pool = available.length > 0 ? available : ringChoices;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 

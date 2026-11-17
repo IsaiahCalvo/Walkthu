@@ -269,3 +269,19 @@ function renderActivationHook({
     warmWalkthrough,
   };
 }
+
+describe("tabForPath", () => {
+  it("maps Home and walkthrough addresses to their tabs", async () => {
+    const { tabForPath } = await import("./use-tab-activation");
+    expect(tabForPath("/")).toEqual({ kind: "home" });
+    expect(tabForPath("/walkthroughs/abc-123")).toEqual({
+      kind: "walkthrough",
+      walkthroughId: "abc-123",
+    });
+    expect(tabForPath("/walkthroughs/abc-123/")).toEqual({
+      kind: "walkthrough",
+      walkthroughId: "abc-123",
+    });
+    expect(tabForPath("/auth")).toBeNull();
+  });
+});

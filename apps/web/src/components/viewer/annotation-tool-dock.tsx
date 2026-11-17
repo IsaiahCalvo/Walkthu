@@ -1104,7 +1104,7 @@ export function AnnotationToolDock({
             );
           })}
         </div>
-        <span className="chrome-label">Drag across the sheet&rsquo;s words</span>
+        <span className="chrome-label">Drag across the page&rsquo;s words</span>
       </div>
     );
   }
