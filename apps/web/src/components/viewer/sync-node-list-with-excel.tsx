@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { timeAgo } from "@/lib/time-ago";
 import type { NodeSheetLink, NodeSheetSyncResult } from "@/app/actions/node-sheet-actions";
 
 type State =
@@ -34,13 +35,7 @@ export function syncSummaryLines(result: Extract<NodeSheetSyncResult, { ok: true
 }
 
 function syncedAgo(at: string | null, now: number): string {
-  if (!at) return "";
-  const minutes = Math.max(0, Math.round((now - Date.parse(at)) / 60_000));
-  if (minutes < 1) return "Synced just now";
-  if (minutes < 60) return `Synced ${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `Synced ${hours} h ago`;
-  return `Synced ${new Date(at).toLocaleDateString()}`;
+  return at ? `Synced ${timeAgo(at, now)}` : "";
 }
 
 /**

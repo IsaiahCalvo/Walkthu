@@ -14,6 +14,7 @@ import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-bounda
 import { UploadProgressOverlay } from "./upload-progress-overlay";
 import { ShareModal } from "@/components/viewer/share-modal";
 import { uploadAndCreateWalkthrough } from "@/lib/upload-flow";
+import { driveSourceOf } from "@/lib/drive-source";
 import {
   applyWalkthroughStatDeltas,
   applyWalkthroughStatEvent,
@@ -314,6 +315,15 @@ export function HomeTabContent({
       setPhase("error");
       setErrorMessage(result.reason);
       return;
+    }
+
+    const driveSource = driveSourceOf(file);
+    if (driveSource) {
+      // A plan picked from OneDrive remembers its file, for Save back to
+      // OneDrive. The walkthrough opens either way.
+      void import("@/app/actions/floor-drive-actions")
+        .then(({ linkFloorDriveAction }) => linkFloorDriveAction(result.walkthroughId, result.floorId, driveSource))
+        .catch(() => undefined);
     }
 
     setPhase("opening");

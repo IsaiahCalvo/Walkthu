@@ -135,6 +135,17 @@ describe("microsoft drive", () => {
     expect((file as File).type).toBe("application/pdf");
     expect(client.calls[0]).toMatchObject({ action: "driveOpen", driveId: "d1", itemId: "i1" });
   });
+
+  it("remembers where a picked PDF came from, for Save back to OneDrive", async () => {
+    const { driveSourceOf } = await import("./drive-source");
+    const client = fakeClient({
+      driveOpen: { downloadUrl: "https://dl.example/plan", name: "Level 2.pdf", eTag: "e1", cTag: "c1", webUrl: "https://od.example/p" },
+    });
+    const fetchImpl = vi.fn(async () => new Response(new Uint8Array([37, 80, 68, 70]))) as unknown as typeof fetch;
+    const file = (await openDrivePdf(client, { driveId: "d1", itemId: "i1", name: "x.pdf" }, fetchImpl)) as File;
+    expect(driveSourceOf(file)).toEqual({ driveId: "d1", itemId: "i1", name: "Level 2.pdf", eTag: "e1", cTag: "c1", webUrl: "https://od.example/p" });
+    expect(driveSourceOf(new File([], "dropped.pdf"))).toBeNull();
+  });
 });
 
 describe("saveToOneDrive", () => {
