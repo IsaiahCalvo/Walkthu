@@ -11,8 +11,16 @@ import {
 } from "@/app/actions/audio-actions";
 import {
   startWalkthroughRecorder,
+  uploadWalkthroughRecording,
   type WalkthroughRecorderHandle,
 } from "@/lib/walkthrough-audio";
+import {
+  flushPendingRecordings,
+  keepPendingRecording,
+  PENDING_RECORDINGS_RETRY_EVENT,
+  pendingRecordingFileName,
+  saveRecordingToDevice,
+} from "@/lib/pending-recordings";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 import {
   displayedRecordingLevel,
@@ -20,6 +28,14 @@ import {
   optimisticCompletedRecording,
 } from "./recording-toggle-model";
 import { RecordingToggleView } from "./recording-toggle-view";
+
+// A server action that can't reach the server rejects. Inside a transition
+// that rejection would reach the viewer's error boundary and close the
+// viewer, so each lifecycle call turns it into a note instead.
+const UNREACHABLE = {
+  ok: false as const,
+  reason: "Couldn't reach the server. Check the connection and try again.",
+};
 
 type Props = {
   walkthroughId: string;
@@ -39,6 +55,7 @@ export function RecordingToggle({
   onRecordingCompleted,
 }: Props) {
   const [error, setError] = useState<string | null>(null);
+  const [errorTone, setErrorTone] = useState<"danger" | "info">("danger");
   const [micLevel, setMicLevel] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -117,6 +134,45 @@ export function RecordingToggle({
     };
   }, []);
 
+  // KAL-684: recordings kept on this device after a Stop that couldn't
+  // upload go up when the walkthrough opens and whenever the connection
+  // comes back. Each one that lands joins the Audio panel at once.
+  const onRecordingCompletedRef = useRef(onRecordingCompleted);
+  useEffect(() => {
+    onRecordingCompletedRef.current = onRecordingCompleted;
+  }, [onRecordingCompleted]);
+  useEffect(() => {
+    if (isDeviceWalkthrough(walkthroughId)) return;
+    let cancelled = false;
+    const flush = () => {
+      void flushPendingRecordings(walkthroughId)
+        .catch(() => [])
+        .then((uploaded) => {
+        if (cancelled) return;
+        for (const item of uploaded) {
+          if (!item.startedAt) continue;
+          onRecordingCompletedRef.current?.(
+            optimisticCompletedRecording({
+              id: item.recordingId,
+              storagePath: item.storagePath,
+              startedAt: item.startedAt,
+              endedAt: item.endedAt,
+              durationMs: item.durationMs,
+            }),
+          );
+        }
+      });
+    };
+    flush();
+    window.addEventListener("online", flush);
+    window.addEventListener(PENDING_RECORDINGS_RETRY_EVENT, flush);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", flush);
+      window.removeEventListener(PENDING_RECORDINGS_RETRY_EVENT, flush);
+    };
+  }, [walkthroughId]);
+
   // Open mic + start the analyzer rAF loop. Returns the live stream so the
   // caller can attach a MediaRecorder to it. Resolves null if permission
   // was denied or no audio device is available.
@@ -159,6 +215,7 @@ export function RecordingToggle({
       return;
     }
     setError(null);
+    setErrorTone("danger");
     startTransition(async () => {
       // Open the mic FIRST — if the user denies permission we don't want a
       // dangling DB row marked active with no audio source.
@@ -170,7 +227,9 @@ export function RecordingToggle({
         return;
       }
 
-      const result = await startWalkthroughRecordingAction({ walkthroughId });
+      const result = await startWalkthroughRecordingAction({ walkthroughId }).catch(
+        () => UNREACHABLE,
+      );
       if (!result.ok) {
         setError(result.reason);
         teardownMic();
@@ -203,10 +262,11 @@ export function RecordingToggle({
   function handlePause() {
     if (!activeRecordingId) return;
     setError(null);
+    setErrorTone("danger");
     startTransition(async () => {
       const result = await pauseWalkthroughRecordingAction({
         recordingId: activeRecordingId,
-      });
+      }).catch(() => UNREACHABLE);
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -224,10 +284,11 @@ export function RecordingToggle({
   function handleResume() {
     if (!activeRecordingId) return;
     setError(null);
+    setErrorTone("danger");
     startTransition(async () => {
       const result = await resumeWalkthroughRecordingAction({
         recordingId: activeRecordingId,
-      });
+      }).catch(() => UNREACHABLE);
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -248,6 +309,7 @@ export function RecordingToggle({
   function handleStop() {
     if (!activeRecordingId) return;
     setError(null);
+    setErrorTone("danger");
     const completedRecordingId = activeRecordingId;
     const startedAt = startedAtRef.current;
     startedAtRef.current = null;
@@ -257,35 +319,63 @@ export function RecordingToggle({
 
       // Stop the DB lifecycle first so the row is closed even if the upload
       // hangs; the user's UI snaps back to the Start state immediately and
-      // the upload resolves in the background. If the upload fails we
-      // surface a non-blocking warning.
-      // A rejected action here would reach the viewer's error boundary, so a
-      // failure to reach the server becomes a note like any other.
+      // the upload resolves in the background.
+      const stoppedAt = new Date().toISOString();
       const endResult = await endWalkthroughRecordingAction({
         recordingId: completedRecordingId,
-      }).catch(() => ({
-        ok: false as const,
-        reason: "Couldn't reach the server.",
-      }));
+      }).catch(() => UNREACHABLE);
       onActiveRecordingChange(null);
       onActiveRecordingPausedChange(false);
-      if (!endResult.ok) {
-        setError(endResult.reason);
-      }
 
       let storagePath: string | null = null;
       if (recHandle) {
         setIsUploading(true);
-        const uploadResult = await recHandle.stopAndUpload();
-        setIsUploading(false);
-        if (uploadResult.ok) {
-          storagePath = uploadResult.storagePath;
-        } else {
-          setError(
-            (prev) =>
-              prev ?? `The audio didn't upload. ${uploadResult.reason}`,
-          );
+        const finished = await recHandle.finish();
+        let keepReason: string | null = endResult.ok ? null : endResult.reason;
+        if (finished.ok && endResult.ok) {
+          const uploaded = await uploadWalkthroughRecording({
+            recordingId: completedRecordingId,
+            blob: finished.blob,
+            mimeType: finished.mimeType,
+          });
+          if (uploaded.ok) storagePath = uploaded.storagePath;
+          else keepReason = uploaded.reason;
         }
+        if (finished.ok && keepReason !== null) {
+          // KAL-684: never throw the audio away. Keep it on this device; it
+          // uploads by itself once the server can be reached.
+          const kept = await keepPendingRecording({
+            recordingId: completedRecordingId,
+            walkthroughId,
+            blob: finished.blob,
+            mimeType: finished.mimeType,
+            startedAt,
+            endedAt: stoppedAt,
+            needsEnd: !endResult.ok,
+            durationMs: endResult.ok ? endResult.durationMs : null,
+          });
+          if (kept) {
+            setErrorTone("info");
+            setError(
+              "The recording is saved on this device. It uploads when the connection is back.",
+            );
+          } else {
+            const saved = saveRecordingToDevice(
+              finished.blob,
+              pendingRecordingFileName({ endedAt: stoppedAt, mimeType: finished.mimeType }),
+            );
+            setError(
+              saved
+                ? `The audio didn't upload, so it was saved to your downloads. ${keepReason}`
+                : `The audio didn't upload. ${keepReason}`,
+            );
+          }
+        } else if (!finished.ok) {
+          setError(`The audio didn't upload. ${finished.reason}`);
+        }
+        setIsUploading(false);
+      } else if (!endResult.ok) {
+        setError(endResult.reason);
       }
 
       teardownMic();
@@ -327,6 +417,7 @@ export function RecordingToggle({
       isPending={isPending}
       isUploading={isUploading}
       error={error}
+      errorTone={errorTone}
       onStart={handleStart}
       onPause={handlePause}
       onResume={handleResume}

@@ -31,3 +31,23 @@ export function computeRecordingDurationMs(input: {
   const elapsedMs = input.endedAt.getTime() - new Date(input.startedAt).getTime();
   return Math.max(0, elapsedMs - Math.max(0, input.pausedDurationMs ?? 0));
 }
+
+/**
+ * The end time to store for a recording (KAL-684). A recording stopped while
+ * offline is ended later, once the app reaches the server; `requested` is when
+ * Stop was pressed. It is kept between the start and `now`, so a wrong device
+ * clock can never make a recording longer than it could be, or end before it
+ * began. No (or an unreadable) request means "now".
+ */
+export function clampedRecordingEnd(input: {
+  requested?: string | null;
+  startedAt: string;
+  now: Date;
+}): Date {
+  const nowMs = input.now.getTime();
+  const requestedMs = input.requested ? Date.parse(input.requested) : Number.NaN;
+  if (!Number.isFinite(requestedMs)) return new Date(nowMs);
+  const startedMs = Date.parse(input.startedAt);
+  const floor = Number.isFinite(startedMs) ? startedMs : -Infinity;
+  return new Date(Math.min(nowMs, Math.max(floor, requestedMs)));
+}

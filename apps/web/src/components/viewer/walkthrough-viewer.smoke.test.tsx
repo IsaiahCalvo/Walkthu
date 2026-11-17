@@ -116,6 +116,7 @@ vi.mock("@/lib/pin-audio", () => ({
 
 vi.mock("@/lib/walkthrough-audio", () => ({
   startWalkthroughRecorder: mocks.startWalkthroughRecorder,
+  uploadWalkthroughRecording: vi.fn(),
 }));
 
 vi.mock("./pin-layer/tiptap-editor", async () => {

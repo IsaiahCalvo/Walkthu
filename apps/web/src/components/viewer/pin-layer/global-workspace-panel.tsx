@@ -26,6 +26,7 @@ import {
 import { GlobalWorkspaceAudioTab } from "./global-workspace-audio-tab";
 import { GlobalWorkspaceMediaTab } from "./global-workspace-media-tab";
 import { GlobalWorkspaceMeetingNotesTab } from "./global-workspace-meeting-notes-tab";
+import { GlobalWorkspacePendingRecordings } from "./global-workspace-pending-recordings";
 import { useGlobalWorkspaceAudio } from "./use-global-workspace-audio";
 import { useGlobalWorkspaceNotes } from "./use-global-workspace-notes";
 import { AccountNeededNote } from "@/components/device/account-needed-note";
@@ -186,7 +187,12 @@ export function GlobalWorkspacePanel({
         ) : null}
 
         {activeTab === "audio" ? (
-          <GlobalWorkspaceAudioTab {...audioWorkspace.audioTab} />
+          <>
+            <div className="px-3 pt-3 empty:hidden">
+              <GlobalWorkspacePendingRecordings walkthroughId={walkthroughId} />
+            </div>
+            <GlobalWorkspaceAudioTab {...audioWorkspace.audioTab} />
+          </>
         ) : null}
 
         {activeTab === "actions" ? (

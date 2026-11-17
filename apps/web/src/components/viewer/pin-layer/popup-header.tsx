@@ -133,7 +133,11 @@ export function PopupHeader({
 
     const savedTitle = baseline;
     startTransition(async () => {
-      const result = await updateNodeAction({ nodeId, title: trimmed });
+      // Offline (KAL-684): the action rejects. Keep the typed title and its
+      // draft; draft-resend.ts sends it once the connection is back. (A
+      // rejection left to the transition would close the viewer.)
+      const result = await updateNodeAction({ nodeId, title: trimmed }).catch(() => null);
+      if (!result) return;
       if (result.ok) {
         clearDraft(titleKey);
         recordNodeHistory(
@@ -145,6 +149,8 @@ export function PopupHeader({
           fields: { title: trimmed },
         });
       } else {
+        // Refused for good: the draft would only bring the refused title back.
+        clearDraft(titleKey);
         dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: baseline });
         setTitleState((current) => ({
           ...current,

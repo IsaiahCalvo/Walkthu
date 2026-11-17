@@ -25,6 +25,11 @@ export type WalkthroughRecorderHandle = {
    */
   stopAndUpload(): Promise<StopAndUploadResult>;
   /**
+   * Stops the MediaRecorder and hands back the finished audio without
+   * uploading it (KAL-684: the caller uploads, or keeps it on the device).
+   */
+  finish(): Promise<FinishedRecording>;
+  /**
    * Throw away whatever was captured (called when something failed
    * server-side and we just want to free the OS mic). Does NOT upload.
    */
@@ -34,6 +39,97 @@ export type WalkthroughRecorderHandle = {
 export type StopAndUploadResult =
   | { ok: true; storagePath: string; sizeBytes: number; mimeType: string }
   | { ok: false; reason: string };
+
+export type FinishedRecording =
+  | { ok: true; blob: Blob; mimeType: string }
+  | { ok: false; reason: string };
+
+/**
+ * `retryable` failures are the connection's fault (offline, a timeout, a
+ * server error): the same upload can succeed later. The rest are refusals
+ * that trying again won't change.
+ */
+export type UploadRecordingResult =
+  | { ok: true; storagePath: string; sizeBytes: number; mimeType: string }
+  | { ok: false; reason: string; retryable: boolean };
+
+const UNREACHABLE = "Couldn't reach the server.";
+
+/**
+ * Uploads a finished walkthrough recording and records where it is stored.
+ * Never throws. The recording's row must already be ended.
+ */
+export async function uploadWalkthroughRecording(args: {
+  recordingId: string;
+  blob: Blob;
+  mimeType: string;
+}): Promise<UploadRecordingResult> {
+  const { blob } = args;
+  const bareMime = args.mimeType.split(";")[0].trim().toLowerCase();
+
+  // A server action that fails outright (offline, a 500) rejects instead of
+  // returning ok: false. Inside the Stop transition that rejection would
+  // reach the viewer's error boundary and close the whole viewer.
+  let prep: Awaited<ReturnType<typeof createWalkthroughRecordingUploadUrlAction>>;
+  try {
+    prep = await createWalkthroughRecordingUploadUrlAction({
+      recordingId: args.recordingId,
+      mimeType: bareMime,
+      sizeBytes: blob.size,
+    });
+  } catch {
+    return { ok: false, reason: UNREACHABLE, retryable: true };
+  }
+  if (!prep.ok) return { ok: false, reason: prep.reason, retryable: false };
+
+  if (prep.uploadRequired) {
+    if (!prep.uploadUrl) {
+      return { ok: false, reason: "Upload authorization is unavailable.", retryable: true };
+    }
+    const uploadUrl = prep.uploadUrl;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", uploadUrl, true);
+        xhr.setRequestHeader("Content-Type", prep.mimeType || "application/octet-stream");
+        xhr.onload = () =>
+          xhr.status >= 200 && xhr.status < 300
+            ? resolve()
+            : reject(
+                new Error(
+                  `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
+                ),
+              );
+        xhr.onerror = () => reject(new Error("Upload failed — check connection."));
+        xhr.ontimeout = () => reject(new Error("Upload timed out."));
+        xhr.send(blob);
+      });
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "Upload failed.";
+      // A fresh upload link is asked for on the next try, so any failed PUT
+      // (a dropped connection, an expired link, a storage hiccup) can retry.
+      return { ok: false, reason, retryable: true };
+    }
+  }
+
+  let finalize: Awaited<ReturnType<typeof attachWalkthroughRecordingStoragePathAction>>;
+  try {
+    finalize = await attachWalkthroughRecordingStoragePathAction({
+      recordingId: args.recordingId,
+      storagePath: prep.storagePath,
+    });
+  } catch {
+    return { ok: false, reason: UNREACHABLE, retryable: true };
+  }
+  if (!finalize.ok) return { ok: false, reason: finalize.reason, retryable: false };
+
+  return {
+    ok: true,
+    storagePath: prep.storagePath,
+    sizeBytes: blob.size,
+    mimeType: prep.mimeType,
+  };
+}
 
 // Opus in WebM is the universally-supported web codec; Safari requires mp4.
 // MediaRecorder.isTypeSupported handles capability sniffing — pick the first
@@ -104,7 +200,7 @@ export function startWalkthroughRecorder(args: {
     }
   }
 
-  async function stopAndUpload(): Promise<StopAndUploadResult> {
+  async function finish(): Promise<FinishedRecording> {
     // Wait for the final dataavailable + onstop before assembling the blob.
     const stopPromise = new Promise<void>((resolve) => {
       recorder.onstop = () => resolve();
@@ -122,68 +218,20 @@ export function startWalkthroughRecorder(args: {
     if (blob.size === 0) {
       return { ok: false, reason: "No audio captured." };
     }
-
-    // A server action that fails outright (offline, a 500) rejects instead of
-    // returning ok: false. Inside the Stop transition that rejection would
-    // reach the viewer's error boundary and close the whole viewer.
-    let prep: Awaited<ReturnType<typeof createWalkthroughRecordingUploadUrlAction>>;
-    try {
-      prep = await createWalkthroughRecordingUploadUrlAction({
-        recordingId: args.recordingId,
-        mimeType: bareMime,
-        sizeBytes: blob.size,
-      });
-    } catch {
-      return { ok: false, reason: "Couldn't reach the server." };
-    }
-    if (!prep.ok) return { ok: false, reason: prep.reason };
-
-    if (prep.uploadRequired) {
-      if (!prep.uploadUrl) {
-        return { ok: false, reason: "Upload authorization is unavailable." };
-      }
-      const uploadUrl = prep.uploadUrl;
-      try {
-        await new Promise<void>((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open("PUT", uploadUrl, true);
-          xhr.setRequestHeader("Content-Type", prep.mimeType || "application/octet-stream");
-          xhr.onload = () =>
-            xhr.status >= 200 && xhr.status < 300
-              ? resolve()
-              : reject(
-                  new Error(
-                    `Upload failed: ${xhr.status} ${xhr.statusText || ""}`.trim(),
-                  ),
-                );
-          xhr.onerror = () => reject(new Error("Upload failed — check connection."));
-          xhr.ontimeout = () => reject(new Error("Upload timed out."));
-          xhr.send(blob);
-        });
-      } catch (err) {
-        const reason = err instanceof Error ? err.message : "Upload failed.";
-        return { ok: false, reason };
-      }
-    }
-
-    let finalize: Awaited<ReturnType<typeof attachWalkthroughRecordingStoragePathAction>>;
-    try {
-      finalize = await attachWalkthroughRecordingStoragePathAction({
-        recordingId: args.recordingId,
-        storagePath: prep.storagePath,
-      });
-    } catch {
-      return { ok: false, reason: "Couldn't reach the server." };
-    }
-    if (!finalize.ok) return { ok: false, reason: finalize.reason };
-
-    return {
-      ok: true,
-      storagePath: prep.storagePath,
-      sizeBytes: blob.size,
-      mimeType: prep.mimeType,
-    };
+    return { ok: true, blob, mimeType: bareMime };
   }
 
-  return { pause, resume, stopAndUpload, abort };
+  async function stopAndUpload(): Promise<StopAndUploadResult> {
+    const finished = await finish();
+    if (!finished.ok) return finished;
+    const uploaded = await uploadWalkthroughRecording({
+      recordingId: args.recordingId,
+      blob: finished.blob,
+      mimeType: finished.mimeType,
+    });
+    if (!uploaded.ok) return { ok: false, reason: uploaded.reason };
+    return uploaded;
+  }
+
+  return { pause, resume, stopAndUpload, finish, abort };
 }
