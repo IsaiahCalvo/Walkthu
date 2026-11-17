@@ -22,16 +22,10 @@ export function TemplateEditorHeader({
 }: TemplateEditorHeaderProps) {
   return (
     <div
-      className="flex items-end justify-between gap-4 border-b pb-5"
+      className="flex items-start justify-between gap-4 border-b px-5 py-4"
       style={{ borderColor: "var(--rule)" }}
     >
-      <div>
-        <p
-          className="font-mono text-[10px] uppercase tracking-[0.12em]"
-          style={{ color: "var(--ink-quiet)" }}
-        >
-          Editing kit
-        </p>
+      <div className="min-w-0">
         {renaming ? (
           <input
             autoFocus
@@ -47,7 +41,7 @@ export function TemplateEditorHeader({
             }}
             onBlur={() => onCommitRename(renameDraft)}
             maxLength={80}
-            className="mt-1 inline-block w-auto origin-left bg-transparent p-0 pb-[2px] text-[24px] font-medium leading-[1.05] tracking-[-0.015em] focus:outline-none"
+            className="inline-block w-auto origin-left bg-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] focus:outline-none"
             style={
               {
                 borderBottom: "1px solid var(--accent)",
@@ -60,11 +54,10 @@ export function TemplateEditorHeader({
           />
         ) : (
           <h2
-            className="rename-target mt-1 inline-block w-auto origin-left cursor-text p-0 pb-[2px] text-[24px] font-medium leading-[1.05] tracking-[-0.015em] transition-[transform,color] duration-150"
-            style={{
-              color: "var(--ink)",
-              borderBottom: "1px solid var(--ink)",
-            }}
+            // Survey's template title: 22px bold with no line under it. A
+            // line shows under the mouse, where a double-click renames.
+            className="rename-target inline-block w-auto origin-left cursor-text border-b border-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] transition-[transform,color,border-color] duration-150 hover:border-[var(--edge)]"
+            style={{ color: "var(--ink)" }}
             title="Double-click to rename template"
             onDoubleClick={onStartRename}
           >
@@ -72,14 +65,14 @@ export function TemplateEditorHeader({
           </h2>
         )}
         {template.description ? (
-          <p className="mt-1 text-[13px]" style={{ color: "var(--ink-muted)" }}>
+          <p className="mt-1 text-[12px]" style={{ color: "var(--ink-muted)" }}>
             {template.description}
           </p>
         ) : null}
       </div>
       <div
-        className="text-right font-mono text-[10px] uppercase tracking-[0.08em]"
-        style={{ color: "var(--ink-quiet)" }}
+        className="shrink-0 pt-1 text-right text-[12px] font-semibold"
+        style={{ color: "var(--ink-soft)" }}
       >
         <div>{template.nodeTypes.length} categories</div>
       </div>

@@ -51,7 +51,7 @@ describe("template navigation", () => {
       <TemplatesPanelHeader templateCount={3} onCreateClick={onCreateClick} />,
     );
 
-    expect(screen.getByText("Templates · 3")).toBeTruthy();
+    expect(screen.getByText(/^3 templates/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "New template" }));
     expect(onCreateClick).toHaveBeenCalledTimes(1);
   });
@@ -126,7 +126,8 @@ describe("template navigation", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Lighting/i }));
     expect(onSelectTemplate).toHaveBeenCalledWith(second);
-    expect(screen.getByText("02")).toBeTruthy();
+    // The Electrical row counts its two Categories.
+    expect(screen.getByRole("button", { name: /Electrical/i }).textContent).toContain("2");
   });
 
   it("supports template select mode and bulk actions", () => {

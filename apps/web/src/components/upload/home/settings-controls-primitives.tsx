@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { FIELD, PICK_OFF, PICK_ON, SELECT_FIELD } from "./home-control-classes";
+import { buttonClass, FIELD, PICK_OFF, PICK_ON, SELECT_FIELD } from "./home-control-classes";
 
 export function SettingsBlock({
   title,
@@ -18,18 +18,18 @@ export function SettingsBlock({
 }) {
   return (
     <section
-      className={`${showTopBorder ? "border-t " : ""}py-8`}
+      className={`${showTopBorder ? "border-t " : ""}py-5 first:pt-0`}
       style={{ borderColor: "var(--rule)" }}
     >
       <h3
-        className="mb-1.5 text-[18px] font-medium tracking-[-0.005em]"
+        className="mb-1 text-[15px] font-bold leading-[1.3] tracking-[-0.3px]"
         style={{ color: tone === "danger" ? "var(--danger-text)" : "var(--ink)" }}
       >
         {title}
       </h3>
       {sub ? (
         <p
-          className="mb-6 max-w-[56ch] text-[14px] leading-[1.5]"
+          className="mb-3 max-w-[60ch] text-[12px] leading-[1.5]"
           style={{ color: "var(--ink-muted)" }}
         >
           {sub}
@@ -49,26 +49,14 @@ export function FieldRow({
   hint: string;
   children: ReactNode;
 }) {
+  // Survey's field: a 12px label over its control, the hint beside it.
   return (
-    <div
-      className="grid grid-cols-[200px_1fr] items-start gap-6 py-5 max-sm:grid-cols-1 max-sm:gap-3"
-      style={{
-        borderBottom: "1px solid var(--rule)",
-      }}
-    >
-      <div className="pt-1">
-        <div
-          className="text-[13.5px] font-medium"
-          style={{ color: "var(--ink)" }}
-        >
+    <div className="py-2.5">
+      <div className="mb-1.5 flex flex-wrap items-baseline gap-x-2 text-[12px] leading-[1.4]">
+        <span className="font-semibold" style={{ color: "var(--ink)" }}>
           {label}
-        </div>
-        <div
-          className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.06em]"
-          style={{ color: "var(--ink-quiet)" }}
-        >
-          {hint}
-        </div>
+        </span>
+        <span style={{ color: "var(--ink-muted)" }}>{hint}</span>
       </div>
       <div className="flex flex-col gap-1.5">{children}</div>
     </div>
@@ -78,7 +66,7 @@ export function FieldRow({
 export function FieldDesc({ children }: { children: ReactNode }) {
   return (
     <span
-      className="text-[12.5px] leading-[1.5]"
+      className="text-[12px] leading-[1.5]"
       style={{ color: "var(--ink-muted)" }}
     >
       {children}
@@ -106,9 +94,9 @@ export function TextInput({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       readOnly={readOnly}
-      className={`w-full max-w-[360px] px-3 py-2 text-[14px] ${FIELD}`}
+      className={`h-[34px] w-full max-w-[480px] rounded-[6px] px-2.5 text-[13px] ${FIELD}`}
       style={{
-        background: "var(--paper-deep)",
+        background: "var(--bg-elev-2)",
         color: readOnly ? "var(--ink-muted)" : "var(--ink)",
         cursor: readOnly ? "default" : "text",
       }}
@@ -129,9 +117,9 @@ export function SelectInput({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`w-full max-w-[360px] px-3 py-2 text-[14px] ${SELECT_FIELD}`}
+      className={`h-[34px] w-full max-w-[480px] rounded-[6px] px-2 text-[13px] ${SELECT_FIELD}`}
       style={{
-        backgroundColor: "var(--paper-deep)",
+        backgroundColor: "var(--bg-elev-2)",
         color: "var(--ink)",
       }}
     >
@@ -158,10 +146,10 @@ export function Segment<T extends string>({
   // flex column, which would stretch the row and leave a wide empty cell.
   return (
     <div
-      className="inline-flex w-fit self-start"
+      className="inline-flex w-fit self-start overflow-hidden rounded-[6px]"
       style={{
         background: "var(--paper-deep)",
-        border: "1px solid var(--rule)",
+        border: "1px solid var(--rule-strong)",
       }}
     >
       {options.map((o, i) => {
@@ -172,14 +160,14 @@ export function Segment<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.id)}
-            className={`px-3.5 py-2 text-[13px] ${
+            className={`h-7 px-2.5 text-[12px] ${
               active
-                ? `${PICK_ON} font-medium`
+                ? `${PICK_ON} font-semibold`
                 : PICK_OFF
             }`}
             style={{
               borderRight:
-                i < options.length - 1 ? "1px solid var(--rule)" : "0",
+                i < options.length - 1 ? "1px solid var(--rule-strong)" : "0",
             }}
           >
             {o.label}
@@ -261,13 +249,13 @@ export function SessionRow({
     >
       <div>
         <div
-          className="text-[13.5px] font-medium"
+          className="text-[13px] font-semibold"
           style={{ color: "var(--ink)" }}
         >
           {device}
         </div>
         <div
-          className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.06em]"
+          className="mt-1 text-[12px]"
           style={{ color: "var(--ink-quiet)" }}
         >
           {meta}
@@ -275,7 +263,7 @@ export function SessionRow({
       </div>
       {current ? (
         <span
-          className="font-mono text-[10.5px] uppercase tracking-[0.1em]"
+          className="text-[12px]"
           style={{ color: "var(--accent)" }}
         >
           This device
@@ -284,18 +272,13 @@ export function SessionRow({
         <button
           type="button"
           onClick={onRevoke}
-          className="px-2.5 py-1 text-[12px]"
-          style={{
-            border: "1px solid var(--rule)",
-            color: "var(--ink-muted)",
-            background: "var(--paper-deep)",
-          }}
+          className={buttonClass("ghost", "sm")}
         >
           Revoke
         </button>
       )}
       <span
-        className="font-mono text-[11px]"
+        className="text-[12px]"
         style={{ color: "var(--ink-muted)" }}
       >
         {when}

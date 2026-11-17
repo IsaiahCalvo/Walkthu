@@ -25,7 +25,7 @@ export function FloorSnippet({
 }) {
   return (
     <div
-      className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] border"
+      className="relative aspect-[4/3] w-full overflow-hidden rounded-[6px] border"
       style={{
         background: "var(--paper-deep)",
         borderColor: "var(--rule)",

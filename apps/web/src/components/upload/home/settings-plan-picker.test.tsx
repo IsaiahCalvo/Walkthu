@@ -72,7 +72,7 @@ describe("settings plan picker components", () => {
     );
 
     expect(section?.classList.contains("border-t")).toBe(false);
-    expect(section?.classList.contains("py-8")).toBe(true);
+    expect(section?.classList.contains("py-5")).toBe(true);
   });
 
   it("passes the selected Pro billing tier back to the owner", () => {

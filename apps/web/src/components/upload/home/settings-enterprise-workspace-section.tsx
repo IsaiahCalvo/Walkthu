@@ -8,7 +8,7 @@ import {
   updateOrganizationMemberRoleAction,
 } from "@/app/actions/account-actions";
 import type { OrganizationWorkspace } from "@/lib/organizations";
-import { FIELD, SELECT_FIELD } from "./home-control-classes";
+import { FIELD, SELECT_FIELD, buttonClass } from "./home-control-classes";
 import { FieldDesc, FieldRow, SettingsBlock } from "./settings-controls";
 
 type OrganizationRole = "admin" | "member";
@@ -94,9 +94,10 @@ export function EnterpriseWorkspaceSection({
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-[14px] font-medium">{workspace.name}</span>
           <span
-            className="px-2 py-1 font-mono text-[10px] uppercase"
+            className="px-2 py-1 text-[11px] font-semibold"
             style={{
               border: "1px solid var(--rule)",
+              borderRadius: 8,
               color: "var(--ink-muted)",
             }}
           >
@@ -118,12 +119,7 @@ export function EnterpriseWorkspaceSection({
             type="button"
             onClick={onOpenBilling}
             disabled={pending}
-            className="px-4 py-2 text-[13px] font-medium"
-            style={{
-              border: "1px solid var(--rule)",
-              background: "var(--paper-deep)",
-              color: "var(--ink)",
-            }}
+            className={buttonClass("ghost", "md")}
           >
             {pending ? "Opening..." : "Manage billing"}
           </button>
@@ -140,6 +136,7 @@ export function EnterpriseWorkspaceSection({
               style={{
                 gridTemplateColumns: "1fr auto auto",
                 border: "1px solid var(--rule)",
+                borderRadius: 8,
                 background: "var(--paper-deep)",
               }}
             >
@@ -148,7 +145,7 @@ export function EnterpriseWorkspaceSection({
                   {member.email ?? member.userId}
                 </div>
                 <div
-                  className="font-mono text-[10px] uppercase"
+                  className="text-[11px] font-semibold"
                   style={{ color: "var(--ink-quiet)" }}
                 >
                   {member.role}
@@ -178,11 +175,7 @@ export function EnterpriseWorkspaceSection({
                   type="button"
                   onClick={() => removeMember(member.id)}
                   disabled={teamPending}
-                  className="px-2 py-1 text-[12px]"
-                  style={{
-                    border: "1px solid var(--rule)",
-                    color: "var(--ink-muted)",
-                  }}
+                  className={buttonClass("ghost", "md")}
                 >
                   Remove
                 </button>
@@ -231,6 +224,7 @@ export function EnterpriseWorkspaceSection({
                 className="px-4 py-2 text-[13px] font-medium disabled:opacity-55"
                 style={{
                   border: "1px solid var(--ink)",
+                  borderRadius: 8,
                   background: "var(--ink)",
                   color: "var(--paper)",
                 }}
@@ -243,7 +237,7 @@ export function EnterpriseWorkspaceSection({
                 {workspace.invites.map((invite) => (
                   <span
                     key={invite.id}
-                    className="font-mono text-[10.5px]"
+                    className="text-[12px]"
                     style={{ color: "var(--ink-muted)" }}
                   >
                     Pending: {invite.email} / {invite.role}
@@ -258,7 +252,7 @@ export function EnterpriseWorkspaceSection({
                 value={inviteLink}
                 aria-label="Invite link"
                 onFocus={(event) => event.currentTarget.select()}
-                className={`w-full px-3 py-2 font-mono text-[11px] ${FIELD}`}
+                className={`w-full px-3 py-2 text-[12px] ${FIELD}`}
                 style={{
                   background: "var(--paper)",
                   color: "var(--ink-muted)",

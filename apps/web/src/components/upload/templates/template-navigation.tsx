@@ -1,7 +1,17 @@
 import type { ReactNode } from "react";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
-import { GHOST, PICK_OFF, PICK_ON } from "../home/home-control-classes";
+import {
+  BUTTON,
+  BUTTON_PRIMARY,
+  FIELD,
+  GHOST,
+  LABEL,
+  PAGE_CARD,
+  PAGE_COUNT,
+  PAGE_TITLE,
+  PICK_OFF,
+  PICK_ON, buttonClass } from "../home/home-control-classes";
 
 export function TemplatesPanelHeader({
   templateCount,
@@ -10,37 +20,20 @@ export function TemplatesPanelHeader({
   templateCount: number;
   onCreateClick: () => void;
 }) {
+  // Survey's page head (KAL-789): the title and its count, and the page's one
+  // coral action on the right.
   return (
-    <header
-      className="flex items-end justify-between gap-6 border-b pb-8 max-sm:flex-wrap max-sm:gap-4 max-sm:pb-6"
-      style={{ borderColor: "var(--rule)" }}
-    >
-      <div>
-        <p
-          className="font-mono text-[11px] uppercase tracking-[0.14em]"
-          style={{ color: "var(--ink-quiet)" }}
-        >
-          Templates · {templateCount}
-        </p>
-        <h1
-          className="mt-2 text-[44px] font-medium leading-[1.05] tracking-[-0.025em] max-sm:text-[32px] [@media(max-height:500px)]:text-[28px]"
-          style={{ color: "var(--ink)" }}
-        >
-          Templates
-        </h1>
-        <p
-          className="mt-3 max-w-[52ch] text-[14px]"
-          style={{ color: "var(--ink-muted)" }}
-        >
-          Reusable sets of Categories. Pick one before a walkthrough to keep
-          your nodes consistent.
+    <header className="flex shrink-0 items-start justify-between gap-4 px-[18px] pb-3 pt-4 max-sm:px-3">
+      <div className="min-w-0">
+        <h1 className={PAGE_TITLE}>Templates</h1>
+        <p className={`mt-2 ${PAGE_COUNT}`}>
+          {templateCount} template{templateCount === 1 ? "" : "s"} · reusable sets of Categories
         </p>
       </div>
-      <button
-        type="button"
-        onClick={onCreateClick}
-        className="shrink-0 whitespace-nowrap rounded-[2px] px-4 py-2 text-[13px] font-medium cursor-pointer bg-[var(--ink)] text-[var(--paper)] disabled:cursor-not-allowed"
-      >
+      <button type="button" onClick={onCreateClick} className={BUTTON_PRIMARY}>
+        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+          <path d="M8 3v10M3 8h10" />
+        </svg>
         New template
       </button>
     </header>
@@ -61,44 +54,29 @@ export function CreateTemplateForm({
   onCreate: () => void;
 }) {
   return (
-    <div
-      className="mt-6 flex items-end gap-3 rounded-[2px] border p-5"
-      style={{
-        background: "var(--paper)",
-        borderColor: "var(--ink)",
-      }}
-    >
-      <div className="flex-1">
-        <p
-          className="font-mono text-[10px] uppercase tracking-[0.12em]"
-          style={{ color: "var(--ink-quiet)" }}
-        >
-          Name your template
-        </p>
+    <div className={`mx-2 mb-2 flex items-end gap-[5px] p-3 max-sm:mx-0 ${PAGE_CARD}`}>
+      <label className="flex-1">
+        <span className={LABEL}>Name your template</span>
         <input
           autoFocus
           value={name}
           onChange={(event) => onNameChange(event.target.value)}
-          placeholder="e.g. Lighting plan"
-          className="mt-2 w-full border-b bg-transparent py-1 text-[18px] focus:outline-none"
-          style={{
-            borderColor: "var(--rule-strong)",
-            color: "var(--ink)",
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && name.trim() && !pending) onCreate();
+            if (event.key === "Escape") onCancel();
           }}
+          placeholder="e.g. Lighting plan"
+          className={`mt-1.5 block h-8 w-full rounded-[6px] bg-[var(--paper-deep)] px-2.5 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] ${FIELD}`}
         />
-      </div>
-      <button
-        type="button"
-        onClick={onCancel}
-        className={`rounded-[2px] px-3 py-2 text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
-      >
+      </label>
+      <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
         Cancel
       </button>
       <button
         type="button"
         disabled={pending || !name.trim()}
         onClick={onCreate}
-        className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40 cursor-pointer bg-[var(--ink)] text-[var(--paper)] disabled:cursor-not-allowed"
+        className={buttonClass("primary", "md")}
       >
         Create
       </button>
@@ -135,14 +113,11 @@ export function TemplateListSidebar({
 }) {
   const selectedCount = selectedTemplateIds.length;
   return (
-    <aside>
-      <p
-        className="font-mono text-[10px] uppercase tracking-[0.12em]"
-        style={{ color: "var(--ink-quiet)" }}
-      >
-        Templates
-      </p>
-      <div className="mb-3 mt-1 flex min-h-[22px] items-center gap-1 overflow-x-auto whitespace-nowrap">
+    <aside className={`flex min-h-0 flex-col overflow-hidden ${PAGE_CARD}`}>
+      <div className="flex min-h-[41px] shrink-0 items-center gap-1 overflow-x-auto whitespace-nowrap border-b px-3 py-2" style={{ borderColor: "var(--rule)" }}>
+        <span className={`mr-auto ${LABEL}`}>
+          Templates <span className="font-normal">{templates.length}</span>
+        </span>
         {onStartSelect ? (
           selectMode ? (
             <>
@@ -179,9 +154,9 @@ export function TemplateListSidebar({
           ) : null
         ) : null}
       </div>
-      <div className="grid gap-1">
+      <div className="grid min-h-0 flex-1 content-start overflow-y-auto">
         {templates.length === 0 ? (
-          <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
+          <p className="px-3 py-4 text-[12px]" style={{ color: "var(--ink-muted)" }}>
             No templates yet.
           </p>
         ) : (
@@ -224,34 +199,35 @@ function TemplateListItem({
       onClick={onSelect}
       aria-current={!selectMode && active ? "true" : undefined}
       aria-pressed={selectMode ? selected : undefined}
-      className={`group relative rounded-[2px] px-3 py-3 text-left ${highlighted ? PICK_ON : PICK_OFF}`}
+      className={`group relative border-b px-3 py-2.5 text-left ${highlighted ? PICK_ON : PICK_OFF}`}
+      style={{ borderColor: "var(--rule)" }}
     >
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           {selectMode ? <SelectionMark selected={selected} /> : null}
           <span
-            className={`truncate text-[14px] ${highlighted ? "font-medium" : ""}`}
+            className="truncate text-[13px] font-semibold"
             style={{ color: "var(--ink)" }}
           >
             {template.name}
           </span>
         </div>
         <span
-          className="shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] tabular-nums"
-          style={{ color: "var(--ink-quiet)" }}
+          className="shrink-0 text-[12px] tabular-nums"
+          style={{ color: "var(--ink-muted)" }}
         >
-          {String(template.nodeTypes.length).padStart(2, "0")}
+          {template.nodeTypes.length}
         </span>
       </div>
       {template.description ? (
         <p
-          className="mt-1 truncate text-[12px]"
+          className="truncate text-[12px] leading-[1.4]"
           style={{ color: "var(--ink-muted)" }}
         >
           {template.description}
         </p>
       ) : null}
-      <div className="mt-2.5 flex items-center gap-1">
+      <div className="mt-1.5 flex items-center gap-1">
         {template.nodeTypes.slice(0, 5).map((nodeType) => (
           <NodePin
             key={nodeType.id}
@@ -267,11 +243,11 @@ function TemplateListItem({
               iconOffsetY: nodeType.icon_offset_y,
               iconScale: nodeType.icon_scale,
             }}
-            size={16}
+            size={14}
           />
         ))}
         {template.nodeTypes.length > 5 ? (
-          <span className="font-mono text-[10px]" style={{ color: "var(--ink-quiet)" }}>
+          <span className="text-[12px]" style={{ color: "var(--ink-quiet)" }}>
             +{template.nodeTypes.length - 5}
           </span>
         ) : null}
@@ -304,14 +280,10 @@ function ToolbarButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={`${
-        iconOnly
-          ? "inline-flex h-[18px] min-w-[24px] items-center justify-center rounded-[2px] border px-[5px] py-[1px] text-[10px] leading-none disabled:opacity-35"
-          : "rounded-[2px] border px-1.5 py-0.5 text-[10px] leading-[1.2] disabled:opacity-35"
-      } ${GHOST}`}
+      className={buttonClass("ghost", "xs")}
       style={{
-        borderColor: danger ? "var(--danger-text)" : "var(--rule-strong)",
-        color: danger ? "var(--danger-text)" : muted ? "var(--ink-muted)" : "var(--ink)",
+        borderColor: danger ? "var(--danger-text)" : undefined,
+        color: danger ? "var(--danger-text)" : muted ? "var(--ink-muted)" : undefined,
       }}
     >
       {children}
@@ -324,7 +296,7 @@ function ToolbarIcon({ name }: { name: "share" | "trash" }) {
     return (
       <svg
         aria-hidden="true"
-        className="h-[11px] w-[11px]"
+        className="h-3 w-3"
         viewBox="0 0 24 24"
         fill="none"
       >
@@ -345,7 +317,7 @@ function ToolbarIcon({ name }: { name: "share" | "trash" }) {
   return (
     <svg
       aria-hidden="true"
-      className="h-[11px] w-[11px]"
+      className="h-3 w-3"
       viewBox="0 0 24 24"
       fill="none"
     >
@@ -378,7 +350,7 @@ function SelectionMark({ selected }: { selected: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-[2px] border text-[10px] leading-none"
+      className="inline-flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-[4px] border text-[10px] leading-none"
       style={{
         borderColor: selected ? "var(--accent)" : "var(--edge)",
         background: selected ? "var(--accent)" : "transparent",

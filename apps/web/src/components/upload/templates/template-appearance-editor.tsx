@@ -101,7 +101,7 @@ export function TemplateAppearanceEditor({
     <>
       <aside className="grid gap-4 self-start">
         <div
-          className="overflow-hidden rounded-[2px] border"
+          className="overflow-hidden rounded-[6px] border"
           style={{
             background: "var(--paper)",
             borderColor: "var(--rule)",
@@ -151,13 +151,10 @@ export function TemplateAppearanceEditor({
                 />
               ) : (
                 <div
-                  className="rename-target block w-full origin-left cursor-text truncate p-0 pb-[2px] text-[14px] font-medium leading-tight transition-[transform,color] duration-150"
-                  style={{
-                    color: "var(--ink)",
-                    borderBottom: selectedType
-                      ? "1px solid var(--ink)"
-                      : "1px solid transparent",
-                  }}
+                  className={`rename-target block w-full origin-left cursor-text truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-150 ${
+                    selectedType ? "hover:border-[var(--edge)]" : ""
+                  }`}
+                  style={{ color: "var(--ink)" }}
                   title={
                     selectedType ? "Double-click to rename category" : undefined
                   }
@@ -169,7 +166,7 @@ export function TemplateAppearanceEditor({
                 </div>
               )}
               <div
-                className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.08em]"
+                className="mt-0.5 text-[11px] font-semibold"
                 style={{ color: "var(--ink-quiet)" }}
               >
                 Node appearance
@@ -182,7 +179,7 @@ export function TemplateAppearanceEditor({
             style={{ borderColor: "var(--rule)" }}
           >
             <p
-              className="mb-2 font-mono text-[10px] uppercase tracking-[0.12em]"
+              className="mb-2 text-[11px] font-semibold"
               style={{ color: "var(--ink-quiet)" }}
             >
               Glyph or icon
@@ -193,7 +190,7 @@ export function TemplateAppearanceEditor({
                 maxLength={2}
                 onChange={(event) => onGlyphChange(event.target.value)}
                 disabled={Boolean(selectedType?.iconSignedUrl)}
-                className="w-12 rounded-[2px] border bg-transparent px-2 py-1.5 text-center font-mono text-[14px] focus:outline-none disabled:opacity-40"
+                className="w-12 rounded-[6px] border bg-transparent px-2 py-1.5 text-center font-mono text-[14px] focus:outline-none disabled:opacity-40"
                 style={{
                   borderColor: "var(--rule)",
                   color: "var(--ink)",
@@ -203,7 +200,7 @@ export function TemplateAppearanceEditor({
                 type="button"
                 disabled={uploadingIcon || !selectedType}
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex-1 rounded-[2px] border px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 ${GHOST}`}
+                className={`flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 ${GHOST}`}
                 style={{ borderColor: "var(--rule)" }}
               >
                 {uploadingIcon
@@ -228,7 +225,7 @@ export function TemplateAppearanceEditor({
                 <button
                   type="button"
                   onClick={() => onFramingOpenChange(true)}
-                  className={`rounded-[2px] border px-3 py-1.5 text-[12px] transition-[border-color,box-shadow,background-color] duration-700 ease-out ${GHOST}`}
+                  className={`rounded-[6px] border px-3 py-1.5 text-[12px] transition-[border-color,box-shadow,background-color] duration-700 ease-out ${GHOST}`}
                   style={{
                     borderColor: pulseAdjustIconButton
                       ? "var(--accent)"
@@ -242,7 +239,7 @@ export function TemplateAppearanceEditor({
                   Adjust icon · {iconMode === "fullbleed" ? "no ring" : "inset"}
                 </button>
                 <p
-                  className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em]"
+                  className="flex items-center justify-between gap-2 text-[11px] font-semibold"
                   style={{ color: "var(--ink-quiet)" }}
                 >
                   <span>Icon active · letter ignored</span>
@@ -267,7 +264,7 @@ export function TemplateAppearanceEditor({
             <button
               type="button"
               onClick={onResetAppearance}
-              className={`rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
+              className={`rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
             >
               Reset
             </button>
@@ -335,7 +332,7 @@ export function TemplateAppearanceEditor({
 
       <aside data-role="preview" className="self-start">
         <div
-          className="overflow-hidden rounded-[2px] border"
+          className="overflow-hidden rounded-[6px] border"
           style={{
             background: "var(--paper)",
             borderColor: "var(--rule)",
@@ -361,7 +358,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onCancelEdits}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className={`rounded-[2px] px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40 ${GHOST}`}
+            className={`rounded-[6px] px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40 ${GHOST}`}
           >
             Cancel
           </button>
@@ -369,7 +366,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onSaveAppearance}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className="rounded-[2px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--ink)] text-[var(--paper)] disabled:cursor-not-allowed"
+            className="rounded-[6px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed"
           >
             {pending ? "Saving…" : "Save"}
           </button>
