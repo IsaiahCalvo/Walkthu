@@ -53,6 +53,7 @@
     "@tiptap/react": "^3.22.5",
     "@tiptap/starter-kit": "^3.22.5",
     "@walkthrough/shared": "file:../../packages/shared",
+    "exceljs": "^4.4.0",
     "heic-decode": "^2.1.0",
     "lucide": "^1.40.0",
     "martinez-polygon-clipping": "0.8.1",

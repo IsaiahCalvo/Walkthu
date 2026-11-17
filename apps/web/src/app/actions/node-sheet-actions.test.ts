@@ -1,0 +1,138 @@
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { requireUser } from "@/lib/auth";
+import { readNodeSheet, writeNodeSheet } from "@/lib/node-sheet-workbook";
+import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
+import { getWalkthroughDetails } from "@/lib/walkthroughs";
+import { createClient } from "@/utils/supabase/server";
+import { updateNodeAction, upsertNodeNotesAction } from "./node-actions";
+import { linkNodeSheetAction, syncNodeSheetAction } from "./node-sheet-actions";
+
+vi.mock("@/lib/auth", () => ({ requireUser: vi.fn() }));
+vi.mock("@/utils/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/walkthrough-action-access", () => ({ authorizeWalkthroughAction: vi.fn() }));
+vi.mock("@/lib/walkthroughs", () => ({ getWalkthroughDetails: vi.fn() }));
+vi.mock("./node-actions", () => ({ updateNodeAction: vi.fn(), upsertNodeNotesAction: vi.fn() }));
+
+const walkthroughId = "00000000-0000-4000-8000-000000000001";
+const toBuffer = (bytes: Uint8Array) => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+
+let linkRow: Record<string, unknown> | null;
+let workbook: Uint8Array;
+let eTag: string;
+let invoke: ReturnType<typeof vi.fn>;
+
+function details(nodes: { id: string; title: string }[]) {
+  return {
+    name: "Collier",
+    floors: [{ id: "f", name: "Level 1", level_index: 0, active_asset_id: null, floor_assets: [] }],
+    nodeTypes: [],
+    nodes: nodes.map((n) => ({ ...n, floor_id: "f", pageIndex: 0, xPct: 0, yPct: 0, updated_at: "" })),
+    nodeNotes: {},
+  };
+}
+
+function linkTable() {
+  const builder: Record<string, unknown> = {};
+  for (const name of ["select", "eq"]) builder[name] = () => builder;
+  builder.maybeSingle = async () => ({ data: linkRow, error: null });
+  builder.insert = async (row: Record<string, unknown>) => {
+    linkRow = row;
+    return { error: null };
+  };
+  builder.update = (patch: Record<string, unknown>) => {
+    linkRow = { ...linkRow, ...patch };
+    return { eq: async () => ({ error: null }) };
+  };
+  return builder;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  linkRow = null;
+  eTag = '"v1"';
+  vi.mocked(requireUser).mockResolvedValue({ id: "user-1" } as never);
+  vi.mocked(authorizeWalkthroughAction).mockResolvedValue({ walkthroughId } as never);
+  vi.mocked(updateNodeAction).mockResolvedValue({ ok: true, updatedAt: "now" });
+  vi.mocked(upsertNodeNotesAction).mockResolvedValue({ ok: true, updatedAt: "now" });
+  invoke = vi.fn(async (_name: string, { body }: { body: Record<string, unknown> }) => {
+    if (body.action === "driveCreate") return { data: { uploadUrl: "https://up.test/new" }, error: null };
+    if (body.action === "driveOpen") return { data: { downloadUrl: "https://dl.test/x", eTag }, error: null };
+    if (body.action === "driveReplace") {
+      if (body.eTag !== eTag) return { data: null, error: { context: { json: async () => ({ error: "changed", code: "conflict" }) } } };
+      return { data: { uploadUrl: "https://up.test/replace" }, error: null };
+    }
+    return { data: null, error: { context: { json: async () => ({ error: "?" }) } } };
+  });
+  vi.mocked(createClient).mockResolvedValue({ from: () => linkTable(), functions: { invoke } } as never);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: { body?: Uint8Array }) => {
+      if (url.startsWith("https://up.test/")) {
+        workbook = init!.body as Uint8Array;
+        eTag = `"v${Number(eTag.slice(2, -1)) + 1}"`;
+        return new Response(JSON.stringify({ id: "XL1", name: "Collier - nodes.xlsx", webUrl: "https://contoso/x", eTag, parentReference: { driveId: "b!d" } }));
+      }
+      return new Response(toBuffer(workbook));
+    }),
+  );
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("node sheet actions", () => {
+  it("links a new workbook, then brings an Excel change in and writes Walkthru's back", async () => {
+    vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Camera 1" }, { id: "n2", title: "Camera 2" }]) as never);
+    const linked = await linkNodeSheetAction(walkthroughId);
+    expect(linked).toMatchObject({ ok: true, link: { name: "Collier - nodes.xlsx" } });
+    expect(invoke).toHaveBeenCalledWith("sheet-sync", { body: { action: "driveCreate", folder: "Walkthru", title: "Collier - nodes.xlsx" } });
+    expect(linkRow).toMatchObject({ drive_id: "b!d", item_id: "XL1", e_tag: '"v2"' });
+
+    // Someone renames Camera 1 in Excel and adds a row of their own.
+    const table = (await readNodeSheet(toBuffer(workbook)))!;
+    const lines = table.slice(1).map((row) => row.map(String));
+    lines[0][1] = "C-1-01";
+    lines.push(["", "Spare camera"]);
+    workbook = await writeNodeSheet(lines, toBuffer(workbook));
+    // Meanwhile Camera 2 is renamed in Walkthru.
+    vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Camera 1" }, { id: "n2", title: "Lobby camera" }]) as never);
+
+    const synced = await syncNodeSheetAction(walkthroughId);
+    expect(synced).toMatchObject({ ok: true, broughtIn: 1, clashes: [], refused: [], keptRows: 1 });
+    expect(updateNodeAction).toHaveBeenCalledWith({ nodeId: "n1", title: "C-1-01" });
+    expect(invoke).toHaveBeenCalledWith("sheet-sync", { body: { action: "driveReplace", driveId: "b!d", itemId: "XL1", eTag: '"v2"' } });
+    const after = (await readNodeSheet(toBuffer(workbook)))!;
+    expect(after.slice(1).map((row) => row[1])).toEqual(["C-1-01", "Lobby camera", "Spare camera"]);
+    expect((linkRow!.baseline as Record<string, { title: string }>).n2.title).toBe("Lobby camera");
+  });
+
+  it("a change Walkthru refuses goes back to Walkthru's value and is reported", async () => {
+    vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Camera 1" }]) as never);
+    await linkNodeSheetAction(walkthroughId);
+    const lines = (await readNodeSheet(toBuffer(workbook)))!.slice(1).map((row) => row.map(String));
+    lines[0][1] = "x".repeat(300);
+    workbook = await writeNodeSheet(lines, toBuffer(workbook));
+    vi.mocked(updateNodeAction).mockResolvedValue({ ok: false, reason: "Title too long (max 200)." });
+
+    const synced = await syncNodeSheetAction(walkthroughId);
+    expect(synced).toMatchObject({ ok: true, broughtIn: 0, refused: [{ node: "Camera 1", field: "Node", reason: "Title too long (max 200)." }] });
+    expect((await readNodeSheet(toBuffer(workbook)))![1][1]).toBe("Camera 1");
+  });
+
+  it("a save in OneDrive during the sync is a conflict, said in Walkthru's words", async () => {
+    vi.mocked(getWalkthroughDetails).mockResolvedValue(details([{ id: "n1", title: "Camera 1" }]) as never);
+    await linkNodeSheetAction(walkthroughId);
+    invoke.mockImplementationOnce(async () => ({ data: { downloadUrl: "https://dl.test/x", eTag: '"old"' }, error: null }));
+    const synced = await syncNodeSheetAction(walkthroughId);
+    expect(synced).toEqual({ ok: false, reason: "Someone saved the workbook while Walkthru was syncing. Sync again.", code: "conflict" });
+  });
+
+  it("asks to connect Microsoft when there is no sign-in", async () => {
+    vi.mocked(getWalkthroughDetails).mockResolvedValue(details([]) as never);
+    invoke.mockImplementationOnce(async () => ({
+      data: null,
+      error: { context: { json: async () => ({ error: "Connect Microsoft first.", code: "not_connected" }) } },
+    }));
+    expect(await linkNodeSheetAction(walkthroughId)).toEqual({ ok: false, reason: "Connect Microsoft first.", code: "not_connected" });
+  });
+});

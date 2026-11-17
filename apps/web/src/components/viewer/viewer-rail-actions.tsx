@@ -10,6 +10,7 @@ import { FavoriteToolsRailButton } from "./favorite-tools-rail-button";
 import { LaserRulerRailButtons } from "./laser-ruler-rail-buttons";
 import { useGuestSession } from "@/lib/use-guest-session";
 import { SaveNodeListToOneDrive } from "./save-node-list-to-onedrive";
+import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile } from "./viewer-mode";
 
@@ -202,6 +203,7 @@ export function ViewerRailActions({
             </a>
             )}
             {deviceFile ? null : <SaveNodeListToOneDrive walkthroughId={walkthroughId} />}
+            {deviceFile ? null : <SyncNodeListWithExcel walkthroughId={walkthroughId} />}
           </div>
         ) : null}
         <button
