@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
-import { compareTags, nodeListRows, nodesOnPage } from "./nodeList";
+import { compareTags, nodeListRows, nodePlaceLine, nodesOnPage } from "./nodeList";
 
 function node(id: string, title: string, extra: Partial<LocalNode> = {}): LocalNode {
   return {
@@ -78,5 +78,13 @@ describe("nodesOnPage", () => {
     expect(nodesOnPage(nodes, "f1", 0).map((n) => n.id)).toEqual(["a", "e"]);
     expect(nodesOnPage(nodes, "f1", 1).map((n) => n.id)).toEqual(["b"]);
     expect(nodesOnPage(nodes, "f1", 2)).toEqual([]);
+  });
+});
+
+describe("nodePlaceLine", () => {
+  it("names each part that is set, in order", () => {
+    expect(nodePlaceLine({ building: "A", wing: "East", floor_label: "2" })).toBe("Building A · Wing East · Floor 2");
+    expect(nodePlaceLine({ building: " A ", wing: "", floor_label: null })).toBe("Building A");
+    expect(nodePlaceLine({ building: null, wing: undefined, floor_label: "  " })).toBeNull();
   });
 });

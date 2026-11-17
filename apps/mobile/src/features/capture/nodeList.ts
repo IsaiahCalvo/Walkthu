@@ -57,3 +57,13 @@ export function nodesOnPage(nodes: readonly LocalNode[], floorId: string | null,
     (node) => !node.deleted_at && node.page_index === pageIndex && (!node.floor_id || node.floor_id === floorId),
   );
 }
+
+/** "Building A · Wing East · Floor 2" from the server's copies, or null when none is set. */
+export function nodePlaceLine(node: Pick<LocalNode, "building" | "wing" | "floor_label">) {
+  const parts = [
+    node.building?.trim() ? `Building ${node.building.trim()}` : null,
+    node.wing?.trim() ? `Wing ${node.wing.trim()}` : null,
+    node.floor_label?.trim() ? `Floor ${node.floor_label.trim()}` : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}

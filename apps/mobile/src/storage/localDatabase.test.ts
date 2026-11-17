@@ -717,7 +717,7 @@ describe("mobile local outbox database", () => {
   });
 
   it("reads walkthroughs and children only through the active principal's access map", async () => {
-    const { listCachedWalkthroughs, listNodes, listNotes } =
+    const { listCachedWalkthroughs, listNodes, listNotes, listMediaAssets } =
       await importLocalDatabase();
 
     await listCachedWalkthroughs("user-1");
@@ -743,6 +743,14 @@ describe("mobile local outbox database", () => {
       expect.stringContaining("walkthrough_cache_access"),
       ["wt-shared", "user-1"],
     );
+
+    await listMediaAssets("wt-shared", "user-1");
+    expect(sqliteMock.db.getAllAsync).toHaveBeenNthCalledWith(
+      4,
+      expect.stringContaining("walkthrough_cache_access"),
+      ["wt-shared", "user-1"],
+    );
+    expect(String(sqliteMock.db.getAllAsync.mock.calls[3]?.[0])).toContain("deleted_at is null");
   });
 
   it("can reset a terminal outbox row for manual retry", async () => {

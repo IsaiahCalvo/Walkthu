@@ -45,6 +45,13 @@ export type LocalNode = {
   node_type_id: string | null;
   /** Room or area the node is in (KAL-587). */
   location: string | null;
+  /**
+   * Building, Wing and Floor, set per page on the web and copied onto the node
+   * by the server (KAL-587). The phone only shows them; it never writes them.
+   */
+  building?: string | null;
+  wing?: string | null;
+  floor_label?: string | null;
 };
 
 /** A Category the signed-in user can put on a node, cached for offline use. */
@@ -68,6 +75,9 @@ export type RemoteNodeRow = {
   page_index: number;
   node_type_id: string | null;
   location?: string | null;
+  building?: string | null;
+  wing?: string | null;
+  floor_label?: string | null;
   updated_at: string;
   deleted_at: string | null;
 };
@@ -79,6 +89,16 @@ export type LocalNote = {
   text: string;
   synced: number;
   base_updated_at: string | null;
+  deleted_at: string | null;
+};
+
+/** One typed note as the server returns it, for merging into the phone copy. */
+export type RemoteNoteRow = {
+  id: string;
+  walkthrough_id: string;
+  node_id: string | null;
+  text: string | null;
+  updated_at: string;
   deleted_at: string | null;
 };
 
@@ -224,7 +244,10 @@ async function initializeLocalDatabaseOnce() {
       base_updated_at text,
       deleted_at text,
       node_type_id text,
-      location text
+      location text,
+      building text,
+      wing text,
+      floor_label text
     );
 
     create table if not exists node_type_cache (
@@ -346,6 +369,9 @@ async function ensureOfflineMutationColumns(db: SQLite.SQLiteDatabase) {
     ["deleted_at", "text"],
     ["node_type_id", "text"],
     ["location", "text"],
+    ["building", "text"],
+    ["wing", "text"],
+    ["floor_label", "text"],
   ]);
   await ensureColumns(db, "notes", [
     ["base_updated_at", "text"],
@@ -796,6 +822,35 @@ export async function listNotes(walkthroughId: string, userId: string) {
   );
 }
 
+/** A photo or video taken on this phone, kept for offline use until it uploads. */
+export type LocalMediaAsset = {
+  id: string;
+  walkthrough_id: string;
+  node_id: string | null;
+  kind: "photo" | "video";
+  local_path: string;
+  captured_at_ms: number;
+  synced: number;
+  deleted_at: string | null;
+};
+
+/** The photos and videos taken on this phone for a walkthrough, newest first. */
+export async function listMediaAssets(walkthroughId: string, userId: string) {
+  const db = await database();
+  return db.getAllAsync<LocalMediaAsset>(
+    `select media.* from media_assets media
+     where media.walkthrough_id = ?
+       and media.deleted_at is null
+       and exists (
+         select 1 from walkthrough_cache_access cache_access
+         where cache_access.walkthrough_id = media.walkthrough_id
+           and cache_access.user_id = ?
+       )
+     order by media.rowid desc`,
+    [walkthroughId, userId],
+  );
+}
+
 export async function getLocalAudioRecording(id: string) {
   const db = await database();
   return db.getFirstAsync<LocalAudioRecording>(
@@ -983,6 +1038,67 @@ export async function applyRemoteNodes(
           ...nodeEntities,
           row.updated_at,
         ],
+      );
+      // The server owns these copies, so they come down even while a local
+      // edit to the same node waits to sync, but never from an older web copy.
+      await transaction.runAsync(
+        `update nodes set building = ?, wing = ?, floor_label = ?
+         where id = ? and walkthrough_id = ?
+           and (base_updated_at is null or base_updated_at <= ?)`,
+        [row.building ?? null, row.wing ?? null, row.floor_label ?? null, row.id, walkthroughId, row.updated_at],
+      );
+    }
+  });
+}
+
+/**
+ * Merges the server's typed notes for one walkthrough into the phone copy,
+ * by the same rules as nodes: a note with a local change that hasn't synced
+ * keeps the local change, an older web copy never wins, and a note deleted on
+ * the web goes. Notes with no text (drawings) stay on the web.
+ */
+export async function applyRemoteNotes(
+  walkthroughId: string,
+  rows: readonly RemoteNoteRow[],
+) {
+  const db = await database();
+  const noteEntities = MOBILE_REVISION_ENTITY_REGISTRY.noteBlock.outboxAliases;
+  const entityPlaceholders = noteEntities.map(() => "?").join(", ");
+  const localIsClean = `notes.synced = 1
+    and not exists (
+      select 1 from outbox pending
+      where pending.entity_id = notes.id
+        and pending.entity in (${entityPlaceholders})
+        and pending.state in ('pending', 'retrying', 'dead_letter')
+    )
+    and (notes.base_updated_at is null or notes.base_updated_at <= ?)`;
+  await runInLocalTransaction(db, async (transaction) => {
+    for (const row of rows) {
+      if (row.walkthrough_id !== walkthroughId) continue;
+      if (row.deleted_at !== null) {
+        await transaction.runAsync(
+          `update notes
+           set deleted_at = ?, base_updated_at = ?
+           where id = ?
+             and walkthrough_id = ?
+             and deleted_at is null
+             and ${localIsClean}`,
+          [row.deleted_at, row.updated_at, row.id, walkthroughId, ...noteEntities, row.updated_at],
+        );
+        continue;
+      }
+      if (row.text === null || row.text.trim() === "") continue;
+      await transaction.runAsync(
+        `insert into notes (id, walkthrough_id, node_id, text, synced, base_updated_at, deleted_at)
+         values (?, ?, ?, ?, 1, ?, null)
+         on conflict (id) do update set
+           node_id = excluded.node_id,
+           text = excluded.text,
+           base_updated_at = excluded.base_updated_at
+         where notes.walkthrough_id = excluded.walkthrough_id
+           and notes.deleted_at is null
+           and ${localIsClean}`,
+        [row.id, walkthroughId, row.node_id, row.text, row.updated_at, ...noteEntities, row.updated_at],
       );
     }
   });

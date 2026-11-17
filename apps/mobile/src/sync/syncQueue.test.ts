@@ -82,6 +82,7 @@ const mocks = vi.hoisted(() => {
     floorQuery,
     nodeTypeLookup: vi.fn(),
     applyRemoteNodes: vi.fn(),
+    applyRemoteNotes: vi.fn(),
     replaceCachedNodeTypes: vi.fn(),
   };
 });
@@ -157,6 +158,7 @@ vi.mock("@/storage/localDatabase", () => ({
   replaceCachedWalkthroughAccess: mocks.replaceCachedWalkthroughAccess,
   getLocalAudioRecording: mocks.getLocalAudioRecording,
   applyRemoteNodes: mocks.applyRemoteNodes,
+  applyRemoteNotes: mocks.applyRemoteNotes,
   replaceCachedNodeTypes: mocks.replaceCachedNodeTypes,
 }));
 
@@ -245,6 +247,7 @@ beforeEach(() => {
     error: null,
   });
   mocks.applyRemoteNodes.mockReset().mockResolvedValue(undefined);
+  mocks.applyRemoteNotes.mockReset().mockResolvedValue(undefined);
   mocks.replaceCachedNodeTypes.mockReset().mockResolvedValue(undefined);
   mocks.tableApi.upsert.mockReset().mockResolvedValue({ error: null });
   mocks.tableApi.update.mockReset().mockReturnValue(mocks.tableApi);
@@ -2156,7 +2159,7 @@ function walkthroughRow(id: string, updatedAt: string) {
 }
 
 describe("mobile node refresh", () => {
-  function pullMocks(nodePages: unknown[][]) {
+  function pullMocks(nodePages: unknown[][], notePages: unknown[][] = []) {
     const typeResults = [
       { data: [{ id: "type-1", walkthrough_id: null, template_id: "t-1", name: "Camera", color: "#00f", sort_order: null }], error: null },
       { data: [{ id: "type-2", walkthrough_id: "wt-1", template_id: null, name: "Door", color: null, sort_order: 3 }], error: null },
@@ -2185,6 +2188,15 @@ describe("mobile node refresh", () => {
         };
         return query;
       }
+      if (table === "notes") {
+        const query = {
+          select: () => query,
+          eq: () => query,
+          order: () => query,
+          range: () => Promise.resolve({ data: notePages.shift() ?? [], error: null }),
+        };
+        return query;
+      }
       return mocks.tableApi;
     });
     return ranges;
@@ -2192,11 +2204,13 @@ describe("mobile node refresh", () => {
 
   it("caches the walkthrough's Categories and merges its nodes", async () => {
     const node = { id: "node-1", walkthrough_id: "wt-1", node_type_id: "type-1" };
-    pullMocks([[node]]);
+    const note = { id: "note-9", walkthrough_id: "wt-1", node_id: "node-1", text: "From the web" };
+    pullMocks([[node]], [[note]]);
 
     await expect(
       refreshWalkthroughNodes({ userId: "owner-1", walkthroughId: "wt-1" }),
-    ).resolves.toEqual({ nodeTypes: 2, nodes: 1 });
+    ).resolves.toEqual({ nodeTypes: 2, nodes: 1, notes: 1 });
+    expect(mocks.applyRemoteNotes).toHaveBeenCalledWith("wt-1", [note]);
 
     expect(mocks.replaceCachedNodeTypes).toHaveBeenCalledWith("owner-1", "wt-1", [
       expect.objectContaining({ id: "type-1", name: "Camera", sort_order: 0 }),
@@ -2232,5 +2246,6 @@ describe("mobile node refresh", () => {
     ).rejects.toThrow("Session changed");
     expect(mocks.replaceCachedNodeTypes).not.toHaveBeenCalled();
     expect(mocks.applyRemoteNodes).not.toHaveBeenCalled();
+    expect(mocks.applyRemoteNotes).not.toHaveBeenCalled();
   });
 });
