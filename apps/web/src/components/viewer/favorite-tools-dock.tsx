@@ -1026,7 +1026,7 @@ export function FavoriteToolsDock({
                           if (reorder.shouldSuppressClick()) return;
                           applyFavorite(favorite);
                         }}
-                        className="relative flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                        className="relative flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
                       >
                         <FavoriteToolFace favorite={favorite} tool={tool} />
                       </button>

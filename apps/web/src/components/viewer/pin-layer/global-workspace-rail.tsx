@@ -149,9 +149,10 @@ export function GlobalWorkspaceRail({
                   type="button"
                   onClick={() => onSelectTab(tab.id)}
                   aria-pressed={isActive}
-                  // Hover comes from the shared state rule. The old inline
-                  // mouseenter fill stuck on a tab clicked while hovered.
-                  className={`flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-2 py-[10px] text-[11px] transition-colors ${isActive ? "" : "hover:bg-[var(--bg-elev-1)]"}`}
+                  // Hover and press come from the shared state rule (the old
+                  // inline mouseenter fill stuck on a tab clicked while
+                  // hovered); the open tab takes the one selected fill.
+                  className={`flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-2 py-[10px] text-[11px] transition-colors ${isActive ? "bg-[var(--accent-bg)]" : ""}`}
                   style={{
                     color: isActive ? RAIL_TEXT : RAIL_TEXT_MUTED,
                     fontWeight: isActive ? 500 : 400,

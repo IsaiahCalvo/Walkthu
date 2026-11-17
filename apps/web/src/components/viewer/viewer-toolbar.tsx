@@ -417,7 +417,7 @@ function ToolbarToolButton({
         data-tool={tool.id}
         data-active={isActive}
         aria-label={tool.ariaLabel}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--accent)]"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] data-[active=true]:bg-[var(--accent-bg)] data-[active=true]:text-[var(--accent)]"
       >
         <ViewerToolIcon icon={tool.icon} />
       </button>
@@ -601,7 +601,7 @@ export function ViewerToolbar({
                     aria-label="Draw tools"
                     aria-pressed={activeGroup === "draw"}
                     onClick={() => handleClick(drawTool.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
                   >
                     <ViewerToolIcon icon="survey-pen" />
                   </button>
@@ -612,7 +612,7 @@ export function ViewerToolbar({
                     aria-label="Shape tools"
                     aria-pressed={activeGroup === "shapes"}
                     onClick={() => handleClick(shapeTool.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
                   >
                     <ViewerToolIcon icon="shape-rect" />
                   </button>
@@ -623,7 +623,7 @@ export function ViewerToolbar({
                     aria-label="Text tools"
                     aria-pressed={activeGroup === "text"}
                     onClick={() => handleClick(textTool.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="flex h-9 w-9 items-center justify-center rounded-sm text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
                   >
                     <ViewerToolIcon icon="survey-text" />
                   </button>
@@ -701,7 +701,7 @@ export function ViewerToolbar({
                     }
                     aria-pressed={favoriteTools.visible}
                     onClick={() => favoriteStore.toggleVisible()}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--bg-elev-2)] aria-pressed:text-[var(--accent)]"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
                   >
                     <FavoriteDockIcon />
                   </button>
