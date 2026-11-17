@@ -3,8 +3,21 @@ import Link from "next/link";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
-import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
+import {
+  AUTH_CARD,
+  AUTH_COLUMN,
+  AUTH_ERROR,
+  AUTH_FOOT,
+  AUTH_INPUT,
+  AUTH_LABEL,
+  AUTH_LINK,
+  AUTH_PAGE,
+  AUTH_PRIMARY,
+  AUTH_PROVIDER,
+  AUTH_SUB,
+  AUTH_TITLE,
+} from "@/components/auth/auth-look";
 import {
   enabledOAuthProviders,
   OAUTH_PROVIDER_LABELS,
@@ -27,18 +40,6 @@ type AuthPageProps = {
   }>;
 };
 
-const inputClassName =
-  "mt-2 h-10 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]";
-
-const labelClassName =
-  "mt-4 block text-[12px] font-medium text-[var(--text-secondary)] sm:mt-5";
-
-const secondaryButtonClassName =
-  "mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--state-pressed)] active:transition-none";
-
-const formClassName =
-  "rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)]";
-
 export default async function AuthPage({ searchParams }: AuthPageProps) {
   const { error, view, next: nextParam, domain } = await searchParams;
   // Where sign-in returns to, such as a Company invite. Home when unset.
@@ -56,218 +57,208 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
   const isForgotView = view === "forgot";
   const isCompanyView = view === "company";
   const oauthProviders = enabledOAuthProviders();
+  const errorBox = error ? (
+    <p role="alert" className={AUTH_ERROR}>
+      {error}
+    </p>
+  ) : null;
+  const backToSignIn = (
+    <div className={AUTH_FOOT}>
+      <Link href={authHref()} className={AUTH_LINK}>
+        Back to sign in
+      </Link>
+    </div>
+  );
 
   return (
-    <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas-deep)] text-[var(--text-primary)]">
+    <main className={AUTH_PAGE}>
       <DeviceCacheReset />
-      <div className="mx-auto grid min-h-full w-full max-w-6xl items-center gap-5 px-5 py-6 sm:gap-8 sm:py-10 lg:grid-cols-[0.92fr_1.08fr]">
-        <section className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)] sm:p-6">
-          {/* On a phone the intro is short, so the form shows without a scroll. */}
-          <div className="flex flex-col justify-between sm:min-h-[360px]">
-            <div>
-              <Link
-                href="/"
-                aria-label="Walkthru home"
-                className="-m-1 inline-flex rounded-md p-1 text-[var(--text-primary)] transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] active:transition-none"
-              >
-                <WalkthroughLogo size={28} />
-              </Link>
-              <h1 className="mt-4 max-w-xl text-2xl font-semibold tracking-normal sm:mt-8 sm:text-4xl">
-                {WALKTHRU_TAGLINE}
-              </h1>
-              <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--text-muted)] max-sm:hidden sm:mt-5 sm:text-base sm:leading-7">
-                {WALKTHRU_INTRO}
-              </p>
-            </div>
-            <p className="mt-3 text-[12px] leading-5 text-[var(--text-muted)] sm:mt-10">
-              {isCreateView
-                ? "Already have one from Survey or Plot? Sign in with it."
-                : `Sign in with your ${SUITE_ACCOUNT_NAME}. It is the same account on web and phone.`}
+      <div className={AUTH_COLUMN}>
+        <Link
+          href="/"
+          aria-label="Walkthru home"
+          className="mb-5 inline-flex self-center rounded-[6px] p-1 text-[var(--ink)]"
+        >
+          <WalkthroughLogo size={24} />
+        </Link>
+
+        {isForgotView ? (
+          <form action={requestPasswordResetAction} className={AUTH_CARD}>
+            <h1 className={AUTH_TITLE}>Reset password</h1>
+            <p className={AUTH_SUB}>
+              Enter your email and we will send you a link to choose a new
+              password.
             </p>
-          </div>
-        </section>
+            {errorBox}
+            <label className={AUTH_LABEL} htmlFor="forgot-email">
+              Email
+            </label>
+            <input
+              id="forgot-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              className={AUTH_INPUT}
+            />
+            <button className={AUTH_PRIMARY}>Send reset link</button>
+            {backToSignIn}
+          </form>
+        ) : isCompanyView ? (
+          <form action={signInWithCompanyAction} className={AUTH_CARD}>
+            {nextField}
+            <h1 className={AUTH_TITLE}>Company sign-in</h1>
+            <p className={AUTH_SUB}>
+              For companies that set up their own sign-in, such as Microsoft
+              Entra. You go to your company&apos;s page, then come back here.
+            </p>
+            {errorBox}
+            <label className={AUTH_LABEL} htmlFor="company-domain">
+              Work email or company domain
+            </label>
+            <input
+              id="company-domain"
+              name="company"
+              required
+              autoComplete="email"
+              placeholder="you@company.com"
+              defaultValue={domain ?? ""}
+              className={AUTH_INPUT}
+            />
+            <button className={AUTH_PRIMARY}>Continue</button>
+            {backToSignIn}
+          </form>
+        ) : (
+          <div className={AUTH_CARD}>
+            {isCreateView ? (
+              <form action={signUpAction}>
+                {nextField}
+                <h1 className={AUTH_TITLE}>Create account</h1>
+                <p className={AUTH_SUB}>
+                  One free {SUITE_ACCOUNT_NAME} for Survey, Walkthru and Plot.
+                </p>
+                {errorBox}
+                <label className={AUTH_LABEL} htmlFor="signup-name">
+                  Name
+                </label>
+                <input
+                  id="signup-name"
+                  name="displayName"
+                  autoComplete="name"
+                  className={AUTH_INPUT}
+                />
+                <label className={AUTH_LABEL} htmlFor="signup-email">
+                  Email
+                </label>
+                <input
+                  id="signup-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  className={AUTH_INPUT}
+                />
+                <NewPasswordFields
+                  idPrefix="signup"
+                  inputClassName={AUTH_INPUT}
+                  labelClassName={AUTH_LABEL}
+                />
+                <button className={AUTH_PRIMARY}>Create account</button>
+              </form>
+            ) : (
+              <form action={signInAction}>
+                {nextField}
+                <h1 className={AUTH_TITLE}>Welcome back</h1>
+                <p className={AUTH_SUB}>Sign in to your {SUITE_ACCOUNT_NAME}</p>
+                {errorBox}
+                <label className={AUTH_LABEL} htmlFor="signin-email">
+                  Email
+                </label>
+                <input
+                  id="signin-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  className={AUTH_INPUT}
+                />
+                <label className={AUTH_LABEL} htmlFor="signin-password">
+                  Password
+                </label>
+                <input
+                  id="signin-password"
+                  name="password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  className={AUTH_INPUT}
+                />
+                <button className={AUTH_PRIMARY}>Sign in</button>
+              </form>
+            )}
 
-        <section className="mx-auto w-full max-w-md">
-          {isForgotView ? (
-            <form action={requestPasswordResetAction} className={formClassName}>
-              <h2 className="text-[15px] font-semibold">Reset password</h2>
-              <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
-                Enter your email and we will send you a link to choose a new
-                password.
-              </p>
-              <label className={labelClassName} htmlFor="forgot-email">
-                Email
-              </label>
-              <input
-                id="forgot-email"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                className={inputClassName}
-              />
-              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
-                Send reset link
-              </button>
-              <Link href={authHref()} className={secondaryButtonClassName}>
-                Back to sign in
-              </Link>
-            </form>
-          ) : isCompanyView ? (
-            <form action={signInWithCompanyAction} className={formClassName}>
-              {nextField}
-              <h2 className="text-[15px] font-semibold">Company sign-in</h2>
-              <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
-                For companies that set up their own sign-in, such as Microsoft
-                Entra. You go to your company&apos;s page, then come back here.
-              </p>
-              <label className={labelClassName} htmlFor="company-domain">
-                Work email or company domain
-              </label>
-              <input
-                id="company-domain"
-                name="company"
-                required
-                autoComplete="email"
-                placeholder="you@company.com"
-                defaultValue={domain ?? ""}
-                className={inputClassName}
-              />
-              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
-                Continue
-              </button>
-              <Link href={authHref()} className={secondaryButtonClassName}>
-                Back to sign in
-              </Link>
-            </form>
-          ) : isCreateView ? (
-            <form action={signUpAction} className={formClassName}>
-              {nextField}
-              <h2 className="text-[15px] font-semibold">Create account</h2>
-              <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
-                One free {SUITE_ACCOUNT_NAME} for Survey, Walkthru and Plot.
-              </p>
-              <label className={labelClassName} htmlFor="signup-name">
-                Name
-              </label>
-              <input
-                id="signup-name"
-                name="displayName"
-                autoComplete="name"
-                className={inputClassName}
-              />
-              <label className={labelClassName} htmlFor="signup-email">
-                Email
-              </label>
-              <input
-                id="signup-email"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                className={inputClassName}
-              />
-              <NewPasswordFields
-                idPrefix="signup"
-                inputClassName={inputClassName}
-                labelClassName={labelClassName}
-              />
-              <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
-                Create account
-              </button>
-              <Link
-                href={authHref()}
-                className="mt-3 flex h-10 w-full items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--state-pressed)] active:transition-none"
-              >
-                Back to sign in
-              </Link>
-            </form>
-          ) : (
-            <form action={signInAction} className={formClassName}>
-              {nextField}
-              <h2 className="text-[15px] font-semibold">Sign in</h2>
-              <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
-                Continue to your workspace.
-              </p>
-              <label className={labelClassName} htmlFor="signin-email">
-                Email
-              </label>
-              <input
-                id="signin-email"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                className={inputClassName}
-              />
-              <label className={labelClassName} htmlFor="signin-password">
-                Password
-              </label>
-              <input
-                id="signin-password"
-                name="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                className={inputClassName}
-              />
-              <div className="mt-2 flex justify-end">
-                <Link
-                  href={authHref("forgot")}
-                  className="text-[12px] font-medium text-[var(--text-secondary)] underline-offset-2 hover:text-[var(--text-primary)] hover:underline active:text-[var(--accent)]"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <button className="mt-5 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
-                Sign in
-              </button>
-              <Link
-                href={authHref("create")}
-                className="mt-3 flex h-10 w-full items-center justify-center rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elev-2)] active:bg-[var(--state-pressed)] active:transition-none"
-              >
-                Create account
-              </Link>
-            </form>
-          )}
-
-          {!isForgotView && !isCompanyView ? (
-            <form
-              action={signInWithOAuthAction}
-              className={`${formClassName} mt-4`}
+            <div
+              className="my-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]"
+              aria-hidden="true"
             >
-              {nextField}
-              <p className="text-[12px] font-medium text-[var(--text-secondary)]">
-                Or continue with
-              </p>
-              {oauthProviders.map((provider) => (
-                <button
-                  key={provider}
-                  name="provider"
-                  value={provider}
-                  className={secondaryButtonClassName}
-                >
-                  <OAuthProviderIcon provider={provider} />
-                  {OAUTH_PROVIDER_LABELS[provider]}
-                </button>
-              ))}
-              <Link href={authHref("company")} className={secondaryButtonClassName}>
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16" />
-                  <path d="M15 9h4a1 1 0 0 1 1 1v11" />
-                  <path d="M3 21h18M8 8h3M8 12h3M8 16h3" />
-                </svg>
-                Your company&apos;s sign-in
-              </Link>
-            </form>
-          ) : null}
+              <span className="h-px flex-1 bg-[var(--rule)]" />
+              or
+              <span className="h-px flex-1 bg-[var(--rule)]" />
+            </div>
 
-          {error ? (
-            <p className="mt-5 rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] leading-6 text-[var(--text-primary)]">
-              {error}
+            {oauthProviders.length ? (
+              <form action={signInWithOAuthAction}>
+                {nextField}
+                {oauthProviders.map((provider) => (
+                  <button
+                    key={provider}
+                    name="provider"
+                    value={provider}
+                    className={AUTH_PROVIDER}
+                  >
+                    <OAuthProviderIcon provider={provider} />
+                    {OAUTH_PROVIDER_LABELS[provider]}
+                  </button>
+                ))}
+              </form>
+            ) : null}
+            <p className="mt-3 text-center text-[12.5px]">
+              <Link href={authHref("company")} className={AUTH_LINK}>
+                Sign in with your company&apos;s sign-in
+              </Link>
             </p>
-          ) : null}
-        </section>
+
+            <div className={AUTH_FOOT}>
+              {isCreateView ? (
+                <p>
+                  Already have one from Survey or Plot?{" "}
+                  <Link href={authHref()} className={AUTH_LINK}>
+                    Sign in
+                  </Link>
+                </p>
+              ) : (
+                <>
+                  <p>
+                    Don&apos;t have an account?{" "}
+                    <Link href={authHref("create")} className={AUTH_LINK}>
+                      Create an account
+                    </Link>
+                  </p>
+                  <Link href={authHref("forgot")} className={AUTH_LINK}>
+                    Forgot password?
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+        <p className="mt-4 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
+          The same {SUITE_ACCOUNT_NAME} works in Walkthru, Survey and Plot, on
+          web and phone.
+        </p>
       </div>
     </main>
   );
