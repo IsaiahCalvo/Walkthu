@@ -71,7 +71,7 @@ import { CategoryChips } from "./CategoryChips";
 import { PlanView } from "./PlanView";
 import { PageCard } from "./PageCard";
 import { MediaStrip } from "./MediaStrip";
-import { nodeListRows, nodesOnPage } from "./nodeList";
+import { nodeListRows, nodePlaceLine, nodesOnPage } from "./nodeList";
 import {
   runRecordingStartOnce,
   startMasterAudioRecording,
@@ -767,6 +767,12 @@ export function CaptureScreen({
             <MediaStrip media={selectedMedia} />
           </>
         ) : null}
+        {suiteOn && selectedNode && nodePlaceLine(selectedNode) ? (
+          <>
+            <SectionLabel>Building, Wing, Floor</SectionLabel>
+            <Text style={styles.placeLine}>{nodePlaceLine(selectedNode)}</Text>
+          </>
+        ) : null}
         {suiteOn ? (
           <>
             <SectionLabel>Location</SectionLabel>
@@ -1114,6 +1120,7 @@ const useStyles = makeStyles((colors) => ({
   nodeRowText: { flex: 1, minWidth: 0, gap: 2 },
   nodeRowTitle: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   nodeRowDetail: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
+  placeLine: { fontFamily: fonts.regular, fontSize: 15, color: colors.inkSoft },
   nodeRowCount: { flexDirection: "row", alignItems: "center", gap: 3 },
   nodeRowCountText: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
   nodeRowPage: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },

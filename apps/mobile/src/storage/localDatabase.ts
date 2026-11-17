@@ -45,6 +45,13 @@ export type LocalNode = {
   node_type_id: string | null;
   /** Room or area the node is in (KAL-587). */
   location: string | null;
+  /**
+   * Building, Wing and Floor, set per page on the web and copied onto the node
+   * by the server (KAL-587). The phone only shows them; it never writes them.
+   */
+  building?: string | null;
+  wing?: string | null;
+  floor_label?: string | null;
 };
 
 /** A Category the signed-in user can put on a node, cached for offline use. */
@@ -68,6 +75,9 @@ export type RemoteNodeRow = {
   page_index: number;
   node_type_id: string | null;
   location?: string | null;
+  building?: string | null;
+  wing?: string | null;
+  floor_label?: string | null;
   updated_at: string;
   deleted_at: string | null;
 };
@@ -224,7 +234,10 @@ async function initializeLocalDatabaseOnce() {
       base_updated_at text,
       deleted_at text,
       node_type_id text,
-      location text
+      location text,
+      building text,
+      wing text,
+      floor_label text
     );
 
     create table if not exists node_type_cache (
@@ -346,6 +359,9 @@ async function ensureOfflineMutationColumns(db: SQLite.SQLiteDatabase) {
     ["deleted_at", "text"],
     ["node_type_id", "text"],
     ["location", "text"],
+    ["building", "text"],
+    ["wing", "text"],
+    ["floor_label", "text"],
   ]);
   await ensureColumns(db, "notes", [
     ["base_updated_at", "text"],
@@ -1012,6 +1028,14 @@ export async function applyRemoteNodes(
           ...nodeEntities,
           row.updated_at,
         ],
+      );
+      // The server owns these copies, so they come down even while a local
+      // edit to the same node waits to sync, but never from an older web copy.
+      await transaction.runAsync(
+        `update nodes set building = ?, wing = ?, floor_label = ?
+         where id = ? and walkthrough_id = ?
+           and (base_updated_at is null or base_updated_at <= ?)`,
+        [row.building ?? null, row.wing ?? null, row.floor_label ?? null, row.id, walkthroughId, row.updated_at],
       );
     }
   });

@@ -233,6 +233,25 @@ describe("phone node Category (real SQLite)", () => {
     expect(await local.listNodes(WALKTHROUGH, OWNER)).toHaveLength(0);
   });
 
+  it("brings Building, Wing and Floor down, even past an unsynced phone edit, never from an older copy", async () => {
+    const local = await load();
+    const id = remoteNode().id;
+    await local.applyRemoteNodes(WALKTHROUGH, [
+      remoteNode({ building: "A", wing: "East", floor_label: "2", updated_at: "2026-11-15T10:30:00.000+00:00" }),
+    ]);
+    expect((await local.listNodes(WALKTHROUGH, OWNER))[0]).toMatchObject({ building: "A", wing: "East", floor_label: "2" });
+    await local.applyRemoteNodes(WALKTHROUGH, [remoteNode({ building: "Old" })]);
+    expect((await local.listNodes(WALKTHROUGH, OWNER))[0].building).toBe("A");
+
+    await local.updateNode({ id, walkthroughId: WALKTHROUGH, ownerId: OWNER, nodeTypeId: DOOR });
+    await local.applyRemoteNodes(WALKTHROUGH, [
+      remoteNode({ building: "B", wing: null, floor_label: "3", updated_at: "2026-11-15T11:00:00.000+00:00" }),
+    ]);
+    const [edited] = await local.listNodes(WALKTHROUGH, OWNER);
+    expect(edited).toMatchObject({ node_type_id: DOOR, building: "B", wing: null, floor_label: "3" });
+
+  });
+
   it("does not insert a node that was already deleted on the web", async () => {
     const local = await load();
     await local.applyRemoteNodes(WALKTHROUGH, [
