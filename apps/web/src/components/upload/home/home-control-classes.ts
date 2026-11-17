@@ -28,7 +28,7 @@ export const SELECT_FIELD = `${FIELD_BASE} enabled:hover:border-[var(--edge)] fo
 // line on whatever sits behind it; the coral one is the page's one main
 // action; the red one deletes. globals.css gives each its hover and press.
 // Each size is one class list, so no two heights or paddings ever fight.
-type ButtonKind = "ghost" | "primary" | "danger" | "danger-outline";
+type ButtonKind = "ghost" | "primary" | "danger" | "danger-outline" | "accent-outline";
 type ButtonSize = "xs" | "sm" | "md";
 const BUTTON_SHAPE =
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border font-semibold leading-none disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:h-3.5 [&_svg]:w-3.5";
@@ -42,6 +42,8 @@ const BUTTON_KIND: Record<ButtonKind, string> = {
   primary: "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]",
   danger: "border-[var(--destructive)] bg-[var(--destructive)] text-[var(--on-destructive)]",
   "danger-outline": "border-[var(--danger-text)] text-[var(--danger-text)]",
+  /** Survey's Sign in button: a coral line and coral words, no fill. */
+  "accent-outline": "border-[var(--accent)] text-[var(--accent)]",
 };
 export function buttonClass(kind: ButtonKind = "ghost", size: ButtonSize = "sm"): string {
   return `${BUTTON_SHAPE} ${BUTTON_SIZE[size]} ${BUTTON_KIND[kind]}`;
