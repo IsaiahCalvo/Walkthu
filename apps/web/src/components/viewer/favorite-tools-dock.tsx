@@ -726,6 +726,28 @@ export function FavoriteToolsDock({
     move: store.moveFavorite,
   });
 
+  // At rest a side dock is as tall as its pins, as Survey's is. While it is
+  // carried or settling it keeps a fixed column (h-72) for the drag morph,
+  // so when that ends its height eases to the pins instead of jumping.
+  const dockHeightRef = useRef<{ tall: boolean; height: number }>({ tall: false, height: 0 });
+  const sideColumnTall =
+    (drag?.activated ? (drag.target ?? state.placement) : state.placement) !== "bottom" &&
+    (Boolean(drag?.activated) || settling);
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    if (!dock) return;
+    const height = dock.offsetHeight;
+    const before = dockHeightRef.current;
+    dockHeightRef.current = { tall: sideColumnTall, height };
+    if (!before.tall || sideColumnTall || state.placement === "bottom") return;
+    if (prefersReducedMotion() || typeof dock.animate !== "function") return;
+    if (Math.abs(before.height - height) < 1) return;
+    dock.animate([{ height: `${before.height}px` }, { height: `${height}px` }], {
+      duration: 200,
+      easing: "cubic-bezier(0.33, 1, 0.68, 1)",
+    });
+  });
+
   if (!state.visible) return null;
 
   const dragActive = Boolean(drag?.activated && !settling);
@@ -931,7 +953,7 @@ export function FavoriteToolsDock({
           }
           className={`pointer-events-auto relative flex ${collapseTowardBottom ? "items-end" : "items-center"} ${
             vertical
-              ? `h-72 w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
+              ? `${sideColumnTall ? "h-72" : "h-auto"} w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
               : dragActive
                 ? "h-12 w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
                 : "h-full w-max flex-row justify-center bg-transparent px-2"
