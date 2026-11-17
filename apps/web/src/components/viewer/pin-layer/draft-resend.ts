@@ -1,0 +1,144 @@
+import { useEffect } from "react";
+import {
+  updateNodeAction,
+  upsertNodeNotesAction,
+  upsertWalkthroughNotesAction,
+} from "@/app/actions/node-actions";
+import { clearDraft, readDraft } from "./pin-draft-persistence";
+import { enqueueNoteSave } from "./note-save-queue";
+
+/**
+ * Sends again what was typed while offline (KAL-684).
+ *
+ * Intended UX: notes and Node titles typed with no connection are kept as
+ * drafts on this device (pin-draft-persistence.ts), and the editors show them
+ * again on reopen. They used to reach the server only if the user typed in
+ * that field again. Now every draft left for a walkthrough is sent when the
+ * walkthrough opens and whenever the connection comes back, and cleared once
+ * the server has it (unless the user changed it again meanwhile).
+ *
+ * Notes go through the same per-field save queue as the editors, so a resend
+ * never races an editor's own save. A connection failure stops the run. A
+ * refused title draft is cleared (the title field already went back to the
+ * saved one); a refused note stays on the device, so no typed words are lost.
+ */
+
+type ResendActions = {
+  upsertWalkthroughNotes: typeof upsertWalkthroughNotesAction;
+  upsertNodeNotes: typeof upsertNodeNotesAction;
+  updateNode: typeof updateNodeAction;
+};
+
+const DEFAULT_ACTIONS: ResendActions = {
+  upsertWalkthroughNotes: upsertWalkthroughNotesAction,
+  upsertNodeNotes: upsertNodeNotesAction,
+  updateNode: updateNodeAction,
+};
+
+type DraftTarget =
+  | { kind: "walkthrough-notes" }
+  | { kind: "node-notes"; nodeId: string }
+  | { kind: "node-title"; nodeId: string };
+
+/** What a draft key saves into, or null for a key that is not a draft. */
+export function draftTarget(walkthroughId: string, key: string): DraftTarget | null {
+  const prefix = `walkthrough:${walkthroughId}:`;
+  if (!key.startsWith(prefix)) return null;
+  const rest = key.slice(prefix.length);
+  if (rest === "notes") return { kind: "walkthrough-notes" };
+  const match = /^node:([^:]+):(notes|title)$/.exec(rest);
+  if (!match) return null;
+  return match[2] === "notes"
+    ? { kind: "node-notes", nodeId: match[1] }
+    : { kind: "node-title", nodeId: match[1] };
+}
+
+function draftKeysFor(walkthroughId: string): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (key && draftTarget(walkthroughId, key)) keys.push(key);
+    }
+    return keys;
+  } catch {
+    return [];
+  }
+}
+
+const running = new Map<string, Promise<number>>();
+
+/** Sends every draft left for one walkthrough. Resolves with how many landed. */
+export function resendDrafts(
+  walkthroughId: string,
+  actions: ResendActions = DEFAULT_ACTIONS,
+): Promise<number> {
+  const current = running.get(walkthroughId);
+  if (current) return current;
+  const run = resendOnce(walkthroughId, actions).finally(() => {
+    running.delete(walkthroughId);
+  });
+  running.set(walkthroughId, run);
+  return run;
+}
+
+async function resendOnce(walkthroughId: string, actions: ResendActions): Promise<number> {
+  let sent = 0;
+  for (const key of draftKeysFor(walkthroughId)) {
+    const target = draftTarget(walkthroughId, key);
+    const value = readDraft(key);
+    if (!target || value === null) continue;
+
+    let outcome: "sent" | "refused" | "offline" = "offline";
+    const save = async () => {
+      // The editor may have saved (and cleared) it while we waited in line.
+      if (readDraft(key) !== value) {
+        outcome = "sent";
+        return;
+      }
+      let result: { ok: boolean } | null;
+      if (target.kind === "walkthrough-notes") {
+        result = await actions.upsertWalkthroughNotes({ walkthroughId, text: value }).catch(() => null);
+      } else if (target.kind === "node-notes") {
+        result = await actions.upsertNodeNotes({ nodeId: target.nodeId, text: value }).catch(() => null);
+      } else {
+        const title = value.trim();
+        if (!title) {
+          clearDraft(key);
+          outcome = "refused";
+          return;
+        }
+        result = await actions.updateNode({ nodeId: target.nodeId, title }).catch(() => null);
+      }
+      if (!result) {
+        outcome = "offline";
+        return;
+      }
+      outcome = result.ok ? "sent" : "refused";
+      // A refused note stays on this device (never drop typed words); a
+      // refused title is cleared, as the title field has already gone back.
+      if ((result.ok || target.kind === "node-title") && readDraft(key) === value) clearDraft(key);
+    };
+
+    if (target.kind === "node-title") await save();
+    else await enqueueNoteSave(key, save);
+
+    if (outcome === "offline") break;
+    if (outcome === "sent") sent += 1;
+  }
+  return sent;
+}
+
+/** Sends a walkthrough's drafts when it opens and whenever the connection comes back. */
+export function useResendDraftsWhenOnline(walkthroughId: string, enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    const resend = () => {
+      void resendDrafts(walkthroughId);
+    };
+    resend();
+    window.addEventListener("online", resend);
+    return () => window.removeEventListener("online", resend);
+  }, [walkthroughId, enabled]);
+}

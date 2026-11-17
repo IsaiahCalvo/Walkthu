@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import {
+  clampedRecordingEnd,
   computePausedDurationMs,
   computeRecordingDurationMs,
   isRecordingDeletionMode,
@@ -108,7 +109,15 @@ export async function startWalkthroughRecordingAction(
   return { ok: true, recordingId: data.id };
 }
 
-export type EndWalkthroughRecordingInput = { recordingId: string };
+export type EndWalkthroughRecordingInput = {
+  recordingId: string;
+  /**
+   * When Stop was pressed, if it is later than now (KAL-684). A recording
+   * stopped offline is ended once the app is back online; this keeps its
+   * length to the moment the user stopped. Kept between the start and now.
+   */
+  endedAt?: string;
+};
 export type EndWalkthroughRecordingResult =
   { ok: true; durationMs: number } | { ok: false; reason: string };
 
@@ -151,7 +160,11 @@ export async function endWalkthroughRecordingAction(
     return { ok: true, durationMs: row.duration_ms ?? 0 };
   }
 
-  const endedAt = new Date();
+  const endedAt = clampedRecordingEnd({
+    requested: input.endedAt,
+    startedAt: row.started_at,
+    now: new Date(),
+  });
   const pausedDurationMs = computePausedDurationMs({
     existingPausedDurationMs: row.paused_duration_ms ?? 0,
     pausedAt: row.paused_at ?? null,

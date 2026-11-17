@@ -55,6 +55,7 @@ import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { KeyboardShortcutsSheet } from "./keyboard-shortcuts-sheet";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
+import { useResendDraftsWhenOnline } from "./pin-layer/draft-resend";
 import {
   useInitialViewerSession,
   usePersistViewerSession,
@@ -199,6 +200,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
   const name = initialData.name;
   // A PDF opened with no account: marks and pages work, nodes need an account.
   const deviceFile = isDeviceWalkthrough(initialData.id);
+  // KAL-684: notes and titles typed offline are sent once it is back online.
+  useResendDraftsWhenOnline(initialData.id, !deviceFile && mode !== "readonly");
   const { activeTool, setActiveTool } = useViewerToolState({
     initialTool:
       deviceFile && initialViewerSession?.activeTool === "place-node"
