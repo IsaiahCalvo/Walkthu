@@ -108,12 +108,15 @@ export function Sheet({
   onClose,
   children,
   footer,
+  hideDone = false,
 }: {
   visible: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** For a sheet whose footer already has Cancel, so Done would repeat it. */
+  hideDone?: boolean;
 }) {
   const { type } = useTheme();
   const styles = useStyles();
@@ -157,11 +160,13 @@ export function Sheet({
             <Text style={type.title} numberOfLines={1}>
               {title}
             </Text>
-            <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">
-              <Text style={styles.sheetDone}>Done</Text>
-            </Pressable>
+            {hideDone ? null : (
+              <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">
+                <Text style={styles.sheetDone}>Done</Text>
+              </Pressable>
+            )}
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetBody}>
+          <ScrollView keyboardShouldPersistTaps="handled" bounces={false} contentContainerStyle={styles.sheetBody}>
             {children}
           </ScrollView>
           {footer ? <View style={styles.sheetFooter}>{footer}</View> : null}
