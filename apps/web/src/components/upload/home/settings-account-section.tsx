@@ -197,17 +197,17 @@ export function AccountSection({ user }: { user: SettingsUser }) {
         />
       </SettingsBlock>
 
-      <SettingsBlock title="Danger zone" tone="accent">
+      <SettingsBlock title="Danger zone" tone="danger">
         <p
           className="mb-6 max-w-[56ch] text-[14px] leading-[1.5]"
           style={{ color: "var(--ink-muted)" }}
         >
           These actions can&rsquo;t be undone. Please read carefully.
         </p>
-        <div className="p-6" style={{ border: "1px solid var(--accent)" }}>
+        <div className="p-6" style={{ border: "1px solid var(--destructive)" }}>
           <h4
             className="mb-1 text-[14px] font-medium"
-            style={{ color: "var(--accent)" }}
+            style={{ color: "var(--danger-text)" }}
           >
             Delete account
           </h4>
@@ -247,7 +247,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
                 <p
                   role="alert"
                   className="mb-3 text-[13px]"
-                  style={{ color: "var(--accent)" }}
+                  style={{ color: "var(--danger-text)" }}
                 >
                   {deleteError}
                 </p>
@@ -257,11 +257,8 @@ export function AccountSection({ user }: { user: SettingsUser }) {
                   type="button"
                   disabled={!deletionConfirmed || deletePending}
                   onClick={handleDeleteAccount}
-                  className="whitespace-nowrap px-4 py-2 text-[13px] font-medium"
+                  className="whitespace-nowrap border border-[var(--destructive)] bg-[var(--destructive)] px-4 py-2 text-[13px] font-medium text-[var(--on-destructive)] enabled:hover:border-[var(--danger-hover)] enabled:hover:bg-[var(--danger-hover)] enabled:active:border-[var(--danger-pressed)] enabled:active:bg-[var(--danger-pressed)] active:transition-none"
                   style={{
-                    border: "1px solid var(--accent)",
-                    color: "var(--paper)",
-                    background: "var(--accent)",
                     opacity: deletionConfirmed && !deletePending ? 1 : 0.5,
                     cursor:
                       deletionConfirmed && !deletePending
@@ -303,11 +300,10 @@ export function AccountSection({ user }: { user: SettingsUser }) {
                   : "delete-account-verification-unavailable"
               }
               onClick={() => setDeleteOpen(true)}
-              className="whitespace-nowrap px-4 py-2 text-[13px]"
+              className="whitespace-nowrap px-4 py-2 text-[13px] enabled:hover:bg-[var(--state-hover)] enabled:active:bg-[var(--state-pressed)] active:transition-none"
               style={{
-                border: "1px solid var(--accent)",
-                color: "var(--accent)",
-                background: "transparent",
+                border: "1px solid var(--danger-text)",
+                color: "var(--danger-text)",
                 opacity: verifiedDeletionEmail ? 1 : 0.6,
                 cursor: verifiedDeletionEmail ? "pointer" : "not-allowed",
               }}
@@ -332,8 +328,8 @@ export function AccountSection({ user }: { user: SettingsUser }) {
           role="alert"
           className="mt-6 px-3 py-2 text-[13px]"
           style={{
-            border: "1px solid var(--accent)",
-            background: "var(--accent-tint)",
+            border: "1px solid var(--destructive)",
+            background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
             color: "var(--ink)",
           }}
         >
