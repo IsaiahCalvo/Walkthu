@@ -11,6 +11,7 @@ import {
   purgePdfPreviewObjects,
 } from "@/lib/floor-asset-object-cleanup";
 import { purgeDeletedMediaFiles } from "@/lib/deleted-media-file-cleanup";
+import { softDeleteOrphanMediaRows } from "@/lib/orphan-media-cleanup";
 import { r2ConfigFromEnv } from "@/lib/r2/r2-client";
 import { sweepR2Copies } from "@/lib/r2/r2-sweep";
 
@@ -92,6 +93,12 @@ export async function GET(request: Request) {
       purged: 0,
       failed: 1,
     }));
+    // Photo and video rows whose file never arrived (page closed mid-upload).
+    const orphanMedia = await softDeleteOrphanMediaRows(admin).catch(() => ({
+      checked: 0,
+      hidden: 0,
+      failed: 1,
+    }));
     const backlogAfter = await readBacklog(admin);
     // Cloudflare R2 copies of deleted files (KAL-547). Runs whenever R2 is
     // configured, even with R2_READS off, so turning reads off still cleans up.
@@ -102,7 +109,8 @@ export async function GET(request: Request) {
       walkthroughs.failed === 0 &&
       floorUploads.failed === 0 &&
       pdfPreviews.failed === 0 &&
-      deletedMedia.failed === 0;
+      deletedMedia.failed === 0 &&
+      orphanMedia.failed === 0;
     return Response.json(
       {
         ok,
@@ -113,6 +121,7 @@ export async function GET(request: Request) {
         floorUploads,
         pdfPreviews,
         deletedMedia,
+        orphanMedia,
         r2,
         backlog: { before: backlogBefore, after: backlogAfter },
       },
