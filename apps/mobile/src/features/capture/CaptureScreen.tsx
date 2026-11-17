@@ -541,6 +541,7 @@ export function CaptureScreen({
   const pageCount = pageCountFor(pictureCount, nodes);
   const otherPageNodes = nodes.length - pageNodes.length;
   const newCategory = nodeTypes.find((nodeType) => nodeType.id === newNodeTypeId) ?? null;
+  const walkthroughMedia = media.filter((item) => !item.node_id);
   const selectedMedia = selectedNodeId ? media.filter((item) => item.node_id === selectedNodeId) : [];
   const selectedNotes = notes.filter((note) => (selectedNodeId ? note.node_id === selectedNodeId : !note.node_id));
 
@@ -557,6 +558,8 @@ export function CaptureScreen({
     setSheet("node");
   }
 
+  const mediaCount = (nodeId: string) => media.filter((item) => item.node_id === nodeId).length;
+  const noteCount = (nodeId: string) => notes.filter((note) => note.node_id === nodeId).length;
   const nodeRows = nodeListRows(nodes, nodeTypes, walkthrough.default_floor_id, nodeSearch);
 
   function openNodeList() {
@@ -838,6 +841,12 @@ export function CaptureScreen({
           keyboardAppearance={theme}
           style={[styles.input, styles.noteInput]}
         />
+        {!selectedNode && walkthroughMedia.length > 0 ? (
+          <>
+            <SectionLabel>Walkthrough media · {walkthroughMedia.length}</SectionLabel>
+            <MediaStrip media={walkthroughMedia} />
+          </>
+        ) : null}
         {notes.length > 0 ? <SectionLabel>All notes</SectionLabel> : null}
         {notes.map((note) => {
           const node = nodes.find((n) => n.id === note.node_id);
@@ -898,6 +907,18 @@ export function CaptureScreen({
                       {detail}
                     </Text>
                   </View>
+                  {mediaCount(node.id) > 0 ? (
+                    <View style={styles.nodeRowCount} accessibilityLabel={`${mediaCount(node.id)} photos or videos`}>
+                      <Camera size={13} color={colors.inkMuted} strokeWidth={1.75} />
+                      <Text style={styles.nodeRowCountText}>{mediaCount(node.id)}</Text>
+                    </View>
+                  ) : null}
+                  {noteCount(node.id) > 0 ? (
+                    <View style={styles.nodeRowCount} accessibilityLabel={`${noteCount(node.id)} notes`}>
+                      <StickyNote size={13} color={colors.inkMuted} strokeWidth={1.75} />
+                      <Text style={styles.nodeRowCountText}>{noteCount(node.id)}</Text>
+                    </View>
+                  ) : null}
                   {pageCount > 1 ? <Text style={styles.nodeRowPage}>p. {page}</Text> : null}
                   <ChevronRight size={16} color={colors.inkMuted} strokeWidth={1.75} />
                 </Pressable>
@@ -1093,6 +1114,8 @@ const useStyles = makeStyles((colors) => ({
   nodeRowText: { flex: 1, minWidth: 0, gap: 2 },
   nodeRowTitle: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   nodeRowDetail: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
+  nodeRowCount: { flexDirection: "row", alignItems: "center", gap: 3 },
+  nodeRowCountText: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
   nodeRowPage: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },
   sheetNote: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkMuted },
 }));
