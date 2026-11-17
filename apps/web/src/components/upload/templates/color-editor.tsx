@@ -79,7 +79,7 @@ export function ColorEditor({
         placeholder={allowEmpty ? "auto · paste hex" : "#000000 — paste hex"}
         onChange={(e) => onChange(e.target.value.trim())}
         spellCheck={false}
-        className="rounded-[2px] border bg-transparent px-2 py-1 font-mono text-[11px] focus:outline-none"
+        className="rounded-[6px] border bg-transparent px-2 py-1 text-[12px] focus:outline-none"
         style={{ borderColor: "var(--rule)", color: "var(--ink)" }}
       />
     </div>
@@ -126,7 +126,7 @@ export function CollapsibleSection({
         aria-disabled={disabled}
       >
         <span
-          className="font-mono text-[10px] uppercase tracking-[0.12em]"
+          className="text-[11px] font-semibold"
           style={{ color: "var(--ink-quiet)" }}
         >
           {label}

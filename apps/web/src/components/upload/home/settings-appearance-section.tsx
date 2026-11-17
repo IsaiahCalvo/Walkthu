@@ -64,7 +64,7 @@ export function AppearanceSection({ user }: { user: SettingsUser }) {
   return (
     <>
       <p
-        className="mb-12 max-w-[56ch] text-[16px] leading-[1.5]"
+        className="mb-2 max-w-[60ch] text-[12px] leading-[1.5]"
         style={{ color: "var(--ink-muted)" }}
       >
         {appearanceOn

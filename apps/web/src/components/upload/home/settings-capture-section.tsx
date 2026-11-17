@@ -1,5 +1,6 @@
 "use client";
 
+import { buttonClass } from "./home-control-classes";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { updateAccountSettingsAction } from "@/app/actions/account-actions";
@@ -89,7 +90,7 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
   return (
     <>
       <p
-        className="mb-12 max-w-[62ch] text-[16px] leading-[1.5]"
+        className="mb-2 max-w-[60ch] text-[12px] leading-[1.5]"
         style={{ color: "var(--ink-muted)" }}
       >
         Recording, upload, and transcription defaults for walkthrough capture.
@@ -168,8 +169,9 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
           role="alert"
           className="mt-6 px-3 py-2 text-[13px]"
           style={{
-            border: "1px solid var(--accent)",
-            background: "var(--accent-tint)",
+            border: "1px solid var(--destructive)",
+            borderRadius: 8,
+            background: "var(--destructive-bg)",
             color: "var(--ink)",
           }}
         >
@@ -178,7 +180,7 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
       ) : null}
 
       <div
-        className="sticky bottom-0 z-10 mt-12 flex flex-wrap items-center gap-3 py-5"
+        className="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center gap-[5px] py-3"
         style={{
           // Solid, so rows scrolling under the bar never show through it.
           background: "var(--paper)",
@@ -186,11 +188,11 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
         }}
       >
         <span
-          className="mr-auto whitespace-nowrap font-mono max-lg:basis-full text-[11px] uppercase tracking-[0.08em]"
+          className="mr-auto whitespace-nowrap text-[12px] max-lg:basis-full"
           style={{ color: "var(--ink-quiet)" }}
         >
           {savePending
-            ? "Saving..."
+            ? "Saving…"
             : dirty
               ? "Unsaved changes"
               : savedAt
@@ -201,14 +203,7 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
           type="button"
           onClick={handleDiscard}
           disabled={!dirty || savePending}
-          className="whitespace-nowrap px-4 py-2 text-[13px]"
-          style={{
-            border: "1px solid var(--rule)",
-            background: "var(--paper-deep)",
-            color: "var(--ink)",
-            opacity: dirty && !savePending ? 1 : 0.5,
-            cursor: dirty && !savePending ? "pointer" : "not-allowed",
-          }}
+          className={buttonClass("ghost", "md")}
         >
           Discard
         </button>
@@ -216,14 +211,7 @@ export function CaptureAudioSection({ user }: { user: SettingsUser }) {
           type="button"
           onClick={handleSave}
           disabled={!dirty || savePending}
-          className="whitespace-nowrap px-4 py-2 text-[13px] font-medium"
-          style={{
-            border: "1px solid var(--ink)",
-            background: "var(--ink)",
-            color: "var(--paper)",
-            opacity: dirty && !savePending ? 1 : 0.5,
-            cursor: dirty && !savePending ? "pointer" : "not-allowed",
-          }}
+          className={buttonClass("primary", "md")}
         >
           Save changes
         </button>

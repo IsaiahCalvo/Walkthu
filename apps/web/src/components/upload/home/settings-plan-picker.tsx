@@ -71,6 +71,7 @@ export function PlanPickerSection({
           className="mb-5 px-3 py-1.5 text-[13px]"
           style={{
             border: "1px solid var(--rule)",
+            borderRadius: 8,
             background: "var(--paper-deep)",
             color: "var(--ink)",
           }}

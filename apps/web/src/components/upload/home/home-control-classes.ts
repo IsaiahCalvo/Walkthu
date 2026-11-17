@@ -22,14 +22,33 @@ export const FIELD = `${FIELD_BASE} [&:read-write:hover]:border-[var(--edge)] [&
 // fill a component sets inline.
 export const SELECT_FIELD = `${FIELD_BASE} enabled:hover:border-[var(--edge)] focus:border-[var(--accent)] enabled:hover:shadow-[inset_0_0_0_100px_var(--state-hover)]`;
 
-// Survey's buttons (KAL-789): 28px tall, 6px corners, 11px semibold words.
-// A ghost button is an edge line on whatever sits behind it; the coral one is
-// the page's one main action. globals.css gives both their hover and press.
-const BUTTON_BASE =
-  "inline-flex h-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border px-2 text-[11px] font-semibold leading-none pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-[13px] disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:h-3.5 [&_svg]:w-3.5";
-export const BUTTON = `${BUTTON_BASE} border-[var(--edge)] text-[var(--ink)]`;
-export const BUTTON_PRIMARY = `${BUTTON_BASE} border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]`;
-export const BUTTON_DANGER = `${BUTTON_BASE} border-[var(--destructive)] bg-[var(--destructive)] text-[var(--on-destructive)]`;
+// Survey's buttons (KAL-789): 6px corners, semibold words, an icon at 14px.
+// sm is Survey's 28px page-head button, md its 32px dialog and Settings
+// button, xs a 24px button in a card's own head. A ghost button is an edge
+// line on whatever sits behind it; the coral one is the page's one main
+// action; the red one deletes. globals.css gives each its hover and press.
+// Each size is one class list, so no two heights or paddings ever fight.
+type ButtonKind = "ghost" | "primary" | "danger" | "danger-outline";
+type ButtonSize = "xs" | "sm" | "md";
+const BUTTON_SHAPE =
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border font-semibold leading-none disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:h-3.5 [&_svg]:w-3.5";
+const BUTTON_SIZE: Record<ButtonSize, string> = {
+  xs: "h-6 min-w-6 px-1.5 text-[11px]",
+  sm: "h-7 px-2 text-[11px] pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-[13px]",
+  md: "h-8 px-3 text-[12px] pointer-coarse:h-10 pointer-coarse:text-[13px]",
+};
+const BUTTON_KIND: Record<ButtonKind, string> = {
+  ghost: "border-[var(--edge)] text-[var(--ink)]",
+  primary: "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]",
+  danger: "border-[var(--destructive)] bg-[var(--destructive)] text-[var(--on-destructive)]",
+  "danger-outline": "border-[var(--danger-text)] text-[var(--danger-text)]",
+};
+export function buttonClass(kind: ButtonKind = "ghost", size: ButtonSize = "sm"): string {
+  return `${BUTTON_SHAPE} ${BUTTON_SIZE[size]} ${BUTTON_KIND[kind]}`;
+}
+export const BUTTON = buttonClass("ghost");
+export const BUTTON_PRIMARY = buttonClass("primary");
+export const BUTTON_DANGER = buttonClass("danger");
 
 // A page title and its count, as Survey's Documents, Templates and Archive
 // pages show them.

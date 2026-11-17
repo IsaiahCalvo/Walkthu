@@ -1,4 +1,4 @@
-import { FIELD } from "./home-control-classes";
+import { FIELD, buttonClass } from "./home-control-classes";
 import {
   PLAN_CONFIGS,
   PRO_CLOUD_TIERS,
@@ -72,7 +72,7 @@ export function PlanTierCard({
 
   return (
     <div
-      className="flex min-h-[440px] min-w-0 flex-col gap-4 p-4"
+      className="flex min-h-[440px] min-w-0 flex-col gap-4 rounded-[8px] p-4"
       style={{
         border: current ? "1px solid var(--accent)" : "1px solid var(--rule)",
         background: "var(--paper-deep)",
@@ -86,7 +86,7 @@ export function PlanTierCard({
           </h3>
           {current ? (
             <span
-              className="px-2 py-1 font-mono text-[10px] uppercase"
+              className="rounded-[6px] px-2 py-1 text-[11px] font-semibold"
               style={{
                 border: "1px solid var(--accent)",
                 color: "var(--ink-soft)",
@@ -97,7 +97,7 @@ export function PlanTierCard({
           ) : null}
           {recommended ? (
             <span
-              className="px-2 py-1 font-mono text-[10px] uppercase"
+              className="rounded-[6px] px-2 py-1 text-[11px] font-semibold"
               style={{
                 border: "1px solid var(--rule)",
                 color: "var(--ink-muted)",
@@ -128,13 +128,7 @@ export function PlanTierCard({
         <button
           type="button"
           disabled
-          className="px-4 py-2 text-[13px] font-medium"
-          style={{
-            border: "1px solid var(--rule)",
-            background: "var(--paper)",
-            color: "var(--ink-muted)",
-            cursor: "not-allowed",
-          }}
+          className={buttonClass("ghost", "md")}
         >
           Developer Account
         </button>
@@ -142,13 +136,7 @@ export function PlanTierCard({
         <button
           type="button"
           disabled
-          className="px-4 py-2 text-[13px] font-medium"
-          style={{
-            border: "1px solid var(--ok)",
-            background: "transparent",
-            color: "var(--ink-soft)",
-            cursor: "default",
-          }}
+          className={buttonClass("ghost", "md")}
         >
           Current Plan
         </button>
@@ -159,14 +147,7 @@ export function PlanTierCard({
             onChoosePlan(plan === "enterprise" ? "enterprise" : "pro")
           }
           disabled={pending}
-          className="px-4 py-2 text-[13px] font-medium"
-          style={{
-            border: "1px solid var(--ink)",
-            background: "var(--ink)",
-            color: "var(--paper)",
-            opacity: pending ? 0.55 : 1,
-            cursor: pending ? "wait" : "pointer",
-          }}
+          className={buttonClass("primary", "md")}
         >
           {pending
             ? "Opening..."
@@ -182,13 +163,7 @@ export function PlanTierCard({
         <button
           type="button"
           disabled
-          className="px-4 py-2 text-[13px] font-medium"
-          style={{
-            border: "1px solid var(--rule)",
-            background: "transparent",
-            color: "var(--ink-quiet)",
-            cursor: "not-allowed",
-          }}
+          className={buttonClass("ghost", "md")}
         >
           Included
         </button>
@@ -239,7 +214,7 @@ export function ProTierCard({
 }) {
   return (
     <div
-      className="flex min-h-[260px] flex-col gap-4 p-4"
+      className="flex min-h-[260px] flex-col gap-4 rounded-[8px] p-4"
       style={{
         border: current ? "1px solid var(--accent)" : "1px solid var(--rule)",
         background: "var(--paper-deep)",
@@ -259,7 +234,7 @@ export function ProTierCard({
         </div>
         {current ? (
           <span
-            className="px-2 py-1 font-mono text-[10px] uppercase"
+            className="rounded-[6px] px-2 py-1 text-[11px] font-semibold"
             style={{
               border: "1px solid var(--accent)",
               color: "var(--ink-soft)",
@@ -277,14 +252,7 @@ export function ProTierCard({
         type="button"
         onClick={() => onSelectTier(tier.id)}
         disabled={pending || isDeveloper || current}
-        className="px-4 py-2 text-[13px] font-medium"
-        style={{
-          border: "1px solid var(--ink)",
-          background: current ? "transparent" : "var(--ink)",
-          color: current ? "var(--ink-soft)" : "var(--paper)",
-          opacity: pending || isDeveloper ? 0.55 : 1,
-          cursor: pending || isDeveloper || current ? "default" : "pointer",
-        }}
+        className={buttonClass(current ? "ghost" : "primary", "md")}
       >
         {current ? "Current Plan" : pending ? "Opening..." : "Select"}
       </button>
@@ -336,6 +304,7 @@ export function EnterpriseCheckoutPanel({
       className="p-5"
       style={{
         border: "1px solid var(--rule)",
+        borderRadius: 8,
         background: "var(--paper-deep)",
       }}
     >
@@ -379,14 +348,7 @@ export function EnterpriseCheckoutPanel({
           disabled={
             pending || isDeveloper || (!hasWorkspace && !companyName.trim())
           }
-          className="px-4 py-2 text-[13px] font-medium"
-          style={{
-            border: "1px solid var(--ink)",
-            background: "var(--ink)",
-            color: "var(--paper)",
-            opacity: pending || isDeveloper ? 0.55 : 1,
-            cursor: pending || isDeveloper ? "wait" : "pointer",
-          }}
+          className={buttonClass("primary", "md")}
         >
           {pending ? "Opening..." : "Start Enterprise"}
         </button>

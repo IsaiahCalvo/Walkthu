@@ -28,7 +28,7 @@ import {
 import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
-import { GHOST } from "../home/home-control-classes";
+import { GHOST, BUTTON, buttonClass } from "../home/home-control-classes";
 
 export function TemplateCategoryGrid({
   nodeTypes,
@@ -127,7 +127,7 @@ export function TemplateCategoryGrid({
   return (
     <div className="min-w-0">
       <p
-        className="font-mono text-[10px] uppercase tracking-[0.12em]"
+        className="text-[11px] font-semibold"
         style={{ color: "var(--ink-quiet)" }}
       >
         Categories
@@ -198,7 +198,7 @@ export function TemplateCategoryGrid({
               <button
                 type="button"
                 onClick={onStartCreate}
-                className={`flex h-[58px] items-center justify-center gap-2 rounded-[2px] border border-dashed px-3 text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
+                className={`flex h-[58px] items-center justify-center gap-2 rounded-[6px] border border-dashed px-3 text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
                 style={{ borderColor: "var(--rule-strong)" }}
               >
                 <span className="text-[16px] leading-none">+</span>
@@ -309,9 +309,9 @@ function TemplateCategoryTile({
     <div
       // The chosen Category takes the one selected fill. Its button hovers and
       // presses with the shared rule in globals.css.
-      className={`flex h-[58px] min-w-0 items-center gap-2 rounded-[2px] border px-2 text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${
+      className={`flex h-[58px] min-w-0 items-center gap-2 rounded-[6px] border px-2 text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${
         active
-          ? "bg-[var(--accent-bg)]"
+          ? "bg-[var(--bg-elev-3)]"
           : "bg-[var(--paper)]"
       }`}
       style={{ borderColor: "var(--rule)" }}
@@ -377,7 +377,7 @@ function DragHandleButton({
       type="button"
       aria-label={`Drag ${nodeTypeName}`}
       title={`Drag ${nodeTypeName}`}
-      className="inline-flex h-7 w-5 shrink-0 items-center justify-center rounded-[2px] border-0 bg-transparent p-0"
+      className="inline-flex h-7 w-5 shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0"
       style={{
         color: "var(--ink-muted)",
         cursor: isDragging ? "grabbing" : "grab",
@@ -439,7 +439,7 @@ function CreateCategoryTile({
 }) {
   return (
     <div
-      className="flex h-[58px] flex-col justify-center gap-1 rounded-[2px] border px-3 py-1"
+      className="flex h-[58px] flex-col justify-center gap-1 rounded-[6px] border px-3 py-1"
       style={{
         borderColor: "var(--ink)",
         background: "var(--paper)",
@@ -467,7 +467,7 @@ function CreateCategoryTile({
         <button
           type="button"
           onClick={onCancel}
-          className={`rounded-[2px] px-1 py-0.5 text-[10px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
+          className={`rounded-[6px] px-1 py-0.5 text-[10px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
         >
           Cancel
         </button>
@@ -475,7 +475,7 @@ function CreateCategoryTile({
           type="button"
           disabled={pending || !typeName.trim()}
           onClick={onCreate}
-          className="rounded-[2px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--ink)] text-[var(--paper)] disabled:cursor-not-allowed"
+          className="rounded-[6px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed"
         >
           Add
         </button>
@@ -508,14 +508,11 @@ function ToolbarButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={
-        iconOnly
-          ? "inline-flex h-[18px] min-w-[24px] items-center justify-center rounded-[2px] border px-[5px] py-[1px] text-[10px] leading-none disabled:opacity-35"
-          : "rounded-[2px] border px-1.5 py-0.5 text-[10px] leading-[1.2] disabled:opacity-35"
-      }
+      className={buttonClass("ghost", "xs")}
       style={{
-        borderColor: danger ? "var(--accent)" : "var(--rule-strong)",
-        color: danger ? "var(--accent)" : muted ? "var(--ink-muted)" : "var(--ink)",
+        // A delete is red, never coral (suite rules).
+        borderColor: danger ? "var(--danger-text)" : undefined,
+        color: danger ? "var(--danger-text)" : muted ? "var(--ink-muted)" : undefined,
       }}
     >
       {children}
