@@ -12,7 +12,7 @@ export function SettingsBlock({
 }: {
   title: string;
   sub?: string;
-  tone?: "accent";
+  tone?: "danger";
   showTopBorder?: boolean;
   children: ReactNode;
 }) {
@@ -23,7 +23,7 @@ export function SettingsBlock({
     >
       <h3
         className="mb-1.5 text-[18px] font-medium tracking-[-0.005em]"
-        style={{ color: tone === "accent" ? "var(--accent)" : "var(--ink)" }}
+        style={{ color: tone === "danger" ? "var(--danger-text)" : "var(--ink)" }}
       >
         {title}
       </h3>

@@ -13,14 +13,10 @@ import { PICK_OFF, PICK_ON } from "./home-control-classes";
 // Settings
 // ───────────────────────────────────────────────────────────────────────────
 
-type SettingsSection =
-  | "account"
-  | "appearance"
-  | "manage-account"
-  | "sharing"
-  | "capture"
-  | "mobile"
-  | "notifications";
+// Only sections with something in them are listed: Sharing defaults sit in
+// Account, and the empty "Coming soon" pages (Sharing defaults, Mobile sync,
+// Notifications) read as unfinished, so they come back when they have settings.
+type SettingsSection = "account" | "appearance" | "manage-account" | "capture";
 
 export function SettingsView({
   user,
@@ -35,10 +31,7 @@ export function SettingsView({
     { id: "account", label: "Account" },
     { id: "appearance", label: "Appearance" },
     { id: "manage-account", label: "Manage Account" },
-    { id: "sharing", label: "Sharing defaults" },
     { id: "capture", label: "Capture & Audio" },
-    { id: "mobile", label: "Mobile sync" },
-    { id: "notifications", label: "Notifications" },
   ];
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
@@ -100,34 +93,10 @@ export function SettingsView({
           <AppearanceSection user={user} />
         ) : section === "manage-account" ? (
           <ManageAccountSection user={user} workspace={workspace} />
-        ) : section === "capture" ? (
-          <CaptureAudioSection user={user} />
         ) : (
-          <PlaceholderSection label={currentLabel} />
+          <CaptureAudioSection user={user} />
         )}
       </main>
     </div>
-  );
-}
-
-function PlaceholderSection({ label }: { label: string }) {
-  return (
-    <>
-      <p
-        className="mb-12 max-w-[56ch] text-[16px] leading-[1.5]"
-        style={{ color: "var(--ink-muted)" }}
-      >
-        {label} settings will live here.
-      </p>
-      <div
-        className="rounded-[2px] border border-dashed py-16 text-center text-[14px]"
-        style={{
-          borderColor: "var(--rule-strong)",
-          color: "var(--ink-muted)",
-        }}
-      >
-        Coming soon.
-      </div>
-    </>
   );
 }

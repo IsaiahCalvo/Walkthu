@@ -26,8 +26,8 @@ export function ShareTabStrip({
           data-active={section === id}
           className={`-mb-px rounded-t-[2px] border border-b-0 px-3 py-1.5 text-[12px] font-medium ${
             section === id
-              ? "border-[var(--rule)] bg-[var(--paper-deep)] text-[var(--ink)]"
-              : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              ? "border-[var(--rule)] bg-[var(--accent-bg)] text-[var(--ink)]"
+              : "border-transparent text-[var(--ink-muted)] hover:bg-[var(--state-hover)] hover:text-[var(--ink)] active:bg-[var(--state-pressed)] active:transition-none"
           }`}
         >
           {label}
@@ -79,7 +79,7 @@ export function PublicLinksSection({
             aria-label="Expiry"
             value={expiryChoice}
             onChange={(e) => onExpiryChoiceChange(e.target.value as ExpiryChoice)}
-            className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] px-2 py-1.5 text-[13px] text-[var(--ink)] outline-none"
+            className="cursor-pointer rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] px-2 py-1.5 text-[13px] text-[var(--ink)] outline-none transition-colors hover:bg-[var(--bg-elev-3)]"
           >
             <option value="7d">Expires in 7 days</option>
             <option value="30d">Expires in 30 days</option>
@@ -98,7 +98,7 @@ export function PublicLinksSection({
             type="button"
             onClick={onCreate}
             disabled={busy}
-            className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] disabled:opacity-50"
+            className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] disabled:opacity-50 hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] active:border-[var(--accent-pressed)] active:bg-[var(--accent-pressed)] active:transition-none disabled:cursor-not-allowed disabled:hover:bg-[var(--accent)]"
           >
             Create link
           </button>
@@ -109,7 +109,7 @@ export function PublicLinksSection({
           </p>
         ) : null}
         {error ? (
-          <p className="mt-2 text-[12px] text-[var(--accent)]">
+          <p role="alert" className="mt-2 text-[12px] text-[var(--danger-text)]">
             {error}
           </p>
         ) : null}
@@ -196,7 +196,7 @@ function ShareLinkRow({
             if (link.url) onCopy(link.url);
           }}
           disabled={!link.url}
-          className="rounded-[2px] border border-[var(--rule-strong)] bg-[var(--paper)] px-2 py-1 text-[12px] text-[var(--ink)] hover:border-[var(--accent)]"
+          className="rounded-[2px] border border-[var(--rule-strong)] bg-[var(--paper)] px-2 py-1 text-[12px] text-[var(--ink)] hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] active:transition-none disabled:cursor-not-allowed"
         >
           Copy
         </button>
@@ -204,7 +204,7 @@ function ShareLinkRow({
           type="button"
           onClick={() => onRevoke(link.id)}
           disabled={busy}
-          className="rounded-[2px] border border-[var(--accent)] px-2 py-1 text-[12px] text-[var(--accent)] hover:bg-[var(--accent-tint)] disabled:opacity-50"
+          className="rounded-[2px] border border-[var(--accent)] px-2 py-1 text-[12px] text-[var(--accent)] disabled:opacity-50 hover:bg-[var(--accent-tint)] active:bg-[var(--state-pressed)] active:transition-none disabled:cursor-not-allowed"
         >
           Revoke
         </button>
@@ -243,7 +243,7 @@ export function InviteSection({ walkthroughId }: { walkthroughId: string }) {
         />
         <button
           type="submit"
-          className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-[13px] font-medium text-[var(--on-accent)]"
+          className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 text-[13px] font-medium text-[var(--on-accent)] hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] active:border-[var(--accent-pressed)] active:bg-[var(--accent-pressed)] active:transition-none disabled:cursor-not-allowed disabled:hover:bg-[var(--accent)]"
         >
           Send invite
         </button>

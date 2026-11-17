@@ -103,7 +103,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
             aria-label="Link works for"
             value={expiresIn}
             onChange={(e) => setExpiresIn(e.target.value as GuestLinkExpiry)}
-            className={FIELD}
+            className={`${FIELD} cursor-pointer transition-colors hover:bg-[var(--bg-elev-3)]`}
           >
             {GUEST_LINK_EXPIRY_CHOICES.map((choice) => (
               <option key={choice} value={choice}>
@@ -115,7 +115,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
             type="button"
             onClick={create}
             disabled={busy}
-            className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] disabled:opacity-50"
+            className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] disabled:opacity-50 hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] active:border-[var(--accent-pressed)] active:bg-[var(--accent-pressed)] active:transition-none disabled:cursor-not-allowed disabled:hover:bg-[var(--accent)]"
           >
             Make link
           </button>
@@ -141,7 +141,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
         ) : null}
         {note ? <p className="mt-1 text-[12px] text-[var(--ink-muted)]">{note}</p> : null}
         {error ? (
-          <p className="mt-1 text-[12px] text-[var(--accent)]" role="alert">
+          <p className="mt-1 text-[12px] text-[var(--danger-text)]" role="alert">
             {error}
           </p>
         ) : null}
@@ -171,7 +171,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
                   type="button"
                   onClick={() => revoke(link.id)}
                   disabled={busy}
-                  className="rounded-[2px] border border-[var(--accent)] px-2 py-1 text-[12px] text-[var(--accent)] disabled:opacity-50"
+                  className="rounded-[2px] border border-[var(--accent)] px-2 py-1 text-[12px] text-[var(--accent)] disabled:opacity-50 hover:bg-[var(--accent-tint)] active:bg-[var(--state-pressed)] active:transition-none disabled:cursor-not-allowed"
                 >
                   Turn off
                 </button>

@@ -91,8 +91,9 @@ export function ManageAccountSection({
         <div
           className="mb-8 p-4"
           style={{
-            border: "1px solid var(--ok)",
-            background: "color-mix(in srgb, var(--ok) 14%, transparent)",
+            // A note, not a success: green says only "done" or "synced".
+            border: "1px solid var(--rule-strong)",
+            background: "var(--paper-deep)",
             color: "var(--ink)",
           }}
         >
@@ -111,8 +112,8 @@ export function ManageAccountSection({
             <span
               className="px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em]"
               style={{
-                border: "1px solid var(--ok)",
-                background: "var(--paper-deep)",
+                border: "1px solid var(--rule-strong)",
+                background: "var(--paper)",
                 color: "var(--ink-soft)",
               }}
             >
@@ -197,8 +198,8 @@ export function ManageAccountSection({
           role="alert"
           className="mt-6 px-3 py-2 text-[13px]"
           style={{
-            border: "1px solid var(--accent)",
-            background: "var(--accent-tint)",
+            border: "1px solid var(--destructive)",
+            background: "color-mix(in srgb, var(--destructive) 10%, transparent)",
             color: "var(--ink)",
           }}
         >
