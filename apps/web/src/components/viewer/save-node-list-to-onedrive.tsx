@@ -1,15 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
+import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 
-type State = { kind: "idle" } | { kind: "busy"; text: string; connecting?: boolean } | { kind: "done"; name: string; webUrl: string | null } | { kind: "error"; text: string; connect?: boolean };
+// Loaded on first use: it brings the Microsoft and database clients.
+const OneDriveSaveDialog = dynamic(() => import("@/components/upload/onedrive-save-dialog").then((m) => m.OneDriveSaveDialog), { ssr: false });
+
+type State =
+  | { kind: "idle" }
+  | { kind: "busy"; text: string }
+  | { kind: "picking"; bytes: Uint8Array; name: string }
+  | { kind: "done"; name: string; webUrl: string | null; place: string }
+  | { kind: "error"; text: string };
 
 /**
  * Save node list to OneDrive (Nightly flag `onedrive`): the same CSV as
- * Download node list, saved in a Walkthru folder in OneDrive with the
- * Microsoft sign-in Survey already holds. Connects Microsoft first if needed.
+ * Download node list, saved to a folder you pick in OneDrive, SharePoint or
+ * Teams (KAL-759; OneDrive › Walkthru the first time) with the Microsoft
+ * sign-in Survey already holds.
  */
 export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: string }) {
   const on = useWebFeatureOn("onedrive");
@@ -17,9 +26,7 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
   if (!on) return null;
 
   async function save() {
-    setState({ kind: "busy", text: "Saving to OneDrive…" });
-    const [{ createClient }, drive] = await Promise.all([import("@/utils/supabase/client"), import("@/lib/microsoft-drive")]);
-    const client = createClient();
+    setState({ kind: "busy", text: "Making the node list…" });
     const response = await fetch(`/api/walkthroughs/${encodeURIComponent(walkthroughId)}/node-list`).catch(() => null);
     if (!response?.ok) {
       setState({ kind: "error", text: "Could not make the node list. Try again." });
@@ -28,20 +35,7 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
     const disposition = response.headers.get("Content-Disposition") || "";
     const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
     const name = (encoded ? decodeURIComponent(encoded) : "Node list.csv").replace(/[\\/:*?"<>|]/g, "-");
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    let saved = await drive.saveToOneDrive(client, { name, bytes });
-    if (drive.isDriveError(saved) && (saved.code === "not_connected" || saved.code === "reconnect")) {
-      setState({ kind: "busy", text: "Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.", connecting: true });
-      const connected = await drive.connectMicrosoft(client);
-      if (!connected.ok) {
-        setState({ kind: "error", text: connected.error, connect: true });
-        return;
-      }
-      setState({ kind: "busy", text: "Saving to OneDrive…" });
-      saved = await drive.saveToOneDrive(client, { name, bytes });
-    }
-    if (drive.isDriveError(saved)) setState({ kind: "error", text: saved.error });
-    else setState({ kind: "done", name: saved.name, webUrl: saved.webUrl });
+    setState({ kind: "picking", bytes: new Uint8Array(await response.arrayBuffer()), name });
   }
 
   return (
@@ -49,7 +43,7 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
       <button
         type="button"
         role="menuitem"
-        disabled={state.kind === "busy"}
+        disabled={state.kind === "busy" || state.kind === "picking"}
         onClick={() => void save()}
         className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] disabled:cursor-progress disabled:opacity-60"
       >
@@ -62,12 +56,18 @@ export function SaveNodeListToOneDrive({ walkthroughId }: { walkthroughId: strin
           {state.text}
         </p>
       ) : null}
-      {/* While Connect waits it sees a typed code on its own; after it gave up, save again. */}
-      {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
-      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void save()} /> : null}
+      {state.kind === "picking" ? (
+        <OneDriveSaveDialog
+          heading="Save node list to OneDrive"
+          defaultName={state.name}
+          bytes={state.bytes}
+          onSaved={(saved) => setState({ kind: "done", ...saved })}
+          onClose={() => setState((current) => (current.kind === "picking" ? { kind: "idle" } : current))}
+        />
+      ) : null}
       {state.kind === "done" ? (
         <p className="px-2 pb-1 text-[var(--text-muted)]">
-          Saved in OneDrive › Walkthru as{" "}
+          Saved in {state.place} as{" "}
           {state.webUrl ? (
             <a href={state.webUrl} target="_blank" rel="noreferrer" className="underline">
               {state.name}

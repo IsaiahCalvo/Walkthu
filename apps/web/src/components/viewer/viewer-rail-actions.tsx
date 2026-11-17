@@ -12,7 +12,9 @@ import { useGuestSession } from "@/lib/use-guest-session";
 import { SaveNodeListToOneDrive } from "./save-node-list-to-onedrive";
 import { SavePdfToOneDrive } from "./save-pdf-to-onedrive";
 import { SaveBackToOneDrive } from "./save-back-to-onedrive";
+import { useFloorSaveBack } from "./use-floor-save-back";
 import { SyncNodeListWithExcel } from "./sync-node-list-with-excel";
+import { useNodeSheetSync } from "./use-node-sheet-sync";
 import { askForAccount } from "@/lib/device-walkthrough/account-needed";
 import { useIsDeviceFile } from "./viewer-mode";
 
@@ -41,10 +43,18 @@ export function ViewerRailActions({
   const [pageGridEnabled, pageGridSize, choosePageGrid] = usePageGrid();
   const [gridMenuOpen, setGridMenuOpen] = useState(false);
   const gridRootRef = useRef<HTMLDivElement | null>(null);
+  // Mounted with the rail, not the menu, so saving back on its own keeps
+  // running while the menu is shut.
+  const saveBack = useFloorSaveBack({ walkthroughId, floors, activeFloorId, title, enabled: !deviceFile });
+  const sheet = useNodeSheetSync({ walkthroughId, enabled: !deviceFile });
+  const attention = saveBack.needsAttention || sheet.needsAttention;
 
   useEffect(() => {
     if (!menuOpen) return;
     const close = (event: PointerEvent) => {
+      // A dialog a menu item opened (Save to OneDrive) sits outside the menu
+      // but belongs to it: closing the menu would close the dialog too.
+      if ((event.target as Element | null)?.closest?.("[data-share-menu-dialog]")) return;
       if (!rootRef.current?.contains(event.target as Node)) setMenuOpen(false);
     };
     // Escape puts it away, as it does the page grid menu.
@@ -198,14 +208,7 @@ export function ViewerRailActions({
                 title={title}
               />
             )}
-            {deviceFile ? null : (
-              <SaveBackToOneDrive
-                walkthroughId={walkthroughId}
-                floors={floors}
-                activeFloorId={activeFloorId}
-                title={title}
-              />
-            )}
+            {deviceFile ? null : <SaveBackToOneDrive saveBack={saveBack} />}
             {deviceFile ? null : (
             <a
               role="menuitem"
@@ -221,18 +224,28 @@ export function ViewerRailActions({
             </a>
             )}
             {deviceFile ? null : <SaveNodeListToOneDrive walkthroughId={walkthroughId} />}
-            {deviceFile ? null : <SyncNodeListWithExcel walkthroughId={walkthroughId} />}
+            {deviceFile ? null : <SyncNodeListWithExcel sheet={sheet} />}
           </div>
         ) : null}
         <button
           type="button"
-          aria-label="Share or download"
+          aria-label={attention ? "Share or download: OneDrive needs you" : "Share or download"}
           aria-expanded={menuOpen}
           title="Share or download"
           onClick={() => setMenuOpen((open) => !open)}
-          className="flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+          className="relative flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
         >
           <ShareIcon className="h-5 w-5" />
+          {attention ? (
+            // Saving back or the Excel node list stopped on its own to ask
+            // something (a file changed in OneDrive, Microsoft needs
+            // connecting again).
+            <span
+              data-save-back-attention=""
+              aria-hidden="true"
+              className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--warn)]"
+            />
+          ) : null}
         </button>
       </div>
       {deviceFile ? null : (

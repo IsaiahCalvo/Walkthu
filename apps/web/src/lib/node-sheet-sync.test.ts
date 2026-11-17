@@ -6,6 +6,7 @@ import {
   plainTextToNoteDoc,
   readSheetRows,
   SHEET_COLUMNS,
+  sheetMatches,
   withoutFailedWrites,
   type AppSheetRow,
 } from "./node-sheet-sync";
@@ -172,5 +173,19 @@ describe("notes", () => {
       },
     });
     expect(rows[0]).toMatchObject({ notes: "Hi", locked: ["notes"], plan: "Level 1", page: "1" });
+  });
+});
+
+describe("sheetMatches", () => {
+  const header = [...SHEET_COLUMNS];
+  const row = ["n1", "Camera 1", "", "Level 1", "1", "", "", "", "", ""];
+  it("is true only when the workbook already holds what a sync would write", () => {
+    expect(sheetMatches([header, row], [row])).toBe(true);
+    expect(sheetMatches([header, row, []], [row])).toBe(true);
+    expect(sheetMatches([header, [...row.slice(0, 1), "C-1-01", ...row.slice(2)]], [row])).toBe(false);
+    expect(sheetMatches([header], [row])).toBe(false);
+    expect(sheetMatches([[...header].reverse(), row], [row])).toBe(false);
+    expect(sheetMatches([[...header, "Mine"], row], [row])).toBe(false);
+    expect(sheetMatches(null, [row])).toBe(false);
   });
 });
