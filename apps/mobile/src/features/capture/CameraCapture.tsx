@@ -53,7 +53,7 @@ export function CameraCapture({
     <View style={styles.container}>
       <CameraView ref={camera} style={styles.camera} mode="video" mute />
       <View style={styles.controls}>
-        <Pressable onPress={onClose} style={styles.side} accessibilityRole="button">
+        <Pressable onPress={onClose} style={({ pressed }) => [styles.side, pressed && styles.pressed]} accessibilityRole="button">
           <Text style={styles.sideText}>Close</Text>
         </Pressable>
         <Pressable
@@ -61,7 +61,7 @@ export function CameraCapture({
           disabled={recording}
           accessibilityRole="button"
           accessibilityLabel="Take photo"
-          style={[styles.shutter, recording && styles.dim]}
+          style={({ pressed }) => [styles.shutter, pressed && styles.pressed, recording && styles.dim]}
         >
           <View style={styles.shutterInner} />
         </Pressable>
@@ -69,7 +69,7 @@ export function CameraCapture({
           onPress={() => void toggleVideo()}
           accessibilityRole="button"
           accessibilityLabel={recording ? "Stop video" : "Record video without sound"}
-          style={styles.side}
+          style={({ pressed }) => [styles.side, pressed && styles.pressed]}
         >
           <View style={[styles.videoDot, recording && styles.videoStop]} />
           <Text style={styles.sideText}>{recording ? "Stop" : "Video"}</Text>
@@ -94,7 +94,8 @@ const useStyles = makeStyles((colors, type) => ({
     justifyContent: "space-around",
     backgroundColor: "#131315cc",
   },
-  side: { width: 84, alignItems: "center", gap: 6, paddingVertical: 8 },
+  side: { width: 84, alignItems: "center", gap: 6, paddingVertical: 8, borderRadius: 2 },
+  pressed: { backgroundColor: colors.pressTint },
   sideText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
   shutter: {
     width: 68,

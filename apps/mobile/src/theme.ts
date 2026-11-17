@@ -31,6 +31,10 @@ export const darkColors = {
   dangerText: "#f87171",
   dangerTint: "#ef444426",
   pressed: "#131315", // a finger down: ground in dark
+  pressedOnRaised: "#131315", // pressed-2: a finger down on a control resting on raised
+  inkPressed: "#c2c1bc", // a finger down on the light "ink" button (web --ink-pressed)
+  dangerTintPressed: "#ef444440", // a finger down on the red-tinted delete button
+  pressTint: "#00000052", // web --state-pressed: a press on something already on ground
   scrim: "#00000080",
   pageWhite: "#f5f2ea",
 };
@@ -60,6 +64,10 @@ export const lightColors: Colors = {
   dangerText: "#b42318",
   dangerTint: "#d92d201a",
   pressed: "#ebebeb", // a finger down: raised-2 in light
+  pressedOnRaised: "#e0e0e0",
+  inkPressed: "#3f3f43",
+  dangerTintPressed: "#d92d2033",
+  pressTint: "#00000014",
   scrim: "#13131566",
   pageWhite: "#f5f2ea",
 };

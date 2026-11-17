@@ -37,7 +37,7 @@ export function CategoryChips({
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               onPress={() => onSelect(choice.id)}
-              style={[styles.chip, selected && styles.selectedChip]}
+              style={({ pressed }) => [styles.chip, selected && styles.selectedChip, pressed && styles.pressedChip]}
             >
               {choice.color ? (
                 <View style={[styles.swatch, { borderColor: choice.color }]} />
@@ -77,6 +77,7 @@ const useStyles = makeStyles((colors, type) => ({
     backgroundColor: colors.paper,
   },
   selectedChip: { borderColor: colors.accent, backgroundColor: colors.accentTint },
+  pressedChip: { backgroundColor: colors.pressed },
   swatch: { width: 12, height: 12, borderRadius: 6, borderWidth: 2.5, backgroundColor: "#ffffff" },
   chipText: { fontFamily: fonts.medium, fontSize: 13.5, color: colors.inkSoft },
   selectedChipText: { color: colors.ink },

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
+  Modal,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowDownUp, EllipsisVertical, Search } from "lucide-react-native";
+import { ArrowDownUp, EllipsisVertical, FolderOpen, RefreshCw, Search } from "lucide-react-native";
 import type { Session } from "@supabase/supabase-js";
 import {
   initializeLocalDatabase,
@@ -21,6 +21,7 @@ import {
 import { cacheRemoteWalkthroughs, syncOutbox } from "@/sync/syncQueue";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
+import { Sheet } from "@/components/ui";
 import { DashboardSyncStatus } from "./DashboardSyncStatus";
 import { runDashboardRefresh } from "./dashboardRefresh";
 import { PlanThumb } from "./PlanThumb";
@@ -33,7 +34,7 @@ export function DashboardScreen({
   session: Session;
   onOpenWalkthrough: (walkthrough: LocalWalkthrough) => void;
 }) {
-  const { colors, type } = useTheme();
+  const { colors, type, theme } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [walkthroughs, setWalkthroughs] = useState<LocalWalkthrough[]>([]);
@@ -41,6 +42,7 @@ export function DashboardScreen({
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<WalkthroughSort>("edited");
+  const [menuFor, setMenuFor] = useState<LocalWalkthrough | null>(null);
 
   async function refresh() {
     setLoading(true);
@@ -64,13 +66,12 @@ export function DashboardScreen({
 
   const shown = useMemo(() => filterWalkthroughs(walkthroughs, search, sort), [walkthroughs, search, sort]);
 
-  function openMenu(walkthrough: LocalWalkthrough) {
-    Alert.alert(walkthrough.name, walkthrough.address ?? undefined, [
-      { text: "Open", onPress: () => onOpenWalkthrough(walkthrough) },
-      { text: "Refresh from the web", onPress: () => void refresh() },
-      { text: "Cancel", style: "cancel" },
-    ]);
-  }
+  const menuActions = menuFor
+    ? [
+        { label: "Open", Icon: FolderOpen, run: () => onOpenWalkthrough(menuFor) },
+        { label: "Refresh from the web", Icon: RefreshCw, run: () => void refresh() },
+      ]
+    : [];
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 10 }]}>
@@ -90,13 +91,14 @@ export function DashboardScreen({
             style={styles.searchInput}
             returnKeyType="search"
             autoCorrect={false}
+            keyboardAppearance={theme}
           />
         </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Sort: ${sort === "edited" ? "Last edited" : "Name"}`}
           onPress={() => setSort(sort === "edited" ? "name" : "edited")}
-          style={styles.sort}
+          style={({ pressed }) => [styles.sort, pressed && styles.pressed]}
         >
           <ArrowDownUp size={14} color={colors.ink} strokeWidth={1.75} />
           <Text style={styles.sortText}>{sort === "edited" ? "Last edited" : "Name"}</Text>
@@ -124,8 +126,8 @@ export function DashboardScreen({
                   accessibilityRole="button"
                   accessibilityLabel={`More for ${walkthrough.name}`}
                   hitSlop={{ top: 12, bottom: 12, left: 8, right: 4 }}
-                  onPress={() => openMenu(walkthrough)}
-                  style={styles.dots}
+                  onPress={() => setMenuFor(walkthrough)}
+                  style={({ pressed }) => [styles.dots, pressed && styles.pressed]}
                 >
                   <EllipsisVertical size={16} color={colors.inkMuted} />
                 </Pressable>
@@ -153,6 +155,30 @@ export function DashboardScreen({
           <Text style={styles.empty}>No walkthrough matches “{search.trim()}”.</Text>
         ) : null}
       </ScrollView>
+
+      {/* A native Modal so the sheet also covers the tab bar, as Survey's do. */}
+      <Modal visible={menuFor !== null} transparent animationType="none" onRequestClose={() => setMenuFor(null)}>
+        <Sheet visible={menuFor !== null} title={menuFor?.name ?? ""} onClose={() => setMenuFor(null)}>
+          {menuFor?.address ? <Text style={type.meta}>{menuFor.address}</Text> : null}
+          <View style={styles.menu}>
+            {menuActions.map(({ label, Icon, run }, index) => (
+              <Pressable
+                key={label}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                onPress={() => {
+                  setMenuFor(null);
+                  run();
+                }}
+                style={({ pressed }) => [styles.menuRow, index > 0 && styles.rowDivider, pressed && styles.pressed]}
+              >
+                <Icon size={18} color={colors.inkSoft} strokeWidth={1.75} />
+                <Text style={styles.menuText}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </Sheet>
+      </Modal>
     </View>
   );
 }
@@ -211,7 +237,16 @@ const useStyles = makeStyles((colors) => ({
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.ruleStrong },
   dots: { width: 28, alignItems: "center", justifyContent: "center" },
   rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingRight: 10 },
-  rowPressed: { backgroundColor: colors.paperRaised },
+  rowPressed: { backgroundColor: colors.pressed },
+  pressed: { backgroundColor: colors.pressed },
+  menu: {
+    borderWidth: 1,
+    borderColor: colors.rule,
+    borderRadius: radius,
+    overflow: "hidden",
+  },
+  menuRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48, paddingHorizontal: 14 },
+  menuText: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   rowText: { flex: 1, minWidth: 0, gap: 3 },
   state: { marginTop: 2, color: colors.inkMuted },
   empty: {

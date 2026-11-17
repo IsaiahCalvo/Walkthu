@@ -29,7 +29,7 @@ export function TabBar({ tab, onChange }: { tab: HomeTab; onChange: (tab: HomeTa
             accessibilityState={{ selected: active }}
             accessibilityLabel={label}
             onPress={() => onChange(id)}
-            style={[styles.tab, active && styles.tabActive]}
+            style={({ pressed }) => [styles.tab, active && styles.tabActive, pressed && styles.tabPressed]}
           >
             <Icon size={19} strokeWidth={1.75} color={active ? colors.ink : colors.inkMuted} />
             <Text style={[styles.label, active && styles.labelActive]}>{label}</Text>
@@ -61,6 +61,7 @@ const useStyles = makeStyles((colors) => ({
     borderColor: "transparent",
   },
   tabActive: { backgroundColor: colors.paperRaised, borderColor: colors.accent },
+  tabPressed: { backgroundColor: colors.pressTint },
   label: { fontFamily: fonts.medium, fontSize: 11.5, color: colors.inkMuted },
   labelActive: { color: colors.ink },
 }));

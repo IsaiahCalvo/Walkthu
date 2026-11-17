@@ -28,7 +28,7 @@ WebBrowser.maybeCompleteAuthSession();
 
 /** Sign in the way Survey does: Google or Microsoft, no password. */
 export function AuthScreen() {
-  const { colors, type } = useTheme();
+  const { colors, type, theme } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [pending, setPending] = useState<MobileOAuthProvider | "finishing" | null>(null);
@@ -141,6 +141,7 @@ export function AuthScreen() {
               inputMode="email"
               placeholder="Tester email"
               placeholderTextColor={colors.inkMuted}
+              keyboardAppearance={theme}
               value={email}
               onChangeText={setEmail}
               style={styles.input}
@@ -149,6 +150,7 @@ export function AuthScreen() {
               accessibilityLabel="Tester password"
               placeholder="Password"
               placeholderTextColor={colors.inkMuted}
+              keyboardAppearance={theme}
               secureTextEntry
               value={password}
               onChangeText={setPassword}
@@ -227,7 +229,7 @@ const useStyles = makeStyles((colors) => ({
   },
   tester: { justifyContent: "center" },
   spinner: { marginLeft: "auto" },
-  pressed: { backgroundColor: colors.paperRaised },
+  pressed: { backgroundColor: colors.pressed },
   dim: { opacity: 0.45 },
   finishing: { textAlign: "center" },
   foot: { textAlign: "center", color: colors.inkMuted },
