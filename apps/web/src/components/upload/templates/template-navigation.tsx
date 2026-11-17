@@ -39,7 +39,7 @@ export function TemplatesPanelHeader({
       <button
         type="button"
         onClick={onCreateClick}
-        className="shrink-0 whitespace-nowrap rounded-[2px] px-4 py-2 text-[13px] font-medium cursor-pointer bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink-hover)] active:bg-[var(--ink-pressed)] disabled:cursor-not-allowed disabled:hover:bg-[var(--ink)]"
+        className="shrink-0 whitespace-nowrap rounded-[2px] px-4 py-2 text-[13px] font-medium cursor-pointer bg-[var(--ink)] text-[var(--paper)] disabled:cursor-not-allowed"
       >
         New template
       </button>
@@ -98,7 +98,7 @@ export function CreateTemplateForm({
         type="button"
         disabled={pending || !name.trim()}
         onClick={onCreate}
-        className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40 cursor-pointer bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink-hover)] active:bg-[var(--ink-pressed)] disabled:cursor-not-allowed disabled:hover:bg-[var(--ink)]"
+        className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40 cursor-pointer bg-[var(--ink)] text-[var(--paper)] disabled:cursor-not-allowed"
       >
         Create
       </button>

@@ -18,7 +18,7 @@ describe("settings switch", () => {
 });
 
 describe("settings pick row", () => {
-  it("marks the chosen pick with the selected fill, and the others hover and press", () => {
+  it("marks the chosen pick with the selected fill and leaves hover and press to the shared rule", () => {
     const onChange = vi.fn();
     render(
       <Segment
@@ -35,8 +35,10 @@ describe("settings pick row", () => {
     expect(chosen.getAttribute("aria-pressed")).toBe("true");
     expect(chosen.className).toContain("bg-[var(--accent-bg)]");
     expect(other.getAttribute("aria-pressed")).toBe("false");
-    expect(other.className).toContain("hover:bg-[var(--state-hover)]");
-    expect(other.className).toContain("active:bg-[var(--state-pressed)]");
+    // globals.css tints every button on hover and press; a fill of its own
+    // here would stack a second tint on top.
+    expect(other.className).not.toMatch(/(hover|active):bg-/);
+    expect(chosen.className).not.toMatch(/(hover|active):bg-/);
     fireEvent.click(other);
     expect(onChange).toHaveBeenCalledWith("24h");
   });

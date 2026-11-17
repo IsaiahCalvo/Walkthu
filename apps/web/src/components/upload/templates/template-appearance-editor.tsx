@@ -369,7 +369,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onSaveAppearance}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className="rounded-[2px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink-hover)] active:bg-[var(--ink-pressed)] disabled:cursor-not-allowed disabled:hover:bg-[var(--ink)]"
+            className="rounded-[2px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--ink)] text-[var(--paper)] disabled:cursor-not-allowed"
           >
             {pending ? "Saving…" : "Save"}
           </button>
