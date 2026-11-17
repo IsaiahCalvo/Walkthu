@@ -395,7 +395,7 @@ export function CommentsPanel({
             className="flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
           >
             <RailIcon name="plus" size={12} color="var(--text-muted)" />
-            Comment on sheet {activeEntry.sheetNumber}
+            Comment on page {activeEntry.sheetNumber}
           </button>
         ) : null}
       </div>
@@ -459,7 +459,7 @@ export function CommentsPanel({
           <p className="px-2 py-8 text-center text-[13px] text-[var(--text-muted)]">
             {view === "resolved"
               ? "No resolved threads."
-              : "No comments yet. Right-click an annotation and pick Comment, or comment on this sheet."}
+              : "No comments yet. Right-click an annotation and pick Comment, or comment on this page."}
           </p>
         ) : null}
 

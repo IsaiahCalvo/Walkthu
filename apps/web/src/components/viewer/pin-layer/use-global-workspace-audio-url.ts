@@ -35,6 +35,12 @@ export function useGlobalWorkspaceAudioUrl(
         setAudioUrl(null);
         setAudioError(result.reason);
       }
+    }).catch(() => {
+      // A thrown action (server error, lost connection) must say so, not
+      // leave the tab claiming there is no audio.
+      if (cancelled) return;
+      setAudioUrl(null);
+      setAudioError("Couldn\u2019t load this recording. Check your connection and try again.");
     });
     return () => {
       cancelled = true;

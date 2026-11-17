@@ -122,6 +122,9 @@ export async function putSignedUploads(
   if (firstFailure !== undefined) throw firstFailure;
 }
 
+const UNREACHABLE_REASON =
+  "Couldn\u2019t reach Walkthru to save this plan. Check your connection and try again.";
+
 export async function uploadAndCreateWalkthrough({
   file,
   onProgress,
@@ -187,6 +190,8 @@ export async function uploadAndCreateWalkthrough({
   }
 
   // Step 1: Server Action creates metadata rows + returns signed upload URL.
+  // A thrown server action (lost connection, server error) must end as a
+  // shown failure, not leave the upload card at 0% with no way out.
   const prep = await createSignedUploadUrlAction({
     fileName: file.name,
     fileSize: file.size,
@@ -199,7 +204,7 @@ export async function uploadAndCreateWalkthrough({
           height: pdfPreview.height,
         }
       : undefined,
-  });
+  }).catch(() => ({ ok: false as const, reason: UNREACHABLE_REASON }));
   if (!prep.ok) {
     return { ok: false, reason: prep.reason, code: "server" };
   }
@@ -251,7 +256,7 @@ export async function uploadAndCreateWalkthrough({
     walkthroughId: prep.walkthroughId,
     floorId: prep.floorId,
     assetId: prep.assetId,
-  });
+  }).catch(() => ({ ok: false as const, reason: UNREACHABLE_REASON }));
   if (!finalize.ok) {
     await cancelFloorAssetUploadAction({
       walkthroughId: prep.walkthroughId,

@@ -196,7 +196,7 @@ function walkthrough(overrides: Partial<Walkthrough> = {}): Walkthrough {
     id: "00000000-0000-4000-8000-000000000001",
     name: "Main house",
     address: "10 Main St",
-    status: "synced",
+    status: "field-ready",
     updated_at: "2026-05-29T12:00:00Z",
     stats: {
       floors: 1,

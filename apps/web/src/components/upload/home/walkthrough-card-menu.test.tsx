@@ -11,7 +11,7 @@ const card: Walkthrough = {
   id: "w-1",
   name: "Lobby walk",
   address: "1 Main St",
-  status: "synced",
+  status: "field-ready",
   updated_at: "2026-05-29T11:00:00Z",
 };
 

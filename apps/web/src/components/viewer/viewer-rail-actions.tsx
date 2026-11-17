@@ -192,6 +192,7 @@ export function ViewerRailActions({
               activeFloorId={activeFloorId}
               title={title}
               inMenu
+              onDone={() => setMenuOpen(false)}
             />
             <PdfExportButton
               walkthroughId={walkthroughId}
@@ -200,6 +201,7 @@ export function ViewerRailActions({
               title={title}
               mode="print"
               inMenu
+              onDone={() => setMenuOpen(false)}
             />
             {deviceFile ? null : (
               <SavePdfToOneDrive
