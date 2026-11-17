@@ -183,7 +183,7 @@ export function TemplateCategoryGrid({
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={nodeTypeIds} strategy={rectSortingStrategy}>
-          <div ref={setSortableGridElement} className="grid grid-cols-2 gap-2">
+          <div ref={setSortableGridElement} className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2">
             {categoryTiles}
 
             {selectMode ? null : creating ? (

@@ -5,6 +5,8 @@ import { isPhoneWidth } from "./use-phone-width";
 import type { ToolId } from "./viewer-toolbar";
 import {
   DEFAULT_STROKE_STYLE_STATE,
+  isShapeStyleTool,
+  styleForTool,
   sanitizeStrokeStyleState,
   type EraserSettings,
   type StrokeStyleState,
@@ -140,8 +142,8 @@ export function captureFavoriteToolPreset(
     label: TOOL_LABELS[tool],
   };
 
-  if (tool === "pen" || tool.startsWith("shape-")) {
-    preset.strokeStyle = { ...strokeStyles.pen };
+  if (tool === "pen" || isShapeStyleTool(tool)) {
+    preset.strokeStyle = { ...styleForTool(strokeStyles, tool) };
   } else if (tool === "highlighter") {
     preset.strokeStyle = { ...strokeStyles.highlighter };
   } else if (tool === "eraser") {
@@ -494,7 +496,7 @@ function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
     eraser: candidate.eraserSettings,
   });
 
-  if (candidate.tool === "pen" || candidate.tool.startsWith("shape-")) {
+  if (candidate.tool === "pen" || isShapeStyleTool(candidate.tool)) {
     favorite.strokeStyle = sanitizedStyles.pen;
   } else if (candidate.tool === "highlighter") {
     favorite.strokeStyle = sanitizedStyles.highlighter;

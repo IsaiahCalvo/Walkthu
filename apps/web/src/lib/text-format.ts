@@ -77,9 +77,9 @@ export function normalizeTextFormat(raw: unknown): TextFormat | null {
 
 /** The fonts a box can use: the PDF standard fonts, so export needs no files. */
 export const TEXT_FONTS = [
-  { value: "Helvetica", label: "Sans", css: "Helvetica, Arial, sans-serif", pdf: "Helv" },
-  { value: "Times", label: "Serif", css: '"Times New Roman", Times, serif', pdf: "TiRo" },
-  { value: "Courier", label: "Mono", css: '"Courier New", Courier, monospace', pdf: "Cour" },
+  { value: "Helvetica", label: "Helvetica", css: "Helvetica, Arial, sans-serif", pdf: "Helv" },
+  { value: "Times", label: "Times New Roman", css: '"Times New Roman", Times, serif', pdf: "TiRo" },
+  { value: "Courier", label: "Courier", css: '"Courier New", Courier, monospace', pdf: "Cour" },
 ] as const;
 export type TextFont = (typeof TEXT_FONTS)[number]["value"];
 const DEFAULT_FONT: TextFont = "Helvetica";

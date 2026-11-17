@@ -251,6 +251,7 @@ html[data-theme="light"] {
   --chrome-field-w: 72px;
   --chrome-field-w-style: 92px;
   --chrome-field-w-arrowhead: 90px;
+  --chrome-field-w-font: 104px;
   --chrome-field-pad-x: 6px;
   --chrome-field-pad-l: 8px;
   --chrome-menu-w: 126px;

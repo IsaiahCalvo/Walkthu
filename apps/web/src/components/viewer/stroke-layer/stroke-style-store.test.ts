@@ -3,6 +3,7 @@ import {
   DEFAULT_STROKE_STYLE_STATE,
   createStrokeStyleStore,
   sanitizeStrokeStyleState,
+  styleForTool,
 } from "./stroke-style-store";
 
 describe("stroke style store", () => {
@@ -16,9 +17,22 @@ describe("stroke style store", () => {
       pen: { color: "#ef4444", widthPx: 8, opacity: 0.75, lineStyle: "solid" },
       highlighter: { color: "#93c5fd", widthPx: 20, opacity: 0.6, lineStyle: "solid" },
       text: DEFAULT_STROKE_STYLE_STATE.text,
+      shapes: DEFAULT_STROKE_STYLE_STATE.shapes,
       eraser: { radiusPx: 32, mode: "entire" },
     });
     expect(persist).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps each shape tool's own style, apart from the pen's", () => {
+    const store = createStrokeStyleStore(DEFAULT_STROKE_STYLE_STATE);
+    store.setToolStyle("shape-arrow", { color: "#0000ff", widthPx: 4 });
+    store.setToolStyle("pen", { widthPx: 8 });
+    const state = store.getState();
+    expect(styleForTool(state, "shape-arrow")).toMatchObject({ color: "#0000ff", widthPx: 4 });
+    expect(styleForTool(state, "shape-rect")).toEqual(DEFAULT_STROKE_STYLE_STATE.shapes["shape-rect"]);
+    expect(styleForTool(state, "pen").widthPx).toBe(8);
+    // Survey starts every shape at 2 pt.
+    expect(DEFAULT_STROKE_STYLE_STATE.shapes["shape-line"].widthPx * 0.75).toBeCloseTo(2, 2);
   });
 
   it("sanitizes malformed persisted settings to bounded defaults", () => {
@@ -35,6 +49,7 @@ describe("stroke style store", () => {
         color: "#abc",
       },
       text: DEFAULT_STROKE_STYLE_STATE.text,
+      shapes: DEFAULT_STROKE_STYLE_STATE.shapes,
       eraser: { radiusPx: 64, mode: "partial" },
     });
   });

@@ -18,6 +18,7 @@ import { CustomTableCell, CustomTableHeader } from "./tiptap-table-styles";
 import { ResizableImage } from "./tiptap-image-node";
 import { DrawingCanvas } from "./tiptap-drawing-node";
 import type { PinLayerAction, ToolbarLoadout } from "./pin-state";
+import { parseNoteContent } from "@/lib/note-content";
 import {
   TIPTAP_EDITOR_PROSE_CLASS,
   TIPTAP_EDITOR_FULL_MIN_H,
@@ -223,7 +224,7 @@ export function TipTapEditor({
   const editor = useEditor({
     immediatelyRender: false,               // RESEARCH.md Pitfall 1 — SSR hydration safety
     extensions,
-    content: content ? (JSON.parse(content) as object) : null,
+    content: parseNoteContent(content),
     editorProps: {
       attributes: {
         class: `${TIPTAP_EDITOR_PROSE_CLASS} ${minHeightClass}`,
@@ -244,7 +245,7 @@ export function TipTapEditor({
     if (!editor || editor.isDestroyed) return;
     const current = JSON.stringify(editor.getJSON());
     if (current !== content) {
-      editor.commands.setContent(content ? (JSON.parse(content) as object) : null, { emitUpdate: false });
+      editor.commands.setContent(parseNoteContent(content), { emitUpdate: false });
     }
     // Deliberately omit `editor` from deps — editor identity is stable for the component lifetime.
     // eslint-disable-next-line react-hooks/exhaustive-deps

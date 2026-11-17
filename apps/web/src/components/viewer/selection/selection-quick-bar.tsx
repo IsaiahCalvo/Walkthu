@@ -13,9 +13,9 @@ import { createPortal } from "react-dom";
 import { ColourCluster, type ColourChange } from "../markup-style-controls";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
+import { placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
 import "./selection-quick-bar.css";
 
-const LINE_CARD_ROOM = 200;
 const QUICK_BAR_WIDTHS = [1, 2, 3, 4, 6, 8] as const;
 const QUICK_BAR_OPACITIES = [25, 50, 75, 100] as const;
 const GAP_PX = 18;
@@ -109,8 +109,15 @@ export function SelectionQuickBar({
   const lineRef = useRef<HTMLDivElement | null>(null);
   const [place, setPlace] = useState<{ left: number; top: number; side: "above" | "below" } | null>(null);
   const [lineOpen, setLineOpen] = useState(false);
-  // The Line card opens on whichever side of the bar has room for it.
-  const [lineSide, setLineSide] = useState<"above" | "below">("below");
+  const lineCardRef = useRef<HTMLDivElement | null>(null);
+  // KAL-793: the Line card opens away from the mark, flips to the other side
+  // of the bar when only that side has room under the top bars, and scrolls
+  // when neither does. It also slides sideways to stay in the viewer.
+  const [linePlace, setLinePlace] = useState<{ side: "above" | "below"; dx: number; maxHeight: number | null }>({
+    side: "below",
+    dx: 0,
+    maxHeight: null,
+  });
 
   // The frame moves with zoom and scroll, which fire no event the bar could
   // hear, so it follows the frame each frame while it shows.
@@ -140,6 +147,31 @@ export function SelectionQuickBar({
     follow();
     return () => window.cancelAnimationFrame(frame);
   }, [frameRef, visible]);
+
+  useLayoutEffect(() => {
+    const card = lineCardRef.current;
+    const host = lineRef.current;
+    if (!lineOpen || !card || !host) return;
+    const lastMax = card.style.maxHeight;
+    card.style.maxHeight = "none";
+    const height = card.scrollHeight;
+    card.style.maxHeight = lastMax;
+    const hostRect = host.getBoundingClientRect();
+    const width = card.offsetWidth;
+    const next = placeHangingPopover({
+      barRect: hostRect,
+      width,
+      height,
+      preferred: place?.side === "above" ? "above" : "below",
+      bounds: viewerBounds(),
+    });
+    const dx = Math.round(next.left - (hostRect.left + hostRect.width / 2 - width / 2));
+    setLinePlace((previous) =>
+      previous.side === next.side && previous.dx === dx && previous.maxHeight === next.maxHeight
+        ? previous
+        : { side: next.side, dx, maxHeight: next.maxHeight },
+    );
+  }, [lineOpen, place?.left, place?.top, place?.side, mark.lineStyles.length]);
 
   useLayoutEffect(() => {
     if (!lineOpen) return;
@@ -221,18 +253,20 @@ export function SelectionQuickBar({
               aria-expanded={lineOpen}
               data-tip={lineOpen ? undefined : "Line"}
               data-tip-side={place?.side === "above" ? "above" : "below"}
-              onClick={(event) => {
-                const rect = event.currentTarget.getBoundingClientRect();
-                setLineSide(rect.bottom + LINE_CARD_ROOM > window.innerHeight ? "above" : "below");
-                setLineOpen((open) => !open);
-              }}
+              onClick={() => setLineOpen((open) => !open)}
             >
               <LineSample style={mark.lineStyle ?? "solid"} />
             </button>
             {lineOpen ? (
               <div
+                ref={lineCardRef}
                 className="selection-quick-bar__popover"
-                data-side={lineSide}
+                data-side={linePlace.side}
+                style={{
+                  translate: linePlace.dx ? `calc(-50% + ${linePlace.dx}px) 0` : undefined,
+                  maxHeight: linePlace.maxHeight ?? undefined,
+                  overflowY: linePlace.maxHeight ? "auto" : undefined,
+                }}
                 role="dialog"
                 aria-label="Line"
               >

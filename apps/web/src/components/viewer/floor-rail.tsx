@@ -47,7 +47,7 @@ const RAIL_TEXT = "var(--text-primary)";
 const RAIL_TEXT_MUTED = "var(--text-muted)";
 
 const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
-  { id: "sheets", label: "Sheets", icon: "pages" },
+  { id: "sheets", label: "Pages", icon: "pages" },
   { id: "search", label: "Search", icon: "search" },
   { id: "bookmarks", label: "Bookmarks", icon: "bookmark" },
   { id: "markups", label: "Annotations", icon: "markups" },

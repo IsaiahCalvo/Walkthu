@@ -144,7 +144,7 @@ export function MarkupsPanel({
               ? loading
                 ? "Loading annotations…"
                 : snapshot.status === "error"
-                  ? "Couldn’t load every sheet’s annotations."
+                  ? "Couldn’t load every page’s annotations."
                   : "No annotations yet. Marks you draw show up here."
               : filtered
                 ? `${shown.length} of ${rows.length} annotations`

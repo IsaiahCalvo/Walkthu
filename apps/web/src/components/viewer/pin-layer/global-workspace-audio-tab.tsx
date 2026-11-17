@@ -146,7 +146,8 @@ export function GlobalWorkspaceAudioTab({
           <p className="py-1 text-[12px] text-[var(--text-secondary)]">
             {hasActiveRecording
               ? "Recording in progress."
-              : audioError ?? "No audio for this walkthrough yet."}
+              : audioError ??
+                (recordingId ? "Loading audio\u2026" : "No audio for this walkthrough yet.")}
           </p>
         )}
         <div className="mt-3 flex items-center justify-between gap-2">

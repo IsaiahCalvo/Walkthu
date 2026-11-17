@@ -11,7 +11,7 @@ export default async function WalkthroughDetailPage({
 }: {
   params: Params;
 }) {
-  await requireUser();
   const { id } = await params;
+  await requireUser(`/walkthroughs/${encodeURIComponent(id)}`);
   return <WalkthroughMount walkthroughId={id} />;
 }
