@@ -344,10 +344,8 @@ export async function createSignedUploadUrlAction(
     });
     return {
       ok: false,
-      reason:
-        signErr?.message ??
-        previewSignErr?.message ??
-        "Failed to create signed upload URL",
+      // The storage error is database text; the cause is logged above.
+      reason: "Could not prepare this upload. Try again.",
     };
   }
 
@@ -591,10 +589,8 @@ export async function createExistingFloorUploadUrlAction(
     });
     return {
       ok: false,
-      reason:
-        signErr?.message ??
-        previewSignErr?.message ??
-        "Failed to create signed upload URL",
+      // The storage error is database text; the cause is logged above.
+      reason: "Could not prepare this upload. Try again.",
     };
   }
 

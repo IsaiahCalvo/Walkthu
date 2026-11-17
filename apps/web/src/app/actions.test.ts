@@ -557,7 +557,7 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
 // ---------------------------------------------------------------------------
 
 describe("storagePathForFloorUpload — multi-word filename safety (Plan 02-07 FIX 4)", () => {
-  it("encodes spaces as %20 and preserves hyphens for a real-world filename", () => {
+  it("stores a real-world filename with dashes for spaces, so the path has no %", () => {
     const file = {
       name: "Collier NYC - 120 East 23rd Street.pdf",
       type: "application/pdf",
@@ -570,8 +570,9 @@ describe("storagePathForFloorUpload — multi-word filename safety (Plan 02-07 F
       kind: "source",
     });
     expect(out).toBe(
-      "user-1/wt-abc/source/asset-1/v1/Collier%20NYC%20-%20120%20East%2023rd%20Street.pdf",
+      "user-1/wt-abc/source/asset-1/v1/Collier-NYC-120-East-23rd-Street.pdf",
     );
+    expect(out).not.toContain("%");
     // Crucially: no literal spaces survive — the signed-URL signing path
     // would otherwise mismatch on the storage object lookup.
     expect(out).not.toContain(" ");
