@@ -31,7 +31,7 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
-import { fonts } from "@/theme";
+import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
 import { buildAudioRange, captureWindowForTimestamp } from "@walkthrough/shared";
@@ -71,7 +71,7 @@ import { CategoryChips } from "./CategoryChips";
 import { PlanView } from "./PlanView";
 import { PageCard } from "./PageCard";
 import { MediaStrip } from "./MediaStrip";
-import { nodeListRows, nodePlaceLine, nodesOnPage } from "./nodeList";
+import { nodeListRows, nodePlaceLine, nodeSpot, nodesOnPage } from "./nodeList";
 import {
   runRecordingStartOnce,
   startMasterAudioRecording,
@@ -153,6 +153,13 @@ export function CaptureScreen({
   const [noteText, setNoteText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [lastMove, setLastMove] = useState<{ nodeId: string; tag: string; xPct: number; yPct: number; at: number } | null>(null);
+
+  useEffect(() => {
+    if (!lastMove) return;
+    const timer = setTimeout(() => setLastMove(null), 6000);
+    return () => clearTimeout(timer);
+  }, [lastMove]);
   const [recordingNotice, setRecordingNotice] = useState<string | null>(null);
   const [lastRecordingId, setLastRecordingId] = useState<string | null>(null);
   const [startingRecording, setStartingRecording] = useState(false);
@@ -363,12 +370,29 @@ export function CaptureScreen({
   }
 
   async function moveNode(node: LocalNode, xPct: number, yPct: number) {
+    const before = nodeSpot(node);
     await updateNode({
       id: node.id,
       ownerId: session.user.id,
       walkthroughId: walkthrough.id,
       xPct,
       yPct,
+    });
+    await reloadLocalContent();
+    setLastMove({ nodeId: node.id, tag: node.title, ...before, at: Date.now() });
+  }
+
+  // Undo puts the Node back with a new edit; it never rewinds the sync queue.
+  async function undoLastMove() {
+    const move = lastMove;
+    if (!move) return;
+    setLastMove(null);
+    await updateNode({
+      id: move.nodeId,
+      ownerId: session.user.id,
+      walkthroughId: walkthrough.id,
+      xPct: move.xPct,
+      yPct: move.yPct,
     });
     await reloadLocalContent();
   }
@@ -670,7 +694,22 @@ export function CaptureScreen({
           focus={sheet === "node" ? planFocus : null}
         />
         {/* Over the plan, not above it, so the plan does not jump when it comes and goes. */}
-        {tool === "node" || syncMessage || recordingNotice || otherPageNodes > 0 ? (
+        {lastMove ? (
+          <View style={[styles.notice, styles.undoNotice]}>
+            <Text style={[styles.noticeText, styles.grow]} numberOfLines={1}>
+              Moved {lastMove.tag}.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Undo moving ${lastMove.tag}`}
+              hitSlop={10}
+              onPress={() => void undoLastMove()}
+              style={({ pressed }) => [styles.undoButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.undoText}>Undo</Text>
+            </Pressable>
+          </View>
+        ) : tool === "node" || syncMessage || recordingNotice || otherPageNodes > 0 ? (
           <View style={styles.notice}>
             <Text style={styles.noticeText} numberOfLines={2}>
               {tool === "node"
@@ -1032,6 +1071,9 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.ruleStrong,
   },
   noticeText: { fontFamily: fonts.regular, fontSize: 13, color: colors.inkSoft },
+  undoNotice: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 4 },
+  undoButton: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius },
+  undoText: { fontFamily: fonts.medium, fontSize: 14, color: colors.accent },
   bottomBar: {
     flexDirection: "row",
     alignItems: "center",

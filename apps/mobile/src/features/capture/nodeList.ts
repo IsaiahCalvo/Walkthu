@@ -67,3 +67,12 @@ export function nodePlaceLine(node: Pick<LocalNode, "building" | "wing" | "floor
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : null;
 }
+
+/**
+ * Where a Node sat, as 0..1 fractions of the page, from its stored spot
+ * (the phone keeps x and y as percent). Used to undo a move.
+ */
+export function nodeSpot(node: Pick<LocalNode, "x" | "y">) {
+  const clamp = (value: number) => Math.min(1, Math.max(0, value / 100));
+  return { xPct: clamp(node.x), yPct: clamp(node.y) };
+}
