@@ -86,10 +86,10 @@ export function SettingsTab({ session }: { session: Session }) {
   const channel = mobileReleaseChannel();
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 10 }]}
-    >
+    // The inset sits outside the scroller, so the title scrolls away below
+    // the clock instead of under it.
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
+      <ScrollView style={styles.screen} contentContainerStyle={[styles.wrap, { paddingTop: 10 }]}>
       <Text style={type.screenTitle}>Settings</Text>
 
       <SectionLabel>Account</SectionLabel>
@@ -153,6 +153,7 @@ export function SettingsTab({ session }: { session: Session }) {
         <Sheet
           visible={deleteOpen}
           title="Delete account"
+          hideDone
           onClose={() => setDeleteOpen(false)}
           footer={
             <View style={styles.deleteActions}>
@@ -171,7 +172,7 @@ export function SettingsTab({ session }: { session: Session }) {
             the same account you use for Survey, so you can no longer sign in there either. Changes on this phone that
             have not synced are lost too. This can't be undone.
           </Text>
-          <Text style={type.meta}>Type your email to confirm.</Text>
+          <Text style={type.meta}>Type {email || "your email"} to confirm.</Text>
           <TextInput
             accessibilityLabel="Type your email to confirm"
             value={deleteTyped}
@@ -179,7 +180,7 @@ export function SettingsTab({ session }: { session: Session }) {
               setDeleteTyped(text);
               setDeleteError(null);
             }}
-            placeholder={email}
+            placeholder="Your email"
             placeholderTextColor={colors.inkMuted}
             autoCapitalize="none"
             autoCorrect={false}
@@ -190,7 +191,8 @@ export function SettingsTab({ session }: { session: Session }) {
           {deleteError ? <Text style={styles.deleteError}>{deleteError}</Text> : null}
         </Sheet>
       </Modal>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
