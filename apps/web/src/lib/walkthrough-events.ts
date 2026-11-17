@@ -188,6 +188,12 @@ export type WalkthroughBrowserEventPayloads = {
     canRedo: boolean;
     busy: boolean;
   };
+  /**
+   * The server confirmed a change that shows on the exported plan (a mark, a
+   * Node, an imported PDF mark or the page order), or an undo or redo of
+   * one. Save back to OneDrive starts its timer on it (KAL-754).
+   */
+  "walkthrough.plan.edited": { walkthroughId: string };
 };
 
 export function isWalkthroughPdfAnnotationSelectionPayload(

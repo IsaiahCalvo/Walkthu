@@ -28,6 +28,7 @@ import {
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
 import { useViewerActiveState } from "./viewer-active-state";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 
 /**
  * One undo timeline for the whole viewer: drawn annotations and nodes share
@@ -47,6 +48,18 @@ export type ViewerHistoryPart = {
   kind: ViewerHistoryKind;
   command: AnnotationHistoryCommand<unknown>;
 };
+
+// Kinds whose changes show on the exported plan PDF.
+const PLAN_KINDS: ReadonlySet<ViewerHistoryKind> = new Set(["annotation", "node", "importedPdf", "pageOrder"]);
+
+function announcePlanEdit(walkthroughId: string, kinds: Iterable<ViewerHistoryKind>): void {
+  for (const kind of kinds) {
+    if (PLAN_KINDS.has(kind)) {
+      dispatchWalkthroughEvent("walkthrough.plan.edited", { walkthroughId });
+      return;
+    }
+  }
+}
 
 export type ViewerHistoryStep = {
   /** Steps committed with the same group id fold into one undo step. */
@@ -160,6 +173,7 @@ export function ViewerHistoryProvider({
         handlersRef.current,
       );
       if (!result.ok) return { ok: false };
+      announcePlanEdit(command.walkthroughId, result.step.parts.map((part) => part.kind));
       return {
         ok: true,
         command: {
@@ -189,6 +203,7 @@ export function ViewerHistoryProvider({
       const groupId = options?.groupId ?? null;
       const part: ViewerHistoryPart = { kind, command };
       const step: ViewerHistoryStep = { groupId, parts: [part] };
+      announcePlanEdit(command.walkthroughId, [kind]);
       commitStep(
         { walkthroughId: command.walkthroughId, undo: step, redo: step },
         {

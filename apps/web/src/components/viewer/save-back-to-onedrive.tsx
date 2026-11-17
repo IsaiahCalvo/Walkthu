@@ -1,153 +1,42 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { FloorRecord } from "@/lib/walkthroughs";
-import type { FloorDriveFailure, FloorDriveLink } from "@/app/actions/floor-drive-actions";
 import { MicrosoftCodeBox } from "@/components/upload/microsoft-code-box";
 import { timeAgo } from "@/lib/time-ago";
-import { useWebFeatureOn } from "@/lib/use-web-feature";
-import { usePdfExport, type BuiltPdf } from "./use-pdf-export";
+import { SAVE_BACK_MINUTE_CHOICES, type FloorSaveBack } from "./use-floor-save-back";
 
-type State =
-  | { kind: "idle" }
-  | { kind: "busy"; text: string; connecting?: boolean }
-  | { kind: "done"; text: string }
-  | { kind: "conflict"; text: string; pdf: BuiltPdf }
-  | { kind: "error"; text: string; connect?: boolean; gone?: boolean };
-
-const UNREACHABLE: FloorDriveFailure = { ok: false, reason: "Couldn't reach the server." };
+/** The line under the file's name: what saving back is doing now. */
+export function saveBackLine(saveBack: Pick<FloorSaveBack, "link" | "dirtySince">, now: number): string {
+  const { link, dirtySince } = saveBack;
+  if (!link) return "";
+  if (dirtySince) return link.syncOff ? "Changes not saved back yet" : "Changes save back soon";
+  // The clock ticks every 30s, so a save that just landed can be newer than it.
+  if (link.lastSavedAt) return `Saved back ${timeAgo(link.lastSavedAt, Math.max(now, Date.parse(link.lastSavedAt) || 0))}`;
+  return "Not saved back yet";
+}
 
 /**
- * Save back to OneDrive (Nightly flag `onedrive`, KAL-730): a floor whose
- * plan was opened from OneDrive writes the marked-up PDF back over that
- * file, as Survey does. If someone changed the file there since, it asks
- * first: save over it, or save a copy in OneDrive › Walkthru instead.
+ * The share menu's Save back to OneDrive row (Nightly flag `onedrive`,
+ * KAL-730, KAL-754): a floor whose plan was opened from OneDrive writes the
+ * marked-up PDF back over that file, on a press or on its own a few minutes
+ * after a change, as Survey does. If someone changed the file there since,
+ * it asks first: save over it, or save a copy in OneDrive › Walkthru.
+ * The work itself lives in useFloorSaveBack, which stays on while the menu
+ * is shut so the timer keeps running.
  */
-export function SaveBackToOneDrive({
-  walkthroughId,
-  floors,
-  activeFloorId,
-  title,
-}: {
-  walkthroughId: string;
-  floors: ReadonlyArray<FloorRecord>;
-  activeFloorId: string | null;
-  title: string;
-}) {
-  const on = useWebFeatureOn("onedrive");
-  const pdf = usePdfExport({ walkthroughId, floors, activeFloorId, title });
-  const [links, setLinks] = useState<FloorDriveLink[] | null>(null);
-  const [state, setState] = useState<State>({ kind: "idle" });
+export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
+  const { link, state } = saveBack;
   const [now, setNow] = useState(() => Date.now());
-
   useEffect(() => {
-    if (!on) return;
-    let cancelled = false;
-    void import("@/app/actions/floor-drive-actions")
-      .then(({ floorDriveStatusAction }) => floorDriveStatusAction(walkthroughId))
-      .then((status) => {
-        if (!cancelled) setLinks(status.ready ? status.links : null);
-      })
-      .catch(() => {
-        if (!cancelled) setLinks(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [on, walkthroughId]);
-
-  const link = links?.find((candidate) => candidate.floorId === activeFloorId) ?? null;
-  if (!on || !pdf.canExport || !link || !activeFloorId) return null;
-  const floorId = activeFloorId;
-
-  function keep(next: FloorDriveLink) {
-    setLinks((current) => (current ?? []).map((candidate) => (candidate.floorId === next.floorId ? next : candidate)));
-  }
-
-  async function connectThen(retry: () => Promise<void>): Promise<void> {
-    setState({ kind: "busy", text: "Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.", connecting: true });
-    const [{ createClient }, drive] = await Promise.all([import("@/utils/supabase/client"), import("@/lib/microsoft-drive")]);
-    const connected = await drive.connectMicrosoft(createClient());
-    if (!connected.ok) {
-      setState({ kind: "error", text: connected.error, connect: true });
-      return;
-    }
-    await retry();
-  }
-
-  async function upload(built: BuiltPdf, force: boolean): Promise<void> {
-    setState({ kind: "busy", text: "Saving back to OneDrive…" });
-    const actions = await import("@/app/actions/floor-drive-actions");
-    const opened = await actions.openFloorSaveBackAction(walkthroughId, floorId, { force }).catch(() => UNREACHABLE);
-    if (!opened.ok) {
-      if (opened.code === "not_connected" || opened.code === "reconnect") return connectThen(() => upload(built, force));
-      if (opened.code === "conflict") {
-        setState({ kind: "conflict", text: opened.reason, pdf: built });
-        return;
-      }
-      setState({ kind: "error", text: opened.reason, gone: opened.code === "gone" });
-      return;
-    }
-    const drive = await import("@/lib/microsoft-drive");
-    const item = await drive.uploadInPieces(opened.uploadUrl, new Uint8Array(await built.blob.arrayBuffer()));
-    if (drive.isDriveError(item)) {
-      setState({ kind: "error", text: item.error });
-      return;
-    }
-    const noted = await actions
-      .floorSavedBackAction(walkthroughId, floorId, { eTag: item.eTag, cTag: item.cTag, name: item.name, webUrl: item.webUrl })
-      .catch(() => UNREACHABLE);
-    if (!noted.ok) {
-      setState({ kind: "error", text: noted.reason });
-      return;
-    }
-    keep(noted.link);
-    setNow(Date.now());
-    setState({ kind: "done", text: `Saved back to ${noted.link.name}.` });
-  }
-
-  async function saveBack() {
-    setState({ kind: "busy", text: "Making the PDF…" });
-    const built = await pdf.exportActiveFloor("build");
-    if (!built) {
-      // The export shows its own error, or the page changed under it.
-      setState({ kind: "idle" });
-      return;
-    }
-    await upload(built, false);
-  }
-
-  async function saveCopy(built: BuiltPdf): Promise<void> {
-    setState({ kind: "busy", text: "Saving a copy to OneDrive…" });
-    const [{ createClient }, drive] = await Promise.all([import("@/utils/supabase/client"), import("@/lib/microsoft-drive")]);
-    const saved = await drive.saveToOneDrive(createClient(), {
-      name: built.fileName,
-      bytes: new Uint8Array(await built.blob.arrayBuffer()),
-    });
-    if (drive.isDriveError(saved)) {
-      if (saved.code === "not_connected" || saved.code === "reconnect") return connectThen(() => saveCopy(built));
-      setState({ kind: "error", text: saved.error });
-      return;
-    }
-    setState({ kind: "done", text: `Saved a copy in OneDrive › Walkthru as ${saved.name}. ${link?.name ?? "The file"} stays as it is.` });
-  }
-
-  async function stop() {
-    setState({ kind: "busy", text: "Stopping…" });
-    const { unlinkFloorDriveAction } = await import("@/app/actions/floor-drive-actions");
-    const result = await unlinkFloorDriveAction(walkthroughId, floorId).catch(() => UNREACHABLE);
-    if (!result.ok) {
-      setState({ kind: "error", text: result.reason });
-      return;
-    }
-    setLinks((current) => (current ?? []).filter((candidate) => candidate.floorId !== floorId));
-    setState({ kind: "idle" });
-  }
+    const clock = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(clock);
+  }, []);
+  if (!link) return null;
 
   const busy = state.kind === "busy";
-  const exportError = state.kind === "idle" && pdf.status === "error" ? pdf.error : null;
+  const exportError = state.kind === "idle" && saveBack.exportStatus === "error" ? saveBack.exportError : null;
   const small =
-    "shrink-0 rounded px-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-60";
+    "shrink-0 cursor-pointer rounded px-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60";
 
   return (
     <div className="text-xs">
@@ -156,27 +45,53 @@ export function SaveBackToOneDrive({
         role="menuitem"
         disabled={busy}
         aria-busy={busy}
-        onClick={() => void saveBack()}
+        onClick={() => void saveBack.saveBack()}
         className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] disabled:cursor-progress disabled:opacity-60"
       >
         <SaveBackIcon className="h-4 w-4 shrink-0" />
         Save back to OneDrive
       </button>
-      {/* Two lines, as for the live Excel list: the menu is narrow. */}
+      {/* Several short lines, as for the live Excel list: the menu is narrow. */}
       <div className="grid gap-0.5 px-2 pb-1 text-[var(--text-muted)]">
         {link.webUrl ? (
-          <a href={link.webUrl} target="_blank" rel="noreferrer" className="min-w-0 truncate underline">
+          <a
+            href={link.webUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="min-w-0 cursor-pointer truncate underline transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)]"
+          >
             {link.name}
           </a>
         ) : (
           <span className="min-w-0 truncate">{link.name}</span>
         )}
-        <div className="flex items-center gap-2">
-          <span className="min-w-0 truncate">
-            {link.lastSavedAt ? `Saved back ${timeAgo(link.lastSavedAt, now)}` : "Not saved back yet"}
-          </span>
-          <button type="button" disabled={busy} onClick={() => void stop()} className={`ml-auto ${small}`}>
-            Stop saving back
+        <span className="min-w-0 truncate">{saveBackLine(saveBack, now)}</span>
+        <div className="flex items-center gap-1">
+          {link.syncOff ? (
+            <span className="min-w-0 flex-1 truncate">Saves only when you press it</span>
+          ) : (
+            <label className="flex min-w-0 flex-1 items-center gap-1">
+              <span className="shrink-0">Every</span>
+              <select
+                aria-label="Save back on its own every"
+                value={(SAVE_BACK_MINUTE_CHOICES as readonly number[]).includes(link.syncMinutes) ? link.syncMinutes : 5}
+                disabled={busy}
+                onChange={(event) => void saveBack.setMinutes(Number(event.target.value))}
+                className="h-6 min-w-0 rounded bg-transparent pl-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]"
+              >
+                {SAVE_BACK_MINUTE_CHOICES.map((minutes) => (
+                  <option key={minutes} value={minutes}>
+                    {minutes === 60 ? "1 hour" : `${minutes} min`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button type="button" disabled={busy} onClick={() => void saveBack.setAutoOff(!link.syncOff)} className={small}>
+            {link.syncOff ? "Turn on" : "Turn off"}
+          </button>
+          <button type="button" disabled={busy} onClick={() => void saveBack.unlink()} className={small}>
+            Unlink
           </button>
         </div>
       </div>
@@ -184,20 +99,20 @@ export function SaveBackToOneDrive({
       {state.kind === "error" || exportError ? (
         <p role="alert" className="px-2 pb-1 text-[var(--danger-text)]">
           {state.kind === "error" ? state.text : exportError}
-          {state.kind === "error" && state.gone ? " Stop saving back, or save a new copy with Save PDF to OneDrive." : null}
+          {state.kind === "error" && state.gone ? " Unlink it, or save a new copy with Save PDF to OneDrive." : null}
         </p>
       ) : null}
       {state.kind === "conflict" ? (
         <div role="alert" className="grid gap-1 px-2 pb-1">
           <p className="text-[var(--warn)]">{state.text}</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void upload(state.pdf, true)} className={small}>
+            <button type="button" onClick={() => void saveBack.saveOver(state.pdf)} className={small}>
               Save over it
             </button>
-            <button type="button" onClick={() => void saveCopy(state.pdf)} className={small}>
+            <button type="button" onClick={() => void saveBack.saveCopy(state.pdf)} className={small}>
               Save a copy
             </button>
-            <button type="button" onClick={() => setState({ kind: "idle" })} className={small}>
+            <button type="button" onClick={saveBack.dismiss} className={small}>
               Cancel
             </button>
           </div>
@@ -205,7 +120,7 @@ export function SaveBackToOneDrive({
       ) : null}
       {/* While Connect waits it sees a typed code on its own; after it gave up, start again. */}
       {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
-      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void saveBack()} /> : null}
+      {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void saveBack.saveBack()} /> : null}
       {state.kind === "done" ? <p className="px-2 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
     </div>
   );
