@@ -62,7 +62,10 @@ describe("GuestLinksSection", () => {
     });
     actions.revokeGuestEditLinkAction.mockResolvedValue({ ok: true });
     render(<GuestLinksSection walkthroughId="w-1" open />);
-    const button = await screen.findByText("Turn off");
+    const button = (await screen.findByText("Turn off")) as HTMLButtonElement;
+    // The row can show while the list's loading is still finishing, and the
+    // button stays disabled until it does; a click before then does nothing.
+    await waitFor(() => expect(button.disabled).toBe(false));
     await act(async () => {
       fireEvent.click(button);
     });

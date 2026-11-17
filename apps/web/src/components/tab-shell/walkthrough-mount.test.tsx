@@ -49,10 +49,14 @@ describe("WalkthroughMount", () => {
         "blob:walk-1-preview",
       ),
     );
-    expect(
-      window.__walkthroughPayloadRegistry?.get("walk-1")?.floors[0]
-        ?.floor_assets[0]?.preview?.url,
-    ).toBe("blob:walk-1-preview");
+    // The preview can show before the details arrive; the payload carries it
+    // only once both are in, so wait for that too rather than assume an order.
+    await waitFor(() =>
+      expect(
+        window.__walkthroughPayloadRegistry?.get("walk-1")?.floors[0]
+          ?.floor_assets[0]?.preview?.url,
+      ).toBe("blob:walk-1-preview"),
+    );
     expect(
       fetchMock.mock.calls.filter(([url]) =>
         String(url).endsWith("/first-page-preview"),

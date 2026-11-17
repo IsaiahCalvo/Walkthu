@@ -10,6 +10,7 @@ import { IconFramingModal } from "./icon-framing-modal";
 import { NodePin } from "./node-pin";
 import { PRESET_COLORS } from "./template-node-appearance";
 import type { TemplateIconMode } from "./template-appearance-model";
+import { GHOST } from "../home/home-control-classes";
 
 type ColorSection = "ring" | "fill" | "text";
 
@@ -202,11 +203,8 @@ export function TemplateAppearanceEditor({
                 type="button"
                 disabled={uploadingIcon || !selectedType}
                 onClick={() => fileInputRef.current?.click()}
-                className="flex-1 rounded-[2px] border px-3 py-1.5 text-[12px] disabled:opacity-50"
-                style={{
-                  borderColor: "var(--rule)",
-                  color: "var(--ink-muted)",
-                }}
+                className={`flex-1 rounded-[2px] border px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 ${GHOST}`}
+                style={{ borderColor: "var(--rule)" }}
               >
                 {uploadingIcon
                   ? "Uploading…"
@@ -230,7 +228,7 @@ export function TemplateAppearanceEditor({
                 <button
                   type="button"
                   onClick={() => onFramingOpenChange(true)}
-                  className="rounded-[2px] border px-3 py-1.5 text-[12px] transition-[border-color,box-shadow] duration-700 ease-out"
+                  className={`rounded-[2px] border px-3 py-1.5 text-[12px] transition-[border-color,box-shadow,background-color] duration-700 ease-out ${GHOST}`}
                   style={{
                     borderColor: pulseAdjustIconButton
                       ? "var(--accent)"
@@ -252,8 +250,8 @@ export function TemplateAppearanceEditor({
                     type="button"
                     disabled={pending}
                     onClick={onClearIcon}
-                    className="underline-offset-2 hover:underline disabled:opacity-50"
-                    style={{ color: "var(--accent)" }}
+                    className="cursor-pointer underline-offset-2 hover:underline active:opacity-70 disabled:cursor-not-allowed disabled:opacity-50"
+                    style={{ color: "var(--danger-text)" }}
                   >
                     Remove
                   </button>
@@ -269,8 +267,7 @@ export function TemplateAppearanceEditor({
             <button
               type="button"
               onClick={onResetAppearance}
-              className="font-mono text-[10px] uppercase tracking-[0.08em]"
-              style={{ color: "var(--ink-muted)" }}
+              className={`rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
             >
               Reset
             </button>
@@ -364,8 +361,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onCancelEdits}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className="px-3 py-1.5 text-[12px] disabled:opacity-40"
-            style={{ color: "var(--ink-muted)" }}
+            className={`rounded-[2px] px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40 ${GHOST}`}
           >
             Cancel
           </button>
@@ -373,11 +369,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onSaveAppearance}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className="rounded-[2px] px-3 py-1.5 text-[12px] font-medium transition-opacity disabled:cursor-not-allowed disabled:opacity-30"
-            style={{
-              background: "var(--ink)",
-              color: "var(--paper)",
-            }}
+            className="rounded-[2px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink-hover)] active:bg-[var(--ink-pressed)] disabled:cursor-not-allowed disabled:hover:bg-[var(--ink)]"
           >
             {pending ? "Saving…" : "Save"}
           </button>
