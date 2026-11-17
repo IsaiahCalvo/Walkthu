@@ -160,7 +160,7 @@ import {
 } from "@/lib/annotation-layers";
 import { changeLayers, useLayers } from "../layers/layers-store";
 import { requestOpenComments } from "../comments/comments-store";
-import { useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
+import { styleForTool, useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
 import {
   ArrowheadMarks,
   cloudFillSvgPath,
@@ -1061,7 +1061,7 @@ export function StrokeLayer({
             canMutate={ownsActiveViewer && !mutationBusy}
             eraserMode={strokeStyles.eraser.mode}
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
-            penStyle={strokeStyles.pen}
+            penStyle={styleForTool(strokeStyles, activeTool)}
             highlighterStyle={strokeStyles.highlighter}
             textStyle={strokeStyles.text}
             annotations={shownByPage[pageKey] ?? []}

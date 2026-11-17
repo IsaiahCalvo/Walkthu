@@ -29,6 +29,7 @@ import {
   HatchControl,
   CloudBumpControl,
   StyleControl,
+  FontPill,
   TextFormatControl,
 } from "./annotation-tool-dock";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
@@ -105,18 +106,6 @@ export const VIEWER_TOOLS: Array<{
     ariaLabel: "Eraser tool",
   },
   {
-    id: "shape-line",
-    icon: "shape-line",
-    label: "Line",
-    ariaLabel: "Line tool",
-  },
-  {
-    id: "shape-arrow",
-    icon: "shape-arrow",
-    label: "Arrow",
-    ariaLabel: "Arrow tool",
-  },
-  {
     id: "shape-rect",
     icon: "shape-rect",
     label: "Rectangle",
@@ -129,16 +118,28 @@ export const VIEWER_TOOLS: Array<{
     ariaLabel: "Ellipse tool",
   },
   {
+    id: "shape-polygon",
+    icon: "shape-polygon",
+    label: "Polygon",
+    ariaLabel: "Polygon tool",
+  },
+  {
     id: "shape-polyline",
     icon: "shape-polyline",
     label: "Polyline",
     ariaLabel: "Polyline tool",
   },
   {
-    id: "shape-polygon",
-    icon: "shape-polygon",
-    label: "Polygon",
-    ariaLabel: "Polygon tool",
+    id: "shape-line",
+    icon: "shape-line",
+    label: "Line",
+    ariaLabel: "Line tool",
+  },
+  {
+    id: "shape-arrow",
+    icon: "shape-arrow",
+    label: "Arrow",
+    ariaLabel: "Arrow tool",
   },
   {
     id: "measure-length",
@@ -761,6 +762,12 @@ function StrokeStyleFlyout({
         }}
       />
       <span className="chrome-divider" aria-hidden="true" />
+      {selectedStyle.textKind ? (
+        <FontPill
+          format={selectedStyle.textFormat}
+          onChange={(textFormat) => applyInk({ textFormat })}
+        />
+      ) : null}
       <WidthPill
         value={selectedStyle.widthPx}
         onChange={(widthPx) => applyInk({ widthPx })}
