@@ -85,7 +85,7 @@ export function WalkthroughCardMenu({
             onClose();
             onAction(item.action, menu.walkthroughId);
           }}
-          className={`flex w-full items-center rounded-[2px] px-2 text-left hover:bg-[var(--paper-deep)] focus:bg-[var(--paper-deep)] focus:outline-none ${
+          className={`flex w-full items-center rounded-[2px] px-2 text-left cursor-pointer hover:bg-[var(--state-hover)] focus:bg-[var(--state-hover)] focus:outline-none active:bg-[var(--state-pressed)] ${
             menu.touch ? "min-h-[44px] text-[14px]" : "py-[6px] text-[13px]"
           }`}
           style={{ color: item.danger ? "var(--danger-text)" : "var(--ink)" }}

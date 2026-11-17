@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { PICK_OFF, PICK_ON } from "./home-control-classes";
 
 export function SettingsBlock({
   title,
@@ -154,9 +155,12 @@ export function Segment<T extends string>({
   onChange: (v: T) => void;
   options: Array<{ id: T; label: string }>;
 }) {
+  // The chosen pick takes the app's one selected fill; the others hover and
+  // press with the state tints (suite rules). w-fit: the field column is a
+  // flex column, which would stretch the row and leave a wide empty cell.
   return (
     <div
-      className="inline-flex"
+      className="inline-flex w-fit self-start"
       style={{
         background: "var(--paper-deep)",
         border: "1px solid var(--rule)",
@@ -168,14 +172,16 @@ export function Segment<T extends string>({
           <button
             key={o.id}
             type="button"
+            aria-pressed={active}
             onClick={() => onChange(o.id)}
-            className="px-3.5 py-2 text-[13px]"
+            className={`px-3.5 py-2 text-[13px] ${
+              active
+                ? `${PICK_ON} font-medium`
+                : PICK_OFF
+            }`}
             style={{
               borderRight:
                 i < options.length - 1 ? "1px solid var(--rule)" : "0",
-              background: active ? "var(--ink)" : "transparent",
-              color: active ? "var(--paper-deep)" : "var(--ink-muted)",
-              cursor: "pointer",
             }}
           >
             {o.label}

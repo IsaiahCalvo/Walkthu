@@ -7,6 +7,7 @@ import { EmptyHomeHero } from "./empty-home-hero";
 import { NewWalkthroughPanel } from "./new-walkthrough-panel";
 import { WalkthroughCard } from "./walkthrough-card";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
+import { GHOST, PICK_OFF, PICK_ON } from "./home-control-classes";
 import {
   WalkthroughCardMenu,
   type WalkthroughCardAction,
@@ -173,9 +174,8 @@ export function HomeIndex({
                       ? "Share selected walkthrough"
                       : "Select one walkthrough to share"
                   }
-                  className="rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium transition-opacity disabled:opacity-45"
+                  className={`rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium disabled:opacity-45 ${GHOST}`}
                   style={{
-                    background: "var(--paper)",
                     color: "var(--ink)",
                     border: "1px solid var(--rule-strong)",
                   }}
@@ -186,13 +186,8 @@ export function HomeIndex({
                   type="button"
                   data-testid="delete-selected-button"
                   onClick={onDeleteSelected}
-                  className="rounded-[2px] px-3 py-1.5 text-[12.5px] font-medium"
-                  style={{
-                    background: "var(--accent-tint)",
-                    color: "var(--accent)",
-                    border: "1px solid var(--accent)",
-                    boxShadow: "0 0 18px rgba(var(--viewer-accent-rgb), 0.18)",
-                  }}
+                  // A red delete, never coral (suite rules): its own rest, hover and press.
+                  className="cursor-pointer rounded-[2px] bg-[var(--destructive)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--on-destructive)] hover:bg-[var(--danger-hover)] active:bg-[var(--danger-pressed)]"
                 >
                   Delete ({selectedCount})
                 </button>
@@ -202,11 +197,8 @@ export function HomeIndex({
               type="button"
               data-testid="select-mode-toggle"
               onClick={() => (selectMode ? onExitSelectMode() : onEnterSelectMode())}
-              className="rounded-[2px] border px-3 py-1.5 text-[12.5px]"
-              style={{
-                borderColor: "var(--rule)",
-                color: "var(--ink-muted)",
-              }}
+              className={`rounded-[2px] border px-3 py-1.5 text-[12.5px] text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
+              style={{ borderColor: "var(--rule)" }}
             >
               {selectMode ? "Cancel" : "Select"}
             </button>
@@ -278,12 +270,10 @@ export function HomeIndex({
                 return (
                   <button
                     key={f}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => setFilter(f)}
-                    className="rounded-[2px] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em]"
-                    style={{
-                      background: active ? "var(--ink)" : "transparent",
-                      color: active ? "var(--paper)" : "var(--ink-muted)",
-                    }}
+                    className={`rounded-[2px] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] ${active ? PICK_ON : PICK_OFF}`}
                   >
                     {f}
                   </button>
@@ -298,12 +288,9 @@ export function HomeIndex({
               <button
                 type="button"
                 aria-label="List view"
+                aria-pressed={layout === "list"}
                 onClick={() => setLayout("list")}
-                className="rounded-[2px] p-1.5"
-                style={{
-                  background: layout === "list" ? "var(--ink)" : "transparent",
-                  color: layout === "list" ? "var(--paper)" : "var(--ink-muted)",
-                }}
+                className={`rounded-[2px] p-1.5 ${layout === "list" ? PICK_ON : PICK_OFF}`}
               >
                 <svg
                   viewBox="0 0 16 16"
@@ -321,12 +308,9 @@ export function HomeIndex({
               <button
                 type="button"
                 aria-label="Grid view"
+                aria-pressed={layout === "grid"}
                 onClick={() => setLayout("grid")}
-                className="rounded-[2px] p-1.5"
-                style={{
-                  background: layout === "grid" ? "var(--ink)" : "transparent",
-                  color: layout === "grid" ? "var(--paper)" : "var(--ink-muted)",
-                }}
+                className={`rounded-[2px] p-1.5 ${layout === "grid" ? PICK_ON : PICK_OFF}`}
               >
                 <svg
                   viewBox="0 0 16 16"
@@ -428,7 +412,7 @@ export function HomeIndex({
                   type="button"
                   onClick={onLoadMoreWalkthroughs}
                   disabled={isLoadingMoreWalkthroughs}
-                  className="ml-auto rounded-[2px] border px-3 py-1.5 text-[12.5px] transition-opacity disabled:opacity-50"
+                  className={`ml-auto rounded-[2px] border px-3 py-1.5 text-[12.5px] disabled:opacity-50 ${GHOST}`}
                   style={{
                     borderColor: "var(--rule-strong)",
                     color: "var(--ink)",
