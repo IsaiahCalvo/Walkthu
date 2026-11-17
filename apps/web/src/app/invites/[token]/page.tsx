@@ -39,8 +39,8 @@ export default async function InvitePage({
   }
 
   return (
-    <main className="flex min-h-full items-center justify-center bg-[var(--bg-canvas)] px-5 text-[var(--text-primary)]">
-      <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6">
+    <main className="flex min-h-full items-center justify-center bg-[var(--bg-canvas-deep)] px-5 text-[var(--text-primary)]">
+      <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6">
         <p className="text-[13px] font-semibold text-[var(--accent)]">Walkthru</p>
         <h1 className="mt-3 text-2xl font-semibold">Join a Company</h1>
         <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">

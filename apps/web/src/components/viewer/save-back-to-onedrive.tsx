@@ -65,7 +65,7 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
         ) : (
           <span className="min-w-0 truncate">{link.name}</span>
         )}
-        <span className="min-w-0 truncate">{saveBackLine(saveBack, now)}</span>
+        <span className="min-w-0">{saveBackLine(saveBack, now)}</span>
         <div className="flex h-6 items-center">
           {link.syncOff ? (
             <span className="min-w-0 flex-1 truncate">Saves only when you press it</span>

@@ -109,7 +109,7 @@ export function GuestJoin() {
 
   if (!token) {
     return (
-      <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6">
+      <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6">
         <h1 className="text-xl font-semibold">This guest link is not whole</h1>
         <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
           Open the full link you were sent, or ask for a new one.
@@ -122,7 +122,7 @@ export function GuestJoin() {
     <form
       onSubmit={join}
       data-testid="guest-join"
-      className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6"
+      className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6"
     >
       <h1 className="text-xl font-semibold">Join a walkthrough as a guest</h1>
       <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
@@ -136,7 +136,7 @@ export function GuestJoin() {
           maxLength={GUEST_NAME_MAX}
           autoFocus
           onChange={(e) => setName(e.target.value)}
-          className="mt-1 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-2 text-[13px] outline-none focus:border-[var(--accent)]"
+          className="mt-1 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2 text-[13px] outline-none focus:border-[var(--accent)]"
         />
       </label>
       {error ? (
@@ -156,7 +156,7 @@ export function GuestJoin() {
           <Link
             href={`/auth?next=${encodeURIComponent("/guest")}`}
             onClick={() => stashToken(token)}
-            className="text-[13px] text-[var(--text-muted)] underline hover:text-[var(--text-primary)]"
+            className="text-[13px] text-[var(--text-muted)] underline hover:text-[var(--text-primary)] active:text-[var(--accent)]"
           >
             Sign in instead
           </Link>

@@ -10,6 +10,7 @@ export function PdfExportButton({
   title,
   compact = false,
   mode = "download",
+  inMenu = false,
 }: {
   walkthroughId: string;
   floors: ReadonlyArray<FloorRecord>;
@@ -18,6 +19,8 @@ export function PdfExportButton({
   compact?: boolean;
   /** Print opens the print dialog with the same marked-up PDF. */
   mode?: "download" | "print";
+  /** A row in the Share or download menu, styled like its other items. */
+  inMenu?: boolean;
 }) {
   const { status, error, canExport, exportActiveFloor } = usePdfExport({
     walkthroughId,
@@ -33,11 +36,11 @@ export function PdfExportButton({
     : working ? "Exporting PDF" : "Download PDF";
 
   return (
-    <div className="flex items-center gap-2">
+    <div className={inMenu ? "flex flex-col-reverse" : "flex items-center gap-2"}>
       {status === "error" && error ? (
         <span
           data-testid="pdf-export-error"
-          className="max-w-[220px] truncate text-[12px] text-[var(--destructive)]"
+          className={`truncate text-[12px] text-[var(--danger-text)] ${inMenu ? "px-2 pb-1" : "max-w-[220px]"}`}
           title={error}
           role="alert"
         >
@@ -46,13 +49,18 @@ export function PdfExportButton({
       ) : null}
       <button
         type="button"
+        role={inMenu ? "menuitem" : undefined}
         data-testid={printing ? "pdf-print-button" : "pdf-export-button"}
         onClick={() => void exportActiveFloor(mode)}
         disabled={working}
         aria-busy={working}
         aria-label={label}
         title={label}
-        className={`flex h-9 items-center justify-center gap-1.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:cursor-progress disabled:opacity-60 ${compact ? "w-9" : "px-3"}`}
+        className={
+          inMenu
+            ? "flex h-9 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-3)] enabled:hover:text-[var(--text-primary)] disabled:cursor-progress disabled:opacity-60 [&_svg]:h-4 [&_svg]:w-4"
+            : `flex h-9 items-center justify-center gap-1.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[13px] font-medium text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-progress disabled:opacity-60 ${compact ? "w-9" : "px-3"}`
+        }
       >
         {printing ? (
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[15px] w-[15px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
