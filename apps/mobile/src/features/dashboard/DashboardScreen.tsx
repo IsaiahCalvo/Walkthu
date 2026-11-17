@@ -11,7 +11,8 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowDownUp, EllipsisVertical, FolderOpen, PencilLine, RefreshCw, Search } from "lucide-react-native";
+import * as Clipboard from "expo-clipboard";
+import { ArrowDownUp, EllipsisVertical, FolderOpen, Link, PencilLine, RefreshCw, Search } from "lucide-react-native";
 import type { Session } from "@supabase/supabase-js";
 import {
   initializeLocalDatabase,
@@ -27,7 +28,8 @@ import { Button, Sheet } from "@/components/ui";
 import { DashboardSyncStatus } from "./DashboardSyncStatus";
 import { runDashboardRefresh } from "./dashboardRefresh";
 import { PlanThumb } from "./PlanThumb";
-import { filterWalkthroughs, formatEdited, type WalkthroughSort } from "./walkthroughList";
+import { mobileAppUrl } from "@/lib/env";
+import { filterWalkthroughs, formatEdited, walkthroughWebLink, type WalkthroughSort } from "./walkthroughList";
 
 export function DashboardScreen({
   session,
@@ -49,6 +51,22 @@ export function DashboardScreen({
   const [draftName, setDraftName] = useState("");
   const [renameError, setRenameError] = useState<string | null>(null);
   const [savingName, setSavingName] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 2500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  async function copyLink(walkthrough: LocalWalkthrough) {
+    try {
+      await Clipboard.setStringAsync(walkthroughWebLink(mobileAppUrl(), walkthrough.id));
+      setNotice("Link copied. It opens on the web for people who can see this walkthrough.");
+    } catch {
+      setNotice("The link couldn't be copied.");
+    }
+  }
 
   function startRename(walkthrough: LocalWalkthrough) {
     setDraftName(walkthrough.name);
@@ -107,6 +125,7 @@ export function DashboardScreen({
     ? [
         { label: "Open", Icon: FolderOpen, run: () => onOpenWalkthrough(menuFor) },
         { label: "Rename", Icon: PencilLine, run: () => startRename(menuFor) },
+        { label: "Copy link", Icon: Link, run: () => void copyLink(menuFor) },
         { label: "Refresh from the web", Icon: RefreshCw, run: () => void refresh() },
       ]
     : [];
@@ -145,6 +164,11 @@ export function DashboardScreen({
 
       {/* "Up to date." is the normal case and needs no banner. */}
       <DashboardSyncStatus message={syncMessage === "Up to date." ? null : syncMessage} style={styles.syncMessage} />
+      {notice ? (
+        <Text accessibilityLiveRegion="polite" style={styles.syncMessage}>
+          {notice}
+        </Text>
+      ) : null}
 
       <ScrollView
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.inkMuted} />}

@@ -26,3 +26,8 @@ export function formatEdited(iso: string): string {
   if (Number.isNaN(date.getTime())) return "";
   return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }
+
+/** The walkthrough's page on the web app, for "Copy link". */
+export function walkthroughWebLink(appUrl: string, walkthroughId: string) {
+  return `${appUrl.replace(/\/+$/, "")}/walkthroughs/${encodeURIComponent(walkthroughId)}`;
+}
