@@ -106,6 +106,7 @@ function Harness({
   return (
     <div>
       <div data-testid="selected-template">{actions.selectedTemplate?.id ?? ""}</div>
+      <div data-testid="template-names">{actions.templates.map((item) => item.name).join("|")}</div>
       <div data-testid="selected-type">{actions.selectedType?.id ?? ""}</div>
       <div data-testid="type-list">
         {actions.selectedTemplate?.nodeTypes
@@ -124,6 +125,9 @@ function Harness({
         onClick={() => actions.commitTypeRename("type-1", " Renamed ")}
       >
         Queue rename
+      </button>
+      <button type="button" onClick={() => actions.commitTemplateRename("Lobby")}>
+        Rename template
       </button>
       <button type="button" onClick={actions.createCategory}>
         Create category
@@ -160,6 +164,7 @@ function Harness({
 
 describe("useTemplateEditorActions", () => {
   beforeEach(() => {
+    window.localStorage.clear();
     mocks.refresh.mockClear();
     mocks.acceptTemplateLibraryShareAction.mockReset();
     mocks.copyTemplateNodeTypesAction.mockReset();
@@ -327,6 +332,57 @@ describe("useTemplateEditorActions", () => {
     });
     await waitFor(() => {
       expect(mocks.refresh).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("with no connection", () => {
+    const offline = () => Promise.reject(new TypeError("Failed to fetch"));
+
+    it("keeps a Category's new look on screen and sends it after a reload", async () => {
+      mocks.updateTemplateNodeTypeAction.mockImplementationOnce(offline);
+      const first = render(<Harness />);
+      await act(async () => {});
+
+      fireEvent.click(screen.getByRole("button", { name: "Save appearance" }));
+      await waitFor(() => {
+        expect(window.localStorage.getItem("walkthru:pending-template-edits")).toContain("#222222");
+      });
+      expect(patches()["type-1"]?.color).toBe("#222222");
+      expect(screen.getByTestId("error").textContent).toBe("");
+      expect(mocks.refresh).not.toHaveBeenCalled();
+      first.unmount();
+
+      render(<Harness />);
+      await waitFor(() => {
+        expect(mocks.refresh).toHaveBeenCalledTimes(1);
+      });
+      expect(patches()["type-1"]?.fill_color).toBe("#eeeeee");
+      expect(mocks.updateTemplateNodeTypeAction).toHaveBeenLastCalledWith(
+        expect.objectContaining({ nodeTypeId: "type-1", color: "#222222", glyph: "R" }),
+      );
+      expect(window.localStorage.getItem("walkthru:pending-template-edits")).toBeNull();
+    });
+
+    it("shows a template's new name until the connection is back", async () => {
+      mocks.updateTemplateAction.mockImplementationOnce(offline);
+      render(<Harness />);
+      await act(async () => {});
+
+      fireEvent.click(screen.getByRole("button", { name: "Rename template" }));
+      await waitFor(() => {
+        expect(window.localStorage.getItem("walkthru:pending-template-edits")).toContain("Lobby");
+      });
+      expect(screen.getByTestId("template-names").textContent).toBe("Lobby");
+      expect(screen.getByTestId("error").textContent).toBe("");
+
+      await act(async () => {
+        window.dispatchEvent(new Event("online"));
+      });
+      await waitFor(() => {
+        expect(mocks.refresh).toHaveBeenCalledTimes(1);
+      });
+      expect(mocks.updateTemplateAction).toHaveBeenLastCalledWith({ templateId: "template-1", name: "Lobby" });
+      expect(window.localStorage.getItem("walkthru:pending-template-edits")).toBeNull();
     });
   });
 });
