@@ -90,8 +90,10 @@ function Harness({
   transcriptCues = [],
   transcriptInsights = [],
   actionItems = [],
+  latest = newRecording,
 }: {
   activeTab: "audio" | "actions" | null;
+  latest?: AudioRecordingRecord;
   transcripts?: TranscriptRecord[];
   transcriptCues?: TranscriptCueRecord[];
   transcriptInsights?: TranscriptInsightRecord[];
@@ -102,8 +104,8 @@ function Harness({
     walkthroughId: "walkthrough-1",
     accountPlan: "pro",
     transcriptionMode: "auto",
-    audioRecordings: [oldRecording, newRecording],
-    latestCompletedRecording: newRecording,
+    audioRecordings: [oldRecording, latest],
+    latestCompletedRecording: latest,
     hasActiveRecording: false,
     transcripts,
     transcriptCues,
@@ -116,6 +118,7 @@ function Harness({
       <output data-testid="recording-id">{workspace.audioTab.recordingId ?? ""}</output>
       <output data-testid="completed-count">{workspace.completedRecordings.length}</output>
       <output data-testid="audio-url">{workspace.audioTab.audioUrl ?? ""}</output>
+      <output data-testid="can-transcribe">{String(workspace.audioTab.canRunTranscription)}</output>
       <output data-testid="copy-text">{workspace.audioTab.copyText}</output>
       <output data-testid="transcript-text">{workspace.transcriptText ?? ""}</output>
       <output data-testid="transcript-revision">
@@ -282,6 +285,16 @@ describe("useGlobalWorkspaceAudio", () => {
         expect.objectContaining({ cache: "no-store" }),
       );
     });
+  });
+
+  it("offers Transcribe only for a recording whose file reached the server", async () => {
+    render(<Harness activeTab="audio" />);
+    await waitFor(() => expect(screen.getByTestId("can-transcribe")).toHaveTextContent("true"));
+    cleanup();
+
+    render(<Harness activeTab="audio" latest={{ ...newRecording, storage_path: null }} />);
+    await waitFor(() => expect(getSignedReadUrlForRecordingAction).toHaveBeenCalled());
+    expect(screen.getByTestId("can-transcribe")).toHaveTextContent("false");
   });
 
   it("loads transcript text for the actions tab without signing audio URLs", async () => {
