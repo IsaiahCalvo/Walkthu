@@ -1,0 +1,99 @@
+import "server-only";
+
+import { parsePageOrder } from "@/lib/page-order";
+import { mapNodes, type RawNode } from "@/lib/walkthrough-read-model/details-mappers";
+import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
+import type { createClient } from "@/utils/supabase/server";
+import type { WalkPackageFloor, WalkPackageZipInput } from "./walk-package-zip";
+
+type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
+
+const BUCKET = "walkthrough-assets";
+// The same floor read the viewer makes (details.ts); the explicit FK avoids
+// PostgREST ambiguity when embedding floor assets.
+const FLOOR_SELECT =
+  "id,name,level_index,active_asset_id,floor_assets!floor_assets_floor_id_fkey(id,kind,format,storage_path,original_filename,width,height,source_asset_id,deleted_at)";
+const NODE_SELECT =
+  "id,floor_id,node_type_id,title,page_index,x_pct,y_pct,updated_at,created_during_recording_id";
+
+/**
+ * Everything a walk's `.kvjob` file needs, read with the person's own client,
+ * so RLS decides what they can send. Null when the walk is not theirs to see.
+ */
+export async function loadWalkPackageInput(
+  supabase: SupabaseServerClient,
+  walkthroughId: string,
+): Promise<Omit<WalkPackageZipInput, "exportedAt"> | null> {
+  const [walkResult, floorsResult, nodesResult, suite] = await Promise.all([
+    supabase
+      .from("walkthroughs")
+      .select("id,name,address,page_order")
+      .eq("id", walkthroughId)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    supabase
+      .from("floors")
+      .select(FLOOR_SELECT)
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .order("level_index"),
+    supabase
+      .from("nodes")
+      .select(NODE_SELECT)
+      .eq("walkthrough_id", walkthroughId)
+      .is("deleted_at", null)
+      .order("updated_at", { ascending: true }),
+    loadSuiteFields({ supabase, walkthroughId }),
+  ]);
+  const walk = walkResult.data as { id: string; name: string; address: string | null; page_order: unknown } | null;
+  if (walkResult.error || !walk) return null;
+  if (floorsResult.error || nodesResult.error) {
+    throw new Error("The walk's pages or nodes could not be read.");
+  }
+  const nodes = withSuiteFields(mapNodes((nodesResult.data as RawNode[] | null) ?? [], new Map()), suite.nodeFields);
+  const categories = await loadCategories(
+    supabase,
+    [...new Set(nodes.map((node) => node.nodeTypeId).filter((id): id is string => Boolean(id)))],
+  );
+  return {
+    walk: { id: walk.id, name: walk.name, address: walk.address },
+    floors: (floorsResult.data as WalkPackageFloor[] | null) ?? [],
+    pageOrder: parsePageOrder(walk.page_order),
+    nodes: nodes.map((node) => ({ ...node, floorId: node.floor_id, nodeTypeId: node.nodeTypeId ?? null })),
+    categories,
+    pageLocations: suite.pageLocations,
+    download: async (storagePath) => {
+      const { data, error } = await supabase.storage.from(BUCKET).download(storagePath);
+      return error || !data ? null : new Uint8Array(await data.arrayBuffer());
+    },
+  };
+}
+
+/**
+ * The Categories the nodes use, with their library id when the column is
+ * there (KAL-593). The library id is read on its own, so a database without
+ * the column still sends the Category by its name.
+ */
+async function loadCategories(
+  supabase: SupabaseServerClient,
+  ids: readonly string[],
+): Promise<WalkPackageZipInput["categories"]> {
+  if (!ids.length) return [];
+  const [named, linked] = await Promise.all([
+    supabase.from("node_types").select("id,name").in("id", ids).is("deleted_at", null),
+    supabase.from("node_types").select("id,library_entry_id").in("id", ids),
+  ]);
+  if (named.error) throw new Error("The walk's Categories could not be read.");
+  const entryIds = new Map(
+    linked.error
+      ? []
+      : ((linked.data as { id: string; library_entry_id: string | null }[] | null) ?? []).map(
+          (row) => [row.id, row.library_entry_id] as const,
+        ),
+  );
+  return ((named.data as { id: string; name: string }[] | null) ?? []).map((row) => ({
+    id: row.id,
+    name: row.name,
+    libraryEntryId: entryIds.get(row.id) ?? null,
+  }));
+}

@@ -1,0 +1,237 @@
+import JSZip from "jszip";
+import { PDFDocument, degrees } from "pdf-lib";
+import {
+  addedPages,
+  blankPageSizePt,
+  orderPages,
+  pageRotations,
+  type PageOrderReference,
+} from "@/lib/page-order";
+import {
+  buildWalkPackage,
+  walkPageId,
+  type KvjobPackage,
+  type WalkPackageCategoryInput,
+  type WalkPackageNodeInput,
+  type WalkPackagePageInput,
+  type WalkPackagePageLocation,
+} from "./walk-package";
+
+/**
+ * Writes a walk's `.kvjob` file (KAL-616): `package.json`, `library.json` and
+ * each page shown in the walk as its own one-page PDF, in display order. The
+ * drawing goes as uploaded (the walk's marks are not drawn on it); the nodes
+ * travel as items. A PNG or JPEG plan becomes a one-page PDF the size of the
+ * picture; any other picture (HEIC, WebP) goes as it is. Either way the file
+ * says so in `notes`.
+ */
+
+export type WalkPackageFloorAsset = {
+  id: string;
+  format: string;
+  storage_path: string;
+  original_filename?: string | null;
+  width: number | null;
+  height: number | null;
+  deleted_at?: string | null;
+};
+
+export type WalkPackageFloor = {
+  id: string;
+  name: string;
+  level_index: number;
+  active_asset_id: string | null;
+  floor_assets: readonly WalkPackageFloorAsset[];
+};
+
+export type WalkPackageZipInput = {
+  walk: { id: string; name: string; address?: string | null };
+  floors: readonly WalkPackageFloor[];
+  pageOrder: readonly PageOrderReference[] | null;
+  nodes: readonly WalkPackageNodeInput[];
+  categories: readonly WalkPackageCategoryInput[];
+  pageLocations: readonly WalkPackagePageLocation[];
+  /** A floor file's bytes by its storage path, or null when it can't be read. */
+  download: (storagePath: string) => Promise<Uint8Array | null>;
+  exportedAt?: string;
+};
+
+/** One floor's file, ready to cut into pages. */
+type Source =
+  | { kind: "pdf"; doc: PDFDocument; note?: string }
+  | { kind: "raw"; bytes: Uint8Array; extension: string; widthPt: number; heightPt: number };
+
+const PICTURE_NAMES: Record<string, string> = {
+  png: "PNG",
+  jpg: "JPEG",
+  jpeg: "JPEG",
+  heic: "HEIC",
+  webp: "WebP",
+};
+
+function activeAsset(floor: WalkPackageFloor): WalkPackageFloorAsset | null {
+  if (!floor.active_asset_id) return null;
+  return (
+    floor.floor_assets.find((asset) => asset.id === floor.active_asset_id && asset.deleted_at == null) ??
+    null
+  );
+}
+
+async function loadSource(asset: WalkPackageFloorAsset, bytes: Uint8Array): Promise<Source | null> {
+  const format = asset.format.toLowerCase();
+  if (format === "pdf") {
+    try {
+      return { kind: "pdf", doc: await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false }) };
+    } catch {
+      return null;
+    }
+  }
+  if (format === "png" || format === "jpg" || format === "jpeg") {
+    try {
+      const doc = await PDFDocument.create();
+      const image = format === "png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+      const page = doc.addPage([image.width, image.height]);
+      page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+      return { kind: "pdf", doc, note: `is a ${PICTURE_NAMES[format]} picture, not a PDF. It is saved here as a one-page PDF the size of the picture (one pixel to one point).` };
+    } catch {
+      return null;
+    }
+  }
+  const extension = format.replace(/[^a-z0-9]/g, "") || "bin";
+  return {
+    kind: "raw",
+    bytes,
+    extension,
+    widthPt: asset.width ?? 0,
+    heightPt: asset.height ?? 0,
+  };
+}
+
+/** The page's size as drawn, before any turn: its crop box, as pdf.js shows it. */
+function pageSize(doc: PDFDocument, index: number): { widthPt: number; heightPt: number } | null {
+  const page = doc.getPages()[index];
+  if (!page) return null;
+  const box = page.getCropBox();
+  return { widthPt: box.width, heightPt: box.height };
+}
+
+type PlannedPage = {
+  floorId: string;
+  assetId: string;
+  pageIndex: number;
+  floorName: string;
+  source: Source;
+  /** The file page it shows: itself, or the page a copy or blank page came from. */
+  sourceIndex: number;
+  blank: boolean;
+  blankSize?: { widthPt: number; heightPt: number };
+};
+
+/** Every page the walk shows, in display order, with the file it comes from. */
+async function planPages(input: WalkPackageZipInput, notes: string[]): Promise<PlannedPage[]> {
+  const order = input.pageOrder ?? [];
+  const floors = [...input.floors].sort((a, b) => a.level_index - b.level_index);
+  const all: PlannedPage[] = [];
+  for (const floor of floors) {
+    const asset = activeAsset(floor);
+    if (!asset) continue;
+    const bytes = await input.download(asset.storage_path);
+    const source = bytes ? await loadSource(asset, bytes) : null;
+    if (!source) {
+      notes.push(`The drawing for "${floor.name}" could not be read, so its pages are left out.`);
+      continue;
+    }
+    const count = source.kind === "pdf" ? source.doc.getPageCount() : 1;
+    const base = { floorId: floor.id, assetId: asset.id, floorName: floor.name, source };
+    for (let pageIndex = 0; pageIndex < count; pageIndex += 1) {
+      all.push({ ...base, pageIndex, sourceIndex: pageIndex, blank: false });
+    }
+    for (const added of addedPages(floor.id, asset.id, order)) {
+      if (added.sourcePageIndex < 0 || added.sourcePageIndex >= count) continue;
+      const size = blankPageSizePt(added);
+      all.push({
+        ...base,
+        pageIndex: added.pageIndex,
+        sourceIndex: added.sourcePageIndex,
+        blank: added.blank === true,
+        ...(size ? { blankSize: size } : {}),
+      });
+    }
+  }
+  return orderPages(all, order);
+}
+
+const LETTER = { widthPt: 612, heightPt: 792 };
+
+function sizeOf(page: PlannedPage): { widthPt: number; heightPt: number } {
+  if (page.blankSize) return page.blankSize;
+  const size =
+    page.source.kind === "raw"
+      ? { widthPt: page.source.widthPt, heightPt: page.source.heightPt }
+      : pageSize(page.source.doc, page.sourceIndex);
+  return size && size.widthPt > 0 && size.heightPt > 0 ? size : LETTER;
+}
+
+/** One page as its own PDF, turned the way the walk shows it. A blank page has no source. */
+async function onePagePdf(
+  source: { doc: PDFDocument; index: number } | null,
+  size: { widthPt: number; heightPt: number },
+  turn: number,
+): Promise<Uint8Array> {
+  const out = await PDFDocument.create();
+  if (!source) {
+    const blank = out.addPage([size.widthPt, size.heightPt]);
+    if (turn) blank.setRotation(degrees(turn));
+  } else {
+    const [copied] = await out.copyPages(source.doc, [source.index]);
+    const added = out.addPage(copied!);
+    const own = added.getRotation().angle;
+    if (turn) added.setRotation(degrees((((own + turn) % 360) + 360) % 360));
+  }
+  return out.save();
+}
+
+/** The `.kvjob` file's bytes and its package. */
+export async function writeWalkPackageZip(
+  input: WalkPackageZipInput,
+): Promise<{ bytes: Uint8Array; package: KvjobPackage; left: { plainNodes: number; noPage: number } }> {
+  const notes: string[] = [];
+  const planned = await planPages(input, notes);
+  const turns = pageRotations(planned, input.pageOrder ?? []);
+  const pages: WalkPackagePageInput[] = [];
+  const files: Array<{ path: string; bytes: Uint8Array }> = [];
+  for (const [position, page] of planned.entries()) {
+    const pageId = walkPageId(position, planned.length);
+    const turn = turns[`${page.floorId}:${page.pageIndex}`] ?? 0;
+    const raw = page.source.kind === "raw" && !page.blank ? page.source : null;
+    const extension = raw ? raw.extension : "pdf";
+    const size = sizeOf(page);
+    pages.push({ floorId: page.floorId, floorName: page.floorName, pageIndex: page.pageIndex, ...size, fileExtension: extension });
+    if (raw) {
+      files.push({ path: `pages/${pageId}.${extension}`, bytes: raw.bytes });
+      notes.push(`${pageId} ("${page.floorName}") is a ${PICTURE_NAMES[extension] ?? extension.toUpperCase()} picture, not a PDF. It is saved as it is: pages/${pageId}.${extension}.`);
+      continue;
+    }
+    const from = page.blank || page.source.kind !== "pdf" ? null : { doc: page.source.doc, index: page.sourceIndex };
+    files.push({ path: `pages/${pageId}.pdf`, bytes: await onePagePdf(from, size, turn) });
+    if (!page.blank && page.source.kind === "pdf" && page.source.note) {
+      notes.push(`${pageId} ("${page.floorName}") ${page.source.note}`);
+    }
+  }
+  const built = buildWalkPackage({
+    walk: input.walk,
+    pages,
+    nodes: input.nodes,
+    categories: input.categories,
+    pageLocations: input.pageLocations,
+    notes,
+    exportedAt: input.exportedAt ?? new Date().toISOString(),
+  });
+  const zip = new JSZip();
+  zip.file("package.json", JSON.stringify(built.package, null, 1));
+  zip.file("library.json", JSON.stringify(built.library, null, 1));
+  // No folder entries: the zip holds only the files, as Plot writes it.
+  for (const file of files) zip.file(file.path, file.bytes, { createFolders: false });
+  const bytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 6 } });
+  return { bytes, package: built.package, left: built.left };
+}
