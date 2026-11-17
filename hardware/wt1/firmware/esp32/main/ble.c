@@ -91,7 +91,7 @@ static void advertise(void) {
   f.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
   f.name = (uint8_t *)name; f.name_len = strlen(name); f.name_is_complete = 1;
   /* battery from the core's last reading: the ADC belongs to the main loop, not to this task */
-  uint8_t mfg[6] = {0xFF, 0xFF, WT_PROTO_VERSION, wt_batt_pct(wt_core_batt_mv()), (uint8_t)wt_core_state(), 0};
+  uint8_t mfg[6] = {0xFF, 0xFF, WT_PROTO_VERSION, wt_core_batt_pct(), (uint8_t)wt_core_state(), 0};
   f.mfg_data = mfg; f.mfg_data_len = sizeof mfg;
   ble_gap_adv_set_fields(&f);
   r.uuids128 = (ble_uuid128_t *)&U_SVC; r.num_uuids128 = 1; r.uuids128_is_complete = 1;

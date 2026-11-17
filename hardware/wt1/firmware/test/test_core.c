@@ -38,6 +38,7 @@ int hal_audio_read(int16_t *pcm, int max, uint64_t *t0) { return 0; }
 bool hal_button_down(void) { return btn; }
 static bool led[4]; void hal_led(int w, bool on) { led[w] = on; }
 uint16_t hal_batt_mv(void) { return batt; }
+static int gauge_soc = -1; int hal_batt_soc(void) { return gauge_soc; }
 bool hal_charging(void) { return charging; }
 bool hal_usb_power(void) { return usb || charging; }
 bool hal_ble_connected(void) { return link_up; }
@@ -110,6 +111,7 @@ static int find_event(int code) { for (int i = 0; i < nms; i++) if (ms[i].type =
 static uint32_t event_arg(int code) { collect(); int i = find_event(code); return i < 0 ? 0xdeadbeef : get32(ms[i].d + 16); }
 static const uint8_t *last_status(int *len) { for (int i = npk - 1; i >= 0; i--) if (pk[i].chr == WT_CHR_STATUS) { *len = pk[i].len; return pk[i].d; } *len = 0; return NULL; }
 static int st_field(int off) { int n; budget = 10; wt_core_on_control((uint8_t[]){WT_CMD_GET_STATUS}, 1); const uint8_t *s = last_status(&n); return s && n > 12 + off ? s[12 + off] : -1; }
+#define ST_PCT 2
 #define ST_STATE 4
 #define ST_RESET 16
 #define ST_POWER 17
@@ -117,7 +119,7 @@ static int st_field(int off) { int n; budget = 10; wt_core_on_control((uint8_t[]
 static void power_on(uint8_t reason) { reset_reason = reason; now = 0; npk = 0; slept = false; sleep_wake = -1; imu_pending = 0; wt_core_init(); }
 static void fresh(void) {
   memset(flash, 0xFF, sizeof flash); keep_n = 0; f_cut = -1; f_sectors = F_SECT;
-  link_up = subscribed = true; btn = charging = usb = false; batt = 4000; mtu = 185; tick_budget = 1000; imu_gyro = 0; pkt_too_long = 0;
+  link_up = subscribed = true; btn = charging = usb = false; batt = 4000; gauge_soc = -1; mtu = 185; tick_budget = 1000; imu_gyro = 0; pkt_too_long = 0;
   power_on(WT_RESET_POWER_ON);
 }
 static void ctl(uint8_t op, uint8_t arg) { uint8_t c[2] = {op, arg}; wt_core_on_control(c, 2); }
@@ -381,7 +383,7 @@ static void test_reset(void) {
   run(31000000); power_on(WT_RESET_CRASH); CHECK(wt_core_state() == WT_STATE_TRACKING);
 }
 
-/* ---------- battery steps: warn 15 %, minimum mode 5 %, clean stop 2 % or under 3.40 V for 2 s ---------- */
+/* ---------- battery steps: warn 15 %, minimum mode 5 %, clean stop 2 % or under 3.50 V for 2 s ---------- */
 static void test_battery(void) {
   /* short dips (a radio burst) change nothing: 80 mV at a healthy level, and even a deep one does not stop it */
   fresh(); batt = 3800; power_on(WT_RESET_POWER_ON); ctl(WT_CMD_START, 0); run(3000000);
@@ -411,19 +413,32 @@ static void test_battery(void) {
   run(6000000); CHECK(st_field(ST_POWER) == WT_POWER_OK); CHECK(st_field(ST_HEALTH) & WT_HEALTH_USB_POWER);
   ctl(WT_CMD_START, 0); CHECK(wt_core_state() == WT_STATE_TRACKING);
 
-  /* the voltage rule alone: under 3.40 V for 2 s stops it even while the smoothed percent is above 2 */
+  /* the voltage rule alone: under 3.50 V for 2 s stops it even while the smoothed percent is above 2 */
   fresh(); batt = 3800; power_on(WT_RESET_POWER_ON); ctl(WT_CMD_START, 0); run(2000000);
-  batt = 3390; run(1200000); CHECK(wt_core_state() == WT_STATE_TRACKING);
+  batt = 3490; run(1200000); CHECK(wt_core_state() == WT_STATE_TRACKING);
   run(1500000); CHECK(wt_core_state() == WT_STATE_SLEEP_SOON); CHECK(wt_batt_pct(wt_core_batt_mv()) > 2);
   /* stop while the app is away: the last data and the stop event wait in flash */
   CHECK(event_arg(WT_EV_STOP) == WT_STOP_LOW_BATTERY);
 
-  /* will not start below 3.50 V without USB power */
-  fresh(); batt = 3490; power_on(WT_RESET_POWER_ON); run(100000); npk = 0;
+  /* will not start below 3.60 V without USB power */
+  fresh(); batt = 3590; power_on(WT_RESET_POWER_ON); run(100000); npk = 0;
   ctl(WT_CMD_START, 0); CHECK(wt_core_state() == WT_STATE_IDLE); CHECK(events(WT_EV_LOW_BATTERY) == 1);
   usb = true; run(600000); ctl(WT_CMD_START, 0); CHECK(wt_core_state() == WT_STATE_TRACKING);
   /* on USB power nothing is cut back however low the reading */
   batt = 3300; run(6000000); CHECK(wt_core_state() == WT_STATE_TRACKING); CHECK(st_field(ST_POWER) == WT_POWER_OK);
+
+  /* with a fuel gauge its percent wins over the voltage table: 3.70 V reads 13 % by voltage, the gauge says 50 % */
+  fresh(); batt = 3800; gauge_soc = 50; power_on(WT_RESET_POWER_ON); ctl(WT_CMD_START, 0); run(2000000);
+  npk = 0; batt = 3700; run(6000000);
+  CHECK(events(WT_EV_LOW_BATTERY) == 0); CHECK(st_field(ST_PCT) == 50); CHECK(st_field(ST_POWER) == WT_POWER_OK);
+  CHECK(wt_core_batt_pct() == 50);
+  gauge_soc = 4; run(2000000);                           /* gauge says 4 %: minimum mode though the voltage looks fine */
+  CHECK(st_field(ST_POWER) == WT_POWER_MINIMUM); CHECK(!audio); CHECK(wt_core_state() == WT_STATE_TRACKING);
+  /* the voltage safety net still stops it when the gauge is too hopeful */
+  gauge_soc = 30; batt = 3450; run(3500000); CHECK(wt_core_state() == WT_STATE_SLEEP_SOON);
+  CHECK(event_arg(WT_EV_STOP) == WT_STOP_LOW_BATTERY);
+  /* a gauge reading over 100 is clamped */
+  fresh(); batt = 4100; gauge_soc = 104; power_on(WT_RESET_POWER_ON); run(1000000); CHECK(st_field(ST_PCT) == 100);
 }
 
 /* ---------- sleep, radio scan plan, packet sizes ---------- */

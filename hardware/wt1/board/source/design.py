@@ -2,7 +2,7 @@
 Each part: ref -> (footprint, value, mpn, {pad: net}). Unlisted pads are no-connect.
 fit: "all" = on every board, "DNP" = footprint only, anything else = build note (see README prototype plan).
 What changed from v0.2 and why: ../../CHANGES-v0.3.md"""
-R0402="Resistor_SMD:R_0402_1005Metric"; C0402="Capacitor_SMD:C_0402_1005Metric"; C0603="Capacitor_SMD:C_0603_1608Metric"
+R0402="Resistor_SMD:R_0402_1005Metric"; C0402="Capacitor_SMD:C_0402_1005Metric"; C0603="Capacitor_SMD:C_0603_1608Metric"; C0805="Capacitor_SMD:C_0805_2012Metric"
 SOT23="Package_TO_SOT_SMD:SOT-23"; SOD323="Diode_SMD:D_SOD-323"
 P = {}
 def part(ref, fp, value, mpn, pads, desc="", fit="all"):
@@ -10,7 +10,8 @@ def part(ref, fp, value, mpn, pads, desc="", fit="all"):
 def R(ref, val, a, b, desc="", fit="all"): part(ref, R0402, val, f"0402 {val} 1%", {"1":a,"2":b}, desc, fit)
 def C(ref, val, a, b, fp=C0402, desc="", fit="all"):
     diel = "C0G" if val.endswith("p") else "X5R/X7R"
-    part(ref, fp, val, f"{'0603' if fp==C0603 else '0402'} {val} {diel}", {"1":a,"2":b}, desc, fit)
+    size = {C0603: "0603", C0805: "0805"}.get(fp, "0402")
+    part(ref, fp, val, f"{size} {val} {diel}", {"1":a,"2":b}, desc, fit)
 
 # ---- USB-C in, ESD ----
 usb = {p:"VBUS" for p in ("A4","B4","A9","B9")}
@@ -64,7 +65,7 @@ C("C5","100n","VBAT_SENSE","GND",desc="Fallback battery divider",fit="DNP")
 # ---- 3.3 V regulator. The slide switch now drives its enable pin (micro-amps), not the battery line ----
 part("U3","Package_TO_SOT_SMD:SOT-23-5","XC6220B331MR","Torex XC6220B331MR-G",
      {"1":"VSYS","2":"GND","3":"LDO_EN","5":"+3V3"},"3.3 V, 1 A low-dropout regulator")
-C("C25","4.7u","VSYS","GND",C0603,"Charger output, at the chip"); C("C3","10u","VSYS","GND",C0603,"Regulator input"); C("C4","10u","+3V3","GND",C0603)
+C("C25","4.7u","VSYS","GND",C0603,"Charger output, at the chip"); C("C3","22u","VSYS","GND",C0603,"Regulator input (22u 0603, 10 V X5R: a 10u 0603 keeps only ~5u at 4 V; with C25 this gives the XC6220 its 10u in)"); C("C4","10u","+3V3","GND",C0603)
 part("SW1","Button_Switch_SMD:SW_SPDT_PCM12","Power","C&K PCM12SMTR",{"1":"VSYS","2":"LDO_EN","3":"GND"},"On/off slide switch (signal level)")
 R("R25","1M","LDO_EN","GND","Regulator off by default (1M, not 100k: 100k would waste 37 uA while on)")
 C("C18","100n","LDO_EN","GND",desc="Switch debounce")
@@ -95,10 +96,10 @@ part("U4","RF_Module:ESP32-S3-WROOM-1","ESP32-S3-WROOM-1-N16R8","Espressif ESP32
 C("C6","10u","+3V3","GND",C0603); C("C7","100n","+3V3","GND")
 R("R9","10k","+3V3","EN","Enable pull-up"); C("C8","1u","EN","GND",desc="Power-on reset delay")
 R("R10","10k","+3V3","BOOT","Boot strap pull-up")
-part("Y1","Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm","32.768k","Epson FC-135 32.768 kHz 12.5 pF",
+part("Y1","Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm","32.768k","Epson FC-135 32.768 kHz 7 pF",
      {"1":"XTAL_32K_P","2":"XTAL_32K_N"},"Slow clock: lets Bluetooth sleep between packets (0.23 mA instead of 3.3 mA)")
-C("C19","18p","XTAL_32K_P","GND",desc="Crystal load (12.5 pF crystal, ~3.5 pF stray; trim on board #1)")
-C("C20","18p","XTAL_32K_N","GND",desc="Crystal load")
+C("C19","6.8p","XTAL_32K_P","GND",desc="Crystal load (7 pF crystal starts more easily than 12.5 pF; ~3.5 pF stray; trim on board #1)")
+C("C20","6.8p","XTAL_32K_N","GND",desc="Crystal load")
 part("SW2","Button_Switch_SMD:SW_SPST_PTS810","Boot","C&K PTS810SJM250SMTRLFS",{"1":"BOOT","2":"GND"},"Hold at power-on to load firmware")
 part("SW3","Button_Switch_SMD:SW_SPST_TL3342","Mark","E-Switch TL3342F160QG",{"1":"BTN_MARK","2":"GND"},"Press = 'I am here' / start-stop")
 R("R26","100k","+3V3","BTN_MARK","Button pull-up, so wake from sleep never depends on firmware")

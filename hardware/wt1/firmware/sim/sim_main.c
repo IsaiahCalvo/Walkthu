@@ -62,6 +62,7 @@ bool hal_button_down(void) { return btn; }
 static int leds[4]; static long led_on_ticks[4];
 void hal_led(int w, bool on) { leds[w] = on; }
 uint16_t hal_batt_mv(void) { return batt; }
+int hal_batt_soc(void) { return -1; }   /* the simulated board has no gauge: percent comes from voltage */
 bool hal_charging(void) { return charging; }
 bool hal_usb_power(void) { return charging; }
 bool hal_ble_connected(void) { return link_up; }
