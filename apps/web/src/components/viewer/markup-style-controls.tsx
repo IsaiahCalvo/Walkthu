@@ -20,6 +20,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { placeHangingPopover } from "@/lib/keep-on-screen";
 import CompactColorPickerJs from "@/vendor/survey-color/components/CompactColorPicker";
 import DismissBarrierJs from "@/vendor/survey-color/components/DismissBarrier";
 import {
@@ -91,7 +92,7 @@ export function AnchoredLayer({
   dataAttrs?: Record<string, string>;
 }) {
   const layerRef = useRef<HTMLDivElement | null>(null);
-  const [place, setPlace] = useState<{ left: number; top: number; side: Side } | null>(null);
+  const [place, setPlace] = useState<{ left: number; top: number; side: Side; maxHeight: number | null } | null>(null);
 
   useLayoutEffect(() => {
     const update = () => {
@@ -100,17 +101,28 @@ export function AnchoredLayer({
       if (!anchor || !layer) return;
       const rect = anchor.getBoundingClientRect();
       const width = layer.offsetWidth;
-      const height = layer.offsetHeight;
-      const wanted = align === "center" ? rect.left + rect.width / 2 - width / 2 : rect.left;
-      const left = Math.round(Math.min(Math.max(wanted, 8), window.innerWidth - width - 8));
-      const below = rect.bottom + gap;
-      const fitsBelow = below + height <= window.innerHeight - 8;
-      const side: Side = fitsBelow || rect.top - gap - height < 8 ? "bottom" : "top";
-      const top = Math.round(side === "bottom" ? below : rect.top - gap - height);
+      // KAL-793: measure at full height (a cap from the last pass would hide
+      // it), then open below, above when only that fits, else on the roomier
+      // side, capped so it scrolls inside the window.
+      const lastMax = layer.style.maxHeight;
+      layer.style.maxHeight = "none";
+      const height = layer.scrollHeight;
+      layer.style.maxHeight = lastMax;
+      const next = placeHangingPopover({
+        barRect: rect,
+        width,
+        height,
+        preferred: "below",
+        bounds: { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight },
+        align: align === "center" ? "centre" : "start",
+        gap,
+      });
+      const side: Side = next.side === "below" ? "bottom" : "top";
+      const { left, top, maxHeight } = next;
       setPlace((previous) =>
-        previous && previous.left === left && previous.top === top && previous.side === side
+        previous && previous.left === left && previous.top === top && previous.side === side && previous.maxHeight === maxHeight
           ? previous
-          : { left, top, side },
+          : { left, top, side, maxHeight },
       );
     };
     update();
@@ -141,6 +153,7 @@ export function AnchoredLayer({
         left: place?.left ?? 0,
         top: place?.top ?? 0,
         visibility: place ? "visible" : "hidden",
+        ...(place?.maxHeight ? { maxHeight: place.maxHeight, overflowY: "auto" as const } : null),
         ...style,
       }}
     >
