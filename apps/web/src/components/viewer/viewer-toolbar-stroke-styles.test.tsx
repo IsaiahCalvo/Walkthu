@@ -73,7 +73,7 @@ describe("viewer saved-stroke style controls", () => {
         .getByRole("button", { name: "Custom color" })
         .getAttribute("aria-pressed"),
     ).toBe("true");
-    expect(screen.getByRole("button", { name: "Width: 20 px" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Width: 15 pt" })).not.toBeNull();
 
     rerender(
       <ViewerActiveStateProvider

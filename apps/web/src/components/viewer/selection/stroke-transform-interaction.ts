@@ -93,7 +93,8 @@ export function strokeHitRegions(
       ).map((region, index) => ({ ...region, index: index + 1 })),
     ];
   }
-  const hitHeight = Math.max(stroke.widthPx, 10) * screenToLocal;
+  // The ink is page px wide; the grab band is never under 10 screen px.
+  const hitHeight = Math.max(stroke.widthPx, 10 * screenToLocal);
   const chains =
     geometry.type === "centerline"
       ? geometry.segments.map((points) => ({ points, closed: false }))

@@ -30,7 +30,10 @@ describe("stroke style store", () => {
       }),
     ).toEqual({
       pen: DEFAULT_STROKE_STYLE_STATE.pen,
-      highlighter: { color: "#abc", widthPx: 12, opacity: 0.4, lineStyle: "solid" },
+      highlighter: {
+        ...DEFAULT_STROKE_STYLE_STATE.highlighter,
+        color: "#abc",
+      },
       text: DEFAULT_STROKE_STYLE_STATE.text,
       eraser: { radiusPx: 64, mode: "partial" },
     });

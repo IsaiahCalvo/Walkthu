@@ -27,9 +27,10 @@ describe("AnnotationToolDock", () => {
     fireEvent.click(screen.getByRole("button", { name: "Custom color" }));
     expect(screen.getByTestId("compact-color-picker")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Width: 2 px" }));
+    // The card picks points, as Survey's does; marks keep page px (6 pt = 8 px).
+    fireEvent.click(screen.getByRole("button", { name: /^Width: [\d.]+ pt$/ }));
     fireEvent.click(screen.getByRole("option", { name: "6" }));
-    expect(store.getState().pen.widthPx).toBe(6);
+    expect(store.getState().pen.widthPx).toBe(8);
   });
 
   it("changes eraser mode and size", () => {

@@ -11,6 +11,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { ColourCluster, type ColourChange } from "../markup-style-controls";
+import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import "./selection-quick-bar.css";
 
@@ -237,15 +238,15 @@ export function SelectionQuickBar({
               >
                 <div className="selection-quick-bar__widths" role="group" aria-label="Line width">
                   {QUICK_BAR_WIDTHS.map((width) => {
-                    const current = Math.abs(mark.widthPx - width) < 0.05;
+                    const current = pagePxToPt(mark.widthPx) === width;
                     return (
                       <button
                         key={width}
                         type="button"
                         className={`selection-quick-bar__width${current ? " is-current" : ""}`}
-                        aria-label={`Width ${width} px`}
+                        aria-label={`Width ${width} pt`}
                         aria-pressed={current}
-                        onClick={() => onStyle({ widthPx: width })}
+                        onClick={() => onStyle({ widthPx: ptToPagePx(width) })}
                       >
                         <span className="selection-quick-bar__width-line" aria-hidden="true" style={{ height: Math.min(6, width) }} />
                         <span aria-hidden="true">{width}</span>
