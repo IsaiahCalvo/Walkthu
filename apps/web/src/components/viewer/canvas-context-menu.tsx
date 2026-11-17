@@ -1,50 +1,187 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { placeMenuAtPoint, placeSubmenu } from "@/lib/keep-on-screen";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
-import { TOUCH_MENU_ROW_PX } from "./touch-long-press";
+import "./canvas-context-menu.css";
 
-const FONT_FAMILY =
-  "var(--font-geist-sans), system-ui, sans-serif";
-const MENU_WIDTH = 188;
+export type CanvasMenuAction = {
+  label: string;
+  icon?: RailIconName;
+  /** Shown on the right, e.g. "⌘C". */
+  shortcut?: string;
+  disabled?: boolean;
+  destructive?: boolean;
+  onSelect: () => void;
+};
 
-export type CanvasMenuItem =
-  | {
-      label: string;
-      icon?: RailIconName;
-      /** Shown on the right, e.g. "⌘C". */
-      shortcut?: string;
-      disabled?: boolean;
-      destructive?: boolean;
-      onSelect: () => void;
-    }
-  | "separator";
+/** A row that opens rarer rows beside it (on touch: in place, with a back row). */
+export type CanvasMenuSubmenu = {
+  label: string;
+  icon?: RailIconName;
+  disabled?: boolean;
+  submenu: CanvasMenuItem[];
+};
+
+export type CanvasMenuItem = CanvasMenuAction | CanvasMenuSubmenu | "separator";
+
+function isSubmenu(item: CanvasMenuItem): item is CanvasMenuSubmenu {
+  return item !== "separator" && "submenu" in item;
+}
 
 /**
- * The right-click menu on the page and on marks, styled like the Sheets
- * panel's page menu. Opens at a screen point and stays on screen.
+ * Drops submenus with no rows, turns a one-row submenu into that row, and
+ * trims separators at the ends or side by side.
+ */
+export function tidyCanvasMenu(items: readonly CanvasMenuItem[]): CanvasMenuItem[] {
+  const out: CanvasMenuItem[] = [];
+  for (const item of items) {
+    if (isSubmenu(item)) {
+      const rows = tidyCanvasMenu(item.submenu);
+      if (rows.length === 0) continue;
+      if (rows.length === 1 && rows[0] !== "separator" && !isSubmenu(rows[0])) {
+        out.push(rows[0]);
+        continue;
+      }
+      // Nothing inside can run: the row says so instead of opening a list of greyed rows.
+      const allOff = rows.every((row) => row === "separator" || row.disabled);
+      out.push({ ...item, disabled: item.disabled || allOff, submenu: rows });
+      continue;
+    }
+    if (item === "separator" && (out.length === 0 || out[out.length - 1] === "separator")) continue;
+    out.push(item);
+  }
+  while (out[out.length - 1] === "separator") out.pop();
+  return out;
+}
+
+type RowBox = { left: number; top: number; right: number };
+
+/** The row's top, with the menu's own sides, so a submenu sits clear of the menu. */
+function besideRow(row: HTMLElement): RowBox {
+  const box = row.getBoundingClientRect();
+  const menu = row.closest(".canvas-menu")?.getBoundingClientRect() ?? box;
+  return { left: menu.left, top: box.top, right: menu.right };
+}
+
+function enabledRows(root: HTMLElement | null): HTMLButtonElement[] {
+  return Array.from(root?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
+}
+
+function stepFocus(root: HTMLElement | null, step: 1 | -1) {
+  const rows = enabledRows(root);
+  const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+  rows[(at + step + rows.length) % rows.length]?.focus();
+}
+
+function MenuRows({
+  items,
+  touch,
+  openIndex,
+  onAction,
+  onSubmenu,
+  onHoverRow,
+}: {
+  items: CanvasMenuItem[];
+  touch: boolean;
+  openIndex: number | null;
+  onAction: (item: CanvasMenuAction) => void;
+  onSubmenu: (index: number, row: HTMLButtonElement, focusFirst: boolean) => void;
+  onHoverRow: (index: number, row: HTMLButtonElement) => void;
+}) {
+  return (
+    <>
+      {items.map((item, index) => {
+        if (item === "separator") return <div key={`separator-${index}`} className="canvas-menu-sep" />;
+        const sub = isSubmenu(item);
+        return (
+          <button
+            key={item.label}
+            type="button"
+            role="menuitem"
+            aria-haspopup={sub ? "menu" : undefined}
+            aria-expanded={sub ? openIndex === index : undefined}
+            data-open={sub && openIndex === index ? "" : undefined}
+            className={`canvas-menu-row${!sub && item.destructive ? " is-danger" : ""}`}
+            disabled={item.disabled}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") onHoverRow(index, event.currentTarget);
+            }}
+            onKeyDown={(event) => {
+              if (sub && (event.key === "ArrowRight" || event.key === "Enter" || event.key === " ")) {
+                event.preventDefault();
+                event.stopPropagation();
+                onSubmenu(index, event.currentTarget, true);
+              }
+            }}
+            onClick={(event) => {
+              if (sub) onSubmenu(index, event.currentTarget, event.detail === 0);
+              else onAction(item);
+            }}
+          >
+            {item.icon ? <RailIcon name={item.icon} size={14} color="currentColor" /> : null}
+            <span className="canvas-menu-label">{item.label}</span>
+            {sub ? (
+              <RailIcon name="chevronRight" size={14} color="currentColor" />
+            ) : item.shortcut && !touch ? (
+              <span className="canvas-menu-key">{item.shortcut}</span>
+            ) : null}
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+/**
+ * The right-click menu on the page and on marks, in Survey's menu look. It
+ * opens at the pointer and flips left or up where there is no room; rarer
+ * rows sit in submenus that open beside their row and flip the same way.
+ * Taller than the window, it scrolls (KAL-793).
  */
 export function CanvasContextMenu({
   x,
   y,
   touch,
   label,
-  items,
+  items: rawItems,
   onClose,
 }: {
   x: number;
   y: number;
-  /** A finger or pen opened it: finger-sized rows. */
+  /** A finger or pen opened it: finger-sized rows, submenus open in place. */
   touch: boolean;
   label: string;
   items: CanvasMenuItem[];
   onClose: () => void;
 }) {
+  const items = tidyCanvasMenu(rawItems);
   const ref = useRef<HTMLDivElement | null>(null);
+  const subRef = useRef<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState<{ index: number; row: RowBox; focusFirst: boolean } | null>(null);
+  const openRowRef = useRef<HTMLButtonElement | null>(null);
+  const hoverTimer = useRef<number | null>(null);
+
+  const clearHoverTimer = () => {
+    if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  };
+  useEffect(() => clearHoverTimer, []);
+
+  const closeSub = useCallback((refocus: boolean) => {
+    setOpen(null);
+    if (refocus) openRowRef.current?.focus({ preventScroll: true });
+  }, []);
+
   useEffect(() => {
+    const inside = (target: EventTarget | null) =>
+      Boolean(
+        (ref.current && ref.current.contains(target as Node)) ||
+          (subRef.current && subRef.current.contains(target as Node)),
+      );
     const onPointerDown = (event: PointerEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) onClose();
+      if (!inside(event.target)) onClose();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -53,16 +190,14 @@ export function CanvasContextMenu({
       onClose();
     };
     const onScroll = (event: Event) => {
-      if (ref.current?.contains(event.target as Node)) return;
+      if (inside(event.target)) return;
       onClose();
     };
     window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("wheel", onScroll, { capture: true, passive: true });
     window.addEventListener("resize", onClose);
-    ref.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({
-      preventScroll: true,
-    });
+    enabledRows(ref.current)[0]?.focus({ preventScroll: true });
     return () => {
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("keydown", onKeyDown, true);
@@ -71,67 +206,162 @@ export function CanvasContextMenu({
     };
   }, [onClose]);
 
-  const width = touch ? MENU_WIDTH + 32 : MENU_WIDTH;
-  const left = Math.max(8, Math.min(x, window.innerWidth - width - 8));
-  // Measured after the first paint: finger-sized rows make it tall.
+  // Placed after the first paint, once its size is known.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const height = el.getBoundingClientRect().height;
-    el.style.top = `${Math.max(8, Math.min(y, window.innerHeight - 8 - height))}px`;
-  }, [y, items.length, touch]);
+    el.style.maxHeight = "";
+    const box = el.getBoundingClientRect();
+    const place = placeMenuAtPoint({
+      x,
+      y,
+      width: box.width,
+      height: el.scrollHeight + (box.height - el.clientHeight),
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+    });
+    el.style.left = `${place.left}px`;
+    el.style.top = `${place.top}px`;
+    el.style.maxHeight = `${place.maxHeight}px`;
+  }, [x, y, items.length, touch, open && touch ? open.index : null]);
 
-  const row = `flex w-full items-center gap-2 rounded px-2 text-left disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)] focus-visible:bg-[var(--bg-elev-2)] focus-visible:outline-none ${
-    touch ? "text-[14px]" : "py-[6px] text-[12px]"
-  }`;
+  useLayoutEffect(() => {
+    const el = subRef.current;
+    if (!el || !open || touch) return;
+    el.style.maxHeight = "";
+    const box = el.getBoundingClientRect();
+    const place = placeSubmenu({
+      row: open.row,
+      width: box.width,
+      height: el.scrollHeight + (box.height - el.clientHeight),
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+    });
+    el.style.left = `${place.left}px`;
+    el.style.top = `${place.top}px`;
+    el.style.maxHeight = `${place.maxHeight}px`;
+    el.style.visibility = "visible";
+    if (open.focusFirst) enabledRows(el)[0]?.focus({ preventScroll: true });
+  }, [open, touch]);
+
+  useEffect(() => {
+    if (!touch || !open) return;
+    enabledRows(ref.current)[0]?.focus({ preventScroll: true });
+  }, [open, touch]);
+
+  const runAction = (item: CanvasMenuAction) => {
+    onClose();
+    item.onSelect();
+  };
+
+  const openSubmenu = (index: number, row: HTMLButtonElement, focusFirst: boolean) => {
+    clearHoverTimer();
+    openRowRef.current = row;
+    setOpen((prev) =>
+      prev?.index === index && !focusFirst && !touch
+        ? prev
+        : { index, row: besideRow(row), focusFirst },
+    );
+  };
+
+  // Mouse: a submenu opens after a short rest on its row, and closes when
+  // the pointer settles on another row of the main menu.
+  const hoverRow = (index: number, row: HTMLButtonElement) => {
+    if (touch) return;
+    clearHoverTimer();
+    const item = items[index];
+    if (item && isSubmenu(item) && !item.disabled) {
+      hoverTimer.current = window.setTimeout(() => openSubmenu(index, row, false), 120);
+    } else if (open) {
+      hoverTimer.current = window.setTimeout(() => setOpen(null), 160);
+    }
+  };
+
+  const found = open ? items[open.index] : null;
+  const openItem = found && isSubmenu(found) ? found : null;
+  const subItems = openItem ? openItem.submenu : null;
+  const drilled = touch && subItems && openItem ? { label: openItem.label, items: subItems } : null;
+
   return createPortal(
-    <div
-      ref={ref}
-      role="menu"
-      aria-label={label}
-      data-canvas-menu=""
-      data-touch-menu={touch ? "" : undefined}
-      onContextMenu={(event) => event.preventDefault()}
-      onKeyDown={(event) => {
-        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-        event.preventDefault();
-        const buttons = Array.from(
-          ref.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? [],
-        );
-        const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
-        const step = event.key === "ArrowDown" ? 1 : -1;
-        buttons[(at + step + buttons.length) % buttons.length]?.focus();
-      }}
-      className="fixed z-[1200] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-float)]"
-      style={{ left, top: Math.max(8, y), width, fontFamily: FONT_FAMILY }}
-    >
-      {items.map((item, index) =>
-        item === "separator" ? (
-          <div key={`separator-${index}`} className="my-1 h-px bg-[var(--border-1)]" />
+    <>
+      <div
+        ref={ref}
+        role="menu"
+        aria-label={drilled ? drilled.label : label}
+        data-canvas-menu=""
+        data-touch-menu={touch ? "" : undefined}
+        className="canvas-menu"
+        style={{ left: x, top: y }}
+        onContextMenu={(event) => event.preventDefault()}
+        onPointerEnter={() => {
+          if (open && !touch) clearHoverTimer();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            stepFocus(ref.current, event.key === "ArrowDown" ? 1 : -1);
+          } else if (drilled && event.key === "ArrowLeft") {
+            event.preventDefault();
+            closeSub(true);
+          }
+        }}
+      >
+        {drilled ? (
+          <>
+            <button type="button" role="menuitem" className="canvas-menu-row canvas-menu-back" onClick={() => closeSub(true)}>
+              <RailIcon name="chevronLeft" size={14} color="currentColor" />
+              <span className="canvas-menu-label">{drilled.label}</span>
+            </button>
+            <div className="canvas-menu-sep" />
+            <MenuRows
+              items={drilled.items}
+              touch
+              openIndex={null}
+              onAction={runAction}
+              onSubmenu={() => undefined}
+              onHoverRow={() => undefined}
+            />
+          </>
         ) : (
-          <button
-            key={item.label}
-            type="button"
-            role="menuitem"
-            className={`${row} ${
-              item.destructive ? "text-[var(--destructive)]" : "text-[var(--text-primary)]"
-            }`}
-            style={touch ? { minHeight: TOUCH_MENU_ROW_PX } : undefined}
-            disabled={item.disabled}
-            onClick={() => {
-              onClose();
-              item.onSelect();
-            }}
-          >
-            {item.icon ? <RailIcon name={item.icon} size={14} color="currentColor" /> : null}
-            <span className="flex-1">{item.label}</span>
-            {item.shortcut && !touch ? (
-              <span className="text-[11px] text-[var(--text-muted)]">{item.shortcut}</span>
-            ) : null}
-          </button>
-        ),
-      )}
-    </div>,
+          <MenuRows
+            items={items}
+            touch={touch}
+            openIndex={open?.index ?? null}
+            onAction={runAction}
+            onSubmenu={openSubmenu}
+            onHoverRow={hoverRow}
+          />
+        )}
+      </div>
+      {subItems && openItem && !touch ? (
+        <div
+          ref={subRef}
+          role="menu"
+          aria-label={openItem.label}
+          data-canvas-menu=""
+          className="canvas-menu"
+          style={{ left: open?.row.right ?? 0, top: open?.row.top ?? 0, visibility: "hidden" }}
+          onContextMenu={(event) => event.preventDefault()}
+          onPointerEnter={clearHoverTimer}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              stepFocus(subRef.current, event.key === "ArrowDown" ? 1 : -1);
+            } else if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              closeSub(true);
+            }
+          }}
+        >
+          <MenuRows
+            items={subItems}
+            touch={false}
+            openIndex={null}
+            onAction={runAction}
+            onSubmenu={() => undefined}
+            onHoverRow={() => undefined}
+          />
+        </div>
+      ) : null}
+    </>,
     document.body,
   );
 }

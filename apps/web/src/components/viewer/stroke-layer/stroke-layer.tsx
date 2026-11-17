@@ -2779,16 +2779,22 @@ function PageStrokeOverlay({
           onSelect: () => onMarkCommand(allLocked ? "unlock" : "lock", menuTargets),
         },
         {
-          label: "Bring to front",
+          label: "Arrange",
           icon: "bringFront",
-          disabled: !single || annotations[annotations.length - 1]?.id === menuAnnotation.id,
-          onSelect: () => onMarkCommand("front", menuTargets),
-        },
-        {
-          label: "Send to back",
-          icon: "sendBack",
-          disabled: !single || annotations[0]?.id === menuAnnotation.id,
-          onSelect: () => onMarkCommand("back", menuTargets),
+          submenu: [
+            {
+              label: "Bring to front",
+              icon: "bringFront",
+              disabled: !single || annotations[annotations.length - 1]?.id === menuAnnotation.id,
+              onSelect: () => onMarkCommand("front", menuTargets),
+            },
+            {
+              label: "Send to back",
+              icon: "sendBack",
+              disabled: !single || annotations[0]?.id === menuAnnotation.id,
+              onSelect: () => onMarkCommand("back", menuTargets),
+            },
+          ],
         },
         ...arrangeMenuItems(menuTargets, onMarkCommand),
         ...groupMenuItems(menuTargets, onMarkCommand),
@@ -2823,21 +2829,31 @@ function PageStrokeOverlay({
     const busy = Boolean(pageActions.pending);
     const { onRotatePage, onCopyPage, onInsertBlankPage, onDeletePages } = pageActions;
     items.push("separator");
-    if (onRotatePage) {
-      items.push(
-        { label: "Rotate page right", icon: "rotateRight", disabled: busy, onSelect: () => onRotatePage(pageKey, 1) },
-        { label: "Rotate page left", icon: "rotateLeft", disabled: busy, onSelect: () => onRotatePage(pageKey, -1) },
-      );
+    if (onInsertBlankPage) {
+      items.push({
+        label: "Insert page",
+        icon: "plus",
+        disabled: busy,
+        submenu: [
+          { label: "Blank page above", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "before") },
+          { label: "Blank page below", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "after") },
+          { label: "Blank page, pick size…", icon: "plus", disabled: busy, onSelect: () => setBlankPicker(true) },
+        ],
+      });
     }
     if (onCopyPage) {
       items.push({ label: "Duplicate page", icon: "copy", disabled: busy, onSelect: () => onCopyPage(pageKey) });
     }
-    if (onInsertBlankPage) {
-      items.push(
-        { label: "Blank page above", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "before") },
-        { label: "Blank page below", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "after") },
-        { label: "Blank page, pick size…", icon: "plus", disabled: busy, onSelect: () => setBlankPicker(true) },
-      );
+    if (onRotatePage) {
+      items.push({
+        label: "Rotate page",
+        icon: "rotateRight",
+        disabled: busy,
+        submenu: [
+          { label: "Rotate right", icon: "rotateRight", disabled: busy, onSelect: () => onRotatePage(pageKey, 1) },
+          { label: "Rotate left", icon: "rotateLeft", disabled: busy, onSelect: () => onRotatePage(pageKey, -1) },
+        ],
+      });
     }
     items.push("separator", {
       label: "Delete page",
@@ -4298,17 +4314,22 @@ function arrangeMenuItems(
   if (targets.length < 2 || !isWebFeatureOn("align-marks")) return [];
   const movable = targets.filter((annotation) => !annotation.stroke.locked).length;
   return [
-    "separator",
-    ...ALIGN_MENU.map(({ mode, label }) => ({
-      label,
-      disabled: movable < 2,
-      onSelect: () => onMarkCommand(`align-${mode}`, targets),
-    })),
-    ...DISTRIBUTE_MENU.map(({ mode, label }) => ({
-      label,
-      disabled: movable < 3,
-      onSelect: () => onMarkCommand(`space-${mode}`, targets),
-    })),
+    {
+      label: "Align",
+      submenu: [
+        ...ALIGN_MENU.map(({ mode, label }) => ({
+          label,
+          disabled: movable < 2,
+          onSelect: () => onMarkCommand(`align-${mode}`, targets),
+        })),
+        "separator",
+        ...DISTRIBUTE_MENU.map(({ mode, label }) => ({
+          label,
+          disabled: movable < 3,
+          onSelect: () => onMarkCommand(`space-${mode}`, targets),
+        })),
+      ],
+    },
   ];
 }
 
