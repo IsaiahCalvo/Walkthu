@@ -66,12 +66,12 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
           <span className="min-w-0 truncate">{link.name}</span>
         )}
         <span className="min-w-0 truncate">{saveBackLine(saveBack, now)}</span>
-        <div className="flex items-center gap-1">
+        <div className="flex h-6 items-center">
           {link.syncOff ? (
             <span className="min-w-0 flex-1 truncate">Saves only when you press it</span>
           ) : (
             <label className="flex min-w-0 flex-1 items-center gap-1">
-              <span className="shrink-0">Every</span>
+              <span className="shrink-0">Saves on its own every</span>
               <select
                 aria-label="Save back on its own every"
                 value={(SAVE_BACK_MINUTE_CHOICES as readonly number[]).includes(link.syncMinutes) ? link.syncMinutes : 5}
@@ -87,6 +87,9 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
               </select>
             </label>
           )}
+        </div>
+        {/* Buttons on a row of their own, so they never push out of the narrow menu. */}
+        <div className="-mx-1 flex items-center gap-1">
           <button type="button" disabled={busy} onClick={() => void saveBack.setAutoOff(!link.syncOff)} className={small}>
             {link.syncOff ? "Turn on" : "Turn off"}
           </button>
