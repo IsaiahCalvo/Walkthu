@@ -3,6 +3,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
   type Dispatch,
@@ -20,11 +21,8 @@ import {
   duplicateTemplatesAction,
   listTemplateLibrarySharesAction,
   moveTemplateNodeTypesAction,
-  reorderTemplateNodeTypesAction,
   shareTemplateLibraryItemAction,
   type TemplateLibraryShareSummary,
-  updateTemplateAction,
-  updateTemplateNodeTypeAction,
 } from "@/app/actions/template-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
@@ -43,10 +41,19 @@ import {
   DEFAULT_FILL,
   pickUniqueRingColor,
 } from "./template-node-appearance";
-import { orUnreachable } from "@/lib/server-reach";
+import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import {
+  flushPendingTemplateEdits,
+  listPendingTemplateEdits,
+  saveTemplateEdit,
+  TEMPLATE_EDIT_ACTIONS,
+  type CategoryFields,
+  type PendingTemplateEdit,
+} from "./template-edit-outbox";
 
 type TemplateAppearancePatches = Record<string, Partial<NodeTypeRecord>>;
 type CategoryOrderPatches = Record<string, string[]>;
+type TemplateNamePatches = Record<string, string>;
 
 type SaveTemplateAppearanceInput = {
   state: TemplateAppearanceEditorState;
@@ -92,21 +99,36 @@ function dispatchNodeTypeUpdate(
   dispatchWalkthroughEvent("walkthrough.nodeType.updated", detail);
 }
 
+/** What a waiting Category edit looks like on screen (icons need the server). */
+function categoryPatch(fields: CategoryFields): Partial<NodeTypeRecord> {
+  const patch: Partial<NodeTypeRecord> = {};
+  if (fields.name !== undefined) patch.name = fields.name;
+  if (fields.color !== undefined) patch.color = fields.color ?? "";
+  if (fields.fillColor !== undefined) patch.fill_color = fields.fillColor;
+  if (fields.textColor !== undefined) patch.text_color = fields.textColor;
+  if (fields.glyph !== undefined) patch.glyph = fields.glyph;
+  if (fields.iconMode !== undefined) patch.icon_mode = fields.iconMode;
+  if (fields.iconOffsetX !== undefined) patch.icon_offset_x = fields.iconOffsetX;
+  if (fields.iconOffsetY !== undefined) patch.icon_offset_y = fields.iconOffsetY;
+  if (fields.iconScale !== undefined) patch.icon_scale = fields.iconScale;
+  return patch;
+}
+
 function keepLiveIds(prev: string[], liveIds: Set<string>) {
   const next = prev.filter((id) => liveIds.has(id));
   return next.length === prev.length ? prev : next;
 }
 
 export function useTemplateEditorActions({
-  templates,
+  templates: savedTemplates,
 }: {
   templates: TemplateRecord[];
 }) {
   const [selectedTemplateId, setSelectedTemplateId] = useState(
-    templates[0]?.id ?? "",
+    savedTemplates[0]?.id ?? "",
   );
   const [selectedTypeId, setSelectedTypeId] = useState(
-    templates[0]?.nodeTypes[0]?.id ?? "",
+    savedTemplates[0]?.nodeTypes[0]?.id ?? "",
   );
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -121,6 +143,8 @@ export function useTemplateEditorActions({
     useState<TemplateAppearancePatches>({});
   const [categoryOrderPatches, setCategoryOrderPatches] =
     useState<CategoryOrderPatches>({});
+  const [templateNamePatches, setTemplateNamePatches] =
+    useState<TemplateNamePatches>({});
   const [templateSelectMode, setTemplateSelectMode] = useState(false);
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>([]);
   const [categorySelectMode, setCategorySelectMode] = useState(false);
@@ -135,6 +159,15 @@ export function useTemplateEditorActions({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+
+  // A rename waiting to be sent shows in place of the saved name.
+  const templates = useMemo(() => {
+    if (Object.keys(templateNamePatches).length === 0) return savedTemplates;
+    return savedTemplates.map((template) => {
+      const name = templateNamePatches[template.id];
+      return name === undefined ? template : { ...template, name };
+    });
+  }, [savedTemplates, templateNamePatches]);
 
   const selectedTemplate = useMemo(() => {
     return mergeSelectedTemplate({
@@ -187,6 +220,85 @@ export function useTemplateEditorActions({
     );
   }, [categoryOrderPatches, templates]);
 
+  useEffect(() => {
+    if (Object.keys(templateNamePatches).length === 0) return;
+    return deferStateSync(() =>
+      setTemplateNamePatches((prev) => {
+        const next = { ...prev };
+        let changed = false;
+        for (const template of savedTemplates) {
+          if (next[template.id] === template.name) {
+            delete next[template.id];
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      }),
+    );
+  }, [templateNamePatches, savedTemplates]);
+
+  const refreshRef = useRef(() => router.refresh());
+  useEffect(() => {
+    refreshRef.current = () => router.refresh();
+  }, [router]);
+
+  // Edits kept on this device while the connection was down: show them, and
+  // send them now and whenever the connection comes back.
+  useEffect(() => {
+    let alive = true;
+    const forget = (edit: PendingTemplateEdit, reason: string) => {
+      if (!alive) return;
+      setError(reason);
+      if (edit.kind === "template") {
+        setTemplateNamePatches((prev) => {
+          const next = { ...prev };
+          delete next[edit.id];
+          return next;
+        });
+      } else if (edit.kind === "order") {
+        setCategoryOrderPatches((prev) => {
+          const next = { ...prev };
+          delete next[edit.id];
+          return next;
+        });
+      } else {
+        setAppearancePatches((prev) => {
+          const next = { ...prev };
+          delete next[edit.id];
+          return next;
+        });
+      }
+    };
+    const flush = () => {
+      void flushPendingTemplateEdits({ ...TEMPLATE_EDIT_ACTIONS, onRefused: forget }).then((sent) => {
+        if (alive && sent > 0) refreshRef.current();
+      });
+    };
+    const cancelSeed = deferStateSync(() => {
+      const waiting = listPendingTemplateEdits();
+      if (waiting.length === 0) return;
+      for (const edit of waiting) {
+        if (edit.kind === "template") {
+          setTemplateNamePatches((prev) => ({ ...prev, [edit.id]: edit.name }));
+        } else if (edit.kind === "order") {
+          setCategoryOrderPatches((prev) => ({ ...prev, [edit.id]: edit.nodeTypeIds }));
+        } else {
+          setAppearancePatches((prev) => ({
+            ...prev,
+            [edit.id]: { ...(prev[edit.id] ?? {}), ...categoryPatch(edit.fields) },
+          }));
+        }
+      }
+      flush();
+    });
+    window.addEventListener("online", flush);
+    return () => {
+      alive = false;
+      cancelSeed();
+      window.removeEventListener("online", flush);
+    };
+  }, []);
+
   const selectedType = useMemo(
     () =>
       selectedTemplate?.nodeTypes.find((type) => type.id === selectedTypeId) ??
@@ -211,9 +323,11 @@ export function useTemplateEditorActions({
     const cancelDeferred = deferStateSync(() => {
       if (cancelled) return;
       setLoadingIncomingShares(true);
-      void listTemplateLibrarySharesAction().then((result) => {
+      void orUnreachable(listTemplateLibrarySharesAction()).then((result) => {
         if (cancelled) return;
         setLoadingIncomingShares(false);
+        // Shares sent to you are a side list: say nothing while offline.
+        if (isUnreachable(result)) return;
         if (!result.ok) {
           setError(result.reason);
           return;
@@ -550,21 +664,24 @@ export function useTemplateEditorActions({
     setTemplateRenameDraft("");
     if (!tpl) return;
     if (trimmed.length === 0 || trimmed === tpl.name) return;
+    setTemplateNamePatches((prev) => ({ ...prev, [tpl.id]: trimmed }));
     startTransition(async () => {
       setError(null);
-      const result = await orUnreachable(updateTemplateAction({
-        templateId: tpl.id,
-        name: trimmed,
-      }));
+      const result = await saveTemplateEdit({ kind: "template", id: tpl.id, name: trimmed });
       if (!result.ok) {
         setError(result.reason);
+        setTemplateNamePatches((prev) => {
+          const next = { ...prev };
+          delete next[tpl.id];
+          return next;
+        });
         return;
       }
       console.log("[templates] template:renamed", {
         id: tpl.id,
         name: trimmed,
       });
-      router.refresh();
+      if (!("queued" in result)) router.refresh();
     });
   }
 
@@ -666,10 +783,11 @@ export function useTemplateEditorActions({
 
     startTransition(async () => {
       setError(null);
-      const result = await orUnreachable(reorderTemplateNodeTypesAction({
-        templateId: template.id,
+      const result = await saveTemplateEdit({
+        kind: "order",
+        id: template.id,
         nodeTypeIds: orderedIds,
-      }));
+      });
       if (!result.ok) {
         setError(result.reason);
         setCategoryOrderPatches((prev) => {
@@ -679,7 +797,7 @@ export function useTemplateEditorActions({
         });
         return;
       }
-      router.refresh();
+      if (!("queued" in result)) router.refresh();
     });
   }
 
@@ -712,7 +830,8 @@ export function useTemplateEditorActions({
 
     startTransition(async () => {
       setError(null);
-      const result = await orUnreachable(updateTemplateNodeTypeAction(appearanceUpdate.actionPayload));
+      const { nodeTypeId, ...fields } = appearanceUpdate.actionPayload;
+      const result = await saveTemplateEdit({ kind: "category", id: nodeTypeId, fields });
       if (!result.ok) {
         setError(result.reason);
         setAppearancePatches((prev) => {
@@ -733,11 +852,12 @@ export function useTemplateEditorActions({
         iconMode: appearanceUpdate.patch.icon_mode,
         iconScale: appearanceUpdate.patch.icon_scale,
       });
-      router.refresh();
+      if (!("queued" in result)) router.refresh();
     });
   }
 
   return {
+    templates,
     selectedTemplateId,
     selectedTypeId,
     selectedTemplate,

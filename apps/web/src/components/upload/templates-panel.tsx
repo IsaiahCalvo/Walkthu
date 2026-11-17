@@ -21,10 +21,11 @@ type Props = {
 
 export { resolveNodeGlyph } from "./templates/template-node-appearance";
 
-export function TemplatesPanel({ templates }: Props) {
+export function TemplatesPanel({ templates: savedTemplates }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const editorActions = useTemplateEditorActions({ templates });
+  const editorActions = useTemplateEditorActions({ templates: savedTemplates });
   const {
+    templates,
     selectedTemplateId,
     selectedTemplate,
     selectedType,
