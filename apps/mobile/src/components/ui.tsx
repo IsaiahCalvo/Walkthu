@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, radius } from "@/theme";
+import { EASE_OUT, MOTION_SLIDE_MS, useReduceMotion } from "@/lib/motion";
 import { makeStyles, useTheme } from "@/appearance";
 
 export function Button({
@@ -122,6 +123,11 @@ export function Sheet({
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const slide = useRef(new Animated.Value(0)).current;
+  const reduceMotion = useReduceMotion();
+  // Stays up while it slides away, showing what it showed when it was asked to close.
+  const [mounted, setMounted] = useState(visible);
+  const shown = useRef({ title, children, footer });
+  if (visible) shown.current = { title, children, footer };
   // With the keyboard up the home-bar inset sits under the keyboard, so the
   // sheet drops it rather than leaving a gap above the keys.
   const [keyboardUp, setKeyboardUp] = useState(false);
@@ -134,31 +140,40 @@ export function Sheet({
     };
   }, []);
   useEffect(() => {
-    if (!visible) return;
-    slide.setValue(0);
-    Animated.timing(slide, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+    const duration = reduceMotion ? 0 : MOTION_SLIDE_MS;
+    if (visible) {
+      setMounted(true);
+      slide.setValue(0);
+      Animated.timing(slide, { toValue: 1, duration, easing: EASE_OUT, useNativeDriver: true }).start();
+      return;
+    }
+    Animated.timing(slide, { toValue: 0, duration, easing: EASE_OUT, useNativeDriver: true }).start(({ finished }) => {
+      if (finished) setMounted(false);
+    });
+    // reduceMotion is read when a sheet opens or closes, not watched.
   }, [visible, slide]);
-  if (!visible) return null;
+  if (!mounted && !visible) return null;
   // A plain overlay, not a native Modal: iOS will not open one Modal (the
   // camera, or the next sheet) while another is still closing.
   return (
-    <View style={styles.sheetLayer}>
+    <View style={styles.sheetLayer} pointerEvents={visible ? "auto" : "none"}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.sheetBackdrop}
       >
+        <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, { opacity: slide }]} />
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
         <Animated.View
           style={[
             styles.sheet,
             { paddingBottom: keyboardUp ? 12 : Math.max(insets.bottom, 12) },
-            { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [320, 0] }) }] },
+            { transform: [{ translateY: slide.interpolate({ inputRange: [0, 1], outputRange: [400, 0] }) }] },
           ]}
         >
           <View style={styles.grabber} />
           <View style={styles.sheetHead}>
             <Text style={type.title} numberOfLines={1}>
-              {title}
+              {shown.current.title}
             </Text>
             {hideDone ? null : (
               <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">
@@ -167,9 +182,9 @@ export function Sheet({
             )}
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" bounces={false} contentContainerStyle={styles.sheetBody}>
-            {children}
+            {shown.current.children}
           </ScrollView>
-          {footer ? <View style={styles.sheetFooter}>{footer}</View> : null}
+          {shown.current.footer ? <View style={styles.sheetFooter}>{shown.current.footer}</View> : null}
         </Animated.View>
       </KeyboardAvoidingView>
     </View>
@@ -195,19 +210,20 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: "center",
     gap: 8,
   },
-  primary: { backgroundColor: colors.ink, borderColor: colors.ink },
+  // The main button is coral, as in Survey (suite colour rule: coral is the main button).
+  primary: { backgroundColor: colors.accent, borderColor: colors.accent },
   danger: { borderColor: colors.danger, backgroundColor: colors.dangerTint },
   quiet: { borderColor: "transparent", backgroundColor: "transparent" },
   // Suite rule: a press is a darker fill, never a fade, and never the same as rest.
   pressed: { backgroundColor: colors.pressed },
-  primaryPressed: { backgroundColor: colors.inkPressed, borderColor: colors.inkPressed },
+  primaryPressed: { backgroundColor: colors.accentPressed, borderColor: colors.accentPressed },
   dangerPressed: { backgroundColor: colors.dangerTintPressed },
   // Disabled is dimmed ink on a quiet fill, whatever the kind.
   disabled: { backgroundColor: colors.paperRaised, borderColor: colors.rule },
   disabledText: { color: colors.inkQuiet },
   iconDisabled: { opacity: 0.45 },
   buttonText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },
-  primaryText: { color: colors.paper },
+  primaryText: { color: colors.onAccent },
   dangerText: { color: colors.dangerText },
   iconButton: {
     minWidth: 40,
@@ -218,7 +234,8 @@ const useStyles = makeStyles((colors) => ({
   },
   iconButtonActive: { backgroundColor: colors.accentTint },
   sheetLayer: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 50, elevation: 50 },
-  sheetBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: colors.scrim },
+  sheetBackdrop: { flex: 1, justifyContent: "flex-end" },
+  scrim: { backgroundColor: colors.scrim },
   sheet: {
     maxHeight: "85%",
     backgroundColor: colors.paper,
