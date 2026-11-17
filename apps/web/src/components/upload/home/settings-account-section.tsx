@@ -8,6 +8,7 @@ import {
 } from "@/app/actions/account-actions";
 import type { UserPreferences } from "@/lib/user-preferences";
 import { fmtUpdated } from "./home-formatters";
+import { FIELD } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
 import { FieldDesc, FieldRow, Segment, SessionRow, SettingsBlock, TextInput, Toggle } from "./settings-controls";
 
@@ -137,7 +138,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
           <TextInput
             value={displayName}
             onChange={markDirty(setDisplayName)}
-            placeholder="—"
+            placeholder="Your name"
           />
         </FieldRow>
         <FieldRow label="Email" hint="Used to sign in">
@@ -236,10 +237,9 @@ export function AccountSection({ user }: { user: SettingsUser }) {
                 value={deleteConfirmation}
                 disabled={deletePending}
                 onChange={(event) => setDeleteConfirmation(event.target.value)}
-                className="mb-3 w-full px-3 py-2 text-[14px] focus:outline-none"
+                className={`mb-3 w-full px-3 py-2 text-[14px] ${FIELD}`}
                 style={{
                   background: "var(--paper-deep)",
-                  border: "1px solid var(--rule)",
                   color: "var(--ink)",
                 }}
               />

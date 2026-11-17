@@ -8,6 +8,7 @@ import {
   updateOrganizationMemberRoleAction,
 } from "@/app/actions/account-actions";
 import type { OrganizationWorkspace } from "@/lib/organizations";
+import { FIELD, SELECT_FIELD } from "./home-control-classes";
 import { FieldDesc, FieldRow, SettingsBlock } from "./settings-controls";
 
 type OrganizationRole = "admin" | "member";
@@ -159,10 +160,10 @@ export function EnterpriseWorkspaceSection({
                   onChange={(event) =>
                     updateRole(member.id, event.target.value as OrganizationRole)
                   }
-                  className="px-2 py-1 text-[12px]"
+                  disabled={teamPending}
+                  className={`px-2 py-1 text-[12px] ${SELECT_FIELD}`}
                   style={{
                     backgroundColor: "var(--paper)",
-                    border: "1px solid var(--rule)",
                     color: "var(--ink)",
                   }}
                 >
@@ -176,6 +177,7 @@ export function EnterpriseWorkspaceSection({
                 <button
                   type="button"
                   onClick={() => removeMember(member.id)}
+                  disabled={teamPending}
                   className="px-2 py-1 text-[12px]"
                   style={{
                     border: "1px solid var(--rule)",
@@ -198,10 +200,9 @@ export function EnterpriseWorkspaceSection({
               <input
                 value={inviteEmail}
                 onChange={(event) => setInviteEmail(event.target.value)}
-                className="min-w-[240px] flex-1 px-3 py-2 text-[14px] focus:outline-none"
+                className={`min-w-[240px] flex-1 px-3 py-2 text-[14px] ${FIELD}`}
                 style={{
                   background: "var(--paper-deep)",
-                  border: "1px solid var(--rule)",
                   color: "var(--ink)",
                 }}
                 placeholder="person@company.com"
@@ -213,10 +214,9 @@ export function EnterpriseWorkspaceSection({
                     event.target.value === "admin" ? "admin" : "member",
                   )
                 }
-                className="px-3 py-2 text-[13px]"
+                className={`px-3 py-2 text-[13px] ${SELECT_FIELD}`}
                 style={{
                   backgroundColor: "var(--paper-deep)",
-                  border: "1px solid var(--rule)",
                   color: "var(--ink)",
                 }}
               >
@@ -227,12 +227,12 @@ export function EnterpriseWorkspaceSection({
                 type="button"
                 onClick={inviteMember}
                 disabled={teamPending || !inviteEmail.trim() || openSeats <= 0}
-                className="px-4 py-2 text-[13px] font-medium"
+                aria-busy={teamPending}
+                className="px-4 py-2 text-[13px] font-medium disabled:opacity-55"
                 style={{
                   border: "1px solid var(--ink)",
                   background: "var(--ink)",
                   color: "var(--paper)",
-                  opacity: teamPending || openSeats <= 0 ? 0.55 : 1,
                 }}
               >
                 Invite
@@ -256,10 +256,11 @@ export function EnterpriseWorkspaceSection({
               <input
                 readOnly
                 value={inviteLink}
-                className="w-full px-3 py-2 font-mono text-[11px]"
+                aria-label="Invite link"
+                onFocus={(event) => event.currentTarget.select()}
+                className={`w-full px-3 py-2 font-mono text-[11px] ${FIELD}`}
                 style={{
                   background: "var(--paper)",
-                  border: "1px solid var(--rule)",
                   color: "var(--ink-muted)",
                 }}
               />
