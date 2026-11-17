@@ -4,7 +4,7 @@ import {
   OUTBOX_ENTRY_VERSION,
 } from "@walkthrough/shared";
 import { createMobileAuthenticationRefreshError } from "./mobileAuthenticationError";
-import { cacheRemoteWalkthroughs, refreshWalkthroughNodes, syncOutbox } from "./syncQueue";
+import { cacheRemoteWalkthroughs, refreshWalkthroughNodes, refreshWalkthroughPhotos, syncOutbox } from "./syncQueue";
 
 const mocks = vi.hoisted(() => {
   const tableApi = {
@@ -83,9 +83,16 @@ const mocks = vi.hoisted(() => {
     nodeTypeLookup: vi.fn(),
     applyRemoteNodes: vi.fn(),
     applyRemoteNotes: vi.fn(),
+    applyRemoteMedia: vi.fn(),
+    localMediaIds: vi.fn(),
+    saveWebPhotos: vi.fn(),
     replaceCachedNodeTypes: vi.fn(),
   };
 });
+
+vi.mock("@/lib/webPhotos", () => ({
+  saveWebPhotos: mocks.saveWebPhotos,
+}));
 
 vi.mock("@react-native-community/netinfo", () => ({
   default: {
@@ -159,6 +166,8 @@ vi.mock("@/storage/localDatabase", () => ({
   getLocalAudioRecording: mocks.getLocalAudioRecording,
   applyRemoteNodes: mocks.applyRemoteNodes,
   applyRemoteNotes: mocks.applyRemoteNotes,
+  applyRemoteMedia: mocks.applyRemoteMedia,
+  localMediaIds: mocks.localMediaIds,
   replaceCachedNodeTypes: mocks.replaceCachedNodeTypes,
 }));
 
@@ -2310,5 +2319,80 @@ describe("mobile node refresh", () => {
     expect(mocks.replaceCachedNodeTypes).not.toHaveBeenCalled();
     expect(mocks.applyRemoteNodes).not.toHaveBeenCalled();
     expect(mocks.applyRemoteNotes).not.toHaveBeenCalled();
+  });
+});
+
+describe("mobile web photo refresh", () => {
+  beforeEach(() => {
+    mocks.applyRemoteMedia.mockReset();
+    mocks.saveWebPhotos.mockReset();
+    mocks.localMediaIds.mockReset();
+  });
+
+  function photoRow(id: string, overrides: Record<string, unknown> = {}) {
+    return {
+      id,
+      walkthrough_id: "wt-1",
+      node_id: "node-3",
+      kind: "photo",
+      storage_path: `owner-1/walkthroughs/wt-1/nodes/node-3/media/${id}.png`,
+      captured_at_ms: 1,
+      deleted_at: null,
+      ...overrides,
+    };
+  }
+
+  function mediaMocks(pages: unknown[][]) {
+    const filters: Array<[string, unknown]> = [];
+    mocks.from.mockImplementation((table: string) => {
+      if (table !== "media_assets") return mocks.tableApi;
+      const query = {
+        select: () => query,
+        eq: (column: string, value: unknown) => {
+          filters.push([column, value]);
+          return query;
+        },
+        order: () => query,
+        range: () => Promise.resolve({ data: pages.shift() ?? [], error: null }),
+      };
+      return query;
+    });
+    return filters;
+  }
+
+  it("saves new web photos and skips ones already on the phone", async () => {
+    const fromWeb = photoRow("web-1");
+    const takenHere = photoRow("phone-1");
+    const gone = photoRow("web-2", { deleted_at: "2026-11-17T10:00:00.000Z" });
+    const filters = mediaMocks([[fromWeb, takenHere, gone]]);
+    mocks.localMediaIds.mockResolvedValue(new Set(["phone-1"]));
+    const saved = new Map([["web-1", "file:///web-media/wt-1/web-1.png"]]);
+    mocks.saveWebPhotos.mockResolvedValue(saved);
+
+    await expect(refreshWalkthroughPhotos({ userId: "owner-1", walkthroughId: "wt-1" })).resolves.toEqual({ saved: 1 });
+
+    expect(filters).toEqual([
+      ["walkthrough_id", "wt-1"],
+      ["kind", "photo"],
+    ]);
+    expect(mocks.saveWebPhotos).toHaveBeenCalledWith("wt-1", [fromWeb, takenHere], new Set(["phone-1"]));
+    expect(mocks.applyRemoteMedia).toHaveBeenCalledWith("wt-1", [fromWeb, takenHere, gone], saved);
+  });
+
+  it("writes nothing when the signed-in account changes mid-refresh", async () => {
+    mediaMocks([[photoRow("web-1")]]);
+    mocks.localMediaIds.mockResolvedValue(new Set());
+    mocks.saveWebPhotos.mockResolvedValue(new Map());
+    let calls = 0;
+    mocks.authGetSession.mockImplementation(() => {
+      calls += 1;
+      if (calls > 1) activeSessionOwnerId = "owner-2";
+      return currentSessionResult();
+    });
+
+    await expect(refreshWalkthroughPhotos({ userId: "owner-1", walkthroughId: "wt-1" })).rejects.toThrow(
+      "Session changed",
+    );
+    expect(mocks.applyRemoteMedia).not.toHaveBeenCalled();
   });
 });
