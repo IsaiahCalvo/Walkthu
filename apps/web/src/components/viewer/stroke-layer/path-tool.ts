@@ -13,7 +13,8 @@ import { isMeasureTool, type MeasureToolId } from "./measure-tool";
  * accepted since 20261024190000_survey_shape_measure_validation (a polygon
  * must close on its first corner and enclose some area).
  */
-export const PATH_TOOL_IDS = ["shape-polyline", "shape-polygon"] as const;
+// Cloud is Survey's own tool: a polygon drawn with the cloud line.
+export const PATH_TOOL_IDS = ["shape-polyline", "shape-polygon", "shape-cloud"] as const;
 export type PathToolId = (typeof PATH_TOOL_IDS)[number];
 
 /** A click this close to the first corner closes a polygon. */
@@ -38,9 +39,9 @@ export function isClickPathTool(tool: string): tool is ClickPathTool {
   return isPathTool(tool) || isMeasureTool(tool);
 }
 
-/** Polygon and Area close on their first corner. */
+/** Polygon, Cloud and Area close on their first corner. */
 export function closesRing(tool: ClickPathTool) {
-  return tool === "shape-polygon" || tool === "measure-area";
+  return tool === "shape-polygon" || tool === "shape-cloud" || tool === "measure-area";
 }
 
 function distancePx(a: StrokePoint, b: StrokePoint, w: number, h: number) {

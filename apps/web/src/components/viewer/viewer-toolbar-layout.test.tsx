@@ -57,6 +57,17 @@ describe("ViewerToolbar Survey layout", () => {
     ).toBeNull();
   });
 
+  it("arms Length or Area from Survey's one Measure menu", () => {
+    render(<ToolbarHarness />);
+    fireEvent.click(screen.getByRole("button", { name: "Shape tools" }));
+    expect(screen.queryByRole("button", { name: "Measure area tool" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByRole("option", { name: "Page scale…" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("option", { name: "Area" }));
+    expect(screen.getByRole("button", { name: "Measure" }).getAttribute("data-active")).toBe("true");
+    expect(screen.queryByRole("option", { name: "Area" })).toBeNull();
+  });
+
   it("keeps tool names in the shared tooltip instead of the buttons", () => {
     render(<ToolbarHarness />);
     const shapeButton = screen.getByRole("button", { name: "Shape tools" });

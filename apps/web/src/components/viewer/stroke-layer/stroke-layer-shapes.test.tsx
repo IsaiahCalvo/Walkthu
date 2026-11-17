@@ -79,7 +79,7 @@ describe("StrokeLayer shapes", () => {
     vi.unstubAllGlobals();
   });
 
-  it("previews and persists a canonical arrow from the exact active viewer", async () => {
+  it("draws an arrow as Survey does: a line whose end wears an open arrow", async () => {
     render(
       <ViewerActiveStateProvider
         value={{ walkthroughId: "walkthrough-1", isActive: true }}
@@ -120,9 +120,9 @@ describe("StrokeLayer shapes", () => {
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     const input = createAnnotationAction.mock.calls[0]![0];
     expect(input.kind).toBe("pen");
-    expect(input.stroke.shape).toEqual({ kind: "arrow" });
+    expect(input.stroke.shape).toEqual({ kind: "line", arrowheadStyle: "vShape" });
     expect(input.stroke.geometry.type).toBe("centerline");
-    expect(input.stroke.geometry.segments).toHaveLength(2);
+    expect(input.stroke.geometry.segments).toHaveLength(1);
     expect(input.stroke.points).toEqual(input.stroke.geometry.segments[0]);
   });
 
