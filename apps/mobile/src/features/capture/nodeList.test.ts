@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import type { LocalNode, LocalNodeType } from "@/storage/localDatabase";
+import { compareTags, nodeListRows } from "./nodeList";
+
+function node(id: string, title: string, extra: Partial<LocalNode> = {}): LocalNode {
+  return {
+    id,
+    walkthrough_id: "w",
+    floor_id: "f1",
+    title,
+    x: 10,
+    y: 10,
+    page_index: 0,
+    recording_ms: 0,
+    synced: 1,
+    base_updated_at: null,
+    deleted_at: null,
+    node_type_id: null,
+    location: null,
+    ...extra,
+  };
+}
+
+const camera: LocalNodeType = { id: "cam", walkthrough_id: "w", template_id: null, name: "Camera", color: "#e07a5e", sort_order: 0 };
+
+describe("compareTags", () => {
+  it("counts numbers as numbers", () => {
+    expect(["Node 10", "Node 2", "node 1"].sort(compareTags)).toEqual(["node 1", "Node 2", "Node 10"]);
+    expect(["C-1-10", "C-1-02", "C-1-9"].sort(compareTags)).toEqual(["C-1-02", "C-1-9", "C-1-10"]);
+  });
+});
+
+describe("nodeListRows", () => {
+  it("lists every page, sorted by page then Tag, with page numbers from 1", () => {
+    const rows = nodeListRows(
+      [node("a", "Node 10"), node("b", "Node 2", { page_index: 1 }), node("c", "Node 3")],
+      [],
+      "f1",
+    );
+    expect(rows.map((row) => [row.node.title, row.page])).toEqual([
+      ["Node 3", 1],
+      ["Node 10", 1],
+      ["Node 2", 2],
+    ]);
+  });
+
+  it("leaves out deleted Nodes and Nodes on another floor", () => {
+    const rows = nodeListRows(
+      [node("a", "Kept"), node("b", "Gone", { deleted_at: "2026-11-17" }), node("c", "Elsewhere", { floor_id: "f2" }), node("d", "No floor", { floor_id: null })],
+      [],
+      "f1",
+    );
+    expect(rows.map((row) => row.node.title)).toEqual(["Kept", "No floor"]);
+  });
+
+  it("finds by Tag, Category or Location, every word must match", () => {
+    const nodes = [
+      node("a", "C-1-01", { node_type_id: "cam", location: "Lobby" }),
+      node("b", "Door 4", { location: "Stair B" }),
+    ];
+    expect(nodeListRows(nodes, [camera], "f1", "camera").map((r) => r.node.id)).toEqual(["a"]);
+    expect(nodeListRows(nodes, [camera], "f1", "stair").map((r) => r.node.id)).toEqual(["b"]);
+    expect(nodeListRows(nodes, [camera], "f1", " c-1 lobby ").map((r) => r.node.id)).toEqual(["a"]);
+    expect(nodeListRows(nodes, [camera], "f1", "camera stair")).toEqual([]);
+    expect(nodeListRows(nodes, [camera], "f1", "")[0].category?.name).toBe("Camera");
+  });
+});

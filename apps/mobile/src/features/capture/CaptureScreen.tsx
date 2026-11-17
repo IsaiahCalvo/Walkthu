@@ -21,6 +21,7 @@ import {
   ChevronRight,
   CirclePlus,
   ClipboardPaste,
+  List,
   Copy,
   MessageSquareText,
   MousePointer2,
@@ -65,6 +66,7 @@ import { TrackerCard } from "@/features/tracker/TrackerCard";
 import { CameraCapture } from "./CameraCapture";
 import { CategoryChips } from "./CategoryChips";
 import { PlanView } from "./PlanView";
+import { nodeListRows } from "./nodeList";
 import {
   runRecordingStartOnce,
   startMasterAudioRecording,
@@ -150,7 +152,8 @@ export function CaptureScreen({
   const recordingStartInFlightRef = useRef(false);
   const insets = useSafeAreaInsets();
   const [tool, setTool] = useState<"select" | "node">("select");
-  const [sheet, setSheet] = useState<"node" | "notes" | "category" | null>(null);
+  const [sheet, setSheet] = useState<"node" | "notes" | "category" | "nodes" | null>(null);
+  const [nodeSearch, setNodeSearch] = useState("");
 
   const recording = startedAt !== null;
 
@@ -543,6 +546,19 @@ export function CaptureScreen({
     setSheet("node");
   }
 
+  const nodeRows = nodeListRows(nodes, nodeTypes, walkthrough.default_floor_id, nodeSearch);
+
+  function openNodeList() {
+    setNodeSearch("");
+    setSheet("nodes");
+  }
+
+  function openFromList(node: LocalNode) {
+    Keyboard.dismiss();
+    setPageIndex(Math.min(Math.max(node.page_index, 0), Math.max(pageCount - 1, 0)));
+    tapNode(node);
+  }
+
   function tapPage(xPct: number, yPct: number) {
     if (tool === "node") {
       void addNodeAt(xPct, yPct);
@@ -614,6 +630,9 @@ export function CaptureScreen({
           </IconButton>
           <IconButton label="Notes" onPress={openNotes}>
             <StickyNote size={20} color={colors.ink} strokeWidth={1.75} />
+          </IconButton>
+          <IconButton label="All nodes" active={sheet === "nodes"} onPress={openNodeList}>
+            <List size={20} color={sheet === "nodes" ? colors.accent : colors.ink} strokeWidth={1.75} />
           </IconButton>
         </View>
         <PlanView
@@ -812,6 +831,56 @@ export function CaptureScreen({
         })}
       </Sheet>
 
+      <Sheet visible={sheet === "nodes"} title={`Nodes · ${nodeListRows(nodes, nodeTypes, walkthrough.default_floor_id).length}`} onClose={() => setSheet(null)}>
+        <TextInput
+          value={nodeSearch}
+          onChangeText={setNodeSearch}
+          placeholder="Find a Tag, Category or Location"
+          placeholderTextColor={colors.inkMuted}
+          keyboardAppearance={theme}
+          autoCorrect={false}
+          autoCapitalize="none"
+          clearButtonMode="while-editing"
+          returnKeyType="search"
+          accessibilityLabel="Find a node"
+          style={styles.input}
+        />
+        {nodeRows.length === 0 ? (
+          <Text style={styles.sheetNote}>
+            {nodeSearch.trim()
+              ? `No node matches "${nodeSearch.trim()}".`
+              : "No nodes yet. Pick Place nodes, then tap the plan."}
+          </Text>
+        ) : (
+          <View>
+            {nodeRows.map(({ node, category, page }) => {
+              const detail = [category?.name ?? "No category", node.location].filter(Boolean).join(" · ");
+              return (
+                <Pressable
+                  key={node.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${node.title}, ${detail}${pageCount > 1 ? `, page ${page}` : ""}`}
+                  onPress={() => openFromList(node)}
+                  style={({ pressed }) => [styles.nodeRow, pressed && styles.pressed]}
+                >
+                  <View style={[styles.swatch, { borderColor: category?.color ?? colors.accent }]} />
+                  <View style={styles.nodeRowText}>
+                    <Text style={styles.nodeRowTitle} numberOfLines={1}>
+                      {node.title}
+                    </Text>
+                    <Text style={styles.nodeRowDetail} numberOfLines={1}>
+                      {detail}
+                    </Text>
+                  </View>
+                  {pageCount > 1 ? <Text style={styles.nodeRowPage}>p. {page}</Text> : null}
+                  <ChevronRight size={16} color={colors.inkMuted} strokeWidth={1.75} />
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+      </Sheet>
+
       <Sheet visible={sheet === "category"} title="Category for new nodes" onClose={() => setSheet(null)}>
         {nodeTypes.length === 0 ? (
           <Text style={styles.sheetNote}>This walkthrough has no Categories yet. Add a Template on the web.</Text>
@@ -964,5 +1033,19 @@ const useStyles = makeStyles((colors) => ({
   noteRowSelected: { borderLeftWidth: 2, borderLeftColor: colors.accent, paddingLeft: 10 },
   noteWhere: { fontFamily: fonts.monoMedium, fontSize: 10.5, letterSpacing: 0.8, textTransform: "uppercase", color: colors.inkMuted },
   noteText: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.inkSoft },
+  nodeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 52,
+    paddingHorizontal: 4,
+    paddingVertical: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.rule,
+  },
+  nodeRowText: { flex: 1, minWidth: 0, gap: 2 },
+  nodeRowTitle: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
+  nodeRowDetail: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.inkMuted },
+  nodeRowPage: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkSoft },
   sheetNote: { fontFamily: fonts.regular, fontSize: 14, color: colors.inkMuted },
 }));
