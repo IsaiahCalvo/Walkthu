@@ -92,6 +92,16 @@ export type LocalNote = {
   deleted_at: string | null;
 };
 
+/** One typed note as the server returns it, for merging into the phone copy. */
+export type RemoteNoteRow = {
+  id: string;
+  walkthrough_id: string;
+  node_id: string | null;
+  text: string | null;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
 export type LocalAudioRecording = {
   id: string;
   owner_id: string;
@@ -1036,6 +1046,59 @@ export async function applyRemoteNodes(
          where id = ? and walkthrough_id = ?
            and (base_updated_at is null or base_updated_at <= ?)`,
         [row.building ?? null, row.wing ?? null, row.floor_label ?? null, row.id, walkthroughId, row.updated_at],
+      );
+    }
+  });
+}
+
+/**
+ * Merges the server's typed notes for one walkthrough into the phone copy,
+ * by the same rules as nodes: a note with a local change that hasn't synced
+ * keeps the local change, an older web copy never wins, and a note deleted on
+ * the web goes. Notes with no text (drawings) stay on the web.
+ */
+export async function applyRemoteNotes(
+  walkthroughId: string,
+  rows: readonly RemoteNoteRow[],
+) {
+  const db = await database();
+  const noteEntities = MOBILE_REVISION_ENTITY_REGISTRY.noteBlock.outboxAliases;
+  const entityPlaceholders = noteEntities.map(() => "?").join(", ");
+  const localIsClean = `notes.synced = 1
+    and not exists (
+      select 1 from outbox pending
+      where pending.entity_id = notes.id
+        and pending.entity in (${entityPlaceholders})
+        and pending.state in ('pending', 'retrying', 'dead_letter')
+    )
+    and (notes.base_updated_at is null or notes.base_updated_at <= ?)`;
+  await runInLocalTransaction(db, async (transaction) => {
+    for (const row of rows) {
+      if (row.walkthrough_id !== walkthroughId) continue;
+      if (row.deleted_at !== null) {
+        await transaction.runAsync(
+          `update notes
+           set deleted_at = ?, base_updated_at = ?
+           where id = ?
+             and walkthrough_id = ?
+             and deleted_at is null
+             and ${localIsClean}`,
+          [row.deleted_at, row.updated_at, row.id, walkthroughId, ...noteEntities, row.updated_at],
+        );
+        continue;
+      }
+      if (row.text === null || row.text.trim() === "") continue;
+      await transaction.runAsync(
+        `insert into notes (id, walkthrough_id, node_id, text, synced, base_updated_at, deleted_at)
+         values (?, ?, ?, ?, 1, ?, null)
+         on conflict (id) do update set
+           node_id = excluded.node_id,
+           text = excluded.text,
+           base_updated_at = excluded.base_updated_at
+         where notes.walkthrough_id = excluded.walkthrough_id
+           and notes.deleted_at is null
+           and ${localIsClean}`,
+        [row.id, walkthroughId, row.node_id, row.text, row.updated_at, ...noteEntities, row.updated_at],
       );
     }
   });

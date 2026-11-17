@@ -12,6 +12,7 @@ import {
 } from "@/lib/supabase";
 import {
   applyRemoteNodes,
+  applyRemoteNotes,
   type EntityRevisionOutboxTarget,
   getLocalAudioRecording,
   type LocalNodeType,
@@ -21,6 +22,7 @@ import {
   replaceCachedNodeTypes,
   replaceCachedWalkthroughAccess,
   type RemoteNodeRow,
+  type RemoteNoteRow,
   updateOutboxPayload,
   upsertCachedWalkthroughs,
 } from "@/storage/localDatabase";
@@ -139,6 +141,7 @@ const NODE_TYPE_CACHE_SELECT = "id,walkthrough_id,template_id,name,color,sort_or
 const REMOTE_NODE_SELECT =
   "id,walkthrough_id,floor_id,title,x_pct,y_pct,page_index,node_type_id,location,building,wing,floor_label,updated_at,deleted_at";
 const REMOTE_NODE_PAGE_SIZE = 500;
+const REMOTE_NOTE_SELECT = "id,walkthrough_id,node_id,text,updated_at,deleted_at";
 
 /**
  * Brings one walkthrough's Categories and nodes down to the phone, so a
@@ -181,6 +184,20 @@ export async function refreshWalkthroughNodes(options: {
     if (rows.length < REMOTE_NODE_PAGE_SIZE) break;
   }
 
+  const notes: RemoteNoteRow[] = [];
+  for (let start = 0; ; start += REMOTE_NODE_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("notes")
+      .select(REMOTE_NOTE_SELECT)
+      .eq("walkthrough_id", options.walkthroughId)
+      .order("id", { ascending: true })
+      .range(start, start + REMOTE_NODE_PAGE_SIZE - 1);
+    if (error) throw error;
+    const rows = (data ?? []) as RemoteNoteRow[];
+    notes.push(...rows);
+    if (rows.length < REMOTE_NODE_PAGE_SIZE) break;
+  }
+
   await assertActiveSessionUser(options.userId);
   const nodeTypes = [
     ...((globalTypes.data ?? []) as LocalNodeType[]),
@@ -188,7 +205,8 @@ export async function refreshWalkthroughNodes(options: {
   ].map((row) => ({ ...row, sort_order: row.sort_order ?? 0 }));
   await replaceCachedNodeTypes(options.userId, options.walkthroughId, nodeTypes);
   await applyRemoteNodes(options.walkthroughId, nodes);
-  return { nodeTypes: nodeTypes.length, nodes: nodes.length };
+  await applyRemoteNotes(options.walkthroughId, notes);
+  return { nodeTypes: nodeTypes.length, nodes: nodes.length, notes: notes.length };
 }
 
 async function assertActiveSessionUser(userId: string) {
