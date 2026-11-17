@@ -174,7 +174,7 @@ export function ViewerRailActions({
                 Share walkthrough
               </button>
             )}
-            <div className="[&_button]:h-9 [&_button]:w-full [&_button]:justify-start [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-2 [&_button]:text-xs">
+            <div className="[&_button]:h-9 [&_button]:w-full [&_button]:justify-start [&_button]:gap-2 [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-2 [&_button]:text-xs [&_svg]:h-4 [&_svg]:w-4">
               <PdfExportButton
                 walkthroughId={walkthroughId}
                 floors={floors}

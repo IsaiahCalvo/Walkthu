@@ -98,6 +98,16 @@ describe("mapSourceAnnotation", () => {
   });
 
   it("rejects empty geometry instead of returning a partial export", () => {
-    expect(() => mapSourceAnnotations([source(centerline([[p(0, 0)]]))])).toThrow(/unsupported geometry/i);
+    expect(() => mapSourceAnnotations([source(centerline([[]]))])).toThrow(/unsupported geometry/i);
+  });
+
+  it("exports a pen tap (one point) as a dot, as the screen draws it", () => {
+    const [ink] = mapSourceAnnotation(source(centerline([[p(0.3691, 0.4634)]])));
+    expect(ink).toMatchObject({ type: "ink", strokeWidthPx: 2 });
+    const [path] = (ink as { paths: { xPct: number; yPct: number }[][] }).paths;
+    expect(path).toHaveLength(2);
+    expect(path![0]).toEqual(p(0.3691, 0.4634));
+    expect(path![1]!.yPct).toBe(0.4634);
+    expect(Math.abs(path![1]!.xPct - 0.3691)).toBeLessThan(1e-5);
   });
 });
