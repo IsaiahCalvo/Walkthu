@@ -31,3 +31,15 @@ export function formatEdited(iso: string): string {
 export function walkthroughWebLink(appUrl: string, walkthroughId: string) {
   return `${appUrl.replace(/\/+$/, "")}/walkthroughs/${encodeURIComponent(walkthroughId)}`;
 }
+
+const STATUS_WORDS: Record<string, string> = {
+  draft: "Draft",
+  "field-ready": "Ready for the field",
+  capturing: "Capturing",
+  review: "In review",
+};
+
+/** A walkthrough's status in plain words, never the stored code. */
+export function walkthroughStatusLabel(status: string) {
+  return STATUS_WORDS[status] ?? (status ? status.charAt(0).toUpperCase() + status.slice(1).replace(/[-_]+/g, " ") : "");
+}

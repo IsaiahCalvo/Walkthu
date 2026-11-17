@@ -33,3 +33,13 @@ describe("walkthroughWebLink", () => {
     expect(walkthroughWebLink("https://walkthru.tools//", "b9064d8f")).toBe("https://walkthru.tools/walkthroughs/b9064d8f");
   });
 });
+
+describe("walkthroughStatusLabel", () => {
+  it("shows each status in plain words", async () => {
+    const { walkthroughStatusLabel } = await import("./walkthroughList");
+    expect(walkthroughStatusLabel("draft")).toBe("Draft");
+    expect(walkthroughStatusLabel("field-ready")).toBe("Ready for the field");
+    expect(walkthroughStatusLabel("review")).toBe("In review");
+    expect(walkthroughStatusLabel("on_hold")).toBe("On hold");
+  });
+});
