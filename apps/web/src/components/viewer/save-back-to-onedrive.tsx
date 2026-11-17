@@ -147,7 +147,7 @@ export function SaveBackToOneDrive({
   const busy = state.kind === "busy";
   const exportError = state.kind === "idle" && pdf.status === "error" ? pdf.error : null;
   const small =
-    "shrink-0 rounded px-1 text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] active:bg-[var(--state-pressed)] disabled:cursor-not-allowed disabled:opacity-60";
+    "shrink-0 rounded px-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-60";
 
   return (
     <div className="text-xs">

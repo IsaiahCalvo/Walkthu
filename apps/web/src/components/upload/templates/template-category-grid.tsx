@@ -307,11 +307,12 @@ function TemplateCategoryTile({
 }) {
   return (
     <div
-      // The chosen Category takes the one selected fill; the others hover and press.
-      className={`flex h-[58px] min-w-0 items-center gap-2 rounded-[2px] border px-2 text-left transition-colors duration-[var(--motion-state)] ${
+      // The chosen Category takes the one selected fill. Its button hovers and
+      // presses with the shared rule in globals.css.
+      className={`flex h-[58px] min-w-0 items-center gap-2 rounded-[2px] border px-2 text-left transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] ${
         active
-          ? "bg-[var(--accent-bg)] active:bg-[var(--accent-bg-hover)]"
-          : "bg-[var(--paper)] hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
+          ? "bg-[var(--accent-bg)]"
+          : "bg-[var(--paper)]"
       }`}
       style={{ borderColor: "var(--rule)" }}
     >
@@ -474,7 +475,7 @@ function CreateCategoryTile({
           type="button"
           disabled={pending || !typeName.trim()}
           onClick={onCreate}
-          className="rounded-[2px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink-hover)] active:bg-[var(--ink-pressed)] disabled:cursor-not-allowed disabled:hover:bg-[var(--ink)]"
+          className="rounded-[2px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--ink)] text-[var(--paper)] disabled:cursor-not-allowed"
         >
           Add
         </button>

@@ -186,8 +186,9 @@ export function HomeIndex({
                   type="button"
                   data-testid="delete-selected-button"
                   onClick={onDeleteSelected}
-                  // A red delete, never coral (suite rules): its own rest, hover and press.
-                  className="cursor-pointer rounded-[2px] bg-[var(--destructive)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--on-destructive)] hover:bg-[var(--danger-hover)] active:bg-[var(--danger-pressed)]"
+                  // A red delete, never coral (suite rules); globals.css gives it the
+                  // red hover and press.
+                  className="cursor-pointer rounded-[2px] bg-[var(--destructive)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--on-destructive)]"
                 >
                   Delete ({selectedCount})
                 </button>

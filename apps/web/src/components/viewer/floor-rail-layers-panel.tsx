@@ -157,7 +157,9 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                 }}
                 onDoubleClick={() => startRename(layer)}
                 // The app's one selected fill, as in the annotation list. Hover
-                // never repaints the selected row; a press still shows.
+                // never repaints the selected row; a press still shows. A
+                // role="radio" row sits outside the shared button rule in
+                // globals.css, so it carries its own hover and press.
                 className={`group flex min-h-9 items-center gap-1 rounded-md px-1 text-[13px] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-11 ${
                   active
                     ? "cursor-default bg-[var(--accent-bg)] active:bg-[var(--accent-bg-hover)]"
@@ -175,7 +177,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                     event.stopPropagation();
                     commit((current) => setLayerVisible(current, layer.id, !layer.visible));
                   }}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)]"
                 >
                   <EyeIcon open={layer.visible} />
                 </button>
@@ -209,7 +211,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                         event.stopPropagation();
                         startRename(layer);
                       }}
-                      className="flex h-7 w-7 items-center justify-center rounded hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
+                      className="flex h-7 w-7 items-center justify-center rounded"
                     >
                       <RailIcon name="edit" size={14} color="var(--text-muted)" />
                     </button>
@@ -222,7 +224,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                           event.stopPropagation();
                           handleDelete(layer);
                         }}
-                        className="flex h-7 w-7 items-center justify-center rounded hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
+                        className="flex h-7 w-7 items-center justify-center rounded"
                       >
                         <RailIcon name="trash" size={14} color="var(--text-muted)" />
                       </button>
