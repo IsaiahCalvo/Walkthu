@@ -28,6 +28,7 @@ import {
 import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
+import { GHOST } from "../home/home-control-classes";
 
 export function TemplateCategoryGrid({
   nodeTypes,
@@ -197,11 +198,8 @@ export function TemplateCategoryGrid({
               <button
                 type="button"
                 onClick={onStartCreate}
-                className="flex h-[58px] items-center justify-center gap-2 rounded-[2px] border border-dashed px-3 text-[13px]"
-                style={{
-                  borderColor: "var(--rule-strong)",
-                  color: "var(--ink-muted)",
-                }}
+                className={`flex h-[58px] items-center justify-center gap-2 rounded-[2px] border border-dashed px-3 text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
+                style={{ borderColor: "var(--rule-strong)" }}
               >
                 <span className="text-[16px] leading-none">+</span>
                 Add category
@@ -309,17 +307,20 @@ function TemplateCategoryTile({
 }) {
   return (
     <div
-      className="flex h-[58px] min-w-0 items-center gap-2 rounded-[2px] border px-2 text-left transition-colors"
-      style={{
-        borderColor: active ? "var(--ink)" : "var(--rule)",
-        background: "var(--paper)",
-      }}
+      // The chosen Category takes the one selected fill; the others hover and press.
+      className={`flex h-[58px] min-w-0 items-center gap-2 rounded-[2px] border px-2 text-left transition-colors duration-[var(--motion-state)] ${
+        active
+          ? "bg-[var(--accent-bg)] active:bg-[var(--accent-bg-hover)]"
+          : "bg-[var(--paper)] hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
+      }`}
+      style={{ borderColor: "var(--rule)" }}
     >
       {dragHandle}
       <button
         type="button"
         onClick={onSelect}
-        className="flex min-w-0 flex-1 items-center gap-3 self-stretch border-0 bg-transparent p-0 text-left"
+        aria-current={!selectMode && active ? "true" : undefined}
+        className={`flex min-w-0 flex-1 items-center gap-3 self-stretch border-0 bg-transparent p-0 text-left ${active ? "cursor-default" : "cursor-pointer"}`}
       >
         <span data-drag-keep-fill className="contents">
         <NodePin
@@ -465,8 +466,7 @@ function CreateCategoryTile({
         <button
           type="button"
           onClick={onCancel}
-          className="text-[10px] leading-none"
-          style={{ color: "var(--ink-muted)" }}
+          className={`rounded-[2px] px-1 py-0.5 text-[10px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
         >
           Cancel
         </button>
@@ -474,11 +474,7 @@ function CreateCategoryTile({
           type="button"
           disabled={pending || !typeName.trim()}
           onClick={onCreate}
-          className="rounded-[2px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40"
-          style={{
-            background: "var(--ink)",
-            color: "var(--paper)",
-          }}
+          className="rounded-[2px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink-hover)] active:bg-[var(--ink-pressed)] disabled:cursor-not-allowed disabled:hover:bg-[var(--ink)]"
         >
           Add
         </button>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
+import { GHOST, PICK_OFF, PICK_ON } from "../home/home-control-classes";
 
 export function TemplatesPanelHeader({
   templateCount,
@@ -38,8 +39,7 @@ export function TemplatesPanelHeader({
       <button
         type="button"
         onClick={onCreateClick}
-        className="shrink-0 whitespace-nowrap rounded-[2px] px-4 py-2 text-[13px] font-medium"
-        style={{ background: "var(--ink)", color: "var(--paper)" }}
+        className="shrink-0 whitespace-nowrap rounded-[2px] px-4 py-2 text-[13px] font-medium cursor-pointer bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink-hover)] active:bg-[var(--ink-pressed)] disabled:cursor-not-allowed disabled:hover:bg-[var(--ink)]"
       >
         New template
       </button>
@@ -90,8 +90,7 @@ export function CreateTemplateForm({
       <button
         type="button"
         onClick={onCancel}
-        className="px-3 py-2 text-[13px]"
-        style={{ color: "var(--ink-muted)" }}
+        className={`rounded-[2px] px-3 py-2 text-[13px] text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
       >
         Cancel
       </button>
@@ -99,8 +98,7 @@ export function CreateTemplateForm({
         type="button"
         disabled={pending || !name.trim()}
         onClick={onCreate}
-        className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40"
-        style={{ background: "var(--ink)", color: "var(--paper)" }}
+        className="rounded-[2px] px-4 py-2 text-[13px] font-medium disabled:opacity-40 cursor-pointer bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink-hover)] active:bg-[var(--ink-pressed)] disabled:cursor-not-allowed disabled:hover:bg-[var(--ink)]"
       >
         Create
       </button>
@@ -224,11 +222,9 @@ function TemplateListItem({
     <button
       type="button"
       onClick={onSelect}
-      className="group relative rounded-[2px] border px-3 py-3 text-left transition-colors"
-      style={{
-        borderColor: highlighted ? "var(--ink)" : "transparent",
-        background: highlighted ? "var(--paper)" : "transparent",
-      }}
+      aria-current={!selectMode && active ? "true" : undefined}
+      aria-pressed={selectMode ? selected : undefined}
+      className={`group relative rounded-[2px] px-3 py-3 text-left ${highlighted ? PICK_ON : PICK_OFF}`}
     >
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
@@ -308,14 +304,14 @@ function ToolbarButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={
+      className={`${
         iconOnly
           ? "inline-flex h-[18px] min-w-[24px] items-center justify-center rounded-[2px] border px-[5px] py-[1px] text-[10px] leading-none disabled:opacity-35"
           : "rounded-[2px] border px-1.5 py-0.5 text-[10px] leading-[1.2] disabled:opacity-35"
-      }
+      } ${GHOST}`}
       style={{
-        borderColor: danger ? "var(--accent)" : "var(--rule-strong)",
-        color: danger ? "var(--accent)" : muted ? "var(--ink-muted)" : "var(--ink)",
+        borderColor: danger ? "var(--danger-text)" : "var(--rule-strong)",
+        color: danger ? "var(--danger-text)" : muted ? "var(--ink-muted)" : "var(--ink)",
       }}
     >
       {children}
@@ -384,12 +380,12 @@ function SelectionMark({ selected }: { selected: boolean }) {
       aria-hidden="true"
       className="inline-flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-[2px] border text-[10px] leading-none"
       style={{
-        borderColor: selected ? "var(--ink)" : "var(--rule-strong)",
-        background: selected ? "var(--ink)" : "transparent",
-        color: selected ? "var(--paper)" : "transparent",
+        borderColor: selected ? "var(--accent)" : "var(--edge)",
+        background: selected ? "var(--accent)" : "transparent",
+        color: selected ? "var(--on-accent)" : "transparent",
       }}
     >
-      -
+      ✓
     </span>
   );
 }
