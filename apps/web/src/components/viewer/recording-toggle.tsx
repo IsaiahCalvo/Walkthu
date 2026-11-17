@@ -259,9 +259,14 @@ export function RecordingToggle({
       // hangs; the user's UI snaps back to the Start state immediately and
       // the upload resolves in the background. If the upload fails we
       // surface a non-blocking warning.
+      // A rejected action here would reach the viewer's error boundary, so a
+      // failure to reach the server becomes a note like any other.
       const endResult = await endWalkthroughRecordingAction({
         recordingId: completedRecordingId,
-      });
+      }).catch(() => ({
+        ok: false as const,
+        reason: "Couldn't reach the server.",
+      }));
       onActiveRecordingChange(null);
       onActiveRecordingPausedChange(false);
       if (!endResult.ok) {
@@ -278,7 +283,7 @@ export function RecordingToggle({
         } else {
           setError(
             (prev) =>
-              prev ?? `Audio saved locally but upload failed: ${uploadResult.reason}`,
+              prev ?? `The audio didn't upload. ${uploadResult.reason}`,
           );
         }
       }

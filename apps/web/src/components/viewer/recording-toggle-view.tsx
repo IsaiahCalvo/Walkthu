@@ -72,9 +72,22 @@ export function RecordingToggleView({
           type="button"
           onClick={onStart}
           disabled={isPending || isUploading}
-          className="rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] transition-colors hover:opacity-90 disabled:opacity-60"
+          aria-busy={isUploading || undefined}
+          aria-label={isUploading ? "Saving the recording" : undefined}
+          // Busy keeps the button's size: a spinner sits where the word was.
+          className={`relative rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] ${
+            isUploading ? "cursor-progress" : "disabled:opacity-60"
+          }`}
         >
-          {isUploading ? "Saving…" : "Start"}
+          <span className={isUploading ? "invisible" : undefined}>Start</span>
+          {isUploading ? (
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 flex items-center justify-center"
+            >
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />
+            </span>
+          ) : null}
         </button>
       ) : (
         <>
@@ -82,7 +95,7 @@ export function RecordingToggleView({
             type="button"
             onClick={isPaused ? onResume : onPause}
             disabled={isPending}
-            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] disabled:opacity-60"
+            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60"
           >
             {isPaused ? "Resume" : "Pause"}
           </button>
@@ -91,7 +104,7 @@ export function RecordingToggleView({
             onClick={onStop}
             disabled={isPending}
             aria-label="Stop Walkthrough"
-            className="rounded-md border border-[var(--destructive)] bg-[var(--destructive)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-destructive)] transition-colors hover:brightness-110 disabled:opacity-60"
+            className="rounded-md border border-[var(--destructive)] bg-[var(--destructive)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-destructive)] disabled:opacity-60"
           >
             Stop<span className="max-sm:hidden"> Walkthrough</span>
           </button>

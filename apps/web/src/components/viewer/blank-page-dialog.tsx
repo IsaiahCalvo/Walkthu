@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { PAGE_SIZE_PRESETS, presetPageSizePt, type PageOrientation } from "@/lib/page-sizes";
 
 const FONT_FAMILY =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+  "var(--font-geist-sans), system-ui, sans-serif";
 const SAME = "same";
 
 /**
@@ -48,11 +48,11 @@ export function BlankPageDialog({
     `flex-1 rounded px-2 py-[6px] text-[12px] disabled:opacity-40 ${
       selected
         ? "bg-[var(--accent-bg)] text-[var(--accent)] font-medium"
-        : "text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-2)]"
+        : "text-[var(--text-secondary)]"
     }`;
   return createPortal(
     <div
-      className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/40 px-4"
+      className="fixed inset-0 z-[1300] flex items-center justify-center bg-[var(--scrim)] px-4"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -63,7 +63,7 @@ export function BlankPageDialog({
         aria-modal="true"
         aria-label="Add blank page"
         data-blank-page-dialog=""
-        className="w-full max-w-[320px] rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] p-4 text-[var(--text-primary)] shadow-[0_8px_28px_rgba(0,0,0,0.4)]"
+        className="w-full max-w-[320px] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-float)]"
         style={{ fontFamily: FONT_FAMILY }}
       >
         <div className="text-[14px] font-medium">Add blank page</div>
@@ -75,7 +75,7 @@ export function BlankPageDialog({
           id="blank-page-size"
           value={sizeId}
           onChange={(event) => setSizeId(event.target.value)}
-          className="mb-3 w-full rounded border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-[6px] text-[12px] text-[var(--text-primary)]"
+          className="mb-3 w-full rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-[6px] text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
         >
           <option value={SAME}>Same as this page</option>
           {PAGE_SIZE_PRESETS.map((preset) => (
@@ -118,7 +118,7 @@ export function BlankPageDialog({
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            className="rounded px-3 py-[6px] text-[12px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
+            className="rounded px-3 py-[6px] text-[12px] text-[var(--text-secondary)]"
             onClick={onClose}
           >
             Cancel

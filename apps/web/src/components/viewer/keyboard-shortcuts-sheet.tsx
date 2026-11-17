@@ -26,7 +26,7 @@ function Keys({ keys, apple }: { keys: string[]; apple: boolean }) {
       {keys.map((key) => (
         <kbd
           key={key}
-          className="min-w-6 rounded border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-1.5 py-0.5 text-center font-sans text-[11px] text-[var(--text-primary)]"
+          className="min-w-6 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-1.5 py-0.5 text-center font-sans text-[11px] text-[var(--text-primary)]"
         >
           {keycapText(key, apple)}
         </kbd>
@@ -119,7 +119,7 @@ function ToolRow({
           className={`min-w-14 rounded border px-1.5 py-0.5 text-center text-[11px] ${
             listening
               ? "border-[var(--accent)] text-[var(--text-primary)]"
-              : "border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[var(--text-primary)] hover:border-[var(--text-muted)]"
+              : "border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[var(--text-primary)] hover:border-[var(--text-muted)]"
           }`}
         >
           {listening ? "Press a key" : key ?? <span className="text-[var(--text-muted)]">Add key</span>}
@@ -175,7 +175,7 @@ export function KeyboardShortcutsSheet() {
   const apple = isAppleKeyboard();
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-[var(--scrim)] p-4"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) setOpen(false);
       }}
@@ -186,7 +186,7 @@ export function KeyboardShortcutsSheet() {
         aria-modal="true"
         aria-labelledby="keyboard-shortcuts-title"
         data-testid="keyboard-shortcuts-sheet"
-        className="flex max-h-[min(640px,90vh)] w-full max-w-[560px] flex-col rounded-lg border border-[var(--border-2)] bg-[var(--bg-elev-2)] shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
+        className="flex max-h-[min(640px,90vh)] w-full max-w-[560px] flex-col rounded-lg border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] shadow-[var(--shadow-float)]"
       >
         <div className="flex items-center justify-between border-b border-[var(--border-2)] px-4 py-3">
           <h2 id="keyboard-shortcuts-title" className="text-sm font-semibold text-[var(--text-primary)]">

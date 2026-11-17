@@ -17,7 +17,7 @@ import { RailIcon } from "./floor-rail-icons";
 import { useViewerActiveState } from "./viewer-active-state";
 
 const FONT_FAMILY =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+  "var(--font-geist-sans), system-ui, sans-serif";
 const SEARCH_DEBOUNCE_MS = 200;
 const MAX_RENDERED_SEARCH_ROWS = 120;
 const RAIL_PANEL_BG = "var(--bg-elev-1)";

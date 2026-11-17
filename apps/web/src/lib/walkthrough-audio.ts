@@ -123,11 +123,19 @@ export function startWalkthroughRecorder(args: {
       return { ok: false, reason: "No audio captured." };
     }
 
-    const prep = await createWalkthroughRecordingUploadUrlAction({
-      recordingId: args.recordingId,
-      mimeType: bareMime,
-      sizeBytes: blob.size,
-    });
+    // A server action that fails outright (offline, a 500) rejects instead of
+    // returning ok: false. Inside the Stop transition that rejection would
+    // reach the viewer's error boundary and close the whole viewer.
+    let prep: Awaited<ReturnType<typeof createWalkthroughRecordingUploadUrlAction>>;
+    try {
+      prep = await createWalkthroughRecordingUploadUrlAction({
+        recordingId: args.recordingId,
+        mimeType: bareMime,
+        sizeBytes: blob.size,
+      });
+    } catch {
+      return { ok: false, reason: "Couldn't reach the server." };
+    }
     if (!prep.ok) return { ok: false, reason: prep.reason };
 
     if (prep.uploadRequired) {
@@ -158,10 +166,15 @@ export function startWalkthroughRecorder(args: {
       }
     }
 
-    const finalize = await attachWalkthroughRecordingStoragePathAction({
-      recordingId: args.recordingId,
-      storagePath: prep.storagePath,
-    });
+    let finalize: Awaited<ReturnType<typeof attachWalkthroughRecordingStoragePathAction>>;
+    try {
+      finalize = await attachWalkthroughRecordingStoragePathAction({
+        recordingId: args.recordingId,
+        storagePath: prep.storagePath,
+      });
+    } catch {
+      return { ok: false, reason: "Couldn't reach the server." };
+    }
     if (!finalize.ok) return { ok: false, reason: finalize.reason };
 
     return {

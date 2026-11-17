@@ -10,7 +10,7 @@ import type { DrawingVersion } from "@/lib/drawing-revisions";
 import { uploadDrawingRevision } from "@/lib/drawing-revision-upload";
 
 const FONT_FAMILY =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
+  "var(--font-geist-sans), system-ui, sans-serif";
 export const DRAWING_FILE_ACCEPT = "application/pdf,image/png,image/jpeg,image/webp,.pdf,.png,.jpg,.jpeg,.webp";
 
 function shortDate(iso: string) {
@@ -114,7 +114,7 @@ export function DrawingVersionsDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/40 px-4"
+      className="fixed inset-0 z-[1300] flex items-center justify-center bg-[var(--scrim)] px-4"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget && !uploading) onClose();
       }}
@@ -124,7 +124,7 @@ export function DrawingVersionsDialog({
         aria-modal="true"
         aria-label="Drawing versions"
         data-drawing-versions-dialog=""
-        className="w-full max-w-[380px] rounded-md border border-[var(--border-1)] bg-[var(--bg-chrome)] p-4 text-[var(--text-primary)] shadow-[0_8px_28px_rgba(0,0,0,0.4)]"
+        className="w-full max-w-[380px] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-4 text-[var(--text-primary)] shadow-[var(--shadow-float)]"
         style={{ fontFamily: FONT_FAMILY }}
       >
         <div className="text-[14px] font-medium">Drawing versions</div>
@@ -172,7 +172,7 @@ export function DrawingVersionsDialog({
               {item.current ? null : (
                 <button
                   type="button"
-                  className="shrink-0 rounded px-2 py-[4px] text-[12px] text-[var(--accent)] hover:bg-[var(--bg-elev-2)]"
+                  className="shrink-0 rounded px-2 py-[4px] text-[12px] text-[var(--accent)]"
                   onClick={() => void open(item.assetId)}
                 >
                   Open
@@ -197,7 +197,7 @@ export function DrawingVersionsDialog({
           />
           <button
             type="button"
-            className="rounded px-3 py-[6px] text-[12px] text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:opacity-40"
+            className="rounded px-3 py-[6px] text-[12px] text-[var(--text-secondary)] disabled:opacity-40"
             disabled={uploading}
             onClick={onClose}
           >

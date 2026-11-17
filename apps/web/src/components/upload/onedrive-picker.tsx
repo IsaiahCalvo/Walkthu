@@ -114,7 +114,7 @@ export function OneDrivePicker({ onPicked, onClose }: { onPicked: (file: File) =
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/40 px-4"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-[var(--scrim)] px-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
