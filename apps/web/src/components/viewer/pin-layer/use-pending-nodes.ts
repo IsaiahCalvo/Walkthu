@@ -6,6 +6,7 @@ import { resendDrafts } from "./draft-resend";
 import { flushPendingNodes, listPendingNodes } from "./node-outbox";
 import { flushPendingNodeChanges, listPendingNodeChanges } from "./node-change-outbox";
 import { listPendingMedia } from "@/lib/pending-media";
+import { flushPendingGlobalMedia } from "./global-media-outbox";
 import { flushPendingMedia } from "./media-upload-or-keep";
 import type { PinLayerAction } from "./pin-state";
 
@@ -63,6 +64,7 @@ export function usePendingNodes({
     // Photos and videos added offline (KAL-688) show again, marked waiting.
     void listPendingMedia(walkthroughId).then((rows) => {
       for (const media of rows) {
+        if (!media.nodeId) continue;
         dispatch({
           type: "MEDIA_UPLOAD_STARTED",
           pinId: media.nodeId,
@@ -99,6 +101,8 @@ export function usePendingNodes({
           if (sent > 0) void resendDrafts(walkthroughId);
           await flushPendingNodeChanges(walkthroughId);
           if (!cancelled) await flushPendingMedia(walkthroughId, dispatch);
+          // Walkthrough-wide files go up even while the Media tab is closed.
+          await flushPendingGlobalMedia(walkthroughId);
         })
         .catch(() => undefined);
     };

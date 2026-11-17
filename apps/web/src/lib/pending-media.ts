@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * Photos and videos added to a Node with no connection (KAL-688).
+ * Photos and videos added with no connection: to a Node (KAL-688), or to
+ * the whole walkthrough in the right-rail Media tab (KAL-696).
  *
  * Intended UX: a photo picked while offline shows in the Node at once, marked
  * "Waiting to upload", and uploads by itself when the connection is back,
@@ -14,7 +15,8 @@
 export type PendingMedia = {
   localId: string;
   walkthroughId: string;
-  nodeId: string;
+  /** null: a file for the whole walkthrough (right-rail Media tab, KAL-696). */
+  nodeId: string | null;
   kind: "photo" | "video";
   file: File;
   savedAt: number;
