@@ -46,6 +46,26 @@ const testRect = (
 });
 
 describe("FavoriteToolsDock", () => {
+  it("is as tall as its pins at rest at a side, as Survey's dock is", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "right",
+      favorites: [penFavorite],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="select"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    const dock = screen.getByTestId("favorite-tools-dock");
+    expect(dock.className).toContain("h-auto");
+    expect(dock.className).not.toContain("h-72");
+  });
+
   it("switches side targets as soon as the dock center crosses halfway", () => {
     const store = createFavoriteToolsStore({
       visible: true,
