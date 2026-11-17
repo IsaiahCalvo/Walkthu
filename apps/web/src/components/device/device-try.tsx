@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import { DynamicLoadErrorBoundary } from "@/components/dynamic-load-error-boundary";
 import { WalkthroughLoading } from "@/components/tab-shell/walkthrough-loading";
 import { looksLikePdf } from "@/lib/device-cache/pdf-byte-cache";
@@ -248,13 +249,20 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
     void openFile(null);
   }, [openFile]);
 
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const deleteFile = useCallback(
     async (file: DeviceWalkthrough) => {
-      if (!window.confirm(`Delete "${file.name}" from this device? This can't be undone.`)) return;
+      const ok = await confirm({
+        title: `Delete "${file.name}"?`,
+        message: "It is removed from this device. This can't be undone.",
+        confirmLabel: "Delete",
+        danger: true,
+      });
+      if (!ok) return;
       await removeDeviceWalkthrough(file.id);
       void refreshFiles();
     },
-    [refreshFiles],
+    [confirm, refreshFiles],
   );
 
   if (open.status === "loading") return <WalkthroughLoading />;
@@ -317,6 +325,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
   // head with the coral button last, and one list card that takes a drop.
   return (
     <main className="viewer-editorial flex h-full min-h-0 bg-[var(--paper-deep)] text-[var(--ink)] max-sm:flex-col">
+      {confirmDialog}
       <nav
         aria-label="Walkthru"
         className="flex w-[168px] shrink-0 flex-col gap-0.5 border-r border-[var(--rule)] px-2.5 py-4 max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:border-b max-sm:border-r-0 max-sm:px-2 max-sm:py-1.5"

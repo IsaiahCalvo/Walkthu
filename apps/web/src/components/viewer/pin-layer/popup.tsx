@@ -97,6 +97,7 @@ export type PopupProps = {
   playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
   /** Template node types the user can switch this node to. */
   nodeTypes?: readonly NodeTypeRecord[];
+  templates?: ReadonlyArray<{ id: string; name: string }>;
 };
 
 export function Popup({
@@ -118,6 +119,7 @@ export function Popup({
   audioRanges = [],
   playbackSeekRef,
   nodeTypes = [],
+  templates,
 }: PopupProps) {
   // Read once per popup; the flag only changes between builds or reloads.
   const [suiteOn] = useState(() => isWebFeatureOn("suite"));
@@ -284,6 +286,7 @@ export function Popup({
               nodeId={node.id}
               nodeTypeId={node.nodeTypeId}
               nodeTypes={nodeTypes}
+              templates={templates}
               dispatch={dispatch}
             />
             {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={node} /> : null}
@@ -310,6 +313,7 @@ export function Popup({
               nodeId={node.id}
               nodeTypeId={node.nodeTypeId}
               nodeTypes={nodeTypes}
+              templates={templates}
               dispatch={dispatch}
             />
             {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={node} /> : null}

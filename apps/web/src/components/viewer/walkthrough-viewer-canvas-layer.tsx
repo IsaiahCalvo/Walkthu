@@ -144,6 +144,7 @@ export function WalkthroughViewerCanvasLayer({
             floors={initialData.floors}
             nodes={initialData.nodes}
             nodeTypes={initialData.nodeTypes}
+            templates={initialData.templates}
             selectedNodeTypeId={selectedNodeTypeId}
             pageCount={pdfPageCounts}
             activeTool={activeTool}

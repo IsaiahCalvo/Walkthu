@@ -1,10 +1,13 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, type Dispatch, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactElement } from "react";
 import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
 import { PinHoverTooltip } from "./pin-hover-tooltip";
 import { SmartDeleteDialog } from "./smart-delete-dialog";
 import { PinSidebar } from "./pin-sidebar";
+import { NodeTypePicker } from "./node-type-picker";
+import { NodeSuiteRow } from "./node-suite-row";
+import { isWebFeatureOn } from "@/lib/release-channel";
 import { GlobalWorkspacePanel } from "./global-workspace-panel";
 import { AudioAttachModal } from "./audio-attach-modal";
 import { usePinReducer } from "./pin-state";
@@ -63,6 +66,8 @@ export type PinLayerProps = {
   floors: FloorRecord[];
   nodes: NodeRecord[];
   nodeTypes?: NodeTypeRecord[];
+  /** Names the Template each Category comes from, in the Category picker. */
+  templates?: ReadonlyArray<{ id: string; name: string }>;
   selectedNodeTypeId?: string | null;
   pageCount: Record<string, number>;    // floorId → number of pages (PDF) or 1 (image)
   activeTool: ToolId;                    // lifted from WalkthroughViewer
@@ -131,6 +136,7 @@ export function PinLayer({
   floors,
   nodes,
   nodeTypes = [],
+  templates,
   selectedNodeTypeId = null,
   pageCount,
   activeTool,
@@ -212,6 +218,8 @@ export function PinLayer({
 
   // Build a nodeId → NodeRecord lookup for popup rendering.
   const nodeById = useMemo(() => mapNodesById(effectiveNodes), [effectiveNodes]);
+  const sidebarNode = state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null;
+  const [suiteOn] = useState(() => isWebFeatureOn("suite"));
 
   useAnnotationSelectionChangedEvent(state.selectedAnnotationIds);
   useSelectAllHotkey({ dispatch, effectiveNodes, availableAnnotationIdsRef });
@@ -380,6 +388,7 @@ export function PinLayer({
             audioRanges={audioRanges}
             playbackSeekRef={playbackSeekRef}
             nodeTypes={nodeTypes}
+            templates={templates}
           />
         );
       })}
@@ -432,7 +441,24 @@ export function PinLayer({
       <PinSidebar
         walkthroughId={walkthroughId}
         open={state.sidebarPinId !== null}
-        node={state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null}
+        fields={
+          sidebarNode ? (
+            // The same Category and Location rows as the pop-up: expanding
+            // must never show less than the small pop-up did.
+            <>
+              <NodeTypePicker
+                walkthroughId={walkthroughId}
+                nodeId={sidebarNode.id}
+                nodeTypeId={sidebarNode.nodeTypeId}
+                nodeTypes={nodeTypes}
+                templates={templates}
+                dispatch={dispatch}
+              />
+              {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={sidebarNode} /> : null}
+            </>
+          ) : null
+        }
+        node={sidebarNode}
         notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
         nodeMedia={state.sidebarPinId ? (effectiveNodeMedia[state.sidebarPinId] ?? []) : []}
         pendingMediaUploads={

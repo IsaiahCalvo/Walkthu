@@ -21,8 +21,37 @@ export type NodeTypePickerProps = {
   nodeId: string;
   nodeTypeId: string | null | undefined;
   nodeTypes: readonly NodeTypeRecord[];
+  /** Template names, so a "Camera" from two Templates reads as two groups. */
+  templates?: ReadonlyArray<{ id: string; name: string }>;
   dispatch: Dispatch<PinLayerAction>;
 };
+
+export type NodeTypeGroup = { key: string; label: string | null; types: NodeTypeRecord[] };
+
+/** Categories grouped by their Template, in list order. One group (or no
+ * Template names) gives a single unlabelled group: nothing to tell apart. */
+export function groupNodeTypesByTemplate(
+  nodeTypes: readonly NodeTypeRecord[],
+  templates: ReadonlyArray<{ id: string; name: string }> | undefined,
+): NodeTypeGroup[] {
+  const names = new Map((templates ?? []).map((t) => [t.id, t.name]));
+  const groups = new Map<string, NodeTypeGroup>();
+  for (const type of nodeTypes) {
+    const key = type.template_id ?? "walkthrough";
+    let group = groups.get(key);
+    if (!group) {
+      const label = type.template_id
+        ? names.get(type.template_id) ?? "Other template"
+        : "This walkthrough";
+      group = { key, label, types: [] };
+      groups.set(key, group);
+    }
+    group.types.push(type);
+  }
+  const list = [...groups.values()];
+  if (list.length <= 1) return [{ key: "all", label: null, types: [...nodeTypes] }];
+  return list;
+}
 
 /**
  * Lets the user change what kind of node this is at any time. Only the
@@ -34,8 +63,10 @@ export function NodeTypePicker({
   nodeId,
   nodeTypeId,
   nodeTypes,
+  templates,
   dispatch,
 }: NodeTypePickerProps) {
+  const groups = groupNodeTypesByTemplate(nodeTypes, templates);
   const [pending, startTransition] = useTransition();
   const currentId = nodeTypeId ?? null;
   const current = currentId
@@ -107,11 +138,23 @@ export function NodeTypePicker({
         className={SELECT_CLASS}
       >
         <option value="">No category</option>
-        {nodeTypes.map((type) => (
-          <option key={type.id} value={type.id}>
-            {type.name}
-          </option>
-        ))}
+        {groups.map((group) =>
+          group.label === null ? (
+            group.types.map((type) => (
+              <option key={type.id} value={type.id}>
+                {type.name}
+              </option>
+            ))
+          ) : (
+            <optgroup key={group.key} label={group.label}>
+              {group.types.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.name}
+                </option>
+              ))}
+            </optgroup>
+          ),
+        )}
         {currentId && !current ? (
           <option value={currentId}>Unknown category</option>
         ) : null}

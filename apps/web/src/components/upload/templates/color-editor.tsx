@@ -40,8 +40,12 @@ export function ColorEditor({
               type="button"
               onClick={() => onChange(c)}
               aria-label={c}
+              aria-pressed={active}
               title={c}
-              className="h-6 w-6 rounded-full border-2 transition-transform"
+              // Suite rule: a swatch never gets a hover or press fill over the
+              // user's colour; it gets a ring instead.
+              data-plain-states=""
+              className="h-6 w-6 cursor-pointer rounded-full border-2 transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)] hover:shadow-[0_0_0_2px_var(--edge)]"
               style={{
                 background: c,
                 borderColor: active ? "var(--ink)" : "var(--paper)",

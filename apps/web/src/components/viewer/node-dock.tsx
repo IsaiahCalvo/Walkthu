@@ -239,9 +239,11 @@ export function NodeDock({
       ref={dockRef}
       data-testid="node-dock"
       className={placement === "command-bar"
-        ? "flex max-w-full items-stretch gap-2 overflow-x-auto px-1 py-0.5"
+        ? "flex items-stretch gap-2 px-1 py-0.5"
         : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-stretch gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-1 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"}
-      style={{ maxWidth: "calc(100% - 28px)" }}
+      // The bar's second row scrolls on its own. A max width here, against a
+      // row that sizes to its content, squeezed every tile and cut the names.
+      style={placement === "command-bar" ? undefined : { maxWidth: "calc(100% - 28px)" }}
     >
       <DockTile
         label="Default"

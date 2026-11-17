@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   authCallbackUrl,
@@ -18,6 +18,7 @@ import {
   sessionNeedsCompanySignIn,
 } from "@/lib/company-sign-in";
 import { passwordMeetsRules } from "@/lib/password-rules";
+import { SIGN_IN_EMAIL_COOKIE } from "@/lib/sign-in-email-cookie";
 import { createClient } from "@/utils/supabase/server";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,6 +54,17 @@ function authPage(error: string, next: string, view?: "create" | "forgot"): stri
   return `/auth?${parts.join("&")}`;
 }
 
+async function rememberSignInEmail(email: string) {
+  if (!email) return;
+  (await cookies()).set(SIGN_IN_EMAIL_COOKIE, email.slice(0, 320), {
+    maxAge: 120,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/auth",
+  });
+}
+
 export async function signInAction(formData: FormData) {
   const email = String(
     formData.get("username") ?? formData.get("email") ?? "",
@@ -61,6 +73,7 @@ export async function signInAction(formData: FormData) {
   const next = nextFrom(formData);
 
   if (!EMAIL_PATTERN.test(email)) {
+    await rememberSignInEmail(email);
     redirect(authPage(SIGN_IN_ERROR_MESSAGE, next));
   }
 
@@ -76,6 +89,7 @@ export async function signInAction(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
+    await rememberSignInEmail(email);
     redirect(authPage(SIGN_IN_ERROR_MESSAGE, next));
   }
 

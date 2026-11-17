@@ -50,6 +50,8 @@ export type PinSidebarProps = {
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
   portalRootId?: string;
+  /** Category and Location rows, the same ones the pop-up shows. */
+  fields?: React.ReactNode;
 };
 
 export function PinSidebar({
@@ -68,6 +70,7 @@ export function PinSidebar({
   audioRanges = [],
   playbackSeekRef,
   portalRootId = "viewer-pin-sidebar-root",
+  fields = null,
 }: PinSidebarProps) {
   // Render the panel always (so the slide-out animation plays); inner content
   // only renders when `open` is true and `node` is non-null (avoids stale flash on close).
@@ -285,6 +288,7 @@ export function PinSidebar({
     <PinSidebarPanel
       open={open}
       node={node}
+      fields={fields}
       titleVal={titleVal}
       notesContent={notesContent}
       nodeMedia={nodeMedia}
