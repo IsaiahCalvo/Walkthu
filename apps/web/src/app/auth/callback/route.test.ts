@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const exchangeCodeForSessionMock = vi.fn();
+const signOutMock = vi.fn();
+const rpcMock = vi.fn();
 
 vi.mock("@/utils/supabase/server", () => ({
   createClient: async () => ({
-    auth: { exchangeCodeForSession: exchangeCodeForSessionMock },
+    schema: () => ({ rpc: rpcMock }),
+    auth: { exchangeCodeForSession: exchangeCodeForSessionMock, signOut: signOutMock },
   }),
 }));
 
@@ -15,6 +18,27 @@ describe("auth callback", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     exchangeCodeForSessionMock.mockResolvedValue({ error: null });
+    rpcMock.mockResolvedValue({ data: false, error: null });
+  });
+
+  it("signs out a session made another way when the company asks for its own sign-in", async () => {
+    exchangeCodeForSessionMock.mockResolvedValue({
+      data: { user: { email: "jane@acme.com" } },
+      error: null,
+    });
+    rpcMock.mockResolvedValue({ data: true, error: null });
+
+    const response = await GET(
+      new NextRequest("https://app.example/auth/callback?code=abc&next=%2Finvites%2Fx"),
+    );
+
+    expect(rpcMock).toHaveBeenCalledWith("my_sign_in_needs_sso");
+    expect(signOutMock).toHaveBeenCalledWith({ scope: "local" });
+    const location = new URL(response.headers.get("location") ?? "");
+    expect(location.pathname).toBe("/auth");
+    expect(location.searchParams.get("view")).toBe("company");
+    expect(location.searchParams.get("domain")).toBe("acme.com");
+    expect(location.searchParams.get("next")).toBe("/invites/x");
   });
 
   it("swaps the code for a session and continues to next", async () => {

@@ -6,8 +6,13 @@ const signOutMock = vi.fn();
 const resetPasswordForEmailMock = vi.fn();
 const updateUserMock = vi.fn();
 const signInWithOAuthMock = vi.fn();
+const signInWithSSOMock = vi.fn();
+const rpcMock = vi.fn();
+const schemaMock = vi.fn(() => ({ rpc: rpcMock }));
 const createClientMock = vi.fn(async () => ({
+  schema: schemaMock,
   auth: {
+    signInWithSSO: signInWithSSOMock,
     signInWithPassword: signInWithPasswordMock,
     signUp: signUpMock,
     signOut: signOutMock,
@@ -40,6 +45,7 @@ vi.mock("@/utils/supabase/server", () => ({
 import {
   requestPasswordResetAction,
   signInAction,
+  signInWithCompanyAction,
   signInWithOAuthAction,
   signUpAction,
   updatePasswordAction,
@@ -57,7 +63,101 @@ describe("auth actions", () => {
       data: { url: "https://idp.example/authorize" },
       error: null,
     });
+    signInWithSSOMock.mockResolvedValue({
+      data: { url: "https://login.acme.example/saml" },
+      error: null,
+    });
+    rpcMock.mockResolvedValue({ data: false, error: null });
     vi.unstubAllEnvs();
+  });
+
+  it("steers a password sign-in to company sign-in when the company asks for it", async () => {
+    rpcMock.mockImplementation(async (fn: string) => ({
+      data: fn === "sso_required_for_email",
+      error: null,
+    }));
+    const form = credentials("jane@acme.com", "long-enough-1");
+    form.set("next", "/invites/abc");
+
+    const error = await captureRedirect(signInAction(form));
+
+    expect(schemaMock).toHaveBeenCalledWith("public");
+    expect(rpcMock).toHaveBeenCalledWith("sso_required_for_email", { p_email: "jane@acme.com" });
+    expect(signInWithPasswordMock).not.toHaveBeenCalled();
+    const url = new URL(error.url, "https://x.example");
+    expect(url.pathname).toBe("/auth");
+    expect(url.searchParams.get("view")).toBe("company");
+    expect(url.searchParams.get("domain")).toBe("acme.com");
+    expect(url.searchParams.get("next")).toBe("/invites/abc");
+    expect(url.searchParams.get("error")).toContain("acme.com asks you to sign in with your work account");
+  });
+
+  it("signs out a password session whose company asks for its own sign-in", async () => {
+    rpcMock.mockImplementation(async (fn: string) => ({
+      data: fn === "my_sign_in_needs_sso",
+      error: null,
+    }));
+
+    const error = await captureRedirect(
+      signInAction(credentials("jane@acme.com", "long-enough-1")),
+    );
+
+    expect(signInWithPasswordMock).toHaveBeenCalled();
+    expect(signOutMock).toHaveBeenCalledWith({ scope: "local" });
+    expect(error.url).toContain("view=company");
+  });
+
+  it("lets a password sign-in stand when the company check fails", async () => {
+    rpcMock.mockResolvedValue({ data: null, error: { message: "offline" } });
+    const error = await captureRedirect(
+      signInAction(credentials("jane@acme.com", "long-enough-1")),
+    );
+    expect(error.url).toBe("/");
+    expect(signOutMock).not.toHaveBeenCalled();
+  });
+
+  it("sends company sign-in to the company's page by domain, back through the callback", async () => {
+    const form = new FormData();
+    form.set("company", "  Jane@Acme.com ");
+    form.set("next", "/invites/abc");
+
+    const error = await captureRedirect(signInWithCompanyAction(form));
+
+    expect(signInWithSSOMock).toHaveBeenCalledWith({
+      domain: "acme.com",
+      options: {
+        redirectTo:
+          "https://walkthu-nightly.vercel.app/auth/callback?next=%2Finvites%2Fabc",
+      },
+    });
+    expect(error.url).toBe("https://login.acme.example/saml");
+  });
+
+  it("says plainly when a company has no sign-in set up", async () => {
+    signInWithSSOMock.mockResolvedValue({
+      data: null,
+      error: { code: "sso_provider_not_found", message: "No SSO provider assigned for this domain" },
+    });
+    const form = new FormData();
+    form.set("company", "https://www.acme.com/about");
+
+    const error = await captureRedirect(signInWithCompanyAction(form));
+    const url = new URL(error.url, "https://x.example");
+
+    expect(url.searchParams.get("view")).toBe("company");
+    expect(url.searchParams.get("domain")).toBe("acme.com");
+    expect(url.searchParams.get("error")).toBe(
+      "Company sign-in isn't set up for acme.com yet. Your company's owner sets it up in Survey, under Company. Sign in with your email for now.",
+    );
+  });
+
+  it("asks for a domain before calling Supabase when the company field is empty", async () => {
+    const form = new FormData();
+    form.set("company", "not a domain");
+    const error = await captureRedirect(signInWithCompanyAction(form));
+    expect(error.url).toContain("view=company");
+    expect(error.url).toContain("work+email");
+    expect(signInWithSSOMock).not.toHaveBeenCalled();
   });
 
   it("sends the reset link back through the callback to the new-password page", async () => {
