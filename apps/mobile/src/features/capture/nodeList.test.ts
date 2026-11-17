@@ -88,3 +88,11 @@ describe("nodePlaceLine", () => {
     expect(nodePlaceLine({ building: null, wing: undefined, floor_label: "  " })).toBeNull();
   });
 });
+
+describe("nodeSpot", () => {
+  it("turns the stored percent spot back into page fractions, kept on the page", async () => {
+    const { nodeSpot } = await import("./nodeList");
+    expect(nodeSpot({ x: 25, y: 75 })).toEqual({ xPct: 0.25, yPct: 0.75 });
+    expect(nodeSpot({ x: -3, y: 140 })).toEqual({ xPct: 0, yPct: 1 });
+  });
+});
