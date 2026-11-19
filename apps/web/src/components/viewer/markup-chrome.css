@@ -596,3 +596,20 @@
 .viewer-tool-groups {
   margin-inline-start: clamp(0px, calc(50% - 165px), calc(100% - 610px));
 }
+
+/* Measure the live PDF under a centred sheet until its paper size is known.
+   Only the page content waits. The toolbar and both rails can be used at once. */
+[data-fitting-pdf] [data-testid="pdf-renderer"] { opacity: 0; pointer-events: none; }
+[data-fitting-pdf]::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  margin: auto;
+  height: calc(100% - 32px);
+  aspect-ratio: 612 / 792;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  background: var(--bg-elev-1);
+  border-radius: 4px;
+  pointer-events: none;
+}

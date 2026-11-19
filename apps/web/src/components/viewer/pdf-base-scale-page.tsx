@@ -501,7 +501,8 @@ function BaseScalePage({
             scale={cheapPageRasterScale * PDF_DPI_FACTOR}
             renderMode="none"
             renderTextLayer={false}
-            renderAnnotationLayer={hasBaseCanvasRendered}
+            // As in Survey, start native links and form controls alongside the first raster.
+            renderAnnotationLayer
             renderForms
             filterAnnotations={nativePdfAnnotationsOnly}
             onRenderError={handlePageRenderError}
