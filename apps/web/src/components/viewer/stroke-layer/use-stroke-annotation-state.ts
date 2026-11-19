@@ -1,5 +1,7 @@
 "use client";
 
+import { replaceMarkSelection } from "../selection/replace-mark-selection";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   addWalkthroughEventListener,
@@ -246,10 +248,7 @@ export function useStrokeAnnotationState(
       const annotationIds = withGroups([annotationId]);
       setSelectedAnnotationIds(new Set(annotationIds));
       if (walkthroughId && ownsActiveViewer) {
-        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
-          walkthroughId,
-          annotationIds,
-        });
+        replaceMarkSelection(walkthroughId, {nativeIds:annotationIds});
       }
       console.log("[draw:canvas:annotation-selected]", { annotationId });
     },

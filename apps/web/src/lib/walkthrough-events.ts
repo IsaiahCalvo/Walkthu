@@ -166,7 +166,7 @@ export type WalkthroughBrowserEventPayloads = {
     walkthroughId?: string;
     nodeId?: string;
   };
-  "walkthrough.annotations.selection.changed": WalkthroughAnnotationSelectionPayload;
+  "walkthrough.annotations.selection.changed": WalkthroughAnnotationSelectionPayload & { directPick?: true };
   "walkthrough.annotations.available.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
   /** Ask the stroke layer to delete these saved annotations as one undo step. */

@@ -21,6 +21,7 @@ import {
   isWalkthroughPdfAnnotationSelectionPayload,
 } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
+import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { useSelectionMode } from "./selection/selection-mode";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
@@ -296,6 +297,10 @@ export function PdfImportedAnnotationOverlay({
       const walkthroughId = activeViewer.walkthroughId;
       if (!ownsActiveViewer || !walkthroughId) return;
       const { selectionMode = "replace", ...rest } = detail;
+      if (ids.length && selectionMode === "replace") {
+        replaceMarkSelection(walkthroughId, { importedIds: ids, pageKey, ...rest });
+        return;
+      }
       dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
         walkthroughId,
         annotationIds: ids,
