@@ -38,6 +38,18 @@ export function useAvailableAnnotationIds(
   return availableAnnotationIdsRef;
 }
 
+export function useDirectMarkSelection(dispatch: Dispatch<PinLayerAction>) {
+  const { walkthroughId, isActive } = useViewerActiveState();
+  useEffect(() => {
+    if (!walkthroughId || !isActive) return;
+    return addWalkthroughEventListener("walkthrough.annotations.selection.changed", event => {
+      const detail = event.detail;
+      if (detail?.walkthroughId !== walkthroughId || !detail.directPick) return;
+      dispatch({type:"MARQUEE_SELECTION_REPLACED", pinIds:[], annotationIds:detail.annotationIds ?? []});
+    });
+  }, [dispatch, isActive, walkthroughId]);
+}
+
 export function useAnnotationSelectionChangedEvent(
   selectedAnnotationIds: ReadonlySet<string>,
 ) {

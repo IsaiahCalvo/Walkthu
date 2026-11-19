@@ -27,6 +27,7 @@ import { usePinElementRegistry } from "./use-pin-element-registry";
 import { usePinLayerDispatchRef } from "./use-pin-layer-dispatch-ref";
 import {
   useAnnotationSelectionChangedEvent,
+  useDirectMarkSelection,
   useAvailableAnnotationIds,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
@@ -222,6 +223,7 @@ export function PinLayer({
   const sidebarNode = state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null;
   const [suiteOn] = useState(() => isWebFeatureOn("suite"));
 
+  useDirectMarkSelection(dispatch);
   useAnnotationSelectionChangedEvent(state.selectedAnnotationIds);
   useSelectAllHotkey({ dispatch, effectiveNodes, availableAnnotationIdsRef });
 
