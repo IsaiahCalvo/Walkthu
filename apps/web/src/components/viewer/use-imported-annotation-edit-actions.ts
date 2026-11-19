@@ -139,6 +139,7 @@ export function useImportedAnnotationEditActions({
           setCanRetry(true);
           return false;
         }
+        scope.recordLocalRevision?.(pending.proposal.sourceId, pending.proposal.expectedRevision, authoritative[0].revision);
         applyAuthoritativeEdits([authoritative[0]]);
         const scopeIdentity = {
           walkthroughId: scope.walkthroughId,
@@ -155,6 +156,7 @@ export function useImportedAnnotationEditActions({
             box: pending.beforeProposal.box,
             rotationDeg: pending.beforeProposal.rotationDeg,
             hidden: pending.beforeProposal.hidden,
+            ...(pending.proposal.style || pending.beforeProposal.style ? { style: pending.beforeProposal.style ?? {} } : {}),
             expectedRevision: authoritative[0].revision,
           },
           redo: {
@@ -163,6 +165,7 @@ export function useImportedAnnotationEditActions({
             box: pending.proposal.box,
             rotationDeg: pending.proposal.rotationDeg,
             hidden: pending.proposal.hidden,
+            ...(pending.proposal.style || pending.beforeProposal.style ? { style: pending.proposal.style ?? {} } : {}),
             expectedRevision: pending.proposal.expectedRevision,
           },
         };
@@ -209,6 +212,7 @@ export function useImportedAnnotationEditActions({
         return false;
       }
       const proposal = importedPdfAnnotationProposal(after, pageWidth, pageHeight);
+      if (before.style && !after.style) proposal.style = {};
       const validationError = validateImportedPdfAnnotationEditProposal(proposal);
       if (validationError) {
         rollbackAnnotation(before);

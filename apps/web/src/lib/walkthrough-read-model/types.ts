@@ -136,6 +136,7 @@ export type AnnotationRecord = {
 };
 
 export type ImportedPdfAnnotationEditRecord = {
+  style?: import("@/lib/imported-pdf-annotation-edit-contract").ImportedPdfAnnotationStyle;
   walkthroughId: string;
   floorId: string;
   assetId: string;

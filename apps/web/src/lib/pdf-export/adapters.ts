@@ -42,6 +42,7 @@ import {
   registerAnnotationDict,
 } from "./pdf-export-shared";
 import {
+  ellipseAppearancePath,
   pdfNumberToken,
   registerNormalAppearance,
   strokePaddedPdfRect,
@@ -414,19 +415,7 @@ export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
   const bottom = geometryRect.y1 - rect.y1;
   const width = geometryRect.x2 - geometryRect.x1;
   const height = geometryRect.y2 - geometryRect.y1;
-  const cx = left + width / 2;
-  const cy = bottom + height / 2;
-  const rx = width / 2;
-  const ry = height / 2;
-  const k = 0.552284749831;
-  const ellipsePath = [
-    `${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy)} m`,
-    `${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy + k * ry)} ${pdfNumberToken(cx + k * rx)} ${pdfNumberToken(cy + ry)} ${pdfNumberToken(cx)} ${pdfNumberToken(cy + ry)} c`,
-    `${pdfNumberToken(cx - k * rx)} ${pdfNumberToken(cy + ry)} ${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy + k * ry)} ${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy)} c`,
-    `${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy - k * ry)} ${pdfNumberToken(cx - k * rx)} ${pdfNumberToken(cy - ry)} ${pdfNumberToken(cx)} ${pdfNumberToken(cy - ry)} c`,
-    `${pdfNumberToken(cx + k * rx)} ${pdfNumberToken(cy - ry)} ${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy - k * ry)} ${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy)} c`,
-    "h",
-  ].join("\n");
+  const ellipsePath = ellipseAppearancePath(left, bottom, width, height);
   const appearance = registerNormalAppearance({
     pdfDoc,
     rect,

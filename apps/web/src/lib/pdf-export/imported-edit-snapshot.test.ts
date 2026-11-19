@@ -69,6 +69,7 @@ describe("fetchConfirmedImportedPdfAnnotationEditSnapshot", () => {
     const requestedUrl = (
       fetchImpl.mock.calls as unknown as Array<[URL]>
     )[0]![0];
+    expect(requestedUrl.searchParams.get("select")?.split(",")).toContain("style");
     expect(requestedUrl.pathname).toBe(
       "/rest/v1/imported_pdf_annotation_edits",
     );
@@ -83,7 +84,7 @@ describe("fetchConfirmedImportedPdfAnnotationEditSnapshot", () => {
 
   it("returns only the exact active asset/source scope in deterministic order", async () => {
     const result = await fetchConfirmedImportedPdfAnnotationEditSnapshot({
-      transport: transportWith([row()]),
+      transport: transportWith([row({style: {fillColor: "#f00", opacity: .4}})]),
       walkthroughId,
       floorId,
       assetId,
@@ -105,6 +106,7 @@ describe("fetchConfirmedImportedPdfAnnotationEditSnapshot", () => {
           widthPct: 0.3,
           heightPct: 0.4,
         },
+        style: { fillColor: "#f00", opacity: .4 },
         rotationDeg: 90,
         hidden: false,
         revision: 3,

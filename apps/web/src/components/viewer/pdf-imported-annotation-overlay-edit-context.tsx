@@ -54,6 +54,7 @@ type ImportedPdfAnnotationEditContextValue = {
     string,
     AuthoritativeEditBySource
   >;
+  recordLocalRevision: (scope: ImportedPdfAnnotationEditScopeIdentity, sourceId: string, from: number, to: number) => void;
   recordAuthoritativeEdits: (
     scope: ImportedPdfAnnotationEditScopeIdentity,
     edits: readonly PersistedImportedPdfAnnotationEdit[],
@@ -75,6 +76,7 @@ export type ImportedPdfHistorySide = {
   scope: ImportedPdfAnnotationEditScopeIdentity;
   sourceId: string;
   box: PersistedImportedPdfAnnotationEdit["box"];
+  style?: PersistedImportedPdfAnnotationEdit["style"];
   rotationDeg: number;
   hidden: boolean;
   expectedRevision: number;
@@ -97,6 +99,7 @@ function isImportedPdfHistoryCommand(
 export type ImportedPdfAnnotationEditPageScope =
   ImportedPdfAnnotationEditScopeIdentity & {
   initialEdits: readonly PersistedImportedPdfAnnotationEdit[];
+  recordLocalRevision?: (sourceId: string, from: number, to: number) => void;
   recordAuthoritativeEdits?: (
     edits: readonly PersistedImportedPdfAnnotationEdit[],
   ) => void;
@@ -183,6 +186,16 @@ export function ImportedPdfAnnotationEditProvider({
     [],
   );
 
+  // Only an uninterrupted run of this viewer's confirmed changes can advance
+  // an old Undo. A change made by a different writer must still conflict.
+  const localRevisions = useRef(new Map<string, { first: number; last: number }>());
+  const recordLocalRevision = useCallback((scope: ImportedPdfAnnotationEditScopeIdentity, sourceId: string, from: number, to: number) => {
+    if (to !== from + 1) return;
+    const key = importedPdfAnnotationEditScopeKey(scope) + "\u0000" + sourceId;
+    const prior = localRevisions.current.get(key);
+    localRevisions.current.set(key, { first: prior?.last === from ? prior.first : from, last: to });
+  }, []);
+
   const activeViewer = useViewerActiveState();
   const isReadonly = useIsReadonly();
   const ownsActiveViewer =
@@ -200,6 +213,9 @@ export function ImportedPdfAnnotationEditProvider({
         return { ok: false };
       }
       const side = command[direction];
+      const chain = localRevisions.current.get(importedPdfAnnotationEditScopeKey(side.scope) + "\u0000" + side.sourceId);
+      const expectedRevision = chain && side.expectedRevision >= chain.first && side.expectedRevision <= chain.last
+        ? chain.last : side.expectedRevision;
       const opposite = direction === "undo" ? "redo" : "undo";
       try {
         const result = await commitImportedPdfAnnotationEditsAction({
@@ -211,7 +227,8 @@ export function ImportedPdfAnnotationEditProvider({
               box: side.box,
               rotationDeg: side.rotationDeg,
               hidden: side.hidden,
-              expectedRevision: side.expectedRevision,
+              ...(side.style === undefined ? {} : { style: side.style }),
+              expectedRevision,
             },
           ],
         });
@@ -221,6 +238,7 @@ export function ImportedPdfAnnotationEditProvider({
         if (parsed.length !== 1 || !edit || edit.sourceId !== side.sourceId) {
           return { ok: false };
         }
+        recordLocalRevision(side.scope, side.sourceId, expectedRevision, edit.revision);
         recordAuthoritativeEdits(side.scope, [edit]);
         const appliers = appliersRef.current.get(
           importedPdfAnnotationEditScopeKey(side.scope),
@@ -237,7 +255,7 @@ export function ImportedPdfAnnotationEditProvider({
         return { ok: false };
       }
     });
-  }, [ownsActiveViewer, recordAuthoritativeEdits, register, walkthroughId]);
+  }, [ownsActiveViewer, recordAuthoritativeEdits, recordLocalRevision, register, walkthroughId]);
 
   const value = useMemo(
     () => ({
@@ -248,6 +266,7 @@ export function ImportedPdfAnnotationEditProvider({
       recordAuthoritativeEdits,
       recordAuthoritativeEditAbsence,
       registerEditApplier,
+      recordLocalRevision,
     }),
     [
       authoritativeEditsByScope,
@@ -256,6 +275,7 @@ export function ImportedPdfAnnotationEditProvider({
       recordAuthoritativeEditAbsence,
       recordAuthoritativeEdits,
       registerEditApplier,
+      recordLocalRevision,
       walkthroughId,
     ],
   );
@@ -369,6 +389,7 @@ export function useImportedPdfAnnotationEditPageScope(
       initialEdits: Array.from(editsBySource.values()).filter(
         (edit): edit is PersistedImportedPdfAnnotationEdit => edit !== null,
       ),
+      recordLocalRevision: (sourceId, from, to) => context.recordLocalRevision(scopeIdentity, sourceId, from, to),
       recordAuthoritativeEdits: (edits) =>
         context.recordAuthoritativeEdits(scopeIdentity, edits),
       recordAuthoritativeEditAbsence: (sourceId) =>

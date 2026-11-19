@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { viewRotationOf, unturnedScreenSize } from "./page-view-rotation";
 import { RotateGlyph, rotateHandleStyle, HANDLE_RING, SELECTION_ROTATE_OFFSET_PX } from "./selection/selection-handle-look";
-import { SelectionQuickBar } from "./selection/selection-quick-bar";
+import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
+import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
+import { SelectionQuickBar, type QuickBarMark } from "./selection/selection-quick-bar";
 import { RotationHandle } from "./selection/rotation-handle";
 import type {
   CSSProperties,
@@ -154,18 +156,21 @@ export function PdfImportedAnnotationItem({
 }) {
   const support = importedAnnotationEditSupport(annotation.subtype);
   const annotationBox = scaledImportedAnnotationBox(annotation, userScale);
-  const inkStrokeWidth = Math.max(annotation.metadata.borderWidth ?? 2, 1);
-  const coordinateWidth =
+  const paint = supportsImportedPaint(annotation) && hasImportedPaint(annotation.style)
+    ? resolveImportedPaint(annotation, appearance?.originalPaint) : null;
+  const styled = paint ? importedPaintPaths(annotation,paint) : null;
+  const inkStrokeWidth = styled?.strokeWidth ?? Math.max(annotation.metadata.borderWidth ?? 2, 1);
+  const coordinateWidth = styled ? annotation.width :
     annotation.sourceBox && annotation.sourceBox.width > 0
       ? annotation.sourceBox.width
       : annotation.width;
-  const coordinateHeight =
+  const coordinateHeight = styled ? annotation.height :
     annotation.sourceBox && annotation.sourceBox.height > 0
       ? annotation.sourceBox.height
       : annotation.height;
   const subtype = annotation.subtype.toLowerCase();
-  const filled = annotation.metadata.hasInteriorColor || appearance?.centerPainted;
-  let geometryPaths = annotation.geometryPaths ?? annotation.inkPaths;
+  const filled = paint ? paint.fillColor !== "none" && paint.fillOpacity > 0 : (appearance?.centerPainted ?? annotation.metadata.hasInteriorColor);
+  let geometryPaths = styled?.hitPaths ?? annotation.geometryPaths ?? annotation.inkPaths;
   if (!geometryPaths && (subtype === "square" || subtype === "circle")) {
     const w = coordinateWidth, h = coordinateHeight;
     geometryPaths = subtype === "square"
@@ -218,7 +223,7 @@ export function PdfImportedAnnotationItem({
         pointerEvents: "none",
       }}
     >
-      {appearance ? (
+      {appearance && !styled ? (
         <PdfRasterCanvasHost
           canvas={appearance.canvas}
           data-pdf-imported-annotation-visual
@@ -255,7 +260,7 @@ export function PdfImportedAnnotationItem({
             inset: 0,
             width: "100%",
             height: "100%",
-            overflow: "visible",
+            overflow: styled ? "hidden" : "visible",
             pointerEvents: "none",
             cursor: canTransform ? "grab" : interactive ? "pointer" : "default",
             touchAction: "none",
@@ -276,7 +281,16 @@ export function PdfImportedAnnotationItem({
           }}
         >
           <title>{annotation.label}</title>
-          {!appearance
+          {paint && styled ? (
+            <g data-pdf-imported-annotation-styled pointerEvents="none">
+              <path d={styled.fill} fill={paint.fillColor} fillOpacity={paint.fillOpacity} stroke="none" />
+              <path d={styled.outline} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={styled.strokeWidth}
+                strokeLinecap="round" strokeLinejoin="round" strokeDasharray={paint.lineStyle==="dashed" ? `${styled.strokeWidth*4} ${styled.strokeWidth*2.5}` :
+                  paint.lineStyle==="dotted" ? `${styled.strokeWidth} ${styled.strokeWidth*2.5}` : undefined} />
+            </g>
+          ) : null}
+          {styled && filled ? <path data-pdf-imported-annotation-hit-target d={styled.fill} fill="transparent" stroke="none" pointerEvents={interactive ? "fill" : "none"} /> : null}
+          {!appearance && !styled
             ? (geometryPaths ?? []).map((path, index) => (
                 <polyline
                   key={`visual-${index}`}
@@ -304,7 +318,7 @@ export function PdfImportedAnnotationItem({
               strokeLinecap="round"
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
-              pointerEvents={interactive ? (filled ? "all" : "stroke") : "none"}
+              pointerEvents={interactive ? (filled && !styled ? "all" : "stroke") : "none"}
             />
           ))}
         </svg>
@@ -352,6 +366,8 @@ export function PdfImportedAnnotationSelectionBox({
   selectedBox,
   onAngle,
   onDelete,
+  mark,
+  onStyle,
   showQuickBar = false,
   capturedHandle,
   startDrag,
@@ -362,6 +378,8 @@ export function PdfImportedAnnotationSelectionBox({
   selectedBox: ImportedAnnotationBox;
   onAngle: (degrees:number)=>void;
   onDelete?: () => void;
+  mark?: QuickBarMark;
+  onStyle?: (patch:WalkthroughStrokeStylePatch)=>void;
   showQuickBar?: boolean;
   capturedHandle?: ImportedAnnotationDragMode;
   startDrag: StartDrag;
@@ -451,7 +469,7 @@ export function PdfImportedAnnotationSelectionBox({
         onPointerCancel={stopDrag}
       ><RotateGlyph /></RotationHandle>
       {onDelete && (
-        <SelectionQuickBar frameRef={ref} visible={showQuickBar}
+        <SelectionQuickBar frameRef={ref} visible={showQuickBar} mark={mark} onStyle={onStyle}
           onRotate={() => openRotationEditor.current?.()} onDelete={onDelete} />
       )}
     </div>

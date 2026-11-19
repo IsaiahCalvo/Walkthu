@@ -4,6 +4,7 @@ import { MAX_SOURCE_PAGE_INDEX } from "@/lib/page-order";
 import {
   applyAnnotationMutation,
   applyLayers,
+  applyImportedEdits,
   applyPageCopy,
   applyPageOrder,
   deviceWalkthroughDetails,
@@ -224,4 +225,22 @@ describe("layers of a no-account file", () => {
     expect(late.result).toMatchObject({ ok: false, conflict: true, revision: 1 });
     expect(late.file).toBe(saved.file);
   });
+});
+
+it("keeps guest PDF paint across moves, a reopened file, stale edits, and an undo to the original", () => {
+  const scope = { floorId: FLOOR, assetId: ASSET, sourceAssetId: ASSET, pageIndex: 0 };
+  const edit = { sourceId: "8R", box: { leftPct: .1, topPct: .2, widthPct: .2, heightPct: .1 },
+    expectedRevision: 0, rotationDeg: 0, hidden: false };
+  const style = { color: "#fb3500", fillColor: "#123456", fillOpacity: .4, widthPx: 4 };
+  const first = applyImportedEdits(fresh(), { ...scope, edits: [{ ...edit, style }] });
+  expect(first.result).toMatchObject({ ok: true, edits: [{ style, revision: 1 }] });
+  const reopened: DeviceWalkthrough = structuredClone(first.file);
+  const details = deviceWalkthroughDetails(reopened, "blob:guest-file");
+  expect(details.importedPdfAnnotationEditsByAssetPage?.[`${ASSET}:0`]).toMatchObject([{ style, revision: 1 }]);
+  const moved = applyImportedEdits(reopened, { ...scope, edits: [{ ...edit, expectedRevision: 1, rotationDeg: 37 }] });
+  expect(moved.result).toMatchObject({ ok: true, edits: [{ style, rotationDeg: 37, revision: 2 }] });
+  const stale = applyImportedEdits(moved.file, { ...scope, edits: [{ ...edit, style: {} }] });
+  expect(stale.result).toMatchObject({ ok: false, currentEdits: [{ revision: 2, edit: { style } }] });
+  const cleared = applyImportedEdits(moved.file, { ...scope, edits: [{ ...edit, expectedRevision: 2, style: {} }] });
+  expect(cleared.result).toMatchObject({ ok: true, edits: [{ revision: 3, style: {} }] });
 });

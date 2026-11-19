@@ -603,7 +603,7 @@ export function StrokeLayer({
           return;
         const annotationId = selectedAnnotationIds.values().next().value as
           string | undefined;
-        if (!annotationId) return;
+        if (!annotationId || annotationId.startsWith("optimistic-")) return;
         const found = Object.entries(effectiveByPage)
           .flatMap(([pageKey, list]) => list.map((candidate) => ({ pageKey, candidate })))
           .find(({ candidate }) => candidate.id === annotationId);
@@ -1059,6 +1059,7 @@ export function StrokeLayer({
             pageIndex={pageIndex}
             pageKey={pageKey}
             activeTool={activeTool}
+            canSelect={ownsActiveViewer}
             canMutate={ownsActiveViewer && !mutationBusy}
             eraserMode={strokeStyles.eraser.mode}
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
@@ -1113,6 +1114,7 @@ type PageStrokeOverlayProps = {
   pageIndex: number;
   pageKey: string;
   activeTool: ToolId;
+  canSelect: boolean;
   canMutate: boolean;
   eraserMode: "partial" | "entire";
   eraserRadiusPx: number;
@@ -1171,6 +1173,7 @@ function PageStrokeOverlay({
   pageIndex,
   pageKey,
   activeTool,
+  canSelect,
   canMutate,
   eraserMode,
   eraserRadiusPx,
@@ -2575,6 +2578,7 @@ function PageStrokeOverlay({
   const editFrame = editedRing && editedAnnotation?.stroke.rotationDeg
     ? textRingFrame(editedRing,pageRect.w,pageRect.h) : null;
   const selectedLocked = Boolean(selectedStroke?.locked);
+  const canEditSelected = canMutate && !selectedAnnotation?.id.startsWith("optimistic-");
   const selectedTip =
     selectedStroke && !textEdit && !selectedLocked
       ? calloutTip(selectedStroke as CanonicalAnnotationStroke)
@@ -2777,6 +2781,7 @@ function PageStrokeOverlay({
       if (!menuAnnotation) return [];
       const copyable = menuTargets.some((annotation) => markCanCopy(annotation.stroke));
       const single = menuTargets.length === 1;
+      const comment = single ? openMarkComment(menuAnnotation) : undefined;
       const anyUnlocked = menuTargets.some((annotation) => !annotation.stroke.locked);
       const allLocked = !anyUnlocked;
       return [
@@ -2828,7 +2833,7 @@ function PageStrokeOverlay({
         },
         ...arrangeMenuItems(menuTargets, onMarkCommand),
         ...groupMenuItems(menuTargets, onMarkCommand),
-        ...commentMenuItems(single ? menuAnnotation : null),
+        ...(comment ? ["separator" as const, { label: "Comment", icon: "comment" as const, onSelect: comment }] : []),
         ...(isWebFeatureOn("properties-panel")
           ? ([
               "separator",
@@ -3292,7 +3297,7 @@ function PageStrokeOverlay({
             })
           : null}
 
-        {isSelectTool && canMutate && selectedAnnotation && selectedBBox && !selectedPoly ? (
+        {isSelectTool && canSelect && selectedAnnotation && selectedBBox && (!selectedPoly || !canEditSelected) ? (
           <g
             data-stroke-selection={selectedAnnotation.id}
             data-selection-locked={selectedLocked ? "" : undefined}
@@ -3626,11 +3631,11 @@ function PageStrokeOverlay({
         : null}
 
       {shouldPaintAnnotations &&
-      canMutate &&
-      (isSelectTool || (isEraserTool && eraserMode === "entire"))
+      ((canSelect && isSelectTool) || (canMutate && isEraserTool && eraserMode === "entire"))
         ? annotations.flatMap((annotation) => {
+            const canEditMark = canMutate && !annotation.id.startsWith("optimistic-");
             if (
-              annotation.id.startsWith("optimistic-") ||
+              (!canEditMark && !isSelectTool) ||
               erasePreview.get(annotation.id) === "deleted" ||
               // The editor sits where the box is; let it take the clicks.
               annotation.id === textEdit?.annotationId
@@ -3656,7 +3661,7 @@ function PageStrokeOverlay({
                   clipPath: region.clipPath,
                   transform: `rotate(${region.angleDeg}deg)`,
                   transformOrigin: "0 50%",
-                  cursor: isSelectTool ? "move" : "pointer",
+                  cursor: isSelectTool && canEditMark ? "move" : "pointer",
                   pointerEvents: "auto",
                   zIndex: 56,
                 }}
@@ -3668,6 +3673,12 @@ function PageStrokeOverlay({
                           event.stopPropagation();
                           return;
                         }
+                        if (!canEditMark) {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          if (!selectedAnnotationIds.has(annotation.id)) onSelectAnnotation(annotation.id);
+                          return;
+                        }
                         pressedMarkRef.current = annotation.id;
                         armMarkLongPress(event);
                         beginTransform(event, annotation, "move");
@@ -3675,7 +3686,7 @@ function PageStrokeOverlay({
                     : undefined
                 }
                 onContextMenu={
-                  isSelectTool
+                  isSelectTool && canEditMark
                     ? (event) => {
                         event.preventDefault();
                         event.stopPropagation();
@@ -3693,12 +3704,12 @@ function PageStrokeOverlay({
                     : undefined
                 }
                 onDoubleClick={
-                  isSelectTool && annotation.stroke.text
+                  isSelectTool && canEditMark && annotation.stroke.text
                     ? (event) => {
                         event.stopPropagation();
                         beginTextEdit(annotation);
                       }
-                    : isSelectTool && !annotation.stroke.locked && (editableLine(annotation.stroke, pageRect.w, pageRect.h) || editablePoly(annotation.stroke, pageRect.w, pageRect.h))
+                    : isSelectTool && canEditMark && !annotation.stroke.locked && (editableLine(annotation.stroke, pageRect.w, pageRect.h) || editablePoly(annotation.stroke, pageRect.w, pageRect.h))
                       ? (event) => {
                           event.stopPropagation();
                           onSelectAnnotation(annotation.id);
@@ -3734,7 +3745,17 @@ function PageStrokeOverlay({
           })
         : null}
 
-      {isSelectTool && canMutate && selectedAnnotation && selectedBBox && !selectedLocked ? (
+      {isSelectTool && canSelect && selectedAnnotation && selectedLine && !selectedLocked ? (
+        <LineHandles
+          points={[selectedLine.start, selectedLine.end, selectedLine.peak]}
+          scale={visualScreenToLocalScale}
+          onStart={(event,index) => beginTransform(event, selectedAnnotation, "line-handle", undefined, {index})}
+          onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+          onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+          onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+        />
+      ) : null}
+      {isSelectTool && canEditSelected && selectedAnnotation && selectedBBox && !selectedLocked ? (
         <>
           <StrokeResizeHandles
             box={paddedSelectedBBox!}
@@ -3748,14 +3769,6 @@ function PageStrokeOverlay({
             onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
             onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
           />
-          {selectedLine && <LineHandles
-            points={[selectedLine.start, selectedLine.end, selectedLine.peak]}
-            scale={visualScreenToLocalScale}
-            onStart={(event,index) => beginTransform(event, selectedAnnotation, "line-handle", undefined, {index})}
-            onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
-            onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
-            onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
-          />}
           {selectedTip ? (
             <button
               type="button"
@@ -3924,7 +3937,7 @@ function PageStrokeOverlay({
         </>
       ) : null}
       {isSelectTool &&
-      canMutate &&
+      canEditSelected &&
       selectedAnnotation &&
       selectedStroke &&
       selectedBBox &&
@@ -3934,6 +3947,7 @@ function PageStrokeOverlay({
           frameRef={selectionFrameRef}
           visible={!transformSession}
           mark={quickBarMark(selectedAnnotation.kind, selectedStroke)}
+          onComment={openMarkComment(selectedAnnotation)}
           onStyle={(patch) =>
             dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
               walkthroughId,
@@ -4258,32 +4272,17 @@ function PolyVertexHandles({
   );
 }
 
-/**
- * Align and space rows for two or more picked marks (Nightly, flag
- * "align-marks"), in Survey's words. Locked marks stay put, so they do not
- * count; spacing needs three.
- */
-/** Survey's Comment row (Nightly, flag "mark-comments"): opens its thread. */
-function commentMenuItems(annotation: AnnotationRecord | null): CanvasMenuItem[] {
-  if (!annotation || !annotation.floor_id || annotation.id.startsWith("optimistic-") || !isWebFeatureOn("mark-comments")) {
-    return [];
-  }
-  if (isDeviceWalkthrough(annotation.walkthrough_id)) return [];
+function openMarkComment(annotation: AnnotationRecord): (() => void) | undefined {
   const floorId = annotation.floor_id;
-  return [
-    "separator",
-    {
-      label: "Comment",
-      icon: "comment",
-      onSelect: () =>
-        requestOpenComments({
-          walkthroughId: annotation.walkthrough_id,
-          annotationId: annotation.id,
-          floorId,
-          pageIndex: annotation.pageIndex,
-        }),
-    },
-  ];
+  if (!floorId || annotation.id.startsWith("optimistic-") || isDeviceWalkthrough(annotation.walkthrough_id) || !isWebFeatureOn("mark-comments")) {
+    return undefined;
+  }
+  return () => requestOpenComments({
+    walkthroughId: annotation.walkthrough_id,
+    annotationId: annotation.id,
+    floorId,
+    pageIndex: annotation.pageIndex,
+  });
 }
 
 /** Survey's Group / Ungroup rows (Nightly, flag "group-marks"). */

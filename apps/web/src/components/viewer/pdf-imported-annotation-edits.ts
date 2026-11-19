@@ -63,8 +63,12 @@ export function importedPdfAnnotationProposal(
   const rotationDeg = normalizeImportedPdfAnnotationRotation(
     pageClamped.rotation,
   );
+  // An empty style requests the original PDF paint. Using the style-aware
+  // RPC for shapes also recovers a concurrent paint change on a geometry save.
+  const style = annotation.style ?? (/^(square|circle)$/i.test(annotation.subtype) ? {} : undefined);
   return {
     sourceId: annotation.id,
+    ...(style === undefined ? {} : { style }),
     box: clampImportedPdfAnnotationGeometry(
       {
         leftPct: pageClamped.left / safeWidth,
@@ -106,6 +110,7 @@ export function applyImportedPdfAnnotationEdit(
     height: edit.box.heightPct * pageHeight,
     rotation: edit.rotationDeg,
     hidden: edit.hidden,
+    style: edit.style ?? annotation.style,
     editRevision: edit.revision,
   }, pageWidth, pageHeight);
 }
@@ -138,5 +143,6 @@ export function restoreImportedPdfAnnotationSource(
     ...annotation.sourceFrame,
     hidden: false,
     editRevision: 0,
+    style: undefined,
   };
 }

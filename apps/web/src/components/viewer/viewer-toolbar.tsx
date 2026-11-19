@@ -468,10 +468,11 @@ export function ViewerToolbar({
   const selecting = activeTool === "select" || activeTool === "pan";
   const strokePicked = selecting && Boolean(selectedStrokeStyle);
   const nodePicked = selecting && hasPickedNode && !selectedStrokeStyle;
+  const importedShapeTool = selecting && !nodePicked ? selection.importedShapeTool : null;
   const pickedTool = strokePicked && selectedStrokeStyle
     ? selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
         ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
-    : null;
+    : importedShapeTool;
   const contextTool = VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id ?? activeTool;
   const activeGroup = isShapeGroupTool(contextTool)
     ? "shapes"
@@ -536,7 +537,7 @@ export function ViewerToolbar({
     activeTool === "stamp" ||
     activeTool === "text-highlight" ||
     isShapeGroupTool(activeTool);
-  const selectOptionsOn = activeTool === "select" && !strokePicked;
+  const selectOptionsOn = activeTool === "select" && !strokePicked && !importedShapeTool;
   const selectionButtons = (
     <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-1.5">
       {SELECT_MODE_OPTIONS.map((option) => (

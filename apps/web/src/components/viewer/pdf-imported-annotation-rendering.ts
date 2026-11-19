@@ -1,3 +1,4 @@
+import { readOriginalBoxPaint, type BoxPaint } from "./pdf-imported-shape-source-paint";
 import { readImportedShapeFrame, type ImportedShapeFrame } from "@/lib/imported-shape-frame";
 
 // Pinned pdf.js 5.x public enum values. Keeping these tiny constants local avoids
@@ -84,6 +85,7 @@ export type PdfAnnotationAppearancePage = {
 export type PdfImportedAnnotationAppearance = {
   sourceFrame?: ImportedShapeFrame;
   centerPainted?: boolean;
+  originalPaint?: Partial<BoxPaint>;
   canvas: HTMLCanvasElement;
   rasterScale: number;
 };
@@ -449,10 +451,13 @@ export async function renderImportedPdfAnnotationAppearances({
         }
         // PDF.js omits /IC on its public square/circle objects; their transparent
         // appearance tells us whether the middle can actually be picked.
-        const centerPainted = isBox && cropContext.getImageData
-          ? cropContext.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data[3]! > 0
+        const center = isBox && cropContext.getImageData
+          ? cropContext.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data
           : undefined;
-        appearances.set(annotation.id, { canvas, rasterScale, ...(sourceFrame ? { sourceFrame } : {}), ...(centerPainted === undefined ? {} : {centerPainted}) });
+        appearances.set(annotation.id, { canvas, rasterScale, ...(sourceFrame ? { sourceFrame } : {}),
+          ...(center ? {centerPainted: Boolean(center[3])} : {}),
+          ...(isBox ? {originalPaint:readOriginalBoxPaint(operatorList,range.start,range.end,center)} : {})
+        });
       }
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") {

@@ -77,6 +77,9 @@ export function useStrokeAnnotationState(
         next.set(annotation.id, annotation);
         return next;
       });
+      setSelectedAnnotationIds((current) => current.has(tempId)
+        ? new Set(Array.from(current, (id) => id === tempId ? annotation.id : id))
+        : current);
     },
     [],
   );
@@ -176,6 +179,12 @@ export function useStrokeAnnotationState(
   const removeOptimisticAnnotation = useCallback((annotationId: string) => {
     setOptimisticAdded((prev) => {
       const next = new Map(prev);
+      next.delete(annotationId);
+      return next;
+    });
+    setSelectedAnnotationIds((current) => {
+      if (!current.has(annotationId)) return current;
+      const next = new Set(current);
       next.delete(annotationId);
       return next;
     });

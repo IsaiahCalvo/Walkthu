@@ -11,7 +11,10 @@ import { useViewerActiveState } from "../viewer-active-state";
 import type { ToolId } from "../viewer-toolbar";
 
 type Operation = "replace" | "add" | "subtract";
+type ImportedShapeTool = "shape-rect" | "shape-ellipse";
 type Settings = {
+  importedShapeTool: ImportedShapeTool | null;
+  showImportedShape: (pageKey: string, tool: ImportedShapeTool | null) => void;
   owner: string | null;
   textSelect: boolean;
   mode: SelectMode;
@@ -23,6 +26,7 @@ type Settings = {
 };
 const noop = () => {};
 const SelectionModeContext = createContext<Settings>({
+  importedShapeTool: null, showImportedShape: noop,
   owner: null, textSelect: false, mode: "rectangle", choose: noop, lassoMode: "window", setLassoMode: noop,
   operation: "replace", setOperation: noop,
 });
@@ -47,6 +51,17 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
   const [lassoMode, setLassoMode] = useState<LassoMode>("window");
   const [operation, setOperation] = useState<Operation>("replace");
   const mode = pickedMode ?? initialMode;
+  const [importedShapes, setImportedShapes] = useState<ReadonlyMap<string, ImportedShapeTool>>(() => new Map());
+  const showImportedShape = useCallback((pageKey: string, tool: ImportedShapeTool | null) => {
+    setImportedShapes(previous => {
+      if ((previous.get(pageKey) ?? null) === tool) return previous;
+      const next = new Map(previous);
+      if (tool) next.set(pageKey, tool);
+      else next.delete(pageKey);
+      return next;
+    });
+  }, []);
+  const importedShapeTool = importedShapes.size === 1 ? importedShapes.values().next().value ?? null : null;
   const select = useRef(onSelectTool);
   useEffect(() => { select.current = onSelectTool; }, [onSelectTool]);
   const choose = useCallback((next: SelectMode) => {
@@ -88,8 +103,9 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
   }, [activeTool, isActive, mode, walkthroughId]);
   const textSelect = isActive && activeTool === "select" && mode === "text";
   const settings = useMemo(() => ({
+    importedShapeTool, showImportedShape,
     owner: walkthroughId, textSelect, mode, choose, lassoMode, setLassoMode, operation, setOperation,
-  }), [walkthroughId, textSelect, mode, choose, lassoMode, operation]);
+  }), [walkthroughId, textSelect, mode, choose, lassoMode, operation, importedShapeTool, showImportedShape]);
   return <SelectionModeContext.Provider value={settings}>{children}</SelectionModeContext.Provider>;
 }
 
