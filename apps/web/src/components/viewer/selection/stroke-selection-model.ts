@@ -1,6 +1,8 @@
+import { turnPoint } from "./rotation";
 import { calloutTip, withCalloutLeader } from "../stroke-layer/callout-leader";
 import {
   canonicalGeometry,
+  visibleGeometry,
   type CanonicalAnnotationStroke,
   type CanonicalStrokeGeometry,
 } from "../stroke-layer/geometry-eraser";
@@ -22,6 +24,7 @@ export type StrokeTransform =
       anchorY: number;
       scaleX: number;
       scaleY: number;
+      frameAngle?: number;
     }
   | { kind: "rotate"; angleDeg: number; cx: number; cy: number };
 
@@ -44,7 +47,9 @@ export function selectionBBox(
   let top = Infinity;
   let right = -Infinity;
   let bottom = -Infinity;
-  for (const point of points) {
+  const angle = stroke.rotationDeg ?? 0;
+  for (const world of points) {
+    const point = angle ? turnPoint(world,{x:0,y:0},-angle) : world;
     left = Math.min(left, point.x);
     top = Math.min(top, point.y);
     right = Math.max(right, point.x);
@@ -55,9 +60,10 @@ export function selectionBBox(
     canonicalGeometry(stroke)?.type === "outline"
       ? 0
       : stroke.widthPx / 2;
+  const center = turnPoint({x:(left+right)/2,y:(top+bottom)/2},{x:0,y:0},angle);
   return {
-    left: left - padding,
-    top: top - padding,
+    left: center.x - (right-left)/2 - padding,
+    top: center.y - (bottom-top)/2 - padding,
     width: right - left + padding * 2,
     height: bottom - top + padding * 2,
   };
@@ -102,7 +108,15 @@ export function transformStroke(
       ? nextGeometry.segments[0]
       : nextGeometry.polygons[0]?.[0];
   if (!mirror) return null;
-  return { ...stroke, points: mirror, geometry: nextGeometry };
+  const rotationDeg = transform.kind === "rotate" ? (((stroke.rotationDeg ?? 0) + transform.angleDeg) % 360 + 360) % 360 : stroke.rotationDeg;
+  let shape = stroke.shape;
+  if (shape?.midpoint) {
+    const moved = applyTransform({x: shape.midpoint.xPct * pageWidth, y: shape.midpoint.yPct * pageHeight}, transform);
+    const midpoint = {xPct: round6(moved.x / pageWidth), yPct: round6(moved.y / pageHeight)};
+    if (!isUnitPoint(midpoint)) return null;
+    shape = { ...shape, midpoint };
+  }
+  return { ...stroke, ...(shape ? {shape} : {}), ...(rotationDeg === undefined ? {} : {rotationDeg}), points: mirror, geometry: nextGeometry };
 }
 
 export function transformGeometry(
@@ -152,10 +166,10 @@ export function applyTransform(
     return { x: point.x + transform.dx, y: point.y + transform.dy };
   }
   if (transform.kind === "resize") {
-    return {
-      x: transform.anchorX + (point.x - transform.anchorX) * transform.scaleX,
-      y: transform.anchorY + (point.y - transform.anchorY) * transform.scaleY,
-    };
+    const anchor = {x:transform.anchorX,y:transform.anchorY};
+    const angle = transform.frameAngle ?? 0;
+    const local = turnPoint(point,anchor,-angle);
+    return turnPoint({x:anchor.x + (local.x-anchor.x)*transform.scaleX, y:anchor.y+(local.y-anchor.y)*transform.scaleY}, anchor,angle);
   }
   const radians = (transform.angleDeg * Math.PI) / 180;
   const cos = Math.cos(radians);
@@ -181,7 +195,7 @@ function pixelPoints(
   ) {
     return null;
   }
-  const geometry = canonicalGeometry(stroke);
+  const geometry = visibleGeometry(stroke);
   if (!geometry) return null;
   const source =
     geometry.type === "centerline"

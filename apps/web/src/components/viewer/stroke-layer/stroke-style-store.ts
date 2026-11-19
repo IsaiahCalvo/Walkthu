@@ -41,6 +41,7 @@ export const SHAPE_STYLE_TOOLS = [
   "shape-arrow",
   "measure-length",
   "measure-area",
+  "measure-perimeter",
 ] as const;
 export type ShapeStyleTool = (typeof SHAPE_STYLE_TOOLS)[number];
 export type StrokeStyleState = {

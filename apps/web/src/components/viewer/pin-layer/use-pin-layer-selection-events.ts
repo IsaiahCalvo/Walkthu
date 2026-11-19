@@ -8,6 +8,7 @@ import {
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
 import { useViewerActiveState } from "../viewer-active-state";
 import { isSelectAllHotkey, shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
+import { annotationIdsForAvailableEvent } from "../stroke-layer/stroke-layer-model";
 import type { PinLayerAction } from "./pin-state";
 
 export function useAvailableAnnotationIds(
@@ -15,15 +16,11 @@ export function useAvailableAnnotationIds(
 ): MutableRefObject<string[]> {
   const { walkthroughId, isActive } = useViewerActiveState();
   const availableAnnotationIdsRef = useRef<string[]>(
-    Object.values(annotationsByPage).flatMap((annotations) =>
-      annotations.map((annotation) => annotation.id),
-    ),
+    annotationIdsForAvailableEvent(annotationsByPage),
   );
 
   useEffect(() => {
-    availableAnnotationIdsRef.current = Object.values(annotationsByPage).flatMap(
-      (annotations) => annotations.map((annotation) => annotation.id),
-    );
+    availableAnnotationIdsRef.current = annotationIdsForAvailableEvent(annotationsByPage);
   }, [annotationsByPage]);
 
   useEffect(() => {

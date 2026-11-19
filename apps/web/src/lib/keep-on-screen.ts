@@ -164,10 +164,12 @@ export function placeSubmenu({
 }
 
 /** The area under the viewer's top bars: its clipped viewport, else the nearest scrolling box round the pages. */
-export function viewerBounds(): { left: number; top: number; right: number; bottom: number } {
+export function viewerBounds(target?: Element | null): { left: number; top: number; right: number; bottom: number } {
   const whole = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
   // The viewer pans with its own camera inside this clipped box.
-  const viewport = document.querySelector('[data-testid="viewer-viewport"]');
+  const viewport = target
+    ? target.closest('[data-testid="viewer-viewport"]')
+    : document.querySelector('[data-testid="viewer-viewport"]');
   if (viewport) {
     const box = viewport.getBoundingClientRect();
     if (box.width > 0 && box.height > 0) {
@@ -179,7 +181,7 @@ export function viewerBounds(): { left: number; top: number; right: number; bott
       };
     }
   }
-  let node = document.querySelector("[data-page-index]")?.parentElement ?? null;
+  let node = (target ?? document.querySelector("[data-page-index]"))?.parentElement ?? null;
   while (node && node !== document.body) {
     const style = getComputedStyle(node);
     if (/(auto|scroll)/.test(`${style.overflowY}${style.overflow}`)) {

@@ -16,6 +16,7 @@ import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import type { PctPoint } from "./coordinate-space";
 import type { ExportAnnotation } from "./export-annotation";
 import { UnsupportedPdfExportError } from "./errors";
+import { visibleLineSegments } from "@/lib/markup-geometry/line-curve";
 import { canHoldHatch } from "@/lib/markup-geometry/hatch";
 
 /** Minimal shape of a stored annotation row needed for export. */
@@ -113,7 +114,7 @@ function mapShape(
     }
   }
 
-  if (shapeKind === "line" && !heads) {
+  if (shapeKind === "line" && !heads && !shape?.midpoint) {
     const shaft = source.stroke.geometry.segments[0];
     const endpoints = toPctPoints(shaft ?? []);
     if (endpoints.length !== 2) return [];
@@ -133,7 +134,7 @@ function mapShape(
   // Arrow heads and transformed rect/ellipse centerlines are already stored
   // as exact canonical segments. /Line arrow endings and axis-aligned
   // /Square or /Circle would change those pixels, so preserve them as /Ink.
-  const paths = source.stroke.geometry.segments
+  const paths = visibleLineSegments(source.stroke.geometry.segments, shape?.midpoint)
     .map((segment) => toPctPoints(segment))
     .filter((segment) => segment.length >= 2);
   if (paths.length === 0) return [];
@@ -159,6 +160,8 @@ export function mapSourceAnnotation(
   if (!stroke || typeof stroke !== "object") {
     throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
   }
+
+  if (stroke.pageScale) return [];
 
   if (stroke.image && stroke.geometry.type === "centerline") {
     const ring = toPctPoints(stroke.geometry.segments[0] ?? []);
@@ -222,6 +225,7 @@ export function mapSourceAnnotation(
     }
     return [{
       type: "text",
+      ...(stroke.rotationDeg ? {corners:toPctPoints(points.slice(0,4))} : {}),
       id: source.id,
       leftPct,
       topPct,

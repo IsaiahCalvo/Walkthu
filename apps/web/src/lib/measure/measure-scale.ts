@@ -21,7 +21,7 @@ export const MEASURE_UNITS = {
 
 export type MeasureUnit = keyof typeof MEASURE_UNITS;
 export type MeasureScale = { ptPerUnit: number; unit: MeasureUnit; label: string };
-export type MeasureKind = "length" | "area";
+export type MeasureKind = "length" | "area" | "perimeter";
 export type AnnotationMeasure = { kind: MeasureKind; scale?: MeasureScale };
 
 export const PT_PER_INCH = 72;
@@ -142,6 +142,18 @@ export function polylineLengthPt(points: ReadonlyArray<PtPoint>) {
   return sum;
 }
 
+/** Survey includes the implicit closing edge of a polygon. */
+export function polygonPerimeterPt(points: ReadonlyArray<PtPoint>) {
+  if (points.length < 2) return 0;
+  let sum = 0;
+  for (let i = 0; i < points.length; i += 1) {
+    const a = points[i]!;
+    const b = points[(i + 1) % points.length]!;
+    sum += Math.hypot(b.x - a.x, b.y - a.y);
+  }
+  return sum;
+}
+
 /** The point halfway along an open run, where its label sits. */
 export function polylineMidpoint(points: ReadonlyArray<PtPoint>): PtPoint | null {
   if (points.length === 0) return null;
@@ -181,14 +193,17 @@ export function measureLabelPt(
   scale: MeasureScale | undefined,
 ): MeasureLabelPt | null {
   if (pts.length < 2) return null;
-  if (kind === "area") {
+  if (kind === "area" || kind === "perimeter") {
     const first = pts[0]!;
     const last = pts[pts.length - 1]!;
     const ring = first.x === last.x && first.y === last.y ? pts.slice(0, -1) : pts;
     if (ring.length < 3) return null;
     const x = ring.reduce((sum, point) => sum + point.x, 0) / ring.length;
     const y = ring.reduce((sum, point) => sum + point.y, 0) / ring.length;
-    return { text: formatMeasureArea(polygonAreaPt(ring), scale), x, y, angle: 0 };
+    const text = kind === "area"
+      ? formatMeasureArea(polygonAreaPt(ring), scale)
+      : formatMeasureLength(polygonPerimeterPt(ring), scale);
+    return { text, x, y, angle: 0 };
   }
   const mid = polylineMidpoint(pts);
   if (!mid) return null;
@@ -297,6 +312,6 @@ export function isValidAnnotationMeasure(
   if (!Object.keys(value).every((key) => key === "kind" || key === "scale")) return false;
   const fits =
     (value.kind === "length" && (shapeKind === "line" || shapeKind === "polyline")) ||
-    (value.kind === "area" && shapeKind === "polygon");
+    ((value.kind === "area" || value.kind === "perimeter") && shapeKind === "polygon");
   return fits && (value.scale === undefined || isValidMeasureScale(value.scale));
 }

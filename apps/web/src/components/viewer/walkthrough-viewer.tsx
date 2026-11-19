@@ -51,6 +51,8 @@ import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerTouchNavigation } from "./use-viewer-touch-navigation";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
+import { SelectionModeProvider } from "./selection/selection-mode";
+import { NodeSelectionToolbarProvider } from "./pin-layer/node-selection-toolbar-context";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { KeyboardShortcutsSheet } from "./keyboard-shortcuts-sheet";
@@ -447,6 +449,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         addedPages={pageLayout.addedPages}
       >
       <ViewerModeProvider value={viewerMode}>
+      <SelectionModeProvider activeTool={activeTool} isActive={isActive} onSelectTool={() => setActiveTool("select")}>
+      <NodeSelectionToolbarProvider visibleTileLimit={nodeToolbarVisibleCount}>
         <div
           data-testid="walkthrough-viewer"
           data-mode={mode}
@@ -530,13 +534,14 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"
-                className="relative z-[70] mr-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] shrink-0 empty:hidden transition-[margin-right] duration-200 ease-out"
+                className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] empty:hidden transition-[right] duration-200 ease-out"
               />
 
               <div className="relative min-h-0 flex-1">
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
+                  data-active-page-key={activePageKey ?? undefined}
                   style={{ touchAction: "none" }}
                   className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
                     activeTool === "pan"
@@ -623,6 +628,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         </div>
         {/* Cached viewers stay mounted; only the one on screen owns "?". */}
         {isActive ? <KeyboardShortcutsSheet /> : null}
+      </NodeSelectionToolbarProvider>
+      </SelectionModeProvider>
       </ViewerModeProvider>
       </PageOrderDisplayProvider>
       </ViewerHistoryProvider>

@@ -1,11 +1,10 @@
 import {
   MEASURE_UNITS,
   isValidMeasureScale,
-  polygonAreaPt,
-  polylineLengthPt,
+  type MeasureKind,
 } from "@/lib/measure/measure-scale";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
-import { formatMeasurement, toPtPoints, type PageSizePt } from "../stroke-layer/measure-tool";
+import { formatMeasurement, measuredValuePt, type PageSizePt } from "../stroke-layer/measure-tool";
 
 /**
  * The Markups list, after Survey's (src/utils/markupList.js): every mark in
@@ -44,7 +43,7 @@ const KIND_ORDER = Object.fromEntries(MARKUP_KINDS.map(([key], i) => [key, i])) 
 >;
 
 export type MarkupMeasure = {
-  kind: "length" | "area";
+  kind: MeasureKind;
   name: string;
   /** The reading as the page shows it, like 17' 0". */
   text: string;
@@ -112,15 +111,14 @@ export function markupMeasure(
   const measure = annotation.stroke.measure;
   if (!measure || !size) return null;
   const scale = measure.scale && isValidMeasureScale(measure.scale) ? measure.scale : undefined;
-  const pts = toPtPoints(annotation.stroke.points, size);
-  const valuePt = measure.kind === "area" ? polygonAreaPt(pts) : polylineLengthPt(pts);
+  const valuePt = measuredValuePt(measure.kind, annotation.stroke.points, size);
   // Without a scale the reading is in paper inches, as the label says.
   const per = scale ? scale.ptPerUnit : 72;
   const units = MEASURE_UNITS[scale ? scale.unit : "in"];
   const quantity = measure.kind === "area" ? valuePt / (per * per) : valuePt / per;
   return {
     kind: measure.kind,
-    name: measure.kind === "area" ? "Area" : "Length",
+    name: { length: "Length", area: "Area", perimeter: "Perimeter" }[measure.kind],
     text: formatMeasurement(measure.kind, valuePt, scale),
     quantity: Math.round(quantity * 1000) / 1000,
     unit: measure.kind === "area" ? units.area : units.label,
@@ -145,6 +143,7 @@ export function buildMarkupRows(
     if (sheetNumber === undefined) continue;
     const size = pageSizes?.get(pageKey) ?? null;
     for (const annotation of annotations) {
+      if (annotation.stroke.pageScale) continue;
       const kind = markupKind(annotation);
       rows.push({
         id: annotation.id,
@@ -212,7 +211,7 @@ export function groupMarkupRows(rows: ReadonlyArray<MarkupRow>): MarkupGroup[] {
     }));
 }
 
-export type MarkupTotal = { kind: "length" | "area"; name: string; unit: string; quantity: number; count: number };
+export type MarkupTotal = { kind: MeasureKind; name: string; unit: string; quantity: number; count: number };
 
 /** Measurement totals, like with like (same kind, same unit). */
 export function markupTotals(rows: ReadonlyArray<MarkupRow>): MarkupTotal[] {
@@ -232,9 +231,10 @@ export function markupTotals(rows: ReadonlyArray<MarkupRow>): MarkupTotal[] {
     total.count += 1;
     totals.set(key, total);
   }
+  const order: Record<MeasureKind, number> = { length: 0, area: 1, perimeter: 2 };
   return [...totals.values()]
     .map((total) => ({ ...total, quantity: Math.round(total.quantity * 100) / 100 }))
-    .sort((a, b) => (a.kind === b.kind ? a.unit.localeCompare(b.unit) : a.kind === "length" ? -1 : 1));
+    .sort((a, b) => (a.kind === b.kind ? a.unit.localeCompare(b.unit) : order[a.kind] - order[b.kind]));
 }
 
 function csvCell(value: string | number | null | undefined) {

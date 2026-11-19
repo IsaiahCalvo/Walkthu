@@ -11,6 +11,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
@@ -122,6 +123,7 @@ export function PdfImportedAnnotationOverlay({
     previewAnnotation: PdfImportedAnnotation;
   } | null>(null);
   const suppressNextLayerClickRef = useRef(false);
+  const [capturedHandle, setCapturedHandle] = useState<ImportedAnnotationDragMode | null>(null);
   const annotationsRef = useRef(annotations);
   useEffect(() => {
     annotationsRef.current = annotations;
@@ -232,7 +234,10 @@ export function PdfImportedAnnotationOverlay({
   useEffect(() => {
     if (canEdit) return;
     const drag = dragRef.current;
-    if (drag) replaceAnnotation(drag.startAnnotation);
+    if (drag) {
+      replaceAnnotation(drag.startAnnotation);
+      setCapturedHandle(null);
+    }
     dragRef.current = null;
     suppressNextLayerClickRef.current = false;
   }, [canEdit, replaceAnnotation]);
@@ -469,6 +474,8 @@ export function PdfImportedAnnotationOverlay({
   function moveDrag(e: ReactPointerEvent<Element>) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
+    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 0.5) return;
+    setCapturedHandle(drag.mode);
     suppressNextLayerClickRef.current = true;
     if (drag.mode === "rotate") {
       const point = localPoint(e);
@@ -478,6 +485,8 @@ export function PdfImportedAnnotationOverlay({
         point,
         pageWidth,
         pageHeight,
+        e.shiftKey,
+        e.altKey,
       );
       drag.previewAnnotation = next;
       replaceAnnotation(next);
@@ -513,6 +522,7 @@ export function PdfImportedAnnotationOverlay({
     if (!drag || drag.pointerId !== e.pointerId) return;
     e.stopPropagation();
     dragRef.current = null;
+    setCapturedHandle(null);
     if (e.type === "pointercancel") {
       replaceAnnotation(drag.startAnnotation);
     } else if (
@@ -601,6 +611,22 @@ export function PdfImportedAnnotationOverlay({
                 selectedAnnotation,
                 userScale,
               )}
+              capturedHandle={capturedHandle ?? undefined}
+              showQuickBar={!capturedHandle}
+              onDelete={selectedAnnotations.length === 1 ? () => {
+                selectImportedAnnotations([]);
+                keyboardEditQueueRef.current.push({
+                  annotationId: selectedAnnotation.id,
+                  apply: (annotation) => ({ ...annotation, hidden: true }),
+                });
+                void drainKeyboardEdits();
+              } : undefined}
+              onAngle={rotation => {
+                const after = clampImportedAnnotationToPage({...selectedAnnotation,rotation},pageWidth,pageHeight);
+                if (!importedAnnotationGeometryChanged(selectedAnnotation,after)) return;
+                replaceAnnotation(after);
+                void editActions.commitEdit({before:selectedAnnotation,after});
+              }}
               startDrag={startDrag}
               moveDrag={moveDrag}
               stopDrag={stopDrag}

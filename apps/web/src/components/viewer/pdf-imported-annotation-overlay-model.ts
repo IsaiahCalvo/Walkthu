@@ -1,3 +1,4 @@
+import { snapRotationDegrees } from "./selection/rotation";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 
 export const MIN_IMPORTED_ANNOTATION_SIZE = 6;
@@ -182,6 +183,8 @@ export function rotatedImportedAnnotation(
   point: { x: number; y: number },
   pageWidth?: number,
   pageHeight?: number,
+  shift = false,
+  free = false,
 ): PdfImportedAnnotation {
   const nextAngle =
     startAnnotation.rotation +
@@ -189,7 +192,7 @@ export function rotatedImportedAnnotation(
     startAngle;
   const rotated = {
     ...startAnnotation,
-    rotation: normalizedRotation(Math.round(nextAngle * 10) / 10),
+    rotation: normalizedRotation(snapRotationDegrees(nextAngle,shift,free)),
   };
   return pageWidth === undefined || pageHeight === undefined
     ? rotated

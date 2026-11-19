@@ -19,6 +19,7 @@ import "./selection-quick-bar.css";
 const QUICK_BAR_WIDTHS = [1, 2, 3, 4, 6, 8] as const;
 const QUICK_BAR_OPACITIES = [25, 50, 75, 100] as const;
 const GAP_PX = 18;
+const MARGIN_PX = 10;
 type LineStyle = "solid" | "dashed" | "dotted" | "cloud";
 
 export type QuickBarMark = {
@@ -61,6 +62,12 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
     </g>
   ),
+  rotate: (
+    <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 6v5h-5M4 18v-5h5" />
+      <path d="M20 11a8 8 0 0 0-13-5M4 13a8 8 0 0 0 13 5" />
+    </g>
+  ),
   trash: (
     <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 6H5H21" />
@@ -91,6 +98,7 @@ export function SelectionQuickBar({
   mark,
   onStyle,
   onDuplicate,
+  onRotate,
   onDelete,
   onProperties,
   onMore,
@@ -98,12 +106,13 @@ export function SelectionQuickBar({
   /** The picked mark's frame on the page; the bar follows it. */
   frameRef: RefObject<Element | null>;
   visible: boolean;
-  mark: QuickBarMark;
-  onStyle: (patch: WalkthroughStrokeStylePatch) => void;
-  onDuplicate: () => void;
+  mark?: QuickBarMark;
+  onStyle?: (patch: WalkthroughStrokeStylePatch) => void;
+  onDuplicate?: () => void;
+  onRotate?: () => void;
   onDelete: () => void;
   onProperties?: () => void;
-  onMore: (point: { x: number; y: number }) => void;
+  onMore?: (point: { x: number; y: number }) => void;
 }) {
   const barRef = useRef<HTMLDivElement | null>(null);
   const lineRef = useRef<HTMLDivElement | null>(null);
@@ -131,16 +140,23 @@ export function SelectionQuickBar({
         const rect = target.getBoundingClientRect();
         const width = bar.offsetWidth;
         const height = bar.offsetHeight;
-        const centre = rect.left + rect.width / 2;
-        const left = Math.round(Math.min(Math.max(centre - width / 2, 8), window.innerWidth - width - 8));
-        const below = rect.bottom + GAP_PX;
-        const side = below + height <= window.innerHeight - 8 ? "below" : "above";
-        const top = Math.round(side === "below" ? below : Math.max(8, rect.top - GAP_PX - height));
-        setPlace((previous) =>
-          previous && previous.left === left && previous.top === top && previous.side === side
-            ? previous
-            : { left, top, side },
-        );
+        const bounds = viewerBounds(target);
+        if ((rect.width || rect.height) && (rect.bottom <= bounds.top || rect.top >= bounds.bottom
+          || rect.right <= bounds.left || rect.left >= bounds.right)) {
+          setPlace(null);
+        } else {
+          // Survey centres the bar on the part of the selection still on the canvas.
+          const centre = (Math.max(rect.left, bounds.left) + Math.min(rect.right, bounds.right)) / 2;
+          const left = Math.round(Math.max(bounds.left + MARGIN_PX, Math.min(centre - width / 2, bounds.right - width - MARGIN_PX)));
+          const below = rect.bottom + GAP_PX;
+          const side = below + height <= bounds.bottom - MARGIN_PX ? "below" : "above";
+          const top = Math.round(side === "below" ? below : Math.max(bounds.top + MARGIN_PX, rect.top - GAP_PX - height));
+          setPlace((previous) =>
+            previous && previous.left === left && previous.top === top && previous.side === side
+              ? previous
+              : { left, top, side },
+          );
+        }
       }
       frame = window.requestAnimationFrame(follow);
     };
@@ -163,7 +179,7 @@ export function SelectionQuickBar({
       width,
       height,
       preferred: place?.side === "above" ? "above" : "below",
-      bounds: viewerBounds(),
+      bounds: viewerBounds(frameRef.current),
     });
     const dx = Math.round(next.left - (hostRect.left + hostRect.width / 2 - width / 2));
     setLinePlace((previous) =>
@@ -171,7 +187,7 @@ export function SelectionQuickBar({
         ? previous
         : { side: next.side, dx, maxHeight: next.maxHeight },
     );
-  }, [lineOpen, place?.left, place?.top, place?.side, mark.lineStyles.length]);
+  }, [lineOpen, place?.left, place?.top, place?.side, mark?.lineStyles.length, frameRef]);
 
   useLayoutEffect(() => {
     if (!lineOpen) return;
@@ -220,9 +236,10 @@ export function SelectionQuickBar({
       aria-label="Selection actions"
       style={{ left: place?.left ?? 0, top: place?.top ?? 0 }}
       onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => event.stopPropagation()}
       onContextMenu={(event) => event.preventDefault()}
     >
-      {!mark.locked ? (
+      {mark && !mark.locked && onStyle ? (
         <>
           <div className="selection-quick-bar__group" data-annotation-color-trigger="">
             <ColourCluster
@@ -329,21 +346,30 @@ export function SelectionQuickBar({
             ) : null}
           </div>
           <span className="selection-quick-bar__divider" aria-hidden="true" />
-          {button("Duplicate", "duplicate", onDuplicate)}
+        </>
+      ) : null}
+      {!mark?.locked ? (
+        <>
+          {onRotate ? button("Edit rotation", "rotate", onRotate) : null}
+          {onDuplicate ? button("Duplicate", "duplicate", onDuplicate) : null}
           {button("Delete", "trash", onDelete, "danger")}
         </>
       ) : null}
       {onProperties ? (
         <>
-          {!mark.locked ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
+          {!mark?.locked ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
           {button("Properties", "expandMenu", onProperties)}
         </>
       ) : null}
-      <span className="selection-quick-bar__divider" aria-hidden="true" />
-      {button("More", "more", (element) => {
-        const rect = element.getBoundingClientRect();
-        onMore({ x: rect.left, y: rect.bottom + 4 });
-      })}
+      {onMore ? (
+        <>
+          <span className="selection-quick-bar__divider" aria-hidden="true" />
+          {button("More", "more", (element) => {
+            const rect = element.getBoundingClientRect();
+            onMore({ x: rect.left, y: rect.bottom + 4 });
+          })}
+        </>
+      ) : null}
     </div>,
     document.body,
   );

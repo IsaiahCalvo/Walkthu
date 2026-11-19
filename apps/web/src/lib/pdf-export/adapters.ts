@@ -6,7 +6,8 @@ import { textBoxFrame, textFont, type TextFormat } from "@/lib/text-format";
 import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
 import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
-import { PDFName } from "pdf-lib";
+import { PDFHexString, PDFName } from "pdf-lib";
+import { rotatedTextAppearance } from "./rotated-text-appearance";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
 import { measureLabelPt } from "@/lib/measure/measure-scale";
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
@@ -697,7 +698,8 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
         }
       : {}),
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-    Contents: pdfString(annotation.value),
+    ...(annotation.corners ? rotatedTextAppearance(annotation,ctx) : {}),
+    Contents: annotation.corners ? PDFHexString.fromText(annotation.value) : pdfString(annotation.value),
     // DA names one of the standard fonts and, when the box has a border,
     // its color as the stroke color.
     DA: pdfString(

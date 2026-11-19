@@ -39,9 +39,9 @@ export function isClickPathTool(tool: string): tool is ClickPathTool {
   return isPathTool(tool) || isMeasureTool(tool);
 }
 
-/** Polygon, Cloud and Area close on their first corner. */
+/** Closed shapes and closed measurements finish when clicked on their first corner. */
 export function closesRing(tool: ClickPathTool) {
-  return tool === "shape-polygon" || tool === "shape-cloud" || tool === "measure-area";
+  return tool === "shape-polygon" || tool === "shape-cloud" || tool === "measure-area" || tool === "measure-perimeter";
 }
 
 function distancePx(a: StrokePoint, b: StrokePoint, w: number, h: number) {
