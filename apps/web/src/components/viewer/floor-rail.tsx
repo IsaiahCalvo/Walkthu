@@ -198,6 +198,7 @@ export function FloorRail({
             </div>
             <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <SearchPanel
+                visible={!isCollapsed && activeTab === "search"}
                 entries={entries}
                 searchResults={searchResults}
                 activeSearchResultId={activeSearchResultId}

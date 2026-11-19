@@ -590,3 +590,9 @@
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
+
+/* Centre Draw, Shapes and Text as a group. Reserve room for the widest tool set
+   and both pin controls before centring, so a switch never moves its trigger. */
+.viewer-tool-groups {
+  margin-inline-start: clamp(0px, calc(50% - 165px), calc(100% - 610px));
+}

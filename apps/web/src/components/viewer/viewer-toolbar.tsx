@@ -1,5 +1,7 @@
 "use client";
 
+import useLoadoutTransition, { useLeavingRow, useRowCrossfade } from "@/vendor/survey-toolbar/hooks/useLoadoutTransition";
+import { usePhoneWidth } from "./use-phone-width";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -308,6 +310,13 @@ function ToolButtonTooltip({
 const TOOL_BUTTON =
   "flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[background-color,color] duration-150 ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--hover)] hover:text-[var(--text-1)] active:bg-[var(--pressed)] active:duration-0 data-[active=true]:text-[var(--accent)] aria-pressed:text-[var(--accent)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] disabled:hover:bg-transparent";
 
+// These names select the matching path data in Survey's motion code.
+const morphGlyph: Partial<Record<ToolId, string>> = {
+  pen: "pen", highlighter: "highlighter", eraser: "eraser",
+  "shape-rect": "rect", "shape-ellipse": "ellipse", "shape-polygon": "polygon",
+  text: "textBox", callout: "callout",
+};
+
 function ToolbarToolButton({
   tool,
   activeTool,
@@ -323,7 +332,9 @@ function ToolbarToolButton({
       <button
         type="button"
         onClick={() => onClick(tool.id)}
+        data-morph-icon={morphGlyph[tool.id]}
         data-tool={tool.id}
+        aria-pressed={isActive}
         data-active={isActive}
         aria-label={tool.ariaLabel}
         className={TOOL_BUTTON}
@@ -511,12 +522,25 @@ export function ViewerToolbar({
   const hasSubRow =
     !isReadonly && (annotationToolOn || strokePicked || activeGroup === "node");
 
-  const subRow = hasSubRow ? (
+  const isPhone = usePhoneWidth();
+  const motionEnabled = activeViewer.isActive && !isPhone;
+  const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null);
+  const [toolLayer, setToolLayer] = useState<HTMLDivElement | null>(null);
+  const [settingsRow, setSettingsRow] = useState<HTMLDivElement | null>(null);
+  const [settings, setSettings] = useState<HTMLDivElement | null>(null);
+  const [settingsLayer, setSettingsLayer] = useState<HTMLDivElement | null>(null);
+  useLoadoutTransition(toolSlot, toolLayer, motionEnabled);
+  useRowCrossfade(settings, settingsLayer, motionEnabled);
+  const { leaving, fading } = useLeavingRow(settingsRow, hasSubRow, motionEnabled);
+
+  const subRow = hasSubRow || leaving ? (
     <div
+      ref={setSettingsRow}
       data-testid="viewer-tool-subrow"
-      className="flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      <div className="mx-auto flex shrink-0 items-center gap-1.5">
+      <div ref={setSettings} className="mx-auto flex w-max shrink-0 items-center gap-1.5"
+        style={fading ? { visibility: "hidden" } : undefined}>
         {activeGroup === "node" ? nodeDock : null}
         {annotationToolOn ? (
           <AnnotationToolDock activeTool={activeTool as Parameters<typeof AnnotationToolDock>[0]["activeTool"]} placement="command-bar" />
@@ -530,6 +554,7 @@ export function ViewerToolbar({
           />
         ) : null}
       </div>
+      <div ref={setSettingsLayer} aria-hidden="true" inert className="pointer-events-none absolute inset-0 flex items-center overflow-clip px-3" />
     </div>
   ) : null;
 
@@ -554,7 +579,10 @@ export function ViewerToolbar({
           style={toolRowStyle}
           className="flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          <div className="mx-auto flex min-w-max items-center gap-1.5" data-testid="viewer-tool-row">
+          <div
+            data-testid="viewer-tool-row"
+            className={`flex min-w-max items-center gap-1.5 ${isReadonly ? "mx-auto" : "viewer-tool-groups"}`}
+          >
             <ToolbarToolButton
               tool={panTool}
               activeTool={activeTool}
@@ -606,39 +634,44 @@ export function ViewerToolbar({
                     <ViewerToolIcon icon="text-group" />
                   </button>
                 </ToolButtonTooltip>
-                {setTools.length > 0 ? (
-                  <>
-                    <span className="chrome-divider" aria-hidden="true" />
-                    <div className="flex items-center gap-1.5" data-testid="viewer-set-tools">
-                      {setTools.map((tool) =>
-                        tool.id === "measure-area" ? null : tool.id === "measure-length" ? (
-                          <MeasureMenuButton key="measure" activeTool={activeTool} onPick={handleClick} />
-                        ) : (
-                          <ToolbarToolButton
-                            key={tool.id}
-                            tool={tool}
-                            activeTool={activeTool}
-                            onClick={handleClick}
-                          />
-                        ),
-                      )}
-                      {activeGroup === "text" && insertImageOn && activeViewer.walkthroughId ? (
-                        <ToolButtonTooltip label="Image">
-                          <button
-                            type="button"
-                            aria-label="Add an image"
-                            onClick={() => {
-                              if (activeViewer.walkthroughId) pickImageToInsert(activeViewer.walkthroughId);
-                            }}
-                            className={TOOL_BUTTON}
-                          >
-                            <MaskedToolIcon src="/survey-icons/tools/image.svg" className="h-4 w-4" />
-                          </button>
-                        </ToolButtonTooltip>
-                      ) : null}
-                    </div>
-                  </>
-                ) : null}
+                <div className="relative flex shrink-0 items-center">
+                  <div ref={setToolSlot} className="flex items-center gap-1.5">
+                    {setTools.length > 0 ? (
+                      <>
+                        <span className="chrome-divider" aria-hidden="true" />
+                        <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
+                          {setTools.map((tool) =>
+                            tool.id === "measure-area" ? null : tool.id === "measure-length" ? (
+                              <MeasureMenuButton key="measure" activeTool={activeTool} onPick={handleClick} />
+                            ) : (
+                              <ToolbarToolButton
+                                key={tool.id}
+                                tool={tool}
+                                activeTool={activeTool}
+                                onClick={handleClick}
+                              />
+                            ),
+                          )}
+                          {activeGroup === "text" && insertImageOn && activeViewer.walkthroughId ? (
+                            <ToolButtonTooltip label="Image">
+                              <button
+                                type="button"
+                                aria-label="Add an image"
+                                onClick={() => {
+                                  if (activeViewer.walkthroughId) pickImageToInsert(activeViewer.walkthroughId);
+                                }}
+                                className={TOOL_BUTTON}
+                              >
+                                <MaskedToolIcon src="/survey-icons/tools/image.svg" className="h-4 w-4" />
+                              </button>
+                            </ToolButtonTooltip>
+                          ) : null}
+                        </div>
+                      </>
+                    ) : null}
+                  </div>
+                  <div ref={setToolLayer} aria-hidden="true" inert className="pointer-events-none absolute inset-0 flex items-center" />
+                </div>
                 <span className="chrome-divider" aria-hidden="true" />
                 <ToolButtonTooltip
                   label={
