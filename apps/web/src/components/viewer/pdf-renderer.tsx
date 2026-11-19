@@ -673,7 +673,7 @@ function PdfRendererSession({
 
   if (error) {
     return (
-      <div className="rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] text-[var(--text-primary)]">
+      <div role="alert" className="rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] text-[var(--text-primary)]">
         Couldn&rsquo;t load PDF{" · "}
         {error.message}
       </div>
@@ -694,8 +694,8 @@ function PdfRendererSession({
         <div
           className="pointer-events-none absolute left-1/2 top-0 z-[1] -translate-x-1/2 overflow-hidden bg-white"
           style={{
-            width: SHIMMER_WIDTH_PX * scale,
-            height: SHIMMER_WIDTH_PX * scale * (preview.height / preview.width),
+            width: documentColumnWidth,
+            height: documentColumnWidth * (preview.height / preview.width),
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- private no-store preview proxy. */}
