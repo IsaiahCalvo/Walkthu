@@ -54,6 +54,12 @@ function LineSample({ style }: { style: LineStyle }) {
 }
 
 const ICONS: Record<string, ReactNode> = {
+  comment: (
+    <g stroke="currentColor" strokeWidth="1.5">
+      <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.4a.5.5 0 0 1-.8-.4V16h0a1 1 0 0 1-1-1V5.5Z" strokeLinejoin="round" />
+      <path d="M8 8.5h8M8 11.5h5" strokeLinecap="round" />
+    </g>
+  ),
   duplicate: (
     <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <line x1="15" x2="15" y1="12" y2="18" />
@@ -97,6 +103,7 @@ export function SelectionQuickBar({
   visible,
   mark,
   onStyle,
+  onComment,
   onDuplicate,
   onRotate,
   onDelete,
@@ -108,6 +115,7 @@ export function SelectionQuickBar({
   visible: boolean;
   mark?: QuickBarMark;
   onStyle?: (patch: WalkthroughStrokeStylePatch) => void;
+  onComment?: () => void;
   onDuplicate?: () => void;
   onRotate?: () => void;
   onDelete: () => void;
@@ -348,6 +356,7 @@ export function SelectionQuickBar({
           <span className="selection-quick-bar__divider" aria-hidden="true" />
         </>
       ) : null}
+      {onComment ? button("Comment", "comment", onComment) : null}
       {!mark?.locked ? (
         <>
           {onRotate ? button("Edit rotation", "rotate", onRotate) : null}

@@ -201,7 +201,7 @@ export async function moveDeviceWalkthroughToAccount(id: string, deps: MoveDeps)
   for (const edit of file.importedEdits ?? []) {
     if (current().editPagesSaved.includes(edit.pageIndex)) continue;
     const list = pages.get(edit.pageIndex) ?? [];
-    list.push({ sourceId: edit.sourceId, box: edit.box, rotationDeg: edit.rotationDeg, hidden: edit.hidden, expectedRevision: 0 });
+    list.push({ sourceId: edit.sourceId, box: edit.box, rotationDeg: edit.rotationDeg, hidden: edit.hidden, ...(edit.style ? { style: edit.style } : {}), expectedRevision: 0 });
     pages.set(edit.pageIndex, list);
   }
   for (const [pageIndex, edits] of pages) {

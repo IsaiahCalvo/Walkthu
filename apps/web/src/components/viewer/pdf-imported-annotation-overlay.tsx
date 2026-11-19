@@ -9,6 +9,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -20,8 +21,10 @@ import {
   isWalkthroughPdfAnnotationSelectionPayload,
 } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
+import { useSelectionMode } from "./selection/selection-mode";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
 import type { PdfImportedAnnotationAppearance } from "./pdf-imported-annotation-rendering";
+import { importedQuickBarMark, patchImportedPaint } from "./selection/imported-mark-paint";
 import { applyImportedPdfAnnotationEdits } from "./pdf-imported-annotation-edits";
 import { useImportedPdfAnnotationEditPageScope } from "./pdf-imported-annotation-overlay-edit-context";
 import {
@@ -191,7 +194,7 @@ export function PdfImportedAnnotationOverlay({
           continue;
         }
         const after = queued.apply(before);
-        if (!importedAnnotationGeometryChanged(before, after)) {
+        if (before.style === after.style && !importedAnnotationGeometryChanged(before, after)) {
           continue;
         }
         replaceAnnotation(after);
@@ -258,6 +261,17 @@ export function PdfImportedAnnotationOverlay({
   const selectedAnnotations = visibleAnnotations.filter((annotation) =>
     effectiveSelectedAnnotationIds.has(annotation.id),
   );
+  const { showImportedShape } = useSelectionMode();
+  const pickedSubtype = interactive && !isReadonly && selectedAnnotations.length === 1
+    ? selectedAnnotations[0]?.subtype.toLowerCase()
+    : null;
+  const pickedShape = pickedSubtype === "square" ? "shape-rect" : pickedSubtype === "circle" ? "shape-ellipse" : null;
+  useLayoutEffect(() => {
+    if (!pickedShape) return;
+    showImportedShape(pageKey, pickedShape);
+    return () => showImportedShape(pageKey, null);
+  }, [pageKey, pickedShape, showImportedShape]);
+
   const primarySelectedAnnotationId =
     selectedAnnotationId ??
     effectiveSelectedAnnotationIds.values().next().value ??
@@ -601,7 +615,7 @@ export function PdfImportedAnnotationOverlay({
           stopDrag={stopDrag}
         />
       ))}
-      {canEdit
+      {interactive && !isReadonly && editScope
         ? selectedAnnotations.map((selectedAnnotation) => (
             unsupportedAppearanceIds.has(selectedAnnotation.id) ? null :
             <PdfImportedAnnotationSelectionBox
@@ -611,6 +625,12 @@ export function PdfImportedAnnotationOverlay({
                 selectedAnnotation,
                 userScale,
               )}
+              mark={importedQuickBarMark(selectedAnnotation,annotationAppearances.get(selectedAnnotation.id)?.originalPaint)}
+              onStyle={patch=>{
+                const original=annotationAppearances.get(selectedAnnotation.id)?.originalPaint;
+                keyboardEditQueueRef.current.push({annotationId:selectedAnnotation.id,apply:annotation=>patchImportedPaint(annotation,original,patch)});
+                void drainKeyboardEdits();
+              }}
               capturedHandle={capturedHandle ?? undefined}
               showQuickBar={!capturedHandle}
               onDelete={selectedAnnotations.length === 1 ? () => {
@@ -622,6 +642,7 @@ export function PdfImportedAnnotationOverlay({
                 void drainKeyboardEdits();
               } : undefined}
               onAngle={rotation => {
+                if(!canEdit) return;
                 const after = clampImportedAnnotationToPage({...selectedAnnotation,rotation},pageWidth,pageHeight);
                 if (!importedAnnotationGeometryChanged(selectedAnnotation,after)) return;
                 replaceAnnotation(after);

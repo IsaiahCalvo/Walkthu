@@ -1,3 +1,4 @@
+import { rgbHex } from "./pdf-imported-shape-source-paint";
 import type { ImportedShapeFrame } from "@/lib/imported-shape-frame";
 
 export type RawPdfAnnotation = {
@@ -9,7 +10,8 @@ export type RawPdfAnnotation = {
   contents?: string;
   color?: Uint8ClampedArray | number[];
   interiorColor?: Uint8ClampedArray | number[];
-  borderStyle?: { width?: number };
+  opacity?: number;
+  borderStyle?: { width?: number; style?: number; dashArray?: number[] };
   annotationFlags?: number;
   hasAppearance?: boolean;
   modificationDate?: string;
@@ -39,6 +41,7 @@ export type PdfImportedAnnotation = {
   height: number;
   rotation: number;
   hidden?: boolean;
+  style?: import("@/lib/imported-pdf-annotation-edit-contract").ImportedPdfAnnotationStyle;
   sourceFrame?: ImportedShapeFrame;
   sourceBox?: { left: number; top: number; width: number; height: number };
   editRevision?: number;
@@ -52,6 +55,10 @@ export type PdfImportedAnnotation = {
     annotationFlags?: number;
     hasAppearance?: boolean;
     hasInteriorColor?: boolean;
+    fillColor?: string;
+    viewportScale?: number;
+    opacity?: number;
+    lineStyle?: "dotted" | "dashed";
     modificationDate?: string;
   };
 };
@@ -237,7 +244,12 @@ export function mapPdfAnnotation(
       borderWidth: annotation.borderStyle?.width,
       annotationFlags: annotation.annotationFlags,
       hasAppearance: annotation.hasAppearance,
-      ...(annotation.interiorColor?.length ? {hasInteriorColor:true} : {}),
+      ...(/^(square|circle)$/i.test(subtype) ? {viewportScale} : {}),
+      ...(annotation.opacity !== undefined ? {opacity:annotation.opacity} : {}),
+      ...(annotation.borderStyle?.style===2 ? {lineStyle: (annotation.borderStyle.dashArray?.[0]??3) < (annotation.borderStyle.dashArray?.[1]??0) ? "dotted" : "dashed"} as const : {}),
+      ...(annotation.interiorColor && annotation.interiorColor.length >= 3 ? {
+        hasInteriorColor:true,fillColor: rgbHex(annotation.interiorColor)
+      } : {}),
       modificationDate: annotation.modificationDate,
     },
   };

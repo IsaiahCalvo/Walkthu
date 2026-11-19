@@ -14,6 +14,7 @@ import {
 } from "./coordinate-space";
 import { frameRotatedImportedAppearance, framedImportedContent } from "./imported-appearance-frame";
 import { PdfExportError } from "./errors";
+import { hasImportedShapePaint, importedEditAppearance } from "./imported-edit-appearance";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
 const PDFJS_REF_PATTERN = /^([1-9]\d*)R(\d*)$/;
@@ -129,8 +130,18 @@ export function applyImportedPdfAnnotationEdits(
     const rotation = normalizePageRotation(page.getRotation()?.angle ?? 0);
     const rect = pctRectToPdfRect(edit.box, media, rotation);
     const sourceRect = annotation.lookup(PDFName.of("Rect"));
+    let paintedAppearance = appearance;
+    if (hasImportedShapePaint(edit.style)) {
+      const normal = importedEditAppearance(pdfDoc, page, annotation, edit.style, subtype.decodeText(), rect);
+      paintedAppearance = appearance.clone(pdfDoc.context);
+      for (const state of ["N", "R", "D"]) {
+        const key = PDFName.of(state);
+        if (appearance.lookup(key) === normalAppearance) paintedAppearance.set(key, normal);
+      }
+      annotation.set(PDFName.of("AP"), paintedAppearance);
+    }
     if (edit.rotationDeg !== 0 || framedImportedContent(normalAppearance, sourceRect)) {
-      const frame = frameRotatedImportedAppearance(pdfDoc, appearance, rect, edit.rotationDeg, sourceRect);
+      const frame = frameRotatedImportedAppearance(pdfDoc, paintedAppearance, rect, edit.rotationDeg, sourceRect);
       annotation.set(PDFName.of("AP"), frame.appearance);
       annotation.set(PDFName.of("Rect"), pdfDoc.context.obj(frame.rect));
     } else {

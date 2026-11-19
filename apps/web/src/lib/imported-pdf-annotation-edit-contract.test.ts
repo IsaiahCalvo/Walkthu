@@ -1,3 +1,4 @@
+import { validImportedPdfAnnotationStyle } from "./imported-pdf-annotation-style";
 import { describe, expect, it } from "vitest";
 import {
   encodedImportedPdfAnnotationEditBytes,
@@ -121,4 +122,11 @@ describe("imported PDF annotation edit contract", () => {
       Number.POSITIVE_INFINITY,
     );
   });
+});
+
+it("accepts saved shape settings and rejects non-JSON or out-of-range paint", () => {
+  expect(validImportedPdfAnnotationStyle({ color: "#ff00ff", borderOpacity: .5, cloudIntensity: 5 })).toBe(true);
+  for (const value of [new Date(), [], { widthPx: 0 }, { fillOpacity: 1.1 }, { fillColor: "red" }, { lineStyle: ["solid"] }, { text: new Map() }]) {
+    expect(validImportedPdfAnnotationStyle(value)).toBe(false);
+  }
 });

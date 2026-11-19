@@ -11,6 +11,16 @@ import { afterEach, describe, expect, it } from "vitest";
 import { useState } from "react";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
 
+import { SelectionModeProvider, useSelectionMode } from "./selection/selection-mode";
+
+function ImportedShapePick() {
+  const { showImportedShape } = useSelectionMode();
+  return <>
+    <button onClick={() => showImportedShape("page-1", "shape-ellipse")}>Pick circle</button>
+    <button onClick={() => showImportedShape("page-1", null)}>Clear picked mark</button>
+  </>;
+}
+
 function ToolbarHarness() {
   const [activeTool, setActiveTool] = useState<ToolId>("pan");
   return (
@@ -40,6 +50,21 @@ function PortaledToolbarHarness() {
 afterEach(cleanup);
 
 describe("ViewerToolbar Survey layout", () => {
+  it("shows the picked imported shape tool while Select stays active", () => {
+    render(
+      <SelectionModeProvider isActive activeTool="select" onSelectTool={() => undefined}>
+        <ViewerToolbar activeTool="select" onToolChange={() => undefined} />
+        <ImportedShapePick />
+      </SelectionModeProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Pick circle" }));
+    expect(screen.getByRole("button", { name: "Ellipse tool" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Select tool" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("group", { name: "Selection mode" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Clear picked mark" }));
+    expect(screen.getByRole("group", { name: "Selection mode" })).toBeTruthy();
+  });
+
   it("ports the sub tool row into the rail-bounded viewer slot", () => {
     render(<PortaledToolbarHarness />);
     const slot = screen.getByTestId("subrow-slot");
