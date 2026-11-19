@@ -15,6 +15,7 @@ import {
   type ReactElement,
 } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PdfImportedAnnotationSelectionBox } from "./pdf-imported-annotation-overlay-components";
 import { PdfImportedAnnotationOverlay } from "./pdf-imported-annotation-overlay";
 import { ImportedPdfAnnotationEditProvider } from "./pdf-imported-annotation-overlay-edit-context";
 import type { PdfImportedAnnotation } from "./pdf-imported-annotations";
@@ -318,6 +319,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(
       document.querySelector("[data-pdf-imported-annotation-selection-box]"),
     ).toBeNull();
+    expect(screen.queryByRole("toolbar", { name: "Selection actions" })).toBeNull();
     fireEvent.pointerDown(hitTarget, { pointerId: 4, clientX: 20, clientY: 20 });
     fireEvent.pointerMove(hitTarget, { pointerId: 4, clientX: 40, clientY: 40 });
     fireEvent.pointerUp(hitTarget, { pointerId: 4, clientX: 40, clientY: 40 });
@@ -887,7 +889,24 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(drawImage.mock.calls[0]?.[1]).toBe(20);
   });
 
-  it("hides a selected imported annotation on Delete and persists it", async () => {
+  it("keeps a captured side handle mounted across the small-mark threshold until release", () => {
+    const box = (width: number, moving: boolean) => (
+      <PdfImportedAnnotationSelectionBox
+        selectedAnnotation={annotation()}
+        selectedBox={{ left: 10, top: 10, width, height: 55 }}
+        capturedHandle={moving ? "resize-w" : undefined}
+        onAngle={vi.fn()} startDrag={vi.fn()} moveDrag={vi.fn()} stopDrag={vi.fn()}
+      />
+    );
+    const { rerender } = rtlRender(box(70, false));
+    const west = screen.getByRole("button", { name: "Resize imported PDF annotation resize-w" });
+    rerender(box(25, true));
+    expect(screen.getByRole("button", { name: "Resize imported PDF annotation resize-w" })).toBe(west);
+    rerender(box(25, false));
+    expect(screen.queryByRole("button", { name: "Resize imported PDF annotation resize-w" })).toBeNull();
+  });
+
+  it.each(["keyboard", "toolbar"])("hides a selected imported annotation through the %s and persists it", async (source) => {
     mocks.commit.mockResolvedValueOnce({
       ok: true,
       idempotent: false,
@@ -909,7 +928,13 @@ describe("PdfImportedAnnotationOverlay", () => {
     });
     renderEditable(<StatefulEditableOverlay />);
 
-    fireEvent.keyDown(window, { key: "Delete" });
+    if (source === "keyboard") {
+      fireEvent.keyDown(window, { key: "Delete" });
+    } else {
+      expect(screen.queryByRole("button", { name: "Duplicate" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Line" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    }
 
     await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(1));
     expect(mocks.commit.mock.calls[0]?.[0].edits[0]).toMatchObject({
@@ -1323,7 +1348,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(onSelectionChange).toHaveBeenCalledWith(["note-1"]);
   });
 
-  it("renders selection handles and clears selection on Escape", () => {
+  it("shows only corner handles on a small box and clears selection on Escape", () => {
     const onSelect = vi.fn();
     renderEditable(
       <PdfImportedAnnotationOverlay
@@ -1340,7 +1365,7 @@ describe("PdfImportedAnnotationOverlay", () => {
     );
 
     expect(document.querySelector("[data-pdf-imported-annotation-selection-box]")).toBeTruthy();
-    expect(document.querySelectorAll("[data-pdf-imported-annotation-handle]")).toHaveLength(8);
+    expect(document.querySelectorAll("[data-pdf-imported-annotation-handle]")).toHaveLength(4);
     expect(
       document
         .querySelector("[data-pdf-imported-annotation-selection-box]")

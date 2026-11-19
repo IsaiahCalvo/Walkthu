@@ -22,7 +22,7 @@ export function closeTabAndActivateFallback({
 
   const fallbackTab =
     closingIndex === activeIndex
-      ? (tabs[closingIndex - 1] ?? tabs[closingIndex + 1] ?? null)
+      ? (tabs[closingIndex + 1] ?? tabs[closingIndex - 1] ?? null)
       : null;
 
   closeWalkthroughViewer(closingTab.walkthroughId);

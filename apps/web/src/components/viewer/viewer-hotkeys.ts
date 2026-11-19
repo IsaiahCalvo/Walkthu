@@ -8,6 +8,15 @@ export function getViewerToolHotkey(key: string): ToolId | null {
   return toolKeyTable()[key.toLowerCase()] ?? null;
 }
 
+const MEASURE_CODES = { KeyL: "measure-length", KeyA: "measure-area", KeyP: "measure-perimeter" } as const;
+
+/** Alt changes the typed letter on macOS, so Survey reads its physical key first. */
+export function getMeasureHotkey(event: KeyboardEvent): ToolId | null {
+  if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return null;
+  const code = event.code || `Key${event.key.toUpperCase()}`;
+  return Object.hasOwn(MEASURE_CODES, code) ? MEASURE_CODES[code as keyof typeof MEASURE_CODES] : null;
+}
+
 export function isSpacePanHotkey(key: string, code: string): boolean {
   return key === " " || code === "Space";
 }

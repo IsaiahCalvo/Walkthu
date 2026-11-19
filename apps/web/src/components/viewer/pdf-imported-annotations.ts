@@ -1,3 +1,5 @@
+import type { ImportedShapeFrame } from "@/lib/imported-shape-frame";
+
 export type RawPdfAnnotation = {
   id?: string;
   subtype?: string;
@@ -6,6 +8,7 @@ export type RawPdfAnnotation = {
   contentsObj?: { str?: string };
   contents?: string;
   color?: Uint8ClampedArray | number[];
+  interiorColor?: Uint8ClampedArray | number[];
   borderStyle?: { width?: number };
   annotationFlags?: number;
   hasAppearance?: boolean;
@@ -36,6 +39,7 @@ export type PdfImportedAnnotation = {
   height: number;
   rotation: number;
   hidden?: boolean;
+  sourceFrame?: ImportedShapeFrame;
   sourceBox?: { left: number; top: number; width: number; height: number };
   editRevision?: number;
   inkPaths?: Array<Array<{ x: number; y: number }>>;
@@ -47,6 +51,7 @@ export type PdfImportedAnnotation = {
     borderWidth?: number;
     annotationFlags?: number;
     hasAppearance?: boolean;
+    hasInteriorColor?: boolean;
     modificationDate?: string;
   };
 };
@@ -232,6 +237,7 @@ export function mapPdfAnnotation(
       borderWidth: annotation.borderStyle?.width,
       annotationFlags: annotation.annotationFlags,
       hasAppearance: annotation.hasAppearance,
+      ...(annotation.interiorColor?.length ? {hasInteriorColor:true} : {}),
       modificationDate: annotation.modificationDate,
     },
   };

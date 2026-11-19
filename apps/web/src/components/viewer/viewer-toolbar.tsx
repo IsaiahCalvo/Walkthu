@@ -1,6 +1,10 @@
 "use client";
 
 import useLoadoutTransition, { useLeavingRow, useRowCrossfade } from "@/vendor/survey-toolbar/hooks/useLoadoutTransition";
+import { useSelectionMode } from "./selection/selection-mode";
+import { cycleLassoMode } from "@/vendor/survey-selection/lassoGeometry";
+import { SELECT_MODE_OPTIONS, getSelectModeIconName } from "@/vendor/survey-selection/selectModes";
+import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-context";
 import { usePhoneWidth } from "./use-phone-width";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
@@ -160,6 +164,7 @@ export const VIEWER_TOOLS: Array<{
     label: "Measure area",
     ariaLabel: "Measure area tool",
   },
+  { id: "measure-perimeter", icon: "measure-perimeter", label: "Measure perimeter", ariaLabel: "Measure perimeter tool" },
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
     id: "callout",
@@ -231,7 +236,9 @@ const SURVEY_TOOL_ICON: Partial<Record<IconName | "draw-group" | "shapes-group" 
   "shape-polyline": "polyline",
   "shape-polygon": "polygon",
   "shape-cloud": "cloud",
-  "measure-length": "measure",
+  "measure-length": "measure-length",
+  "measure-area": "measure-area",
+  "measure-perimeter": "measure-perimeter",
   "survey-text": "text-box",
   "survey-callout": "callout",
   stamp: "stamp",
@@ -246,7 +253,6 @@ export function ViewerToolIcon({
 }: {
   icon: IconName | "draw-group" | "shapes-group" | "text-group";
 }) {
-  const stroke = lineAttrs();
   const survey = SURVEY_TOOL_ICON[icon];
   if (survey) {
     return <MaskedToolIcon src={`/survey-icons/tools/${survey}.svg`} className="h-4 w-4" />;
@@ -257,13 +263,6 @@ export function ViewerToolIcon({
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
           <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <circle cx="12" cy="12" r="3.6" fill="currentColor" />
-        </svg>
-      );
-    case "measure-area":
-      return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-          <path d="M4 4h16v16H4z" {...stroke} strokeDasharray="3 2" />
-          <path d="M8 16V8l8 8V8" {...stroke} />
         </svg>
       );
     default:
@@ -283,7 +282,10 @@ const DRAW_TOOLS = VIEWER_TOOLS.filter((tool) =>
 function isShapeGroupTool(tool: ToolId) {
   return isShapeTool(tool) || isPathTool(tool) || isMeasureTool(tool);
 }
-const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeGroupTool(tool.id));
+// All measurement kinds share one physical button in the Shapes group.
+const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) =>
+  isMeasureTool(tool.id) ? tool.id === "measure-length" : isShapeGroupTool(tool.id),
+);
 const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["text", "callout", "stamp", "text-highlight"] as ToolId[]).includes(tool.id),
 );
@@ -311,6 +313,9 @@ const TOOL_BUTTON =
   "flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[background-color,color] duration-150 ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--hover)] hover:text-[var(--text-1)] active:bg-[var(--pressed)] active:duration-0 data-[active=true]:text-[var(--accent)] aria-pressed:text-[var(--accent)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] disabled:hover:bg-transparent";
 
 // These names select the matching path data in Survey's motion code.
+const selectionModeIcons = {
+  rectangle: "selection-cursor-rounded", lasso: "lasso-select-rounded", text: "text-select-rounded",
+} as const;
 const morphGlyph: Partial<Record<ToolId, string>> = {
   pen: "pen", highlighter: "highlighter", eraser: "eraser",
   "shape-rect": "rect", "shape-ellipse": "ellipse", "shape-polygon": "polygon",
@@ -348,6 +353,7 @@ function ToolbarToolButton({
 const MEASURE_OPTIONS: { id: MeasureToolId; label: string }[] = [
   { id: "measure-length", label: "Length" },
   { id: "measure-area", label: "Area" },
+  { id: "measure-perimeter", label: "Perimeter" },
 ];
 
 /**
@@ -372,6 +378,7 @@ function MeasureMenuButton({
           ref={buttonRef}
           type="button"
           aria-label="Measure"
+          aria-pressed={armed}
           aria-haspopup="menu"
           aria-expanded={open}
           data-active={armed}
@@ -379,7 +386,9 @@ function MeasureMenuButton({
           onClick={() => setOpen((next) => !next)}
           className={TOOL_BUTTON}
         >
-          <MaskedToolIcon src="/survey-icons/tools/measure.svg" className="h-4 w-4" />
+          {armed
+            ? <ViewerToolIcon icon={activeTool} />
+            : <MaskedToolIcon src="/survey-icons/tools/measure.svg" className="h-4 w-4" />}
         </button>
       </ToolButtonTooltip>
       {open ? (
@@ -393,7 +402,7 @@ function MeasureMenuButton({
                 aria-label="Measure"
                 className="chrome-menu"
                 data-side={side}
-                style={{ "--chrome-menu-field-w": "160px" } as CSSProperties}
+                style={{ "--chrome-menu-field-w": "230px", "--chrome-menu-row-h": "40px", "--chrome-menu-pad": "4px" } as CSSProperties}
               >
                 {MEASURE_OPTIONS.map((option) => (
                   <MenuOption
@@ -406,7 +415,8 @@ function MeasureMenuButton({
                       setOpen(false);
                     }}
                   >
-                    {option.label}
+                    <span>{option.label}</span>
+                    <kbd className="ml-auto font-sans text-[11px] text-[var(--text-3)]">Alt+Shift+{option.label[0]}</kbd>
                   </MenuOption>
                 ))}
                 <MenuOption
@@ -415,13 +425,9 @@ function MeasureMenuButton({
                   sample={<MaskedToolIcon src="/survey-icons/tools/ruler.svg" className="h-4 w-4" />}
                   onPick={() => {
                     setOpen(false);
-                    // The page listens for this only while a measure tool is
-                    // armed, so arm Length first and ask once it is listening.
-                    if (!armed) onPick("measure-length");
-                    window.setTimeout(
-                      () => window.dispatchEvent(new CustomEvent(MEASURE_SET_SCALE_EVENT)),
-                      armed ? 0 : 60,
-                    );
+                    window.dispatchEvent(new CustomEvent(MEASURE_SET_SCALE_EVENT, {
+                      detail: { armLength: () => onPick("measure-length") },
+                    }));
                   }}
                 >
                   Page scale…
@@ -457,11 +463,21 @@ export function ViewerToolbar({
     activeViewer.walkthroughId,
     activeViewer.isActive,
   );
-  const activeGroup = isShapeGroupTool(activeTool)
+  const selection = useSelectionMode();
+  const { hasPickedNode, setToolbarSlot } = useNodeSelectionToolbar();
+  const selecting = activeTool === "select" || activeTool === "pan";
+  const strokePicked = selecting && Boolean(selectedStrokeStyle);
+  const nodePicked = selecting && hasPickedNode && !selectedStrokeStyle;
+  const pickedTool = strokePicked && selectedStrokeStyle
+    ? selectedStrokeStyle.textKind ?? (selectedStrokeStyle.shapeKind
+        ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
+    : null;
+  const contextTool = VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id ?? activeTool;
+  const activeGroup = isShapeGroupTool(contextTool)
     ? "shapes"
-    : DRAW_TOOLS.some((tool) => tool.id === activeTool)
+    : DRAW_TOOLS.some((tool) => tool.id === contextTool)
       ? "draw"
-      : TEXT_TOOLS.some((tool) => tool.id === activeTool)
+      : TEXT_TOOLS.some((tool) => tool.id === contextTool)
         ? "text"
       : activeTool === "place-node"
         ? "node"
@@ -481,7 +497,11 @@ export function ViewerToolbar({
   }
 
   const panTool = VIEWER_TOOLS.find((tool) => tool.id === "pan")!;
-  const selectTool = VIEWER_TOOLS.find((tool) => tool.id === "select")!;
+  const selectedMode = SELECT_MODE_OPTIONS.find((option) => option.mode === selection.mode)!;
+  const selectTool = {
+    ...VIEWER_TOOLS.find((tool) => tool.id === "select")!,
+    label: `${selectedMode.label}  ${selectedMode.hint}`,
+  };
   const nodeTool = VIEWER_TOOLS.find((tool) => tool.id === "place-node")!;
   const drawTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastDrawTool) ?? DRAW_TOOLS[0];
@@ -516,13 +536,32 @@ export function ViewerToolbar({
     activeTool === "stamp" ||
     activeTool === "text-highlight" ||
     isShapeGroupTool(activeTool);
-  const strokePicked = activeTool === "select" && Boolean(selectedStrokeStyle);
+  const selectOptionsOn = activeTool === "select" && !strokePicked;
+  const selectionButtons = (
+    <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-1.5">
+      {SELECT_MODE_OPTIONS.map((option) => (
+        <ToolButtonTooltip key={option.mode} label={`${option.label}  ${option.hint}`}>
+          <button
+            type="button"
+            aria-label={option.label}
+            aria-pressed={selection.mode === option.mode}
+            data-morph-icon={getSelectModeIconName(option.mode)}
+            data-tool-switch="true"
+            className={TOOL_BUTTON}
+            onClick={() => selection.choose(option.mode)}
+          >
+            <MaskedToolIcon src={`/survey-icons/tools/${selectionModeIcons[option.mode]}.svg`} className="h-4 w-4" />
+          </button>
+        </ToolButtonTooltip>
+      ))}
+    </div>
+  );
   // Survey's second bar: the settings of the armed tool or the picked mark.
   // It only shows when it has something to say.
-  const hasSubRow =
-    !isReadonly && (annotationToolOn || strokePicked || activeGroup === "node");
-
   const isPhone = usePhoneWidth();
+  const touchLasso = isPhone && selectOptionsOn && selection.mode === "lasso";
+  const hasSubRow = touchLasso ||
+    (!isReadonly && (annotationToolOn || strokePicked || nodePicked || activeGroup === "node"));
   const motionEnabled = activeViewer.isActive && !isPhone;
   const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null);
   const [toolLayer, setToolLayer] = useState<HTMLDivElement | null>(null);
@@ -541,7 +580,23 @@ export function ViewerToolbar({
     >
       <div ref={setSettings} className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
+        {touchLasso ? (
+          <div role="group" aria-label="Lasso options" className="flex items-center gap-1.5">
+            {(["add", "subtract"] as const).map((operation) => (
+              <button key={operation} type="button" aria-pressed={selection.operation === operation}
+                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)]"
+                onClick={() => selection.setOperation(selection.operation === operation ? "replace" : operation)}>
+                {operation}
+              </button>
+            ))}
+            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)]"
+              onClick={() => selection.setLassoMode(cycleLassoMode(selection.lassoMode))}>
+              {selection.lassoMode}
+            </button>
+          </div>
+        ) : null}
         {activeGroup === "node" ? nodeDock : null}
+        {nodePicked ? <div ref={setToolbarSlot} /> : null}
         {annotationToolOn ? (
           <AnnotationToolDock activeTool={activeTool as Parameters<typeof AnnotationToolDock>[0]["activeTool"]} placement="command-bar" />
         ) : null}
@@ -593,6 +648,7 @@ export function ViewerToolbar({
               activeTool={activeTool}
               onClick={handleClick}
             />
+            {isReadonly && selectOptionsOn ? selectionButtons : null}
             {!isReadonly ? (
               <>
                 <ToolbarToolButton
@@ -636,18 +692,24 @@ export function ViewerToolbar({
                 </ToolButtonTooltip>
                 <div className="relative flex shrink-0 items-center">
                   <div ref={setToolSlot} className="flex items-center gap-1.5">
+                    {selectOptionsOn ? (
+                      <>
+                        <span className="chrome-divider" aria-hidden="true" />
+                        {selectionButtons}
+                      </>
+                    ) : null}
                     {setTools.length > 0 ? (
                       <>
                         <span className="chrome-divider" aria-hidden="true" />
                         <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
                           {setTools.map((tool) =>
-                            tool.id === "measure-area" ? null : tool.id === "measure-length" ? (
-                              <MeasureMenuButton key="measure" activeTool={activeTool} onPick={handleClick} />
+                            tool.id === "measure-length" ? (
+                              <MeasureMenuButton key="measure" activeTool={contextTool} onPick={handleClick} />
                             ) : (
                               <ToolbarToolButton
                                 key={tool.id}
                                 tool={tool}
-                                activeTool={activeTool}
+                                activeTool={contextTool}
                                 onClick={handleClick}
                               />
                             ),
@@ -967,13 +1029,14 @@ function useSelectedStrokeStyle(
       addWalkthroughEventListener(
         "walkthrough.stroke.selectionStyle.changed",
         ({ detail }) => {
+          if (detail.walkthroughId !== walkthroughId) return;
           setSelectionState({
             walkthroughId: detail.walkthroughId,
             style: detail.selection,
           });
         },
       ),
-    [],
+    [walkthroughId],
   );
   return isActive &&
     walkthroughId &&

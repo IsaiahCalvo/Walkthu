@@ -97,7 +97,7 @@ describe("TabShell close integration", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Some walkthrough content didn’t load")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Close tab" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Close / }));
 
     expect(closeTabMock).toHaveBeenCalledWith(1);
     expect(screen.queryByTestId("viewer")).toBeNull();

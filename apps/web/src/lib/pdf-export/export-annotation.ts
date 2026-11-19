@@ -1,3 +1,4 @@
+import type { MeasureKind, MeasureScale } from "@/lib/measure/measure-scale";
 import type { TextFormat } from "@/lib/text-format";
 // Normalized, storage-agnostic annotation model consumed by the pdf-export
 // adapters. Walkthrough's on-disk shape (AnnotationStroke percent points,
@@ -116,6 +117,7 @@ export type ExportHighlight = {
 };
 
 export type ExportText = {
+  corners?: PctPoint[];
   type: "text";
   id: string;
   leftPct: number;
@@ -140,9 +142,9 @@ export type ExportText = {
 export type ExportMeasureLabel = {
   type: "measure-label";
   id: string;
-  kind: "length" | "area";
+  kind: MeasureKind;
   points: PctPoint[];
-  scale?: { ptPerUnit: number; unit: "in" | "ft" | "yd" | "mm" | "cm" | "m"; label: string };
+  scale?: MeasureScale;
   color: string;
 };
 

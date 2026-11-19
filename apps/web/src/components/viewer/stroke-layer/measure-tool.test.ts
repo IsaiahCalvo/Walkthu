@@ -61,6 +61,23 @@ describe("measure tool", () => {
     ).toBeNull();
   });
 
+  it("counts the closing side once and labels the middle of a saved perimeter", () => {
+    const corners = [
+      { xPct: 0.25, yPct: 0.25 }, { xPct: 0.75, yPct: 0.25 },
+      { xPct: 0.75, yPct: 0.75 }, { xPct: 0.25, yPct: 0.75 },
+    ];
+    const size = { width: 720, height: 360 };
+    expect(measuredValuePt("perimeter", corners, size)).toBe(1080);
+    const stroke = measurementStroke({ kind: "perimeter", corners, scale: quarter, ...style });
+    expect(stroke?.shape).toEqual({ kind: "polygon" });
+    expect(stroke?.points).toEqual([...corners, corners[0]]);
+    expect(stroke?.measure?.kind).toBe("perimeter");
+    expect(measurementLabel("perimeter", stroke!.points, quarter, size)).toEqual({
+      text: `60' 0"`, xPct: 0.5, yPct: 0.5, angle: 0,
+    });
+    expect(measurementStroke({ kind: "perimeter", corners: corners.slice(0, 2), scale: quarter, ...style })).toBeNull();
+  });
+
   it("reads lengths from paper size, not screen size", () => {
     // Half of a 36" sheet is 18 paper inches: 72 ft at 1/4" = 1'.
     const points = [{ xPct: 0.25, yPct: 0.5 }, { xPct: 0.75, yPct: 0.5 }];

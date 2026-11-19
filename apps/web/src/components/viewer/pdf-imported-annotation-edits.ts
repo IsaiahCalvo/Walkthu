@@ -135,6 +135,7 @@ export function restoreImportedPdfAnnotationSource(
     ...annotation,
     ...sourceBox,
     rotation: 0,
+    ...annotation.sourceFrame,
     hidden: false,
     editRevision: 0,
   };

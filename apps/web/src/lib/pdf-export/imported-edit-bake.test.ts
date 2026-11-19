@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  degrees,
   PDFArray,
   PDFDict,
   PDFDocument,
@@ -9,6 +10,7 @@ import {
 } from "pdf-lib";
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
+import { IMPORTED_SHAPE_FRAME_TAG, readImportedShapeFrame } from "../imported-shape-frame";
 import { PDF_EXPORT_LIMITS } from "./limits";
 
 function pdfjsId(ref: { objectNumber: number; generationNumber: number }) {
@@ -318,6 +320,81 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
     await pdfjsDocument.destroy();
   });
 
+  it.each([0, 90])("renders an imported 37° rectangle around its center on a %i° page", async (pageAngle) => {
+    const document = await PDFDocument.create();
+    const page = document.addPage([200, 200]);
+    page.setRotation(degrees(pageAngle));
+    const form = document.context.register(document.context.flateStream(
+      "/Ink cs 1 0 0 sc 5 10 22 11 re f",
+      {
+        Type: "XObject", Subtype: "Form", BBox: [5, 10, 27, 21], Matrix: [2, 0, 0, 3, 7, 11],
+        Resources: { ColorSpace: { Ink: PDFName.of("DeviceRGB") } },
+      },
+    ));
+    const target = document.context.register(document.context.obj({
+      Type: "Annot", Subtype: "Square", Rect: [10, 10, 32, 21],
+      Contents: PDFString.of("Keep the survey note"), AP: { N: form, R: form },
+    }));
+    page.node.set(PDFName.of("Annots"), document.context.obj([target]));
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    let bytes: Uint8Array = await document.save();
+    for (const angle of [37, 68, 0]) {
+      const result = (await bakeAnnotationsIntoPdf(bytes, {}, {
+        returnAudit: true,
+        importedEdits: [edit(pdfjsId(target), {
+          hidden: false, rotationDeg: angle,
+          box: { leftPct: .2, topPct: .4, widthPct: .6, heightPct: .2 },
+        })],
+      })) as BakeResult;
+      bytes = result.bytes;
+      const doc = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+      try {
+        const exported = await doc.getPage(1);
+        const [annotation] = await exported.getAnnotations();
+        expect(annotation).toMatchObject({ id: pdfjsId(target), hasAppearance: true, subtype: "Square" });
+        expect(annotation.contentsObj.str).toBe("Keep the survey note");
+        const viewport = exported.getViewport({ scale: 1 });
+        const [x1, y1, x2, y2] = viewport.convertToViewportRectangle(annotation.rect);
+        const ops = await exported.getOperatorList();
+        const frame = readImportedShapeFrame(ops, ops.fnArray.indexOf(pdfjs.OPS.beginAnnotation), {
+          left: Math.min(x1!, x2!), top: Math.min(y1!, y2!), width: Math.abs(x2! - x1!), height: Math.abs(y2! - y1!),
+        }, viewport.rotation);
+        expect(frame).toEqual({
+          left: expect.closeTo(40), top: expect.closeTo(80), width: expect.closeTo(120),
+          height: expect.closeTo(40), rotation: expect.closeTo(angle),
+        });
+        const factory = doc.canvasFactory as {
+          create(width: number, height: number): { canvas: HTMLCanvasElement; context: CanvasRenderingContext2D };
+        };
+        const { canvas, context } = factory.create(viewport.width, viewport.height);
+        await exported.render({ canvas, viewport, annotationMode: pdfjs.AnnotationMode.ENABLE }).promise;
+        const rgb = (x: number, y: number) => Array.from(context.getImageData(x, y, 1, 1).data).slice(0, 3);
+        const dx = 45 * Math.cos(angle * Math.PI / 180);
+        const dy = 45 * Math.sin(angle * Math.PI / 180);
+        expect(rgb(100, 100)).toEqual([255, 0, 0]);
+        expect(rgb(100 + dx, 100 + dy)).toEqual([255, 0, 0]);
+        expect(rgb(100 - dx, 100 - dy)).toEqual([255, 0, 0]);
+        expect(rgb(100 + dy, 100 - dx)).toEqual([255, 255, 255]);
+        expect(rgb(100 - dy, 100 + dx)).toEqual([255, 255, 255]);
+      } finally {
+        await doc.destroy();
+      }
+    }
+  });
+
+  it.each([
+    { tag: "ForeignArt", matrix: [1, 0, 0, 1, 0, 0], height: 10 },
+    { tag: IMPORTED_SHAPE_FRAME_TAG, matrix: [-1, 0, 0, 1, 0, 0], height: 10 },
+    { tag: IMPORTED_SHAPE_FRAME_TAG, matrix: [1, 0, 0.5, 1, 0, 0], height: 10 },
+    { tag: IMPORTED_SHAPE_FRAME_TAG, matrix: [1, 0, 0, 1, 0, 0], height: 15 },
+  ])("preserves conventional selection for unrecognized appearance geometry ($tag, $matrix, $height)", ({ tag, matrix, height }) => {
+    const ops = {
+      fnArray: [80, 70, 10, 12],
+      argsArray: [["4R", null, null, matrix], [tag], [], [20, 0, 0, 10, 0, 0]],
+    };
+    expect(readImportedShapeFrame(ops, 0, { left: 2, top: 5, width: 20, height }, 0)).toBeUndefined();
+  });
+
   it("removes hidden edits for every controlled subtype", async () => {
     for (const subtype of [
       "Circle",
@@ -373,8 +450,7 @@ describe("bakeAnnotationsIntoPdf — imported PDF edits", () => {
         "StrikeOut",
         "Underline",
       ].map((subtype) => ({ subtype, rotationDeg: 0, appearance: "stream" })),
-      { subtype: "Square", rotationDeg: 1, appearance: "stream" },
-      { subtype: "Circle", rotationDeg: 90, appearance: "stream" },
+      { subtype: "Square", rotationDeg: Number.NaN, appearance: "stream" },
       { subtype: "Square", rotationDeg: 0, appearance: "missing" },
       { subtype: "Circle", rotationDeg: 0, appearance: "stateful" },
     ] as const;

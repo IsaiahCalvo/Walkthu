@@ -1,26 +1,6 @@
 "use client";
 
-// Node Dock — floating bottom-center picker shown when the Node tool is active
-// (toolbar click or `N` hotkey). Lets the user pick the "Default" node OR any
-// category from the active template's node types.
-//
-// Layout, left → right:
-//   [ Default tile ]  [ Template selector ]  [ category tiles… ]  [ +N more chip ]
-//
-// Per design notes:
-// - Every tile shows its label underneath the glyph (no inline labels, no kbd badge).
-// - Active tile gets a thin accent underline.
-// - Hover gets a subtle background/border tint — no vertical-lift transform.
-// - Template selector and "+N more" chip are always visible, never hidden.
-// - Template selector is a custom drop-up menu that matches the app's dark
-//   chrome (the native <select> rendered with one item visible at a time and
-//   didn't fit the rest of the UI).
-// - Glyphs are optional. A node renders its `iconSignedUrl` if set; otherwise
-//   it's just a colored ring around the fill. The dock mirrors that — no
-//   fabricated first-letter.
-//
-// Diagnostic seam: `[node-dock]` — fires on tile selection, template change,
-// dropdown open/close, and the "+N more" click.
+// The placement and selected-node bars share category tiles and their order.
 
 import {
   useEffect,
@@ -46,6 +26,7 @@ import {
   writeOrderSnapshot,
 } from "./node-dock-model";
 import { useReorderGlide } from "@/lib/drag-motion";
+import { AnchoredLayer, DismissBarrier } from "./markup-style-controls";
 import { DockTile, NodeDockCategoryTile } from "./node-dock-tile";
 import { TemplateDropup } from "./node-dock-template-dropup";
 
@@ -56,6 +37,7 @@ type Props = {
   selectedNodeTypeId: string | null;
   onTemplateChange: (templateId: string | null) => void;
   onNodeTypeChange: (nodeTypeId: string | null) => void;
+  resetCategoryOnTemplateChange?: boolean;
   visibleTileLimit?: number;
   placement?: "floating" | "command-bar";
 };
@@ -67,6 +49,7 @@ export function NodeDock({
   selectedNodeTypeId,
   onTemplateChange,
   onNodeTypeChange,
+  resetCategoryOnTemplateChange = true,
   visibleTileLimit = DEFAULT_VISIBLE_TILE_LIMIT,
   placement = "floating",
 }: Props) {
@@ -116,6 +99,8 @@ export function NodeDock({
   );
   const [overflowOpen, setOverflowOpen] = useState(false);
   const dockRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   // Tiles swap as a held one passes them; they slide, never jump.
   useReorderGlide(
     dockRef,
@@ -204,7 +189,7 @@ export function NodeDock({
       to: nextId,
     });
     onTemplateChange(nextId);
-    onNodeTypeChange(null);
+    if (resetCategoryOnTemplateChange) onNodeTypeChange(null);
     setOverflowOpen(false);
   }
 
@@ -217,29 +202,12 @@ export function NodeDock({
     return () => clearLongPress();
   }, []);
 
-  useEffect(() => {
-    if (!overflowOpen) return;
-    function onDocPointer(event: PointerEvent) {
-      if (!dockRef.current) return;
-      if (!dockRef.current.contains(event.target as Node)) setOverflowOpen(false);
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOverflowOpen(false);
-    }
-    document.addEventListener("pointerdown", onDocPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDocPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [overflowOpen]);
-
   return (
     <div
       ref={dockRef}
       data-testid="node-dock"
       className={placement === "command-bar"
-        ? "flex items-stretch gap-2 px-1 py-0.5"
+        ? "flex h-[35px] items-stretch gap-2 px-1"
         : "absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-stretch gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-1 py-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.55)]"}
       // The bar's second row scrolls on its own. A max width here, against a
       // row that sizes to its content, squeezed every tile and cut the names.
@@ -259,7 +227,6 @@ export function NodeDock({
         templates={templates}
         activeTemplateId={activeTemplate?.id ?? null}
         onChange={handleTemplateChange}
-        placement={placement}
       />
 
       {visibleCategories.map((nodeType) => (
@@ -277,29 +244,46 @@ export function NodeDock({
 
       <div className="relative flex">
         {overflowOpen && overflowCategories.length > 0 ? (
-          <div
-            role="menu"
-            className={`absolute right-0 z-40 grid max-h-[240px] w-[236px] grid-cols-3 gap-0.5 overflow-y-auto rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_10px_24px_rgba(0,0,0,0.55)] ${placement === "command-bar" ? "top-full mt-1" : "bottom-full mb-1"}`}
-            style={{
-              width: `${overflowWidth}px`,
-              gridTemplateColumns: `repeat(${overflowColumns}, minmax(0, 1fr))`,
-            }}
-          >
-            {overflowCategories.map((nodeType) => (
-              <NodeDockCategoryTile
-                key={nodeType.id}
-                nodeType={nodeType}
-                selectedNodeTypeId={selectedNodeTypeId}
-                draggingId={draggingId}
-                onPick={handlePickCategory}
-                onPointerDown={startLongPress}
-                onPointerMove={handleDragMove}
-                onPointerEnd={endDrag}
-              />
-            ))}
-          </div>
+          <>
+            <DismissBarrier active insideRefs={[menuRef, moreRef]} onDismiss={() => setOverflowOpen(false)} menu />
+            <AnchoredLayer anchorRef={moreRef} align="center">
+              {(side) => (
+                <div
+                  ref={menuRef}
+                  role="group"
+                  aria-label="More node categories"
+                  data-side={side}
+                  className="chrome-menu gap-0.5"
+                  style={{
+                    display: "grid",
+                    width: overflowWidth,
+                    gridTemplateColumns: `repeat(${overflowColumns}, minmax(0, 1fr))`,
+                    maxHeight: 240,
+                    overflowY: "auto",
+                  }}
+                >
+                  {overflowCategories.map((nodeType) => (
+                    <NodeDockCategoryTile
+                      key={nodeType.id}
+                      nodeType={nodeType}
+                      selectedNodeTypeId={selectedNodeTypeId}
+                      draggingId={draggingId}
+                      onPick={handlePickCategory}
+                      onPointerDown={startLongPress}
+                      onPointerMove={handleDragMove}
+                      onPointerEnd={endDrag}
+                    />
+                  ))}
+                </div>
+              )}
+            </AnchoredLayer>
+          </>
         ) : null}
         <button
+          ref={moreRef}
+          disabled={!overflowCount}
+          aria-expanded={overflowOpen}
+          aria-label="More categories"
           type="button"
           onClick={handleMoreClick}
           className="flex min-w-[28px] flex-col items-center justify-center rounded-sm border border-transparent px-1 text-[var(--text-muted)] transition-colors hover:border-[var(--border-2)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-primary)]"

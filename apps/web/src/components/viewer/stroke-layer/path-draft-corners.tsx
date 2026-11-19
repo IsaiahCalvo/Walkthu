@@ -1,0 +1,43 @@
+import { closesRing, type PathDraft } from "./path-tool";
+
+type Props = {
+  draft: PathDraft;
+  pageWidth: number;
+  pageHeight: number;
+  screenToLocal: number;
+  onFinish: (draft: PathDraft) => void;
+};
+
+/** Survey marks the last point with a tick, and closed shapes also offer the first. */
+export function PathDraftCorners({ draft, pageWidth, pageHeight, screenToLocal, onFinish }: Props) {
+  const closed = closesRing(draft.tool);
+  const ready = draft.points.length >= (closed ? 3 : 2);
+  const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  return draft.points.map((point, index) => {
+    const last = index === draft.points.length - 1;
+    const finish = ready && (last || (closed && index === 0));
+    return (
+      <g key={index} data-path-corner={index}
+        transform={`translate(${point.xPct * pageWidth} ${point.yPct * pageHeight}) scale(${screenToLocal})`}>
+        {finish ? (
+          <g
+            data-path-finish={last ? "finish" : "close"}
+            aria-label={last ? "Finish path" : "Close shape"}
+            role="button"
+            style={{ pointerEvents: "auto", cursor: "pointer" }}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              event.stopPropagation();
+              event.preventDefault();
+              onFinish(draft);
+            }}
+          >
+            <circle r={coarse ? 24 : 20} fill="transparent" />
+            <circle r={9.5} fill="var(--accent)" stroke="white" strokeWidth={2} />
+            <path d="M-4.6 0.23 -1.2 3.31 4.83 -3.91" fill="none" stroke="white" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        ) : <circle r={3} fill="white" stroke="var(--accent)" strokeWidth={1.5} />}
+      </g>
+    );
+  });
+}

@@ -42,7 +42,8 @@ export function isToolId(value: unknown): value is ToolId {
     value === "shape-polygon" ||
     value === "shape-cloud" ||
     value === "measure-length" ||
-    value === "measure-area"
+    value === "measure-area" ||
+    value === "measure-perimeter"
   );
 }
 

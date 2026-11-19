@@ -1,3 +1,4 @@
+import { visibleLineSegments } from "@/lib/markup-geometry/line-curve";
 import {
   diff,
   intersection,
@@ -51,17 +52,23 @@ export type EraseStrokeResult =
 
 type PixelPoint = { x: number; y: number };
 
+export function visibleGeometry(stroke: CanonicalAnnotationStroke | StrokeGeometry) {
+  const geometry = canonicalGeometry(stroke);
+  if (geometry?.type !== "centerline" || !stroke.shape?.midpoint) return geometry;
+  return { type: "centerline" as const, segments: visibleLineSegments(geometry.segments, stroke.shape.midpoint) };
+}
+
 export function strokeSegments(
   stroke: AnnotationStroke | StrokeGeometry,
 ): StrokePoint[][] {
-  const geometry = canonicalGeometry(stroke);
+  const geometry = visibleGeometry(stroke);
   return geometry?.type === "centerline" ? geometry.segments : [];
 }
 
 export function strokeGeometryPoints(
   stroke: CanonicalAnnotationStroke | StrokeGeometry,
 ): StrokePoint[] {
-  const geometry = canonicalGeometry(stroke);
+  const geometry = visibleGeometry(stroke);
   if (!geometry) return [];
   return geometry.type === "centerline"
     ? geometry.segments.flat()
@@ -106,7 +113,7 @@ export function eraseStrokeGeometry({
   eraserRadiusPx: number;
   screenToPageScale: number;
 }): EraseStrokeResult {
-  const sourceGeometry = canonicalGeometry(stroke);
+  const sourceGeometry = visibleGeometry(stroke);
   if (!sourceGeometry || !validStyle(stroke)) {
     return { kind: "rejected", reason: "invalid-stroke" };
   }

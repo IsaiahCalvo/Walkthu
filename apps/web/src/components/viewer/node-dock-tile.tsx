@@ -140,11 +140,12 @@ export function DockTile({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
       title={title}
+      aria-pressed={active}
       data-active={active}
       data-node-dock-node-id={nodeId}
       data-glide-key={nodeId}
       data-drag-lifted={dragging ? "" : undefined}
-      className={`relative flex min-w-[44px] max-w-[92px] flex-col items-center justify-center gap-1 rounded-sm border border-transparent px-1.5 py-0.5 transition-colors ${
+      className={`relative flex min-w-[44px] max-w-[92px] flex-col items-center justify-center gap-0.5 rounded-sm border border-transparent px-1.5 transition-colors ${
         dragging
           ? ""
           : active
@@ -207,7 +208,7 @@ export function DockTile({
         ) : null}
       </span>
       <span
-        className="max-w-full truncate text-[10px] font-medium leading-tight text-[var(--text-primary)]"
+        className="max-w-full truncate text-[10px] font-medium leading-3 text-[var(--text-primary)]"
         title={label}
       >
         {label}

@@ -17,6 +17,7 @@ export type TabActions = {
   openWalkthrough(walkthroughId: string, name: string): void;
   closeTab(index: number): void;
   setActive(index: number): void;
+  reorderTabs(fromId: string, toId: string): void;
 };
 
 const HOME_ONLY: TabId[] = [{ kind: "home" }];
@@ -205,13 +206,13 @@ export function useTabState(): UseTabStateReturn {
           const tabs = prev.tabs.filter((_, i) => i !== index);
           // Active-index recompute:
           //  - if we closed before the active tab, shift it left by 1
-          //  - if we closed the active tab, fall back to the previous tab
+          //  - prefer the next drawing, then the previous drawing, then Home
           //  - clamp to [0, tabs.length - 1]
           let activeIndex = prev.activeIndex;
           if (index < prev.activeIndex) {
             activeIndex = prev.activeIndex - 1;
           } else if (index === prev.activeIndex) {
-            activeIndex = Math.max(0, prev.activeIndex - 1);
+            activeIndex = Math.min(prev.activeIndex, tabs.length - 1);
           }
           activeIndex = Math.max(0, Math.min(activeIndex, tabs.length - 1));
           return { tabs, activeIndex };
@@ -227,6 +228,20 @@ export function useTabState(): UseTabStateReturn {
     });
   }
 
+  function reorderTabs(fromId: string, toId: string) {
+    setState((prev) => {
+      const indexOf = (id: string) => prev.tabs.findIndex((tab) => tab.kind === "walkthrough" && tab.walkthroughId === id);
+      const from = indexOf(fromId);
+      const to = indexOf(toId);
+      if (from < 0 || to < 0 || from === to) return prev;
+      const active = prev.tabs[prev.activeIndex]!;
+      const tabs = [...prev.tabs];
+      const [moved] = tabs.splice(from, 1);
+      tabs.splice(to, 0, moved!);
+      return { tabs, activeIndex: tabs.indexOf(active) };
+    });
+  }
+
   function setActive(index: number) {
     setState((prev) => {
       if (index < 0 || index >= prev.tabs.length) return prev;
@@ -239,6 +254,7 @@ export function useTabState(): UseTabStateReturn {
     openWalkthrough,
     nameTabs,
     closeTab,
+    reorderTabs,
     setActive,
     applyHydratedTabs,
   };

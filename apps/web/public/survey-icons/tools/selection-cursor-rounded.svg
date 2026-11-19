@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-labelledby="title desc">
+  <title id="title">Box select</title>
+  <desc id="desc">A cursor over the corner of a dashed selection box.</desc>
+  <!--
+    2026-10-02 (owner pick): Hugeicons "Cursor Rectangle Selection 02" (MIT),
+    replacing the bare arrow. Every Box Select surface (desktop tool bar and
+    its Box / Lasso / Text toggle, phone rail and strip, the tool-group morph)
+    draws this file through Icon `selectCursor`.
+    Optical balance, measured like the 2026-10-02 Select-trio pass: the
+    Hugeicons drawing runs edge to edge (ink 21.5 units) where the set sits in
+    a 19.5-20 envelope, so it is scaled 0.93 about the centre (ink 20.1,
+    centred on 12, 12) and stroked 1.61, which resolves to the house 1.5.
+    Lasso Select draws the same cursor, at the same size and place.
+  -->
+  <g
+    transform="translate(12 12) scale(0.93) translate(-12 -12)"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.61"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M14.5352 11.0865L18.5575 12.6605C20.8775 13.5683 22.0375 14.0222 21.9991 14.7422C21.9606 15.4622 20.75 15.7924 18.3288 16.4527C17.6079 16.6493 17.2475 16.7476 16.9976 16.9976C16.7476 17.2475 16.6493 17.6079 16.4527 18.3288C15.7924 20.75 15.4622 21.9606 14.7422 21.9991C14.0222 22.0375 13.5683 20.8775 12.6605 18.5575L11.0865 14.5352C10.136 12.1062 9.6608 10.8918 10.2763 10.2763C10.8918 9.6608 12.1062 10.136 14.5352 11.0865Z" />
+    <path d="M2 8.5V11.5M11.5 2H8.5M8.5 18H9M18 9V8.5M4.5 18C3.11929 18 2 16.8807 2 15.5M2 4.5C2 3.11929 3.11929 2 4.5 2M18 4.5C18 3.11929 16.8807 2 15.5 2" />
+  </g>
+</svg>

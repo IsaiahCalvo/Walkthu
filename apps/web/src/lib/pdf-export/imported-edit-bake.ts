@@ -12,6 +12,7 @@ import {
   normalizePageRotation,
   pctRectToPdfRect,
 } from "./coordinate-space";
+import { frameRotatedImportedAppearance, framedImportedContent } from "./imported-appearance-frame";
 import { PdfExportError } from "./errors";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
 
@@ -108,7 +109,7 @@ export function applyImportedPdfAnnotationEdits(
       !(annotation instanceof PDFDict) ||
       !(subtype instanceof PDFName) ||
       (subtype.decodeText() !== "Square" && subtype.decodeText() !== "Circle") ||
-      edit.rotationDeg !== 0
+      !Number.isFinite(edit.rotationDeg)
     ) {
       throw new PdfExportError(
         "A transformed imported PDF annotation is not supported by this export.",
@@ -119,7 +120,7 @@ export function applyImportedPdfAnnotationEdits(
       appearance instanceof PDFDict
         ? appearance.lookup(PDFName.of("N"))
         : null;
-    if (!isValidNormalFormAppearance(normalAppearance)) {
+    if (!(appearance instanceof PDFDict) || !isValidNormalFormAppearance(normalAppearance)) {
       throw new PdfExportError(
         "A transformed imported PDF annotation has no supported normal appearance.",
       );
@@ -127,10 +128,14 @@ export function applyImportedPdfAnnotationEdits(
     const media = displayedPageBox(page.getMediaBox(), page.getCropBox());
     const rotation = normalizePageRotation(page.getRotation()?.angle ?? 0);
     const rect = pctRectToPdfRect(edit.box, media, rotation);
-    annotation.set(
-      PDFName.of("Rect"),
-      pdfDoc.context.obj([rect.x1, rect.y1, rect.x2, rect.y2]),
-    );
+    const sourceRect = annotation.lookup(PDFName.of("Rect"));
+    if (edit.rotationDeg !== 0 || framedImportedContent(normalAppearance, sourceRect)) {
+      const frame = frameRotatedImportedAppearance(pdfDoc, appearance, rect, edit.rotationDeg, sourceRect);
+      annotation.set(PDFName.of("AP"), frame.appearance);
+      annotation.set(PDFName.of("Rect"), pdfDoc.context.obj(frame.rect));
+    } else {
+      annotation.set(PDFName.of("Rect"), pdfDoc.context.obj([rect.x1, rect.y1, rect.x2, rect.y2]));
+    }
     annotation.delete(PDFName.of("RD"));
     const sourceFlags = annotation.lookup(PDFName.of("F"));
     const flags = sourceFlags instanceof PDFNumber ? sourceFlags.asNumber() : 0;

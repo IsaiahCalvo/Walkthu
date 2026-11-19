@@ -283,7 +283,7 @@ export function useStrokeAnnotationState(
     };
   }, [markAnnotationsDeletedFromEvent, ownsActiveViewer, walkthroughId, withGroups]);
 
-  const effectiveByPage = useMemo(
+  const recordsByPage = useMemo(
     () =>
       mergeEffectiveAnnotations(
         loadedAnnotationsByPage,
@@ -299,6 +299,20 @@ export function useStrokeAnnotationState(
     ],
   );
 
+  // A stored page scale is sheet metadata. Keep it out of pick, paint and markup lists.
+  const { effectiveByPage, scaleRecords } = useMemo(() => {
+    const effectiveByPage: Record<string, AnnotationRecord[]> = {};
+    const scaleRecords: Record<string, AnnotationRecord> = {};
+    for (const [page, rows] of Object.entries(recordsByPage)) {
+      effectiveByPage[page] = rows.filter((row) => {
+        if (!row.stroke.pageScale) return true;
+        if (!scaleRecords[page] || row.updated_at >= scaleRecords[page].updated_at) scaleRecords[page] = row;
+        return false;
+      });
+    }
+    return { effectiveByPage, scaleRecords };
+  }, [recordsByPage]);
+
   useEffect(() => {
     effectiveByPageRef.current = effectiveByPage;
   }, [effectiveByPage]);
@@ -313,6 +327,7 @@ export function useStrokeAnnotationState(
 
   return {
     effectiveByPage,
+    scaleRecords,
     selectedAnnotationIds,
     addOptimisticAnnotation,
     replaceOptimisticAnnotation,

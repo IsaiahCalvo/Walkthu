@@ -112,8 +112,11 @@ export type AnnotationStrokeShape = {
   text?: CanonicalAnnotationStroke["text"];
   shape?: CanonicalAnnotationStroke["shape"];
   measure?: AnnotationMeasure;
+  pageScale?: CanonicalAnnotationStroke["pageScale"];
   textMarkup?: TextMarkup;
   stackOrder?: number;
+  /** Rotation of the selection frame; the saved points are already turned. */
+  rotationDeg?: number;
   locked?: boolean;
   groupId?: string;
   /** Layers (Nightly): none means the default layer. */

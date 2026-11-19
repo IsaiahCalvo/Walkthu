@@ -1,5 +1,5 @@
 import type { AnnotationPoint } from "@/lib/annotation-mutation";
-import { canonicalGeometry, type CanonicalAnnotationStroke } from "./geometry-eraser";
+import { canonicalGeometry, visibleGeometry, type CanonicalAnnotationStroke } from "./geometry-eraser";
 
 /**
  * Copy, cut, paste and duplicate for saved marks (Survey's right-click menu
@@ -27,7 +27,7 @@ export function markCanCopy(stroke: Pick<CanonicalAnnotationStroke, "textMarkup"
 }
 
 function allPoints(stroke: CanonicalAnnotationStroke): AnnotationPoint[] {
-  const geometry = canonicalGeometry(stroke);
+  const geometry = visibleGeometry(stroke);
   if (geometry?.type === "centerline") return geometry.segments.flat();
   if (geometry?.type === "outline") return geometry.polygons.flat(2);
   return stroke.points;
@@ -100,7 +100,7 @@ export function shiftMark(
             polygon.map((ring) => ring.map(move)),
           ),
         };
-  return { ...stroke, points: stroke.points.map(move), geometry };
+  return { ...stroke, ...(stroke.shape?.midpoint ? { shape: { ...stroke.shape, midpoint: move(stroke.shape.midpoint) } } : {}), points: stroke.points.map(move), geometry };
 }
 
 /**

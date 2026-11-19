@@ -6,6 +6,7 @@ import {
   isValidMeasureScale,
   measureLabelPt,
   polygonAreaPt,
+  polygonPerimeterPt,
   polylineLengthPt,
   type MeasureKind,
   type MeasureScale,
@@ -15,16 +16,16 @@ import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 import type { StrokePoint } from "./stroke-path";
 
 /**
- * Length and Area measure tools. They draw like Polyline and Polygon (click
+ * Length, Area, and Perimeter measure tools. They draw like Polyline and Polygon (click
  * corners, double-click or Enter to finish) and save a line, polyline or
  * polygon carrying { measure: { kind, scale } }, as Survey does. The page
  * size in PDF points comes from the page element, so a length is the same
  * at any zoom and on any screen.
  */
-export const MEASURE_TOOL_IDS = ["measure-length", "measure-area"] as const;
+export const MEASURE_TOOL_IDS = ["measure-length", "measure-area", "measure-perimeter"] as const;
 export type MeasureToolId = (typeof MEASURE_TOOL_IDS)[number];
 
-/** Fired by the tool dock's Set scale button; open strokes layers listen. */
+/** The active page handles the Measure menu’s Page scale command. */
 export const MEASURE_SET_SCALE_EVENT = "walkthru:measure-set-scale";
 
 export type PageSizePt = { width: number; height: number };
@@ -34,7 +35,9 @@ export function isMeasureTool(tool: string): tool is MeasureToolId {
 }
 
 export function measureKindForTool(tool: MeasureToolId): MeasureKind {
-  return tool === "measure-area" ? "area" : "length";
+  if (tool === "measure-area") return "area";
+  if (tool === "measure-perimeter") return "perimeter";
+  return "length";
 }
 
 /** Reads data-page-width-pt / data-page-height-pt from the page wrapper. */
@@ -66,16 +69,16 @@ export function measurementStroke({
 }: {
   kind: MeasureKind;
   corners: StrokePoint[];
-  scale: MeasureScale;
+  scale?: MeasureScale;
   color: string;
   widthPx: number;
   lineStyle?: "solid" | "dashed" | "dotted";
 }): AnnotationStroke | null {
-  if (!isValidMeasureScale(scale)) return null;
+  if (scale !== undefined && !isValidMeasureScale(scale)) return null;
   const distinct = distinctCount(corners);
   let points: StrokePoint[];
   let shapeKind: "line" | "polyline" | "polygon";
-  if (kind === "area") {
+  if (kind !== "length") {
     if (distinct < 3) return null;
     points = [...corners, corners[0]!];
     shapeKind = "polygon";
@@ -92,7 +95,7 @@ export function measurementStroke({
     widthPx,
     lineStyle,
     shape: { kind: shapeKind },
-    measure: { kind, scale: { ...scale } },
+    measure: scale ? { kind, scale: { ...scale } } : { kind },
   } satisfies AnnotationStroke;
   const normalized = normalizeAnnotationStroke(stroke);
   return normalized.ok ? normalized.value : null;
@@ -105,7 +108,9 @@ export function measuredValuePt(
   size: PageSizePt,
 ) {
   const pts = toPtPoints(corners, size);
-  return kind === "area" ? polygonAreaPt(pts) : polylineLengthPt(pts);
+  if (kind === "area") return polygonAreaPt(pts);
+  if (kind === "perimeter") return polygonPerimeterPt(pts);
+  return polylineLengthPt(pts);
 }
 
 export function formatMeasurement(kind: MeasureKind, valuePt: number, scale: MeasureScale | undefined) {
@@ -141,7 +146,16 @@ export function measurementLabel(
   };
 }
 
-/** The page's scale: the one on its most recently saved measurement. */
+/** A page scale set before the first measurement uses the existing DB scale record. */
+export function pageScaleStroke(scale: MeasureScale): AnnotationStroke {
+  const points = [{ xPct: 0, yPct: 0 }, { xPct: 0, yPct: 0 }];
+  return {
+    points, geometry: { type: "centerline", segments: [points] },
+    color: "#000000", widthPx: 1, opacity: 0, locked: true, pageScale: { ...scale },
+  };
+}
+
+/** Older sheets keep the page scale on their most recent measurement. */
 export function pageMeasureScale(annotations: ReadonlyArray<AnnotationRecord>): MeasureScale | null {
   let newest: { at: string; scale: MeasureScale } | null = null;
   for (const annotation of annotations) {
@@ -153,7 +167,7 @@ export function pageMeasureScale(annotations: ReadonlyArray<AnnotationRecord>): 
   return newest?.scale ?? null;
 }
 
-function sameScale(a: MeasureScale | undefined, b: MeasureScale) {
+export function sameMeasureScale(a: MeasureScale | undefined, b: MeasureScale) {
   return Boolean(a && a.ptPerUnit === b.ptPerUnit && a.unit === b.unit && a.label === b.label);
 }
 
@@ -165,7 +179,7 @@ export function restampMeasurements(
   const changes: Array<{ annotation: AnnotationRecord; stroke: AnnotationStroke }> = [];
   for (const annotation of annotations) {
     const measure = annotation.stroke.measure;
-    if (!measure || sameScale(measure.scale, scale)) continue;
+    if (!measure || sameMeasureScale(measure.scale, scale)) continue;
     if (annotation.id.startsWith("optimistic-")) continue;
     changes.push({
       annotation,

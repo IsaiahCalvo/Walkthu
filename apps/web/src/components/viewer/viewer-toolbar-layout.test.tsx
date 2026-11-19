@@ -57,15 +57,22 @@ describe("ViewerToolbar Survey layout", () => {
     ).toBeNull();
   });
 
-  it("arms Length or Area from Survey's one Measure menu", () => {
+  it("arms each measurement from one menu and shows the chosen glyph", () => {
     render(<ToolbarHarness />);
     fireEvent.click(screen.getByRole("button", { name: "Shape tools" }));
     expect(screen.queryByRole("button", { name: "Measure area tool" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Measure" }));
     expect(screen.getByRole("option", { name: "Page scale…" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("option", { name: "Area" }));
-    expect(screen.getByRole("button", { name: "Measure" }).getAttribute("data-active")).toBe("true");
-    expect(screen.queryByRole("option", { name: "Area" })).toBeNull();
+    for (const name of ["Area", "Length", "Perimeter"]) {
+      const option = screen.getByRole("option", { name });
+      const optionIcon = option.querySelector(".chrome-menu__sample")?.innerHTML;
+      fireEvent.click(option);
+      const button = screen.getByRole("button", { name: "Measure" });
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+      expect(button.innerHTML).toContain(optionIcon);
+      expect(screen.queryByRole("option", { name })).toBeNull();
+      fireEvent.click(button);
+    }
   });
 
   it("keeps tool names in the shared tooltip instead of the buttons", () => {
