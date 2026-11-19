@@ -13,12 +13,21 @@ import {
   type PageTextData,
   type PdfDocumentLike,
 } from "./floor-rail-pdf";
+import { searchMatchStarts } from "./search-match-options";
 import { RailIcon } from "./floor-rail-icons";
 import { useViewerActiveState } from "./viewer-active-state";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
-const SEARCH_DEBOUNCE_MS = 200;
+const SEARCH_DEBOUNCE_MS = 120;
+type SearchOptions = { matchCase: boolean; wholeWord: boolean };
+const defaultOptions: SearchOptions = { matchCase: false, wholeWord: false };
+// The rail unmounts when collapsed. Its text cache belongs to one open drawing.
+const lastSearch = new WeakMap<
+  Map<string, Promise<PageTextData | null>>,
+  { query: string; options: SearchOptions }
+>();
+
 const MAX_RENDERED_SEARCH_ROWS = 120;
 const RAIL_PANEL_BG = "var(--bg-elev-1)";
 const RAIL_HOVER_BG = "var(--bg-elev-2)";
@@ -132,6 +141,7 @@ const SearchResultRow = memo(function SearchResultRow({
 });
 
 export function SearchPanel({
+  visible = true,
   entries,
   searchResults,
   activeSearchResultId,
@@ -141,6 +151,7 @@ export function SearchPanel({
   pdfCache,
   pageTextCache,
 }: {
+  visible?: boolean;
   entries: SheetEntry[];
   searchResults: RailSearchResult[];
   activeSearchResultId: string | null;
@@ -151,13 +162,23 @@ export function SearchPanel({
   pageTextCache: Map<string, Promise<PageTextData | null>>;
 }) {
   const activeViewer = useViewerActiveState();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => lastSearch.get(pageTextCache)?.query ?? "");
+  const [options, setOptions] = useState(() => lastSearch.get(pageTextCache)?.options ?? defaultOptions);
+  const pendingFirstMatch = useRef(false);
   const [isSearching, setIsSearching] = useState(false);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
   const inputRef = useRef<HTMLInputElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const searchRunRef = useRef(0);
-  const normalizedQuery = query.trim().toLowerCase();
+  const trimmedQuery = query.trim();
+  useEffect(() => {
+    lastSearch.set(pageTextCache, { query, options });
+  }, [pageTextCache, query, options]);
+
+  useEffect(() => {
+    if (visible && activeViewer.isActive) inputRef.current?.focus({ preventScroll: true });
+    else pendingFirstMatch.current = false;
+  }, [visible, activeViewer.isActive]);
   const activeIndex = activeSearchResultId
     ? searchResults.findIndex((result) => result.id === activeSearchResultId)
     : searchResults.length > 0
@@ -173,7 +194,7 @@ export function SearchPanel({
     searchRunRef.current = runId;
 
     const timer = window.setTimeout(async () => {
-      if (!normalizedQuery) {
+      if (!trimmedQuery) {
         onSearchResultsChange([]);
         onActiveSearchResultChange(null);
         setIsSearching(false);
@@ -185,6 +206,7 @@ export function SearchPanel({
         (entry) => entry.assetFormat === "pdf" && entry.signedUrl,
       );
       const results: RailSearchResult[] = [];
+      let publishedCount = 0;
       setIsSearching(true);
       setProgress({ current: 0, total: pdfEntries.length });
 
@@ -192,24 +214,23 @@ export function SearchPanel({
         if (searchRunRef.current !== runId) return;
         const entry = pdfEntries[index];
         const pageData = await loadPageTextData(entry, pdfCache, pageTextCache);
+        if (searchRunRef.current !== runId) return;
         if (!pageData?.text) {
           setProgress({ current: index + 1, total: pdfEntries.length });
           continue;
         }
 
         const text = pageData.text;
-        const lowerText = text.toLowerCase();
-        let matchIndex = lowerText.indexOf(normalizedQuery);
-        while (matchIndex !== -1) {
+        for (const matchIndex of searchMatchStarts(text, trimmedQuery, options)) {
           const { snippet, matchIndex: snippetMatchIndex } = createSnippet(
             text,
             matchIndex,
-            matchIndex + normalizedQuery.length,
+            matchIndex + trimmedQuery.length,
           );
           const rectangles = buildRectanglesForMatch(
             pageData,
             matchIndex,
-            normalizedQuery.length,
+            trimmedQuery.length,
           );
           results.push({
             id: `${entry.key}:${matchIndex}:${results.length}`,
@@ -218,30 +239,37 @@ export function SearchPanel({
             pageIndex: entry.pageIndex,
             sheetNumber: entry.sheetNumber,
             matchIndex,
-            length: normalizedQuery.length,
+            length: trimmedQuery.length,
             snippet,
             snippetMatchIndex,
             rectangles,
             bounds: calculateSearchBounds(rectangles),
           });
-          matchIndex = lowerText.indexOf(normalizedQuery, matchIndex + 1);
         }
 
         setProgress({ current: index + 1, total: pdfEntries.length });
-        if ((index + 1) % 3 === 0) onSearchResultsChange([...results]);
+        if (results.length > publishedCount && (publishedCount === 0 || (index + 1) % 3 === 0)) {
+          onSearchResultsChange([...results]);
+          if (publishedCount === 0) onActiveSearchResultChange(results[0].id);
+          publishedCount = results.length;
+        }
       }
 
       if (searchRunRef.current === runId) {
-        onSearchResultsChange(results);
-        onActiveSearchResultChange(results[0]?.id ?? null);
+        if (publishedCount !== results.length || !results.length) onSearchResultsChange(results);
+        if (!results.length) onActiveSearchResultChange(null);
         setIsSearching(false);
       }
     }, SEARCH_DEBOUNCE_MS);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      searchRunRef.current++;
+    };
   }, [
     entries,
-    normalizedQuery,
+    trimmedQuery,
+    options,
     onActiveSearchResultChange,
     onSearchResultsChange,
     pageTextCache,
@@ -255,12 +283,31 @@ export function SearchPanel({
       ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [activeIndex]);
 
-  const clearSearch = useCallback(() => {
-    setQuery("");
+  const resetResults = useCallback((searching: boolean) => {
+    pendingFirstMatch.current = false;
+    searchRunRef.current++;
     onSearchResultsChange([]);
     onActiveSearchResultChange(null);
-    inputRef.current?.focus();
+    setIsSearching(searching);
+    setProgress({ current: 0, total: 0 });
   }, [onActiveSearchResultChange, onSearchResultsChange]);
+
+  function changeQuery(value: string) {
+    if (value.trim() !== trimmedQuery) resetResults(Boolean(value.trim()));
+    setQuery(value);
+  }
+
+  function toggleOption(option: keyof SearchOptions) {
+    resetResults(Boolean(trimmedQuery));
+    setOptions((current) => ({ ...current, [option]: !current[option] }));
+    inputRef.current?.focus({ preventScroll: true });
+  }
+
+  const clearSearch = useCallback(() => {
+    setQuery("");
+    resetResults(false);
+    inputRef.current?.focus();
+  }, [resetResults]);
 
   const navigateToIndex = useCallback(
     (index: number) => {
@@ -273,6 +320,13 @@ export function SearchPanel({
     },
     [onActiveSearchResultChange, onJumpToSearchResult, searchResults],
   );
+
+  // Survey remembers Enter during a scan. Consume it as soon as the first sheet has a match.
+  useEffect(() => {
+    if (!pendingFirstMatch.current || !searchResults.length || !activeViewer.isActive || !visible) return;
+    pendingFirstMatch.current = false;
+    navigateToIndex(0);
+  }, [searchResults, navigateToIndex, activeViewer.isActive, visible]);
 
   const shortcutStateRef = useRef<{
     clearSearch: () => void;
@@ -308,9 +362,10 @@ export function SearchPanel({
         (event.ctrlKey || event.metaKey) &&
         !event.altKey &&
         event.key.toLowerCase() === "g";
-      if (event.key === "Enter" && isInputFocused && state.hasResults) {
+      if (event.key === "Enter" && isInputFocused && !event.isComposing) {
         event.preventDefault();
-        state.navigateStep(event.shiftKey ? -1 : 1);
+        if (state.hasResults) state.navigateStep(event.shiftKey ? -1 : 1);
+        else if (!event.shiftKey && inputRef.current?.value.trim()) pendingFirstMatch.current = true;
       }
       if ((event.key === "F3" || isCmdOrCtrlG) && state.hasResults) {
         event.preventDefault();
@@ -347,7 +402,8 @@ export function SearchPanel({
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            aria-label="Search text in PDF"
+            onChange={(event) => changeQuery(event.target.value)}
             placeholder="Search text in PDF..."
             className="w-full rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] py-2 pl-9 pr-8 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
           />
@@ -363,6 +419,24 @@ export function SearchPanel({
           ) : null}
         </div>
 
+        <div role="group" aria-label="Search options" className="mt-2 flex gap-1">
+          {(["matchCase", "wholeWord"] as const).map((key) => {
+            const label = key === "matchCase" ? "Match case" : "Whole word";
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-label={label}
+                data-tip={label}
+                aria-pressed={options[key]}
+                onClick={() => toggleOption(key)}
+                className="h-6 min-w-7 rounded px-1.5 text-xs text-[var(--text-muted)] hover:bg-[var(--state-hover)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
+              >
+                {key === "matchCase" ? "Aa" : <u className="underline-offset-2">ab</u>}
+              </button>
+            );
+          })}
+        </div>
         {searchResults.length > 0 ? (
           <div className="mt-[10px] flex items-center justify-between rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-2 py-[6px]">
             <div
@@ -422,7 +496,7 @@ export function SearchPanel({
       >
         {isSearching ? (
           <div className="p-5 text-center text-[13px] text-[var(--text-muted)]">
-            Searching... ({progress.current}/{progress.total} sheets)
+            {progress.total ? `Searching... (${progress.current}/${progress.total} sheets)` : "Searching..."}
           </div>
         ) : null}
         {!isSearching && query && searchResults.length === 0 ? (
@@ -435,7 +509,7 @@ export function SearchPanel({
             Enter a search term to find text in the PDF
           </div>
         ) : null}
-        {!isSearching && searchResults.length > 0 ? (
+        {searchResults.length > 0 ? (
           <div className="flex flex-col gap-[2px]">
             {renderedResultWindow.startIndex > 0 ? (
               <button
