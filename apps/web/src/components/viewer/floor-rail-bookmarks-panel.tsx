@@ -19,12 +19,9 @@ import {
   BookmarkGroupModal,
 } from "./floor-rail-bookmark-create-controls";
 import { BookmarkRow } from "./floor-rail-bookmark-row";
-import {
-  FONT_FAMILY,
-  RAIL_ACCENT,
-  RAIL_HOVER_BG,
-  RAIL_TEXT_MUTED,
-} from "./floor-rail-bookmark-styles";
+import { FONT_FAMILY } from "./floor-rail-bookmark-styles";
+import { SIDE_HEAD_BUTTON, SidePanelActions } from "./side-panel-head";
+import { buttonClass } from "../dialog-look";
 import { RailIcon } from "./floor-rail-icons";
 import { useFloorRailBookmarks } from "./use-floor-rail-bookmarks";
 
@@ -96,23 +93,17 @@ export function BookmarksPanel({
       className="flex h-full flex-col bg-[var(--bg-chrome)]"
       style={{ fontFamily: FONT_FAMILY }}
     >
-      <div className="flex items-center justify-between border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-3">
-        <h3 className="m-0 text-[13px] font-semibold text-[var(--text-primary)]">
-          Bookmarks
-        </h3>
+      <SidePanelActions>
         <button
           type="button"
           onClick={() => bookmarks.setIsEditMode((current) => !current)}
-          className="flex items-center gap-1 rounded-md px-[10px] py-[6px] text-[12px] font-medium"
-          style={{
-            background: bookmarks.isEditMode ? RAIL_ACCENT : RAIL_HOVER_BG,
-            color: bookmarks.isEditMode ? "var(--on-accent)" : "var(--text-primary)",
-          }}
+          aria-pressed={bookmarks.isEditMode}
+          className={bookmarks.isEditMode ? buttonClass("primary", "xs") : SIDE_HEAD_BUTTON}
         >
-          <RailIcon name="edit" size={12} color={RAIL_TEXT_MUTED} />
+          {bookmarks.isEditMode ? null : <RailIcon name="edit" size={12} color="currentColor" />}
           {bookmarks.isEditMode ? "Done" : "Edit"}
         </button>
-      </div>
+      </SidePanelActions>
 
       <p id="bookmark-reorder-instructions" className="sr-only">
         Drag to move. With focus on a reorder handle, use Up and Down to move

@@ -16,7 +16,6 @@ import { useReorderGlide } from "@/lib/drag-motion";
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
 const RAIL_ACCENT = "var(--accent)";
-const RAIL_ACCENT_BG = "var(--accent-bg)";
 
 export type SheetThumbnailRecord = {
   src: string;
@@ -646,20 +645,27 @@ export function SheetsPanel({
                   : undefined
               }
               data-drag-lifted={dragKey === entry.key ? "" : undefined}
-              className="relative w-full cursor-grab overflow-hidden rounded-md border-2 p-0 text-left transition-colors active:cursor-grabbing"
+              aria-current={isSelected ? "page" : undefined}
+              // Survey's page card: a 200px page centred in the panel, a coral
+              // frame on the open one, a hairline on the rest (a white page
+              // on a white panel needs an edge in light mode).
+              className="relative flex w-full cursor-grab justify-center rounded-[4px] p-1 text-left active:cursor-grabbing"
               style={{
-                background: isSelected ? RAIL_ACCENT_BG : "transparent",
-                // A white page on a white panel needs an edge in light mode.
-                borderColor: isSelected ? RAIL_ACCENT : "var(--border-1)",
                 // No iOS picture callout or text selection on a hold.
                 WebkitTouchCallout: "none",
                 WebkitUserSelect: "none",
                 userSelect: "none",
               }}
             >
-              <div data-drag-keep-fill className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[10px] font-semibold text-[var(--text-secondary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+              <span
+                className="relative block w-[200px] max-w-full rounded-[2px] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)]"
+                style={{
+                  boxShadow: isSelected ? `0 0 0 2px ${RAIL_ACCENT}` : "0 0 0 1px var(--border-1)",
+                }}
+              >
+              <span data-drag-keep-fill className="absolute right-[6px] top-[6px] z-[1] flex h-5 w-5 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[10px] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
                 {entry.sheetNumber}
-              </div>
+              </span>
               <SheetThumbnail
                 entry={entry}
                 thumbnail={
@@ -670,6 +676,7 @@ export function SheetsPanel({
                 }
                 onVisible={onThumbnailVisible}
               />
+              </span>
             </button>
           );
           if (!pageActions) return card;
@@ -701,7 +708,9 @@ export function SheetsPanel({
                 type="button"
                 aria-label={`Page ${entry.sheetNumber} options`}
                 aria-haspopup="menu"
-                className="absolute bottom-[8px] right-[8px] z-[2] flex h-6 w-6 items-center justify-center rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-[var(--text-secondary)] opacity-0 shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-opacity hover:text-[var(--text-primary)] focus-visible:opacity-100 group-hover:opacity-100 data-[open=true]:opacity-100"
+                // Survey's round page button sits in the page's own corner and always
+                // shows, so a touch screen can reach it.
+                className="absolute bottom-[10px] right-[max(10px,calc(50%-90px))] z-[2] flex h-6 w-6 items-center justify-center rounded-full bg-[var(--bg-elev-3)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.3)]"
                 data-open={menu?.key === entry.key}
                 onClick={(event) => {
                   const rect = event.currentTarget.getBoundingClientRect();

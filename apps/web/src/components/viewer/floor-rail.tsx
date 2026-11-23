@@ -20,6 +20,14 @@ import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { isPhoneWidth } from "./use-phone-width";
 import { useViewerMode } from "./viewer-mode";
+import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
+import {
+  SIDE_OPEN_WIDTH,
+  SIDE_STRIP_BUTTON,
+  SIDE_STRIP_SHORT_SCREEN,
+  SIDE_STRIP_TABS,
+  SIDE_STRIP_WIDTH,
+} from "./side-rail-look";
 
 type Props = {
   walkthroughId: string;
@@ -45,8 +53,6 @@ type RailTabId = "sheets" | "search" | "bookmarks" | "markups" | "layers" | "com
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
 const RAIL_ACCENT = "var(--accent)";
-const RAIL_TEXT = "var(--text-primary)";
-const RAIL_TEXT_MUTED = "var(--text-muted)";
 
 const tabs: Array<{ id: RailTabId; label: string; icon: RailIconName }> = [
   { id: "sheets", label: "Pages", icon: "pages" },
@@ -86,8 +92,7 @@ export function FloorRail({
   const railTabs = [...tabs, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])];
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
-  const [hoveredTabId, setHoveredTabId] = useState<RailTabId | null>(null);
-  const visibleHoveredTabId = isCollapsed ? hoveredTabId : null;
+  const [headActions, setHeadActions] = useState<HTMLDivElement | null>(null);
   // On a phone the open rail covers the sheet, so picking a place in it
   // closes the rail to show that place.
   const showComments = useCallback(() => {
@@ -111,16 +116,28 @@ export function FloorRail({
 
   if (entries.length === 0) return null;
 
+  const actionsFor = (id: RailTabId) => (activeTab === id ? headActions : null);
+  const activeLabel = railTabs.find((tab) => tab.id === activeTab)?.label ?? "";
+  const pickTab = (id: RailTabId) => {
+    // Survey's strip: a tap on the open tab's icon closes its panel.
+    if (!isCollapsed && activeTab === id) {
+      setIsCollapsed(true);
+      return;
+    }
+    setActiveTab(id);
+    setIsCollapsed(false);
+  };
+
   return (
     // The slot holds the rail's place in the row. On a phone it stays 48 px
-    // while the open rail floats over the canvas (272 px of a 390 px screen
-    // left the sheet a sliver). Open, it also sits above the pinned tools bar
-    // (z-75), which would otherwise cover the rail's footer tools. So does
-    // an open share menu, which on a small phone reaches over that bar.
+    // while the open panel floats over the canvas (368 px of a 390 px screen
+    // would leave the sheet a sliver). Open, it also sits above the pinned
+    // tools bar (z-75), which would otherwise cover the strip's footer tools.
+    // So does an open share menu, which on a small phone reaches over that bar.
     <div
       data-testid="floor-rail-slot"
       className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 transition-[width] duration-200 ease-out ${
-        isCollapsed ? "w-12" : "w-[272px] max-sm:z-[80] max-sm:w-12"
+        isCollapsed ? "w-12" : "w-[368px] max-sm:z-[80] max-sm:w-12"
       }`}
     >
     <aside
@@ -130,65 +147,52 @@ export function FloorRail({
       // z-10 and lives in the sibling `[data-popup-portal]` container; the
       // popup is intentionally allowed to extend leftward into rail
       // territory and be visually covered).
-      className={`absolute inset-y-0 left-0 flex h-full flex-col border-r border-[var(--border-1)] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out ${
+      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out ${
         isCollapsed ? "" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
       }`}
       style={{
-        width: isCollapsed ? "48px" : "272px",
+        width: isCollapsed ? `${SIDE_STRIP_WIDTH}px` : `${SIDE_OPEN_WIDTH}px`,
         fontFamily: FONT_FAMILY,
       }}
     >
-      <div className="flex justify-end border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
-        <button
-          type="button"
-          onClick={() => {
-            setHoveredTabId(null);
-            setIsCollapsed((current) => !current);
-          }}
-          className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] pointer-coarse:p-2"
-          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          <RailIcon
-            name={isCollapsed ? "chevronRight" : "chevronLeft"}
-            size={isCollapsed ? 20 : 16}
-            color={RAIL_TEXT_MUTED}
-          />
-        </button>
+      <div
+        className={`flex h-full w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)] ${SIDE_STRIP_SHORT_SCREEN}`}
+      >
+        <div className={SIDE_STRIP_TABS}>
+          {railTabs.map((tab) => {
+            const isOpen = !isCollapsed && activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => pickTab(tab.id)}
+                aria-label={tab.label}
+                aria-pressed={isOpen}
+                data-tip={tab.label}
+                data-tip-side="right"
+                className={SIDE_STRIP_BUTTON}
+              >
+                <RailIcon name={tab.icon} size={20} color={isOpen ? RAIL_ACCENT : "var(--text-secondary)"} />
+              </button>
+            );
+          })}
+        </div>
+        {footerAction ? (
+          <div className="mt-auto border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1">
+            {footerAction}
+          </div>
+        ) : null}
       </div>
 
-      {!isCollapsed ? (
-        <>
-          <div className="flex overflow-x-auto border-b border-[var(--border-1)] bg-[var(--bg-chrome)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {railTabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              // The rail fits four names. With more tabs, only the open one
-              // keeps its name so none is cut off at the edge.
-              const showLabel = railTabs.length <= 4 || isActive;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  aria-label={tab.label}
-                  aria-pressed={isActive}
-                  title={showLabel ? undefined : tab.label}
-                  // Hover and press come from the shared state rule; the
-                  // open tab takes the one selected fill.
-                  className={`flex min-w-0 flex-auto flex-col items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-2 py-[10px] text-[11px] transition-colors ${isActive ? "bg-[var(--accent-bg)]" : ""}`}
-                  style={{
-                    color: isActive ? RAIL_TEXT : RAIL_TEXT_MUTED,
-                    fontWeight: isActive ? 500 : 400,
-                  }}
-                >
-                  <RailIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
-                  {showLabel ? <span>{tab.label}</span> : <span aria-hidden="true">&nbsp;</span>}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className={activeTab === "comments" ? "hidden" : "flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-chrome)]"}>
+      {/* The panel stays mounted while closed: the Comments panel listens
+          for requests to open it. */}
+          <div className={`${isCollapsed ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)]`}>
+            <SidePanelHead
+              title={activeLabel}
+              onClose={() => setIsCollapsed(true)}
+              closeLabel={`Close ${activeLabel}`}
+              actionsRef={setHeadActions}
+            />
             <div className={activeTab === "sheets" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <SheetsPanel
                 entries={entries}
@@ -213,13 +217,15 @@ export function FloorRail({
               />
             </div>
             <div className={activeTab === "bookmarks" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-              <BookmarksPanel
-                key={walkthroughId}
-                walkthroughId={walkthroughId}
-                entries={entries}
-                activePageKey={activePageKey}
-                onJump={jump}
-              />
+              <SidePanelActionsProvider value={actionsFor("bookmarks")}>
+                <BookmarksPanel
+                  key={walkthroughId}
+                  walkthroughId={walkthroughId}
+                  entries={entries}
+                  activePageKey={activePageKey}
+                  onJump={jump}
+                />
+              </SidePanelActionsProvider>
             </div>
             <div className={activeTab === "markups" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <MarkupsPanel
@@ -233,85 +239,37 @@ export function FloorRail({
                 }}
               />
             </div>
+            {commentsOn ? (
+              <div className={activeTab === "comments" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+                <SidePanelActionsProvider value={actionsFor("comments")}>
+                <CommentsPanel
+                  walkthroughId={walkthroughId}
+                  entries={entries}
+                  activePageKey={activePageKey}
+                  canWrite={Boolean(pageActions)}
+                  isActive={!isCollapsed && activeTab === "comments"}
+                  onOpenMarkup={(row) => {
+                    if (onOpenMarkup) onOpenMarkup(row);
+                    else if (row.floorId) onJump(row.floorId, row.pageIndex);
+                    closeOnPhone();
+                  }}
+                  onOpenImportedComment={(target) => {
+                    if (onOpenImportedComment) onOpenImportedComment(target);
+                    else onJump(target.floorId, target.pageIndex);
+                    closeOnPhone();
+                  }}
+                  onJump={jump}
+                  onRequestShow={showComments}
+                />
+                </SidePanelActionsProvider>
+              </div>
+            ) : null}
             {layersOn ? (
               <div className={activeTab === "layers" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
                 <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} />
               </div>
             ) : null}
           </div>
-        </>
-      ) : (
-        // On a short screen (a small phone, or one held sideways) the tab
-        // icons scroll, so the footer below keeps its place.
-        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2 pointer-coarse:px-1 [@media(max-height:640px)]:min-h-0 [@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:[scrollbar-width:none] [@media(max-height:640px)]:[&::-webkit-scrollbar]:hidden">
-          {railTabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-            <div
-              key={tab.id}
-              className="relative"
-              onMouseEnter={() => setHoveredTabId(tab.id)}
-              onMouseLeave={() => setHoveredTabId(null)}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setHoveredTabId(null);
-                  setIsCollapsed(false);
-                  setActiveTab(tab.id);
-                }}
-                className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
-                aria-label={tab.label}
-              >
-                <RailIcon name={tab.icon} size={20} color={isActive ? RAIL_ACCENT : "var(--text-secondary)"} />
-              </button>
-              {visibleHoveredTabId === tab.id ? (
-                <div className="pointer-events-none absolute left-full top-1/2 z-[1000] ml-2 -translate-y-1/2 whitespace-nowrap rounded border border-[var(--border-1)] bg-[var(--bg-chrome)] px-[10px] py-[6px] text-[12px] text-[var(--text-primary)] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-                  {tab.label}
-                </div>
-              ) : null}
-            </div>
-            );
-          })}
-        </div>
-      )}
-      {commentsOn ? (
-        <div className={!isCollapsed && activeTab === "comments" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-          <CommentsPanel
-            walkthroughId={walkthroughId}
-            entries={entries}
-            activePageKey={activePageKey}
-            canWrite={Boolean(pageActions)}
-            isActive={!isCollapsed && activeTab === "comments"}
-            onOpenMarkup={(row) => {
-              if (onOpenMarkup) onOpenMarkup(row);
-              else if (row.floorId) onJump(row.floorId, row.pageIndex);
-              closeOnPhone();
-            }}
-            onOpenImportedComment={(target) => {
-              if (onOpenImportedComment) onOpenImportedComment(target);
-              else onJump(target.floorId, target.pageIndex);
-              closeOnPhone();
-            }}
-            onJump={jump}
-            onRequestShow={showComments}
-          />
-        </div>
-      ) : null}
-      {footerAction ? (
-        // A column in the closed rail, one row along the bottom of the open
-        // one. On a short screen the closed rail keeps only share; the tools
-        // marked `data-rail-extra` stay one tap away in the open rail's row.
-        <div
-          className={`mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-1 ${
-            isCollapsed
-              ? "[@media(max-height:640px)]:[&>[data-rail-extra]]:hidden"
-              : "flex items-center justify-around"
-          }`}
-        >
-          {footerAction}
-        </div>
-      ) : null}
     </aside>
     </div>
   );
