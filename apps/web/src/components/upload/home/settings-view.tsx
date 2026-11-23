@@ -45,7 +45,7 @@ export function SettingsView({
         <p className={`mt-2 ${PAGE_COUNT}`}>{currentLabel}</p>
       </header>
       <div
-        className={`mx-2 mb-2 grid flex-1 grid-cols-[200px_minmax(0,1fr)] overflow-hidden max-sm:mx-0 max-sm:mb-0 max-sm:grid-cols-1 max-sm:rounded-none max-sm:border-x-0 ${PAGE_CARD}`}
+        className={`mx-2 mb-2 grid flex-1 grid-cols-[200px_minmax(0,1fr)] overflow-clip max-sm:mx-0 max-sm:mb-0 max-sm:grid-cols-1 max-sm:rounded-none max-sm:border-x-0 ${PAGE_CARD}`}
       >
         <aside
           aria-label="Settings navigation"

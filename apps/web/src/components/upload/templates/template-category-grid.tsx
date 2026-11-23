@@ -377,7 +377,7 @@ function DragHandleButton({
       type="button"
       aria-label={`Drag ${nodeTypeName}`}
       title={`Drag ${nodeTypeName}`}
-      className="inline-flex h-7 w-5 shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0"
+      className="inline-flex h-7 w-5 shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0 pointer-coarse:h-9 pointer-coarse:w-8"
       style={{
         color: "var(--ink-muted)",
         cursor: isDragging ? "grabbing" : "grab",
