@@ -64,7 +64,7 @@ export function CreateTemplateForm({
             if (event.key === "Escape") onCancel();
           }}
           placeholder="e.g. Lighting plan"
-          className={`mt-1.5 block h-8 w-full rounded-[6px] bg-[var(--paper-deep)] px-2.5 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] ${FIELD}`}
+          className={`mt-1.5 block h-8 w-full rounded-[6px] bg-[var(--paper)] px-2.5 text-[13px] text-[var(--ink)] ${FIELD}`}
         />
       </label>
       <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>

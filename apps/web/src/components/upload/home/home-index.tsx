@@ -183,7 +183,7 @@ export function HomeIndex({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search walkthroughs"
-              className={`h-7 w-full rounded-[6px] bg-[var(--paper)] pl-7 pr-2.5 text-[12px] pointer-coarse:h-9 pointer-coarse:text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] ${FIELD}`}
+              className={`h-7 w-full rounded-[6px] bg-[var(--paper)] pl-7 pr-2.5 text-[12px] pointer-coarse:h-9 pointer-coarse:text-[14px] text-[var(--ink)] ${FIELD}`}
             />
           </label>
           {selectMode && selectedCount > 0 ? (
