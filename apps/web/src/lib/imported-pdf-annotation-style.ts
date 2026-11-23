@@ -1,3 +1,4 @@
+import { importedLineLabels, type ImportedLineStyle } from "./imported-shape-line-style";
 import { normalizeTextFormat, type TextFormat } from "./text-format";
 
 type ImportedTextStyle = Pick<TextFormat, "fontFamily" | "bold" | "italic" | "underline" | "strike" | "textAlign" | "verticalAlign"> & {
@@ -13,7 +14,7 @@ export type ImportedPdfAnnotationStyle = {
   opacity?: number;
   fillOpacity?: number;
   borderOpacity?: number;
-  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  lineStyle?: ImportedLineStyle;
   cloudIntensity?: number;
   locked?: boolean;
   order?: number;
@@ -55,7 +56,7 @@ export function validImportedPdfAnnotationStyle(raw: unknown): raw is ImportedPd
       case "cloudIntensity": return inRange(value, 1, 20);
       case "widthPx": return inRange(value, Number.MIN_VALUE, 200);
       case "order": return inRange(value, -1e12, 1e12);
-      case "lineStyle": return typeof value === "string" && ["solid", "dashed", "dotted", "cloud"].includes(value);
+      case "lineStyle": return typeof value === "string" && Object.prototype.hasOwnProperty.call(importedLineLabels, value);
       case "locked": return typeof value === "boolean";
       case "text": return validImportedTextStyle(value);
       default: return false;

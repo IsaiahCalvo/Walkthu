@@ -30,6 +30,8 @@ import { usePageRasterBackfill } from "./use-page-raster-backfill";
 import { useSheetPageActions, usePageOrderLayout } from "./use-sheet-page-actions";
 import { useViewerPageOrder } from "./use-viewer-page-order";
 import { ViewerHistoryProvider } from "./viewer-history";
+import type { ImportedCommentTarget } from "@/lib/annotation-comments";
+import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import type { MarkupRow } from "./markups/markups-model";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { publishCanvasPageActions } from "./canvas-page-actions";
@@ -340,6 +342,17 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     [handleJump, handleJumpToPagePoint, mode, setActiveTool, walkthroughId],
   );
 
+  const handleOpenImportedComment = useCallback(async ({ floorId, pageIndex, importedMark }: ImportedCommentTarget) => {
+    const pageKey = pageOrderKey({ floorId, pageIndex });
+    const sheet = sheetEntries.find((entry) => entry.key === pageKey);
+    if (!sheet) return;
+    if (mode === "edit") setActiveTool("select");
+    const jumped = await handleJump(floorId, pageIndex);
+    if (jumped && mode === "edit" && sheet.assetId === importedMark.assetId) {
+      replaceMarkSelection(walkthroughId, { importedIds: [importedMark.sourceId], pageKey, subtype: importedMark.subtype });
+    }
+  }, [sheetEntries, mode, setActiveTool, handleJump, walkthroughId]);
+
   const pageLayout = usePageOrderLayout(
     initialData.floors,
     pdfPageCounts,
@@ -517,6 +530,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               onJump={handleJump}
               onJumpToSearchResult={handleJumpToSearchResult}
               onOpenMarkup={handleOpenMarkup}
+              onOpenImportedComment={handleOpenImportedComment}
               footerAction={
                 mode === "edit" ? (
                   <ViewerRailActions

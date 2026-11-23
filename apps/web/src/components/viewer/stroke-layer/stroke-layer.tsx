@@ -12,7 +12,7 @@
 //   - select: narrow HTML hit regions stay interactive; the SVG passes through.
 //   - other tools: pointer-events:none so PinLayer / smart-delete still work.
 //
-import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "../touch-long-press";
+import { useTouchLongPress, type LongPress } from "../touch-long-press";
 import {
   useCallback,
   useEffect,
@@ -37,6 +37,7 @@ import {
   marksBounds,
   pastedMarks,
   readCopiedMarks,
+  readCopiedImportedMark,
   shiftMark,
   shiftMarks,
   shortcutModifier,
@@ -83,7 +84,7 @@ import {
   selectionBBox,
   transformStroke,
 } from "../selection/stroke-selection-model";
-import { StrokeResizeHandles, LineHandles } from "../selection/stroke-resize-handles";
+import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-resize-handles";
 import { visibleResizeCorners } from "../selection/selection-handle-visibility";
 import {
   clientPointInSvg,
@@ -112,6 +113,7 @@ import {
 } from "./geometry-eraser";
 import {
   calloutLeaderPx,
+  calloutKnee,
   calloutTip,
   defaultCalloutBoxOrigin,
   withCalloutLeader,
@@ -2069,15 +2071,13 @@ function PageStrokeOverlay({
       if (transformSession && e.pointerId === transformSession.pointerId) {
         const point = eventToPercent(e);
         if (!point) return;
-        if (transformSession.mode === "tip") {
-          setTransformPreview({
+        if (transformSession.mode === "tip" || transformSession.mode === "knee") {
+          const stroke = transformSession.initialStroke as CanonicalAnnotationStroke;
+          const tip = calloutTip(stroke);
+          if (tip) setTransformPreview({
             annotationId: transformSession.annotationId,
-            stroke: withCalloutLeader(
-              transformSession.initialStroke as CanonicalAnnotationStroke,
-              point,
-              pageRect.w,
-              pageRect.h,
-            ),
+            stroke: withCalloutLeader(stroke, transformSession.mode === "tip" ? point : tip,
+              pageRect.w, pageRect.h, transformSession.mode === "knee" ? point : calloutKnee(stroke)),
           });
           return;
         }
@@ -2584,6 +2584,8 @@ function PageStrokeOverlay({
       ? calloutTip(selectedStroke as CanonicalAnnotationStroke)
       : null;
 
+  const selectedKnee = selectedTip && selectedStroke ? calloutKnee(selectedStroke) : null;
+
   // One saved polygon or polyline: edit its corners instead of a box.
   const selectedPoly: EditablePoly | null =
     !editingBox && selectedAnnotation && selectedStroke && selectedAnnotationIds.size === 1 && !selectedStroke.locked
@@ -2767,6 +2769,10 @@ function PageStrokeOverlay({
     }
     return annotations.filter((annotation) => selectedAnnotationIds.has(annotation.id));
   }, [annotations, menuAnnotation, selectedAnnotationIds]);
+  const hasImportedClipboard = useSyncExternalStore(subscribeCopiedMarks, () => {
+    const clip = readCopiedImportedMark();
+    return clip?.walkthroughId === walkthroughId && clip.pageKey === pageKey;
+  }, () => false);
   const canvasMenuItems = useMemo((): CanvasMenuItem[] => {
     if (!canvasMenu) return [];
     const mod = shortcutModifier();
@@ -2774,8 +2780,14 @@ function PageStrokeOverlay({
       label: canvasMenu.annotationId ? "Paste" : "Paste here",
       icon: "paste",
       shortcut: `${mod}V`,
-      disabled: !hasCopiedMark,
-      onSelect: () => onMarkCommand("paste", [], { pageKey, at: canvasMenu.at }),
+      disabled: !hasCopiedMark && !hasImportedClipboard,
+      onSelect: () => {
+        if (hasImportedClipboard) {
+          dispatchWalkthroughEvent("walkthrough.pdfAnnotations.paste.requested", { walkthroughId, pageKey, at: canvasMenu.at });
+        } else {
+          onMarkCommand("paste", [], { pageKey, at: canvasMenu.at });
+        }
+      },
     };
     if (canvasMenu.annotationId) {
       if (!menuAnnotation) return [];
@@ -2899,7 +2911,7 @@ function PageStrokeOverlay({
       onSelect: () => onDeletePages([pageKey]),
     });
     return items;
-  }, [annotations, canvasMenu, hasCopiedMark, menuAnnotation, menuTargets, onMarkCommand, onSelectAnnotation, pageActions, pageKey, selectedAnnotationIds]);
+  }, [annotations, canvasMenu, hasCopiedMark, hasImportedClipboard, walkthroughId, menuAnnotation, menuTargets, onMarkCommand, onSelectAnnotation, pageActions, pageKey, selectedAnnotationIds]);
 
   const selectionFrameRef = useRef<SVGRectElement | null>(null);
   // Survey draws the frame and its grabbers 2px clear of the mark.
@@ -3011,11 +3023,13 @@ function PageStrokeOverlay({
               if (erased === "deleted") return null;
               const stroke = previewStroke(a);
               const geometry = erased?.geometry ?? visibleGeometry(stroke);
+              const picked = selectedAnnotationIds.has(a.id) ? "" : undefined;
               if (stroke.textMarkup) {
                 return (
                   <g
                     key={a.id}
                     data-annotation-id={a.id}
+                    data-picked-ink={picked}
                     data-text-highlight={a.id}
                     data-text-markup-kind={stroke.textMarkup.kind}
                     data-annotation-points={strokePointsDataAttribute(stroke.points)}
@@ -3062,6 +3076,7 @@ function PageStrokeOverlay({
                   <g
                     key={a.id}
                     data-annotation-id={a.id}
+                    data-picked-ink={picked}
                     data-annotation-points={strokePointsDataAttribute(stroke.points)}
                     data-annotation-stroke-width={stroke.widthPx}
                     pointerEvents="none"
@@ -3154,7 +3169,7 @@ function PageStrokeOverlay({
               if (stroke.image && geometry?.type === "centerline") {
                 const matrix = imageMatrix(geometry.segments[0] ?? [], pageRect.w, pageRect.h);
                 return (
-                  <g key={a.id}>
+                  <g key={a.id} data-picked-ink={picked}>
                     {matrix ? (
                       <image
                         data-mark-image={a.id}
@@ -3205,6 +3220,7 @@ function PageStrokeOverlay({
                 <path
                   key={a.id}
                   data-annotation-id={a.id}
+                  data-picked-ink={picked}
                   data-annotation-points={strokePointsDataAttribute(
                     stroke.shape?.midpoint && geometry?.type === "centerline" ? geometry.segments[0]! : stroke.points,
                   )}
@@ -3280,7 +3296,7 @@ function PageStrokeOverlay({
                 ) : null;
               if ((!label || !pageSizePt) && !heads && !fillUnder && !hatch) return inkPath;
               return (
-                <g key={a.id}>
+                <g key={a.id} data-picked-ink={picked}>
                   {fillUnder}
                   {inkPath}
                   {hatch}
@@ -3297,7 +3313,7 @@ function PageStrokeOverlay({
             })
           : null}
 
-        {isSelectTool && canSelect && selectedAnnotation && selectedBBox && (!selectedPoly || !canEditSelected) ? (
+        {isSelectTool && canSelect && selectedAnnotation && selectedBBox ? (
           <g
             data-stroke-selection={selectedAnnotation.id}
             data-selection-locked={selectedLocked ? "" : undefined}
@@ -3312,7 +3328,7 @@ function PageStrokeOverlay({
               width={selectedBBox.width + 4 * visualScreenToLocalScale}
               height={selectedBBox.height + 4 * visualScreenToLocalScale}
               fill="none"
-              stroke={selectedLine && !selectedLocked ? "none" : HANDLE_RING}
+              stroke={(selectedLine && !selectedLocked) || (selectedPoly && canEditSelected) ? "none" : HANDLE_RING}
               strokeWidth={2}
               strokeDasharray="4 4"
               vectorEffect="non-scaling-stroke"
@@ -3746,7 +3762,7 @@ function PageStrokeOverlay({
         : null}
 
       {isSelectTool && canSelect && selectedAnnotation && selectedLine && !selectedLocked ? (
-        <LineHandles
+        <StrokePointHandles kind="line"
           points={[selectedLine.start, selectedLine.end, selectedLine.peak]}
           scale={visualScreenToLocalScale}
           onStart={(event,index) => beginTransform(event, selectedAnnotation, "line-handle", undefined, {index})}
@@ -3769,35 +3785,15 @@ function PageStrokeOverlay({
             onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
             onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
           />
-          {selectedTip ? (
-            <button
-              type="button"
-              aria-label="Move callout arrow"
-              data-selection-handle="tip"
-              data-tip=""
-              style={{
-                position: "absolute",
-                left: selectedTip.xPct * pageRect.w - 6 * visualScreenToLocalScale,
-                top: selectedTip.yPct * pageRect.h - 6 * visualScreenToLocalScale,
-                width: 12 * visualScreenToLocalScale,
-                height: 12 * visualScreenToLocalScale,
-                border: `1.5px solid ${HANDLE_RING}`,
-                borderRadius: "999px",
-                background: HANDLE_RING,
-                boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
-                zIndex: 58,
-                cursor: "crosshair",
-              }}
-              onPointerDown={(event) => beginTransform(event, selectedAnnotation, "tip")}
-              onPointerMove={(event) =>
-                handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)
-              }
-              onPointerUp={(event) =>
-                handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)
-              }
-              onPointerCancel={(event) =>
-                handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)
-              }
+          {selectedTip && selectedKnee ? (
+            <StrokePointHandles
+              kind="callout"
+              points={[selectedTip, selectedKnee].map(p => ({ x: p.xPct * pageRect.w, y: p.yPct * pageRect.h }))}
+              scale={visualScreenToLocalScale}
+              onStart={(event, index) => beginTransform(event, selectedAnnotation, index === 0 ? "tip" : "knee")}
+              onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+              onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+              onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
             />
           ) : null}
           {selectedPoly ? (
@@ -3848,53 +3844,15 @@ function PageStrokeOverlay({
               }
             />
           ) : null}
-          {selectedPoly && vertexMenuLive
-            ? createPortal(
-                <div
-                  role="menu"
-                  data-poly-vertex-menu=""
-                  onContextMenu={(event) => event.preventDefault()}
-                  style={{
-                    position: "fixed",
-                    left: Math.max(8, Math.min(vertexMenuLive.x, window.innerWidth - 148)),
-                    top: Math.max(8, Math.min(vertexMenuLive.y, window.innerHeight - 70)),
-                    zIndex: 10000,
-                    minWidth: 140,
-                    padding: 4,
-                    borderRadius: 8,
-                    border: "1px solid var(--border-1)",
-                    background: "var(--bg-chrome)",
-                    color: "var(--text-primary)",
-                    boxShadow: "0 6px 20px rgba(0,0,0,.18)",
-                    font: "13px system-ui, sans-serif",
-                  }}
-                >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={!canRemovePolyPoint(selectedPoly)}
-                    onClick={() => deleteVertex(vertexMenuLive.annotationId, vertexMenuLive.index)}
-                    style={{
-                      display: "block",
-                      width: "100%",
-                      textAlign: "left",
-                      padding: "8px 12px",
-                      minHeight: vertexMenuLive.touch ? TOUCH_MENU_ROW_PX : undefined,
-                      border: 0,
-                      borderRadius: 6,
-                      background: "transparent",
-                      color: "inherit",
-                      font: "inherit",
-                      cursor: canRemovePolyPoint(selectedPoly) ? "pointer" : "default",
-                      opacity: canRemovePolyPoint(selectedPoly) ? 1 : 0.5,
-                    }}
-                  >
-                    Delete point
-                  </button>
-                </div>,
-                document.body,
-              )
-            : null}
+          {selectedPoly && vertexMenuLive ? (
+            <CanvasContextMenu
+              x={vertexMenuLive.x} y={vertexMenuLive.y} touch={!!vertexMenuLive.touch} vertexMenu
+              label="Vertex actions" selectionTarget={() => selectionFrameRef.current}
+              items={[{ label: "Delete point", disabled: !canRemovePolyPoint(selectedPoly),
+                onSelect: () => deleteVertex(vertexMenuLive.annotationId, vertexMenuLive.index) }]}
+              onClose={() => setVertexMenu(null)}
+            />
+          ) : null}
           {selectedStroke?.textMarkup || (selectedStroke?.text && selectedStroke.text.kind !== "text") || selectedPoly || selectedLine ? null : (
           <RotationHandle
             angle={frameAngle}
@@ -3974,6 +3932,7 @@ function PageStrokeOverlay({
           x={canvasMenu.x}
           y={canvasMenu.y}
           touch={canvasMenu.touch}
+          selectionTarget={canvasMenu.annotationId ? () => selectionFrameRef.current : undefined}
           label={
             canvasMenu.annotationId
               ? menuTargets.length > 1
@@ -4274,7 +4233,7 @@ function PolyVertexHandles({
 
 function openMarkComment(annotation: AnnotationRecord): (() => void) | undefined {
   const floorId = annotation.floor_id;
-  if (!floorId || annotation.id.startsWith("optimistic-") || isDeviceWalkthrough(annotation.walkthrough_id) || !isWebFeatureOn("mark-comments")) {
+  if (!floorId || annotation.id.startsWith("optimistic-") || isDeviceWalkthrough(annotation.walkthrough_id)) {
     return undefined;
   }
   return () => requestOpenComments({

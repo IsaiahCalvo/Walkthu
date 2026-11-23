@@ -8,6 +8,7 @@ import {
   type RefObject,
   type ButtonHTMLAttributes,
 } from "react";
+import { placeSelectionMenu } from "./clear-menu-placement";
 import { createPortal } from "react-dom";
 import {
   computeInputPosition,
@@ -77,8 +78,14 @@ export function RotationHandle({
         },
         b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null,
       );
-      field.style.left = pos.left + "px";
-      field.style.top = pos.top + "px";
+      const clear = frame ? placeSelectionMenu(frame, {
+        width: field.offsetWidth, height: field.offsetHeight,
+      }, pos) : pos;
+      field.style.visibility = clear ? "visible" : "hidden";
+      if (clear) {
+        field.style.left = clear.left + "px";
+        field.style.top = clear.top + "px";
+      }
     }
     position();
     window.addEventListener("scroll", position, true);

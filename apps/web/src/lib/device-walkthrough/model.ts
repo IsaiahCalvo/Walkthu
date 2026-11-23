@@ -472,6 +472,7 @@ export function applyImportedEdits(
       sourceAssetId: input.sourceAssetId,
       pageIndex: input.pageIndex,
       sourceId: edit.sourceId,
+      ...(edit.copySourceId ? { copySourceId: edit.copySourceId } : {}),
       box: edit.box,
       rotationDeg: edit.rotationDeg,
       hidden: edit.hidden,
@@ -493,6 +494,7 @@ export function applyImportedEdits(
 function persisted(edit: DeviceImportedEdit): PersistedImportedPdfAnnotationEdit {
   return {
     sourceId: edit.sourceId,
+    ...(edit.copySourceId ? { copySourceId: edit.copySourceId } : {}),
     ...(edit.style === undefined ? {} : { style: edit.style }),
     box: edit.box,
     rotationDeg: edit.rotationDeg,

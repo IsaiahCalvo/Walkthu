@@ -1,3 +1,4 @@
+import { importedStyleForDash } from "@/lib/imported-shape-line-style";
 import type { ImportedPdfAnnotationStyle } from "@/lib/imported-pdf-annotation-edit-contract";
 export const paintKeys = [
   "color",
@@ -40,11 +41,7 @@ export function readOriginalBoxPaint(
     switch (ops.fnArray[i]) {
       case 6: // setDash
         if (Array.isArray(first))
-          paint.lineStyle = first.length
-            ? first[0] < first[1]
-              ? "dotted"
-              : "dashed"
-            : "solid";
+          paint.lineStyle = importedStyleForDash(first);
         break;
       case 9: // setGState
         if (Array.isArray(first))

@@ -20,6 +20,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { placeSelectionMenu, toolbarSelection } from "./selection/clear-menu-placement";
 import { placeHangingPopover } from "@/lib/keep-on-screen";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
@@ -120,7 +121,14 @@ export function AnchoredLayer({
         gap,
       });
       const side: Side = next.side === "below" ? "bottom" : "top";
-      const { left, top, maxHeight } = next;
+      const frame = toolbarSelection(anchor);
+      const bar = anchor.closest("[data-selection-quick-bar]");
+      const clear = frame && bar ? placeSelectionMenu(frame, { width, height }, next, {
+        extra: [bar.getBoundingClientRect()], scrollable: true,
+      }) : null;
+      if (frame && !clear) { setPlace(null); return; }
+      const { left, top } = clear ?? next;
+      const maxHeight = clear ? (clear.height < height ? clear.height : null) : next.maxHeight;
       setPlace((previous) =>
         previous && previous.left === left && previous.top === top && previous.side === side && previous.maxHeight === maxHeight
           ? previous
@@ -131,11 +139,15 @@ export function AnchoredLayer({
     const frame = window.requestAnimationFrame(update);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
     if (layerRef.current) observer?.observe(layerRef.current);
+    const bar = anchorRef.current?.closest("[data-selection-quick-bar]");
+    const moved = bar ? new MutationObserver(update) : null;
+    if (bar) moved?.observe(bar, { attributes: true, attributeFilter: ["style"] });
     window.addEventListener("resize", update);
     window.addEventListener("scroll", update, true);
     return () => {
       window.cancelAnimationFrame(frame);
       observer?.disconnect();
+      moved?.disconnect();
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };

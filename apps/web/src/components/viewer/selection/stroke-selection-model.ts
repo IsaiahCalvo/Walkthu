@@ -1,5 +1,5 @@
 import { turnPoint } from "./rotation";
-import { calloutTip, withCalloutLeader } from "../stroke-layer/callout-leader";
+import { calloutKnee, calloutTip, withCalloutLeader } from "../stroke-layer/callout-leader";
 import {
   canonicalGeometry,
   visibleGeometry,
@@ -94,6 +94,7 @@ export function transformStroke(
       tip,
       pageWidth,
       pageHeight,
+      calloutKnee(stroke),
     );
   }
   const nextGeometry = transformGeometry(

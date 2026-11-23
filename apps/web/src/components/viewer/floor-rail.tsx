@@ -11,6 +11,7 @@ import { LayersPanel } from "./floor-rail-layers-panel";
 import { CommentsPanel } from "./floor-rail-comments-panel";
 import { MarkupsPanel } from "./floor-rail-markups-panel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import type { ImportedCommentTarget } from "@/lib/annotation-comments";
 import type { MarkupRow } from "./markups/markups-model";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { SearchPanel } from "./floor-rail-search-panel";
@@ -18,7 +19,7 @@ import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { isPhoneWidth } from "./use-phone-width";
-import { useIsDeviceFile } from "./viewer-mode";
+import { useViewerMode } from "./viewer-mode";
 
 type Props = {
   walkthroughId: string;
@@ -33,6 +34,7 @@ type Props = {
   onJump: (floorId: string, pageIndex: number) => void;
   onJumpToSearchResult: (result: RailSearchResult) => void;
   onOpenMarkup?: (row: MarkupRow) => void;
+  onOpenImportedComment?: (target: ImportedCommentTarget) => void;
   footerAction?: ReactNode;
   pageOrder?: readonly PageOrderReference[];
   pageActions?: SheetPageActions;
@@ -68,6 +70,7 @@ export function FloorRail({
   onJump,
   onJumpToSearchResult,
   onOpenMarkup,
+  onOpenImportedComment,
   footerAction,
   pageOrder,
   pageActions,
@@ -78,8 +81,8 @@ export function FloorRail({
   );
   const layersOn = useWebFeatureOn("layers");
   // Comments live in an account; a PDF kept on this device has none.
-  const deviceFile = useIsDeviceFile();
-  const commentsOn = useWebFeatureOn("mark-comments") && !deviceFile;
+  const { deviceFile, mode } = useViewerMode();
+  const commentsOn = !deviceFile && mode === "edit";
   const railTabs = [...tabs, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])];
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
@@ -185,7 +188,7 @@ export function FloorRail({
             })}
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-chrome)]">
+          <div className={activeTab === "comments" ? "hidden" : "flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-chrome)]"}>
             <div className={activeTab === "sheets" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <SheetsPanel
                 entries={entries}
@@ -230,24 +233,6 @@ export function FloorRail({
                 }}
               />
             </div>
-            {commentsOn ? (
-              <div className={activeTab === "comments" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-                <CommentsPanel
-                  walkthroughId={walkthroughId}
-                  entries={entries}
-                  activePageKey={activePageKey}
-                  canWrite={Boolean(pageActions)}
-                  isActive={!isCollapsed && activeTab === "comments"}
-                  onOpenMarkup={(row) => {
-                    if (onOpenMarkup) onOpenMarkup(row);
-                    else if (row.floorId) onJump(row.floorId, row.pageIndex);
-                    closeOnPhone();
-                  }}
-                  onJump={jump}
-                  onRequestShow={showComments}
-                />
-              </div>
-            ) : null}
             {layersOn ? (
               <div className={activeTab === "layers" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
                 <LayersPanel walkthroughId={walkthroughId} readOnly={!pageActions} />
@@ -290,6 +275,29 @@ export function FloorRail({
           })}
         </div>
       )}
+      {commentsOn ? (
+        <div className={!isCollapsed && activeTab === "comments" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+          <CommentsPanel
+            walkthroughId={walkthroughId}
+            entries={entries}
+            activePageKey={activePageKey}
+            canWrite={Boolean(pageActions)}
+            isActive={!isCollapsed && activeTab === "comments"}
+            onOpenMarkup={(row) => {
+              if (onOpenMarkup) onOpenMarkup(row);
+              else if (row.floorId) onJump(row.floorId, row.pageIndex);
+              closeOnPhone();
+            }}
+            onOpenImportedComment={(target) => {
+              if (onOpenImportedComment) onOpenImportedComment(target);
+              else onJump(target.floorId, target.pageIndex);
+              closeOnPhone();
+            }}
+            onJump={jump}
+            onRequestShow={showComments}
+          />
+        </div>
+      ) : null}
       {footerAction ? (
         // A column in the closed rail, one row along the bottom of the open
         // one. On a short screen the closed rail keeps only share; the tools

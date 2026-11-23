@@ -37,6 +37,7 @@ export type ImportedPdfAnnotationEditBox = {
 
 export type ImportedPdfAnnotationEditProposal = {
   sourceId: string;
+  copySourceId?: string;
   style?: ImportedPdfAnnotationStyle;
   box: ImportedPdfAnnotationEditBox;
   rotationDeg: number;
@@ -106,6 +107,7 @@ export function validateImportedPdfAnnotationEditProposal(
     typeof value !== "object" ||
     Array.isArray(value) ||
     !hasExactKeys(value, [
+      ...(Object.hasOwn(value, "copySourceId") ? ["copySourceId"] : []),
       ...(Object.hasOwn(value, "style") ? ["style"] : []),
       "sourceId",
       "box",
@@ -124,6 +126,11 @@ export function validateImportedPdfAnnotationEditProposal(
     candidate.sourceId.includes("\0")
   ) {
     return "Invalid edit source id.";
+  }
+  if (candidate.copySourceId !== undefined || candidate.sourceId.startsWith("copy:")) {
+    if (!candidate.sourceId.startsWith("copy:") || !isImportedPdfAnnotationEditUuid(candidate.sourceId.slice(5)) ||
+      typeof candidate.copySourceId !== "string" || !/^[1-9]\d*R\d*$/.test(candidate.copySourceId) ||
+      candidate.copySourceId.length > IMPORTED_PDF_ANNOTATION_SOURCE_ID_MAX_LENGTH) return "Invalid copy source.";
   }
   if (candidate.style !== undefined && !validImportedPdfAnnotationStyle(candidate.style)) return "Invalid edit style.";
   const box = candidate.box;
@@ -209,6 +216,7 @@ export function parsePersistedImportedPdfAnnotationEdit(
   }
   const proposal = {
     sourceId: candidate.sourceId,
+    ...(candidate.copySourceId === undefined ? {} : { copySourceId: candidate.copySourceId }),
     ...(candidate.style === undefined ? {} : { style: candidate.style }),
     box: candidate.box,
     rotationDeg: candidate.rotationDeg,
@@ -218,6 +226,7 @@ export function parsePersistedImportedPdfAnnotationEdit(
   if (validateImportedPdfAnnotationEditProposal(proposal) !== null) return null;
   return {
     sourceId: proposal.sourceId!,
+    ...(proposal.copySourceId === undefined ? {} : { copySourceId: proposal.copySourceId }),
     ...(proposal.style === undefined ? {} : { style: proposal.style }),
     box: proposal.box!,
     rotationDeg: proposal.rotationDeg!,

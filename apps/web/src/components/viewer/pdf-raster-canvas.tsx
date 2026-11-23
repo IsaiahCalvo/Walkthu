@@ -10,10 +10,12 @@ type DataAttributes = {
 // overlay geometry and data-attribute contract without a PNG encode/decode.
 export function PdfRasterCanvasHost({
   canvas,
+  copy = false,
   style,
   ...dataAttributes
 }: {
   canvas: HTMLCanvasElement;
+  copy?: boolean;
   style: CSSProperties;
 } & DataAttributes) {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -21,11 +23,13 @@ export function PdfRasterCanvasHost({
   useLayoutEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    host.appendChild(canvas);
+    const node = copy ? canvas.cloneNode(false) as HTMLCanvasElement : canvas;
+    if (copy) node.getContext("2d")?.drawImage(canvas, 0, 0);
+    host.appendChild(node);
     return () => {
-      if (canvas.parentNode === host) host.removeChild(canvas);
+      if (node.parentNode === host) host.removeChild(node);
     };
-  }, [canvas]);
+  }, [canvas, copy]);
 
   return (
     <div ref={hostRef} aria-hidden="true" style={style} {...dataAttributes} />

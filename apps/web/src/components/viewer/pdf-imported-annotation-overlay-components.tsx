@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { viewRotationOf, unturnedScreenSize } from "./page-view-rotation";
 import { RotateGlyph, rotateHandleStyle, HANDLE_RING, SELECTION_ROTATE_OFFSET_PX } from "./selection/selection-handle-look";
-import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
+import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
-import { SelectionQuickBar, type QuickBarMark } from "./selection/selection-quick-bar";
+import { SelectionQuickBar, type QuickBarMark, type QuickBarStylePatch } from "./selection/selection-quick-bar";
 import { RotationHandle } from "./selection/rotation-handle";
 import type {
   CSSProperties,
@@ -225,6 +225,7 @@ export function PdfImportedAnnotationItem({
     >
       {appearance && !styled ? (
         <PdfRasterCanvasHost
+          copy={Boolean(annotation.copySourceId)}
           canvas={appearance.canvas}
           data-pdf-imported-annotation-visual
           data-pdf-imported-annotation-appearance-id={annotation.id}
@@ -285,8 +286,7 @@ export function PdfImportedAnnotationItem({
             <g data-pdf-imported-annotation-styled pointerEvents="none">
               <path d={styled.fill} fill={paint.fillColor} fillOpacity={paint.fillOpacity} stroke="none" />
               <path d={styled.outline} fill="none" stroke={paint.color} strokeOpacity={paint.opacity} strokeWidth={styled.strokeWidth}
-                strokeLinecap="round" strokeLinejoin="round" strokeDasharray={paint.lineStyle==="dashed" ? `${styled.strokeWidth*4} ${styled.strokeWidth*2.5}` :
-                  paint.lineStyle==="dotted" ? `${styled.strokeWidth} ${styled.strokeWidth*2.5}` : undefined} />
+                strokeLinecap="round" strokeLinejoin="round" strokeDasharray={importedDashArray(paint.lineStyle, styled.strokeWidth, annotation.metadata.viewportScale).join(" ") || undefined} />
             </g>
           ) : null}
           {styled && filled ? <path data-pdf-imported-annotation-hit-target d={styled.fill} fill="transparent" stroke="none" pointerEvents={interactive ? "fill" : "none"} /> : null}
@@ -366,6 +366,9 @@ export function PdfImportedAnnotationSelectionBox({
   selectedBox,
   onAngle,
   onDelete,
+  onComment,
+  onDuplicate,
+  onMore,
   mark,
   onStyle,
   showQuickBar = false,
@@ -378,8 +381,11 @@ export function PdfImportedAnnotationSelectionBox({
   selectedBox: ImportedAnnotationBox;
   onAngle: (degrees:number)=>void;
   onDelete?: () => void;
-  mark?: QuickBarMark;
-  onStyle?: (patch:WalkthroughStrokeStylePatch)=>void;
+  onComment?: () => void;
+  onDuplicate?: () => void;
+  onMore?: (point: {x: number; y: number}) => void;
+  mark?: QuickBarMark<ImportedLineStyle>;
+  onStyle?: (patch:QuickBarStylePatch<ImportedLineStyle>)=>void;
   showQuickBar?: boolean;
   capturedHandle?: ImportedAnnotationDragMode;
   startDrag: StartDrag;
@@ -430,7 +436,7 @@ export function PdfImportedAnnotationSelectionBox({
         transformOrigin: "50% 50%",
       }}
     >
-      {handles.map((handle) => (
+      {!mark?.locked && handles.map((handle) => (
         <button
           key={handle.mode}
           type="button"
@@ -456,7 +462,7 @@ export function PdfImportedAnnotationSelectionBox({
           onPointerCancel={stopDrag}
         />
       ))}
-      <RotationHandle
+      {!mark?.locked && <RotationHandle
         openEditorRef={openRotationEditor}
         angle={selectedAnnotation.rotation}
         onAngle={onAngle}
@@ -467,10 +473,11 @@ export function PdfImportedAnnotationSelectionBox({
         onPointerMove={moveDrag}
         onPointerUp={stopDrag}
         onPointerCancel={stopDrag}
-      ><RotateGlyph /></RotationHandle>
-      {onDelete && (
+      ><RotateGlyph /></RotationHandle>}
+      {(onDelete || onMore) && (
         <SelectionQuickBar frameRef={ref} visible={showQuickBar} mark={mark} onStyle={onStyle}
-          onRotate={() => openRotationEditor.current?.()} onDelete={onDelete} />
+          onComment={onComment} onDuplicate={onDuplicate} onMore={onMore}
+          onRotate={mark?.locked ? undefined : () => openRotationEditor.current?.()} onDelete={onDelete} />
       )}
     </div>
   );

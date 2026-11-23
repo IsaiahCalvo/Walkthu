@@ -1,3 +1,4 @@
+import { importedStyleForDash, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { rgbHex } from "./pdf-imported-shape-source-paint";
 import type { ImportedShapeFrame } from "@/lib/imported-shape-frame";
 
@@ -41,6 +42,7 @@ export type PdfImportedAnnotation = {
   height: number;
   rotation: number;
   hidden?: boolean;
+  copySourceId?: string;
   style?: import("@/lib/imported-pdf-annotation-edit-contract").ImportedPdfAnnotationStyle;
   sourceFrame?: ImportedShapeFrame;
   sourceBox?: { left: number; top: number; width: number; height: number };
@@ -58,7 +60,7 @@ export type PdfImportedAnnotation = {
     fillColor?: string;
     viewportScale?: number;
     opacity?: number;
-    lineStyle?: "dotted" | "dashed";
+    lineStyle?: ImportedLineStyle;
     modificationDate?: string;
   };
 };
@@ -233,6 +235,8 @@ export function mapPdfAnnotation(
     width,
     height,
     rotation: 0,
+    ...(/^(square|circle)$/i.test(subtype) && ((annotation.annotationFlags ?? 0) & 128)
+      ? { style: { locked: true } } : {}),
     sourceBox: { left, top, width, height },
     editRevision: 0,
     inkPaths,
@@ -246,7 +250,7 @@ export function mapPdfAnnotation(
       hasAppearance: annotation.hasAppearance,
       ...(/^(square|circle)$/i.test(subtype) ? {viewportScale} : {}),
       ...(annotation.opacity !== undefined ? {opacity:annotation.opacity} : {}),
-      ...(annotation.borderStyle?.style===2 ? {lineStyle: (annotation.borderStyle.dashArray?.[0]??3) < (annotation.borderStyle.dashArray?.[1]??0) ? "dotted" : "dashed"} as const : {}),
+      ...(annotation.borderStyle?.style===2 ? {lineStyle: importedStyleForDash(annotation.borderStyle.dashArray?.length ? annotation.borderStyle.dashArray : [3])} as const : {}),
       ...(annotation.interiorColor && annotation.interiorColor.length >= 3 ? {
         hasInteriorColor:true,fillColor: rgbHex(annotation.interiorColor)
       } : {}),

@@ -663,6 +663,31 @@ describe("PdfImportedAnnotationOverlay", () => {
     });
   });
 
+  it("saves both duplicates when the second is requested while the first is saving", async () => {
+    let finishFirst!: () => void;
+    const saving = new Promise<void>(resolve => { finishFirst = resolve; });
+    let calls = 0;
+    mocks.commit.mockImplementation(async ({ edits }) => {
+      if (++calls === 1) await saving;
+      return { ok: true, edits: edits.map((edit: object) => ({
+        ...edit, revision: 1, updatedAt: "2026-11-19T00:00:00Z",
+      })) };
+    });
+    renderEditable(<PdfImportedAnnotationOverlay width={200} height={200} userScale={1}
+      pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={[annotation({ id: "8R", subtype: "Square" })]}
+      selectedAnnotationId="8R" onAnnotationsChange={vi.fn()} />);
+    const duplicate = document.querySelector<HTMLButtonElement>('[aria-label="Duplicate"]')!;
+    fireEvent.click(duplicate);
+    expect(mocks.commit).toHaveBeenCalledTimes(1);
+    fireEvent.click(duplicate);
+    expect(mocks.commit).toHaveBeenCalledTimes(1);
+    finishFirst();
+    await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(2));
+    const copies = mocks.commit.mock.calls.map(([input]) => input.edits[0]);
+    expect(copies[0].sourceId).not.toEqual(copies[1].sourceId);
+    expect(copies.every(copy => copy.copySourceId === "8R" && copy.expectedRevision === 0)).toBe(true);
+  });
+
   it("drops queued keyboard edits when the page unmounts during a save", async () => {
     let resolveFirst!: (value: unknown) => void;
     const firstSave = new Promise((resolve) => {

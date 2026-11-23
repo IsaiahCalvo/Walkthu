@@ -392,7 +392,7 @@ export function usePdfImportedAnnotations({
   );
 
   const editableAnnotations = useMemo(() => annotations.map((annotation) => {
-    const frame = annotationAppearances.get(annotation.id)?.sourceFrame;
+    const frame = annotationAppearances.get(annotation.copySourceId ?? annotation.id)?.sourceFrame;
     if (!frame || annotation.sourceFrame) return annotation;
     // Saved edits use the same logical frame as the handles. The source box
     // remains axis-aligned for cropping the original PDF raster.

@@ -174,6 +174,11 @@ export type WalkthroughBrowserEventPayloads = {
     historyGroupId?: string | null;
   };
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
+  "walkthrough.pdfAnnotations.paste.requested": {
+    walkthroughId: string;
+    pageKey: string;
+    at?: { xPct: number; yPct: number } | null;
+  };
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;
     patch: WalkthroughStrokeStylePatch;

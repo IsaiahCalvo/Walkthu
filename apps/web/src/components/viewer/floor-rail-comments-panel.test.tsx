@@ -23,7 +23,7 @@ vi.mock("@/utils/supabase/client", () => ({
 }));
 
 import { CommentsPanel } from "./floor-rail-comments-panel";
-import { requestOpenComments, resetCommentsStore } from "./comments/comments-store";
+import { requestImportedShapeComments, requestOpenComments, resetCommentsStore } from "./comments/comments-store";
 import type { SheetEntry } from "./floor-rail-model";
 
 const W = "00000000-0000-4000-8000-000000000001";
@@ -45,8 +45,10 @@ beforeEach(() => {
   rows.length = 0;
   rpc.mockImplementation(async (fn: string, args: Record<string, unknown>) => {
     if (fn === "annotation_comment_people") return { data: [], error: null };
-    if (fn === "add_annotation_comment") {
-      return { data: row({ id: args.p_id, body: args.p_body, annotation_id: args.p_annotation_id, thread_id: args.p_thread_id }), error: null };
+    if (fn === "add_annotation_comment" || fn === "add_imported_shape_comment") {
+      const saved = row({ id: args.p_id, body: args.p_body, annotation_id: args.p_annotation_id, thread_id: args.p_thread_id, imported_mark: args.p_imported_mark });
+      rows.push(saved);
+      return { data: saved, error: null };
     }
     if (fn === "set_annotation_comment_resolved") {
       return { data: row({ id: args.p_comment_id, body: "Open me", resolved_at: "2026-11-16T01:00:00Z" }), error: null };
@@ -82,9 +84,37 @@ describe("Comments panel", () => {
     expect(onRequestShow).toHaveBeenCalled();
     const box = await screen.findByLabelText("Add a comment. Type @ to mention someone.");
     fireEvent.change(box, { target: { value: "Move this camera" } });
-    fireEvent.click(screen.getByRole("button", { name: "Comment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Post" }));
     await waitFor(() => expect(screen.getByText("Move this camera")).toBeTruthy());
     expect(rpc).toHaveBeenCalledWith("add_annotation_comment", expect.objectContaining({ p_annotation_id: MARK, p_body: "Move this camera" }));
+  });
+
+  it("opens a focused composer on the imported shape and restores only its thread on reload", async () => {
+    const scope = { walkthroughId: W, floorId: "f", pageIndex: 0, assetId: "a", sourceAssetId: "s" };
+    const rect = { id: "8R", subtype: "Square" };
+    const mount = renderPanel();
+    act(() => requestImportedShapeComments(scope, rect));
+    const box = await screen.findByRole("textbox", { name: "Add a comment. Type @ to mention someone." });
+    expect(document.activeElement).toBe(box);
+    expect((screen.getByRole("button", { name: "Post" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("Rectangle · page 1")).toBeTruthy();
+    fireEvent.change(box, { target: { value: "Check the border" } });
+    fireEvent.click(screen.getByRole("button", { name: "Post" }));
+    await screen.findByText("Check the border");
+    expect(rpc).toHaveBeenCalledWith("add_imported_shape_comment", expect.objectContaining({
+      p_imported_mark: { assetId: "a", sourceAssetId: "s", sourceId: "8R", subtype: "Square" },
+    }));
+    mount.unmount();
+    resetCommentsStore();
+    renderPanel();
+    act(() => requestImportedShapeComments(scope, rect));
+    const reply = await screen.findByRole("textbox", { name: "Reply. Type @ to mention someone." });
+    expect(document.activeElement).toBe(reply);
+    expect(screen.getByText("Check the border")).toBeTruthy();
+    act(() => requestImportedShapeComments(scope, { id: "10R", subtype: "Circle" }));
+    await screen.findByRole("textbox", { name: "Add a comment. Type @ to mention someone." });
+    expect(screen.getByText("Ellipse · page 1")).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Reply. Type @ to mention someone." })).toBeNull();
   });
 
   it("resolves a thread into the Resolved list", async () => {
