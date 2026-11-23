@@ -184,8 +184,9 @@ export function MultiDeviceSession({
   recordings: readonly AudioRecordingRecord[];
   selected: AudioRecordingRecord | null;
 }) {
-  const [enabled, setEnabled] = useState(false);
-  useEffect(() => setEnabled(isWebFeatureOn("multi-device-recording")), []);
+  // Server and browser agree on the flag by release channel; only a tester's
+  // local override differs, and that just shows or hides this box.
+  const [enabled] = useState(() => isWebFeatureOn("multi-device-recording"));
   const session = useMemo(() => sessionFor(recordings, selected), [recordings, selected]);
   if (!enabled || session.length < 2) return null;
   const names = session.map(deviceName);

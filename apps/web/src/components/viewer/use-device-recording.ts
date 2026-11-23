@@ -125,18 +125,20 @@ async function recoverAbandonedTakes(
 }
 
 export function useDeviceRecording(walkthroughId: string, enabledForWalk: boolean) {
-  const [enabled, setEnabled] = useState(false);
-  const [device, setDevice] = useState<RecordingDevice | null>(null);
+  // The flag's local override and the device id live in localStorage. Read
+  // once on the client; neither shows in the first render's markup, so the
+  // server's render (which can't see them) still matches.
+  const [enabled] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      enabledForWalk &&
+      isWebFeatureOn("multi-device-recording"),
+  );
+  const [device] = useState<RecordingDevice | null>(() =>
+    enabled ? recordingDevice() : null,
+  );
   const [otherDevices, setOtherDevices] = useState<OtherDeviceRecording[]>([]);
   const takeRef = useRef<LiveTake | null>(null);
-
-  // The flag's local override and the device id live in localStorage, so
-  // they are read after mount (the server render can't see them).
-  useEffect(() => {
-    if (!enabledForWalk || !isWebFeatureOn("multi-device-recording")) return;
-    setEnabled(true);
-    setDevice(recordingDevice());
-  }, [enabledForWalk]);
 
   const refreshOtherDevices = useCallback(async () => {
     if (!enabled || !device) return;
