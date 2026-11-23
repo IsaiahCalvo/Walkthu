@@ -52,7 +52,7 @@ export function AvatarMenu({ user }: Props) {
         onClick={() => setOpen((o) => !o)}
         aria-label="User menu"
         aria-expanded={open}
-        className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[10px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+        className="relative flex h-6 w-6 items-center after:absolute after:-inset-2 after:content-[''] justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[10px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
       >
         {initial}
       </button>

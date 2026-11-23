@@ -20,7 +20,7 @@ export const AUTH_LABEL =
   "mt-3.5 block text-[12px] font-semibold leading-[1.25] text-[var(--ink-muted)] first-of-type:mt-6";
 
 export const AUTH_INPUT =
-  "mt-1.5 h-[38px] w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-3 text-[13px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-quiet)] focus:border-[var(--accent)]";
+  "mt-1.5 h-[38px] w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-3 text-base sm:text-[13px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-quiet)] focus:border-[var(--accent)]";
 
 export const AUTH_PRIMARY =
   "mt-5 flex h-10 w-full cursor-pointer items-center justify-center rounded-[6px] border border-[var(--accent)] bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)]";
@@ -30,7 +30,7 @@ export const AUTH_PROVIDER =
   "mt-2 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-[var(--bg-elev-3)] px-4 text-[13px] font-semibold text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4";
 
 export const AUTH_LINK =
-  "cursor-pointer font-semibold text-[var(--ink)] underline underline-offset-2 hover:text-[var(--accent)]";
+  "cursor-pointer py-1 font-semibold text-[var(--ink)] underline underline-offset-2 hover:text-[var(--accent)]";
 
 export const AUTH_FOOT =
   "mt-6 flex flex-col items-center gap-2 border-t border-[var(--rule)] pt-5 text-center text-[12.5px] text-[var(--ink-muted)]";
