@@ -34,10 +34,16 @@ export function useGlobalWorkspaceNotes({
   dispatch,
 }: UseGlobalWorkspaceNotesArgs) {
   const drawerKey = draftKey.drawer(walkthroughId);
-  const [content, setContent] = useState<string | null>(() => {
-    const draft = readDraft(drawerKey);
-    return draft ?? recentText ?? notes?.text ?? null;
-  });
+  const sourceContent = readDraft(drawerKey) ?? recentText ?? notes?.text ?? null;
+  const [content, setContent] = useState<string | null>(sourceContent);
+  // The saved note arrives after the rail mounts (the walkthrough loads in
+  // two steps). Show it when it lands unless the person has typed since;
+  // keeping the blank start let the next keystroke save over it.
+  const [syncedSource, setSyncedSource] = useState<string | null>(sourceContent);
+  if (sourceContent !== syncedSource) {
+    setSyncedSource(sourceContent);
+    if (content === syncedSource) setContent(sourceContent);
+  }
   const noteCountedRef = useRef(
     !isNotesEmpty(readDraft(drawerKey) ?? recentText ?? notes?.text ?? null),
   );

@@ -6,8 +6,15 @@ import {
   POPUP_HEAD_BTN_CLASS,
   POPUP_DRAFT_INDICATOR_CLASS,
 } from "./popup-styles";
-import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
-import { updateNodeAction } from "@/app/actions/node-actions";
+import {
+  clearDraft,
+  draftKey,
+  isRestoredDraft,
+  readDraft,
+  writeDraft,
+} from "./pin-draft-persistence";
+import { isUnreachable } from "@/lib/server-reach";
+import { saveNodeChange } from "./node-change-outbox";
 import { nodeUpdateCommand } from "./node-history";
 import { useRecordNodeHistory } from "./use-node-history";
 import { useTitleEditBaseline } from "./use-title-edit-baseline";
@@ -42,7 +49,7 @@ export function PopupHeader({
       lastSeenInitial: initialTitle,
       name: draft ?? initialTitle,
       focusedPreviousTitle: null as string | null,
-      showDraftIndicator: draft !== null,
+      showDraftIndicator: draft !== null && isRestoredDraft(titleKey),
     };
   });
   const [pending, startTransition] = useTransition();
@@ -62,7 +69,7 @@ export function PopupHeader({
           : draft ?? initialTitle,
       focusedPreviousTitle:
         titleFocused && sameTitleDraft ? titleState.lastSeenInitial : null,
-      showDraftIndicator: draft !== null,
+      showDraftIndicator: draft !== null && isRestoredDraft(titleKey),
     });
   }
   const name = titleState.name;
@@ -92,7 +99,7 @@ export function PopupHeader({
     // 03.5-09 polish: optimistic title update on every keystroke so popup
     // close/expand + reopen, and sidebar swap, all reflect the latest typed
     // title before the server round-trip completes. Server save still
-    // fires on blur via updateNodeAction below.
+    // fires on blur via saveNodeChange below.
     dispatch({ type: "NODE_TITLE_OPTIMISTIC", pinId: nodeId, title: v });
   }
 
@@ -133,16 +140,25 @@ export function PopupHeader({
 
     const savedTitle = baseline;
     startTransition(async () => {
-      // Offline (KAL-684): the action rejects. Keep the typed title and its
-      // draft; draft-resend.ts sends it once the connection is back. (A
+      // Through the Node outbox, as Location and Category go: a Tag typed
+      // before a new Node finished saving went out with its stand-in id and
+      // the server dropped it ("Node not found"). The outbox holds it until
+      // the Node has its real id, and keeps it while offline (KAL-684). (A
       // rejection left to the transition would close the viewer.)
-      const result = await updateNodeAction({ nodeId, title: trimmed }).catch(() => null);
-      if (!result) return;
+      const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }).catch(
+        () => null,
+      );
+      // Unreachable and not kept by the outbox: keep the typed title and its
+      // draft; draft-resend.ts sends it once the connection is back.
+      if (!result || isUnreachable(result)) return;
       if (result.ok) {
         clearDraft(titleKey);
-        recordNodeHistory(
-          nodeUpdateCommand(walkthroughId, nodeId, { title: savedTitle }, { title: trimmed }),
-        );
+        // A queued change has no server copy yet to undo back to.
+        if (!("queued" in result)) {
+          recordNodeHistory(
+            nodeUpdateCommand(walkthroughId, nodeId, { title: savedTitle }, { title: trimmed }),
+          );
+        }
         dispatchWalkthroughEvent("walkthrough.node.updated", {
           walkthroughId,
           nodeId,
@@ -197,24 +213,9 @@ export function PopupHeader({
             />
           </svg>
         </button>
-        <input
-          ref={inputRef}
-          data-testid="popup-title"
-          value={name}
-          onChange={handleChange}
-          onBlur={handleBlur}
-          onKeyDown={handleKeyDown}
-          placeholder="Untitled node"
-          autoFocus={freshFocus}
-          onFocus={(e) => {
-            setTitleFocused(true);
-            titleBaseline.begin();
-            if (freshFocus) e.currentTarget.select();
-          }}
-          disabled={pending}
-          aria-label="Tag"
-          className={`${POPUP_TITLE_INPUT_CLASS} text-center`}
-        />
+        {/* Before the Tag in the page, drawn last (order-last): Tab from
+            the Tag goes on to Category and Location, not to this button,
+            where typing a Location fired tool shortcuts instead. */}
         <button
           type="button"
           aria-label="Expand to sidebar"
@@ -223,7 +224,7 @@ export function PopupHeader({
             dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
             dispatch({ type: "SIDEBAR_OPENED", pinId: nodeId });
           }}
-          className={POPUP_HEAD_BTN_CLASS}
+          className={`${POPUP_HEAD_BTN_CLASS} order-last`}
         >
           {/* 03.5-09 polish round 3: same panel-right-open geometry as
               user-supplied Downloads/expand_icon.svg, but viewBox tightened
@@ -271,6 +272,24 @@ export function PopupHeader({
             />
           </svg>
         </button>
+        <input
+          ref={inputRef}
+          data-testid="popup-title"
+          value={name}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          onKeyDown={handleKeyDown}
+          placeholder="Untitled node"
+          autoFocus={freshFocus}
+          onFocus={(e) => {
+            setTitleFocused(true);
+            titleBaseline.begin();
+            if (freshFocus) e.currentTarget.select();
+          }}
+          disabled={pending}
+          aria-label="Tag"
+          className={`${POPUP_TITLE_INPUT_CLASS} text-center`}
+        />
       </header>
       {showDraftIndicator && (
         <div className={POPUP_DRAFT_INDICATOR_CLASS}>unsaved draft restored</div>

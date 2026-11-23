@@ -40,6 +40,15 @@ export function usePopupNotes({
   const hasExistingNotes = !isNotesEmpty(initialContent);
   const noteCountedRef = useRef(hasExistingNotes);
   const [content, setContent] = useState<string | null>(initialContent);
+  // The saved note can arrive after the popup opens (the walkthrough loads
+  // in two steps). Show it when it lands, unless the person has already
+  // typed: the old code kept the blank start, and the next keystroke saved
+  // over the note on the server.
+  const [syncedSource, setSyncedSource] = useState<string | null>(initialContent);
+  if (initialContent !== syncedSource) {
+    setSyncedSource(initialContent);
+    if (content === syncedSource) setContent(initialContent);
+  }
   const [focusRequestId, setFocusRequestId] = useState(0);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

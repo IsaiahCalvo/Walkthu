@@ -504,7 +504,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
           <div
             data-popup-portal
-            className="relative flex flex-1 min-h-0 overflow-hidden"
+            // clip, not hidden: a hidden box can still be scrolled, and the
+            // browser scrolled it to show a focused field in a popup (phone
+            // turned sideways), sliding the whole viewer up out of place.
+            className="relative flex flex-1 min-h-0 overflow-clip"
           >
             <FloorRailWithPageActions
               pageActionsInput={{
@@ -544,7 +547,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             />
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
-            <div className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"
@@ -557,7 +560,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   data-testid="viewer-viewport"
                   data-active-page-key={activePageKey ?? undefined}
                   style={{ touchAction: "none" }}
-                  className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
+                  className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] overflow-clip transition-[right] duration-200 ease-out ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"
