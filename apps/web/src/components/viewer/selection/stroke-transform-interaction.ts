@@ -1,4 +1,5 @@
 import { turnPoint, snapRotationDegrees } from "./rotation";
+import { readMarkSnapping } from "./mark-snapping";
 import { svgScreenTransform } from "../svg-screen-transform";
 import {
   clientPointToLocalFraction,
@@ -259,6 +260,11 @@ export function resizeEdgePoints(
   };
 }
 
+/** Pictures, stamps and text keep their proportions on a corner drag. */
+export function cornerKeepsProportions(stroke: AnnotationStroke) {
+  return Boolean(stroke.image || stroke.text);
+}
+
 function isResizeEdge(handle: ResizeHandle): handle is ResizeEdge {
   return handle === "mt" || handle === "mb" || handle === "ml" || handle === "mr";
 }
@@ -287,7 +293,7 @@ export function transformForSession(
     );
     const currentAngle = Math.atan2(current.y - center.y, current.x - center.x);
     const prior = session.initialStroke.rotationDeg ?? 0;
-    const angleDeg = snapRotationDegrees(prior + (currentAngle-startAngle) * 180 / Math.PI, snapRotation, freeRotation) - prior;
+    const angleDeg = snapRotationDegrees(prior + (currentAngle-startAngle) * 180 / Math.PI, snapRotation, freeRotation, readMarkSnapping()) - prior;
     return { kind: "rotate", angleDeg, cx: center.x, cy: center.y };
   }
 
@@ -323,13 +329,16 @@ export function transformForSession(
   const anchor = corners[anchorKey[handle]];
   const scaleX = Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
   const scaleY = Math.max(0.05, (current.y - anchor.y) / (start.y - anchor.y));
+  // Survey: a corner stretches freely; Shift keeps the proportions by
+  // following the bigger move. Pictures and stamps always keep them.
+  const keep = snapRotation || cornerKeepsProportions(session.initialStroke);
   const scale = Math.abs(scaleX - 1) >= Math.abs(scaleY - 1) ? scaleX : scaleY;
   return {
     kind: "resize",
     anchorX: turnPoint(anchor,center,frameAngle).x,
     anchorY: turnPoint(anchor,center,frameAngle).y,
     ...(frameAngle ? {frameAngle} : {}),
-    scaleX: scale,
-    scaleY: scale,
+    scaleX: keep ? scale : scaleX,
+    scaleY: keep ? scale : scaleY,
   };
 }

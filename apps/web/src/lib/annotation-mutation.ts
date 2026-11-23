@@ -122,6 +122,77 @@ export function restackedOrder(
   return Math.abs(next) > MAX_STACK_ORDER ? null : next;
 }
 
+export type RestackMove = "front" | "back" | "forward" | "backward";
+
+/**
+ * New stack orders for picked marks on one page (Survey's Bring forward,
+ * Bring to front, Send backward, Send to back, for the whole pick). Forward
+ * and backward step past the nearest unpicked mark. Only marks whose order
+ * changes are returned; when ties leave no room between neighbours, the page
+ * is numbered afresh.
+ */
+export function restackSelection(
+  marks: readonly { id: string; stroke: { stackOrder?: number } }[],
+  picked: ReadonlySet<string>,
+  move: RestackMove,
+): Array<{ id: string; stackOrder: number }> {
+  const sorted = sortByStackOrder(marks);
+  const order = sorted.map((mark) => mark.id);
+  if (!order.some((id) => picked.has(id)) || order.every((id) => picked.has(id))) return [];
+  if (move === "front" || move === "back") {
+    const chosen = order.filter((id) => picked.has(id));
+    const rest = order.filter((id) => !picked.has(id));
+    order.splice(0, order.length, ...(move === "front" ? [...rest, ...chosen] : [...chosen, ...rest]));
+  } else if (move === "forward") {
+    for (let i = order.length - 2; i >= 0; i -= 1) {
+      if (picked.has(order[i]!) && !picked.has(order[i + 1]!)) {
+        [order[i], order[i + 1]] = [order[i + 1]!, order[i]!];
+      }
+    }
+  } else {
+    for (let i = 1; i < order.length; i += 1) {
+      if (picked.has(order[i]!) && !picked.has(order[i - 1]!)) {
+        [order[i], order[i - 1]] = [order[i - 1]!, order[i]!];
+      }
+    }
+  }
+  const current = new Map(sorted.map((mark) => [mark.id, mark.stroke.stackOrder ?? 0]));
+  if (order.every((id, index) => id === sorted[index]!.id)) return [];
+  // Unpicked marks keep their order; picked ones take room between them.
+  const next = new Map<string, number>();
+  let ok = true;
+  for (let i = 0; i < order.length && ok; ) {
+    if (!picked.has(order[i]!)) {
+      next.set(order[i]!, current.get(order[i]!)!);
+      i += 1;
+      continue;
+    }
+    let j = i;
+    while (j < order.length && picked.has(order[j]!)) j += 1;
+    const below = i > 0 ? next.get(order[i - 1]!)! : null;
+    const above = j < order.length ? current.get(order[j]!)! : null;
+    const count = j - i;
+    for (let k = 0; k < count; k += 1) {
+      const value =
+        below === null
+          ? above! - (count - k)
+          : above === null
+            ? below + k + 1
+            : below + ((above - below) * (k + 1)) / (count + 1);
+      if ((below !== null && value <= below) || (above !== null && value >= above)) ok = false;
+      next.set(order[i + k]!, value);
+    }
+    i = j;
+  }
+  if (!ok || [...next.values()].some((value) => Math.abs(value) > MAX_STACK_ORDER)) {
+    next.clear();
+    order.forEach((id, index) => next.set(id, index + 1));
+  }
+  return order.flatMap((id) =>
+    next.get(id) === current.get(id) ? [] : [{ id, stackOrder: next.get(id)! }],
+  );
+}
+
 /** Sorts marks into draw order, bottom first. Ties keep their given order. */
 export function sortByStackOrder<T extends { stroke: { stackOrder?: number } }>(
   marks: readonly T[],
