@@ -68,8 +68,8 @@ describe("SheetsPanel", () => {
     );
 
     const buttons = screen.getAllByRole("button");
-    expect(buttons[0].style.background).toBe("transparent");
-    expect(buttons[1].style.background).toBe("var(--accent-bg)");
+    expect(buttons[0].getAttribute("aria-current")).toBeNull();
+    expect(buttons[1].getAttribute("aria-current")).toBe("page");
 
     fireEvent.click(buttons[1]);
     expect(onJump).toHaveBeenCalledWith("floor-2", 0);

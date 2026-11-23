@@ -17,6 +17,7 @@ import {
   type CommentThread,
 } from "@/lib/annotation-comments";
 import { FONT_FAMILY } from "./floor-rail-bookmark-styles";
+import { SIDE_HEAD_BUTTON, SidePanelActions } from "./side-panel-head";
 import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
 import { buildMarkupRows, type MarkupRow } from "./markups/markups-model";
@@ -382,9 +383,8 @@ export function CommentsPanel({
 
   return (
     <div data-testid="comments-panel" className="flex h-full flex-col bg-[var(--bg-chrome)]" style={{ fontFamily: FONT_FAMILY }}>
-      <div className="flex items-center justify-between border-b border-[var(--border-1)] p-3">
-        <h3 className="m-0 text-[13px] font-semibold text-[var(--text-primary)]">Comments</h3>
-        {canWrite && !draft && activeEntry ? (
+      {canWrite && !draft && activeEntry ? (
+        <SidePanelActions>
           <button
             type="button"
             data-comment-new
@@ -392,13 +392,13 @@ export function CommentsPanel({
               setView("open");
               setDraft({ annotationId: null, floorId: activeEntry.floorId, pageIndex: activeEntry.pageIndex });
             }}
-            className="flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+            className={SIDE_HEAD_BUTTON}
           >
-            <RailIcon name="plus" size={12} color="var(--text-muted)" />
+            <RailIcon name="plus" size={12} color="currentColor" />
             Comment on page {activeEntry.sheetNumber}
           </button>
-        ) : null}
-      </div>
+        </SidePanelActions>
+      ) : null}
 
       {threads.length > 0 ? (
         <div role="group" aria-label="Show threads" className="flex gap-1 px-3 pt-2">
