@@ -181,7 +181,7 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
 
       <div
         aria-live="polite"
-        className={`fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-[6px] border px-4 py-2 text-[12px] shadow-lg transition-all duration-700 ease-out ${
+        className={`fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-[6px] border px-4 py-2 text-[12px] shadow-lg transition-[opacity,translate] duration-[var(--motion-toast)] ease-[var(--ease-out)] ${
           iconOnlyNotice
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-3 opacity-0"
