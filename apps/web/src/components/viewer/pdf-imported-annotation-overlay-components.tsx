@@ -383,7 +383,7 @@ export function PdfImportedAnnotationSelectionBox({
   onDelete?: () => void;
   onComment?: () => void;
   onDuplicate?: () => void;
-  onMore?: (point: {x: number; y: number}) => void;
+  onMore?: (point: {x: number; y: number; touch: boolean}) => void;
   mark?: QuickBarMark<ImportedLineStyle>;
   onStyle?: (patch:QuickBarStylePatch<ImportedLineStyle>)=>void;
   showQuickBar?: boolean;
@@ -420,6 +420,7 @@ export function PdfImportedAnnotationSelectionBox({
     <div
       ref={ref}
       data-pdf-imported-annotation-selection-box
+      onClick={event => event.stopPropagation()}
       style={{
         position: "absolute",
         left: selectedBox.left,

@@ -11,11 +11,13 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { importedLineLabels, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { createPortal } from "react-dom";
+import { watchLightPopover } from "@/vendor/survey-color/components/dismissRules";
 import { ColourCluster, type ColourChange } from "../markup-style-controls";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import { placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
 import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
+import { longPressMayArm } from "../touch-long-press";
 import "./selection-quick-bar.css";
 
 const QUICK_BAR_WIDTHS = [1, 2, 3, 4, 6, 8] as const;
@@ -125,8 +127,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   onRotate?: () => void;
   onDelete?: () => void;
   onProperties?: () => void;
-  onMore?: (point: { x: number; y: number }) => void;
+  onMore?: (point: { x: number; y: number; touch: boolean }) => void;
 }) {
+  const touchPress = useRef(false);
   const barRef = useRef<HTMLDivElement | null>(null);
   const lineRef = useRef<HTMLDivElement | null>(null);
   const [place, setPlace] = useState<{ left: number; top: number; side: "above" | "below" } | null>(null);
@@ -224,24 +227,18 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
 
   useLayoutEffect(() => {
     if (!lineOpen) return;
-    const close = (event: PointerEvent) => {
-      if (lineRef.current?.contains(event.target as Node)) return;
-      setLineOpen(false);
-    };
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLineOpen(false);
-    };
-    document.addEventListener("pointerdown", close, true);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", close, true);
-      document.removeEventListener("keydown", key);
-    };
+    return watchLightPopover({
+      contains: (target: Element) => lineRef.current?.contains(target) ?? false,
+      close: (_event: Event, reason: string) => {
+        setLineOpen(false);
+        if (reason === "escape") lineRef.current?.querySelector("button")?.focus({ preventScroll: true });
+      },
+    });
   }, [lineOpen]);
 
   if (typeof document === "undefined") return null;
   const shown = visible && place !== null;
-  const button = (label: string, icon: string, onActivate: (element: HTMLButtonElement) => void, tone?: "danger") => (
+  const button = (label: string, icon: string, onActivate: (element: HTMLButtonElement, touch: boolean) => void, tone?: "danger") => (
     <button
       type="button"
       className="selection-quick-bar__button"
@@ -249,8 +246,8 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       aria-label={label}
       data-tip={label}
       data-tip-side={place?.side === "above" ? "above" : "below"}
-      onPointerDown={(event) => event.stopPropagation()}
-      onClick={(event) => onActivate(event.currentTarget)}
+      onPointerDown={(event) => { touchPress.current = longPressMayArm(event.pointerType); event.stopPropagation(); }}
+      onClick={(event) => onActivate(event.currentTarget, event.detail > 0 && touchPress.current)}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         {ICONS[icon]}
@@ -399,9 +396,9 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       {onMore ? (
         <>
           <span className="selection-quick-bar__divider" aria-hidden="true" />
-          {button("More", "more", (element) => {
+          {button("More", "more", (element, touch) => {
             const rect = element.getBoundingClientRect();
-            onMore({ x: rect.left, y: rect.bottom + 4 });
+            onMore({ x: rect.left, y: rect.bottom + 4, touch });
           })}
         </>
       ) : null}

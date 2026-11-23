@@ -1373,6 +1373,28 @@ describe("PdfImportedAnnotationOverlay", () => {
     expect(onSelectionChange).toHaveBeenCalledWith(["note-1"]);
   });
 
+  it("closes Line on the first Escape and clears the picked shape on the second", () => {
+    const onSelect = vi.fn();
+    renderEditable(
+      <PdfImportedAnnotationOverlay
+        width={200} height={200} userScale={1} pageKey={`${FLOOR_ID}:0`} activeTool="select"
+        annotations={[annotation({ id: "ellipse", subtype: "Circle" })]} selectedAnnotationId="ellipse"
+        onSelect={onSelect} onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Line" });
+    fireEvent.click(trigger);
+    const row = screen.getByRole("button", { name: "Dash-dot" });
+    row.focus();
+    fireEvent.keyDown(row, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Line" })).toBeNull();
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(trigger);
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    expect(onSelect).toHaveBeenCalledWith(null);
+  });
+
   it("shows only corner handles on a small box and clears selection on Escape", () => {
     const onSelect = vi.fn();
     renderEditable(

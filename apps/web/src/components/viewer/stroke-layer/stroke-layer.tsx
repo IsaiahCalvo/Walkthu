@@ -3917,7 +3917,7 @@ function PageStrokeOverlay({
           onProperties={
             isWebFeatureOn("properties-panel") ? () => setPropertiesPanelOpen(true) : undefined
           }
-          onMore={(point) => openCanvasMenu({ ...point, touch: false }, selectedAnnotation.id)}
+          onMore={(point) => openCanvasMenu(point, selectedAnnotation.id)}
         />
       ) : null}
       {blankPicker && pageActions?.onInsertBlankPage ? (

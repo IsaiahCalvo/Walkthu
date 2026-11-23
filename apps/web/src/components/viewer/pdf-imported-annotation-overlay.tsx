@@ -51,6 +51,7 @@ import { useImportedAnnotationEditActions } from "./use-imported-annotation-edit
 import { sortedImportedMarks, movedImportedOrder, zOrderDirectionForKey, type ImportedShapeMove } from "@/lib/imported-shape-order";
 import { markClipboardCommand, copyImportedMark, readCopiedImportedMark, subscribeCopiedMarks } from "./stroke-layer/mark-clipboard";
 import { ImportedShapeMenu, type ImportedShapeCommand } from "./selection/imported-shape-menu";
+import { longPressMayArm } from "./touch-long-press";
 import { requestImportedShapeComments } from "./comments/comments-store";
 
 function mergeImportedAnnotationSelection(
@@ -681,7 +682,7 @@ export function PdfImportedAnnotationOverlay({
         event.preventDefault();
         event.stopPropagation();
         selectImportedAnnotations([hit.id], {subtype: hit.subtype});
-        setMenu({id: hit.id, x: event.clientX, y: event.clientY, touch: false});
+        setMenu({id: hit.id, x: event.clientX, y: event.clientY, touch: longPressMayArm((event.nativeEvent as PointerEvent).pointerType)});
       }}
       onClick={
         interactive
@@ -740,7 +741,7 @@ export function PdfImportedAnnotationOverlay({
                 void drainKeyboardEdits();
               }}
               onMore={selectedAnnotations.length === 1 && /^(square|circle)$/i.test(selectedAnnotation.subtype)
-                ? point => setMenu({...point, id: selectedAnnotation.id, touch: false}) : undefined}
+                ? point => setMenu({...point, id: selectedAnnotation.id}) : undefined}
               onComment={canEdit && selectedAnnotations.length === 1 && /^(square|circle)$/i.test(selectedAnnotation.subtype)
                 ? () => requestImportedShapeComments(editScope, selectedAnnotation) : undefined}
               onDuplicate={selectedAnnotations.length === 1 && /^(square|circle)$/i.test(selectedAnnotation.subtype)

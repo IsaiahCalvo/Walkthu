@@ -41,7 +41,7 @@ function cloudPath(commands: CloudCommand[], height: number) {
   }).join("\n");
 }
 
-export function hasImportedShapePaint(style?: ImportedPdfAnnotationStyle): style is ImportedPdfAnnotationStyle {
+export function hasImportedShapePaint(style?: ImportedPdfAnnotationStyle): boolean {
   return !!style && [style.color, style.fillColor, style.widthPx, style.opacity, style.fillOpacity,
     style.borderOpacity, style.lineStyle, style.cloudIntensity].some(value => value !== undefined);
 }
