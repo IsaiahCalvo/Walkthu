@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   purgePdfPreviews: vi.fn(),
   purgeDeletedMedia: vi.fn(),
   softDeleteOrphanMedia: vi.fn(),
+  endStaleRecordings: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase-audio-upload-finalization", () => ({
@@ -39,6 +40,10 @@ vi.mock("@/lib/orphan-media-cleanup", () => ({
   softDeleteOrphanMediaRows: mocks.softDeleteOrphanMedia,
 }));
 
+vi.mock("@/lib/stale-recordings", () => ({
+  endStaleRecordings: mocks.endStaleRecordings,
+}));
+
 import { GET } from "./route";
 
 const previousSecret = process.env.CRON_SECRET;
@@ -52,6 +57,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   process.env.CRON_SECRET = "cron-secret";
   mocks.createAdmin.mockReturnValue(admin);
+  mocks.endStaleRecordings.mockResolvedValue({ found: 1, ended: 1, failed: 0 });
   mocks.adminRpc.mockResolvedValue({
     data: [{ expired_reservations: 0, due_recording_purges: 0 }],
     error: null,
@@ -142,8 +148,10 @@ describe("audio cleanup cron", () => {
       walkthroughs: { claimed: 1, purged: 1 },
       floorUploads: { claimed: 1, purged: 1 },
       pdfPreviews: { claimed: 1, purged: 1 },
+      staleRecordings: { found: 1, ended: 1, failed: 0 },
       backlog: { before: expect.anything(), after: expect.anything() },
     });
+    expect(mocks.endStaleRecordings).toHaveBeenCalledWith(admin);
     expect(mocks.cleanupReservations).toHaveBeenCalledWith(admin, 100);
     expect(mocks.purgeRecordings).toHaveBeenCalledWith(admin, 25);
     expect(mocks.purgeWalkthroughs).toHaveBeenCalledWith(admin, 10);

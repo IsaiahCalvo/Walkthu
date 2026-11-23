@@ -1,3 +1,4 @@
+import { isLiveRecording } from "@/lib/stale-recordings";
 import { parsePageOrder } from "@/lib/page-order";
 import {
   mapMedia,
@@ -155,8 +156,9 @@ export async function assemblePublicShareDetails({
   const { nodeNotes, walkthroughNotes } = partitionNotes(notes);
   const transcripts: TranscriptRecord[] = [];
   const actionItems: ActionItemRecord[] = [];
+  const now = new Date();
   const activeRecording =
-    recordingsList.find((recording) => recording.ended_at === null) ?? null;
+    recordingsList.find((recording) => isLiveRecording(recording, now)) ?? null;
   const latestCompletedRecording =
     recordingsList.find((recording) => recording.ended_at !== null) ?? null;
   const hasCleanedTranscript = transcripts.some(

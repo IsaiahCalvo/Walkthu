@@ -159,12 +159,14 @@ const mockActiveRecordingMaybeSingle = vi.fn(async () => ({
 const mockActiveRecordingQuery = {
   eq: vi.fn(),
   is: vi.fn(),
+  gte: vi.fn(),
   order: vi.fn(),
   limit: vi.fn(),
   maybeSingle: mockActiveRecordingMaybeSingle,
 };
 mockActiveRecordingQuery.eq.mockImplementation(() => mockActiveRecordingQuery);
 mockActiveRecordingQuery.is.mockImplementation(() => mockActiveRecordingQuery);
+mockActiveRecordingQuery.gte.mockImplementation(() => mockActiveRecordingQuery);
 mockActiveRecordingQuery.order.mockImplementation(
   () => mockActiveRecordingQuery,
 );

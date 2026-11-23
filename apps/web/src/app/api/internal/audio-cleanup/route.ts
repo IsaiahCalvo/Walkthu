@@ -14,6 +14,7 @@ import { purgeDeletedMediaFiles } from "@/lib/deleted-media-file-cleanup";
 import { softDeleteOrphanMediaRows } from "@/lib/orphan-media-cleanup";
 import { r2ConfigFromEnv } from "@/lib/r2/r2-client";
 import { sweepR2Copies } from "@/lib/r2/r2-sweep";
+import { endStaleRecordings } from "@/lib/stale-recordings";
 
 export const maxDuration = 60;
 
@@ -87,6 +88,12 @@ export async function GET(request: Request) {
       }
     }
 
+    // Recordings a crashed tab left open over three hours (KAL-820).
+    const staleRecordings = await endStaleRecordings(admin).catch(() => ({
+      found: 0,
+      ended: 0,
+      failed: 1,
+    }));
     // Files of photos/videos/audio deleted over a day ago (kept for undo).
     const deletedMedia = await purgeDeletedMediaFiles(admin).catch(() => ({
       claimed: 0,
@@ -110,7 +117,8 @@ export async function GET(request: Request) {
       floorUploads.failed === 0 &&
       pdfPreviews.failed === 0 &&
       deletedMedia.failed === 0 &&
-      orphanMedia.failed === 0;
+      orphanMedia.failed === 0 &&
+      staleRecordings.failed === 0;
     return Response.json(
       {
         ok,
@@ -122,6 +130,7 @@ export async function GET(request: Request) {
         pdfPreviews,
         deletedMedia,
         orphanMedia,
+        staleRecordings,
         r2,
         backlog: { before: backlogBefore, after: backlogAfter },
       },
