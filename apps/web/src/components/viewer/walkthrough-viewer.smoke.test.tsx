@@ -115,6 +115,7 @@ vi.mock("@/lib/pin-audio", () => ({
 }));
 
 vi.mock("@/lib/walkthrough-audio", () => ({
+  sendRecordingStoppedNote: vi.fn(),
   startWalkthroughRecorder: mocks.startWalkthroughRecorder,
   uploadWalkthroughRecording: vi.fn(),
 }));
@@ -362,6 +363,7 @@ describe("Walkthrough viewer smoke", () => {
       resume: vi.fn(),
       stop: vi.fn(async () => new Blob(["audio"], { type: "audio/webm" })),
       abort: vi.fn(),
+      snapshot: vi.fn(() => null),
     });
   });
 

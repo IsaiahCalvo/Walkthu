@@ -2,14 +2,18 @@
 
 import { randomUUID } from "node:crypto";
 import {
-  clampedRecordingEnd,
   computePausedDurationMs,
-  computeRecordingDurationMs,
   isRecordingDeletionMode,
   type RecordingDeletionMode,
 } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
 import { findActiveWalkthroughRecording } from "@/lib/active-recording";
+import {
+  endWalkthroughRecording,
+  type EndWalkthroughRecordingInput,
+  type EndWalkthroughRecordingResult,
+} from "@/lib/end-walkthrough-recording";
+import { endStaleRecordings } from "@/lib/stale-recordings";
 import {
   OBSERVABILITY_EVENTS,
   emitObservabilityEvent,
@@ -67,6 +71,18 @@ export async function startWalkthroughRecordingAction(
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
 
+  // KAL-820: a take left open by a crashed tab would hold the unique index
+  // for good. Close any over three hours old first. Best effort: without
+  // the service role (local dev) the old row simply stays.
+  try {
+    await endStaleRecordings(createSupabaseAdminClient(), {
+      walkthroughId: access.walkthroughId,
+      limit: 5,
+    });
+  } catch {
+    // ignore
+  }
+
   // The unique index is the concurrency boundary; this pre-check only avoids
   // an expected violation for ordinary repeat clicks.
   const existing = await findActiveWalkthroughRecording(
@@ -109,88 +125,17 @@ export async function startWalkthroughRecordingAction(
   return { ok: true, recordingId: data.id };
 }
 
-export type EndWalkthroughRecordingInput = {
-  recordingId: string;
-  /**
-   * When Stop was pressed, if it is later than now (KAL-684). A recording
-   * stopped offline is ended once the app is back online; this keeps its
-   * length to the moment the user stopped. Kept between the start and now.
-   */
-  endedAt?: string;
-};
-export type EndWalkthroughRecordingResult =
-  { ok: true; durationMs: number } | { ok: false; reason: string };
+export type {
+  EndWalkthroughRecordingInput,
+  EndWalkthroughRecordingResult,
+} from "@/lib/end-walkthrough-recording";
 
 export async function endWalkthroughRecordingAction(
   input: EndWalkthroughRecordingInput,
 ): Promise<EndWalkthroughRecordingResult> {
   const user = await requireUser();
   const supabase = await createClient();
-
-  if (!input.recordingId) {
-    return { ok: false, reason: "Missing recording reference." };
-  }
-
-  // Look up started_at + ended_at so we can compute duration AND bail if the
-  // recording is already ended (idempotent end is a no-op success).
-  const { data: row, error: lookupErr } = await supabase
-    .from("audio_recordings")
-    .select(
-      "id, walkthrough_id, started_at, ended_at, duration_ms, paused_at, paused_duration_ms",
-    )
-    .eq("id", input.recordingId)
-    .is("deleted_at", null)
-    .maybeSingle();
-  if (lookupErr || !row) {
-    return {
-      ok: false,
-      reason: lookupErr ? "Could not load recording." : "Recording not found.",
-    };
-  }
-  const access = await authorizeWalkthroughAction({
-    supabase,
-    userId: user.id,
-    walkthroughId: row.walkthrough_id,
-    permission: "write",
-  });
-  if (!access) return { ok: false, reason: "Recording not found." };
-
-  if (row.ended_at) {
-    // Already ended — return the stored duration without overwriting.
-    return { ok: true, durationMs: row.duration_ms ?? 0 };
-  }
-
-  const endedAt = clampedRecordingEnd({
-    requested: input.endedAt,
-    startedAt: row.started_at,
-    now: new Date(),
-  });
-  const pausedDurationMs = computePausedDurationMs({
-    existingPausedDurationMs: row.paused_duration_ms ?? 0,
-    pausedAt: row.paused_at ?? null,
-    now: endedAt,
-  });
-  const durationMs = computeRecordingDurationMs({
-    startedAt: row.started_at,
-    endedAt,
-    pausedDurationMs,
-  });
-
-  const { error: updateErr } = await supabase
-    .from("audio_recordings")
-    .update({
-      ended_at: endedAt.toISOString(),
-      duration_ms: durationMs,
-      paused_at: null,
-      paused_duration_ms: pausedDurationMs,
-    })
-    .eq("id", input.recordingId)
-    .eq("walkthrough_id", access.walkthroughId);
-  if (updateErr) {
-    return { ok: false, reason: updateErr.message };
-  }
-
-  return { ok: true, durationMs };
+  return endWalkthroughRecording({ supabase, userId: user.id, input });
 }
 
 export type PauseWalkthroughRecordingInput = { recordingId: string };
