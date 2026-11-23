@@ -663,6 +663,31 @@ describe("PdfImportedAnnotationOverlay", () => {
     });
   });
 
+  it("saves both duplicates when the second is requested while the first is saving", async () => {
+    let finishFirst!: () => void;
+    const saving = new Promise<void>(resolve => { finishFirst = resolve; });
+    let calls = 0;
+    mocks.commit.mockImplementation(async ({ edits }) => {
+      if (++calls === 1) await saving;
+      return { ok: true, edits: edits.map((edit: object) => ({
+        ...edit, revision: 1, updatedAt: "2026-11-19T00:00:00Z",
+      })) };
+    });
+    renderEditable(<PdfImportedAnnotationOverlay width={200} height={200} userScale={1}
+      pageKey={`${FLOOR_ID}:0`} activeTool="select" annotations={[annotation({ id: "8R", subtype: "Square" })]}
+      selectedAnnotationId="8R" onAnnotationsChange={vi.fn()} />);
+    const duplicate = document.querySelector<HTMLButtonElement>('[aria-label="Duplicate"]')!;
+    fireEvent.click(duplicate);
+    expect(mocks.commit).toHaveBeenCalledTimes(1);
+    fireEvent.click(duplicate);
+    expect(mocks.commit).toHaveBeenCalledTimes(1);
+    finishFirst();
+    await waitFor(() => expect(mocks.commit).toHaveBeenCalledTimes(2));
+    const copies = mocks.commit.mock.calls.map(([input]) => input.edits[0]);
+    expect(copies[0].sourceId).not.toEqual(copies[1].sourceId);
+    expect(copies.every(copy => copy.copySourceId === "8R" && copy.expectedRevision === 0)).toBe(true);
+  });
+
   it("drops queued keyboard edits when the page unmounts during a save", async () => {
     let resolveFirst!: (value: unknown) => void;
     const firstSave = new Promise((resolve) => {
@@ -1346,6 +1371,29 @@ describe("PdfImportedAnnotationOverlay", () => {
     );
 
     expect(onSelectionChange).toHaveBeenCalledWith(["note-1"]);
+  });
+
+  it("closes Line on the first Escape and clears the picked shape on the second", () => {
+    const onSelect = vi.fn();
+    renderEditable(
+      <PdfImportedAnnotationOverlay
+        width={200} height={200} userScale={1} pageKey={`${FLOOR_ID}:0`} activeTool="select"
+        annotations={[annotation({ id: "ellipse", subtype: "Circle" })]} selectedAnnotationId="ellipse"
+        onSelect={onSelect} onAnnotationsChange={vi.fn()}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Line" });
+    fireEvent.click(trigger);
+    const row = document.querySelector<HTMLButtonElement>('[role="dialog"][aria-label="Line"] button')!;
+    expect(row).toBeTruthy();
+    row.focus();
+    fireEvent.keyDown(row, { key: "Escape" });
+    expect(document.querySelector('[role="dialog"][aria-label="Line"]')).toBeNull();
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(trigger);
+    fireEvent.keyDown(trigger, { key: "Escape" });
+    expect(onSelect).toHaveBeenCalledWith(null);
   });
 
   it("shows only corner handles on a small box and clears selection on Escape", () => {

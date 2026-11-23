@@ -1,3 +1,4 @@
+import { importedDashArray } from "../imported-shape-line-style";
 import { PDFArray, PDFDict, PDFName, PDFNumber, type PDFDocument, type PDFPage } from "pdf-lib";
 import type { ImportedPdfAnnotationStyle } from "../imported-pdf-annotation-edit-contract";
 import { cloudCommands, cloudFillCommands, DEFAULT_CLOUD_INTENSITY } from "../markup-geometry/cloud";
@@ -40,7 +41,7 @@ function cloudPath(commands: CloudCommand[], height: number) {
   }).join("\n");
 }
 
-export function hasImportedShapePaint(style?: ImportedPdfAnnotationStyle): style is ImportedPdfAnnotationStyle {
+export function hasImportedShapePaint(style?: ImportedPdfAnnotationStyle): boolean {
   return !!style && [style.color, style.fillColor, style.widthPx, style.opacity, style.fillOpacity,
     style.borderOpacity, style.lineStyle, style.cloudIntensity].some(value => value !== undefined);
 }
@@ -70,9 +71,8 @@ export function importedEditAppearance(
   const isCloud = style.lineStyle ? style.lineStyle === "cloud" : be?.lookup(key("S")) === key("C");
   const intensity = style.cloudIntensity ?? number(be?.lookup(key("I"))) ?? DEFAULT_CLOUD_INTENSITY;
   let dash: number[] = [];
-  if (style.lineStyle === "dotted") dash = [width, width * 2.5];
-  else if (style.lineStyle === "dashed") dash = [width * 4, width * 2.5];
-  else if (!style.lineStyle && (bs?.lookup(key("S")) === key("D") || !bs && sourceDash.length)) {
+  if (style.lineStyle) dash = importedDashArray(style.lineStyle, width);
+  else if (bs?.lookup(key("S")) === key("D") || !bs && sourceDash.length) {
     dash = sourceDash.length ? sourceDash : [3];
   }
   const w = rect.x2 - rect.x1;

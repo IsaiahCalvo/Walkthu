@@ -22,7 +22,7 @@ export type TransformSession = {
   initialStroke: AnnotationStroke;
   start: { x: number; y: number };
   bbox: SelectionBBox;
-  mode: "move" | "resize" | "rotate" | "tip" | "vertex" | "line-handle";
+  mode: "move" | "resize" | "rotate" | "tip" | "knee" | "vertex" | "line-handle";
   handle?: ResizeHandle;
   /** The polygon or polyline corner a "vertex" drag moves. */
   vertexIndex?: number;

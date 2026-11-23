@@ -9,43 +9,50 @@
  */
 
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { importedLineLabels, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { createPortal } from "react-dom";
+import { watchLightPopover } from "@/vendor/survey-color/components/dismissRules";
 import { ColourCluster, type ColourChange } from "../markup-style-controls";
 import { pagePxToPt, ptToPagePx } from "../markup-units";
 import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
 import { placeHangingPopover, viewerBounds } from "@/lib/keep-on-screen";
+import { bindSelectionToolbar, placeSelectionMenu, protectedSelection, selectionParts } from "./clear-menu-placement";
+import { longPressMayArm } from "../touch-long-press";
 import "./selection-quick-bar.css";
 
 const QUICK_BAR_WIDTHS = [1, 2, 3, 4, 6, 8] as const;
 const QUICK_BAR_OPACITIES = [25, 50, 75, 100] as const;
 const GAP_PX = 18;
 const MARGIN_PX = 10;
-type LineStyle = "solid" | "dashed" | "dotted" | "cloud";
+type NativeLineStyle = NonNullable<WalkthroughStrokeStylePatch["lineStyle"]>;
+export type QuickBarStylePatch<S extends ImportedLineStyle> = Omit<WalkthroughStrokeStylePatch, "lineStyle"> & { lineStyle?: S };
 
-export type QuickBarMark = {
+export type QuickBarMark<S extends ImportedLineStyle = NativeLineStyle> = {
   tool: string;
   color: string;
   opacity: number;
   widthPx: number;
-  lineStyle?: LineStyle;
+  lineStyle?: S;
   /** Shapes that can be filled show one swatch with Fill and Border tabs. */
   fillable: boolean;
   fillColor?: string;
   fillOpacity?: number;
   /** Line styles this mark can take; none hides the style rows. */
-  lineStyles: LineStyle[];
+  lineStyles: readonly S[];
   locked: boolean;
 };
 
-function LineSample({ style }: { style: LineStyle }) {
-  const d =
-    style === "dashed"
-      ? "M1 6H6M9.5 6H14.5M18 6H23"
-      : style === "dotted"
-        ? "M1.5 6h0M5.5 6h0M9.5 6h0M13.5 6h0M17.5 6h0M21.5 6h0"
-        : style === "cloud"
-          ? "M1 8 Q4 2 7 8 Q10 2 13 8 Q16 2 19 8 Q21 4 23 8"
-          : "M1 6H23";
+const lineIcons: Record<ImportedLineStyle, string> = {
+  solid: "M1 6H23",
+  dashed: "M1 6H6M9.5 6H14.5M18 6H23",
+  dotted: "M1.5 6h0M5.5 6h0M9.5 6h0M13.5 6h0M17.5 6h0M21.5 6h0",
+  longDash: "M1 6H9.5M14.5 6H23",
+  dashDot: "M1 6H7.5M11 6H11.5M15 6H21.5",
+  cloud: "M1 8 Q4 2 7 8 Q10 2 13 8 Q16 2 19 8 Q21 4 23 8",
+};
+
+function LineSample({ style }: { style: ImportedLineStyle }) {
+  const d = lineIcons[style];
   return (
     <svg width="24" height="12" viewBox="0 0 24 12" fill="none" aria-hidden="true">
       <path d={d} stroke="currentColor" strokeWidth={style === "dotted" ? 2 : 1.5} strokeLinecap="round" />
@@ -98,7 +105,7 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
-export function SelectionQuickBar({
+export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>({
   frameRef,
   visible,
   mark,
@@ -113,15 +120,16 @@ export function SelectionQuickBar({
   /** The picked mark's frame on the page; the bar follows it. */
   frameRef: RefObject<Element | null>;
   visible: boolean;
-  mark?: QuickBarMark;
-  onStyle?: (patch: WalkthroughStrokeStylePatch) => void;
+  mark?: QuickBarMark<S>;
+  onStyle?: (patch: QuickBarStylePatch<S>) => void;
   onComment?: () => void;
   onDuplicate?: () => void;
   onRotate?: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
   onProperties?: () => void;
-  onMore?: (point: { x: number; y: number }) => void;
+  onMore?: (point: { x: number; y: number; touch: boolean }) => void;
 }) {
+  const touchPress = useRef(false);
   const barRef = useRef<HTMLDivElement | null>(null);
   const lineRef = useRef<HTMLDivElement | null>(null);
   const [place, setPlace] = useState<{ left: number; top: number; side: "above" | "below" } | null>(null);
@@ -130,9 +138,9 @@ export function SelectionQuickBar({
   // KAL-793: the Line card opens away from the mark, flips to the other side
   // of the bar when only that side has room under the top bars, and scrolls
   // when neither does. It also slides sideways to stay in the viewer.
-  const [linePlace, setLinePlace] = useState<{ side: "above" | "below"; dx: number; maxHeight: number | null }>({
+  const [linePlace, setLinePlace] = useState<{ side: "above" | "below"; left: number; top: number; maxHeight: number | null; hidden?: boolean }>({
     side: "below",
-    dx: 0,
+    left: 0, top: 0, hidden: true,
     maxHeight: null,
   });
 
@@ -141,35 +149,67 @@ export function SelectionQuickBar({
   useLayoutEffect(() => {
     if (!visible) return;
     let frame = 0;
-    const follow = () => {
+    let current: Element | null = null;
+    let parts: Element[] | null = null;
+    const observer = new MutationObserver(() => { parts = null; });
+    const camera = new MutationObserver(() => position());
+    const position = () => {
       const target = frameRef.current;
       const bar = barRef.current;
       if (target && bar) {
-        const rect = target.getBoundingClientRect();
+        if (target !== current) {
+          current = target;
+          parts = null;
+          observer.disconnect();
+          observer.observe(target.closest("[data-page-key]") ?? target, {
+            childList: true, subtree: true, attributes: true, attributeFilter: ["data-picked-ink"],
+          });
+          camera.disconnect();
+          for (let node: Element | null = target; node; node = node.parentElement) {
+            camera.observe(node, { attributes: true, attributeFilter: ["style", "transform"] });
+            if (node.matches('[data-testid="viewer-viewport"]')) break;
+          }
+          bindSelectionToolbar(bar, target);
+        }
+        parts ??= selectionParts(target);
         const width = bar.offsetWidth;
         const height = bar.offsetHeight;
         const bounds = viewerBounds(target);
-        if ((rect.width || rect.height) && (rect.bottom <= bounds.top || rect.top >= bounds.bottom
-          || rect.right <= bounds.left || rect.left >= bounds.right)) {
+        const rect = protectedSelection(target, bounds, parts);
+        if (!rect && target.getBoundingClientRect().width) {
+          if (bar.dataset.visible !== "false") bar.dataset.visible = "false";
           setPlace(null);
         } else {
           // Survey centres the bar on the part of the selection still on the canvas.
-          const centre = (Math.max(rect.left, bounds.left) + Math.min(rect.right, bounds.right)) / 2;
+          const anchor = rect ?? target.getBoundingClientRect();
+          const centre = (anchor.left + anchor.right) / 2;
           const left = Math.round(Math.max(bounds.left + MARGIN_PX, Math.min(centre - width / 2, bounds.right - width - MARGIN_PX)));
-          const below = rect.bottom + GAP_PX;
+          const below = anchor.bottom + GAP_PX;
           const side = below + height <= bounds.bottom - MARGIN_PX ? "below" : "above";
-          const top = Math.round(side === "below" ? below : Math.max(bounds.top + MARGIN_PX, rect.top - GAP_PX - height));
-          setPlace((previous) =>
-            previous && previous.left === left && previous.top === top && previous.side === side
+          const top = Math.round(side === "below" ? below : Math.max(bounds.top + MARGIN_PX, anchor.top - GAP_PX - height));
+          const clear = placeSelectionMenu(target, { width, height }, { left, top }, { bounds, protectedBox: rect });
+          // The camera writes its transform directly. Move the bar before paint too.
+          const shown = clear ? "true" : "false";
+          if (bar.dataset.visible !== shown) bar.dataset.visible = shown;
+          if (clear) {
+            const x = clear.left + "px", y = clear.top + "px";
+            if (bar.style.left !== x) bar.style.left = x;
+            if (bar.style.top !== y) bar.style.top = y;
+          }
+          setPlace((previous) => !clear ? null :
+            previous && previous.left === clear.left && previous.top === clear.top && previous.side === side
               ? previous
-              : { left, top, side },
+              : { left: clear.left, top: clear.top, side },
           );
         }
       }
+    };
+    const follow = () => {
+      position();
       frame = window.requestAnimationFrame(follow);
     };
     follow();
-    return () => window.cancelAnimationFrame(frame);
+    return () => { observer.disconnect(); camera.disconnect(); window.cancelAnimationFrame(frame); };
   }, [frameRef, visible]);
 
   useLayoutEffect(() => {
@@ -189,34 +229,34 @@ export function SelectionQuickBar({
       preferred: place?.side === "above" ? "above" : "below",
       bounds: viewerBounds(frameRef.current),
     });
-    const dx = Math.round(next.left - (hostRect.left + hostRect.width / 2 - width / 2));
-    setLinePlace((previous) =>
-      previous.side === next.side && previous.dx === dx && previous.maxHeight === next.maxHeight
-        ? previous
-        : { side: next.side, dx, maxHeight: next.maxHeight },
-    );
+    const target = frameRef.current;
+    const bar = barRef.current;
+    if (!target || !bar) return;
+    const clear = placeSelectionMenu(target, { width, height }, next, { extra: [bar.getBoundingClientRect()], scrollable: true });
+    if (!clear) {
+      setLinePlace(p => p.hidden ? p : { ...p, hidden: true });
+      return;
+    }
+    const { left, top } = clear;
+    const maxHeight = clear.height < height ? clear.height : null;
+    setLinePlace(p => !p.hidden && p.left === left && p.top === top && p.maxHeight === maxHeight && p.side === next.side
+      ? p : { left, top, maxHeight, side: next.side });
   }, [lineOpen, place?.left, place?.top, place?.side, mark?.lineStyles.length, frameRef]);
 
   useLayoutEffect(() => {
     if (!lineOpen) return;
-    const close = (event: PointerEvent) => {
-      if (lineRef.current?.contains(event.target as Node)) return;
-      setLineOpen(false);
-    };
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLineOpen(false);
-    };
-    document.addEventListener("pointerdown", close, true);
-    document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", close, true);
-      document.removeEventListener("keydown", key);
-    };
+    return watchLightPopover({
+      contains: (target: Element) => lineRef.current?.contains(target) ?? false,
+      close: (_event: Event, reason: string) => {
+        setLineOpen(false);
+        if (reason === "escape") lineRef.current?.querySelector("button")?.focus({ preventScroll: true });
+      },
+    });
   }, [lineOpen]);
 
   if (typeof document === "undefined") return null;
   const shown = visible && place !== null;
-  const button = (label: string, icon: string, onActivate: (element: HTMLButtonElement) => void, tone?: "danger") => (
+  const button = (label: string, icon: string, onActivate: (element: HTMLButtonElement, touch: boolean) => void, tone?: "danger") => (
     <button
       type="button"
       className="selection-quick-bar__button"
@@ -224,8 +264,8 @@ export function SelectionQuickBar({
       aria-label={label}
       data-tip={label}
       data-tip-side={place?.side === "above" ? "above" : "below"}
-      onPointerDown={(event) => event.stopPropagation()}
-      onClick={(event) => onActivate(event.currentTarget)}
+      onPointerDown={(event) => { touchPress.current = longPressMayArm(event.pointerType); event.stopPropagation(); }}
+      onClick={(event) => onActivate(event.currentTarget, event.detail > 0 && touchPress.current)}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         {ICONS[icon]}
@@ -242,7 +282,6 @@ export function SelectionQuickBar({
       data-visible={shown ? "true" : "false"}
       role="toolbar"
       aria-label="Selection actions"
-      style={{ left: place?.left ?? 0, top: place?.top ?? 0 }}
       onPointerDown={(event) => event.stopPropagation()}
       onClick={(event) => event.stopPropagation()}
       onContextMenu={(event) => event.preventDefault()}
@@ -259,7 +298,7 @@ export function SelectionQuickBar({
               hasFill={mark.fillable}
               swatch={mark.fillable}
               onChange={(change: ColourChange) => {
-                const patch: WalkthroughStrokeStylePatch = {};
+                const patch: QuickBarStylePatch<S> = {};
                 if (change.color) patch.color = change.color.toLowerCase();
                 if (change.opacity !== undefined) patch.opacity = change.opacity;
                 if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
@@ -288,7 +327,8 @@ export function SelectionQuickBar({
                 className="selection-quick-bar__popover"
                 data-side={linePlace.side}
                 style={{
-                  translate: linePlace.dx ? `calc(-50% + ${linePlace.dx}px) 0` : undefined,
+                  position: "fixed", left: linePlace.left, top: linePlace.top, bottom: "auto", translate: "none",
+                  visibility: linePlace.hidden ? "hidden" : undefined,
                   maxHeight: linePlace.maxHeight ?? undefined,
                   overflowY: linePlace.maxHeight ? "auto" : undefined,
                 }}
@@ -344,7 +384,7 @@ export function SelectionQuickBar({
                           onClick={() => onStyle({ lineStyle: style })}
                         >
                           <LineSample style={style} />
-                          <span>{style[0]!.toUpperCase() + style.slice(1)}</span>
+                          <span>{importedLineLabels[style]}</span>
                         </button>
                       );
                     })}
@@ -361,7 +401,7 @@ export function SelectionQuickBar({
         <>
           {onRotate ? button("Edit rotation", "rotate", onRotate) : null}
           {onDuplicate ? button("Duplicate", "duplicate", onDuplicate) : null}
-          {button("Delete", "trash", onDelete, "danger")}
+          {onDelete ? button("Delete", "trash", onDelete, "danger") : null}
         </>
       ) : null}
       {onProperties ? (
@@ -373,9 +413,9 @@ export function SelectionQuickBar({
       {onMore ? (
         <>
           <span className="selection-quick-bar__divider" aria-hidden="true" />
-          {button("More", "more", (element) => {
+          {button("More", "more", (element, touch) => {
             const rect = element.getBoundingClientRect();
-            onMore({ x: rect.left, y: rect.bottom + 4 });
+            onMore({ x: rect.left, y: rect.bottom + 4, touch });
           })}
         </>
       ) : null}

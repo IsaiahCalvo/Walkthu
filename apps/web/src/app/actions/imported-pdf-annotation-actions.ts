@@ -57,6 +57,7 @@ type CommitRpcRow = {
   height_pct?: unknown;
   rotation_deg?: unknown;
   hidden?: unknown;
+  copy_source_id?: unknown;
   style?: unknown;
   revision?: unknown;
   updated_at?: unknown;
@@ -145,6 +146,7 @@ function parsePresentRow(
     },
     rotationDeg: row.rotation_deg,
     hidden: row.hidden,
+    ...(row.copy_source_id == null ? {} : {copySourceId: row.copy_source_id}),
     ...(row.style === undefined ? {} : { style: row.style }),
     revision: row.revision,
     updatedAt: row.updated_at,
@@ -164,6 +166,7 @@ function isExactCommittedEdit(
     edit.box.heightPct === requested.box.heightPct &&
     edit.rotationDeg === requested.rotationDeg &&
     edit.hidden === requested.hidden &&
+    edit.copySourceId === requested.copySourceId &&
     (requested.style === undefined || isDeepStrictEqual(edit.style, requested.style))
   );
 }
@@ -216,12 +219,12 @@ export async function commitImportedPdfAnnotationEditsAction(
     rotationDeg: edit.rotationDeg,
     hidden: edit.hidden,
   }));
-  const styled = input.edits.some((edit) => edit.style !== undefined);
+  const styled = input.edits.some((edit) => edit.style !== undefined || edit.copySourceId !== undefined);
   const { floorId, assetId, sourceAssetId, pageIndex } = input;
   const scope = { floorId, assetId, sourceAssetId, pageIndex };
   async function loadCurrent(sourceIds: string[]) {
     const { data, error } = await supabase.from("imported_pdf_annotation_edits")
-      .select("source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, revision, updated_at")
+      .select("source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, copy_source_id, revision, updated_at")
       .eq("walkthrough_id", input.walkthroughId).eq("floor_id", floorId)
       .eq("asset_id", assetId).eq("source_asset_id", sourceAssetId)
       .eq("page_index", pageIndex).in("source_annotation_id", sourceIds);
@@ -245,7 +248,7 @@ export async function commitImportedPdfAnnotationEditsAction(
       const edits = flatEdits.map((edit, i) => ({
         ...edit,
         style: input.edits[i]!.style ?? current?.get(edit.sourceId)?.style ?? {},
-        copySourceId: null,
+        copySourceId: input.edits[i]!.copySourceId ?? null,
       }));
       const { data, error } = await supabase.rpc("commit_selected_annotation_edits", {
         p_walkthrough_id: input.walkthroughId,

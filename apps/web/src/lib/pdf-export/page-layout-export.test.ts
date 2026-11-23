@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PDFArray, PDFDocument, PDFName, type PDFRef, StandardFonts, degrees } from "pdf-lib";
+import { PDFArray, PDFDict, PDFHexString, PDFDocument, PDFName, type PDFRef, StandardFonts, degrees } from "pdf-lib";
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 import type { ExportAnnotationsByPage } from "./export-annotation";
 
@@ -207,6 +207,14 @@ describe("page order in exported PDFs", () => {
           revision: 1,
           updatedAt: "2026-11-14T00:00:00.000Z",
         },
+        {
+          walkthroughId: "00000000-0000-4000-8000-000000000010", floorId, assetId, sourceAssetId: assetId,
+          pageIndex: 1000001, sourceId: "copy:00000000-0000-4000-8000-000000000098",
+          copySourceId: `${hiddenOnCopy.objectNumber}R`,
+          box: { leftPct: .4, topPct: .3, widthPct: .1, heightPct: .1 },
+          rotationDeg: 0, hidden: false, style: { lineStyle: "dashDot" },
+          revision: 1, updatedAt: "2026-11-14T00:00:00.000Z",
+        },
       ],
       pageLayout: {
         floorId,
@@ -226,8 +234,11 @@ describe("page order in exported PDFs", () => {
       const annots = out.getPage(index).node.lookup(PDFName.of("Annots"));
       return annots instanceof PDFArray ? annots.size() : 0;
     };
-    // The copy lost the mark its edit hid; the source page kept both.
-    expect([annotCount(1), annotCount(3)]).toEqual([1, 2]);
+    // The duplicate uses the copied page's own object, even when that original was then hidden.
+    expect([annotCount(1), annotCount(3)]).toEqual([2, 2]);
+    const duplicate = out.getPage(1).node.lookup(PDFName.of("Annots"), PDFArray).lookup(1, PDFDict);
+    expect(duplicate.lookup(PDFName.of("NM"), PDFHexString).decodeText()).toBe("copy:00000000-0000-4000-8000-000000000098");
+    expect(duplicate.lookup(PDFName.of("BS"), PDFDict).lookup(PDFName.of("D"))?.toString()).toBe("[ 11 4 2 4 ]");
     expect(result.audit.removed).toBe(1);
   });
 });

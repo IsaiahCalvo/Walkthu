@@ -1,5 +1,5 @@
 import type { ImportedPdfAnnotationStyle } from "@/lib/imported-pdf-annotation-edit-contract";
-import type { WalkthroughStrokeStylePatch } from "@/lib/walkthrough-events";
+import { importedLineStyles, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import type { PdfImportedAnnotation } from "../pdf-imported-annotations";
 import {
   paintKeys,
@@ -7,7 +7,7 @@ import {
   type BoxPaint,
 } from "../pdf-imported-shape-source-paint";
 import { PT_PER_PAGE_PX } from "../markup-units";
-import type { QuickBarMark } from "./selection-quick-bar";
+import type { QuickBarMark, QuickBarStylePatch } from "./selection-quick-bar";
 import {
   cloudCommands,
   cloudFillCommands,
@@ -63,7 +63,7 @@ export function resolveImportedPaint(
 export function importedQuickBarMark(
   annotation: PdfImportedAnnotation,
   original?: Partial<BoxPaint>,
-): QuickBarMark | undefined {
+): QuickBarMark<ImportedLineStyle> | undefined {
   if (!supportsImportedPaint(annotation)) return undefined;
   return {
     ...resolveImportedPaint(annotation, original),
@@ -72,7 +72,7 @@ export function importedQuickBarMark(
         ? "shape-ellipse"
         : "shape-rect",
     fillable: true,
-    lineStyles: ["solid", "dashed", "dotted", "cloud"],
+    lineStyles: importedLineStyles,
     locked: Boolean(annotation.style?.locked),
   };
 }
@@ -80,7 +80,7 @@ export function importedQuickBarMark(
 export function patchImportedPaint(
   annotation: PdfImportedAnnotation,
   original: Partial<BoxPaint> | undefined,
-  patch: WalkthroughStrokeStylePatch,
+  patch: QuickBarStylePatch<ImportedLineStyle>,
 ) {
   const source = resolveImportedPaint(annotation, original);
   const changes = Object.fromEntries(

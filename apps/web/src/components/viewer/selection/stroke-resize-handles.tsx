@@ -75,12 +75,19 @@ export function StrokeResizeHandles({
   });
 }
 
-export function LineHandles({
+const pointHandles = {
+  line: [["p1", "Move line start"], ["p2", "Move line end"], ["midpoint", "Drag to bend"]],
+  callout: [["tip", "Move callout arrow"], ["knee", "Move callout knee"]],
+} as const;
+
+export function StrokePointHandles({
+  kind,
   points,
   scale,
   onStart,
   ...events
 }: {
+  kind: keyof typeof pointHandles;
   points: { x: number; y: number }[];
   scale: number;
   onStart: (event: PointerEvent<HTMLButtonElement>, index: number) => void;
@@ -92,8 +99,8 @@ export function LineHandles({
     <button
       key={index}
       type="button"
-      data-selection-handle={["p1", "p2", "midpoint"][index]}
-      aria-label={["Move line start", "Move line end", "Drag to bend"][index]}
+      data-selection-handle={pointHandles[kind][index]![0]}
+      aria-label={pointHandles[kind][index]![1]}
       style={{
         ...cornerHandleStyle(point, scale),
         cursor: "grab",

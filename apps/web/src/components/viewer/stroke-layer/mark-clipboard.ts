@@ -1,3 +1,4 @@
+import type { PdfImportedAnnotation } from "../pdf-imported-annotations";
 import type { AnnotationPoint } from "@/lib/annotation-mutation";
 import { canonicalGeometry, visibleGeometry, type CanonicalAnnotationStroke } from "./geometry-eraser";
 
@@ -138,12 +139,24 @@ export function markCenteredAt(
 }
 
 let copied: CopiedMarks | null = null;
+// Imported copies reference a PDF object in its original asset and page.
+type ImportedClipboard = { scope: string; walkthroughId: string; pageKey: string; annotation: PdfImportedAnnotation };
+let imported: ImportedClipboard | null = null;
+export function copyImportedMark(entry: ImportedClipboard) {
+  copied = null;
+  imported = { ...entry, annotation: structuredClone(entry.annotation) };
+  for (const listener of listeners) listener();
+}
+export function readCopiedImportedMark() {
+  return imported;
+}
 const listeners = new Set<() => void>();
 
 /** Copies the marks that can be copied; false when none can. */
 export function copyMarks(marks: readonly CopiedMark[], pageKey: string) {
   const copyable = marks.filter((mark) => markCanCopy(mark.stroke));
   if (copyable.length === 0) return false;
+  imported = null;
   copied = { marks: copyable, pageKey };
   for (const listener of listeners) listener();
   return true;
@@ -179,6 +192,7 @@ export function pastedMarks(pageKey: string, at?: AnnotationPoint | null): Copie
 
 /** Test hook. */
 export function clearCopiedMarks() {
+  imported = null;
   copied = null;
   for (const listener of listeners) listener();
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { placeMenuAtPoint, placeSubmenu } from "@/lib/keep-on-screen";
+import { placeSelectionMenu } from "./selection/clear-menu-placement";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import "./canvas-context-menu.css";
 
@@ -145,6 +146,9 @@ export function CanvasContextMenu({
   y,
   touch,
   label,
+  groupLabel,
+  selectionTarget,
+  vertexMenu,
   items: rawItems,
   onClose,
 }: {
@@ -153,7 +157,10 @@ export function CanvasContextMenu({
   /** A finger or pen opened it: finger-sized rows, submenus open in place. */
   touch: boolean;
   label: string;
+  groupLabel?: string;
   items: CanvasMenuItem[];
+  selectionTarget?: () => Element | null;
+  vertexMenu?: boolean;
   onClose: () => void;
 }) {
   const items = tidyCanvasMenu(rawItems);
@@ -206,7 +213,8 @@ export function CanvasContextMenu({
     };
   }, [onClose]);
 
-  // Placed after the first paint, once its size is known.
+  const drilledIndex = touch ? open?.index : undefined;
+  // Measure the rendered rows before the browser paints the menu.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -219,10 +227,15 @@ export function CanvasContextMenu({
       height: el.scrollHeight + (box.height - el.clientHeight),
       viewport: { width: window.innerWidth, height: window.innerHeight },
     });
-    el.style.left = `${place.left}px`;
-    el.style.top = `${place.top}px`;
-    el.style.maxHeight = `${place.maxHeight}px`;
-  }, [x, y, items.length, touch, open && touch ? open.index : null]);
+    const frame = selectionTarget?.();
+    const naturalHeight = el.scrollHeight + (box.height - el.clientHeight);
+    const clear = frame ? placeSelectionMenu(frame, { width: box.width, height: naturalHeight }, place,
+      { scrollable: true }) : null;
+    el.style.left = `${clear?.left ?? place.left}px`;
+    el.style.top = `${clear?.top ?? place.top}px`;
+    el.style.maxHeight = `${clear?.height ?? place.maxHeight}px`;
+    el.style.visibility = frame && !clear ? "hidden" : "visible";
+  }, [x, y, items.length, touch, drilledIndex, selectionTarget]);
 
   useLayoutEffect(() => {
     const el = subRef.current;
@@ -235,12 +248,16 @@ export function CanvasContextMenu({
       height: el.scrollHeight + (box.height - el.clientHeight),
       viewport: { width: window.innerWidth, height: window.innerHeight },
     });
-    el.style.left = `${place.left}px`;
-    el.style.top = `${place.top}px`;
-    el.style.maxHeight = `${place.maxHeight}px`;
-    el.style.visibility = "visible";
+    const frame = selectionTarget?.();
+    const naturalHeight = el.scrollHeight + (box.height - el.clientHeight);
+    const clear = frame ? placeSelectionMenu(frame, { width: box.width, height: naturalHeight }, place,
+      { scrollable: true, extra: ref.current ? [ref.current.getBoundingClientRect()] : [] }) : null;
+    el.style.left = `${clear?.left ?? place.left}px`;
+    el.style.top = `${clear?.top ?? place.top}px`;
+    el.style.maxHeight = `${clear?.height ?? place.maxHeight}px`;
+    el.style.visibility = frame && !clear ? "hidden" : "visible";
     if (open.focusFirst) enabledRows(el)[0]?.focus({ preventScroll: true });
-  }, [open, touch]);
+  }, [open, touch, selectionTarget]);
 
   useEffect(() => {
     if (!touch || !open) return;
@@ -287,6 +304,8 @@ export function CanvasContextMenu({
         role="menu"
         aria-label={drilled ? drilled.label : label}
         data-canvas-menu=""
+        data-poly-vertex-menu={vertexMenu ? "" : undefined}
+        data-keep-on-screen={selectionTarget ? "off" : undefined}
         data-touch-menu={touch ? "" : undefined}
         className="canvas-menu"
         style={{ left: x, top: y }}
@@ -304,6 +323,7 @@ export function CanvasContextMenu({
           }
         }}
       >
+        {!drilled && groupLabel && <div className="canvas-menu-group">{groupLabel}</div>}
         {drilled ? (
           <>
             <button type="button" role="menuitem" className="canvas-menu-row canvas-menu-back" onClick={() => closeSub(true)}>
@@ -334,6 +354,7 @@ export function CanvasContextMenu({
       {subItems && openItem && !touch ? (
         <div
           ref={subRef}
+          data-keep-on-screen={selectionTarget ? "off" : undefined}
           role="menu"
           aria-label={openItem.label}
           data-canvas-menu=""

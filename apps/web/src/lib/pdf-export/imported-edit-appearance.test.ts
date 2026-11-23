@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString, decodePDFRawStream } from "pdf-lib";
+import { mapPdfAnnotation } from "@/components/viewer/pdf-imported-annotations";
+import { readOriginalBoxPaint } from "@/components/viewer/pdf-imported-shape-source-paint";
 import { readImportedShapeFrame } from "../imported-shape-frame";
 import { applyImportedPdfAnnotationEdits } from "./imported-edit-bake";
 import type { ConfirmedImportedPdfAnnotationEdit } from "./imported-edit-snapshot";
@@ -76,6 +78,32 @@ describe("imported shape paint", () => {
         expect(pixel(22, 72)).toEqual([255, 255, 255]);
       }
     } finally { await rendered.destroy(); }
+  });
+
+  it.each([
+    ["Square", "longDash", [13, 6]],
+    ["Circle", "longDash", [13, 6]],
+    ["Square", "dashDot", [11, 4, 2, 4]],
+    ["Circle", "dashDot", [11, 4, 2, 4]],
+  ] as const)("keeps the Survey pattern on a turned %s with %s after export and reimport", async (subtype, lineStyle, runs) => {
+    const { doc, edit, target } = await fixture(subtype);
+    // PDF.js synthesizes an appearance for an otherwise valid ellipse without /AP.
+    if (subtype === "Circle") doc.context.lookup(target, PDFDict).delete(key("AP"));
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    applyImportedPdfAnnotationEdits(doc, [{ ...edit, rotationDeg: 37, style: { lineStyle, widthPx: 8 } }]);
+    const parsed = await pdfjs.getDocument({ data: await doc.save() }).promise;
+    try {
+      const page = await parsed.getPage(1);
+      const [annotation] = await page.getAnnotations();
+      const mapped = mapPdfAnnotation(annotation, 0, page, "page", 2);
+      expect(annotation.borderStyle.dashArray).toEqual(runs);
+      expect(mapped?.metadata.lineStyle).toBe(lineStyle);
+      const ops = await page.getOperatorList();
+      const begin = ops.fnArray.indexOf(pdfjs.OPS.beginAnnotation);
+      const end = ops.fnArray.indexOf(pdfjs.OPS.endAnnotation, begin);
+      expect(ops.argsArray.slice(begin, end)).toContainEqual([runs, 0]);
+      expect(readOriginalBoxPaint(ops, begin, end).lineStyle).toBe(lineStyle);
+    } finally { await parsed.destroy(); }
   });
 
   it("restyles a turned circle twice and preserves its editable frame and center on reopen", async () => {

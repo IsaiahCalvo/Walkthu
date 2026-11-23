@@ -76,6 +76,7 @@ export type ImportedPdfHistorySide = {
   scope: ImportedPdfAnnotationEditScopeIdentity;
   sourceId: string;
   box: PersistedImportedPdfAnnotationEdit["box"];
+  copySourceId?: string;
   style?: PersistedImportedPdfAnnotationEdit["style"];
   rotationDeg: number;
   hidden: boolean;
@@ -227,6 +228,7 @@ export function ImportedPdfAnnotationEditProvider({
               box: side.box,
               rotationDeg: side.rotationDeg,
               hidden: side.hidden,
+              ...(side.copySourceId ? { copySourceId: side.copySourceId } : {}),
               ...(side.style === undefined ? {} : { style: side.style }),
               expectedRevision,
             },

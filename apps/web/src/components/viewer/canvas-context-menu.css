@@ -19,6 +19,8 @@
   font: 400 13px/16px var(--font-geist-sans), system-ui, sans-serif;
 }
 
+.canvas-menu-group { padding: 3px 10px; color: var(--text-secondary); font-size: 11px; }
+
 .canvas-menu-row {
   display: flex;
   align-items: center;
@@ -92,7 +94,9 @@
   min-width: 220px;
 }
 
-.canvas-menu[data-touch-menu] .canvas-menu-row {
+.canvas-menu[data-touch-menu] .canvas-menu-group { padding: 3px 10px; color: var(--text-secondary); font-size: 11px; }
+
+.canvas-menu-row {
   height: auto;
   min-height: 44px;
   font-size: 14px;
