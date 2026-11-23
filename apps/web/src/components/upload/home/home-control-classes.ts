@@ -9,29 +9,33 @@ export const PICK_ON = "cursor-default bg-[var(--bg-elev-3)] text-[var(--ink)]";
 export const PICK_OFF = "cursor-pointer text-[var(--ink-muted)] hover:text-[var(--ink)]";
 export const GHOST = "cursor-pointer disabled:cursor-not-allowed";
 
-// A text field or drop-down in Home, Settings and Templates: a line that
-// firms up under the mouse and turns coral while it has focus. The border
-// lives here, not in an inline style, which would beat the hover and focus.
+// A text field or drop-down in Home, Settings and Templates, as Survey's
+// (KAL-810): an edge line on the panel; under the mouse it takes the hover
+// tint, and while it has focus the line turns caption grey and the field one
+// step up (raised-2). Never coral: Survey's owner ruled no accent on a field.
+// The border and the tints live here, not in an inline style, which would
+// beat them; the tints are inset shadows so they sit over an inline fill.
 const FIELD_BASE =
-  "border border-[var(--rule-strong)] outline-none transition-[border-color,box-shadow] duration-[var(--motion-state)] ease-[var(--ease-state)] disabled:cursor-not-allowed disabled:opacity-60";
+  "border border-[var(--edge)] outline-none transition-[border-color,box-shadow] duration-[var(--motion-state)] ease-[var(--ease-state)] disabled:cursor-not-allowed disabled:border-[var(--border-1)] disabled:text-[var(--text-muted)]";
 // Only a field you can type in reacts: a read-only one (a copy-me link, the
 // account email) or a disabled one stays still.
-export const FIELD = `${FIELD_BASE} [&:read-write:hover]:border-[var(--edge)] [&:read-write:focus]:border-[var(--accent)]`;
+export const FIELD = `${FIELD_BASE} placeholder:text-[var(--text-off)] [&:read-write:hover]:shadow-[inset_0_0_0_100px_var(--state-hover)] [&:read-write:focus]:border-[var(--text-muted)] [&:read-write:focus]:shadow-[inset_0_0_0_100px_var(--bg-elev-3)]`;
 // Browsers count every <select> as read-only, so a drop-down keys off
-// enabled instead, and takes the hover tint as a shadow so it sits over the
-// fill a component sets inline.
-export const SELECT_FIELD = `${FIELD_BASE} enabled:hover:border-[var(--edge)] focus:border-[var(--accent)] enabled:hover:shadow-[inset_0_0_0_100px_var(--state-hover)]`;
+// enabled instead.
+export const SELECT_FIELD = `${FIELD_BASE} enabled:hover:shadow-[inset_0_0_0_100px_var(--state-hover)] focus:border-[var(--text-muted)]`;
 
-// Survey's buttons (KAL-789): 6px corners, semibold words, an icon at 14px.
+// Survey's buttons (KAL-789): 6px corners, semibold words, an 11px icon (KAL-810).
 // sm is Survey's 28px page-head button, md its 32px dialog and Settings
 // button, xs a 24px button in a card's own head. A ghost button is an edge
 // line on whatever sits behind it; the coral one is the page's one main
 // action; the red one deletes. globals.css gives each its hover and press.
+// Disabled, as Survey: the words fade to --disabled-ink, and a filled
+// button drops its fill for the panel's (KAL-810).
 // Each size is one class list, so no two heights or paddings ever fight.
 type ButtonKind = "ghost" | "primary" | "danger" | "danger-outline" | "accent-outline";
 type ButtonSize = "xs" | "sm" | "md";
 const BUTTON_SHAPE =
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border font-semibold leading-none disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:h-3.5 [&_svg]:w-3.5";
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border font-semibold leading-none disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] [&_svg]:h-[11px] [&_svg]:w-[11px]";
 const BUTTON_SIZE: Record<ButtonSize, string> = {
   xs: "h-6 min-w-6 px-1.5 text-[11px]",
   sm: "h-7 px-2 text-[11px] pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-[13px]",
@@ -39,9 +43,9 @@ const BUTTON_SIZE: Record<ButtonSize, string> = {
 };
 const BUTTON_KIND: Record<ButtonKind, string> = {
   ghost: "border-[var(--edge)] text-[var(--ink)]",
-  primary: "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]",
-  danger: "border-[var(--destructive)] bg-[var(--destructive)] text-[var(--on-destructive)]",
-  "danger-outline": "border-[var(--danger-text)] text-[var(--danger-text)]",
+  primary: "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] disabled:border-[var(--border-1)] disabled:bg-[var(--bg-elev-1)]",
+  danger: "border-[var(--destructive)] bg-[var(--destructive)] text-[var(--on-destructive)] disabled:border-[var(--border-1)] disabled:bg-[var(--bg-elev-1)]",
+  "danger-outline": "border-[var(--danger-text)] text-[var(--danger-text)] disabled:border-[var(--border-1)]",
   /** Survey's Sign in button: a coral line and coral words, no fill. */
   "accent-outline": "border-[var(--accent)] text-[var(--accent)]",
 };

@@ -461,7 +461,7 @@ function ShareLibraryDialog({
             type="email"
             value={email}
             onChange={(event) => onEmailChange(event.target.value)}
-            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper-deep)] px-2.5 text-[13px] ${FIELD}`}
+            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper)] px-2.5 text-[13px] ${FIELD}`}
             style={{ color: "var(--ink)" }}
           />
         </label>
@@ -555,7 +555,7 @@ function CategoryDestinationDialog({
           <select
             value={effectiveTemplateId}
             onChange={(event) => onTemplateChange(event.target.value)}
-            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper-deep)] px-2 text-[13px] ${SELECT_FIELD}`}
+            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper)] px-2 text-[13px] ${SELECT_FIELD}`}
             style={{ color: "var(--ink)" }}
           >
             {templates.length === 0 ? (

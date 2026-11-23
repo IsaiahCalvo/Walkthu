@@ -240,6 +240,8 @@ html[data-theme="light"] {
   --chrome-menu-pad: 5px;
   --focus-ring: var(--focus);
   --pressed-2: #131315;
+  /* Disabled words and icons: body ink at 36%, as Survey's --disabled-ink. */
+  --disabled-ink: rgba(210, 209, 204, 0.36);
   /* Survey's chrome sizes (Survey src/styles.css), so the markup bars match. */
   --chrome-bar-h: 36px;
   --chrome-control: 28px;
@@ -259,6 +261,7 @@ html[data-theme="light"] {
 
 html[data-theme="light"] {
   --pressed-2: #e0e0e0;
+  --disabled-ink: rgba(75, 75, 75, 0.36);
   --ink-ring: rgba(0, 0, 0, 0.18);
   --ink-ring-strong: rgba(0, 0, 0, 0.5);
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
@@ -325,50 +328,21 @@ body {
   overflow: hidden;
 }
 
-.app-scrollbar {
-  scrollbar-color: color-mix(in srgb, var(--text-muted) 38%, transparent) transparent;
-  scrollbar-width: thin;
+/* No painted scrollbars anywhere, as in Survey (its styles.css, "Hide every
+   scrollbar everywhere", KAL-810). Wheel, trackpad, touch and keys still
+   scroll; only the track and thumb are gone, in every browser. The
+   app-scrollbar and notes-scrollbar class names stay on their boxes but no
+   longer paint one. */
+*,
+*::before,
+*::after {
+  scrollbar-width: none;
 }
 
-.app-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.app-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.app-scrollbar::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--text-muted) 26%, transparent);
-  border-radius: 999px;
-}
-
-.app-scrollbar:hover::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--text-muted) 42%, transparent);
-}
-
-.notes-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--text-muted) 32%, transparent) transparent;
-}
-
-.notes-scrollbar::-webkit-scrollbar {
-  width: 3px;
-}
-
-.notes-scrollbar::-webkit-scrollbar-button {
+::-webkit-scrollbar {
   display: none;
-  height: 0;
   width: 0;
-}
-
-.notes-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.notes-scrollbar::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--text-muted) 30%, transparent);
-  border-radius: 999px;
+  height: 0;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -928,6 +902,81 @@ html[data-focus-ring="pointer"]
   }
 }
 
+/* The one spinner (components/spinner.tsx), Survey's ring. */
+.app-spinner {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: rgba(141, 150, 166, 0.25);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: app-spinner-turn 0.8s linear infinite;
+}
+@keyframes app-spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-spinner {
+    animation: none;
+  }
+}
+
+/* A ticked checkbox is coral, as Survey's (KAL-810). */
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+/*
+ * One switch (KAL-810), Survey's Settings switch (.account-switch-track in
+ * its AccountSettings.css). Off: a raised-2 track inside an edge line; the
+ * line firms to the caption grey under the mouse and the track takes the
+ * press step. On: coral, with the coral button's own hover and press.
+ */
+.switch-track {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--bg-elev-3);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  transition: background-color var(--motion-state) var(--ease-state), box-shadow var(--motion-state) var(--ease-state);
+}
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  transition: transform var(--motion-state) var(--ease-state), background-color var(--motion-state) var(--ease-state);
+}
+[aria-checked="true"] > .switch-track {
+  background: var(--accent);
+  box-shadow: none;
+}
+[aria-checked="true"] > .switch-track::after {
+  transform: translateX(16px);
+  background: var(--on-accent);
+}
+@media (hover: hover) {
+  .switch-row:not(:disabled):hover > .switch-track { box-shadow: inset 0 0 0 1px var(--text-muted); }
+  .switch-row[aria-checked="true"]:not(:disabled):hover > .switch-track { background: var(--accent-hover); box-shadow: none; }
+}
+.switch-row:not(:disabled):active > .switch-track { background: var(--pressed-2); transition: none; }
+.switch-row[aria-checked="true"]:not(:disabled):active > .switch-track { background: var(--accent-pressed); }
+.switch-row:focus-visible { outline: none; }
+.switch-row:focus-visible > .switch-track { outline: 2px solid var(--focus); outline-offset: 2px; }
+.switch-row:disabled { cursor: not-allowed; }
+.switch-row:disabled > .switch-track { opacity: 0.45; }
+
 /*
  * One tooltip (src/lib/tooltip-host.ts; docs/suite/SUITE-RULES.md, "One look
  * for every control"). The chip sits on <body>, over everything (modal
@@ -941,18 +990,20 @@ html[data-focus-ring="pointer"]
   overflow: visible;
   z-index: 2147483000;
   width: max-content;
-  max-width: min(280px, calc(100vw - 12px));
+  /* Survey's chip (TOOLTIP_SURFACE in its Tooltip.jsx): panel fill, body
+     words, a line edge, 11.5px, a 320px wrap and its deeper shadow. */
+  max-width: min(320px, calc(100vw - 12px));
   padding: 4px 8px;
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--border-1);
   border-radius: 6px;
-  background: var(--bg-elev-2);
-  color: var(--text-primary);
+  background: var(--bg-elev-1);
+  color: var(--text-secondary);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: normal;
   overflow-wrap: anywhere;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
   pointer-events: none;
   visibility: hidden;
 }
