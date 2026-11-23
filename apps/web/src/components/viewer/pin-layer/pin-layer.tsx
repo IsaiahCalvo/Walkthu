@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactElement } from "react";
+import { nextDefaultNodeTitle } from "./node-default-title";
 import { NotesLoadedContext } from "./notes-loaded-context";
 import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
@@ -221,6 +222,7 @@ export function PinLayer({
       state.deletedNodeIds,
     ],
   );
+  const nextNodeTitle = useMemo(() => nextDefaultNodeTitle(effectiveNodes), [effectiveNodes]);
 
   // Build a nodeId → NodeRecord lookup for popup rendering.
   const nodeById = useMemo(() => mapNodesById(effectiveNodes), [effectiveNodes]);
@@ -354,6 +356,7 @@ export function PinLayer({
             pageIndex={pageIndex}
             nodes={getPinLayerPageNodes(nodesByPage, { floorId, pageIndex })}
             allNodeCount={effectiveNodes.length}
+            nextNodeTitle={nextNodeTitle}
             overlayState={overlayState}
             dispatch={dispatch}
             selectedNodeTypeId={selectedNodeTypeId}
