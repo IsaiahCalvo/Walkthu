@@ -9,7 +9,8 @@
   "outputDirectory": "apps/web/.next",
   "git": {
     "deploymentEnabled": {
-      "claude/**": false
+      "**": false,
+      "master": true
     }
   },
   "crons": [
