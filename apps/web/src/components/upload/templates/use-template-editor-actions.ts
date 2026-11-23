@@ -42,6 +42,7 @@ import {
   pickUniqueRingColor,
 } from "./template-node-appearance";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import {
   flushPendingTemplateEdits,
   listPendingTemplateEdits,
@@ -124,6 +125,7 @@ export function useTemplateEditorActions({
 }: {
   templates: TemplateRecord[];
 }) {
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [selectedTemplateId, setSelectedTemplateId] = useState(
     savedTemplates[0]?.id ?? "",
   );
@@ -341,12 +343,27 @@ export function useTemplateEditorActions({
     };
   }, []);
 
+  // A template just made on the server is picked before router.refresh()
+  // brings it into the list. Wait for it instead of falling back to the first
+  // template, which sent the new Categories into the wrong template.
+  const awaitingTemplateIdRef = useRef<string | null>(null);
+  const pickNewTemplate = (templateId: string) => {
+    awaitingTemplateIdRef.current = templateId;
+    setSelectedTemplateId(templateId);
+  };
+
   useEffect(() => {
     if (
-      templates.length === 0 ||
-      (selectedTemplateId &&
-        templates.some((template) => template.id === selectedTemplateId))
+      selectedTemplateId &&
+      templates.some((template) => template.id === selectedTemplateId)
     ) {
+      if (awaitingTemplateIdRef.current === selectedTemplateId) {
+        awaitingTemplateIdRef.current = null;
+      }
+      return;
+    }
+    if (templates.length === 0) return;
+    if (selectedTemplateId && awaitingTemplateIdRef.current === selectedTemplateId) {
       return;
     }
     return deferStateSync(() => {
@@ -392,7 +409,7 @@ export function useTemplateEditorActions({
       console.log("[templates] created", { id: result.templateId });
       setNewName("");
       setCreating(false);
-      setSelectedTemplateId(result.templateId);
+      pickNewTemplate(result.templateId);
       setSelectedTypeId("");
       router.refresh();
     });
@@ -447,9 +464,17 @@ export function useTemplateEditorActions({
     });
   }
 
-  function deleteSelectedTemplates() {
+  async function deleteSelectedTemplates() {
     const ids = selectedTemplateIds;
     if (ids.length === 0) return;
+    const ok = await confirm({
+      title: ids.length === 1 ? "Delete this template?" : `Delete ${ids.length} templates?`,
+      message:
+        "Their Categories go too. Nodes already placed in walkthroughs keep their look. This can\u2019t be undone.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     startTransition(async () => {
       setError(null);
       const result = await orUnreachable(deleteTemplatesAction(ids));
@@ -509,9 +534,16 @@ export function useTemplateEditorActions({
     });
   }
 
-  function deleteSelectedCategories() {
+  async function deleteSelectedCategories() {
     const ids = selectedCategoryIds;
     if (ids.length === 0) return;
+    const ok = await confirm({
+      title: ids.length === 1 ? "Delete this Category?" : `Delete ${ids.length} Categories?`,
+      message: "This can\u2019t be undone.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     startTransition(async () => {
       setError(null);
       const result = await orUnreachable(deleteTemplateNodeTypesAction(ids));
@@ -611,7 +643,7 @@ export function useTemplateEditorActions({
         return;
       }
       await refreshIncomingShares();
-      setSelectedTemplateId(result.templateId);
+      pickNewTemplate(result.templateId);
       setSelectedTypeId("");
       router.refresh();
     });
@@ -640,7 +672,7 @@ export function useTemplateEditorActions({
       }
       setAcceptCategoryShareDialog(null);
       await refreshIncomingShares();
-      setSelectedTemplateId(result.templateId);
+      pickNewTemplate(result.templateId);
       if (result.nodeTypeId) setSelectedTypeId(result.nodeTypeId);
       router.refresh();
     });
@@ -857,6 +889,7 @@ export function useTemplateEditorActions({
   }
 
   return {
+    confirmDialog,
     templates,
     selectedTemplateId,
     selectedTypeId,

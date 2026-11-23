@@ -9,6 +9,7 @@ import {
   fmtUpdated,
 } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
+import { walkthroughStatusDot, walkthroughStatusHint, walkthroughStatusLabel } from "./walkthrough-status";
 
 export function WalkthroughCard({
   w,
@@ -32,8 +33,7 @@ export function WalkthroughCard({
   onOpenMenu?: (at: { x: number; y: number; touch: boolean }) => void;
 }) {
   const intentProps = useOpenIntent(onOpenIntent);
-  const isSynced = w.status === "synced";
-  const statusLabel = isSynced ? "Synced" : "Draft";
+  const statusLabel = walkthroughStatusLabel(w.status);
   const fileType = fmtFileType(w.stats?.fileFormat);
   const facts = cardFacts(w.stats);
   const floors = w.stats?.floors ?? 0;
@@ -110,16 +110,22 @@ export function WalkthroughCard({
             className="mt-1 flex items-center gap-1.5 text-[12px] leading-[1.4]"
             style={{ color: "var(--ink-muted)" }}
           >
-            <StatusDot synced={isSynced} />
-            <span className="truncate">
-              {[statusLabel, fileType === "—" ? null : fileType, ...facts]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
+            <StatusDot status={w.status} />
+            <span className="truncate">{statusLabel}</span>
             <span className="ml-auto shrink-0 pl-2">
               {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
             </span>
           </div>
+          {/* The counts get their own line: beside the status and date a
+              narrow card cut them to "1 no…". */}
+          <p
+            className="truncate text-[12px] leading-[1.4]"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            {[fileType === "—" ? null : fileType, ...facts]
+              .filter(Boolean)
+              .join(" · ") || "\u00a0"}
+          </p>
         </div>
       </button>
       {moreButton}
@@ -182,7 +188,7 @@ export function WalkthroughCard({
           className="hidden items-center gap-1.5 truncate text-[12px] leading-[1.4] max-sm:flex"
           style={{ color: "var(--ink-muted)" }}
         >
-          <StatusDot synced={isSynced} />
+          <StatusDot status={w.status} />
           {statusLabel} · {nodes} {nodes === 1 ? "node" : "nodes"} ·{" "}
           {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
         </p>
@@ -190,8 +196,9 @@ export function WalkthroughCard({
       <span
         className="flex items-center gap-1.5 text-[12px] max-sm:hidden"
         style={{ color: "var(--ink-soft)" }}
+        title={walkthroughStatusHint(w.status)}
       >
-        <StatusDot synced={isSynced} />
+        <StatusDot status={w.status} />
         {statusLabel}
       </span>
       <Fact value={nodes} />
@@ -217,12 +224,12 @@ export function WalkthroughCard({
 export const LIST_COLUMNS =
   "grid-cols-[88px_minmax(0,1fr)_88px_64px_64px_64px_88px_44px] max-sm:grid-cols-[72px_minmax(0,1fr)_44px]";
 
-function StatusDot({ synced }: { synced: boolean }) {
+function StatusDot({ status }: { status: string }) {
   return (
     <span
       aria-hidden="true"
       className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
-      style={{ background: synced ? "var(--ok)" : "var(--accent)" }}
+      style={{ background: walkthroughStatusDot(status) }}
     />
   );
 }

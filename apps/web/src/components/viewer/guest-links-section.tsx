@@ -20,11 +20,14 @@ import {
 } from "@/lib/guest-links";
 import { formatExpiryLabel } from "@/lib/share-links";
 import { orUnreachable } from "@/lib/server-reach";
+import {
+  DIALOG_INPUT,
+  DIALOG_SECTION,
+  DIALOG_SELECT,
+  buttonClass,
+} from "../dialog-look";
 
-const FIELD =
-  "rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] px-2 py-1.5 text-[13px] text-[var(--ink)] outline-none";
-const HEADING =
-  "font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-quiet)]";
+const HEADING = DIALOG_SECTION;
 
 export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: string; open: boolean }) {
   const [links, setLinks] = useState<GuestEditLinkRecord[]>([]);
@@ -91,7 +94,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
   const ended = links.length - live.length;
 
   return (
-    <section className="mt-4 space-y-4" data-testid="guest-links-section">
+    <section className="mt-4 space-y-5" data-testid="guest-links-section">
       <div>
         <h3 className={HEADING}>New guest edit link</h3>
         <p className="mt-1 text-[12px] leading-5 text-[var(--ink-muted)]">
@@ -103,7 +106,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
             aria-label="Link works for"
             value={expiresIn}
             onChange={(e) => setExpiresIn(e.target.value as GuestLinkExpiry)}
-            className={`${FIELD} cursor-pointer transition-colors hover:bg-[var(--bg-elev-3)]`}
+            className={DIALOG_SELECT}
           >
             {GUEST_LINK_EXPIRY_CHOICES.map((choice) => (
               <option key={choice} value={choice}>
@@ -115,7 +118,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
             type="button"
             onClick={create}
             disabled={busy}
-            className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-accent)] disabled:opacity-50 hover:border-[var(--accent-hover)] hover:bg-[var(--accent-hover)] active:border-[var(--accent-pressed)] active:bg-[var(--accent-pressed)] active:transition-none disabled:cursor-not-allowed disabled:hover:bg-[var(--accent)]"
+            className={buttonClass("primary")}
           >
             Make link
           </button>
@@ -127,9 +130,9 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
               aria-label="New guest link"
               value={fresh.url}
               onFocus={(e) => e.currentTarget.select()}
-              className={`flex-1 ${FIELD} text-[12px]`}
+              className={`${DIALOG_INPUT} h-7 flex-1 text-[12px]`}
             />
-            <button type="button" onClick={() => copy(fresh.url)} className={`${FIELD} text-[12px]`}>
+            <button type="button" onClick={() => copy(fresh.url)} className={buttonClass("ghost")}>
               Copy
             </button>
           </div>
@@ -152,12 +155,12 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
         {live.length === 0 ? (
           <p className="mt-2 text-[12px] text-[var(--ink-muted)]">No live guest links.</p>
         ) : (
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-1">
             {live.map((link) => (
               <li
                 key={link.id}
                 data-testid="guest-link-row"
-                className="flex items-center gap-2 rounded-[2px] border border-[var(--rule)] bg-[var(--paper-deep)] p-2 text-[12px]"
+                className="flex items-center gap-2 border-b border-[var(--rule)] py-2.5 text-[12px] last:border-b-0"
               >
                 <div className="min-w-0 flex-1 text-[var(--ink-muted)]">
                   <div className="text-[var(--ink)]">{formatExpiryLabel(link.expiresAt)}</div>
@@ -171,7 +174,7 @@ export function GuestLinksSection({ walkthroughId, open }: { walkthroughId: stri
                   type="button"
                   onClick={() => revoke(link.id)}
                   disabled={busy}
-                  className="rounded-[2px] border border-[var(--accent)] px-2 py-1 text-[12px] text-[var(--accent)] disabled:opacity-50 hover:bg-[var(--accent-tint)] active:bg-[var(--state-pressed)] active:transition-none disabled:cursor-not-allowed"
+                  className={buttonClass("danger-outline")}
                 >
                   Turn off
                 </button>

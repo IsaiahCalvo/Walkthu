@@ -47,6 +47,7 @@ import { HomeIndex } from "./home/home-index";
 import { EditorialSidebar } from "./home/home-sidebar";
 import { SettingsView } from "./home/settings-view";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
 
 const DeferredTemplatesPanel = dynamic(() =>
@@ -112,6 +113,7 @@ export function HomeTabContent({
     useState<OrganizationWorkspace | null>(initialWorkspace);
 
   const [selectMode, setSelectMode] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [shareTargetId, setShareTargetId] = useState<string | null>(null);
   const [renameTarget, setRenameTarget] = useState<Walkthrough | null>(null);
@@ -265,6 +267,20 @@ export function HomeTabContent({
     };
   }, []);
 
+  useEffect(
+    () =>
+      // A rename from a walkthrough's tab shows on its Home card too.
+      addWalkthroughEventListener("walkthrough.renamed", (event) => {
+        const { walkthroughId, name } = event.detail;
+        setVisibleWalkthroughs((prev) =>
+          prev.some((item) => item.id === walkthroughId && item.name !== name)
+            ? prev.map((item) => (item.id === walkthroughId ? { ...item, name } : item))
+            : prev,
+        );
+      }),
+    [],
+  );
+
   useEffect(() => {
     // Fetch and evaluate the viewer's code while Home sits idle, so the first
     // open in this session doesn't wait on it.
@@ -305,7 +321,11 @@ export function HomeTabContent({
     const result = await uploadAndCreateWalkthrough({
       file,
       onProgress: (p) => setPercent(p.percent),
-    });
+    }).catch(() => ({
+      ok: false as const,
+      reason: "Couldn\u2019t upload this plan. Check your connection and try again.",
+      code: "network" as const,
+    }));
 
     if (!result.ok) {
       console.error("[home] upload:failed", {
@@ -352,12 +372,31 @@ export function HomeTabContent({
     setDeleteError(null);
   }
 
-  function handleDeleteSelected() {
+  // Escape leaves Select mode, as it closes every other mode in the app. A
+  // key meant for an open dialog or a field is left alone.
+  useEffect(() => {
+    if (!selectMode) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable], [role='dialog'], [role='menu']")) return;
+      setSelectMode(false);
+      setSelectedIds(new Set());
+      setDeleteError(null);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectMode]);
+
+  async function handleDeleteSelected() {
     const ids = [...selectedIds];
     if (ids.length === 0) return;
-    const confirmed = window.confirm(
-      `Delete ${ids.length} walkthrough${ids.length === 1 ? "" : "s"}? This cannot be undone.`,
-    );
+    const confirmed = await confirm({
+      title: `Delete ${ids.length} walkthrough${ids.length === 1 ? "" : "s"}?`,
+      message: "Their Nodes, photos, notes and recordings go too. This can\u2019t be undone.",
+      confirmLabel: "Delete",
+      danger: true,
+    });
     if (!confirmed) return;
 
     startDeleteTransition(async () => {
@@ -382,19 +421,23 @@ export function HomeTabContent({
     } else if (action === "duplicate") {
       void handleDuplicate(walkthrough);
     } else if (action === "delete") {
-      const confirmed = window.confirm(
-        `Delete "${walkthrough.name}"? This cannot be undone.`,
-      );
-      if (!confirmed) return;
-      startDeleteTransition(async () => {
-        setDeleteError(null);
-        const result = await deleteWalkthroughsAction([walkthrough.id]);
-        if (!result.ok) {
-          setDeleteError(result.reason);
-          return;
-        }
-        setVisibleWalkthroughs((prev) => prev.filter((item) => item.id !== walkthrough.id));
-        router.refresh();
+      void confirm({
+        title: `Delete \u201c${walkthrough.name}\u201d?`,
+        message: "Its Nodes, photos, notes and recordings go too. This can\u2019t be undone.",
+        confirmLabel: "Delete",
+        danger: true,
+      }).then((confirmed) => {
+        if (!confirmed) return;
+        startDeleteTransition(async () => {
+          setDeleteError(null);
+          const result = await deleteWalkthroughsAction([walkthrough.id]);
+          if (!result.ok) {
+            setDeleteError(result.reason);
+            return;
+          }
+          setVisibleWalkthroughs((prev) => prev.filter((item) => item.id !== walkthrough.id));
+          router.refresh();
+        });
       });
     }
   }
@@ -562,6 +605,7 @@ export function HomeTabContent({
         />
       ) : null}
 
+      {confirmDialog}
       {renameTarget ? (
         <RenameWalkthroughDialog
           initialName={renameTarget.name}

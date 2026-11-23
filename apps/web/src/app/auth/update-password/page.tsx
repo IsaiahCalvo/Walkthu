@@ -4,16 +4,22 @@ import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { createClient } from "@/utils/supabase/server";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { updatePasswordAction } from "../actions";
+import {
+  AUTH_CARD,
+  AUTH_COLUMN,
+  AUTH_ERROR,
+  AUTH_INPUT,
+  AUTH_LABEL,
+  AUTH_PAGE,
+  AUTH_PRIMARY,
+  AUTH_SUB,
+  AUTH_TITLE,
+} from "@/components/auth/auth-look";
 
 type UpdatePasswordPageProps = {
   searchParams: Promise<{ error?: string }>;
 };
 
-const inputClassName =
-  "mt-2 h-10 w-full rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 text-[13px] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]";
-
-const labelClassName =
-  "mt-4 block text-[12px] font-medium text-[var(--text-secondary)] sm:mt-5";
 
 // Reached from the password reset email: /auth/callback has already swapped
 // the email's one-time code for a session, so the person is signed in here.
@@ -30,40 +36,33 @@ export default async function UpdatePasswordPage({
   }
 
   return (
-    <main className="viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas-deep)] text-[var(--text-primary)]">
-      <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center px-5 py-6 sm:py-10">
+    <main className={AUTH_PAGE}>
+      <div className={AUTH_COLUMN}>
         <Link
           href="/"
           aria-label="Walkthru home"
-          className="mb-6 inline-flex text-[var(--text-primary)]"
+          className="mb-5 inline-flex self-center rounded-[6px] p-1 text-[var(--ink)]"
         >
-          <WalkthroughLogo size={28} />
+          <WalkthroughLogo size={24} />
         </Link>
-        <form
-          action={updatePasswordAction}
-          className="rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.22)]"
-        >
-          <h1 className="text-[15px] font-semibold">Choose a new password</h1>
-          <p className="mt-2 text-[13px] leading-6 text-[var(--text-muted)]">
-            For {data.user.email}.
-          </p>
+        <form action={updatePasswordAction} className={AUTH_CARD}>
+          <h1 className={AUTH_TITLE}>Choose a new password</h1>
+          <p className={AUTH_SUB}>For {data.user.email}.</p>
+          {error ? (
+            <p role="alert" className={AUTH_ERROR}>
+              {error}
+            </p>
+          ) : null}
           <NewPasswordFields
             idPrefix="new"
             label="New password"
             confirmLabel="Type it again"
             email={data.user.email ?? ""}
-            inputClassName={inputClassName}
-            labelClassName={labelClassName}
+            inputClassName={AUTH_INPUT}
+            labelClassName={AUTH_LABEL}
           />
-          <button className="mt-6 h-10 w-full rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]">
-            Save password
-          </button>
+          <button className={AUTH_PRIMARY}>Save password</button>
         </form>
-        {error ? (
-          <p className="mt-5 rounded-md border border-[var(--destructive)] bg-[var(--destructive-bg)] px-4 py-3 text-[13px] leading-6 text-[var(--text-primary)]">
-            {error}
-          </p>
-        ) : null}
       </div>
     </main>
   );

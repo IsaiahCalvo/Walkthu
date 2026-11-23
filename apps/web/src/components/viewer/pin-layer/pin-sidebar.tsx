@@ -50,6 +50,8 @@ export type PinSidebarProps = {
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
   playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
   portalRootId?: string;
+  /** Category and Location rows, the same ones the pop-up shows. */
+  fields?: React.ReactNode;
 };
 
 export function PinSidebar({
@@ -68,6 +70,7 @@ export function PinSidebar({
   audioRanges = [],
   playbackSeekRef,
   portalRootId = "viewer-pin-sidebar-root",
+  fields = null,
 }: PinSidebarProps) {
   // Render the panel always (so the slide-out animation plays); inner content
   // only renders when `open` is true and `node` is non-null (avoids stale flash on close).
@@ -84,6 +87,7 @@ export function PinSidebar({
     titleVal: node?.title ?? "",
     notesContent: initialNotesContent,
     noteCounted: !isNotesEmpty(initialNotesContent),
+    syncedSource: initialNotesContent,
   }));
 
   // 03.5-09g: lightbox state — reused on every nodeId; reset on node change.
@@ -97,6 +101,21 @@ export function PinSidebar({
       titleVal: node?.title ?? "",
       notesContent: initialNotesContent,
       noteCounted: !isNotesEmpty(initialNotesContent),
+      syncedSource: initialNotesContent,
+    });
+  } else if (initialNotesContent !== sidebarState.syncedSource) {
+    // The saved note landed after the sidebar opened. Show it unless the
+    // person has typed since, so a keystroke can't save over it.
+    const untouched = sidebarState.notesContent === sidebarState.syncedSource;
+    setSidebarState({
+      ...sidebarState,
+      syncedSource: initialNotesContent,
+      ...(untouched
+        ? {
+            notesContent: initialNotesContent,
+            noteCounted: !isNotesEmpty(initialNotesContent),
+          }
+        : null),
     });
   }
   const titleVal = sidebarState.titleVal;
@@ -285,6 +304,7 @@ export function PinSidebar({
     <PinSidebarPanel
       open={open}
       node={node}
+      fields={fields}
       titleVal={titleVal}
       notesContent={notesContent}
       nodeMedia={nodeMedia}

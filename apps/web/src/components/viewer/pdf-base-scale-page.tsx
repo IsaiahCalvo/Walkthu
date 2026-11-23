@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, memo, useRef, useState, type CSSProperties } from "react";
 import { Page } from "react-pdf";
+import dynamic from "next/dynamic";
+import { createPortal } from "react-dom";
+import { useSelectionMode } from "./selection/selection-mode";
+import { useTextDragRepair } from "@/vendor/survey-selection/useTextDragRepair";
 import { pageOrderStyle, pageViewRotation, usePageOrderDisplay } from "./page-order-display";
 import type { RailSearchResult } from "./floor-rail-model";
 import type { ToolId } from "./viewer-toolbar";
@@ -49,6 +53,9 @@ export const INITIAL_BASE_SCALE = 2;
 export const SHIMMER_WIDTH_PX = 612;
 export const SHIMMER_HEIGHT_PX = 792;
 export const PRELOAD_ROOT_MARGIN_PX = 1600;
+
+// Load the browser-only pdf.js text code when someone first selects PDF text.
+const TextLayer = dynamic(() => import("react-pdf/dist/Page/TextLayer.js"), { ssr: false });
 
 type PdfPageWithAnnotations = PdfTileRenderablePage & {
   originalWidth: number;
@@ -128,6 +135,8 @@ function BaseScalePage({
   onPageLoadSuccess,
   onPageRenderSuccess,
 }: BaseScalePageProps) {
+  const { textSelect, owner } = useSelectionMode();
+  const [textHost, setTextHost] = useState<HTMLDivElement | null>(null);
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
     height: number;
@@ -501,7 +510,8 @@ function BaseScalePage({
             scale={cheapPageRasterScale * PDF_DPI_FACTOR}
             renderMode="none"
             renderTextLayer={false}
-            renderAnnotationLayer={hasBaseCanvasRendered}
+            // As in Survey, start native links and form controls alongside the first raster.
+            renderAnnotationLayer
             renderForms
             filterAnnotations={nativePdfAnnotationsOnly}
             onRenderError={handlePageRenderError}
@@ -543,6 +553,7 @@ function BaseScalePage({
             }}
           >
             {({ page }) => (
+              <>
               <PdfAnnotationSuppressedCanvas
                 page={page as unknown as PdfAnnotationSuppressedCanvasPage}
                 scale={cheapPageRasterScale * PDF_DPI_FACTOR}
@@ -550,6 +561,12 @@ function BaseScalePage({
                 onRenderSuccess={handlePageRenderSuccess}
                 onRenderError={handlePageRenderError}
               />
+              {textSelect && textHost ? createPortal(
+                <SelectablePdfText scale={cheapPageRasterScale * PDF_DPI_FACTOR}
+                  ratio={ratio} width={renderWidth} height={renderHeight} />,
+                textHost,
+              ) : null}
+              </>
             )}
           </Page>
         ) : naturalSize ? (
@@ -561,6 +578,10 @@ function BaseScalePage({
           <PageShimmer width={renderWidth} height={renderHeight} />
         )}
       </div>
+      {textSelect && shouldRender ? (
+        <div ref={setTextHost} data-pdf-text-selection-layer={owner ?? ""} data-selectable=""
+          className="pointer-events-none absolute inset-0 z-[65] overflow-hidden" />
+      ) : null}
       <PdfBaseScaleOverlays
         outerWidth={outerWidth}
         outerHeight={outerHeight}
@@ -604,3 +625,20 @@ function BaseScalePage({
 }
 
 export const MemoBaseScalePage = memo(BaseScalePage);
+
+function SelectablePdfText({ scale, ratio, width, height }: {
+  scale: number; ratio: number; width: number; height: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useTextDragRepair(ref);
+  return (
+    <div ref={ref} className="pdfjsTextLayer is-interactive pointer-events-auto absolute left-0 top-0 origin-top-left cursor-text"
+      style={{
+        width, height, transform: `scale(${ratio})`,
+        "--scale-round-x": "1px", "--scale-round-y": "1px", "--scale-factor": 1,
+        "--user-unit": scale, "--total-scale-factor": "calc(var(--scale-factor) * var(--user-unit))",
+      } as CSSProperties}>
+      <TextLayer />
+    </div>
+  );
+}

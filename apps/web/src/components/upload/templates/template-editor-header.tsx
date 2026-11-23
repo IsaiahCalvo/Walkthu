@@ -53,16 +53,19 @@ export function TemplateEditorHeader({
             }
           />
         ) : (
-          <h2
-            // Survey's template title: 22px bold with no line under it. A
-            // line shows under the mouse, where a double-click renames.
-            className="rename-target inline-block w-auto origin-left cursor-text border-b border-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] transition-[transform,color,border-color] duration-150 hover:border-[var(--edge)]"
-            style={{ color: "var(--ink)" }}
-            title="Double-click to rename template"
-            onDoubleClick={onStartRename}
-          >
-            {template.name}
-          </h2>
+          <div className="flex min-w-0 items-center gap-1">
+            <h2
+              // Survey's template title: 22px bold with no line under it. A
+              // line shows under the mouse, where a double-click renames.
+              className="rename-target inline-block w-auto max-w-full truncate align-bottom origin-left cursor-text border-b border-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] transition-[transform,color,border-color] duration-150 hover:border-[var(--edge)]"
+              style={{ color: "var(--ink)" }}
+              title="Double-click to rename template"
+              onDoubleClick={onStartRename}
+            >
+              {template.name}
+            </h2>
+            <RenameButton label="Rename template" onClick={onStartRename} />
+          </div>
         )}
         {template.description ? (
           <p className="mt-1 text-[12px]" style={{ color: "var(--ink-muted)" }}>
@@ -74,8 +77,44 @@ export function TemplateEditorHeader({
         className="shrink-0 pt-1 text-right text-[12px] font-semibold"
         style={{ color: "var(--ink-soft)" }}
       >
-        <div>{template.nodeTypes.length} categories</div>
+        <div>
+          {template.nodeTypes.length}{" "}
+          {template.nodeTypes.length === 1 ? "category" : "categories"}
+        </div>
       </div>
     </div>
+  );
+}
+
+/** A visible way to rename, beside the double-click: nothing else on screen
+ * said a name could be changed. */
+export function RenameButton({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        className="h-3.5 w-3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M11.5 2.5l2 2L6 12l-2.6.6L4 10z" />
+      </svg>
+    </button>
   );
 }

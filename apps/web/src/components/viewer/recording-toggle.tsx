@@ -10,6 +10,7 @@ import {
   startWalkthroughRecordingAction,
 } from "@/app/actions/audio-actions";
 import {
+  sendRecordingStoppedNote,
   startWalkthroughRecorder,
   uploadWalkthroughRecording,
   type WalkthroughRecorderHandle,
@@ -75,6 +76,8 @@ export function RecordingToggle({
   const streamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const recorderRef = useRef<WalkthroughRecorderHandle | null>(null);
+  // The row this tab's live recorder writes to, set with the recorder.
+  const liveRecordingIdRef = useRef<string | null>(null);
   const rafRef = useRef<number | null>(null);
   // Captured at handleStart so the optimistic AudioRecordingRecord we hand
   // back to the viewer on Stop has the right `started_at` without us having
@@ -85,6 +88,22 @@ export function RecordingToggle({
   const isRecording = activeRecordingId !== null;
   const isPaused = isRecording && activeRecordingPausedAt !== null;
   const displayedLevel = displayedRecordingLevel({ micLevel, isPaused });
+
+  // Leaving mid-recording, or while the recording is still uploading, loses
+  // the audio (a 29 s take was lost by closing the tab during "saving").
+  // Ask first. Only this tab's own live recorder counts, not one restored
+  // from the server.
+  useEffect(() => {
+    if (!isRecording && !isUploading) return;
+    function onBeforeUnload(event: BeforeUnloadEvent) {
+      if (!isUploading && recorderRef.current === null) return;
+      event.preventDefault();
+      // Older browsers still need a value here to show the prompt.
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isRecording, isUploading]);
 
   // Tick the elapsed-time display while recording. Updates 4×/second — fast
   // enough for an accurate `MM:SS` and easy on the React reconciler.
@@ -119,17 +138,48 @@ export function RecordingToggle({
     setMicLevel(0);
   }
 
-  // Cleanup on unmount — if the user navigates away mid-recording the mic
-  // and recorder must release, even though the DB row stays "active" until
-  // a future Stop or expiry sweep.
+  // KAL-820: a recording ends when its tab closes (or the viewer goes away
+  // mid-take). Send the server a last "stopped" note, which a beacon can do
+  // while the page is going, and keep the audio so far on this device; it
+  // uploads the next time this walkthrough opens. Saving is best effort: a
+  // closing tab may be gone before the copy is written.
+  const walkthroughIdRef = useRef(walkthroughId);
   useEffect(() => {
-    return () => {
+    walkthroughIdRef.current = walkthroughId;
+  }, [walkthroughId]);
+  useEffect(() => {
+    function endLiveRecordingOnLeave() {
+      const handle = recorderRef.current;
+      const recordingId = liveRecordingIdRef.current;
+      if (!handle || !recordingId) return;
+      recorderRef.current = null;
+      const walkthrough = walkthroughIdRef.current;
+      const endedAt = new Date().toISOString();
+      sendRecordingStoppedNote(walkthrough, recordingId);
+      const captured = handle.snapshot();
+      if (captured) {
+        void keepPendingRecording({
+          recordingId,
+          walkthroughId: walkthrough,
+          blob: captured.blob,
+          mimeType: captured.mimeType,
+          startedAt: startedAtRef.current,
+          endedAt,
+          // The note may not get out; ending again later is harmless.
+          needsEnd: true,
+          durationMs: null,
+        }).catch(() => false);
+      }
       try {
-        recorderRef.current?.abort();
+        handle.abort();
       } catch {
         // ignore
       }
-      recorderRef.current = null;
+    }
+    window.addEventListener("pagehide", endLiveRecordingOnLeave);
+    return () => {
+      window.removeEventListener("pagehide", endLiveRecordingOnLeave);
+      endLiveRecordingOnLeave();
       teardownMic();
     };
   }, []);
@@ -241,6 +291,7 @@ export function RecordingToggle({
           stream,
           recordingId: result.recordingId,
         });
+        liveRecordingIdRef.current = result.recordingId;
       } catch (e) {
         // MediaRecorder unsupported (very old browser) — keep the lifecycle
         // working anyway so the user gets the visual indicator and

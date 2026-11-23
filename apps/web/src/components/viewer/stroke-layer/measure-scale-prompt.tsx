@@ -21,12 +21,14 @@ export function MeasureScalePrompt({
   calibrationLengthPt,
   current,
   onApply,
+  onDrawCalibration,
   onCancel,
 }: {
   /** The drawn line's length in PDF points, when it can calibrate. */
   calibrationLengthPt: number | null;
   current: MeasureScale | null;
   onApply: (scale: MeasureScale) => void;
+  onDrawCalibration?: () => void;
   onCancel: () => void;
 }) {
   const canCalibrate = calibrationLengthPt !== null && calibrationLengthPt > 0;
@@ -58,6 +60,8 @@ export function MeasureScalePrompt({
   return (
     <form
       data-testid="measure-scale-prompt"
+      role="dialog"
+      aria-label="Page scale"
       onSubmit={submit}
       onPointerDown={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
@@ -67,7 +71,7 @@ export function MeasureScalePrompt({
       }}
       className="flex w-[248px] flex-col gap-2 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] p-3 text-xs text-[var(--text-primary)] shadow-[var(--shadow-float)]"
     >
-      <div className="text-[13px] font-medium">Set the sheet scale</div>
+      <div className="text-[13px] font-medium">Set the page scale</div>
       {canCalibrate ? (
         <label className="flex items-center gap-2">
           <input
@@ -133,6 +137,11 @@ export function MeasureScalePrompt({
             </option>
           ))}
         </select>
+      ) : null}
+      {onDrawCalibration ? (
+        <button type="button" className="self-start text-[var(--accent)]" onClick={onDrawCalibration}>
+          Calibrate with a line
+        </button>
       ) : null}
       {error ? (
         <div role="alert" className="text-[var(--danger-text)]">

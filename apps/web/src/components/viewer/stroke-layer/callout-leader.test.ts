@@ -4,6 +4,7 @@ import { selectionBBox, transformStroke } from "../selection/stroke-selection-mo
 import { strokeHitRegions } from "../selection/stroke-transform-interaction";
 import {
   calloutLeaderPx,
+  calloutKnee,
   calloutTip,
   defaultCalloutBoxOrigin,
   withCalloutLeader,
@@ -69,6 +70,17 @@ describe("callout leader", () => {
     expect(calloutTip(resized)).toEqual({ xPct: 0.2, yPct: 0.6 });
     // Handles frame the box only.
     expect(selectionBBox(stroke, W, H, 1)).toEqual({ left: 499.5, top: 99.5, width: 201, height: 51 });
+  });
+
+  it("moves the knee above the text without moving the tip and keeps it when the tip moves", () => {
+    const tip = { xPct: 0.2, yPct: 0.1 };
+    const knee = { xPct: 0.53, yPct: 0.08 };
+    const bent = withCalloutLeader(box, tip, W, H, knee);
+    expect(calloutKnee(bent)).toEqual(knee);
+    expect(calloutTip(bent)).toEqual(tip);
+    const moved = withCalloutLeader(bent, { xPct: 0.4, yPct: 0.01 }, W, H);
+    expect(calloutKnee(moved)).toEqual(knee);
+    expect(normalizeAnnotationStroke(moved).ok).toBe(true);
   });
 
   it("is picked anywhere in its box and along its leader", () => {

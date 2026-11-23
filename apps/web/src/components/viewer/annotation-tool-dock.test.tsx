@@ -37,12 +37,26 @@ describe("AnnotationToolDock", () => {
     const store = getStrokeStyleStore();
     render(<AnnotationToolDock activeTool="eraser" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Whole erase" }));
+    fireEvent.click(screen.getByRole("button", { name: "Full Eraser" }));
     expect(store.getState().eraser.mode).toBe("entire");
-    fireEvent.input(screen.getByRole("slider", { name: "Eraser size" }), {
-      target: { value: "28" },
-    });
-    expect(store.getState().eraser.radiusPx).toBe(28);
+    fireEvent.click(screen.getByRole("button", { name: /^Size: \d+ pt$/ }));
+    fireEvent.click(screen.getByRole("option", { name: "48" }));
+    expect(store.getState().eraser.radiusPx).toBe(24);
+  });
+
+  it("sets a line's ends from Survey's Endings card", () => {
+    const store = getStrokeStyleStore();
+    render(<AnnotationToolDock activeTool="shape-line" />);
+    fireEvent.click(screen.getByRole("button", { name: /^Endings/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByRole("button", { name: "Square" }));
+    expect(store.getState().shapes["shape-line"].startArrowhead).toBe("square");
+    fireEvent.click(screen.getByRole("button", { name: "End" }));
+    fireEvent.click(screen.getByRole("button", { name: "All endings" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Diamond" })[0]!);
+    expect(store.getState().shapes["shape-line"].endArrowhead).toBe("diamond");
+    // The pen's own style is untouched.
+    expect(store.getState().pen.startArrowhead).toBeUndefined();
   });
 
   it("picks a text box's font, fill and border", () => {
@@ -53,7 +67,7 @@ describe("AnnotationToolDock", () => {
     expect(store.getState().text.textFormat).toEqual({ verticalAlign: "middle" });
     fireEvent.click(screen.getByRole("button", { name: "Words at top" }));
     fireEvent.click(screen.getByRole("button", { name: "Font" }));
-    fireEvent.click(screen.getByRole("option", { name: "Serif" }));
+    fireEvent.click(screen.getByRole("option", { name: "Times New Roman" }));
     expect(store.getState().text.textFormat).toEqual({ fontFamily: "Times" });
 
     fireEvent.click(screen.getByRole("button", { name: "Box fill and border" }));

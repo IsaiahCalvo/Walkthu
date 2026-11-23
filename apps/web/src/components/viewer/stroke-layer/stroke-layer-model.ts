@@ -180,7 +180,7 @@ export function annotationIdsForAvailableEvent(
   annotationsByPage: Record<string, AnnotationRecord[]>,
 ): string[] {
   return Object.values(annotationsByPage).flatMap((annotations) =>
-    annotations.map((annotation) => annotation.id),
+    annotations.filter((annotation) => !annotation.stroke.pageScale).map((annotation) => annotation.id),
   );
 }
 

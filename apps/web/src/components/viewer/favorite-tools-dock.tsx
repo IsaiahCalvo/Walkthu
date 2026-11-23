@@ -36,6 +36,8 @@ import {
 import { VIEWER_TOOLS, ViewerToolIcon, type ToolId } from "./viewer-toolbar";
 import {
   getStrokeStyleStore,
+  isShapeStyleTool,
+  styleForTool,
   useStrokeStyles,
 } from "./stroke-layer/stroke-style-store";
 import {
@@ -764,8 +766,8 @@ export function FavoriteToolsDock({
     state.placement === "left"
       ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[75] flex items-center"
       : state.placement === "right"
-        ? "pointer-events-none absolute bottom-3 right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-3 z-[75] flex items-center transition-[right] duration-200 ease-out"
-        : "pointer-events-none absolute bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] transition-[right] duration-200 ease-out";
+        ? "pointer-events-none absolute bottom-3 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+0.5rem)] top-3 z-[75] flex items-center transition-[right] duration-200 ease-out"
+        : "pointer-events-none absolute bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] transition-[right] duration-200 ease-out";
 
   const applyFavorite = (favorite: FavoriteToolPreset) => {
     if (favorite.strokeStyle) {
@@ -774,7 +776,7 @@ export function FavoriteToolsDock({
       } else if (favorite.tool === "text" || favorite.tool === "callout") {
         strokeStore.setTextStyle(favorite.strokeStyle);
       } else {
-        strokeStore.setPenStyle(favorite.strokeStyle);
+        strokeStore.setToolStyle(favorite.tool, favorite.strokeStyle);
       }
     }
     if (favorite.eraserSettings) {
@@ -1566,12 +1568,12 @@ function FavoriteDockDropZones({
       />
       <DropZone
         placement="right"
-        className="right-[calc(max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))+0.5rem)] top-1/2 h-72 w-10 -translate-y-1/2"
+        className="right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+0.5rem)] top-1/2 h-72 w-10 -translate-y-1/2"
         active={active === "right"}
       />
       <DropZone
         placement="bottom"
-        className="bottom-0 left-0 right-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] h-[49px]"
+        className="bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] h-[49px]"
         active={active === "bottom"}
       />
     </div>
@@ -1677,8 +1679,8 @@ function favoriteMatchesCurrent(
   strokeStyles: ReturnType<typeof useStrokeStyles>,
   selectedNodeTypeId: string | null,
 ) {
-  if (favorite.tool === "pen" || favorite.tool.startsWith("shape-")) {
-    return styleMatches(favorite.strokeStyle, strokeStyles.pen);
+  if (favorite.tool === "pen" || isShapeStyleTool(favorite.tool)) {
+    return styleMatches(favorite.strokeStyle, styleForTool(strokeStyles, favorite.tool));
   }
   if (favorite.tool === "highlighter") {
     return styleMatches(favorite.strokeStyle, strokeStyles.highlighter);

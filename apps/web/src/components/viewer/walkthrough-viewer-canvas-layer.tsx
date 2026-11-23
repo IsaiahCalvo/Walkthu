@@ -144,6 +144,7 @@ export function WalkthroughViewerCanvasLayer({
             floors={initialData.floors}
             nodes={initialData.nodes}
             nodeTypes={initialData.nodeTypes}
+            templates={initialData.templates}
             selectedNodeTypeId={selectedNodeTypeId}
             pageCount={pdfPageCounts}
             activeTool={activeTool}
@@ -159,6 +160,7 @@ export function WalkthroughViewerCanvasLayer({
                 : undefined
             }
             nodeContentAuditComplete={initialData.nodeContentAuditComplete}
+            notesLoaded={initialData.detailLevel !== "initial"}
             walkthroughNotes={initialData.walkthroughNotes}
             dispatchRef={pinLayerDispatchRef}
             zoom={transform.scale}

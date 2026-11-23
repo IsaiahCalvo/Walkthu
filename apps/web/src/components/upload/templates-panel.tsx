@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BUTTON, BUTTON_PRIMARY, FIELD, LABEL, PAGE_CARD, SELECT_FIELD, buttonClass } from "./home/home-control-classes";
+import { BUTTON_PRIMARY, FIELD, PAGE_CARD, SELECT_FIELD, buttonClass } from "./home/home-control-classes";
 import {
   CreateTemplateForm,
   TemplateListSidebar,
@@ -15,6 +15,8 @@ import { useTemplateAppearanceEditorState } from "./templates/use-template-appea
 import { useTemplateEditorActions } from "./templates/use-template-editor-actions";
 import { useTemplateIconUpload } from "./templates/use-template-icon-upload";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
+import { DIALOG_SCRIM } from "@/components/dialog-look";
+import { DialogCloseButton } from "@/components/dialog-close-button";
 
 type Props = {
   templates: TemplateRecord[];
@@ -157,6 +159,7 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
       className="flex min-h-full w-full flex-col"
       style={{ background: "var(--paper-deep)" }}
     >
+      {editorActions.confirmDialog}
       <TemplatesPanelHeader
         templateCount={templates.length}
         onCreateClick={() => setCreating(true)}
@@ -415,8 +418,13 @@ function ShareLibraryDialog({
   const title = kind === "template" ? "Share templates" : "Share categories";
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4"
-      style={{ background: "rgba(0,0,0,0.58)" }}
+      className={`${DIALOG_SCRIM} z-50`}
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onCancel();
+      }}
     >
       <div
         role="dialog"
@@ -439,9 +447,7 @@ function ShareLibraryDialog({
             </p>
             <h2 className="mt-1 text-[15px] font-bold tracking-[-0.3px]">{title}</h2>
           </div>
-          <button type="button" onClick={onCancel} className={BUTTON}>
-            Cancel
-          </button>
+          <DialogCloseButton onClick={onCancel} />
         </div>
         <label className="mt-5 block">
           <span
@@ -455,11 +461,14 @@ function ShareLibraryDialog({
             type="email"
             value={email}
             onChange={(event) => onEmailChange(event.target.value)}
-            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper-deep)] px-2.5 text-[13px] ${FIELD}`}
+            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper)] px-2.5 text-[13px] ${FIELD}`}
             style={{ color: "var(--ink)" }}
           />
         </label>
-        <div className="mt-5 flex justify-end">
+        <div className="mt-5 flex justify-end gap-2">
+          <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
+            Cancel
+          </button>
           <button
             type="button"
             disabled={pending || !email.trim()}
@@ -505,8 +514,13 @@ function CategoryDestinationDialog({
   const effectiveTemplateId = selectedTemplateId || fallbackTemplateId;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4"
-      style={{ background: "rgba(0,0,0,0.58)" }}
+      className={`${DIALOG_SCRIM} z-50`}
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onCancel();
+      }}
     >
       <div
         role="dialog"
@@ -529,9 +543,7 @@ function CategoryDestinationDialog({
             </p>
             <h2 className="mt-1 text-[15px] font-bold tracking-[-0.3px]">{title}</h2>
           </div>
-          <button type="button" onClick={onCancel} className={BUTTON}>
-            Cancel
-          </button>
+          <DialogCloseButton onClick={onCancel} />
         </div>
         <label className="mt-5 block">
           <span
@@ -543,7 +555,7 @@ function CategoryDestinationDialog({
           <select
             value={effectiveTemplateId}
             onChange={(event) => onTemplateChange(event.target.value)}
-            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper-deep)] px-2 text-[13px] ${SELECT_FIELD}`}
+            className={`mt-1.5 h-8 w-full rounded-[6px] bg-[var(--paper)] px-2 text-[13px] ${SELECT_FIELD}`}
             style={{ color: "var(--ink)" }}
           >
             {templates.length === 0 ? (
@@ -558,23 +570,28 @@ function CategoryDestinationDialog({
           </select>
         </label>
         <div className="mt-5 flex justify-end gap-2">
+          <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
+            Cancel
+          </button>
           {mode === "copy-move" ? (
             <>
-              <button
-                type="button"
-                disabled={pending || !effectiveTemplateId}
-                onClick={() => onConfirm(effectiveTemplateId, "copy")}
-                className={buttonClass("ghost", "md")}
-              >
-                Copy
-              </button>
+              {/* Move takes the Categories out of this template, so the
+                  safe Copy is the main button. */}
               <button
                 type="button"
                 disabled={pending || !effectiveTemplateId}
                 onClick={() => onConfirm(effectiveTemplateId, "move")}
-                className={buttonClass("primary", "md")}
+                className={buttonClass("ghost", "md")}
               >
                 Move
+              </button>
+              <button
+                type="button"
+                disabled={pending || !effectiveTemplateId}
+                onClick={() => onConfirm(effectiveTemplateId, "copy")}
+                className={buttonClass("primary", "md")}
+              >
+                Copy
               </button>
             </>
           ) : (

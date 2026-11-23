@@ -1,0 +1,39 @@
+// The sign-in card, measured from Survey's sign-in dialog (KAL-789): one
+// 440px panel card with a 28px gutter, a 17px bold title, 38px fields on
+// ground with the edge border, a 40px coral button, grey provider buttons
+// and underlined text links under a line.
+
+export const AUTH_PAGE =
+  "viewer-editorial h-full overflow-y-auto bg-[var(--bg-canvas-deep)] text-[var(--ink)]";
+
+export const AUTH_COLUMN =
+  "mx-auto flex min-h-full w-full max-w-[440px] flex-col justify-center px-4 py-8";
+
+export const AUTH_CARD =
+  "rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-7 shadow-[var(--shadow-float)] max-sm:p-5";
+
+export const AUTH_TITLE = "text-[17px] font-bold leading-[1.2] text-[var(--ink)]";
+
+export const AUTH_SUB = "mt-1.5 text-[12.5px] leading-[1.5] text-[var(--ink-muted)]";
+
+export const AUTH_LABEL =
+  "mt-3.5 block text-[12px] font-semibold leading-[1.25] text-[var(--ink-muted)] first-of-type:mt-6";
+
+export const AUTH_INPUT =
+  "mt-1.5 h-[38px] w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper-deep)] px-3 text-base sm:text-[13px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-quiet)] focus:border-[var(--accent)]";
+
+export const AUTH_PRIMARY =
+  "mt-5 flex h-10 w-full cursor-pointer items-center justify-center rounded-[6px] border border-[var(--accent)] bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)]";
+
+/** A grey provider button, such as Continue with Google. */
+export const AUTH_PROVIDER =
+  "mt-2 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-[var(--bg-elev-3)] px-4 text-[13px] font-semibold text-[var(--ink)] [&_svg]:h-4 [&_svg]:w-4";
+
+export const AUTH_LINK =
+  "cursor-pointer py-1 font-semibold text-[var(--ink)] underline underline-offset-2 hover:text-[var(--accent)]";
+
+export const AUTH_FOOT =
+  "mt-6 flex flex-col items-center gap-2 border-t border-[var(--rule)] pt-5 text-center text-[12.5px] text-[var(--ink-muted)]";
+
+export const AUTH_ERROR =
+  "mt-4 rounded-[6px] border border-[var(--destructive)] bg-[var(--destructive-bg)] px-3 py-2 text-[12.5px] leading-[1.5] text-[var(--ink)]";

@@ -5,6 +5,8 @@ import { isPhoneWidth } from "./use-phone-width";
 import type { ToolId } from "./viewer-toolbar";
 import {
   DEFAULT_STROKE_STYLE_STATE,
+  isShapeStyleTool,
+  styleForTool,
   sanitizeStrokeStyleState,
   type EraserSettings,
   type StrokeStyleState,
@@ -80,8 +82,10 @@ const TOOL_IDS: ReadonlySet<ToolId> = new Set([
   "shape-ellipse",
   "shape-polyline",
   "shape-polygon",
+  "shape-cloud",
   "measure-length",
   "measure-area",
+  "measure-perimeter",
 ]);
 
 const TOOL_LABELS: Record<ToolId, string> = {
@@ -101,8 +105,10 @@ const TOOL_LABELS: Record<ToolId, string> = {
   "shape-ellipse": "Ellipse",
   "shape-polyline": "Polyline",
   "shape-polygon": "Polygon",
+  "shape-cloud": "Cloud",
   "measure-length": "Measure length",
   "measure-area": "Measure area",
+  "measure-perimeter": "Measure perimeter",
 };
 
 const DEFAULT_FAVORITES: FavoriteToolPreset[] = [
@@ -140,8 +146,8 @@ export function captureFavoriteToolPreset(
     label: TOOL_LABELS[tool],
   };
 
-  if (tool === "pen" || tool.startsWith("shape-")) {
-    preset.strokeStyle = { ...strokeStyles.pen };
+  if (tool === "pen" || isShapeStyleTool(tool)) {
+    preset.strokeStyle = { ...styleForTool(strokeStyles, tool) };
   } else if (tool === "highlighter") {
     preset.strokeStyle = { ...strokeStyles.highlighter };
   } else if (tool === "eraser") {
@@ -494,7 +500,7 @@ function sanitizeFavorite(raw: unknown): FavoriteToolPreset | null {
     eraser: candidate.eraserSettings,
   });
 
-  if (candidate.tool === "pen" || candidate.tool.startsWith("shape-")) {
+  if (candidate.tool === "pen" || isShapeStyleTool(candidate.tool)) {
     favorite.strokeStyle = sanitizedStyles.pen;
   } else if (candidate.tool === "highlighter") {
     favorite.strokeStyle = sanitizedStyles.highlighter;

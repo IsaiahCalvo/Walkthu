@@ -15,8 +15,12 @@ import {
   type AnnotationComment,
   type CommentPerson,
   type CommentThread,
+  type ImportedCommentMark,
+  type ImportedCommentTarget,
 } from "@/lib/annotation-comments";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import { FONT_FAMILY } from "./floor-rail-bookmark-styles";
+import { SIDE_HEAD_BUTTON, SidePanelActions } from "./side-panel-head";
 import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
 import { buildMarkupRows, type MarkupRow } from "./markups/markups-model";
@@ -31,11 +35,7 @@ import {
   type OpenCommentsRequest,
 } from "./comments/comments-store";
 
-// Comments tab (Nightly, flag "mark-comments"), after Survey's CommentsPanel:
-// threads on a mark or a page, replies, @mentions, edit, delete and
-// Resolve / Reopen. Pressing a thread shows its mark on the page.
-
-type Draft = { annotationId: string | null; floorId: string; pageIndex: number };
+type Draft = Omit<OpenCommentsRequest, "walkthroughId">;
 
 function CommentBox({
   people,
@@ -165,6 +165,7 @@ function CommentItem({
   onError: (message: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const author = comment.authorId ? peopleById.get(comment.authorId) : null;
   if (comment.deletedAt) {
     return (
@@ -175,6 +176,7 @@ function CommentItem({
   }
   return (
     <div data-comment-id={comment.id} className="group py-1">
+      {confirmDialog}
       <div className="flex items-center gap-1 text-[12px]">
         <span className="font-medium text-[var(--text-primary)]">{mine ? "You" : personLabel(author)}</span>
         <span className="text-[var(--text-muted)]">
@@ -193,7 +195,13 @@ function CommentItem({
               aria-label="Delete comment"
               title="Delete"
               onClick={async () => {
-                if (!window.confirm("Delete this comment? It is removed for everyone. Replies stay.")) return;
+                const ok = await confirm({
+                  title: "Delete this comment?",
+                  message: "It is removed for everyone. Replies stay.",
+                  confirmLabel: "Delete",
+                  danger: true,
+                });
+                if (!ok) return;
                 const error = await deleteComment(comment.walkthroughId, comment.id);
                 if (error) onError(error);
               }}
@@ -247,6 +255,7 @@ export function CommentsPanel({
   canWrite,
   isActive,
   onOpenMarkup,
+  onOpenImportedComment,
   onJump,
   onRequestShow,
 }: {
@@ -256,11 +265,18 @@ export function CommentsPanel({
   canWrite: boolean;
   isActive: boolean;
   onOpenMarkup?: (row: MarkupRow) => void;
+  onOpenImportedComment?: (target: ImportedCommentTarget) => void;
   onJump: (floorId: string, pageIndex: number) => void;
   /** Opens the rail on this tab (a request from the mark menu). */
   onRequestShow: () => void;
 }) {
-  const { comments, people, status, userId } = useComments(walkthroughId, true);
+  // A link from a mention email (?comment=<id>) opens this tab on that comment.
+  const [linkedId] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const id = new URL(window.location.href).searchParams.get("comment");
+    return id && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+  });
+  const { comments, people, status, userId } = useComments(walkthroughId, isActive || Boolean(linkedId));
   const markups = useMarkupsSnapshot(walkthroughId);
   const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const threads = useMemo(() => groupThreads(comments), [comments]);
@@ -290,12 +306,6 @@ export function CommentsPanel({
     return () => window.removeEventListener(OPEN_COMMENTS_EVENT, onRequest);
   }, [onRequestShow, walkthroughId]);
 
-  // A link from a mention email (?comment=<id>) opens this tab on that comment.
-  const [linkedId] = useState(() => {
-    if (typeof window === "undefined") return null;
-    const id = new URL(window.location.href).searchParams.get("comment");
-    return id && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
-  });
   const linkDone = useRef(false);
   useEffect(() => {
     if (!linkedId || linkDone.current || status !== "ready") return;
@@ -315,9 +325,14 @@ export function CommentsPanel({
     if (!pendingRequest || status === "loading" || status === "idle") return;
     queueMicrotask(() => {
       setPendingRequest(null);
-      const existing = pendingRequest.annotationId
-        ? threads.find((t) => t.annotationId === pendingRequest.annotationId)
-        : null;
+      const existing = threads.find((thread) => {
+        if (thread.floorId !== pendingRequest.floorId || thread.pageIndex !== pendingRequest.pageIndex) return false;
+        const mark = pendingRequest.importedMark;
+        if (!mark) return Boolean(pendingRequest.annotationId) && thread.annotationId === pendingRequest.annotationId;
+        const saved = thread.root.importedMark;
+        return saved?.assetId === mark.assetId && saved.sourceAssetId === mark.sourceAssetId && saved.sourceId === mark.sourceId;
+      });
+      setReplyingTo(null);
       if (existing) {
         setDraft(null);
         setView(existing.root.resolvedAt ? "resolved" : "open");
@@ -327,6 +342,7 @@ export function CommentsPanel({
         setView("open");
         setDraft({
           annotationId: pendingRequest.annotationId,
+          importedMark: pendingRequest.importedMark,
           floorId: pendingRequest.floorId,
           pageIndex: pendingRequest.pageIndex,
         });
@@ -355,14 +371,22 @@ export function CommentsPanel({
       )[0] ?? null
     );
   };
-  const targetLabel = (annotationId: string | null, floorId: string, pageIndex: number) => {
+  const targetLabel = (annotationId: string | null, floorId: string, pageIndex: number, importedMark?: ImportedCommentMark | null) => {
     const sheet = sheetByKey.get(`${floorId}:${pageIndex}`);
+    if (importedMark) {
+      const kind = importedMark.subtype === "Square" ? "Rectangle" : "Ellipse";
+      return sheet ? `${kind} · page ${sheet.sheetNumber}` : `${kind} · deleted page`;
+    }
     const where = sheet ? `Sheet ${sheet.sheetNumber}` : "A deleted sheet";
     if (!annotationId) return where;
     const row = markFor(annotationId, floorId, pageIndex);
     return row ? `${row.kindLabel} · ${where}` : `Removed annotation · ${where}`;
   };
   const goTo = (thread: CommentThread) => {
+    if (thread.root.importedMark && onOpenImportedComment) {
+      onOpenImportedComment({ floorId: thread.floorId, pageIndex: thread.pageIndex, importedMark: thread.root.importedMark });
+      return;
+    }
     const row = markFor(thread.annotationId, thread.floorId, thread.pageIndex);
     if (row && onOpenMarkup) onOpenMarkup(row);
     else onJump(thread.floorId, thread.pageIndex);
@@ -371,7 +395,7 @@ export function CommentsPanel({
     setError(message);
     window.setTimeout(() => setError((current) => (current === message ? null : current)), 5000);
   };
-  const post = async (input: { body: string; mentions: string[]; annotationId: string | null; floorId: string; pageIndex: number; threadId: string | null }) => {
+  const post = async (input: Draft & { body: string; mentions: string[]; threadId: string | null }) => {
     const refused = await postComment({ walkthroughId, ...input });
     if (refused) {
       report(refused);
@@ -382,9 +406,8 @@ export function CommentsPanel({
 
   return (
     <div data-testid="comments-panel" className="flex h-full flex-col bg-[var(--bg-chrome)]" style={{ fontFamily: FONT_FAMILY }}>
-      <div className="flex items-center justify-between border-b border-[var(--border-1)] p-3">
-        <h3 className="m-0 text-[13px] font-semibold text-[var(--text-primary)]">Comments</h3>
-        {canWrite && !draft && activeEntry ? (
+      {canWrite && !draft && activeEntry ? (
+        <SidePanelActions>
           <button
             type="button"
             data-comment-new
@@ -392,13 +415,13 @@ export function CommentsPanel({
               setView("open");
               setDraft({ annotationId: null, floorId: activeEntry.floorId, pageIndex: activeEntry.pageIndex });
             }}
-            className="flex items-center gap-1 rounded-md px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
+            className={SIDE_HEAD_BUTTON}
           >
-            <RailIcon name="plus" size={12} color="var(--text-muted)" />
-            Comment on sheet {activeEntry.sheetNumber}
+            <RailIcon name="plus" size={12} color="currentColor" />
+            Comment on page {activeEntry.sheetNumber}
           </button>
-        ) : null}
-      </div>
+        </SidePanelActions>
+      ) : null}
 
       {threads.length > 0 ? (
         <div role="group" aria-label="Show threads" className="flex gap-1 px-3 pt-2">
@@ -435,11 +458,12 @@ export function CommentsPanel({
       <div ref={listRef} className="flex-1 overflow-y-auto p-3 app-scrollbar">
         {draft ? (
           <div className="mb-3 rounded-md border border-[var(--accent)] p-2">
-            <div className="text-[12px] text-[var(--text-muted)]">{targetLabel(draft.annotationId, draft.floorId, draft.pageIndex)}</div>
+            <div className="text-[12px] text-[var(--text-muted)]">{targetLabel(draft.annotationId, draft.floorId, draft.pageIndex, draft.importedMark)}</div>
             <CommentBox
+              key={JSON.stringify(draft)}
               people={people}
               placeholder="Add a comment. Type @ to mention someone."
-              submitLabel="Comment"
+              submitLabel="Post"
               autoFocus
               onCancel={() => setDraft(null)}
               onSubmit={async (body, mentions) => {
@@ -459,7 +483,7 @@ export function CommentsPanel({
           <p className="px-2 py-8 text-center text-[13px] text-[var(--text-muted)]">
             {view === "resolved"
               ? "No resolved threads."
-              : "No comments yet. Right-click an annotation and pick Comment, or comment on this sheet."}
+              : "No comments yet. Right-click an annotation (or press and hold it) and pick Comment, or comment on this page."}
           </p>
         ) : null}
 
@@ -480,7 +504,7 @@ export function CommentsPanel({
             }}
           >
             <div className="mb-1 flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
-              <span className="truncate">{targetLabel(thread.annotationId, thread.floorId, thread.pageIndex)}</span>
+              <span className="truncate">{targetLabel(thread.annotationId, thread.floorId, thread.pageIndex, thread.root.importedMark)}</span>
               {thread.root.resolvedAt ? <span className="ml-auto">Resolved</span> : null}
             </div>
             <CommentItem

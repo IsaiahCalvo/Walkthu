@@ -34,8 +34,28 @@ describe("GlobalWorkspaceRail", () => {
     fireEvent.click(screen.getByRole("button", { name: "Media" }));
     expect(onSelectTab).toHaveBeenCalledWith("media");
 
-    fireEvent.click(screen.getByRole("button", { name: "Collapse workspace" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close Notes" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("closes the panel when the open tab's icon is tapped again", () => {
+    const onOpenChange = vi.fn();
+    const onSelectTab = vi.fn();
+    render(
+      <GlobalWorkspaceRail
+        open
+        activeTab="media"
+        onOpenChange={onOpenChange}
+        onSelectTab={onSelectTab}
+        railControls={null}
+      >
+        <div>Panel body</div>
+      </GlobalWorkspaceRail>,
+    );
+    expect(screen.getByRole("heading", { name: "Media" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Media" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onSelectTab).not.toHaveBeenCalled();
   });
 
   it("hides body content when closed but still reports tab selection", () => {
@@ -59,7 +79,7 @@ describe("GlobalWorkspaceRail", () => {
     expect(onSelectTab).toHaveBeenCalledWith("audio");
   });
 
-  it("passes the current rail state into injected controls", () => {
+  it("keeps the injected controls in the strip, open or closed", () => {
     const { rerender } = render(
       <GlobalWorkspaceRail
         open
@@ -71,7 +91,7 @@ describe("GlobalWorkspaceRail", () => {
         <div>Panel body</div>
       </GlobalWorkspaceRail>,
     );
-    expect(screen.getByText("open controls")).toBeTruthy();
+    expect(screen.getByText("closed controls")).toBeTruthy();
 
     rerender(
       <GlobalWorkspaceRail

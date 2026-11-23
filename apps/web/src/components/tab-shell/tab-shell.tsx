@@ -120,6 +120,7 @@ export function TabShell({ user, children }: Props) {
           openWalkthrough: tab.openWalkthrough,
           closeTab: closeTabWithViewerCleanup,
           setActive: tab.setActive,
+          reorderTabs: tab.reorderTabs,
         }}
         user={user}
         onActivateHome={activateHome}

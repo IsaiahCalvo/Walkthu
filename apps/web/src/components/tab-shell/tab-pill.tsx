@@ -1,5 +1,8 @@
 "use client";
 
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import type { TabId } from "./tab-state";
 
 type Props = {
@@ -7,71 +10,144 @@ type Props = {
   isActive: boolean;
   onActivate: () => void;
   onClose?: () => void;
+  /** Double-click on a walkthrough tab's name renames it. */
+  onRename?: () => void;
+  compactHome?: boolean;
 };
 
-export function TabPill({ tab, isActive, onActivate, onClose }: Props) {
-  const baseClasses =
-    "relative flex h-8 min-w-0 items-center gap-2 px-3 text-[12px] font-medium truncate transition-colors";
-  const activeClasses = isActive
-    ? "bg-[var(--bg-tab-active)] text-[var(--text-primary)] border-b-2 border-[var(--accent)]"
-    : "bg-[var(--bg-chrome)] text-[var(--text-muted)] hover:bg-[var(--bg-elev-1)] hover:text-[var(--text-secondary)] border-r border-[var(--border-1)]";
+function tabClass(active: boolean) {
+  const base =
+    "flex h-8 items-center border-r border-r-[var(--border-1)] border-t-2 px-[10px] text-[12px] select-none";
+  return active
+    ? base +
+        " border-t-[var(--accent)] bg-[var(--bg-elev-2)] text-[var(--text-primary)] font-medium"
+    : base +
+        " border-t-transparent bg-[var(--bg-chrome)] text-[var(--text-muted)] hover:bg-[var(--hover)] active:bg-[var(--pressed)]";
+}
 
-  switch (tab.kind) {
-    case "home":
-      return (
+function DrawingTab({
+  tab,
+  isActive,
+  onActivate,
+  onClose,
+  onRename,
+}: Props & { tab: Extract<TabId, { kind: "walkthrough" }> }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    isDragging,
+    transform,
+    transition,
+  } = useSortable({ id: tab.walkthroughId, transition: dragGlide() });
+  const glideRef = useDropGlide<HTMLDivElement>(isDragging);
+  const name = tab.name || "Walkthrough";
+  return (
+    <div
+      ref={(node) => {
+        setNodeRef(node);
+        glideRef.current = node;
+      }}
+      data-testid="tab-pill-walkthrough"
+      data-walkthrough-id={tab.walkthroughId}
+      data-active={isActive}
+      data-drag-lifted={isDragging ? "" : undefined}
+      className={
+        tabClass(isActive) +
+        " min-w-24 max-w-[280px] flex-[1_1_220px] gap-[7px] touch-none"
+      }
+      style={{
+        transform: CSS.Translate.toString(transform),
+        transition,
+        zIndex: isDragging ? 5 : undefined,
+      }}
+      onMouseDown={(event) => {
+        if (event.button === 1) event.preventDefault();
+      }}
+      onAuxClick={(event) => {
+        if (event.button !== 1) return;
+        event.preventDefault();
+        onClose?.();
+      }}
+    >
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        {...attributes}
+        {...listeners}
+        aria-current={isActive ? "page" : undefined}
+        data-tip={onRename ? `${name} · double-click to rename` : name}
+        data-tip-side="below"
+        onClick={onActivate}
+        // Rename was only in Home's card menu; nothing inside an open
+        // walkthrough could change its name.
+        onDoubleClick={onRename}
+        className="h-full min-w-0 flex-1 cursor-grab truncate pl-[19px] text-left active:cursor-grabbing"
+      >
+        {name}
+      </button>
+      {onClose && (
         <button
           type="button"
-          data-testid="tab-pill-home"
-          data-active={isActive}
-          onClick={onActivate}
-          className={`${baseClasses} ${activeClasses} w-[88px]`}
-          aria-label="Home tab"
+          aria-label={`Close ${name}`}
+          data-tip="Close tab"
+          data-tip-side="below"
+          className="flex shrink-0 items-center justify-center rounded p-[3px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          onClick={onClose}
         >
-          <span className="text-[13px]" aria-hidden="true">
-            ⌂
-          </span>
-          <span>Home</span>
-        </button>
-      );
-
-    case "walkthrough":
-      return (
-        <div
-          data-testid="tab-pill-walkthrough"
-          data-walkthrough-id={tab.walkthroughId}
-          data-active={isActive}
-          className={`${baseClasses} ${activeClasses} group w-[200px]`}
-        >
-          <button
-            type="button"
-            onClick={onActivate}
-            className="min-w-0 flex-1 text-left truncate"
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
           >
-            {tab.name || "Walkthrough"}
-          </button>
-          {onClose ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onClose();
-              }}
-              aria-label="Close tab"
-              className={`shrink-0 rounded-[2px] px-1 text-[var(--text-muted)] transition-opacity hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] ${
-                isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-              }`}
-            >
-              ×
-            </button>
-          ) : null}
-        </div>
-      );
+            <path d="m3 3 10 10M13 3 3 13" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
 
-    default: {
-      const _exhaustive: never = tab;
-      throw new RangeError(
-        `Unknown tab kind: ${JSON.stringify(_exhaustive)}`,
-      );
-    }
-  }
+export function TabPill(props: Props) {
+  if (props.tab.kind === "walkthrough")
+    return <DrawingTab {...props} tab={props.tab} />;
+  return (
+    <button
+      type="button"
+      data-testid="tab-pill-home"
+      data-active={props.isActive}
+      onClick={props.onActivate}
+      aria-label="Home tab"
+      aria-current={props.isActive ? "page" : undefined}
+      data-tip="Home"
+      data-tip-side="below"
+      className={
+        tabClass(props.isActive) +
+        (props.compactHome
+          ? " w-10 shrink-0 justify-center"
+          : " w-[168px] shrink-0 gap-[7px]")
+      }
+    >
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 192 192"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="12"
+        aria-hidden="true"
+      >
+        <path
+          d="M41.733 160.134v-59.2H21.999L96 31.865l74 69.067h-19.733v59.201H110.8v-44.4H81.2v44.4z"
+          strokeLinejoin="round"
+        />
+      </svg>
+      {!props.compactHome && <span>Home</span>}
+    </button>
+  );
 }

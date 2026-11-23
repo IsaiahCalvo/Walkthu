@@ -32,6 +32,22 @@ export function pdfNumberToken(value: number): string {
   return normalized.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
 }
 
+export function ellipseAppearancePath(left: number, bottom: number, width: number, height: number) {
+  const cx = left + width / 2;
+  const cy = bottom + height / 2;
+  const rx = width / 2;
+  const ry = height / 2;
+  const k = 0.552284749831;
+  return [
+    `${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy)} m`,
+    `${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy + k * ry)} ${pdfNumberToken(cx + k * rx)} ${pdfNumberToken(cy + ry)} ${pdfNumberToken(cx)} ${pdfNumberToken(cy + ry)} c`,
+    `${pdfNumberToken(cx - k * rx)} ${pdfNumberToken(cy + ry)} ${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy + k * ry)} ${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy)} c`,
+    `${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy - k * ry)} ${pdfNumberToken(cx - k * rx)} ${pdfNumberToken(cy - ry)} ${pdfNumberToken(cx)} ${pdfNumberToken(cy - ry)} c`,
+    `${pdfNumberToken(cx + k * rx)} ${pdfNumberToken(cy - ry)} ${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy - k * ry)} ${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy)} c`,
+    "h",
+  ].join("\n");
+}
+
 export function registerNormalAppearance({
   pdfDoc,
   rect,

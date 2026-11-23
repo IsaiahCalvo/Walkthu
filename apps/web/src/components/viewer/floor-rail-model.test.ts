@@ -67,7 +67,7 @@ describe("floor rail model", () => {
     ]);
   });
 
-  it("labels PDF pages and image floors as Sheets with per-sheet node counts", () => {
+  it("labels PDF pages and image floors as Pages with per-page node counts", () => {
     const entries = deriveSheetEntries(
       [
         {
@@ -140,9 +140,9 @@ describe("floor rail model", () => {
     );
 
     expect(entries.map((entry) => [entry.key, entry.title, entry.nodeCount])).toEqual([
-      ["floor-1:0", "Sheet 1", 1],
-      ["floor-1:1", "Sheet 2", 1],
-      ["floor-2:0", "Sheet 3", 1],
+      ["floor-1:0", "Page 1", 1],
+      ["floor-1:1", "Page 2", 1],
+      ["floor-2:0", "Page 3", 1],
     ]);
   });
 

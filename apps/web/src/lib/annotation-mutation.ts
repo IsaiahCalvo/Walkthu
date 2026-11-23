@@ -6,6 +6,8 @@ import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import {
   isValidAnnotationMeasure,
   type AnnotationMeasure,
+  type MeasureScale,
+  isValidMeasureScale,
 } from "@/lib/measure/measure-scale";
 
 export const ANNOTATION_MUTATION_LIMITS = {
@@ -44,6 +46,8 @@ export type CanonicalAnnotationStroke = {
   };
   shape?: {
     kind: "line" | "arrow" | "rect" | "ellipse" | "polyline" | "polygon";
+    /** Point on a quadratic line halfway along its parameter. */
+    midpoint?: AnnotationPoint;
     /** Scallop size for a cloud, 1-20 (Survey's "Bump"). */
     cloudIntensity?: number;
     /** End caps of a line, arrow or polyline. */
@@ -58,12 +62,15 @@ export type CanonicalAnnotationStroke = {
     spline?: { step: number };
   };
   measure?: AnnotationMeasure;
+  pageScale?: MeasureScale;
   textMarkup?: TextMarkup;
   /**
    * Draw order on its page (Survey's Bring to front / Send to back): higher
    * draws on top; marks without one count as 0 and keep their saved order.
    */
   stackOrder?: number;
+  /** Rotation of the selection frame; the saved points are already turned. */
+  rotationDeg?: number;
   /** Survey's Lock: the mark can't be moved, changed, erased or deleted until unlocked. */
   locked?: boolean;
   /** Survey's Group: marks with one group id pick and move together. */
@@ -84,6 +91,10 @@ export function lockedChangeAllowed(
 ): boolean {
   if (!before.locked) return true;
   if (!after) return false;
+  // The locked, invisible page-scale record can change its scale alone.
+  if (isValidMeasureScale(before.pageScale) && isValidMeasureScale(after.pageScale)) {
+    return JSON.stringify({ ...before, pageScale: undefined }) === JSON.stringify({ ...after, pageScale: undefined });
+  }
   const rest = (stroke: object) => {
     const { locked: _locked, stackOrder: _order, ...others } = stroke as Record<string, unknown>;
     void _locked;
@@ -109,6 +120,77 @@ export function restackedOrder(
   if (others.length === 0) return null;
   const next = to === "front" ? Math.max(...others) + 1 : Math.min(...others) - 1;
   return Math.abs(next) > MAX_STACK_ORDER ? null : next;
+}
+
+export type RestackMove = "front" | "back" | "forward" | "backward";
+
+/**
+ * New stack orders for picked marks on one page (Survey's Bring forward,
+ * Bring to front, Send backward, Send to back, for the whole pick). Forward
+ * and backward step past the nearest unpicked mark. Only marks whose order
+ * changes are returned; when ties leave no room between neighbours, the page
+ * is numbered afresh.
+ */
+export function restackSelection(
+  marks: readonly { id: string; stroke: { stackOrder?: number } }[],
+  picked: ReadonlySet<string>,
+  move: RestackMove,
+): Array<{ id: string; stackOrder: number }> {
+  const sorted = sortByStackOrder(marks);
+  const order = sorted.map((mark) => mark.id);
+  if (!order.some((id) => picked.has(id)) || order.every((id) => picked.has(id))) return [];
+  if (move === "front" || move === "back") {
+    const chosen = order.filter((id) => picked.has(id));
+    const rest = order.filter((id) => !picked.has(id));
+    order.splice(0, order.length, ...(move === "front" ? [...rest, ...chosen] : [...chosen, ...rest]));
+  } else if (move === "forward") {
+    for (let i = order.length - 2; i >= 0; i -= 1) {
+      if (picked.has(order[i]!) && !picked.has(order[i + 1]!)) {
+        [order[i], order[i + 1]] = [order[i + 1]!, order[i]!];
+      }
+    }
+  } else {
+    for (let i = 1; i < order.length; i += 1) {
+      if (picked.has(order[i]!) && !picked.has(order[i - 1]!)) {
+        [order[i], order[i - 1]] = [order[i - 1]!, order[i]!];
+      }
+    }
+  }
+  const current = new Map(sorted.map((mark) => [mark.id, mark.stroke.stackOrder ?? 0]));
+  if (order.every((id, index) => id === sorted[index]!.id)) return [];
+  // Unpicked marks keep their order; picked ones take room between them.
+  const next = new Map<string, number>();
+  let ok = true;
+  for (let i = 0; i < order.length && ok; ) {
+    if (!picked.has(order[i]!)) {
+      next.set(order[i]!, current.get(order[i]!)!);
+      i += 1;
+      continue;
+    }
+    let j = i;
+    while (j < order.length && picked.has(order[j]!)) j += 1;
+    const below = i > 0 ? next.get(order[i - 1]!)! : null;
+    const above = j < order.length ? current.get(order[j]!)! : null;
+    const count = j - i;
+    for (let k = 0; k < count; k += 1) {
+      const value =
+        below === null
+          ? above! - (count - k)
+          : above === null
+            ? below + k + 1
+            : below + ((above - below) * (k + 1)) / (count + 1);
+      if ((below !== null && value <= below) || (above !== null && value >= above)) ok = false;
+      next.set(order[i + k]!, value);
+    }
+    i = j;
+  }
+  if (!ok || [...next.values()].some((value) => Math.abs(value) > MAX_STACK_ORDER)) {
+    next.clear();
+    order.forEach((id, index) => next.set(id, index + 1));
+  }
+  return order.flatMap((id) =>
+    next.get(id) === current.get(id) ? [] : [{ id, stackOrder: next.get(id)! }],
+  );
 }
 
 /** Sorts marks into draw order, bottom first. Ties keep their given order. */
@@ -301,6 +383,7 @@ function validShape(
       "fillOpacity",
       "hatch",
       "spline",
+      "midpoint",
     ]) ||
     geometry.type !== "centerline"
   ) {
@@ -366,6 +449,8 @@ function validShape(
     }
   }
   const segments = geometry.segments;
+  if (value.midpoint !== undefined &&
+      (!validPoint(value.midpoint) || !hasOnlyKeys(value.midpoint, ["xPct", "yPct"]) || (value.kind !== "line" && value.kind !== "arrow"))) return false;
   if (value.kind === "line") {
     return (
       segments.length === 1 &&
@@ -376,6 +461,9 @@ function validShape(
   if (value.kind === "arrow") {
     const shaft = segments[0];
     const head = segments[1];
+    if (segments.length === 1 && value.arrowheadStyle !== undefined) {
+      return shaft?.length === 2 && distinctPointCount(shaft) === 2;
+    }
     return (
       segments.length === 2 &&
       shaft?.length === 2 &&
@@ -437,8 +525,10 @@ export function normalizeAnnotationStroke(
       "text",
       "shape",
       "measure",
+      "pageScale",
       "textMarkup",
       "stackOrder",
+      "rotationDeg",
       "locked",
       "groupId",
       "layerId",
@@ -449,6 +539,7 @@ export function normalizeAnnotationStroke(
     return { ok: false };
   }
 
+  if (value.rotationDeg !== undefined && (typeof value.rotationDeg !== "number" || !Number.isFinite(value.rotationDeg) || value.rotationDeg < 0 || value.rotationDeg >= 360)) return {ok:false};
   const points = value.points;
   if (
     points.length === 0 ||
@@ -547,6 +638,12 @@ export function normalizeAnnotationStroke(
     return { ok: false };
   }
 
+  if (value.pageScale !== undefined && (
+    !isValidMeasureScale(value.pageScale) || value.locked !== true || value.opacity !== 0 ||
+    value.shape !== undefined || value.text !== undefined || value.textMarkup !== undefined ||
+    value.measure !== undefined || value.image !== undefined || geometry.type !== "centerline" ||
+    geometry.segments.length !== 1 || geometry.segments[0]?.length !== 2
+  )) return { ok: false };
   if (value.shape !== undefined && !validShape(value.shape, geometry)) {
     return { ok: false };
   }
@@ -607,7 +704,7 @@ export function normalizeAnnotationStroke(
   ) {
     return { ok: false };
   }
-  if (isRecord(value.shape) && value.shape.hatch !== undefined && value.measure !== undefined) {
+  if (isRecord(value.shape) && (value.shape.hatch !== undefined || value.shape.midpoint !== undefined) && value.measure !== undefined) {
     return { ok: false };
   }
   let textMarkup: TextMarkup | null = null;
@@ -681,10 +778,12 @@ export function normalizeAnnotationStroke(
               value.shape as NonNullable<CanonicalAnnotationStroke["shape"]>,
             ),
           }),
+      ...(value.pageScale === undefined ? {} : { pageScale: { ...value.pageScale } }),
       ...(value.measure === undefined
         ? {}
         : { measure: copyMeasure(value.measure as AnnotationMeasure) }),
       ...(textMarkup ? { textMarkup } : {}),
+      ...(typeof value.rotationDeg === "number" && value.rotationDeg !== 0 ? {rotationDeg:value.rotationDeg} : {}),
       ...(typeof value.stackOrder === "number" && value.stackOrder !== 0
         ? { stackOrder: value.stackOrder }
         : {}),
@@ -713,8 +812,8 @@ function copyShape(
   return {
     kind: shape.kind,
     ...(shape.cloudIntensity === undefined ? {} : { cloudIntensity: shape.cloudIntensity }),
-    // "none" is the default, so it is not stored.
-    ...(shape.arrowheadStyle && shape.arrowheadStyle !== "none"
+    // A two-point arrow uses its explicit end style to distinguish it from a legacy three-point head.
+    ...(shape.arrowheadStyle && (shape.arrowheadStyle !== "none" || shape.kind === "arrow")
       ? { arrowheadStyle: shape.arrowheadStyle }
       : {}),
     ...(shape.startArrowheadStyle && shape.startArrowheadStyle !== "none"
@@ -728,6 +827,7 @@ function copyShape(
         }
       : {}),
     ...(shape.hatch ? { hatch: shape.hatch } : {}),
+    ...(shape.midpoint ? { midpoint: { ...shape.midpoint } } : {}),
     ...(shape.spline ? { spline: { step: shape.spline.step } } : {}),
   };
 }

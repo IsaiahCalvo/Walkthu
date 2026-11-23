@@ -30,6 +30,8 @@ import { usePageRasterBackfill } from "./use-page-raster-backfill";
 import { useSheetPageActions, usePageOrderLayout } from "./use-sheet-page-actions";
 import { useViewerPageOrder } from "./use-viewer-page-order";
 import { ViewerHistoryProvider } from "./viewer-history";
+import type { ImportedCommentTarget } from "@/lib/annotation-comments";
+import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import type { MarkupRow } from "./markups/markups-model";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { publishCanvasPageActions } from "./canvas-page-actions";
@@ -51,6 +53,8 @@ import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerTouchNavigation } from "./use-viewer-touch-navigation";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
+import { SelectionModeProvider } from "./selection/selection-mode";
+import { NodeSelectionToolbarProvider } from "./pin-layer/node-selection-toolbar-context";
 import { ViewerModeProvider, type ViewerMode } from "./viewer-mode";
 import { ViewerActiveStateProvider } from "./viewer-active-state";
 import { KeyboardShortcutsSheet } from "./keyboard-shortcuts-sheet";
@@ -338,6 +342,17 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     [handleJump, handleJumpToPagePoint, mode, setActiveTool, walkthroughId],
   );
 
+  const handleOpenImportedComment = useCallback(async ({ floorId, pageIndex, importedMark }: ImportedCommentTarget) => {
+    const pageKey = pageOrderKey({ floorId, pageIndex });
+    const sheet = sheetEntries.find((entry) => entry.key === pageKey);
+    if (!sheet) return;
+    if (mode === "edit") setActiveTool("select");
+    const jumped = await handleJump(floorId, pageIndex);
+    if (jumped && mode === "edit" && sheet.assetId === importedMark.assetId) {
+      replaceMarkSelection(walkthroughId, { importedIds: [importedMark.sourceId], pageKey, subtype: importedMark.subtype });
+    }
+  }, [sheetEntries, mode, setActiveTool, handleJump, walkthroughId]);
+
   const pageLayout = usePageOrderLayout(
     initialData.floors,
     pdfPageCounts,
@@ -447,6 +462,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         addedPages={pageLayout.addedPages}
       >
       <ViewerModeProvider value={viewerMode}>
+      <SelectionModeProvider activeTool={activeTool} isActive={isActive} onSelectTool={() => setActiveTool("select")}>
+      <NodeSelectionToolbarProvider visibleTileLimit={nodeToolbarVisibleCount}>
         <div
           data-testid="walkthrough-viewer"
           data-mode={mode}
@@ -487,7 +504,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
           <div
             data-popup-portal
-            className="relative flex flex-1 min-h-0 overflow-hidden"
+            // clip, not hidden: a hidden box can still be scrolled, and the
+            // browser scrolled it to show a focused field in a popup (phone
+            // turned sideways), sliding the whole viewer up out of place.
+            className="relative flex flex-1 min-h-0 overflow-clip"
           >
             <FloorRailWithPageActions
               pageActionsInput={{
@@ -513,6 +533,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               onJump={handleJump}
               onJumpToSearchResult={handleJumpToSearchResult}
               onOpenMarkup={handleOpenMarkup}
+              onOpenImportedComment={handleOpenImportedComment}
               footerAction={
                 mode === "edit" ? (
                   <ViewerRailActions
@@ -526,19 +547,20 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             />
 
             {/* Outer wrapper positions chrome; inner viewport hosts the transform-only canvas. */}
-            <div className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="relative flex min-w-0 min-h-0 flex-1 flex-col overflow-clip">
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"
-                className="relative z-[70] mr-[max(var(--notes-rail-width,48px),var(--pin-sidebar-width,0px))] shrink-0 empty:hidden transition-[margin-right] duration-200 ease-out"
+                className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] empty:hidden transition-[right] duration-200 ease-out"
               />
 
               <div className="relative min-h-0 flex-1">
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
+                  data-active-page-key={activePageKey ?? undefined}
                   style={{ touchAction: "none" }}
-                  className={`absolute inset-y-0 left-0 right-[max(var(--notes-rail-width,0px),var(--pin-sidebar-width,0px))] overflow-hidden transition-[right] duration-200 ease-out ${
+                  className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] overflow-clip transition-[right] duration-200 ease-out ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"
@@ -611,16 +633,20 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 id={notesRailRootId}
                 className="pointer-events-none absolute inset-y-0 right-0 z-[90] w-[var(--notes-rail-width,0px)] overflow-hidden bg-[var(--bg-canvas)] max-sm:overflow-visible"
               />
-              {/* Portal target for the per-pin sidebar, aligned to canvas viewport bounds. */}
+              {/* Portal target for the per-pin sidebar. It sits left of the
+                  right rail: under the rail its close button could not be
+                  reached (iPad, no Escape key). */}
               <div
                 id={pinSidebarRootId}
-                className="pointer-events-none absolute inset-y-0 right-0 z-40"
+                className="pointer-events-none absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-40"
               />
             </div>
           </div>
         </div>
         {/* Cached viewers stay mounted; only the one on screen owns "?". */}
         {isActive ? <KeyboardShortcutsSheet /> : null}
+      </NodeSelectionToolbarProvider>
+      </SelectionModeProvider>
       </ViewerModeProvider>
       </PageOrderDisplayProvider>
       </ViewerHistoryProvider>

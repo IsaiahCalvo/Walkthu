@@ -30,12 +30,31 @@ export type StrokeToolStyle = {
 };
 export type EraserMode = "partial" | "entire";
 export type EraserSettings = { radiusPx: number; mode: EraserMode };
+/** The Shapes group's tools. Each keeps its own style, as Survey's do. */
+export const SHAPE_STYLE_TOOLS = [
+  "shape-rect",
+  "shape-ellipse",
+  "shape-polygon",
+  "shape-cloud",
+  "shape-polyline",
+  "shape-line",
+  "shape-arrow",
+  "measure-length",
+  "measure-area",
+  "measure-perimeter",
+] as const;
+export type ShapeStyleTool = (typeof SHAPE_STYLE_TOOLS)[number];
 export type StrokeStyleState = {
   pen: StrokeToolStyle;
   highlighter: StrokeToolStyle;
   text: StrokeToolStyle;
+  shapes: Record<ShapeStyleTool, StrokeToolStyle>;
   eraser: EraserSettings;
 };
+
+export function isShapeStyleTool(tool: string): tool is ShapeStyleTool {
+  return (SHAPE_STYLE_TOOLS as readonly string[]).includes(tool);
+}
 
 export const PEN_COLOR_PRESETS = ["#000000", "#ef4444", "#3b82f6", "#22c55e", "#f59e0b"] as const;
 export const PEN_WIDTH_PRESETS = [2, 4, 8] as const;
@@ -48,9 +67,38 @@ export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
   // Survey's first quick colours and widths, so a new pen draws the same in both apps.
   pen: { color: "#ff0000", widthPx: 4, opacity: 1, lineStyle: "solid" },
   highlighter: { color: "#ffff00", widthPx: 26.667, opacity: 0.5, lineStyle: "solid" },
-  text: { color: "#000000", widthPx: 16, opacity: 1, lineStyle: "solid" },
-  eraser: { radiusPx: 12, mode: "partial" },
+  // Survey's text starts at 16 pt.
+  text: { color: "#000000", widthPx: 21.333, opacity: 1, lineStyle: "solid" },
+  // Survey starts every shape at 2 pt red.
+  // The Arrow ends in Survey's open arrow.
+  shapes: Object.fromEntries(
+    SHAPE_STYLE_TOOLS.map((tool) => [
+      tool,
+      {
+        color: "#ff0000",
+        widthPx: 2.667,
+        opacity: 1,
+        lineStyle: "solid",
+        ...(tool === "shape-arrow" ? { endArrowhead: "vShape" } : {}),
+        // Survey's Cloud: 2.5 pt, bump 2.
+        ...(tool === "shape-cloud" ? { widthPx: 3.333, lineStyle: "cloud", cloudIntensity: 2 } : {}),
+      },
+    ]),
+  ) as Record<ShapeStyleTool, StrokeToolStyle>,
+  // Survey's eraser is 20 across.
+  eraser: { radiusPx: 10, mode: "partial" },
 };
+
+/**
+ * The style a tool draws with: a shape tool's own, the highlighter's or the
+ * text tools', and the pen's for everything else.
+ */
+export function styleForTool(state: StrokeStyleState, tool: string): StrokeToolStyle {
+  if (isShapeStyleTool(tool)) return state.shapes[tool];
+  if (tool === "highlighter" || tool === "text-highlight") return state.highlighter;
+  if (tool === "text" || tool === "callout") return state.text;
+  return state.pen;
+}
 
 const STORAGE_KEY = "walkthrough.viewer.strokeStyles.v1";
 
@@ -60,6 +108,8 @@ export type StrokeStyleStore = {
   setPenStyle: (patch: Partial<StrokeToolStyle>) => void;
   setHighlighterStyle: (patch: Partial<StrokeToolStyle>) => void;
   setTextStyle: (patch: Partial<StrokeToolStyle>) => void;
+  /** Sets the style of the tool styleForTool reads for it. */
+  setToolStyle: (tool: string, patch: Partial<StrokeToolStyle>) => void;
   setEraserSettings: (patch: Partial<EraserSettings>) => void;
 };
 
@@ -74,7 +124,7 @@ export function createStrokeStyleStore(
     persist?.(state);
     listeners.forEach((listener) => listener());
   };
-  return {
+  const store: StrokeStyleStore = {
     getState: () => state,
     subscribe(listener) {
       listeners.add(listener);
@@ -89,10 +139,28 @@ export function createStrokeStyleStore(
     setTextStyle(patch) {
       update({ ...state, text: sanitizeToolStyle({ ...state.text, ...patch }, DEFAULT_STROKE_STYLE_STATE.text) });
     },
+    setToolStyle(tool, patch) {
+      if (isShapeStyleTool(tool)) {
+        update({
+          ...state,
+          shapes: {
+            ...state.shapes,
+            [tool]: sanitizeToolStyle({ ...state.shapes[tool], ...patch }, DEFAULT_STROKE_STYLE_STATE.shapes[tool]),
+          },
+        });
+      } else if (tool === "highlighter" || tool === "text-highlight") {
+        store.setHighlighterStyle(patch);
+      } else if (tool === "text" || tool === "callout") {
+        store.setTextStyle(patch);
+      } else {
+        store.setPenStyle(patch);
+      }
+    },
     setEraserSettings(patch) {
       update({ ...state, eraser: sanitizeEraserSettings({ ...state.eraser, ...patch }) });
     },
   };
+  return store;
 }
 
 export function sanitizeStrokeStyleState(raw: unknown): StrokeStyleState {
@@ -102,6 +170,14 @@ export function sanitizeStrokeStyleState(raw: unknown): StrokeStyleState {
     pen: sanitizeToolStyle(state.pen, DEFAULT_STROKE_STYLE_STATE.pen),
     highlighter: sanitizeToolStyle(state.highlighter, DEFAULT_STROKE_STYLE_STATE.highlighter),
     text: sanitizeToolStyle(state.text, DEFAULT_STROKE_STYLE_STATE.text),
+    shapes: Object.fromEntries(
+      SHAPE_STYLE_TOOLS.map((tool) => [
+        tool,
+        state.shapes && typeof state.shapes === "object" && state.shapes[tool]
+          ? sanitizeToolStyle(state.shapes[tool], DEFAULT_STROKE_STYLE_STATE.shapes[tool])
+          : DEFAULT_STROKE_STYLE_STATE.shapes[tool],
+      ]),
+    ) as Record<ShapeStyleTool, StrokeToolStyle>,
     eraser: sanitizeEraserSettings(state.eraser),
   };
 }

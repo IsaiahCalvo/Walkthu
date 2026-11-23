@@ -1,9 +1,11 @@
 "use client";
 
+import { isSnapToggleKey } from "./selection/mark-snapping";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ToolId } from "./viewer-toolbar";
 import {
   getViewerToolHotkey,
+  getMeasureHotkey,
   isSpacePanHotkey,
   shouldIgnoreViewerHotkeyTarget,
 } from "./viewer-hotkeys";
@@ -87,9 +89,12 @@ export function useViewerToolState({
         return;
       }
 
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const modifiedTool = getMeasureHotkey(event);
+      if (!modifiedTool && (event.altKey || event.ctrlKey || event.metaKey)) return;
+      // Shift+S is the snapping switch (Survey), not a tool key.
+      if (isSnapToggleKey(event)) return;
 
-      const nextTool = getViewerToolHotkey(event.key);
+      const nextTool = modifiedTool ?? getViewerToolHotkey(event.key);
       if (!nextTool) return;
       if (readonly && !READONLY_TOOL_IDS.has(nextTool)) return;
       if (refuseTool?.(nextTool)) return;

@@ -1,5 +1,6 @@
 "use server";
 
+import { isDeepStrictEqual } from "node:util";
 import { requireUser } from "@/lib/auth";
 import {
   encodedImportedPdfAnnotationEditBytes,
@@ -56,6 +57,8 @@ type CommitRpcRow = {
   height_pct?: unknown;
   rotation_deg?: unknown;
   hidden?: unknown;
+  copy_source_id?: unknown;
+  style?: unknown;
   revision?: unknown;
   updated_at?: unknown;
 };
@@ -143,6 +146,8 @@ function parsePresentRow(
     },
     rotationDeg: row.rotation_deg,
     hidden: row.hidden,
+    ...(row.copy_source_id == null ? {} : {copySourceId: row.copy_source_id}),
+    ...(row.style === undefined ? {} : { style: row.style }),
     revision: row.revision,
     updatedAt: row.updated_at,
   });
@@ -160,7 +165,9 @@ function isExactCommittedEdit(
     edit.box.widthPct === requested.box.widthPct &&
     edit.box.heightPct === requested.box.heightPct &&
     edit.rotationDeg === requested.rotationDeg &&
-    edit.hidden === requested.hidden
+    edit.hidden === requested.hidden &&
+    edit.copySourceId === requested.copySourceId &&
+    (requested.style === undefined || isDeepStrictEqual(edit.style, requested.style))
   );
 }
 
@@ -205,27 +212,75 @@ export async function commitImportedPdfAnnotationEditsAction(
   });
   if (!access) return { ok: false, reason: "Walkthrough unavailable." };
 
+  const flatEdits = input.edits.map((edit) => ({
+    sourceId: edit.sourceId,
+    expectedRevision: edit.expectedRevision,
+    ...edit.box,
+    rotationDeg: edit.rotationDeg,
+    hidden: edit.hidden,
+  }));
+  const styled = input.edits.some((edit) => edit.style !== undefined || edit.copySourceId !== undefined);
+  const { floorId, assetId, sourceAssetId, pageIndex } = input;
+  const scope = { floorId, assetId, sourceAssetId, pageIndex };
+  async function loadCurrent(sourceIds: string[]) {
+    const { data, error } = await supabase.from("imported_pdf_annotation_edits")
+      .select("source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, copy_source_id, revision, updated_at")
+      .eq("walkthrough_id", input.walkthroughId).eq("floor_id", floorId)
+      .eq("asset_id", assetId).eq("source_asset_id", sourceAssetId)
+      .eq("page_index", pageIndex).in("source_annotation_id", sourceIds);
+    if (error || !Array.isArray(data)) throw new Error("Could not load current edits.");
+    const current = new Map<string, PersistedImportedPdfAnnotationEdit>();
+    for (const row of data) {
+      const parsed = parsePresentRow({ ...row, source_id: row.source_annotation_id, present: true });
+      if (!parsed || !sourceIds.includes(parsed.sourceId) || current.has(parsed.sourceId)) {
+        throw new Error("Could not confirm current edits.");
+      }
+      current.set(parsed.sourceId, parsed);
+    }
+    return current;
+  }
+
   let rpcResult: { data: unknown; error: unknown };
   try {
-    rpcResult = await supabase.rpc("commit_imported_pdf_annotation_edits", {
-      p_actor_id: user.id,
-      p_walkthrough_id: input.walkthroughId,
-      p_floor_id: input.floorId,
-      p_asset_id: input.assetId,
-      p_source_asset_id: input.sourceAssetId,
-      p_page_index: input.pageIndex,
-      p_mutation_id: input.mutationId,
-      p_edits: input.edits.map((edit) => ({
-        sourceId: edit.sourceId,
-        expectedRevision: edit.expectedRevision,
-        leftPct: edit.box.leftPct,
-        topPct: edit.box.topPct,
-        widthPct: edit.box.widthPct,
-        heightPct: edit.box.heightPct,
-        rotationDeg: edit.rotationDeg,
-        hidden: edit.hidden,
-      })),
-    });
+    if (styled) {
+      const preserve = input.edits.filter((edit) => edit.style === undefined && edit.expectedRevision > 0);
+      const current = preserve.length ? await loadCurrent(preserve.map((edit) => edit.sourceId)) : undefined;
+      const edits = flatEdits.map((edit, i) => ({
+        ...edit,
+        style: input.edits[i]!.style ?? current?.get(edit.sourceId)?.style ?? {},
+        copySourceId: input.edits[i]!.copySourceId ?? null,
+      }));
+      const { data, error } = await supabase.rpc("commit_selected_annotation_edits", {
+        p_walkthrough_id: input.walkthroughId,
+        p_mutation_id: input.mutationId,
+        p_native_operations: [],
+        p_imported_groups: [{ ...scope, edits }],
+      });
+      if (error?.code === "40001") {
+        const latest = await loadCurrent(flatEdits.map((edit) => edit.sourceId));
+        const currentEdits: ImportedPdfAnnotationConflictState[] = flatEdits.map(({ sourceId }) => {
+          const edit = latest.get(sourceId);
+          return edit ? { sourceId, present: true, revision: edit.revision, edit } : { sourceId, present: false, revision: 0 };
+        });
+        return { ok: false, conflict: true, reason: "Imported PDF annotations changed. Try again.", currentEdits };
+      }
+      const group = data?.imported?.[0];
+      if (error || data?.imported?.length !== 1 || !isDeepStrictEqual(group?.scope, scope)) {
+        return { ok: false, reason: IMPORTED_PDF_ANNOTATION_EDIT_RETRY_REASON };
+      }
+      rpcResult = { data: group.rows, error: null };
+    } else {
+      rpcResult = await supabase.rpc("commit_imported_pdf_annotation_edits", {
+        p_actor_id: user.id,
+        p_walkthrough_id: input.walkthroughId,
+        p_floor_id: floorId,
+        p_asset_id: assetId,
+        p_source_asset_id: sourceAssetId,
+        p_page_index: pageIndex,
+        p_mutation_id: input.mutationId,
+        p_edits: flatEdits,
+      });
+    }
   } catch {
     return { ok: false, reason: IMPORTED_PDF_ANNOTATION_EDIT_RETRY_REASON };
   }

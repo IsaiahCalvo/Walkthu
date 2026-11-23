@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
+import { useHomeLayout } from "./use-home-layout";
 import { LIST_COLUMNS, WalkthroughCard } from "./walkthrough-card";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
 import {
@@ -24,6 +25,7 @@ import {
   type WalkthroughCardAction,
   type WalkthroughCardMenuState,
 } from "./walkthrough-card-menu";
+import { HOME_STATUS_FILTERS, homeFilterLabel, walkthroughStatusDot, type HomeStatusFilter } from "./walkthrough-status";
 
 // Loaded only when someone opens it, so the home page stays small.
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
@@ -31,7 +33,6 @@ const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.
 export const PLAN_FILE_ACCEPT =
   ".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif";
 
-const FILTER_LABELS = { all: "All", synced: "Synced", draft: "Draft" } as const;
 
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
@@ -84,9 +85,9 @@ export function HomeIndex({
   uploadError: string | null;
   onRetryUpload: () => void;
 }) {
-  const [layout, setLayout] = useState<"list" | "grid">("list");
+  const [layout, setLayout] = useHomeLayout();
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | "synced" | "draft">("all");
+  const [filter, setFilter] = useState<HomeStatusFilter>("all");
   const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);
   const closeCardMenu = useCallback(() => setCardMenu(null), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -182,7 +183,7 @@ export function HomeIndex({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search walkthroughs"
-              className={`h-7 w-full rounded-[6px] bg-[var(--paper)] pl-7 pr-2.5 text-[12px] pointer-coarse:h-9 pointer-coarse:text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] ${FIELD}`}
+              className={`h-7 w-full rounded-[6px] bg-[var(--paper)] pl-7 pr-2.5 text-[12px] pointer-coarse:h-9 pointer-coarse:text-[14px] text-[var(--ink)] ${FIELD}`}
             />
           </label>
           {selectMode && selectedCount > 0 ? (
@@ -303,7 +304,7 @@ export function HomeIndex({
         }}
       >
         <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 ${isEmpty ? "hidden" : ""}`}>
-          {(["all", "synced", "draft"] as const).map((f) => {
+          {HOME_STATUS_FILTERS.map((f) => {
             const active = filter === f;
             return (
               <button
@@ -311,7 +312,7 @@ export function HomeIndex({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(f)}
-                className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] ${
+                className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] pointer-coarse:h-9 pointer-coarse:px-3 ${
                   active ? PICK_ON : "cursor-pointer bg-[var(--paper-deep)] text-[var(--ink-soft)]"
                 }`}
               >
@@ -319,10 +320,10 @@ export function HomeIndex({
                   <span
                     aria-hidden="true"
                     className="inline-block h-1.5 w-1.5 rounded-full"
-                    style={{ background: f === "synced" ? "var(--ok)" : "var(--accent)" }}
+                    style={{ background: walkthroughStatusDot(f) }}
                   />
                 )}
-                {FILTER_LABELS[f]}
+                {homeFilterLabel(f)}
               </button>
             );
           })}
@@ -332,7 +333,7 @@ export function HomeIndex({
               aria-label="List view"
               aria-pressed={layout === "list"}
               onClick={() => setLayout("list")}
-              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] ${layout === "list" ? PICK_ON : PICK_OFF}`}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-9 pointer-coarse:w-9 ${layout === "list" ? PICK_ON : PICK_OFF}`}
             >
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
                 <line x1="2.5" y1="4" x2="13.5" y2="4" />
@@ -345,7 +346,7 @@ export function HomeIndex({
               aria-label="Grid view"
               aria-pressed={layout === "grid"}
               onClick={() => setLayout("grid")}
-              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] ${layout === "grid" ? PICK_ON : PICK_OFF}`}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-9 pointer-coarse:w-9 ${layout === "grid" ? PICK_ON : PICK_OFF}`}
             >
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4">
                 <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="0.8" />

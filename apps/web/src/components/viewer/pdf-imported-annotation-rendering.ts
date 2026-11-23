@@ -1,3 +1,6 @@
+import { readOriginalBoxPaint, type BoxPaint } from "./pdf-imported-shape-source-paint";
+import { readImportedShapeFrame, type ImportedShapeFrame } from "@/lib/imported-shape-frame";
+
 // Pinned pdf.js 5.x public enum values. Keeping these tiny constants local avoids
 // eagerly evaluating the browser-only pdf.js bundle in Node-based model tests.
 export const PDF_ANNOTATION_MODE_DISABLE = 0;
@@ -38,6 +41,7 @@ export type PdfAnnotationOperationRange = {
 };
 
 type AnnotationBox = {
+  subtype?: string;
   id: string;
   left: number;
   top: number;
@@ -52,6 +56,7 @@ type PdfAnnotationOperatorList = {
 };
 
 type PdfAnnotationAppearanceViewport = {
+  rotation?: number;
   width: number;
   height: number;
 };
@@ -78,6 +83,9 @@ export type PdfAnnotationAppearancePage = {
 };
 
 export type PdfImportedAnnotationAppearance = {
+  sourceFrame?: ImportedShapeFrame;
+  centerPainted?: boolean;
+  originalPaint?: Partial<BoxPaint>;
   canvas: HTMLCanvasElement;
   rasterScale: number;
 };
@@ -408,9 +416,14 @@ export async function renderImportedPdfAnnotationAppearances({
           unsupportedIds.push(annotation.id);
           continue;
         }
+        const isBox = /^(square|circle)$/i.test(annotation.subtype ?? "");
+        const range = ranges.get(annotation.id)!;
+        const sourceFrame = isBox
+          ? readImportedShapeFrame(operatorList, range.start, sourceBox, naturalViewport.rotation ?? 0)
+          : undefined;
         const canvas = document.createElement("canvas");
-        canvas.width = sourceWidth;
-        canvas.height = sourceHeight;
+        canvas.width = sourceFrame ? Math.min(MAX_ATLAS_EDGE, Math.max(1, Math.ceil(sourceFrame.width * rasterScale))) : sourceWidth;
+        canvas.height = sourceFrame ? Math.min(MAX_ATLAS_EDGE, Math.max(1, Math.ceil(sourceFrame.height * rasterScale))) : sourceHeight;
         canvas.style.display = "block";
         canvas.style.width = "100%";
         canvas.style.height = "100%";
@@ -421,18 +434,30 @@ export async function renderImportedPdfAnnotationAppearances({
           canvas.height = 0;
           continue;
         }
-        cropContext.drawImage(
-          atlas,
-          sourceX,
-          sourceY,
-          sourceWidth,
-          sourceHeight,
-          0,
-          0,
-          sourceWidth,
-          sourceHeight,
-        );
-        appearances.set(annotation.id, { canvas, rasterScale });
+        if (sourceFrame) {
+          // The atlas includes the tilt. Undo it in the crop so the editable
+          // CSS box can apply the current angle once, including after resize.
+          cropContext.translate(canvas.width / 2, canvas.height / 2);
+          cropContext.scale(canvas.width / sourceFrame.width, canvas.height / sourceFrame.height);
+          cropContext.rotate(-sourceFrame.rotation * Math.PI / 180);
+          cropContext.drawImage(
+            atlas, sourceX, sourceY, sourceWidth, sourceHeight,
+            sourceX / rasterScale - sourceBox.left - sourceBox.width / 2,
+            sourceY / rasterScale - sourceBox.top - sourceBox.height / 2,
+            sourceWidth / rasterScale, sourceHeight / rasterScale,
+          );
+        } else {
+          cropContext.drawImage(atlas, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
+        }
+        // PDF.js omits /IC on its public square/circle objects; their transparent
+        // appearance tells us whether the middle can actually be picked.
+        const center = isBox && cropContext.getImageData
+          ? cropContext.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height / 2), 1, 1).data
+          : undefined;
+        appearances.set(annotation.id, { canvas, rasterScale, ...(sourceFrame ? { sourceFrame } : {}),
+          ...(center ? {centerPainted: Boolean(center[3])} : {}),
+          ...(isBox ? {originalPaint:readOriginalBoxPaint(operatorList,range.start,range.end,center)} : {})
+        });
       }
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") {

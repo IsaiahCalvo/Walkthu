@@ -2,10 +2,8 @@ import type { ReactNode } from "react";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 import {
-  BUTTON,
   BUTTON_PRIMARY,
   FIELD,
-  GHOST,
   LABEL,
   PAGE_CARD,
   PAGE_COUNT,
@@ -66,7 +64,7 @@ export function CreateTemplateForm({
             if (event.key === "Escape") onCancel();
           }}
           placeholder="e.g. Lighting plan"
-          className={`mt-1.5 block h-8 w-full rounded-[6px] bg-[var(--paper-deep)] px-2.5 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] ${FIELD}`}
+          className={`mt-1.5 block h-8 w-full rounded-[6px] bg-[var(--paper)] px-2.5 text-[13px] text-[var(--ink)] ${FIELD}`}
         />
       </label>
       <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
@@ -115,9 +113,13 @@ export function TemplateListSidebar({
   return (
     <aside className={`flex min-h-0 flex-col overflow-hidden ${PAGE_CARD}`}>
       <div className="flex min-h-[41px] shrink-0 items-center gap-1 overflow-x-auto whitespace-nowrap border-b px-3 py-2" style={{ borderColor: "var(--rule)" }}>
-        <span className={`mr-auto ${LABEL}`}>
+        {/* In Select mode the buttons need the whole row (the card is only
+            260px), so the heading steps aside instead of pushing Delete off
+            the right edge. */}
+        <span className={`mr-auto ${LABEL} ${selectMode ? "sr-only" : ""}`}>
           Templates <span className="font-normal">{templates.length}</span>
         </span>
+        {selectMode ? <span aria-hidden="true" className="mr-auto" /> : null}
         {onStartSelect ? (
           selectMode ? (
             <>
@@ -154,7 +156,7 @@ export function TemplateListSidebar({
           ) : null
         ) : null}
       </div>
-      <div className="grid min-h-0 flex-1 content-start overflow-y-auto">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto">
         {templates.length === 0 ? (
           <p className="px-3 py-4 text-[12px]" style={{ color: "var(--ink-muted)" }}>
             No templates yet.
@@ -199,7 +201,7 @@ function TemplateListItem({
       onClick={onSelect}
       aria-current={!selectMode && active ? "true" : undefined}
       aria-pressed={selectMode ? selected : undefined}
-      className={`group relative border-b px-3 py-2.5 text-left ${highlighted ? PICK_ON : PICK_OFF}`}
+      className={`group relative min-w-0 border-b px-3 py-2.5 text-left ${highlighted ? PICK_ON : PICK_OFF}`}
       style={{ borderColor: "var(--rule)" }}
     >
       <div className="flex items-baseline justify-between gap-3">
@@ -259,7 +261,6 @@ function TemplateListItem({
 function ToolbarButton({
   children,
   danger = false,
-  iconOnly = false,
   label,
   muted = false,
   disabled = false,

@@ -138,6 +138,45 @@ describe("commitImportedPdfAnnotationEditsAction", () => {
     });
   });
 
+  it("writes validated styles through the selected-edit RPC and checks its returned style", async () => {
+    const scope = { floorId: FLOOR, assetId: ASSET, sourceAssetId: SOURCE_ASSET, pageIndex: 0 };
+    const style = { color: "#fa3500", fillColor: "none", lineStyle: "dashed" as const, widthPx: 3 };
+    const styled = { ...input, edits: [{ ...edit, style }] };
+    const returned = (value: typeof style) => ({
+      data: { native: null, imported: [{ scope, rows: [rpcRow({ style: value })] }] },
+      error: null,
+    });
+    rpc.mockResolvedValueOnce(returned({ widthPx: 3, lineStyle: "dashed", fillColor: "none", color: "#fa3500" }));
+    await expect(commitImportedPdfAnnotationEditsAction(styled)).resolves.toMatchObject({
+      ok: true, edits: [{ style, sourceId: edit.sourceId, revision: 1 }],
+    });
+    expect(rpc).toHaveBeenCalledWith("commit_selected_annotation_edits", {
+      p_walkthrough_id: WALKTHROUGH, p_mutation_id: MUTATION, p_native_operations: [],
+      p_imported_groups: [{ ...scope, edits: [{ ...edit.box, sourceId: edit.sourceId,
+        expectedRevision: 0, hidden: false, rotationDeg: 0, style, copySourceId: null }] }],
+    });
+    rpc.mockResolvedValueOnce(returned({ ...style, widthPx: 4 }));
+    await expect(commitImportedPdfAnnotationEditsAction(styled)).resolves.toMatchObject({ ok: false });
+    mocks.authorizeWalkthroughAction.mockResolvedValueOnce(null);
+    await expect(commitImportedPdfAnnotationEditsAction(styled)).resolves.toMatchObject({ ok: false });
+    expect(rpc).toHaveBeenCalledTimes(2);
+  });
+
+  it("reloads the author's current paint and revision when a style write loses a race", async () => {
+    const scope = { ...input, edits: [{ ...edit, style: { color: "#abc" } }] };
+    rpc.mockResolvedValueOnce({ data: null, error: { code: "40001" } });
+    const rows = [rpcRow({ source_annotation_id: edit.sourceId, revision: 2, style: { widthPx: 8 } })];
+    const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), in: vi.fn().mockResolvedValue({ data: rows }) };
+    mocks.createClient.mockResolvedValueOnce({ rpc, from: vi.fn(() => query) });
+    await expect(commitImportedPdfAnnotationEditsAction(scope)).resolves.toMatchObject({
+      ok: false, conflict: true, currentEdits: [{ sourceId: edit.sourceId, present: true,
+        revision: 2, edit: { style: { widthPx: 8 } } }],
+    });
+    expect(query.eq).toHaveBeenCalledWith("walkthrough_id", WALKTHROUGH);
+    expect(query.eq).toHaveBeenCalledWith("source_asset_id", SOURCE_ASSET);
+    expect(query.in).toHaveBeenCalledWith("source_annotation_id", [edit.sourceId]);
+  });
+
   it("persists per-axis landscape and portrait geometry unchanged", async () => {
     const landscapeEdit = {
       ...edit,

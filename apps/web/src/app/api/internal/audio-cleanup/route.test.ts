@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   purgePdfPreviews: vi.fn(),
   purgeDeletedMedia: vi.fn(),
   softDeleteOrphanMedia: vi.fn(),
+  endStaleRecordings: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase-audio-upload-finalization", () => ({
@@ -39,6 +40,10 @@ vi.mock("@/lib/orphan-media-cleanup", () => ({
   softDeleteOrphanMediaRows: mocks.softDeleteOrphanMedia,
 }));
 
+vi.mock("@/lib/stale-recordings", () => ({
+  endStaleRecordings: mocks.endStaleRecordings,
+}));
+
 import { GET } from "./route";
 
 const previousSecret = process.env.CRON_SECRET;
@@ -52,6 +57,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   process.env.CRON_SECRET = "cron-secret";
   mocks.createAdmin.mockReturnValue(admin);
+  mocks.endStaleRecordings.mockResolvedValue({ found: 1, ended: 1, failed: 0 });
   mocks.adminRpc.mockResolvedValue({
     data: [{ expired_reservations: 0, due_recording_purges: 0 }],
     error: null,
@@ -96,14 +102,27 @@ afterEach(() => {
 
 describe("audio cleanup cron", () => {
   it("is registered as the production daily Vercel cron", () => {
+    // The web projects deploy from apps/web (KAL-807), so its vercel.json is the one Vercel reads.
     const config = JSON.parse(
-      readFileSync(join(repoRoot, "vercel.json"), "utf8"),
+      readFileSync(join(repoRoot, "apps/web/vercel.json"), "utf8"),
     ) as { crons?: Array<{ path?: string; schedule?: string }> };
 
     expect(config.crons).toContainEqual({
       path: "/api/internal/audio-cleanup",
       schedule: "0 3 * * *",
     });
+  });
+
+  it("keeps the repo root's vercel.json in step while a project still deploys from the root", () => {
+    const rootFile = join(repoRoot, "vercel.json");
+    if (!existsSync(rootFile)) return;
+    type Config = { crons?: unknown; git?: unknown; regions?: unknown; framework?: unknown };
+    const root = JSON.parse(readFileSync(rootFile, "utf8")) as Config;
+    const web = JSON.parse(readFileSync(join(repoRoot, "apps/web/vercel.json"), "utf8")) as Config;
+    expect(web.crons).toEqual(root.crons);
+    expect(web.git).toEqual(root.git);
+    expect(web.regions).toEqual(root.regions);
+    expect(web.framework).toEqual(root.framework);
   });
 
   it("rejects requests before creating admin access", async () => {
@@ -129,8 +148,10 @@ describe("audio cleanup cron", () => {
       walkthroughs: { claimed: 1, purged: 1 },
       floorUploads: { claimed: 1, purged: 1 },
       pdfPreviews: { claimed: 1, purged: 1 },
+      staleRecordings: { found: 1, ended: 1, failed: 0 },
       backlog: { before: expect.anything(), after: expect.anything() },
     });
+    expect(mocks.endStaleRecordings).toHaveBeenCalledWith(admin);
     expect(mocks.cleanupReservations).toHaveBeenCalledWith(admin, 100);
     expect(mocks.purgeRecordings).toHaveBeenCalledWith(admin, 25);
     expect(mocks.purgeWalkthroughs).toHaveBeenCalledWith(admin, 10);

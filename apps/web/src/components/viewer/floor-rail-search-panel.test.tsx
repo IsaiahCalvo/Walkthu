@@ -178,6 +178,48 @@ describe("SearchPanel", () => {
     expect(props.onJumpToSearchResult).toHaveBeenLastCalledWith(second);
   });
 
+  it.each([false, true])("handles Enter before the first hit (query changed: %s)", async (changeQuery) => {
+    const jump = vi.fn();
+    const entries = [sheet({ key: "floor-2:0", floorId: "floor-2", sheetNumber: 2 })];
+    const pdfCache = new Map();
+    const pageTextCache = new Map();
+    vi.mocked(loadPageTextData).mockResolvedValue({
+      text: "Door and desk", items: [], ranges: [], viewportTransform: [],
+    });
+    function Harness() {
+      const [results, setResults] = useState<RailSearchResult[]>([]);
+      const [id, setId] = useState<string | null>(null);
+      return (
+        <ViewerActiveStateProvider value={{ walkthroughId: "walk", isActive: true }}>
+          <SearchPanel entries={entries} searchResults={results} activeSearchResultId={id}
+            onSearchResultsChange={setResults} onActiveSearchResultChange={setId}
+            onJumpToSearchResult={jump} pdfCache={pdfCache} pageTextCache={pageTextCache} />
+        </ViewerActiveStateProvider>
+      );
+    }
+    render(<Harness />);
+    const input = screen.getByRole("textbox", { name: "Search text in PDF" });
+    fireEvent.change(input, { target: { value: "Door" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    if (changeQuery) fireEvent.change(input, { target: { value: "desk" } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+    expect(screen.getByTestId("search-result-counter").textContent).toBe("1 of 1");
+    expect(jump).toHaveBeenCalledTimes(changeQuery ? 0 : 1);
+    if (!changeQuery) expect(jump).toHaveBeenCalledWith(expect.objectContaining({ sheetNumber: 2, matchIndex: 0 }));
+  });
+
+  it("combines whole word and case filters", async () => {
+    vi.mocked(loadPageTextData).mockResolvedValue({
+      text: "Door doorway door_1 door", items: [], ranges: [], viewportTransform: [],
+    });
+    const props = renderSearchPanel();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "door" } });
+    fireEvent.click(screen.getByRole("button", { name: "Whole word" }));
+    fireEvent.click(screen.getByRole("button", { name: "Match case" }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
+    expect(props.onSearchResultsChange).toHaveBeenLastCalledWith([expect.objectContaining({ matchIndex: 20 })]);
+  });
+
   it("bounds rows, shows the logical total, and paginates to distant results", () => {
     const results = Array.from({ length: 500 }, (_, index) =>
       searchResult(`result-${index}`, index + 1),
@@ -352,6 +394,7 @@ describe("SearchPanel", () => {
     const input = screen.getByPlaceholderText("Search text in PDF...");
     fireEvent.change(input, { target: { value: "door" } });
     input.blur();
+    vi.mocked(props.onSearchResultsChange).mockClear();
     const event = new KeyboardEvent("keydown", {
       key: "Escape",
       bubbles: true,

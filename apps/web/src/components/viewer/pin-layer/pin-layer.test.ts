@@ -725,7 +725,11 @@ describe("nextDefaultNodeTitle", () => {
   });
 
   it("uses the next walkthrough-wide node number", () => {
-    expect(nextDefaultNodeTitle([{ id: "a" }, { id: "b" }])).toBe("Node 3");
+    expect(nextDefaultNodeTitle([{ title: "Gate" }, { title: "Door" }])).toBe("Node 3");
+  });
+
+  it("never repeats a live name after a Node is deleted", () => {
+    expect(nextDefaultNodeTitle([{ title: "Node 1" }, { title: "Node 3" }])).toBe("Node 4");
   });
 });
 

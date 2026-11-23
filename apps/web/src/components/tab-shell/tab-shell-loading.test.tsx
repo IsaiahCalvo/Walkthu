@@ -163,7 +163,7 @@ describe("TabShell viewer loading state", () => {
       </TabShell>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Close tab" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Close / }));
 
     expect(registryMock.closeWalkthroughViewer).toHaveBeenCalledWith("walk-1");
     expect(tabStateMocks.closeTab).toHaveBeenCalledWith(1);

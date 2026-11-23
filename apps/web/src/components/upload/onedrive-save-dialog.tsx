@@ -1,6 +1,18 @@
 "use client";
 
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
+import { DialogCloseButton } from "@/components/dialog-close-button";
+import {
+  DIALOG_CARD,
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_INPUT,
+  DIALOG_LABEL,
+  DIALOG_SCRIM,
+  DIALOG_SUB,
+  DIALOG_TITLE,
+  buttonClass,
+} from "@/components/dialog-look";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/utils/supabase/client";
@@ -177,13 +189,12 @@ export function OneDriveSaveDialog({
   }
 
   const listed = view.kind === "list";
-  const row = "flex w-full items-center gap-3 border-b px-4 py-2.5 text-left text-[13px] hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] active:transition-none";
-  const quiet = "rounded-[2px] border px-3 text-[12px] hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] active:transition-none";
+  const row = "flex h-9 w-full cursor-pointer items-center gap-2.5 border-b px-[18px] text-left text-[13px] [&_svg]:h-3.5 [&_svg]:w-3.5";
 
   return createPortal(
     <div
       data-share-menu-dialog=""
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-[var(--scrim)] px-4"
+      className={`${DIALOG_SCRIM} z-[1000]`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -192,48 +203,40 @@ export function OneDriveSaveDialog({
         role="dialog"
         aria-modal="true"
         aria-label={heading}
-        className="flex max-h-[80vh] w-full max-w-[520px] flex-col overflow-hidden rounded-[2px] border"
-        style={{ background: "var(--paper)", borderColor: "var(--rule)", color: "var(--ink)" }}
+        className={`${DIALOG_CARD} flex max-h-[80vh] max-w-[480px] flex-col`}
       >
-        <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: "var(--rule)" }}>
+        <div className={DIALOG_HEAD}>
           <div className="min-w-0">
-            <p className="text-[15px] font-medium">{heading}</p>
-            {email ? (
-              <p className="truncate text-[12px]" style={{ color: "var(--ink-muted)" }}>
-                {email}
-              </p>
-            ) : null}
+            <p className={DIALOG_TITLE}>{heading}</p>
+            {email ? <p className={`${DIALOG_SUB} truncate`}>{email}</p> : null}
           </div>
-          <button type="button" aria-label="Close" onClick={onClose} className="px-1 text-[20px] leading-none" style={{ color: "var(--ink-quiet)" }}>
-            ×
-          </button>
+          <DialogCloseButton onClick={onClose} />
         </div>
 
-        <label className="flex items-center gap-2 border-b px-4 py-2.5 text-[12px]" style={{ borderColor: "var(--rule)", color: "var(--ink-muted)" }}>
-          <span className="shrink-0">Name</span>
+        <label className="block border-b border-[var(--rule)] px-[18px] pb-3">
+          <span className={`${DIALOG_LABEL} mb-1.5 block`}>Name</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             aria-label="File name"
             aria-invalid={nameError ? true : undefined}
-            className="min-w-0 flex-1 rounded-[2px] border px-2 py-1.5 text-[13px]"
-            style={{ borderColor: "var(--rule-strong)", background: "var(--paper-deep)", color: "var(--ink)" }}
+            className={DIALOG_INPUT}
           />
         </label>
         {nameError ? (
-          <p role="alert" className="px-4 pt-2 text-[12px]" style={{ color: "var(--danger-text)" }}>
+          <p role="alert" className="px-[18px] pt-2 text-[12px]" style={{ color: "var(--danger-text)" }}>
             {nameError}
           </p>
         ) : null}
 
         {view.kind === "checking" || view.kind === "opening" || view.kind === "saving" ? (
-          <p className="px-4 py-10 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
+          <p className="px-[18px] py-10 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
             {view.kind === "saving" ? "Saving…" : view.kind === "opening" ? "Opening…" : "Checking your Microsoft sign-in…"}
           </p>
         ) : null}
 
         {view.kind === "connecting" ? (
-          <div className="px-4 py-8 text-center">
+          <div className="px-[18px] py-8 text-center">
             <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
               Say yes on the Microsoft page in the new tab. Walkthru finishes on its own.
             </p>
@@ -242,7 +245,7 @@ export function OneDriveSaveDialog({
         ) : null}
 
         {view.kind === "connect" ? (
-          <div className="px-4 py-8 text-center">
+          <div className="px-[18px] py-8 text-center">
             <p className="text-[13px]" style={{ color: "var(--ink-muted)" }}>
               Connect Microsoft once to your {SUITE_ACCOUNT_NAME}, and Walkthru can save to your files.
             </p>
@@ -254,7 +257,7 @@ export function OneDriveSaveDialog({
             <button
               type="button"
               onClick={connect}
-              className="mt-4 rounded-[2px] bg-[var(--accent)] px-4 py-2 text-[13px] font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] active:transition-none"
+              className={`mt-4 ${buttonClass("primary", "md")}`}
             >
               Connect Microsoft
             </button>
@@ -263,14 +266,14 @@ export function OneDriveSaveDialog({
         ) : null}
 
         {view.kind === "error" ? (
-          <div className="px-4 py-8 text-center">
+          <div className="px-[18px] py-8 text-center">
             <p role="alert" className="text-[13px]">
               {view.error}
             </p>
             <button
               type="button"
               onClick={() => (view.reconnect ? void connect() : void open(here, (current) => current))}
-              className="mt-4 rounded-[2px] bg-[var(--accent)] px-4 py-2 text-[13px] font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] active:transition-none"
+              className={`mt-4 ${buttonClass("primary", "md")}`}
             >
               {view.reconnect ? "Connect Microsoft again" : "Back to the folder"}
             </button>
@@ -280,7 +283,7 @@ export function OneDriveSaveDialog({
 
         {listed ? (
           <>
-            <div className="flex items-center gap-2 px-4 py-2 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            <div className="flex h-9 items-center gap-2 px-[18px] text-[12px]" style={{ color: "var(--ink-muted)" }}>
               {trail.length > 1 || here.folder ? (
                 <button
                   type="button"
@@ -289,9 +292,9 @@ export function OneDriveSaveDialog({
                       ? void open(trail[trail.length - 2]!, (current) => current.slice(0, -1))
                       : void open(TOP, () => [TOP])
                   }
-                  className="cursor-pointer underline hover:text-[var(--ink)]"
+                  className={buttonClass("ghost", "xs")}
                 >
-                  ← Back
+                  Back
                 </button>
               ) : null}
               <span className="truncate">Save in {here.folder ? here.title : "OneDrive"}</span>
@@ -325,14 +328,13 @@ export function OneDriveSaveDialog({
                 );
               })}
               {!view.listing.places.length && !view.listing.folders.length ? (
-                <p className="px-4 py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
+                <p className="px-[18px] py-8 text-center text-[13px]" style={{ color: "var(--ink-muted)" }}>
                   No folders here. The file goes in {here.folder ? here.title : "OneDrive"}.
                 </p>
               ) : null}
             </div>
             <form
-              className="flex gap-2 border-t px-4 py-2.5"
-              style={{ borderColor: "var(--rule)" }}
+              className="flex gap-[5px] border-t border-[var(--rule)] px-[18px] py-2.5"
               onSubmit={(e) => {
                 e.preventDefault();
                 const pasted = link.trim();
@@ -344,25 +346,24 @@ export function OneDriveSaveDialog({
                 onChange={(e) => setLink(e.target.value)}
                 placeholder="Or paste a SharePoint or Teams folder link"
                 aria-label="SharePoint or Teams folder link"
-                className="min-w-0 flex-1 rounded-[2px] border px-2 py-1.5 text-[13px]"
-                style={{ borderColor: "var(--rule-strong)", background: "var(--paper-deep)", color: "var(--ink)" }}
+                className={`${DIALOG_INPUT} flex-1`}
               />
-              <button type="submit" className={quiet} style={{ borderColor: "var(--rule-strong)" }}>
+              <button type="submit" className={buttonClass("ghost", "md")}>
                 Open
               </button>
             </form>
           </>
         ) : null}
 
-        <div className="flex justify-end gap-2 border-t px-4 py-3" style={{ borderColor: "var(--rule)" }}>
-          <button type="button" onClick={onClose} className={`${quiet} py-1.5`} style={{ borderColor: "var(--rule-strong)" }}>
+        <div className={DIALOG_FOOT}>
+          <button type="button" onClick={onClose} className={buttonClass("ghost")}>
             Cancel
           </button>
           <button
             type="button"
             disabled={!listed}
             onClick={() => void save()}
-            className="rounded-[2px] bg-[var(--accent)] px-3 py-1.5 text-[12px] font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] active:transition-none disabled:cursor-not-allowed disabled:opacity-50"
+            className={buttonClass("primary")}
           >
             Save here
           </button>

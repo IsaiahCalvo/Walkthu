@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
 import { registerTextPage, resetTextPages } from "../text-highlight/page-text-registry";
+import { useMarkupsSnapshot } from "../markups/markups-store";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
 
 const createAnnotationAction = vi.fn();
 vi.mock("@/app/actions/annotation-actions", () => ({
@@ -79,7 +82,7 @@ describe("StrokeLayer shapes", () => {
     vi.unstubAllGlobals();
   });
 
-  it("previews and persists a canonical arrow from the exact active viewer", async () => {
+  it("draws an arrow as Survey does: a line whose end wears an open arrow", async () => {
     render(
       <ViewerActiveStateProvider
         value={{ walkthroughId: "walkthrough-1", isActive: true }}
@@ -120,11 +123,81 @@ describe("StrokeLayer shapes", () => {
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     const input = createAnnotationAction.mock.calls[0]![0];
     expect(input.kind).toBe("pen");
-    expect(input.stroke.shape).toEqual({ kind: "arrow" });
+    expect(input.stroke.shape).toEqual({ kind: "line", arrowheadStyle: "vShape" });
     expect(input.stroke.geometry.type).toBe("centerline");
-    expect(input.stroke.geometry.segments).toHaveLength(2);
+    expect(input.stroke.geometry.segments).toHaveLength(1);
     expect(input.stroke.points).toEqual(input.stroke.geometry.segments[0]);
   });
+
+  it.each(["keep", "blank", "other", "both", "refused"] as const)(
+    "picks a line before create settles and respects the next selection (%s)",
+    async (nextPick) => {
+      let finishCreate!: (value: unknown) => void;
+      createAnnotationAction.mockImplementationOnce(() => new Promise((resolve) => { finishCreate = resolve; }));
+      const walkthroughId = "walkthrough-1";
+      const existing = {
+        id: "22222222-2222-4222-8222-222222222222", walkthrough_id: walkthroughId, floor_id: "floor-1",
+        pageIndex: 0, kind: "pen" as const, revision: 1, updated_at: "2026-11-19T00:00:00Z",
+        stroke: { points: [{ xPct: .1, yPct: .6 }, { xPct: .7, yPct: .6 }], color: "#000000", widthPx: 2, opacity: 1 },
+      };
+      vi.stubGlobal("fetch", vi.fn(async () => Response.json({ annotations: [existing] })));
+      const layer = (tool: "select" | "shape-line") => (
+        <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>
+          <div data-testid="viewer-viewport">
+            <div data-page-key="floor-1:0" />
+            <StrokeLayer walkthroughId={walkthroughId} floors={[{
+              id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [],
+            }]} pageCount={{ "floor-1": 1 }} activeTool={tool} annotationsByPage={{ "floor-1:0": [existing] }} />
+          </div>
+        </ViewerActiveStateProvider>
+      );
+      const { rerender } = render(layer("shape-line"));
+      const picks = renderHook(() => useMarkupsSnapshot(walkthroughId)).result;
+      const svg = document.querySelector("[data-stroke-layer-page]")!;
+      fireEvent.pointerDown(svg, { pointerId: 1, clientX: 100, clientY: 100 });
+      fireEvent.pointerMove(svg, { pointerId: 1, clientX: 700, clientY: 100 });
+      fireEvent.pointerUp(svg, { pointerId: 1, clientX: 700, clientY: 100 });
+      await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+      const input = createAnnotationAction.mock.calls[0]![0];
+      rerender(layer("select"));
+      const hit = document.querySelector('[data-stroke-hit-segment^="optimistic-"]');
+      expect(hit).not.toBeNull();
+      fireEvent.pointerDown(hit!, { pointerId: 2, button: 0, clientX: 400, clientY: 100 });
+      fireEvent.pointerUp(hit!, { pointerId: 2, clientX: 400, clientY: 100 });
+      const selected = () => document.querySelector("[data-stroke-selection]")?.getAttribute("data-stroke-selection");
+      const pendingId = selected()!;
+      expect(pendingId).toMatch(/^optimistic-/);
+      const handles = document.querySelectorAll("[data-selection-handle]");
+      expect(handles).toHaveLength(3);
+      fireEvent.pointerDown(handles[0]!, { pointerId: 3, button: 0, clientX: 100, clientY: 100 });
+      fireEvent.pointerMove(handles[0]!, { pointerId: 3, clientX: 120, clientY: 110 });
+      fireEvent.pointerUp(handles[0]!, { pointerId: 3, clientX: 120, clientY: 110 });
+      expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
+      if (nextPick === "other") {
+        fireEvent.pointerDown(document.querySelector(`[data-stroke-hit-segment^="${existing.id}"]`)!, {
+          pointerId: 4, button: 0, clientX: 400, clientY: 300,
+        });
+      } else if (nextPick === "blank" || nextPick === "both") {
+        act(() => dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+          walkthroughId, annotationIds: nextPick === "both" ? [pendingId, existing.id] : [],
+        }));
+      }
+      act(() => finishCreate(nextPick === "refused" ? { ok: false, reason: "Invalid mark" } : {
+        ok: true, annotation: { ...input, id: input.annotationId, updatedAt: existing.updated_at, revision: 1 },
+      }));
+      await waitFor(() => expect(document.querySelector('[data-stroke-hit-segment^="optimistic-"]')).toBeNull());
+      if (nextPick === "keep") {
+        expect(selected()).toBe(input.annotationId);
+        expect(document.querySelectorAll("[data-selection-handle]")).toHaveLength(3);
+      } else if (nextPick === "both") {
+        expect(picks.current.selectedIds).toEqual(new Set([input.annotationId, existing.id]));
+        expect(screen.queryByRole("toolbar", { name: "Selection actions" })).toBeNull();
+      } else {
+        expect(picks.current.selectedIds).toEqual(new Set(nextPick === "other" ? [existing.id] : []));
+      }
+      expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
+    },
+  );
 
   it("fails closed when the mounted viewer is not exact-active", async () => {
     render(
@@ -182,7 +255,7 @@ describe("StrokeLayer shapes", () => {
 
     await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
     const payload = createAnnotationAction.mock.calls[0]![0].stroke;
-    expect(payload.text).toEqual({ kind: "text", value: "Room 201", fontSizePx: 16 });
+    expect(payload.text).toEqual({ kind: "text", value: "Room 201", fontSizePx: 21.333 });
     expect(payload.geometry.segments[0]).toHaveLength(5);
   });
 

@@ -35,6 +35,7 @@ export type MarqueeSelectable = {
     kind: "polyline";
     points: ReadonlyArray<{ x: number; y: number }>;
     strokeWidth: number;
+    interiorSelectable?: boolean;
   };
 };
 

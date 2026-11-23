@@ -53,6 +53,7 @@ export function GlobalWorkspaceAudioTab({
   transcriptionButtonLabel,
   transcriptionError,
   transcriptionJobMessage,
+  transcriptionUnavailableReason,
   transcriptionWarning,
   visibleTranscript,
   visibleTranscriptCues,
@@ -146,7 +147,8 @@ export function GlobalWorkspaceAudioTab({
           <p className="py-1 text-[12px] text-[var(--text-secondary)]">
             {hasActiveRecording
               ? "Recording in progress."
-              : audioError ?? "No audio for this walkthrough yet."}
+              : audioError ??
+                (recordingId ? "Loading audio\u2026" : "No audio for this walkthrough yet.")}
           </p>
         )}
         <div className="mt-3 flex items-center justify-between gap-2">
@@ -195,9 +197,13 @@ export function GlobalWorkspaceAudioTab({
             {transcriptionError}
           </p>
         ) : null}
-        {!cloudAllowed ? (
+        {transcriptionUnavailableReason ? (
           <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
-            Cloud transcription is not available for this account. Server-local processing is available only when configured.
+            {transcriptionUnavailableReason}
+          </p>
+        ) : !cloudAllowed ? (
+          <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
+            Cloud transcription isn’t part of this plan. Transcription runs on our server instead, which is slower.
           </p>
         ) : null}
         {deleteRecordingError ? (

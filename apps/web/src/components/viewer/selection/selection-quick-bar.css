@@ -108,12 +108,11 @@ body:has([data-canvas-menu]) .selection-quick-bar,
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
-  animation: selection-quick-bar-pop-below 100ms linear;
+  animation: selection-quick-bar-pop 100ms linear;
 }
 
 .selection-quick-bar__popover[data-side="above"] {
   bottom: calc(100% + 6px);
-  animation-name: selection-quick-bar-pop-above;
 }
 
 .selection-quick-bar__popover[data-side="below"] {
@@ -218,14 +217,10 @@ body:has([data-canvas-menu]) .selection-quick-bar,
   .selection-quick-bar__style { height: 44px; }
 }
 
-@keyframes selection-quick-bar-pop-below {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes selection-quick-bar-pop-above {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+/* The measured position clears the selection throughout the fade. */
+@keyframes selection-quick-bar-pop {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

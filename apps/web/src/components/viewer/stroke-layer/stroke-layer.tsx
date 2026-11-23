@@ -12,7 +12,7 @@
 //   - select: narrow HTML hit regions stay interactive; the SVG passes through.
 //   - other tools: pointer-events:none so PinLayer / smart-delete still work.
 //
-import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "../touch-long-press";
+import { useTouchLongPress, type LongPress } from "../touch-long-press";
 import {
   useCallback,
   useEffect,
@@ -37,6 +37,7 @@ import {
   marksBounds,
   pastedMarks,
   readCopiedMarks,
+  readCopiedImportedMark,
   shiftMark,
   shiftMarks,
   shortcutModifier,
@@ -63,6 +64,7 @@ import {
 import { createPortal } from "react-dom";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
+  restackSelection,
   restackedOrder,
   sortByStackOrder,
   type AnnotationMutationRow,
@@ -83,17 +85,15 @@ import {
   selectionBBox,
   transformStroke,
 } from "../selection/stroke-selection-model";
+import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-resize-handles";
 import { visibleResizeCorners } from "../selection/selection-handle-visibility";
 import {
   clientPointInSvg,
   svgPointToClient,
-  resizeCornerPoints,
-  resizeEdgePoints,
   screenToLocalScale,
   strokeHitRegions,
+  cornerKeepsProportions,
   transformForSession,
-  type ResizeCorner,
-  type ResizeEdge,
   type ResizeHandle,
   type TransformSession,
 } from "../selection/stroke-transform-interaction";
@@ -101,14 +101,12 @@ import { SelectionQuickBar, type QuickBarMark } from "../selection/selection-qui
 import {
   HANDLE_FILL,
   HANDLE_RING,
-  cornerHandleStyle,
-  edgeHandleStyle,
   rotateHandleStyle,
   SELECTION_ROTATE_OFFSET_PX,
   RotateGlyph,
 } from "../selection/selection-handle-look";
 import {
-  canonicalGeometry,
+  visibleGeometry,
   eraseStrokeGeometry,
   outlineGeometryToSvgPath,
   strokeGeometryPoints,
@@ -117,6 +115,7 @@ import {
 } from "./geometry-eraser";
 import {
   calloutLeaderPx,
+  calloutKnee,
   calloutTip,
   defaultCalloutBoxOrigin,
   withCalloutLeader,
@@ -160,7 +159,33 @@ import {
 } from "@/lib/annotation-layers";
 import { changeLayers, useLayers } from "../layers/layers-store";
 import { requestOpenComments } from "../comments/comments-store";
-import { useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
+import { styleForTool, useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
+import { turnPoint } from "../selection/rotation";
+import { RotationHandle } from "../selection/rotation-handle";
+import {
+  SNAP_DISTANCE_PX,
+  isSnappableStroke,
+  moveGuides,
+  readMarkSnapping,
+  snapMove,
+  snapResize,
+  strokeSnapBox,
+  unionSnapBox,
+  type SnapBox,
+  type SnapGuides,
+} from "../selection/mark-snapping";
+import { SnapGuidesLayer } from "../selection/snap-guides-layer";
+import { isSnapToggleKey, writeMarkSnapping } from "../selection/mark-snapping";
+import {
+  NUDGE_HELD_GRACE_MS,
+  NUDGE_IDLE_COMMIT_MS,
+  isArrowKey,
+  nudgeDeltaForKey,
+  nudgedStrokes,
+  restackKeyMove,
+} from "./mark-keys";
+import { MarkHoverGlow } from "../selection/mark-hover-glow";
+import { dragLineHandle, editableLine } from "./line-edit";
 import {
   ArrowheadMarks,
   cloudFillSvgPath,
@@ -173,9 +198,9 @@ import {
   restyledStroke,
   shapeDraftStroke,
   shapeDragDistancePx,
+  type ShapeToolId,
 } from "./shape-geometry";
 import {
-  PATH_CLOSE_SNAP_PX,
   addPathClick,
   closesRing,
   isClickPathTool,
@@ -184,12 +209,12 @@ import {
   constrainPathPoint,
   type PathDraft,
 } from "./path-tool";
+import { PathDraftCorners } from "./path-draft-corners";
 import {
   canRemovePolyPoint,
   editablePoly,
   insertPolyPoint,
   movePolyPoint,
-  nearestPolySide,
   polySideMidpoint,
   removePolyPoint,
   strokeWithPoly,
@@ -216,6 +241,8 @@ import {
   measurementLabel,
   measurementStroke,
   pageMeasureScale,
+  pageScaleStroke,
+  sameMeasureScale,
   readPageSizePt,
   restampMeasurements,
   type MeasurementLabel,
@@ -374,6 +401,7 @@ export function StrokeLayer({
 
   const {
     effectiveByPage,
+    scaleRecords,
     selectedAnnotationIds,
     addOptimisticAnnotation,
     replaceOptimisticAnnotation,
@@ -382,6 +410,7 @@ export function StrokeLayer({
     restoreAnnotationDeleted,
     setAnnotationPatch,
     selectAnnotation,
+    changeSelection,
     clearSelection,
     loadPageAnnotations,
     loadAllAnnotations,
@@ -602,7 +631,7 @@ export function StrokeLayer({
           return;
         const annotationId = selectedAnnotationIds.values().next().value as
           string | undefined;
-        if (!annotationId) return;
+        if (!annotationId || annotationId.startsWith("optimistic-")) return;
         const found = Object.entries(effectiveByPage)
           .flatMap(([pageKey, list]) => list.map((candidate) => ({ pageKey, candidate })))
           .find(({ candidate }) => candidate.id === annotationId);
@@ -722,6 +751,7 @@ export function StrokeLayer({
       command: MarkCommand,
       targets: readonly AnnotationRecord[],
       target?: { pageKey: string; at?: StrokePoint | null },
+      copies?: readonly CopiedMark[],
     ) => {
       const pageOf = (pageKey: string | undefined) =>
         pageKey ? pages.find((page) => page.pageKey === pageKey) ?? null : null;
@@ -749,6 +779,12 @@ export function StrokeLayer({
           if (!saved) return;
         }
       };
+      if (command === "place-copies") {
+        if (target && copies?.length) {
+          void createAll(copies.map((mark) => ({ ...mark, pageKey: target.pageKey })));
+        }
+        return;
+      }
       if (command === "paste") {
         const clip = readCopiedMarks();
         const pageKey =
@@ -828,6 +864,26 @@ export function StrokeLayer({
         if (changes.length > 0) void handlePartialErase(changes);
         return;
       }
+      if (
+        command === "forward" ||
+        command === "backward" ||
+        ((command === "front" || command === "back") && saved.length > 1)
+      ) {
+        // Survey: the whole pick moves up or down the page's stack together.
+        const picked = new Set(saved.map((annotation) => annotation.id));
+        const changes: Array<{ annotation: AnnotationRecord; stroke: AnnotationStroke }> = [];
+        for (const pageKey of new Set(saved.map(annotationPageKey))) {
+          const pageMarks = effectiveByPage[pageKey] ?? [];
+          const byId = new Map(pageMarks.map((annotation) => [annotation.id, annotation]));
+          for (const { id, stackOrder } of restackSelection(pageMarks, picked, command)) {
+            const annotation = byId.get(id);
+            if (!annotation || annotation.id.startsWith("optimistic-")) continue;
+            changes.push({ annotation, stroke: { ...annotation.stroke, stackOrder } as AnnotationStroke });
+          }
+        }
+        if (changes.length > 0) void handlePartialErase(changes);
+        return;
+      }
       if (command === "front" || command === "back") {
         if (saved.length !== 1) return;
         const annotation = saved[0]!;
@@ -880,6 +936,35 @@ export function StrokeLayer({
       pages,
     ],
   );
+  // Where the pointer last was, so a paste lands under it (Survey).
+  const lastPointerRef = useRef<{ clientX: number; clientY: number } | null>(null);
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    const onMove = (event: PointerEvent) => {
+      lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY };
+    };
+    window.addEventListener("pointermove", onMove, true);
+    return () => window.removeEventListener("pointermove", onMove, true);
+  }, [ownsActiveViewer]);
+  const pagePointUnderPointer = useCallback(() => {
+    const pointer = lastPointerRef.current;
+    if (!pointer) return null;
+    for (const page of pages) {
+      const svg = document.querySelector<SVGSVGElement>(
+        `svg[data-stroke-layer-page="${CSS.escape(page.pageKey)}"]`,
+      );
+      if (!svg) continue;
+      const local = clientPointInSvg(svg, pointer.clientX, pointer.clientY);
+      const box = svg.getBoundingClientRect();
+      const width = svg.clientWidth || box.width;
+      const height = svg.clientHeight || box.height;
+      if (!local || width <= 0 || height <= 0) continue;
+      const at = { xPct: local.x / width, yPct: local.y / height };
+      if (at.xPct < 0 || at.xPct > 1 || at.yPct < 0 || at.yPct > 1) continue;
+      return { pageKey: page.pageKey, at };
+    }
+    return null;
+  }, [pages]);
   useEffect(() => {
     if (!ownsActiveViewer) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -898,11 +983,141 @@ export function StrokeLayer({
         return;
       }
       event.preventDefault();
-      runMarkCommand(command, selected);
+      // Survey pastes at the pointer when it is over a page.
+      const spot = command === "paste" ? pagePointUnderPointer() : null;
+      runMarkCommand(command, selected, spot ?? undefined);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, [effectiveByPage, ownsActiveViewer, pagePointUnderPointer, runMarkCommand, selectedAnnotationIds]);
+
+  // Arrow-key nudge (Survey): 1 pt a press, 10 with Shift, clamped to the
+  // page. Marks show where they will land at once; a burst saves as one Undo
+  // step once the keys have been let go for a moment.
+  const [nudge, setNudge] = useState<{ dxPt: number; dyPt: number } | null>(null);
+  const nudgeRef = useRef<{ dxPt: number; dyPt: number } | null>(null);
+  const nudgeTimerRef = useRef<number | null>(null);
+  const nudgeTargets = useMemo(
+    () =>
+      Object.values(effectiveByPage)
+        .flat()
+        .filter(
+          (annotation) =>
+            selectedAnnotationIds.has(annotation.id) &&
+            !annotation.id.startsWith("optimistic-") &&
+            !annotation.stroke.locked &&
+            !annotation.stroke.textMarkup,
+        ),
+    [effectiveByPage, selectedAnnotationIds],
+  );
+  const nudgeTargetsRef = useRef(nudgeTargets);
+  useEffect(() => {
+    nudgeTargetsRef.current = nudgeTargets;
+  }, [nudgeTargets]);
+  const nudgePreview = useMemo(
+    () => (nudge ? nudgedStrokes(nudgeTargets, nudge, annotationPageKey) : null),
+    [nudge, nudgeTargets],
+  );
+  const commitNudge = useCallback(() => {
+    if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
+    nudgeTimerRef.current = null;
+    const pending = nudgeRef.current;
+    nudgeRef.current = null;
+    if (!pending) return;
+    const moved = nudgedStrokes(nudgeTargetsRef.current, pending, annotationPageKey);
+    const changes = nudgeTargetsRef.current.flatMap((annotation) => {
+      const stroke = moved.get(annotation.id);
+      return stroke ? [{ annotation, stroke }] : [];
+    });
+    if (changes.length > 0) void handlePartialErase(changes);
+    setNudge(null);
+  }, [handlePartialErase]);
+  const commitNudgeRef = useRef(commitNudge);
+  useEffect(() => {
+    commitNudgeRef.current = commitNudge;
+  }, [commitNudge]);
+  // A new pick, or leaving the viewer, saves a nudge still waiting.
+  useEffect(() => () => commitNudgeRef.current(), [selectedAnnotationIds]);
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    // Capture: a nudge still waiting is saved before the Undo, Delete or
+    // Copy key's own listener runs.
+    const onKeyDownCapture = (event: KeyboardEvent) => {
+      if (!nudgeRef.current || isArrowKey(event.key) || MODIFIER_KEYS.has(event.key)) return;
+      commitNudgeRef.current();
+    };
+    // Bubble: a focused menu, list or slider that uses the arrows keeps them.
+    const onKeyDown = (event: KeyboardEvent) => {
+      const delta = nudgeDeltaForKey(event);
+      if (!delta || event.defaultPrevented) return;
+      if (shouldIgnoreViewerHotkeyTarget(event.target) || ownsArrowKeys(event.target)) return;
+      if (nudgeTargetsRef.current.length === 0) return;
+      event.preventDefault();
+      const current = nudgeRef.current ?? { dxPt: 0, dyPt: 0 };
+      const next = { dxPt: current.dxPt + delta.dx, dyPt: current.dyPt + delta.dy };
+      nudgeRef.current = next;
+      setNudge(next);
+      if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
+      // Saved after a key-up; this longer wait covers a key-up never seen.
+      nudgeTimerRef.current = window.setTimeout(() => commitNudgeRef.current(), NUDGE_HELD_GRACE_MS);
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (!isArrowKey(event.key) || !nudgeRef.current) return;
+      if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
+      nudgeTimerRef.current = window.setTimeout(() => commitNudgeRef.current(), NUDGE_IDLE_COMMIT_MS);
+    };
+    window.addEventListener("keydown", onKeyDownCapture, true);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDownCapture, true);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, [ownsActiveViewer]);
+
+  // Survey's draw-order keys, and Shift+S for the snapping switch.
+  const [snapNotice, setSnapNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    let noticeTimer: number | null = null;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      if (isSnapToggleKey(event)) {
+        event.preventDefault();
+        const on = !readMarkSnapping();
+        writeMarkSnapping(on);
+        setSnapNotice(on ? "Snapping on" : "Snapping off");
+        if (noticeTimer !== null) window.clearTimeout(noticeTimer);
+        noticeTimer = window.setTimeout(() => setSnapNotice(null), 1600);
+        return;
+      }
+      const move = restackKeyMove(event);
+      if (!move) return;
+      const selected = Object.values(effectiveByPage)
+        .flat()
+        .filter((candidate) => selectedAnnotationIds.has(candidate.id));
+      if (selected.length === 0) return;
+      event.preventDefault();
+      runMarkCommand(move, selected);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (noticeTimer !== null) window.clearTimeout(noticeTimer);
+    };
   }, [effectiveByPage, ownsActiveViewer, runMarkCommand, selectedAnnotationIds]);
+
+  const handleCopyDrop = useCallback(
+    (pageKey: string, marks: Array<{ kind: "pen" | "highlighter"; stroke: AnnotationStroke }>) =>
+      runMarkCommand(
+        "place-copies",
+        [],
+        { pageKey },
+        marks.map((mark) => ({ kind: mark.kind, stroke: mark.stroke as CanonicalAnnotationStroke })),
+      ),
+    [runMarkCommand],
+  );
 
   // Images on a page (Nightly): the toolbar's Image button and a pasted
   // picture land where the pointer is over a page, else mid-view.
@@ -1020,6 +1235,15 @@ export function StrokeLayer({
       {propertiesEnabled && ownsActiveViewer ? (
         <PropertiesPanel walkthroughId={walkthroughId} />
       ) : null}
+      {snapNotice ? (
+        <div
+          role="status"
+          data-snap-notice=""
+          className="pointer-events-none fixed left-1/2 top-4 z-[80] -translate-x-1/2 rounded-[6px] border border-[var(--border-2)] bg-[var(--bg-chrome)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-lg"
+        >
+          {snapNotice}
+        </div>
+      ) : null}
       {visibleMutationError ? (
         <div
           role="status"
@@ -1058,13 +1282,15 @@ export function StrokeLayer({
             pageIndex={pageIndex}
             pageKey={pageKey}
             activeTool={activeTool}
+            canSelect={ownsActiveViewer}
             canMutate={ownsActiveViewer && !mutationBusy}
             eraserMode={strokeStyles.eraser.mode}
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
-            penStyle={strokeStyles.pen}
+            penStyle={styleForTool(strokeStyles, activeTool)}
             highlighterStyle={strokeStyles.highlighter}
             textStyle={strokeStyles.text}
             annotations={shownByPage[pageKey] ?? []}
+            scaleRecord={scaleRecords[pageKey]}
             selectedAnnotationIds={selectedAnnotationIds}
             liveStroke={
               liveStroke && liveStroke.pageKey === pageKey ? liveStroke : null
@@ -1079,6 +1305,9 @@ export function StrokeLayer({
             onPartialErase={handlePartialErase}
             onPartialEraseRejected={reportPartialEraseRejected}
             onSelectAnnotation={selectAnnotation}
+            onChangeSelection={changeSelection}
+            onCopyDrop={handleCopyDrop}
+            nudgePreview={nudgePreview}
             onClearSelection={clearSelection}
             onPageRendered={loadPageAnnotations}
             hasCopiedMark={hasCopiedMark}
@@ -1092,6 +1321,19 @@ export function StrokeLayer({
   );
 }
 
+// Shift held for 10 pt steps must not save the nudge it is part of.
+const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
+
+/** Focused controls that move with the arrow keys keep them from the nudge. */
+function ownsArrowKeys(target: EventTarget | null) {
+  const element = target as HTMLElement | null;
+  return Boolean(
+    element?.closest?.(
+      '[role="menu"],[role="menuitem"],[role="listbox"],[role="option"],[role="slider"],[role="tablist"],[role="tab"],[role="radiogroup"],[role="radio"],[role="toolbar"],[role="dialog"],[role="tree"],[role="grid"]',
+    ),
+  );
+}
+
 type ArrangeCommand = `align-${AlignMode}` | `space-${DistributeMode}`;
 type MarkCommand =
   | MarkClipboardCommand
@@ -1099,17 +1341,22 @@ type MarkCommand =
   | "delete"
   | "front"
   | "back"
+  | "forward"
+  | "backward"
+  | "place-copies"
   | "lock"
   | "unlock"
   | "group"
   | "ungroup";
 
 type PageStrokeOverlayProps = {
+  scaleRecord?: AnnotationRecord;
   walkthroughId: string;
   floorId: string;
   pageIndex: number;
   pageKey: string;
   activeTool: ToolId;
+  canSelect: boolean;
   canMutate: boolean;
   eraserMode: "partial" | "entire";
   eraserRadiusPx: number;
@@ -1147,6 +1394,12 @@ type PageStrokeOverlayProps = {
   onPartialErase: (changes: SavedStrokeMutation[]) => void | Promise<void>;
   onPartialEraseRejected: () => void;
   onSelectAnnotation: (annotationId: string) => void;
+  /** Shift-click adds a mark to the pick, Alt-click takes it out (Survey). */
+  onChangeSelection: (annotationId: string, change: "add" | "remove") => void;
+  /** Ctrl/Cmd + drag: copies land where the marks were let go (Survey). */
+  onCopyDrop: (pageKey: string, marks: Array<{ kind: "pen" | "highlighter"; stroke: AnnotationStroke }>) => void;
+  /** Marks being nudged with the arrow keys, shown where they will land. */
+  nudgePreview: ReadonlyMap<string, AnnotationStroke> | null;
   onClearSelection: () => void;
   onPageRendered: (page: {
     floorId: string;
@@ -1168,6 +1421,7 @@ function PageStrokeOverlay({
   pageIndex,
   pageKey,
   activeTool,
+  canSelect,
   canMutate,
   eraserMode,
   eraserRadiusPx,
@@ -1175,6 +1429,7 @@ function PageStrokeOverlay({
   highlighterStyle,
   textStyle,
   annotations: pageAnnotations,
+  scaleRecord,
   selectedAnnotationIds,
   liveStroke,
   onStrokeStart,
@@ -1187,6 +1442,9 @@ function PageStrokeOverlay({
   onPartialErase,
   onPartialEraseRejected,
   onSelectAnnotation,
+  onChangeSelection,
+  onCopyDrop,
+  nudgePreview,
   onClearSelection,
   onPageRendered,
   hasCopiedMark,
@@ -1230,10 +1488,25 @@ function PageStrokeOverlay({
     bounds: { left: number; top: number; right: number; bottom: number };
   } | null>(null);
   const [groupPreview, setGroupPreview] = useState<ReadonlyMap<string, AnnotationStroke> | null>(null);
+  // What a move or resize snaps by: the moving marks' box and the others'.
+  const snapRef = useRef<{ box: SnapBox | null; targets: SnapBox[] } | null>(null);
   const previewStroke = (annotation: AnnotationRecord): AnnotationStroke =>
     transformPreview?.annotationId === annotation.id
       ? transformPreview.stroke
-      : groupPreview?.get(annotation.id) ?? annotation.stroke;
+      : groupPreview?.get(annotation.id) ?? nudgePreview?.get(annotation.id) ?? annotation.stroke;
+  // Snapping (Survey): the guides showing what a dragged mark lined up with.
+  const [snapGuides, setSnapGuides] = useState<SnapGuides | null>(null);
+  // Ctrl/Cmd held mid-move: the originals stay drawn and copies follow.
+  const [copyDrag, setCopyDrag] = useState(false);
+  // The mark under the pointer with the Select tool gets Survey's blue glow.
+  const [hoveredMarkId, setHoveredMarkId] = useState<string | null>(null);
+  const copyOrigins = useMemo(() => {
+    if (!copyDrag || !transformSession) return [];
+    const moving = new Set([transformSession.annotationId, ...(groupPreview?.keys() ?? [])]);
+    return annotations
+      .filter((annotation) => moving.has(annotation.id))
+      .map((annotation) => ({ ...annotation, id: `${annotation.id}:copy-origin` }));
+  }, [annotations, copyDrag, groupPreview, transformSession]);
   const [shapeConstrain, setShapeConstrain] = useState(false);
   const [textDraft, setTextDraft] = useState<{
     kind: "text" | "callout";
@@ -1309,17 +1582,17 @@ function PageStrokeOverlay({
       setCurveOn(isWebFeatureOn("spline-polyline"));
     });
   }, []);
-  const isMeasureToolActive = isMeasureTool(activeTool);
   const [pageSizePt, setPageSizePt] = useState<PageSizePt | null>(null);
-  // Set scale was pressed: the next measurement asks for the scale again.
+  // Calibration draws a known length before asking for its real size.
   const [calibrating, setCalibrating] = useState(false);
   const [scalePrompt, setScalePrompt] = useState<{
-    draft: PathDraft;
+    draft: PathDraft | null;
+    armLength?: () => void;
     /** Screen position (CSS px) beside the last corner, kept in the window. */
     left: number;
     top: number;
   } | null>(null);
-  const pageScale = useMemo(() => pageMeasureScale(annotations), [annotations]);
+  const pageScale = useMemo(() => scaleRecord?.stroke.pageScale ?? pageMeasureScale(annotations), [annotations, scaleRecord]);
   const isStampToolActive = activeTool === "stamp";
   const isTextHighlightActive = activeTool === "text-highlight";
   const pageTextRef = useRef<PageTextData | null>(null);
@@ -1575,6 +1848,11 @@ function PageStrokeOverlay({
         onSelectAnnotation(annotation.id);
         return;
       }
+      if (mode === "move" && (event.shiftKey || event.altKey)) {
+        // Survey: Shift-click adds the mark to the pick, Alt-click takes it out.
+        onChangeSelection(annotation.id, event.altKey ? "remove" : "add");
+        return;
+      }
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
       } catch {
@@ -1605,6 +1883,24 @@ function PageStrokeOverlay({
           : null;
       groupMoveRef.current = bounds ? { members, bounds } : null;
       setGroupPreview(null);
+      const movingIds = new Set([annotation.id, ...members.map((member) => member.id)]);
+      const snapTargets = annotations.flatMap((candidate) => {
+        if (movingIds.has(candidate.id)) return [];
+        const stroke = candidate.stroke as CanonicalAnnotationStroke;
+        if (!isSnappableStroke(stroke)) return [];
+        const box = strokeSnapBox(stroke, pageRect.w, pageRect.h);
+        return box ? [box] : [];
+      });
+      const movingStrokes = [annotation, ...members].map(
+        (member) => member.stroke as CanonicalAnnotationStroke,
+      );
+      snapRef.current = movingStrokes.every(isSnappableStroke)
+        ? {
+            box: unionSnapBox(movingStrokes.map((stroke) => strokeSnapBox(stroke, pageRect.w, pageRect.h))),
+            targets: snapTargets,
+          }
+        : null;
+      setSnapGuides(null);
       if (!groupMoveRef.current || !multi) onSelectAnnotation(annotation.id);
       setTransformSession({
         annotationId: annotation.id,
@@ -1625,6 +1921,7 @@ function PageStrokeOverlay({
       annotations,
       canMutate,
       eventToPercent,
+      onChangeSelection,
       onSelectAnnotation,
       pageRect.h,
       pageRect.w,
@@ -1634,7 +1931,7 @@ function PageStrokeOverlay({
   );
 
   const saveMeasurement = useCallback(
-    (draft: PathDraft, scale: MeasureScale) => {
+    (draft: PathDraft, scale?: MeasureScale) => {
       if (!isMeasureTool(draft.tool)) return;
       const stroke = measurementStroke({
         kind: measureKindForTool(draft.tool),
@@ -1671,25 +1968,36 @@ function PageStrokeOverlay({
       const draft = scalePrompt?.draft ?? null;
       setScalePrompt(null);
       setCalibrating(false);
-      // Re-stamp this sheet's other measurements first (one undo step); the
-      // save lock takes one change at a time.
-      const changes = restampMeasurements(annotations, scale).slice(
-        0,
-        ANNOTATION_MUTATION_LIMITS.maxOperations,
-      );
-      if (changes.length > 0) await onPartialErase(changes);
-      if (draft) saveMeasurement(draft, scale);
+      const changes = restampMeasurements(annotations, scale);
+      if (scaleRecord && !sameMeasureScale(scaleRecord.stroke.pageScale, scale)) {
+        changes.push({ annotation: scaleRecord, stroke: { ...scaleRecord.stroke, pageScale: scale } });
+      }
+      for (let i = 0; i < changes.length; i += ANNOTATION_MUTATION_LIMITS.maxOperations) {
+        await onPartialErase(changes.slice(i, i + ANNOTATION_MUTATION_LIMITS.maxOperations));
+      }
+      if (draft) {
+        saveMeasurement(draft, scale);
+      } else if (!scaleRecord && !annotations.some((mark) => mark.stroke.measure && !mark.stroke.locked)) {
+        // A blank sheet has no measurement to carry its scale yet.
+        const stroke = pageScaleStroke(scale);
+        onTextCreate({ pageKey, floorId, pageIndex, kind: "pen", points: stroke.points, pointerId: -1, shapeStroke: stroke });
+      }
     },
-    [annotations, onPartialErase, saveMeasurement, scalePrompt],
+    [annotations, onPartialErase, saveMeasurement, scalePrompt, scaleRecord, onTextCreate, pageKey, floorId, pageIndex],
   );
 
   const commitPathDraft = useCallback(
-    (draft: PathDraft) => {
+    (draft: PathDraft, leavingTool = false) => {
+      // Survey leaves a short draft on screen when Enter is pressed too early.
+      const enoughCorners = draft.points.length >= (closesRing(draft.tool) ? 3 : 2);
+      if (!enoughCorners && !leavingTool) return;
       setPathDraft(null);
       setPathHover(null);
+      if (!enoughCorners) return;
       if (isMeasureTool(draft.tool)) {
-        if (!calibrating && pageScale) {
-          saveMeasurement(draft, pageScale);
+        if (!calibrating) {
+          // An unscaled sheet reads in paper inches until its scale is set.
+          saveMeasurement(draft, pageScale ?? undefined);
         } else if (
           new Set(draft.points.map((point) => `${point.xPct}:${point.yPct}`)).size >=
           (closesRing(draft.tool) ? 3 : 2)
@@ -1797,11 +2105,21 @@ function PageStrokeOverlay({
   }, [commitPathDraft, pathDraft, setPathDraft]);
 
   useEffect(() => {
-    if (!isMeasureToolActive) return;
-    const onSetScale = () => setCalibrating(true);
+    if (!canMutate) return;
+    const onSetScale = (event: Event) => {
+      const viewport = svgRef.current?.closest<HTMLElement>('[data-testid="viewer-viewport"]');
+      const activePage = viewport?.dataset.activePageKey ?? viewport?.querySelector<HTMLElement>("[data-page-key]")?.dataset.pageKey;
+      if (activePage !== pageKey) return;
+      const armLength = (event as CustomEvent<{ armLength?: () => void }>).detail?.armLength;
+      setScalePrompt({
+        draft: null, armLength,
+        left: Math.max(8, (window.innerWidth - 248) / 2),
+        top: Math.max(8, (window.innerHeight - 240) / 2),
+      });
+    };
     window.addEventListener(MEASURE_SET_SCALE_EVENT, onSetScale);
     return () => window.removeEventListener(MEASURE_SET_SCALE_EVENT, onSetScale);
-  }, [isMeasureToolActive]);
+  }, [canMutate, pageKey]);
 
   // Switching tools (or leaving the page) keeps a path that is already long
   // enough to save.
@@ -1810,7 +2128,7 @@ function PageStrokeOverlay({
     return () => {
       const draft = pathDraftRef.current;
       if (draft) {
-        commitPathDraftRef.current(draft);
+        commitPathDraftRef.current(draft, true);
       }
     };
   }, [activeTool, isPathToolActive]);
@@ -2041,16 +2359,20 @@ function PageStrokeOverlay({
       if (transformSession && e.pointerId === transformSession.pointerId) {
         const point = eventToPercent(e);
         if (!point) return;
-        if (transformSession.mode === "tip") {
-          setTransformPreview({
+        if (transformSession.mode === "tip" || transformSession.mode === "knee") {
+          const stroke = transformSession.initialStroke as CanonicalAnnotationStroke;
+          const tip = calloutTip(stroke);
+          if (tip) setTransformPreview({
             annotationId: transformSession.annotationId,
-            stroke: withCalloutLeader(
-              transformSession.initialStroke as CanonicalAnnotationStroke,
-              point,
-              pageRect.w,
-              pageRect.h,
-            ),
+            stroke: withCalloutLeader(stroke, transformSession.mode === "tip" ? point : tip,
+              pageRect.w, pageRect.h, transformSession.mode === "knee" ? point : calloutKnee(stroke)),
           });
+          return;
+        }
+        if (transformSession.mode === "line-handle") {
+          const delta = {x:point.xPct * pageRect.w - transformSession.start.x, y:point.yPct * pageRect.h - transformSession.start.y};
+          const next = dragLineHandle(transformSession.initialStroke, transformSession.vertexIndex!, delta, pageRect.w, pageRect.h, pageSizePt ? pageRect.w / pageSizePt.width : 1, e.shiftKey);
+          if (next) setTransformPreview({annotationId:transformSession.annotationId, stroke:next});
           return;
         }
         if (transformSession.mode === "vertex") {
@@ -2090,8 +2412,39 @@ function PageStrokeOverlay({
         let transform = transformForSession(
           transformSession,
           current,
-          e.shiftKey,
+          e.shiftKey, e.altKey,
         );
+        // Snapping (Survey): edges and centres pull to other marks' within
+        // 6 screen px. Alt, or the switch being off, moves freely.
+        const snap = snapRef.current;
+        const snapping = snap?.box && snap.targets.length > 0 && !e.altKey && readMarkSnapping();
+        const threshold = SNAP_DISTANCE_PX * visualScreenToLocalScale;
+        let guides: SnapGuides | null = null;
+        if (snapping && transform.kind === "move") {
+          const snapped = snapMove(snap.box!, transform.dx, transform.dy, snap.targets, threshold);
+          transform = { kind: "move", dx: snapped.dx, dy: snapped.dy };
+        } else if (
+          snapping &&
+          transform.kind === "resize" &&
+          !transform.frameAngle &&
+          transformSession.mode === "resize"
+        ) {
+          const handle = transformSession.handle ?? "br";
+          const snapped = snapResize(
+            snap.box!,
+            transform,
+            {
+              x: handle === "mt" || handle === "mb" ? null : handle.endsWith("l") ? "left" : "right",
+              y: handle === "ml" || handle === "mr" ? null : handle.startsWith("t") ? "top" : "bottom",
+            },
+            !["mt", "mb", "ml", "mr"].includes(handle) &&
+              (e.shiftKey || cornerKeepsProportions(transformSession.initialStroke)),
+            snap.targets,
+            threshold,
+          );
+          transform = { ...transform, scaleX: snapped.scaleX, scaleY: snapped.scaleY };
+          guides = snapped.guides;
+        }
         const group = groupMoveRef.current;
         if (group && transform.kind === "move") {
           const { bounds } = group;
@@ -2107,6 +2460,11 @@ function PageStrokeOverlay({
           }
           setGroupPreview(moved);
         }
+        if (snapping && transform.kind === "move") {
+          guides = moveGuides(snap.box!, transform.dx, transform.dy, snap.targets);
+        }
+        setSnapGuides(guides);
+        setCopyDrag(transform.kind === "move" && (e.ctrlKey || e.metaKey));
         const stroke = transformStroke(
           transformSession.initialStroke,
           transform,
@@ -2157,8 +2515,10 @@ function PageStrokeOverlay({
       pageRect.h,
       pageRect.w,
       pathDraft,
+      pageSizePt,
       previewPartialErase,
       transformSession,
+      visualScreenToLocalScale,
     ],
   );
 
@@ -2244,12 +2604,27 @@ function PageStrokeOverlay({
         return;
       }
       if (transformSession && e.pointerId === transformSession.pointerId) {
+        setSnapGuides(null);
+        setCopyDrag(false);
+        snapRef.current = null;
         if (transformPreview) {
           const annotation = annotations.find(
             (candidate) => candidate.id === transformSession.annotationId,
           );
           const group = groupMoveRef.current;
-          if (annotation && group && groupPreview) {
+          if (annotation && transformSession.mode === "move" && (e.ctrlKey || e.metaKey)) {
+            // Survey: let go with Ctrl/Cmd still down and copies land here;
+            // the originals stay where they were.
+            onCopyDrop(pageKey, [
+              { kind: annotation.kind, stroke: transformPreview.stroke },
+              ...(group && groupPreview
+                ? group.members.flatMap((member) => {
+                    const stroke = groupPreview.get(member.id);
+                    return stroke ? [{ kind: member.kind, stroke }] : [];
+                  })
+                : []),
+            ]);
+          } else if (annotation && group && groupPreview) {
             // One save and one undo step for the whole group.
             void onPartialErase([
               { annotation, stroke: transformPreview.stroke },
@@ -2292,7 +2667,7 @@ function PageStrokeOverlay({
             return null;
           }
           const shapeStroke = shapeDraftStroke({
-            tool: stroke.shapeTool!,
+            tool: drawnShapeKindTool(stroke.shapeTool!),
             start,
             end,
             constrain: e.shiftKey,
@@ -2330,6 +2705,7 @@ function PageStrokeOverlay({
       onPartialEraseRejected,
       onStrokeEnd,
       onUpdateAnnotation,
+      onCopyDrop,
       groupPreview,
       transformPreview,
       transformSession,
@@ -2361,6 +2737,9 @@ function PageStrokeOverlay({
       setErasePreview(new Map());
       setTransformSession(null);
       setTransformPreview(null);
+      setSnapGuides(null);
+      setCopyDrag(false);
+      snapRef.current = null;
       setShapeConstrain(false);
       if (liveStroke) onStrokeCancel(event.pointerId);
     },
@@ -2376,7 +2755,7 @@ function PageStrokeOverlay({
   const liveShapeStroke =
     liveStroke?.shapeTool && liveStroke.points[0]
       ? shapeDraftStroke({
-          tool: liveStroke.shapeTool,
+          tool: drawnShapeKindTool(liveStroke.shapeTool),
           start: liveStroke.points[0],
           end: liveStroke.points[liveStroke.points.length - 1]!,
           constrain: shapeConstrain,
@@ -2404,6 +2783,25 @@ function PageStrokeOverlay({
     transformPreview?.annotationId === selectedAnnotation.id
       ? transformPreview.stroke
       : selectedAnnotation?.stroke;
+  const [boxEdit, setBoxEdit] = useState<string | null>(null);
+  const editingBox = Boolean(boxEdit && selectedAnnotation?.id === boxEdit && isSelectTool);
+  useEffect(() => {
+    if (!boxEdit) return;
+    if (!editingBox) {
+      const frame = requestAnimationFrame(() => setBoxEdit(null));
+      return () => cancelAnimationFrame(frame);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !shouldIgnoreViewerHotkeyTarget(event.target)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        setBoxEdit(null);
+      }
+    }
+    window.addEventListener("keydown", escape, true);
+    return () => window.removeEventListener("keydown", escape, true);
+  }, [boxEdit, editingBox]);
+  const selectedLine = !editingBox && selectedStroke && editableLine(selectedStroke, pageRect.w, pageRect.h);
   const selectedBBox = selectedStroke
     ? selectionBBox(
         selectedStroke,
@@ -2474,18 +2872,15 @@ function PageStrokeOverlay({
     const ring = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] : null;
     if (!ring || ring.length !== 5) return;
     // Grow the box downward if the new words need more lines; never shrink it.
-    const top = Math.min(...ring.map((point) => point.yPct));
-    const bottom = Math.max(...ring.map((point) => point.yPct));
-    const { heightPct } = textBoxSize(
-      pageRect.w,
-      pageRect.h,
-      stroke.text.fontSizePx,
-      value.split("\n").length,
-    );
-    const nextBottom = Math.min(1, Math.max(bottom, top + heightPct));
-    const nextRing = ring.map((point) =>
-      point.yPct === bottom ? { ...point, yPct: nextBottom } : point,
-    );
+    const frame = textRingFrame(ring,pageRect.w,pageRect.h);
+    if (!frame) return;
+    const {heightPct} = textBoxSize(pageRect.w,pageRect.h,stroke.text.fontSizePx,value.split("\n").length);
+    const grow = Math.max(0,heightPct*pageRect.h-frame.h);
+    const up = ring[0]!, down = ring[3]!;
+    const dx = (down.xPct-up.xPct)*grow/frame.h, dy = (down.yPct-up.yPct)*grow/frame.h;
+    const nextRing = ring.map((point,index) => index === 2 || index === 3
+      ? {xPct:point.xPct+dx,yPct:point.yPct+dy} : point);
+    if (nextRing.some(p => p.xPct<0 || p.xPct>1 || p.yPct<0 || p.yPct>1)) nextRing.splice(0,nextRing.length,...ring);
     let next: CanonicalAnnotationStroke = {
       ...stroke,
       points: nextRing,
@@ -2524,15 +2919,20 @@ function PageStrokeOverlay({
     editedAnnotation?.stroke.geometry?.type === "centerline"
       ? editedAnnotation.stroke.geometry.segments[0] ?? null
       : null;
+  const editFrame = editedRing && editedAnnotation?.stroke.rotationDeg
+    ? textRingFrame(editedRing,pageRect.w,pageRect.h) : null;
   const selectedLocked = Boolean(selectedStroke?.locked);
+  const canEditSelected = canMutate && !selectedAnnotation?.id.startsWith("optimistic-");
   const selectedTip =
     selectedStroke && !textEdit && !selectedLocked
       ? calloutTip(selectedStroke as CanonicalAnnotationStroke)
       : null;
 
+  const selectedKnee = selectedTip && selectedStroke ? calloutKnee(selectedStroke) : null;
+
   // One saved polygon or polyline: edit its corners instead of a box.
   const selectedPoly: EditablePoly | null =
-    selectedAnnotation && selectedStroke && selectedAnnotationIds.size === 1 && !selectedStroke.locked
+    !editingBox && selectedAnnotation && selectedStroke && selectedAnnotationIds.size === 1 && !selectedStroke.locked
       ? editablePoly(selectedStroke, pageRect.w, pageRect.h)
       : null;
   const selectedPolyId = selectedPoly ? selectedAnnotation!.id : null;
@@ -2557,26 +2957,6 @@ function PageStrokeOverlay({
     },
     [savePoly],
   );
-  const addVertexAt = useCallback(
-    (annotationId: string, event: { clientX: number; clientY: number }) => {
-      const svg = svgRef.current;
-      // Screen-matrix mapping also holds on a turned page.
-      const at = svg ? clientPointInSvg(svg, event.clientX, event.clientY) : null;
-      if (!at) return false;
-      let added: number | null = null;
-      savePoly(annotationId, (poly) => {
-        const hit = nearestPolySide(poly, at, 12 * visualScreenToLocalScale);
-        if (!hit) return null;
-        added = hit.side + 1;
-        return insertPolyPoint(poly, hit.side, hit.t);
-      });
-      if (added === null) return false;
-      setFocusedVertex({ annotationId, index: added });
-      return true;
-    },
-    [savePoly, visualScreenToLocalScale],
-  );
-
   // Delete or Backspace removes the picked corner, not the whole shape.
   // Capture phase so the viewer's delete-selection shortcut stays out.
   useEffect(() => {
@@ -2733,6 +3113,10 @@ function PageStrokeOverlay({
     }
     return annotations.filter((annotation) => selectedAnnotationIds.has(annotation.id));
   }, [annotations, menuAnnotation, selectedAnnotationIds]);
+  const hasImportedClipboard = useSyncExternalStore(subscribeCopiedMarks, () => {
+    const clip = readCopiedImportedMark();
+    return clip?.walkthroughId === walkthroughId && clip.pageKey === pageKey;
+  }, () => false);
   const canvasMenuItems = useMemo((): CanvasMenuItem[] => {
     if (!canvasMenu) return [];
     const mod = shortcutModifier();
@@ -2740,13 +3124,20 @@ function PageStrokeOverlay({
       label: canvasMenu.annotationId ? "Paste" : "Paste here",
       icon: "paste",
       shortcut: `${mod}V`,
-      disabled: !hasCopiedMark,
-      onSelect: () => onMarkCommand("paste", [], { pageKey, at: canvasMenu.at }),
+      disabled: !hasCopiedMark && !hasImportedClipboard,
+      onSelect: () => {
+        if (hasImportedClipboard) {
+          dispatchWalkthroughEvent("walkthrough.pdfAnnotations.paste.requested", { walkthroughId, pageKey, at: canvasMenu.at });
+        } else {
+          onMarkCommand("paste", [], { pageKey, at: canvasMenu.at });
+        }
+      },
     };
     if (canvasMenu.annotationId) {
       if (!menuAnnotation) return [];
       const copyable = menuTargets.some((annotation) => markCanCopy(annotation.stroke));
       const single = menuTargets.length === 1;
+      const comment = single ? openMarkComment(menuAnnotation) : undefined;
       const anyUnlocked = menuTargets.some((annotation) => !annotation.stroke.locked);
       const allLocked = !anyUnlocked;
       return [
@@ -2779,20 +3170,26 @@ function PageStrokeOverlay({
           onSelect: () => onMarkCommand(allLocked ? "unlock" : "lock", menuTargets),
         },
         {
-          label: "Bring to front",
+          label: "Arrange",
           icon: "bringFront",
-          disabled: !single || annotations[annotations.length - 1]?.id === menuAnnotation.id,
-          onSelect: () => onMarkCommand("front", menuTargets),
-        },
-        {
-          label: "Send to back",
-          icon: "sendBack",
-          disabled: !single || annotations[0]?.id === menuAnnotation.id,
-          onSelect: () => onMarkCommand("back", menuTargets),
+          submenu: [
+            {
+              label: "Bring to front",
+              icon: "bringFront",
+              disabled: !single || annotations[annotations.length - 1]?.id === menuAnnotation.id,
+              onSelect: () => onMarkCommand("front", menuTargets),
+            },
+            {
+              label: "Send to back",
+              icon: "sendBack",
+              disabled: !single || annotations[0]?.id === menuAnnotation.id,
+              onSelect: () => onMarkCommand("back", menuTargets),
+            },
+          ],
         },
         ...arrangeMenuItems(menuTargets, onMarkCommand),
         ...groupMenuItems(menuTargets, onMarkCommand),
-        ...commentMenuItems(single ? menuAnnotation : null),
+        ...(comment ? ["separator" as const, { label: "Comment", icon: "comment" as const, onSelect: comment }] : []),
         ...(isWebFeatureOn("properties-panel")
           ? ([
               "separator",
@@ -2823,21 +3220,31 @@ function PageStrokeOverlay({
     const busy = Boolean(pageActions.pending);
     const { onRotatePage, onCopyPage, onInsertBlankPage, onDeletePages } = pageActions;
     items.push("separator");
-    if (onRotatePage) {
-      items.push(
-        { label: "Rotate page right", icon: "rotateRight", disabled: busy, onSelect: () => onRotatePage(pageKey, 1) },
-        { label: "Rotate page left", icon: "rotateLeft", disabled: busy, onSelect: () => onRotatePage(pageKey, -1) },
-      );
+    if (onInsertBlankPage) {
+      items.push({
+        label: "Insert page",
+        icon: "plus",
+        disabled: busy,
+        submenu: [
+          { label: "Blank page above", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "before") },
+          { label: "Blank page below", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "after") },
+          { label: "Blank page, pick size…", icon: "plus", disabled: busy, onSelect: () => setBlankPicker(true) },
+        ],
+      });
     }
     if (onCopyPage) {
       items.push({ label: "Duplicate page", icon: "copy", disabled: busy, onSelect: () => onCopyPage(pageKey) });
     }
-    if (onInsertBlankPage) {
-      items.push(
-        { label: "Blank page above", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "before") },
-        { label: "Blank page below", icon: "plus", disabled: busy, onSelect: () => onInsertBlankPage(pageKey, "after") },
-        { label: "Blank page, pick size…", icon: "plus", disabled: busy, onSelect: () => setBlankPicker(true) },
-      );
+    if (onRotatePage) {
+      items.push({
+        label: "Rotate page",
+        icon: "rotateRight",
+        disabled: busy,
+        submenu: [
+          { label: "Rotate right", icon: "rotateRight", disabled: busy, onSelect: () => onRotatePage(pageKey, 1) },
+          { label: "Rotate left", icon: "rotateLeft", disabled: busy, onSelect: () => onRotatePage(pageKey, -1) },
+        ],
+      });
     }
     items.push("separator", {
       label: "Delete page",
@@ -2848,7 +3255,7 @@ function PageStrokeOverlay({
       onSelect: () => onDeletePages([pageKey]),
     });
     return items;
-  }, [annotations, canvasMenu, hasCopiedMark, menuAnnotation, menuTargets, onMarkCommand, onSelectAnnotation, pageActions, pageKey, selectedAnnotationIds]);
+  }, [annotations, canvasMenu, hasCopiedMark, hasImportedClipboard, walkthroughId, menuAnnotation, menuTargets, onMarkCommand, onSelectAnnotation, pageActions, pageKey, selectedAnnotationIds]);
 
   const selectionFrameRef = useRef<SVGRectElement | null>(null);
   // Survey draws the frame and its grabbers 2px clear of the mark.
@@ -2862,15 +3269,18 @@ function PageStrokeOverlay({
     : null;
   // Survey's edge pills show only when the frame has room for them beside
   // the corners (11 + 28 + 2 x 4 px). A text box keeps its corners only.
+  const frameAngle = selectedStroke?.rotationDeg ?? 0;
+  const center = selectedBBox ? {x:selectedBBox.left+selectedBBox.width/2,y:selectedBBox.top+selectedBBox.height/2} : {x:0,y:0};
+  const framePoint = (p:{x:number;y:number}) => turnPoint(p,center,frameAngle);
   const selectedEdgeHandles = Boolean(
     paddedSelectedBBox &&
       !selectedStroke?.textMarkup &&
       !selectedStroke?.text &&
-      !selectedPoly &&
+      !selectedPoly && !selectedLine &&
       paddedSelectedBBox.width >= 47 * visualScreenToLocalScale &&
       paddedSelectedBBox.height >= 47 * visualScreenToLocalScale,
   );
-  const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup && !selectedPoly
+  const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup && !selectedPoly && !selectedLine
     ? visibleResizeCorners({
         bbox: selectedBBox,
         screenToLocalScale: visualScreenToLocalScale,
@@ -2950,18 +3360,40 @@ function PageStrokeOverlay({
             ))}
           </g>
         ) : null}
+        {shouldPaintAnnotations && isSelectTool && !transformSession
+          ? annotations.flatMap((a) => {
+              // Survey's glow: on the mark under the pointer, and on every
+              // member of a pick of more than one.
+              const glow =
+                a.id === hoveredMarkId
+                  ? !selectedAnnotationIds.has(a.id) || selectedAnnotationIds.size > 1
+                  : selectedAnnotationIds.size > 1 && selectedAnnotationIds.has(a.id);
+              if (!glow || erasePreview.get(a.id) === "deleted") return [];
+              return [
+                <MarkHoverGlow
+                  key={`glow:${a.id}`}
+                  stroke={previewStroke(a) as CanonicalAnnotationStroke}
+                  pageWidth={pageRect.w}
+                  pageHeight={pageRect.h}
+                  screenToLocal={visualScreenToLocalScale}
+                />,
+              ];
+            })
+          : null}
         {/* Saved and preview ink. Narrow HTML hit regions own selection/deletion. */}
         {shouldPaintAnnotations
-          ? annotations.map((a) => {
+          ? [...copyOrigins, ...annotations].map((a) => {
               const erased = erasePreview.get(a.id);
               if (erased === "deleted") return null;
               const stroke = previewStroke(a);
-              const geometry = erased?.geometry ?? canonicalGeometry(stroke);
+              const geometry = erased?.geometry ?? visibleGeometry(stroke);
+              const picked = selectedAnnotationIds.has(a.id) ? "" : undefined;
               if (stroke.textMarkup) {
                 return (
                   <g
                     key={a.id}
                     data-annotation-id={a.id}
+                    data-picked-ink={picked}
                     data-text-highlight={a.id}
                     data-text-markup-kind={stroke.textMarkup.kind}
                     data-annotation-points={strokePointsDataAttribute(stroke.points)}
@@ -2985,13 +3417,9 @@ function PageStrokeOverlay({
               }
               if (stroke.text && geometry?.type === "centerline") {
                 const boxPoints = geometry.segments[0] ?? [];
-                const xs = boxPoints.map((point) => point.xPct * pageRect.w);
-                const ys = boxPoints.map((point) => point.yPct * pageRect.h);
-                if (xs.length === 0 || ys.length === 0) return null;
-                const left = Math.min(...xs);
-                const top = Math.min(...ys);
-                const width = Math.max(1, Math.max(...xs) - left);
-                const height = Math.max(1, Math.max(...ys) - top);
+                const extent = textRingFrame(boxPoints,pageRect.w,pageRect.h);
+                if (!extent) return null;
+                const {x:left,y:top,w:width,h:height} = extent;
                 const stamp =
                   stroke.text.kind === "stamp"
                     ? stampLayout(stroke.text.value, width, height)
@@ -3012,6 +3440,7 @@ function PageStrokeOverlay({
                   <g
                     key={a.id}
                     data-annotation-id={a.id}
+                    data-picked-ink={picked}
                     data-annotation-points={strokePointsDataAttribute(stroke.points)}
                     data-annotation-stroke-width={stroke.widthPx}
                     pointerEvents="none"
@@ -3024,6 +3453,7 @@ function PageStrokeOverlay({
                         widthPx={stroke.widthPx}
                       />
                     ) : null}
+                    <g transform={stroke.rotationDeg ? `rotate(${stroke.rotationDeg} ${left} ${top})` : undefined}>
                     {frame && (frame.fill || frame.border) ? (
                       <rect
                         data-text-frame=""
@@ -3096,13 +3526,14 @@ function PageStrokeOverlay({
                         {stroke.text.value}
                       </div>
                     </foreignObject>
+                    </g>
                   </g>
                 );
               }
               if (stroke.image && geometry?.type === "centerline") {
                 const matrix = imageMatrix(geometry.segments[0] ?? [], pageRect.w, pageRect.h);
                 return (
-                  <g key={a.id}>
+                  <g key={a.id} data-picked-ink={picked}>
                     {matrix ? (
                       <image
                         data-mark-image={a.id}
@@ -3153,8 +3584,9 @@ function PageStrokeOverlay({
                 <path
                   key={a.id}
                   data-annotation-id={a.id}
+                  data-picked-ink={picked}
                   data-annotation-points={strokePointsDataAttribute(
-                    stroke.points,
+                    stroke.shape?.midpoint && geometry?.type === "centerline" ? geometry.segments[0]! : stroke.points,
                   )}
                   data-annotation-stroke-width={stroke.widthPx}
                   d={path}
@@ -3228,7 +3660,7 @@ function PageStrokeOverlay({
                 ) : null;
               if ((!label || !pageSizePt) && !heads && !fillUnder && !hatch) return inkPath;
               return (
-                <g key={a.id}>
+                <g key={a.id} data-picked-ink={picked}>
                   {fillUnder}
                   {inkPath}
                   {hatch}
@@ -3244,12 +3676,16 @@ function PageStrokeOverlay({
               );
             })
           : null}
+        {snapGuides ? (
+          <SnapGuidesLayer guides={snapGuides} screenToLocal={visualScreenToLocalScale} />
+        ) : null}
 
-        {isSelectTool && canMutate && selectedAnnotation && selectedBBox && !selectedPoly ? (
+        {isSelectTool && canSelect && selectedAnnotation && selectedBBox ? (
           <g
             data-stroke-selection={selectedAnnotation.id}
             data-selection-locked={selectedLocked ? "" : undefined}
             pointerEvents="none"
+            transform={frameAngle ? `rotate(${frameAngle} ${center.x} ${center.y})` : undefined}
           >
             {/* Survey's frame: a 2px blue dashed box, 2px clear of the mark. */}
             <rect
@@ -3259,7 +3695,7 @@ function PageStrokeOverlay({
               width={selectedBBox.width + 4 * visualScreenToLocalScale}
               height={selectedBBox.height + 4 * visualScreenToLocalScale}
               fill="none"
-              stroke={HANDLE_RING}
+              stroke={(selectedLine && !selectedLocked) || (selectedPoly && canEditSelected) ? "none" : HANDLE_RING}
               strokeWidth={2}
               strokeDasharray="4 4"
               vectorEffect="non-scaling-stroke"
@@ -3336,7 +3772,7 @@ function PageStrokeOverlay({
                 ),
                 pageRect.w,
                 pageRect.h,
-              )}
+              ) + (closesRing(pathDraft.tool) && pathDraft.points.length + (pathHover ? 1 : 0) >= 3 ? " Z" : "")}
               stroke={penStyle.color}
               strokeWidth={penStyle.widthPx}
               strokeDasharray={
@@ -3350,25 +3786,13 @@ function PageStrokeOverlay({
               strokeLinejoin="round"
               fill="none"
             />
-            {pathDraft.points.map((point, index) => (
-              <circle
-                key={index}
-                data-path-corner={index}
-                cx={point.xPct * pageRect.w}
-                cy={point.yPct * pageRect.h}
-                r={
-                  (index === 0 &&
-                  closesRing(pathDraft.tool) &&
-                  pathDraft.points.length >= 3
-                    ? PATH_CLOSE_SNAP_PX * 0.6
-                    : 3.5) * visualScreenToLocalScale
-                }
-                fill="var(--bg-elev-1, #ffffff)"
-                stroke="var(--accent, #2563eb)"
-                strokeWidth={1.5}
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
+            <PathDraftCorners
+              draft={pathDraft}
+              pageWidth={pageRect.w}
+              pageHeight={pageRect.h}
+              screenToLocal={visualScreenToLocalScale}
+              onFinish={commitPathDraft}
+            />
             {isMeasureTool(pathDraft.tool) && pageSizePt
               ? (() => {
                   const preview = pathPreviewPoints(pathDraft, pathHover?.point ?? null, {
@@ -3379,7 +3803,7 @@ function PageStrokeOverlay({
                   const kind = measureKindForTool(pathDraft.tool);
                   const label = measurementLabel(
                     kind,
-                    kind === "area" && preview.length >= 3 ? [...preview, preview[0]!] : preview,
+                    closesRing(pathDraft.tool) && preview.length >= 3 ? [...preview, preview[0]!] : preview,
                     calibrating ? undefined : (pageScale ?? undefined),
                     pageSizePt,
                   );
@@ -3396,7 +3820,7 @@ function PageStrokeOverlay({
           </g>
         ) : null}
 
-        {scalePrompt && pageRect.w > 0 && pageRect.h > 0 ? (
+        {scalePrompt?.draft && pageRect.w > 0 && pageRect.h > 0 ? (
           <path
             data-scale-prompt-line=""
             d={pointsToSvgPath(
@@ -3448,10 +3872,11 @@ function PageStrokeOverlay({
 
         {textEdit && editedAnnotation?.stroke.text && editedRing && pageRect.w > 0 ? (
           <foreignObject
-            x={Math.min(...editedRing.map((point) => point.xPct)) * pageRect.w}
-            y={Math.min(...editedRing.map((point) => point.yPct)) * pageRect.h}
-            width={Math.max(120, (Math.max(...editedRing.map((point) => point.xPct)) - Math.min(...editedRing.map((point) => point.xPct))) * pageRect.w)}
-            height={Math.max(60, (Math.max(...editedRing.map((point) => point.yPct)) - Math.min(...editedRing.map((point) => point.yPct))) * pageRect.h)}
+            transform={editFrame ? `rotate(${editedAnnotation.stroke.rotationDeg} ${editFrame.x} ${editFrame.y})` : undefined}
+            x={editFrame?.x ?? Math.min(...editedRing.map((point) => point.xPct)) * pageRect.w}
+            y={editFrame?.y ?? Math.min(...editedRing.map((point) => point.yPct)) * pageRect.h}
+            width={editFrame?.w ?? Math.max(120, (Math.max(...editedRing.map((point) => point.xPct)) - Math.min(...editedRing.map((point) => point.xPct))) * pageRect.w)}
+            height={editFrame?.h ?? Math.max(60, (Math.max(...editedRing.map((point) => point.yPct)) - Math.min(...editedRing.map((point) => point.yPct))) * pageRect.h)}
             pointerEvents="auto"
           >
             <textarea
@@ -3554,39 +3979,46 @@ function PageStrokeOverlay({
       {scalePrompt && typeof document !== "undefined"
         ? createPortal(
             <div
-              style={{
-                position: "fixed",
-                left: scalePrompt.left,
-                top: scalePrompt.top,
-                zIndex: 1000,
+              className="fixed inset-0 z-[1000] bg-black/25"
+              onPointerDown={(event) => {
+                if (event.currentTarget !== event.target) return;
+                setScalePrompt(null);
+                setCalibrating(false);
               }}
             >
+              <div style={{ position: "absolute", left: scalePrompt.left, top: scalePrompt.top }}>
               <MeasureScalePrompt
                 calibrationLengthPt={
-                  scalePrompt.draft.tool === "measure-length" &&
+                  scalePrompt.draft?.tool === "measure-length" &&
                   scalePrompt.draft.points.length === 2 &&
                   pageSizePt
                     ? measuredValuePt("length", scalePrompt.draft.points, pageSizePt)
                     : null
                 }
                 current={pageScale}
+                onDrawCalibration={!scalePrompt.draft ? () => {
+                  scalePrompt.armLength?.();
+                  setCalibrating(true);
+                  setScalePrompt(null);
+                } : undefined}
                 onApply={(scale) => void applyScaleFromPrompt(scale)}
                 onCancel={() => {
                   setScalePrompt(null);
                   setCalibrating(false);
                 }}
               />
+              </div>
             </div>,
             document.body,
           )
         : null}
 
       {shouldPaintAnnotations &&
-      canMutate &&
-      (isSelectTool || (isEraserTool && eraserMode === "entire"))
+      ((canSelect && isSelectTool) || (canMutate && isEraserTool && eraserMode === "entire"))
         ? annotations.flatMap((annotation) => {
+            const canEditMark = canMutate && !annotation.id.startsWith("optimistic-");
             if (
-              annotation.id.startsWith("optimistic-") ||
+              (!canEditMark && !isSelectTool) ||
               erasePreview.get(annotation.id) === "deleted" ||
               // The editor sits where the box is; let it take the clicks.
               annotation.id === textEdit?.annotationId
@@ -3609,18 +4041,32 @@ function PageStrokeOverlay({
                   top: region.top,
                   width: region.width,
                   height: region.height,
+                  clipPath: region.clipPath,
                   transform: `rotate(${region.angleDeg}deg)`,
                   transformOrigin: "0 50%",
-                  cursor: isSelectTool ? "move" : "pointer",
+                  cursor:
+                    isSelectTool && canEditMark ? (transformSession ? "grabbing" : "move") : "pointer",
                   pointerEvents: "auto",
                   zIndex: 56,
                 }}
+                onPointerEnter={isSelectTool ? () => setHoveredMarkId(annotation.id) : undefined}
+                onPointerLeave={
+                  isSelectTool
+                    ? () => setHoveredMarkId((current) => (current === annotation.id ? null : current))
+                    : undefined
+                }
                 onPointerDown={
                   isSelectTool
                     ? (event) => {
                         // A right-click opens the menu; it never moves the mark.
                         if (event.button === 2) {
                           event.stopPropagation();
+                          return;
+                        }
+                        if (!canEditMark) {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          if (!selectedAnnotationIds.has(annotation.id)) onSelectAnnotation(annotation.id);
                           return;
                         }
                         pressedMarkRef.current = annotation.id;
@@ -3630,7 +4076,7 @@ function PageStrokeOverlay({
                     : undefined
                 }
                 onContextMenu={
-                  isSelectTool
+                  isSelectTool && canEditMark
                     ? (event) => {
                         event.preventDefault();
                         event.stopPropagation();
@@ -3648,15 +4094,16 @@ function PageStrokeOverlay({
                     : undefined
                 }
                 onDoubleClick={
-                  isSelectTool && annotation.stroke.text
+                  isSelectTool && canEditMark && annotation.stroke.text
                     ? (event) => {
                         event.stopPropagation();
                         beginTextEdit(annotation);
                       }
-                    : isSelectTool && annotation.id === selectedPolyId
+                    : isSelectTool && canEditMark && !annotation.stroke.locked && (editableLine(annotation.stroke, pageRect.w, pageRect.h) || editablePoly(annotation.stroke, pageRect.w, pageRect.h))
                       ? (event) => {
                           event.stopPropagation();
-                          addVertexAt(annotation.id, event);
+                          onSelectAnnotation(annotation.id);
+                          setBoxEdit(annotation.id);
                         }
                       : undefined
                 }
@@ -3688,97 +4135,39 @@ function PageStrokeOverlay({
           })
         : null}
 
-      {isSelectTool && canMutate && selectedAnnotation && selectedBBox && !selectedLocked ? (
+      {isSelectTool && canSelect && selectedAnnotation && selectedLine && !selectedLocked ? (
+        <StrokePointHandles kind="line"
+          points={[selectedLine.start, selectedLine.end, selectedLine.peak]}
+          scale={visualScreenToLocalScale}
+          onStart={(event,index) => beginTransform(event, selectedAnnotation, "line-handle", undefined, {index})}
+          onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+          onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+          onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+        />
+      ) : null}
+      {isSelectTool && canEditSelected && selectedAnnotation && selectedBBox && !selectedLocked ? (
         <>
-          {(
-            Object.entries(resizeCornerPoints(paddedSelectedBBox!)) as Array<
-              [ResizeCorner, { x: number; y: number }]
-            >
-          )
-            .filter(([corner]) => selectedResizeCorners.includes(corner))
-            .map(([corner, point]) => (
-              <button
-                key={corner}
-                type="button"
-                aria-label={`Resize stroke ${corner}`}
-                data-selection-handle={corner}
-                data-tip=""
-                style={cornerHandleStyle(point, visualScreenToLocalScale)}
-                onPointerDown={(event) =>
-                  beginTransform(event, selectedAnnotation, "resize", corner)
-                }
-                onPointerMove={(event) =>
-                  handlePointerMove(
-                    event as unknown as ReactPointerEvent<SVGSVGElement>,
-                  )
-                }
-                onPointerUp={(event) =>
-                  handlePointerUp(
-                    event as unknown as ReactPointerEvent<SVGSVGElement>,
-                  )
-                }
-                onPointerCancel={(event) =>
-                  handlePointerCancel(
-                    event as unknown as ReactPointerEvent<SVGSVGElement>,
-                  )
-                }
-              />
-            ))}
-          {(
-            (selectedEdgeHandles
-              ? Object.entries(resizeEdgePoints(paddedSelectedBBox!))
-              : []) as Array<[ResizeEdge, { x: number; y: number }]>
-          ).map(([edge, point]) => (
-                <button
-                  key={edge}
-                  type="button"
-                  aria-label={EDGE_HANDLE_LABEL[edge]}
-                  data-selection-handle={edge}
-                  data-tip=""
-                  style={edgeHandleStyle(point, edge === "mt" || edge === "mb" ? "h" : "v", visualScreenToLocalScale)}
-                  onPointerDown={(event) =>
-                    beginTransform(event, selectedAnnotation, "resize", edge)
-                  }
-                  onPointerMove={(event) =>
-                    handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)
-                  }
-                  onPointerUp={(event) =>
-                    handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)
-                  }
-                  onPointerCancel={(event) =>
-                    handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)
-                  }
-                />
-              ))}
-          {selectedTip ? (
-            <button
-              type="button"
-              aria-label="Move callout arrow"
-              data-selection-handle="tip"
-              data-tip=""
-              style={{
-                position: "absolute",
-                left: selectedTip.xPct * pageRect.w - 6 * visualScreenToLocalScale,
-                top: selectedTip.yPct * pageRect.h - 6 * visualScreenToLocalScale,
-                width: 12 * visualScreenToLocalScale,
-                height: 12 * visualScreenToLocalScale,
-                border: `1.5px solid ${HANDLE_RING}`,
-                borderRadius: "999px",
-                background: HANDLE_RING,
-                boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
-                zIndex: 58,
-                cursor: "crosshair",
-              }}
-              onPointerDown={(event) => beginTransform(event, selectedAnnotation, "tip")}
-              onPointerMove={(event) =>
-                handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)
-              }
-              onPointerUp={(event) =>
-                handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)
-              }
-              onPointerCancel={(event) =>
-                handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)
-              }
+          <StrokeResizeHandles
+            box={paddedSelectedBBox!}
+            scale={visualScreenToLocalScale}
+            angle={frameAngle}
+            corners={selectedResizeCorners}
+            edges={selectedEdgeHandles}
+            captured={transformSession?.mode === "resize" ? transformSession.handle : undefined}
+            onStart={(event,key) => beginTransform(event, selectedAnnotation, "resize", key)}
+            onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+            onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+            onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+          />
+          {selectedTip && selectedKnee ? (
+            <StrokePointHandles
+              kind="callout"
+              points={[selectedTip, selectedKnee].map(p => ({ x: p.xPct * pageRect.w, y: p.yPct * pageRect.h }))}
+              scale={visualScreenToLocalScale}
+              onStart={(event, index) => beginTransform(event, selectedAnnotation, index === 0 ? "tip" : "knee")}
+              onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+              onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+              onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
             />
           ) : null}
           {selectedPoly ? (
@@ -3829,64 +4218,30 @@ function PageStrokeOverlay({
               }
             />
           ) : null}
-          {selectedPoly && vertexMenuLive
-            ? createPortal(
-                <div
-                  role="menu"
-                  data-poly-vertex-menu=""
-                  onContextMenu={(event) => event.preventDefault()}
-                  style={{
-                    position: "fixed",
-                    left: Math.max(8, Math.min(vertexMenuLive.x, window.innerWidth - 148)),
-                    top: Math.max(8, Math.min(vertexMenuLive.y, window.innerHeight - 70)),
-                    zIndex: 10000,
-                    minWidth: 140,
-                    padding: 4,
-                    borderRadius: 8,
-                    border: "1px solid var(--border-1)",
-                    background: "var(--bg-chrome)",
-                    color: "var(--text-primary)",
-                    boxShadow: "0 6px 20px rgba(0,0,0,.18)",
-                    font: "13px system-ui, sans-serif",
-                  }}
-                >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={!canRemovePolyPoint(selectedPoly)}
-                    onClick={() => deleteVertex(vertexMenuLive.annotationId, vertexMenuLive.index)}
-                    style={{
-                      display: "block",
-                      width: "100%",
-                      textAlign: "left",
-                      padding: "8px 12px",
-                      minHeight: vertexMenuLive.touch ? TOUCH_MENU_ROW_PX : undefined,
-                      border: 0,
-                      borderRadius: 6,
-                      background: "transparent",
-                      color: "inherit",
-                      font: "inherit",
-                      cursor: canRemovePolyPoint(selectedPoly) ? "pointer" : "default",
-                      opacity: canRemovePolyPoint(selectedPoly) ? 1 : 0.5,
-                    }}
-                  >
-                    Delete point
-                  </button>
-                </div>,
-                document.body,
-              )
-            : null}
-          {selectedStroke?.textMarkup || selectedStroke?.text || selectedPoly ? null : (
-          <button
-            type="button"
+          {selectedPoly && vertexMenuLive ? (
+            <CanvasContextMenu
+              x={vertexMenuLive.x} y={vertexMenuLive.y} touch={!!vertexMenuLive.touch} vertexMenu
+              label="Vertex actions" selectionTarget={() => selectionFrameRef.current}
+              items={[{ label: "Delete point", disabled: !canRemovePolyPoint(selectedPoly),
+                onSelect: () => deleteVertex(vertexMenuLive.annotationId, vertexMenuLive.index) }]}
+              onClose={() => setVertexMenu(null)}
+            />
+          ) : null}
+          {selectedStroke?.textMarkup || (selectedStroke?.text && selectedStroke.text.kind !== "text") || selectedPoly || selectedLine ? null : (
+          <RotationHandle
+            angle={frameAngle}
+            onAngle={angle => {
+              const next = transformStroke(selectedAnnotation.stroke, {kind:"rotate",angleDeg:angle-frameAngle,cx:center.x,cy:center.y},pageRect.w,pageRect.h);
+              if (next) onUpdateAnnotation(selectedAnnotation,next);
+            }}
             aria-label="Rotate stroke"
             data-selection-handle="rotate"
             data-tip=""
             style={rotateHandleStyle(
-              {
+              framePoint({
                 x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
                 y: paddedSelectedBBox!.top - SELECTION_ROTATE_OFFSET_PX * visualScreenToLocalScale,
-              },
+              }),
               visualScreenToLocalScale,
             )}
             onPointerDown={(event) =>
@@ -3909,12 +4264,12 @@ function PageStrokeOverlay({
             }
           >
             <RotateGlyph />
-          </button>
+          </RotationHandle>
           )}
         </>
       ) : null}
       {isSelectTool &&
-      canMutate &&
+      canEditSelected &&
       selectedAnnotation &&
       selectedStroke &&
       selectedBBox &&
@@ -3924,6 +4279,7 @@ function PageStrokeOverlay({
           frameRef={selectionFrameRef}
           visible={!transformSession}
           mark={quickBarMark(selectedAnnotation.kind, selectedStroke)}
+          onComment={openMarkComment(selectedAnnotation)}
           onStyle={(patch) =>
             dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
               walkthroughId,
@@ -3935,7 +4291,7 @@ function PageStrokeOverlay({
           onProperties={
             isWebFeatureOn("properties-panel") ? () => setPropertiesPanelOpen(true) : undefined
           }
-          onMore={(point) => openCanvasMenu({ ...point, touch: false }, selectedAnnotation.id)}
+          onMore={(point) => openCanvasMenu(point, selectedAnnotation.id)}
         />
       ) : null}
       {blankPicker && pageActions?.onInsertBlankPage ? (
@@ -3950,6 +4306,7 @@ function PageStrokeOverlay({
           x={canvasMenu.x}
           y={canvasMenu.y}
           touch={canvasMenu.touch}
+          selectionTarget={canvasMenu.annotationId ? () => selectionFrameRef.current : undefined}
           label={
             canvasMenu.annotationId
               ? menuTargets.length > 1
@@ -4248,32 +4605,17 @@ function PolyVertexHandles({
   );
 }
 
-/**
- * Align and space rows for two or more picked marks (Nightly, flag
- * "align-marks"), in Survey's words. Locked marks stay put, so they do not
- * count; spacing needs three.
- */
-/** Survey's Comment row (Nightly, flag "mark-comments"): opens its thread. */
-function commentMenuItems(annotation: AnnotationRecord | null): CanvasMenuItem[] {
-  if (!annotation || !annotation.floor_id || annotation.id.startsWith("optimistic-") || !isWebFeatureOn("mark-comments")) {
-    return [];
-  }
-  if (isDeviceWalkthrough(annotation.walkthrough_id)) return [];
+function openMarkComment(annotation: AnnotationRecord): (() => void) | undefined {
   const floorId = annotation.floor_id;
-  return [
-    "separator",
-    {
-      label: "Comment",
-      icon: "comment",
-      onSelect: () =>
-        requestOpenComments({
-          walkthroughId: annotation.walkthrough_id,
-          annotationId: annotation.id,
-          floorId,
-          pageIndex: annotation.pageIndex,
-        }),
-    },
-  ];
+  if (!floorId || annotation.id.startsWith("optimistic-") || isDeviceWalkthrough(annotation.walkthrough_id)) {
+    return undefined;
+  }
+  return () => requestOpenComments({
+    walkthroughId: annotation.walkthrough_id,
+    annotationId: annotation.id,
+    floorId,
+    pageIndex: annotation.pageIndex,
+  });
 }
 
 /** Survey's Group / Ungroup rows (Nightly, flag "group-marks"). */
@@ -4298,17 +4640,22 @@ function arrangeMenuItems(
   if (targets.length < 2 || !isWebFeatureOn("align-marks")) return [];
   const movable = targets.filter((annotation) => !annotation.stroke.locked).length;
   return [
-    "separator",
-    ...ALIGN_MENU.map(({ mode, label }) => ({
-      label,
-      disabled: movable < 2,
-      onSelect: () => onMarkCommand(`align-${mode}`, targets),
-    })),
-    ...DISTRIBUTE_MENU.map(({ mode, label }) => ({
-      label,
-      disabled: movable < 3,
-      onSelect: () => onMarkCommand(`space-${mode}`, targets),
-    })),
+    {
+      label: "Align",
+      submenu: [
+        ...ALIGN_MENU.map(({ mode, label }) => ({
+          label,
+          disabled: movable < 2,
+          onSelect: () => onMarkCommand(`align-${mode}`, targets),
+        })),
+        "separator",
+        ...DISTRIBUTE_MENU.map(({ mode, label }) => ({
+          label,
+          disabled: movable < 3,
+          onSelect: () => onMarkCommand(`space-${mode}`, targets),
+        })),
+      ],
+    },
   ];
 }
 
@@ -4340,9 +4687,16 @@ function quickBarMark(kind: AnnotationRecord["kind"], stroke: AnnotationStroke):
   };
 }
 
-const EDGE_HANDLE_LABEL: Record<ResizeEdge, string> = {
-  mt: "Stretch top",
-  mb: "Stretch bottom",
-  ml: "Stretch left",
-  mr: "Stretch right",
-};
+/**
+ * As in Survey, the Arrow tool draws a line whose end wears a head, so its
+ * Ends pill can change both heads. Arrows drawn before keep their own kind.
+ */
+function drawnShapeKindTool(tool: ShapeToolId): ShapeToolId {
+  return tool === "shape-arrow" ? "shape-line" : tool;
+}
+
+function textRingFrame(ring: readonly StrokePoint[],width:number,height:number) {
+  const tl = ring[0], tr=ring[1], bl=ring[3];
+  if (!tl||!tr||!bl) return null;
+  return {x:tl.xPct*width,y:tl.yPct*height,w:Math.max(1,Math.hypot((tr.xPct-tl.xPct)*width,(tr.yPct-tl.yPct)*height)),h:Math.max(1,Math.hypot((bl.xPct-tl.xPct)*width,(bl.yPct-tl.yPct)*height))};
+}

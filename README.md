@@ -142,6 +142,23 @@ Before going public, run through `docs/final-deployment-checklist.md`. It tracks
 the items that are easy to forget: Supabase production setup, Stripe live price
 IDs, webhooks, AI keys, plan limits, Vercel env vars, and final test passes.
 
+## Vercel deploys
+
+Two Vercel projects deploy the web app from `master`: `walkthrough`
+(walkthru.tools) and `walkthu-nightly`. The account is on Vercel's Hobby plan,
+which allows 100 deploys a day across every project, Survey's included. Past
+that, merges get no deploy until the day rolls over.
+
+To save deploys, both projects set their Root Directory to `apps/web`, with
+"skip unaffected projects" on (KAL-807). `apps/web/vercel.json` is the file
+Vercel reads. A merge that changes no file under `apps/web`, `packages/` or the
+lockfile entries they use (for example, a phone-only change in `apps/mobile`)
+starts no deploy, and Vercel doesn't count it. A change outside the workspaces
+(docs, root files) still deploys both. An Ignored Build Step would not help:
+Vercel counts a build it cancels as a full deploy. Only `master` deploys:
+`git.deploymentEnabled` turns off every other branch (`claude/`, `codex/` and
+the rest), so pushes to work branches start no preview build.
+
 ## Mobile Notes
 
 Background audio must be validated with a standalone or development build on

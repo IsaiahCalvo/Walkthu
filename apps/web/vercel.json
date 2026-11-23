@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cd ../.. && npm run build",
+  "installCommand": "cd ../.. && npm install",
+  "framework": "nextjs",
+  "regions": [
+    "iad1"
+  ],
+  "outputDirectory": ".next",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "master": true
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/internal/audio-cleanup",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/internal/crash-summary",
+      "schedule": "15 7 * * *"
+    }
+  ]
+}

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
+import { OPEN_COMMENTS_EVENT } from "../comments/comments-store";
 import { StrokeLayer } from "./stroke-layer";
 
 const floors: FloorRecord[] = [
@@ -34,6 +35,7 @@ describe("StrokeLayer annotation loading", () => {
     cleanup();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("loads annotations only for pages inside the near-viewport window", async () => {
@@ -154,6 +156,40 @@ describe("StrokeLayer annotation loading", () => {
     expect(document.querySelectorAll("[data-selection-handle]")).toHaveLength(
       9,
     );
+  });
+
+  it("opens the selected native mark's thread from the quick bar", async () => {
+    vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "nightly");
+    const mark = {
+      id: "11111111-1111-4111-8111-111111111111",
+      walkthrough_id: "walkthrough-1",
+      floor_id: floors[0]!.id,
+      pageIndex: 0,
+      kind: "pen" as const,
+      stroke: { points: [{ xPct: .2, yPct: .2 }, { xPct: .8, yPct: .8 }], color: "#000000", widthPx: 2, opacity: 1 },
+      updated_at: "2026-11-19T00:00:00Z",
+    };
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 800, 600));
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ annotations: [mark] })));
+    const { findByRole } = render(
+      <ViewerActiveStateProvider value={{ walkthroughId: mark.walkthrough_id, isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer walkthroughId={mark.walkthrough_id} floors={floors} pageCount={{ "floor-1": 1 }}
+            activeTool="select" annotationsByPage={{ "floor-1:0": [mark] }} />
+        </div>
+      </ViewerActiveStateProvider>,
+    );
+    act(() => dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+      walkthroughId: mark.walkthrough_id, annotationIds: [mark.id],
+    }));
+    const bar = await findByRole("toolbar", { name: "Selection actions" });
+    const open = vi.fn();
+    window.addEventListener(OPEN_COMMENTS_EVENT, open, { once: true });
+    fireEvent.click(within(bar).getByRole("button", { name: "Comment" }));
+    expect(open).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      detail: { walkthroughId: mark.walkthrough_id, annotationId: mark.id, pageIndex: 0, floorId: mark.floor_id },
+    }));
   });
 
   it("renders reloaded centerline segments and outline holes without bridges", async () => {

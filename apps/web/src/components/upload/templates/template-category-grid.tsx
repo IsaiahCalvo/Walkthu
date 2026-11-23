@@ -28,7 +28,7 @@ import {
 import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
-import { GHOST, BUTTON, buttonClass } from "../home/home-control-classes";
+import { GHOST, buttonClass } from "../home/home-control-classes";
 
 export function TemplateCategoryGrid({
   nodeTypes,
@@ -183,7 +183,7 @@ export function TemplateCategoryGrid({
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={nodeTypeIds} strategy={rectSortingStrategy}>
-          <div ref={setSortableGridElement} className="grid grid-cols-2 gap-2">
+          <div ref={setSortableGridElement} className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2">
             {categoryTiles}
 
             {selectMode ? null : creating ? (
@@ -377,7 +377,7 @@ function DragHandleButton({
       type="button"
       aria-label={`Drag ${nodeTypeName}`}
       title={`Drag ${nodeTypeName}`}
-      className="inline-flex h-7 w-5 shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0"
+      className="inline-flex h-7 w-5 shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0 pointer-coarse:h-9 pointer-coarse:w-8"
       style={{
         color: "var(--ink-muted)",
         cursor: isDragging ? "grabbing" : "grab",
@@ -419,7 +419,6 @@ function SelectionCheckbox({
       checked={selected}
       onChange={onSelect}
       className="h-[14px] w-[14px] shrink-0"
-      style={{ accentColor: "var(--ink)" }}
     />
   );
 }
@@ -487,7 +486,6 @@ function CreateCategoryTile({
 function ToolbarButton({
   children,
   danger = false,
-  iconOnly = false,
   label,
   muted = false,
   disabled = false,

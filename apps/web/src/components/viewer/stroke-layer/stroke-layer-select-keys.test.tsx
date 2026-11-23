@@ -1,0 +1,152 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, renderHook, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ViewerActiveStateProvider } from "../viewer-active-state";
+import { StrokeLayer } from "./stroke-layer";
+import { useMarkupsSnapshot } from "../markups/markups-store";
+import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
+
+const createAnnotationAction = vi.fn();
+const mutateSavedAnnotationsAction = vi.fn();
+vi.mock("@/app/actions/annotation-actions", () => ({
+  createAnnotationAction: (...args: unknown[]) => createAnnotationAction(...args),
+  mutateSavedAnnotationsAction: (...args: unknown[]) => mutateSavedAnnotationsAction(...args),
+}));
+
+const A = "11111111-1111-4111-8111-111111111111";
+const B = "22222222-2222-4222-8222-222222222222";
+
+function rectMark(id: string, left: number, top: number, right: number, bottom: number, stackOrder?: number): AnnotationRecord {
+  const ring = [
+    { xPct: left, yPct: top },
+    { xPct: right, yPct: top },
+    { xPct: right, yPct: bottom },
+    { xPct: left, yPct: bottom },
+    { xPct: left, yPct: top },
+  ];
+  return {
+    id,
+    walkthrough_id: "walkthrough-1",
+    floor_id: "floor-1",
+    pageIndex: 0,
+    kind: "pen",
+    stroke: {
+      points: ring,
+      color: "#ff0000",
+      opacity: 1,
+      widthPx: 2,
+      shape: { kind: "rect" },
+      ...(stackOrder ? { stackOrder } : {}),
+    },
+    revision: 1,
+    updated_at: "2026-11-23T00:00:00.000Z",
+  };
+}
+
+// A 36" x 24" sheet drawn 1000 x 500 px on screen (see the mocked rect).
+function layer(annotations: AnnotationRecord[]) {
+  return (
+    <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+      <div data-testid="viewer-viewport">
+        <div data-page-key="floor-1:0" data-page-width-pt={36 * 72} data-page-height-pt={24 * 72} />
+        <StrokeLayer
+          walkthroughId="walkthrough-1"
+          floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+          pageCount={{ "floor-1": 1 }}
+          activeTool="select"
+          annotationsByPage={{ "floor-1:0": annotations }}
+        />
+      </div>
+    </ViewerActiveStateProvider>
+  );
+}
+
+const hitOf = (id: string) => document.querySelector(`[data-stroke-hit-segment^="${id}"]`)!;
+const click = (target: Element, init: Record<string, unknown> = {}) => {
+  fireEvent.pointerDown(target, { pointerId: 1, button: 0, clientX: 200, clientY: 100, ...init });
+  fireEvent.pointerUp(target, { pointerId: 1, clientX: 200, clientY: 100, ...init });
+};
+
+describe("StrokeLayer picking keys (Survey's)", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(private callback: IntersectionObserverCallback) {}
+        observe(target: Element) {
+          this.callback([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+        }
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal("CSS", { escape: (value: string) => value });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0, top: 0, right: 1_000, bottom: 500, width: 1_000, height: 500, x: 0, y: 0, toJSON: () => ({}),
+    });
+    mutateSavedAnnotationsAction.mockImplementation(async (input: { operations: Array<{ annotationId: string }> }) => ({
+      ok: true,
+      annotations: input.operations.map((operation) => ({
+        id: operation.annotationId,
+        revision: 2,
+        updatedAt: "2026-11-23T00:00:01.000Z",
+      })),
+    }));
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("adds a mark to the pick with Shift-click and takes it out with Alt-click", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3), rectMark(B, 0.5, 0.5, 0.7, 0.7)]));
+    const picks = renderHook(() => useMarkupsSnapshot("walkthrough-1")).result;
+    await waitFor(() => expect(hitOf(A)).not.toBeNull());
+    click(hitOf(A));
+    click(hitOf(B), { shiftKey: true });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A, B])));
+    click(hitOf(A), { altKey: true });
+    await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([B])));
+  });
+
+  it("nudges the pick with the arrow keys and saves the burst once", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3)]));
+    await waitFor(() => expect(hitOf(A)).not.toBeNull());
+    click(hitOf(A));
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).not.toBeNull());
+    vi.useFakeTimers();
+    for (let i = 0; i < 2; i += 1) {
+      fireEvent.keyDown(window, { key: "ArrowRight", shiftKey: true });
+      fireEvent.keyUp(window, { key: "ArrowRight", shiftKey: true });
+    }
+    fireEvent.keyDown(window, { key: "ArrowDown" });
+    fireEvent.keyUp(window, { key: "ArrowDown" });
+    expect(mutateSavedAnnotationsAction).not.toHaveBeenCalled();
+    await act(async () => {
+      vi.advanceTimersByTime(500);
+    });
+    vi.useRealTimers();
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    const operation = mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0];
+    expect(operation.stroke.points[0].xPct).toBeCloseTo(0.1 + 20 / (36 * 72), 5);
+    expect(operation.stroke.points[0].yPct).toBeCloseTo(0.1 + 1 / (24 * 72), 5);
+  });
+
+  it("brings a picked mark forward one step with Ctrl+]", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3, 1), rectMark(B, 0.5, 0.5, 0.7, 0.7, 2), rectMark("33333333-3333-4333-8333-333333333333", 0.4, 0.1, 0.45, 0.2, 3)]));
+    await waitFor(() => expect(hitOf(A)).not.toBeNull());
+    click(hitOf(A));
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).not.toBeNull());
+    fireEvent.keyDown(window, { key: "]", code: "BracketRight", ctrlKey: true });
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    const operation = mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0];
+    expect(operation.annotationId).toBe(A);
+    expect(operation.stroke.stackOrder).toBe(2.5);
+  });
+});

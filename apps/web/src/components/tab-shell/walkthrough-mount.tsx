@@ -179,6 +179,7 @@ export function WalkthroughMount({ walkthroughId }: { walkthroughId: string }) {
       <WalkthroughLoadFailure
         title="Walkthrough not found"
         message="It may have been deleted, or you may not have access."
+        homeLink
       />
     );
   }

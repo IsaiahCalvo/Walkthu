@@ -2,12 +2,18 @@
 
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { MediaIcon } from "./popup-icon-row";
+import { SidePanelHead } from "../side-panel-head";
+import {
+  SIDE_OPEN_WIDTH,
+  SIDE_STRIP_BUTTON,
+  SIDE_STRIP_SHORT_SCREEN,
+  SIDE_STRIP_TABS,
+  SIDE_STRIP_WIDTH,
+} from "../side-rail-look";
 
-export const RAIL_OPEN_WIDTH = "340px";
-export const RAIL_CLOSED_WIDTH = "48px";
+export const RAIL_OPEN_WIDTH = `${SIDE_OPEN_WIDTH}px`;
+export const RAIL_CLOSED_WIDTH = `${SIDE_STRIP_WIDTH}px`;
 
-const RAIL_TEXT = "var(--text-primary)";
-const RAIL_TEXT_MUTED = "var(--text-muted)";
 const RAIL_ACCENT = "var(--accent)";
 
 export type WorkspaceTab = "notes" | "media" | "audio" | "actions";
@@ -16,9 +22,7 @@ type WorkspaceIconName =
   | "notes"
   | "media"
   | "audio"
-  | "actions"
-  | "chevronLeft"
-  | "chevronRight";
+  | "actions";
 
 const TABS: Array<{ id: WorkspaceTab; label: string; icon: WorkspaceIconName }> = [
   { id: "notes", label: "Notes", icon: "notes" },
@@ -78,18 +82,6 @@ function WorkspaceIcon({
           <path d="m3.5 6 1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8M3.5 18l1.2 1.2L7 16.8" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
-    case "chevronLeft":
-      return (
-        <svg {...common}>
-          <path d="m15 18-6-6 6-6" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case "chevronRight":
-      return (
-        <svg {...common}>
-          <path d="m9 18 6-6-6-6" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
   }
 }
 
@@ -108,91 +100,63 @@ export function GlobalWorkspaceRail({
   railControls?: ReactElement<{ railOpen?: boolean }> | null;
   children: ReactNode;
 }) {
+  const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? "";
   return (
     <aside
       data-testid="global-workspace-panel"
       data-open={open}
-      // A small phone (360x572) or one held sideways (about 340px tall) has
-      // less height than the closed rail's icons and zoom controls: there
-      // the closed rail scrolls.
-      className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-col overflow-visible border-l border-[var(--border-1)] bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out ${
-        open
-          ? ""
-          : "[@media(max-height:640px)]:overflow-y-auto [@media(max-height:640px)]:overflow-x-hidden [@media(max-height:640px)]:[scrollbar-width:none] [@media(max-height:640px)]:[&::-webkit-scrollbar]:hidden"
-      }`}
+      // Survey's right rail: the strip of icons stays on the right edge and
+      // the open panel sits to its left.
+      className="pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out"
       style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
     >
-      <div className="flex justify-start border-b border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
-        <button
-          type="button"
-          aria-label={open ? "Collapse workspace" : "Expand workspace"}
-          title={open ? "Collapse workspace" : "Expand workspace"}
-          onClick={() => onOpenChange(!open)}
-          className="flex items-center justify-center rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] pointer-coarse:p-2"
-        >
-          <WorkspaceIcon
-            name={open ? "chevronRight" : "chevronLeft"}
-            size={open ? 16 : 20}
-            color={RAIL_TEXT_MUTED}
-          />
-        </button>
-      </div>
-
-      {open ? (
-        <>
-          <div className="flex overflow-x-auto border-b border-[var(--border-1)] bg-[var(--bg-chrome)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {TABS.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => onSelectTab(tab.id)}
-                  aria-pressed={isActive}
-                  // Hover and press come from the shared state rule (the old
-                  // inline mouseenter fill stuck on a tab clicked while
-                  // hovered); the open tab takes the one selected fill.
-                  className={`flex min-w-[70px] flex-1 flex-col items-center gap-1 whitespace-nowrap border-b-2 border-transparent px-2 py-[10px] text-[11px] transition-colors ${isActive ? "bg-[var(--accent-bg)]" : ""}`}
-                  style={{
-                    color: isActive ? RAIL_TEXT : RAIL_TEXT_MUTED,
-                    fontWeight: isActive ? 500 : 400,
-                  }}
-                >
-                  <WorkspaceIcon name={tab.icon} size={16} color={isActive ? RAIL_ACCENT : RAIL_TEXT_MUTED} />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[var(--bg-chrome)]">
-            {children}
-          </div>
-        </>
-      ) : (
-        <div className="relative flex flex-col gap-1 bg-[var(--bg-chrome)] p-2 pointer-coarse:px-1">
+      {/* A small phone (360x572) or one held sideways (about 340px tall) has
+          less height than the strip's icons and zoom controls: there the
+          strip scrolls. */}
+      <div
+        className={`flex h-full w-12 shrink-0 flex-col border-l border-[var(--rule)] bg-[var(--bg-chrome)] ${SIDE_STRIP_SHORT_SCREEN}`}
+      >
+        <div className={SIDE_STRIP_TABS}>
           {TABS.map((tab) => {
-            const isActive = activeTab === tab.id;
+            const isOpen = open && activeTab === tab.id;
             return (
-              <div key={tab.id} className="relative">
-                <button
-                  type="button"
-                  onClick={() => onSelectTab(tab.id)}
-                  className="flex h-10 w-full items-center justify-center rounded-md p-0 hover:bg-[var(--bg-elev-2)]"
-                  aria-label={tab.label}
-                  data-tip={tab.label}
-                  data-tip-side="left"
-                >
-                  <WorkspaceIcon name={tab.icon} size={20} color={isActive ? RAIL_ACCENT : "var(--text-secondary)"} />
-                </button>
-              </div>
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  // A tap on the open tab's icon closes its panel.
+                  if (isOpen) onOpenChange(false);
+                  else onSelectTab(tab.id);
+                }}
+                className={SIDE_STRIP_BUTTON}
+                aria-label={tab.label}
+                aria-pressed={isOpen}
+                data-tip={tab.label}
+                data-tip-side="left"
+              >
+                <WorkspaceIcon name={tab.icon} size={20} color={isOpen ? RAIL_ACCENT : "var(--text-secondary)"} />
+              </button>
             );
           })}
         </div>
-      )}
-      {railControls ? (
-        <div className="mt-auto border-t border-[var(--border-1)] bg-[var(--bg-chrome)] p-2">
-          {cloneElement(railControls, { railOpen: open })}
+        {railControls ? (
+          <div className="mt-auto border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-2">
+            {/* Survey keeps the zoom and page controls in the strip, open or not. */}
+            {cloneElement(railControls, { railOpen: false })}
+          </div>
+        ) : null}
+      </div>
+
+      {open ? (
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col border-l border-[var(--rule)] bg-[var(--bg-chrome)]">
+          <SidePanelHead
+            title={activeLabel}
+            onClose={() => onOpenChange(false)}
+            closeLabel={`Close ${activeLabel}`}
+          />
+          <div className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[var(--bg-chrome)]">
+            {children}
+          </div>
         </div>
       ) : null}
     </aside>

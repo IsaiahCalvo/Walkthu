@@ -25,6 +25,7 @@ const createClientMock = vi.fn(async () => ({
 }));
 
 vi.mock("next/headers", () => ({
+  cookies: async () => ({ set: vi.fn() }),
   headers: async () =>
     new Headers({
       "x-forwarded-host": "walkthu-nightly.vercel.app",

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { buttonClass, FIELD, PICK_OFF, PICK_ON, SELECT_FIELD } from "./home-control-classes";
+import { buttonClass, FIELD, SELECT_FIELD } from "./home-control-classes";
 
 export function SettingsBlock({
   title,
@@ -96,7 +96,7 @@ export function TextInput({
       readOnly={readOnly}
       className={`h-[34px] w-full max-w-[480px] rounded-[6px] px-2.5 text-[13px] ${FIELD}`}
       style={{
-        background: "var(--bg-elev-2)",
+        background: "var(--bg-elev-1)",
         color: readOnly ? "var(--ink-muted)" : "var(--ink)",
         cursor: readOnly ? "default" : "text",
       }}
@@ -119,7 +119,7 @@ export function SelectInput({
       onChange={(e) => onChange(e.target.value)}
       className={`h-[34px] w-full max-w-[480px] rounded-[6px] px-2 text-[13px] ${SELECT_FIELD}`}
       style={{
-        backgroundColor: "var(--bg-elev-2)",
+        backgroundColor: "var(--bg-elev-1)",
         color: "var(--ink)",
       }}
     >
@@ -141,15 +141,17 @@ export function Segment<T extends string>({
   onChange: (v: T) => void;
   options: Array<{ id: T; label: string }>;
 }) {
-  // The chosen pick takes the app's one selected fill; the others hover and
-  // press with the state tints (suite rules). w-fit: the field column is a
-  // flex column, which would stretch the row and leave a wide empty cell.
+  // Survey's ButtonGroup (KAL-810): one line round the row on the panel,
+  // a line between picks, 32px picks of 13px words. The chosen pick is
+  // raised-2 with heading ink at 600; the others hover and press with the
+  // state tints (suite rules). w-fit: the field column is a flex column,
+  // which would stretch the row and leave a wide empty cell.
   return (
     <div
-      className="inline-flex w-fit self-start overflow-hidden rounded-[6px]"
+      className="inline-flex w-fit max-w-full self-start overflow-hidden rounded-[6px]"
       style={{
-        background: "var(--paper-deep)",
-        border: "1px solid var(--rule-strong)",
+        background: "var(--bg-elev-1)",
+        border: "1px solid var(--border-1)",
       }}
     >
       {options.map((o, i) => {
@@ -160,14 +162,14 @@ export function Segment<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.id)}
-            className={`h-7 px-2.5 text-[12px] ${
+            className={`min-h-8 whitespace-nowrap px-3 text-[13px] leading-[1.2] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-11 pointer-coarse:text-[14px] ${
               active
-                ? `${PICK_ON} font-semibold`
-                : PICK_OFF
+                ? "cursor-default bg-[var(--bg-elev-3)] font-semibold text-[var(--text-primary)]"
+                : "cursor-pointer font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
             style={{
               borderRight:
-                i < options.length - 1 ? "1px solid var(--rule-strong)" : "0",
+                i < options.length - 1 ? "1px solid var(--border-1)" : "0",
             }}
           >
             {o.label}
@@ -187,38 +189,20 @@ export function Toggle({
   onChange: (v: boolean) => void;
   label: string;
 }) {
-  // A real switch: Tab reaches it, Space flips it, and ON is the coral
-  // accent (suite rules), so it never reads as a white block.
+  // Survey's Settings switch (KAL-810): a 36x20 track, raised-2 with an
+  // edge line when off, coral when on; the knob is the heading ink, then the
+  // words-on-coral ink. Hover and press sit on the track, never the row
+  // (data-plain-states), as in Survey. The look is .switch-track in globals.css.
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
+      data-plain-states=""
       onClick={() => onChange(!checked)}
-      className="group inline-flex items-center gap-3 text-left"
+      className="switch-row group inline-flex items-center gap-3 text-left"
     >
-      <span
-        aria-hidden="true"
-        className="relative inline-block shrink-0 rounded-full border transition-colors duration-[var(--motion-state,150ms)]"
-        style={{
-          width: 36,
-          height: 20,
-          background: checked ? "var(--accent)" : "var(--paper-deep)",
-          borderColor: checked ? "var(--accent)" : "var(--edge)",
-        }}
-      >
-        <span
-          className="absolute rounded-full transition-transform duration-[var(--motion-state,150ms)] motion-reduce:transition-none"
-          style={{
-            top: 2,
-            left: 2,
-            width: 14,
-            height: 14,
-            background: checked ? "var(--on-accent)" : "var(--ink-muted)",
-            transform: checked ? "translateX(16px)" : "translateX(0)",
-          }}
-        />
-      </span>
+      <span aria-hidden="true" className="switch-track" />
       <span className="text-[13px]" style={{ color: "var(--ink)" }}>
         {label}
       </span>

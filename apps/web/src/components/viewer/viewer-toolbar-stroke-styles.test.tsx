@@ -38,6 +38,12 @@ describe("viewer saved-stroke style controls", () => {
         selection: { kind: "pen", color: "#000000", widthPx: 2 },
       });
     });
+    act(() => {
+      dispatchWalkthroughEvent("walkthrough.stroke.selectionStyle.changed", {
+        walkthroughId: "walk-in-a-different-tab",
+        selection: null,
+      });
+    });
     fireEvent.click(screen.getByRole("button", { name: "Red" }));
     expect(listener).toHaveBeenCalledWith({
       walkthroughId: "walk-a",
@@ -82,7 +88,8 @@ describe("viewer saved-stroke style controls", () => {
         <ViewerToolbar activeTool="pan" onToolChange={() => {}} />
       </ViewerActiveStateProvider>,
     );
-    expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
+    expect(screen.getByTestId("stroke-style-panel")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Highlighter tool" }).getAttribute("aria-pressed")).toBe("true");
 
     rerender(
       <ViewerActiveStateProvider

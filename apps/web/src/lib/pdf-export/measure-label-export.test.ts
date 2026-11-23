@@ -70,10 +70,19 @@ describe("measurement readings in exported PDFs", () => {
         shape: { kind: "polygon" },
         measure: { kind: "area", scale: quarter },
       }),
+      record(3, 1, {
+        points: square,
+        geometry: { type: "centerline", segments: [square] },
+        color: "#2563eb",
+        opacity: 1,
+        widthPx: 2,
+        shape: { kind: "polygon" },
+        measure: { kind: "perimeter", scale: quarter },
+      }),
     ];
     const annotations = assembleFloorExportAnnotations(records, floorId);
     const result = (await bakeAnnotationsIntoPdf(await doc.save(), annotations, { returnAudit: true })) as BakeResult;
-    expect(result.audit.written).toBe(4);
+    expect(result.audit.written).toBe(6);
 
     const [length] = await freeTexts(result.bytes, 0);
     expect(length!.contents).toBe(`16' 0"`);
@@ -84,7 +93,8 @@ describe("measurement readings in exported PDFs", () => {
     expect((length!.rect[0]! + length!.rect[2]!) / 2).toBeCloseTo(mid.x, 3);
     expect((length!.rect[1]! + length!.rect[3]!) / 2).toBeCloseTo(mid.y, 3);
 
-    const [area] = await freeTexts(result.bytes, 1);
+    const [area, perimeter] = await freeTexts(result.bytes, 1);
+    expect(perimeter!.contents).toBe(`40' 0"`);
     expect(area!.contents).toBe("100.00 sq ft");
     const centre = pctPointToPdfPoint(p(0.5, 0.375), { widthPt: 720, heightPt: 360 }, 90);
     expect((area!.rect[0]! + area!.rect[2]!) / 2).toBeCloseTo(centre.x, 3);
