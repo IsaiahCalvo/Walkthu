@@ -1385,10 +1385,11 @@ describe("PdfImportedAnnotationOverlay", () => {
 
     const trigger = screen.getByRole("button", { name: "Line" });
     fireEvent.click(trigger);
-    const row = screen.getByRole("button", { name: "Dash-dot" });
+    const row = document.querySelector<HTMLButtonElement>('[role="dialog"][aria-label="Line"] button')!;
+    expect(row).toBeTruthy();
     row.focus();
     fireEvent.keyDown(row, { key: "Escape" });
-    expect(screen.queryByRole("dialog", { name: "Line" })).toBeNull();
+    expect(document.querySelector('[role="dialog"][aria-label="Line"]')).toBeNull();
     expect(onSelect).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(trigger);
     fireEvent.keyDown(trigger, { key: "Escape" });

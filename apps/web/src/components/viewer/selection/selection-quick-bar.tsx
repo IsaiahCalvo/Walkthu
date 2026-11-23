@@ -152,7 +152,8 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     let current: Element | null = null;
     let parts: Element[] | null = null;
     const observer = new MutationObserver(() => { parts = null; });
-    const follow = () => {
+    const camera = new MutationObserver(() => position());
+    const position = () => {
       const target = frameRef.current;
       const bar = barRef.current;
       if (target && bar) {
@@ -163,6 +164,11 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           observer.observe(target.closest("[data-page-key]") ?? target, {
             childList: true, subtree: true, attributes: true, attributeFilter: ["data-picked-ink"],
           });
+          camera.disconnect();
+          for (let node: Element | null = target; node; node = node.parentElement) {
+            camera.observe(node, { attributes: true, attributeFilter: ["style", "transform"] });
+            if (node.matches('[data-testid="viewer-viewport"]')) break;
+          }
           bindSelectionToolbar(bar, target);
         }
         parts ??= selectionParts(target);
@@ -171,6 +177,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         const bounds = viewerBounds(target);
         const rect = protectedSelection(target, bounds, parts);
         if (!rect && target.getBoundingClientRect().width) {
+          bar.dataset.visible = "false";
           setPlace(null);
         } else {
           // Survey centres the bar on the part of the selection still on the canvas.
@@ -181,6 +188,13 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           const side = below + height <= bounds.bottom - MARGIN_PX ? "below" : "above";
           const top = Math.round(side === "below" ? below : Math.max(bounds.top + MARGIN_PX, anchor.top - GAP_PX - height));
           const clear = placeSelectionMenu(target, { width, height }, { left, top }, { bounds, protectedBox: rect });
+          // The camera writes its transform directly. Move the bar before paint too.
+          bar.dataset.visible = clear ? "true" : "false";
+          if (clear) {
+            const x = clear.left + "px", y = clear.top + "px";
+            if (bar.style.left !== x) bar.style.left = x;
+            if (bar.style.top !== y) bar.style.top = y;
+          }
           setPlace((previous) => !clear ? null :
             previous && previous.left === clear.left && previous.top === clear.top && previous.side === side
               ? previous
@@ -188,10 +202,13 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           );
         }
       }
+    };
+    const follow = () => {
+      position();
       frame = window.requestAnimationFrame(follow);
     };
     follow();
-    return () => { observer.disconnect(); window.cancelAnimationFrame(frame); };
+    return () => { observer.disconnect(); camera.disconnect(); window.cancelAnimationFrame(frame); };
   }, [frameRef, visible]);
 
   useLayoutEffect(() => {
@@ -264,7 +281,6 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
       data-visible={shown ? "true" : "false"}
       role="toolbar"
       aria-label="Selection actions"
-      style={{ left: place?.left ?? 0, top: place?.top ?? 0 }}
       onPointerDown={(event) => event.stopPropagation()}
       onClick={(event) => event.stopPropagation()}
       onContextMenu={(event) => event.preventDefault()}
