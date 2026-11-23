@@ -16,9 +16,11 @@ export function snapRotationDegrees(
   angle: number,
   shift = false,
   free = false,
+  magnet = true,
 ) {
   if (free) return angle;
   if (shift) return Math.round(angle / 15) * 15;
   const right = Math.round(angle / 90) * 90;
-  return Math.abs(angle - right) <= 4 ? right : Math.round(angle);
+  // The snapping switch (Shift+S) drops the right-angle magnet only.
+  return magnet && Math.abs(angle - right) <= 4 ? right : Math.round(angle);
 }

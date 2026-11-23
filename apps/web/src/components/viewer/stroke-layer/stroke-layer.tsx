@@ -64,6 +64,7 @@ import {
 import { createPortal } from "react-dom";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
+  restackSelection,
   restackedOrder,
   sortByStackOrder,
   type AnnotationMutationRow,
@@ -91,6 +92,7 @@ import {
   svgPointToClient,
   screenToLocalScale,
   strokeHitRegions,
+  cornerKeepsProportions,
   transformForSession,
   type ResizeHandle,
   type TransformSession,
@@ -160,6 +162,29 @@ import { requestOpenComments } from "../comments/comments-store";
 import { styleForTool, useStrokeStyles, type StrokeToolStyle } from "./stroke-style-store";
 import { turnPoint } from "../selection/rotation";
 import { RotationHandle } from "../selection/rotation-handle";
+import {
+  SNAP_DISTANCE_PX,
+  isSnappableStroke,
+  moveGuides,
+  readMarkSnapping,
+  snapMove,
+  snapResize,
+  strokeSnapBox,
+  unionSnapBox,
+  type SnapBox,
+  type SnapGuides,
+} from "../selection/mark-snapping";
+import { SnapGuidesLayer } from "../selection/snap-guides-layer";
+import { isSnapToggleKey, writeMarkSnapping } from "../selection/mark-snapping";
+import {
+  NUDGE_HELD_GRACE_MS,
+  NUDGE_IDLE_COMMIT_MS,
+  isArrowKey,
+  nudgeDeltaForKey,
+  nudgedStrokes,
+  restackKeyMove,
+} from "./mark-keys";
+import { MarkHoverGlow } from "../selection/mark-hover-glow";
 import { dragLineHandle, editableLine } from "./line-edit";
 import {
   ArrowheadMarks,
@@ -385,6 +410,7 @@ export function StrokeLayer({
     restoreAnnotationDeleted,
     setAnnotationPatch,
     selectAnnotation,
+    changeSelection,
     clearSelection,
     loadPageAnnotations,
     loadAllAnnotations,
@@ -725,6 +751,7 @@ export function StrokeLayer({
       command: MarkCommand,
       targets: readonly AnnotationRecord[],
       target?: { pageKey: string; at?: StrokePoint | null },
+      copies?: readonly CopiedMark[],
     ) => {
       const pageOf = (pageKey: string | undefined) =>
         pageKey ? pages.find((page) => page.pageKey === pageKey) ?? null : null;
@@ -752,6 +779,12 @@ export function StrokeLayer({
           if (!saved) return;
         }
       };
+      if (command === "place-copies") {
+        if (target && copies?.length) {
+          void createAll(copies.map((mark) => ({ ...mark, pageKey: target.pageKey })));
+        }
+        return;
+      }
       if (command === "paste") {
         const clip = readCopiedMarks();
         const pageKey =
@@ -831,6 +864,26 @@ export function StrokeLayer({
         if (changes.length > 0) void handlePartialErase(changes);
         return;
       }
+      if (
+        command === "forward" ||
+        command === "backward" ||
+        ((command === "front" || command === "back") && saved.length > 1)
+      ) {
+        // Survey: the whole pick moves up or down the page's stack together.
+        const picked = new Set(saved.map((annotation) => annotation.id));
+        const changes: Array<{ annotation: AnnotationRecord; stroke: AnnotationStroke }> = [];
+        for (const pageKey of new Set(saved.map(annotationPageKey))) {
+          const pageMarks = effectiveByPage[pageKey] ?? [];
+          const byId = new Map(pageMarks.map((annotation) => [annotation.id, annotation]));
+          for (const { id, stackOrder } of restackSelection(pageMarks, picked, command)) {
+            const annotation = byId.get(id);
+            if (!annotation || annotation.id.startsWith("optimistic-")) continue;
+            changes.push({ annotation, stroke: { ...annotation.stroke, stackOrder } as AnnotationStroke });
+          }
+        }
+        if (changes.length > 0) void handlePartialErase(changes);
+        return;
+      }
       if (command === "front" || command === "back") {
         if (saved.length !== 1) return;
         const annotation = saved[0]!;
@@ -883,6 +936,35 @@ export function StrokeLayer({
       pages,
     ],
   );
+  // Where the pointer last was, so a paste lands under it (Survey).
+  const lastPointerRef = useRef<{ clientX: number; clientY: number } | null>(null);
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    const onMove = (event: PointerEvent) => {
+      lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY };
+    };
+    window.addEventListener("pointermove", onMove, true);
+    return () => window.removeEventListener("pointermove", onMove, true);
+  }, [ownsActiveViewer]);
+  const pagePointUnderPointer = useCallback(() => {
+    const pointer = lastPointerRef.current;
+    if (!pointer) return null;
+    for (const page of pages) {
+      const svg = document.querySelector<SVGSVGElement>(
+        `svg[data-stroke-layer-page="${CSS.escape(page.pageKey)}"]`,
+      );
+      if (!svg) continue;
+      const local = clientPointInSvg(svg, pointer.clientX, pointer.clientY);
+      const box = svg.getBoundingClientRect();
+      const width = svg.clientWidth || box.width;
+      const height = svg.clientHeight || box.height;
+      if (!local || width <= 0 || height <= 0) continue;
+      const at = { xPct: local.x / width, yPct: local.y / height };
+      if (at.xPct < 0 || at.xPct > 1 || at.yPct < 0 || at.yPct > 1) continue;
+      return { pageKey: page.pageKey, at };
+    }
+    return null;
+  }, [pages]);
   useEffect(() => {
     if (!ownsActiveViewer) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -901,11 +983,141 @@ export function StrokeLayer({
         return;
       }
       event.preventDefault();
-      runMarkCommand(command, selected);
+      // Survey pastes at the pointer when it is over a page.
+      const spot = command === "paste" ? pagePointUnderPointer() : null;
+      runMarkCommand(command, selected, spot ?? undefined);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, [effectiveByPage, ownsActiveViewer, pagePointUnderPointer, runMarkCommand, selectedAnnotationIds]);
+
+  // Arrow-key nudge (Survey): 1 pt a press, 10 with Shift, clamped to the
+  // page. Marks show where they will land at once; a burst saves as one Undo
+  // step once the keys have been let go for a moment.
+  const [nudge, setNudge] = useState<{ dxPt: number; dyPt: number } | null>(null);
+  const nudgeRef = useRef<{ dxPt: number; dyPt: number } | null>(null);
+  const nudgeTimerRef = useRef<number | null>(null);
+  const nudgeTargets = useMemo(
+    () =>
+      Object.values(effectiveByPage)
+        .flat()
+        .filter(
+          (annotation) =>
+            selectedAnnotationIds.has(annotation.id) &&
+            !annotation.id.startsWith("optimistic-") &&
+            !annotation.stroke.locked &&
+            !annotation.stroke.textMarkup,
+        ),
+    [effectiveByPage, selectedAnnotationIds],
+  );
+  const nudgeTargetsRef = useRef(nudgeTargets);
+  useEffect(() => {
+    nudgeTargetsRef.current = nudgeTargets;
+  }, [nudgeTargets]);
+  const nudgePreview = useMemo(
+    () => (nudge ? nudgedStrokes(nudgeTargets, nudge, annotationPageKey) : null),
+    [nudge, nudgeTargets],
+  );
+  const commitNudge = useCallback(() => {
+    if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
+    nudgeTimerRef.current = null;
+    const pending = nudgeRef.current;
+    nudgeRef.current = null;
+    if (!pending) return;
+    const moved = nudgedStrokes(nudgeTargetsRef.current, pending, annotationPageKey);
+    const changes = nudgeTargetsRef.current.flatMap((annotation) => {
+      const stroke = moved.get(annotation.id);
+      return stroke ? [{ annotation, stroke }] : [];
+    });
+    if (changes.length > 0) void handlePartialErase(changes);
+    setNudge(null);
+  }, [handlePartialErase]);
+  const commitNudgeRef = useRef(commitNudge);
+  useEffect(() => {
+    commitNudgeRef.current = commitNudge;
+  }, [commitNudge]);
+  // A new pick, or leaving the viewer, saves a nudge still waiting.
+  useEffect(() => () => commitNudgeRef.current(), [selectedAnnotationIds]);
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    // Capture: a nudge still waiting is saved before the Undo, Delete or
+    // Copy key's own listener runs.
+    const onKeyDownCapture = (event: KeyboardEvent) => {
+      if (!nudgeRef.current || isArrowKey(event.key) || MODIFIER_KEYS.has(event.key)) return;
+      commitNudgeRef.current();
+    };
+    // Bubble: a focused menu, list or slider that uses the arrows keeps them.
+    const onKeyDown = (event: KeyboardEvent) => {
+      const delta = nudgeDeltaForKey(event);
+      if (!delta || event.defaultPrevented) return;
+      if (shouldIgnoreViewerHotkeyTarget(event.target) || ownsArrowKeys(event.target)) return;
+      if (nudgeTargetsRef.current.length === 0) return;
+      event.preventDefault();
+      const current = nudgeRef.current ?? { dxPt: 0, dyPt: 0 };
+      const next = { dxPt: current.dxPt + delta.dx, dyPt: current.dyPt + delta.dy };
+      nudgeRef.current = next;
+      setNudge(next);
+      if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
+      // Saved after a key-up; this longer wait covers a key-up never seen.
+      nudgeTimerRef.current = window.setTimeout(() => commitNudgeRef.current(), NUDGE_HELD_GRACE_MS);
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (!isArrowKey(event.key) || !nudgeRef.current) return;
+      if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
+      nudgeTimerRef.current = window.setTimeout(() => commitNudgeRef.current(), NUDGE_IDLE_COMMIT_MS);
+    };
+    window.addEventListener("keydown", onKeyDownCapture, true);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDownCapture, true);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, [ownsActiveViewer]);
+
+  // Survey's draw-order keys, and Shift+S for the snapping switch.
+  const [snapNotice, setSnapNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    let noticeTimer: number | null = null;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || shouldIgnoreViewerHotkeyTarget(event.target)) return;
+      if (isSnapToggleKey(event)) {
+        event.preventDefault();
+        const on = !readMarkSnapping();
+        writeMarkSnapping(on);
+        setSnapNotice(on ? "Snapping on" : "Snapping off");
+        if (noticeTimer !== null) window.clearTimeout(noticeTimer);
+        noticeTimer = window.setTimeout(() => setSnapNotice(null), 1600);
+        return;
+      }
+      const move = restackKeyMove(event);
+      if (!move) return;
+      const selected = Object.values(effectiveByPage)
+        .flat()
+        .filter((candidate) => selectedAnnotationIds.has(candidate.id));
+      if (selected.length === 0) return;
+      event.preventDefault();
+      runMarkCommand(move, selected);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (noticeTimer !== null) window.clearTimeout(noticeTimer);
+    };
   }, [effectiveByPage, ownsActiveViewer, runMarkCommand, selectedAnnotationIds]);
+
+  const handleCopyDrop = useCallback(
+    (pageKey: string, marks: Array<{ kind: "pen" | "highlighter"; stroke: AnnotationStroke }>) =>
+      runMarkCommand(
+        "place-copies",
+        [],
+        { pageKey },
+        marks.map((mark) => ({ kind: mark.kind, stroke: mark.stroke as CanonicalAnnotationStroke })),
+      ),
+    [runMarkCommand],
+  );
 
   // Images on a page (Nightly): the toolbar's Image button and a pasted
   // picture land where the pointer is over a page, else mid-view.
@@ -1023,6 +1235,15 @@ export function StrokeLayer({
       {propertiesEnabled && ownsActiveViewer ? (
         <PropertiesPanel walkthroughId={walkthroughId} />
       ) : null}
+      {snapNotice ? (
+        <div
+          role="status"
+          data-snap-notice=""
+          className="pointer-events-none fixed left-1/2 top-4 z-[80] -translate-x-1/2 rounded-[6px] border border-[var(--border-2)] bg-[var(--bg-chrome)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-lg"
+        >
+          {snapNotice}
+        </div>
+      ) : null}
       {visibleMutationError ? (
         <div
           role="status"
@@ -1084,6 +1305,9 @@ export function StrokeLayer({
             onPartialErase={handlePartialErase}
             onPartialEraseRejected={reportPartialEraseRejected}
             onSelectAnnotation={selectAnnotation}
+            onChangeSelection={changeSelection}
+            onCopyDrop={handleCopyDrop}
+            nudgePreview={nudgePreview}
             onClearSelection={clearSelection}
             onPageRendered={loadPageAnnotations}
             hasCopiedMark={hasCopiedMark}
@@ -1097,6 +1321,19 @@ export function StrokeLayer({
   );
 }
 
+// Shift held for 10 pt steps must not save the nudge it is part of.
+const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
+
+/** Focused controls that move with the arrow keys keep them from the nudge. */
+function ownsArrowKeys(target: EventTarget | null) {
+  const element = target as HTMLElement | null;
+  return Boolean(
+    element?.closest?.(
+      '[role="menu"],[role="menuitem"],[role="listbox"],[role="option"],[role="slider"],[role="tablist"],[role="tab"],[role="radiogroup"],[role="radio"],[role="toolbar"],[role="dialog"],[role="tree"],[role="grid"]',
+    ),
+  );
+}
+
 type ArrangeCommand = `align-${AlignMode}` | `space-${DistributeMode}`;
 type MarkCommand =
   | MarkClipboardCommand
@@ -1104,6 +1341,9 @@ type MarkCommand =
   | "delete"
   | "front"
   | "back"
+  | "forward"
+  | "backward"
+  | "place-copies"
   | "lock"
   | "unlock"
   | "group"
@@ -1154,6 +1394,12 @@ type PageStrokeOverlayProps = {
   onPartialErase: (changes: SavedStrokeMutation[]) => void | Promise<void>;
   onPartialEraseRejected: () => void;
   onSelectAnnotation: (annotationId: string) => void;
+  /** Shift-click adds a mark to the pick, Alt-click takes it out (Survey). */
+  onChangeSelection: (annotationId: string, change: "add" | "remove") => void;
+  /** Ctrl/Cmd + drag: copies land where the marks were let go (Survey). */
+  onCopyDrop: (pageKey: string, marks: Array<{ kind: "pen" | "highlighter"; stroke: AnnotationStroke }>) => void;
+  /** Marks being nudged with the arrow keys, shown where they will land. */
+  nudgePreview: ReadonlyMap<string, AnnotationStroke> | null;
   onClearSelection: () => void;
   onPageRendered: (page: {
     floorId: string;
@@ -1196,6 +1442,9 @@ function PageStrokeOverlay({
   onPartialErase,
   onPartialEraseRejected,
   onSelectAnnotation,
+  onChangeSelection,
+  onCopyDrop,
+  nudgePreview,
   onClearSelection,
   onPageRendered,
   hasCopiedMark,
@@ -1239,10 +1488,25 @@ function PageStrokeOverlay({
     bounds: { left: number; top: number; right: number; bottom: number };
   } | null>(null);
   const [groupPreview, setGroupPreview] = useState<ReadonlyMap<string, AnnotationStroke> | null>(null);
+  // What a move or resize snaps by: the moving marks' box and the others'.
+  const snapRef = useRef<{ box: SnapBox | null; targets: SnapBox[] } | null>(null);
   const previewStroke = (annotation: AnnotationRecord): AnnotationStroke =>
     transformPreview?.annotationId === annotation.id
       ? transformPreview.stroke
-      : groupPreview?.get(annotation.id) ?? annotation.stroke;
+      : groupPreview?.get(annotation.id) ?? nudgePreview?.get(annotation.id) ?? annotation.stroke;
+  // Snapping (Survey): the guides showing what a dragged mark lined up with.
+  const [snapGuides, setSnapGuides] = useState<SnapGuides | null>(null);
+  // Ctrl/Cmd held mid-move: the originals stay drawn and copies follow.
+  const [copyDrag, setCopyDrag] = useState(false);
+  // The mark under the pointer with the Select tool gets Survey's blue glow.
+  const [hoveredMarkId, setHoveredMarkId] = useState<string | null>(null);
+  const copyOrigins = useMemo(() => {
+    if (!copyDrag || !transformSession) return [];
+    const moving = new Set([transformSession.annotationId, ...(groupPreview?.keys() ?? [])]);
+    return annotations
+      .filter((annotation) => moving.has(annotation.id))
+      .map((annotation) => ({ ...annotation, id: `${annotation.id}:copy-origin` }));
+  }, [annotations, copyDrag, groupPreview, transformSession]);
   const [shapeConstrain, setShapeConstrain] = useState(false);
   const [textDraft, setTextDraft] = useState<{
     kind: "text" | "callout";
@@ -1584,6 +1848,11 @@ function PageStrokeOverlay({
         onSelectAnnotation(annotation.id);
         return;
       }
+      if (mode === "move" && (event.shiftKey || event.altKey)) {
+        // Survey: Shift-click adds the mark to the pick, Alt-click takes it out.
+        onChangeSelection(annotation.id, event.altKey ? "remove" : "add");
+        return;
+      }
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
       } catch {
@@ -1614,6 +1883,24 @@ function PageStrokeOverlay({
           : null;
       groupMoveRef.current = bounds ? { members, bounds } : null;
       setGroupPreview(null);
+      const movingIds = new Set([annotation.id, ...members.map((member) => member.id)]);
+      const snapTargets = annotations.flatMap((candidate) => {
+        if (movingIds.has(candidate.id)) return [];
+        const stroke = candidate.stroke as CanonicalAnnotationStroke;
+        if (!isSnappableStroke(stroke)) return [];
+        const box = strokeSnapBox(stroke, pageRect.w, pageRect.h);
+        return box ? [box] : [];
+      });
+      const movingStrokes = [annotation, ...members].map(
+        (member) => member.stroke as CanonicalAnnotationStroke,
+      );
+      snapRef.current = movingStrokes.every(isSnappableStroke)
+        ? {
+            box: unionSnapBox(movingStrokes.map((stroke) => strokeSnapBox(stroke, pageRect.w, pageRect.h))),
+            targets: snapTargets,
+          }
+        : null;
+      setSnapGuides(null);
       if (!groupMoveRef.current || !multi) onSelectAnnotation(annotation.id);
       setTransformSession({
         annotationId: annotation.id,
@@ -1634,6 +1921,7 @@ function PageStrokeOverlay({
       annotations,
       canMutate,
       eventToPercent,
+      onChangeSelection,
       onSelectAnnotation,
       pageRect.h,
       pageRect.w,
@@ -2126,6 +2414,37 @@ function PageStrokeOverlay({
           current,
           e.shiftKey, e.altKey,
         );
+        // Snapping (Survey): edges and centres pull to other marks' within
+        // 6 screen px. Alt, or the switch being off, moves freely.
+        const snap = snapRef.current;
+        const snapping = snap?.box && snap.targets.length > 0 && !e.altKey && readMarkSnapping();
+        const threshold = SNAP_DISTANCE_PX * visualScreenToLocalScale;
+        let guides: SnapGuides | null = null;
+        if (snapping && transform.kind === "move") {
+          const snapped = snapMove(snap.box!, transform.dx, transform.dy, snap.targets, threshold);
+          transform = { kind: "move", dx: snapped.dx, dy: snapped.dy };
+        } else if (
+          snapping &&
+          transform.kind === "resize" &&
+          !transform.frameAngle &&
+          transformSession.mode === "resize"
+        ) {
+          const handle = transformSession.handle ?? "br";
+          const snapped = snapResize(
+            snap.box!,
+            transform,
+            {
+              x: handle === "mt" || handle === "mb" ? null : handle.endsWith("l") ? "left" : "right",
+              y: handle === "ml" || handle === "mr" ? null : handle.startsWith("t") ? "top" : "bottom",
+            },
+            !["mt", "mb", "ml", "mr"].includes(handle) &&
+              (e.shiftKey || cornerKeepsProportions(transformSession.initialStroke)),
+            snap.targets,
+            threshold,
+          );
+          transform = { ...transform, scaleX: snapped.scaleX, scaleY: snapped.scaleY };
+          guides = snapped.guides;
+        }
         const group = groupMoveRef.current;
         if (group && transform.kind === "move") {
           const { bounds } = group;
@@ -2141,6 +2460,11 @@ function PageStrokeOverlay({
           }
           setGroupPreview(moved);
         }
+        if (snapping && transform.kind === "move") {
+          guides = moveGuides(snap.box!, transform.dx, transform.dy, snap.targets);
+        }
+        setSnapGuides(guides);
+        setCopyDrag(transform.kind === "move" && (e.ctrlKey || e.metaKey));
         const stroke = transformStroke(
           transformSession.initialStroke,
           transform,
@@ -2194,6 +2518,7 @@ function PageStrokeOverlay({
       pageSizePt,
       previewPartialErase,
       transformSession,
+      visualScreenToLocalScale,
     ],
   );
 
@@ -2279,12 +2604,27 @@ function PageStrokeOverlay({
         return;
       }
       if (transformSession && e.pointerId === transformSession.pointerId) {
+        setSnapGuides(null);
+        setCopyDrag(false);
+        snapRef.current = null;
         if (transformPreview) {
           const annotation = annotations.find(
             (candidate) => candidate.id === transformSession.annotationId,
           );
           const group = groupMoveRef.current;
-          if (annotation && group && groupPreview) {
+          if (annotation && transformSession.mode === "move" && (e.ctrlKey || e.metaKey)) {
+            // Survey: let go with Ctrl/Cmd still down and copies land here;
+            // the originals stay where they were.
+            onCopyDrop(pageKey, [
+              { kind: annotation.kind, stroke: transformPreview.stroke },
+              ...(group && groupPreview
+                ? group.members.flatMap((member) => {
+                    const stroke = groupPreview.get(member.id);
+                    return stroke ? [{ kind: member.kind, stroke }] : [];
+                  })
+                : []),
+            ]);
+          } else if (annotation && group && groupPreview) {
             // One save and one undo step for the whole group.
             void onPartialErase([
               { annotation, stroke: transformPreview.stroke },
@@ -2365,6 +2705,7 @@ function PageStrokeOverlay({
       onPartialEraseRejected,
       onStrokeEnd,
       onUpdateAnnotation,
+      onCopyDrop,
       groupPreview,
       transformPreview,
       transformSession,
@@ -2396,6 +2737,9 @@ function PageStrokeOverlay({
       setErasePreview(new Map());
       setTransformSession(null);
       setTransformPreview(null);
+      setSnapGuides(null);
+      setCopyDrag(false);
+      snapRef.current = null;
       setShapeConstrain(false);
       if (liveStroke) onStrokeCancel(event.pointerId);
     },
@@ -3016,9 +3360,29 @@ function PageStrokeOverlay({
             ))}
           </g>
         ) : null}
+        {shouldPaintAnnotations && isSelectTool && !transformSession
+          ? annotations.flatMap((a) => {
+              // Survey's glow: on the mark under the pointer, and on every
+              // member of a pick of more than one.
+              const glow =
+                a.id === hoveredMarkId
+                  ? !selectedAnnotationIds.has(a.id) || selectedAnnotationIds.size > 1
+                  : selectedAnnotationIds.size > 1 && selectedAnnotationIds.has(a.id);
+              if (!glow || erasePreview.get(a.id) === "deleted") return [];
+              return [
+                <MarkHoverGlow
+                  key={`glow:${a.id}`}
+                  stroke={previewStroke(a) as CanonicalAnnotationStroke}
+                  pageWidth={pageRect.w}
+                  pageHeight={pageRect.h}
+                  screenToLocal={visualScreenToLocalScale}
+                />,
+              ];
+            })
+          : null}
         {/* Saved and preview ink. Narrow HTML hit regions own selection/deletion. */}
         {shouldPaintAnnotations
-          ? annotations.map((a) => {
+          ? [...copyOrigins, ...annotations].map((a) => {
               const erased = erasePreview.get(a.id);
               if (erased === "deleted") return null;
               const stroke = previewStroke(a);
@@ -3312,6 +3676,9 @@ function PageStrokeOverlay({
               );
             })
           : null}
+        {snapGuides ? (
+          <SnapGuidesLayer guides={snapGuides} screenToLocal={visualScreenToLocalScale} />
+        ) : null}
 
         {isSelectTool && canSelect && selectedAnnotation && selectedBBox ? (
           <g
@@ -3677,10 +4044,17 @@ function PageStrokeOverlay({
                   clipPath: region.clipPath,
                   transform: `rotate(${region.angleDeg}deg)`,
                   transformOrigin: "0 50%",
-                  cursor: isSelectTool && canEditMark ? "move" : "pointer",
+                  cursor:
+                    isSelectTool && canEditMark ? (transformSession ? "grabbing" : "move") : "pointer",
                   pointerEvents: "auto",
                   zIndex: 56,
                 }}
+                onPointerEnter={isSelectTool ? () => setHoveredMarkId(annotation.id) : undefined}
+                onPointerLeave={
+                  isSelectTool
+                    ? () => setHoveredMarkId((current) => (current === annotation.id ? null : current))
+                    : undefined
+                }
                 onPointerDown={
                   isSelectTool
                     ? (event) => {

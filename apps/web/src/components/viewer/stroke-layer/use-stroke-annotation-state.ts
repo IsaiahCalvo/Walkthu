@@ -255,6 +255,31 @@ export function useStrokeAnnotationState(
     [ownsActiveViewer, walkthroughId, withGroups],
   );
 
+  // Survey: Shift-click adds a mark (and its group) to the pick, Alt-click
+  // takes it out.
+  const changeSelection = useCallback(
+    (annotationId: string, change: "add" | "remove") => {
+      setSelectedAnnotationIds((previous) => {
+        const ids = withGroups([annotationId]);
+        const next = new Set(previous);
+        for (const id of ids) {
+          if (change === "add") next.add(id);
+          else next.delete(id);
+        }
+        if (walkthroughId && ownsActiveViewer) {
+          queueMicrotask(() =>
+            dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+              walkthroughId,
+              annotationIds: [...next],
+            }),
+          );
+        }
+        return next;
+      });
+    },
+    [ownsActiveViewer, walkthroughId, withGroups],
+  );
+
   const clearSelection = useCallback(() => {
     setSelectedAnnotationIds(new Set());
     if (walkthroughId && ownsActiveViewer) {
@@ -344,6 +369,7 @@ export function useStrokeAnnotationState(
     restoreAnnotationDeleted,
     setAnnotationPatch,
     selectAnnotation,
+    changeSelection,
     clearSelection,
     loadPageAnnotations,
     loadAllAnnotations,
