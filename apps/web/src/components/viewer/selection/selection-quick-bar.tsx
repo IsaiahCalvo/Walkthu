@@ -177,7 +177,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
         const bounds = viewerBounds(target);
         const rect = protectedSelection(target, bounds, parts);
         if (!rect && target.getBoundingClientRect().width) {
-          bar.dataset.visible = "false";
+          if (bar.dataset.visible !== "false") bar.dataset.visible = "false";
           setPlace(null);
         } else {
           // Survey centres the bar on the part of the selection still on the canvas.
@@ -189,7 +189,8 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
           const top = Math.round(side === "below" ? below : Math.max(bounds.top + MARGIN_PX, anchor.top - GAP_PX - height));
           const clear = placeSelectionMenu(target, { width, height }, { left, top }, { bounds, protectedBox: rect });
           // The camera writes its transform directly. Move the bar before paint too.
-          bar.dataset.visible = clear ? "true" : "false";
+          const shown = clear ? "true" : "false";
+          if (bar.dataset.visible !== shown) bar.dataset.visible = shown;
           if (clear) {
             const x = clear.left + "px", y = clear.top + "px";
             if (bar.style.left !== x) bar.style.left = x;
