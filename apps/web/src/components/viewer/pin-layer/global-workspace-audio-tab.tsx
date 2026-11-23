@@ -53,6 +53,7 @@ export function GlobalWorkspaceAudioTab({
   transcriptionButtonLabel,
   transcriptionError,
   transcriptionJobMessage,
+  transcriptionUnavailableReason,
   transcriptionWarning,
   visibleTranscript,
   visibleTranscriptCues,
@@ -196,9 +197,13 @@ export function GlobalWorkspaceAudioTab({
             {transcriptionError}
           </p>
         ) : null}
-        {!cloudAllowed ? (
+        {transcriptionUnavailableReason ? (
           <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
-            Cloud transcription is not available for this account. Server-local processing is available only when configured.
+            {transcriptionUnavailableReason}
+          </p>
+        ) : !cloudAllowed ? (
+          <p className="mt-2 text-[12px] leading-5 text-[var(--text-muted)]">
+            Cloud transcription isn’t part of this plan. Transcription runs on our server instead, which is slower.
           </p>
         ) : null}
         {deleteRecordingError ? (

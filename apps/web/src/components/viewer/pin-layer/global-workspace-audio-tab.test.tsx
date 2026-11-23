@@ -83,6 +83,7 @@ function audioTabProps(
     transcriptionButtonLabel: null,
     transcriptionError: null,
     transcriptionJobMessage: null,
+    transcriptionUnavailableReason: null,
     transcriptionWarning: null,
     visibleTranscript: null,
     visibleTranscriptCues: [],
@@ -300,9 +301,22 @@ describe("GlobalWorkspaceAudioTab", () => {
 
     expect(
       screen.getByText(
-        "Cloud transcription is not available for this account. Server-local processing is available only when configured.",
+        "Cloud transcription isn’t part of this plan. Transcription runs on our server instead, which is slower.",
       ),
     ).toBeTruthy();
     expect(screen.queryByText(/device pack/i)).not.toBeInTheDocument();
+  });
+
+  it("says why Transcribe is greyed out when this server can't transcribe", () => {
+    render(
+      <GlobalWorkspaceAudioTab
+        {...audioTabProps({
+          canRunTranscription: false,
+          transcriptionUnavailableReason: "Transcription isn’t turned on yet.",
+        })}
+      />,
+    );
+
+    expect(screen.getByText("Transcription isn’t turned on yet.")).toBeTruthy();
   });
 });

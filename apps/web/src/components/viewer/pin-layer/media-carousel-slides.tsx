@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { MediaRecord } from "@/lib/walkthroughs";
 import { CAROUSEL_THUMB_DELETE_X_CLASS } from "./carousel-styles";
 import type { PendingMediaUpload } from "./pin-state";
@@ -21,7 +22,9 @@ export function RealMediaSlide({
 }) {
   const isImage = item.kind === "photo";
   const isVideo = item.kind === "video";
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  // The app's own dialog: the box drawn inside the thumbnail wrapped
+  // "Delete this photo?" onto three lines and its red button said "Confirm".
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const mediaNode = (
     <>
@@ -72,48 +75,23 @@ export function RealMediaSlide({
           type="button"
           aria-label="Remove item"
           title="Remove"
-          onClick={() => setConfirmOpen(true)}
+          onClick={() => {
+            void confirm({
+              title: `Delete this ${isVideo ? "video" : "photo"}?`,
+              message: "It is removed from this Node for everyone.",
+              confirmLabel: "Delete",
+              danger: true,
+            }).then((ok) => {
+              if (ok) onDelete?.();
+            });
+          }}
           className={CAROUSEL_THUMB_DELETE_X_CLASS}
         >
           &times;
         </button>
       ) : null}
 
-      {confirmOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={
-            isVideo ? "Delete video confirmation" : "Delete photo confirmation"
-          }
-          className="absolute inset-0 z-10 flex flex-col justify-center gap-3 rounded-md bg-[var(--surface-card)] px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
-          data-testid="media-delete-confirm"
-        >
-          <p className="m-0 text-center text-[13px] font-medium text-[var(--text-primary)]">
-            Delete this {isVideo ? "video" : "photo"}?
-          </p>
-          <div className="flex items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => setConfirmOpen(false)}
-              className="rounded px-3 py-1 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmOpen(false);
-                onDelete?.();
-              }}
-              className="rounded bg-[var(--destructive)] px-3 py-1 text-[11px] font-medium text-[var(--on-destructive)] hover:brightness-110"
-              data-testid="media-delete-confirm-button"
-            >
-              Confirm
-            </button>
-          </div>
-        </div>
-      ) : null}
+      {confirmDialog}
     </div>
   );
 }

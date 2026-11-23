@@ -10,6 +10,8 @@ type Props = {
   isActive: boolean;
   onActivate: () => void;
   onClose?: () => void;
+  /** Double-click on a walkthrough tab's name renames it. */
+  onRename?: () => void;
   compactHome?: boolean;
 };
 
@@ -28,6 +30,7 @@ function DrawingTab({
   isActive,
   onActivate,
   onClose,
+  onRename,
 }: Props & { tab: Extract<TabId, { kind: "walkthrough" }> }) {
   const {
     attributes,
@@ -74,9 +77,12 @@ function DrawingTab({
         {...attributes}
         {...listeners}
         aria-current={isActive ? "page" : undefined}
-        data-tip={name}
+        data-tip={onRename ? `${name} · double-click to rename` : name}
         data-tip-side="below"
         onClick={onActivate}
+        // Rename was only in Home's card menu; nothing inside an open
+        // walkthrough could change its name.
+        onDoubleClick={onRename}
         className="h-full min-w-0 flex-1 cursor-grab truncate pl-[19px] text-left active:cursor-grabbing"
       >
         {name}

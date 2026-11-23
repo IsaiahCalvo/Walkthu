@@ -64,6 +64,8 @@ export type PinOverlayProps = {
   pageIndex: number;
   nodes: readonly NodeRecord[];       // already filtered to (floorId, pageIndex) by parent
   allNodeCount?: number;
+  /** The name a Node placed now gets; see nextDefaultNodeTitle. */
+  nextNodeTitle?: string;
   overlayState: PinOverlayInteractionState;
   dispatch: Dispatch<PinLayerAction>;
   selectedNodeTypeId?: string | null;
@@ -249,6 +251,7 @@ function PinOverlayComponent({
   pageIndex,
   nodes,
   allNodeCount = nodes.length,
+  nextNodeTitle = nextDefaultNodeTitleFromCount(allNodeCount),
   overlayState,
   dispatch,
   selectedNodeTypeId = null,
@@ -373,7 +376,7 @@ function PinOverlayComponent({
       node: {
         id: tempId,
         floor_id: coord.floorId,
-        title: nextDefaultNodeTitleFromCount(allNodeCount),
+        title: nextNodeTitle,
         nodeTypeId: selectedNodeTypeId,
         pageIndex: coord.pageIndex,
         xPct: coord.xPct,
@@ -415,7 +418,7 @@ function PinOverlayComponent({
           tempId,
           ...input,
           nodeTypeId: selectedNodeTypeId ?? null,
-          title: nextDefaultNodeTitleFromCount(allNodeCount),
+          title: nextNodeTitle,
           placedAt: new Date().toISOString(),
         })
       ) {
@@ -1052,6 +1055,7 @@ export function arePinOverlayPropsEqual(
     previous.floorId !== next.floorId ||
     previous.pageIndex !== next.pageIndex ||
     previous.allNodeCount !== next.allNodeCount ||
+    previous.nextNodeTitle !== next.nextNodeTitle ||
     previous.dispatch !== next.dispatch ||
     previous.selectedNodeTypeId !== next.selectedNodeTypeId ||
     previous.nodeTypeById !== next.nodeTypeById ||

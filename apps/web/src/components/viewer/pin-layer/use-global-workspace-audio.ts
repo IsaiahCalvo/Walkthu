@@ -98,6 +98,7 @@ export type GlobalWorkspaceAudioTabState = {
   transcriptionButtonLabel: string | null;
   transcriptionError: string | null;
   transcriptionJobMessage: string | null;
+  transcriptionUnavailableReason: string | null;
   transcriptionWarning: string | null;
   visibleTranscript: string | null;
   visibleTranscriptCues: TranscriptCue[];
@@ -690,6 +691,7 @@ export function useGlobalWorkspaceAudio({
       transcriptionButtonLabel: transcription.transcriptionButtonLabel,
       transcriptionError: transcription.transcriptionError,
       transcriptionJobMessage: transcription.transcriptionJobMessage,
+      transcriptionUnavailableReason: transcription.transcriptionUnavailableReason,
       transcriptionWarning,
       visibleTranscript,
       visibleTranscriptCues,

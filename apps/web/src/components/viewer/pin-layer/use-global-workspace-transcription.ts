@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranscriptionReady } from "@/components/transcription-ready-context";
+import { canTranscribeWith } from "@/lib/transcription-ready";
 import {
   useCallback,
   useEffect,
@@ -83,8 +85,14 @@ export function useGlobalWorkspaceTranscription({
   const transcriptionJobMessage = messageForAiJob(transcriptionJob);
   const durableTranscriptionError = errorForAiJob(transcriptionJob);
   const transcriptionButtonLabel = buttonLabelForAiJob(transcriptionJob);
+  const transcriptionReady = useTranscriptionReady();
+  const serverCanTranscribe = canTranscribeWith(
+    { cloud: transcriptionReady.cloud && cloudAllowed, local: transcriptionReady.local },
+    transcriptionMode,
+  );
   const canRunTranscription =
     enabled &&
+    serverCanTranscribe &&
     !hasActiveRecording &&
     recordingId !== null &&
     !activeJobDisablesTranscription &&
@@ -266,6 +274,11 @@ export function useGlobalWorkspaceTranscription({
 
   return {
     canRunTranscription,
+    transcriptionUnavailableReason: serverCanTranscribe
+      ? null
+      : transcriptionReady.cloud && !cloudAllowed
+        ? "Transcription isn’t part of this plan."
+        : "Transcription isn’t turned on yet. Your recording is saved, and you can transcribe it once it is.",
     status,
     transcriptionButtonLabel,
     transcriptionError: transcriptionError ?? durableTranscriptionError,

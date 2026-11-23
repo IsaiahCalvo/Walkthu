@@ -267,6 +267,20 @@ export function HomeTabContent({
     };
   }, []);
 
+  useEffect(
+    () =>
+      // A rename from a walkthrough's tab shows on its Home card too.
+      addWalkthroughEventListener("walkthrough.renamed", (event) => {
+        const { walkthroughId, name } = event.detail;
+        setVisibleWalkthroughs((prev) =>
+          prev.some((item) => item.id === walkthroughId && item.name !== name)
+            ? prev.map((item) => (item.id === walkthroughId ? { ...item, name } : item))
+            : prev,
+        );
+      }),
+    [],
+  );
+
   useEffect(() => {
     // Fetch and evaluate the viewer's code while Home sits idle, so the first
     // open in this session doesn't wait on it.

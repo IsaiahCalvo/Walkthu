@@ -19,6 +19,10 @@ import {
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import type { TabActions, TabState } from "./tab-state";
+import { renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
+import { RenameWalkthroughDialog } from "@/components/upload/home/rename-walkthrough-dialog";
+import { orUnreachable } from "@/lib/server-reach";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { AvatarMenu } from "./avatar-menu";
 import { TabPill } from "./tab-pill";
 
@@ -54,6 +58,16 @@ export function TabStrip({
 }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const [compactHome, setCompactHome] = useState(false);
+  const [renaming, setRenaming] = useState<{ walkthroughId: string; name: string } | null>(
+    null,
+  );
+  async function saveRename(walkthroughId: string, name: string): Promise<string | null> {
+    const result = await orUnreachable(renameWalkthroughAction({ walkthroughId, name }));
+    if (!result.ok) return result.reason;
+    // The tab, Home's card and the viewer all listen for this.
+    dispatchWalkthroughEvent("walkthrough.renamed", { walkthroughId, name });
+    return null;
+  }
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, {
@@ -144,6 +158,9 @@ export function TabStrip({
                         onActivateWalkthrough(tab.walkthroughId, index);
                       }}
                       onClose={() => actions.closeTab(index)}
+                      onRename={() =>
+                        setRenaming({ walkthroughId: tab.walkthroughId, name: tab.name })
+                      }
                     />
                   ),
               )}
@@ -152,6 +169,13 @@ export function TabStrip({
         </DndContext>
       </div>
       <AvatarMenu user={user} />
+      {renaming ? (
+        <RenameWalkthroughDialog
+          initialName={renaming.name}
+          onSave={(name) => saveRename(renaming.walkthroughId, name)}
+          onClose={() => setRenaming(null)}
+        />
+      ) : null}
     </div>
   );
 }
