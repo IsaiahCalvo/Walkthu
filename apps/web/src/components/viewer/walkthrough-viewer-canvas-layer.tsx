@@ -160,6 +160,7 @@ export function WalkthroughViewerCanvasLayer({
                 : undefined
             }
             nodeContentAuditComplete={initialData.nodeContentAuditComplete}
+            notesLoaded={initialData.detailLevel !== "initial"}
             walkthroughNotes={initialData.walkthroughNotes}
             dispatchRef={pinLayerDispatchRef}
             zoom={transform.scale}

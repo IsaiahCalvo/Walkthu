@@ -419,7 +419,6 @@ function SelectionCheckbox({
       checked={selected}
       onChange={onSelect}
       className="h-[14px] w-[14px] shrink-0"
-      style={{ accentColor: "var(--ink)" }}
     />
   );
 }

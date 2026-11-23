@@ -101,6 +101,25 @@ describe("usePopupNotes", () => {
     window.localStorage.clear();
   });
 
+  it("shows a saved note that arrives after the popup opened", () => {
+    const { rerender } = render(<HookHarness notes={null} />);
+    expect(screen.getByTestId("content").textContent).toBe("");
+
+    rerender(<HookHarness notes={{ text: NON_EMPTY_DOC }} />);
+
+    expect(screen.getByTestId("content").textContent).toBe(NON_EMPTY_DOC);
+  });
+
+  it("keeps what the person typed when the saved note arrives later", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<HookHarness notes={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+
+    rerender(<HookHarness notes={{ text: NON_EMPTY_DOC }} />);
+
+    expect(screen.getByTestId("content").textContent).toBe(EMPTY_DOC);
+  });
+
   it("prefers a local node draft over recent session text and saved notes", () => {
     window.localStorage.setItem(
       draftKey.node("walkthrough-1", "node-1", "notes"),

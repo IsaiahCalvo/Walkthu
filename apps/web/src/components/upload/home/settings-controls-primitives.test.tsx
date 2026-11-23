@@ -45,11 +45,13 @@ describe("settings pick row", () => {
 });
 
 describe("settings fields", () => {
-  it("firm up under the mouse and turn coral with focus, from classes an inline style can't beat", () => {
+  it("take the hover tint and a grey focus line, never coral, from classes an inline style can't beat", () => {
     render(<TextInput value="" onChange={() => undefined} placeholder="Your name" />);
     const field = screen.getByPlaceholderText("Your name");
-    expect(field.className).toContain("[&:read-write:hover]:border-[var(--edge)]");
-    expect(field.className).toContain("[&:read-write:focus]:border-[var(--accent)]");
+    expect(field.className).toContain("border-[var(--edge)]");
+    expect(field.className).toContain("[&:read-write:hover]:shadow-[inset_0_0_0_100px_var(--state-hover)]");
+    expect(field.className).toContain("[&:read-write:focus]:border-[var(--text-muted)]");
+    expect(field.className).not.toContain("var(--accent)");
     expect(field.style.border).toBe("");
   });
 
@@ -57,7 +59,7 @@ describe("settings fields", () => {
     render(<SelectInput value="a" onChange={() => undefined} options={["a", "b"]} />);
     const select = screen.getByRole("combobox");
     expect(select.className).toContain("enabled:hover:shadow-[inset_0_0_0_100px_var(--state-hover)]");
-    expect(select.className).toContain("focus:border-[var(--accent)]");
+    expect(select.className).toContain("focus:border-[var(--text-muted)]");
     expect(select.style.border).toBe("");
   });
 });

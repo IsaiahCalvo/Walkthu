@@ -86,6 +86,22 @@ export function RecordingToggle({
   const isPaused = isRecording && activeRecordingPausedAt !== null;
   const displayedLevel = displayedRecordingLevel({ micLevel, isPaused });
 
+  // Leaving mid-recording, or while the recording is still uploading, loses
+  // the audio (a 29 s take was lost by closing the tab during "saving").
+  // Ask first. Only this tab's own live recorder counts, not one restored
+  // from the server.
+  useEffect(() => {
+    if (!isRecording && !isUploading) return;
+    function onBeforeUnload(event: BeforeUnloadEvent) {
+      if (!isUploading && recorderRef.current === null) return;
+      event.preventDefault();
+      // Older browsers still need a value here to show the prompt.
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isRecording, isUploading]);
+
   // Tick the elapsed-time display while recording. Updates 4×/second — fast
   // enough for an accurate `MM:SS` and easy on the React reconciler.
   useEffect(() => {

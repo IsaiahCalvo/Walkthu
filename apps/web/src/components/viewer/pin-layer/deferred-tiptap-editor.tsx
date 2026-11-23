@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useContext, useEffect, useState, type ComponentType } from "react";
+import { NotesLoadedContext } from "./notes-loaded-context";
 import type { TipTapEditorProps } from "./tiptap-editor";
 
 export function DeferredTipTapEditor(props: TipTapEditorProps) {
@@ -9,6 +10,7 @@ export function DeferredTipTapEditor(props: TipTapEditorProps) {
   );
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const notesLoaded = useContext(NotesLoadedContext);
 
   useEffect(() => {
     let active = true;
@@ -46,10 +48,10 @@ export function DeferredTipTapEditor(props: TipTapEditorProps) {
     );
   }
 
-  if (!Editor) {
+  if (!Editor || !notesLoaded) {
     return (
       <div
-        aria-label="Loading notes editor"
+        aria-label={notesLoaded ? "Loading notes editor" : "Loading notes"}
         className="h-full min-h-[84px] w-full animate-pulse rounded bg-[var(--bg-elev-1)]"
       />
     );
