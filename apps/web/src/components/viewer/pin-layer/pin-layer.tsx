@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactElement } from "react";
+import { NotesLoadedContext } from "./notes-loaded-context";
 import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
 import { PinHoverTooltip } from "./pin-hover-tooltip";
@@ -88,6 +89,8 @@ export type PinLayerProps = {
   /** Server-only content audit used until full media/notes hydrate. */
   nodeContentAudit?: Record<string, NodeContentAudit>;
   nodeContentAuditComplete?: boolean;
+  /** False until the full load brings notes; note editors wait for it. */
+  notesLoaded?: boolean;
   /** Walkthrough-wide notes row — walkthroughId set, nodeId/floorId null (D-33). */
   walkthroughNotes?: NoteRecord | null;
   /**
@@ -151,6 +154,7 @@ export function PinLayer({
   nodeNotes = {},
   nodeContentAudit,
   nodeContentAuditComplete,
+  notesLoaded = true,
   walkthroughNotes = null,
   dispatchRef,
   zoom = 1,
@@ -327,7 +331,7 @@ export function PinLayer({
   // PinLayer renders <PinOverlay> components portalled into each [data-page-key]
   // wrapper found in the DOM.
   return (
-    <>
+    <NotesLoadedContext.Provider value={notesLoaded}>
       <SelectedNodeToolbar
         walkthroughId={walkthroughId}
         node={!readonly && (activeTool === "select" || activeTool === "pan")
@@ -520,6 +524,6 @@ export function PinLayer({
         onClose={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
         onAttached={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
       />
-    </>
+    </NotesLoadedContext.Provider>
   );
 }

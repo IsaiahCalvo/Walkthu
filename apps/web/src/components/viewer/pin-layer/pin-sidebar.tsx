@@ -87,6 +87,7 @@ export function PinSidebar({
     titleVal: node?.title ?? "",
     notesContent: initialNotesContent,
     noteCounted: !isNotesEmpty(initialNotesContent),
+    syncedSource: initialNotesContent,
   }));
 
   // 03.5-09g: lightbox state — reused on every nodeId; reset on node change.
@@ -100,6 +101,21 @@ export function PinSidebar({
       titleVal: node?.title ?? "",
       notesContent: initialNotesContent,
       noteCounted: !isNotesEmpty(initialNotesContent),
+      syncedSource: initialNotesContent,
+    });
+  } else if (initialNotesContent !== sidebarState.syncedSource) {
+    // The saved note landed after the sidebar opened. Show it unless the
+    // person has typed since, so a keystroke can't save over it.
+    const untouched = sidebarState.notesContent === sidebarState.syncedSource;
+    setSidebarState({
+      ...sidebarState,
+      syncedSource: initialNotesContent,
+      ...(untouched
+        ? {
+            notesContent: initialNotesContent,
+            noteCounted: !isNotesEmpty(initialNotesContent),
+          }
+        : null),
     });
   }
   const titleVal = sidebarState.titleVal;

@@ -30,11 +30,24 @@ export function readDraft(key: string): string | null {
   }
 }
 
+/** Drafts typed since this page loaded, as opposed to left from an earlier visit. */
+const writtenThisVisit = new Set<string>();
+
+/**
+ * True for a draft left from an earlier visit (a crash, a closed tab): only
+ * that one is "restored". A brand-new Node whose Tag was typed a moment ago
+ * showed "unsaved draft restored" when its popup opened again.
+ */
+export function isRestoredDraft(key: string): boolean {
+  return !writtenThisVisit.has(key) && readDraft(key) !== null;
+}
+
 /**
  * Write a draft to localStorage. Silently logs on failure in dev (quota exceeded, etc.).
  */
 export function writeDraft(key: string, value: string): void {
   if (typeof window === "undefined") return;
+  writtenThisVisit.add(key);
   try {
     window.localStorage.setItem(key, value);
   } catch (e) {
