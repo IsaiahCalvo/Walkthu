@@ -6,7 +6,8 @@ import { textBoxFrame, textFont, type TextFormat } from "@/lib/text-format";
 import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
 import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
-import { PDFName } from "pdf-lib";
+import { PDFHexString, PDFName } from "pdf-lib";
+import { rotatedTextAppearance } from "./rotated-text-appearance";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
 import { measureLabelPt } from "@/lib/measure/measure-scale";
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
@@ -41,6 +42,7 @@ import {
   registerAnnotationDict,
 } from "./pdf-export-shared";
 import {
+  ellipseAppearancePath,
   pdfNumberToken,
   registerNormalAppearance,
   strokePaddedPdfRect,
@@ -413,19 +415,7 @@ export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
   const bottom = geometryRect.y1 - rect.y1;
   const width = geometryRect.x2 - geometryRect.x1;
   const height = geometryRect.y2 - geometryRect.y1;
-  const cx = left + width / 2;
-  const cy = bottom + height / 2;
-  const rx = width / 2;
-  const ry = height / 2;
-  const k = 0.552284749831;
-  const ellipsePath = [
-    `${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy)} m`,
-    `${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy + k * ry)} ${pdfNumberToken(cx + k * rx)} ${pdfNumberToken(cy + ry)} ${pdfNumberToken(cx)} ${pdfNumberToken(cy + ry)} c`,
-    `${pdfNumberToken(cx - k * rx)} ${pdfNumberToken(cy + ry)} ${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy + k * ry)} ${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy)} c`,
-    `${pdfNumberToken(cx - rx)} ${pdfNumberToken(cy - k * ry)} ${pdfNumberToken(cx - k * rx)} ${pdfNumberToken(cy - ry)} ${pdfNumberToken(cx)} ${pdfNumberToken(cy - ry)} c`,
-    `${pdfNumberToken(cx + k * rx)} ${pdfNumberToken(cy - ry)} ${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy - k * ry)} ${pdfNumberToken(cx + rx)} ${pdfNumberToken(cy)} c`,
-    "h",
-  ].join("\n");
+  const ellipsePath = ellipseAppearancePath(left, bottom, width, height);
   const appearance = registerNormalAppearance({
     pdfDoc,
     rect,
@@ -697,7 +687,8 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
         }
       : {}),
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-    Contents: pdfString(annotation.value),
+    ...(annotation.corners ? rotatedTextAppearance(annotation,ctx) : {}),
+    Contents: annotation.corners ? PDFHexString.fromText(annotation.value) : pdfString(annotation.value),
     // DA names one of the standard fonts and, when the box has a border,
     // its color as the stroke color.
     DA: pdfString(

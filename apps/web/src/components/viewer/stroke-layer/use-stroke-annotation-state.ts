@@ -1,5 +1,7 @@
 "use client";
 
+import { replaceMarkSelection } from "../selection/replace-mark-selection";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   addWalkthroughEventListener,
@@ -77,6 +79,9 @@ export function useStrokeAnnotationState(
         next.set(annotation.id, annotation);
         return next;
       });
+      setSelectedAnnotationIds((current) => current.has(tempId)
+        ? new Set(Array.from(current, (id) => id === tempId ? annotation.id : id))
+        : current);
     },
     [],
   );
@@ -179,6 +184,12 @@ export function useStrokeAnnotationState(
       next.delete(annotationId);
       return next;
     });
+    setSelectedAnnotationIds((current) => {
+      if (!current.has(annotationId)) return current;
+      const next = new Set(current);
+      next.delete(annotationId);
+      return next;
+    });
   }, []);
 
   const markAnnotationDeleted = useCallback((annotationId: string) => {
@@ -237,10 +248,7 @@ export function useStrokeAnnotationState(
       const annotationIds = withGroups([annotationId]);
       setSelectedAnnotationIds(new Set(annotationIds));
       if (walkthroughId && ownsActiveViewer) {
-        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
-          walkthroughId,
-          annotationIds,
-        });
+        replaceMarkSelection(walkthroughId, {nativeIds:annotationIds});
       }
       console.log("[draw:canvas:annotation-selected]", { annotationId });
     },
@@ -283,7 +291,7 @@ export function useStrokeAnnotationState(
     };
   }, [markAnnotationsDeletedFromEvent, ownsActiveViewer, walkthroughId, withGroups]);
 
-  const effectiveByPage = useMemo(
+  const recordsByPage = useMemo(
     () =>
       mergeEffectiveAnnotations(
         loadedAnnotationsByPage,
@@ -299,6 +307,20 @@ export function useStrokeAnnotationState(
     ],
   );
 
+  // A stored page scale is sheet metadata. Keep it out of pick, paint and markup lists.
+  const { effectiveByPage, scaleRecords } = useMemo(() => {
+    const effectiveByPage: Record<string, AnnotationRecord[]> = {};
+    const scaleRecords: Record<string, AnnotationRecord> = {};
+    for (const [page, rows] of Object.entries(recordsByPage)) {
+      effectiveByPage[page] = rows.filter((row) => {
+        if (!row.stroke.pageScale) return true;
+        if (!scaleRecords[page] || row.updated_at >= scaleRecords[page].updated_at) scaleRecords[page] = row;
+        return false;
+      });
+    }
+    return { effectiveByPage, scaleRecords };
+  }, [recordsByPage]);
+
   useEffect(() => {
     effectiveByPageRef.current = effectiveByPage;
   }, [effectiveByPage]);
@@ -313,6 +335,7 @@ export function useStrokeAnnotationState(
 
   return {
     effectiveByPage,
+    scaleRecords,
     selectedAnnotationIds,
     addOptimisticAnnotation,
     replaceOptimisticAnnotation,

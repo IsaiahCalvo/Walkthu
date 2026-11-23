@@ -19,9 +19,11 @@ import {
 import type { AnnotationRecord, NodeRecord } from "@/lib/walkthroughs";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { useStrokeAnnotationState } from "../stroke-layer/use-stroke-annotation-state";
-import type { PinLayerAction } from "./pin-state";
+import { INITIAL_PIN_STATE, pinReducer, type PinLayerAction } from "./pin-state";
+import { replaceMarkSelection } from "../selection/replace-mark-selection";
 import {
   useAnnotationSelectionChangedEvent,
+  useDirectMarkSelection,
   useAvailableAnnotationIds,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
@@ -32,6 +34,37 @@ afterEach(() => {
 });
 
 describe("active viewer annotation events", () => {
+  it("hands direct picks between native marks, imported marks, and nodes while retaining mixed marquee results", () => {
+    let state = pinReducer(INITIAL_PIN_STATE, {type:"PIN_SELECTED",pinId:"node"});
+    const dispatch = (action:PinLayerAction) => { state = pinReducer(state,action); };
+    function Handoff() {
+      useDirectMarkSelection(dispatch);
+      return null;
+    }
+    render(<ViewerActiveStateProvider value={{walkthroughId:"walk-a",isActive:true}}><Handoff /></ViewerActiveStateProvider>);
+    const imported = vi.fn();
+    window.addEventListener("walkthrough.pdfAnnotations.selection.changed",imported);
+    try {
+      act(() => replaceMarkSelection("walk-a",{nativeIds:["line"]}));
+      expect([...state.selectedPinIds]).toEqual([]);
+      expect([...state.selectedAnnotationIds]).toEqual(["line"]);
+      expect(imported.mock.lastCall?.[0].detail.annotationIds).toEqual([]);
+      act(() => replaceMarkSelection("walk-a",{importedIds:["pdf-square"],pageKey:"floor:0"}));
+      expect([...state.selectedAnnotationIds]).toEqual([]);
+      expect(imported.mock.lastCall?.[0].detail.annotationIds).toEqual(["pdf-square"]);
+      act(() => {
+        dispatch({type:"MARQUEE_SELECTION_REPLACED",pinIds:["node"],annotationIds:["line"]});
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed",{walkthroughId:"walk-a",annotationIds:["line"]});
+        dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed",{walkthroughId:"walk-a",annotationIds:["pdf-square"]});
+        replaceMarkSelection("other-walkthrough",{nativeIds:["other"]});
+      });
+      expect([...state.selectedPinIds]).toEqual(["node"]);
+      expect([...state.selectedAnnotationIds]).toEqual(["line"]);
+    } finally {
+      window.removeEventListener("walkthrough.pdfAnnotations.selection.changed",imported);
+    }
+  });
+
   it("ignores annotation events that have no detail payload", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     render(

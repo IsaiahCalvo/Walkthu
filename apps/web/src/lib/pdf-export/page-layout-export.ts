@@ -119,7 +119,7 @@ export function placeImportedEditsOnCopies(
     if (!isAddedPageIndex(edit.pageIndex)) return [edit];
     const added = placed.get(edit.pageIndex);
     if (!added || added.copyOf === undefined) return [];
-    const match = PDFJS_REF.exec(edit.sourceId);
+    const match = PDFJS_REF.exec(edit.copySourceId ?? edit.sourceId);
     const sourceRefs = annotRefs(pdfDoc.getPage(added.copyOf));
     const index = match
       ? sourceRefs.findIndex(
@@ -135,7 +135,7 @@ export function placeImportedEditsOnCopies(
       throw new PdfExportError("An imported PDF edit no longer matches the source PDF.");
     }
     const sourceId = `${copied.objectNumber}R${copied.generationNumber ? copied.generationNumber : ""}`;
-    return [{ ...edit, pageIndex: added.at, sourceId }];
+    return [{ ...edit, pageIndex: added.at, ...(edit.copySourceId ? { copySourceId: sourceId } : { sourceId }) }];
   });
 }
 

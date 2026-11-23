@@ -1,5 +1,7 @@
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
+import { cookies } from "next/headers";
 import Link from "next/link";
+import { SIGN_IN_EMAIL_COOKIE } from "@/lib/sign-in-email-cookie";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
@@ -42,6 +44,9 @@ type AuthPageProps = {
 
 export default async function AuthPage({ searchParams }: AuthPageProps) {
   const { error, view, next: nextParam, domain } = await searchParams;
+  const typedEmail = error
+    ? ((await cookies()).get(SIGN_IN_EMAIL_COOKIE)?.value ?? "")
+    : "";
   // Where sign-in returns to, such as a Company invite. Home when unset.
   const next = safeNextPath(nextParam);
   const nextField =
@@ -182,6 +187,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                   type="email"
                   required
                   autoComplete="email"
+                  defaultValue={typedEmail}
                   placeholder="you@example.com"
                   className={AUTH_INPUT}
                 />

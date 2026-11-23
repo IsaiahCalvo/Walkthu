@@ -1,11 +1,23 @@
-// Comments on marks (Nightly, flag "mark-comments"), after Survey's
-// services/markComments.js. A thread is its first comment plus the replies
-// that point at it; it hangs off one annotation (annotationId) or a page.
-// Rows live in annotation_comments and are written only through the
-// database functions in migration 20261116070000_kal_610_annotation_comments.
-
 export const COMMENT_MAX_CHARS = 4000;
 export const COMMENT_MAX_MENTIONS = 20;
+
+export type ImportedCommentMark = {
+  assetId: string;
+  sourceAssetId: string;
+  sourceId: string;
+  subtype: "Square" | "Circle";
+};
+
+export type ImportedCommentTarget = { floorId: string; pageIndex: number; importedMark: ImportedCommentMark };
+
+export function readImportedCommentMark(value: unknown): ImportedCommentMark | null {
+  if (!value || typeof value !== "object") return null;
+  const mark = value as Partial<ImportedCommentMark>;
+  const { assetId, sourceAssetId, sourceId, subtype } = mark;
+  if (typeof assetId !== "string" || typeof sourceAssetId !== "string" || typeof sourceId !== "string"
+    || (subtype !== "Square" && subtype !== "Circle")) return null;
+  return { assetId, sourceAssetId, sourceId, subtype };
+}
 
 export type AnnotationComment = {
   id: string;
@@ -14,6 +26,7 @@ export type AnnotationComment = {
   annotationId: string | null;
   floorId: string;
   pageIndex: number;
+  importedMark?: ImportedCommentMark | null;
   authorId: string | null;
   body: string;
   mentions: string[];
@@ -39,7 +52,7 @@ export type CommentThread = {
 };
 
 export const COMMENT_COLUMNS =
-  "id,walkthrough_id,thread_id,annotation_id,floor_id,page_index,author_id,body,mentions,created_at,edited_at,deleted_at,resolved_at,resolved_by";
+  "id,walkthrough_id,thread_id,annotation_id,imported_mark,floor_id,page_index,author_id,body,mentions,created_at,edited_at,deleted_at,resolved_at,resolved_by";
 
 export function mapCommentRow(row: Record<string, unknown>): AnnotationComment {
   const text = (value: unknown) => (typeof value === "string" && value ? value : null);
@@ -48,6 +61,7 @@ export function mapCommentRow(row: Record<string, unknown>): AnnotationComment {
     walkthroughId: String(row.walkthrough_id),
     threadId: text(row.thread_id),
     annotationId: text(row.annotation_id),
+    importedMark: readImportedCommentMark(row.imported_mark),
     floorId: String(row.floor_id),
     pageIndex: Number(row.page_index) || 0,
     authorId: text(row.author_id),

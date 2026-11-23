@@ -84,7 +84,7 @@ describe("StrokeLayer measure tools", () => {
 
   // A 36" x 24" sheet drawn 1000 x 500 px on screen (see the mocked rect).
   function layer(
-    activeTool: "measure-length" | "measure-area",
+    activeTool: "measure-length" | "measure-area" | "measure-perimeter",
     annotations: AnnotationRecord[] = [],
   ) {
     return (
@@ -150,8 +150,10 @@ describe("StrokeLayer measure tools", () => {
     };
   }
 
-  it("asks for the scale on a sheet's first measurement and calibrates from the line", async () => {
+  it("opens Page scale immediately and calibrates from a drawn line", async () => {
     const svg = await renderLayer("measure-length");
+    fireEvent(window, new CustomEvent(MEASURE_SET_SCALE_EVENT));
+    fireEvent.click(screen.getByRole("button", { name: "Calibrate with a line" }));
     // 250 px to 750 px of a 1000 px-wide 36" sheet: 18 paper inches.
     click(svg, 250, 250);
     fireEvent.pointerMove(svg, { pointerId: 1, clientX: 750, clientY: 250 });
@@ -189,19 +191,41 @@ describe("StrokeLayer measure tools", () => {
     expect(screen.queryByTestId("measure-scale-prompt")).toBeNull();
   });
 
+  it("keeps an unfinished perimeter, previews its closing edge, and commits it at the first tick", async () => {
+    const svg = await renderLayer("measure-perimeter");
+    click(svg, 100, 100);
+    click(svg, 400, 100);
+    fireEvent.keyDown(window, { key: "Enter" });
+    expect(svg.querySelectorAll("[data-path-corner]")).toHaveLength(2);
+    click(svg, 400, 400);
+    const draft = svg.querySelector('[data-path-draft="measure-perimeter"]');
+    expect(draft?.querySelector("path")?.getAttribute("d")).toMatch(/ Z$/);
+    expect(draft?.querySelectorAll("[data-path-finish]")).toHaveLength(2);
+    fireEvent.pointerDown(draft!.querySelector('[data-path-finish="close"]')!, { pointerId: 1, button: 0 });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    const stroke = createAnnotationAction.mock.calls[0]![0].stroke;
+    expect(stroke.measure).toEqual({ kind: "perimeter" });
+    expect(stroke.points.at(-1)).toEqual(stroke.points[0]);
+  });
+
+  it("persists a scale chosen on a blank sheet without adding a visible mark", async () => {
+    await renderLayer("measure-perimeter");
+    fireEvent(window, new CustomEvent(MEASURE_SET_SCALE_EVENT));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    expect(createAnnotationAction.mock.calls[0]![0].stroke).toMatchObject({
+      pageScale: quarter, opacity: 0, locked: true,
+    });
+  });
+
   it("Set scale asks again and re-stamps the sheet's measurements", async () => {
     mutateSavedAnnotationsAction.mockResolvedValue({
       ok: true,
       annotations: [{ id: "11111111-1111-4111-8111-111111111111", stroke: null, revision: 2, updatedAt: "2026-11-13T00:00:00.000Z" }],
     });
     const existing = savedMeasurement("11111111-1111-4111-8111-111111111111");
-    const svg = await renderLayer("measure-length", [existing]);
+    await renderLayer("measure-length", [existing]);
     fireEvent(window, new CustomEvent(MEASURE_SET_SCALE_EVENT));
-    click(svg, 100, 100);
-    click(svg, 300, 100);
-    click(svg, 500, 300);
-    click(svg, 500, 300);
-    // Three corners cannot calibrate, so only the printed scale is offered.
     expect(screen.queryByLabelText("Real length of the line")).toBeNull();
     fireEvent.change(screen.getByLabelText("Drawing scale"), { target: { value: "1/8" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -210,9 +234,6 @@ describe("StrokeLayer measure tools", () => {
     const operation = mutateSavedAnnotationsAction.mock.calls[0]![0].operations[0];
     expect(operation.type).toBe("update");
     expect(operation.stroke.measure.scale).toEqual(scaleFromPreset("1/8"));
-    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
-    const stroke = createAnnotationAction.mock.calls[0]![0].stroke;
-    expect(stroke.shape).toEqual({ kind: "polyline" });
-    expect(stroke.measure.scale).toEqual(scaleFromPreset("1/8"));
+    expect(createAnnotationAction).not.toHaveBeenCalled();
   });
 });

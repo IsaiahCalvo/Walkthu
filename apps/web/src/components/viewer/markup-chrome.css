@@ -496,3 +496,120 @@
   outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
+
+/* Survey's Endings card (the Ends pill on Line and Arrow). The current head
+   and end wear Walkthru's one selected fill with an accent outline. */
+.endings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 228px;
+  padding: 6px;
+  color: var(--text-1);
+  font: 500 12px/1.2 var(--font-ui);
+}
+.endings__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.endings__title { font-weight: 600; }
+.endings__switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--surface-3);
+}
+.endings__side {
+  min-width: 48px;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--motion-state, 150ms) var(--ease-state, ease-out), color var(--motion-state, 150ms) var(--ease-state, ease-out);
+}
+.endings__side.is-current {
+  color: var(--text-1);
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.endings__row,
+.endings__grid {
+  display: grid;
+  grid-template-columns: repeat(5, 40px) auto;
+  gap: 4px;
+  align-items: center;
+}
+.endings__grid { grid-template-columns: repeat(5, 40px); }
+.endings__tile,
+.endings__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--text-1);
+  cursor: pointer;
+  transition: background-color var(--motion-state, 150ms) var(--ease-state, ease-out);
+}
+.endings__more {
+  width: 28px;
+  background: transparent;
+  color: var(--text-2);
+}
+.endings__more.is-open svg { transform: rotate(180deg); }
+@media (hover: hover) {
+  /* Tiles rest on raised-2 inside a raised card, so hover steps on to the
+     firmer grey, never back down. */
+  .endings__tile:not(.is-current):hover,
+  .endings__more:hover,
+  .endings__side:not(.is-current):hover { background: var(--border-2); color: var(--text-1); }
+}
+.endings__tile:active,
+.endings__more:active,
+.endings__side:active {
+  background: var(--pressed);
+  transition-duration: 0ms;
+}
+.endings__tile.is-current {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+.endings__tile:focus-visible,
+.endings__more:focus-visible,
+.endings__side:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Centre Draw, Shapes and Text as a group. Reserve room for the widest tool set
+   and both pin controls before centring, so a switch never moves its trigger. */
+.viewer-tool-groups {
+  margin-inline-start: clamp(0px, calc(50% - 165px), calc(100% - 610px));
+}
+
+/* Measure the live PDF under a centred sheet until its paper size is known.
+   Only the page content waits. The toolbar and both rails can be used at once. */
+[data-fitting-pdf] [data-testid="pdf-renderer"] { opacity: 0; pointer-events: none; }
+[data-fitting-pdf]::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  margin: auto;
+  height: calc(100% - 32px);
+  aspect-ratio: 612 / 792;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  background: var(--bg-elev-1);
+  border-radius: 4px;
+  pointer-events: none;
+}

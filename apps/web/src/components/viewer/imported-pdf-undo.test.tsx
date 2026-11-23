@@ -30,7 +30,7 @@ const ASSET = "33333333-3333-4333-8333-333333333333";
 
 const before: PdfImportedAnnotation = {
   id: "ink-1",
-  subtype: "Ink",
+  subtype: "Square",
   label: "Ink mark",
   contents: "Ink mark",
   left: 10,
@@ -43,7 +43,7 @@ const before: PdfImportedAnnotation = {
   originalRect: [10, 20, 40, 60],
   metadata: {},
 };
-const after = { ...before, left: 50 };
+const after = { ...before, left: 50, style: { color: "#ff9900", fillColor: "none" } };
 
 function savedRow(leftPct: number, revision: number) {
   return {
@@ -66,13 +66,44 @@ function Page({ applied }: { applied: (edits: unknown) => void }) {
     applyPersistedEdits: applied,
   });
   return (
-    <button
-      type="button"
-      onClick={() => void actions.commitEdit({ before, after })}
-    >
-      Move
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => void actions.commitEdit({ before, after })}
+      >
+        Move
+      </button>
+      <button type="button" onClick={() => void actions.commitEdit({
+        before: { ...after, editRevision: 1 }, after: { ...after, rotation: 37, editRevision: 1 },
+      })}>Rotate</button>
+    </>
   );
+}
+
+function openPage() {
+  const applied = vi.fn();
+  render(
+    <ViewerActiveStateProvider
+      value={{ walkthroughId: WALK, isActive: true }}
+    >
+      <ViewerHistoryProvider walkthroughId={WALK}>
+        <ImportedPdfAnnotationEditProvider
+          walkthroughId={WALK}
+          floors={[
+            {
+              id: FLOOR,
+              active_asset_id: ASSET,
+              floor_assets: [{ id: ASSET }],
+            },
+          ]}
+        >
+          <Page applied={applied} />
+        </ImportedPdfAnnotationEditProvider>
+      </ViewerHistoryProvider>
+    </ViewerActiveStateProvider>,
+  );
+
+  return applied;
 }
 
 async function press(direction: "undo" | "redo") {
@@ -89,32 +120,11 @@ afterEach(() => {
 
 describe("undo for imported PDF markup edits", () => {
   it("moves the markup back on undo and forward again on redo", async () => {
-    const applied = vi.fn();
-    render(
-      <ViewerActiveStateProvider
-        value={{ walkthroughId: WALK, isActive: true }}
-      >
-        <ViewerHistoryProvider walkthroughId={WALK}>
-          <ImportedPdfAnnotationEditProvider
-            walkthroughId={WALK}
-            floors={[
-              {
-                id: FLOOR,
-                active_asset_id: ASSET,
-                floor_assets: [{ id: ASSET }],
-              },
-            ]}
-          >
-            <Page applied={applied} />
-          </ImportedPdfAnnotationEditProvider>
-        </ViewerHistoryProvider>
-      </ViewerActiveStateProvider>,
-    );
-
+    const applied = openPage();
     mocks.commit.mockResolvedValueOnce({
       ok: true,
       idempotent: false,
-      edits: [savedRow(0.5, 1)],
+      edits: [{ ...savedRow(0.5, 1), style: after.style }],
     });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Move" }));
@@ -123,7 +133,7 @@ describe("undo for imported PDF markup edits", () => {
     mocks.commit.mockResolvedValueOnce({
       ok: true,
       idempotent: false,
-      edits: [savedRow(0.1, 2)],
+      edits: [{ ...savedRow(0.1, 2), style: {} }],
     });
     await press("undo");
     const undoCall = mocks.commit.mock.calls[1]![0];
@@ -132,6 +142,7 @@ describe("undo for imported PDF markup edits", () => {
       expectedRevision: 1,
       hidden: false,
     });
+    expect(undoCall.edits[0].style).toEqual({});
     expect(undoCall.edits[0].box.leftPct).toBeCloseTo(0.1);
     expect(applied).toHaveBeenLastCalledWith([
       expect.objectContaining({ revision: 2 }),
@@ -140,14 +151,39 @@ describe("undo for imported PDF markup edits", () => {
     mocks.commit.mockResolvedValueOnce({
       ok: true,
       idempotent: false,
-      edits: [savedRow(0.5, 3)],
+      edits: [{ ...savedRow(0.5, 3), style: after.style }],
     });
     await press("redo");
     const redoCall = mocks.commit.mock.calls[2]![0];
+    expect(redoCall.edits[0].style).toEqual(after.style);
     expect(redoCall.edits[0].expectedRevision).toBe(2);
     expect(redoCall.edits[0].box.leftPct).toBeCloseTo(0.5);
     expect(applied).toHaveBeenLastCalledWith([
       expect.objectContaining({ revision: 3 }),
     ]);
   });
+  it("can undo and redo a style change followed by a rotation without accepting another writer's revision", async () => {
+    let revision = 0;
+    mocks.commit.mockImplementation(async ({ edits: [edit] }) => {
+      if (edit.expectedRevision !== revision) return { ok: false, reason: "Stale revision" };
+      revision++;
+      return { ok: true, edits: [{ ...edit, revision, updatedAt: "2026-11-19T00:00:00Z" }] };
+    });
+    const applied = openPage();
+    for (const name of ["Move", "Rotate"]) {
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name })); });
+    }
+    await press("undo");
+    expect(applied).toHaveBeenLastCalledWith([expect.objectContaining({ revision: 3, rotationDeg: 0, style: after.style })]);
+    await press("undo");
+    expect(applied).toHaveBeenLastCalledWith([expect.objectContaining({ revision: 4, rotationDeg: 0, style: {} })]);
+    await press("redo");
+    await press("redo");
+    expect(applied).toHaveBeenLastCalledWith([expect.objectContaining({ revision: 6, rotationDeg: 37, style: after.style })]);
+    revision++; // Another tab edits the same shape.
+    await press("undo");
+    expect(mocks.commit.mock.lastCall?.[0].edits[0].expectedRevision).toBe(6);
+    expect(applied).toHaveBeenCalledTimes(6);
+  });
+
 });

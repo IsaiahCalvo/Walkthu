@@ -1,3 +1,7 @@
+import { importedStyleForDash, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
+import { rgbHex } from "./pdf-imported-shape-source-paint";
+import type { ImportedShapeFrame } from "@/lib/imported-shape-frame";
+
 export type RawPdfAnnotation = {
   id?: string;
   subtype?: string;
@@ -6,7 +10,9 @@ export type RawPdfAnnotation = {
   contentsObj?: { str?: string };
   contents?: string;
   color?: Uint8ClampedArray | number[];
-  borderStyle?: { width?: number };
+  interiorColor?: Uint8ClampedArray | number[];
+  opacity?: number;
+  borderStyle?: { width?: number; style?: number; dashArray?: number[] };
   annotationFlags?: number;
   hasAppearance?: boolean;
   modificationDate?: string;
@@ -36,6 +42,9 @@ export type PdfImportedAnnotation = {
   height: number;
   rotation: number;
   hidden?: boolean;
+  copySourceId?: string;
+  style?: import("@/lib/imported-pdf-annotation-edit-contract").ImportedPdfAnnotationStyle;
+  sourceFrame?: ImportedShapeFrame;
   sourceBox?: { left: number; top: number; width: number; height: number };
   editRevision?: number;
   inkPaths?: Array<Array<{ x: number; y: number }>>;
@@ -47,6 +56,11 @@ export type PdfImportedAnnotation = {
     borderWidth?: number;
     annotationFlags?: number;
     hasAppearance?: boolean;
+    hasInteriorColor?: boolean;
+    fillColor?: string;
+    viewportScale?: number;
+    opacity?: number;
+    lineStyle?: ImportedLineStyle;
     modificationDate?: string;
   };
 };
@@ -221,6 +235,8 @@ export function mapPdfAnnotation(
     width,
     height,
     rotation: 0,
+    ...(/^(square|circle)$/i.test(subtype) && ((annotation.annotationFlags ?? 0) & 128)
+      ? { style: { locked: true } } : {}),
     sourceBox: { left, top, width, height },
     editRevision: 0,
     inkPaths,
@@ -232,6 +248,12 @@ export function mapPdfAnnotation(
       borderWidth: annotation.borderStyle?.width,
       annotationFlags: annotation.annotationFlags,
       hasAppearance: annotation.hasAppearance,
+      ...(/^(square|circle)$/i.test(subtype) ? {viewportScale} : {}),
+      ...(annotation.opacity !== undefined ? {opacity:annotation.opacity} : {}),
+      ...(annotation.borderStyle?.style===2 ? {lineStyle: importedStyleForDash(annotation.borderStyle.dashArray?.length ? annotation.borderStyle.dashArray : [3])} as const : {}),
+      ...(annotation.interiorColor && annotation.interiorColor.length >= 3 ? {
+        hasInteriorColor:true,fillColor: rgbHex(annotation.interiorColor)
+      } : {}),
       modificationDate: annotation.modificationDate,
     },
   };

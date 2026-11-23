@@ -111,15 +111,21 @@ export function WalkthroughCard({
             style={{ color: "var(--ink-muted)" }}
           >
             <StatusDot status={w.status} />
-            <span className="truncate">
-              {[statusLabel, fileType === "—" ? null : fileType, ...facts]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
+            <span className="truncate">{statusLabel}</span>
             <span className="ml-auto shrink-0 pl-2">
               {fmtUpdated(w.updated_at, updatedAtReferenceTimeMs)}
             </span>
           </div>
+          {/* The counts get their own line: beside the status and date a
+              narrow card cut them to "1 no…". */}
+          <p
+            className="truncate text-[12px] leading-[1.4]"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            {[fileType === "—" ? null : fileType, ...facts]
+              .filter(Boolean)
+              .join(" · ") || "\u00a0"}
+          </p>
         </div>
       </button>
       {moreButton}

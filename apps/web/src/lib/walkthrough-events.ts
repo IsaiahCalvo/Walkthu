@@ -166,7 +166,7 @@ export type WalkthroughBrowserEventPayloads = {
     walkthroughId?: string;
     nodeId?: string;
   };
-  "walkthrough.annotations.selection.changed": WalkthroughAnnotationSelectionPayload;
+  "walkthrough.annotations.selection.changed": WalkthroughAnnotationSelectionPayload & { directPick?: true };
   "walkthrough.annotations.available.changed": WalkthroughAnnotationSelectionPayload;
   "walkthrough.annotations.deleted": WalkthroughAnnotationSelectionPayload;
   /** Ask the stroke layer to delete these saved annotations as one undo step. */
@@ -174,6 +174,11 @@ export type WalkthroughBrowserEventPayloads = {
     historyGroupId?: string | null;
   };
   "walkthrough.pdfAnnotations.selection.changed": WalkthroughPdfAnnotationSelectionPayload;
+  "walkthrough.pdfAnnotations.paste.requested": {
+    walkthroughId: string;
+    pageKey: string;
+    at?: { xPct: number; yPct: number } | null;
+  };
   "walkthrough.stroke.style.requested": {
     walkthroughId: string;
     patch: WalkthroughStrokeStylePatch;

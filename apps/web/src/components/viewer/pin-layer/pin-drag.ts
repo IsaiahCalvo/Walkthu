@@ -9,6 +9,7 @@ import { useEffect, useRef, type RefObject } from "react";
 type DragHandlers = {
   onDragStart: (pinId: string) => void;
   onDragMove: (pinId: string, dx: number, dy: number) => void;
+  onDragCancel: () => void;
   onDragEnd: (pinId: string, finalDx: number, finalDy: number) => void | Promise<void>;
 };
 
@@ -105,7 +106,8 @@ export function usePinDrag(
       }
       pointerId = null;
       if (dragging) {
-        handlersRef.current.onDragEnd(pinId, lastDx, lastDy);
+        if (e.type === "pointercancel") handlersRef.current.onDragCancel();
+        else handlersRef.current.onDragEnd(pinId, lastDx, lastDy);
       }
       dragging = false;
     }

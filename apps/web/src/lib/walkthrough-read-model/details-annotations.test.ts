@@ -139,7 +139,7 @@ describe("walkthrough detail annotations", () => {
   });
 
   it("loads bounded imported edits grouped by exact asset and page", async () => {
-    const rows = [importedEditRow()];
+    const rows = [importedEditRow({ style: { color: "#fa3500", fillColor: "none" } })];
     const { supabase, query } = mockSupabase({ rows });
 
     await expect(
@@ -164,13 +164,14 @@ describe("walkthrough detail annotations", () => {
           },
           rotationDeg: 0,
           hidden: false,
+          style: { color: "#fa3500", fillColor: "none" },
           revision: 3,
           updatedAt: "2026-07-14T12:00:00.000Z",
         },
       ],
     });
     expect(query.select).toHaveBeenCalledWith(
-      "walkthrough_id, floor_id, asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, revision, updated_at",
+      "walkthrough_id, floor_id, asset_id, source_asset_id, page_index, source_annotation_id, left_pct, top_pct, width_pct, height_pct, rotation_deg, hidden, style, copy_source_id, revision, updated_at",
     );
     expect(query.eq).toHaveBeenCalledWith("walkthrough_id", WALKTHROUGH);
     expect(query.limit).toHaveBeenCalledWith(10_001);

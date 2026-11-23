@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useConfirmDialog } from "@/components/confirm-dialog";
 import { dragGlide, useDropGlide } from "@/lib/drag-motion";
 import {
   BOOKMARK_INDENTATION_WIDTH,
@@ -105,6 +106,8 @@ export function BookmarkRow({
     });
   };
 
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
+
   const moveFromKeyboard = (direction: BookmarkKeyboardMove) => {
     onKeyboardMove(bookmark.id, direction);
     requestAnimationFrame(() => {
@@ -116,6 +119,8 @@ export function BookmarkRow({
   };
 
   return (
+    <>
+    {confirmDialog}
     <div
       ref={setDroppableNodeRef}
       role="treeitem"
@@ -294,13 +299,13 @@ export function BookmarkRow({
             type="button"
             onClick={(event) => {
               event.stopPropagation();
-              if (
-                window.confirm(
-                  `Delete ${isFolder ? "group" : "bookmark"} "${bookmark.name}"?`,
-                )
-              ) {
-                onDeleteBookmark(bookmark.id);
-              }
+              void confirm({
+                title: `Delete ${isFolder ? "group" : "bookmark"} "${bookmark.name}"?`,
+                confirmLabel: "Delete",
+                danger: true,
+              }).then((ok) => {
+                if (ok) onDeleteBookmark(bookmark.id);
+              });
             }}
             className="flex h-[22px] w-5 shrink-0 items-center justify-center rounded hover:bg-[var(--destructive-bg)]"
             aria-label={`Delete ${isFolder ? "group" : "bookmark"} ${bookmark.name}`}
@@ -310,5 +315,6 @@ export function BookmarkRow({
         ) : null}
       </div>
     </div>
+    </>
   );
 }

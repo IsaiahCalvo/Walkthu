@@ -82,8 +82,10 @@ const TOOL_IDS: ReadonlySet<ToolId> = new Set([
   "shape-ellipse",
   "shape-polyline",
   "shape-polygon",
+  "shape-cloud",
   "measure-length",
   "measure-area",
+  "measure-perimeter",
 ]);
 
 const TOOL_LABELS: Record<ToolId, string> = {
@@ -103,8 +105,10 @@ const TOOL_LABELS: Record<ToolId, string> = {
   "shape-ellipse": "Ellipse",
   "shape-polyline": "Polyline",
   "shape-polygon": "Polygon",
+  "shape-cloud": "Cloud",
   "measure-length": "Measure length",
   "measure-area": "Measure area",
+  "measure-perimeter": "Measure perimeter",
 };
 
 const DEFAULT_FAVORITES: FavoriteToolPreset[] = [

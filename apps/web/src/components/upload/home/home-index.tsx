@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import type { Walkthrough } from "./home-types";
+import { useHomeLayout } from "./use-home-layout";
 import { LIST_COLUMNS, WalkthroughCard } from "./walkthrough-card";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
 import {
@@ -84,7 +85,7 @@ export function HomeIndex({
   uploadError: string | null;
   onRetryUpload: () => void;
 }) {
-  const [layout, setLayout] = useState<"list" | "grid">("list");
+  const [layout, setLayout] = useHomeLayout();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<HomeStatusFilter>("all");
   const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);

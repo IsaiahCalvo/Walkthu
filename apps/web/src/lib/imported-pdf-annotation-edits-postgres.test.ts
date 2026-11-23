@@ -1255,6 +1255,30 @@ type CommitRow = {
   updated_at: string | null;
 };
 
+it("round-trips imported shape paint as a signed-in writer and rejects stale or unauthorized updates", async () => {
+  const database = await deployedDatabase();
+  for (const name of ["20261025160000_selected_annotation_commands", "20261025180000_selected_imported_text"]) {
+    await database.exec(readFileSync(join(repoRoot, "supabase/migrations", name + ".sql"), "utf8"));
+  }
+  const scope = { floorId: FLOOR, assetId: ASSET, sourceAssetId: SOURCE, pageIndex: 0 };
+  const style = { color: "#f34", fillColor: "none", widthPx: 4, opacity: .6 };
+  const write = (id: number, expected: number, rotation: number) => database.query(
+    "select public.commit_selected_annotation_edits($1::uuid, $2::uuid, '[]'::jsonb, $3::jsonb)",
+    [WALKTHROUGH, mutationId(id), JSON.stringify([{ ...scope, edits: [
+      proposal("12R", expected, { style, rotationDeg: rotation, copySourceId: null }),
+    ] }])],
+  );
+  await becomeAuthenticated(database, MEMBER);
+  const first = await write(140, 0, 0);
+  expect(await write(140, 0, 0)).toEqual(first);
+  await write(141, 1, 37);
+  await expect(write(142, 1, 0)).rejects.toMatchObject({ code: "40001" });
+  const rows = await database.query("select style, rotation_deg, revision from public.imported_pdf_annotation_edits where source_annotation_id = '12R'");
+  expect(rows.rows).toEqual([{ style, rotation_deg: 37, revision: 2 }]);
+  await becomeAuthenticated(database, OUTSIDER);
+  await expect(write(143, 2, 0)).rejects.toMatchObject({ code: "42501" });
+});
+
 async function commit(
   database: PGlite,
   input: {

@@ -463,18 +463,24 @@ export function applyImportedEdits(
       },
     };
   }
-  const saved: DeviceImportedEdit[] = input.edits.map((edit) => ({
-    floorId: input.floorId,
-    assetId: input.assetId,
-    sourceAssetId: input.sourceAssetId,
-    pageIndex: input.pageIndex,
-    sourceId: edit.sourceId,
-    box: edit.box,
-    rotationDeg: edit.rotationDeg,
-    hidden: edit.hidden,
-    revision: edit.expectedRevision + 1,
-    updatedAt: now,
-  }));
+  const saved: DeviceImportedEdit[] = input.edits.map((edit) => {
+    const previous = known.find((candidate) => onPage(candidate, edit.sourceId));
+    const style = edit.style ?? previous?.style;
+    return {
+      floorId: input.floorId,
+      assetId: input.assetId,
+      sourceAssetId: input.sourceAssetId,
+      pageIndex: input.pageIndex,
+      sourceId: edit.sourceId,
+      ...(edit.copySourceId ? { copySourceId: edit.copySourceId } : {}),
+      box: edit.box,
+      rotationDeg: edit.rotationDeg,
+      hidden: edit.hidden,
+      ...(style === undefined ? {} : { style }),
+      revision: edit.expectedRevision + 1,
+      updatedAt: now,
+    };
+  });
   return {
     file: {
       ...file,
@@ -488,6 +494,8 @@ export function applyImportedEdits(
 function persisted(edit: DeviceImportedEdit): PersistedImportedPdfAnnotationEdit {
   return {
     sourceId: edit.sourceId,
+    ...(edit.copySourceId ? { copySourceId: edit.copySourceId } : {}),
+    ...(edit.style === undefined ? {} : { style: edit.style }),
     box: edit.box,
     rotationDeg: edit.rotationDeg,
     hidden: edit.hidden,

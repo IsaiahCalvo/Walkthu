@@ -44,6 +44,21 @@ describe("AnnotationToolDock", () => {
     expect(store.getState().eraser.radiusPx).toBe(24);
   });
 
+  it("sets a line's ends from Survey's Endings card", () => {
+    const store = getStrokeStyleStore();
+    render(<AnnotationToolDock activeTool="shape-line" />);
+    fireEvent.click(screen.getByRole("button", { name: /^Endings/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    fireEvent.click(screen.getByRole("button", { name: "Square" }));
+    expect(store.getState().shapes["shape-line"].startArrowhead).toBe("square");
+    fireEvent.click(screen.getByRole("button", { name: "End" }));
+    fireEvent.click(screen.getByRole("button", { name: "All endings" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Diamond" })[0]!);
+    expect(store.getState().shapes["shape-line"].endArrowhead).toBe("diamond");
+    // The pen's own style is untouched.
+    expect(store.getState().pen.startArrowhead).toBeUndefined();
+  });
+
   it("picks a text box's font, fill and border", () => {
     const store = getStrokeStyleStore();
     store.setTextStyle({ textFormat: undefined });

@@ -40,8 +40,10 @@ export function isToolId(value: unknown): value is ToolId {
     value === "shape-arrow" ||
     value === "shape-polyline" ||
     value === "shape-polygon" ||
+    value === "shape-cloud" ||
     value === "measure-length" ||
-    value === "measure-area"
+    value === "measure-area" ||
+    value === "measure-perimeter"
   );
 }
 

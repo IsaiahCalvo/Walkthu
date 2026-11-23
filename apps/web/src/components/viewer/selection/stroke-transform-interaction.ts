@@ -1,3 +1,4 @@
+import { turnPoint, snapRotationDegrees } from "./rotation";
 import { svgScreenTransform } from "../svg-screen-transform";
 import {
   clientPointToLocalFraction,
@@ -6,7 +7,7 @@ import {
 } from "../page-view-rotation";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
-  canonicalGeometry,
+  visibleGeometry,
   type CanonicalAnnotationStroke,
 } from "../stroke-layer/geometry-eraser";
 import type { SelectionBBox, StrokeTransform } from "./stroke-selection-model";
@@ -21,7 +22,7 @@ export type TransformSession = {
   initialStroke: AnnotationStroke;
   start: { x: number; y: number };
   bbox: SelectionBBox;
-  mode: "move" | "resize" | "rotate" | "tip" | "vertex";
+  mode: "move" | "resize" | "rotate" | "tip" | "knee" | "vertex" | "line-handle";
   handle?: ResizeHandle;
   /** The polygon or polyline corner a "vertex" drag moves. */
   vertexIndex?: number;
@@ -35,6 +36,7 @@ export type StrokeHitRegion = {
   width: number;
   height: number;
   angleDeg: number;
+  clipPath?: string;
 };
 
 export function strokeHitRegions(
@@ -66,7 +68,7 @@ export function strokeHitRegions(
       angleDeg: 0,
     }));
   }
-  const geometry = canonicalGeometry(stroke);
+  const geometry = visibleGeometry(stroke);
   if (!geometry) return [];
   if (stroke.text && geometry.type === "centerline" && geometry.segments[0]?.length) {
     // A text box is picked anywhere inside it, a callout also on its leader.
@@ -81,6 +83,10 @@ export function strokeHitRegions(
       height: Math.max(1, Math.max(...ys) - Math.min(...ys)),
       angleDeg: 0,
     };
+    if(stroke.rotationDeg) {
+      const polygon = ring.map((_,i) => `${100*(xs[i]!-box.left)/box.width}% ${100*(ys[i]!-box.top)/box.height}%`).join(",");
+      box.clipPath = `polygon(${polygon})`;
+    }
     const leader = geometry.segments[1];
     if (!leader || leader.length < 2) return [box];
     return [
@@ -102,6 +108,17 @@ export function strokeHitRegions(
           polygon.map((points) => ({ points, closed: true })),
         );
   const regions: StrokeHitRegion[] = [];
+  const filled = stroke.shape?.fillColor && stroke.shape.fillColor !== "none" && (stroke.shape.fillOpacity ?? 1) > 0;
+  if ((filled || stroke.image) && geometry.type === "centerline" && geometry.segments[0]?.length) {
+    const ring = geometry.segments[0];
+    const xs = ring.map(p => p.xPct * pageWidth), ys = ring.map(p => p.yPct * pageHeight);
+    const left = Math.min(...xs), top = Math.min(...ys);
+    const w = Math.max(...xs)-left, h = Math.max(...ys)-top;
+    if (w > 0 && h > 0) {
+      const polygon = ring.map((_,i) => `${100*(xs[i]!-left)/w}% ${100*(ys[i]!-top)/h}%`).join(",");
+      regions.push({index:-1,left,top,width:w,height:h,angleDeg:0,clipPath:`polygon(${polygon})`});
+    }
+  }
   let regionIndex = 0;
   for (const chain of chains) {
     const points = chain.points.map((point) => ({
@@ -250,6 +267,7 @@ export function transformForSession(
   session: TransformSession,
   current: { x: number; y: number },
   snapRotation: boolean,
+  freeRotation = false,
 ): StrokeTransform {
   if (session.mode === "move") {
     return {
@@ -268,11 +286,13 @@ export function transformForSession(
       session.start.x - center.x,
     );
     const currentAngle = Math.atan2(current.y - center.y, current.x - center.x);
-    let angleDeg = ((currentAngle - startAngle) * 180) / Math.PI;
-    if (snapRotation) angleDeg = Math.round(angleDeg / 15) * 15;
+    const prior = session.initialStroke.rotationDeg ?? 0;
+    const angleDeg = snapRotationDegrees(prior + (currentAngle-startAngle) * 180 / Math.PI, snapRotation, freeRotation) - prior;
     return { kind: "rotate", angleDeg, cx: center.x, cy: center.y };
   }
 
+  const frameAngle = session.initialStroke.rotationDeg ?? 0;
+  current = turnPoint(current,center,-frameAngle);
   const handle = session.handle ?? "br";
   if (isResizeEdge(handle)) {
     const edges = resizeEdgePoints(session.bbox);
@@ -285,8 +305,9 @@ export function transformForSession(
       : Math.max(0.05, (current.x - anchor.x) / (start.x - anchor.x));
     return {
       kind: "resize",
-      anchorX: anchor.x,
-      anchorY: anchor.y,
+      anchorX: turnPoint(anchor,center,frameAngle).x,
+      anchorY: turnPoint(anchor,center,frameAngle).y,
+      ...(frameAngle ? {frameAngle} : {}),
       scaleX: vertical ? 1 : scale,
       scaleY: vertical ? scale : 1,
     };
@@ -305,8 +326,9 @@ export function transformForSession(
   const scale = Math.abs(scaleX - 1) >= Math.abs(scaleY - 1) ? scaleX : scaleY;
   return {
     kind: "resize",
-    anchorX: anchor.x,
-    anchorY: anchor.y,
+    anchorX: turnPoint(anchor,center,frameAngle).x,
+    anchorY: turnPoint(anchor,center,frameAngle).y,
+    ...(frameAngle ? {frameAngle} : {}),
     scaleX: scale,
     scaleY: scale,
   };

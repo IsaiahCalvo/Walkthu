@@ -59,6 +59,24 @@ describe("closeTabAndActivateFallback", () => {
     expect(activateWalkthrough).toHaveBeenCalledWith("walk-1");
   });
 
+  it("activates the next drawing when the first drawing closes", () => {
+    const activateWalkthrough = vi.fn();
+    closeTabAndActivateFallback({
+      tabs: [
+        { kind: "home" },
+        { kind: "walkthrough", walkthroughId: "walk-1", name: "Lobby" },
+        { kind: "walkthrough", walkthroughId: "walk-2", name: "Roof" },
+      ],
+      activeIndex: 1,
+      closingIndex: 1,
+      closeTab: vi.fn(),
+      closeWalkthroughViewer: vi.fn(),
+      activateHome: vi.fn(),
+      activateWalkthrough,
+    });
+    expect(activateWalkthrough).toHaveBeenCalledWith("walk-2");
+  });
+
   it("does not change routes when closing an inactive walkthrough", () => {
     const closeWalkthroughViewer = vi.fn();
     const closeTab = vi.fn();

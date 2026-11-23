@@ -84,6 +84,37 @@ describe("KAL-610 comments in the database", () => {
     await expect(add({ body: "   " })).rejects.toThrow(/1 to 4000/);
   });
 
+  it("keeps PDF object threads on the right asset and page across reads, retries and replies", async () => {
+    const { db, as, add } = await database();
+    const asset = "00000000-0000-4000-8000-000000000042";
+    await db.exec(`
+      alter table public.floors add column active_asset_id uuid, add column deleted_at timestamptz;
+      update public.floors set active_asset_id = '${asset}' where id = '${F}';
+      create table public.floor_assets (id uuid, floor_id uuid, walkthrough_id uuid, source_asset_id uuid, format text, deleted_at timestamptz);
+      insert into public.floor_assets values ('${asset}','${F}','${W}',null,'pdf',null);`);
+    await db.exec(readFileSync(join(repoRoot, "supabase/migrations/20261120002000_imported_shape_comments.sql"), "utf8"));
+    const anchor = { assetId: asset, sourceAssetId: asset, sourceId: "8R", subtype: "Square" };
+    const post = async (id: string | null, page = 0, mark = anchor, floor = F) =>
+      (await db.query<Record<string, unknown>>(
+        "select * from public.add_imported_shape_comment($1,$2,$3,'Hello',$4::jsonb,$5::uuid[],$6)",
+        [W, floor, page, JSON.stringify(mark), [GUEST, STRANGER], id],
+      )).rows[0]!;
+    const id = "00000000-0000-4000-8000-000000000051";
+    const root = await post(id);
+    expect(root).toMatchObject({ id, annotation_id: null, thread_id: null, imported_mark: anchor, mentions: [GUEST] });
+    expect((await post(id)).id).toEqual(id);
+    expect((await post(null)).thread_id).toEqual(id);
+    expect((await post(null, 1)).thread_id).toBeNull();
+    expect((await post(null, 0, { ...anchor, sourceId: "10R", subtype: "Circle" })).thread_id).toBeNull();
+    const normal = await add({ body: "Sheet note" });
+    await expect(post(normal.id as string)).rejects.toThrow(/Comment not found/);
+    await expect(post(id, 1)).rejects.toThrow(/Comment not found/);
+    await expect(post(null, 0, { ...anchor, sourceAssetId: OTHER_F })).rejects.toThrow(/PDF not found/);
+    await expect(post(null, 0, anchor, OTHER_F)).rejects.toThrow(/PDF not found/);
+    await as(GUEST, { write: false });
+    await expect(post(null)).rejects.toThrow(/Walkthrough not found/);
+  });
+
   it("lets only authors edit, authors or managers delete, and editors resolve", async () => {
     const { db, as, add } = await database();
     const root = await add({ body: "Mine" });

@@ -53,6 +53,14 @@ describe("useViewerToolState", () => {
     );
   });
 
+  it("uses Survey’s measurement chords even when Alt changes the typed character", () => {
+    render(<ToolHarness />);
+    for (const [code, tool] of [["KeyL", "measure-length"], ["KeyA", "measure-area"], ["KeyP", "measure-perimeter"]]) {
+      fireEvent.keyDown(window, { key: "∏", code, altKey: true, shiftKey: true });
+      expect(screen.getByTestId("viewer-active-tool").textContent).toBe(tool);
+    }
+  });
+
   it("temporarily switches to pan while space is held", () => {
     render(<ToolHarness initialTool="pen" />);
 

@@ -1,10 +1,14 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, type Dispatch, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactElement } from "react";
 import { PinOverlay } from "./pin-overlay";
 import { Popup } from "./popup";
 import { PinHoverTooltip } from "./pin-hover-tooltip";
 import { SmartDeleteDialog } from "./smart-delete-dialog";
 import { PinSidebar } from "./pin-sidebar";
+import { SelectedNodeToolbar } from "./selected-node-toolbar";
+import { NodeTypePicker } from "./node-type-picker";
+import { NodeSuiteRow } from "./node-suite-row";
+import { isWebFeatureOn } from "@/lib/release-channel";
 import { GlobalWorkspacePanel } from "./global-workspace-panel";
 import { AudioAttachModal } from "./audio-attach-modal";
 import { usePinReducer } from "./pin-state";
@@ -23,6 +27,7 @@ import { usePinElementRegistry } from "./use-pin-element-registry";
 import { usePinLayerDispatchRef } from "./use-pin-layer-dispatch-ref";
 import {
   useAnnotationSelectionChangedEvent,
+  useDirectMarkSelection,
   useAvailableAnnotationIds,
   useSelectAllHotkey,
 } from "./use-pin-layer-selection-events";
@@ -46,6 +51,7 @@ import type {
   NodeContentAudit,
   NoteRecord,
   NodeTypeRecord,
+  TemplateRecord,
   AudioRangeRecord,
   AudioRecordingRecord,
   TranscriptRecord,
@@ -63,6 +69,7 @@ export type PinLayerProps = {
   floors: FloorRecord[];
   nodes: NodeRecord[];
   nodeTypes?: NodeTypeRecord[];
+  templates?: TemplateRecord[];
   selectedNodeTypeId?: string | null;
   pageCount: Record<string, number>;    // floorId → number of pages (PDF) or 1 (image)
   activeTool: ToolId;                    // lifted from WalkthroughViewer
@@ -131,6 +138,7 @@ export function PinLayer({
   floors,
   nodes,
   nodeTypes = [],
+  templates = [],
   selectedNodeTypeId = null,
   pageCount,
   activeTool,
@@ -212,7 +220,10 @@ export function PinLayer({
 
   // Build a nodeId → NodeRecord lookup for popup rendering.
   const nodeById = useMemo(() => mapNodesById(effectiveNodes), [effectiveNodes]);
+  const sidebarNode = state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null;
+  const [suiteOn] = useState(() => isWebFeatureOn("suite"));
 
+  useDirectMarkSelection(dispatch);
   useAnnotationSelectionChangedEvent(state.selectedAnnotationIds);
   useSelectAllHotkey({ dispatch, effectiveNodes, availableAnnotationIdsRef });
 
@@ -317,6 +328,16 @@ export function PinLayer({
   // wrapper found in the DOM.
   return (
     <>
+      <SelectedNodeToolbar
+        walkthroughId={walkthroughId}
+        node={!readonly && (activeTool === "select" || activeTool === "pan")
+          && state.selectedPinIds.size === 1 && state.selectedAnnotationIds.size === 0
+          && state.selectedPinId ? nodeById.get(state.selectedPinId) ?? null : null}
+        dragging={Boolean(state.dragPinId)}
+        templates={templates}
+        nodeTypes={nodeTypes}
+        dispatch={dispatch}
+      />
       {pages.map(({ floorId, pageIndex }) => (
         <PortalToPageWrapper
           key={`${floorId}:${pageIndex}`}
@@ -380,6 +401,7 @@ export function PinLayer({
             audioRanges={audioRanges}
             playbackSeekRef={playbackSeekRef}
             nodeTypes={nodeTypes}
+            templates={templates}
           />
         );
       })}
@@ -432,7 +454,24 @@ export function PinLayer({
       <PinSidebar
         walkthroughId={walkthroughId}
         open={state.sidebarPinId !== null}
-        node={state.sidebarPinId ? (nodeById.get(state.sidebarPinId) ?? null) : null}
+        fields={
+          sidebarNode ? (
+            // The same Category and Location rows as the pop-up: expanding
+            // must never show less than the small pop-up did.
+            <>
+              <NodeTypePicker
+                walkthroughId={walkthroughId}
+                nodeId={sidebarNode.id}
+                nodeTypeId={sidebarNode.nodeTypeId}
+                nodeTypes={nodeTypes}
+                templates={templates}
+                dispatch={dispatch}
+              />
+              {suiteOn ? <NodeSuiteRow walkthroughId={walkthroughId} node={sidebarNode} /> : null}
+            </>
+          ) : null
+        }
+        node={sidebarNode}
         notes={state.sidebarPinId ? (nodeNotes[state.sidebarPinId] ?? null) : null}
         nodeMedia={state.sidebarPinId ? (effectiveNodeMedia[state.sidebarPinId] ?? []) : []}
         pendingMediaUploads={

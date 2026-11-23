@@ -1,3 +1,4 @@
+import { visibleLineSegments } from "@/lib/markup-geometry/line-curve";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import {
@@ -115,7 +116,7 @@ export function ArrowheadMarks({
   annotationId?: string;
 }) {
   if (!hasArrowheads(stroke) || stroke.geometry?.type !== "centerline") return null;
-  const shaft = stroke.geometry.segments[0] ?? [];
+  const shaft = visibleLineSegments(stroke.geometry.segments, stroke.shape?.midpoint)[0] ?? [];
   const points = shaft.map((point) => ({ x: point.xPct * pageWidth, y: point.yPct * pageHeight }));
   const parts = pathArrowheads(
     points,

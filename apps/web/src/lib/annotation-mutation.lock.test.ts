@@ -22,6 +22,17 @@ describe("locked marks", () => {
     expect(normalizeAnnotationStroke({ ...line, locked: "yes" }).ok).toBe(false);
   });
 
+  it("accepts only the scale field when editing a sheet's locked scale record", () => {
+    const scale = { ptPerUnit: 18, unit: "ft", label: "quarter" };
+    const stored = { ...line, locked: true, opacity: 0, pageScale: scale };
+    expect(normalizeAnnotationStroke(stored).ok).toBe(true);
+    expect(normalizeAnnotationStroke({ ...stored, opacity: 1 }).ok).toBe(false);
+    expect(normalizeAnnotationStroke({ ...stored, locked: false }).ok).toBe(false);
+    const updated = { ...stored, pageScale: { ...scale, ptPerUnit: 9 } };
+    expect(lockedChangeAllowed(stored, updated)).toBe(true);
+    expect(lockedChangeAllowed(stored, { ...updated, color: "#ffffff" })).toBe(false);
+  });
+
   it("lets a locked mark only be unlocked or reordered", () => {
     const locked = { ...line, locked: true };
     expect(lockedChangeAllowed(line, null)).toBe(true);

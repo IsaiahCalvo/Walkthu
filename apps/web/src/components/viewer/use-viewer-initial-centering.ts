@@ -58,6 +58,13 @@ export function useViewerInitialCentering({
     // opening must not move the page under the pointer.
     let fittedFor: { layerW: number; layerH: number; viewportW: number } | null = null;
     let settledFor: string | null = null;
+    const position = (next: ViewerTransform) => {
+      // ResizeObserver runs before paint. React may commit a queued state update a frame later.
+      layer.style.transform = `translate(${next.tx}px, ${next.ty}px) scale(${next.scale})`;
+      transformRef.current = next;
+      setTransform(next);
+    };
+
     const recenter = () => {
       const { layerW, layerH, viewportW, viewportH } = measure();
       if (layerW === 0 || viewportW === 0) return;
@@ -71,8 +78,7 @@ export function useViewerInitialCentering({
         const tx = clampTransform(prev, viewportW, viewportH, layerW, layerH).tx;
         if (tx === prev.tx) return;
         const next = { ...prev, tx };
-        transformRef.current = next;
-        setTransform(next);
+        position(next);
         return;
       }
       if (
@@ -112,16 +118,42 @@ export function useViewerInitialCentering({
         );
       const prev = transformRef.current;
       if (prev.tx === next.tx && prev.ty === next.ty && prev.scale === next.scale) return;
-      transformRef.current = next;
-      setTransform(next);
+      position(next);
     };
 
-    recenter();
-
-    const observer = new ResizeObserver(recenter);
+    // Do not clamp a saved view to the temporary PDF placeholder. Fit once the
+    // displayed page has its real dimensions, even if the layer size did not change.
+    const firstAsset = layer.querySelector<HTMLElement>("[data-format]");
+    let openingPdf = firstAsset?.dataset.format === "pdf" ? firstAsset : null;
+    if (openingPdf) viewport.dataset.fittingPdf = "true";
+    const updatePosition = () => {
+      if (openingPdf) {
+        const page = openingPdf.querySelector("[data-page-width-pt][data-page-height-pt]");
+        const error = openingPdf.querySelector('[role="alert"], .react-pdf__message--error');
+        if (!page && !error && openingPdf.isConnected) {
+          measure();
+          return;
+        }
+        if (!viewport.clientWidth || !viewport.clientHeight) return;
+        openingPdf = null;
+        geometryObserver.disconnect();
+        delete viewport.dataset.fittingPdf;
+      }
+      recenter();
+    };
+    const geometryObserver = new MutationObserver(updatePosition);
+    if (openingPdf) geometryObserver.observe(layer, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ["data-page-width-pt"],
+    });
+    updatePosition();
+    const observer = new ResizeObserver(updatePosition);
     observer.observe(layer);
     observer.observe(viewport);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      geometryObserver.disconnect();
+      delete viewport.dataset.fittingPdf;
+    };
   }, [
     layerNaturalRef,
     setTransform,

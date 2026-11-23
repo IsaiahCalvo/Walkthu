@@ -20,7 +20,10 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { placeSelectionMenu, toolbarSelection } from "./selection/clear-menu-placement";
 import { placeHangingPopover } from "@/lib/keep-on-screen";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
+import { arrowheadParts } from "@/lib/markup-geometry/arrowheads";
 import CompactColorPickerJs from "@/vendor/survey-color/components/CompactColorPicker";
 import DismissBarrierJs from "@/vendor/survey-color/components/DismissBarrier";
 import {
@@ -118,7 +121,14 @@ export function AnchoredLayer({
         gap,
       });
       const side: Side = next.side === "below" ? "bottom" : "top";
-      const { left, top, maxHeight } = next;
+      const frame = toolbarSelection(anchor);
+      const bar = anchor.closest("[data-selection-quick-bar]");
+      const clear = frame && bar ? placeSelectionMenu(frame, { width, height }, next, {
+        extra: [bar.getBoundingClientRect()], scrollable: true,
+      }) : null;
+      if (frame && !clear) { setPlace(null); return; }
+      const { left, top } = clear ?? next;
+      const maxHeight = clear ? (clear.height < height ? clear.height : null) : next.maxHeight;
       setPlace((previous) =>
         previous && previous.left === left && previous.top === top && previous.side === side && previous.maxHeight === maxHeight
           ? previous
@@ -129,11 +139,15 @@ export function AnchoredLayer({
     const frame = window.requestAnimationFrame(update);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
     if (layerRef.current) observer?.observe(layerRef.current);
+    const bar = anchorRef.current?.closest("[data-selection-quick-bar]");
+    const moved = bar ? new MutationObserver(update) : null;
+    if (bar) moved?.observe(bar, { attributes: true, attributeFilter: ["style"] });
     window.addEventListener("resize", update);
     window.addEventListener("scroll", update, true);
     return () => {
       window.cancelAnimationFrame(frame);
       observer?.disconnect();
+      moved?.disconnect();
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
@@ -610,4 +624,194 @@ export function ColourCluster({
   );
 }
 
+/** Survey's names for line endings. */
+export const ENDING_NAMES: Record<ArrowheadStyle, string> = {
+  none: "None",
+  slash: "Slash",
+  square: "Square",
+  vShape: "Open arrow",
+  openCircle: "Circle",
+  solidTriangle: "Closed arrow",
+  diamond: "Diamond",
+  horizontalLine: "Butt",
+  openTriangle: "Open triangle",
+};
+/** Survey's grid order (its two reverse arrows aren't in Walkthru). */
+export const ENDING_GRID: readonly ArrowheadStyle[] = [
+  "none",
+  "slash",
+  "square",
+  "vShape",
+  "openCircle",
+  "solidTriangle",
+  "diamond",
+  "horizontalLine",
+  "openTriangle",
+];
+const ENDING_QUICK_FIXED = ENDING_GRID.slice(0, 4);
+
+/** How far a head reaches past its tip and back over its line, in head sizes. */
+const HEAD_REACH: Partial<Record<ArrowheadStyle, [forward: number, back: number]>> = {
+  square: [0.5, 0.5],
+  openCircle: [0.5, 0.5],
+  diamond: [0.5, 0.5],
+  solidTriangle: [2 / 3, 1 / 3],
+  openTriangle: [2 / 3, 1 / 3],
+};
+
+/**
+ * A short line with its two heads, as Survey's Ends pill and tiles draw it:
+ * each head sits inside the box and the line stops at a closed head's back.
+ */
+export function LineEndsSample({
+  start = "none",
+  end = "none",
+  width = 32,
+  height = 20,
+  strokeWidth = 1.4,
+}: {
+  start?: ArrowheadStyle;
+  end?: ArrowheadStyle;
+  width?: number;
+  height?: number;
+  strokeWidth?: number;
+}) {
+  const y = height / 2;
+  const pad = 2;
+  // arrowheadParts sizes heads for the page; draw them at half the box.
+  const scale = (height * 0.5) / Math.max(8, strokeWidth * 3);
+  const size = height * 0.5;
+  const place = (style: ArrowheadStyle, edge: number, inward: 1 | -1) => {
+    const [forward, back] = HEAD_REACH[style] ?? [0, 0];
+    const tip = edge + inward * forward * size;
+    return { tip, lineEnd: style === "none" ? edge : tip + inward * back * size };
+  };
+  const left = place(start, pad, 1);
+  const right = place(end, width - pad, -1);
+  const head = (style: ArrowheadStyle, tipX: number, fromX: number, key: string) => {
+    const tip = { x: tipX, y };
+    return arrowheadParts(style, tip, { x: fromX, y }, strokeWidth).map((part, index) =>
+      part.type === "circle" ? (
+        <circle key={`${key}${index}`} cx={tip.x} cy={tip.y} r={part.r * scale} fill="none" stroke="currentColor" strokeWidth={strokeWidth} />
+      ) : (
+        <path
+          key={`${key}${index}`}
+          d={`M ${part.points.map((p) => `${tip.x + (p.x - tip.x) * scale} ${tip.y + (p.y - tip.y) * scale}`).join(" L ")}${part.closed ? " Z" : ""}`}
+          fill={part.filled ? "currentColor" : "none"}
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          strokeLinejoin="miter"
+          strokeLinecap="butt"
+        />
+      ),
+    );
+  };
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
+      <line x1={left.lineEnd} y1={y} x2={right.lineEnd} y2={y} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="butt" />
+      {head(start, left.tip, width, "s")}
+      {head(end, right.tip, 0, "e")}
+    </svg>
+  );
+}
+
+/**
+ * Survey's Ends pill: the line with both heads and the word "Ends". It opens
+ * Survey's Endings card: a Start / End switch, five quick heads and a chevron
+ * for all of them.
+ */
+export function EndsPill({
+  start,
+  end,
+  onChange,
+}: {
+  start: ArrowheadStyle;
+  end: ArrowheadStyle;
+  onChange: (side: "start" | "end", style: ArrowheadStyle) => void;
+}) {
+  return (
+    <PillMenu
+      label="Endings"
+      value="Ends"
+      preview={<LineEndsSample start={start} end={end} width={22} height={14} strokeWidth={1} />}
+      width="var(--chrome-field-w-arrowhead)"
+      menuWidth="auto"
+      testId="markup-ends-pill"
+    >
+      {() => <EndingsCard start={start} end={end} onChange={onChange} />}
+    </PillMenu>
+  );
+}
+
+function EndingsCard({
+  start,
+  end,
+  onChange,
+}: {
+  start: ArrowheadStyle;
+  end: ArrowheadStyle;
+  onChange: (side: "start" | "end", style: ArrowheadStyle) => void;
+}) {
+  const [side, setSide] = useState<"start" | "end">("end");
+  const [expanded, setExpanded] = useState(false);
+  const current = side === "start" ? start : end;
+  // The fifth quick tile is the current pick when it isn't one of the four
+  // fixed ones; otherwise the next head in the grid (Survey).
+  const fifth = ENDING_QUICK_FIXED.includes(current) ? ENDING_GRID[4]! : current;
+  const tile = (style: ArrowheadStyle, key: string) => (
+    <button
+      key={key}
+      type="button"
+      className={`endings__tile${style === current ? " is-current" : ""}`}
+      aria-label={ENDING_NAMES[style]}
+      aria-pressed={style === current}
+      data-tip={ENDING_NAMES[style]}
+      data-tip-side="below"
+      onClick={() => onChange(side, style)}
+    >
+      <LineEndsSample {...(side === "start" ? { start: style } : { end: style })} />
+    </button>
+  );
+  return (
+    <div className="endings" data-endings="true">
+      <div className="endings__head">
+        <span className="endings__title">Endings</span>
+        <div className="endings__switch" role="group" aria-label="Which end">
+          {(["start", "end"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={`endings__side${side === value ? " is-current" : ""}`}
+              aria-pressed={side === value}
+              onClick={() => setSide(value)}
+            >
+              {value === "start" ? "Start" : "End"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="endings__row" role="group" aria-label={side === "start" ? "Start ending" : "End ending"}>
+        {[...ENDING_QUICK_FIXED, fifth].map((style) => tile(style, `q-${style}`))}
+        <button
+          type="button"
+          className={`endings__more${expanded ? " is-open" : ""}`}
+          aria-label={expanded ? "Fewer endings" : "All endings"}
+          aria-expanded={expanded}
+          data-tip={expanded ? "Fewer endings" : "All endings"}
+          data-tip-side="below"
+          onClick={() => setExpanded((open) => !open)}
+        >
+          <PillChevron />
+        </button>
+      </div>
+      {expanded ? (
+        <div className="endings__grid" role="group" aria-label="All endings">
+          {ENDING_GRID.map((style) => tile(style, `g-${style}`))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export { DismissBarrier };
 export { PT_PER_PAGE_PX, pagePxToPt, ptToPagePx } from "./markup-units";

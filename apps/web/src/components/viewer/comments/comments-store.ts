@@ -1,5 +1,8 @@
 "use client";
 
+import type { ImportedPdfAnnotationEditScopeIdentity } from "../pdf-imported-annotation-overlay-edit-context";
+import { askForAccount } from "@/lib/device-walkthrough/account-needed";
+import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useEffect, useSyncExternalStore } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { getPublicSupabaseEnv } from "@/lib/env";
@@ -8,12 +11,12 @@ import {
   COMMENT_COLUMNS,
   mapCommentRow,
   mergeComment,
+  type ImportedCommentMark,
   type AnnotationComment,
   type CommentPerson,
 } from "@/lib/annotation-comments";
 
-// A walkthrough's comments and the people who can be @mentioned (Nightly,
-// flag "mark-comments"), after Survey's useMarkComments. Other screens'
+// After Survey's useMarkComments. Other screens'
 // comments arrive live. A new comment shows at once; with no connection it
 // waits in this browser and is sent when the connection comes back (the
 // client id makes a resend the same comment, never a second one). Edits,
@@ -33,6 +36,7 @@ type Outgoing = {
   pageIndex: number;
   body: string;
   annotationId: string | null;
+  importedMark?: ImportedCommentMark | null;
   threadId: string | null;
   mentions: string[];
   createdAt: string;
@@ -55,8 +59,13 @@ const getClient = () => (client ??= createClient());
 
 const outboxKey = (walkthroughId: string) => `walkthru:comment-outbox:${walkthroughId}`;
 
+// Storage may be full or disabled. Keep unsent rows in memory in that case.
+const unsavedOutboxes = new Map<string, Outgoing[]>();
+
 function readOutbox(walkthroughId: string): Outgoing[] {
   try {
+    const unsaved = unsavedOutboxes.get(walkthroughId);
+    if (unsaved) return unsaved;
     const raw = window.localStorage.getItem(outboxKey(walkthroughId));
     const list = raw ? (JSON.parse(raw) as unknown) : [];
     return Array.isArray(list) ? (list as Outgoing[]) : [];
@@ -70,8 +79,10 @@ function writeOutbox(walkthroughId: string, list: Outgoing[]) {
     if (list.length) window.localStorage.setItem(outboxKey(walkthroughId), JSON.stringify(list));
     else window.localStorage.removeItem(outboxKey(walkthroughId));
   } catch {
-    // Storage blocked: the comment still sends while this page stays open.
+    unsavedOutboxes.set(walkthroughId, list);
+    return;
   }
+  unsavedOutboxes.delete(walkthroughId);
 }
 
 function entryFor(walkthroughId: string): Entry {
@@ -99,6 +110,7 @@ function pendingComment(item: Outgoing, userId: string | null): AnnotationCommen
     walkthroughId: item.walkthroughId,
     threadId: item.threadId,
     annotationId: item.annotationId,
+    importedMark: item.importedMark,
     floorId: item.floorId,
     pageIndex: item.pageIndex,
     authorId: userId,
@@ -124,22 +136,25 @@ async function sendOutbox(walkthroughId: string): Promise<string | null> {
   entry.sending = true;
   let refused: string | null = null;
   try {
-    for (const item of readOutbox(walkthroughId)) {
-      const { data, error } = await getClient().rpc("add_annotation_comment", {
+    let item: Outgoing | undefined;
+    while ((item = readOutbox(walkthroughId)[0])) {
+      const args = {
         p_walkthrough_id: item.walkthroughId,
         p_floor_id: item.floorId,
         p_page_index: item.pageIndex,
         p_body: item.body,
-        p_annotation_id: item.annotationId,
-        p_thread_id: item.threadId,
         p_mentions: item.mentions,
         p_id: item.id,
-      });
+      };
+      const { data, error } = item.importedMark && !item.threadId
+        ? await getClient().rpc("add_imported_shape_comment", { ...args, p_imported_mark: item.importedMark })
+        : await getClient().rpc("add_annotation_comment", { ...args, p_annotation_id: item.annotationId, p_thread_id: item.threadId });
       if (error && !isRefusal(error)) break; // Offline: try again when back online.
-      writeOutbox(walkthroughId, readOutbox(walkthroughId).filter((other) => other.id !== item.id));
+      const sentId = item.id;
+      writeOutbox(walkthroughId, readOutbox(walkthroughId).filter((other) => other.id !== sentId));
       if (error) {
         refused = error.message || "Could not post the comment.";
-        update(walkthroughId, (s) => ({ ...s, comments: s.comments.filter((c) => c.id !== item.id) }));
+        update(walkthroughId, (s) => ({ ...s, comments: s.comments.filter((c) => c.id !== sentId) }));
         continue;
       }
       const row = Array.isArray(data) ? data[0] : data;
@@ -287,6 +302,7 @@ export function getCommentsSnapshot(walkthroughId: string): CommentsSnapshot {
 export function resetCommentsStore() {
   for (const entry of entries.values()) entry.stop?.();
   entries.clear();
+  unsavedOutboxes.clear();
   listeners.clear();
   client = null;
 }
@@ -296,9 +312,28 @@ export const OPEN_COMMENTS_EVENT = "walkthru:open-comments";
 export type OpenCommentsRequest = {
   walkthroughId: string;
   annotationId: string | null;
+  importedMark?: ImportedCommentMark | null;
   floorId: string;
   pageIndex: number;
 };
 export function requestOpenComments(request: OpenCommentsRequest) {
   window.dispatchEvent(new CustomEvent<OpenCommentsRequest>(OPEN_COMMENTS_EVENT, { detail: request }));
+}
+
+
+export function requestImportedShapeComments(
+  scope: ImportedPdfAnnotationEditScopeIdentity | null,
+  annotation: { id: string; subtype: string },
+) {
+  const subtype = annotation.subtype.toLowerCase();
+  if (!scope || (subtype !== "square" && subtype !== "circle")) return;
+  if (isDeviceWalkthrough(scope.walkthroughId)) {
+    askForAccount("comments");
+    return;
+  }
+  const { walkthroughId, floorId, pageIndex, assetId, sourceAssetId } = scope;
+  requestOpenComments({
+    walkthroughId, floorId, pageIndex, annotationId: null,
+    importedMark: { assetId, sourceAssetId, sourceId: annotation.id, subtype: subtype === "square" ? "Square" : "Circle" },
+  });
 }

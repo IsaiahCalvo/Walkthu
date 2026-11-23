@@ -11,6 +11,7 @@ import { LayersPanel } from "./floor-rail-layers-panel";
 import { CommentsPanel } from "./floor-rail-comments-panel";
 import { MarkupsPanel } from "./floor-rail-markups-panel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
+import type { ImportedCommentTarget } from "@/lib/annotation-comments";
 import type { MarkupRow } from "./markups/markups-model";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import { SearchPanel } from "./floor-rail-search-panel";
@@ -18,7 +19,7 @@ import { SheetsPanel, type SheetPageActions } from "./floor-rail-sheets-panel";
 import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { isPhoneWidth } from "./use-phone-width";
-import { useIsDeviceFile } from "./viewer-mode";
+import { useViewerMode } from "./viewer-mode";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
 import {
   SIDE_OPEN_WIDTH,
@@ -41,6 +42,7 @@ type Props = {
   onJump: (floorId: string, pageIndex: number) => void;
   onJumpToSearchResult: (result: RailSearchResult) => void;
   onOpenMarkup?: (row: MarkupRow) => void;
+  onOpenImportedComment?: (target: ImportedCommentTarget) => void;
   footerAction?: ReactNode;
   pageOrder?: readonly PageOrderReference[];
   pageActions?: SheetPageActions;
@@ -74,6 +76,7 @@ export function FloorRail({
   onJump,
   onJumpToSearchResult,
   onOpenMarkup,
+  onOpenImportedComment,
   footerAction,
   pageOrder,
   pageActions,
@@ -84,8 +87,8 @@ export function FloorRail({
   );
   const layersOn = useWebFeatureOn("layers");
   // Comments live in an account; a PDF kept on this device has none.
-  const deviceFile = useIsDeviceFile();
-  const commentsOn = useWebFeatureOn("mark-comments") && !deviceFile;
+  const { deviceFile, mode } = useViewerMode();
+  const commentsOn = !deviceFile && mode === "edit";
   const railTabs = [...tabs, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])];
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
@@ -181,8 +184,9 @@ export function FloorRail({
         ) : null}
       </div>
 
-      {!isCollapsed ? (
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)]">
+      {/* The panel stays mounted while closed: the Comments panel listens
+          for requests to open it. */}
+          <div className={`${isCollapsed ? "hidden" : "flex"} min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-[var(--rule)] bg-[var(--bg-chrome)]`}>
             <SidePanelHead
               title={activeLabel}
               onClose={() => setIsCollapsed(true)}
@@ -201,6 +205,7 @@ export function FloorRail({
             </div>
             <div className={activeTab === "search" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <SearchPanel
+                visible={!isCollapsed && activeTab === "search"}
                 entries={entries}
                 searchResults={searchResults}
                 activeSearchResultId={activeSearchResultId}
@@ -248,6 +253,11 @@ export function FloorRail({
                     else if (row.floorId) onJump(row.floorId, row.pageIndex);
                     closeOnPhone();
                   }}
+                  onOpenImportedComment={(target) => {
+                    if (onOpenImportedComment) onOpenImportedComment(target);
+                    else onJump(target.floorId, target.pageIndex);
+                    closeOnPhone();
+                  }}
                   onJump={jump}
                   onRequestShow={showComments}
                 />
@@ -260,7 +270,6 @@ export function FloorRail({
               </div>
             ) : null}
           </div>
-      ) : null}
     </aside>
     </div>
   );

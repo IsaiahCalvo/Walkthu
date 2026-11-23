@@ -28,8 +28,10 @@ import {
 } from "./pin-coords";
 import type { PinLayerAction } from "./pin-state";
 import { saveNodeChange } from "./node-change-outbox";
+import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "../viewer-active-state";
 import { nodeUpdateCommand } from "./node-history";
+import { useIsReadonly } from "../viewer-mode";
 import { useRecordNodeHistory } from "./use-node-history";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import type { PageRotation } from "@walkthrough/shared";
@@ -124,12 +126,9 @@ export function Pin({
   const [intrinsicPageRotation, setIntrinsicPageRotation] =
     useState<PageRotation>(0);
 
-  // RESEARCH.md Pitfall 4: browser fires onClick after onDoubleClick in sequence.
-  // Without this flag, the onClick handler would immediately close the popup that
-  // onDoubleClick just opened (the popup-open dispatch + render + click sequence
-  // can race within a single 350ms window). Set the flag in onDoubleClick and
-  // suppress onClick's popup-close logic for 350ms.
-  const justDoubleClickedRef = useRef(false);
+  const readonly = useIsReadonly();
+  const canDrag = dragEnabled && !readonly;
+  const draggedRef = useRef(false);
 
   // Report the pin element to PinLayer so Popup + PinHoverTooltip can anchor to it.
   const reportMount = useCallback(
@@ -165,8 +164,18 @@ export function Pin({
     return () => observer.disconnect();
   }, [floorId, pageIndex]);
 
-  usePinDrag(elRef, pinId, dragEnabled, {
+  function clearImportedSelection() {
+    if (viewerWalkthroughId) {
+      dispatchWalkthroughEvent("walkthrough.pdfAnnotations.selection.changed", {
+        walkthroughId: viewerWalkthroughId, annotationIds: [],
+      });
+    }
+  }
+
+  usePinDrag(elRef, pinId, canDrag, {
     onDragStart: () => {
+      draggedRef.current = true;
+      clearImportedSelection();
       dispatch({ type: "DRAG_STARTED", pinId });
     },
     onDragMove: (_id, dx, dy) => {
@@ -193,6 +202,10 @@ export function Pin({
         target.style.left = `calc(${displayed.xPct * 100}% + ${move.dx / safeZoom}px)`;
         target.style.top = `calc(${displayed.yPct * 100}% + ${move.dy / safeZoom}px)`;
       }
+    },
+    onDragCancel: () => {
+      clearInlineStyles();
+      dispatch({ type: "DRAG_ENDED" });
     },
     onDragEnd: async (_id, dx, dy) => {
       const wrapper = elRef.current?.closest<HTMLElement>("[data-page-key]");
@@ -288,9 +301,8 @@ export function Pin({
     // pin click during playback jumps the playhead to that pin's audio_ranges
     // start. The parent decides whether the seek is a no-op (no range bound).
     onPlaybackSeek?.(pinId);
+    clearImportedSelection();
 
-    // RESEARCH.md Pitfall 4: suppress the post-dblclick single-click action for 350ms.
-    if (justDoubleClickedRef.current) return;
     if (isPopupOpen) {
       // D-02: single-click on a pin whose popup is already open closes it.
       dispatch({ type: "POPUP_CLOSED", pinId });
@@ -302,17 +314,14 @@ export function Pin({
 
   function onClick(e: React.MouseEvent) {
     e.stopPropagation();
+    // Pointer capture can send a click to the node after it has been dragged.
+    if (draggedRef.current || e.detail > 1) return;
     activatePin();
   }
 
   function onDoubleClick(e: React.MouseEvent) {
     e.stopPropagation();
-    // Set the flag so the trailing onClick (fired by the browser right after
-    // dblclick) does NOT immediately close the popup we're about to open.
-    justDoubleClickedRef.current = true;
-    setTimeout(() => {
-      justDoubleClickedRef.current = false;
-    }, 350);
+    if (activeTool === "eraser" || draggedRef.current) return;
     dispatch({ type: "POPUP_OPENED", pinId });
   }
 
@@ -384,7 +393,7 @@ export function Pin({
     // Suite rule: grab on anything you can drag, grabbing while it moves.
     cursor:
       cursorOverride ??
-      (isDragging ? "grabbing" : dragEnabled && activeTool !== "eraser" ? "grab" : "pointer"),
+      (isDragging ? "grabbing" : canDrag && activeTool !== "eraser" ? "grab" : "pointer"),
   };
 
   return (
@@ -397,6 +406,7 @@ export function Pin({
       // The node's own hover preview is its hint; no tooltip chip on top.
       data-tip=""
       tabIndex={0}
+      onPointerDownCapture={() => { draggedRef.current = false; }}
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       onKeyDown={(e) => {

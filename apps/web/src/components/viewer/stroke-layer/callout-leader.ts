@@ -1,3 +1,4 @@
+import { calculateCalloutConnection } from "@/vendor/survey-geometry/calloutConnection";
 import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 
 /**
@@ -34,6 +35,11 @@ export function calloutTip(stroke: Pick<CanonicalAnnotationStroke, "geometry" | 
   return leader && leader.length === 3 ? leader[0]! : null;
 }
 
+export function calloutKnee(stroke: Pick<CanonicalAnnotationStroke, "geometry" | "text">): Pct | undefined {
+  if (!calloutTip(stroke) || stroke.geometry?.type !== "centerline") return undefined;
+  return stroke.geometry.segments[1]?.[1];
+}
+
 /** Leader points, in page pixels, from the tip to the nearer side of the box. */
 export function calloutLeaderPx(
   box: { left: number; top: number; right: number; bottom: number },
@@ -65,14 +71,20 @@ export function withCalloutLeader<T extends CanonicalAnnotationStroke>(
   tip: Pct,
   pageWidth: number,
   pageHeight: number,
+  knee = calloutKnee(stroke),
 ): T {
   const ring = calloutBoxRing(stroke);
   if (!ring || pageWidth <= 0 || pageHeight <= 0) return stroke;
   const box = boxOfRing(ring, pageWidth, pageHeight);
-  const leader = calloutLeaderPx(box, {
-    x: clampUnit(tip.xPct) * pageWidth,
-    y: clampUnit(tip.yPct) * pageHeight,
-  }).map((point) => ({
+  const toPx = (p: Pct) => ({ x: clampUnit(p.xPct) * pageWidth, y: clampUnit(p.yPct) * pageHeight });
+  const tipPx = toPx(tip);
+  let points = calloutLeaderPx(box, tipPx);
+  if (knee) {
+    const connection = calculateCalloutConnection(box.left, box.top, box.right - box.left,
+      box.bottom - box.top, toPx(knee), tipPx);
+    points = [tipPx, connection.effectiveKnee, connection.line1Start];
+  }
+  const leader = points.map((point) => ({
     xPct: round6(clampUnit(point.x / pageWidth)),
     yPct: round6(clampUnit(point.y / pageHeight)),
   }));

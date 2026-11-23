@@ -549,7 +549,7 @@ describe("PdfRenderer page geometry", () => {
     ).toBe("none");
   });
 
-  it("starts annotation appearance work only after the base canvas is visible", async () => {
+  it("starts native PDF controls alongside the raster and defers imported appearances until paint", async () => {
     const observers = installControlledIntersectionObservers();
     render(
       <PdfRenderer
@@ -564,7 +564,7 @@ describe("PdfRenderer page geometry", () => {
     fireEvent.click(screen.getByTestId("load-pdf-page-1"));
     expect(
       screen.getByTestId("pdf-raster-1").dataset.renderAnnotationLayer,
-    ).toBe("false");
+    ).toBe("true");
 
     const pageObserver = observers.find(
       (candidate) =>
