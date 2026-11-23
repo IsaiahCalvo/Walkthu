@@ -75,7 +75,7 @@ export function useGlobalWorkspaceNotes({
         });
       }, GLOBAL_WORKSPACE_NOTES_DEBOUNCE_MS);
     },
-    [dispatch, drawerKey, walkthroughId],
+    [dispatch, drawerKey, walkthroughId, setContent],
   );
 
   useEffect(() => {
