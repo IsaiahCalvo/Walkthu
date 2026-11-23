@@ -21,6 +21,7 @@ import { createClient } from "@/utils/supabase/server";
 import { claimAiJob, enqueueAiJob } from "@/lib/ai-job-repository";
 import {
   assertPaidAiUsageAllowed,
+  isCloudAiEnabled,
   type PaidAiGuardSupabase,
 } from "@/lib/paid-ai-guard";
 import { assertSafeTipTapContent } from "@/lib/tiptap-content-security";
@@ -138,6 +139,10 @@ export async function transcribeWalkthroughAudioAction(
       requestedSeconds: estimatedSeconds,
     });
     if (!usage.ok) return usage;
+  } else if (requestedMode === "auto" && !isCloudAiEnabled(process.env)) {
+    // Cloud AI is off on this server: Auto means the local model, not an
+    // error from the paid-AI check below.
+    effectiveMode = "offline";
   } else if (requestedMode === "auto") {
     const usage = await assertCloudTranscriptionUsageAvailable({
       userId: user.id,

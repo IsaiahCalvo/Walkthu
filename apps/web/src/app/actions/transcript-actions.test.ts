@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   requireUser: vi.fn(),
   revalidatePath: vi.fn(),
   assertPaidAiUsageAllowed: vi.fn(),
+  isCloudAiEnabled: vi.fn(() => true),
   enqueueAiJob: vi.fn(),
   claimAiJob: vi.fn(),
   executeTranscriptionJob: vi.fn(),
@@ -34,6 +35,7 @@ vi.mock("node:crypto", () => ({
 
 vi.mock("@/lib/paid-ai-guard", () => ({
   assertPaidAiUsageAllowed: mocks.assertPaidAiUsageAllowed,
+  isCloudAiEnabled: mocks.isCloudAiEnabled,
 }));
 
 vi.mock("@/lib/ai-job-repository", () => ({
@@ -477,6 +479,39 @@ describe("transcribeWalkthroughAudioAction", () => {
     );
     expect(mocks.enqueueAiJob).not.toHaveBeenCalled();
     expect(mocks.executeTranscriptionJob).not.toHaveBeenCalled();
+  });
+
+  it("sends Auto to the local model when Cloud AI is off on the server", async () => {
+    const supabase = createTranscriptActionSupabaseMock();
+    mocks.requireUser.mockResolvedValue({
+      id: "owner-1",
+      email: "owner@example.com",
+      displayName: null,
+      accountPlan: "developer",
+      billingPlanId: "developer",
+      preferences: {},
+    });
+    mocks.createClient.mockResolvedValue(supabase);
+    mocks.authorizeWalkthroughAction.mockResolvedValue({
+      walkthroughId: "walk-1",
+      organizationId: null,
+      actorId: "owner-1",
+      canRead: true,
+      canWrite: true,
+      canManage: true,
+    });
+    mocks.isCloudAiEnabled.mockReturnValueOnce(false);
+    mocks.assertPaidAiUsageAllowed.mockResolvedValue({ ok: false, reason: "stop here" });
+
+    await transcribeWalkthroughAudioAction({
+      walkthroughId: "walk-1",
+      recordingId: "recording-1",
+      mode: "auto",
+    });
+
+    expect(mocks.assertPaidAiUsageAllowed).toHaveBeenCalledWith(
+      expect.objectContaining({ mode: "offline" }),
+    );
   });
 
   it("uses the server admin client for AI job and generated transcript writes", async () => {

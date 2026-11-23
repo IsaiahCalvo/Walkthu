@@ -83,6 +83,7 @@ function audioTabProps(
     transcriptionButtonLabel: null,
     transcriptionError: null,
     transcriptionJobMessage: null,
+    transcriptionUnavailableReason: null,
     transcriptionWarning: null,
     visibleTranscript: null,
     visibleTranscriptCues: [],
