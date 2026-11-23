@@ -34,6 +34,11 @@ export type WalkthroughRecorderHandle = {
    * server-side and we just want to free the OS mic). Does NOT upload.
    */
   abort(): void;
+  /**
+   * The audio captured so far, at once, with no waiting (KAL-820: a closing
+   * tab has no time to wait for the recorder to stop). Null if none yet.
+   */
+  snapshot(): { blob: Blob; mimeType: string } | null;
 };
 
 export type StopAndUploadResult =
@@ -131,6 +136,22 @@ export async function uploadWalkthroughRecording(args: {
   };
 }
 
+/**
+ * Tells the server a recording stopped, even while the page is closing.
+ * sendBeacon outlives the page; keepalive fetch is the fallback.
+ */
+export function sendRecordingStoppedNote(walkthroughId: string, recordingId: string) {
+  const url = `/api/walkthroughs/${encodeURIComponent(walkthroughId)}/recordings/${encodeURIComponent(recordingId)}/end`;
+  try {
+    if (typeof navigator.sendBeacon === "function" && navigator.sendBeacon(url)) return;
+  } catch {
+    // fall through
+  }
+  void fetch(url, { method: "POST", keepalive: true, credentials: "same-origin" }).catch(
+    () => {},
+  );
+}
+
 // Opus in WebM is the universally-supported web codec; Safari requires mp4.
 // MediaRecorder.isTypeSupported handles capability sniffing — pick the first
 // MIME the browser actually advertises. Falls back to undefined which lets
@@ -221,6 +242,16 @@ export function startWalkthroughRecorder(args: {
     return { ok: true, blob, mimeType: bareMime };
   }
 
+  function snapshot(): { blob: Blob; mimeType: string } | null {
+    // Chunks land every second, so the copy can miss the last second.
+    if (aborted || chunks.length === 0) return null;
+    const bareMime = (recorder.mimeType || mimeType || "audio/webm")
+      .split(";")[0]
+      .trim()
+      .toLowerCase();
+    return { blob: new Blob(chunks, { type: bareMime }), mimeType: bareMime };
+  }
+
   async function stopAndUpload(): Promise<StopAndUploadResult> {
     const finished = await finish();
     if (!finished.ok) return finished;
@@ -233,5 +264,5 @@ export function startWalkthroughRecorder(args: {
     return uploaded;
   }
 
-  return { pause, resume, stopAndUpload, finish, abort };
+  return { pause, resume, stopAndUpload, finish, abort, snapshot };
 }

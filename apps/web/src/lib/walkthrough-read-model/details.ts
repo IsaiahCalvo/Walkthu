@@ -1,3 +1,4 @@
+import { isLiveRecording } from "@/lib/stale-recordings";
 import { parsePageOrder } from "@/lib/page-order";
 import { createClient } from "@/utils/supabase/server";
 import { loadAudioRanges } from "./details-audio";
@@ -349,8 +350,10 @@ export async function getWalkthroughDetails(
   const recordingsList = mapAudioRecordings(
     (audioRecordings as AudioRecordingRecord[] | null) ?? [],
   );
+  // A take open over three hours was left by a crashed tab (KAL-820).
+  const now = new Date();
   const activeRecording =
-    recordingsList.find((r) => r.ended_at === null) ?? null;
+    recordingsList.find((r) => isLiveRecording(r, now)) ?? null;
   const latestCompletedRecording =
     recordingsList.find((r) => r.ended_at !== null) ?? null;
 

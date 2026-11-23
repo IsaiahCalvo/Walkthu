@@ -51,12 +51,14 @@ function eqEqIsMaybeSingleChain() {
   const query = {
     eq: vi.fn(),
     is: vi.fn(),
+    gte: vi.fn(),
     order: vi.fn(),
     limit: vi.fn(),
     maybeSingle: mockAudioMaybeSingle,
   };
   query.eq.mockImplementation(() => query);
   query.is.mockImplementation(() => query);
+  query.gte.mockImplementation(() => query);
   query.order.mockImplementation(() => query);
   query.limit.mockImplementation(() => query);
   return query;
