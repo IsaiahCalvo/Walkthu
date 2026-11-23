@@ -155,8 +155,9 @@ Vercel reads. A merge that changes no file under `apps/web`, `packages/` or the
 lockfile entries they use (for example, a phone-only change in `apps/mobile`)
 starts no deploy, and Vercel doesn't count it. A change outside the workspaces
 (docs, root files) still deploys both. An Ignored Build Step would not help:
-Vercel counts a build it cancels as a full deploy. `claude/**` branches never
-deploy.
+Vercel counts a build it cancels as a full deploy. Only `master` deploys:
+`git.deploymentEnabled` turns off every other branch (`claude/`, `codex/` and
+the rest), so pushes to work branches start no preview build.
 
 ## Mobile Notes
 
