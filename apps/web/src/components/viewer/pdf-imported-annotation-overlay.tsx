@@ -21,6 +21,7 @@ import {
   dispatchWalkthroughEvent,
   isWalkthroughPdfAnnotationSelectionPayload,
 } from "@/lib/walkthrough-events";
+import { createPortal } from "react-dom";
 import type { ToolId } from "./viewer-toolbar";
 import { replaceMarkSelection } from "./selection/replace-mark-selection";
 import { useSelectionMode } from "./selection/selection-mode";
@@ -53,6 +54,7 @@ import { markClipboardCommand, copyImportedMark, readCopiedImportedMark, subscri
 import { ImportedShapeMenu, type ImportedShapeCommand } from "./selection/imported-shape-menu";
 import { longPressMayArm } from "./touch-long-press";
 import { requestImportedShapeComments } from "./comments/comments-store";
+import { TOAST, TOAST_ACTION, TOAST_ERROR, TOAST_SPOT } from "../toast-look";
 
 function mergeImportedAnnotationSelection(
   current: ReadonlySet<string>,
@@ -775,24 +777,33 @@ export function PdfImportedAnnotationOverlay({
         stack={orderedAnnotations} index={visibleAnnotations.indexOf(menuAnnotation)}
         onCommand={command => runShapeCommand(command, menuAnnotation)}
         onArrange={direction => arrange(menuAnnotation.id, direction)} onClose={() => setMenu(null)} />}
-      {editScope && editActions.status !== "idle" ? (
-        <div
-          role="status"
-          data-pdf-imported-annotation-save-status={editActions.status}
-          style={{ position: "absolute", right: 8, bottom: 8, pointerEvents: "auto" }}
-        >
-          {editActions.status === "saving"
-            ? "Saving imported PDF edit…"
-            : editActions.status === "saved"
-              ? "Imported PDF edit saved"
-              : editActions.message}
-          {editActions.canRetry ? (
-            <button type="button" onClick={() => void editActions.retry()}>
-              Retry
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+      {editScope && editActions.status !== "idle" && typeof document !== "undefined"
+        ? createPortal(
+            // Survey's one toast at the bottom centre. On the body, so the
+            // zoomed page's transform does not carry it.
+            <div className={TOAST_SPOT}>
+              <div
+                role="status"
+                data-pdf-imported-annotation-save-status={editActions.status}
+                className={editActions.status === "error" ? TOAST_ERROR : TOAST}
+              >
+                <span className="min-w-0">
+                  {editActions.status === "saving"
+                    ? "Saving imported PDF edit…"
+                    : editActions.status === "saved"
+                      ? "Imported PDF edit saved"
+                      : editActions.message}
+                </span>
+                {editActions.canRetry ? (
+                  <button type="button" onClick={() => void editActions.retry()} className={TOAST_ACTION}>
+                    Retry
+                  </button>
+                ) : null}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

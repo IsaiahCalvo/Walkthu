@@ -1056,3 +1056,11 @@ html[data-theme="light"] select {
 :where(select:disabled) {
   cursor: not-allowed;
 }
+
+/* A toast rises 8px and fades in, as Survey's does (components/toast-look.ts). */
+@keyframes wt-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
