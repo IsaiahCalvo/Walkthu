@@ -766,8 +766,8 @@ export function FavoriteToolsDock({
     state.placement === "left"
       ? "pointer-events-none absolute bottom-3 left-2 top-3 z-[75] flex items-center"
       : state.placement === "right"
-        ? "pointer-events-none absolute bottom-3 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+0.5rem)] top-3 z-[75] flex items-center transition-[right] duration-200 ease-out"
-        : "pointer-events-none absolute bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] transition-[right] duration-200 ease-out";
+        ? "pointer-events-none absolute bottom-3 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px)+0.5rem)] top-3 z-[75] flex items-center transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
+        : "pointer-events-none absolute bottom-0 left-0 right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] z-[75] flex h-[49px] items-center border-t border-[var(--border-1)] bg-[var(--bg-chrome)] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]";
 
   const applyFavorite = (favorite: FavoriteToolPreset) => {
     if (favorite.strokeStyle) {
@@ -1556,8 +1556,8 @@ function FavoriteDockDropZones({
       data-visible={visible ? "true" : "false"}
       className={`pointer-events-none absolute inset-0 z-[74] bg-black/40 transition-opacity motion-reduce:transition-none ${
         visible
-          ? "opacity-100 duration-200 ease-out"
-          : "opacity-0 duration-[240ms] ease-in-out"
+          ? "opacity-100 duration-[var(--motion-drag)] ease-[var(--ease-out)]"
+          : "opacity-0 duration-[var(--motion-drag)] ease-[var(--ease-in)]"
       }`}
       aria-hidden="true"
     >
@@ -1593,7 +1593,7 @@ function DropZone({
     <div
       data-testid={`favorite-tools-drop-zone-${placement}`}
       data-active={active ? "true" : "false"}
-      className={`absolute flex items-center justify-center overflow-hidden transition-[background-color,box-shadow,opacity] duration-200 ease-out motion-reduce:transition-none ${className} ${
+      className={`absolute flex items-center justify-center overflow-hidden transition-[background-color,box-shadow,opacity] duration-[var(--motion-drag)] ease-[var(--ease-out)] motion-reduce:transition-none ${className} ${
         active
           ? placement === "bottom"
             ? "bg-[var(--drag-lift-bg)] shadow-[inset_0_2px_0_var(--accent)] opacity-100"

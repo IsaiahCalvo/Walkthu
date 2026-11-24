@@ -233,7 +233,8 @@ html[data-theme="light"] {
   --radius-pill: 999px;
   --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-glide: cubic-bezier(0.23, 1, 0.32, 1);
-  --motion-menu-open: 180ms;
+  /* A menu opens on the shared menu time (SUITE-RULES Motion). */
+  --motion-menu-open: var(--motion-menu);
   --chrome-field-h: 20px;
   --chrome-menu-row-h: 26px;
   --chrome-menu-sample-w: 24px;
@@ -396,7 +397,7 @@ body {
   background-color: var(--accent);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--motion-state) var(--ease-state);
 }
 .ProseMirror table:hover .column-resize-handle {
   opacity: 0.5;
@@ -647,6 +648,17 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   --danger-pressed: #c93636;
   --motion-state: 150ms;
   --ease-state: cubic-bezier(0.33, 1, 0.68, 1);
+  /* The suite's shared motion times (SUITE-RULES.md, Motion). Leaving is a
+     little faster than coming in, on the ease-in curve. */
+  --ease-in: cubic-bezier(0.32, 0, 0.67, 0);
+  --motion-menu: 100ms;
+  --motion-menu-exit: 80ms;
+  --motion-dialog: 150ms;
+  --motion-dialog-exit: 120ms;
+  --motion-toast: 150ms;
+  --motion-toast-exit: 120ms;
+  --motion-panel: 200ms;
+  --motion-collapse: 300ms;
 }
 
 /* Light mode: hover is one step darker (white to raised), pressed one more. */
@@ -899,6 +911,14 @@ html[data-focus-ring="pointer"]
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-state: 0ms;
+    --motion-menu: 0ms;
+    --motion-menu-exit: 0ms;
+    --motion-dialog: 0ms;
+    --motion-dialog-exit: 0ms;
+    --motion-toast: 0ms;
+    --motion-toast-exit: 0ms;
+    --motion-panel: 0ms;
+    --motion-collapse: 0ms;
   }
 }
 
@@ -1113,5 +1133,19 @@ html[data-theme="light"] select {
   from {
     opacity: 0;
     translate: 0 8px;
+  }
+}
+
+/* A dialog and its scrim fade in; the card grows from 0.98 (SUITE-RULES
+   Motion). components/dialog-look.ts puts these on every dialog. */
+@keyframes wt-scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wt-dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
   }
 }
