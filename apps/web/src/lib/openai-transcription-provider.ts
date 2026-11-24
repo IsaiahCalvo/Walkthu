@@ -36,16 +36,18 @@ export async function transcribeWithOpenAi(
   }
   const model = input.env.WALKTHROUGH_OPENAI_TRANSCRIBE_MODEL ?? "gpt-4o-mini-transcribe";
   const perMinute = PRICE_PER_MINUTE[model] ?? 0.006;
-  // Without a stated length, assume a low bitrate (4 KB a second) so the
-  // hold errs high.
-  const seconds = input.durationMs && input.durationMs > 0
-    ? input.durationMs / 1000
-    : input.blob.size / 4000;
-  const costMicros = Math.ceil((seconds / 60) * perMinute * 1_000_000);
+  // The stated length is what the call should cost. The hold also covers
+  // the longest audio the file could hold (12 kbps, lower than any phone or
+  // browser recorder uses), since the length can't always be checked on the
+  // server and OpenAI bills what it hears.
+  const statedSeconds = input.durationMs && input.durationMs > 0 ? input.durationMs / 1000 : 0;
+  const seconds = statedSeconds || input.blob.size / 4000;
+  const holdSeconds = Math.max(seconds, input.blob.size / 1500);
+  const costMicros = microsFor(seconds, perMinute);
 
   const settle = await (input.holdCredit ?? holdAiCredit)({
     provider: "openai",
-    micros: costMicros,
+    micros: microsFor(holdSeconds, perMinute),
   });
   if (!settle) {
     return { ok: false, reason: "This month's AI allowance is used up." };
@@ -76,7 +78,12 @@ export async function transcribeWithOpenAi(
         reason: typeof error?.message === "string" ? error.message : "Cloud transcription failed.",
       };
     }
-    spent = costMicros;
+    // OpenAI reports the length it billed for some models; trust it over ours.
+    const usage = raw.usage as Record<string, unknown> | undefined;
+    const billedSeconds = usage?.type === "duration" ? Number(usage.seconds) : NaN;
+    spent = Number.isFinite(billedSeconds) && billedSeconds > 0
+      ? microsFor(billedSeconds, perMinute)
+      : costMicros;
     const text = typeof raw.text === "string" ? raw.text.trim() : "";
     if (!text) return { ok: false, reason: "Cloud transcription returned no text." };
     return {
@@ -94,6 +101,10 @@ export async function transcribeWithOpenAi(
   } finally {
     await settle(spent);
   }
+}
+
+function microsFor(seconds: number, perMinute: number): number {
+  return Math.ceil((seconds / 60) * perMinute * 1_000_000);
 }
 
 function fileNameFor(mime: string): string {

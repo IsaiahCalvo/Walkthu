@@ -44,6 +44,44 @@ describe("transcribeWithOpenAi", () => {
     expect((init.body as FormData).get("model")).toBe("gpt-4o-mini-transcribe");
   });
 
+  it("holds for the longest audio the file could hold when it says less", async () => {
+    const holds: number[] = [];
+    const settled: number[] = [];
+    // 1.5 MB claimed as 10 seconds: the hold covers 1,000 seconds at 12 kbps.
+    await transcribeWithOpenAi({
+      blob: new Blob([new Uint8Array(1_500_000)], { type: "audio/webm" }),
+      env,
+      fetchImpl: okFetch(),
+      durationMs: 10_000,
+      holdCredit: async ({ micros }) => {
+        holds.push(micros);
+        return async (actual) => {
+          settled.push(actual);
+        };
+      },
+    });
+    expect(holds).toEqual([50_000]);
+    expect(settled).toEqual([500]);
+  });
+
+  it("settles the length OpenAI says it billed", async () => {
+    const settled: number[] = [];
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ text: "Camera one.", usage: { type: "duration", seconds: 120 } }),
+    })) as unknown as typeof fetch;
+    await transcribeWithOpenAi({
+      blob: new Blob(["x"], { type: "audio/webm" }),
+      env,
+      fetchImpl,
+      durationMs: 60_000,
+      holdCredit: async () => async (actual) => {
+        settled.push(actual);
+      },
+    });
+    expect(settled).toEqual([6000]);
+  });
+
   it("does not call OpenAI when the credit is used up", async () => {
     const fetchImpl = okFetch();
     const result = await transcribeWithOpenAi({
