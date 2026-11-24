@@ -74,6 +74,11 @@ function readOutbox(walkthroughId: string): Outgoing[] {
   }
 }
 
+/** How many comments wait on this device to be posted (the sync status). */
+export function pendingCommentCount(walkthroughId: string): number {
+  return readOutbox(walkthroughId).length;
+}
+
 function writeOutbox(walkthroughId: string, list: Outgoing[]) {
   try {
     if (list.length) window.localStorage.setItem(outboxKey(walkthroughId), JSON.stringify(list));

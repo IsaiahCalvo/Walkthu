@@ -3,6 +3,7 @@
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { MediaIcon } from "./popup-icon-row";
 import { SidePanelHead } from "../side-panel-head";
+import { ViewStripRailButton } from "../view-strip-menu";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -142,6 +143,8 @@ export function GlobalWorkspaceRail({
           <div className="mt-auto border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-2">
             {/* Survey keeps the zoom and page controls in the strip, open or not. */}
             {cloneElement(railControls, { railOpen: false })}
+            {/* Nightly "view-strip": Survey's View button under Page fit. */}
+            <ViewStripRailButton />
           </div>
         ) : null}
       </div>

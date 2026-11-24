@@ -194,6 +194,20 @@ export async function listPendingRecordings(
   }
 }
 
+/** How many recordings wait on this device for one walkthrough (the sync status). */
+export async function countPendingRecordings(
+  walkthroughId: string,
+  env?: PendingRecordingsEnv,
+): Promise<number> {
+  try {
+    return await withStore<number>(env, "readonly", (store) =>
+      store.index("walkthroughId").count(walkthroughId),
+    );
+  } catch {
+    return 0;
+  }
+}
+
 /** Forgets a kept recording (after it uploaded, or once the user saved it as a file). */
 export async function dropPendingRecording(
   recordingId: string,

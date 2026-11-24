@@ -137,6 +137,17 @@ export async function listPendingMedia(walkthroughId: string, env?: PendingMedia
   }
 }
 
+/** How many files wait on this device for one walkthrough (the sync status). */
+export async function countPendingMedia(walkthroughId: string, env?: PendingMediaEnv): Promise<number> {
+  try {
+    return await withStore<number>(env, "readonly", (store) =>
+      store.index("walkthroughId").count(walkthroughId),
+    );
+  } catch {
+    return 0;
+  }
+}
+
 export async function dropPendingMedia(localId: string, env?: PendingMediaEnv): Promise<void> {
   try {
     await withStore(env, "readwrite", (store) => store.delete(localId));

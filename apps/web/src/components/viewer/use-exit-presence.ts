@@ -1,0 +1,26 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+/** --motion-menu-exit: a menu or card leaves a little faster than it came. */
+export const MENU_EXIT_MS = 80;
+
+/**
+ * Keeps a closed menu on screen for its exit animation, then drops it.
+ * Returns [shown, leaving]. Under Reduce motion the exit animation is 0ms
+ * and ends with the menu hidden, so the short wait shows nothing.
+ */
+export function useExitPresence(open: boolean, exitMs = MENU_EXIT_MS): [boolean, boolean] {
+  const [wasOpen, setWasOpen] = useState(open);
+  const [leaving, setLeaving] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setLeaving(!open);
+  }
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = window.setTimeout(() => setLeaving(false), exitMs);
+    return () => window.clearTimeout(timer);
+  }, [leaving, exitMs]);
+  return [open || leaving, leaving];
+}

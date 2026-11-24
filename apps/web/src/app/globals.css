@@ -1145,6 +1145,35 @@ html[data-theme="light"] select {
   }
 }
 
+/* A rail row (the View strip) slides 8px out from the rail and fades in,
+   and back on the way out (SUITE-RULES Motion, menu). */
+@keyframes wt-strip-in {
+  from {
+    opacity: 0;
+    translate: 8px 0;
+  }
+}
+@keyframes wt-strip-out {
+  to {
+    opacity: 0;
+    translate: 8px 0;
+  }
+}
+
+/* A card that opens out of the left rail (sync status) slides 8px from it. */
+@keyframes wt-card-in-left {
+  from {
+    opacity: 0;
+    translate: -8px 0;
+  }
+}
+@keyframes wt-card-out-left {
+  to {
+    opacity: 0;
+    translate: -8px 0;
+  }
+}
+
 /* A dialog and its scrim fade in; the card grows from 0.98 (SUITE-RULES
    Motion). components/dialog-look.ts puts these on every dialog. */
 @keyframes wt-scrim-in {

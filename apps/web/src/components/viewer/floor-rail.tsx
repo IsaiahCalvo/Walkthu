@@ -20,6 +20,7 @@ import type { PageOrderReference } from "@/lib/page-order";
 import { useFloorRailThumbnails } from "./use-floor-rail-thumbnails";
 import { isPhoneWidth } from "./use-phone-width";
 import { useViewerMode } from "./viewer-mode";
+import { SyncStatusRailFoot } from "./sync-status-rail";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
 import {
   SIDE_OPEN_WIDTH,
@@ -89,6 +90,7 @@ export function FloorRail({
   // Comments live in an account; a PDF kept on this device has none.
   const { deviceFile, mode } = useViewerMode();
   const commentsOn = !deviceFile && mode === "edit";
+  const syncStatusOn = useWebFeatureOn("sync-status") && !deviceFile && mode === "edit";
   const railTabs = [...tabs, ...(commentsOn ? [commentsTab] : []), ...(layersOn ? [layersTab] : [])];
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
@@ -177,9 +179,15 @@ export function FloorRail({
             );
           })}
         </div>
-        {footerAction ? (
+        {footerAction || syncStatusOn ? (
           <div className="mt-auto border-t border-[var(--rule)] bg-[var(--bg-chrome)] p-1">
             {footerAction}
+            {/* Nightly "sync-status": Survey's sync status at the rail's foot. */}
+            {syncStatusOn ? (
+              <div className={footerAction ? "mt-1 border-t border-[var(--rule)] pt-1" : undefined}>
+                <SyncStatusRailFoot walkthroughId={walkthroughId} />
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>
