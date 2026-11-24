@@ -123,7 +123,7 @@ export function ViewStripMenu({ children }: { children: ReactNode }) {
           focusFirstRef.current = event.detail === 0;
           setOpen(true);
         }}
-        className={`relative h-6 w-9 cursor-pointer rounded-[2px] ${open ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
+        className={`relative h-6 w-9 cursor-pointer rounded-[5px] ${open ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
       >
         {/* The caret points left: the row slides out over the page. */}
         <svg viewBox="0 0 12 12" aria-hidden="true" className="absolute left-0.5 top-1/2 h-3 w-3 -translate-y-1/2" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
@@ -142,7 +142,7 @@ export function ViewStripMenu({ children }: { children: ReactNode }) {
           data-view-strip
           data-closing={leaving ? true : undefined}
           onKeyDown={onStripKeyDown}
-          className={`absolute bottom-0 right-[calc(100%+17px)] z-[200] flex flex-row items-center gap-0.5 rounded-[6px] border border-[var(--border-2)] bg-[var(--bg-chrome)] p-1 shadow-[var(--shadow-float)] ${
+          className={`absolute bottom-0 right-[calc(100%+17px)] z-[200] flex flex-row items-center gap-0.5 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-float)] ${
             open
               ? "[animation:wt-strip-in_var(--motion-menu)_var(--ease-out)]"
               : "pointer-events-none [animation:wt-strip-out_var(--motion-menu-exit)_var(--ease-in)_forwards]"
