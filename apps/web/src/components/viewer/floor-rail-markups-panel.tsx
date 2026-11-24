@@ -127,7 +127,7 @@ export function MarkupsPanel({
                   onClick={() => setKinds((current) => toggle(current, kind.kind))}
                   className={`rounded-full border px-2 py-[2px] text-[11px] ${
                     on
-                      ? "border-[var(--accent)] bg-[var(--accent-bg)] text-[var(--text-primary)]"
+                      ? "border-[var(--border-2)] bg-[var(--bg-elev-3)] text-[var(--text-primary)]"
                       : "border-[var(--border-1)] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)]"
                   }`}
                 >
@@ -215,7 +215,7 @@ export function MarkupsPanel({
                         onClick={() => onOpenMarkup(row)}
                         className={`flex w-full items-center gap-2 px-2 py-[6px] text-left text-[12px] ${
                           selected
-                            ? "bg-[var(--accent-bg)] text-[var(--text-primary)]"
+                            ? "bg-[var(--bg-elev-3)] text-[var(--text-primary)]"
                             : "text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)]"
                         }`}
                       >
