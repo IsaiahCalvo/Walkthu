@@ -1247,7 +1247,7 @@ export function StrokeLayer({
       {visibleMutationError ? (
         <div
           role="status"
-          className="fixed left-1/2 top-4 z-[80] flex -translate-x-1/2 items-center gap-2 rounded-[2px] border border-[var(--border-2)] bg-[var(--bg-chrome)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-lg"
+          className="fixed left-1/2 top-4 z-[80] flex -translate-x-1/2 items-center gap-2 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-[var(--shadow-float)]"
         >
           <span>{visibleMutationError.message}</span>
           {visibleMutationError.retryable ? (

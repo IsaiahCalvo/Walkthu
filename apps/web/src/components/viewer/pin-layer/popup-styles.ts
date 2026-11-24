@@ -7,25 +7,22 @@
 // requirement: popup must never visually cover any of those peripherals.
 //
 // Phase 03.5-06: width is now stage-driven (see POPUP_CARD_STAGE_CLASS below).
-// transition-[width] smooths the stage-1 → stage-2 200→280 jump so Floating
-// UI's animationFrame autoUpdate re-anchors during the 150ms slide rather
-// than snapping (Pitfall 7 mitigation). Border-radius stays inline-fragment
-// so stage 1 (rounded-full pill) can override the default 12px corners.
+// The card matches Survey's selection quick bar and marker tap card: panel
+// fill, a 1px line, 8px corners, the floating shadow. transition-[width]
+// lets Floating UI re-anchor during the pill-to-card width change instead of
+// snapping. Corners stay per stage so the empty pill can stay round.
 export const POPUP_CARD_CLASS =
-  "z-10 bg-[var(--surface-card)] shadow-[0_10px_40px_rgba(0,0,0,0.4)] text-[var(--text-on-surface)] overflow-hidden transition-[width] duration-150";
+  "z-10 bg-[var(--surface-card)] border border-[var(--divider-on-surface)] shadow-[var(--shadow-float)] text-[var(--text-on-surface)] overflow-hidden transition-[width] duration-150";
 
-// Phase 03.5-06 (Pitfall 7): per-stage width + corner-radius. Stage 2 and 3
-// share the 280px width to keep the typing-flow stable — only the empty
-// initial pill is narrower (200px). Stage 1 uses rounded-full to match the
-// mockup-B "compact pill" silhouette.
+// Per-stage width and corners. The card stages share one width so typing
+// never reflows it; only the empty pill is narrower and fully round.
 export const POPUP_CARD_STAGE_CLASS: Record<
   "compact-pill" | "compact-mid" | "full",
   string
 > = {
-  // 03.5-09 polish round 5: pill 180 → 160, mid/full 240 → 220.
   "compact-pill": "w-[160px] rounded-full",
-  "compact-mid": "w-[220px] rounded-[2px]",
-  "full": "w-[220px] rounded-[2px]",
+  "compact-mid": "w-[220px] rounded-[8px]",
+  "full": "w-[220px] rounded-[8px]",
 };
 
 // Phase 03.5-06: stage-1 inline minimal header. Bypasses <PopupHeader> so
@@ -36,26 +33,21 @@ export const POPUP_PILL_HEAD_CLASS =
   "flex items-center gap-2 px-3 py-2 select-none";
 
 export const POPUP_PILL_PLUS_BTN_CLASS =
-  "flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
+  "flex h-6 w-6 items-center justify-center rounded-full text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
 
-// 03.5-09 polish round 5: even tighter — px-3 → px-2, py-1.5 → py-1,
-// gap-2 → gap-1. Buttons (h-7) still anchor the row height; only padding
-// shrinks.
+// One fill for the whole card, as Survey's: the header is not a darker well.
 export const POPUP_HEAD_CLASS =
-  "flex items-center gap-1 px-2 py-1 bg-[var(--surface-section)] border-b-[1px] border-[var(--divider-on-surface)] select-none";
+  "flex h-9 items-center gap-0.5 px-0.5 border-b-[1px] border-[var(--divider-on-surface)] select-none";
 
 // 03.5-09 polish round 5: 15px → 13px to match the tighter card width.
 export const POPUP_TITLE_INPUT_CLASS =
   "flex-1 min-w-0 bg-transparent border-none outline-none text-[13px] font-semibold leading-[1.2] text-[var(--text-on-surface)] placeholder:text-[var(--text-on-surface-muted)]";
 
-// 03.5-09 polish round 4: head btn h-6 → h-7 to give the inline SVG icons
-// more rendering pixels (h-4 → h-5 inside) without bumping stroke weight
-// (which would make the expand chevron tip collide with the vertical
-// divider line — only ~2 units of clearance at viewBox-scale).
+// Survey's quick bar button: 32px, 5px corners. Hover and press come from
+// the shared state tints in globals.css, so no own hover fill here.
 export const POPUP_HEAD_BTN_CLASS =
-  "flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
+  "flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-[var(--text-on-surface-muted)] hover:text-[var(--text-on-surface)] transition-colors";
 
-// 03.5-09 polish round 6: gap-2 → gap-1.5, px-3 py-2 → px-2 py-1, 13 → 12px.
 export const POPUP_BTN_GHOST_CLASS =
   "flex w-full items-center gap-1.5 px-2 py-1 text-left text-[12px] text-[var(--text-on-surface)] hover:bg-[var(--surface-hover)] transition-colors";
 
