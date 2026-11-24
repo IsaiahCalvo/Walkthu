@@ -152,6 +152,10 @@ vi.mock("@/sync/audioUploadAuthorization", () => ({
   authorizeMobileAudioUpload: mocks.authorizeAudioUpload,
 }));
 
+vi.mock("@/sync/recordingTraces", () => ({
+  flushRecordingTraces: vi.fn(async () => ({ sent: 0, kept: 0 })),
+}));
+
 vi.mock("@/sync/audioDeletion", () => ({
   deleteMobileAudioRecording: mocks.deleteAudioRecording,
 }));

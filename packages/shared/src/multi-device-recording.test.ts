@@ -7,6 +7,7 @@ import {
   deviceLabelFromUserAgent,
   groupOverlappingRecordings,
   levelFromDbfs,
+  levelProfileFromSamples,
   pickBestAudioSegments,
   recordingClockSpans,
   type TimelineRecording,
@@ -170,5 +171,25 @@ describe("device words", () => {
     expect(levelFromDbfs(-30)).toBe(50);
     expect(levelFromDbfs(0)).toBe(100);
     expect(levelFromDbfs(-Infinity)).toBe(0);
+  });
+});
+
+describe("phone level readings", () => {
+  it("makes one value per second, filling skipped seconds from the nearest reading", () => {
+    expect(
+      levelProfileFromSamples(
+        [
+          { atMs: 400, level: 10 },
+          { atMs: 1500, level: 50 },
+          // 2 s to 4 s skipped while the app was in the background
+          { atMs: 4600, level: 80 },
+        ],
+        5000,
+      ),
+    ).toEqual({ stepMs: 1000, levels: [10, 50, 50, 80, 80] });
+  });
+
+  it("has no trace without readings", () => {
+    expect(levelProfileFromSamples([], 5000)).toBeNull();
   });
 });

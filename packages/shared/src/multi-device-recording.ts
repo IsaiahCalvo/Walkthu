@@ -297,3 +297,34 @@ export function deviceLabelFromUserAgent(userAgent: string, maxTouchPoints = 0):
   else if (/Safari\//.test(ua)) browser = "Safari";
   return browser ? `${browser} on ${device}` : device;
 }
+
+/**
+ * Turns level readings taken at audio positions (a phone samples its meter
+ * when it can, and an app in the background may skip some) into one value
+ * per step. A step with no reading takes the nearest one, so the trace keeps
+ * its length and stays lined up with the audio.
+ */
+export function levelProfileFromSamples(
+  samples: readonly { atMs: number; level: number }[],
+  durationMs: number,
+  stepMs = LEVEL_PROFILE_STEP_MS,
+): RecordingLevelProfile | null {
+  const usableSamples = samples
+    .filter((sample) => Number.isFinite(sample.atMs) && Number.isFinite(sample.level))
+    .sort((a, b) => a.atMs - b.atMs);
+  const steps = Math.ceil(Math.max(0, durationMs) / stepMs);
+  if (usableSamples.length === 0 || steps === 0) return null;
+  const levels: number[] = [];
+  let cursor = 0;
+  for (let step = 0; step < steps; step += 1) {
+    const mid = step * stepMs + stepMs / 2;
+    while (
+      cursor < usableSamples.length - 1 &&
+      Math.abs(usableSamples[cursor + 1].atMs - mid) <= Math.abs(usableSamples[cursor].atMs - mid)
+    ) {
+      cursor += 1;
+    }
+    levels.push(Math.round(Math.min(100, Math.max(0, usableSamples[cursor].level))));
+  }
+  return { stepMs, levels };
+}
