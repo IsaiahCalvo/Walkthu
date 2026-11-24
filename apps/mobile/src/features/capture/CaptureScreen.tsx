@@ -35,7 +35,12 @@ import { Button, IconButton, SectionLabel, Sheet } from "@/components/ui";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
 import type { Session } from "@supabase/supabase-js";
-import { buildAudioRange, captureWindowForTimestamp } from "@walkthrough/shared";
+import {
+  buildAudioRange,
+  captureWindowForTimestamp,
+  levelFromDbfs,
+  levelProfileFromSamples,
+} from "@walkthrough/shared";
 import type {
   LocalWalkthrough,
   LocalNode,
@@ -63,6 +68,11 @@ import {
   writeWalkthroughManifest,
 } from "@/storage/walkthroughFiles";
 import { refreshWalkthroughNodes, refreshWalkthroughPhotos, syncOutbox } from "@/sync/syncQueue";
+import {
+  keepRecordingTrace,
+  mobileDeviceLabel,
+  mobileRecordingDeviceId,
+} from "@/sync/recordingTraces";
 import { isMobileFeatureOn } from "@/lib/releaseChannel";
 import { planPageCount, savePlanPagesForOffline } from "@/lib/planImage";
 import { pageCountFor } from "@/lib/planPages";
@@ -107,6 +117,11 @@ function chooseBackgroundRecording(): Promise<boolean> {
   });
 }
 
+// Several devices can record one walk (Nightly flag multi-device-recording).
+// The phone notes how loud the voice is each second, so the clearest device
+// can be picked for each stretch with no audio work in the cloud.
+const MULTI_DEVICE_RECORDING = isMobileFeatureOn("multi-device-recording");
+
 export function CaptureScreen({
   session,
   walkthrough,
@@ -122,7 +137,9 @@ export function CaptureScreen({
   const recorder = useAudioRecorder({
     ...RecordingPresets.HIGH_QUALITY,
     extension: ".m4a",
+    isMeteringEnabled: MULTI_DEVICE_RECORDING,
   });
+  const levelSamplesRef = useRef<{ atMs: number; level: number }[]>([]);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [nodes, setNodes] = useState<LocalNode[]>([]);
@@ -180,7 +197,18 @@ export function CaptureScreen({
 
   useEffect(() => {
     if (!startedAt) return;
-    const timer = setInterval(() => setElapsedMs(Date.now() - startedAt), 1000);
+    const timer = setInterval(() => {
+      setElapsedMs(Date.now() - startedAt);
+      if (MULTI_DEVICE_RECORDING) {
+        const status = recorder.getStatus();
+        if (typeof status.metering === "number") {
+          levelSamplesRef.current.push({
+            atMs: status.durationMillis,
+            level: levelFromDbfs(status.metering),
+          });
+        }
+      }
+    }, 1000);
     return () => clearInterval(timer);
   }, [startedAt]);
 
@@ -260,6 +288,7 @@ export function CaptureScreen({
         }
 
         setRecordingNotice(result.notice);
+        levelSamplesRef.current = [];
         setStartedAt(Date.now());
         setElapsedMs(0);
       },
@@ -309,6 +338,19 @@ export function CaptureScreen({
     }
 
     setLastRecordingId(capture.recordingId);
+    if (MULTI_DEVICE_RECORDING) {
+      await keepRecordingTrace({
+        recordingId: capture.recordingId,
+        walkthroughId: walkthrough.id,
+        deviceId: await mobileRecordingDeviceId(),
+        deviceLabel: mobileDeviceLabel({
+          os: Platform.OS,
+          isPad: Platform.OS === "ios" && Platform.isPad,
+        }),
+        levelProfile: levelProfileFromSamples(levelSamplesRef.current, durationMs),
+        keptAt: new Date().toISOString(),
+      }).catch(() => undefined);
+    }
     setSyncMessage(
       audioSyncMessage(await getLocalAudioRecording(capture.recordingId)),
     );

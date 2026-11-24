@@ -1,3 +1,4 @@
+import type { RecordingLevelProfile, RecordingPauseSpan } from "@walkthrough/shared";
 import type { CanonicalAnnotationStroke } from "@/lib/annotation-mutation";
 import type { TextMarkup } from "@/lib/text-markup";
 import type { AnnotationMeasure } from "@/lib/measure/measure-scale";
@@ -279,6 +280,12 @@ export type AudioRecordingRecord = {
   ended_at: string | null;
   paused_at: string | null;
   paused_duration_ms: number;
+  // Several devices on one walk (Nightly flag multi-device-recording). Set
+  // only when the database has the device columns; absent otherwise.
+  device_id?: string | null;
+  device_label?: string | null;
+  pause_spans?: RecordingPauseSpan[];
+  level_profile?: RecordingLevelProfile | null;
 };
 
 // Phase 5 Plan 02 — per-node range stamp inside a master recording (AUD-04).

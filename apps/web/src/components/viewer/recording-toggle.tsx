@@ -7,7 +7,6 @@ import {
   endWalkthroughRecordingAction,
   pauseWalkthroughRecordingAction,
   resumeWalkthroughRecordingAction,
-  startWalkthroughRecordingAction,
 } from "@/app/actions/audio-actions";
 import {
   sendRecordingStoppedNote,
@@ -29,6 +28,7 @@ import {
   optimisticCompletedRecording,
 } from "./recording-toggle-model";
 import { RecordingToggleView } from "./recording-toggle-view";
+import { useDeviceRecording } from "./use-device-recording";
 
 // A server action that can't reach the server rejects. Inside a transition
 // that rejection would reach the viewer's error boundary and close the
@@ -75,6 +75,12 @@ export function RecordingToggle({
   // getUserMedia would prompt the user again on some browsers.
   const streamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const micSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
+  // Several devices on one walk (Nightly flag multi-device-recording).
+  const deviceRecording = useDeviceRecording(
+    walkthroughId,
+    !isDeviceWalkthrough(walkthroughId),
+  );
   const recorderRef = useRef<WalkthroughRecorderHandle | null>(null);
   // The row this tab's live recorder writes to, set with the recorder.
   const liveRecordingIdRef = useRef<string | null>(null);
@@ -135,6 +141,7 @@ export function RecordingToggle({
     streamRef.current = null;
     void audioContextRef.current?.close().catch(() => {});
     audioContextRef.current = null;
+    micSourceRef.current = null;
     setMicLevel(0);
   }
 
@@ -234,6 +241,7 @@ export function RecordingToggle({
       const context = new AudioContext();
       audioContextRef.current = context;
       const source = context.createMediaStreamSource(stream);
+      micSourceRef.current = source;
       const analyser = context.createAnalyser();
       analyser.fftSize = 512;
       analyser.smoothingTimeConstant = 0.82;
@@ -277,19 +285,30 @@ export function RecordingToggle({
         return;
       }
 
-      const result = await startWalkthroughRecordingAction({ walkthroughId }).catch(
-        () => UNREACHABLE,
-      );
+      const result = await deviceRecording.start();
       if (!result.ok) {
         setError(result.reason);
         teardownMic();
         return;
       }
 
+      // With several devices on, the audio is kept on this device as it
+      // records, so a dead battery or a crash doesn't lose the take.
+      const onChunk = await deviceRecording
+        .beginTake({
+          recordingId: result.recordingId,
+          startedAt: new Date().toISOString(),
+          mimeType: "audio/webm",
+          context: audioContextRef.current,
+          source: micSourceRef.current,
+        })
+        .catch(() => undefined);
+
       try {
         recorderRef.current = startWalkthroughRecorder({
           stream,
           recordingId: result.recordingId,
+          onChunk,
         });
         liveRecordingIdRef.current = result.recordingId;
       } catch (e) {
@@ -327,6 +346,7 @@ export function RecordingToggle({
       } catch {
         // ignore — recorder may have raced into stop
       }
+      deviceRecording.pause();
       pauseStartedAtMsRef.current = Date.now();
       onActiveRecordingPausedChange(true);
     });
@@ -349,6 +369,7 @@ export function RecordingToggle({
       } catch {
         // ignore
       }
+      deviceRecording.resume();
       if (pauseStartedAtMsRef.current !== null) {
         pausedAccumMsRef.current += Date.now() - pauseStartedAtMsRef.current;
         pauseStartedAtMsRef.current = null;
@@ -379,6 +400,8 @@ export function RecordingToggle({
       onActiveRecordingPausedChange(false);
 
       let storagePath: string | null = null;
+      // Whether the audio is safe: uploaded, or waiting in the outbox.
+      let audioSafe = false;
       if (recHandle) {
         setIsUploading(true);
         const finished = await recHandle.finish();
@@ -389,7 +412,10 @@ export function RecordingToggle({
             blob: finished.blob,
             mimeType: finished.mimeType,
           });
-          if (uploaded.ok) storagePath = uploaded.storagePath;
+          if (uploaded.ok) {
+            storagePath = uploaded.storagePath;
+            audioSafe = true;
+          }
           else keepReason = uploaded.reason;
         }
         if (finished.ok && keepReason !== null) {
@@ -406,6 +432,7 @@ export function RecordingToggle({
             durationMs: endResult.ok ? endResult.durationMs : null,
           });
           if (kept) {
+            audioSafe = true;
             setErrorTone("info");
             setError(
               "The recording is saved on this device. It uploads when the connection is back.",
@@ -428,6 +455,7 @@ export function RecordingToggle({
       } else if (!endResult.ok) {
         setError(endResult.reason);
       }
+      void deviceRecording.finishTake(completedRecordingId, audioSafe);
 
       teardownMic();
       startedAtMsRef.current = null;
@@ -467,6 +495,7 @@ export function RecordingToggle({
       elapsedMs={elapsedMs}
       isPending={isPending}
       isUploading={isUploading}
+      otherDevices={deviceRecording.otherDevices}
       error={error}
       errorTone={errorTone}
       onStart={handleStart}

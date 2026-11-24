@@ -30,6 +30,7 @@ import {
 } from "./details-mappers";
 import { createStorageUrlSigner } from "./storage-urls";
 import { loadSuiteFields, withSuiteFields } from "./suite-fields";
+import { loadRecordingDeviceFields } from "@/lib/device-recordings";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import type {
   WalkthroughDetails,
@@ -347,8 +348,10 @@ export async function getWalkthroughDetails(
     });
   }
 
-  const recordingsList = mapAudioRecordings(
-    (audioRecordings as AudioRecordingRecord[] | null) ?? [],
+  const recordingsList = await withDeviceFields(
+    supabase,
+    walkthroughId,
+    mapAudioRecordings((audioRecordings as AudioRecordingRecord[] | null) ?? []),
   );
   // A take open over three hours was left by a crashed tab (KAL-820).
   const now = new Date();
@@ -417,4 +420,23 @@ export async function getWalkthroughDetails(
     annotationsByPage: {},
     importedPdfAnnotationEditsByAssetPage,
   };
+}
+
+// Several devices on one walk (Nightly flag multi-device-recording): which
+// device made each recording, its pauses and loudness trace. A separate read
+// so the page still loads before the database has these columns.
+async function withDeviceFields(
+  supabase: Parameters<typeof loadRecordingDeviceFields>[0],
+  walkthroughId: string,
+  recordings: AudioRecordingRecord[],
+): Promise<AudioRecordingRecord[]> {
+  if (!isWebFeatureOn("multi-device-recording") || recordings.length === 0) {
+    return recordings;
+  }
+  const fields = await loadRecordingDeviceFields(supabase, walkthroughId);
+  if (fields.size === 0) return recordings;
+  return recordings.map((recording) => {
+    const extra = fields.get(recording.id);
+    return extra ? { ...recording, ...extra } : recording;
+  });
 }

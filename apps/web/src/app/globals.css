@@ -813,6 +813,15 @@ html[data-focus-ring="pointer"]
   color: var(--on-accent, #131315);
 }
 
+/* A coloured button that drops its fill when disabled (buttonClass in
+   home-control-classes.ts: Save changes in Settings) takes the disabled ink.
+   The rule above is outside Tailwind's layer, so it beats the button's own
+   disabled:text and left on-accent words on a panel fill: white on white in
+   light mode, near black on charcoal in dark. */
+:where([class*="disabled:bg-[var(--bg-elev-1)]"]):disabled {
+  color: var(--disabled-ink);
+}
+
 :where(
     [data-tone="ink"],
     [class*="bg-[var(--ink)]"],

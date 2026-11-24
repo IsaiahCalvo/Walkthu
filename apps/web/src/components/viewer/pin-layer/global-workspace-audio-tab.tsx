@@ -7,6 +7,7 @@ import {
 import { WalkthroughAudioPlayer } from "../walkthrough-audio-player";
 import { GlobalWorkspaceDeletedRecordings } from "./global-workspace-deleted-recordings";
 import { GlobalWorkspaceRecordingPager } from "./global-workspace-recording-pager";
+import { MultiDeviceSession } from "./multi-device-session";
 import { TimedTranscript } from "./global-workspace-transcript";
 import type { GlobalWorkspaceAudioTabState } from "./use-global-workspace-audio";
 
@@ -30,6 +31,7 @@ export function GlobalWorkspaceAudioTab({
   confirmDeleteRecordingOpen,
   copyState,
   copyText,
+  cuesByRecording,
   deleteRecordingError,
   deletedRecordings,
   restoringRecordingId,
@@ -88,6 +90,11 @@ export function GlobalWorkspaceAudioTab({
           onNext={onNextRecording}
         />
       ) : null}
+      <MultiDeviceSession
+        recordings={completedRecordings}
+        selected={selectedRecording}
+        cuesByRecording={cuesByRecording}
+      />
       <div className="flex items-center justify-between gap-2">
         {showOriginalPolished ? (
           <div className="grid grid-cols-2 overflow-hidden rounded-md border border-[var(--border-2)] text-[12px]">

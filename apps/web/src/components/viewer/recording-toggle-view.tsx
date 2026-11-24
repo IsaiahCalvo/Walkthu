@@ -9,6 +9,7 @@ export function RecordingToggleView({
   elapsedMs,
   isPending,
   isUploading,
+  otherDevices = [],
   error,
   errorTone = "danger",
   onStart,
@@ -23,6 +24,8 @@ export function RecordingToggleView({
   elapsedMs: number;
   isPending: boolean;
   isUploading: boolean;
+  /** Other devices recording this walk (multi-device recording). */
+  otherDevices?: readonly { recordingId: string; label: string; paused: boolean }[];
   error: string | null;
   /** "info" for good news that still needs saying (KAL-684: kept on the device). */
   errorTone?: "danger" | "info";
@@ -32,8 +35,23 @@ export function RecordingToggleView({
   onStop: () => void;
   onDismissError?: () => void;
 }) {
+  const devicesText = otherDevicesText(otherDevices, isRecording);
   return (
     <div className="flex items-center gap-2" data-testid="recording-toggle">
+      {devicesText ? (
+        <span
+          data-testid="other-device-recordings"
+          title={otherDevices.map((device) => device.label).join(", ")}
+          className="inline-flex items-center gap-1.5 text-[12px] text-[var(--text-secondary)]"
+        >
+          <span
+            aria-hidden="true"
+            className="inline-block h-2 w-2 rounded-full bg-[var(--destructive)] opacity-70"
+          />
+          <span className="max-sm:hidden">{devicesText.long}</span>
+          <span className="sm:hidden">{devicesText.short}</span>
+        </span>
+      ) : null}
       {isRecording ? (
         <span
           aria-label={isPaused ? "Walkthrough paused" : "Recording"}
@@ -82,7 +100,9 @@ export function RecordingToggleView({
             isUploading ? "cursor-progress" : "disabled:opacity-60"
           }`}
         >
-          <span className={isUploading ? "invisible" : undefined}>Start</span>
+          <span className={isUploading ? "invisible" : undefined}>
+            {otherDevices.length > 0 ? "Start here too" : "Start"}
+          </span>
           {isUploading ? (
             <span
               aria-hidden="true"
@@ -141,4 +161,18 @@ export function RecordingToggleView({
       ) : null}
     </div>
   );
+}
+
+/** "Recording on Safari on iPhone", "Also on 2 other devices". */
+export function otherDevicesText(
+  devices: readonly { label: string }[],
+  isRecording: boolean,
+): { long: string; short: string } | null {
+  if (devices.length === 0) return null;
+  const who =
+    devices.length === 1 ? devices[0].label : `${devices.length} other devices`;
+  return {
+    long: isRecording ? `Also on ${who}` : `Recording on ${who}`,
+    short: `+${devices.length}`,
+  };
 }
