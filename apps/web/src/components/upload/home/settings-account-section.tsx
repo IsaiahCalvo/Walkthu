@@ -11,6 +11,7 @@ import { fmtUpdated } from "./home-formatters";
 import { FIELD, buttonClass } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
 import { FieldDesc, FieldRow, Segment, SessionRow, SettingsBlock, TextInput, Toggle } from "./settings-controls";
+import { AppearanceBlock } from "./settings-appearance-section";
 
 export function AccountSection({ user }: { user: SettingsUser }) {
   const initialName = user.displayName ?? "";
@@ -126,12 +127,12 @@ export function AccountSection({ user }: { user: SettingsUser }) {
         className="mb-2 max-w-[60ch] text-[12px] leading-[1.5]"
         style={{ color: "var(--ink-muted)" }}
       >
-        Identity, signed-in devices, and the few preferences that follow you
-        everywhere.
+        Your profile, how Walkthru looks, signed-in devices, and the few
+        preferences that follow you everywhere.
       </p>
 
       <SettingsBlock
-        title="Identity"
+        title="Profile"
         sub="Your name and email are visible on shared walkthroughs and in audit logs."
       >
         <FieldRow label="Display name" hint="Shown on shares">
@@ -148,6 +149,8 @@ export function AccountSection({ user }: { user: SettingsUser }) {
           </FieldDesc>
         </FieldRow>
       </SettingsBlock>
+
+      <AppearanceBlock />
 
       <SettingsBlock
         title="Sharing defaults"

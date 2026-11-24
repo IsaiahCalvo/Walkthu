@@ -37,18 +37,13 @@ import {
   FontPill,
   TextFormatControl,
 } from "./annotation-tool-dock";
+import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { AnchoredLayer, ColourCluster, DismissBarrier, EndsPill, MenuOption, WidthPill } from "./markup-style-controls";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import { MEASURE_SET_SCALE_EVENT, isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
-import {
-  captureFavoriteToolPreset,
-  favoriteToolPresetMatches,
-  getFavoriteToolsStore,
-  useFavoriteTools,
-} from "./favorite-tools-store";
 
 export type ToolId =
   | "select"
@@ -309,8 +304,7 @@ function ToolButtonTooltip({
  * Survey's tool button: 28px square, 6px corners, a 16px glyph. The chosen
  * tool is a coral glyph on no fill, as Survey draws it.
  */
-const TOOL_BUTTON =
-  "flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] text-[var(--text-2)] transition-[background-color,color] duration-150 ease-[cubic-bezier(0.33,1,0.68,1)] hover:bg-[var(--hover)] hover:text-[var(--text-1)] active:bg-[var(--pressed)] active:duration-0 data-[active=true]:text-[var(--accent)] aria-pressed:text-[var(--accent)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] disabled:hover:bg-transparent";
+const TOOL_BUTTON = TOP_BAR_BUTTON;
 
 // These names select the matching path data in Survey's motion code.
 const selectionModeIcons = {
@@ -453,8 +447,6 @@ export function ViewerToolbar({
   const activeViewer = useViewerActiveState();
   const insertImageOn = useWebFeatureOn("insert-image");
   const strokeStyles = useStrokeStyles();
-  const favoriteTools = useFavoriteTools();
-  const favoriteStore = getFavoriteToolsStore();
   const [lastDrawTool, setLastDrawTool] = useState<ToolId>("pen");
   const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
@@ -510,15 +502,6 @@ export function ViewerToolbar({
     VIEWER_TOOLS.find((tool) => tool.id === lastShapeTool) ?? SHAPE_TOOLS[0];
   const textTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastTextTool) ?? TEXT_TOOLS[0];
-  const activeFavorite = captureFavoriteToolPreset(
-    activeTool,
-    strokeStyles,
-    selectedNodeTypeId,
-    "active-tool-preview",
-  );
-  const activeToolIsPinned = favoriteTools.favorites.some((favorite) =>
-    favoriteToolPresetMatches(favorite, activeFavorite),
-  );
 
   const setTools =
     activeGroup === "draw"
@@ -735,57 +718,6 @@ export function ViewerToolbar({
                   </div>
                   <div ref={setToolLayer} aria-hidden="true" inert className="pointer-events-none absolute inset-0 flex items-center" />
                 </div>
-                <span className="chrome-divider" aria-hidden="true" />
-                <ToolButtonTooltip
-                  label={
-                    activeToolIsPinned
-                      ? "Current tool is pinned"
-                      : "Pin current tool"
-                  }
-                >
-                  <button
-                    type="button"
-                    aria-label={
-                      activeToolIsPinned
-                        ? "Current tool is pinned"
-                        : "Pin current tool"
-                    }
-                    aria-pressed={activeToolIsPinned}
-                    onClick={() =>
-                      favoriteStore.addFavorite(
-                        captureFavoriteToolPreset(
-                          activeTool,
-                          strokeStyles,
-                          selectedNodeTypeId,
-                        ),
-                      )
-                    }
-                    className={TOOL_BUTTON}
-                  >
-                    <PinFavoriteIcon />
-                  </button>
-                </ToolButtonTooltip>
-                <ToolButtonTooltip
-                  label={
-                    favoriteTools.visible
-                      ? "Hide pinned tools"
-                      : "Show pinned tools"
-                  }
-                >
-                  <button
-                    type="button"
-                    aria-label={
-                      favoriteTools.visible
-                        ? "Hide pinned tools"
-                        : "Show pinned tools"
-                    }
-                    aria-pressed={favoriteTools.visible}
-                    onClick={() => favoriteStore.toggleVisible()}
-                    className={TOOL_BUTTON}
-                  >
-                    <FavoriteDockIcon />
-                  </button>
-                </ToolButtonTooltip>
               </>
             ) : null}
           </div>
@@ -800,28 +732,6 @@ export function ViewerToolbar({
           ? createPortal(subRow, subRowPortalTarget)
           : null}
     </div>
-  );
-}
-
-function PinFavoriteIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-      <path d="m8 4 8 0-1.4 5.1 2.9 2.9H6.5l2.9-2.9L8 4Z" {...lineAttrs()} />
-      <line x1="12" y1="12" x2="12" y2="20" {...lineAttrs()} />
-      <line x1="18" y1="17" x2="22" y2="17" {...lineAttrs()} />
-      <line x1="20" y1="15" x2="20" y2="19" {...lineAttrs()} />
-    </svg>
-  );
-}
-
-function FavoriteDockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
-      <rect x="3" y="5" width="18" height="14" rx="3" {...lineAttrs()} />
-      <circle cx="8" cy="12" r="1.4" fill="currentColor" />
-      <circle cx="12" cy="12" r="1.4" fill="currentColor" />
-      <circle cx="16" cy="12" r="1.4" fill="currentColor" />
-    </svg>
   );
 }
 

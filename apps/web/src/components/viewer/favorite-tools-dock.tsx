@@ -25,7 +25,9 @@ import {
 } from "lucide";
 import { MorphIcon } from "morphicons/react";
 import {
+  captureFavoriteToolPreset,
   chooseFavoriteDockPlacementForBounds,
+  favoriteToolPresetMatches,
   getFavoriteDockSnapDistances,
   getFavoriteToolsStore,
   useFavoriteTools,
@@ -104,6 +106,15 @@ export function FavoriteToolsDock({
   const state = useFavoriteTools(store);
   const strokeStyles = useStrokeStyles();
   const strokeStore = getStrokeStyleStore();
+  const currentPreset = captureFavoriteToolPreset(
+    activeTool,
+    strokeStyles,
+    selectedNodeTypeId,
+    "tool-in-use-preview",
+  );
+  const currentPinned = state.favorites.some((favorite) =>
+    favoriteToolPresetMatches(favorite, currentPreset),
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [toolSetEditing, setToolSetEditing] = useState(false);
@@ -1072,6 +1083,28 @@ export function FavoriteToolsDock({
               })}
             </div>
 
+            {/* Survey's + at the end of the pins: pin the tool in use. */}
+            <FavoriteDockTooltip
+              label={currentPinned ? "The tool in use is pinned" : "Pin the tool in use"}
+              disabled={dragActive}
+              className="order-3 shrink-0"
+            >
+              <button
+                type="button"
+                data-testid="pin-tool-in-use"
+                aria-label={currentPinned ? "The tool in use is pinned" : "Pin the tool in use"}
+                disabled={currentPinned}
+                onClick={() =>
+                  store.addFavorite(
+                    captureFavoriteToolPreset(activeTool, strokeStyles, selectedNodeTypeId),
+                  )
+                }
+                className="flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] disabled:hover:bg-transparent"
+              >
+                <MorphIcon icon={Plus} size={16} strokeWidth={1.5} reducedMotion="user" />
+              </button>
+            </FavoriteDockTooltip>
+
             <span
               className={
                 vertical
@@ -1609,16 +1642,18 @@ function DropZone({
 function FavoriteDockTooltip({
   label,
   disabled,
+  className = "",
   children,
 }: {
   label: string;
   disabled: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   // The app's one tooltip (lib/tooltip-host.ts) reads data-tip. No hint
   // while a tool is being dragged.
   return (
-    <span className="inline-flex" data-tip={disabled ? "" : label} data-tip-side="above">
+    <span className={`inline-flex ${className}`} data-tip={disabled ? "" : label} data-tip-side="above">
       {children}
     </span>
   );

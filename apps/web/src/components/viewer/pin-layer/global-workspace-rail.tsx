@@ -71,15 +71,14 @@ function WorkspaceIcon({
     case "media":
       return <MediaIcon size={size} color={color} />;
     case "actions":
+      // Summary: lines of text with a spark, for the summary written from
+      // the recording. The suite's one Summary glyph (SUITE-RULES).
       return (
         <svg {...common}>
-          <path
-            d="M9 6h11M9 12h11M9 18h11"
-            stroke={color}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          <path d="m3.5 6 1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8M3.5 18l1.2 1.2L7 16.8" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 7h8M4 12h16M4 17h11" />
+            <path d="M18 2.8l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" />
+          </g>
         </svg>
       );
   }
