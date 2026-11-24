@@ -108,7 +108,7 @@ body:has([data-canvas-menu]) .selection-quick-bar,
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
-  animation: selection-quick-bar-pop 100ms linear;
+  animation: selection-quick-bar-pop var(--motion-menu) var(--ease-out);
 }
 
 .selection-quick-bar__popover[data-side="above"] {

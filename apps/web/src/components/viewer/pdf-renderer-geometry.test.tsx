@@ -2147,6 +2147,42 @@ describe("PdfRenderer page geometry", () => {
     expect(screen.queryByTestId("pdf-raster-20")).toBeNull();
   });
 
+  it("opens the PDF through the app's file route when its R2 copy is missing", () => {
+    const fetchSpy = vi.fn(async () => new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetchSpy);
+    try {
+      render(
+        <PdfRenderer
+          signedUrl="https://acct.r2.cloudflarestorage.com/walkthru-files/walkthrough-assets/p/Plan.pdf?X-Amz-Signature=x"
+          activeTool="select"
+          scale={1}
+          onPagesLoaded={vi.fn()}
+          floorId="floor-1"
+          assetId="asset-1"
+        />,
+      );
+
+      fireEvent.click(screen.getByTestId("fail-pdf-document"));
+      expect(screen.queryByText(/Couldn’t load PDF/)).toBeNull();
+      expect(screen.getByTestId("mock-pdf-document").dataset.file).toMatch(
+        /^\/api\/floor-assets\/asset-1\/file\?v=/,
+      );
+      expect(fetchSpy).toHaveBeenCalledWith("/api/floor-assets/asset-1/r2-miss", {
+        method: "POST",
+        keepalive: true,
+      });
+
+      // The original failing too is a real error, shown once.
+      fireEvent.click(screen.getByTestId("fail-pdf-document"));
+      expect(screen.getByText(/Couldn’t load PDF/).textContent).toBe(
+        "Couldn’t load PDF · broken PDF",
+      );
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("resets the rendered window and raster targets when the PDF URL changes", async () => {
     vi.stubGlobal(
       "requestIdleCallback",

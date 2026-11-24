@@ -34,7 +34,7 @@ const RAIL_HOVER_BG = "var(--bg-elev-2)";
 const RAIL_STRONG_HOVER_BG = "var(--surface-hover-strong)";
 const RAIL_BORDER = "var(--border-1)";
 const RAIL_ACCENT = "var(--accent)";
-const RAIL_ACCENT_BG = "var(--accent-bg)";
+const RAIL_ACCENT_BG = "var(--bg-elev-3)";
 const RAIL_TEXT_SECONDARY = "var(--text-secondary)";
 const RAIL_TEXT_MUTED = "var(--text-muted)";
 

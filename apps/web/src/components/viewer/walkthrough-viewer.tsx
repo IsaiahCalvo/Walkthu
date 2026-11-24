@@ -551,7 +551,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               <div
                 ref={setSubRowPortalTarget}
                 data-testid="viewer-tool-subrow-slot"
-                className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] empty:hidden transition-[right] duration-200 ease-out"
+                className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] empty:hidden transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
               />
 
               <div className="relative min-h-0 flex-1">
@@ -560,7 +560,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   data-testid="viewer-viewport"
                   data-active-page-key={activePageKey ?? undefined}
                   style={{ touchAction: "none" }}
-                  className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] overflow-clip transition-[right] duration-200 ease-out ${
+                  className={`absolute inset-y-0 left-0 right-[calc(var(--notes-rail-width,0px)+var(--pin-sidebar-width,0px))] overflow-clip transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
                     activeTool === "pan"
                       ? "cursor-grab active:cursor-grabbing"
                       : "cursor-default"
