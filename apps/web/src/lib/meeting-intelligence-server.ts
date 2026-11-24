@@ -8,6 +8,12 @@ import {
   billableResponseJsonRecord,
   fetchBillableProvider,
 } from "./billable-provider-fetch";
+import {
+  holdAiCredit,
+  priceFromEnv,
+  textHoldMicros,
+  type AiCreditHolder,
+} from "./ai-credit";
 import { isCloudAiEnabled } from "./paid-ai-guard";
 
 export type MeetingIntelligenceMode = "auto" | "offline" | "cloud";
@@ -19,6 +25,7 @@ export type GenerateMeetingIntelligenceInput = {
   mode: MeetingIntelligenceMode;
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
+  holdCredit?: AiCreditHolder;
 };
 
 export type GenerateMeetingIntelligenceResult = {
@@ -42,10 +49,19 @@ export async function generateMeetingIntelligence(
   }
 
   if ((input.mode === "cloud" || input.mode === "auto") && isCloudAiEnabled(env)) {
+    const holdCredit = input.holdCredit ?? holdAiCredit;
+    // OpenAI first when it is the chosen engine: it runs on the monthly API
+    // credits (owner 2026-11-24). Gemini stays first otherwise.
+    if (openAiIsPrimary(env)) {
+      const primary = await tryCloudOpenAi({ prompt, env, fetcher, holdCredit });
+      if (primary) return primary;
+    }
     const cloud = await tryCloudGemini({ prompt, env, fetcher });
     if (cloud) return cloud;
-    const strictJsonFallback = await tryCloudOpenAi({ prompt, env, fetcher });
-    if (strictJsonFallback) return strictJsonFallback;
+    if (!openAiIsPrimary(env)) {
+      const strictJsonFallback = await tryCloudOpenAi({ prompt, env, fetcher, holdCredit });
+      if (strictJsonFallback) return strictJsonFallback;
+    }
   }
 
   return fallback(input.transcript);
@@ -155,17 +171,32 @@ async function tryCloudGemini(input: {
   }
 }
 
+function openAiIsPrimary(env: Record<string, string | undefined>): boolean {
+  return Boolean(env.OPENAI_API_KEY) && env.WALKTHROUGH_NOTES_PROVIDER === "openai";
+}
+
 async function tryCloudOpenAi(input: {
   prompt: string;
   env: Record<string, string | undefined>;
   fetcher: typeof fetch;
+  holdCredit: AiCreditHolder;
 }): Promise<GenerateMeetingIntelligenceResult | null> {
   const apiKey = input.env.OPENAI_API_KEY;
   if (!apiKey) return null;
-  if (input.env.WALKTHROUGH_OPENAI_SCHEMA_FALLBACK_ENABLED !== "true") {
+  if (
+    !openAiIsPrimary(input.env) &&
+    input.env.WALKTHROUGH_OPENAI_SCHEMA_FALLBACK_ENABLED !== "true"
+  ) {
     return null;
   }
-  const model = input.env.WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL ?? "gpt-4.1-mini";
+  const model =
+    input.env.WALKTHROUGH_OPENAI_NOTES_MODEL ??
+    input.env.WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL ??
+    "gpt-4.1-mini";
+  // USD per million tokens. The defaults are gpt-4.1-mini's; set both when
+  // the model changes, or the credit budget undercounts.
+  const priceIn = priceFromEnv(input.env.WALKTHROUGH_OPENAI_PRICE_IN, 0.4);
+  const priceOut = priceFromEnv(input.env.WALKTHROUGH_OPENAI_PRICE_OUT, 1.6);
   const timeoutMs = positiveInteger(
     input.env.WALKTHROUGH_OPENAI_TIMEOUT_MS,
     60_000,
@@ -174,6 +205,18 @@ async function tryCloudOpenAi(input: {
     input.env.WALKTHROUGH_OPENAI_MAX_OUTPUT_TOKENS,
     2048,
   );
+
+  const settle = await input.holdCredit({
+    provider: "openai",
+    micros: textHoldMicros({
+      promptChars: input.prompt.length,
+      maxOutputTokens,
+      pricePerMillionIn: priceIn,
+      pricePerMillionOut: priceOut,
+    }),
+  });
+  if (!settle) return null;
+  let spent = 0;
 
   try {
     const response = await fetchBillableProvider({
@@ -239,6 +282,7 @@ async function tryCloudOpenAi(input: {
     });
     if (!response.ok) return null;
     const raw = await billableResponseJsonRecord(response);
+    spent = openAiCostMicros(raw, priceIn, priceOut);
     const content = extractOpenAiText(raw);
     if (!content) return null;
     return {
@@ -249,7 +293,23 @@ async function tryCloudOpenAi(input: {
     };
   } catch {
     return null;
+  } finally {
+    await settle(spent);
   }
+}
+
+function openAiCostMicros(
+  raw: Record<string, unknown>,
+  priceIn: number,
+  priceOut: number,
+): number {
+  const usage = raw.usage as Record<string, unknown> | undefined;
+  const input = Number(usage?.input_tokens ?? 0);
+  const output = Number(usage?.output_tokens ?? 0);
+  return Math.ceil(
+    (Number.isFinite(input) ? input : 0) * priceIn +
+      (Number.isFinite(output) ? output : 0) * priceOut,
+  );
 }
 
 function extractGeminiText(raw: Record<string, unknown>): string | null {

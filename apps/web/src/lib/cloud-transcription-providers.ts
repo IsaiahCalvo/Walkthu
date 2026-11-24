@@ -1,8 +1,12 @@
 import { transcribeWithAssemblyAi } from "./assemblyai-transcription-provider";
 import { transcribeWithDeepgram } from "./deepgram-transcription-provider";
+import {
+  hasOpenAiTranscriptionKey,
+  transcribeWithOpenAi,
+} from "./openai-transcription-provider";
 import { isCloudAiEnabled } from "./paid-ai-guard";
 
-export type CloudTranscriptionProvider = "deepgram" | "assemblyai";
+export type CloudTranscriptionProvider = "openai" | "deepgram" | "assemblyai";
 
 export type CloudTranscriptionComparison = {
   providerName: CloudTranscriptionProvider;
@@ -15,6 +19,8 @@ export type CloudTranscriptionProviderInput = {
   blob: Blob;
   env: Record<string, string | undefined>;
   fetchImpl: typeof fetch;
+  /** The recording's length, used to hold its cost against the AI credit budget. */
+  durationMs?: number | null;
 };
 
 export type CloudTranscriptionOutput =
@@ -36,11 +42,19 @@ export async function transcribeWithCloudProviders(
     return { ok: false, reason: "Cloud AI is currently disabled." };
   }
 
+  const openAiConfigured = hasOpenAiTranscriptionKey(input.env);
   const deepgramConfigured = hasDeepgramKey(input.env);
   const assemblyAiConfigured = hasAssemblyAiKey(input.env);
 
-  if (!deepgramConfigured && !assemblyAiConfigured) {
+  if (!openAiConfigured && !deepgramConfigured && !assemblyAiConfigured) {
     return { ok: false, reason: "Cloud transcription is not configured." };
+  }
+
+  // OpenAI first: it runs on the monthly API credits (owner 2026-11-24).
+  // Too large a file, or a used-up allowance, moves on to the others.
+  if (openAiConfigured) {
+    const openai = await transcribeWithOpenAi(input);
+    if (openai.ok || (!deepgramConfigured && !assemblyAiConfigured)) return openai;
   }
 
   if (deepgramConfigured) {
