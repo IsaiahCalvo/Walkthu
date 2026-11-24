@@ -14,6 +14,7 @@ describe("verifyCloudAudioDuration", () => {
       ok: false,
       reason:
         "Cloud transcription requires server-side audio duration verification. Configure WALKTHROUGH_FFPROBE_BIN before enabling cloud transcription.",
+      notConfigured: true,
     });
   });
 

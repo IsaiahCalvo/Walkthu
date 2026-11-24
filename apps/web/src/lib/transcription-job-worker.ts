@@ -19,6 +19,7 @@ import {
 import { recordBillingUsageEvent } from "@/lib/billing-usage-events";
 import { enqueueAndRunMeetingNotesJob } from "@/lib/meeting-notes-job-worker";
 import { verifyCloudAudioDuration } from "@/lib/audio-duration-verification";
+import { hasOpenAiTranscriptionKey } from "@/lib/openai-transcription-provider";
 import { applyTranscriptCleanup } from "@/lib/transcript-cleanup";
 import { loadEffectiveTranscriptCleanupRules } from "@/lib/transcript-cleanup-repository";
 
@@ -558,7 +559,12 @@ async function transcribeAudioWithStorage(input: {
       storagePath: input.storagePath,
       expectedDurationMs: input.expectedDurationMs,
     });
-    if (!duration.ok) {
+    // Vercel has no ffprobe. OpenAI still bounds the cost without it: it
+    // holds credit for the longest audio the file's size could hold, and
+    // refuses files over 25 MB.
+    const openAiBoundsCost =
+      !duration.ok && duration.notConfigured && hasOpenAiTranscriptionKey(process.env);
+    if (!duration.ok && !openAiBoundsCost) {
       if (input.mode === "auto") {
         mode = "offline";
       } else {

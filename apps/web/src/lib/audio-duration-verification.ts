@@ -29,7 +29,7 @@ export type VerifyCloudAudioDurationInput = {
 
 export type VerifyCloudAudioDurationResult =
   | { ok: true; durationMs: number }
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; notConfigured?: true };
 
 const DEFAULT_FFPROBE_TIMEOUT_MS = 30_000;
 const DEFAULT_ALLOWED_OVERAGE_MS = 30_000;
@@ -53,6 +53,7 @@ export async function verifyCloudAudioDuration(
       ok: false,
       reason:
         "Cloud transcription requires server-side audio duration verification. Configure WALKTHROUGH_FFPROBE_BIN before enabling cloud transcription.",
+      notConfigured: true,
     };
   }
 
