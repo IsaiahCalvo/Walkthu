@@ -107,7 +107,7 @@ export function GlobalWorkspaceRail({
       data-open={open}
       // Survey's right rail: the strip of icons stays on the right edge and
       // the open panel sits to its left.
-      className="pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-200 ease-out"
+      className="pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
       style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
     >
       {/* A small phone (360x572) or one held sideways (about 340px tall) has

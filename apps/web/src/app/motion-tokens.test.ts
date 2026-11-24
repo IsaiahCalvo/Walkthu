@@ -1,0 +1,62 @@
+// @vitest-environment node
+
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+// The suite's shared motion times (docs/suite/SUITE-RULES.md, Motion).
+const MOTION = {
+  "--motion-state": "150ms",
+  "--motion-menu": "100ms",
+  "--motion-menu-exit": "80ms",
+  "--motion-dialog": "150ms",
+  "--motion-dialog-exit": "120ms",
+  "--motion-toast": "150ms",
+  "--motion-toast-exit": "120ms",
+  "--motion-panel": "200ms",
+  "--motion-collapse": "300ms",
+  "--motion-drag": "200ms",
+};
+
+const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+describe("shared motion names", () => {
+  it("defines every name in the suite Motion table, with its time", () => {
+    for (const [name, time] of Object.entries(MOTION)) {
+      expect(css, name).toContain(`${name}: ${time};`);
+    }
+    expect(css).toContain("--ease-out: cubic-bezier(0.33, 1, 0.68, 1);");
+    expect(css).toContain("--ease-in: cubic-bezier(0.32, 0, 0.67, 0);");
+  });
+
+  it("sets every motion time to 0 under Reduce motion", () => {
+    const reduced = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)]
+      .map((m) => m[1])
+      .join("\n");
+    for (const name of Object.keys(MOTION)) {
+      expect(reduced, name).toContain(`${name}: 0ms;`);
+    }
+  });
+
+  it("dialogs, toasts and menus open on their shared times", () => {
+    const dialog = read("../components/dialog-look.ts");
+    expect(dialog).toContain("[animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)]");
+    expect(dialog).toContain("[animation:wt-dialog-in_var(--motion-dialog)_var(--ease-out)]");
+    expect(read("../components/toast-look.ts")).toContain(
+      "[animation:wt-toast-in_var(--motion-toast)_var(--ease-out)]",
+    );
+    expect(read("../components/viewer/markup-chrome.css")).toContain(
+      "animation: chrome-menu-in var(--motion-menu) var(--ease-out);",
+    );
+  });
+
+  it("side panels move on the panel time", () => {
+    for (const path of [
+      "../components/viewer/floor-rail.tsx",
+      "../components/viewer/walkthrough-viewer.tsx",
+      "../components/viewer/zoom-controls.tsx",
+    ]) {
+      expect(read(path), path).toContain("duration-[var(--motion-panel)] ease-[var(--ease-out)]");
+    }
+  });
+});
