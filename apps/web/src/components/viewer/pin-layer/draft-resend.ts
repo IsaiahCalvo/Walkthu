@@ -71,6 +71,11 @@ function draftKeysFor(walkthroughId: string): string[] {
   }
 }
 
+/** How many typed notes and titles wait on this device (the sync status). */
+export function countDrafts(walkthroughId: string): number {
+  return draftKeysFor(walkthroughId).length;
+}
+
 const running = new Map<string, Promise<number>>();
 
 /** Sends every draft left for one walkthrough. Resolves with how many landed. */
