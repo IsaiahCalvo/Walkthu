@@ -10,6 +10,9 @@ import {
 } from "react";
 import { FitIcon } from "./zoom-control-primitives";
 import { isWebFeatureOn } from "@/lib/release-channel";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { useViewerMode } from "./viewer-mode";
+import { VIEW_CARD_WIDTH, ViewCardBody } from "./view-card";
 import { PAGE_SPREADS, setPageSpread, usePageSpreadSetting } from "./page-spread";
 import {
   FIT_MENU_BASE_HEIGHT,
@@ -20,6 +23,9 @@ import {
   type FitMode,
   type ZoomMode,
 } from "./zoom-controls-model";
+
+// Title, the Fit row, the divider and the tool row, with the card's padding.
+const VIEW_CARD_BASE_HEIGHT = 128;
 
 export function ZoomFitMenu({
   zoomMode,
@@ -42,6 +48,10 @@ export function ZoomFitMenu({
   useEffect(() => {
     queueMicrotask(() => setSpreadsEnabled(isWebFeatureOn("page-spreads")));
   }, []);
+  // Nightly "view-strip": Page fit opens Survey's View card instead of the
+  // plain fit list. Share links (not edit mode) keep the list.
+  const { mode } = useViewerMode();
+  const viewCard = useWebFeatureOn("view-strip") && mode === "edit";
   const fitButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
@@ -62,25 +72,43 @@ export function ZoomFitMenu({
       }
     }
 
+    // Bubble: a menu inside the card (Page grid) takes Escape first.
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setFitOpen(false);
+        fitButtonRef.current?.focus();
+      }
+    }
+
     window.addEventListener("pointerdown", onPointerDown);
-    return () => window.removeEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [fitOpen]);
 
   const updateRailMenuStyle = useCallback(() => {
     const buttonRect = fitButtonRef.current?.getBoundingClientRect();
     if (!buttonRect) return;
-    setMenuStyle(
-      getRailFitMenuStyle({
-        buttonRect,
-        railOpen,
-        // The page view rows: a 5px divider gap, then 32px a row.
-        menuHeight: spreadsEnabled
+    const style = getRailFitMenuStyle({
+      buttonRect,
+      railOpen,
+      // View card: title, one 36px row a choice, the tool row. Fit list:
+      // a 5px divider gap, then 32px a page view row.
+      menuHeight: viewCard
+        ? VIEW_CARD_BASE_HEIGHT + (spreadsEnabled ? 36 : 0)
+        : spreadsEnabled
           ? FIT_MENU_BASE_HEIGHT + 5 + PAGE_SPREADS.length * 32
           : FIT_MENU_BASE_HEIGHT,
-        viewportHeight: window.innerHeight,
-      }),
-    );
-  }, [railOpen, spreadsEnabled]);
+      viewportHeight: window.innerHeight,
+    });
+    if (viewCard && !railOpen) {
+      style.width = VIEW_CARD_WIDTH;
+      style.left = Math.max(8, buttonRect.left - VIEW_CARD_WIDTH - 6);
+    }
+    setMenuStyle(style);
+  }, [railOpen, spreadsEnabled, viewCard]);
 
   useLayoutEffect(() => {
     if (!fitOpen || placement !== "rail") return;
@@ -96,6 +124,8 @@ export function ZoomFitMenu({
       {fitOpen ? (
         <div
           data-testid="fit-menu"
+          role={viewCard ? "dialog" : undefined}
+          aria-label={viewCard ? "View" : undefined}
           className="absolute z-[200] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-float)]"
           style={
             activeMenuStyle ??
@@ -109,12 +139,20 @@ export function ZoomFitMenu({
               : {
                   bottom: 0,
                   right: "100%",
-                  width: 144,
+                  width: viewCard ? VIEW_CARD_WIDTH : 144,
                   marginRight: 4,
                 })
           }
         >
-          {FIT_OPTIONS.map((option) => (
+          {viewCard ? (
+            <ViewCardBody
+              zoomMode={zoomMode}
+              fitHandlers={fitHandlers}
+              spreadsEnabled={spreadsEnabled}
+              spread={spread}
+            />
+          ) : null}
+          {!viewCard && FIT_OPTIONS.map((option) => (
             <button
               key={option.id}
               type="button"
@@ -129,7 +167,7 @@ export function ZoomFitMenu({
               <span>{option.label}</span>
             </button>
           ))}
-          {spreadsEnabled ? (
+          {spreadsEnabled && !viewCard ? (
             <div role="group" aria-label="Page view" className="mt-0.5 border-t border-[var(--border-2)] pt-0.5">
               {PAGE_SPREADS.map((option) => (
                 <button
@@ -160,7 +198,9 @@ export function ZoomFitMenu({
           }
           setFitOpen((open) => !open);
         }}
-        aria-label="Fit options"
+        aria-label={viewCard ? "View" : "Fit options"}
+        data-tip={viewCard && !fitOpen ? "View" : undefined}
+        data-tip-side={viewCard ? "left" : undefined}
         aria-expanded={fitOpen}
         data-active={zoomMode !== "custom"}
         className={`${railOpen ? "h-8" : "h-6"} rounded-[5px] text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] data-[active=true]:text-[var(--text-primary)] ${railOpen ? "flex w-full items-center justify-between gap-1 px-1.5" : "relative w-9"}`}
