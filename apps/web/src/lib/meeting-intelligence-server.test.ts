@@ -145,6 +145,7 @@ describe("generateMeetingIntelligence", () => {
         GEMINI_API_KEY: "gem_test",
         OPENAI_API_KEY: "openai_test",
       },
+      holdCredit: async () => async () => {},
     });
 
     expect(result.provider).toBe("cloud");
@@ -182,5 +183,63 @@ describe("generateMeetingIntelligence", () => {
 
     expect(result.provider).toBe("fallback");
     expect(result.insight.actionItems[0]?.title).toBe("Follow up with Lisa");
+  });
+  it("uses OpenAI first on the credit budget when it is the chosen notes engine", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        output_text: JSON.stringify({
+          summary: "Walked the lobby.",
+          talkingPoints: [],
+          sections: [],
+          actionItems: [],
+          nextSteps: [],
+        }),
+        usage: { input_tokens: 1000, output_tokens: 500 },
+      }),
+    });
+    const holds: number[] = [];
+    const settled: number[] = [];
+    const result = await generateMeetingIntelligence({
+      transcript: "Walked the lobby.",
+      mode: "cloud",
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      env: {
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
+        WALKTHROUGH_NOTES_PROVIDER: "openai",
+        GEMINI_API_KEY: "gem_test",
+        OPENAI_API_KEY: "openai_test",
+      },
+      holdCredit: async ({ micros }) => {
+        holds.push(micros);
+        return async (actual) => {
+          settled.push(actual);
+        };
+      },
+    });
+
+    expect(result.provider).toBe("cloud");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("api.openai.com");
+    expect(holds[0]).toBeGreaterThan(2048 * 1.6);
+    expect(settled).toEqual([Math.ceil(1000 * 0.4 + 500 * 1.6)]);
+  });
+
+  it("never calls OpenAI once the month's credit is used up", async () => {
+    const fetchMock = vi.fn();
+    const result = await generateMeetingIntelligence({
+      transcript: "Walked the lobby.",
+      mode: "cloud",
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      env: {
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
+        WALKTHROUGH_NOTES_PROVIDER: "openai",
+        OPENAI_API_KEY: "openai_test",
+      },
+      holdCredit: async () => null,
+    });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.provider).toBe("fallback");
   });
 });

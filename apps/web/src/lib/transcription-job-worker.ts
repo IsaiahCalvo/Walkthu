@@ -573,6 +573,7 @@ async function transcribeAudioWithStorage(input: {
     storagePath: input.storagePath,
     blob,
     mode,
+    durationMs: input.expectedDurationMs,
   });
 }
 
