@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import type { Session } from "@supabase/supabase-js";
@@ -11,7 +11,6 @@ import { confirmsAccountEmail, deleteMobileAccount } from "@/sync/accountDeletio
 import { WalkthroughLogo } from "@/components/WalkthroughLogo";
 import { fonts, radius } from "@/theme";
 import { makeStyles, useTheme } from "@/appearance";
-import { APPEARANCE_OPTIONS } from "@/lib/appearance";
 
 function providerName(session: Session) {
   const provider = session.user.app_metadata?.provider;
@@ -21,7 +20,7 @@ function providerName(session: Session) {
 }
 
 export function SettingsTab({ session }: { session: Session }) {
-  const { colors, type, theme, appearanceOn, appearance, setAppearance } = useTheme();
+  const { colors, type, theme } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [syncing, setSyncing] = useState(false);
@@ -106,37 +105,6 @@ export function SettingsTab({ session }: { session: Session }) {
         {syncText ? <Text style={[type.meta, { color: colors.inkSoft }]}>{syncText}</Text> : null}
         <Button label={syncing ? "Syncing…" : "Sync now"} onPress={() => void syncNow()} disabled={syncing} />
       </View>
-
-      {appearanceOn ? (
-        <>
-          <SectionLabel>Appearance</SectionLabel>
-          <View style={[styles.card, styles.pad]}>
-            <View style={styles.segment} accessibilityRole="radiogroup">
-              {APPEARANCE_OPTIONS.map((option) => {
-                const selected = option.value === appearance;
-                return (
-                  <Pressable
-                    key={option.value}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    onPress={() => setAppearance(option.value)}
-                    style={({ pressed }) => [
-                      styles.segmentItem,
-                      selected && styles.segmentSelected,
-                      pressed && styles.segmentPressed,
-                    ]}
-                  >
-                    <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>
-                      {option.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <Text style={type.meta}>Saved on this phone.</Text>
-          </View>
-        </>
-      ) : null}
 
       <SectionLabel>About</SectionLabel>
       <View style={styles.card}>
@@ -239,23 +207,4 @@ const useStyles = makeStyles((colors) => ({
     color: colors.ink,
   },
   deleteError: { fontFamily: fonts.regular, fontSize: 13, color: colors.dangerText },
-  segment: {
-    flexDirection: "row",
-    borderWidth: 1,
-    borderColor: colors.ruleStrong,
-    borderRadius: radius,
-    overflow: "hidden",
-  },
-  segmentItem: {
-    flex: 1,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.paper,
-  },
-  // Selected is the app's one selected fill; a press still shows on it.
-  segmentSelected: { backgroundColor: colors.accentTint },
-  segmentPressed: { backgroundColor: colors.pressed },
-  segmentText: { fontFamily: fonts.medium, fontSize: 13, color: colors.inkSoft },
-  segmentTextSelected: { color: colors.ink },
 }));

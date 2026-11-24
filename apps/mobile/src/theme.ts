@@ -4,8 +4,8 @@
 //
 // Values from the suite colour rule (docs/suite/SUITE-RULES.md, "One colour
 // set"). Components read them through useTheme() / makeStyles() in
-// src/appearance.tsx, never from these objects directly, so Light, Dark and
-// Match system all repaint.
+// src/appearance.tsx, never from these objects directly. Walkthru is dark
+// only (owner 2026-11-24).
 import { StyleSheet } from "react-native";
 
 export const darkColors = {
@@ -40,37 +40,6 @@ export const darkColors = {
 };
 
 export type Colors = typeof darkColors;
-
-export const lightColors: Colors = {
-  paper: "#ffffff",
-  paperDeep: "#f4f4f6",
-  paperRaised: "#f5f5f5",
-  paperRaised2: "#ebebeb",
-  ink: "#131313",
-  inkSoft: "#4b4b4b",
-  inkMuted: "#666666",
-  inkQuiet: "#a3a3a3",
-  rule: "#ececec",
-  ruleStrong: "#d4d4d4",
-  edge: "#8a8a8f",
-  accent: "#ba4f2c",
-  accentHover: "#a64525",
-  accentPressed: "#8f3a1e",
-  onAccent: "#ffffff",
-  accentTint: "#ba4f2c1a",
-  ok: "#1f7a4d",
-  warn: "#9a5b00",
-  danger: "#d92d20",
-  dangerText: "#b42318",
-  dangerTint: "#d92d201a",
-  pressed: "#ebebeb", // a finger down: raised-2 in light
-  pressedOnRaised: "#e0e0e0",
-  inkPressed: "#3f3f43",
-  dangerTintPressed: "#d92d2033",
-  pressTint: "#00000014",
-  scrim: "#13131566",
-  pageWhite: "#f5f2ea",
-};
 
 export const fonts = {
   regular: "Geist_400Regular",

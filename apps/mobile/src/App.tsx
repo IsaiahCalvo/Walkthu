@@ -23,7 +23,7 @@ import { startSyncCoordinator } from "@/sync/syncCoordinator";
 import { TabBar, type HomeTab } from "@/features/shell/TabBar";
 import { TemplatesTab } from "@/features/home/TemplatesTab";
 import { SettingsTab } from "@/features/home/SettingsTab";
-import { AppearanceProvider, makeStyles, useTheme } from "@/appearance";
+import { AppearanceProvider, makeStyles } from "@/appearance";
 
 export default function App() {
   return (
@@ -34,7 +34,6 @@ export default function App() {
 }
 
 function AppShell() {
-  const { theme } = useTheme();
   const styles = useStyles();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -90,7 +89,7 @@ function AppShell() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style={theme === "light" ? "dark" : "light"} />
+      <StatusBar style="light" />
       {!session ? (
         <AuthScreen />
       ) : activeWalkthrough ? (
