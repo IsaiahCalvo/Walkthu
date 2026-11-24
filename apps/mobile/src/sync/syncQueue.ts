@@ -48,6 +48,8 @@ import { authorizeMobileAudioUpload } from "@/sync/audioUploadAuthorization";
 import { deleteMobileAudioRecording } from "@/sync/audioDeletion";
 import { emitMobileAudioSyncFailure } from "@/sync/audioSyncObservability";
 import { isMobileAuthenticationRefreshError } from "@/sync/mobileAuthenticationError";
+import { flushRecordingTraces } from "@/sync/recordingTraces";
+import { isMobileFeatureOn } from "@/lib/releaseChannel";
 
 const REMOTE_WALKTHROUGH_PAGE_SIZE = 100;
 const MAX_AUDIO_UPLOAD_BYTES = 100 * 1024 * 1024;
@@ -419,6 +421,15 @@ async function syncOutboxOnce(ownerId: string): Promise<SyncOutboxResult> {
       delayed,
       deadLettered,
     };
+  }
+  if (isMobileFeatureOn("multi-device-recording")) {
+    // Which device made each recording, and how loud it was, once the
+    // recording's audio has reached the server. Never holds up the sync.
+    await flushRecordingTraces({
+      accessToken,
+      isUploaded: async (recordingId) =>
+        (await getLocalAudioRecording(recordingId))?.upload_state === "attached",
+    }).catch(() => undefined);
   }
   return {
     synced,

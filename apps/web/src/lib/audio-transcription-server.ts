@@ -26,6 +26,7 @@ export async function transcribeAudioBlob(input: {
   storagePath: string;
   blob: Blob;
   mode: TranscriptionMode;
+  durationMs?: number | null;
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
 }): Promise<AudioTranscriptionOutput> {
@@ -36,6 +37,7 @@ export async function transcribeAudioBlob(input: {
       blob: input.blob,
       env,
       fetchImpl: input.fetchImpl ?? fetch,
+      durationMs: input.durationMs,
     });
     if (cloud.ok) return cloud;
     if (input.mode === "cloud") return cloud;

@@ -1,0 +1,122 @@
+import { holdAiCredit, type AiCreditHolder } from "./ai-credit";
+import type {
+  CloudTranscriptionOutput,
+  CloudTranscriptionProviderInput,
+} from "./cloud-transcription-providers";
+import {
+  billableResponseJsonRecord,
+  fetchBillableProvider,
+} from "./billable-provider-fetch";
+
+// OpenAI takes at most 25 MB in one transcription request. A longer walk
+// (about 50 minutes of phone audio) needs cutting first (KAL-386), so it
+// goes to the next engine instead.
+export const OPENAI_TRANSCRIPTION_MAX_BYTES = 25 * 1024 * 1024;
+
+// USD per minute of audio, from OpenAI's price list.
+const PRICE_PER_MINUTE: Record<string, number> = {
+  "gpt-4o-mini-transcribe": 0.003,
+  "gpt-4o-transcribe": 0.006,
+  "whisper-1": 0.006,
+};
+
+export function hasOpenAiTranscriptionKey(
+  env: Record<string, string | undefined>,
+): boolean {
+  return Boolean(env.OPENAI_API_KEY) && env.WALKTHROUGH_OPENAI_TRANSCRIPTION !== "off";
+}
+
+export async function transcribeWithOpenAi(
+  input: CloudTranscriptionProviderInput & { holdCredit?: AiCreditHolder },
+): Promise<CloudTranscriptionOutput> {
+  const apiKey = input.env.OPENAI_API_KEY;
+  if (!apiKey) return { ok: false, reason: "Cloud transcription is not configured." };
+  if (input.blob.size > OPENAI_TRANSCRIPTION_MAX_BYTES) {
+    return { ok: false, reason: "Recording is too large for OpenAI transcription." };
+  }
+  const model = input.env.WALKTHROUGH_OPENAI_TRANSCRIBE_MODEL ?? "gpt-4o-mini-transcribe";
+  const perMinute = PRICE_PER_MINUTE[model] ?? 0.006;
+  // The stated length is what the call should cost. The hold also covers
+  // the longest audio the file could hold (12 kbps, lower than any phone or
+  // browser recorder uses), since the length can't always be checked on the
+  // server and OpenAI bills what it hears.
+  const statedSeconds = input.durationMs && input.durationMs > 0 ? input.durationMs / 1000 : 0;
+  const seconds = statedSeconds || input.blob.size / 4000;
+  const holdSeconds = Math.max(seconds, input.blob.size / 1500);
+  const costMicros = microsFor(seconds, perMinute);
+
+  const settle = await (input.holdCredit ?? holdAiCredit)({
+    provider: "openai",
+    micros: microsFor(holdSeconds, perMinute),
+  });
+  if (!settle) {
+    return { ok: false, reason: "This month's AI allowance is used up." };
+  }
+
+  const form = new FormData();
+  form.append("file", input.blob, fileNameFor(input.blob.type));
+  form.append("model", model);
+  form.append("response_format", "json");
+
+  let spent = 0;
+  try {
+    const response = await fetchBillableProvider({
+      fetchImpl: input.fetchImpl,
+      url: "https://api.openai.com/v1/audio/transcriptions",
+      timeoutMs: positiveInteger(input.env.WALKTHROUGH_OPENAI_TIMEOUT_MS, 5 * 60 * 1000),
+      init: {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}` },
+        body: form,
+      },
+    });
+    const raw = await billableResponseJsonRecord(response);
+    if (!response.ok) {
+      const error = raw.error as Record<string, unknown> | undefined;
+      return {
+        ok: false,
+        reason: typeof error?.message === "string" ? error.message : "Cloud transcription failed.",
+      };
+    }
+    // OpenAI reports the length it billed for some models; trust it over ours.
+    const usage = raw.usage as Record<string, unknown> | undefined;
+    const billedSeconds = usage?.type === "duration" ? Number(usage.seconds) : NaN;
+    spent = Number.isFinite(billedSeconds) && billedSeconds > 0
+      ? microsFor(billedSeconds, perMinute)
+      : costMicros;
+    const text = typeof raw.text === "string" ? raw.text.trim() : "";
+    if (!text) return { ok: false, reason: "Cloud transcription returned no text." };
+    return {
+      ok: true,
+      text,
+      provider: "cloud",
+      providerName: "openai",
+      model,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      reason: error instanceof Error ? error.message : "Cloud transcription failed.",
+    };
+  } finally {
+    await settle(spent);
+  }
+}
+
+function microsFor(seconds: number, perMinute: number): number {
+  return Math.ceil((seconds / 60) * perMinute * 1_000_000);
+}
+
+function fileNameFor(mime: string): string {
+  const type = mime.split(";")[0].trim().toLowerCase();
+  if (type === "audio/mp4" || type === "audio/x-m4a" || type === "audio/m4a") return "walk.m4a";
+  if (type === "audio/mpeg") return "walk.mp3";
+  if (type === "audio/wav" || type === "audio/x-wav") return "walk.wav";
+  if (type === "audio/ogg") return "walk.ogg";
+  return "walk.webm";
+}
+
+function positiveInteger(raw: string | undefined, fallback: number): number {
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : fallback;
+}

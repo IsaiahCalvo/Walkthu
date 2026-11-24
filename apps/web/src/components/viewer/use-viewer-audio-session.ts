@@ -1,4 +1,6 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { recordingDevice } from "@/lib/recording-device";
+import { isWebFeatureOn } from "@/lib/release-channel";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
 
@@ -58,6 +60,23 @@ export function useViewerAudioSession({
   const [activeRecordingPausedAt, setActiveRecordingPausedAt] = useState<
     string | null
   >(initialActiveRecording?.paused_at ?? null);
+  const activeRecordingIdAtLoad = useRef(initialActiveRecording?.id ?? null);
+  // Several devices on one walk (Nightly flag multi-device-recording): a
+  // recording another device is making is not this device's to pause or
+  // stop. The top bar shows it as "Recording on <device>" instead. Only
+  // decided when the server knew the device (the field is present).
+  useEffect(() => {
+    if (!initialActiveRecording || !("device_id" in initialActiveRecording)) return;
+    if (!isWebFeatureOn("multi-device-recording")) return;
+    if (initialActiveRecording.device_id === recordingDevice().id) return;
+    if (activeRecordingIdAtLoad.current !== initialActiveRecording.id) return;
+    activeRecordingIdAtLoad.current = null;
+    setActiveRecordingId((current) =>
+      current === initialActiveRecording.id ? null : current,
+    );
+    setActiveRecordingPausedAt(null);
+  }, [initialActiveRecording]);
+
   const [completedRecordingsThisSession, setCompletedRecordingsThisSession] =
     useState<AudioRecordingRecord[]>([]);
   const [deletedRecordingIds, setDeletedRecordingIds] = useState<Set<string>>(
