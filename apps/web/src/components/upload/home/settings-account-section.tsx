@@ -11,7 +11,6 @@ import { fmtUpdated } from "./home-formatters";
 import { FIELD, buttonClass } from "./home-control-classes";
 import type { SettingsUser } from "./home-types";
 import { FieldDesc, FieldRow, Segment, SessionRow, SettingsBlock, TextInput, Toggle } from "./settings-controls";
-import { AppearanceBlock } from "./settings-appearance-section";
 
 export function AccountSection({ user }: { user: SettingsUser }) {
   const initialName = user.displayName ?? "";
@@ -149,8 +148,6 @@ export function AccountSection({ user }: { user: SettingsUser }) {
           </FieldDesc>
         </FieldRow>
       </SettingsBlock>
-
-      <AppearanceBlock />
 
       <SettingsBlock
         title="Sharing defaults"

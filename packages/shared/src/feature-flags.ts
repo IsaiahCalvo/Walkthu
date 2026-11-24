@@ -92,11 +92,6 @@ export const FEATURE_FLAGS = Object.freeze({
       "Record on several devices: one walk records on your phone, iPad and the web at once; if one dies, the others keep going and playback uses the clearest one",
     stage: "beta",
   }),
-  appearance: Object.freeze({
-    label:
-      "Appearance: Light, Dark or Match system for the whole app (Settings > Appearance)",
-    stage: "beta",
-  }),
   "view-strip": Object.freeze({
     label:
       "View button on the right rail: Page grid, Dark pages and the other view tools slide out in one row beside it, as in Survey",
