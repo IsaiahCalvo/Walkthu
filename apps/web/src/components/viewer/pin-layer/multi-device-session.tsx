@@ -4,8 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   groupOverlappingRecordings,
   pickBestAudioSegments,
+  stitchSessionTranscript,
   type BestAudioSegment,
+  type SessionTranscriptLine,
   type TimelineRecording,
+  type TranscriptCue,
 } from "@walkthrough/shared";
 import { getSignedReadUrlForRecordingAction } from "@/app/actions/audio-actions";
 import { isWebFeatureOn } from "@/lib/release-channel";
@@ -15,7 +18,8 @@ import { formatDuration } from "./audio-recorder";
 // One walk recorded on several devices (Nightly flag multi-device-recording).
 // Under the Audio tab's pager: which devices recorded this stretch, and a
 // player that plays the clearest device for each part, moving to another
-// device where one stopped or died.
+// device where one stopped or died, and one transcript that takes each
+// part's words from the same device.
 
 function toTimeline(recording: AudioRecordingRecord): TimelineRecording {
   return {
@@ -50,10 +54,18 @@ export function deviceName(recording: AudioRecordingRecord): string {
 
 type Played = { segment: BestAudioSegment; index: number };
 
-function BestAudioPlayer({ session }: { session: AudioRecordingRecord[] }) {
-  const segments = useMemo(
-    () => pickBestAudioSegments(session.map(toTimeline)),
-    [session],
+function BestAudioPlayer({
+  session,
+  cuesByRecording,
+}: {
+  session: AudioRecordingRecord[];
+  cuesByRecording: Readonly<Record<string, TranscriptCue[]>>;
+}) {
+  const timeline = useMemo(() => session.map(toTimeline), [session]);
+  const segments = useMemo(() => pickBestAudioSegments(timeline), [timeline]);
+  const lines = useMemo(
+    () => stitchSessionTranscript(timeline, segments, cuesByRecording),
+    [timeline, segments, cuesByRecording],
   );
   const totalMs = segments.reduce((sum, s) => sum + (s.clockEndMs - s.clockStartMs), 0);
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -119,6 +131,19 @@ function BestAudioPlayer({ session }: { session: AudioRecordingRecord[] }) {
     if (intoMs >= length) play(now.index + 1);
   }
 
+  function seek(playMs: number) {
+    let before = 0;
+    for (let index = 0; index < segments.length; index += 1) {
+      const length = segments[index].clockEndMs - segments[index].clockStartMs;
+      if (playMs < before + length) {
+        setPlayedMs(playMs);
+        play(index, playMs - before);
+        return;
+      }
+      before += length;
+    }
+  }
+
   function toggle() {
     if (playing && now) {
       audios.current.get(now.segment.recordingId)?.pause();
@@ -141,6 +166,7 @@ function BestAudioPlayer({ session }: { session: AudioRecordingRecord[] }) {
   const ready = Object.keys(urls).length > 0;
 
   return (
+    <>
     <div className="flex items-center gap-2" data-testid="best-audio-player">
       {Object.entries(urls).map(([recordingId, url]) => (
         <audio
@@ -174,15 +200,140 @@ function BestAudioPlayer({ session }: { session: AudioRecordingRecord[] }) {
       ) : null}
       {error ? <span className="text-[11px] text-[var(--danger-text)]">{error}</span> : null}
     </div>
+    <SessionTranscript
+      session={session}
+      lines={lines}
+      cuesByRecording={cuesByRecording}
+      playedMs={now ? playedMs : null}
+      canSeek={ready}
+      onSeek={seek}
+    />
+    </>
   );
 }
+
+export function sessionTranscriptText(
+  lines: readonly SessionTranscriptLine[],
+  session: readonly AudioRecordingRecord[],
+): string {
+  const out: string[] = [];
+  let device: string | null = null;
+  for (const line of lines) {
+    const name = deviceName(session.find((r) => r.id === line.textRecordingId) ?? session[0]);
+    if (name !== device) {
+      out.push(`${out.length > 0 ? "\n" : ""}[${formatDuration(line.playMs)}] ${name}`);
+      device = name;
+    }
+    out.push(line.text);
+  }
+  return out.join("\n");
+}
+
+function SessionTranscript({
+  session,
+  lines,
+  cuesByRecording,
+  playedMs,
+  canSeek,
+  onSeek,
+}: {
+  session: AudioRecordingRecord[];
+  lines: SessionTranscriptLine[];
+  cuesByRecording: Readonly<Record<string, TranscriptCue[]>>;
+  playedMs: number | null;
+  canSeek: boolean;
+  onSeek: (playMs: number) => void;
+}) {
+  const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
+  const missing = session.filter((recording) => !cuesByRecording[recording.id]?.length);
+  let current = -1;
+  if (playedMs !== null) {
+    lines.forEach((line, index) => {
+      if (line.playMs <= playedMs) current = index;
+    });
+  }
+
+  if (lines.length === 0) {
+    return (
+      <p className="text-[11px] text-[var(--text-muted)]" data-testid="session-transcript-empty">
+        Transcribe these recordings to see one transcript made from the clearest audio.
+      </p>
+    );
+  }
+
+  function copy() {
+    void navigator.clipboard
+      .writeText(sessionTranscriptText(lines, session))
+      .then(() => setCopied("copied"))
+      .catch(() => setCopied("failed"))
+      .finally(() => window.setTimeout(() => setCopied("idle"), 1600));
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5" data-testid="session-transcript">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[12px] font-medium text-[var(--text-primary)]">
+          Transcript from the clearest audio
+        </p>
+        <button
+          type="button"
+          onClick={copy}
+          className="rounded-md px-2 py-1 text-[11px] text-[var(--text-secondary)]"
+        >
+          {copied === "copied" ? "Copied" : copied === "failed" ? "Couldn't copy" : "Copy"}
+        </button>
+      </div>
+      {missing.length > 0 ? (
+        <p className="text-[11px] text-[var(--text-muted)]">
+          {`No transcript yet from ${missing.map(deviceName).join(", ")}. Its parts use another device's words until it's transcribed.`}
+        </p>
+      ) : null}
+      <ol className="flex max-h-64 flex-col overflow-y-auto">
+        {lines.map((line, index) => {
+          const name = deviceName(
+            session.find((r) => r.id === line.textRecordingId) ?? session[0],
+          );
+          const firstFromDevice =
+            index === 0 || lines[index - 1].textRecordingId !== line.textRecordingId;
+          return (
+            <li key={`${line.textRecordingId}-${line.clockMs}-${index}`}>
+              {firstFromDevice ? (
+                <p className="px-2 pt-1.5 text-[10px] text-[var(--text-muted)]">{name}</p>
+              ) : null}
+              <button
+                type="button"
+                disabled={!canSeek}
+                onClick={() => onSeek(line.playMs)}
+                aria-current={index === current ? "true" : undefined}
+                className={`flex w-full gap-2 rounded-md px-2 py-1 text-left text-[12px] leading-5 ${
+                  index === current
+                    ? "bg-[var(--accent-bg)] text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)]"
+                }`}
+              >
+                <span className="shrink-0 tabular-nums text-[var(--text-muted)]">
+                  {formatDuration(line.playMs)}
+                </span>
+                <span>{line.text}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+const NO_CUES: Readonly<Record<string, TranscriptCue[]>> = {};
 
 export function MultiDeviceSession({
   recordings,
   selected,
+  cuesByRecording = NO_CUES,
 }: {
   recordings: readonly AudioRecordingRecord[];
   selected: AudioRecordingRecord | null;
+  cuesByRecording?: Readonly<Record<string, TranscriptCue[]>>;
 }) {
   // Server and browser agree on the flag by release channel; only a tester's
   // local override differs, and that just shows or hides this box.
@@ -198,7 +349,7 @@ export function MultiDeviceSession({
       <p className="text-[12px] text-[var(--text-secondary)]">
         Recorded on {session.length} devices: {names.join(", ")}
       </p>
-      <BestAudioPlayer session={session} />
+      <BestAudioPlayer session={session} cuesByRecording={cuesByRecording} />
     </div>
   );
 }

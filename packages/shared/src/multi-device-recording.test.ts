@@ -10,6 +10,7 @@ import {
   levelProfileFromSamples,
   pickBestAudioSegments,
   recordingClockSpans,
+  stitchSessionTranscript,
   type TimelineRecording,
 } from "./multi-device-recording";
 
@@ -191,5 +192,58 @@ describe("phone level readings", () => {
 
   it("has no trace without readings", () => {
     expect(levelProfileFromSamples([], 5000)).toBeNull();
+  });
+});
+
+describe("one transcript across devices", () => {
+  const phone: TimelineRecording = {
+    id: "phone",
+    startedAt: at(0),
+    durationMs: 60_000,
+    levelProfile: flat(30, 60),
+  };
+  const ipad: TimelineRecording = {
+    id: "ipad",
+    startedAt: at(2_000),
+    durationMs: 28_000,
+    levelProfile: flat(70, 28),
+  };
+  const segments = pickBestAudioSegments([phone, ipad]);
+  const cues = {
+    // The phone heard the whole walk, quietly.
+    phone: [
+      { startMs: 0, endMs: 1_500, text: "Starting at the lobby." },
+      { startMs: 5_000, endMs: 8_000, text: "camra by the dor" },
+      { startMs: 40_000, endMs: 44_000, text: "Last one in the stairwell." },
+    ],
+    // The iPad, held up, heard 2 s to 30 s clearly. Its positions start at its own 0.
+    ipad: [{ startMs: 3_000, endMs: 6_000, text: "Camera by the door." }],
+  };
+
+  it("takes each stretch's words from the device picked for it", () => {
+    expect(stitchSessionTranscript([phone, ipad], segments, cues)).toEqual([
+      { recordingId: "phone", textRecordingId: "phone", playMs: 0, clockMs: T0, text: "Starting at the lobby." },
+      { recordingId: "ipad", textRecordingId: "ipad", playMs: 5_000, clockMs: T0 + 5_000, text: "Camera by the door." },
+      {
+        recordingId: "phone",
+        textRecordingId: "phone",
+        playMs: 40_000,
+        clockMs: T0 + 40_000,
+        text: "Last one in the stairwell.",
+      },
+    ]);
+  });
+
+  it("uses another device's words where the clearest has no transcript yet", () => {
+    const lines = stitchSessionTranscript([phone, ipad], segments, { phone: cues.phone });
+    expect(lines.map((line) => [line.recordingId, line.textRecordingId, line.text])).toEqual([
+      ["phone", "phone", "Starting at the lobby."],
+      ["ipad", "phone", "camra by the dor"],
+      ["phone", "phone", "Last one in the stairwell."],
+    ]);
+  });
+
+  it("has no lines without transcripts", () => {
+    expect(stitchSessionTranscript([phone, ipad], segments, {})).toEqual([]);
   });
 });

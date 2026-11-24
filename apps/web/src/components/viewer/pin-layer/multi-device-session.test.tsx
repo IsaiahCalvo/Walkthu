@@ -11,7 +11,8 @@ vi.mock("@/app/actions/audio-actions", () => ({
 }));
 
 import type { AudioRecordingRecord } from "@/lib/walkthroughs";
-import { MultiDeviceSession, sessionFor } from "./multi-device-session";
+import { MultiDeviceSession, sessionFor, sessionTranscriptText } from "./multi-device-session";
+import { pickBestAudioSegments, stitchSessionTranscript } from "@walkthrough/shared";
 
 afterEach(cleanup);
 beforeEach(() => window.localStorage.setItem("walkthrough.flag.multi-device-recording", "1"));
@@ -51,5 +52,49 @@ describe("a walk recorded on several devices", () => {
   it("shows nothing for a recording made on one device", () => {
     render(<MultiDeviceSession recordings={[phone, ipad, later]} selected={later} />);
     expect(screen.queryByTestId("multi-device-session")).toBeNull();
+  });
+
+  it("shows one transcript from the clearest device, and says which device has none yet", async () => {
+    render(
+      <MultiDeviceSession
+        recordings={[phone, ipad]}
+        selected={phone}
+        cuesByRecording={{
+          phone: [
+            { startMs: 5_000, endMs: 8_000, text: "Lobby first." },
+            { startMs: 70_000, endMs: 74_000, text: "camra by the dor" },
+          ],
+        }}
+      />,
+    );
+    const transcript = await screen.findByTestId("session-transcript");
+    expect(transcript.textContent).toContain("Transcript from the clearest audio");
+    expect(transcript.textContent).toContain("Lobby first.");
+    expect(transcript.textContent).toContain("camra by the dor");
+    expect(transcript.textContent).toContain("No transcript yet from Safari on iPad");
+  });
+
+  it("asks for transcripts when there are none", async () => {
+    render(<MultiDeviceSession recordings={[phone, ipad]} selected={phone} />);
+    expect((await screen.findByTestId("session-transcript-empty")).textContent).toContain(
+      "Transcribe these recordings",
+    );
+  });
+
+  it("copies the transcript with each device named where it starts", () => {
+    const timeline = [phone, ipad].map((r) => ({
+      id: r.id,
+      startedAt: r.started_at,
+      durationMs: r.duration_ms,
+      levelProfile: { stepMs: 1000, levels: Array(600).fill(r.id === "ipad" ? 80 : 20) },
+    }));
+    const segments = pickBestAudioSegments(timeline);
+    const lines = stitchSessionTranscript(timeline, segments, {
+      phone: [{ startMs: 5_000, endMs: 8_000, text: "Lobby first." }],
+      ipad: [{ startMs: 10_000, endMs: 12_000, text: "Camera by the door." }],
+    });
+    expect(sessionTranscriptText(lines, [phone, ipad])).toBe(
+      "[00:05] Safari on iPhone\nLobby first.\n\n[01:10] Safari on iPad\nCamera by the door.",
+    );
   });
 });

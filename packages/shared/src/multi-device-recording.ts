@@ -3,6 +3,8 @@
 // by the clock: the server stamps each start, and pauses are kept as audio
 // positions, so any moment of any recording maps to one shared timeline.
 
+import type { TranscriptCue } from "./transcript-cues";
+
 /** A pause, at a position in the audio, that lasted `ms` on the clock. */
 export type RecordingPauseSpan = { offsetMs: number; ms: number };
 
@@ -327,4 +329,66 @@ export function levelProfileFromSamples(
     levels.push(Math.round(Math.min(100, Math.max(0, usableSamples[cursor].level))));
   }
   return { stepMs, levels };
+}
+
+export type SessionTranscriptLine = {
+  /** The recording that plays here in "Play the clearest". */
+  recordingId: string;
+  /** The recording the words came from: another device's when the clearest one has no transcript. */
+  textRecordingId: string;
+  /** Position in the clearest-audio timeline (segments back to back). */
+  playMs: number;
+  clockMs: number;
+  text: string;
+};
+
+/**
+ * One transcript for a walk recorded on several devices: for each stretch,
+ * the words from the device picked for that stretch. Each device keeps its
+ * own transcript; this only chooses between them, so nothing is transcribed
+ * twice. A stretch whose device has no transcript takes the words of another
+ * device that heard it. A line goes to the stretch its middle falls in, so a
+ * sentence is never shown twice.
+ */
+export function stitchSessionTranscript(
+  recordings: readonly TimelineRecording[],
+  segments: readonly BestAudioSegment[],
+  cuesByRecording: Readonly<Record<string, readonly TranscriptCue[] | undefined>>,
+): SessionTranscriptLine[] {
+  const byId = new Map(recordings.map((recording) => [recording.id, recording]));
+  const lines: SessionTranscriptLine[] = [];
+  let playStart = 0;
+  for (const segment of segments) {
+    const length = segment.clockEndMs - segment.clockStartMs;
+    const candidates = [
+      segment.recordingId,
+      ...recordings.map((recording) => recording.id).filter((id) => id !== segment.recordingId),
+    ];
+    for (const id of candidates) {
+      const recording = byId.get(id);
+      const cues = cuesByRecording[id];
+      if (!recording || !cues || cues.length === 0) continue;
+      const heard = recordingClockSpans(recording).some(
+        (span) => span.startMs < segment.clockEndMs && span.endMs > segment.clockStartMs,
+      );
+      if (!heard) continue;
+      for (const cue of cues) {
+        const text = cue.text.replace(/\s+/g, " ").trim();
+        if (!text) continue;
+        const middle = audioOffsetToClockMs(recording, (cue.startMs + cue.endMs) / 2);
+        if (middle < segment.clockStartMs || middle >= segment.clockEndMs) continue;
+        const clockMs = Math.max(segment.clockStartMs, audioOffsetToClockMs(recording, cue.startMs));
+        lines.push({
+          recordingId: segment.recordingId,
+          textRecordingId: id,
+          playMs: playStart + Math.min(length, clockMs - segment.clockStartMs),
+          clockMs,
+          text,
+        });
+      }
+      break;
+    }
+    playStart += length;
+  }
+  return lines;
 }

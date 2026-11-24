@@ -31,6 +31,7 @@ export function GlobalWorkspaceAudioTab({
   confirmDeleteRecordingOpen,
   copyState,
   copyText,
+  cuesByRecording,
   deleteRecordingError,
   deletedRecordings,
   restoringRecordingId,
@@ -89,7 +90,11 @@ export function GlobalWorkspaceAudioTab({
           onNext={onNextRecording}
         />
       ) : null}
-      <MultiDeviceSession recordings={completedRecordings} selected={selectedRecording} />
+      <MultiDeviceSession
+        recordings={completedRecordings}
+        selected={selectedRecording}
+        cuesByRecording={cuesByRecording}
+      />
       <div className="flex items-center justify-between gap-2">
         {showOriginalPolished ? (
           <div className="grid grid-cols-2 overflow-hidden rounded-md border border-[var(--border-2)] text-[12px]">
