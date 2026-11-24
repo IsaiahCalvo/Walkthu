@@ -317,7 +317,8 @@ Words drawn on a page keep the font their mark picked.
 | scrim, floating shadow | to add | `--scrim`; `--shadow-float` with `--float-hairline` | to add |
 | Files | `src/styles/tokens.css`, `src/suiteLook.js` | `apps/web/src/app/globals.css` | `src/styles/tokens.css` |
 
-Survey and Walkthru show the new colours in Nightly first. When an app fills a "to add" cell, or its theme ships, write it here.
+Survey and Walkthru show the new colours in Nightly first. When an app
+fills a "to add" cell, or its theme ships, write it here.
 
 Survey: built (KAL-663, PR 1505). The look sits behind the Nightly flag
 `one-look`, and wears gold there (green from 2026-11-23, gold again from
