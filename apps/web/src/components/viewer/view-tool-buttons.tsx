@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { PAGE_GRID_SIZES, type PageGridSize } from "./page-grid";
 
 // The view tools: Page grid and Dark pages. They sit at the foot of the left
-// rail, or (Nightly "view-strip") in the row the right rail's View button
-// slides out (view-strip-menu.tsx). Either place, a button does the same
+// rail, or (Nightly "view-strip") in the Page fit View card (view-card.tsx).
+// Either place, a button does the same
 // thing and shows on and off the same way; the hooks that hold the state stay
 // with the rail that is always mounted, so a saved choice applies on load.
 
@@ -14,7 +14,7 @@ export type ViewToolPlacement = "rail" | "strip";
 const RAIL_CELL =
   "flex h-10 w-[31px] items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]";
 
-/** In the strip a cell takes the shared hover and press (globals.css). */
+/** In the View card a cell takes the shared hover and press (globals.css). */
 export const STRIP_CELL =
   "flex h-8 w-9 cursor-pointer items-center justify-center rounded-md transition-colors duration-[var(--motion-state)] ease-[var(--ease-out)]";
 
@@ -57,7 +57,7 @@ export function PageGridButton({
 
   const gridOn = size !== "off";
   const menuPlace = inStrip
-    ? "bottom-full right-0 mb-3"
+    ? "bottom-0 right-full mr-3"
     : "bottom-full left-2 mb-2";
 
   return (
@@ -70,7 +70,7 @@ export function PageGridButton({
         <div
           role="menu"
           aria-label="Page grid"
-          className={`absolute ${menuPlace} z-[90] w-44 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]`}
+          className={`absolute ${menuPlace} z-[90] w-44 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-float)]`}
         >
           {[{ id: "off" as const, label: "No grid", hint: "" }, ...PAGE_GRID_SIZES].map((option) => (
             <button
