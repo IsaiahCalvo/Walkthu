@@ -194,14 +194,16 @@ export function PopupHeader({
   return (
     <>
       <header className={POPUP_HEAD_CLASS}>
-        {/* 03.5-09 polish: header rearranged — close on the LEFT, title
-            centered (text-center on a flex-1 input), expand on the RIGHT. */}
+        {/* Laid out as Survey's tap card: the Tag on the left, then a
+            divider, Expand menu and Close on the right. The DOM keeps Close
+            and Expand before the Tag so Tab from the Tag goes on to
+            Category and Location; flex order draws them after it. */}
         <button
           type="button"
           aria-label="Close popup"
           title="Close"
           onClick={() => dispatch({ type: "POPUP_CLOSED", pinId: nodeId })}
-          className={POPUP_HEAD_BTN_CLASS}
+          className={`${POPUP_HEAD_BTN_CLASS} order-[4]`}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
             <path
@@ -213,64 +215,19 @@ export function PopupHeader({
             />
           </svg>
         </button>
-        {/* Before the Tag in the page, drawn last (order-last): Tab from
-            the Tag goes on to Category and Location, not to this button,
-            where typing a Location fired tool shortcuts instead. */}
+        <span aria-hidden="true" className="order-[2] mx-0.5 h-[18px] w-px shrink-0 bg-[var(--divider-on-surface)]" />
         <button
           type="button"
-          aria-label="Expand to sidebar"
-          title="Expand to sidebar"
+          aria-label="Expand menu"
+          title="Expand menu"
+          data-testid="popup-expand"
           onClick={() => {
             dispatch({ type: "POPUP_CLOSED", pinId: nodeId });
             dispatch({ type: "SIDEBAR_OPENED", pinId: nodeId });
           }}
-          className={`${POPUP_HEAD_BTN_CLASS} order-last`}
+          className={`${POPUP_HEAD_BTN_CLASS} order-[3]`}
         >
-          {/* 03.5-09 polish round 3: same panel-right-open geometry as
-              user-supplied Downloads/expand_icon.svg, but viewBox tightened
-              to the content's actual bounding box (was 180x117 with ~40%
-              empty padding — that's why it looked smaller than the close
-              button) and stroke bumped to 9 so the rendered weight matches
-              the close × at 16x16. */}
-          <svg
-            viewBox="20 17 124 84"
-            aria-hidden="true"
-            className="h-5 w-5"
-            fill="none"
-          >
-            <rect
-              x="27"
-              y="24"
-              width="110"
-              height="90"
-              rx="13"
-              stroke="currentColor"
-              strokeWidth={9}
-            />
-            <line
-              x1="107"
-              y1="25"
-              x2="107"
-              y2="113"
-              stroke="currentColor"
-              strokeWidth={9}
-              strokeLinecap="round"
-            />
-            <path
-              d="M61 69H96"
-              stroke="currentColor"
-              strokeWidth={9}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M83 56L96 69L83 82"
-              stroke="currentColor"
-              strokeWidth={9}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <ExpandMenuIcon />
         </button>
         <input
           ref={inputRef}
@@ -288,12 +245,24 @@ export function PopupHeader({
           }}
           disabled={pending}
           aria-label="Tag"
-          className={`${POPUP_TITLE_INPUT_CLASS} text-center`}
+          className={`${POPUP_TITLE_INPUT_CLASS} order-[1] pl-2`}
         />
       </header>
       {showDraftIndicator && (
         <div className={POPUP_DRAFT_INDICATOR_CLASS}>unsaved draft restored</div>
       )}
     </>
+  );
+}
+
+/** Survey's "Expand menu" glyph (`expandMenu` in Survey's Icons.jsx): a box
+ * with a side column of short lines. One icon for this action in both apps. */
+export function ExpandMenuIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="1.67" stroke="currentColor" strokeWidth={1.5} />
+      <path d="M14 4.5V19.5" stroke="currentColor" strokeWidth={1.5} />
+      <path d="M16.5 9H18M16.5 12H18M16.5 15H18" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
+    </svg>
   );
 }

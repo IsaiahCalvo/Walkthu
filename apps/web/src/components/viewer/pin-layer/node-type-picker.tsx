@@ -23,28 +23,44 @@ export type NodeTypePickerProps = {
 
 export type NodeTypeGroup = { key: string; label: string | null; types: NodeTypeRecord[] };
 
+/** A Category with no Template and no walk: what is left after its Template,
+ * or the Category itself, was deleted from the library. Nodes that used it
+ * keep their look, but it is no longer something to pick. */
+export function isLibraryLeftover(type: NodeTypeRecord): boolean {
+  return !type.template_id && !type.walkthrough_id;
+}
+
 /** Categories grouped by their Template, in list order. One group (or no
- * Template names) gives a single unlabelled group: nothing to tell apart. */
+ * Template names) gives a single unlabelled group: nothing to tell apart.
+ * Library leftovers are left out, except the one this node still uses. */
 export function groupNodeTypesByTemplate(
   nodeTypes: readonly NodeTypeRecord[],
   templates: ReadonlyArray<{ id: string; name: string }> | undefined,
+  currentId: string | null = null,
 ): NodeTypeGroup[] {
   const names = new Map((templates ?? []).map((t) => [t.id, t.name]));
   const groups = new Map<string, NodeTypeGroup>();
-  for (const type of nodeTypes) {
-    const key = type.template_id ?? "walkthrough";
+  const choices = nodeTypes.filter(
+    (type) => !isLibraryLeftover(type) || type.id === currentId,
+  );
+  for (const type of choices) {
+    const key = type.template_id ?? (type.walkthrough_id ? "walkthrough" : "removed");
     let group = groups.get(key);
     if (!group) {
       const label = type.template_id
         ? names.get(type.template_id) ?? "Other template"
-        : "This walkthrough";
+        : type.walkthrough_id
+          ? "Only in this walkthrough"
+          : "Deleted from the library";
       group = { key, label, types: [] };
       groups.set(key, group);
     }
     group.types.push(type);
   }
   const list = [...groups.values()];
-  if (list.length <= 1) return [{ key: "all", label: null, types: [...nodeTypes] }];
+  if (list.length <= 1 && !groups.has("removed")) {
+    return [{ key: "all", label: null, types: choices }];
+  }
   return list;
 }
 
@@ -61,11 +77,11 @@ export function NodeTypePicker({
   templates,
   dispatch,
 }: NodeTypePickerProps) {
-  const groups = groupNodeTypesByTemplate(nodeTypes, templates);
+  const currentId = nodeTypeId ?? null;
+  const groups = groupNodeTypesByTemplate(nodeTypes, templates, currentId);
   const { changeCategory, disabled } = useNodeCategoryChange({
     walkthroughId, nodeId, nodeTypeId, dispatch,
   });
-  const currentId = nodeTypeId ?? null;
   const current = currentId ? nodeTypes.find((type) => type.id === currentId) : undefined;
   const swatchColor = current
     ? (current.color ?? current.fill_color ?? "transparent")

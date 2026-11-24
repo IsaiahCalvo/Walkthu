@@ -1131,7 +1131,8 @@ import {
 describe("popup-styles", () => {
   it("POPUP_CARD_CLASS contains base fragments (no width — width is now stage-driven per Plan 06)", () => {
     expect(POPUP_CARD_CLASS).toContain("bg-[var(--surface-card)]");
-    expect(POPUP_CARD_CLASS).toContain("shadow-[0_10px_40px_rgba(0,0,0,0.4)]");
+    expect(POPUP_CARD_CLASS).toContain("shadow-[var(--shadow-float)]");
+    expect(POPUP_CARD_CLASS).toContain("border-[var(--divider-on-surface)]");
     // Plan 06: transition-[width] smooths the stage-1 → stage-2 200→280 jump.
     expect(POPUP_CARD_CLASS).toContain("transition-[width]");
   });
@@ -1144,13 +1145,13 @@ describe("popup-styles", () => {
 
   it("POPUP_CARD_STAGE_CLASS — compact-mid + full share 220px width (Pitfall 7 mitigation)", () => {
     expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("w-[220px]");
-    expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("rounded-[2px]");
+    expect(POPUP_CARD_STAGE_CLASS["compact-mid"]).toContain("rounded-[8px]");
     expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("w-[220px]");
-    expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("rounded-[2px]");
+    expect(POPUP_CARD_STAGE_CLASS["full"]).toContain("rounded-[8px]");
   });
 
   it("POPUP_HEAD_CLASS contains required fragments (Test 2)", () => {
-    expect(POPUP_HEAD_CLASS).toContain("bg-[var(--surface-section)]");
+    expect(POPUP_HEAD_CLASS).not.toContain("bg-[var(--surface-section)]");
     expect(POPUP_HEAD_CLASS).toContain("border-b-[1px]");
     expect(POPUP_HEAD_CLASS).toContain("border-[var(--divider-on-surface)]");
   });
