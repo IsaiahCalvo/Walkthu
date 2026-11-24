@@ -17,6 +17,9 @@ import {
   PIN_HALO_SELECTED_CLASS,
   PIN_HALO_POPUP_CLASS,
   PIN_SELECTED_ORBIT_CLASS,
+  PIN_OVERLAY_CLASS,
+  NODE_Z_ABOVE_MARKS,
+  NODE_Z_UNDER_MARKUP,
   composePinBoxShadow,
 } from "./pin-layer-styles";
 
@@ -741,6 +744,13 @@ describe("pin-layer-styles", () => {
     expect(PIN_CIRCLE_CLASS).toContain("border-[3px]");
     expect(PIN_CIRCLE_CLASS).toContain("border-[var(--accent)]");
     expect(PIN_CIRCLE_CLASS).toContain("bg-white");
+  });
+
+  it("lets Nodes sit above imported PDF marks (z-60) but under a markup tool (z-55)", () => {
+    // A z-index on the overlay would trap every Node inside it, under the marks.
+    expect(PIN_OVERLAY_CLASS).not.toMatch(/\bz-/);
+    expect(NODE_Z_ABOVE_MARKS).toBeGreaterThan(60);
+    expect(NODE_Z_UNDER_MARKUP).toBeLessThan(55);
   });
 
   it("PIN_LABEL_CLASS contains text-size and background", () => {
