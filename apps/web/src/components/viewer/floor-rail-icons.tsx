@@ -160,8 +160,15 @@ export function RailIcon({
     case "markups":
       return (
         <svg {...common}>
-          <path d="m3.5 6 1.5 1.5 3-3M3.5 12.5 5 14l3-3M3.5 19l1.5 1.5 3-3" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M11.5 6h9M11.5 12.5h9M11.5 19h9" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+          {/* A list of marks: a circle, a square and a triangle lead the
+              rows. The suite's one Annotations glyph (SUITE-RULES, "One icon
+              for one thing"); the old checklist matched Summary. */}
+          <g stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="5.5" cy="5.75" r="2.25" />
+            <rect x="3.25" y="9.75" width="4.5" height="4.5" rx="0.6" />
+            <path d="M5.5 16.5 7.9 20.75H3.1Z" />
+            <path d="M11 6h9.5M11 12h9.5M11 18.5h9.5" />
+          </g>
         </svg>
       );
     case "download":

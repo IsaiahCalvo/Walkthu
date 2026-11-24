@@ -46,6 +46,27 @@ const testRect = (
 });
 
 describe("FavoriteToolsDock", () => {
+  it("pins the tool in use with its + button, as Survey's dock does", () => {
+    const store = createFavoriteToolsStore({
+      visible: true,
+      placement: "bottom",
+      favorites: [],
+    });
+    render(
+      <FavoriteToolsDock
+        activeTool="pen"
+        onToolChange={() => undefined}
+        selectedNodeTypeId={null}
+        onNodeTypeChange={() => undefined}
+        store={store}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Pin the tool in use" }));
+    expect(store.getState().favorites.map((favorite) => favorite.tool)).toEqual(["pen"]);
+    const pinned = screen.getByRole("button", { name: "The tool in use is pinned" });
+    expect((pinned as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("is as tall as its pins at rest at a side, as Survey's dock is", () => {
     const store = createFavoriteToolsStore({
       visible: true,

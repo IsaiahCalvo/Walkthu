@@ -134,14 +134,9 @@ describe("ViewerToolbar Survey layout", () => {
           .querySelector<HTMLElement>("span[aria-hidden='true']")?.style.mask,
       ).toContain(`/survey-icons/tools/${file}.svg`);
     }
-    expect(
-      screen.getByRole("button", {
-        name: /current tool is pinned|pin current tool/i,
-      }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: /^(hide|show) pinned tools$/i }),
-    ).toBeTruthy();
+    // The pinned tools buttons moved to the top bar and the bar's own +,
+    // where Survey has them.
+    expect(screen.queryByRole("button", { name: /pin current tool/i })).toBeNull();
   });
 
   it("keeps the requested tool order and opens each group inline, as Survey does", () => {

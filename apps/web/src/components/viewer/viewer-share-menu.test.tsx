@@ -1,0 +1,57 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ViewerShareMenu } from "./viewer-share-menu";
+
+vi.mock("./pdf-export-button", () => ({
+  PdfExportButton: ({ mode }: { mode?: "download" | "print" }) => (
+    <button type="button">{mode === "print" ? "Print" : "Download PDF"}</button>
+  ),
+}));
+
+vi.mock("./share-modal", () => ({
+  ShareModal: ({ open }: { open: boolean }) =>
+    open ? <div role="dialog">Share dialog</div> : null,
+}));
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("ViewerShareMenu", () => {
+  it("opens one share menu with share and download choices", () => {
+    render(
+      <ViewerShareMenu
+        walkthroughId="777cbb40-4cf8-464e-8c50-34b9e9799ad4"
+        title="Plan"
+        floors={[]}
+        activeFloorId={null}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+    expect(screen.getByRole("button", { name: "Download PDF" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Print" })).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Share walkthrough" }),
+    );
+    expect(screen.getByRole("dialog").textContent).toBe("Share dialog");
+  });
+
+  it("offers the node list as a download", () => {
+    render(
+      <ViewerShareMenu
+        walkthroughId="w 1"
+        title="Plan"
+        floors={[]}
+        activeFloorId={null}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+    const link = screen.getByRole("menuitem", { name: "Download node list" });
+    expect(link.getAttribute("href")).toBe("/api/walkthroughs/w%201/node-list");
+    expect(link.hasAttribute("download")).toBe(true);
+  });
+});

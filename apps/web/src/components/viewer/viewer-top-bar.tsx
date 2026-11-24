@@ -3,11 +3,15 @@
 import { RecordingToggle } from "./recording-toggle";
 import { useViewerMode } from "./viewer-mode";
 import { formatExpiryLabel } from "@/lib/share-links";
-import type { AudioRecordingRecord } from "@/lib/walkthroughs";
+import type { AudioRecordingRecord, FloorRecord } from "@/lib/walkthroughs";
+import { PinnedToolsToggle } from "./pinned-tools-toggle";
+import { ViewerShareMenu } from "./viewer-share-menu";
 
 type Props = {
   walkthroughId: string;
   title: string;
+  floors: ReadonlyArray<FloorRecord>;
+  activeFloorId: string | null;
   activeRecordingId: string | null;
   activeRecordingPausedAt: string | null;
   onActiveRecordingChange: (recordingId: string | null) => void;
@@ -18,6 +22,8 @@ type Props = {
 export function ViewerTopBar({
   walkthroughId,
   title,
+  floors,
+  activeFloorId,
   activeRecordingId,
   activeRecordingPausedAt,
   onActiveRecordingChange,
@@ -65,7 +71,18 @@ export function ViewerTopBar({
           </span>
         </div>
       ) : (
-        <div className="flex items-center">
+        <div className="flex items-center gap-1">
+          {/* Survey's right-hand cluster (SUITE-RULES, "Where things sit"):
+              pinned tools, then Share with export inside. Start, Walkthru's
+              own main action, stays last. */}
+          <PinnedToolsToggle />
+          <ViewerShareMenu
+            walkthroughId={walkthroughId}
+            title={title}
+            floors={floors}
+            activeFloorId={activeFloorId}
+          />
+          <span className="chrome-divider" aria-hidden="true" />
           <RecordingToggle
             walkthroughId={walkthroughId}
             activeRecordingId={activeRecordingId}

@@ -477,6 +477,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               <ViewerTopBar
                 walkthroughId={initialData.id}
                 title={name}
+                floors={initialData.floors}
+                activeFloorId={activeSheetEntry?.floorId ?? null}
                 activeRecordingId={activeRecordingId}
                 activeRecordingPausedAt={activeRecordingPausedAt}
                 onActiveRecordingChange={setActiveRecordingId}
@@ -536,12 +538,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
               onOpenImportedComment={handleOpenImportedComment}
               footerAction={
                 mode === "edit" ? (
-                  <ViewerRailActions
-                    walkthroughId={initialData.id}
-                    title={name}
-                    floors={initialData.floors}
-                    activeFloorId={activeSheetEntry?.floorId ?? null}
-                  />
+                  <ViewerRailActions />
                 ) : null
               }
             />
