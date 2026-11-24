@@ -26,9 +26,16 @@ import { DarkPagesButton, PageGridButton } from "./view-tool-buttons";
 export function ViewStripRailButton() {
   const enabled = useWebFeatureOn("view-strip");
   const { mode } = useViewerMode();
+  // The tools live on the left rail's foot only in edit mode; a share link
+  // never applied a saved grid or dark pages, so it mounts none of it.
+  if (!enabled || mode !== "edit") return null;
+  return <ViewStripTools />;
+}
+
+function ViewStripTools() {
   const [darkPagesEnabled, darkPagesOn, toggleDarkPages] = useDarkPages();
   const [pageGridEnabled, pageGridSize, choosePageGrid] = usePageGrid();
-  if (!enabled || mode !== "edit" || (!darkPagesEnabled && !pageGridEnabled)) return null;
+  if (!darkPagesEnabled && !pageGridEnabled) return null;
   return (
     <ViewStripMenu>
       {pageGridEnabled ? (

@@ -115,3 +115,19 @@ describe("View strip (Nightly view-strip)", () => {
     expect(document.activeElement).toBe(grid);
   });
 });
+
+describe("View strip in a share link", () => {
+  it("shows no View button and applies no saved view setting", async () => {
+    flags.add("view-strip");
+    window.localStorage.setItem("walkthrough.darkPages", "1");
+    const { ViewerModeProvider } = await import("./viewer-mode");
+    render(
+      <ViewerModeProvider value={{ mode: "readonly" }}>
+        <ViewStripRailButton />
+      </ViewerModeProvider>,
+    );
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: "View" })).toBeNull();
+    expect(document.documentElement.dataset.darkPages).toBeUndefined();
+  });
+});
