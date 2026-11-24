@@ -136,7 +136,7 @@ export function FloorRail({
     // So does an open share menu, which on a small phone reaches over that bar.
     <div
       data-testid="floor-rail-slot"
-      className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 transition-[width] duration-200 ease-out ${
+      className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
         isCollapsed ? "w-12" : "w-[368px] max-sm:z-[80] max-sm:w-12"
       }`}
     >
@@ -147,7 +147,7 @@ export function FloorRail({
       // z-10 and lives in the sibling `[data-popup-portal]` container; the
       // popup is intentionally allowed to extend leftward into rail
       // territory and be visually covered).
-      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] bg-[var(--bg-chrome)] transition-[width] duration-200 ease-out ${
+      className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] bg-[var(--bg-chrome)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
         isCollapsed ? "" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
       }`}
       style={{

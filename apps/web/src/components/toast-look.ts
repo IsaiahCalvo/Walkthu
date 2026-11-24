@@ -7,7 +7,7 @@ export const TOAST_SPOT =
   "pointer-events-none fixed bottom-6 left-1/2 z-[1000] flex -translate-x-1/2 flex-col items-center gap-2";
 
 const TOAST_SHAPE =
-  "pointer-events-auto flex max-w-[min(92vw,420px)] items-center gap-4 rounded-[8px] border px-3.5 py-[9px] text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[0_12px_30px_rgba(0,0,0,0.5)] [animation:wt-toast-in_var(--motion-state)_var(--ease-state)]";
+  "pointer-events-auto flex max-w-[min(92vw,420px)] items-center gap-4 rounded-[8px] border px-3.5 py-[9px] text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[0_12px_30px_rgba(0,0,0,0.5)] [animation:wt-toast-in_var(--motion-toast)_var(--ease-out)]";
 
 export const TOAST = `${TOAST_SHAPE} border-[var(--rule)] bg-[var(--bg-elev-1)]`;
 
