@@ -31,6 +31,7 @@ import { PlanThumb } from "./PlanThumb";
 import { mobileAppUrl } from "@/lib/env";
 import {
   filterWalkthroughs,
+  walkthroughStatusChips,
   formatEdited,
   walkthroughStatusLabel,
   walkthroughWebLink,
@@ -52,6 +53,7 @@ export function DashboardScreen({
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<WalkthroughSort>("edited");
+  const [status, setStatus] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<LocalWalkthrough | null>(null);
   const [renaming, setRenaming] = useState<LocalWalkthrough | null>(null);
   const [draftName, setDraftName] = useState("");
@@ -125,7 +127,13 @@ export function DashboardScreen({
     void refresh();
   }, []);
 
-  const shown = useMemo(() => filterWalkthroughs(walkthroughs, search, sort), [walkthroughs, search, sort]);
+  const statusChips = useMemo(() => walkthroughStatusChips(walkthroughs), [walkthroughs]);
+  // A chosen status that no walk has any more falls back to All.
+  const activeStatus = status !== null && statusChips.some((chip) => chip.status === status) ? status : null;
+  const shown = useMemo(
+    () => filterWalkthroughs(walkthroughs, search, sort, activeStatus),
+    [walkthroughs, search, sort, activeStatus],
+  );
 
   const menuActions = menuFor
     ? [
@@ -182,6 +190,26 @@ export function DashboardScreen({
           <Text style={styles.empty}>
             Start a walkthrough on the web at walkthru.tools, then pull down here to bring it onto this phone.
           </Text>
+        ) : null}
+        {statusChips.length > 1 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+            {[{ status: null as string | null, label: "All", count: walkthroughs.length }, ...statusChips].map((chip) => {
+              const selected = chip.status === activeStatus;
+              return (
+                <Pressable
+                  key={chip.status ?? "all"}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`${chip.label}, ${chip.count}`}
+                  onPress={() => setStatus(chip.status)}
+                  style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}
+                >
+                  <Text style={styles.chipText}>{chip.label}</Text>
+                  <Text style={styles.chipCount}>{chip.count}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         ) : null}
         {shown.length > 0 ? (
           <View style={styles.list}>
@@ -349,7 +377,23 @@ const useStyles = makeStyles((colors) => ({
     fontSize: 13,
     overflow: "hidden",
   },
-  listWrap: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
+  listWrap: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
+  // The same chips as the Nodes list on the plan.
+  chipRow: { gap: 6 },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    minHeight: 32,
+    paddingHorizontal: 11,
+    borderRadius: radius,
+    borderWidth: 1,
+    borderColor: colors.ruleStrong,
+    backgroundColor: colors.paper,
+  },
+  chipSelected: { borderColor: colors.accent, backgroundColor: colors.accentTint },
+  chipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.ink },
+  chipCount: { fontFamily: fonts.mono, fontSize: 12, color: colors.inkMuted },
   list: {
     borderWidth: 1,
     borderColor: colors.rule,

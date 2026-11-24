@@ -162,7 +162,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                 // globals.css, so it carries its own hover and press.
                 className={`group flex min-h-9 items-center gap-1 rounded-md px-1 text-[13px] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-11 ${
                   active
-                    ? "cursor-default bg-[var(--accent-bg)] active:bg-[var(--accent-bg-hover)]"
+                    ? "cursor-default bg-[var(--bg-elev-3)] active:bg-[var(--state-pressed)]"
                     : "cursor-pointer hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
                 }`}
                 style={{ color: layer.visible ? "var(--text-primary)" : "var(--text-muted)" }}

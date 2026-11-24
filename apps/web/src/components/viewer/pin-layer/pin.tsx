@@ -7,7 +7,10 @@ import {
 } from "../page-view-rotation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch } from "react";
 import { usePinDrag } from "./pin-drag";
+import { isStrokeLayerTool } from "../stroke-layer/stroke-layer-model";
 import {
+  NODE_Z_ABOVE_MARKS,
+  NODE_Z_UNDER_MARKUP,
   PIN_CIRCLE_CLASS,
   PIN_DRAG_CLASS,
   PIN_SELECTED_ORBIT_CLASS,
@@ -380,6 +383,8 @@ export function Pin({
     boxShadow: bodyBoxShadow,
     transform: composedTransform,
     overflow: "visible" as const,
+    // Above imported PDF marks, except while a markup tool owns the page.
+    zIndex: isStrokeLayerTool(activeTool) ? NODE_Z_UNDER_MARKUP : NODE_Z_ABOVE_MARKS,
     ...(isFullbleed || ringTransparent
       ? {
           borderWidth: 0,

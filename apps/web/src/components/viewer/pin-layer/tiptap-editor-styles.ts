@@ -8,11 +8,15 @@
 // row, compact (popup) drops to 18px per the 03.5-09 popup polish so the
 // notes section sits flush with the popup card. Both heights are appended by
 // `tiptap-toolbar.tsx` based on the `density` prop.
+// On touch the bigger buttons can outgrow a narrow panel, so the row then
+// scrolls sideways from its left edge instead of cutting buttons off.
 export const TIPTAP_TOOLBAR_CLASS =
-  "flex items-center gap-1 px-1 border-b-[1px] border-[var(--divider-on-surface-quiet)]";
+  "flex shrink-0 items-center gap-1 px-1 border-b-[1px] border-[var(--divider-on-surface-quiet)] pointer-coarse:justify-start pointer-coarse:overflow-x-auto";
 
-export const TIPTAP_TOOLBAR_HEIGHT_FULL = "h-8";
-export const TIPTAP_TOOLBAR_HEIGHT_COMPACT = "h-[18px]";
+// On a touch screen both rows grow to fit 36px buttons (KAL-797: the
+// popup's buttons measured 17x24 on iPad, too small for a finger).
+export const TIPTAP_TOOLBAR_HEIGHT_FULL = "h-8 pointer-coarse:h-11";
+export const TIPTAP_TOOLBAR_HEIGHT_COMPACT = "h-[18px] pointer-coarse:h-11";
 
 // Phase 03.5-03 (D-11): per-loadout modifier classes. They primarily exist so
 // the manual smoke can target the right toolbar via `[data-loadout="..."]` and
@@ -22,7 +26,7 @@ export const TIPTAP_TOOLBAR_LOADOUT_TABLE_CLASS = "";
 export const TIPTAP_TOOLBAR_LOADOUT_DRAW_CLASS = "";
 
 export const TIPTAP_TOOLBAR_BTN_CLASS =
-  "flex h-6 w-6 items-center justify-center rounded text-[11px] font-semibold text-[var(--text-on-surface-muted)] transition-colors hover:bg-[var(--surface-hover-strong)]";
+  "flex h-6 w-6 shrink-0 items-center justify-center rounded text-[11px] font-semibold text-[var(--text-on-surface-muted)] transition-colors hover:bg-[var(--surface-hover-strong)] pointer-coarse:h-9 pointer-coarse:w-9 pointer-coarse:text-[13px]";
 
 export const TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS =
   "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent)]";
@@ -32,13 +36,13 @@ export const TIPTAP_TOOLBAR_BTN_ACTIVE_CLASS =
 // so the user can distinguish "feature lit up" vs "feature stubbed" during the
 // 03.5 manual smoke.
 export const TIPTAP_TOOLBAR_BTN_SLOT_CLASS =
-  "flex h-6 w-6 items-center justify-center rounded text-[11px] text-[var(--text-on-surface-quiet)] opacity-60";
+  "flex h-6 w-6 shrink-0 items-center justify-center rounded text-[11px] text-[var(--text-on-surface-quiet)] opacity-60 pointer-coarse:h-9 pointer-coarse:w-9 pointer-coarse:text-[13px]";
 
 // Phase 03.5-03 (D-11): the Done button that returns Table/Draw loadouts to
 // Default. Discretion: text "Done" — cleaner than an icon in a small toolbar.
 // `ml-auto` pushes it to the right edge of the row.
 export const TIPTAP_TOOLBAR_DONE_BTN_CLASS =
-  "ml-auto flex h-6 items-center px-2 rounded text-[11px] font-semibold text-[var(--text-on-surface)] bg-[var(--surface-hover)] hover:bg-[var(--surface-hover-strong)]";
+  "ml-auto flex h-6 items-center px-2 rounded text-[11px] font-semibold text-[var(--text-on-surface)] bg-[var(--surface-hover)] hover:bg-[var(--surface-hover-strong)] pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-[13px]";
 
 // 03.5-09 polish round 6: tighter prose padding (px-3 py-2 → px-2 py-1).
 // Used by both compact (popup) and full (sidebar/drawer) — the few extra px

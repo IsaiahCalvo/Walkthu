@@ -50,7 +50,14 @@ export function composePinBoxShadow({
 // pointer-events utility (none vs auto) so we never end up with conflicting
 // pointer-events rules in the same className (which would be resolved by CSS
 // stylesheet order rather than className order, and `none` would win).
-export const PIN_OVERLAY_CLASS = "absolute inset-0 z-[50]";
+// The overlay sets no z-index on purpose (KAL-797): a z-index would make it
+// a stacking context and trap every Node under the imported PDF marks
+// (z-60). Each Node sets its own: NODE_Z_ABOVE_MARKS while picking or panning,
+// so a Node on a PDF mark shows and wins the click, and NODE_Z_UNDER_MARKUP
+// (the overlay's old 50) while a markup tool is drawing (z-55 above it).
+export const PIN_OVERLAY_CLASS = "absolute inset-0";
+export const NODE_Z_ABOVE_MARKS = 61;
+export const NODE_Z_UNDER_MARKUP = 50;
 
 // Cursor mode classes — applied to the overlay div based on activeTool.
 export const PIN_OVERLAY_PLACE_CURSOR_CLASS = "cursor-crosshair pointer-events-auto";
