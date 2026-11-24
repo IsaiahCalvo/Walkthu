@@ -44,6 +44,7 @@ import {
 import { usePageOrderDisplay } from "./page-order-display";
 import { PdfRendererPages } from "./pdf-renderer-pages";
 import { usePdfDeviceSource } from "./use-pdf-device-source";
+import { pdfFallbackFileUrl, reportMissingR2Copy } from "./pdf-r2-fallback";
 import {
   usePdfPageGeometry,
   type PdfPageGeometryPreparationResult,
@@ -155,11 +156,13 @@ function PdfRendererSession({
     () => (storagePath ? { assetId, storagePath } : null),
     [assetId, storagePath],
   );
+  // Set once when the R2 link failed; the session keeps `file` as its identity.
+  const [fallbackFile, setFallbackFile] = useState<string | null>(null);
   const {
     documentFile,
     source: documentSource,
     rememberDocument,
-  } = usePdfDeviceSource(file, deviceCacheKey);
+  } = usePdfDeviceSource(fallbackFile ?? file, deviceCacheKey);
   const [error, setError] = useState<Error | null>(null);
   const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(
     null,
@@ -731,9 +734,17 @@ function PdfRendererSession({
               latestTargetRasterScaleRef.current,
             );
           }}
-          onLoadError={(e) =>
-            setError(e instanceof Error ? e : new Error(String(e)))
-          }
+          onLoadError={(e) => {
+            const fallback = fallbackFile
+              ? null
+              : pdfFallbackFileUrl(file, assetId, storagePath);
+            if (fallback) {
+              reportMissingR2Copy(assetId);
+              setFallbackFile(fallback);
+              return;
+            }
+            setError(e instanceof Error ? e : new Error(String(e)));
+          }}
           loading={
             <PageShimmer
               width={SHIMMER_WIDTH_PX * scale}
