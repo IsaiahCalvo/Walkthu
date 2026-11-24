@@ -97,6 +97,16 @@ export const FEATURE_FLAGS = Object.freeze({
       "Appearance: Light, Dark or Match system for the whole app (Settings > Appearance)",
     stage: "beta",
   }),
+  "view-strip": Object.freeze({
+    label:
+      "View button on the right rail: Page grid, Dark pages and the other view tools slide out in one row beside it, as in Survey",
+    stage: "beta",
+  }),
+  "sync-status": Object.freeze({
+    label:
+      "Sync status at the foot of the left rail: Saved, Saving, or Offline with how many changes wait on this device",
+    stage: "beta",
+  }),
   ruler: Object.freeze({
     label:
       "Ruler: a straight edge over the pages; pen and highlighter lines drawn along it come out straight",
