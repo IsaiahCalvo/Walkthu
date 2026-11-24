@@ -178,6 +178,12 @@ function pickMimeType(): string | undefined {
 export function startWalkthroughRecorder(args: {
   stream: MediaStream;
   recordingId: string;
+  /**
+   * Each chunk as it arrives (about one a second), with its place in order.
+   * Used to keep the audio on the device while it records, so a dead battery
+   * or a crash doesn't lose the take (multi-device recording).
+   */
+  onChunk?: (chunk: Blob, seq: number) => void;
 }): WalkthroughRecorderHandle {
   const mimeType = pickMimeType();
   // 96 kbps Opus is the sweet spot for spoken voice — small files, no audible
@@ -194,7 +200,14 @@ export function startWalkthroughRecorder(args: {
   let aborted = false;
 
   recorder.ondataavailable = (e) => {
-    if (e.data && e.data.size > 0) chunks.push(e.data);
+    if (e.data && e.data.size > 0) {
+      chunks.push(e.data);
+      try {
+        args.onChunk?.(e.data, chunks.length - 1);
+      } catch {
+        // Keeping a copy is best effort; the take itself is in memory.
+      }
+    }
   };
 
   // Start with a 1s timeslice so the browser flushes chunks frequently. This

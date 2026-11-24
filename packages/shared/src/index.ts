@@ -21,3 +21,4 @@ export * from "./db-schema";
 export * from "./tracker/index";
 export * from "./canvas-touch-navigation";
 export * from "./suite-name";
+export * from "./multi-device-recording";

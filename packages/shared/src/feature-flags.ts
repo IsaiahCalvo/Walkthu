@@ -87,6 +87,11 @@ export const FEATURE_FLAGS = Object.freeze({
       "OneDrive and SharePoint: open a plan from OneDrive, SharePoint or Teams, save the node list there, and keep a live Excel node list in step, with the Microsoft sign-in on your Kal Voe account",
     stage: "beta",
   }),
+  "multi-device-recording": Object.freeze({
+    label:
+      "Record on several devices: one walk records on your phone, iPad and the web at once; if one dies, the others keep going and playback uses the clearest one",
+    stage: "beta",
+  }),
   appearance: Object.freeze({
     label:
       "Appearance: Light, Dark or Match system for the whole app (Settings > Appearance)",

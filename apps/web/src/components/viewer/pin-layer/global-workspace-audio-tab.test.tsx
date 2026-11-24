@@ -87,6 +87,7 @@ function audioTabProps(
     transcriptionWarning: null,
     visibleTranscript: null,
     visibleTranscriptCues: [],
+    cuesByRecording: {},
     visibleTranscriptRecord: null,
     loadingTranscriptText: false,
     onAudioTimeUpdate: vi.fn(),

@@ -103,6 +103,8 @@ export type GlobalWorkspaceAudioTabState = {
   visibleTranscript: string | null;
   visibleTranscriptCues: TranscriptCue[];
   visibleTranscriptRecord: TranscriptRecord | null;
+  /** Each recording's stored cues (polished first), for one transcript across devices. */
+  cuesByRecording: Record<string, TranscriptCue[]>;
   loadingTranscriptText: boolean;
   onAudioTimeUpdate: (currentMs: number) => void;
   onCancelDeleteRecording: () => void;
@@ -320,6 +322,10 @@ export function useGlobalWorkspaceAudio({
     visibleTranscript,
     visibleTranscriptRecord,
   ]);
+  const cuesByRecording = useMemo(
+    () => (audioTabActive ? storedCuesByRecording(allTranscripts, allTranscriptCues) : {}),
+    [allTranscriptCues, allTranscripts, audioTabActive],
+  );
   const hasCleanedTranscript = cleanedTranscriptRecord !== null;
   const selectedTranscriptIds = useMemo(
     () =>
@@ -696,6 +702,7 @@ export function useGlobalWorkspaceAudio({
       visibleTranscript,
       visibleTranscriptCues,
       visibleTranscriptRecord,
+      cuesByRecording,
       loadingTranscriptText,
       onAudioTimeUpdate: setAudioCurrentMs,
       onCancelDeleteRecording: recordingDelete.onCancelDeleteRecording,
@@ -743,4 +750,32 @@ function localTranscriptionWarning(input: {
   return localLikely
     ? "Local transcriptions take noticeably longer than cloud transcriptions for files over 10 minutes. Consider upgrading for faster and more accurate results."
     : null;
+}
+
+function storedCuesByRecording(
+  transcripts: readonly TranscriptRecord[],
+  cues: readonly TranscriptCueRecord[],
+): Record<string, TranscriptCue[]> {
+  const cuesByTranscript = new Map<string, TranscriptCueRecord[]>();
+  for (const cue of cues) {
+    const list = cuesByTranscript.get(cue.transcript_id) ?? [];
+    list.push(cue);
+    cuesByTranscript.set(cue.transcript_id, list);
+  }
+  const chosen = new Map<string, TranscriptRecord>();
+  for (const transcript of transcripts) {
+    if (!transcript.recording_id || !cuesByTranscript.has(transcript.id)) continue;
+    const kept = chosen.get(transcript.recording_id);
+    if (!kept || (kept.kind === "raw" && transcript.kind === "cleaned")) {
+      chosen.set(transcript.recording_id, transcript);
+    }
+  }
+  const result: Record<string, TranscriptCue[]> = {};
+  for (const [recordingId, transcript] of chosen) {
+    result[recordingId] = (cuesByTranscript.get(transcript.id) ?? [])
+      .slice()
+      .sort((a, b) => a.cue_index - b.cue_index)
+      .map((cue) => ({ startMs: cue.start_ms, endMs: cue.end_ms, text: cue.text }));
+  }
+  return result;
 }
