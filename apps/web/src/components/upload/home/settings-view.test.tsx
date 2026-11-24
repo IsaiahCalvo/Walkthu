@@ -23,6 +23,29 @@ describe("SettingsView", () => {
     cleanup();
   });
 
+  it("lists the sections in Survey's words and order", () => {
+    render(
+      <SettingsView
+        user={{
+          id: "user-1",
+          email: "owner@example.com",
+          verifiedDeletionEmail: "owner@example.com",
+          displayName: "Owner",
+          preferences: DEFAULT_USER_PREFERENCES,
+          accountPlan: "free",
+          billingPlanId: "free",
+        }}
+        workspace={null}
+      />,
+    );
+    const nav = screen.getByLabelText("Settings navigation");
+    const labels = Array.from(nav.querySelectorAll("button")).map((b) => b.textContent);
+    expect(labels).toEqual(["General", "Nodes", "Capture & Audio", "Subscription"]);
+    expect(screen.getByText("Account settings")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Subscription" }));
+    expect(screen.getByText("Manage account settings")).toBeTruthy();
+  });
+
   it("capitalizes Capture & Audio in navigation and the page heading", () => {
     render(
       <SettingsView

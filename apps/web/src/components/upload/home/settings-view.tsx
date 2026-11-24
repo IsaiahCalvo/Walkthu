@@ -16,7 +16,10 @@ import { PAGE_CARD, PAGE_COUNT, PAGE_TITLE, PICK_OFF, PICK_ON } from "./home-con
 // Only sections with something in them are listed: Sharing defaults sit in
 // Account, and the empty "Coming soon" pages (Sharing defaults, Mobile sync,
 // Notifications) read as unfinished, so they come back when they have settings.
-type SettingsSection = "account" | "appearance" | "manage-account" | "capture";
+// Names and order follow Survey's Settings: General first (Profile,
+// Appearance, then the account itself), the app's own tool settings next,
+// Subscription after them.
+type SettingsSection = "general" | "nodes" | "capture" | "subscription";
 
 export function SettingsView({
   user,
@@ -25,13 +28,13 @@ export function SettingsView({
   user: SettingsUser;
   workspace: OrganizationWorkspace | null;
 }) {
-  const [section, setSection] = useState<SettingsSection>("account");
+  const [section, setSection] = useState<SettingsSection>("general");
 
   const sections: Array<{ id: SettingsSection; label: string }> = [
-    { id: "account", label: "Account" },
-    { id: "appearance", label: "Appearance" },
-    { id: "manage-account", label: "Manage Account" },
+    { id: "general", label: "General" },
+    { id: "nodes", label: "Nodes" },
     { id: "capture", label: "Capture & Audio" },
+    { id: "subscription", label: "Subscription" },
   ];
   const currentLabel = sections.find((s) => s.id === section)?.label ?? "";
 
@@ -75,11 +78,11 @@ export function SettingsView({
 
         <main className="min-w-0 max-w-[760px] px-6 py-5 max-sm:px-4">
           <h2 className="sr-only">{currentLabel}</h2>
-          {section === "account" ? (
+          {section === "general" ? (
             <AccountSection user={user} />
-          ) : section === "appearance" ? (
+          ) : section === "nodes" ? (
             <AppearanceSection user={user} />
-          ) : section === "manage-account" ? (
+          ) : section === "subscription" ? (
             <ManageAccountSection user={user} workspace={workspace} />
           ) : (
             <CaptureAudioSection user={user} />
