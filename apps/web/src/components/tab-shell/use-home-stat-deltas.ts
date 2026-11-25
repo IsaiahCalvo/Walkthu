@@ -35,6 +35,14 @@ export function homeStatDeltaForEvent(
         ? { walkthroughId, delta: { photosDelta: 1 } }
         : null;
     case "walkthrough.media.confirmed":
+      if (event.detail?.kind === "audio") {
+        return event.detail.durationMs && event.detail.durationMs > 0
+          ? {
+              walkthroughId,
+              delta: { audioMsDelta: event.detail.durationMs },
+            }
+          : null;
+      }
       return event.detail?.kind === "photo" && !event.detail.counted
         ? { walkthroughId, delta: { photosDelta: 1 } }
         : null;

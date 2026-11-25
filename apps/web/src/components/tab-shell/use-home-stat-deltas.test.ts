@@ -118,4 +118,31 @@ describe("homeStatDeltaForEvent", () => {
       ),
     ).toBeNull();
   });
+
+  it("maps confirmed node audio clips to audio duration deltas (#347)", () => {
+    expect(
+      homeStatDeltaForEvent(
+        createWalkthroughEvent("walkthrough.media.confirmed", {
+          walkthroughId: "walk-1",
+          nodeId: "node-1",
+          mediaId: "asset-1",
+          kind: "audio",
+          durationMs: 5000,
+        }),
+        "/walkthroughs/walk-1",
+      ),
+    ).toEqual({ walkthroughId: "walk-1", delta: { audioMsDelta: 5000 } });
+    expect(
+      homeStatDeltaForEvent(
+        createWalkthroughEvent("walkthrough.media.confirmed", {
+          walkthroughId: "walk-1",
+          nodeId: "node-1",
+          mediaId: "asset-2",
+          kind: "audio",
+          durationMs: 0,
+        }),
+        "/walkthroughs/walk-1",
+      ),
+    ).toBeNull();
+  });
 });

@@ -5,6 +5,7 @@ import {
   attachAudioAction,
 } from "@/app/actions/media-actions";
 import type { UploadProgress } from "./pin-media";
+import { dispatchWalkthroughEvent } from "./walkthrough-events";
 
 // Re-export UploadProgress so callers only need to import from pin-audio.
 export type { UploadProgress };
@@ -161,6 +162,16 @@ export async function uploadPinAudio(args: {
   });
   if (!finalize.ok) {
     return { ok: false, reason: finalize.reason, code: "server" };
+  }
+
+  if (prep.walkthroughId && durationMs !== null) {
+    dispatchWalkthroughEvent("walkthrough.media.confirmed", {
+      walkthroughId: prep.walkthroughId,
+      nodeId,
+      mediaId: prep.mediaAssetId,
+      kind: "audio",
+      durationMs,
+    });
   }
 
   return {
