@@ -50,6 +50,17 @@ import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
 
+// Walkthroughs deleted from Home in this session. A Home list that arrives
+// later from a cache (the router's or the tab shell's) can still name one;
+// it stays off the list (Muse, 2026-11-25).
+const deletedThisSession = new Set<string>();
+
+function withoutDeleted<T extends { id: string }>(list: T[]): T[] {
+  return deletedThisSession.size === 0
+    ? list
+    : list.filter((item) => !deletedThisSession.has(item.id));
+}
+
 const DeferredTemplatesPanel = dynamic(() =>
   import("./templates-panel").then((mod) => mod.TemplatesPanel),
 );
@@ -100,7 +111,9 @@ export function HomeTabContent({
   const [percent, setPercent] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [, startTransition] = useTransition();
-  const [visibleWalkthroughs, setVisibleWalkthroughs] = useState(walkthroughs);
+  const [visibleWalkthroughs, setVisibleWalkthroughs] = useState(() =>
+    withoutDeleted(walkthroughs),
+  );
   const [walkthroughPageInfo, setWalkthroughPageInfo] = useState(
     initialWalkthroughPageInfo,
   );
@@ -122,7 +135,6 @@ export function HomeTabContent({
     { kind: "busy" | "error"; text: string } | null
   >(null);
   const duplicatingRef = useRef(false);
-  const [, startDeleteTransition] = useTransition();
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -173,7 +185,7 @@ export function HomeTabContent({
     return deferStateSync(() => {
       const deltas = consumeWalkthroughStatDeltas(initialUpdatedAtReferenceTimeMs);
       setVisibleWalkthroughs(
-        walkthroughs.map((walkthrough) => ({
+        withoutDeleted(walkthroughs).map((walkthrough) => ({
           ...walkthrough,
           stats: walkthrough.stats
             ? applyWalkthroughStatDeltas(walkthrough.stats, deltas[walkthrough.id])
@@ -414,16 +426,37 @@ export function HomeTabContent({
     });
     if (!confirmed) return;
 
-    startDeleteTransition(async () => {
-      setDeleteError(null);
-      const result = await deleteWalkthroughsAction(ids);
-      if (!result.ok) {
-        setDeleteError(result.reason);
-        return;
-      }
+    // Not inside a transition: React holds a transition's updates until it
+    // ends, so the "Deleting…" notice would never show.
+    if (await runDelete(ids, `Deleting ${ids.length} walkthrough${ids.length === 1 ? "" : "s"}\u2026`)) {
       exitSelectMode();
-      router.refresh();
-    });
+    }
+  }
+
+  /**
+   * Deletes, showing that it is working, and takes the walkthroughs off the
+   * list once the server says they are gone (already gone counts). A failure,
+   * even a dropped connection, always says so: the confirm box never just
+   * closes on nothing (Muse, 2026-11-25).
+   */
+  async function runDelete(ids: string[], busyText: string): Promise<boolean> {
+    setDeleteError(null);
+    setActionNotice({ kind: "busy", text: busyText });
+    let result: Awaited<ReturnType<typeof deleteWalkthroughsAction>>;
+    try {
+      result = await deleteWalkthroughsAction(ids);
+    } catch {
+      result = { ok: false, reason: "Check your connection and try again." };
+    }
+    setActionNotice(null);
+    if (!result.ok) {
+      setDeleteError(result.reason);
+      return false;
+    }
+    for (const id of ids) deletedThisSession.add(id);
+    setVisibleWalkthroughs((prev) => withoutDeleted(prev));
+    router.refresh();
+    return true;
   }
 
   function handleWalkthroughAction(action: WalkthroughCardAction, walkthrough: Walkthrough) {
@@ -443,16 +476,7 @@ export function HomeTabContent({
         danger: true,
       }).then((confirmed) => {
         if (!confirmed) return;
-        startDeleteTransition(async () => {
-          setDeleteError(null);
-          const result = await deleteWalkthroughsAction([walkthrough.id]);
-          if (!result.ok) {
-            setDeleteError(result.reason);
-            return;
-          }
-          setVisibleWalkthroughs((prev) => prev.filter((item) => item.id !== walkthrough.id));
-          router.refresh();
-        });
+        void runDelete([walkthrough.id], `Deleting \u201c${walkthrough.name}\u201d\u2026`);
       });
     }
   }
@@ -517,7 +541,9 @@ export function HomeTabContent({
         throw new Error(`Home page request failed: ${response.status}`);
       }
       const page = (await response.json()) as WalkthroughListPage;
-      setVisibleWalkthroughs((prev) => appendNewWalkthroughs(prev, page.walkthroughs));
+      setVisibleWalkthroughs((prev) =>
+        appendNewWalkthroughs(prev, withoutDeleted(page.walkthroughs)),
+      );
       setWalkthroughPageInfo(page.pageInfo);
     } catch (error) {
       console.error("[home] load-more:failed", error);
