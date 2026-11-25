@@ -53,6 +53,10 @@ export type PinLayerState = {
   activeTool: ToolId;
   dragPinId: string | null;
   freshNodeId: string | null;            // Plan 05 reads to auto-open popup on D-04
+  // A placed Node's pop-up opens under its stand-in id. When the save lands
+  // the Node takes its real id; the pop-up keeps its stand-in id as its React
+  // key, so a Tag being typed is not thrown away by a remount (real id -> stand-in id).
+  popupKeys?: ReadonlyMap<string, string>;
   deleteDialogPinId: string | null;      // Plan 06: smart-delete confirm dialog target
   audioModalPinId: string | null;        // Plan 08: audio-attach modal target pin
   // Plan 03-09: client-side optimistic drag positions. updateNodeAction no longer

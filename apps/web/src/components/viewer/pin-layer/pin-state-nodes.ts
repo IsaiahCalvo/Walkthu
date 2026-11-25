@@ -9,6 +9,7 @@ type OptimisticNodeConfirmation = Pick<
   | "selectedPinId"
   | "selectedPinIds"
   | "freshNodeId"
+  | "popupKeys"
 >;
 
 export function confirmOptimisticNode(
@@ -36,9 +37,18 @@ export function confirmOptimisticNode(
   selectedPinIds.delete(tempId);
   selectedPinIds.add(node.id);
 
+  let popupKeys = state.popupKeys;
+  if (popupWasTemp) {
+    const keys = new Map(popupKeys ?? []);
+    keys.set(node.id, popupKeys?.get(tempId) ?? tempId);
+    keys.delete(tempId);
+    popupKeys = keys;
+  }
+
   return {
     optimisticNodes,
     optimisticTitles,
+    popupKeys,
     openPopupIds: popupWasTemp ? new Set<string>([node.id]) : state.openPopupIds,
     selectedPinId: selectedWasTemp ? node.id : state.selectedPinId,
     selectedPinIds: selectedWasTemp ? selectedPinIds : state.selectedPinIds,

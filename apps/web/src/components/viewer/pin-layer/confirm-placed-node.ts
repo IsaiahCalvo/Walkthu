@@ -31,6 +31,11 @@ export function confirmPlacedNode({
       yPct: node.yPct,
       updated_at: node.updatedAt,
       created_during_recording_id: node.createdDuringRecordingId,
+      suiteDeviceId: node.suiteDeviceId,
+      building: node.building,
+      wing: node.wing,
+      floorLabel: node.floorLabel,
+      location: node.location,
     },
   });
   // Moves or a Category picked while it waited now go to its saved id.

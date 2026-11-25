@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -161,6 +162,12 @@ export function useTemplateEditorActions({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  // router.refresh() reloads the pages, but a walk already open in a tab keeps
+  // the Category list it loaded; the event has those tabs load theirs again.
+  const refreshEverywhere = useCallback(() => {
+    router.refresh();
+    dispatchWalkthroughEvent("walkthrough.templates.changed", {});
+  }, [router]);
 
   // A rename waiting to be sent shows in place of the saved name.
   const templates = useMemo(() => {
@@ -239,10 +246,10 @@ export function useTemplateEditorActions({
     );
   }, [templateNamePatches, savedTemplates]);
 
-  const refreshRef = useRef(() => router.refresh());
+  const refreshRef = useRef(refreshEverywhere);
   useEffect(() => {
-    refreshRef.current = () => router.refresh();
-  }, [router]);
+    refreshRef.current = refreshEverywhere;
+  }, [refreshEverywhere]);
 
   // Edits kept on this device while the connection was down: show them, and
   // send them now and whenever the connection comes back.
@@ -411,7 +418,7 @@ export function useTemplateEditorActions({
       setCreating(false);
       pickNewTemplate(result.templateId);
       setSelectedTypeId("");
-      router.refresh();
+      refreshEverywhere();
     });
   }
 
@@ -460,7 +467,7 @@ export function useTemplateEditorActions({
       }
       setSelectedTemplateIds([]);
       setTemplateSelectMode(false);
-      router.refresh();
+      refreshEverywhere();
     });
   }
 
@@ -488,7 +495,7 @@ export function useTemplateEditorActions({
       }
       setSelectedTemplateIds([]);
       setTemplateSelectMode(false);
-      router.refresh();
+      refreshEverywhere();
     });
   }
 
@@ -530,7 +537,7 @@ export function useTemplateEditorActions({
       }
       setSelectedCategoryIds([]);
       setCategorySelectMode(false);
-      router.refresh();
+      refreshEverywhere();
     });
   }
 
@@ -554,7 +561,7 @@ export function useTemplateEditorActions({
       if (ids.includes(selectedTypeId)) setSelectedTypeId("");
       setSelectedCategoryIds([]);
       setCategorySelectMode(false);
-      router.refresh();
+      refreshEverywhere();
     });
   }
 
@@ -596,7 +603,7 @@ export function useTemplateEditorActions({
         setSelectedCategoryIds([]);
         setCategorySelectMode(false);
       }
-      router.refresh();
+      refreshEverywhere();
     });
   }
 
@@ -630,7 +637,7 @@ export function useTemplateEditorActions({
       setDestinationDialog(null);
       setSelectedCategoryIds([]);
       setCategorySelectMode(false);
-      router.refresh();
+      refreshEverywhere();
     });
   }
 
@@ -645,7 +652,7 @@ export function useTemplateEditorActions({
       await refreshIncomingShares();
       pickNewTemplate(result.templateId);
       setSelectedTypeId("");
-      router.refresh();
+      refreshEverywhere();
     });
   }
 
@@ -674,7 +681,7 @@ export function useTemplateEditorActions({
       await refreshIncomingShares();
       pickNewTemplate(result.templateId);
       if (result.nodeTypeId) setSelectedTypeId(result.nodeTypeId);
-      router.refresh();
+      refreshEverywhere();
     });
   }
 
@@ -713,7 +720,7 @@ export function useTemplateEditorActions({
         id: tpl.id,
         name: trimmed,
       });
-      if (!("queued" in result)) router.refresh();
+      if (!("queued" in result)) refreshEverywhere();
     });
   }
 
@@ -795,7 +802,7 @@ export function useTemplateEditorActions({
         ),
       );
       setSelectedTypeId((prev) => (prev === tempId ? realId : prev));
-      router.refresh();
+      refreshEverywhere();
     });
   }
 
@@ -829,7 +836,7 @@ export function useTemplateEditorActions({
         });
         return;
       }
-      if (!("queued" in result)) router.refresh();
+      if (!("queued" in result)) refreshEverywhere();
     });
   }
 
@@ -884,7 +891,7 @@ export function useTemplateEditorActions({
         iconMode: appearanceUpdate.patch.icon_mode,
         iconScale: appearanceUpdate.patch.icon_scale,
       });
-      if (!("queued" in result)) router.refresh();
+      if (!("queued" in result)) refreshEverywhere();
     });
   }
 

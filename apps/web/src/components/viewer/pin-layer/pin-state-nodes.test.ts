@@ -46,6 +46,24 @@ describe("pin state node helpers", () => {
     expect(next.selectedPinId).toBe("real-1");
     expect(Array.from(next.selectedPinIds)).toEqual(["real-1"]);
     expect(next.freshNodeId).toBe("real-1");
+    // The open pop-up keeps its stand-in key, so a Tag being typed survives (Walkthu #346).
+    expect(next.popupKeys?.get("real-1")).toBe("temp-1");
+  });
+
+  it("gives no pop-up key when the stand-in's pop-up was closed", () => {
+    const next = confirmOptimisticNode(
+      {
+        optimisticNodes: new Map([["temp-1", node({ id: "temp-1" })]]),
+        optimisticTitles: new Map(),
+        openPopupIds: new Set(),
+        selectedPinId: null,
+        selectedPinIds: new Set(),
+        freshNodeId: null,
+      },
+      "temp-1",
+      node({ id: "real-1" }),
+    );
+    expect(next.popupKeys?.get("real-1")).toBeUndefined();
   });
 
   it("removes a temp node from optimistic maps and related UI state", () => {

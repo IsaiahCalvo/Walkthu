@@ -59,14 +59,17 @@ export function PopupHeader({
     titleKey !== titleState.titleKey
   ) {
     const sameTitleDraft = titleKey === titleState.titleKey;
+    if (!sameTitleDraft && titleFocused) {
+      writeDraft(titleKey, titleState.name);
+      clearDraft(titleState.titleKey);
+    }
     const draft = readDraft(titleKey);
     setTitleState({
       titleKey,
       lastSeenInitial: initialTitle,
-      name:
-        titleFocused && sameTitleDraft
-          ? titleState.name
-          : draft ?? initialTitle,
+      // A new Node gets its real id while its Tag is being typed: keep what
+      // is in the box, as the stand-in's draft holds it, not the new id's.
+      name: titleFocused ? titleState.name : draft ?? initialTitle,
       focusedPreviousTitle:
         titleFocused && sameTitleDraft ? titleState.lastSeenInitial : null,
       showDraftIndicator: draft !== null && isRestoredDraft(titleKey),

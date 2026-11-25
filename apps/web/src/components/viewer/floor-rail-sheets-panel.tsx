@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { BlankPageDialog } from "./blank-page-dialog";
 import { DRAWING_FILE_ACCEPT, DrawingVersionsDialog } from "./drawing-versions-dialog";
+import { uploadFloorPlanToWalkthrough } from "@/lib/upload-flow";
 import {
   PageLocationDialog,
   type PageLocationValues,
@@ -208,6 +209,9 @@ function hideBrowserDragImage(dataTransfer: DataTransfer) {
 type MenuState = { key: string; x: number; y: number; touch?: boolean };
 
 const MENU_WIDTH = 200;
+// What a new plan upload takes (the same as Home's and the empty walk's).
+const PLAN_FILE_ACCEPT =
+  "application/pdf,image/png,image/jpeg,image/heic,image/heif,.pdf,.png,.jpg,.jpeg,.heic";
 
 function SheetPageMenu({
   menu,
@@ -222,6 +226,7 @@ function SheetPageMenu({
   onEditLocation,
   onUploadVersion,
   onShowVersions,
+  onAddPlanFile,
   onDelete,
   onClose,
 }: {
@@ -242,6 +247,8 @@ function SheetPageMenu({
   /** Absent when drawing versions are off. */
   onUploadVersion?: () => void;
   onShowVersions?: () => void;
+  /** Adds another plan file to the walk as new pages. Absent with versions off. */
+  onAddPlanFile?: () => void;
   onDelete: () => void;
   onClose: () => void;
 }) {
@@ -270,7 +277,8 @@ function SheetPageMenu({
     (onCopy ? 1 : 0) +
     (onEditLocation ? 1 : 0) +
     (onUploadVersion ? 1 : 0) +
-    (onShowVersions ? 1 : 0);
+    (onShowVersions ? 1 : 0) +
+    (onAddPlanFile ? 1 : 0);
   const rowHeight = menu.touch ? TOUCH_MENU_ROW_PX : 30;
   const top = Math.max(8, Math.min(menu.y, window.innerHeight - 40 - rows * rowHeight));
   // The estimate above places the first paint; the real height keeps the
@@ -389,7 +397,7 @@ function SheetPageMenu({
           </button>
         </>
       ) : null}
-      {onUploadVersion || onShowVersions ? (
+      {onUploadVersion || onShowVersions || onAddPlanFile ? (
         <>
           <div className="my-1 h-px bg-[var(--border-1)]" />
           {onUploadVersion ? (
@@ -414,6 +422,18 @@ function SheetPageMenu({
             >
               <RailIcon name="copy" size={14} color="currentColor" />
               Drawing versions…
+            </button>
+          ) : null}
+          {onAddPlanFile ? (
+            <button
+              type="button"
+              role="menuitem"
+              className={`${item} text-[var(--text-primary)]`}
+              disabled={disabled}
+              onClick={onAddPlanFile}
+            >
+              <RailIcon name="plus" size={14} color="currentColor" />
+              Add plan file…
             </button>
           ) : null}
         </>
@@ -493,6 +513,34 @@ export function SheetsPanel({
   // The menu's click picks the file directly, so browsers allow the picker.
   const versionInputRef = useRef<HTMLInputElement | null>(null);
   const versionTargetRef = useRef<{ floorId: string; index: number } | null>(null);
+  // A new version replaces a whole file, every page of it. Another floor's
+  // plan is a new file, added after the walk's last pages (Walkthu #345).
+  const planFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [planUpload, setPlanUpload] = useState<
+    { state: "uploading" } | { state: "failed"; reason: string } | null
+  >(null);
+  const addPlanFile = useCallback(
+    async (file: File) => {
+      const versions = pageActions?.drawingVersions;
+      if (!versions) return;
+      const fileCount = new Set(entries.map((entry) => entry.floorId)).size;
+      setPlanUpload({ state: "uploading" });
+      const result = await uploadFloorPlanToWalkthrough({
+        walkthroughId: versions.walkthroughId,
+        floorName: file.name.replace(/\.[^.]+$/, "").slice(0, 80) || `Plan ${fileCount + 1}`,
+        levelIndex: fileCount,
+        file,
+        onProgress: () => {},
+      });
+      if (!result.ok) {
+        setPlanUpload({ state: "failed", reason: result.reason });
+        return;
+      }
+      setPlanUpload(null);
+      versions.onRevised(0);
+    },
+    [entries, pageActions?.drawingVersions],
+  );
   // iPad Safari sends no contextmenu for a held finger: a still hold on a
   // card opens its page menu, like Survey.
   const pressedKeyRef = useRef<string | null>(null);
@@ -551,6 +599,28 @@ export function SheetsPanel({
       className="flex h-full flex-col bg-[var(--bg-chrome)]"
       style={{ fontFamily: FONT_FAMILY }}
     >
+      {planUpload ? (
+        <div
+          role={planUpload.state === "failed" ? "alert" : "status"}
+          className="mx-[6px] mt-[6px] flex items-start gap-2 rounded border border-[var(--border-1)] bg-[var(--bg-elev-2)] px-2 py-[6px] text-[11px] text-[var(--text-primary)]"
+        >
+          <span className="flex-1">
+            {planUpload.state === "uploading"
+              ? "Adding the plan file…"
+              : `Could not add the plan file. ${planUpload.reason}`}
+          </span>
+          {planUpload.state === "failed" ? (
+            <button
+              type="button"
+              aria-label="Dismiss"
+              className="shrink-0 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              onClick={() => setPlanUpload(null)}
+            >
+              <RailIcon name="close" size={12} color="currentColor" />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {pageActions?.error ? (
         <div
           role="alert"
@@ -801,6 +871,14 @@ export function SheetsPanel({
                 }
               : undefined
           }
+          onAddPlanFile={
+            pageActions.drawingVersions && planUpload?.state !== "uploading"
+              ? () => {
+                  closeMenu();
+                  planFileInputRef.current?.click();
+                }
+              : undefined
+          }
           onDelete={() => {
             closeMenu();
             pageActions.onDeletePages([menu.key]);
@@ -821,6 +899,22 @@ export function SheetsPanel({
             const target = versionTargetRef.current;
             event.currentTarget.value = "";
             if (file && target) setVersionsFor({ ...target, file });
+          }}
+        />
+      ) : null}
+      {pageActions?.drawingVersions ? (
+        <input
+          ref={planFileInputRef}
+          type="file"
+          aria-label="Choose a plan file to add"
+          className="sr-only"
+          tabIndex={-1}
+          accept={PLAN_FILE_ACCEPT}
+          data-add-plan-file-input=""
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
+            if (file) void addPlanFile(file);
           }}
         />
       ) : null}
