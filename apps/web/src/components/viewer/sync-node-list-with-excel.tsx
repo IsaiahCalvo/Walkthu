@@ -33,7 +33,7 @@ export function SyncNodeListWithExcel({ sheet }: { sheet: NodeSheetSync }) {
   const small =
     "shrink-0 cursor-pointer rounded px-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60";
   const item =
-    "flex h-9 w-full items-center gap-2 rounded px-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] disabled:cursor-progress disabled:opacity-60";
+    "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60";
 
   return (
     <div className="text-xs">
@@ -43,7 +43,7 @@ export function SyncNodeListWithExcel({ sheet }: { sheet: NodeSheetSync }) {
       </button>
       {link ? (
         // Several short lines, as for Save back: the menu is narrow.
-        <div className="grid gap-0.5 px-2 pb-1 text-[var(--text-muted)]">
+        <div className="grid gap-0.5 px-2.5 pb-1 text-[var(--text-muted)]">
           {link.webUrl ? (
             <a href={link.webUrl} target="_blank" rel="noreferrer" className="min-w-0 cursor-pointer truncate underline transition-colors hover:text-[var(--text-primary)] active:text-[var(--accent)]">
               {link.name}
@@ -65,16 +65,16 @@ export function SyncNodeListWithExcel({ sheet }: { sheet: NodeSheetSync }) {
           </div>
         </div>
       ) : null}
-      {state.kind === "busy" ? <p className="px-2 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
+      {state.kind === "busy" ? <p className="px-2.5 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
       {state.kind === "error" ? (
-        <p role="alert" className="px-2 pb-1 text-[var(--danger-text)]">
+        <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">
           {state.text}
         </p>
       ) : null}
       {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
       {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void sheet.run(!link)} /> : null}
       {state.kind === "done" ? (
-        <ul className="grid gap-0.5 px-2 pb-1 text-[var(--text-muted)]">
+        <ul className="grid gap-0.5 px-2.5 pb-1 text-[var(--text-muted)]">
           {state.lines.map((line, index) => (
             <li key={index}>{line}</li>
           ))}

@@ -12,69 +12,91 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-describe("syncStatusView words", () => {
-  it("says Saved when nothing waits", () => {
+describe("syncStatusView words (Survey's syncStatusViewModel)", () => {
+  it("says Up to date with a green dot when nothing waits", () => {
     const view = syncStatusView({ online: true, waiting: 0 });
-    expect(view).toMatchObject({ state: "saved", tone: "ok", label: "Saved", short: "Saved" });
+    expect(view).toMatchObject({ state: "synced", dot: "var(--ok)", label: "Up to date" });
+    expect(view.message).toBe("Everything is backed up to the cloud.");
   });
 
-  it("says Saving… while changes go up", () => {
+  it("says Saving... while changes go up", () => {
     const view = syncStatusView({ online: true, waiting: 2 });
-    expect(view).toMatchObject({ state: "saving", tone: "warn", label: "Saving…", short: "Saving" });
-    expect(view.detail).toBe("Sending 2 changes.");
+    expect(view).toMatchObject({ state: "syncing", dot: "var(--warn)", label: "Saving..." });
+    expect(view.message).toBe("Changes are saved locally and backing up now.");
   });
 
-  it("says how many wait when offline", () => {
+  it("says how many are saved locally when offline", () => {
     const view = syncStatusView({ online: false, waiting: 3 });
-    expect(view).toMatchObject({ state: "offline", tone: "warn", label: "Offline, 3 waiting", short: "Offline" });
-    expect(view.detail).toBe("3 changes kept on this device. They save when you're back online.");
-    expect(syncStatusView({ online: false, waiting: 1 }).detail).toMatch(/^1 change kept/);
+    expect(view).toMatchObject({ state: "offline", dot: "var(--danger)", label: "Offline · 3 saved locally" });
+    expect(view.message).toBe("You are offline; changes are safe on this device and sync when you are back.");
   });
 
-  it("says Offline, all saved when offline with nothing waiting", () => {
-    expect(syncStatusView({ online: false, waiting: 0 }).label).toBe("Offline, all saved");
+  it("says Offline when offline with nothing waiting", () => {
+    const view = syncStatusView({ online: false, waiting: 0 });
+    expect(view).toMatchObject({ state: "offline", label: "Offline" });
+    expect(view.message).toMatch(/^You are offline; new changes are saved on this device/);
   });
 
-  it("says waiting to save when sending has stalled with a connection", () => {
+  it("says Saved locally when sending has stalled with a connection", () => {
     const view = syncStatusView({ online: true, waiting: 4, stalled: true });
-    expect(view).toMatchObject({ state: "waiting", tone: "warn", label: "4 waiting to save", short: "Waiting" });
+    expect(view).toMatchObject({ state: "offline", dot: "var(--danger)", label: "Saved locally" });
+    expect(view.message).toBe("4 changes are safe locally and waiting to back up.");
+    expect(syncStatusView({ online: true, waiting: 1, stalled: true }).message).toBe(
+      "1 change is safe locally and waiting to back up.",
+    );
   });
 });
 
 describe("SyncStatusControl", () => {
   it.each([
-    [{ online: true, waiting: 0 }, "Saved", "var(--ok)"],
-    [{ online: true, waiting: 1 }, "Saving", null],
-    [{ online: false, waiting: 2 }, "Offline", "var(--warn)"],
-  ])("shows a word beside the mark, never colour alone (%o)", (facts, word, dot) => {
+    [{ online: true, waiting: 0 }, "var(--ok)"],
+    [{ online: true, waiting: 1 }, null],
+    [{ online: false, waiting: 2 }, "var(--danger)"],
+  ])("shows Survey's compact chip: a 10px dot or a spinner, the words in the tooltip (%o)", (facts, dot) => {
     const status = syncStatusView(facts);
     render(<SyncStatusControl status={status} />);
-    const button = screen.getByRole("button", { name: new RegExp(`^${status.label.replace("…", ".")}`) });
-    expect(button.textContent).toBe(word);
+    const name = status.label.replace(/\.\.\.$/, "");
+    const button = screen.getByRole("button", { name: new RegExp(`^${name}\\.`) });
+    expect(button.textContent).toBe("");
     expect(button.getAttribute("data-tip")).toBe(status.label);
     const mark = button.querySelector("span[aria-hidden='true']") as HTMLElement;
-    if (dot) expect(mark.style.background).toBe(dot);
-    else expect(mark.className).toContain("app-spinner");
+    if (dot) {
+      expect(mark.style.background).toBe(dot);
+      expect(mark.className).toContain("h-2.5 w-2.5");
+    } else {
+      expect(mark.className).toContain("app-spinner");
+      expect(mark.style.width).toBe("14px");
+    }
   });
 
-  it("opens a card with the whole story, and Try again when sending stalled", () => {
+  it("opens Survey's details card with Retry now when changes are stuck", () => {
     const onRetry = vi.fn();
     render(
       <SyncStatusControl status={syncStatusView({ online: true, waiting: 2, stalled: true })} onRetry={onRetry} />,
     );
-    fireEvent.click(screen.getByRole("button", { name: /^2 waiting to save/ }));
-    const card = screen.getByRole("dialog", { name: "Sync status" });
-    expect(card.textContent).toContain("2 changes kept on this device haven't reached the server yet.");
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Saved locally\./ }));
+    const card = screen.getByRole("dialog", { name: "Sync status details" });
+    expect(card.textContent).toContain("2 changes are safe locally and waiting to back up.");
+    fireEvent.click(screen.getByRole("button", { name: "Retry now" }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it("closes the card on Escape and has no Try again while saved", () => {
-    render(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0 })} onRetry={() => {}} />);
-    const button = screen.getByRole("button", { name: /^Saved/ });
+  it("closes the card on Escape", () => {
+    render(<SyncStatusControl status={syncStatusView({ online: false, waiting: 0 })} onRetry={() => {}} />);
+    const button = screen.getByRole("button", { name: /^Offline\./ });
     fireEvent.click(button);
-    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(button.getAttribute("aria-expanded")).toBe("true");
     fireEvent.keyDown(document, { key: "Escape" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("sends again with no card when Up to date, as Survey's chip does", () => {
+    const onRetry = vi.fn();
+    render(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0 })} onRetry={onRetry} />);
+    const button = screen.getByRole("button", { name: /^Up to date\./ });
+    fireEvent.click(button);
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(button.getAttribute("aria-expanded")).toBe("false");
   });
 });

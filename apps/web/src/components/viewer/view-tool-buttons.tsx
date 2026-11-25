@@ -82,9 +82,9 @@ export function PageGridButton({
                 onChoose(option.id);
                 setMenuOpen(false);
               }}
-              className={`flex h-9 w-full items-center justify-between gap-2 rounded px-2 text-left text-xs hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] ${size === option.id ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
+              className={`menu-row flex h-9 w-full items-center justify-between rounded text-left hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] ${size === option.id ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
             >
-              <span className="flex items-center gap-2">
+              <span className="flex items-center gap-[var(--menu-item-gap)]">
                 <span aria-hidden="true" className="w-3 text-[var(--accent)]">
                   {size === option.id ? "✓" : ""}
                 </span>

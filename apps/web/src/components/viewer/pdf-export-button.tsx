@@ -66,7 +66,7 @@ export function PdfExportButton({
         title={label}
         className={
           inMenu
-            ? "flex h-9 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-3)] enabled:hover:text-[var(--text-primary)] disabled:cursor-progress disabled:opacity-60 [&_svg]:h-4 [&_svg]:w-4"
+            ? "menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60 [&_svg]:h-4 [&_svg]:w-4"
             : `flex h-9 items-center justify-center gap-1.5 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[13px] font-medium text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-progress disabled:opacity-60 ${compact ? "w-9" : "px-3"}`
         }
       >

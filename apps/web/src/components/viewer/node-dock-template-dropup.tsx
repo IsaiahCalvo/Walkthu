@@ -82,14 +82,14 @@ export function TemplateDropup({
                       role="menuitemradio"
                       aria-checked={isActive}
                       onClick={() => pick(t.id)}
-                      className={`flex w-full items-center justify-between gap-1.5 rounded-sm px-2 py-1 text-left text-[10.5px] transition-colors ${
+                      className={`menu-row flex h-7 w-full items-center justify-between rounded-sm text-left transition-colors ${
                         isActive
                           ? "bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] text-[var(--text-primary)]"
                           : "text-[var(--text-primary)] hover:bg-[var(--bg-elev-1)]"
                       }`}
                     >
                       <span className="min-w-0 flex-1 truncate">{t.name}</span>
-                      <span className="shrink-0 text-[9px] tabular-nums text-[var(--text-muted)]">
+                      <span className="shrink-0 text-[11px] tabular-nums text-[var(--text-muted)]">
                         {t.nodeTypes.length}
                       </span>
                     </button>

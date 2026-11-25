@@ -194,6 +194,14 @@
   --chrome-menu-row-h: 26px;
   --chrome-menu-sample-w: 24px;
   --chrome-menu-pad: 5px;
+  /* One row of an action menu or popover list, as Survey's (its tokens.css,
+     SUITE-RULES "Menu text and save status"): 13px words on a 16px line,
+     a 10px side inset and a 10px gap between icon and words. Rows take
+     these through the .menu-row class below, never their own sizes. */
+  --menu-font: 400 13px/16px var(--font-ui);
+  --menu-item-h: 28px;
+  --menu-item-pad-x: 10px;
+  --menu-item-gap: 10px;
   --focus-ring: var(--focus);
   --pressed-2: #131315;
   /* Disabled words and icons: body ink at 36%, as Survey's --disabled-ink. */
@@ -888,6 +896,17 @@ html[data-focus-ring="pointer"]
 @media (prefers-reduced-motion: reduce) {
   .app-spinner {
     animation: none;
+  }
+}
+
+/* One row of an action menu or popover list: Survey's --menu-font,
+   --menu-item-pad-x and --menu-item-gap. In the components layer, so a row's
+   own utilities (a fixed height, a finger-sized touch row) still win. */
+@layer components {
+  .menu-row {
+    font: var(--menu-font);
+    padding-inline: var(--menu-item-pad-x);
+    column-gap: var(--menu-item-gap);
   }
 }
 

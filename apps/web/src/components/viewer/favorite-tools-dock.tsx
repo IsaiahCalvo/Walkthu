@@ -1251,7 +1251,7 @@ export function FavoriteToolsDock({
                                     setRenamingToolSetId(null);
                                   }
                                 }}
-                                className="my-px h-8 w-full rounded-[5px] border border-[var(--accent)] bg-[var(--bg-chrome)] px-2 text-xs text-[var(--text-primary)] outline-none"
+                                className="my-px h-8 w-full rounded-[5px] border border-[var(--accent)] bg-[var(--bg-chrome)] px-2 text-[13px] text-[var(--text-primary)] outline-none"
                               />
                             ) : (
                               <div
@@ -1279,7 +1279,7 @@ export function FavoriteToolsDock({
                                     setRenameDraft(toolSet.name);
                                     setRenamingToolSetId(toolSet.id);
                                   }}
-                                  className="min-w-0 flex-1 truncate rounded px-1 py-1 text-left text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                  className="min-w-0 flex-1 truncate rounded px-1 py-1 text-left text-[13px] leading-4 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                                 >
                                   {toolSet.name}
                                 </button>
@@ -1327,7 +1327,7 @@ export function FavoriteToolsDock({
                                             trigger.focus();
                                         });
                                       }}
-                                      className={`absolute top-0 z-30 w-28 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-2)] p-1 shadow-xl ${
+                                      className={`absolute top-0 z-30 w-32 rounded-md border border-[var(--border-1)] bg-[var(--bg-elev-2)] p-1 shadow-xl ${
                                         state.placement === "right"
                                           ? "right-full mr-1"
                                           : "left-full ml-1"
@@ -1341,7 +1341,7 @@ export function FavoriteToolsDock({
                                           store.duplicateToolSet(toolSet.id);
                                           setToolSetActionsId(null);
                                         }}
-                                        className="flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-3)] enabled:hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+                                        className="menu-row flex h-7 w-full items-center rounded text-left text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-3)] enabled:hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-35"
                                       >
                                         <DuplicateToolSetIcon />
                                         Duplicate
@@ -1354,7 +1354,7 @@ export function FavoriteToolsDock({
                                           setPendingDeleteToolSetId(toolSet.id);
                                           setToolSetActionsId(null);
                                         }}
-                                        className="flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--destructive)] hover:bg-[var(--destructive-bg)] disabled:cursor-not-allowed disabled:opacity-35"
+                                        className="menu-row flex h-7 w-full items-center rounded text-left text-[var(--destructive)] hover:bg-[var(--destructive-bg)] disabled:cursor-not-allowed disabled:opacity-35"
                                       >
                                         <MorphIcon
                                           icon={Trash2}
@@ -1383,7 +1383,7 @@ export function FavoriteToolsDock({
                         // menuitemradio sits outside the shared state rule in
                         // globals.css, so it carries its own hover and press;
                         // the chosen set takes the one selected fill.
-                        className={`flex h-7 w-full items-center gap-2 rounded px-2 text-left text-xs transition-colors ${
+                        className={`menu-row flex h-7 w-full items-center rounded text-left transition-colors ${
                           state.activeToolSetId === toolSet.id
                             ? "cursor-default bg-[var(--bg-elev-3)] text-[var(--text-primary)]"
                             : "cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] active:bg-[var(--state-pressed)] active:transition-none"
