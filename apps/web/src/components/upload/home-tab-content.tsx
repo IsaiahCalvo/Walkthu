@@ -171,7 +171,7 @@ export function HomeTabContent({
 
   useEffect(() => {
     return deferStateSync(() => {
-      const deltas = consumeWalkthroughStatDeltas();
+      const deltas = consumeWalkthroughStatDeltas(initialUpdatedAtReferenceTimeMs);
       setVisibleWalkthroughs(
         walkthroughs.map((walkthrough) => ({
           ...walkthrough,
@@ -184,7 +184,7 @@ export function HomeTabContent({
       setLoadMoreWalkthroughsError(null);
       setIsLoadingMoreWalkthroughs(false);
     });
-  }, [walkthroughs, initialWalkthroughPageInfo]);
+  }, [walkthroughs, initialWalkthroughPageInfo, initialUpdatedAtReferenceTimeMs]);
 
   useEffect(() => {
     function updateStats(

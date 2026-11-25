@@ -387,10 +387,7 @@ export function useWalkthroughViewerRegistry({
       "walkthrough.nodeType.updated",
       onNodeTypeUpdated,
     );
-    async function onContentReload(
-      event: WalkthroughBrowserEvent<"walkthrough.content.reload">,
-    ) {
-      const walkthroughId = event.detail?.walkthroughId;
+    async function reloadContent(walkthroughId: string | undefined) {
       if (!walkthroughId || !viewerRegistryRef.current.has(walkthroughId)) return;
       try {
         const response = await fetch(
@@ -415,7 +412,15 @@ export function useWalkthroughViewerRegistry({
     }
     const removeContentReload = addWalkthroughEventListener(
       "walkthrough.content.reload",
-      (event) => void onContentReload(event),
+      (event) => void reloadContent(event.detail?.walkthroughId),
+    );
+    const removeTemplatesChanged = addWalkthroughEventListener(
+      "walkthrough.templates.changed",
+      () => {
+        for (const walkthroughId of viewerRegistryRef.current.keys()) {
+          void reloadContent(walkthroughId);
+        }
+      },
     );
     // Tabs take their names from this cache whenever it changes, so a rename
     // must land here too, or the next load step puts the old name back.
@@ -445,6 +450,7 @@ export function useWalkthroughViewerRegistry({
       removePayload();
       removeNodeType();
       removeContentReload();
+      removeTemplatesChanged();
       removeRenamed();
     };
   }, [clearLoadFailure, scheduleFullWalkthrough]);

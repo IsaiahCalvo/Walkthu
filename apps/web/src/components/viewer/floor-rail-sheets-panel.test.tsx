@@ -25,6 +25,10 @@ vi.mock("@/app/actions/drawing-revision-actions", () => ({
   openDrawingVersionAction: vi.fn(),
 }));
 vi.mock("@/lib/drawing-revision-upload", () => ({ uploadDrawingRevision: versionMocks.upload }));
+const planMocks = vi.hoisted(() => ({
+  upload: vi.fn(async () => ({ ok: true as const, walkthroughId: "w" })),
+}));
+vi.mock("@/lib/upload-flow", () => ({ uploadFloorPlanToWalkthrough: planMocks.upload }));
 
 function sheet(
   overrides: Partial<SheetEntry> & Pick<SheetEntry, "key" | "floorId" | "sheetNumber">,
@@ -276,11 +280,28 @@ describe("SheetsPanel", () => {
       );
     });
 
+    it("adds another plan file as new pages from the page menu (Walkthu #345)", async () => {
+      const onRevised = vi.fn();
+      renderWithActions({ drawingVersions: { walkthroughId: "w", onRevised } });
+      fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
+      const input = document.querySelector<HTMLInputElement>("[data-add-plan-file-input]")!;
+      const pick = vi.spyOn(input, "click");
+      fireEvent.click(screen.getByRole("menuitem", { name: "Add plan file…" }));
+      expect(pick).toHaveBeenCalled();
+      const file = new File(["%PDF"], "Second Floor.pdf", { type: "application/pdf" });
+      fireEvent.change(input, { target: { files: [file] } });
+      await waitFor(() => expect(onRevised).toHaveBeenCalled());
+      expect(planMocks.upload).toHaveBeenCalledWith(
+        expect.objectContaining({ walkthroughId: "w", floorName: "Second Floor", levelIndex: 2, file }),
+      );
+    });
+
     it("leaves drawing versions out of the menu when they are off", () => {
       renderWithActions();
       fireEvent.click(screen.getByRole("button", { name: "Page 1 options" }));
       expect(screen.queryByRole("menuitem", { name: "Upload new version…" })).toBeNull();
       expect(screen.queryByRole("menuitem", { name: "Drawing versions…" })).toBeNull();
+      expect(screen.queryByRole("menuitem", { name: "Add plan file…" })).toBeNull();
     });
 
     it("opens the page menu with finger-sized rows on a long press, without jumping", () => {

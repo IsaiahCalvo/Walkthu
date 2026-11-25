@@ -134,6 +134,11 @@ export type WalkthroughBrowserEventPayloads = {
   "walkthrough.payload": WalkthroughDetails;
   /** The server added rows (a page copy); load the walkthrough's content again. */
   "walkthrough.content.reload": { walkthroughId: string };
+  /**
+   * Templates or Categories changed. Open walks loaded their Category list
+   * when they opened, so each loads its content again (Walkthu #349).
+   */
+  "walkthrough.templates.changed": Record<string, never>;
   "walkthrough.node.placed": WalkthroughNodeStatDeltaPayload;
   "walkthrough.node.created": WalkthroughNodeStatDeltaPayload & {
     counted?: boolean;

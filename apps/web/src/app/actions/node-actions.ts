@@ -37,9 +37,42 @@ export type CreateNodeResult =
         nodeTypeId: string | null;
         updatedAt: string;
         createdDuringRecordingId: string | null;
-      };
+      } & NodeSuiteFields;
     }
   | { ok: false; reason: string };
+
+/**
+ * The database copies the page's Building, Wing and Floor onto a new Node as it
+ * is saved (KAL-587). The placing device keeps this Node in local state, so it
+ * needs those values back, or its pop-up says the page has none until a reload.
+ */
+type NodeSuiteFields = {
+  suiteDeviceId: string | null;
+  building: string | null;
+  wing: string | null;
+  floorLabel: string | null;
+  location: string | null;
+};
+
+const NODE_SUITE_COLUMNS = "suite_device_id,building,wing,floor_label,location";
+
+type NodeSuiteRow = {
+  suite_device_id?: string | null;
+  building?: string | null;
+  wing?: string | null;
+  floor_label?: string | null;
+  location?: string | null;
+};
+
+function nodeSuiteFields(row: NodeSuiteRow | null | undefined): NodeSuiteFields {
+  return {
+    suiteDeviceId: row?.suite_device_id ?? null,
+    building: row?.building ?? null,
+    wing: row?.wing ?? null,
+    floorLabel: row?.floor_label ?? null,
+    location: row?.location ?? null,
+  };
+}
 
 const CLIENT_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -73,7 +106,7 @@ export async function createNodeAction(
   if (clientId !== null) {
     const { data: existing, error: existingError } = await supabase
       .from("nodes")
-      .select("id,title,page_index,x_pct,y_pct,floor_id,walkthrough_id,node_type_id,updated_at,created_during_recording_id")
+      .select(`id,title,page_index,x_pct,y_pct,floor_id,walkthrough_id,node_type_id,updated_at,created_during_recording_id,${NODE_SUITE_COLUMNS}`)
       .eq("walkthrough_id", access.walkthroughId)
       .eq("client_id", clientId)
       .is("deleted_at", null)
@@ -94,6 +127,7 @@ export async function createNodeAction(
           nodeTypeId: existing.node_type_id ?? null,
           updatedAt: existing.updated_at,
           createdDuringRecordingId: existing.created_during_recording_id ?? null,
+          ...nodeSuiteFields(existing),
         },
       };
     }
@@ -151,6 +185,20 @@ export async function createNodeAction(
       .eq("walkthrough_id", access.walkthroughId);
   }
 
+  // Best effort: the Node is saved, and a reload shows the values anyway.
+  let suiteRow: NodeSuiteRow | null = null;
+  try {
+    const { data } = await supabase
+      .from("nodes")
+      .select(NODE_SUITE_COLUMNS)
+      .eq("id", row.id)
+      .eq("walkthrough_id", access.walkthroughId)
+      .maybeSingle();
+    suiteRow = (data as NodeSuiteRow | null) ?? null;
+  } catch {
+    suiteRow = null;
+  }
+
   // PinLayer keeps the new node in local state; remounting the PDF wrappers can
   // change their measured dimensions and visibly shift percentage-based pins.
   return {
@@ -166,6 +214,7 @@ export async function createNodeAction(
       nodeTypeId: row.node_type_id ?? null,
       updatedAt: row.updated_at,
       createdDuringRecordingId: activeRecording?.id ?? null,
+      ...nodeSuiteFields(suiteRow),
     },
   };
 }

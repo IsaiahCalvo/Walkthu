@@ -389,7 +389,7 @@ export function PinLayer({
         const recentText = state.recentNoteText.get(pinId);
         return (
           <Popup
-            key={pinId}
+            key={state.popupKeys?.get(pinId) ?? pinId}
             walkthroughId={walkthroughId}
             node={node}
             pinElement={pinElement}
