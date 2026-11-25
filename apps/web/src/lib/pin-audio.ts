@@ -27,6 +27,33 @@ export function normalizeAudioMime(mime: string): string {
   return (mime ?? "").split(";")[0].trim().toLowerCase();
 }
 
+const AUDIO_TYPE_BY_EXTENSION: Record<string, string> = {
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  mp4: "audio/mp4",
+  aac: "audio/aac",
+  wav: "audio/wav",
+  webm: "audio/webm",
+};
+
+/**
+ * What the file picker offers. The extensions matter: some systems (Linux
+ * Chrome among them) give an .m4a no type, or one the type list misses, so
+ * a type-only list can hide the file or refuse it (Walkthu #361).
+ */
+export const ACCEPT_AUDIO = [
+  ...Object.keys(AUDIO_TYPE_BY_EXTENSION).map((ext) => `.${ext}`),
+  ...ALLOWED_AUDIO_MIME,
+].join(",");
+
+/** A picked file's audio type, from its name when the browser gave none we know. */
+export function audioTypeFor(file: { name: string; type: string }): string {
+  const given = normalizeAudioMime(file.type);
+  if (ALLOWED_AUDIO_MIME.has(given)) return given;
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return AUDIO_TYPE_BY_EXTENSION[ext] ?? given;
+}
+
 export type UploadPinAudioResult =
   | {
       ok: true;

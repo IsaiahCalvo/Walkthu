@@ -1,5 +1,6 @@
 import type { NodeRecord } from "@/lib/walkthroughs";
 import type { PinLayerState } from "./pin-state";
+import { keepStandInLocation } from "./page-location-fields";
 
 type OptimisticNodeConfirmation = Pick<
   PinLayerState,
@@ -20,10 +21,11 @@ export function confirmOptimisticNode(
   const pendingTitle = state.optimisticTitles.get(tempId);
   const popupWasTemp = state.openPopupIds.has(tempId);
   const selectedWasTemp = state.selectedPinId === tempId;
+  const saved = keepStandInLocation(state.optimisticNodes.get(tempId), node);
   const confirmedNode =
     pendingTitle !== undefined
-      ? { ...node, title: pendingTitle }
-      : node;
+      ? { ...saved, title: pendingTitle }
+      : saved;
 
   const optimisticNodes = new Map(state.optimisticNodes);
   optimisticNodes.delete(tempId);

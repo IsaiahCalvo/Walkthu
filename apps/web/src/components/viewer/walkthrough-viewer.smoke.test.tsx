@@ -109,9 +109,9 @@ vi.mock("@/lib/pin-media", () => ({
   uploadWalkthroughMedia: vi.fn(),
 }));
 
-vi.mock("@/lib/pin-audio", () => ({
+vi.mock("@/lib/pin-audio", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/pin-audio")>()),
   uploadPinAudio: mocks.uploadPinAudio,
-  normalizeAudioMime: (mime: string) => mime.split(";")[0].trim().toLowerCase(),
 }));
 
 vi.mock("@/lib/walkthrough-audio", () => ({

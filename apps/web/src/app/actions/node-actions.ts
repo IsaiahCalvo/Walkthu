@@ -37,7 +37,8 @@ export type CreateNodeResult =
         nodeTypeId: string | null;
         updatedAt: string;
         createdDuringRecordingId: string | null;
-      } & NodeSuiteFields;
+        // Left out when they could not be read back; see the select below.
+      } & Partial<NodeSuiteFields>;
     }
   | { ok: false; reason: string };
 
@@ -214,7 +215,9 @@ export async function createNodeAction(
       nodeTypeId: row.node_type_id ?? null,
       updatedAt: row.updated_at,
       createdDuringRecordingId: activeRecording?.id ?? null,
-      ...nodeSuiteFields(suiteRow),
+      // Unread values are left out, not sent as empty: the placing device
+      // keeps the page's values it already showed (#362).
+      ...(suiteRow ? nodeSuiteFields(suiteRow) : {}),
     },
   };
 }

@@ -3,6 +3,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { addWalkthroughEventListener } from "@/lib/walkthrough-events";
 import { useWalkthroughViewerRegistry } from "./use-walkthrough-viewer-registry";
 
 describe("useWalkthroughViewerRegistry", () => {
@@ -73,6 +74,65 @@ describe("useWalkthroughViewerRegistry", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(result.current.viewerRegistry.has("walk-1")).toBe(true);
     expect(result.current.viewerLoadErrors.has("walk-1")).toBe(false);
+  });
+
+  it("drops a background tab whose walk is not found and never warms it again (#359)", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => new Response(null, { status: 404 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const closed: string[] = [];
+    const removeClose = addWalkthroughEventListener("walkthrough.close", (event) => {
+      if (event.detail) closed.push(event.detail.walkthroughId);
+    });
+    const { result } = renderHook(() =>
+      useWalkthroughViewerRegistry({ tabs: [], activeWalkthroughId: "walk-open" }),
+    );
+
+    await act(async () => {
+      await result.current.warmWalkthrough("walk-gone");
+    });
+    // A passing database error also answers 404, so the usual retries run first.
+    expect(closed).toEqual([]);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3_000);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(closed).toEqual(["walk-gone"]);
+    expect(result.current.viewerLoadErrors.has("walk-gone")).toBe(false);
+
+    await act(async () => {
+      await result.current.warmWalkthrough("walk-gone");
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    removeClose();
+  });
+
+  it("keeps the open tab of a walk that is not found, so its screen says why", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => new Response(null, { status: 404 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const closed: string[] = [];
+    const removeClose = addWalkthroughEventListener("walkthrough.close", (event) => {
+      if (event.detail) closed.push(event.detail.walkthroughId);
+    });
+    const { result } = renderHook(() =>
+      useWalkthroughViewerRegistry({ tabs: [], activeWalkthroughId: "walk-gone" }),
+    );
+
+    await act(async () => {
+      await result.current.warmWalkthrough("walk-gone");
+      await vi.advanceTimersByTimeAsync(3_000);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(closed).toEqual([]);
+
+    // "Try again" asks the server once more.
+    await act(async () => {
+      await result.current.retryWalkthrough("walk-gone");
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    removeClose();
   });
 
   it("does not resurrect a viewer when a pending warm resolves after close", async () => {

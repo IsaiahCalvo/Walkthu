@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   addWalkthroughEventListener,
   createWalkthroughEvent,
+  dispatchWalkthroughEvent,
   type WalkthroughBrowserEvent,
 } from "@/lib/walkthrough-events";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
@@ -45,6 +46,14 @@ function isAbortError(error: unknown) {
   return error instanceof Error && error.name === "AbortError";
 }
 
+/**
+ * The details route answers 404 when the walk was deleted or this account
+ * cannot open it, and 403 when access is refused. Trying again cannot help.
+ */
+function isGoneStatus(status: number) {
+  return status === 404 || status === 403;
+}
+
 export function useWalkthroughViewerRegistry({
   tabs = [],
   activeWalkthroughId = null,
@@ -75,6 +84,12 @@ export function useWalkthroughViewerRegistry({
     (walkthroughId: string) => Promise<void>
   >(async () => {});
   const refreshingAssetUrlKeysRef = useRef<Set<string>>(new Set());
+  // Walks that answered "not found" this session: never warmed again (#359).
+  const goneWalkthroughIdsRef = useRef<Set<string>>(new Set());
+  const activeWalkthroughIdRef = useRef(activeWalkthroughId);
+  useEffect(() => {
+    activeWalkthroughIdRef.current = activeWalkthroughId;
+  }, [activeWalkthroughId]);
 
   useEffect(() => {
     viewerRegistryRef.current = viewerRegistry;
@@ -217,6 +232,7 @@ export function useWalkthroughViewerRegistry({
     async (walkthroughId: string) => {
       if (viewerRegistryRef.current.has(walkthroughId)) return;
       if (warmingControllersRef.current.has(walkthroughId)) return;
+      if (goneWalkthroughIdsRef.current.has(walkthroughId)) return;
 
       const controller = new AbortController();
       warmingControllersRef.current.set(walkthroughId, controller);
@@ -232,6 +248,26 @@ export function useWalkthroughViewerRegistry({
           { signal: controller.signal },
         );
         if (controller.signal.aborted) return;
+        if (isGoneStatus(response.status)) {
+          // A stored tab for a walk that is gone, or one this account cannot
+          // open (a tab left from another sign-in). The background warm kept
+          // asking for it forever (#359). The usual retries still run, since
+          // a passing database error also answers 404; after them the tab is
+          // dropped and never asked for again. The open tab keeps its "not
+          // found" screen so the person sees why.
+          const attempts = loadRetryAttemptsRef.current.get(retryKey(walkthroughId, "initial")) ?? 0;
+          if (attempts < LOAD_RETRY_DELAYS_MS.length) {
+            scheduleLoadRetry(walkthroughId, "initial");
+            return;
+          }
+          console.warn("[tab-shell:warm-gone]", { walkthroughId, status: response.status });
+          goneWalkthroughIdsRef.current.add(walkthroughId);
+          clearLoadFailure(walkthroughId, "initial");
+          if (activeWalkthroughIdRef.current !== walkthroughId) {
+            dispatchWalkthroughEvent("walkthrough.close", { walkthroughId });
+          }
+          return;
+        }
         if (!response.ok) {
           throw new Error(`Initial details request failed (${response.status}).`);
         }
@@ -294,6 +330,8 @@ export function useWalkthroughViewerRegistry({
       if (timer !== undefined) window.clearTimeout(timer);
       loadRetryTimersRef.current.delete(key);
       loadRetryAttemptsRef.current.delete(key);
+      // "Try again" is the person asking: ask the server once more.
+      goneWalkthroughIdsRef.current.delete(walkthroughId);
       if (stage === "full") {
         await loadFullWalkthrough(walkthroughId);
       } else {
@@ -347,7 +385,8 @@ export function useWalkthroughViewerRegistry({
         tab.kind === "walkthrough" &&
         tab.walkthroughId !== activeWalkthroughId &&
         !viewerRegistry.has(tab.walkthroughId) &&
-        !warmingControllersRef.current.has(tab.walkthroughId),
+        !warmingControllersRef.current.has(tab.walkthroughId) &&
+        !goneWalkthroughIdsRef.current.has(tab.walkthroughId),
     );
     if (!nextTab || nextTab.kind !== "walkthrough") return;
 
