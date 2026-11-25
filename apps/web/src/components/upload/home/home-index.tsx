@@ -8,6 +8,7 @@ import type { Walkthrough } from "./home-types";
 import { useHomeLayout } from "./use-home-layout";
 import { LIST_COLUMNS, WalkthroughCard } from "./walkthrough-card";
 import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
+import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import {
   BUTTON,
   BUTTON_DANGER,
@@ -142,6 +143,11 @@ export function HomeIndex({
 
   const isEmpty = walkthroughs.length === 0;
   const selectedCount = selectedIds.size;
+  // Delete stays greyed out while any picked walkthrough is one this person
+  // may not delete, so the confirm box never promises what the server refuses.
+  const selectionHasUndeletable = walkthroughs.some(
+    (item) => selectedIds.has(item.id) && item.can_delete === false,
+  );
 
   const countLabel = isEmpty
     ? "No walkthroughs yet"
@@ -206,6 +212,8 @@ export function HomeIndex({
                 type="button"
                 data-testid="delete-selected-button"
                 onClick={onDeleteSelected}
+                disabled={selectionHasUndeletable}
+                title={selectionHasUndeletable ? WALKTHROUGH_DELETE_NOT_ALLOWED : undefined}
                 // A red delete, never coral (suite rules); globals.css gives it
                 // the red hover and press.
                 className={BUTTON_DANGER}
@@ -484,6 +492,10 @@ export function HomeIndex({
       {cardMenu && onWalkthroughAction ? (
         <WalkthroughCardMenu
           menu={cardMenu}
+          canDelete={
+            walkthroughs.find((item) => item.id === cardMenu.walkthroughId)
+              ?.can_delete !== false
+          }
           onClose={closeCardMenu}
           onAction={(action, id) => {
             const walkthrough = walkthroughs.find((item) => item.id === id);

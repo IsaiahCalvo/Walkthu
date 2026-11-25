@@ -49,6 +49,15 @@ const mockResolveWalkthroughAccess = vi.hoisted(() =>
     canManage: true,
   })),
 );
+const mockFindAlreadyDeleted = vi.hoisted(() =>
+  vi.fn<(input: { walkthroughIds: string[] }) => Promise<Set<string>>>(
+    async () => new Set<string>(),
+  ),
+);
+vi.mock("@/lib/walkthrough-already-deleted", () => ({
+  findWalkthroughsAlreadyDeletedBy: mockFindAlreadyDeleted,
+}));
+
 vi.mock("@/lib/walkthrough-access", () => ({
   resolveWalkthroughAccess: mockResolveWalkthroughAccess,
 }));
@@ -457,10 +466,60 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     const out = await deleteWalkthroughsAction([otherWalkthroughId]);
     expect(out).toEqual({
       ok: false,
-      reason: "Walkthrough deletion is not allowed.",
+      reason: "Only the walkthrough\u2019s owner or a company admin can delete it.",
     });
     expect(mockResolveWalkthroughAccess).toHaveBeenCalledTimes(1);
     expect(mockAdminRpc).not.toHaveBeenCalled();
+  });
+
+  it("treats a walkthrough this person already deleted as done, not refused", async () => {
+    mockResolveWalkthroughAccess.mockResolvedValueOnce(null);
+    mockFindAlreadyDeleted.mockResolvedValueOnce(new Set([otherWalkthroughId]));
+
+    const out = await deleteWalkthroughsAction([otherWalkthroughId]);
+    expect(out).toEqual({
+      ok: true,
+      deleted: 1,
+      alreadyDeleted: [otherWalkthroughId],
+    });
+    expect(mockFindAlreadyDeleted).toHaveBeenCalledWith(
+      expect.objectContaining({ actorId: "user-1", walkthroughIds: [otherWalkthroughId] }),
+    );
+    expect(mockAdminRpc).not.toHaveBeenCalled();
+  });
+
+  it("deletes the rest and counts an already deleted one as done", async () => {
+    mockResolveWalkthroughAccess
+      .mockResolvedValueOnce({
+        walkthroughId,
+        ownerId: "user-1",
+        organizationId: null,
+        actorId: "user-1",
+        actorRole: "owner",
+        canRead: true,
+        canWrite: true,
+        canManage: true,
+      })
+      .mockResolvedValueOnce(null);
+    mockFindAlreadyDeleted.mockResolvedValueOnce(new Set([otherWalkthroughId]));
+
+    const out = await deleteWalkthroughsAction([walkthroughId, otherWalkthroughId]);
+    expect(out).toEqual({ ok: true, deleted: 2, alreadyDeleted: [otherWalkthroughId] });
+    expect(mockAdminRpc).toHaveBeenCalledWith("schedule_walkthrough_deletions", {
+      p_walkthrough_ids: [walkthroughId],
+      p_actor_id: "user-1",
+    });
+  });
+
+  it("counts a delete that waited on a first, finished one as done", async () => {
+    mockAdminRpc.mockResolvedValueOnce({
+      data: null,
+      error: { message: "walkthrough deletion authorization failed" },
+    } as never);
+    mockFindAlreadyDeleted.mockResolvedValueOnce(new Set([walkthroughId]));
+
+    const out = await deleteWalkthroughsAction([walkthroughId]);
+    expect(out).toEqual({ ok: true, deleted: 1, alreadyDeleted: [walkthroughId] });
   });
 
   it("does not schedule an owned subset from a mixed request", async () => {
@@ -483,7 +542,7 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     ]);
     expect(out).toEqual({
       ok: false,
-      reason: "Walkthrough deletion is not allowed.",
+      reason: "Only the walkthrough\u2019s owner or a company admin can delete it.",
     });
     expect(mockAdminRpc).not.toHaveBeenCalled();
   });

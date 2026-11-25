@@ -54,4 +54,35 @@ describe("ViewerShareMenu", () => {
     expect(link.getAttribute("href")).toBe("/api/walkthroughs/w%201/node-list");
     expect(link.hasAttribute("download")).toBe(true);
   });
+
+  // Muse, 2026-11-25: the open menu sat over the Notes panel's formatting
+  // toolbar. An open menu hangs over what is under it, above every panel, as
+  // Survey's AnchoredPopover does; it must go away the moment you reach for
+  // that toolbar, so the two never stay on top of each other.
+  it("closes when you press in the Notes panel or press Escape", () => {
+    render(
+      <>
+        <ViewerShareMenu
+          walkthroughId="w-1"
+          title="Plan"
+          floors={[]}
+          activeFloorId={null}
+        />
+        <div role="toolbar" aria-label="Notes formatting">
+          <button type="button">Bold</button>
+        </div>
+      </>,
+    );
+    const open = () =>
+      fireEvent.click(screen.getByRole("button", { name: "Share or export" }));
+
+    open();
+    expect(screen.queryByRole("menu", { name: "Share or export" })).toBeTruthy();
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Bold" }));
+    expect(screen.queryByRole("menu", { name: "Share or export" })).toBeNull();
+
+    open();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("menu", { name: "Share or export" })).toBeNull();
+  });
 });

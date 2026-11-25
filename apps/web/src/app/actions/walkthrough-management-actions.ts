@@ -4,13 +4,19 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
+import {
+  findWalkthroughsAlreadyDeletedBy,
+  type AlreadyDeletedClient,
+} from "@/lib/walkthrough-already-deleted";
+import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import { createClient } from "@/utils/supabase/server";
 
 export type RenameWalkthroughResult =
   { ok: true; updatedAt: string } | { ok: false; reason: string };
 
 export type DeleteWalkthroughsResult =
-  { ok: true; deleted: number } | { ok: false; reason: string };
+  | { ok: true; deleted: number; alreadyDeleted?: string[] }
+  | { ok: false; reason: string };
 
 export async function renameWalkthroughAction(input: {
   walkthroughId: string;
@@ -78,8 +84,31 @@ export async function deleteWalkthroughsAction(
       }),
     ),
   );
-  if (access.some((entry) => !entry)) {
-    return { ok: false, reason: "Walkthrough deletion is not allowed." };
+  // A walkthrough that is already deleted no longer passes the access check.
+  // When this person could have deleted it, a second Delete (a reload while
+  // the first one was still running, a second tab) is done, not "not
+  // allowed" (Muse, 2026-11-25).
+  const deniedIds = walkthroughIds.filter((_, index) => !access[index]);
+  let alreadyDeleted = new Set<string>();
+  if (deniedIds.length > 0) {
+    try {
+      alreadyDeleted = await findWalkthroughsAlreadyDeletedBy({
+        admin: trustedClient(),
+        actorId: user.id,
+        walkthroughIds: deniedIds,
+      });
+    } catch {
+      alreadyDeleted = new Set();
+    }
+    if (deniedIds.some((id) => !alreadyDeleted.has(id))) {
+      return { ok: false, reason: WALKTHROUGH_DELETE_NOT_ALLOWED };
+    }
+  }
+  const toSchedule = walkthroughIds.filter((id) => !alreadyDeleted.has(id));
+  const alreadyDeletedIds = [...alreadyDeleted];
+  if (toSchedule.length === 0) {
+    revalidatePath("/");
+    return { ok: true, deleted: alreadyDeletedIds.length, alreadyDeleted: alreadyDeletedIds };
   }
 
   // User-visible deletion is immediate, but hard cascade is intentionally
@@ -90,12 +119,27 @@ export async function deleteWalkthroughsAction(
   try {
     const admin = createSupabaseAdminClient();
     const result = await admin.rpc("schedule_walkthrough_deletions", {
-      p_walkthrough_ids: walkthroughIds,
+      p_walkthrough_ids: toSchedule,
       p_actor_id: user.id,
     });
     if (result.error) throw result.error;
     scheduled = result.data;
   } catch {
+    // The first Delete may have finished while this one waited on its lock;
+    // the RPC then refuses rows that are already gone. That is done too.
+    const finished = await findWalkthroughsAlreadyDeletedBy({
+      admin: trustedClient(),
+      actorId: user.id,
+      walkthroughIds: toSchedule,
+    }).catch(() => new Set<string>());
+    if (toSchedule.every((id) => finished.has(id))) {
+      revalidatePath("/");
+      return {
+        ok: true,
+        deleted: walkthroughIds.length,
+        alreadyDeleted: walkthroughIds,
+      };
+    }
     return {
       ok: false,
       reason: "Walkthrough deletion could not be scheduled.",
@@ -111,8 +155,8 @@ export async function deleteWalkthroughsAction(
     )
     .filter((id): id is string => typeof id === "string");
   if (
-    scheduledIds.length !== walkthroughIds.length ||
-    walkthroughIds.some((id) => !scheduledIds.includes(id))
+    scheduledIds.length !== toSchedule.length ||
+    toSchedule.some((id) => !scheduledIds.includes(id))
   ) {
     return {
       ok: false,
@@ -121,7 +165,19 @@ export async function deleteWalkthroughsAction(
   }
 
   revalidatePath("/");
-  return { ok: true, deleted: scheduledIds.length };
+  return alreadyDeletedIds.length > 0
+    ? {
+        ok: true,
+        deleted: scheduledIds.length + alreadyDeletedIds.length,
+        alreadyDeleted: alreadyDeletedIds,
+      }
+    : { ok: true, deleted: scheduledIds.length };
+}
+
+// The trusted client's full typing is too deep for the small read the
+// already-deleted check makes; it only needs from().select() filters.
+function trustedClient(): AlreadyDeletedClient {
+  return createSupabaseAdminClient() as unknown as AlreadyDeletedClient;
 }
 
 function isUuid(value: string) {

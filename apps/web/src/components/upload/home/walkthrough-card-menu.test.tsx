@@ -89,6 +89,55 @@ describe("walkthrough card menu", () => {
   });
 });
 
+describe("a walkthrough this person can't delete", () => {
+  const companyWalk: Walkthrough = { ...card, can_delete: false };
+
+  it("greys out Delete, says why, and never opens the confirm box", () => {
+    const onWalkthroughAction = vi.fn();
+    renderHome({ walkthroughs: [companyWalk], onWalkthroughAction });
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
+    const remove = screen.getByRole("menuitem", { name: "Delete…" });
+    expect(remove.getAttribute("aria-disabled")).toBe("true");
+    expect(remove.getAttribute("data-tip")).toBe(
+      "Only the walkthrough\u2019s owner or a company admin can delete it.",
+    );
+    fireEvent.click(remove);
+    expect(onWalkthroughAction).not.toHaveBeenCalled();
+    // The menu stays open: nothing happened, so nothing closes silently.
+    expect(screen.getByRole("menu", { name: "Walkthrough actions" })).toBeTruthy();
+  });
+
+  it("keeps Delete working when the walkthrough is the person's own", () => {
+    const onWalkthroughAction = vi.fn();
+    renderHome({ walkthroughs: [{ ...card, can_delete: true }], onWalkthroughAction });
+    fireEvent.click(screen.getByRole("button", { name: "More actions for Lobby walk" }));
+    const remove = screen.getByRole("menuitem", { name: "Delete…" });
+    expect(remove.hasAttribute("aria-disabled")).toBe(false);
+    fireEvent.click(remove);
+    expect(onWalkthroughAction).toHaveBeenCalledWith("delete", { ...card, can_delete: true });
+  });
+
+  it("greys out Select mode's Delete while such a walkthrough is picked", () => {
+    renderHome({
+      walkthroughs: [companyWalk],
+      selectMode: true,
+      selectedIds: new Set(["w-1"]),
+    });
+    const button = screen.getByTestId("delete-selected-button") as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    cleanup();
+    renderHome({ selectMode: true, selectedIds: new Set(["w-1"]) });
+    expect((screen.getByTestId("delete-selected-button") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("shows a refused delete as a plain notice", () => {
+    renderHome({ deleteError: "Only the walkthrough\u2019s owner or a company admin can delete it." });
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Couldn\u2019t delete: Only the walkthrough\u2019s owner or a company admin can delete it.",
+    );
+  });
+});
+
 describe("RenameWalkthroughDialog", () => {
   it("saves the trimmed name and shows a server error", async () => {
     const onSave = vi.fn().mockResolvedValueOnce("Name is too long.").mockResolvedValueOnce(null);

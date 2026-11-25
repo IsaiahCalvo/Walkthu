@@ -8,6 +8,8 @@ import {
   offset,
   shift,
   useFloating,
+  type Middleware,
+  type Placement,
 } from "@floating-ui/react";
 import { usePhoneWidth } from "../use-phone-width";
 
@@ -38,6 +40,46 @@ export function getPopupTransformOrigin(placement: string) {
 export function getPopupPortalRoot() {
   if (typeof document === "undefined") return undefined;
   return document.querySelector<HTMLElement>("[data-popup-portal]") ?? undefined;
+}
+
+// Survey's rule for the bar over a picked mark and the marker tap card
+// (src/utils/selectionQuickBar.js, computeSelectionQuickBarPosition): above
+// the node and centred on it; below when there is no room above; then to the
+// right, then to the left. It stays 10px inside the drawing's viewport and
+// never covers the node it belongs to (Muse, 2026-11-25: the card hid the
+// plan's title and the room label beside a node just placed).
+export const POPUP_PLACEMENT: Placement = "top";
+export const POPUP_FALLBACK_PLACEMENTS: Placement[] = ["bottom", "right", "left"];
+export const POPUP_VIEWPORT_MARGIN = 10;
+
+export function popupPlacementMiddleware({
+  gap,
+  boundary,
+  arrowElement,
+}: {
+  gap: number;
+  boundary?: HTMLElement;
+  arrowElement?: SVGSVGElement | null;
+}): Middleware[] {
+  return [
+    offset(gap),
+    flip({
+      padding: POPUP_VIEWPORT_MARGIN,
+      boundary,
+      fallbackPlacements: POPUP_FALLBACK_PLACEMENTS,
+      // Judge a side by the room out from the node only; shift() below keeps
+      // the card inside along that side, as Survey clamps its bar.
+      crossAxis: false,
+      // Survey moves to the next side only when the card fits there; when no
+      // side fits, keep the side with the most room.
+      fallbackStrategy: "bestFit",
+    }),
+    // Slide along the node's side only (never across it), so the card stays
+    // inside the viewport and off the node. The default crossAxis:false is
+    // what keeps it from sliding over the node.
+    shift({ padding: POPUP_VIEWPORT_MARGIN, boundary }),
+    ...(arrowElement ? [arrow({ element: arrowElement })] : []),
+  ];
 }
 
 export function usePopupFloatingPosition({
@@ -103,28 +145,15 @@ export function usePopupFloatingPosition({
   );
 
   const middleware = useMemo(
-    () => [
-      offset(pinGapPx),
-      // Flip to placement="bottom" when the tall popup would overflow the
-      // portal root's top edge. shift() remains intentionally absent so side
-      // chrome can paint over the popup instead of pushing it.
-      flip({ padding: 8 }),
-      // A phone has no room to lose: there the full-size pop-up slides
-      // sideways to stay on the drawing, clear of the two rails.
-      ...(phone
-        ? [
-            shift({
-              padding: 8,
-              boundary:
-                pinElement?.closest<HTMLElement>(
-                  '[data-testid="viewer-viewport"]',
-                ) ?? undefined,
-            }),
-          ]
-        : []),
-      ...(arrowElement ? [arrow({ element: arrowElement })] : []),
-    ],
-    [arrowElement, phone, pinElement, pinGapPx],
+    () =>
+      popupPlacementMiddleware({
+        gap: pinGapPx,
+        boundary:
+          pinElement?.closest<HTMLElement>('[data-testid="viewer-viewport"]') ??
+          undefined,
+        arrowElement,
+      }),
+    [arrowElement, pinElement, pinGapPx],
   );
 
   const { refs, floatingStyles, context, placement } = useFloating({
@@ -132,7 +161,7 @@ export function usePopupFloatingPosition({
     // animationFrame:true recomputes per frame so the popup tracks the pin
     // through canvas zoom/pan, which happens through CSS transforms.
     whileElementsMounted,
-    placement: "top",
+    placement: POPUP_PLACEMENT,
     middleware,
   });
 
