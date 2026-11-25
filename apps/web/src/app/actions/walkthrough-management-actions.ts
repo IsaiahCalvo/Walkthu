@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
+import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import { createClient } from "@/utils/supabase/server";
 
 export type RenameWalkthroughResult =
@@ -79,7 +80,7 @@ export async function deleteWalkthroughsAction(
     ),
   );
   if (access.some((entry) => !entry)) {
-    return { ok: false, reason: "Walkthrough deletion is not allowed." };
+    return { ok: false, reason: WALKTHROUGH_DELETE_NOT_ALLOWED };
   }
 
   // User-visible deletion is immediate, but hard cascade is intentionally

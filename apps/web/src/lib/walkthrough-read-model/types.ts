@@ -16,6 +16,8 @@ export type WalkthroughSummary = {
   status: string;
   updated_at: string;
   owner_id: string;
+  /** False when the signed-in person may not delete it (KAL-187 rule). */
+  can_delete?: boolean;
   thumbnail?: {
     format: string;
     signedUrl: string | null;

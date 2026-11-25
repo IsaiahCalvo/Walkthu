@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 
 export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "delete";
 
@@ -82,10 +83,13 @@ const ITEMS: Array<{ action: WalkthroughCardAction; label: string; danger?: bool
 /** One walkthrough's actions on Home, from its ⋯ button or a right-click. */
 export function WalkthroughCardMenu({
   menu,
+  canDelete = true,
   onAction,
   onClose,
 }: {
   menu: WalkthroughCardMenuState;
+  /** False greys out Delete: this person may not delete the walkthrough. */
+  canDelete?: boolean;
   onAction: (action: WalkthroughCardAction, walkthroughId: string) => void;
   onClose: () => void;
 }) {
@@ -140,26 +144,40 @@ export function WalkthroughCardMenu({
           {item.danger ? (
             <div role="separator" className="mx-[-4px] my-1 h-px" style={{ background: "var(--rule)" }} />
           ) : null}
+          {(() => {
+            // A walkthrough this person can't delete keeps its Delete row,
+            // dimmed with no hover or press (suite rules, Disabled), and the
+            // tooltip says why, so the confirm box never opens for nothing.
+            const off = item.action === "delete" && !canDelete;
+            const ink = off ? "var(--text-off)" : item.danger ? "var(--danger-text)" : "var(--ink)";
+            const iconInk = off ? "var(--text-off)" : item.danger ? "var(--danger-text)" : "var(--ink-muted)";
+            return (
           <button
             type="button"
             role="menuitem"
+            aria-disabled={off || undefined}
+            data-tip={off ? WALKTHROUGH_DELETE_NOT_ALLOWED : undefined}
+            data-tip-side={off ? "left" : undefined}
             onClick={() => {
+              if (off) return;
               onClose();
               onAction(item.action, menu.walkthroughId);
             }}
-            className={`menu-row flex w-full items-center rounded-[4px] text-left cursor-pointer focus-visible:bg-[var(--state-hover)] focus:outline-none ${
-              menu.touch ? "min-h-[44px] text-[14px]" : "h-7"
-            }`}
-            style={{ color: item.danger ? "var(--danger-text)" : "var(--ink)" }}
+            className={`menu-row flex w-full items-center rounded-[4px] text-left focus:outline-none ${
+              off ? "cursor-not-allowed" : "cursor-pointer focus-visible:bg-[var(--state-hover)]"
+            } ${menu.touch ? "min-h-[44px] text-[14px]" : "h-7"}`}
+            style={{ color: ink }}
           >
             <span
               className="inline-flex shrink-0"
-              style={{ color: item.danger ? "var(--danger-text)" : "var(--ink-muted)" }}
+              style={{ color: iconInk }}
             >
               {item.icon}
             </span>
             {item.label}
           </button>
+            );
+          })()}
         </Fragment>
       ))}
     </div>

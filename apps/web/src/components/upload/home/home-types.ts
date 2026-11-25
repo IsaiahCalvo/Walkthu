@@ -8,6 +8,8 @@ export type Walkthrough = {
   address: string | null;
   status: string;
   updated_at: string;
+  /** False when the signed-in person may not delete it. */
+  can_delete?: boolean;
   thumbnail?: {
     format: string;
     signedUrl: string | null;

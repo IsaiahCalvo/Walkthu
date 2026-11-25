@@ -1,4 +1,5 @@
 import { createClient } from "@/utils/supabase/server";
+import { loadWalkthroughDeletePermissions } from "./delete-permissions";
 import { pgrErrorFields } from "./errors";
 import { floorAssetPreviewProxyUrl } from "./floor-asset-proxy-url";
 import { createStorageUrlSigner } from "./storage-urls";
@@ -61,7 +62,10 @@ export async function getWalkthroughsPage(
   const lastRow = pageRows.at(-1);
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
-  const pdfRasterThumbnails = await loadPdfRasterThumbnails(supabase, pageRows);
+  const [pdfRasterThumbnails, deletePermissions] = await Promise.all([
+    loadPdfRasterThumbnails(supabase, pageRows),
+    loadWalkthroughDeletePermissions(supabase, pageRows),
+  ]);
 
   const walkthroughs = await Promise.all(
     pageRows.map(async (w) => {
@@ -76,6 +80,9 @@ export async function getWalkthroughsPage(
         status: w.status,
         updated_at: w.updated_at,
         owner_id: w.owner_id,
+        ...(deletePermissions?.has(w.id)
+          ? { can_delete: deletePermissions.get(w.id) }
+          : {}),
         thumbnail: rasterThumbnail
           ? {
               format: rasterThumbnail.format,

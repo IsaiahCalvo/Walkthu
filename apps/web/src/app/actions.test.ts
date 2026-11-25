@@ -457,7 +457,7 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     const out = await deleteWalkthroughsAction([otherWalkthroughId]);
     expect(out).toEqual({
       ok: false,
-      reason: "Walkthrough deletion is not allowed.",
+      reason: "Only the walkthrough\u2019s owner or a company admin can delete it.",
     });
     expect(mockResolveWalkthroughAccess).toHaveBeenCalledTimes(1);
     expect(mockAdminRpc).not.toHaveBeenCalled();
@@ -483,7 +483,7 @@ describe("deleteWalkthroughsAction — Plan 02-06 FIX 2", () => {
     ]);
     expect(out).toEqual({
       ok: false,
-      reason: "Walkthrough deletion is not allowed.",
+      reason: "Only the walkthrough\u2019s owner or a company admin can delete it.",
     });
     expect(mockAdminRpc).not.toHaveBeenCalled();
   });
