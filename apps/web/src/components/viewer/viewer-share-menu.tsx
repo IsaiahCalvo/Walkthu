@@ -78,7 +78,7 @@ export function ViewerShareMenu({
             data-rail-menu=""
             // Opens down from the top bar, right edges lined up, as Survey's
             // export menu does. A short screen scrolls the menu, not the page.
-            className="absolute right-0 top-full z-[90] mt-2 max-h-[calc(100dvh-64px)] w-56 overflow-y-auto rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
+            className="absolute right-0 top-full z-[90] mt-2 max-h-[calc(100dvh-64px)] w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-float)]"
           >
             {guestSession ? null : (
               <button
@@ -89,7 +89,7 @@ export function ViewerShareMenu({
                   if (deviceFile) askForAccount("sharing");
                   else setShareOpen(true);
                 }}
-                className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+                className="flex h-9 w-full items-center gap-2 rounded-[4px] px-2.5 text-left text-[13px] text-[var(--ink)]"
               >
                 <ShareIcon className="h-4 w-4" />
                 Share walkthrough
@@ -129,7 +129,7 @@ export function ViewerShareMenu({
               // Close after the browser has started the download; removing
               // the link inside its own click cancels the navigation.
               onClick={() => window.setTimeout(() => setMenuOpen(false), 0)}
-              className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)]"
+              className="flex h-9 w-full items-center gap-2 rounded-[4px] px-2.5 text-left text-[13px] text-[var(--ink)]"
             >
               <ListIcon className="h-4 w-4" />
               Download node list

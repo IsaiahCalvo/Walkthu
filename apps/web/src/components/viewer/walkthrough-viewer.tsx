@@ -223,6 +223,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setSelectedTemplateId,
     setSelectedNodeTypeId,
   } = useNodeDockSelection({
+    walkthroughId: initialData.id,
     templates: initialData.templates,
     fallbackNodeTypes: initialData.nodeTypes,
   });

@@ -5,7 +5,7 @@ vi.mock("@/app/actions/media-actions", () => ({
   attachAudioAction: vi.fn(),
 }));
 
-import { normalizeAudioMime, uploadPinAudio } from "./pin-audio";
+import { normalizeAudioMime, uploadPinAudio, validDurationMs } from "./pin-audio";
 import {
   createSignedUploadUrlForPinMediaAction,
   attachAudioAction,
@@ -94,6 +94,20 @@ describe("uploadPinAudio — codec-tagged MIME validation", () => {
     expect(prepCall.fileType).toBe("audio/webm");
   });
 
+  it("sends a live recording's length with the upload (Walkthu #347)", async () => {
+    await uploadPinAudio({
+      nodeId: "node-1",
+      blob: new Blob(["abc"], { type: "audio/webm" }),
+      fileName: "rec.webm",
+      fileType: "audio/webm",
+      durationMs: 4200.4,
+    });
+    const prepCall = (createSignedUploadUrlForPinMediaAction as unknown as MockFn).mock.calls[0]?.[0] as {
+      durationMs?: number;
+    };
+    expect(prepCall.durationMs).toBe(4200);
+  });
+
   it("rejects truly unsupported types with code unsupported_format", async () => {
     const result = await uploadPinAudio({
       nodeId: "node-1",
@@ -103,5 +117,17 @@ describe("uploadPinAudio — codec-tagged MIME validation", () => {
     });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.code).toBe("unsupported_format");
+  });
+});
+
+describe("validDurationMs", () => {
+  it("keeps whole ms between 1 ms and 24 hours", () => {
+    expect(validDurationMs(1500.6)).toBe(1501);
+    expect(validDurationMs(0)).toBeNull();
+    expect(validDurationMs(-5)).toBeNull();
+    expect(validDurationMs(Infinity)).toBeNull();
+    expect(validDurationMs(Number.NaN)).toBeNull();
+    expect(validDurationMs(25 * 60 * 60 * 1000)).toBeNull();
+    expect(validDurationMs("12" as unknown)).toBeNull();
   });
 });

@@ -54,6 +54,8 @@ export async function uploadPinAudio(args: {
   blob: Blob;
   fileName: string; // e.g. "recording-1714302000000.webm" for live record; original name for upload
   fileType: string; // MIME, e.g. "audio/webm" or "audio/mpeg"
+  /** Length of the clip. A live recording knows it; a picked file is measured here. */
+  durationMs?: number;
   onProgress?: (p: UploadProgress) => void;
 }): Promise<UploadPinAudioResult> {
   const { nodeId, blob, fileName, onProgress } = args;
@@ -74,6 +76,9 @@ export async function uploadPinAudio(args: {
     return { ok: false, reason: "File too large — 100 MB max.", code: "too_large" };
   }
 
+  // The clip's length goes on its row so the walk's Audio total counts it (tester report Walkthu #347).
+  const durationMs = validDurationMs(args.durationMs) ?? (await readAudioDurationMs(blob));
+
   // 2. Server Action prep — pre-insert media_assets row (kind='audio') + returns signed PUT URL
   const prep = await createSignedUploadUrlForPinMediaAction({
     nodeId,
@@ -81,6 +86,7 @@ export async function uploadPinAudio(args: {
     fileName,
     fileSize: blob.size,
     fileType: normalizedType,
+    ...(durationMs !== null ? { durationMs } : {}),
   });
   if (!prep.ok) {
     return { ok: false, reason: prep.reason, code: "server" };
@@ -136,4 +142,52 @@ export async function uploadPinAudio(args: {
     createdDuringRecordingId: prep.createdDuringRecordingId,
     createdDuringRecordingStartedAt: prep.createdDuringRecordingStartedAt,
   };
+}
+
+/** A whole number of ms between 1 ms and 24 hours, else null. */
+export function validDurationMs(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  const ms = Math.round(value);
+  return ms > 0 && ms <= 24 * 60 * 60 * 1000 ? ms : null;
+}
+
+/**
+ * The length of an audio file as the browser reads it, or null when it can't
+ * tell within a few seconds. A recorder's webm often says Infinity until the
+ * whole file is read; seeking far past the end makes the browser work it out.
+ */
+export function readAudioDurationMs(blob: Blob, timeoutMs = 5000): Promise<number | null> {
+  if (typeof document === "undefined" || typeof URL?.createObjectURL !== "function") {
+    return Promise.resolve(null);
+  }
+  return new Promise((resolve) => {
+    const audio = document.createElement("audio");
+    let url: string | null = null;
+    let settled = false;
+    const finish = (value: number | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      audio.removeAttribute("src");
+      if (url) URL.revokeObjectURL(url);
+      resolve(value);
+    };
+    const timer = setTimeout(() => finish(null), timeoutMs);
+    const read = () => {
+      if (Number.isFinite(audio.duration)) finish(validDurationMs(audio.duration * 1000));
+    };
+    audio.preload = "metadata";
+    audio.addEventListener("loadedmetadata", () => {
+      if (Number.isFinite(audio.duration)) read();
+      else audio.currentTime = 1e9;
+    });
+    audio.addEventListener("durationchange", read);
+    audio.addEventListener("error", () => finish(null));
+    try {
+      url = URL.createObjectURL(blob);
+      audio.src = url;
+    } catch {
+      finish(null);
+    }
+  });
 }

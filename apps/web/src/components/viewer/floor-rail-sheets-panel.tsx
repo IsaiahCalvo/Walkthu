@@ -13,6 +13,7 @@ import { RailIcon } from "./floor-rail-icons";
 import type { SheetEntry } from "./floor-rail-model";
 import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-long-press";
 import { useReorderGlide } from "@/lib/drag-motion";
+import { reopenRailAfterReload } from "./viewer-session";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -519,6 +520,7 @@ export function SheetsPanel({
   const [planUpload, setPlanUpload] = useState<
     { state: "uploading" } | { state: "failed"; reason: string } | null
   >(null);
+  const drawingVersions = pageActions?.drawingVersions;
   const addPlanFile = useCallback(
     async (file: File) => {
       const versions = pageActions?.drawingVersions;
@@ -537,6 +539,7 @@ export function SheetsPanel({
         return;
       }
       setPlanUpload(null);
+      reopenRailAfterReload(versions.walkthroughId, "sheets");
       versions.onRevised(0);
     },
     [entries, pageActions?.drawingVersions],
@@ -918,13 +921,16 @@ export function SheetsPanel({
           }}
         />
       ) : null}
-      {versionsFor && pageActions?.drawingVersions ? (
+      {versionsFor && drawingVersions ? (
         <DrawingVersionsDialog
-          walkthroughId={pageActions.drawingVersions.walkthroughId}
+          walkthroughId={drawingVersions.walkthroughId}
           floorId={versionsFor.floorId}
           pageLabel={`Page ${versionsFor.index + 1}`}
           initialFile={versionsFor.file}
-          onRevised={pageActions.drawingVersions.onRevised}
+          onRevised={(version) => {
+            reopenRailAfterReload(drawingVersions.walkthroughId, "sheets");
+            drawingVersions.onRevised(version);
+          }}
           onClose={closeVersions}
         />
       ) : null}

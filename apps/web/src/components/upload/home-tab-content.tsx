@@ -300,6 +300,17 @@ export function HomeTabContent({
     };
   }, []);
 
+  const homeStaleRef = useRef(false);
+  useEffect(
+    () =>
+      addWalkthroughEventListener("walkthrough.tab.activated", (event) => {
+        if (event.detail?.kind !== "home" || !homeStaleRef.current) return;
+        homeStaleRef.current = false;
+        router.refresh();
+      }),
+    [router],
+  );
+
   function openWalkthroughTab(id: string, name: string) {
     // Authenticated Home is owned by TabShell. A location fallback remounts
     // the app before the shell listener can paint its immediate loading state.
@@ -346,6 +357,10 @@ export function HomeTabContent({
         .catch(() => undefined);
     }
 
+    // Home's list and count come from the server: read them again when Home
+    // is shown next, not now, so the refresh can't race the new walk's tab
+    // opening (Walkthu #359).
+    homeStaleRef.current = true;
     setPhase("opening");
     setTimeout(() => {
       openWalkthroughTab(

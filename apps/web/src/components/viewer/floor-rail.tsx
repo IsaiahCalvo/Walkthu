@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { FloorRecord, NodeRecord } from "@/lib/walkthroughs";
 import {
   deriveSheetEntries,
@@ -22,6 +22,7 @@ import { isPhoneWidth } from "./use-phone-width";
 import { useViewerMode } from "./viewer-mode";
 import { SyncStatusRailFoot } from "./sync-status-rail";
 import { SidePanelActionsProvider, SidePanelHead } from "./side-panel-head";
+import { takeRailToReopen } from "./viewer-session";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -95,6 +96,18 @@ export function FloorRail({
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeTab, setActiveTab] = useState<RailTabId>("sheets");
   const [headActions, setHeadActions] = useState<HTMLDivElement | null>(null);
+  // A plan file added from the Pages panel reloads the page; open that panel
+  // again so the new pages show where they were added (Walkthu #358).
+  useEffect(() => {
+    const tab = takeRailToReopen(walkthroughId);
+    if (!tab || !railTabs.some((one) => one.id === tab)) return;
+    queueMicrotask(() => {
+      setActiveTab(tab as RailTabId);
+      setIsCollapsed(false);
+    });
+    // Once per walk: the tab list is read only to check the saved tab still exists.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [walkthroughId]);
   // On a phone the open rail covers the sheet, so picking a place in it
   // closes the rail to show that place.
   const showComments = useCallback(() => {

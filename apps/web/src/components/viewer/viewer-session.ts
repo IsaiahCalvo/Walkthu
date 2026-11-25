@@ -134,3 +134,58 @@ export function reloadViewerFitted(walkthroughId: string) {
   forgetViewerTransform(walkthroughId);
   window.location.reload();
 }
+
+// A plan file added or a new drawing version reloads the page (Walkthu #358).
+// The rail tab that started it opens again after the reload, once.
+const REOPEN_RAIL_PREFIX = "walkthrough.reopenRail.v1:";
+
+export function reopenRailAfterReload(walkthroughId: string, tab: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(`${REOPEN_RAIL_PREFIX}${walkthroughId}`, tab);
+  } catch {
+    // Storage blocked: the rail opens closed, as before.
+  }
+}
+
+/** The rail tab to open after a reload, read once. */
+export function takeRailToReopen(walkthroughId: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const key = `${REOPEN_RAIL_PREFIX}${walkthroughId}`;
+    const tab = window.sessionStorage.getItem(key);
+    window.sessionStorage.removeItem(key);
+    return tab;
+  } catch {
+    return null;
+  }
+}
+
+// The Node dock's Template and Category stay picked across a reload of the
+// same walk in this tab (Walkthu #358: adding a plan file reset the Template).
+const DOCK_CHOICE_PREFIX = "walkthrough.dockChoice.v1:";
+
+export type DockChoice = { templateId: string | null; nodeTypeId: string | null };
+
+export function readDockChoice(walkthroughId: string): DockChoice | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(`${DOCK_CHOICE_PREFIX}${walkthroughId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!isRecord(parsed)) return null;
+    const pick = (value: unknown) => (typeof value === "string" && value ? value : null);
+    return { templateId: pick(parsed.templateId), nodeTypeId: pick(parsed.nodeTypeId) };
+  } catch {
+    return null;
+  }
+}
+
+export function writeDockChoice(walkthroughId: string, choice: DockChoice) {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(`${DOCK_CHOICE_PREFIX}${walkthroughId}`, JSON.stringify(choice));
+  } catch {
+    // Storage blocked: the dock starts on the first Template, as before.
+  }
+}

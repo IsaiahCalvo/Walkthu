@@ -146,7 +146,7 @@ export function usePopupAudioUpload({ nodeId, dispatch }: UsePopupAudioUploadArg
   async function stopRecording() {
     const recorder = audioRecorderRef.current;
     if (!recorder) return;
-    const { blob, mimeType, fileExtension } = await recorder.stop();
+    const { blob, mimeType, fileExtension, durationMs } = await recorder.stop();
     audioRecorderRef.current = null;
     setAudioRecording(false);
     setAudioPaused(false);
@@ -160,6 +160,7 @@ export function usePopupAudioUpload({ nodeId, dispatch }: UsePopupAudioUploadArg
         blob,
         fileName,
         fileType: mimeType,
+        durationMs,
       });
       if (!result.ok) {
         setPendingAudioStatus("error");

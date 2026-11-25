@@ -17,6 +17,8 @@ export type CreateSignedUploadUrlForPinMediaInput = {
   fileName: string;
   fileSize: number;
   fileType: string;
+  /** Audio only: the clip's length, so the walk's Audio total counts it. */
+  durationMs?: number;
 };
 export type CreateSignedUploadUrlForPinMediaResult =
   | {
@@ -153,6 +155,9 @@ export async function createSignedUploadUrlForPinMediaAction(
     client_id: randomUUID(),
     captured_at_ms: Date.now(),
     created_during_recording_id: activeRecording?.id ?? null,
+    ...(input.kind === "audio" && audioDurationMs(input.durationMs) !== null
+      ? { duration_ms: audioDurationMs(input.durationMs) }
+      : {}),
   });
   if (insertErr) {
     return { ok: false, reason: insertErr.message };
@@ -658,4 +663,11 @@ export async function deleteAudioAction(
 
   // Delegate to deleteMediaAction for the soft-delete + storage remove + revalidate.
   return deleteMediaAction({ mediaAssetId: input.audioId });
+}
+
+/** A clip length the row can hold: whole ms, more than 0, at most 24 hours. */
+function audioDurationMs(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  const ms = Math.round(value);
+  return ms > 0 && ms <= 24 * 60 * 60 * 1000 ? ms : null;
 }
