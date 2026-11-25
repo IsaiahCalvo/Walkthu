@@ -46,13 +46,13 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
         disabled={busy}
         aria-busy={busy}
         onClick={() => void saveBack.saveBack()}
-        className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-elev-3)] hover:text-[var(--text-primary)] disabled:cursor-progress disabled:opacity-60"
+        className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress disabled:opacity-60"
       >
         <SaveBackIcon className="h-4 w-4 shrink-0" />
         Save back to OneDrive
       </button>
       {/* Several short lines, as for the live Excel list: the menu is narrow. */}
-      <div className="grid gap-0.5 px-2 pb-1 text-[var(--text-muted)]">
+      <div className="grid gap-0.5 px-2.5 pb-1 text-[var(--text-muted)]">
         {link.webUrl ? (
           <a
             href={link.webUrl}
@@ -98,15 +98,15 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
           </button>
         </div>
       </div>
-      {state.kind === "busy" ? <p className="px-2 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
+      {state.kind === "busy" ? <p className="px-2.5 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
       {state.kind === "error" || exportError ? (
-        <p role="alert" className="px-2 pb-1 text-[var(--danger-text)]">
+        <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">
           {state.kind === "error" ? state.text : exportError}
           {state.kind === "error" && state.gone ? " Unlink it, or save a new copy with Save PDF to OneDrive." : null}
         </p>
       ) : null}
       {state.kind === "conflict" ? (
-        <div role="alert" className="grid gap-1 px-2 pb-1">
+        <div role="alert" className="grid gap-1 px-2.5 pb-1">
           <p className="text-[var(--warn)]">{state.text}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void saveBack.saveOver(state.pdf)} className={small}>
@@ -124,7 +124,7 @@ export function SaveBackToOneDrive({ saveBack }: { saveBack: FloorSaveBack }) {
       {/* While Connect waits it sees a typed code on its own; after it gave up, start again. */}
       {state.kind === "busy" && state.connecting ? <MicrosoftCodeBox onDone={() => undefined} /> : null}
       {state.kind === "error" && state.connect ? <MicrosoftCodeBox onDone={() => void saveBack.saveBack()} /> : null}
-      {state.kind === "done" ? <p className="px-2 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
+      {state.kind === "done" ? <p className="px-2.5 pb-1 text-[var(--text-muted)]">{state.text}</p> : null}
     </div>
   );
 }

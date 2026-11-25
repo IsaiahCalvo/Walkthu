@@ -290,8 +290,9 @@ function SheetPageMenu({
     const height = el.getBoundingClientRect().height;
     el.style.top = `${Math.max(8, Math.min(menu.y, window.innerHeight - 8 - height))}px`;
   }, [menu.y, rows, menu.touch]);
-  const item = `flex w-full items-center gap-2 whitespace-nowrap rounded px-2 text-left disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)] ${
-    menu.touch ? "min-h-[44px] text-[14px]" : "py-[6px] text-[12px]"
+  // Survey's menu row (13px words, 10px inset, 28px rows); finger-sized on touch.
+  const item = `menu-row flex w-full items-center whitespace-nowrap rounded text-left disabled:opacity-40 enabled:hover:bg-[var(--bg-elev-2)] ${
+    menu.touch ? "min-h-[44px] text-[14px]" : "h-7"
   }`;
   return createPortal(
     <div
@@ -303,7 +304,7 @@ function SheetPageMenu({
       data-touch-menu={menu.touch ? "" : undefined}
       style={{ left, top, width: menu.touch ? MENU_WIDTH + 32 : MENU_WIDTH, fontFamily: FONT_FAMILY }}
     >
-      <div className="px-2 pb-1 pt-[2px] text-[11px] font-medium text-[var(--text-muted)]">
+      <div className="px-2.5 pb-1 pt-[2px] text-[11px] font-medium text-[var(--text-muted)]">
         Page {index + 1}
       </div>
       <button

@@ -119,10 +119,10 @@ function CommentBox({
               aria-selected={false}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => pick(person)}
-              className="flex w-full flex-col items-start px-2 py-1 text-left text-[12px] hover:bg-[var(--bg-elev-2)]"
+              className="menu-row flex w-full flex-col items-start py-1.5 text-left hover:bg-[var(--bg-elev-2)]"
             >
               <span className="text-[var(--text-primary)]">{personLabel(person)}</span>
-              {person.email ? <span className="text-[var(--text-muted)]">{person.email}</span> : null}
+              {person.email ? <span className="text-[11px] text-[var(--text-muted)]">{person.email}</span> : null}
             </button>
           ))}
         </div>

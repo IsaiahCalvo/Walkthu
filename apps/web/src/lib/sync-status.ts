@@ -1,23 +1,23 @@
-// Sync status (Nightly "sync-status"), Survey's SyncStatusChip at the foot of
+// Sync status (Nightly "sync-status"): Survey's SyncStatusChip at the foot of
 // the left rail. What it says comes from two facts: is this device online,
 // and how many changes wait on it to go up (Nodes, marks, notes, comments,
 // photos and recordings kept by the offline outboxes).
 //
-// The words carry the meaning; the dot only repeats it (--ok for saved,
-// --warn for anything still waiting), so it never says it by colour alone.
+// The three states, the dot colours and the words are Survey's
+// (src/utils/syncStatusViewModel.js), used where the meaning is the same:
+// synced is a green dot, syncing a spinner in the caution colour, and
+// offline (or changes stuck on this device) a red dot.
 
-export type SyncState = "saved" | "saving" | "waiting" | "offline";
-export type SyncTone = "ok" | "warn";
+export type SyncState = "synced" | "syncing" | "offline";
 
 export type SyncStatusView = {
   state: SyncState;
-  tone: SyncTone;
-  /** The full words, for the tooltip, the card and screen readers. */
+  /** The dot's colour (and the spinner's, while syncing). */
+  dot: string;
+  /** The words, for the tooltip and screen readers. */
   label: string;
-  /** One or two words that fit under the dot in the 48px rail. */
-  short: string;
-  /** What happens next, in the card. */
-  detail: string;
+  /** The one sentence in the details card. */
+  message: string;
 };
 
 export type SyncFacts = {
@@ -27,56 +27,46 @@ export type SyncFacts = {
   stalled?: boolean;
 };
 
-function changes(count: number) {
-  return count === 1 ? "1 change" : `${count} changes`;
+const DOT: Record<SyncState, string> = {
+  synced: "var(--ok)",
+  syncing: "var(--warn)",
+  offline: "var(--danger)",
+};
+
+function view(state: SyncState, label: string, message: string): SyncStatusView {
+  return { state, dot: DOT[state], label, message };
+}
+
+/** Survey's words for changes kept on this device. */
+function waitingMessage(count: number) {
+  if (count === 1) return "1 change is safe locally and waiting to back up.";
+  return `${count} changes are safe locally and waiting to back up.`;
 }
 
 export function syncStatusView({ online, waiting, stalled = false }: SyncFacts): SyncStatusView {
   const count = Math.max(0, Math.floor(waiting));
   if (!online && count > 0) {
-    return {
-      state: "offline",
-      tone: "warn",
-      label: `Offline, ${count} waiting`,
-      short: "Offline",
-      detail: `${changes(count)} kept on this device. They save when you're back online.`,
-    };
+    return view(
+      "offline",
+      `Offline · ${count} saved locally`,
+      "You are offline; changes are safe on this device and sync when you are back.",
+    );
   }
   if (!online) {
-    return {
-      state: "offline",
-      tone: "warn",
-      label: "Offline, all saved",
-      short: "Offline",
-      detail: "Everything is saved. New changes stay on this device until you're back online.",
-    };
+    return view(
+      "offline",
+      "Offline",
+      "You are offline; new changes are saved on this device and sync when you are back.",
+    );
   }
   if (count === 0) {
-    return {
-      state: "saved",
-      tone: "ok",
-      label: "Saved",
-      short: "Saved",
-      detail: "Every change is saved.",
-    };
+    return view("synced", "Up to date", "Everything is backed up to the cloud.");
   }
   if (stalled) {
-    return {
-      state: "waiting",
-      tone: "warn",
-      label: `${count} waiting to save`,
-      short: "Waiting",
-      detail: `${changes(count)} kept on this device haven't reached the server yet.`,
-    };
+    return view("offline", "Saved locally", waitingMessage(count));
   }
-  return {
-    state: "saving",
-    tone: "warn",
-    label: "Saving…",
-    short: "Saving",
-    detail: `Sending ${changes(count)}.`,
-  };
+  return view("syncing", "Saving...", "Changes are saved locally and backing up now.");
 }
 
-/** How long changes may wait with a connection before "Saving…" turns to "waiting". */
+/** How long changes may wait with a connection before "Saving..." turns to "Saved locally". */
 export const SYNC_STALL_MS = 15_000;

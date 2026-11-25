@@ -147,8 +147,8 @@ export function WalkthroughCardMenu({
               onClose();
               onAction(item.action, menu.walkthroughId);
             }}
-            className={`flex w-full items-center gap-2.5 rounded-[4px] px-2.5 text-left cursor-pointer focus-visible:bg-[var(--state-hover)] focus:outline-none ${
-              menu.touch ? "min-h-[44px] text-[14px]" : "h-7 text-[13px]"
+            className={`menu-row flex w-full items-center rounded-[4px] text-left cursor-pointer focus-visible:bg-[var(--state-hover)] focus:outline-none ${
+              menu.touch ? "min-h-[44px] text-[14px]" : "h-7"
             }`}
             style={{ color: item.danger ? "var(--danger-text)" : "var(--ink)" }}
           >

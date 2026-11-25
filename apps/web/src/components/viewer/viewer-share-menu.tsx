@@ -89,7 +89,7 @@ export function ViewerShareMenu({
                   if (deviceFile) askForAccount("sharing");
                   else setShareOpen(true);
                 }}
-                className="flex h-9 w-full items-center gap-2 rounded-[4px] px-2.5 text-left text-[13px] text-[var(--ink)]"
+                className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
               >
                 <ShareIcon className="h-4 w-4" />
                 Share walkthrough
@@ -129,7 +129,7 @@ export function ViewerShareMenu({
               // Close after the browser has started the download; removing
               // the link inside its own click cancels the navigation.
               onClick={() => window.setTimeout(() => setMenuOpen(false), 0)}
-              className="flex h-9 w-full items-center gap-2 rounded-[4px] px-2.5 text-left text-[13px] text-[var(--ink)]"
+              className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)]"
             >
               <ListIcon className="h-4 w-4" />
               Download node list

@@ -141,14 +141,16 @@ describe("PdfExportButton", () => {
     expect(screen.getByTestId("pdf-export-button")).toBeTruthy();
   });
 
-  it("is a menu row in the share menu, hovering one step past the menu's own fill", () => {
+  it("is a shared menu row in the share menu, with the shared hover and no fill of its own", () => {
     render(
       <ViewerActiveStateProvider value={{ walkthroughId, isActive: true }}>
         <PdfExportButton walkthroughId={walkthroughId} floors={[pdfFloor(floorA, "asset-a")]} activeFloorId={floorA} title="Walk" inMenu />
       </ViewerActiveStateProvider>,
     );
     const row = screen.getByRole("menuitem", { name: "Download PDF" });
-    expect(row.className).toContain("enabled:hover:bg-[var(--bg-elev-3)]");
+    // Survey's menu row (13px, 10px inset), hovering like the share menu's other rows.
+    expect(row.className).toContain("menu-row");
+    expect(row.className).not.toContain("hover:bg-");
     expect(row.className).not.toContain("bg-[var(--bg-elev-1)]");
   });
 

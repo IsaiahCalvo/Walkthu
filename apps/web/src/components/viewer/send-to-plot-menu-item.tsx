@@ -55,13 +55,13 @@ export function SendToPlotMenuItem({
         disabled={busy}
         aria-busy={busy}
         onClick={() => void send()}
-        className="flex h-9 w-full items-center gap-2 rounded px-2 text-left text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-3)] enabled:hover:text-[var(--text-primary)] disabled:cursor-progress"
+        className="menu-row flex h-9 w-full items-center rounded-[4px] text-left text-[var(--ink)] disabled:cursor-progress"
       >
         {busy ? <Spinner className="shrink-0" /> : <PlotIcon className="h-4 w-4 shrink-0" />}
         {busy ? "Making the job file…" : "Send to Plot (.kvjob)"}
       </button>
       {state.kind === "error" ? (
-        <p role="alert" className="px-2 pb-1 text-[var(--danger-text)]">
+        <p role="alert" className="px-2.5 pb-1 text-[var(--danger-text)]">
           {state.text}
         </p>
       ) : null}
