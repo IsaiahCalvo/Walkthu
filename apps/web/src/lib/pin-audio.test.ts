@@ -5,7 +5,13 @@ vi.mock("@/app/actions/media-actions", () => ({
   attachAudioAction: vi.fn(),
 }));
 
-import { normalizeAudioMime, uploadPinAudio, validDurationMs } from "./pin-audio";
+import {
+  ACCEPT_AUDIO,
+  audioTypeFor,
+  normalizeAudioMime,
+  uploadPinAudio,
+  validDurationMs,
+} from "./pin-audio";
 import {
   createSignedUploadUrlForPinMediaAction,
   attachAudioAction,
@@ -31,6 +37,26 @@ describe("normalizeAudioMime", () => {
   it("handles empty / nullish input safely", () => {
     expect(normalizeAudioMime("")).toBe("");
     expect(normalizeAudioMime(undefined as unknown as string)).toBe("");
+  });
+});
+
+describe("audioTypeFor (Walkthu #361)", () => {
+  it("keeps a type the browser gave that we know", () => {
+    expect(audioTypeFor({ name: "a.mp3", type: "audio/mpeg" })).toBe("audio/mpeg");
+    expect(audioTypeFor({ name: "a.m4a", type: "audio/x-m4a" })).toBe("audio/x-m4a");
+  });
+
+  it("reads the type from the name when the browser gave none", () => {
+    expect(audioTypeFor({ name: "Site Walk.M4A", type: "" })).toBe("audio/mp4");
+    expect(audioTypeFor({ name: "a.mp3", type: "application/octet-stream" })).toBe("audio/mpeg");
+  });
+
+  it("leaves an unknown file as it came, so the upload refuses it with a reason", () => {
+    expect(audioTypeFor({ name: "notes.txt", type: "text/plain" })).toBe("text/plain");
+  });
+
+  it("offers .m4a and .mp3 by name in the file picker", () => {
+    expect(ACCEPT_AUDIO.split(",")).toEqual(expect.arrayContaining([".m4a", ".mp3", "audio/x-m4a"]));
   });
 });
 

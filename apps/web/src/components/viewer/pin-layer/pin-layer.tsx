@@ -35,6 +35,7 @@ import {
 } from "./use-pin-layer-selection-events";
 import { usePinLayerSmartDelete } from "./use-pin-layer-smart-delete";
 import { usePendingNodes } from "./use-pending-nodes";
+import { mapPageLocationFields, pageLocationFieldsFor } from "./page-location-fields";
 import { useIsReadonly } from "../viewer-mode";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { useNodeHistoryHandler, useRecordNodeHistory } from "./use-node-history";
@@ -60,6 +61,7 @@ import type {
   TranscriptCueRecord,
   TranscriptInsightRecord,
   ActionItemRecord,
+  PageLocationRecord,
 } from "@/lib/walkthroughs";
 import type { AccountPlan } from "@/lib/account-plan";
 import type { UserPreferences } from "@/lib/user-preferences";
@@ -94,6 +96,8 @@ export type PinLayerProps = {
   notesLoaded?: boolean;
   /** Walkthrough-wide notes row — walkthroughId set, nodeId/floorId null (D-33). */
   walkthroughNotes?: NoteRecord | null;
+  /** Each page's Building, Wing and Floor; present when `suite` is on (KAL-587). */
+  pageLocations?: PageLocationRecord[];
   /**
    * Optional ref callback that receives the PinLayer's dispatch function.
    * Used by walkthrough-viewer.tsx to dispatch DRAWER_TOGGLED when the
@@ -157,6 +161,7 @@ export function PinLayer({
   nodeContentAuditComplete,
   notesLoaded = true,
   walkthroughNotes = null,
+  pageLocations,
   dispatchRef,
   zoom = 1,
   playbackSeekRef,
@@ -223,6 +228,7 @@ export function PinLayer({
     ],
   );
   const nextNodeTitle = useMemo(() => nextDefaultNodeTitle(effectiveNodes), [effectiveNodes]);
+  const pageLocationByPage = useMemo(() => mapPageLocationFields(pageLocations), [pageLocations]);
 
   // Build a nodeId → NodeRecord lookup for popup rendering.
   const nodeById = useMemo(() => mapNodesById(effectiveNodes), [effectiveNodes]);
@@ -365,6 +371,7 @@ export function PinLayer({
             onEraserClick={handleOverlayEraserClick}
             onPlaybackSeek={handlePlaybackSeek}
             zoom={zoom}
+            pageLocation={pageLocationFieldsFor(pageLocationByPage, floorId, pageIndex)}
           />
         </PortalToPageWrapper>
       ))}
@@ -526,6 +533,7 @@ export function PinLayer({
         nodeId={state.audioModalPinId}
         onClose={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
         onAttached={() => dispatch({ type: "AUDIO_MODAL_CLOSED" })}
+        dispatch={dispatch}
       />
     </NotesLoadedContext.Provider>
   );

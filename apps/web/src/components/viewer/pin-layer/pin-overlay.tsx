@@ -57,6 +57,7 @@ import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
 import { keepPendingNode } from "./node-outbox";
 import { dropPendingNodeChange } from "./node-change-outbox";
 import { confirmPlacedNode } from "./confirm-placed-node";
+import type { PageLocationFields } from "./page-location-fields";
 
 export type PinOverlayProps = {
   walkthroughId: string;
@@ -78,6 +79,11 @@ export type PinOverlayProps = {
   onPlaybackSeek?: (pinId: string) => void;
   /** Canvas zoom passed to <Pin> for counter-scale (keeps pins sharp at any zoom). */
   zoom?: number;
+  /**
+   * This page's Building, Wing and Floor. A Node placed here shows them at
+   * once, before its save comes back with the copy the database made (#362).
+   */
+  pageLocation?: PageLocationFields | null;
 };
 
 export type PinOverlayInteractionState = {
@@ -260,6 +266,7 @@ function PinOverlayComponent({
   onEraserClick,
   onPlaybackSeek,
   zoom = 1,
+  pageLocation = null,
 }: PinOverlayProps) {
   const selection = useSelectionMode();
   const activeViewer = useViewerActiveState();
@@ -383,6 +390,9 @@ function PinOverlayComponent({
         yPct: coord.yPct,
         updated_at: new Date().toISOString(),
         created_during_recording_id: null,
+        building: pageLocation?.building ?? null,
+        wing: pageLocation?.wing ?? null,
+        floorLabel: pageLocation?.floorLabel ?? null,
       },
     });
     dispatch({ type: "PIN_CREATED_OPEN_POPUP", nodeId: tempId });
@@ -1063,6 +1073,7 @@ export function arePinOverlayPropsEqual(
     previous.onEraserClick !== next.onEraserClick ||
     previous.onPlaybackSeek !== next.onPlaybackSeek ||
     previous.zoom !== next.zoom ||
+    previous.pageLocation !== next.pageLocation ||
     !samePageNodes(previous.nodes, next.nodes)
   ) {
     return false;

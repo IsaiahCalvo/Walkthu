@@ -41,6 +41,7 @@ import { FavoriteToolsDock } from "./favorite-tools-dock";
 import { ViewerRailActions } from "./viewer-rail-actions";
 import { ZoomControls } from "./zoom-controls";
 import { WalkthroughViewerCanvasLayer } from "./walkthrough-viewer-canvas-layer";
+import { usePageLocations } from "./use-page-locations";
 import { WalkthroughViewerEmptyState } from "./walkthrough-viewer-empty-state";
 import { useNodeDockSelection } from "./use-node-dock-selection";
 import { useViewerAudioSession } from "./use-viewer-audio-session";
@@ -112,11 +113,13 @@ type FloorRailProps = Parameters<typeof FloorRail>[0];
 function FloorRailWithPageActions({
   pageActionsInput,
   pageLocations,
+  onPageLocationSaved,
   ...railProps
 }: FloorRailProps & {
   pageActionsInput: Parameters<typeof useSheetPageActions>[0];
   /** Present only when the `suite` flag is on (KAL-587). */
   pageLocations?: PageLocationRecord[];
+  onPageLocationSaved: (page: PageLocationRecord) => void;
 }) {
   const { walkthroughId } = pageActionsInput;
   const onPageCopied = useCallback(
@@ -129,6 +132,7 @@ function FloorRailWithPageActions({
     basePageActions,
     pageLocations,
     onPageCopied,
+    onPageLocationSaved,
   );
   // A new drawing version changes the page's file, which the open viewer
   // loaded at start, so the page reloads with it (KAL-600), fitted afresh
@@ -157,8 +161,8 @@ function usePageLocationActions(
   pageActions: SheetPageActions | undefined,
   pageLocations: PageLocationRecord[] | undefined,
   onSaved: () => void,
+  remember: (page: PageLocationRecord) => void,
 ): SheetPageActions | undefined {
-  const [saved, setSaved] = useState<Record<string, PageLocationValues>>({});
   return useMemo(() => {
     if (!pageActions || !pageLocations) return pageActions;
     const known = new Map<string, PageLocationValues>(
@@ -169,7 +173,7 @@ function usePageLocationActions(
     );
     return {
       ...pageActions,
-      pageLocationFor: (key) => saved[key] ?? known.get(key) ?? null,
+      pageLocationFor: (key) => known.get(key) ?? null,
       onSavePageLocation: async (key, values) => {
         const [floorId, rawIndex] = key.split(":");
         const pageIndex = Number(rawIndex);
@@ -183,13 +187,13 @@ function usePageLocationActions(
           ...values,
         });
         if (!result.ok) return result;
-        setSaved((current) => ({ ...current, [key]: result.location }));
+        remember({ floorId, pageIndex, ...result.location });
         // Nodes on the page now carry the new values; reload to show them.
         onSaved();
         return { ok: true };
       },
     };
-  }, [onSaved, pageActions, pageLocations, saved, walkthroughId]);
+  }, [onSaved, pageActions, pageLocations, remember, walkthroughId]);
 }
 
 export const WalkthroughViewer = memo(function WalkthroughViewer({
@@ -252,6 +256,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
   // PinLayer owns its reducer; the shell keeps only the dispatch bridge used by toolbar chrome.
   const pinLayerDispatchRef = useRef<Dispatch<PinLayerAction> | null>(null);
+  const { pageLocations, rememberPageLocation } = usePageLocations(initialData.pageLocations);
 
   // Optional playback bridge; null when the global audio panel owns playback.
   const playbackSeekRef = useRef<((nodeId: string) => void) | null>(null);
@@ -522,7 +527,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 clearError: pageOrder.clearError,
                 saveOrder: pageOrder.saveOrder,
               }}
-              pageLocations={initialData.pageLocations}
+              pageLocations={pageLocations}
+              onPageLocationSaved={rememberPageLocation}
               pageOrder={pageOrder.order}
               walkthroughId={initialData.id}
               floors={initialData.floors}
@@ -571,6 +577,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   ) : (
                     <WalkthroughViewerCanvasLayer
                       initialData={initialData}
+                      pageLocations={pageLocations}
                       isActive={isActive}
                       activeTool={activeTool}
                       transform={transform}

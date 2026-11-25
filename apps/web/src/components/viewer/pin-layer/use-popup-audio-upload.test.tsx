@@ -12,7 +12,8 @@ vi.mock("@/app/actions/media-actions", () => ({
   getSignedReadUrlForMediaAssetAction: vi.fn(),
 }));
 
-vi.mock("@/lib/pin-audio", () => ({
+vi.mock("@/lib/pin-audio", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/pin-audio")>()),
   uploadPinAudio: vi.fn(),
 }));
 

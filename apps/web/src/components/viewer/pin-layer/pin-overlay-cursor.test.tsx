@@ -178,6 +178,60 @@ describe("PinOverlay cursor", () => {
     });
   });
 
+  it("gives a Node placed on a located page that page's Building, Wing and Floor at once (#362)", () => {
+    const dispatch = vi.fn();
+    const rendered = render(
+      <div data-page-key="floor-1:0">
+        <PinOverlay
+          walkthroughId="walkthrough-1"
+          floorId="floor-1"
+          pageIndex={0}
+          nodes={[]}
+          overlayState={{ ...baseOverlayState, activeTool: "place-node" }}
+          dispatch={dispatch}
+          onPinMount={vi.fn()}
+          pageLocation={{ building: "Camden Test", wing: "North", floorLabel: "1" }}
+        />
+      </div>,
+    );
+    const wrapper = rendered.container.querySelector<HTMLElement>("[data-page-key]")!;
+    const overlay = screen.getByTestId("pin-overlay");
+    Object.defineProperties(wrapper, {
+      offsetWidth: { configurable: true, value: 300 },
+      offsetHeight: { configurable: true, value: 400 },
+    });
+    vi.spyOn(wrapper, "getBoundingClientRect").mockReturnValue({
+      left: 0, top: 0, right: 300, bottom: 400, width: 300, height: 400, x: 0, y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+    Object.defineProperty(document, "elementFromPoint", {
+      configurable: true,
+      value: () => overlay,
+    });
+
+    fireEvent.pointerDown(overlay, { button: 0, pointerId: 1, clientX: 100, clientY: 100 });
+
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "OPTIMISTIC_NODE_ADDED",
+      node: expect.objectContaining({
+        building: "Camden Test",
+        wing: "North",
+        floorLabel: "1",
+      }),
+    });
+  });
+
+  it("re-renders the overlay when its page's location changes", () => {
+    const props = makeProps();
+    expect(arePinOverlayPropsEqual(props, { ...props })).toBe(true);
+    expect(
+      arePinOverlayPropsEqual(props, {
+        ...props,
+        pageLocation: { building: "A", wing: null, floorLabel: null },
+      }),
+    ).toBe(false);
+  });
+
   it("uses crosshair only while a select-mode marquee drag is active", () => {
     render(
       <PinOverlay

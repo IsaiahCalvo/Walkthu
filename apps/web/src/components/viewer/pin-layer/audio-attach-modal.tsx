@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type Dispatch } from "react";
 import {
   AUDIO_MODAL_CLASS,
   AUDIO_MODAL_HEAD_CLASS,
@@ -17,9 +17,27 @@ import {
 } from "./audio-attach-modal-styles";
 import { isClickOutsideDialog } from "../share-modal-behavior";
 import { startAudioRecording, formatDuration, type AudioRecorderHandle } from "./audio-recorder";
-import { uploadPinAudio } from "@/lib/pin-audio";
+import { ACCEPT_AUDIO, audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
+import { Spinner } from "@/components/spinner";
+import type { PinLayerAction } from "./pin-state";
+import { showUploadedAudio } from "./show-uploaded-audio";
 
-export const ACCEPT_AUDIO = "audio/mpeg,audio/mp4,audio/wav";
+export { ACCEPT_AUDIO };
+
+/** Survey's spinner beside the button, so the button keeps its size. */
+function UploadingStatus() {
+  return (
+    <span className="flex items-center gap-2 text-[12px] text-[var(--text-muted)]" role="status">
+      <Spinner className="shrink-0" />
+      Uploading…
+    </span>
+  );
+}
+
+const UPLOAD_UNREACHABLE = {
+  ok: false as const,
+  reason: "We couldn’t reach Walkthru. Check your connection and try again.",
+};
 
 const WAVE_SAMPLES = 96;        // # of horizontal points in the waveform polyline
 const WAVE_VIEW_W = 160;
@@ -104,6 +122,8 @@ export type AudioAttachModalProps = {
   nodeId: string | null;
   onClose: () => void;
   onAttached?: (audioId: string) => void;
+  /** Puts a saved clip on its Node at once (Walkthu #361). */
+  dispatch?: Dispatch<PinLayerAction>;
 };
 
 /**
@@ -121,10 +141,15 @@ export function AudioAttachModal({
   nodeId,
   onClose,
   onAttached,
+  dispatch,
 }: AudioAttachModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const recorderRef = useRef<AudioRecorderHandle | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const openNodeIdRef = useRef(nodeId);
+  useEffect(() => {
+    openNodeIdRef.current = open ? nodeId : null;
+  }, [nodeId, open]);
 
   const [recording, setRecording] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -133,7 +158,10 @@ export function AudioAttachModal({
   const [waveSamples, setWaveSamples] = useState<Uint8Array<ArrayBuffer>>(
     () => new Uint8Array(new ArrayBuffer(512)),
   );
-  const [, startUpload] = useTransition();
+  const [uploading, startUpload] = useTransition();
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  // Which card's upload is running, so its spinner shows there.
+  const [busyCard, setBusyCard] = useState<"record" | "file">("file");
 
   // showModal / close lifecycle — mirrors share-modal.tsx pattern.
   useEffect(() => {
@@ -199,6 +227,7 @@ export function AudioAttachModal({
     setMicLevel(0);
     setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
 
+    setBusyCard("record");
     startUpload(async () => {
       const ts = Date.now();
       const result = await uploadPinAudio({
@@ -207,34 +236,44 @@ export function AudioAttachModal({
         fileName: `recording-${ts}.${fileExtension}`,
         fileType: mimeType,
         durationMs,
-      });
-      if (result.ok) {
-        onAttached?.(result.audioId);
-        onClose();
-      } else {
-        setPermissionError(result.reason);
-      }
+      }).catch(() => UPLOAD_UNREACHABLE);
+      if (result.ok) await finishUpload(nodeId, result, ts);
+      else setPermissionError(result.reason);
     });
+  }
+
+  /** Shows the saved clip on its Node, then closes, as before (Walkthu #361). */
+  async function finishUpload(
+    forNodeId: string,
+    result: Extract<Awaited<ReturnType<typeof uploadPinAudio>>, { ok: true }>,
+    capturedAtMs: number,
+  ) {
+    if (dispatch) {
+      await showUploadedAudio({ dispatch, nodeId: forNodeId, upload: result, capturedAtMs });
+    }
+    // Closed meanwhile, or opened on another Node: leave that one alone.
+    if (openNodeIdRef.current !== forNodeId) return;
+    onAttached?.(result.audioId);
+    onClose();
   }
 
   function handleFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file || !nodeId) return;
     // Reset so the same file can be re-selected if needed.
     e.target.value = "";
+    if (!file || !nodeId || uploading) return;
+    setUploadError(null);
+    setBusyCard("file");
     startUpload(async () => {
       const result = await uploadPinAudio({
         nodeId,
         blob: file,
         fileName: file.name,
-        fileType: file.type,
-      });
-      if (result.ok) {
-        onAttached?.(result.audioId);
-        onClose();
-      } else {
-        setPermissionError(result.reason);
-      }
+        fileType: audioTypeFor(file),
+      }).catch(() => UPLOAD_UNREACHABLE);
+      if (result.ok) await finishUpload(nodeId, result, Date.now());
+      // A failed pick says so, in the card it came from.
+      else setUploadError(`Couldn’t add ${file.name}. ${result.reason}`);
     });
   }
 
@@ -246,6 +285,7 @@ export function AudioAttachModal({
     setMicLevel(0);
     setWaveSamples(new Uint8Array(new ArrayBuffer(512)));
     setPermissionError(null);
+    setUploadError(null);
     onClose();
   }
 
@@ -301,12 +341,14 @@ export function AudioAttachModal({
             <button
               type="button"
               onClick={handleStartRecording}
-              disabled={!nodeId}
+              disabled={!nodeId || uploading}
               className={AUDIO_OPTION_CTA_CLASS}
             >
               Start recording
             </button>
           )}
+
+          {!recording && uploading && busyCard === "record" ? <UploadingStatus /> : null}
 
           {recording && (
             <div className="flex items-center gap-3">
@@ -341,14 +383,27 @@ export function AudioAttachModal({
           <p className={AUDIO_OPTION_SUB_CLASS}>
             Pick an audio file from your computer.
           </p>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={!nodeId || recording}
-            className={AUDIO_OPTION_CTA_CLASS}
-          >
-            Choose file
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={!nodeId || recording || uploading}
+              aria-busy={uploading || undefined}
+              className={
+                uploading
+                  ? AUDIO_OPTION_CTA_CLASS.replace("disabled:cursor-not-allowed", "disabled:cursor-progress")
+                  : AUDIO_OPTION_CTA_CLASS
+              }
+            >
+              Choose file
+            </button>
+            {uploading && busyCard === "file" ? <UploadingStatus /> : null}
+          </div>
+          {uploadError ? (
+            <p role="alert" className="text-[12px] text-[var(--danger-text)]">
+              {uploadError}
+            </p>
+          ) : null}
           <input
             ref={fileInputRef}
             type="file"

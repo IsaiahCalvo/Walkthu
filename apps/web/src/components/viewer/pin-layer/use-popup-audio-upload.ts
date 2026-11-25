@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition, type ChangeEvent, type Dispatch } from "react";
-import { getSignedReadUrlForMediaAssetAction } from "@/app/actions/media-actions";
-import { uploadPinAudio } from "@/lib/pin-audio";
+import { audioTypeFor, uploadPinAudio } from "@/lib/pin-audio";
 import {
   ACCEPT_AUDIO,
   PERMISSION_BLOCKED_COPY,
@@ -10,6 +9,7 @@ import {
 } from "./audio-attach-modal";
 import { startAudioRecording, type AudioRecorderHandle } from "./audio-recorder";
 import type { PinLayerAction } from "./pin-state";
+import { showUploadedAudio } from "./show-uploaded-audio";
 
 export type PendingPopupAudioPreview = {
   id: string;
@@ -113,6 +113,24 @@ export function usePopupAudioUpload({ nodeId, dispatch }: UsePopupAudioUploadArg
     setPendingAudioPreview((prev) => (prev ? { ...prev, status, mediaId } : prev));
   }
 
+  async function finishUpload(
+    result: Awaited<ReturnType<typeof uploadPinAudio>>,
+    capturedAtMs: number,
+  ) {
+    if (!result.ok) {
+      setPendingAudioStatus("error");
+      setAudioError(result.reason);
+      return;
+    }
+    const shown = await showUploadedAudio({ dispatch, nodeId, upload: result, capturedAtMs });
+    if (!shown.ok) {
+      setPendingAudioStatus("error");
+      setAudioError(shown.reason);
+      return;
+    }
+    setPendingAudioStatus("uploaded", result.audioId);
+  }
+
   async function startRecording() {
     setAudioError(null);
     try {
@@ -162,35 +180,7 @@ export function usePopupAudioUpload({ nodeId, dispatch }: UsePopupAudioUploadArg
         fileType: mimeType,
         durationMs,
       });
-      if (!result.ok) {
-        setPendingAudioStatus("error");
-        setAudioError(result.reason);
-        return;
-      }
-      const urlRes = await getSignedReadUrlForMediaAssetAction({
-        mediaAssetId: result.audioId,
-      });
-      if (!urlRes.ok) {
-        setPendingAudioStatus("error");
-        setAudioError(urlRes.reason);
-        return;
-      }
-      setPendingAudioStatus("uploaded", result.audioId);
-      dispatch({
-        type: "MEDIA_UPLOAD_CONFIRMED",
-        pinId: nodeId,
-        localId: `audio-${result.audioId}`,
-        record: {
-          id: result.audioId,
-          kind: "audio",
-          node_id: nodeId,
-          captured_at_ms: capturedAtMs,
-          storage_path: "",
-          created_during_recording_id: result.createdDuringRecordingId,
-          createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
-          signedUrl: urlRes.signedReadUrl,
-        },
-      });
+      await finishUpload(result, capturedAtMs);
     });
   }
 
@@ -205,37 +195,9 @@ export function usePopupAudioUpload({ nodeId, dispatch }: UsePopupAudioUploadArg
         nodeId,
         blob: file,
         fileName: file.name,
-        fileType: file.type,
+        fileType: audioTypeFor(file),
       });
-      if (!result.ok) {
-        setPendingAudioStatus("error");
-        setAudioError(result.reason);
-        return;
-      }
-      const urlRes = await getSignedReadUrlForMediaAssetAction({
-        mediaAssetId: result.audioId,
-      });
-      if (!urlRes.ok) {
-        setPendingAudioStatus("error");
-        setAudioError(urlRes.reason);
-        return;
-      }
-      setPendingAudioStatus("uploaded", result.audioId);
-      dispatch({
-        type: "MEDIA_UPLOAD_CONFIRMED",
-        pinId: nodeId,
-        localId: `audio-${result.audioId}`,
-        record: {
-          id: result.audioId,
-          kind: "audio",
-          node_id: nodeId,
-          captured_at_ms: Date.now(),
-          storage_path: "",
-          created_during_recording_id: result.createdDuringRecordingId,
-          createdDuringRecordingStartedAt: result.createdDuringRecordingStartedAt,
-          signedUrl: urlRes.signedReadUrl,
-        },
-      });
+      await finishUpload(result, Date.now());
     });
   }
 

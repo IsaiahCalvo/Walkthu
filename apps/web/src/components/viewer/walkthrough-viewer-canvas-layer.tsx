@@ -26,6 +26,8 @@ import { PAGE_LAYOUT_SCALE, type ViewerTransform } from "./viewer-transform";
 
 type WalkthroughViewerCanvasLayerProps = {
   initialData: WalkthroughDetails;
+  /** The loaded page locations plus saves made since (KAL-587). */
+  pageLocations?: WalkthroughDetails["pageLocations"];
   isActive: boolean;
   activeTool: ToolId;
   transform: ViewerTransform;
@@ -57,6 +59,7 @@ type WalkthroughViewerCanvasLayerProps = {
 
 export function WalkthroughViewerCanvasLayer({
   initialData,
+  pageLocations,
   isActive,
   activeTool,
   transform,
@@ -162,6 +165,7 @@ export function WalkthroughViewerCanvasLayer({
             nodeContentAuditComplete={initialData.nodeContentAuditComplete}
             notesLoaded={initialData.detailLevel !== "initial"}
             walkthroughNotes={initialData.walkthroughNotes}
+            pageLocations={pageLocations}
             dispatchRef={pinLayerDispatchRef}
             zoom={transform.scale}
             playbackSeekRef={playbackSeekRef}
