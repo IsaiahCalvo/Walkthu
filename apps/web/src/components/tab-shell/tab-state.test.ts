@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
-import { loadTabsFromStorage, renameTabs, STORAGE_KEY, type TabId } from "./tab-state";
+import { loadTabsFromStorage, renameTabs, STORAGE_KEY, STORAGE_OWNER_KEY, type TabId } from "./tab-state";
 
 // ---------------------------------------------------------------------------
 // SSR-contract tests for tab-state.
@@ -107,5 +107,42 @@ describe("renameTabs", () => {
   it("returns the same tabs when no name changes", () => {
     expect(renameTabs(tabs, new Map([["w2", "Lobby"], ["w3", "Not open"]]))).toBe(tabs);
     expect(renameTabs(tabs, new Map([["w1", "   "]]))).toBe(tabs);
+  });
+});
+
+describe("loadTabsFromStorage — owner", () => {
+  const originalWindow = (globalThis as { window?: unknown }).window;
+  afterEach(() => {
+    if (originalWindow === undefined) delete (globalThis as { window?: unknown }).window;
+    else (globalThis as { window?: unknown }).window = originalWindow;
+  });
+
+  const saved: TabId[] = [
+    { kind: "home" },
+    { kind: "walkthrough", walkthroughId: "wt-a", name: "A's walk" },
+  ];
+  const withStorage = (owner: string | null) => {
+    const values: Record<string, string | null> = {
+      [STORAGE_KEY]: JSON.stringify(saved),
+      [STORAGE_OWNER_KEY]: owner,
+    };
+    (globalThis as { window?: unknown }).window = {
+      localStorage: { getItem: (key: string) => values[key] ?? null, setItem: vi.fn() },
+    };
+  };
+
+  it("hides another account's saved tabs", () => {
+    withStorage("user-a");
+    expect(loadTabsFromStorage("user-b")).toEqual([{ kind: "home" }]);
+  });
+
+  it("keeps the same account's saved tabs", () => {
+    withStorage("user-a");
+    expect(loadTabsFromStorage("user-a")).toEqual(saved);
+  });
+
+  it("keeps tabs saved before the owner was stamped", () => {
+    withStorage(null);
+    expect(loadTabsFromStorage("user-b")).toEqual(saved);
   });
 });

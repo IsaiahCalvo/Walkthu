@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 export const STORAGE_KEY = "walkthrough.openTabIds.v1" as const;
+// Who the saved tabs belong to. The list lives per browser, so without this
+// a second account signing in on the same browser saw the first account's
+// walk tabs (tester report, Walkthu #350).
+export const STORAGE_OWNER_KEY = "walkthrough.openTabIds.owner.v1" as const;
 
 export type TabId =
   | { kind: "home" }
@@ -39,9 +43,12 @@ export function renameTabs(tabs: TabId[], names: ReadonlyMap<string, string>): T
   return changed ? next : tabs;
 }
 
-export function loadTabsFromStorage(): TabId[] {
+export function loadTabsFromStorage(ownerId?: string | null): TabId[] {
   if (typeof window === "undefined") return [...HOME_ONLY];
   try {
+    // Tabs saved before the owner was stamped have none; keep those.
+    const owner = window.localStorage.getItem(STORAGE_OWNER_KEY);
+    if (ownerId && owner && owner !== ownerId) return [...HOME_ONLY];
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [...HOME_ONLY];
     const parsed = JSON.parse(raw) as unknown;
@@ -85,10 +92,11 @@ export function loadTabsFromStorage(): TabId[] {
   }
 }
 
-function persist(tabs: TabId[]) {
+function persist(tabs: TabId[], ownerId?: string | null) {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tabs));
+    if (ownerId) window.localStorage.setItem(STORAGE_OWNER_KEY, ownerId);
   } catch {
     // private mode / quota — ignore
   }
@@ -134,7 +142,7 @@ export type UseTabStateReturn = TabState &
  *   parent has called `applyHydratedTabs`, the home-only default is NOT
  *   written back to localStorage (otherwise the saved tabs would be lost).
  */
-export function useTabState(): UseTabStateReturn {
+export function useTabState(ownerId?: string | null): UseTabStateReturn {
   // SSR-safe defaults — no window access, no localStorage read.
   const [state, setState] = useState<TabState>({
     tabs: [...HOME_ONLY],
@@ -163,8 +171,8 @@ export function useTabState(): UseTabStateReturn {
   // Persist on every tabs change after hydration has been applied.
   useEffect(() => {
     if (!appliedRef.current) return;
-    persist(state.tabs);
-  }, [state.tabs]);
+    persist(state.tabs, ownerId);
+  }, [state.tabs, ownerId]);
 
   function openWalkthrough(walkthroughId: string, name: string) {
     setState((prev) => {

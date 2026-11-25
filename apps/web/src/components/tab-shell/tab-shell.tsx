@@ -31,7 +31,7 @@ type Props = {
 };
 
 export function TabShell({ user, children }: Props) {
-  const tab = useTabState();
+  const tab = useTabState(user.id);
   const router = useRouter();
   const pathname = usePathname();
   const preferences = useTabShellPreferences(user.preferences);
@@ -88,6 +88,7 @@ export function TabShell({ user, children }: Props) {
 
   useTabShellHydration({
     applyHydratedTabs: tab.applyHydratedTabs,
+    ownerId: user.id,
   });
   const { activateHome, activateWalkthrough } = useTabActivation({
     tab,

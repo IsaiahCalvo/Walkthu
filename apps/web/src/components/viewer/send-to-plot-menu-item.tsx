@@ -11,7 +11,16 @@ type State = { kind: "idle" } | { kind: "busy" } | { kind: "error"; text: string
  * `.kvjob` job file Plot opens. Each page goes as its own PDF; each node with
  * a Category goes as a device with its Tag, shared id and spot.
  */
-export function SendToPlotMenuItem({ walkthroughId, title }: { walkthroughId: string; title: string }) {
+export function SendToPlotMenuItem({
+  walkthroughId,
+  title,
+  onDone,
+}: {
+  walkthroughId: string;
+  title: string;
+  /** Runs once the file has been handed to the browser (the menu closes). */
+  onDone?: () => void;
+}) {
   const on = useWebFeatureOn("suite");
   const [state, setState] = useState<State>({ kind: "idle" });
   if (!on) return null;
@@ -30,6 +39,7 @@ export function SendToPlotMenuItem({ walkthroughId, title }: { walkthroughId: st
       const blob = await response.blob();
       saveBlob(blob, fileNameFrom(response.headers.get("content-disposition")) ?? `${title.trim() || "Walkthrough"}.kvjob`);
       setState({ kind: "idle" });
+      onDone?.();
     } catch {
       setState({ kind: "error", text: "We couldn't reach Walkthru. Check your connection and try again." });
     }

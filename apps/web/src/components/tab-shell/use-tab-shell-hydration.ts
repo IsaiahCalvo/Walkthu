@@ -50,9 +50,12 @@ export function walkthroughIdFromPathname(pathname: string) {
 
 export function useTabShellHydration({
   applyHydratedTabs,
+  ownerId,
 }: {
   applyHydratedTabs: UseTabStateReturn["applyHydratedTabs"];
+  ownerId?: string | null;
 }) {
+  const ownerIdRef = useRef(ownerId);
   const applyHydratedTabsRef = useRef(applyHydratedTabs);
 
   useEffect(() => {
@@ -61,7 +64,7 @@ export function useTabShellHydration({
 
   useEffect(() => {
     const hydration = buildTabShellHydration(
-      loadTabsFromStorage(),
+      loadTabsFromStorage(ownerIdRef.current),
       window.location.pathname,
     );
     applyHydratedTabsRef.current(
