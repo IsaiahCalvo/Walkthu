@@ -26,6 +26,7 @@ export type CreateSignedUploadUrlForPinMediaResult =
       uploadUrl: string;
       mediaAssetId: string;
       storagePath: string;
+      walkthroughId?: string;
       createdDuringRecordingId: string | null;
       createdDuringRecordingStartedAt: string | null;
     }
@@ -185,6 +186,7 @@ export async function createSignedUploadUrlForPinMediaAction(
     uploadUrl: signed.signedUrl,
     mediaAssetId,
     storagePath,
+    walkthroughId: node.walkthrough_id,
     createdDuringRecordingId: activeRecording?.id ?? null,
     createdDuringRecordingStartedAt: activeRecording?.started_at ?? null,
   };

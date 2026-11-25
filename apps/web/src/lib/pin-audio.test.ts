@@ -120,18 +120,45 @@ describe("uploadPinAudio — codec-tagged MIME validation", () => {
     expect(prepCall.fileType).toBe("audio/webm");
   });
 
-  it("sends a live recording's length with the upload (Walkthu #347)", async () => {
-    await uploadPinAudio({
-      nodeId: "node-1",
-      blob: new Blob(["abc"], { type: "audio/webm" }),
-      fileName: "rec.webm",
-      fileType: "audio/webm",
-      durationMs: 4200.4,
+  it("sends a live recording's length with the upload and announces it to Home (Walkthu #347)", async () => {
+    (createSignedUploadUrlForPinMediaAction as unknown as MockFn).mockResolvedValue({
+      ok: true,
+      uploadUrl: "https://example.test/upload",
+      mediaAssetId: "asset-1",
+      storagePath: "walkthroughs/w/nodes/n/audio/asset-1.webm",
+      walkthroughId: "walk-1",
     });
+    const originalWindow = globalThis.window;
+    const fakeWindow = new EventTarget();
+    globalThis.window = fakeWindow as unknown as Window & typeof globalThis;
+    const events: CustomEvent[] = [];
+    const listener = (event: Event) => events.push(event as CustomEvent);
+    fakeWindow.addEventListener("walkthrough.media.confirmed", listener);
+    try {
+      await uploadPinAudio({
+        nodeId: "node-1",
+        blob: new Blob(["abc"], { type: "audio/webm" }),
+        fileName: "rec.webm",
+        fileType: "audio/webm",
+        durationMs: 4200.4,
+      });
+    } finally {
+      fakeWindow.removeEventListener("walkthrough.media.confirmed", listener);
+      globalThis.window = originalWindow;
+    }
     const prepCall = (createSignedUploadUrlForPinMediaAction as unknown as MockFn).mock.calls[0]?.[0] as {
       durationMs?: number;
     };
     expect(prepCall.durationMs).toBe(4200);
+    expect(events.map((event) => event.detail)).toEqual([
+      {
+        walkthroughId: "walk-1",
+        nodeId: "node-1",
+        mediaId: "asset-1",
+        kind: "audio",
+        durationMs: 4200,
+      },
+    ]);
   });
 
   it("rejects truly unsupported types with code unsupported_format", async () => {

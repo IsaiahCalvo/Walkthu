@@ -9,7 +9,7 @@ type WalkthroughNodeStatDeltaPayload = {
   nodeId?: string;
 };
 
-type WalkthroughMediaKind = "photo" | "video";
+type WalkthroughMediaKind = "photo" | "video" | "audio";
 
 type WalkthroughMediaStatDeltaPayload = {
   walkthroughId?: string;
@@ -18,6 +18,7 @@ type WalkthroughMediaStatDeltaPayload = {
   mediaId?: string;
   kind?: WalkthroughMediaKind;
   counted?: boolean;
+  durationMs?: number | null;
 };
 
 type WalkthroughNotesPayload = {

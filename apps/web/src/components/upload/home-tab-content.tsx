@@ -247,6 +247,15 @@ export function HomeTabContent({
           );
           return;
         case "walkthrough.media.confirmed":
+          if (event.detail?.kind === "audio") {
+            if (!event.detail.durationMs || event.detail.durationMs <= 0) return;
+            updateStats(walkthroughId, (stats) =>
+              applyWalkthroughStatEvent(stats, {
+                audioMsDelta: event.detail.durationMs ?? 0,
+              }),
+            );
+            return;
+          }
           if (event.detail?.kind !== "photo" || event.detail.counted) return;
           updateStats(walkthroughId, (stats) =>
             applyWalkthroughStatEvent(stats, { photosDelta: 1 }),
