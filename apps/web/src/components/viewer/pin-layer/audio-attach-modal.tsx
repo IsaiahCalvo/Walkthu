@@ -193,7 +193,7 @@ export function AudioAttachModal({
 
   async function handleStopRecording() {
     if (!recorderRef.current || !nodeId) return;
-    const { blob, mimeType, fileExtension } = await recorderRef.current.stop();
+    const { blob, mimeType, fileExtension, durationMs } = await recorderRef.current.stop();
     recorderRef.current = null;
     setRecording(false);
     setMicLevel(0);
@@ -206,6 +206,7 @@ export function AudioAttachModal({
         blob,
         fileName: `recording-${ts}.${fileExtension}`,
         fileType: mimeType,
+        durationMs,
       });
       if (result.ok) {
         onAttached?.(result.audioId);
