@@ -351,10 +351,11 @@ export function FillControl({
                 key={option}
                 type="button"
                 role="option"
+                data-plain-states=""
                 aria-label={option === "transparent" ? "No fill" : `Fill ${option.toUpperCase()}`}
                 aria-selected={option === "transparent" ? !filled : color?.toLowerCase() === option}
                 onClick={() => onChange({ fillColor: option === "transparent" ? "none" : option })}
-                className="h-6 w-6 rounded-[2px] border border-[var(--border-2)] ring-[var(--accent)] aria-selected:ring-2"
+                className="h-6 w-6 rounded-[2px] border border-[var(--border-2)] ring-[var(--accent)] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)] hover:shadow-[0_0_0_2px_var(--edge)] aria-selected:ring-2"
                 style={{ background: option === "transparent" ? noFillSwatch : option }}
               />
             ))}
@@ -368,7 +369,7 @@ export function FillControl({
                 aria-pressed={Math.abs(opacity - value) < 0.01}
                 disabled={!filled}
                 onClick={() => onChange({ fillOpacity: value })}
-                className="h-7 flex-1 rounded-sm text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:opacity-40 aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--text-primary)]"
+                className="h-7 flex-1 rounded-sm text-[11px] text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--text-primary)]"
               >
                 {Math.round(value * 100)}%
               </button>
@@ -657,7 +658,8 @@ function TextBoxControl({
   const ref = useRef<HTMLDivElement | null>(null);
   useDismiss(open, ref, () => setOpen(false));
   const frame = textBoxFrame(boxKind, markColor, format);
-  const swatchClass = "h-6 w-6 rounded-[2px] border border-[var(--border-2)] ring-[var(--accent)] aria-selected:ring-2";
+  const swatchClass =
+    "h-6 w-6 rounded-[2px] border border-[var(--border-2)] ring-[var(--accent)] transition-shadow duration-[var(--motion-state)] ease-[var(--ease-state)] hover:shadow-[0_0_0_2px_var(--edge)] aria-selected:ring-2";
   const fillChoice = format?.fillColor?.toLowerCase();
   const borderChoice = format?.borderOpacity === 0 ? "none" : format?.borderColor?.toLowerCase();
   return (
@@ -699,6 +701,7 @@ function TextBoxControl({
                 key={option}
                 type="button"
                 role="option"
+                data-plain-states=""
                 aria-label={option === "transparent" ? "No fill" : `Box fill ${option.toUpperCase()}`}
                 aria-selected={fillChoice === option}
                 onClick={() => onChange({ fillColor: option })}
@@ -727,6 +730,7 @@ function TextBoxControl({
                   key={option}
                   type="button"
                   role="option"
+                  data-plain-states=""
                   aria-label={value === "none" ? "No border" : `Box border ${option.toUpperCase()}`}
                   aria-selected={borderChoice === value}
                   onClick={() => onChange({ borderColor: value })}
@@ -745,7 +749,7 @@ function TextBoxControl({
                 aria-pressed={(format?.borderWidth ?? 1) === value}
                 disabled={!frame.border}
                 onClick={() => onChange({ borderWidth: value })}
-                className="flex h-7 flex-1 items-center justify-center rounded-sm hover:bg-[var(--bg-elev-2)] disabled:opacity-40 aria-pressed:bg-[var(--accent-bg)]"
+                className="flex h-7 flex-1 items-center justify-center rounded-sm enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-[var(--accent-bg)]"
               >
                 <span className="w-6 rounded-full bg-[var(--text-secondary)]" style={{ height: value }} />
               </button>

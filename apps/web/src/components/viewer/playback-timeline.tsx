@@ -325,7 +325,7 @@ export function PlaybackTimeline({
         aria-label={playing ? "Pause" : "Play"}
         onClick={handlePlayPause}
         disabled={signedUrlPending || !signedUrl}
-        className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)] disabled:opacity-40"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--text-primary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-40"
         data-testid="playback-play"
       >
         {playing ? (

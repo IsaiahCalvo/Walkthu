@@ -98,7 +98,7 @@ export function RecordingPlayer({
           onClick={onPauseToggle}
           disabled={!onPauseToggle}
           aria-label={paused ? "Resume recording" : "Pause recording"}
-          className="rounded px-2 py-0.5 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-elev-2)] disabled:opacity-40"
+          className="rounded px-2 py-0.5 text-[11px] text-[var(--text-primary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-40"
           data-testid="audio-recording-pause-toggle"
         >
           {paused ? "Resume" : "Pause"}

@@ -61,7 +61,7 @@ export function GlobalWorkspaceDeletedRecordings({
                 type="button"
                 onClick={() => onRestoreRecording(item.recordingId)}
                 disabled={restoringRecordingId === item.recordingId}
-                className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:opacity-60"
+                className="shrink-0 rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {restoringRecordingId === item.recordingId ? "Restoring" : "Restore"}
               </button>

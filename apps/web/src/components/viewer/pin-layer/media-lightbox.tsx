@@ -196,7 +196,7 @@ function MediaLightboxDialog({
               aria-label="Previous item"
               onClick={() => setIndex((i) => Math.max(0, i - 1))}
               disabled={safeIndex === 0}
-              className="absolute left-4 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white hover:bg-black/80 disabled:opacity-30"
+              className="absolute left-4 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white enabled:hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-30"
             >
               ‹
             </button>
@@ -205,7 +205,7 @@ function MediaLightboxDialog({
               aria-label="Next item"
               onClick={() => setIndex((i) => Math.min(items.length - 1, i + 1))}
               disabled={safeIndex === items.length - 1}
-              className="absolute right-4 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white hover:bg-black/80 disabled:opacity-30"
+              className="absolute right-4 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl text-white enabled:hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-30"
             >
               ›
             </button>
