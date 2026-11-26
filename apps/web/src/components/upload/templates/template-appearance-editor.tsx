@@ -293,7 +293,7 @@ export function TemplateAppearanceEditor({
             <button
               type="button"
               onClick={onResetAppearance}
-              className={`rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
+              className={`inline-flex items-center justify-center rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] max-md:min-h-[44px] max-md:min-w-[44px] max-md:px-3 ${GHOST}`}
             >
               Reset
             </button>
@@ -387,7 +387,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onCancelEdits}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className={`rounded-[6px] px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40 ${GHOST}`}
+            className={`inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40 max-md:min-h-[44px] ${GHOST}`}
           >
             Cancel
           </button>
@@ -395,7 +395,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onSaveAppearance}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className="rounded-[6px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed max-md:min-h-[44px]"
           >
             {pending ? "Saving…" : "Save"}
           </button>

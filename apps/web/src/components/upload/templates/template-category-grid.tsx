@@ -466,7 +466,7 @@ function CreateCategoryTile({
         <button
           type="button"
           onClick={onCancel}
-          className={`rounded-[6px] px-1 py-0.5 text-[10px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] ${GHOST}`}
+          className={`inline-flex items-center justify-center rounded-[6px] px-1 py-0.5 text-[10px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] max-md:min-h-[44px] max-md:px-3 max-md:text-[12px] ${GHOST}`}
         >
           Cancel
         </button>
@@ -474,7 +474,7 @@ function CreateCategoryTile({
           type="button"
           disabled={pending || !typeName.trim()}
           onClick={onCreate}
-          className="rounded-[6px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed max-md:min-h-[44px] max-md:px-3 max-md:text-[12px]"
         >
           Add
         </button>
