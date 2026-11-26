@@ -35,14 +35,22 @@ export function onAnnotationHistoryRequest(
   );
 }
 
+const latestHistoryState = new Map<string, UndoRedoAvailability>();
+
 export function publishAnnotationHistoryState(
   walkthroughId: string,
   state: UndoRedoAvailability,
 ): void {
   if (!walkthroughId) return;
+  const snapshot: UndoRedoAvailability = {
+    canUndo: state.canUndo,
+    canRedo: state.canRedo,
+    busy: state.busy,
+  };
+  latestHistoryState.set(walkthroughId, snapshot);
   dispatchWalkthroughEvent("walkthrough.annotations.history.state.changed", {
     walkthroughId,
-    ...state,
+    ...snapshot,
   });
 }
 
@@ -51,6 +59,8 @@ export function onAnnotationHistoryState(
   handler: (state: UndoRedoAvailability) => void,
 ): () => void {
   if (!walkthroughId) return () => {};
+  const current = latestHistoryState.get(walkthroughId);
+  if (current) handler({ ...current });
   return addWalkthroughEventListener(
     "walkthrough.annotations.history.state.changed",
     ({ detail }) => {

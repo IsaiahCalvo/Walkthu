@@ -36,4 +36,20 @@ describe("annotation history command bus", () => {
     requestAnnotationHistory("", "redo");
     expect(listener).not.toHaveBeenCalled();
   });
+
+  it("replays the latest published undo/redo state to late subscribers (#384)", () => {
+    publishAnnotationHistoryState("walk-late", {
+      canUndo: true,
+      canRedo: false,
+      busy: false,
+    });
+    const lateListener = vi.fn();
+    const unsubscribe = onAnnotationHistoryState("walk-late", lateListener);
+    expect(lateListener).toHaveBeenCalledWith({
+      canUndo: true,
+      canRedo: false,
+      busy: false,
+    });
+    unsubscribe();
+  });
 });

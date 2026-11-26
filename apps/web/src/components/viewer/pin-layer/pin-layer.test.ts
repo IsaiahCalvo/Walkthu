@@ -392,7 +392,7 @@ describe("pinReducer", () => {
     expect(next.freshNodeId).toBeNull();
   });
 
-  it("POPUP_CLOSED clears fresh rename focus when the user dismisses the popup", () => {
+  it("POPUP_CLOSED clears fresh rename focus and selected Node when the user dismisses the popup (#387)", () => {
     const state = pinReducer(INITIAL_PIN_STATE, {
       type: "PIN_CREATED_OPEN_POPUP",
       nodeId: "node-1",
@@ -401,6 +401,8 @@ describe("pinReducer", () => {
     const next = pinReducer(state, { type: "POPUP_CLOSED", pinId: "node-1" });
 
     expect(next.freshNodeId).toBeNull();
+    expect(next.selectedPinId).toBeNull();
+    expect(next.selectedPinIds.size).toBe(0);
   });
 
   it("POPUPS_ALL_CLOSED clears fresh rename focus when Escape closes the popup", () => {
