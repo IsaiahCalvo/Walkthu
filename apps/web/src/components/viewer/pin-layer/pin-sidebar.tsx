@@ -7,10 +7,9 @@ import { createImageUploadHandler } from "./tiptap-image-upload";
 import { PinSidebarPanel } from "./pin-sidebar-panel";
 import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
 import { enqueueNoteSave } from "./note-save-queue";
-import {
-  updateNodeAction,
-  upsertNodeNotesAction,
-} from "@/app/actions/node-actions";
+import { upsertNodeNotesAction } from "@/app/actions/node-actions";
+import { isUnreachable } from "@/lib/server-reach";
+import { saveNodeChange } from "./node-change-outbox";
 import { uploadOrKeepMedia } from "./media-upload-or-keep";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { isNotesEmpty } from "./smart-delete-behavior";
@@ -159,16 +158,19 @@ export function PinSidebar({
       return;
     }
     startTitleSave(async () => {
-      // Offline (KAL-684): the action rejects. Keep the typed title and its
-      // draft; draft-resend.ts sends it once the connection is back. (A
-      // rejection left to the transition would close the viewer.)
-      const result = await updateNodeAction({ nodeId, title: trimmed }).catch(() => null);
-      if (!result) return;
+      // Through the Node outbox (KAL-684 / #377): keeps offline renames on
+      // this device and sends them automatically once back online.
+      const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }).catch(
+        () => null,
+      );
+      if (!result || isUnreachable(result)) return;
       if (result.ok) {
         clearDraft(titleKey);
-        recordNodeHistory(
-          nodeUpdateCommand(walkthroughId, nodeId, { title: baseline }, { title: trimmed }),
-        );
+        if (!("queued" in result)) {
+          recordNodeHistory(
+            nodeUpdateCommand(walkthroughId, nodeId, { title: baseline }, { title: trimmed }),
+          );
+        }
         dispatchWalkthroughEvent("walkthrough.node.updated", {
           walkthroughId,
           nodeId,
