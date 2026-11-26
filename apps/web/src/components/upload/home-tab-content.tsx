@@ -462,7 +462,10 @@ export function HomeTabContent({
       setDeleteError(result.reason);
       return false;
     }
-    for (const id of ids) deletedThisSession.add(id);
+    for (const id of ids) {
+      deletedThisSession.add(id);
+      dispatchWalkthroughEvent("walkthrough.close", { walkthroughId: id });
+    }
     setVisibleWalkthroughs((prev) => withoutDeleted(prev));
     router.refresh();
     return true;

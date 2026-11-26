@@ -168,7 +168,12 @@ export function TabStrip({
           </SortableContext>
         </DndContext>
       </div>
-      <AvatarMenu user={user} />
+      <AvatarMenu
+        user={user}
+        onOpenSettings={() => {
+          actions.setActive(0);
+        }}
+      />
       {renaming ? (
         <RenameWalkthroughDialog
           initialName={renaming.name}
