@@ -5,8 +5,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import { HomeTabContent } from "./home-tab-content";
 
+const navMocks = vi.hoisted(() => ({
+  refresh: vi.fn(),
+  replace: vi.fn(),
+}));
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ refresh: navMocks.refresh, replace: navMocks.replace }),
   useSearchParams: () => new URLSearchParams("section=settings"),
 }));
 vi.mock("./home/settings-view", () => ({
@@ -112,7 +117,11 @@ describe("HomeTabContent settings layout", () => {
     );
 
     expect(screen.queryByText("Template editor content")).toBeNull();
+    navMocks.replace.mockClear();
     fireEvent.click(screen.getByRole("button", { name: /Templates/i }));
     expect(await screen.findByText("Template editor content")).toBeTruthy();
+    expect(navMocks.replace).toHaveBeenCalledWith("/?section=templates", {
+      scroll: false,
+    });
   });
 });

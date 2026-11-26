@@ -59,6 +59,7 @@ export type PopupAudioTabPanelProps = {
   audioError: string | null;
   audioFileInputRef: RefObject<HTMLInputElement | null>;
   audioRanges: ReadonlyArray<AudioRangeRecord>;
+  audioLoaded?: boolean;
   audioRecording: boolean;
   audioUploading: boolean;
   clearPendingAudioPreview: () => void;
@@ -79,6 +80,7 @@ export function PopupAudioTabPanel({
   audioError,
   audioFileInputRef,
   audioRanges,
+  audioLoaded = true,
   audioRecording,
   audioUploading,
   clearPendingAudioPreview,
@@ -154,6 +156,7 @@ export function PopupAudioTabPanel({
         activeRecording={activeRecording}
         latestCompletedRecording={latestCompletedRecording}
         audioRanges={audioRanges}
+        audioLoaded={audioLoaded}
         onSeekToMs={onSeekToNode}
       />
     </section>

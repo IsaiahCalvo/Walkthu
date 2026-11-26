@@ -60,7 +60,18 @@ function PickedNodeControls({
       >
         {node.title || "Node"}
       </button>
-      <fieldset disabled={disabled} className="m-0 min-w-0 border-0 p-0 disabled:opacity-60">
+      <span
+        aria-hidden="true"
+        className="h-4 w-px shrink-0 bg-[var(--border-subtle)]"
+      />
+      <span className="shrink-0 text-[11px] text-[var(--text-secondary)]">
+        Category
+      </span>
+      <fieldset
+        disabled={disabled}
+        title={`Change category for ${node.title || "this node"}`}
+        className="m-0 min-w-0 border-0 p-0 disabled:opacity-60"
+      >
         <NodeDock
           templates={templates}
           fallbackNodeTypes={nodeTypes}
