@@ -32,4 +32,13 @@ describe("AvatarMenu", () => {
     fireEvent.click(screen.getByRole("button", { name: "User menu" }));
     expect(screen.queryByRole("menuitem", { name: /Open Survey/ })).toBeNull();
   });
+
+  it("gives the User menu button a 44px touch target on phone viewports", () => {
+    render(<AvatarMenu user={user} />);
+    const button = screen.getByRole("button", { name: "User menu" });
+    expect(button.className).toContain("max-md:h-11");
+    expect(button.className).toContain("max-md:w-11");
+    expect(button.className).toContain("max-md:min-h-[44px]");
+    expect(button.className).toContain("max-md:min-w-[44px]");
+  });
 });

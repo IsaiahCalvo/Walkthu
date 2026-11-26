@@ -119,11 +119,11 @@ export function TabStrip({
   return (
     <div
       data-testid="tab-strip"
-      className="viewer-editorial flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3"
+      className="viewer-editorial flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 max-md:h-11 max-md:pr-1"
     >
       <div
         ref={scroller}
-        className="relative flex h-8 min-w-0 flex-1 items-stretch overflow-x-auto"
+        className="relative flex h-8 min-w-0 flex-1 items-stretch overflow-x-auto max-md:h-11"
       >
         <TabPill
           tab={{ kind: "home" }}

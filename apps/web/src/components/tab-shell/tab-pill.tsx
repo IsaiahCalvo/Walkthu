@@ -17,7 +17,7 @@ type Props = {
 
 function tabClass(active: boolean) {
   const base =
-    "flex h-8 items-center border-r border-r-[var(--border-1)] border-t-2 px-[10px] text-[12px] select-none";
+    "flex h-8 max-md:h-11 items-center border-r border-r-[var(--border-1)] border-t-2 px-[10px] text-[12px] select-none";
   return active
     ? base +
         " border-t-[var(--accent)] bg-[var(--bg-elev-2)] text-[var(--text-primary)] font-medium"
@@ -55,7 +55,7 @@ function DrawingTab({
       data-drag-lifted={isDragging ? "" : undefined}
       className={
         tabClass(isActive) +
-        " min-w-24 max-w-[280px] flex-[1_1_220px] gap-[7px] touch-none"
+        " min-w-24 max-w-[280px] flex-[1_1_220px] gap-[7px] touch-none max-md:gap-0 max-md:pr-0"
       }
       style={{
         transform: CSS.Translate.toString(transform),
@@ -83,7 +83,7 @@ function DrawingTab({
         // Rename was only in Home's card menu; nothing inside an open
         // walkthrough could change its name.
         onDoubleClick={onRename}
-        className="h-full min-w-0 flex-1 cursor-grab truncate pl-[19px] text-left active:cursor-grabbing"
+        className="h-full min-w-0 flex-1 cursor-grab truncate pl-[19px] text-left active:cursor-grabbing max-md:pl-1"
       >
         {name}
       </button>
@@ -93,7 +93,7 @@ function DrawingTab({
           aria-label={`Close ${name}`}
           data-tip="Close tab"
           data-tip-side="below"
-          className="flex shrink-0 items-center justify-center rounded p-[3px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          className="flex shrink-0 items-center justify-center rounded p-[3px] text-[var(--text-muted)] hover:text-[var(--text-primary)] max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:p-0"
           onClick={onClose}
         >
           <svg
@@ -129,8 +129,8 @@ export function TabPill(props: Props) {
       className={
         tabClass(props.isActive) +
         (props.compactHome
-          ? " w-10 shrink-0 justify-center"
-          : " w-[168px] shrink-0 gap-[7px]")
+          ? " w-10 shrink-0 justify-center max-md:w-11"
+          : " w-[168px] shrink-0 gap-[7px] max-md:w-auto max-md:px-3")
       }
     >
       <svg
