@@ -28,6 +28,10 @@ export function PdfRasterCanvasHost({
     host.appendChild(node);
     return () => {
       if (node.parentNode === host) host.removeChild(node);
+      if (copy) {
+        node.width = 0;
+        node.height = 0;
+      }
     };
   }, [canvas, copy]);
 

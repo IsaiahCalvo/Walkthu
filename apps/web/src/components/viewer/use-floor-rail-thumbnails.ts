@@ -48,6 +48,18 @@ function floorAssetSignature(floors: FloorRecord[]) {
     .join("|");
 }
 
+function destroyCachedPdfDocuments(
+  cache: Map<string, Promise<PdfDocumentLike>>,
+) {
+  const pending = [...cache.values()];
+  cache.clear();
+  for (const promise of pending) {
+    void promise
+      .then((doc) => doc.destroy?.())
+      .catch(() => undefined);
+  }
+}
+
 export function useFloorRailThumbnails({
   floors,
   renderThumbnail = renderPdfThumbnail,
@@ -74,12 +86,20 @@ export function useFloorRailThumbnails({
     thumbnailsRef.current = thumbnails;
   }, [thumbnails]);
 
+  useEffect(() => {
+    return () => {
+      caches.pageText.clear();
+      destroyCachedPdfDocuments(caches.pdf);
+    };
+  }, [caches]);
+
   const assetSignature = floorAssetSignature(floors);
   const previousSignatureRef = useRef(assetSignature);
   useEffect(() => {
     if (previousSignatureRef.current === assetSignature) return;
     previousSignatureRef.current = assetSignature;
     caches.pageText.clear();
+    destroyCachedPdfDocuments(caches.pdf);
     loadingThumbsRef.current.clear();
     thumbnailsRef.current = {};
     queueMicrotask(() => setThumbnails({}));

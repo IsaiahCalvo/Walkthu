@@ -3,8 +3,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-// PDF settle re-rasterization can replace the page wrapper mid-session, so this
-// keeps re-querying and re-anchors the portal when the target element changes.
+// PDF settle re-rasterization can replace the page wrapper mid-session, so a
+// MutationObserver keeps the portal anchored if the target element changes
+// without running a 60fps requestAnimationFrame loop on every PDF page.
 export function PortalToPageWrapper({
   floorId,
   pageIndex,
@@ -18,25 +19,43 @@ export function PortalToPageWrapper({
 
   useEffect(() => {
     const key = `${floorId}:${pageIndex}`;
-    const selector = `[data-page-key="${CSS.escape(key)}"]`;
+    const escapedKey =
+      typeof CSS !== "undefined" && typeof CSS.escape === "function"
+        ? CSS.escape(key)
+        : key.replace(/"/g, '\\"');
+    const selector = `[data-page-key="${escapedKey}"]`;
     let cancelled = false;
-    let rafId: number | null = null;
     let current: HTMLElement | null = null;
 
-    function tick() {
+    function syncTarget() {
       if (cancelled) return;
+      if (
+        current &&
+        current.isConnected &&
+        current.getAttribute("data-page-key") === key
+      ) {
+        return;
+      }
       const el = document.querySelector<HTMLElement>(selector);
       if (el !== current) {
         current = el;
         setTarget(el);
       }
-      rafId = requestAnimationFrame(tick);
     }
 
-    rafId = requestAnimationFrame(tick);
+    syncTarget();
+    if (typeof MutationObserver === "undefined") {
+      return () => {
+        cancelled = true;
+        setTarget(null);
+      };
+    }
+
+    const observer = new MutationObserver(syncTarget);
+    observer.observe(document.body, { childList: true, subtree: true });
     return () => {
       cancelled = true;
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      observer.disconnect();
       setTarget(null);
     };
   }, [floorId, pageIndex]);
