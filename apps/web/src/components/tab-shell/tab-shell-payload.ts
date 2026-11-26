@@ -64,10 +64,27 @@ export function mergeWalkthroughPayload(
     next.set(details.id, details);
     return next;
   }
+  const refreshedEmptyFloors =
+    existing.floors.length === 0 && details.floors.length > 0;
+  const refreshedFloorFields = refreshedEmptyFloors
+    ? {
+        floors: details.floors,
+        nodes: details.nodes,
+        annotationsByPage: details.annotationsByPage,
+        pageOrder: details.pageOrder,
+        pageOrderRevision: details.pageOrderRevision,
+        pageLocations: details.pageLocations,
+        importedPdfAnnotationEditsByAssetPage:
+          details.importedPdfAnnotationEditsByAssetPage,
+        templates: details.templates,
+        nodeTypes: details.nodeTypes,
+      }
+    : null;
   if (details.detailLevel === "full" && existing.detailLevel !== "full") {
     const next = new Map(prev);
     next.set(details.id, {
       ...existing,
+      ...refreshedFloorFields,
       detailLevel: "full",
       nodeContentAudit: details.nodeContentAudit,
       nodeContentAuditComplete: details.nodeContentAuditComplete,
@@ -82,6 +99,32 @@ export function mergeWalkthroughPayload(
       walkthroughNotes: details.walkthroughNotes,
       hasCleanedTranscript: details.hasCleanedTranscript,
       audioRanges: details.audioRanges,
+    });
+    return next;
+  }
+  if (refreshedFloorFields) {
+    const next = new Map(prev);
+    next.set(details.id, {
+      ...existing,
+      ...refreshedFloorFields,
+      ...(details.detailLevel === "full"
+        ? {
+            detailLevel: "full" as const,
+            nodeContentAudit: details.nodeContentAudit,
+            nodeContentAuditComplete: details.nodeContentAuditComplete,
+            shares: details.shares,
+            mediaAssets: details.mediaAssets,
+            notes: details.notes,
+            transcripts: details.transcripts,
+            nodeMedia: details.nodeMedia,
+            nodeAudio: details.nodeAudio,
+            globalMedia: details.globalMedia,
+            nodeNotes: details.nodeNotes,
+            walkthroughNotes: details.walkthroughNotes,
+            hasCleanedTranscript: details.hasCleanedTranscript,
+            audioRanges: details.audioRanges,
+          }
+        : null),
     });
     return next;
   }
@@ -102,8 +145,9 @@ export function mergeWalkthroughPayload(
 
 /**
  * Takes a fresh full load's content (nodes, marks, notes, attachments, page
- * order) after the server added rows, such as a page copy. Floors keep their
- * loaded file links, so the open sheets do not load again.
+ * order) after the server added rows, such as a page copy. Loaded floors keep
+ * their file links so open sheets do not reload; an empty cached walk adopts
+ * newly loaded floors instead of staying frozen empty until F5 (#417).
  */
 export function replaceWalkthroughContent(
   prev: Map<string, WalkthroughDetails>,
@@ -112,7 +156,11 @@ export function replaceWalkthroughContent(
   const existing = prev.get(details.id);
   if (!existing) return prev;
   const next = new Map(prev);
-  next.set(details.id, { ...details, floors: existing.floors });
+  const floors =
+    existing.floors.length === 0 && details.floors.length > 0
+      ? details.floors
+      : existing.floors;
+  next.set(details.id, { ...details, floors });
   return next;
 }
 

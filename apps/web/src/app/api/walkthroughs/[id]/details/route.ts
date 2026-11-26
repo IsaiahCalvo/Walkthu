@@ -4,7 +4,10 @@ import {
   createServerTiming,
   jsonWithServerTiming,
 } from "@/lib/performance/server-timing";
-import { getWalkthroughDetails } from "@/lib/walkthroughs";
+import {
+  getWalkthroughDetails,
+  WalkthroughFloorsLoadError,
+} from "@/lib/walkthroughs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,9 +27,24 @@ export async function GET(
       ? "initial"
       : "full",
   );
-  const details = await timing.measure("details", () =>
-    getWalkthroughDetails(id, { detailLevel }),
-  );
+  let details: Awaited<ReturnType<typeof getWalkthroughDetails>>;
+  try {
+    details = await timing.measure("details", () =>
+      getWalkthroughDetails(id, { detailLevel }),
+    );
+  } catch (error) {
+    if (error instanceof WalkthroughFloorsLoadError) {
+      return jsonWithServerTiming(
+        { error: "Couldn’t load floor plans. Try again." },
+        timing,
+        {
+          status: 503,
+          headers: { "Cache-Control": PRIVATE_DETAILS_API_CACHE },
+        },
+      );
+    }
+    throw error;
+  }
   if (!details) {
     return jsonWithServerTiming(
       { error: "Walkthrough not found" },

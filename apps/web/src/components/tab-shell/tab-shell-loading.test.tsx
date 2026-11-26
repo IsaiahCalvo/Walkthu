@@ -176,6 +176,45 @@ describe("TabShell viewer loading state", () => {
       tabStateMocks.closeTab.mock.invocationCallOrder[0],
     ).toBeLessThan(activationMocks.activateHome.mock.invocationCallOrder[0]!);
   });
+
+  it("shows loading or retryable error instead of empty viewer when a 0-floor walk is refreshing or failed (#417)", () => {
+    const emptyDetails = {
+      id: "walk-1",
+      name: "Pass149 South Amboy",
+      floors: [],
+    } as unknown as WalkthroughDetails;
+    registryMock.viewerRegistry = new Map([["walk-1", emptyDetails]]);
+    registryMock.mountedViewerEntries = [["walk-1", emptyDetails]];
+    registryMock.warmingWalkthroughIds = new Set(["walk-1"]);
+
+    const { rerender } = render(
+      <TabShell user={user}>
+        <div>Home</div>
+      </TabShell>,
+    );
+    expect(screen.queryByTestId("viewer")).toBeNull();
+    expect(screen.getAllByLabelText("Loading walkthrough").length).toBeGreaterThan(0);
+
+    registryMock.warmingWalkthroughIds = new Set();
+    registryMock.viewerLoadErrors = new Map([
+      ["walk-1", { stage: "initial", message: "Couldn’t load this walkthrough." }],
+    ]);
+    rerender(
+      <TabShell user={user}>
+        <div>Home</div>
+      </TabShell>,
+    );
+    expect(screen.queryByTestId("viewer")).toBeNull();
+    expect(screen.getByText("Couldn’t load walkthrough")).toBeTruthy();
+
+    registryMock.viewerLoadErrors = new Map();
+    rerender(
+      <TabShell user={user}>
+        <div>Home</div>
+      </TabShell>,
+    );
+    expect(screen.getByTestId("viewer")).toBeTruthy();
+  });
 });
 
 const user = {

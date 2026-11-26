@@ -214,6 +214,44 @@ describe("mergeWalkthroughPayload", () => {
     expect(merged?.notes).toBe(incoming.notes);
     expect(merged?.nodeMedia).toBe(incoming.nodeMedia);
   });
+
+  it("adopts loaded floors when a cached 0-floor walkthrough receives floors (#417)", () => {
+    const emptyInitial = makeDetails({
+      detailLevel: "initial",
+      floors: [],
+      nodes: [],
+    });
+    const hydratedWithFloor = makeDetails({
+      detailLevel: "full",
+      nodes: [
+        {
+          id: "node-loaded",
+          floor_id: "floor-1",
+          title: "Camera 1",
+          pageIndex: 0,
+          xPct: 40,
+          yPct: 50,
+          updated_at: "2026-11-26T00:00:00.000Z",
+        },
+      ],
+    });
+    const prev = new Map([["walk-1", emptyInitial]]);
+    const next = mergeWalkthroughPayload(prev, hydratedWithFloor);
+    const merged = next.get("walk-1");
+
+    expect(merged?.floors).toBe(hydratedWithFloor.floors);
+    expect(merged?.nodes).toBe(hydratedWithFloor.nodes);
+    expect(merged?.detailLevel).toBe("full");
+
+    // Also works when both cached and incoming payloads are at the same detail level.
+    const emptyFull = makeDetails({ detailLevel: "full", floors: [], nodes: [] });
+    const refreshedFull = mergeWalkthroughPayload(
+      new Map([["walk-1", emptyFull]]),
+      hydratedWithFloor,
+    );
+    expect(refreshedFull.get("walk-1")?.floors).toBe(hydratedWithFloor.floors);
+    expect(refreshedFull.get("walk-1")?.nodes).toBe(hydratedWithFloor.nodes);
+  });
 });
 
 describe("replaceWalkthroughContent", () => {
@@ -239,6 +277,17 @@ describe("replaceWalkthroughContent", () => {
     // Nothing to replace for a walkthrough that is not open.
     const empty = new Map<string, WalkthroughDetails>();
     expect(replaceWalkthroughContent(empty, incoming)).toBe(empty);
+  });
+
+  it("adopts incoming floors when the existing cached entry had 0 floors (#417)", () => {
+    const existingEmpty = makeDetails({ floors: [] });
+    const incomingWithFloors = makeDetails();
+    const next = replaceWalkthroughContent(
+      new Map([["walk-1", existingEmpty]]),
+      incomingWithFloors,
+    );
+
+    expect(next.get("walk-1")?.floors).toBe(incomingWithFloors.floors);
   });
 });
 

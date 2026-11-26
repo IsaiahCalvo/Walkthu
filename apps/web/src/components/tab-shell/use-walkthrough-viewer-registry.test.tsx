@@ -433,6 +433,44 @@ describe("useWalkthroughViewerRegistry", () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+  it("refreshes a cached 0-floor walkthrough when reactivated and adopts loaded floors (#417)", async () => {
+    const emptyCached: WalkthroughDetails = {
+      ...makeDetails("walk-1"),
+      detailLevel: "full",
+      floors: [],
+    };
+    const loadedWithPlan = makeDetailsWithPdf({
+      signedUrl: "/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf?token=ok",
+      signedUrlExpiresAt: "2026-12-01T12:00:00.000Z",
+    });
+    window.__walkthroughPayloadRegistry = new Map([["walk-1", emptyCached]]);
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ details: loadedWithPlan }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { result, rerender } = renderHook(
+      ({ activeWalkthroughId }: { activeWalkthroughId: string | null }) =>
+        useWalkthroughViewerRegistry({ tabs: [], activeWalkthroughId }),
+      { initialProps: { activeWalkthroughId: null as string | null } },
+    );
+
+    expect(result.current.viewerRegistry.get("walk-1")?.floors).toHaveLength(0);
+
+    await act(async () => {
+      rerender({ activeWalkthroughId: "walk-1" });
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/walkthroughs/walk-1/details?level=full",
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+    expect(result.current.viewerRegistry.get("walk-1")?.floors).toHaveLength(1);
+    expect(
+      window.__walkthroughPayloadRegistry?.get("walk-1")?.floors,
+    ).toHaveLength(1);
+  });
 });
 
 function makeDetails(id: string): WalkthroughDetails {

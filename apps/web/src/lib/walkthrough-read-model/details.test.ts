@@ -242,6 +242,39 @@ describe("walkthrough detail query shape", () => {
     },
   );
 
+  it("throws WalkthroughFloorsLoadError instead of returning empty floors when the floors query fails (#417)", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const supabase = {
+      from: vi.fn((table: string) =>
+        makeQuery(
+          table,
+          {},
+          {
+            floors: { message: "upstream timeout", code: "57014" },
+          },
+        ),
+      ),
+      storage: {
+        from: vi.fn(() => ({
+          createSignedUrls: vi.fn(async () => ({ data: [], error: null })),
+        })),
+      },
+    };
+    createClientMock.mockResolvedValueOnce(supabase);
+
+    await expect(
+      getWalkthroughDetails("walkthrough-1", { detailLevel: "initial" }),
+    ).rejects.toMatchObject({
+      name: "WalkthroughFloorsLoadError",
+      walkthroughId: "walkthrough-1",
+    });
+    expect(errorSpy).toHaveBeenCalledWith(
+      "[getWalkthroughDetails:floors]",
+      expect.objectContaining({ walkthroughId: "walkthrough-1" }),
+    );
+    errorSpy.mockRestore();
+  });
+
   it("batches initial floor and icon signing while templates load", async () => {
     const queries: QueryForTest[] = [];
     let finishSigning: () => void = () => {
