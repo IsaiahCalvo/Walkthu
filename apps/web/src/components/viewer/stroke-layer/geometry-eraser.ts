@@ -519,10 +519,11 @@ function normalizeOutput(
     }
     const nextPolygon: StrokePoint[][] = [];
     for (const rawRing of polygon) {
-      const ring = openRing(rawRing);
-      if (ring.length < 3 || Math.abs(ringArea(rawRing)) <= MIN_AREA_PX2) {
+      const opened = openRing(rawRing);
+      if (opened.length < 3 || Math.abs(ringArea(rawRing)) <= MIN_AREA_PX2) {
         return { kind: "rejected", reason: "invalid-stroke" };
       }
+      const ring = simplifyClosedRing(opened, 0.15);
       if (ring.length > MAX_RING_VERTICES) {
         return { kind: "rejected", reason: "budget-exceeded" };
       }
@@ -545,6 +546,53 @@ function normalizeOutput(
     result.push(nextPolygon);
   }
   return { polygons: result };
+}
+
+/**
+ * Drops intermediate vertices along a closed ring that lie within `tolerancePx`
+ * of the straight segment between their neighbors. Keeps partial-erase outline
+ * payloads compact without visibly altering stroke edges.
+ */
+function simplifyClosedRing(ring: Ring, tolerancePx: number): Ring {
+  if (ring.length <= 4) return ring;
+  let current = ring;
+  // Two passes catch consecutive collinear splits left by polygon boolean ops.
+  for (let pass = 0; pass < 2; pass += 1) {
+    const next: Ring = [];
+    const count = current.length;
+    for (let index = 0; index < count; index += 1) {
+      const prev = next.length > 0 ? next[next.length - 1]! : current[count - 1]!;
+      const point = current[index]!;
+      const after = current[(index + 1) % count]!;
+      if (pointToSegmentDistance(point, prev, after) <= tolerancePx) {
+        continue;
+      }
+      next.push(point);
+    }
+    if (next.length < 3 || next.length === current.length) break;
+    current = next;
+  }
+  return current.length >= 3 ? current : ring;
+}
+
+function pointToSegmentDistance(
+  point: Position,
+  start: Position,
+  end: Position,
+): number {
+  const dx = end[0] - start[0];
+  const dy = end[1] - start[1];
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq <= EPSILON) {
+    return Math.hypot(point[0] - start[0], point[1] - start[1]);
+  }
+  const t = Math.max(
+    0,
+    Math.min(1, ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / lenSq),
+  );
+  const projX = start[0] + t * dx;
+  const projY = start[1] + t * dy;
+  return Math.hypot(point[0] - projX, point[1] - projY);
 }
 
 function expandSweep(

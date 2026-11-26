@@ -2,7 +2,12 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { askForAccount, accountNeededMessage, ACCOUNT_NEEDED_EVENT } from "./account-needed";
-import { createAnnotationAction, mutateSavedAnnotationsAction } from "./annotation-saves";
+import {
+  ANNOTATION_SAVE_TIMEOUT_MS,
+  ANNOTATION_SAVE_TIMEOUT_REASON,
+  createAnnotationAction,
+  mutateSavedAnnotationsAction,
+} from "./annotation-saves";
 import { deviceExportAnnotations } from "./export-source";
 import { loadAnnotationLayersAction, saveAnnotationLayersAction } from "./layer-saves";
 import { MAX_SOURCE_PAGE_INDEX } from "@/lib/page-order";
@@ -155,6 +160,52 @@ describe("saves for a walkthrough in an account", () => {
     expect(await mutateSavedAnnotationsAction(markInput)).toEqual({ ok: false, reason: "from server" });
     expect(server.savePageOrderAction).toHaveBeenCalledWith(orderInput);
     expect(server.mutateSavedAnnotationsAction).toHaveBeenCalledWith(markInput);
+  });
+
+  it("times out stalled server annotation saves instead of hanging forever (#424)", async () => {
+    vi.useFakeTimers();
+    try {
+      server.createAnnotationAction.mockReturnValueOnce(new Promise(() => {}));
+      server.mutateSavedAnnotationsAction.mockReturnValueOnce(new Promise(() => {}));
+
+      const createPending = createAnnotationAction({
+        walkthroughId: ACCOUNT,
+        mutationId: crypto.randomUUID(),
+        annotationId: MARK,
+        floorId: FLOOR,
+        pageIndex: 0,
+        kind: "highlighter",
+        stroke,
+      });
+      const mutatePending = mutateSavedAnnotationsAction({
+        walkthroughId: ACCOUNT,
+        mutationId: crypto.randomUUID(),
+        operations: [{ type: "delete", annotationId: MARK, expectedRevision: 1 }],
+      });
+
+      await vi.advanceTimersByTimeAsync(ANNOTATION_SAVE_TIMEOUT_MS);
+
+      expect(await createPending).toEqual({
+        ok: false,
+        reason: ANNOTATION_SAVE_TIMEOUT_REASON,
+      });
+      expect(await mutatePending).toEqual({
+        ok: false,
+        reason: ANNOTATION_SAVE_TIMEOUT_REASON,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("normalizes malformed server action responses (e.g. gateway 504 undefined) to a safe failure (#425)", async () => {
+    server.mutateSavedAnnotationsAction.mockResolvedValueOnce(undefined);
+    const result = await mutateSavedAnnotationsAction({
+      walkthroughId: ACCOUNT,
+      mutationId: crypto.randomUUID(),
+      operations: [{ type: "delete", annotationId: MARK, expectedRevision: 1 }],
+    });
+    expect(result).toEqual({ ok: false, reason: "Save failed." });
   });
 });
 

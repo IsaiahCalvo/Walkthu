@@ -166,7 +166,6 @@ export function useStrokeAnnotationActions({
         }
         setMutationBusy(true);
         setMutationError(null);
-        addOptimisticAnnotation(optimisticRecord);
         const input = {
           annotationId,
           mutationId,
@@ -176,16 +175,32 @@ export function useStrokeAnnotationActions({
           kind: stroke.kind,
           stroke: payload,
         };
-        let result: Awaited<ReturnType<typeof createAnnotationAction>>;
+        let result: Awaited<ReturnType<typeof createAnnotationAction>> = {
+          ok: false,
+          reason: "Save failed.",
+        };
         let unreachable = false;
         try {
-          result = await createAnnotationAction(input);
-        } catch {
-          unreachable = true;
-          result = { ok: false, reason: "Connection interrupted." };
+          addOptimisticAnnotation(optimisticRecord);
+          const response = await createAnnotationAction(input);
+          result =
+            response && typeof response === "object" && "ok" in response
+              ? response
+              : { ok: false, reason: "Save failed." };
+        } catch (error) {
+          unreachable = isOfflineNetworkError(error);
+          result = {
+            ok: false,
+            reason: unreachable
+              ? "Connection interrupted."
+              : /timed?\s*out|504|gateway/i.test(errorMessage(error))
+                ? "Save timed out. Try again."
+                : "Save failed.",
+          };
+        } finally {
+          gate.release();
+          setMutationBusy(false);
         }
-        gate.release();
-        setMutationBusy(false);
 
         // Offline (KAL-687): keep the mark on the page and send it when the
         // connection is back. A file kept only on this device never gets here.
@@ -214,11 +229,14 @@ export function useStrokeAnnotationActions({
         }
         removeOptimisticAnnotation(tempId);
         const retryable = !/invalid|unavailable|not found/i.test(result.reason);
+        const timedOut = /timed out/i.test(result.reason);
         retryRef.current = retryable ? async () => void (await commit()) : null;
         setMutationError({
-          message: retryable
-            ? "Couldn’t save that stroke. Try again."
-            : "That stroke could not be saved safely.",
+          message: timedOut
+            ? "Saving that stroke timed out. Try again."
+            : retryable
+              ? "Couldn’t save that stroke. Try again."
+              : "That stroke could not be saved safely.",
           retryable,
         });
         console.warn("[draw:canvas:stroke-save-failed]", {
@@ -343,49 +361,74 @@ export function useStrokeAnnotationActions({
 
       const commit = async () => {
         if (!gate.tryAcquire()) return;
-        setMutationBusy(true);
-        setMutationError(null);
-        for (const change of preparedChanges) {
-          if (change.stroke) {
-            setAnnotationPatch(change.annotation.id, {
-              stroke: change.stroke,
-              revision: change.annotation.revision,
-              updated_at: change.annotation.updated_at,
-            });
-          } else {
-            markAnnotationDeleted(change.annotation.id);
-          }
-        }
-        // An earlier edit to one of these marks is still waiting: this one
-        // queues behind it so they reach the server in order.
-        if (preparedChanges.some((change) => hasPendingMarkChangeFor(walkthroughId, change.annotation.id))) {
+        let gateHeld = true;
+        const releaseGate = () => {
+          if (!gateHeld) return;
+          gateHeld = false;
           gate.release();
           setMutationBusy(false);
-          if (keepForLater()) {
-            flushRef.current();
-            return;
-          }
-          if (!gate.tryAcquire()) return;
-          setMutationBusy(true);
-        }
-
-        let result: Awaited<ReturnType<typeof mutateSavedAnnotationsAction>>;
+        };
+        setMutationBusy(true);
+        setMutationError(null);
+        let result: Awaited<ReturnType<typeof mutateSavedAnnotationsAction>> = {
+          ok: false,
+          reason: "Save failed.",
+        };
         let unreachable = false;
         try {
-          result = await mutateSavedAnnotationsAction({
+          for (const change of preparedChanges) {
+            if (change.stroke) {
+              setAnnotationPatch(change.annotation.id, {
+                stroke: change.stroke,
+                revision: change.annotation.revision,
+                updated_at: change.annotation.updated_at,
+              });
+            } else {
+              markAnnotationDeleted(change.annotation.id);
+            }
+          }
+          // An earlier edit to one of these marks is still waiting: this one
+          // queues behind it so they reach the server in order.
+          if (preparedChanges.some((change) => hasPendingMarkChangeFor(walkthroughId, change.annotation.id))) {
+            releaseGate();
+            if (keepForLater()) {
+              flushRef.current();
+              return;
+            }
+            if (!gate.tryAcquire()) return;
+            gateHeld = true;
+            setMutationBusy(true);
+          }
+
+          const response = await mutateSavedAnnotationsAction({
             walkthroughId,
             mutationId,
             operations,
           });
-        } catch {
-          unreachable = true;
-          result = { ok: false, reason: "Connection interrupted." };
+          result =
+            response && typeof response === "object" && "ok" in response
+              ? response
+              : { ok: false, reason: "Save failed." };
+        } catch (error) {
+          unreachable = isOfflineNetworkError(error);
+          result = {
+            ok: false,
+            reason: unreachable
+              ? "Connection interrupted."
+              : /timed?\s*out|504|gateway/i.test(errorMessage(error))
+                ? "Save timed out. Try again."
+                : "Save failed.",
+          };
+        } finally {
+          releaseGate();
         }
-        gate.release();
-        setMutationBusy(false);
         if (unreachable && keepForLater()) return;
 
-        if (result.ok) {
+        if (
+          result.ok &&
+          Array.isArray(result.annotations) &&
+          result.annotations.length === preparedChanges.length
+        ) {
           for (let index = 0; index < preparedChanges.length; index += 1) {
             const change = preparedChanges[index]!;
             const authoritative = result.annotations[index]!;
@@ -415,17 +458,21 @@ export function useStrokeAnnotationActions({
             restoreAnnotationDeleted(change.annotation.id);
           }
         }
-        const stale = /changed|refresh/i.test(result.reason);
+        const reason = !result.ok ? result.reason : "Save failed.";
+        const stale = /changed|refresh/i.test(reason);
+        const timedOut = /timed out/i.test(reason);
         retryRef.current = stale ? null : commit;
         setMutationError({
           message: stale
             ? "That stroke changed elsewhere. The previous version was restored; reload before editing it."
-            : "Couldn’t save that stroke change. The previous version was restored. Try again.",
+            : timedOut
+              ? "Saving that stroke change timed out. The previous version was restored. Try again."
+              : "Couldn’t save that stroke change. The previous version was restored. Try again.",
           retryable: !stale,
         });
         console.warn("[draw:canvas:mutation-failed]", {
           mutationId,
-          reason: result.reason,
+          reason,
           annotationIds: preparedChanges.map((change) => change.annotation.id),
         });
       };
@@ -633,6 +680,24 @@ function confirmedPatch(
     revision: annotation.revision,
     updated_at: annotation.updated_at,
   };
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === "object" && "message" in error) {
+    return String((error as { message?: unknown }).message ?? "");
+  }
+  return typeof error === "string" ? error : "";
+}
+
+function isOfflineNetworkError(error: unknown): boolean {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return true;
+  }
+  if (error instanceof TypeError) return true;
+  return /failed to fetch|networkerror|network error|load failed|fetch failed|internet disconnected|err_internet_disconnected|err_network/i.test(
+    errorMessage(error),
+  );
 }
 
 function cryptoRandomUuid(): string {
