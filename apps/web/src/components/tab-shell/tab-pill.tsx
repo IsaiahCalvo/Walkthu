@@ -83,7 +83,7 @@ function DrawingTab({
         // Rename was only in Home's card menu; nothing inside an open
         // walkthrough could change its name.
         onDoubleClick={onRename}
-        className="h-full min-w-0 flex-1 cursor-grab truncate pl-[19px] text-left active:cursor-grabbing"
+        className="h-full min-w-0 flex-1 cursor-grab truncate pl-[19px] max-sm:pl-1 text-left active:cursor-grabbing"
       >
         {name}
       </button>

@@ -91,7 +91,9 @@ export function TabStrip({
     if (!strip || typeof ResizeObserver === "undefined") return;
     const measure = () =>
       setCompactHome(
-        drawings.length > 2 && strip.clientWidth < 168 + drawings.length * 180,
+        drawings.length > 0 &&
+          (strip.clientWidth < 520 ||
+            (drawings.length > 2 && strip.clientWidth < 168 + drawings.length * 180)),
       );
     measure();
     const observer = new ResizeObserver(measure);
