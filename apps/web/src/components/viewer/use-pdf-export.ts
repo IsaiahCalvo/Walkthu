@@ -6,6 +6,11 @@ import { createClient } from "@/utils/supabase/client";
 import { assembleFloorExportAnnotations } from "@/lib/pdf-export/assemble-floor-export";
 import { fetchConfirmedFloorAnnotationSnapshot } from "@/lib/pdf-export/annotation-snapshot";
 import { fetchConfirmedImportedPdfAnnotationEditSnapshot } from "@/lib/pdf-export/imported-edit-snapshot";
+import {
+  fetchConfirmedFloorNodeSnapshot,
+  mapFloorNodesToExportAnnotations,
+  mergeExportAnnotationsByPage,
+} from "@/lib/pdf-export/node-snapshot";
 import { withPdfExportDeadline } from "@/lib/pdf-export/deadline";
 import {
   assertCombinedPdfExportSnapshotBounds,
@@ -52,12 +57,18 @@ export function resolveActivePdfFloor(
     (candidate) => candidate.id === floor.active_asset_id,
   );
   if (!asset || asset.format !== "pdf") return null;
-  const descriptiveName = [title.trim(), floor.name.trim()]
-    .filter(Boolean)
-    .join(" - ");
+  const cleanTitle = title.trim();
+  const cleanFloor = floor.name.trim();
+  const includeFloor =
+    floors.length > 1 &&
+    cleanFloor.length > 0 &&
+    cleanFloor.toLowerCase() !== cleanTitle.toLowerCase();
+  const descriptiveName = includeFloor
+    ? [cleanTitle, cleanFloor].filter(Boolean).join(" - ")
+    : cleanTitle || cleanFloor;
   const baseName =
-    asset.original_filename?.replace(/\.pdf$/i, "") ||
     descriptiveName ||
+    asset.original_filename?.replace(/\.pdf$/i, "") ||
     "annotated";
   return {
     floorId: floor.id,
@@ -157,20 +168,32 @@ export function usePdfExport({
             signal,
             byteBudget,
           });
-          return { snapshot: annotations, importedEdits: edits };
+          const nodes = await fetchConfirmedFloorNodeSnapshot({
+            transport,
+            walkthroughId,
+            floorId: target.floorId,
+            signal,
+            byteBudget,
+          });
+          return { snapshot: annotations, importedEdits: edits, nodes };
         };
-        const { snapshot, importedEdits } = deviceSource
-          ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits }
+        const { snapshot, importedEdits, nodes } = deviceSource
+          ? { snapshot: deviceSource.annotations, importedEdits: deviceSource.importedEdits, nodes: [] }
           : await serverSnapshot();
         if (runRef.current !== run || signal.aborted) return;
         const layers = isWebFeatureOn("layers") ? getLayersSnapshot(walkthroughId).layers : null;
         const hidden = layers ? hiddenLayerIds(layers) : null;
-        const annotationsByPage = assembleFloorExportAnnotations(
+        const strokeAnnotationsByPage = assembleFloorExportAnnotations(
           snapshot,
           target.floorId,
           layers && hidden
             ? (record) => isOnHiddenLayer(record.stroke, layers, hidden)
             : undefined,
+        );
+        const nodeAnnotationsByPage = mapFloorNodesToExportAnnotations(nodes, target.floorId);
+        const annotationsByPage = mergeExportAnnotationsByPage(
+          strokeAnnotationsByPage,
+          nodeAnnotationsByPage,
         );
         assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
         const exportModule = await import("@/lib/pdf-export/download-export");
