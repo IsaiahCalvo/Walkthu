@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
+import { AuthTrustFooter } from "@/components/auth/auth-trust-footer";
 import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import {
   AUTH_CARD,
@@ -57,6 +58,7 @@ export default async function Home() {
             Sign in to your {SUITE_ACCOUNT_NAME} with Google, Microsoft or your
             email.
           </p>
+          <AuthTrustFooter />
         </div>
       </main>
     );

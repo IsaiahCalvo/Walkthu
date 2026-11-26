@@ -1,9 +1,12 @@
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { SIGN_IN_EMAIL_COOKIE } from "@/lib/sign-in-email-cookie";
+import { WALKTHRU_APP_URL } from "@/lib/legal-info";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
+import { AuthTrustFooter } from "@/components/auth/auth-trust-footer";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
 import {
@@ -32,6 +35,16 @@ import {
   signInWithOAuthAction,
   signUpAction,
 } from "./actions";
+
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: `Sign in to your ${SUITE_ACCOUNT_NAME} for Walkthru, Survey, and Plot.`,
+  openGraph: {
+    title: "Sign in — Walkthru",
+    description: `Sign in to your ${SUITE_ACCOUNT_NAME} for Walkthru, Survey, and Plot.`,
+    url: `${WALKTHRU_APP_URL}/auth`,
+  },
+};
 
 type AuthPageProps = {
   searchParams: Promise<{
@@ -131,6 +144,17 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
               defaultValue={domain ?? ""}
               className={AUTH_INPUT}
             />
+            <p className="mt-3 text-[12px] leading-[1.5] text-[var(--ink-muted)]">
+              By continuing you agree to the{" "}
+              <Link href="/terms" className={AUTH_LINK}>
+                Terms of Service
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className={AUTH_LINK}>
+                Privacy Policy
+              </Link>
+              .
+            </p>
             <button className={AUTH_PRIMARY}>Continue</button>
             {backToSignIn}
           </form>
@@ -231,6 +255,17 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 ))}
               </form>
             ) : null}
+            <p className="mt-3 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
+              By continuing you agree to the{" "}
+              <Link href="/terms" className={AUTH_LINK}>
+                Terms of Service
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className={AUTH_LINK}>
+                Privacy Policy
+              </Link>
+              .
+            </p>
             <p className="mt-3 text-center text-[12.5px]">
               <Link href={authHref("company")} className={AUTH_LINK}>
                 Sign in with your company&apos;s sign-in
@@ -265,6 +300,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
           The same {SUITE_ACCOUNT_NAME} works in Walkthru, Survey and Plot, on
           web and phone.
         </p>
+        <AuthTrustFooter />
       </div>
     </main>
   );
