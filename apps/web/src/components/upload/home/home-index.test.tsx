@@ -182,12 +182,32 @@ describe("HomeIndex", () => {
     expect(onJumpToTemplates).toHaveBeenCalledTimes(1);
   });
 
-  it("offers a way back when the search finds nothing", () => {
-    render(<HomeIndex {...baseProps()} />);
+  it("offers a way back when the search finds nothing and updates the heading count (#380)", () => {
+    render(
+      <HomeIndex
+        {...baseProps()}
+        walkthroughs={[
+          walkthrough({ id: "w1", name: "Pass28 Walk A", status: "field-ready" }),
+          walkthrough({ id: "w2", name: "Pass28 Walk B", status: "field-ready" }),
+          walkthrough({ id: "w3", name: "Other Walk", status: "draft" }),
+        ]}
+      />,
+    );
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 walkthroughs");
+
+    fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: "Pass28" } });
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 walkthroughs");
+
     fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: "zzz" } });
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("0 of 3 walkthroughs");
     expect(screen.getByText("No walkthroughs match.")).toBeTruthy();
+
     fireEvent.click(screen.getByRole("button", { name: "Show all walkthroughs" }));
     expect(screen.queryByText("No walkthroughs match.")).toBeNull();
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 walkthroughs");
+
+    fireEvent.click(screen.getByRole("button", { name: "Draft" }));
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 walkthroughs");
   });
 });
 

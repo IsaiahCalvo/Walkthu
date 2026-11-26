@@ -188,7 +188,9 @@ export function useTabActivation({
       "walkthrough.renamed",
       (e) => {
         if (!e.detail) return;
-        tabRef.current.openWalkthrough(e.detail.walkthroughId, e.detail.name);
+        tabRef.current.nameTabs(
+          new Map([[e.detail.walkthroughId, e.detail.name]]),
+        );
       },
     );
     const removeClose = addWalkthroughEventListener("walkthrough.close", (e) => {

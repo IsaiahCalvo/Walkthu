@@ -214,6 +214,27 @@ describe("walkthrough.open hydration queue", () => {
     expect(env.warmWalkthrough).toHaveBeenCalledWith("walk-early");
     expect(window.location.pathname).toBe("/walkthroughs/walk-early");
   });
+
+  it("updates open tab label on walkthrough.renamed without opening or switching tabs (#379)", () => {
+    const env = renderActivationHook({
+      tabs: [{ kind: "home" }],
+      activeIndex: 0,
+      viewerIds: [],
+    });
+
+    act(() => {
+      dispatchWalkthroughEvent("walkthrough.renamed", {
+        walkthroughId: "wt-home-rename",
+        name: "Pass28 Walk QA-edit",
+      });
+    });
+
+    expect(env.openWalkthrough).not.toHaveBeenCalled();
+    expect(env.nameTabs).toHaveBeenCalledWith(
+      new Map([["wt-home-rename", "Pass28 Walk QA-edit"]]),
+    );
+    expect(window.location.pathname).toBe("/");
+  });
 });
 
 function mockActivationEnvironment(currentPath: string) {
@@ -238,6 +259,7 @@ function renderActivationHook({
   const closeTab = vi.fn();
   const closeWalkthroughViewer = vi.fn();
   const openWalkthrough = vi.fn();
+  const nameTabs = vi.fn();
   const warmWalkthrough = vi.fn();
   const routerPush = vi.fn();
   const tab = {
@@ -245,7 +267,7 @@ function renderActivationHook({
     activeIndex,
     closeTab,
     openWalkthrough,
-    nameTabs: vi.fn(),
+    nameTabs,
     setActive: vi.fn(),
     reorderTabs: vi.fn(),
     applyHydratedTabs: vi.fn(),
@@ -266,6 +288,7 @@ function renderActivationHook({
     closeTab,
     closeWalkthroughViewer,
     openWalkthrough,
+    nameTabs,
     routerPush,
     warmWalkthrough,
   };
