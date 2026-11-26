@@ -51,20 +51,161 @@ export function getPopupPortalRoot() {
 export const POPUP_PLACEMENT: Placement = "top";
 export const POPUP_FALLBACK_PLACEMENTS: Placement[] = ["bottom", "right", "left"];
 export const POPUP_VIEWPORT_MARGIN = 10;
+export const POPUP_OBSTACLE_GAP = 8;
+
+export type RectBox = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+  height: number;
+};
+
+export type PopupObstacle = RectBox & {
+  side?: "top" | "right" | "bottom" | "left";
+};
+
+function rectBoxFromDomRect(rect: DOMRect | DOMRectReadOnly): RectBox {
+  return {
+    left: rect.left,
+    top: rect.top,
+    right: rect.right,
+    bottom: rect.bottom,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
+function rectsOverlap(a: RectBox, b: RectBox): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+export function getPopupObstacleRects(root?: ParentNode | null): PopupObstacle[] {
+  if (!root || typeof root.querySelectorAll !== "function") return [];
+  const docks = root.querySelectorAll<HTMLElement>('[data-testid="favorite-tools-dock"]');
+  const obstacles: PopupObstacle[] = [];
+  for (const dock of docks) {
+    if (dock.closest("[hidden]")) continue;
+    const rect = dock.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    const placement = dock.dataset.placement;
+    const side =
+      placement === "left" || placement === "right" || placement === "top" || placement === "bottom"
+        ? placement
+        : undefined;
+    obstacles.push({ ...rectBoxFromDomRect(rect), side });
+  }
+  return obstacles;
+}
+
+/**
+ * Computes per-side viewport padding so flip() and shift() keep the Node card
+ * inside the viewport, off the Node, and off floating controls (such as the
+ * right/left/bottom pinned-tools dock on a phone).
+ */
+export function computePopupBoundaryPadding({
+  viewport,
+  floating,
+  obstacles,
+  margin = POPUP_VIEWPORT_MARGIN,
+  obstacleGap = POPUP_OBSTACLE_GAP,
+}: {
+  viewport: RectBox | null;
+  floating: { width: number; height: number };
+  obstacles: readonly PopupObstacle[];
+  margin?: number;
+  obstacleGap?: number;
+}): { top: number; right: number; bottom: number; left: number } {
+  let top = margin;
+  let right = margin;
+  let bottom = margin;
+  let left = margin;
+
+  if (!viewport || viewport.width <= 0 || viewport.height <= 0 || obstacles.length === 0) {
+    return { top, right, bottom, left };
+  }
+
+  for (const obs of obstacles) {
+    if (obs.width <= 0 || obs.height <= 0 || !rectsOverlap(viewport, obs)) continue;
+    const inferredSide =
+      obs.side ??
+      (obs.height >= obs.width
+        ? obs.left + obs.width / 2 >= viewport.left + viewport.width / 2
+          ? "right"
+          : "left"
+        : obs.top + obs.height / 2 >= viewport.top + viewport.height / 2
+          ? "bottom"
+          : "top");
+
+    if (inferredSide === "right") {
+      right = Math.max(right, viewport.right - obs.left + obstacleGap);
+    } else if (inferredSide === "left") {
+      left = Math.max(left, obs.right - viewport.left + obstacleGap);
+    } else if (inferredSide === "bottom") {
+      bottom = Math.max(bottom, viewport.bottom - obs.top + obstacleGap);
+    } else {
+      top = Math.max(top, obs.bottom - viewport.top + obstacleGap);
+    }
+  }
+
+  // Never squeeze the safe box narrower or shorter than the floating card
+  // itself, so Floating UI never oscillates on ultra-narrow viewports.
+  const maxHorizontal = Math.max(margin * 2, viewport.width - floating.width);
+  if (left + right > maxHorizontal) {
+    const extraLeft = Math.max(0, left - margin);
+    const extraRight = Math.max(0, right - margin);
+    const availableExtra = Math.max(0, maxHorizontal - margin * 2);
+    const totalExtra = extraLeft + extraRight;
+    if (totalExtra > 0) {
+      const scale = availableExtra / totalExtra;
+      left = margin + extraLeft * scale;
+      right = margin + extraRight * scale;
+    }
+  }
+
+  const maxVertical = Math.max(margin * 2, viewport.height - floating.height);
+  if (top + bottom > maxVertical) {
+    const extraTop = Math.max(0, top - margin);
+    const extraBottom = Math.max(0, bottom - margin);
+    const availableExtra = Math.max(0, maxVertical - margin * 2);
+    const totalExtra = extraTop + extraBottom;
+    if (totalExtra > 0) {
+      const scale = availableExtra / totalExtra;
+      top = margin + extraTop * scale;
+      bottom = margin + extraBottom * scale;
+    }
+  }
+
+  return { top, right, bottom, left };
+}
 
 export function popupPlacementMiddleware({
   gap,
   boundary,
   arrowElement,
+  getObstacles,
+  getViewportRect,
 }: {
   gap: number;
   boundary?: HTMLElement;
   arrowElement?: SVGSVGElement | null;
+  getObstacles?: () => readonly PopupObstacle[];
+  getViewportRect?: () => RectBox | null;
 }): Middleware[] {
+  const resolvePadding = (floating: { width: number; height: number }) => {
+    const obstacles = getObstacles?.() ?? [];
+    if (obstacles.length === 0) return POPUP_VIEWPORT_MARGIN;
+    const viewport =
+      getViewportRect?.() ??
+      (boundary ? rectBoxFromDomRect(boundary.getBoundingClientRect()) : null);
+    return computePopupBoundaryPadding({ viewport, floating, obstacles });
+  };
+
   return [
     offset(gap),
-    flip({
-      padding: POPUP_VIEWPORT_MARGIN,
+    flip((state) => ({
+      padding: resolvePadding(state.rects.floating),
       boundary,
       fallbackPlacements: POPUP_FALLBACK_PLACEMENTS,
       // Judge a side by the room out from the node only; shift() below keeps
@@ -73,11 +214,14 @@ export function popupPlacementMiddleware({
       // Survey moves to the next side only when the card fits there; when no
       // side fits, keep the side with the most room.
       fallbackStrategy: "bestFit",
-    }),
+    })),
     // Slide along the node's side only (never across it), so the card stays
-    // inside the viewport and off the node. The default crossAxis:false is
-    // what keeps it from sliding over the node.
-    shift({ padding: POPUP_VIEWPORT_MARGIN, boundary }),
+    // inside the viewport, off the node, and off the floating tool dock. The
+    // default crossAxis:false is what keeps it from sliding over the node.
+    shift((state) => ({
+      padding: resolvePadding(state.rects.floating),
+      boundary,
+    })),
     ...(arrowElement ? [arrow({ element: arrowElement })] : []),
   ];
 }
@@ -144,17 +288,35 @@ export function usePopupFloatingPosition({
     [],
   );
 
-  const middleware = useMemo(
-    () =>
-      popupPlacementMiddleware({
-        gap: pinGapPx,
-        boundary:
-          pinElement?.closest<HTMLElement>('[data-testid="viewer-viewport"]') ??
-          undefined,
-        arrowElement,
-      }),
-    [arrowElement, pinElement, pinGapPx],
-  );
+  const middleware = useMemo(() => {
+    const boundary =
+      pinElement?.closest<HTMLElement>('[data-testid="viewer-viewport"]') ??
+      undefined;
+    const portalScope =
+      boundary?.closest<HTMLElement>("[data-popup-portal]") ??
+      pinElement?.closest<HTMLElement>("[data-popup-portal]") ??
+      portalRoot;
+
+    return popupPlacementMiddleware({
+      gap: pinGapPx,
+      boundary,
+      arrowElement,
+      getObstacles: () => getPopupObstacleRects(portalScope),
+      getViewportRect: () =>
+        boundary
+          ? rectBoxFromDomRect(boundary.getBoundingClientRect())
+          : typeof window !== "undefined"
+            ? {
+                left: 0,
+                top: 0,
+                right: window.innerWidth,
+                bottom: window.innerHeight,
+                width: window.innerWidth,
+                height: window.innerHeight,
+              }
+            : null,
+    });
+  }, [arrowElement, pinElement, pinGapPx, portalRoot]);
 
   const { refs, floatingStyles, context, placement } = useFloating({
     open: true,

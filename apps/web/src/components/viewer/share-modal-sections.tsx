@@ -109,7 +109,8 @@ export function PublicLinksSection({
             type="button"
             onClick={onCreate}
             disabled={busy}
-            className={buttonClass("primary")}
+            data-tone="accent"
+            className={buttonClass("primary", "md")}
           >
             Create link
           </button>
