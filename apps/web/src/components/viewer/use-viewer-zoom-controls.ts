@@ -65,7 +65,26 @@ export function useViewerZoomControls({
       const cw = viewport.clientWidth;
       const ch = viewport.clientHeight;
       const cx = cw / 2;
-      const cy = ch / 2;
+      let cy = ch / 2;
+      if (activePageKey && zoomLayerRef?.current) {
+        const pages = zoomLayerRef.current.querySelectorAll<HTMLElement>("[data-page-key]");
+        let activePageEl: HTMLElement | null = null;
+        for (const candidate of pages) {
+          if (candidate.dataset.pageKey === activePageKey) {
+            activePageEl = candidate;
+            break;
+          }
+        }
+        if (activePageEl) {
+          const vpRect = viewport.getBoundingClientRect();
+          const pageRect = activePageEl.getBoundingClientRect();
+          const visTop = Math.max(pageRect.top, vpRect.top);
+          const visBottom = Math.min(pageRect.bottom, vpRect.bottom);
+          if (visBottom > visTop && vpRect.height > 0) {
+            cy = (visTop + visBottom) / 2 - vpRect.top;
+          }
+        }
+      }
 
       const prev = transformRef.current;
       const newScale = clamp(
@@ -118,12 +137,14 @@ export function useViewerZoomControls({
       });
     },
     [
+      activePageKey,
       applyLiveTransform,
       debugLogs,
       layerNaturalRef,
       notifyViewerInteraction,
       transformRef,
       viewportRef,
+      zoomLayerRef,
       zoomPerfRef,
     ],
   );

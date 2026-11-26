@@ -66,16 +66,26 @@ export function installCanvasTouchNavigation(host: HTMLElement, options: Options
     flush();
     start = touches.length ? { ...sample(touches.slice(0, 2)), ids: touches.slice(0, 2).map(t => t.identifier), transform: options.getTransform() } : null;
   };
+  const isInteractiveTouchTarget = (target: EventTarget | null) =>
+    Boolean(
+      target &&
+        typeof (target as Element).closest === "function" &&
+        (target as Element).closest("button, input, a, textarea, select, [data-no-pan], [data-pin-id]"),
+    );
   const down = (event: TouchEvent) => {
     if (!enabled()) return;
-    for (const touch of Array.from(event.changedTouches ?? event.targetTouches)) owned.add(touch.identifier);
+    const changed = Array.from(event.changedTouches ?? event.targetTouches);
+    const touchesAfterAdd = [...points(event), ...changed.filter((t) => !owned.has(t.identifier))];
+    if (touchesAfterAdd.length === 1 && isInteractiveTouchTarget(event.target)) {
+      return;
+    }
+    for (const touch of changed) owned.add(touch.identifier);
     const touches = points(event);
     if (touches.length >= 2) {
       beginPinch();
       event.preventDefault();
       if (!start || start.ids.length !== 2) rebase(touches);
     } else if (touches.length === 1 && options.canPan?.() && !heldAfterPinch) {
-      event.preventDefault();
       rebase(touches);
     }
   };
