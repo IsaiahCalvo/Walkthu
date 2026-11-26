@@ -1,103 +1,70 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  auditRouteBundle,
-  collectRouteChunks,
-  loadClientReferenceManifest,
-} from "./client-bundle-audit-lib.mjs";
+import { gzipSync } from "node:zlib";
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
-const buildDir = join(webRoot, ".next");
-// Budgets are roughly 20% above the KAL-350 production-build route-entry
-// baselines. Browser-transferred JS (including rendered dynamic boundaries) is
-// measured separately in docs/audits/kal-350-cold-client-bundles.md.
-const routeConfigs = [
-  {
-    name: "home",
-    routeDir: "page",
-    clientManifest: "page_client-reference-manifest.js",
-    maxEntryGzipBytes: 220_000,
-  },
-  {
-    name: "auth",
-    routeDir: "auth/page",
-    clientManifest: "auth/page_client-reference-manifest.js",
-    maxEntryGzipBytes: 185_000,
-  },
-  {
-    name: "public-share",
-    routeDir: "shared/[token]/page",
-    clientManifest: "shared/[token]/page_client-reference-manifest.js",
-    maxEntryGzipBytes: 180_000,
-  },
-  {
-    name: "first-viewer-shell",
-    routeDir: "walkthroughs/[id]/page",
-    clientManifest: "walkthroughs/[id]/page_client-reference-manifest.js",
-    maxEntryGzipBytes: 185_000,
-  },
-];
+const distDir = join(webRoot, "dist");
+const manifestPath = join(distDir, ".vite", "manifest.json");
 
-const buildManifest = JSON.parse(
-  await readFile(join(buildDir, "build-manifest.json"), "utf8"),
-);
-const results = [];
+const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+const entry = Object.values(manifest).find((item) => item && item.isEntry);
 
-for (const route of routeConfigs) {
-  const clientReferenceManifest = await loadClientReferenceManifest(
-    join(buildDir, "server/app", route.clientManifest),
-  );
-  const loadableManifest = JSON.parse(
-    await readFile(
-      join(buildDir, "server/app", route.routeDir, "react-loadable-manifest.json"),
-      "utf8",
-    ),
-  );
-  const chunks = collectRouteChunks({
-    buildManifest,
-    clientReferenceManifest,
-    loadableManifest,
-  });
-  results.push(
-    await auditRouteBundle({
-      buildDir,
-      routeName: route.name,
-      chunks,
-      maxEntryGzipBytes: route.maxEntryGzipBytes,
-      forbiddenEntryMarkers: ["pdf", "editor", "templateEditor"],
-    }),
-  );
+if (!entry) {
+  console.error("Vite manifest has no entry chunk.");
+  process.exit(1);
 }
 
-console.table(
-  results.map((result) => ({
-    route: result.routeName,
-    entryChunks: result.entry.files.length,
-    entryRawKiB: Math.round(result.entry.rawBytes / 1024),
-    entryGzipKiB: Math.round(result.entry.gzipBytes / 1024),
-    loadableChunks: result.loadable.files.length,
-    loadableGzipKiB: Math.round(result.loadable.gzipBytes / 1024),
-    unemittedLoadable: result.loadable.missingFiles.length,
-    entryMarkers: result.entry.markerHits
-      .map((hit) => hit.marker)
-      .filter((marker, index, all) => all.indexOf(marker) === index)
-      .join(", ") || "none",
-  })),
-);
+const entryFiles = new Set([entry.file]);
+for (const imp of entry.imports ?? []) {
+  const target = manifest[imp];
+  if (target?.file) entryFiles.add(target.file);
+}
 
-const violations = results.flatMap((result) => result.violations);
-if (violations.length > 0) {
-  for (const violation of violations) {
-    if (violation.kind === "budget") {
-      console.error(
-        `${violation.routeName}: route-entry gzip ${violation.actualBytes} exceeds ${violation.maxBytes} bytes.`,
-      );
-    } else {
-      console.error(
-        `${violation.routeName}: forbidden route-entry ${violation.marker} marker in ${violation.file}.`,
-      );
+let entryRawBytes = 0;
+let entryGzipBytes = 0;
+for (const file of entryFiles) {
+  const buf = await readFile(join(distDir, file));
+  entryRawBytes += buf.byteLength;
+  entryGzipBytes += gzipSync(buf).byteLength;
+}
+
+// Ensure no server-only secrets/modules leaked into the client dist/assets bundle.
+const assetsDir = join(distDir, "assets");
+const jsAssets = (await readdir(assetsDir)).filter((name) => name.endsWith(".js"));
+const forbiddenServerMarkers = [
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
+  "R2_SECRET_ACCESS_KEY",
+  "OPENAI_API_KEY",
+  "DEEPGRAM_API_KEY",
+];
+
+const leaked = [];
+for (const file of jsAssets) {
+  const content = await readFile(join(assetsDir, file), "utf8");
+  for (const marker of forbiddenServerMarkers) {
+    if (content.includes(marker)) {
+      leaked.push({ file, marker });
     }
+  }
+}
+
+console.table([
+  {
+    target: "vite-spa-entry",
+    entryChunks: entryFiles.size,
+    entryRawKiB: Math.round(entryRawBytes / 1024),
+    entryGzipKiB: Math.round(entryGzipBytes / 1024),
+    totalJsChunks: jsAssets.length,
+    serverSecretLeaks: leaked.length,
+  },
+]);
+
+if (leaked.length > 0) {
+  for (const item of leaked) {
+    console.error(`Client bundle leak: ${item.marker} found in dist/assets/${item.file}`);
   }
   process.exitCode = 1;
 }

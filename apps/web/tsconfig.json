@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
+    "target": "ES2022",
     "lib": ["dom", "dom.iterable", "esnext"],
+    "types": ["vite/client", "node"],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -13,22 +14,24 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "next": ["./src/lib/web-runtime/types.ts"],
+      "next/navigation": ["./src/lib/web-runtime/navigation.tsx"],
+      "next/link": ["./src/lib/web-runtime/link.tsx"],
+      "next/dynamic": ["./src/lib/web-runtime/dynamic.tsx"],
+      "next/headers": ["./src/lib/web-runtime/headers.ts"],
+      "next/server": ["./src/lib/web-runtime/server.ts"],
+      "next/cache": ["./src/lib/web-runtime/cache.ts"],
+      "server-only": ["./src/test/server-only.ts"]
     }
   },
   "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "functions/**/*.ts",
+    "vite.config.ts",
+    "vitest.config.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "dist", ".next"]
 }

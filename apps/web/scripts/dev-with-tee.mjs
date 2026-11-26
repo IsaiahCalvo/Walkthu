@@ -47,7 +47,7 @@ const logFile = path.join(logsDir, "dev-server.log");
 const logStream = fs.createWriteStream(logFile, { flags: "w" });
 
 const isWin = process.platform === "win32";
-const child = spawn("npx", ["next", "dev"], {
+const child = spawn("npx", ["vite"], {
   stdio: ["inherit", "pipe", "pipe"],
   shell: isWin,
   env: process.env,
