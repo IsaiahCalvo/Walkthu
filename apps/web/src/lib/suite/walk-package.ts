@@ -190,7 +190,14 @@ export function buildWalkPackage(input: WalkPackageInput): {
     input.pages.map((page, position) => [pageKey(page.floorId, page.pageIndex), pages[position]!]),
   );
   const categoryById = new Map(input.categories.map((category) => [category.id, category]));
-  const items: KvjobItem[] = [];
+  const pageOrderById = new Map<string, number>(pages.map((page, index) => [page.pageId, index]));
+  const eligible: Array<{
+    node: WalkPackageNodeInput;
+    page: KvjobPage;
+    pageOrderIndex: number;
+    categoryName: string;
+    categoryEntryId: string | undefined;
+  }> = [];
   let plainNodes = 0;
   let noPage = 0;
   for (const node of input.nodes) {
@@ -205,8 +212,24 @@ export function buildWalkPackage(input: WalkPackageInput): {
       noPage += 1;
       continue;
     }
-    items.push(itemOf(node, page, categoryName, text(category.libraryEntryId)));
+    eligible.push({
+      node,
+      page,
+      pageOrderIndex: pageOrderById.get(page.pageId) ?? Number.MAX_SAFE_INTEGER,
+      categoryName,
+      categoryEntryId: text(category.libraryEntryId),
+    });
   }
+  const suiteIdByNodeId = resolveUniqueSuiteIds(eligible);
+  const items: KvjobItem[] = eligible.map((entry) =>
+    itemOf(
+      entry.node,
+      entry.page,
+      entry.categoryName,
+      entry.categoryEntryId,
+      suiteIdByNodeId.get(entry.node.id) ?? entry.node.id,
+    ),
+  );
   const address = text(input.walk.address);
   const notes = (input.notes ?? []).map((note) => note.trim()).filter(Boolean);
   const pkg: KvjobPackage = {
@@ -229,11 +252,57 @@ export function buildWalkPackage(input: WalkPackageInput): {
   return { package: pkg, library: walkPackageLibrary(items), left: { plainNodes, noPage } };
 }
 
+/**
+ * Guarantees every item in one `.kvjob` export carries a distinct `suiteId`.
+ * Normally each copied node already has its own `suite_device_id`, but pages
+ * duplicated before that fix can still share one; keep the shared id on the
+ * original node (matching `id === suiteDeviceId`, else the earliest non-added
+ * page) and give colliding copies their own unique `node.id`.
+ */
+function resolveUniqueSuiteIds(
+  entries: ReadonlyArray<{ node: WalkPackageNodeInput; pageOrderIndex: number }>,
+): Map<string, string> {
+  const byRequested = new Map<
+    string,
+    Array<{ node: WalkPackageNodeInput; pageOrderIndex: number }>
+  >();
+  for (const entry of entries) {
+    const requested = text(entry.node.suiteDeviceId) ?? entry.node.id;
+    const list = byRequested.get(requested);
+    if (list) list.push(entry);
+    else byRequested.set(requested, [entry]);
+  }
+
+  const resolved = new Map<string, string>();
+  for (const [requested, group] of byRequested) {
+    if (group.length === 1) {
+      resolved.set(group[0]!.node.id, requested);
+      continue;
+    }
+    const sorted = [...group].sort((a, b) => {
+      const aOwn = a.node.id === requested ? 0 : 1;
+      const bOwn = b.node.id === requested ? 0 : 1;
+      if (aOwn !== bOwn) return aOwn - bOwn;
+      const aAdded = a.node.pageIndex > 1_000_000 ? 1 : 0;
+      const bAdded = b.node.pageIndex > 1_000_000 ? 1 : 0;
+      if (aAdded !== bAdded) return aAdded - bAdded;
+      if (a.pageOrderIndex !== b.pageOrderIndex) return a.pageOrderIndex - b.pageOrderIndex;
+      return a.node.id.localeCompare(b.node.id);
+    });
+    resolved.set(sorted[0]!.node.id, requested);
+    for (let i = 1; i < sorted.length; i += 1) {
+      resolved.set(sorted[i]!.node.id, sorted[i]!.node.id);
+    }
+  }
+  return resolved;
+}
+
 function itemOf(
   node: WalkPackageNodeInput,
   page: KvjobPage,
   categoryName: string,
   categoryEntryId: string | undefined,
+  suiteId: string,
 ): KvjobItem {
   // The node's own place wins; its page gives the rest.
   const building = text(node.building) ?? page.building;
@@ -243,7 +312,7 @@ function itemOf(
   return {
     // The database sets the shared id the first time a node has a Category;
     // until then the node's own id is its shared id (SUITE-RULES).
-    suiteId: text(node.suiteDeviceId) ?? node.id,
+    suiteId,
     tag: node.title.trim(),
     library: { ...(categoryEntryId ? { categoryEntryId } : {}), categoryName },
     pageId: page.pageId,

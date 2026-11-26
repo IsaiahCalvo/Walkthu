@@ -204,4 +204,25 @@ describe("WalkthroughThumbnail PDF hydration", () => {
       vi.useRealTimers();
     }
   });
+
+  it("rotates a server thumbnail when page 1 is turned 90 degrees", () => {
+    const { container } = render(
+      <WalkthroughThumbnail
+        walkthroughId="walkthrough-rotated"
+        thumbnail={{
+          format: "jpeg",
+          signedUrl: "/api/floor-assets/a1/preview",
+          originalFilename: "first-page.jpg",
+          width: 1100,
+          height: 850,
+          rotation: 90,
+        }}
+      />,
+    );
+
+    const img = container.querySelector("img")!;
+    expect(img.getAttribute("data-thumbnail-rotation")).toBe("90");
+    expect(img.style.transform).toContain("rotate(90deg)");
+    expect(img.parentElement?.style.aspectRatio).toBe("850 / 1100");
+  });
 });

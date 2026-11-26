@@ -1,20 +1,25 @@
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { connection } from "next/server";
-import { getCurrentUser, getCurrentUserProfile } from "@/lib/auth";
+import { getCurrentUserProfile, getCurrentUserResult } from "@/lib/auth";
+import { SESSION_CHECK_UNAVAILABLE_MESSAGE } from "@/lib/auth-errors";
+import { renderToStaticMarkup } from "react-dom/server";
 import Home from "./page";
 
 vi.mock("next/server", () => ({
   connection: vi.fn(async () => undefined),
 }));
 vi.mock("@/lib/auth", () => ({
-  getCurrentUser: vi.fn(async () => ({
-    id: "user-1",
-    email: "stale@example.com",
-    displayName: "Stale owner",
-    preferences: {},
-    accountPlan: "free",
-    billingPlanId: "free",
+  getCurrentUserResult: vi.fn(async () => ({
+    user: {
+      id: "user-1",
+      email: "stale@example.com",
+      displayName: "Stale owner",
+      preferences: {},
+      accountPlan: "free",
+      billingPlanId: "free",
+    },
+    transientError: false,
   })),
   getCurrentUserProfile: vi.fn(async () => ({
     id: "user-1",
@@ -63,7 +68,7 @@ describe("Home page", () => {
       };
     }>;
 
-    expect(getCurrentUser).toHaveBeenCalledTimes(1);
+    expect(getCurrentUserResult).toHaveBeenCalledTimes(1);
     expect(getCurrentUserProfile).toHaveBeenCalledTimes(1);
     expect(element.props.user).toMatchObject({
       email: "owner@example.com",
@@ -83,5 +88,17 @@ describe("Home page", () => {
       email: "stale@example.com",
       verifiedDeletionEmail: null,
     });
+  });
+
+  it("explains why the user sees the sign-in screen when session verification hits a transient outage", async () => {
+    vi.mocked(getCurrentUserResult).mockResolvedValueOnce({
+      user: null,
+      transientError: true,
+    });
+
+    const element = (await Home()) as ReactElement;
+    const html = renderToStaticMarkup(element);
+    expect(html).toContain('role="alert"');
+    expect(html).toContain(SESSION_CHECK_UNAVAILABLE_MESSAGE);
   });
 });

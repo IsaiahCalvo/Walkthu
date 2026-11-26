@@ -1,4 +1,10 @@
 import { redirect } from "next/navigation";
+import {
+  isAuthTransientServiceError,
+  SESSION_CHECK_TIMEOUT_MS,
+  SESSION_CHECK_UNAVAILABLE_MESSAGE,
+  withAuthTimeout,
+} from "@/lib/auth-errors";
 import { safeNextPath } from "@/lib/auth-redirect";
 import { createClient } from "@/utils/supabase/server";
 import {
@@ -29,15 +35,36 @@ export type CurrentUserProfile = CurrentUser & {
   preferences: UserPreferences;
 };
 
-export async function getCurrentUser(): Promise<CurrentUser | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
+export type CurrentUserResult = {
+  user: CurrentUser | null;
+  /** True when the session check failed due to a timeout, 5xx, or network outage. */
+  transientError: boolean;
+};
 
-  if (error || !data?.claims?.sub) {
-    return null;
+export async function getCurrentUserResult(): Promise<CurrentUserResult> {
+  const supabase = await createClient({ timeoutMs: SESSION_CHECK_TIMEOUT_MS });
+  let data: { claims?: Record<string, unknown> } | null = null;
+  let error: unknown = null;
+
+  try {
+    const response = await withAuthTimeout(
+      supabase.auth.getClaims(),
+      SESSION_CHECK_TIMEOUT_MS,
+    );
+    data = response.data as { claims?: Record<string, unknown> } | null;
+    error = response.error;
+  } catch (thrown) {
+    error = thrown;
   }
 
-  const claims = data.claims as Record<string, unknown>;
+  if (error || !data?.claims?.sub) {
+    return {
+      user: null,
+      transientError: Boolean(error && isAuthTransientServiceError(error)),
+    };
+  }
+
+  const claims = data.claims;
   const emailClaim = claims.email;
   const meta = (claims.user_metadata ?? {}) as Record<string, unknown>;
   const appMeta = (claims.app_metadata ?? {}) as Record<string, unknown>;
@@ -46,47 +73,70 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const email = typeof emailClaim === "string" ? emailClaim : null;
 
   return {
-    id: data.claims.sub,
-    email,
-    displayName,
-    preferences: parseUserPreferences(meta.preferences),
-    accountPlan: accountPlanFromMetadata(meta, email, process.env, appMeta),
-    billingPlanId: billingPlanIdFromMetadata(meta, email, process.env, appMeta),
-    isGuest: claims.is_anonymous === true,
+    user: {
+      id: String(claims.sub),
+      email,
+      displayName,
+      preferences: parseUserPreferences(meta.preferences),
+      accountPlan: accountPlanFromMetadata(meta, email, process.env, appMeta),
+      billingPlanId: billingPlanIdFromMetadata(meta, email, process.env, appMeta),
+      isGuest: claims.is_anonymous === true,
+    },
+    transientError: false,
   };
+}
+
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  const { user } = await getCurrentUserResult();
+  return user;
 }
 
 // Reads `user_metadata.display_name` and `user_metadata.preferences` off
 // `auth.getUser()`. Costs one extra network round-trip vs `getClaims()`, so
 // it's only used by Settings — `getCurrentUser` stays cheap for routes.
 export async function getCurrentUserProfile(): Promise<CurrentUserProfile | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) return null;
-  const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
-  const appMeta = (data.user.app_metadata ?? {}) as Record<string, unknown>;
-  const displayName =
-    typeof meta.display_name === "string" ? meta.display_name : null;
-  const preferences = parseUserPreferences(meta.preferences);
-  const email = data.user.email ?? null;
-  return {
-    id: data.user.id,
-    email,
-    displayName,
-    preferences,
-    accountPlan: accountPlanFromMetadata(meta, email, process.env, appMeta),
-    billingPlanId: billingPlanIdFromMetadata(meta, email, process.env, appMeta),
-  };
+  const supabase = await createClient({ timeoutMs: SESSION_CHECK_TIMEOUT_MS });
+  try {
+    const { data, error } = await withAuthTimeout(
+      supabase.auth.getUser(),
+      SESSION_CHECK_TIMEOUT_MS,
+    );
+    if (error || !data?.user) return null;
+    const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+    const appMeta = (data.user.app_metadata ?? {}) as Record<string, unknown>;
+    const displayName =
+      typeof meta.display_name === "string" ? meta.display_name : null;
+    const preferences = parseUserPreferences(meta.preferences);
+    const email = data.user.email ?? null;
+    return {
+      id: data.user.id,
+      email,
+      displayName,
+      preferences,
+      accountPlan: accountPlanFromMetadata(meta, email, process.env, appMeta),
+      billingPlanId: billingPlanIdFromMetadata(meta, email, process.env, appMeta),
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** The signed-in user, or a trip to sign-in. `returnTo` is the page to come
  * back to after signing in (a walkthrough link opened while signed out). */
 export async function requireUser(returnTo?: string): Promise<CurrentUser> {
-  const user = await getCurrentUser();
+  const { user, transientError } = await getCurrentUserResult();
 
   if (!user) {
     const next = safeNextPath(returnTo);
-    redirect(next === "/" ? "/auth" : `/auth?next=${encodeURIComponent(next)}`);
+    const params = new URLSearchParams();
+    if (transientError) {
+      params.set("error", SESSION_CHECK_UNAVAILABLE_MESSAGE);
+    }
+    if (next !== "/") {
+      params.set("next", next);
+    }
+    const query = params.toString();
+    redirect(query ? `/auth?${query}` : "/auth");
   }
 
   return user;

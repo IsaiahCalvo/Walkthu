@@ -6,6 +6,7 @@ import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
+import { SignInForm } from "@/components/auth/sign-in-form";
 import {
   AUTH_CARD,
   AUTH_COLUMN,
@@ -173,37 +174,12 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
                 <button className={AUTH_PRIMARY}>Create account</button>
               </form>
             ) : (
-              <form action={signInAction}>
-                {nextField}
-                <h1 className={AUTH_TITLE}>Welcome back</h1>
-                <p className={AUTH_SUB}>Sign in to your {SUITE_ACCOUNT_NAME}</p>
-                {errorBox}
-                <label className={AUTH_LABEL} htmlFor="signin-email">
-                  Email
-                </label>
-                <input
-                  id="signin-email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  defaultValue={typedEmail}
-                  placeholder="you@example.com"
-                  className={AUTH_INPUT}
-                />
-                <label className={AUTH_LABEL} htmlFor="signin-password">
-                  Password
-                </label>
-                <input
-                  id="signin-password"
-                  name="password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  className={AUTH_INPUT}
-                />
-                <button className={AUTH_PRIMARY}>Sign in</button>
-              </form>
+              <SignInForm
+                action={signInAction}
+                next={next}
+                typedEmail={typedEmail}
+                serverError={error}
+              />
             )}
 
             <div

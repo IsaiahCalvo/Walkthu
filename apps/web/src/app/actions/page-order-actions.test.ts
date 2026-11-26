@@ -147,4 +147,20 @@ describe("copyPageAction", () => {
     expect(rpc).not.toHaveBeenCalled();
     expect(copy).not.toHaveBeenCalled();
   });
+
+  it("assigns a fresh suite_device_id in the copy_walkthrough_pages_internal migration", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const sql = readFileSync(
+      resolve(
+        process.cwd(),
+        "../../supabase/migrations/20261126170000_copy_page_fresh_suite_device_id.sql",
+      ),
+      "utf8",
+    );
+    expect(sql).toContain("create or replace function private.copy_walkthrough_pages_internal");
+    expect(sql).toContain(
+      "'suite_device_id',case when v_node.suite_device_id is not null or v_node.node_type_id is not null then v_id else null end",
+    );
+  });
 });
