@@ -66,5 +66,9 @@ export function shouldIgnoreViewerHotkeyTarget(
     return true;
   }
 
-  return Boolean(element.closest?.("[contenteditable='true']"));
+  return Boolean(
+    element.closest?.(
+      "[contenteditable='true'], [data-testid='global-workspace-panel'][data-open='true']",
+    ),
+  );
 }

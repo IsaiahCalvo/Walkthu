@@ -41,6 +41,7 @@ import {
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
+import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
@@ -500,6 +501,7 @@ export function HomeTabContent({
         setActionNotice({ kind: "error", text: `Couldn’t duplicate: ${result.reason}` });
         return;
       }
+      await copyLiveThumbnail(walkthrough.id, result.walkthroughId).catch(() => {});
       setActionNotice(null);
       router.refresh();
     } catch {
