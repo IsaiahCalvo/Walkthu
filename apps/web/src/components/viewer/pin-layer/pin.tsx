@@ -315,16 +315,37 @@ export function Pin({
     dispatch({ type: "POPUP_OPENED", pinId });
   }
 
+  function togglePinSelection({
+    shiftKey,
+    altKey,
+  }: {
+    shiftKey: boolean;
+    altKey: boolean;
+  }) {
+    if (!shiftKey && !altKey) return;
+    const selectionMode = altKey ? "subtract" : isSelected ? "subtract" : "add";
+    dispatch({
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: [pinId],
+      annotationIds: [],
+      selectionMode,
+    });
+  }
+
   function onClick(e: React.MouseEvent) {
     e.stopPropagation();
     // Pointer capture can send a click to the node after it has been dragged.
     if (draggedRef.current || e.detail > 1) return;
+    if (activeTool !== "eraser" && (e.shiftKey || e.altKey)) {
+      togglePinSelection({ shiftKey: e.shiftKey, altKey: e.altKey });
+      return;
+    }
     activatePin();
   }
 
   function onDoubleClick(e: React.MouseEvent) {
     e.stopPropagation();
-    if (activeTool === "eraser" || draggedRef.current) return;
+    if (activeTool === "eraser" || draggedRef.current || e.shiftKey || e.altKey) return;
     dispatch({ type: "POPUP_OPENED", pinId });
   }
 
@@ -405,6 +426,7 @@ export function Pin({
     <div
       ref={reportMount}
       data-pin-id={pinId}
+      data-selected={isSelected ? "true" : "false"}
       data-no-pan
       role="button"
       aria-label={/^node\b/i.test(title.trim()) ? title : `Node ${title}`}
@@ -418,6 +440,10 @@ export function Pin({
         if (e.key !== "Enter" && e.key !== " ") return;
         e.preventDefault();
         e.stopPropagation();
+        if (activeTool !== "eraser" && (e.shiftKey || e.altKey)) {
+          togglePinSelection({ shiftKey: e.shiftKey, altKey: e.altKey });
+          return;
+        }
         activatePin();
       }}
       onMouseEnter={() => setIsHovered(true)}

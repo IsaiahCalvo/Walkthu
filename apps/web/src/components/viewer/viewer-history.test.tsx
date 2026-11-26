@@ -122,6 +122,29 @@ describe("ViewerHistoryProvider", () => {
     });
     expect(log).toEqual(["node:undo:move"]);
   });
+
+  it("drains Ctrl+Z pressed while an annotation create holds the mutation gate (#422)", async () => {
+    const log: string[] = [];
+    const getApi = renderHistory({
+      annotation: recordingHandler(log, "annotation"),
+    });
+
+    act(() => {
+      expect(getApi().mutationGate?.tryAcquire()).toBe(true);
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "z", ctrlKey: true }),
+      );
+    });
+    expect(log).toEqual([]);
+
+    await act(async () => {
+      getApi().mutationGate?.release();
+      getApi().commit("annotation", command("highlighter"));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(log).toEqual(["annotation:undo:highlighter"]);
+  });
 });
 
 describe("replayViewerHistoryStep", () => {

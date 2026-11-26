@@ -19,4 +19,9 @@ describe("Survey lasso host geometry",()=>{
   expect(resolveLassoSelection([ink],box(9.5,9.5,90.5,90.5),"window")).toEqual([]);
   expect(resolveLassoSelection([ink],box(8,8,92,92),"window")).toEqual(["ink"]);
  });
+ it("extracts the enclosed loop when a freehand lasso crosses back over its starting tail",()=>{
+  const selfCrossingLoop=[{x:5,y:15},{x:60,y:15},{x:60,y:60},{x:15,y:60},{x:15,y:5}];
+  expect(resolveLassoSelection([node],selfCrossingLoop,"window")).toEqual(["node"]);
+  expect(resolveLassoSelection([node],selfCrossingLoop,"crossing")).toEqual(["node"]);
+ });
 });

@@ -51,6 +51,14 @@ export function useUndoStack<TPayload>({
   }));
   const historyRef = useRef(snapshot.history);
   const busyRef = useRef(false);
+  const pendingReplayRef = useRef<{
+    direction: "undo" | "redo";
+    scopeKey: string;
+    scopeEpoch: object;
+  } | null>(null);
+  const replayRef = useRef<(direction: "undo" | "redo") => Promise<void>>(
+    async () => {},
+  );
   const localMutationGate = useAnnotationMutationGate();
   const gate = mutationGate ?? localMutationGate;
   const renderedScopeKeyRef = useRef(scopeKey);
@@ -86,12 +94,54 @@ export function useUndoStack<TPayload>({
     mountedRef.current = true;
     historyRef.current = emptyAnnotationHistory();
     busyRef.current = false;
+    pendingReplayRef.current = null;
     return () => {
       mountedRef.current = false;
       historyRef.current = emptyAnnotationHistory();
       busyRef.current = false;
+      pendingReplayRef.current = null;
     };
   }, [scopeEpoch, scopeKey]);
+
+  useLayoutEffect(() => {
+    return gate.onRelease?.(() => {
+      const key = renderedScopeKeyRef.current;
+      const epoch = renderedScopeEpochRef.current;
+      queueMicrotask(() => {
+        const pending = pendingReplayRef.current;
+        if (!pending) return;
+        // If the released mutation did not commit a history step (e.g. create or
+        // update failed and rolled back), drop the queued undo so we never undo
+        // an older step the user did not target.
+        if (pending.scopeKey === key && pending.scopeEpoch === epoch) {
+          pendingReplayRef.current = null;
+        }
+      });
+    });
+  }, [gate]);
+
+  const schedulePendingReplayIfReady = useCallback(() => {
+    const pending = pendingReplayRef.current;
+    if (
+      !pending ||
+      gate.isBusy() ||
+      pending.scopeKey !== scopeKey ||
+      pending.scopeEpoch !== scopeEpoch
+    ) {
+      return;
+    }
+    pendingReplayRef.current = null;
+    queueMicrotask(() => {
+      if (
+        !mountedRef.current ||
+        renderedScopeKeyRef.current !== scopeKey ||
+        renderedScopeEpochRef.current !== scopeEpoch
+      ) {
+        return;
+      }
+      void replayRef.current(pending.direction);
+    });
+  }, [gate, scopeEpoch, scopeKey]);
 
   const commit = useCallback(
     (
@@ -136,16 +186,34 @@ export function useUndoStack<TPayload>({
           ),
           scopeEpoch,
         );
+        schedulePendingReplayIfReady();
         return;
       }
       replaceHistory(pushConfirmedHistory(current, command), scopeEpoch);
+      schedulePendingReplayIfReady();
     },
-    [gate, replaceHistory, scopeEpoch, scopeKey, snapshot.scopeEpoch],
+    [
+      gate,
+      replaceHistory,
+      schedulePendingReplayIfReady,
+      scopeEpoch,
+      scopeKey,
+      snapshot.scopeEpoch,
+    ],
   );
 
   const replay = useCallback(
     async (direction: "undo" | "redo") => {
-      if (scopeKey === null || busyRef.current || gate.isBusy()) return;
+      if (scopeKey === null || busyRef.current) return;
+      if (gate.isBusy()) {
+        // Queue an undo pressed while an optimistic annotation mutation is still
+        // saving so it drains immediately once that mutation commits its step.
+        if (direction === "undo") {
+          pendingReplayRef.current = { direction, scopeKey, scopeEpoch };
+        }
+        return;
+      }
+      pendingReplayRef.current = null;
       if (snapshot.scopeEpoch !== scopeEpoch) historyRef.current = emptyAnnotationHistory();
       const popped = popHistory(historyRef.current, direction);
       if (!popped || popped.entry.command.walkthroughId !== scopeKey) return;
@@ -210,6 +278,10 @@ export function useUndoStack<TPayload>({
       snapshot.scopeEpoch,
     ],
   );
+
+  useLayoutEffect(() => {
+    replayRef.current = replay;
+  }, [replay]);
 
   const visible =
     snapshot.scopeEpoch === scopeEpoch
