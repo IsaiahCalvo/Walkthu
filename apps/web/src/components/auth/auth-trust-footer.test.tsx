@@ -28,6 +28,7 @@ vi.mock("next/server", () => ({
 
 vi.mock("@/lib/auth", () => ({
   getCurrentUser: vi.fn(async () => null),
+  getCurrentUserResult: vi.fn(async () => ({ user: null, transientError: false })),
   getCurrentUserProfile: vi.fn(async () => null),
 }));
 

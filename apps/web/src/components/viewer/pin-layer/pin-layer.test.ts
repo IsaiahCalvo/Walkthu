@@ -405,7 +405,7 @@ describe("pinReducer", () => {
     expect(next.selectedPinIds.size).toBe(0);
   });
 
-  it("POPUPS_ALL_CLOSED clears fresh rename focus when Escape closes the popup", () => {
+  it("POPUPS_ALL_CLOSED clears fresh rename focus and closed popup selection when Escape closes the popup", () => {
     const state = pinReducer(INITIAL_PIN_STATE, {
       type: "PIN_CREATED_OPEN_POPUP",
       nodeId: "node-1",
@@ -414,6 +414,21 @@ describe("pinReducer", () => {
     const next = pinReducer(state, { type: "POPUPS_ALL_CLOSED" });
 
     expect(next.freshNodeId).toBeNull();
+    expect(next.selectedPinId).toBeNull();
+    expect(next.selectedPinIds.size).toBe(0);
+  });
+
+  it("POPUPS_ALL_CLOSED preserves marquee-selected pins when no popup is open", () => {
+    const selected = pinReducer(INITIAL_PIN_STATE, {
+      type: "MARQUEE_SELECTION_REPLACED",
+      pinIds: ["node-2", "node-3"],
+      annotationIds: [],
+    });
+
+    const next = pinReducer(selected, { type: "POPUPS_ALL_CLOSED" });
+
+    expect(next.selectedPinId).toBe("node-2");
+    expect(Array.from(next.selectedPinIds)).toEqual(["node-2", "node-3"]);
   });
 
   it("OPTIMISTIC_NODE_REMOVED clears temp node UI state when create fails", () => {
