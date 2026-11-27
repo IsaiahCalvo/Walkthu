@@ -22,6 +22,7 @@ import { verifyCloudAudioDuration } from "@/lib/audio-duration-verification";
 import { hasOpenAiTranscriptionKey } from "@/lib/openai-transcription-provider";
 import { applyTranscriptCleanup } from "@/lib/transcript-cleanup";
 import { loadEffectiveTranscriptCleanupRules } from "@/lib/transcript-cleanup-repository";
+import { downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
 
 export type TranscriptionMode = "auto" | "offline" | "cloud";
 
@@ -545,11 +546,16 @@ async function transcribeAudioWithStorage(input: {
     return { ok: false, reason: "Recording audio is still uploading." };
   }
 
-  const { data: blob, error } = await input.supabase.storage
-    .from("walkthrough-assets")
-    .download(input.storagePath);
+  const { data: blob, error } = await downloadStorageBlobViaR2({
+    bucket: input.supabase.storage.from("walkthrough-assets"),
+    storagePath: input.storagePath,
+  });
   if (error || !blob) {
-    return { ok: false, reason: error?.message ?? "Could not read recording audio." };
+    const message =
+      error && typeof error === "object" && "message" in error && typeof error.message === "string"
+        ? error.message
+        : null;
+    return { ok: false, reason: message ?? "Could not read recording audio." };
   }
 
   let mode = input.mode;

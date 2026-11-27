@@ -42,14 +42,16 @@ Crypto, no SDK; `r2-reads.ts`; `r2-miss.ts`; `r2-sweep.ts`), migration
 `supabase/migrations/20261112180000_kal_547_r2_read_copies.sql`, rollback in
 `supabase/contract/`. Tests sit beside the code.
 
-Covered: PDFs (viewer, refresh, drawing revisions, and `/api/floor-assets/[assetId]/file`
-PDF export/fallback proxy), node photos/videos/icons (`createStorageUrlSigner`
-and `getSignedReadUrlForMediaAssetAction`), audio recordings
-(`getSignedReadUrlForRecordingAction`), and public share links
-(`/api/shared/[token]/asset` for shared PDFs, photos, videos, and audio).
-
-Not covered yet: the transcription worker's server-side download and small
-first-page JPEG preview thumbnails.
+Covered: PDFs (viewer, refresh, drawing revisions, `.kvjob` walk packages, and
+`/api/floor-assets/[assetId]/file` PDF export/fallback proxy), node
+photos/videos/icons (`createStorageUrlSigner` and
+`getSignedReadUrlForMediaAssetAction`), audio recordings
+(`getSignedReadUrlForRecordingAction` and the transcription worker's
+server-side audio download), first-page JPEG preview thumbnails
+(`/api/walkthroughs/[id]/first-page-preview` and
+`/api/floor-assets/[assetId]/preview`), transcript text downloads, and public
+share links (`/api/shared/[token]/asset` for shared PDFs, photos, videos, and
+audio).
 
 ## Setting it up
 
