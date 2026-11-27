@@ -33,6 +33,7 @@ import {
   isStorageSignedUrlProxyPath,
   STORAGE_SIGNED_URL_PROXY_PREFIX,
 } from "@/lib/storage-signed-url-proxy";
+import { isNotFoundSignal, isRedirectSignal } from "@/lib/web-runtime/navigation";
 import { runWithRequestContext } from "@/lib/web-runtime/request-context";
 import { NextRequest } from "@/lib/web-runtime/server";
 import { handleServerActionRequest } from "./action-registry";
@@ -215,59 +216,73 @@ export async function handleServerRequest(
       waitUntil: options?.waitUntil,
     },
     async () => {
-      // 1. Server Action RPC endpoints: POST /api/_actions/<encodedModuleId>/<exportName>
-      const actionMatch = /^\/api\/_actions\/([^/]+)\/([^/]+)$/.exec(pathname);
-      if (actionMatch) {
-        return handleServerActionRequest(
-          nextReq,
-          decodeURIComponent(actionMatch[1]),
-          decodeURIComponent(actionMatch[2]),
-        );
-      }
-
-      // 2. Page-data JSON endpoints for the Vite SPA
-      if (pathname === "/api/_page-data/bootstrap") {
-        return handleBootstrapRequest();
-      }
-      if (pathname === "/api/_page-data/auth-state") {
-        return handleAuthStateRequest();
-      }
-      if (pathname === "/api/_page-data/home") {
-        return handleHomePageDataRequest();
-      }
-      const sharedMatch = /^\/api\/_page-data\/shared\/([^/]+)$/.exec(pathname);
-      if (sharedMatch) {
-        return handleSharedWalkthroughDataRequest(decodeURIComponent(sharedMatch[1]));
-      }
-      const projectWalkMatch =
-        /^\/api\/_page-data\/survey-project-walk\/([^/]+)\/([^/]+)$/.exec(pathname);
-      if (projectWalkMatch) {
-        return handleSurveyProjectWalkDataRequest(
-          decodeURIComponent(projectWalkMatch[1]),
-          decodeURIComponent(projectWalkMatch[2]),
-        );
-      }
-
-      // 3. All 29 existing API routes + /auth/callback
-      for (const route of API_ROUTES) {
-        const match = route.pattern.exec(pathname);
-        if (!match) continue;
-
-        const method = nextReq.method.toUpperCase() as keyof RouteModule;
-        const handler = route.module[method] ?? (method === "HEAD" ? route.module.GET : undefined);
-        if (!handler) {
-          return Response.json({ error: "Method not allowed." }, { status: 405 });
+      try {
+        // 1. Server Action RPC endpoints: POST /api/_actions/<encodedModuleId>/<exportName>
+        const actionMatch = /^\/api\/_actions\/([^/]+)\/([^/]+)$/.exec(pathname);
+        if (actionMatch) {
+          return await handleServerActionRequest(
+            nextReq,
+            decodeURIComponent(actionMatch[1]),
+            decodeURIComponent(actionMatch[2]),
+          );
         }
 
-        const params: Record<string, string> = {};
-        route.paramNames.forEach((name, index) => {
-          params[name] = decodeURIComponent(match[index + 1] ?? "");
-        });
+        // 2. Page-data JSON endpoints for the Vite SPA
+        if (pathname === "/api/_page-data/bootstrap") {
+          return await handleBootstrapRequest();
+        }
+        if (pathname === "/api/_page-data/auth-state") {
+          return await handleAuthStateRequest();
+        }
+        if (pathname === "/api/_page-data/home") {
+          return await handleHomePageDataRequest();
+        }
+        const sharedMatch = /^\/api\/_page-data\/shared\/([^/]+)$/.exec(pathname);
+        if (sharedMatch) {
+          return await handleSharedWalkthroughDataRequest(decodeURIComponent(sharedMatch[1]));
+        }
+        const projectWalkMatch =
+          /^\/api\/_page-data\/survey-project-walk\/([^/]+)\/([^/]+)$/.exec(pathname);
+        if (projectWalkMatch) {
+          return await handleSurveyProjectWalkDataRequest(
+            decodeURIComponent(projectWalkMatch[1]),
+            decodeURIComponent(projectWalkMatch[2]),
+          );
+        }
 
-        return await handler(nextReq, { params: Promise.resolve(params) });
+        // 3. All 29 existing API routes + /auth/callback
+        for (const route of API_ROUTES) {
+          const match = route.pattern.exec(pathname);
+          if (!match) continue;
+
+          const method = nextReq.method.toUpperCase() as keyof RouteModule;
+          const handler = route.module[method] ?? (method === "HEAD" ? route.module.GET : undefined);
+          if (!handler) {
+            return Response.json({ error: "Method not allowed." }, { status: 405 });
+          }
+
+          const params: Record<string, string> = {};
+          route.paramNames.forEach((name, index) => {
+            params[name] = decodeURIComponent(match[index + 1] ?? "");
+          });
+
+          return await handler(nextReq, { params: Promise.resolve(params) });
+        }
+
+        return Response.json({ error: "Not found." }, { status: 404 });
+      } catch (error) {
+        if (isRedirectSignal(error)) {
+          const location =
+            ("url" in error && typeof error.url === "string"
+              ? error.url
+              : String(error.digest ?? "").split(";")[2]) || "/auth";
+          return Response.redirect(new URL(location, url.origin).toString(), 307);
+        }
+        if (isNotFoundSignal(error)) {
+          return Response.json({ error: "Not found." }, { status: 404 });
+        }
+        throw error;
       }
-
-      return Response.json({ error: "Not found." }, { status: 404 });
     },
   );
 

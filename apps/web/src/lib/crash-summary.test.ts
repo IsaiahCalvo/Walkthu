@@ -42,11 +42,14 @@ describe("crash summary", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
     const result = await sendOwnerEmail(
       message,
-      { RESEND_API_KEY: "k", INVITE_EMAIL_FROM: "a@b.co", ALERT_EMAIL_TO: "o@b.co" },
+      { BREVO_API_KEY: "k", INVITE_EMAIL_FROM: "a@b.co", ALERT_EMAIL_TO: "o@b.co" },
       fetchImpl,
     );
     expect(result.sent).toBe(true);
-    const body = JSON.parse(String((fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body));
-    expect(body.to).toBe("o@b.co");
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.brevo.com/v3/smtp/email");
+    const body = JSON.parse(String(init.body));
+    expect(body.to).toEqual([{ email: "o@b.co" }]);
+    expect(body.sender).toEqual({ email: "a@b.co" });
   });
 });
