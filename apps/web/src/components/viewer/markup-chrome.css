@@ -658,3 +658,36 @@
     inset: calc(-1 * var(--handle-hit-pad-coarse-y, 16.5px)) calc(-1 * var(--handle-hit-pad-coarse-x, 16.5px));
   }
 }
+
+/* Match Survey's color picker preview card (#444): live preview on a white
+   paper strip seated directly above CompactColorPicker. */
+[data-annotation-color-picker]:has(> .tool-style-preview) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.tool-style-preview {
+  margin-bottom: 6px;
+  padding: 8px;
+  box-sizing: border-box;
+  background: var(--bg-elev-2, #1f2024);
+  border: 1px solid var(--border-2, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+}
+.tool-style-preview__paper {
+  height: 40px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.tool-style-preview__paper > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+

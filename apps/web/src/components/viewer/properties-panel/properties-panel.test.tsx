@@ -38,19 +38,16 @@ const mark = {
 afterEach(() => {
   cleanup();
   resetMarkupsStore();
-  setPropertiesPanelOpen(false);
+  setPropertiesPanelOpen(true);
 });
 
 describe("PropertiesPanel", () => {
-  it("shows the picked mark's box and sends a typed X", () => {
+  it("opens automatically when a mark is picked and sends a typed X (#441)", () => {
     act(() => {
       setMarkupPageSize("f:0", { width: 600, height: 400 });
       publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
     });
     render(<PropertiesPanel walkthroughId="w" />);
-    expect(screen.queryByTestId("properties-panel")).toBeNull();
-
-    act(() => setPropertiesPanelOpen(true));
     expect(screen.getByText("1 annotation selected")).toBeTruthy();
     expect(screen.getByText("Rectangle")).toBeTruthy();
     const x = screen.getByLabelText("X") as HTMLInputElement;

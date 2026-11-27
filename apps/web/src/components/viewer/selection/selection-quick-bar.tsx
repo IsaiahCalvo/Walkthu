@@ -297,6 +297,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
               fillOpacity={mark.fillable ? mark.fillOpacity : undefined}
               hasFill={mark.fillable}
               swatch={mark.fillable}
+              lineStyle={mark.lineStyle}
               onChange={(change: ColourChange) => {
                 const patch: QuickBarStylePatch<S> = {};
                 if (change.color) patch.color = change.color.toLowerCase();

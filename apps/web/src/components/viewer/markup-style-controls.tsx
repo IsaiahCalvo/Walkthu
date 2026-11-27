@@ -523,6 +523,154 @@ export type ColourChange = { color?: string; opacity?: number; fillColor?: strin
  * fill (shapes, text box, callout) shows one swatch. Either opens Survey's
  * picker under it.
  */
+function previewDashArray(lineStyle?: string): string | undefined {
+  if (lineStyle === "dashed") return "8 5";
+  if (lineStyle === "dotted") return "2 5";
+  return undefined;
+}
+
+function ColourPreviewCard({
+  tool,
+  color,
+  opacity,
+  fillColor,
+  fillOpacity,
+  hasFill,
+  lineStyle,
+}: {
+  tool: string;
+  color: string;
+  opacity: number;
+  fillColor?: string;
+  fillOpacity?: number;
+  hasFill: boolean;
+  lineStyle?: string;
+}) {
+  const strokeOpacity = Math.min(1, Math.max(0.05, opacity));
+  const hasVisibleFill = Boolean(hasFill && fillColor && fillColor !== "none" && (fillOpacity ?? 1) > 0);
+  const fillVal = hasVisibleFill ? fillColor! : "none";
+  const fillAlpha = hasVisibleFill ? Math.min(1, Math.max(0, fillOpacity ?? 1)) : 0;
+  const dash = previewDashArray(lineStyle);
+  const normalized = tool.toLowerCase();
+  const isText = normalized === "text" || normalized === "callout";
+  const isLine = normalized === "line" || normalized === "arrow" || normalized === "measure-length";
+  const isPolyline = normalized === "polyline" || normalized === "measure-perimeter";
+  const isShape =
+    hasFill ||
+    normalized === "rect" ||
+    normalized === "rectangle" ||
+    normalized === "ellipse" ||
+    normalized === "circle" ||
+    normalized === "polygon" ||
+    normalized === "cloud" ||
+    normalized === "measure-area";
+
+  const previewKind = isText ? "text" : isShape ? "shape" : isLine ? "line" : isPolyline ? "polyline" : "stroke";
+
+  return (
+    <div className="tool-style-preview" data-tool-style-preview={previewKind} aria-hidden="true">
+      <div className="tool-style-preview__paper">
+        {isText ? (
+          <span
+            style={{
+              color,
+              opacity: strokeOpacity,
+              backgroundColor: hasVisibleFill ? fillColor : "transparent",
+              padding: "2px 8px",
+              borderRadius: 3,
+              fontSize: 13,
+              fontWeight: 600,
+              border: normalized === "callout" ? `1.5px solid ${color}` : undefined,
+            }}
+          >
+            Sample text
+          </span>
+        ) : (
+          <svg viewBox="0 0 320 48" preserveAspectRatio="xMidYMid meet">
+            {isShape ? (
+              normalized === "ellipse" || normalized === "circle" ? (
+                <ellipse
+                  cx="160"
+                  cy="24"
+                  rx="62"
+                  ry="15"
+                  fill={fillVal}
+                  fillOpacity={fillAlpha}
+                  stroke={color}
+                  strokeOpacity={strokeOpacity}
+                  strokeWidth="3"
+                  strokeDasharray={dash}
+                />
+              ) : normalized === "polygon" || normalized === "measure-area" ? (
+                <path
+                  d="M118 38 L106 18 L150 8 L210 14 L206 38 Z"
+                  fill={fillVal}
+                  fillOpacity={fillAlpha}
+                  stroke={color}
+                  strokeOpacity={strokeOpacity}
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                  strokeDasharray={dash}
+                />
+              ) : (
+                <rect
+                  x="98"
+                  y="9"
+                  width="124"
+                  height="30"
+                  rx="1"
+                  fill={fillVal}
+                  fillOpacity={fillAlpha}
+                  stroke={color}
+                  strokeOpacity={strokeOpacity}
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                  strokeDasharray={dash}
+                />
+              )
+            ) : isLine ? (
+              <>
+                <path
+                  d="M44 24 H272"
+                  fill="none"
+                  stroke={color}
+                  strokeOpacity={strokeOpacity}
+                  strokeWidth="3"
+                  strokeDasharray={dash}
+                />
+                {normalized === "arrow" ? (
+                  <path d="M279 24 L268 18 L268 30 Z" fill={color} fillOpacity={strokeOpacity} />
+                ) : null}
+              </>
+            ) : isPolyline ? (
+              <path
+                d="M44 34 L104 12 L164 34 L224 12 L276 30"
+                fill="none"
+                stroke={color}
+                strokeOpacity={strokeOpacity}
+                strokeWidth="3"
+                strokeLinejoin="round"
+                strokeDasharray={dash}
+              />
+            ) : (
+              <path
+                d="M40 30 C 86 4, 118 44, 160 24 S 238 6, 280 22"
+                fill="none"
+                stroke={color}
+                strokeOpacity={strokeOpacity}
+                strokeWidth={normalized === "highlighter" ? "10" : "3.5"}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray={dash}
+              />
+            )}
+          </svg>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function ColourCluster({
   tool,
   color,
@@ -534,6 +682,7 @@ export function ColourCluster({
   showOpacity = true,
   minOpacity,
   firstPreset,
+  lineStyle,
   onChange,
 }: {
   tool: string;
@@ -548,10 +697,11 @@ export function ColourCluster({
   showOpacity?: boolean;
   minOpacity?: number;
   firstPreset?: "transparent" | "none";
+  lineStyle?: string;
   onChange: (change: ColourChange) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<"fill" | "border">("border");
+  const [tab, setTab] = useState<"fill" | "border">(() => (hasFill ? "fill" : "border"));
   const anchorRef = useRef<HTMLSpanElement | null>(null);
   const filled = Boolean(fillColor && fillColor !== "none");
   const onFillTab = hasFill && tab === "fill";
@@ -579,7 +729,7 @@ export function ColourCluster({
           center={hasFill ? (filled ? fillColor : "transparent") : color}
           label={hasFill ? "Border and fill colors" : "Color"}
           onOpen={() => {
-            setTab("border");
+            setTab(hasFill ? "fill" : "border");
             setOpen((next) => !next);
           }}
         />
@@ -589,34 +739,48 @@ export function ColourCluster({
           colours={colours}
           names={names}
           onPick={(hex: string) => onChange({ color: hex, opacity: Math.max(opacity, minOpacity ?? 0.1) })}
-          onOpenPicker={() => setOpen((next) => !next)}
+          onOpenPicker={() => {
+            setTab(hasFill ? "fill" : "border");
+            setOpen((next) => !next);
+          }}
         />
       )}
       {open ? (
         <AnchoredLayer anchorRef={anchorRef} align="center" gap={10} dataAttrs={{ "data-annotation-color-picker": "" }}>
           {() => (
-            <CompactColorPicker
-              color={pickerColour}
-              opacity={pickerOpacity}
-              showOpacity={showOpacity}
-              minOpacity={onFillTab ? 0 : minOpacity}
-              firstPreset={onFillTab ? "transparent" : firstPreset ?? "transparent"}
-              dismissInsideSelector="[data-markup-colour]"
-              tabs={
-                hasFill
-                  ? {
-                      items: [
-                        { id: "fill", label: "Fill" },
-                        { id: "border", label: "Border" },
-                      ],
-                      active: tab,
-                      onSelect: (id: string) => setTab(id === "fill" ? "fill" : "border"),
-                    }
-                  : null
-              }
-              onChange={(hex: string, alpha: number) => apply(hex, alpha)}
-              onClose={() => setOpen(false)}
-            />
+            <>
+              <ColourPreviewCard
+                tool={tool}
+                color={color}
+                opacity={opacity}
+                fillColor={fillColor}
+                fillOpacity={fillOpacity}
+                hasFill={hasFill}
+                lineStyle={lineStyle}
+              />
+              <CompactColorPicker
+                color={pickerColour}
+                opacity={pickerOpacity}
+                showOpacity={showOpacity}
+                minOpacity={onFillTab ? 0 : minOpacity}
+                firstPreset={onFillTab ? "transparent" : firstPreset ?? "transparent"}
+                dismissInsideSelector="[data-markup-colour], [data-annotation-color-picker]"
+                tabs={
+                  hasFill
+                    ? {
+                        items: [
+                          { id: "fill", label: "Fill" },
+                          { id: "border", label: "Border" },
+                        ],
+                        active: tab,
+                        onSelect: (id: string) => setTab(id === "fill" ? "fill" : "border"),
+                      }
+                    : null
+                }
+                onChange={(hex: string, alpha: number) => apply(hex, alpha)}
+                onClose={() => setOpen(false)}
+              />
+            </>
           )}
         </AnchoredLayer>
       ) : null}
