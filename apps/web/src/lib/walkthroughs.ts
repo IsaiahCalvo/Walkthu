@@ -1,4 +1,7 @@
-export { getWalkthroughDetails } from "./walkthrough-read-model/details";
+export {
+  getWalkthroughDetails,
+  WalkthroughFloorsLoadError,
+} from "./walkthrough-read-model/details";
 export {
   DEFAULT_WALKTHROUGH_PAGE_SIZE,
   getWalkthroughs,
