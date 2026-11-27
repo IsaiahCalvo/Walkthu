@@ -101,7 +101,7 @@ export function RenameButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)]"
+      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:-my-2"
     >
       <svg
         aria-hidden="true"
