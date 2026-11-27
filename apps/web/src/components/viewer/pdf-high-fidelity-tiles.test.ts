@@ -101,4 +101,45 @@ describe("PDF high-fidelity tile planning", () => {
     expect(tile?.bitmapWidth).toBe(900);
     expect(tile?.bitmapHeight).toBe(750);
   });
+
+  it("renders tiles at native HiDPI density on 2x displays", () => {
+    const plan = planHighFidelityTiles({
+      pageRect: rect({ left: 0, top: 0, width: 2400, height: 3200 }),
+      viewportRect: rect({ left: 200, top: 100, width: 400, height: 300 }),
+      pageNaturalWidth: 600,
+      userScale: 4,
+      settledRasterScale: 2,
+      devicePixelRatio: 2,
+      settledRasterDpr: 2,
+      bufferPx: 100,
+    });
+
+    expect(plan.kind).toBe("tiles");
+    if (plan.kind !== "tiles") return;
+
+    const tile = plan.tiles[0];
+    expect(plan.displayedScale).toBe(4);
+    expect(plan.tileRasterScale).toBe(8);
+    expect(plan.qualityRatio).toBe(1);
+    expect(tile?.bitmapWidth).toBe(1200);
+    expect(tile?.bitmapHeight).toBe(1000);
+  });
+
+  it("still plans sharp tiles on 2x screens when settled full-page raster dropped to dpr=1", () => {
+    const plan = planHighFidelityTiles({
+      pageRect: rect({ left: 0, top: 0, width: 1200, height: 1600 }),
+      viewportRect: rect({ left: 0, top: 0, width: 800, height: 600 }),
+      pageNaturalWidth: 600,
+      userScale: 2,
+      settledRasterScale: 2.5,
+      devicePixelRatio: 2,
+      settledRasterDpr: 1,
+    });
+
+    expect(plan.kind).toBe("tiles");
+    if (plan.kind !== "tiles") return;
+
+    expect(plan.tileRasterScale).toBe(4);
+    expect(plan.qualityRatio).toBe(1);
+  });
 });

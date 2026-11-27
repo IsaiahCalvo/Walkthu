@@ -39,6 +39,7 @@ type ViewerScrollPerfSample = {
 const PAN_FRAME_MONITOR_IDLE_MS = 250;
 const TRANSFORM_REACT_SYNC_DELAY_MS = 800;
 const SESSION_WRITE_DELAY_MS = 100;
+const WILL_CHANGE_IDLE_MS = 160;
 
 export function useInitialViewerSession(walkthroughId: string) {
   const [initialViewerSession] = useState<ViewerSessionSnapshot | null>(() =>
@@ -62,6 +63,7 @@ export function useViewerTransformSession({
   );
   const transformRef = useRef(transformState);
   const transformSyncTimerRef = useRef<number | null>(null);
+  const willChangeIdleTimerRef = useRef<number | null>(null);
   const userMovedRef = useRef(Boolean(initialViewerSession?.transform));
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const zoomLayerRef = useRef<HTMLDivElement | null>(null);
@@ -96,13 +98,32 @@ export function useViewerTransformSession({
   // canvas responds per frame; React state catches up after interaction idle.
   // Raster re-sharpening reads transformRef from viewer-interaction signals;
   // keep this delayed sync for session persistence and page navigation.
+  // Promote will-change only while moving and drop it on idle so GPU
+  // compositors re-rasterize zoomed PDF tiles and vectors at native sharpness.
   const applyLiveTransform = useCallback(
     (next: ViewerTransform, options?: { immediate?: boolean }) => {
       transformRef.current = next;
       userMovedRef.current = true;
       const layer = zoomLayerRef.current;
       if (layer) {
+        if (!options?.immediate && layer.style.willChange !== "transform") {
+          layer.style.willChange = "transform";
+        }
         layer.style.transform = `translate(${next.tx}px, ${next.ty}px) scale(${next.scale})`;
+        if (willChangeIdleTimerRef.current !== null) {
+          window.clearTimeout(willChangeIdleTimerRef.current);
+          willChangeIdleTimerRef.current = null;
+        }
+        if (options?.immediate) {
+          if (layer.style.willChange) layer.style.willChange = "auto";
+        } else {
+          willChangeIdleTimerRef.current = window.setTimeout(() => {
+            willChangeIdleTimerRef.current = null;
+            if (zoomLayerRef.current) {
+              zoomLayerRef.current.style.willChange = "auto";
+            }
+          }, WILL_CHANGE_IDLE_MS);
+        }
       }
       if (transformSyncTimerRef.current !== null) {
         window.clearTimeout(transformSyncTimerRef.current);
@@ -136,6 +157,9 @@ export function useViewerTransformSession({
     return () => {
       if (transformSyncTimerRef.current !== null) {
         window.clearTimeout(transformSyncTimerRef.current);
+      }
+      if (willChangeIdleTimerRef.current !== null) {
+        window.clearTimeout(willChangeIdleTimerRef.current);
       }
     };
   }, []);
