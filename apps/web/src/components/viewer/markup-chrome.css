@@ -647,6 +647,19 @@
   }
 }
 
+/* The input in use beats the device's main pointer, as Survey's handleHitPad.js:
+   a mouse a few px round the dot, a pen 32px across, a finger 44px across.
+   lib/input-kind.ts sets data-input-kind on the first press or hover. */
+:root[data-input-kind="mouse"] .selection-handle-hit::after {
+  inset: calc(-1 * var(--handle-hit-pad-y, 4.5px)) calc(-1 * var(--handle-hit-pad-x, 4.5px));
+}
+:root[data-input-kind="pen"] .selection-handle-hit::after {
+  inset: calc(-1 * var(--handle-hit-pad-pen-y, 10px)) calc(-1 * var(--handle-hit-pad-pen-x, 10px));
+}
+:root[data-input-kind="touch"] .selection-handle-hit::after {
+  inset: calc(-1 * var(--handle-hit-pad-coarse-y, 16.5px)) calc(-1 * var(--handle-hit-pad-coarse-x, 16.5px));
+}
+
 /* Match Survey's color picker preview card (#444): live preview on a white
    paper strip seated directly above CompactColorPicker. */
 [data-annotation-color-picker]:has(> .tool-style-preview) {
