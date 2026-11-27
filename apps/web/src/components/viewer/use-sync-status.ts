@@ -76,12 +76,22 @@ export function useSyncStatus(
           setStalled(since !== null && now - since >= SYNC_STALL_MS);
         });
     };
+    const readIfVisible = () => {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      ) {
+        return;
+      }
+      read();
+    };
     read();
-    const timer = window.setInterval(read, POLL_MS);
+    const timer = window.setInterval(readIfVisible, POLL_MS);
     const unsubscribe = subscribePendingRecordings(read);
     window.addEventListener("online", read);
     window.addEventListener("offline", read);
     window.addEventListener("storage", read);
+    document.addEventListener("visibilitychange", readIfVisible);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
@@ -89,6 +99,7 @@ export function useSyncStatus(
       window.removeEventListener("online", read);
       window.removeEventListener("offline", read);
       window.removeEventListener("storage", read);
+      document.removeEventListener("visibilitychange", readIfVisible);
     };
   }, [walkthroughId, enabled]);
 

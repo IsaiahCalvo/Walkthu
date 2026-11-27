@@ -67,6 +67,8 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
     useState<SharpPageBitmap | null>(null);
   const fullPageRenderGenerationRef = useRef(0);
   const swapOldContentVisibleRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const latestCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const settledRasterScale = Math.max(
     cheapPageRasterScale,
     sharpPageBitmap?.rasterScale ?? 0,
@@ -74,8 +76,14 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
 
   useEffect(() => {
     const canvas = sharpPageBitmap?.canvas;
+    latestCanvasRef.current = canvas ?? null;
     return () => {
-      if (canvas) releasePdfRasterCanvas(canvas);
+      if (canvas) {
+        releasePdfRasterCanvas(canvas);
+        if (latestCanvasRef.current === canvas) {
+          latestCanvasRef.current = null;
+        }
+      }
     };
   }, [sharpPageBitmap?.canvas]);
 
@@ -327,7 +335,12 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
         });
       }
 
+      if (!isMountedRef.current) {
+        releasePdfRasterCanvas(canvas);
+        return;
+      }
       swapOldContentVisibleRef.current = oldContentVisible;
+      latestCanvasRef.current = canvas;
       setSharpPageBitmap(nextBitmap);
       if (debugLogs) {
         console.log("[pdf:sharp-swap-complete]", {
@@ -373,8 +386,14 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
   ]);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       fullPageRenderGenerationRef.current += 1;
+      if (latestCanvasRef.current) {
+        releasePdfRasterCanvas(latestCanvasRef.current);
+        latestCanvasRef.current = null;
+      }
     };
   }, []);
 

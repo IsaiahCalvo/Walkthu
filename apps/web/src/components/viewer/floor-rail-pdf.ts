@@ -466,7 +466,11 @@ async function loadPdfDocument(
   cache: Map<string, Promise<PdfDocumentLike>>,
 ) {
   const signedUrl = entry.signedUrl!;
-  let promise = cache.get(signedUrl);
+  const cacheKey =
+    entry.assetId && entry.assetStoragePath
+      ? `${entry.assetId}\u0000${entry.assetStoragePath}`
+      : signedUrl;
+  let promise = cache.get(cacheKey);
   if (!promise) {
     promise = (async () => {
       const [pdfjs, cached] = await Promise.all([
@@ -486,10 +490,10 @@ async function loadPdfDocument(
         : pdfjs.getDocument(signedUrl);
       return task.promise as unknown as PdfDocumentLike;
     })();
-    cache.set(signedUrl, promise);
+    cache.set(cacheKey, promise);
     // A failed open must not poison later attempts with the same link.
     promise.catch(() => {
-      if (cache.get(signedUrl) === promise) cache.delete(signedUrl);
+      if (cache.get(cacheKey) === promise) cache.delete(cacheKey);
     });
   }
   return promise;
@@ -716,25 +720,31 @@ export async function renderPdfThumbnail(
     scale: pagePreviewScale(page.getViewport({ scale: 1 }).width),
   });
   const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d", { alpha: false });
-  if (!context) return null;
+  try {
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) return null;
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  canvas.width = viewport.width * dpr;
-  canvas.height = viewport.height * dpr;
-  context.scale(dpr, dpr);
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, viewport.width, viewport.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = viewport.width * dpr;
+    canvas.height = viewport.height * dpr;
+    context.scale(dpr, dpr);
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, viewport.width, viewport.height);
 
-  await page.render({
-    canvasContext: context,
-    viewport,
-    background: "rgb(255, 255, 255)",
-  }).promise;
+    await page.render({
+      canvasContext: context,
+      viewport,
+      background: "rgb(255, 255, 255)",
+    }).promise;
 
-  return {
-    src: canvas.toDataURL("image/jpeg", THUMBNAIL_JPEG_QUALITY),
-    width: viewport.width,
-    height: viewport.height,
-  };
+    return {
+      src: canvas.toDataURL("image/jpeg", THUMBNAIL_JPEG_QUALITY),
+      width: viewport.width,
+      height: viewport.height,
+    };
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+    (page as { cleanup?: () => void }).cleanup?.();
+  }
 }

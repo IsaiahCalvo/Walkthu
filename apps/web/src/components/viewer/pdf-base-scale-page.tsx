@@ -552,22 +552,51 @@ function BaseScalePage({
               if (!isCopy) onPageLoadSuccess?.(pageIndex, nextNaturalSize);
             }}
           >
-            {({ page }) => (
-              <>
-              <PdfAnnotationSuppressedCanvas
-                page={page as unknown as PdfAnnotationSuppressedCanvasPage}
-                scale={cheapPageRasterScale * PDF_DPI_FACTOR}
-                devicePixelRatio={dpr}
-                onRenderSuccess={handlePageRenderSuccess}
-                onRenderError={handlePageRenderError}
-              />
-              {textSelect && textHost ? createPortal(
-                <SelectablePdfText scale={cheapPageRasterScale * PDF_DPI_FACTOR}
-                  ratio={ratio} width={renderWidth} height={renderHeight} />,
-                textHost,
-              ) : null}
-              </>
-            )}
+            {({ page }) => {
+              const canvasPage =
+                page as unknown as PdfAnnotationSuppressedCanvasPage;
+              let canvasRasterScale = cheapPageRasterScale;
+              if (!naturalSize && !layoutSize) {
+                const unitViewport = canvasPage.getViewport({ scale: 1 });
+                if (unitViewport.width > 0 && unitViewport.height > 0) {
+                  const pageOriginalSize = {
+                    width: unitViewport.width,
+                    height: unitViewport.height,
+                  };
+                  canvasRasterScale = getPdfBaseScaleMetrics({
+                    baseScale,
+                    devicePixelRatio: dpr,
+                    originalSize: pageOriginalSize,
+                    naturalSize: getPdfCssSizeFromOriginalSize({
+                      originalWidth: unitViewport.width,
+                      originalHeight: unitViewport.height,
+                    }),
+                    layoutSize: null,
+                    initialBaseScale: INITIAL_BASE_SCALE,
+                    budgetDevicePixelRatio: pdfDevicePixelRatioForBaseScale(
+                      0,
+                      windowDpr,
+                    ),
+                  }).cheapPageRasterScale;
+                }
+              }
+              return (
+                <>
+                  <PdfAnnotationSuppressedCanvas
+                    page={canvasPage}
+                    scale={canvasRasterScale * PDF_DPI_FACTOR}
+                    devicePixelRatio={dpr}
+                    onRenderSuccess={handlePageRenderSuccess}
+                    onRenderError={handlePageRenderError}
+                  />
+                  {textSelect && textHost ? createPortal(
+                    <SelectablePdfText scale={canvasRasterScale * PDF_DPI_FACTOR}
+                      ratio={ratio} width={renderWidth} height={renderHeight} />,
+                    textHost,
+                  ) : null}
+                </>
+              );
+            }}
           </Page>
         ) : naturalSize ? (
           <div

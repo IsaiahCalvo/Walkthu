@@ -126,9 +126,16 @@ type PdfRendererSessionProps = Omit<Props, "signedUrl"> & { file: string };
 
 export function PdfRenderer(props: Props) {
   const { signedUrl, ...sessionProps } = props;
+  // Write-once storagePath uniquely identifies the underlying PDF file.
+  // Keeping the session mounted across signed URL refreshes (and preview URL
+  // changes) avoids tearing down pdf.js and re-allocating page canvases while
+  // the same sheet is already loaded in memory.
+  const sessionKey = sessionProps.storagePath
+    ? `${sessionProps.assetId ?? sessionProps.floorId}\u0000${sessionProps.storagePath}`
+    : signedUrl;
   return (
     <PdfRendererSession
-      key={`${signedUrl}\u0000${sessionProps.preview?.url ?? ""}`}
+      key={sessionKey}
       {...sessionProps}
       file={signedUrl}
     />
@@ -151,26 +158,39 @@ function PdfRendererSession({
   activeSearchResultId,
 }: PdfRendererSessionProps) {
   const pageOrder = usePageOrderDisplay();
+  const [sessionFile, setSessionFile] = useState(file);
   const [pages, setPages] = useState<number | null>(null);
   const deviceCacheKey = useMemo(
     () => (storagePath ? { assetId, storagePath } : null),
     [assetId, storagePath],
   );
-  // Set once when the R2 link failed; the session keeps `file` as its identity.
+  // Set once when the R2 link failed; the session keeps `sessionFile` as its identity.
   const [fallbackFile, setFallbackFile] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  // If the prior signed URL failed to load (e.g. expired before first fetch),
+  // adopt a refreshed URL for the same asset so the session can recover.
+  if (error && file !== sessionFile) {
+    setError(null);
+    setFallbackFile(null);
+    setSessionFile(file);
+  }
   const {
     documentFile,
     source: documentSource,
     rememberDocument,
-  } = usePdfDeviceSource(fallbackFile ?? file, deviceCacheKey);
-  const [error, setError] = useState<Error | null>(null);
+  } = usePdfDeviceSource(fallbackFile ?? sessionFile, deviceCacheKey);
   const [firstPageReadyFor, setFirstPageReadyFor] = useState<string | null>(
     null,
   );
   const [previewDismissedFor, setPreviewDismissedFor] = useState<string | null>(
     null,
   );
-  const [previewFailed, setPreviewFailed] = useState(false);
+  const [previewFailedForUrl, setPreviewFailedForUrl] = useState<string | null>(
+    null,
+  );
+  const previewFailed = Boolean(
+    preview?.url && previewFailedForUrl === preview.url,
+  );
   const firstPageReadyForRef = useRef<string | null>(null);
   const previewDismissalFrameRef = useRef<number | null>(null);
   const onPagesLoadedRef = useRef(onPagesLoaded);
@@ -242,14 +262,14 @@ function PdfRendererSession({
     if (pages !== null) onPagesLoadedRef.current(pages);
   }, [isActive, pages]);
 
-  const firstPageReady = firstPageReadyFor === file;
+  const firstPageReady = firstPageReadyFor === sessionFile;
   const {
     defaultPageSize,
     pageSizes,
     handleDocumentLoad,
     handlePageLoadSuccess,
     preparePageGeometry,
-  } = usePdfPageGeometry({ file, firstPageReady, isActive });
+  } = usePdfPageGeometry({ file: sessionFile, firstPageReady, isActive });
   const documentColumnWidth =
     (pageSizes[0]?.width ?? defaultPageSize?.width ?? SHIMMER_WIDTH_PX) * scale;
 
@@ -372,6 +392,7 @@ function PdfRendererSession({
     );
     return () => {
       removeListener();
+      pdfDocumentRef.current = null;
       if (previewFillTimerRef.current !== null) {
         window.clearTimeout(previewFillTimerRef.current);
       }
@@ -416,17 +437,19 @@ function PdfRendererSession({
 
   const handlePageRenderSuccess = useCallback(
     (pageIndex: number) => {
-      if (pageIndex !== 0 || firstPageReadyForRef.current === file) return;
-      firstPageReadyForRef.current = file;
-      setFirstPageReadyFor(file);
+      if (pageIndex !== 0 || firstPageReadyForRef.current === sessionFile) {
+        return;
+      }
+      firstPageReadyForRef.current = sessionFile;
+      setFirstPageReadyFor(sessionFile);
       previewDismissalFrameRef.current = window.requestAnimationFrame(() => {
         previewDismissalFrameRef.current = window.requestAnimationFrame(() => {
           previewDismissalFrameRef.current = null;
-          setPreviewDismissedFor(file);
+          setPreviewDismissedFor(sessionFile);
         });
       });
     },
-    [file],
+    [sessionFile],
   );
 
   useEffect(
@@ -693,7 +716,7 @@ function PdfRendererSession({
       className={pageOrder.positions ? "contents" : "relative"}
       style={pageOrder.positions ? undefined : { width: documentColumnWidth }}
     >
-      {!pageOrder.positions && preview && previewDismissedFor !== file && !previewFailed ? (
+      {!pageOrder.positions && preview && previewDismissedFor !== sessionFile && !previewFailed ? (
         <div
           className="pointer-events-none absolute left-1/2 top-0 z-[1] -translate-x-1/2 overflow-hidden bg-white"
           style={{
@@ -710,7 +733,7 @@ function PdfRendererSession({
             decoding="async"
             fetchPriority="high"
             className="block h-full w-full object-contain"
-            onError={() => setPreviewFailed(true)}
+            onError={() => setPreviewFailedForUrl(preview.url)}
           />
         </div>
       ) : null}
@@ -737,7 +760,7 @@ function PdfRendererSession({
           onLoadError={(e) => {
             const fallback = fallbackFile
               ? null
-              : pdfFallbackFileUrl(file, assetId, storagePath);
+              : pdfFallbackFileUrl(sessionFile, assetId, storagePath);
             if (fallback) {
               reportMissingR2Copy(assetId);
               setFallbackFile(fallback);
@@ -763,7 +786,7 @@ function PdfRendererSession({
             activeTool={activeTool}
             searchResultsByPage={searchResultsByPage}
             activeSearchResultId={activeSearchResultId}
-            documentKey={file}
+            documentKey={sessionFile}
             deviceCacheKey={deviceCacheKey}
             documentColumnWidth={documentColumnWidth}
             defaultPageSize={defaultPageSize}
