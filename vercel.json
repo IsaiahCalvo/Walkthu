@@ -2,25 +2,21 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "installCommand": "npm install",
-  "framework": "nextjs",
+  "framework": null,
   "regions": [
     "iad1"
   ],
-  "outputDirectory": "apps/web/.next",
+  "outputDirectory": "apps/web/dist",
+  "rewrites": [
+    {
+      "source": "/((?!api(?:/|$)|assets(?:/|$)|.*\\..*).*)",
+      "destination": "/index.html"
+    }
+  ],
   "git": {
     "deploymentEnabled": {
       "**": false,
       "master": true
     }
-  },
-  "crons": [
-    {
-      "path": "/api/internal/audio-cleanup",
-      "schedule": "0 3 * * *"
-    },
-    {
-      "path": "/api/internal/crash-summary",
-      "schedule": "15 7 * * *"
-    }
-  ]
+  }
 }
