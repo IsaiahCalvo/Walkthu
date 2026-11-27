@@ -149,6 +149,7 @@ export function CanvasContextMenu({
   groupLabel,
   selectionTarget,
   vertexMenu,
+  quickActions,
   items: rawItems,
   onClose,
 }: {
@@ -158,6 +159,8 @@ export function CanvasContextMenu({
   touch: boolean;
   label: string;
   groupLabel?: string;
+  /** Survey-style top icon strip (Duplicate, Cut, Copy, Paste, Delete). */
+  quickActions?: CanvasMenuAction[];
   items: CanvasMenuItem[];
   selectionTarget?: () => Element | null;
   vertexMenu?: boolean;
@@ -324,6 +327,34 @@ export function CanvasContextMenu({
         }}
       >
         {!drilled && groupLabel && <div className="canvas-menu-group">{groupLabel}</div>}
+        {!drilled && quickActions && quickActions.length > 0 ? (
+          <>
+            <div role="group" aria-label="Edit" className="canvas-menu-quick" data-canvas-menu-quick="">
+              {quickActions.map((action) => (
+                <button
+                  key={action.label}
+                  type="button"
+                  role="menuitem"
+                  aria-label={action.label}
+                  data-tip={touch ? undefined : action.label}
+                  data-tip-side="above"
+                  className={`canvas-menu-icon${action.destructive ? " is-danger" : ""}`}
+                  disabled={action.disabled}
+                  onPointerEnter={() => {
+                    if (open && !touch) {
+                      clearHoverTimer();
+                      setOpen(null);
+                    }
+                  }}
+                  onClick={() => runAction(action)}
+                >
+                  {action.icon ? <RailIcon name={action.icon} size={16} color="currentColor" /> : action.label}
+                </button>
+              ))}
+            </div>
+            {items.length > 0 ? <div className="canvas-menu-sep" /> : null}
+          </>
+        ) : null}
         {drilled ? (
           <>
             <button type="button" role="menuitem" className="canvas-menu-row canvas-menu-back" onClick={() => closeSub(true)}>

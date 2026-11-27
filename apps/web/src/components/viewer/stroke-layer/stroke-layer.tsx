@@ -25,7 +25,7 @@ import {
 } from "react";
 import { usePageOrderDisplay } from "../page-order-display";
 import { useCanvasPageActions } from "../canvas-page-actions";
-import { CanvasContextMenu, type CanvasMenuItem } from "../canvas-context-menu";
+import { CanvasContextMenu, type CanvasMenuAction, type CanvasMenuItem } from "../canvas-context-menu";
 import { BlankPageDialog } from "../blank-page-dialog";
 import type { SheetPageActions } from "../floor-rail-sheets-panel";
 import { TOAST_ACTION, TOAST_ERROR, TOAST_SPOT } from "@/components/toast-look";
@@ -42,7 +42,6 @@ import {
   readCopiedImportedMark,
   shiftMark,
   shiftMarks,
-  shortcutModifier,
   subscribeCopiedMarks,
   type CopiedMark,
   type MarkClipboardCommand,
@@ -1430,6 +1429,17 @@ type PageStrokeOverlayProps = {
     target?: { pageKey: string; at?: StrokePoint | null },
   ) => void;
 };
+
+type CopiedMarkFormat = {
+  color: string;
+  opacity: number;
+  widthPx: number;
+  lineStyle?: AnnotationStroke["lineStyle"];
+  fillColor?: string;
+  fillOpacity?: number;
+};
+
+let copiedMarkFormatClipboard: CopiedMarkFormat | null = null;
 
 function PageStrokeOverlay({
   floorId,
@@ -3250,13 +3260,69 @@ function PageStrokeOverlay({
     const clip = readCopiedImportedMark();
     return clip?.walkthroughId === walkthroughId && clip.pageKey === pageKey;
   }, () => false);
+  const [copiedFormatVersion, setCopiedFormatVersion] = useState(0);
+  const layersEnabled = useWebFeatureOn("layers");
+  const layerSnapshot = useLayers(walkthroughId, layersEnabled);
+  const canvasMenuQuickActions = useMemo((): CanvasMenuAction[] | undefined => {
+    if (!canvasMenu?.annotationId || !menuAnnotation) return undefined;
+    const copyable = menuTargets.some((annotation) => markCanCopy(annotation.stroke));
+    const single = menuTargets.length === 1;
+    const anyUnlocked = menuTargets.some((annotation) => !annotation.stroke.locked);
+    const allLocked = !anyUnlocked;
+    return [
+      {
+        label: "Duplicate",
+        icon: "plus",
+        disabled: !copyable,
+        onSelect: () => onMarkCommand("duplicate", menuTargets),
+      },
+      {
+        label: "Cut",
+        icon: "cut",
+        disabled: !copyable || allLocked,
+        onSelect: () => onMarkCommand("cut", menuTargets),
+      },
+      {
+        label: "Copy",
+        icon: "copy",
+        disabled: !copyable,
+        onSelect: () => onMarkCommand("copy", menuTargets),
+      },
+      {
+        label: "Paste",
+        icon: "paste",
+        disabled: !hasCopiedMark && !hasImportedClipboard,
+        onSelect: () => {
+          if (hasImportedClipboard) {
+            dispatchWalkthroughEvent("walkthrough.pdfAnnotations.paste.requested", { walkthroughId, pageKey, at: canvasMenu.at });
+          } else {
+            onMarkCommand("paste", [], { pageKey, at: canvasMenu.at });
+          }
+        },
+      },
+      {
+        label: single ? "Delete" : `Delete ${menuTargets.length} annotations`,
+        icon: "trash",
+        destructive: true,
+        disabled: allLocked,
+        onSelect: () => onMarkCommand("delete", menuTargets),
+      },
+    ];
+  }, [
+    canvasMenu,
+    hasCopiedMark,
+    hasImportedClipboard,
+    menuAnnotation,
+    menuTargets,
+    onMarkCommand,
+    pageKey,
+    walkthroughId,
+  ]);
   const canvasMenuItems = useMemo((): CanvasMenuItem[] => {
     if (!canvasMenu) return [];
-    const mod = shortcutModifier();
     const paste: CanvasMenuItem = {
       label: canvasMenu.annotationId ? "Paste" : "Paste here",
       icon: "paste",
-      shortcut: `${mod}V`,
       disabled: !hasCopiedMark && !hasImportedClipboard,
       onSelect: () => {
         if (hasImportedClipboard) {
@@ -3268,35 +3334,84 @@ function PageStrokeOverlay({
     };
     if (canvasMenu.annotationId) {
       if (!menuAnnotation) return [];
-      const copyable = menuTargets.some((annotation) => markCanCopy(annotation.stroke));
       const single = menuTargets.length === 1;
       const comment = single ? openMarkComment(menuAnnotation) : undefined;
       const anyUnlocked = menuTargets.some((annotation) => !annotation.stroke.locked);
       const allLocked = !anyUnlocked;
+      const canCopyFmt = single && !menuAnnotation.stroke.image && !menuAnnotation.stroke.textMarkup;
+      const hasFormat = copiedMarkFormatClipboard !== null && copiedFormatVersion >= 0;
+      const layerList = layersEnabled ? layerSnapshot.layers.layers : [];
+      const targetLayerIds = new Set(
+        menuTargets.map((annotation) => resolveLayerId(annotation.stroke, layerSnapshot.layers)),
+      );
+      const moveToLayerItems: CanvasMenuItem[] =
+        layerList.length >= 2
+          ? [
+              {
+                label: "Move to layer",
+                icon: "layers",
+                disabled: allLocked,
+                submenu: layerList.map((layer) => ({
+                  label: layer.visible ? layer.name : `${layer.name} (hidden)`,
+                  disabled: allLocked || (targetLayerIds.size === 1 && targetLayerIds.has(layer.id)),
+                  onSelect: () => {
+                    for (const annotation of menuTargets) {
+                      if (annotation.stroke.locked) continue;
+                      onUpdateAnnotation(annotation, { ...annotation.stroke, layerId: layer.id });
+                    }
+                  },
+                })),
+              },
+            ]
+          : [];
       return [
         {
-          label: "Cut",
-          icon: "cut",
-          shortcut: `${mod}X`,
-          disabled: !copyable || allLocked,
-          onSelect: () => onMarkCommand("cut", menuTargets),
-        },
-        {
-          label: "Copy",
+          label: "Copy format",
           icon: "copy",
-          shortcut: `${mod}C`,
-          disabled: !copyable,
-          onSelect: () => onMarkCommand("copy", menuTargets),
+          disabled: !canCopyFmt,
+          onSelect: () => {
+            const s = menuAnnotation.stroke;
+            copiedMarkFormatClipboard = {
+              color: s.color,
+              opacity: s.opacity,
+              widthPx: s.widthPx,
+              lineStyle: s.lineStyle,
+              fillColor: s.shape?.fillColor,
+              fillOpacity: s.shape?.fillOpacity,
+            };
+            setCopiedFormatVersion((v) => v + 1);
+          },
         },
-        paste,
         {
-          label: "Duplicate",
-          icon: "plus",
-          shortcut: `${mod}D`,
-          disabled: !copyable,
-          onSelect: () => onMarkCommand("duplicate", menuTargets),
+          label: "Paste format",
+          icon: "paste",
+          disabled: !hasFormat || allLocked,
+          onSelect: () => {
+            const fmt = copiedMarkFormatClipboard;
+            if (!fmt) return;
+            const pageSize = getMarkupPageSize(pageKey);
+            for (const annotation of menuTargets) {
+              if (annotation.stroke.locked || annotation.stroke.image || annotation.stroke.textMarkup) continue;
+              const restyled = restyledStroke(
+                {
+                  ...annotation.stroke,
+                  color: fmt.color,
+                  opacity: fmt.opacity,
+                  widthPx: fmt.widthPx,
+                },
+                {
+                  ...(fmt.lineStyle ? { lineStyle: fmt.lineStyle } : {}),
+                  ...(fmt.fillColor !== undefined ? { fillColor: fmt.fillColor } : {}),
+                  ...(fmt.fillOpacity !== undefined ? { fillOpacity: fmt.fillOpacity } : {}),
+                },
+                pageSize,
+              );
+              onUpdateAnnotation(annotation, restyled);
+            }
+          },
         },
-        "separator",
+        ...moveToLayerItems,
+        ...groupMenuItems(menuTargets, onMarkCommand),
         {
           label: allLocked ? "Unlock" : "Lock",
           icon: allLocked ? "unlock" : "lock",
@@ -3321,7 +3436,6 @@ function PageStrokeOverlay({
           ],
         },
         ...arrangeMenuItems(menuTargets, onMarkCommand),
-        ...groupMenuItems(menuTargets, onMarkCommand),
         ...(comment ? ["separator" as const, { label: "Comment", icon: "comment" as const, onSelect: comment }] : []),
         ...(isWebFeatureOn("properties-panel")
           ? ([
@@ -3337,15 +3451,6 @@ function PageStrokeOverlay({
               },
             ] satisfies CanvasMenuItem[])
           : []),
-        "separator",
-        {
-          label: single ? "Delete" : `Delete ${menuTargets.length} annotations`,
-          icon: "trash",
-          shortcut: "Del",
-          destructive: true,
-          disabled: allLocked,
-          onSelect: () => onMarkCommand("delete", menuTargets),
-        },
       ];
     }
     const items: CanvasMenuItem[] = [paste];
@@ -3388,7 +3493,24 @@ function PageStrokeOverlay({
       onSelect: () => onDeletePages([pageKey]),
     });
     return items;
-  }, [annotations, canvasMenu, hasCopiedMark, hasImportedClipboard, walkthroughId, menuAnnotation, menuTargets, onMarkCommand, onSelectAnnotation, pageActions, pageKey, selectedAnnotationIds]);
+  }, [
+    annotations,
+    canvasMenu,
+    copiedFormatVersion,
+    hasCopiedMark,
+    hasImportedClipboard,
+    layerSnapshot.layers,
+    layersEnabled,
+    menuAnnotation,
+    menuTargets,
+    onMarkCommand,
+    onSelectAnnotation,
+    onUpdateAnnotation,
+    pageActions,
+    pageKey,
+    selectedAnnotationIds,
+    walkthroughId,
+  ]);
 
   const selectionFrameRef = useRef<SVGRectElement | null>(null);
   // Survey draws the frame and its grabbers 2px clear of the mark.
@@ -4445,7 +4567,7 @@ function PageStrokeOverlay({
           onAdd={(position, size) => pageActions.onInsertBlankPage?.(pageKey, position, size)}
         />
       ) : null}
-      {canvasMenu && canvasMenuEnabled && canvasMenuItems.length > 0 ? (
+      {canvasMenu && canvasMenuEnabled && (canvasMenuItems.length > 0 || (canvasMenuQuickActions?.length ?? 0) > 0) ? (
         <CanvasContextMenu
           x={canvasMenu.x}
           y={canvasMenu.y}
@@ -4458,6 +4580,7 @@ function PageStrokeOverlay({
                 : "Annotation"
               : "Page"
           }
+          quickActions={canvasMenuQuickActions}
           items={canvasMenuItems}
           onClose={closeCanvasMenu}
         />
