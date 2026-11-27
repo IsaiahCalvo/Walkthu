@@ -1,0 +1,20 @@
+# Runs Walkthru's two nightly jobs on Cloudflare (they ran as Vercel crons
+# before). Cloudflare Pages can't run scheduled jobs, so this small Worker calls
+# the routes on the Pages site. Free plan: 5 cron triggers per account; this
+# uses 2.
+#
+# One-time setup:
+#   npx wrangler deploy --config workers/cron/wrangler.toml
+#   npx wrangler secret put CRON_SECRET --config workers/cron/wrangler.toml
+# CRON_SECRET must match the Pages project's CRON_SECRET.
+name = "walkthru-cron"
+main = "index.mjs"
+compatibility_date = "2025-11-01"
+workers_dev = false
+
+[triggers]
+# Times are UTC, the same as the old vercel.json crons.
+crons = ["0 3 * * *", "15 7 * * *"]
+
+[vars]
+TARGET_ORIGIN = "https://walkthru.tools"
