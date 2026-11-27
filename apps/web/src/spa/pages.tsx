@@ -9,6 +9,7 @@ import {
   useSearchParams,
 } from "@/lib/web-runtime/navigation";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
+import { AuthTrustFooter } from "@/components/auth/auth-trust-footer";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
@@ -60,11 +61,23 @@ function LoadingScreen() {
   );
 }
 
-export function HomeRoute({ user }: { user: CurrentUser | null }) {
+export function HomeRoute({
+  user,
+  bootstrapped = true,
+}: {
+  user: CurrentUser | null;
+  bootstrapped?: boolean;
+}) {
   const { refreshNonce } = useRouterLocation();
-  const [state, setState] = useState<any>(user ? null : { kind: "signed-out" });
+  const [state, setState] = useState<any>(
+    !bootstrapped ? null : user ? null : { kind: "signed-out" },
+  );
 
   useEffect(() => {
+    if (!bootstrapped) {
+      setState(null);
+      return;
+    }
     if (!user) {
       setState({ kind: "signed-out" });
       return;
@@ -86,7 +99,7 @@ export function HomeRoute({ user }: { user: CurrentUser | null }) {
     return () => {
       cancelled = true;
     };
-  }, [user, refreshNonce]);
+  }, [bootstrapped, user, refreshNonce]);
 
   if (!state) return <LoadingScreen />;
 
@@ -118,6 +131,7 @@ export function HomeRoute({ user }: { user: CurrentUser | null }) {
           <p className="mt-4 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
             Sign in to your {SUITE_ACCOUNT_NAME} with Google, Microsoft or your email.
           </p>
+          <AuthTrustFooter />
         </div>
       </main>
     );
@@ -451,6 +465,7 @@ export function AuthRoute() {
         <p className="mt-4 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
           The same {SUITE_ACCOUNT_NAME} works in Walkthru, Survey and Plot, on web and phone.
         </p>
+        <AuthTrustFooter />
       </div>
     </main>
   );
