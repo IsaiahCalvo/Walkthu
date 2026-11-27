@@ -1,3 +1,4 @@
+import { downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
 import { pgrErrorFields } from "./errors";
 import {
   mapActionItems,
@@ -29,6 +30,10 @@ type TableBuilder<T> = {
 };
 
 type StorageBucket = {
+  createSignedUrl?(
+    path: string,
+    expiresIn: number,
+  ): Promise<{ data: { signedUrl?: string } | null; error: unknown }>;
   download(path: string): Promise<{ data: Blob | null; error: unknown }>;
 };
 
@@ -79,11 +84,14 @@ export async function loadTranscriptTexts(
   transcriptRows: TranscriptRecord[],
 ) {
   const db = supabase as SupabaseClient;
+  const bucket = db.storage.from("walkthrough-assets");
   return Promise.all(
     transcriptRows.map(async (transcript) => {
-      const { data: blob, error: transcriptDownloadErr } = await db.storage
-        .from("walkthrough-assets")
-        .download(transcript.storage_path);
+      const { data: blob, error: transcriptDownloadErr } =
+        await downloadStorageBlobViaR2({
+          bucket,
+          storagePath: transcript.storage_path,
+        });
       if (transcriptDownloadErr || !blob) {
         return { ...transcript, text: null };
       }
@@ -140,9 +148,10 @@ export async function loadTranscriptTextForWalkthrough({
     return null;
   }
 
-  const { data: blob, error: downloadErr } = await db.storage
-    .from("walkthrough-assets")
-    .download(transcript.storage_path);
+  const { data: blob, error: downloadErr } = await downloadStorageBlobViaR2({
+    bucket: db.storage.from("walkthrough-assets"),
+    storagePath: transcript.storage_path,
+  });
 
   if (downloadErr || !blob) {
     console.error("[transcriptText:download]", {

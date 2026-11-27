@@ -234,3 +234,85 @@ describe("copyToR2", () => {
     ).toBe("size_mismatch");
   });
 });
+
+describe("downloadStorageBlobViaR2", () => {
+  it("verifies RLS via createSignedUrl first and serves bytes from R2 without hitting Supabase download", async () => {
+    const { downloadStorageBlobViaR2 } = await import("./r2-reads");
+    const createSignedUrl = vi.fn(async () => ({
+      data: { signedUrl: "https://supabase.test/signed/preview.jpg" },
+      error: null,
+    }));
+    const download = vi.fn();
+    const resolveProxyUrl = vi.fn(async () => "https://r2.test/presigned/preview.jpg");
+    const fetchImpl = vi.fn(async (url: RequestInfo | URL) => {
+      expect(String(url)).toBe("https://r2.test/presigned/preview.jpg");
+      return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), {
+        status: 200,
+        headers: { "content-type": "image/jpeg" },
+      });
+    }) as unknown as typeof fetch;
+
+    const result = await downloadStorageBlobViaR2({
+      bucket: { createSignedUrl, download },
+      storagePath: "floors/first-page.jpg",
+      resolveProxyUrl,
+      fetchImpl,
+    });
+
+    expect(createSignedUrl).toHaveBeenCalledWith("floors/first-page.jpg", 300);
+    expect(resolveProxyUrl).toHaveBeenCalledWith("floors/first-page.jpg", 300);
+    expect(download).not.toHaveBeenCalled();
+    expect(result.error).toBeNull();
+    expect(new Uint8Array(await result.data!.arrayBuffer())).toEqual(
+      new Uint8Array([0xff, 0xd8, 0xff, 0xd9]),
+    );
+  });
+
+  it("fails closed without touching R2 when createSignedUrl denies access", async () => {
+    const { downloadStorageBlobViaR2 } = await import("./r2-reads");
+    const createSignedUrl = vi.fn(async () => ({
+      data: null,
+      error: { message: "Forbidden" },
+    }));
+    const download = vi.fn();
+    const resolveProxyUrl = vi.fn();
+
+    const result = await downloadStorageBlobViaR2({
+      bucket: { createSignedUrl, download },
+      storagePath: "floors/secret.jpg",
+      resolveProxyUrl,
+    });
+
+    expect(result.data).toBeNull();
+    expect(result.error).toEqual({ message: "Forbidden" });
+    expect(resolveProxyUrl).not.toHaveBeenCalled();
+    expect(download).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the signed Storage URL when R2 misses or returns non-OK", async () => {
+    const { downloadStorageBlobViaR2 } = await import("./r2-reads");
+    const createSignedUrl = vi.fn(async () => ({
+      data: { signedUrl: "https://supabase.test/signed/doc.txt" },
+      error: null,
+    }));
+    const download = vi.fn();
+    const resolveProxyUrl = vi.fn(async () => "https://r2.test/presigned/doc.txt");
+    const fetchImpl = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).startsWith("https://r2.test/")) {
+        return new Response(null, { status: 503 });
+      }
+      return new Response("hello transcript", { status: 200 });
+    }) as unknown as typeof fetch;
+
+    const result = await downloadStorageBlobViaR2({
+      bucket: { createSignedUrl, download },
+      storagePath: "transcripts/t1.txt",
+      resolveProxyUrl,
+      fetchImpl,
+    });
+
+    expect(result.error).toBeNull();
+    expect(await result.data!.text()).toBe("hello transcript");
+    expect(download).not.toHaveBeenCalled();
+  });
+});

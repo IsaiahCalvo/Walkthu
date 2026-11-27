@@ -255,6 +255,73 @@ export async function resolveR2ProxyReadUrl(
   });
 }
 
+export type StorageReadBucket = {
+  createSignedUrl?: (
+    path: string,
+    expiresIn: number,
+  ) => Promise<{ data: { signedUrl?: string } | null; error: unknown }>;
+  download: (path: string) => Promise<{ data: Blob | null; error: unknown }>;
+};
+
+export type DownloadViaR2Options = {
+  bucket: StorageReadBucket;
+  storagePath: string;
+  ttlSeconds?: number;
+  resolveProxyUrl?: typeof resolveR2ProxyReadUrl;
+  fetchImpl?: typeof fetch;
+};
+
+/**
+ * Downloads an object through Cloudflare R2 after the caller's own Supabase
+ * storage client proves RLS read access via `createSignedUrl` (zero bytes
+ * transferred from Supabase on an R2 hit). Falls back to the signed Storage
+ * URL or `bucket.download` when R2 is off, uncached, over budget, or errors.
+ */
+export async function downloadStorageBlobViaR2({
+  bucket,
+  storagePath,
+  ttlSeconds = 300,
+  resolveProxyUrl = resolveR2ProxyReadUrl,
+  fetchImpl = fetch,
+}: DownloadViaR2Options): Promise<{ data: Blob | null; error: unknown }> {
+  if (typeof bucket.createSignedUrl === "function") {
+    const signed = await bucket.createSignedUrl(storagePath, ttlSeconds);
+    if (signed.error || !signed.data?.signedUrl) {
+      return {
+        data: null,
+        error: signed.error ?? new Error("Could not sign storage path"),
+      };
+    }
+
+    const r2Url = await resolveProxyUrl(storagePath, ttlSeconds).catch(() => null);
+    if (r2Url) {
+      try {
+        const r2Response = await fetchImpl(r2Url, { cache: "no-store" });
+        if (r2Response.ok) {
+          return { data: await r2Response.blob(), error: null };
+        }
+        await r2Response.body?.cancel();
+      } catch {
+        // Fall through to Supabase Storage on transient R2 errors.
+      }
+    }
+
+    try {
+      const storageResponse = await fetchImpl(signed.data.signedUrl, {
+        cache: "no-store",
+      });
+      if (storageResponse.ok) {
+        return { data: await storageResponse.blob(), error: null };
+      }
+      await storageResponse.body?.cancel();
+    } catch {
+      // Fall through to bucket.download below.
+    }
+  }
+
+  return bucket.download(storagePath);
+}
+
 /**
  * Batches the lookups made in one tick (a page of PDFs signed together) into
  * one status call and one reservation.

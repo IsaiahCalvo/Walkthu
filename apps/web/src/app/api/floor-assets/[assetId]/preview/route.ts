@@ -1,5 +1,6 @@
 import { createClient } from "@/utils/supabase/server";
 import { PRIVATE_IMMUTABLE_PREVIEW_CACHE } from "@/lib/http-cache";
+import { downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,9 +28,10 @@ export async function GET(
     return new Response("Preview not found", { status: 404 });
   }
 
-  const { data, error: downloadError } = await supabase.storage
-    .from("walkthrough-assets")
-    .download(preview.storage_path);
+  const { data, error: downloadError } = await downloadStorageBlobViaR2({
+    bucket: supabase.storage.from("walkthrough-assets"),
+    storagePath: preview.storage_path,
+  });
   if (downloadError || !data) {
     return new Response("Could not load preview", { status: 500 });
   }
