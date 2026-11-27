@@ -128,18 +128,20 @@ export function HomeIndex({
     };
   }, []);
 
+  const trimmedQuery = query.trim().toLowerCase();
+
   const filtered = useMemo(() => {
     return walkthroughs.filter((w) => {
       if (filter !== "all" && w.status !== filter) return false;
       if (
-        query &&
-        !w.name.toLowerCase().includes(query.toLowerCase()) &&
-        !(w.address ?? "").toLowerCase().includes(query.toLowerCase())
+        trimmedQuery &&
+        !w.name.toLowerCase().includes(trimmedQuery) &&
+        !(w.address ?? "").toLowerCase().includes(trimmedQuery)
       )
         return false;
       return true;
     });
-  }, [walkthroughs, query, filter]);
+  }, [walkthroughs, trimmedQuery, filter]);
 
   const isEmpty = walkthroughs.length === 0;
   const selectedCount = selectedIds.size;
@@ -149,7 +151,7 @@ export function HomeIndex({
     (item) => selectedIds.has(item.id) && item.can_delete === false,
   );
 
-  const isFiltered = query.trim().length > 0 || filter !== "all";
+  const isFiltered = trimmedQuery.length > 0 || filter !== "all";
   const totalSuffix = `${walkthroughs.length}${hasMoreWalkthroughs ? "+" : ""}`;
   const countLabel = isEmpty
     ? "No walkthroughs yet"

@@ -40,6 +40,8 @@ export type NodeListInput = Pick<
   WalkthroughDetails,
   "floors" | "nodes" | "nodeTypes" | "nodeMedia" | "nodeAudio" | "nodeNotes" | "audioRanges"
 > & {
+  /** Current walkthrough name; used for the Plan column on single-plan walks after rename (#376). */
+  walkthroughName?: string;
   transcriptCues: Pick<TranscriptCueRecord, "start_ms" | "end_ms" | "text">[];
 };
 
@@ -99,10 +101,12 @@ function clip(text: string) {
 const byName = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 export function buildNodeListRows(input: NodeListInput): string[][] {
+  const singlePlanName =
+    input.floors.length === 1 ? input.walkthroughName?.trim() || "" : "";
   const floorOrder = new Map(
     [...input.floors]
       .sort((a, b) => a.level_index - b.level_index)
-      .map((floor, index) => [floor.id, { index, name: floor.name }]),
+      .map((floor, index) => [floor.id, { index, name: singlePlanName || floor.name }]),
   );
   const typeNames = new Map(input.nodeTypes.map((type) => [type.id, type.name]));
   const rangesByNode = new Map<string, AudioRangeRecord[]>();

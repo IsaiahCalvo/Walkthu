@@ -225,6 +225,7 @@ function ColorControl({
       hasFill={hasFill}
       swatch={swatch || hasFill}
       firstPreset={firstPreset}
+      lineStyle={style.lineStyle}
       onChange={(change) => {
         const patch: Partial<StrokeToolStyle> = {};
         if (change.color) patch.color = change.color.toLowerCase();

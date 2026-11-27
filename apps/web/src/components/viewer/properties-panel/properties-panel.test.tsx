@@ -99,4 +99,30 @@ describe("PropertiesPanel", () => {
       portalHost.remove();
     }
   });
+
+  it("portals into its own ancestor [data-popup-portal] rather than another hidden tab's portal (#439)", () => {
+    act(() => {
+      setMarkupPageSize("f:0", { width: 600, height: 400 });
+      publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
+      setPropertiesPanelOpen(true);
+    });
+    render(
+      <>
+        <div style={{ visibility: "hidden", pointerEvents: "none" }}>
+          <div data-popup-portal="" data-testid="tab-1-portal" />
+        </div>
+        <div style={{ visibility: "visible" }}>
+          <div data-popup-portal="" data-testid="tab-2-portal">
+            <div style={{ transform: "scale(0.27)" }} data-testid="tab-2-zoom">
+              <PropertiesPanel walkthroughId="w" />
+            </div>
+          </div>
+        </div>
+      </>,
+    );
+    const panel = screen.getByTestId("properties-panel");
+    expect(screen.getByTestId("tab-1-portal").contains(panel)).toBe(false);
+    expect(screen.getByTestId("tab-2-portal").contains(panel)).toBe(true);
+    expect(screen.getByTestId("tab-2-zoom").contains(panel)).toBe(false);
+  });
 });

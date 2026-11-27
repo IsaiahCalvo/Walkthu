@@ -930,6 +930,7 @@ function StrokeStyleFlyout({
         hasFill={fillable}
         swatch={fillable}
         firstPreset={selectedStyle.textKind ? "none" : undefined}
+        lineStyle={selectedStyle.lineStyle}
         onChange={(change) => {
           const patch: WalkthroughStrokeStylePatch = {};
           if (change.color) patch.color = change.color.toLowerCase();

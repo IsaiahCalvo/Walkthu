@@ -174,12 +174,23 @@ export function PinSidebarPanel({
               </section>
             )}
 
-            {nodeAudio.length > 0 && (
+            {nodeAudio.length > 0 ? (
               <section className={SIDEBAR_SECTION_CLASS}>
                 <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>AUDIO</h3>
                 <AudioCarousel items={nodeAudio} onDeleted={onDeleteMedia} />
               </section>
-            )}
+            ) : !audioLoaded && (activeRecording || latestCompletedRecording) ? (
+              <section className={SIDEBAR_SECTION_CLASS}>
+                <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>AUDIO</h3>
+                <div
+                  role="status"
+                  data-testid="sidebar-audio-loading"
+                  className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
+                >
+                  Loading audio…
+                </div>
+              </section>
+            ) : null}
 
             <section className={SIDEBAR_SECTION_CLASS}>
               <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>WALKTHROUGH AUDIO RANGE</h3>

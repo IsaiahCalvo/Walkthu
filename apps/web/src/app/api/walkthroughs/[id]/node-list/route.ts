@@ -63,6 +63,7 @@ export async function GET(
     });
   }
   const csv = buildNodeListCsv({
+    walkthroughName: details.name,
     floors: details.floors,
     nodes: details.nodes,
     nodeTypes: details.nodeTypes,
