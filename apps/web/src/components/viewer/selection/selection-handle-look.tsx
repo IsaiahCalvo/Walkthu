@@ -42,12 +42,34 @@ export function clampHandleScale(scale: number): number {
 
 type Point = { x: number; y: number };
 
-function hitPadVars(padX: number, padY: number, scale: number): Record<string, string> {
+/** Survey handleHitPad.js HANDLE_HIT_PAD_PEN_PX: a pen's grab area, CSS px. */
+export const HANDLE_HIT_PAD_PEN_PX = 32;
+/** Survey handleHitPad.js HANDLE_HIT_PAD_FINE_MARGIN_PX. */
+const HANDLE_HIT_PAD_MARGIN_PX = 4;
+
+/**
+ * The CSS variables behind a grabber's invisible hit pad (markup-chrome.css
+ * `.selection-handle-hit::after`), each the distance the pad reaches past the
+ * drawn grabber's edge. `padX` / `padY` are the mouse pad; a finger gets at
+ * least 16px each side, and a pen enough for 32px across (Survey
+ * handleHitPad.js), never less than the mouse pad or 4px of margin.
+ */
+function hitPadVars(
+  padX: number,
+  padY: number,
+  widthPx: number,
+  heightPx: number,
+  scale: number,
+): Record<string, string> {
+  const penPad = (sizePx: number, mousePad: number) =>
+    Math.max(mousePad, (HANDLE_HIT_PAD_PEN_PX - sizePx) / 2, HANDLE_HIT_PAD_MARGIN_PX);
   return {
     "--handle-hit-pad-x": `${padX * scale}px`,
     "--handle-hit-pad-y": `${padY * scale}px`,
     "--handle-hit-pad-coarse-x": `${Math.max(padX, 16) * scale}px`,
     "--handle-hit-pad-coarse-y": `${Math.max(padY, 16) * scale}px`,
+    "--handle-hit-pad-pen-x": `${penPad(widthPx, padX) * scale}px`,
+    "--handle-hit-pad-pen-y": `${penPad(heightPx, padY) * scale}px`,
   };
 }
 
@@ -73,7 +95,7 @@ export function cornerHandleStyle(
     cursor,
     touchAction: "none",
     zIndex: 57,
-    ...(hitPadVars(4, 4, scale) as CSSProperties),
+    ...(hitPadVars(4, 4, CORNER_SIZE_PX, CORNER_SIZE_PX, scale) as CSSProperties),
   };
 }
 
@@ -100,7 +122,7 @@ export function pointHandleStyle(
     cursor,
     touchAction: "none",
     zIndex: 57,
-    ...(hitPadVars(4, 4, scale) as CSSProperties),
+    ...(hitPadVars(4, 4, POINT_SIZE_PX, POINT_SIZE_PX, scale) as CSSProperties),
   };
 }
 
@@ -126,7 +148,7 @@ export function secondaryHandleStyle(
     cursor,
     touchAction: "none",
     zIndex: 57,
-    ...(hitPadVars(5.25, 5.25, scale) as CSSProperties),
+    ...(hitPadVars(5.25, 5.25, SECONDARY_SIZE_PX, SECONDARY_SIZE_PX, scale) as CSSProperties),
   };
 }
 
@@ -154,7 +176,7 @@ export function addVertexHandleStyle(
     cursor: "crosshair",
     touchAction: "none",
     zIndex: 57,
-    ...(hitPadVars(5.5, 5.5, scale) as CSSProperties),
+    ...(hitPadVars(5.5, 5.5, ADD_VERTEX_SIZE_PX, ADD_VERTEX_SIZE_PX, scale) as CSSProperties),
   };
 }
 
@@ -202,7 +224,7 @@ export function edgeHandleStyle(
     cursor: cursor ?? (axis === "h" ? "ns-resize" : "ew-resize"),
     touchAction: "none",
     zIndex: 57,
-    ...(hitPadVars(padX, padY, scale) as CSSProperties),
+    ...(hitPadVars(padX, padY, width / scale, height / scale, scale) as CSSProperties),
   };
 }
 
@@ -229,7 +251,7 @@ export function rotateHandleStyle(center: Point, rawScale: number): CSSPropertie
     zIndex: 57,
     // The glyph is 70% of the circle, as Survey draws it.
     ["--rotate-glyph" as string]: `${14 * scale}px`,
-    ...(hitPadVars(4, 4, scale) as CSSProperties),
+    ...(hitPadVars(4, 4, ROTATE_SIZE_PX, ROTATE_SIZE_PX, scale) as CSSProperties),
   };
 }
 
