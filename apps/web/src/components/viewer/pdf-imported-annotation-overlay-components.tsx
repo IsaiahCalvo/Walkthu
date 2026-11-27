@@ -7,6 +7,7 @@ import {
   rotateHandleStyle,
   HANDLE_FILL,
   HANDLE_RING,
+  HANDLE_RING_WIDTH_PX,
   SELECTION_ROTATE_OFFSET_PX,
 } from "./selection/selection-handle-look";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
@@ -465,7 +466,7 @@ export function PdfImportedAnnotationSelectionBox({
               padding: 0,
               boxSizing: "border-box",
               borderRadius: isCorner ? "999px" : 4 * visualScale,
-              border: `${visualScale}px solid ${HANDLE_RING}`,
+              border: `${HANDLE_RING_WIDTH_PX * visualScale}px solid ${HANDLE_RING}`,
               background: HANDLE_FILL,
               boxShadow: isCorner
                 ? `0 ${visualScale}px ${3 * visualScale}px rgba(0,0,0,0.15)`

@@ -11,6 +11,8 @@ import { ROTATE_HANDLE_CURSOR } from "./handle-cursors";
  */
 export const HANDLE_FILL = "#ffffff";
 export const HANDLE_RING = "#4a90e2";
+/** Ring width in screen pixels, as Survey handleStyle.js HANDLE_RING_WIDTH. */
+export const HANDLE_RING_WIDTH_PX = 1.5;
 export const HANDLE_RADIUS = 5.5;
 export const HANDLE_RADIUS_SECONDARY = 4;
 const CORNER_SIZE_PX = HANDLE_RADIUS * 2; // 11
@@ -54,7 +56,7 @@ export function cornerHandleStyle(
     height: size,
     padding: 0,
     boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
+    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
@@ -80,7 +82,7 @@ export function secondaryHandleStyle(
     height: size,
     padding: 0,
     boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
+    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
@@ -110,7 +112,7 @@ export function edgeHandleStyle(
     height,
     padding: 0,
     boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
+    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: 4 * scale,
     background: HANDLE_FILL,
     boxShadow: `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
@@ -134,7 +136,7 @@ export function rotateHandleStyle(center: Point, rawScale: number): CSSPropertie
     display: "grid",
     placeItems: "center",
     boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
+    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     color: "#000000",
