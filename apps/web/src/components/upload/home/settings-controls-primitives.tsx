@@ -225,13 +225,13 @@ export function SessionRow({
 }) {
   return (
     <div
-      className="grid items-center gap-5 py-3.5"
+      className="grid items-center gap-4 py-3.5"
       style={{
-        gridTemplateColumns: "1fr auto auto",
+        gridTemplateColumns: "minmax(0, 1fr) auto auto",
         borderBottom: "1px solid var(--rule)",
       }}
     >
-      <div>
+      <div className="min-w-0">
         <div
           className="text-[13px] font-semibold"
           style={{ color: "var(--ink)" }}
@@ -239,7 +239,7 @@ export function SessionRow({
           {device}
         </div>
         <div
-          className="mt-1 text-[12px]"
+          className="mt-1 break-words text-[12px]"
           style={{ color: "var(--ink-quiet)" }}
         >
           {meta}

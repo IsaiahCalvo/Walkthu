@@ -219,7 +219,7 @@ export function GlobalWorkspaceMeetingNotesTab({
                     type="button"
                     onClick={copyMeetingNotes}
                     disabled={!copyText}
-                    className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:opacity-50"
+                    className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1 text-[12px] font-medium text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {copyState === "copied" ? "Copied" : "Copy"}
                   </button>

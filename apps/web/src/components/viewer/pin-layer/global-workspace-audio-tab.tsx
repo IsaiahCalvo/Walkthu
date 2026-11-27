@@ -135,7 +135,7 @@ export function GlobalWorkspaceAudioTab({
                 type="button"
                 onClick={() => onRestoreRecording(sourceAudioDeleted.recordingId)}
                 disabled={restoringRecordingId === sourceAudioDeleted.recordingId}
-                className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:opacity-60"
+                className="rounded border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-2 py-1 text-[12px] text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {restoringRecordingId === sourceAudioDeleted.recordingId
                   ? "Restoring"
@@ -181,7 +181,7 @@ export function GlobalWorkspaceAudioTab({
             type="button"
             onClick={onRunTranscription}
             disabled={!canRunTranscription}
-            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {transcriptionButtonLabel ??
             (status === "transcribing" || status === "cleaning"
@@ -366,7 +366,7 @@ export function GlobalWorkspaceAudioTab({
             type="button"
             onClick={onCopyMeetingNotes}
             disabled={!copyText}
-            className="mt-3 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-[var(--surface-hover-strong)] disabled:opacity-50"
+            className="mt-3 rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-primary)] enabled:hover:bg-[var(--surface-hover-strong)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {copyState === "copied"
               ? "Copied"
