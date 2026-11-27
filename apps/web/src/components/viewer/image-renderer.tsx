@@ -47,9 +47,9 @@ function RasterImage({
   format: "png" | "jpeg" | "webp";
   alt: string;
 }) {
-  // Plan 02-12 FIX 3 — show a shimmer placeholder until the <img> raises its
-  // `load` event. The skeleton sits behind the <img> in a relative parent;
-  // when loaded, the <img> opacity goes to 1 and we drop the shimmer node.
+  // Until the <img> raises its `load` event a still box holds the room
+  // (Survey draws no fake page while a file opens, KAL-850); the viewer's thin
+  // opening bar shows above it. When loaded, the <img> fades to 1 and the box goes.
   const [loaded, setLoaded] = useState(false);
 
   return (
@@ -57,7 +57,8 @@ function RasterImage({
       {loaded ? null : (
         <div
           data-testid="image-shimmer"
-          className="animate-pulse rounded bg-[var(--bg-elev-1)]"
+          data-opening-placeholder="true"
+          aria-hidden="true"
           style={{ width: SHIMMER_WIDTH_PX, height: SHIMMER_HEIGHT_PX }}
         />
       )}

@@ -1138,38 +1138,6 @@ select {
   }
 }
 
-/* Match Survey's centered thin opening progress bar (#445). */
-@keyframes wt-progress-slide {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(260%);
-  }
-}
-
-.viewer-loading-track {
-  position: relative;
-  width: 220px;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--bg-elev-3, rgba(255, 255, 255, 0.12));
-}
-
-.viewer-loading-bar {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 40%;
-  border-radius: 999px;
-  background: var(--accent, #fb3500);
-  animation: wt-progress-slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .viewer-loading-bar {
-    width: 55%;
-    animation: none;
-  }
-}
+/* The opening bar and its caption live in components/skeleton/skeleton.css
+   (Survey's QuietLoading, KAL-850). */
 

@@ -3,6 +3,7 @@
 import { useContext, useEffect, useState, type ComponentType } from "react";
 import { NotesLoadedContext } from "./notes-loaded-context";
 import type { TipTapEditorProps } from "./tiptap-editor";
+import { Skeleton, SkeletonBlock } from "@/components/skeleton/skeleton";
 
 export function DeferredTipTapEditor(props: TipTapEditorProps) {
   const [Editor, setEditor] = useState<ComponentType<TipTapEditorProps> | null>(
@@ -50,10 +51,15 @@ export function DeferredTipTapEditor(props: TipTapEditorProps) {
 
   if (!Editor || !notesLoaded) {
     return (
-      <div
-        aria-label={notesLoaded ? "Loading notes editor" : "Loading notes"}
-        className="h-full min-h-[84px] w-full animate-pulse rounded bg-[var(--bg-elev-1)]"
-      />
+      // Survey's still skeleton lines (KAL-850), not a pulsing slab.
+      <Skeleton
+        label={notesLoaded ? "Loading notes editor" : "Loading notes"}
+        className="flex h-full min-h-[84px] w-full flex-col gap-2 py-1"
+      >
+        <SkeletonBlock w="72%" h={10} />
+        <SkeletonBlock w="54%" h={10} />
+        <SkeletonBlock w="63%" h={10} />
+      </Skeleton>
     );
   }
   return <Editor {...props} />;

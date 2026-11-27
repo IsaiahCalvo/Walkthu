@@ -1,0 +1,196 @@
+/* Survey's shared loading skeletons (its components/skeleton.css, owner
+   2026-10-20 after studying Drawboard PDF), the standard Walkthru matches
+   (KAL-850). Placeholders are shaped like the real rows so nothing moves when
+   the data lands. The whole group waits SKELETON_SHOW_AFTER_MS (fast loads
+   show nothing), then fades in over 240ms. Blocks stay still: no shimmer, no
+   pulse, anywhere. */
+.sk {
+  --sk-base: var(--surface-3);
+  opacity: 0;
+  animation: skIn 240ms ease-out both;
+  animation-delay: 300ms;
+}
+.sk[data-sk-immediate="true"] {
+  animation-delay: 0ms;
+}
+.sk-block {
+  display: block;
+  flex: none;
+  border-radius: 4px;
+  background-color: var(--sk-base, var(--surface-3));
+}
+.sk-block.is-round {
+  border-radius: 50%;
+}
+.sk-block.is-paper {
+  background-color: color-mix(in srgb, var(--text-3) 12%, var(--surface-3));
+  border-radius: 2px;
+}
+.sk-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@keyframes skIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation-duration: 1ms;
+  }
+}
+
+/* Plain list rows (Survey's .sk-docs-row): 51px rows with a hairline. */
+.sk-list-rows {
+  display: flex;
+  flex-direction: column;
+}
+.sk-list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  box-sizing: border-box;
+}
+.sk-list-row:first-child {
+  border-top: 0;
+}
+.sk-stack {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Viewer side panels (Survey's .sk-search): a short head, then two-line rows
+   split by hairlines. */
+.sk-panel {
+  display: flex;
+  flex-direction: column;
+}
+.sk-panel-head {
+  height: 26px;
+  display: flex;
+  align-items: center;
+}
+.sk-panel-row {
+  padding: 9px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+}
+
+/* Viewer → Sheets panel before the page count is known: page-shaped cards. */
+.sk-thumbs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 0;
+}
+.sk-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A page not drawn yet: the real page-shaped white paper keeps its size, and
+   a faint still tint says it is coming (Survey's Pages panel thumbnails). */
+.sk-paper-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(20, 24, 32, 0.04);
+}
+
+/* Survey's QuietLoading: a thin grey bar over a 13px caption, both waiting
+   300ms before they fade in, so a fast open shows nothing. */
+.quiet-loading-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+.quiet-loading-bar {
+  position: relative;
+  flex: none;
+  width: 120px;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text-3) 22%, transparent);
+  opacity: 0;
+  animation: quietLoadingIn 220ms ease-out both;
+  animation-delay: 300ms;
+  pointer-events: none;
+}
+.quiet-loading-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  border-radius: 2px;
+  background: var(--text-2, var(--text-3));
+  animation: quietLoadingBar 1.4s ease-in-out infinite;
+}
+.quiet-loading-text {
+  max-width: min(80%, 440px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+  color: var(--text-3);
+  opacity: 0;
+  animation: quietLoadingIn 220ms ease-out both;
+  animation-delay: 300ms;
+}
+.quiet-loading-stack .quiet-loading-text {
+  max-width: 100%;
+}
+@keyframes quietLoadingBar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@keyframes quietLoadingIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiet-loading-text,
+  .quiet-loading-bar {
+    animation-duration: 1ms;
+  }
+  .quiet-loading-bar::after {
+    animation: none;
+    left: 30%;
+  }
+}

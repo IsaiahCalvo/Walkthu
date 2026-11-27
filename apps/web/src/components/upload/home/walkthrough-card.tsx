@@ -10,6 +10,7 @@ import {
 } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 import { walkthroughStatusDot, walkthroughStatusHint, walkthroughStatusLabel } from "./walkthrough-status";
+import { LIST_COLUMNS } from "./home-control-classes";
 
 export function WalkthroughCard({
   w,
@@ -221,8 +222,7 @@ export function WalkthroughCard({
  * The list's columns, shared with the column heads in HomeIndex: thumbnail,
  * name, status, nodes, photos, audio, last edited, and room for the ⋯ button.
  */
-export const LIST_COLUMNS =
-  "grid-cols-[88px_minmax(0,1fr)_88px_64px_64px_64px_88px_44px] max-sm:grid-cols-[72px_minmax(0,1fr)_44px]";
+export { LIST_COLUMNS };
 
 function StatusDot({ status }: { status: string }) {
   return (

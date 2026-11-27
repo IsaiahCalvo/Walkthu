@@ -298,7 +298,7 @@ export function GlobalWorkspaceAudioTab({
         </div>
         {loadingTranscriptText ? (
           <p className="text-[13px] text-[var(--text-secondary)]">
-            Loading transcript...
+            Loading transcript…
           </p>
         ) : transcriptTextError ? (
           <p role="alert" className="text-[13px] text-[var(--danger-text)]">

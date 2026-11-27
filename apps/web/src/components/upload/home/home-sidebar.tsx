@@ -14,11 +14,14 @@ export function EditorialSidebar({
   onChange,
   templateCount,
   walkthroughCount,
+  loading = false,
 }: {
   section: HomeSection;
   onChange: (section: HomeSection) => void;
   templateCount: number;
   walkthroughCount: number;
+  /** First load: the counts keep their room but show nothing (Survey's hub). */
+  loading?: boolean;
 }) {
   const items: Array<{
     id: Extract<HomeSection, "home" | "templates">;
@@ -72,7 +75,8 @@ export function EditorialSidebar({
             <span className="min-w-0 flex-1 truncate">{it.label}</span>
             <span
               className="tabular-nums max-sm:hidden"
-              style={{ color: "var(--ink-muted)" }}
+              style={{ color: loading ? "transparent" : "var(--ink-muted)" }}
+              aria-hidden={loading || undefined}
             >
               {it.count}
             </span>

@@ -53,11 +53,15 @@ import { isWebFeatureOn, nightlyTitle, webReleaseChannel } from "@/lib/release-c
 import { shareTitle } from "@/lib/share-links";
 import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { QuietLoading } from "@/components/skeleton/quiet-loading";
+import { HomeSkeleton } from "@/components/upload/home/home-skeleton";
 
+// Survey's quiet line (QuietLoading, KAL-850): "Loading…" in 13px grey that
+// waits 300ms, then fades in, so a fast load shows nothing.
 function LoadingScreen() {
   return (
-    <main className="flex h-full items-center justify-center bg-[var(--bg-canvas)] text-[13px] text-[var(--text-muted)]">
-      Loading…
+    <main className="relative h-full bg-[var(--bg-canvas)]">
+      <QuietLoading />
     </main>
   );
 }
@@ -102,7 +106,8 @@ export function HomeRoute({
     };
   }, [bootstrapped, user, refreshNonce]);
 
-  if (!state) return <LoadingScreen />;
+  // Home's first load: the real menu and title with skeleton rows (Survey's HubLoading).
+  if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;
 
   if (state.kind === "signed-out") {
     return (

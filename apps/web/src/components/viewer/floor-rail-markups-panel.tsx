@@ -13,6 +13,7 @@ import {
   type MarkupRow,
 } from "./markups/markups-model";
 import { requestAllMarkups, useMarkupsSnapshot } from "./markups/markups-store";
+import { PanelRowsSkeleton } from "@/components/skeleton/skeleton";
 
 /**
  * Every mark in the walkthrough in one list, after Survey's Markups panel:
@@ -142,7 +143,7 @@ export function MarkupsPanel({
           <span data-testid="markups-summary">
             {rows.length === 0
               ? loading
-                ? "Loading annotations…"
+                ? ""
                 : snapshot.status === "error"
                   ? "Couldn’t load every page’s annotations."
                   : "No annotations yet. Marks you draw show up here."
@@ -179,6 +180,12 @@ export function MarkupsPanel({
       </div>
 
       <div className="app-scrollbar min-h-0 flex-1 overflow-y-auto p-2" role="list">
+        {rows.length === 0 && loading ? (
+          // Survey's still panel rows while the first annotations are read (KAL-850).
+          <div role="listitem" className="px-1">
+            <PanelRowsSkeleton label="Loading annotations…" />
+          </div>
+        ) : null}
         {groups.map((group) => {
           const open = !closed.has(group.kind);
           return (

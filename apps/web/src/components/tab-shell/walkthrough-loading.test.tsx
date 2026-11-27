@@ -8,12 +8,14 @@ afterEach(() => {
   cleanup();
 });
 
-describe("WalkthroughLoading (#445)", () => {
-  it("keeps calm toolbar/rail chrome without skeleton pulses and shows a centered progress bar", () => {
-    const { container } = render(<WalkthroughLoading name="West Wing Plan" />);
+describe("WalkthroughLoading (Survey's QuietLoading, KAL-850)", () => {
+  it("keeps calm chrome with no pulse and shows Survey's grey bar over 'Opening <name>…'", () => {
+    const { container } = render(<WalkthroughLoading name="West Wing Plan.pdf" />);
 
-    expect(screen.getByRole("progressbar", { name: "Opening West Wing Plan, page 1" })).toBeTruthy();
-    expect(screen.getByText("Opening West Wing Plan, page 1…")).toBeTruthy();
+    expect(screen.getByText("Opening West Wing Plan…")).toBeTruthy();
+    const progress = screen.getByTestId("walkthrough-loading-progress");
+    expect(progress.getAttribute("role")).toBe("status");
+    expect(progress.querySelector(".quiet-loading-bar")).toBeTruthy();
     expect(container.querySelector(".animate-pulse")).toBeNull();
   });
 });

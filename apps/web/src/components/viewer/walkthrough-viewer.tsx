@@ -1,5 +1,6 @@
 "use client";
 
+import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
 import {
   memo,
   useCallback,
@@ -575,21 +576,11 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   }`}
                 >
                   {!isEmpty ? (
-                    <div
-                      data-testid="pdf-opening-progress"
-                      className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 text-center"
-                    >
-                      <div
-                        role="progressbar"
-                        aria-label={`Opening ${name}, page 1`}
-                        className="viewer-loading-track"
-                      >
-                        <div className="viewer-loading-bar" />
-                      </div>
-                      <p className="text-[12px] font-medium text-[var(--ink-muted)]">
-                        Opening {name}, page 1…
-                      </p>
-                    </div>
+                    <QuietLoading
+                      testId="pdf-opening-progress"
+                      className="z-10"
+                      label={openingLabel(name)}
+                    />
                   ) : null}
                   {isEmpty ? (
                     <WalkthroughViewerEmptyState
