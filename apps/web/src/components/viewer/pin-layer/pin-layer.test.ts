@@ -431,6 +431,23 @@ describe("pinReducer", () => {
     expect(Array.from(next.selectedPinIds)).toEqual(["node-2", "node-3"]);
   });
 
+  it("POPUPS_ALL_CLOSED with keepSelected closes the Node card while keeping the Node selected (#437)", () => {
+    const opened = pinReducer(INITIAL_PIN_STATE, {
+      type: "POPUP_OPENED",
+      pinId: "node-2",
+    });
+
+    const next = pinReducer(opened, {
+      type: "POPUPS_ALL_CLOSED",
+      keepSelected: true,
+    });
+
+    expect(next.openPopupIds.size).toBe(0);
+    expect(next.freshNodeId).toBeNull();
+    expect(next.selectedPinId).toBe("node-2");
+    expect(Array.from(next.selectedPinIds)).toEqual(["node-2"]);
+  });
+
   it("OPTIMISTIC_NODE_REMOVED clears temp node UI state when create fails", () => {
     const tempNode = {
       id: "temp-1",

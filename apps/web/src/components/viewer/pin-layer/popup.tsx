@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState, type Dispatch } from "react";
+import { useEffect, useMemo, useState, type Dispatch } from "react";
 import {
   FloatingPortal,
   FloatingArrow,
@@ -167,6 +167,36 @@ export function Popup({
   // 03.5-09g: lightbox state — single instance shared by the popup's media
   // carousel; sidebar has its own.
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  // First Escape closes the open Node card while keeping the Node selected (#437).
+  // Bubble on document so nested inputs (Tag, Location) revert/blur first and
+  // preventDefault stops window-level tool shortcuts from firing on the same key.
+  useEffect(() => {
+    if (lightboxIndex !== null) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+      if (
+        document.querySelector(
+          '[data-testid="pin-popup"] [role="menu"], [data-testid="pin-popup"] [role="listbox"]',
+        )
+      ) {
+        return;
+      }
+      event.preventDefault();
+      dispatch({ type: "POPUPS_ALL_CLOSED", keepSelected: true });
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [dispatch, lightboxIndex]);
 
   const {
     fileInputRef,
