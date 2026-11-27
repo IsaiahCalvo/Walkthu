@@ -1,6 +1,7 @@
 "use client";
 
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
+import { PenTypeMenu } from "./pen-type-picker";
 import {
   TEXT_BORDER_WIDTHS,
   TEXT_FONTS,
@@ -245,7 +246,7 @@ function WidthControl({
   return <WidthPill value={value} onChange={onChange} label={label} />;
 }
 
-type LineStyleOption = "solid" | "dashed" | "dotted" | "cloud";
+type LineStyleOption = "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
 
 export function StyleControl({
   value,
@@ -1086,6 +1087,12 @@ export function AnnotationToolDock({
         firstPreset={kind === "text" ? "none" : undefined}
       />
       <span className="chrome-divider" aria-hidden="true" />
+      {activeTool === "pen" ? (
+        <PenTypeMenu
+          value={style.penType ?? "basic"}
+          onPick={(penType) => change({ penType })}
+        />
+      ) : null}
       {kind === "text" ? (
         <FontPill
           format={style.textFormat}
@@ -1125,7 +1132,7 @@ export function AnnotationToolDock({
           placement={placement}
         />
       ) : null}
-      {activeTool === "shape-line" || activeTool === "shape-arrow" ? (
+      {activeTool === "shape-line" || activeTool === "shape-arrow" || activeTool === "shape-polyline" ? (
         <EndsPill
           start={style.startArrowhead ?? "none"}
           end={style.endArrowhead ?? "none"}

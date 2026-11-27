@@ -6,6 +6,7 @@ import { textBoxFrame, textFont, type TextFormat } from "@/lib/text-format";
 import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
 import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
 import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
+import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
 import { PDFHexString, PDFName } from "pdf-lib";
 import { rotatedTextAppearance } from "./rotated-text-appearance";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
@@ -127,7 +128,7 @@ function strokeAndFillCommands({
 }
 
 function lineDashCommand(
-  lineStyle: "solid" | "dashed" | "dotted" | undefined,
+  lineStyle: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | undefined,
   strokeWidth: number,
 ): string {
   if (lineStyle === "dashed") {
@@ -135,6 +136,12 @@ function lineDashCommand(
   }
   if (lineStyle === "dotted") {
     return `[${pdfNumberToken(strokeWidth)} ${pdfNumberToken(strokeWidth * 2.5)}] 0 d`;
+  }
+  if (lineStyle === "longDash") {
+    return `[${pdfNumberToken(strokeWidth * 6.5)} ${pdfNumberToken(strokeWidth * 3)}] 0 d`;
+  }
+  if (lineStyle === "dashDot") {
+    return `[${pdfNumberToken(strokeWidth * 5.5)} ${pdfNumberToken(strokeWidth * 2)} ${pdfNumberToken(strokeWidth)} ${pdfNumberToken(strokeWidth * 2)}] 0 d`;
   }
   return "[] 0 d";
 }
@@ -204,10 +211,26 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   }
   if (inkList.length === 0) return null;
 
+  const variablePenOutline =
+    !cloud &&
+    !annotation.hatch &&
+    Array.isArray(annotation.penWidths) &&
+    pdfPaths.length === 1 &&
+    pdfPaths[0] &&
+    annotation.penWidths.length === pdfPaths[0].length
+      ? variableWidthPolygon(
+          pdfPaths[0],
+          annotation.penWidths.map((f) => Math.max(0.25, (strokeWidth * f) / 2)),
+        )
+      : null;
+  const maxPenFactor =
+    variablePenOutline && annotation.penWidths
+      ? Math.max(1, ...annotation.penWidths)
+      : 1;
   const { minX, minY, maxX, maxY } = boundsFromPdfPoints(bboxPoints);
   const rect = strokePaddedPdfRect(
     { x1: minX, y1: minY, x2: maxX, y2: maxY },
-    strokeWidth,
+    strokeWidth * maxPenFactor,
     media,
   );
   const color = cssColorToRgbTriplet(annotation.color);
@@ -244,15 +267,32 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
     })
     .join("\n");
   const plainPaths = cloud ? pdfPaths.slice(1) : pdfPaths;
-  const pathCommands = plainPaths
-    .filter((path) => path.length > 0)
-    .map((path) =>
-      [
-        ...path.map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`),
-        "S",
-      ].join("\n"),
-    )
-    .join("\n");
+  const variablePenCommands = variablePenOutline
+    ? variablePenOutline
+        .flatMap((poly) =>
+          poly
+            .filter((ring) => ring.length >= 3)
+            .map((ring) =>
+              [
+                ...ring.map(([x, y], index) => `${at(x, y)} ${index === 0 ? "m" : "l"}`),
+                "h",
+                "f",
+              ].join("\n"),
+            ),
+        )
+        .join("\n")
+    : null;
+  const pathCommands = variablePenCommands
+    ? variablePenCommands
+    : plainPaths
+        .filter((path) => path.length > 0)
+        .map((path) =>
+          [
+            ...path.map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`),
+            "S",
+          ].join("\n"),
+        )
+        .join("\n");
   const appearance = registerNormalAppearance({
     pdfDoc,
     rect,

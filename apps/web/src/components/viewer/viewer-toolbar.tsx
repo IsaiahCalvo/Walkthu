@@ -8,6 +8,7 @@ import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-cont
 import { usePhoneWidth } from "./use-phone-width";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
+import { PenTypeMenu } from "./pen-type-picker";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -929,6 +930,15 @@ function StrokeStyleFlyout({
         }}
       />
       <span className="chrome-divider" aria-hidden="true" />
+      {selectedStyle.kind === "pen" &&
+      !selectedStyle.shapeKind &&
+      !selectedStyle.textKind &&
+      selectedStyle.penType !== undefined ? (
+        <PenTypeMenu
+          value={selectedStyle.penType}
+          onPick={(penType) => applyInk({ penType })}
+        />
+      ) : null}
       {selectedStyle.textKind ? (
         <FontPill
           format={selectedStyle.textFormat}

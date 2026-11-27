@@ -94,6 +94,8 @@ export type AnnotationStroke = {
   color: string;
   opacity: number;
   widthPx: number;
+  penType?: CanonicalAnnotationStroke["penType"];
+  penWidths?: CanonicalAnnotationStroke["penWidths"];
   lineStyle?: CanonicalAnnotationStroke["lineStyle"];
   text?: CanonicalAnnotationStroke["text"];
   shape?: CanonicalAnnotationStroke["shape"];

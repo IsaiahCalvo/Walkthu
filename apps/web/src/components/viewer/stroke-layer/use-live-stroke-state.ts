@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import type { LivePenSample } from "@/lib/markup-geometry/pen-types";
 import type { StrokePoint } from "./stroke-path";
 import type { LiveStroke } from "./stroke-layer-model";
 
@@ -17,14 +18,17 @@ export function useLiveStrokeState(
   }, []);
 
   const handleStrokePoint = useCallback(
-    (point: StrokePoint, pointerId: number) => {
+    (point: StrokePoint, pointerId: number, sample?: LivePenSample) => {
       const previous = liveStrokeRef.current;
       if (!previous || previous.pointerId !== pointerId) return;
-      const next = {
+      const next: LiveStroke = {
         ...previous,
         points: previous.shapeTool
           ? [previous.points[0]!, point]
           : [...previous.points, point],
+        ...(previous.penSamples && !previous.shapeTool
+          ? { penSamples: [...previous.penSamples, sample ?? {}] }
+          : {}),
       };
       liveStrokeRef.current = next;
       setLiveStroke(next);

@@ -448,7 +448,7 @@ function SizeCard({
   );
 }
 
-export type LineStyleOption = "solid" | "dashed" | "dotted" | "cloud";
+export type LineStyleOption = "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
 
 function LineSample({ style, width = 16 }: { style: LineStyleOption; width?: number }) {
   if (style === "cloud") {
@@ -458,7 +458,16 @@ function LineSample({ style, width = 16 }: { style: LineStyleOption; width?: num
       </svg>
     );
   }
-  const dash = style === "dashed" ? "4 2.5" : style === "dotted" ? "0.01 3" : undefined;
+  const dash =
+    style === "dashed"
+      ? "4 2.5"
+      : style === "dotted"
+        ? "0.01 3"
+        : style === "longDash"
+          ? "7 3.2"
+          : style === "dashDot"
+            ? "6 2.2 1 2.2"
+            : undefined;
   return (
     <svg width={width} height="4" viewBox={`0 0 ${width} 4`} aria-hidden="true">
       <line x1="1" y1="2" x2={width - 1} y2="2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeDasharray={dash} />
@@ -470,10 +479,12 @@ const LINE_STYLE_LABELS: Record<LineStyleOption, string> = {
   solid: "Solid",
   dashed: "Dashed",
   dotted: "Dotted",
+  longDash: "Long dash",
+  dashDot: "Dash-dot",
   cloud: "Cloud",
 };
 
-/** Survey's line-style pill: Solid, Dashed, Dotted (and Cloud on shapes). */
+/** Survey's line-style pill: Solid, Dashed, Dotted, Long dash, Dash-dot (and Cloud on shapes). */
 export function LineStylePill({
   value,
   onChange,
@@ -486,8 +497,8 @@ export function LineStylePill({
   // A cloud chosen on a rectangle draws a line or arrow solid.
   const shown = value === "cloud" && !allowCloud ? "solid" : value;
   const options: LineStyleOption[] = allowCloud
-    ? ["solid", "dashed", "dotted", "cloud"]
-    : ["solid", "dashed", "dotted"];
+    ? ["solid", "dashed", "dotted", "longDash", "dashDot", "cloud"]
+    : ["solid", "dashed", "dotted", "longDash", "dashDot"];
   return (
     <PillMenu
       label="Style"
@@ -526,6 +537,8 @@ export type ColourChange = { color?: string; opacity?: number; fillColor?: strin
 function previewDashArray(lineStyle?: string): string | undefined {
   if (lineStyle === "dashed") return "8 5";
   if (lineStyle === "dotted") return "2 5";
+  if (lineStyle === "longDash") return "16 7";
+  if (lineStyle === "dashDot") return "13 5 2.5 5";
   return undefined;
 }
 
@@ -788,29 +801,32 @@ export function ColourCluster({
   );
 }
 
-/** Survey's names for line endings. */
+/** Survey's names for all ten line endings (plus imported Open triangle). */
 export const ENDING_NAMES: Record<ArrowheadStyle, string> = {
   none: "None",
   slash: "Slash",
   square: "Square",
   vShape: "Open arrow",
+  rOpenArrow: "Reverse open arrow",
   openCircle: "Circle",
   solidTriangle: "Closed arrow",
+  rClosedArrow: "Reverse closed arrow",
   diamond: "Diamond",
   horizontalLine: "Butt",
   openTriangle: "Open triangle",
 };
-/** Survey's grid order (its two reverse arrows aren't in Walkthru). */
+/** Survey's exact 10-ending grid order (LINE_ENDING_GRID_ORDER, two rows of five). */
 export const ENDING_GRID: readonly ArrowheadStyle[] = [
   "none",
   "slash",
   "square",
   "vShape",
+  "rOpenArrow",
   "openCircle",
   "solidTriangle",
+  "rClosedArrow",
   "diamond",
   "horizontalLine",
-  "openTriangle",
 ];
 const ENDING_QUICK_FIXED = ENDING_GRID.slice(0, 4);
 
@@ -821,6 +837,7 @@ const HEAD_REACH: Partial<Record<ArrowheadStyle, [forward: number, back: number]
   diamond: [0.5, 0.5],
   solidTriangle: [2 / 3, 1 / 3],
   openTriangle: [2 / 3, 1 / 3],
+  rClosedArrow: [0, 0.6],
 };
 
 /**

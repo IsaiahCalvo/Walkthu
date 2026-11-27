@@ -3,6 +3,7 @@ import { DEFAULT_LAYER_ID, LAYER_ID_PATTERN } from "@/lib/annotation-layers";
 import { isStrokeImage, type StrokeImage } from "@/lib/inserted-image";
 import { normalizeTextFormat, type TextFormat } from "@/lib/text-format";
 import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
+import { isPenType, type PenType } from "@/lib/markup-geometry/pen-types";
 import {
   isValidAnnotationMeasure,
   type AnnotationMeasure,
@@ -36,8 +37,12 @@ export type CanonicalAnnotationStroke = {
   color: string;
   opacity: number;
   widthPx: number;
+  /** Survey's pen type: Basic (fixed), Pro (pressure/speed), Calligraphy (direction). */
+  penType?: PenType;
+  /** Per-point width factors (matching points.length) for Pro and Calligraphy pen strokes. */
+  penWidths?: number[];
   /** "cloud" draws scallops; only rect, ellipse, polygon and polyline. */
-  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
   text?: {
     kind: "text" | "callout" | "stamp";
     value: string;
@@ -208,6 +213,8 @@ export const ARROWHEAD_STYLES = [
   "openTriangle",
   "openCircle",
   "vShape",
+  "rOpenArrow",
+  "rClosedArrow",
   "horizontalLine",
   "diamond",
   "square",
@@ -521,6 +528,8 @@ export function normalizeAnnotationStroke(
       "color",
       "opacity",
       "widthPx",
+      "penType",
+      "penWidths",
       "lineStyle",
       "text",
       "shape",
@@ -638,6 +647,26 @@ export function normalizeAnnotationStroke(
     return { ok: false };
   }
 
+  let penType: PenType | undefined;
+  if (value.penType !== undefined) {
+    if (!isPenType(value.penType)) return { ok: false };
+    penType = value.penType;
+  }
+  let penWidths: number[] | undefined;
+  if (value.penWidths !== undefined) {
+    if (
+      !Array.isArray(value.penWidths) ||
+      geometry.type !== "centerline" ||
+      value.penWidths.length !== geometry.segments[0]?.length ||
+      !value.penWidths.every(
+        (factor) => typeof factor === "number" && Number.isFinite(factor) && factor > 0 && factor <= 5,
+      )
+    ) {
+      return { ok: false };
+    }
+    penWidths = value.penWidths as number[];
+  }
+
   if (value.pageScale !== undefined && (
     !isValidMeasureScale(value.pageScale) || value.locked !== true || value.opacity !== 0 ||
     value.shape !== undefined || value.text !== undefined || value.textMarkup !== undefined ||
@@ -662,6 +691,8 @@ export function normalizeAnnotationStroke(
     value.lineStyle !== "solid" &&
     value.lineStyle !== "dashed" &&
     value.lineStyle !== "dotted" &&
+    value.lineStyle !== "longDash" &&
+    value.lineStyle !== "dashDot" &&
     value.lineStyle !== "cloud"
   ) {
     return { ok: false };
@@ -758,6 +789,8 @@ export function normalizeAnnotationStroke(
       color: value.color,
       opacity: Number(value.opacity),
       widthPx: Number(value.widthPx),
+      ...(penType && penType !== "basic" ? { penType } : {}),
+      ...(penWidths ? { penWidths: [...penWidths] } : {}),
       ...(value.lineStyle && value.lineStyle !== "solid"
         ? { lineStyle: value.lineStyle }
         : {}),

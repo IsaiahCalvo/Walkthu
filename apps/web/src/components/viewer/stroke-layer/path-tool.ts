@@ -154,7 +154,7 @@ export function pathDraftStroke({
   draft: PathDraft;
   color: string;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;
   fillColor?: string;

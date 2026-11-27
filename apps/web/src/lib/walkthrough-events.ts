@@ -1,4 +1,5 @@
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
+import type { PenType } from "@/lib/markup-geometry/pen-types";
 import type { TextFormat, TextFormatPatch } from "@/lib/text-format";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { UserPreferences } from "@/lib/user-preferences";
@@ -88,9 +89,11 @@ export type WalkthroughStrokeSelectionStyle = {
   widthPx: number;
   /** 0–1. */
   opacity?: number;
+  /** Freehand pen strokes: Basic, Pro, or Calligraphy (matches Survey). */
+  penType?: PenType;
   /** Set for a saved shape, whose line style and endings can change too. */
   shapeKind?: string;
-  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;
   /** "none" when a closed shape has no fill. */
@@ -114,7 +117,8 @@ export type WalkthroughStrokeStylePatch = {
   widthPx?: number;
   /** 0.05–1. */
   opacity?: number;
-  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  penType?: PenType;
+  lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;
   fillColor?: string;
