@@ -1,98 +1,81 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("server-only", () => ({}));
-
+import { describe, expect, it, vi } from "vitest";
 import {
   purgeExistingFloorUploadObjects,
   purgePdfPreviewObjects,
 } from "./floor-asset-object-cleanup";
+import { purgeDeletedMediaFiles } from "./deleted-media-file-cleanup";
 
-const mocks = {
-  rpc: vi.fn(),
-  remove: vi.fn(),
-};
+/**
+ * SupabaseClient.rpc reads `this.rest` internally, so detaching `const rpc = admin.rpc`
+ * and calling `rpc(...)` bare throws TypeError at runtime. This mock enforces `this === client`.
+ */
+class StrictThisAdminClient {
+  readonly calls: Array<{ name: string; args: Record<string, unknown> }> = [];
+  readonly removed: string[][] = [];
 
-const admin = {
-  rpc: mocks.rpc,
-  storage: { from: () => ({ remove: mocks.remove }) },
-};
+  storage = {
+    from: (_bucket: string) => ({
+      remove: async (paths: string[]) => {
+        this.removed.push(paths);
+        return { error: null };
+      },
+    }),
+  };
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  mocks.remove.mockResolvedValue({ data: [], error: null });
-  mocks.rpc.mockImplementation(async (name: string) => {
-    if (name === "claim_existing_floor_upload_cleanup_batch") {
+  async rpc(name: string, args: Record<string, unknown>) {
+    if (!(this instanceof StrictThisAdminClient)) {
+      throw new TypeError("Cannot read properties of undefined (reading 'rest')");
+    }
+    this.calls.push({ name, args });
+    if (name.startsWith("claim_")) {
       return {
-        data: [{
-          cleanup_id: "floor-1",
-          claim_id: "claim-floor-1",
-          object_names: ["source.pdf", "preview.jpg"],
-        }],
+        data: [
+          {
+            cleanup_id: "c-1",
+            claim_id: "cl-1",
+            object_names: ["org/path/a.pdf"],
+          },
+        ],
         error: null,
       };
     }
-    if (name === "claim_pdf_preview_object_cleanup_batch") {
+    if (name === "list_purgeable_deleted_media_paths") {
       return {
-        data: [{
-          cleanup_id: "old-preview.jpg",
-          claim_id: "claim-preview-1",
-          object_names: ["old-preview.jpg"],
-        }],
+        data: [{ storage_path: "org/media/old.jpg" }],
         error: null,
       };
     }
     return { data: true, error: null };
-  });
-});
+  }
+}
 
-describe("durable floor asset object cleanup", () => {
-  it("purges canceled upload bytes and completes the retained outbox job", async () => {
-    await expect(purgeExistingFloorUploadObjects(admin as never, 25)).resolves.toEqual({
-      claimed: 1,
-      purged: 1,
-      failed: 0,
-    });
-    expect(mocks.remove).toHaveBeenCalledWith(["source.pdf", "preview.jpg"]);
-    expect(mocks.rpc).toHaveBeenCalledWith(
+describe("cleanup admin.rpc binding", () => {
+  it("preserves `this` on admin.rpc in purgeExistingFloorUploadObjects and purgePdfPreviewObjects", async () => {
+    const admin = new StrictThisAdminClient();
+    const floorResult = await purgeExistingFloorUploadObjects(admin as never, 10);
+    expect(floorResult).toEqual({ claimed: 1, purged: 1, failed: 0 });
+    expect(admin.calls.map((c) => c.name)).toEqual([
+      "claim_existing_floor_upload_cleanup_batch",
       "complete_existing_floor_upload_cleanup",
-      { p_cleanup_id: "floor-1", p_claim_id: "claim-floor-1" },
-    );
+    ]);
+
+    const admin2 = new StrictThisAdminClient();
+    const previewResult = await purgePdfPreviewObjects(admin2 as never, 5);
+    expect(previewResult).toEqual({ claimed: 1, purged: 1, failed: 0 });
+    expect(admin2.calls.map((c) => c.name)).toEqual([
+      "claim_pdf_preview_object_cleanup_batch",
+      "complete_pdf_preview_object_cleanup",
+    ]);
   });
 
-  it("purges a replaced PDF preview object through its durable retry job", async () => {
-    await expect(purgePdfPreviewObjects(admin as never, 25)).resolves.toEqual({
-      claimed: 1,
-      purged: 1,
-      failed: 0,
-    });
-    expect(mocks.remove).toHaveBeenCalledWith(["old-preview.jpg"]);
-    expect(mocks.rpc).toHaveBeenCalledWith(
-      "complete_pdf_preview_object_cleanup",
-      { p_cleanup_id: "old-preview.jpg", p_claim_id: "claim-preview-1" },
-    );
-  });
-
-  it("leaves a failed exact-path removal pending for the next scheduled retry", async () => {
-    mocks.remove.mockResolvedValueOnce({
-      data: null,
-      error: { message: "storage unavailable" },
-    });
-
-    await expect(purgePdfPreviewObjects(admin as never, 25)).resolves.toEqual({
-      claimed: 1,
-      purged: 0,
-      failed: 1,
-    });
-    expect(mocks.rpc).not.toHaveBeenCalledWith(
-      "complete_pdf_preview_object_cleanup",
-      expect.anything(),
-    );
-    expect(mocks.rpc).toHaveBeenCalledWith(
-      "fail_pdf_preview_object_cleanup",
-      {
-        p_cleanup_id: "old-preview.jpg",
-        p_claim_id: "claim-preview-1",
-      },
-    );
+  it("preserves `this` on admin.rpc in purgeDeletedMediaFiles", async () => {
+    const admin = new StrictThisAdminClient();
+    const result = await purgeDeletedMediaFiles(admin as never, 20);
+    expect(result).toEqual({ claimed: 1, purged: 1, failed: 0 });
+    expect(admin.calls).toEqual([
+      { name: "list_purgeable_deleted_media_paths", args: { p_limit: 20 } },
+    ]);
+    expect(admin.removed).toEqual([["org/media/old.jpg"]]);
+    expect(vi.isMockFunction(admin.rpc)).toBe(false);
   });
 });

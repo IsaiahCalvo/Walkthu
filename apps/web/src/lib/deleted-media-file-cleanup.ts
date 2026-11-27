@@ -12,7 +12,7 @@ export async function purgeDeletedMediaFiles(
   admin: AdminClient,
   limit = 50,
 ): Promise<{ claimed: number; purged: number; failed: number }> {
-  const rpc = admin.rpc as unknown as (
+  const rpc = admin.rpc.bind(admin) as unknown as (
     name: string,
     args: Record<string, unknown>,
   ) => Promise<{ data: unknown; error: { message?: string } | null }>;

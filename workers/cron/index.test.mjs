@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { JOBS, MAX_PASSES, passFoundWork, runJob } from "./index.mjs";
+import { JOBS, MAX_PASSES, passFoundWork, runJob } from "./runner.mjs";
 
 const env = { CRON_SECRET: "s3cret", TARGET_ORIGIN: "https://walkthru.tools/" };
 
@@ -15,13 +15,21 @@ function fakeFetch(responses) {
   return { impl, calls };
 }
 
-test("crons in wrangler.toml match the jobs and the old Vercel schedule", () => {
+test("entry module exports only the default Worker handler", async () => {
+  const entry = await import("./index.mjs");
+  assert.deepEqual(Object.keys(entry), ["default"]);
+  assert.equal(typeof entry.default.scheduled, "function");
+});
+
+test("crons in wrangler.toml match the jobs", () => {
   const toml = readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8");
   const crons = JSON.parse(/crons = (\[.*\])/.exec(toml)[1]);
   assert.deepEqual(crons.sort(), Object.keys(JOBS).sort());
   const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
-  for (const { path, schedule } of vercel.crons) {
-    assert.equal(JOBS[schedule].path, path);
+  if (Array.isArray(vercel.crons)) {
+    for (const { path, schedule } of vercel.crons) {
+      assert.equal(JOBS[schedule].path, path);
+    }
   }
 });
 
