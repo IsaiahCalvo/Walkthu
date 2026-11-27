@@ -7,9 +7,12 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useState } from "react";
 import { ViewerToolbar, type ToolId } from "./viewer-toolbar";
+import { ViewerModeProvider } from "./viewer-mode";
 
 import { SelectionModeProvider, useSelectionMode } from "./selection/selection-mode";
 
@@ -199,5 +202,117 @@ describe("ViewerToolbar Survey layout", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Node tool" }));
     expect(screen.getByTestId("node-tool-row")).toBeTruthy();
+  });
+
+  it("marks the toolbar as an inline-size container and applies full-bar centering classes in edit and readonly modes", () => {
+    const { rerender } = render(<ToolbarHarness />);
+    expect(
+      screen.getByTestId("viewer-toolbar").classList.contains("viewer-toolbar-bar"),
+    ).toBe(true);
+    const editRow = screen.getByTestId("viewer-tool-row");
+    expect(editRow.classList.contains("viewer-tool-groups")).toBe(true);
+    expect(editRow.classList.contains("viewer-tool-groups--readonly")).toBe(false);
+
+    rerender(
+      <ViewerModeProvider value={{ mode: "readonly" }}>
+        <ViewerToolbar activeTool="select" onToolChange={() => undefined} />
+      </ViewerModeProvider>,
+    );
+    expect(
+      screen.getByTestId("viewer-toolbar").classList.contains("viewer-toolbar-bar"),
+    ).toBe(true);
+    const readonlyRow = screen.getByTestId("viewer-tool-row");
+    expect(readonlyRow.classList.contains("viewer-tool-groups")).toBe(true);
+    expect(readonlyRow.classList.contains("viewer-tool-groups--readonly")).toBe(true);
+    expect(readonlyRow.classList.contains("mx-auto")).toBe(false);
+  });
+
+  it("centers Draw / Shapes / Text and readonly Pan / Select on the full bar (50cqi) without overlapping flanking slots", () => {
+    const css = readFileSync(
+      path.join(__dirname, "markup-chrome.css"),
+      "utf8",
+    );
+    const barRule = css.match(/\.viewer-toolbar-bar\s*\{([^}]*)\}/)?.[1] ?? "";
+    const editRule = css.match(/\.viewer-tool-groups\s*\{([^}]*)\}/)?.[1] ?? "";
+    const readonlyRule =
+      css.match(/\.viewer-tool-groups--readonly\s*\{([^}]*)\}/)?.[1] ?? "";
+
+    expect(barRule).toContain("container-type: inline-size");
+    expect(editRule).toContain("50cqi");
+    expect(editRule).not.toContain("50%");
+
+    const readPx = (rule: string, name: string) => {
+      const match = rule.match(new RegExp(`${name}:\\s*(\\d+)px`));
+      expect(match, `expected ${name} in CSS rule`).toBeTruthy();
+      return Number(match![1]);
+    };
+
+    const edit = {
+      leftInset: readPx(editRule, "--toolbar-left-inset"),
+      anchorOffset: readPx(editRule, "--toolbar-anchor-offset"),
+      reserveWidth: readPx(editRule, "--toolbar-reserve-width"),
+    };
+    const readonly = {
+      leftInset: readPx(readonlyRule, "--toolbar-left-inset"),
+      anchorOffset: readPx(readonlyRule, "--toolbar-anchor-offset"),
+      reserveWidth: readPx(readonlyRule, "--toolbar-reserve-width"),
+    };
+
+    // Exact edit geometry: px-3 (12) + Undo/Redo (28+6+28) + grid gap-2 (8) = 82;
+    // Pan/Select/Node (96) + divider (17) + Draw (28) + gap (6) + Shapes/2 (14) = 161;
+    // through Text (209) + divider (17) + 8 Shapes buttons (8*28 + 7*6 = 266) = 492.
+    expect(edit).toEqual({
+      leftInset: 82,
+      anchorOffset: 161,
+      reserveWidth: 492,
+    });
+    // Readonly geometry: px-3 (12) + grid gap-2 (8) = 20;
+    // midpoint of Pan + Select (62 / 2) = 31; Pan + Select + 3 selection modes = 164.
+    expect(readonly).toEqual({
+      leftInset: 20,
+      anchorOffset: 31,
+      reserveWidth: 164,
+    });
+
+    // Evaluate CSS clamp(0, 50cqi - leftInset - anchorOffset, middleWidth - reserveWidth).
+    const evaluate = (
+      spec: typeof edit,
+      barWidth: number,
+      rightInset: number,
+    ) => {
+      const middleWidth = barWidth - spec.leftInset - rightInset;
+      const preferred = barWidth / 2 - spec.leftInset - spec.anchorOffset;
+      const upper = middleWidth - spec.reserveWidth;
+      const marginStart = Math.max(0, Math.min(preferred, upper));
+      const anchorCenter = spec.leftInset + marginStart + spec.anchorOffset;
+      const reservedRight = spec.leftInset + marginStart + spec.reserveWidth;
+      return { marginStart, anchorCenter, reservedRight, middleWidth };
+    };
+
+    // Desktop edit widths (idle right cluster: Pin + Share + divider + Start ≈ 156px right inset).
+    for (const width of [1440, 1280, 1024]) {
+      const pos = evaluate(edit, width, 156);
+      expect(pos.anchorCenter).toBe(width / 2);
+      expect(pos.marginStart).toBeGreaterThanOrEqual(0);
+      expect(pos.reservedRight).toBeLessThanOrEqual(width - 156);
+    }
+
+    // Narrow desktop & tablet clamp cleanly against right actions without crossing Undo/Redo.
+    for (const width of [900, 768]) {
+      const pos = evaluate(edit, width, 156);
+      expect(pos.marginStart).toBeGreaterThanOrEqual(0);
+      expect(pos.reservedRight).toBeLessThanOrEqual(width - 156);
+    }
+
+    // Phone width clamps to 0px so tools sit clear of Undo/Redo and scroll horizontally.
+    const phone = evaluate(edit, 393, 156);
+    expect(phone.marginStart).toBe(0);
+
+    // Readonly desktop widths with a wide ~360px right banner stay centered on the page.
+    for (const width of [1440, 1024]) {
+      const pos = evaluate(readonly, width, 360);
+      expect(pos.anchorCenter).toBe(width / 2);
+      expect(pos.reservedRight).toBeLessThanOrEqual(width - 360);
+    }
   });
 });

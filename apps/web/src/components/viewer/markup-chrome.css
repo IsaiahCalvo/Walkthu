@@ -591,10 +591,39 @@
   outline-offset: 1px;
 }
 
-/* Centre Draw, Shapes and Text as a group. Reserve room for the widest tool set
-   and both pin controls before centring, so a switch never moves its trigger. */
+/* Query container for the top bar so tool groups centre on the full bar
+   (matching the page between equal side rails), never pulled off-centre by
+   asymmetric left (Undo/Redo) and right (Pin/Share/Start or readonly) slots. */
+.viewer-toolbar-bar {
+  container-type: inline-size;
+}
+
+/* Centre Draw / Shapes / Text on the full bar (50cqi) while staying inside
+   the middle grid track so tools never overlap Undo/Redo or right actions.
+   - Left inset (px-3 + Undo/Redo + grid gap-2): 12 + (28 + 6 + 28) + 8 = 82px.
+   - Anchor offset (Pan/Select/Node + divider + Draw + half Shapes):
+     (3 * 28 + 2 * 6) + 17 + (28 + 6 + 14) = 161px.
+   - Reserve width (through Shapes' 8-tool loadout + divider):
+     209 + 17 + (8 * 28 + 7 * 6) = 492px.
+   Reserving the widest loadout keeps the group icons stationary across switches. */
 .viewer-tool-groups {
-  margin-inline-start: clamp(0px, calc(50% - 165px), calc(100% - 610px));
+  --toolbar-left-inset: 82px;
+  --toolbar-anchor-offset: 161px;
+  --toolbar-reserve-width: 492px;
+  margin-inline-start: clamp(
+    0px,
+    calc(50cqi - var(--toolbar-left-inset) - var(--toolbar-anchor-offset)),
+    calc(100% - var(--toolbar-reserve-width))
+  );
+}
+
+/* Readonly mode omits Undo/Redo (12px padding + 8px grid gap = 20px left inset)
+   and centres Pan / Select (31px midpoint) on the full bar while reserving room
+   for Select's three mode buttons (164px total), clear of the readonly banner. */
+.viewer-tool-groups--readonly {
+  --toolbar-left-inset: 20px;
+  --toolbar-anchor-offset: 31px;
+  --toolbar-reserve-width: 164px;
 }
 
 /* Measure the live PDF under a centred sheet until its paper size is known.
