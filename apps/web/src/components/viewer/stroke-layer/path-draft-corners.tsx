@@ -1,4 +1,4 @@
-import { closesRing, type PathDraft } from "./path-tool";
+import { closesRing, minPathCorners, type PathDraft } from "./path-tool";
 
 type Props = {
   draft: PathDraft;
@@ -11,7 +11,7 @@ type Props = {
 /** Survey marks the last point with a tick, and closed shapes also offer the first. */
 export function PathDraftCorners({ draft, pageWidth, pageHeight, screenToLocal, onFinish }: Props) {
   const closed = closesRing(draft.tool);
-  const ready = draft.points.length >= (closed ? 3 : 2);
+  const ready = draft.tool !== "measure-angle" && draft.points.length >= minPathCorners(draft.tool);
   const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
   return draft.points.map((point, index) => {
     const last = index === draft.points.length - 1;

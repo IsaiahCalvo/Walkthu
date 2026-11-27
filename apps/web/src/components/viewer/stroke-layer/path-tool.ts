@@ -44,6 +44,11 @@ export function closesRing(tool: ClickPathTool) {
   return tool === "shape-polygon" || tool === "shape-cloud" || tool === "measure-area" || tool === "measure-perimeter";
 }
 
+/** Minimum distinct corners required before a path or measurement can finish. */
+export function minPathCorners(tool: ClickPathTool) {
+  return closesRing(tool) || tool === "measure-angle" ? 3 : 2;
+}
+
 function distancePx(a: StrokePoint, b: StrokePoint, w: number, h: number) {
   return Math.hypot((a.xPct - b.xPct) * w, (a.yPct - b.yPct) * h);
 }
@@ -105,6 +110,11 @@ export function addPathClick(
     return { type: "finish", draft };
   }
   if (distancePx(last, point, pageWidth, pageHeight) <= PATH_DUPLICATE_PX) {
+    // An angle requires 3 distinct clicks and finishes automatically on the 3rd,
+    // so a duplicate tap on click 1 or 2 must keep the draft open.
+    if (tool === "measure-angle") {
+      return { type: "continue", draft };
+    }
     return { type: "finish", draft };
   }
   const points = [...draft.points, point];

@@ -226,6 +226,7 @@ import {
   addPathClick,
   closesRing,
   isClickPathTool,
+  minPathCorners,
   pathDraftStroke,
   pathPreviewPoints,
   constrainPathPoint,
@@ -2300,7 +2301,8 @@ function PageStrokeOverlay({
   const commitPathDraft = useCallback(
     (draft: PathDraft, leavingTool = false) => {
       // Survey leaves a short draft on screen when Enter is pressed too early.
-      const enoughCorners = draft.points.length >= (closesRing(draft.tool) ? 3 : 2);
+      const minCorners = minPathCorners(draft.tool);
+      const enoughCorners = draft.points.length >= minCorners;
       if (!enoughCorners && !leavingTool) return;
       setPathDraft(null);
       setPathHover(null);
@@ -2311,7 +2313,7 @@ function PageStrokeOverlay({
           saveMeasurement(draft, pageScale ?? undefined);
         } else if (
           new Set(draft.points.map((point) => `${point.xPct}:${point.yPct}`)).size >=
-          (closesRing(draft.tool) ? 3 : 2)
+          minCorners
         ) {
           const last = draft.points[draft.points.length - 1]!;
           const anchor = svgRef.current
@@ -2486,7 +2488,7 @@ function PageStrokeOverlay({
         const point = eventToPercent(e);
         if (!point) return;
         e.preventDefault();
-        const result = addPathClick(pathDraft, activeTool, point, {
+        const result = addPathClick(pathDraftRef.current, activeTool, point, {
           pageWidth: pageRect.w,
           pageHeight: pageRect.h,
           constrain: e.shiftKey,

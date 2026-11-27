@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addPathClick,
   constrainPathPoint,
+  minPathCorners,
   pathDraftStroke,
   pathPreviewPoints,
 } from "./path-tool";
@@ -21,6 +22,28 @@ describe("path tool", () => {
     const finished = addPathClick(result.draft, "shape-polyline", { xPct: 0.5011, yPct: 0.1 }, page);
     expect(finished).toMatchObject({ type: "finish" });
     expect(finished.draft.points).toHaveLength(2);
+  });
+
+  it("requires three distinct clicks for measure-angle and ignores duplicate taps before click 3 (#481)", () => {
+    expect(minPathCorners("measure-angle")).toBe(3);
+    expect(minPathCorners("measure-length")).toBe(2);
+    expect(minPathCorners("measure-area")).toBe(3);
+
+    const p1 = { xPct: 0.3, yPct: 0.9 };
+    const p2 = { xPct: 0.45, yPct: 0.9 };
+    const p3 = { xPct: 0.45, yPct: 0.74 };
+    const c1 = addPathClick(null, "measure-angle", p1, page);
+    expect(c1).toEqual({ type: "continue", draft: { tool: "measure-angle", points: [p1] } });
+    // Duplicate click on click 1 keeps the draft open instead of finishing early.
+    expect(addPathClick(c1.draft, "measure-angle", p1, page)).toEqual(c1);
+
+    const c2 = addPathClick(c1.draft, "measure-angle", p2, page);
+    expect(c2).toEqual({ type: "continue", draft: { tool: "measure-angle", points: [p1, p2] } });
+    // Duplicate click on click 2 keeps the draft open instead of discarding it.
+    expect(addPathClick(c2.draft, "measure-angle", p2, page)).toEqual(c2);
+
+    const c3 = addPathClick(c2.draft, "measure-angle", p3, page);
+    expect(c3).toEqual({ type: "finish", draft: { tool: "measure-angle", points: [p1, p2, p3] } });
   });
 
   it("closes a polygon near its first corner only after three corners", () => {

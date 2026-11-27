@@ -84,7 +84,7 @@ describe("StrokeLayer measure tools", () => {
 
   // A 36" x 24" sheet drawn 1000 x 500 px on screen (see the mocked rect).
   function layer(
-    activeTool: "measure-length" | "measure-area" | "measure-perimeter",
+    activeTool: "measure-length" | "measure-area" | "measure-perimeter" | "measure-angle",
     annotations: AnnotationRecord[] = [],
   ) {
     return (
@@ -235,5 +235,62 @@ describe("StrokeLayer measure tools", () => {
     expect(operation.type).toBe("update");
     expect(operation.stroke.measure.scale).toEqual(scaleFromPreset("1/8"));
     expect(createAnnotationAction).not.toHaveBeenCalled();
+  });
+
+  it("uses the middle click as the vertex for Measure Angle, renders 90.0°, and omits premature Finish after 2 clicks (#481)", async () => {
+    createAnnotationAction.mockImplementation(async (input: { annotationId: string; stroke: unknown }) => ({
+      ok: true,
+      annotation: {
+        id: input.annotationId,
+        walkthroughId: "walkthrough-1",
+        floorId: "floor-1",
+        pageIndex: 0,
+        kind: "pen",
+        stroke: input.stroke,
+        revision: 1,
+        updatedAt: "2026-11-27T00:00:00.000Z",
+      },
+    }));
+
+    const svg = await renderLayer("measure-angle");
+
+    // Click 1: left (300, 450)
+    click(svg, 300, 450);
+    expect(svg.querySelectorAll("[data-path-corner]")).toHaveLength(1);
+    expect(svg.querySelectorAll("[data-path-finish]")).toHaveLength(0);
+
+    // Click 2: middle/vertex (450, 450) — must NOT show a premature Finish path button.
+    click(svg, 450, 450);
+    expect(svg.querySelectorAll("[data-path-corner]")).toHaveLength(2);
+    expect(svg.querySelectorAll("[data-path-finish]")).toHaveLength(0);
+
+    // Pressing Enter or accidentally double-tapping click 2 must keep the 2-corner draft alive.
+    fireEvent.keyDown(window, { key: "Enter" });
+    click(svg, 450, 450);
+    expect(svg.querySelectorAll("[data-path-corner]")).toHaveLength(2);
+    expect(createAnnotationAction).not.toHaveBeenCalled();
+
+    // Hovering at the 3rd point (450, 370) previews 90.0° at the middle vertex, not 28.1°.
+    fireEvent.pointerMove(svg, { pointerId: 1, clientX: 450, clientY: 370 });
+    expect(svg.querySelector('[data-measure-label="draft"]')?.textContent).toBe("90.0°");
+
+    // Click 3: up (450, 370) auto-finishes as an L polyline with middle vertex at (450, 450).
+    click(svg, 450, 370);
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+
+    const savedStroke = createAnnotationAction.mock.calls[0]![0].stroke;
+    expect(savedStroke.shape).toEqual({ kind: "polyline" });
+    expect(savedStroke.measure).toEqual({ kind: "angle" });
+    expect(savedStroke.points).toEqual([
+      { xPct: 0.3, yPct: 0.9 },
+      { xPct: 0.45, yPct: 0.9 },
+      { xPct: 0.45, yPct: 0.74 },
+    ]);
+
+    const savedPath = svg.querySelector<SVGPathElement>("[data-annotation-id]");
+    expect(savedPath?.getAttribute("d")).toBe("M 300 450 L 450 450 L 450 370");
+
+    const savedLabel = svg.querySelector<SVGTextElement>('[data-measure-label]:not([data-measure-label="draft"])');
+    expect(savedLabel?.textContent).toBe("90.0°");
   });
 });
