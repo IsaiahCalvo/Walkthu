@@ -782,7 +782,7 @@ function UndoRedoControls({
                   requestAnnotationHistory(walkthroughId, direction);
                 }
               }}
-              className={TOOL_BUTTON}
+              className={`${TOOL_BUTTON} text-[var(--text-1)] disabled:opacity-40`}
             >
 {/* Survey's undo and redo glyphs, drawn the way Survey turns them. */}
               <svg

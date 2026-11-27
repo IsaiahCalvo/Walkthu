@@ -10,7 +10,9 @@ import { writePageLocation } from "@/lib/page-locations";
 import { createClient } from "@/utils/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_PAGE_INDEX = 1_000_000;
+// Blank and copied pages use pageIndex > MAX_SOURCE_PAGE_INDEX (1_000_000);
+// match Postgres int4 max so Building, Wing, and Floor save on them (#391).
+const MAX_PAGE_INDEX = 2_147_483_647;
 
 export type PageLocationInput = {
   walkthroughId: string;
