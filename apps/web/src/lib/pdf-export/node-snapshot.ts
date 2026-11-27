@@ -1,0 +1,353 @@
+import type {
+  ExportAnnotation,
+  ExportAnnotationsByPage,
+  ExportCircle,
+  ExportText,
+} from "./export-annotation";
+import { PdfExportError, throwIfPdfExportAborted } from "./errors";
+import { PDF_EXPORT_LIMITS } from "./limits";
+import {
+  createPdfExportSnapshotByteBudget,
+  type PdfExportSnapshotByteBudget,
+} from "./snapshot-budget";
+import {
+  fetchBoundedPdfSnapshotRows,
+  type PdfExportSnapshotTransport,
+} from "./snapshot-stream";
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const DEFAULT_NODE_COLOR = "#1D4ED8";
+
+export type FloorExportNodeRecord = {
+  id: string;
+  walkthroughId: string;
+  floorId: string;
+  pageIndex: number;
+  title: string;
+  xPct: number;
+  yPct: number;
+  categoryName: string | null;
+  color: string;
+  building: string | null;
+  wing: string | null;
+  floorLabel: string | null;
+  location: string | null;
+};
+
+type RawNodeTypeRow = {
+  id?: unknown;
+  name?: unknown;
+  color?: unknown;
+  fill_color?: unknown;
+};
+
+type RawPageLocationRow = {
+  floor_id?: unknown;
+  page_index?: unknown;
+  building?: unknown;
+  wing?: unknown;
+  floor_label?: unknown;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}
+
+function cleanText(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function normalizeColor(fill: unknown, stroke: unknown): string {
+  for (const candidate of [fill, stroke]) {
+    if (typeof candidate === "string" && HEX_COLOR.test(candidate.trim())) {
+      return candidate.trim();
+    }
+  }
+  return DEFAULT_NODE_COLOR;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+async function fetchOptionalRows({
+  url,
+  transport,
+  signal,
+  byteBudget,
+  failureMessage,
+}: {
+  url: URL;
+  transport: PdfExportSnapshotTransport;
+  signal: AbortSignal;
+  byteBudget: PdfExportSnapshotByteBudget;
+  failureMessage: string;
+}): Promise<unknown[]> {
+  try {
+    return await fetchBoundedPdfSnapshotRows({
+      url,
+      accessToken: transport.accessToken,
+      publishableKey: transport.publishableKey,
+      dbSchema: transport.dbSchema,
+      signal,
+      byteBudget,
+      fetchImpl: transport.fetchImpl,
+      failureMessage,
+    });
+  } catch (caught) {
+    if (signal.aborted) throw caught;
+    return [];
+  }
+}
+
+export async function fetchConfirmedFloorNodeSnapshot({
+  transport,
+  walkthroughId,
+  floorId,
+  signal,
+  byteBudget,
+}: {
+  transport: PdfExportSnapshotTransport;
+  walkthroughId: string;
+  floorId: string;
+  signal: AbortSignal;
+  byteBudget?: PdfExportSnapshotByteBudget;
+}): Promise<FloorExportNodeRecord[]> {
+  if (!isUuid(walkthroughId) || !isUuid(floorId)) {
+    throw new PdfExportError("The active PDF identity is invalid.");
+  }
+  throwIfPdfExportAborted(signal);
+
+  const activeBudget = byteBudget ?? createPdfExportSnapshotByteBudget();
+  const buildNodesUrl = (select: string) => {
+    const url = new URL("/rest/v1/nodes", transport.supabaseUrl);
+    url.searchParams.set("select", select);
+    url.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
+    url.searchParams.set("floor_id", `eq.${floorId}`);
+    url.searchParams.set("deleted_at", "is.null");
+    url.searchParams.set("order", "created_at.asc");
+    url.searchParams.set("limit", String(PDF_EXPORT_LIMITS.maxAnnotations + 1));
+    return url;
+  };
+
+  let data: unknown[];
+  try {
+    data = await fetchBoundedPdfSnapshotRows({
+      url: buildNodesUrl(
+        "id,walkthrough_id,floor_id,node_type_id,title,page_index,x_pct,y_pct,building,wing,floor_label,location",
+      ),
+      accessToken: transport.accessToken,
+      publishableKey: transport.publishableKey,
+      dbSchema: transport.dbSchema,
+      signal,
+      byteBudget: activeBudget,
+      fetchImpl: transport.fetchImpl,
+      failureMessage: "Could not load nodes for this PDF.",
+    });
+  } catch (caught) {
+    if (signal.aborted) throw caught;
+    // Older schemas without suite columns still export base node pins and titles.
+    data = await fetchOptionalRows({
+      url: buildNodesUrl("id,walkthrough_id,floor_id,node_type_id,title,page_index,x_pct,y_pct"),
+      transport,
+      signal,
+      byteBudget: activeBudget,
+      failureMessage: "Could not load nodes for this PDF.",
+    });
+  }
+  throwIfPdfExportAborted(signal);
+  if (data.length === 0) return [];
+
+  const nodeTypesUrl = new URL("/rest/v1/node_types", transport.supabaseUrl);
+  nodeTypesUrl.searchParams.set("select", "id,name,color,fill_color");
+  nodeTypesUrl.searchParams.set("deleted_at", "is.null");
+  nodeTypesUrl.searchParams.set("or", `(walkthrough_id.eq.${walkthroughId},walkthrough_id.is.null)`);
+
+  const pageLocationsUrl = new URL("/rest/v1/page_locations", transport.supabaseUrl);
+  pageLocationsUrl.searchParams.set("select", "floor_id,page_index,building,wing,floor_label");
+  pageLocationsUrl.searchParams.set("walkthrough_id", `eq.${walkthroughId}`);
+  pageLocationsUrl.searchParams.set("floor_id", `eq.${floorId}`);
+
+  const [nodeTypeRows, pageLocationRows] = await Promise.all([
+    fetchOptionalRows({
+      url: nodeTypesUrl,
+      transport,
+      signal,
+      byteBudget: activeBudget,
+      failureMessage: "Could not load node categories for this PDF.",
+    }),
+    fetchOptionalRows({
+      url: pageLocationsUrl,
+      transport,
+      signal,
+      byteBudget: activeBudget,
+      failureMessage: "Could not load page locations for this PDF.",
+    }),
+  ]);
+  throwIfPdfExportAborted(signal);
+
+  const nodeTypeById = new Map<string, { name: string | null; color: string }>();
+  for (const row of nodeTypeRows) {
+    if (!isRecord(row)) continue;
+    const typed = row as RawNodeTypeRow;
+    if (typeof typed.id !== "string") continue;
+    nodeTypeById.set(typed.id.toLowerCase(), {
+      name: cleanText(typed.name),
+      color: normalizeColor(typed.fill_color, typed.color),
+    });
+  }
+
+  const pageLocationByIndex = new Map<
+    number,
+    { building: string | null; wing: string | null; floorLabel: string | null }
+  >();
+  for (const row of pageLocationRows) {
+    if (!isRecord(row)) continue;
+    const typed = row as RawPageLocationRow;
+    const pageIndex = Number(typed.page_index);
+    if (!Number.isInteger(pageIndex) || pageIndex < 0) continue;
+    pageLocationByIndex.set(pageIndex, {
+      building: cleanText(typed.building),
+      wing: cleanText(typed.wing),
+      floorLabel: cleanText(typed.floor_label),
+    });
+  }
+
+  const snapshot: FloorExportNodeRecord[] = [];
+  for (const row of data) {
+    if (!isRecord(row) || !isUuid(row.id)) continue;
+    if (row.walkthrough_id !== walkthroughId || row.floor_id !== floorId) continue;
+    const pageIndex = Number(row.page_index);
+    const xPct = Number(row.x_pct);
+    const yPct = Number(row.y_pct);
+    if (
+      !Number.isInteger(pageIndex) ||
+      pageIndex < 0 ||
+      !Number.isFinite(xPct) ||
+      !Number.isFinite(yPct)
+    ) {
+      continue;
+    }
+    const typeKey = typeof row.node_type_id === "string" ? row.node_type_id.toLowerCase() : null;
+    const typeMeta = typeKey ? nodeTypeById.get(typeKey) : undefined;
+    const pageLoc = pageLocationByIndex.get(pageIndex);
+    snapshot.push({
+      id: row.id.toLowerCase(),
+      walkthroughId,
+      floorId,
+      pageIndex,
+      title: cleanText(row.title) ?? "Node",
+      xPct: clamp(xPct, 0, 1),
+      yPct: clamp(yPct, 0, 1),
+      categoryName: typeMeta?.name ?? null,
+      color: typeMeta?.color ?? DEFAULT_NODE_COLOR,
+      building: cleanText(row.building) ?? pageLoc?.building ?? null,
+      wing: cleanText(row.wing) ?? pageLoc?.wing ?? null,
+      floorLabel: cleanText(row.floor_label) ?? pageLoc?.floorLabel ?? null,
+      location: cleanText(row.location),
+    });
+  }
+  return snapshot;
+}
+
+export function formatNodeExportLabel(node: Pick<
+  FloorExportNodeRecord,
+  "title" | "categoryName" | "building" | "wing" | "floorLabel" | "location"
+>): string {
+  const title = node.title.trim() || "Node";
+  const category = node.categoryName?.trim() ?? "";
+  const titleHasCategory =
+    category.length > 0 && title.toLowerCase().includes(category.toLowerCase());
+  const firstLine = category && !titleHasCategory ? `${title} (${category})` : title;
+  const placeParts = [node.building, node.wing, node.floorLabel, node.location]
+    .map((part) => part?.trim() ?? "")
+    .filter(Boolean);
+  return placeParts.length > 0 ? `${firstLine}\n${placeParts.join(" · ")}` : firstLine;
+}
+
+export function mapFloorNodesToExportAnnotations(
+  nodes: ReadonlyArray<FloorExportNodeRecord>,
+  floorId: string,
+): ExportAnnotationsByPage {
+  const byPage: ExportAnnotationsByPage = {};
+  const pinRadius = 0.0085;
+  const pinDiameter = pinRadius * 2;
+  for (const node of nodes) {
+    if (node.floorId !== floorId) continue;
+    const pageNumber = node.pageIndex + 1;
+    if (!Number.isInteger(pageNumber) || pageNumber < 1) continue;
+
+    const pinLeft = clamp(node.xPct - pinRadius, 0.002, 1 - pinDiameter - 0.002);
+    const pinTop = clamp(node.yPct - pinRadius, 0.002, 1 - pinDiameter - 0.002);
+    const pin: ExportCircle = {
+      type: "circle",
+      id: `node-pin-${node.id}`,
+      leftPct: pinLeft,
+      topPct: pinTop,
+      widthPct: pinDiameter,
+      heightPct: pinDiameter,
+      color: node.color,
+      fill: node.color,
+      strokeWidthPx: 2,
+      opacity: 0.95,
+    };
+
+    const labelText = formatNodeExportLabel(node);
+    const lines = labelText.split("\n");
+    const longestLine = Math.max(...lines.map((line) => line.length));
+    const widthPct = clamp(0.035 + longestLine * 0.0065, 0.09, 0.32);
+    const heightPct = lines.length > 1 ? 0.048 : 0.028;
+    const preferRight = pinLeft + pinDiameter + 0.005 + widthPct <= 0.99;
+    const labelLeft = preferRight
+      ? pinLeft + pinDiameter + 0.005
+      : clamp(pinLeft - 0.005 - widthPct, 0.005, 1 - widthPct - 0.005);
+    const labelTop = clamp(node.yPct - heightPct / 2, 0.005, 1 - heightPct - 0.005);
+    const label: ExportText = {
+      type: "text",
+      id: `node-label-${node.id}`,
+      leftPct: labelLeft,
+      topPct: labelTop,
+      widthPct,
+      heightPct,
+      value: labelText,
+      fontSizePx: 10,
+      color: "#111827",
+      opacity: 1,
+      callout: false,
+      format: {
+        bold: true,
+        fillColor: "#FFFFFF",
+        fillOpacity: 0.92,
+        borderColor: node.color,
+        borderWidth: 1,
+      },
+    };
+
+    (byPage[pageNumber] ??= []).push(pin, label);
+  }
+  return byPage;
+}
+
+export function mergeExportAnnotationsByPage(
+  base: ExportAnnotationsByPage,
+  extra: ExportAnnotationsByPage,
+): ExportAnnotationsByPage {
+  const merged: ExportAnnotationsByPage = {};
+  const pages = new Set([...Object.keys(base), ...Object.keys(extra)].map(Number));
+  for (const page of pages) {
+    const combined: ExportAnnotation[] = [
+      ...(base[page] ?? []),
+      ...(extra[page] ?? []),
+    ];
+    if (combined.length > 0) merged[page] = combined;
+  }
+  return merged;
+}
