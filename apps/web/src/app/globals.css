@@ -118,7 +118,8 @@
   --surface-hover: var(--bg-elev-2);
   --surface-hover-strong: var(--bg-elev-3);
   --pressed: #131315;
-  --focus: var(--accent);
+  /* Survey parity (#446): calm light grey (--text-secondary at 70%), never coral. */
+  --focus: rgba(210, 209, 204, 0.7);
 
   /* Meaning. --ok is a dot or a tick, never a button. */
   --destructive: #ef4444;

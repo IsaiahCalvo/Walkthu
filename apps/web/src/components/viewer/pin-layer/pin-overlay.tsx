@@ -1046,14 +1046,33 @@ function PinOverlayComponent({
             height: marquee.rect.height,
             background:
               marquee.direction === "window"
-                ? "rgba(0, 100, 255, 0.15)"
-                : "rgba(0, 200, 100, 0.15)",
-            border:
-              marquee.direction === "window"
-                ? "1px solid rgba(0, 100, 255, 0.8)"
-                : "1px dashed rgba(0, 200, 100, 0.8)",
+                ? "rgba(59, 130, 246, 0.14)"
+                : "rgba(0, 200, 100, 0.14)",
           }}
-        />
+        >
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+          >
+            <rect
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              fill="none"
+              stroke={
+                marquee.direction === "window"
+                  ? "#3b82f6"
+                  : "rgba(0, 200, 100, 0.85)"
+              }
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+              strokeDasharray={
+                marquee.direction === "window" ? undefined : "5 4"
+              }
+            />
+          </svg>
+        </div>
       ) : null}
     </div>
   );
