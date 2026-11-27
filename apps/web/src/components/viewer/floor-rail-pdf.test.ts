@@ -1,12 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
+import { createSnippet } from "./floor-rail-model";
 import {
+  buildPageTextData,
   buildRectanglesForMatch,
+  multiplyPdfMatrices,
   normalizeTextItem,
   normalizeTextStyles,
   resolveTextSegmentAdvance,
   type PageTextData,
   type TextMeasurer,
 } from "./floor-rail-pdf";
+import { searchMatchStarts } from "./search-match-options";
 
 const noMeasure: TextMeasurer = () => null;
 
@@ -226,5 +230,119 @@ describe("floor rail PDF helpers", () => {
     }
 
     expect(measure).toHaveBeenCalledTimes(256);
+  });
+
+  it("inserts spaces between neighbouring plan labels on EOL, baseline change, or spatial gap (#428)", async () => {
+    const built = await buildPageTextData({
+      getViewport: () => ({
+        width: 800,
+        height: 600,
+        transform: [1, 0, 0, -1, 0, 600],
+      }),
+      getTextContent: async () => ({
+        items: [
+          // Separate labels split by hasEOL
+          { str: "PLAN", width: 28, height: 10, transform: [10, 0, 0, 10, 40, 500], hasEOL: true },
+          { str: "STAIR", width: 32, height: 10, transform: [10, 0, 0, 10, 40, 486], hasEOL: false },
+          // Empty EOL marker between two items
+          { str: "", width: 0, height: 0, transform: [10, 0, 0, 10, 72, 486], hasEOL: true },
+          // Separate labels on different baselines without hasEOL
+          { str: "MULTI-PURPOSE", width: 82, height: 10, transform: [10, 0, 0, 10, 120, 440] },
+          { str: "ELEM", width: 28, height: 10, transform: [10, 0, 0, 10, 120, 424] },
+          // Separate labels on the same baseline with a horizontal gap
+          { str: "CORRIDOR", width: 52, height: 10, transform: [10, 0, 0, 10, 220, 424] },
+          { str: "ROOMS 1-4", width: 58, height: 10, transform: [10, 0, 0, 10, 290, 424] },
+        ],
+      }),
+    });
+
+    expect(built.text).toBe("PLAN STAIR MULTI-PURPOSE ELEM CORRIDOR ROOMS 1-4");
+
+    const planStairMatches = searchMatchStarts(built.text, "PLAN STAIR");
+    expect(planStairMatches).toEqual([0]);
+
+    const multiElemMatches = searchMatchStarts(built.text, "MULTI-PURPOSE ELEM");
+    expect(multiElemMatches).toEqual([11]);
+
+    const excerpt = createSnippet(built.text, planStairMatches[0]!, "PLAN STAIR".length);
+    expect(excerpt.snippet).toContain("PLAN STAIR");
+    expect(excerpt.snippet).toContain("MULTI-PURPOSE ELEM");
+    expect(excerpt.snippet).not.toContain("PLANSTAIR");
+    expect(excerpt.snippet).not.toContain("MULTI-PURPOSEELEM");
+  });
+
+  it("keeps mid-word kerning splits joined and avoids double spaces (#428)", async () => {
+    const built = await buildPageTextData({
+      getViewport: () => ({
+        width: 800,
+        height: 600,
+        transform: [1, 0, 0, -1, 0, 600],
+      }),
+      getTextContent: async () => ({
+        items: [
+          // Mid-word kerning split on the same baseline with ~0 gap
+          { str: "CL", width: 14, height: 10, transform: [10, 0, 0, 10, 100, 300] },
+          { str: "OS", width: 15, height: 10, transform: [10, 0, 0, 10, 113.7, 300] },
+          { str: "ET", width: 13, height: 10, transform: [10, 0, 0, 10, 129.4, 300] },
+          // Already space-delimited labels
+          { str: " ", width: 3, height: 10, transform: [10, 0, 0, 10, 142.4, 300] },
+          { str: "ROOM ", width: 34, height: 10, transform: [10, 0, 0, 10, 145.4, 300], hasEOL: true },
+          { str: "101", width: 18, height: 10, transform: [10, 0, 0, 10, 145.4, 286] },
+        ],
+      }),
+    });
+
+    expect(built.text).toBe("CLOSET ROOM 101");
+    expect(searchMatchStarts(built.text, "CLOSET")).toEqual([0]);
+    expect(searchMatchStarts(built.text, "CLOSET ROOM 101")).toEqual([0]);
+  });
+
+  it("keeps highlight rectangles accurate for both cross-label and later single-word matches after inserted spaces (#428)", async () => {
+    const built = await buildPageTextData({
+      getViewport: () => ({
+        width: 800,
+        height: 600,
+        transform: [1, 0, 0, -1, 0, 600],
+      }),
+      getTextContent: async () => ({
+        items: [
+          { str: "PLAN", width: 40, height: 10, transform: [10, 0, 0, 10, 50, 500], hasEOL: true },
+          { str: "STAIR", width: 50, height: 10, transform: [10, 0, 0, 10, 50, 480], hasEOL: true },
+          { str: "CLOSET", width: 60, height: 10, transform: [10, 0, 0, 10, 200, 400] },
+        ],
+      }),
+    });
+
+    expect(built.text).toBe("PLAN STAIR CLOSET");
+
+    // Cross-label match produces one rect per label (skipping the synthetic space).
+    const crossIndex = searchMatchStarts(built.text, "PLAN STAIR")[0]!;
+    const crossRects = buildRectanglesForMatch(
+      built,
+      crossIndex,
+      "PLAN STAIR".length,
+      multiplyPdfMatrices,
+      noMeasure,
+    );
+    expect(crossRects).toHaveLength(2);
+    expect(crossRects[0]!.x).toBeCloseTo(50, 0);
+    expect(crossRects[0]!.width).toBeGreaterThan(39);
+    expect(crossRects[1]!.x).toBeCloseTo(50, 0);
+    expect(crossRects[1]!.width).toBeGreaterThan(49);
+    expect(crossRects[1]!.y).toBeGreaterThan(crossRects[0]!.y);
+
+    // Single-word match after two synthetic spaces maps precisely onto CLOSET.
+    const closetIndex = searchMatchStarts(built.text, "CLOSET")[0]!;
+    expect(closetIndex).toBe(11);
+    const closetRects = buildRectanglesForMatch(
+      built,
+      closetIndex,
+      "CLOSET".length,
+      multiplyPdfMatrices,
+      noMeasure,
+    );
+    expect(closetRects).toHaveLength(1);
+    expect(closetRects[0]!.x).toBeCloseTo(200, 0);
+    expect(closetRects[0]!.width).toBeGreaterThan(59);
   });
 });
