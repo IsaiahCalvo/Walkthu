@@ -22,14 +22,17 @@ it("keeps a saved view until the PDF is measured and clamps it before uncovering
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
 
   const setTransform = vi.fn();
+  const onFittingPdfChange = vi.fn();
   const saved = { tx: 12, ty: -240, scale: 1.25 };
   renderHook(() => useViewerInitialCentering({
     viewportRef: { current: viewport }, zoomLayerRef: { current: layer },
     layerNaturalRef: { current: { w: 0, h: 0 } }, viewportSizeRef: { current: { w: 0, h: 0 } },
     transformRef: { current: saved }, userMovedRef: { current: true }, setTransform,
+    onFittingPdfChange,
   }));
 
   expect(viewport.dataset.fittingPdf).toBe("true");
+  expect(onFittingPdfChange).toHaveBeenLastCalledWith(true);
   expect(setTransform).not.toHaveBeenCalled();
   await act(async () => {
     const page = document.createElement("div");
@@ -38,6 +41,7 @@ it("keeps a saved view until the PDF is measured and clamps it before uncovering
     pdf.append(page);
   });
   expect(viewport.dataset.fittingPdf).toBeUndefined();
+  expect(onFittingPdfChange).toHaveBeenLastCalledWith(false);
   expect(layer.style.transform).toBe("translate(75px, -240px) scale(1.25)");
   expect(setTransform).toHaveBeenCalledWith({ ...saved, tx: 75 });
 });

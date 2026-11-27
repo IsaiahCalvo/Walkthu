@@ -97,15 +97,8 @@ export function QuietLoading({
       aria-live="polite"
       data-quiet-loading="true"
       data-testid={testId}
-      className={className}
-      style={{
-        ...(fill ? { position: "absolute", inset: 0 } : null),
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        pointerEvents: "none",
-        ...style,
-      }}
+      className={`quiet-loading${fill ? " quiet-loading--fill" : ""}${className ? ` ${className}` : ""}`}
+      style={style}
     >
       {opening ? (
         <div className="quiet-loading-stack">

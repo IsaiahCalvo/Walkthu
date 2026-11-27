@@ -973,7 +973,7 @@ export function FavoriteToolsDock({
           }
           className={`pointer-events-auto relative flex ${collapseTowardBottom ? "items-end" : "items-center"} ${
             vertical
-              ? `${sideColumnTall ? "h-72" : "h-auto"} w-10 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
+              ? `${sideColumnTall ? "h-72" : "h-auto"} w-10 max-sm:w-12 pointer-coarse:w-12 flex-col rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_96%,transparent)] p-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md ${dragActive && state.placement === "bottom" ? "" : "max-h-full"}`
               : dragActive
                 ? "h-12 w-max flex-row justify-center rounded-md border border-[var(--border-1)] bg-[color-mix(in_srgb,var(--bg-elev-1)_97%,transparent)] px-2 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-md"
                 : "h-full w-max flex-row justify-center bg-transparent px-2"
@@ -1000,7 +1000,7 @@ export function FavoriteToolsDock({
               onKeyDown={handleDockKeyDown}
               className={`flex touch-none cursor-grab items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] active:cursor-grabbing ${
                 vertical ? "order-5 h-8 w-8" : "order-5 h-9 w-7"
-              }`}
+              } max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
             >
               <GripIcon vertical={vertical} />
             </button>

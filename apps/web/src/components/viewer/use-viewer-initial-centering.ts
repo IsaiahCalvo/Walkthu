@@ -2,6 +2,7 @@
 
 import {
   useLayoutEffect,
+  useRef,
   type Dispatch,
   type MutableRefObject,
   type RefObject,
@@ -27,6 +28,7 @@ type UseViewerInitialCenteringArgs = {
   viewportSizeRef: MutableRefObject<ViewerSize>;
   transformRef: MutableRefObject<ViewerTransform>;
   setTransform: Dispatch<SetStateAction<ViewerTransform>>;
+  onFittingPdfChange?: (fitting: boolean) => void;
 };
 
 const VIEWER_TOP_INSET = 24;
@@ -39,7 +41,11 @@ export function useViewerInitialCentering({
   viewportSizeRef,
   transformRef,
   setTransform,
+  onFittingPdfChange,
 }: UseViewerInitialCenteringArgs) {
+  const onFittingPdfChangeRef = useRef(onFittingPdfChange);
+  onFittingPdfChangeRef.current = onFittingPdfChange;
+
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
     const layer = zoomLayerRef.current;
@@ -130,7 +136,12 @@ export function useViewerInitialCentering({
     // displayed page has its real dimensions, even if the layer size did not change.
     const firstAsset = layer.querySelector<HTMLElement>("[data-format]");
     let openingPdf = firstAsset?.dataset.format === "pdf" ? firstAsset : null;
-    if (openingPdf) viewport.dataset.fittingPdf = "true";
+    if (openingPdf) {
+      viewport.dataset.fittingPdf = "true";
+      onFittingPdfChangeRef.current?.(true);
+    } else {
+      onFittingPdfChangeRef.current?.(false);
+    }
     const updatePosition = () => {
       if (openingPdf) {
         const page = openingPdf.querySelector("[data-page-width-pt][data-page-height-pt]");
@@ -143,6 +154,7 @@ export function useViewerInitialCentering({
         openingPdf = null;
         geometryObserver.disconnect();
         delete viewport.dataset.fittingPdf;
+        onFittingPdfChangeRef.current?.(false);
       }
       recenter();
     };
@@ -158,6 +170,7 @@ export function useViewerInitialCentering({
       observer.disconnect();
       geometryObserver.disconnect();
       delete viewport.dataset.fittingPdf;
+      onFittingPdfChangeRef.current?.(false);
     };
   }, [
     layerNaturalRef,

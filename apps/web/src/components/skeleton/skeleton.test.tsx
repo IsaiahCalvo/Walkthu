@@ -91,4 +91,14 @@ describe("Survey's QuietLoading (KAL-850)", () => {
     expect(continuesQuietLoading({ mounted: 0, lastGoneAtMs: 1000, nowMs: 1300 })).toBe(true);
     expect(continuesQuietLoading({ mounted: 0, lastGoneAtMs: 1000, nowMs: 1500 })).toBe(false);
   });
+
+  it("uses CSS classes instead of inline display: flex so viewport CSS can hide it (#479)", () => {
+    render(<QuietLoading testId="pdf-opening-progress" label="Opening Site plan…" />);
+    const el = screen.getByTestId("pdf-opening-progress");
+    expect(el.className).toContain("quiet-loading");
+    expect(el.className).toContain("quiet-loading--fill");
+    expect(el.style.display).toBe("");
+    expect(css).toMatch(/\.quiet-loading \{[^}]*display: flex;/s);
+    expect(css).toMatch(/\.quiet-loading--fill \{[^}]*position: absolute;[^}]*inset: 0;/s);
+  });
 });
