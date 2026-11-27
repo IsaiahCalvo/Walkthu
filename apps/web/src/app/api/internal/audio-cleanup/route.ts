@@ -18,11 +18,18 @@ import { endStaleRecordings } from "@/lib/stale-recordings";
 
 export const maxDuration = 60;
 
-const MAX_BATCHES = 5;
-const RESERVATION_BATCH = 100;
-const RECORDING_BATCH = 25;
-const WALKTHROUGH_BATCH = 10;
-const FLOOR_ASSET_BATCH = 25;
+// Batch sizes per run. On Cloudflare's free Workers plan one invocation may
+// make only 50 outside requests, so set CLEANUP_PROFILE=small there: each run
+// then does one small batch, and the walkthru-cron Worker calls this route
+// again until the backlog is drained (workers/cron).
+const CLEANUP_PROFILES = {
+  full: { maxBatches: 5, reservation: 100, recording: 25, walkthrough: 10, floorAsset: 25 },
+  small: { maxBatches: 1, reservation: 10, recording: 3, walkthrough: 1, floorAsset: 3 },
+} as const;
+
+export function cleanupProfile(env: { CLEANUP_PROFILE?: string } = process.env) {
+  return env.CLEANUP_PROFILE === "small" ? CLEANUP_PROFILES.small : CLEANUP_PROFILES.full;
+}
 
 type ReservationTotals = { expired: number; cleaned: number; failed: number };
 type PurgeTotals = { claimed: number; purged: number; failed: number };
@@ -35,6 +42,14 @@ export async function GET(request: Request) {
   ) {
     return Response.json({ ok: false }, { status: 401 });
   }
+
+  const {
+    maxBatches: MAX_BATCHES,
+    reservation: RESERVATION_BATCH,
+    recording: RECORDING_BATCH,
+    walkthrough: WALKTHROUGH_BATCH,
+    floorAsset: FLOOR_ASSET_BATCH,
+  } = cleanupProfile();
 
   try {
     const admin = createSupabaseAdminClient();

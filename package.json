@@ -27,7 +27,7 @@
     "verify": "npm run test && npm run test:bundle-audit -w @walkthrough/web && npm run typecheck && npm run build && npm run audit:client-bundles -w @walkthrough/web",
     "verify:lint": "npm run lint && npm run verify",
     "verify:supabase:local": "npm run supabase:db:reset && npm run supabase:db:lint",
-    "test:scripts": "node --test scripts/*.test.mjs"
+    "test:scripts": "node --test scripts/*.test.mjs workers/cron/*.test.mjs"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.5",
