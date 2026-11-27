@@ -108,6 +108,9 @@ export function addPathClick(
     return { type: "finish", draft };
   }
   const points = [...draft.points, point];
+  if (tool === "measure-angle" && points.length >= 3) {
+    return { type: "finish", draft: { tool, points: points.slice(0, 3) } };
+  }
   if (points.length >= PATH_MAX_POINTS) {
     return { type: "finish", draft: { tool, points } };
   }

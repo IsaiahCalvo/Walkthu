@@ -6,6 +6,7 @@
  * plain box carries no format.
  */
 export type TextAlign = "left" | "center" | "right" | "justify";
+export type TextLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
 export type TextFormat = {
   bold?: boolean;
   italic?: boolean;
@@ -20,21 +21,27 @@ export type TextFormat = {
   borderOpacity?: number;
   fillOpacity?: number;
   borderWidth?: number;
+  lineStyle?: TextLineStyle;
+  cloudIntensity?: number;
 };
 
 export const TEXT_ALIGNS = ["left", "center", "right", "justify"] as const;
+export const TEXT_LINE_STYLES = ["solid", "dashed", "dotted", "longDash", "dashDot", "cloud"] as const;
+export const TEXT_FONT_SIZE_PRESETS = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72] as const;
 const FLAGS = ["bold", "italic", "underline", "strike"] as const;
 const ARROWHEADS = [
   "none",
   "solidTriangle",
   "vShape",
+  "rOpenArrow",
+  "rClosedArrow",
   "openCircle",
   "square",
   "horizontalLine",
   "openTriangle",
   "diamond",
   "slash",
-];
+] as const;
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -58,7 +65,7 @@ export function normalizeTextFormat(raw: unknown): TextFormat | null {
     } else if (key === "verticalAlign") {
       if (value !== "top" && value !== "middle" && value !== "bottom") return null;
     } else if (key === "arrowheadStyle") {
-      if (typeof value !== "string" || !ARROWHEADS.includes(value)) return null;
+      if (typeof value !== "string" || !(ARROWHEADS as readonly string[]).includes(value)) return null;
     } else if (key === "borderColor" || key === "fillColor") {
       if (typeof value !== "string" || !(HEX.test(value) || (key === "fillColor" && value === "transparent"))) {
         return null;
@@ -67,6 +74,10 @@ export function normalizeTextFormat(raw: unknown): TextFormat | null {
       if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1) return null;
     } else if (key === "borderWidth") {
       if (typeof value !== "number" || !Number.isFinite(value) || value < 1 || value > 200) return null;
+    } else if (key === "lineStyle") {
+      if (typeof value !== "string" || !(TEXT_LINE_STYLES as readonly string[]).includes(value)) return null;
+    } else if (key === "cloudIntensity") {
+      if (typeof value !== "number" || !Number.isFinite(value) || value < 1 || value > 20) return null;
     } else {
       return null;
     }
@@ -75,29 +86,46 @@ export function normalizeTextFormat(raw: unknown): TextFormat | null {
   return out as TextFormat;
 }
 
-/** The fonts a box can use: the PDF standard fonts, so export needs no files. */
+/** Survey's six text fonts, each mapped to a PDF standard font so export needs no files. */
 export const TEXT_FONTS = [
+  { value: "Arial", label: "Arial", css: "Arial, Helvetica, sans-serif", pdf: "Helv" },
   { value: "Helvetica", label: "Helvetica", css: "Helvetica, Arial, sans-serif", pdf: "Helv" },
-  { value: "Times", label: "Times New Roman", css: '"Times New Roman", Times, serif', pdf: "TiRo" },
-  { value: "Courier", label: "Courier", css: '"Courier New", Courier, monospace', pdf: "Cour" },
+  { value: "Times New Roman", label: "Times New Roman", css: '"Times New Roman", Times, serif', pdf: "TiRo" },
+  { value: "Courier New", label: "Courier New", css: '"Courier New", Courier, monospace', pdf: "Cour" },
+  { value: "Georgia", label: "Georgia", css: 'Georgia, "Times New Roman", serif', pdf: "TiRo" },
+  { value: "Verdana", label: "Verdana", css: "Verdana, Arial, sans-serif", pdf: "Helv" },
 ] as const;
 export type TextFont = (typeof TEXT_FONTS)[number]["value"];
 const DEFAULT_FONT: TextFont = "Helvetica";
+const DEFAULT_FONT_ENTRY = TEXT_FONTS[1];
+const LEGACY_FONT_ALIASES: Record<string, TextFont> = {
+  Times: "Times New Roman",
+  Courier: "Courier New",
+};
 
-/** One of the offered fonts; any other stored name falls back to Helvetica. */
+/** One of the offered fonts; legacy names ("Times", "Courier") resolve to their full names, any other falls back to Helvetica. */
 export function textFont(format: TextFormat | undefined) {
-  return TEXT_FONTS.find((font) => font.value === format?.fontFamily) ?? TEXT_FONTS[0];
+  const family = format?.fontFamily;
+  const resolved = family ? (LEGACY_FONT_ALIASES[family] ?? family) : DEFAULT_FONT;
+  return TEXT_FONTS.find((font) => font.value === resolved) ?? DEFAULT_FONT_ENTRY;
 }
 
 export const TEXT_BORDER_WIDTHS = [1, 2, 4] as const;
 
 export type TextFormatPatch = Partial<
-  Pick<TextFormat, (typeof FLAGS)[number] | "textAlign" | "verticalAlign" | "fontFamily" | "borderWidth">
+  Pick<
+    TextFormat,
+    (typeof FLAGS)[number] | "textAlign" | "verticalAlign" | "fontFamily" | "borderWidth" | "lineStyle"
+  >
 > & {
   /** A hex color, "transparent" for no fill, or null for the box's own default. */
   fillColor?: string | null;
   /** A hex color, "none" for no border, or null for the box's own default. */
   borderColor?: string | null;
+  /** An arrowhead style string, or null to reset to the default. */
+  arrowheadStyle?: string | null;
+  /** Cloud arc intensity (1..20), or null to drop. */
+  cloudIntensity?: number | null;
 };
 
 /** Applies a change and drops defaults; undefined when nothing is left. */
@@ -122,8 +150,15 @@ export function patchTextFormat(
     }
   }
   if (patch.fontFamily !== undefined) {
-    if (patch.fontFamily === DEFAULT_FONT) delete next.fontFamily;
-    else if (TEXT_FONTS.some((font) => font.value === patch.fontFamily)) next.fontFamily = patch.fontFamily;
+    const resolved = LEGACY_FONT_ALIASES[patch.fontFamily] ?? patch.fontFamily;
+    if (resolved === DEFAULT_FONT) delete next.fontFamily;
+    else if (TEXT_FONTS.some((font) => font.value === resolved)) next.fontFamily = resolved;
+  }
+  if (patch.arrowheadStyle !== undefined) {
+    if (patch.arrowheadStyle === null) delete next.arrowheadStyle;
+    else if ((ARROWHEADS as readonly string[]).includes(patch.arrowheadStyle)) {
+      next.arrowheadStyle = patch.arrowheadStyle;
+    }
   }
   if (patch.fillColor !== undefined) {
     if (patch.fillColor === null) {
@@ -151,6 +186,22 @@ export function patchTextFormat(
     if (patch.borderWidth === 1) delete next.borderWidth;
     else if (Number.isFinite(patch.borderWidth) && patch.borderWidth >= 1 && patch.borderWidth <= 200) {
       next.borderWidth = patch.borderWidth;
+    }
+  }
+  if (patch.lineStyle !== undefined) {
+    if (patch.lineStyle === "solid") {
+      delete next.lineStyle;
+      delete next.cloudIntensity;
+    } else if ((TEXT_LINE_STYLES as readonly string[]).includes(patch.lineStyle)) {
+      next.lineStyle = patch.lineStyle;
+      if (patch.lineStyle !== "cloud") delete next.cloudIntensity;
+    }
+  }
+  if (patch.cloudIntensity !== undefined) {
+    if (patch.cloudIntensity === null) {
+      delete next.cloudIntensity;
+    } else if (Number.isFinite(patch.cloudIntensity) && patch.cloudIntensity >= 1 && patch.cloudIntensity <= 20) {
+      next.cloudIntensity = patch.cloudIntensity;
     }
   }
   for (const flag of FLAGS) if (next[flag] === false) delete next[flag];

@@ -257,7 +257,7 @@ export function AccountSection({ user }: { user: SettingsUser }) {
                   type="button"
                   disabled={!deletionConfirmed || deletePending}
                   onClick={handleDeleteAccount}
-                  className="whitespace-nowrap border border-[var(--destructive)] bg-[var(--destructive)] px-4 py-2 text-[13px] font-medium text-[var(--on-destructive)] enabled:hover:border-[var(--danger-hover)] enabled:hover:bg-[var(--danger-hover)] enabled:active:border-[var(--danger-pressed)] enabled:active:bg-[var(--danger-pressed)] active:transition-none"
+                  className="whitespace-nowrap border border-[var(--destructive)] bg-[var(--destructive)] px-4 py-2 text-[13px] font-medium text-[var(--on-destructive)] enabled:hover:border-[var(--danger-hover)] enabled:hover:bg-[var(--danger-hover)] enabled:active:border-[var(--danger-pressed)] enabled:active:bg-[var(--danger-pressed)] active:transition-none pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
                   style={{
                     opacity: deletionConfirmed && !deletePending ? 1 : 0.5,
                     cursor:

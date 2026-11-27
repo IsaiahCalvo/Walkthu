@@ -193,7 +193,7 @@ export function HomeIndex({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search walkthroughs"
-              className={`h-7 w-full rounded-[6px] bg-[var(--paper)] pl-7 pr-2.5 text-[12px] pointer-coarse:h-9 pointer-coarse:text-[14px] text-[var(--ink)] ${FIELD}`}
+              className={`h-7 w-full rounded-[6px] bg-[var(--paper)] pl-7 pr-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px] text-[var(--ink)] ${FIELD}`}
             />
           </label>
           {selectMode && selectedCount > 0 ? (
@@ -315,7 +315,7 @@ export function HomeIndex({
           pickFile(e.dataTransfer.files?.[0]);
         }}
       >
-        <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 ${isEmpty ? "hidden" : ""}`}>
+        <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 max-sm:flex-wrap ${isEmpty ? "hidden" : ""}`}>
           {HOME_STATUS_FILTERS.map((f) => {
             const active = filter === f;
             return (
@@ -324,7 +324,7 @@ export function HomeIndex({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(f)}
-                className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] pointer-coarse:h-9 pointer-coarse:px-3 ${
+                className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 max-sm:h-auto max-sm:min-h-[44px] max-sm:px-3 ${
                   active ? PICK_ON : "cursor-pointer bg-[var(--paper-deep)] text-[var(--ink-soft)]"
                 }`}
               >
@@ -345,7 +345,7 @@ export function HomeIndex({
               aria-label="List view"
               aria-pressed={layout === "list"}
               onClick={() => setLayout("list")}
-              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-9 pointer-coarse:w-9 ${layout === "list" ? PICK_ON : PICK_OFF}`}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] max-sm:h-11 max-sm:w-11 max-sm:min-h-[44px] max-sm:min-w-[44px] ${layout === "list" ? PICK_ON : PICK_OFF}`}
             >
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
                 <line x1="2.5" y1="4" x2="13.5" y2="4" />
@@ -358,7 +358,7 @@ export function HomeIndex({
               aria-label="Grid view"
               aria-pressed={layout === "grid"}
               onClick={() => setLayout("grid")}
-              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-9 pointer-coarse:w-9 ${layout === "grid" ? PICK_ON : PICK_OFF}`}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] max-sm:h-11 max-sm:w-11 max-sm:min-h-[44px] max-sm:min-w-[44px] ${layout === "grid" ? PICK_ON : PICK_OFF}`}
             >
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4">
                 <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="0.8" />

@@ -210,7 +210,11 @@ import {
   cloudSvgPath,
   hasArrowheads,
   shapeFill,
+  textBoxCloudFillSvgPath,
+  textBoxCloudSvgPath,
 } from "./shape-decor";
+import { pathArrowheads } from "@/lib/markup-geometry/arrowheads";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import {
   isShapeTool,
   restyledStroke,
@@ -304,44 +308,97 @@ import {
   strokePointBounds,
   type PartialEraserDrag,
 } from "./use-eraser-drag";
+import {
+  ERASER_HALO_COLOUR,
+  ERASER_HALO_OPACITY,
+  ERASER_LOOK_CURSOR,
+  ERASER_TRAIL_EDGE,
+  ERASER_TRAIL_OPACITY,
+  smoothTrailPath,
+  trailWidths,
+} from "./eraser-look";
+import {
+  SMART_INK_HOLD_MS,
+  SMART_INK_STILL_PX,
+  fitStroke,
+  fittedPreviewPoints,
+  type SmartInkFit,
+} from "@/lib/markup-geometry/smart-ink";
+import { drawReadout } from "@/lib/measure/draw-readout";
 
-/** A callout's leader with a solid arrowhead at the spot it points to. */
+/** A callout's leader with Survey-parity arrowhead endings and dash style. */
 function CalloutLeader({
   points,
   color,
   opacity,
   widthPx,
+  arrowheadStyle = "solidTriangle",
+  lineStyle,
   preview = false,
 }: {
   points: ReadonlyArray<{ x: number; y: number }>;
   color: string;
   opacity: number;
   widthPx: number;
+  arrowheadStyle?: string;
+  lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
   preview?: boolean;
 }) {
   const [tip, next] = points;
   if (!tip || !next) return null;
   const lineWidth = Math.max(1.25, widthPx);
-  const size = 7 + lineWidth * 2;
-  // Point the head along the first leg; a leg too short to aim falls back level.
-  const legLength = Math.hypot(next.x - tip.x, next.y - tip.y);
-  const ux = legLength > 0.5 ? (next.x - tip.x) / legLength : 1;
-  const uy = legLength > 0.5 ? (next.y - tip.y) / legLength : 0;
-  const baseX = tip.x + ux * size;
-  const baseY = tip.y + uy * size;
-  const half = size * 0.45;
-  const head = `${tip.x},${tip.y} ${baseX - uy * half},${baseY + ux * half} ${baseX + uy * half},${baseY - ux * half}`;
+  const headStyle = (arrowheadStyle || "solidTriangle") as ArrowheadStyle;
+  // Reverse points so the arrowhead sits at points[0] (the callout tip) pointing away from knee.
+  const reversed = [...points].reverse();
+  const parts =
+    headStyle === "none"
+      ? []
+      : pathArrowheads(reversed, "none", headStyle, lineWidth);
+  const dash = preview
+    ? "4 3"
+    : lineStyle && lineStyle !== "solid" && lineStyle !== "cloud"
+      ? svgStrokeDasharray(lineStyle, lineWidth)
+      : undefined;
   return (
-    <g data-callout-leader={preview ? "preview" : ""} opacity={opacity}>
+    <g
+      data-callout-leader={preview ? "preview" : ""}
+      data-callout-arrowhead-style={headStyle}
+      opacity={opacity}
+    >
       <polyline
-        points={[{ x: baseX, y: baseY }, ...points.slice(1)].map((point) => `${point.x},${point.y}`).join(" ")}
+        points={points.map((point) => `${point.x},${point.y}`).join(" ")}
         fill="none"
         stroke={color}
         strokeWidth={lineWidth}
+        strokeLinecap="round"
         strokeLinejoin="round"
-        strokeDasharray={preview ? "4 3" : undefined}
+        strokeDasharray={dash}
       />
-      <polygon data-callout-arrowhead="" points={head} fill={color} />
+      {parts.map((part, index) =>
+        part.type === "circle" ? (
+          <circle
+            key={index}
+            data-callout-arrowhead=""
+            cx={part.cx}
+            cy={part.cy}
+            r={part.r}
+            fill="none"
+            stroke={color}
+            strokeWidth={lineWidth}
+          />
+        ) : (
+          <path
+            key={index}
+            data-callout-arrowhead=""
+            d={`M ${part.points.map((pt) => `${pt.x} ${pt.y}`).join(" L ")}${part.closed ? " Z" : ""}`}
+            fill={part.filled ? color : "none"}
+            stroke={color}
+            strokeWidth={lineWidth}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ),
+      )}
     </g>
   );
 }
@@ -1319,7 +1376,7 @@ export function StrokeLayer({
             eraserRadiusPx={strokeStyles.eraser.radiusPx}
             penStyle={styleForTool(strokeStyles, activeTool)}
             highlighterStyle={strokeStyles.highlighter}
-            textStyle={strokeStyles.text}
+            textStyle={activeTool === "callout" ? strokeStyles.callout : strokeStyles.text}
             annotations={shownByPage[pageKey] ?? []}
             scaleRecord={scaleRecords[pageKey]}
             selectedAnnotationIds={selectedAnnotationIds}
@@ -1405,7 +1462,7 @@ type PageStrokeOverlayProps = {
     | "hatch"
     | "curved"
   >;
-  highlighterStyle: { color: string; widthPx: number; textMarkupKind?: "underline" | "strikeout" | "squiggly" };
+  highlighterStyle: { color: string; widthPx: number; opacity?: number; textMarkupKind?: "underline" | "strikeout" | "squiggly" };
   textStyle: { color: string; widthPx: number; opacity: number; textFormat?: TextFormat };
   annotations: AnnotationRecord[];
   selectedAnnotationIds: ReadonlySet<string>;
@@ -1654,14 +1711,105 @@ function PageStrokeOverlay({
   const isSelectTool = activeTool === "select";
   const { textSelect: isTextSelectMode } = useSelectionMode();
   const partialEraserActive = isEraserTool && eraserMode === "partial";
-  useEraserRing(svgRef, canMutate && partialEraserActive, eraserRadiusPx);
+  const fullEraserActive = isEraserTool && eraserMode === "entire";
+  const [eraserTrail, setEraserTrail] = useState<StrokePoint[] | null>(null);
+  const fullEraseDragRef = useRef<{ points: StrokePoint[]; hitIds: Set<string> } | null>(null);
+  const [fullEraseHitIds, setFullEraseHitIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [smartInkFit, setSmartInkFit] = useState<SmartInkFit | null>(null);
+  const smartInkFitRef = useRef<SmartInkFit | null>(null);
+  const smartInkTimerRef = useRef<number | null>(null);
+  const smartInkAnchorRef = useRef<{ x: number; y: number } | null>(null);
+  const clearSmartInk = useCallback(() => {
+    if (smartInkTimerRef.current !== null) {
+      window.clearTimeout(smartInkTimerRef.current);
+      smartInkTimerRef.current = null;
+    }
+    smartInkAnchorRef.current = null;
+    smartInkFitRef.current = null;
+    setSmartInkFit(null);
+  }, []);
+  useEffect(() => () => {
+    if (smartInkTimerRef.current !== null) window.clearTimeout(smartInkTimerRef.current);
+  }, []);
+  const hitTestFullEraser = useCallback(
+    (points: ReadonlyArray<StrokePoint>, hitSet: Set<string>) => {
+      if (pageRect.w <= 0 || pageRect.h <= 0) return;
+      const svg = svgRef.current;
+      const scale = svg ? screenToLocalScale(svg) : visualScreenToLocalScale;
+      const localRadius = eraserRadiusPx * scale;
+      const bounds = strokePointBounds(points);
+      if (!bounds) return;
+      for (const annotation of annotations) {
+        if (annotation.id.startsWith("optimistic-") || annotation.stroke.locked || hitSet.has(annotation.id)) {
+          continue;
+        }
+        const inkRadius = strokeInkPaddingPx(annotation.stroke);
+        const padX = (localRadius + inkRadius) / pageRect.w;
+        const padY = (localRadius + inkRadius) / pageRect.h;
+        if (
+          annotation.stroke.text ||
+          annotation.stroke.image ||
+          annotation.stroke.textMarkup
+        ) {
+          const box = markBounds(annotation.stroke);
+          if (
+            box &&
+            !(
+              box.right < bounds.left - padX ||
+              box.left > bounds.right + padX ||
+              box.bottom < bounds.top - padY ||
+              box.top > bounds.bottom + padY
+            )
+          ) {
+            hitSet.add(annotation.id);
+          }
+          continue;
+        }
+        if (strokeIntersectsEraserBounds(annotation.stroke, bounds, padX, padY)) {
+          // Verify actual segment proximity so hollow shapes don't erase from distant corners.
+          const geomPts = strokeGeometryPoints(annotation.stroke);
+          const thresholdSq = (localRadius + Math.max(inkRadius, 4)) ** 2;
+          let hit = false;
+          for (const ep of points) {
+            const ex = ep.xPct * pageRect.w;
+            const ey = ep.yPct * pageRect.h;
+            for (let i = 0; i < geomPts.length; i += 1) {
+              const a = geomPts[i]!;
+              const ax = a.xPct * pageRect.w;
+              const ay = a.yPct * pageRect.h;
+              const b = geomPts[i + 1];
+              if (!b) {
+                if ((ex - ax) ** 2 + (ey - ay) ** 2 <= thresholdSq) { hit = true; break; }
+                continue;
+              }
+              const bx = b.xPct * pageRect.w;
+              const by = b.yPct * pageRect.h;
+              const dx = bx - ax;
+              const dy = by - ay;
+              const len2 = dx * dx + dy * dy;
+              const t = len2 > 0 ? Math.max(0, Math.min(1, ((ex - ax) * dx + (ey - ay) * dy) / len2)) : 0;
+              const px = ax + t * dx;
+              const py = ay + t * dy;
+              if ((ex - px) ** 2 + (ey - py) ** 2 <= thresholdSq) { hit = true; break; }
+            }
+            if (hit) break;
+          }
+          if (hit) hitSet.add(annotation.id);
+        }
+      }
+    },
+    [annotations, eraserRadiusPx, pageRect.h, pageRect.w, visualScreenToLocalScale],
+  );
+  // Survey eraser-look uses the 42x42 cross+eraser cursor with no reach circle.
+  useEraserRing(svgRef, false, eraserRadiusPx);
   const interactive =
     canMutate &&
     (isDrawingToolActive ||
       isShapeToolActive ||
       isPathToolActive ||
       isTextToolActive ||
-      partialEraserActive);
+      partialEraserActive ||
+      fullEraserActive);
   const rootPointerEvents =
     canMutate && isNearViewport && interactive ? "auto" : "none";
   const shouldPaintAnnotations = isNearViewport || liveStroke !== null;
@@ -1929,6 +2077,8 @@ function PageStrokeOverlay({
           annotation.stroke.text ||
           annotation.stroke.textMarkup ||
           annotation.stroke.image ||
+          annotation.stroke.shape ||
+          annotation.stroke.measure ||
           annotation.stroke.locked
         )
           return false;
@@ -2309,7 +2459,25 @@ function PageStrokeOverlay({
         const drag = beginPartialEraserDrag(point);
         eraseDragRef.current = drag;
         eraseBudgetRejectedRef.current = false;
+        setEraserTrail(drag.points);
         previewPartialErase(drag.points);
+        return;
+      }
+      if (fullEraserActive) {
+        const point = eventToPercent(e);
+        if (!point) return;
+        e.preventDefault();
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Capture can fail in synthetic environments.
+        }
+        const hitIds = new Set<string>();
+        const points = [point];
+        hitTestFullEraser(points, hitIds);
+        fullEraseDragRef.current = { points, hitIds };
+        setEraserTrail(points);
+        setFullEraseHitIds(new Set(hitIds));
         return;
       }
       if (isClickPathTool(activeTool)) {
@@ -2484,6 +2652,8 @@ function PageStrokeOverlay({
       isTextHighlightActive,
       onStrokeStart,
       onTextCreate,
+      fullEraserActive,
+      hitTestFullEraser,
       pageRect.h,
       pageRect.w,
       partialEraserActive,
@@ -2516,12 +2686,26 @@ function PageStrokeOverlay({
         setHighlightPreview(pick?.rects ?? null);
         return;
       }
+      const fullEraseDrag = fullEraseDragRef.current;
+      if (fullEraseDrag) {
+        const point = eventToPercent(e);
+        if (!point) return;
+        fullEraseDrag.points = [...fullEraseDrag.points, point];
+        const prevSize = fullEraseDrag.hitIds.size;
+        hitTestFullEraser(fullEraseDrag.points, fullEraseDrag.hitIds);
+        setEraserTrail(fullEraseDrag.points);
+        if (fullEraseDrag.hitIds.size !== prevSize) {
+          setFullEraseHitIds(new Set(fullEraseDrag.hitIds));
+        }
+        return;
+      }
       const eraseDrag = eraseDragRef.current;
       if (eraseDrag) {
         const point = eventToPercent(e);
         if (!point) return;
         const nextDrag = advancePartialEraserDrag(eraseDrag, point);
         eraseDragRef.current = nextDrag;
+        setEraserTrail(nextDrag.points);
         if (nextDrag.rejected) {
           eraseBudgetRejectedRef.current = true;
           erasePreviewRef.current = new Map();
@@ -2690,10 +2874,38 @@ function PageStrokeOverlay({
             }
           : undefined,
       );
+      if (pageRect.w > 0 && pageRect.h > 0) {
+        const anchor = smartInkAnchorRef.current;
+        const movedPx = anchor
+          ? Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y)
+          : Infinity;
+        if (movedPx > SMART_INK_STILL_PX) {
+          if (smartInkTimerRef.current !== null) {
+            window.clearTimeout(smartInkTimerRef.current);
+          }
+          if (smartInkFitRef.current) {
+            smartInkFitRef.current = null;
+            setSmartInkFit(null);
+          }
+          smartInkAnchorRef.current = { x: e.clientX, y: e.clientY };
+          const snapshotPoints = [...liveStroke.points, point];
+          const isHighlighter = liveStroke.kind === "highlighter";
+          const w = pageRect.w;
+          const h = pageRect.h;
+          smartInkTimerRef.current = window.setTimeout(() => {
+            smartInkTimerRef.current = null;
+            const pagePts = snapshotPoints.map((pt) => ({ x: pt.xPct * w, y: pt.yPct * h }));
+            const fit = fitStroke(pagePts, { lineOnly: isHighlighter });
+            smartInkFitRef.current = fit;
+            setSmartInkFit(fit);
+          }, SMART_INK_HOLD_MS);
+        }
+      }
     },
     [
       eventToPercent,
       eventToStrokePercent,
+      hitTestFullEraser,
       liveStroke,
       onStrokePoint,
       pageKey,
@@ -2750,6 +2962,7 @@ function PageStrokeOverlay({
             pick,
             highlighterStyle.color,
             highlighterStyle.textMarkupKind ?? "highlight",
+            highlighterStyle.opacity,
           );
           onTextCreate({
             pageKey,
@@ -2763,6 +2976,22 @@ function PageStrokeOverlay({
         });
         return;
       }
+      const fullEraseDrag = fullEraseDragRef.current;
+      if (fullEraseDrag) {
+        const hitIds = fullEraseDrag.hitIds;
+        fullEraseDragRef.current = null;
+        setEraserTrail(null);
+        setFullEraseHitIds(new Set());
+        if (hitIds.size > 0) {
+          const changes: SavedStrokeMutation[] = [];
+          for (const annotation of annotations) {
+            if (!hitIds.has(annotation.id)) continue;
+            changes.push({ annotation, stroke: null });
+          }
+          if (changes.length > 0) void onPartialErase(changes);
+        }
+        return;
+      }
       const eraseDrag = eraseDragRef.current;
       if (eraseDrag) {
         const preview = erasePreviewRef.current;
@@ -2771,6 +3000,7 @@ function PageStrokeOverlay({
         eraseDragRef.current = null;
         erasePreviewRef.current = new Map();
         eraseBudgetRejectedRef.current = false;
+        setEraserTrail(null);
         setErasePreview(new Map());
         if (wasRejected) {
           onPartialEraseRejected();
@@ -2835,6 +3065,8 @@ function PageStrokeOverlay({
       } catch {
         /* ignore */
       }
+      const snappedFit = smartInkFitRef.current;
+      clearSmartInk();
       if (liveStroke.shapeTool) {
         const end = eventToPercent(e);
         setShapeConstrain(false);
@@ -2874,6 +3106,38 @@ function PageStrokeOverlay({
         });
         return;
       }
+      if (snappedFit && pageRect.w > 0 && pageRect.h > 0) {
+        const tool: ShapeToolId =
+          snappedFit.kind === "line"
+            ? "shape-line"
+            : snappedFit.kind === "rect"
+              ? "shape-rect"
+              : "shape-ellipse";
+        const baseStyle =
+          liveStroke.kind === "highlighter"
+            ? { ...HIGHLIGHTER_DEFAULT, ...highlighterStyle }
+            : penStyle;
+        onStrokeEnd(e.pointerId, (stroke) => {
+          const shapeStroke = shapeDraftStroke({
+            tool,
+            start: { xPct: snappedFit.start.x / pageRect.w, yPct: snappedFit.start.y / pageRect.h },
+            end: { xPct: snappedFit.end.x / pageRect.w, yPct: snappedFit.end.y / pageRect.h },
+            constrain: false,
+            pageWidth: pageRect.w,
+            pageHeight: pageRect.h,
+            color: baseStyle.color,
+            widthPx: baseStyle.widthPx,
+            lineStyle: "solid",
+          });
+          if (!shapeStroke) return stroke;
+          const withOpacity =
+            liveStroke.kind === "highlighter"
+              ? { ...shapeStroke, opacity: highlighterStyle.opacity ?? HIGHLIGHTER_DEFAULT.opacity }
+              : shapeStroke;
+          return { ...stroke, points: withOpacity.points, shapeStroke: withOpacity };
+        });
+        return;
+      }
       if (liveStroke.kind === "pen" && (liveStroke.penType === "pro" || liveStroke.penType === "calligraphy")) {
         onStrokeEnd(e.pointerId, (stroke) => {
           if (stroke.points.length === 0) return null;
@@ -2892,9 +3156,9 @@ function PageStrokeOverlay({
       onStrokeEnd(e.pointerId);
     },
     [
+      clearSmartInk,
       floorId,
-      highlighterStyle.color,
-      highlighterStyle.textMarkupKind,
+      highlighterStyle,
       textStyle.widthPx,
       onTextCreate,
       pageIndex,
@@ -2931,10 +3195,14 @@ function PageStrokeOverlay({
       setCalloutPreview(null);
       highlightDragRef.current = null;
       setHighlightPreview(null);
+      fullEraseDragRef.current = null;
+      setEraserTrail(null);
+      setFullEraseHitIds(new Set());
       eraseDragRef.current = null;
       erasePreviewRef.current = new Map();
       eraseBudgetRejectedRef.current = false;
       setErasePreview(new Map());
+      clearSmartInk();
       setTransformSession(null);
       setTransformPreview(null);
       setSnapGuides(null);
@@ -2943,7 +3211,7 @@ function PageStrokeOverlay({
       setShapeConstrain(false);
       if (liveStroke) onStrokeCancel(event.pointerId);
     },
-    [liveStroke, onStrokeCancel],
+    [clearSmartInk, liveStroke, onStrokeCancel],
   );
 
   // Live-stroke style — pulled per-tool so the in-progress path looks like
@@ -3620,13 +3888,11 @@ function PageStrokeOverlay({
             isPathToolActive ||
             isTextToolActive
               ? "crosshair"
-              : partialEraserActive && canMutate
-                ? "none"
-                : partialEraserActive
-                ? "crosshair"
-              : isEraserTool
-                ? "pointer"
-                : "default",
+              : isEraserTool && canMutate
+                ? ERASER_LOOK_CURSOR
+                : isEraserTool
+                  ? "crosshair"
+                  : "default",
           // Interaction sits above the full-page pin overlay (z-50), while
           // imported PDF annotations remain authoritative above us (z-60).
           zIndex:
@@ -3667,7 +3933,7 @@ function PageStrokeOverlay({
                 width={(rect.right - rect.left) * pageRect.w}
                 height={(rect.bottom - rect.top) * pageRect.h}
                 color={highlighterStyle.color}
-                opacity={highlighterStyle.textMarkupKind ? 1 : TEXT_HIGHLIGHT_OPACITY}
+                opacity={highlighterStyle.textMarkupKind ? 1 : (highlighterStyle.opacity ?? TEXT_HIGHLIGHT_OPACITY)}
               />
             ))}
           </g>
@@ -3691,6 +3957,7 @@ function PageStrokeOverlay({
                   pageWidth={pageRect.w}
                   pageHeight={pageRect.h}
                   screenToLocal={visualScreenToLocalScale}
+                  cloudUnitScale={cloudUnitScale}
                   selected={isPicked}
                 />,
               ];
@@ -3752,6 +4019,37 @@ function PageStrokeOverlay({
                   stroke.text.kind === "stamp"
                     ? null
                     : textBoxFrame(stroke.text.kind, stroke.color, stroke.text.format);
+                const textFormatExtra = stroke.text.format as
+                  | {
+                      lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
+                      cloudIntensity?: number;
+                      arrowheadStyle?: string;
+                    }
+                  | undefined;
+                const boxLineStyle = textFormatExtra?.lineStyle;
+                const boxBorderWidth = frame?.border?.widthPx ?? 0;
+                const boxCloudPath =
+                  frame?.border && boxLineStyle === "cloud" && boxBorderWidth > 0
+                    ? textBoxCloudSvgPath(
+                        { x: left, y: top, w: width, h: height },
+                        textFormatExtra?.cloudIntensity,
+                        boxBorderWidth,
+                        cloudUnitScale,
+                      )
+                    : null;
+                const boxCloudFill =
+                  boxCloudPath && frame?.fill
+                    ? textBoxCloudFillSvgPath(
+                        { x: left, y: top, w: width, h: height },
+                        textFormatExtra?.cloudIntensity,
+                        boxBorderWidth,
+                        cloudUnitScale,
+                      )
+                    : null;
+                const boxBorderDash =
+                  frame?.border && boxLineStyle && boxLineStyle !== "solid" && boxLineStyle !== "cloud"
+                    ? svgStrokeDasharray(boxLineStyle, boxBorderWidth)
+                    : undefined;
                 return (
                   <g
                     key={a.id}
@@ -3764,13 +4062,38 @@ function PageStrokeOverlay({
                     {leader ? (
                       <CalloutLeader
                         points={leader}
-                        color={stroke.color}
-                        opacity={stroke.opacity}
-                        widthPx={stroke.widthPx}
+                        color={frame?.border?.color ?? stroke.color}
+                        opacity={frame?.border?.opacity ?? stroke.opacity}
+                        widthPx={frame?.border?.widthPx ?? stroke.widthPx}
+                        arrowheadStyle={textFormatExtra?.arrowheadStyle}
+                        lineStyle={boxLineStyle}
                       />
                     ) : null}
                     <g transform={stroke.rotationDeg ? `rotate(${stroke.rotationDeg} ${left} ${top})` : undefined}>
-                    {frame && (frame.fill || frame.border) ? (
+                    {frame && boxCloudPath ? (
+                      <>
+                        {boxCloudFill && frame.fill ? (
+                          <path
+                            data-text-frame-cloud-fill=""
+                            d={boxCloudFill}
+                            fill={frame.fill.color}
+                            fillOpacity={frame.fill.opacity}
+                            stroke="none"
+                          />
+                        ) : null}
+                        <path
+                          data-text-frame=""
+                          data-cloud=""
+                          d={boxCloudPath}
+                          fill="none"
+                          stroke={frame.border!.color}
+                          strokeOpacity={frame.border!.opacity}
+                          strokeWidth={boxBorderWidth}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </>
+                    ) : frame && (frame.fill || frame.border) ? (
                       <rect
                         data-text-frame=""
                         x={left}
@@ -3782,7 +4105,8 @@ function PageStrokeOverlay({
                         fillOpacity={frame.fill?.opacity}
                         stroke={frame.border?.color ?? "none"}
                         strokeOpacity={frame.border?.opacity}
-                        strokeWidth={frame.border?.widthPx ?? 0}
+                        strokeWidth={boxBorderWidth}
+                        strokeDasharray={boxBorderDash}
                       />
                     ) : stamp ? (
                       <rect
@@ -3941,6 +4265,9 @@ function PageStrokeOverlay({
                   // zoom, as in Survey and in the exported PDF.
                   style={{
                     pointerEvents: "none",
+                    ...(a.kind === "highlighter" && !stroke.shape && !stroke.text && !stroke.image && !stroke.measure
+                      ? { mixBlendMode: "multiply" as const }
+                      : {}),
                   }}
                 />
               );
@@ -4060,6 +4387,29 @@ function PageStrokeOverlay({
                     : null;
                 })()
               : null;
+          const snappedPoints = !liveStroke.shapeTool && smartInkFit ? fittedPreviewPoints(smartInkFit) : null;
+          if (snappedPoints && snappedPoints.length >= 2) {
+            const snappedD = `M ${snappedPoints.map((pt) => `${pt.x} ${pt.y}`).join(" L ")}`;
+            return (
+              <path
+                data-live-stroke=""
+                data-smart-ink-preview={smartInkFit!.kind}
+                d={snappedD}
+                stroke={liveStyle.color}
+                strokeOpacity={liveStyle.opacity}
+                strokeWidth={liveStyle.widthPx}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+                pointerEvents="none"
+                style={
+                  liveStroke.kind === "highlighter"
+                    ? { mixBlendMode: "multiply" }
+                    : undefined
+                }
+              />
+            );
+          }
           if (liveVariablePath) {
             return (
               <path
@@ -4101,6 +4451,11 @@ function PageStrokeOverlay({
               fill={liveShapeStroke ? (shapeFill(liveShapeStroke)?.fill ?? "none") : "none"}
               fillOpacity={liveShapeStroke ? shapeFill(liveShapeStroke)?.fillOpacity : undefined}
               pointerEvents="none"
+              style={
+                liveStroke.kind === "highlighter" && !liveStroke.shapeTool
+                  ? { mixBlendMode: "multiply" }
+                  : undefined
+              }
             />
           );
         })() : null}
@@ -4111,6 +4466,64 @@ function PageStrokeOverlay({
             pageHeight={pageRect.h}
           />
         ) : null}
+
+        {/* Survey eraser-look: #E6563D 40% halo on marks queued by Full drag + capsule trail. */}
+        {fullEraseHitIds.size > 0 && pageRect.w > 0 && pageRect.h > 0 ? (
+          <g data-eraser-halos="" pointerEvents="none">
+            {annotations.map((annotation) => {
+              if (!fullEraseHitIds.has(annotation.id)) return null;
+              const bounds = markBounds(annotation.stroke);
+              if (!bounds) return null;
+              const pad = 2 * visualScreenToLocalScale;
+              return (
+                <rect
+                  key={`eraser-halo:${annotation.id}`}
+                  data-eraser-halo={annotation.id}
+                  x={bounds.left * pageRect.w - pad}
+                  y={bounds.top * pageRect.h - pad}
+                  width={Math.max(1, (bounds.right - bounds.left) * pageRect.w) + pad * 2}
+                  height={Math.max(1, (bounds.bottom - bounds.top) * pageRect.h) + pad * 2}
+                  rx={3}
+                  fill="none"
+                  stroke={ERASER_HALO_COLOUR}
+                  strokeOpacity={ERASER_HALO_OPACITY}
+                  strokeWidth={Math.max(4, annotation.stroke.widthPx + 3)}
+                />
+              );
+            })}
+          </g>
+        ) : null}
+        {eraserTrail && eraserTrail.length > 0 && pageRect.w > 0 && pageRect.h > 0 ? (() => {
+          const trailD = smoothTrailPath(
+            eraserTrail.map((pt) => ({ x: pt.xPct * pageRect.w, y: pt.yPct * pageRect.h })),
+          );
+          if (!trailD) return null;
+          const pageRadius = eraserRadiusPx * visualScreenToLocalScale;
+          const displayScale = visualScreenToLocalScale > 0 ? 1 / visualScreenToLocalScale : 1;
+          const { outer, inner } = trailWidths(pageRadius, displayScale);
+          return (
+            <g data-eraser-trail="" opacity={ERASER_TRAIL_OPACITY} pointerEvents="none">
+              <path
+                d={trailD}
+                fill="none"
+                stroke={ERASER_TRAIL_EDGE}
+                strokeWidth={outer}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {inner > 0 ? (
+                <path
+                  d={trailD}
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth={inner}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ) : null}
+            </g>
+          );
+        })() : null}
 
         {pathDraft && pageRect.w > 0 && pageRect.h > 0 ? (
           <g data-path-draft={pathDraft.tool} pointerEvents="none">
@@ -4157,14 +4570,65 @@ function PageStrokeOverlay({
                     calibrating ? undefined : (pageScale ?? undefined),
                     pageSizePt,
                   );
-                  return label ? (
-                    <MeasureLabelText
-                      label={label}
-                      color={penStyle.color}
-                      pageRect={pageRect}
-                      pageSizePt={pageSizePt}
-                    />
-                  ) : null;
+                  const livePill =
+                    pathDraft.tool === "measure-length" &&
+                    preview.length >= 2 &&
+                    pathHover
+                      ? (() => {
+                          const from = preview[preview.length - 2]!;
+                          const to = preview[preview.length - 1]!;
+                          const pillPt = drawReadout(
+                            { x: from.xPct * pageSizePt.width, y: from.yPct * pageSizePt.height },
+                            { x: to.xPct * pageSizePt.width, y: to.yPct * pageSizePt.height },
+                            calibrating ? undefined : (pageScale ?? undefined),
+                            (pageSizePt.width / pageRect.w) * visualScreenToLocalScale,
+                            pageSizePt,
+                          );
+                          if (!pillPt) return null;
+                          const sx = (pillPt.x / pageSizePt.width) * pageRect.w;
+                          const sy = (pillPt.y / pageSizePt.height) * pageRect.h;
+                          const u = visualScreenToLocalScale;
+                          const pillW = (pillPt.text.length * 7 + 16) * u;
+                          const pillH = 22 * u;
+                          return (
+                            <g data-measure-draw-readout="" pointerEvents="none">
+                              <rect
+                                x={sx - pillW / 2}
+                                y={sy - pillH / 2}
+                                width={pillW}
+                                height={pillH}
+                                rx={6 * u}
+                                fill="rgba(18, 22, 28, 0.88)"
+                              />
+                              <text
+                                x={sx}
+                                y={sy}
+                                textAnchor="middle"
+                                dominantBaseline="central"
+                                fill="#ffffff"
+                                fontSize={12 * u}
+                                fontWeight={600}
+                                fontFamily="system-ui, -apple-system, sans-serif"
+                              >
+                                {pillPt.text}
+                              </text>
+                            </g>
+                          );
+                        })()
+                      : null;
+                  return (
+                    <>
+                      {label ? (
+                        <MeasureLabelText
+                          label={label}
+                          color={penStyle.color}
+                          pageRect={pageRect}
+                          pageSizePt={pageSizePt}
+                        />
+                      ) : null}
+                      {livePill}
+                    </>
+                  );
                 })()
               : null}
           </g>
@@ -4325,6 +4789,35 @@ function PageStrokeOverlay({
           </foreignObject>
         ) : null}
       </svg>
+
+      {canMutate &&
+      isMeasureTool(activeTool) &&
+      activeTool !== "measure-angle" &&
+      !pageScale &&
+      !scalePrompt &&
+      !calibrating ? (
+        <div
+          data-measure-scale-chip=""
+          role="status"
+          className="pointer-events-auto absolute left-1/2 top-3 z-[65] flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-1 text-[12px] text-[var(--text-primary)] shadow-[0_4px_14px_rgba(0,0,0,0.35)]"
+        >
+          <span>No scale set. Lengths read 1:1.</span>
+          <button
+            type="button"
+            data-measure-set-scale-button=""
+            onClick={() =>
+              setScalePrompt({
+                draft: null,
+                left: Math.max(8, (window.innerWidth - 248) / 2),
+                top: Math.max(8, (window.innerHeight - 240) / 2),
+              })
+            }
+            className="rounded px-2 py-0.5 font-semibold text-[var(--accent)] hover:bg-[var(--bg-elev-3)]"
+          >
+            Set scale
+          </button>
+        </div>
+      ) : null}
 
       {scalePrompt && typeof document !== "undefined"
         ? createPortal(

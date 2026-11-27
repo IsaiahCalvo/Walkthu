@@ -1,6 +1,7 @@
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { markBounds } from "../stroke-layer/mark-clipboard";
+import { cloudSvgPath } from "../stroke-layer/shape-decor";
 
 /** Survey's hover glow: the selection blue at 40%, behind the mark. */
 export const HOVER_GLOW_COLOR = "#4a90e2";
@@ -87,12 +88,14 @@ export function MarkHoverGlow({
   pageWidth,
   pageHeight,
   screenToLocal,
+  cloudUnitScale = 1,
   selected = false,
 }: {
   stroke: CanonicalAnnotationStroke;
   pageWidth: number;
   pageHeight: number;
   screenToLocal: number;
+  cloudUnitScale?: number;
   selected?: boolean;
 }) {
   if (stroke.textMarkup) {
@@ -184,6 +187,21 @@ export function MarkHoverGlow({
   const boxed = Boolean(stroke.text || stroke.image || stroke.measure);
   if (!boxed && geometry?.type === "centerline") {
     const width = Math.max(GLOW_MIN_PX, stroke.widthPx + GLOW_EXTRA_PX);
+    const cloud = cloudSvgPath(stroke, pageWidth, pageHeight, cloudUnitScale);
+    if (cloud) {
+      return (
+        <g data-mark-hover-glow="" data-hover-glow="cloud" opacity={HOVER_GLOW_OPACITY} pointerEvents="none">
+          <path
+            d={cloud}
+            fill="none"
+            stroke={HOVER_GLOW_COLOR}
+            strokeWidth={width}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      );
+    }
     const closed = stroke.shape?.kind === "rect" || stroke.shape?.kind === "polygon";
     return (
       <g data-mark-hover-glow="" opacity={HOVER_GLOW_OPACITY} pointerEvents="none">
@@ -232,6 +250,48 @@ export function MarkHoverGlow({
           stroke={HOVER_GLOW_COLOR}
           strokeWidth={GLOW_MIN_PX * 0.75}
           strokeLinejoin="round"
+        />
+      </g>
+    );
+  }
+  if (stroke.text?.kind === "callout" && geometry?.type === "centerline" && geometry.segments[0]?.length) {
+    const boxSeg = geometry.segments[0];
+    const leaderSeg = geometry.segments[1];
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const pt of boxSeg) {
+      const x = pt.xPct * pageWidth;
+      const y = pt.yPct * pageHeight;
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+    const pad = 2 * screenToLocal;
+    const leaderWidth = Math.max(GLOW_MIN_PX, stroke.widthPx + GLOW_EXTRA_PX);
+    return (
+      <g data-mark-hover-glow="" data-hover-glow="callout" opacity={HOVER_GLOW_OPACITY} pointerEvents="none">
+        {leaderSeg && leaderSeg.length >= 2 ? (
+          <polyline
+            points={pointsAttr(leaderSeg, pageWidth, pageHeight)}
+            fill="none"
+            stroke={HOVER_GLOW_COLOR}
+            strokeWidth={leaderWidth}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ) : null}
+        <rect
+          x={minX - pad}
+          y={minY - pad}
+          width={Math.max(1, maxX - minX) + 2 * pad}
+          height={Math.max(1, maxY - minY) + 2 * pad}
+          rx={3}
+          fill="none"
+          stroke={HOVER_GLOW_COLOR}
+          strokeWidth={GLOW_MIN_PX * 0.75}
         />
       </g>
     );

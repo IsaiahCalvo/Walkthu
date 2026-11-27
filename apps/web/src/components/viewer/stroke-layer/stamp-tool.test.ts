@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
 import {
+  REVIEW_STAMP_PRESETS,
+  STAMP_MAX_TEXT_LEN,
   STAMP_PRESETS,
   getStampChoice,
   resetStampChoice,
@@ -37,6 +39,43 @@ describe("stampStroke", () => {
     expect(normalizeAnnotationStroke(stroke).ok).toBe(true);
   });
 
+  it("keeps Walkthru's 11 site presets intact and adds Survey's 12 review presets", () => {
+    expect(STAMP_PRESETS).toHaveLength(11);
+    expect(STAMP_MAX_TEXT_LEN).toBeGreaterThanOrEqual(40);
+    expect(REVIEW_STAMP_PRESETS).toEqual([
+      "DRAFT ISSUE",
+      "FOR REVIEW",
+      "CHECK PRINT",
+      "PRELIMINARY ISSUE",
+      "APPROVED",
+      "FOR INFORMATION ONLY",
+      "REVISE AND RESUBMIT",
+      "REVISED",
+      "REJECTED",
+      "NOT FOR CONSTRUCTION",
+      "FOR CONSTRUCTION",
+      "AS-BUILT",
+    ]);
+    for (const label of REVIEW_STAMP_PRESETS) {
+      expect(label.length).toBeLessThanOrEqual(STAMP_MAX_TEXT_LEN);
+      const stroke = stampStroke({
+        text: label,
+        color: "#ff4f68",
+        center: { xPct: 0.5, yPct: 0.5 },
+        pageWidth: 1000,
+        pageHeight: 800,
+      })!;
+      expect(stroke).not.toBeNull();
+      const xs = stroke.points.map((point) => point.xPct);
+      const ys = stroke.points.map((point) => point.yPct);
+      const widthPx = (Math.max(...xs) - Math.min(...xs)) * 1000;
+      const heightPx = (Math.max(...ys) - Math.min(...ys)) * 800;
+      const layout = stampLayout(label, widthPx, heightPx);
+      expect(stampTextWidth(label, layout.fontSize)).toBeLessThan(widthPx);
+      expect(normalizeAnnotationStroke(stroke).ok).toBe(true);
+    }
+  });
+
   it("keeps a stamp dropped at the edge on the page", () => {
     const stroke = stampStroke({
       text: "NEW",
@@ -60,9 +99,18 @@ describe("stampStroke", () => {
     expect(stampTextWidth("NOT IN SCOPE", narrow.fontSize)).toBeLessThanOrEqual(80);
   });
 
-  it("refuses empty words", () => {
+  it("refuses empty or overlong words", () => {
     expect(
       stampStroke({ text: "  ", color: "#000000", center: { xPct: 0.5, yPct: 0.5 }, pageWidth: 100, pageHeight: 100 }),
+    ).toBeNull();
+    expect(
+      stampStroke({
+        text: "X".repeat(STAMP_MAX_TEXT_LEN + 1),
+        color: "#000000",
+        center: { xPct: 0.5, yPct: 0.5 },
+        pageWidth: 1000,
+        pageHeight: 1000,
+      }),
     ).toBeNull();
   });
 });

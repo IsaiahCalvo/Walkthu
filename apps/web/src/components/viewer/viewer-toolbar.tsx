@@ -40,7 +40,9 @@ import {
 } from "./annotation-tool-dock";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
-import { ColourCluster, EndsPill, WidthPill } from "./markup-style-controls";
+import { TEXT_FONT_SIZE_PRESETS } from "@/lib/text-format";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
+import { CalloutHeadPill, ColourCluster, EndsPill, WidthPill } from "./markup-style-controls";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
@@ -161,6 +163,7 @@ export const VIEWER_TOOLS: Array<{
     ariaLabel: "Measure area tool",
   },
   { id: "measure-perimeter", icon: "measure-perimeter", label: "Measure perimeter", ariaLabel: "Measure perimeter tool" },
+  { id: "measure-angle", icon: "measure-angle", label: "Measure angle", ariaLabel: "Measure angle tool" },
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
     id: "callout",
@@ -268,6 +271,13 @@ export function ViewerToolIcon({
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
           <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <circle cx="12" cy="12" r="3.6" fill="currentColor" />
+        </svg>
+      );
+    case "measure-angle":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+          <path d="M4 19H20M4 19L16 5" {...lineAttrs()} />
+          <path d="M12.5 19A8.5 8.5 0 0 0 9.6 12.6" {...lineAttrs()} />
         </svg>
       );
     default:
@@ -949,6 +959,9 @@ function StrokeStyleFlyout({
         value={selectedStyle.widthPx}
         onChange={(widthPx) => applyInk({ widthPx })}
         label={selectedStyle.textKind ? "Font size" : "Width"}
+        presets={selectedStyle.textKind ? TEXT_FONT_SIZE_PRESETS : undefined}
+        min={selectedStyle.textKind ? 6 : undefined}
+        max={selectedStyle.textKind ? 144 : undefined}
       />
       {selectedStyle.shapeKind ? (
         <>
@@ -986,13 +999,42 @@ function StrokeStyleFlyout({
         </>
       ) : null}
       {selectedStyle.textKind ? (
-        <TextFormatControl
-          format={selectedStyle.textFormat}
-          onChange={(textFormat) => applyInk({ textFormat })}
-          boxKind={selectedStyle.textKind}
-          markColor={selectedStyle.color}
-          placement="command-bar"
-        />
+        <>
+          <StyleControl
+            value={selectedStyle.textFormat?.lineStyle ?? "solid"}
+            onChange={(lineStyle) =>
+              applyInk({
+                textFormat: {
+                  lineStyle,
+                  ...(lineStyle === "cloud" && !selectedStyle.textFormat?.cloudIntensity
+                    ? { cloudIntensity: DEFAULT_CLOUD_INTENSITY }
+                    : {}),
+                },
+              })
+            }
+            placement="command-bar"
+            allowCloud
+          />
+          {selectedStyle.textFormat?.lineStyle === "cloud" ? (
+            <CloudBumpControl
+              value={selectedStyle.textFormat.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY}
+              onChange={(cloudIntensity) => applyInk({ textFormat: { cloudIntensity } })}
+            />
+          ) : null}
+          {selectedStyle.textKind === "callout" ? (
+            <CalloutHeadPill
+              value={(selectedStyle.textFormat?.arrowheadStyle as ArrowheadStyle | undefined) ?? "solidTriangle"}
+              onChange={(arrowheadStyle) => applyInk({ textFormat: { arrowheadStyle } })}
+            />
+          ) : null}
+          <TextFormatControl
+            format={selectedStyle.textFormat}
+            onChange={(textFormat) => applyInk({ textFormat })}
+            boxKind={selectedStyle.textKind}
+            markColor={selectedStyle.color}
+            placement="command-bar"
+          />
+        </>
       ) : null}
     </div>
   );

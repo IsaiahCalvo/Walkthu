@@ -42,6 +42,8 @@ export type ExportInk = {
    * the pattern's lines inside it, 0.75 pt wide, laid out in page points.
    */
   hatch?: HatchPattern;
+  /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for freehand highlighters). */
+  blendMode?: "Multiply";
 };
 
 /** Post-erase outline with one ring. Hole-bearing outlines are rejected. */
@@ -59,6 +61,8 @@ export type ExportPolygon = {
   /** Set for a filled shape's border; erased outlines have none. */
   stroke?: boolean;
   lineStyle?: ExportLineStyle;
+  /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for erased highlighters). */
+  blendMode?: "Multiply";
 };
 
 /** Rectangle → PDF /Square. Percent box, top-left origin. */
@@ -124,6 +128,8 @@ export type ExportHighlight = {
   markupKind?: "underline" | "strikeout" | "squiggly";
   /** The highlighted words, written as the annotation's contents. */
   contents?: string;
+  /** Override the default "Multiply" blend mode for quad highlights (e.g. "Normal" for uniform mode). */
+  blendMode?: "Multiply" | "Normal";
 };
 
 export type ExportText = {

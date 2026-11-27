@@ -61,20 +61,20 @@ describe("AnnotationToolDock", () => {
 
   it("picks a text box's font, fill and border", () => {
     const store = getStrokeStyleStore();
-    store.setTextStyle({ textFormat: undefined });
+    store.setCalloutStyle({ textFormat: undefined });
     render(<AnnotationToolDock activeTool="callout" />);
     fireEvent.click(screen.getByRole("button", { name: "Words in middle" }));
-    expect(store.getState().text.textFormat).toEqual({ verticalAlign: "middle" });
+    expect(store.getState().callout.textFormat).toEqual({ verticalAlign: "middle" });
     fireEvent.click(screen.getByRole("button", { name: "Words at top" }));
     fireEvent.click(screen.getByRole("button", { name: "Font" }));
     fireEvent.click(screen.getByRole("option", { name: "Times New Roman" }));
-    expect(store.getState().text.textFormat).toEqual({ fontFamily: "Times" });
+    expect(store.getState().callout.textFormat).toEqual({ fontFamily: "Times New Roman" });
 
     fireEvent.click(screen.getByRole("button", { name: "Box fill and border" }));
     fireEvent.click(screen.getByRole("option", { name: "Box fill #FFF340" }));
     fireEvent.click(screen.getByRole("option", { name: "No border" }));
-    expect(store.getState().text.textFormat).toEqual({
-      fontFamily: "Times",
+    expect(store.getState().callout.textFormat).toEqual({
+      fontFamily: "Times New Roman",
       fillColor: "#fff340",
       borderOpacity: 0,
     });
@@ -83,8 +83,8 @@ describe("AnnotationToolDock", () => {
     fireEvent.click(screen.getByRole("button", { name: "Default border" }));
     fireEvent.click(screen.getByRole("button", { name: "Border width 2" }));
     fireEvent.click(screen.getByRole("button", { name: "Default fill" }));
-    expect(store.getState().text.textFormat).toEqual({ fontFamily: "Times", borderWidth: 2 });
-    store.setTextStyle({ textFormat: undefined });
+    expect(store.getState().callout.textFormat).toEqual({ fontFamily: "Times New Roman", borderWidth: 2 });
+    store.setCalloutStyle({ textFormat: undefined });
   });
 
   it("uses pen settings for shapes", () => {

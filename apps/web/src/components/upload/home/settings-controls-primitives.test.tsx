@@ -42,6 +42,38 @@ describe("settings pick row", () => {
     fireEvent.click(other);
     expect(onChange).toHaveBeenCalledWith("24h");
   });
+
+  it("fits 100% width with wrapping labels and 44px touch height on narrow screens without changing desktop sizing (#466)", () => {
+    const { container } = render(
+      <Segment
+        value="std"
+        onChange={() => undefined}
+        options={[
+          { id: "low", label: "Low (32 kbps)" },
+          { id: "std", label: "Standard (64 kbps)" },
+          { id: "high", label: "High (128 kbps)" },
+        ]}
+      />,
+    );
+
+    const group = container.firstElementChild as HTMLElement;
+    expect(group.className).toContain("w-fit");
+    expect(group.className).toContain("max-w-full");
+    expect(group.className).toContain("max-sm:flex");
+    expect(group.className).toContain("max-sm:w-full");
+
+    for (const label of ["Low (32 kbps)", "Standard (64 kbps)", "High (128 kbps)"]) {
+      const btn = screen.getByRole("button", { name: label });
+      expect(btn.className).toContain("min-h-8");
+      expect(btn.className).toContain("whitespace-nowrap");
+      expect(btn.className).toContain("pointer-coarse:min-h-[44px]");
+      expect(btn.className).toContain("max-sm:min-h-[44px]");
+      expect(btn.className).toContain("max-sm:flex-1");
+      expect(btn.className).toContain("max-sm:min-w-0");
+      expect(btn.className).toContain("max-sm:whitespace-normal");
+      expect(btn.className).toContain("max-sm:break-words");
+    }
+  });
 });
 
 describe("settings fields", () => {

@@ -165,7 +165,7 @@ export function WalkthroughCardMenu({
             }}
             className={`menu-row flex w-full items-center rounded-[4px] text-left focus:outline-none ${
               off ? "cursor-not-allowed" : "cursor-pointer focus-visible:bg-[var(--state-hover)]"
-            } ${menu.touch ? "min-h-[44px] text-[14px]" : "h-7"}`}
+            } ${menu.touch ? "min-h-[44px] text-[14px]" : "h-7 pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px]"}`}
             style={{ color: ink }}
           >
             <span

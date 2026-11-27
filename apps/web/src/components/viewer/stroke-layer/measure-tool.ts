@@ -1,9 +1,11 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
 import {
+  formatMeasureAngle,
   formatMeasureArea,
   formatMeasureLength,
   isValidMeasureScale,
+  measureAngleDegrees,
   measureLabelPt,
   polygonAreaPt,
   polygonPerimeterPt,
@@ -16,13 +18,17 @@ import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 import type { StrokePoint } from "./stroke-path";
 
 /**
- * Length, Area, and Perimeter measure tools. They draw like Polyline and Polygon (click
- * corners, double-click or Enter to finish) and save a line, polyline or
- * polygon carrying { measure: { kind, scale } }, as Survey does. The page
- * size in PDF points comes from the page element, so a length is the same
- * at any zoom and on any screen.
+ * Length, Area, Perimeter, and Angle measure tools. They draw like Polyline and
+ * Polygon (click corners; Angle finishes on its 3rd click; double-click or Enter
+ * to finish Length/Area/Perimeter) and save a line, polyline or polygon carrying
+ * { measure: { kind, scale } }, as Survey does.
  */
-export const MEASURE_TOOL_IDS = ["measure-length", "measure-area", "measure-perimeter"] as const;
+export const MEASURE_TOOL_IDS = [
+  "measure-length",
+  "measure-area",
+  "measure-perimeter",
+  "measure-angle",
+] as const;
 export type MeasureToolId = (typeof MEASURE_TOOL_IDS)[number];
 
 /** The active page handles the Measure menu’s Page scale command. */
@@ -37,6 +43,7 @@ export function isMeasureTool(tool: string): tool is MeasureToolId {
 export function measureKindForTool(tool: MeasureToolId): MeasureKind {
   if (tool === "measure-area") return "area";
   if (tool === "measure-perimeter") return "perimeter";
+  if (tool === "measure-angle") return "angle";
   return "length";
 }
 
@@ -78,7 +85,11 @@ export function measurementStroke({
   const distinct = distinctCount(corners);
   let points: StrokePoint[];
   let shapeKind: "line" | "polyline" | "polygon";
-  if (kind !== "length") {
+  if (kind === "angle") {
+    if (distinct < 3) return null;
+    points = corners.slice(0, 3);
+    shapeKind = "polyline";
+  } else if (kind !== "length") {
     if (distinct < 3) return null;
     points = [...corners, corners[0]!];
     shapeKind = "polygon";
@@ -101,19 +112,24 @@ export function measurementStroke({
   return normalized.ok ? normalized.value : null;
 }
 
-/** Length (or area) in PDF points of the corners as drawn. */
+/** Length (or area, or degrees for angle) in PDF points of the corners as drawn. */
 export function measuredValuePt(
   kind: MeasureKind,
   corners: ReadonlyArray<StrokePoint>,
   size: PageSizePt,
 ) {
   const pts = toPtPoints(corners, size);
+  if (kind === "angle") {
+    if (pts.length < 3) return 0;
+    return measureAngleDegrees(pts[0]!, pts[1]!, pts[2]!) ?? 0;
+  }
   if (kind === "area") return polygonAreaPt(pts);
   if (kind === "perimeter") return polygonPerimeterPt(pts);
   return polylineLengthPt(pts);
 }
 
 export function formatMeasurement(kind: MeasureKind, valuePt: number, scale: MeasureScale | undefined) {
+  if (kind === "angle") return formatMeasureAngle(valuePt);
   return kind === "area" ? formatMeasureArea(valuePt, scale) : formatMeasureLength(valuePt, scale);
 }
 

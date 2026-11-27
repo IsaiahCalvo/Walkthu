@@ -994,5 +994,53 @@ function EndingsCard({
   );
 }
 
+/** Single-end arrowhead picker for callout leaders using Survey's 10-ending grid. */
+export function CalloutHeadPill({
+  value = "solidTriangle",
+  onChange,
+}: {
+  value?: ArrowheadStyle;
+  onChange: (style: ArrowheadStyle) => void;
+}) {
+  const current = value ?? "solidTriangle";
+  return (
+    <PillMenu
+      label="Arrowhead"
+      value={ENDING_NAMES[current]}
+      preview={<LineEndsSample end={current} width={22} height={14} strokeWidth={1.3} />}
+      width="var(--chrome-field-w-arrowhead)"
+      menuWidth="auto"
+      testId="callout-arrowhead-pill"
+    >
+      {(close) => (
+        <div className="endings" data-endings="true">
+          <div className="endings__head">
+            <span className="endings__title">Arrowhead</span>
+          </div>
+          <div className="endings__grid" role="group" aria-label="Callout arrowhead">
+            {ENDING_GRID.map((style) => (
+              <button
+                key={style}
+                type="button"
+                className={`endings__tile${style === current ? " is-current" : ""}`}
+                aria-label={ENDING_NAMES[style]}
+                aria-pressed={style === current}
+                data-tip={ENDING_NAMES[style]}
+                data-tip-side="below"
+                onClick={() => {
+                  onChange(style);
+                  close();
+                }}
+              >
+                <LineEndsSample end={style} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </PillMenu>
+  );
+}
+
 export { DismissBarrier };
 export { PT_PER_PAGE_PX, pagePxToPt, ptToPagePx } from "./markup-units";

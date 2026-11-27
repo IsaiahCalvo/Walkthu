@@ -68,7 +68,7 @@ export function PlanPickerSection({
         <button
           type="button"
           onClick={() => onViewChange("tiers")}
-          className="mb-5 px-3 py-1.5 text-[13px]"
+          className="mb-5 px-3 py-1.5 text-[13px] pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
           style={{
             border: "1px solid var(--rule)",
             borderRadius: 8,

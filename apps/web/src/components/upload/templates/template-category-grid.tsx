@@ -377,7 +377,7 @@ function DragHandleButton({
       type="button"
       aria-label={`Drag ${nodeTypeName}`}
       title={`Drag ${nodeTypeName}`}
-      className="inline-flex h-7 w-5 shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0 pointer-coarse:h-9 pointer-coarse:w-8"
+      className="inline-flex h-7 w-5 shrink-0 items-center justify-center rounded-[6px] border-0 bg-transparent p-0 pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px]"
       style={{
         color: "var(--ink-muted)",
         cursor: isDragging ? "grabbing" : "grab",
@@ -438,7 +438,7 @@ function CreateCategoryTile({
 }) {
   return (
     <div
-      className="flex h-[58px] flex-col justify-center gap-1 rounded-[6px] border px-3 py-1"
+      className="flex min-h-[58px] flex-col justify-center gap-1 rounded-[6px] border px-3 py-1 pointer-coarse:h-auto pointer-coarse:py-2 max-md:h-auto max-md:py-2"
       style={{
         borderColor: "var(--ink)",
         background: "var(--paper)",
@@ -466,7 +466,7 @@ function CreateCategoryTile({
         <button
           type="button"
           onClick={onCancel}
-          className={`inline-flex items-center justify-center rounded-[6px] px-1 py-0.5 text-[10px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] max-md:min-h-[44px] max-md:px-3 max-md:text-[12px] ${GHOST}`}
+          className={`inline-flex items-center justify-center rounded-[6px] px-1 py-0.5 text-[10px] leading-none text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[12px] max-md:min-h-[44px] max-md:px-3 max-md:text-[12px] ${GHOST}`}
         >
           Cancel
         </button>
@@ -474,7 +474,7 @@ function CreateCategoryTile({
           type="button"
           disabled={pending || !typeName.trim()}
           onClick={onCreate}
-          className="inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed max-md:min-h-[44px] max-md:px-3 max-md:text-[12px]"
+          className="inline-flex items-center justify-center rounded-[6px] px-2 py-0.5 text-[10px] font-medium leading-none disabled:opacity-40 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[12px] max-md:min-h-[44px] max-md:px-3 max-md:text-[12px]"
         >
           Add
         </button>

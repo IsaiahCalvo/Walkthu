@@ -3,12 +3,27 @@
 
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { textBoxFrame, textFont, type TextFormat } from "@/lib/text-format";
-import { cloudCommands, cloudFillCommands, sampleCloudCommands } from "@/lib/markup-geometry/cloud";
-import { circlePolyline, pathArrowheads } from "@/lib/markup-geometry/arrowheads";
+import {
+  cloudCommands,
+  cloudFillCommands,
+  DEFAULT_CLOUD_INTENSITY,
+  sampleCloudCommands,
+} from "@/lib/markup-geometry/cloud";
+import {
+  circlePolyline,
+  pathArrowheads,
+  type ArrowheadPart,
+} from "@/lib/markup-geometry/arrowheads";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
+import type { CloudCommand } from "@/vendor/survey-cloud/pdfAnnotationAppearance";
 import { HATCH_LINE_WIDTH_PT, hatchSegments, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
 import { PDFHexString, PDFName } from "pdf-lib";
-import { rotatedTextAppearance } from "./rotated-text-appearance";
+import {
+  getStandardTextFont,
+  layoutFreeTextCommands,
+  rotatedTextAppearance,
+} from "./rotated-text-appearance";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
 import { measureLabelPt } from "@/lib/measure/measure-scale";
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
@@ -27,6 +42,7 @@ import type {
   ExportImage,
   ExportInk,
   ExportLine,
+  ExportLineStyle,
   ExportMeasureLabel,
   ExportStamp,
   ExportPolygon,
@@ -127,23 +143,105 @@ function strokeAndFillCommands({
     .join("\n");
 }
 
+function lineDashNumbers(
+  lineStyle: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | undefined,
+  strokeWidth: number,
+): number[] {
+  if (lineStyle === "dashed") return [strokeWidth * 4, strokeWidth * 2.5];
+  if (lineStyle === "dotted") return [strokeWidth, strokeWidth * 2.5];
+  if (lineStyle === "longDash") return [strokeWidth * 6.5, strokeWidth * 3];
+  if (lineStyle === "dashDot") {
+    return [strokeWidth * 5.5, strokeWidth * 2, strokeWidth, strokeWidth * 2];
+  }
+  return [];
+}
+
 function lineDashCommand(
   lineStyle: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | undefined,
   strokeWidth: number,
 ): string {
-  if (lineStyle === "dashed") {
-    return `[${pdfNumberToken(strokeWidth * 4)} ${pdfNumberToken(strokeWidth * 2.5)}] 0 d`;
+  const dash = lineDashNumbers(lineStyle, strokeWidth);
+  return dash.length > 0 ? `[${dash.map(pdfNumberToken).join(" ")}] 0 d` : "[] 0 d";
+}
+
+function cloudPathCommands(
+  commands: readonly CloudCommand[],
+  at: (x: number, y: number) => string,
+  paint: string,
+): string {
+  return commands
+    .map((command) =>
+      command[0] === "M"
+        ? `${at(command[1], command[2])} m`
+        : command[0] === "L"
+          ? `${at(command[1], command[2])} l`
+          : command[0] === "C"
+            ? `${at(command[1], command[2])} ${at(command[3], command[4])} ${at(command[5], command[6])} c`
+            : "h",
+    )
+    .concat(paint)
+    .join("\n");
+}
+
+function arrowheadCommands(
+  heads: readonly ArrowheadPart[],
+  at: (x: number, y: number) => string,
+): string {
+  return heads
+    .map((part) => {
+      const points = part.type === "circle" ? circlePolyline(part) : part.points;
+      const body = points
+        .map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`)
+        .join("\n");
+      if (part.type === "circle") return `${body}\nh\nS`;
+      return `${body}\n${part.filled ? "h\nb" : part.closed ? "h\nS" : "S"}`;
+    })
+    .join("\n");
+}
+
+const ARROWHEAD_TO_PDF_LINE_ENDING: Record<ArrowheadStyle, string> = {
+  none: "None",
+  solidTriangle: "ClosedArrow",
+  openTriangle: "ClosedArrow",
+  openCircle: "Circle",
+  vShape: "OpenArrow",
+  rOpenArrow: "ROpenArrow",
+  rClosedArrow: "RClosedArrow",
+  horizontalLine: "Butt",
+  diamond: "Diamond",
+  square: "Square",
+  slash: "Slash",
+};
+
+function resolveCalloutArrowhead(style: string | undefined): ArrowheadStyle {
+  if (style && Object.prototype.hasOwnProperty.call(ARROWHEAD_TO_PDF_LINE_ENDING, style)) {
+    return style as ArrowheadStyle;
   }
-  if (lineStyle === "dotted") {
-    return `[${pdfNumberToken(strokeWidth)} ${pdfNumberToken(strokeWidth * 2.5)}] 0 d`;
-  }
-  if (lineStyle === "longDash") {
-    return `[${pdfNumberToken(strokeWidth * 6.5)} ${pdfNumberToken(strokeWidth * 3)}] 0 d`;
-  }
-  if (lineStyle === "dashDot") {
-    return `[${pdfNumberToken(strokeWidth * 5.5)} ${pdfNumberToken(strokeWidth * 2)} ${pdfNumberToken(strokeWidth)} ${pdfNumberToken(strokeWidth * 2)}] 0 d`;
-  }
-  return "[] 0 d";
+  return "solidTriangle";
+}
+
+type TextFormatWithBorderStyle = TextFormat & {
+  lineStyle?: string;
+  cloudIntensity?: number;
+};
+
+function parseTextBorderStyle(format: TextFormat | undefined): {
+  isCloud: boolean;
+  dashStyle: ExportLineStyle | undefined;
+  cloudIntensity: number;
+} {
+  const extended = format as TextFormatWithBorderStyle | undefined;
+  const raw = extended?.lineStyle;
+  const isCloud = raw === "cloud";
+  const dashStyle: ExportLineStyle | undefined =
+    raw === "dashed" || raw === "dotted" || raw === "longDash" || raw === "dashDot"
+      ? raw
+      : undefined;
+  const cloudIntensity =
+    typeof extended?.cloudIntensity === "number" && Number.isFinite(extended.cloudIntensity)
+      ? Math.max(1, Math.min(20, extended.cloudIntensity))
+      : DEFAULT_CLOUD_INTENSITY;
+  return { isCloud, dashStyle, cloudIntensity };
 }
 
 // A hatch's lines, cut to its outline, in the page's displayed points (the
@@ -237,35 +335,13 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
   const opacity = clampOpacity(annotation.opacity);
   const at = (x: number, y: number) =>
     `${pdfNumberToken(x - rect.x1)} ${pdfNumberToken(y - rect.y1)}`;
-  const commandsText = (commands: NonNullable<typeof cloud>, paint: string) =>
-    commands
-      .map((command) =>
-        command[0] === "M"
-          ? `${at(command[1], command[2])} m`
-          : command[0] === "L"
-            ? `${at(command[1], command[2])} l`
-            : command[0] === "C"
-              ? `${at(command[1], command[2])} ${at(command[3], command[4])} ${at(command[5], command[6])} c`
-              : "h",
-      )
-      .concat(paint)
-      .join("\n");
-  const cloudCommandsText = cloud ? commandsText(cloud, "S") : null;
+  const cloudCommandsText = cloud ? cloudPathCommands(cloud, at, "S") : null;
   const fillColor = annotation.cloud?.fill ? cssColorToRgbTriplet(annotation.cloud.fill.color) : null;
   const cloudFillText =
     cloudFill && fillColor
-      ? `${fillColor.map(pdfNumberToken).join(" ")} rg\n${commandsText(cloudFill, "f")}\n${color.map(pdfNumberToken).join(" ")} rg`
+      ? `${fillColor.map(pdfNumberToken).join(" ")} rg\n${cloudPathCommands(cloudFill, at, "f")}\n${color.map(pdfNumberToken).join(" ")} rg`
       : null;
-  const headCommands = heads
-    .map((part) => {
-      const points = part.type === "circle" ? circlePolyline(part) : part.points;
-      const body = points
-        .map((point, index) => `${at(point.x, point.y)} ${index === 0 ? "m" : "l"}`)
-        .join("\n");
-      if (part.type === "circle") return `${body}\nh\nS`;
-      return `${body}\n${part.filled ? "h\nb" : part.closed ? "h\nS" : "S"}`;
-    })
-    .join("\n");
+  const headCommands = arrowheadCommands(heads, at);
   const plainPaths = cloud ? pdfPaths.slice(1) : pdfPaths;
   const variablePenCommands = variablePenOutline
     ? variablePenOutline
@@ -300,6 +376,7 @@ export const adaptInk: Adapter<ExportInk> = (annotation, ctx) => {
     ...(cloudFillText && annotation.cloud?.fill
       ? { fillOpacity: clampOpacity(annotation.cloud.fill.opacity) }
       : {}),
+    ...(annotation.blendMode === "Multiply" ? { blendMode: "Multiply" as const } : {}),
     commands: [
       `${pdfNumberToken(strokeWidth)} w`,
       "1 J",
@@ -367,6 +444,7 @@ export const adaptPolygon: Adapter<ExportPolygon> = (annotation, ctx) => {
     ...(annotation.fillOpacity === undefined
       ? {}
       : { fillOpacity: clampOpacity(annotation.fillOpacity) }),
+    ...(annotation.blendMode === "Multiply" ? { blendMode: "Multiply" as const } : {}),
     commands: (annotation.lineStyle ? `${lineDashCommand(annotation.lineStyle, strokeWidth)}\n` : "") + strokeAndFillCommands({
       strokeWidth,
       stroke,
@@ -766,6 +844,7 @@ export const adaptHighlight: Adapter<ExportHighlight> = (annotation, ctx) => {
     pdfDoc,
     rect,
     opacity,
+    ...(!line && annotation.blendMode !== "Normal" ? { blendMode: "Multiply" as const } : {}),
     commands: commands.join("\n"),
   });
 
@@ -983,21 +1062,181 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
   const frame = textBoxFrame(annotation.callout ? "callout" : "text", annotation.color, annotation.format);
   const fillColor = frame.fill ? cssColorToRgbTriplet(frame.fill.color) : null;
   const borderColor = frame.border ? cssColorToRgbTriplet(frame.border.color) : null;
+  const borderWidthPt = frame.border ? cssPixelsToPdfPoints(frame.border.widthPx, ctx.userUnit) : 0;
+  const leaderWidthPt = borderWidthPt > 0 ? borderWidthPt : cssPixelsToPdfPoints(1, ctx.userUnit);
+  const { isCloud, dashStyle, cloudIntensity } = parseTextBorderStyle(annotation.format);
+  const arrowheadStyle = resolveCalloutArrowhead(annotation.format?.arrowheadStyle);
   // A callout's leader rides as the PDF's own callout line (/CL), so PDF
   // editors show and move it as part of the box. /Rect then covers box and
-  // leader, and /RD says where the box sits inside it.
+  // leader (and cloud crowns when clouded), and /RD says where the box sits
+  // inside it.
   const leader =
     annotation.callout && annotation.leader?.length === 3
       ? annotation.leader.map((point) => pctPointToPdfPoint(point, ctx.media, ctx.rotation))
       : null;
-  const rect = leader
+  const boxCorners = [
+    { x: box.x1, y: box.y2 },
+    { x: box.x2, y: box.y2 },
+    { x: box.x2, y: box.y1 },
+    { x: box.x1, y: box.y1 },
+  ];
+  const boxCloud =
+    isCloud && frame.border && !annotation.corners
+      ? cloudCommands("rect", boxCorners, cloudIntensity, borderWidthPt, 1)
+      : null;
+  const boxCloudFill =
+    boxCloud && fillColor
+      ? cloudFillCommands("rect", boxCorners, cloudIntensity, borderWidthPt, 1)
+      : null;
+
+  let rect = leader
     ? {
         x1: Math.min(box.x1, ...leader.map((point) => point.x)),
         y1: Math.min(box.y1, ...leader.map((point) => point.y)),
         x2: Math.max(box.x2, ...leader.map((point) => point.x)),
         y2: Math.max(box.y2, ...leader.map((point) => point.y)),
       }
-    : box;
+    : { ...box };
+  if (boxCloud) {
+    const cloudPts = sampleCloudCommands(boxCloud).flat();
+    if (cloudPts.length > 0) {
+      const { minX, minY, maxX, maxY } = boundsFromPdfPoints(cloudPts);
+      const padded = strokePaddedPdfRect(
+        { x1: minX, y1: minY, x2: maxX, y2: maxY },
+        borderWidthPt,
+        ctx.media,
+      );
+      rect = {
+        x1: Math.min(rect.x1, padded.x1),
+        y1: Math.min(rect.y1, padded.y1),
+        x2: Math.max(rect.x2, padded.x2),
+        y2: Math.max(rect.y2, padded.y2),
+      };
+    }
+  }
+
+  let styledAppearance: { AP: { N: PDFRef } } | null = null;
+  const rectW = rect.x2 - rect.x1;
+  const rectH = rect.y2 - rect.y1;
+  if (!annotation.corners && (leader || dashStyle || boxCloud) && rectW > 0 && rectH > 0) {
+    const at = (x: number, y: number) =>
+      `${pdfNumberToken(x - rect.x1)} ${pdfNumberToken(y - rect.y1)}`;
+    const commands: string[] = [];
+
+    if (leader) {
+      const leaderColor = borderColor ?? color;
+      // Cloud only clouds the box border; the callout leader stays solid (Survey textCloudBorder.js).
+      const leaderDash = isCloud ? "[] 0 d" : lineDashCommand(dashStyle, leaderWidthPt);
+      const heads = pathArrowheads(leader, arrowheadStyle, undefined, leaderWidthPt);
+      const headCmds = arrowheadCommands(heads, at);
+      commands.push(
+        "/Text gs",
+        `${pdfNumberToken(leaderWidthPt)} w`,
+        "1 J",
+        "1 j",
+        leaderDash,
+        `${leaderColor.map(pdfNumberToken).join(" ")} RG`,
+        `${leaderColor.map(pdfNumberToken).join(" ")} rg`,
+        `${at(leader[0]!.x, leader[0]!.y)} m`,
+        `${at(leader[1]!.x, leader[1]!.y)} l`,
+        `${at(leader[2]!.x, leader[2]!.y)} l`,
+        "S",
+      );
+      if (headCmds) {
+        commands.push("[] 0 d", headCmds);
+      }
+    }
+
+    if (fillColor) {
+      commands.push(
+        "/Fill gs",
+        `${fillColor.map(pdfNumberToken).join(" ")} rg`,
+        boxCloudFill
+          ? cloudPathCommands(boxCloudFill, at, "f")
+          : `${pdfNumberToken(box.x1 - rect.x1)} ${pdfNumberToken(box.y1 - rect.y1)} ${pdfNumberToken(box.x2 - box.x1)} ${pdfNumberToken(box.y2 - box.y1)} re f`,
+      );
+    }
+
+    if (frame.border && borderColor) {
+      commands.push(
+        "/Border gs",
+        `${pdfNumberToken(borderWidthPt)} w`,
+        "1 J",
+        "1 j",
+        `${borderColor.map(pdfNumberToken).join(" ")} RG`,
+        boxCloud
+          ? `[] 0 d\n${cloudPathCommands(boxCloud, at, "S")}`
+          : `${lineDashCommand(dashStyle, borderWidthPt)}\n${pdfNumberToken(box.x1 - rect.x1)} ${pdfNumberToken(box.y1 - rect.y1)} ${pdfNumberToken(box.x2 - box.x1)} ${pdfNumberToken(box.y2 - box.y1)} re S`,
+      );
+    }
+
+    const tl = pctPointToPdfPoint({ xPct: annotation.leftPct, yPct: annotation.topPct }, ctx.media, ctx.rotation);
+    const tr = pctPointToPdfPoint(
+      { xPct: annotation.leftPct + annotation.widthPct, yPct: annotation.topPct },
+      ctx.media,
+      ctx.rotation,
+    );
+    const bl = pctPointToPdfPoint(
+      { xPct: annotation.leftPct, yPct: annotation.topPct + annotation.heightPct },
+      ctx.media,
+      ctx.rotation,
+    );
+    const boxW = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+    const boxH = Math.hypot(tl.x - bl.x, tl.y - bl.y);
+    const font = getStandardTextFont(annotation, ctx);
+    let glyphImage: PDFRef | null = null;
+    if (boxW > 0 && boxH > 0) {
+      const boxMatrix = [
+        (tr.x - tl.x) / boxW,
+        (tr.y - tl.y) / boxW,
+        (tl.x - bl.x) / boxH,
+        (tl.y - bl.y) / boxH,
+        bl.x - rect.x1,
+        bl.y - rect.y1,
+      ];
+      const pad = cssPixelsToPdfPoints(annotation.callout ? 6 : 2, ctx.userUnit);
+      const laidOut = layoutFreeTextCommands(annotation, ctx, font, boxW, boxH, fontSize, pad);
+      glyphImage = laidOut.image;
+      commands.push(
+        `q ${boxMatrix.map(pdfNumberToken).join(" ")} cm`,
+        `0 0 ${pdfNumberToken(boxW)} ${pdfNumberToken(boxH)} re W n`,
+        ...laidOut.commands,
+        "Q",
+      );
+    }
+
+    const opacity = clampOpacity(annotation.opacity);
+    const gs = (alpha: number) => ({
+      Type: "ExtGState",
+      ca: alpha,
+      CA: alpha,
+    });
+    const stream = ctx.pdfDoc.context.flateStream(`q\n${commands.join("\n")}\nQ\n`, {
+      Type: "XObject",
+      Subtype: "Form",
+      FormType: 1,
+      BBox: [0, 0, rectW, rectH],
+      Matrix: [1, 0, 0, 1, 0, 0],
+      Resources: {
+        ...(glyphImage ? { XObject: { Glyphs: glyphImage } } : { Font: { F0: font.ref } }),
+        ExtGState: {
+          Text: gs(opacity),
+          Fill: gs(clampOpacity((frame.fill?.opacity ?? 1) * opacity)),
+          Border: gs(clampOpacity((frame.border?.opacity ?? 1) * opacity)),
+        },
+      },
+    });
+    styledAppearance = { AP: { N: ctx.pdfDoc.context.register(stream) } };
+  }
+
+  const rd: [number, number, number, number] = [
+    box.x1 - rect.x1,
+    rect.y2 - box.y2,
+    rect.x2 - box.x2,
+    box.y1 - rect.y1,
+  ];
+  const borderDash = dashStyle && frame.border ? lineDashNumbers(dashStyle, borderWidthPt) : [];
+
   return registerAnnotationDict(ctx.pdfDoc, {
     Type: "Annot",
     Subtype: "FreeText",
@@ -1005,12 +1244,14 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
       ? {
           IT: "FreeTextCallout",
           CL: leader.flatMap((point) => [point.x, point.y]),
-          LE: "ClosedArrow",
-          RD: [box.x1 - rect.x1, rect.y2 - box.y2, rect.x2 - box.x2, box.y1 - rect.y1],
+          LE: PDFName.of(ARROWHEAD_TO_PDF_LINE_ENDING[arrowheadStyle]),
+          RD: rd,
         }
-      : {}),
+      : boxCloud
+        ? { RD: rd }
+        : {}),
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-    ...(annotation.corners ? rotatedTextAppearance(annotation,ctx) : {}),
+    ...(annotation.corners ? rotatedTextAppearance(annotation, ctx) : styledAppearance ?? {}),
     Contents: annotation.corners ? PDFHexString.fromText(annotation.value) : pdfString(annotation.value),
     // DA names one of the standard fonts and, when the box has a border,
     // its color as the stroke color.
@@ -1027,7 +1268,11 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     // On a FreeText, /C is the box's fill (Acrobat and Survey read it so);
     // a box with no fill leaves it out so it stays clear.
     ...(fillColor ? { C: fillColor } : {}),
-    Border: borderArray(frame.border ? cssPixelsToPdfPoints(frame.border.widthPx, ctx.userUnit) : 0),
+    Border: borderArray(borderWidthPt),
+    ...(borderDash.length > 0
+      ? { BS: { Type: "Border", W: borderWidthPt, S: "D", D: borderDash } }
+      : {}),
+    ...(isCloud && frame.border ? { BE: { S: "C", I: cloudIntensity } } : {}),
     CA: clampOpacity(annotation.opacity),
     Q: freeTextQuadding(annotation.format?.textAlign),
     NM: pdfString(annotationName(annotation.id)),
