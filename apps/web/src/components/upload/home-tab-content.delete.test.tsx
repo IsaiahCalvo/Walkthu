@@ -8,6 +8,7 @@ import { HomeTabContent } from "./home-tab-content";
 
 const mockDelete = vi.fn();
 const mockRefresh = vi.fn();
+const mockDispatchEvent = vi.fn();
 
 vi.mock("@/app/actions/walkthrough-management-actions", () => ({
   deleteWalkthroughsAction: (ids: string[]) => mockDelete(ids),
@@ -23,7 +24,7 @@ vi.mock("./upload-progress-overlay", () => ({ UploadProgressOverlay: () => null 
 vi.mock("@/components/viewer/share-modal", () => ({ ShareModal: () => null }));
 vi.mock("@/lib/walkthrough-events", () => ({
   addWalkthroughEventListener: () => () => undefined,
-  dispatchWalkthroughEvent: vi.fn(),
+  dispatchWalkthroughEvent: (...args: unknown[]) => mockDispatchEvent(...args),
   walkthroughHomeStatDeltaEventTypes: [],
 }));
 // A thin Home: the list's names, the notices, and the two ways to delete.
@@ -91,6 +92,7 @@ afterEach(() => {
   cleanup();
   mockDelete.mockReset();
   mockRefresh.mockReset();
+  mockDispatchEvent.mockReset();
 });
 
 describe("deleting from Home", () => {
@@ -148,5 +150,7 @@ describe("deleting from Home", () => {
     expect(mockDelete).toHaveBeenCalledWith([a.id, b.id]);
     expect(names()).toEqual([]);
     expect(screen.queryByRole("alert")).toBeNull();
+    expect(mockDispatchEvent).toHaveBeenCalledWith("walkthrough.close", { walkthroughId: a.id });
+    expect(mockDispatchEvent).toHaveBeenCalledWith("walkthrough.close", { walkthroughId: b.id });
   });
 });
