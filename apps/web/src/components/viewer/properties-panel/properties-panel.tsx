@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useMarkupsSnapshot } from "../markups/markups-store";
 import { annotationPageKey } from "../stroke-layer/stroke-layer-model";
@@ -65,12 +66,20 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
     if (changes.length > 0) requestPropertiesApply({ walkthroughId, changes });
   };
 
-  return (
+  // StrokeLayer mounts inside the CSS-transformed zoom layer; portal into the
+  // untransformed viewer popup container so the panel stays full-size (260px)
+  // at any canvas zoom (#439).
+  const portalTarget =
+    typeof document !== "undefined"
+      ? document.querySelector<HTMLElement>("[data-popup-portal]")
+      : null;
+
+  const panel = (
     <aside
       role="complementary"
       aria-label="Properties"
       data-testid="properties-panel"
-      className="fixed right-4 top-28 z-[75] hidden w-[260px] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-xs text-[var(--text-secondary)] shadow-[0_12px_30px_rgba(0,0,0,0.45)] md:block"
+      className="fixed right-[calc(var(--notes-rail-width,48px)+16px)] top-28 z-[85] hidden w-[260px] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-xs text-[var(--text-secondary)] shadow-[0_12px_30px_rgba(0,0,0,0.45)] md:block"
     >
       <header className="flex items-start justify-between gap-2 border-b border-[var(--border-2)] px-3 py-2">
         <div>
@@ -125,6 +134,8 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
       </section>
     </aside>
   );
+
+  return portalTarget ? createPortal(panel, portalTarget) : panel;
 }
 
 function NumberBox({

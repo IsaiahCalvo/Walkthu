@@ -79,4 +79,27 @@ describe("PropertiesPanel", () => {
     render(<PropertiesPanel walkthroughId="w" />);
     expect(screen.queryByTestId("properties-panel")).toBeNull();
   });
+
+  it("portals into [data-popup-portal] so canvas zoom transform never shrinks it (#439)", () => {
+    const portalHost = document.createElement("div");
+    portalHost.setAttribute("data-popup-portal", "");
+    document.body.appendChild(portalHost);
+    try {
+      act(() => {
+        setMarkupPageSize("f:0", { width: 600, height: 400 });
+        publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
+        setPropertiesPanelOpen(true);
+      });
+      const { container } = render(
+        <div style={{ transform: "scale(0.27)" }}>
+          <PropertiesPanel walkthroughId="w" />
+        </div>,
+      );
+      const panel = screen.getByTestId("properties-panel");
+      expect(portalHost.contains(panel)).toBe(true);
+      expect(container.contains(panel)).toBe(false);
+    } finally {
+      portalHost.remove();
+    }
+  });
 });
