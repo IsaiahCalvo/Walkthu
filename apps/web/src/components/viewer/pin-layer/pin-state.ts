@@ -359,13 +359,24 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     }
     case "POPUPS_ALL_CLOSED": {
       // Phase 03 AC #10: closing popups must not affect the per-node sidebar.
-      const keepSidebarSelection = state.sidebarPinId !== null;
+      // Only deselect pins whose popup was actually open so closing popups after
+      // MARQUEE_SELECTION_REPLACED preserves marquee/lasso node selections.
+      const nextSelectedIds = new Set(state.selectedPinIds);
+      for (const closedId of state.openPopupIds) {
+        if (state.sidebarPinId !== closedId) {
+          nextSelectedIds.delete(closedId);
+        }
+      }
+      const nextSelectedPinId =
+        state.selectedPinId && nextSelectedIds.has(state.selectedPinId)
+          ? state.selectedPinId
+          : firstSetValue(nextSelectedIds);
       return {
         ...state,
         openPopupIds: new Set<string>(),
         freshNodeId: null,
-        selectedPinId: keepSidebarSelection ? state.selectedPinId : null,
-        selectedPinIds: keepSidebarSelection ? state.selectedPinIds : new Set<string>(),
+        selectedPinId: nextSelectedPinId,
+        selectedPinIds: nextSelectedIds,
       };
     }
     case "PIN_CREATED_OPEN_POPUP": {
