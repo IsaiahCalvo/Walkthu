@@ -83,6 +83,12 @@ export type ExportCircle = {
   fill: string | null;
   strokeWidthPx: number;
   opacity: number;
+  /** Point-sized circular Node pin anchored in displayed-page percent space. */
+  pinMarker?: {
+    center: PctPoint;
+    /** Optional single-character category initial centered inside the circle. */
+    badgeText?: string;
+  };
 };
 
 /** Line/arrow → PDF /Line. Arrow adds an OpenArrow ending on the second point. */
@@ -132,6 +138,10 @@ export type ExportText = {
   /** A callout's leader: [arrow tip, knee, box anchor]. */
   leader?: Array<{ xPct: number; yPct: number }>;
   format?: TextFormat;
+  /** Point-sized compact Node label anchored beside its pin, with a baked /AP stream. */
+  nodeLabel?: {
+    anchor: PctPoint;
+  };
 };
 
 /**

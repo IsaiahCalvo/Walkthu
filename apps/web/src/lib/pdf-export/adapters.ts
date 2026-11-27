@@ -399,9 +399,135 @@ export const adaptSquare: Adapter<ExportSquare> = (annotation, ctx) => {
   return registerAnnotationDict(pdfDoc, dict);
 };
 
+function nodePinDiameterPt(display: { widthPt: number; heightPt: number }): number {
+  const shortSide = Math.min(display.widthPt, display.heightPt);
+  return Math.min(22, Math.max(14, shortSide * 0.011));
+}
+
+function displayBasisInPdf(
+  media: MediaBoxSize,
+  rotation: PageRotation,
+  display: { widthPt: number; heightPt: number },
+): {
+  toPdf: (xPt: number, yPt: number) => { x: number; y: number };
+  u: { x: number; y: number };
+  v: { x: number; y: number };
+} {
+  const toPdf = (xPt: number, yPt: number) =>
+    pctPointToPdfPoint({ xPct: xPt / display.widthPt, yPct: yPt / display.heightPt }, media, rotation);
+  const origin = toPdf(0, 0);
+  const right = toPdf(1, 0);
+  const up = toPdf(0, -1);
+  return {
+    toPdf,
+    u: { x: right.x - origin.x, y: right.y - origin.y },
+    v: { x: up.x - origin.x, y: up.y - origin.y },
+  };
+}
+
 // --- Circle ------------------------------------------------------------------
 export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
   const { media, rotation, pdfDoc, page, userUnit } = ctx;
+  if (annotation.pinMarker) {
+    const display = displaySizeForPage(media, rotation);
+    if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
+    const diameterPt = nodePinDiameterPt(display);
+    const radiusPt = diameterPt / 2;
+    const strokeWidth = 1.5;
+    const minX = media.xPt ?? 0;
+    const minY = media.yPt ?? 0;
+    const maxX = minX + media.widthPt;
+    const maxY = minY + media.heightPt;
+    const rawCenter = pctPointToPdfPoint(annotation.pinMarker.center, media, rotation);
+    const pad = radiusPt + strokeWidth;
+    const cx = Math.min(Math.max(rawCenter.x, minX + pad), Math.max(minX + pad, maxX - pad));
+    const cy = Math.min(Math.max(rawCenter.y, minY + pad), Math.max(minY + pad, maxY - pad));
+    const geometryRect = { x1: cx - radiusPt, y1: cy - radiusPt, x2: cx + radiusPt, y2: cy + radiusPt };
+    const rect = strokePaddedPdfRect(geometryRect, strokeWidth, media);
+    const stroke = cssColorToRgbTriplet(annotation.color);
+    const fill = annotation.fill ? cssColorToRgbTriplet(annotation.fill) : stroke;
+    const opacity = clampOpacity(annotation.opacity);
+    const left = geometryRect.x1 - rect.x1;
+    const bottom = geometryRect.y1 - rect.y1;
+    const width = geometryRect.x2 - geometryRect.x1;
+    const height = geometryRect.y2 - geometryRect.y1;
+    const circlePath = ellipseAppearancePath(left, bottom, width, height);
+    const badge = annotation.pinMarker.badgeText?.trim().slice(0, 1).toUpperCase() ?? "";
+    const { u, v } = displayBasisInPdf(media, rotation, display);
+    const centerLocalX = left + width / 2;
+    const centerLocalY = bottom + height / 2;
+    const badgeFontPt = Math.max(7.5, diameterPt * 0.56);
+    const badgeGlyphWidth = helveticaWidth(badge || "W", badgeFontPt) * 1.06;
+    const badgeOriginX = centerLocalX - u.x * (badgeGlyphWidth / 2) - v.x * (badgeFontPt * 0.35);
+    const badgeOriginY = centerLocalY - u.y * (badgeGlyphWidth / 2) - v.y * (badgeFontPt * 0.35);
+    const innerDotR = radiusPt * 0.28;
+    const innerDotPath = ellipseAppearancePath(
+      centerLocalX - innerDotR,
+      centerLocalY - innerDotR,
+      innerDotR * 2,
+      innerDotR * 2,
+    );
+    const bodyCommands = [
+      // White halo ring keeps colored pins legible on dark or busy plans.
+      `${pdfNumberToken(strokeWidth)} w`,
+      "1 1 1 RG",
+      `${fill.map(pdfNumberToken).join(" ")} rg`,
+      circlePath,
+      "B",
+      badge
+        ? [
+            "BT",
+            `/HelvB ${pdfNumberToken(badgeFontPt)} Tf`,
+            "1 1 1 rg",
+            `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${pdfNumberToken(badgeOriginX)} ${pdfNumberToken(badgeOriginY)} Tm`,
+            `${winAnsiHex(badge)} Tj`,
+            "ET",
+          ].join("\n")
+        : ["1 1 1 rg", innerDotPath, "f"].join("\n"),
+    ].join("\n");
+    const appearance = pdfDoc.context.register(
+      pdfDoc.context.flateStream(`q\n/GS0 gs\n${bodyCommands}\nQ\n`, {
+        Type: "XObject",
+        Subtype: "Form",
+        FormType: 1,
+        BBox: [0, 0, rect.x2 - rect.x1, rect.y2 - rect.y1],
+        Matrix: [1, 0, 0, 1, 0, 0],
+        Resources: {
+          ExtGState: {
+            GS0: { Type: "ExtGState", CA: opacity, ca: opacity },
+          },
+          ...(badge
+            ? {
+                Font: {
+                  HelvB: {
+                    Type: "Font",
+                    Subtype: "Type1",
+                    BaseFont: "Helvetica-Bold",
+                    Encoding: "WinAnsiEncoding",
+                  },
+                },
+              }
+            : {}),
+        },
+      }),
+    );
+    const dict: Record<string, unknown> = {
+      Type: "Annot",
+      Subtype: "Circle",
+      Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
+      C: stroke,
+      IC: fill,
+      Border: borderArray(strokeWidth),
+      RD: rectDifferences(rect, geometryRect),
+      CA: opacity,
+      Contents: pdfString(badge),
+      NM: pdfString(annotationName(annotation.id)),
+      P: page.ref,
+      F: 4,
+      AP: { N: appearance },
+    };
+    return registerAnnotationDict(pdfDoc, dict);
+  }
   if (annotation.widthPct <= 0 || annotation.heightPct <= 0) return null;
   const geometryRect = pctRectToPdfRect(annotation, media, rotation);
   const strokeWidth = cssPixelsToPdfPoints(annotation.strokeWidthPx, userUnit);
@@ -651,7 +777,164 @@ export function freeTextDefaultStyle(
 }
 
 export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
-  if (!annotation.value.trim() || annotation.widthPct <= 0 || annotation.heightPct <= 0) {
+  if (!annotation.value.trim()) return null;
+  if (annotation.nodeLabel) {
+    const { media, rotation, pdfDoc, page } = ctx;
+    const display = displaySizeForPage(media, rotation);
+    if (!(display.widthPt > 0) || !(display.heightPt > 0)) return null;
+
+    const lines = annotation.value
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (lines.length === 0) return null;
+
+    const shortSide = Math.min(display.widthPt, display.heightPt);
+    const titleFontPt = Math.min(11, Math.max(8.5, shortSide * 0.0062));
+    const subFontPt = titleFontPt * 0.86;
+    const lineHeight = titleFontPt * 1.28;
+    const padX = titleFontPt * 0.55;
+    const padY = titleFontPt * 0.36;
+    const pinRadiusPt = nodePinDiameterPt(display) / 2;
+    const gapPt = 4;
+    const marginPt = 4;
+
+    const lineWidths = lines.map((line, index) =>
+      index === 0
+        ? helveticaWidth(line, titleFontPt) * 1.08
+        : helveticaWidth(line, subFontPt),
+    );
+    const maxLineWidth = Math.max(...lineWidths);
+    const boxW = Math.min(
+      Math.max(titleFontPt * 5, display.widthPt * 0.38),
+      Math.max(titleFontPt * 4, maxLineWidth + padX * 2),
+    );
+    const boxH = lines.length * lineHeight + padY * 2;
+
+    const ax = annotation.nodeLabel.anchor.xPct * display.widthPt;
+    const ay = annotation.nodeLabel.anchor.yPct * display.heightPt;
+    const preferRight = ax + pinRadiusPt + gapPt + boxW <= display.widthPt - marginPt;
+    const left = preferRight
+      ? ax + pinRadiusPt + gapPt
+      : Math.max(marginPt, ax - pinRadiusPt - gapPt - boxW);
+    const top = Math.min(
+      Math.max(marginPt, ay - boxH / 2),
+      Math.max(marginPt, display.heightPt - boxH - marginPt),
+    );
+
+    const { toPdf, u, v } = displayBasisInPdf(media, rotation, display);
+    const corners = [
+      toPdf(left, top + boxH),
+      toPdf(left + boxW, top + boxH),
+      toPdf(left + boxW, top),
+      toPdf(left, top),
+    ];
+    const { minX, minY, maxX, maxY } = boundsFromPdfPoints(corners);
+    const rect = { x1: minX, y1: minY, x2: maxX, y2: maxY };
+    if (!(rect.x2 > rect.x1) || !(rect.y2 > rect.y1)) return null;
+
+    const color = cssColorToRgbTriplet(annotation.color);
+    const subColor: [number, number, number] = [0.22, 0.25, 0.32];
+    const frame = textBoxFrame("text", annotation.color, annotation.format);
+    const fillColor = frame.fill ? cssColorToRgbTriplet(frame.fill.color) : ([1, 1, 1] as [number, number, number]);
+    const borderColor = frame.border ? cssColorToRgbTriplet(frame.border.color) : color;
+    const fillOpacity = clampOpacity(frame.fill?.opacity ?? 0.95);
+    const opacity = clampOpacity(annotation.opacity);
+    const borderWidthPt = 1;
+
+    const local = (pt: { x: number; y: number }) =>
+      `${pdfNumberToken(pt.x - rect.x1)} ${pdfNumberToken(pt.y - rect.y1)}`;
+
+    const textCommands = lines.map((line, index) => {
+      const size = index === 0 ? titleFontPt : subFontPt;
+      const fontName = index === 0 ? "HelvB" : "Helv";
+      const rgb = index === 0 ? color : subColor;
+      // Display Y increases downward; place each line baseline cleanly inside the box.
+      const baselineDisplayY = top + padY + index * lineHeight + size * 0.88;
+      const origin = toPdf(left + padX, baselineDisplayY);
+      return [
+        "BT",
+        `/${fontName} ${pdfNumberToken(size)} Tf`,
+        `${rgb.map(pdfNumberToken).join(" ")} rg`,
+        `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${local(origin)} Tm`,
+        `${winAnsiHex(line)} Tj`,
+        "ET",
+      ].join("\n");
+    });
+
+    const boxPath = [
+      `${local(corners[0]!)} m`,
+      `${local(corners[1]!)} l`,
+      `${local(corners[2]!)} l`,
+      `${local(corners[3]!)} l`,
+      "h",
+    ].join("\n");
+
+    const commands = [
+      "/GS0 gs",
+      `${pdfNumberToken(borderWidthPt)} w`,
+      `${fillColor.map(pdfNumberToken).join(" ")} rg`,
+      `${borderColor.map(pdfNumberToken).join(" ")} RG`,
+      boxPath,
+      "B",
+      "/GS1 gs",
+      ...textCommands,
+    ].join("\n");
+
+    const appearance = pdfDoc.context.register(
+      pdfDoc.context.flateStream(`q\n${commands}\nQ\n`, {
+        Type: "XObject",
+        Subtype: "Form",
+        FormType: 1,
+        BBox: [0, 0, rect.x2 - rect.x1, rect.y2 - rect.y1],
+        Matrix: [1, 0, 0, 1, 0, 0],
+        Resources: {
+          ExtGState: {
+            GS0: { Type: "ExtGState", CA: opacity, ca: fillOpacity },
+            GS1: { Type: "ExtGState", CA: opacity, ca: opacity },
+          },
+          Font: {
+            HelvB: {
+              Type: "Font",
+              Subtype: "Type1",
+              BaseFont: "Helvetica-Bold",
+              Encoding: "WinAnsiEncoding",
+            },
+            Helv: {
+              Type: "Font",
+              Subtype: "Type1",
+              BaseFont: "Helvetica",
+              Encoding: "WinAnsiEncoding",
+            },
+          },
+        },
+      }),
+    );
+
+    return registerAnnotationDict(pdfDoc, {
+      Type: "Annot",
+      Subtype: "FreeText",
+      Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
+      Contents: pdfString(annotation.value),
+      DA: pdfString(
+        [
+          `/HelvB ${pdfNumberToken(titleFontPt)} Tf`,
+          `${color.map(pdfNumberToken).join(" ")} rg`,
+          `${borderColor.map(pdfNumberToken).join(" ")} RG`,
+        ].join(" "),
+      ),
+      DS: pdfString(freeTextDefaultStyle(annotation.format, titleFontPt, color)),
+      C: fillColor,
+      Border: borderArray(borderWidthPt),
+      CA: opacity,
+      Q: 0,
+      NM: pdfString(annotationName(annotation.id)),
+      P: page.ref,
+      F: 4,
+      AP: { N: appearance },
+    });
+  }
+  if (annotation.widthPct <= 0 || annotation.heightPct <= 0) {
     return null;
   }
   const box = pctRectToPdfRect(annotation, ctx.media, ctx.rotation);
@@ -719,11 +1002,15 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
 // fonts, so the appearance names it without embedding anything.
 const MEASURE_LABEL_FONT_PT = 9;
 const MEASURE_LABEL_PAD_PT = 1.5;
-// Helvetica advance widths (per 1000 em) for what a reading can hold.
+// Helvetica advance widths (per 1000 em) for readings and Node labels.
 const HELVETICA_WIDTHS: Record<string, number> = {
-  " ": 278, "'": 191, '"': 355, ".": 278, "(": 333, ")": 333, "-": 333,
-  "\u00b2": 333, f: 278, t: 278, i: 222, n: 556, m: 833, c: 500, q: 556, s: 500,
+  " ": 278, "'": 191, '"': 355, ".": 278, ",": 278, ":": 278, "(": 333, ")": 333, "-": 333,
+  "/": 278, "\u00b7": 278, "\u00b2": 333,
+  f: 278, t: 278, i: 222, j: 222, r: 333, n: 556, m: 833, w: 722, c: 500, q: 556, s: 500,
   y: 500, d: 556, o: 556, a: 556, l: 222, e: 556,
+  A: 667, B: 667, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, J: 500,
+  K: 667, L: 556, M: 833, N: 722, O: 778, P: 667, Q: 778, R: 722, S: 667, T: 611,
+  U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611,
 };
 
 function helveticaWidth(text: string, sizePt: number): number {
