@@ -236,7 +236,9 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
         <section className={`min-w-0 overflow-hidden ${PAGE_CARD}`}>
           {!selectedTemplate ? (
             <div className="px-6 py-20 text-center text-[13px]" style={{ color: "var(--ink-soft)" }}>
-              Create a template to get started.
+              {templates.length > 0
+                ? "Select a template to edit it."
+                : "Create a template to get started."}
             </div>
           ) : (
             <>
