@@ -15,10 +15,10 @@ export default function dynamic<P extends Record<string, unknown> = Record<strin
 ): ComponentType<P> {
   const LazyComponent = lazy(async () => {
     const mod = await loader();
-    if (typeof mod === "function") {
-      return { default: mod };
+    if (mod && typeof mod === "object" && "default" in mod) {
+      return mod as { default: ComponentType<P> };
     }
-    return mod;
+    return { default: mod as ComponentType<P> };
   });
 
   function DynamicWrapper(props: P) {

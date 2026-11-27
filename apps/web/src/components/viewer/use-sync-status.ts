@@ -19,7 +19,8 @@ import { listPendingMarkChanges, listPendingMarks } from "./stroke-layer/stroke-
 // count is read again every couple of seconds, and at once when the
 // connection or the kept recordings change.
 
-const POLL_MS = 2_000;
+const ACTIVE_POLL_MS = 2_000;
+const IDLE_POLL_MS = 30_000;
 
 /** Every change kept on this device that hasn't reached the server yet. */
 export async function countWaitingChanges(walkthroughId: string): Promise<number> {
@@ -61,7 +62,26 @@ export function useSyncStatus(
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
+    let timer: number | null = null;
+
+    const clearTimer = () => {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+    };
+
+    const scheduleNext = (delayMs: number) => {
+      clearTimer();
+      if (cancelled) return;
+      timer = window.setTimeout(() => {
+        timer = null;
+        readIfVisible();
+      }, delayMs);
+    };
+
     const read = () => {
+      clearTimer();
       void countWaitingChanges(walkthroughId)
         .catch(() => 0)
         .then((count) => {
@@ -74,6 +94,7 @@ export function useSyncStatus(
           setOnline(isOnline);
           setWaiting(count);
           setStalled(since !== null && now - since >= SYNC_STALL_MS);
+          scheduleNext(count > 0 || !isOnline ? ACTIVE_POLL_MS : IDLE_POLL_MS);
         });
     };
     const readIfVisible = () => {
@@ -81,12 +102,12 @@ export function useSyncStatus(
         typeof document !== "undefined" &&
         document.visibilityState === "hidden"
       ) {
+        clearTimer();
         return;
       }
       read();
     };
-    read();
-    const timer = window.setInterval(readIfVisible, POLL_MS);
+    readIfVisible();
     const unsubscribe = subscribePendingRecordings(read);
     window.addEventListener("online", read);
     window.addEventListener("offline", read);
@@ -94,7 +115,7 @@ export function useSyncStatus(
     document.addEventListener("visibilitychange", readIfVisible);
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
+      clearTimer();
       unsubscribe();
       window.removeEventListener("online", read);
       window.removeEventListener("offline", read);
