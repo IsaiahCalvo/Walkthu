@@ -39,6 +39,7 @@ import { NodeDock } from "./node-dock";
 import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
 import { ViewerRailActions } from "./viewer-rail-actions";
+import { DocumentViewPill } from "./document-view-pill";
 import { ZoomControls } from "./zoom-controls";
 import { WalkthroughViewerCanvasLayer } from "./walkthrough-viewer-canvas-layer";
 import { usePageLocations } from "./use-page-locations";
@@ -558,7 +559,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 className="absolute top-0 left-0 z-[70] right-[calc(var(--notes-rail-width,48px)+var(--pin-sidebar-width,0px))] empty:hidden transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
               />
 
-              <div className="relative min-h-0 flex-1">
+              <div
+                data-document-pill-host
+                className="relative min-h-0 flex-1"
+              >
                 <div
                   ref={viewportRef}
                   data-testid="viewer-viewport"
@@ -627,6 +631,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                           onFitHeight={onFitHeight}
                           placement="rail"
                           railOpen={false}
+                          showPageControl={false}
+                          showFitControl={false}
                         />
                       }
                       searchResultsByPage={searchResultsByPage}
@@ -638,6 +644,20 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                     />
                   )}
                 </div>
+
+                {!isEmpty ? (
+                  <DocumentViewPill
+                    documentName={name}
+                    sheetEntries={sheetEntries}
+                    activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
+                    pageCount={sheetEntries.length}
+                    zoomMode={zoomMode}
+                    onPageNumberChange={handlePageNumberChange}
+                    onFitPage={onFitPage}
+                    onFitWidth={onFitWidth}
+                    onFitHeight={onFitHeight}
+                  />
+                ) : null}
 
                 {mode === "edit" && isActive ? (
                   <FavoriteToolsDock
