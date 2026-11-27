@@ -1,0 +1,275 @@
+import * as accountRoute from "@/app/api/account/route";
+import * as billingCheckoutRoute from "@/app/api/billing/checkout/route";
+import * as billingPortalRoute from "@/app/api/billing/portal/route";
+import * as devEmbedpdfSampleFileRoute from "@/app/api/dev/embedpdf-sample/file/route";
+import * as devSaveLogsRoute from "@/app/api/dev/save-logs/route";
+import * as floorAssetFileRoute from "@/app/api/floor-assets/[assetId]/file/route";
+import * as floorAssetPreviewRoute from "@/app/api/floor-assets/[assetId]/preview/route";
+import * as floorAssetR2MissRoute from "@/app/api/floor-assets/[assetId]/r2-miss/route";
+import * as internalAudioCleanupRoute from "@/app/api/internal/audio-cleanup/route";
+import * as internalCrashSummaryRoute from "@/app/api/internal/crash-summary/route";
+import * as sharedTokenAssetRoute from "@/app/api/shared/[token]/asset/route";
+import * as stripeWebhookRoute from "@/app/api/stripe/webhook/route";
+import * as walkthroughsHomeRoute from "@/app/api/walkthroughs/home/route";
+import * as walkthroughAiJobsRoute from "@/app/api/walkthroughs/[id]/ai-jobs/route";
+import * as walkthroughAnnotationsAllRoute from "@/app/api/walkthroughs/[id]/annotations/all/route";
+import * as walkthroughAnnotationsRoute from "@/app/api/walkthroughs/[id]/annotations/route";
+import * as walkthroughAssetUrlsRoute from "@/app/api/walkthroughs/[id]/asset-urls/route";
+import * as walkthroughDetailsRoute from "@/app/api/walkthroughs/[id]/details/route";
+import * as walkthroughFirstPagePreviewRoute from "@/app/api/walkthroughs/[id]/first-page-preview/route";
+import * as walkthroughKvjobRoute from "@/app/api/walkthroughs/[id]/kvjob/route";
+import * as walkthroughNodeListRoute from "@/app/api/walkthroughs/[id]/node-list/route";
+import * as recordingAuthorizeUploadRoute from "@/app/api/walkthroughs/[id]/recordings/[recordingId]/authorize-upload/route";
+import * as recordingDeviceTraceRoute from "@/app/api/walkthroughs/[id]/recordings/[recordingId]/device-trace/route";
+import * as recordingEndRoute from "@/app/api/walkthroughs/[id]/recordings/[recordingId]/end/route";
+import * as recordingFinalizeUploadRoute from "@/app/api/walkthroughs/[id]/recordings/[recordingId]/finalize-upload/route";
+import * as recordingRoute from "@/app/api/walkthroughs/[id]/recordings/[recordingId]/route";
+import * as recordingTranscriptContextRoute from "@/app/api/walkthroughs/[id]/recordings/[recordingId]/transcript-context/route";
+import * as transcriptTextRoute from "@/app/api/walkthroughs/[id]/transcripts/[transcriptId]/text/route";
+import * as workspaceRoute from "@/app/api/workspace/route";
+import * as authCallbackRoute from "@/app/auth/callback/route";
+import manifest from "@/app/manifest";
+import {
+  isStorageSignedUrlProxyPath,
+  STORAGE_SIGNED_URL_PROXY_PREFIX,
+} from "@/lib/storage-signed-url-proxy";
+import { runWithRequestContext } from "@/lib/web-runtime/request-context";
+import { NextRequest } from "@/lib/web-runtime/server";
+import { handleServerActionRequest } from "./action-registry";
+import {
+  handleAuthStateRequest,
+  handleBootstrapRequest,
+  handleHomePageDataRequest,
+  handleSharedWalkthroughDataRequest,
+  handleSurveyProjectWalkDataRequest,
+} from "./page-data";
+
+type RouteHandler = (
+  request: any,
+  context: any,
+) => Promise<Response> | Response;
+
+type RouteModule = Partial<
+  Record<"GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS", RouteHandler>
+>;
+
+type RouteEntry = {
+  pattern: RegExp;
+  paramNames: string[];
+  module: RouteModule;
+};
+
+function compileRoute(template: string, module: RouteModule): RouteEntry {
+  const paramNames: string[] = [];
+  const regexStr = template
+    .split("/")
+    .map((segment) => {
+      const match = /^\[(.+)\]$/.exec(segment);
+      if (match) {
+        paramNames.push(match[1]);
+        return "([^/]+)";
+      }
+      return segment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    })
+    .join("/");
+  return {
+    pattern: new RegExp(`^${regexStr}$`),
+    paramNames,
+    module,
+  };
+}
+
+const API_ROUTES: RouteEntry[] = [
+  compileRoute("/auth/callback", authCallbackRoute),
+  compileRoute("/api/account", accountRoute),
+  compileRoute("/api/billing/checkout", billingCheckoutRoute),
+  compileRoute("/api/billing/portal", billingPortalRoute),
+  compileRoute("/api/dev/embedpdf-sample/file", devEmbedpdfSampleFileRoute),
+  compileRoute("/api/dev/save-logs", devSaveLogsRoute),
+  compileRoute("/api/floor-assets/[assetId]/file", floorAssetFileRoute),
+  compileRoute("/api/floor-assets/[assetId]/preview", floorAssetPreviewRoute),
+  compileRoute("/api/floor-assets/[assetId]/r2-miss", floorAssetR2MissRoute),
+  compileRoute("/api/internal/audio-cleanup", internalAudioCleanupRoute),
+  compileRoute("/api/internal/crash-summary", internalCrashSummaryRoute),
+  compileRoute("/api/shared/[token]/asset", sharedTokenAssetRoute),
+  compileRoute("/api/stripe/webhook", stripeWebhookRoute),
+  compileRoute("/api/walkthroughs/home", walkthroughsHomeRoute),
+  compileRoute("/api/walkthroughs/[id]/ai-jobs", walkthroughAiJobsRoute),
+  compileRoute("/api/walkthroughs/[id]/annotations/all", walkthroughAnnotationsAllRoute),
+  compileRoute("/api/walkthroughs/[id]/annotations", walkthroughAnnotationsRoute),
+  compileRoute("/api/walkthroughs/[id]/asset-urls", walkthroughAssetUrlsRoute),
+  compileRoute("/api/walkthroughs/[id]/details", walkthroughDetailsRoute),
+  compileRoute("/api/walkthroughs/[id]/first-page-preview", walkthroughFirstPagePreviewRoute),
+  compileRoute("/api/walkthroughs/[id]/kvjob", walkthroughKvjobRoute),
+  compileRoute("/api/walkthroughs/[id]/node-list", walkthroughNodeListRoute),
+  compileRoute(
+    "/api/walkthroughs/[id]/recordings/[recordingId]/authorize-upload",
+    recordingAuthorizeUploadRoute,
+  ),
+  compileRoute(
+    "/api/walkthroughs/[id]/recordings/[recordingId]/device-trace",
+    recordingDeviceTraceRoute,
+  ),
+  compileRoute(
+    "/api/walkthroughs/[id]/recordings/[recordingId]/end",
+    recordingEndRoute,
+  ),
+  compileRoute(
+    "/api/walkthroughs/[id]/recordings/[recordingId]/finalize-upload",
+    recordingFinalizeUploadRoute,
+  ),
+  compileRoute(
+    "/api/walkthroughs/[id]/recordings/[recordingId]/transcript-context",
+    recordingTranscriptContextRoute,
+  ),
+  compileRoute(
+    "/api/walkthroughs/[id]/recordings/[recordingId]",
+    recordingRoute,
+  ),
+  compileRoute(
+    "/api/walkthroughs/[id]/transcripts/[transcriptId]/text",
+    transcriptTextRoute,
+  ),
+  compileRoute("/api/workspace", workspaceRoute),
+];
+
+function attachSetCookies(response: Response, setCookies: string[]): Response {
+  if (setCookies.length === 0) return response;
+  const headers = new Headers(response.headers);
+  for (const cookie of setCookies) {
+    headers.append("set-cookie", cookie);
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+async function proxySignedStorageRequest(
+  request: Request,
+  url: URL,
+): Promise<Response> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (!supabaseUrl) {
+    return new Response("Storage proxy is not configured.", { status: 503 });
+  }
+  const target = new URL(`${url.pathname}${url.search}`, supabaseUrl);
+  const forwardHeaders = new Headers();
+  for (const name of ["range", "if-none-match", "if-modified-since", "accept"]) {
+    const val = request.headers.get(name);
+    if (val) forwardHeaders.set(name, val);
+  }
+  return fetch(target.toString(), {
+    method: request.method,
+    headers: forwardHeaders,
+  });
+}
+
+export function isServerHandledPath(pathname: string): boolean {
+  return (
+    pathname.startsWith("/api/") ||
+    pathname === "/auth/callback" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname.startsWith(STORAGE_SIGNED_URL_PROXY_PREFIX)
+  );
+}
+
+/**
+ * Handles all Walkthru server routes (/api/*, /auth/callback, /manifest.webmanifest,
+ * and /storage/v1/object/sign/walkthrough-assets/*) on Cloudflare Pages Functions
+ * and Vite dev server with zero Next.js runtime.
+ */
+export async function handleServerRequest(
+  request: Request,
+  options?: {
+    env?: Record<string, unknown>;
+    waitUntil?: (promise: Promise<unknown>) => void;
+  },
+): Promise<Response | null> {
+  const url = new URL(request.url, "http://localhost");
+  const { pathname } = url;
+
+  if (!isServerHandledPath(pathname)) {
+    return null;
+  }
+
+  // Storage signed-URL proxy: forward directly to Supabase without running app auth.
+  if (isStorageSignedUrlProxyPath(pathname) && url.searchParams.get("token")) {
+    return proxySignedStorageRequest(request, url);
+  }
+
+  if (pathname === "/manifest.webmanifest") {
+    return Response.json(manifest(), {
+      headers: { "content-type": "application/manifest+json; charset=utf-8" },
+    });
+  }
+
+  const nextReq =
+    request instanceof NextRequest ? request : new NextRequest(request);
+
+  const { result: response, setCookieHeaders } = await runWithRequestContext(
+    {
+      request: nextReq,
+      env: options?.env,
+      waitUntil: options?.waitUntil,
+    },
+    async () => {
+      // 1. Server Action RPC endpoints: POST /api/_actions/<encodedModuleId>/<exportName>
+      const actionMatch = /^\/api\/_actions\/([^/]+)\/([^/]+)$/.exec(pathname);
+      if (actionMatch) {
+        return handleServerActionRequest(
+          nextReq,
+          decodeURIComponent(actionMatch[1]),
+          decodeURIComponent(actionMatch[2]),
+        );
+      }
+
+      // 2. Page-data JSON endpoints for the Vite SPA
+      if (pathname === "/api/_page-data/bootstrap") {
+        return handleBootstrapRequest();
+      }
+      if (pathname === "/api/_page-data/auth-state") {
+        return handleAuthStateRequest();
+      }
+      if (pathname === "/api/_page-data/home") {
+        return handleHomePageDataRequest();
+      }
+      const sharedMatch = /^\/api\/_page-data\/shared\/([^/]+)$/.exec(pathname);
+      if (sharedMatch) {
+        return handleSharedWalkthroughDataRequest(decodeURIComponent(sharedMatch[1]));
+      }
+      const projectWalkMatch =
+        /^\/api\/_page-data\/survey-project-walk\/([^/]+)\/([^/]+)$/.exec(pathname);
+      if (projectWalkMatch) {
+        return handleSurveyProjectWalkDataRequest(
+          decodeURIComponent(projectWalkMatch[1]),
+          decodeURIComponent(projectWalkMatch[2]),
+        );
+      }
+
+      // 3. All 29 existing API routes + /auth/callback
+      for (const route of API_ROUTES) {
+        const match = route.pattern.exec(pathname);
+        if (!match) continue;
+
+        const method = nextReq.method.toUpperCase() as keyof RouteModule;
+        const handler = route.module[method] ?? (method === "HEAD" ? route.module.GET : undefined);
+        if (!handler) {
+          return Response.json({ error: "Method not allowed." }, { status: 405 });
+        }
+
+        const params: Record<string, string> = {};
+        route.paramNames.forEach((name, index) => {
+          params[name] = decodeURIComponent(match[index + 1] ?? "");
+        });
+
+        return await handler(nextReq, { params: Promise.resolve(params) });
+      }
+
+      return Response.json({ error: "Not found." }, { status: 404 });
+    },
+  );
+
+  return attachSetCookies(response, setCookieHeaders);
+}

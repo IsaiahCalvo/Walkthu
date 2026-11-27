@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "node ./scripts/dev-with-tee.mjs",
-    "build": "next build",
-    "start": "next start",
+    "dev:ui": "vite",
+    "build": "vite build",
+    "cf:build": "vite build && wrangler pages functions build functions --outdir dist-functions --compatibility-date=2025-11-01 --compatibility-flags=nodejs_compat",
+    "start": "vite preview",
     "lint": "eslint",
     "audit:client-bundles": "node ./scripts/audit-client-bundles.mjs",
     "test": "vitest run",
@@ -59,7 +61,6 @@
     "lucide": "^1.40.0",
     "martinez-polygon-clipping": "0.8.1",
     "morphicons": "^1.7.1",
-    "next": "^16.2.7",
     "pdf-lib": "1.17.1",
     "react": "19.2.7",
     "react-dom": "19.2.7",
@@ -75,10 +76,11 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9",
-    "eslint-config-next": "^16.2.7",
     "fake-indexeddb": "^6.2.8",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.1.3"
   }
 }

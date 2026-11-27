@@ -1,0 +1,760 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
+import Link from "@/lib/web-runtime/link";
+import {
+  navigateTo,
+  useRouterLocation,
+  useSearchParams,
+} from "@/lib/web-runtime/navigation";
+import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
+import { DeviceCacheReset } from "@/components/device-cache-reset";
+import { NewPasswordFields } from "@/components/auth/new-password-fields";
+import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
+import {
+  AUTH_CARD,
+  AUTH_COLUMN,
+  AUTH_ERROR,
+  AUTH_FOOT,
+  AUTH_INPUT,
+  AUTH_LABEL,
+  AUTH_LINK,
+  AUTH_PAGE,
+  AUTH_PRIMARY,
+  AUTH_PROVIDER,
+  AUTH_SUB,
+  AUTH_TITLE,
+} from "@/components/auth/auth-look";
+import { DeviceTry } from "@/components/device/device-try";
+import { WalkthroughMount } from "@/components/tab-shell/walkthrough-mount";
+import { HomeTabContent } from "@/components/upload/home-tab-content";
+import { PublicShareViewer } from "@/components/viewer/public-share-viewer";
+import { GuestJoin } from "@/app/guest/guest-join";
+import NotFound from "@/app/not-found";
+import { acceptOrganizationInviteAction } from "@/app/actions/account-actions";
+import {
+  requestPasswordResetAction,
+  signInAction,
+  signInWithCompanyAction,
+  signInWithOAuthAction,
+  signUpAction,
+  updatePasswordAction,
+} from "@/app/auth/actions";
+import type { CurrentUser } from "@/lib/auth";
+import {
+  enabledOAuthProviders,
+  OAUTH_PROVIDER_LABELS,
+  safeNextPath,
+} from "@/lib/auth-redirect";
+import { isWebFeatureOn, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
+import { shareTitle } from "@/lib/share-links";
+import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
+import type { WalkthroughDetails } from "@/lib/walkthroughs";
+
+function LoadingScreen() {
+  return (
+    <main className="flex h-full items-center justify-center bg-[var(--bg-canvas)] text-[13px] text-[var(--text-muted)]">
+      Loading…
+    </main>
+  );
+}
+
+export function HomeRoute({ user }: { user: CurrentUser | null }) {
+  const { refreshNonce } = useRouterLocation();
+  const [state, setState] = useState<any>(user ? null : { kind: "signed-out" });
+
+  useEffect(() => {
+    if (!user) {
+      setState({ kind: "signed-out" });
+      return;
+    }
+    let cancelled = false;
+    fetch("/api/_page-data/home", { credentials: "same-origin" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled) return;
+        if (data?.kind === "guest-redirect" && typeof data.redirectTo === "string") {
+          navigateTo(data.redirectTo, { replace: true });
+          return;
+        }
+        setState(data);
+      })
+      .catch(() => {
+        if (!cancelled) setState({ kind: "error" });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, refreshNonce]);
+
+  if (!state) return <LoadingScreen />;
+
+  if (state.kind === "signed-out") {
+    return (
+      <main className={AUTH_PAGE}>
+        <div className={AUTH_COLUMN}>
+          <div className="mb-5 inline-flex self-center p-1 text-[var(--ink)]">
+            <WalkthroughLogo size={24} />
+          </div>
+          <section className={AUTH_CARD}>
+            <h1 className={AUTH_TITLE}>{WALKTHRU_TAGLINE}</h1>
+            <p className={AUTH_SUB}>{WALKTHRU_INTRO}</p>
+            <Link href="/auth" className={AUTH_PRIMARY}>
+              Sign in
+            </Link>
+            <Link href="/auth?view=create" className={AUTH_PROVIDER}>
+              Create account
+            </Link>
+            <div className={AUTH_FOOT}>
+              <p>
+                Just need to mark up a PDF?{" "}
+                <Link href="/try" className={AUTH_LINK}>
+                  Try it with no account
+                </Link>
+              </p>
+            </div>
+          </section>
+          <p className="mt-4 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
+            Sign in to your {SUITE_ACCOUNT_NAME} with Google, Microsoft or your email.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (state.kind === "guest-ended") {
+    return (
+      <main className="flex h-full items-center justify-center bg-[var(--bg-canvas-deep)] px-5 text-[var(--text-primary)]">
+        <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6">
+          <h1 className="text-xl font-semibold">Your guest link has ended</h1>
+          <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
+            Ask the person who shared it for a new link.
+          </p>
+        </section>
+      </main>
+    );
+  }
+
+  if (state.kind === "error") {
+    return (
+      <main className="flex h-full items-center justify-center bg-[var(--bg-canvas)] px-5 text-[13px] text-[var(--text-muted)]">
+        Could not load your walkthroughs. Refresh the page to try again.
+      </main>
+    );
+  }
+
+  return (
+    <HomeTabContent
+      initialUpdatedAtReferenceTimeMs={state.initialUpdatedAtReferenceTimeMs}
+      user={state.user}
+      walkthroughs={state.walkthroughs}
+      initialWalkthroughPageInfo={state.initialWalkthroughPageInfo}
+      templates={state.templates}
+      initialWorkspace={null}
+    />
+  );
+}
+
+export function WalkthroughDetailRoute({
+  walkthroughId,
+  user,
+  bootstrapped,
+}: {
+  walkthroughId: string;
+  user: CurrentUser | null;
+  bootstrapped: boolean;
+}) {
+  useEffect(() => {
+    if (bootstrapped && !user) {
+      const next = safeNextPath(`/walkthroughs/${encodeURIComponent(walkthroughId)}`);
+      navigateTo(next === "/" ? "/auth" : `/auth?next=${encodeURIComponent(next)}`, {
+        replace: true,
+      });
+    }
+  }, [bootstrapped, user, walkthroughId]);
+
+  if (!bootstrapped || !user) return <LoadingScreen />;
+  return <WalkthroughMount walkthroughId={walkthroughId} />;
+}
+
+export function AuthRoute() {
+  const searchParams = useSearchParams();
+  const error = searchParams.get("error") ?? undefined;
+  const view = searchParams.get("view") ?? undefined;
+  const nextParam = searchParams.get("next") ?? undefined;
+  const domain = searchParams.get("domain") ?? undefined;
+  const [typedEmail, setTypedEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!error) {
+      setTypedEmail("");
+      return;
+    }
+    let cancelled = false;
+    fetch("/api/_page-data/auth-state", { credentials: "same-origin" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && typeof data?.typedEmail === "string") {
+          setTypedEmail(data.typedEmail);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [error]);
+
+  const next = safeNextPath(nextParam);
+  const nextField = next === "/" ? null : <input type="hidden" name="next" value={next} />;
+  const authHref = (nextView?: "create" | "forgot" | "company") => {
+    const query = new URLSearchParams();
+    if (nextView) query.set("view", nextView);
+    if (next !== "/") query.set("next", next);
+    const text = query.toString();
+    return text ? `/auth?${text}` : "/auth";
+  };
+  const isCreateView = view === "create";
+  const isForgotView = view === "forgot";
+  const isCompanyView = view === "company";
+  const oauthProviders = enabledOAuthProviders();
+  const errorBox = error ? (
+    <p role="alert" className={AUTH_ERROR}>
+      {error}
+    </p>
+  ) : null;
+  const backToSignIn = (
+    <div className={AUTH_FOOT}>
+      <Link href={authHref()} className={AUTH_LINK}>
+        Back to sign in
+      </Link>
+    </div>
+  );
+
+  const handleActionSubmit =
+    (action: (formData: FormData) => Promise<void>) =>
+    async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (busy) return;
+      setBusy(true);
+      try {
+        const submitter = (event.nativeEvent as SubmitEvent).submitter as
+          | HTMLButtonElement
+          | HTMLInputElement
+          | null;
+        const formData = new FormData(event.currentTarget);
+        if (submitter?.name) {
+          formData.set(submitter.name, submitter.value);
+        }
+        await action(formData);
+      } finally {
+        setBusy(false);
+      }
+    };
+
+  return (
+    <main className={AUTH_PAGE}>
+      <DeviceCacheReset />
+      <div className={AUTH_COLUMN}>
+        <Link
+          href="/"
+          aria-label="Walkthru home"
+          className="mb-5 inline-flex self-center rounded-[6px] p-1 text-[var(--ink)]"
+        >
+          <WalkthroughLogo size={24} />
+        </Link>
+
+        {isForgotView ? (
+          <form onSubmit={handleActionSubmit(requestPasswordResetAction)} className={AUTH_CARD}>
+            <h1 className={AUTH_TITLE}>Reset password</h1>
+            <p className={AUTH_SUB}>
+              Enter your email and we will send you a link to choose a new password.
+            </p>
+            {errorBox}
+            <label className={AUTH_LABEL} htmlFor="forgot-email">
+              Email
+            </label>
+            <input
+              id="forgot-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              className={AUTH_INPUT}
+            />
+            <button disabled={busy} className={AUTH_PRIMARY}>
+              Send reset link
+            </button>
+            {backToSignIn}
+          </form>
+        ) : isCompanyView ? (
+          <form onSubmit={handleActionSubmit(signInWithCompanyAction)} className={AUTH_CARD}>
+            {nextField}
+            <h1 className={AUTH_TITLE}>Company sign-in</h1>
+            <p className={AUTH_SUB}>
+              For companies that set up their own sign-in, such as Microsoft Entra. You go to
+              your company&apos;s page, then come back here.
+            </p>
+            {errorBox}
+            <label className={AUTH_LABEL} htmlFor="company-domain">
+              Work email or company domain
+            </label>
+            <input
+              id="company-domain"
+              name="company"
+              required
+              autoComplete="email"
+              placeholder="you@company.com"
+              defaultValue={domain ?? ""}
+              className={AUTH_INPUT}
+            />
+            <button disabled={busy} className={AUTH_PRIMARY}>
+              Continue
+            </button>
+            {backToSignIn}
+          </form>
+        ) : (
+          <div className={AUTH_CARD}>
+            {isCreateView ? (
+              <form onSubmit={handleActionSubmit(signUpAction)}>
+                {nextField}
+                <h1 className={AUTH_TITLE}>Create account</h1>
+                <p className={AUTH_SUB}>
+                  One free {SUITE_ACCOUNT_NAME} for Survey, Walkthru and Plot.
+                </p>
+                {errorBox}
+                <label className={AUTH_LABEL} htmlFor="signup-name">
+                  Name
+                </label>
+                <input
+                  id="signup-name"
+                  name="displayName"
+                  autoComplete="name"
+                  className={AUTH_INPUT}
+                />
+                <label className={AUTH_LABEL} htmlFor="signup-email">
+                  Email
+                </label>
+                <input
+                  id="signup-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  className={AUTH_INPUT}
+                />
+                <NewPasswordFields
+                  idPrefix="signup"
+                  inputClassName={AUTH_INPUT}
+                  labelClassName={AUTH_LABEL}
+                />
+                <button disabled={busy} className={AUTH_PRIMARY}>
+                  Create account
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleActionSubmit(signInAction)}>
+                {nextField}
+                <h1 className={AUTH_TITLE}>Welcome back</h1>
+                <p className={AUTH_SUB}>Sign in to your {SUITE_ACCOUNT_NAME}</p>
+                {errorBox}
+                <label className={AUTH_LABEL} htmlFor="signin-email">
+                  Email
+                </label>
+                <input
+                  id="signin-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  defaultValue={typedEmail}
+                  key={typedEmail ? `email-${typedEmail}` : "email-empty"}
+                  placeholder="you@example.com"
+                  className={AUTH_INPUT}
+                />
+                <label className={AUTH_LABEL} htmlFor="signin-password">
+                  Password
+                </label>
+                <input
+                  id="signin-password"
+                  name="password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  className={AUTH_INPUT}
+                />
+                <button disabled={busy} className={AUTH_PRIMARY}>
+                  Sign in
+                </button>
+              </form>
+            )}
+
+            <div
+              className="my-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]"
+              aria-hidden="true"
+            >
+              <span className="h-px flex-1 bg-[var(--rule)]" />
+              or
+              <span className="h-px flex-1 bg-[var(--rule)]" />
+            </div>
+
+            {oauthProviders.length ? (
+              <form onSubmit={handleActionSubmit(signInWithOAuthAction)}>
+                {nextField}
+                {oauthProviders.map((provider) => (
+                  <button
+                    key={provider}
+                    name="provider"
+                    value={provider}
+                    disabled={busy}
+                    className={AUTH_PROVIDER}
+                  >
+                    <OAuthProviderIcon provider={provider} />
+                    {OAUTH_PROVIDER_LABELS[provider]}
+                  </button>
+                ))}
+              </form>
+            ) : null}
+            <p className="mt-3 text-center text-[12.5px]">
+              <Link href={authHref("company")} className={AUTH_LINK}>
+                Sign in with your company&apos;s sign-in
+              </Link>
+            </p>
+
+            <div className={AUTH_FOOT}>
+              {isCreateView ? (
+                <p>
+                  Already have one from Survey or Plot?{" "}
+                  <Link href={authHref()} className={AUTH_LINK}>
+                    Sign in
+                  </Link>
+                </p>
+              ) : (
+                <>
+                  <p>
+                    Don&apos;t have an account?{" "}
+                    <Link href={authHref("create")} className={AUTH_LINK}>
+                      Create an account
+                    </Link>
+                  </p>
+                  <Link href={authHref("forgot")} className={AUTH_LINK}>
+                    Forgot password?
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+        <p className="mt-4 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
+          The same {SUITE_ACCOUNT_NAME} works in Walkthru, Survey and Plot, on web and phone.
+        </p>
+      </div>
+    </main>
+  );
+}
+
+export function UpdatePasswordRoute({
+  user,
+  bootstrapped,
+}: {
+  user: CurrentUser | null;
+  bootstrapped: boolean;
+}) {
+  const searchParams = useSearchParams();
+  const error = searchParams.get("error") ?? undefined;
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (bootstrapped && !user) {
+      navigateTo(
+        `/auth?view=forgot&error=${encodeURIComponent(
+          "That reset link has expired. Ask for a new one.",
+        )}`,
+        { replace: true },
+      );
+    }
+  }, [bootstrapped, user]);
+
+  if (!bootstrapped || !user) return <LoadingScreen />;
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    try {
+      await updatePasswordAction(new FormData(event.currentTarget));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <main className={AUTH_PAGE}>
+      <div className={AUTH_COLUMN}>
+        <Link
+          href="/"
+          aria-label="Walkthru home"
+          className="mb-5 inline-flex self-center rounded-[6px] p-1 text-[var(--ink)]"
+        >
+          <WalkthroughLogo size={24} />
+        </Link>
+        <form onSubmit={handleSubmit} className={AUTH_CARD}>
+          <h1 className={AUTH_TITLE}>Choose a new password</h1>
+          <p className={AUTH_SUB}>For {user.email}.</p>
+          {error ? (
+            <p role="alert" className={AUTH_ERROR}>
+              {error}
+            </p>
+          ) : null}
+          <NewPasswordFields
+            idPrefix="new"
+            label="New password"
+            confirmLabel="Type it again"
+            email={user.email ?? ""}
+            inputClassName={AUTH_INPUT}
+            labelClassName={AUTH_LABEL}
+          />
+          <button disabled={busy} className={AUTH_PRIMARY}>
+            Save password
+          </button>
+        </form>
+      </div>
+    </main>
+  );
+}
+
+export function SharedWalkthroughRoute({ token }: { token: string }) {
+  const [state, setState] = useState<
+    | { status: "loading" }
+    | { status: "not-found" }
+    | {
+        status: "ready";
+        details: WalkthroughDetails;
+        linkMeta: { createdAt: string; expiresAt: string | null };
+      }
+  >({ status: "loading" });
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/_page-data/shared/${encodeURIComponent(token)}`)
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        if (!data?.details) {
+          setState({ status: "not-found" });
+          return;
+        }
+        document.title = shareTitle(
+          data.details.name,
+          webReleaseChannel() === "nightly",
+        );
+        setState({
+          status: "ready",
+          details: data.details,
+          linkMeta: data.linkMeta,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ status: "not-found" });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  if (state.status === "loading") return <LoadingScreen />;
+  if (state.status === "not-found") return <NotFound />;
+  return (
+    <PublicShareViewer
+      initialData={state.details}
+      mode="readonly"
+      shareCreatedAt={state.linkMeta.createdAt}
+      shareExpiresAt={state.linkMeta.expiresAt}
+    />
+  );
+}
+
+export function SurveyProjectWalkRoute({
+  projectId,
+  walkthroughId,
+}: {
+  projectId: string;
+  walkthroughId: string;
+}) {
+  const [state, setState] = useState<
+    | { status: "loading" }
+    | { status: "not-found" }
+    | {
+        status: "ready";
+        details: WalkthroughDetails;
+        linkMeta: { createdAt: string; expiresAt: string | null };
+      }
+  >({ status: "loading" });
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(
+      `/api/_page-data/survey-project-walk/${encodeURIComponent(projectId)}/${encodeURIComponent(walkthroughId)}`,
+      { credentials: "same-origin" },
+    )
+      .then(async (res) => {
+        const data = await res.json().catch(() => null);
+        if (res.status === 401 && data?.redirectTo) {
+          navigateTo(data.redirectTo, { replace: true });
+          return null;
+        }
+        return res.ok ? data : null;
+      })
+      .then((data) => {
+        if (cancelled) return;
+        if (!data?.details) {
+          setState({ status: "not-found" });
+          return;
+        }
+        document.title = shareTitle(
+          data.details.name,
+          webReleaseChannel() === "nightly",
+        );
+        setState({
+          status: "ready",
+          details: data.details,
+          linkMeta: data.linkMeta,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ status: "not-found" });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId, walkthroughId]);
+
+  if (state.status === "loading") return <LoadingScreen />;
+  if (state.status === "not-found") return <NotFound />;
+  return (
+    <PublicShareViewer
+      initialData={state.details}
+      mode="readonly"
+      shareCreatedAt={state.linkMeta.createdAt}
+      shareExpiresAt={state.linkMeta.expiresAt}
+    />
+  );
+}
+
+export function InviteRoute({
+  token,
+  user,
+}: {
+  token: string;
+  user: CurrentUser | null;
+}) {
+  const searchParams = useSearchParams();
+  const [message, setMessage] = useState<string | null>(
+    searchParams.get("message"),
+  );
+  const [busy, setBusy] = useState(false);
+  const invitePath = `/invites/${encodeURIComponent(token)}`;
+  const buttonClassName =
+    "inline-flex h-10 items-center rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--on-accent)]";
+
+  useEffect(() => {
+    const title = "Join a Company · Walkthru";
+    document.title = webReleaseChannel() === "nightly" ? nightlyTitle(title) : title;
+  }, []);
+
+  const handleAccept = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    try {
+      const result = await acceptOrganizationInviteAction(token);
+      if (!result.ok) {
+        setMessage(result.reason);
+        return;
+      }
+      navigateTo("/?section=settings&invite=accepted");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <main className="flex min-h-full items-center justify-center bg-[var(--bg-canvas-deep)] px-5 text-[var(--text-primary)]">
+      <section className="w-full max-w-md rounded-lg border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-6">
+        <p className="text-[13px] font-semibold text-[var(--accent)]">Walkthru</p>
+        <h1 className="mt-3 text-2xl font-semibold">Join a Company</h1>
+        <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
+          {user
+            ? "Accept to join the Company that invited you. It only works for the email the invite went to."
+            : "Sign in with the email the invite went to. You'll come back here to accept."}
+        </p>
+        {user?.email ? (
+          <p className="mt-3 text-[13px] text-[var(--text-secondary)]">
+            Signed in as {user.email}
+          </p>
+        ) : null}
+        {message ? (
+          <div
+            role="alert"
+            className="mt-4 rounded-md border border-[var(--border-1)] px-3 py-2 text-[13px] text-[var(--text-secondary)]"
+          >
+            {message}
+          </div>
+        ) : null}
+        {user ? (
+          <form onSubmit={handleAccept} className="mt-6">
+            <button type="submit" disabled={busy} className={buttonClassName}>
+              Accept invite
+            </button>
+          </form>
+        ) : (
+          <div className="mt-6">
+            <Link
+              href={`/auth?next=${encodeURIComponent(invitePath)}`}
+              className={buttonClassName}
+            >
+              Sign in to accept
+            </Link>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
+
+export function GuestRoute() {
+  useEffect(() => {
+    const title = "Join as a guest · Walkthru";
+    document.title = webReleaseChannel() === "nightly" ? nightlyTitle(title) : title;
+  }, []);
+
+  return (
+    <main className="flex min-h-full items-center justify-center bg-[var(--bg-canvas-deep)] px-5 text-[var(--text-primary)]">
+      {isWebFeatureOn("guest-edit-links") ? (
+        <GuestJoin />
+      ) : (
+        <p className="text-[13px] text-[var(--text-muted)]">
+          Guest links are not on in this version.
+        </p>
+      )}
+    </main>
+  );
+}
+
+export function TryRoute({ signedIn }: { signedIn: boolean }) {
+  useEffect(() => {
+    document.title = "Try Walkthru";
+  }, []);
+
+  return <DeviceTry signedIn={signedIn} />;
+}
+
+export function NotFoundRoute() {
+  return <NotFound />;
+}

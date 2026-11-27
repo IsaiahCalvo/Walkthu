@@ -7,11 +7,19 @@ import { parseSupabaseDbSchema } from "@walkthrough/shared";
 
 function readDevRootEnv(name: string) {
   if (process.env.NODE_ENV === "production") return undefined;
+  if (typeof process.cwd !== "function") return undefined;
+
+  let cwd: string;
+  try {
+    cwd = process.cwd();
+  } catch {
+    return undefined;
+  }
 
   const candidates = [
-    path.resolve(process.cwd(), ".env.local"),
-    path.resolve(process.cwd(), "../../.env.local"),
-    path.resolve(process.cwd(), "../.env.local"),
+    path.resolve(cwd, ".env.local"),
+    path.resolve(cwd, "../../.env.local"),
+    path.resolve(cwd, "../.env.local"),
   ];
 
   for (const filePath of candidates) {

@@ -1,0 +1,183 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { AppViewport } from "@/components/app-viewport";
+import { CrashReporter } from "@/components/crash/crash-reporter";
+import DevLogger from "@/components/dev/dev-logger";
+import { FocusRingSource } from "@/components/focus-ring-source";
+import { KeepOnScreen } from "@/components/keep-on-screen";
+import { NightlyBrand } from "@/components/nightly/nightly-brand";
+import { NightlyGate } from "@/components/nightly/nightly-gate";
+import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
+import { TooltipHost } from "@/components/tooltip-host";
+import type { CurrentUser } from "@/lib/auth";
+import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
+import {
+  SpaRouterProvider,
+  usePathname,
+} from "@/lib/web-runtime/navigation";
+import PrivacyPage from "@/app/privacy/page";
+import TermsPage from "@/app/terms/page";
+import {
+  AuthRoute,
+  GuestRoute,
+  HomeRoute,
+  InviteRoute,
+  NotFoundRoute,
+  SharedWalkthroughRoute,
+  SurveyProjectWalkRoute,
+  TryRoute,
+  UpdatePasswordRoute,
+  WalkthroughDetailRoute,
+} from "@/spa/pages";
+
+type BootstrapPayload = {
+  user: CurrentUser | null;
+  blockedFromNightly: boolean;
+  stableUrl: string | null;
+  isNightly: boolean;
+  isDev: boolean;
+};
+
+function RouteSwitch({
+  user,
+  bootstrapped,
+}: {
+  user: CurrentUser | null;
+  bootstrapped: boolean;
+}) {
+  const pathname = usePathname();
+
+  if (pathname === "/" || pathname === "") {
+    return <HomeRoute user={user} />;
+  }
+  if (pathname === "/auth") {
+    return <AuthRoute />;
+  }
+  if (pathname === "/auth/update-password") {
+    return <UpdatePasswordRoute user={user} bootstrapped={bootstrapped} />;
+  }
+  if (pathname === "/guest") {
+    return <GuestRoute />;
+  }
+  if (pathname === "/try") {
+    return <TryRoute signedIn={Boolean(user)} />;
+  }
+  if (pathname === "/privacy" || pathname === "/privacy/") {
+    return <PrivacyPage />;
+  }
+  if (pathname === "/terms" || pathname === "/terms/") {
+    return <TermsPage />;
+  }
+
+  const walkMatch = /^\/walkthroughs\/([^/]+)\/?$/.exec(pathname);
+  if (walkMatch) {
+    return (
+      <WalkthroughDetailRoute
+        walkthroughId={decodeURIComponent(walkMatch[1])}
+        user={user}
+        bootstrapped={bootstrapped}
+      />
+    );
+  }
+
+  const sharedMatch = /^\/shared\/([^/]+)\/?$/.exec(pathname);
+  if (sharedMatch) {
+    return <SharedWalkthroughRoute token={decodeURIComponent(sharedMatch[1])} />;
+  }
+
+  const inviteMatch = /^\/invites\/([^/]+)\/?$/.exec(pathname);
+  if (inviteMatch) {
+    return <InviteRoute token={decodeURIComponent(inviteMatch[1])} user={user} />;
+  }
+
+  const projectWalkMatch =
+    /^\/survey-projects\/([^/]+)\/walks\/([^/]+)\/?$/.exec(pathname);
+  if (projectWalkMatch) {
+    return (
+      <SurveyProjectWalkRoute
+        projectId={decodeURIComponent(projectWalkMatch[1])}
+        walkthroughId={decodeURIComponent(projectWalkMatch[2])}
+      />
+    );
+  }
+
+  return <NotFoundRoute />;
+}
+
+function SpaShell() {
+  const [bootstrap, setBootstrap] = useState<BootstrapPayload | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const isNightly = webReleaseChannel() === "nightly";
+    document.title = isNightly ? nightlyTitle("Walkthru") : "Walkthru";
+
+    fetch("/api/_page-data/bootstrap", { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        if (data) {
+          setBootstrap(data);
+        } else {
+          setBootstrap({
+            user: null,
+            blockedFromNightly: false,
+            stableUrl: null,
+            isNightly,
+            isDev: import.meta.env.DEV,
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setBootstrap({
+            user: null,
+            blockedFromNightly: false,
+            stableUrl: null,
+            isNightly,
+            isDev: import.meta.env.DEV,
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const bootstrapped = bootstrap !== null;
+  const user = bootstrap?.user ?? null;
+  const isNightly = bootstrap?.isNightly ?? webReleaseChannel() === "nightly";
+  const blockedFromNightly = bootstrap?.blockedFromNightly ?? false;
+
+  const content = <RouteSwitch user={user} bootstrapped={bootstrapped} />;
+
+  return (
+    <>
+      {blockedFromNightly ? (
+        <NightlyGate stableUrl={bootstrap?.stableUrl ?? null} />
+      ) : user ? (
+        <AppViewport>
+          <TabShellWrapper user={user}>{content}</TabShellWrapper>
+        </AppViewport>
+      ) : (
+        <AppViewport>{content}</AppViewport>
+      )}
+      <CrashReporter />
+      <FocusRingSource />
+      <KeepOnScreen />
+      <TooltipHost />
+      {isNightly ? <NightlyBrand /> : null}
+      {bootstrap?.isDev || user?.accountPlan === "developer" ? <DevLogger /> : null}
+    </>
+  );
+}
+
+export function SpaApp() {
+  return (
+    <SpaRouterProvider>
+      <SpaShell />
+    </SpaRouterProvider>
+  );
+}

@@ -1,11 +1,20 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 
+const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
 export default defineConfig({
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-      "server-only": fileURLToPath(new URL("./src/test/server-only.ts", import.meta.url)),
+      "@": r("./src"),
+      "next/navigation": r("./src/lib/web-runtime/navigation.tsx"),
+      "next/link": r("./src/lib/web-runtime/link.tsx"),
+      "next/dynamic": r("./src/lib/web-runtime/dynamic.tsx"),
+      "next/headers": r("./src/lib/web-runtime/headers.ts"),
+      "next/server": r("./src/lib/web-runtime/server.ts"),
+      "next/cache": r("./src/lib/web-runtime/cache.ts"),
+      next: r("./src/lib/web-runtime/types.ts"),
+      "server-only": r("./src/test/server-only.ts"),
     },
   },
   test: {

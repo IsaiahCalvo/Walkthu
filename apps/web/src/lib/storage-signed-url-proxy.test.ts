@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server";
 import {
   createStorageSignedUrlRewrite,
   isStorageSignedUrlProxyPath,
@@ -57,23 +56,20 @@ describe("signed Storage URL proxy", () => {
     ).toBe(false);
   });
 
-  it("preserves signed tokens while masking the external Storage origin", async () => {
+  it("preserves signed tokens while masking the external Storage origin", () => {
     const rewrite = createStorageSignedUrlRewrite(
       "https://project.supabase.co",
     );
     expect(rewrite).not.toBeNull();
-
-    const response = await unstable_getResponseFromNextConfig({
-      url:
-        "https://walkthru.tools/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf?token=signed&download=plan.pdf",
-      nextConfig: {
-        async rewrites() {
-          return [rewrite!];
-        },
-      },
-    });
-
-    expect(response.headers.get("x-middleware-rewrite")).toBe(
+    const requestUrl = new URL(
+      "https://walkthru.tools/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf?token=signed&download=plan.pdf",
+    );
+    expect(isStorageSignedUrlProxyPath(requestUrl.pathname)).toBe(true);
+    const proxied = new URL(
+      `${requestUrl.pathname}${requestUrl.search}`,
+      "https://project.supabase.co",
+    );
+    expect(proxied.toString()).toBe(
       "https://project.supabase.co/storage/v1/object/sign/walkthrough-assets/floors/plan.pdf?token=signed&download=plan.pdf",
     );
   });

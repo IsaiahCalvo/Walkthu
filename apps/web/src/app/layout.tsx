@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
 import { WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
@@ -15,15 +14,8 @@ import { isBlockedFromNightly, nightlyTitle, webReleaseChannel } from "@/lib/rel
 import { LEGAL_COMPANY_NAME, WALKTHRU_APP_URL } from "@/lib/legal-info";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const geistSans = { variable: "" };
+const geistMono = { variable: "" };
 
 const isNightly = webReleaseChannel() === "nightly";
 const appTitle = isNightly ? nightlyTitle("Walkthru") : "Walkthru";

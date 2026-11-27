@@ -1,0 +1,14 @@
+name = "walkthru-web"
+compatibility_date = "2025-11-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+[alias]
+"server-only" = "./src/test/server-only.ts"
+"next" = "./src/lib/web-runtime/types.ts"
+"next/headers" = "./src/lib/web-runtime/headers.ts"
+"next/server" = "./src/lib/web-runtime/server.ts"
+"next/navigation" = "./src/lib/web-runtime/navigation.tsx"
+"next/cache" = "./src/lib/web-runtime/cache.ts"
+"next/link" = "./src/lib/web-runtime/link.tsx"
+"next/dynamic" = "./src/lib/web-runtime/dynamic.tsx"
