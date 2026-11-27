@@ -20,9 +20,9 @@ export function isPhoneWidth(): boolean {
 
 function subscribe(onChange: () => void): () => void {
   const query = phoneQuery();
-  if (!query) return () => {};
+  if (!query || typeof query.addEventListener !== "function") return () => {};
   query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
+  return () => query.removeEventListener?.("change", onChange);
 }
 
 export function usePhoneWidth(): boolean {
