@@ -11,9 +11,9 @@ import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import {
   BUTTON,
+  buttonClass,
   BUTTON_DANGER,
   BUTTON_PRIMARY,
-  FIELD,
   LABEL,
   PAGE_CARD,
   PAGE_COUNT,
@@ -181,7 +181,7 @@ export function HomeIndex({
             <svg
               aria-hidden="true"
               viewBox="0 0 16 16"
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2"
+              className="pointer-events-none absolute left-[9px] top-1/2 h-[13px] w-[13px] -translate-y-1/2"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"
@@ -195,7 +195,9 @@ export function HomeIndex({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search walkthroughs"
-              className={`h-7 w-full rounded-[6px] bg-[var(--paper)] pl-7 pr-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px] text-[var(--ink)] ${FIELD}`}
+              // Survey's Home search (KAL-851): no hover tint; focus is the
+              // 2px ring 1px off the box, as on every other control.
+              className="h-7 w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper)] pl-[30px] pr-[9px] text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)] focus:outline-2 focus:outline-offset-1 focus:outline-[var(--focus)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px]"
             />
           </label>
           {selectMode && selectedCount > 0 ? (
@@ -400,18 +402,19 @@ export function HomeIndex({
               onJumpToTemplates={onJumpToTemplates}
             />
           ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center px-6 py-20 text-center">
+            // Survey's EmptyState (KAL-851): 10px between pieces, 40px 16px padding.
+            <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
               <span
                 aria-hidden="true"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[8px]"
-                style={{ background: "var(--bg-elev-2)", color: "var(--ink-soft)" }}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
+                style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
               >
-                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
                   <circle cx="7" cy="7" r="4.5" />
                   <path d="M10.5 10.5 L14 14" />
                 </svg>
               </span>
-              <p className="mt-3 text-[13px]" style={{ color: "var(--ink-soft)" }}>
+              <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
                 No walkthroughs match.
               </p>
               <button
@@ -420,7 +423,7 @@ export function HomeIndex({
                   setQuery("");
                   setFilter("all");
                 }}
-                className={`mt-3 ${BUTTON}`}
+                className={buttonClass("word")}
               >
                 Show all walkthroughs
               </button>
@@ -564,24 +567,26 @@ function FirstWalkthrough({
   onJumpToTemplates: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center px-6 py-20 text-center" data-testid="home-first-walkthrough">
+    <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center" data-testid="home-first-walkthrough">
       <span
         aria-hidden="true"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-[8px]"
-        style={{ background: "var(--bg-elev-2)", color: "var(--ink-soft)" }}
+        className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
+        style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
       >
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
         </svg>
       </span>
-      <p className="mt-3 text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
-        Drop a floor plan here to start
-      </p>
-      <p className="mt-1 max-w-[46ch] text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
-        A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on
-        each thing you find.
-      </p>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-[5px]">
+      <div className="flex max-w-[320px] flex-col gap-1">
+        <p className="text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
+          Drop a floor plan here to start
+        </p>
+        <p className="text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
+          A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on
+          each thing you find.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-[5px]">
         <button type="button" onClick={onUpload} disabled={uploadDisabled} className={BUTTON_PRIMARY}>
           Upload a plan
         </button>
@@ -591,7 +596,7 @@ function FirstWalkthrough({
             Open from OneDrive
           </button>
         ) : null}
-        <button type="button" onClick={onJumpToTemplates} className={BUTTON}>
+        <button type="button" onClick={onJumpToTemplates} className={buttonClass("word")}>
           {templateCount > 0 ? `Templates (${templateCount})` : "Set up a template"}
         </button>
       </div>

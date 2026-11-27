@@ -301,7 +301,7 @@ function SheetPageMenu({
       role="menu"
       aria-label={`Page ${index + 1}`}
       data-sheet-page-menu
-      className="fixed z-[1200] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-float)]"
+      className="fixed z-[1200] rounded-md border border-[var(--float-hairline)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]"
       data-touch-menu={menu.touch ? "" : undefined}
       style={{ left, top, width: menu.touch ? MENU_WIDTH + 32 : MENU_WIDTH, fontFamily: FONT_FAMILY }}
     >

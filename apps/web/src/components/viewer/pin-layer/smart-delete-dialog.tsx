@@ -4,12 +4,12 @@ import {
   CONFIRM_DIALOG_CLASS,
   CONFIRM_HEAD_CLASS,
   CONFIRM_TITLE_CLASS,
-  CONFIRM_CLOSE_BTN_CLASS,
   CONFIRM_BODY_CLASS,
   CONFIRM_FOOTER_CLASS,
   CONFIRM_DELETE_BTN_CLASS,
   CONFIRM_KEEP_BTN_CLASS,
 } from "./smart-delete-dialog-styles";
+import { DialogCloseButton } from "../../dialog-close-button";
 import { deleteNodeKeepingOffline } from "./node-change-outbox";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 
@@ -81,18 +81,10 @@ export function SmartDeleteDialog({
     >
       <header className={CONFIRM_HEAD_CLASS}>
         <h2 className={CONFIRM_TITLE_CLASS}>{TITLE_COPY}</h2>
-        <button
-          type="button"
-          aria-label="Close dialog"
-          title="Close"
-          onClick={onClose}
-          className={CONFIRM_CLOSE_BTN_CLASS}
-        >
-          &times;
-        </button>
+        <DialogCloseButton onClick={onClose} label="Close dialog" />
       </header>
       <div className={CONFIRM_BODY_CLASS}>
-        <p className="font-semibold">&quot;{displayName}&quot;?</p>
+        <p className="font-semibold text-[var(--ink)]">&quot;{displayName}&quot;?</p>
         {attachedContent.length > 0 ? (
           <p className="mt-2">
             This node has {attachedContent.join(", ")} attached to it.

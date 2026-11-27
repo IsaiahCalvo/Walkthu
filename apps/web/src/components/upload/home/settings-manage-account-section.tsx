@@ -1,6 +1,8 @@
 "use client";
 
 import { buttonClass } from "./home-control-classes";
+import { DIALOG_BODY, DIALOG_CARD, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE } from "../../dialog-look";
+import { DialogCloseButton } from "../../dialog-close-button";
 import { useState, useTransition } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
@@ -206,33 +208,17 @@ export function ManageAccountSection({
       ) : null}
       {checkoutClientSecret && stripePromise ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-6"
-          style={{ background: "rgba(0,0,0,0.72)" }}
+          className={`z-50 ${DIALOG_SCRIM}`}
           role="dialog"
           aria-modal="true"
+          aria-label="Checkout"
         >
-          <div
-            className="max-h-[90vh] w-full max-w-[720px] overflow-y-auto"
-            style={{
-              border: "1px solid var(--rule)",
-              borderRadius: 8,
-              background: "var(--paper)",
-            }}
-          >
-            <div
-              className="flex items-center justify-between gap-3 px-5 py-4"
-              style={{ borderBottom: "1px solid var(--rule)" }}
-            >
-              <h3 className="text-[15px] font-semibold">Checkout</h3>
-              <button
-                type="button"
-                onClick={() => setCheckoutClientSecret(null)}
-                className={buttonClass("ghost", "md")}
-              >
-                Close
-              </button>
+          <div className={`max-h-[90vh] max-w-[720px] overflow-y-auto ${DIALOG_CARD}`}>
+            <div className={DIALOG_HEAD}>
+              <h3 className={DIALOG_TITLE}>Checkout</h3>
+              <DialogCloseButton onClick={() => setCheckoutClientSecret(null)} />
             </div>
-            <div className="p-4">
+            <div className={DIALOG_BODY}>
               <EmbeddedCheckoutProvider
                 stripe={stripePromise}
                 options={{ clientSecret: checkoutClientSecret }}

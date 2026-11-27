@@ -11,7 +11,8 @@ const TOAST_SHAPE =
 
 export const TOAST = `${TOAST_SHAPE} border-[var(--rule)] bg-[var(--bg-elev-1)]`;
 
-export const TOAST_ERROR = `${TOAST_SHAPE} border-[var(--destructive)] bg-[var(--destructive-bg)]`;
+// Survey's --alert-danger-border: the red at 45%, not the solid red (KAL-851).
+export const TOAST_ERROR = `${TOAST_SHAPE} border-[rgba(239,68,68,0.45)] bg-[var(--destructive-bg)]`;
 
 export const TOAST_ACTION =
   "shrink-0 cursor-pointer font-normal text-[var(--ink-soft)] underline underline-offset-2 hover:text-[var(--ink)]";

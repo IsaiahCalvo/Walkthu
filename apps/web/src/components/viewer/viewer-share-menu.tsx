@@ -78,7 +78,7 @@ export function ViewerShareMenu({
             data-rail-menu=""
             // Opens down from the top bar, right edges lined up, as Survey's
             // export menu does. A short screen scrolls the menu, not the page.
-            className="absolute right-0 top-full z-[90] mt-2 max-h-[calc(100dvh-64px)] w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-float)]"
+            className="absolute right-0 top-full z-[90] mt-2 max-h-[calc(100dvh-64px)] w-56 overflow-y-auto rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)]"
           >
             {guestSession ? null : (
               <button

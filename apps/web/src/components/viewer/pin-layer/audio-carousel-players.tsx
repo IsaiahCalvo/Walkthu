@@ -386,7 +386,7 @@ export function AudioPlayer({
                 setConfirmDeleteOpen(false);
                 onDelete();
               }}
-              className="rounded bg-[var(--destructive)] px-3 py-1 text-[11px] font-medium text-[var(--on-destructive)] hover:brightness-110"
+              className="rounded bg-[var(--danger-fill)] px-3 py-1 text-[11px] font-medium text-[var(--on-destructive)]"
               data-testid="audio-delete-confirm-button"
             >
               Confirm

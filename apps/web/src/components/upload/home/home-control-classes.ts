@@ -25,14 +25,14 @@ export const FIELD = `${FIELD_BASE} placeholder:text-[var(--text-muted)] disable
 export const SELECT_FIELD = `${FIELD_BASE} enabled:hover:shadow-[inset_0_0_0_100px_var(--state-hover)] focus:border-[var(--text-muted)]`;
 
 // Survey's buttons (KAL-789): 6px corners, semibold words, an 11px icon (KAL-810).
-// sm is Survey's 28px page-head button, md its 32px dialog and Settings
-// button, xs a 24px button in a card's own head. A ghost button is an edge
+// sm is Survey's 28px page-head and dialog-footer button, md a 32px button
+// for a roomier form, xs a 24px button in a card's own head. A ghost button is an edge
 // line on whatever sits behind it; the coral one is the page's one main
 // action; the red one deletes. globals.css gives each its hover and press.
 // Disabled, as Survey: the words fade to --disabled-ink, and a filled
 // button drops its fill for the panel's (KAL-810).
 // Each size is one class list, so no two heights or paddings ever fight.
-type ButtonKind = "ghost" | "primary" | "danger" | "danger-outline" | "accent-outline";
+type ButtonKind = "ghost" | "word" | "primary" | "danger" | "danger-outline" | "accent-outline";
 type ButtonSize = "xs" | "sm" | "md";
 const BUTTON_SHAPE =
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border font-semibold leading-none disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] [&_svg]:h-[11px] [&_svg]:w-[11px]";
@@ -42,9 +42,11 @@ const BUTTON_SIZE: Record<ButtonSize, string> = {
   md: "h-8 px-3 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[13px] max-md:h-auto max-md:min-h-[44px] max-md:text-[13px]",
 };
 const BUTTON_KIND: Record<ButtonKind, string> = {
-  ghost: "border-[var(--edge)] text-[var(--ink)]",
+  ghost: "border-[var(--edge)] text-[var(--ink)] disabled:border-[var(--border-1)]",
+  /** Survey's quiet word (btn ghost): no box, grey words that brighten on hover. */
+  word: "border-transparent bg-transparent text-[var(--text-secondary)] enabled:hover:text-[var(--ink)]",
   primary: "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] disabled:border-[var(--border-1)] disabled:bg-[var(--bg-elev-1)]",
-  danger: "border-[var(--destructive)] bg-[var(--destructive)] text-[var(--on-destructive)] disabled:border-[var(--border-1)] disabled:bg-[var(--bg-elev-1)]",
+  danger: "border-[var(--danger-fill)] bg-[var(--danger-fill)] text-[var(--on-destructive)] disabled:border-[var(--border-1)] disabled:bg-[var(--bg-elev-1)]",
   "danger-outline": "border-[var(--danger-text)] text-[var(--danger-text)] disabled:border-[var(--border-1)]",
   /** Survey's Sign in button: a coral line and coral words, no fill. */
   "accent-outline": "border-[var(--accent)] text-[var(--accent)]",

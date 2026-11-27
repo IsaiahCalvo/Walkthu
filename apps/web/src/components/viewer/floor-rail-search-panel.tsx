@@ -500,12 +500,12 @@ export function SearchPanel({
           </div>
         ) : null}
         {!isSearching && query && searchResults.length === 0 ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[var(--text-muted)]">
+          <div className="px-4 py-8 text-center text-[13px] leading-[1.4] text-[var(--text-muted)]">
             No results found
           </div>
         ) : null}
         {!isSearching && !query ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[var(--text-muted)]">
+          <div className="px-4 py-8 text-center text-[13px] leading-[1.4] text-[var(--text-muted)]">
             Enter a search term to find text in the PDF
           </div>
         ) : null}

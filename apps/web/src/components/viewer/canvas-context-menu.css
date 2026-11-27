@@ -1,12 +1,13 @@
 /* The right-click menu on the page and on marks, in Survey's menu look:
    28px rows, 13px words (the shared --menu-* tokens in globals.css), quiet
-   14px icons, rarer rows behind a submenu.
-   Hover and press come from the shared states in globals.css. */
+   14px icons, rarer rows behind a submenu. Survey's card (KAL-851): 160px
+   wide at least, a 1px --border edge and the popover shadow. The hover is the
+   raised grey with a 3px ink bar (globals.css, "Menu rows").
 .canvas-menu {
   position: fixed;
   z-index: 1200;
   box-sizing: border-box;
-  min-width: 200px;
+  min-width: 160px;
   max-width: min(280px, calc(100vw - 16px));
   padding: 4px;
   overflow-x: hidden;
@@ -15,12 +16,12 @@
   border: 1px solid var(--float-hairline, var(--border-1));
   border-radius: 8px;
   background: var(--bg-elev-1);
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--shadow-popover);
   color: var(--text-primary);
   font: var(--menu-font);
 }
 
-.canvas-menu-group { padding: 3px var(--menu-item-pad-x); color: var(--text-secondary); font-size: 11px; }
+.canvas-menu-group { padding: 4px var(--menu-item-pad-x) 2px; color: var(--text-muted); font-size: 11px; font-weight: 600; }
 
 /* Survey top quick-action icon row (Duplicate, Cut, Copy, Paste, Delete) (#440). */
 .canvas-menu-quick {
@@ -52,7 +53,7 @@
 }
 
 .canvas-menu-icon:disabled {
-  color: var(--text-off);
+  color: var(--disabled-ink);
   cursor: not-allowed;
 }
 
@@ -78,8 +79,10 @@
   cursor: pointer;
 }
 
+/* Survey marks the keyboard's row with the raised fill, not a ring. */
 .canvas-menu-row:focus-visible {
-  outline-offset: -2px;
+  outline: none;
+  background-color: var(--bg-elev-3);
 }
 
 .canvas-menu-row[data-open] {
@@ -87,7 +90,7 @@
 }
 
 .canvas-menu-row:disabled {
-  color: var(--text-off);
+  color: var(--disabled-ink);
   cursor: not-allowed;
 }
 
@@ -115,13 +118,15 @@
 .canvas-menu-key {
   flex: none;
   margin-left: 12px;
+  padding-left: 16px;
   color: var(--text-muted);
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 
 .canvas-menu-sep {
   height: 1px;
-  margin: 4px 6px;
+  margin: 4px 0;
   background: var(--border-1);
 }
 

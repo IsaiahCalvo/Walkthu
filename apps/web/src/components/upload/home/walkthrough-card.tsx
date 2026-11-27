@@ -301,7 +301,9 @@ function SelectCheckbox({
       data-testid="walkthrough-card-checkbox"
       data-checked={checked ? "true" : "false"}
       aria-hidden="true"
-      className="absolute left-3 top-3 z-10 inline-flex h-4 w-4 items-center justify-center rounded-[4px] border text-[10px]"
+      // Survey's row check (KAL-851): a 14px box, 1.4px edge, 3px corners, and
+      // a short bar when picked. It keeps a fill and shadow over a white plan.
+      className="absolute left-3 top-3 z-10 inline-flex h-[14px] w-[14px] items-center justify-center rounded-[3px] border-[1.4px]"
       style={{
         borderColor: checked ? "var(--accent)" : "var(--edge)",
         background: checked ? "var(--accent)" : "var(--paper)",
@@ -312,7 +314,9 @@ function SelectCheckbox({
         ...(inline ? { left: 8, top: 8 } : {}),
       }}
     >
-      ✓
+      {checked ? (
+        <span className="block h-[1.6px] w-2 rounded-[1px]" style={{ background: "var(--on-accent)" }} />
+      ) : null}
     </span>
   );
 }
