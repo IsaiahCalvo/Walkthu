@@ -27,11 +27,28 @@ export const STAMP_PRESETS = [
   "APPROVED",
 ] as const;
 
+/** Survey's 12 Drawboard review stamp presets, in menu order. */
+export const REVIEW_STAMP_PRESETS = [
+  "DRAFT ISSUE",
+  "FOR REVIEW",
+  "CHECK PRINT",
+  "PRELIMINARY ISSUE",
+  "APPROVED",
+  "FOR INFORMATION ONLY",
+  "REVISE AND RESUBMIT",
+  "REVISED",
+  "REJECTED",
+  "NOT FOR CONSTRUCTION",
+  "FOR CONSTRUCTION",
+  "AS-BUILT",
+] as const;
+
 export const STAMP_DEFAULT_COLOR = "#e5484d";
 // The words and border scale with the box (stamp-layout.ts); these are the
 // stored values the save check asks for.
 export const STAMP_FONT_PX = 15;
 export const STAMP_BORDER_PX = 2;
+export const STAMP_MAX_TEXT_LEN = 40;
 const STAMP_MIN_WIDTH = 96;
 const STAMP_HEIGHT = 40;
 
@@ -50,7 +67,7 @@ export function stampStroke({
   pageHeight: number;
 }): AnnotationStrokeShape | null {
   const value = text.trim();
-  if (!value || pageWidth <= 0 || pageHeight <= 0) return null;
+  if (!value || value.length > STAMP_MAX_TEXT_LEN || pageWidth <= 0 || pageHeight <= 0) return null;
   // Room for the words at full height: font 0.38 h, border 0.05 h a side,
   // 0.2 h of air a side (stampLayout).
   const widthPx = Math.max(
@@ -94,9 +111,9 @@ function load() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw) as Partial<StampChoice>;
-    // A preset or one of the user's own words (up to 40 letters).
+    // A preset or one of the user's own words (up to STAMP_MAX_TEXT_LEN letters).
     const text =
-      typeof parsed.text === "string" && parsed.text.trim() && parsed.text.length <= 40
+      typeof parsed.text === "string" && parsed.text.trim() && parsed.text.length <= STAMP_MAX_TEXT_LEN
         ? parsed.text.trim()
         : choice.text;
     const color =

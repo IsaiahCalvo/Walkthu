@@ -37,9 +37,9 @@ type ButtonSize = "xs" | "sm" | "md";
 const BUTTON_SHAPE =
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border font-semibold leading-none disabled:cursor-not-allowed disabled:text-[var(--disabled-ink)] [&_svg]:h-[11px] [&_svg]:w-[11px]";
 const BUTTON_SIZE: Record<ButtonSize, string> = {
-  xs: "h-6 min-w-6 px-1.5 text-[11px] pointer-coarse:h-8 pointer-coarse:min-w-8 pointer-coarse:px-2.5 pointer-coarse:text-[12px] max-md:h-auto max-md:min-h-[44px] max-md:min-w-[44px] max-md:px-2.5 max-md:text-[12px]",
-  sm: "h-7 px-2 text-[11px] pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-[13px] max-md:h-auto max-md:min-h-[44px] max-md:px-3 max-md:text-[13px]",
-  md: "h-8 px-3 text-[12px] pointer-coarse:h-10 pointer-coarse:text-[13px] max-md:h-auto max-md:min-h-[44px] max-md:text-[13px]",
+  xs: "h-6 min-w-6 px-1.5 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-2.5 pointer-coarse:text-[12px] max-md:h-auto max-md:min-h-[44px] max-md:min-w-[44px] max-md:px-2.5 max-md:text-[12px]",
+  sm: "h-7 px-2 text-[11px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 pointer-coarse:text-[13px] max-md:h-auto max-md:min-h-[44px] max-md:px-3 max-md:text-[13px]",
+  md: "h-8 px-3 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[13px] max-md:h-auto max-md:min-h-[44px] max-md:text-[13px]",
 };
 const BUTTON_KIND: Record<ButtonKind, string> = {
   ghost: "border-[var(--edge)] text-[var(--ink)]",

@@ -94,7 +94,7 @@ export function TextInput({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       readOnly={readOnly}
-      className={`h-[34px] w-full max-w-[480px] rounded-[6px] px-2.5 text-[13px] ${FIELD}`}
+      className={`h-[34px] w-full max-w-[480px] rounded-[6px] px-2.5 text-[13px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:h-auto max-sm:min-h-[44px] ${FIELD}`}
       style={{
         background: "var(--bg-elev-1)",
         color: readOnly ? "var(--ink-muted)" : "var(--ink)",
@@ -117,7 +117,7 @@ export function SelectInput({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`h-[34px] w-full max-w-[480px] rounded-[6px] px-2 text-[13px] ${SELECT_FIELD}`}
+      className={`h-[34px] w-full max-w-[480px] rounded-[6px] px-2 text-[13px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:h-auto max-sm:min-h-[44px] ${SELECT_FIELD}`}
       style={{
         backgroundColor: "var(--bg-elev-1)",
         color: "var(--ink)",
@@ -145,10 +145,12 @@ export function Segment<T extends string>({
   // a line between picks, 32px picks of 13px words. The chosen pick is
   // raised-2 with heading ink at 600; the others hover and press with the
   // state tints (suite rules). w-fit: the field column is a flex column,
-  // which would stretch the row and leave a wide empty cell.
+  // which would stretch the row and leave a wide empty cell. On narrow
+  // screens (max-sm:) stretch to full width and let labels wrap inside
+  // equal columns so long labels (e.g. "High (128 kbps)") never clip.
   return (
     <div
-      className="inline-flex w-fit max-w-full self-start overflow-hidden rounded-[6px]"
+      className="inline-flex w-fit max-w-full self-start overflow-hidden rounded-[6px] max-sm:flex max-sm:w-full"
       style={{
         background: "var(--bg-elev-1)",
         border: "1px solid var(--border-1)",
@@ -162,7 +164,7 @@ export function Segment<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.id)}
-            className={`min-h-8 whitespace-nowrap px-3 text-[13px] leading-[1.2] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-11 pointer-coarse:text-[14px] ${
+            className={`min-h-8 whitespace-nowrap px-3 text-[13px] leading-[1.2] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:min-h-[44px] max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-normal max-sm:break-words max-sm:px-2 max-sm:py-1.5 max-sm:text-center ${
               active
                 ? "cursor-default bg-[var(--bg-elev-3)] font-semibold text-[var(--text-primary)]"
                 : "cursor-pointer font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -200,7 +202,7 @@ export function Toggle({
       aria-checked={checked}
       data-plain-states=""
       onClick={() => onChange(!checked)}
-      className="switch-row group inline-flex items-center gap-3 text-left"
+      className="switch-row group inline-flex items-center gap-3 text-left pointer-coarse:min-h-[44px] max-sm:min-h-[44px]"
     >
       <span aria-hidden="true" className="switch-track" />
       <span className="text-[13px]" style={{ color: "var(--ink)" }}>

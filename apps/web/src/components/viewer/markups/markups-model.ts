@@ -115,13 +115,18 @@ export function markupMeasure(
   // Without a scale the reading is in paper inches, as the label says.
   const per = scale ? scale.ptPerUnit : 72;
   const units = MEASURE_UNITS[scale ? scale.unit : "in"];
-  const quantity = measure.kind === "area" ? valuePt / (per * per) : valuePt / per;
+  const quantity =
+    measure.kind === "angle"
+      ? valuePt
+      : measure.kind === "area"
+        ? valuePt / (per * per)
+        : valuePt / per;
   return {
     kind: measure.kind,
-    name: { length: "Length", area: "Area", perimeter: "Perimeter" }[measure.kind],
+    name: { length: "Length", area: "Area", perimeter: "Perimeter", angle: "Angle" }[measure.kind],
     text: formatMeasurement(measure.kind, valuePt, scale),
     quantity: Math.round(quantity * 1000) / 1000,
-    unit: measure.kind === "area" ? units.area : units.label,
+    unit: measure.kind === "angle" ? "°" : measure.kind === "area" ? units.area : units.label,
   };
 }
 
@@ -231,7 +236,7 @@ export function markupTotals(rows: ReadonlyArray<MarkupRow>): MarkupTotal[] {
     total.count += 1;
     totals.set(key, total);
   }
-  const order: Record<MeasureKind, number> = { length: 0, area: 1, perimeter: 2 };
+  const order: Record<MeasureKind, number> = { length: 0, area: 1, perimeter: 2, angle: 3 };
   return [...totals.values()]
     .map((total) => ({ ...total, quantity: Math.round(total.quantity * 100) / 100 }))
     .sort((a, b) => (a.kind === b.kind ? a.unit.localeCompare(b.unit) : order[a.kind] - order[b.kind]));

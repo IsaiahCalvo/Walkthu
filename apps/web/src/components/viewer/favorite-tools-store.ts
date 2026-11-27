@@ -86,6 +86,7 @@ const TOOL_IDS: ReadonlySet<ToolId> = new Set([
   "measure-length",
   "measure-area",
   "measure-perimeter",
+  "measure-angle",
 ]);
 
 const TOOL_LABELS: Record<ToolId, string> = {
@@ -109,6 +110,7 @@ const TOOL_LABELS: Record<ToolId, string> = {
   "measure-length": "Measure length",
   "measure-area": "Measure area",
   "measure-perimeter": "Measure perimeter",
+  "measure-angle": "Measure angle",
 };
 
 const DEFAULT_FAVORITES: FavoriteToolPreset[] = [
@@ -153,7 +155,7 @@ export function captureFavoriteToolPreset(
   } else if (tool === "eraser") {
     preset.eraserSettings = { ...strokeStyles.eraser };
   } else if (tool === "text" || tool === "callout") {
-    preset.strokeStyle = { ...strokeStyles.text };
+    preset.strokeStyle = { ...styleForTool(strokeStyles, tool) };
   } else if (tool === "place-node") {
     preset.nodeTypeId = selectedNodeTypeId;
   }

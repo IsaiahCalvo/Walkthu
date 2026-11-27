@@ -45,12 +45,14 @@ export const SHAPE_STYLE_TOOLS = [
   "measure-length",
   "measure-area",
   "measure-perimeter",
+  "measure-angle",
 ] as const;
 export type ShapeStyleTool = (typeof SHAPE_STYLE_TOOLS)[number];
 export type StrokeStyleState = {
   pen: StrokeToolStyle;
   highlighter: StrokeToolStyle;
   text: StrokeToolStyle;
+  callout: StrokeToolStyle;
   shapes: Record<ShapeStyleTool, StrokeToolStyle>;
   eraser: EraserSettings;
 };
@@ -72,6 +74,7 @@ export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
   highlighter: { color: "#ffff00", widthPx: 26.667, opacity: 0.5, lineStyle: "solid" },
   // Survey's text starts at 16 pt.
   text: { color: "#000000", widthPx: 21.333, opacity: 1, lineStyle: "solid" },
+  callout: { color: "#000000", widthPx: 21.333, opacity: 1, lineStyle: "solid" },
   // Survey starts every shape at 2 pt red.
   // The Arrow ends in Survey's open arrow.
   shapes: Object.fromEntries(
@@ -94,12 +97,13 @@ export const DEFAULT_STROKE_STYLE_STATE: StrokeStyleState = {
 
 /**
  * The style a tool draws with: a shape tool's own, the highlighter's or the
- * text tools', and the pen's for everything else.
+ * text/callout tools', and the pen's for everything else.
  */
 export function styleForTool(state: StrokeStyleState, tool: string): StrokeToolStyle {
   if (isShapeStyleTool(tool)) return state.shapes[tool];
   if (tool === "highlighter" || tool === "text-highlight") return state.highlighter;
-  if (tool === "text" || tool === "callout") return state.text;
+  if (tool === "callout") return state.callout;
+  if (tool === "text") return state.text;
   return state.pen;
 }
 
@@ -111,6 +115,7 @@ export type StrokeStyleStore = {
   setPenStyle: (patch: Partial<StrokeToolStyle>) => void;
   setHighlighterStyle: (patch: Partial<StrokeToolStyle>) => void;
   setTextStyle: (patch: Partial<StrokeToolStyle>) => void;
+  setCalloutStyle: (patch: Partial<StrokeToolStyle>) => void;
   /** Sets the style of the tool styleForTool reads for it. */
   setToolStyle: (tool: string, patch: Partial<StrokeToolStyle>) => void;
   setEraserSettings: (patch: Partial<EraserSettings>) => void;
@@ -142,6 +147,9 @@ export function createStrokeStyleStore(
     setTextStyle(patch) {
       update({ ...state, text: sanitizeToolStyle({ ...state.text, ...patch }, DEFAULT_STROKE_STYLE_STATE.text) });
     },
+    setCalloutStyle(patch) {
+      update({ ...state, callout: sanitizeToolStyle({ ...state.callout, ...patch }, DEFAULT_STROKE_STYLE_STATE.callout) });
+    },
     setToolStyle(tool, patch) {
       if (isShapeStyleTool(tool)) {
         update({
@@ -153,7 +161,9 @@ export function createStrokeStyleStore(
         });
       } else if (tool === "highlighter" || tool === "text-highlight") {
         store.setHighlighterStyle(patch);
-      } else if (tool === "text" || tool === "callout") {
+      } else if (tool === "callout") {
+        store.setCalloutStyle(patch);
+      } else if (tool === "text") {
         store.setTextStyle(patch);
       } else {
         store.setPenStyle(patch);
@@ -173,6 +183,7 @@ export function sanitizeStrokeStyleState(raw: unknown): StrokeStyleState {
     pen: sanitizeToolStyle(state.pen, DEFAULT_STROKE_STYLE_STATE.pen),
     highlighter: sanitizeToolStyle(state.highlighter, DEFAULT_STROKE_STYLE_STATE.highlighter),
     text: sanitizeToolStyle(state.text, DEFAULT_STROKE_STYLE_STATE.text),
+    callout: sanitizeToolStyle(state.callout ?? state.text, DEFAULT_STROKE_STYLE_STATE.callout),
     shapes: Object.fromEntries(
       SHAPE_STYLE_TOOLS.map((tool) => [
         tool,
@@ -259,6 +270,17 @@ function sanitizeTextFormat(raw: unknown): { textFormat?: TextFormat } {
           ? value.borderColor
           : undefined,
     borderWidth: typeof value.borderWidth === "number" ? value.borderWidth : undefined,
+    arrowheadStyle: typeof value.arrowheadStyle === "string" ? value.arrowheadStyle : undefined,
+    lineStyle:
+      value.lineStyle === "solid" ||
+      value.lineStyle === "dashed" ||
+      value.lineStyle === "dotted" ||
+      value.lineStyle === "longDash" ||
+      value.lineStyle === "dashDot" ||
+      value.lineStyle === "cloud"
+        ? value.lineStyle
+        : undefined,
+    cloudIntensity: typeof value.cloudIntensity === "number" ? value.cloudIntensity : undefined,
   });
   return format ? { textFormat: format } : {};
 }

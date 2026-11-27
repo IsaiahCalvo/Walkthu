@@ -169,17 +169,18 @@ export function TemplateAppearanceEditor({
                   }}
                 />
               ) : (
-                <div className="flex min-w-0 items-center gap-1">
+                <div className="flex min-w-0 items-center gap-1 max-sm:items-start">
                   <div
-                    className={`rename-target block min-w-0 flex-1 origin-left cursor-text truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-150 ${
+                    className={`rename-target block min-w-0 flex-1 origin-left cursor-text truncate border-b border-transparent p-0 pb-[2px] text-[13px] font-semibold leading-tight transition-[transform,color,border-color] duration-150 max-sm:overflow-visible max-sm:whitespace-normal max-sm:break-words max-sm:[text-overflow:clip] ${
                       selectedType ? "hover:border-[var(--edge)]" : ""
                     }`}
                     style={{ color: "var(--ink)" }}
-                    title={
+                    data-tip={
                       selectedType
-                        ? "Double-click to rename category"
+                        ? `${selectedType.name} — Double-click to rename`
                         : undefined
                     }
+                    data-tip-side="below"
                     onDoubleClick={() => {
                       if (selectedType) onStartRename(selectedType);
                     }}
@@ -219,7 +220,7 @@ export function TemplateAppearanceEditor({
                 maxLength={2}
                 onChange={(event) => onGlyphChange(event.target.value)}
                 disabled={Boolean(selectedType?.iconSignedUrl)}
-                className="w-12 rounded-[6px] border bg-transparent px-2 py-1.5 text-center font-mono text-[14px] focus:outline-none disabled:opacity-40"
+                className="w-12 rounded-[6px] border bg-transparent px-2 py-1.5 text-center font-mono text-[14px] focus:outline-none disabled:opacity-40 pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
                 style={{
                   borderColor: "var(--rule)",
                   color: "var(--ink)",
@@ -229,7 +230,7 @@ export function TemplateAppearanceEditor({
                 type="button"
                 disabled={uploadingIcon || !selectedType}
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 ${GHOST}`}
+                className={`flex-1 rounded-[6px] border px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-50 pointer-coarse:min-h-[44px] max-md:min-h-[44px] ${GHOST}`}
                 style={{ borderColor: "var(--rule)" }}
               >
                 {uploadingIcon
@@ -254,7 +255,7 @@ export function TemplateAppearanceEditor({
                 <button
                   type="button"
                   onClick={() => onFramingOpenChange(true)}
-                  className={`rounded-[6px] border px-3 py-1.5 text-[12px] transition-[border-color,box-shadow,background-color] duration-700 ease-out ${GHOST}`}
+                  className={`rounded-[6px] border px-3 py-1.5 text-[12px] transition-[border-color,box-shadow,background-color] duration-700 ease-out pointer-coarse:min-h-[44px] max-md:min-h-[44px] ${GHOST}`}
                   style={{
                     borderColor: pulseAdjustIconButton
                       ? "var(--accent)"
@@ -276,7 +277,7 @@ export function TemplateAppearanceEditor({
                     type="button"
                     disabled={pending}
                     onClick={onClearIcon}
-                    className="cursor-pointer underline-offset-2 hover:underline active:opacity-70 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center underline-offset-2 hover:underline active:opacity-70 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
                     style={{ color: "var(--danger-text)" }}
                   >
                     Remove
@@ -293,7 +294,7 @@ export function TemplateAppearanceEditor({
             <button
               type="button"
               onClick={onResetAppearance}
-              className={`inline-flex items-center justify-center rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] max-md:min-h-[44px] max-md:min-w-[44px] max-md:px-3 ${GHOST}`}
+              className={`inline-flex items-center justify-center rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:px-3 max-md:min-h-[44px] max-md:min-w-[44px] max-md:px-3 ${GHOST}`}
             >
               Reset
             </button>
@@ -387,7 +388,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onCancelEdits}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className={`inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40 max-md:min-h-[44px] ${GHOST}`}
+            className={`inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-40 pointer-coarse:min-h-[44px] max-md:min-h-[44px] ${GHOST}`}
           >
             Cancel
           </button>
@@ -395,7 +396,7 @@ export function TemplateAppearanceEditor({
             type="button"
             onClick={onSaveAppearance}
             disabled={pending || !isAppearanceDirty || !selectedType}
-            className="inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed max-md:min-h-[44px]"
+            className="inline-flex items-center justify-center rounded-[6px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-30 cursor-pointer bg-[var(--accent)] text-[var(--on-accent)] disabled:cursor-not-allowed pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
           >
             {pending ? "Saving…" : "Save"}
           </button>

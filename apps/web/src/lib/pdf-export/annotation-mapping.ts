@@ -177,6 +177,8 @@ export function mapSourceAnnotation(
     }];
   }
 
+  const uniformBlend = (stroke as { blendMode?: string }).blendMode === "uniform";
+
   if (stroke.textMarkup) {
     const bands = stroke.textMarkup.quads.map((quad) => ({
       leftPct: quad[0].xPct,
@@ -196,7 +198,9 @@ export function mapSourceAnnotation(
       color: stroke.color,
       opacity: stroke.opacity,
       bands,
-      ...(stroke.textMarkup.kind === "highlight" ? {} : { markupKind: stroke.textMarkup.kind }),
+      ...(stroke.textMarkup.kind === "highlight"
+        ? { blendMode: uniformBlend ? ("Normal" as const) : ("Multiply" as const) }
+        : { markupKind: stroke.textMarkup.kind }),
       contents: stroke.textMarkup.text,
     }];
   }
@@ -287,6 +291,8 @@ export function mapSourceAnnotation(
     return mapped;
   }
 
+  const highlighterMultiply = source.kind === "highlighter" && !uniformBlend;
+
   // 2) Post-erase outline → filled polygon.
   if (stroke.geometry.type === "outline") {
     const mapped: ExportAnnotation[] = [];
@@ -306,6 +312,7 @@ export function mapSourceAnnotation(
         fill: stroke.color,
         strokeWidthPx: stroke.widthPx,
         opacity: stroke.opacity,
+        ...(highlighterMultiply ? { blendMode: "Multiply" as const } : {}),
         });
       }
     }
@@ -337,6 +344,7 @@ export function mapSourceAnnotation(
     strokeWidthPx: stroke.widthPx,
     opacity: stroke.opacity,
     ...(hasPenWidths ? { penWidths: [...stroke.penWidths!] } : {}),
+    ...(highlighterMultiply ? { blendMode: "Multiply" as const } : {}),
   }];
 }
 

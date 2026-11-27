@@ -4,6 +4,7 @@ import {
   TextAlignment,
   type PDFDocument,
   type PDFFont,
+  type PDFRef,
 } from "pdf-lib";
 import type { AdapterContext } from "./adapters";
 import type { ExportText } from "./export-annotation";
@@ -15,9 +16,19 @@ import {
 import { pdfNumberToken as n } from "./appearance-stream";
 import { unicodeTextImage } from "./unicode-text-appearance";
 import { textBoxFrame } from "@/lib/text-format";
+import {
+  cloudCommands,
+  cloudFillCommands,
+  DEFAULT_CLOUD_INTENSITY,
+} from "@/lib/markup-geometry/cloud";
+import type { CloudCommand } from "@/vendor/survey-cloud/pdfAnnotationAppearance";
 
 const fonts = new WeakMap<PDFDocument, Map<StandardFonts, PDFFont>>();
-function getFont(annotation: ExportText, ctx: AdapterContext) {
+
+export function getStandardTextFont(
+  annotation: ExportText,
+  ctx: AdapterContext,
+): PDFFont {
   const f = annotation.format,
     index = (f?.bold ? 1 : 0) + (f?.italic ? 2 : 0);
   const names =
@@ -49,6 +60,110 @@ function getFont(annotation: ExportText, ctx: AdapterContext) {
   return font;
 }
 
+export function layoutFreeTextCommands(
+  a: ExportText,
+  ctx: AdapterContext,
+  font: PDFFont,
+  w: number,
+  h: number,
+  fontSize: number,
+  pad: number,
+): { commands: string[]; image: PDFRef | null } {
+  const format = a.format;
+  const alignment =
+    format?.textAlign === "center"
+      ? TextAlignment.Center
+      : format?.textAlign === "right"
+        ? TextAlignment.Right
+        : TextAlignment.Left;
+  const supported = new Set(font.getCharacterSet());
+  const needBrowserFont = [...a.value].some(
+    (char) =>
+      char !== "\n" && char !== "\r" && !supported.has(char.codePointAt(0)!),
+  );
+  const image =
+    needBrowserFont && typeof OffscreenCanvas !== "undefined"
+      ? unicodeTextImage(ctx.pdfDoc, a, w, h, fontSize, pad)
+      : null;
+  if (image) {
+    return {
+      commands: ["/Text gs", `q ${n(w)} 0 0 ${n(h)} 0 0 cm /Glyphs Do Q`],
+      image,
+    };
+  }
+  const safeValue = needBrowserFont
+    ? [...a.value]
+        .map((char) =>
+          char === "\n" || char === "\r" || supported.has(char.codePointAt(0)!)
+            ? char
+            : "?",
+        )
+        .join("")
+    : a.value;
+  const layout = layoutMultilineText(safeValue, {
+    font,
+    fontSize,
+    alignment,
+    bounds: {
+      x: pad,
+      y: pad,
+      width: Math.max(1, w - 2 * pad),
+      height: Math.max(1, h - 2 * pad),
+    },
+  });
+  const spare = Math.max(
+    0,
+    h - 2 * pad - layout.lines.length * layout.lineHeight,
+  );
+  const dy =
+    format?.verticalAlign === "middle"
+      ? spare / 2
+      : format?.verticalAlign === "bottom"
+        ? spare
+        : 0;
+  const color = cssColorToRgbTriplet(a.color).map(n).join(" ");
+  const commands = ["/Text gs", color + " rg", color + " RG"];
+  for (const line of layout.lines) {
+    const y = line.y - dy;
+    commands.push(
+      `BT /F0 ${n(fontSize)} Tf 1 0 0 1 ${n(line.x)} ${n(y)} Tm ${line.encoded.toString()} Tj ET`,
+    );
+    for (const enabled of [
+      format?.underline ? -0.1 : null,
+      format?.strike ? 0.3 : null,
+    ]) {
+      if (enabled === null) continue;
+      commands.push(
+        `${n(fontSize / 16)} w ${n(line.x)} ${n(y + fontSize * enabled)} m ${n(line.x + line.width)} ${n(y + fontSize * enabled)} l S`,
+      );
+    }
+  }
+  return { commands, image: null };
+}
+
+function localCloudPath(commands: CloudCommand[], paint: string): string {
+  return commands
+    .map((command) =>
+      command[0] === "M"
+        ? `${n(command[1])} ${n(command[2])} m`
+        : command[0] === "L"
+          ? `${n(command[1])} ${n(command[2])} l`
+          : command[0] === "C"
+            ? `${n(command[1])} ${n(command[2])} ${n(command[3])} ${n(command[4])} ${n(command[5])} ${n(command[6])} c`
+            : "h",
+    )
+    .concat(paint)
+    .join("\n");
+}
+
+function rotatedBorderDash(lineStyle: string | undefined, w: number): string {
+  if (lineStyle === "dashed") return `[${n(w * 4)} ${n(w * 2.5)}] 0 d`;
+  if (lineStyle === "dotted") return `[${n(w)} ${n(w * 2.5)}] 0 d`;
+  if (lineStyle === "longDash") return `[${n(w * 6.5)} ${n(w * 3)}] 0 d`;
+  if (lineStyle === "dashDot") return `[${n(w * 5.5)} ${n(w * 2)} ${n(w)} ${n(w * 2)}] 0 d`;
+  return "[] 0 d";
+}
+
 export function rotatedTextAppearance(a: ExportText, ctx: AdapterContext) {
   const corners = a.corners?.map((p) =>
     pctPointToPdfPoint(p, ctx.media, ctx.rotation),
@@ -70,82 +185,70 @@ export function rotatedTextAppearance(a: ExportText, ctx: AdapterContext) {
     bl!.x - x1,
     bl!.y - y1,
   ];
-  const font = getFont(a, ctx),
+  const font = getStandardTextFont(a, ctx),
     fontSize = cssPixelsToPdfPoints(a.fontSizePx, ctx.userUnit),
     pad = cssPixelsToPdfPoints(2, ctx.userUnit);
-  const format = a.format,
-    alignment =
-      format?.textAlign === "center"
-        ? TextAlignment.Center
-        : format?.textAlign === "right"
-          ? TextAlignment.Right
-          : TextAlignment.Left;
-  const frame = textBoxFrame("text", a.color, format),
-    commands = [
-      `q ${matrix.map(n).join(" ")} cm`,
-      `0 0 ${n(w)} ${n(h)} re W n`,
-    ];
-  if (frame.fill)
+  const format = a.format as
+    | (NonNullable<ExportText["format"]> & { lineStyle?: string; cloudIntensity?: number })
+    | undefined;
+  const frame = textBoxFrame("text", a.color, format);
+  const isCloud = format?.lineStyle === "cloud" && Boolean(frame.border);
+  const cloudIntensity =
+    typeof format?.cloudIntensity === "number" && Number.isFinite(format.cloudIntensity)
+      ? Math.max(1, Math.min(20, format.cloudIntensity))
+      : DEFAULT_CLOUD_INTENSITY;
+  const borderWidth = frame.border
+    ? cssPixelsToPdfPoints(frame.border.widthPx, ctx.userUnit)
+    : 0;
+  const localBoxCorners = [
+    { x: 0, y: h },
+    { x: w, y: h },
+    { x: w, y: 0 },
+    { x: 0, y: 0 },
+  ];
+  const cloudOutline = isCloud
+    ? cloudCommands("rect", localBoxCorners, cloudIntensity, borderWidth, 1)
+    : null;
+  const cloudInterior =
+    isCloud && frame.fill
+      ? cloudFillCommands("rect", localBoxCorners, cloudIntensity, borderWidth, 1)
+      : null;
+
+  const commands = [`q ${matrix.map(n).join(" ")} cm`];
+  if (!cloudOutline) {
+    commands.push(`0 0 ${n(w)} ${n(h)} re W n`);
+  }
+  if (frame.fill) {
     commands.push(
       "/Fill gs",
       cssColorToRgbTriplet(frame.fill.color).map(n).join(" ") + " rg",
-      `0 0 ${n(w)} ${n(h)} re f`,
+      cloudInterior ? localCloudPath(cloudInterior, "f") : `0 0 ${n(w)} ${n(h)} re f`,
     );
-  if (frame.border)
+  }
+  if (frame.border) {
     commands.push(
       "/Border gs",
       cssColorToRgbTriplet(frame.border.color).map(n).join(" ") + " RG",
-      `${n(cssPixelsToPdfPoints(frame.border.widthPx, ctx.userUnit))} w 0 0 ${n(w)} ${n(h)} re S`,
+      `${n(borderWidth)} w`,
+      "1 J 1 j",
+      cloudOutline
+        ? `[] 0 d\n${localCloudPath(cloudOutline, "S")}`
+        : `${rotatedBorderDash(format?.lineStyle, borderWidth)}\n0 0 ${n(w)} ${n(h)} re S`,
     );
-  const supported = new Set(font.getCharacterSet());
-  const needBrowserFont = [...a.value].some(
-    (char) =>
-      char !== "\n" && char !== "\r" && !supported.has(char.codePointAt(0)!),
+  }
+  const { commands: textCommands, image } = layoutFreeTextCommands(
+    a,
+    ctx,
+    font,
+    w,
+    h,
+    fontSize,
+    pad,
   );
-  const image = needBrowserFont
-    ? unicodeTextImage(ctx.pdfDoc, a, w, h, fontSize, pad)
-    : null;
-  if (image) {
-    commands.push("/Text gs", `q ${n(w)} 0 0 ${n(h)} 0 0 cm /Glyphs Do Q`);
+  if (cloudOutline) {
+    commands.push(`q 0 0 ${n(w)} ${n(h)} re W n`, ...textCommands, "Q");
   } else {
-    const layout = layoutMultilineText(a.value, {
-      font,
-      fontSize,
-      alignment,
-      bounds: {
-        x: pad,
-        y: pad,
-        width: Math.max(1, w - 2 * pad),
-        height: Math.max(1, h - 2 * pad),
-      },
-    });
-    const spare = Math.max(
-      0,
-      h - 2 * pad - layout.lines.length * layout.lineHeight,
-    );
-    const dy =
-      format?.verticalAlign === "middle"
-        ? spare / 2
-        : format?.verticalAlign === "bottom"
-          ? spare
-          : 0;
-    const color = cssColorToRgbTriplet(a.color).map(n).join(" ");
-    commands.push("/Text gs", color + " rg", color + " RG");
-    for (const line of layout.lines) {
-      const y = line.y - dy;
-      commands.push(
-        `BT /F0 ${n(fontSize)} Tf 1 0 0 1 ${n(line.x)} ${n(y)} Tm ${line.encoded.toString()} Tj ET`,
-      );
-      for (const enabled of [
-        format?.underline ? -0.1 : null,
-        format?.strike ? 0.3 : null,
-      ]) {
-        if (enabled === null) continue;
-        commands.push(
-          `${n(fontSize / 16)} w ${n(line.x)} ${n(y + fontSize * enabled)} m ${n(line.x + line.width)} ${n(y + fontSize * enabled)} l S`,
-        );
-      }
-    }
+    commands.push(...textCommands);
   }
   commands.push("Q");
   const gs = (opacity: number) => ({
