@@ -4,7 +4,6 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { DialogCloseButton } from "@/components/dialog-close-button";
 import {
-  DIALOG_BODY,
   DIALOG_CARD,
   DIALOG_FOOT,
   DIALOG_HEAD,
@@ -98,17 +97,20 @@ export function ConfirmDialog({
         }}
         className={`${DIALOG_CARD} max-w-[380px]`}
       >
+        {/* Survey's DialogCard: the message sits in the head, 8px under the title. */}
         <div className={DIALOG_HEAD}>
-          <h2 id="confirm-dialog-title" className={DIALOG_TITLE}>
-            {options.title}
-          </h2>
+          <div className="min-w-0">
+            <h2 id="confirm-dialog-title" className={DIALOG_TITLE}>
+              {options.title}
+            </h2>
+            {options.message ? (
+              <p id="confirm-dialog-message" className={DIALOG_SUB}>
+                {options.message}
+              </p>
+            ) : null}
+          </div>
           <DialogCloseButton onClick={onCancel} />
         </div>
-        {options.message ? (
-          <p id="confirm-dialog-message" className={`${DIALOG_BODY} ${DIALOG_SUB} mt-0`}>
-            {options.message}
-          </p>
-        ) : null}
         <div className={DIALOG_FOOT}>
           <button type="button" onClick={onCancel} className={buttonClass("ghost")}>
             Cancel

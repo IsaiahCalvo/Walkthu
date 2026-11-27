@@ -228,10 +228,10 @@ describe("tooltip placing", () => {
     expect(pickTooltipSide(rect(0, 300, 240, 40), viewport)).toBe("below");
   });
 
-  it("centres the chip on its control", () => {
+  it("centres the chip on its control, 10px off it above and below as Survey", () => {
     expect(placeTooltip(rect(500, 10, 40, 40), { width: 80, height: 24 }, viewport, "below")).toEqual({
       left: 480,
-      top: 58,
+      top: 60,
     });
     expect(placeTooltip(rect(8, 300, 40, 40), { width: 80, height: 24 }, viewport, "right")).toEqual({
       left: 56,

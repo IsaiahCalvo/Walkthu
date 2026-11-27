@@ -69,7 +69,7 @@ export function AvatarMenu({ user, onOpenSettings }: Props) {
           // and later in the tree, so without it the page painted over this
           // panel and the menu could not be seen or clicked.
           // Survey's menu look (KAL-789), as the walkthrough card menu.
-          className="absolute right-0 top-8 z-[90] w-56 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-float)] pointer-coarse:top-11 max-md:top-11"
+          className="absolute right-0 top-8 z-[90] w-56 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-popover)] pointer-coarse:top-11 max-md:top-11"
           role="menu"
         >
           <div className="px-2.5 py-1.5">

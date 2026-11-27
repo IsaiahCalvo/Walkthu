@@ -206,16 +206,13 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
 
       <div
         aria-live="polite"
-        className={`fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-[6px] border px-4 py-2 text-[12px] shadow-lg transition-[opacity,translate] duration-[var(--motion-toast)] ease-[var(--ease-out)] ${
+        // Survey's one toast look (toast-look.ts, KAL-851): panel grey, a thin
+        // line, 8px corners, 13px medium words at the bottom centre.
+        className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-[8px] border border-[var(--rule)] bg-[var(--bg-elev-1)] px-3.5 py-[9px] text-[13px] font-medium leading-[1.45] text-[var(--ink)] shadow-[0_12px_30px_rgba(0,0,0,0.5)] transition-[opacity,translate] duration-[var(--motion-toast)] ease-[var(--ease-out)] ${
           iconOnlyNotice
             ? "translate-y-0 opacity-100"
-            : "pointer-events-none translate-y-3 opacity-0"
+            : "pointer-events-none translate-y-2 opacity-0"
         }`}
-        style={{
-          background: "var(--paper)",
-          borderColor: "var(--accent)",
-          color: "var(--ink)",
-        }}
       >
         Node set to icon only
       </div>

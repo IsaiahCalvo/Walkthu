@@ -1,4 +1,14 @@
 import { useRef, type PointerEvent } from "react";
+import {
+  DIALOG_BODY,
+  DIALOG_CARD,
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_SCRIM,
+  DIALOG_SUB,
+  DIALOG_TITLE,
+  buttonClass,
+} from "../../dialog-look";
 
 // Drag-to-pan + slider-to-scale icon framing editor. Modal-style; commits
 // state via parent callbacks on every change so the live <NodePin> preview
@@ -73,28 +83,22 @@ export function IconFramingModal({
     <div
       role="dialog"
       aria-label="Adjust icon framing"
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: "rgba(0,0,0,0.65)" }}
+      className={`z-50 ${DIALOG_SCRIM}`}
       onClick={onClose}
     >
       <div
-        className="rounded-[6px] border p-6"
-        style={{
-          background: "var(--paper)",
-          borderColor: "var(--rule-strong)",
-          width: 320,
-        }}
+        className={`max-w-[320px] ${DIALOG_CARD}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3
-          className="mb-1 text-[11px] font-semibold"
-          style={{ color: "var(--ink-quiet)" }}
-        >
-          Adjust icon
-        </h3>
-        <p className="mb-4 text-[12px]" style={{ color: "var(--ink-muted)" }}>
-          Drag the icon to pan. Use the slider to zoom.
-        </p>
+        <div className={DIALOG_HEAD}>
+          <div className="min-w-0">
+            <h3 className={DIALOG_TITLE}>Adjust icon</h3>
+            <p className={DIALOG_SUB}>
+              Drag the icon to pan. Use the slider to zoom.
+            </p>
+          </div>
+        </div>
+        <div className={DIALOG_BODY}>
         <div className="flex justify-center">
           <div
             ref={previewRef}
@@ -180,7 +184,8 @@ export function IconFramingModal({
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
+        </div>
+        <div className={`${DIALOG_FOOT} justify-between`}>
           <button
             type="button"
             onClick={() => {
@@ -188,16 +193,14 @@ export function IconFramingModal({
               setOffsetY(0);
               setScale(1);
             }}
-            className="text-[12px] pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
-            style={{ color: "var(--ink-muted)" }}
+            className={buttonClass("word")}
           >
             Recenter
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[6px] px-4 py-1.5 text-[12px] font-medium pointer-coarse:min-h-[44px] max-md:min-h-[44px]"
-            style={{ background: "var(--accent)", color: "var(--on-accent)" }}
+            className={buttonClass("primary")}
           >
             Done
           </button>

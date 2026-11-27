@@ -70,7 +70,7 @@ export function PageGridButton({
         <div
           role="menu"
           aria-label="Page grid"
-          className={`absolute ${menuPlace} z-[90] w-44 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-float)]`}
+          className={`absolute ${menuPlace} z-[90] w-44 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]`}
         >
           {[{ id: "off" as const, label: "No grid", hint: "" }, ...PAGE_GRID_SIZES].map((option) => (
             <button

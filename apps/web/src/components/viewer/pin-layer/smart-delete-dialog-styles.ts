@@ -1,24 +1,28 @@
-// Confirm dialog class fragments — light surface palette.
+// The node delete confirm wears Survey's DialogCard look, the same one every
+// Walkthru dialog uses (KAL-851): scrim under an 8px blur, a 10px card with a
+// line border, a 16px bold title, and a footer on the well grey.
+import {
+  DIALOG_CLOSE,
+  DIALOG_FOOT,
+  DIALOG_HEAD,
+  DIALOG_NATIVE,
+  DIALOG_TITLE,
+  buttonClass,
+} from "../../dialog-look";
 
-export const CONFIRM_DIALOG_CLASS =
-  "fixed left-1/2 top-1/2 w-[360px] max-w-[90vw] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-[var(--surface-card)] text-[var(--text-on-surface)] shadow-[0_10px_40px_rgba(0,0,0,0.4)] backdrop:bg-[rgba(15,17,21,0.85)] backdrop:backdrop-blur-md";
+export const CONFIRM_DIALOG_CLASS = `w-[360px] ${DIALOG_NATIVE}`;
 
-export const CONFIRM_HEAD_CLASS =
-  "flex items-center justify-between gap-3 px-5 pt-5 pb-3 border-b-[1px] border-[var(--divider-on-surface)]";
+export const CONFIRM_HEAD_CLASS = DIALOG_HEAD;
 
-export const CONFIRM_TITLE_CLASS = "text-[15px] font-semibold leading-[1.2]";
+export const CONFIRM_TITLE_CLASS = DIALOG_TITLE;
 
-export const CONFIRM_CLOSE_BTN_CLASS =
-  "flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-on-surface-muted)] hover:bg-[var(--surface-hover)] transition-colors";
+export const CONFIRM_CLOSE_BTN_CLASS = DIALOG_CLOSE;
 
 export const CONFIRM_BODY_CLASS =
-  "px-5 py-4 text-[13px] leading-[1.5] text-[var(--text-on-surface)]";
+  "px-[18px] pb-4 text-[12px] leading-[1.5] text-[var(--ink-soft)]";
 
-export const CONFIRM_FOOTER_CLASS =
-  "flex justify-end gap-3 px-5 pt-3 pb-5";
+export const CONFIRM_FOOTER_CLASS = DIALOG_FOOT;
 
-export const CONFIRM_DELETE_BTN_CLASS =
-  "rounded-md bg-[var(--destructive)] px-4 py-2 text-[13px] font-semibold text-[var(--on-destructive)] transition-colors hover:brightness-110";
+export const CONFIRM_DELETE_BTN_CLASS = buttonClass("danger");
 
-export const CONFIRM_KEEP_BTN_CLASS =
-  "rounded-md border border-[var(--divider-on-surface)] bg-transparent px-4 py-2 text-[13px] font-semibold text-[var(--text-on-surface)] transition-colors hover:bg-[var(--surface-hover)]";
+export const CONFIRM_KEEP_BTN_CLASS = buttonClass("ghost");

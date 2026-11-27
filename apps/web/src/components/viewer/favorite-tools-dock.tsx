@@ -1230,7 +1230,7 @@ export function FavoriteToolsDock({
                                     setPendingDeleteToolSetId(null);
                                     setToolSetActionsId(null);
                                   }}
-                                  className="flex h-6 w-6 items-center justify-center rounded bg-[var(--destructive)] text-[var(--on-destructive)] hover:opacity-85"
+                                  className="flex h-6 w-6 items-center justify-center rounded bg-[var(--danger-fill)] text-[var(--on-destructive)]"
                                 >
                                   <MorphIcon
                                     icon={Check}

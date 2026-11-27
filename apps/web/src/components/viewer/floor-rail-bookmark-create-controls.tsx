@@ -18,6 +18,8 @@ import {
   newGroupBookmarkDraft,
   type GroupBookmarkDraft,
 } from "./floor-rail-bookmarks-model";
+import { DIALOG_BODY, DIALOG_CARD, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE } from "../dialog-look";
+import { DialogCloseButton } from "../dialog-close-button";
 import { RailIcon } from "./floor-rail-icons";
 import { RAIL_TEXT_MUTED } from "./floor-rail-bookmark-styles";
 
@@ -227,7 +229,7 @@ function ModalShell({
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-[rgba(0,0,0,0.7)]"
+      className={`z-[10000] ${DIALOG_SCRIM}`}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -238,25 +240,15 @@ function ModalShell({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="max-h-[80vh] w-[90%] max-w-[600px] overflow-y-auto rounded-lg border border-[var(--border-1)] bg-[var(--bg-chrome)] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
+        className={`max-h-[80vh] max-w-[600px] overflow-y-auto ${DIALOG_CARD}`}
       >
-        <div className="mb-5 flex items-center justify-between">
-          <h3
-            id={titleId}
-            className="m-0 text-[18px] font-semibold text-[var(--text-primary)]"
-          >
+        <div className={DIALOG_HEAD}>
+          <h3 id={titleId} className={`m-0 ${DIALOG_TITLE}`}>
             {title}
           </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)]"
-          >
-            <RailIcon name="close" size={18} color={RAIL_TEXT_MUTED} />
-          </button>
+          <DialogCloseButton onClick={onClose} label="Close dialog" />
         </div>
-        {children}
+        <div className={DIALOG_BODY}>{children}</div>
       </div>
     </div>
   );

@@ -126,7 +126,7 @@ export function ZoomFitMenu({
           data-testid="fit-menu"
           role={viewCard ? "dialog" : undefined}
           aria-label={viewCard ? "View" : undefined}
-          className="absolute z-[200] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-float)]"
+          className="absolute z-[200] rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] p-1 shadow-[var(--shadow-popover)]"
           style={
             activeMenuStyle ??
             (railOpen

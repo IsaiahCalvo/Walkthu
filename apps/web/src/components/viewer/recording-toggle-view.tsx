@@ -127,7 +127,7 @@ export function RecordingToggleView({
             onClick={onStop}
             disabled={isPending}
             aria-label="Stop Walkthrough"
-            className="rounded-md border border-[var(--destructive)] bg-[var(--destructive)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-destructive)] disabled:opacity-60 max-sm:min-h-[44px] pointer-coarse:min-h-[44px]"
+            className="rounded-md border border-[var(--danger-fill)] bg-[var(--danger-fill)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-destructive)] disabled:opacity-60 max-sm:min-h-[44px] pointer-coarse:min-h-[44px]"
           >
             Stop<span className="max-sm:hidden"> Walkthrough</span>
           </button>

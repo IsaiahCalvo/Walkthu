@@ -968,21 +968,19 @@ import {
 } from "./smart-delete-dialog-styles";
 
 describe("smart-delete-dialog-styles (Tests 31-33)", () => {
-  it("CONFIRM_DIALOG_CLASS contains w-[360px], bg-[var(--surface-card)], rounded-[12px] (Test 31)", () => {
+  it("CONFIRM_DIALOG_CLASS wears Survey's dialog card: 360px, paper, 10px corners (Test 31)", () => {
     expect(CONFIRM_DIALOG_CLASS).toContain("w-[360px]");
-    expect(CONFIRM_DIALOG_CLASS).toContain("bg-[var(--surface-card)]");
-    expect(CONFIRM_DIALOG_CLASS).toContain("rounded-[12px]");
+    expect(CONFIRM_DIALOG_CLASS).toContain("bg-[var(--paper)]");
+    expect(CONFIRM_DIALOG_CLASS).toContain("rounded-[10px]");
   });
 
-  it("CONFIRM_DELETE_BTN_CLASS contains bg-[var(--destructive)], text-[var(--on-destructive)], font-semibold (Test 32)", () => {
-    expect(CONFIRM_DELETE_BTN_CLASS).toContain("bg-[var(--destructive)]");
+  it("CONFIRM_DELETE_BTN_CLASS is the shared danger button (Test 32)", () => {
+    expect(CONFIRM_DELETE_BTN_CLASS).toContain("bg-[var(--danger-fill)]");
     expect(CONFIRM_DELETE_BTN_CLASS).toContain("text-[var(--on-destructive)]");
-    expect(CONFIRM_DELETE_BTN_CLASS).toContain("font-semibold");
   });
 
-  it("CONFIRM_KEEP_BTN_CLASS contains border and border-[var(--divider-on-surface)] (Test 33)", () => {
+  it("CONFIRM_KEEP_BTN_CLASS is the shared ghost button with a border (Test 33)", () => {
     expect(CONFIRM_KEEP_BTN_CLASS).toContain("border");
-    expect(CONFIRM_KEEP_BTN_CLASS).toContain("border-[var(--divider-on-surface)]");
   });
 });
 

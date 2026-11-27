@@ -16,12 +16,13 @@ export function DialogCloseButton({
       onClick={onClick}
       aria-label={label}
       disabled={disabled}
+      data-plain-states
       className={DIALOG_CLOSE}
     >
       <svg
         viewBox="0 0 16 16"
-        width={14}
-        height={14}
+        width={13}
+        height={13}
         fill="none"
         stroke="currentColor"
         strokeWidth={1.4}
