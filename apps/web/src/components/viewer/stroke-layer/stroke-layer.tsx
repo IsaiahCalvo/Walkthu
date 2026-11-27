@@ -20,6 +20,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { usePageOrderDisplay } from "../page-order-display";
@@ -87,7 +88,9 @@ import {
   transformStroke,
 } from "../selection/stroke-selection-model";
 import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-resize-handles";
-import { visibleResizeCorners } from "../selection/selection-handle-visibility";
+import { edgePillsFit, visibleResizeCorners } from "../selection/selection-handle-visibility";
+import { GRAB_HANDLE_CURSOR } from "../selection/handle-cursors";
+import { useSelectionMode } from "../selection/selection-mode";
 import {
   clientPointInSvg,
   svgPointToClient,
@@ -100,6 +103,7 @@ import {
 } from "../selection/stroke-transform-interaction";
 import { SelectionQuickBar, type QuickBarMark } from "../selection/selection-quick-bar";
 import {
+  clampHandleScale,
   HANDLE_FILL,
   HANDLE_RING,
   rotateHandleStyle,
@@ -185,7 +189,10 @@ import {
   nudgedStrokes,
   restackKeyMove,
 } from "./mark-keys";
-import { MarkHoverGlow } from "../selection/mark-hover-glow";
+import {
+  findHoveredTextMarkupId,
+  MarkHoverGlow,
+} from "../selection/mark-hover-glow";
 import { dragLineHandle, editableLine } from "./line-edit";
 import {
   ArrowheadMarks,
@@ -1615,6 +1622,7 @@ function PageStrokeOverlay({
     isTextHighlightActive;
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
+  const { textSelect: isTextSelectMode } = useSelectionMode();
   const partialEraserActive = isEraserTool && eraserMode === "partial";
   useEraserRing(svgRef, canMutate && partialEraserActive, eraserRadiusPx);
   const interactive =
@@ -1627,6 +1635,85 @@ function PageStrokeOverlay({
   const rootPointerEvents =
     canMutate && isNearViewport && interactive ? "auto" : "none";
   const shouldPaintAnnotations = isNearViewport || liveStroke !== null;
+
+  // In Text Selection mode the PDF text layer sits above stroke hit segments so
+  // native text drag keeps working. Passively hit-test pointer coordinates
+  // against this page's text-markup quads so hovering highlighted, underlined,
+  // struck-through, or squiggled text still shows Survey's hover glow.
+  const hasTextMarkupAnnotations = useMemo(
+    () => annotations.some((annotation) => Boolean(annotation.stroke.textMarkup)),
+    [annotations],
+  );
+  useEffect(() => {
+    if (
+      !isSelectTool ||
+      !isTextSelectMode ||
+      !shouldPaintAnnotations ||
+      !hasTextMarkupAnnotations ||
+      pageRect.w <= 0 ||
+      pageRect.h <= 0
+    ) {
+      return;
+    }
+    const clearHover = () => {
+      setHoveredMarkId((current) => {
+        if (!current) return null;
+        const matched = annotations.find((a) => a.id === current);
+        return matched?.stroke.textMarkup ? null : current;
+      });
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || event.buttons !== 0) {
+        clearHover();
+        return;
+      }
+      const svg = svgRef.current;
+      if (!svg) return;
+      const local = clientPointInSvg(svg, event.clientX, event.clientY);
+      if (
+        !local ||
+        local.x < -6 ||
+        local.y < -6 ||
+        local.x > pageRect.w + 6 ||
+        local.y > pageRect.h + 6
+      ) {
+        clearHover();
+        return;
+      }
+      const hitId = findHoveredTextMarkupId({
+        annotations,
+        u: local.x / pageRect.w,
+        v: local.y / pageRect.h,
+        pageWidth: pageRect.w,
+        pageHeight: pageRect.h,
+        screenToLocal: visualScreenToLocalScale,
+      });
+      setHoveredMarkId((current) => {
+        if (hitId) return current === hitId ? current : hitId;
+        if (!current) return null;
+        const matched = annotations.find((a) => a.id === current);
+        return matched?.stroke.textMarkup ? null : current;
+      });
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", clearHover, { passive: true });
+    window.addEventListener("blur", clearHover);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", clearHover);
+      window.removeEventListener("blur", clearHover);
+      clearHover();
+    };
+  }, [
+    annotations,
+    hasTextMarkupAnnotations,
+    isSelectTool,
+    isTextSelectMode,
+    pageRect.h,
+    pageRect.w,
+    shouldPaintAnnotations,
+    visualScreenToLocalScale,
+  ]);
 
   useEffect(() => {
     if (!isNearViewport) return;
@@ -3282,9 +3369,12 @@ function PageStrokeOverlay({
     paddedSelectedBBox &&
       !selectedStroke?.textMarkup &&
       !selectedStroke?.text &&
-      !selectedPoly && !selectedLine &&
-      paddedSelectedBBox.width >= 47 * visualScreenToLocalScale &&
-      paddedSelectedBBox.height >= 47 * visualScreenToLocalScale,
+      !selectedPoly &&
+      !selectedLine &&
+      edgePillsFit({
+        bbox: paddedSelectedBBox,
+        screenToLocalScale: visualScreenToLocalScale,
+      }),
   );
   const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup && !selectedPoly && !selectedLine
     ? visibleResizeCorners({
@@ -3368,12 +3458,15 @@ function PageStrokeOverlay({
         ) : null}
         {shouldPaintAnnotations && isSelectTool && !transformSession
           ? annotations.flatMap((a) => {
-              // Survey's glow: on the mark under the pointer, and on every
-              // member of a pick of more than one.
+              // Survey's glow: on the mark under the pointer, on any selected
+              // text-markup, and on every member of a pick of more than one.
+              const isPicked = selectedAnnotationIds.has(a.id);
+              const isTextMarkup = Boolean(a.stroke.textMarkup);
               const glow =
                 a.id === hoveredMarkId
-                  ? !selectedAnnotationIds.has(a.id) || selectedAnnotationIds.size > 1
-                  : selectedAnnotationIds.size > 1 && selectedAnnotationIds.has(a.id);
+                  ? isTextMarkup || !isPicked || selectedAnnotationIds.size > 1
+                  : (isTextMarkup && isPicked) ||
+                    (selectedAnnotationIds.size > 1 && isPicked);
               if (!glow || erasePreview.get(a.id) === "deleted") return [];
               return [
                 <MarkHoverGlow
@@ -3382,6 +3475,7 @@ function PageStrokeOverlay({
                   pageWidth={pageRect.w}
                   pageHeight={pageRect.h}
                   screenToLocal={visualScreenToLocalScale}
+                  selected={isPicked}
                 />,
               ];
             })
@@ -4243,10 +4337,14 @@ function PageStrokeOverlay({
             aria-label="Rotate stroke"
             data-selection-handle="rotate"
             data-tip=""
+            className="selection-handle-hit"
             style={rotateHandleStyle(
               framePoint({
                 x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
-                y: paddedSelectedBBox!.top - SELECTION_ROTATE_OFFSET_PX * visualScreenToLocalScale,
+                y:
+                  paddedSelectedBBox!.top -
+                  SELECTION_ROTATE_OFFSET_PX *
+                    clampHandleScale(visualScreenToLocalScale),
               }),
               visualScreenToLocalScale,
             )}
@@ -4507,8 +4605,9 @@ function PolyVertexHandles({
   onPointerUp: (event: HandlePress) => void;
   onPointerCancel: (event: HandlePress) => void;
 }) {
-  const corner = 11 * scale;
-  const add = 11 * scale;
+  const clampedScale = clampHandleScale(scale);
+  const corner = 11 * clampedScale;
+  const add = 11 * clampedScale;
   // iPad Safari sends no contextmenu for a held finger (Survey: long-press on
   // a corner opens Delete point).
   const pressedCornerRef = useRef<number | null>(null);
@@ -4523,6 +4622,12 @@ function PolyVertexHandles({
   );
   const sides = poly.kind === "polygon" ? poly.points.length : poly.points.length - 1;
   const passthrough = { onPointerMove, onPointerUp, onPointerCancel };
+  const padVars = {
+    "--handle-hit-pad-x": `${4.5 * clampedScale}px`,
+    "--handle-hit-pad-y": `${4.5 * clampedScale}px`,
+    "--handle-hit-pad-coarse-x": `${16.5 * clampedScale}px`,
+    "--handle-hit-pad-coarse-y": `${16.5 * clampedScale}px`,
+  } as CSSProperties;
   return (
     <>
       {Array.from({ length: sides }, (_, side) => {
@@ -4538,6 +4643,7 @@ function PolyVertexHandles({
             type="button"
             aria-label={`Add point on side ${side + 1}`}
             data-add-vertex={side}
+            className="selection-handle-hit"
             style={{
               position: "absolute",
               left: mid.x - add / 2,
@@ -4545,16 +4651,18 @@ function PolyVertexHandles({
               width: add,
               height: add,
               padding: 0,
-              border: `1px solid ${HANDLE_RING}`,
+              boxSizing: "border-box",
+              border: `${clampedScale}px solid ${HANDLE_RING}`,
               borderRadius: "999px",
               background: HANDLE_FILL,
               color: HANDLE_RING,
-              fontSize: 8 * scale,
-              lineHeight: `${add - 2 * scale}px`,
+              fontSize: 8 * clampedScale,
+              lineHeight: `${add - 2 * clampedScale}px`,
               cursor: "copy",
               zIndex: 57,
               visibility: hidden || dragging ? "hidden" : "visible",
               touchAction: "none",
+              ...padVars,
             }}
             onPointerDown={(event) => onAddDown(event, side)}
             {...passthrough}
@@ -4570,6 +4678,7 @@ function PolyVertexHandles({
           aria-label={`Move point ${index + 1}`}
           data-poly-vertex={index}
           data-focused={focusedIndex === index ? "true" : undefined}
+          className="selection-handle-hit"
           style={{
             position: "absolute",
             left: point.x - corner / 2,
@@ -4577,13 +4686,15 @@ function PolyVertexHandles({
             width: corner,
             height: corner,
             padding: 0,
-            border: `1.5px solid ${HANDLE_RING}`,
+            boxSizing: "border-box",
+            border: `${1.5 * clampedScale}px solid ${HANDLE_RING}`,
             borderRadius: "999px",
             background: focusedIndex === index ? HANDLE_RING : HANDLE_FILL,
-            boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
-            cursor: "grab",
+            boxShadow: `0 ${clampedScale}px ${3 * clampedScale}px rgba(0,0,0,0.15)`,
+            cursor: GRAB_HANDLE_CURSOR,
             zIndex: 58,
             touchAction: "none",
+            ...padVars,
           }}
           onPointerDown={(event) => {
             pressedCornerRef.current = index;
