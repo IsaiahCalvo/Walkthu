@@ -211,22 +211,23 @@ function BaseScalePage({
   });
   // Pages unload when they scroll far away; their text goes with them.
   useEffect(() => () => registerTextPage(pageKey, null), [pageKey]);
-  const { sharpPageBitmap, settledRasterScale } = usePdfSharpPageBitmap({
-    debugLogs: ENABLE_PDF_DEBUG_LOGS,
-    shouldRender,
-    originalSize,
-    naturalSize,
-    isPageNearViewport: hasBaseCanvasRendered && isPageNearViewport,
-    floorId,
-    pageIndex,
-    pageKey,
-    baseScale,
-    dpr,
-    fullPageSharpRasterScale,
-    cheapPageRasterScale,
-    pageShellRef,
-    pdfPageRef,
-  });
+  const { sharpPageBitmap, settledRasterScale, settledRasterDpr } =
+    usePdfSharpPageBitmap({
+      debugLogs: ENABLE_PDF_DEBUG_LOGS,
+      shouldRender,
+      originalSize,
+      naturalSize,
+      isPageNearViewport: hasBaseCanvasRendered && isPageNearViewport,
+      floorId,
+      pageIndex,
+      pageKey,
+      baseScale,
+      dpr,
+      fullPageSharpRasterScale,
+      cheapPageRasterScale,
+      pageShellRef,
+      pdfPageRef,
+    });
 
   useEffect(() => {
     if (
@@ -313,6 +314,8 @@ function BaseScalePage({
     pageKey,
     userScale,
     settledRasterScale,
+    devicePixelRatio: windowDpr,
+    settledRasterDpr,
     pageShellRef,
     pdfPageRef,
   });
@@ -497,11 +500,6 @@ function BaseScalePage({
           left: 0,
           transform: `scale(${ratio})`,
           transformOrigin: "top left",
-          // Keep base-raster scaling on the compositor during zoom settles.
-          // Only pages in the render window get a layer: one page-sized
-          // layer per sheet of a 240-sheet set cost seconds of compositor
-          // work on every scroll frame.
-          willChange: shouldRender ? "transform" : undefined,
         }}
       >
         {shouldRender ? (

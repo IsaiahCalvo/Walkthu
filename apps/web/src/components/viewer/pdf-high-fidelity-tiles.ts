@@ -1,3 +1,9 @@
+import {
+  MAX_BITMAP_PX,
+  MAX_FULL_PAGE_SHARP_BITMAP_PIXELS,
+  MAX_PDF_DEVICE_PIXEL_RATIO,
+} from "./pdf-render-math";
+
 const SCALE_EPSILON = 0.01;
 
 export const HIGH_FIDELITY_TILE_BUFFER_PX = 160;
@@ -59,6 +65,8 @@ export function planHighFidelityTiles({
   pageNaturalWidth,
   userScale,
   settledRasterScale,
+  devicePixelRatio = 1,
+  settledRasterDpr = 1,
   bufferPx = HIGH_FIDELITY_TILE_BUFFER_PX,
   oversample = HIGH_FIDELITY_TILE_OVERSAMPLE,
 }: {
@@ -67,15 +75,30 @@ export function planHighFidelityTiles({
   pageNaturalWidth: number;
   userScale: number;
   settledRasterScale: number;
+  devicePixelRatio?: number;
+  settledRasterDpr?: number;
   bufferPx?: number;
   oversample?: number;
 }): HighFidelityTilePlan {
   const displayedScale =
     pageNaturalWidth > 0 ? pageRect.width / pageNaturalWidth : userScale;
+  const targetDpr = Math.max(
+    1,
+    Math.min(
+      Number.isFinite(devicePixelRatio) ? devicePixelRatio : 1,
+      MAX_PDF_DEVICE_PIXEL_RATIO,
+    ),
+  );
+  const effectiveSettledDpr = Math.max(
+    1,
+    Number.isFinite(settledRasterDpr) ? settledRasterDpr : 1,
+  );
+  const targetPixelScale = displayedScale * targetDpr;
+  const settledPixelScale = settledRasterScale * effectiveSettledDpr;
   const baseQualityRatio =
-    displayedScale > 0 ? settledRasterScale / displayedScale : 1;
+    targetPixelScale > 0 ? settledPixelScale / targetPixelScale : 1;
 
-  if (displayedScale <= settledRasterScale + SCALE_EPSILON) {
+  if (targetPixelScale <= settledPixelScale + SCALE_EPSILON) {
     return {
       kind: "full-page-sufficient",
       displayedScale,
@@ -128,14 +151,31 @@ export function planHighFidelityTiles({
       2 -
     pageRect.top;
 
-  const tileRasterScale = displayedScale * oversample;
-  const qualityRatio = displayedScale > 0 ? tileRasterScale / displayedScale : 1;
+  const regionWidthPx = Math.max(1, visibleRightPx - visibleLeftPx);
+  const regionHeightPx = Math.max(1, visibleBottomPx - visibleTopPx);
+  const desiredOversample = Math.max(oversample, targetDpr);
+  const maxDimensionOversample = Math.min(
+    MAX_BITMAP_PX / regionWidthPx,
+    MAX_BITMAP_PX / regionHeightPx,
+  );
+  const maxAreaOversample = Math.sqrt(
+    MAX_FULL_PAGE_SHARP_BITMAP_PIXELS / (regionWidthPx * regionHeightPx),
+  );
+  const safeOversample = Math.min(
+    desiredOversample,
+    maxDimensionOversample,
+    maxAreaOversample,
+  );
+  const tileRasterScale = displayedScale * safeOversample;
+  const qualityRatio =
+    targetPixelScale > 0 ? tileRasterScale / targetPixelScale : 1;
   const key = tileRegionKey({
     visibleLeftPx,
     visibleTopPx,
     visibleRightPx,
     visibleBottomPx,
     displayedScale,
+    targetDpr,
   });
   const tile = createTileSpec({
     key,
@@ -167,20 +207,26 @@ function tileRegionKey({
   visibleRightPx,
   visibleBottomPx,
   displayedScale,
+  targetDpr,
 }: {
   visibleLeftPx: number;
   visibleTopPx: number;
   visibleRightPx: number;
   visibleBottomPx: number;
   displayedScale: number;
+  targetDpr: number;
 }): string {
-  return [
+  const parts = [
     Math.round(visibleLeftPx),
     Math.round(visibleTopPx),
     Math.round(visibleRightPx),
     Math.round(visibleBottomPx),
     Math.round(displayedScale * 100),
-  ].join(":");
+  ];
+  if (targetDpr > 1) {
+    parts.push(Math.round(targetDpr * 100));
+  }
+  return parts.join(":");
 }
 
 function createTileSpec({

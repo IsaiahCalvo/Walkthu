@@ -111,7 +111,6 @@ export function WalkthroughViewerCanvasLayer({
             left: 0,
             transform: layerTransform,
             transformOrigin: "0 0",
-            willChange: "transform",
           }}
         >
           <div

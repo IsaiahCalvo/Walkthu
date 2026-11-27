@@ -73,6 +73,10 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
     cheapPageRasterScale,
     sharpPageBitmap?.rasterScale ?? 0,
   );
+  const settledRasterDpr =
+    sharpPageBitmap && sharpPageBitmap.rasterScale >= cheapPageRasterScale
+      ? sharpPageBitmap.dpr
+      : dpr;
 
   useEffect(() => {
     const canvas = sharpPageBitmap?.canvas;
@@ -206,6 +210,7 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
       try {
         nextRenderTask = page.render({
           annotationMode: PDF_ANNOTATION_MODE_DISABLE,
+          canvas,
           canvasContext: ctx,
           viewport: page.getViewport({
             scale: targetRasterScale * PDF_DPI_FACTOR,
@@ -397,5 +402,5 @@ export function usePdfSharpPageBitmap<TPage extends PdfTileRenderablePage>({
     };
   }, []);
 
-  return { sharpPageBitmap, settledRasterScale };
+  return { sharpPageBitmap, settledRasterScale, settledRasterDpr };
 }
