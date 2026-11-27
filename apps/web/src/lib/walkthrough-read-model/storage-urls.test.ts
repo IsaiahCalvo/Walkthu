@@ -392,6 +392,72 @@ describe("walkthrough read-model storage URLs", () => {
       "floors/new.pdf",
     ]);
   });
+
+  it("uses the Cloudflare R2 link for photos and media only after Storage signs them, with deduplication and fallback", async () => {
+    const createSignedUrls = vi.fn<CreateSignedUrlsForTest>(async (paths) => ({
+      data: paths.map((path) => ({
+        error: path === "media/denied.jpg" ? "not allowed" : null,
+        path,
+        signedUrl:
+          path === "media/denied.jpg"
+            ? null
+            : `https://project.supabase.co/storage/v1/object/sign/walkthrough-assets/${path}?token=m`,
+      })),
+      error: null,
+    }));
+    const mediaR2Link = vi.fn(async (path: string) => {
+      if (path === "media/copied.jpg" || path === "floors/raster.jpg") {
+        return `https://r2.test/${path}`;
+      }
+      if (path === "media/throws.jpg") {
+        throw new Error("r2 unavailable");
+      }
+      return null;
+    });
+    const signer = createStorageUrlSigner(
+      mockStorageClient({ createSignedUrls }),
+      { supabaseUrl: "https://project.supabase.co", mediaR2Link },
+    );
+
+    const [
+      copied,
+      copiedDup,
+      copiedWithExpiry,
+      notYet,
+      errored,
+      denied,
+      rasterPlan,
+    ] = await Promise.all([
+      signer.signedMediaUrl("media/copied.jpg"),
+      signer.signedMediaUrl("media/copied.jpg"),
+      signer.signedMediaUrlWithExpiry("media/copied.jpg"),
+      signer.signedMediaUrl("media/new.jpg"),
+      signer.signedMediaUrl("media/throws.jpg"),
+      signer.signedMediaUrl("media/denied.jpg"),
+      signer.signedAssetUrl(
+        makeAsset({ format: "jpg", storage_path: "floors/raster.jpg" }),
+      ),
+    ]);
+
+    expect(copied).toBe("https://r2.test/media/copied.jpg");
+    expect(copiedDup).toBe("https://r2.test/media/copied.jpg");
+    expect(copiedWithExpiry.signedUrl).toBe("https://r2.test/media/copied.jpg");
+    expect(copiedWithExpiry.signedUrlExpiresAt).toBeTruthy();
+    expect(notYet).toBe(
+      "https://project.supabase.co/storage/v1/object/sign/walkthrough-assets/media/new.jpg?token=m",
+    );
+    expect(errored).toBe(
+      "https://project.supabase.co/storage/v1/object/sign/walkthrough-assets/media/throws.jpg?token=m",
+    );
+    expect(denied).toBeNull();
+    expect(rasterPlan).toBe("https://r2.test/floors/raster.jpg");
+    expect(mediaR2Link.mock.calls.map(([path]) => path).sort()).toEqual([
+      "floors/raster.jpg",
+      "media/copied.jpg",
+      "media/new.jpg",
+      "media/throws.jpg",
+    ]);
+  });
 });
 
 function mockStorageClient({
