@@ -50,6 +50,7 @@ export function clampTransform(
   viewportH: number,
   layerNaturalW: number,
   layerNaturalH: number,
+  overscrollX: number = 0,
 ): ViewerTransform {
   if (
     layerNaturalW <= 0 ||
@@ -61,10 +62,17 @@ export function clampTransform(
   }
   const contentW = layerNaturalW * raw.scale;
   const contentH = layerNaturalH * raw.scale;
+  const slackX = Math.max(0, overscrollX);
   const tx =
     contentW <= viewportW
-      ? (viewportW - contentW) / 2
-      : Math.min(0, Math.max(viewportW - contentW, raw.tx));
+      ? slackX > 0
+        ? clamp(
+            raw.tx,
+            (viewportW - contentW) / 2 - slackX,
+            (viewportW - contentW) / 2 + slackX,
+          )
+        : (viewportW - contentW) / 2
+      : Math.min(slackX, Math.max(viewportW - contentW - slackX, raw.tx));
   const ty =
     contentH <= viewportH
       ? (viewportH - contentH) / 2

@@ -884,6 +884,9 @@ function PinOverlayComponent({
           placeNodeAt(e.clientX, e.clientY);
           return;
         }
+        if (e.pointerType === "touch" && selection.mode !== "lasso") {
+          return;
+        }
         if (!shouldStartMarquee(e.target)) return;
 
         startMarqueeDrag({
