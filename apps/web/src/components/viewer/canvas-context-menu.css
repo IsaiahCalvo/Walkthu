@@ -22,6 +22,42 @@
 
 .canvas-menu-group { padding: 3px var(--menu-item-pad-x); color: var(--text-secondary); font-size: 11px; }
 
+.canvas-menu-quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.canvas-menu-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.canvas-menu-icon.is-danger {
+  color: var(--danger-text);
+}
+
+@media (hover: hover) {
+  .canvas-menu-icon:not(:disabled):hover {
+    background: var(--bg-elev-3);
+  }
+}
+
+.canvas-menu-icon:disabled {
+  color: var(--text-off);
+  cursor: not-allowed;
+}
+
 .canvas-menu-row {
   display: flex;
   align-items: center;

@@ -40,6 +40,11 @@ export type MarqueeSelectable = {
 };
 
 export const MARQUEE_MIN_DRAG_PX = 5;
+/** Survey box-select: 1 CSS px blue stroke (#3b82f6), drawn with non-scaling SVG. */
+export const MARQUEE_WINDOW_STROKE = "#3b82f6";
+export const MARQUEE_WINDOW_FILL = "rgba(59, 130, 246, 0.15)";
+export const MARQUEE_CROSSING_STROKE = "rgba(0, 200, 100, 0.8)";
+export const MARQUEE_CROSSING_FILL = "rgba(0, 200, 100, 0.15)";
 
 export type ScreenRect = {
   left: number;

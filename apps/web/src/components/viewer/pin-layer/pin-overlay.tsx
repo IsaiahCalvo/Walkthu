@@ -28,6 +28,10 @@ import { nextDefaultNodeTitleFromCount } from "./node-default-title";
 import { PIN_OVERLAY_CLASS, PIN_OVERLAY_PLACE_CURSOR_CLASS } from "./pin-layer-styles";
 import {
   MARQUEE_MIN_DRAG_PX,
+  MARQUEE_CROSSING_FILL,
+  MARQUEE_CROSSING_STROKE,
+  MARQUEE_WINDOW_FILL,
+  MARQUEE_WINDOW_STROKE,
   getMarqueeDirection,
   getMarqueeRect,
   polylineBounds,
@@ -1036,24 +1040,23 @@ function PinOverlayComponent({
           />
         </svg>
       ) : marquee ? (
-        <div
+        <svg
           data-testid="marquee-selection"
-          className="pointer-events-none absolute z-[9999]"
-          style={{
-            left: marquee.rect.left,
-            top: marquee.rect.top,
-            width: marquee.rect.width,
-            height: marquee.rect.height,
-            background:
-              marquee.direction === "window"
-                ? "rgba(0, 100, 255, 0.15)"
-                : "rgba(0, 200, 100, 0.15)",
-            border:
-              marquee.direction === "window"
-                ? "1px solid rgba(0, 100, 255, 0.8)"
-                : "1px dashed rgba(0, 200, 100, 0.8)",
-          }}
-        />
+          data-marquee-direction={marquee.direction}
+          className="pointer-events-none absolute inset-0 z-[9999] h-full w-full"
+        >
+          <rect
+            x={marquee.rect.left}
+            y={marquee.rect.top}
+            width={marquee.rect.width}
+            height={marquee.rect.height}
+            fill={marquee.direction === "window" ? MARQUEE_WINDOW_FILL : MARQUEE_CROSSING_FILL}
+            stroke={marquee.direction === "window" ? MARQUEE_WINDOW_STROKE : MARQUEE_CROSSING_STROKE}
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+            strokeDasharray={marquee.direction === "window" ? undefined : "5 4"}
+          />
+        </svg>
       ) : null}
     </div>
   );

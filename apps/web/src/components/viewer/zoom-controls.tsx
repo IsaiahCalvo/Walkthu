@@ -26,6 +26,7 @@ type Props = {
   onFitHeight: () => void;
   placement?: "floating" | "rail";
   railOpen?: boolean;
+  showPageControl?: boolean;
 };
 
 export function ZoomControls({
@@ -42,6 +43,7 @@ export function ZoomControls({
   onFitHeight,
   placement = "floating",
   railOpen = true,
+  showPageControl = true,
 }: Props) {
   const percentValue = Math.round(scale * 100);
 
@@ -64,7 +66,7 @@ export function ZoomControls({
         onZoomPercentChange={onZoomPercentChange}
       />
 
-      {pageCount > 0 ? (
+      {showPageControl && pageCount > 0 ? (
         <>
           <RailDivider railOpen={railOpen} />
           <ZoomPageControl

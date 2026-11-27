@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { placeMenuAtPoint, placeSubmenu } from "@/lib/keep-on-screen";
 import { placeSelectionMenu } from "./selection/clear-menu-placement";
+import { layoutMarkContextMenu } from "./canvas-context-menu-layout";
 import { RailIcon, type RailIconName } from "./floor-rail-icons";
 import "./canvas-context-menu.css";
 
@@ -83,6 +84,7 @@ function MenuRows({
   onAction,
   onSubmenu,
   onHoverRow,
+  hideShortcuts = false,
 }: {
   items: CanvasMenuItem[];
   touch: boolean;
@@ -90,6 +92,7 @@ function MenuRows({
   onAction: (item: CanvasMenuAction) => void;
   onSubmenu: (index: number, row: HTMLButtonElement, focusFirst: boolean) => void;
   onHoverRow: (index: number, row: HTMLButtonElement) => void;
+  hideShortcuts?: boolean;
 }) {
   return (
     <>
@@ -125,7 +128,7 @@ function MenuRows({
             <span className="canvas-menu-label">{item.label}</span>
             {sub ? (
               <RailIcon name="chevronRight" size={14} color="currentColor" />
-            ) : item.shortcut && !touch ? (
+            ) : item.shortcut && !touch && !hideShortcuts ? (
               <span className="canvas-menu-key">{item.shortcut}</span>
             ) : null}
           </button>
@@ -164,6 +167,8 @@ export function CanvasContextMenu({
   onClose: () => void;
 }) {
   const items = tidyCanvasMenu(rawItems);
+  const markLayout = touch ? null : layoutMarkContextMenu(items);
+  const listItems = markLayout ? markLayout.rows : items;
   const ref = useRef<HTMLDivElement | null>(null);
   const subRef = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState<{ index: number; row: RowBox; focusFirst: boolean } | null>(null);
@@ -235,7 +240,7 @@ export function CanvasContextMenu({
     el.style.top = `${clear?.top ?? place.top}px`;
     el.style.maxHeight = `${clear?.height ?? place.maxHeight}px`;
     el.style.visibility = frame && !clear ? "hidden" : "visible";
-  }, [x, y, items.length, touch, drilledIndex, selectionTarget]);
+  }, [x, y, listItems.length, markLayout, touch, drilledIndex, selectionTarget]);
 
   useLayoutEffect(() => {
     const el = subRef.current;
@@ -284,7 +289,7 @@ export function CanvasContextMenu({
   const hoverRow = (index: number, row: HTMLButtonElement) => {
     if (touch) return;
     clearHoverTimer();
-    const item = items[index];
+    const item = listItems[index];
     if (item && isSubmenu(item) && !item.disabled) {
       hoverTimer.current = window.setTimeout(() => openSubmenu(index, row, false), 120);
     } else if (open) {
@@ -292,7 +297,7 @@ export function CanvasContextMenu({
     }
   };
 
-  const found = open ? items[open.index] : null;
+  const found = open ? listItems[open.index] : null;
   const openItem = found && isSubmenu(found) ? found : null;
   const subItems = openItem ? openItem.submenu : null;
   const drilled = touch && subItems && openItem ? { label: openItem.label, items: subItems } : null;
@@ -341,14 +346,38 @@ export function CanvasContextMenu({
             />
           </>
         ) : (
-          <MenuRows
-            items={items}
-            touch={touch}
-            openIndex={open?.index ?? null}
-            onAction={runAction}
-            onSubmenu={openSubmenu}
-            onHoverRow={hoverRow}
-          />
+          <>
+            {markLayout ? (
+              <>
+                <div className="canvas-menu-quick" role="group" aria-label="Quick actions">
+                  {markLayout.quick.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      role="menuitem"
+                      aria-label={item.label}
+                      title={item.label}
+                      disabled={item.disabled}
+                      className={`canvas-menu-icon${item.destructive ? " is-danger" : ""}`}
+                      onClick={() => runAction(item)}
+                    >
+                      {item.icon ? <RailIcon name={item.icon} size={16} color="currentColor" /> : item.label[0]}
+                    </button>
+                  ))}
+                </div>
+                {listItems.length > 0 ? <div className="canvas-menu-sep" /> : null}
+              </>
+            ) : null}
+            <MenuRows
+              items={listItems}
+              touch={touch}
+              openIndex={open?.index ?? null}
+              onAction={runAction}
+              onSubmenu={openSubmenu}
+              onHoverRow={hoverRow}
+              hideShortcuts={Boolean(markLayout)}
+            />
+          </>
         )}
       </div>
       {subItems && openItem && !touch ? (

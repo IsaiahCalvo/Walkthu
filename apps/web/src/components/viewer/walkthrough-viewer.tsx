@@ -40,6 +40,7 @@ import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
 import { ViewerRailActions } from "./viewer-rail-actions";
 import { ZoomControls } from "./zoom-controls";
+import { DocumentViewPill } from "./document-view-pill";
 import { WalkthroughViewerCanvasLayer } from "./walkthrough-viewer-canvas-layer";
 import { usePageLocations } from "./use-page-locations";
 import { WalkthroughViewerEmptyState } from "./walkthrough-viewer-empty-state";
@@ -610,6 +611,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                           onFitHeight={onFitHeight}
                           placement="rail"
                           railOpen={false}
+                          showPageControl={false}
                         />
                       }
                       searchResultsByPage={searchResultsByPage}
@@ -630,6 +632,13 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                     onNodeTypeChange={setSelectedNodeTypeId}
                   />
                 ) : null}
+
+                <DocumentViewPill
+                  name={name}
+                  activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
+                  pageCount={sheetEntries.length}
+                  onPageNumberChange={handlePageNumberChange}
+                />
               </div>
 
               {/* On a phone the slot stays rail-wide and the open panel floats

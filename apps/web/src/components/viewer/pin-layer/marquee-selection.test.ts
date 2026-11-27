@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  MARQUEE_WINDOW_STROKE,
   getMarqueeDirection,
   getMarqueeRect,
   resolveMarqueeHits,
@@ -15,6 +16,10 @@ const items: MarqueeSelectable[] = [
 ];
 
 describe("marquee selection", () => {
+  it("uses Survey's 1px blue window stroke", () => {
+    expect(MARQUEE_WINDOW_STROKE).toBe("#3b82f6");
+  });
+
   it("left-to-right uses window mode", () => {
     expect(getMarqueeDirection({ startX: 10, endX: 70 })).toBe("window");
   });

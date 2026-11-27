@@ -44,6 +44,7 @@ const CompactColorPicker = CompactColorPickerJs as unknown as ComponentType<{
   minOpacity?: number;
   firstPreset?: "transparent" | "none";
   dismissInsideSelector?: string;
+  attachedHeader?: boolean;
   tabs?: {
     items: { id: string; label: string }[];
     active: string;
@@ -551,7 +552,7 @@ export function ColourCluster({
   onChange: (change: ColourChange) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<"fill" | "border">("border");
+  const [tab, setTab] = useState<"fill" | "border">(hasFill ? "fill" : "border");
   const anchorRef = useRef<HTMLSpanElement | null>(null);
   const filled = Boolean(fillColor && fillColor !== "none");
   const onFillTab = hasFill && tab === "fill";
@@ -579,7 +580,7 @@ export function ColourCluster({
           center={hasFill ? (filled ? fillColor : "transparent") : color}
           label={hasFill ? "Border and fill colors" : "Color"}
           onOpen={() => {
-            setTab("border");
+            setTab(hasFill ? "fill" : "border");
             setOpen((next) => !next);
           }}
         />
@@ -595,28 +596,45 @@ export function ColourCluster({
       {open ? (
         <AnchoredLayer anchorRef={anchorRef} align="center" gap={10} dataAttrs={{ "data-annotation-color-picker": "" }}>
           {() => (
-            <CompactColorPicker
-              color={pickerColour}
-              opacity={pickerOpacity}
-              showOpacity={showOpacity}
-              minOpacity={onFillTab ? 0 : minOpacity}
-              firstPreset={onFillTab ? "transparent" : firstPreset ?? "transparent"}
-              dismissInsideSelector="[data-markup-colour]"
-              tabs={
-                hasFill
-                  ? {
-                      items: [
-                        { id: "fill", label: "Fill" },
-                        { id: "border", label: "Border" },
-                      ],
-                      active: tab,
-                      onSelect: (id: string) => setTab(id === "fill" ? "fill" : "border"),
-                    }
-                  : null
-              }
-              onChange={(hex: string, alpha: number) => apply(hex, alpha)}
-              onClose={() => setOpen(false)}
-            />
+            <div data-annotation-color-picker-stack="">
+              <div
+                data-testid="color-picker-preview"
+                className="flex items-center justify-center rounded-t-[8px] border border-b-0 border-[var(--border-2)] bg-[var(--bg-elev-2)] px-3 py-2"
+              >
+                <div
+                  aria-hidden="true"
+                  className="h-12 w-[72px] rounded-[4px]"
+                  style={{
+                    background: filled ? fillColor : "transparent",
+                    border: `2px solid ${color}`,
+                    boxShadow: filled ? undefined : "inset 0 0 0 1px rgba(255,255,255,0.08)",
+                  }}
+                />
+              </div>
+              <CompactColorPicker
+                color={pickerColour}
+                opacity={pickerOpacity}
+                showOpacity={showOpacity}
+                minOpacity={onFillTab ? 0 : minOpacity}
+                firstPreset={onFillTab ? "transparent" : firstPreset ?? "transparent"}
+                dismissInsideSelector="[data-markup-colour]"
+                attachedHeader
+                tabs={
+                  hasFill
+                    ? {
+                        items: [
+                          { id: "fill", label: "Fill" },
+                          { id: "border", label: "Border" },
+                        ],
+                        active: tab,
+                        onSelect: (id: string) => setTab(id === "fill" ? "fill" : "border"),
+                      }
+                    : null
+                }
+                onChange={(hex: string, alpha: number) => apply(hex, alpha)}
+                onClose={() => setOpen(false)}
+              />
+            </div>
           )}
         </AnchoredLayer>
       ) : null}

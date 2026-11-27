@@ -1,0 +1,94 @@
+/* Survey SelectionPropertiesPanel.css: 260px card on the right of the viewer.
+   Portaled to document.body so a page zoom cannot shrink it. */
+.props-panel {
+  position: fixed;
+  width: 260px;
+  z-index: 5700;
+  display: none;
+  flex-direction: column;
+  background: var(--bg-elev-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  font-size: 13px;
+}
+
+@media (min-width: 768px) {
+  .props-panel {
+    display: flex;
+  }
+}
+
+.props-panel__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid var(--border-2);
+}
+
+.props-panel__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.props-panel__count {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.props-panel__kind {
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+
+.props-panel__icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .props-panel__icon-button:hover {
+    background: var(--bg-elev-3);
+    color: var(--text-primary);
+  }
+}
+
+.props-panel__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0 12px;
+}
+
+.props-panel__section-head {
+  padding: 10px 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.props-panel__section-body {
+  padding: 0 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.props-panel__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.props-panel__muted {
+  color: var(--text-muted);
+}

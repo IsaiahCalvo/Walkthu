@@ -82,12 +82,16 @@ export function DeferredWalkthroughViewer(props: Props) {
       {previewUrl && !handoffReady ? (
         <div
           data-bootstrap-preview-shell
-          className="absolute inset-0 z-10 bg-[var(--bg-canvas)]"
+          className="pointer-events-none absolute inset-0 z-10"
         >
-          <WalkthroughLoading
-            previewUrl={previewUrl}
-            onPreviewError={() => setHandoffReady(true)}
-          />
+          <div className="absolute inset-y-0 left-12 right-12 top-9 bg-[var(--bg-canvas)]">
+            <WalkthroughLoading
+              name={props.initialData.name}
+              previewUrl={previewUrl}
+              chrome="page"
+              onPreviewError={() => setHandoffReady(true)}
+            />
+          </div>
         </div>
       ) : null}
     </div>

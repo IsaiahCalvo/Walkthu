@@ -48,9 +48,6 @@ describe("PropertiesPanel", () => {
       publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
     });
     render(<PropertiesPanel walkthroughId="w" />);
-    expect(screen.queryByTestId("properties-panel")).toBeNull();
-
-    act(() => setPropertiesPanelOpen(true));
     expect(screen.getByText("1 annotation selected")).toBeTruthy();
     expect(screen.getByText("Rectangle")).toBeTruthy();
     const x = screen.getByLabelText("X") as HTMLInputElement;
@@ -68,6 +65,29 @@ describe("PropertiesPanel", () => {
     expect(seen[0]!.changes[0]!.annotationId).toBe("a");
 
     fireEvent.click(screen.getByRole("button", { name: "Close properties" }));
+    expect(screen.queryByTestId("properties-panel")).toBeNull();
+  });
+
+  it("docks a 260px panel on the document, not inside the page zoom", () => {
+    act(() => {
+      setMarkupPageSize("f:0", { width: 600, height: 400 });
+      publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
+    });
+    render(<PropertiesPanel walkthroughId="w" />);
+    const panel = screen.getByTestId("properties-panel");
+    expect(panel.parentElement).toBe(document.body);
+    expect(panel.style.width).toBe("260px");
+  });
+
+  it("stays closed after dismiss until the pick changes", () => {
+    act(() => {
+      setMarkupPageSize("f:0", { width: 600, height: 400 });
+      publishMarkups("w", { "f:0": [mark] }, new Set(["a"]));
+    });
+    render(<PropertiesPanel walkthroughId="w" />);
+    fireEvent.click(screen.getByRole("button", { name: "Close properties" }));
+    expect(screen.queryByTestId("properties-panel")).toBeNull();
+    act(() => publishMarkups("w", { "f:0": [mark] }, new Set(["a"])));
     expect(screen.queryByTestId("properties-panel")).toBeNull();
   });
 

@@ -58,7 +58,7 @@ describe("PublicShareViewer", () => {
       />,
     );
 
-    expect(html).toContain("Loading floor plan");
+    expect(html).toContain("Opening");
     expect(html).toContain('data-loading="true"');
   });
 
