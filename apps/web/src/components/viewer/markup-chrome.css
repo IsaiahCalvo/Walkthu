@@ -627,22 +627,10 @@
   --toolbar-reserve-width: 164px;
 }
 
-/* Measure the live PDF under a centred sheet until its paper size is known.
-   Only the page content waits. The toolbar and both rails can be used at once. */
+/* Keep the real toolbars and rails live while PDF.js measures page 1, showing
+   Survey's centered thin progress bar until the first page paints (#445). */
 [data-fitting-pdf] [data-testid="pdf-renderer"] { opacity: 0; pointer-events: none; }
-[data-fitting-pdf]::before {
-  content: "";
-  position: absolute;
-  inset: 16px;
-  margin: auto;
-  height: calc(100% - 32px);
-  aspect-ratio: 612 / 792;
-  max-width: calc(100% - 32px);
-  max-height: calc(100% - 32px);
-  background: var(--bg-elev-1);
-  border-radius: 4px;
-  pointer-events: none;
-}
+[data-testid="viewer-viewport"]:not([data-fitting-pdf]) [data-testid="pdf-opening-progress"] { display: none; }
 
 /* Survey-exact invisible hit pad around every selection grabber: visual dot
    stays 11px / 28x8px / 20px while mouse gets ~20px+ and touch gets 44px. */

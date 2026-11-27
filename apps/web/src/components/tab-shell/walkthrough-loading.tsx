@@ -1,6 +1,3 @@
-// Raised grey on the panel and the ground alike.
-const SHIMMER = "animate-pulse rounded bg-[var(--bg-elev-2)]";
-
 export function WalkthroughLoading({
   name = "Walkthrough",
   previewUrl,
@@ -18,23 +15,38 @@ export function WalkthroughLoading({
       aria-label="Loading walkthrough"
       className="viewer-editorial viewer-surfaces flex h-full flex-1 flex-col bg-[var(--bg-canvas)]"
     >
-      {/* The plan screen's own frame (KAL-809): the 36px tool bar, the
-          48px icon strips either side and the ground round the page, so
-          nothing jumps when the plan arrives. */}
+      {/* Clean chrome frame matching Survey (#445): keeps the 36px toolbar and
+          48px side rails calm without pulsing skeleton blocks while a centered
+          thin progress bar reports opening progress. */}
       <div className="flex h-9 shrink-0 items-center gap-3 border-b border-[var(--rule)] bg-[var(--bg-chrome)] px-3">
         <div className="min-w-0 flex-1 truncate text-[13px] font-medium text-[var(--ink)]">
           {name}
-          <span className="ml-2 text-[12px] font-normal text-[var(--ink-muted)]">Loading floor plan…</span>
+          <span className="sr-only"> Loading floor plan…</span>
         </div>
-        <div className={`${SHIMMER} h-6 w-[180px]`} />
-        <div className="flex-1" />
       </div>
 
       <div className="relative flex flex-1 min-h-0 overflow-hidden">
-        <StripSkeleton count={6} side="left" />
+        <div
+          aria-hidden="true"
+          className="flex w-12 shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--bg-chrome)]"
+        />
 
-        <div className="relative flex-1 min-w-0 p-6">
-          <div className={`${SHIMMER} h-[60vh] w-full`} />
+        <div className="relative flex flex-1 min-w-0 items-center justify-center p-6">
+          <div
+            data-testid="walkthrough-loading-progress"
+            className="flex flex-col items-center gap-2.5 text-center"
+          >
+            <div
+              role="progressbar"
+              aria-label={`Opening ${name}, page 1`}
+              className="viewer-loading-track"
+            >
+              <div className="viewer-loading-bar" />
+            </div>
+            <p className="text-[12px] font-medium text-[var(--ink-muted)]">
+              Opening {name}, page 1…
+            </p>
+          </div>
           {previewUrl ? (
             // A direct same-origin image preserves the already-fetched private
             // response across the bootstrap-to-PDF.js handoff.
@@ -54,25 +66,11 @@ export function WalkthroughLoading({
             />
           ) : null}
         </div>
-        <StripSkeleton count={4} side="right" />
+        <div
+          aria-hidden="true"
+          className="flex w-12 shrink-0 flex-col border-l border-[var(--rule)] bg-[var(--bg-chrome)]"
+        />
       </div>
-    </div>
-  );
-}
-
-function StripSkeleton({ count, side }: { count: number; side: "left" | "right" }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`flex w-12 shrink-0 flex-col items-center gap-1 bg-[var(--bg-chrome)] p-2 ${
-        side === "left" ? "border-r" : "border-l"
-      } border-[var(--rule)]`}
-    >
-      {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="flex h-10 items-center justify-center">
-          <div className={`${SHIMMER} h-5 w-5`} />
-        </div>
-      ))}
     </div>
   );
 }
