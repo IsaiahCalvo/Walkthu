@@ -65,7 +65,7 @@ export function SettingsView({
                   type="button"
                   aria-current={active ? "page" : undefined}
                   onClick={() => setSection(s.id)}
-                  className={`flex h-8 items-center rounded-[6px] px-2.5 text-left text-[13px] max-sm:shrink-0 max-sm:whitespace-nowrap max-md:h-auto max-md:min-h-[44px] ${
+                  className={`flex h-8 items-center rounded-[6px] px-2.5 text-left text-[13px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:shrink-0 max-sm:whitespace-nowrap max-md:h-auto max-md:min-h-[44px] ${
                     active ? PICK_ON : PICK_OFF
                   }`}
                 >

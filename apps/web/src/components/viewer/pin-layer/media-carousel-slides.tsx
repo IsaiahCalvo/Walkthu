@@ -29,7 +29,6 @@ export function RealMediaSlide({
   const mediaNode = (
     <>
       {isImage && (
-        // eslint-disable-next-line @next/next/no-img-element -- media assets use signed runtime URLs.
         <img
           key={item.id}
           src={item.signedUrl ?? ""}
@@ -240,7 +239,6 @@ function PendingMediaPreview({
 
   if (kind === "photo") {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- pending previews are blob URLs.
       <img
         src={localUrl}
         alt=""

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  TEXT_FONTS,
+  TEXT_FONT_SIZE_PRESETS,
   normalizeTextFormat,
   patchTextFormat,
   textBoxFrame,
+  textFont,
   textFormatStyle,
   textVerticalStyle,
 } from "./text-format";
@@ -14,6 +17,17 @@ describe("text format", () => {
       fillColor: "transparent",
       borderWidth: 2,
     });
+    expect(normalizeTextFormat({ arrowheadStyle: "rOpenArrow" })).toEqual({ arrowheadStyle: "rOpenArrow" });
+    expect(normalizeTextFormat({ arrowheadStyle: "rClosedArrow" })).toEqual({ arrowheadStyle: "rClosedArrow" });
+    expect(normalizeTextFormat({ lineStyle: "cloud", cloudIntensity: 4 })).toEqual({
+      lineStyle: "cloud",
+      cloudIntensity: 4,
+    });
+    expect(normalizeTextFormat({ lineStyle: "longDash" })).toEqual({ lineStyle: "longDash" });
+    expect(normalizeTextFormat({ lineStyle: "dashDot" })).toEqual({ lineStyle: "dashDot" });
+    expect(normalizeTextFormat({ lineStyle: "zigzag" })).toBeNull();
+    expect(normalizeTextFormat({ cloudIntensity: 0 })).toBeNull();
+    expect(normalizeTextFormat({ cloudIntensity: 21 })).toBeNull();
     expect(normalizeTextFormat({ bold: "yes" })).toBeNull();
     expect(normalizeTextFormat({ textAlign: "middle" })).toBeNull();
     expect(normalizeTextFormat({ color: "#000" })).toBeNull();
@@ -45,9 +59,32 @@ describe("text format", () => {
     expect(textFormatStyle(undefined)).toEqual({});
   });
 
-  it("sets the font, fill and border, and drops their defaults", () => {
-    expect(patchTextFormat(undefined, { fontFamily: "Times" })).toEqual({ fontFamily: "Times" });
-    expect(patchTextFormat({ fontFamily: "Times" }, { fontFamily: "Helvetica" })).toBeUndefined();
+  it("offers Survey's 6 fonts with legacy Times/Courier aliases and font size presets", () => {
+    expect(TEXT_FONTS.map((f) => f.value)).toEqual([
+      "Arial",
+      "Helvetica",
+      "Times New Roman",
+      "Courier New",
+      "Georgia",
+      "Verdana",
+    ]);
+    expect(TEXT_FONT_SIZE_PRESETS).toEqual([8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72]);
+    expect(textFont(undefined).value).toBe("Helvetica");
+    expect(textFont({ fontFamily: "Unknown Font" }).value).toBe("Helvetica");
+    expect(textFont({ fontFamily: "Times" }).value).toBe("Times New Roman");
+    expect(textFont({ fontFamily: "Times" }).pdf).toBe("TiRo");
+    expect(textFont({ fontFamily: "Courier" }).value).toBe("Courier New");
+    expect(textFont({ fontFamily: "Courier" }).pdf).toBe("Cour");
+    expect(textFont({ fontFamily: "Georgia" }).pdf).toBe("TiRo");
+    expect(textFont({ fontFamily: "Verdana" }).pdf).toBe("Helv");
+    expect(textFont({ fontFamily: "Arial" }).pdf).toBe("Helv");
+  });
+
+  it("sets the font, fill, border, arrowhead, and line style, and drops their defaults", () => {
+    expect(patchTextFormat(undefined, { fontFamily: "Times New Roman" })).toEqual({ fontFamily: "Times New Roman" });
+    expect(patchTextFormat(undefined, { fontFamily: "Times" })).toEqual({ fontFamily: "Times New Roman" });
+    expect(patchTextFormat({ fontFamily: "Times New Roman" }, { fontFamily: "Helvetica" })).toBeUndefined();
+    expect(patchTextFormat(undefined, { fontFamily: "Georgia" })).toEqual({ fontFamily: "Georgia" });
     expect(patchTextFormat(undefined, { fontFamily: "Comic Sans" })).toBeUndefined();
     expect(patchTextFormat(undefined, { fillColor: "transparent" })).toEqual({ fillColor: "transparent" });
     expect(patchTextFormat({ fillColor: "#ff0000", fillOpacity: 0.5 }, { fillColor: null })).toBeUndefined();
@@ -55,12 +92,26 @@ describe("text format", () => {
     expect(patchTextFormat({ borderOpacity: 0 }, { borderColor: "#00ff00" })).toEqual({ borderColor: "#00ff00" });
     expect(patchTextFormat({ borderColor: "#00ff00", borderWidth: 4 }, { borderColor: null })).toEqual({ borderWidth: 4 });
     expect(patchTextFormat({ borderWidth: 4 }, { borderWidth: 1 })).toBeUndefined();
+    expect(patchTextFormat(undefined, { arrowheadStyle: "rClosedArrow" })).toEqual({ arrowheadStyle: "rClosedArrow" });
+    expect(patchTextFormat(undefined, { arrowheadStyle: "none" })).toEqual({ arrowheadStyle: "none" });
+    expect(patchTextFormat({ arrowheadStyle: "solidTriangle" }, { arrowheadStyle: null })).toBeUndefined();
+    expect(patchTextFormat(undefined, { lineStyle: "cloud", cloudIntensity: 3 })).toEqual({
+      lineStyle: "cloud",
+      cloudIntensity: 3,
+    });
+    expect(patchTextFormat({ lineStyle: "cloud", cloudIntensity: 3 }, { lineStyle: "dashed" })).toEqual({
+      lineStyle: "dashed",
+    });
+    expect(patchTextFormat({ lineStyle: "cloud", cloudIntensity: 3 }, { lineStyle: "solid" })).toBeUndefined();
     // Every result is one the database takes.
     const full = patchTextFormat(undefined, {
-      fontFamily: "Courier",
+      fontFamily: "Courier New",
       fillColor: "#ffff00",
       borderColor: "none",
       borderWidth: 2,
+      arrowheadStyle: "rOpenArrow",
+      lineStyle: "cloud",
+      cloudIntensity: 5,
     });
     expect(normalizeTextFormat(full)).toEqual(full);
     expect(textFormatStyle({ fontFamily: "Courier" }).fontFamily).toContain("Courier New");

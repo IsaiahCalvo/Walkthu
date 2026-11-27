@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import type { AnnotationRecord } from "@/lib/walkthroughs";
 import { useMarkupsSnapshot } from "../markups/markups-store";
@@ -41,6 +41,18 @@ const FIELDS: ReadonlyArray<{ field: keyof TransformRead; label: string; title: 
 export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
   const open = usePropertiesPanelOpen();
   const snapshot = useMarkupsSnapshot(walkthroughId);
+  // StrokeLayer mounts inside the CSS-transformed zoom layer; portal into this
+  // viewer tab's own untransformed [data-popup-portal] container (never another
+  // hidden tab's portal) so the panel stays full-size (260px) and visible at any
+  // canvas zoom (#439).
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const setAnchorRef = useCallback((node: HTMLSpanElement | null) => {
+    if (!node) return;
+    const ownPortal = node.closest<HTMLElement>("[data-popup-portal]");
+    const next = ownPortal ?? document.querySelector<HTMLElement>("[data-popup-portal]");
+    setPortalTarget((current) => (current === next ? current : next));
+  }, []);
+
   const picked = useMemo(() => {
     if (snapshot.selectedIds.size === 0) return [];
     const out: AnnotationRecord[] = [];
@@ -65,14 +77,6 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
     const changes = planTypedChange(picked, page, field, value);
     if (changes.length > 0) requestPropertiesApply({ walkthroughId, changes });
   };
-
-  // StrokeLayer mounts inside the CSS-transformed zoom layer; portal into the
-  // untransformed viewer popup container so the panel stays full-size (260px)
-  // at any canvas zoom (#439).
-  const portalTarget =
-    typeof document !== "undefined"
-      ? document.querySelector<HTMLElement>("[data-popup-portal]")
-      : null;
 
   const panel = (
     <aside
@@ -135,7 +139,12 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
     </aside>
   );
 
-  return portalTarget ? createPortal(panel, portalTarget) : panel;
+  return (
+    <>
+      <span ref={setAnchorRef} hidden />
+      {portalTarget ? createPortal(panel, portalTarget) : panel}
+    </>
+  );
 }
 
 function NumberBox({

@@ -21,8 +21,13 @@ export const MEASURE_UNITS = {
 
 export type MeasureUnit = keyof typeof MEASURE_UNITS;
 export type MeasureScale = { ptPerUnit: number; unit: MeasureUnit; label: string };
-export type MeasureKind = "length" | "area" | "perimeter";
+export const MEASURE_KINDS = ["length", "area", "perimeter", "angle"] as const;
+export type MeasureKind = (typeof MEASURE_KINDS)[number];
 export type AnnotationMeasure = { kind: MeasureKind; scale?: MeasureScale };
+
+export function isMeasureKind(value: unknown): value is MeasureKind {
+  return typeof value === "string" && (MEASURE_KINDS as readonly string[]).includes(value);
+}
 
 export const PT_PER_INCH = 72;
 const MAX_LABEL_LENGTH = 160;
@@ -193,6 +198,14 @@ export function measureLabelPt(
   scale: MeasureScale | undefined,
 ): MeasureLabelPt | null {
   if (pts.length < 2) return null;
+  if (kind === "angle") {
+    if (pts.length < 3) return null;
+    const [a, v, b] = pts;
+    const degrees = measureAngleDegrees(a!, v!, b!);
+    if (degrees === null) return null;
+    const pos = angleLabelPosition(a!, v!, b!);
+    return { text: formatMeasureAngle(degrees), x: pos.x, y: pos.y, angle: 0 };
+  }
   if (kind === "area" || kind === "perimeter") {
     const first = pts[0]!;
     const last = pts[pts.length - 1]!;
@@ -223,6 +236,51 @@ export function measureLabelPt(
   if (angle > 90) angle -= 180;
   if (angle < -90) angle += 180;
   return { text: formatMeasureLength(polylineLengthPt(pts), scale), x: mid.x, y: mid.y, angle };
+}
+
+function unitVector(p: PtPoint, from: PtPoint): PtPoint {
+  const dx = p.x - from.x;
+  const dy = p.y - from.y;
+  const len = Math.hypot(dx, dy);
+  return len < 1e-9 ? { x: 0, y: 0 } : { x: dx / len, y: dy / len };
+}
+
+/**
+ * The angle at corner `v` between the arms to `a` and `b`, 0-180 degrees
+ * (null when an arm has no length).
+ */
+export function measureAngleDegrees(a: PtPoint, v: PtPoint, b: PtPoint): number | null {
+  const ax = a.x - v.x;
+  const ay = a.y - v.y;
+  const bx = b.x - v.x;
+  const by = b.y - v.y;
+  if (Math.hypot(ax, ay) < 1e-9 || Math.hypot(bx, by) < 1e-9) return null;
+  const radians = Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by));
+  return (radians * 180) / Math.PI;
+}
+
+/** An angle as Drawboard writes it: one decimal place and a degree sign. */
+export function formatMeasureAngle(degrees: number): string {
+  const n = Math.round((Number(degrees) || 0) * 10) / 10;
+  return `${n.toFixed(1)}°`;
+}
+
+/** Where the angle caption sits: just inside corner `v`, along the line that halves it. */
+export function angleLabelPosition(a: PtPoint, v: PtPoint, b: PtPoint): PtPoint {
+  const ua = unitVector(a, v);
+  const ub = unitVector(b, v);
+  let bx = ua.x + ub.x;
+  let by = ua.y + ub.y;
+  const len = Math.hypot(bx, by);
+  if (len < 1e-6) {
+    bx = -ua.y;
+    by = ua.x;
+  } else {
+    bx /= len;
+    by /= len;
+  }
+  const reach = Math.min(Math.hypot(a.x - v.x, a.y - v.y), Math.hypot(b.x - v.x, b.y - v.y)) * 0.35;
+  return { x: v.x + bx * reach, y: v.y + by * reach };
 }
 
 /** Shoelace area of a ring; a repeated closing point adds nothing. */
@@ -312,6 +370,7 @@ export function isValidAnnotationMeasure(
   if (!Object.keys(value).every((key) => key === "kind" || key === "scale")) return false;
   const fits =
     (value.kind === "length" && (shapeKind === "line" || shapeKind === "polyline")) ||
-    ((value.kind === "area" || value.kind === "perimeter") && shapeKind === "polygon");
+    ((value.kind === "area" || value.kind === "perimeter") && shapeKind === "polygon") ||
+    (value.kind === "angle" && shapeKind === "polyline");
   return fits && (value.scale === undefined || isValidMeasureScale(value.scale));
 }

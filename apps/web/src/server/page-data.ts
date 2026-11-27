@@ -1,4 +1,5 @@
 import { getCurrentUser, getCurrentUserProfile } from "@/lib/auth";
+import { enabledOAuthProviders } from "@/lib/auth-redirect";
 import {
   isBlockedFromNightly,
   isWebFeatureOn,
@@ -38,13 +39,17 @@ export async function handleBootstrapRequest(): Promise<Response> {
     isNightly: channel === "nightly",
     releaseChannel: channel,
     isDev: process.env.NODE_ENV === "development",
+    oauthProviders: enabledOAuthProviders(),
   });
 }
 
 export async function handleAuthStateRequest(): Promise<Response> {
   const store = await cookies();
   const typedEmail = store.get(SIGN_IN_EMAIL_COOKIE)?.value ?? "";
-  return Response.json({ typedEmail });
+  return Response.json({
+    typedEmail,
+    oauthProviders: enabledOAuthProviders(),
+  });
 }
 
 export async function handleHomePageDataRequest(): Promise<Response> {

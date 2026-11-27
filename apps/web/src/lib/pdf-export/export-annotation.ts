@@ -15,6 +15,8 @@ import type { PctPoint } from "./coordinate-space";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import type { HatchPattern } from "@/lib/markup-geometry/hatch";
 
+export type ExportLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
+
 /** Freehand ink: one or more percent-space polylines (sub-paths). */
 export type ExportInk = {
   type: "ink";
@@ -23,7 +25,9 @@ export type ExportInk = {
   color: string;
   strokeWidthPx: number;
   opacity: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: ExportLineStyle;
+  /** Per-point width factors for Pro and Calligraphy variable-width pen strokes. */
+  penWidths?: number[];
   /** Draw paths[0] as a revision cloud (Survey's engine, sized in points). */
   cloud?: {
     kind: "rect" | "ellipse" | "polygon" | "polyline";
@@ -38,6 +42,8 @@ export type ExportInk = {
    * the pattern's lines inside it, 0.75 pt wide, laid out in page points.
    */
   hatch?: HatchPattern;
+  /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for freehand highlighters). */
+  blendMode?: "Multiply";
 };
 
 /** Post-erase outline with one ring. Hole-bearing outlines are rejected. */
@@ -54,7 +60,9 @@ export type ExportPolygon = {
   fillOpacity?: number;
   /** Set for a filled shape's border; erased outlines have none. */
   stroke?: boolean;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: ExportLineStyle;
+  /** PDF blend mode for the appearance ExtGState (e.g. "Multiply" for erased highlighters). */
+  blendMode?: "Multiply";
 };
 
 /** Rectangle → PDF /Square. Percent box, top-left origin. */
@@ -101,7 +109,7 @@ export type ExportLine = {
   strokeWidthPx: number;
   opacity: number;
   arrow: boolean;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: ExportLineStyle;
 };
 
 /** Highlight → PDF /Highlight with QuadPoints. Percent box. */
@@ -120,6 +128,8 @@ export type ExportHighlight = {
   markupKind?: "underline" | "strikeout" | "squiggly";
   /** The highlighted words, written as the annotation's contents. */
   contents?: string;
+  /** Override the default "Multiply" blend mode for quad highlights (e.g. "Normal" for uniform mode). */
+  blendMode?: "Multiply" | "Normal";
 };
 
 export type ExportText = {

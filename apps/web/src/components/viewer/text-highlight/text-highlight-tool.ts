@@ -94,6 +94,7 @@ export function textHighlightStroke(
   pick: TextHighlightPick,
   color: string,
   kind: TextMarkupKind = "highlight",
+  opacity?: number,
 ): AnnotationStrokeShape {
   const left = Math.min(...pick.rects.map((rect) => rect.left));
   const top = Math.min(...pick.rects.map((rect) => rect.top));
@@ -106,12 +107,18 @@ export function textHighlightStroke(
     { xPct: left, yPct: bottom },
     { xPct: left, yPct: top },
   ];
+  const resolvedOpacity =
+    kind === "highlight"
+      ? typeof opacity === "number" && Number.isFinite(opacity) && opacity >= 0.1 && opacity <= 1
+        ? opacity
+        : TEXT_HIGHLIGHT_OPACITY
+      : 1;
   return {
     points,
     geometry: { type: "centerline", segments: [points] },
     color,
     // Lines are drawn solid; only the highlight band is see-through.
-    opacity: kind === "highlight" ? TEXT_HIGHLIGHT_OPACITY : 1,
+    opacity: resolvedOpacity,
     widthPx: 1,
     textMarkup: {
       kind,

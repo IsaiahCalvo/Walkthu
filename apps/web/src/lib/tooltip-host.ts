@@ -24,7 +24,9 @@
 
 export const TOOLTIP_DELAY_MS = 400;
 export const TOOLTIP_WARM_MS = 600;
+// Survey's Tooltip sits 10px above or below its control, 8px to a side (KAL-851).
 const GAP = 8;
+const GAP_VERTICAL = 10;
 const EDGE = 6;
 
 export type TooltipSide = "below" | "above" | "left" | "right";
@@ -51,7 +53,7 @@ export function placeTooltip(
   let top: number;
   if (side === "below" || side === "above") {
     left = rect.left + rect.width / 2 - chip.width / 2;
-    top = side === "below" ? rect.bottom + GAP : rect.top - GAP - chip.height;
+    top = side === "below" ? rect.bottom + GAP_VERTICAL : rect.top - GAP_VERTICAL - chip.height;
   } else {
     top = rect.top + rect.height / 2 - chip.height / 2;
     left = side === "right" ? rect.right + GAP : rect.left - GAP - chip.width;

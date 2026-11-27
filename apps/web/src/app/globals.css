@@ -131,10 +131,19 @@
   --ok: #8baa6e;
   --warn: #d4a54a;
 
-  /* A dimmer behind a dialog, and the soft shadow under a floating thing. */
-  --scrim: rgba(19, 19, 21, 0.82);
+  /* A dimmer behind a dialog, and the soft shadow under a floating thing.
+     Survey's suite look (KAL-851): the dialog scrim is --overlay-scrim under
+     an 8px blur, a dialog lifts on --shadow-dialog, and a menu or popover
+     keeps a 1px --border edge. */
+  --scrim: rgba(10, 10, 11, 0.6);
   --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.45);
-  --float-hairline: transparent;
+  --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --float-hairline: var(--border-1);
+  /* Survey's red button: a white label on --danger-fill measures 4.83:1;
+     hover lifts it to --destructive, press drops it to --danger-press. */
+  --danger-fill: #dc2626;
+  --danger-press: #b91c1c;
+  --danger-soft: rgba(239, 68, 68, 0.16);
 
   /* The same colours under the names the home screens, templates and share
      dialog use. */
@@ -601,8 +610,8 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
   --state-pressed: rgba(0, 0, 0, 0.32);
   --ink-hover: #f7f6f2;
   --ink-pressed: #c2c1bc;
-  --danger-hover: #f26a6a;
-  --danger-pressed: #c93636;
+  --danger-hover: #ef4444;
+  --danger-pressed: #b91c1c;
   --motion-state: 150ms;
   --ease-state: cubic-bezier(0.33, 1, 0.68, 1);
   /* The suite's shared motion times (SUITE-RULES.md, Motion). Leaving is a
@@ -702,7 +711,8 @@ html[data-page-grid="on"][data-dark-pages="on"] [data-pdf-page-grid] {
       input[type="radio"]
     ):focus-visible {
     outline: 2px solid var(--focus, rgba(232, 231, 226, 0.75));
-    outline-offset: 2px;
+    /* Survey's ring sits 1px off the control (states.css, KAL-851). */
+    outline-offset: 1px;
   }
 }
 
@@ -744,6 +754,29 @@ html[data-focus-ring="pointer"]
   --state-fill-press: var(--state-pressed);
 }
 
+/* Menu rows (Survey's MenuGlide strip, KAL-851): inside a menu the hover is
+   the raised grey (--surface-3), not a faint tint, with a 3px ink bar at the
+   row's left; a red row hovers on --danger-soft with a red bar. */
+:where([role="menu"], .canvas-menu)
+  :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]):where(
+    :not(:disabled, [aria-disabled="true"], [data-plain-states])
+  ) {
+  --state-fill-hover: var(--bg-elev-3);
+}
+@media (hover: hover) {
+  [role="menu"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]):not(:disabled):not([aria-disabled="true"]):not([data-plain-states]):hover,
+  .canvas-menu .canvas-menu-row:not(:disabled):hover {
+    background-image: linear-gradient(var(--menu-bar-ink, var(--text-primary)), var(--menu-bar-ink, var(--text-primary)));
+    background-size: 3px 14px;
+    background-position: left center;
+    background-repeat: no-repeat;
+  }
+}
+:where([role="menu"], .canvas-menu) :where(.is-danger, [data-danger="true"]) {
+  --state-fill-hover: var(--danger-soft);
+  --menu-bar-ink: var(--danger-text);
+}
+
 /* A coloured button is found by its fill, so no component has to opt in;
    data-tone names one whose fill these selectors can't see. */
 :where(
@@ -783,6 +816,7 @@ html[data-focus-ring="pointer"]
 :where(
     [data-tone="danger"],
     [class*="bg-[var(--destructive)]"],
+    [class*="bg-[var(--danger-fill)]"],
     [style*="background: var(--destructive)"]
   ) {
   --state-fill-hover: var(--danger-hover);
@@ -1138,38 +1172,6 @@ select {
   }
 }
 
-/* Match Survey's centered thin opening progress bar (#445). */
-@keyframes wt-progress-slide {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(260%);
-  }
-}
-
-.viewer-loading-track {
-  position: relative;
-  width: 220px;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--bg-elev-3, rgba(255, 255, 255, 0.12));
-}
-
-.viewer-loading-bar {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 40%;
-  border-radius: 999px;
-  background: var(--accent, #fb3500);
-  animation: wt-progress-slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .viewer-loading-bar {
-    width: 55%;
-    animation: none;
-  }
-}
+/* The opening bar and its caption live in components/skeleton/skeleton.css
+   (Survey's QuietLoading, KAL-850). */
 

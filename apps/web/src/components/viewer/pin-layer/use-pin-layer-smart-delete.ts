@@ -225,8 +225,9 @@ export function usePinLayerSmartDelete({
     if (!ownsActiveViewer) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && openPopupIds.size > 0) {
+        if (e.defaultPrevented) return;
         e.preventDefault();
-        dispatch({ type: "POPUPS_ALL_CLOSED" });
+        dispatch({ type: "POPUPS_ALL_CLOSED", keepSelected: true });
         return;
       }
       if (e.key !== "Delete" && e.key !== "Backspace") return;

@@ -14,11 +14,9 @@ const PdfRenderer = dynamic(
   () => import("./pdf-renderer").then((m) => m.PdfRenderer),
   {
     ssr: false,
-    loading: () => (
-      <div className="px-4 py-3 text-[12px] text-[var(--text-muted)]">
-        Loading PDF…
-      </div>
-    ),
+    // The viewer's thin opening bar is already up (Survey's QuietLoading,
+    // KAL-850), so the PDF code arriving adds no words of its own.
+    loading: () => null,
   },
 );
 

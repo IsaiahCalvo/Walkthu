@@ -84,6 +84,58 @@ export function cloudFillSvgPath(
 }
 const cloudFillCache = new WeakMap<object, { key: string; d: string | null }>();
 
+/**
+ * Revision-cloud SVG border path for a text box or callout box, matching
+ * Survey's textCloudBorder.js (rect stand-in fed to the shared cloud engine).
+ */
+export function textBoxCloudSvgPath(
+  box: { x: number; y: number; w: number; h: number },
+  intensity: number | undefined,
+  borderWidth: number,
+  unitScale: number,
+): string | null {
+  if (!(box.w > 0) || !(box.h > 0) || !(borderWidth > 0)) return null;
+  const ring = [
+    { x: box.x, y: box.y },
+    { x: box.x + box.w, y: box.y },
+    { x: box.x + box.w, y: box.y + box.h },
+    { x: box.x, y: box.y + box.h },
+    { x: box.x, y: box.y },
+  ];
+  const commands = cloudCommands(
+    "rect",
+    ring,
+    intensity ?? DEFAULT_CLOUD_INTENSITY,
+    borderWidth,
+    unitScale,
+  );
+  return commands ? cloudPathData(commands) : null;
+}
+
+export function textBoxCloudFillSvgPath(
+  box: { x: number; y: number; w: number; h: number },
+  intensity: number | undefined,
+  borderWidth: number,
+  unitScale: number,
+): string | null {
+  if (!(box.w > 0) || !(box.h > 0) || !(borderWidth > 0)) return null;
+  const ring = [
+    { x: box.x, y: box.y },
+    { x: box.x + box.w, y: box.y },
+    { x: box.x + box.w, y: box.y + box.h },
+    { x: box.x, y: box.y + box.h },
+    { x: box.x, y: box.y },
+  ];
+  const commands = cloudFillCommands(
+    "rect",
+    ring,
+    intensity ?? DEFAULT_CLOUD_INTENSITY,
+    borderWidth,
+    unitScale,
+  );
+  return commands ? cloudPathData(commands) : null;
+}
+
 /** Fill paint for a closed shape, or none. */
 export function shapeFill(stroke: Pick<AnnotationStroke, "shape">) {
   const fill = stroke.shape?.fillColor;

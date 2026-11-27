@@ -1,6 +1,7 @@
 import "server-only";
 
 import { parsePageOrder } from "@/lib/page-order";
+import { downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
 import { mapNodes, type RawNode } from "@/lib/walkthrough-read-model/details-mappers";
 import { loadSuiteFields, withSuiteFields } from "@/lib/walkthrough-read-model/suite-fields";
 import type { createClient } from "@/utils/supabase/server";
@@ -63,7 +64,10 @@ export async function loadWalkPackageInput(
     categories,
     pageLocations: suite.pageLocations,
     download: async (storagePath) => {
-      const { data, error } = await supabase.storage.from(BUCKET).download(storagePath);
+      const { data, error } = await downloadStorageBlobViaR2({
+        bucket: supabase.storage.from(BUCKET),
+        storagePath,
+      });
       return error || !data ? null : new Uint8Array(await data.arrayBuffer());
     },
   };

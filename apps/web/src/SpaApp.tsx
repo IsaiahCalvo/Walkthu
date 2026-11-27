@@ -11,10 +11,12 @@ import { NightlyGate } from "@/components/nightly/nightly-gate";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import { TooltipHost } from "@/components/tooltip-host";
 import type { CurrentUser } from "@/lib/auth";
+import type { OAuthProvider } from "@/lib/auth-redirect";
 import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import {
   SpaRouterProvider,
   usePathname,
+  useRouterLocation,
 } from "@/lib/web-runtime/navigation";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
@@ -37,22 +39,25 @@ type BootstrapPayload = {
   stableUrl: string | null;
   isNightly: boolean;
   isDev: boolean;
+  oauthProviders?: OAuthProvider[];
 };
 
 function RouteSwitch({
   user,
   bootstrapped,
+  oauthProviders,
 }: {
   user: CurrentUser | null;
   bootstrapped: boolean;
+  oauthProviders?: OAuthProvider[];
 }) {
   const pathname = usePathname();
 
   if (pathname === "/" || pathname === "") {
-    return <HomeRoute user={user} />;
+    return <HomeRoute user={user} bootstrapped={bootstrapped} />;
   }
   if (pathname === "/auth") {
-    return <AuthRoute />;
+    return <AuthRoute oauthProviders={oauthProviders} />;
   }
   if (pathname === "/auth/update-password") {
     return <UpdatePasswordRoute user={user} bootstrapped={bootstrapped} />;
@@ -106,6 +111,7 @@ function RouteSwitch({
 }
 
 function SpaShell() {
+  const { refreshNonce } = useRouterLocation();
   const [bootstrap, setBootstrap] = useState<BootstrapPayload | null>(null);
 
   useEffect(() => {
@@ -144,14 +150,20 @@ function SpaShell() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshNonce]);
 
   const bootstrapped = bootstrap !== null;
   const user = bootstrap?.user ?? null;
   const isNightly = bootstrap?.isNightly ?? webReleaseChannel() === "nightly";
   const blockedFromNightly = bootstrap?.blockedFromNightly ?? false;
 
-  const content = <RouteSwitch user={user} bootstrapped={bootstrapped} />;
+  const content = (
+    <RouteSwitch
+      user={user}
+      bootstrapped={bootstrapped}
+      oauthProviders={bootstrap?.oauthProviders}
+    />
+  );
 
   return (
     <>

@@ -34,6 +34,7 @@ import {
   useComments,
   type OpenCommentsRequest,
 } from "./comments/comments-store";
+import { PanelRowsSkeleton } from "@/components/skeleton/skeleton";
 
 type Draft = Omit<OpenCommentsRequest, "walkthroughId">;
 
@@ -476,11 +477,12 @@ export function CommentsPanel({
         ) : null}
 
         {status === "loading" && threads.length === 0 ? (
-          <p className="text-[13px] text-[var(--text-muted)]">Loading comments…</p>
+          // Survey's still panel rows while the first threads load (KAL-850).
+          <PanelRowsSkeleton label="Loading comments…" />
         ) : status === "error" && threads.length === 0 ? (
           <p className="text-[13px] text-[var(--text-muted)]">Could not load comments. They show again when you are back online.</p>
         ) : shown.length === 0 && !draft ? (
-          <p className="px-2 py-8 text-center text-[13px] text-[var(--text-muted)]">
+          <p className="px-2 py-8 text-center text-[13px] leading-[1.4] text-[var(--text-muted)]">
             {view === "resolved"
               ? "No resolved threads."
               : "No comments yet. Right-click an annotation (or press and hold it) and pick Comment, or comment on this page."}

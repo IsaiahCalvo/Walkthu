@@ -7,18 +7,21 @@ import { NIGHTLY_COLOR, NIGHTLY_NAME, webReleaseChannel } from "@/lib/release-ch
 // on top, 29px rows of 12px words with a 14px icon, and the chosen row in
 // raised-2.
 const ROW =
-  "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] max-sm:w-auto max-sm:shrink-0 max-md:h-auto max-md:min-h-[44px]";
+  "group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:w-auto max-sm:shrink-0 max-md:h-auto max-md:min-h-[44px]";
 
 export function EditorialSidebar({
   section,
   onChange,
   templateCount,
   walkthroughCount,
+  loading = false,
 }: {
   section: HomeSection;
   onChange: (section: HomeSection) => void;
   templateCount: number;
   walkthroughCount: number;
+  /** First load: the counts keep their room but show nothing (Survey's hub). */
+  loading?: boolean;
 }) {
   const items: Array<{
     id: Extract<HomeSection, "home" | "templates">;
@@ -72,7 +75,8 @@ export function EditorialSidebar({
             <span className="min-w-0 flex-1 truncate">{it.label}</span>
             <span
               className="tabular-nums max-sm:hidden"
-              style={{ color: "var(--ink-muted)" }}
+              style={{ color: loading ? "transparent" : "var(--ink-muted)" }}
+              aria-hidden={loading || undefined}
             >
               {it.count}
             </span>

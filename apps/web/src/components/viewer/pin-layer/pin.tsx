@@ -467,7 +467,6 @@ export function Pin({
       ) : null}
       {nodeType?.iconSignedUrl ? (
         isFullbleed ? (
-          // eslint-disable-next-line @next/next/no-img-element -- signed storage URLs are runtime data.
           <img
             src={nodeType.iconSignedUrl}
             alt=""
@@ -477,7 +476,6 @@ export function Pin({
           />
         ) : (
           <span className="absolute inset-0 overflow-hidden rounded-full">
-            {/* eslint-disable-next-line @next/next/no-img-element -- signed storage URLs are runtime data. */}
             <img
               src={nodeType.iconSignedUrl}
               alt=""

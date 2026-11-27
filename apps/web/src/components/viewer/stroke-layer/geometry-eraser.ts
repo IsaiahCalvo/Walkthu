@@ -1,4 +1,5 @@
 import { visibleLineSegments } from "@/lib/markup-geometry/line-curve";
+import { variableWidthPolygon } from "@/lib/markup-geometry/pen-types";
 import {
   diff,
   intersection,
@@ -159,6 +160,7 @@ export function eraseStrokeGeometry({
       stroke.widthPx,
       pageWidth,
       pageHeight,
+      stroke.penWidths,
     );
   } catch {
     return { kind: "rejected", reason: "clipping-failed" };
@@ -340,6 +342,7 @@ function sourcePolygons(
   widthPx: number,
   pageWidth: number,
   pageHeight: number,
+  penWidths?: readonly number[],
 ):
   | { polygons: MultiPolygon }
   | { kind: "rejected"; reason: "invalid-stroke" | "budget-exceeded" } {
@@ -359,11 +362,20 @@ function sourcePolygons(
     return { polygons };
   }
   const polygons: MultiPolygon = [];
-  for (const segment of geometry.segments) {
-    const ribbons = strokeToRoundRibbon(
-      segment.map((point) => toPixel(point, pageWidth, pageHeight)),
-      widthPx,
-    );
+  for (const [segmentIndex, segment] of geometry.segments.entries()) {
+    const pxPoints = segment.map((point) => toPixel(point, pageWidth, pageHeight));
+    const useVariable =
+      segmentIndex === 0 &&
+      Array.isArray(penWidths) &&
+      penWidths.length === pxPoints.length;
+    const ribbons = useVariable
+      ? normalizeMultiPolygon(
+          variableWidthPolygon(
+            pxPoints,
+            penWidths.map((f) => Math.max(0.25, (widthPx * f) / 2)),
+          ),
+        )
+      : strokeToRoundRibbon(pxPoints, widthPx);
     if (ribbons.length === 0) {
       return { kind: "rejected", reason: "invalid-stroke" };
     }

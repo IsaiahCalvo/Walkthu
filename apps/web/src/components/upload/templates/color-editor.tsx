@@ -126,7 +126,7 @@ export function CollapsibleSection({
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left max-md:min-h-[44px] aria-disabled:cursor-not-allowed"
+        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left pointer-coarse:min-h-[44px] max-md:min-h-[44px] aria-disabled:cursor-not-allowed"
         aria-disabled={disabled}
       >
         <span

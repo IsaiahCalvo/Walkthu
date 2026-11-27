@@ -206,7 +206,8 @@ export async function POST(request: Request) {
 
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(
+    // The Cloudflare Pages bundle uses Stripe's asynchronous Web Crypto provider.
+    event = await stripe.webhooks.constructEventAsync(
       body,
       signature,
       getStripeWebhookSecret(),

@@ -11,9 +11,9 @@ import { warmWalkthroughOpen } from "@/lib/walkthrough-open-warmup";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import {
   BUTTON,
+  buttonClass,
   BUTTON_DANGER,
   BUTTON_PRIMARY,
-  FIELD,
   LABEL,
   PAGE_CARD,
   PAGE_COUNT,
@@ -128,18 +128,20 @@ export function HomeIndex({
     };
   }, []);
 
+  const trimmedQuery = query.trim().toLowerCase();
+
   const filtered = useMemo(() => {
     return walkthroughs.filter((w) => {
       if (filter !== "all" && w.status !== filter) return false;
       if (
-        query &&
-        !w.name.toLowerCase().includes(query.toLowerCase()) &&
-        !(w.address ?? "").toLowerCase().includes(query.toLowerCase())
+        trimmedQuery &&
+        !w.name.toLowerCase().includes(trimmedQuery) &&
+        !(w.address ?? "").toLowerCase().includes(trimmedQuery)
       )
         return false;
       return true;
     });
-  }, [walkthroughs, query, filter]);
+  }, [walkthroughs, trimmedQuery, filter]);
 
   const isEmpty = walkthroughs.length === 0;
   const selectedCount = selectedIds.size;
@@ -149,7 +151,7 @@ export function HomeIndex({
     (item) => selectedIds.has(item.id) && item.can_delete === false,
   );
 
-  const isFiltered = query.trim().length > 0 || filter !== "all";
+  const isFiltered = trimmedQuery.length > 0 || filter !== "all";
   const totalSuffix = `${walkthroughs.length}${hasMoreWalkthroughs ? "+" : ""}`;
   const countLabel = isEmpty
     ? "No walkthroughs yet"
@@ -179,7 +181,7 @@ export function HomeIndex({
             <svg
               aria-hidden="true"
               viewBox="0 0 16 16"
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2"
+              className="pointer-events-none absolute left-[9px] top-1/2 h-[13px] w-[13px] -translate-y-1/2"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"
@@ -193,7 +195,9 @@ export function HomeIndex({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search walkthroughs"
-              className={`h-7 w-full rounded-[6px] bg-[var(--paper)] pl-7 pr-2.5 text-[12px] pointer-coarse:h-9 pointer-coarse:text-[14px] text-[var(--ink)] ${FIELD}`}
+              // Survey's Home search (KAL-851): no hover tint; focus is the
+              // 2px ring 1px off the box, as on every other control.
+              className="h-7 w-full rounded-[6px] border border-[var(--edge)] bg-[var(--paper)] pl-[30px] pr-[9px] text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus)] focus:outline-2 focus:outline-offset-1 focus:outline-[var(--focus)] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px]"
             />
           </label>
           {selectMode && selectedCount > 0 ? (
@@ -315,7 +319,7 @@ export function HomeIndex({
           pickFile(e.dataTransfer.files?.[0]);
         }}
       >
-        <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 ${isEmpty ? "hidden" : ""}`}>
+        <div className={`flex shrink-0 items-center gap-1.5 px-2.5 py-2 max-sm:flex-wrap ${isEmpty ? "hidden" : ""}`}>
           {HOME_STATUS_FILTERS.map((f) => {
             const active = filter === f;
             return (
@@ -324,7 +328,7 @@ export function HomeIndex({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(f)}
-                className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] pointer-coarse:h-9 pointer-coarse:px-3 ${
+                className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:px-3 max-sm:h-auto max-sm:min-h-[44px] max-sm:px-3 ${
                   active ? PICK_ON : "cursor-pointer bg-[var(--paper-deep)] text-[var(--ink-soft)]"
                 }`}
               >
@@ -345,7 +349,7 @@ export function HomeIndex({
               aria-label="List view"
               aria-pressed={layout === "list"}
               onClick={() => setLayout("list")}
-              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-9 pointer-coarse:w-9 ${layout === "list" ? PICK_ON : PICK_OFF}`}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] max-sm:h-11 max-sm:w-11 max-sm:min-h-[44px] max-sm:min-w-[44px] ${layout === "list" ? PICK_ON : PICK_OFF}`}
             >
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
                 <line x1="2.5" y1="4" x2="13.5" y2="4" />
@@ -358,7 +362,7 @@ export function HomeIndex({
               aria-label="Grid view"
               aria-pressed={layout === "grid"}
               onClick={() => setLayout("grid")}
-              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-9 pointer-coarse:w-9 ${layout === "grid" ? PICK_ON : PICK_OFF}`}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-[6px] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] max-sm:h-11 max-sm:w-11 max-sm:min-h-[44px] max-sm:min-w-[44px] ${layout === "grid" ? PICK_ON : PICK_OFF}`}
             >
               <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4">
                 <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="0.8" />
@@ -398,18 +402,19 @@ export function HomeIndex({
               onJumpToTemplates={onJumpToTemplates}
             />
           ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center px-6 py-20 text-center">
+            // Survey's EmptyState (KAL-851): 10px between pieces, 40px 16px padding.
+            <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
               <span
                 aria-hidden="true"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[8px]"
-                style={{ background: "var(--bg-elev-2)", color: "var(--ink-soft)" }}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
+                style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
               >
-                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
                   <circle cx="7" cy="7" r="4.5" />
                   <path d="M10.5 10.5 L14 14" />
                 </svg>
               </span>
-              <p className="mt-3 text-[13px]" style={{ color: "var(--ink-soft)" }}>
+              <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
                 No walkthroughs match.
               </p>
               <button
@@ -418,7 +423,7 @@ export function HomeIndex({
                   setQuery("");
                   setFilter("all");
                 }}
-                className={`mt-3 ${BUTTON}`}
+                className={buttonClass("word")}
               >
                 Show all walkthroughs
               </button>
@@ -540,7 +545,6 @@ function Notice({
  * never paints another maker's logo). */
 function OneDriveIcon() {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
     <img src="/brand/onedrive-logo.svg" alt="" aria-hidden="true" width={17} height={12} className="h-3 w-[17px] object-contain" />
   );
 }
@@ -563,24 +567,26 @@ function FirstWalkthrough({
   onJumpToTemplates: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center px-6 py-20 text-center" data-testid="home-first-walkthrough">
+    <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center" data-testid="home-first-walkthrough">
       <span
         aria-hidden="true"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-[8px]"
-        style={{ background: "var(--bg-elev-2)", color: "var(--ink-soft)" }}
+        className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
+        style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
       >
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M8 10.5V2.5M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2" />
         </svg>
       </span>
-      <p className="mt-3 text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
-        Drop a floor plan here to start
-      </p>
-      <p className="mt-1 max-w-[46ch] text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
-        A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on
-        each thing you find.
-      </p>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-[5px]">
+      <div className="flex max-w-[320px] flex-col gap-1">
+        <p className="text-[13px] font-semibold" style={{ color: "var(--ink)" }}>
+          Drop a floor plan here to start
+        </p>
+        <p className="text-[12px] leading-[1.5]" style={{ color: "var(--ink-muted)" }}>
+          A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on
+          each thing you find.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-[5px]">
         <button type="button" onClick={onUpload} disabled={uploadDisabled} className={BUTTON_PRIMARY}>
           Upload a plan
         </button>
@@ -590,7 +596,7 @@ function FirstWalkthrough({
             Open from OneDrive
           </button>
         ) : null}
-        <button type="button" onClick={onJumpToTemplates} className={BUTTON}>
+        <button type="button" onClick={onJumpToTemplates} className={buttonClass("word")}>
           {templateCount > 0 ? `Templates (${templateCount})` : "Set up a template"}
         </button>
       </div>

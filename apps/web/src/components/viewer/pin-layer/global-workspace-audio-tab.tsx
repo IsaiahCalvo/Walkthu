@@ -242,7 +242,7 @@ export function GlobalWorkspaceAudioTab({
               <button
                 type="button"
                 onClick={() => onConfirmDeleteRecording("audio_and_derived")}
-                className="rounded bg-[var(--destructive)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--on-destructive)] hover:brightness-110"
+                className="rounded bg-[var(--danger-fill)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--on-destructive)]"
               >
                 Delete audio and everything made from it
                 <span className="block text-[11px] font-normal text-[var(--on-destructive)] opacity-80">
@@ -298,7 +298,7 @@ export function GlobalWorkspaceAudioTab({
         </div>
         {loadingTranscriptText ? (
           <p className="text-[13px] text-[var(--text-secondary)]">
-            Loading transcript...
+            Loading transcript…
           </p>
         ) : transcriptTextError ? (
           <p role="alert" className="text-[13px] text-[var(--danger-text)]">

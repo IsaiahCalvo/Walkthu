@@ -138,7 +138,7 @@ export type PinLayerAction =
   // POPUP_OPENED is single-popup only — opening a popup closes any other open popup.
   | { type: "POPUP_OPENED"; pinId: string }
   | { type: "POPUP_CLOSED"; pinId: string }
-  | { type: "POPUPS_ALL_CLOSED" }
+  | { type: "POPUPS_ALL_CLOSED"; keepSelected?: boolean }
   | { type: "PIN_CREATED_OPEN_POPUP"; nodeId: string }
   | { type: "FRESH_NODE_CONSUMED" }
   // Plan 06 actions:
@@ -358,6 +358,13 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
       };
     }
     case "POPUPS_ALL_CLOSED": {
+      if (action.keepSelected) {
+        return {
+          ...state,
+          openPopupIds: new Set<string>(),
+          freshNodeId: null,
+        };
+      }
       // Phase 03 AC #10: closing popups must not affect the per-node sidebar.
       // Only deselect pins whose popup was actually open so closing popups after
       // MARQUEE_SELECTION_REPLACED preserves marquee/lasso node selections.

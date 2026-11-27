@@ -67,6 +67,48 @@ describe("walkthrough first-page preview route", () => {
     expect(response.status).toBe(404);
     expect(download).not.toHaveBeenCalled();
   });
+
+  it("serves JPEG preview from Cloudflare R2 after Supabase RLS sign check", async () => {
+    const floorQuery = chain({ active_asset_id: "pdf-1" });
+    const previewQuery = chain({ storage_path: "floors/first-page.jpg" });
+    const createSignedUrl = vi.fn(async () => ({
+      data: { signedUrl: "https://supabase.test/signed/first-page.jpg" },
+      error: null,
+    }));
+    const download = vi.fn();
+    createClientMock.mockResolvedValue({
+      from: vi.fn((table: string) =>
+        table === "floors" ? floorQuery : previewQuery,
+      ),
+      storage: { from: vi.fn(() => ({ createSignedUrl, download })) },
+    } as never);
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), {
+          status: 200,
+          headers: { "content-type": "image/jpeg" },
+        }),
+      );
+
+    try {
+      const response = await GET(
+        new Request(
+          "http://localhost/api/walkthroughs/walk-1/first-page-preview",
+        ),
+        { params: Promise.resolve({ id: "walk-1" }) },
+      );
+
+      expect(createSignedUrl).toHaveBeenCalledWith("floors/first-page.jpg", 300);
+      expect(download).not.toHaveBeenCalled();
+      expect(response.status).toBe(200);
+      expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+        new Uint8Array([0xff, 0xd8, 0xff, 0xd9]),
+      );
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
 });
 
 function chain(row: unknown) {

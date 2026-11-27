@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/auth/callback",
+    "/manifest.webmanifest",
+    "/storage/v1/object/sign/walkthrough-assets/*"
+  ],
+  "exclude": []
+}

@@ -20,6 +20,7 @@ import {
 } from "@/lib/drawing-revisions";
 import { resolveR2ReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
+import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 
 // Drawing revisions (KAL-600), after Survey's "Upload as new version": a new
 // file for a drawing the walkthrough already has. The old file stays and can
@@ -336,7 +337,7 @@ export async function finishDrawingRevisionAction(
   });
   if (error || !data) {
     return fail(
-      error?.code === "40001"
+      isRevisionConflictCode(error?.code)
         ? "Someone changed this drawing while you uploaded. Try again."
         : FAILED,
     );

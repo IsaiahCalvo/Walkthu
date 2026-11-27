@@ -19,6 +19,7 @@ import {
 } from "@/app/actions/drawing-revision-actions";
 import type { DrawingVersion } from "@/lib/drawing-revisions";
 import { uploadDrawingRevision } from "@/lib/drawing-revision-upload";
+import { ListRowsSkeleton } from "@/components/skeleton/skeleton";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -169,7 +170,10 @@ export function DrawingVersionsDialog({
 
         <ul className="max-h-[240px] overflow-y-auto" aria-label="Versions">
           {versions === null && !error ? (
-            <li className="py-2 text-[12px] text-[var(--text-muted)]">Loading…</li>
+            // Survey's still rows shaped like the versions (KAL-850).
+            <li>
+              <ListRowsSkeleton rows={2} lead="paper" label="Loading versions…" />
+            </li>
           ) : null}
           {versions?.map((item) => (
             <li

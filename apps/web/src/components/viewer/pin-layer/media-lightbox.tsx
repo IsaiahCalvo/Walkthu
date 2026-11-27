@@ -232,7 +232,6 @@ function MediaLightboxDialog({
                 backgroundColor: "#374151",
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- lightbox media uses signed runtime URLs. */}
               <img
                 src={item.signedUrl ?? ""}
                 alt=""

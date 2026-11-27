@@ -39,7 +39,7 @@ it("shows the full name of a short tab and closes it on middle click without act
   }
 });
 
-it("gives the walk-tab close button a 44px touch target on phone viewports", () => {
+it("gives the walk-tab close button a 44px touch target on phone and coarse-pointer devices (#405)", () => {
   render(
     <TabPill
       tab={{ kind: "walkthrough", walkthroughId: "plan", name: "Pass53" }}
@@ -49,6 +49,10 @@ it("gives the walk-tab close button a 44px touch target on phone viewports", () 
     />,
   );
   const closeButton = screen.getByRole("button", { name: "Close Pass53" });
+  expect(closeButton.className).toContain("pointer-coarse:h-11");
+  expect(closeButton.className).toContain("pointer-coarse:w-11");
+  expect(closeButton.className).toContain("pointer-coarse:min-h-[44px]");
+  expect(closeButton.className).toContain("pointer-coarse:min-w-[44px]");
   expect(closeButton.className).toContain("max-md:h-11");
   expect(closeButton.className).toContain("max-md:w-11");
   expect(closeButton.className).toContain("max-md:min-h-[44px]");

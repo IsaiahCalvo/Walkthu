@@ -53,13 +53,14 @@ export function TemplateEditorHeader({
             }
           />
         ) : (
-          <div className="flex min-w-0 items-center gap-1">
+          <div className="flex min-w-0 items-center gap-1 max-sm:items-start">
             <h2
               // Survey's template title: 22px bold with no line under it. A
               // line shows under the mouse, where a double-click renames.
-              className="rename-target inline-block w-auto max-w-full truncate align-bottom origin-left cursor-text border-b border-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] transition-[transform,color,border-color] duration-150 hover:border-[var(--edge)]"
+              className="rename-target inline-block w-auto max-w-full truncate align-bottom origin-left cursor-text border-b border-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] transition-[transform,color,border-color] duration-150 hover:border-[var(--edge)] max-sm:overflow-visible max-sm:whitespace-normal max-sm:break-words max-sm:[text-overflow:clip]"
               style={{ color: "var(--ink)" }}
-              title="Double-click to rename template"
+              data-tip={`${template.name} — Double-click to rename`}
+              data-tip-side="below"
               onDoubleClick={onStartRename}
             >
               {template.name}
@@ -99,9 +100,10 @@ export function RenameButton({
     <button
       type="button"
       aria-label={label}
-      title={label}
+      data-tip={label}
+      data-tip-side="below"
       onClick={onClick}
-      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:-my-2"
+      className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ink-muted)] hover:text-[var(--ink)] pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:-my-2 max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:-my-2"
     >
       <svg
         aria-hidden="true"

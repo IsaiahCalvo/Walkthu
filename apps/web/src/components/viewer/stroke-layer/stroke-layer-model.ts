@@ -1,5 +1,6 @@
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import type { AnnotationRecord, FloorRecord } from "@/lib/walkthroughs";
+import type { LivePenSample, PenType } from "@/lib/markup-geometry/pen-types";
 import type { ToolId } from "../viewer-toolbar";
 import { isShapeTool, type ShapeToolId } from "./shape-geometry";
 import { isClickPathTool } from "./path-tool";
@@ -33,6 +34,12 @@ export type LiveStroke = {
   kind: StrokeKind;
   points: StrokePoint[];
   pointerId: number;
+  /** Captured pointer timing/pressure/type per point for Pro & Calligraphy pens. */
+  penSamples?: LivePenSample[];
+  /** Pen nib style chosen when this stroke started. */
+  penType?: PenType;
+  /** Finalized per-point width factors (computed on pointerup for variable pens). */
+  penWidths?: number[];
   shapeTool?: ShapeToolId;
   shapeStroke?: AnnotationStroke;
 };
@@ -206,12 +213,18 @@ export function strokePayloadForLiveStroke(
     xPct: round4(p.xPct),
     yPct: round4(p.yPct),
   }));
+  const variablePen =
+    stroke.kind === "pen" &&
+    (stroke.penType === "pro" || stroke.penType === "calligraphy") &&
+    Array.isArray(stroke.penWidths) &&
+    stroke.penWidths.length === points.length;
   return {
     points,
     geometry: { type: "centerline", segments: [points] },
     color: styleOverride?.color ?? style.color,
     opacity: styleOverride?.opacity ?? style.opacity,
     widthPx: styleOverride?.widthPx ?? style.widthPx,
+    ...(variablePen ? { penType: stroke.penType, penWidths: stroke.penWidths } : {}),
     lineStyle: "solid",
   };
 }

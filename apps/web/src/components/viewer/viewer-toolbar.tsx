@@ -8,6 +8,7 @@ import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-cont
 import { usePhoneWidth } from "./use-phone-width";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
+import { PenTypeMenu } from "./pen-type-picker";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -39,7 +40,9 @@ import {
 } from "./annotation-tool-dock";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
-import { ColourCluster, EndsPill, WidthPill } from "./markup-style-controls";
+import { TEXT_FONT_SIZE_PRESETS } from "@/lib/text-format";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
+import { CalloutHeadPill, ColourCluster, EndsPill, WidthPill } from "./markup-style-controls";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
@@ -160,6 +163,7 @@ export const VIEWER_TOOLS: Array<{
     ariaLabel: "Measure area tool",
   },
   { id: "measure-perimeter", icon: "measure-perimeter", label: "Measure perimeter", ariaLabel: "Measure perimeter tool" },
+  { id: "measure-angle", icon: "measure-angle", label: "Measure angle", ariaLabel: "Measure angle tool" },
   { id: "text", icon: "survey-text", label: "Text", ariaLabel: "Text tool" },
   {
     id: "callout",
@@ -267,6 +271,13 @@ export function ViewerToolIcon({
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
           <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <circle cx="12" cy="12" r="3.6" fill="currentColor" />
+        </svg>
+      );
+    case "measure-angle":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+          <path d="M4 19H20M4 19L16 5" {...lineAttrs()} />
+          <path d="M12.5 19A8.5 8.5 0 0 0 9.6 12.6" {...lineAttrs()} />
         </svg>
       );
     default:
@@ -588,7 +599,7 @@ export function ViewerToolbar({
       data-readonly={isReadonly ? "true" : "false"}
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
-      <div className="grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3">
+      <div className="grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 max-sm:h-12 max-sm:px-1.5 pointer-coarse:h-12">
         <div className="flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
@@ -693,6 +704,21 @@ export function ViewerToolbar({
                       <>
                         <span className="chrome-divider" aria-hidden="true" />
                         <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
+                          {/* Survey's Insert row puts Image before Stamp (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}
+                          {activeGroup === "insert" && insertImageOn && activeViewer.walkthroughId ? (
+                            <ToolButtonTooltip label="Image">
+                              <button
+                                type="button"
+                                aria-label="Add an image"
+                                onClick={() => {
+                                  if (activeViewer.walkthroughId) pickImageToInsert(activeViewer.walkthroughId);
+                                }}
+                                className={TOOL_BUTTON}
+                              >
+                                <MaskedToolIcon src="/survey-icons/tools/image.svg" className="h-4 w-4" />
+                              </button>
+                            </ToolButtonTooltip>
+                          ) : null}
                           {activeGroup === "text" ? (
                             <>
                               {setTools
@@ -755,20 +781,6 @@ export function ViewerToolbar({
                                 className={TOOL_BUTTON}
                               >
                                 <MaskedToolIcon src="/survey-icons/tools/measure-scale.svg" className="h-4 w-4" />
-                              </button>
-                            </ToolButtonTooltip>
-                          ) : null}
-                          {activeGroup === "insert" && insertImageOn && activeViewer.walkthroughId ? (
-                            <ToolButtonTooltip label="Image">
-                              <button
-                                type="button"
-                                aria-label="Add an image"
-                                onClick={() => {
-                                  if (activeViewer.walkthroughId) pickImageToInsert(activeViewer.walkthroughId);
-                                }}
-                                className={TOOL_BUTTON}
-                              >
-                                <MaskedToolIcon src="/survey-icons/tools/image.svg" className="h-4 w-4" />
                               </button>
                             </ToolButtonTooltip>
                           ) : null}
@@ -918,6 +930,7 @@ function StrokeStyleFlyout({
         hasFill={fillable}
         swatch={fillable}
         firstPreset={selectedStyle.textKind ? "none" : undefined}
+        lineStyle={selectedStyle.lineStyle}
         onChange={(change) => {
           const patch: WalkthroughStrokeStylePatch = {};
           if (change.color) patch.color = change.color.toLowerCase();
@@ -928,6 +941,15 @@ function StrokeStyleFlyout({
         }}
       />
       <span className="chrome-divider" aria-hidden="true" />
+      {selectedStyle.kind === "pen" &&
+      !selectedStyle.shapeKind &&
+      !selectedStyle.textKind &&
+      selectedStyle.penType !== undefined ? (
+        <PenTypeMenu
+          value={selectedStyle.penType}
+          onPick={(penType) => applyInk({ penType })}
+        />
+      ) : null}
       {selectedStyle.textKind ? (
         <FontPill
           format={selectedStyle.textFormat}
@@ -938,6 +960,9 @@ function StrokeStyleFlyout({
         value={selectedStyle.widthPx}
         onChange={(widthPx) => applyInk({ widthPx })}
         label={selectedStyle.textKind ? "Font size" : "Width"}
+        presets={selectedStyle.textKind ? TEXT_FONT_SIZE_PRESETS : undefined}
+        min={selectedStyle.textKind ? 6 : undefined}
+        max={selectedStyle.textKind ? 144 : undefined}
       />
       {selectedStyle.shapeKind ? (
         <>
@@ -975,13 +1000,42 @@ function StrokeStyleFlyout({
         </>
       ) : null}
       {selectedStyle.textKind ? (
-        <TextFormatControl
-          format={selectedStyle.textFormat}
-          onChange={(textFormat) => applyInk({ textFormat })}
-          boxKind={selectedStyle.textKind}
-          markColor={selectedStyle.color}
-          placement="command-bar"
-        />
+        <>
+          <StyleControl
+            value={selectedStyle.textFormat?.lineStyle ?? "solid"}
+            onChange={(lineStyle) =>
+              applyInk({
+                textFormat: {
+                  lineStyle,
+                  ...(lineStyle === "cloud" && !selectedStyle.textFormat?.cloudIntensity
+                    ? { cloudIntensity: DEFAULT_CLOUD_INTENSITY }
+                    : {}),
+                },
+              })
+            }
+            placement="command-bar"
+            allowCloud
+          />
+          {selectedStyle.textFormat?.lineStyle === "cloud" ? (
+            <CloudBumpControl
+              value={selectedStyle.textFormat.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY}
+              onChange={(cloudIntensity) => applyInk({ textFormat: { cloudIntensity } })}
+            />
+          ) : null}
+          {selectedStyle.textKind === "callout" ? (
+            <CalloutHeadPill
+              value={(selectedStyle.textFormat?.arrowheadStyle as ArrowheadStyle | undefined) ?? "solidTriangle"}
+              onChange={(arrowheadStyle) => applyInk({ textFormat: { arrowheadStyle } })}
+            />
+          ) : null}
+          <TextFormatControl
+            format={selectedStyle.textFormat}
+            onChange={(textFormat) => applyInk({ textFormat })}
+            boxKind={selectedStyle.textKind}
+            markColor={selectedStyle.color}
+            placement="command-bar"
+          />
+        </>
       ) : null}
     </div>
   );

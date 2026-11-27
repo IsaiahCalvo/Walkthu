@@ -113,4 +113,35 @@ describe("TemplateEditorHeader", () => {
     fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
     expect(onCancelRename).toHaveBeenCalledTimes(1);
   });
+
+  it("wraps long template names on narrow screens and exposes full name in data-tip tooltip without native title (#467)", () => {
+    const longName = "Retest 349 Nightly Template";
+    render(
+      <TemplateEditorHeader
+        template={template({ name: longName })}
+        renaming={false}
+        renameDraft=""
+        onRenameDraftChange={vi.fn()}
+        onStartRename={vi.fn()}
+        onCommitRename={vi.fn()}
+        onCancelRename={vi.fn()}
+      />,
+    );
+
+    const heading = screen.getByRole("heading", { level: 2, name: longName });
+    expect(heading.className).toContain("truncate");
+    expect(heading.className).toContain("max-sm:whitespace-normal");
+    expect(heading.className).toContain("max-sm:break-words");
+    expect(heading.className).toContain("max-sm:overflow-visible");
+    expect(heading.getAttribute("data-tip")).toBe(`${longName} — Double-click to rename`);
+    expect(heading.getAttribute("title")).toBeNull();
+
+    const renameButton = screen.getByRole("button", { name: "Rename template" });
+    expect(renameButton.getAttribute("data-tip")).toBe("Rename template");
+    expect(renameButton.getAttribute("title")).toBeNull();
+    expect(renameButton.className).toContain("pointer-coarse:min-h-[44px]");
+    expect(renameButton.className).toContain("pointer-coarse:min-w-[44px]");
+    expect(renameButton.className).toContain("max-md:min-h-[44px]");
+    expect(renameButton.className).toContain("max-md:min-w-[44px]");
+  });
 });

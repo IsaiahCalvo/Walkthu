@@ -10,6 +10,7 @@ import {
 } from "./home-formatters";
 import type { Walkthrough } from "./home-types";
 import { walkthroughStatusDot, walkthroughStatusHint, walkthroughStatusLabel } from "./walkthrough-status";
+import { LIST_COLUMNS } from "./home-control-classes";
 
 export function WalkthroughCard({
   w,
@@ -221,8 +222,7 @@ export function WalkthroughCard({
  * The list's columns, shared with the column heads in HomeIndex: thumbnail,
  * name, status, nodes, photos, audio, last edited, and room for the ⋯ button.
  */
-export const LIST_COLUMNS =
-  "grid-cols-[88px_minmax(0,1fr)_88px_64px_64px_64px_88px_44px] max-sm:grid-cols-[72px_minmax(0,1fr)_44px]";
+export { LIST_COLUMNS };
 
 function StatusDot({ status }: { status: string }) {
   return (
@@ -273,10 +273,10 @@ function MoreButton({
         const rect = event.currentTarget.getBoundingClientRect();
         onOpen({ x: rect.right - 180, y: rect.bottom + 4, touch: touchRef.current });
       }}
-      className={`absolute z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:h-10 pointer-coarse:w-10 pointer-coarse:opacity-100 ${
+      className={`absolute z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:opacity-100 max-sm:h-11 max-sm:w-11 max-sm:min-h-[44px] max-sm:min-w-[44px] max-sm:opacity-100 ${
         placement === "grid"
           ? "right-2 top-2 border border-[var(--rule)] bg-[var(--paper-overlay)]"
-          : "right-2 top-1/2 -translate-y-1/2"
+          : "right-2 top-1/2 -translate-y-1/2 max-sm:right-0"
       }`}
       style={{ color: "var(--ink-muted)" }}
     >
@@ -301,7 +301,9 @@ function SelectCheckbox({
       data-testid="walkthrough-card-checkbox"
       data-checked={checked ? "true" : "false"}
       aria-hidden="true"
-      className="absolute left-3 top-3 z-10 inline-flex h-4 w-4 items-center justify-center rounded-[4px] border text-[10px]"
+      // Survey's row check (KAL-851): a 14px box, 1.4px edge, 3px corners, and
+      // a short bar when picked. It keeps a fill and shadow over a white plan.
+      className="absolute left-3 top-3 z-10 inline-flex h-[14px] w-[14px] items-center justify-center rounded-[3px] border-[1.4px]"
       style={{
         borderColor: checked ? "var(--accent)" : "var(--edge)",
         background: checked ? "var(--accent)" : "var(--paper)",
@@ -312,7 +314,9 @@ function SelectCheckbox({
         ...(inline ? { left: 8, top: 8 } : {}),
       }}
     >
-      ✓
+      {checked ? (
+        <span className="block h-[1.6px] w-2 rounded-[1px]" style={{ background: "var(--on-accent)" }} />
+      ) : null}
     </span>
   );
 }

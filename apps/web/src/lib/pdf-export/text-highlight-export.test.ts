@@ -124,5 +124,129 @@ describe("text highlights in exported PDFs", () => {
     expect(wave).toContain("0 14.4 m");
     expect(wave.match(/ l\n/g)).toHaveLength(22);
     expect(wave).toMatch(/13\.09\d* 5\.76 l/);
+    // Underline, strikeout, and squiggly are normal strokes, not multiply-blended.
+    for (const dict of annots) {
+      expect(extGStateBm(dict)).toBeUndefined();
+    }
+  });
+
+  it("emits /BM /Multiply as a PDF Name on text highlights and freehand highlighters, but not on pen strokes", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([720, 720]);
+    const boxPoints = [
+      { xPct: 0.1, yPct: 0.1 },
+      { xPct: 0.5, yPct: 0.1 },
+      { xPct: 0.5, yPct: 0.2 },
+      { xPct: 0.1, yPct: 0.2 },
+      { xPct: 0.1, yPct: 0.1 },
+    ];
+    const strokePoints = [
+      { xPct: 0.1, yPct: 0.4 },
+      { xPct: 0.6, yPct: 0.4 },
+    ];
+    const outlineRing = [
+      { xPct: 0.2, yPct: 0.6 },
+      { xPct: 0.4, yPct: 0.6 },
+      { xPct: 0.4, yPct: 0.65 },
+      { xPct: 0.2, yPct: 0.65 },
+      { xPct: 0.2, yPct: 0.6 },
+    ];
+    const records: FloorExportAnnotationRecord[] = [
+      {
+        id: "00000000-0000-4000-8000-000000000001",
+        walkthroughId,
+        floorId,
+        pageIndex: 0,
+        kind: "highlighter",
+        stroke: {
+          points: boxPoints,
+          geometry: { type: "centerline", segments: [boxPoints] },
+          color: "#fde047",
+          opacity: 0.4,
+          widthPx: 1,
+          textMarkup: { kind: "highlight", text: "Multiply text", quads: [quad(0.1, 0.1, 0.5, 0.15)] },
+        },
+        revision: 1,
+      },
+      {
+        id: "00000000-0000-4000-8000-000000000002",
+        walkthroughId,
+        floorId,
+        pageIndex: 0,
+        kind: "highlighter",
+        stroke: {
+          points: strokePoints,
+          geometry: { type: "centerline", segments: [strokePoints] },
+          color: "#fde047",
+          opacity: 0.4,
+          widthPx: 14,
+        },
+        revision: 1,
+      },
+      {
+        id: "00000000-0000-4000-8000-000000000003",
+        walkthroughId,
+        floorId,
+        pageIndex: 0,
+        kind: "highlighter",
+        stroke: {
+          points: outlineRing,
+          geometry: { type: "outline", polygons: [[outlineRing]] },
+          color: "#fde047",
+          opacity: 0.4,
+          widthPx: 14,
+        },
+        revision: 1,
+      },
+      {
+        id: "00000000-0000-4000-8000-000000000004",
+        walkthroughId,
+        floorId,
+        pageIndex: 0,
+        kind: "pen",
+        stroke: {
+          points: strokePoints,
+          geometry: { type: "centerline", segments: [strokePoints] },
+          color: "#1e293b",
+          opacity: 1,
+          widthPx: 2,
+        },
+        revision: 1,
+      },
+    ];
+
+    const result = (await bakeAnnotationsIntoPdf(
+      await doc.save(),
+      assembleFloorExportAnnotations(records, floorId),
+      { returnAudit: true },
+    )) as BakeResult;
+    expect(result.audit.written).toBe(4);
+
+    // Verify raw PDF bytes serialize /BM /Multiply as a PDF Name (not a string "(Multiply)").
+    const rawPdf = new TextDecoder("latin1").decode(result.bytes);
+    expect(rawPdf).toContain("/BM /Multiply");
+    expect(rawPdf).not.toContain("/BM (Multiply)");
+
+    const out = await PDFDocument.load(result.bytes);
+    const annots = (out.getPage(0).node.lookup(PDFName.of("Annots")) as PDFArray)
+      .asArray()
+      .map((ref) => out.context.lookup(ref) as PDFDict);
+
+    const [textHighlight, freehandHighlighter, erasedHighlighter, penStroke] = annots;
+    for (const dict of [textHighlight!, freehandHighlighter!, erasedHighlighter!]) {
+      const bm = extGStateBm(dict);
+      expect(bm).toBeInstanceOf(PDFName);
+      expect(bm?.toString()).toBe("/Multiply");
+    }
+    expect(extGStateBm(penStroke!)).toBeUndefined();
   });
 });
+
+function extGStateBm(dict: PDFDict) {
+  const ap = dict.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N")) as PDFRawStream;
+  const gs0 = ap.dict
+    .lookup(PDFName.of("Resources"), PDFDict)
+    .lookup(PDFName.of("ExtGState"), PDFDict)
+    .lookup(PDFName.of("GS0"), PDFDict);
+  return gs0.lookup(PDFName.of("BM"));
+}

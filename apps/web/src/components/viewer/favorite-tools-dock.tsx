@@ -791,7 +791,7 @@ export function FavoriteToolsDock({
       if (favorite.tool === "highlighter") {
         strokeStore.setHighlighterStyle(favorite.strokeStyle);
       } else if (favorite.tool === "text" || favorite.tool === "callout") {
-        strokeStore.setTextStyle(favorite.strokeStyle);
+        strokeStore.setToolStyle(favorite.tool, favorite.strokeStyle);
       } else {
         strokeStore.setToolStyle(favorite.tool, favorite.strokeStyle);
       }
@@ -1068,7 +1068,7 @@ export function FavoriteToolsDock({
                           if (reorder.shouldSuppressClick()) return;
                           applyFavorite(favorite);
                         }}
-                        className="relative flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
+                        className="relative flex h-8 w-8 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] aria-pressed:bg-[var(--accent-bg)] aria-pressed:text-[var(--accent)]"
                       >
                         <FavoriteToolFace favorite={favorite} tool={tool} />
                       </button>
@@ -1105,7 +1105,7 @@ export function FavoriteToolsDock({
                     captureFavoriteToolPreset(activeTool, strokeStyles, selectedNodeTypeId),
                   )
                 }
-                className="flex h-8 w-8 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] disabled:hover:bg-transparent"
+                className="flex h-8 w-8 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-sm text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:text-[var(--text-off)] disabled:hover:bg-transparent"
               >
                 <MorphIcon icon={Plus} size={16} strokeWidth={1.5} reducedMotion="user" />
               </button>
@@ -1136,7 +1136,7 @@ export function FavoriteToolsDock({
                 menuOpen || editing
                   ? "bg-[var(--bg-elev-2)] text-[var(--accent)]"
                   : "text-[var(--text-muted)]"
-              } ${vertical ? "h-8 w-8" : "h-9 w-8"}`}
+              } ${vertical ? "h-8 w-8" : "h-9 w-8"} max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11`}
             >
               <MorphIcon
                 icon={Settings}
@@ -1230,7 +1230,7 @@ export function FavoriteToolsDock({
                                     setPendingDeleteToolSetId(null);
                                     setToolSetActionsId(null);
                                   }}
-                                  className="flex h-6 w-6 items-center justify-center rounded bg-[var(--destructive)] text-[var(--on-destructive)] hover:opacity-85"
+                                  className="flex h-6 w-6 items-center justify-center rounded bg-[var(--danger-fill)] text-[var(--on-destructive)]"
                                 >
                                   <MorphIcon
                                     icon={Check}
@@ -1308,7 +1308,7 @@ export function FavoriteToolsDock({
                                           : toolSet.id,
                                       )
                                     }
-                                    className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
+                                    className={`flex h-7 w-7 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors ${
                                       toolSetActionsId === toolSet.id
                                         ? "bg-[var(--bg-elev-3)] text-[var(--accent)]"
                                         : "text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
@@ -1727,7 +1727,7 @@ function favoriteMatchesCurrent(
     return styleMatches(favorite.strokeStyle, strokeStyles.highlighter);
   }
   if (favorite.tool === "text" || favorite.tool === "callout") {
-    return styleMatches(favorite.strokeStyle, strokeStyles.text);
+    return styleMatches(favorite.strokeStyle, styleForTool(strokeStyles, favorite.tool));
   }
   if (favorite.tool === "eraser") {
     return (
@@ -1779,7 +1779,7 @@ function IconMenuButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-7 w-7 items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+      className={`flex h-7 w-7 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
         checked
           ? "text-[var(--accent)]"
           : "cursor-pointer text-[var(--text-muted)] enabled:hover:bg-[var(--state-hover)] enabled:hover:text-[var(--text-primary)] enabled:active:bg-[var(--state-pressed)] enabled:active:transition-none"

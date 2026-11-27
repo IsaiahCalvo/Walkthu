@@ -1,3 +1,5 @@
+import { openingLabel, QuietLoading } from "@/components/skeleton/quiet-loading";
+
 export function WalkthroughLoading({
   name = "Walkthrough",
   previewUrl,
@@ -15,9 +17,9 @@ export function WalkthroughLoading({
       aria-label="Loading walkthrough"
       className="viewer-editorial viewer-surfaces flex h-full flex-1 flex-col bg-[var(--bg-canvas)]"
     >
-      {/* Clean chrome frame matching Survey (#445): keeps the 36px toolbar and
-          48px side rails calm without pulsing skeleton blocks while a centered
-          thin progress bar reports opening progress. */}
+      {/* Survey's opening look (QuietLoading, KAL-850): the 36px toolbar and
+          48px side rails stay calm, with no fake page and no pulsing blocks,
+          while a thin grey bar over "Opening <name>…" fades in after 300ms. */}
       <div className="flex h-9 shrink-0 items-center gap-3 border-b border-[var(--rule)] bg-[var(--bg-chrome)] px-3">
         <div className="min-w-0 flex-1 truncate text-[13px] font-medium text-[var(--ink)]">
           {name}
@@ -32,25 +34,13 @@ export function WalkthroughLoading({
         />
 
         <div className="relative flex flex-1 min-w-0 items-center justify-center p-6">
-          <div
-            data-testid="walkthrough-loading-progress"
-            className="flex flex-col items-center gap-2.5 text-center"
-          >
-            <div
-              role="progressbar"
-              aria-label={`Opening ${name}, page 1`}
-              className="viewer-loading-track"
-            >
-              <div className="viewer-loading-bar" />
-            </div>
-            <p className="text-[12px] font-medium text-[var(--ink-muted)]">
-              Opening {name}, page 1…
-            </p>
-          </div>
+          <QuietLoading
+            testId="walkthrough-loading-progress"
+            label={openingLabel(name)}
+          />
           {previewUrl ? (
             // A direct same-origin image preserves the already-fetched private
             // response across the bootstrap-to-PDF.js handoff.
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={previewUrl}
               alt=""

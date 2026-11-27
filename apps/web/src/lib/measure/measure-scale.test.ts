@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  angleLabelPosition,
+  formatMeasureAngle,
   formatMeasureArea,
   formatMeasureLength,
+  isMeasureKind,
   isValidAnnotationMeasure,
   isValidMeasureScale,
+  measureAngleDegrees,
+  measureLabelPt,
   parseRealLength,
   polygonAreaPt,
   polylineLengthPt,
@@ -43,6 +48,27 @@ describe("measure scale", () => {
     expect(polygonAreaPt([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 0 }])).toBe(50);
   });
 
+  it("measures angles, formats them to one decimal, and places the label inside the corner", () => {
+    expect(measureAngleDegrees({ x: 1, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 1 })).toBeCloseTo(90, 6);
+    expect(measureAngleDegrees({ x: 1, y: 0 }, { x: 0, y: 0 }, { x: -1, y: 0.0001 })).toBeCloseTo(180, 1);
+    expect(measureAngleDegrees({ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 1 })).toBeNull();
+    expect(formatMeasureAngle(56.31)).toBe("56.3°");
+    expect(formatMeasureAngle(90)).toBe("90.0°");
+
+    const pos = angleLabelPosition({ x: 100, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 100 });
+    expect(pos.x).toBeCloseTo(pos.y, 6);
+    expect(Math.hypot(pos.x, pos.y)).toBeCloseTo(35, 6);
+
+    // Straight (180°) corner falls back to perpendicular to arm `a`.
+    const straightPos = angleLabelPosition({ x: 100, y: 0 }, { x: 0, y: 0 }, { x: -100, y: 0 });
+    expect(straightPos.x).toBeCloseTo(0, 6);
+    expect(Math.abs(straightPos.y)).toBeCloseTo(35, 6);
+
+    const label = measureLabelPt("angle", [{ x: 100, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 100 }], undefined);
+    expect(label).toEqual({ text: "90.0°", x: pos.x, y: pos.y, angle: 0 });
+    expect(measureLabelPt("angle", [{ x: 100, y: 0 }, { x: 0, y: 0 }], undefined)).toBeNull();
+  });
+
   it("reads lengths written the way plans write them", () => {
     expect(parseRealLength(`20'`, "ft")).toBe(20);
     expect(parseRealLength(`20' 6"`, "ft")).toBe(20.5);
@@ -58,6 +84,11 @@ describe("measure scale", () => {
 
   it("checks scales and measures the way the database does", () => {
     const scale = scaleFromPreset("1/8")!;
+    expect(isMeasureKind("length")).toBe(true);
+    expect(isMeasureKind("area")).toBe(true);
+    expect(isMeasureKind("perimeter")).toBe(true);
+    expect(isMeasureKind("angle")).toBe(true);
+    expect(isMeasureKind("volume")).toBe(false);
     expect(isValidMeasureScale(scale)).toBe(true);
     expect(isValidMeasureScale({ ...scale, extra: 1 })).toBe(false);
     expect(isValidMeasureScale({ ...scale, unit: "mi" })).toBe(false);
@@ -66,6 +97,8 @@ describe("measure scale", () => {
     expect(isValidAnnotationMeasure({ kind: "length", scale }, "line")).toBe(true);
     expect(isValidAnnotationMeasure({ kind: "length", scale }, "polyline")).toBe(true);
     expect(isValidAnnotationMeasure({ kind: "area", scale }, "polygon")).toBe(true);
+    expect(isValidAnnotationMeasure({ kind: "angle" }, "polyline")).toBe(true);
+    expect(isValidAnnotationMeasure({ kind: "angle" }, "line")).toBe(false);
     expect(isValidAnnotationMeasure({ kind: "length" }, "line")).toBe(true);
     expect(isValidAnnotationMeasure({ kind: "area", scale }, "line")).toBe(false);
     expect(isValidAnnotationMeasure({ kind: "length", scale }, "rect")).toBe(false);

@@ -1547,7 +1547,6 @@ function PrototypeRenderLayer({
 
   return (
     // Blob URLs from the PDF renderer cannot use Next's image optimizer.
-    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={imageUrl}
       alt=""

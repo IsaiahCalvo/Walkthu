@@ -1,4 +1,4 @@
-import type { PDFDocument, PDFRef } from "pdf-lib";
+import { PDFName, type PDFDocument, type PDFRef } from "pdf-lib";
 import type { MediaBoxSize } from "./coordinate-space";
 
 export type PdfAnnotationRect = {
@@ -53,6 +53,7 @@ export function registerNormalAppearance({
   rect,
   opacity,
   fillOpacity,
+  blendMode,
   commands,
 }: {
   pdfDoc: PDFDocument;
@@ -60,6 +61,8 @@ export function registerNormalAppearance({
   opacity: number;
   /** Opacity of fills (ca) when it differs from the lines' (CA). */
   fillOpacity?: number;
+  /** PDF blend mode (/BM) on GS0, e.g. "Multiply" so highlights preserve underlying black plan lines. */
+  blendMode?: "Multiply";
   commands: string;
 }): PDFRef {
   const width = rect.x2 - rect.x1;
@@ -79,6 +82,7 @@ export function registerNormalAppearance({
           Type: "ExtGState",
           CA: opacity,
           ca: fillOpacity ?? opacity,
+          ...(blendMode ? { BM: PDFName.of(blendMode) } : {}),
         },
       },
     },

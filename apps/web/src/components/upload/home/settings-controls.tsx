@@ -80,7 +80,7 @@ export function TranscriptionModePicker({
   // Same look as Segment: the chosen mode takes the selected fill.
   return (
     <div
-      className="inline-flex w-fit self-start overflow-hidden rounded-[6px]"
+      className="inline-flex w-fit max-w-full self-start overflow-hidden rounded-[6px] max-sm:flex max-sm:w-full"
       style={{
         background: "var(--paper-deep)",
         border: "1px solid var(--rule-strong)",
@@ -100,7 +100,7 @@ export function TranscriptionModePicker({
             aria-label={
               o.disabled ? `${o.label} (not available on this account)` : undefined
             }
-            className={`h-7 px-2.5 text-[12px] disabled:cursor-not-allowed disabled:text-[var(--text-off)] ${
+            className={`h-7 px-2.5 text-[12px] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:h-auto max-sm:min-h-[44px] max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-normal max-sm:break-words max-sm:px-2 max-sm:py-1.5 max-sm:text-center disabled:cursor-not-allowed disabled:text-[var(--text-off)] ${
               active ? `${PICK_ON} font-semibold` : PICK_OFF
             }`}
             style={{

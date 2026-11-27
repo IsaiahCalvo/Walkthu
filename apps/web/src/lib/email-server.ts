@@ -21,15 +21,41 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-async function readResendError(response: Response): Promise<string> {
+export type BrevoSender = {
+  email: string;
+  name?: string;
+};
+
+/** Parses `"Name <addr@domain>"` or `"addr@domain"` into a Brevo sender object. */
+export function parseBrevoSender(from: string): BrevoSender {
+  const trimmed = from.trim();
+  const match = /^(.*)<([^<>]+)>$/.exec(trimmed);
+  if (match) {
+    const email = match[2].trim();
+    const rawName = match[1].trim().replace(/^"(.*)"$/, "$1").trim();
+    return rawName ? { name: rawName, email } : { email };
+  }
+  return { email: trimmed };
+}
+
+async function readBrevoError(response: Response): Promise<string> {
   try {
-    const body = (await response.json()) as { message?: unknown; error?: unknown };
-    const message = typeof body.message === "string" ? body.message : body.error;
+    const body = (await response.json()) as {
+      message?: unknown;
+      error?: unknown;
+      code?: unknown;
+    };
+    const message =
+      typeof body.message === "string"
+        ? body.message
+        : typeof body.error === "string"
+          ? body.error
+          : body.code;
     if (typeof message === "string" && message.trim()) return message.trim();
   } catch {
     // Fall through to status text.
   }
-  return response.statusText || `Resend returned ${response.status}.`;
+  return response.statusText || `Brevo returned ${response.status}.`;
 }
 
 export async function sendOrganizationInviteEmail({
@@ -39,9 +65,9 @@ export async function sendOrganizationInviteEmail({
   env = process.env,
   fetchImpl = fetch,
 }: SendInviteEmailInput): Promise<InviteEmailResult> {
-  const apiKey = env.RESEND_API_KEY?.trim();
+  const apiKey = env.BREVO_API_KEY?.trim();
   if (!apiKey) {
-    return { ok: true, sent: false, reason: "RESEND_API_KEY is not configured." };
+    return { ok: true, sent: false, reason: "BREVO_API_KEY is not configured." };
   }
 
   const from = env.INVITE_EMAIL_FROM?.trim();
@@ -51,23 +77,24 @@ export async function sendOrganizationInviteEmail({
 
   const safeOrganizationName = escapeHtml(organizationName);
   const safeInviteUrl = escapeHtml(inviteUrl);
-  const response = await fetchImpl("https://api.resend.com/emails", {
+  const response = await fetchImpl("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
+      "api-key": apiKey,
+      accept: "application/json",
+      "content-type": "application/json",
     },
     body: JSON.stringify({
-      from,
-      to,
+      sender: parseBrevoSender(from),
+      to: [{ email: to }],
       subject: `You're invited to ${organizationName} on Walkthrough`,
-      text: [
+      textContent: [
         `You've been invited to ${organizationName} on Walkthrough.`,
         "",
         "Accept the invite:",
         inviteUrl,
       ].join("\n"),
-      html: [
+      htmlContent: [
         `<p>You've been invited to <strong>${safeOrganizationName}</strong> on Walkthrough.</p>`,
         `<p><a href="${safeInviteUrl}">Accept invite</a></p>`,
         `<p>If the button does not work, open this link: ${safeInviteUrl}</p>`,
@@ -76,7 +103,7 @@ export async function sendOrganizationInviteEmail({
   });
 
   if (!response.ok) {
-    const reason = await readResendError(response);
+    const reason = await readBrevoError(response);
     return { ok: true, sent: false, reason: `Email was not sent: ${reason}` };
   }
 
@@ -103,20 +130,31 @@ export async function sendCommentMentionEmail({
   env = process.env,
   fetchImpl = fetch,
 }: SendCommentMentionEmailInput): Promise<InviteEmailResult> {
-  const apiKey = env.RESEND_API_KEY?.trim();
-  if (!apiKey) return { ok: true, sent: false, reason: "RESEND_API_KEY is not configured." };
+  const apiKey = env.BREVO_API_KEY?.trim();
+  if (!apiKey) return { ok: true, sent: false, reason: "BREVO_API_KEY is not configured." };
   const from = env.INVITE_EMAIL_FROM?.trim();
   if (!from) return { ok: true, sent: false, reason: "INVITE_EMAIL_FROM is not configured." };
   const excerpt = body.length > 500 ? `${body.slice(0, 500)}…` : body;
-  const response = await fetchImpl("https://api.resend.com/emails", {
+  const response = await fetchImpl("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: {
+      "api-key": apiKey,
+      accept: "application/json",
+      "content-type": "application/json",
+    },
     body: JSON.stringify({
-      from,
-      to,
+      sender: parseBrevoSender(from),
+      to: [{ email: to }],
       subject: `${authorName} mentioned you in ${walkthroughName}`,
-      text: [`${authorName} mentioned you in a comment on ${walkthroughName}:`, "", excerpt, "", "Open it:", link].join("\n"),
-      html: [
+      textContent: [
+        `${authorName} mentioned you in a comment on ${walkthroughName}:`,
+        "",
+        excerpt,
+        "",
+        "Open it:",
+        link,
+      ].join("\n"),
+      htmlContent: [
         `<p><strong>${escapeHtml(authorName)}</strong> mentioned you in a comment on <strong>${escapeHtml(walkthroughName)}</strong>:</p>`,
         `<blockquote style="white-space:pre-wrap">${escapeHtml(excerpt)}</blockquote>`,
         `<p><a href="${escapeHtml(link)}">Open the comment</a></p>`,
@@ -124,7 +162,7 @@ export async function sendCommentMentionEmail({
     }),
   });
   if (!response.ok) {
-    const reason = await readResendError(response);
+    const reason = await readBrevoError(response);
     return { ok: true, sent: false, reason: `Email was not sent: ${reason}` };
   }
   return { ok: true, sent: true };

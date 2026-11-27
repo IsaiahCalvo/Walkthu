@@ -340,6 +340,7 @@ export function walkPackageLibrary(items: readonly KvjobItem[]): KvjobLibraryEnt
 
 /** `<walk name>.kvjob`, safe as a file name on Windows and macOS. */
 export function walkPackageFileName(name: string): string {
+  // eslint-disable-next-line no-control-regex -- control characters are matched on purpose.
   const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
   return `${safe || "Walkthrough"}.kvjob`;
 }

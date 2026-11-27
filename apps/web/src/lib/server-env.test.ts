@@ -23,9 +23,9 @@ describe("server-only env groups", () => {
     expect(getEmailServerEnv({})).toEqual({
       configured: false,
       values: null,
-      missing: ["RESEND_API_KEY"],
+      missing: ["BREVO_API_KEY"],
       reason:
-        "enterprise invite email is not configured. Missing: RESEND_API_KEY.",
+        "enterprise invite email is not configured. Missing: BREVO_API_KEY.",
     });
   });
 

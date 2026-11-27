@@ -1,6 +1,7 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
+import globals from "globals";
 
 export default [
   {
@@ -17,6 +18,20 @@ export default [
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  {
+    // Build scripts and the Vite plugin run in Node, not the browser.
+    files: ["**/*.{js,mjs,cjs}"],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
+    // Playwright replay: its page.evaluate callbacks run inside the browser.
+    files: ["scripts/viewer-stress-replay.mjs"],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
   {
     plugins: {
       "react-hooks": reactHooks,

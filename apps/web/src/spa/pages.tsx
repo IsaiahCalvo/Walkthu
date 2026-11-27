@@ -9,6 +9,7 @@ import {
   useSearchParams,
 } from "@/lib/web-runtime/navigation";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
+import { AuthTrustFooter } from "@/components/auth/auth-trust-footer";
 import { DeviceCacheReset } from "@/components/device-cache-reset";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { OAuthProviderIcon } from "@/components/auth/oauth-provider-icon";
@@ -46,25 +47,42 @@ import {
   enabledOAuthProviders,
   OAUTH_PROVIDER_LABELS,
   safeNextPath,
+  type OAuthProvider,
 } from "@/lib/auth-redirect";
 import { isWebFeatureOn, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import { shareTitle } from "@/lib/share-links";
 import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
+import { QuietLoading } from "@/components/skeleton/quiet-loading";
+import { HomeSkeleton } from "@/components/upload/home/home-skeleton";
 
+// Survey's quiet line (QuietLoading, KAL-850): "Loading…" in 13px grey that
+// waits 300ms, then fades in, so a fast load shows nothing.
 function LoadingScreen() {
   return (
-    <main className="flex h-full items-center justify-center bg-[var(--bg-canvas)] text-[13px] text-[var(--text-muted)]">
-      Loading…
+    <main className="relative h-full bg-[var(--bg-canvas)]">
+      <QuietLoading />
     </main>
   );
 }
 
-export function HomeRoute({ user }: { user: CurrentUser | null }) {
+export function HomeRoute({
+  user,
+  bootstrapped = true,
+}: {
+  user: CurrentUser | null;
+  bootstrapped?: boolean;
+}) {
   const { refreshNonce } = useRouterLocation();
-  const [state, setState] = useState<any>(user ? null : { kind: "signed-out" });
+  const [state, setState] = useState<any>(
+    !bootstrapped ? null : user ? null : { kind: "signed-out" },
+  );
 
   useEffect(() => {
+    if (!bootstrapped) {
+      setState(null);
+      return;
+    }
     if (!user) {
       setState({ kind: "signed-out" });
       return;
@@ -86,9 +104,10 @@ export function HomeRoute({ user }: { user: CurrentUser | null }) {
     return () => {
       cancelled = true;
     };
-  }, [user, refreshNonce]);
+  }, [bootstrapped, user, refreshNonce]);
 
-  if (!state) return <LoadingScreen />;
+  // Home's first load: the real menu and title with skeleton rows (Survey's HubLoading).
+  if (!state) return bootstrapped ? <HomeSkeleton /> : <LoadingScreen />;
 
   if (state.kind === "signed-out") {
     return (
@@ -118,6 +137,7 @@ export function HomeRoute({ user }: { user: CurrentUser | null }) {
           <p className="mt-4 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
             Sign in to your {SUITE_ACCOUNT_NAME} with Google, Microsoft or your email.
           </p>
+          <AuthTrustFooter />
         </div>
       </main>
     );
@@ -178,33 +198,53 @@ export function WalkthroughDetailRoute({
   return <WalkthroughMount walkthroughId={walkthroughId} />;
 }
 
-export function AuthRoute() {
+export function AuthRoute({
+  oauthProviders: bootstrapOAuthProviders,
+}: {
+  oauthProviders?: OAuthProvider[];
+} = {}) {
   const searchParams = useSearchParams();
   const error = searchParams.get("error") ?? undefined;
   const view = searchParams.get("view") ?? undefined;
   const nextParam = searchParams.get("next") ?? undefined;
   const domain = searchParams.get("domain") ?? undefined;
   const [typedEmail, setTypedEmail] = useState("");
+  const [serverOAuthProviders, setServerOAuthProviders] = useState<OAuthProvider[] | null>(
+    bootstrapOAuthProviders ?? null,
+  );
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (bootstrapOAuthProviders !== undefined) {
+      setServerOAuthProviders(bootstrapOAuthProviders);
+    }
+  }, [bootstrapOAuthProviders]);
+
+  useEffect(() => {
+    const needsAuthState = Boolean(error) || bootstrapOAuthProviders === undefined;
     if (!error) {
       setTypedEmail("");
+    }
+    if (!needsAuthState) {
       return;
     }
     let cancelled = false;
     fetch("/api/_page-data/auth-state", { credentials: "same-origin" })
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!cancelled && typeof data?.typedEmail === "string") {
+        if (cancelled || !data) return;
+        if (error && typeof data.typedEmail === "string") {
           setTypedEmail(data.typedEmail);
+        }
+        if (Array.isArray(data.oauthProviders)) {
+          setServerOAuthProviders(data.oauthProviders);
         }
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [error]);
+  }, [error, bootstrapOAuthProviders]);
 
   const next = safeNextPath(nextParam);
   const nextField = next === "/" ? null : <input type="hidden" name="next" value={next} />;
@@ -218,7 +258,8 @@ export function AuthRoute() {
   const isCreateView = view === "create";
   const isForgotView = view === "forgot";
   const isCompanyView = view === "company";
-  const oauthProviders = enabledOAuthProviders();
+  const oauthProviders =
+    bootstrapOAuthProviders ?? serverOAuthProviders ?? enabledOAuthProviders();
   const errorBox = error ? (
     <p role="alert" className={AUTH_ERROR}>
       {error}
@@ -451,6 +492,7 @@ export function AuthRoute() {
         <p className="mt-4 text-center text-[12px] leading-[1.5] text-[var(--ink-muted)]">
           The same {SUITE_ACCOUNT_NAME} works in Walkthru, Survey and Plot, on web and phone.
         </p>
+        <AuthTrustFooter />
       </div>
     </main>
   );

@@ -179,7 +179,6 @@ export function DockTile({
           />
         ) : null}
         {iconUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- signed URL is runtime data
           <img
             src={iconUrl}
             alt=""

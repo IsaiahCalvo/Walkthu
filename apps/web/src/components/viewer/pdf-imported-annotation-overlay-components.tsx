@@ -3,12 +3,14 @@ import { viewRotationOf, unturnedScreenSize } from "./page-view-rotation";
 import { resizeHandleCursor, ROTATE_HANDLE_CURSOR } from "./selection/handle-cursors";
 import {
   clampHandleScale,
+  cornerHandleStyle,
+  edgeHandleStyle,
+  LockBadgeOverlay,
   RotateGlyph,
   rotateHandleStyle,
-  HANDLE_FILL,
   HANDLE_RING,
-  SELECTION_ROTATE_OFFSET_PX,
 } from "./selection/selection-handle-look";
+import { getAdaptiveSelectionHandleSpec } from "./selection/selection-handle-visibility";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { SelectionQuickBar, type QuickBarMark, type QuickBarStylePatch } from "./selection/selection-quick-bar";
@@ -418,17 +420,55 @@ export function PdfImportedAnnotationSelectionBox({
     return () => {observer.disconnect();window.removeEventListener("resize",measure);};
   },[]);
   const visualScale = clampHandleScale(inverseScale);
-  const shortEdge = Math.min(selectedBox.width, selectedBox.height) / inverseScale;
+  const pad = 2 * visualScale;
+  const isCloud = mark?.lineStyle === "cloud";
+  const handleSpec = getAdaptiveSelectionHandleSpec({
+    bboxWidth: selectedBox.width,
+    bboxHeight: selectedBox.height,
+    screenToLocalScale: inverseScale,
+    padding: pad,
+    alwaysAllHandles: isCloud,
+  });
+  const modeToKey: Record<Exclude<ImportedAnnotationDragMode, "move" | "rotate">, "tl" | "mt" | "tr" | "mr" | "br" | "mb" | "bl" | "ml"> = {
+    "resize-nw": "tl",
+    "resize-n": "mt",
+    "resize-ne": "tr",
+    "resize-e": "mr",
+    "resize-se": "br",
+    "resize-s": "mb",
+    "resize-sw": "bl",
+    "resize-w": "ml",
+  };
+  const visibleSet = new Set(handleSpec.resizeHandles);
   // Keep the element holding pointer capture mounted until the drag ends,
   // even if resizing the mark would normally hide that side or corner.
   const handles = selectionHandles.filter(handle =>
-    handle.mode === capturedHandle ||
-    (shortEdge < 15 ? handle.mode === "resize-se" : shortEdge < 47 ? handle.mode.length === 9 : true),
+    handle.mode === capturedHandle || visibleSet.has(modeToKey[handle.mode]),
   );
+  const edgeAsDot = handleSpec.edgeHandleShape === "dot";
+  const frameLeft = -pad;
+  const frameTop = -pad;
+  const frameRight = selectedBox.width + pad;
+  const frameBottom = selectedBox.height + pad;
+  const midX = selectedBox.width / 2;
+  const midY = selectedBox.height / 2;
+  const handlePoints: Record<Exclude<ImportedAnnotationDragMode, "move" | "rotate">, { x: number; y: number }> = {
+    "resize-nw": { x: frameLeft, y: frameTop },
+    "resize-n": { x: midX, y: frameTop - (edgeAsDot ? handleSpec.edgeDotOutset.y : 0) },
+    "resize-ne": { x: frameRight, y: frameTop },
+    "resize-e": { x: frameRight + (edgeAsDot ? handleSpec.edgeDotOutset.x : 0), y: midY },
+    "resize-se": { x: frameRight, y: frameBottom },
+    "resize-s": { x: midX, y: frameBottom + (edgeAsDot ? handleSpec.edgeDotOutset.y : 0) },
+    "resize-sw": { x: frameLeft, y: frameBottom },
+    "resize-w": { x: frameLeft - (edgeAsDot ? handleSpec.edgeDotOutset.x : 0), y: midY },
+  };
+  const frameW = selectedBox.width + pad * 2;
+  const frameH = selectedBox.height + pad * 2;
   return (
     <div
       ref={ref}
       data-pdf-imported-annotation-selection-box
+      data-selection-locked={mark?.locked ? "" : undefined}
       onClick={event => event.stopPropagation()}
       style={{
         position: "absolute",
@@ -436,8 +476,6 @@ export function PdfImportedAnnotationSelectionBox({
         top: selectedBox.top,
         width: selectedBox.width,
         height: selectedBox.height,
-        outline: `${2 * visualScale}px dashed ${HANDLE_RING}`,
-        outlineOffset: 2 * visualScale,
         background: "transparent",
         boxSizing: "border-box",
         pointerEvents: "none",
@@ -446,40 +484,56 @@ export function PdfImportedAnnotationSelectionBox({
         transformOrigin: "50% 50%",
       }}
     >
+      {/* Survey's exact 2px blue dashed selection frame (4 4), 2px clear of the mark. */}
+      <svg
+        aria-hidden="true"
+        overflow="visible"
+        width={frameW}
+        height={frameH}
+        viewBox={`0 0 ${frameW} ${frameH}`}
+        style={{
+          position: "absolute",
+          left: frameLeft,
+          top: frameTop,
+          pointerEvents: "none",
+          overflow: "visible",
+        }}
+      >
+        <rect
+          x={0}
+          y={0}
+          width={frameW}
+          height={frameH}
+          fill="none"
+          stroke={HANDLE_RING}
+          strokeWidth={2}
+          strokeDasharray="4 4"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      {mark?.locked ? (
+        <LockBadgeOverlay x={frameRight} y={frameTop} scale={visualScale} />
+      ) : null}
       {!mark?.locked && handles.map((handle) => {
         const isCorner = handle.mode.length === 9;
         const isHorizontalEdge = !isCorner && /[ns]$/.test(handle.mode);
-        const padX = isCorner ? 4.5 : isHorizontalEdge ? 4 : 6;
-        const padY = isCorner ? 4.5 : isHorizontalEdge ? 6 : 4;
+        const point = handlePoints[handle.mode];
+        const cursor = resizeHandleCursor(handle.mode, selectedAnnotation.rotation);
+        const style =
+          !isCorner && !edgeAsDot
+            ? edgeHandleStyle(point, isHorizontalEdge ? "h" : "v", visualScale, cursor)
+            : cornerHandleStyle(point, visualScale, cursor);
         return (
           <button
             key={handle.mode}
             type="button"
             aria-label={`Resize imported PDF annotation ${handle.mode}`}
             data-pdf-imported-annotation-handle={handle.mode}
+            data-edge-handle-shape={!isCorner && edgeAsDot ? "dot" : undefined}
             className="selection-handle-hit"
             style={{
-              position: "absolute",
-              width: (isCorner ? 11 : isHorizontalEdge ? 28 : 8) * visualScale,
-              height: (isCorner ? 11 : isHorizontalEdge ? 8 : 28) * visualScale,
-              padding: 0,
-              boxSizing: "border-box",
-              borderRadius: isCorner ? "999px" : 4 * visualScale,
-              border: `${visualScale}px solid ${HANDLE_RING}`,
-              background: HANDLE_FILL,
-              boxShadow: isCorner
-                ? `0 ${visualScale}px ${3 * visualScale}px rgba(0,0,0,0.15)`
-                : `0 ${2 * visualScale}px ${4 * visualScale}px rgba(0,0,0,0.15)`,
-              cursor: resizeHandleCursor(handle.mode, selectedAnnotation.rotation),
+              ...style,
               pointerEvents: "auto",
-              touchAction: "none",
-              ...handle.style,
-              ...({
-                "--handle-hit-pad-x": `${padX * visualScale}px`,
-                "--handle-hit-pad-y": `${padY * visualScale}px`,
-                "--handle-hit-pad-coarse-x": `${16.5 * visualScale}px`,
-                "--handle-hit-pad-coarse-y": `${16.5 * visualScale}px`,
-              } as CSSProperties),
             }}
             onPointerDown={(e) => startDrag(e, selectedAnnotation, handle.mode)}
             onPointerMove={moveDrag}
@@ -498,8 +552,8 @@ export function PdfImportedAnnotationSelectionBox({
         style={{
           ...rotateHandleStyle(
             {
-              x: selectedBox.width / 2,
-              y: -SELECTION_ROTATE_OFFSET_PX * visualScale,
+              x: midX,
+              y: frameTop - handleSpec.rotationOffset,
             },
             visualScale,
           ),

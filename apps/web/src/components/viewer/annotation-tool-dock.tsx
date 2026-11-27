@@ -1,15 +1,18 @@
 "use client";
 
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
+import { PenTypeMenu } from "./pen-type-picker";
 import {
   TEXT_BORDER_WIDTHS,
   TEXT_FONTS,
+  TEXT_FONT_SIZE_PRESETS,
   patchTextFormat,
   textBoxFrame,
   textFont,
   type TextFormat,
   type TextFormatPatch,
 } from "@/lib/text-format";
+import type { ArrowheadStyle } from "@/lib/annotation-mutation";
 import {
   useEffect,
   useLayoutEffect,
@@ -40,6 +43,7 @@ import {
   type MeasureToolId,
 } from "./stroke-layer/measure-tool";
 import {
+  REVIEW_STAMP_PRESETS,
   STAMP_PRESETS,
   setCustomStamps,
   setStampChoice,
@@ -58,6 +62,7 @@ import type { ToolId } from "./viewer-toolbar";
 import { HATCH_PATTERNS, type HatchPattern } from "@/lib/markup-geometry/hatch";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
+  CalloutHeadPill,
   ColourCluster,
   EndsPill,
   LineStylePill,
@@ -67,13 +72,15 @@ import {
   WidthPill,
 } from "./markup-style-controls";
 
-/** Tools whose shapes can be drawn as a revision cloud. */
+/** Tools whose shapes or box borders can be drawn as a revision cloud. */
 export const CLOUD_TOOLS: ReadonlySet<string> = new Set([
   "shape-rect",
   "shape-ellipse",
   "shape-polygon",
   "shape-cloud",
   "shape-polyline",
+  "text",
+  "callout",
 ]);
 
 type AnnotationToolDockProps = {
@@ -218,6 +225,7 @@ function ColorControl({
       hasFill={hasFill}
       swatch={swatch || hasFill}
       firstPreset={firstPreset}
+      lineStyle={style.lineStyle}
       onChange={(change) => {
         const patch: Partial<StrokeToolStyle> = {};
         if (change.color) patch.color = change.color.toLowerCase();
@@ -236,16 +244,22 @@ function WidthControl({
   value,
   onChange,
   label = "Width",
+  presets,
+  min,
+  max,
 }: {
   value: number;
   onChange: (value: number) => void;
   placement?: NonNullable<AnnotationToolDockProps["placement"]>;
   label?: string;
+  presets?: readonly number[];
+  min?: number;
+  max?: number;
 }) {
-  return <WidthPill value={value} onChange={onChange} label={label} />;
+  return <WidthPill value={value} onChange={onChange} label={label} presets={presets} min={min} max={max} />;
 }
 
-type LineStyleOption = "solid" | "dashed" | "dotted" | "cloud";
+type LineStyleOption = "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
 
 export function StyleControl({
   value,
@@ -823,8 +837,8 @@ function StampControl({
         <span className="chrome-pill__chevron" aria-hidden="true"><PillChevron /></span>
       </button>
       {open ? (
-        <Popover placement={placement} className="w-[264px] p-2">
-          <div className="mb-2 px-1 text-[12px] font-semibold text-[var(--text-primary)]">Stamp</div>
+        <Popover placement={placement} className="w-[264px] max-h-[70vh] overflow-y-auto p-2">
+          <div className="mb-1.5 px-1 text-[12px] font-semibold text-[var(--text-primary)]">Site stamps</div>
           <div role="listbox" aria-label="Stamps" className="grid grid-cols-2 gap-1.5">
             {STAMP_PRESETS.map((text) => (
               <button
@@ -840,7 +854,31 @@ function StampControl({
                 className="flex h-9 items-center justify-center rounded border border-transparent px-1 hover:bg-[var(--bg-elev-2)] aria-selected:border-[var(--accent)]"
               >
                 <span
-                  className="border-2 border-current px-1.5 text-[10px] font-bold leading-5 tracking-wide"
+                  className="truncate border-2 border-current px-1.5 text-[10px] font-bold leading-5 tracking-wide"
+                  style={{ color: choice.color }}
+                >
+                  {text}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="mb-1.5 mt-3 px-1 text-[11px] font-medium text-[var(--text-muted)]">Review stamps</div>
+          <div role="listbox" aria-label="Review stamps" className="grid grid-cols-2 gap-1.5">
+            {REVIEW_STAMP_PRESETS.map((text) => (
+              <button
+                key={`review-${text}`}
+                type="button"
+                role="option"
+                aria-selected={choice.text === text}
+                data-review-stamp-preset={text}
+                onClick={() => {
+                  setStampChoice({ text });
+                  setOpen(false);
+                }}
+                className="flex h-9 items-center justify-center rounded border border-transparent px-1 hover:bg-[var(--bg-elev-2)] aria-selected:border-[var(--accent)]"
+              >
+                <span
+                  className="truncate border-2 border-current px-1.5 text-[10px] font-bold leading-5 tracking-wide"
                   style={{ color: choice.color }}
                 >
                   {text}
@@ -1013,9 +1051,12 @@ export function AnnotationToolDock({
     return (
       <div data-testid="annotation-tool-dock" className={rootClass}>
         <ColorControl
-          style={{ ...styles.highlighter, opacity: 1 }}
+          style={styles.highlighter}
           onChange={(patch) => {
-            if (patch.color) store.setHighlighterStyle({ color: patch.color });
+            const next: Partial<StrokeToolStyle> = {};
+            if (patch.color) next.color = patch.color;
+            if (patch.opacity !== undefined) next.opacity = patch.opacity;
+            if (Object.keys(next).length > 0) store.setHighlighterStyle(next);
           }}
           placement={placement}
           tool="highlighter"
@@ -1086,13 +1127,27 @@ export function AnnotationToolDock({
         firstPreset={kind === "text" ? "none" : undefined}
       />
       <span className="chrome-divider" aria-hidden="true" />
+      {activeTool === "pen" ? (
+        <PenTypeMenu
+          value={style.penType ?? "basic"}
+          onPick={(penType) => change({ penType })}
+        />
+      ) : null}
       {kind === "text" ? (
         <FontPill
           format={style.textFormat}
           onChange={(patch) => change({ textFormat: patchTextFormat(style.textFormat, patch) })}
         />
       ) : null}
-      <WidthControl value={style.widthPx} onChange={(widthPx) => change({ widthPx })} placement={placement} label={kind === "text" ? "Font size" : "Width"} />
+      <WidthControl
+        value={style.widthPx}
+        onChange={(widthPx) => change({ widthPx })}
+        placement={placement}
+        label={kind === "text" ? "Font size" : "Width"}
+        presets={kind === "text" ? TEXT_FONT_SIZE_PRESETS : undefined}
+        min={kind === "text" ? 6 : undefined}
+        max={kind === "text" ? 144 : undefined}
+      />
       {isShapeTool(activeTool) || isPathTool(activeTool) || isMeasureTool(activeTool) ? (
         <StyleControl
           value={style.lineStyle ?? "solid"}
@@ -1101,7 +1156,7 @@ export function AnnotationToolDock({
           allowCloud={CLOUD_TOOLS.has(activeTool)}
         />
       ) : null}
-      {style.lineStyle === "cloud" && CLOUD_TOOLS.has(activeTool) ? (
+      {style.lineStyle === "cloud" && CLOUD_TOOLS.has(activeTool) && kind !== "text" ? (
         <CloudBumpControl
           value={style.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY}
           onChange={(cloudIntensity) => change({ cloudIntensity })}
@@ -1117,15 +1172,48 @@ export function AnnotationToolDock({
         <CurveControl value={style.curved === true} onChange={(curved) => change({ curved })} />
       ) : null}
       {kind === "text" ? (
-        <TextFormatControl
-          format={style.textFormat}
-          onChange={(patch) => change({ textFormat: patchTextFormat(style.textFormat, patch) })}
-          boxKind={activeTool === "callout" ? "callout" : "text"}
-          markColor={style.color}
-          placement={placement}
-        />
+        <>
+          <StyleControl
+            value={style.textFormat?.lineStyle ?? "solid"}
+            onChange={(lineStyle) =>
+              change({
+                textFormat: patchTextFormat(style.textFormat, {
+                  lineStyle,
+                  ...(lineStyle === "cloud" && !style.textFormat?.cloudIntensity
+                    ? { cloudIntensity: DEFAULT_CLOUD_INTENSITY }
+                    : {}),
+                }),
+              })
+            }
+            placement={placement}
+            allowCloud
+          />
+          {style.textFormat?.lineStyle === "cloud" ? (
+            <CloudBumpControl
+              value={style.textFormat.cloudIntensity ?? DEFAULT_CLOUD_INTENSITY}
+              onChange={(cloudIntensity) =>
+                change({ textFormat: patchTextFormat(style.textFormat, { cloudIntensity }) })
+              }
+            />
+          ) : null}
+          {activeTool === "callout" ? (
+            <CalloutHeadPill
+              value={(style.textFormat?.arrowheadStyle as ArrowheadStyle | undefined) ?? "solidTriangle"}
+              onChange={(arrowheadStyle) =>
+                change({ textFormat: patchTextFormat(style.textFormat, { arrowheadStyle }) })
+              }
+            />
+          ) : null}
+          <TextFormatControl
+            format={style.textFormat}
+            onChange={(patch) => change({ textFormat: patchTextFormat(style.textFormat, patch) })}
+            boxKind={activeTool === "callout" ? "callout" : "text"}
+            markColor={style.color}
+            placement={placement}
+          />
+        </>
       ) : null}
-      {activeTool === "shape-line" || activeTool === "shape-arrow" ? (
+      {activeTool === "shape-line" || activeTool === "shape-arrow" || activeTool === "shape-polyline" ? (
         <EndsPill
           start={style.startArrowhead ?? "none"}
           end={style.endArrowhead ?? "none"}

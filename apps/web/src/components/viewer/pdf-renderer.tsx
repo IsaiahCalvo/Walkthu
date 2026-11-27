@@ -21,7 +21,7 @@ import type { ToolId } from "./viewer-toolbar";
 import {
   INITIAL_BASE_SCALE,
   HIGH_FIDELITY_INTERACTION_IDLE_MS,
-  PageShimmer,
+  OpeningPlaceholder,
   PRELOAD_ROOT_MARGIN_PX,
   SHIMMER_HEIGHT_PX,
   SHIMMER_WIDTH_PX,
@@ -724,7 +724,6 @@ function PdfRendererSession({
             height: documentColumnWidth * (preview.height / preview.width),
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- private no-store preview proxy. */}
           <img
             data-testid="pdf-first-page-preview"
             data-pdf-first-page-preview="true"
@@ -738,7 +737,7 @@ function PdfRendererSession({
         </div>
       ) : null}
       {documentFile === null ? (
-        <PageShimmer
+        <OpeningPlaceholder
           width={SHIMMER_WIDTH_PX * scale}
           height={SHIMMER_HEIGHT_PX * scale}
         />
@@ -769,7 +768,7 @@ function PdfRendererSession({
             setError(e instanceof Error ? e : new Error(String(e)));
           }}
           loading={
-            <PageShimmer
+            <OpeningPlaceholder
               width={SHIMMER_WIDTH_PX * scale}
               height={SHIMMER_HEIGHT_PX * scale}
             />

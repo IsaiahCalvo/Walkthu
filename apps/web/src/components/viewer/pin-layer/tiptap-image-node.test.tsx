@@ -146,7 +146,6 @@ describe("ResizableImage — render uses widthPct only", () => {
     void width; // referenced only to document the conflicting-state intent.
 
     const { container } = render(
-      // eslint-disable-next-line @next/next/no-img-element -- mirrors NodeView render branch; see NodeView source for rationale
       <img
         src="x.png"
         alt=""

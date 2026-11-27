@@ -76,6 +76,10 @@ function nativePdfAnnotationsOnly({
 const ENABLE_PDF_DEBUG_LOGS = false;
 const ENABLE_IMPORTED_PDF_ANNOTATION_OVERLAY = true;
 
+/**
+ * A page not drawn yet (Survey's page div before it mounts, KAL-850): plain
+ * white paper in the page's place, still, with no pulse or rounded corners.
+ */
 export function PageShimmer({
   width,
   height,
@@ -86,7 +90,30 @@ export function PageShimmer({
   return (
     <div
       data-testid="pdf-page-shimmer"
-      className="animate-pulse rounded bg-[var(--bg-elev-1)]"
+      data-pdf-page-paper="true"
+      style={{ width, height, background: "#fff" }}
+    />
+  );
+}
+
+/**
+ * A file still opening (Survey's QuietLoading, KAL-850) draws no fake page:
+ * the box only holds the room, and the viewer's thin opening bar shows above.
+ */
+export function OpeningPlaceholder({
+  width,
+  height,
+  testId = "pdf-page-shimmer",
+}: {
+  width: number;
+  height: number;
+  testId?: string;
+}) {
+  return (
+    <div
+      data-testid={testId}
+      data-opening-placeholder="true"
+      aria-hidden="true"
       style={{ width, height }}
     />
   );
@@ -479,7 +506,6 @@ function BaseScalePage({
       }}
     >
       {pagePreview ? (
-        // eslint-disable-next-line @next/next/no-img-element -- local data URL preview.
         <img
           data-pdf-page-preview
           src={pagePreview.src}

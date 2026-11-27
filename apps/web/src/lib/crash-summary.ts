@@ -1,4 +1,5 @@
 import "server-only";
+import { parseBrevoSender } from "./email-server";
 
 export type ClientErrorRow = {
   kind: string;
@@ -73,16 +74,26 @@ export async function sendOwnerEmail(
   env: Record<string, string | undefined> = process.env,
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ sent: boolean; reason?: string }> {
-  const apiKey = env.RESEND_API_KEY?.trim();
+  const apiKey = env.BREVO_API_KEY?.trim();
   const from = (env.ALERT_EMAIL_FROM ?? env.INVITE_EMAIL_FROM)?.trim();
   const to = env.ALERT_EMAIL_TO?.trim();
   if (!apiKey || !from || !to) {
-    return { sent: false, reason: "RESEND_API_KEY, ALERT_EMAIL_TO or a from address is missing." };
+    return { sent: false, reason: "BREVO_API_KEY, ALERT_EMAIL_TO or a from address is missing." };
   }
-  const response = await fetchImpl("https://api.resend.com/emails", {
+  const response = await fetchImpl("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to, ...message }),
+    headers: {
+      "api-key": apiKey,
+      accept: "application/json",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      sender: parseBrevoSender(from),
+      to: [{ email: to }],
+      subject: message.subject,
+      textContent: message.text,
+      htmlContent: message.html,
+    }),
   });
-  return response.ok ? { sent: true } : { sent: false, reason: `Resend ${response.status}` };
+  return response.ok ? { sent: true } : { sent: false, reason: `Brevo ${response.status}` };
 }

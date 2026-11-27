@@ -101,14 +101,29 @@ export function GlobalWorkspaceRail({
 }) {
   const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? "";
   return (
-    <aside
-      data-testid="global-workspace-panel"
-      data-open={open}
-      // Survey's right rail: the strip of icons stays on the right edge and
-      // the open panel sits to its left.
-      className="pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)]"
-      style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
-    >
+    <>
+      {!open ? (
+        <button
+          type="button"
+          data-testid="phone-right-rail-toggle"
+          aria-label="Open notes and workspace"
+          onClick={() => onOpenChange(true)}
+          className="pointer-events-auto absolute right-2 top-2 z-[65] hidden h-11 w-11 items-center justify-center rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-[var(--text-secondary)] shadow-[var(--shadow-float)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] max-sm:inline-flex"
+        >
+          <WorkspaceIcon name="notes" size={20} color="currentColor" />
+        </button>
+      ) : null}
+      <aside
+        data-testid="global-workspace-panel"
+        data-open={open}
+        // Survey's right rail: the strip of icons stays on the right edge and
+        // the open panel sits to its left. On phone (<640px) the closed strip
+        // hides behind the floating toggle so the plan gets full width (#372).
+        className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
+          open ? "" : "max-sm:hidden"
+        }`}
+        style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
+      >
       {/* A small phone (360x572) or one held sideways (about 340px tall) has
           less height than the strip's icons and zoom controls: there the
           strip scrolls. */}
@@ -158,6 +173,7 @@ export function GlobalWorkspaceRail({
           </div>
         </div>
       ) : null}
-    </aside>
+      </aside>
+    </>
   );
 }

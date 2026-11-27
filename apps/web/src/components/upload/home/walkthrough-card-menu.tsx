@@ -129,7 +129,7 @@ export function WalkthroughCardMenu({
       data-testid="walkthrough-card-menu"
       // Survey's menu (KAL-789): a panel with a line, 8px corners, 28px rows
       // of 13px words behind a 14px icon, and a line above Delete.
-      className="fixed z-[200] rounded-[8px] border p-1 shadow-[var(--shadow-float)]"
+      className="fixed z-[200] rounded-[8px] border p-1 shadow-[var(--shadow-popover)]"
       style={{
         left,
         top: menu.y,
@@ -142,15 +142,15 @@ export function WalkthroughCardMenu({
       {ITEMS.map((item) => (
         <Fragment key={item.action}>
           {item.danger ? (
-            <div role="separator" className="mx-[-4px] my-1 h-px" style={{ background: "var(--rule)" }} />
+            <div role="separator" className="my-1 h-px" style={{ background: "var(--rule)" }} />
           ) : null}
           {(() => {
             // A walkthrough this person can't delete keeps its Delete row,
             // dimmed with no hover or press (suite rules, Disabled), and the
             // tooltip says why, so the confirm box never opens for nothing.
             const off = item.action === "delete" && !canDelete;
-            const ink = off ? "var(--text-off)" : item.danger ? "var(--danger-text)" : "var(--ink)";
-            const iconInk = off ? "var(--text-off)" : item.danger ? "var(--danger-text)" : "var(--ink-muted)";
+            const ink = off ? "var(--disabled-ink)" : item.danger ? "var(--danger-text)" : "var(--ink)";
+            const iconInk = off ? "var(--disabled-ink)" : item.danger ? "var(--danger-text)" : "var(--ink-muted)";
             return (
           <button
             type="button"
@@ -158,14 +158,15 @@ export function WalkthroughCardMenu({
             aria-disabled={off || undefined}
             data-tip={off ? WALKTHROUGH_DELETE_NOT_ALLOWED : undefined}
             data-tip-side={off ? "left" : undefined}
+            data-danger={item.danger ? "true" : undefined}
             onClick={() => {
               if (off) return;
               onClose();
               onAction(item.action, menu.walkthroughId);
             }}
             className={`menu-row flex w-full items-center rounded-[4px] text-left focus:outline-none ${
-              off ? "cursor-not-allowed" : "cursor-pointer focus-visible:bg-[var(--state-hover)]"
-            } ${menu.touch ? "min-h-[44px] text-[14px]" : "h-7"}`}
+              off ? "cursor-not-allowed" : "cursor-pointer focus-visible:bg-[var(--bg-elev-3)]"
+            } ${menu.touch ? "min-h-[44px] text-[14px]" : "h-7 pointer-coarse:h-auto pointer-coarse:min-h-[44px] pointer-coarse:text-[14px] max-sm:h-auto max-sm:min-h-[44px] max-sm:text-[14px]"}`}
             style={{ color: ink }}
           >
             <span
