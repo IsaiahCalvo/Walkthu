@@ -16,6 +16,8 @@ import {
   SpaRouterProvider,
   usePathname,
 } from "@/lib/web-runtime/navigation";
+import PrivacyPage from "@/app/privacy/page";
+import TermsPage from "@/app/terms/page";
 import {
   AuthRoute,
   GuestRoute,
@@ -60,6 +62,12 @@ function RouteSwitch({
   }
   if (pathname === "/try") {
     return <TryRoute signedIn={Boolean(user)} />;
+  }
+  if (pathname === "/privacy" || pathname === "/privacy/") {
+    return <PrivacyPage />;
+  }
+  if (pathname === "/terms" || pathname === "/terms/") {
+    return <TermsPage />;
   }
 
   const walkMatch = /^\/walkthroughs\/([^/]+)\/?$/.exec(pathname);

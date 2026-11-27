@@ -177,8 +177,9 @@ export function useRouter() {
   const ctx = useContext(RouterContext);
   return useMemo(
     () => ({
-      push: (href: string) => (ctx ? ctx.navigate(href) : navigateTo(href)),
-      replace: (href: string) =>
+      push: (href: string, _options?: { scroll?: boolean }) =>
+        ctx ? ctx.navigate(href) : navigateTo(href),
+      replace: (href: string, _options?: { scroll?: boolean }) =>
         ctx ? ctx.navigate(href, { replace: true }) : navigateTo(href, { replace: true }),
       back: () => {
         if (typeof window !== "undefined") window.history.back();

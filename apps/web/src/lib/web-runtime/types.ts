@@ -1,7 +1,26 @@
 export type Metadata = {
+  metadataBase?: URL | null;
   title?: string | { default?: string; template?: string };
   description?: string;
+  applicationName?: string;
+  creator?: string;
+  publisher?: string;
   robots?: string | { index?: boolean; follow?: boolean };
+  openGraph?: {
+    title?: string;
+    description?: string;
+    url?: string;
+    siteName?: string;
+    type?: string;
+    images?: unknown;
+  };
+  twitter?: {
+    card?: string;
+    title?: string;
+    description?: string;
+    images?: unknown;
+  };
+  [key: string]: unknown;
 };
 
 export type Viewport = {
