@@ -82,11 +82,15 @@ export function listPendingNodes(walkthroughId: string): PendingNode[] {
   return readAll(walkthroughId);
 }
 
-export function dropPendingNode(walkthroughId: string, tempId: string) {
-  dropPendingNodeChange(walkthroughId, tempId);
+export function removePendingNodeRecord(walkthroughId: string, tempId: string) {
   const rows = readAll(walkthroughId);
   const next = rows.filter((row) => row.tempId !== tempId);
   if (next.length !== rows.length) writeAll(walkthroughId, next);
+}
+
+export function dropPendingNode(walkthroughId: string, tempId: string) {
+  dropPendingNodeChange(walkthroughId, tempId);
+  removePendingNodeRecord(walkthroughId, tempId);
 }
 
 export function isPendingNodeId(walkthroughId: string, nodeId: string) {

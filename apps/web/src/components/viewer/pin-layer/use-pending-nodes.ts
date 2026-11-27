@@ -97,8 +97,8 @@ export function usePendingNodes({
           });
         },
       })
-        .then(async (sent) => {
-          if (sent > 0) void resendDrafts(walkthroughId);
+        .then(async () => {
+          await resendDrafts(walkthroughId);
           await flushPendingNodeChanges(walkthroughId);
           if (!cancelled) await flushPendingMedia(walkthroughId, dispatch);
           // Walkthrough-wide files go up even while the Media tab is closed.
@@ -106,11 +106,23 @@ export function usePendingNodes({
         })
         .catch(() => undefined);
     };
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (
+        listPendingNodes(walkthroughId).length === 0 &&
+        listPendingNodeChanges(walkthroughId).length === 0
+      ) {
+        return;
+      }
+      event.preventDefault();
+      event.returnValue = "";
+    };
     flush();
     window.addEventListener("online", flush);
+    window.addEventListener("beforeunload", onBeforeUnload);
     return () => {
       cancelled = true;
       window.removeEventListener("online", flush);
+      window.removeEventListener("beforeunload", onBeforeUnload);
     };
   }, [walkthroughId, dispatch, enabled]);
 }

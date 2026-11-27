@@ -137,9 +137,13 @@ export async function saveNodeChange(
   fields: NodeChangeFields,
 ): Promise<UpdateNodeResult | QueuedResult | { ok: false; reason: string }> {
   const queued = (): QueuedResult => ({ ok: true, updatedAt: new Date().toISOString(), queued: true });
-  if (keepsOffline(walkthroughId) && (isUnsavedNodeId(nodeId) || hasPendingNodeChange(walkthroughId, nodeId))) {
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  if (
+    keepsOffline(walkthroughId) &&
+    (offline || isUnsavedNodeId(nodeId) || hasPendingNodeChange(walkthroughId, nodeId))
+  ) {
     if (queueNodeChange(walkthroughId, nodeId, { fields })) {
-      if (!isUnsavedNodeId(nodeId)) void flushPendingNodeChanges(walkthroughId);
+      if (!offline && !isUnsavedNodeId(nodeId)) void flushPendingNodeChanges(walkthroughId);
       return queued();
     }
   }

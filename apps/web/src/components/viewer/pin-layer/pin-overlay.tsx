@@ -54,8 +54,7 @@ import { useViewerActiveState } from "../viewer-active-state";
 import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
-import { keepPendingNode } from "./node-outbox";
-import { dropPendingNodeChange } from "./node-change-outbox";
+import { dropPendingNode, keepPendingNode, removePendingNodeRecord } from "./node-outbox";
 import { confirmPlacedNode } from "./confirm-placed-node";
 import type { PageLocationFields } from "./page-location-fields";
 
@@ -411,9 +410,23 @@ function PinOverlayComponent({
       nodeTypeId: selectedNodeTypeId,
       clientId,
     };
+    // Persist immediately before the server action starts (#375): when many
+    // Nodes are placed quickly and the page reloads while creates are still
+    // in flight, localStorage keeps every unsaved Node and flushes them
+    // idempotently via clientId on reload.
+    const persistedLocally =
+      !isDeviceWalkthrough(walkthroughId) &&
+      keepPendingNode({
+        tempId,
+        ...input,
+        nodeTypeId: selectedNodeTypeId ?? null,
+        title: nextNodeTitle,
+        placedAt: new Date().toISOString(),
+      });
     startTransition(async () => {
       const result = await orUnreachable(createNodeAction(input));
       if (result.ok) {
+        if (persistedLocally) removePendingNodeRecord(walkthroughId, tempId);
         confirmPlacedNode({ dispatch, walkthroughId, tempId, node: result.node });
         recordNodeHistory(nodeCreateCommand(walkthroughId, result.node.id));
         return;
@@ -424,17 +437,18 @@ function PinOverlayComponent({
       if (
         isUnreachable(result) &&
         !isDeviceWalkthrough(walkthroughId) &&
-        keepPendingNode({
-          tempId,
-          ...input,
-          nodeTypeId: selectedNodeTypeId ?? null,
-          title: nextNodeTitle,
-          placedAt: new Date().toISOString(),
-        })
+        (persistedLocally ||
+          keepPendingNode({
+            tempId,
+            ...input,
+            nodeTypeId: selectedNodeTypeId ?? null,
+            title: nextNodeTitle,
+            placedAt: new Date().toISOString(),
+          }))
       ) {
         return;
       }
-      dropPendingNodeChange(walkthroughId, tempId);
+      dropPendingNode(walkthroughId, tempId);
       dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: tempId });
       dispatchWalkthroughEvent("walkthrough.node.createFailed", {
         walkthroughId,
