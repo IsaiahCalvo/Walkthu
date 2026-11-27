@@ -345,6 +345,10 @@ export function PinLayer({
         node={!readonly && (activeTool === "select" || activeTool === "pan")
           && state.selectedPinIds.size === 1 && state.selectedAnnotationIds.size === 0
           && state.selectedPinId ? nodeById.get(state.selectedPinId) ?? null : null}
+        selectedCount={!readonly && (activeTool === "select" || activeTool === "pan")
+          && state.selectedAnnotationIds.size === 0
+          ? state.selectedPinIds.size
+          : 0}
         dragging={Boolean(state.dragPinId)}
         templates={templates}
         nodeTypes={nodeTypes}

@@ -12,16 +12,18 @@ import { useNodeCategoryChange } from "./use-node-category-change";
 type Props = {
   walkthroughId: string;
   node: NodeRecord | null;
+  selectedCount?: number;
   dragging: boolean;
   templates: TemplateRecord[];
   nodeTypes: NodeTypeRecord[];
   dispatch: Dispatch<PinLayerAction>;
 };
 
-export function SelectedNodeToolbar({ node, dragging, ...props }: Props) {
+export function SelectedNodeToolbar({ node, selectedCount = 0, dragging, ...props }: Props) {
   const { setHasPickedNode, toolbarSlot, visibleTileLimit } = useNodeSelectionToolbar();
   const { isActive } = useViewerActiveState();
-  const picked = isActive && Boolean(node);
+  const multiSelected = !node && selectedCount > 1;
+  const picked = isActive && (Boolean(node) || multiSelected);
 
   // A drag picks up a node. Show its controls once the pointer is released.
   useLayoutEffect(() => {
@@ -29,9 +31,19 @@ export function SelectedNodeToolbar({ node, dragging, ...props }: Props) {
   }, [dragging, isActive, picked, setHasPickedNode]);
   useLayoutEffect(() => () => setHasPickedNode(false), [setHasPickedNode]);
 
-  if (!isActive || !node || !toolbarSlot) return null;
+  if (!isActive || (!node && !multiSelected) || !toolbarSlot) return null;
+  if (multiSelected) {
+    return createPortal(
+      <div role="toolbar" aria-label="Selected nodes" className="flex items-center gap-2">
+        <span className="px-2 py-1 text-xs font-medium text-[var(--text-primary)]">
+          {selectedCount} nodes selected
+        </span>
+      </div>,
+      toolbarSlot,
+    );
+  }
   return createPortal(
-    <PickedNodeControls key={node.id} {...props} node={node} visibleTileLimit={visibleTileLimit} />,
+    <PickedNodeControls key={node!.id} {...props} node={node!} visibleTileLimit={visibleTileLimit} />,
     toolbarSlot,
   );
 }
