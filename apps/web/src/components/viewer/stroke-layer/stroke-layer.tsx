@@ -76,7 +76,9 @@ import type {
   FloorRecord,
 } from "@/lib/walkthroughs";
 import {
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
   addWalkthroughEventListener,
+  addWalkthroughSignalListener,
   dispatchWalkthroughEvent,
 } from "@/lib/walkthrough-events";
 import { useIsReadonly } from "../viewer-mode";
@@ -1766,19 +1768,57 @@ function PageStrokeOverlay({
     };
   }, [isNearViewport, isTextHighlightActive, pageKey]);
 
+  // Keep selection handle scale synced with live zoom/resize without burning a
+  // 60fps requestAnimationFrame loop while the user sits idle on a selected mark.
   useEffect(() => {
     if (!isSelectTool || selectedAnnotationIds.size === 0) return;
-    if (typeof requestAnimationFrame !== "function") return;
-    let frame = 0;
+    let frame: number | null = null;
     const sample = () => {
+      frame = null;
       const nextScale = screenToLocalScale(svgRef.current);
       setVisualScreenToLocalScale((previous) =>
         Math.abs(previous - nextScale) > 0.001 ? nextScale : previous,
       );
-      frame = requestAnimationFrame(sample);
     };
-    frame = requestAnimationFrame(sample);
-    return () => cancelAnimationFrame(frame);
+    const scheduleSample = () => {
+      if (frame !== null) return;
+      if (typeof requestAnimationFrame === "function") {
+        frame = requestAnimationFrame(sample);
+      } else {
+        sample();
+      }
+    };
+    sample();
+    const removeInteraction = addWalkthroughSignalListener(
+      WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+      scheduleSample,
+    );
+    window.addEventListener("resize", scheduleSample);
+    const observer =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(scheduleSample)
+        : null;
+    if (observer && svgRef.current) {
+      for (
+        let owner: HTMLElement | null = svgRef.current.parentElement;
+        owner;
+        owner = owner.parentElement
+      ) {
+        observer.observe(owner, {
+          attributes: true,
+          attributeFilter: ["style"],
+        });
+        if (owner.dataset.testid === "viewer-viewport") break;
+      }
+    }
+    return () => {
+      if (frame !== null && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(frame);
+      }
+      removeInteraction();
+      window.removeEventListener("resize", scheduleSample);
+      observer?.disconnect();
+    };
   }, [isSelectTool, selectedAnnotationIds.size]);
 
   useEffect(() => {
