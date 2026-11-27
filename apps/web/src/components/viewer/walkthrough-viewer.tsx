@@ -570,6 +570,23 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                       : "cursor-default"
                   }`}
                 >
+                  {!isEmpty ? (
+                    <div
+                      data-testid="pdf-opening-progress"
+                      className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 text-center"
+                    >
+                      <div
+                        role="progressbar"
+                        aria-label={`Opening ${name}, page 1`}
+                        className="viewer-loading-track"
+                      >
+                        <div className="viewer-loading-bar" />
+                      </div>
+                      <p className="text-[12px] font-medium text-[var(--ink-muted)]">
+                        Opening {name}, page 1…
+                      </p>
+                    </div>
+                  ) : null}
                   {isEmpty ? (
                     <WalkthroughViewerEmptyState
                       walkthroughId={initialData.id}
