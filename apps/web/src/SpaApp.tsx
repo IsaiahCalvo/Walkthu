@@ -15,6 +15,7 @@ import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import {
   SpaRouterProvider,
   usePathname,
+  useRouterLocation,
 } from "@/lib/web-runtime/navigation";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
@@ -49,7 +50,7 @@ function RouteSwitch({
   const pathname = usePathname();
 
   if (pathname === "/" || pathname === "") {
-    return <HomeRoute user={user} />;
+    return <HomeRoute user={user} bootstrapped={bootstrapped} />;
   }
   if (pathname === "/auth") {
     return <AuthRoute />;
@@ -106,6 +107,7 @@ function RouteSwitch({
 }
 
 function SpaShell() {
+  const { refreshNonce } = useRouterLocation();
   const [bootstrap, setBootstrap] = useState<BootstrapPayload | null>(null);
 
   useEffect(() => {
@@ -144,7 +146,7 @@ function SpaShell() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshNonce]);
 
   const bootstrapped = bootstrap !== null;
   const user = bootstrap?.user ?? null;
