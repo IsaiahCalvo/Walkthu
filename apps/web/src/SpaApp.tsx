@@ -11,6 +11,7 @@ import { NightlyGate } from "@/components/nightly/nightly-gate";
 import { TabShellWrapper } from "@/components/tab-shell/tab-shell-wrapper";
 import { TooltipHost } from "@/components/tooltip-host";
 import type { CurrentUser } from "@/lib/auth";
+import type { OAuthProvider } from "@/lib/auth-redirect";
 import { nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import {
   SpaRouterProvider,
@@ -38,14 +39,17 @@ type BootstrapPayload = {
   stableUrl: string | null;
   isNightly: boolean;
   isDev: boolean;
+  oauthProviders?: OAuthProvider[];
 };
 
 function RouteSwitch({
   user,
   bootstrapped,
+  oauthProviders,
 }: {
   user: CurrentUser | null;
   bootstrapped: boolean;
+  oauthProviders?: OAuthProvider[];
 }) {
   const pathname = usePathname();
 
@@ -53,7 +57,7 @@ function RouteSwitch({
     return <HomeRoute user={user} bootstrapped={bootstrapped} />;
   }
   if (pathname === "/auth") {
-    return <AuthRoute />;
+    return <AuthRoute oauthProviders={oauthProviders} />;
   }
   if (pathname === "/auth/update-password") {
     return <UpdatePasswordRoute user={user} bootstrapped={bootstrapped} />;
@@ -153,7 +157,13 @@ function SpaShell() {
   const isNightly = bootstrap?.isNightly ?? webReleaseChannel() === "nightly";
   const blockedFromNightly = bootstrap?.blockedFromNightly ?? false;
 
-  const content = <RouteSwitch user={user} bootstrapped={bootstrapped} />;
+  const content = (
+    <RouteSwitch
+      user={user}
+      bootstrapped={bootstrapped}
+      oauthProviders={bootstrap?.oauthProviders}
+    />
+  );
 
   return (
     <>

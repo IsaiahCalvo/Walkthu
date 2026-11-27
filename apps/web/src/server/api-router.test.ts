@@ -112,4 +112,55 @@ describe("Cloudflare/Vite unified api-router", () => {
     );
     expect(res).toBeNull();
   });
+
+  it("exposes enabled server OAuth providers from /api/_page-data/auth-state and bootstrap", async () => {
+    const prev = process.env.AUTH_OAUTH_PROVIDERS;
+    process.env.AUTH_OAUTH_PROVIDERS = "google,azure";
+    try {
+      const authStateRes = await handleServerRequest(
+        new Request("https://walkthru.kalvoe.com/api/_page-data/auth-state"),
+      );
+      expect(authStateRes?.status).toBe(200);
+      const authState = (await authStateRes!.json()) as { oauthProviders?: string[] };
+      expect(authState.oauthProviders).toEqual(["google", "azure"]);
+
+      const bootstrapRes = await handleServerRequest(
+        new Request("https://walkthru.kalvoe.com/api/_page-data/bootstrap"),
+      );
+      expect(bootstrapRes?.status).toBe(200);
+      const bootstrap = (await bootstrapRes!.json()) as { oauthProviders?: string[] };
+      expect(bootstrap.oauthProviders).toEqual(["google", "azure"]);
+    } finally {
+      if (prev === undefined) {
+        delete process.env.AUTH_OAUTH_PROVIDERS;
+      } else {
+        process.env.AUTH_OAUTH_PROVIDERS = prev;
+      }
+    }
+  });
+
+  it("redirects signed-out /api/workspace and /api/walkthroughs/home to /auth instead of 500", async () => {
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_key";
+    try {
+      const workspaceRes = await handleServerRequest(
+        new Request("https://walkthru.kalvoe.com/api/workspace"),
+      );
+      expect(workspaceRes?.status).toBe(307);
+      expect(workspaceRes?.headers.get("location")).toBe("https://walkthru.kalvoe.com/auth");
+
+      const homeRes = await handleServerRequest(
+        new Request("https://walkthru.kalvoe.com/api/walkthroughs/home"),
+      );
+      expect(homeRes?.status).toBe(307);
+      expect(homeRes?.headers.get("location")).toBe("https://walkthru.kalvoe.com/auth");
+    } finally {
+      if (prevUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+      if (prevKey === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      else process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = prevKey;
+    }
+  });
 });

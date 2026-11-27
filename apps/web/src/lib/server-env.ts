@@ -43,7 +43,7 @@ export type StripeServerEnv = {
 };
 
 export type EmailServerEnv = {
-  resendApiKey: string;
+  brevoApiKey: string;
   inviteEmailFrom: string | null;
 };
 
@@ -143,19 +143,19 @@ export function getStripeServerEnv(
 export function getEmailServerEnv(
   input: EnvInput = readServerEnv(),
 ): OptionalServerConfig<EmailServerEnv> {
-  const resendApiKey = optionalEnvValue(
-    "RESEND_API_KEY",
-    input.RESEND_API_KEY,
+  const brevoApiKey = optionalEnvValue(
+    "BREVO_API_KEY",
+    input.BREVO_API_KEY,
     { context: "enterprise invite email" },
   );
-  if (!resendApiKey.configured) {
-    return notConfigured("enterprise invite email", resendApiKey.missing);
+  if (!brevoApiKey.configured) {
+    return notConfigured("enterprise invite email", brevoApiKey.missing);
   }
 
   return {
     configured: true,
     values: {
-      resendApiKey: resendApiKey.value,
+      brevoApiKey: brevoApiKey.value,
       inviteEmailFrom: optionalTrim(input.INVITE_EMAIL_FROM),
     },
     missing: [],

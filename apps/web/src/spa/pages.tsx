@@ -47,6 +47,7 @@ import {
   enabledOAuthProviders,
   OAUTH_PROVIDER_LABELS,
   safeNextPath,
+  type OAuthProvider,
 } from "@/lib/auth-redirect";
 import { isWebFeatureOn, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
 import { shareTitle } from "@/lib/share-links";
@@ -192,33 +193,53 @@ export function WalkthroughDetailRoute({
   return <WalkthroughMount walkthroughId={walkthroughId} />;
 }
 
-export function AuthRoute() {
+export function AuthRoute({
+  oauthProviders: bootstrapOAuthProviders,
+}: {
+  oauthProviders?: OAuthProvider[];
+} = {}) {
   const searchParams = useSearchParams();
   const error = searchParams.get("error") ?? undefined;
   const view = searchParams.get("view") ?? undefined;
   const nextParam = searchParams.get("next") ?? undefined;
   const domain = searchParams.get("domain") ?? undefined;
   const [typedEmail, setTypedEmail] = useState("");
+  const [serverOAuthProviders, setServerOAuthProviders] = useState<OAuthProvider[] | null>(
+    bootstrapOAuthProviders ?? null,
+  );
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (bootstrapOAuthProviders !== undefined) {
+      setServerOAuthProviders(bootstrapOAuthProviders);
+    }
+  }, [bootstrapOAuthProviders]);
+
+  useEffect(() => {
+    const needsAuthState = Boolean(error) || bootstrapOAuthProviders === undefined;
     if (!error) {
       setTypedEmail("");
+    }
+    if (!needsAuthState) {
       return;
     }
     let cancelled = false;
     fetch("/api/_page-data/auth-state", { credentials: "same-origin" })
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!cancelled && typeof data?.typedEmail === "string") {
+        if (cancelled || !data) return;
+        if (error && typeof data.typedEmail === "string") {
           setTypedEmail(data.typedEmail);
+        }
+        if (Array.isArray(data.oauthProviders)) {
+          setServerOAuthProviders(data.oauthProviders);
         }
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [error]);
+  }, [error, bootstrapOAuthProviders]);
 
   const next = safeNextPath(nextParam);
   const nextField = next === "/" ? null : <input type="hidden" name="next" value={next} />;
@@ -232,7 +253,8 @@ export function AuthRoute() {
   const isCreateView = view === "create";
   const isForgotView = view === "forgot";
   const isCompanyView = view === "company";
-  const oauthProviders = enabledOAuthProviders();
+  const oauthProviders =
+    bootstrapOAuthProviders ?? serverOAuthProviders ?? enabledOAuthProviders();
   const errorBox = error ? (
     <p role="alert" className={AUTH_ERROR}>
       {error}
