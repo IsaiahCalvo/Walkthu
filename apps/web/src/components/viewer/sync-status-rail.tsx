@@ -13,9 +13,9 @@ import { useViewerMode } from "./viewer-mode";
 // Survey shows at the foot of its icon rail (src/components/SyncStatusChip.jsx,
 // CompactSyncStatusChip). A 10px dot (a 14px spinner while syncing) on a
 // button that hovers like the rail's other buttons, the words in its tooltip.
-// Up to date: a press sends again, as Survey's does. Otherwise a press opens
-// the details card: one sentence and a Retry now button. Survey's History
-// button sits beside it there; Walkthru has no history list for a plan yet.
+// Clicking the dot opens the details card in every state (including green
+// "Up to date"), showing the current status, detail sentence, and a Retry now
+// action (SUITE-RULES, "Menu text and save status", issue #414).
 
 /** Gated wrapper: the flag, an account plan (not a PDF kept on this device), edit mode. */
 export function SyncStatusRailFoot({ walkthroughId }: { walkthroughId: string }) {
@@ -35,13 +35,12 @@ export function SyncStatusControl({
   onRetry?: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const cardOpen = open && status.state !== "synced";
-  const [shown, leaving] = useExitPresence(cardOpen);
+  const [shown, leaving] = useExitPresence(open);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    if (!cardOpen) return;
+    if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -56,14 +55,9 @@ export function SyncStatusControl({
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [cardOpen]);
+  }, [open]);
 
   const activate = () => {
-    if (status.state === "synced") {
-      setOpen(false);
-      onRetry?.();
-      return;
-    }
     setOpen((value) => !value);
   };
 
@@ -75,9 +69,9 @@ export function SyncStatusControl({
         ref={buttonRef}
         type="button"
         aria-label={spoken}
-        aria-expanded={cardOpen}
-        aria-controls={cardOpen ? "sync-status-details" : undefined}
-        data-tip={cardOpen ? "" : status.label}
+        aria-expanded={open}
+        aria-controls={open ? "sync-status-details" : undefined}
+        data-tip={open ? "" : status.label}
         data-tip-side="right"
         onClick={activate}
         className={SIDE_STRIP_BUTTON}
@@ -93,7 +87,7 @@ export function SyncStatusControl({
   );
 }
 
-/** Survey's details card: one sentence that wraps, and a round Retry now button. */
+/** Survey's details card: status summary that wraps, and a round Retry now button. */
 function DetailsCard({
   status,
   leaving,
@@ -117,7 +111,8 @@ function DetailsCard({
       }`}
     >
       <span data-sync-message="" className="min-w-0 flex-1 leading-[1.3]">
-        {status.message}
+        <span className="block font-semibold text-[var(--text-1)]">{status.label}</span>
+        <span className="block text-[var(--text-2)]">{status.message}</span>
       </span>
       {onRetry ? (
         <button

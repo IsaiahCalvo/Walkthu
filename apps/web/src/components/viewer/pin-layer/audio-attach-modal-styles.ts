@@ -28,7 +28,7 @@ export const AUDIO_OPTION_SUB_CLASS =
   "text-[13px] text-[var(--text-on-surface-muted)]";
 
 export const AUDIO_OPTION_CTA_CLASS =
-  "rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed self-start";
+  "rounded-md bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-[var(--on-accent)] transition-colors enabled:hover:bg-[var(--accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed self-start";
 
 // Recording-active indicator — destructive color per UI-SPEC §Color.
 export const RECORDING_DOT_CLASS =

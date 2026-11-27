@@ -11,16 +11,38 @@ import { TooltipHost } from "@/components/tooltip-host";
 import { NightlyBrand } from "@/components/nightly/nightly-brand";
 import { NightlyGate } from "@/components/nightly/nightly-gate";
 import { isBlockedFromNightly, nightlyTitle, webReleaseChannel } from "@/lib/release-channel";
+import { LEGAL_COMPANY_NAME, WALKTHRU_APP_URL } from "@/lib/legal-info";
 import "./globals.css";
 
 const geistSans = { variable: "" };
 const geistMono = { variable: "" };
 
 const isNightly = webReleaseChannel() === "nightly";
+const appTitle = isNightly ? nightlyTitle("Walkthru") : "Walkthru";
 
 export const metadata: Metadata = {
-  title: isNightly ? nightlyTitle("Walkthru") : "Walkthru",
+  metadataBase: new URL(WALKTHRU_APP_URL),
+  title: {
+    default: appTitle,
+    template: isNightly ? "%s — Walkthru (Nightly)" : "%s — Walkthru",
+  },
   description: WALKTHRU_TAGLINE,
+  applicationName: "Walkthru",
+  authors: [{ name: LEGAL_COMPANY_NAME }],
+  creator: LEGAL_COMPANY_NAME,
+  publisher: LEGAL_COMPANY_NAME,
+  openGraph: {
+    type: "website",
+    siteName: "Walkthru",
+    title: appTitle,
+    description: WALKTHRU_TAGLINE,
+    url: WALKTHRU_APP_URL,
+  },
+  twitter: {
+    card: "summary",
+    title: appTitle,
+    description: WALKTHRU_TAGLINE,
+  },
 };
 
 // Block native browser zoom (touch pinch on mobile, also a hint to desktop

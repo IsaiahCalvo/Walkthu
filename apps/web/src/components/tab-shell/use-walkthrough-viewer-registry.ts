@@ -72,6 +72,7 @@ export function useWalkthroughViewerRegistry({
   >(() => new Map());
   const [assetUrlRefreshTick, setAssetUrlRefreshTick] = useState(0);
   const viewerRegistryRef = useRef(viewerRegistry);
+  const viewerLoadErrorsRef = useRef(viewerLoadErrors);
   const warmingControllersRef = useRef<Map<string, AbortController>>(new Map());
   const fullDetailsControllersRef = useRef<Map<string, AbortController>>(new Map());
   const fullDetailsTimersRef = useRef<Map<string, number>>(new Map());
@@ -94,6 +95,10 @@ export function useWalkthroughViewerRegistry({
   useEffect(() => {
     viewerRegistryRef.current = viewerRegistry;
   }, [viewerRegistry]);
+
+  useEffect(() => {
+    viewerLoadErrorsRef.current = viewerLoadErrors;
+  }, [viewerLoadErrors]);
 
   const clearLoadFailure = useCallback(
     (walkthroughId: string, stage: LoadStage) => {
@@ -178,7 +183,7 @@ export function useWalkthroughViewerRegistry({
         details?: WalkthroughDetails;
       };
       if (controller.signal.aborted) return;
-      if (!payload.details) {
+      if (!payload.details || !Array.isArray(payload.details.floors)) {
         throw new Error("Full details response was invalid.");
       }
       if (
@@ -187,11 +192,14 @@ export function useWalkthroughViewerRegistry({
       ) {
         throw new Error("Full details content audit was incomplete.");
       }
-      window.__walkthroughPayloadRegistry ??= new Map();
-      window.__walkthroughPayloadRegistry.set(walkthroughId, payload.details);
       setViewerRegistry((previous) => {
         const next = mergeWalkthroughPayload(previous, payload.details!);
         viewerRegistryRef.current = next;
+        const merged = next.get(walkthroughId);
+        if (merged) {
+          window.__walkthroughPayloadRegistry ??= new Map();
+          window.__walkthroughPayloadRegistry.set(walkthroughId, merged);
+        }
         return next;
       });
       clearLoadFailure(walkthroughId, "full");
@@ -230,10 +238,14 @@ export function useWalkthroughViewerRegistry({
 
   const warmWalkthrough = useCallback(
     async (walkthroughId: string) => {
-      if (viewerRegistryRef.current.has(walkthroughId)) return;
+      const existing = viewerRegistryRef.current.get(walkthroughId);
+      // Never freeze a 0-floor cached tab: re-check the server when warmed or
+      // reactivated so newly added or previously missed floors appear without F5 (#417).
+      if (existing && existing.floors.length > 0) return;
       if (warmingControllersRef.current.has(walkthroughId)) return;
       if (goneWalkthroughIdsRef.current.has(walkthroughId)) return;
 
+      const requestedLevel = existing?.detailLevel === "full" ? "full" : "initial";
       const controller = new AbortController();
       warmingControllersRef.current.set(walkthroughId, controller);
       setWarmingWalkthroughIds((previous) => {
@@ -244,7 +256,7 @@ export function useWalkthroughViewerRegistry({
       console.log("[tab-shell:warm-start]", { walkthroughId });
       try {
         const response = await fetch(
-          `/api/walkthroughs/${walkthroughId}/details?level=initial`,
+          `/api/walkthroughs/${walkthroughId}/details?level=${requestedLevel}`,
           { signal: controller.signal },
         );
         if (controller.signal.aborted) return;
@@ -275,14 +287,24 @@ export function useWalkthroughViewerRegistry({
           details?: WalkthroughDetails;
         };
         if (controller.signal.aborted) return;
-        if (!payload.details) {
+        if (!payload.details || !Array.isArray(payload.details.floors)) {
           throw new Error("Initial details response was invalid.");
         }
-        window.__walkthroughPayloadRegistry ??= new Map();
-        window.__walkthroughPayloadRegistry.set(walkthroughId, payload.details);
+        if (
+          requestedLevel === "full" &&
+          (payload.details.detailLevel !== "full" ||
+            payload.details.nodeContentAuditComplete !== true)
+        ) {
+          throw new Error("Full details content audit was incomplete.");
+        }
         setViewerRegistry((previous) => {
           const next = mergeWalkthroughPayload(previous, payload.details!);
           viewerRegistryRef.current = next;
+          const merged = next.get(walkthroughId);
+          if (merged) {
+            window.__walkthroughPayloadRegistry ??= new Map();
+            window.__walkthroughPayloadRegistry.set(walkthroughId, merged);
+          }
           return next;
         });
         clearLoadFailure(walkthroughId, "initial");
@@ -320,11 +342,25 @@ export function useWalkthroughViewerRegistry({
     warmWalkthroughRef.current = warmWalkthrough;
   }, [warmWalkthrough]);
 
+  // Switching back to a cached tab with 0 floors re-checks the server once so
+  // plans added since the empty cache appear immediately without F5 (#417).
+  useEffect(() => {
+    if (!activeWalkthroughId) return;
+    const cached = viewerRegistryRef.current.get(activeWalkthroughId);
+    if (!cached || cached.floors.length > 0) return;
+    void warmWalkthrough(activeWalkthroughId);
+  }, [activeWalkthroughId, warmWalkthrough]);
+
   const retryWalkthrough = useCallback(
     async (walkthroughId: string) => {
-      const stage = viewerRegistryRef.current.has(walkthroughId)
-        ? "full"
-        : "initial";
+      const cached = viewerRegistryRef.current.get(walkthroughId);
+      const currentErrorStage = viewerLoadErrorsRef.current.get(walkthroughId)?.stage;
+      const stage: LoadStage =
+        !cached ||
+        currentErrorStage === "initial" ||
+        (cached.detailLevel === "full" && cached.floors.length === 0)
+          ? "initial"
+          : "full";
       const key = retryKey(walkthroughId, stage);
       const timer = loadRetryTimersRef.current.get(key);
       if (timer !== undefined) window.clearTimeout(timer);

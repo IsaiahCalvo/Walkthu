@@ -426,7 +426,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
 
   useViewerTouchNavigation({
     viewportRef, transformRef, viewportSizeRef, layerNaturalRef,
-    canPan: activeTool === "pan", isActive,
+    canPan: activeTool === "pan" || activeTool === "select", isActive,
     applyLiveTransform, notifyViewerInteraction, setZoomMode,
   });
 
@@ -643,7 +643,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   reached (iPad, no Escape key). */}
               <div
                 id={pinSidebarRootId}
-                className="pointer-events-none absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-40"
+                className="pointer-events-none absolute inset-y-0 right-[var(--notes-rail-width,0px)] z-[80] max-sm:inset-x-0 max-sm:right-0"
               />
             </div>
           </div>

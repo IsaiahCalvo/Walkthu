@@ -317,6 +317,76 @@ describe("auth actions", () => {
     expect(error.url).not.toContain("project%20abc");
   });
 
+  it("never maps backend 504/5xx or network errors to an invalid password message", async () => {
+    signInWithPasswordMock.mockResolvedValueOnce({
+      error: { name: "AuthRetryableFetchError", status: 504, message: "Gateway Timeout" },
+    });
+    const gatewayTimeout = await captureRedirect(
+      signInAction(credentials("person@example.com", "valid-password")),
+    );
+    const timeoutUrl = new URL(gatewayTimeout.url, "https://x.example");
+    expect(timeoutUrl.searchParams.get("error")).toBe("Sign-in timed out — please try again.");
+    expect(timeoutUrl.searchParams.get("error")).not.toContain("Email or password is incorrect");
+
+    signInWithPasswordMock.mockResolvedValueOnce({
+      error: { name: "AuthRetryableFetchError", status: 503, message: "Service Unavailable" },
+    });
+    const unavailable = await captureRedirect(
+      signInAction(credentials("person@example.com", "valid-password")),
+    );
+    const unavailableUrl = new URL(unavailable.url, "https://x.example");
+    expect(unavailableUrl.searchParams.get("error")).toBe(
+      "Sign-in is temporarily unavailable. Please try again in a moment.",
+    );
+    expect(unavailableUrl.searchParams.get("error")).not.toContain("Email or password is incorrect");
+
+    signInWithPasswordMock.mockRejectedValueOnce(new TypeError("fetch failed"));
+    const networkFailure = await captureRedirect(
+      signInAction(credentials("person@example.com", "valid-password")),
+    );
+    const networkUrl = new URL(networkFailure.url, "https://x.example");
+    expect(networkUrl.searchParams.get("error")).toBe(
+      "Sign-in is temporarily unavailable. Please try again in a moment.",
+    );
+  });
+
+  it("times out a stalled signInWithPassword request instead of hanging for minutes", async () => {
+    vi.useFakeTimers();
+    try {
+      signInWithPasswordMock.mockReturnValueOnce(new Promise(() => {}));
+      const pending = captureRedirect(
+        signInAction(credentials("person@example.com", "valid-password")),
+      );
+      await vi.advanceTimersByTimeAsync(15_000);
+      const redirected = await pending;
+      const url = new URL(redirected.url, "https://x.example");
+      expect(url.pathname).toBe("/auth");
+      expect(url.searchParams.get("error")).toBe("Sign-in timed out — please try again.");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not let a stalled company SSO lookup block password sign-in", async () => {
+    vi.useFakeTimers();
+    try {
+      rpcMock.mockImplementation((fn: string) =>
+        fn === "sso_required_for_email"
+          ? new Promise(() => {})
+          : Promise.resolve({ data: false, error: null }),
+      );
+      const pending = captureRedirect(
+        signInAction(credentials("person@example.com", "valid-password")),
+      );
+      await vi.advanceTimersByTimeAsync(4_000);
+      const redirected = await pending;
+      expect(redirected.url).toBe("/");
+      expect(signInWithPasswordMock).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("rejects an invalid signup email before Supabase sends mail", async () => {
     const error = await captureRedirect(
       signUpAction(credentials("invalid", "secret")),

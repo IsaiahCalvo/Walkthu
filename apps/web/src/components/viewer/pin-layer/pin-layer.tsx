@@ -345,6 +345,10 @@ export function PinLayer({
         node={!readonly && (activeTool === "select" || activeTool === "pan")
           && state.selectedPinIds.size === 1 && state.selectedAnnotationIds.size === 0
           && state.selectedPinId ? nodeById.get(state.selectedPinId) ?? null : null}
+        selectedCount={!readonly && (activeTool === "select" || activeTool === "pan")
+          && state.selectedAnnotationIds.size === 0
+          ? state.selectedPinIds.size
+          : 0}
         dragging={Boolean(state.dragPinId)}
         templates={templates}
         nodeTypes={nodeTypes}
@@ -413,6 +417,7 @@ export function PinLayer({
             activeRecording={activeRecording}
             latestCompletedRecording={latestCompletedRecording}
             audioRanges={audioRanges}
+            audioLoaded={notesLoaded}
             playbackSeekRef={playbackSeekRef}
             nodeTypes={nodeTypes}
             templates={templates}
@@ -498,6 +503,7 @@ export function PinLayer({
         activeRecording={activeRecording}
         latestCompletedRecording={latestCompletedRecording}
         audioRanges={audioRanges}
+        audioLoaded={notesLoaded}
         playbackSeekRef={playbackSeekRef}
         portalRootId={pinSidebarRootId}
       />

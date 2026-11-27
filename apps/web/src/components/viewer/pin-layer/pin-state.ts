@@ -338,9 +338,18 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     case "POPUP_CLOSED": {
       const next = new Set(state.openPopupIds);
       next.delete(action.pinId);
+      const keepSelected = state.sidebarPinId === action.pinId;
+      const nextSelectedIds = new Set(state.selectedPinIds);
+      if (!keepSelected) nextSelectedIds.delete(action.pinId);
+      const nextSelectedPinId =
+        !keepSelected && state.selectedPinId === action.pinId
+          ? (nextSelectedIds.size === 1 ? [...nextSelectedIds][0]! : null)
+          : state.selectedPinId;
       return {
         ...state,
         openPopupIds: next,
+        selectedPinId: nextSelectedPinId,
+        selectedPinIds: nextSelectedIds,
         pendingMediaUploads: pruneUploadedPendingUploads(
           state.pendingMediaUploads,
           action.pinId,
@@ -348,9 +357,28 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
         freshNodeId: state.freshNodeId === action.pinId ? null : state.freshNodeId,
       };
     }
-    case "POPUPS_ALL_CLOSED":
+    case "POPUPS_ALL_CLOSED": {
       // Phase 03 AC #10: closing popups must not affect the per-node sidebar.
-      return { ...state, openPopupIds: new Set<string>(), freshNodeId: null };
+      // Only deselect pins whose popup was actually open so closing popups after
+      // MARQUEE_SELECTION_REPLACED preserves marquee/lasso node selections.
+      const nextSelectedIds = new Set(state.selectedPinIds);
+      for (const closedId of state.openPopupIds) {
+        if (state.sidebarPinId !== closedId) {
+          nextSelectedIds.delete(closedId);
+        }
+      }
+      const nextSelectedPinId =
+        state.selectedPinId && nextSelectedIds.has(state.selectedPinId)
+          ? state.selectedPinId
+          : firstSetValue(nextSelectedIds);
+      return {
+        ...state,
+        openPopupIds: new Set<string>(),
+        freshNodeId: null,
+        selectedPinId: nextSelectedPinId,
+        selectedPinIds: nextSelectedIds,
+      };
+    }
     case "PIN_CREATED_OPEN_POPUP": {
       const next = new Set<string>([action.nodeId]);   // D-04: closes other popups
       return {
@@ -371,17 +399,34 @@ export function pinReducer(state: PinLayerState, action: PinLayerAction): PinLay
     }
     case "SIDEBAR_OPENED":
       // D-35 mutex: opening the sidebar closes the drawer.
-      return { ...state, sidebarPinId: action.pinId, drawerOpen: false };
-    case "SIDEBAR_CLOSED":
+      return {
+        ...state,
+        sidebarPinId: action.pinId,
+        selectedPinId: action.pinId,
+        selectedPinIds: new Set([action.pinId]),
+        drawerOpen: false,
+      };
+    case "SIDEBAR_CLOSED": {
       if (!state.sidebarPinId) return { ...state, sidebarPinId: null };
+      const closedId = state.sidebarPinId;
+      const keepPopupSelection = state.openPopupIds.has(closedId);
+      const nextSelectedIds = new Set(state.selectedPinIds);
+      if (!keepPopupSelection) nextSelectedIds.delete(closedId);
+      const nextSelectedPinId =
+        !keepPopupSelection && state.selectedPinId === closedId
+          ? (nextSelectedIds.size === 1 ? [...nextSelectedIds][0]! : null)
+          : state.selectedPinId;
       return {
         ...state,
         sidebarPinId: null,
+        selectedPinId: nextSelectedPinId,
+        selectedPinIds: nextSelectedIds,
         pendingMediaUploads: pruneUploadedPendingUploads(
           state.pendingMediaUploads,
-          state.sidebarPinId,
+          closedId,
         ),
       };
+    }
     case "DELETE_DIALOG_OPENED":
       return { ...state, deleteDialogPinId: action.pinId };
     case "DELETE_DIALOG_CLOSED":

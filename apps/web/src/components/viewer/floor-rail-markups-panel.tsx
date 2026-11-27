@@ -108,7 +108,7 @@ export function MarkupsPanel({
             title="Save this list as CSV"
             disabled={shown.length === 0}
             onClick={downloadCsv}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elev-2)] disabled:opacity-40"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RailIcon name="download" size={16} />
           </button>

@@ -26,7 +26,7 @@ export function GlobalWorkspaceRecordingPager({
         aria-label={previousAriaLabel}
         disabled={recordingIndex <= 0}
         onClick={onPrevious}
-        className="h-7 w-7 rounded text-[18px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:opacity-30"
+        className="h-7 w-7 rounded text-[18px] text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-30"
       >
         &lsaquo;
       </button>
@@ -43,7 +43,7 @@ export function GlobalWorkspaceRecordingPager({
         aria-label={nextAriaLabel}
         disabled={recordingIndex >= recordingCount - 1}
         onClick={onNext}
-        className="h-7 w-7 rounded text-[18px] text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] disabled:opacity-30"
+        className="h-7 w-7 rounded text-[18px] text-[var(--text-secondary)] enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-30"
       >
         &rsaquo;
       </button>

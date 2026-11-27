@@ -310,20 +310,42 @@ export async function mutateSavedAnnotationsAction(
   return executeAnnotationMutation(supabase, mutation.value);
 }
 
+const SERVER_ANNOTATION_MUTATION_TIMEOUT_MS = 18_000;
+const SERVER_ANNOTATION_TIMEOUT_REASON = "Save timed out. Try again.";
+
 async function executeAnnotationMutation(
   supabase: SupabaseClient,
   mutation: CanonicalAnnotationMutation,
 ): Promise<AnnotationMutationResult> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
   try {
-    const { data, error } = await supabase.rpc("mutate_saved_annotations", {
-      p_walkthrough_id: mutation.walkthroughId,
-      p_mutation_id: mutation.mutationId,
-      p_operations: mutation.operations,
-    });
+    const rpcPromise = Promise.resolve(
+      supabase.rpc("mutate_saved_annotations", {
+        p_walkthrough_id: mutation.walkthroughId,
+        p_mutation_id: mutation.mutationId,
+        p_operations: mutation.operations,
+      }),
+    );
+    rpcPromise.catch(() => undefined);
+    const outcome = await Promise.race([
+      rpcPromise.then((response) => ({ timedOut: false as const, response })),
+      new Promise<{ timedOut: true }>((resolve) => {
+        timer = setTimeout(
+          () => resolve({ timedOut: true }),
+          SERVER_ANNOTATION_MUTATION_TIMEOUT_MS,
+        );
+      }),
+    ]);
+    if (outcome.timedOut) {
+      return { ok: false, reason: SERVER_ANNOTATION_TIMEOUT_REASON };
+    }
+    const { data, error } = outcome.response;
     if (error) return { ok: false, reason: mutationErrorReason(error) };
     return parseAnnotationMutationResult(mutation, data);
-  } catch {
-    return { ok: false, reason: "Save failed." };
+  } catch (error) {
+    return { ok: false, reason: mutationErrorReason(error) };
+  } finally {
+    if (timer !== null) clearTimeout(timer);
   }
 }
 
@@ -332,8 +354,18 @@ function mutationErrorReason(error: unknown): string {
     error && typeof error === "object" && "code" in error
       ? String(error.code)
       : "";
+  const message =
+    error && typeof error === "object" && "message" in error
+      ? String(error.message)
+      : "";
   if (code === "40001") return "Annotation changed. Refresh and try again.";
   if (code === "42501" || code === "P0002") return "Annotation unavailable.";
   if (code === "22023") return "Invalid annotation mutation.";
+  if (
+    code === "57014" ||
+    /statement timeout|timed out|504|gateway timeout/i.test(message)
+  ) {
+    return SERVER_ANNOTATION_TIMEOUT_REASON;
+  }
   return "Save failed.";
 }

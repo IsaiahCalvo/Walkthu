@@ -36,7 +36,10 @@ type UseViewerZoomControlsArgs = {
   transformRef: MutableRefObject<ViewerTransform>;
   layerNaturalRef: MutableRefObject<ViewerSize>;
   zoomPerfRef: MutableRefObject<ViewerZoomPerfSample>;
-  applyLiveTransform: (next: ViewerTransform) => void;
+  applyLiveTransform: (
+    next: ViewerTransform,
+    options?: { immediate?: boolean },
+  ) => void;
   setZoomMode: Dispatch<SetStateAction<ZoomMode>>;
   notifyViewerInteraction: () => void;
   debugLogs?: boolean;
@@ -65,7 +68,26 @@ export function useViewerZoomControls({
       const cw = viewport.clientWidth;
       const ch = viewport.clientHeight;
       const cx = cw / 2;
-      const cy = ch / 2;
+      let cy = ch / 2;
+      if (activePageKey && zoomLayerRef?.current) {
+        const pages = zoomLayerRef.current.querySelectorAll<HTMLElement>("[data-page-key]");
+        let activePageEl: HTMLElement | null = null;
+        for (const candidate of pages) {
+          if (candidate.dataset.pageKey === activePageKey) {
+            activePageEl = candidate;
+            break;
+          }
+        }
+        if (activePageEl) {
+          const vpRect = viewport.getBoundingClientRect();
+          const pageRect = activePageEl.getBoundingClientRect();
+          const visTop = Math.max(pageRect.top, vpRect.top);
+          const visBottom = Math.min(pageRect.bottom, vpRect.bottom);
+          if (visBottom > visTop && vpRect.height > 0) {
+            cy = (visTop + visBottom) / 2 - vpRect.top;
+          }
+        }
+      }
 
       const prev = transformRef.current;
       const newScale = clamp(
@@ -101,7 +123,7 @@ export function useViewerZoomControls({
         });
       }
       notifyViewerInteraction();
-      applyLiveTransform(next);
+      applyLiveTransform(next, { immediate: true });
       const now = performance.now();
       const elapsedMs = Math.max(1, now - (zoomPerfRef.current.lastAt || now));
       const previousSampleScale = zoomPerfRef.current.lastScale;
@@ -118,12 +140,14 @@ export function useViewerZoomControls({
       });
     },
     [
+      activePageKey,
       applyLiveTransform,
       debugLogs,
       layerNaturalRef,
       notifyViewerInteraction,
       transformRef,
       viewportRef,
+      zoomLayerRef,
       zoomPerfRef,
     ],
   );
@@ -170,7 +194,7 @@ export function useViewerZoomControls({
         applyZoomButton(() => 1);
       } else {
         notifyViewerInteraction();
-        applyLiveTransform(next);
+        applyLiveTransform(next, { immediate: true });
         recordViewerPerfEvent("zoom", {
           source: mode,
           percentZoom: Math.round(next.scale * 100),

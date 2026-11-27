@@ -31,6 +31,7 @@ export type TextItemLike = {
   height?: number;
   transform?: number[];
   fontName?: string;
+  hasEOL?: boolean;
 };
 
 export type PageTextStyles = Record<string, { fontFamily?: string }>;
@@ -270,7 +271,9 @@ export function normalizeTextItem(item: unknown): TextItemLike | null {
   if (!transform || transform.length < 6) return null;
   const fontName =
     typeof entry.fontName === "string" ? entry.fontName : undefined;
-  return { str, width, height, transform, fontName };
+  return entry.hasEOL === true
+    ? { str, width, height, transform, fontName, hasEOL: true }
+    : { str, width, height, transform, fontName };
 }
 
 export function normalizeTextStyles(styles: unknown): PageTextStyles {
@@ -463,7 +466,11 @@ async function loadPdfDocument(
   cache: Map<string, Promise<PdfDocumentLike>>,
 ) {
   const signedUrl = entry.signedUrl!;
-  let promise = cache.get(signedUrl);
+  const cacheKey =
+    entry.assetId && entry.assetStoragePath
+      ? `${entry.assetId}\u0000${entry.assetStoragePath}`
+      : signedUrl;
+  let promise = cache.get(cacheKey);
   if (!promise) {
     promise = (async () => {
       const [pdfjs, cached] = await Promise.all([
@@ -483,13 +490,83 @@ async function loadPdfDocument(
         : pdfjs.getDocument(signedUrl);
       return task.promise as unknown as PdfDocumentLike;
     })();
-    cache.set(signedUrl, promise);
+    cache.set(cacheKey, promise);
     // A failed open must not poison later attempts with the same link.
     promise.catch(() => {
-      if (cache.get(signedUrl) === promise) cache.delete(signedUrl);
+      if (cache.get(cacheKey) === promise) cache.delete(cacheKey);
     });
   }
   return promise;
+}
+
+function shouldInsertSpaceBetween(
+  previous: TextItemLike,
+  current: TextItemLike,
+): boolean {
+  if (previous.hasEOL) return true;
+  const pt = previous.transform;
+  const ct = current.transform;
+  if (!pt || pt.length < 6 || !ct || ct.length < 6) return false;
+
+  const pa = clampFinite(pt[0]);
+  const pb = clampFinite(pt[1]);
+  const pc = clampFinite(pt[2]);
+  const pd = clampFinite(pt[3]);
+  const ptx = clampFinite(pt[4]);
+  const pty = clampFinite(pt[5]);
+
+  const ca = clampFinite(ct[0]);
+  const cb = clampFinite(ct[1]);
+  const cc = clampFinite(ct[2]);
+  const cd = clampFinite(ct[3]);
+  const ctx = clampFinite(ct[4]);
+  const cty = clampFinite(ct[5]);
+
+  const prevAdvLen = Math.hypot(pa, pb);
+  const prevUpLen = Math.hypot(pc, pd);
+  const currAdvLen = Math.hypot(ca, cb);
+  const currUpLen = Math.hypot(cc, cd);
+
+  const advUnit: [number, number] =
+    prevAdvLen > 0 ? [pa / prevAdvLen, pb / prevAdvLen] : [1, 0];
+  const upUnit: [number, number] =
+    prevUpLen > 0 ? [pc / prevUpLen, pd / prevUpLen] : [-advUnit[1], advUnit[0]];
+  const currAdvUnit: [number, number] =
+    currAdvLen > 0 ? [ca / currAdvLen, cb / currAdvLen] : [1, 0];
+
+  // Different text orientation (e.g. horizontal label followed by rotated label).
+  if (advUnit[0] * currAdvUnit[0] + advUnit[1] * currAdvUnit[1] < 0.9) {
+    return true;
+  }
+
+  const prevFontSize =
+    prevUpLen || Math.abs(clampFinite(previous.height ?? 0)) || prevAdvLen || 10;
+  const currFontSize =
+    currUpLen ||
+    Math.abs(clampFinite(current.height ?? 0)) ||
+    currAdvLen ||
+    prevFontSize;
+  const fontSize = Math.max(Math.min(prevFontSize, currFontSize), 1);
+
+  const dx = ctx - ptx;
+  const dy = cty - pty;
+  const along = dx * advUnit[0] + dy * advUnit[1];
+  const perp = Math.abs(dx * upUnit[0] + dy * upUnit[1]);
+
+  // Different baseline / line, or jumped backward along the same baseline.
+  if (perp > fontSize * 0.45 || along < -fontSize * 0.25) {
+    return true;
+  }
+
+  const prevWidth = clampFinite(previous.width ?? 0);
+  if (prevWidth > 0) {
+    // Mid-word kerning splits have ~0 gap; word spaces and separate labels have
+    // a visible horizontal gap (~0.2+ em).
+    return along - prevWidth >= fontSize * 0.18;
+  }
+
+  const prevLength = previous.str?.length ?? 0;
+  return prevLength > 0 && along > prevLength * prevFontSize * 0.9;
 }
 
 /** A page's text in content order, with where each item sits (CSS px at 100%). */
@@ -503,12 +580,30 @@ export async function buildPageTextData(
     .filter((item): item is TextItemLike => item !== null);
   let text = "";
   const ranges: PageTextData["ranges"] = [];
+  let previousNonEmpty: TextItemLike | null = null;
+  let pendingSeparator = false;
 
   items.forEach((item, itemIndex) => {
     const str = item.str ?? "";
+    if (str.length === 0) {
+      if (item.hasEOL) pendingSeparator = true;
+      ranges.push({ start: text.length, end: text.length, itemIndex });
+      return;
+    }
+    if (
+      previousNonEmpty !== null &&
+      text.length > 0 &&
+      !/\s$/.test(text) &&
+      !/^\s/.test(str) &&
+      (pendingSeparator || shouldInsertSpaceBetween(previousNonEmpty, item))
+    ) {
+      text += " ";
+    }
     const start = text.length;
     text += str;
     ranges.push({ start, end: start + str.length, itemIndex });
+    previousNonEmpty = item;
+    pendingSeparator = item.hasEOL === true;
   });
 
   return {
@@ -625,25 +720,31 @@ export async function renderPdfThumbnail(
     scale: pagePreviewScale(page.getViewport({ scale: 1 }).width),
   });
   const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d", { alpha: false });
-  if (!context) return null;
+  try {
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) return null;
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  canvas.width = viewport.width * dpr;
-  canvas.height = viewport.height * dpr;
-  context.scale(dpr, dpr);
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, viewport.width, viewport.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = viewport.width * dpr;
+    canvas.height = viewport.height * dpr;
+    context.scale(dpr, dpr);
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, viewport.width, viewport.height);
 
-  await page.render({
-    canvasContext: context,
-    viewport,
-    background: "rgb(255, 255, 255)",
-  }).promise;
+    await page.render({
+      canvasContext: context,
+      viewport,
+      background: "rgb(255, 255, 255)",
+    }).promise;
 
-  return {
-    src: canvas.toDataURL("image/jpeg", THUMBNAIL_JPEG_QUALITY),
-    width: viewport.width,
-    height: viewport.height,
-  };
+    return {
+      src: canvas.toDataURL("image/jpeg", THUMBNAIL_JPEG_QUALITY),
+      width: viewport.width,
+      height: viewport.height,
+    };
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+    (page as { cleanup?: () => void }).cleanup?.();
+  }
 }

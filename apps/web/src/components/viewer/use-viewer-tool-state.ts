@@ -11,9 +11,22 @@ import {
 } from "./viewer-hotkeys";
 
 const READONLY_TOOL_IDS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
+const BLOCKING_ESCAPE_OVERLAY_SELECTOR =
+  'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [data-testid="pin-popup"], [data-laser-layer]';
 
 function normalizeToolForMode(tool: ToolId, readonly: boolean): ToolId {
   return readonly && !READONLY_TOOL_IDS.has(tool) ? "select" : tool;
+}
+
+function hasBlockingEscapeOverlay(): boolean {
+  if (typeof document === "undefined") return false;
+  const overlays = document.querySelectorAll<HTMLElement>(
+    BLOCKING_ESCAPE_OVERLAY_SELECTOR,
+  );
+  for (const overlay of overlays) {
+    if (!overlay.closest("[hidden]")) return true;
+  }
+  return false;
 }
 
 export function useViewerToolState({
@@ -76,6 +89,25 @@ export function useViewerToolState({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (shouldIgnoreViewerHotkeyTarget(event.target)) return;
+
+      if (event.key === "Escape") {
+        if (
+          event.defaultPrevented ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey
+        ) {
+          return;
+        }
+        if (hasBlockingEscapeOverlay()) return;
+        if (activeToolRef.current === "select") return;
+        event.preventDefault();
+        spacePanRestoreToolRef.current = null;
+        activeToolRef.current = "select";
+        setActiveToolState("select");
+        return;
+      }
 
       if (isSpacePanHotkey(event.key, event.code)) {
         event.preventDefault();

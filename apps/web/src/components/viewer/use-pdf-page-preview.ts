@@ -119,17 +119,20 @@ export function previewFromCanvas(
   const height = pageSizePt.height * scale;
   const dpr = Math.min(devicePixelRatio || 1, PAGE_PREVIEW_MAX_DPR);
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(width * dpr));
-  canvas.height = Math.max(1, Math.round(height * dpr));
-  const context = canvas.getContext("2d", { alpha: false });
-  if (!context) return null;
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(source, 0, 0, canvas.width, canvas.height);
-  const src = canvas.toDataURL("image/jpeg", PAGE_PREVIEW_JPEG_QUALITY);
-  canvas.width = 0;
-  canvas.height = 0;
-  return src.startsWith("data:image/") ? { src, width, height } : null;
+  try {
+    canvas.width = Math.max(1, Math.round(width * dpr));
+    canvas.height = Math.max(1, Math.round(height * dpr));
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) return null;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    const src = canvas.toDataURL("image/jpeg", PAGE_PREVIEW_JPEG_QUALITY);
+    return src.startsWith("data:image/") ? { src, width, height } : null;
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }
 
 export function usePdfPagePreview({
@@ -250,24 +253,28 @@ async function renderPagePreview(
   });
   const dpr = Math.min(window.devicePixelRatio || 1, PAGE_PREVIEW_MAX_DPR);
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(viewport.width * dpr));
-  canvas.height = Math.max(1, Math.round(viewport.height * dpr));
-  const context = canvas.getContext("2d", { alpha: false });
-  if (!context) return null;
-  context.scale(dpr, dpr);
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, viewport.width, viewport.height);
-  await page.render({
-    canvasContext: context,
-    viewport,
-    background: "rgb(255, 255, 255)",
-  }).promise;
-  const src = canvas.toDataURL("image/jpeg", PAGE_PREVIEW_JPEG_QUALITY);
-  canvas.width = 0;
-  canvas.height = 0;
-  return src.startsWith("data:image/")
-    ? { src, width: viewport.width, height: viewport.height }
-    : null;
+  try {
+    canvas.width = Math.max(1, Math.round(viewport.width * dpr));
+    canvas.height = Math.max(1, Math.round(viewport.height * dpr));
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) return null;
+    context.scale(dpr, dpr);
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, viewport.width, viewport.height);
+    await page.render({
+      canvasContext: context,
+      viewport,
+      background: "rgb(255, 255, 255)",
+    }).promise;
+    const src = canvas.toDataURL("image/jpeg", PAGE_PREVIEW_JPEG_QUALITY);
+    return src.startsWith("data:image/")
+      ? { src, width: viewport.width, height: viewport.height }
+      : null;
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+    page.cleanup?.();
+  }
 }
 
 function waitForIdle(signal: { canceled: boolean }): Promise<void> {

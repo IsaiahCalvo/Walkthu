@@ -5,6 +5,7 @@ import {
   type ServerTiming,
   withServerTiming,
 } from "@/lib/performance/server-timing";
+import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
 
 export const runtime = "nodejs";
@@ -107,6 +108,10 @@ function parseContentRangeTotal(value: string | null): string | null {
   return match?.[1] ?? null;
 }
 
+function isUsableUpstreamStatus(status: number) {
+  return (status >= 200 && status < 300) || status === 206 || status === 416;
+}
+
 async function fetchSignedPdf({
   signedUrl,
   method,
@@ -126,6 +131,7 @@ async function fetchSignedPdf({
     return { upstream, usedHeadRangeFallback: false };
   }
 
+  await upstream.body?.cancel();
   return {
     upstream: await fetch(signedUrl, {
       method: "GET",
@@ -134,6 +140,56 @@ async function fetchSignedPdf({
     }),
     usedHeadRangeFallback: true,
   };
+}
+
+async function tryFetchPdfFromR2({
+  row,
+  method,
+  range,
+  timing,
+}: {
+  row: FloorAssetRow;
+  method: "GET" | "HEAD";
+  range: string | null;
+  timing: ServerTiming;
+}): Promise<{ upstream: Response; usedHeadRangeFallback: boolean } | null> {
+  const r2Url = await timing.measure("r2-url", () =>
+    resolveR2ProxyReadUrl(row.storage_path, SIGNED_PDF_URL_TTL_SECONDS).catch(
+      () => null,
+    ),
+  );
+  if (!r2Url) return null;
+
+  try {
+    const result = await timing.measure("r2-fetch", () =>
+      fetchSignedPdf({ signedUrl: r2Url, method, range }),
+    );
+    if (isUsableUpstreamStatus(result.upstream.status)) {
+      return result;
+    }
+    await result.upstream.body?.cancel();
+    console.warn(
+      "[floor-asset-file] r2 fetch failed, falling back to storage",
+      JSON.stringify({
+        assetId: row.id,
+        storagePath: row.storage_path,
+        method,
+        range,
+        status: result.upstream.status,
+      }),
+    );
+  } catch (error) {
+    console.warn(
+      "[floor-asset-file] r2 fetch errored, falling back to storage",
+      JSON.stringify({
+        assetId: row.id,
+        storagePath: row.storage_path,
+        method,
+        message: error instanceof Error ? error.message : String(error),
+      }),
+    );
+  }
+  return null;
 }
 
 async function proxyPdfFromStorage({
@@ -147,6 +203,8 @@ async function proxyPdfFromStorage({
   method: "GET" | "HEAD";
   timing: ServerTiming;
 }) {
+  // The user's own Supabase client signs the path first (storage.objects RLS
+  // check). Only after it succeeds may the Cloudflare R2 copy stand in.
   const signedUrl = await timing.measure("signed-url", () =>
     createSignedPdfUrl(row),
   );
@@ -155,16 +213,14 @@ async function proxyPdfFromStorage({
   }
 
   const range = request.headers.get("range");
-  const { upstream, usedHeadRangeFallback } = await timing.measure(
-    "storage-fetch",
-    () => fetchSignedPdf({ signedUrl, method, range }),
-  );
+  const r2Result = await tryFetchPdfFromR2({ row, method, range, timing });
+  const { upstream, usedHeadRangeFallback } =
+    r2Result ??
+    (await timing.measure("storage-fetch", () =>
+      fetchSignedPdf({ signedUrl, method, range }),
+    ));
 
-  if (
-    !upstream.ok &&
-    upstream.status !== 206 &&
-    upstream.status !== 416
-  ) {
+  if (!isUsableUpstreamStatus(upstream.status)) {
     console.error(
       "[floor-asset-file] storage stream failed",
       JSON.stringify({

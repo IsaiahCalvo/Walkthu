@@ -2,6 +2,7 @@ import { diff, union } from "martinez-polygon-clipping";
 import { describe, expect, it, vi } from "vitest";
 import type { AnnotationStroke } from "@/app/actions/annotation-actions";
 import {
+  canonicalGeometry,
   eraseStrokeGeometry,
   outlineGeometryToSvgPath,
   strokeSegments,
@@ -306,5 +307,50 @@ describe("eraseStrokeGeometry", () => {
     });
     expect(union).not.toHaveBeenCalled();
     expect(diff).not.toHaveBeenCalled();
+  });
+
+  it("compacts collinear outline vertices when partially erasing a multi-point highlighter stroke (#423)", () => {
+    const denseHighlighter: StrokeGeometry = {
+      ...base,
+      color: "#fde047",
+      opacity: 0.4,
+      widthPx: 20,
+      points: Array.from({ length: 40 }, (_, index) => ({
+        xPct: 0.1 + (index / 39) * 0.8,
+        yPct: 0.5,
+      })),
+      geometry: {
+        type: "centerline",
+        segments: [
+          Array.from({ length: 40 }, (_, index) => ({
+            xPct: 0.1 + (index / 39) * 0.8,
+            yPct: 0.5,
+          })),
+        ],
+      },
+    };
+    const result = eraseStrokeGeometry({
+      stroke: denseHighlighter,
+      eraserPoints: [
+        { xPct: 0.5, yPct: 0.4 },
+        { xPct: 0.5, yPct: 0.6 },
+      ],
+      pageWidth: 1_000,
+      pageHeight: 800,
+      eraserRadiusPx: 14,
+      screenToPageScale: 1,
+    });
+    expect(result.kind).toBe("updated");
+    if (result.kind !== "updated" || result.geometry.geometry.type !== "outline") {
+      return;
+    }
+    expect(result.geometry.geometry.polygons).toHaveLength(2);
+    const totalVertices = result.geometry.geometry.polygons
+      .flat(2)
+      .length;
+    // Without collinear compaction a 40-point straight highlighter ribbon yields
+    // hundreds of redundant edge vertices; compaction keeps the payload small.
+    expect(totalVertices).toBeLessThan(80);
+    expect(canonicalGeometry(result.geometry)).not.toBeNull();
   });
 });

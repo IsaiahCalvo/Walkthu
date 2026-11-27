@@ -30,6 +30,9 @@ export const R2_STATUS_TIMEOUT_MS = 1500;
 export const RANGE_CHUNK_BYTES = 256 * 1024;
 export const linkReadOps = (size: number) =>
   Math.ceil(Math.max(size, 1) / RANGE_CHUNK_BYTES) + 4;
+// Server-side proxy routes (/file, /shared/.../asset) never hand the link to
+// the browser and make at most two R2 requests (HEAD + GET fallback, or 1 GET).
+export const PROXY_FETCH_READ_OPS = 2;
 // Writes one copy takes: one PUT, or start + parts + finish.
 export const copyWriteOps = (size: number) =>
   size <= PART_SIZE ? 1 : 2 + Math.ceil(size / PART_SIZE);
@@ -67,6 +70,7 @@ export type R2ReadDeps = {
   fetchImpl: typeof fetch;
   now: () => Date;
   timeoutMs: number;
+  readOps?: (size: number) => number;
 };
 
 export function r2ReadsEnabled(
@@ -196,7 +200,8 @@ export async function resolveR2ReadUrls(
     }
     if (ready.length === 0) return links;
 
-    const reads = ready.reduce((sum, item) => sum + linkReadOps(item.size), 0);
+    const readOps = deps.readOps ?? linkReadOps;
+    const reads = ready.reduce((sum, item) => sum + readOps(item.size), 0);
     const reserved = await withTimeout(
       ledger.rpc("r2_reserve", { p_class_a: 0, p_class_b: reads }),
       deps.timeoutMs,
@@ -232,6 +237,22 @@ export async function resolveR2ReadUrl(
 ) {
   const links = await resolveR2ReadUrls([path], ttlSeconds, deps);
   return links.get(path) ?? null;
+}
+
+/**
+ * Single-request R2 link for server-side proxy routes that fetch R2 directly
+ * (never exposing the presigned link to browsers), reserving at most two
+ * Class B reads (HEAD + GET fallback, or one GET) under the free-tier cap.
+ */
+export async function resolveR2ProxyReadUrl(
+  path: string,
+  ttlSeconds: number,
+  deps: R2ReadDeps = defaultR2ReadDeps(),
+) {
+  return resolveR2ReadUrl(path, ttlSeconds, {
+    ...deps,
+    readOps: deps.readOps ?? (() => PROXY_FETCH_READ_OPS),
+  });
 }
 
 /**

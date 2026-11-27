@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  PROXY_FETCH_READ_OPS,
   type R2ReadDeps,
   type R2StatusRow,
   copyToR2,
@@ -7,6 +8,7 @@ import {
   createR2ReadResolver,
   linkReadOps,
   r2ReadsEnabled,
+  resolveR2ProxyReadUrl,
   resolveR2ReadUrls,
 } from "./r2-reads";
 
@@ -153,6 +155,34 @@ describe("createR2ReadResolver", () => {
     expect(b).toContain("/walkthrough-assets/w/1/b.pdf?");
     expect(calls.filter((c) => c.fn === "r2_read_status")).toHaveLength(1);
     expect(calls.filter((c) => c.fn === "r2_reserve")).toHaveLength(1);
+  });
+});
+
+describe("resolveR2ProxyReadUrl", () => {
+  it("reserves at most PROXY_FETCH_READ_OPS regardless of file size", async () => {
+    const { deps, calls } = makeDeps({
+      status: [row({ copy_ready: true, storage_size: 20 * 1024 * 1024 })],
+    });
+    const url = await resolveR2ProxyReadUrl("w/1/a.m4a", 300, deps);
+    expect(url).toMatch(
+      /^https:\/\/acct\.r2\.cloudflarestorage\.com\/b\/walkthrough-assets\/w\/1\/a\.m4a\?.*X-Amz-Expires=300/,
+    );
+    expect(calls.find((c) => c.fn === "r2_reserve")?.args).toEqual({
+      p_class_a: 0,
+      p_class_b: PROXY_FETCH_READ_OPS,
+    });
+  });
+
+  it("starts a background copy on miss and returns null when over budget", async () => {
+    const miss = makeDeps({ status: [row({ copy_ready: false })] });
+    expect(await resolveR2ProxyReadUrl("w/1/a.m4a", 120, miss.deps)).toBeNull();
+    expect(miss.background).toHaveLength(1);
+
+    const capped = makeDeps({
+      status: [row({ copy_ready: true })],
+      reserve: false,
+    });
+    expect(await resolveR2ProxyReadUrl("w/1/a.m4a", 120, capped.deps)).toBeNull();
   });
 });
 

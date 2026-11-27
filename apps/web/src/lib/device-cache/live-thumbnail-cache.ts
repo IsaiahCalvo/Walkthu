@@ -18,6 +18,8 @@ export type LiveThumbnail = {
   src: string;
   width: number;
   height: number;
+  /** Clockwise view turn baked into `src` (0 when upright). */
+  rotation?: 0 | 90 | 180 | 270;
   /** Hash of what was drawn; an unchanged page is not captured again. */
   signature: string;
   capturedAt: number;
@@ -77,6 +79,20 @@ export async function storeLiveThumbnail(
   } catch {
     return false;
   }
+}
+
+export async function copyLiveThumbnail(
+  sourceWalkthroughId: string,
+  targetWalkthroughId: string,
+  env?: DeviceCacheEnv,
+): Promise<boolean> {
+  const existing = await loadLiveThumbnail(sourceWalkthroughId, env);
+  if (!existing) return false;
+  return storeLiveThumbnail(
+    targetWalkthroughId,
+    { ...existing, capturedAt: Date.now() },
+    env,
+  );
 }
 
 function announceLiveThumbnail(walkthroughId: string) {

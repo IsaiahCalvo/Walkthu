@@ -8,6 +8,8 @@ import { surveyAppUrl } from "@/lib/suite-apps";
 
 type Props = {
   user: { id: string; email: string | null; displayName: string | null };
+  /** Switch the tab shell back to Home before navigating to Settings (#371). */
+  onOpenSettings?: () => void;
 };
 
 // Rows take the shared menu row (13px words, 10px inset), as Survey's menus.
@@ -16,7 +18,7 @@ const ROW_BASE =
 const ROW = `${ROW_BASE} h-7 leading-7`;
 const ROW_TWO_LINES = `${ROW_BASE} py-1.5 leading-[1.4]`;
 
-export function AvatarMenu({ user }: Props) {
+export function AvatarMenu({ user, onOpenSettings }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -42,6 +44,7 @@ export function AvatarMenu({ user }: Props) {
 
   function openSettings() {
     setOpen(false);
+    onOpenSettings?.();
     // Deep-link into the home Settings section. Home reads `?section` on mount.
     router.push("/?section=settings");
   }
@@ -53,9 +56,11 @@ export function AvatarMenu({ user }: Props) {
         onClick={() => setOpen((o) => !o)}
         aria-label="User menu"
         aria-expanded={open}
-        className="relative flex h-6 w-6 items-center after:absolute after:-inset-2 after:content-[''] justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[10px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]"
+        className="group relative flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] after:absolute after:-inset-2 after:content-[''] max-md:h-11 max-md:w-11 max-md:min-h-[44px] max-md:min-w-[44px] max-md:after:hidden"
       >
-        {initial}
+        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-2)] bg-[var(--bg-elev-1)] text-[10px] font-medium group-hover:bg-[var(--bg-elev-2)]">
+          {initial}
+        </span>
       </button>
       {open ? (
         <div
@@ -64,7 +69,7 @@ export function AvatarMenu({ user }: Props) {
           // and later in the tree, so without it the page painted over this
           // panel and the menu could not be seen or clicked.
           // Survey's menu look (KAL-789), as the walkthrough card menu.
-          className="absolute right-0 top-8 z-[90] w-56 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-float)]"
+          className="absolute right-0 top-8 z-[90] w-56 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-1 shadow-[var(--shadow-float)] max-md:top-11"
           role="menu"
         >
           <div className="px-2.5 py-1.5">

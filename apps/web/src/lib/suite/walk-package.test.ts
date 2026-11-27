@@ -124,6 +124,54 @@ describe("buildWalkPackage", () => {
     const { package: pkg } = buildWalkPackage(sampleWalk({ notes: [" P02 is a picture. ", ""] }));
     expect(pkg.notes).toEqual(["P02 is a picture."]);
   });
+
+  it("gives a duplicated-page node its own suiteId when two nodes share suiteDeviceId", () => {
+    const sharedSuiteId = "20b8e348-935e-4385-a408-0eb10d897777";
+    const { package: pkg } = buildWalkPackage(
+      sampleWalk({
+        pages: [
+          { floorId: "f1", floorName: "Level 1", pageIndex: 0, widthPt: 2592, heightPt: 1728, fileExtension: "pdf" },
+          { floorId: "f1", floorName: "Level 1", pageIndex: 1000001, widthPt: 2592, heightPt: 1728, fileExtension: "pdf" },
+        ],
+        nodes: [
+          // Copied page node listed first (just as Plot #578 observed).
+          {
+            id: "7903aa0e-0000-4000-8000-000000000002",
+            floorId: "f1",
+            nodeTypeId: "door",
+            title: "Numbat Door",
+            pageIndex: 1000001,
+            xPct: 0.3,
+            yPct: 0.4,
+            suiteDeviceId: sharedSuiteId,
+          },
+          // Original page-1 node listed second, with Building / Wing / Floor.
+          {
+            id: "e04f6743-0000-4000-8000-000000000001",
+            floorId: "f1",
+            nodeTypeId: "door",
+            title: "Numbat Door",
+            pageIndex: 0,
+            xPct: 0.3,
+            yPct: 0.4,
+            suiteDeviceId: sharedSuiteId,
+            building: "Pass80 Hall",
+            wing: "East",
+            floorLabel: "1",
+          },
+        ],
+      }),
+    );
+
+    expect(pkg.items).toHaveLength(2);
+    const byNativeId = new Map(pkg.items.map((item) => [item.source.nativeId, item]));
+    const original = byNativeId.get("e04f6743-0000-4000-8000-000000000001")!;
+    const copy = byNativeId.get("7903aa0e-0000-4000-8000-000000000002")!;
+    expect(original.suiteId).toBe(sharedSuiteId);
+    expect(original.building).toBe("Pass80 Hall");
+    expect(copy.suiteId).toBe("7903aa0e-0000-4000-8000-000000000002");
+    expect(copy.suiteId).not.toBe(original.suiteId);
+  });
 });
 
 describe("walk package names", () => {

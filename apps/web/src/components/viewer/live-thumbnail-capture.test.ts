@@ -10,6 +10,8 @@ import {
 } from "@/lib/device-cache/live-thumbnail-cache";
 import type { FloorRecord } from "@/lib/walkthroughs";
 import {
+  drawPageThumbnail,
+  findPageThumbnailParts,
   hashString,
   pageThumbnailSignature,
   serializeStrokeLayer,
@@ -112,11 +114,85 @@ describe("pageThumbnailSignature", () => {
       base,
     );
     expect(pageThumbnailSignature("other", { strokesSvg: "<svg/>", pins: [pin] })).not.toBe(base);
+    expect(
+      pageThumbnailSignature("asset", { strokesSvg: "<svg/>", pins: [pin], rotation: 90 }),
+    ).not.toBe(base);
+    expect(
+      pageThumbnailSignature("asset", { strokesSvg: "<svg/>", pins: [pin], rotation: 270 }),
+    ).not.toBe(
+      pageThumbnailSignature("asset", { strokesSvg: "<svg/>", pins: [pin], rotation: 90 }),
+    );
   });
 
   it("hashes deterministically", () => {
     expect(hashString("abc")).toBe(hashString("abc"));
     expect(hashString("abc")).toMatch(/^[0-9a-f]{8}$/);
+  });
+});
+
+describe("drawPageThumbnail rotation", () => {
+  it("reads data-view-rotation from the page shell and renders a rotated landscape page as portrait", async () => {
+    const page = document.createElement("div");
+    page.dataset.pageKey = "f1:0";
+    page.dataset.viewRotation = "90";
+    Object.defineProperty(page, "offsetWidth", { value: 1100 });
+    Object.defineProperty(page, "offsetHeight", { value: 850 });
+    const baseCanvas = document.createElement("canvas");
+    baseCanvas.width = 1100;
+    baseCanvas.height = 850;
+    const pdfPage = document.createElement("div");
+    pdfPage.className = "react-pdf__Page";
+    pdfPage.appendChild(baseCanvas);
+    page.appendChild(pdfPage);
+    document.body.appendChild(page);
+
+    const parts = findPageThumbnailParts("f1:0");
+    expect(parts?.rotation).toBe(90);
+
+    const calls: string[] = [];
+    const mockCtx = {
+      fillStyle: "",
+      strokeStyle: "",
+      lineWidth: 0,
+      font: "",
+      textAlign: "",
+      textBaseline: "",
+      fillRect: vi.fn(),
+      save: vi.fn(() => calls.push("save")),
+      restore: vi.fn(() => calls.push("restore")),
+      translate: vi.fn((x: number, y: number) => calls.push(`translate(${x},${y})`)),
+      rotate: vi.fn((rad: number) => calls.push(`rotate(${rad.toFixed(2)})`)),
+      drawImage: vi.fn((_img: unknown, _x: number, _y: number, w: number, h: number) =>
+        calls.push(`drawImage(${w}x${h})`),
+      ),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      fillText: vi.fn(),
+    };
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockReturnValue(mockCtx as unknown as CanvasRenderingContext2D);
+    const toDataUrlSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "toDataURL")
+      .mockReturnValue("data:image/webp;base64,AAAA");
+
+    try {
+      const drawn = await drawPageThumbnail(parts!);
+      expect(drawn).not.toBeNull();
+      // Landscape 1100x850 rotated 90° becomes portrait (width < height).
+      expect(drawn!.width).toBeLessThan(drawn!.height);
+      expect(drawn!.height).toBe(720);
+      expect(drawn!.width).toBe(Math.round(850 * (720 / 1100)));
+      expect(drawn!.rotation).toBe(90);
+      expect(calls).toContain(`translate(${drawn!.width},0)`);
+      expect(calls).toContain(`rotate(${(Math.PI / 2).toFixed(2)})`);
+      expect(calls).toContain(`drawImage(720x${drawn!.width})`);
+    } finally {
+      getContextSpy.mockRestore();
+      toDataUrlSpy.mockRestore();
+    }
   });
 });
 

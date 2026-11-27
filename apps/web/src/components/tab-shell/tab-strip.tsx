@@ -91,7 +91,9 @@ export function TabStrip({
     if (!strip || typeof ResizeObserver === "undefined") return;
     const measure = () =>
       setCompactHome(
-        drawings.length > 2 && strip.clientWidth < 168 + drawings.length * 180,
+        drawings.length > 0 &&
+          (strip.clientWidth < 520 ||
+            (drawings.length > 2 && strip.clientWidth < 168 + drawings.length * 180)),
       );
     measure();
     const observer = new ResizeObserver(measure);
@@ -119,11 +121,11 @@ export function TabStrip({
   return (
     <div
       data-testid="tab-strip"
-      className="viewer-editorial flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3"
+      className="viewer-editorial flex h-8 shrink-0 items-center border-b border-[var(--border-1)] bg-[var(--bg-chrome)] pr-3 max-md:h-11 max-md:pr-1"
     >
       <div
         ref={scroller}
-        className="relative flex h-8 min-w-0 flex-1 items-stretch overflow-x-auto"
+        className="relative flex h-8 min-w-0 flex-1 items-stretch overflow-x-auto max-md:h-11"
       >
         <TabPill
           tab={{ kind: "home" }}
@@ -168,7 +170,12 @@ export function TabStrip({
           </SortableContext>
         </DndContext>
       </div>
-      <AvatarMenu user={user} />
+      <AvatarMenu
+        user={user}
+        onOpenSettings={() => {
+          actions.setActive(0);
+        }}
+      />
       {renaming ? (
         <RenameWalkthroughDialog
           initialName={renaming.name}

@@ -31,6 +31,18 @@ export function logDetailsQueryErrors(
   }
 }
 
+export class WalkthroughFloorsLoadError extends Error {
+  readonly walkthroughId: string;
+  readonly cause: unknown;
+
+  constructor(walkthroughId: string, cause: unknown) {
+    super("Failed to load walkthrough floor plans.");
+    this.name = "WalkthroughFloorsLoadError";
+    this.walkthroughId = walkthroughId;
+    this.cause = cause;
+  }
+}
+
 export function detailsQueryErrorSummary(errors: DetailsQueryErrors) {
   return Object.fromEntries(
     Object.entries(errors).map(([key, error]) => [key, pgrErrorFields(error)]),

@@ -27,6 +27,7 @@ import { useCanvasPageActions } from "../canvas-page-actions";
 import { CanvasContextMenu, type CanvasMenuItem } from "../canvas-context-menu";
 import { BlankPageDialog } from "../blank-page-dialog";
 import type { SheetPageActions } from "../floor-rail-sheets-panel";
+import { TOAST_ACTION, TOAST_ERROR, TOAST_SPOT } from "@/components/toast-look";
 import { shouldIgnoreViewerHotkeyTarget } from "../viewer-hotkeys";
 import {
   MARK_PASTE_OFFSET_PCT,
@@ -478,10 +479,13 @@ export function StrokeLayer({
   } | null>(null);
   const reportHistoryFailure = useCallback((reason: string) => {
     const stale = /changed|refresh/i.test(reason);
+    const timedOut = /timed out/i.test(reason);
     setHistoryError({
       message: stale
         ? "That annotation changed elsewhere. Reload before retrying undo or redo."
-        : "Couldn’t apply undo or redo. The confirmed state was restored; try again.",
+        : timedOut
+          ? "Undo or redo timed out. The previous state was restored; try again."
+          : "Couldn’t apply undo or redo. The confirmed state was restored; try again.",
       retryable: false,
     });
   }, []);
@@ -522,6 +526,7 @@ export function StrokeLayer({
   // A mark drawn on a hidden layer would vanish as it lands: show the layer.
   const recordCreateConfirmed = useCallback(
     (annotation: AnnotationRecord, meta?: { historyGroupId?: string | null }) => {
+      clearHistoryError();
       recordCreateHistory(annotation, meta);
       if (!layersOn) return;
       const layerId = resolveLayerId(annotation.stroke, layerSnapshot.layers);
@@ -529,7 +534,7 @@ export function StrokeLayer({
         changeLayers(walkthroughId, (current) => setLayerVisible(current, layerId, true));
       }
     },
-    [hiddenLayers, layerSnapshot.layers, layersOn, recordCreateHistory, walkthroughId],
+    [clearHistoryError, hiddenLayers, layerSnapshot.layers, layersOn, recordCreateHistory, walkthroughId],
   );
   const recordSavedMutationHistory = useCallback(
     (
@@ -537,6 +542,7 @@ export function StrokeLayer({
       rows: AnnotationMutationRow[],
       meta?: { historyGroupId?: string | null },
     ) => {
+      clearHistoryError();
       const command = historyCommandForSavedMutation({
         walkthroughId,
         changes,
@@ -548,7 +554,7 @@ export function StrokeLayer({
         });
       }
     },
-    [commitViewerHistory, walkthroughId],
+    [clearHistoryError, commitViewerHistory, walkthroughId],
   );
 
   const {
@@ -1245,30 +1251,30 @@ export function StrokeLayer({
         </div>
       ) : null}
       {visibleMutationError ? (
-        <div
-          role="status"
-          className="fixed left-1/2 top-4 z-[80] flex -translate-x-1/2 items-center gap-2 rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] px-3 py-2 text-xs text-[var(--text-secondary)] shadow-[var(--shadow-float)]"
-        >
-          <span>{visibleMutationError.message}</span>
-          {visibleMutationError.retryable ? (
+        <div className={TOAST_SPOT}>
+          <div role="status" className={TOAST_ERROR}>
+            <span>{visibleMutationError.message}</span>
+            {visibleMutationError.retryable ? (
+              <button
+                type="button"
+                onClick={() => void retryMutation()}
+                className={TOAST_ACTION}
+              >
+                Retry
+              </button>
+            ) : null}
             <button
               type="button"
-              onClick={() => void retryMutation()}
-              className="text-[var(--accent)]"
+              aria-label="Dismiss stroke message"
+              className="shrink-0 cursor-pointer text-[var(--ink-soft)] hover:text-[var(--ink)]"
+              onClick={() => {
+                dismissMutationError();
+                setHistoryError(null);
+              }}
             >
-              Retry
+              ×
             </button>
-          ) : null}
-          <button
-            type="button"
-            aria-label="Dismiss stroke message"
-            onClick={() => {
-              dismissMutationError();
-              setHistoryError(null);
-            }}
-          >
-            ×
-          </button>
+          </div>
         </div>
       ) : null}
       {pages.map(({ floorId, pageIndex, pageKey }) => (

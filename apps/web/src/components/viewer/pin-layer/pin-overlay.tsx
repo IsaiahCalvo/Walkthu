@@ -10,14 +10,16 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useSelectionMode } from "../selection/selection-mode";
-import { resolveLassoSelection } from "./lasso-selection";
+import { resolveLassoPolygon, resolveLassoSelection } from "./lasso-selection";
 import {
   cycleLassoMode, getLassoModeFromTrail, getLassoGestureIntent, getLassoPointerSamples,
-  normalizeLassoPolygon, normalizeLassoTrail, shouldSampleLassoPoint, simplifyLassoPoints,
+  normalizeLassoTrail, shouldSampleLassoPoint, simplifyLassoPoints,
   type LassoMode, type LassoPoint,
 } from "@/vendor/survey-selection/lassoGeometry";
+import { unturnedScreenSize } from "../page-view-rotation";
 import { Pin } from "./pin";
 import {
+  canonicalToDisplayFraction,
   clampCanonicalCoordinate,
   pageRotation,
   tapToCanonical,
@@ -54,8 +56,7 @@ import { useViewerActiveState } from "../viewer-active-state";
 import type { NodeRecord, NodeTypeRecord } from "@/lib/walkthroughs";
 import { isUnreachable, orUnreachable } from "@/lib/server-reach";
 import { isDeviceWalkthrough } from "@/lib/device-walkthrough/registry";
-import { keepPendingNode } from "./node-outbox";
-import { dropPendingNodeChange } from "./node-change-outbox";
+import { dropPendingNode, keepPendingNode, removePendingNodeRecord } from "./node-outbox";
 import { confirmPlacedNode } from "./confirm-placed-node";
 import type { PageLocationFields } from "./page-location-fields";
 
@@ -411,9 +412,23 @@ function PinOverlayComponent({
       nodeTypeId: selectedNodeTypeId,
       clientId,
     };
+    // Persist immediately before the server action starts (#375): when many
+    // Nodes are placed quickly and the page reloads while creates are still
+    // in flight, localStorage keeps every unsaved Node and flushes them
+    // idempotently via clientId on reload.
+    const persistedLocally =
+      !isDeviceWalkthrough(walkthroughId) &&
+      keepPendingNode({
+        tempId,
+        ...input,
+        nodeTypeId: selectedNodeTypeId ?? null,
+        title: nextNodeTitle,
+        placedAt: new Date().toISOString(),
+      });
     startTransition(async () => {
       const result = await orUnreachable(createNodeAction(input));
       if (result.ok) {
+        if (persistedLocally) removePendingNodeRecord(walkthroughId, tempId);
         confirmPlacedNode({ dispatch, walkthroughId, tempId, node: result.node });
         recordNodeHistory(nodeCreateCommand(walkthroughId, result.node.id));
         return;
@@ -424,17 +439,18 @@ function PinOverlayComponent({
       if (
         isUnreachable(result) &&
         !isDeviceWalkthrough(walkthroughId) &&
-        keepPendingNode({
-          tempId,
-          ...input,
-          nodeTypeId: selectedNodeTypeId ?? null,
-          title: nextNodeTitle,
-          placedAt: new Date().toISOString(),
-        })
+        (persistedLocally ||
+          keepPendingNode({
+            tempId,
+            ...input,
+            nodeTypeId: selectedNodeTypeId ?? null,
+            title: nextNodeTitle,
+            placedAt: new Date().toISOString(),
+          }))
       ) {
         return;
       }
-      dropPendingNodeChange(walkthroughId, tempId);
+      dropPendingNode(walkthroughId, tempId);
       dispatch({ type: "OPTIMISTIC_NODE_REMOVED", nodeId: tempId });
       dispatchWalkthroughEvent("walkthrough.node.createFailed", {
         walkthroughId,
@@ -443,35 +459,54 @@ function PinOverlayComponent({
     });
   }
 
+  function overlayLocalSize(overlay: HTMLElement, overlayRect: ScreenRect) {
+    if (overlay.offsetWidth > 0 && overlay.offsetHeight > 0) {
+      return { width: overlay.offsetWidth, height: overlay.offsetHeight };
+    }
+    const unturned = unturnedScreenSize(overlayRect, overlayRect.rotation ?? 0);
+    return {
+      width: overlay.offsetWidth || unturned.width,
+      height: overlay.offsetHeight || unturned.height,
+    };
+  }
+
   function buildNodeSelectables(overlay: HTMLElement): MarqueeSelectable[] {
     const overlayRect = overlayScreenRect(overlay);
-    const localWidth = overlay.offsetWidth;
-    const localHeight = overlay.offsetHeight;
+    const { width: localWidth, height: localHeight } = overlayLocalSize(overlay, overlayRect);
+    const wrapper = overlay.closest<HTMLElement>("[data-page-key]");
+    const rotation = wrapper ? pageRotation(wrapper) : 0;
     return nodes.map((node) => {
       const pinEl = overlay.querySelector<HTMLElement>(
         `[data-pin-id="${CSS.escape(node.id)}"]`,
       );
       if (pinEl) {
         const pinRect = pinEl.getBoundingClientRect();
-        return {
-          id: node.id,
-          bounds: screenBoundsToLocalBounds({
-            bounds: {
-              left: pinRect.left,
-              top: pinRect.top,
-              right: pinRect.right,
-              bottom: pinRect.bottom,
-            },
-            overlayRect,
-            localWidth,
-            localHeight,
-          }),
-        };
+        if (pinRect.width > 0 || pinRect.height > 0) {
+          return {
+            id: node.id,
+            bounds: screenBoundsToLocalBounds({
+              bounds: {
+                left: pinRect.left,
+                top: pinRect.top,
+                right: pinRect.right,
+                bottom: pinRect.bottom,
+              },
+              overlayRect,
+              localWidth,
+              localHeight,
+            }),
+          };
+        }
       }
 
+      const optimistic = overlayState.optimisticPositions.get(node.id);
+      const displayed = canonicalToDisplayFraction(
+        { xPct: optimistic?.xPct ?? node.xPct, yPct: optimistic?.yPct ?? node.yPct },
+        rotation,
+      );
       const radius = 11;
-      const centerX = node.xPct * localWidth;
-      const centerY = node.yPct * localHeight;
+      const centerX = displayed.xPct * localWidth;
+      const centerY = displayed.yPct * localHeight;
       return {
         id: node.id,
         bounds: {
@@ -665,9 +700,12 @@ function PinOverlayComponent({
     const trail = drag.lasso && simplifyLassoPoints(
       [...drag.lasso.points, { x: drag.endX, y: drag.endY }], 1.5 * drag.inverseScale,
     );
-    if (trail && !(mode === "fence" ? normalizeLassoTrail(trail) : normalizeLassoPolygon(trail))) return;
-    const hits = (items: MarqueeSelectable[]) => trail
-      ? resolveLassoSelection(items, trail, mode)
+    const lassoGeometry = trail
+      ? (mode === "fence" ? normalizeLassoTrail(trail) : resolveLassoPolygon(trail))
+      : null;
+    if (trail && !lassoGeometry) return;
+    const hits = (items: MarqueeSelectable[]) => lassoGeometry
+      ? resolveLassoSelection(items, lassoGeometry, mode)
       : resolveMarqueeHits({ marqueeRect, direction, items });
     const pinIds = hits(buildNodeSelectables(overlay));
     const annotationIds = hits(buildAnnotationSelectables(overlay));
@@ -712,15 +750,19 @@ function PinOverlayComponent({
     pointerType?: string;
     selectionMode: MarqueeSelectionMode;
   }) {
+    const overlayRect = overlayScreenRect(overlay);
+    const { width: localWidth, height: localHeight } = overlayLocalSize(overlay, overlayRect);
     const start = screenPointToLocalPoint({
       clientX,
       clientY,
-      overlayRect: overlayScreenRect(overlay),
-      localWidth: overlay.offsetWidth,
-      localHeight: overlay.offsetHeight,
+      overlayRect,
+      localWidth,
+      localHeight,
     });
     const scale = localScale({
-      overlayRect: overlayScreenRect(overlay), localWidth: overlay.offsetWidth, localHeight: overlay.offsetHeight,
+      overlayRect,
+      localWidth,
+      localHeight,
     });
     const intent = getLassoGestureIntent({
       pointerType, shiftKey: selectionMode === "add", altKey: selectionMode === "subtract",
@@ -750,18 +792,20 @@ function PinOverlayComponent({
   }) {
     const drag = marqueeDragRef.current;
     if (!drag) return;
+    const overlayRect = overlayScreenRect(overlay);
+    const { width: localWidth, height: localHeight } = overlayLocalSize(overlay, overlayRect);
     const end = screenPointToLocalPoint({
       clientX,
       clientY,
-      overlayRect: overlayScreenRect(overlay),
-      localWidth: overlay.offsetWidth,
-      localHeight: overlay.offsetHeight,
+      overlayRect,
+      localWidth,
+      localHeight,
     });
     const next = {
       ...drag,
       screenEndX: clientX,
-      endX: Math.max(0, Math.min(overlay.offsetWidth, end.x)),
-      endY: Math.max(0, Math.min(overlay.offsetHeight, end.y)),
+      endX: Math.max(0, Math.min(localWidth, end.x)),
+      endY: Math.max(0, Math.min(localHeight, end.y)),
       active:
         drag.active ||
         Math.abs(end.x - drag.startX) >= MARQUEE_MIN_DRAG_PX * drag.inverseScale ||
@@ -803,16 +847,21 @@ function PinOverlayComponent({
     }
     const activeMarquee = marqueeDragRef.current;
     if (activeMarquee?.input === "pointer" && activeMarquee.pointerId === e.pointerId) {
-      finishMarqueeDrag(e.currentTarget);
+      updateMarqueeDrag({
+        overlay: e.currentTarget,
+        clientX: e.clientX,
+        clientY: e.clientY,
+      });
+      const finished = finishMarqueeDrag(e.currentTarget);
       try {
         e.currentTarget.releasePointerCapture(activeMarquee.pointerId);
       } catch {
         // Pointer capture is optional in older browser/test environments.
       }
-      if (activeMarquee.active) {
+      if (finished?.active) {
         return;
       }
-      if (activeMarquee.selectionMode !== "replace") {
+      if (finished && finished.selectionMode !== "replace") {
         return;
       }
     }
@@ -870,8 +919,12 @@ function PinOverlayComponent({
           placeNodeAt(e.clientX, e.clientY);
           return;
         }
+        if (e.pointerType === "touch" && selection.mode !== "lasso") {
+          return;
+        }
         if (!shouldStartMarquee(e.target)) return;
 
+        e.preventDefault();
         startMarqueeDrag({
           overlay: e.currentTarget,
           clientX: e.clientX,
@@ -891,6 +944,7 @@ function PinOverlayComponent({
         if (!ownsActiveViewer) return;
         const drag = marqueeDragRef.current;
         if (!drag || drag.input !== "pointer" || drag.pointerId !== e.pointerId) return;
+        e.preventDefault();
         for (const sample of getLassoPointerSamples(e)) updateMarqueeDrag({
           overlay: e.currentTarget,
           clientX: sample.clientX,
@@ -904,6 +958,7 @@ function PinOverlayComponent({
         if (suppressNextOverlayClickRef.current) return;
         if (maybeSelectImportedPdfAnnotationFromOverlayClick(e)) return;
         if (!shouldStartMarquee(e.target)) return;
+        e.preventDefault();
         startMarqueeDrag({
           overlay: e.currentTarget,
           clientX: e.clientX,
@@ -932,6 +987,11 @@ function PinOverlayComponent({
         }
         const activeMarquee = marqueeDragRef.current;
         if (activeMarquee?.input !== "mouse") return;
+        updateMarqueeDrag({
+          overlay: e.currentTarget,
+          clientX: e.clientX,
+          clientY: e.clientY,
+        });
         finishMarqueeDrag(e.currentTarget);
       }}
     >

@@ -149,7 +149,9 @@ export function TabShell({ user, children }: Props) {
               : undefined
           }
         >
-          {isActiveWalkthroughWarming ? (
+          {activeWalkthroughId && hasActiveWalkthroughViewer ? (
+            cachedHomeChildren
+          ) : isActiveWalkthroughWarming ? (
             <WalkthroughLoading
               name={
                 activeTab?.kind === "walkthrough"
@@ -164,8 +166,6 @@ export function TabShell({ user, children }: Props) {
               message="The request failed. Try it again."
               onRetry={() => void retryWalkthrough(activeWalkthroughId)}
             />
-          ) : activeWalkthroughId && hasActiveWalkthroughViewer ? (
-            cachedHomeChildren
           ) : (
             children
           )}
@@ -173,34 +173,51 @@ export function TabShell({ user, children }: Props) {
         {/* Walkthrough viewers — one tree per open walkthrough tab, all kept
             mounted so tab switches preserve zoom, scroll, popup state, and
             the PDF rasterization. Only the active one is visible. */}
-        {mountedViewerEntries.map(([id, details]) => (
-          <div
-            key={id}
-            className="absolute inset-0 min-h-0 flex flex-col"
-            style={{
-              visibility: id === activeWalkthroughId ? "visible" : "hidden",
-              pointerEvents: id === activeWalkthroughId ? "auto" : "none",
-            }}
-            aria-hidden={id === activeWalkthroughId ? undefined : true}
-          >
-            <DeferredWalkthroughViewer
-              initialData={details}
-              isActive={id === activeWalkthroughId}
-              accountPlan={user.accountPlan}
-              transcriptionMode={preferences.transcriptionMode}
-              nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}
-            />
-            {id === activeWalkthroughId &&
-            activeWalkthroughLoadError?.stage === "full" ? (
-              <WalkthroughLoadFailure
-                compact
-                title="Some walkthrough content didn’t load"
-                message="Notes and attachments may be incomplete."
-                onRetry={() => void retryWalkthrough(id)}
-              />
-            ) : null}
-          </div>
-        ))}
+        {mountedViewerEntries.map(([id, details]) => {
+          const isEmpty =
+            Array.isArray(details.floors) && details.floors.length === 0;
+          const loadError = viewerLoadErrors.get(id) ?? null;
+          const isRefreshingEmpty = isEmpty && warmingWalkthroughIds.has(id);
+          const failedEmptyRefresh = isEmpty && loadError?.stage === "initial";
+          return (
+            <div
+              key={id}
+              className="absolute inset-0 min-h-0 flex flex-col"
+              style={{
+                visibility: id === activeWalkthroughId ? "visible" : "hidden",
+                pointerEvents: id === activeWalkthroughId ? "auto" : "none",
+              }}
+              aria-hidden={id === activeWalkthroughId ? undefined : true}
+            >
+              {isRefreshingEmpty ? (
+                <WalkthroughLoading name={details.name} />
+              ) : failedEmptyRefresh ? (
+                <WalkthroughLoadFailure
+                  title="Couldn’t load walkthrough"
+                  message="The request failed. Try it again."
+                  onRetry={() => void retryWalkthrough(id)}
+                />
+              ) : (
+                <DeferredWalkthroughViewer
+                  initialData={details}
+                  isActive={id === activeWalkthroughId}
+                  accountPlan={user.accountPlan}
+                  transcriptionMode={preferences.transcriptionMode}
+                  nodeToolbarVisibleCount={preferences.nodeToolbarVisibleCount}
+                />
+              )}
+              {id === activeWalkthroughId &&
+              activeWalkthroughLoadError?.stage === "full" ? (
+                <WalkthroughLoadFailure
+                  compact
+                  title="Some walkthrough content didn’t load"
+                  message="Notes and attachments may be incomplete."
+                  onRetry={() => void retryWalkthrough(id)}
+                />
+              ) : null}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

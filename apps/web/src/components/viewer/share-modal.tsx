@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   createShareLinkAction,
   listShareLinksAction,
@@ -61,9 +61,11 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
     }
   }, [open]);
 
-  const refresh = useCallback(() => {
-    startTransition(async () => {
-      const result = await orUnreachable(listShareLinksAction({ walkthroughId }));
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void orUnreachable(listShareLinksAction({ walkthroughId })).then((result) => {
+      if (cancelled) return;
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -72,11 +74,10 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
       setRevoked(result.revoked);
       setError(null);
     });
-  }, [walkthroughId]);
-
-  useEffect(() => {
-    if (open) refresh();
-  }, [open, refresh]);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, walkthroughId]);
 
   function handleCreate() {
     setError(null);
@@ -200,10 +201,7 @@ export function ShareModal({ walkthroughId, open, onClose }: Props) {
         )}
       </div>
 
-      <div className={`${DIALOG_FOOT} justify-between`}>
-        <span className="text-[12px] text-[var(--ink-muted)]">
-          {active.length} active link{active.length === 1 ? "" : "s"}
-        </span>
+      <div className={DIALOG_FOOT}>
         <button type="button" onClick={onClose} className={buttonClass("ghost")}>
           Done
         </button>

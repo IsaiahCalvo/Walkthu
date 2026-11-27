@@ -3,7 +3,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const mockPush = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
 vi.mock("@/app/auth/actions", () => ({ signOutAction: vi.fn() }));
 
 import { AvatarMenu } from "./avatar-menu";
@@ -12,6 +13,7 @@ const user = { id: "u1", email: "person@example.com", displayName: "Pat" };
 
 afterEach(() => {
   cleanup();
+  mockPush.mockReset();
   window.localStorage.clear();
   vi.unstubAllEnvs();
 });
@@ -31,5 +33,23 @@ describe("AvatarMenu", () => {
     render(<AvatarMenu user={user} />);
     fireEvent.click(screen.getByRole("button", { name: "User menu" }));
     expect(screen.queryByRole("menuitem", { name: /Open Survey/ })).toBeNull();
+  });
+
+  it("gives the User menu button a 44px touch target on phone viewports", () => {
+    render(<AvatarMenu user={user} />);
+    const button = screen.getByRole("button", { name: "User menu" });
+    expect(button.className).toContain("max-md:h-11");
+    expect(button.className).toContain("max-md:w-11");
+    expect(button.className).toContain("max-md:min-h-[44px]");
+    expect(button.className).toContain("max-md:min-w-[44px]");
+  });
+
+  it("switches to the Home tab and opens Settings when Settings is chosen (#371)", () => {
+    const onOpenSettings = vi.fn();
+    render(<AvatarMenu user={user} onOpenSettings={onOpenSettings} />);
+    fireEvent.click(screen.getByRole("button", { name: "User menu" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Settings" }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith("/?section=settings");
   });
 });

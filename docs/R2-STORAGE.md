@@ -1,29 +1,35 @@
-# Audio and PDFs from Cloudflare R2 (KAL-547)
+# Media, Audio, PDFs, and Shares from Cloudflare R2 (KAL-547)
 
 Supabase charges for every byte downloaded from Storage past the plan's
-allowance, and playing a recording or opening a PDF downloads the whole file.
-Cloudflare R2 charges nothing for downloads. So reads can use a copy in R2
-while Supabase keeps doing everything else: sign-in, the database, uploads,
-and the decision about who may read which file. Survey has run the same setup
-for PDFs since October 2026 (Survey `docs/PDF-R2.md`).
+allowance, and playing a recording, loading node photos, or opening/exporting
+a PDF downloads the whole file. Cloudflare R2 charges nothing for downloads. So
+reads can use a copy in R2 while Supabase keeps doing everything else: sign-in,
+the database, uploads, and the decision about who may read which file. Survey
+has run the same setup for PDFs since October 2026 (Survey `docs/PDF-R2.md`).
 
 ## How it works
 
 1. Uploads go to Supabase Storage exactly as before (web and mobile). Storage
    stays the home of every file; R2 only holds copies.
-2. When the server makes a read link for a PDF (viewer, via
-   `createStorageUrlSigner`) or a recording (`getSignedReadUrlForRecordingAction`),
-   it first signs it with the user's own Supabase client, as before. That
-   signing is the access check (storage.objects rules). A path that fails it
-   never reaches R2 code.
+2. When the server serves or signs a read for a PDF, photo/video/icon media
+   (`createStorageUrlSigner`, `getSignedReadUrlForMediaAssetAction`,
+   `getSignedReadUrlForRecordingAction`, drawing revisions, or
+   `/api/floor-assets/[assetId]/file`), it first checks access with the user's
+   own Supabase client and signs the path there (`storage.objects` RLS). For
+   public share links (`/api/shared/[token]/asset`), it first validates the
+   share token via `get_public_share_walkthrough` and confirms the path belongs
+   to that share's bundle. A path that fails access checks never reaches R2.
 3. It then asks `public.r2_read_status` (one call for a batch of paths) whether
    R2 holds a copy whose source ETag and size still match `storage.objects`.
-   - Yes: it reserves the reads the link can cause under the cap and hands out
-     a presigned R2 link with the same lifetime as the Supabase one.
-   - No: it copies the file into R2 after the response (Next `after()`) and
-     hands out the Supabase link this time.
+   - Yes: it reserves the reads the link or proxy fetch can cause under the cap
+     and hands out a presigned R2 link with the same lifetime as the Supabase
+     one (or fetches directly from R2 on server-side proxy routes).
+   - No: it copies the file into R2 after the response (Next `after()` or
+     Cloudflare Pages `context.waitUntil()`) and falls back to Supabase Storage
+     this time.
 4. Anything else (R2 off, not configured, over the cap, a status answer slower
-   than 1.5 s, any error) and the Supabase link goes out exactly as before.
+   than 1.5 s, an upstream R2 fetch error on a proxy route, or any exception)
+   and Supabase Storage serves the file exactly as before.
 
 A file rewritten in place gets a new ETag, so its old copy is never served and
 a new one is made on the next read. A deleted or moved file with a copy lands
@@ -32,12 +38,18 @@ in `public.r2_object_deletes` (trigger on storage.objects), and the daily
 bucket's CORS rule.
 
 Code: `apps/web/src/lib/r2/` (`r2-client.ts` S3 signing with fetch + Web
-Crypto, no SDK; `r2-reads.ts`; `r2-sweep.ts`), migration
+Crypto, no SDK; `r2-reads.ts`; `r2-miss.ts`; `r2-sweep.ts`), migration
 `supabase/migrations/20261112180000_kal_547_r2_read_copies.sql`, rollback in
 `supabase/contract/`. Tests sit beside the code.
 
-Not covered yet: photos, the `/api/floor-assets/[id]/file` route (PDF export),
-public share links, and the transcription worker's server-side download.
+Covered: PDFs (viewer, refresh, drawing revisions, and `/api/floor-assets/[assetId]/file`
+PDF export/fallback proxy), node photos/videos/icons (`createStorageUrlSigner`
+and `getSignedReadUrlForMediaAssetAction`), audio recordings
+(`getSignedReadUrlForRecordingAction`), and public share links
+(`/api/shared/[token]/asset` for shared PDFs, photos, videos, and audio).
+
+Not covered yet: the transcription worker's server-side download and small
+first-page JPEG preview thumbnails.
 
 ## Setting it up
 

@@ -738,4 +738,45 @@ describe("annotation action walkthrough authorization", () => {
     expect(result).toEqual({ ok: false, reason: "Save failed." });
     expect(JSON.stringify(result)).not.toContain("provider");
   });
+
+  it("maps Postgres statement timeout 57014 to a clear retryable timeout message (#423)", async () => {
+    fake.enqueueRpc({
+      data: null,
+      error: { code: "57014", message: "canceling statement due to statement timeout" },
+    });
+
+    const result = await mutateSavedAnnotationsAction({
+      walkthroughId: WALKTHROUGH_ID,
+      mutationId: "88888888-8888-4888-8888-888888888889",
+      operations: [
+        { type: "delete", annotationId: ANNOTATION_ID, expectedRevision: 1 },
+      ],
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "Save timed out. Try again.",
+    });
+  });
+
+  it("times out a stalled mutate_saved_annotations RPC instead of hanging for minutes (#424)", async () => {
+    vi.useFakeTimers();
+    try {
+      fake.rpc.mockReturnValueOnce(new Promise(() => {}));
+      const pending = mutateSavedAnnotationsAction({
+        walkthroughId: WALKTHROUGH_ID,
+        mutationId: "99999999-9999-4999-8999-999999999998",
+        operations: [
+          { type: "delete", annotationId: ANNOTATION_ID, expectedRevision: 1 },
+        ],
+      });
+      await vi.advanceTimersByTimeAsync(18_000);
+      expect(await pending).toEqual({
+        ok: false,
+        reason: "Save timed out. Try again.",
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -1,9 +1,17 @@
 // @vitest-environment jsdom
 
+import type { ReactNode } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AnnotationHistoryMutationCommand } from "./annotation-history-mutation";
+import { ViewerActiveStateProvider } from "../viewer-active-state";
+import {
+  historyCommandForCreate,
+  type AnnotationHistoryMutationCommand,
+} from "./annotation-history-mutation";
 import { useAnnotationHistoryActions } from "./use-annotation-history-actions";
+import { useAnnotationMutationGate } from "./use-annotation-mutation-gate";
+import { useStrokeAnnotationState } from "./use-stroke-annotation-state";
+import { useUndoStack } from "./use-undo-stack";
 
 const mutateSavedAnnotationsAction = vi.fn();
 vi.mock("@/app/actions/annotation-actions", () => ({
@@ -152,5 +160,125 @@ describe("useAnnotationHistoryActions", () => {
       annotationId,
       expect.objectContaining({ revision: 3 }),
     );
+  });
+
+  it("restores a deleted stroke in UI when toolbar Undo times out (#425)", async () => {
+    vi.useFakeTimers();
+    try {
+      mutateSavedAnnotationsAction.mockReturnValueOnce(new Promise(() => {}));
+      const { result, callbacks } = setup();
+
+      let replayPromise!: ReturnType<typeof result.current>;
+      act(() => {
+        replayPromise = result.current("undo", command("delete"));
+      });
+      // Optimistically hidden while the Undo request is in flight.
+      expect(callbacks.markAnnotationDeleted).toHaveBeenCalledWith(annotationId);
+      expect(callbacks.restoreAnnotationDeleted).not.toHaveBeenCalled();
+
+      let replay!: Awaited<ReturnType<typeof result.current>>;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(20_000);
+        replay = await replayPromise;
+      });
+
+      expect(replay).toEqual({ ok: false });
+      expect(callbacks.restoreAnnotationDeleted).toHaveBeenCalledWith(annotationId);
+      expect(callbacks.setAnnotationPatch).toHaveBeenLastCalledWith(
+        annotationId,
+        expect.objectContaining({ stroke, revision: 2 }),
+      );
+      expect(callbacks.onFailure).toHaveBeenCalledWith("Save timed out. Try again.");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("rolls back cleanly if the server action returns undefined or missing rows on Undo (#425)", async () => {
+    mutateSavedAnnotationsAction.mockResolvedValueOnce(undefined);
+    const { result, callbacks } = setup();
+    let replay!: Awaited<ReturnType<typeof result.current>>;
+    await act(async () => {
+      replay = await result.current("undo", command("delete"));
+    });
+    expect(replay).toEqual({ ok: false });
+    expect(callbacks.restoreAnnotationDeleted).toHaveBeenCalledWith(annotationId);
+    expect(callbacks.setAnnotationPatch).toHaveBeenLastCalledWith(
+      annotationId,
+      expect.objectContaining({ stroke, revision: 2 }),
+    );
+    expect(callbacks.onFailure).toHaveBeenCalledWith("Save failed.");
+  });
+
+  it("keeps effectiveByPage, undo stack, and mutationGate consistent when Undo of a new highlighter times out (#425)", async () => {
+    vi.useFakeTimers();
+    try {
+      mutateSavedAnnotationsAction.mockReturnValueOnce(new Promise(() => {}));
+      const onFailure = vi.fn();
+      const wrapper = ({ children }: { children: ReactNode }) => (
+        <ViewerActiveStateProvider value={{ isActive: true, walkthroughId }}>
+          {children}
+        </ViewerActiveStateProvider>
+      );
+      const { result } = renderHook(
+        () => {
+          const state = useStrokeAnnotationState({}, { walkthroughId });
+          const mutationGate = useAnnotationMutationGate();
+          const apply = useAnnotationHistoryActions({
+            walkthroughId,
+            setAnnotationPatch: state.setAnnotationPatch,
+            markAnnotationDeleted: state.markAnnotationDeleted,
+            restoreAnnotationDeleted: state.restoreAnnotationDeleted,
+            onFailure,
+          });
+          const undoStack = useUndoStack({
+            walkthroughId,
+            ownsActiveViewer: true,
+            apply,
+            mutationGate,
+          });
+          return { state, undoStack, mutationGate };
+        },
+        { wrapper },
+      );
+
+      const highlighter = {
+        ...annotation,
+        kind: "highlighter" as const,
+        revision: 1,
+        stroke: { ...stroke, color: "#fde047", opacity: 0.4, widthPx: 20 },
+      };
+      const createCmd = historyCommandForCreate(highlighter)!;
+
+      act(() => {
+        result.current.state.addOptimisticAnnotation(highlighter);
+        result.current.undoStack.commit(createCmd);
+      });
+      expect(result.current.state.effectiveByPage["all:0"]).toHaveLength(1);
+      expect(result.current.undoStack.canUndo).toBe(true);
+
+      let pendingUndo!: Promise<void>;
+      act(() => {
+        pendingUndo = result.current.undoStack.undo();
+      });
+      // While hung in flight, stroke is hidden and gate is busy.
+      expect(result.current.state.effectiveByPage["all:0"] ?? []).toHaveLength(0);
+      expect(result.current.mutationGate.isBusy()).toBe(true);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(20_000);
+        await pendingUndo;
+      });
+
+      // After timeout, stroke is visibly restored, Undo stays available, gate is free.
+      expect(result.current.state.effectiveByPage["all:0"]).toHaveLength(1);
+      expect(result.current.state.effectiveByPage["all:0"]?.[0]?.id).toBe(annotationId);
+      expect(result.current.undoStack.canUndo).toBe(true);
+      expect(result.current.undoStack.busy).toBe(false);
+      expect(result.current.mutationGate.isBusy()).toBe(false);
+      expect(onFailure).toHaveBeenCalledWith("Save timed out. Try again.");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

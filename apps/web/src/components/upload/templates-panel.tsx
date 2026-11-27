@@ -26,6 +26,7 @@ export { resolveNodeGlyph } from "./templates/template-node-appearance";
 
 export function TemplatesPanel({ templates: savedTemplates }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const editorSectionRef = useRef<HTMLElement>(null);
   const editorActions = useTemplateEditorActions({ templates: savedTemplates });
   const {
     templates,
@@ -147,6 +148,29 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
     startTransition,
   });
 
+  const handleSelectTemplate = (template: TemplateRecord) => {
+    selectTemplate(template);
+    // Below lg (1024px) the editor stacks beneath the full template list, so
+    // opening a template needs to bring the editor into view on phones (#404).
+    const isStacked =
+      typeof window !== "undefined" &&
+      (typeof window.matchMedia === "function"
+        ? window.matchMedia("(max-width: 1023px)").matches
+        : window.innerWidth < 1024);
+    if (!isStacked) return;
+    const scrollToEditor = () => {
+      editorSectionRef.current?.scrollIntoView?.({
+        behavior: "smooth",
+        block: "start",
+      });
+    };
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(scrollToEditor);
+    } else {
+      scrollToEditor();
+    }
+  };
+
   // Explicit-save model: edits accumulate in component state + optimistic
   // patches and are only committed when the user clicks Save under the
   // preview. (Icon byte uploads still go to storage immediately because
@@ -221,7 +245,7 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
         <TemplateListSidebar
           templates={templates}
           selectedTemplateId={selectedTemplateId}
-          onSelectTemplate={selectTemplate}
+          onSelectTemplate={handleSelectTemplate}
           selectMode={templateSelectMode}
           selectedTemplateIds={selectedTemplateIds}
           onStartSelect={startTemplateSelectMode}
@@ -233,10 +257,16 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
           onDeleteSelected={deleteSelectedTemplates}
         />
 
-        <section className={`min-w-0 overflow-hidden ${PAGE_CARD}`}>
+        <section
+          ref={editorSectionRef}
+          data-testid="template-editor-section"
+          className={`min-w-0 scroll-mt-2 overflow-hidden ${PAGE_CARD}`}
+        >
           {!selectedTemplate ? (
             <div className="px-6 py-20 text-center text-[13px]" style={{ color: "var(--ink-soft)" }}>
-              Create a template to get started.
+              {templates.length > 0
+                ? "Select a template to edit it."
+                : "Create a template to get started."}
             </div>
           ) : (
             <>

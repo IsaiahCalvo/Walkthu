@@ -6,7 +6,10 @@ import { loadImportedPdfAnnotationEditsByAssetPage } from "./details-annotations
 import {
   detailsQueryErrorSummary,
   logDetailsQueryErrors,
+  WalkthroughFloorsLoadError,
 } from "./details-errors";
+
+export { WalkthroughFloorsLoadError };
 import {
   loadTranscriptMetadata,
   TRANSCRIPT_METADATA_SELECT,
@@ -199,6 +202,13 @@ export async function getWalkthroughDetails(
   if (error || !walkthrough) {
     console.error("Failed to load walkthrough", error);
     return null;
+  }
+
+  // A transient floors query error must never masquerade as a 0-floor
+  // walkthrough (which shows the empty/delete prompt and freezes the tab).
+  if (floorsErr) {
+    logDetailsQueryErrors(walkthroughId, { floorsErr });
+    throw new WalkthroughFloorsLoadError(walkthroughId, floorsErr);
   }
 
   const storageUrlSigner = createStorageUrlSigner(supabase);

@@ -107,6 +107,9 @@ function Harness({
     <div>
       <div data-testid="selected-template">{actions.selectedTemplate?.id ?? ""}</div>
       <div data-testid="template-names">{actions.templates.map((item) => item.name).join("|")}</div>
+      <div data-testid="template-counts">
+        {actions.templates.map((item) => `${item.id}:${item.nodeTypes.length}`).join("|")}
+      </div>
       <div data-testid="selected-type">{actions.selectedType?.id ?? ""}</div>
       <div data-testid="type-list">
         {actions.selectedTemplate?.nodeTypes
@@ -115,6 +118,14 @@ function Harness({
       </div>
       <div data-testid="patches">{JSON.stringify(actions.appearancePatches)}</div>
       <div data-testid="error">{actions.error ?? ""}</div>
+      <input
+        aria-label="New template name"
+        value={actions.newName}
+        onChange={(event) => actions.setNewName(event.target.value)}
+      />
+      <button type="button" onClick={actions.createTemplate}>
+        Create template
+      </button>
       <input
         aria-label="Category name"
         value={actions.typeName}
@@ -236,6 +247,7 @@ describe("useTemplateEditorActions", () => {
 
     expect(screen.getByTestId("type-list").textContent).toContain("temp-");
     expect(screen.getByTestId("type-list").textContent).toContain(":Window");
+    expect(screen.getByTestId("template-counts").textContent).toBe("template-1:2");
     expect(screen.getByTestId("selected-type").textContent).toMatch(/^temp-/);
     expect(mocks.createTemplateNodeTypeAction).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -254,6 +266,25 @@ describe("useTemplateEditorActions", () => {
       expect(screen.getByTestId("selected-type").textContent).toBe("type-new");
     });
     expect(screen.getByTestId("type-list").textContent).toContain("type-new:Window");
+    expect(screen.getByTestId("template-counts").textContent).toBe("template-1:2");
+    expect(mocks.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows and selects a newly created template before server props refresh (#382)", async () => {
+    render(<Harness />);
+
+    fireEvent.change(screen.getByLabelText("New template name"), {
+      target: { value: "Security" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create template" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("selected-template").textContent).toBe("template-new");
+    });
+    expect(screen.getByTestId("template-names").textContent).toBe("Punch|Security");
+    expect(screen.getByTestId("template-counts").textContent).toBe(
+      "template-1:1|template-new:0",
+    );
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
   });
 

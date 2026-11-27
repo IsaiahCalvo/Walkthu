@@ -3,10 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { WalkthroughLogo } from "@/components/brand/WalkthroughLogo";
+import { AuthTrustFooter } from "@/components/auth/auth-trust-footer";
 import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import {
   AUTH_CARD,
   AUTH_COLUMN,
+  AUTH_ERROR,
   AUTH_FOOT,
   AUTH_LINK,
   AUTH_PAGE,
@@ -16,7 +18,8 @@ import {
   AUTH_TITLE,
 } from "@/components/auth/auth-look";
 import { HomeTabContent } from "@/components/upload/home-tab-content";
-import { getCurrentUser, getCurrentUserProfile } from "@/lib/auth";
+import { getCurrentUserProfile, getCurrentUserResult } from "@/lib/auth";
+import { SESSION_CHECK_UNAVAILABLE_MESSAGE } from "@/lib/auth-errors";
 import { getTemplates, getWalkthroughsPage } from "@/lib/walkthroughs";
 import { createClient } from "@/utils/supabase/server";
 
@@ -26,7 +29,7 @@ async function getRequestReferenceTimeMs() {
 }
 
 export default async function Home() {
-  const quickUser = await getCurrentUser();
+  const { user: quickUser, transientError } = await getCurrentUserResult();
 
   if (!quickUser) {
     return (
@@ -38,6 +41,11 @@ export default async function Home() {
           <section className={AUTH_CARD}>
             <h1 className={AUTH_TITLE}>{WALKTHRU_TAGLINE}</h1>
             <p className={AUTH_SUB}>{WALKTHRU_INTRO}</p>
+            {transientError ? (
+              <p role="alert" className={AUTH_ERROR}>
+                {SESSION_CHECK_UNAVAILABLE_MESSAGE}
+              </p>
+            ) : null}
             <Link href="/auth" className={AUTH_PRIMARY}>
               Sign in
             </Link>
@@ -57,6 +65,7 @@ export default async function Home() {
             Sign in to your {SUITE_ACCOUNT_NAME} with Google, Microsoft or your
             email.
           </p>
+          <AuthTrustFooter />
         </div>
       </main>
     );

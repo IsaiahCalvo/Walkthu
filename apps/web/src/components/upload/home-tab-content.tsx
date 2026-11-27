@@ -41,6 +41,7 @@ import {
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
+import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
 import type { HomeSection, SettingsUser, Walkthrough } from "./home/home-types";
 import { HomeIndex } from "./home/home-index";
@@ -146,7 +147,8 @@ export function HomeTabContent({
   );
 
   useEffect(() => {
-    const next = parseHomeSection(searchParams?.get("section"));
+    const rawSection = searchParams?.get("section");
+    const next = rawSection === null ? "home" : parseHomeSection(rawSection);
     if (!next) return;
     return deferStateSync(() => {
       setHomeSection(next);
@@ -157,6 +159,14 @@ export function HomeTabContent({
   function selectHomeSection(next: HomeSection) {
     if (next === "templates") setHasOpenedTemplates(true);
     setHomeSection(next);
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    if (next === "home") {
+      params.delete("section");
+    } else {
+      params.set("section", next);
+    }
+    const query = params.toString();
+    router.replace?.(query ? `/?${query}` : "/", { scroll: false });
   }
 
   useEffect(() => {
@@ -462,7 +472,10 @@ export function HomeTabContent({
       setDeleteError(result.reason);
       return false;
     }
-    for (const id of ids) deletedThisSession.add(id);
+    for (const id of ids) {
+      deletedThisSession.add(id);
+      dispatchWalkthroughEvent("walkthrough.close", { walkthroughId: id });
+    }
     setVisibleWalkthroughs((prev) => withoutDeleted(prev));
     router.refresh();
     return true;
@@ -500,6 +513,7 @@ export function HomeTabContent({
         setActionNotice({ kind: "error", text: `Couldn’t duplicate: ${result.reason}` });
         return;
       }
+      await copyLiveThumbnail(walkthrough.id, result.walkthroughId).catch(() => {});
       setActionNotice(null);
       router.refresh();
     } catch {

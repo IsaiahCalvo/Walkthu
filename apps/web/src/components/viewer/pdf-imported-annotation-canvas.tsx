@@ -35,6 +35,13 @@ export function PdfAnnotationSuppressedCanvas({
   onRenderError: (error: unknown) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onRenderSuccessRef = useRef(onRenderSuccess);
+  const onRenderErrorRef = useRef(onRenderError);
+
+  useEffect(() => {
+    onRenderSuccessRef.current = onRenderSuccess;
+    onRenderErrorRef.current = onRenderError;
+  }, [onRenderError, onRenderSuccess]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -50,7 +57,11 @@ export function PdfAnnotationSuppressedCanvas({
     canvas.style.visibility = "hidden";
     const context = canvas.getContext("2d", { alpha: false });
     if (!context) {
-      onRenderError(new Error("Unable to create the PDF canvas context."));
+      canvas.width = 0;
+      canvas.height = 0;
+      onRenderErrorRef.current(
+        new Error("Unable to create the PDF canvas context."),
+      );
       return;
     }
     let disposed = false;
@@ -64,10 +75,10 @@ export function PdfAnnotationSuppressedCanvas({
       () => {
         if (disposed) return;
         canvas.style.visibility = "";
-        onRenderSuccess();
+        onRenderSuccessRef.current();
       },
       (error) => {
-        if (!disposed) onRenderError(error);
+        if (!disposed) onRenderErrorRef.current(error);
       },
     );
     return () => {
@@ -78,17 +89,16 @@ export function PdfAnnotationSuppressedCanvas({
         // A completed pdf.js render no longer needs cancellation.
       }
     };
-  }, [devicePixelRatio, onRenderError, onRenderSuccess, page, scale]);
+  }, [devicePixelRatio, page, scale]);
 
-  useEffect(
-    () => () => {
-      const canvas = canvasRef.current;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    return () => {
       if (!canvas) return;
       canvas.width = 0;
       canvas.height = 0;
-    },
-    [],
-  );
+    };
+  }, []);
 
   return (
     <canvas

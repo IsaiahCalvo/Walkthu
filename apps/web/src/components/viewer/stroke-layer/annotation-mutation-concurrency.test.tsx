@@ -185,4 +185,185 @@ describe("annotation mutation concurrency", () => {
     await act(() => result.current.actions.retryMutation());
     expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1);
   });
+
+  it("undoes a Highlighter stroke immediately when Ctrl+Z is pressed while create is still saving (#422)", async () => {
+    let resolveCreate!: (value: unknown) => void;
+    createAnnotationAction.mockReturnValue(
+      new Promise((next) => {
+        resolveCreate = next;
+      }),
+    );
+
+    const highlighterStroke = {
+      ...stroke,
+      color: "#facc15",
+      opacity: 0.4,
+      widthPx: 20,
+    };
+    const apply = vi.fn().mockImplementation(async (_direction, command) => ({
+      ok: true as const,
+      command,
+    }));
+
+    const { result } = renderHook(() => {
+      const gate = useAnnotationMutationGate();
+      const history = useUndoStack<{ annotationId: string }>({
+        walkthroughId,
+        ownsActiveViewer: true,
+        apply,
+        mutationGate: gate,
+      });
+      const actions = useStrokeAnnotationActions({
+        walkthroughId,
+        mutationGate: gate,
+        addOptimisticAnnotation: vi.fn(),
+        replaceOptimisticAnnotation: vi.fn(),
+        removeOptimisticAnnotation: vi.fn(),
+        markAnnotationDeleted: vi.fn(),
+        restoreAnnotationDeleted: vi.fn(),
+        setAnnotationPatch: vi.fn(),
+        onCreateConfirmed: (created) => {
+          history.commit({
+            walkthroughId,
+            undo: { annotationId: created.id },
+            redo: { annotationId: created.id },
+          });
+        },
+      });
+      return { actions, history };
+    }, { wrapper });
+
+    let create!: Promise<boolean>;
+    act(() => {
+      create = result.current.actions.handleStrokeFinalized({
+        pageKey: `${floorId}:0`,
+        floorId,
+        pageIndex: 0,
+        kind: "highlighter",
+        points: highlighterStroke.points,
+        pointerId: 1,
+      });
+    });
+    await waitFor(() => expect(result.current.actions.mutationBusy).toBe(true));
+
+    // User presses Ctrl+Z (even twice rapidly) while createAnnotationAction holds the gate.
+    await act(async () => {
+      await result.current.history.undo();
+      await result.current.history.undo();
+    });
+    expect(apply).not.toHaveBeenCalled();
+
+    // Server confirms the Highlighter stroke -> commit pushes the entry and drains the queued undo once.
+    resolveCreate({
+      ok: true,
+      annotation: {
+        id: annotationId,
+        walkthroughId,
+        floorId,
+        pageIndex: 0,
+        kind: "highlighter",
+        stroke: highlighterStroke,
+        revision: 1,
+        updatedAt: "2026-11-26T00:00:00.000Z",
+      },
+    });
+    await act(() => create);
+
+    await waitFor(() => {
+      expect(apply).toHaveBeenCalledTimes(1);
+    });
+    expect(apply).toHaveBeenCalledWith("undo", {
+      walkthroughId,
+      undo: { annotationId },
+      redo: { annotationId },
+    });
+    await waitFor(() => {
+      expect(result.current.history.canUndo).toBe(false);
+      expect(result.current.history.canRedo).toBe(true);
+    });
+  });
+
+  it("drops a queued undo when an in-flight create fails so an earlier stroke is not undone", async () => {
+    let resolveCreate!: (value: unknown) => void;
+    createAnnotationAction.mockReturnValue(
+      new Promise((next) => {
+        resolveCreate = next;
+      }),
+    );
+    const apply = vi.fn().mockImplementation(async (_direction, command) => ({
+      ok: true as const,
+      command,
+    }));
+
+    const { result } = renderHook(() => {
+      const gate = useAnnotationMutationGate();
+      const history = useUndoStack<{ annotationId: string }>({
+        walkthroughId,
+        ownsActiveViewer: true,
+        apply,
+        mutationGate: gate,
+      });
+      const actions = useStrokeAnnotationActions({
+        walkthroughId,
+        mutationGate: gate,
+        addOptimisticAnnotation: vi.fn(),
+        replaceOptimisticAnnotation: vi.fn(),
+        removeOptimisticAnnotation: vi.fn(),
+        markAnnotationDeleted: vi.fn(),
+        restoreAnnotationDeleted: vi.fn(),
+        setAnnotationPatch: vi.fn(),
+        onCreateConfirmed: (created) => {
+          history.commit({
+            walkthroughId,
+            undo: { annotationId: created.id },
+            redo: { annotationId: created.id },
+          });
+        },
+      });
+      return { actions, history };
+    }, { wrapper });
+
+    // An earlier stroke is already on the undo stack.
+    act(() => {
+      result.current.history.commit({
+        walkthroughId,
+        undo: { annotationId: "earlier-stroke" },
+        redo: { annotationId: "earlier-stroke" },
+      });
+    });
+
+    let create!: Promise<boolean>;
+    act(() => {
+      create = result.current.actions.handleStrokeFinalized({
+        pageKey: `${floorId}:0`,
+        floorId,
+        pageIndex: 0,
+        kind: "highlighter",
+        points: stroke.points,
+        pointerId: 1,
+      });
+    });
+    await waitFor(() => expect(result.current.actions.mutationBusy).toBe(true));
+
+    await act(() => result.current.history.undo());
+
+    // The new stroke fails to save and is rolled back optimistically; earlier stroke must remain untouched.
+    resolveCreate({ ok: false, reason: "Connection interrupted." });
+    await act(() => create);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(apply).not.toHaveBeenCalled();
+    expect(result.current.history.canUndo).toBe(true);
+
+    // Normal Ctrl+Z afterwards still undoes the earlier stroke cleanly.
+    await act(() => result.current.history.undo());
+    expect(apply).toHaveBeenCalledTimes(1);
+    expect(apply).toHaveBeenCalledWith("undo", {
+      walkthroughId,
+      undo: { annotationId: "earlier-stroke" },
+      redo: { annotationId: "earlier-stroke" },
+    });
+  });
 });

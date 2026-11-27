@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCurrentUser } from "@/lib/auth";
+import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
 import { GET, HEAD } from "./route";
 
@@ -7,16 +8,22 @@ vi.mock("@/lib/auth", () => ({
   getCurrentUser: vi.fn(async () => ({ id: "user-1" })),
 }));
 
+vi.mock("@/lib/r2/r2-reads", () => ({
+  resolveR2ProxyReadUrl: vi.fn(async () => null),
+}));
+
 vi.mock("@/utils/supabase/server", () => ({
   createClient: vi.fn(),
 }));
 
 const getCurrentUserMock = vi.mocked(getCurrentUser);
+const resolveR2ProxyReadUrlMock = vi.mocked(resolveR2ProxyReadUrl);
 const createClientMock = vi.mocked(createClient);
 
 describe("floor asset PDF file route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resolveR2ProxyReadUrlMock.mockResolvedValue(null);
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -170,6 +177,119 @@ describe("floor asset PDF file route", () => {
     expect(response.headers.get("content-length")).toBe("100");
     expect(response.headers.get("content-range")).toBeNull();
     expect(response.headers.get("accept-ranges")).toBe("bytes");
+  });
+
+  it("serves PDF bytes from R2 after the user Supabase access check passes", async () => {
+    const download = vi.fn();
+    const createSignedUrl = vi.fn(async () => ({
+      data: { signedUrl: "https://storage.local/signed.pdf" },
+      error: null,
+    }));
+    createClientMock.mockResolvedValue(
+      makeSupabaseClient({ createSignedUrl, download }) as never,
+    );
+    resolveR2ProxyReadUrlMock.mockResolvedValueOnce(
+      "https://acct.r2.cloudflarestorage.com/b/walkthrough-assets/assets/floor.pdf?X-Amz-Signature=r2",
+    );
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response("r2-pdf-bytes", {
+        status: 200,
+        headers: {
+          "content-length": "12",
+          "content-type": "application/pdf",
+        },
+      }),
+    );
+
+    const response = await GET(
+      new Request("http://localhost/api/floor-assets/asset-1/file"),
+      { params: Promise.resolve({ assetId: "asset-1" }) },
+    );
+
+    expect(createSignedUrl).toHaveBeenCalledWith("assets/floor.pdf", 300);
+    expect(resolveR2ProxyReadUrlMock).toHaveBeenCalledWith(
+      "assets/floor.pdf",
+      300,
+    );
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith(
+      "https://acct.r2.cloudflarestorage.com/b/walkthrough-assets/assets/floor.pdf?X-Amz-Signature=r2",
+      { method: "GET", headers: undefined, cache: "no-store" },
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("server-timing")).toContain("r2-fetch;dur=");
+    await expect(response.text()).resolves.toBe("r2-pdf-bytes");
+  });
+
+  it("falls back to Supabase Storage when R2 returns 404 or throws", async () => {
+    const download = vi.fn();
+    const createSignedUrl = vi.fn(async () => ({
+      data: { signedUrl: "https://storage.local/signed.pdf" },
+      error: null,
+    }));
+    createClientMock.mockResolvedValue(
+      makeSupabaseClient({ createSignedUrl, download }) as never,
+    );
+    resolveR2ProxyReadUrlMock.mockResolvedValueOnce(
+      "https://acct.r2.cloudflarestorage.com/b/walkthrough-assets/assets/floor.pdf?X-Amz-Signature=r2",
+    );
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(new Response("missing", { status: 404 }))
+      .mockResolvedValueOnce(
+        new Response("supabase-pdf-bytes", {
+          status: 200,
+          headers: { "content-length": "18" },
+        }),
+      );
+
+    const from404 = await GET(
+      new Request("http://localhost/api/floor-assets/asset-1/file"),
+      { params: Promise.resolve({ assetId: "asset-1" }) },
+    );
+    expect(from404.status).toBe(200);
+    await expect(from404.text()).resolves.toBe("supabase-pdf-bytes");
+    expect(fetch).toHaveBeenNthCalledWith(
+      2,
+      "https://storage.local/signed.pdf",
+      { method: "GET", headers: undefined, cache: "no-store" },
+    );
+
+    vi.mocked(fetch).mockClear();
+    resolveR2ProxyReadUrlMock.mockResolvedValueOnce(
+      "https://acct.r2.cloudflarestorage.com/b/walkthrough-assets/assets/floor.pdf?X-Amz-Signature=r2",
+    );
+    vi.mocked(fetch)
+      .mockRejectedValueOnce(new Error("r2 socket closed"))
+      .mockResolvedValueOnce(
+        new Response("supabase-after-err", { status: 200 }),
+      );
+
+    const fromErr = await GET(
+      new Request("http://localhost/api/floor-assets/asset-1/file"),
+      { params: Promise.resolve({ assetId: "asset-1" }) },
+    );
+    expect(fromErr.status).toBe(200);
+    await expect(fromErr.text()).resolves.toBe("supabase-after-err");
+  });
+
+  it("never touches R2 when user Supabase signing fails", async () => {
+    const download = vi.fn();
+    const createSignedUrl = vi.fn(async () => ({
+      data: null,
+      error: { message: "rls denied" },
+    }));
+    createClientMock.mockResolvedValue(
+      makeSupabaseClient({ createSignedUrl, download }) as never,
+    );
+
+    const response = await GET(
+      new Request("http://localhost/api/floor-assets/asset-1/file"),
+      { params: Promise.resolve({ assetId: "asset-1" }) },
+    );
+
+    expect(response.status).toBe(500);
+    expect(resolveR2ProxyReadUrlMock).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 

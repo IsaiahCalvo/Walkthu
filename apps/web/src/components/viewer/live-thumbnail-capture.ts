@@ -1,7 +1,9 @@
 import {
   clientPointToLocalFraction,
+  isQuarterTurn,
   unturnedScreenSize,
   viewRotationOf,
+  type ViewRotation,
 } from "./page-view-rotation";
 
 /**
@@ -33,6 +35,7 @@ export type PageThumbnailParts = {
   pins: PinMark[];
   width: number;
   height: number;
+  rotation?: ViewRotation;
 };
 
 function cssEscape(value: string) {
@@ -158,6 +161,7 @@ export function findPageThumbnailParts(pageKey: string): PageThumbnailParts | nu
     pins: collectPinMarks(page),
     width,
     height,
+    rotation: viewRotationOf(page),
   };
 }
 
@@ -173,7 +177,7 @@ export function hashString(value: string) {
 
 export function pageThumbnailSignature(
   assetKey: string,
-  parts: Pick<PageThumbnailParts, "strokesSvg" | "pins">,
+  parts: Pick<PageThumbnailParts, "strokesSvg" | "pins" | "rotation">,
 ) {
   const pins = parts.pins
     .map(
@@ -181,7 +185,8 @@ export function pageThumbnailSignature(
         `${pin.xPct.toFixed(4)},${pin.yPct.toFixed(4)},${pin.ring},${pin.fill},${pin.glyph}`,
     )
     .join(";");
-  return hashString(`${assetKey}\n${parts.strokesSvg ?? ""}\n${pins}`);
+  const rot = parts.rotation ? `\nrot:${parts.rotation}` : "";
+  return hashString(`${assetKey}\n${parts.strokesSvg ?? ""}\n${pins}${rot}`);
 }
 
 function loadSvgImage(svg: string): Promise<HTMLImageElement | null> {
@@ -200,7 +205,13 @@ function loadSvgImage(svg: string): Promise<HTMLImageElement | null> {
   });
 }
 
-function drawPin(ctx: CanvasRenderingContext2D, pin: PinMark, w: number, h: number) {
+function drawPin(
+  ctx: CanvasRenderingContext2D,
+  pin: PinMark,
+  w: number,
+  h: number,
+  rotation: ViewRotation,
+) {
   // True to scale a pin is ~4 px here; enlarge so it reads on a Home card.
   const r = Math.max(pin.radiusPct * w, 8);
   const x = pin.xPct * w;
@@ -213,39 +224,59 @@ function drawPin(ctx: CanvasRenderingContext2D, pin: PinMark, w: number, h: numb
   ctx.strokeStyle = pin.ring;
   ctx.stroke();
   if (pin.glyph) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (rotation) ctx.rotate((-rotation * Math.PI) / 180);
     ctx.fillStyle = pin.glyphColor;
     ctx.font = `bold ${Math.round(r * 1.05)}px ui-monospace, monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(pin.glyph.slice(0, 2), x, y + r * 0.04);
+    ctx.fillText(pin.glyph.slice(0, 2), 0, r * 0.04);
+    ctx.restore();
   }
 }
 
 /** Returns a WebP (or JPEG) data URL, or null when the page is not drawable. */
 export async function drawPageThumbnail(parts: PageThumbnailParts) {
   if (!parts.base) return null;
+  const rotation: ViewRotation = parts.rotation ?? 0;
   const scale = LIVE_THUMBNAIL_MAX_SIDE_PX / Math.max(parts.width, parts.height);
-  const w = Math.max(1, Math.round(parts.width * scale));
-  const h = Math.max(1, Math.round(parts.height * scale));
+  const rawW = Math.max(1, Math.round(parts.width * scale));
+  const rawH = Math.max(1, Math.round(parts.height * scale));
+  const quarter = isQuarterTurn(rotation);
+  const outW = quarter ? rawH : rawW;
+  const outH = quarter ? rawW : rawH;
   const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = outW;
+  canvas.height = outH;
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) return null;
   try {
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(parts.base, 0, 0, w, h);
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.save();
+    if (rotation === 90) {
+      ctx.translate(outW, 0);
+      ctx.rotate(Math.PI / 2);
+    } else if (rotation === 180) {
+      ctx.translate(outW, outH);
+      ctx.rotate(Math.PI);
+    } else if (rotation === 270) {
+      ctx.translate(0, outH);
+      ctx.rotate((Math.PI * 3) / 2);
+    }
+    ctx.drawImage(parts.base, 0, 0, rawW, rawH);
     if (parts.strokesSvg) {
       const strokes = await loadSvgImage(parts.strokesSvg);
-      if (strokes) ctx.drawImage(strokes, 0, 0, w, h);
+      if (strokes) ctx.drawImage(strokes, 0, 0, rawW, rawH);
     }
-    for (const pin of parts.pins) drawPin(ctx, pin, w, h);
+    for (const pin of parts.pins) drawPin(ctx, pin, rawW, rawH, rotation);
+    ctx.restore();
     let src = canvas.toDataURL("image/webp", WEBP_QUALITY);
     if (!src.startsWith("data:image/webp")) {
       src = canvas.toDataURL("image/jpeg", WEBP_QUALITY);
     }
-    return { src, width: w, height: h };
+    return { src, width: outW, height: outH, rotation };
   } catch {
     // A cross-origin image tainted the canvas; keep the server preview.
     return null;

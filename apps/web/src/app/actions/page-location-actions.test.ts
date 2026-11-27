@@ -122,4 +122,30 @@ describe("savePageLocationAction", () => {
       reason: "Page not found.",
     });
   });
+
+  it("saves Building, Wing, and Floor on added blank pages with pageIndex > 1,000,000 (#391)", async () => {
+    const fake = client({ floor: { id: floorId }, existing: null });
+    vi.mocked(createClient).mockResolvedValue(fake.client as never);
+
+    const result = await savePageLocationAction({
+      walkthroughId,
+      floorId,
+      pageIndex: 1_000_001,
+      building: "Numbat Hall",
+      wing: "West",
+      floorLabel: "Level 2",
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      location: { building: "Numbat Hall", wing: "West", floorLabel: "Level 2" },
+    });
+    const insert = fake.calls.find((call) => call.op === "insert");
+    expect(insert?.payload).toMatchObject({
+      page_index: 1_000_001,
+      building: "Numbat Hall",
+      wing: "West",
+      floor_label: "Level 2",
+    });
+  });
 });

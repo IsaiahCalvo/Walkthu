@@ -28,8 +28,11 @@ export function useViewerTouchNavigation({ viewportRef, transformRef, viewportSi
       getTransform: () => transformRef.current,
       applyTransform: next => {
         notifyViewerInteraction();
-        const viewport = viewportSizeRef.current, layer = layerNaturalRef.current;
-        applyLiveTransform(clampTransform(next, viewport.w, viewport.h, layer.w, layer.h));
+        const vw = viewportRef.current?.clientWidth || viewportSizeRef.current.w;
+        const vh = viewportRef.current?.clientHeight || viewportSizeRef.current.h;
+        const layer = layerNaturalRef.current;
+        const overscrollX = vw > 0 && vw < 640 ? 96 : 0;
+        applyLiveTransform(clampTransform(next, vw, vh, layer.w, layer.h, overscrollX));
         setZoomMode("custom");
       },
     });

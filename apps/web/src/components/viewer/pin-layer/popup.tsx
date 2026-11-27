@@ -94,6 +94,7 @@ export type PopupProps = {
   activeRecording?: AudioRecordingRecord | null;
   latestCompletedRecording?: AudioRecordingRecord | null;
   audioRanges?: ReadonlyArray<AudioRangeRecord>;
+  audioLoaded?: boolean;
   playbackSeekRef?: React.MutableRefObject<((nodeId: string) => void) | null>;
   /** Template node types the user can switch this node to. */
   nodeTypes?: readonly NodeTypeRecord[];
@@ -117,6 +118,7 @@ export function Popup({
   activeRecording = null,
   latestCompletedRecording = null,
   audioRanges = [],
+  audioLoaded = true,
   playbackSeekRef,
   nodeTypes = [],
   templates,
@@ -358,6 +360,7 @@ export function Popup({
                     audioError={audioError}
                     audioFileInputRef={audioFileInputRef}
                     audioRanges={audioRanges}
+                    audioLoaded={audioLoaded}
                     audioRecording={audioRecording}
                     audioUploading={audioUploading}
                     pendingAudioPreview={pendingAudioPreview}

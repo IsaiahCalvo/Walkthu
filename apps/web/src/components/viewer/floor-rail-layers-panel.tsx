@@ -144,26 +144,13 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
             return (
               <div
                 key={layer.id}
-                role="radio"
-                aria-checked={active}
-                tabIndex={0}
                 data-layer-id={layer.id}
-                onClick={() => setActiveLayer(walkthroughId, layer.id)}
-                onKeyDown={(event) => {
-                  if ((event.key === "Enter" || event.key === " ") && !editing) {
-                    event.preventDefault();
-                    setActiveLayer(walkthroughId, layer.id);
-                  }
-                }}
-                onDoubleClick={() => startRename(layer)}
                 // The app's one selected fill, as in the annotation list. Hover
-                // never repaints the selected row; a press still shows. A
-                // role="radio" row sits outside the shared button rule in
-                // globals.css, so it carries its own hover and press.
+                // never repaints the selected row; a press still shows.
                 className={`group flex min-h-9 items-center gap-1 rounded-md px-1 text-[13px] transition-colors duration-[var(--motion-state)] ease-[var(--ease-state)] pointer-coarse:min-h-11 ${
                   active
-                    ? "cursor-default bg-[var(--bg-elev-3)] active:bg-[var(--state-pressed)]"
-                    : "cursor-pointer hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)]"
+                    ? "bg-[var(--bg-elev-3)]"
+                    : "hover:bg-[var(--state-hover)]"
                 }`}
                 style={{ color: layer.visible ? "var(--text-primary)" : "var(--text-muted)" }}
               >
@@ -173,11 +160,10 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                   aria-pressed={!layer.visible}
                   title={layer.visible ? "Hide" : "Show"}
                   disabled={readOnly}
-                  onClick={(event) => {
-                    event.stopPropagation();
+                  onClick={() => {
                     commit((current) => setLayerVisible(current, layer.id, !layer.visible));
                   }}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)]"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--text-muted)] disabled:cursor-not-allowed disabled:text-[var(--text-off)]"
                 >
                   <EyeIcon open={layer.visible} />
                 </button>
@@ -188,7 +174,6 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                     value={draftName}
                     maxLength={80}
                     onFocus={(event) => event.target.select()}
-                    onClick={(event) => event.stopPropagation()}
                     onChange={(event) => setDraftName(event.target.value)}
                     onBlur={finishRename}
                     onKeyDown={(event) => {
@@ -199,7 +184,19 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                     className="min-w-0 flex-1 rounded border border-[var(--accent)] bg-[var(--bg-elev-1)] px-1 py-[2px] text-[13px] text-[var(--text-primary)] outline-none"
                   />
                 ) : (
-                  <span className="min-w-0 flex-1 truncate">{layer.name}</span>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    data-plain-states=""
+                    onClick={() => setActiveLayer(walkthroughId, layer.id)}
+                    onDoubleClick={() => startRename(layer)}
+                    className={`min-w-0 flex-1 truncate rounded py-1 text-left ${
+                      active ? "cursor-default" : "cursor-pointer"
+                    }`}
+                  >
+                    {layer.name}
+                  </button>
                 )}
                 {!readOnly && !editing ? (
                   <span className="flex shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100">
@@ -207,10 +204,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                       type="button"
                       aria-label={`Rename ${layer.name}`}
                       title="Rename"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        startRename(layer);
-                      }}
+                      onClick={() => startRename(layer)}
                       className="flex h-7 w-7 items-center justify-center rounded"
                     >
                       <RailIcon name="edit" size={14} color="var(--text-muted)" />
@@ -220,10 +214,7 @@ export function LayersPanel({ walkthroughId, readOnly = false }: { walkthroughId
                         type="button"
                         aria-label={`Delete ${layer.name}`}
                         title="Delete"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          handleDelete(layer);
-                        }}
+                        onClick={() => handleDelete(layer)}
                         className="flex h-7 w-7 items-center justify-center rounded"
                       >
                         <RailIcon name="trash" size={14} color="var(--text-muted)" />
