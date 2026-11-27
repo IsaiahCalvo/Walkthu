@@ -66,7 +66,8 @@ export function useAnnotationHistoryActions({
       const payload = command[direction];
       for (const change of payload.changes) applyOptimistic(change);
 
-      let result: Awaited<ReturnType<typeof mutateSavedAnnotationsAction>>;
+      let result: Awaited<ReturnType<typeof mutateSavedAnnotationsAction>> | null =
+        null;
       try {
         result = await mutateSavedAnnotationsAction({
           walkthroughId,
@@ -76,9 +77,18 @@ export function useAnnotationHistoryActions({
       } catch {
         result = { ok: false, reason: "Connection interrupted." };
       }
-      if (!result.ok) {
+      if (
+        !result ||
+        !result.ok ||
+        !Array.isArray(result.annotations) ||
+        result.annotations.length !== payload.changes.length
+      ) {
         for (const change of payload.changes) rollback(change);
-        onFailure?.(result.reason);
+        onFailure?.(
+          result && !result.ok && typeof result.reason === "string"
+            ? result.reason
+            : "Save failed.",
+        );
         return { ok: false } as const;
       }
 

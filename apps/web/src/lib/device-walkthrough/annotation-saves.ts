@@ -19,6 +19,42 @@ import { updateDeviceWalkthrough } from "./store";
 
 const NOT_KEPT = "This change could not be kept on this device.";
 
+export const ANNOTATION_SAVE_TIMEOUT_MS = 20_000;
+export const ANNOTATION_SAVE_TIMEOUT_REASON = "Save timed out. Try again.";
+
+type ServerActionFailure = { ok: false; reason: string };
+
+function isActionOutcome(value: unknown): value is { ok: boolean } {
+  return Boolean(
+    value &&
+      typeof value === "object" &&
+      typeof (value as { ok?: unknown }).ok === "boolean",
+  );
+}
+
+async function withAnnotationSaveTimeout<T extends { ok: boolean }>(
+  call: Promise<T>,
+  timeoutMs: number = ANNOTATION_SAVE_TIMEOUT_MS,
+): Promise<T | ServerActionFailure> {
+  const pending = Promise.resolve(call);
+  // Avoid unhandled rejections if the underlying server call rejects after timeout.
+  pending.catch(() => undefined);
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  try {
+    const outcome = await Promise.race([
+      pending,
+      new Promise<ServerActionFailure>((resolve) => {
+        timer = setTimeout(() => {
+          resolve({ ok: false, reason: ANNOTATION_SAVE_TIMEOUT_REASON });
+        }, timeoutMs);
+      }),
+    ]);
+    return isActionOutcome(outcome) ? outcome : { ok: false, reason: "Save failed." };
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
+}
+
 function walkthroughIdOf(input: unknown): string | null {
   const id = (input as { walkthroughId?: unknown } | null)?.walkthroughId;
   return typeof id === "string" ? id : null;
@@ -30,7 +66,9 @@ function newId(): string {
 export async function createAnnotationAction(
   input: CreateAnnotationInput,
 ): Promise<CreateAnnotationResult> {
-  if (!isDeviceWalkthrough(input?.walkthroughId)) return createAnnotationOnServer(input);
+  if (!isDeviceWalkthrough(input?.walkthroughId)) {
+    return withAnnotationSaveTimeout(createAnnotationOnServer(input));
+  }
   const annotationId = input.annotationId ?? newId();
   const saved = await updateDeviceWalkthrough(input.walkthroughId, (file) =>
     applyAnnotationMutation(file, {
@@ -69,7 +107,9 @@ export async function createAnnotationAction(
 
 export async function mutateSavedAnnotationsAction(input: unknown): Promise<AnnotationMutationResult> {
   const walkthroughId = walkthroughIdOf(input);
-  if (!walkthroughId || !isDeviceWalkthrough(walkthroughId)) return mutateSavedAnnotationsOnServer(input);
+  if (!walkthroughId || !isDeviceWalkthrough(walkthroughId)) {
+    return withAnnotationSaveTimeout(mutateSavedAnnotationsOnServer(input));
+  }
   const saved = await updateDeviceWalkthrough(walkthroughId, (file) => applyAnnotationMutation(file, input));
   return saved ?? { ok: false, reason: NOT_KEPT };
 }

@@ -605,4 +605,84 @@ describe("useStrokeAnnotationActions", () => {
       expect.objectContaining({ revision: 6 }),
     );
   });
+
+  it("releases mutationBusy and unblocks drawing when a partial-erase save times out (#423, #424)", async () => {
+    vi.useFakeTimers();
+    try {
+      mutateSavedAnnotationsAction.mockReturnValueOnce(new Promise(() => {}));
+      const { result, state } = renderActions();
+
+      let pendingErase!: Promise<void>;
+      act(() => {
+        pendingErase = result.current.handlePartialErase([
+          { annotation: annotation(), stroke: next },
+        ]);
+      });
+      expect(result.current.mutationBusy).toBe(true);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(20_000);
+        await pendingErase;
+      });
+
+      expect(result.current.mutationBusy).toBe(false);
+      expect(state.setAnnotationPatch).toHaveBeenLastCalledWith(
+        annotationId,
+        expect.objectContaining({ stroke: previous, revision: 5 }),
+      );
+      expect(result.current.mutationError?.message).toMatch(/timed out/i);
+      expect(result.current.mutationError?.retryable).toBe(true);
+
+      // Pen/Highlighter drawing works immediately after timeout recovery.
+      createAnnotationAction.mockResolvedValueOnce({
+        ok: true,
+        annotation: {
+          id: secondAnnotationId,
+          walkthroughId,
+          floorId,
+          pageIndex: 0,
+          kind: "highlighter",
+          stroke: next,
+          revision: 1,
+          updatedAt: "saved-after-timeout",
+        },
+      });
+      let drew = false;
+      await act(async () => {
+        drew = await result.current.handleStrokeFinalized({
+          pageKey: `${floorId}:0`,
+          floorId,
+          pageIndex: 0,
+          kind: "highlighter",
+          points: next.points,
+          pointerId: 2,
+        });
+      });
+      expect(drew).toBe(true);
+      expect(result.current.mutationBusy).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("rolls back instead of queuing offline on a Next.js 504 unexpected server response (#424)", async () => {
+    window.localStorage.clear();
+    mutateSavedAnnotationsAction.mockRejectedValueOnce(
+      new Error("An unexpected response was received from the server."),
+    );
+    const { result, state } = renderActions();
+    await act(() =>
+      result.current.handlePartialErase([{ annotation: annotation(), stroke: next }]),
+    );
+    expect(result.current.mutationBusy).toBe(false);
+    expect(state.setAnnotationPatch).toHaveBeenLastCalledWith(
+      annotationId,
+      expect.objectContaining({ stroke: previous, revision: 5 }),
+    );
+    expect(result.current.mutationError?.retryable).toBe(true);
+    expect(result.current.mutationError?.message).not.toMatch(/kept on this device/i);
+    expect(
+      window.localStorage.getItem(`walkthru:pending-mark-changes:${walkthroughId}`),
+    ).toBeNull();
+  });
 });
