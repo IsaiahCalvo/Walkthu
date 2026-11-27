@@ -413,6 +413,7 @@ export function PinLayer({
             activeRecording={activeRecording}
             latestCompletedRecording={latestCompletedRecording}
             audioRanges={audioRanges}
+            audioLoaded={notesLoaded}
             playbackSeekRef={playbackSeekRef}
             nodeTypes={nodeTypes}
             templates={templates}
@@ -498,6 +499,7 @@ export function PinLayer({
         activeRecording={activeRecording}
         latestCompletedRecording={latestCompletedRecording}
         audioRanges={audioRanges}
+        audioLoaded={notesLoaded}
         playbackSeekRef={playbackSeekRef}
         portalRootId={pinSidebarRootId}
       />

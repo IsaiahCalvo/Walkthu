@@ -146,7 +146,8 @@ export function HomeTabContent({
   );
 
   useEffect(() => {
-    const next = parseHomeSection(searchParams?.get("section"));
+    const rawSection = searchParams?.get("section");
+    const next = rawSection === null ? "home" : parseHomeSection(rawSection);
     if (!next) return;
     return deferStateSync(() => {
       setHomeSection(next);
@@ -157,6 +158,14 @@ export function HomeTabContent({
   function selectHomeSection(next: HomeSection) {
     if (next === "templates") setHasOpenedTemplates(true);
     setHomeSection(next);
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    if (next === "home") {
+      params.delete("section");
+    } else {
+      params.set("section", next);
+    }
+    const query = params.toString();
+    router.replace?.(query ? `/?${query}` : "/", { scroll: false });
   }
 
   useEffect(() => {

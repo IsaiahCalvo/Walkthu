@@ -43,6 +43,7 @@ type PinSidebarPanelProps = {
   activeRecording: AudioRecordingRecord | null;
   latestCompletedRecording: AudioRecordingRecord | null;
   audioRanges: ReadonlyArray<AudioRangeRecord>;
+  audioLoaded?: boolean;
   playbackSeekRef?: MutableRefObject<((nodeId: string) => void) | null>;
   toolbarLoadout?: ToolbarLoadout;
   toolbarLoadoutLockedByUser?: boolean;
@@ -73,6 +74,7 @@ export function PinSidebarPanel({
   activeRecording,
   latestCompletedRecording,
   audioRanges,
+  audioLoaded = true,
   playbackSeekRef,
   toolbarLoadout,
   toolbarLoadoutLockedByUser,
@@ -186,6 +188,7 @@ export function PinSidebarPanel({
                 activeRecording={activeRecording}
                 latestCompletedRecording={latestCompletedRecording}
                 audioRanges={audioRanges}
+                audioLoaded={audioLoaded}
                 onSeekToMs={() => playbackSeekRef?.current?.(node.id)}
               />
             </section>
