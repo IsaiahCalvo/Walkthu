@@ -71,12 +71,14 @@ export function HeicRenderer({ signedUrl, alt }: Props) {
   }
 
   if (!pngBlobUrl) {
-    // Plan 02-12 FIX 3 — shimmer placeholder while heic-decode chunks down +
-    // the worker decodes the bitmap. Sized to mirror the PDF/image shimmers.
+    // A still box holds the room while heic-decode downloads and the worker
+    // decodes the bitmap: no fake page, no pulse (Survey, KAL-850). The
+    // viewer's thin opening bar shows above it.
     return (
       <div
         data-testid="heic-shimmer"
-        className="animate-pulse rounded bg-[var(--bg-elev-1)]"
+        data-opening-placeholder="true"
+        aria-hidden="true"
         style={{ width: 612, height: 792 }}
       />
     );

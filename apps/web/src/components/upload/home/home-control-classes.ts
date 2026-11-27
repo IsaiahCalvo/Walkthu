@@ -64,3 +64,7 @@ export const PAGE_COUNT = "text-[12px] leading-[1.4] text-[var(--ink-muted)]";
 export const LABEL = "text-[11px] font-semibold leading-[1.4] text-[var(--ink-muted)]";
 // The panel that holds a page's list: a card on the ground, as Survey's is.
 export const PAGE_CARD = "rounded-[10px] border border-[var(--rule)] bg-[var(--paper)]";
+
+/** Home's list columns: thumbnail, name, status, nodes, photos, audio, last edited, menu. */
+export const LIST_COLUMNS =
+  "grid-cols-[88px_minmax(0,1fr)_88px_64px_64px_64px_88px_44px] max-sm:grid-cols-[72px_minmax(0,1fr)_44px]";

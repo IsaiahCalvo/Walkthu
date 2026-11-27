@@ -14,6 +14,7 @@ import type { SheetEntry } from "./floor-rail-model";
 import { TOUCH_MENU_ROW_PX, useTouchLongPress, type LongPress } from "./touch-long-press";
 import { useReorderGlide } from "@/lib/drag-motion";
 import { reopenRailAfterReload } from "./viewer-session";
+import { PaperSweep } from "@/components/skeleton/skeleton";
 
 const FONT_FAMILY =
   "var(--font-geist-sans), system-ui, sans-serif";
@@ -110,9 +111,10 @@ function SheetThumbnail({
       ) : entry.blank ? (
         <div data-blank-thumbnail className="absolute inset-0" />
       ) : (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] text-[var(--text-muted)]">
-          Loading...
-        </div>
+        // Survey (owner 2026-10-01): no "Loading..." words. A page not drawn
+        // yet is the plain white paper in its own shape with a faint still
+        // tint (KAL-850); its picture lands in it a moment later.
+        <PaperSweep />
       )}
     </div>
   );

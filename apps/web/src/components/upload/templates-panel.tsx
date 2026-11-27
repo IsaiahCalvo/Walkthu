@@ -17,6 +17,7 @@ import { useTemplateIconUpload } from "./templates/use-template-icon-upload";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import { DIALOG_SCRIM } from "@/components/dialog-look";
 import { DialogCloseButton } from "@/components/dialog-close-button";
+import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/skeleton";
 
 type Props = {
   templates: TemplateRecord[];
@@ -677,11 +678,6 @@ function IncomingTemplateShares({
         >
           Shared with me
         </p>
-        {loading ? (
-          <span className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
-            Loading
-          </span>
-        ) : null}
       </div>
       {shares.length > 0 ? (
         <div className="mt-3 grid gap-2">
@@ -720,7 +716,25 @@ function IncomingTemplateShares({
             </div>
           ))}
         </div>
-      ) : loading ? null : (
+      ) : loading ? (
+        // Survey's still rows shaped like the share rows (KAL-850), no word.
+        <Skeleton label="Loading shared templates…" className="mt-3 grid gap-2">
+          {[0, 1].map((i) => (
+            <div
+              key={i}
+              aria-hidden="true"
+              className="flex h-[46px] items-center justify-between gap-3 rounded-[6px] border px-3"
+              style={{ borderColor: "var(--rule)" }}
+            >
+              <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <SkeletonBlock w={skeletonWidth(i, 0.7)} h={11} />
+                <SkeletonBlock w={skeletonWidth(i + 3, 0.45)} h={8} />
+              </span>
+              <SkeletonBlock w={58} h={24} style={{ borderRadius: 6 }} />
+            </div>
+          ))}
+        </Skeleton>
+      ) : (
         <p className="mt-2 text-[13px]" style={{ color: "var(--ink-muted)" }}>
           No pending shares.
         </p>
