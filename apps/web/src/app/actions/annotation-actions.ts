@@ -18,6 +18,7 @@ import {
 import type { WalkthroughAccess } from "@/lib/walkthrough-access";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
+import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 type WritableAnnotationAccess = WalkthroughAccess & {
@@ -360,7 +361,7 @@ function mutationErrorReason(error: unknown): string {
     error && typeof error === "object" && "message" in error
       ? String(error.message)
       : "";
-  if (code === "40001") return "Annotation changed. Refresh and try again.";
+  if (isRevisionConflictCode(code)) return "Annotation changed. Refresh and try again.";
   if (code === "42501" || code === "P0002") return "Annotation unavailable.";
   if (code === "22023") return "Invalid annotation mutation.";
   if (

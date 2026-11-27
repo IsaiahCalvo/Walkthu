@@ -11,6 +11,7 @@ import {
 import { copyPageLocation } from "@/lib/page-locations";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
+import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 
 export type SavePageOrderResult =
   | { ok: true; order: PageOrderReference[]; revision: number }
@@ -267,7 +268,7 @@ export async function copyPageAction(input: {
     return {
       ok: false,
       reason:
-        error?.code === "40001"
+        isRevisionConflictCode(error?.code)
           ? "The page changed while copying. Reload and try again."
           : "Could not copy the page. Try again.",
     };

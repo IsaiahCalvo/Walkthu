@@ -17,6 +17,7 @@ import {
 } from "@/lib/imported-pdf-annotation-edit-contract";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { createClient } from "@/utils/supabase/server";
+import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 
 export type CommitImportedPdfAnnotationEditsInput = {
   walkthroughId: string;
@@ -256,7 +257,7 @@ export async function commitImportedPdfAnnotationEditsAction(
         p_native_operations: [],
         p_imported_groups: [{ ...scope, edits }],
       });
-      if (error?.code === "40001") {
+      if (isRevisionConflictCode(error?.code)) {
         const latest = await loadCurrent(flatEdits.map((edit) => edit.sourceId));
         const currentEdits: ImportedPdfAnnotationConflictState[] = flatEdits.map(({ sourceId }) => {
           const edit = latest.get(sourceId);

@@ -14,6 +14,7 @@ import {
   type DuplicateSourceRows,
 } from "@/lib/walkthrough-duplicate";
 import { createClient } from "@/utils/supabase/server";
+import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 
 export type DuplicateWalkthroughResult =
   | { ok: true; walkthroughId: string; name: string }
@@ -253,7 +254,7 @@ export async function duplicateWalkthroughAction(input: {
       );
     }
     return undo(
-      error?.code === "40001"
+      isRevisionConflictCode(error?.code)
         ? "The walkthrough changed while copying. Try again."
         : FAILED,
     );

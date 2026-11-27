@@ -32,6 +32,7 @@ import {
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { authorizeWalkthroughAction } from "@/lib/walkthrough-action-access";
 import { deriveTranscriptCorrectionCandidates } from "@/lib/transcript-cleanup";
+import { isRevisionConflictCode } from "@/lib/postgres-conflict";
 
 export type TranscribeWalkthroughAudioInput = {
   walkthroughId: string;
@@ -426,7 +427,7 @@ async function commitTranscriptCueEdit(
       return {
         ok: false,
         reason:
-          commitError?.code === "40001" ||
+          isRevisionConflictCode(commitError?.code) ||
           commitError?.message?.includes("revision conflict")
             ? "Transcript changed. Refresh and try again."
             : "Could not save transcript.",

@@ -515,7 +515,7 @@ describe("KAL-351 annotation mutation migration", () => {
           update(FIRST, 1, canonicalStroke),
           update(SECOND, 9, canonicalStroke),
         ],
-        code: "40001",
+        code: "PT409",
       },
       { operations: [update(FOREIGN, 1, canonicalStroke)], code: "P0002" },
       { operations: [update(DELETED, 1, canonicalStroke)], code: "P0002" },
@@ -755,7 +755,7 @@ describe("KAL-352 annotation create and restore migration", () => {
         operations: [
           { type: "restore", annotationId: DELETED, expectedRevision: 9 },
         ],
-        code: "40001",
+        code: "PT409",
       },
       {
         operations: [
@@ -1063,6 +1063,12 @@ function kal352MigrationFileName(): string | undefined {
   );
 }
 
+function conflictCodeMigrationFileName(): string | undefined {
+  return readdirSync(join(repoRoot, "supabase/migrations")).find((name) =>
+    name.endsWith("_conflicts_without_postgrest_retry.sql"),
+  );
+}
+
 function kal358MigrationFileName(): string | undefined {
   return readdirSync(join(repoRoot, "supabase/migrations")).find((name) =>
     name.endsWith("_kal_358_rpc_invoker_entrypoint.sql"),
@@ -1121,6 +1127,14 @@ async function deployedDatabase(): Promise<PGlite> {
   await database.exec(
     readFileSync(
       join(repoRoot, "supabase/migrations", kal358Migration),
+      "utf8",
+    ),
+  );
+  const conflictCodeMigration = conflictCodeMigrationFileName();
+  if (!conflictCodeMigration) throw new Error("PT409 conflict migration missing");
+  await database.exec(
+    readFileSync(
+      join(repoRoot, "supabase/migrations", conflictCodeMigration),
       "utf8",
     ),
   );
