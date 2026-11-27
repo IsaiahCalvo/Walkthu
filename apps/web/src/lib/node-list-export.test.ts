@@ -125,6 +125,27 @@ describe("buildNodeListRows", () => {
     const door = buildNodeListRows(input())[0];
     expect(door.slice(10)).toEqual(["", "0", "0", "0", "", ""]);
   });
+
+  it("uses the renamed walkthroughName in the Plan column for a single-floor walk (#376)", () => {
+    const singleFloor = buildNodeListRows(
+      input({
+        walkthroughName: "Zorvel long name test",
+        floors: [
+          { id: "f1", name: "Pass14 Delete QA", level_index: 0, active_asset_id: null, floor_assets: [] },
+        ],
+        nodes: [
+          { id: "n1", floor_id: "f1", nodeTypeId: null, title: "Door", pageIndex: 0, xPct: 0.2, yPct: 0.3, updated_at: "" },
+        ],
+      }),
+    );
+    expect(singleFloor[0]?.[2]).toBe("Zorvel long name test");
+
+    const multiFloor = buildNodeListRows(
+      input({ walkthroughName: "Renamed Campus" }),
+    );
+    expect(multiFloor[0]?.[2]).toBe("Level 1");
+    expect(multiFloor[2]?.[2]).toBe("Level 2");
+  });
 });
 
 describe("csv helpers", () => {

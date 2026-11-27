@@ -140,7 +140,7 @@ export function PopupAudioTabPanel({
           {audioError}
         </div>
       )}
-      {(hasAudio || audioRecording || audioUploading || pendingAudioPreview) && (
+      {(hasAudio || audioRecording || audioUploading || pendingAudioPreview) ? (
         <AudioCarousel
           items={nodeAudio}
           thumbSize="compact"
@@ -150,7 +150,15 @@ export function PopupAudioTabPanel({
           recording={audioCarouselRecording}
           onDeleted={onAudioDeleted}
         />
-      )}
+      ) : !audioLoaded && (activeRecording || latestCompletedRecording) ? (
+        <div
+          role="status"
+          data-testid="popup-audio-loading"
+          className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
+        >
+          Loading audio…
+        </div>
+      ) : null}
       <AudioRangeControls
         nodeId={nodeId}
         activeRecording={activeRecording}

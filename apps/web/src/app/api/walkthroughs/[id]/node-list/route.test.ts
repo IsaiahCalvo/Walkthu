@@ -66,7 +66,7 @@ describe("node list download", () => {
     expect(from).toHaveBeenCalledWith("transcript_cues");
     expect(cueQuery.eq).toHaveBeenCalledWith("transcript_id", "clean");
     const text = await response.text();
-    expect(text).toContain("Camera 1");
+    expect(text).toContain("Camera 1,,West Wing,1");
     expect(text).toContain("Here it is.");
   });
 

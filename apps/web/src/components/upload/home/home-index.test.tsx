@@ -206,6 +206,14 @@ describe("HomeIndex", () => {
     expect(screen.queryByText("No walkthroughs match.")).toBeNull();
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 walkthroughs");
 
+    fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: "   " } });
+    expect(screen.queryByText("No walkthroughs match.")).toBeNull();
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("3 walkthroughs");
+
+    fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: " Pass28 " } });
+    expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("2 of 3 walkthroughs");
+
+    fireEvent.change(screen.getByPlaceholderText("Search walkthroughs"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Draft" }));
     expect(screen.getByTestId("home-walkthrough-count").textContent).toBe("1 of 3 walkthroughs");
   });
