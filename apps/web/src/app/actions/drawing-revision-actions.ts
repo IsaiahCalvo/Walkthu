@@ -18,6 +18,7 @@ import {
   pagesInUseMessage,
   type DrawingVersion,
 } from "@/lib/drawing-revisions";
+import { resolveR2ReadUrl } from "@/lib/r2/r2-reads";
 import { createClient } from "@/utils/supabase/server";
 
 // Drawing revisions (KAL-600), after Survey's "Upload as new version": a new
@@ -442,5 +443,8 @@ export async function openDrawingVersionAction(input: {
     .from(BUCKET)
     .createSignedUrl(asset.storage_path as string, 600);
   if (error || !data?.signedUrl) return { ok: false, reason: "Couldn’t open this version." };
-  return { ok: true, url: data.signedUrl };
+  const r2Url = await resolveR2ReadUrl(asset.storage_path as string, 600).catch(
+    () => null,
+  );
+  return { ok: true, url: r2Url ?? data.signedUrl };
 }

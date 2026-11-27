@@ -74,6 +74,9 @@ export type StorageUrlSignerOptions = {
   // PDF links from the Cloudflare R2 copy (KAL-547). Asked only after the
   // user's own client signed the same path, which is the access check.
   pdfR2Link?: (storagePath: string) => Promise<string | null>;
+  // Photo/media/icon links from the Cloudflare R2 copy, asked only after
+  // Storage signs the same path.
+  mediaR2Link?: (storagePath: string) => Promise<string | null>;
 };
 
 export function createStorageUrlSigner(
@@ -95,8 +98,11 @@ export function createStorageUrlSigner(
       flushScheduled: boolean;
     }
   >();
+  const mediaCache = new Map<string, Promise<SignedStorageUrl>>();
   const pdfR2Link =
     options.pdfR2Link ?? createR2ReadResolver(SIGNED_PDF_URL_TTL_SECONDS);
+  const mediaR2Link =
+    options.mediaR2Link ?? createR2ReadResolver(signedUrlTtlSeconds);
   let clientPromise: Promise<StorageClient> | null = client
     ? Promise.resolve(client)
     : null;
@@ -158,7 +164,21 @@ export function createStorageUrlSigner(
   }
 
   function signedMediaUrlWithExpiry(storagePath: string) {
-    return signedStorageUrlWithExpiry(storagePath, signedUrlTtlSeconds);
+    const cached = mediaCache.get(storagePath);
+    if (cached) return cached;
+
+    const promise = (async () => {
+      const signed = await signedStorageUrlWithExpiry(
+        storagePath,
+        signedUrlTtlSeconds,
+      );
+      if (!signed.signedUrl) return signed;
+      const r2Url = await mediaR2Link(storagePath).catch(() => null);
+      if (r2Url) return { ...signed, signedUrl: r2Url };
+      return signed;
+    })();
+    mediaCache.set(storagePath, promise);
+    return promise;
   }
 
   async function signedMediaUrl(storagePath: string) {

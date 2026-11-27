@@ -1,11 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { GET, HEAD } from "./route";
+
+vi.mock("@/lib/r2/r2-reads", () => ({
+  resolveR2ProxyReadUrl: vi.fn(async () => null),
+}));
 
 vi.mock("@/lib/supabase-admin", () => ({
   createSupabaseAdminClient: vi.fn(),
 }));
 
+const resolveR2ProxyReadUrlMock = vi.mocked(resolveR2ProxyReadUrl);
 const createSupabaseAdminClientMock = vi.mocked(createSupabaseAdminClient);
 const STORAGE_PATH =
   "owner-1/walkthroughs/walk-1/global-media/media-1.jpg";
@@ -13,6 +19,7 @@ const STORAGE_PATH =
 describe("public shared asset proxy", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resolveR2ProxyReadUrlMock.mockResolvedValue(null);
   });
 
   afterEach(() => {
@@ -289,6 +296,94 @@ describe("public shared asset proxy", () => {
         headers: { Range: "bytes=0-0" },
       }),
     );
+  });
+
+  it("serves shared photos and PDFs directly from R2 after share RPC validates the path", async () => {
+    const createSignedUrl = vi.fn();
+    createSupabaseAdminClientMock.mockReturnValue({
+      rpc: vi.fn(async () => ({ data: shareBundle(), error: null })),
+      storage: { from: vi.fn(() => ({ createSignedUrl })) },
+    } as never);
+    resolveR2ProxyReadUrlMock.mockResolvedValueOnce(
+      "https://acct.r2.cloudflarestorage.com/b/walkthrough-assets/shared-photo.jpg?X-Amz-Signature=ok",
+    );
+    const fetchMock = vi.fn(async () =>
+      new Response("r2-image-bytes", {
+        status: 200,
+        headers: {
+          "Content-Length": "14",
+          ETag: '"r2-etag"',
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await GET(assetRequest(), shareContext());
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("image/jpeg");
+    expect(response.headers.get("ETag")).toBe('"r2-etag"');
+    await expect(response.text()).resolves.toBe("r2-image-bytes");
+    expect(resolveR2ProxyReadUrlMock).toHaveBeenCalledWith(STORAGE_PATH, 120);
+    expect(createSignedUrl).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://acct.r2.cloudflarestorage.com/b/walkthrough-assets/shared-photo.jpg?X-Amz-Signature=ok",
+      expect.objectContaining({ method: "GET", cache: "no-store" }),
+    );
+  });
+
+  it("falls back to Supabase Storage when R2 returns 404 or throws on a shared asset", async () => {
+    mockStorageSigning();
+    resolveR2ProxyReadUrlMock.mockResolvedValueOnce(
+      "https://acct.r2.cloudflarestorage.com/b/walkthrough-assets/missing.jpg?X-Amz-Signature=ok",
+    );
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("not found", { status: 404 }))
+      .mockResolvedValueOnce(new Response("supabase-bytes", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const from404 = await GET(assetRequest(), shareContext());
+    expect(from404.status).toBe(200);
+    await expect(from404.text()).resolves.toBe("supabase-bytes");
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "https://storage.example/signed",
+      expect.objectContaining({ method: "GET", cache: "no-store" }),
+    );
+
+    fetchMock.mockClear();
+    resolveR2ProxyReadUrlMock.mockResolvedValueOnce(
+      "https://acct.r2.cloudflarestorage.com/b/walkthrough-assets/broken.jpg?X-Amz-Signature=ok",
+    );
+    fetchMock
+      .mockRejectedValueOnce(new Error("r2 network error"))
+      .mockResolvedValueOnce(
+        new Response("supabase-after-err", { status: 200 }),
+      );
+
+    const fromErr = await GET(assetRequest(), shareContext());
+    expect(fromErr.status).toBe(200);
+    await expect(fromErr.text()).resolves.toBe("supabase-after-err");
+  });
+
+  it("never calls R2 for a path outside the share bundle", async () => {
+    mockStorageSigning();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await GET(
+      assetRequest(
+        undefined,
+        "owner-1/walkthroughs/walk-1/transcripts/not-shared.txt",
+      ),
+      shareContext(),
+    );
+
+    expect(response.status).toBe(404);
+    expect(resolveR2ProxyReadUrlMock).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

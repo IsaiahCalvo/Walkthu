@@ -1,3 +1,4 @@
+import { resolveR2ProxyReadUrl } from "@/lib/r2/r2-reads";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import {
   rowsFromPublicShareBundle,
@@ -117,6 +118,70 @@ async function serveSharedAsset(
   return new Response(upstream.body, { status, headers });
 }
 
+async function fetchUpstreamUrl(input: {
+  url: string;
+  method: "GET" | "HEAD";
+  range: string | null;
+}): Promise<{ upstream: Response; usedHeadRangeFallback: boolean }> {
+  const upstream = await fetch(input.url, {
+    method: input.method,
+    headers: input.range ? { Range: input.range } : undefined,
+    cache: "no-store",
+  });
+  if (input.method !== "HEAD" || upstream.status !== 405) {
+    return { upstream, usedHeadRangeFallback: false };
+  }
+
+  await upstream.body?.cancel();
+  const fallback = await fetch(input.url, {
+    method: "GET",
+    headers: { Range: input.range ?? "bytes=0-0" },
+    cache: "no-store",
+  });
+  return { upstream: fallback, usedHeadRangeFallback: true };
+}
+
+async function tryFetchSharedAssetFromR2(input: {
+  token: string;
+  storagePath: string;
+  method: "GET" | "HEAD";
+  range: string | null;
+}): Promise<
+  { upstream: Response; usedHeadRangeFallback: boolean } | null
+> {
+  // Only called after resolvePublicShareAsset verified the share token and
+  // confirmed storagePath belongs to that share's bundle.
+  const r2Url = await resolveR2ProxyReadUrl(
+    input.storagePath,
+    SIGNED_URL_TTL_SECONDS,
+  ).catch(() => null);
+  if (!r2Url) return null;
+
+  try {
+    const { upstream, usedHeadRangeFallback } = await fetchUpstreamUrl({
+      url: r2Url,
+      method: input.method,
+      range: input.range,
+    });
+    if (upstream.ok || upstream.status === 206 || upstream.status === 416) {
+      return { upstream, usedHeadRangeFallback };
+    }
+    console.warn("[share:asset-r2-fetch-failed]", {
+      tokenPrefix: safeTokenPrefix(input.token),
+      storagePath: input.storagePath,
+      status: upstream.status,
+    });
+    await upstream.body?.cancel();
+  } catch (error) {
+    console.warn("[share:asset-r2-fetch-error]", {
+      tokenPrefix: safeTokenPrefix(input.token),
+      storagePath: input.storagePath,
+      message: error instanceof Error ? error.message : "unknown error",
+    });
+  }
+  return null;
+}
+
 async function fetchSharedAsset(input: {
   token: string;
   storagePath: string;
@@ -125,6 +190,9 @@ async function fetchSharedAsset(input: {
 }): Promise<
   { upstream: Response; usedHeadRangeFallback: boolean } | null
 > {
+  const r2Result = await tryFetchSharedAssetFromR2(input);
+  if (r2Result) return r2Result;
+
   try {
     const { data, error } = await createSupabaseAdminClient()
       .storage.from("walkthrough-assets")
@@ -138,22 +206,12 @@ async function fetchSharedAsset(input: {
       return null;
     }
 
-    const upstream = await fetch(data.signedUrl, {
+    const { upstream, usedHeadRangeFallback } = await fetchUpstreamUrl({
+      url: data.signedUrl,
       method: input.method,
-      headers: input.range ? { Range: input.range } : undefined,
-      cache: "no-store",
+      range: input.range,
     });
-    if (input.method !== "HEAD" || upstream.status !== 405) {
-      return validatedUpstream(input, upstream, false);
-    }
-
-    await upstream.body?.cancel();
-    const fallback = await fetch(data.signedUrl, {
-      method: "GET",
-      headers: { Range: input.range ?? "bytes=0-0" },
-      cache: "no-store",
-    });
-    return validatedUpstream(input, fallback, true);
+    return validatedUpstream(input, upstream, usedHeadRangeFallback);
   } catch (error) {
     console.warn("[share:asset-admin-unavailable]", {
       tokenPrefix: safeTokenPrefix(input.token),
