@@ -51,11 +51,13 @@ export function useViewerDragPan({
     startPanFrameMonitor();
     const prev = transformRef.current;
     const raw = { tx: prev.tx + dx, ty: prev.ty + dy, scale: prev.scale };
-    const vw = viewportSizeRef.current.w;
-    const vh = viewportSizeRef.current.h;
+    const viewport = viewportRef.current;
+    const vw = viewport?.clientWidth || viewportSizeRef.current.w;
+    const vh = viewport?.clientHeight || viewportSizeRef.current.h;
     const lw = layerNaturalRef.current.w;
     const lh = layerNaturalRef.current.h;
-    const next = clampTransform(raw, vw, vh, lw, lh);
+    const overscrollX = vw > 0 && vw < 640 ? 96 : 0;
+    const next = clampTransform(raw, vw, vh, lw, lh, overscrollX);
     if (
       debugLogs &&
       (next.tx !== raw.tx || next.ty !== raw.ty)

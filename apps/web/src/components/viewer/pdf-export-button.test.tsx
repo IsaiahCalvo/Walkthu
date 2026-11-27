@@ -12,6 +12,7 @@ import { floorAssetFileProxyUrl } from "@/lib/walkthrough-read-model/floor-asset
 const mocks = vi.hoisted(() => ({
   snapshot: vi.fn(),
   importedSnapshot: vi.fn(),
+  nodeSnapshot: vi.fn(),
   exportPdf: vi.fn(),
   printPdf: vi.fn(),
   client: {},
@@ -31,6 +32,13 @@ vi.mock("@/lib/pdf-export/imported-edit-snapshot", () => ({
   fetchConfirmedImportedPdfAnnotationEditSnapshot: (...args: unknown[]) =>
     mocks.importedSnapshot(...args),
 }));
+vi.mock("@/lib/pdf-export/node-snapshot", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/pdf-export/node-snapshot")>();
+  return {
+    ...actual,
+    fetchConfirmedFloorNodeSnapshot: (...args: unknown[]) => mocks.nodeSnapshot(...args),
+  };
+});
 vi.mock("@/lib/pdf-export/download-export", () => ({
   exportAndDownloadPdf: (...args: unknown[]) => mocks.exportPdf(...args),
   exportAndPrintPdf: (...args: unknown[]) => mocks.printPdf(...args),
@@ -112,12 +120,15 @@ afterEach(() => {
   vi.useRealTimers();
   mocks.snapshot.mockReset();
   mocks.importedSnapshot.mockReset();
+  mocks.nodeSnapshot.mockReset();
   mocks.exportPdf.mockReset();
+  mocks.printPdf.mockReset();
   mocks.createTransport.mockReset();
 });
 
 beforeEach(() => {
   mocks.importedSnapshot.mockResolvedValue([]);
+  mocks.nodeSnapshot.mockResolvedValue([]);
   mocks.createTransport.mockResolvedValue(mocks.transport);
 });
 
@@ -130,6 +141,63 @@ describe("PdfExportButton", () => {
         "Walk",
       ),
     ).toMatchObject({ assetId: "asset-a", sourceAssetId: "asset-a" });
+  });
+
+  it("uses the current walk title after rename instead of the original uploaded filename (#376)", () => {
+    const singlePlan = pdfFloor(floorA, "asset-a");
+    singlePlan.name = "Old Plan Name";
+    singlePlan.floor_assets[0]!.original_filename = "Pass14 Delete QA.pdf";
+    expect(
+      resolveActivePdfFloor([singlePlan], floorA, "Zorvel Renamed Walk"),
+    ).toMatchObject({ fileName: "Zorvel Renamed Walk (annotated)" });
+
+    const secondPlan = pdfFloor(floorB, "asset-b");
+    secondPlan.name = "Quokka Roof";
+    expect(
+      resolveActivePdfFloor([singlePlan, secondPlan], floorB, "Zorvel Renamed Walk"),
+    ).toMatchObject({ fileName: "Zorvel Renamed Walk - Quokka Roof (annotated)" });
+  });
+
+  it("includes confirmed floor Nodes as pin and text annotations in Download PDF (#369)", async () => {
+    mocks.snapshot.mockResolvedValue([]);
+    mocks.nodeSnapshot.mockResolvedValue([
+      {
+        id: "00000000-0000-4000-8000-000000000099",
+        walkthroughId,
+        floorId: floorA,
+        pageIndex: 0,
+        title: "Lobby Cam",
+        xPct: 0.25,
+        yPct: 0.4,
+        categoryName: "Camera",
+        color: "#1D4ED8",
+        building: "Zephyr Hall",
+        wing: "North",
+        floorLabel: "Level 1",
+        location: null,
+      },
+    ]);
+    mocks.exportPdf.mockResolvedValue({
+      blob: new Blob(),
+      fileName: "Walk (annotated).pdf",
+      written: 2,
+      removed: 0,
+      updated: 0,
+    });
+    render(view(true, floorA));
+    fireEvent.click(screen.getByTestId("pdf-export-button"));
+    await waitFor(() => expect(mocks.exportPdf).toHaveBeenCalledTimes(1));
+    const call = mocks.exportPdf.mock.calls[0]![0];
+    expect(call.annotationsByPage[1]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: "circle", id: "node-pin-00000000-0000-4000-8000-000000000099" }),
+        expect.objectContaining({
+          type: "text",
+          id: "node-label-00000000-0000-4000-8000-000000000099",
+          value: "Lobby Cam (Camera)\nZephyr Hall · North · Level 1",
+        }),
+      ]),
+    );
   });
 
   it("renders only for the exact active viewer and exact PDF floor", () => {

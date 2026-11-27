@@ -265,6 +265,10 @@ export function ViewerHistoryProvider({
       canRedo,
       busy: anyBusy,
     });
+  }, [anyBusy, canRedo, canUndo, ownsActiveViewer, walkthroughId]);
+
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
     const removeRequest = onAnnotationHistoryRequest(
       walkthroughId,
       (direction) => {
@@ -284,13 +288,19 @@ export function ViewerHistoryProvider({
     return () => {
       removeRequest();
       window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [ownsActiveViewer, redo, undo, walkthroughId]);
+
+  useEffect(() => {
+    if (!ownsActiveViewer) return;
+    return () => {
       publishAnnotationHistoryState(walkthroughId, {
         canUndo: false,
         canRedo: false,
         busy: false,
       });
     };
-  }, [anyBusy, canRedo, canUndo, ownsActiveViewer, redo, undo, walkthroughId]);
+  }, [ownsActiveViewer, walkthroughId]);
 
   const value = useMemo<ViewerHistoryApi>(
     () => ({ mutationGate, commit, register, reportBusy }),

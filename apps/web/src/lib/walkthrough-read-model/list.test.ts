@@ -332,6 +332,63 @@ describe("getWalkthroughs", () => {
     consoleError.mockRestore();
   });
 
+  it("attaches page 1 rotation from walkthroughs.page_order to the Home thumbnail", async () => {
+    const walkId = "00000000-0000-4000-8000-000000000099";
+    const floorId = "00000000-0000-4000-8000-000000000199";
+    const assetId = "00000000-0000-4000-8000-000000000299";
+    const client = mockSupabaseClient([
+      {
+        id: walkId,
+        name: "Rotated Plan",
+        address: null,
+        status: "draft",
+        updated_at: "2026-11-26T00:00:00Z",
+        owner_id: "00000000-0000-4000-8000-000000000101",
+        floors_count: 1,
+        nodes_count: 0,
+        notes_count: 0,
+        photos_count: 0,
+        audio_ms: 0,
+        file_format: "pdf",
+        thumbnail_asset_id: assetId,
+        thumbnail_asset_kind: "source",
+        thumbnail_asset_format: "pdf",
+        thumbnail_asset_storage_path: "owner-1/walk-99/floor.pdf",
+        thumbnail_asset_original_filename: "floor.pdf",
+        thumbnail_asset_width: 1100,
+        thumbnail_asset_height: 850,
+      },
+    ]);
+    const walkthroughQuery = {
+      select: vi.fn(),
+      in: vi.fn(),
+      eq: vi.fn(),
+      is: vi.fn(),
+    };
+    walkthroughQuery.select.mockReturnValue(walkthroughQuery);
+    walkthroughQuery.in.mockReturnValue(walkthroughQuery);
+    walkthroughQuery.eq.mockReturnValue(walkthroughQuery);
+    walkthroughQuery.is.mockResolvedValue({
+      data: [
+        {
+          id: walkId,
+          page_order: [
+            { floorId, assetId, pageIndex: 0, rotation: 90 },
+          ],
+        },
+      ],
+      error: null,
+    });
+    const defaultFrom = client.from.getMockImplementation()!;
+    client.from.mockImplementation((table: string) =>
+      table === "walkthroughs" ? walkthroughQuery : defaultFrom(table),
+    );
+    mockStorageSigner(async (asset) => `/api/floor-assets/${asset.id}/file`);
+
+    const summaries = await getWalkthroughs();
+    expect(summaries[0]?.thumbnail?.rotation).toBe(90);
+  });
+
   it("parses home list pagination search params", () => {
     expect(parseWalkthroughListSearchParams(new URLSearchParams(""))).toEqual({
       ok: true,
@@ -385,7 +442,7 @@ function mockSupabaseClient(data: unknown, error: unknown = null) {
   floorAssetQuery.eq.mockReturnValue(floorAssetQuery);
   floorAssetQuery.is.mockResolvedValue({ data: [], error: null });
   const client = {
-    from: vi.fn(() => floorAssetQuery),
+    from: vi.fn((_table: string) => floorAssetQuery),
     rpc: vi.fn(async () => ({ data, error })),
     storage: {
       from: vi.fn(),

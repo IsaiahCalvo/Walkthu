@@ -8,7 +8,8 @@ import {
   type Dispatch,
   type KeyboardEvent,
 } from "react";
-import { updateNodeAction } from "@/app/actions/node-actions";
+import { isUnreachable } from "@/lib/server-reach";
+import { saveNodeChange } from "./node-change-outbox";
 import { nodeUpdateCommand } from "./node-history";
 import { useRecordNodeHistory } from "./use-node-history";
 import { useTitleEditBaseline } from "./use-title-edit-baseline";
@@ -118,16 +119,19 @@ export function PopupPillHead({
     }
     const savedTitle = baseline;
     startTransition(async () => {
-      // Offline (KAL-684): the action rejects. Keep the typed title and its
-      // draft; draft-resend.ts sends it once the connection is back. (A
-      // rejection left to the transition would close the viewer.)
-      const result = await updateNodeAction({ nodeId, title: trimmed }).catch(() => null);
-      if (!result) return;
+      // Through the Node outbox (KAL-684 / #377): keeps offline renames on
+      // this device and sends them automatically once back online.
+      const result = await saveNodeChange(walkthroughId, nodeId, { title: trimmed }).catch(
+        () => null,
+      );
+      if (!result || isUnreachable(result)) return;
       if (result.ok) {
         clearDraft(titleKey);
-        recordNodeHistory(
-          nodeUpdateCommand(walkthroughId, nodeId, { title: savedTitle }, { title: trimmed }),
-        );
+        if (!("queued" in result)) {
+          recordNodeHistory(
+            nodeUpdateCommand(walkthroughId, nodeId, { title: savedTitle }, { title: trimmed }),
+          );
+        }
         dispatchWalkthroughEvent("walkthrough.node.updated", {
           walkthroughId,
           nodeId,

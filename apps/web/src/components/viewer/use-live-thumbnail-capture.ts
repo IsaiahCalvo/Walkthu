@@ -154,7 +154,13 @@ export function useLiveThumbnailCapture({
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["d", "style", "data-pin-id", "data-annotation-id"],
+      attributeFilter: [
+        "d",
+        "style",
+        "data-pin-id",
+        "data-annotation-id",
+        "data-view-rotation",
+      ],
     });
 
     const onPageHide = () => {
@@ -165,8 +171,9 @@ export function useLiveThumbnailCapture({
     schedule(FIRST_CAPTURE_DELAY_MS);
 
     return () => {
-      // Leaving the viewer: save a pending edit from the page already drawn.
-      if (timer !== null) void capture(false);
+      // Leaving the viewer: save any unsaved edit or page turn from the
+      // currently drawn page (`capture` is a fast no-op if unchanged).
+      void capture(false);
       disposed = true;
       if (timer !== null) window.clearTimeout(timer);
       observer.disconnect();

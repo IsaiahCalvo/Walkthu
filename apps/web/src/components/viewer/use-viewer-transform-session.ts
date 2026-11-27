@@ -97,7 +97,7 @@ export function useViewerTransformSession({
   // Raster re-sharpening reads transformRef from viewer-interaction signals;
   // keep this delayed sync for session persistence and page navigation.
   const applyLiveTransform = useCallback(
-    (next: ViewerTransform) => {
+    (next: ViewerTransform, options?: { immediate?: boolean }) => {
       transformRef.current = next;
       userMovedRef.current = true;
       const layer = zoomLayerRef.current;
@@ -106,6 +106,17 @@ export function useViewerTransformSession({
       }
       if (transformSyncTimerRef.current !== null) {
         window.clearTimeout(transformSyncTimerRef.current);
+        transformSyncTimerRef.current = null;
+      }
+      if (options?.immediate) {
+        setTransform((prev) =>
+          prev.tx === next.tx &&
+          prev.ty === next.ty &&
+          prev.scale === next.scale
+            ? prev
+            : next,
+        );
+        return;
       }
       transformSyncTimerRef.current = window.setTimeout(() => {
         transformSyncTimerRef.current = null;

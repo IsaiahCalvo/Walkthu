@@ -48,6 +48,7 @@ import {
 } from "./tool-set-sortable-list";
 import { useFavoriteReorder } from "./favorite-tools-reorder";
 import { pagePxToPt } from "./markup-units";
+import { usePhoneWidth } from "./use-phone-width";
 
 type Props = {
   activeTool: ToolId;
@@ -103,7 +104,12 @@ export function FavoriteToolsDock({
   store: suppliedStore,
 }: Props) {
   const store = suppliedStore ?? getFavoriteToolsStore();
-  const state = useFavoriteTools(store);
+  const isPhone = usePhoneWidth();
+  const rawState = useFavoriteTools(store);
+  const state =
+    isPhone && rawState.placement !== "bottom"
+      ? { ...rawState, placement: "bottom" as const }
+      : rawState;
   const strokeStyles = useStrokeStyles();
   const strokeStore = getStrokeStyleStore();
   const currentPreset = captureFavoriteToolPreset(

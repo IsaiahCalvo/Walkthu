@@ -149,11 +149,15 @@ export function HomeIndex({
     (item) => selectedIds.has(item.id) && item.can_delete === false,
   );
 
+  const isFiltered = query.trim().length > 0 || filter !== "all";
+  const totalSuffix = `${walkthroughs.length}${hasMoreWalkthroughs ? "+" : ""}`;
   const countLabel = isEmpty
     ? "No walkthroughs yet"
-    : `${walkthroughs.length}${hasMoreWalkthroughs ? "+" : ""} walkthrough${
-        walkthroughs.length === 1 ? "" : "s"
-      }`;
+    : isFiltered
+      ? `${filtered.length} of ${totalSuffix} walkthrough${
+          walkthroughs.length === 1 ? "" : "s"
+        }`
+      : `${totalSuffix} walkthrough${walkthroughs.length === 1 ? "" : "s"}`;
 
   return (
     <main

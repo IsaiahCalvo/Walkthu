@@ -1,3 +1,4 @@
+import { parsePageOrder, type PageRotationDegrees } from "@/lib/page-order";
 import { createClient } from "@/utils/supabase/server";
 import { loadWalkthroughDeletePermissions } from "./delete-permissions";
 import { pgrErrorFields } from "./errors";
@@ -62,10 +63,12 @@ export async function getWalkthroughsPage(
   const lastRow = pageRows.at(-1);
 
   const storageUrlSigner = createStorageUrlSigner(supabase);
-  const [pdfRasterThumbnails, deletePermissions] = await Promise.all([
-    loadPdfRasterThumbnails(supabase, pageRows),
-    loadWalkthroughDeletePermissions(supabase, pageRows),
-  ]);
+  const [pdfRasterThumbnails, deletePermissions, thumbnailRotations] =
+    await Promise.all([
+      loadPdfRasterThumbnails(supabase, pageRows),
+      loadWalkthroughDeletePermissions(supabase, pageRows),
+      loadThumbnailRotations(supabase, pageRows),
+    ]);
 
   const walkthroughs = await Promise.all(
     pageRows.map(async (w) => {
@@ -73,6 +76,7 @@ export async function getWalkthroughsPage(
       const rasterThumbnail = thumbnailAsset
         ? pdfRasterThumbnails.get(thumbnailAsset.id)
         : undefined;
+      const rotation = thumbnailRotations.get(w.id);
       return {
         id: w.id,
         name: w.name,
@@ -92,6 +96,7 @@ export async function getWalkthroughsPage(
               originalFilename: rasterThumbnail.original_filename,
               width: rasterThumbnail.width,
               height: rasterThumbnail.height,
+              ...(rotation ? { rotation } : {}),
             }
           : thumbnailAsset
             ? {
@@ -101,6 +106,7 @@ export async function getWalkthroughsPage(
                 originalFilename: w.thumbnail_asset_original_filename,
                 width: w.thumbnail_asset_width,
                 height: w.thumbnail_asset_height,
+                ...(rotation ? { rotation } : {}),
               }
             : undefined,
         stats: {
@@ -242,6 +248,46 @@ async function loadPdfRasterThumbnails(
     bySourceAssetId.set(raw.source_asset_id, raw);
   }
   return bySourceAssetId;
+}
+
+async function loadThumbnailRotations(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  rows: WalkthroughHomeSummaryRow[],
+) {
+  const assetByWalkthroughId = new Map<string, string>();
+  for (const row of rows) {
+    if (row.thumbnail_asset_id) {
+      assetByWalkthroughId.set(row.id, row.thumbnail_asset_id.toLowerCase());
+    }
+  }
+  const rotations = new Map<string, PageRotationDegrees>();
+  if (assetByWalkthroughId.size === 0) return rotations;
+
+  const { data, error } = await supabase
+    .from("walkthroughs")
+    .select("id,page_order")
+    .in("id", [...assetByWalkthroughId.keys()])
+    .is("deleted_at", null);
+
+  if (error || !Array.isArray(data)) return rotations;
+
+  for (const raw of data) {
+    if (!raw || typeof raw !== "object") continue;
+    const record = raw as { id?: unknown; page_order?: unknown };
+    if (typeof record.id !== "string") continue;
+    const assetId = assetByWalkthroughId.get(record.id);
+    if (!assetId) continue;
+    const order = parsePageOrder(record.page_order);
+    if (!order?.length) continue;
+    const pageOne = order.find(
+      (entry) =>
+        entry.assetId === assetId && entry.pageIndex === 0 && !entry.hidden,
+    );
+    if (pageOne?.rotation) {
+      rotations.set(record.id, pageOne.rotation);
+    }
+  }
+  return rotations;
 }
 
 function isPdfRasterThumbnail(value: unknown): value is PdfRasterThumbnail {

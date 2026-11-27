@@ -25,6 +25,7 @@ export type WalkthroughSummary = {
     originalFilename: string | null;
     width: number | null;
     height: number | null;
+    rotation?: 90 | 180 | 270;
   };
   // Aggregate stats for the home Index card. Optional so existing call sites
   // (e.g. WalkthroughDetails extension) continue to compile.

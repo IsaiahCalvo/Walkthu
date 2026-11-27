@@ -141,6 +141,7 @@ export function useTemplateEditorActions({
   const [renameDraft, setRenameDraft] = useState("");
   const [renamingTemplate, setRenamingTemplate] = useState(false);
   const [templateRenameDraft, setTemplateRenameDraft] = useState("");
+  const [pendingTemplates, setPendingTemplates] = useState<TemplateRecord[]>([]);
   const [pendingTypes, setPendingTypes] = useState<NodeTypeRecord[]>([]);
   const [appearancePatches, setAppearancePatches] =
     useState<TemplateAppearancePatches>({});
@@ -169,37 +170,67 @@ export function useTemplateEditorActions({
     dispatchWalkthroughEvent("walkthrough.templates.changed", {});
   }, [router]);
 
-  // A rename waiting to be sent shows in place of the saved name.
-  const templates = useMemo(() => {
-    if (Object.keys(templateNamePatches).length === 0) return savedTemplates;
-    return savedTemplates.map((template) => {
+  // Base server list + newly created templates waiting on refresh (#382), with pending renames applied.
+  const baseTemplates = useMemo(() => {
+    const savedIds = new Set(savedTemplates.map((template) => template.id));
+    const combined =
+      pendingTemplates.length === 0
+        ? savedTemplates
+        : [
+            ...savedTemplates,
+            ...pendingTemplates.filter((template) => !savedIds.has(template.id)),
+          ];
+    if (Object.keys(templateNamePatches).length === 0) return combined;
+    return combined.map((template) => {
       const name = templateNamePatches[template.id];
       return name === undefined ? template : { ...template, name };
     });
-  }, [savedTemplates, templateNamePatches]);
+  }, [savedTemplates, pendingTemplates, templateNamePatches]);
 
-  const selectedTemplate = useMemo(() => {
-    return mergeSelectedTemplate({
-      templates,
-      selectedTemplateId,
-      pendingTypes,
-      appearancePatches,
-      categoryOrderPatches,
+  // Apply optimistic category additions/order/appearance to every template so
+  // the left list count and dots stay in sync with the open header (#388).
+  const templates = useMemo(() => {
+    if (
+      pendingTypes.length === 0 &&
+      Object.keys(appearancePatches).length === 0 &&
+      Object.keys(categoryOrderPatches).length === 0
+    ) {
+      return baseTemplates;
+    }
+    return baseTemplates.map(
+      (template) =>
+        mergeSelectedTemplate({
+          templates: baseTemplates,
+          selectedTemplateId: template.id,
+          pendingTypes,
+          appearancePatches,
+          categoryOrderPatches,
+        }) ?? template,
+    );
+  }, [baseTemplates, pendingTypes, appearancePatches, categoryOrderPatches]);
+
+  const selectedTemplate = useMemo(
+    () => templates.find((template) => template.id === selectedTemplateId) ?? null,
+    [templates, selectedTemplateId],
+  );
+
+  useEffect(() => {
+    if (pendingTemplates.length === 0) return;
+    const savedIds = new Set(savedTemplates.map((template) => template.id));
+    if (!pendingTemplates.some((template) => savedIds.has(template.id))) return;
+    return deferStateSync(() => {
+      setPendingTemplates((prev) =>
+        prev.filter((template) => !savedIds.has(template.id)),
+      );
     });
-  }, [
-    templates,
-    selectedTemplateId,
-    pendingTypes,
-    appearancePatches,
-    categoryOrderPatches,
-  ]);
+  }, [savedTemplates, pendingTemplates]);
 
   useEffect(() => {
     if (pendingTypes.length === 0) return;
     return deferStateSync(() => {
-      setPendingTypes((prev) => removeConfirmedPendingTypes(prev, templates));
+      setPendingTypes((prev) => removeConfirmedPendingTypes(prev, baseTemplates));
     });
-  }, [templates, pendingTypes.length]);
+  }, [baseTemplates, pendingTypes.length]);
 
   useEffect(() => {
     if (Object.keys(appearancePatches).length === 0) return;
@@ -207,7 +238,7 @@ export function useTemplateEditorActions({
       setAppearancePatches((prev) =>
         pruneConfirmedAppearancePatches({
           appearancePatches: prev,
-          templates,
+          templates: baseTemplates,
           revokeObjectUrl: (url) => {
             try {
               URL.revokeObjectURL(url);
@@ -218,16 +249,16 @@ export function useTemplateEditorActions({
         }),
       ),
     );
-  }, [appearancePatches, templates]);
+  }, [appearancePatches, baseTemplates]);
 
   useEffect(() => {
     if (Object.keys(categoryOrderPatches).length === 0) return;
     return deferStateSync(() =>
       setCategoryOrderPatches((prev) =>
-        pruneConfirmedCategoryOrderPatches(prev, templates),
+        pruneConfirmedCategoryOrderPatches(prev, baseTemplates),
       ),
     );
-  }, [categoryOrderPatches, templates]);
+  }, [categoryOrderPatches, baseTemplates]);
 
   useEffect(() => {
     if (Object.keys(templateNamePatches).length === 0) return;
@@ -406,6 +437,7 @@ export function useTemplateEditorActions({
   }, [selectedTemplate, selectedTypeId]);
 
   function createTemplate() {
+    const createdName = newName.trim();
     startTransition(async () => {
       setError(null);
       const result = await orUnreachable(createTemplateAction({ name: newName }));
@@ -414,6 +446,15 @@ export function useTemplateEditorActions({
         return;
       }
       console.log("[templates] created", { id: result.templateId });
+      setPendingTemplates((prev) => [
+        ...prev.filter((template) => template.id !== result.templateId),
+        {
+          id: result.templateId,
+          name: createdName || "Untitled template",
+          description: null,
+          nodeTypes: [],
+        },
+      ]);
       setNewName("");
       setCreating(false);
       pickNewTemplate(result.templateId);

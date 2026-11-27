@@ -8,6 +8,8 @@ import { surveyAppUrl } from "@/lib/suite-apps";
 
 type Props = {
   user: { id: string; email: string | null; displayName: string | null };
+  /** Switch the tab shell back to Home before navigating to Settings (#371). */
+  onOpenSettings?: () => void;
 };
 
 // Rows take the shared menu row (13px words, 10px inset), as Survey's menus.
@@ -16,7 +18,7 @@ const ROW_BASE =
 const ROW = `${ROW_BASE} h-7 leading-7`;
 const ROW_TWO_LINES = `${ROW_BASE} py-1.5 leading-[1.4]`;
 
-export function AvatarMenu({ user }: Props) {
+export function AvatarMenu({ user, onOpenSettings }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -42,6 +44,7 @@ export function AvatarMenu({ user }: Props) {
 
   function openSettings() {
     setOpen(false);
+    onOpenSettings?.();
     // Deep-link into the home Settings section. Home reads `?section` on mount.
     router.push("/?section=settings");
   }

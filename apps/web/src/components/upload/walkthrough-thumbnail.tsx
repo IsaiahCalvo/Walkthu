@@ -8,12 +8,15 @@ import {
 } from "@/lib/device-cache/live-thumbnail-cache";
 import { FloorPlanThumb, kindForId } from "./floor-plan-thumb";
 
+type ThumbnailRotation = 0 | 90 | 180 | 270;
+
 type Thumbnail = {
   format: string;
   signedUrl: string | null;
   originalFilename: string | null;
   width: number | null;
   height: number | null;
+  rotation?: 90 | 180 | 270;
 };
 
 type CachedPdfThumb = {
@@ -50,9 +53,38 @@ function writeCachedPdfThumb(key: string, value: CachedPdfThumb) {
   }
 }
 
-function aspectFromSize(width: number | null, height: number | null) {
-  if (width && height && width > 0 && height > 0) return `${width} / ${height}`;
-  return "4 / 3";
+function isQuarterTurn(rotation: ThumbnailRotation) {
+  return rotation === 90 || rotation === 270;
+}
+
+function aspectFromSize(
+  width: number | null,
+  height: number | null,
+  rotation: ThumbnailRotation = 0,
+) {
+  if (width && height && width > 0 && height > 0) {
+    return isQuarterTurn(rotation)
+      ? `${height} / ${width}`
+      : `${width} / ${height}`;
+  }
+  return isQuarterTurn(rotation) ? "3 / 4" : "4 / 3";
+}
+
+function rotatedImageStyle(rotation: ThumbnailRotation) {
+  if (!rotation) return undefined;
+  if (isQuarterTurn(rotation)) {
+    return {
+      position: "absolute" as const,
+      top: "50%",
+      left: "50%",
+      width: "100cqh",
+      height: "100cqw",
+      maxWidth: "none",
+      maxHeight: "none",
+      transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+    };
+  }
+  return { transform: `rotate(${rotation}deg)` };
 }
 
 /**
@@ -88,17 +120,21 @@ export function WalkthroughThumbnail({
   thumbnail?: Thumbnail;
 }) {
   const live = useLiveThumbnail(walkthroughId);
-  if (live) {
+  const serverRotation = thumbnail?.rotation;
+  const usableLive =
+    live && (!serverRotation || live.rotation !== undefined) ? live : null;
+  if (usableLive) {
     return (
       <div
         className="w-full overflow-hidden bg-white"
-        style={{ aspectRatio: `${live.width} / ${live.height}` }}
+        style={{ aspectRatio: `${usableLive.width} / ${usableLive.height}` }}
       >
         {/* Data URL made on this device by the viewer. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           data-live-thumbnail="true"
-          src={live.src}
+          data-thumbnail-rotation={usableLive.rotation || undefined}
+          src={usableLive.src}
           alt="Walkthrough preview"
           className="h-full w-full object-contain"
           draggable={false}
@@ -120,13 +156,22 @@ function ServerThumbnail({
 }) {
   const format = thumbnail?.format?.toLowerCase() ?? "";
   const url = thumbnail?.signedUrl ?? null;
+  const rotation: ThumbnailRotation = thumbnail?.rotation ?? 0;
   const fallbackAspect = aspectFromSize(
     thumbnail?.width ?? null,
     thumbnail?.height ?? null,
+    rotation,
   );
 
   if (url && format === "pdf") {
-    return <PdfThumbnail key={url} url={url} fallbackAspect={fallbackAspect} />;
+    return (
+      <PdfThumbnail
+        key={url}
+        url={url}
+        fallbackAspect={fallbackAspect}
+        rotation={rotation}
+      />
+    );
   }
 
   if (url && ["png", "jpeg", "jpg", "webp"].includes(format)) {
@@ -135,6 +180,7 @@ function ServerThumbnail({
         url={url}
         alt={thumbnail?.originalFilename ?? "Walkthrough preview"}
         fallbackAspect={fallbackAspect}
+        rotation={rotation}
       />
     );
   }
@@ -152,9 +198,11 @@ function ServerThumbnail({
 function PdfThumbnail({
   url,
   fallbackAspect,
+  rotation,
 }: {
   url: string;
   fallbackAspect: string;
+  rotation: ThumbnailRotation;
 }) {
   const cacheKey = useMemo(() => `walkthrough:pdf-thumb:v2:${url}`, [url]);
   // Match SSR first, then swap cached content into the fixed-size frame.
@@ -223,10 +271,14 @@ function PdfThumbnail({
     };
   }, [cacheKey, renderRequested, url]);
 
+  const quarterTurn = isQuarterTurn(rotation);
   return (
     <div
-      className="w-full overflow-hidden bg-white"
-      style={{ aspectRatio: fallbackAspect }}
+      className="relative w-full overflow-hidden bg-white"
+      style={{
+        aspectRatio: fallbackAspect,
+        ...(quarterTurn ? { containerType: "size" as const } : {}),
+      }}
       onPointerEnter={scheduleRenderIntent}
       onPointerLeave={cancelRenderIntent}
       onPointerDown={cancelRenderIntent}
@@ -237,7 +289,9 @@ function PdfThumbnail({
         <img
           src={thumb.dataUrl}
           alt="Walkthrough preview"
-          className="h-full w-full object-contain"
+          data-thumbnail-rotation={rotation || undefined}
+          className={quarterTurn ? "object-contain" : "h-full w-full object-contain"}
+          style={rotatedImageStyle(rotation)}
           draggable={false}
         />
       ) : (
@@ -251,17 +305,23 @@ function ImageThumbnail({
   url,
   alt,
   fallbackAspect,
+  rotation,
 }: {
   url: string;
   alt: string;
   fallbackAspect: string;
+  rotation: ThumbnailRotation;
 }) {
   const [aspect, setAspect] = useState(fallbackAspect);
+  const quarterTurn = isQuarterTurn(rotation);
 
   return (
     <div
-      className="w-full overflow-hidden bg-white"
-      style={{ aspectRatio: aspect }}
+      className="relative w-full overflow-hidden bg-white"
+      style={{
+        aspectRatio: aspect,
+        ...(quarterTurn ? { containerType: "size" as const } : {}),
+      }}
     >
       {/* Raw <img> is intentional: these are short-lived Supabase signed URLs.
           next/image can cache a URL after the storage signature expires. */}
@@ -269,15 +329,17 @@ function ImageThumbnail({
       <img
         src={url}
         alt={alt}
+        data-thumbnail-rotation={rotation || undefined}
         loading="eager"
         fetchPriority="high"
         decoding="async"
-        className="h-full w-full object-contain"
+        className={quarterTurn ? "object-contain" : "h-full w-full object-contain"}
+        style={rotatedImageStyle(rotation)}
         draggable={false}
         onLoad={(event) => {
           const img = event.currentTarget;
           if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-            setAspect(`${img.naturalWidth} / ${img.naturalHeight}`);
+            setAspect(aspectFromSize(img.naturalWidth, img.naturalHeight, rotation));
           }
         }}
       />

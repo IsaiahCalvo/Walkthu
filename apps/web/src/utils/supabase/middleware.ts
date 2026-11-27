@@ -1,6 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
+import {
+  createTimeoutFetch,
+  SESSION_CHECK_TIMEOUT_MS,
+  withAuthTimeout,
+} from "@/lib/auth-errors";
 import { getPublicSupabaseEnv } from "@/lib/env";
 
 export const updateSession = async (request: NextRequest) => {
@@ -14,6 +19,7 @@ export const updateSession = async (request: NextRequest) => {
     publishableKey,
     {
       db: { schema: dbSchema },
+      global: { fetch: createTimeoutFetch(SESSION_CHECK_TIMEOUT_MS) },
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -35,7 +41,12 @@ export const updateSession = async (request: NextRequest) => {
     },
   );
 
-  await supabase.auth.getClaims();
+  try {
+    await withAuthTimeout(supabase.auth.getClaims(), SESSION_CHECK_TIMEOUT_MS);
+  } catch {
+    // A transient auth outage or timeout must not stall or crash the route;
+    // downstream auth checks surface a clear error message if needed.
+  }
 
   return supabaseResponse;
 };

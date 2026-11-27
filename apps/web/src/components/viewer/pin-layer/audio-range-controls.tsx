@@ -54,6 +54,8 @@ export type AudioRangeControlsProps = {
   latestCompletedRecording: AudioRecordingRecord | null;
   /** All audio_ranges rows for this walkthrough (pre-filtered to playback target). */
   audioRanges: ReadonlyArray<AudioRangeRecord>;
+  /** False while full walkthrough audio details are still hydrating after reload (#395). */
+  audioLoaded?: boolean;
   /** Optional seek hook — chip click forwards the start_ms here. */
   onSeekToMs?: (ms: number) => void;
 };
@@ -63,6 +65,7 @@ export function AudioRangeControls({
   activeRecording,
   latestCompletedRecording,
   audioRanges,
+  audioLoaded = true,
   onSeekToMs,
 }: AudioRangeControlsProps) {
   // Local "open range" — held in component state because a range that's open
@@ -172,6 +175,17 @@ export function AudioRangeControls({
 
   // ── Empty state — no recording at all ───────────────────────────────────
   if (!activeRecording && !latestCompletedRecording) {
+    if (!audioLoaded) {
+      return (
+        <div
+          role="status"
+          data-testid="audio-range-controls-loading"
+          className="px-1 py-1 text-[11px] text-[var(--text-secondary)]"
+        >
+          Loading audio…
+        </div>
+      );
+    }
     return (
       <div
         data-testid="audio-range-controls-empty"
