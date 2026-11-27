@@ -101,24 +101,21 @@ afterEach(() => {
 });
 
 describe("audio cleanup cron", () => {
-  it("is registered as the production daily Vercel cron", () => {
-    // The web projects deploy from apps/web (KAL-807), so its vercel.json is the one Vercel reads.
-    const config = JSON.parse(
-      readFileSync(join(repoRoot, "apps/web/vercel.json"), "utf8"),
-    ) as { crons?: Array<{ path?: string; schedule?: string }> };
+  it("is registered as the production daily Cloudflare cron", () => {
+    const wrangler = readFileSync(join(repoRoot, "workers/cron/wrangler.toml"), "utf8");
+    const runner = readFileSync(join(repoRoot, "workers/cron/runner.mjs"), "utf8");
 
-    expect(config.crons).toContainEqual({
-      path: "/api/internal/audio-cleanup",
-      schedule: "0 3 * * *",
-    });
+    expect(wrangler).toContain('"0 3 * * *"');
+    expect(runner).toContain('"/api/internal/audio-cleanup"');
   });
 
-  it("keeps the repo root's vercel.json in step while a project still deploys from the root", () => {
+  it("keeps apps/web/vercel.json in step with root vercel.json when present", () => {
     const rootFile = join(repoRoot, "vercel.json");
-    if (!existsSync(rootFile)) return;
+    const webFile = join(repoRoot, "apps/web/vercel.json");
+    if (!existsSync(rootFile) || !existsSync(webFile)) return;
     type Config = { crons?: unknown; git?: unknown; regions?: unknown; framework?: unknown };
     const root = JSON.parse(readFileSync(rootFile, "utf8")) as Config;
-    const web = JSON.parse(readFileSync(join(repoRoot, "apps/web/vercel.json"), "utf8")) as Config;
+    const web = JSON.parse(readFileSync(webFile, "utf8")) as Config;
     expect(web.crons).toEqual(root.crons);
     expect(web.git).toEqual(root.git);
     expect(web.regions).toEqual(root.regions);

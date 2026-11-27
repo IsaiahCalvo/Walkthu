@@ -38,7 +38,7 @@ async function purgeQueuedObjects(
     limit: number;
   },
 ): Promise<PurgeResult> {
-  const rpc = admin.rpc as unknown as (
+  const rpc = admin.rpc.bind(admin) as unknown as (
     name: string,
     args: Record<string, unknown>,
   ) => Promise<{ data: unknown; error: { message?: string } | null }>;
