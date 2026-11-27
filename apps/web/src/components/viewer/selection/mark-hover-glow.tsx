@@ -1,3 +1,4 @@
+import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { markBounds } from "../stroke-layer/mark-clipboard";
 
@@ -7,23 +8,180 @@ export const HOVER_GLOW_OPACITY = 0.4;
 /** Survey: max(6, width + 4) in points; marks here are in page px (0.75 pt). */
 const GLOW_MIN_PX = 8;
 const GLOW_EXTRA_PX = 16 / 3;
+const TEXT_MARKUP_HIT_PAD_PX = 3;
 
 const pointsAttr = (points: ReadonlyArray<{ xPct: number; yPct: number }>, w: number, h: number) =>
   points.map((point) => `${point.xPct * w},${point.yPct * h}`).join(" ");
+
+type TextMarkupCandidate = {
+  id: string;
+  stroke: Pick<CanonicalAnnotationStroke, "textMarkup">;
+};
+
+/**
+ * Hit-tests a normalized page point `(u, v)` against each text-markup annotation's
+ * exact word-run quads (never a fat multi-line bounding box) so hovering highlighted,
+ * underlined, struck-through, or squiggled text in Text Selection mode shows hover
+ * feedback without blocking native text selection.
+ */
+export function findHoveredTextMarkupId({
+  annotations,
+  u,
+  v,
+  pageWidth,
+  pageHeight,
+  screenToLocal = 1,
+}: {
+  annotations: ReadonlyArray<TextMarkupCandidate>;
+  u: number;
+  v: number;
+  pageWidth: number;
+  pageHeight: number;
+  screenToLocal?: number;
+}): string | null {
+  if (
+    !Number.isFinite(u) ||
+    !Number.isFinite(v) ||
+    !(pageWidth > 0) ||
+    !(pageHeight > 0)
+  ) {
+    return null;
+  }
+  const px = u * pageWidth;
+  const py = v * pageHeight;
+  const pad = TEXT_MARKUP_HIT_PAD_PX * (Number.isFinite(screenToLocal) && screenToLocal > 0 ? screenToLocal : 1);
+  // Check topmost (last rendered) annotations first.
+  for (let i = annotations.length - 1; i >= 0; i -= 1) {
+    const candidate = annotations[i];
+    const quads = candidate?.stroke.textMarkup?.quads;
+    if (!quads || quads.length === 0) continue;
+    for (const quad of quads) {
+      if (!quad || quad.length < 4) continue;
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const pt of quad) {
+        const x = pt.xPct * pageWidth;
+        const y = pt.yPct * pageHeight;
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+      if (
+        px >= minX - pad &&
+        px <= maxX + pad &&
+        py >= minY - pad &&
+        py <= maxY + pad
+      ) {
+        return candidate.id;
+      }
+    }
+  }
+  return null;
+}
 
 export function MarkHoverGlow({
   stroke,
   pageWidth,
   pageHeight,
   screenToLocal,
+  selected = false,
 }: {
   stroke: CanonicalAnnotationStroke;
   pageWidth: number;
   pageHeight: number;
   screenToLocal: number;
+  selected?: boolean;
 }) {
+  if (stroke.textMarkup) {
+    const { kind, quads } = stroke.textMarkup;
+    if (!quads.length) return null;
+    const line = markupLinePlacement(kind);
+    if (!line) {
+      return (
+        <g
+          data-mark-hover-glow=""
+          data-hover-glow={`text-markup-${kind}`}
+          pointerEvents="none"
+        >
+          {quads.map((quad, index) => {
+            const left = quad[0].xPct * pageWidth;
+            const top = quad[0].yPct * pageHeight;
+            const width = Math.max(1, (quad[1].xPct - quad[0].xPct) * pageWidth);
+            const height = Math.max(1, (quad[2].yPct - quad[0].yPct) * pageHeight);
+            return (
+              <rect
+                key={index}
+                x={left}
+                y={top}
+                width={width}
+                height={height}
+                fill="none"
+                stroke={HOVER_GLOW_COLOR}
+                strokeOpacity={selected ? 0.7 : 0.55}
+                strokeWidth={2.5}
+                strokeLinejoin="round"
+              />
+            );
+          })}
+        </g>
+      );
+    }
+    return (
+      <g
+        data-mark-hover-glow=""
+        data-hover-glow={`text-markup-${kind}`}
+        pointerEvents="none"
+      >
+        {quads.map((quad, index) => {
+          const left = quad[0].xPct * pageWidth;
+          const top = quad[0].yPct * pageHeight;
+          const width = Math.max(1, (quad[1].xPct - quad[0].xPct) * pageWidth);
+          const height = Math.max(1, (quad[2].yPct - quad[0].yPct) * pageHeight);
+          const thickness = Math.max(1, height * line.thickness);
+          const y = top + height * line.at;
+          const glowWidth = Math.max(4.5, thickness + 3.5);
+          if (kind === "squiggly") {
+            const points = squigglyPoints(
+              { x: left, y },
+              { x: left + width, y },
+              { x: 0, y: Math.max(2, height * 0.12) },
+              Math.max(2, height * 0.18),
+            );
+            return (
+              <polyline
+                key={index}
+                points={points.map((point) => `${point.x},${point.y}`).join(" ")}
+                fill="none"
+                stroke={HOVER_GLOW_COLOR}
+                strokeOpacity={selected ? 0.6 : 0.45}
+                strokeWidth={glowWidth}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            );
+          }
+          return (
+            <line
+              key={index}
+              x1={left}
+              y1={y}
+              x2={left + width}
+              y2={y}
+              stroke={HOVER_GLOW_COLOR}
+              strokeOpacity={selected ? 0.6 : 0.45}
+              strokeWidth={glowWidth}
+              strokeLinecap="round"
+            />
+          );
+        })}
+      </g>
+    );
+  }
   const geometry = visibleGeometry(stroke);
-  const boxed = Boolean(stroke.text || stroke.image || stroke.measure || stroke.textMarkup);
+  const boxed = Boolean(stroke.text || stroke.image || stroke.measure);
   if (!boxed && geometry?.type === "centerline") {
     const width = Math.max(GLOW_MIN_PX, stroke.widthPx + GLOW_EXTRA_PX);
     const closed = stroke.shape?.kind === "rect" || stroke.shape?.kind === "polygon";
