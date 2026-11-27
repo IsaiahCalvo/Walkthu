@@ -50,6 +50,27 @@ export function arrowheadParts(
       const arm = (angle: number) => at(-size * Math.cos(angle), -size * Math.sin(angle));
       return [{ type: "poly", points: [arm(-spread), tip, arm(spread)], closed: false, filled: false }];
     }
+    case "rOpenArrow": {
+      // Survey drawboardHeadShapes: arms point back into the line (vertex at -5.6*cos30*u).
+      const u = size / 8;
+      const c30 = Math.cos(Math.PI / 6);
+      const s30 = Math.sin(Math.PI / 6);
+      return [{
+        type: "poly",
+        points: [at(0, -5.6 * s30 * u), at(-5.6 * c30 * u, 0), at(0, 5.6 * s30 * u)],
+        closed: false,
+        filled: false,
+      }];
+    }
+    case "rClosedArrow": {
+      const u = size / 8;
+      return [{
+        type: "poly",
+        points: [at(0, -2.8 * u), at(-4.85 * u, 0), at(0, 2.8 * u)],
+        closed: true,
+        filled: true,
+      }];
+    }
     case "horizontalLine":
       return [{ type: "poly", points: [at(0, half), at(0, -half)], closed: false, filled: false }];
     case "diamond":

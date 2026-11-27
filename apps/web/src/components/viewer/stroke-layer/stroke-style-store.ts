@@ -3,14 +3,17 @@
 import { useSyncExternalStore } from "react";
 import { ARROWHEAD_STYLES, type ArrowheadStyle } from "@/lib/annotation-mutation";
 import { isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
+import { isPenType, type PenType } from "@/lib/markup-geometry/pen-types";
 import { patchTextFormat, type TextFormat } from "@/lib/text-format";
 
 export type StrokeToolStyle = {
   color: string;
   widthPx: number;
   opacity: number;
+  /** Pen tool: Basic (fixed), Pro (pressure/speed), Calligraphy (direction). */
+  penType?: PenType;
   /** "cloud" applies to rectangles, ellipses, polygons and polylines. */
-  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
   /** Line and polyline endings. */
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;
@@ -199,8 +202,13 @@ function sanitizeToolStyle(
       Number.isFinite(raw?.opacity) && Number(raw?.opacity) >= 0.1 && Number(raw?.opacity) <= 1
         ? Number(raw?.opacity)
         : fallback.opacity,
+    ...(isPenType(raw?.penType) && raw.penType !== "basic" ? { penType: raw.penType } : {}),
     lineStyle:
-      raw?.lineStyle === "dashed" || raw?.lineStyle === "dotted" || raw?.lineStyle === "cloud"
+      raw?.lineStyle === "dashed" ||
+      raw?.lineStyle === "dotted" ||
+      raw?.lineStyle === "longDash" ||
+      raw?.lineStyle === "dashDot" ||
+      raw?.lineStyle === "cloud"
         ? raw.lineStyle
         : "solid",
     ...(isHead(raw?.startArrowhead) && raw.startArrowhead !== "none"

@@ -7,6 +7,12 @@ import {
   type ArrowheadStyle,
 } from "@/lib/annotation-mutation";
 import { canHoldHatch, isHatchPattern, type HatchPattern } from "@/lib/markup-geometry/hatch";
+import {
+  isPenType,
+  penWidthFactors,
+  roundPenFactors,
+  type PenType,
+} from "@/lib/markup-geometry/pen-types";
 import type { StrokePoint } from "./stroke-path";
 import {
   SPLINE_MAX_CORNERS,
@@ -42,11 +48,13 @@ export function shapeKindForTool(tool: ShapeToolId): ShapeKind {
   return tool.slice("shape-".length) as ShapeKind;
 }
 
+export type ShapeLineStyle = "solid" | "dashed" | "dotted" | "longDash" | "dashDot" | "cloud";
+
 /** Cloud only fits shapes that enclose or trace a region. */
 export function shapeLineStyle(
   kind: string,
-  lineStyle: "solid" | "dashed" | "dotted" | "cloud",
-): "solid" | "dashed" | "dotted" | "cloud" {
+  lineStyle: ShapeLineStyle,
+): ShapeLineStyle {
   return lineStyle === "cloud" && !(CLOUD_SHAPE_KINDS as readonly string[]).includes(kind)
     ? "solid"
     : lineStyle;
@@ -113,7 +121,7 @@ export function shapeDraftStroke({
   pageHeight: number;
   color: string;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+  lineStyle?: ShapeLineStyle;
   /** Endings for a line; ignored by other shapes. */
   startArrowhead?: ArrowheadStyle;
   endArrowhead?: ArrowheadStyle;
@@ -486,7 +494,8 @@ function round4(value: number): number {
 export function restyledStroke<T extends AnnotationStroke>(
   stroke: T,
   patch: {
-    lineStyle?: "solid" | "dashed" | "dotted" | "cloud";
+    penType?: PenType;
+    lineStyle?: ShapeLineStyle;
     startArrowhead?: ArrowheadStyle;
     endArrowhead?: ArrowheadStyle;
     /** "none" clears the fill. */
@@ -499,11 +508,41 @@ export function restyledStroke<T extends AnnotationStroke>(
     /** Bend a polyline through its corners, or straighten it again. */
     curved?: boolean;
   },
-  /** The page in any unit, for drawing a curve. */
+  /** The page in any unit, for drawing a curve or computing variable pen widths. */
   frame?: { width: number; height: number },
 ): T {
   const shape = stroke.shape;
-  if (!shape) return stroke;
+  if (!shape) {
+    if (
+      patch.penType &&
+      isPenType(patch.penType) &&
+      !stroke.text &&
+      !stroke.textMarkup &&
+      !stroke.image &&
+      stroke.geometry?.type !== "outline"
+    ) {
+      const centerline =
+        stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] ?? stroke.points : stroke.points;
+      if (patch.penType === "basic") {
+        const rest = { ...stroke };
+        delete rest.penType;
+        delete rest.penWidths;
+        return rest;
+      }
+      const w = frame && frame.width > 0 ? frame.width : 1000;
+      const h = frame && frame.height > 0 ? frame.height : 1000;
+      const pxPoints = centerline.map((pt) => ({ x: pt.xPct * w, y: pt.yPct * h }));
+      const factors = penWidthFactors(pxPoints, patch.penType, stroke.widthPx);
+      if (factors && factors.length === centerline.length) {
+        return {
+          ...stroke,
+          penType: patch.penType,
+          penWidths: roundPenFactors(factors),
+        };
+      }
+    }
+    return stroke;
+  }
   let next: T = stroke;
   if (patch.lineStyle) {
     const fits =

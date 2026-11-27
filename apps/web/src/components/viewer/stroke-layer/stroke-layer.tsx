@@ -89,7 +89,7 @@ import {
   transformStroke,
 } from "../selection/stroke-selection-model";
 import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-resize-handles";
-import { edgePillsFit, visibleResizeCorners } from "../selection/selection-handle-visibility";
+import { getAdaptiveSelectionHandleSpec } from "../selection/selection-handle-visibility";
 import { GRAB_HANDLE_CURSOR } from "../selection/handle-cursors";
 import { useSelectionMode } from "../selection/selection-mode";
 import {
@@ -104,13 +104,22 @@ import {
 } from "../selection/stroke-transform-interaction";
 import { SelectionQuickBar, type QuickBarMark } from "../selection/selection-quick-bar";
 import {
+  AddVertexGlyph,
+  addVertexHandleStyle,
   clampHandleScale,
   HANDLE_FILL,
   HANDLE_RING,
+  pointHandleStyle,
   rotateHandleStyle,
-  SELECTION_ROTATE_OFFSET_PX,
   RotateGlyph,
+  SelectionLockBadge,
 } from "../selection/selection-handle-look";
+import {
+  penWidthFactors,
+  roundPenFactors,
+  variableWidthPreviewD,
+  type LivePenSample,
+} from "@/lib/markup-geometry/pen-types";
 import {
   visibleGeometry,
   eraseStrokeGeometry,
@@ -714,6 +723,14 @@ export function StrokeLayer({
               color: annotation.stroke.color,
               widthPx: annotation.stroke.widthPx,
               opacity: annotation.stroke.opacity,
+              ...(annotation.kind === "pen" &&
+              !annotation.stroke.shape &&
+              !annotation.stroke.text &&
+              !annotation.stroke.textMarkup &&
+              !annotation.stroke.image &&
+              annotation.stroke.geometry?.type !== "outline"
+                ? { penType: annotation.stroke.penType ?? "basic" }
+                : {}),
               ...(annotation.stroke.shape
                 ? {
                     shapeKind: annotation.stroke.shape.kind,
@@ -1378,6 +1395,7 @@ type PageStrokeOverlayProps = {
     StrokeToolStyle,
     | "color"
     | "widthPx"
+    | "penType"
     | "lineStyle"
     | "startArrowhead"
     | "endArrowhead"
@@ -1393,7 +1411,7 @@ type PageStrokeOverlayProps = {
   selectedAnnotationIds: ReadonlySet<string>;
   liveStroke: LiveStroke | null;
   onStrokeStart: (stroke: LiveStroke) => void;
-  onStrokePoint: (point: StrokePoint, pointerId: number) => void;
+  onStrokePoint: (point: StrokePoint, pointerId: number, sample?: LivePenSample) => void;
   onStrokeEnd: (
     pointerId: number,
     finalize?: (stroke: LiveStroke) => LiveStroke | null,
@@ -2430,6 +2448,7 @@ function PageStrokeOverlay({
         startXPct: point.xPct,
         startYPct: point.yPct,
       });
+      const activePenType = activeTool === "pen" ? (penStyle.penType ?? "basic") : undefined;
       onStrokeStart({
         pageKey,
         floorId,
@@ -2437,6 +2456,18 @@ function PageStrokeOverlay({
         kind: activeTool === "pen" ? "pen" : "highlighter",
         points: [point],
         pointerId: e.pointerId,
+        ...(activePenType && activePenType !== "basic"
+          ? {
+              penType: activePenType,
+              penSamples: [
+                {
+                  t: Number.isFinite(e.timeStamp) && e.timeStamp > 0 ? e.timeStamp : performance.now(),
+                  p: e.pressure,
+                  k: e.pointerType,
+                },
+              ],
+            }
+          : {}),
       });
     },
     [
@@ -2459,6 +2490,7 @@ function PageStrokeOverlay({
       pathDraft,
       pageIndex,
       pageKey,
+      penStyle.penType,
       previewPartialErase,
       scalePrompt,
       setPathDraft,
@@ -2647,7 +2679,17 @@ function PageStrokeOverlay({
           pageKey,
         });
       }
-      onStrokePoint(point, e.pointerId);
+      onStrokePoint(
+        point,
+        e.pointerId,
+        liveStroke.penSamples
+          ? {
+              t: Number.isFinite(e.timeStamp) && e.timeStamp > 0 ? e.timeStamp : performance.now(),
+              p: e.pressure,
+              k: e.pointerType,
+            }
+          : undefined,
+      );
     },
     [
       eventToPercent,
@@ -2829,6 +2871,21 @@ function PageStrokeOverlay({
           return shapeStroke
             ? { ...stroke, points: shapeStroke.points, shapeStroke }
             : null;
+        });
+        return;
+      }
+      if (liveStroke.kind === "pen" && (liveStroke.penType === "pro" || liveStroke.penType === "calligraphy")) {
+        onStrokeEnd(e.pointerId, (stroke) => {
+          if (stroke.points.length === 0) return null;
+          const samples = stroke.points.map((pt, index) => ({
+            x: pt.xPct * pageRect.w,
+            y: pt.yPct * pageRect.h,
+            ...(stroke.penSamples?.[index] ?? {}),
+          }));
+          const factors = penWidthFactors(samples, stroke.penType, penStyle.widthPx);
+          return factors && factors.length === stroke.points.length
+            ? { ...stroke, penWidths: roundPenFactors(factors) }
+            : stroke;
         });
         return;
       }
@@ -3514,36 +3571,33 @@ function PageStrokeOverlay({
 
   const selectionFrameRef = useRef<SVGRectElement | null>(null);
   // Survey draws the frame and its grabbers 2px clear of the mark.
+  const selectionPad = 2 * clampHandleScale(visualScreenToLocalScale);
   const paddedSelectedBBox = selectedBBox
     ? {
-        left: selectedBBox.left - 2 * visualScreenToLocalScale,
-        top: selectedBBox.top - 2 * visualScreenToLocalScale,
-        width: selectedBBox.width + 4 * visualScreenToLocalScale,
-        height: selectedBBox.height + 4 * visualScreenToLocalScale,
+        left: selectedBBox.left - selectionPad,
+        top: selectedBBox.top - selectionPad,
+        width: selectedBBox.width + selectionPad * 2,
+        height: selectedBBox.height + selectionPad * 2,
       }
     : null;
-  // Survey's edge pills show only when the frame has room for them beside
-  // the corners (11 + 28 + 2 x 4 px). A text box keeps its corners only.
   const frameAngle = selectedStroke?.rotationDeg ?? 0;
   const center = selectedBBox ? {x:selectedBBox.left+selectedBBox.width/2,y:selectedBBox.top+selectedBBox.height/2} : {x:0,y:0};
   const framePoint = (p:{x:number;y:number}) => turnPoint(p,center,frameAngle);
-  const selectedEdgeHandles = Boolean(
-    paddedSelectedBBox &&
-      !selectedStroke?.textMarkup &&
-      !selectedStroke?.text &&
-      !selectedPoly &&
-      !selectedLine &&
-      edgePillsFit({
-        bbox: paddedSelectedBBox,
-        screenToLocalScale: visualScreenToLocalScale,
-      }),
+  const resizeHandlesAllowed = Boolean(
+    selectedBBox && !selectedStroke?.textMarkup && !selectedPoly && !selectedLine,
   );
-  const selectedResizeCorners = selectedBBox && !selectedStroke?.textMarkup && !selectedPoly && !selectedLine
-    ? visibleResizeCorners({
-        bbox: selectedBBox,
-        screenToLocalScale: visualScreenToLocalScale,
-      })
-    : [];
+  const selectedHandleSpec =
+    resizeHandlesAllowed && selectedBBox
+      ? getAdaptiveSelectionHandleSpec({
+          bboxWidth: selectedBBox.width,
+          bboxHeight: selectedBBox.height,
+          screenToLocalScale: visualScreenToLocalScale,
+          padding: selectionPad,
+          alwaysAllHandles: selectedStroke?.lineStyle === "cloud",
+        })
+      : null;
+  const selectedEdgeHandles = Boolean(selectedHandleSpec?.edges);
+  const selectedResizeCorners = selectedHandleSpec?.corners ?? [];
 
   return (
     <>
@@ -3822,17 +3876,35 @@ function PageStrokeOverlay({
               }
               const outline =
                 geometry?.type === "outline" ? geometry.polygons : null;
-              const cloud = outline
+              const variablePenPath =
+                !outline &&
+                !stroke.shape &&
+                geometry?.type === "centerline" &&
+                Array.isArray(stroke.penWidths) &&
+                geometry.segments[0] &&
+                stroke.penWidths.length === geometry.segments[0].length
+                  ? variableWidthPreviewD(
+                      geometry.segments[0].map((pt) => ({
+                        x: pt.xPct * pageRect.w,
+                        y: pt.yPct * pageRect.h,
+                      })),
+                      stroke.penWidths.map((f) => Math.max(0.25, (stroke.widthPx * f) / 2)),
+                    )
+                  : null;
+              const filledOutline = Boolean(outline || variablePenPath);
+              const cloud = filledOutline
                 ? null
                 : cloudSvgPath(stroke, pageRect.w, pageRect.h, cloudUnitScale);
-              const fillPaint = outline ? null : shapeFill(stroke);
+              const fillPaint = filledOutline ? null : shapeFill(stroke);
               const path = outline
                 ? outlineGeometryToSvgPath(outline, pageRect.w, pageRect.h)
-                : cloud
-                  ? cloud
-                  : geometry?.type === "centerline"
-                    ? segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
-                    : "";
+                : variablePenPath
+                  ? variablePenPath
+                  : cloud
+                    ? cloud
+                    : geometry?.type === "centerline"
+                      ? segmentsToSvgPath(geometry.segments, pageRect.w, pageRect.h)
+                      : "";
               const label =
                 stroke.measure && pageSizePt && geometry?.type === "centerline"
                   ? measurementLabel(
@@ -3847,29 +3919,24 @@ function PageStrokeOverlay({
                   key={a.id}
                   data-annotation-id={a.id}
                   data-picked-ink={picked}
+                  data-pen-type={stroke.penType}
                   data-annotation-points={strokePointsDataAttribute(
                     stroke.shape?.midpoint && geometry?.type === "centerline" ? geometry.segments[0]! : stroke.points,
                   )}
                   data-annotation-stroke-width={stroke.widthPx}
                   d={path}
-                  stroke={outline ? "none" : stroke.color}
+                  stroke={filledOutline ? "none" : stroke.color}
                   strokeOpacity={stroke.opacity}
                   strokeWidth={stroke.widthPx}
                   data-cloud={cloud ? "" : undefined}
                   strokeDasharray={
-                    stroke.shape
-                      ? stroke.lineStyle === "dashed"
-                        ? `${stroke.widthPx * 4} ${stroke.widthPx * 2.5}`
-                        : stroke.lineStyle === "dotted"
-                          ? `0 ${stroke.widthPx * 2.2}`
-                          : undefined
-                      : undefined
+                    stroke.shape ? svgStrokeDasharray(stroke.lineStyle, stroke.widthPx) : undefined
                   }
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  fill={outline ? stroke.color : !cloud && fillPaint ? fillPaint.fill : "none"}
-                  fillOpacity={outline ? stroke.opacity : !cloud && fillPaint ? fillPaint.fillOpacity : undefined}
-                  fillRule={outline ? "evenodd" : undefined}
+                  fill={filledOutline ? stroke.color : !cloud && fillPaint ? fillPaint.fill : "none"}
+                  fillOpacity={filledOutline ? stroke.opacity : !cloud && fillPaint ? fillPaint.fillOpacity : undefined}
+                  fillRule={outline ? "evenodd" : variablePenPath ? "nonzero" : undefined}
                   // Ink width is in page px (1 px = 0.75 pt), so it grows with
                   // zoom, as in Survey and in the exported PDF.
                   style={{
@@ -3942,7 +4009,7 @@ function PageStrokeOverlay({
           <SnapGuidesLayer guides={snapGuides} screenToLocal={visualScreenToLocalScale} />
         ) : null}
 
-        {isSelectTool && canSelect && selectedAnnotation && selectedBBox ? (
+        {isSelectTool && canSelect && selectedAnnotation && selectedBBox && paddedSelectedBBox ? (
           <g
             data-stroke-selection={selectedAnnotation.id}
             data-selection-locked={selectedLocked ? "" : undefined}
@@ -3952,10 +4019,10 @@ function PageStrokeOverlay({
             {/* Survey's frame: a 2px blue dashed box, 2px clear of the mark. */}
             <rect
               ref={selectionFrameRef}
-              x={selectedBBox.left - 2 * visualScreenToLocalScale}
-              y={selectedBBox.top - 2 * visualScreenToLocalScale}
-              width={selectedBBox.width + 4 * visualScreenToLocalScale}
-              height={selectedBBox.height + 4 * visualScreenToLocalScale}
+              x={paddedSelectedBBox.left}
+              y={paddedSelectedBBox.top}
+              width={paddedSelectedBBox.width}
+              height={paddedSelectedBBox.height}
               fill="none"
               stroke={(selectedLine && !selectedLocked) || (selectedPoly && canEditSelected) ? "none" : HANDLE_RING}
               strokeWidth={2}
@@ -3963,53 +4030,80 @@ function PageStrokeOverlay({
               vectorEffect="non-scaling-stroke"
             />
             {selectedLocked ? (
-              // A small padlock on the box's corner says why it has no handles.
-              <g
-                data-lock-badge=""
-                transform={`translate(${selectedBBox.left + selectedBBox.width + 2 * visualScreenToLocalScale} ${selectedBBox.top - 2 * visualScreenToLocalScale}) scale(${visualScreenToLocalScale})`}
-              >
-                <circle cx={0} cy={0} r={10} fill={HANDLE_FILL} stroke={HANDLE_RING} strokeWidth={1} />
-                <rect x={-4} y={-1} width={8} height={6} rx={1} fill={HANDLE_RING} />
-                <path d="M-2.5 -1 V-3 a2.5 2.5 0 0 1 5 0 V-1" fill="none" stroke={HANDLE_RING} strokeWidth={1.4} />
-              </g>
+              <SelectionLockBadge
+                x={paddedSelectedBBox.left + paddedSelectedBBox.width}
+                y={paddedSelectedBBox.top}
+                scale={visualScreenToLocalScale}
+              />
             ) : null}
           </g>
         ) : null}
 
         {/* In-progress live stroke — rendered while the user holds pointer down. */}
-        {liveStroke && pageRect.w > 0 ? (
-          <path
-            data-live-stroke=""
-            data-live-shape={liveStroke.shapeTool}
-            d={
-              liveShapeStroke &&
-              cloudSvgPath(liveShapeStroke, pageRect.w, pageRect.h, cloudUnitScale)
-                ? cloudSvgPath(liveShapeStroke, pageRect.w, pageRect.h, cloudUnitScale)!
-                : liveShapeStroke?.geometry?.type === "centerline"
-                ? segmentsToSvgPath(
-                    liveShapeStroke.geometry.segments,
-                    pageRect.w,
-                    pageRect.h,
-                  )
-                : pointsToSvgPath(liveStroke.points, pageRect.w, pageRect.h)
-            }
-            stroke={liveStyle.color}
-            strokeOpacity={liveStyle.opacity}
-            strokeWidth={liveStyle.widthPx}
-            strokeDasharray={
-              liveShapeStroke?.lineStyle === "dashed"
-                ? `${liveStyle.widthPx * 4} ${liveStyle.widthPx * 2.5}`
-                : liveShapeStroke?.lineStyle === "dotted"
-                  ? `0 ${liveStyle.widthPx * 2.2}`
-                  : undefined
-            }
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill={liveShapeStroke ? (shapeFill(liveShapeStroke)?.fill ?? "none") : "none"}
-            fillOpacity={liveShapeStroke ? shapeFill(liveShapeStroke)?.fillOpacity : undefined}
-            pointerEvents="none"
-          />
-        ) : null}
+        {liveStroke && pageRect.w > 0 ? (() => {
+          const liveVariablePath =
+            !liveStroke.shapeTool &&
+            liveStroke.kind === "pen" &&
+            (liveStroke.penType === "pro" || liveStroke.penType === "calligraphy")
+              ? (() => {
+                  const samples = liveStroke.points.map((pt, index) => ({
+                    x: pt.xPct * pageRect.w,
+                    y: pt.yPct * pageRect.h,
+                    ...(liveStroke.penSamples?.[index] ?? {}),
+                  }));
+                  const factors = penWidthFactors(samples, liveStroke.penType, liveStyle.widthPx);
+                  return factors
+                    ? variableWidthPreviewD(
+                        samples,
+                        factors.map((f) => Math.max(0.25, (liveStyle.widthPx * f) / 2)),
+                      )
+                    : null;
+                })()
+              : null;
+          if (liveVariablePath) {
+            return (
+              <path
+                data-live-stroke=""
+                data-pen-type={liveStroke.penType}
+                d={liveVariablePath}
+                stroke="none"
+                fill={liveStyle.color}
+                fillOpacity={liveStyle.opacity}
+                fillRule="nonzero"
+                pointerEvents="none"
+              />
+            );
+          }
+          return (
+            <path
+              data-live-stroke=""
+              data-live-shape={liveStroke.shapeTool}
+              d={
+                liveShapeStroke &&
+                cloudSvgPath(liveShapeStroke, pageRect.w, pageRect.h, cloudUnitScale)
+                  ? cloudSvgPath(liveShapeStroke, pageRect.w, pageRect.h, cloudUnitScale)!
+                  : liveShapeStroke?.geometry?.type === "centerline"
+                  ? segmentsToSvgPath(
+                      liveShapeStroke.geometry.segments,
+                      pageRect.w,
+                      pageRect.h,
+                    )
+                  : pointsToSvgPath(liveStroke.points, pageRect.w, pageRect.h)
+              }
+              stroke={liveStyle.color}
+              strokeOpacity={liveStyle.opacity}
+              strokeWidth={liveStyle.widthPx}
+              strokeDasharray={
+                liveShapeStroke ? svgStrokeDasharray(liveShapeStroke.lineStyle, liveStyle.widthPx) : undefined
+              }
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill={liveShapeStroke ? (shapeFill(liveShapeStroke)?.fill ?? "none") : "none"}
+              fillOpacity={liveShapeStroke ? shapeFill(liveShapeStroke)?.fillOpacity : undefined}
+              pointerEvents="none"
+            />
+          );
+        })() : null}
         {liveStroke && liveShapeStroke && pageRect.w > 0 ? (
           <ArrowheadMarks
             stroke={liveShapeStroke}
@@ -4037,13 +4131,7 @@ function PageStrokeOverlay({
               ) + (closesRing(pathDraft.tool) && pathDraft.points.length + (pathHover ? 1 : 0) >= 3 ? " Z" : "")}
               stroke={penStyle.color}
               strokeWidth={penStyle.widthPx}
-              strokeDasharray={
-                penStyle.lineStyle === "dashed"
-                  ? `${penStyle.widthPx * 4} ${penStyle.widthPx * 2.5}`
-                  : penStyle.lineStyle === "dotted"
-                    ? `0 ${penStyle.widthPx * 2.2}`
-                    : undefined
-              }
+              strokeDasharray={svgStrokeDasharray(penStyle.lineStyle, penStyle.widthPx)}
               strokeLinecap="round"
               strokeLinejoin="round"
               fill="none"
@@ -4415,6 +4503,8 @@ function PageStrokeOverlay({
             angle={frameAngle}
             corners={selectedResizeCorners}
             edges={selectedEdgeHandles}
+            edgeHandleShape={selectedHandleSpec?.edgeHandleShape}
+            edgeDotOutset={selectedHandleSpec?.edgeDotOutset}
             captured={transformSession?.mode === "resize" ? transformSession.handle : undefined}
             onStart={(event,key) => beginTransform(event, selectedAnnotation, "resize", key)}
             onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
@@ -4505,8 +4595,7 @@ function PageStrokeOverlay({
                 x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
                 y:
                   paddedSelectedBBox!.top -
-                  SELECTION_ROTATE_OFFSET_PX *
-                    clampHandleScale(visualScreenToLocalScale),
+                  (selectedHandleSpec?.rotationOffset ?? 36 * clampHandleScale(visualScreenToLocalScale)),
               }),
               visualScreenToLocalScale,
             )}
@@ -4769,8 +4858,8 @@ function PolyVertexHandles({
   onPointerCancel: (event: HandlePress) => void;
 }) {
   const clampedScale = clampHandleScale(scale);
-  const corner = 11 * clampedScale;
-  const add = 11 * clampedScale;
+  // Survey SVGAnnotationLayer: hide "+" when segment length < vHandleR * 6 (33 * scale).
+  const minSegmentForAdd = 33 * clampedScale;
   // iPad Safari sends no contextmenu for a held finger (Survey: long-press on
   // a corner opens Delete point).
   const pressedCornerRef = useRef<number | null>(null);
@@ -4785,12 +4874,6 @@ function PolyVertexHandles({
   );
   const sides = poly.kind === "polygon" ? poly.points.length : poly.points.length - 1;
   const passthrough = { onPointerMove, onPointerUp, onPointerCancel };
-  const padVars = {
-    "--handle-hit-pad-x": `${4.5 * clampedScale}px`,
-    "--handle-hit-pad-y": `${4.5 * clampedScale}px`,
-    "--handle-hit-pad-coarse-x": `${16.5 * clampedScale}px`,
-    "--handle-hit-pad-coarse-y": `${16.5 * clampedScale}px`,
-  } as CSSProperties;
   return (
     <>
       {Array.from({ length: sides }, (_, side) => {
@@ -4798,7 +4881,7 @@ function PolyVertexHandles({
         const b = poly.points[(side + 1) % poly.points.length]!;
         // Short sides get no "+": it would cover the corners. A drag in
         // progress keeps every handle so the pressed one stays mounted.
-        const hidden = !dragging && Math.hypot(b.x - a.x, b.y - a.y) < corner * 3;
+        const hidden = !dragging && Math.hypot(b.x - a.x, b.y - a.y) < minSegmentForAdd;
         const mid = polySideMidpoint(poly, side);
         return (
           <button
@@ -4808,29 +4891,13 @@ function PolyVertexHandles({
             data-add-vertex={side}
             className="selection-handle-hit"
             style={{
-              position: "absolute",
-              left: mid.x - add / 2,
-              top: mid.y - add / 2,
-              width: add,
-              height: add,
-              padding: 0,
-              boxSizing: "border-box",
-              border: `${clampedScale}px solid ${HANDLE_RING}`,
-              borderRadius: "999px",
-              background: HANDLE_FILL,
-              color: HANDLE_RING,
-              fontSize: 8 * clampedScale,
-              lineHeight: `${add - 2 * clampedScale}px`,
-              cursor: "copy",
-              zIndex: 57,
+              ...addVertexHandleStyle(mid, scale),
               visibility: hidden || dragging ? "hidden" : "visible",
-              touchAction: "none",
-              ...padVars,
             }}
             onPointerDown={(event) => onAddDown(event, side)}
             {...passthrough}
           >
-            +
+            <AddVertexGlyph />
           </button>
         );
       })}
@@ -4843,21 +4910,9 @@ function PolyVertexHandles({
           data-focused={focusedIndex === index ? "true" : undefined}
           className="selection-handle-hit"
           style={{
-            position: "absolute",
-            left: point.x - corner / 2,
-            top: point.y - corner / 2,
-            width: corner,
-            height: corner,
-            padding: 0,
-            boxSizing: "border-box",
-            border: `${1.5 * clampedScale}px solid ${HANDLE_RING}`,
-            borderRadius: "999px",
+            ...pointHandleStyle(point, scale, GRAB_HANDLE_CURSOR),
             background: focusedIndex === index ? HANDLE_RING : HANDLE_FILL,
-            boxShadow: `0 ${clampedScale}px ${3 * clampedScale}px rgba(0,0,0,0.15)`,
-            cursor: GRAB_HANDLE_CURSOR,
             zIndex: 58,
-            touchAction: "none",
-            ...padVars,
           }}
           onPointerDown={(event) => {
             pressedCornerRef.current = index;
@@ -4883,6 +4938,18 @@ function PolyVertexHandles({
       ))}
     </>
   );
+}
+
+/** SVG strokeDasharray for Survey's five line styles (scaled to stroke width). */
+function svgStrokeDasharray(
+  lineStyle: AnnotationStroke["lineStyle"],
+  widthPx: number,
+): string | undefined {
+  if (lineStyle === "dashed") return `${widthPx * 4} ${widthPx * 2.5}`;
+  if (lineStyle === "dotted") return `0 ${widthPx * 2.2}`;
+  if (lineStyle === "longDash") return `${widthPx * 6.5} ${widthPx * 3}`;
+  if (lineStyle === "dashDot") return `${widthPx * 5.5} ${widthPx * 2} ${widthPx * 0.6} ${widthPx * 2}`;
+  return undefined;
 }
 
 function openMarkComment(annotation: AnnotationRecord): (() => void) | undefined {
@@ -4960,8 +5027,8 @@ function quickBarMark(kind: AnnotationRecord["kind"], stroke: AnnotationStroke):
     fillOpacity: stroke.shape?.fillOpacity,
     lineStyles: shapeKind
       ? cloudable
-        ? ["solid", "dashed", "dotted", "cloud"]
-        : ["solid", "dashed", "dotted"]
+        ? ["solid", "dashed", "dotted", "longDash", "dashDot", "cloud"]
+        : ["solid", "dashed", "dotted", "longDash", "dashDot"]
       : [],
     locked: Boolean(stroke.locked),
   };

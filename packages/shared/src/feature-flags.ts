@@ -17,6 +17,8 @@ export type FeatureFlag = {
   stage: FeatureStage;
   /** Build-wide switch for a rollout flag ("1" on, "0" off). */
   env?: string;
+  /** Rollout flag default when no override/env is set. */
+  defaultOn?: boolean;
 };
 
 export const FEATURE_FLAGS = Object.freeze({
@@ -54,11 +56,13 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   "hatch-fill": Object.freeze({
     label: "Hatch fill: a line pattern inside rectangles, ellipses and polygons (fill menu)",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "spline-polyline": Object.freeze({
     label: "Curved polyline: a Curve switch that bends a polyline smoothly through its corners",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   layers: Object.freeze({
     label: "Layers tab in the side panel: put marks on layers, hide a layer, fade the page",
@@ -66,7 +70,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   "insert-image": Object.freeze({
     label: "Image button in the toolbar, and paste a picture onto a page as a mark",
-    stage: "beta",
+    stage: "rollout",
+    defaultOn: true,
   }),
   "group-marks": Object.freeze({
     label: "Group / Ungroup in the mark menu: a click on any member picks the whole group",
@@ -141,7 +146,7 @@ export function isFeatureOn(key: FeatureFlagKey, ctx: FeatureContext): boolean {
     if (value === "1" || value === "true") return true;
     if (value === "0" || value === "false") return false;
   }
-  return false;
+  return Boolean(flag.defaultOn);
 }
 
 /**

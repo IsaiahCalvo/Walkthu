@@ -3,6 +3,7 @@ import { GRAB_HANDLE_CURSOR, resizeHandleCursor } from "./handle-cursors";
 import {
   cornerHandleStyle,
   edgeHandleStyle,
+  pointHandleStyle,
   secondaryHandleStyle,
 } from "./selection-handle-look";
 import { turnPoint } from "./rotation";
@@ -28,6 +29,8 @@ export function StrokeResizeHandles({
   angle,
   corners,
   edges,
+  edgeHandleShape = "pill",
+  edgeDotOutset = { x: 0, y: 0 },
   captured,
   onStart,
   ...events
@@ -37,6 +40,8 @@ export function StrokeResizeHandles({
   angle: number;
   corners: ResizeCorner[];
   edges: boolean;
+  edgeHandleShape?: "pill" | "dot";
+  edgeDotOutset?: { x: number; y: number };
   captured?: ResizeHandle;
   onStart: (event: PointerEvent<HTMLButtonElement>, key: ResizeHandle) => void;
   onPointerMove: PointerEventHandler<HTMLButtonElement>;
@@ -45,6 +50,7 @@ export function StrokeResizeHandles({
 }) {
   const center = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
   const positions = { ...resizeCornerPoints(box), ...resizeEdgePoints(box) };
+  const edgeAsDot = edgeHandleShape === "dot";
   return (Object.keys(positions) as ResizeHandle[]).map((handle) => {
     const edge = handle in edgeLabels ? (handle as ResizeEdge) : null;
     // Removing the active handle would lose pointer capture as the box shrinks.
@@ -53,7 +59,14 @@ export function StrokeResizeHandles({
       (edge ? !edges : !corners.includes(handle as ResizeCorner))
     )
       return null;
-    const point = turnPoint(positions[handle], center, angle);
+    let unrotated = positions[handle];
+    if (edge && edgeAsDot) {
+      if (edge === "mt") unrotated = { x: unrotated.x, y: unrotated.y - edgeDotOutset.y };
+      else if (edge === "mb") unrotated = { x: unrotated.x, y: unrotated.y + edgeDotOutset.y };
+      else if (edge === "ml") unrotated = { x: unrotated.x - edgeDotOutset.x, y: unrotated.y };
+      else if (edge === "mr") unrotated = { x: unrotated.x + edgeDotOutset.x, y: unrotated.y };
+    }
+    const point = turnPoint(unrotated, center, angle);
     const cursor = resizeHandleCursor(handle, angle);
     return (
       <button
@@ -61,10 +74,11 @@ export function StrokeResizeHandles({
         type="button"
         aria-label={edge ? edgeLabels[edge] : `Resize stroke ${handle}`}
         data-selection-handle={handle}
+        data-edge-handle-shape={edge && edgeAsDot ? "dot" : undefined}
         data-tip=""
         className="selection-handle-hit"
         style={
-          edge
+          edge && !edgeAsDot
             ? {
                 ...edgeHandleStyle(
                   point,
@@ -116,7 +130,7 @@ export function StrokePointHandles({
         style={
           isSecondary
             ? secondaryHandleStyle(point, scale, GRAB_HANDLE_CURSOR)
-            : cornerHandleStyle(point, scale, GRAB_HANDLE_CURSOR)
+            : pointHandleStyle(point, scale, GRAB_HANDLE_CURSOR)
         }
         {...events}
         onPointerDown={(event) => onStart(event, index)}

@@ -82,24 +82,53 @@ describe("Walkthru selection handle parity with Survey", () => {
     const mid = container.querySelector<HTMLButtonElement>('[data-selection-handle="midpoint"]')!;
 
     expect(tl.className).toContain("selection-handle-hit");
-    expect(tl.style.width).toBe("11px");
-    expect(tl.style.height).toBe("11px");
+    expect(tl.style.width).toBe("12px");
+    expect(tl.style.height).toBe("12px");
+    expect(tl.style.borderWidth).toBe("1px");
     expect(tl.style.cursor).toContain("data:image/svg+xml");
 
     expect(mt.className).toContain("selection-handle-hit");
-    expect(mt.style.width).toBe("28px");
-    expect(mt.style.height).toBe("8px");
-    expect(mt.style.borderRadius).toBe("4px");
+    expect(mt.style.width).toBe("29px");
+    expect(mt.style.height).toBe("9px");
+    expect(mt.style.borderRadius).toBe("4.5px");
     expect(mt.style.cursor).toContain("data:image/svg+xml");
 
-    expect(p1.style.width).toBe("11px");
+    expect(p1.style.width).toBe("12.5px");
+    expect(p1.style.borderWidth).toBe("1.5px");
     expect(p1.style.cursor).toBe(GRAB_HANDLE_CURSOR);
-    expect(mid.style.width).toBe("8px");
-    expect(mid.style.height).toBe("8px");
+    expect(mid.style.width).toBe("9.5px");
+    expect(mid.style.height).toBe("9.5px");
+    expect(mid.style.borderWidth).toBe("1.5px");
     expect(mid.style.cursor).toBe(GRAB_HANDLE_CURSOR);
 
     expect(clampHandleScale(10)).toBe(MAX_HANDLE_INVERSE_SCALE);
     expect(rotateHandleStyle({ x: 50, y: 50 }, 1).cursor).toBe(ROTATE_HANDLE_CURSOR);
+  });
+
+  it("exposes all 8 handles with outward-pushed dot fallback on thin revision clouds", () => {
+    const noop = vi.fn();
+    const { container } = render(
+      <StrokeResizeHandles
+        box={{ left: 50, top: 50, width: 120, height: 18 }}
+        scale={1}
+        angle={0}
+        corners={["tl", "tr", "bl", "br"]}
+        edges
+        edgeHandleShape="dot"
+        edgeDotOutset={{ x: 10, y: 0 }}
+        onStart={noop}
+        onPointerMove={noop}
+        onPointerUp={noop}
+        onPointerCancel={noop}
+      />,
+    );
+    const mt = container.querySelector<HTMLButtonElement>('[data-selection-handle="mt"]')!;
+    const ml = container.querySelector<HTMLButtonElement>('[data-selection-handle="ml"]')!;
+    expect(mt.getAttribute("data-edge-handle-shape")).toBe("dot");
+    expect(mt.style.width).toBe("12px");
+    expect(mt.style.height).toBe("12px");
+    // ml pushed outward left by edgeDotOutset.x = 10 -> x = 40 -> left = 40 - 6 = 34px
+    expect(ml.style.left).toBe("34px");
   });
 });
 

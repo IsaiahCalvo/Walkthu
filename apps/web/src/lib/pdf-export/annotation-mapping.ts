@@ -325,6 +325,10 @@ export function mapSourceAnnotation(
   if (paths.length === 0) {
     throw new UnsupportedPdfExportError("An annotation has unsupported geometry.");
   }
+  const hasPenWidths =
+    Array.isArray(stroke.penWidths) &&
+    stroke.penWidths.length === (stroke.geometry.segments[0]?.length ?? 0) &&
+    paths.length === 1;
   return [{
     type: "ink",
     id: source.id,
@@ -332,6 +336,7 @@ export function mapSourceAnnotation(
     color: stroke.color,
     strokeWidthPx: stroke.widthPx,
     opacity: stroke.opacity,
+    ...(hasPenWidths ? { penWidths: [...stroke.penWidths!] } : {}),
   }];
 }
 

@@ -72,7 +72,7 @@ export function measurementStroke({
   scale?: MeasureScale;
   color: string;
   widthPx: number;
-  lineStyle?: "solid" | "dashed" | "dotted";
+  lineStyle?: "solid" | "dashed" | "dotted" | "longDash" | "dashDot";
 }): AnnotationStroke | null {
   if (scale !== undefined && !isValidMeasureScale(scale)) return null;
   const distinct = distinctCount(corners);

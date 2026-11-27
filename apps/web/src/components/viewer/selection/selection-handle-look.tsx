@@ -8,16 +8,27 @@ import { ROTATE_HANDLE_CURSOR } from "./handle-cursors";
  * white dots / pills with a blue ring and generous invisible hit pads.
  * Selection stays blue in every app so it stands off coral marks.
  * Sizes are screen pixels; `scale` turns them into page pixels.
+ *
+ * Survey renders handles as SVG strokes centered on the shape edge (so an
+ * r=5.5 circle with strokeWidth=1 has 10px white core and 12px outer width).
+ * HTML buttons use border-box, so we add the ring width to the box size to
+ * match Survey's rendered outer diameter and white core pixel-for-pixel.
  */
 export const HANDLE_FILL = "#ffffff";
 export const HANDLE_RING = "#4a90e2";
+export const HANDLE_RING_WIDTH = 1.5;
 export const HANDLE_RADIUS = 5.5;
 export const HANDLE_RADIUS_SECONDARY = 4;
-const CORNER_SIZE_PX = HANDLE_RADIUS * 2; // 11
-const SECONDARY_SIZE_PX = HANDLE_RADIUS_SECONDARY * 2; // 8
-const PILL_LONG_PX = 28;
-const PILL_SHORT_PX = 8;
-const ROTATE_SIZE_PX = 20;
+const CORNER_STROKE_PX = 1;
+const CORNER_SIZE_PX = HANDLE_RADIUS * 2 + CORNER_STROKE_PX; // 12 outer, 10 white core
+const POINT_SIZE_PX = HANDLE_RADIUS * 2 + HANDLE_RING_WIDTH; // 12.5 outer, 9.5 white core
+const SECONDARY_SIZE_PX = HANDLE_RADIUS_SECONDARY * 2 + HANDLE_RING_WIDTH; // 9.5 outer, 6.5 white core
+const ADD_VERTEX_RADIUS = HANDLE_RADIUS * 0.75; // 4.125
+const ADD_VERTEX_SIZE_PX = ADD_VERTEX_RADIUS * 2 + CORNER_STROKE_PX; // 9.25 outer, 7.25 white core
+const PILL_LONG_PX = 28 + CORNER_STROKE_PX; // 29 outer, 27 white core
+const PILL_SHORT_PX = 8 + CORNER_STROKE_PX; // 9 outer, 7 white core
+const ROTATE_RADIUS = 10;
+const ROTATE_SIZE_PX = ROTATE_RADIUS * 2 + CORNER_STROKE_PX; // 21 outer, 19 white core
 /** How far the turn grabber floats above the frame, with no line to it. */
 export const SELECTION_ROTATE_OFFSET_PX = 36;
 /** Extreme zoom-out cap matching Survey svgTransformMath.clampInverseScale. */
@@ -34,8 +45,8 @@ function hitPadVars(padX: number, padY: number, scale: number): Record<string, s
   return {
     "--handle-hit-pad-x": `${padX * scale}px`,
     "--handle-hit-pad-y": `${padY * scale}px`,
-    "--handle-hit-pad-coarse-x": `${Math.max(padX, 16.5) * scale}px`,
-    "--handle-hit-pad-coarse-y": `${Math.max(padY, 16.5) * scale}px`,
+    "--handle-hit-pad-coarse-x": `${Math.max(padX, 16) * scale}px`,
+    "--handle-hit-pad-coarse-y": `${Math.max(padY, 16) * scale}px`,
   };
 }
 
@@ -54,14 +65,41 @@ export function cornerHandleStyle(
     height: size,
     padding: 0,
     boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
+    border: `${CORNER_STROKE_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
     cursor,
     touchAction: "none",
     zIndex: 57,
-    ...(hitPadVars(4.5, 4.5, scale) as CSSProperties),
+    ...(hitPadVars(4, 4, scale) as CSSProperties),
+  };
+}
+
+/** Primary point handle (line ends, callout tip/knee, polygon/polyline vertices) with Survey's 1.5px blue ring. */
+export function pointHandleStyle(
+  point: Point,
+  rawScale: number,
+  cursor?: string,
+): CSSProperties {
+  const scale = clampHandleScale(rawScale);
+  const size = POINT_SIZE_PX * scale;
+  return {
+    position: "absolute",
+    left: point.x - size / 2,
+    top: point.y - size / 2,
+    width: size,
+    height: size,
+    padding: 0,
+    boxSizing: "border-box",
+    border: `${HANDLE_RING_WIDTH * scale}px solid ${HANDLE_RING}`,
+    borderRadius: "999px",
+    background: HANDLE_FILL,
+    boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
+    cursor,
+    touchAction: "none",
+    zIndex: 57,
+    ...(hitPadVars(4, 4, scale) as CSSProperties),
   };
 }
 
@@ -80,15 +118,61 @@ export function secondaryHandleStyle(
     height: size,
     padding: 0,
     boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
+    border: `${HANDLE_RING_WIDTH * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
     cursor,
     touchAction: "none",
     zIndex: 57,
-    ...(hitPadVars(6, 6, scale) as CSSProperties),
+    ...(hitPadVars(5.25, 5.25, scale) as CSSProperties),
   };
+}
+
+/** Mid-segment "+" insert-vertex handle matching Survey SVGAnnotationLayer (r = 0.75 * HANDLE_RADIUS, crosshair cursor). */
+export function addVertexHandleStyle(
+  point: Point,
+  rawScale: number,
+): CSSProperties {
+  const scale = clampHandleScale(rawScale);
+  const size = ADD_VERTEX_SIZE_PX * scale;
+  return {
+    position: "absolute",
+    left: point.x - size / 2,
+    top: point.y - size / 2,
+    width: size,
+    height: size,
+    padding: 0,
+    display: "grid",
+    placeItems: "center",
+    boxSizing: "border-box",
+    border: `${CORNER_STROKE_PX * scale}px solid ${HANDLE_RING}`,
+    borderRadius: "999px",
+    background: HANDLE_FILL,
+    color: HANDLE_RING,
+    cursor: "crosshair",
+    touchAction: "none",
+    zIndex: 57,
+    ...(hitPadVars(5.5, 5.5, scale) as CSSProperties),
+  };
+}
+
+export function AddVertexGlyph() {
+  return (
+    <svg
+      viewBox="0 0 10 10"
+      aria-hidden="true"
+      style={{ width: "100%", height: "100%", display: "block", pointerEvents: "none" }}
+      fill="none"
+    >
+      <path
+        d="M2.4 5 H7.6 M5 2.4 V7.6"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="butt"
+      />
+    </svg>
+  );
 }
 
 export function edgeHandleStyle(
@@ -100,8 +184,8 @@ export function edgeHandleStyle(
   const scale = clampHandleScale(rawScale);
   const width = (axis === "h" ? PILL_LONG_PX : PILL_SHORT_PX) * scale;
   const height = (axis === "h" ? PILL_SHORT_PX : PILL_LONG_PX) * scale;
-  const padX = axis === "h" ? 4 : 6;
-  const padY = axis === "h" ? 6 : 4;
+  const padX = axis === "h" ? 4 : 5.5;
+  const padY = axis === "h" ? 5.5 : 4;
   return {
     position: "absolute",
     left: point.x - width / 2,
@@ -110,8 +194,8 @@ export function edgeHandleStyle(
     height,
     padding: 0,
     boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
-    borderRadius: 4 * scale,
+    border: `${CORNER_STROKE_PX * scale}px solid ${HANDLE_RING}`,
+    borderRadius: 4.5 * scale,
     background: HANDLE_FILL,
     boxShadow: `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
     cursor: cursor ?? (axis === "h" ? "ns-resize" : "ew-resize"),
@@ -134,7 +218,7 @@ export function rotateHandleStyle(center: Point, rawScale: number): CSSPropertie
     display: "grid",
     placeItems: "center",
     boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
+    border: `${CORNER_STROKE_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     color: "#000000",
@@ -167,6 +251,77 @@ export function RotateGlyph() {
       <path d="M16.016 17.845A7.05 7.05 0 0 1 5 12.015V10" />
       <path d="M5 10V9" />
       <path d="M19 15v-1" />
+    </svg>
+  );
+}
+
+/**
+ * Survey's lock badge on a selected user-locked mark (SVGSelectionOverlay.jsx
+ * SelectionLockBadge): white circle with blue ring and hollow outlined padlock.
+ */
+export function SelectionLockBadge({
+  x,
+  y,
+  scale,
+}: {
+  x: number;
+  y: number;
+  scale: number;
+}) {
+  const r = ROTATE_RADIUS * clampHandleScale(scale);
+  const glyph = r * 1.25;
+  return (
+    <g data-selection-lock-badge="true" data-lock-badge="" style={{ pointerEvents: "none" }}>
+      <circle cx={x} cy={y} r={r} fill={HANDLE_FILL} stroke={HANDLE_RING} strokeWidth={r / 7} />
+      <svg
+        x={x - glyph / 2}
+        y={y - glyph / 2}
+        width={glyph}
+        height={glyph}
+        viewBox="0 0 24 24"
+        fill="none"
+        overflow="visible"
+      >
+        <rect x="4" y="11" width="16" height="10" rx="1.11" stroke={HANDLE_RING} strokeWidth="2.2" />
+        <path d="M8 11V7A4 4 0 0 1 16 7V11" stroke={HANDLE_RING} strokeWidth="2.2" />
+      </svg>
+    </g>
+  );
+}
+
+/** HTML-layer wrapper for Survey's SelectionLockBadge (used by imported PDF annotations). */
+export function LockBadgeOverlay({
+  x,
+  y,
+  scale,
+}: {
+  x: number;
+  y: number;
+  scale: number;
+}) {
+  const clamped = clampHandleScale(scale);
+  const r = ROTATE_RADIUS * clamped;
+  const strokeW = r / 7;
+  const size = (r + strokeW) * 2;
+  const center = size / 2;
+  return (
+    <svg
+      data-selection-lock-badge="true"
+      data-lock-badge=""
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      overflow="visible"
+      style={{
+        position: "absolute",
+        left: x - center,
+        top: y - center,
+        pointerEvents: "none",
+        zIndex: 58,
+      }}
+    >
+      <SelectionLockBadge x={center} y={center} scale={clamped} />
     </svg>
   );
 }
