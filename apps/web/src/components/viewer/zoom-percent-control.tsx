@@ -52,7 +52,7 @@ export function ZoomPercentControl({
         type="button"
         onClick={onZoomOut}
         aria-label="Zoom out"
-        className={`flex h-6 w-6 items-center justify-center rounded text-[13px] pointer-coarse:h-10 pointer-coarse:w-10 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] ${railOpen ? "" : "order-last"}`}
+        className={`flex h-6 w-6 items-center justify-center rounded text-[13px] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] ${railOpen ? "" : "order-last"}`}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M5 12h14" /></svg>
       </button>
@@ -95,7 +95,7 @@ export function ZoomPercentControl({
         type="button"
         onClick={onZoomIn}
         aria-label="Zoom in"
-        className={`flex h-6 w-6 items-center justify-center rounded text-[13px] pointer-coarse:h-10 pointer-coarse:w-10 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] ${railOpen ? "" : "order-first"}`}
+        className={`flex h-6 w-6 items-center justify-center rounded text-[13px] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 text-[var(--text-secondary)] hover:bg-[var(--bg-elev-2)] ${railOpen ? "" : "order-first"}`}
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
       </button>

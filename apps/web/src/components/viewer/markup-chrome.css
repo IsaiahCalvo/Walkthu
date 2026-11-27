@@ -834,11 +834,12 @@
   }
   .document-view-pill__btn,
   .document-view-pill__picker {
-    height: 36px;
-    min-width: 36px;
+    height: 44px;
+    min-height: 44px;
+    min-width: 44px;
   }
   .document-view-pill__picker {
-    max-width: 44vw;
+    max-width: 48vw;
   }
 }
 

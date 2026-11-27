@@ -47,7 +47,7 @@ export function ZoomPageControl({
         onClick={() => onPageNumberChange(activePageNumber - 1)}
         disabled={activePageNumber <= 1}
         aria-label="Previous page"
-        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] pointer-coarse:h-10 pointer-coarse:w-10 enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-35"
+        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-35"
       >
         <PageChevron direction="back" vertical={!railOpen} />
       </button>
@@ -80,7 +80,7 @@ export function ZoomPageControl({
           <button
             type="button"
             onClick={beginPageEdit}
-            className={`${railOpen ? "h-4" : "h-[15px]"} rounded px-0.5 text-[10px] leading-[15px] pointer-coarse:h-8 pointer-coarse:min-w-8 pointer-coarse:text-[12px] pointer-coarse:leading-8 tabular-nums text-[var(--accent)] hover:bg-[var(--bg-elev-2)]`}
+            className={`${railOpen ? "h-4" : "h-[15px]"} rounded px-0.5 text-[10px] leading-[15px] max-sm:h-11 max-sm:min-w-11 pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:text-[12px] pointer-coarse:leading-11 tabular-nums text-[var(--accent)] hover:bg-[var(--bg-elev-2)]`}
             aria-label="Edit page number"
           >
             {activePageNumber}
@@ -102,7 +102,7 @@ export function ZoomPageControl({
         onClick={() => onPageNumberChange(activePageNumber + 1)}
         disabled={activePageNumber >= pageCount}
         aria-label="Next page"
-        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] pointer-coarse:h-10 pointer-coarse:w-10 enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-35"
+        className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 enabled:hover:bg-[var(--bg-elev-2)] disabled:cursor-not-allowed disabled:opacity-35"
       >
         <PageChevron direction="forward" vertical={!railOpen} />
       </button>
