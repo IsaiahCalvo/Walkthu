@@ -133,7 +133,7 @@ export function GlobalWorkspacePanel({
   useLayoutEffect(() => {
     document.documentElement.style.setProperty(
       "--notes-rail-width",
-      open && !isPhone ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
+      isPhone ? "0px" : open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
     );
     return () => {
       document.documentElement.style.removeProperty("--notes-rail-width");

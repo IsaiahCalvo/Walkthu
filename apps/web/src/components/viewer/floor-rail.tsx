@@ -152,9 +152,20 @@ export function FloorRail({
     <div
       data-testid="floor-rail-slot"
       className={`relative z-50 has-[[data-rail-menu]]:z-[80] h-full shrink-0 transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
-        isCollapsed ? "w-12" : "w-[368px] max-sm:z-[80] max-sm:w-12"
+        isCollapsed ? "w-12 max-sm:w-0" : "w-[368px] max-sm:z-[80] max-sm:w-0"
       }`}
     >
+    {isCollapsed ? (
+      <button
+        type="button"
+        data-testid="phone-left-rail-toggle"
+        aria-label="Open pages and panels"
+        onClick={() => setIsCollapsed(false)}
+        className="pointer-events-auto absolute left-2 top-2 z-[65] hidden h-11 w-11 items-center justify-center rounded-[8px] border border-[var(--border-1)] bg-[var(--bg-elev-1)] text-[var(--text-secondary)] shadow-[var(--shadow-float)] hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)] max-sm:inline-flex"
+      >
+        <RailIcon name="pages" size={20} color="currentColor" />
+      </button>
+    ) : null}
     <aside
       data-testid="floor-rail"
       data-open={!isCollapsed}
@@ -163,7 +174,7 @@ export function FloorRail({
       // popup is intentionally allowed to extend leftward into rail
       // territory and be visually covered).
       className={`absolute inset-y-0 left-0 flex h-full max-w-[100vw] bg-[var(--bg-chrome)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
-        isCollapsed ? "" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
+        isCollapsed ? "max-sm:hidden" : "max-sm:shadow-[8px_0_24px_rgba(0,0,0,0.45)]"
       }`}
       style={{
         width: isCollapsed ? `${SIDE_STRIP_WIDTH}px` : `${SIDE_OPEN_WIDTH}px`,

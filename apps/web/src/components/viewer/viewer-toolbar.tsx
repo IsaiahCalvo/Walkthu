@@ -588,7 +588,7 @@ export function ViewerToolbar({
       data-readonly={isReadonly ? "true" : "false"}
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
-      <div className="grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3">
+      <div className="grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 max-sm:h-12 max-sm:px-1.5 pointer-coarse:h-12">
         <div className="flex items-center">
           {!isReadonly ? (
             <UndoRedoControls

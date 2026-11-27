@@ -96,7 +96,7 @@ export function RecordingToggleView({
           aria-busy={isUploading || undefined}
           aria-label={isUploading ? "Saving the recording" : undefined}
           // Busy keeps the button's size: a spinner sits where the word was.
-          className={`relative inline-flex h-7 items-center self-center rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12px] font-medium text-[var(--on-accent)] ${
+          className={`relative inline-flex h-7 items-center self-center rounded-md border border-[var(--accent)] bg-[var(--accent)] px-3 text-[12px] font-medium text-[var(--on-accent)] max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px] ${
             isUploading ? "cursor-progress" : "disabled:opacity-60"
           }`}
         >
@@ -118,7 +118,7 @@ export function RecordingToggleView({
             type="button"
             onClick={isPaused ? onResume : onPause}
             disabled={isPending}
-            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60"
+            className="rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-1)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] disabled:opacity-60 max-sm:min-h-[44px] pointer-coarse:min-h-[44px]"
           >
             {isPaused ? "Resume" : "Pause"}
           </button>
@@ -127,7 +127,7 @@ export function RecordingToggleView({
             onClick={onStop}
             disabled={isPending}
             aria-label="Stop Walkthrough"
-            className="rounded-md border border-[var(--destructive)] bg-[var(--destructive)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-destructive)] disabled:opacity-60"
+            className="rounded-md border border-[var(--destructive)] bg-[var(--destructive)] px-3 py-1.5 text-[13px] font-medium text-[var(--on-destructive)] disabled:opacity-60 max-sm:min-h-[44px] pointer-coarse:min-h-[44px]"
           >
             Stop<span className="max-sm:hidden"> Walkthrough</span>
           </button>
