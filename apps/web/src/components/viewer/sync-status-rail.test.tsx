@@ -90,13 +90,23 @@ describe("SyncStatusControl", () => {
     expect(button.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("sends again with no card when Up to date, as Survey's chip does", () => {
+  it("opens the details card when Up to date is clicked and supports Retry now and Escape (#414)", () => {
     const onRetry = vi.fn();
     render(<SyncStatusControl status={syncStatusView({ online: true, waiting: 0 })} onRetry={onRetry} />);
     const button = screen.getByRole("button", { name: /^Up to date\./ });
     fireEvent.click(button);
+
+    const card = screen.getByRole("dialog", { name: "Sync status details" });
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(card.textContent).toContain("Up to date");
+    expect(card.textContent).toContain("Everything is backed up to the cloud.");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("button", { name: "Retry now" }));
     expect(onRetry).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("dialog")).toBeNull();
     expect(button.getAttribute("aria-expanded")).toBe("false");
   });
 });
