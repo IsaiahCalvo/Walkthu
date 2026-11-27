@@ -41,6 +41,7 @@ export function guestTokenFromHash(hash: string | null | undefined): string | nu
 /** A name others will see: no control characters, trimmed, 1 to 60 long. */
 export function cleanGuestName(raw: string | null | undefined): string {
   return (raw ?? "")
+    // eslint-disable-next-line no-control-regex -- control characters are matched on purpose.
     .replace(/[\u0000-\u001f\u007f]/g, "")
     .trim()
     .slice(0, GUEST_NAME_MAX)

@@ -113,7 +113,6 @@ export function IconFramingModal({
               background: isFullbleed ? "transparent" : fillColor,
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- signed URL */}
             <img
               src={iconUrl}
               alt=""

@@ -30,6 +30,7 @@ export async function renameWalkthroughAction(input: {
   if (trimmed.length > 200) {
     return { ok: false, reason: "Name is too long (max 200 chars)." };
   }
+  // eslint-disable-next-line no-control-regex -- control characters are matched on purpose.
   if (/[\x00-\x1f]/.test(trimmed)) {
     return { ok: false, reason: "Name contains invalid characters." };
   }

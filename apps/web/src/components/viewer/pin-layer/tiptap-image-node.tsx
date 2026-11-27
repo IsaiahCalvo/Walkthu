@@ -93,12 +93,6 @@ function ImageWithWidthInputView({
       data-type="block-image"
       data-selected={selected ? "true" : "false"}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element --
-          TipTap NodeViews mount inside ProseMirror, which doesn't compose with
-          next/image's required width/height + loader contract. The image src
-          is a dynamic signed Supabase URL set per insert, so Next's image
-          optimization cannot pre-process it. <img> is the correct choice
-          here — same as the rest of the editor's media surfaces. */}
       <img
         src={(node.attrs.src as string | undefined) ?? ""}
         alt={(node.attrs.alt as string | undefined) ?? ""}

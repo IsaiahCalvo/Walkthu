@@ -540,7 +540,6 @@ function Notice({
  * never paints another maker's logo). */
 function OneDriveIcon() {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
     <img src="/brand/onedrive-logo.svg" alt="" aria-hidden="true" width={17} height={12} className="h-3 w-[17px] object-contain" />
   );
 }

@@ -130,7 +130,6 @@ export function WalkthroughThumbnail({
         style={{ aspectRatio: `${usableLive.width} / ${usableLive.height}` }}
       >
         {/* Data URL made on this device by the viewer. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           data-live-thumbnail="true"
           data-thumbnail-rotation={usableLive.rotation || undefined}
@@ -285,7 +284,6 @@ function PdfThumbnail({
     >
       {thumb ? (
         // Data URLs are generated client-side and already tiny.
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={thumb.dataUrl}
           alt="Walkthrough preview"
@@ -325,7 +323,6 @@ function ImageThumbnail({
     >
       {/* Raw <img> is intentional: these are short-lived Supabase signed URLs.
           next/image can cache a URL after the storage signature expires. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={url}
         alt={alt}

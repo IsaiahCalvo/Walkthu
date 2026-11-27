@@ -174,10 +174,11 @@ export function buildNodeListCsv(input: NodeListInput) {
     (row) => row.map(csvCell).join(","),
   );
   // The byte-order mark makes Excel read the file as UTF-8.
-  return `﻿${lines.join("\r\n")}\r\n`;
+  return `\uFEFF${lines.join("\r\n")}\r\n`;
 }
 
 export function nodeListFileName(walkthroughName: string) {
+  // eslint-disable-next-line no-control-regex -- control characters are matched on purpose.
   const base = walkthroughName.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim() || "Walkthrough";
   return `${base.slice(0, 120)} - nodes.csv`;
 }

@@ -724,7 +724,6 @@ function PdfRendererSession({
             height: documentColumnWidth * (preview.height / preview.width),
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- private no-store preview proxy. */}
           <img
             data-testid="pdf-first-page-preview"
             data-pdf-first-page-preview="true"

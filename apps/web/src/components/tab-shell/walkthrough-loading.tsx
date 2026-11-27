@@ -50,7 +50,6 @@ export function WalkthroughLoading({
           {previewUrl ? (
             // A direct same-origin image preserves the already-fetched private
             // response across the bootstrap-to-PDF.js handoff.
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={previewUrl}
               alt=""

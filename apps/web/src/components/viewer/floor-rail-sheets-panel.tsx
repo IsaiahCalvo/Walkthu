@@ -86,7 +86,6 @@ function SheetThumbnail({
       style={{ paddingBottom: `${ratio}%` }}
     >
       {imageSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element -- signed/data URLs are generated at runtime.
         <img
           src={imageSrc}
           alt={entry.title}

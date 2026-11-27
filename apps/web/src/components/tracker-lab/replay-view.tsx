@@ -111,7 +111,6 @@ export function ReplayView() {
         </label>
       </div>
       <div className="relative mt-3 w-full overflow-hidden rounded-lg bg-white" style={{ aspectRatio: `${F.plan.pageW} / ${F.plan.pageH}` }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={bg[floor]} alt={`Floor ${floor + 1} plan`} className="absolute inset-0 h-full w-full" />
         <svg viewBox={`0 0 ${F.plan.pageW} ${F.plan.pageH}`} className="absolute inset-0 h-full w-full" data-testid="replay-overlay">
           {showTruth ? <path d={pathD(F.truth, floor, ms)} fill="none" stroke="#16a34a" strokeWidth={5} strokeDasharray="10 10" opacity={0.8} /> : null}

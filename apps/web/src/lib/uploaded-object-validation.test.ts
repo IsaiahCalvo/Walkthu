@@ -165,7 +165,7 @@ describe("validateUploadedWalkthroughObjectRange", () => {
       quarantine: false,
     });
     expect(cancel).toHaveBeenCalledTimes(1);
-    expect((await fetchImpl.mock.results[0]?.value).arrayBuffer).not.toHaveBeenCalled();
+    expect((await fetchImpl.mock.results[0]!.value).arrayBuffer).not.toHaveBeenCalled();
   });
 
   it("cancels a lying ranged response after the 64-byte cap", async () => {
