@@ -2,10 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 
-// Open or closed, shared by the mark menu (opens it) and the panel. It stays
-// open across picks until closed, as in Survey. Not saved.
+// Open or closed, shared by the mark menu (opens it) and the panel. Defaults
+// to open so selecting a mark automatically shows the right-hand inspector,
+// matching Survey (#441); PropertiesPanel still renders nothing with no mark
+// picked and stays closed once dismissed until reopened. Not saved.
 
-let open = false;
+let open = true;
 const listeners = new Set<() => void>();
 
 export function isPropertiesPanelOpen(): boolean {
