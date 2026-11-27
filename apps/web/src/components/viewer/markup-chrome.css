@@ -917,5 +917,97 @@
   height: 16px;
 }
 
+/* Phone and touch tap targets >=44px (#411): keep desktop chrome compact while
+   giving narrow phone viewports and coarse pointers 44px colour swatches and
+   Width / Style / Endings pickers. */
+@media (max-width: 639px), (pointer: coarse) {
+  .chrome-pill {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .chrome-pill.chrome-pill--auto {
+    min-width: 44px;
+  }
+
+  .chrome-toggle,
+  .chrome-text-toggle,
+  .chrome-field,
+  .chrome-segmented {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .chrome-toggle,
+  .chrome-text-toggle {
+    min-width: 44px;
+  }
+
+  .chrome-segmented > button {
+    min-width: 44px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .quick-style--colours {
+    gap: 0;
+  }
+
+  .quick-style__dot,
+  .quick-style__swatch {
+    width: 44px;
+    height: 44px;
+  }
+
+  .quick-style__dot::after,
+  .quick-style__swatch::after {
+    inset: 0;
+  }
+
+  /* Keep the visual colour circle small inside the 44x44 interactive hit box
+     and paint the chosen ring around the circle rather than the outer button. */
+  .quick-style__dot.hero-swatch {
+    border: 0 !important;
+  }
+
+  .quick-style__dot.hero-swatch .quick-style__dot-fill.hero-swatch__fill {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .quick-style__dot.hero-swatch[data-selected="true"] .quick-style__dot-fill.hero-swatch__fill {
+    transform: none;
+    box-shadow:
+      0 0 0 2px var(--quick-style-gap, var(--bg-chrome)),
+      0 0 0 4px var(--quick-style-ring, var(--quick-style-dot)) !important;
+  }
+
+  .quick-style__dot--custom .quick-style__rainbow,
+  .quick-style__dot--custom .quick-style__custom-glyph,
+  .quick-style__dot--custom.is-current::before,
+  .quick-style__swatch .quick-style__swatch-disc,
+  .quick-style__swatch .quick-style__rainbow,
+  .quick-style__swatch .quick-style__custom-glyph {
+    inset: 12px;
+  }
+
+  .quick-style__dot--custom .quick-style__rainbow,
+  .quick-style__swatch .quick-style__rainbow {
+    -webkit-mask: radial-gradient(circle, transparent 6.5px, #000 7px);
+    mask: radial-gradient(circle, transparent 6.5px, #000 7px);
+  }
+
+  .quick-style__swatch .quick-style__swatch-pin {
+    inset: auto;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+  }
+}
+
 
 

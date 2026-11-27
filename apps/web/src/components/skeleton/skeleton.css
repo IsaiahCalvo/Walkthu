@@ -118,6 +118,16 @@
 
 /* Survey's QuietLoading: a thin grey bar over a 13px caption, both waiting
    300ms before they fade in, so a fast open shows nothing. */
+.quiet-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.quiet-loading--fill {
+  position: absolute;
+  inset: 0;
+}
 .quiet-loading-stack {
   display: flex;
   flex-direction: column;

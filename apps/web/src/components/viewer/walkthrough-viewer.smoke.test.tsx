@@ -440,5 +440,48 @@ describe("Walkthrough viewer smoke", () => {
       position: "relative",
       overflow: "hidden",
     });
+    expect(screen.queryByTestId("pdf-opening-progress")).not.toBeInTheDocument();
+  });
+
+  it("dismisses the Opening progress bar once local /try PDF sheets paint (#479)", async () => {
+    const pdfData = walkthroughFixture();
+    pdfData.name = "Two Sheet Plan.pdf";
+    pdfData.floors[0].floor_assets[0] = {
+      ...pdfData.floors[0].floor_assets[0],
+      format: "pdf",
+      original_filename: "Two Sheet Plan.pdf",
+      storage_path: "local/two-sheet-plan.pdf",
+      signedUrl: "blob:local-two-sheet-plan",
+    };
+
+    render(<WalkthroughViewer initialData={pdfData} />);
+
+    const viewport = screen.getByTestId("viewer-viewport");
+    Object.defineProperties(viewport, {
+      clientWidth: { value: 390, configurable: true },
+      clientHeight: { value: 700, configurable: true },
+    });
+
+    expect(viewport).toHaveAttribute("data-fitting-pdf", "true");
+    expect(screen.getByTestId("pdf-opening-progress")).toHaveTextContent(
+      "Opening Two Sheet Plan…",
+    );
+
+    // Simulate PDF.js painting both sheets with real PDF point dimensions.
+    const assetCanvas = screen.getByTestId("asset-canvas");
+    const sheet1 = document.createElement("div");
+    sheet1.dataset.pageKey = "floor-1:0";
+    sheet1.dataset.pageWidthPt = "612";
+    sheet1.dataset.pageHeightPt = "792";
+    const sheet2 = document.createElement("div");
+    sheet2.dataset.pageKey = "floor-1:1";
+    sheet2.dataset.pageWidthPt = "612";
+    sheet2.dataset.pageHeightPt = "792";
+    assetCanvas.append(sheet1, sheet2);
+
+    await waitFor(() => {
+      expect(viewport).not.toHaveAttribute("data-fitting-pdf");
+      expect(screen.queryByTestId("pdf-opening-progress")).not.toBeInTheDocument();
+    });
   });
 });

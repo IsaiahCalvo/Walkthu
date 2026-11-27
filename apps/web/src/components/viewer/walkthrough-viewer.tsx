@@ -25,6 +25,7 @@ import {
 } from "@/lib/walkthrough-events";
 import { ViewerTopBar } from "./viewer-top-bar";
 import { FloorRail } from "./floor-rail";
+import { resolveActiveFloorAsset } from "./floor-rail-model";
 import { PageOrderDisplayProvider } from "./page-order-display";
 import { PageOrderHistoryHandler } from "./page-order-history";
 import { usePageRasterBackfill } from "./use-page-raster-backfill";
@@ -381,6 +382,14 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     transform,
   });
 
+  const [isFittingPdf, setIsFittingPdf] = useState(() => {
+    for (const floor of initialData.floors) {
+      const asset = resolveActiveFloorAsset(floor);
+      if (asset?.signedUrl) return asset.format === "pdf";
+    }
+    return false;
+  });
+
   useViewerInitialCentering({
     viewportRef,
     zoomLayerRef,
@@ -389,6 +398,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     viewportSizeRef,
     transformRef,
     setTransform,
+    onFittingPdfChange: setIsFittingPdf,
   });
 
   const {
@@ -575,7 +585,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                       : "cursor-default"
                   }`}
                 >
-                  {!isEmpty ? (
+                  {!isEmpty && isFittingPdf ? (
                     <QuietLoading
                       testId="pdf-opening-progress"
                       className="z-10"

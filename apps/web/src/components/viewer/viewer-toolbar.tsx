@@ -554,7 +554,7 @@ export function ViewerToolbar({
     <div
       ref={setSettingsRow}
       data-testid="viewer-tool-subrow"
-      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:h-12 max-sm:px-2 pointer-coarse:h-12"
     >
       <div ref={setSettings} className="mx-auto flex w-max shrink-0 items-center gap-1.5"
         style={fading ? { visibility: "hidden" } : undefined}>
@@ -562,12 +562,12 @@ export function ViewerToolbar({
           <div role="group" aria-label="Lasso options" className="flex items-center gap-1.5">
             {(["add", "subtract"] as const).map((operation) => (
               <button key={operation} type="button" aria-pressed={selection.operation === operation}
-                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)]"
+                className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] aria-pressed:text-[var(--accent)] max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
                 onClick={() => selection.setOperation(selection.operation === operation ? "replace" : operation)}>
                 {operation}
               </button>
             ))}
-            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)]"
+            <button type="button" className="h-7 rounded-md px-2 text-xs capitalize hover:bg-[var(--hover)] max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
               onClick={() => selection.setLassoMode(cycleLassoMode(selection.lassoMode))}>
               {selection.lassoMode}
             </button>

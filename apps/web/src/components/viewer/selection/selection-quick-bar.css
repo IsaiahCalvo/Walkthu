@@ -209,7 +209,7 @@ body:has([data-canvas-menu]) .selection-quick-bar,
   color: var(--text-1);
 }
 
-@media (pointer: coarse) {
+@media (max-width: 639px), (pointer: coarse) {
   .selection-quick-bar { height: 48px; }
   .selection-quick-bar__button { width: 44px; height: 44px; }
   .selection-quick-bar__width,

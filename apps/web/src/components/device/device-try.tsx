@@ -270,11 +270,11 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
   if (open.status === "ready") {
     return (
       <div className="viewer-editorial viewer-surfaces flex h-full min-h-0 flex-col bg-[var(--bg-canvas)]" data-testid="device-viewer">
-        <div className="flex h-10 shrink-0 items-center gap-3 border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 text-[13px] text-[var(--text-secondary)]">
+        <div className="flex h-10 shrink-0 items-center gap-3 border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 text-[13px] text-[var(--text-secondary)] max-sm:h-12 max-sm:gap-2 max-sm:px-2 pointer-coarse:h-12">
           <button
             type="button"
             onClick={closeFile}
-            className="flex h-7 shrink-0 items-center rounded-md px-2 font-medium text-[var(--text-primary)]"
+            className="flex h-7 shrink-0 items-center justify-center rounded-md px-2 font-medium text-[var(--text-primary)] max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]"
           >
             Files
           </button>
@@ -282,7 +282,7 @@ export function DeviceTry({ signedIn = false }: { signedIn?: boolean }) {
             <span className="sm:hidden">On this device only.</span>
             <span className="hidden sm:inline">Kept on this device only. Sign in to keep it in your account.</span>
           </span>
-          <SignInLink className="flex h-7 shrink-0 items-center rounded-md bg-[var(--accent)] px-3 font-semibold transition-shadow hover:shadow-[inset_0_0_0_999px_var(--state-fill-hover)] active:shadow-[inset_0_0_0_999px_var(--state-fill-press)]" />
+          <SignInLink className="flex h-7 shrink-0 items-center justify-center rounded-md bg-[var(--accent)] px-3 font-semibold transition-shadow hover:shadow-[inset_0_0_0_999px_var(--state-fill-hover)] active:shadow-[inset_0_0_0_999px_var(--state-fill-press)] max-sm:h-11 max-sm:min-w-[44px] pointer-coarse:h-11 pointer-coarse:min-w-[44px]" />
         </div>
         <div className="min-h-0 flex-1">
           <DynamicLoadErrorBoundary
