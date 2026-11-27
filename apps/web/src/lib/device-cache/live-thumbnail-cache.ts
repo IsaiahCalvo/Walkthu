@@ -79,6 +79,20 @@ export async function storeLiveThumbnail(
   }
 }
 
+export async function copyLiveThumbnail(
+  sourceWalkthroughId: string,
+  targetWalkthroughId: string,
+  env?: DeviceCacheEnv,
+): Promise<boolean> {
+  const existing = await loadLiveThumbnail(sourceWalkthroughId, env);
+  if (!existing) return false;
+  return storeLiveThumbnail(
+    targetWalkthroughId,
+    { ...existing, capturedAt: Date.now() },
+    env,
+  );
+}
+
 function announceLiveThumbnail(walkthroughId: string) {
   if (typeof window === "undefined") return;
   window.dispatchEvent(

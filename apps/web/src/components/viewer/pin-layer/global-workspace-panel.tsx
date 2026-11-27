@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type Dispatch, type ReactElement } from "react";
+import { useEffect, useLayoutEffect, useState, type Dispatch, type ReactElement } from "react";
 import { createPortal } from "react-dom";
 import { usePhoneWidth } from "../use-phone-width";
 import type {
@@ -127,8 +127,10 @@ export function GlobalWorkspacePanel({
   }, [dispatch, walkthroughId]);
 
   // On a phone the open panel covers the drawing rather than pushing it.
+  // useLayoutEffect widens the rail container synchronously before paint so
+  // the first click into the panel is never clipped or intercepted by the canvas (#378).
   const isPhone = usePhoneWidth();
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.style.setProperty(
       "--notes-rail-width",
       open && !isPhone ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH,
@@ -166,7 +168,10 @@ export function GlobalWorkspacePanel({
       ) : (
         <>
         {activeTab === "notes" ? (
-          <div className="h-full p-3">
+          <div
+            className="h-full p-3"
+            onPointerDown={(event) => event.stopPropagation()}
+          >
             <DeferredTipTapEditor
               content={content}
               placeholder="Notes for the whole walkthrough - type anything you want to remember."

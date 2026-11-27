@@ -36,7 +36,10 @@ type UseViewerZoomControlsArgs = {
   transformRef: MutableRefObject<ViewerTransform>;
   layerNaturalRef: MutableRefObject<ViewerSize>;
   zoomPerfRef: MutableRefObject<ViewerZoomPerfSample>;
-  applyLiveTransform: (next: ViewerTransform) => void;
+  applyLiveTransform: (
+    next: ViewerTransform,
+    options?: { immediate?: boolean },
+  ) => void;
   setZoomMode: Dispatch<SetStateAction<ZoomMode>>;
   notifyViewerInteraction: () => void;
   debugLogs?: boolean;
@@ -101,7 +104,7 @@ export function useViewerZoomControls({
         });
       }
       notifyViewerInteraction();
-      applyLiveTransform(next);
+      applyLiveTransform(next, { immediate: true });
       const now = performance.now();
       const elapsedMs = Math.max(1, now - (zoomPerfRef.current.lastAt || now));
       const previousSampleScale = zoomPerfRef.current.lastScale;
@@ -170,7 +173,7 @@ export function useViewerZoomControls({
         applyZoomButton(() => 1);
       } else {
         notifyViewerInteraction();
-        applyLiveTransform(next);
+        applyLiveTransform(next, { immediate: true });
         recordViewerPerfEvent("zoom", {
           source: mode,
           percentZoom: Math.round(next.scale * 100),
