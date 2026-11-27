@@ -16,6 +16,7 @@ export type Walkthrough = {
     originalFilename: string | null;
     width: number | null;
     height: number | null;
+    rotation?: 90 | 180 | 270;
   };
   stats?: WalkthroughStats;
 };

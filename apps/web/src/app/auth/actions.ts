@@ -3,6 +3,15 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
+  AUTH_AUX_TIMEOUT_MS,
+  AUTH_REQUEST_TIMEOUT_MS,
+  isAuthTimeoutError,
+  SIGN_IN_INVALID_CREDENTIALS_MESSAGE,
+  SIGN_IN_TIMEOUT_MESSAGE,
+  signInErrorMessage,
+  withAuthTimeout,
+} from "@/lib/auth-errors";
+import {
   authCallbackUrl,
   enabledOAuthProviders,
   isOAuthProvider,
@@ -23,7 +32,7 @@ import { createClient } from "@/utils/supabase/server";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INVALID_EMAIL_MESSAGE = "Enter a valid email address.";
-const SIGN_IN_ERROR_MESSAGE = "Email or password is incorrect.";
+const SIGN_IN_ERROR_MESSAGE = SIGN_IN_INVALID_CREDENTIALS_MESSAGE;
 const SIGN_UP_RESULT_MESSAGE =
   "Account request received. Check your email if confirmation is required, then sign in.";
 const RESET_REQUEST_MESSAGE =
@@ -77,23 +86,41 @@ export async function signInAction(formData: FormData) {
     redirect(authPage(SIGN_IN_ERROR_MESSAGE, next));
   }
 
-  const supabase = await createClient();
+  const supabase = await createClient({ timeoutMs: AUTH_REQUEST_TIMEOUT_MS });
 
   // A company that asks for its own sign-in for this email's domain: steer
-  // to company sign-in instead of trying the password.
-  if (await companySignInRequiredFor(supabase, email)) {
+  // to company sign-in instead of trying the password. Bound the optional
+  // lookup so a Data API outage cannot stall password sign-in.
+  const needsCompanySignIn = await withAuthTimeout(
+    companySignInRequiredFor(supabase, email),
+    AUTH_AUX_TIMEOUT_MS,
+  ).catch(() => false);
+  if (needsCompanySignIn) {
     const domain = companyDomainFrom(email);
     redirect(companySignInPage(domain, companySignInRequiredMessage(domain), next));
   }
 
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    await rememberSignInEmail(email);
-    redirect(authPage(SIGN_IN_ERROR_MESSAGE, next));
+  let signInFailure: unknown = null;
+  try {
+    const { error } = await withAuthTimeout(
+      supabase.auth.signInWithPassword({ email, password }),
+      AUTH_REQUEST_TIMEOUT_MS,
+    );
+    if (error) signInFailure = error;
+  } catch (thrown) {
+    signInFailure = thrown;
   }
 
-  if (await sessionNeedsCompanySignIn(supabase)) {
+  if (signInFailure) {
+    await rememberSignInEmail(email);
+    redirect(authPage(signInErrorMessage(signInFailure), next));
+  }
+
+  const sessionNeedsCompany = await withAuthTimeout(
+    sessionNeedsCompanySignIn(supabase),
+    AUTH_AUX_TIMEOUT_MS,
+  ).catch(() => false);
+  if (sessionNeedsCompany) {
     await supabase.auth.signOut({ scope: "local" });
     const domain = companyDomainFrom(email);
     redirect(companySignInPage(domain, companySignInRequiredMessage(domain), next));
@@ -110,21 +137,24 @@ export async function signInWithCompanyAction(formData: FormData) {
     redirect(companySignInPage("", COMPANY_DOMAIN_MISSING_MESSAGE, next));
   }
 
-  const supabase = await createClient();
+  const supabase = await createClient({ timeoutMs: AUTH_REQUEST_TIMEOUT_MS });
   let url: string | null = null;
   let failure: unknown = null;
   try {
-    const { data, error } = await supabase.auth.signInWithSSO({
-      domain,
-      options: {
-        // Without redirectTo Supabase sends everyone to the Site URL, which
-        // drops Nightly and preview users on the wrong app.
-        redirectTo: authCallbackUrl(
-          requestOrigin(await headers()),
-          next === "/" ? undefined : next,
-        ),
-      },
-    });
+    const { data, error } = await withAuthTimeout(
+      supabase.auth.signInWithSSO({
+        domain,
+        options: {
+          // Without redirectTo Supabase sends everyone to the Site URL, which
+          // drops Nightly and preview users on the wrong app.
+          redirectTo: authCallbackUrl(
+            requestOrigin(await headers()),
+            next === "/" ? undefined : next,
+          ),
+        },
+      }),
+      AUTH_REQUEST_TIMEOUT_MS,
+    );
     if (error) failure = error;
     else url = data?.url ?? null;
   } catch (error) {
@@ -132,7 +162,10 @@ export async function signInWithCompanyAction(formData: FormData) {
   }
 
   if (!url) {
-    redirect(companySignInPage(domain, companySignInErrorMessage(failure, domain), next));
+    const message = isAuthTimeoutError(failure)
+      ? SIGN_IN_TIMEOUT_MESSAGE
+      : companySignInErrorMessage(failure, domain);
+    redirect(companySignInPage(domain, message, next));
   }
 
   redirect(url);
@@ -256,26 +289,40 @@ export async function signInWithOAuthAction(formData: FormData) {
     redirect(authPage(OAUTH_FAILED_MESSAGE, next));
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider,
-    options: {
-      redirectTo: authCallbackUrl(
-        requestOrigin(await headers()),
-        next === "/" ? undefined : next,
-      ),
-      // Supabase needs Microsoft's email scope to make the account.
-      ...(provider === "azure" ? { scopes: "email" } : {}),
-      // Always let people pick which account, same as Survey.
-      queryParams: { prompt: "select_account" },
-    },
-  });
-
-  if (error || !data?.url) {
-    redirect(authPage(OAUTH_FAILED_MESSAGE, next));
+  const supabase = await createClient({ timeoutMs: AUTH_REQUEST_TIMEOUT_MS });
+  let url: string | null = null;
+  let failure: unknown = null;
+  try {
+    const { data, error } = await withAuthTimeout(
+      supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: authCallbackUrl(
+            requestOrigin(await headers()),
+            next === "/" ? undefined : next,
+          ),
+          // Supabase needs Microsoft's email scope to make the account.
+          ...(provider === "azure" ? { scopes: "email" } : {}),
+          // Always let people pick which account, same as Survey.
+          queryParams: { prompt: "select_account" },
+        },
+      }),
+      AUTH_REQUEST_TIMEOUT_MS,
+    );
+    if (error) failure = error;
+    else url = data?.url ?? null;
+  } catch (thrown) {
+    failure = thrown;
   }
 
-  redirect(data.url);
+  if (failure || !url) {
+    const message = isAuthTimeoutError(failure)
+      ? SIGN_IN_TIMEOUT_MESSAGE
+      : OAUTH_FAILED_MESSAGE;
+    redirect(authPage(message, next));
+  }
+
+  redirect(url);
 }
 
 export async function signOutAction() {
