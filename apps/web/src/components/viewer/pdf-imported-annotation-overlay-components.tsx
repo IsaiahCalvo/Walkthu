@@ -1,6 +1,14 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { viewRotationOf, unturnedScreenSize } from "./page-view-rotation";
-import { RotateGlyph, rotateHandleStyle, HANDLE_RING, SELECTION_ROTATE_OFFSET_PX } from "./selection/selection-handle-look";
+import {
+  RotateGlyph,
+  rotateHandleStyle,
+  rotateHandleVisualStyle,
+  HANDLE_RING,
+  HANDLE_RING_WIDTH_PX,
+  SELECTION_ROTATE_OFFSET_PX,
+} from "./selection/selection-handle-look";
+import { handleHitPadSidePx } from "./selection/selection-handle-hit-pad";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { SelectionQuickBar, type QuickBarMark, type QuickBarStylePatch } from "./selection/selection-quick-bar";
@@ -445,13 +453,13 @@ export function PdfImportedAnnotationSelectionBox({
           data-pdf-imported-annotation-handle={handle.mode}
           style={{
             position: "absolute",
-            width: (handle.mode.length === 9 ? 11 : /[ns]$/.test(handle.mode) ? 28 : 8)*inverseScale,
-            height: (handle.mode.length === 9 ? 11 : /[ns]$/.test(handle.mode) ? 8 : 28)*inverseScale,
+            width: handleHitPadSidePx(handle.mode.length === 9 ? 11 : 8) * inverseScale,
+            height: handleHitPadSidePx(handle.mode.length === 9 ? 11 : 8) * inverseScale,
             padding: 0,
-            borderRadius: 999,
-            border: `${inverseScale}px solid ${HANDLE_RING}`,
-            background: "#ffffff",
-            boxShadow: "0 1px 3px rgba(15, 23, 42, 0.22)",
+            display: "grid",
+            placeItems: "center",
+            border: "none",
+            background: "transparent",
             cursor: handle.cursor,
             pointerEvents: "auto",
             touchAction: "none",
@@ -461,7 +469,20 @@ export function PdfImportedAnnotationSelectionBox({
           onPointerMove={moveDrag}
           onPointerUp={stopDrag}
           onPointerCancel={stopDrag}
-        />
+        >
+          <span
+            style={{
+              width: (handle.mode.length === 9 ? 11 : /[ns]$/.test(handle.mode) ? 28 : 8) * inverseScale,
+              height: (handle.mode.length === 9 ? 11 : /[ns]$/.test(handle.mode) ? 8 : 28) * inverseScale,
+              boxSizing: "border-box",
+              borderRadius: handle.mode.length === 9 ? 999 : 4 * inverseScale,
+              border: `${HANDLE_RING_WIDTH_PX * inverseScale}px solid ${HANDLE_RING}`,
+              background: "#ffffff",
+              boxShadow: "0 1px 3px rgba(15, 23, 42, 0.22)",
+              pointerEvents: "none",
+            }}
+          />
+        </button>
       ))}
       {!mark?.locked && <RotationHandle
         openEditorRef={openRotationEditor}
@@ -474,7 +495,9 @@ export function PdfImportedAnnotationSelectionBox({
         onPointerMove={moveDrag}
         onPointerUp={stopDrag}
         onPointerCancel={stopDrag}
-      ><RotateGlyph /></RotationHandle>}
+      >
+        <span style={rotateHandleVisualStyle(inverseScale)}><RotateGlyph /></span>
+      </RotationHandle>}
       {(onDelete || onMore) && (
         <SelectionQuickBar frameRef={ref} visible={showQuickBar} mark={mark} onStyle={onStyle}
           onComment={onComment} onDuplicate={onDuplicate} onMore={onMore}

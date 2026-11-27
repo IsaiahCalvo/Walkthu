@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { handleHitPadSidePx } from "./selection-handle-hit-pad";
 
 /*
  * The picked mark's grabbers, drawn as Survey draws them (Survey
@@ -6,77 +7,116 @@ import type { CSSProperties } from "react";
  * src/components/SVGSelectionOverlay.jsx): white dots with a blue ring.
  * Selection stays blue in every app so it stands off coral marks.
  * Sizes are screen pixels; `scale` turns them into page pixels.
+ * The button that owns the pointer is the invisible hit pad; the visible
+ * grabber sits inside it.
  */
 export const HANDLE_FILL = "#ffffff";
 export const HANDLE_RING = "#4a90e2";
-const CORNER_SIZE_PX = 11;
-const PILL_LONG_PX = 28;
-const PILL_SHORT_PX = 8;
-const ROTATE_SIZE_PX = 20;
+export const HANDLE_RING_WIDTH_PX = 1.5;
+export const CORNER_SIZE_PX = 11;
+export const PILL_LONG_PX = 28;
+export const PILL_SHORT_PX = 8;
+export const ROTATE_SIZE_PX = 20;
 /** How far the turn grabber floats above the frame, with no line to it. */
 export const SELECTION_ROTATE_OFFSET_PX = 36;
 
 type Point = { x: number; y: number };
 
-export function cornerHandleStyle(point: Point, scale: number): CSSProperties {
-  const size = CORNER_SIZE_PX * scale;
-  return {
-    position: "absolute",
-    left: point.x - size / 2,
-    top: point.y - size / 2,
-    width: size,
-    height: size,
-    padding: 0,
-    boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
-    borderRadius: "999px",
-    background: HANDLE_FILL,
-    boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
-    zIndex: 57,
-  };
+function ring(scale: number): string {
+  return `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`;
 }
 
-export function edgeHandleStyle(point: Point, axis: "h" | "v", scale: number): CSSProperties {
-  const width = (axis === "h" ? PILL_LONG_PX : PILL_SHORT_PX) * scale;
-  const height = (axis === "h" ? PILL_SHORT_PX : PILL_LONG_PX) * scale;
+/** Invisible catch box around a visible grabber. The drawn handle sits inside. */
+export function handleHitPadStyle(
+  point: Point,
+  visualWidthPx: number,
+  visualHeightPx: number,
+  scale: number,
+  extra?: CSSProperties,
+): CSSProperties {
+  const hitW = Math.max(visualWidthPx, handleHitPadSidePx(Math.min(visualWidthPx, visualHeightPx), "mouse")) * scale;
+  const hitH = Math.max(visualHeightPx, handleHitPadSidePx(Math.min(visualWidthPx, visualHeightPx), "mouse")) * scale;
   return {
     position: "absolute",
-    left: point.x - width / 2,
-    top: point.y - height / 2,
-    width,
-    height,
+    left: point.x - hitW / 2,
+    top: point.y - hitH / 2,
+    width: hitW,
+    height: hitH,
     padding: 0,
-    boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
-    borderRadius: 4 * scale,
-    background: HANDLE_FILL,
-    boxShadow: `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
-    cursor: axis === "h" ? "ns-resize" : "ew-resize",
-    zIndex: 57,
-  };
-}
-
-export function rotateHandleStyle(center: Point, scale: number): CSSProperties {
-  const size = ROTATE_SIZE_PX * scale;
-  return {
-    position: "absolute",
-    left: center.x - size / 2,
-    top: center.y - size / 2,
-    width: size,
-    height: size,
-    padding: 0,
+    margin: 0,
+    border: "none",
+    background: "transparent",
     display: "grid",
     placeItems: "center",
     boxSizing: "border-box",
-    border: `${scale}px solid ${HANDLE_RING}`,
+    zIndex: 57,
+    ...extra,
+  };
+}
+
+export function cornerHandleVisualStyle(scale: number): CSSProperties {
+  const size = CORNER_SIZE_PX * scale;
+  return {
+    width: size,
+    height: size,
+    boxSizing: "border-box",
+    border: ring(scale),
+    borderRadius: "999px",
+    background: HANDLE_FILL,
+    boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
+    pointerEvents: "none",
+  };
+}
+
+export function edgeHandleVisualStyle(axis: "h" | "v", scale: number): CSSProperties {
+  return {
+    width: (axis === "h" ? PILL_LONG_PX : PILL_SHORT_PX) * scale,
+    height: (axis === "h" ? PILL_SHORT_PX : PILL_LONG_PX) * scale,
+    boxSizing: "border-box",
+    border: ring(scale),
+    borderRadius: 4 * scale,
+    background: HANDLE_FILL,
+    boxShadow: `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
+    pointerEvents: "none",
+  };
+}
+
+export function rotateHandleVisualStyle(scale: number): CSSProperties {
+  const size = ROTATE_SIZE_PX * scale;
+  return {
+    width: size,
+    height: size,
+    display: "grid",
+    placeItems: "center",
+    boxSizing: "border-box",
+    border: ring(scale),
     borderRadius: "999px",
     background: HANDLE_FILL,
     color: "#000000",
     boxShadow: `0 ${2 * scale}px ${5 * scale}px rgba(0,0,0,0.1)`,
-    zIndex: 57,
-    // The glyph is 70% of the circle, as Survey draws it.
+    pointerEvents: "none",
     ["--rotate-glyph" as string]: `${14 * scale}px`,
   };
+}
+
+export function cornerHandleStyle(point: Point, scale: number): CSSProperties {
+  return handleHitPadStyle(point, CORNER_SIZE_PX, CORNER_SIZE_PX, scale);
+}
+
+export function edgeHandleStyle(point: Point, axis: "h" | "v", scale: number): CSSProperties {
+  return handleHitPadStyle(
+    point,
+    axis === "h" ? PILL_LONG_PX : PILL_SHORT_PX,
+    axis === "h" ? PILL_SHORT_PX : PILL_LONG_PX,
+    scale,
+    { cursor: axis === "h" ? "ns-resize" : "ew-resize" },
+  );
+}
+
+export function rotateHandleStyle(center: Point, scale: number): CSSProperties {
+  return handleHitPadStyle(center, ROTATE_SIZE_PX, ROTATE_SIZE_PX, scale, {
+    zIndex: 57,
+  });
 }
 
 /** Survey's rotate glyph (src/assets/rotate-icon.svg). */

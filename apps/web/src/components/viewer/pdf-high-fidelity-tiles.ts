@@ -61,6 +61,7 @@ export function planHighFidelityTiles({
   settledRasterScale,
   bufferPx = HIGH_FIDELITY_TILE_BUFFER_PX,
   oversample = HIGH_FIDELITY_TILE_OVERSAMPLE,
+  devicePixelRatio = 1,
 }: {
   pageRect: RectLike;
   viewportRect: RectLike;
@@ -69,6 +70,8 @@ export function planHighFidelityTiles({
   settledRasterScale: number;
   bufferPx?: number;
   oversample?: number;
+  /** Screen pixels per CSS pixel. Survey draws one bitmap pixel per screen pixel. */
+  devicePixelRatio?: number;
 }): HighFidelityTilePlan {
   const displayedScale =
     pageNaturalWidth > 0 ? pageRect.width / pageNaturalWidth : userScale;
@@ -128,8 +131,15 @@ export function planHighFidelityTiles({
       2 -
     pageRect.top;
 
-  const tileRasterScale = displayedScale * oversample;
-  const qualityRatio = displayedScale > 0 ? tileRasterScale / displayedScale : 1;
+  const safeDpr =
+    Number.isFinite(devicePixelRatio) && devicePixelRatio > 0
+      ? devicePixelRatio
+      : 1;
+  // Retina used to get 1.5 CSS px per bitmap px (soft). Match Survey: at least
+  // one bitmap pixel per screen pixel, and keep the 1.5× oversample on 1× screens.
+  const tileRasterScale = displayedScale * Math.max(oversample, safeDpr);
+  const qualityRatio =
+    displayedScale * safeDpr > 0 ? tileRasterScale / (displayedScale * safeDpr) : 1;
   const key = tileRegionKey({
     visibleLeftPx,
     visibleTopPx,

@@ -3,7 +3,7 @@ import type { ResizeCorner } from "./stroke-transform-interaction";
 
 const ALL_RESIZE_CORNERS: ResizeCorner[] = ["tl", "tr", "bl", "br"];
 const SINGLE_RESIZE_CORNER: ResizeCorner[] = ["br"];
-const HANDLE_SIZE_PX = 10;
+const HANDLE_SIZE_PX = 11;
 const MIN_TARGET_GAP_PX = 4;
 
 export function visibleResizeCorners({

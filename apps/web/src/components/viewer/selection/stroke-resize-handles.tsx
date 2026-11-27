@@ -1,5 +1,10 @@
 import type { PointerEventHandler, PointerEvent } from "react";
-import { cornerHandleStyle, edgeHandleStyle } from "./selection-handle-look";
+import {
+  cornerHandleStyle,
+  cornerHandleVisualStyle,
+  edgeHandleStyle,
+  edgeHandleVisualStyle,
+} from "./selection-handle-look";
 import { turnPoint } from "./rotation";
 import type { SelectionBBox } from "./stroke-selection-model";
 import {
@@ -70,7 +75,15 @@ export function StrokeResizeHandles({
         }
         {...events}
         onPointerDown={(event) => onStart(event, handle)}
-      />
+      >
+        <span
+          style={
+            edge
+              ? edgeHandleVisualStyle(edge === "mt" || edge === "mb" ? "h" : "v", scale)
+              : cornerHandleVisualStyle(scale)
+          }
+        />
+      </button>
     );
   });
 }
@@ -108,6 +121,8 @@ export function StrokePointHandles({
       }}
       {...events}
       onPointerDown={(event) => onStart(event, index)}
-    />
+    >
+      <span style={cornerHandleVisualStyle(scale)} />
+    </button>
   ));
 }

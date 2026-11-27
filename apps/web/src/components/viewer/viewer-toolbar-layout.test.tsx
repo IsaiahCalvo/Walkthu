@@ -85,21 +85,17 @@ describe("ViewerToolbar Survey layout", () => {
     ).toBeNull();
   });
 
-  it("arms each measurement from one menu and shows the chosen glyph", () => {
+  it("arms each measurement from the Measure group row", () => {
     render(<ToolbarHarness />);
     fireEvent.click(screen.getByRole("button", { name: "Shape tools" }));
     expect(screen.queryByRole("button", { name: "Measure area tool" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
-    expect(screen.getByRole("option", { name: "Page scale…" })).toBeTruthy();
-    for (const name of ["Area", "Length", "Perimeter"]) {
-      const option = screen.getByRole("option", { name });
-      const optionIcon = option.querySelector(".chrome-menu__sample")?.innerHTML;
-      fireEvent.click(option);
-      const button = screen.getByRole("button", { name: "Measure" });
-      expect(button.getAttribute("aria-pressed")).toBe("true");
-      expect(button.innerHTML).toContain(optionIcon);
-      expect(screen.queryByRole("option", { name })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Measure tools" }));
+    const measureRow = screen.getByTestId("viewer-set-tools");
+    expect(within(measureRow).getByRole("button", { name: "Page scale" })).toBeTruthy();
+    for (const name of ["Measure area tool", "Measure length tool", "Measure perimeter tool"]) {
+      const button = within(measureRow).getByRole("button", { name });
       fireEvent.click(button);
+      expect(button.getAttribute("aria-pressed")).toBe("true");
     }
   });
 
@@ -130,6 +126,8 @@ describe("ViewerToolbar Survey layout", () => {
       ["Draw tools", "draw-group"],
       ["Shape tools", "shapes-group"],
       ["Text tools", "text-group"],
+      ["Measure tools", "measure-group"],
+      ["Insert tools", "insert-group"],
     ]) {
       expect(
         screen
@@ -152,6 +150,8 @@ describe("ViewerToolbar Survey layout", () => {
       "Draw tools",
       "Shape tools",
       "Text tools",
+      "Measure tools",
+      "Insert tools",
     ];
     const buttons = orderedLabels.map((label) =>
       within(toolbar).getByRole("button", { name: label }),
@@ -199,6 +199,18 @@ describe("ViewerToolbar Survey layout", () => {
     expect(
       within(textRow).getByRole("button", { name: "Callout tool" }),
     ).toBeTruthy();
+    expect(
+      within(textRow).getByRole("button", { name: "Highlight text tool" }),
+    ).toBeTruthy();
+    expect(
+      within(textRow).getByRole("button", { name: "Underline text tool" }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Insert tools" }));
+    const insertRow = screen.getByTestId("viewer-set-tools");
+    expect(
+      within(insertRow).getByRole("button", { name: "Stamp tool" }),
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Node tool" }));
     expect(screen.getByTestId("node-tool-row")).toBeTruthy();
@@ -227,7 +239,7 @@ describe("ViewerToolbar Survey layout", () => {
     expect(readonlyRow.classList.contains("mx-auto")).toBe(false);
   });
 
-  it("centers Draw / Shapes / Text and readonly Pan / Select on the full bar (50cqi) without overlapping flanking slots", () => {
+  it("centers Draw / Shapes / Text / Measure / Insert and readonly Pan / Select on the full bar (50cqi) without overlapping flanking slots", () => {
     const css = readFileSync(
       path.join(__dirname, "markup-chrome.css"),
       "utf8",
@@ -259,12 +271,12 @@ describe("ViewerToolbar Survey layout", () => {
     };
 
     // Exact edit geometry: px-3 (12) + Undo/Redo (28+6+28) + grid gap-2 (8) = 82;
-    // Pan/Select/Node (96) + divider (17) + Draw (28) + gap (6) + Shapes/2 (14) = 161;
-    // through Text (209) + divider (17) + 8 Shapes buttons (8*28 + 7*6 = 266) = 492.
+    // Pan/Select/Node (96) + divider (17) + half of five groups (82) = 195;
+    // through Insert (277) + divider (17) + 7 Shapes buttons (7*28 + 6*6 = 232) = 526.
     expect(edit).toEqual({
       leftInset: 82,
-      anchorOffset: 161,
-      reserveWidth: 492,
+      anchorOffset: 195,
+      reserveWidth: 526,
     });
     // Readonly geometry: px-3 (12) + grid gap-2 (8) = 20;
     // midpoint of Pan + Select (62 / 2) = 31; Pan + Select + 3 selection modes = 164.

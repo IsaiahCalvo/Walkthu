@@ -102,10 +102,15 @@ import { SelectionQuickBar, type QuickBarMark } from "../selection/selection-qui
 import {
   HANDLE_FILL,
   HANDLE_RING,
+  HANDLE_RING_WIDTH_PX,
+  cornerHandleStyle,
+  cornerHandleVisualStyle,
   rotateHandleStyle,
+  rotateHandleVisualStyle,
   SELECTION_ROTATE_OFFSET_PX,
   RotateGlyph,
 } from "../selection/selection-handle-look";
+import { textMarkupIdAtPercent } from "../selection/text-markup-hover";
 import {
   visibleGeometry,
   eraseStrokeGeometry,
@@ -1741,6 +1746,25 @@ function PageStrokeOverlay({
       clientToPercent(e.clientX, e.clientY),
     [clientToPercent],
   );
+
+  // Text-select mounts a pdf.js TextLayer above markup hits, so hover never
+  // reaches them. Hit-test text annotations in capture while that layer is on.
+  useEffect(() => {
+    if (!isSelectTool || !isNearViewport) return;
+    const page = svgRef.current?.parentElement;
+    if (!page) return;
+    const onMove = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element) || !target.closest("[data-pdf-text-selection-layer]")) {
+        return;
+      }
+      const point = clientToPercent(event.clientX, event.clientY);
+      const id = point ? textMarkupIdAtPercent(annotations, point) : null;
+      setHoveredMarkId((current) => (current === id ? current : id));
+    };
+    page.addEventListener("pointermove", onMove, true);
+    return () => page.removeEventListener("pointermove", onMove, true);
+  }, [annotations, clientToPercent, isNearViewport, isSelectTool]);
   // Ruler (Nightly): a pen or highlighter line started just outside one of
   // its long edges runs along that edge, so it comes out straight.
   const rulerEdgeRef = useRef<RulerEdge | null>(null);
@@ -4269,7 +4293,9 @@ function PageStrokeOverlay({
               )
             }
           >
-            <RotateGlyph />
+            <span style={rotateHandleVisualStyle(visualScreenToLocalScale)}>
+              <RotateGlyph />
+            </span>
           </RotationHandle>
           )}
         </>
@@ -4545,7 +4571,7 @@ function PolyVertexHandles({
               width: add,
               height: add,
               padding: 0,
-              border: `1px solid ${HANDLE_RING}`,
+              border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
               borderRadius: "999px",
               background: HANDLE_FILL,
               color: HANDLE_RING,
@@ -4571,16 +4597,7 @@ function PolyVertexHandles({
           data-poly-vertex={index}
           data-focused={focusedIndex === index ? "true" : undefined}
           style={{
-            position: "absolute",
-            left: point.x - corner / 2,
-            top: point.y - corner / 2,
-            width: corner,
-            height: corner,
-            padding: 0,
-            border: `1.5px solid ${HANDLE_RING}`,
-            borderRadius: "999px",
-            background: focusedIndex === index ? HANDLE_RING : HANDLE_FILL,
-            boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
+            ...cornerHandleStyle(point, scale),
             cursor: "grab",
             zIndex: 58,
             touchAction: "none",
@@ -4605,7 +4622,14 @@ function PolyVertexHandles({
             );
           }}
           {...passthrough}
-        />
+        >
+          <span
+            style={{
+              ...cornerHandleVisualStyle(scale),
+              background: focusedIndex === index ? HANDLE_RING : HANDLE_FILL,
+            }}
+          />
+        </button>
       ))}
     </>
   );

@@ -101,4 +101,21 @@ describe("PDF high-fidelity tile planning", () => {
     expect(tile?.bitmapWidth).toBe(900);
     expect(tile?.bitmapHeight).toBe(750);
   });
+
+  it("rasters at least one bitmap pixel per screen pixel on a retina display", () => {
+    const plan = planHighFidelityTiles({
+      pageRect: rect({ left: 0, top: 0, width: 1200, height: 1600 }),
+      viewportRect: rect({ left: 0, top: 0, width: 800, height: 600 }),
+      pageNaturalWidth: 600,
+      userScale: 2,
+      settledRasterScale: 1,
+      devicePixelRatio: 2,
+    });
+
+    expect(plan.kind).toBe("tiles");
+    if (plan.kind !== "tiles") return;
+    expect(plan.tileRasterScale).toBe(2 * 2);
+    expect(plan.qualityRatio).toBe(1);
+    expect(plan.tiles[0]?.bitmapWidth).toBeGreaterThan(0);
+  });
 });

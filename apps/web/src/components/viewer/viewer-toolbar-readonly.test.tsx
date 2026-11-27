@@ -29,6 +29,8 @@ describe("ViewerToolbar — readonly mode contract", () => {
     expect(screen.getByRole("button", { name: "Draw tools" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Shape tools" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Text tools" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Measure tools" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Insert tools" })).toBeTruthy();
   });
 
   it("renders ONLY select + pan when wrapped in readonly ViewerModeProvider", () => {

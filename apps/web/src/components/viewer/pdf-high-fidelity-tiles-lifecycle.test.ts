@@ -114,7 +114,7 @@ describe("PDF high-fidelity tile lifecycle helpers", () => {
     });
 
     scheduler.handleViewerInteraction();
-    expect(clearWork).toHaveBeenCalledWith("viewer-interaction");
+    expect(clearWork).not.toHaveBeenCalled();
     expect(scheduledDelays).toEqual([250]);
 
     now = 200;

@@ -8,7 +8,7 @@ import { useNodeSelectionToolbar } from "./pin-layer/node-selection-toolbar-cont
 import { usePhoneWidth } from "./use-phone-width";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   addWalkthroughEventListener,
@@ -17,7 +17,7 @@ import {
   type WalkthroughStrokeStylePatch,
 } from "@/lib/walkthrough-events";
 import { useViewerActiveState } from "./viewer-active-state";
-import { useStrokeStyles } from "./stroke-layer/stroke-style-store";
+import { getStrokeStyleStore, useStrokeStyles } from "./stroke-layer/stroke-style-store";
 import { useIsReadonly } from "./viewer-mode";
 import { useScrollEdgeFade } from "./use-scroll-edge-fade";
 import type { ShapeToolId } from "./stroke-layer/shape-geometry";
@@ -39,7 +39,7 @@ import {
 } from "./annotation-tool-dock";
 import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
-import { AnchoredLayer, ColourCluster, DismissBarrier, EndsPill, MenuOption, WidthPill } from "./markup-style-controls";
+import { ColourCluster, EndsPill, WidthPill } from "./markup-style-controls";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
@@ -218,7 +218,17 @@ function MaskedToolIcon({
 }
 
 /** Survey's own tool glyphs (public/survey-icons/tools), at Survey's 16px. */
-const SURVEY_TOOL_ICON: Partial<Record<IconName | "draw-group" | "shapes-group" | "text-group", string>> = {
+type GroupIconName =
+  | "draw-group"
+  | "shapes-group"
+  | "text-group"
+  | "measure-group"
+  | "insert-group"
+  | "text-underline"
+  | "text-squiggle"
+  | "text-strikethrough";
+
+const SURVEY_TOOL_ICON: Partial<Record<IconName | GroupIconName, string>> = {
   "survey-select": "select",
   "survey-pan": "pan",
   "survey-pen": "pen",
@@ -241,12 +251,17 @@ const SURVEY_TOOL_ICON: Partial<Record<IconName | "draw-group" | "shapes-group" 
   "draw-group": "draw-group",
   "shapes-group": "shapes-group",
   "text-group": "text-group",
+  "measure-group": "measure-group",
+  "insert-group": "insert-group",
+  "text-underline": "text-underline",
+  "text-squiggle": "text-squiggle",
+  "text-strikethrough": "text-strikethrough",
 };
 
 export function ViewerToolIcon({
   icon,
 }: {
-  icon: IconName | "draw-group" | "shapes-group" | "text-group";
+  icon: IconName | GroupIconName;
 }) {
   const survey = SURVEY_TOOL_ICON[icon];
   if (survey) {
@@ -271,19 +286,42 @@ export function ViewerToolIcon({
 // of a programmatic dispatch slipping through.
 const READONLY_VISIBLE_TOOLS: ReadonlySet<ToolId> = new Set(["select", "pan"]);
 
+type ToolGroupId = "draw" | "shapes" | "text" | "measure" | "insert" | "node";
+
 const DRAW_TOOLS = VIEWER_TOOLS.filter((tool) =>
   (["pen", "highlighter", "eraser"] as ToolId[]).includes(tool.id),
 );
 function isShapeGroupTool(tool: ToolId) {
-  return isShapeTool(tool) || isPathTool(tool) || isMeasureTool(tool);
+  return isShapeTool(tool) || isPathTool(tool);
 }
-// All measurement kinds share one physical button in the Shapes group.
-const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) =>
-  isMeasureTool(tool.id) ? tool.id === "measure-length" : isShapeGroupTool(tool.id),
-);
+const SHAPE_TOOLS = VIEWER_TOOLS.filter((tool) => isShapeGroupTool(tool.id));
 const TEXT_TOOLS = VIEWER_TOOLS.filter((tool) =>
-  (["text", "callout", "stamp", "text-highlight"] as ToolId[]).includes(tool.id),
+  (["text", "callout", "text-highlight"] as ToolId[]).includes(tool.id),
 );
+const MEASURE_GROUP_TOOLS = VIEWER_TOOLS.filter((tool) => isMeasureTool(tool.id));
+const INSERT_TOOLS = VIEWER_TOOLS.filter((tool) => tool.id === "stamp");
+
+const TEXT_MARKUP_KIND_BUTTONS: Array<{
+  kind: "highlight" | "underline" | "strikeout" | "squiggly";
+  label: string;
+  ariaLabel: string;
+  icon: IconName | GroupIconName;
+}> = [
+  { kind: "highlight", label: "Highlight text", ariaLabel: "Highlight text tool", icon: "text-highlight" },
+  { kind: "underline", label: "Underline text", ariaLabel: "Underline text tool", icon: "text-underline" },
+  { kind: "squiggly", label: "Squiggly underline", ariaLabel: "Squiggly underline tool", icon: "text-squiggle" },
+  { kind: "strikeout", label: "Strikeout text", ariaLabel: "Strikeout text tool", icon: "text-strikethrough" },
+];
+
+function groupOfTool(tool: ToolId): ToolGroupId | null {
+  if (DRAW_TOOLS.some((entry) => entry.id === tool)) return "draw";
+  if (isShapeGroupTool(tool)) return "shapes";
+  if (TEXT_TOOLS.some((entry) => entry.id === tool)) return "text";
+  if (isMeasureTool(tool)) return "measure";
+  if (tool === "stamp") return "insert";
+  if (tool === "place-node") return "node";
+  return null;
+}
 
 function ToolButtonTooltip({
   label,
@@ -344,97 +382,6 @@ function ToolbarToolButton({
   );
 }
 
-const MEASURE_OPTIONS: { id: MeasureToolId; label: string }[] = [
-  { id: "measure-length", label: "Length" },
-  { id: "measure-area", label: "Area" },
-  { id: "measure-perimeter", label: "Perimeter" },
-];
-
-/**
- * Survey's one Measure button: it opens a menu of the kinds of measure and
- * the page scale. It shows the chosen kind's mark while one is armed.
- */
-function MeasureMenuButton({
-  activeTool,
-  onPick,
-}: {
-  activeTool: ToolId;
-  onPick: (toolId: ToolId) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-  const armed = isMeasureTool(activeTool);
-  return (
-    <>
-      <ToolButtonTooltip label="Measure">
-        <button
-          ref={buttonRef}
-          type="button"
-          aria-label="Measure"
-          aria-pressed={armed}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          data-active={armed}
-          data-tool="measure"
-          onClick={() => setOpen((next) => !next)}
-          className={TOOL_BUTTON}
-        >
-          {armed
-            ? <ViewerToolIcon icon={activeTool} />
-            : <MaskedToolIcon src="/survey-icons/tools/measure.svg" className="h-4 w-4" />}
-        </button>
-      </ToolButtonTooltip>
-      {open ? (
-        <>
-          <DismissBarrier active insideRefs={[menuRef, buttonRef]} onDismiss={() => setOpen(false)} menu />
-          <AnchoredLayer anchorRef={buttonRef}>
-            {(side) => (
-              <div
-                ref={menuRef}
-                role="listbox"
-                aria-label="Measure"
-                className="chrome-menu"
-                data-side={side}
-                style={{ "--chrome-menu-field-w": "230px", "--chrome-menu-row-h": "40px", "--chrome-menu-pad": "4px" } as CSSProperties}
-              >
-                {MEASURE_OPTIONS.map((option) => (
-                  <MenuOption
-                    key={option.id}
-                    label={option.label}
-                    active={activeTool === option.id}
-                    sample={<ViewerToolIcon icon={option.id} />}
-                    onPick={() => {
-                      onPick(option.id);
-                      setOpen(false);
-                    }}
-                  >
-                    <span>{option.label}</span>
-                    <kbd className="ml-auto font-sans text-[11px] text-[var(--text-3)]">Alt+Shift+{option.label[0]}</kbd>
-                  </MenuOption>
-                ))}
-                <MenuOption
-                  label="Page scale…"
-                  active={false}
-                  sample={<MaskedToolIcon src="/survey-icons/tools/ruler.svg" className="h-4 w-4" />}
-                  onPick={() => {
-                    setOpen(false);
-                    window.dispatchEvent(new CustomEvent(MEASURE_SET_SCALE_EVENT, {
-                      detail: { armLength: () => onPick("measure-length") },
-                    }));
-                  }}
-                >
-                  Page scale…
-                </MenuOption>
-              </div>
-            )}
-          </AnchoredLayer>
-        </>
-      ) : null}
-    </>
-  );
-}
-
 export function ViewerToolbar({
   activeTool,
   onToolChange,
@@ -450,6 +397,9 @@ export function ViewerToolbar({
   const [lastDrawTool, setLastDrawTool] = useState<ToolId>("pen");
   const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
   const [lastTextTool, setLastTextTool] = useState<ToolId>("text");
+  const [lastMeasureTool, setLastMeasureTool] = useState<ToolId>("measure-length");
+  const [lastInsertTool, setLastInsertTool] = useState<ToolId>("stamp");
+  const [heldGroup, setHeldGroup] = useState<ToolGroupId | null>(null);
   const { ref: toolRowRef, style: toolRowStyle } = useScrollEdgeFade();
   const selectedStrokeStyle = useSelectedStrokeStyle(
     activeViewer.walkthroughId,
@@ -466,15 +416,7 @@ export function ViewerToolbar({
         ? `shape-${selectedStrokeStyle.shapeKind}` : selectedStrokeStyle.kind)
     : importedShapeTool;
   const contextTool = VIEWER_TOOLS.find((tool) => tool.id === pickedTool)?.id ?? activeTool;
-  const activeGroup = isShapeGroupTool(contextTool)
-    ? "shapes"
-    : DRAW_TOOLS.some((tool) => tool.id === contextTool)
-      ? "draw"
-      : TEXT_TOOLS.some((tool) => tool.id === contextTool)
-        ? "text"
-      : activeTool === "place-node"
-        ? "node"
-        : null;
+  const activeGroup = groupOfTool(contextTool) ?? heldGroup;
 
   function handleClick(toolId: ToolId) {
     if (isReadonly && !READONLY_VISIBLE_TOOLS.has(toolId)) {
@@ -486,7 +428,18 @@ export function ViewerToolbar({
     if (DRAW_TOOLS.some((tool) => tool.id === toolId)) setLastDrawTool(toolId);
     if (isShapeGroupTool(toolId)) setLastShapeTool(toolId);
     if (TEXT_TOOLS.some((tool) => tool.id === toolId)) setLastTextTool(toolId);
+    if (isMeasureTool(toolId)) setLastMeasureTool(toolId);
+    if (toolId === "stamp") setLastInsertTool(toolId);
+    const group = groupOfTool(toolId);
+    if (group) setHeldGroup(group);
     onToolChange(toolId);
+  }
+
+  function armTextMarkup(kind: "highlight" | "underline" | "strikeout" | "squiggly") {
+    getStrokeStyleStore().setHighlighterStyle({
+      textMarkupKind: kind === "highlight" ? undefined : kind,
+    });
+    handleClick("text-highlight");
   }
 
   const panTool = VIEWER_TOOLS.find((tool) => tool.id === "pan")!;
@@ -502,6 +455,10 @@ export function ViewerToolbar({
     VIEWER_TOOLS.find((tool) => tool.id === lastShapeTool) ?? SHAPE_TOOLS[0];
   const textTool =
     VIEWER_TOOLS.find((tool) => tool.id === lastTextTool) ?? TEXT_TOOLS[0];
+  const measureTool =
+    VIEWER_TOOLS.find((tool) => tool.id === lastMeasureTool) ?? MEASURE_GROUP_TOOLS[0];
+  const insertTool =
+    VIEWER_TOOLS.find((tool) => tool.id === lastInsertTool) ?? INSERT_TOOLS[0];
 
   const setTools =
     activeGroup === "draw"
@@ -509,8 +466,13 @@ export function ViewerToolbar({
       : activeGroup === "shapes"
         ? SHAPE_TOOLS
         : activeGroup === "text"
-          ? TEXT_TOOLS
-          : [];
+          ? TEXT_TOOLS.filter((tool) => tool.id !== "text-highlight")
+          : activeGroup === "measure"
+            ? MEASURE_GROUP_TOOLS
+            : activeGroup === "insert"
+              ? INSERT_TOOLS
+              : [];
+  const textMarkupKind = strokeStyles.highlighter.textMarkupKind ?? "highlight";
   const annotationToolOn =
     activeTool === "pen" ||
     activeTool === "highlighter" ||
@@ -519,7 +481,8 @@ export function ViewerToolbar({
     activeTool === "callout" ||
     activeTool === "stamp" ||
     activeTool === "text-highlight" ||
-    isShapeGroupTool(activeTool);
+    isShapeGroupTool(activeTool) ||
+    isMeasureTool(activeTool);
   const selectOptionsOn = activeTool === "select" && !strokePicked && !importedShapeTool;
   const selectionButtons = (
     <div data-select-mode-toggle="true" role="group" aria-label="Selection mode" className="flex items-center gap-1.5">
@@ -676,6 +639,28 @@ export function ViewerToolbar({
                     <ViewerToolIcon icon="text-group" />
                   </button>
                 </ToolButtonTooltip>
+                <ToolButtonTooltip label="Measure">
+                  <button
+                    type="button"
+                    aria-label="Measure tools"
+                    aria-pressed={activeGroup === "measure"}
+                    onClick={() => handleClick(measureTool.id)}
+                    className={TOOL_BUTTON}
+                  >
+                    <ViewerToolIcon icon="measure-group" />
+                  </button>
+                </ToolButtonTooltip>
+                <ToolButtonTooltip label="Insert">
+                  <button
+                    type="button"
+                    aria-label="Insert tools"
+                    aria-pressed={activeGroup === "insert"}
+                    onClick={() => handleClick(insertTool.id)}
+                    className={TOOL_BUTTON}
+                  >
+                    <ViewerToolIcon icon="insert-group" />
+                  </button>
+                </ToolButtonTooltip>
                 <div className="relative flex shrink-0 items-center">
                   <div ref={setToolSlot} className="flex items-center gap-1.5">
                     {selectOptionsOn ? (
@@ -688,24 +673,58 @@ export function ViewerToolbar({
                       <>
                         <span className="chrome-divider" aria-hidden="true" />
                         <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
-                          {setTools.map((tool) =>
-                            tool.id === "measure-length" ? (
-                              <MeasureMenuButton key="measure" activeTool={contextTool} onPick={handleClick} />
-                            ) : (
-                              <ToolbarToolButton
-                                key={tool.id}
-                                tool={tool}
-                                activeTool={contextTool}
-                                onClick={handleClick}
-                              />
-                            ),
-                          )}
-                          {activeGroup === "text" && insertImageOn && activeViewer.walkthroughId ? (
+                          {setTools.map((tool) => (
+                            <ToolbarToolButton
+                              key={tool.id}
+                              tool={tool}
+                              activeTool={contextTool}
+                              onClick={handleClick}
+                            />
+                          ))}
+                          {activeGroup === "text"
+                            ? TEXT_MARKUP_KIND_BUTTONS.map((button) => {
+                                const pressed =
+                                  contextTool === "text-highlight" && textMarkupKind === button.kind;
+                                return (
+                                  <ToolButtonTooltip key={button.kind} label={button.label}>
+                                    <button
+                                      type="button"
+                                      aria-label={button.ariaLabel}
+                                      aria-pressed={pressed}
+                                      data-active={pressed}
+                                      data-tool={`text-markup-${button.kind}`}
+                                      onClick={() => armTextMarkup(button.kind)}
+                                      className={TOOL_BUTTON}
+                                    >
+                                      <ViewerToolIcon icon={button.icon} />
+                                    </button>
+                                  </ToolButtonTooltip>
+                                );
+                              })
+                            : null}
+                          {activeGroup === "measure" ? (
+                            <ToolButtonTooltip label="Page scale">
+                              <button
+                                type="button"
+                                aria-label="Page scale"
+                                onClick={() => {
+                                  window.dispatchEvent(new CustomEvent(MEASURE_SET_SCALE_EVENT, {
+                                    detail: { armLength: () => handleClick("measure-length") },
+                                  }));
+                                }}
+                                className={TOOL_BUTTON}
+                              >
+                                <MaskedToolIcon src="/survey-icons/tools/ruler.svg" className="h-4 w-4" />
+                              </button>
+                            </ToolButtonTooltip>
+                          ) : null}
+                          {activeGroup === "insert" && insertImageOn && activeViewer.walkthroughId ? (
                             <ToolButtonTooltip label="Image">
                               <button
                                 type="button"
                                 aria-label="Add an image"
                                 onClick={() => {
+                                  setHeldGroup("insert");
                                   if (activeViewer.walkthroughId) pickImageToInsert(activeViewer.walkthroughId);
                                 }}
                                 className={TOOL_BUTTON}

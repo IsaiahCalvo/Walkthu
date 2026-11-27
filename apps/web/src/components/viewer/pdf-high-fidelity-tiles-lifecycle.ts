@@ -49,14 +49,14 @@ export function createPdfHighFidelityTileScheduler({
   interactionIdleMs,
   now,
   render,
-  clearWork,
   setTimer,
   clearTimer,
 }: {
   interactionIdleMs: number;
   now: () => number;
   render: () => void;
-  clearWork: (reason: string) => void;
+  /** Kept so older call sites still type-check; interaction no longer cancels tiles. */
+  clearWork?: (reason: string) => void;
   setTimer: (callback: () => void, delayMs: number) => PdfHighFidelitySchedulerTimer;
   clearTimer: (timer: PdfHighFidelitySchedulerTimer) => void;
 }): PdfHighFidelityTileScheduler {
@@ -80,7 +80,8 @@ export function createPdfHighFidelityTileScheduler({
     },
     handleViewerInteraction() {
       interactionBusyUntil = now() + interactionIdleMs;
-      clearWork("viewer-interaction");
+      // Keep displayed tiles and in-flight work. Survey never hides a sharp
+      // tile during pinch/zoom; cancelling here was the sharp→blurry flash.
       schedule(interactionIdleMs);
     },
     schedule,

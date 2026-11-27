@@ -13,6 +13,7 @@ import {
 import type { PdfViewportWithRect } from "./pdf-imported-annotations";
 import { enqueuePdfRender, type PdfRenderQueueTicket } from "./pdf-render-queue";
 import {
+  MAX_PDF_DEVICE_PIXEL_RATIO,
   PDF_DPI_FACTOR,
   isPdfRenderCancellation,
   qualityLabel,
@@ -185,21 +186,11 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
       render: () => {
         void renderVisibleTiles();
       },
-      clearWork: (reason) => {
-        if (queuedRenders.size > 0 || renderTasks.size > 0) {
-          clearPdfHighFidelityTileWork({
-            queuedRenders,
-            renderTasks,
-            reason,
-          });
-        }
-      },
       setTimer: (callback, delayMs) => window.setTimeout(callback, delayMs),
       clearTimer: (timer) => window.clearTimeout(timer),
     });
 
     function onViewerInteraction() {
-      lastTileKey = "";
       scheduler.handleViewerInteraction();
     }
 
@@ -232,6 +223,10 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
         pageNaturalWidth,
         userScale,
         settledRasterScale,
+        devicePixelRatio: Math.min(
+          typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1,
+          MAX_PDF_DEVICE_PIXEL_RATIO,
+        ),
       });
       if (tilePlan.kind === "full-page-sufficient") {
         recordViewerPerfEvent("pdf-fidelity", {
