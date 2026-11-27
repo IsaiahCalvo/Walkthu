@@ -17,9 +17,11 @@ import type { TabId } from "./tab-state";
 import {
   applyRefreshedAssetUrlsToRegistry,
   collectExpiringAssetStoragePaths,
+  MIN_ASSET_URL_REFRESH_TIMER_MS,
   nextAssetUrlRefreshDelayMs,
   refreshWalkthroughViewerAssetUrls,
 } from "./walkthrough-viewer-registry-asset-urls";
+import { stopComments } from "@/components/viewer/comments/comments-store";
 
 declare global {
   interface Window {
@@ -30,6 +32,7 @@ declare global {
 const FULL_DETAILS_DELAY_MS = 4_000;
 const BACKGROUND_WARM_DELAY_MS = 5_000;
 const LOAD_RETRY_DELAYS_MS = [1_000, 2_000] as const;
+const MIN_ASSET_URL_REFRESH_COOLDOWN_MS = MIN_ASSET_URL_REFRESH_TIMER_MS;
 
 export type WalkthroughViewerLoadError = {
   stage: "initial" | "full";
@@ -85,6 +88,7 @@ export function useWalkthroughViewerRegistry({
     (walkthroughId: string) => Promise<void>
   >(async () => {});
   const refreshingAssetUrlKeysRef = useRef<Set<string>>(new Set());
+  const assetUrlRefreshLastAttemptRef = useRef<Map<string, number>>(new Map());
   // Walks that answered "not found" this session: never warmed again (#359).
   const goneWalkthroughIdsRef = useRef<Set<string>>(new Set());
   const activeWalkthroughIdRef = useRef(activeWalkthroughId);
@@ -393,6 +397,12 @@ export function useWalkthroughViewerRegistry({
       loadRetryAttemptsRef.current.delete(key);
     }
     window.__walkthroughPayloadRegistry?.delete(walkthroughId);
+    stopComments(walkthroughId);
+    for (const key of assetUrlRefreshLastAttemptRef.current.keys()) {
+      if (key.startsWith(`${walkthroughId}:`)) {
+        assetUrlRefreshLastAttemptRef.current.delete(key);
+      }
+    }
     setWarmingWalkthroughIds((previous) => {
       if (!previous.has(walkthroughId)) return previous;
       const next = new Set(previous);
@@ -570,7 +580,10 @@ export function useWalkthroughViewerRegistry({
 
       const refreshKey = `${walkthroughId}:${[...storagePaths].sort().join("\n")}`;
       if (refreshingAssetUrlKeysRef.current.has(refreshKey)) continue;
+      const lastAttemptAt = assetUrlRefreshLastAttemptRef.current.get(refreshKey) ?? 0;
+      if (nowMs - lastAttemptAt < MIN_ASSET_URL_REFRESH_COOLDOWN_MS) continue;
 
+      assetUrlRefreshLastAttemptRef.current.set(refreshKey, nowMs);
       refreshingAssetUrlKeysRef.current.add(refreshKey);
       void refreshWalkthroughViewerAssetUrls(walkthroughId, storagePaths)
         .then((refreshedUrls) => {

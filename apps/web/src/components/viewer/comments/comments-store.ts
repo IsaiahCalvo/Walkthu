@@ -210,24 +210,80 @@ async function load(walkthroughId: string) {
   }));
 }
 
+const HIDDEN_PAUSE_GRACE_MS = 15_000;
+
 function subscribeLive(walkthroughId: string): () => void {
   const supabase = getClient();
   if (typeof supabase.channel !== "function") return () => undefined;
   const { dbSchema } = getPublicSupabaseEnv("Comments live updates");
-  const channel = supabase
-    .channel(`annotation-comments:${walkthroughId}:${Math.random().toString(36).slice(2)}`)
-    .on(
-      "postgres_changes",
-      { event: "*", schema: dbSchema, table: "annotation_comments", filter: `walkthrough_id=eq.${walkthroughId}` },
-      (payload: { new?: Record<string, unknown> }) => {
-        const row = payload.new;
-        if (!row?.id || row.walkthrough_id !== walkthroughId) return;
-        applyComment(walkthroughId, mapCommentRow(row));
-      },
-    )
-    .subscribe();
+  let activeChannel: ReturnType<typeof supabase.channel> | null = null;
+  let hideTimer: ReturnType<typeof setTimeout> | null = null;
+  let paused = false;
+  let disposed = false;
+
+  const detach = () => {
+    if (!activeChannel) return;
+    const ch = activeChannel;
+    activeChannel = null;
+    void supabase.removeChannel(ch);
+  };
+
+  const attach = () => {
+    if (disposed || activeChannel) return;
+    activeChannel = supabase
+      .channel(`annotation-comments:${walkthroughId}:${Math.random().toString(36).slice(2)}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: dbSchema, table: "annotation_comments", filter: `walkthrough_id=eq.${walkthroughId}` },
+        (payload: { new?: Record<string, unknown> }) => {
+          const row = payload.new;
+          if (!row?.id || row.walkthrough_id !== walkthroughId) return;
+          applyComment(walkthroughId, mapCommentRow(row));
+        },
+      )
+      .subscribe();
+  };
+
+  const onVisibilityChange = () => {
+    if (disposed || typeof document === "undefined") return;
+    if (document.visibilityState === "hidden") {
+      if (!activeChannel || hideTimer !== null) return;
+      hideTimer = setTimeout(() => {
+        hideTimer = null;
+        if (disposed || document.visibilityState !== "hidden") return;
+        paused = true;
+        detach();
+      }, HIDDEN_PAUSE_GRACE_MS);
+      return;
+    }
+    if (hideTimer !== null) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    if (!activeChannel) {
+      const wasPaused = paused;
+      paused = false;
+      attach();
+      if (wasPaused) void load(walkthroughId).catch(() => undefined);
+    }
+  };
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", onVisibilityChange);
+  }
+  if (typeof document === "undefined" || document.visibilityState !== "hidden") {
+    attach();
+  } else {
+    paused = true;
+  }
+
   return () => {
-    void supabase.removeChannel(channel);
+    disposed = true;
+    if (hideTimer !== null) clearTimeout(hideTimer);
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    }
+    detach();
   };
 }
 
@@ -239,6 +295,14 @@ export function startComments(walkthroughId: string) {
   void load(walkthroughId)
     .then(() => sendOutbox(walkthroughId))
     .catch(() => update(walkthroughId, (s) => ({ ...s, status: s.comments.length ? "ready" : "error" })));
+}
+
+export function stopComments(walkthroughId: string) {
+  const entry = entries.get(walkthroughId);
+  if (!entry) return;
+  entry.stop?.();
+  entries.delete(walkthroughId);
+  listeners.delete(walkthroughId);
 }
 
 if (typeof window !== "undefined") {
