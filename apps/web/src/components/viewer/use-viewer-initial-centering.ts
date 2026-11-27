@@ -7,6 +7,10 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
+import {
+  WALKTHROUGH_VIEWER_INTERACTION_EVENT,
+  dispatchWalkthroughSignal,
+} from "@/lib/walkthrough-events";
 import { clampTransform, type ViewerTransform } from "./viewer-transform";
 import { findFitPageRect, fitTransformForPage } from "./viewer-fit";
 
@@ -63,6 +67,7 @@ export function useViewerInitialCentering({
       layer.style.transform = `translate(${next.tx}px, ${next.ty}px) scale(${next.scale})`;
       transformRef.current = next;
       setTransform(next);
+      dispatchWalkthroughSignal(WALKTHROUGH_VIEWER_INTERACTION_EVENT);
     };
 
     const recenter = () => {

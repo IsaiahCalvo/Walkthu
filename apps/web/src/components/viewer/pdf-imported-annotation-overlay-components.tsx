@@ -1,6 +1,14 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { viewRotationOf, unturnedScreenSize } from "./page-view-rotation";
-import { RotateGlyph, rotateHandleStyle, HANDLE_RING, SELECTION_ROTATE_OFFSET_PX } from "./selection/selection-handle-look";
+import { resizeHandleCursor, ROTATE_HANDLE_CURSOR } from "./selection/handle-cursors";
+import {
+  clampHandleScale,
+  RotateGlyph,
+  rotateHandleStyle,
+  HANDLE_FILL,
+  HANDLE_RING,
+  SELECTION_ROTATE_OFFSET_PX,
+} from "./selection/selection-handle-look";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { SelectionQuickBar, type QuickBarMark, type QuickBarStylePatch } from "./selection/selection-quick-bar";
@@ -409,12 +417,13 @@ export function PdfImportedAnnotationSelectionBox({
     window.addEventListener("resize",measure);
     return () => {observer.disconnect();window.removeEventListener("resize",measure);};
   },[]);
-  const shortEdge = Math.min(selectedBox.width,selectedBox.height)/inverseScale;
+  const visualScale = clampHandleScale(inverseScale);
+  const shortEdge = Math.min(selectedBox.width, selectedBox.height) / inverseScale;
   // Keep the element holding pointer capture mounted until the drag ends,
   // even if resizing the mark would normally hide that side or corner.
   const handles = selectionHandles.filter(handle =>
     handle.mode === capturedHandle ||
-    (shortEdge < 19 ? handle.mode === "resize-se" : shortEdge < 47 ? handle.mode.length === 9 : true),
+    (shortEdge < 15 ? handle.mode === "resize-se" : shortEdge < 47 ? handle.mode.length === 9 : true),
   );
   return (
     <div
@@ -427,8 +436,8 @@ export function PdfImportedAnnotationSelectionBox({
         top: selectedBox.top,
         width: selectedBox.width,
         height: selectedBox.height,
-        outline: `${2*inverseScale}px dashed ${HANDLE_RING}`,
-        outlineOffset: 2*inverseScale,
+        outline: `${2 * visualScale}px dashed ${HANDLE_RING}`,
+        outlineOffset: 2 * visualScale,
         background: "transparent",
         boxSizing: "border-box",
         pointerEvents: "none",
@@ -437,39 +446,67 @@ export function PdfImportedAnnotationSelectionBox({
         transformOrigin: "50% 50%",
       }}
     >
-      {!mark?.locked && handles.map((handle) => (
-        <button
-          key={handle.mode}
-          type="button"
-          aria-label={`Resize imported PDF annotation ${handle.mode}`}
-          data-pdf-imported-annotation-handle={handle.mode}
-          style={{
-            position: "absolute",
-            width: (handle.mode.length === 9 ? 11 : /[ns]$/.test(handle.mode) ? 28 : 8)*inverseScale,
-            height: (handle.mode.length === 9 ? 11 : /[ns]$/.test(handle.mode) ? 8 : 28)*inverseScale,
-            padding: 0,
-            borderRadius: 999,
-            border: `${inverseScale}px solid ${HANDLE_RING}`,
-            background: "#ffffff",
-            boxShadow: "0 1px 3px rgba(15, 23, 42, 0.22)",
-            cursor: handle.cursor,
-            pointerEvents: "auto",
-            touchAction: "none",
-            ...handle.style,
-          }}
-          onPointerDown={(e) => startDrag(e, selectedAnnotation, handle.mode)}
-          onPointerMove={moveDrag}
-          onPointerUp={stopDrag}
-          onPointerCancel={stopDrag}
-        />
-      ))}
+      {!mark?.locked && handles.map((handle) => {
+        const isCorner = handle.mode.length === 9;
+        const isHorizontalEdge = !isCorner && /[ns]$/.test(handle.mode);
+        const padX = isCorner ? 4.5 : isHorizontalEdge ? 4 : 6;
+        const padY = isCorner ? 4.5 : isHorizontalEdge ? 6 : 4;
+        return (
+          <button
+            key={handle.mode}
+            type="button"
+            aria-label={`Resize imported PDF annotation ${handle.mode}`}
+            data-pdf-imported-annotation-handle={handle.mode}
+            className="selection-handle-hit"
+            style={{
+              position: "absolute",
+              width: (isCorner ? 11 : isHorizontalEdge ? 28 : 8) * visualScale,
+              height: (isCorner ? 11 : isHorizontalEdge ? 8 : 28) * visualScale,
+              padding: 0,
+              boxSizing: "border-box",
+              borderRadius: isCorner ? "999px" : 4 * visualScale,
+              border: `${visualScale}px solid ${HANDLE_RING}`,
+              background: HANDLE_FILL,
+              boxShadow: isCorner
+                ? `0 ${visualScale}px ${3 * visualScale}px rgba(0,0,0,0.15)`
+                : `0 ${2 * visualScale}px ${4 * visualScale}px rgba(0,0,0,0.15)`,
+              cursor: resizeHandleCursor(handle.mode, selectedAnnotation.rotation),
+              pointerEvents: "auto",
+              touchAction: "none",
+              ...handle.style,
+              ...({
+                "--handle-hit-pad-x": `${padX * visualScale}px`,
+                "--handle-hit-pad-y": `${padY * visualScale}px`,
+                "--handle-hit-pad-coarse-x": `${16.5 * visualScale}px`,
+                "--handle-hit-pad-coarse-y": `${16.5 * visualScale}px`,
+              } as CSSProperties),
+            }}
+            onPointerDown={(e) => startDrag(e, selectedAnnotation, handle.mode)}
+            onPointerMove={moveDrag}
+            onPointerUp={stopDrag}
+            onPointerCancel={stopDrag}
+          />
+        );
+      })}
       {!mark?.locked && <RotationHandle
         openEditorRef={openRotationEditor}
         angle={selectedAnnotation.rotation}
         onAngle={onAngle}
         aria-label="Rotate imported PDF annotation"
         data-pdf-imported-annotation-rotation-handle
-        style={{...rotateHandleStyle({x:selectedBox.width/2,y:-SELECTION_ROTATE_OFFSET_PX*inverseScale},inverseScale),cursor:"grab",pointerEvents:"auto",touchAction:"none"}}
+        className="selection-handle-hit"
+        style={{
+          ...rotateHandleStyle(
+            {
+              x: selectedBox.width / 2,
+              y: -SELECTION_ROTATE_OFFSET_PX * visualScale,
+            },
+            visualScale,
+          ),
+          cursor: ROTATE_HANDLE_CURSOR,
+          pointerEvents: "auto",
+          touchAction: "none",
+        }}
         onPointerDown={(e) => startDrag(e, selectedAnnotation, "rotate")}
         onPointerMove={moveDrag}
         onPointerUp={stopDrag}

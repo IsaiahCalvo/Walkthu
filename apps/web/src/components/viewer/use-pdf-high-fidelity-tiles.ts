@@ -54,6 +54,7 @@ export type PdfTileRenderablePage = {
   getViewport: (params: { scale: number }) => PdfViewportWithRect;
   render: (params: {
     annotationMode?: number;
+    canvas?: HTMLCanvasElement;
     canvasContext: CanvasRenderingContext2D;
     viewport: PdfViewportWithRect;
     transform?: number[];
@@ -89,6 +90,8 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
   pageKey,
   userScale,
   settledRasterScale,
+  devicePixelRatio,
+  settledRasterDpr = 1,
   pageShellRef,
   pdfPageRef,
 }: {
@@ -103,6 +106,8 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
   pageKey: string;
   userScale: number;
   settledRasterScale: number;
+  devicePixelRatio?: number;
+  settledRasterDpr?: number;
   pageShellRef: RefObject<HTMLElement | null>;
   pdfPageRef: RefObject<TPage | null>;
 }) {
@@ -112,6 +117,17 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
   const highFidelityTilesRef = useRef<PdfHighFidelityTile[]>([]);
   const pendingCanvasReleasesRef = useRef<HTMLCanvasElement[]>([]);
   const tileRenderGenerationRef = useRef(0);
+  const settledRasterRef = useRef({
+    scale: settledRasterScale,
+    dpr: settledRasterDpr,
+  });
+  settledRasterRef.current = {
+    scale: settledRasterScale,
+    dpr: settledRasterDpr,
+  };
+  const resolvedDevicePixelRatio =
+    devicePixelRatio ??
+    (typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
 
   // Keep the updater outside React state evaluation. Replaced canvases stay
   // alive until layout effects detach their hosts, then the passive effect
@@ -226,12 +242,16 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
         viewportEl.getBoundingClientRect(),
         viewRotationOf(pageEl),
       );
+      const { scale: currentSettledRasterScale, dpr: currentSettledRasterDpr } =
+        settledRasterRef.current;
       const tilePlan = planHighFidelityTiles({
         pageRect,
         viewportRect,
         pageNaturalWidth,
         userScale,
-        settledRasterScale,
+        settledRasterScale: currentSettledRasterScale,
+        devicePixelRatio: resolvedDevicePixelRatio,
+        settledRasterDpr: currentSettledRasterDpr,
       });
       if (tilePlan.kind === "full-page-sufficient") {
         recordViewerPerfEvent("pdf-fidelity", {
@@ -241,7 +261,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
           pageKey,
           percentZoom: Math.round(tilePlan.displayedScale * 100),
           displayedScale: roundMetric(tilePlan.displayedScale),
-          bestRasterScale: roundMetric(settledRasterScale),
+          bestRasterScale: roundMetric(currentSettledRasterScale),
           qualityRatio: roundMetric(tilePlan.baseQualityRatio),
           qualityLabel: qualityLabel(tilePlan.baseQualityRatio),
           tileCount: 0,
@@ -275,7 +295,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
         pageKey,
         percentZoom: Math.round(tilePlan.displayedScale * 100),
         displayedScale: roundMetric(tilePlan.displayedScale),
-        fullPageRasterScale: roundMetric(settledRasterScale),
+        fullPageRasterScale: roundMetric(currentSettledRasterScale),
         tileRasterScale: roundMetric(tilePlan.tileRasterScale),
         qualityRatio: roundMetric(tilePlan.qualityRatio),
         qualityLabel: qualityLabel(tilePlan.qualityRatio),
@@ -290,7 +310,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
           pageIndex,
           pageKey,
           displayedScale: tilePlan.displayedScale,
-          fullPageRasterScale: settledRasterScale,
+          fullPageRasterScale: currentSettledRasterScale,
           tileCount: tileSpecs.length,
           regionWidthPx: Math.round(tilePlan.regionWidthPx),
           regionHeightPx: Math.round(tilePlan.regionHeightPx),
@@ -342,7 +362,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
                 pageKey,
                 tileKey: spec.key,
                 displayedScale,
-                fullPageRasterScale: settledRasterScale,
+                fullPageRasterScale: settledRasterRef.current.scale,
                 tileRasterScale: spec.rasterScale,
                 oversample: HIGH_FIDELITY_TILE_OVERSAMPLE,
                 bitmapWidth,
@@ -356,6 +376,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
             try {
               renderTask = page.render({
                 annotationMode: PDF_ANNOTATION_MODE_DISABLE,
+                canvas,
                 canvasContext: ctx,
                 viewport: page.getViewport({
                   scale: renderRequest.viewportScale,
@@ -420,7 +441,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
               tileKey: spec.key,
               percentZoom: Math.round(displayedScale * 100),
               displayedScale: roundMetric(displayedScale),
-              fullPageRasterScale: roundMetric(settledRasterScale),
+              fullPageRasterScale: roundMetric(settledRasterRef.current.scale),
               tileRasterScale: roundMetric(spec.rasterScale),
               qualityRatio: roundMetric(
                 displayedScale > 0 ? spec.rasterScale / displayedScale : 1,
@@ -439,7 +460,7 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
                 pageKey,
                 tileKey: spec.key,
                 displayedScale,
-                fullPageRasterScale: settledRasterScale,
+                fullPageRasterScale: settledRasterRef.current.scale,
                 tileRasterScale: spec.rasterScale,
                 oversample: HIGH_FIDELITY_TILE_OVERSAMPLE,
                 bitmapWidth,
@@ -481,9 +502,9 @@ export function usePdfHighFidelityTiles<TPage extends PdfTileRenderablePage>({
     pageKey,
     pageShellRef,
     pdfPageRef,
+    resolvedDevicePixelRatio,
     isPageNearViewport,
     shouldRender,
-    settledRasterScale,
     userScale,
     updateHighFidelityTiles,
   ]);

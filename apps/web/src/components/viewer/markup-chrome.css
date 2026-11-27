@@ -598,18 +598,19 @@
   container-type: inline-size;
 }
 
-/* Centre Draw / Shapes / Text on the full bar (50cqi) while staying inside
-   the middle grid track so tools never overlap Undo/Redo or right actions.
+/* Centre Draw / Shapes / Text / Measure / Insert on the full bar (50cqi) while
+   staying inside the middle grid track so tools never overlap Undo/Redo or right
+   actions.
    - Left inset (px-3 + Undo/Redo + grid gap-2): 12 + (28 + 6 + 28) + 8 = 82px.
-   - Anchor offset (Pan/Select/Node + divider + Draw + half Shapes):
-     (3 * 28 + 2 * 6) + 17 + (28 + 6 + 14) = 161px.
-   - Reserve width (through Shapes' 8-tool loadout + divider):
-     209 + 17 + (8 * 28 + 7 * 6) = 492px.
+   - Anchor offset (Pan/Select/Node + divider + Draw + Shapes + half Text):
+     (3 * 28 + 2 * 6) + 17 + (2 * 28 + 2 * 6 + 14) = 195px.
+   - Reserve width (through all 5 groups + divider + 7-tool Shapes loadout):
+     (96 + 17 + 5 * 28 + 4 * 6) + 17 + (7 * 28 + 6 * 6) = 526px.
    Reserving the widest loadout keeps the group icons stationary across switches. */
 .viewer-tool-groups {
   --toolbar-left-inset: 82px;
-  --toolbar-anchor-offset: 161px;
-  --toolbar-reserve-width: 492px;
+  --toolbar-anchor-offset: 195px;
+  --toolbar-reserve-width: 526px;
   margin-inline-start: clamp(
     0px,
     calc(50cqi - var(--toolbar-left-inset) - var(--toolbar-anchor-offset)),
@@ -641,4 +642,19 @@
   background: var(--bg-elev-1);
   border-radius: 4px;
   pointer-events: none;
+}
+
+/* Survey-exact invisible hit pad around every selection grabber: visual dot
+   stays 11px / 28x8px / 20px while mouse gets ~20px+ and touch gets 44px. */
+.selection-handle-hit::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--handle-hit-pad-y, 4.5px)) calc(-1 * var(--handle-hit-pad-x, 4.5px));
+  pointer-events: auto;
+}
+
+@media (pointer: coarse) {
+  .selection-handle-hit::after {
+    inset: calc(-1 * var(--handle-hit-pad-coarse-y, 16.5px)) calc(-1 * var(--handle-hit-pad-coarse-x, 16.5px));
+  }
 }

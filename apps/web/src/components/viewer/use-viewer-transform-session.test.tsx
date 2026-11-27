@@ -48,12 +48,18 @@ describe("useViewerTransformSession", () => {
     expect(screen.getByTestId("zoom-layer").style.transform).toBe(
       "translate(12px, -8px) scale(2)",
     );
+    expect(screen.getByTestId("zoom-layer").style.willChange).toBe("transform");
     expect(latestTransformSession.current?.transformRef.current).toEqual(next);
     expect(latestTransformSession.current?.userMovedRef.current).toBe(true);
     expect(screen.getByTestId("scale").textContent).toBe("1");
 
     act(() => {
-      vi.advanceTimersByTime(799);
+      vi.advanceTimersByTime(160);
+    });
+    expect(screen.getByTestId("zoom-layer").style.willChange).toBe("auto");
+
+    act(() => {
+      vi.advanceTimersByTime(639);
     });
     expect(screen.getByTestId("scale").textContent).toBe("1");
 

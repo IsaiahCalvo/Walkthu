@@ -1,5 +1,10 @@
 import type { PointerEventHandler, PointerEvent } from "react";
-import { cornerHandleStyle, edgeHandleStyle } from "./selection-handle-look";
+import { GRAB_HANDLE_CURSOR, resizeHandleCursor } from "./handle-cursors";
+import {
+  cornerHandleStyle,
+  edgeHandleStyle,
+  secondaryHandleStyle,
+} from "./selection-handle-look";
 import { turnPoint } from "./rotation";
 import type { SelectionBBox } from "./stroke-selection-model";
 import {
@@ -49,6 +54,7 @@ export function StrokeResizeHandles({
     )
       return null;
     const point = turnPoint(positions[handle], center, angle);
+    const cursor = resizeHandleCursor(handle, angle);
     return (
       <button
         key={handle}
@@ -56,6 +62,7 @@ export function StrokeResizeHandles({
         aria-label={edge ? edgeLabels[edge] : `Resize stroke ${handle}`}
         data-selection-handle={handle}
         data-tip=""
+        className="selection-handle-hit"
         style={
           edge
             ? {
@@ -63,10 +70,11 @@ export function StrokeResizeHandles({
                   point,
                   edge === "mt" || edge === "mb" ? "h" : "v",
                   scale,
+                  cursor,
                 ),
                 rotate: angle + "deg",
               }
-            : cornerHandleStyle(point, scale)
+            : cornerHandleStyle(point, scale, cursor)
         }
         {...events}
         onPointerDown={(event) => onStart(event, handle)}
@@ -95,19 +103,24 @@ export function StrokePointHandles({
   onPointerUp: PointerEventHandler<HTMLButtonElement>;
   onPointerCancel: PointerEventHandler<HTMLButtonElement>;
 }) {
-  return points.map((point, index) => (
-    <button
-      key={index}
-      type="button"
-      data-selection-handle={pointHandles[kind][index]![0]}
-      aria-label={pointHandles[kind][index]![1]}
-      style={{
-        ...cornerHandleStyle(point, scale),
-        cursor: "grab",
-        touchAction: "none",
-      }}
-      {...events}
-      onPointerDown={(event) => onStart(event, index)}
-    />
-  ));
+  return points.map((point, index) => {
+    const handleId = pointHandles[kind][index]![0];
+    const isSecondary = kind === "line" && handleId === "midpoint";
+    return (
+      <button
+        key={index}
+        type="button"
+        data-selection-handle={handleId}
+        aria-label={pointHandles[kind][index]![1]}
+        className="selection-handle-hit"
+        style={
+          isSecondary
+            ? secondaryHandleStyle(point, scale, GRAB_HANDLE_CURSOR)
+            : cornerHandleStyle(point, scale, GRAB_HANDLE_CURSOR)
+        }
+        {...events}
+        onPointerDown={(event) => onStart(event, index)}
+      />
+    );
+  });
 }
