@@ -65,10 +65,41 @@ function cleanText(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function normalizeColor(fill: unknown, stroke: unknown): string {
-  for (const candidate of [fill, stroke]) {
-    if (typeof candidate === "string" && HEX_COLOR.test(candidate.trim())) {
-      return candidate.trim();
+function parseHexRgb(hex: string): [number, number, number] | null {
+  const clean = hex.trim().replace(/^#/, "");
+  if (clean.length === 3) {
+    return [
+      Number.parseInt(clean[0]! + clean[0]!, 16),
+      Number.parseInt(clean[1]! + clean[1]!, 16),
+      Number.parseInt(clean[2]! + clean[2]!, 16),
+    ];
+  }
+  if (clean.length === 6) {
+    return [
+      Number.parseInt(clean.slice(0, 2), 16),
+      Number.parseInt(clean.slice(2, 4), 16),
+      Number.parseInt(clean.slice(4, 6), 16),
+    ];
+  }
+  return null;
+}
+
+function isNearWhiteHex(hex: string): boolean {
+  const rgb = parseHexRgb(hex);
+  if (!rgb) return false;
+  return rgb[0] >= 240 && rgb[1] >= 240 && rgb[2] >= 240;
+}
+
+function normalizeColor(stroke: unknown, fill: unknown): string {
+  // node_types.color holds the visible category hue; fill_color is often
+  // #ffffff (white interior of the badge). Prefer a non-white hue so exported
+  // pins are never baked white-on-white against the floor plan (#435).
+  for (const candidate of [stroke, fill]) {
+    if (typeof candidate === "string") {
+      const trimmed = candidate.trim();
+      if (HEX_COLOR.test(trimmed) && !isNearWhiteHex(trimmed)) {
+        return trimmed;
+      }
     }
   }
   return DEFAULT_NODE_COLOR;
@@ -201,7 +232,7 @@ export async function fetchConfirmedFloorNodeSnapshot({
     if (typeof typed.id !== "string") continue;
     nodeTypeById.set(typed.id.toLowerCase(), {
       name: cleanText(typed.name),
-      color: normalizeColor(typed.fill_color, typed.color),
+      color: normalizeColor(typed.color, typed.fill_color),
     });
   }
 
@@ -285,6 +316,10 @@ export function mapFloorNodesToExportAnnotations(
     const pageNumber = node.pageIndex + 1;
     if (!Number.isInteger(pageNumber) || pageNumber < 1) continue;
 
+    const badgeMatch = (node.categoryName ?? "").trim().match(/[A-Za-z0-9]/);
+    const badgeText = badgeMatch ? badgeMatch[0]!.toUpperCase() : undefined;
+    const pinColor = normalizeColor(node.color, null);
+
     const pinLeft = clamp(node.xPct - pinRadius, 0.002, 1 - pinDiameter - 0.002);
     const pinTop = clamp(node.yPct - pinRadius, 0.002, 1 - pinDiameter - 0.002);
     const pin: ExportCircle = {
@@ -294,10 +329,14 @@ export function mapFloorNodesToExportAnnotations(
       topPct: pinTop,
       widthPct: pinDiameter,
       heightPct: pinDiameter,
-      color: node.color,
-      fill: node.color,
+      color: pinColor,
+      fill: pinColor,
       strokeWidthPx: 2,
       opacity: 0.95,
+      pinMarker: {
+        center: { xPct: node.xPct, yPct: node.yPct },
+        ...(badgeText ? { badgeText } : {}),
+      },
     };
 
     const labelText = formatNodeExportLabel(node);
@@ -325,9 +364,12 @@ export function mapFloorNodesToExportAnnotations(
       format: {
         bold: true,
         fillColor: "#FFFFFF",
-        fillOpacity: 0.92,
-        borderColor: node.color,
+        fillOpacity: 0.95,
+        borderColor: pinColor,
         borderWidth: 1,
+      },
+      nodeLabel: {
+        anchor: { xPct: node.xPct, yPct: node.yPct },
       },
     };
 

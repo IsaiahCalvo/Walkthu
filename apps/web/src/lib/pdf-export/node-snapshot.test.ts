@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PDFDocument } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber } from "pdf-lib";
 import { bakeAnnotationsIntoPdf } from "./bake-annotations";
 import {
   fetchConfirmedFloorNodeSnapshot,
@@ -55,7 +55,7 @@ describe("Walkthru PDF export Nodes (#369)", () => {
       }
       if (url.pathname.endsWith("/node_types")) {
         return jsonStreamResponse([
-          { id: TYPE_ID, name: "Camera", color: "#2563EB", fill_color: "#1D4ED8" },
+          { id: TYPE_ID, name: "Camera", color: "#2563EB", fill_color: "#FFFFFF" },
         ]);
       }
       if (url.pathname.endsWith("/page_locations")) {
@@ -89,7 +89,7 @@ describe("Walkthru PDF export Nodes (#369)", () => {
       id: NODE_ID,
       title: "Camera 1",
       categoryName: "Camera",
-      color: "#1D4ED8",
+      color: "#2563EB",
       building: "Zephyr Hall",
       wing: "North",
       floorLabel: "Level 1",
@@ -142,5 +142,72 @@ describe("Walkthru PDF export Nodes (#369)", () => {
     expect(text).toContain("Zephyr Hall");
     expect(text).toContain("North");
     expect(text).toContain("Level 1");
+  });
+
+  it("draws true colored circular pins and compact FreeText labels with /AP streams on ARCH D sheets (#435)", async () => {
+    const sourcePdf = await PDFDocument.create();
+    // 36x24" ARCH D sheet (2592 x 1728 pt)
+    sourcePdf.addPage([2592, 1728]);
+    const sourceBytes = await sourcePdf.save();
+
+    const nodeAnnotations = mapFloorNodesToExportAnnotations(
+      [
+        {
+          id: NODE_ID,
+          walkthroughId: WALKTHROUGH_ID,
+          floorId: FLOOR_ID,
+          pageIndex: 0,
+          title: "Node 1",
+          xPct: 0.25,
+          yPct: 0.35,
+          categoryName: "Camera",
+          color: "#FFFFFF",
+          building: "East Building",
+          wing: null,
+          floorLabel: "First Floor",
+          location: null,
+        },
+      ],
+      FLOOR_ID,
+    );
+
+    const baked = await bakeAnnotationsIntoPdf(sourceBytes, nodeAnnotations, { returnAudit: true });
+    const { bytes } = baked as { bytes: Uint8Array };
+    const doc = await PDFDocument.load(bytes);
+    const page = doc.getPage(0);
+    const annots = page.node.lookup(PDFName.of("Annots"), PDFArray);
+    expect(annots.size()).toBe(2);
+
+    const dicts = [0, 1].map((i) => doc.context.lookup(annots.get(i), PDFDict));
+    const circle = dicts.find((d) => d.get(PDFName.of("Subtype"))?.toString() === "/Circle")!;
+    const label = dicts.find((d) => d.get(PDFName.of("Subtype"))?.toString() === "/FreeText")!;
+    expect(circle).toBeTruthy();
+    expect(label).toBeTruthy();
+
+    const readRect = (dict: PDFDict) => {
+      const arr = dict.lookup(PDFName.of("Rect"), PDFArray);
+      const nums = [0, 1, 2, 3].map((i) => (arr.get(i) as PDFNumber).asNumber());
+      return { width: nums[2]! - nums[0]!, height: nums[3]! - nums[1]! };
+    };
+    const readRgb = (dict: PDFDict, key: string) => {
+      const arr = dict.lookup(PDFName.of(key), PDFArray);
+      return [0, 1, 2].map((i) => (arr.get(i) as PDFNumber).asNumber());
+    };
+
+    const circleRect = readRect(circle);
+    // True circle (width === height), not an ellipse on a 3:2 sheet.
+    expect(Math.abs(circleRect.width - circleRect.height)).toBeLessThan(0.05);
+    expect(circleRect.width).toBeGreaterThanOrEqual(14);
+    expect(circleRect.width).toBeLessThanOrEqual(26);
+    // Non-white fill and stroke even if white was passed in.
+    const circleFill = readRgb(circle, "IC");
+    expect(circleFill.every((c) => c > 0.94)).toBe(false);
+    expect(circle.lookup(PDFName.of("AP"), PDFDict).get(PDFName.of("N"))).toBeTruthy();
+
+    const labelRect = readRect(label);
+    // Compact label box, not a huge ~377x83 pt empty white rectangle.
+    expect(labelRect.width).toBeLessThan(200);
+    expect(labelRect.height).toBeLessThan(50);
+    expect(label.lookup(PDFName.of("AP"), PDFDict).get(PDFName.of("N"))).toBeTruthy();
   });
 });
