@@ -26,6 +26,8 @@ type Props = {
   onFitHeight: () => void;
   placement?: "floating" | "rail";
   railOpen?: boolean;
+  showPageControl?: boolean;
+  showFitControl?: boolean;
 };
 
 export function ZoomControls({
@@ -42,6 +44,8 @@ export function ZoomControls({
   onFitHeight,
   placement = "floating",
   railOpen = true,
+  showPageControl = true,
+  showFitControl = true,
 }: Props) {
   const percentValue = Math.round(scale * 100);
 
@@ -64,7 +68,7 @@ export function ZoomControls({
         onZoomPercentChange={onZoomPercentChange}
       />
 
-      {pageCount > 0 ? (
+      {showPageControl && pageCount > 0 ? (
         <>
           <RailDivider railOpen={railOpen} />
           <ZoomPageControl
@@ -76,15 +80,19 @@ export function ZoomControls({
         </>
       ) : null}
 
-      <RailDivider railOpen={railOpen} />
-      <ZoomFitMenu
-        zoomMode={zoomMode}
-        placement={placement}
-        railOpen={railOpen}
-        onFitPage={onFitPage}
-        onFitWidth={onFitWidth}
-        onFitHeight={onFitHeight}
-      />
+      {showFitControl ? (
+        <>
+          <RailDivider railOpen={railOpen} />
+          <ZoomFitMenu
+            zoomMode={zoomMode}
+            placement={placement}
+            railOpen={railOpen}
+            onFitPage={onFitPage}
+            onFitWidth={onFitWidth}
+            onFitHeight={onFitHeight}
+          />
+        </>
+      ) : null}
     </div>
   );
 }
