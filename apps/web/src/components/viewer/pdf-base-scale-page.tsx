@@ -479,7 +479,6 @@ function BaseScalePage({
       }}
     >
       {pagePreview ? (
-        // eslint-disable-next-line @next/next/no-img-element -- local data URL preview.
         <img
           data-pdf-page-preview
           src={pagePreview.src}

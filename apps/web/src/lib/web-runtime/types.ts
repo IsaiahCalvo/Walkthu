@@ -32,6 +32,7 @@ export type Viewport = {
   themeColor?: string;
 };
 
+// eslint-disable-next-line @typescript-eslint/no-namespace -- mirrors Next's MetadataRoute type namespace for the Vite runtime shim.
 export namespace MetadataRoute {
   export type Manifest = {
     name?: string;

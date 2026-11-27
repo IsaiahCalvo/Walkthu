@@ -135,6 +135,7 @@ export function validStoragePath(path: unknown): path is string {
     return false;
   }
   if (path.startsWith("/") || path.includes("\\")) return false;
+  // eslint-disable-next-line no-control-regex -- control characters are matched on purpose.
   if (/[\u0000-\u001f\u007f]/.test(path)) return false;
   return !path
     .split("/")

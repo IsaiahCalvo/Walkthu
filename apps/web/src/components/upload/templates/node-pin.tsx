@@ -66,7 +66,6 @@ export function NodePin({
         className="inline-flex shrink-0 items-center justify-center"
         style={{ width: size, height: size }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- signed URL is runtime data */}
         <img
           src={resolved.url}
           alt=""
@@ -103,7 +102,6 @@ export function NodePin({
       } as CSSProperties}
     >
       {resolved.kind === "icon" ? (
-        // eslint-disable-next-line @next/next/no-img-element -- signed URL is runtime data
         <img
           src={resolved.url}
           alt=""
