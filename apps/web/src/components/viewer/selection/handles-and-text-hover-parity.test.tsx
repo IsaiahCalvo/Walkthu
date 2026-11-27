@@ -82,15 +82,16 @@ describe("Walkthru selection handle parity with Survey", () => {
     const mid = container.querySelector<HTMLButtonElement>('[data-selection-handle="midpoint"]')!;
 
     expect(tl.className).toContain("selection-handle-hit");
-    expect(tl.style.width).toBe("12px");
-    expect(tl.style.height).toBe("12px");
-    expect(tl.style.borderWidth).toBe("1px");
+    expect(tl.style.width).toBe("12.5px");
+    expect(tl.style.height).toBe("12.5px");
+    expect(tl.style.borderWidth).toBe("1.5px");
     expect(tl.style.cursor).toContain("data:image/svg+xml");
 
     expect(mt.className).toContain("selection-handle-hit");
-    expect(mt.style.width).toBe("29px");
-    expect(mt.style.height).toBe("9px");
-    expect(mt.style.borderRadius).toBe("4.5px");
+    expect(mt.style.width).toBe("29.5px");
+    expect(mt.style.height).toBe("9.5px");
+    expect(mt.style.borderWidth).toBe("1.5px");
+    expect(mt.style.borderRadius).toBe("4.75px");
     expect(mt.style.cursor).toContain("data:image/svg+xml");
 
     expect(p1.style.width).toBe("12.5px");
@@ -125,10 +126,10 @@ describe("Walkthru selection handle parity with Survey", () => {
     const mt = container.querySelector<HTMLButtonElement>('[data-selection-handle="mt"]')!;
     const ml = container.querySelector<HTMLButtonElement>('[data-selection-handle="ml"]')!;
     expect(mt.getAttribute("data-edge-handle-shape")).toBe("dot");
-    expect(mt.style.width).toBe("12px");
-    expect(mt.style.height).toBe("12px");
-    // ml pushed outward left by edgeDotOutset.x = 10 -> x = 40 -> left = 40 - 6 = 34px
-    expect(ml.style.left).toBe("34px");
+    expect(mt.style.width).toBe("12.5px");
+    expect(mt.style.height).toBe("12.5px");
+    // ml pushed outward left by edgeDotOutset.x = 10 -> x = 40 -> left = 40 - 6.25 = 33.75px
+    expect(ml.style.left).toBe("33.75px");
   });
 });
 

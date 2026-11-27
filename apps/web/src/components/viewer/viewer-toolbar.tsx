@@ -694,6 +694,21 @@ export function ViewerToolbar({
                       <>
                         <span className="chrome-divider" aria-hidden="true" />
                         <div className="flex items-center gap-1.5" data-chrome-strip="true" data-testid="viewer-set-tools">
+                          {/* Survey's Insert row puts Image before Stamp (toolbarRows.js FIVE_GROUP_INSERT_IDS). */}
+                          {activeGroup === "insert" && insertImageOn && activeViewer.walkthroughId ? (
+                            <ToolButtonTooltip label="Image">
+                              <button
+                                type="button"
+                                aria-label="Add an image"
+                                onClick={() => {
+                                  if (activeViewer.walkthroughId) pickImageToInsert(activeViewer.walkthroughId);
+                                }}
+                                className={TOOL_BUTTON}
+                              >
+                                <MaskedToolIcon src="/survey-icons/tools/image.svg" className="h-4 w-4" />
+                              </button>
+                            </ToolButtonTooltip>
+                          ) : null}
                           {activeGroup === "text" ? (
                             <>
                               {setTools
@@ -756,20 +771,6 @@ export function ViewerToolbar({
                                 className={TOOL_BUTTON}
                               >
                                 <MaskedToolIcon src="/survey-icons/tools/measure-scale.svg" className="h-4 w-4" />
-                              </button>
-                            </ToolButtonTooltip>
-                          ) : null}
-                          {activeGroup === "insert" && insertImageOn && activeViewer.walkthroughId ? (
-                            <ToolButtonTooltip label="Image">
-                              <button
-                                type="button"
-                                aria-label="Add an image"
-                                onClick={() => {
-                                  if (activeViewer.walkthroughId) pickImageToInsert(activeViewer.walkthroughId);
-                                }}
-                                className={TOOL_BUTTON}
-                              >
-                                <MaskedToolIcon src="/survey-icons/tools/image.svg" className="h-4 w-4" />
                               </button>
                             </ToolButtonTooltip>
                           ) : null}

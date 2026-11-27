@@ -16,19 +16,20 @@ import { ROTATE_HANDLE_CURSOR } from "./handle-cursors";
  */
 export const HANDLE_FILL = "#ffffff";
 export const HANDLE_RING = "#4a90e2";
-export const HANDLE_RING_WIDTH = 1.5;
+/** Ring width in screen pixels, as Survey handleStyle.js HANDLE_RING_WIDTH. */
+export const HANDLE_RING_WIDTH_PX = 1.5;
+export const HANDLE_RING_WIDTH = HANDLE_RING_WIDTH_PX;
 export const HANDLE_RADIUS = 5.5;
 export const HANDLE_RADIUS_SECONDARY = 4;
-const CORNER_STROKE_PX = 1;
-const CORNER_SIZE_PX = HANDLE_RADIUS * 2 + CORNER_STROKE_PX; // 12 outer, 10 white core
-const POINT_SIZE_PX = HANDLE_RADIUS * 2 + HANDLE_RING_WIDTH; // 12.5 outer, 9.5 white core
-const SECONDARY_SIZE_PX = HANDLE_RADIUS_SECONDARY * 2 + HANDLE_RING_WIDTH; // 9.5 outer, 6.5 white core
+const CORNER_SIZE_PX = HANDLE_RADIUS * 2 + HANDLE_RING_WIDTH_PX; // 12.5 outer, 9.5 white core
+const POINT_SIZE_PX = HANDLE_RADIUS * 2 + HANDLE_RING_WIDTH_PX; // 12.5 outer, 9.5 white core
+const SECONDARY_SIZE_PX = HANDLE_RADIUS_SECONDARY * 2 + HANDLE_RING_WIDTH_PX; // 9.5 outer, 6.5 white core
 const ADD_VERTEX_RADIUS = HANDLE_RADIUS * 0.75; // 4.125
-const ADD_VERTEX_SIZE_PX = ADD_VERTEX_RADIUS * 2 + CORNER_STROKE_PX; // 9.25 outer, 7.25 white core
-const PILL_LONG_PX = 28 + CORNER_STROKE_PX; // 29 outer, 27 white core
-const PILL_SHORT_PX = 8 + CORNER_STROKE_PX; // 9 outer, 7 white core
+const ADD_VERTEX_SIZE_PX = ADD_VERTEX_RADIUS * 2 + HANDLE_RING_WIDTH_PX; // 9.75 outer
+const PILL_LONG_PX = 28 + HANDLE_RING_WIDTH_PX; // 29.5 outer
+const PILL_SHORT_PX = 8 + HANDLE_RING_WIDTH_PX; // 9.5 outer
 const ROTATE_RADIUS = 10;
-const ROTATE_SIZE_PX = ROTATE_RADIUS * 2 + CORNER_STROKE_PX; // 21 outer, 19 white core
+const ROTATE_SIZE_PX = ROTATE_RADIUS * 2 + HANDLE_RING_WIDTH_PX; // 21.5 outer
 /** How far the turn grabber floats above the frame, with no line to it. */
 export const SELECTION_ROTATE_OFFSET_PX = 36;
 /** Extreme zoom-out cap matching Survey svgTransformMath.clampInverseScale. */
@@ -65,7 +66,7 @@ export function cornerHandleStyle(
     height: size,
     padding: 0,
     boxSizing: "border-box",
-    border: `${CORNER_STROKE_PX * scale}px solid ${HANDLE_RING}`,
+    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
@@ -92,7 +93,7 @@ export function pointHandleStyle(
     height: size,
     padding: 0,
     boxSizing: "border-box",
-    border: `${HANDLE_RING_WIDTH * scale}px solid ${HANDLE_RING}`,
+    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
@@ -118,7 +119,7 @@ export function secondaryHandleStyle(
     height: size,
     padding: 0,
     boxSizing: "border-box",
-    border: `${HANDLE_RING_WIDTH * scale}px solid ${HANDLE_RING}`,
+    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
@@ -146,7 +147,7 @@ export function addVertexHandleStyle(
     display: "grid",
     placeItems: "center",
     boxSizing: "border-box",
-    border: `${CORNER_STROKE_PX * scale}px solid ${HANDLE_RING}`,
+    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     color: HANDLE_RING,
@@ -194,8 +195,8 @@ export function edgeHandleStyle(
     height,
     padding: 0,
     boxSizing: "border-box",
-    border: `${CORNER_STROKE_PX * scale}px solid ${HANDLE_RING}`,
-    borderRadius: 4.5 * scale,
+    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
+    borderRadius: (PILL_SHORT_PX / 2) * scale,
     background: HANDLE_FILL,
     boxShadow: `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
     cursor: cursor ?? (axis === "h" ? "ns-resize" : "ew-resize"),
@@ -218,7 +219,7 @@ export function rotateHandleStyle(center: Point, rawScale: number): CSSPropertie
     display: "grid",
     placeItems: "center",
     boxSizing: "border-box",
-    border: `${CORNER_STROKE_PX * scale}px solid ${HANDLE_RING}`,
+    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     color: "#000000",

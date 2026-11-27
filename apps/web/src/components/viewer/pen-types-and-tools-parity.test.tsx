@@ -174,7 +174,7 @@ describe("Walkthru shared annotation tool parity with Survey", () => {
 
     const addStyle = addVertexHandleStyle({ x: 50, y: 50 }, 1);
     expect(addStyle.cursor).toBe("crosshair");
-    expect(addStyle.width).toBe(9.25);
+    expect(addStyle.width).toBe(9.75);
 
     const { container } = render(
       <div>
