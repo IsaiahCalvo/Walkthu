@@ -169,6 +169,46 @@ export function renewHistoryCommand(
   };
 }
 
+/**
+ * Updates expectedRevision (and rollback annotation snapshot) on other queued
+ * history commands when this client's own confirmed mutation or undo/redo
+ * replay advances an annotation's revision, so subsequent Undo/Redo steps for
+ * the same annotation do not fail CAS with a stale revision (#483).
+ */
+export function syncHistoryCommandRevisions(
+  command: AnnotationHistoryMutationCommand,
+  rows: readonly AnnotationMutationRow[],
+): AnnotationHistoryMutationCommand {
+  if (rows.length === 0) return command;
+  const rowsById = new Map(rows.map((row) => [row.id, row]));
+  const syncSide = (
+    side: AnnotationHistoryPayload,
+  ): AnnotationHistoryPayload => {
+    let changed = false;
+    const nextChanges = side.changes.map((change) => {
+      const row = rowsById.get(change.operation.annotationId);
+      if (!row || change.operation.expectedRevision === row.revision) {
+        return change;
+      }
+      changed = true;
+      const annotation = recordForRow(change.annotation, row) ?? {
+        ...change.annotation,
+        revision: row.revision,
+        updated_at: row.updatedAt,
+      };
+      return {
+        annotation,
+        operation: withExpectedRevision(change.operation, row.revision),
+      };
+    });
+    return changed ? payload(nextChanges) : side;
+  };
+  const nextUndo = syncSide(command.undo);
+  const nextRedo = syncSide(command.redo);
+  if (nextUndo === command.undo && nextRedo === command.redo) return command;
+  return { ...command, undo: nextUndo, redo: nextRedo };
+}
+
 export function recordForRow(
   fallback: AnnotationRecord,
   row: AnnotationMutationRow,

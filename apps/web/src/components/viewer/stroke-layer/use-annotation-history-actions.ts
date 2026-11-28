@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import type { AnnotationMutationRow } from "@/lib/annotation-mutation";
 import { mutateSavedAnnotationsAction } from "@/lib/device-walkthrough/annotation-saves";
 import type { OptimisticAnnotationPatch } from "./stroke-layer-model";
 import {
@@ -16,6 +17,7 @@ export function useAnnotationHistoryActions({
   restoreAnnotationDeleted,
   onFailure,
   onSuccess,
+  onReconcileRows,
 }: {
   walkthroughId: string;
   setAnnotationPatch: (annotationId: string, patch: OptimisticAnnotationPatch) => void;
@@ -23,6 +25,7 @@ export function useAnnotationHistoryActions({
   restoreAnnotationDeleted: (annotationId: string) => void;
   onFailure?: (reason: string) => void;
   onSuccess?: () => void;
+  onReconcileRows?: (rows: readonly AnnotationMutationRow[]) => void;
 }) {
   const applyOptimistic = useCallback(
     (change: AnnotationHistoryMutationCommand["undo"]["changes"][number]) => {
@@ -105,6 +108,7 @@ export function useAnnotationHistoryActions({
           setAnnotationPatch(record.id, confirmedPatch(record));
         }
       }
+      onReconcileRows?.(result.annotations);
       onSuccess?.();
       return { ok: true, command: renewed } as const;
     },
@@ -112,6 +116,7 @@ export function useAnnotationHistoryActions({
       applyOptimistic,
       markAnnotationDeleted,
       onFailure,
+      onReconcileRows,
       onSuccess,
       restoreAnnotationDeleted,
       rollback,

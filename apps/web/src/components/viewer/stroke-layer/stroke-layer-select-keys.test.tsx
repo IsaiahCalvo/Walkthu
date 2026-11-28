@@ -149,4 +149,39 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     expect(operation.annotationId).toBe(A);
     expect(operation.stroke.stackOrder).toBe(2.5);
   });
+
+  it("opens the Annotation context menu from right-click inside a selected rectangle and from the quick bar More button (#489)", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.5, 0.5)]));
+    await waitFor(() => expect(hitOf(A)).not.toBeNull());
+    click(hitOf(A));
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).not.toBeNull());
+
+    // 1. Right-click inside the hollow rectangle's selection frame (on the page element)
+    // opens the Annotation context menu rather than falling through to the Page menu.
+    const pageEl = document.querySelector('[data-page-key="floor-1:0"]')!;
+    fireEvent.contextMenu(pageEl, { clientX: 300, clientY: 150 });
+    await waitFor(() => {
+      const menu = document.querySelector('[role="menu"][aria-label="Annotation"]') as HTMLElement | null;
+      expect(menu).not.toBeNull();
+      expect(menu!.style.visibility).toBe("visible");
+    });
+
+    // Close menu with Escape.
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => {
+      expect(document.querySelector('[role="menu"][aria-label="Annotation"]')).toBeNull();
+    });
+
+    // 2. Clicking More (⋮) on SelectionQuickBar opens the same Annotation context menu.
+    const moreBtn = document.querySelector('button[aria-label="More"]') as HTMLButtonElement | null;
+    expect(moreBtn).not.toBeNull();
+    fireEvent.click(moreBtn!);
+    await waitFor(() => {
+      const menu = document.querySelector('[role="menu"][aria-label="Annotation"]') as HTMLElement | null;
+      expect(menu).not.toBeNull();
+      expect(menu!.style.visibility).toBe("visible");
+    });
+    // Mark remains selected while the menu is open.
+    expect(document.querySelector("[data-stroke-selection]")?.getAttribute("data-stroke-selection")).toBe(A);
+  });
 });

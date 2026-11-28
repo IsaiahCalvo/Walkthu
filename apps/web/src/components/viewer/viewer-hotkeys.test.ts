@@ -39,5 +39,20 @@ describe("annotation history hotkeys", () => {
     expect(shouldIgnoreViewerHotkeyTarget(input)).toBe(true);
     expect(shouldIgnoreViewerHotkeyTarget(child)).toBe(true);
     expect(shouldIgnoreViewerHotkeyTarget(document.body)).toBe(false);
+    input.remove();
+    editor.remove();
+  });
+
+  it("ignores viewer hotkeys while a text draft textarea is focused even if target is body (#491)", () => {
+    const draft = document.createElement("textarea");
+    draft.setAttribute("data-text-draft", "");
+    document.body.append(draft);
+    try {
+      draft.focus();
+      expect(shouldIgnoreViewerHotkeyTarget(document.body)).toBe(true);
+    } finally {
+      draft.remove();
+    }
+    expect(shouldIgnoreViewerHotkeyTarget(document.body)).toBe(false);
   });
 });

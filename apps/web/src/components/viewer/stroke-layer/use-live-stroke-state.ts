@@ -61,6 +61,7 @@ export function useLiveStrokeState(
 
   return {
     liveStroke,
+    liveStrokeRef,
     handleStrokeStart,
     handleStrokePoint,
     handleStrokeEnd,

@@ -237,7 +237,7 @@ export function CanvasContextMenu({
     el.style.left = `${clear?.left ?? place.left}px`;
     el.style.top = `${clear?.top ?? place.top}px`;
     el.style.maxHeight = `${clear?.height ?? place.maxHeight}px`;
-    el.style.visibility = frame && !clear ? "hidden" : "visible";
+    el.style.visibility = "visible";
   }, [x, y, items.length, touch, drilledIndex, selectionTarget]);
 
   useLayoutEffect(() => {
@@ -258,7 +258,7 @@ export function CanvasContextMenu({
     el.style.left = `${clear?.left ?? place.left}px`;
     el.style.top = `${clear?.top ?? place.top}px`;
     el.style.maxHeight = `${clear?.height ?? place.maxHeight}px`;
-    el.style.visibility = frame && !clear ? "hidden" : "visible";
+    el.style.visibility = "visible";
     if (open.focusFirst) enabledRows(el)[0]?.focus({ preventScroll: true });
   }, [open, touch, selectionTarget]);
 

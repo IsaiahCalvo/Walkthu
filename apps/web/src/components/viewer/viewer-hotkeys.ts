@@ -58,17 +58,29 @@ export function shouldIgnoreViewerHotkeyTarget(
   target: EventTarget | null,
 ): boolean {
   const element = target as HTMLElement | null;
-  if (!element) return false;
-  if (element.isContentEditable) return true;
+  if (element) {
+    if (element.isContentEditable) return true;
 
-  const tagName = element.tagName?.toLowerCase();
-  if (tagName === "input" || tagName === "textarea" || tagName === "select") {
-    return true;
+    const tagName = element.tagName?.toLowerCase();
+    if (tagName === "input" || tagName === "textarea" || tagName === "select") {
+      return true;
+    }
+
+    if (
+      element.closest?.(
+        "[contenteditable='true'], [data-testid='global-workspace-panel'][data-open='true']",
+      )
+    ) {
+      return true;
+    }
   }
 
-  return Boolean(
-    element.closest?.(
-      "[contenteditable='true'], [data-testid='global-workspace-panel'][data-open='true']",
-    ),
-  );
+  if (typeof document !== "undefined") {
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.matches?.("textarea[data-text-draft], textarea[data-text-edit]")) {
+      return true;
+    }
+  }
+
+  return false;
 }

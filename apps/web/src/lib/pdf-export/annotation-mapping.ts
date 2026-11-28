@@ -114,6 +114,10 @@ function mapShape(
     }
   }
 
+  const highlighterMultiply =
+    source.kind === "highlighter" &&
+    (source.stroke as { blendMode?: string }).blendMode !== "uniform";
+
   if (shapeKind === "line" && !heads && !shape?.midpoint) {
     const shaft = source.stroke.geometry.segments[0];
     const endpoints = toPctPoints(shaft ?? []);
@@ -128,6 +132,7 @@ function mapShape(
       opacity,
       arrow: false,
       ...(lineStyle ? { lineStyle } : {}),
+      ...(highlighterMultiply ? { blendMode: "Multiply" as const } : {}),
     }];
   }
 
@@ -147,6 +152,7 @@ function mapShape(
     opacity,
     ...(lineStyle ? { lineStyle } : {}),
     ...(heads ? { arrowheads: heads } : {}),
+    ...(highlighterMultiply ? { blendMode: "Multiply" as const } : {}),
   }];
 }
 

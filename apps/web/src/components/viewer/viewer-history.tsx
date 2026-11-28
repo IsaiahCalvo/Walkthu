@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -81,6 +82,12 @@ export type ViewerHistoryApi = {
     command: AnnotationHistoryCommand<unknown>,
     options?: { groupId?: string | null },
   ) => void;
+  reconcile: (
+    kind: ViewerHistoryKind,
+    mapCommand: (
+      command: AnnotationHistoryCommand<unknown>,
+    ) => AnnotationHistoryCommand<unknown>,
+  ) => void;
   register: (
     kind: ViewerHistoryKind,
     handler: ViewerHistoryHandler,
@@ -92,6 +99,7 @@ export type ViewerHistoryApi = {
 const noopHistory: ViewerHistoryApi = {
   mutationGate: null,
   commit: () => {},
+  reconcile: () => {},
   register: () => () => {},
   reportBusy: () => {},
 };
@@ -196,7 +204,7 @@ export function ViewerHistoryProvider({
     mutationGate,
     beforeReplay,
   });
-  const { commit: commitStep, undo, redo, canUndo, canRedo, busy } = history;
+  const { commit: commitStep, reconcile: reconcileStack, undo, redo, canUndo, canRedo, busy } = history;
 
   const commit = useCallback<ViewerHistoryApi["commit"]>(
     (kind, command, options) => {
@@ -226,6 +234,32 @@ export function ViewerHistoryProvider({
       );
     },
     [commitStep],
+  );
+
+  const reconcile = useCallback<ViewerHistoryApi["reconcile"]>(
+    (kind, mapCommand) => {
+      reconcileStack((stepCommand) => {
+        let changed = false;
+        const nextParts = stepCommand.undo.parts.map((part) => {
+          if (part.kind !== kind) return part;
+          const mapped = mapCommand(part.command);
+          if (mapped === part.command) return part;
+          changed = true;
+          return { ...part, command: mapped };
+        });
+        if (!changed) return stepCommand;
+        const nextStep: ViewerHistoryStep = {
+          ...stepCommand.undo,
+          parts: nextParts,
+        };
+        return {
+          walkthroughId: stepCommand.walkthroughId,
+          undo: nextStep,
+          redo: nextStep,
+        };
+      });
+    },
+    [reconcileStack],
   );
 
   const register = useCallback<ViewerHistoryApi["register"]>(
@@ -258,7 +292,7 @@ export function ViewerHistoryProvider({
   );
 
   const anyBusy = busy || busyKinds.size > 0;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ownsActiveViewer) return;
     publishAnnotationHistoryState(walkthroughId, {
       canUndo,
@@ -303,8 +337,8 @@ export function ViewerHistoryProvider({
   }, [ownsActiveViewer, walkthroughId]);
 
   const value = useMemo<ViewerHistoryApi>(
-    () => ({ mutationGate, commit, register, reportBusy }),
-    [commit, mutationGate, register, reportBusy],
+    () => ({ mutationGate, commit, reconcile, register, reportBusy }),
+    [commit, mutationGate, reconcile, register, reportBusy],
   );
 
   return (
