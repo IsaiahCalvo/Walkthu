@@ -105,6 +105,35 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
+const NARROW_QUICK_BAR_QUERY = "(max-width: 639px)";
+
+function matchesNarrowQuickBar(): boolean {
+  if (typeof window === "undefined") return false;
+  if (typeof window.matchMedia === "function") {
+    return window.matchMedia(NARROW_QUICK_BAR_QUERY).matches;
+  }
+  return window.innerWidth <= 639;
+}
+
+function useNarrowQuickBar(): boolean {
+  const [narrow, setNarrow] = useState<boolean>(matchesNarrowQuickBar);
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return;
+    if (typeof window.matchMedia === "function") {
+      const mql = window.matchMedia(NARROW_QUICK_BAR_QUERY);
+      const sync = () => setNarrow(mql.matches);
+      sync();
+      mql.addEventListener("change", sync);
+      return () => mql.removeEventListener("change", sync);
+    }
+    const sync = () => setNarrow(window.innerWidth <= 639);
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+  return narrow;
+}
+
 export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>({
   frameRef,
   visible,
@@ -129,6 +158,7 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   onProperties?: () => void;
   onMore?: (point: { x: number; y: number; touch: boolean }) => void;
 }) {
+  const narrow = useNarrowQuickBar();
   const touchPress = useRef(false);
   const barRef = useRef<HTMLDivElement | null>(null);
   const lineRef = useRef<HTMLDivElement | null>(null);
@@ -213,40 +243,51 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
   }, [frameRef, visible]);
 
   useLayoutEffect(() => {
-    const card = lineCardRef.current;
-    const host = lineRef.current;
-    if (!lineOpen || !card || !host) return;
-    const lastMax = card.style.maxHeight;
-    card.style.maxHeight = "none";
-    const height = card.scrollHeight;
-    card.style.maxHeight = lastMax;
-    const hostRect = host.getBoundingClientRect();
-    const width = card.offsetWidth;
-    const next = placeHangingPopover({
-      barRect: hostRect,
-      width,
-      height,
-      preferred: place?.side === "above" ? "above" : "below",
-      bounds: viewerBounds(frameRef.current),
-    });
-    const target = frameRef.current;
+    if (!lineOpen || !visible) return;
+    const updateLinePlace = () => {
+      const card = lineCardRef.current;
+      const host = lineRef.current;
+      const target = frameRef.current;
+      const bar = barRef.current;
+      if (!card || !host || !target || !bar) return;
+      const lastMax = card.style.maxHeight;
+      card.style.maxHeight = "none";
+      const height = card.scrollHeight;
+      card.style.maxHeight = lastMax;
+      const hostRect = host.getBoundingClientRect();
+      const width = card.offsetWidth;
+      const next = placeHangingPopover({
+        barRect: hostRect,
+        width,
+        height,
+        preferred: place?.side === "above" ? "above" : "below",
+        bounds: viewerBounds(target),
+      });
+      const clear = placeSelectionMenu(target, { width, height }, next, { extra: [bar.getBoundingClientRect()], scrollable: true });
+      if (!clear) {
+        setLinePlace(p => p.hidden ? p : { ...p, hidden: true });
+        return;
+      }
+      const { left, top } = clear;
+      const maxHeight = clear.height < height ? clear.height : null;
+      setLinePlace(p => !p.hidden && p.left === left && p.top === top && p.maxHeight === maxHeight && p.side === next.side
+        ? p : { left, top, maxHeight, side: next.side });
+    };
+    updateLinePlace();
     const bar = barRef.current;
-    if (!target || !bar) return;
-    const clear = placeSelectionMenu(target, { width, height }, next, { extra: [bar.getBoundingClientRect()], scrollable: true });
-    if (!clear) {
-      setLinePlace(p => p.hidden ? p : { ...p, hidden: true });
-      return;
-    }
-    const { left, top } = clear;
-    const maxHeight = clear.height < height ? clear.height : null;
-    setLinePlace(p => !p.hidden && p.left === left && p.top === top && p.maxHeight === maxHeight && p.side === next.side
-      ? p : { left, top, maxHeight, side: next.side });
-  }, [lineOpen, place?.left, place?.top, place?.side, mark?.lineStyles.length, frameRef]);
+    bar?.addEventListener("scroll", updateLinePlace, { passive: true });
+    window.addEventListener("resize", updateLinePlace);
+    return () => {
+      bar?.removeEventListener("scroll", updateLinePlace);
+      window.removeEventListener("resize", updateLinePlace);
+    };
+  }, [lineOpen, visible, place?.left, place?.top, place?.side, mark?.lineStyles.length, frameRef]);
 
   useLayoutEffect(() => {
     if (!lineOpen) return;
     return watchLightPopover({
-      contains: (target: Element) => lineRef.current?.contains(target) ?? false,
+      contains: (target: Element) =>
+        Boolean(lineRef.current?.contains(target) || lineCardRef.current?.contains(target)),
       close: (_event: Event, reason: string) => {
         setLineOpen(false);
         if (reason === "escape") lineRef.current?.querySelector("button")?.focus({ preventScroll: true });
@@ -273,154 +314,169 @@ export function SelectionQuickBar<S extends ImportedLineStyle = NativeLineStyle>
     </button>
   );
 
-  return createPortal(
-    <div
-      ref={barRef}
-      className="selection-quick-bar"
-      data-survey-part=""
-      data-selection-quick-bar=""
-      data-visible={shown ? "true" : "false"}
-      role="toolbar"
-      aria-label="Selection actions"
-      onPointerDown={(event) => event.stopPropagation()}
-      onClick={(event) => event.stopPropagation()}
-      onContextMenu={(event) => event.preventDefault()}
-    >
-      {mark && !mark.locked && onStyle ? (
-        <>
-          <div className="selection-quick-bar__group" data-annotation-color-trigger="">
-            <ColourCluster
-              tool={mark.tool}
-              color={mark.color}
-              opacity={mark.opacity}
-              fillColor={mark.fillable ? mark.fillColor : undefined}
-              fillOpacity={mark.fillable ? mark.fillOpacity : undefined}
-              hasFill={mark.fillable}
-              swatch={mark.fillable}
-              lineStyle={mark.lineStyle}
-              onChange={(change: ColourChange) => {
-                const patch: QuickBarStylePatch<S> = {};
-                if (change.color) patch.color = change.color.toLowerCase();
-                if (change.opacity !== undefined) patch.opacity = change.opacity;
-                if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
-                if (change.fillOpacity !== undefined) patch.fillOpacity = Math.max(0.05, change.fillOpacity);
-                onStyle(patch);
-              }}
-            />
-          </div>
-          <span className="selection-quick-bar__divider" aria-hidden="true" />
-          <div ref={lineRef} className="relative inline-flex">
-            <button
-              type="button"
-              className={`selection-quick-bar__button${lineOpen ? " is-open" : ""}`}
-              aria-label="Line"
-              aria-haspopup="dialog"
-              aria-expanded={lineOpen}
-              data-tip={lineOpen ? undefined : "Line"}
-              data-tip-side={place?.side === "above" ? "above" : "below"}
-              onClick={() => setLineOpen((open) => !open)}
-            >
-              <LineSample style={mark.lineStyle ?? "solid"} />
-            </button>
-            {lineOpen ? (
-              <div
-                ref={lineCardRef}
-                className="selection-quick-bar__popover"
-                data-side={linePlace.side}
-                style={{
-                  position: "fixed", left: linePlace.left, top: linePlace.top, bottom: "auto", translate: "none",
-                  visibility: linePlace.hidden ? "hidden" : undefined,
-                  maxHeight: linePlace.maxHeight ?? undefined,
-                  overflowY: linePlace.maxHeight ? "auto" : undefined,
-                }}
-                role="dialog"
-                aria-label="Line"
-              >
-                <div className="selection-quick-bar__widths" role="group" aria-label="Line width">
-                  {QUICK_BAR_WIDTHS.map((width) => {
-                    const current = pagePxToPt(mark.widthPx) === width;
-                    return (
-                      <button
-                        key={width}
-                        type="button"
-                        className={`selection-quick-bar__width${current ? " is-current" : ""}`}
-                        aria-label={`Width ${width} pt`}
-                        aria-pressed={current}
-                        onClick={() => onStyle({ widthPx: ptToPagePx(width) })}
-                      >
-                        <span className="selection-quick-bar__width-line" aria-hidden="true" style={{ height: Math.min(6, width) }} />
-                        <span aria-hidden="true">{width}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="selection-quick-bar__opacities" role="group" aria-label="Opacity">
-                  {QUICK_BAR_OPACITIES.map((value) => {
-                    const current = Math.round(mark.opacity * 100) === value;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        className={`selection-quick-bar__opacity${current ? " is-current" : ""}`}
-                        aria-label={`Opacity ${value}%`}
-                        aria-pressed={current}
-                        onClick={() => onStyle({ opacity: value / 100 })}
-                      >
-                        <span className="selection-quick-bar__opacity-sample" aria-hidden="true" style={{ opacity: value / 100 }} />
-                        <span aria-hidden="true">{value}%</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {mark.lineStyles.length > 0 ? (
-                  <div className="selection-quick-bar__styles" role="group" aria-label="Line style">
-                    {mark.lineStyles.map((style) => {
-                      const current = (mark.lineStyle ?? "solid") === style;
-                      return (
-                        <button
-                          key={style}
-                          type="button"
-                          className={`selection-quick-bar__style${current ? " is-current" : ""}`}
-                          aria-pressed={current}
-                          onClick={() => onStyle({ lineStyle: style })}
-                        >
-                          <LineSample style={style} />
-                          <span>{importedLineLabels[style]}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : null}
+  return (
+    <>
+      {createPortal(
+        <div
+          ref={barRef}
+          className="selection-quick-bar"
+          data-survey-part=""
+          data-selection-quick-bar=""
+          data-visible={shown ? "true" : "false"}
+          role="toolbar"
+          aria-label="Selection actions"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => event.stopPropagation()}
+          onContextMenu={(event) => event.preventDefault()}
+        >
+          {mark && !mark.locked && onStyle ? (
+            <>
+              <div className="selection-quick-bar__group" data-annotation-color-trigger="">
+                <ColourCluster
+                  tool={mark.tool}
+                  color={mark.color}
+                  opacity={mark.opacity}
+                  fillColor={mark.fillable ? mark.fillColor : undefined}
+                  fillOpacity={mark.fillable ? mark.fillOpacity : undefined}
+                  hasFill={mark.fillable}
+                  swatch={mark.fillable || narrow}
+                  lineStyle={mark.lineStyle}
+                  onChange={(change: ColourChange) => {
+                    const patch: QuickBarStylePatch<S> = {};
+                    if (change.color) patch.color = change.color.toLowerCase();
+                    if (change.opacity !== undefined) patch.opacity = change.opacity;
+                    if (change.fillColor !== undefined) patch.fillColor = change.fillColor;
+                    if (change.fillOpacity !== undefined) patch.fillOpacity = Math.max(0.05, change.fillOpacity);
+                    onStyle(patch);
+                  }}
+                />
               </div>
-            ) : null}
-          </div>
-          <span className="selection-quick-bar__divider" aria-hidden="true" />
-        </>
-      ) : null}
-      {onComment ? button("Comment", "comment", onComment) : null}
-      {!mark?.locked ? (
-        <>
-          {onRotate ? button("Edit rotation", "rotate", onRotate) : null}
-          {onDuplicate ? button("Duplicate", "duplicate", onDuplicate) : null}
-          {onDelete ? button("Delete", "trash", onDelete, "danger") : null}
-        </>
-      ) : null}
-      {onProperties ? (
-        <>
-          {!mark?.locked ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
-          {button("Properties", "expandMenu", onProperties)}
-        </>
-      ) : null}
-      {onMore ? (
-        <>
-          <span className="selection-quick-bar__divider" aria-hidden="true" />
-          {button("More", "more", (element, touch) => {
-            const rect = element.getBoundingClientRect();
-            onMore({ x: rect.left, y: rect.bottom + 4, touch });
-          })}
-        </>
-      ) : null}
-    </div>,
-    document.body,
+              <span className="selection-quick-bar__divider" aria-hidden="true" />
+              <div ref={lineRef} className="selection-quick-bar__line-host relative inline-flex">
+                <button
+                  type="button"
+                  className={`selection-quick-bar__button${lineOpen ? " is-open" : ""}`}
+                  aria-label="Line"
+                  aria-haspopup="dialog"
+                  aria-expanded={lineOpen}
+                  data-tip={lineOpen ? undefined : "Line"}
+                  data-tip-side={place?.side === "above" ? "above" : "below"}
+                  onClick={() => setLineOpen((open) => !open)}
+                >
+                  <LineSample style={mark.lineStyle ?? "solid"} />
+                </button>
+              </div>
+              <span className="selection-quick-bar__divider" aria-hidden="true" />
+            </>
+          ) : null}
+          {onComment ? button("Comment", "comment", onComment) : null}
+          {!mark?.locked ? (
+            <>
+              {onRotate ? button("Edit rotation", "rotate", onRotate) : null}
+              {onDuplicate ? button("Duplicate", "duplicate", onDuplicate) : null}
+              {onDelete ? button("Delete", "trash", onDelete, "danger") : null}
+            </>
+          ) : null}
+          {onProperties ? (
+            <>
+              {!mark?.locked ? <span className="selection-quick-bar__divider" aria-hidden="true" /> : null}
+              {button("Properties", "expandMenu", onProperties)}
+            </>
+          ) : null}
+          {onMore ? (
+            <>
+              <span className="selection-quick-bar__divider" aria-hidden="true" />
+              {button("More", "more", (element, touch) => {
+                const rect = element.getBoundingClientRect();
+                onMore({ x: rect.left, y: rect.bottom + 4, touch });
+              })}
+            </>
+          ) : null}
+        </div>,
+        document.body,
+      )}
+      {mark && !mark.locked && onStyle && lineOpen && visible
+        ? createPortal(
+            <div
+              ref={lineCardRef}
+              className="selection-quick-bar__popover"
+              data-survey-part=""
+              data-side={linePlace.side}
+              style={{
+                position: "fixed",
+                left: linePlace.left,
+                top: linePlace.top,
+                bottom: "auto",
+                translate: "none",
+                visibility: linePlace.hidden ? "hidden" : undefined,
+                maxHeight: linePlace.maxHeight ?? undefined,
+                overflowY: linePlace.maxHeight ? "auto" : undefined,
+              }}
+              role="dialog"
+              aria-label="Line"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
+              onContextMenu={(event) => event.preventDefault()}
+            >
+              <div className="selection-quick-bar__widths" role="group" aria-label="Line width">
+                {QUICK_BAR_WIDTHS.map((width) => {
+                  const current = pagePxToPt(mark.widthPx) === width;
+                  return (
+                    <button
+                      key={width}
+                      type="button"
+                      className={`selection-quick-bar__width${current ? " is-current" : ""}`}
+                      aria-label={`Width ${width} pt`}
+                      aria-pressed={current}
+                      onClick={() => onStyle({ widthPx: ptToPagePx(width) })}
+                    >
+                      <span className="selection-quick-bar__width-line" aria-hidden="true" style={{ height: Math.min(6, width) }} />
+                      <span aria-hidden="true">{width}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="selection-quick-bar__opacities" role="group" aria-label="Opacity">
+                {QUICK_BAR_OPACITIES.map((value) => {
+                  const current = Math.round(mark.opacity * 100) === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      className={`selection-quick-bar__opacity${current ? " is-current" : ""}`}
+                      aria-label={`Opacity ${value}%`}
+                      aria-pressed={current}
+                      onClick={() => onStyle({ opacity: value / 100 })}
+                    >
+                      <span className="selection-quick-bar__opacity-sample" aria-hidden="true" style={{ opacity: value / 100 }} />
+                      <span aria-hidden="true">{value}%</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {mark.lineStyles.length > 0 ? (
+                <div className="selection-quick-bar__styles" role="group" aria-label="Line style">
+                  {mark.lineStyles.map((style) => {
+                    const current = (mark.lineStyle ?? "solid") === style;
+                    return (
+                      <button
+                        key={style}
+                        type="button"
+                        className={`selection-quick-bar__style${current ? " is-current" : ""}`}
+                        aria-pressed={current}
+                        onClick={() => onStyle({ lineStyle: style })}
+                      >
+                        <LineSample style={style} />
+                        <span>{importedLineLabels[style]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }

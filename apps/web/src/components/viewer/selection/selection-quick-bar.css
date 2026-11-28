@@ -11,9 +11,14 @@
   display: flex;
   align-items: center;
   gap: 2px;
+  max-width: calc(100vw - 20px);
   height: 36px;
   padding: 0 2px;
   box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -23,6 +28,10 @@
   user-select: none;
   touch-action: manipulation;
   white-space: nowrap;
+}
+
+.selection-quick-bar::-webkit-scrollbar {
+  display: none;
 }
 
 body:has([data-canvas-menu]) .selection-quick-bar,
@@ -35,11 +44,16 @@ body:has([data-canvas-menu]) .selection-quick-bar,
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  flex: 0 0 auto;
 }
 
 .selection-quick-bar__group[data-annotation-color-trigger] {
   padding: 0 5px;
   gap: 4px;
+}
+
+.selection-quick-bar__line-host {
+  flex: 0 0 auto;
 }
 
 .selection-quick-bar__divider {
@@ -57,6 +71,7 @@ body:has([data-canvas-menu]) .selection-quick-bar,
   padding: 0;
   display: grid;
   place-items: center;
+  flex: 0 0 auto;
   border: 0;
   border-radius: 5px;
   background: transparent;
@@ -95,19 +110,24 @@ body:has([data-canvas-menu]) .selection-quick-bar,
 }
 
 .selection-quick-bar__popover {
-  position: absolute;
+  position: fixed;
+  z-index: 1000;
   left: 50%;
   translate: -50% 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 196px;
+  max-width: calc(100vw - 16px);
   padding: 6px;
   box-sizing: border-box;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
+  color: var(--text-2);
+  user-select: none;
+  touch-action: manipulation;
   animation: selection-quick-bar-pop var(--motion-menu) var(--ease-out);
 }
 
@@ -211,6 +231,7 @@ body:has([data-canvas-menu]) .selection-quick-bar,
 
 @media (max-width: 639px), (pointer: coarse) {
   .selection-quick-bar { height: 48px; }
+  .selection-quick-bar__group[data-annotation-color-trigger] { padding: 0; gap: 0; }
   .selection-quick-bar__button { width: 44px; height: 44px; }
   .selection-quick-bar__width,
   .selection-quick-bar__opacity,
