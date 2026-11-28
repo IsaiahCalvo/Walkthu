@@ -523,6 +523,8 @@ export function ViewerToolbar({
             type="button"
             aria-label={option.label}
             aria-pressed={selection.mode === option.mode}
+            data-active={selection.mode === option.mode}
+            data-select-mode={option.mode}
             data-morph-icon={getSelectModeIconName(option.mode)}
             data-tool-switch="true"
             className={TOOL_BUTTON}
@@ -626,7 +628,13 @@ export function ViewerToolbar({
             <ToolbarToolButton
               tool={selectTool}
               activeTool={activeTool}
-              onClick={handleClick}
+              onClick={(toolId) => {
+                if (selection.mode === "text") {
+                  selection.choose("rectangle");
+                  return;
+                }
+                handleClick(toolId);
+              }}
             />
             {isReadonly && selectOptionsOn ? selectionButtons : null}
             {!isReadonly ? (

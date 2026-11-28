@@ -7,6 +7,7 @@ export const SELECT_MODE_OPTIONS = Object.freeze([
 export const SELECT_MODE_STORAGE_KEY = 'lastSelectMode';
 
 const isSelectMode = (mode) => SELECT_MODE_OPTIONS.some((option) => option.mode === mode);
+const isPersistableSelectMode = (mode) => mode === 'rectangle' || mode === 'lasso';
 
 export function getSelectModeIconName(mode = 'rectangle') {
   if (mode === 'lasso') return 'lassoSelect';
@@ -16,15 +17,18 @@ export function getSelectModeIconName(mode = 'rectangle') {
 
 export function loadSelectMode(storage) {
   try {
-    const stored = (storage ?? globalThis.localStorage)?.getItem?.(SELECT_MODE_STORAGE_KEY);
-    return isSelectMode(stored) ? stored : 'rectangle';
+    const store = storage ?? globalThis.localStorage;
+    const stored = store?.getItem?.(SELECT_MODE_STORAGE_KEY);
+    if (isPersistableSelectMode(stored)) return stored;
+    if (stored === 'text') store?.removeItem?.(SELECT_MODE_STORAGE_KEY);
+    return 'rectangle';
   } catch (_) {
     return 'rectangle';
   }
 }
 
 export function saveSelectMode(mode, storage) {
-  if (!isSelectMode(mode)) return;
+  if (!isSelectMode(mode) || !isPersistableSelectMode(mode)) return;
   try {
     (storage ?? globalThis.localStorage)?.setItem?.(SELECT_MODE_STORAGE_KEY, mode);
   } catch (_) {

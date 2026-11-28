@@ -340,4 +340,49 @@ describe("ViewerToolbar Survey layout", () => {
       expect(pos.reservedRight).toBeLessThanOrEqual(width - 360);
     }
   });
+
+  it("exposes Rectangle, Lasso, and Text Select clearly and exits Text Select when clicking the top-row Select button or Rectangle Select (#497)", () => {
+    function SelectToolbarHarness() {
+      const [activeTool, setActiveTool] = useState<ToolId>("select");
+      return (
+        <SelectionModeProvider
+          isActive
+          activeTool={activeTool}
+          onSelectTool={() => setActiveTool("select")}
+        >
+          <ViewerToolbar activeTool={activeTool} onToolChange={setActiveTool} />
+        </SelectionModeProvider>
+      );
+    }
+
+    render(<SelectToolbarHarness />);
+    const modeGroup = screen.getByRole("group", { name: "Selection mode" });
+    const rectBtn = within(modeGroup).getByRole("button", { name: "Rectangle Select" });
+    const lassoBtn = within(modeGroup).getByRole("button", { name: "Lasso Select" });
+    const textBtn = within(modeGroup).getByRole("button", { name: "Text Select" });
+
+    expect(rectBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(rectBtn.getAttribute("data-active")).toBe("true");
+    expect(lassoBtn.getAttribute("aria-pressed")).toBe("false");
+    expect(textBtn.getAttribute("aria-pressed")).toBe("false");
+
+    // Pick Text Select explicitly: clearly highlighted.
+    fireEvent.click(textBtn);
+    expect(textBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(textBtn.getAttribute("data-active")).toBe("true");
+    expect(rectBtn.getAttribute("aria-pressed")).toBe("false");
+
+    // Clicking the top-row Select arrow exits Text Select back to Rectangle Select.
+    fireEvent.click(screen.getByRole("button", { name: "Select tool" }));
+    expect(rectBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(rectBtn.getAttribute("data-active")).toBe("true");
+    expect(textBtn.getAttribute("aria-pressed")).toBe("false");
+
+    // Pick Text Select again, then switch back via Rectangle Select.
+    fireEvent.click(textBtn);
+    expect(textBtn.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(rectBtn);
+    expect(rectBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(textBtn.getAttribute("aria-pressed")).toBe("false");
+  });
 });
