@@ -1,6 +1,7 @@
 import * as accountRoute from "@/app/api/account/route";
 import * as billingCheckoutRoute from "@/app/api/billing/checkout/route";
 import * as billingPortalRoute from "@/app/api/billing/portal/route";
+import * as billingSuiteSyncRoute from "@/app/api/billing/suite-sync/route";
 import * as devEmbedpdfSampleFileRoute from "@/app/api/dev/embedpdf-sample/file/route";
 import * as devSaveLogsRoute from "@/app/api/dev/save-logs/route";
 import * as floorAssetFileRoute from "@/app/api/floor-assets/[assetId]/file/route";
@@ -85,6 +86,7 @@ const API_ROUTES: RouteEntry[] = [
   compileRoute("/api/account", accountRoute),
   compileRoute("/api/billing/checkout", billingCheckoutRoute),
   compileRoute("/api/billing/portal", billingPortalRoute),
+  compileRoute("/api/billing/suite-sync", billingSuiteSyncRoute),
   compileRoute("/api/dev/embedpdf-sample/file", devEmbedpdfSampleFileRoute),
   compileRoute("/api/dev/save-logs", devSaveLogsRoute),
   compileRoute("/api/floor-assets/[assetId]/file", floorAssetFileRoute),

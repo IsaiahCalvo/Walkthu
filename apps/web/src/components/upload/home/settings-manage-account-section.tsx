@@ -3,7 +3,8 @@
 import { buttonClass } from "./home-control-classes";
 import { DIALOG_BODY, DIALOG_CARD, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE } from "../../dialog-look";
 import { DialogCloseButton } from "../../dialog-close-button";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { createClient as createBrowserSupabase } from "@/utils/supabase/client";
 import { loadStripe } from "@stripe/stripe-js";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
 import type { BillingPlanId } from "@/lib/account-plan";
@@ -38,6 +39,37 @@ export function ManageAccountSection({
   const canManageBilling =
     user.accountPlan === "pro" || user.accountPlan === "enterprise";
   const isDeveloper = user.accountPlan === "developer";
+
+  // A Walkthru Pro or Kal Voe Suite plan bought on kalvoe.com, or through the
+  // checkout below, is turned on here (KAL-856). When the server changes the
+  // plan, a fresh session carries it, and the page reloads to show it.
+  useEffect(() => {
+    if (isDeveloper) return;
+    let cancelled = false;
+    // Right after a checkout, Stripe's notice can reach billing a few seconds
+    // after the buyer is sent back, so keep looking for a short while.
+    const justPaid =
+      new URLSearchParams(window.location.search).get("billing") === "success";
+    const tries = justPaid ? 6 : 1;
+    void (async () => {
+      for (let attempt = 0; attempt < tries && !cancelled; attempt += 1) {
+        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 3000));
+        try {
+          const response = await fetch("/api/billing/suite-sync", { method: "POST" });
+          const body = (await response.json().catch(() => null)) as { changed?: boolean } | null;
+          if (cancelled || !body?.changed) continue;
+          await createBrowserSupabase().auth.refreshSession();
+          if (!cancelled) window.location.reload();
+          return;
+        } catch {
+          // The plan check is best effort; the next visit tries again.
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isDeveloper]);
 
   async function openBillingEndpoint(
     endpoint: "checkout" | "portal",
