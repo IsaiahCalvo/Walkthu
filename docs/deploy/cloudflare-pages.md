@@ -11,11 +11,15 @@ walkthru.tools keeps the same address, so nobody's sign-in or work is lost.
 
 ## 1. Stable project
 
-Workers & Pages > Create > Pages > Connect to Git > `IsaiahCalvo/Walkthu`.
+This project already exists: Cloudflare Pages project `walkthru`, connected to
+`IsaiahCalvo/Walkthu`, building every `master` push to
+https://walkthru-ey6.pages.dev (the "Cloudflare Pages" check on each commit).
+Check its settings against this table; to start over, use Workers & Pages >
+Create > Pages > Connect to Git.
 
 | Setting | Value |
 | --- | --- |
-| Project name | `walkthru-web` (matches `apps/web/wrangler.toml`) |
+| Project name | `walkthru` (it builds fine though `apps/web/wrangler.toml` says `walkthru-web`) |
 | Production branch | `master` |
 | Root directory | `apps/web` |
 | Build command | `cd ../.. && npm ci && npm run build` |
@@ -63,11 +67,11 @@ Use **Encrypt** for every value marked secret.
 Vercel can't show values it stores as sensitive, so each one is copied from
 its source rather than from Vercel.
 
-### Test on `walkthru-web.pages.dev`
+### Test on `walkthru-ey6.pages.dev`
 
 1. Home page and a deep link both load.
 2. Sign in with email and with Google; Supabase Auth must list
-   `https://walkthru-web.pages.dev` as an allowed redirect for this test.
+   `https://walkthru-ey6.pages.dev` as an allowed redirect for this test.
 3. Open a walkthrough, upload a photo, play audio (R2 and the storage proxy).
 4. Choose a paid plan: it should open Stripe's own checkout page. Cancel there.
 5. `GET /api/internal/crash-summary` without the secret returns 401.
