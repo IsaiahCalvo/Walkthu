@@ -17,6 +17,7 @@ import {
   type BillingPlanId,
 } from "@/lib/account-plan";
 import { createClient } from "@/utils/supabase/server";
+import { startSuiteCheckout, suiteKeyConfigured } from "@/lib/kalvoe-suite";
 
 type CheckoutPlan = "pro" | "enterprise";
 
@@ -50,9 +51,31 @@ export async function POST(request: Request) {
     billingPlanId?: unknown;
     companyName?: unknown;
     embedded?: unknown;
+    cycle?: unknown;
   };
   const billingPlanId = normalizeCheckoutBillingPlan(body.plan, body.billingPlanId);
   const plan = accountPlanForBillingPlan(billingPlanId);
+
+  // Walkthru Pro on its own is sold through the Kal Voe suite checkout
+  // (KAL-856), the same plan and price as kalvoe.com. The plan is tied to this
+  // account's email and turned on by /api/billing/suite-sync. Until the suite
+  // key is set, the plan could not be turned on here, so the old checkout stays.
+  if (billingPlanId === "pro_50" && user.email && suiteKeyConfigured()) {
+    try {
+      const url = await startSuiteCheckout({
+        email: user.email,
+        cycle: body.cycle === "yearly" ? "yearly" : "monthly",
+        returnUrl: `${appUrl}/?section=settings`,
+      });
+      return NextResponse.json({ ok: true, url });
+    } catch (cause) {
+      console.error("Kal Voe checkout failed", cause);
+      return NextResponse.json(
+        { ok: false, reason: "Could not start checkout. Try again in a minute." },
+        { status: 502 },
+      );
+    }
+  }
   const quantity = PLAN_CONFIGS[plan].minimumSeats ?? 1;
   const embedded = body.embedded === true;
   let organizationId: string | null = null;
