@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 
-import type { ReactNode } from "react";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { AccountPlan, BillingPlanId } from "@/lib/account-plan";
 import { DEFAULT_USER_PREFERENCES } from "@/lib/user-preferences";
 import {
@@ -10,15 +9,6 @@ import {
   CURRENT_PLAN_TRANSCRIPTION_COPY,
 } from "./settings-plan-picker-model";
 import { ManageAccountSection } from "./settings-manage-account-section";
-
-vi.mock("@stripe/stripe-js", () => ({
-  loadStripe: vi.fn(),
-}));
-
-vi.mock("@stripe/react-stripe-js", () => ({
-  EmbeddedCheckout: () => <div>Checkout</div>,
-  EmbeddedCheckoutProvider: ({ children }: { children: ReactNode }) => children,
-}));
 
 const ACCOUNT_CASES: Array<{
   accountPlan: AccountPlan;
