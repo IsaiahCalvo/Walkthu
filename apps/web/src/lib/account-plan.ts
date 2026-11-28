@@ -112,8 +112,10 @@ export const PRO_CLOUD_TIERS: ProCloudTier[] = [
   {
     id: "pro_50",
     name: "Pro 50",
-    priceLabel: "$9.99/month",
-    monthlyPriceCents: 999,
+    // Walkthru Pro on its own (KAL-856): sold through the Kal Voe suite
+    // checkout, the same plan kalvoe.com sells.
+    priceLabel: "$12/month",
+    monthlyPriceCents: 1200,
     cloudHours: 50,
     maxTranscriptionHours: 2,
   },
@@ -171,7 +173,7 @@ export const PLAN_CONFIGS: Record<AccountPlan, PlanConfig> = {
   pro: {
     id: "pro",
     name: "Pro",
-    priceLabel: "$9.99-$24.99/month",
+    priceLabel: "$12-$24.99/month",
     audience: "",
     activeWalkthroughLimit: null,
     templateLimit: null,

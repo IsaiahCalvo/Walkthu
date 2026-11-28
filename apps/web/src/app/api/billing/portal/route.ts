@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { getAppUrl, getStripe } from "@/lib/stripe-server";
 import { createClient } from "@/utils/supabase/server";
+import { suitePortalUrl } from "@/lib/kalvoe-suite";
 
 export async function POST(request: Request) {
   const user = await requireUser();
@@ -68,6 +69,12 @@ export async function POST(request: Request) {
   });
   const customer = customers.data[0];
   if (!customer) {
+    // A Walkthru Pro or Suite plan bought through Kal Voe (KAL-856) is billed
+    // on the suite's Stripe account, so its billing page comes from there.
+    const suiteUrl = await suitePortalUrl(user.email, `${appUrl}/?section=settings`).catch(
+      () => null,
+    );
+    if (suiteUrl) return NextResponse.json({ ok: true, url: suiteUrl });
     return NextResponse.json(
       { ok: false, reason: "No Stripe customer was found for this account." },
       { status: 404 },
