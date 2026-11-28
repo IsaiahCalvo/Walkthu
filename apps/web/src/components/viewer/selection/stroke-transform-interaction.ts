@@ -176,6 +176,96 @@ export function strokeHitRegions(
   return regions;
 }
 
+function pointInPolygon(px: number, py: number, polygon: ReadonlyArray<{ x: number; y: number }>): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const xi = polygon[i]!.x;
+    const yi = polygon[i]!.y;
+    const xj = polygon[j]!.x;
+    const yj = polygon[j]!.y;
+    const intersects = yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi;
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+export function hitTestStrokeHitRegion(
+  region: StrokeHitRegion,
+  px: number,
+  py: number,
+): boolean {
+  if (
+    !Number.isFinite(px) ||
+    !Number.isFinite(py) ||
+    region.width <= 0 ||
+    region.height <= 0
+  ) {
+    return false;
+  }
+  if (region.angleDeg !== 0) {
+    const ox = region.left;
+    const oy = region.top + region.height / 2;
+    const rad = (region.angleDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const dx = px - ox;
+    const dy = py - oy;
+    const lx = dx * cos + dy * sin;
+    const ly = -dx * sin + dy * cos;
+    return lx >= 0 && lx <= region.width && Math.abs(ly) <= region.height / 2;
+  }
+  if (
+    px < region.left ||
+    px > region.left + region.width ||
+    py < region.top ||
+    py > region.top + region.height
+  ) {
+    return false;
+  }
+  if (region.clipPath?.startsWith("polygon(") && region.clipPath.endsWith(")")) {
+    const body = region.clipPath.slice("polygon(".length, -1);
+    const vertices = body
+      .split(",")
+      .map((pair) => {
+        const parts = pair.trim().split(/\s+/);
+        const xPct = Number.parseFloat(parts[0] ?? "");
+        const yPct = Number.parseFloat(parts[1] ?? "");
+        if (!Number.isFinite(xPct) || !Number.isFinite(yPct)) return null;
+        return {
+          x: region.left + (xPct / 100) * region.width,
+          y: region.top + (yPct / 100) * region.height,
+        };
+      })
+      .filter((pt): pt is { x: number; y: number } => pt !== null);
+    if (vertices.length >= 3) {
+      return pointInPolygon(px, py, vertices);
+    }
+  }
+  return true;
+}
+
+export function findHitAnnotationIdAtPoint(params: {
+  annotations: ReadonlyArray<{ id: string; stroke: CanonicalAnnotationStroke }>;
+  x: number;
+  y: number;
+  pageWidth: number;
+  pageHeight: number;
+  screenToLocal: number;
+  skipIds?: ReadonlySet<string>;
+}): string | null {
+  const { annotations, x, y, pageWidth, pageHeight, screenToLocal, skipIds } = params;
+  if (pageWidth <= 0 || pageHeight <= 0 || screenToLocal <= 0) return null;
+  for (let i = annotations.length - 1; i >= 0; i -= 1) {
+    const annotation = annotations[i]!;
+    if (skipIds?.has(annotation.id)) continue;
+    const regions = strokeHitRegions(annotation.stroke, pageWidth, pageHeight, screenToLocal);
+    if (regions.some((region) => hitTestStrokeHitRegion(region, x, y))) {
+      return annotation.id;
+    }
+  }
+  return null;
+}
+
 export function clientPointInSvg(
   svg: SVGSVGElement,
   clientX: number,

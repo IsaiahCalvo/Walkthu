@@ -94,7 +94,7 @@ export function cornerHandleStyle(
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
     cursor,
     touchAction: "none",
-    zIndex: 57,
+    zIndex: 66,
     ...(hitPadVars(4, 4, CORNER_SIZE_PX, CORNER_SIZE_PX, scale) as CSSProperties),
   };
 }
@@ -121,7 +121,7 @@ export function pointHandleStyle(
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
     cursor,
     touchAction: "none",
-    zIndex: 57,
+    zIndex: 66,
     ...(hitPadVars(4, 4, POINT_SIZE_PX, POINT_SIZE_PX, scale) as CSSProperties),
   };
 }
@@ -147,7 +147,7 @@ export function secondaryHandleStyle(
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
     cursor,
     touchAction: "none",
-    zIndex: 57,
+    zIndex: 66,
     ...(hitPadVars(5.25, 5.25, SECONDARY_SIZE_PX, SECONDARY_SIZE_PX, scale) as CSSProperties),
   };
 }
@@ -175,7 +175,7 @@ export function addVertexHandleStyle(
     color: HANDLE_RING,
     cursor: "crosshair",
     touchAction: "none",
-    zIndex: 57,
+    zIndex: 66,
     ...(hitPadVars(5.5, 5.5, ADD_VERTEX_SIZE_PX, ADD_VERTEX_SIZE_PX, scale) as CSSProperties),
   };
 }
@@ -223,7 +223,7 @@ export function edgeHandleStyle(
     boxShadow: `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
     cursor: cursor ?? (axis === "h" ? "ns-resize" : "ew-resize"),
     touchAction: "none",
-    zIndex: 57,
+    zIndex: 66,
     ...(hitPadVars(padX, padY, width / scale, height / scale, scale) as CSSProperties),
   };
 }
@@ -248,7 +248,7 @@ export function rotateHandleStyle(center: Point, rawScale: number): CSSPropertie
     boxShadow: `0 ${2 * scale}px ${5 * scale}px rgba(0,0,0,0.1)`,
     cursor: ROTATE_HANDLE_CURSOR,
     touchAction: "none",
-    zIndex: 57,
+    zIndex: 66,
     // The glyph is 70% of the circle, as Survey draws it.
     ["--rotate-glyph" as string]: `${14 * scale}px`,
     ...(hitPadVars(4, 4, ROTATE_SIZE_PX, ROTATE_SIZE_PX, scale) as CSSProperties),
@@ -341,7 +341,7 @@ export function LockBadgeOverlay({
         left: x - center,
         top: y - center,
         pointerEvents: "none",
-        zIndex: 58,
+        zIndex: 66,
       }}
     >
       <SelectionLockBadge x={center} y={center} scale={clamped} />

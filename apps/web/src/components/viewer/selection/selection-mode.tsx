@@ -84,28 +84,73 @@ export function SelectionModeProvider({ activeTool, isActive, onSelectTool, chil
     return () => window.removeEventListener("keydown", onKey, true);
   }, [choose, isActive]);
 
+  const activeMode =
+    activeTool !== "select" && activeTool !== "pan" && mode === "text"
+      ? "rectangle"
+      : mode;
+
   useEffect(() => {
-    if (!isActive || activeTool !== "select" || mode !== "text") return;
-    const clear = () => {
+    if (activeTool !== "select" && activeTool !== "pan" && pickedMode === "text") {
+      setMode("rectangle");
+    }
+  }, [activeTool, pickedMode]);
+
+  useEffect(() => {
+    if (!isActive || activeTool !== "select" || activeMode !== "text") return;
+    const ownedSelection = () => {
       const selection = window.getSelection();
-      const anchor = selection?.anchorNode?.parentElement;
-      const layer = anchor?.closest<HTMLElement>("[data-pdf-text-selection-layer]");
-      if (layer?.dataset.pdfTextSelectionLayer === walkthroughId) selection?.removeAllRanges();
+      if (!selection || selection.rangeCount === 0) return null;
+      const anchor = selection.anchorNode;
+      const element = anchor instanceof Element ? anchor : anchor?.parentElement ?? null;
+      const layer = element?.closest<HTMLElement>("[data-pdf-text-selection-layer]");
+      return layer?.dataset.pdfTextSelectionLayer === walkthroughId ? selection : null;
+    };
+    const clear = () => {
+      ownedSelection()?.removeAllRanges();
+    };
+    const hasBlockingOverlay = () => {
+      if (typeof document === "undefined") return false;
+      const overlays = document.querySelectorAll<HTMLElement>(
+        'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [data-testid="pin-popup"], [data-laser-layer]',
+      );
+      for (const overlay of overlays) {
+        if (!overlay.closest("[hidden]")) return true;
+      }
+      return false;
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !shouldIgnoreViewerHotkeyTarget(event.target)) clear();
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        shouldIgnoreViewerHotkeyTarget(event.target)
+      ) {
+        return;
+      }
+      if (hasBlockingOverlay()) return;
+      const selection = ownedSelection();
+      if (selection && !selection.isCollapsed) {
+        event.preventDefault();
+        selection.removeAllRanges();
+        return;
+      }
+      event.preventDefault();
+      choose("rectangle");
     };
     window.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("keydown", escape);
       clear();
     };
-  }, [activeTool, isActive, mode, walkthroughId]);
-  const textSelect = isActive && activeTool === "select" && mode === "text";
+  }, [activeMode, activeTool, choose, isActive, walkthroughId]);
+  const textSelect = isActive && activeTool === "select" && activeMode === "text";
   const settings = useMemo(() => ({
     importedShapeTool, showImportedShape,
-    owner: walkthroughId, textSelect, mode, choose, lassoMode, setLassoMode, operation, setOperation,
-  }), [walkthroughId, textSelect, mode, choose, lassoMode, operation, importedShapeTool, showImportedShape]);
+    owner: walkthroughId, textSelect, mode: activeMode, choose, lassoMode, setLassoMode, operation, setOperation,
+  }), [walkthroughId, textSelect, activeMode, choose, lassoMode, operation, importedShapeTool, showImportedShape]);
   return <SelectionModeContext.Provider value={settings}>{children}</SelectionModeContext.Provider>;
 }
 

@@ -95,6 +95,7 @@ import { GRAB_HANDLE_CURSOR } from "../selection/handle-cursors";
 import { useSelectionMode } from "../selection/selection-mode";
 import {
   clientPointInSvg,
+  findHitAnnotationIdAtPoint,
   svgPointToClient,
   screenToLocalScale,
   strokeHitRegions,
@@ -1870,38 +1871,16 @@ function PageStrokeOverlay({
 
   // In Text Selection mode the PDF text layer sits above stroke hit segments so
   // native text drag keeps working. Passively hit-test pointer coordinates
-  // against this page's text-markup quads so hovering highlighted, underlined,
-  // struck-through, or squiggled text still shows Survey's hover glow.
-  const hasTextMarkupAnnotations = useMemo(
-    () => annotations.some((annotation) => Boolean(annotation.stroke.textMarkup)),
-    [annotations],
-  );
-  useEffect(() => {
-    if (
-      !isSelectTool ||
-      !isTextSelectMode ||
-      !shouldPaintAnnotations ||
-      !hasTextMarkupAnnotations ||
-      pageRect.w <= 0 ||
-      pageRect.h <= 0
-    ) {
-      return;
-    }
-    const clearHover = () => {
-      setHoveredMarkId((current) => {
-        if (!current) return null;
-        const matched = annotations.find((a) => a.id === current);
-        return matched?.stroke.textMarkup ? null : current;
-      });
-    };
-    const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch" || event.buttons !== 0) {
-        clearHover();
-        return;
-      }
+  // against this page's annotations so hovering shows Survey's hover glow and a
+  // quick click (<=4px, no text selected) still picks the mark (Survey
+  // PDFViewer.jsx / #497).
+  const hitTestTextSelectAnnotation = useCallback(
+    (clientX: number, clientY: number): string | null => {
       const svg = svgRef.current;
-      if (!svg) return;
-      const local = clientPointInSvg(svg, event.clientX, event.clientY);
+      if (!svg || pageRect.w <= 0 || pageRect.h <= 0 || annotations.length === 0) {
+        return null;
+      }
+      const local = clientPointInSvg(svg, clientX, clientY);
       if (
         !local ||
         local.x < -6 ||
@@ -1909,42 +1888,129 @@ function PageStrokeOverlay({
         local.x > pageRect.w + 6 ||
         local.y > pageRect.h + 6
       ) {
-        clearHover();
-        return;
+        return null;
       }
-      const hitId = findHoveredTextMarkupId({
+      const scale = screenToLocalScale(svg) || visualScreenToLocalScale;
+      const textMarkupHit = findHoveredTextMarkupId({
         annotations,
         u: local.x / pageRect.w,
         v: local.y / pageRect.h,
         pageWidth: pageRect.w,
         pageHeight: pageRect.h,
-        screenToLocal: visualScreenToLocalScale,
+        screenToLocal: scale,
       });
-      setHoveredMarkId((current) => {
-        if (hitId) return current === hitId ? current : hitId;
-        if (!current) return null;
-        const matched = annotations.find((a) => a.id === current);
-        return matched?.stroke.textMarkup ? null : current;
+      if (textMarkupHit) return textMarkupHit;
+      const nonTextMarkup = annotations.filter(
+        (annotation) =>
+          !annotation.stroke.textMarkup &&
+          erasePreview.get(annotation.id) !== "deleted",
+      );
+      return findHitAnnotationIdAtPoint({
+        annotations: nonTextMarkup,
+        x: local.x,
+        y: local.y,
+        pageWidth: pageRect.w,
+        pageHeight: pageRect.h,
+        screenToLocal: scale,
       });
+    },
+    [annotations, erasePreview, pageRect.h, pageRect.w, visualScreenToLocalScale],
+  );
+
+  useEffect(() => {
+    if (
+      !isSelectTool ||
+      !isTextSelectMode ||
+      !shouldPaintAnnotations ||
+      !canSelect ||
+      pageRect.w <= 0 ||
+      pageRect.h <= 0
+    ) {
+      return;
+    }
+    const page = svgRef.current?.parentElement;
+    const clearHover = () => {
+      setHoveredMarkId(null);
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || event.buttons !== 0) {
+        clearHover();
+        return;
+      }
+      if (annotations.length === 0) return;
+      const hitId = hitTestTextSelectAnnotation(event.clientX, event.clientY);
+      setHoveredMarkId((current) => (hitId ? (current === hitId ? current : hitId) : null));
+    };
+    const QUICK_CLICK_PX = 4;
+    const INTERACTIVE_UI =
+      "[data-selection-handle], [data-poly-vertex], [data-add-vertex], [data-pin-id], button, input, textarea, select, a, [contenteditable='true'], [role='menu'], [role='dialog']";
+    let downAt: { x: number; y: number; timeStamp: number; pointerType: string } | null = null;
+    const onPagePointerDown = (event: PointerEvent) => {
+      clearHover();
+      if (event.button !== 0) return;
+      if ((event.target as Element | null)?.closest?.(INTERACTIVE_UI)) return;
+      downAt = {
+        x: event.clientX,
+        y: event.clientY,
+        timeStamp: event.timeStamp,
+        pointerType: event.pointerType,
+      };
+    };
+    const onWindowPointerUp = (event: PointerEvent) => {
+      const start = downAt;
+      downAt = null;
+      if (!start) return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > QUICK_CLICK_PX) {
+        return;
+      }
+      if (event.detail > 1) return;
+      if (start.pointerType === "touch" && event.timeStamp - start.timeStamp > 350) {
+        return;
+      }
+      const pickedText = window.getSelection?.();
+      if (pickedText && !pickedText.isCollapsed && pickedText.toString().length > 0) {
+        return;
+      }
+      const hitId = hitTestTextSelectAnnotation(event.clientX, event.clientY);
+      if (hitId) {
+        try {
+          pickedText?.removeAllRanges?.();
+        } catch {
+          // Ignore browser selection clearing errors.
+        }
+        if (event.shiftKey || event.altKey) {
+          onChangeSelection(hitId, event.altKey ? "remove" : "add");
+        } else {
+          onSelectAnnotation(hitId);
+        }
+      } else if (selectedAnnotationIds.size > 0 && !event.shiftKey && !event.altKey) {
+        onClearSelection();
+      }
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerdown", clearHover, { passive: true });
+    page?.addEventListener("pointerdown", onPagePointerDown);
+    window.addEventListener("pointerup", onWindowPointerUp);
     window.addEventListener("blur", clearHover);
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerdown", clearHover);
+      page?.removeEventListener("pointerdown", onPagePointerDown);
+      window.removeEventListener("pointerup", onWindowPointerUp);
       window.removeEventListener("blur", clearHover);
       clearHover();
     };
   }, [
-    annotations,
-    hasTextMarkupAnnotations,
+    annotations.length,
+    canSelect,
+    hitTestTextSelectAnnotation,
     isSelectTool,
     isTextSelectMode,
+    onChangeSelection,
+    onClearSelection,
+    onSelectAnnotation,
     pageRect.h,
     pageRect.w,
+    selectedAnnotationIds.size,
     shouldPaintAnnotations,
-    visualScreenToLocalScale,
   ]);
 
   useEffect(() => {
@@ -3720,13 +3786,17 @@ function PageStrokeOverlay({
           event.clientY >= frameRect.top &&
           event.clientY <= frameRect.bottom,
       );
+      const textSelectMarkId =
+        !onHandle && isTextSelectMode
+          ? hitTestTextSelectAnnotation(event.clientX, event.clientY)
+          : null;
       openCanvasMenu(
         {
           x: event.clientX,
           y: event.clientY,
           touch: pointerType === "touch" || pointerType === "pen",
         },
-        onHandle || insideSelectedFrame ? selectedIdRef.current : null,
+        textSelectMarkId ?? (onHandle || insideSelectedFrame ? selectedIdRef.current : null),
       );
     };
     const onPointerDown = (event: PointerEvent) => {
@@ -3754,6 +3824,8 @@ function PageStrokeOverlay({
     cancelMarkLongPress,
     canvasMenuEnabled,
     consumeMarkLongPressClick,
+    hitTestTextSelectAnnotation,
+    isTextSelectMode,
     openCanvasMenu,
   ]);
   const menuAnnotation = canvasMenu?.annotationId
@@ -4939,7 +5011,7 @@ function PageStrokeOverlay({
             top: Math.min(textDraft.yPct, 0.84) * pageRect.h,
             width: Math.min(260, pageRect.w * 0.28),
             height: Math.min(130, pageRect.h * 0.16),
-            zIndex: 59,
+            zIndex: 68,
             pointerEvents: "auto",
           }}
         >
@@ -5618,7 +5690,7 @@ function PolyVertexHandles({
           style={{
             ...pointHandleStyle(point, scale, GRAB_HANDLE_CURSOR),
             background: focusedIndex === index ? HANDLE_RING : HANDLE_FILL,
-            zIndex: 58,
+            zIndex: 67,
           }}
           onPointerDown={(event) => {
             pressedCornerRef.current = index;
