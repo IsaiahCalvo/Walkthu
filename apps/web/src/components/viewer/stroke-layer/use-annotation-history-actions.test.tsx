@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import {
   historyCommandForCreate,
+  historyCommandForSavedMutation,
+  syncHistoryCommandRevisions,
   type AnnotationHistoryMutationCommand,
 } from "./annotation-history-mutation";
 import { useAnnotationHistoryActions } from "./use-annotation-history-actions";
@@ -280,5 +282,160 @@ describe("useAnnotationHistoryActions", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("undoes and redoes across create + partial erase without hitting stale expectedRevision (#483)", async () => {
+    // Simulate a strict CAS store like /try's device-walkthrough engine.
+    let currentRevision = 1;
+    let currentDeletedAt: string | null = null;
+    const originalStroke = stroke;
+    const erasedStroke = { ...stroke, color: "#22c55e" };
+    let currentStroke = originalStroke;
+
+    mutateSavedAnnotationsAction.mockImplementation(
+      async (input: {
+        mutationId: string;
+        operations: Array<{
+          type: "update" | "delete" | "restore";
+          annotationId: string;
+          expectedRevision: number;
+          stroke?: typeof stroke;
+        }>;
+      }) => {
+        const op = input.operations[0]!;
+        if (op.expectedRevision !== currentRevision) {
+          return {
+            ok: false,
+            reason: "Annotation changed. Refresh and try again.",
+          };
+        }
+        currentRevision += 1;
+        if (op.type === "delete") {
+          currentDeletedAt = `2026-07-14T00:00:0${currentRevision}.000Z`;
+        } else if (op.type === "restore") {
+          currentDeletedAt = null;
+        } else if (op.type === "update" && op.stroke) {
+          currentStroke = op.stroke;
+          currentDeletedAt = null;
+        }
+        return {
+          ok: true,
+          mutationId: input.mutationId,
+          annotations: [
+            {
+              id: op.annotationId,
+              revision: currentRevision,
+              updatedAt: `2026-07-14T00:00:0${currentRevision}.000Z`,
+              deletedAt: currentDeletedAt,
+              ...(op.type === "update" ? { stroke: currentStroke } : {}),
+            },
+          ],
+        };
+      },
+    );
+
+    const onFailure = vi.fn();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <ViewerActiveStateProvider value={{ isActive: true, walkthroughId }}>
+        {children}
+      </ViewerActiveStateProvider>
+    );
+    const { result } = renderHook(
+      () => {
+        const state = useStrokeAnnotationState({}, { walkthroughId });
+        const mutationGate = useAnnotationMutationGate();
+        let reconcileRef: ((rows: Parameters<typeof syncHistoryCommandRevisions>[1]) => void) | null = null;
+        const apply = useAnnotationHistoryActions({
+          walkthroughId,
+          setAnnotationPatch: state.setAnnotationPatch,
+          markAnnotationDeleted: state.markAnnotationDeleted,
+          restoreAnnotationDeleted: state.restoreAnnotationDeleted,
+          onReconcileRows: (rows) => reconcileRef?.(rows),
+          onFailure,
+        });
+        const undoStack = useUndoStack({
+          walkthroughId,
+          ownsActiveViewer: true,
+          apply,
+          mutationGate,
+        });
+        reconcileRef = (rows) =>
+          undoStack.reconcile((cmd) => syncHistoryCommandRevisions(cmd, rows));
+        return { state, undoStack };
+      },
+      { wrapper },
+    );
+
+    const created = { ...annotation, revision: 1, stroke: originalStroke };
+    const createCmd = historyCommandForCreate(created)!;
+    act(() => {
+      result.current.state.addOptimisticAnnotation(created);
+      result.current.undoStack.commit(createCmd);
+    });
+
+    // Partial erase updates annotation to revision 2.
+    currentRevision = 2;
+    currentStroke = erasedStroke;
+    const eraseRows = [
+      {
+        id: annotationId,
+        revision: 2,
+        updatedAt: "2026-07-14T00:00:02.000Z",
+        deletedAt: null,
+        stroke: erasedStroke,
+      },
+    ];
+    const eraseCmd = historyCommandForSavedMutation({
+      walkthroughId,
+      changes: [{ annotation: created, stroke: erasedStroke }],
+      rows: eraseRows,
+    })!;
+    act(() => {
+      result.current.state.setAnnotationPatch(annotationId, {
+        stroke: erasedStroke,
+        revision: 2,
+        updated_at: "2026-07-14T00:00:02.000Z",
+      });
+      result.current.undoStack.reconcile((cmd) => syncHistoryCommandRevisions(cmd, eraseRows));
+      result.current.undoStack.commit(eraseCmd);
+    });
+
+    // Undo #1 restores the original stroke (rev 2 -> rev 3) and reconciles createCmd to rev 3.
+    await act(async () => {
+      await result.current.undoStack.undo();
+    });
+    expect(onFailure).not.toHaveBeenCalled();
+    expect(result.current.state.effectiveByPage["all:0"]?.[0]?.stroke).toEqual(originalStroke);
+    expect(result.current.undoStack.canUndo).toBe(true);
+    expect(result.current.undoStack.canRedo).toBe(true);
+
+    // Undo #2 deletes the created stroke cleanly (rev 3 -> rev 4).
+    await act(async () => {
+      await result.current.undoStack.undo();
+    });
+    expect(onFailure).not.toHaveBeenCalled();
+    expect(result.current.state.effectiveByPage["all:0"] ?? []).toHaveLength(0);
+    expect(result.current.undoStack.canUndo).toBe(false);
+    expect(result.current.undoStack.canRedo).toBe(true);
+
+    // Redo #1 restores the stroke (rev 4 -> rev 5), Redo #2 reapplies partial erase (rev 5 -> rev 6).
+    await act(async () => {
+      await result.current.undoStack.redo();
+    });
+    expect(result.current.state.effectiveByPage["all:0"]?.[0]?.stroke).toEqual(originalStroke);
+    await act(async () => {
+      await result.current.undoStack.redo();
+    });
+    expect(result.current.state.effectiveByPage["all:0"]?.[0]?.stroke).toEqual(erasedStroke);
+    expect(result.current.undoStack.canRedo).toBe(false);
+    expect(onFailure).not.toHaveBeenCalled();
+
+    // A genuine remote conflict (another tab bumped revision to 99) still fails safely.
+    currentRevision = 99;
+    await act(async () => {
+      await result.current.undoStack.undo();
+    });
+    expect(onFailure).toHaveBeenCalledWith("Annotation changed. Refresh and try again.");
+    expect(result.current.state.effectiveByPage["all:0"]?.[0]?.stroke).toEqual(erasedStroke);
   });
 });

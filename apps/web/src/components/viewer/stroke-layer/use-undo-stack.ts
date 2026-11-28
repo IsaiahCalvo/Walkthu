@@ -202,6 +202,43 @@ export function useUndoStack<TPayload>({
     ],
   );
 
+  const reconcile = useCallback(
+    (
+      mapCommand: (
+        command: AnnotationHistoryCommand<TPayload>,
+      ) => AnnotationHistoryCommand<TPayload>,
+    ) => {
+      if (
+        scopeKey === null ||
+        !mountedRef.current ||
+        renderedScopeKeyRef.current !== scopeKey ||
+        renderedScopeEpochRef.current !== scopeEpoch
+      ) {
+        return;
+      }
+      const current = historyRef.current;
+      let changed = false;
+      const mapEntries = (
+        entries: readonly (typeof current.past)[number][],
+      ) =>
+        entries.map((entry) => {
+          const mapped = mapCommand(entry.command);
+          if (mapped === entry.command || mapped.walkthroughId !== scopeKey) {
+            return entry;
+          }
+          const nextEntry = entryForCommand(mapped);
+          if (!nextEntry) return entry;
+          changed = true;
+          return nextEntry;
+        });
+      const nextPast = mapEntries(current.past);
+      const nextFuture = mapEntries(current.future);
+      if (!changed) return;
+      replaceHistory({ past: nextPast, future: nextFuture }, scopeEpoch);
+    },
+    [replaceHistory, scopeEpoch, scopeKey],
+  );
+
   const replay = useCallback(
     async (direction: "undo" | "redo") => {
       if (scopeKey === null || busyRef.current) return;
@@ -262,11 +299,6 @@ export function useUndoStack<TPayload>({
           replayScopeEpoch,
         );
       }
-      setSnapshot((current) =>
-        current.scopeEpoch === replayScopeEpoch
-          ? { ...current, busy: false }
-          : current,
-      );
     },
     [
       apply,
@@ -294,6 +326,7 @@ export function useUndoStack<TPayload>({
 
   return {
     commit,
+    reconcile,
     undo: useCallback(() => replay("undo"), [replay]),
     redo: useCallback(() => replay("redo"), [replay]),
     canUndo: scopeKey !== null && visible.history.past.length > 0,

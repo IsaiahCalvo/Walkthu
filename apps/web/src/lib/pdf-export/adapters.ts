@@ -729,6 +729,7 @@ export const adaptLine: Adapter<ExportLine> = (annotation, ctx) => {
     pdfDoc,
     rect,
     opacity,
+    ...(annotation.blendMode === "Multiply" ? { blendMode: "Multiply" as const } : {}),
     commands: [
       `${pdfNumberToken(strokeWidth)} w`,
       "1 J",

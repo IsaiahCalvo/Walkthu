@@ -240,6 +240,45 @@ describe("text highlights in exported PDFs", () => {
     }
     expect(extGStateBm(penStroke!)).toBeUndefined();
   });
+
+  it("emits /BM /Multiply on Smart-Ink-snapped highlighter lines (#490)", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([720, 720]);
+    const linePoints = [
+      { xPct: 0.1, yPct: 0.5 },
+      { xPct: 0.7, yPct: 0.5 },
+    ];
+    const record: FloorExportAnnotationRecord = {
+      id: "00000000-0000-4000-8000-000000000490",
+      walkthroughId,
+      floorId,
+      pageIndex: 0,
+      kind: "highlighter",
+      stroke: {
+        points: linePoints,
+        geometry: { type: "centerline", segments: [linePoints] },
+        color: "#fde047",
+        opacity: 0.35,
+        widthPx: 14,
+        shape: { kind: "line" },
+      },
+      revision: 1,
+    };
+    const result = (await bakeAnnotationsIntoPdf(
+      await doc.save(),
+      assembleFloorExportAnnotations([record], floorId),
+      { returnAudit: true },
+    )) as BakeResult;
+    expect(result.audit.written).toBe(1);
+
+    const out = await PDFDocument.load(result.bytes);
+    const annots = (out.getPage(0).node.lookup(PDFName.of("Annots")) as PDFArray)
+      .asArray()
+      .map((ref) => out.context.lookup(ref) as PDFDict);
+    const bm = extGStateBm(annots[0]!);
+    expect(bm).toBeInstanceOf(PDFName);
+    expect(bm?.toString()).toBe("/Multiply");
+  });
 });
 
 function extGStateBm(dict: PDFDict) {

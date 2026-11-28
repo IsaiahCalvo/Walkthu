@@ -309,6 +309,97 @@ describe("StrokeLayer annotation loading", () => {
     expect(outline?.getAttribute("fill-rule")).toBe("evenodd");
     expect(outline?.getAttribute("stroke")).toBe("none");
   });
+
+  it("keeps page marks visible and Text tool interactive when resizing to phone width (#487)", async () => {
+    const callbacks: Array<{ cb: IntersectionObserverCallback; target: Element; observer: IntersectionObserver }> = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(private readonly cb: IntersectionObserverCallback) {}
+        observe(target: Element) {
+          callbacks.push({ cb: this.cb, target, observer: this as unknown as IntersectionObserver });
+          this.cb(
+            [{ isIntersecting: true, target } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          );
+        }
+        disconnect() {}
+      },
+    );
+    const mark: AnnotationRecord = {
+      id: "48700000-0000-4000-8000-000000000001",
+      walkthrough_id: "walkthrough-1",
+      floor_id: "floor-1",
+      pageIndex: 0,
+      kind: "pen",
+      stroke: {
+        points: [
+          { xPct: 0.2, yPct: 0.2 },
+          { xPct: 0.7, yPct: 0.7 },
+        ],
+        color: "#000000",
+        opacity: 1,
+        widthPx: 2,
+      },
+      updated_at: "2026-11-28T00:00:00.000Z",
+    };
+    let viewportWidth = 1280;
+    let viewportHeight = 800;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.getAttribute("data-testid") === "viewer-viewport") {
+        return new DOMRect(0, 0, viewportWidth, viewportHeight);
+      }
+      return new DOMRect(10, 60, Math.min(viewportWidth - 20, 360), 500);
+    });
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ annotations: [mark] })));
+
+    const renderView = (pageWrapperKey: string) => (
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div key={pageWrapperKey} data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={floors}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="text"
+            annotationsByPage={{ "floor-1:0": [mark] }}
+          />
+        </div>
+      </ViewerActiveStateProvider>
+    );
+
+    const { rerender } = render(renderView("desktop-page"));
+
+    await waitFor(() => {
+      expect(document.querySelector(`[data-annotation-id="${mark.id}"]`)).not.toBeNull();
+    });
+
+    // Shrink to phone width and simulate Chromium's stale overflow:clip IntersectionObserver firing false.
+    viewportWidth = 390;
+    viewportHeight = 844;
+    act(() => {
+      for (const entry of callbacks) {
+        entry.cb(
+          [{ isIntersecting: false, target: entry.target } as IntersectionObserverEntry],
+          entry.observer,
+        );
+      }
+      window.dispatchEvent(new Event("resize"));
+    });
+
+    // Marks must stay visible and Text tool must still capture clicks.
+    expect(document.querySelector(`[data-annotation-id="${mark.id}"]`)).not.toBeNull();
+    const svg = document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]')!;
+    expect(svg.style.pointerEvents).toBe("auto");
+    fireEvent.pointerDown(svg, { pointerId: 1, button: 0, clientX: 120, clientY: 160 });
+    expect(document.querySelector("textarea[data-text-draft]")).not.toBeNull();
+
+    // Replacing the [data-page-key] wrapper DOM node remounts the overlay cleanly.
+    rerender(renderView("phone-page"));
+    await waitFor(() => {
+      expect(document.querySelector(`[data-annotation-id="${mark.id}"]`)).not.toBeNull();
+    });
+  });
 });
 
 class FakeResizeObserver {

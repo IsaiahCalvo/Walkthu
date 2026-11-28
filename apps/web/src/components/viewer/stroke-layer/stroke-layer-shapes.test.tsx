@@ -456,4 +456,153 @@ describe("StrokeLayer shapes", () => {
     expect(hatch.getAttribute("stroke")).toBe("#123456");
     expect((hatch.getAttribute("d") ?? "").match(/M/g)?.length).toBeGreaterThan(3);
   });
+
+  it("commits typed text on click-away (page, gray canvas, and tool switch) while Escape cancels (#486)", async () => {
+    const renderLayer = (activeTool: "text" | "select") => (
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-testid="gray-canvas" />
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+            pageCount={{ "floor-1": 1 }}
+            activeTool={activeTool}
+            annotationsByPage={{}}
+          />
+        </div>
+      </ViewerActiveStateProvider>
+    );
+
+    const { rerender } = render(renderLayer("text"));
+    const svg = await waitFor(() =>
+      document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
+    );
+
+    // 1. Click away on the blank sheet commits typed text without Ctrl+Enter.
+    fireEvent.pointerDown(svg!, { pointerId: 1, button: 0, clientX: 180, clientY: 120 });
+    const firstInput = await screen.findByRole("textbox", { name: "Text annotation" });
+    fireEvent.change(firstInput, { target: { value: "Click away on page" } });
+    fireEvent.pointerDown(svg!, { pointerId: 2, button: 0, clientX: 600, clientY: 320 });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    expect(createAnnotationAction.mock.calls[0]![0].stroke.text?.value).toBe("Click away on page");
+
+    // 2. Click away outside the page (on gray viewport) commits typed text.
+    fireEvent.pointerDown(svg!, { pointerId: 3, button: 0, clientX: 200, clientY: 160 });
+    const secondInput = await screen.findByRole("textbox", { name: "Text annotation" });
+    fireEvent.change(secondInput, { target: { value: "Click away on viewport" } });
+    fireEvent.pointerDown(screen.getByTestId("gray-canvas"), { pointerId: 4, button: 0, clientX: 10, clientY: 10 });
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(2));
+    expect(createAnnotationAction.mock.calls[1]![0].stroke.text?.value).toBe("Click away on viewport");
+
+    // 3. Switching active tool commits typed text.
+    fireEvent.pointerDown(svg!, { pointerId: 5, button: 0, clientX: 220, clientY: 180 });
+    const thirdInput = await screen.findByRole("textbox", { name: "Text annotation" });
+    fireEvent.change(thirdInput, { target: { value: "Committed on tool switch" } });
+    rerender(renderLayer("select"));
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(3));
+    expect(createAnnotationAction.mock.calls[2]![0].stroke.text?.value).toBe("Committed on tool switch");
+
+    // 4. Escape cancels without committing.
+    rerender(renderLayer("text"));
+    fireEvent.pointerDown(svg!, { pointerId: 6, button: 0, clientX: 240, clientY: 200 });
+    const fourthInput = await screen.findByRole("textbox", { name: "Text annotation" });
+    fireEvent.change(fourthInput, { target: { value: "Discard me" } });
+    fireEvent.keyDown(fourthInput, { key: "Escape" });
+    expect(screen.queryByRole("textbox", { name: "Text annotation" })).toBeNull();
+    expect(createAnnotationAction).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps focus and blocks window tool hotkeys across 25+ typed characters (#491)", async () => {
+    const windowKeyDown = vi.fn();
+    window.addEventListener("keydown", windowKeyDown);
+    try {
+      render(
+        <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+          <div data-testid="viewer-viewport">
+            <div data-page-key="floor-1:0" />
+            <StrokeLayer
+              walkthroughId="walkthrough-1"
+              floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+              pageCount={{ "floor-1": 1 }}
+              activeTool="text"
+              annotationsByPage={{}}
+            />
+          </div>
+        </ViewerActiveStateProvider>,
+      );
+      const svg = await waitFor(() =>
+        document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
+      );
+      fireEvent.pointerDown(svg!, { pointerId: 11, button: 0, clientX: 160, clientY: 140 });
+      const input = (await screen.findByRole("textbox", { name: "Text annotation" })) as HTMLTextAreaElement;
+      // Rendered in an isolated HTML overlay, not inside <svg><foreignObject>.
+      expect(input.closest("foreignObject")).toBeNull();
+      expect(input.hasAttribute("data-text-draft")).toBe(true);
+      expect(document.activeElement).toBe(input);
+
+      const text = "Pass272 Camden Academy Test";
+      let typed = "";
+      for (const ch of text) {
+        fireEvent.keyDown(input, { key: ch });
+        typed += ch;
+        fireEvent.change(input, { target: { value: typed } });
+        fireEvent.keyUp(input, { key: ch });
+        expect(document.activeElement).toBe(input);
+      }
+      expect(windowKeyDown).not.toHaveBeenCalled();
+
+      fireEvent.pointerDown(svg!, { pointerId: 12, button: 0, clientX: 600, clientY: 340 });
+      await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+      expect(createAnnotationAction.mock.calls[0]![0].stroke.text?.value).toBe(text);
+    } finally {
+      window.removeEventListener("keydown", windowKeyDown);
+    }
+  });
+
+  it("renders and saves a fast single-frame highlighter drag (#490)", async () => {
+    createAnnotationAction.mockImplementationOnce(async (input: { kind: string; stroke: unknown }) => ({
+      ok: true,
+      annotation: {
+        id: "11111111-1111-4111-8111-000000000490",
+        walkthroughId: "walkthrough-1",
+        floorId: "floor-1",
+        pageIndex: 0,
+        kind: input.kind,
+        stroke: input.stroke,
+        revision: 1,
+        updatedAt: "2026-11-28T00:00:00.000Z",
+      },
+    }));
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="highlighter"
+            annotationsByPage={{}}
+          />
+        </div>
+      </ViewerActiveStateProvider>,
+    );
+    const svg = await waitFor(() =>
+      document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
+    );
+    // Fire pointerdown -> pointermove -> pointerup inside one synchronous act batch
+    // (before any React re-render can propagate liveStroke state).
+    act(() => {
+      fireEvent.pointerDown(svg!, { pointerId: 15, button: 0, clientX: 100, clientY: 200 });
+      fireEvent.pointerMove(svg!, { pointerId: 15, clientX: 400, clientY: 200 });
+      fireEvent.pointerUp(svg!, { pointerId: 15, clientX: 400, clientY: 200 });
+    });
+
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    const input = createAnnotationAction.mock.calls[0]![0];
+    expect(input.kind).toBe("highlighter");
+    expect(input.stroke.points.length).toBeGreaterThanOrEqual(2);
+    expect(input.stroke.opacity).toBeLessThan(1);
+  });
 });

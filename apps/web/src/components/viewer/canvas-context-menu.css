@@ -2,7 +2,7 @@
    28px rows, 13px words (the shared --menu-* tokens in globals.css), quiet
    14px icons, rarer rows behind a submenu. Survey's card (KAL-851): 160px
    wide at least, a 1px --border edge and the popover shadow. The hover is the
-   raised grey with a 3px ink bar (globals.css, "Menu rows").
+   raised grey with a 3px ink bar (globals.css, "Menu rows"). */
 .canvas-menu {
   position: fixed;
   z-index: 1200;

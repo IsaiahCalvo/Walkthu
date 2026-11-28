@@ -110,6 +110,7 @@ export type ExportLine = {
   opacity: number;
   arrow: boolean;
   lineStyle?: ExportLineStyle;
+  blendMode?: "Multiply";
 };
 
 /** Highlight → PDF /Highlight with QuadPoints. Percent box. */

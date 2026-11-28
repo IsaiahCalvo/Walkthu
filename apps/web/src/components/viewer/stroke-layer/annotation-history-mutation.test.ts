@@ -5,6 +5,7 @@ import {
   historyCommandForCreate,
   historyCommandForSavedMutation,
   renewHistoryCommand,
+  syncHistoryCommandRevisions,
 } from "./annotation-history-mutation";
 import { shapeDraftStroke } from "./shape-geometry";
 
@@ -136,6 +137,40 @@ describe("annotation history mutation commands", () => {
       });
     },
   );
+
+  it("advances queued command expectedRevision from confirmed local mutations (#483)", () => {
+    const createCmd = historyCommandForCreate(annotation)!;
+    expect(createCmd.undo.changes[0]?.operation).toMatchObject({
+      type: "delete",
+      expectedRevision: 1,
+    });
+    const synced = syncHistoryCommandRevisions(createCmd, [
+      {
+        id: annotationId,
+        revision: 3,
+        updatedAt: "2026-07-14T00:00:03.000Z",
+        deletedAt: null,
+        stroke,
+      },
+    ]);
+    expect(synced.undo.changes[0]?.operation).toMatchObject({
+      type: "delete",
+      expectedRevision: 3,
+    });
+    expect(synced.undo.changes[0]?.annotation.revision).toBe(3);
+    expect(synced.undo.mutationId).not.toBe(createCmd.undo.mutationId);
+
+    // Unrelated rows leave the command object untouched.
+    const untouched = syncHistoryCommandRevisions(synced, [
+      {
+        id: "99999999-9999-4999-8999-999999999999",
+        revision: 9,
+        updatedAt: "2026-07-14T00:00:09.000Z",
+        deletedAt: null,
+      },
+    ]);
+    expect(untouched).toBe(synced);
+  });
 });
 
 function cryptoUuid() {

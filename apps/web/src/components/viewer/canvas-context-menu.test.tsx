@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CanvasContextMenu } from "./canvas-context-menu";
@@ -56,5 +58,34 @@ describe("CanvasContextMenu quick action icon row (#440)", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Duplicate" }));
     expect(onDuplicate).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps canvas-context-menu.css comments balanced and defines fixed positioning for .canvas-menu (#489)", () => {
+    const css = readFileSync(resolve(__dirname, "canvas-context-menu.css"), "utf8");
+    const opens = css.match(/\/\*/g)?.length ?? 0;
+    const closes = css.match(/\*\//g)?.length ?? 0;
+    expect(opens).toBe(closes);
+    const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(withoutComments).toMatch(/\.canvas-menu\s*\{[^}]*position:\s*fixed/s);
+  });
+
+  it("stays visible via pointer fallback when selectionTarget fills the viewport (#489)", () => {
+    const hugeFrame = document.createElement("div");
+    vi.spyOn(hugeFrame, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, window.innerWidth, window.innerHeight),
+    );
+    render(
+      <CanvasContextMenu
+        x={200}
+        y={200}
+        touch={false}
+        selectionTarget={() => hugeFrame}
+        label="Annotation"
+        items={[{ label: "Copy format", icon: "copy", onSelect: vi.fn() }]}
+        onClose={vi.fn()}
+      />,
+    );
+    const menu = screen.getByRole("menu", { name: "Annotation" });
+    expect(menu.style.visibility).toBe("visible");
   });
 });
