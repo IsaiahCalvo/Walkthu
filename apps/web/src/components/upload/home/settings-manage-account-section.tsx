@@ -1,12 +1,8 @@
 "use client";
 
 import { buttonClass } from "./home-control-classes";
-import { DIALOG_BODY, DIALOG_CARD, DIALOG_HEAD, DIALOG_SCRIM, DIALOG_TITLE } from "../../dialog-look";
-import { DialogCloseButton } from "../../dialog-close-button";
 import { useEffect, useState, useTransition } from "react";
 import { createClient as createBrowserSupabase } from "@/utils/supabase/client";
-import { loadStripe } from "@stripe/stripe-js";
-import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
 import type { BillingPlanId } from "@/lib/account-plan";
 import type { OrganizationWorkspace } from "@/lib/organizations";
 import type { SettingsUser } from "./home-types";
@@ -31,9 +27,6 @@ export function ManageAccountSection({
 }) {
   const [pending, startBillingTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [checkoutClientSecret, setCheckoutClientSecret] = useState<string | null>(null);
-  const [stripePromise, setStripePromise] =
-    useState<ReturnType<typeof loadStripe> | null>(null);
   const [planView, setPlanView] = useState<PlanPickerView>("tiers");
   const [companyName, setCompanyName] = useState(workspace?.name ?? "");
   const canManageBilling =
@@ -87,28 +80,18 @@ export function ManageAccountSection({
           endpoint === "checkout"
             ? JSON.stringify({
                 billingPlanId,
-                embedded: true,
                 companyName: billingPlanId === "enterprise" ? companyName : undefined,
               })
             : JSON.stringify({ organizationId: workspace?.id }),
       });
       const body = (await response.json()) as
-        | { ok: true; url?: string; clientSecret?: string }
+        | { ok: true; url?: string }
         | { ok: false; reason: string };
       if (!body.ok) {
         setError(body.reason);
         return;
       }
-      if (body.clientSecret) {
-        const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
-        if (!publishableKey) {
-          setError("Stripe is not configured for checkout.");
-          return;
-        }
-        setStripePromise(loadStripe(publishableKey));
-        setCheckoutClientSecret(body.clientSecret);
-        return;
-      }
+      // Card details go on Stripe's own checkout page, never a page we host.
       if (body.url) window.location.href = body.url;
     });
   }
@@ -236,29 +219,6 @@ export function ManageAccountSection({
           }}
         >
           {error}
-        </div>
-      ) : null}
-      {checkoutClientSecret && stripePromise ? (
-        <div
-          className={`z-50 ${DIALOG_SCRIM}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Checkout"
-        >
-          <div className={`max-h-[90vh] max-w-[720px] overflow-y-auto ${DIALOG_CARD}`}>
-            <div className={DIALOG_HEAD}>
-              <h3 className={DIALOG_TITLE}>Checkout</h3>
-              <DialogCloseButton onClick={() => setCheckoutClientSecret(null)} />
-            </div>
-            <div className={DIALOG_BODY}>
-              <EmbeddedCheckoutProvider
-                stripe={stripePromise}
-                options={{ clientSecret: checkoutClientSecret }}
-              >
-                <EmbeddedCheckout />
-              </EmbeddedCheckoutProvider>
-            </div>
-          </div>
         </div>
       ) : null}
     </>
