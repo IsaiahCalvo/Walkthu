@@ -28,7 +28,35 @@ export { resolveNodeGlyph } from "./templates/template-node-appearance";
 export function TemplatesPanel({ templates: savedTemplates }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const editorSectionRef = useRef<HTMLElement>(null);
-  const editorActions = useTemplateEditorActions({ templates: savedTemplates });
+  const scrollEditorIntoViewIfStacked = () => {
+    // Below lg (1024px) the editor stacks beneath the full template list, so
+    // opening or creating a template needs to bring the editor into view on phones (#404).
+    const isStacked =
+      typeof window !== "undefined" &&
+      (typeof window.matchMedia === "function"
+        ? window.matchMedia("(max-width: 1023px)").matches
+        : window.innerWidth < 1024);
+    if (!isStacked) return;
+    const prefersReducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const scrollToEditor = () => {
+      editorSectionRef.current?.scrollIntoView?.({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    };
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(scrollToEditor);
+    } else {
+      scrollToEditor();
+    }
+  };
+
+  const editorActions = useTemplateEditorActions({
+    templates: savedTemplates,
+    onTemplateCreated: scrollEditorIntoViewIfStacked,
+  });
   const {
     templates,
     selectedTemplateId,
@@ -151,25 +179,7 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
 
   const handleSelectTemplate = (template: TemplateRecord) => {
     selectTemplate(template);
-    // Below lg (1024px) the editor stacks beneath the full template list, so
-    // opening a template needs to bring the editor into view on phones (#404).
-    const isStacked =
-      typeof window !== "undefined" &&
-      (typeof window.matchMedia === "function"
-        ? window.matchMedia("(max-width: 1023px)").matches
-        : window.innerWidth < 1024);
-    if (!isStacked) return;
-    const scrollToEditor = () => {
-      editorSectionRef.current?.scrollIntoView?.({
-        behavior: "smooth",
-        block: "start",
-      });
-    };
-    if (typeof window.requestAnimationFrame === "function") {
-      window.requestAnimationFrame(scrollToEditor);
-    } else {
-      scrollToEditor();
-    }
+    scrollEditorIntoViewIfStacked();
   };
 
   // Explicit-save model: edits accumulate in component state + optimistic

@@ -123,8 +123,10 @@ function keepLiveIds(prev: string[], liveIds: Set<string>) {
 
 export function useTemplateEditorActions({
   templates: savedTemplates,
+  onTemplateCreated,
 }: {
   templates: TemplateRecord[];
+  onTemplateCreated?: () => void;
 }) {
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const [selectedTemplateId, setSelectedTemplateId] = useState(
@@ -459,6 +461,7 @@ export function useTemplateEditorActions({
       setCreating(false);
       pickNewTemplate(result.templateId);
       setSelectedTypeId("");
+      onTemplateCreated?.();
       refreshEverywhere();
     });
   }
