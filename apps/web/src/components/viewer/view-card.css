@@ -76,6 +76,7 @@
 }
 
 .view-card-calm__cell {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -95,6 +96,13 @@
     background-color var(--motion-state) var(--ease-out),
     box-shadow var(--motion-state) var(--ease-out),
     color var(--motion-state) var(--ease-out);
+}
+
+/* Survey's pictures, at the size of the foot's icons. */
+.view-card-calm__cell > svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
 }
 
 @media (hover: hover) {
@@ -133,14 +141,19 @@
   display: none;
 }
 
+/* Survey's five equal cells (a fifth of the row less the gaps, 55.6px at
+   320px). Walkthru has two of Survey's five tools (view-card-layout.ts), so
+   the cells keep Survey's size and the row centres them, rather than leaving
+   three empty cells on the right. */
 .view-card-calm__tools {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
+  justify-content: center;
   gap: 4px;
   padding-top: 12px;
 }
 
 .view-card-calm__cell-wrap {
+  flex: 0 0 calc((100% - 16px) / 5);
   min-width: 0;
 }
 

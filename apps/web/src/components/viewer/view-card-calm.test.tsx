@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { SURVEY_VIEW_TOOLS, WALKTHRU_VIEW_TOOLS } from "./view-card-layout";
 import { ViewerRailActions } from "./viewer-rail-actions";
 import { ZoomFitMenu } from "./zoom-fit-menu";
 import { resetPageSpread } from "./page-spread";
@@ -56,18 +59,27 @@ describe("calm View card (Nightly suite-match)", () => {
     const fit = screen.getByRole("group", { name: "Fit" });
     expect(fit.className).toContain("view-card-calm__row");
     expect(fit.querySelector(".view-card-calm__value")?.textContent).toBe("Page");
-    const fitCells = within(fit).getAllByRole("button").map((b) => b.textContent);
-    expect(fitCells).toEqual(["Page", "Width", "Height"]);
+    const fitCells = within(fit).getAllByRole("button");
+    expect(fitCells.map((b) => b.getAttribute("aria-label"))).toEqual(["Fit page", "Fit width", "Fit height"]);
     expect((fit.querySelector(".view-card-calm__seg") as HTMLElement).style.getPropertyValue("--cells")).toBe("3");
 
     const pages = screen.getByRole("group", { name: "Pages" });
     expect(pages.querySelector(".view-card-calm__value")?.textContent).toBe("Single");
-    expect(within(pages).getAllByRole("button").map((b) => b.textContent)).toEqual(["Single", "Double", "Cover"]);
+    const pageCells = within(pages).getAllByRole("button");
+    expect(pageCells.map((b) => b.getAttribute("aria-label"))).toEqual(["Single", "Double", "Cover"]);
+
+    // Survey's pictures, not words; each one's name is its tooltip.
+    for (const cell of [...fitCells, ...pageCells]) {
+      expect(cell.textContent).toBe("");
+      expect(cell.querySelector("svg")).not.toBeNull();
+      expect(cell.getAttribute("data-tip")).toBe(cell.getAttribute("aria-label"));
+      expect(cell.getAttribute("data-tip-side")).toBe("above");
+    }
   });
 
   it("flag on: every control still works, and the card stays open", async () => {
     await openCard();
-    fireEvent.click(screen.getByRole("button", { name: "Width" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fit width" }));
     expect(fits.onFitWidth).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Double" }));
     expect(screen.getByRole("button", { name: "Double" }).getAttribute("aria-pressed")).toBe("true");
@@ -100,5 +112,22 @@ describe("calm View card (Nightly suite-match)", () => {
       expect(button.className).toContain("view-card-calm__tool");
       expect(button.querySelector("svg")).not.toBeNull();
     }
+  });
+
+  it("flag on: the foot keeps Survey's order, Survey's outline moon, and centres Survey-size cells", async () => {
+    await openCard();
+    const labels = Array.from(
+      screen.getByRole("group", { name: "View tools" }).querySelectorAll("button"),
+    ).map((b) => b.getAttribute("aria-label"));
+    expect(labels).toEqual(SURVEY_VIEW_TOOLS.filter((name) => (WALKTHRU_VIEW_TOOLS as readonly string[]).includes(name)));
+
+    const dark = screen.getByRole("button", { name: "Dark pages" });
+    fireEvent.click(dark);
+    expect(dark.querySelector("svg")?.getAttribute("fill")).toBe("none");
+
+    const css = readFileSync(join(__dirname, "view-card.css"), "utf8");
+    expect(css).toMatch(/\.view-card-calm__tools \{[^}]*justify-content: center;/);
+    expect(css).toMatch(/\.view-card-calm__cell-wrap \{[^}]*flex: 0 0 calc\(\(100% - 16px\) \/ 5\);/);
+    expect(css).toMatch(/\.view-card-calm__cell > svg \{[^}]*width: 18px;/);
   });
 });
