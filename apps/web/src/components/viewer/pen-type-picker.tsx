@@ -5,6 +5,7 @@
  * Basic ("Fixed width"), Pro ("Variable width"), Calligraphy ("Dynamic width").
  * Each round disc draws a live sample stroke using the exact same width-factor math.
  */
+import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
   PEN_TYPES,
   penWidthFactors,
@@ -98,6 +99,7 @@ export function PenTypeMenu({
   value: PenType | null;
   onPick: (type: PenType) => void;
 }) {
+  const suiteMatch = useWebFeatureOn("suite-match");
   const label =
     value === null
       ? "Mixed"
@@ -111,12 +113,15 @@ export function PenTypeMenu({
           <PenTypeSample type={value ?? "basic"} width={2.4} />
         </span>
       }
-      width="var(--chrome-field-w-arrowhead)"
+      width={suiteMatch ? "var(--chrome-field-w-pen)" : "var(--chrome-field-w-arrowhead)"}
       menuWidth="auto"
       testId="markup-pen-type-pill"
     >
       {(close) => (
-        <div className="pen-types-popover" data-pen-type-menu="true">
+        <div
+          className={suiteMatch ? "pen-types-popover pen-types-popover--suite" : "pen-types-popover"}
+          data-pen-type-menu="true"
+        >
           <PenTypeTiles
             value={value}
             onPick={onPick}

@@ -764,6 +764,12 @@
 [data-document-pill-host]:has([data-favorite-dock-shell="bottom"]) .document-view-pill-wrap {
   bottom: 60px;
 }
+/* suite-match: on desktop the right rail carries page and fit, as in Survey. */
+@media (min-width: 640px) {
+  .document-view-pill-wrap[data-phone-only="true"] {
+    display: none;
+  }
+}
 .document-view-pill {
   position: relative;
   pointer-events: auto;
@@ -959,6 +965,30 @@
   opacity: 0.7;
   white-space: nowrap;
   font-size: 11px;
+}
+/* suite-match: the pen menu fits its 280px card, so no tile is clipped,
+   and a long description wraps under its name instead of running off. */
+.pen-types-popover--suite {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+.pen-types-popover--suite .pen-types {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pen-types-popover--suite .pen-types__tile {
+  min-width: 0;
+}
+.pen-types-popover--suite .pen-types__name,
+.pen-types-popover--suite .pen-types__sub {
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pen-types-popover--suite .pen-types__sub {
+  white-space: normal;
+  line-height: 1.25;
 }
 .pen-types__pill-sample {
   display: inline-flex;

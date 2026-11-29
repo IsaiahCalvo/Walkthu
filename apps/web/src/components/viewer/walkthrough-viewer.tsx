@@ -42,6 +42,7 @@ import { ViewerToolbar } from "./viewer-toolbar";
 import { FavoriteToolsDock } from "./favorite-tools-dock";
 import { ViewerRailActions } from "./viewer-rail-actions";
 import { DocumentViewPill } from "./document-view-pill";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { ZoomControls } from "./zoom-controls";
 import { WalkthroughViewerCanvasLayer } from "./walkthrough-viewer-canvas-layer";
 import { usePageLocations } from "./use-page-locations";
@@ -401,6 +402,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     onFittingPdfChange: setIsFittingPdf,
   });
 
+  // suite-match: page and fit live on the right rail, as in Survey; the
+  // bottom pill stays only on phones, where the rail is hidden.
+  const suiteMatch = useWebFeatureOn("suite-match");
   const {
     onZoomIn,
     onZoomOut,
@@ -632,8 +636,8 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                           onFitHeight={onFitHeight}
                           placement="rail"
                           railOpen={false}
-                          showPageControl={false}
-                          showFitControl={false}
+                          showPageControl={suiteMatch}
+                          showFitControl={suiteMatch}
                         />
                       }
                       searchResultsByPage={searchResultsByPage}
@@ -657,6 +661,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                     onFitPage={onFitPage}
                     onFitWidth={onFitWidth}
                     onFitHeight={onFitHeight}
+                    phoneOnly={suiteMatch}
                   />
                 ) : null}
 

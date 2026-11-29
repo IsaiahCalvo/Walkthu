@@ -228,6 +228,9 @@
   --chrome-field-w-style: 92px;
   --chrome-field-w-arrowhead: 90px;
   --chrome-field-w-font: 104px;
+  /* suite-match: room for "Calligraphy" and "100%", same as Survey. */
+  --chrome-field-w-pen: 118px;
+  --chrome-field-w-opacity: 80px;
   --chrome-field-pad-x: 6px;
   --chrome-field-pad-l: 8px;
   --chrome-menu-w: 126px;

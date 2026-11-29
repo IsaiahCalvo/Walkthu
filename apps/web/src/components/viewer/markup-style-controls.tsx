@@ -596,7 +596,7 @@ export function OpacityPill({
       label={label}
       value={`${current}%`}
       preview={<OpacityGlyph kind={kind} />}
-      width="var(--chrome-field-w)"
+      width="var(--chrome-field-w-opacity)"
       testId={`markup-opacity-pill-${kind}`}
     >
       {(close) =>

@@ -31,6 +31,8 @@ type Props = {
   onFitPage: () => void;
   onFitWidth: () => void;
   onFitHeight: () => void;
+  /** suite-match: show only on phones; page and fit sit on the right rail. */
+  phoneOnly?: boolean;
 };
 
 function SpreadGlyph({ spread }: { spread: PageSpread }) {
@@ -74,6 +76,7 @@ export function DocumentViewPill({
   onFitPage,
   onFitWidth,
   onFitHeight,
+  phoneOnly = false,
 }: Props) {
   const effectivePageCount = Math.max(pageCount, sheetEntries.length, 1);
   const clampedPage = Math.min(Math.max(activePageNumber, 1), effectivePageCount);
@@ -153,7 +156,7 @@ export function DocumentViewPill({
   };
 
   return (
-    <div className="document-view-pill-wrap">
+    <div className="document-view-pill-wrap" data-phone-only={phoneOnly ? "true" : undefined}>
       <div
         ref={pillRef}
         data-testid="document-view-pill"
