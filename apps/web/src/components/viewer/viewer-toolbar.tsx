@@ -48,7 +48,7 @@ import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import { MEASURE_SET_SCALE_EVENT, isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
 import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
-import { isPickedLine } from "./suite-opacity";
+import { isPickedLine, showsFillOpacity } from "./suite-opacity";
 import { toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
 
@@ -1087,7 +1087,9 @@ function StrokeStyleFlyout({
             color={selectedStyle.color}
             onChange={(opacity) => applyInk({ opacity })}
           />
-          {selectedStyle.fillColor && selectedStyle.fillColor !== "none" ? (
+          {/* Survey's rule: no Fill pill without a fill colour or with a 0% fill. */}
+          {selectedStyle.fillColor &&
+          showsFillOpacity(selectedStyle.fillColor, selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY) ? (
             <OpacityPill
               kind="fill"
               value={selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY}

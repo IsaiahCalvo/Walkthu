@@ -21,6 +21,27 @@ export function isPickedLine(selection: { shapeKind?: string; measure?: boolean;
   );
 }
 
+function isVisiblePaint(value: string | undefined | null): boolean {
+  if (value == null) return false;
+  const text = String(value).trim().toLowerCase();
+  return (
+    text !== "" &&
+    text !== "none" &&
+    text !== "transparent" &&
+    text !== "rgba(0,0,0,0)" &&
+    text !== "rgba(0, 0, 0, 0)"
+  );
+}
+
+/**
+ * Whether a shape shows its Fill opacity pill: it has a fill colour and that
+ * fill is not at 0%. Survey's rule (suiteOpacityPills hasFill), with
+ * opacities here 0-1: a fill that rounds to 0% is no fill.
+ */
+export function showsFillOpacity(fillColor: string | undefined | null, fillOpacity: number): boolean {
+  return isVisiblePaint(fillColor) && Number.isFinite(fillOpacity) && Math.round(fillOpacity * 100) > 0;
+}
+
 /**
  * The stroke opacity a newly drawn mark takes from its tool's style, or the
  * mark unchanged: only with the flag, only for DRAWN_OPACITY_TOOLS, and only

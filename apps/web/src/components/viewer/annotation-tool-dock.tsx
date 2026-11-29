@@ -60,7 +60,7 @@ import {
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
 import { HATCH_PATTERNS, type HatchPattern } from "@/lib/markup-geometry/hatch";
-import { LINE_OPACITY_TOOLS } from "./suite-opacity";
+import { LINE_OPACITY_TOOLS, showsFillOpacity } from "./suite-opacity";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
   CalloutHeadPill,
@@ -1002,14 +1002,16 @@ export function ToolOpacityPills({
     return <OpacityPill value={style.opacity} color={style.color} onChange={(opacity) => onChange({ opacity })} />;
   }
   if (!FILL_TOOLS.has(tool)) return null;
-  const filled = Boolean(style.fillColor && style.fillColor !== "none");
+  const fillOpacity = style.fillOpacity ?? DEFAULT_FILL_OPACITY;
+  // Survey's rule: no Fill pill without a fill colour or with a 0% fill.
+  const filled = showsFillOpacity(style.fillColor, fillOpacity);
   return (
     <>
       <OpacityPill kind="border" value={style.opacity} color={style.color} onChange={(opacity) => onChange({ opacity })} />
       {filled ? (
         <OpacityPill
           kind="fill"
-          value={style.fillOpacity ?? DEFAULT_FILL_OPACITY}
+          value={fillOpacity}
           color={style.fillColor!}
           onChange={(fillOpacity) => onChange({ fillOpacity })}
         />
