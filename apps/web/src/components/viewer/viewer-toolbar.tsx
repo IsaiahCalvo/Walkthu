@@ -48,6 +48,7 @@ import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import { MEASURE_SET_SCALE_EVENT, isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
 import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
+import { isPickedLine } from "./suite-opacity";
 import { toggleLaser, useLaserOn } from "./laser-switch";
 import { toggleRuler, useRulerOn } from "./ruler";
 
@@ -1068,9 +1069,10 @@ function StrokeStyleFlyout({
         max={selectedStyle.textKind ? 144 : undefined}
       />
       {suiteMatch &&
-      !selectedStyle.shapeKind &&
-      !selectedStyle.textKind &&
-      (selectedStyle.kind === "highlighter" || selectedStyle.penType !== undefined) ? (
+      ((!selectedStyle.shapeKind &&
+        !selectedStyle.textKind &&
+        (selectedStyle.kind === "highlighter" || selectedStyle.penType !== undefined)) ||
+        isPickedLine(selectedStyle)) ? (
         <OpacityPill
           value={selectedStyle.opacity ?? 1}
           color={selectedStyle.color}

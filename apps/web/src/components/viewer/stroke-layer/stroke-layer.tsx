@@ -338,6 +338,7 @@ import {
 } from "@/lib/markup-geometry/smart-ink";
 import { drawReadout } from "@/lib/measure/draw-readout";
 import { compactLiveStroke, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
+import { withDrawnOpacity } from "../suite-opacity";
 
 /** A callout's leader with Survey-parity arrowhead endings and dash style. */
 function CalloutLeader({
@@ -1509,7 +1510,7 @@ type PageStrokeOverlayProps = {
     | "cloudIntensity"
     | "hatch"
     | "curved"
-  >;
+  > & { opacity?: number };
   highlighterStyle: { color: string; widthPx: number; opacity?: number; textMarkupKind?: "underline" | "strikeout" | "squiggly" };
   textStyle: { color: string; widthPx: number; opacity: number; textFormat?: TextFormat };
   annotations: AnnotationRecord[];
@@ -3370,8 +3371,13 @@ function PageStrokeOverlay({
             cloudIntensity: penStyle.cloudIntensity,
             hatch: hatchOn ? penStyle.hatch : undefined,
           });
-          return shapeStroke
-            ? { ...stroke, points: shapeStroke.points, shapeStroke }
+          // Nightly "suite-match": a line or arrow is drawn at its Opacity
+          // pill's value, as in Survey (suite-opacity.ts).
+          const drawn = shapeStroke
+            ? withDrawnOpacity(shapeStroke, stroke.shapeTool!, penStyle.opacity, suiteMatch)
+            : null;
+          return drawn
+            ? { ...stroke, points: drawn.points, shapeStroke: drawn }
             : null;
         });
         return;
@@ -3454,6 +3460,7 @@ function PageStrokeOverlay({
       pageRect.w,
       penStyle.color,
       penStyle.widthPx,
+      penStyle.opacity,
       penStyle.lineStyle,
       penStyle.startArrowhead,
       penStyle.endArrowhead,

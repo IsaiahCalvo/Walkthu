@@ -60,6 +60,7 @@ import {
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import type { ToolId } from "./viewer-toolbar";
 import { HATCH_PATTERNS, type HatchPattern } from "@/lib/markup-geometry/hatch";
+import { LINE_OPACITY_TOOLS } from "./suite-opacity";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import {
   CalloutHeadPill,
@@ -984,9 +985,9 @@ function StampControlWithColor({
 }
 
 /**
- * The armed tool's opacity pills (Nightly `suite-match`): one for the pen
- * and highlighter, Border then Fill for a shape that can be filled. Fill
- * shows only once the shape has a fill colour.
+ * The armed tool's opacity pills (Nightly `suite-match`): one for the pen,
+ * the highlighter, the line and the arrow, Border then Fill for a shape that
+ * can be filled. Fill shows only once the shape has a fill colour.
  */
 export function ToolOpacityPills({
   tool,
@@ -997,7 +998,7 @@ export function ToolOpacityPills({
   style: StrokeToolStyle;
   onChange: (patch: Partial<StrokeToolStyle>) => void;
 }) {
-  if (tool === "pen" || tool === "highlighter") {
+  if (tool === "pen" || tool === "highlighter" || LINE_OPACITY_TOOLS.has(tool)) {
     return <OpacityPill value={style.opacity} color={style.color} onChange={(opacity) => onChange({ opacity })} />;
   }
   if (!FILL_TOOLS.has(tool)) return null;
