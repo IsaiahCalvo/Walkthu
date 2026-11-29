@@ -57,6 +57,8 @@ import { useLiveThumbnailCapture } from "./use-live-thumbnail-capture";
 import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerTouchNavigation } from "./use-viewer-touch-navigation";
+import { PhoneHeaderPages } from "./phone-header-pages";
+import { useFitShortcutKeys } from "./fit-shortcut-keys";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { SelectionModeProvider } from "./selection/selection-mode";
 import { NodeSelectionToolbarProvider } from "./pin-layer/node-selection-toolbar-context";
@@ -402,8 +404,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     onFittingPdfChange: setIsFittingPdf,
   });
 
-  // suite-match: page and fit live on the right rail, as in Survey; the
-  // bottom pill stays only on phones, where the rail is hidden.
+  // suite-match: page and fit live on the right rail, as in Survey, and on
+  // a phone (where the rail is hidden) in the header, as Survey's phone
+  // header has them; there is no bottom pill.
   const suiteMatch = useWebFeatureOn("suite-match");
   const {
     onZoomIn,
@@ -423,6 +426,14 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setZoomMode,
     notifyViewerInteraction,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
+  });
+
+  // suite-match: Survey's ⌘/Ctrl+0, 1, 2 fit keys, for the viewer on screen.
+  useFitShortcutKeys({
+    enabled: suiteMatch && isActive,
+    onFitPage,
+    onFitWidth,
+    onFitHeight,
   });
 
   useViewerWheelNavigation({
@@ -496,6 +507,23 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
             activeTool={activeTool}
             onToolChange={setActiveTool}
             actions={
+              <>
+              {/* suite-match: on a phone the header carries page and fit, as
+                  Survey's phone header does (phone-header-pages.tsx). */}
+              {suiteMatch && !isEmpty ? (
+                <PhoneHeaderPages
+                  activePageNumber={activeSheetEntry?.sheetNumber ?? 1}
+                  pageCount={sheetEntries.length}
+                  scale={transform.scale}
+                  zoomMode={zoomMode}
+                  onPageNumberChange={handlePageNumberChange}
+                  onZoomIn={onZoomIn}
+                  onZoomOut={onZoomOut}
+                  onFitPage={onFitPage}
+                  onFitWidth={onFitWidth}
+                  onFitHeight={onFitHeight}
+                />
+              ) : null}
               <ViewerTopBar
                 walkthroughId={initialData.id}
                 title={name}
@@ -509,6 +537,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                 }
                 onRecordingCompleted={handleRecordingCompleted}
               />
+              </>
             }
             nodeDock={
               <NodeDock
@@ -650,7 +679,9 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                   )}
                 </div>
 
-                {!isEmpty ? (
+                {/* suite-match: no floating pill; Survey has none. The right
+                    rail (640px up) and the phone header carry page and fit. */}
+                {!isEmpty && !suiteMatch ? (
                   <DocumentViewPill
                     documentName={name}
                     sheetEntries={sheetEntries}
@@ -661,7 +692,6 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
                     onFitPage={onFitPage}
                     onFitWidth={onFitWidth}
                     onFitHeight={onFitHeight}
-                    phoneOnly={suiteMatch}
                   />
                 ) : null}
 

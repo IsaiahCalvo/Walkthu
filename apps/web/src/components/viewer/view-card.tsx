@@ -128,9 +128,10 @@ function ViewToolsRow() {
 
 // Nightly "suite-match": the same card on Survey's calm layout. Every row is
 // one shape, a 72px name column (the name over the chosen value) and then a
-// segmented control of word buttons; the view tools sit on the foot as five
-// equal cells (view-card.css, the `view-card-calm` classes). The same
-// controls as the card above, in the same order, doing the same things.
+// segmented control of Survey's pictures, each one's full name its tooltip
+// and accessible name; the view tools sit on the foot in Survey's equal
+// cells (view-card.css, the `view-card-calm` classes). The same controls as
+// the card above, in the same order, doing the same things.
 
 function CalmRow({
   label,
@@ -159,10 +160,13 @@ function CalmRow({
 
 function CalmCell({
   active,
+  label,
   onClick,
   children,
 }: {
   active: boolean;
+  /** The choice's full name: its accessible name and its tooltip. */
+  label: string;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -170,12 +174,62 @@ function CalmCell({
     <button
       type="button"
       aria-pressed={active}
+      aria-label={label}
+      data-tip={label}
+      data-tip-side="above"
       data-active={active}
       onClick={onClick}
       className="view-card-calm__cell"
     >
       {children}
     </button>
+  );
+}
+
+// Survey's pictures for the calm card's choices (Survey: src/Icons.jsx,
+// fitPage / fitWidth / fitHeight and pagesSingle / pagesDouble / pagesCover),
+// drawn at 18px. Owner, in Survey's AppShell viewCardBody(): "The choices
+// are pictures; each one's name is its tooltip."
+function CalmFitGlyph({ mode }: { mode: FitMode }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      {mode === "fit-width" ? (
+        <>
+          <rect x="4" y="5" width="16" height="14" rx="1.56" />
+          <path d="M7 12H17M7 12L10 9M7 12L10 15M17 12L14 9M17 12L14 15" />
+        </>
+      ) : mode === "fit-height" ? (
+        <>
+          <rect x="5" y="4" width="14" height="16" rx="1.56" />
+          <path d="M12 7V17M12 7L9 10M12 7L15 10M12 17L9 14M12 17L15 14" />
+        </>
+      ) : (
+        <>
+          <rect x="6" y="3" width="12" height="18" rx="1.33" />
+          <path d="M9 7H15M9 11H15M9 15H13" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function CalmSpreadGlyph({ spread }: { spread: PageSpread }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      {spread === "double" ? (
+        <>
+          <rect x="3.5" y="5" width="7.75" height="14" rx="0.86" />
+          <rect x="12.75" y="5" width="7.75" height="14" rx="0.86" />
+        </>
+      ) : spread === "cover" ? (
+        <>
+          <rect x="3.5" y="5" width="7.75" height="14" rx="0.86" strokeDasharray="2 2" opacity="0.5" />
+          <rect x="12.75" y="5" width="7.75" height="14" rx="0.86" />
+        </>
+      ) : (
+        <rect x="7" y="4" width="10" height="16" rx="1.11" />
+      )}
+    </svg>
   );
 }
 
@@ -198,16 +252,26 @@ function CalmViewCardBody({
       <div className="view-card-calm__rows">
         <CalmRow label="Fit" value={fitNow} cells={FIT_WORDS.length}>
           {FIT_WORDS.map((option) => (
-            <CalmCell key={option.id} active={zoomMode === option.id} onClick={fitHandlers[option.id]}>
-              {option.label}
+            <CalmCell
+              key={option.id}
+              active={zoomMode === option.id}
+              label={`Fit ${option.label.toLowerCase()}`}
+              onClick={fitHandlers[option.id]}
+            >
+              <CalmFitGlyph mode={option.id} />
             </CalmCell>
           ))}
         </CalmRow>
         {spreadsEnabled ? (
           <CalmRow label="Pages" value={spreadNow} cells={PAGE_SPREADS.length}>
             {PAGE_SPREADS.map((option) => (
-              <CalmCell key={option.id} active={spread === option.id} onClick={() => setPageSpread(option.id)}>
-                {option.label}
+              <CalmCell
+                key={option.id}
+                active={spread === option.id}
+                label={option.label}
+                onClick={() => setPageSpread(option.id)}
+              >
+                <CalmSpreadGlyph spread={option.id} />
               </CalmCell>
             ))}
           </CalmRow>

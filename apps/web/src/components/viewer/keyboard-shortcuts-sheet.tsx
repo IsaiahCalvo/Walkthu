@@ -19,6 +19,7 @@ import {
   resetToolKey,
 } from "./tool-key-bindings";
 import { shouldIgnoreViewerHotkeyTarget } from "./viewer-hotkeys";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
 import type { ToolId } from "./viewer-toolbar";
 
 function Keys({ keys, apple }: { keys: string[]; apple: boolean }) {
@@ -140,6 +141,8 @@ export function KeyboardShortcutsSheet() {
   const [listeningTool, setListeningTool] = useState<ToolId | null>(null);
   const [keyError, setKeyError] = useState("");
   const [, setKeysVersion] = useState(0);
+  // Nightly "suite-match": list Survey's fit keys, which work then.
+  const suiteMatch = useWebFeatureOn("suite-match");
   const openRef = useRef(open);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -206,7 +209,7 @@ export function KeyboardShortcutsSheet() {
           </button>
         </div>
         <div className="overflow-y-auto px-[18px] py-2">
-          {keyboardShortcutSections().map((section) => (
+          {keyboardShortcutSections({ fitKeys: suiteMatch }).map((section) => (
             <section key={section.title} className="py-2">
               <h3 className="pb-1 text-[13px] font-semibold text-[var(--ink)]">
                 {section.title}
