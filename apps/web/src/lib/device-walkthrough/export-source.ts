@@ -10,6 +10,8 @@ import { readDeviceWalkthrough, readDeviceWalkthroughBytes, type DeviceStoreEnv 
 export type DeviceExportSource = {
   annotations: FloorExportAnnotationRecord[];
   importedEdits: ConfirmedImportedPdfAnnotationEdit[];
+  /** Raw PDF bytes already read from IndexedDB; avoids a blob: fetch round-trip. */
+  sourceBytes: Uint8Array;
   /** A link to the file's bytes, good until `release` is called. */
   sourceUrl: string;
   release: () => void;
@@ -42,10 +44,12 @@ export async function readDeviceExportSource(
     readDeviceWalkthroughBytes(walkthroughId, env),
   ]);
   if (!file || !bytes) return null;
-  const sourceUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const sourceBytes = new Uint8Array(bytes);
+  const sourceUrl = URL.createObjectURL(new Blob([sourceBytes], { type: "application/pdf" }));
   return {
     annotations: deviceExportAnnotations(file),
     importedEdits: deviceExportImportedEdits(file),
+    sourceBytes,
     sourceUrl,
     release: () => URL.revokeObjectURL(sourceUrl),
   };

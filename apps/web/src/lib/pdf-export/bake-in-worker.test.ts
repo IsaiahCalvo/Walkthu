@@ -36,6 +36,12 @@ class FakeWorker implements PdfBakeWorkerPort {
       listener({ data: null } as MessageEvent<unknown>);
     }
   }
+
+  emitError(event: Partial<ErrorEvent> = {}) {
+    for (const listener of this.errorListeners) {
+      listener(event as ErrorEvent);
+    }
+  }
 }
 
 afterEach(() => {
@@ -139,7 +145,39 @@ describe("bakePdfInWorker", () => {
     worker.postMessage.mockImplementationOnce(() => {
       throw new DOMException("clone failed", "DataCloneError");
     });
-    await expect(bakePdfInWorker(new Uint8Array([1]), {}, undefined, () => worker)).rejects.toThrow(/could not start/i);
+    await expect(bakePdfInWorker(new Uint8Array([1]), {}, undefined, () => worker)).rejects.toMatchObject({
+      name: "PdfExportWorkerUnavailableError",
+      message: expect.stringMatching(/could not start/i),
+    });
     expect(worker.terminate).toHaveBeenCalledTimes(1);
   });
+
+  it("classifies worker ErrorEvent and constructor failures as PdfExportWorkerUnavailableError with cause", async () => {
+    const worker = new FakeWorker();
+    const pending = bakePdfInWorker(new Uint8Array([1]), {}, undefined, () => worker);
+    worker.emitError({
+      message: "Failed to load module script",
+      filename: "/assets/pdf-export.worker.js",
+      lineno: 1,
+    });
+    const workerErr = await pending.catch((err: unknown) => err);
+    expect(workerErr).toMatchObject({
+      name: "PdfExportWorkerUnavailableError",
+      message: "The PDF export worker failed.",
+    });
+    expect((workerErr as Error).cause).toBeInstanceOf(Error);
+    expect(((workerErr as Error).cause as Error).message).toContain("Failed to load module script");
+    expect(worker.terminate).toHaveBeenCalledTimes(1);
+
+    const ctorErr = await bakePdfInWorker(new Uint8Array([1]), {}, undefined, () => {
+      throw new SecurityErrorLike("Worker blocked");
+    }).catch((err: unknown) => err);
+    expect(ctorErr).toMatchObject({
+      name: "PdfExportWorkerUnavailableError",
+      message: "This browser cannot start a safe PDF export.",
+    });
+    expect((ctorErr as Error).cause).toBeInstanceOf(Error);
+  });
 });
+
+class SecurityErrorLike extends Error {}
