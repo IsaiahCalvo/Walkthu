@@ -10,6 +10,11 @@ import {
   clearPendingWalkthroughOpen,
   consumePendingWalkthroughOpen,
 } from "@/lib/walkthrough-open-queue";
+import {
+  SPA_NAV_EVENT,
+  syncRouterLocation,
+  type SpaNavEventDetail,
+} from "@/lib/web-runtime/navigation";
 import { closeTabAndActivateFallback } from "./tab-shell-close";
 import type { UseTabStateReturn } from "./tab-state";
 
@@ -127,7 +132,12 @@ export function useTabActivation({
     activateHomeRoute({
       hasCachedHome,
       currentPath: window.location.pathname,
-      historyPush: (path) => window.history.pushState(null, "", path),
+      historyPush: (path) => {
+        window.history.pushState(null, "", path);
+        // Keep SpaRouterProvider search params in sync so returning to Home
+        // from a walkthrough doesn't leave a stale ?section=settings view (#371).
+        syncRouterLocation("tab-shell");
+      },
       routerPush: (path) => router.push(path, { scroll: false }),
       dispatchActivated: (payload) =>
         dispatchWalkthroughEvent("walkthrough.tab.activated", payload),
@@ -229,22 +239,30 @@ export function useTabActivation({
     warmWalkthrough,
   ]);
 
-  // Tab switches push plain history entries (pushState), which the Next
-  // router ignores on Back/Forward. Without this the address changed but the
-  // screen stayed on the old tab.
+  // Tab switches push plain history entries (pushState), and SPA router
+  // navigations (such as Settings from the user menu or invite redirects) emit
+  // SPA_NAV_EVENT. Sync the active tab on both so the address and visible tab
+  // never drift out of sync (#371).
   useEffect(() => {
-    function handlePopState() {
+    function syncTabFromLocation(event: Event) {
+      if (event.type === SPA_NAV_EVENT) {
+        const detail = (event as CustomEvent<SpaNavEventDetail | undefined>).detail;
+        if (detail?.source === "tab-shell") return;
+      }
       const target = tabForPath(window.location.pathname);
       if (!target) return;
       const current = tabRef.current;
       if (target.kind === "home") {
         const homeIndex = current.tabs.findIndex((t) => t.kind === "home");
-        if (homeIndex >= 0) current.setActive(homeIndex);
-        dispatchWalkthroughEvent("walkthrough.tab.activated", {
-          kind: "home",
-          cached: hasCachedHome,
-          path: "/",
-        });
+        const wasOnHome = homeIndex >= 0 && current.activeIndex === homeIndex;
+        if (homeIndex >= 0 && !wasOnHome) current.setActive(homeIndex);
+        if (event.type === "popstate" || !wasOnHome) {
+          dispatchWalkthroughEvent("walkthrough.tab.activated", {
+            kind: "home",
+            cached: hasCachedHome,
+            path: "/",
+          });
+        }
         return;
       }
       const { walkthroughId } = target;
@@ -264,8 +282,12 @@ export function useTabActivation({
       });
       if (!cached) void warmWalkthrough(walkthroughId);
     }
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
+    window.addEventListener("popstate", syncTabFromLocation);
+    window.addEventListener(SPA_NAV_EVENT, syncTabFromLocation);
+    return () => {
+      window.removeEventListener("popstate", syncTabFromLocation);
+      window.removeEventListener(SPA_NAV_EVENT, syncTabFromLocation);
+    };
   }, [hasCachedHome, viewerRegistry, warmWalkthrough]);
 
   return { activateHome, activateWalkthrough };

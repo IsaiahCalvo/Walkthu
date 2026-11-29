@@ -72,8 +72,21 @@ type RouterContextValue = {
   refresh: () => void;
 };
 
-const NAV_EVENT = "walkthru:spa-navigate";
+export const SPA_NAV_EVENT = "walkthru:spa-navigate";
 const REFRESH_EVENT = "walkthru:spa-refresh";
+
+export type SpaNavEventDetail = {
+  source?: "tab-shell";
+};
+
+export function syncRouterLocation(source?: SpaNavEventDetail["source"]) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<SpaNavEventDetail>(SPA_NAV_EVENT, {
+      detail: source ? { source } : undefined,
+    }),
+  );
+}
 
 export function readWindowLocation(): RouterLocation {
   if (typeof window === "undefined") {
@@ -107,7 +120,7 @@ export function navigateTo(href: string, options?: { replace?: boolean }) {
       window.history.pushState(null, "", target);
     }
   }
-  window.dispatchEvent(new CustomEvent(NAV_EVENT));
+  syncRouterLocation();
 }
 
 export function triggerRouterRefresh() {
@@ -138,11 +151,11 @@ export function SpaRouterProvider({ children }: { children: React.ReactNode }) {
       }));
     };
     window.addEventListener("popstate", sync);
-    window.addEventListener(NAV_EVENT, sync);
+    window.addEventListener(SPA_NAV_EVENT, sync);
     window.addEventListener(REFRESH_EVENT, refresh);
     return () => {
       window.removeEventListener("popstate", sync);
-      window.removeEventListener(NAV_EVENT, sync);
+      window.removeEventListener(SPA_NAV_EVENT, sync);
       window.removeEventListener(REFRESH_EVENT, refresh);
     };
   }, []);

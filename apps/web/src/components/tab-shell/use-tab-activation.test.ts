@@ -262,18 +262,19 @@ function renderActivationHook({
   const nameTabs = vi.fn();
   const warmWalkthrough = vi.fn();
   const routerPush = vi.fn();
+  const setActive = vi.fn();
   const tab = {
     tabs,
     activeIndex,
     closeTab,
     openWalkthrough,
     nameTabs,
-    setActive: vi.fn(),
+    setActive,
     reorderTabs: vi.fn(),
     applyHydratedTabs: vi.fn(),
   } satisfies UseTabStateReturn;
 
-  renderHook(() =>
+  const { result } = renderHook(() =>
     useTabActivation({
       tab,
       router: { push: routerPush },
@@ -285,14 +286,83 @@ function renderActivationHook({
   );
 
   return {
+    activateHome: result.current.activateHome,
     closeTab,
     closeWalkthroughViewer,
     openWalkthrough,
     nameTabs,
     routerPush,
+    setActive,
     warmWalkthrough,
   };
 }
+
+describe("SPA navigation and Home tab sync (#371)", () => {
+  it("switches to the Home tab immediately when SPA navigation routes to /?section=settings from an active walk", async () => {
+    const { navigateTo } = await import("@/lib/web-runtime/navigation");
+    const { addWalkthroughEventListener } = await import("@/lib/walkthrough-events");
+    window.history.replaceState(null, "", "/walkthroughs/walk-1");
+
+    const activated: unknown[] = [];
+    const removeListener = addWalkthroughEventListener("walkthrough.tab.activated", (event) => {
+      activated.push(event.detail);
+    });
+
+    const env = renderActivationHook({
+      tabs: [
+        { kind: "home" },
+        { kind: "walkthrough", walkthroughId: "walk-1", name: "Pass28 Walk QA-edit" },
+      ],
+      activeIndex: 1,
+      viewerIds: ["walk-1"],
+    });
+
+    act(() => {
+      navigateTo("/?section=settings");
+    });
+
+    removeListener();
+    expect(window.location.pathname).toBe("/");
+    expect(window.location.search).toBe("?section=settings");
+    expect(env.setActive).toHaveBeenCalledWith(0);
+    expect(activated).toEqual([{ kind: "home", cached: true, path: "/" }]);
+  });
+
+  it("notifies SpaRouterProvider on cached Home activation without double-dispatching tab activation", async () => {
+    const { SPA_NAV_EVENT } = await import("@/lib/web-runtime/navigation");
+    const { addWalkthroughEventListener } = await import("@/lib/walkthrough-events");
+    window.history.replaceState(null, "", "/walkthroughs/walk-1");
+
+    const navEvents: unknown[] = [];
+    const onNav = (event: Event) => navEvents.push((event as CustomEvent).detail);
+    window.addEventListener(SPA_NAV_EVENT, onNav);
+
+    const activated: unknown[] = [];
+    const removeListener = addWalkthroughEventListener("walkthrough.tab.activated", (event) => {
+      activated.push(event.detail);
+    });
+
+    const env = renderActivationHook({
+      tabs: [
+        { kind: "home" },
+        { kind: "walkthrough", walkthroughId: "walk-1", name: "Pass28 Walk QA-edit" },
+      ],
+      activeIndex: 1,
+      viewerIds: ["walk-1"],
+    });
+
+    act(() => {
+      env.activateHome();
+    });
+
+    window.removeEventListener(SPA_NAV_EVENT, onNav);
+    removeListener();
+    expect(window.location.pathname).toBe("/");
+    expect(window.location.search).toBe("");
+    expect(navEvents).toEqual([{ source: "tab-shell" }]);
+    expect(activated).toEqual([{ kind: "home", cached: true, path: "/" }]);
+  });
+});
 
 describe("tabForPath", () => {
   it("maps Home and walkthrough addresses to their tabs", async () => {
