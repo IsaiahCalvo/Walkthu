@@ -638,12 +638,14 @@
   content: "";
   position: absolute;
   inset: calc(-1 * var(--handle-hit-pad-y, 4.5px)) calc(-1 * var(--handle-hit-pad-x, 4.5px));
+  border-radius: var(--handle-hit-radius, 0);
   pointer-events: auto;
 }
 
 @media (pointer: coarse) {
   .selection-handle-hit::after {
     inset: calc(-1 * var(--handle-hit-pad-coarse-y, 16.5px)) calc(-1 * var(--handle-hit-pad-coarse-x, 16.5px));
+    border-radius: var(--handle-hit-radius-coarse, 0);
   }
 }
 
@@ -652,12 +654,31 @@
    lib/input-kind.ts sets data-input-kind on the first press or hover. */
 :root[data-input-kind="mouse"] .selection-handle-hit::after {
   inset: calc(-1 * var(--handle-hit-pad-y, 4.5px)) calc(-1 * var(--handle-hit-pad-x, 4.5px));
+  border-radius: var(--handle-hit-radius, 0);
 }
 :root[data-input-kind="pen"] .selection-handle-hit::after {
   inset: calc(-1 * var(--handle-hit-pad-pen-y, 10px)) calc(-1 * var(--handle-hit-pad-pen-x, 10px));
+  border-radius: var(--handle-hit-radius-pen, 0);
 }
 :root[data-input-kind="touch"] .selection-handle-hit::after {
   inset: calc(-1 * var(--handle-hit-pad-coarse-y, 16.5px)) calc(-1 * var(--handle-hit-pad-coarse-x, 16.5px));
+  border-radius: var(--handle-hit-radius-coarse, 0);
+}
+
+/* Nightly "suite-match", as Survey styles.css (Drawboard canvas audit): a
+   frame grabber, the rotate dot, a polygon corner and the "+" grow to 1.1x
+   over 100ms while the pointer is on them (pad included) or pressing them.
+   The CSS scale property composes with a pill's rotate. */
+.selection-handle-hit[data-suite-handle] {
+  transition: scale 100ms ease-in-out;
+}
+.selection-handle-hit[data-suite-handle]:is(:hover, :active) {
+  scale: 1.1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .selection-handle-hit[data-suite-handle] {
+    transition: none;
+  }
 }
 
 /* Match Survey's color picker preview card (#444): live preview on a white

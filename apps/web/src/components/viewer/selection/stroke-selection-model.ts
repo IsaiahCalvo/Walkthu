@@ -35,6 +35,7 @@ export function selectionBBox(
   pageWidth: number,
   pageHeight: number,
   screenToPageScale = 1,
+  options: { halfWidth?: boolean } = {},
 ): SelectionBBox | null {
   // A callout's handles frame its box; its arrow has a handle of its own.
   if (calloutTip(stroke) && stroke.geometry?.type === "centerline") {
@@ -57,7 +58,7 @@ export function selectionBBox(
   }
   if (!finitePositive(screenToPageScale)) return null;
   const padding =
-    canonicalGeometry(stroke)?.type === "outline"
+    options.halfWidth === false || canonicalGeometry(stroke)?.type === "outline"
       ? 0
       : stroke.widthPx / 2;
   const center = turnPoint({x:(left+right)/2,y:(top+bottom)/2},{x:0,y:0},angle);

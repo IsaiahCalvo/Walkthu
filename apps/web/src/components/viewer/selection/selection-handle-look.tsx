@@ -42,6 +42,120 @@ export function clampHandleScale(scale: number): number {
 
 type Point = { x: number; y: number };
 
+/*
+ * Nightly "suite-match": Survey's own numbers for the grabbers on the
+ * selection frame (SVGSelectionOverlay.jsx, getSelectionHandleVisualMetrics):
+ * they draw a 1px ring, not 1.5. A centred 1px SVG stroke on an r=5.5 dot is
+ * 12px outside and 10px white; the 28x8 pill (rx 4) is 29x9 outside with an
+ * outer radius of 4.5; the r=10 rotate dot is 21px outside. Point handles
+ * (line ends, corners of a polygon, a callout's tip and knee) and the bend
+ * handle keep their 1.5px ring, as in Survey.
+ */
+export const SUITE_FRAME_RING_PX = 1;
+const SUITE_CORNER_SIZE_PX = HANDLE_RADIUS * 2 + SUITE_FRAME_RING_PX; // 12 outer, 10 white
+const SUITE_PILL_LONG_PX = 28 + SUITE_FRAME_RING_PX; // 29
+const SUITE_PILL_SHORT_PX = 8 + SUITE_FRAME_RING_PX; // 9
+const SUITE_ROTATE_SIZE_PX = ROTATE_RADIUS * 2 + SUITE_FRAME_RING_PX; // 21
+// Survey's "+": r = 0.75 * 5.5 with a 1px ring, a 1px cross reaching
+// 0.35 * 5.5 = 1.925px each way, and no shadow.
+const SUITE_ADD_VERTEX_SIZE_PX = ADD_VERTEX_RADIUS * 2 + SUITE_FRAME_RING_PX; // 9.25 outer, 7.25 white
+const SUITE_ADD_VERTEX_ARM_PX = HANDLE_RADIUS * 0.35;
+/** Survey svgTransformMath MAX_VISUAL_INVERSE_SCALE, in page points per screen px. */
+export const SUITE_MAX_INVERSE_SCALE_PT = 3;
+
+/**
+ * The page units per screen px that Nightly "suite-match" sizes grabbers by.
+ * Survey caps its inverse scale at 3 page points per screen px, so below 33%
+ * zoom its grabbers shrink with the page. Walkthru lays a page out at its
+ * zoom (one local unit is a screen px at rest), so the same cap reads as
+ * 3 * the page's px per point. Without a page size (a photo) it keeps
+ * Walkthru's own cap.
+ */
+export function suiteHandleScale(screenToLocal: number, pxPerPt: number | null): number {
+  if (!Number.isFinite(screenToLocal) || screenToLocal <= 0) return 1;
+  if (pxPerPt === null || !Number.isFinite(pxPerPt) || pxPerPt <= 0) {
+    return clampHandleScale(screenToLocal);
+  }
+  return Math.min(screenToLocal, SUITE_MAX_INVERSE_SCALE_PT * pxPerPt);
+}
+
+/** How a grabber is drawn. Without `suite` everything stays as before. */
+export type HandleLook = {
+  /** Nightly "suite-match": Survey's rings and hit pads. */
+  suite?: boolean;
+  /**
+   * Suite only: the centre-to-centre gap to the nearest other grabber, in
+   * handle px (local units / the handle scale), so pads tile instead of
+   * overlapping (Survey handleHitPad.js resolveHandleHitPadSize).
+   */
+  spacingPx?: number;
+};
+
+/** Survey handleHitPad.js: mouse pad floor, pen pad, finger pad (CSS px). */
+export const SUITE_HIT_PAD_MOUSE_PX = 20;
+export const SUITE_HIT_PAD_TOUCH_PX = 44;
+const SUITE_HIT_PAD_MARGIN_PX = 4;
+
+/**
+ * Survey resolveHandleHitPadPageSize, in handle px: a mouse gets the grabber
+ * plus 4px each side and never less than 20, a pen 32, a finger 44; each
+ * shrinks to the gap to the next grabber but never below the grabber you see.
+ */
+export function suiteHitPadSize(
+  kind: "mouse" | "pen" | "touch",
+  floorPx: number,
+  spacingPx?: number,
+): number {
+  const floor = Math.max(0, floorPx);
+  const base =
+    kind === "touch"
+      ? SUITE_HIT_PAD_TOUCH_PX
+      : Math.max(
+          kind === "pen" ? HANDLE_HIT_PAD_PEN_PX : SUITE_HIT_PAD_MOUSE_PX,
+          floor + SUITE_HIT_PAD_MARGIN_PX * 2,
+        );
+  if (spacingPx === undefined || !Number.isFinite(spacingPx) || spacingPx <= 0) {
+    return Math.max(base, floor);
+  }
+  return Math.max(floor, Math.min(base, spacingPx));
+}
+
+/**
+ * Survey's pad: one square (corner radius a quarter of its side) or disc,
+ * centred on the grabber, per pointer kind. It rides the same CSS variables
+ * as the old pad, each the reach past the drawn grabber's edge (negative
+ * where the pad is narrower than a pill), plus a corner radius.
+ */
+function suiteHitPadVars(
+  widthPx: number,
+  heightPx: number,
+  floorPx: number,
+  scale: number,
+  shape: "square" | "round",
+  spacingPx?: number,
+): Record<string, string> {
+  const vars: Record<string, string> = {};
+  const kinds = [
+    ["", "mouse"],
+    ["coarse-", "touch"],
+    ["pen-", "pen"],
+  ] as const;
+  for (const [prefix, kind] of kinds) {
+    const size = suiteHitPadSize(kind, floorPx, spacingPx);
+    vars[`--handle-hit-pad-${prefix}x`] = `${((size - widthPx) / 2) * scale}px`;
+    vars[`--handle-hit-pad-${prefix}y`] = `${((size - heightPx) / 2) * scale}px`;
+    vars[`--handle-hit-radius${prefix ? `-${prefix.slice(0, -1)}` : ""}`] = `${
+      (shape === "round" ? size / 2 : size / 4) * scale
+    }px`;
+  }
+  return vars;
+}
+
+function lookScale(rawScale: number, look?: HandleLook): number {
+  if (!look?.suite) return clampHandleScale(rawScale);
+  return Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
+}
+
 /** Survey handleHitPad.js HANDLE_HIT_PAD_PEN_PX: a pen's grab area, CSS px. */
 export const HANDLE_HIT_PAD_PEN_PX = 32;
 /** Survey handleHitPad.js HANDLE_HIT_PAD_FINE_MARGIN_PX. */
@@ -77,9 +191,12 @@ export function cornerHandleStyle(
   point: Point,
   rawScale: number,
   cursor?: string,
+  look?: HandleLook,
 ): CSSProperties {
-  const scale = clampHandleScale(rawScale);
-  const size = CORNER_SIZE_PX * scale;
+  const scale = lookScale(rawScale, look);
+  const sizePx = look?.suite ? SUITE_CORNER_SIZE_PX : CORNER_SIZE_PX;
+  const ringPx = look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX;
+  const size = sizePx * scale;
   return {
     position: "absolute",
     left: point.x - size / 2,
@@ -88,14 +205,16 @@ export function cornerHandleStyle(
     height: size,
     padding: 0,
     boxSizing: "border-box",
-    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
+    border: `${ringPx * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     boxShadow: `0 ${scale}px ${3 * scale}px rgba(0,0,0,0.15)`,
     cursor,
     touchAction: "none",
     zIndex: 66,
-    ...(hitPadVars(4, 4, CORNER_SIZE_PX, CORNER_SIZE_PX, scale) as CSSProperties),
+    ...((look?.suite
+      ? suiteHitPadVars(sizePx, sizePx, HANDLE_RADIUS * 2, scale, "square", look.spacingPx)
+      : hitPadVars(4, 4, CORNER_SIZE_PX, CORNER_SIZE_PX, scale)) as CSSProperties),
   };
 }
 
@@ -104,8 +223,9 @@ export function pointHandleStyle(
   point: Point,
   rawScale: number,
   cursor?: string,
+  look?: HandleLook & { pad?: "square" | "round" },
 ): CSSProperties {
-  const scale = clampHandleScale(rawScale);
+  const scale = lookScale(rawScale, look);
   const size = POINT_SIZE_PX * scale;
   return {
     position: "absolute",
@@ -122,7 +242,9 @@ export function pointHandleStyle(
     cursor,
     touchAction: "none",
     zIndex: 66,
-    ...(hitPadVars(4, 4, POINT_SIZE_PX, POINT_SIZE_PX, scale) as CSSProperties),
+    ...((look?.suite
+      ? suiteHitPadVars(POINT_SIZE_PX, POINT_SIZE_PX, HANDLE_RADIUS * 2, scale, look.pad ?? "square", look.spacingPx)
+      : hitPadVars(4, 4, POINT_SIZE_PX, POINT_SIZE_PX, scale)) as CSSProperties),
   };
 }
 
@@ -130,8 +252,9 @@ export function secondaryHandleStyle(
   point: Point,
   rawScale: number,
   cursor?: string,
+  look?: HandleLook,
 ): CSSProperties {
-  const scale = clampHandleScale(rawScale);
+  const scale = lookScale(rawScale, look);
   const size = SECONDARY_SIZE_PX * scale;
   return {
     position: "absolute",
@@ -148,7 +271,10 @@ export function secondaryHandleStyle(
     cursor,
     touchAction: "none",
     zIndex: 66,
-    ...(hitPadVars(5.25, 5.25, SECONDARY_SIZE_PX, SECONDARY_SIZE_PX, scale) as CSSProperties),
+    // Survey sizes the bend handle's pad like a line end's (floor 11px).
+    ...((look?.suite
+      ? suiteHitPadVars(SECONDARY_SIZE_PX, SECONDARY_SIZE_PX, HANDLE_RADIUS * 2, scale, "square", look.spacingPx)
+      : hitPadVars(5.25, 5.25, SECONDARY_SIZE_PX, SECONDARY_SIZE_PX, scale)) as CSSProperties),
   };
 }
 
@@ -156,9 +282,11 @@ export function secondaryHandleStyle(
 export function addVertexHandleStyle(
   point: Point,
   rawScale: number,
+  look?: HandleLook,
 ): CSSProperties {
-  const scale = clampHandleScale(rawScale);
-  const size = ADD_VERTEX_SIZE_PX * scale;
+  const scale = lookScale(rawScale, look);
+  const sizePx = look?.suite ? SUITE_ADD_VERTEX_SIZE_PX : ADD_VERTEX_SIZE_PX;
+  const size = sizePx * scale;
   return {
     position: "absolute",
     left: point.x - size / 2,
@@ -169,18 +297,44 @@ export function addVertexHandleStyle(
     display: "grid",
     placeItems: "center",
     boxSizing: "border-box",
-    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
+    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     color: HANDLE_RING,
     cursor: "crosshair",
     touchAction: "none",
     zIndex: 66,
-    ...(hitPadVars(5.5, 5.5, ADD_VERTEX_SIZE_PX, ADD_VERTEX_SIZE_PX, scale) as CSSProperties),
+    // Survey: the "+" catches presses on a disc as big as a corner's pad.
+    ...((look?.suite
+      ? suiteHitPadVars(sizePx, sizePx, HANDLE_RADIUS * 2, scale, "round", look.spacingPx)
+      : hitPadVars(5.5, 5.5, ADD_VERTEX_SIZE_PX, ADD_VERTEX_SIZE_PX, scale)) as CSSProperties),
   };
 }
 
-export function AddVertexGlyph() {
+export function AddVertexGlyph({ suite = false }: { suite?: boolean } = {}) {
+  if (suite) {
+    // Drawn in handle px: the white core is 7.25 across, the arms 1.925 long.
+    const core = SUITE_ADD_VERTEX_SIZE_PX - SUITE_FRAME_RING_PX * 2;
+    const c = core / 2;
+    const at = (value: number) => Math.round(value * 1000) / 1000;
+    const arm = SUITE_ADD_VERTEX_ARM_PX;
+    return (
+      <svg
+        viewBox={`0 0 ${core} ${core}`}
+        aria-hidden="true"
+        data-add-vertex-glyph="suite"
+        style={{ width: "100%", height: "100%", display: "block", pointerEvents: "none" }}
+        fill="none"
+      >
+        <path
+          d={`M${at(c - arm)} ${c} H${at(c + arm)} M${c} ${at(c - arm)} V${at(c + arm)}`}
+          stroke="currentColor"
+          strokeWidth={SUITE_FRAME_RING_PX}
+          strokeLinecap="butt"
+        />
+      </svg>
+    );
+  }
   return (
     <svg
       viewBox="0 0 10 10"
@@ -203,10 +357,13 @@ export function edgeHandleStyle(
   axis: "h" | "v",
   rawScale: number,
   cursor?: string,
+  look?: HandleLook,
 ): CSSProperties {
-  const scale = clampHandleScale(rawScale);
-  const width = (axis === "h" ? PILL_LONG_PX : PILL_SHORT_PX) * scale;
-  const height = (axis === "h" ? PILL_SHORT_PX : PILL_LONG_PX) * scale;
+  const scale = lookScale(rawScale, look);
+  const longPx = look?.suite ? SUITE_PILL_LONG_PX : PILL_LONG_PX;
+  const shortPx = look?.suite ? SUITE_PILL_SHORT_PX : PILL_SHORT_PX;
+  const width = (axis === "h" ? longPx : shortPx) * scale;
+  const height = (axis === "h" ? shortPx : longPx) * scale;
   const padX = axis === "h" ? 4 : 5.5;
   const padY = axis === "h" ? 5.5 : 4;
   return {
@@ -217,20 +374,28 @@ export function edgeHandleStyle(
     height,
     padding: 0,
     boxSizing: "border-box",
-    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
-    borderRadius: (PILL_SHORT_PX / 2) * scale,
+    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${HANDLE_RING}`,
+    borderRadius: (shortPx / 2) * scale,
     background: HANDLE_FILL,
     boxShadow: `0 ${2 * scale}px ${4 * scale}px rgba(0,0,0,0.15)`,
     cursor: cursor ?? (axis === "h" ? "ns-resize" : "ew-resize"),
     touchAction: "none",
     zIndex: 66,
-    ...(hitPadVars(padX, padY, width / scale, height / scale, scale) as CSSProperties),
+    // Survey: an edge pill shares the corners' square pad.
+    ...((look?.suite
+      ? suiteHitPadVars(width / scale, height / scale, HANDLE_RADIUS * 2, scale, "square", look.spacingPx)
+      : hitPadVars(padX, padY, width / scale, height / scale, scale)) as CSSProperties),
   };
 }
 
-export function rotateHandleStyle(center: Point, rawScale: number): CSSProperties {
-  const scale = clampHandleScale(rawScale);
-  const size = ROTATE_SIZE_PX * scale;
+export function rotateHandleStyle(
+  center: Point,
+  rawScale: number,
+  look?: HandleLook,
+): CSSProperties {
+  const scale = lookScale(rawScale, look);
+  const sizePx = look?.suite ? SUITE_ROTATE_SIZE_PX : ROTATE_SIZE_PX;
+  const size = sizePx * scale;
   return {
     position: "absolute",
     left: center.x - size / 2,
@@ -241,7 +406,7 @@ export function rotateHandleStyle(center: Point, rawScale: number): CSSPropertie
     display: "grid",
     placeItems: "center",
     boxSizing: "border-box",
-    border: `${HANDLE_RING_WIDTH_PX * scale}px solid ${HANDLE_RING}`,
+    border: `${(look?.suite ? SUITE_FRAME_RING_PX : HANDLE_RING_WIDTH_PX) * scale}px solid ${HANDLE_RING}`,
     borderRadius: "999px",
     background: HANDLE_FILL,
     color: "#000000",
@@ -251,7 +416,10 @@ export function rotateHandleStyle(center: Point, rawScale: number): CSSPropertie
     zIndex: 66,
     // The glyph is 70% of the circle, as Survey draws it.
     ["--rotate-glyph" as string]: `${14 * scale}px`,
-    ...(hitPadVars(4, 4, ROTATE_SIZE_PX, ROTATE_SIZE_PX, scale) as CSSProperties),
+    // Survey caps the rotate pad at the gap to the frame (floor: the 20px dot).
+    ...((look?.suite
+      ? suiteHitPadVars(sizePx, sizePx, ROTATE_RADIUS * 2, scale, "square", look.spacingPx)
+      : hitPadVars(4, 4, ROTATE_SIZE_PX, ROTATE_SIZE_PX, scale)) as CSSProperties),
   };
 }
 

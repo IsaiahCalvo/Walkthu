@@ -11,6 +11,7 @@ import {
   HANDLE_RING,
 } from "./selection/selection-handle-look";
 import { getAdaptiveSelectionHandleSpec } from "./selection/selection-handle-visibility";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { importedDashArray, type ImportedLineStyle } from "@/lib/imported-shape-line-style";
 import { hasImportedPaint, importedPaintPaths, resolveImportedPaint, supportsImportedPaint } from "./selection/imported-mark-paint";
 import { SelectionQuickBar, type QuickBarMark, type QuickBarStylePatch } from "./selection/selection-quick-bar";
@@ -419,6 +420,9 @@ export function PdfImportedAnnotationSelectionBox({
     window.addEventListener("resize",measure);
     return () => {observer.disconnect();window.removeEventListener("resize",measure);};
   },[]);
+  // Nightly "suite-match": Survey's 1px frame rings, its pads and hover grow,
+  // and the frame stepping out of sight while the mark is held.
+  const suite = useWebFeatureOn("suite-match");
   const visualScale = clampHandleScale(inverseScale);
   const pad = 2 * visualScale;
   const isCloud = mark?.lineStyle === "cloud";
@@ -428,7 +432,9 @@ export function PdfImportedAnnotationSelectionBox({
     screenToLocalScale: inverseScale,
     padding: pad,
     alwaysAllHandles: isCloud,
+    suite,
   });
+  const held = suite && Boolean(capturedHandle);
   const modeToKey: Record<Exclude<ImportedAnnotationDragMode, "move" | "rotate">, "tl" | "mt" | "tr" | "mr" | "br" | "mb" | "bl" | "ml"> = {
     "resize-nw": "tl",
     "resize-n": "mt",
@@ -464,6 +470,14 @@ export function PdfImportedAnnotationSelectionBox({
   };
   const frameW = selectedBox.width + pad * 2;
   const frameH = selectedBox.height + pad * 2;
+  const resizeSpacing = (() => {
+    const shortest = Math.min(frameW, frameH);
+    if (!suite || !(shortest > 0)) return undefined;
+    if (handleSpec.resizeHandles.length >= 8) return shortest / 2 / visualScale;
+    if (handleSpec.resizeHandles.length >= 2) return shortest / visualScale;
+    return undefined;
+  })();
+  const frameLook = suite ? { suite: true, spacingPx: resizeSpacing } : undefined;
   return (
     <div
       ref={ref}
@@ -497,6 +511,7 @@ export function PdfImportedAnnotationSelectionBox({
           top: frameTop,
           pointerEvents: "none",
           overflow: "visible",
+          ...(held ? { opacity: 0 } : null),
         }}
       >
         <rect
@@ -521,8 +536,8 @@ export function PdfImportedAnnotationSelectionBox({
         const cursor = resizeHandleCursor(handle.mode, selectedAnnotation.rotation);
         const style =
           !isCorner && !edgeAsDot
-            ? edgeHandleStyle(point, isHorizontalEdge ? "h" : "v", visualScale, cursor)
-            : cornerHandleStyle(point, visualScale, cursor);
+            ? edgeHandleStyle(point, isHorizontalEdge ? "h" : "v", visualScale, cursor, frameLook)
+            : cornerHandleStyle(point, visualScale, cursor, frameLook);
         return (
           <button
             key={handle.mode}
@@ -530,10 +545,12 @@ export function PdfImportedAnnotationSelectionBox({
             aria-label={`Resize imported PDF annotation ${handle.mode}`}
             data-pdf-imported-annotation-handle={handle.mode}
             data-edge-handle-shape={!isCorner && edgeAsDot ? "dot" : undefined}
+            data-suite-handle={suite ? "" : undefined}
             className="selection-handle-hit"
             style={{
               ...style,
               pointerEvents: "auto",
+              ...(held ? { opacity: 0 } : null),
             }}
             onPointerDown={(e) => startDrag(e, selectedAnnotation, handle.mode)}
             onPointerMove={moveDrag}
@@ -548,6 +565,7 @@ export function PdfImportedAnnotationSelectionBox({
         onAngle={onAngle}
         aria-label="Rotate imported PDF annotation"
         data-pdf-imported-annotation-rotation-handle
+        data-suite-handle={suite ? "" : undefined}
         className="selection-handle-hit"
         style={{
           ...rotateHandleStyle(
@@ -556,10 +574,12 @@ export function PdfImportedAnnotationSelectionBox({
               y: frameTop - handleSpec.rotationOffset,
             },
             visualScale,
+            suite ? { suite: true, spacingPx: handleSpec.rotationOffset / visualScale } : undefined,
           ),
           cursor: ROTATE_HANDLE_CURSOR,
           pointerEvents: "auto",
           touchAction: "none",
+          ...(held ? { opacity: 0 } : null),
         }}
         onPointerDown={(e) => startDrag(e, selectedAnnotation, "rotate")}
         onPointerMove={moveDrag}
