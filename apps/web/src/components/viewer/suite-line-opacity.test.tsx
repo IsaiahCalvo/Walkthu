@@ -39,6 +39,16 @@ afterEach(() => {
 describe("line and arrow opacity rules", () => {
   it("covers the Line and Arrow tools only", () => {
     expect([...LINE_OPACITY_TOOLS]).toEqual(["shape-line", "shape-arrow"]);
+    // New marks take the armed pill's stroke opacity: lines, arrows and the
+    // shapes with a Border opacity pill.
+    expect([...DRAWN_OPACITY_TOOLS]).toEqual([
+      "shape-line",
+      "shape-arrow",
+      "shape-rect",
+      "shape-ellipse",
+      "shape-polygon",
+      "shape-cloud",
+    ]);
     expect(DRAWN_OPACITY_TOOLS.has("shape-polyline")).toBe(false);
     expect(DRAWN_OPACITY_TOOLS.has("measure-length")).toBe(false);
     expect(DRAWN_OPACITY_TOOLS.has("pen")).toBe(false);

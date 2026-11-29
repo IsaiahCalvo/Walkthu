@@ -2581,14 +2581,17 @@ function PageStrokeOverlay({
         frame: { width: pageRect.w, height: pageRect.h },
       });
       if (!stroke) return;
+      // Nightly "suite-match": a polygon or cloud is drawn at its Border
+      // opacity, as in Survey (suite-opacity.ts).
+      const drawn = withDrawnOpacity(stroke, draft.tool, penStyle.opacity, suiteMatch);
       onTextCreate({
         pageKey,
         floorId,
         pageIndex,
         kind: "pen",
-        points: stroke.points,
+        points: drawn.points,
         pointerId: -1,
-        shapeStroke: stroke,
+        shapeStroke: drawn,
       });
     },
     [
@@ -2610,8 +2613,10 @@ function PageStrokeOverlay({
       penStyle.lineStyle,
       penStyle.startArrowhead,
       penStyle.widthPx,
+      penStyle.opacity,
       hatchOn,
       curveOn,
+      suiteMatch,
       saveMeasurement,
       setPathDraft,
     ],
@@ -3372,7 +3377,8 @@ function PageStrokeOverlay({
             hatch: hatchOn ? penStyle.hatch : undefined,
           });
           // Nightly "suite-match": a line or arrow is drawn at its Opacity
-          // pill's value, as in Survey (suite-opacity.ts).
+          // pill's value, a shape at its Border opacity, as in Survey
+          // (suite-opacity.ts).
           const drawn = shapeStroke
             ? withDrawnOpacity(shapeStroke, stroke.shapeTool!, penStyle.opacity, suiteMatch)
             : null;

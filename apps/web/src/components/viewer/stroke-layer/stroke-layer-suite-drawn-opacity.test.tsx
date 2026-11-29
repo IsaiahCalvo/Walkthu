@@ -18,8 +18,9 @@ vi.mock("@/app/actions/annotation-actions", () => ({
 }));
 
 // Nightly "suite-match": a line or arrow is drawn at its Opacity pill's
-// value (suite-opacity.ts withDrawnOpacity); flag off, at 100% as before.
-describe("StrokeLayer line and arrow opacity (suite-match)", () => {
+// value, a shape at its Border opacity (suite-opacity.ts withDrawnOpacity);
+// flag off, at 100% as before.
+describe("StrokeLayer drawn opacity (suite-match)", () => {
   beforeEach(() => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -84,12 +85,16 @@ describe("StrokeLayer line and arrow opacity (suite-match)", () => {
     flags.clear();
     getStrokeStyleStore().setToolStyle("shape-line", { opacity: 1 });
     getStrokeStyleStore().setToolStyle("shape-arrow", { opacity: 1 });
+    getStrokeStyleStore().setToolStyle("shape-rect", { opacity: 1 });
+    getStrokeStyleStore().setToolStyle("shape-polygon", { opacity: 1 });
     vi.clearAllMocks();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  async function drawWith(tool: "shape-line" | "shape-arrow") {
+  type DrawTool = "shape-line" | "shape-arrow" | "shape-rect" | "shape-polygon" | "shape-polyline";
+
+  async function mount(tool: DrawTool) {
     render(
       <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
         <div data-testid="viewer-viewport">
@@ -108,11 +113,15 @@ describe("StrokeLayer line and arrow opacity (suite-match)", () => {
     await act(async () => {
       await Promise.resolve();
     });
-    const svg = await waitFor(() => {
+    return waitFor(() => {
       const element = document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]');
       expect(element).not.toBeNull();
       return element!;
     });
+  }
+
+  async function drawWith(tool: DrawTool) {
+    const svg = await mount(tool);
     fireEvent.pointerDown(svg, { pointerId: 4, clientX: 100, clientY: 100 });
     fireEvent.pointerMove(svg, { pointerId: 4, clientX: 800, clientY: 350 });
     fireEvent.pointerUp(svg, { pointerId: 4, clientX: 800, clientY: 350 });
@@ -131,6 +140,48 @@ describe("StrokeLayer line and arrow opacity (suite-match)", () => {
   it("saves the line at 100% with the flag off, as before", async () => {
     getStrokeStyleStore().setToolStyle("shape-line", { opacity: 0.5 });
     const input = await drawWith("shape-line");
+    expect(input.stroke.opacity).toBe(1);
+  });
+
+  function click(svg: SVGSVGElement, x: number, y: number) {
+    fireEvent.pointerDown(svg, { pointerId: 1, button: 0, clientX: x, clientY: y });
+    fireEvent.pointerUp(svg, { pointerId: 1, button: 0, clientX: x, clientY: y });
+  }
+
+  it("saves a rectangle at its Border opacity", async () => {
+    flags.add("suite-match");
+    getStrokeStyleStore().setToolStyle("shape-rect", { opacity: 0.75 });
+    const input = await drawWith("shape-rect");
+    expect(input.stroke.shape.kind).toBe("rect");
+    expect(input.stroke.opacity).toBe(0.75);
+  });
+
+  it("saves a polygon at its Border opacity, and a polyline at 100%", async () => {
+    flags.add("suite-match");
+    getStrokeStyleStore().setToolStyle("shape-polygon", { opacity: 0.25 });
+    let svg = await mount("shape-polygon");
+    click(svg, 100, 100);
+    click(svg, 500, 100);
+    click(svg, 500, 400);
+    click(svg, 104, 102);
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    expect(createAnnotationAction.mock.calls[0]![0].stroke.opacity).toBe(0.25);
+
+    cleanup();
+    createAnnotationAction.mockClear();
+    getStrokeStyleStore().setToolStyle("shape-polyline", { opacity: 0.25 });
+    svg = await mount("shape-polyline");
+    click(svg, 100, 100);
+    click(svg, 400, 100);
+    click(svg, 400, 100);
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    expect(createAnnotationAction.mock.calls[0]![0].stroke.opacity).toBe(1);
+    getStrokeStyleStore().setToolStyle("shape-polyline", { opacity: 1 });
+  });
+
+  it("saves shapes at 100% with the flag off, as before", async () => {
+    getStrokeStyleStore().setToolStyle("shape-rect", { opacity: 0.5 });
+    const input = await drawWith("shape-rect");
     expect(input.stroke.opacity).toBe(1);
   });
 });

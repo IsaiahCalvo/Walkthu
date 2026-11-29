@@ -7,10 +7,17 @@ export const LINE_OPACITY_TOOLS: ReadonlySet<string> = new Set(["shape-line", "s
 
 /**
  * Tools whose armed opacity pill sets the stroke opacity a new mark is drawn
- * with: Line and Arrow (Opacity). Survey draws them at the opacity the pill
- * shows (buildLineCommitJSON).
+ * with: Line and Arrow (Opacity), and the shapes (Border opacity). Survey
+ * draws these at the opacity the pill shows (buildLineCommitJSON,
+ * buildBoundaryShapeCommitJSON, buildPolyShapeCommitJSON).
  */
-export const DRAWN_OPACITY_TOOLS: ReadonlySet<string> = new Set([...LINE_OPACITY_TOOLS]);
+export const DRAWN_OPACITY_TOOLS: ReadonlySet<string> = new Set([
+  ...LINE_OPACITY_TOOLS,
+  "shape-rect",
+  "shape-ellipse",
+  "shape-polygon",
+  "shape-cloud",
+]);
 
 /** A picked plain line or arrow (not a polyline, not a measurement). */
 export function isPickedLine(selection: { shapeKind?: string; measure?: boolean; textKind?: string }): boolean {
