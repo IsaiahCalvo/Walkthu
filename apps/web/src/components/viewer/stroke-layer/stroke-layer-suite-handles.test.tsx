@@ -146,7 +146,7 @@ describe("StrokeLayer selection chrome (Nightly suite-match)", () => {
     expect(handle("tl")!.style.opacity).toBe("");
   });
 
-  it("puts one 0.6 frame round a group pick and no grabbers on its members", async () => {
+  it("puts one 0.6 frame round a group pick, with Survey's group grabbers on it", async () => {
     await pick([rectMark(A, 0.1, 0.1, 0.2, 0.2), rectMark(B, 0.5, 0.5, 0.7, 0.7)], A);
     click(hitOf(B), { shiftKey: true });
     const group = await waitFor(() => {
@@ -160,9 +160,111 @@ describe("StrokeLayer selection chrome (Nightly suite-match)", () => {
     expect(Number(group.getAttribute("y"))).toBeCloseTo(48);
     expect(Number(group.getAttribute("width"))).toBeCloseTo(604);
     expect(Number(group.getAttribute("height"))).toBeCloseTo(304);
+    // The grabbers sit on the group frame, not on any one member.
+    const tl = handle("tl")!;
+    expect(px(tl.style.left) + px(tl.style.width) / 2).toBeCloseTo(98);
+    expect(px(tl.style.top) + px(tl.style.height) / 2).toBeCloseTo(48);
+    expect(document.querySelectorAll('[data-selection-handle="tl"]')).toHaveLength(1);
+    expect(handle("rotate")!.hasAttribute("data-group-selection-handle")).toBe(true);
+    expect(frameRect().getAttribute("stroke")).toBe("none");
+  });
+
+  it("resizes a group pick from its corner: one save for every member", async () => {
+    await pick([rectMark(A, 0.1, 0.1, 0.2, 0.2), rectMark(B, 0.5, 0.5, 0.7, 0.7)], A);
+    click(hitOf(B), { shiftKey: true });
+    await waitFor(() => expect(handle("br")).not.toBeNull());
+    const { mutateSavedAnnotationsAction } = await import("@/app/actions/annotation-actions");
+    vi.mocked(mutateSavedAnnotationsAction).mockClear();
+    const br = handle("br")!;
+    // Union (100,50)-(700,350); drag its corner back by half.
+    fireEvent.pointerDown(br, { pointerId: 3, button: 0, clientX: 702, clientY: 352 });
+    fireEvent.pointerMove(br, { pointerId: 3, clientX: 402, clientY: 202 });
+    fireEvent.pointerUp(br, { pointerId: 3, clientX: 402, clientY: 202 });
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    const { operations } = vi.mocked(mutateSavedAnnotationsAction).mock.calls[0]![0] as {
+      operations: Array<{ annotationId: string; stroke: { points: Array<{ xPct: number; yPct: number }> } }>;
+    };
+    const byId = new Map(operations.map((operation) => [operation.annotationId, operation.stroke.points]));
+    expect(byId.size).toBe(2);
+    // A: (100,50)-(200,100) -> (100,50)-(150,75); B: (500,250)-(700,350) -> (300,150)-(400,200).
+    expect(byId.get(A)![2]).toEqual({ xPct: 0.15, yPct: 0.15 });
+    expect(byId.get(B)![0]).toEqual({ xPct: 0.3, yPct: 0.3 });
+    expect(byId.get(B)![2]).toEqual({ xPct: 0.4, yPct: 0.4 });
+  });
+
+  it("turns a group pick about its centre with the rotate grabber", async () => {
+    await pick([rectMark(A, 0.4, 0.3, 0.5, 0.4), rectMark(B, 0.55, 0.5, 0.6, 0.6)], A);
+    click(hitOf(B), { shiftKey: true });
+    await waitFor(() => expect(handle("rotate")).not.toBeNull());
+    const { mutateSavedAnnotationsAction } = await import("@/app/actions/annotation-actions");
+    vi.mocked(mutateSavedAnnotationsAction).mockClear();
+    const rotate = handle("rotate")!;
+    // Union (400,150)-(600,300), centre (500,225): a quarter turn clockwise.
+    const startY = px(rotate.style.top) + px(rotate.style.height) / 2;
+    fireEvent.pointerDown(rotate, { pointerId: 4, button: 0, clientX: 500, clientY: startY });
+    fireEvent.pointerMove(rotate, { pointerId: 4, clientX: 500 + (225 - startY), clientY: 225 });
+    fireEvent.pointerUp(rotate, { pointerId: 4, clientX: 500 + (225 - startY), clientY: 225 });
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    const { operations } = vi.mocked(mutateSavedAnnotationsAction).mock.calls[0]![0] as {
+      operations: Array<{ annotationId: string; stroke: { rotationDeg?: number; points: Array<{ xPct: number; yPct: number }> } }>;
+    };
+    expect(operations).toHaveLength(2);
+    for (const operation of operations) expect(operation.stroke.rotationDeg).toBe(90);
+    const a = operations.find((operation) => operation.annotationId === A)!;
+    // (400,150) about (500,225) by 90 degrees -> (575,125).
+    expect(a.stroke.points[0]!.xPct).toBeCloseTo(0.575);
+    expect(a.stroke.points[0]!.yPct).toBeCloseTo(0.25);
+  });
+
+  it("keeps a group with a locked member move-only", async () => {
+    await pick(
+      [mark(A, ring(0.1, 0.1, 0.2, 0.2), { shape: { kind: "rect" }, locked: true }), rectMark(B, 0.5, 0.5, 0.7, 0.7)],
+      A,
+    );
+    click(hitOf(B), { shiftKey: true });
+    await waitFor(() => expect(document.querySelector("[data-stroke-group-selection] rect")).not.toBeNull());
     expect(handle("tl")).toBeNull();
     expect(handle("rotate")).toBeNull();
-    expect(frameRect().getAttribute("stroke")).toBe("none");
+  });
+
+  it("moves the pick from anywhere in its box while Cmd / Ctrl is held", async () => {
+    await pick([rectMark(A, 0.1, 0.1, 0.3, 0.3)], A);
+    expect(document.querySelector("[data-modifier-move-zone]")).toBeNull();
+    fireEvent.keyDown(window, { key: "Control", ctrlKey: true });
+    const zone = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>("[data-modifier-move-zone]");
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    // The rectangle (100,50)-(300,150), 4 screen px clear.
+    expect(px(zone.style.left)).toBeCloseTo(96);
+    expect(px(zone.style.width)).toBeCloseTo(208);
+    expect(zone.style.zIndex).toBe("65");
+    const { mutateSavedAnnotationsAction } = await import("@/app/actions/annotation-actions");
+    vi.mocked(mutateSavedAnnotationsAction).mockClear();
+    fireEvent.pointerDown(zone, { pointerId: 5, button: 0, clientX: 200, clientY: 100, ctrlKey: true });
+    // Let go of the key mid-drag (move, not copy): the zone keeps the drag.
+    fireEvent.keyUp(window, { key: "Control", ctrlKey: false });
+    fireEvent.pointerMove(zone, { pointerId: 5, clientX: 250, clientY: 100 });
+    fireEvent.pointerUp(zone, { pointerId: 5, clientX: 250, clientY: 100 });
+    await waitFor(() => expect(mutateSavedAnnotationsAction).toHaveBeenCalledTimes(1));
+    const { operations } = vi.mocked(mutateSavedAnnotationsAction).mock.calls[0]![0] as {
+      operations: Array<{ annotationId: string; stroke: { points: Array<{ xPct: number; yPct: number }> } }>;
+    };
+    expect(operations[0]!.stroke.points[0]).toEqual({ xPct: 0.15, yPct: 0.1 });
+    await waitFor(() => expect(document.querySelector("[data-modifier-move-zone]")).toBeNull());
+  });
+
+  it("frames a cloud on the hull of its crowns", async () => {
+    await pick([mark(A, ring(0.1, 0.1, 0.3, 0.3), { shape: { kind: "rect" }, lineStyle: "cloud" })], A);
+    const rect = frameRect();
+    expect(rect.getAttribute("stroke")).toBe("#4a90e2");
+    // The crowns bulge past the drawn box (100,50)-(300,150), and the frame
+    // clears them by 1.5 stroke widths: well outside the old 2-point pad.
+    expect(Number(rect.getAttribute("x"))).toBeLessThan(100 - 2 - 6);
+    expect(Number(rect.getAttribute("y"))).toBeLessThan(50 - 2 - 6);
+    const tl = handle("tl")!;
+    expect(px(tl.style.left) + px(tl.style.width) / 2).toBeCloseTo(Number(rect.getAttribute("x")));
   });
 
   it("hides the resize grabbers but keeps rotate while Cmd / Ctrl is held", async () => {
@@ -173,6 +275,17 @@ describe("StrokeLayer selection chrome (Nightly suite-match)", () => {
     expect(handle("rotate")).not.toBeNull();
     fireEvent.keyUp(window, { key: "Control", ctrlKey: false });
     await waitFor(() => expect(handle("tl")).not.toBeNull());
+  });
+
+  it("adds no group grabbers or move zone with the flag off", async () => {
+    window.localStorage.setItem("walkthrough.flag.suite-match", "0");
+    await pick([rectMark(A, 0.1, 0.1, 0.2, 0.2), rectMark(B, 0.5, 0.5, 0.7, 0.7)], A);
+    click(hitOf(B), { shiftKey: true });
+    fireEvent.keyDown(window, { key: "Control", ctrlKey: true });
+    await act(async () => {});
+    expect(document.querySelector("[data-stroke-group-selection]")).toBeNull();
+    expect(document.querySelector("[data-group-selection-handle]")).toBeNull();
+    expect(document.querySelector("[data-modifier-move-zone]")).toBeNull();
   });
 
   it("keeps today's chrome with the flag off", async () => {

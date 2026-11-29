@@ -180,10 +180,10 @@ describe("Nightly suite-match: which marks get a frame", () => {
     expect(suiteSelectionFrame(stroke({ shape: { kind: "rect" }, lineStyle: "cloud" }))).toEqual(framed);
   });
 
-  it("draws no frame on a text highlight", () => {
+  it("frames a text highlight round its words, as Survey does a highlight with no range model", () => {
     expect(
-      suiteSelectionFrame(stroke({ textMarkup: { kind: "highlight" } as CanonicalAnnotationStroke["textMarkup"] })).frame,
-    ).toBe(false);
+      suiteSelectionFrame(stroke({ textMarkup: { kind: "highlight" } as CanonicalAnnotationStroke["textMarkup"] })),
+    ).toEqual({ edgeOnly: true, padPt: 2, frame: true });
   });
 
   it("puts one box round every picked mark, turned marks included", () => {
