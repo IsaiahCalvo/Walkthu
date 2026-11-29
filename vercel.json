@@ -1,17 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build:vercel",
   "installCommand": "npm install",
   "framework": null,
   "regions": [
     "iad1"
-  ],
-  "outputDirectory": "apps/web/dist",
-  "rewrites": [
-    {
-      "source": "/((?!api(?:/|$)|assets(?:/|$)|.*\\..*).*)",
-      "destination": "/index.html"
-    }
   ],
   "git": {
     "deploymentEnabled": {
