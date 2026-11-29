@@ -15,7 +15,7 @@ import {
 } from "./pdf-export-shared";
 import { pdfNumberToken as n } from "./appearance-stream";
 import { unicodeTextImage } from "./unicode-text-appearance";
-import { textBoxFrame } from "@/lib/text-format";
+import { textBoxFrame, textFont } from "@/lib/text-format";
 import {
   cloudCommands,
   cloudFillCommands,
@@ -31,15 +31,16 @@ export function getStandardTextFont(
 ): PDFFont {
   const f = annotation.format,
     index = (f?.bold ? 1 : 0) + (f?.italic ? 2 : 0);
+  const pdfFamily = textFont(f).pdf;
   const names =
-    f?.fontFamily === "Times"
+    pdfFamily === "TiRo"
       ? [
           StandardFonts.TimesRoman,
           StandardFonts.TimesRomanBold,
           StandardFonts.TimesRomanItalic,
           StandardFonts.TimesRomanBoldItalic,
         ]
-      : f?.fontFamily === "Courier"
+      : pdfFamily === "Cour"
         ? [
             StandardFonts.Courier,
             StandardFonts.CourierBold,
@@ -60,6 +61,94 @@ export function getStandardTextFont(
   return font;
 }
 
+function sanitizeForPdfFont(value: string, font: PDFFont): { safeValue: string; needBrowserFont: boolean } {
+  const supported = new Set(font.getCharacterSet());
+  const needBrowserFont = [...value].some(
+    (char) => char !== "\n" && char !== "\r" && !supported.has(char.codePointAt(0)!),
+  );
+  const safeValue = needBrowserFont
+    ? [...value]
+        .map((char) =>
+          char === "\n" || char === "\r" || supported.has(char.codePointAt(0)!) ? char : "?",
+        )
+        .join("")
+    : value;
+  return { safeValue, needBrowserFont };
+}
+
+/**
+ * Splits any single non-whitespace word wider than `availableWidth` across
+ * lines so `layoutMultilineText` matches CSS `overflow-wrap: break-word`
+ * instead of clipping a long unbroken token horizontally.
+ */
+function breakOverlongWordsForPdfFont(
+  value: string,
+  font: PDFFont,
+  fontSize: number,
+  availableWidth: number,
+): string {
+  const maxW = Math.max(1, availableWidth);
+  return value
+    .split(/\r?\n/)
+    .map((paragraph) =>
+      paragraph
+        .split(/(\s+)/)
+        .map((token) => {
+          if (!token || /^\s+$/.test(token)) return token;
+          if (font.widthOfTextAtSize(token, fontSize) <= maxW) return token;
+          const chunks: string[] = [];
+          let piece = "";
+          for (const ch of token) {
+            if (piece.length > 0 && font.widthOfTextAtSize(piece + ch, fontSize) > maxW) {
+              chunks.push(piece);
+              piece = ch;
+            } else {
+              piece += ch;
+            }
+          }
+          if (piece) chunks.push(piece);
+          return chunks.join("\n");
+        })
+        .join(""),
+    )
+    .join("\n");
+}
+
+/**
+ * Returns the minimum box height (in PDF points) needed so EVERY wrapped line
+ * fits cleanly inside both our baked /AP stream and any viewer's /Contents
+ * FreeText re-layout without clipping the last line or its descenders.
+ */
+export function measureFreeTextRequiredHeightPt(
+  a: ExportText,
+  font: PDFFont,
+  boxW: number,
+  fontSize: number,
+  pad: number,
+): number {
+  const availableWidth = Math.max(1, boxW - 2 * pad);
+  const { safeValue } = sanitizeForPdfFont(a.value, font);
+  const prepared = breakOverlongWordsForPdfFont(safeValue, font, fontSize, availableWidth);
+  const layout = layoutMultilineText(prepared, {
+    font,
+    fontSize,
+    alignment: TextAlignment.Left,
+    bounds: {
+      x: pad,
+      y: pad,
+      width: availableWidth,
+      height: 100_000,
+    },
+  });
+  const lineCount = Math.max(1, layout.lines.length);
+  const fullGlyphHeight = font.heightAtSize(fontSize, { descender: true });
+  const ascentHeight = font.heightAtSize(fontSize, { descender: false });
+  const descenderPt = Math.max(fontSize * 0.25, fullGlyphHeight - ascentHeight);
+  const apRequired = lineCount * layout.lineHeight + descenderPt + 2 * pad;
+  const viewerRequired = lineCount * (fontSize * 1.25) + 2 * pad + fontSize * 0.3;
+  return Math.max(apRequired, viewerRequired);
+}
+
 export function layoutFreeTextCommands(
   a: ExportText,
   ctx: AdapterContext,
@@ -76,11 +165,7 @@ export function layoutFreeTextCommands(
       : format?.textAlign === "right"
         ? TextAlignment.Right
         : TextAlignment.Left;
-  const supported = new Set(font.getCharacterSet());
-  const needBrowserFont = [...a.value].some(
-    (char) =>
-      char !== "\n" && char !== "\r" && !supported.has(char.codePointAt(0)!),
-  );
+  const { safeValue, needBrowserFont } = sanitizeForPdfFont(a.value, font);
   const image =
     needBrowserFont && typeof OffscreenCanvas !== "undefined"
       ? unicodeTextImage(ctx.pdfDoc, a, w, h, fontSize, pad)
@@ -91,23 +176,16 @@ export function layoutFreeTextCommands(
       image,
     };
   }
-  const safeValue = needBrowserFont
-    ? [...a.value]
-        .map((char) =>
-          char === "\n" || char === "\r" || supported.has(char.codePointAt(0)!)
-            ? char
-            : "?",
-        )
-        .join("")
-    : a.value;
-  const layout = layoutMultilineText(safeValue, {
+  const availableWidth = Math.max(1, w - 2 * pad);
+  const prepared = breakOverlongWordsForPdfFont(safeValue, font, fontSize, availableWidth);
+  const layout = layoutMultilineText(prepared, {
     font,
     fontSize,
     alignment,
     bounds: {
       x: pad,
       y: pad,
-      width: Math.max(1, w - 2 * pad),
+      width: availableWidth,
       height: Math.max(1, h - 2 * pad),
     },
   });
@@ -165,14 +243,25 @@ function rotatedBorderDash(lineStyle: string | undefined, w: number): string {
 }
 
 export function rotatedTextAppearance(a: ExportText, ctx: AdapterContext) {
-  const corners = a.corners?.map((p) =>
+  const rawCorners = a.corners?.map((p) =>
     pctPointToPdfPoint(p, ctx.media, ctx.rotation),
   );
-  if (corners?.length !== 4) return null;
-  const [tl, tr, , bl] = corners;
+  if (rawCorners?.length !== 4) return null;
+  const [tl, tr, brRaw, blRaw] = rawCorners;
   const w = Math.hypot(tr!.x - tl!.x, tr!.y - tl!.y),
-    h = Math.hypot(tl!.x - bl!.x, tl!.y - bl!.y);
-  if (w <= 0 || h <= 0) return null;
+    rawH = Math.hypot(tl!.x - blRaw!.x, tl!.y - blRaw!.y);
+  if (w <= 0 || rawH <= 0) return null;
+  const font = getStandardTextFont(a, ctx),
+    fontSize = cssPixelsToPdfPoints(a.fontSizePx, ctx.userUnit),
+    pad = cssPixelsToPdfPoints(a.callout ? 6 : 2, ctx.userUnit);
+  const requiredH = measureFreeTextRequiredHeightPt(a, font, w, fontSize, pad);
+  const extraH = Math.max(0, requiredH - rawH);
+  const downUx = (blRaw!.x - tl!.x) / rawH;
+  const downUy = (blRaw!.y - tl!.y) / rawH;
+  const bl = extraH > 0 ? { x: blRaw!.x + downUx * extraH, y: blRaw!.y + downUy * extraH } : blRaw!;
+  const br = extraH > 0 ? { x: brRaw!.x + downUx * extraH, y: brRaw!.y + downUy * extraH } : brRaw!;
+  const h = rawH + extraH;
+  const corners = [tl!, tr!, br, bl];
   const x1 = Math.min(...corners.map((p) => p.x)),
     x2 = Math.max(...corners.map((p) => p.x));
   const y1 = Math.min(...corners.map((p) => p.y)),
@@ -180,14 +269,11 @@ export function rotatedTextAppearance(a: ExportText, ctx: AdapterContext) {
   const matrix = [
     (tr!.x - tl!.x) / w,
     (tr!.y - tl!.y) / w,
-    (tl!.x - bl!.x) / h,
-    (tl!.y - bl!.y) / h,
-    bl!.x - x1,
-    bl!.y - y1,
+    (tl!.x - bl.x) / h,
+    (tl!.y - bl.y) / h,
+    bl.x - x1,
+    bl.y - y1,
   ];
-  const font = getStandardTextFont(a, ctx),
-    fontSize = cssPixelsToPdfPoints(a.fontSizePx, ctx.userUnit),
-    pad = cssPixelsToPdfPoints(2, ctx.userUnit);
   const format = a.format as
     | (NonNullable<ExportText["format"]> & { lineStyle?: string; cloudIntensity?: number })
     | undefined;
