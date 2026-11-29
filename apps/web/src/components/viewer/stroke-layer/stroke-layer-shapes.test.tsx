@@ -8,6 +8,8 @@ import { registerTextPage, resetTextPages } from "../text-highlight/page-text-re
 import { useMarkupsSnapshot } from "../markups/markups-store";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
 import { mutateSavedAnnotationsAction } from "@/app/actions/annotation-actions";
+import { ViewerHistoryProvider } from "../viewer-history";
+import { ViewerToolbar } from "../viewer-toolbar";
 
 const createAnnotationAction = vi.fn();
 vi.mock("@/app/actions/annotation-actions", () => ({
@@ -604,5 +606,162 @@ describe("StrokeLayer shapes", () => {
     expect(input.kind).toBe("highlighter");
     expect(input.stroke.points.length).toBeGreaterThanOrEqual(2);
     expect(input.stroke.opacity).toBeLessThan(1);
+  });
+
+  it("reports 16 pt on selected text and callout marks, updates fontSizePx without corrupting widthPx, and restores 16 pt on Undo (#499)", async () => {
+    const mutateMock = vi.mocked(mutateSavedAnnotationsAction);
+    let revision = 1;
+    mutateMock.mockImplementation(async (rawInput) => {
+      const input = rawInput as {
+        mutationId: string;
+        operations: Array<
+          | { type: "update"; annotationId: string; expectedRevision: number; stroke: Record<string, unknown> }
+          | { type: "delete"; annotationId: string; expectedRevision: number }
+        >;
+      };
+      revision += 1;
+      return {
+        ok: true,
+        mutationId: input.mutationId,
+        annotations: input.operations.map((op) => ({
+          id: op.annotationId,
+          revision,
+          updatedAt: "2026-11-28T00:00:01.000Z",
+          deletedAt: null,
+          stroke: op.type === "update" ? (op.stroke as never) : undefined,
+        })),
+      };
+    });
+
+    for (const kind of ["text", "callout"] as const) {
+      cleanup();
+      mutateMock.mockClear();
+      createAnnotationAction.mockClear();
+      revision = 1;
+
+      const ring = [
+        { xPct: 0.2, yPct: 0.2 },
+        { xPct: 0.45, yPct: 0.2 },
+        { xPct: 0.45, yPct: 0.34 },
+        { xPct: 0.2, yPct: 0.34 },
+        { xPct: 0.2, yPct: 0.2 },
+      ];
+      const segments =
+        kind === "callout"
+          ? [
+              ring,
+              [
+                { xPct: 0.1, yPct: 0.1 },
+                { xPct: 0.16, yPct: 0.27 },
+                { xPct: 0.2, yPct: 0.27 },
+              ],
+            ]
+          : [ring];
+      const id =
+        kind === "text"
+          ? "11111111-1111-4111-8111-000000000499"
+          : "11111111-1111-4111-8111-000000000498";
+
+      const annotation = {
+        id,
+        walkthrough_id: "walkthrough-1",
+        floor_id: "floor-1",
+        pageIndex: 0,
+        kind: "pen" as const,
+        stroke: {
+          points: ring,
+          geometry: { type: "centerline" as const, segments },
+          color: "#000000",
+          opacity: 1,
+          widthPx: 1,
+          text: {
+            kind,
+            value: kind === "text" ? "Alpine" : "Panel A",
+            fontSizePx: 21.333,
+          },
+        },
+        revision: 1,
+        created_at: "2026-11-28T00:00:00.000Z",
+        updated_at: "2026-11-28T00:00:00.000Z",
+      };
+
+      render(
+        <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+          <ViewerHistoryProvider walkthroughId="walkthrough-1">
+            <ViewerToolbar activeTool="select" onToolChange={() => {}} />
+            <div data-testid="viewer-viewport">
+              <div data-page-key="floor-1:0" />
+              <StrokeLayer
+                walkthroughId="walkthrough-1"
+                floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+                pageCount={{ "floor-1": 1 }}
+                activeTool="select"
+                annotationsByPage={{ "floor-1:0": [annotation] }}
+              />
+            </div>
+          </ViewerHistoryProvider>
+        </ViewerActiveStateProvider>,
+      );
+
+      await waitFor(() =>
+        expect(document.querySelector(`[data-annotation-id="${id}"]`)).not.toBeNull(),
+      );
+
+      // Select the text/callout mark.
+      act(() => {
+        dispatchWalkthroughEvent("walkthrough.annotations.selection.changed", {
+          walkthroughId: "walkthrough-1",
+          annotationIds: [id],
+        });
+      });
+
+      // Toolbar Font size pill must show 16 pt, NOT 0.8 pt.
+      const fontPill = await screen.findByRole("button", { name: "Font size: 16 pt" });
+      expect(fontPill).not.toBeNull();
+      expect(screen.queryByRole("button", { name: /0\.8 pt/ })).toBeNull();
+
+      // Change size from 16 pt to 24 pt via the toolbar dropdown.
+      fireEvent.click(fontPill);
+      fireEvent.click(screen.getByRole("option", { name: "24" }));
+
+      await waitFor(() => expect(mutateMock).toHaveBeenCalledTimes(1));
+      const updateInput = mutateMock.mock.calls[0]![0] as {
+        operations: Array<{ type: string; stroke?: { widthPx: number; text?: { fontSizePx: number } } }>;
+      };
+      const updateOp = updateInput.operations[0]!;
+      expect(updateOp.type).toBe("update");
+      expect(updateOp.stroke?.text?.fontSizePx).toBe(32);
+      expect(updateOp.stroke?.widthPx).toBe(1);
+
+      // Rendered glyphs update to 32px and toolbar reads 24 pt.
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Font size: 24 pt" })).not.toBeNull(),
+      );
+      const renderedFontDiv = document.querySelector<HTMLElement>(
+        `[data-annotation-id="${id}"] [data-mark-font]`,
+      );
+      expect(renderedFontDiv?.style.fontSize).toBe("32px");
+
+      // Undo via the toolbar Undo button restores 16 pt (fontSizePx: 21.333) cleanly.
+      const undoButton = screen.getByRole("button", { name: "Undo" }) as HTMLButtonElement;
+      await waitFor(() => expect(undoButton.disabled).toBe(false));
+      fireEvent.click(undoButton);
+
+      await waitFor(() => expect(mutateMock).toHaveBeenCalledTimes(2));
+      const undoInput = mutateMock.mock.calls[1]![0] as {
+        operations: Array<{ type: string; stroke?: { widthPx: number; text?: { fontSizePx: number } } }>;
+      };
+      const undoOp = undoInput.operations[0]!;
+      expect(undoOp.type).toBe("update");
+      expect(undoOp.stroke?.text?.fontSizePx).toBe(21.333);
+      expect(undoOp.stroke?.widthPx).toBe(1);
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Font size: 16 pt" })).not.toBeNull(),
+      );
+      expect(
+        document.querySelector<HTMLElement>(`[data-annotation-id="${id}"] [data-mark-font]`)
+          ?.style.fontSize,
+      ).toBe("21.333px");
+    }
   });
 });

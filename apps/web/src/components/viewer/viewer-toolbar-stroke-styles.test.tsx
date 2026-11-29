@@ -132,4 +132,50 @@ describe("viewer saved-stroke style controls", () => {
     );
     expect(screen.queryByTestId("stroke-style-panel")).toBeNull();
   });
+
+  it("shows fontSizePx (16 pt, not 0.8 pt) for selected text and callout marks and patches fontSizePx on resize (#499)", () => {
+    const listener = vi.fn();
+    const remove = addWalkthroughEventListener(
+      "walkthrough.stroke.style.requested",
+      ({ detail }) => listener(detail),
+    );
+    render(
+      <ViewerActiveStateProvider
+        value={{ walkthroughId: "walk-a", isActive: true }}
+      >
+        <ViewerToolbar activeTool="select" onToolChange={() => {}} />
+      </ViewerActiveStateProvider>,
+    );
+
+    for (const textKind of ["text", "callout"] as const) {
+      listener.mockClear();
+      act(() => {
+        dispatchWalkthroughEvent("walkthrough.stroke.selectionStyle.changed", {
+          walkthroughId: "walk-a",
+          selection: {
+            kind: "pen",
+            color: "#000000",
+            widthPx: 1,
+            opacity: 1,
+            textKind,
+            fontSizePx: 21.333,
+            textFormat: {},
+          },
+        });
+      });
+
+      const pill = screen.getByRole("button", { name: "Font size: 16 pt" });
+      expect(pill).not.toBeNull();
+      expect(screen.queryByRole("button", { name: /0\.8 pt/ })).toBeNull();
+
+      fireEvent.click(pill);
+      fireEvent.click(screen.getByRole("option", { name: "24" }));
+      expect(listener).toHaveBeenCalledWith({
+        walkthroughId: "walk-a",
+        patch: { fontSizePx: 32 },
+      });
+    }
+
+    remove();
+  });
 });

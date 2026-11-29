@@ -965,8 +965,14 @@ function StrokeStyleFlyout({
         />
       ) : null}
       <WidthPill
-        value={selectedStyle.widthPx}
-        onChange={(widthPx) => applyInk({ widthPx })}
+        value={
+          selectedStyle.textKind
+            ? (selectedStyle.fontSizePx ?? selectedStyle.widthPx)
+            : selectedStyle.widthPx
+        }
+        onChange={(value) =>
+          applyInk(selectedStyle.textKind ? { fontSizePx: value } : { widthPx: value })
+        }
         label={selectedStyle.textKind ? "Font size" : "Width"}
         presets={selectedStyle.textKind ? TEXT_FONT_SIZE_PRESETS : undefined}
         min={selectedStyle.textKind ? 6 : undefined}

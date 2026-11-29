@@ -763,10 +763,23 @@ export function StrokeLayer({
           getMarkupPageSize(found.pageKey),
         );
         const text = restyled.text;
-        if (patch.textFormat && text && text.kind !== "stamp") {
-          const { format, ...rest } = text;
-          const nextFormat = patchTextFormat(format, patch.textFormat);
-          restyled.text = { ...rest, ...(nextFormat ? { format: nextFormat } : {}) };
+        if (text && text.kind !== "stamp") {
+          let nextText = text;
+          if (
+            Number.isFinite(patch.fontSizePx) &&
+            Number(patch.fontSizePx) >= 6 &&
+            Number(patch.fontSizePx) <= 200
+          ) {
+            nextText = { ...nextText, fontSizePx: Number(patch.fontSizePx) };
+          }
+          if (patch.textFormat) {
+            const { format, ...rest } = nextText;
+            const nextFormat = patchTextFormat(format, patch.textFormat);
+            nextText = { ...rest, ...(nextFormat ? { format: nextFormat } : {}) };
+          }
+          if (nextText !== text) {
+            restyled.text = nextText;
+          }
         }
         void handleStrokeUpdated(annotation, restyled);
       },
@@ -826,6 +839,7 @@ export function StrokeLayer({
               ...(annotation.stroke.text && annotation.stroke.text.kind !== "stamp"
                 ? {
                     textKind: annotation.stroke.text.kind,
+                    fontSizePx: annotation.stroke.text.fontSizePx,
                     textFormat: annotation.stroke.text.format ?? {},
                   }
                 : {}),
