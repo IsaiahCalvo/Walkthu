@@ -5,6 +5,21 @@ export type ActionEnvelope<T = unknown> =
   | { ok: true; __redirect: string }
   | { ok: false; error: string };
 
+export class ServerActionError extends Error {
+  status?: number;
+  isTransportError: boolean;
+
+  constructor(
+    message: string,
+    options?: ErrorOptions & { status?: number; isTransportError?: boolean },
+  ) {
+    super(message, options);
+    this.name = "ServerActionError";
+    this.status = options?.status;
+    this.isTransportError = options?.isTransportError ?? false;
+  }
+}
+
 /**
  * Browser RPC transport used by Vite-transformed `"use server"` modules.
  * Preserves exact function signatures while keeping all server code out of
@@ -19,24 +34,40 @@ export async function invokeServerAction<T = unknown>(
   const isSingleFormData =
     args.length === 1 && typeof FormData !== "undefined" && args[0] instanceof FormData;
 
-  const response = await fetch(url, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: isSingleFormData ? undefined : { "content-type": "application/json" },
-    body: isSingleFormData ? (args[0] as FormData) : JSON.stringify({ args }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: isSingleFormData ? undefined : { "content-type": "application/json" },
+      body: isSingleFormData ? (args[0] as FormData) : JSON.stringify({ args }),
+    });
+  } catch (error) {
+    throw new ServerActionError(`Action ${exportName} network error.`, {
+      isTransportError: true,
+      cause: error,
+    });
+  }
 
   let payload: ActionEnvelope<T> | null = null;
   try {
     payload = (await response.json()) as ActionEnvelope<T>;
-  } catch {
-    if (!response.ok) {
-      throw new Error(`Action ${exportName} failed (${response.status}).`);
-    }
-    return undefined as T;
+  } catch (error) {
+    throw new ServerActionError(`Action ${exportName} failed (${response.status}).`, {
+      status: response.status,
+      isTransportError: true,
+      cause: error,
+    });
   }
 
-  if (payload && "__redirect" in payload && typeof payload.__redirect === "string") {
+  if (!payload || typeof payload !== "object") {
+    throw new ServerActionError(`Action ${exportName} failed (${response.status}).`, {
+      status: response.status,
+      isTransportError: true,
+    });
+  }
+
+  if ("__redirect" in payload && typeof payload.__redirect === "string") {
     const dest = payload.__redirect;
     if (typeof window !== "undefined") {
       if (
@@ -55,13 +86,23 @@ export async function invokeServerAction<T = unknown>(
     return undefined as T;
   }
 
-  if (!response.ok || (payload && "ok" in payload && payload.ok === false)) {
+  if (!response.ok || ("ok" in payload && payload.ok === false)) {
     const message =
-      payload && "error" in payload && typeof payload.error === "string"
+      "error" in payload && typeof payload.error === "string"
         ? payload.error
         : `Action ${exportName} failed (${response.status}).`;
-    throw new Error(message);
+    throw new ServerActionError(message, {
+      status: response.status,
+      isTransportError: !response.ok && !("error" in payload && typeof payload.error === "string"),
+    });
   }
 
-  return (payload as { ok: true; result: T }).result;
+  if (!("ok" in payload) || payload.ok !== true || !("result" in payload)) {
+    throw new ServerActionError(`Action ${exportName} failed (${response.status}).`, {
+      status: response.status,
+      isTransportError: true,
+    });
+  }
+
+  return payload.result;
 }

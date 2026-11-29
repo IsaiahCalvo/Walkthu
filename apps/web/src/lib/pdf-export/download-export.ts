@@ -3,6 +3,7 @@ import { bakePdfInWorker } from "./bake-in-worker";
 import {
   abortedPdfExportError,
   PdfExportError,
+  PdfExportWorkerUnavailableError,
   throwIfPdfExportAborted,
 } from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
@@ -12,6 +13,8 @@ import type { ExportPageLayout } from "./page-layout-export";
 
 export type ExportPdfRequest = {
   sourceUrl: string;
+  /** Optional in-memory PDF bytes (e.g. from IndexedDB on /try) to skip fetch(). */
+  sourceBytes?: Uint8Array;
   annotationsByPage: ExportAnnotationsByPage;
   importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[];
   pageLayout?: ExportPageLayout;
@@ -45,6 +48,99 @@ export type BakePdfLike = (
   pageLayout?: ExportPageLayout,
 ) => Promise<BakeResult>;
 
+async function bakePdfOnMainThread(
+  sourceBytes: Uint8Array,
+  annotationsByPage: ExportAnnotationsByPage,
+  signal?: AbortSignal,
+  importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[],
+  pageLayout?: ExportPageLayout,
+): Promise<BakeResult> {
+  throwIfPdfExportAborted(signal);
+  const { bakeAnnotationsIntoPdf } = await import("./bake-annotations");
+  throwIfPdfExportAborted(signal);
+  return (await bakeAnnotationsIntoPdf(sourceBytes, annotationsByPage, {
+    returnAudit: true,
+    signal,
+    importedEdits,
+    pageLayout,
+  })) as BakeResult;
+}
+
+/**
+ * Runs PDF baking in a module Worker first. If the worker script cannot load
+ * or start (for example, a transient edge/network error or SPA HTML fallback
+ * for a stale worker URL), retries the worker once and then falls back to
+ * lazy main-thread pdf-lib baking using an intact copy of the source bytes.
+ */
+export async function bakePdfWithWorkerFallback(
+  sourceBytes: Uint8Array,
+  annotationsByPage: ExportAnnotationsByPage,
+  signal?: AbortSignal,
+  importedEdits?: readonly ConfirmedImportedPdfAnnotationEdit[],
+  pageLayout?: ExportPageLayout,
+  {
+    runWorker = (
+      bytes: Uint8Array,
+      annotations: ExportAnnotationsByPage,
+      bakeSignal?: AbortSignal,
+      edits?: readonly ConfirmedImportedPdfAnnotationEdit[],
+      layout?: ExportPageLayout,
+    ) => bakePdfInWorker(bytes, annotations, bakeSignal, undefined, edits, layout),
+    runMainThread = bakePdfOnMainThread,
+  }: {
+    runWorker?: BakePdfLike;
+    runMainThread?: BakePdfLike;
+  } = {},
+): Promise<BakeResult> {
+  let lastWorkerError: PdfExportWorkerUnavailableError | null = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    throwIfPdfExportAborted(signal);
+    try {
+      // Slice before transferring so `sourceBytes` stays intact if the worker
+      // fails to load after `postMessage` detaches the transferred buffer.
+      return await runWorker(
+        sourceBytes.slice(),
+        annotationsByPage,
+        signal,
+        importedEdits,
+        pageLayout,
+      );
+    } catch (error) {
+      if (!(error instanceof PdfExportWorkerUnavailableError) || signal?.aborted) {
+        throw error;
+      }
+      lastWorkerError = error;
+    }
+  }
+
+  console.warn(
+    "[pdf-export] Worker unavailable after retry; falling back to main-thread export.",
+    lastWorkerError?.cause ?? lastWorkerError,
+  );
+  throwIfPdfExportAborted(signal);
+  try {
+    return await runMainThread(
+      sourceBytes.slice(),
+      annotationsByPage,
+      signal,
+      importedEdits,
+      pageLayout,
+    );
+  } catch (fallbackError) {
+    if (
+      fallbackError instanceof PdfExportError ||
+      (fallbackError instanceof DOMException && fallbackError.name === "AbortError") ||
+      signal?.aborted
+    ) {
+      throw fallbackError;
+    }
+    throw new PdfExportError(
+      "Could not load the PDF exporter. Reload the page and try again.",
+      { cause: fallbackError },
+    );
+  }
+}
+
 const bakePdfInDefaultWorker: BakePdfLike = (
   sourceBytes,
   annotationsByPage,
@@ -52,11 +148,10 @@ const bakePdfInDefaultWorker: BakePdfLike = (
   importedEdits,
   pageLayout,
 ) =>
-  bakePdfInWorker(
+  bakePdfWithWorkerFallback(
     sourceBytes,
     annotationsByPage,
     signal,
-    undefined,
     importedEdits,
     pageLayout,
   );
@@ -110,7 +205,17 @@ async function readSourceBytes(
     }
   } catch (error) {
     await reader.cancel(error).catch(() => {});
-    throw error;
+    if (
+      error instanceof PdfExportError ||
+      (error instanceof DOMException && error.name === "AbortError") ||
+      signal?.aborted
+    ) {
+      throw error;
+    }
+    throw new PdfExportError(
+      "Could not read the source PDF. Check your connection and try again.",
+      { cause: error },
+    );
   } finally {
     signal?.removeEventListener("abort", onAbort);
     reader.releaseLock();
@@ -124,13 +229,36 @@ async function readSourceBytes(
   return bytes;
 }
 
-export async function buildAnnotatedPdfBlob(
+async function resolveSourceBytes(
   request: ExportPdfRequest,
   fetchImpl: FetchLike,
-  bakePdf: BakePdfLike = bakePdfInDefaultWorker,
-): Promise<ExportPdfResult> {
-  throwIfPdfExportAborted(request.signal);
-  const response = await fetchImpl(request.sourceUrl, { signal: request.signal });
+): Promise<Uint8Array> {
+  if (request.sourceBytes) {
+    if (request.sourceBytes.byteLength < 1) {
+      throw new PdfExportError("The source PDF response was empty.");
+    }
+    if (request.sourceBytes.byteLength > PDF_EXPORT_LIMITS.maxSourceBytes) {
+      throw new PdfExportError("The source PDF is too large to export safely.");
+    }
+    return request.sourceBytes;
+  }
+
+  let response: Awaited<ReturnType<FetchLike>>;
+  try {
+    response = await fetchImpl(request.sourceUrl, { signal: request.signal });
+  } catch (error) {
+    if (
+      error instanceof PdfExportError ||
+      (error instanceof DOMException && error.name === "AbortError") ||
+      request.signal?.aborted
+    ) {
+      throw error;
+    }
+    throw new PdfExportError(
+      "Could not load the source PDF. Check your connection and try again.",
+      { cause: error },
+    );
+  }
   if (request.signal?.aborted) {
     await response.body?.cancel().catch(() => {});
     throwIfPdfExportAborted(request.signal);
@@ -144,11 +272,20 @@ export async function buildAnnotatedPdfBlob(
     await response.body?.cancel().catch(() => {});
     throw new PdfExportError("The source PDF is too large to export safely.");
   }
-  const sourceBytes = await readSourceBytes(response.body, request.signal);
+  return readSourceBytes(response.body, request.signal);
+}
+
+export async function buildAnnotatedPdfBlob(
+  request: ExportPdfRequest,
+  fetchImpl: FetchLike,
+  bakePdf: BakePdfLike = bakePdfInDefaultWorker,
+): Promise<ExportPdfResult> {
+  throwIfPdfExportAborted(request.signal);
+  const sourceBytes = await resolveSourceBytes(request, fetchImpl);
   throwIfPdfExportAborted(request.signal);
 
-  // The worker receives and detaches this local buffer. Canonical Storage bytes
-  // are only read through the proxy and are never uploaded or mutated.
+  // Canonical Storage bytes are only read through the proxy (or IndexedDB for
+  // device files) and are never uploaded or mutated.
   const baked = await bakePdf(
     sourceBytes,
     request.annotationsByPage,

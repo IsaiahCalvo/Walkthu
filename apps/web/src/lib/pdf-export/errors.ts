@@ -1,13 +1,20 @@
 export class PdfExportError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = "PdfExportError";
   }
 }
 
+export class PdfExportWorkerUnavailableError extends PdfExportError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = "PdfExportWorkerUnavailableError";
+  }
+}
+
 export class UnsupportedPdfExportError extends PdfExportError {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = "UnsupportedPdfExportError";
   }
 }

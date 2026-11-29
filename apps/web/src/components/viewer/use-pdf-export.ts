@@ -79,6 +79,42 @@ export function resolveActivePdfFloor(
   };
 }
 
+const EXPORT_CHUNK_RETRY_DELAY_MS = 200;
+
+async function waitForRetryDelay(signal: AbortSignal, ms: number): Promise<void> {
+  if (signal.aborted) {
+    throw signal.reason ?? new DOMException("PDF export canceled.", "AbortError");
+  }
+  await new Promise<void>((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal.reason ?? new DOMException("PDF export canceled.", "AbortError"));
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function loadDownloadExportModule(signal: AbortSignal) {
+  try {
+    return await import("@/lib/pdf-export/download-export");
+  } catch (firstError) {
+    if (signal.aborted) throw firstError;
+    await waitForRetryDelay(signal, EXPORT_CHUNK_RETRY_DELAY_MS);
+    try {
+      return await import("@/lib/pdf-export/download-export");
+    } catch (retryError) {
+      throw new PdfExportError(
+        "Could not load the PDF exporter. Reload the page and try again.",
+        { cause: retryError },
+      );
+    }
+  }
+}
+
 export function usePdfExport({
   walkthroughId,
   floors,
@@ -196,7 +232,7 @@ export function usePdfExport({
           nodeAnnotationsByPage,
         );
         assertCombinedPdfExportSnapshotBounds(annotationsByPage, importedEdits);
-        const exportModule = await import("@/lib/pdf-export/download-export");
+        const exportModule = await loadDownloadExportModule(signal);
         if (runRef.current !== run || signal.aborted) return;
         const deliver =
           mode === "print"
@@ -212,6 +248,7 @@ export function usePdfExport({
               id: target.assetId,
               storage_path: target.storagePath,
             }),
+          ...(deviceSource?.sourceBytes ? { sourceBytes: deviceSource.sourceBytes } : {}),
           annotationsByPage,
           importedEdits,
           pageLayout: {
@@ -233,6 +270,7 @@ export function usePdfExport({
       return null;
     } catch (caught) {
       if (caught instanceof PdfExportTimeoutError && runRef.current === run) {
+        console.error("[pdf-export] Export timed out:", caught);
         setState({ scopeKey, status: "error", error: caught.message });
         return null;
       }
@@ -243,6 +281,7 @@ export function usePdfExport({
       ) {
         return null;
       }
+      console.error("[pdf-export] Export failed:", caught);
       setState({
         scopeKey,
         status: "error",

@@ -1,15 +1,25 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PDFDocument } from "pdf-lib";
-import { buildAnnotatedPdfBlob, exportFileName, type FetchLike } from "./download-export";
+import {
+  bakePdfWithWorkerFallback,
+  buildAnnotatedPdfBlob,
+  exportFileName,
+  type FetchLike,
+} from "./download-export";
 import { readAnnotationsFromBytes } from "./pdf-read-back.test-helper";
 import { PDF_EXPORT_LIMITS } from "./limits";
 import { bakeAnnotationsIntoPdf, type BakeResult } from "./bake-annotations";
 import type { BakePdfLike } from "./download-export";
 import { withPdfExportDeadline } from "./deadline";
-import { PdfExportTimeoutError } from "./errors";
+import {
+  PdfExportError,
+  PdfExportTimeoutError,
+  PdfExportWorkerUnavailableError,
+} from "./errors";
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 const directBake: BakePdfLike = async (bytes, annotations, signal) =>
@@ -63,6 +73,52 @@ describe("buildAnnotatedPdfBlob", () => {
     expect(result.updated).toBe(0);
     const reads = await readAnnotationsFromBytes(new Uint8Array(await result.blob.arrayBuffer()));
     expect(reads).toEqual([expect.objectContaining({ subtype: "Square", nm: "saved-1" })]);
+  });
+
+  it("uses in-memory sourceBytes directly without calling fetch (device /try files)", async () => {
+    const source = await emptyPdfBytes();
+    const fetchImpl = vi.fn(fetchReturning(source));
+    const result = await buildAnnotatedPdfBlob(
+      {
+        sourceUrl: "blob:unused",
+        sourceBytes: source,
+        annotationsByPage: {
+          1: [
+            {
+              type: "square",
+              id: "device-1",
+              leftPct: 0.1,
+              topPct: 0.1,
+              widthPct: 0.2,
+              heightPct: 0.2,
+              color: "#ff0000",
+              fill: null,
+              strokeWidthPx: 2,
+              opacity: 1,
+            },
+          ],
+        },
+        fileName: "Device Plan",
+      },
+      fetchImpl,
+      directBake,
+    );
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(result.fileName).toBe("Device Plan.pdf");
+    const reads = await readAnnotationsFromBytes(new Uint8Array(await result.blob.arrayBuffer()));
+    expect(reads).toEqual([expect.objectContaining({ subtype: "Square", nm: "device-1" })]);
+  });
+
+  it("wraps fetch network failures in a typed PdfExportError", async () => {
+    const fetchImpl: FetchLike = async () => {
+      throw new TypeError("Failed to fetch");
+    };
+    await expect(
+      buildAnnotatedPdfBlob(
+        { sourceUrl: "/api/floor-assets/asset-1/file", annotationsByPage: {}, fileName: "x" },
+        fetchImpl,
+      ),
+    ).rejects.toBeInstanceOf(PdfExportError);
   });
 
   it("rejects failed, oversized, and canceled source fetches", async () => {
@@ -128,5 +184,87 @@ describe("buildAnnotatedPdfBlob", () => {
     await assertion;
     expect(controller.signal.aborted).toBe(true);
     expect(cancel).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("bakePdfWithWorkerFallback", () => {
+  it("retries the worker once on transient unavailability without losing source bytes", async () => {
+    const source = await emptyPdfBytes();
+    const seenLengths: number[] = [];
+    const runWorker = vi.fn<BakePdfLike>(async (bytes, annotations, signal) => {
+      seenLengths.push(bytes.byteLength);
+      if (seenLengths.length === 1) {
+        // Simulate worker postMessage zeroing/detaching its copy.
+        bytes.fill(0);
+        throw new PdfExportWorkerUnavailableError("The PDF export worker failed.");
+      }
+      return directBake(bytes, annotations, signal);
+    });
+    const runMainThread = vi.fn<BakePdfLike>(directBake);
+
+    const result = await bakePdfWithWorkerFallback(source, {}, undefined, [], undefined, {
+      runWorker,
+      runMainThread,
+    });
+    expect(runWorker).toHaveBeenCalledTimes(2);
+    expect(runMainThread).not.toHaveBeenCalled();
+    expect(seenLengths).toEqual([source.byteLength, source.byteLength]);
+    expect(result.bytes.byteLength).toBeGreaterThan(0);
+  });
+
+  it("falls back to main-thread pdf-lib baking when the worker remains unavailable", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const source = await emptyPdfBytes();
+    const runWorker = vi.fn<BakePdfLike>(async () => {
+      throw new PdfExportWorkerUnavailableError("The PDF export worker failed.");
+    });
+    const runMainThread = vi.fn<BakePdfLike>(directBake);
+
+    const result = await bakePdfWithWorkerFallback(
+      source,
+      {
+        1: [
+          {
+            type: "square",
+            id: "fallback-1",
+            leftPct: 0.1,
+            topPct: 0.1,
+            widthPct: 0.2,
+            heightPct: 0.2,
+            color: "#ff0000",
+            fill: null,
+            strokeWidthPx: 2,
+            opacity: 1,
+          },
+        ],
+      },
+      undefined,
+      [],
+      undefined,
+      { runWorker, runMainThread },
+    );
+
+    expect(runWorker).toHaveBeenCalledTimes(2);
+    expect(runMainThread).toHaveBeenCalledTimes(1);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    const reads = await readAnnotationsFromBytes(result.bytes);
+    expect(reads).toEqual([expect.objectContaining({ subtype: "Square", nm: "fallback-1" })]);
+  });
+
+  it("does not retry or fall back on deterministic PDF content errors", async () => {
+    const source = await emptyPdfBytes();
+    const runWorker = vi.fn<BakePdfLike>(async () => {
+      throw new PdfExportError("Encrypted PDFs cannot be exported.");
+    });
+    const runMainThread = vi.fn<BakePdfLike>(directBake);
+
+    await expect(
+      bakePdfWithWorkerFallback(source, {}, undefined, [], undefined, {
+        runWorker,
+        runMainThread,
+      }),
+    ).rejects.toThrow(/Encrypted PDFs/);
+    expect(runWorker).toHaveBeenCalledTimes(1);
+    expect(runMainThread).not.toHaveBeenCalled();
   });
 });

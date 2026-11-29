@@ -44,7 +44,7 @@ export function PdfExportButton({
       {status === "error" && error ? (
         <span
           data-testid="pdf-export-error"
-          className={`truncate text-[12px] text-[var(--danger-text)] ${inMenu ? "px-2 pb-1" : "max-w-[220px]"}`}
+          className={`text-[12px] leading-snug text-[var(--danger-text)] ${inMenu ? "px-2 pb-1 whitespace-normal break-words" : "max-w-[220px] truncate"}`}
           title={error}
           role="alert"
         >
