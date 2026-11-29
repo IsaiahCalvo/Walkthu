@@ -77,6 +77,7 @@ export function EditorialSidebar({
               className="tabular-nums max-sm:hidden"
               style={{ color: loading ? "transparent" : "var(--ink-muted)" }}
               aria-hidden={loading || undefined}
+              data-testid={`sidebar-${it.id}-count`}
             >
               {it.count}
             </span>
