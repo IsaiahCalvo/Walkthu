@@ -67,6 +67,7 @@ import {
   EndsPill,
   LineStylePill,
   MenuOption,
+  OpacityPill,
   PillChevron,
   PillMenu,
   WidthPill,
@@ -982,6 +983,40 @@ function StampControlWithColor({
   );
 }
 
+/**
+ * The armed tool's opacity pills (Nightly `suite-match`): one for the pen
+ * and highlighter, Border then Fill for a shape that can be filled. Fill
+ * shows only once the shape has a fill colour.
+ */
+export function ToolOpacityPills({
+  tool,
+  style,
+  onChange,
+}: {
+  tool: string;
+  style: StrokeToolStyle;
+  onChange: (patch: Partial<StrokeToolStyle>) => void;
+}) {
+  if (tool === "pen" || tool === "highlighter") {
+    return <OpacityPill value={style.opacity} color={style.color} onChange={(opacity) => onChange({ opacity })} />;
+  }
+  if (!FILL_TOOLS.has(tool)) return null;
+  const filled = Boolean(style.fillColor && style.fillColor !== "none");
+  return (
+    <>
+      <OpacityPill kind="border" value={style.opacity} color={style.color} onChange={(opacity) => onChange({ opacity })} />
+      {filled ? (
+        <OpacityPill
+          kind="fill"
+          value={style.fillOpacity ?? DEFAULT_FILL_OPACITY}
+          color={style.fillColor!}
+          onChange={(fillOpacity) => onChange({ fillOpacity })}
+        />
+      ) : null}
+    </>
+  );
+}
+
 /** Survey's eraser sizes, from the ring's smallest to its largest. */
 const ERASER_SIZES = [8, 12, 16, 20, 24, 32, 48, 64, 80, 100, 128] as const;
 
@@ -993,6 +1028,7 @@ export function AnnotationToolDock({
   const store = getStrokeStyleStore();
   const hatchOn = useWebFeatureOn("hatch-fill");
   const curveOn = useWebFeatureOn("spline-polyline");
+  const suiteMatch = useWebFeatureOn("suite-match");
   const rootClass =
     placement === "command-bar"
       ? "flex min-w-max items-center gap-1.5"
@@ -1148,6 +1184,9 @@ export function AnnotationToolDock({
         min={kind === "text" ? 6 : undefined}
         max={kind === "text" ? 144 : undefined}
       />
+      {suiteMatch ? (
+        <ToolOpacityPills tool={activeTool} style={style} onChange={change} />
+      ) : null}
       {isShapeTool(activeTool) || isPathTool(activeTool) || isMeasureTool(activeTool) ? (
         <StyleControl
           value={style.lineStyle ?? "solid"}

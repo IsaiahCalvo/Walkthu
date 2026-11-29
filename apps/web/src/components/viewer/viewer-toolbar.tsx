@@ -42,7 +42,7 @@ import { TOP_BAR_BUTTON } from "./top-bar-button";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import { TEXT_FONT_SIZE_PRESETS } from "@/lib/text-format";
 import type { ArrowheadStyle } from "@/lib/annotation-mutation";
-import { CalloutHeadPill, ColourCluster, EndsPill, WidthPill } from "./markup-style-controls";
+import { CalloutHeadPill, ColourCluster, EndsPill, OpacityPill, WidthPill } from "./markup-style-controls";
 import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
@@ -906,6 +906,7 @@ function StrokeStyleFlyout({
 }) {
   const hatchOn = useWebFeatureOn("hatch-fill");
   const curveOn = useWebFeatureOn("spline-polyline");
+  const suiteMatch = useWebFeatureOn("suite-match");
   const applyInk = (patch: WalkthroughStrokeStylePatch) => {
     if (ownsActiveViewer && activeWalkthroughId) {
       dispatchWalkthroughEvent("walkthrough.stroke.style.requested", {
@@ -978,6 +979,34 @@ function StrokeStyleFlyout({
         min={selectedStyle.textKind ? 6 : undefined}
         max={selectedStyle.textKind ? 144 : undefined}
       />
+      {suiteMatch &&
+      !selectedStyle.shapeKind &&
+      !selectedStyle.textKind &&
+      (selectedStyle.kind === "highlighter" || selectedStyle.penType !== undefined) ? (
+        <OpacityPill
+          value={selectedStyle.opacity ?? 1}
+          color={selectedStyle.color}
+          onChange={(opacity) => applyInk({ opacity })}
+        />
+      ) : null}
+      {suiteMatch && fillable ? (
+        <>
+          <OpacityPill
+            kind="border"
+            value={selectedStyle.opacity ?? 1}
+            color={selectedStyle.color}
+            onChange={(opacity) => applyInk({ opacity })}
+          />
+          {selectedStyle.fillColor && selectedStyle.fillColor !== "none" ? (
+            <OpacityPill
+              kind="fill"
+              value={selectedStyle.fillOpacity ?? DEFAULT_FILL_OPACITY}
+              color={selectedStyle.fillColor}
+              onChange={(fillOpacity) => applyInk({ fillOpacity })}
+            />
+          ) : null}
+        </>
+      ) : null}
       {selectedStyle.shapeKind ? (
         <>
           <StyleControl
