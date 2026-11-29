@@ -266,6 +266,14 @@ import {
   textVerticalStyle,
   type TextFormat,
 } from "@/lib/text-format";
+import {
+  TEXT_BOX_LINE_HEIGHT,
+  TEXT_BOX_MAX_HEIGHT_PCT,
+  defaultTextBoxWidthPct,
+  measureTextBoxHeightPx,
+  textBoxPaddingPx,
+  textBoxSizeForContent,
+} from "./text-box-layout";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import {
   MEASURE_SET_SCALE_EVENT,
@@ -416,12 +424,12 @@ function CalloutLeader({
   );
 }
 
-/** A text box's size on the page, as fractions, for this many lines. */
+/** A text box's default size on the page, as fractions, for this many lines. */
 function textBoxSize(pageWidth: number, pageHeight: number, fontSizePx: number, lines: number) {
   return {
-    widthPct: Math.min(0.42, Math.max(120 / pageWidth, 0.22)),
+    widthPct: defaultTextBoxWidthPct(pageWidth),
     heightPct: Math.min(
-      0.28,
+      TEXT_BOX_MAX_HEIGHT_PCT,
       Math.max((fontSizePx * 1.5 * Math.max(1, lines) + 18) / pageHeight, 0.07),
     ),
   };
@@ -1679,6 +1687,7 @@ function PageStrokeOverlay({
   const textDraftSeqRef = useRef(0);
   const textDraftInputRef = useRef<HTMLTextAreaElement | null>(null);
   const textDraftBoxRef = useRef<HTMLDivElement | null>(null);
+  const textEditInputRef = useRef<HTMLTextAreaElement | null>(null);
   const commitTextDraftRef = useRef<() => void>(() => {});
   const setTextDraft = useCallback(
     (
@@ -3564,6 +3573,11 @@ function PageStrokeOverlay({
   const commitTextDraft = useCallback(() => {
     const draft = textDraftRef.current;
     if (!draft) return;
+    const draftTextarea = textDraftInputRef.current;
+    const draftOverflowHeightPx =
+      draftTextarea && draftTextarea.scrollHeight > draftTextarea.clientHeight
+        ? draftTextarea.scrollHeight + 4
+        : 0;
     setTextDraft(null);
     const value = draft.value.trim();
     const width = pageRect.w || svgRef.current?.clientWidth || 0;
@@ -3571,14 +3585,21 @@ function PageStrokeOverlay({
     if (!value || width <= 0 || height <= 0) {
       return;
     }
-    const { widthPct, heightPct } = textBoxSize(
-      width,
-      height,
-      textStyle.widthPx,
-      value.split("\n").length,
+    const sized = textBoxSizeForContent({
+      pageWidth: width,
+      pageHeight: height,
+      fontSizePx: textStyle.widthPx,
+      value,
+      kind: draft.kind,
+      format: textStyle.textFormat,
+    });
+    const widthPct = sized.widthPct;
+    const heightPct = Math.min(
+      TEXT_BOX_MAX_HEIGHT_PCT,
+      Math.max(sized.heightPct, draftOverflowHeightPx > 0 ? draftOverflowHeightPx / height : 0),
     );
-    const left = Math.min(draft.xPct, 1 - widthPct);
-    const top = Math.min(draft.yPct, 1 - heightPct);
+    const left = Math.max(0, Math.min(draft.xPct, 1 - widthPct));
+    const top = Math.max(0, Math.min(draft.yPct, 1 - heightPct));
     const points = [
       { xPct: left, yPct: top },
       { xPct: left + widthPct, yPct: top },
@@ -3649,6 +3670,11 @@ function PageStrokeOverlay({
   }, [activeTool]);
   const commitTextEdit = useCallback(() => {
     if (!textEdit) return;
+    const editTextarea = textEditInputRef.current;
+    const editOverflowHeightPx =
+      editTextarea && editTextarea.scrollHeight > editTextarea.clientHeight
+        ? editTextarea.scrollHeight + 4
+        : 0;
     setTextEdit(null);
     const annotation = annotations.find((candidate) => candidate.id === textEdit.annotationId);
     const stroke = annotation?.stroke as CanonicalAnnotationStroke | undefined;
@@ -3657,16 +3683,40 @@ function PageStrokeOverlay({
     if (pageRect.w <= 0 || pageRect.h <= 0) return;
     const ring = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] : null;
     if (!ring || ring.length !== 5) return;
-    // Grow the box downward if the new words need more lines; never shrink it.
-    const frame = textRingFrame(ring,pageRect.w,pageRect.h);
+    // Grow the box downward if the new words need more wrapped lines; never shrink it.
+    const frame = textRingFrame(ring, pageRect.w, pageRect.h);
     if (!frame) return;
-    const {heightPct} = textBoxSize(pageRect.w,pageRect.h,stroke.text.fontSizePx,value.split("\n").length);
-    const grow = Math.max(0,heightPct*pageRect.h-frame.h);
+    const measuredHeightPx = measureTextBoxHeightPx({
+      value,
+      boxWidthPx: frame.w,
+      fontSizePx: stroke.text.fontSizePx,
+      kind: stroke.text.kind === "callout" ? "callout" : "text",
+      format: stroke.text.format,
+    });
+    const targetHeightPx = Math.min(
+      pageRect.h * TEXT_BOX_MAX_HEIGHT_PCT,
+      Math.max(frame.h, measuredHeightPx, editOverflowHeightPx),
+    );
+    const grow = Math.max(0, targetHeightPx - frame.h);
     const up = ring[0]!, down = ring[3]!;
-    const dx = (down.xPct-up.xPct)*grow/frame.h, dy = (down.yPct-up.yPct)*grow/frame.h;
-    const nextRing = ring.map((point,index) => index === 2 || index === 3
-      ? {xPct:point.xPct+dx,yPct:point.yPct+dy} : point);
-    if (nextRing.some(p => p.xPct<0 || p.xPct>1 || p.yPct<0 || p.yPct>1)) nextRing.splice(0,nextRing.length,...ring);
+    const dx = ((down.xPct - up.xPct) * grow) / frame.h;
+    const dy = ((down.yPct - up.yPct) * grow) / frame.h;
+    let nextRing = ring.map((point, index) =>
+      index === 2 || index === 3 ? { xPct: point.xPct + dx, yPct: point.yPct + dy } : point,
+    );
+    if (nextRing.some((p) => p.xPct < 0 || p.xPct > 1 || p.yPct < 0 || p.yPct > 1)) {
+      // Shift back inside page bounds when growing near the edge, falling back to original ring only if it still cannot fit.
+      const minX = Math.min(...nextRing.map((p) => p.xPct));
+      const maxX = Math.max(...nextRing.map((p) => p.xPct));
+      const minY = Math.min(...nextRing.map((p) => p.yPct));
+      const maxY = Math.max(...nextRing.map((p) => p.yPct));
+      const shiftX = minX < 0 ? -minX : maxX > 1 ? 1 - maxX : 0;
+      const shiftY = minY < 0 ? -minY : maxY > 1 ? 1 - maxY : 0;
+      const shifted = nextRing.map((p) => ({ xPct: p.xPct + shiftX, yPct: p.yPct + shiftY }));
+      nextRing = shifted.some((p) => p.xPct < 0 || p.xPct > 1 || p.yPct < 0 || p.yPct > 1)
+        ? [...ring]
+        : shifted;
+    }
     let next: CanonicalAnnotationStroke = {
       ...stroke,
       points: nextRing,
@@ -4549,13 +4599,15 @@ function PageStrokeOverlay({
                           boxSizing: "border-box",
                           width: "100%",
                           height: "100%",
-                          padding: stroke.text.kind === "callout" ? 6 : 2,
+                          padding: textBoxPaddingPx(stroke.text.kind === "callout" ? "callout" : "text"),
                           color: stroke.color,
                           opacity: stroke.opacity,
                           fontFamily: "Helvetica, Arial, sans-serif",
                           fontSize: `${stroke.text.fontSizePx}px`,
-                          lineHeight: 1.25,
+                          lineHeight: TEXT_BOX_LINE_HEIGHT,
                           whiteSpace: "pre-wrap",
+                          overflowWrap: "break-word",
+                          wordBreak: "break-word",
                           overflow: "hidden",
                           // Double-click edits the words; it must not select them.
                           userSelect: "none",
@@ -5127,9 +5179,16 @@ function PageStrokeOverlay({
             preview
             points={calloutLeaderPx(
               (() => {
-                const { widthPct, heightPct } = textBoxSize(pageRect.w, pageRect.h, textStyle.widthPx, 1);
-                const left = Math.min(textDraft.xPct, 1 - widthPct) * pageRect.w;
-                const top = Math.min(textDraft.yPct, 1 - heightPct) * pageRect.h;
+                const { widthPct, heightPct } = textBoxSizeForContent({
+                  pageWidth: pageRect.w,
+                  pageHeight: pageRect.h,
+                  fontSizePx: textStyle.widthPx,
+                  value: textDraft.value,
+                  kind: textDraft.kind,
+                  format: textStyle.textFormat,
+                });
+                const left = Math.max(0, Math.min(textDraft.xPct, 1 - widthPct)) * pageRect.w;
+                const top = Math.max(0, Math.min(textDraft.yPct, 1 - heightPct)) * pageRect.h;
                 return { left, top, right: left + widthPct * pageRect.w, bottom: top + heightPct * pageRect.h };
               })(),
               { x: textDraft.tip.xPct * pageRect.w, y: textDraft.tip.yPct * pageRect.h },
@@ -5140,16 +5199,49 @@ function PageStrokeOverlay({
           />
         ) : null}
 
-        {textEdit && editedAnnotation?.stroke.text && editedRing && pageRect.w > 0 ? (
+        {textEdit && editedAnnotation?.stroke.text && editedRing && pageRect.w > 0 ? (() => {
+          const editWidth =
+            editFrame?.w ??
+            Math.max(
+              120,
+              (Math.max(...editedRing.map((point) => point.xPct)) -
+                Math.min(...editedRing.map((point) => point.xPct))) *
+                pageRect.w,
+            );
+          const editBaseHeight =
+            editFrame?.h ??
+            Math.max(
+              60,
+              (Math.max(...editedRing.map((point) => point.yPct)) -
+                Math.min(...editedRing.map((point) => point.yPct))) *
+                pageRect.h,
+            );
+          const editKind = editedAnnotation.stroke.text.kind === "callout" ? "callout" : "text";
+          const editMeasuredHeight = measureTextBoxHeightPx({
+            value: textEdit.value,
+            boxWidthPx: editWidth,
+            fontSizePx: editedAnnotation.stroke.text.fontSizePx,
+            kind: editKind,
+            format: editedAnnotation.stroke.text.format,
+          });
+          const editHeight = Math.min(
+            pageRect.h * TEXT_BOX_MAX_HEIGHT_PCT,
+            Math.max(editBaseHeight, editMeasuredHeight),
+          );
+          const editX = editFrame?.x ?? Math.min(...editedRing.map((point) => point.xPct)) * pageRect.w;
+          const editRawY = editFrame?.y ?? Math.min(...editedRing.map((point) => point.yPct)) * pageRect.h;
+          const editY = editFrame ? editRawY : Math.max(0, Math.min(editRawY, pageRect.h - editHeight));
+          return (
           <foreignObject
             transform={editFrame ? `rotate(${editedAnnotation.stroke.rotationDeg} ${editFrame.x} ${editFrame.y})` : undefined}
-            x={editFrame?.x ?? Math.min(...editedRing.map((point) => point.xPct)) * pageRect.w}
-            y={editFrame?.y ?? Math.min(...editedRing.map((point) => point.yPct)) * pageRect.h}
-            width={editFrame?.w ?? Math.max(120, (Math.max(...editedRing.map((point) => point.xPct)) - Math.min(...editedRing.map((point) => point.xPct))) * pageRect.w)}
-            height={editFrame?.h ?? Math.max(60, (Math.max(...editedRing.map((point) => point.yPct)) - Math.min(...editedRing.map((point) => point.yPct))) * pageRect.h)}
+            x={editX}
+            y={editY}
+            width={editWidth}
+            height={editHeight}
             pointerEvents="auto"
           >
             <textarea
+              ref={textEditInputRef}
               autoFocus
               aria-label="Edit text"
               data-text-edit={textEdit.annotationId}
@@ -5179,24 +5271,44 @@ function PageStrokeOverlay({
                 width: "100%",
                 height: "100%",
                 resize: "none",
+                whiteSpace: "pre-wrap",
+                overflowWrap: "break-word",
+                wordBreak: "break-word",
                 border: `1px solid ${editedAnnotation.stroke.color}`,
                 borderRadius: 3,
                 outline: "2px solid var(--accent)",
                 background: "rgba(255,255,255,.96)",
                 color: editedAnnotation.stroke.color,
-                padding: editedAnnotation.stroke.text.kind === "callout" ? 6 : 2,
+                padding: textBoxPaddingPx(editKind),
                 fontFamily: "Helvetica, Arial, sans-serif",
                 fontSize: `${editedAnnotation.stroke.text.fontSizePx}px`,
-                lineHeight: 1.25,
+                lineHeight: TEXT_BOX_LINE_HEIGHT,
                 ...textFormatStyle(editedAnnotation.stroke.text.format),
               }}
             />
           </foreignObject>
-        ) : null}
+          );
+        })() : null}
 
       </svg>
 
-      {textDraft && pageRect.w > 0 && pageRect.h > 0 ? (
+      {textDraft && pageRect.w > 0 && pageRect.h > 0 ? (() => {
+        const draftSized = textBoxSizeForContent({
+          pageWidth: pageRect.w,
+          pageHeight: pageRect.h,
+          fontSizePx: textStyle.widthPx,
+          value: textDraft.value,
+          kind: textDraft.kind,
+          format: textStyle.textFormat,
+        });
+        const draftWidthPx = draftSized.widthPct * pageRect.w;
+        const draftHeightPx = Math.min(
+          pageRect.h * TEXT_BOX_MAX_HEIGHT_PCT,
+          Math.max(Math.min(130, pageRect.h * 0.16), draftSized.heightPct * pageRect.h),
+        );
+        const draftLeftPx = Math.max(0, Math.min(textDraft.xPct, 1 - draftSized.widthPct)) * pageRect.w;
+        const draftTopPx = Math.max(0, Math.min(textDraft.yPct * pageRect.h, pageRect.h - draftHeightPx));
+        return (
         <div
           ref={textDraftBoxRef}
           data-text-draft-box=""
@@ -5205,10 +5317,10 @@ function PageStrokeOverlay({
           onClick={(event) => event.stopPropagation()}
           style={{
             position: "absolute",
-            left: Math.min(textDraft.xPct, 0.72) * pageRect.w,
-            top: Math.min(textDraft.yPct, 0.84) * pageRect.h,
-            width: Math.min(260, pageRect.w * 0.28),
-            height: Math.min(130, pageRect.h * 0.16),
+            left: draftLeftPx,
+            top: draftTopPx,
+            width: draftWidthPx,
+            height: draftHeightPx,
             zIndex: 68,
             pointerEvents: "auto",
           }}
@@ -5251,21 +5363,23 @@ function PageStrokeOverlay({
               resize: "none",
               overflow: "auto",
               whiteSpace: "pre-wrap",
+              overflowWrap: "break-word",
               wordBreak: "break-word",
               border: `1px solid ${textStyle.color}`,
               borderRadius: 3,
               outline: "2px solid var(--accent)",
               background: textDraft.kind === "callout" ? "rgba(255,255,255,.96)" : "rgba(255,255,255,.82)",
               color: textStyle.color,
-              padding: 6,
+              padding: textBoxPaddingPx(textDraft.kind),
               fontFamily: "Helvetica, Arial, sans-serif",
               fontSize: `${textStyle.widthPx}px`,
-              lineHeight: 1.25,
+              lineHeight: TEXT_BOX_LINE_HEIGHT,
               ...textFormatStyle(textStyle.textFormat),
             }}
           />
         </div>
-      ) : null}
+        );
+      })() : null}
 
       {canMutate &&
       isMeasureTool(activeTool) &&

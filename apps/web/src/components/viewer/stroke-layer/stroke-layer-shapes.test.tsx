@@ -764,4 +764,41 @@ describe("StrokeLayer shapes", () => {
       ).toBe("21.333px");
     }
   });
+
+  it("grows committed text box height to fit all 3 soft-wrapped lines without clipping (#507)", async () => {
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="text"
+            annotationsByPage={{}}
+          />
+        </div>
+      </ViewerActiveStateProvider>,
+    );
+    const svg = await waitFor(() =>
+      document.querySelector<SVGSVGElement>('[data-stroke-layer-page="floor-1:0"]'),
+    );
+    // Click to open draft text box, type a 3-line phrase without hard newlines, then click away to commit.
+    fireEvent.pointerDown(svg!, { pointerId: 21, button: 0, clientX: 200, clientY: 160 });
+    const input = (await screen.findByRole("textbox", { name: "Text annotation" })) as HTMLTextAreaElement;
+    const phrase = "Pass342 made up phrase hello pencil eraser";
+    fireEvent.change(input, { target: { value: phrase } });
+    fireEvent.pointerDown(svg!, { pointerId: 22, button: 0, clientX: 700, clientY: 500 });
+
+    await waitFor(() => expect(createAnnotationAction).toHaveBeenCalledTimes(1));
+    const committed = createAnnotationAction.mock.calls[0]![0].stroke;
+    expect(committed.text?.value).toBe(phrase);
+
+    // Page mock size in this suite is 1000 x 800; box width is 0.22 * 1000 = 220px.
+    // At 21.333px font size (16pt) and 1.25 line-height, 3 wrapped lines need > 84px (> 0.105 heightPct).
+    const ys = committed.points.map((p: { yPct: number }) => p.yPct);
+    const heightPct = Math.max(...ys) - Math.min(...ys);
+    expect(heightPct).toBeGreaterThan(0.105);
+    expect(heightPct * 800).toBeGreaterThan(3 * 21.333 * 1.25 + 4);
+  });
 });
