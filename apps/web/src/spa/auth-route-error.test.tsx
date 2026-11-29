@@ -77,7 +77,8 @@ describe("AuthRoute error handling", () => {
     fireEvent.click(submitButton);
 
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toMatch(/could not sign in right now/i);
+    expect(alert.textContent).toMatch(/sign-in service is unavailable/i);
+    expect(alert.textContent).not.toMatch(/check your connection/i);
     expect(alert.textContent).not.toMatch(/404|signInAction/i);
     expect((submitButton as HTMLButtonElement).disabled).toBe(false);
 
@@ -102,6 +103,7 @@ describe("AuthRoute error handling", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toMatch(/could not create your account right now/i);
+    expect(alert.textContent).toMatch(/check your connection/i);
     expect((submitButton as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -118,6 +120,7 @@ describe("AuthRoute error handling", () => {
     fireEvent.submit(saveButton.closest("form")!);
     const updateAlert = await screen.findByRole("alert");
     expect(updateAlert.textContent).toMatch(/could not save your new password right now/i);
+    expect(updateAlert.textContent).toMatch(/check your connection/i);
     expect((saveButton as HTMLButtonElement).disabled).toBe(false);
     unmount();
 
@@ -136,7 +139,8 @@ describe("AuthRoute error handling", () => {
     const acceptButton = screen.getByRole("button", { name: "Accept invite" });
     fireEvent.click(acceptButton);
     const inviteAlert = await screen.findByRole("alert");
-    expect(inviteAlert.textContent).toMatch(/could not accept this invite right now/i);
+    expect(inviteAlert.textContent).toMatch(/invite service is unavailable/i);
+    expect(inviteAlert.textContent).not.toMatch(/check your connection/i);
     expect((acceptButton as HTMLButtonElement).disabled).toBe(false);
   });
 });

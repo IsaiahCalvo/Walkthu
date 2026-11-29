@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { SUITE_ACCOUNT_NAME } from "@walkthrough/shared";
+import { ServerActionError } from "@/lib/web-runtime/action-client";
 import Link from "@/lib/web-runtime/link";
 import {
   navigateTo,
@@ -55,6 +56,17 @@ import { WALKTHRU_INTRO, WALKTHRU_TAGLINE } from "@/lib/walkthru-words";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { QuietLoading } from "@/components/skeleton/quiet-loading";
 import { HomeSkeleton } from "@/components/upload/home/home-skeleton";
+
+function formatAuthActionError(
+  caught: unknown,
+  networkFallback: string,
+  serviceFallback: string,
+): string {
+  if (caught instanceof ServerActionError && typeof caught.status === "number") {
+    return serviceFallback;
+  }
+  return networkFallback;
+}
 
 // Survey's quiet line (QuietLoading, KAL-850): "Loading…" in 13px grey that
 // waits 300ms, then fades in, so a fast load shows nothing.
@@ -280,7 +292,11 @@ export function AuthRoute({
   );
 
   const handleActionSubmit =
-    (action: (formData: FormData) => Promise<void>, fallbackMessage: string) =>
+    (
+      action: (formData: FormData) => Promise<void>,
+      networkFallback: string,
+      serviceFallback: string,
+    ) =>
     async (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       if (busy) return;
@@ -298,7 +314,7 @@ export function AuthRoute({
         await action(formData);
       } catch (caught) {
         console.error("[auth] Form action failed:", caught);
-        setSubmitError(fallbackMessage);
+        setSubmitError(formatAuthActionError(caught, networkFallback, serviceFallback));
       } finally {
         setBusy(false);
       }
@@ -321,6 +337,7 @@ export function AuthRoute({
             onSubmit={handleActionSubmit(
               requestPasswordResetAction,
               "Could not send a reset link right now. Check your connection and try again.",
+              "Could not send a reset link right now. The sign-in service is unavailable—please try again in a moment.",
             )}
             className={AUTH_CARD}
           >
@@ -351,6 +368,7 @@ export function AuthRoute({
             onSubmit={handleActionSubmit(
               signInWithCompanyAction,
               "Could not start company sign-in right now. Check your connection and try again.",
+              "Could not start company sign-in right now. The sign-in service is unavailable—please try again in a moment.",
             )}
             className={AUTH_CARD}
           >
@@ -385,6 +403,7 @@ export function AuthRoute({
                 onSubmit={handleActionSubmit(
                   signUpAction,
                   "Could not create your account right now. Check your connection and try again.",
+                  "Could not create your account right now. The sign-in service is unavailable—please try again in a moment.",
                 )}
               >
                 {nextField}
@@ -428,6 +447,7 @@ export function AuthRoute({
                 onSubmit={handleActionSubmit(
                   signInAction,
                   "Could not sign in right now. Check your connection and try again.",
+                  "Could not sign in right now. The sign-in service is unavailable—please try again in a moment.",
                 )}
               >
                 {nextField}
@@ -479,6 +499,7 @@ export function AuthRoute({
                 onSubmit={handleActionSubmit(
                   signInWithOAuthAction,
                   "Could not start sign-in right now. Check your connection and try again.",
+                  "Could not start sign-in right now. The sign-in service is unavailable—please try again in a moment.",
                 )}
               >
                 {nextField}
@@ -576,7 +597,11 @@ export function UpdatePasswordRoute({
     } catch (caught) {
       console.error("[auth] Update password failed:", caught);
       setSubmitError(
-        "Could not save your new password right now. Check your connection and try again.",
+        formatAuthActionError(
+          caught,
+          "Could not save your new password right now. Check your connection and try again.",
+          "Could not save your new password right now. The account service is unavailable—please try again in a moment.",
+        ),
       );
     } finally {
       setBusy(false);
@@ -775,7 +800,11 @@ export function InviteRoute({
     } catch (caught) {
       console.error("[auth] Accept invite failed:", caught);
       setMessage(
-        "Could not accept this invite right now. Check your connection and try again.",
+        formatAuthActionError(
+          caught,
+          "Could not accept this invite right now. Check your connection and try again.",
+          "Could not accept this invite right now. The invite service is unavailable—please try again in a moment.",
+        ),
       );
     } finally {
       setBusy(false);

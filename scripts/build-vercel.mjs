@@ -1,0 +1,145 @@
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as esbuild from "esbuild";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+export const REPO_ROOT = path.resolve(__dirname, "..");
+
+const SECURITY_HEADERS_MAP = {
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Strict-Transport-Security": "max-age=31536000",
+  "Permissions-Policy":
+    "camera=(self), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), payment=(), usb=()",
+  "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+};
+
+export function createBuildOutputConfig() {
+  return {
+    version: 3,
+    routes: [
+      {
+        src: "/(.*)",
+        headers: SECURITY_HEADERS_MAP,
+        continue: true,
+      },
+      {
+        src: "^/api(?:/.*)?$",
+        dest: "/api/router",
+      },
+      {
+        src: "^/auth/callback$",
+        dest: "/api/router",
+      },
+      {
+        src: "^/manifest\\.webmanifest$",
+        dest: "/api/router",
+      },
+      {
+        src: "^/storage/v1/object/sign/walkthrough-assets/.*$",
+        dest: "/api/router",
+      },
+      {
+        handle: "filesystem",
+      },
+      {
+        src: "^/((?!assets(?:/|$)|.*\\..*).*)$",
+        dest: "/index.html",
+      },
+    ],
+  };
+}
+
+export async function buildVercelOutput(options = {}) {
+  const repoRoot = options.repoRoot ?? REPO_ROOT;
+  const webRoot = path.join(repoRoot, "apps", "web");
+  const webSrcRoot = path.join(webRoot, "src");
+  const webDistDir = path.join(webRoot, "dist");
+  const outputDir = options.outputDir ?? path.join(repoRoot, ".vercel", "output");
+  const staticDir = path.join(outputDir, "static");
+  const funcDir = path.join(outputDir, "functions", "api", "router.func");
+
+  if (!options.skipWebBuild) {
+    const npmBin = process.platform === "win32" ? "npm.cmd" : "npm";
+    execFileSync(npmBin, ["run", "build"], {
+      cwd: repoRoot,
+      stdio: "inherit",
+    });
+  }
+
+  rmSync(outputDir, { recursive: true, force: true });
+  mkdirSync(staticDir, { recursive: true });
+  mkdirSync(funcDir, { recursive: true });
+
+  cpSync(webDistDir, staticDir, { recursive: true });
+
+  await esbuild.build({
+    entryPoints: [path.join(webSrcRoot, "server", "vercel-handler.ts")],
+    outfile: path.join(funcDir, "index.mjs"),
+    bundle: true,
+    platform: "node",
+    target: "node22",
+    format: "esm",
+    tsconfig: path.join(webRoot, "tsconfig.json"),
+    alias: {
+      next: path.join(webSrcRoot, "lib/web-runtime/types.ts"),
+      "next/navigation": path.join(webSrcRoot, "lib/web-runtime/navigation.tsx"),
+      "next/link": path.join(webSrcRoot, "lib/web-runtime/link.tsx"),
+      "next/dynamic": path.join(webSrcRoot, "lib/web-runtime/dynamic.tsx"),
+      "next/headers": path.join(webSrcRoot, "lib/web-runtime/headers.ts"),
+      "next/server": path.join(webSrcRoot, "lib/web-runtime/server.ts"),
+      "next/cache": path.join(webSrcRoot, "lib/web-runtime/cache.ts"),
+      "server-only": path.join(webSrcRoot, "test/server-only.ts"),
+    },
+    banner: {
+      js: 'import { createRequire as __walkthruCreateRequire } from "node:module"; const require = __walkthruCreateRequire(import.meta.url);',
+    },
+    logLevel: options.silent ? "silent" : "info",
+  });
+
+  writeFileSync(
+    path.join(funcDir, "package.json"),
+    `${JSON.stringify({ type: "module" }, null, 2)}\n`,
+    "utf8",
+  );
+
+  writeFileSync(
+    path.join(funcDir, ".vc-config.json"),
+    `${JSON.stringify(
+      {
+        runtime: "nodejs22.x",
+        handler: "index.mjs",
+        launcherType: "Nodejs",
+        shouldAddHelpers: false,
+        supportsResponseStreaming: true,
+      },
+      null,
+      2,
+    )}\n`,
+    "utf8",
+  );
+
+  writeFileSync(
+    path.join(outputDir, "config.json"),
+    `${JSON.stringify(createBuildOutputConfig(), null, 2)}\n`,
+    "utf8",
+  );
+
+  return {
+    outputDir,
+    staticDir,
+    funcDir,
+    handlerPath: path.join(funcDir, "index.mjs"),
+  };
+}
+
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  const skipWebBuild = process.argv.includes("--skip-web-build");
+  await buildVercelOutput({ skipWebBuild });
+}

@@ -220,7 +220,8 @@ export async function handleServerRequest(
     async () => {
       try {
         // 1. Server Action RPC endpoints: POST /api/_actions/<encodedModuleId>/<exportName>
-        const actionMatch = /^\/api\/_actions\/([^/]+)\/([^/]+)$/.exec(pathname);
+        // Match both encoded (%2F) and edge-decoded (/) module paths before the final export segment.
+        const actionMatch = /^\/api\/_actions\/(.+)\/([^/]+)$/.exec(pathname);
         if (actionMatch) {
           return await handleServerActionRequest(
             nextReq,
