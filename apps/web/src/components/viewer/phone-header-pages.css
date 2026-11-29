@@ -1,0 +1,209 @@
+/* Nightly "suite-match": the phone header's page cluster
+   (phone-header-pages.tsx), Survey's `.mobile-pdf-header__pages` and
+   `.mobile-pdf-header__page-pill` (Survey: src/mobile/mobilePdfViewer.css)
+   in Walkthru's tokens: two chevrons round a 10px-radius pill whose
+   fraction opens a typed page jump and whose chevron opens the zoom and fit
+   menu. Only new class names; nothing here touches another rule. */
+
+.phone-header-pages {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-right: 4px;
+}
+
+.phone-header-pages__nav {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.phone-header-pages__nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.phone-header-pages__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  min-width: 78px;
+  padding-left: 3px;
+  border: 1px solid var(--border-1);
+  border-radius: 10px;
+  background: var(--bg-elev-1);
+  color: var(--text-primary);
+  font: 600 11px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Tap zone 1: the whole "n / N" fraction opens the page field. */
+.phone-header-pages__frac {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  padding: 0 2px 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.phone-header-pages__input {
+  width: 4ch;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: center;
+}
+
+.phone-header-pages__input:focus {
+  outline: none;
+}
+
+.phone-header-pages__total {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Tap zone 2: the chevron opens the zoom and fit menu only. */
+.phone-header-pages__chevron {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-width: 27px;
+  padding: 0 4px;
+  border: 0;
+  border-left: 1px solid var(--border-1);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.phone-header-pages__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 200;
+  width: 208px;
+  padding: 4px;
+  transform: translateX(-50%);
+  border: 1px solid var(--border-1);
+  border-radius: 10px;
+  background: var(--bg-elev-1);
+  box-shadow: var(--shadow-popover);
+  font: 500 13px/1.2 var(--font-ui);
+  letter-spacing: 0;
+}
+
+.phone-header-pages__steppers {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-1);
+}
+
+.phone-header-pages__steppers button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.phone-header-pages__steppers button:disabled {
+  opacity: 0.35;
+}
+
+.phone-header-pages__percent {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.phone-header-pages__rows {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+}
+
+.phone-header-pages__rows + .phone-header-pages__rows {
+  border-top: 1px solid var(--border-1);
+}
+
+.phone-header-pages__rows > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+}
+
+.phone-header-pages__rows > button[data-active="true"] {
+  color: var(--text-primary);
+}
+
+.phone-header-pages__rows > button[data-active="true"] > svg {
+  color: var(--accent);
+}
+
+.phone-header-pages__sizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0 6px 4px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--bg-elev-2);
+}
+
+.phone-header-pages__sizes button {
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 500 12px/1 var(--font-ui);
+}
+
+.phone-header-pages__sizes button[aria-checked="true"] {
+  background: var(--bg-elev-3);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.phone-header-pages__nav:focus-visible,
+.phone-header-pages__frac:focus-visible,
+.phone-header-pages__chevron:focus-visible,
+.phone-header-pages__menu button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
