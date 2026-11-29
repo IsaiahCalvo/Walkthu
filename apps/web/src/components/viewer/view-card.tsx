@@ -1,9 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { PAGE_SPREADS, setPageSpread, type PageSpread } from "./page-spread";
 import { ViewToolButtons } from "./view-strip-menu";
 import type { FitMode, ZoomMode } from "./zoom-controls-model";
+import "./view-card.css";
 
 // Nightly "view-strip": Survey's View card (ViewStripMenu.jsx and
 // viewCardBody() in Survey's AppShell). Page fit opens one small card that
@@ -16,7 +18,7 @@ const FIT_WORDS: Array<{ id: FitMode; label: string }> = [
   { id: "fit-height", label: "Height" },
 ];
 
-export const VIEW_CARD_WIDTH = 248;
+export { VIEW_CARD_WIDTH } from "./view-card-layout";
 
 function WordRow({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -70,6 +72,18 @@ export function ViewCardBody({
   spreadsEnabled: boolean;
   spread: PageSpread;
 }) {
+  // Nightly "suite-match": Survey's calmer card (view-card-layout.ts).
+  const calm = useWebFeatureOn("suite-match");
+  if (calm) {
+    return (
+      <CalmViewCardBody
+        zoomMode={zoomMode}
+        fitHandlers={fitHandlers}
+        spreadsEnabled={spreadsEnabled}
+        spread={spread}
+      />
+    );
+  }
   return (
     <div data-testid="view-card" className="flex flex-col">
       <div className="px-1 pb-1 pt-0.5 text-[12px] font-semibold text-[var(--text-primary)]">View</div>
@@ -108,6 +122,100 @@ function ViewToolsRow() {
   return (
     <div className="mt-1 border-t border-[var(--border-1)] px-0.5 pt-1 empty:hidden [&:not(:has(button))]:hidden">
       <ViewToolButtons />
+    </div>
+  );
+}
+
+// Nightly "suite-match": the same card on Survey's calm layout. Every row is
+// one shape, a 72px name column (the name over the chosen value) and then a
+// segmented control of word buttons; the view tools sit on the foot as five
+// equal cells (view-card.css, the `view-card-calm` classes). The same
+// controls as the card above, in the same order, doing the same things.
+
+function CalmRow({
+  label,
+  value,
+  cells,
+  children,
+}: {
+  label: string;
+  value: string;
+  cells: number;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className="view-card-calm__row">
+      <span className="view-card-calm__name">
+        <span id={id} className="view-card-calm__label">{label}</span>
+        <span className="view-card-calm__value">{value}</span>
+      </span>
+      <div className="view-card-calm__seg" style={{ "--cells": cells } as CSSProperties}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function CalmCell({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      data-active={active}
+      onClick={onClick}
+      className="view-card-calm__cell"
+    >
+      {children}
+    </button>
+  );
+}
+
+function CalmViewCardBody({
+  zoomMode,
+  fitHandlers,
+  spreadsEnabled,
+  spread,
+}: {
+  zoomMode: ZoomMode;
+  fitHandlers: Record<FitMode, () => void>;
+  spreadsEnabled: boolean;
+  spread: PageSpread;
+}) {
+  const fitNow = FIT_WORDS.find((option) => option.id === zoomMode)?.label ?? "Custom";
+  const spreadNow = PAGE_SPREADS.find((option) => option.id === spread)?.label ?? "Single";
+  return (
+    <div data-testid="view-card" data-calm="true" className="view-card-calm">
+      <div className="view-card-calm__head">View</div>
+      <div className="view-card-calm__rows">
+        <CalmRow label="Fit" value={fitNow} cells={FIT_WORDS.length}>
+          {FIT_WORDS.map((option) => (
+            <CalmCell key={option.id} active={zoomMode === option.id} onClick={fitHandlers[option.id]}>
+              {option.label}
+            </CalmCell>
+          ))}
+        </CalmRow>
+        {spreadsEnabled ? (
+          <CalmRow label="Pages" value={spreadNow} cells={PAGE_SPREADS.length}>
+            {PAGE_SPREADS.map((option) => (
+              <CalmCell key={option.id} active={spread === option.id} onClick={() => setPageSpread(option.id)}>
+                {option.label}
+              </CalmCell>
+            ))}
+          </CalmRow>
+        ) : null}
+      </div>
+      <div className="view-card-calm__foot">
+        <ViewToolButtons calm />
+      </div>
     </div>
   );
 }

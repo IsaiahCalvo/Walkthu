@@ -9,7 +9,7 @@ import { usePhoneWidth } from "./use-phone-width";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
 import { PenTypeMenu } from "./pen-type-picker";
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   addWalkthroughEventListener,
@@ -47,6 +47,9 @@ import { DEFAULT_FILL_OPACITY } from "./stroke-layer/shape-geometry";
 import { isShapeTool } from "./stroke-layer/shape-geometry";
 import { isPathTool, type PathToolId } from "./stroke-layer/path-tool";
 import { MEASURE_SET_SCALE_EVENT, isMeasureTool, type MeasureToolId } from "./stroke-layer/measure-tool";
+import { arrangeDrawTools, placeRuler } from "./suite-tool-groups";
+import { toggleLaser, useLaserOn } from "./laser-switch";
+import { toggleRuler, useRulerOn } from "./ruler";
 
 export type ToolId =
   | "select"
@@ -397,6 +400,51 @@ function ToolbarToolButton({
   );
 }
 
+/**
+ * Nightly "suite-match": the Laser pointer and Ruler switches, moved from the
+ * left rail into the Draw and Measure rows as Survey has them
+ * (suite-tool-groups.ts). A switch, not a tool: it turns on and off and
+ * never changes the armed tool. The layers stay on the rail.
+ */
+type SuiteSwitchId = "laser" | "ruler";
+
+function SuiteSwitchButton({ id, on }: { id: SuiteSwitchId; on: boolean }) {
+  const isLaser = id === "laser";
+  const label = isLaser ? "Laser pointer" : "Ruler";
+  const tip = isLaser
+    ? on ? "Put the laser down (Esc)" : "Laser pointer"
+    : on ? "Put the ruler away" : "Ruler";
+  return (
+    <ToolButtonTooltip label={tip}>
+      <button
+        type="button"
+        data-tool-switch="true"
+        data-suite-switch={id}
+        data-testid={isLaser ? "laser-pointer-toggle" : "ruler-toggle"}
+        aria-label={label}
+        aria-pressed={on}
+        data-active={on}
+        onClick={isLaser ? toggleLaser : toggleRuler}
+        className={TOOL_BUTTON}
+      >
+        {isLaser ? (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <circle cx="12" cy="12" r="3" fill={on ? "currentColor" : "none"} />
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+          </svg>
+        ) : (
+          <MaskedToolIcon src="/survey-icons/tools/ruler.svg" className="h-4 w-4" />
+        )}
+      </button>
+    </ToolButtonTooltip>
+  );
+}
+
+type SetRowEntry =
+  | { id: string; kind: "tool"; tool: (typeof VIEWER_TOOLS)[number] }
+  | { id: SuiteSwitchId; kind: "switch" }
+  | { id: "measure-scale"; kind: "scale" };
+
 export function ViewerToolbar({
   activeTool,
   onToolChange,
@@ -408,6 +456,13 @@ export function ViewerToolbar({
   const isReadonly = useIsReadonly();
   const activeViewer = useViewerActiveState();
   const insertImageOn = useWebFeatureOn("insert-image");
+  // Nightly "suite-match": Survey's Draw order, the Laser pointer after the
+  // Eraser and the Ruler last in Measure (suite-tool-groups.ts).
+  const suiteMatch = useWebFeatureOn("suite-match");
+  const laserFlagOn = useWebFeatureOn("laser-pointer");
+  const rulerFlagOn = useWebFeatureOn("ruler");
+  const laserOn = useLaserOn();
+  const rulerOn = useRulerOn();
   const strokeStyles = useStrokeStyles();
   const [lastDrawTool, setLastDrawTool] = useState<ToolId>("pen");
   const [lastShapeTool, setLastShapeTool] = useState<ToolId>("shape-rect");
@@ -536,6 +591,35 @@ export function ViewerToolbar({
       ))}
     </div>
   );
+  const pageScaleButton = (
+    <ToolButtonTooltip label="Page scale…">
+      <button
+        type="button"
+        aria-label="Page scale…"
+        data-tool="measure-scale"
+        onClick={() => {
+          window.dispatchEvent(
+            new CustomEvent(MEASURE_SET_SCALE_EVENT, {
+              detail: { armLength: () => handleClick("measure-length") },
+            }),
+          );
+        }}
+        className={TOOL_BUTTON}
+      >
+        <MaskedToolIcon src="/survey-icons/tools/measure-scale.svg" className="h-4 w-4" />
+      </button>
+    </ToolButtonTooltip>
+  );
+  const suiteSetRow = (entries: readonly SetRowEntry[]) =>
+    entries.map((entry) =>
+      entry.kind === "switch" ? (
+        <SuiteSwitchButton key={entry.id} id={entry.id} on={entry.id === "laser" ? laserOn : rulerOn} />
+      ) : entry.kind === "scale" ? (
+        <Fragment key={entry.id}>{pageScaleButton}</Fragment>
+      ) : (
+        <ToolbarToolButton key={entry.id} tool={entry.tool} activeTool={contextTool} onClick={handleClick} />
+      ),
+    );
   // Survey's second bar: the settings of the armed tool or the picked mark.
   // It only shows when it has something to say.
   const isPhone = usePhoneWidth();
@@ -763,7 +847,7 @@ export function ViewerToolbar({
                                 );
                               })}
                             </>
-                          ) : (
+                          ) : suiteMatch && (activeGroup === "draw" || activeGroup === "measure") ? null : (
                             setTools.map((tool) => (
                               <ToolbarToolButton
                                 key={tool.id}
@@ -773,25 +857,29 @@ export function ViewerToolbar({
                               />
                             ))
                           )}
-                          {activeGroup === "measure" ? (
-                            <ToolButtonTooltip label="Page scale…">
-                              <button
-                                type="button"
-                                aria-label="Page scale…"
-                                data-tool="measure-scale"
-                                onClick={() => {
-                                  window.dispatchEvent(
-                                    new CustomEvent(MEASURE_SET_SCALE_EVENT, {
-                                      detail: { armLength: () => handleClick("measure-length") },
-                                    }),
-                                  );
-                                }}
-                                className={TOOL_BUTTON}
-                              >
-                                <MaskedToolIcon src="/survey-icons/tools/measure-scale.svg" className="h-4 w-4" />
-                              </button>
-                            </ToolButtonTooltip>
-                          ) : null}
+                          {suiteMatch && activeGroup === "draw"
+                            ? suiteSetRow(
+                                arrangeDrawTools<SetRowEntry>(
+                                  [
+                                    ...setTools.map((tool) => ({ id: tool.id, kind: "tool" as const, tool })),
+                                    ...(laserFlagOn ? [{ id: "laser" as const, kind: "switch" as const }] : []),
+                                  ],
+                                  { suiteMatch },
+                                ),
+                              )
+                            : null}
+                          {suiteMatch && activeGroup === "measure"
+                            ? suiteSetRow(
+                                placeRuler<SetRowEntry>(
+                                  [
+                                    ...setTools.map((tool) => ({ id: tool.id, kind: "tool" as const, tool })),
+                                    { id: "measure-scale", kind: "scale" },
+                                  ],
+                                  rulerFlagOn ? { id: "ruler", kind: "switch" } : null,
+                                ),
+                              )
+                            : null}
+                          {activeGroup === "measure" && !suiteMatch ? pageScaleButton : null}
                         </div>
                       </>
                     ) : null}

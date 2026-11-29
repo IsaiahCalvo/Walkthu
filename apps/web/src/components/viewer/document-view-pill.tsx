@@ -11,7 +11,8 @@ import {
   type PageSpread,
 } from "./page-spread";
 import { useViewerMode } from "./viewer-mode";
-import { VIEW_CARD_WIDTH, ViewCardBody } from "./view-card";
+import { ViewCardBody } from "./view-card";
+import { viewCardWidth } from "./view-card-layout";
 import { FitIcon } from "./zoom-control-primitives";
 import {
   FIT_OPTIONS,
@@ -85,6 +86,8 @@ export function DocumentViewPill({
   const spread = usePageSpreadSetting();
   const { mode } = useViewerMode();
   const viewCard = useWebFeatureOn("view-strip") && mode === "edit";
+  // Nightly "suite-match": Survey's calm View card, 320px wide.
+  const calmCard = useWebFeatureOn("suite-match") && viewCard;
 
   const pillRef = useRef<HTMLDivElement | null>(null);
   const pickerButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -376,7 +379,7 @@ export function DocumentViewPill({
             role={viewCard ? "dialog" : undefined}
             aria-label={viewCard ? "View" : undefined}
             className="document-view-pill__popover document-view-pill__view-popover"
-            style={{ width: viewCard ? VIEW_CARD_WIDTH : 164 }}
+            style={{ width: viewCard ? viewCardWidth(calmCard) : 164 }}
           >
             {viewCard ? (
               <ViewCardBody

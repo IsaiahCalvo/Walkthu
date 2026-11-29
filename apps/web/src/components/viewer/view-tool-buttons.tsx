@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PAGE_GRID_SIZES, type PageGridSize } from "./page-grid";
+import { viewToolWord } from "./view-card-layout";
 
 // The view tools: Page grid and Dark pages. They sit at the foot of the left
 // rail, or (Nightly "view-strip") in the Page fit View card (view-card.tsx).
@@ -22,14 +23,23 @@ function cellClass(placement: ViewToolPlacement) {
   return placement === "strip" ? STRIP_CELL : RAIL_CELL;
 }
 
+/** Nightly "suite-match": a View card foot cell, an 18px icon over one
+ * short word, the full name as its tooltip (view-card.css). */
+function CalmWord({ name }: { name: string }) {
+  return <span className="view-card-calm__word">{viewToolWord(name, true)}</span>;
+}
+
 export function PageGridButton({
   size,
   onChoose,
   placement,
+  calm = false,
 }: {
   size: PageGridSize;
   onChoose: (size: PageGridSize) => void;
   placement: ViewToolPlacement;
+  /** Nightly "suite-match", in the View card only. */
+  calm?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -64,7 +74,7 @@ export function PageGridButton({
     <div
       ref={rootRef}
       data-rail-extra={inStrip ? undefined : true}
-      className="relative flex justify-center"
+      className={calm ? "view-card-calm__cell-wrap relative flex" : "relative flex justify-center"}
     >
       {menuOpen ? (
         <div
@@ -97,23 +107,45 @@ export function PageGridButton({
           ))}
         </div>
       ) : null}
-      <button
-        type="button"
-        data-testid="page-grid-toggle"
-        data-strip-item={inStrip ? true : undefined}
-        aria-label="Page grid"
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        title="Page grid"
-        data-tip-side={inStrip ? "above" : undefined}
-        onClick={() => setMenuOpen((open) => !open)}
-        className={`${cellClass(placement)} ${gridOn ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`}
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <rect x="4" y="4" width="16" height="16" rx="2" />
-          <path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" />
-        </svg>
-      </button>
+      {calm ? (
+        <button
+          type="button"
+          data-testid="page-grid-toggle"
+          data-strip-item
+          aria-label="Page grid"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          data-tip="Page grid"
+          data-tip-side="above"
+          data-on={gridOn || menuOpen ? "true" : undefined}
+          onClick={() => setMenuOpen((open) => !open)}
+          className="view-card-calm__tool"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" />
+          </svg>
+          <CalmWord name="Page grid" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          data-testid="page-grid-toggle"
+          data-strip-item={inStrip ? true : undefined}
+          aria-label="Page grid"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          title="Page grid"
+          data-tip-side={inStrip ? "above" : undefined}
+          onClick={() => setMenuOpen((open) => !open)}
+          className={`${cellClass(placement)} ${gridOn ? "text-[var(--accent)]" : "text-[var(--text-secondary)]"}`}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }
@@ -122,12 +154,38 @@ export function DarkPagesButton({
   on,
   onToggle,
   placement,
+  calm = false,
 }: {
   on: boolean;
   onToggle: () => void;
   placement: ViewToolPlacement;
+  /** Nightly "suite-match", in the View card only. */
+  calm?: boolean;
 }) {
   const inStrip = placement === "strip";
+  if (calm) {
+    return (
+      <div className="view-card-calm__cell-wrap flex">
+        <button
+          type="button"
+          data-testid="dark-pages-toggle"
+          data-strip-item
+          aria-label="Dark pages"
+          aria-pressed={on}
+          data-tip={on ? "Light pages" : "Dark pages"}
+          data-tip-side="above"
+          data-on={on ? "true" : undefined}
+          onClick={onToggle}
+          className="view-card-calm__tool"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+          </svg>
+          <CalmWord name="Dark pages" />
+        </button>
+      </div>
+    );
+  }
   return (
     <div data-rail-extra={inStrip ? undefined : true} className="flex justify-center">
       <button
