@@ -213,6 +213,11 @@ export function AuthRoute({
     bootstrapOAuthProviders ?? null,
   );
   const [busy, setBusy] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSubmitError(null);
+  }, [view, error]);
 
   useEffect(() => {
     if (bootstrapOAuthProviders !== undefined) {
@@ -260,9 +265,10 @@ export function AuthRoute({
   const isCompanyView = view === "company";
   const oauthProviders =
     bootstrapOAuthProviders ?? serverOAuthProviders ?? enabledOAuthProviders();
-  const errorBox = error ? (
+  const displayError = submitError ?? error;
+  const errorBox = displayError ? (
     <p role="alert" className={AUTH_ERROR}>
-      {error}
+      {displayError}
     </p>
   ) : null;
   const backToSignIn = (
@@ -274,10 +280,11 @@ export function AuthRoute({
   );
 
   const handleActionSubmit =
-    (action: (formData: FormData) => Promise<void>) =>
+    (action: (formData: FormData) => Promise<void>, fallbackMessage: string) =>
     async (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       if (busy) return;
+      setSubmitError(null);
       setBusy(true);
       try {
         const submitter = (event.nativeEvent as SubmitEvent).submitter as
@@ -289,6 +296,9 @@ export function AuthRoute({
           formData.set(submitter.name, submitter.value);
         }
         await action(formData);
+      } catch (caught) {
+        console.error("[auth] Form action failed:", caught);
+        setSubmitError(fallbackMessage);
       } finally {
         setBusy(false);
       }
@@ -307,7 +317,13 @@ export function AuthRoute({
         </Link>
 
         {isForgotView ? (
-          <form onSubmit={handleActionSubmit(requestPasswordResetAction)} className={AUTH_CARD}>
+          <form
+            onSubmit={handleActionSubmit(
+              requestPasswordResetAction,
+              "Could not send a reset link right now. Check your connection and try again.",
+            )}
+            className={AUTH_CARD}
+          >
             <h1 className={AUTH_TITLE}>Reset password</h1>
             <p className={AUTH_SUB}>
               Enter your email and we will send you a link to choose a new password.
@@ -331,7 +347,13 @@ export function AuthRoute({
             {backToSignIn}
           </form>
         ) : isCompanyView ? (
-          <form onSubmit={handleActionSubmit(signInWithCompanyAction)} className={AUTH_CARD}>
+          <form
+            onSubmit={handleActionSubmit(
+              signInWithCompanyAction,
+              "Could not start company sign-in right now. Check your connection and try again.",
+            )}
+            className={AUTH_CARD}
+          >
             {nextField}
             <h1 className={AUTH_TITLE}>Company sign-in</h1>
             <p className={AUTH_SUB}>
@@ -359,7 +381,12 @@ export function AuthRoute({
         ) : (
           <div className={AUTH_CARD}>
             {isCreateView ? (
-              <form onSubmit={handleActionSubmit(signUpAction)}>
+              <form
+                onSubmit={handleActionSubmit(
+                  signUpAction,
+                  "Could not create your account right now. Check your connection and try again.",
+                )}
+              >
                 {nextField}
                 <h1 className={AUTH_TITLE}>Create account</h1>
                 <p className={AUTH_SUB}>
@@ -397,7 +424,12 @@ export function AuthRoute({
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleActionSubmit(signInAction)}>
+              <form
+                onSubmit={handleActionSubmit(
+                  signInAction,
+                  "Could not sign in right now. Check your connection and try again.",
+                )}
+              >
                 {nextField}
                 <h1 className={AUTH_TITLE}>Welcome back</h1>
                 <p className={AUTH_SUB}>Sign in to your {SUITE_ACCOUNT_NAME}</p>
@@ -443,7 +475,12 @@ export function AuthRoute({
             </div>
 
             {oauthProviders.length ? (
-              <form onSubmit={handleActionSubmit(signInWithOAuthAction)}>
+              <form
+                onSubmit={handleActionSubmit(
+                  signInWithOAuthAction,
+                  "Could not start sign-in right now. Check your connection and try again.",
+                )}
+              >
                 {nextField}
                 {oauthProviders.map((provider) => (
                   <button
@@ -508,6 +545,11 @@ export function UpdatePasswordRoute({
   const searchParams = useSearchParams();
   const error = searchParams.get("error") ?? undefined;
   const [busy, setBusy] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSubmitError(null);
+  }, [error]);
 
   useEffect(() => {
     if (bootstrapped && !user) {
@@ -522,12 +564,20 @@ export function UpdatePasswordRoute({
 
   if (!bootstrapped || !user) return <LoadingScreen />;
 
+  const displayError = submitError ?? error;
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
+    setSubmitError(null);
     setBusy(true);
     try {
       await updatePasswordAction(new FormData(event.currentTarget));
+    } catch (caught) {
+      console.error("[auth] Update password failed:", caught);
+      setSubmitError(
+        "Could not save your new password right now. Check your connection and try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -546,9 +596,9 @@ export function UpdatePasswordRoute({
         <form onSubmit={handleSubmit} className={AUTH_CARD}>
           <h1 className={AUTH_TITLE}>Choose a new password</h1>
           <p className={AUTH_SUB}>For {user.email}.</p>
-          {error ? (
+          {displayError ? (
             <p role="alert" className={AUTH_ERROR}>
-              {error}
+              {displayError}
             </p>
           ) : null}
           <NewPasswordFields
@@ -713,6 +763,7 @@ export function InviteRoute({
   const handleAccept = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy) return;
+    setMessage(null);
     setBusy(true);
     try {
       const result = await acceptOrganizationInviteAction(token);
@@ -721,6 +772,11 @@ export function InviteRoute({
         return;
       }
       navigateTo("/?section=settings&invite=accepted");
+    } catch (caught) {
+      console.error("[auth] Accept invite failed:", caught);
+      setMessage(
+        "Could not accept this invite right now. Check your connection and try again.",
+      );
     } finally {
       setBusy(false);
     }

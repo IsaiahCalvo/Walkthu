@@ -1,5 +1,9 @@
 import type { BakeAudit, BakeResult } from "./bake-annotations";
-import { abortedPdfExportError, PdfExportError } from "./errors";
+import {
+  abortedPdfExportError,
+  PdfExportError,
+  PdfExportWorkerUnavailableError,
+} from "./errors";
 import type { ExportAnnotationsByPage } from "./export-annotation";
 import {
   PDF_EXPORT_GENERATED_OBJECTS_PER_ANNOTATION,
@@ -30,6 +34,18 @@ function createPdfBakeWorker(): PdfBakeWorkerPort {
     type: "module",
     name: "walkthru-pdf-export",
   });
+}
+
+function describeWorkerErrorEvent(event?: ErrorEvent): unknown {
+  if (!event) return undefined;
+  if (event.error !== undefined && event.error !== null) return event.error;
+  const parts = [
+    typeof event.message === "string" && event.message.trim() ? event.message.trim() : null,
+    typeof event.filename === "string" && event.filename.trim()
+      ? `${event.filename}${event.lineno ? `:${event.lineno}` : ""}`
+      : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? new Error(parts.join(" @ ")) : event;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -101,8 +117,13 @@ export function bakePdfInWorker(
     let worker: PdfBakeWorkerPort;
     try {
       worker = createWorker();
-    } catch {
-      reject(new PdfExportError("This browser cannot start a safe PDF export."));
+    } catch (error) {
+      reject(
+        new PdfExportWorkerUnavailableError(
+          "This browser cannot start a safe PDF export.",
+          { cause: error },
+        ),
+      );
       return;
     }
     let settled = false;
@@ -130,9 +151,14 @@ export function bakePdfInWorker(
         }
       });
     };
-    const onError = () => finish(() => reject(
-      new PdfExportError("The PDF export worker failed."),
-    ));
+    const onError = (event: ErrorEvent) =>
+      finish(() =>
+        reject(
+          new PdfExportWorkerUnavailableError("The PDF export worker failed.", {
+            cause: describeWorkerErrorEvent(event),
+          }),
+        ),
+      );
     const onMessageError = () => finish(() => reject(
       new PdfExportError("The PDF export worker returned unreadable data."),
     ));
@@ -154,8 +180,14 @@ export function bakePdfInWorker(
         { sourceBytes: transferable.buffer, annotationsByPage, importedEdits, pageLayout },
         [transferable.buffer],
       );
-    } catch {
-      finish(() => reject(new PdfExportError("The PDF export worker could not start.")));
+    } catch (error) {
+      finish(() =>
+        reject(
+          new PdfExportWorkerUnavailableError("The PDF export worker could not start.", {
+            cause: error,
+          }),
+        ),
+      );
     }
   });
 }
