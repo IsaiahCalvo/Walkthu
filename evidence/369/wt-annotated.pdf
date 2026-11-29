@@ -1,0 +1,77 @@
+%PDF-1.7
+%ÅÅÅÅ
+
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [ 3 0 R ]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [ 0 0 792 612 ]
+/Contents 4 0 R
+/Resources <<
+/Font <<
+/F1 5 0 R
+>>
+>>
+>>
+endobj
+
+4 0 obj
+<<
+/Length 436
+>>
+stream
+2 w 50 50 692 512 re S
+50 300 m 742 300 l S
+300 50 m 300 562 l S
+520 50 m 520 562 l S
+BT /F1 14 Tf 120 430 Td (LOBBY 101) Tj ET
+BT /F1 14 Tf 370 430 Td (OFFICE 102) Tj ET
+BT /F1 14 Tf 590 430 Td (STORAGE 103) Tj ET
+BT /F1 14 Tf 120 170 Td (CONFERENCE 104) Tj ET
+BT /F1 14 Tf 370 170 Td (BREAK ROOM 105) Tj ET
+BT /F1 14 Tf 590 170 Td (IT CLOSET 106) Tj ET
+BT /F1 14 Tf 60 575 Td (PASS14 SOUTH AMBOY CHAIN - FAKE PLAN - FIRST FLOOR) Tj ET
+endstream
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+xref
+0 6
+0000000000 65535 f 
+0000000016 00000 n 
+0000000066 00000 n 
+0000000126 00000 n 
+0000000255 00000 n 
+0000000743 00000 n 
+
+trailer
+<<
+/Size 6
+/Root 1 0 R
+>>
+
+startxref
+814
+%%EOF
