@@ -1,5 +1,6 @@
 import type { CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
 import { markBounds } from "../stroke-layer/mark-clipboard";
+import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
 
 /**
  * Snapping for moved and resized marks, as Survey's snapGuides.js does it
@@ -82,7 +83,7 @@ export function strokeSnapBox(
   pageWidth: number,
   pageHeight: number,
 ): SnapBox | null {
-  const bounds = markBounds(stroke);
+  const bounds = markBounds(withFittedTextBoxHeight(stroke, pageWidth, pageHeight));
   if (!bounds) return null;
   return {
     left: bounds.left * pageWidth,

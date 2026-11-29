@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { normalizeAnnotationStroke } from "@/lib/annotation-mutation";
+import { selectionBBox } from "../selection/stroke-selection-model";
+import { strokeHitRegions } from "../selection/stroke-transform-interaction";
+import { calloutTip, withCalloutLeader } from "./callout-leader";
+import type { CanonicalAnnotationStroke } from "./geometry-eraser";
 import {
   TEXT_BOX_LINE_HEIGHT,
   countWrappedLines,
   defaultTextBoxWidthPct,
   measureTextBoxHeightPx,
+  textBoxRingFrame,
   textBoxSizeForContent,
+  withFittedTextBoxHeight,
 } from "./text-box-layout";
 
 describe("text-box-layout (#507)", () => {
@@ -96,5 +103,141 @@ describe("text-box-layout (#507)", () => {
       format: { fontFamily: "Courier New" },
     });
     expect(courierH).toBeGreaterThanOrEqual(plainH);
+  });
+});
+
+describe("withFittedTextBoxHeight (#511)", () => {
+  const phrase = "Pass342 made up phrase hello pencil eraser";
+  const pageWidth = 1056;
+  const pageHeight = 816;
+  const fontSizePx = 21.333;
+
+  function rectRing(x: number, y: number, w: number, h: number) {
+    return [
+      { xPct: x, yPct: y },
+      { xPct: x + w, yPct: y },
+      { xPct: x + w, yPct: y + h },
+      { xPct: x, yPct: y + h },
+      { xPct: x, yPct: y },
+    ];
+  }
+
+  it("grows a pre-#507 short-height 3-line plain text box and aligns selectionBBox and hit regions", () => {
+    const ring = rectRing(0.14, 0.18, 0.22, 0.07);
+    const legacy: CanonicalAnnotationStroke = {
+      points: ring,
+      geometry: { type: "centerline", segments: [ring] },
+      color: "#dc2626",
+      opacity: 1,
+      widthPx: 1,
+      text: { kind: "text", value: phrase, fontSizePx },
+    };
+
+    const fitted = withFittedTextBoxHeight(legacy, pageWidth, pageHeight);
+    expect(fitted).not.toBe(legacy);
+    expect(normalizeAnnotationStroke(fitted).ok).toBe(true);
+
+    const frame = textBoxRingFrame(fitted.points, pageWidth, pageHeight)!;
+    const threeLinesCssPx = 3 * fontSizePx * TEXT_BOX_LINE_HEIGHT + 4;
+    expect(frame.h).toBeGreaterThan(threeLinesCssPx);
+    expect(frame.w).toBeCloseTo(0.22 * pageWidth, 2);
+
+    const bbox = selectionBBox(legacy, pageWidth, pageHeight, 1)!;
+    expect(bbox.height).toBeCloseTo(frame.h + 1, 1);
+
+    const hit = strokeHitRegions(legacy, pageWidth, pageHeight, 1)[0]!;
+    expect(hit.height).toBeCloseTo(frame.h, 1);
+  });
+
+  it("grows a pre-#507 short-height 3-line callout and keeps its leader valid and attached", () => {
+    const ring = rectRing(0.56, 0.22, 0.22, 0.07);
+    const base: CanonicalAnnotationStroke = {
+      points: ring,
+      geometry: { type: "centerline", segments: [ring] },
+      color: "#1d4ed8",
+      opacity: 1,
+      widthPx: 1,
+      text: { kind: "callout", value: phrase, fontSizePx },
+    };
+    const legacyCallout = withCalloutLeader(base, { xPct: 0.47, yPct: 0.38 }, pageWidth, pageHeight);
+
+    const fitted = withFittedTextBoxHeight(legacyCallout, pageWidth, pageHeight);
+    expect(fitted).not.toBe(legacyCallout);
+    expect(normalizeAnnotationStroke(fitted).ok).toBe(true);
+    expect(calloutTip(fitted)).toEqual({ xPct: 0.47, yPct: 0.38 });
+
+    const frame = textBoxRingFrame(fitted.points, pageWidth, pageHeight)!;
+    expect(frame.h).toBeGreaterThan(3 * fontSizePx * TEXT_BOX_LINE_HEIGHT + 12);
+    expect(selectionBBox(legacyCallout, pageWidth, pageHeight, 1)!.height).toBeCloseTo(frame.h + 1, 1);
+  });
+
+  it("preserves manually resized taller boxes unchanged", () => {
+    const ring = rectRing(0.14, 0.18, 0.22, 0.3);
+    const tall: CanonicalAnnotationStroke = {
+      points: ring,
+      geometry: { type: "centerline", segments: [ring] },
+      color: "#000000",
+      opacity: 1,
+      widthPx: 1,
+      text: { kind: "text", value: phrase, fontSizePx },
+    };
+
+    const fitted = withFittedTextBoxHeight(tall, pageWidth, pageHeight);
+    expect(fitted).toBe(tall);
+  });
+
+  it("grows rotated short text boxes along their local vertical axis without distorting width or angle", () => {
+    const angleDeg = 30;
+    const rad = (angleDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const x0 = 300;
+    const y0 = 200;
+    const w = 220;
+    const h = 57;
+    const toPct = (x: number, y: number) => ({ xPct: x / pageWidth, yPct: y / pageHeight });
+    const tl = toPct(x0, y0);
+    const tr = toPct(x0 + w * cos, y0 + w * sin);
+    const br = toPct(x0 + w * cos - h * sin, y0 + w * sin + h * cos);
+    const bl = toPct(x0 - h * sin, y0 + h * cos);
+    const ring = [tl, tr, br, bl, tl];
+
+    const rotated: CanonicalAnnotationStroke = {
+      points: ring,
+      geometry: { type: "centerline", segments: [ring] },
+      rotationDeg: angleDeg,
+      color: "#000000",
+      opacity: 1,
+      widthPx: 1,
+      text: { kind: "text", value: phrase, fontSizePx },
+    };
+
+    const fitted = withFittedTextBoxHeight(rotated, pageWidth, pageHeight);
+    expect(fitted).not.toBe(rotated);
+    expect(fitted.rotationDeg).toBe(angleDeg);
+    expect(normalizeAnnotationStroke(fitted).ok).toBe(true);
+
+    const frame = textBoxRingFrame(fitted.points, pageWidth, pageHeight)!;
+    expect(frame.w).toBeCloseTo(w, 1);
+    expect(frame.h).toBeGreaterThan(3 * fontSizePx * TEXT_BOX_LINE_HEIGHT + 4);
+
+    // Direction of the left edge stays at +90 deg from the top edge (angleDeg + 90).
+    const dx = (fitted.points[3]!.xPct - fitted.points[0]!.xPct) * pageWidth;
+    const dy = (fitted.points[3]!.yPct - fitted.points[0]!.yPct) * pageHeight;
+    const edgeAngleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+    expect(edgeAngleDeg).toBeCloseTo(angleDeg + 90, 1);
+  });
+
+  it("leaves stamp annotations untouched", () => {
+    const ring = rectRing(0.1, 0.1, 0.15, 0.04);
+    const stamp: CanonicalAnnotationStroke = {
+      points: ring,
+      geometry: { type: "centerline", segments: [ring] },
+      color: "#dc2626",
+      opacity: 1,
+      widthPx: 1,
+      text: { kind: "stamp", value: "APPROVED BY FIELD TEAM", fontSizePx: 15 },
+    };
+    expect(withFittedTextBoxHeight(stamp, pageWidth, pageHeight)).toBe(stamp);
   });
 });

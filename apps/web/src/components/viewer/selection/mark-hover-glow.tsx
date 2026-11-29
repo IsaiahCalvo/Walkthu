@@ -1,5 +1,6 @@
 import { markupLinePlacement, squigglyPoints } from "@/lib/text-markup";
 import { visibleGeometry, type CanonicalAnnotationStroke } from "../stroke-layer/geometry-eraser";
+import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
 import { markBounds } from "../stroke-layer/mark-clipboard";
 import { cloudSvgPath } from "../stroke-layer/shape-decor";
 
@@ -183,8 +184,9 @@ export function MarkHoverGlow({
       </g>
     );
   }
-  const geometry = visibleGeometry(stroke);
-  const boxed = Boolean(stroke.text || stroke.image || stroke.measure);
+  const fittedStroke = withFittedTextBoxHeight(stroke, pageWidth, pageHeight);
+  const geometry = visibleGeometry(fittedStroke);
+  const boxed = Boolean(fittedStroke.text || fittedStroke.image || fittedStroke.measure);
   if (!boxed && geometry?.type === "centerline") {
     const width = Math.max(GLOW_MIN_PX, stroke.widthPx + GLOW_EXTRA_PX);
     const cloud = cloudSvgPath(stroke, pageWidth, pageHeight, cloudUnitScale);
@@ -296,7 +298,7 @@ export function MarkHoverGlow({
       </g>
     );
   }
-  const bounds = markBounds(stroke);
+  const bounds = markBounds(fittedStroke);
   if (!bounds) return null;
   const pad = 2 * screenToLocal;
   return (

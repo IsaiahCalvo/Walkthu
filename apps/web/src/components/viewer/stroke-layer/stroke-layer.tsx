@@ -283,7 +283,9 @@ import {
   defaultTextBoxWidthPct,
   measureTextBoxHeightPx,
   textBoxPaddingPx,
+  textBoxRingFrame,
   textBoxSizeForContent,
+  withFittedTextBoxHeight,
 } from "./text-box-layout";
 import { DEFAULT_CLOUD_INTENSITY } from "@/lib/markup-geometry/cloud";
 import {
@@ -2405,14 +2407,19 @@ function PageStrokeOverlay({
         return;
       }
       const point = eventToPercent(event as ReactPointerEvent<SVGSVGElement>);
+      const fittedStroke = withFittedTextBoxHeight(
+        annotation.stroke as CanonicalAnnotationStroke,
+        pageRect.w,
+        pageRect.h,
+      );
       const bbox = selectionBBox(
-        annotation.stroke,
+        fittedStroke,
         pageRect.w,
         pageRect.h,
         visualScreenToLocalScale,
         // A resize pulls the box the grabbers are drawn on.
         suiteMatch
-          ? { halfWidth: !suiteSelectionFrame(annotation.stroke as CanonicalAnnotationStroke).edgeOnly }
+          ? { halfWidth: !suiteSelectionFrame(fittedStroke).edgeOnly }
           : undefined,
       );
       if (!point || !bbox) return;
@@ -2453,7 +2460,13 @@ function PageStrokeOverlay({
       const bounds =
         members.length > 0
           ? marksBounds(
-              [annotation, ...members].map((member) => member.stroke as CanonicalAnnotationStroke),
+              [annotation, ...members].map((member) =>
+                withFittedTextBoxHeight(
+                  member.stroke as CanonicalAnnotationStroke,
+                  pageRect.w,
+                  pageRect.h,
+                ),
+              ),
             )
           : null;
       groupMoveRef.current = bounds ? { members, bounds } : null;
@@ -2479,7 +2492,7 @@ function PageStrokeOverlay({
       if (!groupMoveRef.current || !multi) onSelectAnnotation(annotation.id);
       setTransformSession({
         annotationId: annotation.id,
-        initialStroke: vertex?.stroke ?? annotation.stroke,
+        initialStroke: vertex?.stroke ?? (fittedStroke as AnnotationStroke),
         start: { x: point.xPct * pageRect.w, y: point.yPct * pageRect.h },
         bbox,
         mode,
@@ -2521,7 +2534,15 @@ function PageStrokeOverlay({
           selectedAnnotationIds.has(candidate.id) && !candidate.id.startsWith("optimistic-"),
       );
       if (members.length < 2) return;
-      const strokes = members.map((member) => member.stroke as CanonicalAnnotationStroke);
+      const fittedMembers = members.map((member) => ({
+        ...member,
+        stroke: withFittedTextBoxHeight(
+          member.stroke as CanonicalAnnotationStroke,
+          pageRect.w,
+          pageRect.h,
+        ) as AnnotationStroke,
+      }));
+      const strokes = fittedMembers.map((member) => member.stroke as CanonicalAnnotationStroke);
       const allowed = groupHandlesAllowed(strokes);
       if (mode === "resize" ? !allowed.resize : !allowed.rotate) return;
       const point = eventToPercent(event as ReactPointerEvent<SVGSVGElement>);
@@ -2536,10 +2557,10 @@ function PageStrokeOverlay({
       }
       groupMoveRef.current = null;
       groupTransformRef.current = {
-        members,
+        members: fittedMembers,
         keepProportions: mode === "resize" && groupNeedsUniformScale(strokes, handle),
       };
-      const memberIds = new Set(members.map((member) => member.id));
+      const memberIds = new Set(fittedMembers.map((member) => member.id));
       snapRef.current =
         mode === "resize" && strokes.every(isSnappableStroke)
           ? {
@@ -2555,7 +2576,7 @@ function PageStrokeOverlay({
           : null;
       setSnapGuides(null);
       setGroupPreview(null);
-      const lead = members[0]!;
+      const lead = fittedMembers[0]!;
       setTransformSession({
         annotationId: lead.id,
         initialStroke: lead.stroke,
@@ -3224,7 +3245,12 @@ function PageStrokeOverlay({
           };
           const moved = new Map<string, AnnotationStroke>();
           for (const member of group.members) {
-            const next = transformStroke(member.stroke, transform, pageRect.w, pageRect.h);
+            const fittedMember = withFittedTextBoxHeight(
+              member.stroke as CanonicalAnnotationStroke,
+              pageRect.w,
+              pageRect.h,
+            );
+            const next = transformStroke(fittedMember, transform, pageRect.w, pageRect.h);
             if (next) moved.set(member.id, next as AnnotationStroke);
           }
           setGroupPreview(moved);
@@ -3723,11 +3749,18 @@ function PageStrokeOverlay({
   const selectedAnnotation = annotations.find((annotation) =>
     selectedAnnotationIds.has(annotation.id),
   );
-  const selectedStroke =
+  const rawSelectedStroke =
     selectedAnnotation &&
     transformPreview?.annotationId === selectedAnnotation.id
       ? transformPreview.stroke
       : selectedAnnotation?.stroke;
+  const selectedStroke = rawSelectedStroke
+    ? (withFittedTextBoxHeight(
+        rawSelectedStroke as CanonicalAnnotationStroke,
+        pageRect.w,
+        pageRect.h,
+      ) as AnnotationStroke)
+    : undefined;
   const [boxEdit, setBoxEdit] = useState<string | null>(null);
   const editingBox = Boolean(boxEdit && selectedAnnotation?.id === boxEdit && isSelectTool);
   useEffect(() => {
@@ -3868,55 +3901,22 @@ function PageStrokeOverlay({
     const annotation = annotations.find((candidate) => candidate.id === textEdit.annotationId);
     const stroke = annotation?.stroke as CanonicalAnnotationStroke | undefined;
     const value = textEdit.value.trim();
-    if (!annotation || !stroke?.text || !value || value === stroke.text.value) return;
+    if (!annotation || !stroke?.text || !value) return;
     if (pageRect.w <= 0 || pageRect.h <= 0) return;
     const ring = stroke.geometry?.type === "centerline" ? stroke.geometry.segments[0] : null;
     if (!ring || ring.length !== 5) return;
-    // Grow the box downward if the new words need more wrapped lines; never shrink it.
-    const frame = textRingFrame(ring, pageRect.w, pageRect.h);
-    if (!frame) return;
-    const measuredHeightPx = measureTextBoxHeightPx({
+    // Grow the box downward if the stored height is shorter than needed for the
+    // wrapped lines — including when re-committing a pre-#507 box with unchanged text.
+    const fitted = withFittedTextBoxHeight(stroke, pageRect.w, pageRect.h, {
       value,
-      boxWidthPx: frame.w,
-      fontSizePx: stroke.text.fontSizePx,
-      kind: stroke.text.kind === "callout" ? "callout" : "text",
-      format: stroke.text.format,
+      extraMinHeightPx: editOverflowHeightPx,
     });
-    const targetHeightPx = Math.min(
-      pageRect.h * TEXT_BOX_MAX_HEIGHT_PCT,
-      Math.max(frame.h, measuredHeightPx, editOverflowHeightPx),
-    );
-    const grow = Math.max(0, targetHeightPx - frame.h);
-    const up = ring[0]!, down = ring[3]!;
-    const dx = ((down.xPct - up.xPct) * grow) / frame.h;
-    const dy = ((down.yPct - up.yPct) * grow) / frame.h;
-    let nextRing = ring.map((point, index) =>
-      index === 2 || index === 3 ? { xPct: point.xPct + dx, yPct: point.yPct + dy } : point,
-    );
-    if (nextRing.some((p) => p.xPct < 0 || p.xPct > 1 || p.yPct < 0 || p.yPct > 1)) {
-      // Shift back inside page bounds when growing near the edge, falling back to original ring only if it still cannot fit.
-      const minX = Math.min(...nextRing.map((p) => p.xPct));
-      const maxX = Math.max(...nextRing.map((p) => p.xPct));
-      const minY = Math.min(...nextRing.map((p) => p.yPct));
-      const maxY = Math.max(...nextRing.map((p) => p.yPct));
-      const shiftX = minX < 0 ? -minX : maxX > 1 ? 1 - maxX : 0;
-      const shiftY = minY < 0 ? -minY : maxY > 1 ? 1 - maxY : 0;
-      const shifted = nextRing.map((p) => ({ xPct: p.xPct + shiftX, yPct: p.yPct + shiftY }));
-      nextRing = shifted.some((p) => p.xPct < 0 || p.xPct > 1 || p.yPct < 0 || p.yPct > 1)
-        ? [...ring]
-        : shifted;
-    }
-    let next: CanonicalAnnotationStroke = {
-      ...stroke,
-      points: nextRing,
-      geometry: {
-        type: "centerline",
-        segments: [nextRing, ...(stroke.geometry?.type === "centerline" ? stroke.geometry.segments.slice(1) : [])],
-      },
-      text: { ...stroke.text, value },
-    };
-    const tip = calloutTip(stroke);
-    if (tip) next = withCalloutLeader(next, tip, pageRect.w, pageRect.h);
+    const textChanged = value !== stroke.text.value;
+    const heightHealed = fitted !== stroke;
+    if (!textChanged && !heightHealed) return;
+    const next: CanonicalAnnotationStroke = textChanged
+      ? { ...fitted, text: { ...fitted.text!, value } }
+      : fitted;
     onUpdateAnnotation(annotation, next as AnnotationStroke);
   }, [annotations, onUpdateAnnotation, pageRect.h, pageRect.w, textEdit]);
 
@@ -3940,12 +3940,21 @@ function PageStrokeOverlay({
   const editedAnnotation = textEdit
     ? annotations.find((candidate) => candidate.id === textEdit.annotationId) ?? null
     : null;
+  const fittedEditedStroke = editedAnnotation
+    ? withFittedTextBoxHeight(
+        editedAnnotation.stroke as CanonicalAnnotationStroke,
+        pageRect.w,
+        pageRect.h,
+      )
+    : null;
   const editedRing =
-    editedAnnotation?.stroke.geometry?.type === "centerline"
-      ? editedAnnotation.stroke.geometry.segments[0] ?? null
+    fittedEditedStroke?.geometry?.type === "centerline"
+      ? fittedEditedStroke.geometry.segments[0] ?? null
       : null;
-  const editFrame = editedRing && editedAnnotation?.stroke.rotationDeg
-    ? textRingFrame(editedRing,pageRect.w,pageRect.h) : null;
+  const editFrame =
+    editedRing && fittedEditedStroke?.rotationDeg
+      ? textBoxRingFrame(editedRing, pageRect.w, pageRect.h)
+      : null;
   const selectedLocked = Boolean(selectedStroke?.locked);
   const canEditSelected = canMutate && !selectedAnnotation?.id.startsWith("optimistic-");
   const selectedTip =
@@ -4754,17 +4763,24 @@ function PageStrokeOverlay({
                 );
               }
               if (stroke.text && geometry?.type === "centerline") {
-                const boxPoints = geometry.segments[0] ?? [];
-                const extent = textRingFrame(boxPoints,pageRect.w,pageRect.h);
+                const fittedStroke = withFittedTextBoxHeight(
+                  stroke as CanonicalAnnotationStroke,
+                  pageRect.w,
+                  pageRect.h,
+                );
+                const fittedGeometry =
+                  fittedStroke.geometry?.type === "centerline" ? fittedStroke.geometry : geometry;
+                const boxPoints = fittedGeometry.segments[0] ?? [];
+                const extent = textBoxRingFrame(boxPoints, pageRect.w, pageRect.h);
                 if (!extent) return null;
-                const {x:left,y:top,w:width,h:height} = extent;
+                const { x: left, y: top, w: width, h: height } = extent;
                 const stamp =
                   stroke.text.kind === "stamp"
                     ? stampLayout(stroke.text.value, width, height)
                     : null;
                 const leader =
-                  stroke.text.kind === "callout" && geometry.segments[1]?.length === 3
-                    ? geometry.segments[1].map((point) => ({
+                  stroke.text.kind === "callout" && fittedGeometry.segments[1]?.length === 3
+                    ? fittedGeometry.segments[1].map((point) => ({
                         x: point.xPct * pageRect.w,
                         y: point.yPct * pageRect.h,
                       }))
@@ -6574,10 +6590,4 @@ function quickBarMark(kind: AnnotationRecord["kind"], stroke: AnnotationStroke):
  */
 function drawnShapeKindTool(tool: ShapeToolId): ShapeToolId {
   return tool === "shape-arrow" ? "shape-line" : tool;
-}
-
-function textRingFrame(ring: readonly StrokePoint[],width:number,height:number) {
-  const tl = ring[0], tr=ring[1], bl=ring[3];
-  if (!tl||!tr||!bl) return null;
-  return {x:tl.xPct*width,y:tl.yPct*height,w:Math.max(1,Math.hypot((tr.xPct-tl.xPct)*width,(tr.yPct-tl.yPct)*height)),h:Math.max(1,Math.hypot((bl.xPct-tl.xPct)*width,(bl.yPct-tl.yPct)*height))};
 }
