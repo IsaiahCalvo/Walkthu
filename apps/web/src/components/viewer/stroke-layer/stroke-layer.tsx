@@ -337,6 +337,7 @@ import {
   type SmartInkFit,
 } from "@/lib/markup-geometry/smart-ink";
 import { drawReadout } from "@/lib/measure/draw-readout";
+import { compactLiveStroke, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
 
 /** A callout's leader with Survey-parity arrowhead endings and dash style. */
 function CalloutLeader({
@@ -861,6 +862,7 @@ export function StrokeLayer({
     liveStrokeRef,
     handleStrokeStart,
     handleStrokePoint,
+    handleStrokePoints,
     handleStrokeEnd,
     handleStrokeCancel,
   } = useLiveStrokeState(handleStrokeFinalized);
@@ -1430,6 +1432,7 @@ export function StrokeLayer({
             liveStrokeRef={liveStrokeRef}
             onStrokeStart={handleStrokeStart}
             onStrokePoint={handleStrokePoint}
+            onStrokePoints={handleStrokePoints}
             onStrokeEnd={handleStrokeEnd}
             onStrokeCancel={handleStrokeCancel}
             onTextCreate={(stroke) => void handleStrokeFinalized(stroke)}
@@ -1515,6 +1518,12 @@ type PageStrokeOverlayProps = {
   liveStrokeRef: { readonly current: LiveStroke | null };
   onStrokeStart: (stroke: LiveStroke) => void;
   onStrokePoint: (point: StrokePoint, pointerId: number, sample?: LivePenSample) => void;
+  /** Coalesced samples of one pointermove (Nightly suite-match). */
+  onStrokePoints?: (
+    points: ReadonlyArray<StrokePoint>,
+    pointerId: number,
+    samples?: ReadonlyArray<LivePenSample>,
+  ) => void;
   onStrokeEnd: (
     pointerId: number,
     finalize?: (stroke: LiveStroke) => LiveStroke | null,
@@ -1581,6 +1590,7 @@ function PageStrokeOverlay({
   liveStrokeRef,
   onStrokeStart,
   onStrokePoint,
+  onStrokePoints,
   onStrokeEnd,
   onStrokeCancel,
   onTextCreate,
@@ -3082,6 +3092,30 @@ function PageStrokeOverlay({
         onStrokePoint(point, e.pointerId);
         return;
       }
+      // Behind suite-match, take every coalesced sample of this move, as
+      // Survey does, so a quick curve keeps its shape.
+      let addedPoints: StrokePoint[] = [point];
+      if (suiteMatch && onStrokePoints) {
+        const edge = rulerEdgeRef.current;
+        const sampled = sampleStrokePoints(
+          pointerSamples(e.nativeEvent),
+          (x, y) => {
+            const at = edge ? projectOntoEdge(edge, x, y) : { x, y };
+            return clientToPercent(at.x, at.y);
+          },
+          activeLiveStroke.points[activeLiveStroke.points.length - 1],
+          pageRect.w,
+          pageRect.h,
+          Boolean(activeLiveStroke.penSamples),
+        );
+        if (sampled.points.length === 0) return;
+        addedPoints = sampled.points;
+        onStrokePoints(
+          sampled.points,
+          e.pointerId,
+          activeLiveStroke.penSamples ? sampled.penSamples : undefined,
+        );
+      }
       pointCounterRef.current += 1;
       if (pointCounterRef.current % POINT_LOG_EVERY_N === 0) {
         console.log("[draw:canvas:stroke-point]", {
@@ -3091,7 +3125,7 @@ function PageStrokeOverlay({
           pageKey,
         });
       }
-      onStrokePoint(
+      if (!(suiteMatch && onStrokePoints)) onStrokePoint(
         point,
         e.pointerId,
         activeLiveStroke.penSamples
@@ -3116,7 +3150,7 @@ function PageStrokeOverlay({
             setSmartInkFit(null);
           }
           smartInkAnchorRef.current = { x: e.clientX, y: e.clientY };
-          const snapshotPoints = [...activeLiveStroke.points, point];
+          const snapshotPoints = [...activeLiveStroke.points, ...addedPoints];
           const isHighlighter = activeLiveStroke.kind === "highlighter";
           const w = pageRect.w;
           const h = pageRect.h;
@@ -3131,18 +3165,21 @@ function PageStrokeOverlay({
       }
     },
     [
+      clientToPercent,
       eventToPercent,
       eventToStrokePercent,
       hitTestFullEraser,
       liveStroke,
       liveStrokeRef,
       onStrokePoint,
+      onStrokePoints,
       pageKey,
       pageRect.h,
       pageRect.w,
       pathDraft,
       pageSizePt,
       previewPartialErase,
+      suiteMatch,
       transformSession,
       visualScreenToLocalScale,
     ],
@@ -3372,8 +3409,9 @@ function PageStrokeOverlay({
         return;
       }
       if (activeLiveStroke.kind === "pen" && (activeLiveStroke.penType === "pro" || activeLiveStroke.penType === "calligraphy")) {
-        onStrokeEnd(e.pointerId, (stroke) => {
-          if (stroke.points.length === 0) return null;
+        onStrokeEnd(e.pointerId, (rawStroke) => {
+          if (rawStroke.points.length === 0) return null;
+          const stroke = suiteMatch ? compactLiveStroke(rawStroke, pageRect.w, pageRect.h) : rawStroke;
           const samples = stroke.points.map((pt, index) => ({
             x: pt.xPct * pageRect.w,
             y: pt.yPct * pageRect.h,
@@ -3384,6 +3422,10 @@ function PageStrokeOverlay({
             ? { ...stroke, penWidths: roundPenFactors(factors) }
             : stroke;
         });
+        return;
+      }
+      if (suiteMatch) {
+        onStrokeEnd(e.pointerId, (stroke) => compactLiveStroke(stroke, pageRect.w, pageRect.h));
         return;
       }
       onStrokeEnd(e.pointerId);
@@ -3420,6 +3462,7 @@ function PageStrokeOverlay({
       penStyle.cloudIntensity,
       penStyle.hatch,
       hatchOn,
+      suiteMatch,
     ],
   );
 

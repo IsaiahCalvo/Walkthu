@@ -36,6 +36,41 @@ export function useLiveStrokeState(
     [],
   );
 
+  // Every coalesced sample of one pointermove in one render, as Survey keeps
+  // them: a fast stroke keeps its curve instead of one corner per frame.
+  const handleStrokePoints = useCallback(
+    (
+      points: ReadonlyArray<StrokePoint>,
+      pointerId: number,
+      samples?: ReadonlyArray<LivePenSample>,
+    ) => {
+      const previous = liveStrokeRef.current;
+      if (!previous || previous.pointerId !== pointerId || points.length === 0) return;
+      if (previous.shapeTool) {
+        const last = points[points.length - 1]!;
+        const next: LiveStroke = { ...previous, points: [previous.points[0]!, last] };
+        liveStrokeRef.current = next;
+        setLiveStroke(next);
+        return;
+      }
+      const next: LiveStroke = {
+        ...previous,
+        points: [...previous.points, ...points],
+        ...(previous.penSamples
+          ? {
+              penSamples: [
+                ...previous.penSamples,
+                ...points.map((_, index) => samples?.[index] ?? {}),
+              ],
+            }
+          : {}),
+      };
+      liveStrokeRef.current = next;
+      setLiveStroke(next);
+    },
+    [],
+  );
+
   const handleStrokeEnd = useCallback(
     (
       pointerId: number,
@@ -64,6 +99,7 @@ export function useLiveStrokeState(
     liveStrokeRef,
     handleStrokeStart,
     handleStrokePoint,
+    handleStrokePoints,
     handleStrokeEnd,
     handleStrokeCancel,
   };
