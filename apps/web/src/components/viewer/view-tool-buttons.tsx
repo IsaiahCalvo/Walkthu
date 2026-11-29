@@ -178,7 +178,9 @@ export function DarkPagesButton({
           onClick={onToggle}
           className="view-card-calm__tool"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+          {/* Survey's DarkPagesGlyph: an outline moon, on or off; on shows
+              in the accent (view-card.css). */}
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
             <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
           </svg>
           <CalmWord name="Dark pages" />

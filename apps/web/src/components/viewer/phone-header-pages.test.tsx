@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PhoneHeaderPages } from "./phone-header-pages";
+import { ViewerModeProvider } from "./viewer-mode";
+
+const flags = new Set<string>(["page-grid", "dark-pages"]);
+vi.mock("@/lib/release-channel", () => ({
+  isWebFeatureOn: (key: string) => flags.has(key),
+}));
+
+let phone = true;
+beforeEach(() => {
+  phone = true;
+  window.matchMedia = ((query: string) => ({
+    matches: query.includes("max-width: 639px") ? phone : false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+});
+
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+  delete document.documentElement.dataset.pageGrid;
+  delete document.documentElement.dataset.darkPages;
+});
+
+function setup(overrides: Partial<Parameters<typeof PhoneHeaderPages>[0]> = {}, mode: "edit" | "readonly" = "edit") {
+  const props = {
+    activePageNumber: 2,
+    pageCount: 5,
+    scale: 1.5,
+    zoomMode: "fit-width" as const,
+    onPageNumberChange: vi.fn(),
+    onZoomIn: vi.fn(),
+    onZoomOut: vi.fn(),
+    onFitPage: vi.fn(),
+    onFitWidth: vi.fn(),
+    onFitHeight: vi.fn(),
+    ...overrides,
+  };
+  render(
+    <ViewerModeProvider value={{ mode }}>
+      <PhoneHeaderPages {...props} />
+    </ViewerModeProvider>,
+  );
+  return props;
+}
+
+describe("phone header page and fit (Nightly suite-match)", () => {
+  it("shows only on a phone", () => {
+    phone = false;
+    setup();
+    expect(screen.queryByTestId("phone-header-pages")).toBeNull();
+  });
+
+  it("steps pages with the two chevrons, as Survey's header does", () => {
+    const props = setup();
+    const cluster = screen.getByTestId("phone-header-pages");
+    expect(within(cluster).getByRole("button", { name: "Jump to page" }).textContent).toBe("2/ 5");
+    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+    expect(props.onPageNumberChange).toHaveBeenCalledWith(1);
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(props.onPageNumberChange).toHaveBeenCalledWith(3);
+  });
+
+  it("the fraction opens a typed page jump; Enter goes there once", () => {
+    const props = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Jump to page" }));
+    const field = screen.getByRole("textbox", { name: "Page number" }) as HTMLInputElement;
+    expect(document.activeElement).toBe(field);
+    field.value = "9";
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(props.onPageNumberChange).toHaveBeenCalledTimes(1);
+    expect(props.onPageNumberChange).toHaveBeenCalledWith(5);
+    expect(screen.queryByRole("textbox", { name: "Page number" })).toBeNull();
+  });
+
+  it("the chevron opens zoom and the three fits; a fit closes the menu", () => {
+    const props = setup();
+    const chevron = screen.getByRole("button", { name: "Zoom and fit options" });
+    fireEvent.click(chevron);
+    expect(chevron.getAttribute("aria-expanded")).toBe("true");
+    const menu = screen.getByTestId("phone-header-zoom-menu");
+    expect(within(menu).getByText("150%")).toBeTruthy();
+    fireEvent.click(within(menu).getByRole("button", { name: "Zoom in" }));
+    fireEvent.click(within(menu).getByRole("button", { name: "Zoom out" }));
+    expect(props.onZoomIn).toHaveBeenCalled();
+    expect(props.onZoomOut).toHaveBeenCalled();
+    const fits = within(menu).getAllByRole("option");
+    expect(fits.map((o) => o.textContent)).toEqual(["Fit Page", "Fit Width", "Fit Height"]);
+    expect(fits[1].getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(fits[2]);
+    expect(props.onFitHeight).toHaveBeenCalled();
+    expect(screen.queryByTestId("phone-header-zoom-menu")).toBeNull();
+  });
+
+  it("the menu holds the page grid and dark pages in edit mode", async () => {
+    setup();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Zoom and fit options" }));
+    const menu = screen.getByTestId("phone-header-zoom-menu");
+    fireEvent.click(within(menu).getByRole("button", { name: "Dark pages" }));
+    expect(document.documentElement.dataset.darkPages).toBe("on");
+    fireEvent.click(within(menu).getByRole("button", { name: "Page grid" }));
+    expect(document.documentElement.dataset.pageGrid).toBe("on");
+    fireEvent.click(within(menu).getByRole("radio", { name: "Wide" }));
+    expect(within(menu).getByRole("radio", { name: "Wide" }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("a share link's menu has page and fit only", async () => {
+    setup({}, "readonly");
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Zoom and fit options" }));
+    const menu = screen.getByTestId("phone-header-zoom-menu");
+    expect(within(menu).queryByRole("button", { name: "Dark pages" })).toBeNull();
+    expect(within(menu).queryByRole("button", { name: "Page grid" })).toBeNull();
+  });
+
+  it("the viewer drops the floating pill with the flag and puts this in the header", () => {
+    const source = readFileSync(join(__dirname, "walkthrough-viewer.tsx"), "utf8");
+    expect(source).toMatch(/\{!isEmpty && !suiteMatch \? \(\s*<DocumentViewPill/);
+    expect(source).toMatch(/\{suiteMatch && !isEmpty \? \(\s*<PhoneHeaderPages/);
+  });
+});

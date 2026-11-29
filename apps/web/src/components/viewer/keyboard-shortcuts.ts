@@ -37,7 +37,12 @@ export function toolLabel(tool: ToolId): string {
  * handler reads, so the sheet cannot drift from what the keys do. Every
  * toolbar tool is listed, keyed first, so any of them can be given a key.
  */
-export function keyboardShortcutSections(): ShortcutSection[] {
+export function keyboardShortcutSections({
+  fitKeys = false,
+}: {
+  /** Nightly "suite-match": Survey's ⌘/Ctrl+0, 1, 2 fit keys (fit-shortcut-keys.ts). */
+  fitKeys?: boolean;
+} = {}): ShortcutSection[] {
   const toolRows: ShortcutRow[] = VIEWER_TOOLS.map((tool) => {
     const key = toolKeyFor(tool.id);
     return {
@@ -88,6 +93,13 @@ export function keyboardShortcutSections(): ShortcutSection[] {
       title: "View",
       rows: [
         { keys: ["Mod", "Scroll"], label: "Zoom" },
+        ...(fitKeys
+          ? [
+              { keys: ["Mod", "0"], label: "Fit page" },
+              { keys: ["Mod", "1"], label: "Fit width" },
+              { keys: ["Mod", "2"], label: "Fit height" },
+            ]
+          : []),
         { keys: ["Mod", "G"], orKeys: ["F3"], label: "Next search match" },
         { keys: ["Shift", "Mod", "G"], orKeys: ["Shift", "F3"], label: "Previous search match" },
         { keys: ["?"], orKeys: ["Mod", "/"], label: "Show or hide this list" },
