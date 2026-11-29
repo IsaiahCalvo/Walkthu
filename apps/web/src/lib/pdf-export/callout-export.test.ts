@@ -285,4 +285,114 @@ describe("callouts in exported PDFs", () => {
     expect(cloudTextBox.lookup(PDFName.of("BE"), PDFDict).lookup(PDFName.of("S"))?.toString()).toBe("/C");
     expect((appearanceContent(cloudTextBox).match(/ c\n/g) ?? []).length).toBeGreaterThan(10);
   });
+
+  it("expands FreeText Rect and bakes all 3 wrapped lines inside /AP BBox without clipping (#507)", async () => {
+    const doc = await PDFDocument.create();
+    // Landscape 11x8.5 page (792 x 612 pt), matching the #507 repro sheet.
+    doc.addPage([792, 612]);
+    // Intentionally supply the old short heightPct (0.07 -> 42.84 pt) to verify
+    // PDF export grows /Rect and renders all 3 lines inside BBox even for tight boxes.
+    const shortRing = [
+      { xPct: 0.25, yPct: 0.3 },
+      { xPct: 0.47, yPct: 0.3 },
+      { xPct: 0.47, yPct: 0.37 },
+      { xPct: 0.25, yPct: 0.37 },
+      { xPct: 0.25, yPct: 0.3 },
+    ];
+    const phrase = "Pass342 made up phrase hello pencil eraser";
+    const record: FloorExportAnnotationRecord = {
+      id: "00000000-0000-4000-8000-000000000507",
+      walkthroughId,
+      floorId,
+      pageIndex: 0,
+      kind: "pen",
+      stroke: {
+        points: shortRing,
+        geometry: { type: "centerline", segments: [shortRing] },
+        color: "#000000",
+        opacity: 1,
+        widthPx: 1,
+        text: { kind: "text", value: phrase, fontSizePx: 21.333 },
+      },
+      revision: 1,
+    };
+
+    const result = (await bakeAnnotationsIntoPdf(
+      await doc.save(),
+      assembleFloorExportAnnotations([record], floorId),
+      { returnAudit: true },
+    )) as BakeResult;
+    const out = await PDFDocument.load(result.bytes);
+    const annots = out.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray);
+    const dict = out.context.lookup(annots.get(0)) as PDFDict;
+
+    const rect = numbers(dict, "Rect");
+    const rectHeightPt = rect[3]! - rect[1]!;
+    // Must grow beyond the 42.84 pt short height so all 3 lines fit at 16 pt.
+    expect(rectHeightPt).toBeGreaterThan(60);
+
+    const stream = appearanceContent(dict);
+    const tmMatches = [...stream.matchAll(/1 0 0 1 ([-\d.]+) ([-\d.]+) Tm/g)];
+    expect(tmMatches).toHaveLength(3);
+    for (const match of tmMatches) {
+      const baselineY = Number(match[2]);
+      expect(baselineY).toBeGreaterThan(3);
+      expect(baselineY).toBeLessThan(rectHeightPt);
+    }
+    // Verify the final word "eraser" is hex-encoded inside the 3rd Tj line.
+    const eraserHex = Buffer.from("eraser", "latin1").toString("hex").toUpperCase();
+    expect(stream.toUpperCase()).toContain(eraserHex);
+  });
+
+  it("fits all 3 wrapped lines inside a callout FreeText without clipping (#507)", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([792, 612]);
+    const shortRing = [
+      { xPct: 0.4, yPct: 0.3 },
+      { xPct: 0.62, yPct: 0.3 },
+      { xPct: 0.62, yPct: 0.37 },
+      { xPct: 0.4, yPct: 0.37 },
+      { xPct: 0.4, yPct: 0.3 },
+    ];
+    const calloutLeader = [
+      { xPct: 0.2, yPct: 0.45 },
+      { xPct: 0.38, yPct: 0.335 },
+      { xPct: 0.4, yPct: 0.335 },
+    ];
+    const phrase = "Pass342 made up phrase hello pencil eraser";
+    const record: FloorExportAnnotationRecord = {
+      id: "00000000-0000-4000-8000-000000000508",
+      walkthroughId,
+      floorId,
+      pageIndex: 0,
+      kind: "pen",
+      stroke: {
+        points: shortRing,
+        geometry: { type: "centerline", segments: [shortRing, calloutLeader] },
+        color: "#000000",
+        opacity: 1,
+        widthPx: 1,
+        text: { kind: "callout", value: phrase, fontSizePx: 21.333 },
+      },
+      revision: 1,
+    };
+
+    const result = (await bakeAnnotationsIntoPdf(
+      await doc.save(),
+      assembleFloorExportAnnotations([record], floorId),
+      { returnAudit: true },
+    )) as BakeResult;
+    const out = await PDFDocument.load(result.bytes);
+    const annots = out.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray);
+    const dict = out.context.lookup(annots.get(0)) as PDFDict;
+
+    const stream = appearanceContent(dict);
+    const tmMatches = [...stream.matchAll(/1 0 0 1 ([-\d.]+) ([-\d.]+) Tm/g)];
+    expect(tmMatches.length).toBeGreaterThanOrEqual(3);
+    for (const match of tmMatches) {
+      expect(Number(match[2])).toBeGreaterThan(4);
+    }
+    const eraserHex = Buffer.from("eraser", "latin1").toString("hex").toUpperCase();
+    expect(stream.toUpperCase()).toContain(eraserHex);
+  });
 });

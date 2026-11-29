@@ -22,6 +22,7 @@ import { PDFHexString, PDFName } from "pdf-lib";
 import {
   getStandardTextFont,
   layoutFreeTextCommands,
+  measureFreeTextRequiredHeightPt,
   rotatedTextAppearance,
 } from "./rotated-text-appearance";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
@@ -1057,9 +1058,35 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
   if (annotation.widthPct <= 0 || annotation.heightPct <= 0) {
     return null;
   }
-  const box = pctRectToPdfRect(annotation, ctx.media, ctx.rotation);
   const color = cssColorToRgbTriplet(annotation.color);
   const fontSize = cssPixelsToPdfPoints(annotation.fontSizePx, ctx.userUnit);
+  const textPadPt = cssPixelsToPdfPoints(annotation.callout ? 6 : 2, ctx.userUnit);
+  const standardFont = getStandardTextFont(annotation, ctx);
+  let fittedAnnotation = annotation;
+  if (!annotation.corners) {
+    const display = displaySizeForPage(ctx.media, ctx.rotation);
+    if (display.widthPt > 0 && display.heightPt > 0) {
+      const initialBoxW = annotation.widthPct * display.widthPt;
+      const initialBoxH = annotation.heightPct * display.heightPt;
+      const requiredBoxH = measureFreeTextRequiredHeightPt(
+        annotation,
+        standardFont,
+        initialBoxW,
+        fontSize,
+        textPadPt,
+      );
+      if (requiredBoxH > initialBoxH) {
+        const grownHeightPct = Math.min(1, requiredBoxH / display.heightPt);
+        const grownTopPct = Math.max(0, Math.min(annotation.topPct, 1 - grownHeightPct));
+        fittedAnnotation = {
+          ...annotation,
+          topPct: grownTopPct,
+          heightPct: grownHeightPct,
+        };
+      }
+    }
+  }
+  const box = pctRectToPdfRect(fittedAnnotation, ctx.media, ctx.rotation);
   const frame = textBoxFrame(annotation.callout ? "callout" : "text", annotation.color, annotation.format);
   const fillColor = frame.fill ? cssColorToRgbTriplet(frame.fill.color) : null;
   const borderColor = frame.border ? cssColorToRgbTriplet(frame.border.color) : null;
@@ -1119,7 +1146,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
   let styledAppearance: { AP: { N: PDFRef } } | null = null;
   const rectW = rect.x2 - rect.x1;
   const rectH = rect.y2 - rect.y1;
-  if (!annotation.corners && (leader || dashStyle || boxCloud) && rectW > 0 && rectH > 0) {
+  if (!annotation.corners && rectW > 0 && rectH > 0) {
     const at = (x: number, y: number) =>
       `${pdfNumberToken(x - rect.x1)} ${pdfNumberToken(y - rect.y1)}`;
     const commands: string[] = [];
@@ -1159,6 +1186,9 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     }
 
     if (frame.border && borderColor) {
+      const inset = borderWidthPt / 2;
+      const strokeW = Math.max(0, box.x2 - box.x1 - borderWidthPt);
+      const strokeH = Math.max(0, box.y2 - box.y1 - borderWidthPt);
       commands.push(
         "/Border gs",
         `${pdfNumberToken(borderWidthPt)} w`,
@@ -1167,24 +1197,23 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
         `${borderColor.map(pdfNumberToken).join(" ")} RG`,
         boxCloud
           ? `[] 0 d\n${cloudPathCommands(boxCloud, at, "S")}`
-          : `${lineDashCommand(dashStyle, borderWidthPt)}\n${pdfNumberToken(box.x1 - rect.x1)} ${pdfNumberToken(box.y1 - rect.y1)} ${pdfNumberToken(box.x2 - box.x1)} ${pdfNumberToken(box.y2 - box.y1)} re S`,
+          : `${lineDashCommand(dashStyle, borderWidthPt)}\n${pdfNumberToken(box.x1 - rect.x1 + inset)} ${pdfNumberToken(box.y1 - rect.y1 + inset)} ${pdfNumberToken(strokeW)} ${pdfNumberToken(strokeH)} re S`,
       );
     }
 
-    const tl = pctPointToPdfPoint({ xPct: annotation.leftPct, yPct: annotation.topPct }, ctx.media, ctx.rotation);
+    const tl = pctPointToPdfPoint({ xPct: fittedAnnotation.leftPct, yPct: fittedAnnotation.topPct }, ctx.media, ctx.rotation);
     const tr = pctPointToPdfPoint(
-      { xPct: annotation.leftPct + annotation.widthPct, yPct: annotation.topPct },
+      { xPct: fittedAnnotation.leftPct + fittedAnnotation.widthPct, yPct: fittedAnnotation.topPct },
       ctx.media,
       ctx.rotation,
     );
     const bl = pctPointToPdfPoint(
-      { xPct: annotation.leftPct, yPct: annotation.topPct + annotation.heightPct },
+      { xPct: fittedAnnotation.leftPct, yPct: fittedAnnotation.topPct + fittedAnnotation.heightPct },
       ctx.media,
       ctx.rotation,
     );
     const boxW = Math.hypot(tr.x - tl.x, tr.y - tl.y);
     const boxH = Math.hypot(tl.x - bl.x, tl.y - bl.y);
-    const font = getStandardTextFont(annotation, ctx);
     let glyphImage: PDFRef | null = null;
     if (boxW > 0 && boxH > 0) {
       const boxMatrix = [
@@ -1195,8 +1224,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
         bl.x - rect.x1,
         bl.y - rect.y1,
       ];
-      const pad = cssPixelsToPdfPoints(annotation.callout ? 6 : 2, ctx.userUnit);
-      const laidOut = layoutFreeTextCommands(annotation, ctx, font, boxW, boxH, fontSize, pad);
+      const laidOut = layoutFreeTextCommands(fittedAnnotation, ctx, standardFont, boxW, boxH, fontSize, textPadPt);
       glyphImage = laidOut.image;
       commands.push(
         `q ${boxMatrix.map(pdfNumberToken).join(" ")} cm`,
@@ -1219,7 +1247,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
       BBox: [0, 0, rectW, rectH],
       Matrix: [1, 0, 0, 1, 0, 0],
       Resources: {
-        ...(glyphImage ? { XObject: { Glyphs: glyphImage } } : { Font: { F0: font.ref } }),
+        ...(glyphImage ? { XObject: { Glyphs: glyphImage } } : { Font: { F0: standardFont.ref } }),
         ExtGState: {
           Text: gs(opacity),
           Fill: gs(clampOpacity((frame.fill?.opacity ?? 1) * opacity)),
