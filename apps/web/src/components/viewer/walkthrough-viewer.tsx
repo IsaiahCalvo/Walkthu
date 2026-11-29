@@ -57,6 +57,7 @@ import { useLiveThumbnailCapture } from "./use-live-thumbnail-capture";
 import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerTouchNavigation } from "./use-viewer-touch-navigation";
+import { useFitShortcutKeys } from "./fit-shortcut-keys";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { SelectionModeProvider } from "./selection/selection-mode";
 import { NodeSelectionToolbarProvider } from "./pin-layer/node-selection-toolbar-context";
@@ -423,6 +424,14 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     setZoomMode,
     notifyViewerInteraction,
     debugLogs: ENABLE_VIEWER_DEBUG_LOGS,
+  });
+
+  // suite-match: Survey's ⌘/Ctrl+0, 1, 2 fit keys, for the viewer on screen.
+  useFitShortcutKeys({
+    enabled: suiteMatch && isActive,
+    onFitPage,
+    onFitWidth,
+    onFitHeight,
   });
 
   useViewerWheelNavigation({
