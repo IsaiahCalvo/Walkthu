@@ -526,6 +526,98 @@ export function LineStylePill({
   );
 }
 
+/** The opacity menu's quick picks, the same in Walkthru and Survey. */
+export const OPACITY_PRESETS = [1, 0.75, 0.5, 0.25, 0.1] as const;
+
+export type OpacityPillKind = "opacity" | "border" | "fill";
+
+const OPACITY_LABELS: Record<OpacityPillKind, string> = {
+  opacity: "Opacity",
+  border: "Border opacity",
+  fill: "Fill opacity",
+};
+
+function percent(value: number): number {
+  return Math.round(value * 100);
+}
+
+/** The pill's 12px mark: a half-filled circle, a hollow square or a filled one. */
+function OpacityGlyph({ kind }: { kind: OpacityPillKind }) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" data-opacity-glyph={kind}>
+      {kind === "opacity" ? (
+        <>
+          <circle cx="6" cy="6" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M6 1.25 A4.75 4.75 0 0 0 6 10.75 Z" fill="currentColor" />
+        </>
+      ) : kind === "border" ? (
+        <rect x="1.75" y="1.75" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      ) : (
+        <rect x="1" y="1" width="10" height="10" rx="1.5" fill="currentColor" />
+      )}
+    </svg>
+  );
+}
+
+/** The mark's colour at one opacity, over a small checkerboard. */
+function OpacitySwatch({ color, opacity }: { color: string; opacity: number }) {
+  return (
+    <span className="opacity-swatch">
+      <span style={{ background: color, opacity }} />
+    </span>
+  );
+}
+
+/**
+ * The opacity pill (Nightly `suite-match`): the percent, and a menu of
+ * 100, 75, 50, 25 and 10%. A value from the colour picker's slider that is
+ * none of these shows as its own checked row at the top. Picking the value
+ * already set changes nothing, so it adds no undo step.
+ */
+export function OpacityPill({
+  kind = "opacity",
+  value,
+  color,
+  onChange,
+}: {
+  kind?: OpacityPillKind;
+  /** 0-1. */
+  value: number;
+  /** The colour the samples show: the ink, or the fill for a fill pill. */
+  color: string;
+  onChange: (value: number) => void;
+}) {
+  const label = OPACITY_LABELS[kind];
+  const current = percent(value);
+  const isPreset = OPACITY_PRESETS.some((preset) => percent(preset) === current);
+  const rows: number[] = isPreset ? [...OPACITY_PRESETS] : [value, ...OPACITY_PRESETS];
+  return (
+    <PillMenu
+      label={label}
+      value={`${current}%`}
+      preview={<OpacityGlyph kind={kind} />}
+      width="var(--chrome-field-w)"
+      testId={`markup-opacity-pill-${kind}`}
+    >
+      {(close) =>
+        rows.map((row, index) => (
+          <MenuOption
+            key={`${index}:${row}`}
+            active={percent(row) === current}
+            sample={<OpacitySwatch color={color} opacity={row} />}
+            onPick={() => {
+              if (percent(row) !== current) onChange(row);
+              close();
+            }}
+          >
+            {`${percent(row)}%`}
+          </MenuOption>
+        ))
+      }
+    </PillMenu>
+  );
+}
+
 export type ColourChange = { color?: string; opacity?: number; fillColor?: string; fillOpacity?: number };
 
 /**

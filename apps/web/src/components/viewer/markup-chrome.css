@@ -214,6 +214,39 @@
   line-height: 0;
 }
 
+/* An opacity row's sample: the mark's colour at that opacity over a
+   checkerboard of paper colours (user ink, not chrome), as the colour
+   picker's see-through swatch draws it. */
+.opacity-swatch {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #cfcfcf 25%, transparent 25%),
+    linear-gradient(-45deg, #cfcfcf 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #cfcfcf 75%),
+    linear-gradient(-45deg, transparent 75%, #cfcfcf 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+}
+
+.opacity-swatch > span,
+.opacity-swatch::after {
+  position: absolute;
+  inset: 0;
+}
+
+/* The edge sits over the colour so a pale ink still shows its square. */
+.opacity-swatch::after {
+  content: "";
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
 .chrome-menu__separator {
   height: 1px;
   margin: 4px 2px;
