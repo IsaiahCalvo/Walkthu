@@ -3,6 +3,7 @@
 import {
   type CSSProperties,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useTransition,
@@ -50,6 +51,7 @@ import { SettingsView } from "./home/settings-view";
 import { RenameWalkthroughDialog } from "./home/rename-walkthrough-dialog";
 import { useConfirmDialog } from "@/components/confirm-dialog";
 import type { WalkthroughCardAction } from "./home/walkthrough-card-menu";
+import { filterHomeWalkthroughs, type HomeStatusFilter } from "./home/walkthrough-status";
 
 // Walkthroughs deleted from Home in this session. A Home list that arrives
 // later from a cache (the router's or the tab shell's) can still name one;
@@ -138,6 +140,9 @@ export function HomeTabContent({
   const duplicatingRef = useRef(false);
   const router = useRouter();
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<HomeStatusFilter>("all");
+
   const searchParams = useSearchParams();
   const [homeSection, setHomeSection] = useState<HomeSection>(() => {
     return parseHomeSection(searchParams?.get("section")) ?? "home";
@@ -153,11 +158,19 @@ export function HomeTabContent({
     return deferStateSync(() => {
       setHomeSection(next);
       if (next === "templates") setHasOpenedTemplates(true);
+      if (next !== "home") {
+        setSearchQuery("");
+        setStatusFilter("all");
+      }
     });
   }, [searchParams]);
 
   function selectHomeSection(next: HomeSection) {
     if (next === "templates") setHasOpenedTemplates(true);
+    if (next !== "home") {
+      setSearchQuery("");
+      setStatusFilter("all");
+    }
     setHomeSection(next);
     const params = new URLSearchParams(searchParams?.toString() ?? "");
     if (next === "home") {
@@ -576,6 +589,13 @@ export function HomeTabContent({
     }
   }
 
+  const filteredWalkthroughs = useMemo(
+    () => filterHomeWalkthroughs(visibleWalkthroughs, searchQuery, statusFilter),
+    [visibleWalkthroughs, searchQuery, statusFilter],
+  );
+  const sidebarWalkthroughCount =
+    homeSection === "home" ? filteredWalkthroughs.length : visibleWalkthroughs.length;
+
   return (
     <div
       data-testid="home-tab-content"
@@ -588,7 +608,7 @@ export function HomeTabContent({
         section={homeSection}
         onChange={selectHomeSection}
         templateCount={templates.length}
-        walkthroughCount={visibleWalkthroughs.length}
+        walkthroughCount={sidebarWalkthroughCount}
       />
 
       {hasOpenedTemplates ? (
@@ -630,6 +650,10 @@ export function HomeTabContent({
           selectedIds={selectedIds}
           deleteError={deleteError}
           actionNotice={actionNotice}
+          query={searchQuery}
+          onQueryChange={setSearchQuery}
+          filter={statusFilter}
+          onFilterChange={setStatusFilter}
           onToggleSelect={toggleSelected}
           onOpenWalkthrough={openWalkthroughTab}
           onEnterSelectMode={() => setSelectMode(true)}

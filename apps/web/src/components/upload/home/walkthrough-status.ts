@@ -40,3 +40,20 @@ export function homeFilterLabel(filter: HomeStatusFilter): string {
 export function walkthroughStatusDot(status: string): string {
   return status === "draft" || !status ? "var(--accent)" : "var(--ok)";
 }
+
+export function filterHomeWalkthroughs<
+  T extends { name: string; address: string | null; status: string },
+>(walkthroughs: readonly T[], query: string, filter: HomeStatusFilter): T[] {
+  const trimmedQuery = query.trim().toLowerCase();
+  return walkthroughs.filter((w) => {
+    if (filter !== "all" && w.status !== filter) return false;
+    if (
+      trimmedQuery &&
+      !w.name.toLowerCase().includes(trimmedQuery) &&
+      !(w.address ?? "").toLowerCase().includes(trimmedQuery)
+    ) {
+      return false;
+    }
+    return true;
+  });
+}

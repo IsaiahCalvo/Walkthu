@@ -26,7 +26,13 @@ import {
   type WalkthroughCardAction,
   type WalkthroughCardMenuState,
 } from "./walkthrough-card-menu";
-import { HOME_STATUS_FILTERS, homeFilterLabel, walkthroughStatusDot, type HomeStatusFilter } from "./walkthrough-status";
+import {
+  filterHomeWalkthroughs,
+  HOME_STATUS_FILTERS,
+  homeFilterLabel,
+  walkthroughStatusDot,
+  type HomeStatusFilter,
+} from "./walkthrough-status";
 
 // Loaded only when someone opens it, so the home page stays small.
 const OneDrivePicker = dynamic(() => import("../onedrive-picker").then((m) => m.OneDrivePicker), { ssr: false });
@@ -43,6 +49,10 @@ export function HomeIndex({
   selectedIds,
   deleteError,
   actionNotice = null,
+  query: controlledQuery,
+  onQueryChange,
+  filter: controlledFilter,
+  onFilterChange,
   onToggleSelect,
   onOpenWalkthrough,
   onEnterSelectMode,
@@ -68,6 +78,10 @@ export function HomeIndex({
   deleteError: string | null;
   /** Progress or a failure from a walkthrough's menu action, such as Duplicate. */
   actionNotice?: { kind: "busy" | "error"; text: string } | null;
+  query?: string;
+  onQueryChange?: (query: string) => void;
+  filter?: HomeStatusFilter;
+  onFilterChange?: (filter: HomeStatusFilter) => void;
   onToggleSelect: (id: string) => void;
   onOpenWalkthrough: (id: string, name: string) => void;
   onEnterSelectMode: () => void;
@@ -87,8 +101,12 @@ export function HomeIndex({
   onRetryUpload: () => void;
 }) {
   const [layout, setLayout] = useHomeLayout();
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<HomeStatusFilter>("all");
+  const [uncontrolledQuery, setUncontrolledQuery] = useState("");
+  const [uncontrolledFilter, setUncontrolledFilter] = useState<HomeStatusFilter>("all");
+  const query = controlledQuery ?? uncontrolledQuery;
+  const setQuery = onQueryChange ?? setUncontrolledQuery;
+  const filter = controlledFilter ?? uncontrolledFilter;
+  const setFilter = onFilterChange ?? setUncontrolledFilter;
   const [cardMenu, setCardMenu] = useState<WalkthroughCardMenuState | null>(null);
   const closeCardMenu = useCallback(() => setCardMenu(null), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -130,18 +148,10 @@ export function HomeIndex({
 
   const trimmedQuery = query.trim().toLowerCase();
 
-  const filtered = useMemo(() => {
-    return walkthroughs.filter((w) => {
-      if (filter !== "all" && w.status !== filter) return false;
-      if (
-        trimmedQuery &&
-        !w.name.toLowerCase().includes(trimmedQuery) &&
-        !(w.address ?? "").toLowerCase().includes(trimmedQuery)
-      )
-        return false;
-      return true;
-    });
-  }, [walkthroughs, trimmedQuery, filter]);
+  const filtered = useMemo(
+    () => filterHomeWalkthroughs(walkthroughs, query, filter),
+    [walkthroughs, query, filter],
+  );
 
   const isEmpty = walkthroughs.length === 0;
   const selectedCount = selectedIds.size;
