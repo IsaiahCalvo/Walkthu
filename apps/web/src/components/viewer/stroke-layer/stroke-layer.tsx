@@ -119,11 +119,22 @@ import {
   type HandleLook,
 } from "../selection/selection-handle-look";
 import {
+  cloudSelectionFrame,
   GROUP_FRAME_OPACITY,
   suiteSelectionFrame,
   unionSelectionBox,
 } from "../selection/suite-selection-frame";
 import { useMoveModifierHeld } from "../selection/move-modifier";
+import {
+  groupHandlesAllowed,
+  groupNeedsUniformScale,
+  groupResizeTransform,
+  groupRotateTransform,
+  isPointInBoxes,
+  markTurnedBox,
+  modifierMoveZone,
+  transformGroup,
+} from "../selection/group-transform";
 import {
   penWidthFactors,
   roundPenFactors,
@@ -1646,6 +1657,17 @@ function PageStrokeOverlay({
     bounds: { left: number; top: number; right: number; bottom: number };
   } | null>(null);
   const [groupPreview, setGroupPreview] = useState<ReadonlyMap<string, AnnotationStroke> | null>(null);
+  // Nightly "suite-match": resizing or turning several picked marks with the
+  // group frame's grabbers (Survey's group-resize / group-rotate). The
+  // session's annotationId is the lead member; every member is listed here.
+  const groupTransformRef = useRef<{
+    members: AnnotationRecord[];
+    keepProportions: boolean;
+  } | null>(null);
+  // The pointer of a move begun on the Cmd / Ctrl move zone: the zone stays
+  // mounted (holding the capture) until that pointer is let go, even if the
+  // key is released mid-drag to move instead of copy.
+  const [zonePointerId, setZonePointerId] = useState<number | null>(null);
   // What a move or resize snaps by: the moving marks' box and the others'.
   const snapRef = useRef<{ box: SnapBox | null; targets: SnapBox[] } | null>(null);
   const previewStroke = (annotation: AnnotationRecord): AnnotationStroke =>
@@ -2475,6 +2497,70 @@ function PageStrokeOverlay({
     ],
   );
 
+  // Nightly "suite-match": a press on the group frame's resize or rotate
+  // grabber starts a transform of every picked mark (Survey's group-resize /
+  // group-rotate, useSVGInteraction.js:6496).
+  const beginGroupTransform = useCallback(
+    (
+      event: ReactPointerEvent<HTMLElement | SVGElement>,
+      mode: "resize" | "rotate",
+      handle?: ResizeHandle,
+    ) => {
+      if (!canMutate || !suiteMatch) return;
+      const members = annotations.filter(
+        (candidate) =>
+          selectedAnnotationIds.has(candidate.id) && !candidate.id.startsWith("optimistic-"),
+      );
+      if (members.length < 2) return;
+      const strokes = members.map((member) => member.stroke as CanonicalAnnotationStroke);
+      const allowed = groupHandlesAllowed(strokes);
+      if (mode === "resize" ? !allowed.resize : !allowed.rotate) return;
+      const point = eventToPercent(event as ReactPointerEvent<SVGSVGElement>);
+      const bbox = unionSelectionBox(strokes, pageRect.w, pageRect.h);
+      if (!point || !bbox) return;
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Capture can fail when browser dispatch already ended.
+      }
+      groupMoveRef.current = null;
+      groupTransformRef.current = {
+        members,
+        keepProportions: mode === "resize" && groupNeedsUniformScale(strokes, handle),
+      };
+      const memberIds = new Set(members.map((member) => member.id));
+      snapRef.current =
+        mode === "resize" && strokes.every(isSnappableStroke)
+          ? {
+              box: unionSnapBox(strokes.map((stroke) => strokeSnapBox(stroke, pageRect.w, pageRect.h))),
+              targets: annotations.flatMap((candidate) => {
+                if (memberIds.has(candidate.id)) return [];
+                const stroke = candidate.stroke as CanonicalAnnotationStroke;
+                if (!isSnappableStroke(stroke)) return [];
+                const box = strokeSnapBox(stroke, pageRect.w, pageRect.h);
+                return box ? [box] : [];
+              }),
+            }
+          : null;
+      setSnapGuides(null);
+      setGroupPreview(null);
+      const lead = members[0]!;
+      setTransformSession({
+        annotationId: lead.id,
+        initialStroke: lead.stroke,
+        start: { x: point.xPct * pageRect.w, y: point.yPct * pageRect.h },
+        bbox,
+        mode,
+        handle,
+        pointerId: event.pointerId,
+      });
+      setTransformPreview(null);
+    },
+    [annotations, canMutate, eventToPercent, pageRect.h, pageRect.w, selectedAnnotationIds, suiteMatch],
+  );
+
   const saveMeasurement = useCallback(
     (draft: PathDraft, scale?: MeasureScale) => {
       if (!isMeasureTool(draft.tool)) return;
@@ -3004,6 +3090,81 @@ function PageStrokeOverlay({
           }
           return;
         }
+        const groupTransform = groupTransformRef.current;
+        if (
+          groupTransform &&
+          (transformSession.mode === "resize" || transformSession.mode === "rotate")
+        ) {
+          // Survey's group-resize / group-rotate: one frame transform for
+          // every picked mark; the lead rides in transformPreview.
+          const at = { x: point.xPct * pageRect.w, y: point.yPct * pageRect.h };
+          let frame =
+            transformSession.mode === "rotate"
+              ? groupRotateTransform({
+                  box: transformSession.bbox,
+                  start: transformSession.start,
+                  current: at,
+                  shift: e.shiftKey,
+                  free: e.altKey,
+                  magnet: readMarkSnapping(),
+                })
+              : groupResizeTransform({
+                  box: transformSession.bbox,
+                  handle: transformSession.handle ?? "br",
+                  start: transformSession.start,
+                  current: at,
+                  keepProportions: e.shiftKey || groupTransform.keepProportions,
+                  fromCenter: e.altKey,
+                });
+          let guides: SnapGuides | null = null;
+          const snap = snapRef.current;
+          const keep = e.shiftKey || groupTransform.keepProportions;
+          if (
+            frame.kind === "resize" &&
+            snap?.box &&
+            snap.targets.length > 0 &&
+            !keep &&
+            !e.altKey &&
+            readMarkSnapping()
+          ) {
+            // Survey: an upright group's dragged edge(s) pull to other marks'
+            // edges (not with Shift, Alt or kept proportions).
+            const handle = transformSession.handle ?? "br";
+            const snapped = snapResize(
+              snap.box,
+              frame,
+              {
+                x: handle === "mt" || handle === "mb" ? null : handle.endsWith("l") ? "left" : "right",
+                y: handle === "ml" || handle === "mr" ? null : handle.startsWith("t") ? "top" : "bottom",
+              },
+              false,
+              snap.targets,
+              SNAP_DISTANCE_PX * visualScreenToLocalScale,
+            );
+            frame = { ...frame, scaleX: snapped.scaleX, scaleY: snapped.scaleY };
+            guides = snapped.guides;
+          }
+          const moved = transformGroup(
+            groupTransform.members.map((member) => ({
+              id: member.id,
+              stroke: member.stroke as CanonicalAnnotationStroke,
+            })),
+            frame,
+            transformSession.handle,
+            pageRect.w,
+            pageRect.h,
+          );
+          // A step that would push a member off the page keeps the last one.
+          if (!moved) return;
+          const lead = moved.get(transformSession.annotationId);
+          moved.delete(transformSession.annotationId);
+          setSnapGuides(guides);
+          setGroupPreview(moved as Map<string, AnnotationStroke>);
+          setTransformPreview(
+            lead ? { annotationId: transformSession.annotationId, stroke: lead as AnnotationStroke } : null,
+          );
+          return;
+        }
         const current = {
           x: point.xPct * pageRect.w,
           y: point.yPct * pageRect.h,
@@ -3311,6 +3472,15 @@ function PageStrokeOverlay({
                   })
                 : []),
             ]);
+          } else if (annotation && groupTransformRef.current && groupPreview) {
+            // A group resize / turn: one save and one undo step for every member.
+            void onPartialErase([
+              { annotation, stroke: transformPreview.stroke },
+              ...groupTransformRef.current.members.flatMap((member) => {
+                const stroke = groupPreview.get(member.id);
+                return stroke ? [{ annotation: member, stroke }] : [];
+              }),
+            ]);
           } else if (annotation && group && groupPreview) {
             // One save and one undo step for the whole group.
             void onPartialErase([
@@ -3325,6 +3495,7 @@ function PageStrokeOverlay({
           }
         }
         groupMoveRef.current = null;
+        groupTransformRef.current = null;
         setGroupPreview(null);
         setTransformSession(null);
         setTransformPreview(null);
@@ -3493,6 +3664,11 @@ function PageStrokeOverlay({
       eraseBudgetRejectedRef.current = false;
       setErasePreview(new Map());
       clearSmartInk();
+      if (groupTransformRef.current) {
+        // A cancelled group resize / turn leaves every member where it was.
+        groupTransformRef.current = null;
+        setGroupPreview(null);
+      }
       setTransformSession(null);
       setTransformPreview(null);
       setSnapGuides(null);
@@ -4223,6 +4399,36 @@ function PageStrokeOverlay({
   const groupLocked =
     suiteGroup &&
     annotations.some((annotation) => selectedAnnotationIds.has(annotation.id) && annotation.stroke.locked);
+  // Survey's group grabbers (SVGAnnotationLayer.jsx:10873-10920): resize and
+  // rotate the whole pick when every member can take them.
+  const groupMembers = suiteGroup
+    ? annotations.filter((annotation) => selectedAnnotationIds.has(annotation.id))
+    : [];
+  const groupAllowed =
+    suiteGroup && canMutate && groupBox && !groupMembers.some((member) => member.id.startsWith("optimistic-"))
+      ? groupHandlesAllowed(groupMembers.map((member) => member.stroke as CanonicalAnnotationStroke))
+      : { resize: false, rotate: false };
+  const paddedGroupBox = groupBox
+    ? {
+        left: groupBox.left - groupPad,
+        top: groupBox.top - groupPad,
+        width: groupBox.width + groupPad * 2,
+        height: groupBox.height + groupPad * 2,
+      }
+    : null;
+  const groupHandleSpec =
+    groupBox && (groupAllowed.resize || groupAllowed.rotate)
+      ? getAdaptiveSelectionHandleSpec({
+          bboxWidth: groupBox.width,
+          bboxHeight: groupBox.height,
+          screenToLocalScale: visualScreenToLocalScale,
+          padding: groupPad,
+          suite: true,
+        })
+      : null;
+  const groupCenter = groupBox
+    ? { x: groupBox.left + groupBox.width / 2, y: groupBox.top + groupBox.height / 2 }
+    : null;
   // Survey's rule 11: while the pick is moved, resized or turned its frame
   // and grabbers step out of sight, and come back on release.
   const selectionGesture =
@@ -4237,16 +4443,31 @@ function PageStrokeOverlay({
   // never pulling one out from under a resize already in progress.
   const modifierMove =
     moveModifierHeld && (transformSession === null || transformSession.mode === "move");
-  const paddedSelectedBBox = selectedBBox
-    ? {
-        left: selectedBBox.left - selectionPad,
-        top: selectedBBox.top - selectionPad,
-        width: selectedBBox.width + selectionPad * 2,
-        height: selectedBBox.height + selectionPad * 2,
-      }
-    : null;
   const frameAngle = selectedStroke?.rotationDeg ?? 0;
   const center = selectedBBox ? {x:selectedBBox.left+selectedBBox.width/2,y:selectedBBox.top+selectedBBox.height/2} : {x:0,y:0};
+  // Survey's cloud chrome (suite-match): the frame and its grabbers hug the
+  // outer hull of the crowns instead of the box the cloud was drawn from.
+  const cloudFrame =
+    suiteMatch && !suiteGroup && selectedStroke && selectedBBox && selectedStroke.lineStyle === "cloud"
+      ? cloudSelectionFrame(
+          selectedStroke as CanonicalAnnotationStroke,
+          pageRect.w,
+          pageRect.h,
+          cloudUnitScale,
+          center,
+          frameAngle,
+        )
+      : null;
+  const paddedSelectedBBox = cloudFrame
+    ? cloudFrame
+    : selectedBBox
+      ? {
+          left: selectedBBox.left - selectionPad,
+          top: selectedBBox.top - selectionPad,
+          width: selectedBBox.width + selectionPad * 2,
+          height: selectedBBox.height + selectionPad * 2,
+        }
+      : null;
   const framePoint = (p:{x:number;y:number}) => turnPoint(p,center,frameAngle);
   const resizeHandlesAllowed = Boolean(
     selectedBBox && !selectedStroke?.textMarkup && !selectedPoly && !selectedLine,
@@ -4254,10 +4475,12 @@ function PageStrokeOverlay({
   const selectedHandleSpec =
     resizeHandlesAllowed && selectedBBox
       ? getAdaptiveSelectionHandleSpec({
-          bboxWidth: selectedBBox.width,
-          bboxHeight: selectedBBox.height,
+          // A cloud asks whether the grabbers fit on its hull frame (Survey
+          // SVGSelectionOverlay.jsx:124-131, frameRect with padding 0).
+          bboxWidth: cloudFrame ? cloudFrame.width : selectedBBox.width,
+          bboxHeight: cloudFrame ? cloudFrame.height : selectedBBox.height,
           screenToLocalScale: visualScreenToLocalScale,
-          padding: selectionPad,
+          padding: cloudFrame ? 0 : selectionPad,
           alwaysAllHandles: selectedStroke?.lineStyle === "cloud",
           suite: suiteMatch,
         })
@@ -4283,6 +4506,61 @@ function PageStrokeOverlay({
   const rotateLook: HandleLook | undefined = suiteMatch
     ? { suite: true, spacingPx: selectedRotationOffset / handleScale }
     : undefined;
+  const groupFrameLook: HandleLook | undefined = (() => {
+    if (!paddedGroupBox || !groupHandleSpec) return undefined;
+    const shortest = Math.min(paddedGroupBox.width, paddedGroupBox.height);
+    const count = groupHandleSpec.resizeHandles.length;
+    const spacingPx =
+      shortest > 0
+        ? count >= 8
+          ? shortest / 2 / handleScale
+          : count >= 2
+            ? shortest / handleScale
+            : undefined
+        : undefined;
+    return { suite: true, spacingPx };
+  })();
+  const groupRotateLook: HandleLook | undefined = groupHandleSpec
+    ? { suite: true, spacingPx: groupHandleSpec.rotationOffset / handleScale }
+    : undefined;
+  // Survey w58 (moveModifier.js, SVGAnnotationLayer.jsx:10966-10985): with
+  // Cmd / Ctrl held the whole selection box is a move handle, on top of the
+  // marks; the rotate grabber stays above it.
+  const zoneMarks =
+    suiteMatch && isSelectTool && canMutate && !textEdit && !editingBox
+      ? annotations.filter(
+          (annotation) =>
+            selectedAnnotationIds.has(annotation.id) &&
+            !annotation.stroke.locked &&
+            !annotation.stroke.textMarkup &&
+            !annotation.id.startsWith("optimistic-"),
+        )
+      : [];
+  const zoneShown =
+    zoneMarks.length > 0 && ((modifierMove && transformSession === null) || zonePointerId !== null);
+  const zoneBoxes = zoneShown
+    ? annotations.flatMap((annotation) => {
+        if (!selectedAnnotationIds.has(annotation.id)) return [];
+        const box = markTurnedBox(
+          previewStroke(annotation) as CanonicalAnnotationStroke,
+          pageRect.w,
+          pageRect.h,
+        );
+        return box ? [box] : [];
+      })
+    : [];
+  const moveZone = zoneShown ? modifierMoveZone(zoneBoxes, visualScreenToLocalScale) : null;
+  // A press on the rotate grabber where it lies over a picked mark itself
+  // (a tiny mark zoomed out) moves the pick while the key is held.
+  const rotatePressOnMark = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!moveZone || zoneMarks.length === 0) return false;
+    const at = eventToPercent(event as unknown as ReactPointerEvent<SVGSVGElement>);
+    if (!at || !isPointInBoxes({ x: at.xPct * pageRect.w, y: at.yPct * pageRect.h }, zoneBoxes)) {
+      return false;
+    }
+    beginTransform(event, zoneMarks[0]!, "move");
+    return true;
+  };
   const lineLook: HandleLook | undefined =
     suiteMatch && selectedLine
       ? (() => {
@@ -5505,7 +5783,8 @@ function PageStrokeOverlay({
             onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
             onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
           />
-          {selectedTip && selectedKnee ? (
+          {/* Survey w58: Cmd / Ctrl held hides the tip and bend grabbers too. */}
+          {selectedTip && selectedKnee && !modifierMove ? (
             <StrokePointHandles
               kind="callout"
               points={[selectedTip, selectedKnee].map(p => ({ x: p.xPct * pageRect.w, y: p.yPct * pageRect.h }))}
@@ -5518,7 +5797,8 @@ function PageStrokeOverlay({
               onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
             />
           ) : null}
-          {selectedPoly ? (
+          {/* Survey w58 (SVGAnnotationLayer.jsx:10433): the corners hide too. */}
+          {selectedPoly && !modifierMove ? (
             <PolyVertexHandles
               poly={selectedPoly}
               dragging={Boolean(transformSession)}
@@ -5600,9 +5880,10 @@ function PageStrokeOverlay({
               ),
               ...(selectionGesture ? { opacity: 0 } : null),
             }}
-            onPointerDown={(event) =>
-              beginTransform(event, selectedAnnotation, "rotate")
-            }
+            onPointerDown={(event) => {
+              if (rotatePressOnMark(event)) return;
+              beginTransform(event, selectedAnnotation, "rotate");
+            }}
             onPointerMove={(event) =>
               handlePointerMove(
                 event as unknown as ReactPointerEvent<SVGSVGElement>,
@@ -5623,6 +5904,117 @@ function PageStrokeOverlay({
           </RotationHandle>
           )}
         </>
+      ) : null}
+      {isSelectTool && canSelect && paddedGroupBox && groupCenter && groupHandleSpec ? (
+        <>
+          {groupAllowed.resize ? (
+            <StrokeResizeHandles
+              box={paddedGroupBox}
+              scale={handleScale}
+              angle={0}
+              corners={modifierMove ? [] : groupHandleSpec.corners}
+              edges={modifierMove ? false : groupHandleSpec.edges}
+              edgeHandleShape={groupHandleSpec.edgeHandleShape}
+              edgeDotOutset={groupHandleSpec.edgeDotOutset}
+              captured={transformSession?.mode === "resize" ? transformSession.handle : undefined}
+              look={groupFrameLook}
+              hidden={selectionGesture}
+              onStart={(event, key) => beginGroupTransform(event, "resize", key)}
+              onPointerMove={(event) => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+              onPointerUp={(event) => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+              onPointerCancel={(event) => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+            />
+          ) : null}
+          {groupAllowed.rotate ? (
+            <RotationHandle
+              angle={0}
+              onAngle={(angle) => {
+                if (!angle) return;
+                const moved = transformGroup(
+                  groupMembers.map((member) => ({
+                    id: member.id,
+                    stroke: member.stroke as CanonicalAnnotationStroke,
+                  })),
+                  { kind: "rotate", angleDeg: angle, cx: groupCenter.x, cy: groupCenter.y },
+                  undefined,
+                  pageRect.w,
+                  pageRect.h,
+                );
+                if (!moved) return;
+                void onPartialErase(
+                  groupMembers.flatMap((member) => {
+                    const stroke = moved.get(member.id);
+                    return stroke ? [{ annotation: member, stroke: stroke as AnnotationStroke }] : [];
+                  }),
+                );
+              }}
+              aria-label="Rotate selection"
+              data-selection-handle="rotate"
+              data-group-selection-handle=""
+              data-tip=""
+              data-suite-handle=""
+              className="selection-handle-hit"
+              style={{
+                ...rotateHandleStyle(
+                  {
+                    x: paddedGroupBox.left + paddedGroupBox.width / 2,
+                    y: paddedGroupBox.top - groupHandleSpec.rotationOffset,
+                  },
+                  handleScale,
+                  groupRotateLook,
+                ),
+                ...(selectionGesture ? { opacity: 0 } : null),
+              }}
+              onPointerDown={(event) => {
+                if (rotatePressOnMark(event)) return;
+                beginGroupTransform(event, "rotate");
+              }}
+              onPointerMove={(event) => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+              onPointerUp={(event) => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+              onPointerCancel={(event) => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+            >
+              <RotateGlyph />
+            </RotationHandle>
+          ) : null}
+        </>
+      ) : null}
+      {moveZone ? (
+        <div
+          data-modifier-move-zone=""
+          style={{
+            position: "absolute",
+            left: moveZone.left,
+            top: moveZone.top,
+            width: moveZone.width,
+            height: moveZone.height,
+            transform: moveZone.angle ? `rotate(${moveZone.angle}deg)` : undefined,
+            transformOrigin: "50% 50%",
+            cursor: "move",
+            touchAction: "none",
+            pointerEvents: "auto",
+            background: "transparent",
+            // Above every mark's hit area (56); under the grabbers (66).
+            zIndex: 65,
+          }}
+          onPointerDown={(event) => {
+            // Only the primary button moves; any other press falls through.
+            if (event.button !== 0) return;
+            const lead = zoneMarks[0];
+            if (!lead) return;
+            setZonePointerId(event.pointerId);
+            beginTransform(event, lead, "move");
+          }}
+          onPointerMove={(event) => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
+          onPointerUp={(event) => {
+            setZonePointerId(null);
+            handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>);
+          }}
+          onPointerCancel={(event) => {
+            setZonePointerId(null);
+            handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>);
+          }}
+          onLostPointerCapture={() => setZonePointerId(null)}
+        />
       ) : null}
       {isSelectTool &&
       canEditSelected &&
