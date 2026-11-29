@@ -801,4 +801,201 @@ describe("StrokeLayer shapes", () => {
     expect(heightPct).toBeGreaterThan(0.105);
     expect(heightPct * 800).toBeGreaterThan(3 * 21.333 * 1.25 + 4);
   });
+
+  it("renders pre-#507 short-height 3-line text and callout boxes unclipped on load and heals stored height on Ctrl+Enter without text changes (#511)", async () => {
+    const phrase = "Pass342 made up phrase hello pencil eraser";
+    const mutateMock = vi.mocked(mutateSavedAnnotationsAction);
+    let revision = 1;
+    mutateMock.mockImplementation(async (rawInput) => {
+      const input = rawInput as {
+        mutationId: string;
+        operations: Array<
+          | { type: "update"; annotationId: string; expectedRevision: number; stroke: Record<string, unknown> }
+          | { type: "delete"; annotationId: string; expectedRevision: number }
+        >;
+      };
+      revision += 1;
+      return {
+        ok: true,
+        mutationId: input.mutationId,
+        annotations: input.operations.map((op) => ({
+          id: op.annotationId,
+          revision,
+          updatedAt: "2026-11-29T00:00:01.000Z",
+          deletedAt: null,
+          stroke: op.type === "update" ? (op.stroke as never) : undefined,
+        })),
+      };
+    });
+
+    for (const kind of ["text", "callout"] as const) {
+      cleanup();
+      mutateMock.mockClear();
+      revision = 1;
+
+      const shortRing = [
+        { xPct: 0.14, yPct: 0.18 },
+        { xPct: 0.36, yPct: 0.18 },
+        { xPct: 0.36, yPct: 0.25 },
+        { xPct: 0.14, yPct: 0.25 },
+        { xPct: 0.14, yPct: 0.18 },
+      ];
+      const segments =
+        kind === "callout"
+          ? [
+              shortRing,
+              [
+                { xPct: 0.08, yPct: 0.34 },
+                { xPct: 0.126, yPct: 0.215 },
+                { xPct: 0.14, yPct: 0.215 },
+              ],
+            ]
+          : [shortRing];
+      const id =
+        kind === "text"
+          ? "11111111-1111-4111-8111-000000000511"
+          : "11111111-1111-4111-8111-000000000512";
+
+      const annotation = {
+        id,
+        walkthrough_id: "walkthrough-1",
+        floor_id: "floor-1",
+        pageIndex: 0,
+        kind: "pen" as const,
+        stroke: {
+          points: shortRing,
+          geometry: { type: "centerline" as const, segments },
+          color: "#dc2626",
+          opacity: 1,
+          widthPx: 1,
+          text: {
+            kind,
+            value: phrase,
+            fontSizePx: 21.333,
+          },
+        },
+        revision: 1,
+        created_at: "2026-11-28T00:00:00.000Z",
+        updated_at: "2026-11-28T00:00:00.000Z",
+      };
+
+      render(
+        <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+          <div data-testid="viewer-viewport">
+            <div data-page-key="floor-1:0" />
+            <StrokeLayer
+              walkthroughId="walkthrough-1"
+              floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+              pageCount={{ "floor-1": 1 }}
+              activeTool="select"
+              annotationsByPage={{ "floor-1:0": [annotation] }}
+            />
+          </div>
+        </ViewerActiveStateProvider>,
+      );
+
+      // 1. On load (without editing), the rendered foreignObject uses the grown height (> 3 wrapped lines), not 0.07 * 800 = 56px.
+      const fo = await waitFor(() => {
+        const el = document.querySelector<SVGForeignObjectElement>(
+          `[data-annotation-id="${id}"] foreignObject`,
+        );
+        expect(el).not.toBeNull();
+        return el!;
+      });
+      const renderedHeight = Number(fo.getAttribute("height"));
+      const minThreeLinesPx = 3 * 21.333 * 1.25 + (kind === "callout" ? 12 : 4);
+      expect(renderedHeight).toBeGreaterThan(minThreeLinesPx);
+
+      // 2. Double-clicking to edit and pressing Ctrl+Enter without changing text heals and persists the grown height.
+      const hitTarget = document.querySelector<HTMLElement>(
+        `[data-stroke-hit-segment="${id}:0"]`,
+      );
+      expect(hitTarget).not.toBeNull();
+      fireEvent.doubleClick(hitTarget!);
+
+      const editor = await screen.findByRole("textbox", { name: "Edit text" });
+      expect((editor as HTMLTextAreaElement).value).toBe(phrase);
+      fireEvent.keyDown(editor, { key: "Enter", ctrlKey: true });
+      fireEvent.blur(editor);
+
+      await waitFor(() => expect(mutateMock).toHaveBeenCalledTimes(1));
+      const updateOp = (
+        mutateMock.mock.calls[0]![0] as {
+          operations: Array<{
+            type: string;
+            stroke?: { points: Array<{ yPct: number }>; text?: { value: string } };
+          }>;
+        }
+      ).operations[0]!;
+      expect(updateOp.type).toBe("update");
+      expect(updateOp.stroke?.text?.value).toBe(phrase);
+      const savedYs = updateOp.stroke!.points.map((p) => p.yPct);
+      // Page mock size in this suite is 1000 x 500.
+      const savedHeightPx = (Math.max(...savedYs) - Math.min(...savedYs)) * 500;
+      expect(savedHeightPx).toBeGreaterThan(minThreeLinesPx);
+    }
+  });
+
+  it("does not emit a no-op update when re-committing an already-tall-enough text box with unchanged text (#511)", async () => {
+    const mutateMock = vi.mocked(mutateSavedAnnotationsAction);
+    mutateMock.mockClear();
+    const tallRing = [
+      { xPct: 0.14, yPct: 0.18 },
+      { xPct: 0.36, yPct: 0.18 },
+      { xPct: 0.36, yPct: 0.42 },
+      { xPct: 0.14, yPct: 0.42 },
+      { xPct: 0.14, yPct: 0.18 },
+    ];
+    const id = "11111111-1111-4111-8111-000000000513";
+    const annotation = {
+      id,
+      walkthrough_id: "walkthrough-1",
+      floor_id: "floor-1",
+      pageIndex: 0,
+      kind: "pen" as const,
+      stroke: {
+        points: tallRing,
+        geometry: { type: "centerline" as const, segments: [tallRing] },
+        color: "#000000",
+        opacity: 1,
+        widthPx: 1,
+        text: {
+          kind: "text" as const,
+          value: "Short label",
+          fontSizePx: 21.333,
+        },
+      },
+      revision: 1,
+      created_at: "2026-11-28T00:00:00.000Z",
+      updated_at: "2026-11-28T00:00:00.000Z",
+    };
+
+    render(
+      <ViewerActiveStateProvider value={{ walkthroughId: "walkthrough-1", isActive: true }}>
+        <div data-testid="viewer-viewport">
+          <div data-page-key="floor-1:0" />
+          <StrokeLayer
+            walkthroughId="walkthrough-1"
+            floors={[{ id: "floor-1", name: "Floor 1", level_index: 0, active_asset_id: null, floor_assets: [] }]}
+            pageCount={{ "floor-1": 1 }}
+            activeTool="select"
+            annotationsByPage={{ "floor-1:0": [annotation] }}
+          />
+        </div>
+      </ViewerActiveStateProvider>,
+    );
+
+    const hitTarget = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(`[data-stroke-hit-segment="${id}:0"]`);
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    fireEvent.doubleClick(hitTarget);
+    const editor = await screen.findByRole("textbox", { name: "Edit text" });
+    fireEvent.keyDown(editor, { key: "Enter", ctrlKey: true });
+    fireEvent.blur(editor);
+
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Edit text" })).toBeNull());
+    expect(mutateMock).not.toHaveBeenCalled();
+  });
 });

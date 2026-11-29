@@ -11,6 +11,7 @@ import {
   visibleGeometry,
   type CanonicalAnnotationStroke,
 } from "../stroke-layer/geometry-eraser";
+import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
 import type { SelectionBBox, StrokeTransform } from "./stroke-selection-model";
 
 export type ResizeCorner = "tl" | "tr" | "bl" | "br";
@@ -58,6 +59,7 @@ export function strokeHitRegions(
   ) {
     return [];
   }
+  stroke = withFittedTextBoxHeight(stroke, pageWidth, pageHeight);
   if (stroke.textMarkup) {
     // A text highlight is picked anywhere on its bands.
     return stroke.textMarkup.quads.map((quad, index) => ({

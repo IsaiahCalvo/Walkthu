@@ -6,6 +6,7 @@ import {
   type CanonicalAnnotationStroke,
   type CanonicalStrokeGeometry,
 } from "../stroke-layer/geometry-eraser";
+import { withFittedTextBoxHeight } from "../stroke-layer/text-box-layout";
 
 export const MAX_TRANSFORM_POINTS = 10_000;
 
@@ -37,6 +38,7 @@ export function selectionBBox(
   screenToPageScale = 1,
   options: { halfWidth?: boolean } = {},
 ): SelectionBBox | null {
+  stroke = withFittedTextBoxHeight(stroke, pageWidth, pageHeight);
   // A callout's handles frame its box; its arrow has a handle of its own.
   if (calloutTip(stroke) && stroke.geometry?.type === "centerline") {
     const ring = stroke.geometry.segments[0]!;

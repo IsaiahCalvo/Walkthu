@@ -1,4 +1,7 @@
 import { textFont, type TextFormat } from "@/lib/text-format";
+import { calloutTip, withCalloutLeader } from "./callout-leader";
+import type { CanonicalAnnotationStroke } from "./geometry-eraser";
+import type { StrokePoint } from "./stroke-path";
 
 export const TEXT_BOX_LINE_HEIGHT = 1.25;
 export const TEXT_BOX_MIN_WIDTH_PX = 120;
@@ -234,4 +237,183 @@ export function textBoxSizeForContent(options: {
       ? Math.min(TEXT_BOX_MAX_HEIGHT_PCT, Math.max(contentHeightPx, minHeightPx) / pageHeight)
       : TEXT_BOX_MIN_HEIGHT_PCT;
   return { widthPct, heightPct };
+}
+
+export type TextRingFrame = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
+
+/**
+ * Computes the top-left origin and local (possibly rotated) width and height in
+ * page CSS px for a 5-point text or callout box ring `[tl, tr, br, bl, tl]`.
+ */
+export function textBoxRingFrame(
+  ring: readonly StrokePoint[],
+  pageWidth: number,
+  pageHeight: number,
+): TextRingFrame | null {
+  const tl = ring[0];
+  const tr = ring[1];
+  const bl = ring[3];
+  if (!tl || !tr || !bl || !(pageWidth > 0) || !(pageHeight > 0)) return null;
+  return {
+    x: tl.xPct * pageWidth,
+    y: tl.yPct * pageHeight,
+    w: Math.max(1, Math.hypot((tr.xPct - tl.xPct) * pageWidth, (tr.yPct - tl.yPct) * pageHeight)),
+    h: Math.max(1, Math.hypot((bl.xPct - tl.xPct) * pageWidth, (bl.yPct - tl.yPct) * pageHeight)),
+  };
+}
+
+function round6(value: number): number {
+  return Math.round(value * 1_000_000) / 1_000_000;
+}
+
+function clampUnit(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+/**
+ * Grows a 5-point text/callout box ring downward along its local vertical axis
+ * (preserving width and rotation) when its stored height is shorter than needed
+ * to fit all wrapped lines. Never shrinks a manually resized taller box, and
+ * returns the original `ring` reference when no growth is required.
+ */
+export function fitTextBoxRingToContent(options: {
+  ring: StrokePoint[];
+  pageWidth: number;
+  pageHeight: number;
+  value: string;
+  fontSizePx: number;
+  kind: "text" | "callout";
+  format?: TextFormat;
+  extraMinHeightPx?: number;
+}): StrokePoint[] {
+  const {
+    ring,
+    pageWidth,
+    pageHeight,
+    value,
+    fontSizePx,
+    kind,
+    format,
+    extraMinHeightPx = 0,
+  } = options;
+  if (ring.length !== 5 || !(pageWidth > 0) || !(pageHeight > 0)) {
+    return ring;
+  }
+  const frame = textBoxRingFrame(ring, pageWidth, pageHeight);
+  if (!frame || !(frame.h > 0)) return ring;
+
+  const measuredHeightPx = measureTextBoxHeightPx({
+    value,
+    boxWidthPx: frame.w,
+    fontSizePx,
+    kind,
+    format,
+  });
+  const targetHeightPx = Math.min(
+    pageHeight * TEXT_BOX_MAX_HEIGHT_PCT,
+    Math.max(frame.h, measuredHeightPx, extraMinHeightPx),
+  );
+  const grow = targetHeightPx - frame.h;
+  if (!(grow > 0.5)) {
+    return ring;
+  }
+
+  const up = ring[0]!;
+  const down = ring[3]!;
+  const dx = ((down.xPct - up.xPct) * grow) / frame.h;
+  const dy = ((down.yPct - up.yPct) * grow) / frame.h;
+  let nextRing = ring.map((point, index) =>
+    index === 2 || index === 3
+      ? { xPct: point.xPct + dx, yPct: point.yPct + dy }
+      : point,
+  );
+  if (nextRing.some((p) => p.xPct < 0 || p.xPct > 1 || p.yPct < 0 || p.yPct > 1)) {
+    // Shift back inside page bounds when growing near an edge; keep original
+    // ring only if the grown box still cannot fit on the page.
+    const minX = Math.min(...nextRing.map((p) => p.xPct));
+    const maxX = Math.max(...nextRing.map((p) => p.xPct));
+    const minY = Math.min(...nextRing.map((p) => p.yPct));
+    const maxY = Math.max(...nextRing.map((p) => p.yPct));
+    const shiftX = minX < 0 ? -minX : maxX > 1 ? 1 - maxX : 0;
+    const shiftY = minY < 0 ? -minY : maxY > 1 ? 1 - maxY : 0;
+    const shifted = nextRing.map((p) => ({
+      xPct: p.xPct + shiftX,
+      yPct: p.yPct + shiftY,
+    }));
+    const outOfBounds = shifted.some(
+      (p) => p.xPct < -1e-9 || p.xPct > 1 + 1e-9 || p.yPct < -1e-9 || p.yPct > 1 + 1e-9,
+    );
+    if (outOfBounds) {
+      return ring;
+    }
+    nextRing = shifted;
+  }
+  const rounded = nextRing.map((p) => ({
+    xPct: clampUnit(round6(p.xPct)),
+    yPct: clampUnit(round6(p.yPct)),
+  }));
+  // Keep ring identically closed for normalizeAnnotationStroke.
+  rounded[4] = rounded[0]!;
+  return rounded;
+}
+
+/**
+ * Returns a text or callout stroke whose box ring (and callout leader) is at
+ * least tall enough to fit all wrapped lines without clipping. Stamps,
+ * non-text strokes, and already-tall-enough boxes are returned unchanged
+ * (preserving object identity).
+ */
+export function withFittedTextBoxHeight<T extends CanonicalAnnotationStroke>(
+  stroke: T,
+  pageWidth: number,
+  pageHeight: number,
+  options?: { extraMinHeightPx?: number; value?: string },
+): T {
+  const text = stroke.text;
+  if (!text || text.kind === "stamp" || !(pageWidth > 0) || !(pageHeight > 0)) {
+    return stroke;
+  }
+  const geometry =
+    stroke.geometry?.type === "centerline"
+      ? stroke.geometry
+      : stroke.points.length === 5
+        ? ({ type: "centerline", segments: [stroke.points] } as const)
+        : null;
+  if (!geometry) return stroke;
+  const ring = geometry.segments[0];
+  if (!ring || ring.length !== 5) return stroke;
+
+  const value = options?.value ?? text.value;
+  const nextRing = fitTextBoxRingToContent({
+    ring,
+    pageWidth,
+    pageHeight,
+    value,
+    fontSizePx: text.fontSizePx,
+    kind: text.kind === "callout" ? "callout" : "text",
+    format: text.format,
+    extraMinHeightPx: options?.extraMinHeightPx,
+  });
+  if (nextRing === ring) {
+    return stroke;
+  }
+
+  let next: T = {
+    ...stroke,
+    points: nextRing,
+    geometry: {
+      type: "centerline",
+      segments: [nextRing, ...geometry.segments.slice(1)],
+    },
+  };
+  const tip = calloutTip(stroke);
+  if (tip) {
+    next = withCalloutLeader(next, tip, pageWidth, pageHeight);
+  }
+  return next;
 }
