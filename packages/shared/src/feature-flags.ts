@@ -112,6 +112,11 @@ export const FEATURE_FLAGS = Object.freeze({
       "Ruler: a straight edge over the pages; pen and highlighter lines drawn along it come out straight",
     stage: "beta",
   }),
+  "suite-match": Object.freeze({
+    label:
+      "Match Survey: smoother pen, Survey's selection handles, page and fit back on the right rail, and opacity menus for pen, highlighter and shapes",
+    stage: "beta",
+  }),
 } satisfies Record<string, FeatureFlag>);
 
 export type FeatureFlagKey = keyof typeof FEATURE_FLAGS;

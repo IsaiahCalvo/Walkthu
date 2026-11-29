@@ -50,18 +50,25 @@ export function getAdaptiveSelectionHandleSpec({
   screenToLocalScale,
   padding = 0,
   alwaysAllHandles = false,
+  suite = false,
 }: {
   bboxWidth: number;
   bboxHeight: number;
   screenToLocalScale: number;
   padding?: number;
   alwaysAllHandles?: boolean;
+  /**
+   * Nightly "suite-match": as Survey, the rotate offset and the edge dots'
+   * outset use the unclamped scale too (Survey passes its raw inverse scale
+   * to getSelectionHandleVisualMetrics here).
+   */
+  suite?: boolean;
 }): AdaptiveSelectionHandleSpec {
   const rawScale =
     Number.isFinite(screenToLocalScale) && screenToLocalScale > 0
       ? screenToLocalScale
       : 1;
-  const visualScale = clampHandleScale(rawScale);
+  const visualScale = suite ? rawScale : clampHandleScale(rawScale);
   const width = Math.max(0, Number(bboxWidth) || 0);
   const height = Math.max(0, Number(bboxHeight) || 0);
   const pad = Math.max(0, Number(padding) || 0);

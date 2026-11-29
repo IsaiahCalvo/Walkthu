@@ -214,6 +214,39 @@
   line-height: 0;
 }
 
+/* An opacity row's sample: the mark's colour at that opacity over a
+   checkerboard of paper colours (user ink, not chrome), as the colour
+   picker's see-through swatch draws it. */
+.opacity-swatch {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #cfcfcf 25%, transparent 25%),
+    linear-gradient(-45deg, #cfcfcf 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #cfcfcf 75%),
+    linear-gradient(-45deg, transparent 75%, #cfcfcf 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+}
+
+.opacity-swatch > span,
+.opacity-swatch::after {
+  position: absolute;
+  inset: 0;
+}
+
+/* The edge sits over the colour so a pale ink still shows its square. */
+.opacity-swatch::after {
+  content: "";
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
 .chrome-menu__separator {
   height: 1px;
   margin: 4px 2px;
@@ -638,12 +671,14 @@
   content: "";
   position: absolute;
   inset: calc(-1 * var(--handle-hit-pad-y, 4.5px)) calc(-1 * var(--handle-hit-pad-x, 4.5px));
+  border-radius: var(--handle-hit-radius, 0);
   pointer-events: auto;
 }
 
 @media (pointer: coarse) {
   .selection-handle-hit::after {
     inset: calc(-1 * var(--handle-hit-pad-coarse-y, 16.5px)) calc(-1 * var(--handle-hit-pad-coarse-x, 16.5px));
+    border-radius: var(--handle-hit-radius-coarse, 0);
   }
 }
 
@@ -652,12 +687,31 @@
    lib/input-kind.ts sets data-input-kind on the first press or hover. */
 :root[data-input-kind="mouse"] .selection-handle-hit::after {
   inset: calc(-1 * var(--handle-hit-pad-y, 4.5px)) calc(-1 * var(--handle-hit-pad-x, 4.5px));
+  border-radius: var(--handle-hit-radius, 0);
 }
 :root[data-input-kind="pen"] .selection-handle-hit::after {
   inset: calc(-1 * var(--handle-hit-pad-pen-y, 10px)) calc(-1 * var(--handle-hit-pad-pen-x, 10px));
+  border-radius: var(--handle-hit-radius-pen, 0);
 }
 :root[data-input-kind="touch"] .selection-handle-hit::after {
   inset: calc(-1 * var(--handle-hit-pad-coarse-y, 16.5px)) calc(-1 * var(--handle-hit-pad-coarse-x, 16.5px));
+  border-radius: var(--handle-hit-radius-coarse, 0);
+}
+
+/* Nightly "suite-match", as Survey styles.css (Drawboard canvas audit): a
+   frame grabber, the rotate dot, a polygon corner and the "+" grow to 1.1x
+   over 100ms while the pointer is on them (pad included) or pressing them.
+   The CSS scale property composes with a pill's rotate. */
+.selection-handle-hit[data-suite-handle] {
+  transition: scale 100ms ease-in-out;
+}
+.selection-handle-hit[data-suite-handle]:is(:hover, :active) {
+  scale: 1.1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .selection-handle-hit[data-suite-handle] {
+    transition: none;
+  }
 }
 
 /* Match Survey's color picker preview card (#444): live preview on a white
@@ -709,6 +763,12 @@
 }
 [data-document-pill-host]:has([data-favorite-dock-shell="bottom"]) .document-view-pill-wrap {
   bottom: 60px;
+}
+/* suite-match: on desktop the right rail carries page and fit, as in Survey. */
+@media (min-width: 640px) {
+  .document-view-pill-wrap[data-phone-only="true"] {
+    display: none;
+  }
 }
 .document-view-pill {
   position: relative;
@@ -905,6 +965,30 @@
   opacity: 0.7;
   white-space: nowrap;
   font-size: 11px;
+}
+/* suite-match: the pen menu fits its 280px card, so no tile is clipped,
+   and a long description wraps under its name instead of running off. */
+.pen-types-popover--suite {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+.pen-types-popover--suite .pen-types {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pen-types-popover--suite .pen-types__tile {
+  min-width: 0;
+}
+.pen-types-popover--suite .pen-types__name,
+.pen-types-popover--suite .pen-types__sub {
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pen-types-popover--suite .pen-types__sub {
+  white-space: normal;
+  line-height: 1.25;
 }
 .pen-types__pill-sample {
   display: inline-flex;

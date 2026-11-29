@@ -6,9 +6,15 @@ import { LaserPointerLayer } from "./laser-pointer-layer";
 import { RulerLayer } from "./ruler-layer";
 import { setRulerOn, toggleRuler, useRulerOn } from "./ruler";
 import { useViewerActiveState } from "./viewer-active-state";
+import { useWebFeatureOn } from "@/lib/use-web-feature";
+import { setLaserOn as setSharedLaserOn, useLaserOn } from "./laser-switch";
 
 // Laser pointer (flag "laser-pointer") and Ruler (flag "ruler"), both from
 // Survey and both Nightly only. Each is a rail switch; neither makes a mark.
+// With Nightly "suite-match" the two switches move into the tool bar (the
+// Laser pointer in the Draw row, the Ruler in the Measure row, as in Survey:
+// suite-tool-groups.ts). The layers stay here, and the laser's on/off moves
+// into a shared store (laser-switch.ts) so the tool bar can drive it.
 
 const BUTTON =
   "mx-auto flex h-10 w-[31px] items-center justify-center rounded-md hover:bg-[var(--bg-elev-2)] hover:text-[var(--text-primary)]";
@@ -17,7 +23,12 @@ export function LaserRulerRailButtons() {
   const { isActive } = useViewerActiveState();
   const [laserEnabled, setLaserEnabled] = useState(false);
   const [rulerEnabled, setRulerEnabled] = useState(false);
-  const [laserOn, setLaserOn] = useState(false);
+  const suiteMatch = useWebFeatureOn("suite-match");
+  const [localLaserOn, setLocalLaserOn] = useState(false);
+  const sharedLaserOn = useLaserOn();
+  const laserOn = suiteMatch ? sharedLaserOn : localLaserOn;
+  const setLaserOn = suiteMatch ? setSharedLaserOn : setLocalLaserOn;
+  const wasActiveRef = useRef(isActive);
   const rulerOn = useRulerOn();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const viewportRef = useRef<HTMLElement | null>(null);
@@ -46,27 +57,42 @@ export function LaserRulerRailButtons() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [laserOn]);
+  }, [laserOn, setLaserOn]);
 
   // Leaving the drawing (another tab) puts both away.
   useEffect(() => {
+    if (suiteMatch) return;
     if (isActive) return;
-    queueMicrotask(() => setLaserOn(false));
-  }, [isActive]);
+    queueMicrotask(() => setLocalLaserOn(false));
+  }, [isActive, suiteMatch]);
+  // suite-match: the switch is shared, so only this drawing going from shown
+  // to hidden puts it down (a cached drawing that mounts hidden leaves it).
+  useEffect(() => {
+    const was = wasActiveRef.current;
+    wasActiveRef.current = isActive;
+    if (!suiteMatch || isActive || !was) return;
+    queueMicrotask(() => setSharedLaserOn(false));
+  }, [isActive, suiteMatch]);
   useEffect(() => () => setRulerOn(false), []);
+  useEffect(() => {
+    if (!suiteMatch) return;
+    return () => setSharedLaserOn(false);
+  }, [suiteMatch]);
 
   if (!laserEnabled && !rulerEnabled) return null;
+  // suite-match: the switches sit in the tool bar; only the layers stay here.
+  const showSwitches = !suiteMatch;
 
   return (
     <div ref={rootRef} data-rail-extra className="contents">
-      {laserEnabled ? (
+      {laserEnabled && showSwitches ? (
         <button
           type="button"
           data-testid="laser-pointer-toggle"
           aria-label="Laser pointer"
           aria-pressed={laserOn}
           title={laserOn ? "Put the laser down (Esc)" : "Laser pointer"}
-          onClick={() => setLaserOn((on) => !on)}
+          onClick={() => setLocalLaserOn((on) => !on)}
           className={`${BUTTON} ${laserOn ? "text-[#ff2d2d]" : "text-[var(--text-secondary)]"}`}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -75,7 +101,7 @@ export function LaserRulerRailButtons() {
           </svg>
         </button>
       ) : null}
-      {rulerEnabled ? (
+      {rulerEnabled && showSwitches ? (
         <button
           type="button"
           data-testid="ruler-toggle"

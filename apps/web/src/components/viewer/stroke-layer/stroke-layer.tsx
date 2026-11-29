@@ -115,7 +115,15 @@ import {
   rotateHandleStyle,
   RotateGlyph,
   SelectionLockBadge,
+  suiteHandleScale,
+  type HandleLook,
 } from "../selection/selection-handle-look";
+import {
+  GROUP_FRAME_OPACITY,
+  suiteSelectionFrame,
+  unionSelectionBox,
+} from "../selection/suite-selection-frame";
+import { useMoveModifierHeld } from "../selection/move-modifier";
 import {
   penWidthFactors,
   roundPenFactors,
@@ -329,6 +337,7 @@ import {
   type SmartInkFit,
 } from "@/lib/markup-geometry/smart-ink";
 import { drawReadout } from "@/lib/measure/draw-readout";
+import { compactLiveStroke, pointerSamples, sampleStrokePoints } from "./stroke-sampling";
 
 /** A callout's leader with Survey-parity arrowhead endings and dash style. */
 function CalloutLeader({
@@ -853,6 +862,7 @@ export function StrokeLayer({
     liveStrokeRef,
     handleStrokeStart,
     handleStrokePoint,
+    handleStrokePoints,
     handleStrokeEnd,
     handleStrokeCancel,
   } = useLiveStrokeState(handleStrokeFinalized);
@@ -1422,6 +1432,7 @@ export function StrokeLayer({
             liveStrokeRef={liveStrokeRef}
             onStrokeStart={handleStrokeStart}
             onStrokePoint={handleStrokePoint}
+            onStrokePoints={handleStrokePoints}
             onStrokeEnd={handleStrokeEnd}
             onStrokeCancel={handleStrokeCancel}
             onTextCreate={(stroke) => void handleStrokeFinalized(stroke)}
@@ -1507,6 +1518,12 @@ type PageStrokeOverlayProps = {
   liveStrokeRef: { readonly current: LiveStroke | null };
   onStrokeStart: (stroke: LiveStroke) => void;
   onStrokePoint: (point: StrokePoint, pointerId: number, sample?: LivePenSample) => void;
+  /** Coalesced samples of one pointermove (Nightly suite-match). */
+  onStrokePoints?: (
+    points: ReadonlyArray<StrokePoint>,
+    pointerId: number,
+    samples?: ReadonlyArray<LivePenSample>,
+  ) => void;
   onStrokeEnd: (
     pointerId: number,
     finalize?: (stroke: LiveStroke) => LiveStroke | null,
@@ -1573,6 +1590,7 @@ function PageStrokeOverlay({
   liveStrokeRef,
   onStrokeStart,
   onStrokePoint,
+  onStrokePoints,
   onStrokeEnd,
   onStrokeCancel,
   onTextCreate,
@@ -1778,6 +1796,11 @@ function PageStrokeOverlay({
     isTextHighlightActive;
   const isEraserTool = activeTool === "eraser";
   const isSelectTool = activeTool === "select";
+  // Nightly "suite-match": the selection frame and grabbers as Survey draws them.
+  const suiteMatch = useWebFeatureOn("suite-match");
+  const moveModifierHeld = useMoveModifierHeld(
+    suiteMatch && isSelectTool && selectedAnnotationIds.size > 0,
+  );
   const { textSelect: isTextSelectMode } = useSelectionMode();
   const partialEraserActive = isEraserTool && eraserMode === "partial";
   const fullEraserActive = isEraserTool && eraserMode === "entire";
@@ -2355,6 +2378,10 @@ function PageStrokeOverlay({
         pageRect.w,
         pageRect.h,
         visualScreenToLocalScale,
+        // A resize pulls the box the grabbers are drawn on.
+        suiteMatch
+          ? { halfWidth: !suiteSelectionFrame(annotation.stroke as CanonicalAnnotationStroke).edgeOnly }
+          : undefined,
       );
       if (!point || !bbox) return;
       event.preventDefault();
@@ -2442,6 +2469,7 @@ function PageStrokeOverlay({
       pageRect.h,
       pageRect.w,
       selectedAnnotationIds,
+      suiteMatch,
       visualScreenToLocalScale,
     ],
   );
@@ -3064,6 +3092,30 @@ function PageStrokeOverlay({
         onStrokePoint(point, e.pointerId);
         return;
       }
+      // Behind suite-match, take every coalesced sample of this move, as
+      // Survey does, so a quick curve keeps its shape.
+      let addedPoints: StrokePoint[] = [point];
+      if (suiteMatch && onStrokePoints) {
+        const edge = rulerEdgeRef.current;
+        const sampled = sampleStrokePoints(
+          pointerSamples(e.nativeEvent),
+          (x, y) => {
+            const at = edge ? projectOntoEdge(edge, x, y) : { x, y };
+            return clientToPercent(at.x, at.y);
+          },
+          activeLiveStroke.points[activeLiveStroke.points.length - 1],
+          pageRect.w,
+          pageRect.h,
+          Boolean(activeLiveStroke.penSamples),
+        );
+        if (sampled.points.length === 0) return;
+        addedPoints = sampled.points;
+        onStrokePoints(
+          sampled.points,
+          e.pointerId,
+          activeLiveStroke.penSamples ? sampled.penSamples : undefined,
+        );
+      }
       pointCounterRef.current += 1;
       if (pointCounterRef.current % POINT_LOG_EVERY_N === 0) {
         console.log("[draw:canvas:stroke-point]", {
@@ -3073,7 +3125,7 @@ function PageStrokeOverlay({
           pageKey,
         });
       }
-      onStrokePoint(
+      if (!(suiteMatch && onStrokePoints)) onStrokePoint(
         point,
         e.pointerId,
         activeLiveStroke.penSamples
@@ -3098,7 +3150,7 @@ function PageStrokeOverlay({
             setSmartInkFit(null);
           }
           smartInkAnchorRef.current = { x: e.clientX, y: e.clientY };
-          const snapshotPoints = [...activeLiveStroke.points, point];
+          const snapshotPoints = [...activeLiveStroke.points, ...addedPoints];
           const isHighlighter = activeLiveStroke.kind === "highlighter";
           const w = pageRect.w;
           const h = pageRect.h;
@@ -3113,18 +3165,21 @@ function PageStrokeOverlay({
       }
     },
     [
+      clientToPercent,
       eventToPercent,
       eventToStrokePercent,
       hitTestFullEraser,
       liveStroke,
       liveStrokeRef,
       onStrokePoint,
+      onStrokePoints,
       pageKey,
       pageRect.h,
       pageRect.w,
       pathDraft,
       pageSizePt,
       previewPartialErase,
+      suiteMatch,
       transformSession,
       visualScreenToLocalScale,
     ],
@@ -3354,8 +3409,9 @@ function PageStrokeOverlay({
         return;
       }
       if (activeLiveStroke.kind === "pen" && (activeLiveStroke.penType === "pro" || activeLiveStroke.penType === "calligraphy")) {
-        onStrokeEnd(e.pointerId, (stroke) => {
-          if (stroke.points.length === 0) return null;
+        onStrokeEnd(e.pointerId, (rawStroke) => {
+          if (rawStroke.points.length === 0) return null;
+          const stroke = suiteMatch ? compactLiveStroke(rawStroke, pageRect.w, pageRect.h) : rawStroke;
           const samples = stroke.points.map((pt, index) => ({
             x: pt.xPct * pageRect.w,
             y: pt.yPct * pageRect.h,
@@ -3366,6 +3422,10 @@ function PageStrokeOverlay({
             ? { ...stroke, penWidths: roundPenFactors(factors) }
             : stroke;
         });
+        return;
+      }
+      if (suiteMatch) {
+        onStrokeEnd(e.pointerId, (stroke) => compactLiveStroke(stroke, pageRect.w, pageRect.h));
         return;
       }
       onStrokeEnd(e.pointerId);
@@ -3402,6 +3462,7 @@ function PageStrokeOverlay({
       penStyle.cloudIntensity,
       penStyle.hatch,
       hatchOn,
+      suiteMatch,
     ],
   );
 
@@ -3494,6 +3555,9 @@ function PageStrokeOverlay({
         pageRect.w,
         pageRect.h,
         visualScreenToLocalScale,
+        suiteMatch
+          ? { halfWidth: !suiteSelectionFrame(selectedStroke as CanonicalAnnotationStroke).edgeOnly }
+          : undefined,
       )
       : null;
 
@@ -4110,8 +4174,56 @@ function PageStrokeOverlay({
   ]);
 
   const selectionFrameRef = useRef<SVGRectElement | null>(null);
-  // Survey draws the frame and its grabbers 2px clear of the mark.
-  const selectionPad = 2 * clampHandleScale(visualScreenToLocalScale);
+  // Local units per page point; null on a page with no PDF size (a photo).
+  const pxPerPt =
+    pageSizePt && pageSizePt.width > 0 && pageRect.w > 0 ? pageRect.w / pageSizePt.width : null;
+  // What grabbers are sized by: Survey's zoom-out cap under suite-match.
+  const handleScale = suiteMatch
+    ? suiteHandleScale(visualScreenToLocalScale, pxPerPt)
+    : visualScreenToLocalScale;
+  const suiteFrame =
+    suiteMatch && selectedStroke ? suiteSelectionFrame(selectedStroke as CanonicalAnnotationStroke) : null;
+  // Survey draws the frame and its grabbers 2 page units clear of the mark
+  // (none for a border-flush rectangle or text box); without suite-match
+  // Walkthru keeps 2 screen px at every zoom.
+  const selectionPad = suiteFrame
+    ? suiteFrame.padPt * (pxPerPt ?? handleScale)
+    : 2 * clampHandleScale(visualScreenToLocalScale);
+  // Survey's group pick: one dashed frame round every picked mark and no
+  // grabbers on any one of them.
+  const suiteGroup = suiteMatch && selectedAnnotationIds.size > 1;
+  const groupBox = suiteGroup
+    ? unionSelectionBox(
+        annotations
+          .filter((annotation) => selectedAnnotationIds.has(annotation.id))
+          .map(
+            (annotation) =>
+              (transformPreview?.annotationId === annotation.id
+                ? transformPreview.stroke
+                : groupPreview?.get(annotation.id) ?? annotation.stroke) as CanonicalAnnotationStroke,
+          ),
+        pageRect.w,
+        pageRect.h,
+      )
+    : null;
+  const groupPad = 2 * (pxPerPt ?? handleScale);
+  const groupLocked =
+    suiteGroup &&
+    annotations.some((annotation) => selectedAnnotationIds.has(annotation.id) && annotation.stroke.locked);
+  // Survey's rule 11: while the pick is moved, resized or turned its frame
+  // and grabbers step out of sight, and come back on release.
+  const selectionGesture =
+    suiteMatch &&
+    transformSession !== null &&
+    (transformSession.mode === "move" ||
+      transformSession.mode === "resize" ||
+      transformSession.mode === "rotate" ||
+      transformSession.mode === "tip" ||
+      transformSession.mode === "knee");
+  // Survey w58: Cmd / Ctrl held hides the resize grabbers (rotate stays),
+  // never pulling one out from under a resize already in progress.
+  const modifierMove =
+    moveModifierHeld && (transformSession === null || transformSession.mode === "move");
   const paddedSelectedBBox = selectedBBox
     ? {
         left: selectedBBox.left - selectionPad,
@@ -4134,10 +4246,40 @@ function PageStrokeOverlay({
           screenToLocalScale: visualScreenToLocalScale,
           padding: selectionPad,
           alwaysAllHandles: selectedStroke?.lineStyle === "cloud",
+          suite: suiteMatch,
         })
       : null;
   const selectedEdgeHandles = Boolean(selectedHandleSpec?.edges);
   const selectedResizeCorners = selectedHandleSpec?.corners ?? [];
+  const selectedRotationOffset =
+    selectedHandleSpec?.rotationOffset ?? 36 * clampHandleScale(visualScreenToLocalScale);
+  // Survey's pads shrink to the gap to the next grabber: half the frame's
+  // short side with all eight showing, the whole side with corners only.
+  const resizeHitSpacing = (() => {
+    if (!suiteMatch || !paddedSelectedBBox || !selectedHandleSpec) return undefined;
+    const shortest = Math.min(paddedSelectedBBox.width, paddedSelectedBBox.height);
+    if (!(shortest > 0)) return undefined;
+    const count = selectedHandleSpec.resizeHandles.length;
+    if (count >= 8) return shortest / 2 / handleScale;
+    if (count >= 2) return shortest / handleScale;
+    return undefined;
+  })();
+  const frameLook: HandleLook | undefined = suiteMatch
+    ? { suite: true, spacingPx: resizeHitSpacing }
+    : undefined;
+  const rotateLook: HandleLook | undefined = suiteMatch
+    ? { suite: true, spacingPx: selectedRotationOffset / handleScale }
+    : undefined;
+  const lineLook: HandleLook | undefined =
+    suiteMatch && selectedLine
+      ? (() => {
+          const span = Math.hypot(
+            selectedLine.end.x - selectedLine.start.x,
+            selectedLine.end.y - selectedLine.start.y,
+          );
+          return { suite: true, spacingPx: span > 0 ? span / 2 / handleScale : undefined };
+        })()
+      : undefined;
 
   return (
     <>
@@ -4612,8 +4754,10 @@ function PageStrokeOverlay({
           <g
             data-stroke-selection={selectedAnnotation.id}
             data-selection-locked={selectedLocked ? "" : undefined}
+            data-selection-gesture={selectionGesture ? "true" : undefined}
             pointerEvents="none"
             transform={frameAngle ? `rotate(${frameAngle} ${center.x} ${center.y})` : undefined}
+            opacity={selectionGesture ? 0 : undefined}
           >
             {/* Survey's frame: a 2px blue dashed box, 2px clear of the mark. */}
             <rect
@@ -4623,16 +4767,56 @@ function PageStrokeOverlay({
               width={paddedSelectedBBox.width}
               height={paddedSelectedBBox.height}
               fill="none"
-              stroke={(selectedLine && !selectedLocked) || (selectedPoly && canEditSelected) ? "none" : HANDLE_RING}
+              stroke={
+                suiteMatch
+                  ? suiteGroup ||
+                    !suiteFrame?.frame ||
+                    (selectedLine && !selectedLocked && !modifierMove) ||
+                    // A cloud polyline keeps its frame beside its corners.
+                    (selectedPoly && canEditSelected && selectedStroke?.lineStyle !== "cloud")
+                    ? "none"
+                    : HANDLE_RING
+                  : (selectedLine && !selectedLocked) || (selectedPoly && canEditSelected)
+                    ? "none"
+                    : HANDLE_RING
+              }
               strokeWidth={2}
               strokeDasharray="4 4"
               vectorEffect="non-scaling-stroke"
             />
-            {selectedLocked ? (
+            {selectedLocked && !suiteGroup ? (
               <SelectionLockBadge
                 x={paddedSelectedBBox.left + paddedSelectedBBox.width}
                 y={paddedSelectedBBox.top}
-                scale={visualScreenToLocalScale}
+                scale={handleScale}
+              />
+            ) : null}
+          </g>
+        ) : null}
+        {isSelectTool && canSelect && groupBox ? (
+          <g
+            data-stroke-group-selection=""
+            pointerEvents="none"
+            opacity={selectionGesture ? 0 : undefined}
+          >
+            {/* Survey's group frame: one dashed box round every picked mark, at 0.6. */}
+            <rect
+              x={groupBox.left - groupPad}
+              y={groupBox.top - groupPad}
+              width={groupBox.width + groupPad * 2}
+              height={groupBox.height + groupPad * 2}
+              fill="none"
+              stroke={HANDLE_RING}
+              strokeOpacity={GROUP_FRAME_OPACITY}
+              strokeWidth={2}
+              strokeDasharray="4 4"
+              vectorEffect="non-scaling-stroke"
+            />
+            {groupLocked ? (
+              <SelectionLockBadge
+                x={groupBox.left + groupBox.width + groupPad}
+                y={groupBox.top - groupPad}
+                scale={handleScale}
               />
             ) : null}
           </g>
@@ -5271,27 +5455,38 @@ function PageStrokeOverlay({
           })
         : null}
 
-      {isSelectTool && canSelect && selectedAnnotation && selectedLine && !selectedLocked ? (
+      {isSelectTool &&
+      canSelect &&
+      selectedAnnotation &&
+      selectedLine &&
+      !selectedLocked &&
+      // Survey: a group pick shows no grabbers on its members, and Cmd / Ctrl
+      // held leaves a line its plain frame.
+      !suiteGroup &&
+      !modifierMove ? (
         <StrokePointHandles kind="line"
           points={[selectedLine.start, selectedLine.end, selectedLine.peak]}
-          scale={visualScreenToLocalScale}
+          scale={handleScale}
+          look={lineLook}
           onStart={(event,index) => beginTransform(event, selectedAnnotation, "line-handle", undefined, {index})}
           onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
           onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
           onPointerCancel={event => handlePointerCancel(event as unknown as ReactPointerEvent<SVGSVGElement>)}
         />
       ) : null}
-      {isSelectTool && canEditSelected && selectedAnnotation && selectedBBox && !selectedLocked ? (
+      {isSelectTool && canEditSelected && selectedAnnotation && selectedBBox && !selectedLocked && !suiteGroup ? (
         <>
           <StrokeResizeHandles
             box={paddedSelectedBBox!}
-            scale={visualScreenToLocalScale}
+            scale={handleScale}
             angle={frameAngle}
-            corners={selectedResizeCorners}
-            edges={selectedEdgeHandles}
+            corners={modifierMove ? [] : selectedResizeCorners}
+            edges={modifierMove ? false : selectedEdgeHandles}
             edgeHandleShape={selectedHandleSpec?.edgeHandleShape}
             edgeDotOutset={selectedHandleSpec?.edgeDotOutset}
             captured={transformSession?.mode === "resize" ? transformSession.handle : undefined}
+            look={frameLook}
+            hidden={selectionGesture}
             onStart={(event,key) => beginTransform(event, selectedAnnotation, "resize", key)}
             onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
             onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
@@ -5301,7 +5496,9 @@ function PageStrokeOverlay({
             <StrokePointHandles
               kind="callout"
               points={[selectedTip, selectedKnee].map(p => ({ x: p.xPct * pageRect.w, y: p.yPct * pageRect.h }))}
-              scale={visualScreenToLocalScale}
+              scale={handleScale}
+              look={suiteMatch ? { suite: true } : undefined}
+              hidden={selectionGesture}
               onStart={(event, index) => beginTransform(event, selectedAnnotation, index === 0 ? "tip" : "knee")}
               onPointerMove={event => handlePointerMove(event as unknown as ReactPointerEvent<SVGSVGElement>)}
               onPointerUp={event => handlePointerUp(event as unknown as ReactPointerEvent<SVGSVGElement>)}
@@ -5312,7 +5509,9 @@ function PageStrokeOverlay({
             <PolyVertexHandles
               poly={selectedPoly}
               dragging={Boolean(transformSession)}
-              scale={visualScreenToLocalScale}
+              scale={handleScale}
+              suite={suiteMatch}
+              hideAdd={modifierMove}
               focusedIndex={focusedVertexLive?.index ?? null}
               onCornerDown={(event, index) => {
                 if (event.button !== 0) return;
@@ -5375,16 +5574,19 @@ function PageStrokeOverlay({
             aria-label="Rotate stroke"
             data-selection-handle="rotate"
             data-tip=""
+            data-suite-handle={suiteMatch ? "" : undefined}
             className="selection-handle-hit"
-            style={rotateHandleStyle(
-              framePoint({
-                x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
-                y:
-                  paddedSelectedBBox!.top -
-                  (selectedHandleSpec?.rotationOffset ?? 36 * clampHandleScale(visualScreenToLocalScale)),
-              }),
-              visualScreenToLocalScale,
-            )}
+            style={{
+              ...rotateHandleStyle(
+                framePoint({
+                  x: paddedSelectedBBox!.left + paddedSelectedBBox!.width / 2,
+                  y: paddedSelectedBBox!.top - selectedRotationOffset,
+                }),
+                handleScale,
+                rotateLook,
+              ),
+              ...(selectionGesture ? { opacity: 0 } : null),
+            }}
             onPointerDown={(event) =>
               beginTransform(event, selectedAnnotation, "rotate")
             }
@@ -5629,6 +5831,8 @@ function PolyVertexHandles({
   poly,
   dragging,
   scale,
+  suite = false,
+  hideAdd = false,
   focusedIndex,
   onCornerDown,
   onCornerMenu,
@@ -5640,6 +5844,10 @@ function PolyVertexHandles({
   poly: EditablePoly;
   dragging: boolean;
   scale: number;
+  /** Nightly "suite-match": Survey's "+", round pads and hover grow. */
+  suite?: boolean;
+  /** Cmd / Ctrl held (Survey w58): no "+" on the sides. */
+  hideAdd?: boolean;
   focusedIndex: number | null;
   onCornerDown: (event: HandlePress, index: number) => void;
   /** Right-click, or a long press by touch, on a corner. */
@@ -5649,9 +5857,22 @@ function PolyVertexHandles({
   onPointerUp: (event: HandlePress) => void;
   onPointerCancel: (event: HandlePress) => void;
 }) {
-  const clampedScale = clampHandleScale(scale);
+  const clampedScale = suite ? scale : clampHandleScale(scale);
   // Survey SVGAnnotationLayer: hide "+" when segment length < vHandleR * 6 (33 * scale).
   const minSegmentForAdd = 33 * clampedScale;
+  // Survey: a corner's pad (and the "+" disc) shrinks to the shortest side.
+  const look = useMemo(() => {
+    if (!suite) return undefined;
+    let gap = Infinity;
+    const count = poly.points.length;
+    for (let index = 0; index < count; index += 1) {
+      const a = poly.points[index]!;
+      const b = poly.points[(index - 1 + count) % count]!;
+      const span = Math.hypot(a.x - b.x, a.y - b.y);
+      if (span > 0 && span < gap) gap = span;
+    }
+    return { suite: true, spacingPx: Number.isFinite(gap) ? gap / clampedScale : undefined };
+  }, [clampedScale, poly.points, suite]);
   // iPad Safari sends no contextmenu for a held finger (Survey: long-press on
   // a corner opens Delete point).
   const pressedCornerRef = useRef<number | null>(null);
@@ -5681,15 +5902,16 @@ function PolyVertexHandles({
             type="button"
             aria-label={`Add point on side ${side + 1}`}
             data-add-vertex={side}
+            data-suite-handle={suite ? "" : undefined}
             className="selection-handle-hit"
             style={{
-              ...addVertexHandleStyle(mid, scale),
-              visibility: hidden || dragging ? "hidden" : "visible",
+              ...addVertexHandleStyle(mid, scale, look),
+              visibility: hidden || dragging || hideAdd ? "hidden" : "visible",
             }}
             onPointerDown={(event) => onAddDown(event, side)}
             {...passthrough}
           >
-            <AddVertexGlyph />
+            <AddVertexGlyph suite={suite} />
           </button>
         );
       })}
@@ -5700,9 +5922,10 @@ function PolyVertexHandles({
           aria-label={`Move point ${index + 1}`}
           data-poly-vertex={index}
           data-focused={focusedIndex === index ? "true" : undefined}
+          data-suite-handle={suite ? "" : undefined}
           className="selection-handle-hit"
           style={{
-            ...pointHandleStyle(point, scale, GRAB_HANDLE_CURSOR),
+            ...pointHandleStyle(point, scale, GRAB_HANDLE_CURSOR, look && { ...look, pad: "round" }),
             background: focusedIndex === index ? HANDLE_RING : HANDLE_FILL,
             zIndex: 67,
           }}

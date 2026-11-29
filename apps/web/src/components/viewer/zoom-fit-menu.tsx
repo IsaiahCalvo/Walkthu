@@ -12,7 +12,8 @@ import { FitIcon } from "./zoom-control-primitives";
 import { isWebFeatureOn } from "@/lib/release-channel";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useViewerMode } from "./viewer-mode";
-import { VIEW_CARD_WIDTH, ViewCardBody } from "./view-card";
+import { ViewCardBody } from "./view-card";
+import { viewCardHeight, viewCardWidth } from "./view-card-layout";
 import { PAGE_SPREADS, setPageSpread, usePageSpreadSetting } from "./page-spread";
 import {
   FIT_MENU_BASE_HEIGHT,
@@ -52,6 +53,9 @@ export function ZoomFitMenu({
   // plain fit list. Share links (not edit mode) keep the list.
   const { mode } = useViewerMode();
   const viewCard = useWebFeatureOn("view-strip") && mode === "edit";
+  // Nightly "suite-match": Survey's calm card, 320px (view-card-layout.ts).
+  const calmCard = useWebFeatureOn("suite-match") && viewCard;
+  const cardWidth = viewCardWidth(calmCard);
   const fitButtonRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [menuStyle, setMenuStyle] = useState<CSSProperties | null>(null);
@@ -96,7 +100,9 @@ export function ZoomFitMenu({
       railOpen,
       // View card: title, one 36px row a choice, the tool row. Fit list:
       // a 5px divider gap, then 32px a page view row.
-      menuHeight: viewCard
+      menuHeight: calmCard
+        ? viewCardHeight({ calm: true, spreads: spreadsEnabled })
+        : viewCard
         ? VIEW_CARD_BASE_HEIGHT + (spreadsEnabled ? 36 : 0)
         : spreadsEnabled
           ? FIT_MENU_BASE_HEIGHT + 5 + PAGE_SPREADS.length * 32
@@ -104,11 +110,11 @@ export function ZoomFitMenu({
       viewportHeight: window.innerHeight,
     });
     if (viewCard && !railOpen) {
-      style.width = VIEW_CARD_WIDTH;
-      style.left = Math.max(8, buttonRect.left - VIEW_CARD_WIDTH - 6);
+      style.width = cardWidth;
+      style.left = Math.max(8, buttonRect.left - cardWidth - 6);
     }
     setMenuStyle(style);
-  }, [railOpen, spreadsEnabled, viewCard]);
+  }, [railOpen, spreadsEnabled, viewCard, calmCard, cardWidth]);
 
   useLayoutEffect(() => {
     if (!fitOpen || placement !== "rail") return;
@@ -139,7 +145,7 @@ export function ZoomFitMenu({
               : {
                   bottom: 0,
                   right: "100%",
-                  width: viewCard ? VIEW_CARD_WIDTH : 144,
+                  width: viewCard ? cardWidth : 144,
                   marginRight: 4,
                 })
           }

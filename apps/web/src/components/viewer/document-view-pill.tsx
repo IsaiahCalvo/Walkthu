@@ -11,7 +11,8 @@ import {
   type PageSpread,
 } from "./page-spread";
 import { useViewerMode } from "./viewer-mode";
-import { VIEW_CARD_WIDTH, ViewCardBody } from "./view-card";
+import { ViewCardBody } from "./view-card";
+import { viewCardWidth } from "./view-card-layout";
 import { FitIcon } from "./zoom-control-primitives";
 import {
   FIT_OPTIONS,
@@ -30,6 +31,8 @@ type Props = {
   onFitPage: () => void;
   onFitWidth: () => void;
   onFitHeight: () => void;
+  /** suite-match: show only on phones; page and fit sit on the right rail. */
+  phoneOnly?: boolean;
 };
 
 function SpreadGlyph({ spread }: { spread: PageSpread }) {
@@ -73,6 +76,7 @@ export function DocumentViewPill({
   onFitPage,
   onFitWidth,
   onFitHeight,
+  phoneOnly = false,
 }: Props) {
   const effectivePageCount = Math.max(pageCount, sheetEntries.length, 1);
   const clampedPage = Math.min(Math.max(activePageNumber, 1), effectivePageCount);
@@ -85,6 +89,8 @@ export function DocumentViewPill({
   const spread = usePageSpreadSetting();
   const { mode } = useViewerMode();
   const viewCard = useWebFeatureOn("view-strip") && mode === "edit";
+  // Nightly "suite-match": Survey's calm View card, 320px wide.
+  const calmCard = useWebFeatureOn("suite-match") && viewCard;
 
   const pillRef = useRef<HTMLDivElement | null>(null);
   const pickerButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -150,7 +156,7 @@ export function DocumentViewPill({
   };
 
   return (
-    <div className="document-view-pill-wrap">
+    <div className="document-view-pill-wrap" data-phone-only={phoneOnly ? "true" : undefined}>
       <div
         ref={pillRef}
         data-testid="document-view-pill"
@@ -376,7 +382,7 @@ export function DocumentViewPill({
             role={viewCard ? "dialog" : undefined}
             aria-label={viewCard ? "View" : undefined}
             className="document-view-pill__popover document-view-pill__view-popover"
-            style={{ width: viewCard ? VIEW_CARD_WIDTH : 164 }}
+            style={{ width: viewCard ? viewCardWidth(calmCard) : 164 }}
           >
             {viewCard ? (
               <ViewCardBody

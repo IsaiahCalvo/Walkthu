@@ -5,6 +5,7 @@ import {
   edgeHandleStyle,
   pointHandleStyle,
   secondaryHandleStyle,
+  type HandleLook,
 } from "./selection-handle-look";
 import { turnPoint } from "./rotation";
 import type { SelectionBBox } from "./stroke-selection-model";
@@ -32,6 +33,8 @@ export function StrokeResizeHandles({
   edgeHandleShape = "pill",
   edgeDotOutset = { x: 0, y: 0 },
   captured,
+  look,
+  hidden = false,
   onStart,
   ...events
 }: {
@@ -43,6 +46,13 @@ export function StrokeResizeHandles({
   edgeHandleShape?: "pill" | "dot";
   edgeDotOutset?: { x: number; y: number };
   captured?: ResizeHandle;
+  look?: HandleLook;
+  /**
+   * Survey's rule 11: while the mark is moved, resized or turned the
+   * grabbers step out of sight. Opacity only, so the held one keeps its
+   * pointer capture.
+   */
+  hidden?: boolean;
   onStart: (event: PointerEvent<HTMLButtonElement>, key: ResizeHandle) => void;
   onPointerMove: PointerEventHandler<HTMLButtonElement>;
   onPointerUp: PointerEventHandler<HTMLButtonElement>;
@@ -76,20 +86,23 @@ export function StrokeResizeHandles({
         data-selection-handle={handle}
         data-edge-handle-shape={edge && edgeAsDot ? "dot" : undefined}
         data-tip=""
+        data-suite-handle={look?.suite ? "" : undefined}
         className="selection-handle-hit"
-        style={
-          edge && !edgeAsDot
+        style={{
+          ...(edge && !edgeAsDot
             ? {
                 ...edgeHandleStyle(
                   point,
                   edge === "mt" || edge === "mb" ? "h" : "v",
                   scale,
                   cursor,
+                  look,
                 ),
                 rotate: angle + "deg",
               }
-            : cornerHandleStyle(point, scale, cursor)
-        }
+            : cornerHandleStyle(point, scale, cursor, look)),
+          ...(hidden ? { opacity: 0 } : null),
+        }}
         {...events}
         onPointerDown={(event) => onStart(event, handle)}
       />
@@ -106,12 +119,17 @@ export function StrokePointHandles({
   kind,
   points,
   scale,
+  look,
+  hidden = false,
   onStart,
   ...events
 }: {
   kind: keyof typeof pointHandles;
   points: { x: number; y: number }[];
   scale: number;
+  look?: HandleLook;
+  /** Opacity 0 while the mark is held (Survey hides a callout's handles then). */
+  hidden?: boolean;
   onStart: (event: PointerEvent<HTMLButtonElement>, index: number) => void;
   onPointerMove: PointerEventHandler<HTMLButtonElement>;
   onPointerUp: PointerEventHandler<HTMLButtonElement>;
@@ -127,11 +145,16 @@ export function StrokePointHandles({
         data-selection-handle={handleId}
         aria-label={pointHandles[kind][index]![1]}
         className="selection-handle-hit"
-        style={
-          isSecondary
-            ? secondaryHandleStyle(point, scale, GRAB_HANDLE_CURSOR)
-            : pointHandleStyle(point, scale, GRAB_HANDLE_CURSOR)
-        }
+        style={{
+          ...(isSecondary
+            ? secondaryHandleStyle(point, scale, GRAB_HANDLE_CURSOR, look)
+            : pointHandleStyle(point, scale, GRAB_HANDLE_CURSOR, {
+                ...look,
+                // Survey: a line's grabbers have square pads, a callout's discs.
+                pad: kind === "callout" ? "round" : "square",
+              })),
+          ...(hidden ? { opacity: 0 } : null),
+        }}
         {...events}
         onPointerDown={(event) => onStart(event, index)}
       />
