@@ -109,6 +109,8 @@ export type WalkthroughStrokeSelectionStyle = {
   measure?: boolean;
   /** Set for a text box or callout, whose words can be formatted. */
   textKind?: "text" | "callout";
+  /** Text box or callout font size in page px (converted to pt in the bar). */
+  fontSizePx?: number;
   textFormat?: TextFormat;
 };
 
@@ -127,6 +129,8 @@ export type WalkthroughStrokeStylePatch = {
   /** "none" clears the hatch. */
   hatch?: HatchPattern | "none";
   curved?: boolean;
+  /** Text box or callout font size in page px (6–200). */
+  fontSizePx?: number;
   textFormat?: TextFormatPatch;
 };
 
