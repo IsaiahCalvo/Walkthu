@@ -12,6 +12,7 @@ import {
   DIALOG_TITLE,
   buttonClass,
 } from "@/components/dialog-look";
+import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 
 export type ConfirmOptions = {
   title: string;
@@ -53,8 +54,15 @@ export function useConfirmDialog(): {
       ? createPortal(
           <ConfirmDialog
             options={options}
-            onCancel={() => settle(false)}
-            onConfirm={() => settle(true)}
+            // A double-clicked button must not also click what the box covered.
+            onCancel={() => {
+              swallowTrailingClicks();
+              settle(false);
+            }}
+            onConfirm={() => {
+              swallowTrailingClicks();
+              settle(true);
+            }}
           />,
           document.body,
         )
