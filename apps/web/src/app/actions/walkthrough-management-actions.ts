@@ -12,7 +12,8 @@ import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 import { createClient } from "@/utils/supabase/server";
 
 export type RenameWalkthroughResult =
-  { ok: true; updatedAt: string } | { ok: false; reason: string };
+  | { ok: true; updatedAt: string }
+  | { ok: false; reason: string; currentName?: string };
 
 export type DeleteWalkthroughsResult =
   | { ok: true; deleted: number; alreadyDeleted?: string[] }
@@ -21,6 +22,12 @@ export type DeleteWalkthroughsResult =
 export async function renameWalkthroughAction(input: {
   walkthroughId: string;
   name: string;
+  /**
+   * The name the screen showed. When given, the rename saves only if the walk
+   * still has it, so a stale tab can't silently undo a rename made elsewhere
+   * (tester report #514).
+   */
+  expectedName?: string;
 }): Promise<RenameWalkthroughResult> {
   const user = await requireUser();
   const supabase = await createClient();
@@ -43,14 +50,31 @@ export async function renameWalkthroughAction(input: {
   });
   if (!access) return { ok: false, reason: "Walkthrough not found." };
 
-  const { data, error } = await supabase
+  const expectedName = typeof input.expectedName === "string" ? input.expectedName : null;
+  let update = supabase
     .from("walkthroughs")
     .update({ name: trimmed })
-    .eq("id", access.walkthroughId)
-    .select("updated_at")
-    .single();
-  if (error || !data) {
-    return { ok: false, reason: error?.message ?? "Save failed." };
+    .eq("id", access.walkthroughId);
+  if (expectedName !== null) update = update.eq("name", expectedName);
+  const { data, error } = await update.select("updated_at").maybeSingle();
+  if (error) {
+    return { ok: false, reason: error.message ?? "Save failed." };
+  }
+  if (!data) {
+    if (expectedName === null) return { ok: false, reason: "Save failed." };
+    const { data: current } = await supabase
+      .from("walkthroughs")
+      .select("name")
+      .eq("id", access.walkthroughId)
+      .maybeSingle();
+    const currentName = typeof current?.name === "string" ? current.name : undefined;
+    return {
+      ok: false,
+      currentName,
+      reason: currentName
+        ? `This walk was renamed to \u201c${currentName}\u201d somewhere else, so your rename wasn\u2019t saved. Rename it again if you still want to.`
+        : "This walk changed somewhere else, so your rename wasn\u2019t saved. Try again.",
+    };
   }
 
   revalidatePath("/");

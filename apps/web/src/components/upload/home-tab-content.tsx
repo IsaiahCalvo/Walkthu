@@ -41,6 +41,7 @@ import {
 } from "@/lib/walkthrough-events";
 import { dispatchQueuedWalkthroughOpen } from "@/lib/walkthrough-open-queue";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { announceWalkthroughRename } from "@/lib/walkthrough-rename-sync";
 import { rememberWalkthroughPreviewUrl } from "@/lib/walkthrough-preview-handoff";
 import { copyLiveThumbnail } from "@/lib/device-cache/live-thumbnail-cache";
 import { preloadWalkthroughViewerCode } from "@/lib/walkthrough-open-warmup";
@@ -540,15 +541,29 @@ export function HomeTabContent({
   }
 
   async function handleRename(walkthrough: Walkthrough, name: string): Promise<string | null> {
-    const result = await renameWalkthroughAction({ walkthroughId: walkthrough.id, name });
-    if (!result.ok) return result.reason;
+    const result = await renameWalkthroughAction({
+      walkthroughId: walkthrough.id,
+      name,
+      expectedName: walkthrough.name,
+    });
+    if (!result.ok) {
+      if ("currentName" in result && result.currentName) {
+        // Renamed elsewhere: the card and any open tab show that name now.
+        const currentName = result.currentName;
+        setVisibleWalkthroughs((prev) =>
+          prev.map((item) => (item.id === walkthrough.id ? { ...item, name: currentName } : item)),
+        );
+        announceWalkthroughRename(walkthrough.id, currentName);
+      }
+      return result.reason;
+    }
     setVisibleWalkthroughs((prev) =>
       prev.map((item) =>
         item.id === walkthrough.id ? { ...item, name, updated_at: result.updatedAt } : item,
       ),
     );
-    // An open tab for this walkthrough shows the new name too.
-    dispatchWalkthroughEvent("walkthrough.renamed", { walkthroughId: walkthrough.id, name });
+    // An open tab for this walkthrough, here or in another tab, shows it too.
+    announceWalkthroughRename(walkthrough.id, name);
     router.refresh();
     return null;
   }

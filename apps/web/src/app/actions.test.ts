@@ -94,6 +94,7 @@ const mockUpdateQuery = {
   is: vi.fn(),
   select: vi.fn(),
   single: mockSingle,
+  maybeSingle: mockSingle,
   then: (resolve: (value: { data: null; error: null }) => unknown) =>
     resolve({ data: null, error: null }),
 };
@@ -395,6 +396,56 @@ describe("renameWalkthroughAction — control-char regex (BLOCKER 1 regression)"
     });
     expect(out.ok).toBe(false);
     if (!out.ok) expect(out.reason).toBe("Name is too long (max 200 chars).");
+  });
+});
+
+describe("renameWalkthroughAction — stale tab (#514)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockSingle.mockResolvedValue({
+      data: { updated_at: "2026-04-25T00:00:00Z" },
+      error: null,
+    });
+  });
+
+  it("saves only while the walk still has the name the screen showed", async () => {
+    const out = await renameWalkthroughAction({
+      walkthroughId: "wt-1",
+      name: "Tab A name",
+      expectedName: "Old name",
+    });
+    expect(out.ok).toBe(true);
+    expect(mockUpdateQuery.eq).toHaveBeenCalledWith("name", "Old name");
+  });
+
+  it("says what the walk is called now when another tab renamed it first", async () => {
+    mockSingle.mockResolvedValueOnce({ data: null, error: null } as never);
+    const currentLookup = {
+      eq: vi.fn(() => currentLookup),
+      maybeSingle: vi.fn(async () => ({ data: { name: "Tab B name" }, error: null })),
+    };
+    const fallback = mockFrom.getMockImplementation()!;
+    let walkthroughCalls = 0;
+    mockFrom.mockImplementation((table: string) => {
+      if (table === "walkthroughs" && ++walkthroughCalls === 2) {
+        return { select: vi.fn(() => currentLookup) } as unknown as ReturnType<typeof fallback>;
+      }
+      return fallback(table);
+    });
+    try {
+      const out = await renameWalkthroughAction({
+        walkthroughId: "wt-1",
+        name: "Tab A name",
+        expectedName: "Old name",
+      });
+      expect(out.ok).toBe(false);
+      if (!out.ok) {
+        expect(out.currentName).toBe("Tab B name");
+        expect(out.reason).toContain("Tab B name");
+      }
+    } finally {
+      mockFrom.mockImplementation(fallback);
+    }
   });
 });
 

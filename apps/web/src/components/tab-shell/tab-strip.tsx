@@ -22,7 +22,10 @@ import type { TabActions, TabState } from "./tab-state";
 import { renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
 import { RenameWalkthroughDialog } from "@/components/upload/home/rename-walkthrough-dialog";
 import { orUnreachable } from "@/lib/server-reach";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import {
+  announceWalkthroughRename,
+  listenForWalkthroughRenamesInOtherTabs,
+} from "@/lib/walkthrough-rename-sync";
 import { AvatarMenu } from "./avatar-menu";
 import { TabPill } from "./tab-pill";
 
@@ -61,13 +64,26 @@ export function TabStrip({
   const [renaming, setRenaming] = useState<{ walkthroughId: string; name: string } | null>(
     null,
   );
-  async function saveRename(walkthroughId: string, name: string): Promise<string | null> {
-    const result = await orUnreachable(renameWalkthroughAction({ walkthroughId, name }));
-    if (!result.ok) return result.reason;
-    // The tab, Home's card and the viewer all listen for this.
-    dispatchWalkthroughEvent("walkthrough.renamed", { walkthroughId, name });
+  async function saveRename(
+    walkthroughId: string,
+    name: string,
+    expectedName: string,
+  ): Promise<string | null> {
+    const result = await orUnreachable(
+      renameWalkthroughAction({ walkthroughId, name, expectedName }),
+    );
+    if (!result.ok) {
+      // Renamed elsewhere: show that name here, so the next try starts from it.
+      if ("currentName" in result && result.currentName) {
+        announceWalkthroughRename(walkthroughId, result.currentName);
+      }
+      return result.reason;
+    }
+    // The tab, Home's card and the viewer all listen for this, in every tab.
+    announceWalkthroughRename(walkthroughId, name);
     return null;
   }
+  useEffect(() => listenForWalkthroughRenamesInOtherTabs(), []);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, {
@@ -179,7 +195,7 @@ export function TabStrip({
       {renaming ? (
         <RenameWalkthroughDialog
           initialName={renaming.name}
-          onSave={(name) => saveRename(renaming.walkthroughId, name)}
+          onSave={(name) => saveRename(renaming.walkthroughId, name, renaming.name)}
           onClose={() => setRenaming(null)}
         />
       ) : null}

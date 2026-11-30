@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { swallowTrailingClicks } from "@/lib/swallow-trailing-clicks";
 import { WALKTHROUGH_DELETE_NOT_ALLOWED } from "@/lib/walkthrough-delete-copy";
 
 export type WalkthroughCardAction = "open" | "rename" | "duplicate" | "share" | "delete";
@@ -161,6 +162,8 @@ export function WalkthroughCardMenu({
             data-danger={item.danger ? "true" : undefined}
             onClick={() => {
               if (off) return;
+              // A double-clicked row must not also open the card under it.
+              swallowTrailingClicks();
               onClose();
               onAction(item.action, menu.walkthroughId);
             }}

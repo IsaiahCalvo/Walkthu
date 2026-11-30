@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { renameWalkthroughAction } from "@/app/actions/walkthrough-management-actions";
-import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import { announceWalkthroughRename } from "@/lib/walkthrough-rename-sync";
 import { orUnreachable } from "@/lib/server-reach";
 
 type Props = {
@@ -56,18 +56,22 @@ export function InlineTitle({
       const result = await orUnreachable(renameWalkthroughAction({
         walkthroughId,
         name: next,
+        expectedName: initialName,
       }));
       if (!result.ok) {
         onError(result.reason);
-        setName(initialName);
+        if ("currentName" in result && result.currentName) {
+          // Renamed elsewhere: show that name, here and in the tab pill.
+          setName(result.currentName);
+          announceWalkthroughRename(walkthroughId, result.currentName);
+        } else {
+          setName(initialName);
+        }
         return;
       }
       onSaved(next, Date.now());
-      // Update tab pill cached name (Plan 03 tab shell listens for this).
-      dispatchWalkthroughEvent("walkthrough.renamed", {
-        walkthroughId,
-        name: next,
-      });
+      // The tab pill and Home's card, in every tab, listen for this.
+      announceWalkthroughRename(walkthroughId, next);
     });
   }
 
