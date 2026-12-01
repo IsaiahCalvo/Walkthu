@@ -208,3 +208,61 @@ export function DarkPagesButton({
     </div>
   );
 }
+
+/** Nightly "suite-match": Survey's Hide marks switch (marks-hidden.ts), an
+ * eye that closes while the marks are hidden. */
+export function HideMarksButton({
+  hidden,
+  onToggle,
+  calm = false,
+}: {
+  hidden: boolean;
+  onToggle: () => void;
+  calm?: boolean;
+}) {
+  const glyph = (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={calm ? undefined : "h-[18px] w-[18px]"} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      {hidden ? <line x1="3" y1="3" x2="21" y2="21" /> : <circle cx="12" cy="12" r="3" />}
+    </svg>
+  );
+  const tip = hidden ? "Show all marks" : "Hide all marks";
+  if (calm) {
+    return (
+      <div className="view-card-calm__cell-wrap flex">
+        <button
+          type="button"
+          data-testid="hide-marks-toggle"
+          data-strip-item
+          aria-label="Hide all marks"
+          aria-pressed={hidden}
+          data-tip={tip}
+          data-tip-side="above"
+          data-on={hidden ? "true" : undefined}
+          onClick={onToggle}
+          className="view-card-calm__tool"
+        >
+          {glyph}
+          <CalmWord name="Hide marks" />
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="flex justify-center">
+      <button
+        type="button"
+        data-testid="hide-marks-toggle"
+        data-strip-item
+        aria-label="Hide all marks"
+        aria-pressed={hidden}
+        title={tip}
+        data-tip-side="above"
+        onClick={onToggle}
+        className={`${STRIP_CELL} ${hidden ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"}`}
+      >
+        {glyph}
+      </button>
+    </div>
+  );
+}

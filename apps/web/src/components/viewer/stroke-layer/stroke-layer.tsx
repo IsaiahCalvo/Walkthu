@@ -93,6 +93,7 @@ import { StrokeResizeHandles, StrokePointHandles } from "../selection/stroke-res
 import { getAdaptiveSelectionHandleSpec } from "../selection/selection-handle-visibility";
 import { GRAB_HANDLE_CURSOR } from "../selection/handle-cursors";
 import { useSelectionMode } from "../selection/selection-mode";
+import { marksHidden, subscribeMarksHidden } from "../marks-hidden";
 import {
   clientPointInSvg,
   findHitAnnotationIdAtPoint,
@@ -529,6 +530,16 @@ export function StrokeLayer({
     // A no-account file opens with every mark it has; there is no server copy.
     lazyLoad: !isReadonly && !isDeviceWalkthrough(walkthroughId),
   });
+
+  // suite-match: hiding every mark drops the pick, so nothing you cannot
+  // see stays picked (Survey: PDFViewer's marks-hidden subscription).
+  useEffect(
+    () =>
+      subscribeMarksHidden(() => {
+        if (marksHidden()) clearSelection();
+      }),
+    [clearSelection],
+  );
 
   // The rail's Markups list reads the live marks of the viewer in front.
   const isFrontViewer =

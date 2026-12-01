@@ -1,0 +1,14 @@
+/* Nightly "suite-match": "Hide all marks" (marks-hidden.ts; Survey's
+   styles/marksHidden.css). Every page's mark layers are hidden, so they
+   can't be picked either. Nodes and the page picture stay. */
+html[data-marks-hidden] svg[data-stroke-layer-page],
+html[data-marks-hidden] [data-pdf-imported-annotation-layer] {
+  visibility: hidden !important;
+}
+
+/* Phones: the chip stands clear of the bottom tool bar, as Survey's does. */
+@media (max-width: 639px) {
+  .marks-hidden-chip-spot {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+  }
+}

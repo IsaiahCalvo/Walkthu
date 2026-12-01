@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerActiveStateProvider } from "../viewer-active-state";
 import { StrokeLayer } from "./stroke-layer";
 import { useMarkupsSnapshot } from "../markups/markups-store";
+import { setMarksHidden } from "../marks-hidden";
 import type { AnnotationRecord } from "@/lib/walkthrough-read-model/types";
 
 const createAnnotationAction = vi.fn();
@@ -113,6 +114,16 @@ describe("StrokeLayer picking keys (Survey's)", () => {
     await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([A, B])));
     click(hitOf(A), { altKey: true });
     await waitFor(() => expect(picks.current.selectedIds).toEqual(new Set([B])));
+  });
+
+  it("suite-match: hiding every mark drops the pick (Survey's Hide marks)", async () => {
+    render(layer([rectMark(A, 0.1, 0.1, 0.3, 0.3)]));
+    await waitFor(() => expect(hitOf(A)).not.toBeNull());
+    click(hitOf(A));
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).not.toBeNull());
+    act(() => setMarksHidden(true));
+    await waitFor(() => expect(document.querySelector("[data-stroke-selection]")).toBeNull());
+    act(() => setMarksHidden(false));
   });
 
   it("nudges the pick with the arrow keys and saves the burst once", async () => {

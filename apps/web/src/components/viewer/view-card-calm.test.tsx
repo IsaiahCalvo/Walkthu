@@ -104,9 +104,9 @@ describe("calm View card (Nightly suite-match)", () => {
     const tools = screen.getByRole("group", { name: "View tools" });
     expect(tools.className).toContain("view-card-calm__tools");
     const buttons = Array.from(tools.querySelectorAll("button"));
-    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Page grid", "Dark pages"]);
-    expect(buttons.map((b) => b.textContent)).toEqual(["Grid", "Dark"]);
-    expect(buttons.map((b) => b.getAttribute("data-tip"))).toEqual(["Page grid", "Dark pages"]);
+    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Page grid", "Dark pages", "Hide all marks"]);
+    expect(buttons.map((b) => b.textContent)).toEqual(["Grid", "Dark", "Hide"]);
+    expect(buttons.map((b) => b.getAttribute("data-tip"))).toEqual(["Page grid", "Dark pages", "Hide all marks"]);
     for (const button of buttons) {
       expect(button.hasAttribute("title")).toBe(false);
       expect(button.className).toContain("view-card-calm__tool");
@@ -118,7 +118,7 @@ describe("calm View card (Nightly suite-match)", () => {
     await openCard();
     const labels = Array.from(
       screen.getByRole("group", { name: "View tools" }).querySelectorAll("button"),
-    ).map((b) => b.getAttribute("aria-label"));
+    ).map((b) => (b.getAttribute("aria-label") === "Hide all marks" ? "Hide marks" : b.getAttribute("aria-label")));
     expect(labels).toEqual(SURVEY_VIEW_TOOLS.filter((name) => (WALKTHRU_VIEW_TOOLS as readonly string[]).includes(name)));
 
     const dark = screen.getByRole("button", { name: "Dark pages" });

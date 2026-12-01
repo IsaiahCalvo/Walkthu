@@ -58,6 +58,8 @@ import { useViewerToolState } from "./use-viewer-tool-state";
 import { useViewerWheelNavigation } from "./use-viewer-wheel-navigation";
 import { useViewerTouchNavigation } from "./use-viewer-touch-navigation";
 import { PhoneHeaderPages } from "./phone-header-pages";
+import { MarksHiddenChip } from "./marks-hidden-chip";
+import { useMarksHiddenGuard } from "./marks-hidden";
 import { useFitShortcutKeys } from "./fit-shortcut-keys";
 import { useViewerZoomControls } from "./use-viewer-zoom-controls";
 import { SelectionModeProvider } from "./selection/selection-mode";
@@ -436,6 +438,10 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
     onFitHeight,
   });
 
+  // suite-match: Survey's Hide marks. While the marks are hidden the keys
+  // that change them do nothing; leaving the viewer shows them again.
+  useMarksHiddenGuard(suiteMatch && isActive);
+
   useViewerWheelNavigation({
     viewportRef,
     transformRef,
@@ -723,6 +729,7 @@ export const WalkthroughViewer = memo(function WalkthroughViewer({
         </div>
         {/* Cached viewers stay mounted; only the one on screen owns "?". */}
         {isActive ? <KeyboardShortcutsSheet /> : null}
+        {suiteMatch && isActive && !isEmpty ? <MarksHiddenChip /> : null}
       </NodeSelectionToolbarProvider>
       </SelectionModeProvider>
       </ViewerModeProvider>

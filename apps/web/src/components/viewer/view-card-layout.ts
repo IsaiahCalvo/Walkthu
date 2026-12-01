@@ -35,11 +35,12 @@ export const SURVEY_VIEW_TOOLS = Object.freeze([
   "Hide marks",
 ] as const);
 
-/** The ones Walkthru's viewer can do, in the same order. Paper (a pattern
- * over every page), Thin lines (an SVG filter on the page picture) and Hide
- * marks (one switch that hides every mark, with a chip to bring them back)
- * are features of their own in Survey that Walkthru does not have yet. */
-export const WALKTHRU_VIEW_TOOLS = Object.freeze(["Page grid", "Dark pages"] as const);
+/** The ones Walkthru's viewer can do, in the same order. Hide marks (one
+ * switch that hides every mark, with a chip to bring them back) is
+ * suite-match's (marks-hidden.ts). Paper (a pattern over every page) and Thin
+ * lines (an SVG filter on the page picture) are features of their own in
+ * Survey that Walkthru does not have yet. */
+export const WALKTHRU_VIEW_TOOLS = Object.freeze(["Page grid", "Dark pages", "Hide marks"] as const);
 
 /** The word under a view tool's icon: one short word when calm. */
 export function viewToolWord(name: string, calm = false): string {
