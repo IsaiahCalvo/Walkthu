@@ -127,4 +127,14 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     expect(source).toMatch(/\{!isEmpty && !suiteMatch \? \(\s*<DocumentViewPill/);
     expect(source).toMatch(/\{suiteMatch && !isEmpty \? \(\s*<PhoneHeaderPages/);
   });
+
+  it("gives the tool row its own line under the header, so it is never squeezed to nothing (#537)", () => {
+    const css = readFileSync(join(__dirname, "markup-chrome.css"), "utf8");
+    const toolbar = readFileSync(join(__dirname, "viewer-toolbar.tsx"), "utf8");
+    expect(toolbar).toMatch(/className="viewer-toolbar-grid grid /);
+    expect(toolbar).toMatch(/className="viewer-tool-row-scroller flex /);
+    expect(css).toMatch(
+      /\.viewer-toolbar-bar:has\(\[data-testid="phone-header-pages"\]\) \.viewer-tool-row-scroller \{\s*grid-column: 1 \/ -1;\s*grid-row: 2;/,
+    );
+  });
 });
