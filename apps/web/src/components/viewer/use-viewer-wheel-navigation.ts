@@ -303,8 +303,16 @@ export function useViewerWheelNavigation({
         el.clientHeight,
       );
       startPanFrameMonitor();
+      // Nightly suite-match, Scroll Across: the pages run in one row, so a
+      // plain mouse wheel (no sideways part) moves along the row.
+      const acrossWheel =
+        !event.shiftKey &&
+        event.deltaX === 0 &&
+        el.querySelector('[data-page-scroll="across"]') !== null;
       if (event.shiftKey) {
         pendingPanDx -= wheelDeltaY * WHEEL_SHIFT_PAN_SPEED;
+      } else if (acrossWheel) {
+        pendingPanDx -= wheelDeltaY * WHEEL_PAN_SPEED;
       } else {
         pendingPanDy -= wheelDeltaY * WHEEL_PAN_SPEED;
         if (event.deltaX !== 0) pendingPanDx -= wheelDeltaX * WHEEL_PAN_SPEED;

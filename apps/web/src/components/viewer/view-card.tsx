@@ -2,7 +2,20 @@
 
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
-import { PAGE_SPREADS, setPageSpread, type PageSpread } from "./page-spread";
+import {
+  GRID_COLUMN_CHOICES,
+  PAGE_SCROLLS,
+  PAGE_SPREADS,
+  SUITE_PAGE_SPREADS,
+  setGridColumns,
+  setPageScroll,
+  setPageSpread,
+  useGridColumnsSetting,
+  usePageScrollSetting,
+  type GridColumns,
+  type PageScroll,
+  type PageSpread,
+} from "./page-spread";
 import { ViewToolButtons } from "./view-strip-menu";
 import type { FitMode, ZoomMode } from "./zoom-controls-model";
 import "./view-card.css";
@@ -137,16 +150,26 @@ function CalmRow({
   label,
   value,
   cells,
+  off = false,
   children,
 }: {
   label: string;
   value: string;
   cells: number;
+  /** Greyed out but kept in place (Survey: Columns unless Grid), so a click
+   * never moves the rows. */
+  off?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
   return (
-    <div role="group" aria-labelledby={id} className="view-card-calm__row">
+    <div
+      role="group"
+      aria-labelledby={id}
+      aria-disabled={off || undefined}
+      data-off={off || undefined}
+      className="view-card-calm__row"
+    >
       <span className="view-card-calm__name">
         <span id={id} className="view-card-calm__label">{label}</span>
         <span className="view-card-calm__value">{value}</span>
@@ -162,24 +185,32 @@ function CalmCell({
   active,
   label,
   onClick,
+  off = false,
   children,
+  ...rest
 }: {
   active: boolean;
   /** The choice's full name: its accessible name and its tooltip. */
   label: string;
   onClick: () => void;
+  /** Can't be picked now; stays in place, greyed out. */
+  off?: boolean;
   children: ReactNode;
-}) {
+} & Record<`data-${string}`, string>) {
   return (
     <button
       type="button"
       aria-pressed={active}
+      aria-disabled={off || undefined}
       aria-label={label}
       data-tip={label}
       data-tip-side="above"
       data-active={active}
-      onClick={onClick}
+      onClick={() => {
+        if (!off) onClick();
+      }}
       className="view-card-calm__cell"
+      {...rest}
     >
       {children}
     </button>
@@ -226,12 +257,49 @@ function CalmSpreadGlyph({ spread }: { spread: PageSpread }) {
           <rect x="3.5" y="5" width="7.75" height="14" rx="0.86" strokeDasharray="2 2" opacity="0.5" />
           <rect x="12.75" y="5" width="7.75" height="14" rx="0.86" />
         </>
+      ) : spread === "grid" ? (
+        <>
+          <rect x="4" y="4" width="6.75" height="6.75" rx="0.75" />
+          <rect x="13.25" y="4" width="6.75" height="6.75" rx="0.75" />
+          <rect x="4" y="13.25" width="6.75" height="6.75" rx="0.75" />
+          <rect x="13.25" y="13.25" width="6.75" height="6.75" rx="0.75" />
+        </>
       ) : (
         <rect x="7" y="4" width="10" height="16" rx="1.11" />
       )}
     </svg>
   );
 }
+
+function CalmScrollGlyph({ scroll }: { scroll: PageScroll }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {scroll === "across" ? (
+        <>
+          <rect x="3" y="3" width="8" height="10" rx="0.89" />
+          <rect x="13" y="3" width="8" height="10" rx="0.89" />
+          <path d="M6 19H18M18 19L15.75 16.75M18 19L15.75 21.25" />
+        </>
+      ) : (
+        <>
+          <rect x="4" y="3" width="10" height="8" rx="0.89" />
+          <rect x="4" y="13" width="10" height="8" rx="0.89" />
+          <path d="M19 6V18M19 18L16.75 15.75M19 18L21.25 15.75" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+const COLUMN_CHOICES: readonly GridColumns[] = ["auto", ...GRID_COLUMN_CHOICES];
 
 function CalmViewCardBody({
   zoomMode,
@@ -245,7 +313,15 @@ function CalmViewCardBody({
   spread: PageSpread;
 }) {
   const fitNow = FIT_WORDS.find((option) => option.id === zoomMode)?.label ?? "Custom";
-  const spreadNow = PAGE_SPREADS.find((option) => option.id === spread)?.label ?? "Single";
+  const spreadNow = SUITE_PAGE_SPREADS.find((option) => option.id === spread)?.label ?? "Single";
+  const columns = useGridColumnsSetting();
+  const scrollSetting = usePageScrollSetting();
+  const gridOn = spread === "grid";
+  // Across needs Single, as Survey has it; another view scrolls down.
+  const acrossOff = spread !== "single";
+  const scroll: PageScroll = acrossOff ? "down" : scrollSetting;
+  const scrollNow = PAGE_SCROLLS.find((option) => option.id === scroll)?.label ?? "Down";
+  const columnsNow = gridOn ? (columns === "auto" ? "Auto" : `${columns} across`) : "Grid only";
   return (
     <div data-testid="view-card" data-calm="true" className="view-card-calm">
       <div className="view-card-calm__head">View</div>
@@ -263,18 +339,52 @@ function CalmViewCardBody({
           ))}
         </CalmRow>
         {spreadsEnabled ? (
-          <CalmRow label="Pages" value={spreadNow} cells={PAGE_SPREADS.length}>
-            {PAGE_SPREADS.map((option) => (
-              <CalmCell
-                key={option.id}
-                active={spread === option.id}
-                label={option.label}
-                onClick={() => setPageSpread(option.id)}
-              >
-                <CalmSpreadGlyph spread={option.id} />
-              </CalmCell>
-            ))}
-          </CalmRow>
+          <>
+            <CalmRow label="Pages" value={spreadNow} cells={SUITE_PAGE_SPREADS.length}>
+              {SUITE_PAGE_SPREADS.map((option) => (
+                <CalmCell
+                  key={option.id}
+                  active={spread === option.id}
+                  label={option.label}
+                  onClick={() => setPageSpread(option.id)}
+                  data-page-spread={option.id}
+                >
+                  <CalmSpreadGlyph spread={option.id} />
+                </CalmCell>
+              ))}
+            </CalmRow>
+            <CalmRow label="Columns" value={columnsNow} cells={COLUMN_CHOICES.length} off={!gridOn}>
+              {COLUMN_CHOICES.map((n) => (
+                <CalmCell
+                  key={n}
+                  active={gridOn && columns === n}
+                  off={!gridOn}
+                  label={n === "auto" ? "Columns from the page count" : `${n} columns`}
+                  onClick={() => setGridColumns(n)}
+                  data-grid-columns={String(n)}
+                >
+                  {n === "auto" ? "Auto" : n}
+                </CalmCell>
+              ))}
+            </CalmRow>
+            <CalmRow label="Scroll" value={scrollNow} cells={PAGE_SCROLLS.length}>
+              {PAGE_SCROLLS.map((option) => {
+                const off = option.id === "across" && acrossOff;
+                return (
+                  <CalmCell
+                    key={option.id}
+                    active={scroll === option.id}
+                    off={off}
+                    label={option.label}
+                    onClick={() => setPageScroll(option.id)}
+                    data-view-scroll={option.id}
+                  >
+                    <CalmScrollGlyph scroll={option.id} />
+                  </CalmCell>
+                );
+              })}
+            </CalmRow>
+          </>
         ) : null}
       </div>
       <div className="view-card-calm__foot">

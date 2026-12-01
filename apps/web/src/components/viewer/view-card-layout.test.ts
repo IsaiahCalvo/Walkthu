@@ -33,6 +33,6 @@ describe("calm View card layout (Nightly suite-match)", () => {
   it("keeps the old heights with the flag off and adds a calm row's 44px", () => {
     expect(viewCardHeight()).toBe(128);
     expect(viewCardHeight({ spreads: true })).toBe(164);
-    expect(viewCardHeight({ calm: true, spreads: true }) - viewCardHeight({ calm: true })).toBe(44);
+    expect(viewCardHeight({ calm: true, spreads: true }) - viewCardHeight({ calm: true })).toBe(3 * 44);
   });
 });

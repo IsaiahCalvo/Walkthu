@@ -12,6 +12,7 @@ import type { UserPreferences } from "@/lib/user-preferences";
 import type { WalkthroughDetails } from "@/lib/walkthroughs";
 import { AssetCanvas } from "./asset-canvas";
 import { usePageOrderDisplay } from "./page-order-display";
+import { gridColumnCount, pageLayoutClass, useGridColumnsSetting } from "./page-spread";
 import {
   resolveActiveFloorAsset,
   type RailSearchResult,
@@ -97,6 +98,11 @@ export function WalkthroughViewerCanvasLayer({
     }
   }, [layerTransform, zoomLayerRef]);
   const pageOrder = usePageOrderDisplay();
+  const gridColumnsSetting = useGridColumnsSetting();
+  const gridColumns = gridColumnCount(
+    gridColumnsSetting,
+    pageOrder.positions?.size ?? 0,
+  );
   return (
       <ImportedPdfAnnotationEditProvider
         walkthroughId={initialData.id}
@@ -115,10 +121,12 @@ export function WalkthroughViewerCanvasLayer({
         >
           <div
             data-page-spread={pageOrder.spread}
-            className={
-              pageOrder.spread === "single"
-                ? "flex flex-col items-center gap-6"
-                : "grid grid-cols-[repeat(2,max-content)] items-start justify-center gap-6"
+            data-page-scroll={pageOrder.scroll}
+            className={pageLayoutClass(pageOrder.spread, pageOrder.scroll)}
+            style={
+              pageOrder.spread === "grid"
+                ? { gridTemplateColumns: `repeat(${gridColumns}, max-content)` }
+                : undefined
             }
           >
             {initialData.floors.map((floor) => {
