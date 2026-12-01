@@ -47,6 +47,19 @@ plain code joins them (`alignWordsToTimes`):
 
 whisper-1's times drift across the walk's quiet gaps, so it is not offered.
 
+Real audio (`npm run bench:ai:real`): a 21-minute AMI meeting (4 people, every
+word's time and speaker marked by hand; `ami-truth.mjs` builds the key):
+
+| Lines from | Words in the right time (within 1 s) | Line start off by | Words with the right speaker |
+| --- | --- | --- | --- |
+| Timing pass, diff-style join | 99% | 0.9 s | 96% |
+| Timing pass, old greedy join | 13% | 82.5 s | 57% |
+| Even spread | 6% | 64 s | - |
+
+The diarize model took 11 minutes for the 21-minute meeting (streamed; a
+plain request is cut off at 5 minutes), about $0.02 a minute. That is why the
+app runs it only on recordings up to 5 minutes for now.
+
 Notes (from the gpt-transcribe transcript with hints, graded by gpt-6.2-sol):
 
 | Model | Effort | Action items | Owners | Decisions | Open question | Node facts | Cents |
