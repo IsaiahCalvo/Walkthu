@@ -38,4 +38,18 @@ describe("transcript cues", () => {
       { startMs: 1000, endMs: 1250, text: "Second" },
     ]);
   });
+
+  it("preserves overlapping speech times in start order and retains speaker labels", () => {
+    const cues = normalizeTranscriptCues([
+      { startMs: 9000, endMs: 17000, text: "Third speaker overlaps", speaker: "C" },
+      { startMs: 0, endMs: 12000, text: "First speaker long line", speaker: " A " },
+      { startMs: 3000, endMs: 11000, text: "Second speaker interjects", speaker: "B" },
+    ]);
+
+    expect(cues).toEqual([
+      { startMs: 0, endMs: 12000, text: "First speaker long line", speaker: "A" },
+      { startMs: 3000, endMs: 11000, text: "Second speaker interjects", speaker: "B" },
+      { startMs: 9000, endMs: 17000, text: "Third speaker overlaps", speaker: "C" },
+    ]);
+  });
 });

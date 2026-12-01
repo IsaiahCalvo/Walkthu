@@ -320,6 +320,8 @@ function matchWordLines(keys: string[], timed: Array<{ key: string; line: number
 const JOIN_GAP_MS = 1500;
 const JOIN_MAX_MS = 12_000;
 const SPLIT_OVER_MS = 15_000;
+const SENTENCE_END_RE = /[.?!]["')\]\u201d\u2019]*$/;
+const MIN_MID_SENTENCE_SPLIT_WORDS = 6;
 
 function mergeLines(timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {
   const out: TimedTranscriptSegment[] = [];
@@ -342,22 +344,47 @@ function mergeLines(timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {
 
 /**
  * Splits a line over 15 s at sentence ends into parts of about 12 s, sharing
- * its time out by word count. A line with no sentence end stays whole.
+ * its time out by word count. A single sentence still over 15 s divides evenly
+ * across whole words so one long sentence can't leave a minute-long cue, and
+ * individual tokens (such as decimals like "Door 4.2") are never broken apart.
  */
 function splitLongLine(line: TimedTranscriptSegment): TimedTranscriptSegment[] {
   const span = line.endMs - line.startMs;
   if (span <= SPLIT_OVER_MS) return [line];
-  const sentences = line.text.match(/[^.?!]+[.?!]+["')\]]*\s*|[^.?!]+$/g)?.map((s) => s.trim()).filter(Boolean) ?? [];
-  if (sentences.length < 2) return [line];
-  const total = line.text.split(/\s+/).filter(Boolean).length;
+  const tokens = line.text.trim().split(/\s+/).filter(Boolean);
+  const total = tokens.length;
+  if (total < 2) return [line];
+
+  const sentences: string[][] = [];
+  let current: string[] = [];
+  for (const token of tokens) {
+    current.push(token);
+    if (SENTENCE_END_RE.test(token)) {
+      sentences.push(current);
+      current = [];
+    }
+  }
+  if (current.length > 0) sentences.push(current);
+
   const target = Math.max(1, Math.round((total * JOIN_MAX_MS) / span));
   const parts: string[][] = [];
-  for (const sentence of sentences) {
-    const words = sentence.split(/\s+/);
+  for (const words of sentences) {
+    const sentenceSpan = (span * words.length) / total;
+    if (sentenceSpan > SPLIT_OVER_MS && words.length >= MIN_MID_SENTENCE_SPLIT_WORDS) {
+      const chunkCount = Math.ceil(words.length / target);
+      for (let i = 0; i < chunkCount; i++) {
+        const start = Math.floor((i * words.length) / chunkCount);
+        const end = Math.floor(((i + 1) * words.length) / chunkCount);
+        if (end > start) parts.push(words.slice(start, end));
+      }
+      continue;
+    }
     const last = parts[parts.length - 1];
     if (last && last.length + words.length <= target) last.push(...words);
-    else parts.push(words);
+    else parts.push([...words]);
   }
+  if (parts.length < 2) return [line];
+
   let before = 0;
   return parts.map((words) => {
     const startMs = line.startMs + Math.round((span * before) / total);

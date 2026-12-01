@@ -548,10 +548,13 @@ export function HomeTabContent({
     });
     if (!result.ok) {
       if ("currentName" in result && result.currentName) {
-        // Renamed elsewhere: the card and any open tab show that name now.
+        // Renamed elsewhere: the card, open dialog, and any open tab adopt that name now.
         const currentName = result.currentName;
         setVisibleWalkthroughs((prev) =>
           prev.map((item) => (item.id === walkthrough.id ? { ...item, name: currentName } : item)),
+        );
+        setRenameTarget((prev) =>
+          prev && prev.id === walkthrough.id ? { ...prev, name: currentName } : prev,
         );
         announceWalkthroughRename(walkthrough.id, currentName);
       }
