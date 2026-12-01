@@ -40,7 +40,14 @@ export async function POST() {
     return NextResponse.json({ ok: false, reason: "Billing is not reachable right now." }, { status: 503 });
   }
 
-  const current = (data.user.app_metadata ?? {}) as Record<string, unknown>;
+  // Read the account again: the Kal Voe call can take seconds, and a Stripe
+  // webhook may have saved a Walkthru plan meanwhile. Deciding from the first
+  // read could send that paying account to Free (#545).
+  const fresh = await admin.auth.admin.getUserById(user.id);
+  if (fresh.error || !fresh.data.user) {
+    return NextResponse.json({ ok: false, reason: "Could not read your account." }, { status: 500 });
+  }
+  const current = (fresh.data.user.app_metadata ?? {}) as Record<string, unknown>;
   const decision = suitePlanPatch(current, status);
   if (decision.kind === "none") {
     return NextResponse.json({ ok: true, changed: false, apps: status.apps });
