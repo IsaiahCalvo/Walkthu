@@ -35,11 +35,12 @@ export const SURVEY_VIEW_TOOLS = Object.freeze([
   "Hide marks",
 ] as const);
 
-/** The ones Walkthru's viewer can do, in the same order. Paper (a pattern
- * over every page), Thin lines (an SVG filter on the page picture) and Hide
- * marks (one switch that hides every mark, with a chip to bring them back)
- * are features of their own in Survey that Walkthru does not have yet. */
-export const WALKTHRU_VIEW_TOOLS = Object.freeze(["Page grid", "Dark pages"] as const);
+/** The ones Walkthru's viewer can do, in the same order: all five. Paper (a
+ * pattern over every page, paper-overlays.ts), Thin lines (an SVG filter on
+ * the page picture, thin-lines.ts) and Hide marks (one switch that hides
+ * every mark, with a chip to bring them back, marks-hidden.ts) are
+ * suite-match's. */
+export const WALKTHRU_VIEW_TOOLS = SURVEY_VIEW_TOOLS;
 
 /** The word under a view tool's icon: one short word when calm. */
 export function viewToolWord(name: string, calm = false): string {
@@ -63,7 +64,8 @@ export function viewCardWidth(calm = false): number {
  */
 export function viewCardHeight({ calm = false, spreads = false }: { calm?: boolean; spreads?: boolean } = {}): number {
   if (!calm) return 128 + (spreads ? 36 : 0);
-  const rows = spreads ? 2 : 1;
+  // Calm with page views: Fit, Pages, Columns and Scroll, as Survey's drawer.
+  const rows = spreads ? 4 : 1;
   const rowsBlock = 12 + rows * 32 + (rows - 1) * 12 + 12;
   return 2 + 12 + 18 + rowsBlock + 1 + 12 + 48 + 12;
 }

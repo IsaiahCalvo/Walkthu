@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDarkPages } from "./dark-pages";
+import { setMarksHidden, useMarksHidden } from "./marks-hidden";
 import { PAGE_GRID_SIZES, usePageGrid } from "./page-grid";
 import { usePhoneWidth } from "./use-phone-width";
 import { useViewerMode } from "./viewer-mode";
@@ -22,7 +23,8 @@ import "./phone-header-pages.css";
 // a back chevron, a pill with two tap zones (the "n / N" fraction opens a
 // typed page jump, the chevron opens the zoom and fit menu), and a forward
 // chevron. The menu holds zoom out, the live percent and zoom in, then the
-// three fits (a pick closes it), then the page grid and dark pages.
+// three fits (a pick closes it), then the page grid and dark pages, then
+// Hide marks, which Survey's phone keeps in its menu.
 // Rendered on phones only (under 640px); the right rail carries page and
 // fit from 640px up.
 
@@ -102,6 +104,9 @@ function PhoneHeaderPagesBody({
   const [darkPagesEnabled, darkPagesOn, toggleDarkPages] = useDarkPages();
   const [pageGridEnabled, pageGridSize, choosePageGrid] = usePageGrid();
   const showViewTools = mode === "edit";
+  // Survey's phone keeps Hide marks in its menu (the phone has no right
+  // rail); the "Marks hidden · Show" note over the page brings them back.
+  const allMarksHidden = useMarksHidden();
   const percent = Math.round(scale * 100);
   const fitHandlers: Record<FitMode, () => void> = {
     "fit-page": onFitPage,
@@ -287,6 +292,20 @@ function PhoneHeaderPagesBody({
                 </button>
               </div>
             ) : null}
+            <div className="phone-header-pages__rows">
+              <button
+                type="button"
+                data-phone-hide-marks=""
+                aria-pressed={allMarksHidden}
+                data-active={allMarksHidden ? "true" : undefined}
+                onClick={() => {
+                  setMarksHidden(!allMarksHidden);
+                  setMenuOpen(false);
+                }}
+              >
+                <span>{allMarksHidden ? "Show marks" : "Hide marks"}</span>
+              </button>
+            </div>
           </div>
         ) : null}
       </div>

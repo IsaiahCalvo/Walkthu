@@ -106,7 +106,7 @@
 }
 
 @media (hover: hover) {
-  .view-card-calm__cell:not([aria-pressed="true"]):hover {
+  .view-card-calm__cell:not([aria-pressed="true"]):not([aria-disabled="true"]):hover {
     background: var(--surface-3);
     color: var(--text-1);
   }
@@ -121,7 +121,17 @@
   font-weight: 600;
 }
 
-.view-card-calm__cell:active {
+.view-card-calm__row[data-off] .view-card-calm__label,
+.view-card-calm__row[data-off] .view-card-calm__value,
+.view-card-calm__cell[aria-disabled="true"] {
+  color: var(--text-disabled);
+}
+
+.view-card-calm__cell[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.view-card-calm__cell:active:not([aria-disabled="true"]) {
   background: var(--pressed);
   transition-duration: 0s;
 }

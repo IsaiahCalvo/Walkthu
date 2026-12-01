@@ -14,6 +14,7 @@ import {
 } from "./markups/markups-model";
 import { requestAllMarkups, useMarkupsSnapshot } from "./markups/markups-store";
 import { PanelRowsSkeleton } from "@/components/skeleton/skeleton";
+import { setMarksHidden } from "./marks-hidden";
 
 /**
  * Every mark in the walkthrough in one list, after Survey's Markups panel:
@@ -219,7 +220,12 @@ export function MarkupsPanel({
                         type="button"
                         data-markup-row={row.id}
                         data-selected={selected || undefined}
-                        onClick={() => onOpenMarkup(row)}
+                        onClick={() => {
+                          // Asking for a mark while all marks are hidden
+                          // shows them again, as Survey does.
+                          setMarksHidden(false);
+                          onOpenMarkup(row);
+                        }}
                         className={`flex w-full items-center gap-2 px-2 py-[6px] text-left text-[12px] ${
                           selected
                             ? "bg-[var(--bg-elev-3)] text-[var(--text-primary)]"

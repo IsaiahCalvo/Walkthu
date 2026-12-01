@@ -66,7 +66,7 @@ describe("calm View card (Nightly suite-match)", () => {
     const pages = screen.getByRole("group", { name: "Pages" });
     expect(pages.querySelector(".view-card-calm__value")?.textContent).toBe("Single");
     const pageCells = within(pages).getAllByRole("button");
-    expect(pageCells.map((b) => b.getAttribute("aria-label"))).toEqual(["Single", "Double", "Cover"]);
+    expect(pageCells.map((b) => b.getAttribute("aria-label"))).toEqual(["Single", "Double", "Cover", "Grid"]);
 
     // Survey's pictures, not words; each one's name is its tooltip.
     for (const cell of [...fitCells, ...pageCells]) {
@@ -75,6 +75,40 @@ describe("calm View card (Nightly suite-match)", () => {
       expect(cell.getAttribute("data-tip")).toBe(cell.getAttribute("aria-label"));
       expect(cell.getAttribute("data-tip-side")).toBe("above");
     }
+  });
+
+  it("flag on: Survey's Columns and Scroll rows, always there, greyed out where they can't apply", async () => {
+    await openCard();
+    const columns = screen.getByRole("group", { name: "Columns" });
+    const scroll = screen.getByRole("group", { name: "Scroll" });
+    const columnCells = within(columns).getAllByRole("button");
+    expect(columnCells.map((b) => b.textContent)).toEqual(["Auto", "2", "3", "4", "5", "6"]);
+    expect(columnCells[0].getAttribute("aria-label")).toBe("Columns from the page count");
+    expect(within(scroll).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Down",
+      "Across",
+    ]);
+
+    // Single: Columns is greyed out and does nothing; Across can be picked.
+    expect(columns.getAttribute("aria-disabled")).toBe("true");
+    expect(columns.querySelector(".view-card-calm__value")?.textContent).toBe("Grid only");
+    fireEvent.click(within(columns).getByRole("button", { name: "5 columns" }));
+    expect(window.localStorage.getItem("walkthrough.gridColumns")).toBeNull();
+    fireEvent.click(within(scroll).getByRole("button", { name: "Across" }));
+    expect(scroll.querySelector(".view-card-calm__value")?.textContent).toBe("Across");
+    expect(window.localStorage.getItem("walkthrough.pageScroll")).toBe("across");
+
+    // Grid: Columns comes alive (3 across to start, as Survey), Across greys out.
+    fireEvent.click(screen.getByRole("button", { name: "Grid" }));
+    expect(columns.hasAttribute("aria-disabled")).toBe(false);
+    expect(columns.querySelector(".view-card-calm__value")?.textContent).toBe("3 across");
+    fireEvent.click(within(columns).getByRole("button", { name: "Columns from the page count" }));
+    expect(columns.querySelector(".view-card-calm__value")?.textContent).toBe("Auto");
+    expect(window.localStorage.getItem("walkthrough.gridColumns")).toBe("auto");
+    const across = within(scroll).getByRole("button", { name: "Across" });
+    expect(across.getAttribute("aria-disabled")).toBe("true");
+    expect(scroll.querySelector(".view-card-calm__value")?.textContent).toBe("Down");
+    expect(within(scroll).getByRole("button", { name: "Down" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("flag on: every control still works, and the card stays open", async () => {
@@ -104,9 +138,9 @@ describe("calm View card (Nightly suite-match)", () => {
     const tools = screen.getByRole("group", { name: "View tools" });
     expect(tools.className).toContain("view-card-calm__tools");
     const buttons = Array.from(tools.querySelectorAll("button"));
-    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Page grid", "Dark pages"]);
-    expect(buttons.map((b) => b.textContent)).toEqual(["Grid", "Dark"]);
-    expect(buttons.map((b) => b.getAttribute("data-tip"))).toEqual(["Page grid", "Dark pages"]);
+    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Paper", "Thin PDF lines", "Page grid", "Dark pages", "Hide all marks"]);
+    expect(buttons.map((b) => b.textContent)).toEqual(["Paper", "Lines", "Grid", "Dark", "Hide"]);
+    expect(buttons.map((b) => b.getAttribute("data-tip"))).toEqual(["Paper", "Thin PDF lines", "Page grid", "Dark pages", "Hide all marks"]);
     for (const button of buttons) {
       expect(button.hasAttribute("title")).toBe(false);
       expect(button.className).toContain("view-card-calm__tool");
@@ -118,7 +152,7 @@ describe("calm View card (Nightly suite-match)", () => {
     await openCard();
     const labels = Array.from(
       screen.getByRole("group", { name: "View tools" }).querySelectorAll("button"),
-    ).map((b) => b.getAttribute("aria-label"));
+    ).map((b) => ({ "Hide all marks": "Hide marks", "Thin PDF lines": "Thin lines" })[b.getAttribute("aria-label") ?? ""] ?? b.getAttribute("aria-label"));
     expect(labels).toEqual(SURVEY_VIEW_TOOLS.filter((name) => (WALKTHRU_VIEW_TOOLS as readonly string[]).includes(name)));
 
     const dark = screen.getByRole("button", { name: "Dark pages" });

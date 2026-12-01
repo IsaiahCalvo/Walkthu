@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { PageOrderReference, PageRotationDegrees } from "@/lib/page-order";
-import { usePageSpread, type PageSpread } from "./page-spread";
+import { usePageScroll, usePageSpread, type PageScroll, type PageSpread } from "./page-spread";
 
 /**
  * How the canvas lays pages out when the salesperson has moved or deleted
@@ -22,8 +22,10 @@ type PageOrderDisplay = {
   rotations: Readonly<Record<string, PageRotationDegrees>>;
   /** Pages added to the floors' files (blank pages and copies), deleted ones included. */
   addedPages: readonly AddedPage[];
-  /** Single, Double or Cover page view. */
+  /** Single, Double, Cover or (Nightly suite-match) Grid page view. */
   spread: PageSpread;
+  /** Nightly suite-match: Down (top to bottom) or Across (one row). */
+  scroll: PageScroll;
 };
 
 export type AddedPage = {
@@ -48,6 +50,7 @@ const NATURAL: PageOrderDisplay = {
   rotations: NO_ROTATIONS,
   addedPages: NO_ADDED_PAGES,
   spread: "single",
+  scroll: "down",
 };
 const PageOrderDisplayContext = createContext<PageOrderDisplay>(NATURAL);
 
@@ -69,9 +72,10 @@ export function PageOrderDisplayProvider({
   children: ReactNode;
 }) {
   const spread = usePageSpread();
+  const scroll = usePageScroll();
   const value = useMemo<PageOrderDisplay>(
     () =>
-      enabled || spread !== "single"
+      enabled || spread !== "single" || scroll !== "down"
         ? {
             positions: new Map(visibleKeys.map((key, index) => [key, index])),
             hidden: hiddenKeys,
@@ -79,9 +83,10 @@ export function PageOrderDisplayProvider({
             rotations,
             addedPages,
             spread,
+            scroll,
           }
         : { ...NATURAL, order },
-    [addedPages, enabled, hiddenKeys, order, rotations, spread, visibleKeys],
+    [addedPages, enabled, hiddenKeys, order, rotations, scroll, spread, visibleKeys],
   );
   return (
     <PageOrderDisplayContext.Provider value={value}>

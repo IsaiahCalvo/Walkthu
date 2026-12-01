@@ -3,6 +3,7 @@
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { useDarkPages } from "./dark-pages";
 import { usePageGrid } from "./page-grid";
+import { useThinLines } from "./thin-lines";
 import { FavoriteToolsRailButton } from "./favorite-tools-rail-button";
 import { LaserRulerRailButtons } from "./laser-ruler-rail-buttons";
 import { DarkPagesButton, PageGridButton } from "./view-tool-buttons";
@@ -17,6 +18,8 @@ export function ViewerRailActions() {
   const [darkPagesEnabled, darkPagesOn, toggleDarkPages] = useDarkPages();
   const [pageGridEnabled, pageGridSize, choosePageGrid] = usePageGrid();
   const viewStripOn = useWebFeatureOn("view-strip");
+  // Nightly "suite-match": the saved Thin lines level applies on load.
+  useThinLines(useWebFeatureOn("suite-match"));
 
   return (
     <>
