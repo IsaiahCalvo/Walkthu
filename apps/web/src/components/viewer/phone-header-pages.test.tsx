@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PhoneHeaderPages } from "./phone-header-pages";
 import { ViewerModeProvider } from "./viewer-mode";
+import { marksHidden, setMarksHidden } from "./marks-hidden";
 
 const flags = new Set<string>(["page-grid", "dark-pages"]);
 vi.mock("@/lib/release-channel", () => ({
@@ -111,6 +112,18 @@ describe("phone header page and fit (Nightly suite-match)", () => {
     expect(document.documentElement.dataset.pageGrid).toBe("on");
     fireEvent.click(within(menu).getByRole("radio", { name: "Wide" }));
     expect(within(menu).getByRole("radio", { name: "Wide" }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("the menu keeps Survey's Hide marks, which closes it and flips to Show marks", async () => {
+    setup();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Zoom and fit options" }));
+    fireEvent.click(within(screen.getByTestId("phone-header-zoom-menu")).getByRole("button", { name: "Hide marks" }));
+    expect(marksHidden()).toBe(true);
+    expect(screen.queryByTestId("phone-header-zoom-menu")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Zoom and fit options" }));
+    expect(within(screen.getByTestId("phone-header-zoom-menu")).getByRole("button", { name: "Show marks" }).getAttribute("aria-pressed")).toBe("true");
+    act(() => setMarksHidden(false));
   });
 
   it("a share link's menu has page and fit only", async () => {

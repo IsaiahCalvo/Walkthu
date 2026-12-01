@@ -48,6 +48,8 @@ export {
 import { registerTextPage } from "./text-highlight/page-text-registry";
 import { usePdfPagePreview } from "./use-pdf-page-preview";
 import type { PdfDeviceCacheKey } from "@/lib/device-cache/pdf-byte-cache";
+import "./paper-overlays.css";
+import "./thin-lines.css";
 
 export const INITIAL_BASE_SCALE = 2;
 export const SHIMMER_WIDTH_PX = 612;
@@ -656,6 +658,22 @@ function BaseScalePage({
         highFidelityTiles={highFidelityTiles}
         fullPageRasterScale={settledRasterScale}
       />
+      {originalSize && originalSize.width > 0 ? (
+        // Paper (Nightly suite-match): hidden unless <html data-paper-overlay>
+        // (paper-overlays.ts, paper-overlays.css). Above the page picture,
+        // under the grid that follows and every mark.
+        <div
+          data-pdf-page-paper
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={
+            {
+              zIndex: 4,
+              "--page-paper-px-per-pt": outerWidth / originalSize.width,
+            } as CSSProperties
+          }
+        />
+      ) : null}
       {originalSize && originalSize.width > 0 ? (
         // Page grid (Nightly): hidden unless <html data-page-grid="on">
         // (page-grid.ts, globals.css). Above the page picture, below the
