@@ -106,9 +106,12 @@ export function FavoriteToolsDock({
   const store = suppliedStore ?? getFavoriteToolsStore();
   const isPhone = usePhoneWidth();
   const rawState = useFavoriteTools(store);
+  // On a phone the pinned bar is the only tool bar, docked at the foot, so it
+  // always shows there: the top bar has no room for the show/hide pin, and a
+  // bar hidden on a desktop would otherwise leave a phone with no tools.
   const state =
-    isPhone && rawState.placement !== "bottom"
-      ? { ...rawState, placement: "bottom" as const }
+    isPhone && (rawState.placement !== "bottom" || !rawState.visible)
+      ? { ...rawState, placement: "bottom" as const, visible: true }
       : rawState;
   const strokeStyles = useStrokeStyles();
   const strokeStore = getStrokeStyleStore();
@@ -1389,7 +1392,7 @@ export function FavoriteToolsDock({
                         // menuitemradio sits outside the shared state rule in
                         // globals.css, so it carries its own hover and press;
                         // the chosen set takes the one selected fill.
-                        className={`menu-row flex h-7 w-full items-center rounded text-left transition-colors ${
+                        className={`menu-row flex h-7 w-full items-center rounded text-left transition-colors max-sm:h-11 pointer-coarse:h-11 ${
                           state.activeToolSetId === toolSet.id
                             ? "cursor-default bg-[var(--bg-elev-3)] text-[var(--text-primary)]"
                             : "cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] active:bg-[var(--state-pressed)] active:transition-none"
@@ -1411,6 +1414,28 @@ export function FavoriteToolsDock({
                   )}
                 </div>
 
+                {isPhone ? (
+                  // A phone docks the bar at the foot and always shows it,
+                  // so docking and hiding have no job there. Editing keeps a
+                  // named row: icon-only buttons say nothing under a finger.
+                  <div className="border-t border-[var(--border-1)] pt-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      aria-pressed={editing || undefined}
+                      onClick={() => {
+                        setEditing((value) => !value);
+                        closeMenuAndFocusTrigger();
+                      }}
+                      className={`flex min-h-[44px] w-full items-center gap-[10px] rounded px-[10px] text-left text-[13px] leading-4 transition-colors hover:bg-[var(--state-hover)] active:bg-[var(--state-pressed)] active:transition-none ${
+                        editing ? "text-[var(--accent)]" : "text-[var(--text-primary)]"
+                      }`}
+                    >
+                      <MorphIcon icon={Pencil} size={14} strokeWidth={1.6} reducedMotion="user" />
+                      {editing ? "Done editing pinned tools" : "Edit pinned tools"}
+                    </button>
+                  </div>
+                ) : (
                 <div className="flex items-center gap-0.5 border-t border-[var(--border-1)] pt-1.5">
                   {(
                     [
@@ -1454,6 +1479,7 @@ export function FavoriteToolsDock({
                     }}
                   />
                 </div>
+                )}
               </div>
             ) : null}
           </div>

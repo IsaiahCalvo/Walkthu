@@ -96,6 +96,14 @@ export function getPopupObstacleRects(root?: ParentNode | null): PopupObstacle[]
         : undefined;
     obstacles.push({ ...rectBoxFromDomRect(rect), side });
   }
+  // The tool options row (a picked Node's Category bar, a tool's settings)
+  // lies over the top of the plan, so the card keeps clear below it (#526).
+  const optionsRows = root.querySelectorAll<HTMLElement>('[data-testid="viewer-tool-subrow"]');
+  for (const row of optionsRows) {
+    const rect = row.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    obstacles.push({ ...rectBoxFromDomRect(rect), side: "top" });
+  }
   return obstacles;
 }
 

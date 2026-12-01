@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 
-const FADE_PX = 20;
+// Wide enough to read as "more this way" at a glance (#520 found 20px faint).
+const FADE_PX = 36;
 
 export type ScrollEdges = { left: boolean; right: boolean };
 
