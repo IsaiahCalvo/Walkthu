@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { generateMeetingIntelligence } from "./meeting-intelligence-server";
+import {
+  generateMeetingIntelligence,
+  OPENAI_TEXT_PRICES,
+  reasoningFor,
+} from "./meeting-intelligence-server";
 
 describe("generateMeetingIntelligence", () => {
   it("uses qwen through the local Ollama endpoint when offline is selected", async () => {
@@ -241,5 +245,43 @@ describe("generateMeetingIntelligence", () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(result.provider).toBe("fallback");
+  });
+});
+
+describe("notes model settings", () => {
+  it("asks thinking models for the lowest effort unless told", () => {
+    expect(reasoningFor("gpt-6-luna", undefined)).toBe("low");
+    expect(reasoningFor("gpt-6-luna", "none")).toBe("none");
+    expect(reasoningFor("gpt-4.1-mini", "low")).toBeNull();
+  });
+
+  it("prices Luna and sends its effort", async () => {
+    expect(OPENAI_TEXT_PRICES["gpt-6-luna"]).toEqual([0.1, 0.5]);
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      headers: new Headers({ "content-type": "application/json" }),
+      text: async () => JSON.stringify({ output_text: JSON.stringify({ summary: "Two cameras.", talkingPoints: [], sections: [], actionItems: [], nextSteps: [] }), usage: { input_tokens: 1000, output_tokens: 200 } }),
+      json: async () => ({ output_text: JSON.stringify({ summary: "Two cameras.", talkingPoints: [], sections: [], actionItems: [], nextSteps: [] }), usage: { input_tokens: 1000, output_tokens: 200 } }),
+    })) as unknown as typeof fetch;
+    const settled: number[] = [];
+    const result = await generateMeetingIntelligence({
+      transcript: "Two cameras in the lobby.",
+      mode: "cloud",
+      env: {
+        OPENAI_API_KEY: "k",
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
+        WALKTHROUGH_NOTES_PROVIDER: "openai",
+        WALKTHROUGH_OPENAI_NOTES_MODEL: "gpt-6-luna",
+      },
+      fetchImpl,
+      holdCredit: async () => async (micros) => {
+        settled.push(micros);
+      },
+    });
+    expect(result.model).toBe("gpt-6-luna");
+    const body = JSON.parse((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1].body as string);
+    expect(body.reasoning).toEqual({ effort: "low" });
+    // 1000 in at $0.10 + 200 out at $0.50 per million = 200 micros.
+    expect(settled).toEqual([200]);
   });
 });

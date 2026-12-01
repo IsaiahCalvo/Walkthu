@@ -135,6 +135,63 @@ describe("executeTranscriptionJob", () => {
     });
   });
 
+  it("keeps the engine's real line times on the transcript cues", async () => {
+    const supabase = createTranscriptionSupabaseMock({
+      jobResult: makeJobRow({ status: "succeeded" }),
+      attemptResult: makeAttempt({ status: "succeeded" }),
+    });
+    await executeTranscriptionJob(
+      {
+        supabase,
+        job: makeJob({ status: "running", attempts: 1 }),
+        attemptId: "attempt-1",
+        ownerId: "owner-1",
+        walkthroughId: "walk-1",
+        recording: { id: "recording-1", storage_path: "audio/source.webm", duration_ms: 600_000 },
+        effectiveMode: "offline",
+        estimatedSeconds: 600,
+      },
+      {
+        now: () => new Date("2026-05-30T00:00:00Z"),
+        transcribeAudio: vi.fn(async () => ({
+          ok: true as const,
+          text: "Um, camera over the door. PTZ in the lobby.",
+          provider: "cloud" as const,
+          model: "gpt-transcribe",
+          segments: [
+            { startMs: 5_000, endMs: 8_000, text: "Um, camera over the door." },
+            { startMs: 540_000, endMs: 543_000, text: "PTZ in the lobby." },
+          ],
+        })),
+        generateMeetingIntelligence: vi.fn(async () => ({
+          provider: "fallback" as const,
+          model: null,
+          rawOutput: null,
+          insight: {
+            summary: "",
+            talkingPoints: [],
+            sections: [],
+            actionItems: [],
+            nextSteps: [],
+            documentJson: { type: "doc" as const, content: [] },
+          },
+        })),
+      },
+    );
+    const publish = (supabase.rpc as ReturnType<typeof vi.fn>).mock.calls.find(
+      ([name]) => name === "publish_transcription_job_outputs_with_cleanup",
+    );
+    const cues = (publish?.[1] as { p_cues: Array<{ startMs: number; endMs: number; text: string }> }).p_cues;
+    // Raw and cleaned lines both keep the times heard, not an even spread.
+    expect(cues.map((cue) => [cue.startMs, cue.endMs])).toEqual([
+      [5_000, 8_000],
+      [540_000, 543_000],
+      [5_000, 8_000],
+      [540_000, 543_000],
+    ]);
+    expect(cues[2].text).not.toMatch(/^Um/);
+  });
+
   it("publishes shared recording outputs through the canonical transaction", async () => {
     const supabase = createTranscriptionSupabaseMock({
       existingTranscripts: [{ id: "other-member-transcript" }],

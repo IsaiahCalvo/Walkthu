@@ -193,10 +193,11 @@ async function tryCloudOpenAi(input: {
     input.env.WALKTHROUGH_OPENAI_NOTES_MODEL ??
     input.env.WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL ??
     "gpt-4.1-mini";
-  // USD per million tokens. The defaults are gpt-4.1-mini's; set both when
-  // the model changes, or the credit budget undercounts.
-  const priceIn = priceFromEnv(input.env.WALKTHROUGH_OPENAI_PRICE_IN, 0.4);
-  const priceOut = priceFromEnv(input.env.WALKTHROUGH_OPENAI_PRICE_OUT, 1.6);
+  // USD per million tokens, from the model's list price unless set.
+  const listPrice = OPENAI_TEXT_PRICES[model] ?? OPENAI_TEXT_PRICES["gpt-4.1-mini"];
+  const priceIn = priceFromEnv(input.env.WALKTHROUGH_OPENAI_PRICE_IN, listPrice[0]);
+  const priceOut = priceFromEnv(input.env.WALKTHROUGH_OPENAI_PRICE_OUT, listPrice[1]);
+  const reasoning = reasoningFor(model, input.env.WALKTHROUGH_OPENAI_NOTES_REASONING);
   const timeoutMs = positiveInteger(
     input.env.WALKTHROUGH_OPENAI_TIMEOUT_MS,
     60_000,
@@ -233,6 +234,7 @@ async function tryCloudOpenAi(input: {
           model,
           input: input.prompt,
           max_output_tokens: maxOutputTokens,
+          ...(reasoning ? { reasoning: { effort: reasoning } } : {}),
           text: {
             format: {
               type: "json_schema",
@@ -296,6 +298,25 @@ async function tryCloudOpenAi(input: {
   } finally {
     await settle(spent);
   }
+}
+
+// USD per million tokens [input, output], OpenAI list prices checked
+// 2026-12-01. Reasoning tokens bill as output.
+export const OPENAI_TEXT_PRICES: Record<string, [number, number]> = {
+  "gpt-4.1-mini": [0.4, 1.6],
+  "gpt-6-luna": [0.1, 0.5],
+  "gpt-5.6-luna": [0.2, 1.2],
+  "gpt-5.4-mini": [0.75, 4.5],
+  "gpt-6.1-terra": [1, 5],
+  "gpt-6.2-sol": [2, 10],
+};
+
+// Thinking models take a reasoning effort; notes are a fixed-shape
+// summary, so they default to the lowest. Older models take none.
+export function reasoningFor(model: string, raw: string | undefined): string | null {
+  if (!/^(gpt-5|gpt-6|o\d)/.test(model)) return null;
+  const effort = raw?.trim();
+  return effort && effort !== "default" ? effort : "low";
 }
 
 function openAiCostMicros(

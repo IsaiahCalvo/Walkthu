@@ -1,3 +1,4 @@
+import type { TranscriptCue } from "@walkthrough/shared";
 import {
   transcribeWithCloudProviders,
   type CloudTranscriptionComparison,
@@ -18,6 +19,7 @@ export type AudioTranscriptionOutput =
       providerName?: CloudTranscriptionProvider;
       requestId?: string;
       comparison?: CloudTranscriptionComparison;
+      segments?: TranscriptCue[];
     }
   | { ok: false; reason: string };
 
@@ -27,6 +29,7 @@ export async function transcribeAudioBlob(input: {
   blob: Blob;
   mode: TranscriptionMode;
   durationMs?: number | null;
+  hints?: readonly string[];
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
 }): Promise<AudioTranscriptionOutput> {
@@ -38,6 +41,7 @@ export async function transcribeAudioBlob(input: {
       env,
       fetchImpl: input.fetchImpl ?? fetch,
       durationMs: input.durationMs,
+      hints: input.hints,
     });
     if (cloud.ok) return cloud;
     if (input.mode === "cloud") return cloud;

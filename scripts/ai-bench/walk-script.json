@@ -1,0 +1,85 @@
+{
+  "name": "Bench walk: Harbor Point office, 3rd floor",
+  "note": "A made-up site walk with known answers. Speakers: Dana (sales) and Ray (the customer's facilities manager). Gaps are walking time in seconds before the line. Each Node lists the facts that should end up in its notes.",
+  "speakers": {
+    "Dana": { "voice": "marin", "style": "Calm, friendly salesperson on a job site walk." },
+    "Ray": { "voice": "cedar", "style": "Busy facilities manager, a little rushed, plain speech." }
+  },
+  "hints": ["PTZ Camera", "Fixed Dome Camera", "Card Reader", "Wireless Access Point", "IDF-3", "Lobby entrance", "Stair B", "Conference Room 304", "Verkada", "Cat6A"],
+  "nodes": [
+    {
+      "id": "n1",
+      "title": "Lobby entrance",
+      "category": "Card Reader",
+      "facts": ["one card reader on the lobby entrance door", "door is glass, reader goes on the mullion", "Ray wants the reader on the right side"]
+    },
+    {
+      "id": "n2",
+      "title": "Elevator lobby",
+      "category": "Fixed Dome Camera",
+      "facts": ["two fixed dome cameras in the elevator lobby", "ceiling is drop tile, about nine feet"]
+    },
+    {
+      "id": "n3",
+      "title": "Stair B",
+      "category": "Card Reader",
+      "facts": ["card reader on the Stair B door, inside only", "Stair B door must stay free egress for fire code"]
+    },
+    {
+      "id": "n4",
+      "title": "IDF-3",
+      "category": "Wireless Access Point",
+      "facts": ["IDF-3 rack has space for one switch", "no spare power in IDF-3, needs a new circuit", "all new runs are Cat6A"]
+    },
+    {
+      "id": "n5",
+      "title": "Conference Room 304",
+      "category": "Wireless Access Point",
+      "facts": ["one wireless access point in Conference Room 304", "room seats twenty, wants strong signal"]
+    },
+    {
+      "id": "n6",
+      "title": "Loading dock",
+      "category": "PTZ Camera",
+      "facts": ["one PTZ camera on the loading dock, outdoor rated", "mount on the wall above the roll-up door", "Ray will send the dock power details"]
+    }
+  ],
+  "actionItems": [
+    { "owner": "Ray", "title": "Send the loading dock power details", "due": "Friday" },
+    { "owner": "Dana", "title": "Price a new circuit for IDF-3 with the electrician" },
+    { "owner": "Dana", "title": "Send the quote with Verkada cameras", "due": "next Wednesday" }
+  ],
+  "decisions": [
+    "Cameras are Verkada",
+    "All new cable runs are Cat6A",
+    "Stair B reader is inside only to keep free egress"
+  ],
+  "openQuestions": ["Whether the landlord allows a camera on the outside of the loading dock wall"],
+  "lines": [
+    { "gap": 1, "speaker": "Dana", "node": null, "text": "Thanks for walking with me, Ray. Let's start at the front and work our way to the dock." },
+    { "gap": 1, "speaker": "Ray", "node": null, "text": "Sounds good. I've got about thirty minutes, so let's keep it moving." },
+    { "gap": 8, "speaker": "Dana", "node": "n1", "text": "Okay, lobby entrance. One card reader on this door. Since it's glass, I'd put the reader on the mullion." },
+    { "gap": 1, "speaker": "Ray", "node": "n1", "text": "Put it on the right side, please. Everybody comes in on the right." },
+    { "gap": 1, "speaker": "Dana", "node": "n1", "text": "Right side on the mullion, got it." },
+    { "gap": 10, "speaker": "Dana", "node": "n2", "text": "Elevator lobby. I'm thinking two fixed dome cameras here, one at each end." },
+    { "gap": 1, "speaker": "Ray", "node": "n2", "text": "That works. The ceiling is drop tile, about nine feet, so it should be easy." },
+    { "gap": 1, "speaker": "Dana", "node": "n2", "text": "And we said Verkada for all the cameras, right?" },
+    { "gap": 1, "speaker": "Ray", "node": "n2", "text": "Yes, Verkada. We already use their app at the other building." },
+    { "gap": 12, "speaker": "Dana", "node": "n3", "text": "Here's Stair B. You wanted a card reader on this door too?" },
+    { "gap": 1, "speaker": "Ray", "node": "n3", "text": "Yes, but only on the inside. Fire code says the stair has to stay free egress." },
+    { "gap": 1, "speaker": "Dana", "node": "n3", "text": "Okay, reader on the inside only, and the door stays free to exit." },
+    { "gap": 14, "speaker": "Dana", "node": "n4", "text": "This is IDF-3. There's room in the rack for one more switch." },
+    { "gap": 1, "speaker": "Ray", "node": "n4", "text": "The problem is power. There's no spare outlet in here." },
+    { "gap": 1, "speaker": "Dana", "node": "n4", "text": "Then we'll need a new circuit. I'll get my electrician to price it." },
+    { "gap": 1, "speaker": "Ray", "node": "n4", "text": "And make sure all the new runs are Cat6A. That's our standard now." },
+    { "gap": 1, "speaker": "Dana", "node": "n4", "text": "Cat6A for everything new, noted." },
+    { "gap": 11, "speaker": "Dana", "node": "n5", "text": "Conference Room 304. One wireless access point in the middle of the ceiling should cover it." },
+    { "gap": 1, "speaker": "Ray", "node": "n5", "text": "It seats twenty people and they all complain about the signal, so make it a good one." },
+    { "gap": 15, "speaker": "Dana", "node": "n6", "text": "Last stop, the loading dock. One PTZ camera, outdoor rated, on the wall above the roll-up door." },
+    { "gap": 1, "speaker": "Ray", "node": "n6", "text": "I'm not sure the landlord lets us mount on the outside of that wall. I have to ask." },
+    { "gap": 1, "speaker": "Dana", "node": "n6", "text": "Okay. And I'll need the power details for the dock before I can finish the design." },
+    { "gap": 1, "speaker": "Ray", "node": "n6", "text": "I'll send you the dock power details by Friday." },
+    { "gap": 3, "speaker": "Dana", "node": null, "text": "Great. I'll send you the quote with the Verkada cameras by next Wednesday." },
+    { "gap": 1, "speaker": "Ray", "node": null, "text": "Perfect. Thanks, Dana." }
+  ]
+}

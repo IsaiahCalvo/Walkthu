@@ -1,3 +1,4 @@
+import type { TranscriptCue } from "@walkthrough/shared";
 import { transcribeWithAssemblyAi } from "./assemblyai-transcription-provider";
 import { transcribeWithDeepgram } from "./deepgram-transcription-provider";
 import {
@@ -21,6 +22,8 @@ export type CloudTranscriptionProviderInput = {
   fetchImpl: typeof fetch;
   /** The recording's length, used to hold its cost against the AI credit budget. */
   durationMs?: number | null;
+  /** Words the walk is likely to hold, to help spell them right. */
+  hints?: readonly string[];
 };
 
 export type CloudTranscriptionOutput =
@@ -32,6 +35,8 @@ export type CloudTranscriptionOutput =
       model: string;
       requestId?: string;
       comparison?: CloudTranscriptionComparison;
+      /** Real line times, when the engine gives them. */
+      segments?: TranscriptCue[];
     }
   | { ok: false; reason: string };
 
