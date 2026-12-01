@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { NodeTypeRecord } from "@/lib/walkthroughs";
 import {
   ColorEditor,
@@ -147,27 +148,45 @@ export function TemplateAppearanceEditor({
             />
             <div className="min-w-0 flex-1">
               {selectedType && renamingTypeId === selectedType.id ? (
-                <input
-                  autoFocus
-                  onFocus={(event) => event.currentTarget.select()}
-                  value={renameDraft}
-                  onChange={(event) => onRenameDraftChange(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      onCommitRename(selectedType.id, renameDraft);
-                    } else if (event.key === "Escape") {
-                      onCancelRename();
+                <>
+                  <input
+                    autoFocus
+                    onFocus={(event) => event.currentTarget.select()}
+                    value={renameDraft}
+                    onChange={(event) => onRenameDraftChange(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        onCommitRename(selectedType.id, renameDraft);
+                      } else if (event.key === "Escape") {
+                        onCancelRename();
+                      }
+                    }}
+                    onBlur={() => onCommitRename(selectedType.id, renameDraft)}
+                    aria-invalid={
+                      renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH || undefined
                     }
-                  }}
-                  onBlur={() => onCommitRename(selectedType.id, renameDraft)}
-                  maxLength={60}
-                  className="block w-full origin-left bg-transparent p-0 pb-[2px] text-[14px] font-medium leading-tight focus:outline-none"
-                  style={{
-                    borderBottom: "1px solid var(--accent)",
-                    color: "var(--ink)",
-                    transform: "scale(1.04)",
-                  }}
-                />
+                    className="block w-full origin-left bg-transparent p-0 pb-[2px] text-[14px] font-medium leading-tight focus:outline-none"
+                    style={{
+                      borderBottom: `1px solid ${
+                        renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH
+                          ? "var(--destructive)"
+                          : "var(--accent)"
+                      }`,
+                      color: "var(--ink)",
+                      transform: "scale(1.04)",
+                    }}
+                  />
+                  {renameDraft.trim().length > MAX_TEMPLATE_NAME_LENGTH ? (
+                    <p
+                      role="status"
+                      className="mt-1 text-[11px]"
+                      style={{ color: "var(--danger-text)" }}
+                    >
+                      Category name is too long ({renameDraft.trim().length}/
+                      {MAX_TEMPLATE_NAME_LENGTH} chars).
+                    </p>
+                  ) : null}
+                </>
               ) : (
                 <div className="flex min-w-0 items-center gap-1 max-sm:items-start">
                   <div

@@ -304,6 +304,23 @@ export function formatNodeExportLabel(node: Pick<
   return placeParts.length > 0 ? `${firstLine}\n${placeParts.join(" · ")}` : firstLine;
 }
 
+const BADGE_GRAPHEME_RE = /[\p{L}\p{N}\p{Extended_Pictographic}\p{Regional_Indicator}]/u;
+
+function pickCategoryBadgeText(categoryName: string | null): string | undefined {
+  const trimmed = (categoryName ?? "").trim();
+  if (!trimmed) return undefined;
+  const graphemes =
+    typeof Intl !== "undefined" && "Segmenter" in Intl
+      ? Array.from(
+          new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(trimmed),
+          (part) => part.segment,
+        )
+      : Array.from(trimmed);
+  const picked = graphemes.find((seg) => BADGE_GRAPHEME_RE.test(seg));
+  if (!picked) return undefined;
+  return /^[a-z]$/i.test(picked) ? picked.toUpperCase() : picked;
+}
+
 export function mapFloorNodesToExportAnnotations(
   nodes: ReadonlyArray<FloorExportNodeRecord>,
   floorId: string,
@@ -316,8 +333,7 @@ export function mapFloorNodesToExportAnnotations(
     const pageNumber = node.pageIndex + 1;
     if (!Number.isInteger(pageNumber) || pageNumber < 1) continue;
 
-    const badgeMatch = (node.categoryName ?? "").trim().match(/[A-Za-z0-9]/);
-    const badgeText = badgeMatch ? badgeMatch[0]!.toUpperCase() : undefined;
+    const badgeText = pickCategoryBadgeText(node.categoryName);
     const pinColor = normalizeColor(node.color, null);
 
     const pinLeft = clamp(node.xPct - pinRadius, 0.002, 1 - pinDiameter - 0.002);

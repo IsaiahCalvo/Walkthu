@@ -144,4 +144,25 @@ describe("TemplateEditorHeader", () => {
     expect(renameButton.className).toContain("max-md:min-h-[44px]");
     expect(renameButton.className).toContain("max-md:min-w-[44px]");
   });
+
+  it("does not silently truncate long template names and warns over 80 chars (#523)", () => {
+    const longDraft = "A".repeat(200);
+    render(
+      <TemplateEditorHeader
+        template={template()}
+        renaming
+        renameDraft={longDraft}
+        onRenameDraftChange={vi.fn()}
+        onStartRename={vi.fn()}
+        onCommitRename={vi.fn()}
+        onCancelRename={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByRole("textbox") as HTMLInputElement;
+    expect(input.getAttribute("maxLength")).toBeNull();
+    expect(input.value).toBe(longDraft);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByRole("status").textContent).toContain("200/80");
+  });
 });

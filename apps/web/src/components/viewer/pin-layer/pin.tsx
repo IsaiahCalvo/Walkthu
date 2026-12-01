@@ -522,6 +522,13 @@ export function Pin({
 
 function firstLetter(name: string | null | undefined): string {
   if (!name) return "";
-  // Case-preserving — "alarms" stays "a", "Door" stays "D".
-  return name.trim().charAt(0);
+  const trimmed = name.trim();
+  if (!trimmed) return "";
+  // Case-preserving — "alarms" stays "a", "Door" stays "D", emoji stays intact.
+  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
+    for (const part of new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(trimmed)) {
+      return part.segment;
+    }
+  }
+  return Array.from(trimmed)[0] ?? "";
 }

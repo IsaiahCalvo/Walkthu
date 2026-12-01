@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 import { NodePin } from "./node-pin";
 import {
@@ -51,6 +52,8 @@ export function CreateTemplateForm({
   onCancel: () => void;
   onCreate: () => void;
 }) {
+  const trimmedLength = name.trim().length;
+  const tooLong = trimmedLength > MAX_TEMPLATE_NAME_LENGTH;
   return (
     <div className={`mx-2 mb-2 flex items-end gap-[5px] p-3 max-sm:mx-0 ${PAGE_CARD}`}>
       <label className="flex-1">
@@ -63,9 +66,19 @@ export function CreateTemplateForm({
             if (event.key === "Enter" && name.trim() && !pending) onCreate();
             if (event.key === "Escape") onCancel();
           }}
+          aria-invalid={tooLong || undefined}
           placeholder="e.g. Lighting plan"
           className={`mt-1.5 block h-8 w-full rounded-[6px] bg-[var(--paper)] px-2.5 text-[13px] text-[var(--ink)] ${FIELD}`}
         />
+        {tooLong ? (
+          <span
+            role="status"
+            className="mt-1 block text-[11px]"
+            style={{ color: "var(--danger-text)" }}
+          >
+            Template name is too long ({trimmedLength}/{MAX_TEMPLATE_NAME_LENGTH} chars).
+          </span>
+        ) : null}
       </label>
       <button type="button" onClick={onCancel} className={buttonClass("ghost", "md")}>
         Cancel

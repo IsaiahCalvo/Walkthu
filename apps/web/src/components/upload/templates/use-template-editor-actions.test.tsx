@@ -140,6 +140,18 @@ function Harness({
       <button type="button" onClick={() => actions.commitTemplateRename("Lobby")}>
         Rename template
       </button>
+      <button
+        type="button"
+        onClick={() => actions.commitTemplateRename("T".repeat(200))}
+      >
+        Rename template too long
+      </button>
+      <button
+        type="button"
+        onClick={() => actions.commitTypeRename("type-2", "door")}
+      >
+        Rename category duplicate
+      </button>
       <button type="button" onClick={actions.createCategory}>
         Create category
       </button>
@@ -364,6 +376,58 @@ describe("useTemplateEditorActions", () => {
     await waitFor(() => {
       expect(mocks.refresh).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("rejects template names over 80 chars on create and rename without truncating (#523)", () => {
+    render(<Harness />);
+    const longName = "X".repeat(200);
+
+    fireEvent.change(screen.getByLabelText("New template name"), {
+      target: { value: longName },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create template" }));
+
+    expect(screen.getByTestId("error").textContent).toBe(
+      "Template name is too long (max 80 chars).",
+    );
+    expect(mocks.createTemplateAction).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Rename template too long" }));
+    expect(screen.getByTestId("error").textContent).toBe(
+      "Template name is too long (max 80 chars).",
+    );
+    expect(screen.getByTestId("template-names").textContent).toBe("Punch");
+    expect(mocks.updateTemplateAction).not.toHaveBeenCalled();
+  });
+
+  it("rejects duplicate category names in the same template on create and rename (#524)", () => {
+    render(
+      <Harness
+        templates={[
+          template("template-1", [
+            nodeType("type-1", { name: "Door" }),
+            nodeType("type-2", { name: "Window" }),
+          ]),
+        ]}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Category name"), {
+      target: { value: "  DOOR  " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create category" }));
+
+    expect(screen.getByTestId("error").textContent).toBe(
+      'A category named "DOOR" already exists in this template.',
+    );
+    expect(mocks.createTemplateNodeTypeAction).not.toHaveBeenCalled();
+    expect(screen.getByTestId("type-list").textContent).toBe("type-1:Door|type-2:Window");
+
+    fireEvent.click(screen.getByRole("button", { name: "Rename category duplicate" }));
+    expect(screen.getByTestId("error").textContent).toBe(
+      'A category named "door" already exists in this template.',
+    );
+    expect(patches()).toEqual({});
   });
 
   describe("with no connection", () => {
