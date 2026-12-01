@@ -229,10 +229,12 @@ const wordKey = (word: string) => word.toLowerCase().replace(/[^a-z0-9]/g, "");
  * Lines the two word lists up the way a diff does (fewest changes), so a run
  * of words one model heard and the other dropped can't knock it out of step;
  * each word takes the line of the timed word it lines up with.
- * Neighbouring lines from the same speaker less than 1.5 s apart become one.
+ * Then neighbouring lines from the same speaker less than 1.5 s apart join,
+ * up to 12 s a line, and a line still over 15 s splits at sentence ends, so a
+ * one-person walk doesn't come out as a few minute-long lines.
  */
 export function alignWordsToTimes(text: string, timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {
-  const lines = mergeLines(timed);
+  const lines = [...timed].sort((a, b) => a.startMs - b.startMs);
   if (lines.length === 0) return [];
   const timedWords: Array<{ key: string; line: number }> = [];
   lines.forEach((line, index) => {
@@ -254,12 +256,13 @@ export function alignWordsToTimes(text: string, timed: TimedTranscriptSegment[])
     if (last && last.line === line) last.words.push(word);
     else groups.push({ line, words: [word] });
   });
-  return groups.map((group) => ({
+  const placed = groups.map((group) => ({
     startMs: lines[group.line].startMs,
     endMs: lines[group.line].endMs,
     text: group.words.join(" "),
     ...(lines[group.line].speaker ? { speaker: lines[group.line].speaker } : {}),
   }));
+  return mergeLines(placed).flatMap(splitLongLine);
 }
 
 /**
@@ -314,11 +317,20 @@ function matchWordLines(keys: string[], timed: Array<{ key: string; line: number
   return out;
 }
 
+const JOIN_GAP_MS = 1500;
+const JOIN_MAX_MS = 12_000;
+const SPLIT_OVER_MS = 15_000;
+
 function mergeLines(timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {
   const out: TimedTranscriptSegment[] = [];
-  for (const line of [...timed].sort((a, b) => a.startMs - b.startMs)) {
+  for (const line of timed) {
     const last = out[out.length - 1];
-    if (last && last.speaker === line.speaker && line.startMs - last.endMs < 1500) {
+    if (
+      last &&
+      last.speaker === line.speaker &&
+      line.startMs - last.endMs < JOIN_GAP_MS &&
+      Math.max(last.endMs, line.endMs) - last.startMs <= JOIN_MAX_MS
+    ) {
       last.endMs = Math.max(last.endMs, line.endMs);
       last.text = `${last.text} ${line.text}`;
     } else {
@@ -326,6 +338,33 @@ function mergeLines(timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {
     }
   }
   return out;
+}
+
+/**
+ * Splits a line over 15 s at sentence ends into parts of about 12 s, sharing
+ * its time out by word count. A line with no sentence end stays whole.
+ */
+function splitLongLine(line: TimedTranscriptSegment): TimedTranscriptSegment[] {
+  const span = line.endMs - line.startMs;
+  if (span <= SPLIT_OVER_MS) return [line];
+  const sentences = line.text.match(/[^.?!]+[.?!]+["')\]]*\s*|[^.?!]+$/g)?.map((s) => s.trim()).filter(Boolean) ?? [];
+  if (sentences.length < 2) return [line];
+  const total = line.text.split(/\s+/).filter(Boolean).length;
+  const target = Math.max(1, Math.round((total * JOIN_MAX_MS) / span));
+  const parts: string[][] = [];
+  for (const sentence of sentences) {
+    const words = sentence.split(/\s+/);
+    const last = parts[parts.length - 1];
+    if (last && last.length + words.length <= target) last.push(...words);
+    else parts.push(words);
+  }
+  let before = 0;
+  return parts.map((words) => {
+    const startMs = line.startMs + Math.round((span * before) / total);
+    before += words.length;
+    const endMs = line.startMs + Math.round((span * before) / total);
+    return { ...line, startMs, endMs, text: words.join(" ") };
+  });
 }
 
 /** Line times from a verbose_json or diarized_json answer, in milliseconds. */
