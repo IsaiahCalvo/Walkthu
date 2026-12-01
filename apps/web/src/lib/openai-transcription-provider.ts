@@ -42,6 +42,12 @@ const TIMED_MODELS = new Set(["whisper-1"]);
 export const DEFAULT_OPENAI_TIMING_MODEL = "gpt-4o-transcribe-diarize";
 // Billed by tokens (audio in $6, text out $10 per million); hold $0.02 a minute.
 const TIMING_PER_MINUTE = 0.02;
+// The diarize model works at about half real speed (a 21-minute meeting took
+// over 10 minutes, Dec 1 2026), and the transcription runs inside one server
+// request. So it only runs on recordings up to 5 minutes, and the words never
+// wait on it more than 2.5 minutes; past either, lines get the even spread.
+const TIMING_MAX_SECONDS = 5 * 60;
+const TIMING_TIMEOUT_MS = 150_000;
 const TIMING_TOKEN_PRICES = { audioIn: 6, textIn: 2.5, out: 10 };
 
 // Whisper reads at most 224 tokens of prompt; keep the word list well under.
@@ -78,7 +84,7 @@ export async function transcribeWithOpenAi(
   const seconds = statedSeconds || input.blob.size / 4000;
   const holdSeconds = Math.max(seconds, input.blob.size / 1500);
   const costMicros = microsFor(seconds, perMinute);
-  const timingModel = timingModelFor(input.env, model);
+  const timingModel = seconds <= TIMING_MAX_SECONDS ? timingModelFor(input.env, model) : null;
   const timingPerMinute = timingModel ? TIMING_PER_MINUTE : 0;
 
   const settle = await (input.holdCredit ?? holdAiCredit)({
@@ -123,7 +129,7 @@ export async function transcribeWithOpenAi(
     return fetchBillableProvider({
       fetchImpl: input.fetchImpl,
       url: "https://api.openai.com/v1/audio/transcriptions",
-      timeoutMs: positiveInteger(input.env.WALKTHROUGH_OPENAI_TIMEOUT_MS, 5 * 60 * 1000),
+      timeoutMs: positiveInteger(input.env.WALKTHROUGH_OPENAI_TIMING_TIMEOUT_MS, TIMING_TIMEOUT_MS),
       init: {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}` },
@@ -141,6 +147,8 @@ export async function transcribeWithOpenAi(
           timingSpent = tokenMicros(raw.usage) ?? microsFor(seconds, timingPerMinute);
           return response.ok ? timedSegments(raw) : [];
         } catch {
+          // A timed-out call may still be billed; settle as if it was.
+          timingSpent = microsFor(seconds, timingPerMinute);
           return [];
         }
       })()
@@ -218,8 +226,9 @@ const wordKey = (word: string) => word.toLowerCase().replace(/[^a-z0-9]/g, "");
 /**
  * Lays one transcript's words onto another's line times. `text` has the
  * better words (gpt-transcribe); `timed` has the times (the diarize model).
- * Walks both word lists in order: each word takes the line of the next
- * matching timed word a short way ahead, else stays on the current line.
+ * Lines the two word lists up the way a diff does (fewest changes), so a run
+ * of words one model heard and the other dropped can't knock it out of step;
+ * each word takes the line of the timed word it lines up with.
  * Neighbouring lines from the same speaker less than 1.5 s apart become one.
  */
 export function alignWordsToTimes(text: string, timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {
@@ -234,33 +243,75 @@ export function alignWordsToTimes(text: string, timed: TimedTranscriptSegment[])
   });
   if (timedWords.length === 0) return [];
 
-  const LOOKAHEAD = 25;
+  const words = text.split(/\s+/).filter(Boolean);
+  const lineOf = matchWordLines(words.map(wordKey), timedWords);
   const groups: Array<{ line: number; words: string[] }> = [];
-  let cursor = 0;
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    const key = wordKey(word);
-    let line = timedWords[Math.min(cursor, timedWords.length - 1)].line;
-    if (key) {
-      for (let k = cursor; k < Math.min(timedWords.length, cursor + LOOKAHEAD); k++) {
-        if (timedWords[k].key === key) {
-          line = timedWords[k].line;
-          cursor = k + 1;
-          break;
-        }
-      }
-    }
-    // Never step back a line: a stray match behind keeps the current one.
+  words.forEach((word, i) => {
+    let line = lineOf[i];
+    // Never step back a line.
     const last = groups[groups.length - 1];
     if (last && line < last.line) line = last.line;
     if (last && last.line === line) last.words.push(word);
     else groups.push({ line, words: [word] });
-  }
+  });
   return groups.map((group) => ({
     startMs: lines[group.line].startMs,
     endMs: lines[group.line].endMs,
     text: group.words.join(" "),
     ...(lines[group.line].speaker ? { speaker: lines[group.line].speaker } : {}),
   }));
+}
+
+/**
+ * For each word key, the line of the timed word it lines up with (an edit-
+ * distance alignment). Words with no partner take the line of the last one
+ * that had a partner. Very long pairs (over 40 million cells) fall back to
+ * spreading the words in proportion, to keep memory small.
+ */
+function matchWordLines(keys: string[], timed: Array<{ key: string; line: number }>): number[] {
+  const n = keys.length;
+  const m = timed.length;
+  if (n * m > 40_000_000) {
+    return keys.map((_, i) => timed[Math.min(m - 1, Math.floor((i * m) / n))].line);
+  }
+  const back = new Uint8Array((n + 1) * (m + 1)); // 0 pair, 1 skip a word, 2 skip a timed word
+  let prev = new Uint32Array(m + 1).map((_, j) => j);
+  for (let j = 1; j <= m; j++) back[j] = 2;
+  for (let i = 1; i <= n; i++) {
+    const cur = new Uint32Array(m + 1);
+    cur[0] = i;
+    back[i * (m + 1)] = 1;
+    for (let j = 1; j <= m; j++) {
+      const pair = prev[j - 1] + (keys[i - 1] && keys[i - 1] === timed[j - 1].key ? 0 : 1);
+      const skipWord = prev[j] + 1;
+      const skipTimed = cur[j - 1] + 1;
+      if (pair <= skipWord && pair <= skipTimed) cur[j] = pair;
+      else if (skipWord <= skipTimed) {
+        cur[j] = skipWord;
+        back[i * (m + 1) + j] = 1;
+      } else {
+        cur[j] = skipTimed;
+        back[i * (m + 1) + j] = 2;
+      }
+    }
+    prev = cur;
+  }
+  const out = new Array<number>(n).fill(-1);
+  for (let i = n, j = m; i > 0; ) {
+    const step = j > 0 ? back[i * (m + 1) + j] : 1;
+    if (step === 0) {
+      out[i - 1] = timed[j - 1].line;
+      i--;
+      j--;
+    } else if (step === 1) i--;
+    else j--;
+  }
+  let line = timed[0].line;
+  for (let i = 0; i < n; i++) {
+    if (out[i] < 0) out[i] = line;
+    else line = out[i];
+  }
+  return out;
 }
 
 function mergeLines(timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {

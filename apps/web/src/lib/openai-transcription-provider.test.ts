@@ -302,6 +302,39 @@ describe("line times from a second pass", () => {
   });
 });
 
+describe("timing pass limits", () => {
+  it("skips the timing pass on a recording over 5 minutes", async () => {
+    const fetchImpl = okFetch();
+    await transcribeWithOpenAi({
+      blob: new Blob(["x"], { type: "audio/mp4" }),
+      env: timingEnv,
+      fetchImpl,
+      durationMs: 6 * 60_000,
+      holdCredit: async () => async () => {},
+    });
+    expect((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
+  });
+
+  it("settles the timing pass's cost when it times out", async () => {
+    const settled: number[] = [];
+    const fetchImpl = vi.fn(async (_url: string, init: RequestInit) => {
+      if ((init.body as FormData).get("model") !== "gpt-transcribe") throw new Error("aborted");
+      return { ok: true, json: async () => ({ text: "Camera one." }) };
+    }) as unknown as typeof fetch;
+    const result = await transcribeWithOpenAi({
+      blob: new Blob(["x"], { type: "audio/mp4" }),
+      env: timingEnv,
+      fetchImpl,
+      durationMs: 60_000,
+      holdCredit: async () => async (actual) => {
+        settled.push(actual);
+      },
+    });
+    expect(result).toMatchObject({ ok: true, text: "Camera one." });
+    expect(settled).toEqual([4500 + 20000]);
+  });
+});
+
 describe("alignWordsToTimes", () => {
   it("follows the timed words in order and never steps back a line", () => {
     const out = alignWordsToTimes("door camera one. lobby door two.", [
@@ -331,6 +364,19 @@ describe("alignWordsToTimes", () => {
     expect(out).toEqual([
       { startMs: 0, endMs: 3000, speaker: "A", text: "a b" },
       { startMs: 3200, endMs: 4000, speaker: "B", text: "c" },
+    ]);
+  });
+
+  it("stays in step when one side has a long run of words the other dropped", () => {
+    const chatter = Array.from({ length: 40 }, (_, i) => `um${i}`).join(" ");
+    const out = alignWordsToTimes("camera over the door. lobby speaker.", [
+      { startMs: 0, endMs: 9000, speaker: "A", text: chatter },
+      { startMs: 10000, endMs: 12000, speaker: "B", text: "camera over the door" },
+      { startMs: 20000, endMs: 21000, speaker: "A", text: "lobby speaker" },
+    ]);
+    expect(out).toEqual([
+      { startMs: 10000, endMs: 12000, speaker: "B", text: "camera over the door." },
+      { startMs: 20000, endMs: 21000, speaker: "A", text: "lobby speaker." },
     ]);
   });
 
