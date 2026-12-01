@@ -24,7 +24,12 @@ type UserPatch = {
   max_transcription_minutes?: number | null;
 };
 
-async function updateUserBillingMetadata(userId: string, patch: UserPatch) {
+// The patch may be worked out from the account as it stands, read here just
+// before the write, so a decision is never made from an old copy.
+async function updateUserBillingMetadata(
+  userId: string,
+  patchOrDecide: UserPatch | ((current: Record<string, unknown>) => UserPatch | null),
+) {
   const supabase = createSupabaseAdminClient();
   const { data, error } = await supabase.auth.admin.getUserById(userId);
   if (error || !data.user) {
@@ -32,6 +37,8 @@ async function updateUserBillingMetadata(userId: string, patch: UserPatch) {
   }
 
   const current = (data.user.app_metadata ?? {}) as Record<string, unknown>;
+  const patch = typeof patchOrDecide === "function" ? patchOrDecide(current) : patchOrDecide;
+  if (!patch) return;
   const { error: updateError } = await supabase.auth.admin.updateUserById(
     userId,
     {
@@ -96,6 +103,30 @@ function planPatchFromMetadata(metadata: Stripe.Metadata | undefined): Pick<
       metadata?.max_transcription_minutes,
     ),
   };
+}
+
+const FREE_PATCH: UserPatch = {
+  account_plan: "free",
+  billing_plan_id: "free",
+  cloud_transcription_minutes: 60,
+  max_transcription_minutes: 30,
+};
+
+/**
+ * What a subscription's Stripe status means for access (#545).
+ * - paid: active, trialing, and past_due (Stripe is still retrying the card,
+ *   as the company path's "past_due" already allows);
+ * - free: unpaid or paused, which still exist and can resume;
+ * - ended: canceled or incomplete_expired;
+ * - wait: incomplete, the first payment is still going through.
+ */
+function subscriptionAccess(
+  status: Stripe.Subscription.Status | string,
+): "paid" | "free" | "ended" | "wait" {
+  if (status === "active" || status === "trialing" || status === "past_due") return "paid";
+  if (status === "unpaid" || status === "paused") return "free";
+  if (status === "incomplete") return "wait";
+  return "ended";
 }
 
 async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
@@ -172,28 +203,56 @@ async function handleSubscriptionChanged(subscription: Stripe.Subscription) {
       })
       .eq("id", organizationId);
     if (error) throw new Error(error.message);
+
+    // The owner's own plan follows the company subscription too, so a missed
+    // checkout event can't leave them on a Kal Voe grant that ending the
+    // suite plan would take away while Enterprise bills (#545). When the
+    // company subscription ends, only an Enterprise plan is taken back.
+    const ownerId = userIdFromSubscription(subscription);
+    if (!ownerId) return;
+    const access = subscriptionAccess(subscription.status);
+    if (access === "wait") return;
+    await updateUserBillingMetadata(ownerId, (current) => {
+      if (access === "paid") {
+        return {
+          ...planPatchFromMetadata(subscription.metadata ?? undefined),
+          stripe_customer_id:
+            typeof subscription.customer === "string" ? subscription.customer : undefined,
+        };
+      }
+      if ((current.billing_plan_id ?? current.billingPlanId) !== "enterprise") return null;
+      return current.stripe_subscription_id === subscription.id
+        ? { ...FREE_PATCH, stripe_subscription_id: null }
+        : { ...FREE_PATCH };
+    });
     return;
   }
 
   const userId = userIdFromSubscription(subscription);
   if (!userId) return;
 
-  const active = ["active", "trialing"].includes(subscription.status);
-  const planPatch = active
-    ? planPatchFromMetadata(subscription.metadata ?? undefined)
-      : {
-        account_plan: "free" as AccountPlan,
-        billing_plan_id: "free" as BillingPlanId,
-        cloud_transcription_minutes: 60,
-        max_transcription_minutes: 30,
+  const access = subscriptionAccess(subscription.status);
+  if (access === "wait") return;
+  await updateUserBillingMetadata(userId, (current) => {
+    const customer =
+      typeof subscription.customer === "string" ? subscription.customer : undefined;
+    if (access === "paid") {
+      return {
+        ...planPatchFromMetadata(subscription.metadata ?? undefined),
+        stripe_customer_id: customer,
+        stripe_subscription_id: subscription.id,
       };
-  await updateUserBillingMetadata(userId, {
-    ...planPatch,
-    stripe_customer_id:
-      typeof subscription.customer === "string"
-        ? subscription.customer
-        : undefined,
-    stripe_subscription_id: active ? subscription.id : null,
+    }
+    // An old subscription ending (after a switch to a new one) must not
+    // take away the plan the account pays for now.
+    const currentSub = current.stripe_subscription_id;
+    if (typeof currentSub === "string" && currentSub !== subscription.id) return null;
+    return {
+      ...FREE_PATCH,
+      stripe_customer_id: customer,
+      // Unpaid and paused subscriptions still exist and can come back.
+      stripe_subscription_id: access === "free" ? subscription.id : null,
+    };
   });
 }
 
@@ -231,7 +290,10 @@ export async function POST(request: Request) {
     if (event.type === "checkout.session.completed") {
       await handleCheckoutCompleted(event.data.object);
     } else if (
+      event.type === "customer.subscription.created" ||
       event.type === "customer.subscription.updated" ||
+      event.type === "customer.subscription.paused" ||
+      event.type === "customer.subscription.resumed" ||
       event.type === "customer.subscription.deleted"
     ) {
       await handleSubscriptionChanged(event.data.object);
