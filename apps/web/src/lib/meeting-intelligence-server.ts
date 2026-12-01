@@ -192,7 +192,7 @@ async function tryCloudOpenAi(input: {
   const model =
     input.env.WALKTHROUGH_OPENAI_NOTES_MODEL ??
     input.env.WALKTHROUGH_GPT_SCHEMA_FALLBACK_MODEL ??
-    "gpt-4.1-mini";
+    DEFAULT_OPENAI_NOTES_MODEL;
   // USD per million tokens, from the model's list price unless set.
   const listPrice = OPENAI_TEXT_PRICES[model] ?? OPENAI_TEXT_PRICES["gpt-4.1-mini"];
   const priceIn = priceFromEnv(input.env.WALKTHROUGH_OPENAI_PRICE_IN, listPrice[0]);
@@ -311,12 +311,18 @@ export const OPENAI_TEXT_PRICES: Record<string, [number, number]> = {
   "gpt-6.2-sol": [2, 10],
 };
 
-// Thinking models take a reasoning effort; notes are a fixed-shape
-// summary, so they default to the lowest. Older models take none.
+// Picked on the bench walk (scripts/ai-bench, Dec 1 2026): gpt-6-luna with no
+// reasoning found every action item, decision and open question, made up no
+// owners or dates, and cost a fifth of gpt-4.1-mini.
+export const DEFAULT_OPENAI_NOTES_MODEL = "gpt-6-luna";
+
+// Thinking models take a reasoning effort; notes are a fixed-shape summary,
+// and "none" scored as well as "low" for less, so none is the default.
+// Older models take none at all.
 export function reasoningFor(model: string, raw: string | undefined): string | null {
   if (!/^(gpt-5|gpt-6|o\d)/.test(model)) return null;
   const effort = raw?.trim();
-  return effort && effort !== "default" ? effort : "low";
+  return effort && effort !== "default" ? effort : "none";
 }
 
 function openAiCostMicros(

@@ -24,9 +24,10 @@ const PRICE_PER_MINUTE: Record<string, number> = {
 
 export const DEFAULT_OPENAI_TRANSCRIBE_MODEL = "gpt-transcribe";
 
-// Models that can answer with line times (verbose_json + segment
-// timestamps). The 4o models answer plain json only.
-const TIMED_MODELS = new Set(["gpt-transcribe", "whisper-1"]);
+// Models that answer with line times (verbose_json + segment timestamps).
+// gpt-transcribe and the 4o models answer json or text only (checked live
+// Dec 1, 2026), so their lines are spread evenly instead.
+const TIMED_MODELS = new Set(["whisper-1"]);
 
 // Whisper reads at most 224 tokens of prompt; keep the word list well under.
 const MAX_HINT_PROMPT_CHARS = 700;

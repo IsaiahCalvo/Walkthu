@@ -153,7 +153,7 @@ describe("generateMeetingIntelligence", () => {
     });
 
     expect(result.provider).toBe("cloud");
-    expect(result.model).toBe("gpt-4.1-mini");
+    expect(result.model).toBe("gpt-6-luna");
     expect(result.insight.actionItems[0]?.evidenceQuote).toBe("Confirm access.");
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
       generationConfig: { maxOutputTokens: 2048 },
@@ -225,8 +225,9 @@ describe("generateMeetingIntelligence", () => {
     expect(result.provider).toBe("cloud");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("api.openai.com");
-    expect(holds[0]).toBeGreaterThan(2048 * 1.6);
-    expect(settled).toEqual([Math.ceil(1000 * 0.4 + 500 * 1.6)]);
+    // Default notes model gpt-6-luna: $0.10 in, $0.50 out per million tokens.
+    expect(holds[0]).toBeGreaterThan(2048 * 0.5);
+    expect(settled).toEqual([Math.ceil(1000 * 0.1 + 500 * 0.5)]);
   });
 
   it("never calls OpenAI once the month's credit is used up", async () => {
@@ -250,7 +251,8 @@ describe("generateMeetingIntelligence", () => {
 
 describe("notes model settings", () => {
   it("asks thinking models for the lowest effort unless told", () => {
-    expect(reasoningFor("gpt-6-luna", undefined)).toBe("low");
+    expect(reasoningFor("gpt-6-luna", undefined)).toBe("none");
+    expect(reasoningFor("gpt-6-luna", "low")).toBe("low");
     expect(reasoningFor("gpt-6-luna", "none")).toBe("none");
     expect(reasoningFor("gpt-4.1-mini", "low")).toBeNull();
   });
@@ -280,7 +282,7 @@ describe("notes model settings", () => {
     });
     expect(result.model).toBe("gpt-6-luna");
     const body = JSON.parse((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1].body as string);
-    expect(body.reasoning).toEqual({ effort: "low" });
+    expect(body.reasoning).toEqual({ effort: "none" });
     // 1000 in at $0.10 + 200 out at $0.50 per million = 200 micros.
     expect(settled).toEqual([200]);
   });

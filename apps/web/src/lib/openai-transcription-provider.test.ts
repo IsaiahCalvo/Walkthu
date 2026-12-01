@@ -43,8 +43,9 @@ describe("transcribeWithOpenAi", () => {
     const [url, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://api.openai.com/v1/audio/transcriptions");
     expect((init.body as FormData).get("model")).toBe("gpt-transcribe");
-    expect((init.body as FormData).get("response_format")).toBe("verbose_json");
-    expect((init.body as FormData).get("timestamp_granularities[]")).toBe("segment");
+    // gpt-transcribe answers json or text only, so it gets no line-times ask.
+    expect((init.body as FormData).get("response_format")).toBe("json");
+    expect((init.body as FormData).get("timestamp_granularities[]")).toBeNull();
   });
 
   it("holds for the longest audio the file could hold when it says less", async () => {
@@ -126,6 +127,8 @@ describe("transcribeWithOpenAi", () => {
 });
 
 describe("line times and word hints", () => {
+  const whisperEnv = { ...env, WALKTHROUGH_OPENAI_TRANSCRIBE_MODEL: "whisper-1" };
+
   it("returns each line's real start and end", async () => {
     const fetchImpl = vi.fn(async () => ({
       ok: true,
@@ -140,7 +143,7 @@ describe("line times and word hints", () => {
     })) as unknown as typeof fetch;
     const result = await transcribeWithOpenAi({
       blob: new Blob(["x"], { type: "audio/mp4" }),
-      env,
+      env: whisperEnv,
       fetchImpl,
       holdCredit: async () => async () => {},
     });
@@ -168,13 +171,14 @@ describe("line times and word hints", () => {
     }) as unknown as typeof fetch;
     const result = await transcribeWithOpenAi({
       blob: new Blob(["x"], { type: "audio/mp4" }),
-      env,
+      env: whisperEnv,
       fetchImpl,
       holdCredit: async () => async () => {},
     });
     expect(result).toMatchObject({ ok: true, text: "Camera one." });
     expect(result.ok && "segments" in result).toBe(false);
     expect(bodies.map((body) => body.get("response_format"))).toEqual(["verbose_json", "json"]);
+    expect(bodies[0].get("timestamp_granularities[]")).toBe("segment");
   });
 
   it("keeps plain json for the older 4o models", async () => {
