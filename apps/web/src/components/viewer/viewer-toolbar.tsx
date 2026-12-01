@@ -694,7 +694,7 @@ export function ViewerToolbar({
       data-readonly={isReadonly ? "true" : "false"}
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
-      <div className="grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 max-sm:h-12 max-sm:gap-1 max-sm:px-1.5 pointer-coarse:h-12">
+      <div className="viewer-toolbar-grid grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 max-sm:h-12 max-sm:gap-1 max-sm:px-1.5 pointer-coarse:h-12">
         <div className="flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
@@ -707,7 +707,7 @@ export function ViewerToolbar({
         <div
           ref={toolRowRef}
           style={toolRowStyle}
-          className="flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="viewer-tool-row-scroller flex h-full min-w-0 items-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <div
             data-testid="viewer-tool-row"
