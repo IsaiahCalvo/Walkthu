@@ -6,6 +6,7 @@ import {
   suiteKeyConfigured,
   suitePlanPatch,
 } from "@/lib/kalvoe-suite";
+import { reconcileUserPlan, walkthruStripeStanding } from "@/lib/walkthru-stripe-sync";
 
 export const runtime = "nodejs";
 
@@ -53,11 +54,34 @@ export async function POST() {
     return NextResponse.json({ ok: true, changed: false, apps: status.apps });
   }
 
+  // Supabase can't write "only if unchanged", so Walkthru's own Stripe is
+  // the referee. Before taking a plan back, and after any write, a paid
+  // Walkthru subscription wins: its plan is set from Stripe. A webhook that
+  // saves a plan while this runs is either seen by the check after the
+  // write, or writes after it (#545).
+  const email = data.user.email.toLowerCase();
+  const standing = () =>
+    walkthruStripeStanding(user.id, { email, customerIds: [current.stripe_customer_id as string | undefined] });
+  if (decision.kind === "revoke") {
+    const before = await standing();
+    if (before === "unknown") {
+      return NextResponse.json({ ok: true, changed: false, apps: status.apps });
+    }
+    if (before === "paid") {
+      const result = await reconcileUserPlan(user.id);
+      return NextResponse.json({ ok: true, changed: result.changed, plan: "walkthru", apps: status.apps });
+    }
+  }
+
   const { error: updateError } = await admin.auth.admin.updateUserById(user.id, {
     app_metadata: { ...current, ...decision.patch },
   });
   if (updateError) {
     return NextResponse.json({ ok: false, reason: "Could not update your plan." }, { status: 500 });
+  }
+  if ((await standing()) === "paid") {
+    await reconcileUserPlan(user.id);
+    return NextResponse.json({ ok: true, changed: true, plan: "walkthru", apps: status.apps });
   }
   return NextResponse.json({ ok: true, changed: true, plan: decision.kind, apps: status.apps });
 }
