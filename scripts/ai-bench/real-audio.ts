@@ -11,6 +11,11 @@
 //     -F file=@walk.webm -F model=gpt-4o-transcribe-diarize -F response_format=diarized_json \
 //     -F chunking_strategy=auto -F stream=true > saved.sse
 //
+// Every run saves the app's words as <audio>.words.txt. To re-score a change
+// to the line join for free (no key, no calls), pass those words back with
+// the saved diarize answer and an answer key:
+//   npm run bench:ai:real -- <audio> --words saved.words.txt --diarized saved.sse --truth key.json --no-notes
+//
 // With --truth (every word's time and speaker, as ami-truth.mjs writes), plain
 // code scores word errors, line times and speakers. Without it, line times are
 // spot-checked: a few lines' clips are cut at the times given and transcribed
@@ -38,8 +43,9 @@ const opt = (name: string) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const audioPath = args.find((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
-const key = process.env.OPENAI_API_KEY;
-if (!key || !audioPath) {
+const key = process.env.OPENAI_API_KEY ?? "";
+const offline = Boolean(opt("words") && opt("diarized") && opt("truth") && args.includes("--no-notes"));
+if ((!key && !offline) || !audioPath) {
   console.error("usage: OPENAI_API_KEY=... real-audio.ts <audio> [--truth words.json]");
   process.exit(2);
 }
@@ -205,7 +211,9 @@ async function judgeNotes(transcript: string, notes: unknown) {
 
 // ---------- run ----------
 const started = Date.now();
-const out = await transcribeWithOpenAi({
+const out = opt("words")
+  ? ({ ok: true, text: readFileSync(opt("words")!, "utf8"), segments: [] } as const)
+  : await transcribeWithOpenAi({
   blob: audio,
   env: { OPENAI_API_KEY: key, WALKTHROUGH_OPENAI_TIMING_MODEL: opt("diarized") ? "off" : "on" },
   fetchImpl: fetch,
@@ -218,6 +226,7 @@ if (!out.ok) {
   process.exit(1);
 }
 const seconds = +((Date.now() - started) / 1000).toFixed(0);
+if (!opt("words")) writeFileSync(`${audioPath}.words.txt`, out.text);
 function savedSegments(file: string): Line[] {
   const raw = readFileSync(file, "utf8");
   const segments = raw.trimStart().startsWith("{")
@@ -239,6 +248,7 @@ const times = {
   minutes: +minutes.toFixed(1),
   secondsToTranscribe: seconds,
   lines: timed.length,
+  longestLineSeconds: +(Math.max(0, ...timed.map((l) => l.endMs - l.startMs)) / 1000).toFixed(1),
   speakerLabels: new Set(timed.map((l) => l.speaker).filter(Boolean)).size,
   withTimingPass: truth ? scoreWithTruth(timed, truth) : await spotCheck(timed),
   evenSpread: truth ? scoreWithTruth(even, truth) : await spotCheck(even),
@@ -258,7 +268,8 @@ const notesEnv = {
   WALKTHROUGH_OPENAI_NOTES_REASONING: "none",
 };
 const notes: Record<string, unknown> = {};
-for (const [name, transcript] of [["plain text", out.text], ["with speaker labels", labelled]] as const) {
+const notesRuns = args.includes("--no-notes") ? [] : ([["plain text", out.text], ["with speaker labels", labelled]] as const);
+for (const [name, transcript] of notesRuns) {
   const result = await generateMeetingIntelligence({ transcript, mode: "cloud", env: notesEnv, fetchImpl: fetch, holdCredit: noCredit });
   notes[name] = result.provider === "cloud" ? await judgeNotes(labelled, result.insight) : { error: "no cloud answer" };
 }

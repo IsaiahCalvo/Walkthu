@@ -52,13 +52,23 @@ word's time and speaker marked by hand; `ami-truth.mjs` builds the key):
 
 | Lines from | Words in the right time (within 1 s) | Line start off by | Words with the right speaker |
 | --- | --- | --- | --- |
-| Timing pass, diff-style join | 99% | 0.9 s | 96% |
+| Timing pass, diff-style join, lines up to 12 s | 99% | 1.0 s | 96% |
+| Timing pass, diff-style join, no line cap | 99% | 0.9 s | 96% |
 | Timing pass, old greedy join | 13% | 82.5 s | 57% |
 | Even spread | 6% | 64 s | - |
 
 The diarize model took 11 minutes for the 21-minute meeting (streamed; a
 plain request is cut off at 5 minutes), about $0.02 a minute. That is why the
 app runs it only on recordings up to 5 minutes for now.
+
+A public 3.6-minute site survey (one person talking, YouTube) came out as 3
+lines of about 70 s each before the 12 s line cap, so tapping a line jumped to
+the start of a minute-long stretch. Lines now join only up to 12 s, and a line
+still over 15 s splits at sentence ends. Spot check on that recording: 65% of
+a line's words heard at its stated time, against 51% for the even spread. With
+speaker labels, the notes caught its one action item and one open question;
+from plain text they caught neither. Cost: 1.6 cents for the words, 6 cents for
+the timing pass.
 
 Notes (from the gpt-transcribe transcript with hints, graded by gpt-6.2-sol):
 

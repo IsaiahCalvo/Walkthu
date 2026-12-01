@@ -380,6 +380,32 @@ describe("alignWordsToTimes", () => {
     ]);
   });
 
+  it("stops joining one speaker's lines at 12 s", () => {
+    const timed = Array.from({ length: 10 }, (_, i) => ({ startMs: i * 4000, endMs: i * 4000 + 3500, speaker: "A", text: `w${i}` }));
+    const out = alignWordsToTimes(timed.map((t) => t.text).join(" "), timed);
+    expect(out.map((line) => [line.startMs, line.endMs])).toEqual([
+      [0, 11500],
+      [12000, 23500],
+      [24000, 35500],
+      [36000, 39500],
+    ]);
+  });
+
+  it("splits a line over 15 s at sentence ends, sharing its time by words", () => {
+    const text = "One two three four. Five six seven eight. Nine ten eleven twelve.";
+    const out = alignWordsToTimes(text, [{ startMs: 0, endMs: 36000, speaker: "A", text }]);
+    expect(out).toEqual([
+      { startMs: 0, endMs: 12000, speaker: "A", text: "One two three four." },
+      { startMs: 12000, endMs: 24000, speaker: "A", text: "Five six seven eight." },
+      { startMs: 24000, endMs: 36000, speaker: "A", text: "Nine ten eleven twelve." },
+    ]);
+  });
+
+  it("keeps a long line with no sentence end whole", () => {
+    const out = alignWordsToTimes("a b c d", [{ startMs: 0, endMs: 30000, text: "a b c d" }]);
+    expect(out).toEqual([{ startMs: 0, endMs: 30000, text: "a b c d" }]);
+  });
+
   it("gives nothing when there are no times", () => {
     expect(alignWordsToTimes("Camera one.", [])).toEqual([]);
   });
