@@ -919,7 +919,9 @@
 /* Survey PenTypePicker (Basic / Pro / Calligraphy three round tiles). */
 .pen-types {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* minmax(0, ...): a tile never grows past its third, so a long line wraps
+     inside it instead of running off the card ("Dynamic widt", #515). */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 .pen-types-popover {
@@ -928,6 +930,7 @@
   max-width: min(348px, calc(100vw - 24px));
 }
 .pen-types__tile {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -961,9 +964,16 @@
   font-weight: 600;
   font-size: 12px;
 }
+.pen-types__name,
+.pen-types__sub {
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .pen-types__sub {
   opacity: 0.7;
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.25;
   font-size: 11px;
 }
 /* suite-match: the pen menu fits its 280px card, so no tile is clipped,

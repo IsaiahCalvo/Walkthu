@@ -4645,9 +4645,13 @@ function PageStrokeOverlay({
           // SVG receives the click on a path). Otherwise pass through to
           // PinLayer / smart-delete.
           pointerEvents: rootPointerEvents,
-          // Pen/highlighter: crosshair cursor matches place-node UX.
+          // Pen/highlighter: crosshair cursor matches place-node UX. The Text
+          // tool shows an I-beam, as Survey's does, so it reads as "type
+          // here" (#521).
           cursor:
-            isDrawingToolActive ||
+            activeTool === "text"
+              ? "text"
+              : isDrawingToolActive ||
             isShapeToolActive ||
             isPathToolActive ||
             isTextToolActive

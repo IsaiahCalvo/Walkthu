@@ -849,6 +849,7 @@ function StampControl({
                 role="option"
                 aria-selected={choice.text === text}
                 data-stamp-preset={text}
+                data-tip={text}
                 onClick={() => {
                   setStampChoice({ text });
                   setOpen(false);
@@ -865,7 +866,9 @@ function StampControl({
             ))}
           </div>
           <div className="mb-1.5 mt-3 px-1 text-[11px] font-medium text-[var(--text-muted)]">Review stamps</div>
-          <div role="listbox" aria-label="Review stamps" className="grid grid-cols-2 gap-1.5">
+          {/* One per row: review stamps are long ("FOR INFORMATION ONLY") and
+              were cut to "FOR INFORMATI…" two to a row (#516). */}
+          <div role="listbox" aria-label="Review stamps" className="grid grid-cols-1 gap-1.5">
             {REVIEW_STAMP_PRESETS.map((text) => (
               <button
                 key={`review-${text}`}
@@ -873,6 +876,7 @@ function StampControl({
                 role="option"
                 aria-selected={choice.text === text}
                 data-review-stamp-preset={text}
+                data-tip={text}
                 onClick={() => {
                   setStampChoice({ text });
                   setOpen(false);
@@ -899,6 +903,7 @@ function StampControl({
                       role="option"
                       aria-selected={choice.text === text}
                       data-custom-stamp={text}
+                      data-tip={text}
                       onClick={() => {
                         setStampChoice({ text });
                         setOpen(false);
