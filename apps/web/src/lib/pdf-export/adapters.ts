@@ -25,6 +25,13 @@ import {
   measureFreeTextRequiredHeightPt,
   rotatedTextAppearance,
 } from "./rotated-text-appearance";
+import {
+  canEncodeWinAnsi,
+  firstGrapheme,
+  measureNodeLabelLines,
+  unicodeNodeLabelImage,
+  unicodePinBadgeImage,
+} from "./unicode-text-appearance";
 import type { PDFDocument, PDFPage, PDFRef } from "pdf-lib";
 import { measureLabelPt } from "@/lib/measure/measure-scale";
 import { stampLayout, stampTextWidth } from "@/lib/stamp-layout";
@@ -571,14 +578,21 @@ export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
     const width = geometryRect.x2 - geometryRect.x1;
     const height = geometryRect.y2 - geometryRect.y1;
     const circlePath = ellipseAppearancePath(left, bottom, width, height);
-    const badge = annotation.pinMarker.badgeText?.trim().slice(0, 1).toUpperCase() ?? "";
+    const rawBadge = firstGrapheme(annotation.pinMarker.badgeText ?? "");
+    const badge = canEncodeWinAnsi(rawBadge) ? rawBadge.toUpperCase() : rawBadge;
+    const badgeNeedsUnicode = badge.length > 0 && !canEncodeWinAnsi(badge);
     const { u, v } = displayBasisInPdf(media, rotation, display);
     const centerLocalX = left + width / 2;
     const centerLocalY = bottom + height / 2;
     const badgeFontPt = Math.max(7.5, diameterPt * 0.56);
+    const badgeImage = badgeNeedsUnicode
+      ? unicodePinBadgeImage(pdfDoc, badge, diameterPt, badgeFontPt)
+      : null;
     const badgeGlyphWidth = helveticaWidth(badge || "W", badgeFontPt) * 1.06;
     const badgeOriginX = centerLocalX - u.x * (badgeGlyphWidth / 2) - v.x * (badgeFontPt * 0.35);
     const badgeOriginY = centerLocalY - u.y * (badgeGlyphWidth / 2) - v.y * (badgeFontPt * 0.35);
+    const badgeImageBlX = centerLocalX - u.x * (diameterPt / 2) - v.x * (diameterPt / 2);
+    const badgeImageBlY = centerLocalY - u.y * (diameterPt / 2) - v.y * (diameterPt / 2);
     const innerDotR = radiusPt * 0.28;
     const innerDotPath = ellipseAppearancePath(
       centerLocalX - innerDotR,
@@ -586,6 +600,7 @@ export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
       innerDotR * 2,
       innerDotR * 2,
     );
+    const useVectorBadge = badge.length > 0 && !badgeNeedsUnicode;
     const bodyCommands = [
       // White halo ring keeps colored pins legible on dark or busy plans.
       `${pdfNumberToken(strokeWidth)} w`,
@@ -593,16 +608,18 @@ export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
       `${fill.map(pdfNumberToken).join(" ")} rg`,
       circlePath,
       "B",
-      badge
-        ? [
-            "BT",
-            `/HelvB ${pdfNumberToken(badgeFontPt)} Tf`,
-            "1 1 1 rg",
-            `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${pdfNumberToken(badgeOriginX)} ${pdfNumberToken(badgeOriginY)} Tm`,
-            `${winAnsiHex(badge)} Tj`,
-            "ET",
-          ].join("\n")
-        : ["1 1 1 rg", innerDotPath, "f"].join("\n"),
+      badgeImage
+        ? `q ${[u.x * diameterPt, u.y * diameterPt, v.x * diameterPt, v.y * diameterPt, badgeImageBlX, badgeImageBlY].map(pdfNumberToken).join(" ")} cm /Glyphs Do Q`
+        : useVectorBadge
+          ? [
+              "BT",
+              `/HelvB ${pdfNumberToken(badgeFontPt)} Tf`,
+              "1 1 1 rg",
+              `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${pdfNumberToken(badgeOriginX)} ${pdfNumberToken(badgeOriginY)} Tm`,
+              `${winAnsiHex(badge)} Tj`,
+              "ET",
+            ].join("\n")
+          : ["1 1 1 rg", innerDotPath, "f"].join("\n"),
     ].join("\n");
     const appearance = pdfDoc.context.register(
       pdfDoc.context.flateStream(`q\n/GS0 gs\n${bodyCommands}\nQ\n`, {
@@ -615,18 +632,20 @@ export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
           ExtGState: {
             GS0: { Type: "ExtGState", CA: opacity, ca: opacity },
           },
-          ...(badge
-            ? {
-                Font: {
-                  HelvB: {
-                    Type: "Font",
-                    Subtype: "Type1",
-                    BaseFont: "Helvetica-Bold",
-                    Encoding: "WinAnsiEncoding",
+          ...(badgeImage
+            ? { XObject: { Glyphs: badgeImage } }
+            : useVectorBadge
+              ? {
+                  Font: {
+                    HelvB: {
+                      Type: "Font",
+                      Subtype: "Type1",
+                      BaseFont: "Helvetica-Bold",
+                      Encoding: "WinAnsiEncoding",
+                    },
                   },
-                },
-              }
-            : {}),
+                }
+              : {}),
         },
       }),
     );
@@ -639,7 +658,7 @@ export const adaptCircle: Adapter<ExportCircle> = (annotation, ctx) => {
       Border: borderArray(strokeWidth),
       RD: rectDifferences(rect, geometryRect),
       CA: opacity,
-      Contents: pdfString(badge),
+      Contents: pdfTextString(badge),
       NM: pdfString(annotationName(annotation.id)),
       P: page.ref,
       F: 4,
@@ -920,11 +939,18 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     const gapPt = 4;
     const marginPt = 4;
 
-    const lineWidths = lines.map((line, index) =>
-      index === 0
+    const needsUnicode = lines.some((line) => !canEncodeWinAnsi(line));
+    const measuredWidths = needsUnicode
+      ? measureNodeLabelLines(lines, titleFontPt, subFontPt)
+      : null;
+    const lineWidths = lines.map((line, index) => {
+      if (measuredWidths && Number.isFinite(measuredWidths[index])) {
+        return measuredWidths[index]! * (index === 0 ? 1.04 : 1);
+      }
+      return index === 0
         ? helveticaWidth(line, titleFontPt) * 1.08
-        : helveticaWidth(line, subFontPt),
-    );
+        : helveticaWidth(line, subFontPt);
+    });
     const maxLineWidth = Math.max(...lineWidths);
     const boxW = Math.min(
       Math.max(titleFontPt * 5, display.widthPt * 0.38),
@@ -966,22 +992,50 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
     const local = (pt: { x: number; y: number }) =>
       `${pdfNumberToken(pt.x - rect.x1)} ${pdfNumberToken(pt.y - rect.y1)}`;
 
-    const textCommands = lines.map((line, index) => {
-      const size = index === 0 ? titleFontPt : subFontPt;
-      const fontName = index === 0 ? "HelvB" : "Helv";
-      const rgb = index === 0 ? color : subColor;
-      // Display Y increases downward; place each line baseline cleanly inside the box.
-      const baselineDisplayY = top + padY + index * lineHeight + size * 0.88;
-      const origin = toPdf(left + padX, baselineDisplayY);
-      return [
-        "BT",
-        `/${fontName} ${pdfNumberToken(size)} Tf`,
-        `${rgb.map(pdfNumberToken).join(" ")} rg`,
-        `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${local(origin)} Tm`,
-        `${winAnsiHex(line)} Tj`,
-        "ET",
-      ].join("\n");
-    });
+    const unicodeImage = needsUnicode
+      ? unicodeNodeLabelImage(pdfDoc, {
+          lines,
+          widthPt: boxW,
+          heightPt: boxH,
+          titleFontPt,
+          subFontPt,
+          lineHeightPt: lineHeight,
+          padX,
+          padY,
+          titleColor: annotation.color,
+          subColor: "rgb(56, 64, 82)",
+        })
+      : null;
+
+    const textCommands = unicodeImage
+      ? [
+          `q ${[
+            u.x * boxW,
+            u.y * boxW,
+            v.x * boxH,
+            v.y * boxH,
+            corners[0]!.x - rect.x1,
+            corners[0]!.y - rect.y1,
+          ]
+            .map(pdfNumberToken)
+            .join(" ")} cm /Glyphs Do Q`,
+        ]
+      : lines.map((line, index) => {
+          const size = index === 0 ? titleFontPt : subFontPt;
+          const fontName = index === 0 ? "HelvB" : "Helv";
+          const rgb = index === 0 ? color : subColor;
+          // Display Y increases downward; place each line baseline cleanly inside the box.
+          const baselineDisplayY = top + padY + index * lineHeight + size * 0.88;
+          const origin = toPdf(left + padX, baselineDisplayY);
+          return [
+            "BT",
+            `/${fontName} ${pdfNumberToken(size)} Tf`,
+            `${rgb.map(pdfNumberToken).join(" ")} rg`,
+            `${[u.x, u.y, v.x, v.y].map(pdfNumberToken).join(" ")} ${local(origin)} Tm`,
+            `${winAnsiHex(line)} Tj`,
+            "ET",
+          ].join("\n");
+        });
 
     const boxPath = [
       `${local(corners[0]!)} m`,
@@ -1014,20 +1068,24 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
             GS0: { Type: "ExtGState", CA: opacity, ca: fillOpacity },
             GS1: { Type: "ExtGState", CA: opacity, ca: opacity },
           },
-          Font: {
-            HelvB: {
-              Type: "Font",
-              Subtype: "Type1",
-              BaseFont: "Helvetica-Bold",
-              Encoding: "WinAnsiEncoding",
-            },
-            Helv: {
-              Type: "Font",
-              Subtype: "Type1",
-              BaseFont: "Helvetica",
-              Encoding: "WinAnsiEncoding",
-            },
-          },
+          ...(unicodeImage
+            ? { XObject: { Glyphs: unicodeImage } }
+            : {
+                Font: {
+                  HelvB: {
+                    Type: "Font",
+                    Subtype: "Type1",
+                    BaseFont: "Helvetica-Bold",
+                    Encoding: "WinAnsiEncoding",
+                  },
+                  Helv: {
+                    Type: "Font",
+                    Subtype: "Type1",
+                    BaseFont: "Helvetica",
+                    Encoding: "WinAnsiEncoding",
+                  },
+                },
+              }),
         },
       }),
     );
@@ -1036,7 +1094,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
       Type: "Annot",
       Subtype: "FreeText",
       Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
-      Contents: pdfString(annotation.value),
+      Contents: pdfTextString(annotation.value),
       DA: pdfString(
         [
           `/HelvB ${pdfNumberToken(titleFontPt)} Tf`,
@@ -1281,7 +1339,7 @@ export const adaptText: Adapter<ExportText> = (annotation, ctx) => {
         : {}),
     Rect: [rect.x1, rect.y1, rect.x2, rect.y2],
     ...(annotation.corners ? rotatedTextAppearance(annotation, ctx) : styledAppearance ?? {}),
-    Contents: annotation.corners ? PDFHexString.fromText(annotation.value) : pdfString(annotation.value),
+    Contents: annotation.corners ? PDFHexString.fromText(annotation.value) : pdfTextString(annotation.value),
     // DA names one of the standard fonts and, when the box has a border,
     // its color as the stroke color.
     DA: pdfString(
@@ -1329,8 +1387,16 @@ const HELVETICA_WIDTHS: Record<string, number> = {
 
 function helveticaWidth(text: string, sizePt: number): number {
   let units = 0;
-  for (const char of text) units += HELVETICA_WIDTHS[char] ?? 556;
+  for (const char of text) {
+    const code = char.codePointAt(0) ?? 0;
+    units += HELVETICA_WIDTHS[char] ?? (code > 0xff ? 1100 : 556);
+  }
   return (units * sizePt) / 1000;
+}
+
+/** Encodes WinAnsi text as a PDF literal string and Unicode/emoji as UTF-16BE hex. */
+function pdfTextString(value: string) {
+  return canEncodeWinAnsi(value) ? pdfString(value) : PDFHexString.fromText(value);
 }
 
 /** WinAnsi bytes as a PDF hex string; readings only hold ASCII and ². */

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { MAX_TEMPLATE_NAME_LENGTH } from "@/lib/template-name-validation";
 import type { TemplateRecord } from "@/lib/walkthroughs";
 
 type TemplateEditorHeaderProps = {
@@ -20,6 +21,9 @@ export function TemplateEditorHeader({
   onCommitRename,
   onCancelRename,
 }: TemplateEditorHeaderProps) {
+  const trimmedRenameLength = renameDraft.trim().length;
+  const renameTooLong = trimmedRenameLength > MAX_TEMPLATE_NAME_LENGTH;
+
   return (
     <div
       className="flex items-start justify-between gap-4 border-b px-5 py-4"
@@ -27,31 +31,42 @@ export function TemplateEditorHeader({
     >
       <div className="min-w-0">
         {renaming ? (
-          <input
-            autoFocus
-            onFocus={(event) => event.currentTarget.select()}
-            value={renameDraft}
-            onChange={(event) => onRenameDraftChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                onCommitRename(renameDraft);
-              } else if (event.key === "Escape") {
-                onCancelRename();
+          <>
+            <input
+              autoFocus
+              onFocus={(event) => event.currentTarget.select()}
+              value={renameDraft}
+              onChange={(event) => onRenameDraftChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  onCommitRename(renameDraft);
+                } else if (event.key === "Escape") {
+                  onCancelRename();
+                }
+              }}
+              onBlur={() => onCommitRename(renameDraft)}
+              aria-invalid={renameTooLong || undefined}
+              className="inline-block w-auto max-w-full origin-left bg-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] focus:outline-none"
+              style={
+                {
+                  borderBottom: `1px solid ${renameTooLong ? "var(--destructive)" : "var(--accent)"}`,
+                  color: "var(--ink)",
+                  fieldSizing: "content",
+                  minWidth: "1ch",
+                  transform: "scale(1.04)",
+                } as CSSProperties & { fieldSizing?: "content" | "fixed" }
               }
-            }}
-            onBlur={() => onCommitRename(renameDraft)}
-            maxLength={80}
-            className="inline-block w-auto origin-left bg-transparent p-0 pb-[2px] text-[22px] font-bold leading-[1.2] tracking-[-0.6px] focus:outline-none"
-            style={
-              {
-                borderBottom: "1px solid var(--accent)",
-                color: "var(--ink)",
-                fieldSizing: "content",
-                minWidth: "1ch",
-                transform: "scale(1.04)",
-              } as CSSProperties & { fieldSizing?: "content" | "fixed" }
-            }
-          />
+            />
+            {renameTooLong ? (
+              <p
+                role="status"
+                className="mt-1 text-[11px]"
+                style={{ color: "var(--danger-text)" }}
+              >
+                Template name is too long ({trimmedRenameLength}/{MAX_TEMPLATE_NAME_LENGTH} chars).
+              </p>
+            ) : null}
+          </>
         ) : (
           <div className="flex min-w-0 items-center gap-1 max-sm:items-start">
             <h2

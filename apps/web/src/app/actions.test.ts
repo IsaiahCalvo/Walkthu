@@ -153,6 +153,7 @@ type LookupQuery = {
   order: ReturnType<typeof vi.fn>;
   limit: ReturnType<typeof vi.fn>;
   maybeSingle: typeof mockMaybeSingle;
+  then: (resolve: (value: { data: unknown[]; error: null }) => unknown) => unknown;
 };
 const mockLookupQuery = {} as LookupQuery;
 mockLookupQuery.eq = vi.fn(() => mockLookupQuery);
@@ -160,6 +161,7 @@ mockLookupQuery.is = vi.fn(() => mockLookupQuery);
 mockLookupQuery.order = vi.fn(() => mockLookupQuery);
 mockLookupQuery.limit = vi.fn(() => mockLookupQuery);
 mockLookupQuery.maybeSingle = mockMaybeSingle;
+mockLookupQuery.then = (resolve) => resolve({ data: [], error: null });
 const mockLookupSelect = vi.fn(() => mockLookupQuery);
 
 const mockActiveRecordingMaybeSingle = vi.fn(async () => ({

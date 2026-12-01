@@ -16,6 +16,7 @@ describe("template node appearance", () => {
 
   it("derives glyphs from custom glyph, icon, or name", () => {
     expect(glyphFor("Alarm")).toBe("A");
+    expect(glyphFor("🚧📷 Edge1130b")).toBe("🚧");
     expect(resolveNodeGlyph({ iconSignedUrl: "/icon.png", name: "Alarm" })).toEqual({
       kind: "icon",
       url: "/icon.png",

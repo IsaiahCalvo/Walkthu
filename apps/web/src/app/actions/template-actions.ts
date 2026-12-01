@@ -12,6 +12,11 @@ import {
   removeWalkthroughStorageObject,
   validateUploadedWalkthroughObject,
 } from "@/lib/uploaded-object-validation";
+import {
+  duplicateCategoryNameReason,
+  normalizeCategoryName,
+  validateTemplateOrCategoryName,
+} from "@/lib/template-name-validation";
 
 export type CreateTemplateResult =
   { ok: true; templateId: string } | { ok: false; reason: string };
@@ -100,12 +105,12 @@ const ALLOWED_NODE_TYPE_ICON_MIME = new Set([
   "image/heif",
 ]);
 
-function cleanName(value: string, label: string): string | { reason: string } {
-  const trimmed = value.trim();
-  if (!trimmed) return { reason: `${label} cannot be blank.` };
-  if (trimmed.length > 80)
-    return { reason: `${label} is too long (max 80 chars).` };
-  return trimmed;
+function cleanName(
+  value: string,
+  label: "Template name" | "Category name",
+): string | { reason: string } {
+  const checked = validateTemplateOrCategoryName(value, label);
+  return checked.ok ? checked.value : { reason: checked.reason };
 }
 
 function cleanOptionalColor(
@@ -624,21 +629,33 @@ export async function createTemplateNodeTypeAction(input: {
     return { ok: false, reason: templateErr?.message ?? "Template not found." };
   }
 
-  const { data: lastNodeType, error: sortErr } = await supabase
+  const { data: existingNodeTypes, error: sortErr } = await supabase
     .from("node_types")
-    .select("sort_order")
+    .select("id,name,sort_order")
     .eq("template_id", input.templateId)
     .eq("owner_id", user.id)
     .is("walkthrough_id", null)
     .is("deleted_at", null)
     .order("sort_order", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .order("created_at", { ascending: false });
   if (sortErr) return { ok: false, reason: sortErr.message };
-  const sortOrder =
-    ((lastNodeType as { sort_order: number | null } | null)?.sort_order ?? -1) +
-    1;
+  const existingRows =
+    (existingNodeTypes as Array<{
+      id: string;
+      name: string | null;
+      sort_order: number | null;
+    }> | null) ?? [];
+  const normalizedName = normalizeCategoryName(name);
+  if (
+    existingRows.some(
+      (row) =>
+        typeof row.name === "string" &&
+        normalizeCategoryName(row.name) === normalizedName,
+    )
+  ) {
+    return { ok: false, reason: duplicateCategoryNameReason(name) };
+  }
+  const sortOrder = (existingRows[0]?.sort_order ?? -1) + 1;
 
   const { data, error } = await supabase
     .from("node_types")
@@ -685,7 +702,7 @@ export async function updateTemplateNodeTypeAction(input: {
   if (!input.nodeTypeId) return { ok: false, reason: "Missing category." };
   const { data: nodeType, error: lookupError } = await supabase
     .from("node_types")
-    .select("id,owner_id,walkthrough_id")
+    .select("id,owner_id,walkthrough_id,template_id")
     .eq("id", input.nodeTypeId)
     .is("deleted_at", null)
     .maybeSingle();
@@ -708,6 +725,28 @@ export async function updateTemplateNodeTypeAction(input: {
   if (input.name !== undefined) {
     const name = cleanName(input.name, "Category name");
     if (typeof name !== "string") return { ok: false, reason: name.reason };
+    if (nodeType.template_id && !nodeType.walkthrough_id) {
+      const { data: siblings, error: siblingsErr } = await supabase
+        .from("node_types")
+        .select("id,name")
+        .eq("template_id", nodeType.template_id)
+        .eq("owner_id", nodeType.owner_id)
+        .is("walkthrough_id", null)
+        .is("deleted_at", null);
+      if (siblingsErr) return { ok: false, reason: siblingsErr.message };
+      const normalizedName = normalizeCategoryName(name);
+      const duplicate = (
+        (siblings as Array<{ id: string; name: string | null }> | null) ?? []
+      ).some(
+        (row) =>
+          row.id !== input.nodeTypeId &&
+          typeof row.name === "string" &&
+          normalizeCategoryName(row.name) === normalizedName,
+      );
+      if (duplicate) {
+        return { ok: false, reason: duplicateCategoryNameReason(name) };
+      }
+    }
     patch.name = name;
   }
   if (input.color !== undefined) {

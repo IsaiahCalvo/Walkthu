@@ -162,6 +162,8 @@ vi.mock("@/utils/supabase/server", () => ({
 import {
   acceptTemplateLibraryShareAction,
   copyTemplateNodeTypesAction,
+  createTemplateAction,
+  createTemplateNodeTypeAction,
   deleteTemplateNodeTypesAction,
   deleteTemplatesAction,
   duplicateTemplateNodeTypesAction,
@@ -169,6 +171,8 @@ import {
   listTemplateLibrarySharesAction,
   moveTemplateNodeTypesAction,
   shareTemplateLibraryItemAction,
+  updateTemplateAction,
+  updateTemplateNodeTypeAction,
 } from "./template-actions";
 
 function seedTemplateLibrary() {
@@ -495,5 +499,60 @@ describe("template library server actions", () => {
         /^friend-1\/templates\/node-types\/.+\/icon\.png$/,
       ),
     });
+  });
+
+  it("rejects template names over 80 chars on create and update (#523)", async () => {
+    const longName = "N".repeat(200);
+    await expect(createTemplateAction({ name: longName })).resolves.toEqual({
+      ok: false,
+      reason: "Template name is too long (max 80 chars).",
+    });
+    await expect(
+      updateTemplateAction({ templateId: "template-1", name: longName }),
+    ).resolves.toEqual({
+      ok: false,
+      reason: "Template name is too long (max 80 chars).",
+    });
+  });
+
+  it("rejects duplicate category names within the same template on create and rename (#524)", async () => {
+    await expect(
+      createTemplateNodeTypeAction({
+        templateId: "template-1",
+        name: "  door  ",
+      }),
+    ).resolves.toEqual({
+      ok: false,
+      reason: 'A category named "door" already exists in this template.',
+    });
+
+    await expect(
+      updateTemplateNodeTypeAction({
+        nodeTypeId: "type-2",
+        name: "DOOR",
+      }),
+    ).resolves.toEqual({
+      ok: false,
+      reason: 'A category named "DOOR" already exists in this template.',
+    });
+
+    // Same name in a different template is allowed.
+    await expect(
+      createTemplateNodeTypeAction({
+        templateId: "template-2",
+        name: "Door",
+      }),
+    ).resolves.toEqual({
+      ok: true,
+      nodeTypeId: expect.any(String),
+    });
+
+    // Changing casing of the same category is allowed.
+    await expect(
+      updateTemplateNodeTypeAction({
+        nodeTypeId: "type-1",
+        name: "door",
+      }),
+    ).resolves.toEqual({ ok: true });
   });
 });

@@ -31,8 +31,14 @@ export function pickContrastTextColor(bgHex: string): "#000000" | "#ffffff" {
 
 export function glyphFor(name: string | null | undefined) {
   if (!name) return "·";
-  const c = name.trim().charAt(0);
-  return c || "·";
+  const trimmed = name.trim();
+  if (!trimmed) return "·";
+  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
+    for (const part of new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(trimmed)) {
+      return part.segment;
+    }
+  }
+  return Array.from(trimmed)[0] || "·";
 }
 
 export function pickUniqueRingColor(

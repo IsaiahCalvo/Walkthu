@@ -1,6 +1,157 @@
-import type { PDFDocument } from "pdf-lib";
+import type { PDFDocument, PDFRef } from "pdf-lib";
 import type { ExportText } from "./export-annotation";
 import { textFont } from "@/lib/text-format";
+
+const EMOJI_FALLBACK_FONTS =
+  '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
+const NODE_EXPORT_FONT_FAMILY = `"Helvetica Neue", Helvetica, Arial, ${EMOJI_FALLBACK_FONTS}, sans-serif`;
+
+/** True when every character fits standard PDF WinAnsiEncoding (Type1 Helvetica). */
+export function canEncodeWinAnsi(text: string): boolean {
+  for (const char of text) {
+    const code = char.codePointAt(0);
+    if (code === undefined) return false;
+    if (code === 0x0a || code === 0x0d) continue;
+    const isAscii = code >= 0x20 && code <= 0x7e;
+    const isLatin1 = code >= 0xa0 && code <= 0xff;
+    if (!isAscii && !isLatin1) return false;
+  }
+  return true;
+}
+
+/** Returns the first grapheme cluster without splitting surrogate pairs or ZWJ emoji. */
+export function firstGrapheme(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
+    for (const part of new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(trimmed)) {
+      return part.segment;
+    }
+  }
+  return Array.from(trimmed)[0] ?? "";
+}
+
+function registerCanvasImage(
+  doc: PDFDocument,
+  paint: OffscreenCanvasRenderingContext2D,
+  width: number,
+  height: number,
+): PDFRef {
+  const data = paint.getImageData(0, 0, width, height).data,
+    pixels = width * height;
+  const rgb = new Uint8Array(pixels * 3),
+    alpha = new Uint8Array(pixels);
+  for (let i = 0; i < pixels; i++) {
+    rgb[i * 3] = data[i * 4]!;
+    rgb[i * 3 + 1] = data[i * 4 + 1]!;
+    rgb[i * 3 + 2] = data[i * 4 + 2]!;
+    alpha[i] = data[i * 4 + 3]!;
+  }
+  const common = {
+    Type: "XObject",
+    Subtype: "Image",
+    Width: width,
+    Height: height,
+    BitsPerComponent: 8,
+  };
+  const mask = doc.context.register(
+    doc.context.flateStream(alpha, { ...common, ColorSpace: "DeviceGray" }),
+  );
+  return doc.context.register(
+    doc.context.flateStream(rgb, {
+      ...common,
+      ColorSpace: "DeviceRGB",
+      SMask: mask,
+    }),
+  );
+}
+
+/** Measures node label lines with browser fonts (including color emoji) when OffscreenCanvas is available. */
+export function measureNodeLabelLines(
+  lines: readonly string[],
+  titleFontPt: number,
+  subFontPt: number,
+): number[] | null {
+  if (typeof OffscreenCanvas === "undefined") return null;
+  const canvas = new OffscreenCanvas(1, 1);
+  const paint = canvas.getContext("2d");
+  if (!paint) return null;
+  return lines.map((line, index) => {
+    const size = index === 0 ? titleFontPt : subFontPt;
+    paint.font = `${index === 0 ? "bold " : ""}${size}px ${NODE_EXPORT_FONT_FAMILY}`;
+    return paint.measureText(line).width;
+  });
+}
+
+/** Paints a multi-line Node label (title + optional location) with browser fonts so emoji and non-WinAnsi scripts render cleanly in PDFs. */
+export function unicodeNodeLabelImage(
+  doc: PDFDocument,
+  params: {
+    lines: readonly string[];
+    widthPt: number;
+    heightPt: number;
+    titleFontPt: number;
+    subFontPt: number;
+    lineHeightPt: number;
+    padX: number;
+    padY: number;
+    titleColor: string;
+    subColor: string;
+  },
+): PDFRef | null {
+  if (typeof OffscreenCanvas === "undefined") return null;
+  const {
+    lines,
+    widthPt,
+    heightPt,
+    titleFontPt,
+    subFontPt,
+    lineHeightPt,
+    padX,
+    padY,
+    titleColor,
+    subColor,
+  } = params;
+  const scale = Math.min(3, 2048 / Math.max(1, widthPt, heightPt));
+  const width = Math.max(1, Math.ceil(widthPt * scale));
+  const height = Math.max(1, Math.ceil(heightPt * scale));
+  const canvas = new OffscreenCanvas(width, height);
+  const paint = canvas.getContext("2d");
+  if (!paint) return null;
+  paint.scale(scale, scale);
+  paint.textBaseline = "alphabetic";
+  paint.textAlign = "left";
+  for (let index = 0; index < lines.length; index++) {
+    const size = index === 0 ? titleFontPt : subFontPt;
+    paint.font = `${index === 0 ? "bold " : ""}${size}px ${NODE_EXPORT_FONT_FAMILY}`;
+    paint.fillStyle = index === 0 ? titleColor : subColor;
+    const baselineY = padY + index * lineHeightPt + size * 0.88;
+    paint.fillText(lines[index]!, padX, baselineY, Math.max(1, widthPt - padX * 2));
+  }
+  return registerCanvasImage(doc, paint, width, height);
+}
+
+/** Paints a centered Node pin glyph (e.g. an emoji) with browser fonts so color emoji render inside the exported pin circle. */
+export function unicodePinBadgeImage(
+  doc: PDFDocument,
+  badge: string,
+  boxPt: number,
+  fontPt: number,
+): PDFRef | null {
+  if (typeof OffscreenCanvas === "undefined") return null;
+  const scale = Math.min(4, 512 / Math.max(1, boxPt));
+  const sizePx = Math.max(1, Math.ceil(boxPt * scale));
+  const canvas = new OffscreenCanvas(sizePx, sizePx);
+  const paint = canvas.getContext("2d");
+  if (!paint) return null;
+  paint.scale(scale, scale);
+  paint.font = `bold ${fontPt}px ${NODE_EXPORT_FONT_FAMILY}`;
+  paint.textAlign = "center";
+  paint.textBaseline = "middle";
+  paint.fillStyle = "#ffffff";
+  paint.fillText(badge, boxPt / 2, boxPt / 2);
+  return registerCanvasImage(doc, paint, sizePx, sizePx);
+}
 
 /** Standard PDF fonts cover WinAnsi. The worker paints other scripts with
  * the browser's fonts while the editable FreeText retains its Unicode text. */
@@ -24,7 +175,7 @@ export function unicodeTextImage(
     f?.italic && "italic",
     f?.bold && "bold",
     size + "px",
-    textFont(f).css,
+    `${textFont(f).css}, ${EMOJI_FALLBACK_FONTS}`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -72,31 +223,5 @@ export function unicodeTextImage(
     y += step;
     if (y >= h) break;
   }
-  const data = paint.getImageData(0, 0, width, height).data,
-    pixels = width * height;
-  const rgb = new Uint8Array(pixels * 3),
-    alpha = new Uint8Array(pixels);
-  for (let i = 0; i < pixels; i++) {
-    rgb[i * 3] = data[i * 4]!;
-    rgb[i * 3 + 1] = data[i * 4 + 1]!;
-    rgb[i * 3 + 2] = data[i * 4 + 2]!;
-    alpha[i] = data[i * 4 + 3]!;
-  }
-  const common = {
-    Type: "XObject",
-    Subtype: "Image",
-    Width: width,
-    Height: height,
-    BitsPerComponent: 8,
-  };
-  const mask = doc.context.register(
-    doc.context.flateStream(alpha, { ...common, ColorSpace: "DeviceGray" }),
-  );
-  return doc.context.register(
-    doc.context.flateStream(rgb, {
-      ...common,
-      ColorSpace: "DeviceRGB",
-      SMask: mask,
-    }),
-  );
+  return registerCanvasImage(doc, paint, width, height);
 }

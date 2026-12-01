@@ -26,6 +26,11 @@ import {
   type TemplateLibraryShareSummary,
 } from "@/app/actions/template-actions";
 import { dispatchWalkthroughEvent } from "@/lib/walkthrough-events";
+import {
+  duplicateCategoryNameReason,
+  normalizeCategoryName,
+  validateTemplateOrCategoryName,
+} from "@/lib/template-name-validation";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import {
   buildTemplateAppearanceUpdate,
@@ -439,10 +444,15 @@ export function useTemplateEditorActions({
   }, [selectedTemplate, selectedTypeId]);
 
   function createTemplate() {
-    const createdName = newName.trim();
+    const validated = validateTemplateOrCategoryName(newName, "Template name");
+    if (!validated.ok) {
+      setError(validated.reason);
+      return;
+    }
+    const createdName = validated.value;
     startTransition(async () => {
       setError(null);
-      const result = await orUnreachable(createTemplateAction({ name: newName }));
+      const result = await orUnreachable(createTemplateAction({ name: createdName }));
       if (!result.ok) {
         setError(result.reason);
         return;
@@ -747,10 +757,19 @@ export function useTemplateEditorActions({
     setTemplateRenameDraft("");
     if (!tpl) return;
     if (trimmed.length === 0 || trimmed === tpl.name) return;
-    setTemplateNamePatches((prev) => ({ ...prev, [tpl.id]: trimmed }));
+    const validated = validateTemplateOrCategoryName(trimmed, "Template name");
+    if (!validated.ok) {
+      setError(validated.reason);
+      return;
+    }
+    setTemplateNamePatches((prev) => ({ ...prev, [tpl.id]: validated.value }));
     startTransition(async () => {
       setError(null);
-      const result = await saveTemplateEdit({ kind: "template", id: tpl.id, name: trimmed });
+      const result = await saveTemplateEdit({
+        kind: "template",
+        id: tpl.id,
+        name: validated.value,
+      });
       if (!result.ok) {
         setError(result.reason);
         setTemplateNamePatches((prev) => {
@@ -762,7 +781,7 @@ export function useTemplateEditorActions({
       }
       console.log("[templates] template:renamed", {
         id: tpl.id,
-        name: trimmed,
+        name: validated.value,
       });
       if (!("queued" in result)) refreshEverywhere();
     });
@@ -786,9 +805,24 @@ export function useTemplateEditorActions({
     if (!existing) return;
     if (trimmed.length === 0 || trimmed === existing.name) return;
     if (typeId.startsWith("temp-")) return;
+    const validated = validateTemplateOrCategoryName(trimmed, "Category name");
+    if (!validated.ok) {
+      setError(validated.reason);
+      return;
+    }
+    const normalized = normalizeCategoryName(validated.value);
+    const hasDuplicate = selectedTemplate?.nodeTypes.some(
+      (type) =>
+        type.id !== typeId && normalizeCategoryName(type.name) === normalized,
+    );
+    if (hasDuplicate) {
+      setError(duplicateCategoryNameReason(validated.value));
+      return;
+    }
+    setError(null);
     setAppearancePatches((prev) => ({
       ...prev,
-      [typeId]: { ...(prev[typeId] ?? {}), name: trimmed },
+      [typeId]: { ...(prev[typeId] ?? {}), name: validated.value },
     }));
   }
 
@@ -800,13 +834,26 @@ export function useTemplateEditorActions({
   function createCategory() {
     const trimmed = typeName.trim();
     if (!trimmed || !selectedTemplate) return;
+    const validated = validateTemplateOrCategoryName(trimmed, "Category name");
+    if (!validated.ok) {
+      setError(validated.reason);
+      return;
+    }
+    const normalized = normalizeCategoryName(validated.value);
+    const hasDuplicate = selectedTemplate.nodeTypes.some(
+      (type) => normalizeCategoryName(type.name) === normalized,
+    );
+    if (hasDuplicate) {
+      setError(duplicateCategoryNameReason(validated.value));
+      return;
+    }
     const tempId = createTempNodeTypeId();
     const ringColor = pickUniqueRingColor(selectedTemplate.nodeTypes);
     const optimistic: NodeTypeRecord = {
       id: tempId,
       template_id: selectedTemplateId,
       walkthrough_id: null,
-      name: trimmed,
+      name: validated.value,
       color: ringColor,
       fill_color: DEFAULT_FILL,
       text_color: null,
@@ -828,7 +875,7 @@ export function useTemplateEditorActions({
     startTransition(async () => {
       const result = await orUnreachable(createTemplateNodeTypeAction({
         templateId: selectedTemplateId,
-        name: trimmed,
+        name: validated.value,
         color: ringColor,
         fillColor: DEFAULT_FILL,
       }));

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber } from "pdf-lib";
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFNumber,
+  PDFRawStream,
+  decodePDFRawStream,
+} from "pdf-lib";
 import { bakeAnnotationsIntoPdf } from "./bake-annotations";
 import {
   fetchConfirmedFloorNodeSnapshot,
@@ -209,5 +218,100 @@ describe("Walkthru PDF export Nodes (#369)", () => {
     expect(labelRect.width).toBeLessThan(200);
     expect(labelRect.height).toBeLessThan(50);
     expect(label.lookup(PDFName.of("AP"), PDFDict).get(PDFName.of("N"))).toBeTruthy();
+  });
+
+  it("keeps emoji in category names and pin glyphs instead of rendering ?? or E (#522)", async () => {
+    const sourcePdf = await PDFDocument.create();
+    sourcePdf.addPage([792, 612]);
+    const sourceBytes = await sourcePdf.save();
+
+    const nodeAnnotations = mapFloorNodesToExportAnnotations(
+      [
+        {
+          id: NODE_ID,
+          walkthroughId: WALKTHROUGH_ID,
+          floorId: FLOOR_ID,
+          pageIndex: 0,
+          title: "Node 2",
+          xPct: 0.4,
+          yPct: 0.5,
+          categoryName: "🚧📷 Edge1130b",
+          color: "#DC2626",
+          building: null,
+          wing: null,
+          floorLabel: null,
+          location: null,
+        },
+      ],
+      FLOOR_ID,
+    );
+
+    const pageAnnots = nodeAnnotations[1]!;
+    const pinAnnot = pageAnnots.find((a) => a.type === "circle");
+    expect(pinAnnot?.type === "circle" ? pinAnnot.pinMarker?.badgeText : null).toBe("🚧");
+
+    const drawnTexts: string[] = [];
+    class FakeOffscreenCanvas {
+      width: number;
+      height: number;
+      constructor(width: number, height: number) {
+        this.width = width;
+        this.height = height;
+      }
+      getContext() {
+        const w = this.width;
+        const h = this.height;
+        return {
+          font: "",
+          fillStyle: "",
+          textAlign: "left",
+          textBaseline: "alphabetic",
+          scale() {},
+          measureText(text: string) {
+            return { width: Array.from(text).length * 8 };
+          },
+          fillText(text: string) {
+            drawnTexts.push(text);
+          },
+          getImageData() {
+            return { data: new Uint8ClampedArray(w * h * 4) };
+          },
+        };
+      }
+    }
+    const prevOffscreenCanvas = globalThis.OffscreenCanvas;
+    (globalThis as unknown as { OffscreenCanvas: unknown }).OffscreenCanvas = FakeOffscreenCanvas;
+    try {
+      const baked = await bakeAnnotationsIntoPdf(sourceBytes, nodeAnnotations, { returnAudit: true });
+      const { bytes } = baked as { bytes: Uint8Array };
+      const doc = await PDFDocument.load(bytes);
+      const page = doc.getPage(0);
+      const annots = page.node.lookup(PDFName.of("Annots"), PDFArray);
+      const dicts = [0, 1].map((i) => doc.context.lookup(annots.get(i), PDFDict));
+      const circle = dicts.find((d) => d.get(PDFName.of("Subtype"))?.toString() === "/Circle")!;
+      const label = dicts.find((d) => d.get(PDFName.of("Subtype"))?.toString() === "/FreeText")!;
+
+      expect(circle.lookup(PDFName.of("Contents"), PDFHexString).decodeText()).toBe("🚧");
+      expect(label.lookup(PDFName.of("Contents"), PDFHexString).decodeText()).toBe(
+        "Node 2 (🚧📷 Edge1130b)",
+      );
+
+      const circleAp = circle.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N"));
+      if (!(circleAp instanceof PDFRawStream)) throw new Error("Expected circle Form appearance");
+      const circleCommands = new TextDecoder().decode(decodePDFRawStream(circleAp).decode());
+      expect(circleCommands).toContain("/Glyphs Do");
+      expect(circleCommands).not.toContain("<3f>");
+
+      const labelAp = label.lookup(PDFName.of("AP"), PDFDict).lookup(PDFName.of("N"));
+      if (!(labelAp instanceof PDFRawStream)) throw new Error("Expected label Form appearance");
+      const labelCommands = new TextDecoder().decode(decodePDFRawStream(labelAp).decode());
+      expect(labelCommands).toContain("/Glyphs Do");
+      expect(labelCommands).not.toContain("<3f3f");
+
+      expect(drawnTexts).toContain("🚧");
+      expect(drawnTexts).toContain("Node 2 (🚧📷 Edge1130b)");
+    } finally {
+      (globalThis as unknown as { OffscreenCanvas: unknown }).OffscreenCanvas = prevOffscreenCanvas;
+    }
   });
 });
