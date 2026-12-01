@@ -38,6 +38,10 @@ async function updateUserBillingMetadata(userId: string, patch: UserPatch) {
       app_metadata: {
         ...current,
         ...patch,
+        // A plan written here was bought on Walkthru's own Stripe, so it no
+        // longer came from the Kal Voe suite. Left as "kalvoe_suite", ending
+        // the suite plan would drop this paid plan to Free (#543).
+        plan_source: null,
       },
     },
   );

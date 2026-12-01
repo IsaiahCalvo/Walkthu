@@ -40,7 +40,13 @@ export function suitePlanPatch(
   status: SuiteStatus,
 ): SuitePlanPatch {
   const holdsWalkthru = status.apps.includes("walkthru");
-  const fromSuite = appMeta.plan_source === KALVOE_SUITE_SOURCE;
+  // Only the exact plan the suite grants (Pro 50, with no Walkthru Stripe
+  // subscription) is taken back. A stale plan_source on a plan bought later
+  // on Walkthru's own Stripe page never sends a paying account to Free (#543).
+  const fromSuite =
+    appMeta.plan_source === KALVOE_SUITE_SOURCE &&
+    (appMeta.billing_plan_id ?? appMeta.billingPlanId) === "pro_50" &&
+    !appMeta.stripe_subscription_id;
   const plan = appMeta.account_plan ?? appMeta.accountPlan;
   const isFree = plan === undefined || plan === null || plan === "free";
 
