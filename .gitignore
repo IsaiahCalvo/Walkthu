@@ -69,3 +69,4 @@ apps/mobile/android/
 /tmp-*.png
 
 .vercel
+scripts/ai-bench/out/

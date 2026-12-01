@@ -4,7 +4,9 @@ import { createHash } from "node:crypto";
 import {
   buildEvenTranscriptCues,
   cleanTranscriptText,
+  normalizeTranscriptCues,
   type MeetingIntelligence,
+  type TranscriptCue,
 } from "@walkthrough/shared";
 import {
   completeAiJobAttempt,
@@ -21,6 +23,7 @@ import { enqueueAndRunMeetingNotesJob } from "@/lib/meeting-notes-job-worker";
 import { verifyCloudAudioDuration } from "@/lib/audio-duration-verification";
 import { hasOpenAiTranscriptionKey } from "@/lib/openai-transcription-provider";
 import { applyTranscriptCleanup } from "@/lib/transcript-cleanup";
+import { loadWalkWordHints } from "@/lib/transcription-word-hints";
 import { loadEffectiveTranscriptCleanupRules } from "@/lib/transcript-cleanup-repository";
 import { downloadStorageBlobViaR2 } from "@/lib/r2/r2-reads";
 
@@ -86,6 +89,7 @@ export type ExecuteTranscriptionJobDependencies = {
   transcribeAudio?: (input: {
     supabase: TranscriptionJobSupabase;
     recordingId: string;
+    walkthroughId: string;
     storagePath: string | null;
     mode: TranscriptionMode;
     expectedDurationMs: number | null;
@@ -98,6 +102,7 @@ export type ExecuteTranscriptionJobDependencies = {
         providerName?: string | null;
         requestId?: string | null;
         comparison?: TranscriptionProviderComparison | null;
+        segments?: TranscriptCue[];
       }
     | { ok: false; reason: string }
   >;
@@ -136,6 +141,7 @@ export async function executeTranscriptionJob(
   const transcription = await transcribeAudio({
     supabase: input.supabase,
     recordingId: input.recording.id,
+    walkthroughId: input.walkthroughId,
     storagePath: input.recording.storage_path,
     mode: input.effectiveMode,
     expectedDurationMs: input.recording.duration_ms,
@@ -243,14 +249,17 @@ export async function executeTranscriptionJob(
     }
   }
 
-  const rawCues = buildEvenTranscriptCues({
-    text: rawText,
-    durationMs: input.recording.duration_ms,
-  });
-  const cleanedCues = buildEvenTranscriptCues({
-    text: cleanedText,
-    durationMs: input.recording.duration_ms,
-  });
+  // Real line times when the engine gave them, so "what was said at this
+  // Node" lines up with the walk. Otherwise lines are spread evenly.
+  const timedCues = transcription.segments?.length
+    ? normalizeTranscriptCues(transcription.segments)
+    : [];
+  const rawCues = timedCues.length
+    ? timedCues
+    : buildEvenTranscriptCues({ text: rawText, durationMs: input.recording.duration_ms });
+  const cleanedCues = timedCues.length
+    ? cleanTimedCues(timedCues, effectiveRules.rules)
+    : buildEvenTranscriptCues({ text: cleanedText, durationMs: input.recording.duration_ms });
   const cueRows = [
     ...rawCues.map((cue, index) => ({
       transcriptId: output.rawTranscriptId,
@@ -524,9 +533,28 @@ async function failJob(
   return { ok: false, reason: failure.reason };
 }
 
+/** Each timed line through the same word fixes and tidy-up as the whole text. */
+function cleanTimedCues(
+  cues: TranscriptCue[],
+  rules: Parameters<typeof applyTranscriptCleanup>[0]["rules"],
+): TranscriptCue[] {
+  return cues
+    .map((cue) => {
+      let text = cue.text;
+      try {
+        text = applyTranscriptCleanup({ text, rules }).text;
+      } catch {
+        // The whole-text pass above already succeeded; keep the line as heard.
+      }
+      return { ...cue, text: cleanTranscriptText(text) };
+    })
+    .filter((cue) => cue.text.length > 0);
+}
+
 async function transcribeAudioWithStorage(input: {
   supabase: TranscriptionJobSupabase;
   recordingId: string;
+  walkthroughId: string;
   storagePath: string | null;
   mode: TranscriptionMode;
   expectedDurationMs: number | null;
@@ -539,6 +567,7 @@ async function transcribeAudioWithStorage(input: {
       providerName?: string | null;
       requestId?: string | null;
       comparison?: TranscriptionProviderComparison | null;
+      segments?: TranscriptCue[];
     }
   | { ok: false; reason: string }
 > {
@@ -579,6 +608,7 @@ async function transcribeAudioWithStorage(input: {
     }
   }
 
+  const hints = mode === "offline" ? [] : await loadWalkWordHints(input.supabase, input.walkthroughId);
   const { transcribeAudioBlob } = await import("@/lib/audio-transcription-server");
   return transcribeAudioBlob({
     recordingId: input.recordingId,
@@ -586,6 +616,7 @@ async function transcribeAudioWithStorage(input: {
     blob,
     mode,
     durationMs: input.expectedDurationMs,
+    hints,
   });
 }
 

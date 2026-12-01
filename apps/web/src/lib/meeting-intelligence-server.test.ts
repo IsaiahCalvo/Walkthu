@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { generateMeetingIntelligence } from "./meeting-intelligence-server";
+import {
+  generateMeetingIntelligence,
+  OPENAI_TEXT_PRICES,
+  reasoningFor,
+} from "./meeting-intelligence-server";
 
 describe("generateMeetingIntelligence", () => {
   it("uses qwen through the local Ollama endpoint when offline is selected", async () => {
@@ -149,7 +153,7 @@ describe("generateMeetingIntelligence", () => {
     });
 
     expect(result.provider).toBe("cloud");
-    expect(result.model).toBe("gpt-4.1-mini");
+    expect(result.model).toBe("gpt-6-luna");
     expect(result.insight.actionItems[0]?.evidenceQuote).toBe("Confirm access.");
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
       generationConfig: { maxOutputTokens: 2048 },
@@ -221,8 +225,9 @@ describe("generateMeetingIntelligence", () => {
     expect(result.provider).toBe("cloud");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("api.openai.com");
-    expect(holds[0]).toBeGreaterThan(2048 * 1.6);
-    expect(settled).toEqual([Math.ceil(1000 * 0.4 + 500 * 1.6)]);
+    // Default notes model gpt-6-luna: $0.10 in, $0.50 out per million tokens.
+    expect(holds[0]).toBeGreaterThan(2048 * 0.5);
+    expect(settled).toEqual([Math.ceil(1000 * 0.1 + 500 * 0.5)]);
   });
 
   it("never calls OpenAI once the month's credit is used up", async () => {
@@ -241,5 +246,44 @@ describe("generateMeetingIntelligence", () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(result.provider).toBe("fallback");
+  });
+});
+
+describe("notes model settings", () => {
+  it("asks thinking models for the lowest effort unless told", () => {
+    expect(reasoningFor("gpt-6-luna", undefined)).toBe("none");
+    expect(reasoningFor("gpt-6-luna", "low")).toBe("low");
+    expect(reasoningFor("gpt-6-luna", "none")).toBe("none");
+    expect(reasoningFor("gpt-4.1-mini", "low")).toBeNull();
+  });
+
+  it("prices Luna and sends its effort", async () => {
+    expect(OPENAI_TEXT_PRICES["gpt-6-luna"]).toEqual([0.1, 0.5]);
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      headers: new Headers({ "content-type": "application/json" }),
+      text: async () => JSON.stringify({ output_text: JSON.stringify({ summary: "Two cameras.", talkingPoints: [], sections: [], actionItems: [], nextSteps: [] }), usage: { input_tokens: 1000, output_tokens: 200 } }),
+      json: async () => ({ output_text: JSON.stringify({ summary: "Two cameras.", talkingPoints: [], sections: [], actionItems: [], nextSteps: [] }), usage: { input_tokens: 1000, output_tokens: 200 } }),
+    })) as unknown as typeof fetch;
+    const settled: number[] = [];
+    const result = await generateMeetingIntelligence({
+      transcript: "Two cameras in the lobby.",
+      mode: "cloud",
+      env: {
+        OPENAI_API_KEY: "k",
+        WALKTHROUGH_CLOUD_AI_ENABLED: "true",
+        WALKTHROUGH_NOTES_PROVIDER: "openai",
+        WALKTHROUGH_OPENAI_NOTES_MODEL: "gpt-6-luna",
+      },
+      fetchImpl,
+      holdCredit: async () => async (micros) => {
+        settled.push(micros);
+      },
+    });
+    expect(result.model).toBe("gpt-6-luna");
+    const body = JSON.parse((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1].body as string);
+    expect(body.reasoning).toEqual({ effort: "none" });
+    // 1000 in at $0.10 + 200 out at $0.50 per million = 200 micros.
+    expect(settled).toEqual([200]);
   });
 });

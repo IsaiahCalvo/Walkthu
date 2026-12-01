@@ -1,0 +1,50 @@
+# AI bench
+
+Grades Walkthru's AI steps on a made-up walk with known answers, through the
+app's own code, so we can pick the cheapest model that still does the job.
+
+1. `OPENAI_API_KEY=... npm run bench:ai:walk` speaks `walk-script.json` with
+   OpenAI's voice into `out/walk.webm` and writes `out/truth.json` (when each
+   line was said, when each Node was visited). About 2 cents, once.
+2. `OPENAI_API_KEY=... npm run bench:ai` runs:
+   - **Speech to words**: each transcribe model, with and without the walk's
+     words as hints. Scores word errors, walk words spelled right, and how
+     many lines land at the right Node with real line times versus the old
+     even spread.
+   - **Notes**: each notes model (and effort), graded by a smart model
+     against the known action items, decisions, open question and Node facts,
+     with every invented claim listed.
+
+Flags: `--stt a,b`, `--notes a,b`, `--efforts none,low`, `--judge model`,
+`--skip-stt`, `--out dir`. `out/` is not committed.
+
+## Results, Dec 1 2026 (3.4-minute walk, 25 lines, 6 Nodes)
+
+Speech to words:
+
+| Model | Hints | Word errors | Walk words right | Lines at the right Node (even spread) | Cents |
+| --- | --- | --- | --- | --- | --- |
+| gpt-transcribe | no | 2.4% | 9/10 | 17/21 | 1.5 |
+| gpt-transcribe | yes | 1.5% | 10/10 | 16/21 | 1.5 |
+| gpt-4o-mini-transcribe | no | 2.1% | 9/10 | 17/21 | 1.0 |
+| gpt-4o-mini-transcribe | yes | 3.0% | 9/10 | 17/21 | 1.0 |
+| gpt-4o-transcribe-diarize | (none taken) | 9.2% | 5/10 | 21/21 (its own times), speakers 23/25 | about 2 |
+
+gpt-transcribe answers `json` or `text` only: no line times (`verbose_json`,
+`srt`, `vtt` and `diarized_json` are all refused). Only whisper-1 and the
+diarize model give times, and both shut down Feb 26, 2027.
+
+Notes (from the gpt-transcribe transcript with hints, graded by gpt-6.2-sol):
+
+| Model | Effort | Action items | Owners | Decisions | Open question | Node facts | Cents |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| gpt-6-luna | none | 3/3 | 0/3 | 3/3 | 1/1 | 10/15 | 0.06 |
+| gpt-6-luna | low | 3/3 | 0/3 | 3/3 | 1/1 | 9/15 | 0.08 |
+| gpt-4.1-mini | - | 3/3 | 1/3 | 3/3 | 1/1 | 9/15 | 0.30 |
+| gpt-5.4-mini | none | 3/3 | 1/3 | 3/3 | 1/1 | 12/15 | 0.58 |
+| gpt-5.4-mini | low | 3/3 | 1/3 | 3/3 | 1/1 | 7/15 | 0.64 |
+
+Owners are missing because the transcript has no speaker names. Luna leaves
+them blank; gpt-4.1-mini guessed one wrong and made up due dates. Luna's
+"invented" lines were true details the known answers leave out (one camera at
+each end, the access point centered). Luna with no reasoning is the default.

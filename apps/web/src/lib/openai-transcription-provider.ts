@@ -13,12 +13,26 @@ import {
 // goes to the next engine instead.
 export const OPENAI_TRANSCRIPTION_MAX_BYTES = 25 * 1024 * 1024;
 
-// USD per minute of audio, from OpenAI's price list.
+// USD per minute of audio, from OpenAI's price list (checked 2026-12-01).
+// gpt-transcribe is the current model; the others shut down Feb 26, 2027.
 const PRICE_PER_MINUTE: Record<string, number> = {
+  "gpt-transcribe": 0.0045,
   "gpt-4o-mini-transcribe": 0.003,
   "gpt-4o-transcribe": 0.006,
   "whisper-1": 0.006,
 };
+
+export const DEFAULT_OPENAI_TRANSCRIBE_MODEL = "gpt-transcribe";
+
+// Models that answer with line times (verbose_json + segment timestamps).
+// gpt-transcribe and the 4o models answer json or text only (checked live
+// Dec 1, 2026), so their lines are spread evenly instead.
+const TIMED_MODELS = new Set(["whisper-1"]);
+
+// Whisper reads at most 224 tokens of prompt; keep the word list well under.
+const MAX_HINT_PROMPT_CHARS = 700;
+
+export type TimedTranscriptSegment = { startMs: number; endMs: number; text: string };
 
 export function hasOpenAiTranscriptionKey(
   env: Record<string, string | undefined>,
@@ -34,7 +48,7 @@ export async function transcribeWithOpenAi(
   if (input.blob.size > OPENAI_TRANSCRIPTION_MAX_BYTES) {
     return { ok: false, reason: "Recording is too large for OpenAI transcription." };
   }
-  const model = input.env.WALKTHROUGH_OPENAI_TRANSCRIBE_MODEL ?? "gpt-4o-mini-transcribe";
+  const model = input.env.WALKTHROUGH_OPENAI_TRANSCRIBE_MODEL ?? DEFAULT_OPENAI_TRANSCRIBE_MODEL;
   const perMinute = PRICE_PER_MINUTE[model] ?? 0.006;
   // The stated length is what the call should cost. The hold also covers
   // the longest audio the file could hold (12 kbps, lower than any phone or
@@ -53,14 +67,20 @@ export async function transcribeWithOpenAi(
     return { ok: false, reason: "This month's AI allowance is used up." };
   }
 
-  const form = new FormData();
-  form.append("file", input.blob, fileNameFor(input.blob.type));
-  form.append("model", model);
-  form.append("response_format", "json");
-
-  let spent = 0;
-  try {
-    const response = await fetchBillableProvider({
+  const prompt = hintPrompt(input.hints);
+  const wantTimes = TIMED_MODELS.has(model) && input.env.WALKTHROUGH_OPENAI_LINE_TIMES !== "off";
+  const send = (timed: boolean) => {
+    const form = new FormData();
+    form.append("file", input.blob, fileNameFor(input.blob.type));
+    form.append("model", model);
+    if (timed) {
+      form.append("response_format", "verbose_json");
+      form.append("timestamp_granularities[]", "segment");
+    } else {
+      form.append("response_format", "json");
+    }
+    if (prompt) form.append("prompt", prompt);
+    return fetchBillableProvider({
       fetchImpl: input.fetchImpl,
       url: "https://api.openai.com/v1/audio/transcriptions",
       timeoutMs: positiveInteger(input.env.WALKTHROUGH_OPENAI_TIMEOUT_MS, 5 * 60 * 1000),
@@ -70,7 +90,18 @@ export async function transcribeWithOpenAi(
         body: form,
       },
     });
-    const raw = await billableResponseJsonRecord(response);
+  };
+
+  let spent = 0;
+  try {
+    let response = await send(wantTimes);
+    let raw = await billableResponseJsonRecord(response);
+    // A model that turns down line times (400 naming the format) is asked
+    // again for plain text; its lines then get even times as before.
+    if (!response.ok && wantTimes && response.status === 400 && refusesTimedFormat(raw)) {
+      response = await send(false);
+      raw = await billableResponseJsonRecord(response);
+    }
     if (!response.ok) {
       const error = raw.error as Record<string, unknown> | undefined;
       return {
@@ -86,9 +117,11 @@ export async function transcribeWithOpenAi(
       : costMicros;
     const text = typeof raw.text === "string" ? raw.text.trim() : "";
     if (!text) return { ok: false, reason: "Cloud transcription returned no text." };
+    const segments = timedSegments(raw);
     return {
       ok: true,
       text,
+      ...(segments.length > 0 ? { segments } : {}),
       provider: "cloud",
       providerName: "openai",
       model,
@@ -101,6 +134,47 @@ export async function transcribeWithOpenAi(
   } finally {
     await settle(spent);
   }
+}
+
+/** Line times from a verbose_json answer, in milliseconds. */
+export function timedSegments(raw: Record<string, unknown>): TimedTranscriptSegment[] {
+  const list = raw.segments;
+  if (!Array.isArray(list)) return [];
+  const out: TimedTranscriptSegment[] = [];
+  for (const item of list) {
+    const record = item as Record<string, unknown>;
+    const start = Number(record.start);
+    const end = Number(record.end);
+    const text = typeof record.text === "string" ? record.text.trim() : "";
+    if (!text || !Number.isFinite(start) || !Number.isFinite(end) || end < start) continue;
+    out.push({ startMs: Math.round(start * 1000), endMs: Math.round(end * 1000), text });
+  }
+  return out;
+}
+
+/** Words the walk is likely to hold (Node titles, Categories), as a prompt. */
+export function hintPrompt(hints: readonly string[] | undefined): string | null {
+  if (!hints || hints.length === 0) return null;
+  const seen = new Set<string>();
+  const words: string[] = [];
+  let length = 0;
+  for (const hint of hints) {
+    const word = hint.replace(/\s+/g, " ").trim();
+    const key = word.toLowerCase();
+    if (!word || word.length > 60 || seen.has(key)) continue;
+    if (length + word.length + 2 > MAX_HINT_PROMPT_CHARS) break;
+    seen.add(key);
+    words.push(word);
+    length += word.length + 2;
+  }
+  if (words.length === 0) return null;
+  return `A site walk. Names that may come up: ${words.join(", ")}.`;
+}
+
+function refusesTimedFormat(raw: Record<string, unknown>): boolean {
+  const error = raw.error as Record<string, unknown> | undefined;
+  const text = `${error?.param ?? ""} ${error?.message ?? ""}`.toLowerCase();
+  return text.includes("response_format") || text.includes("timestamp");
 }
 
 function microsFor(seconds: number, perMinute: number): number {
