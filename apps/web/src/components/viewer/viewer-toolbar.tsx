@@ -9,7 +9,7 @@ import { usePhoneWidth } from "./use-phone-width";
 import { useWebFeatureOn } from "@/lib/use-web-feature";
 import { pickImageToInsert } from "@/lib/inserted-image";
 import { PenTypeMenu } from "./pen-type-picker";
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   addWalkthroughEventListener,
@@ -631,6 +631,13 @@ export function ViewerToolbar({
   const [toolSlot, setToolSlot] = useState<HTMLDivElement | null>(null);
   const [toolLayer, setToolLayer] = useState<HTMLDivElement | null>(null);
   const [settingsRow, setSettingsRow] = useState<HTMLDivElement | null>(null);
+  // The options row scrolls sideways on a phone too: fade the side that
+  // still hides options, as the tool row does (#520).
+  const { ref: settingsFadeRef, style: settingsFadeStyle } = useScrollEdgeFade();
+  const setSettingsRowRef = useCallback((node: HTMLDivElement | null) => {
+    setSettingsRow(node);
+    settingsFadeRef(node);
+  }, [settingsFadeRef]);
   const [settings, setSettings] = useState<HTMLDivElement | null>(null);
   const [settingsLayer, setSettingsLayer] = useState<HTMLDivElement | null>(null);
   useLoadoutTransition(toolSlot, toolLayer, motionEnabled);
@@ -639,7 +646,8 @@ export function ViewerToolbar({
 
   const subRow = hasSubRow || leaving ? (
     <div
-      ref={setSettingsRow}
+      ref={setSettingsRowRef}
+      style={settingsFadeStyle}
       data-testid="viewer-tool-subrow"
       className="relative flex h-9 min-w-0 items-center overflow-x-auto overflow-y-hidden border-b border-[var(--border-1)] bg-[var(--bg-chrome)] px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:h-12 max-sm:px-2 pointer-coarse:h-12"
     >
@@ -686,7 +694,7 @@ export function ViewerToolbar({
       data-readonly={isReadonly ? "true" : "false"}
       className="viewer-toolbar-bar relative z-[95] shrink-0 border-b border-[var(--border-1)] bg-[var(--bg-chrome)]"
     >
-      <div className="grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 max-sm:h-12 max-sm:px-1.5 pointer-coarse:h-12">
+      <div className="grid h-9 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 max-sm:h-12 max-sm:gap-1 max-sm:px-1.5 pointer-coarse:h-12">
         <div className="flex items-center">
           {!isReadonly ? (
             <UndoRedoControls
@@ -927,7 +935,7 @@ function UndoRedoControls({
       : { canUndo: false, canRedo: false, busy: false };
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1.5 max-sm:gap-0">
       {(["undo", "redo"] as const).map((direction) => {
         const available =
           direction === "undo" ? availability.canUndo : availability.canRedo;

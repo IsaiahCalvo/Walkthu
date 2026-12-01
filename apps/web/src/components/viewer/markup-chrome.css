@@ -1095,3 +1095,19 @@
 
 
 
+
+/* Phone: the tool options row lies over the top of the plan, where the two
+   floating corner buttons (pages, notes) sit. While it shows, they glide
+   down below it so they never cover an option and stay tappable (#518,
+   #519, #520). Transform only, the panel time. */
+@media (max-width: 639px) {
+  [data-testid="phone-left-rail-toggle"],
+  [data-testid="phone-right-rail-toggle"] {
+    transition: transform var(--motion-panel) var(--ease-out);
+  }
+
+  [data-testid="walkthrough-viewer"]:has([data-testid="viewer-tool-subrow-slot"]:not(:empty))
+    :is([data-testid="phone-left-rail-toggle"], [data-testid="phone-right-rail-toggle"]) {
+    transform: translateY(48px);
+  }
+}

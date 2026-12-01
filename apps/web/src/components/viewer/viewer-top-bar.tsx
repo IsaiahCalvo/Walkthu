@@ -35,7 +35,7 @@ export function ViewerTopBar({
   return (
     <div
       data-testid="viewer-top-bar"
-      className="flex min-w-max items-center justify-end gap-2"
+      className="flex min-w-max items-center justify-end gap-2 max-sm:gap-1"
     >
       <span className="sr-only">{title}</span>
 
@@ -82,7 +82,7 @@ export function ViewerTopBar({
             floors={floors}
             activeFloorId={activeFloorId}
           />
-          <span className="chrome-divider" aria-hidden="true" />
+          <span className="chrome-divider max-sm:hidden" aria-hidden="true" />
           <RecordingToggle
             walkthroughId={walkthroughId}
             activeRecordingId={activeRecordingId}

@@ -15,7 +15,7 @@ describe("scroll edge fade", () => {
 
   it("builds a mask with a clear end on the hidden side", () => {
     const style = scrollEdgeMask({ left: false, right: true });
-    expect(style?.maskImage).toBe("linear-gradient(to right, black, black, black calc(100% - 20px), transparent)");
+    expect(style?.maskImage).toBe("linear-gradient(to right, black, black, black calc(100% - 36px), transparent)");
     expect(style?.WebkitMaskImage).toBe(style?.maskImage);
   });
 });
