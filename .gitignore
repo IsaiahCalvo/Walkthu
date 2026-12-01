@@ -3,6 +3,8 @@
 # dependencies
 /node_modules
 **/node_modules/
+# A linked node_modules (a symlink, not a folder) is never committed either.
+**/node_modules
 /.pnp
 .pnp.*
 .yarn/*
