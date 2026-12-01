@@ -49,6 +49,9 @@ WALKTHROUGH_ASSEMBLYAI_POLL_MS=3000
 WALKTHROUGH_GEMINI_QUALITY=pro
 WALKTHROUGH_WHISPER_ARGS=-m {model} -f {audio} -otxt -of {output} -nt --device mps
 OPENAI_API_KEY=
+# Real line times and speakers from a second pass on gpt-4o-transcribe-diarize
+# (about $0.017 a minute more, and slower). Off when unset.
+WALKTHROUGH_OPENAI_TIMING_MODEL=
 ```
 
 Deepgram Nova-3 is the primary cloud speech-to-text provider. AssemblyAI

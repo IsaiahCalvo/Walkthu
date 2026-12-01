@@ -29,10 +29,30 @@ export const DEFAULT_OPENAI_TRANSCRIBE_MODEL = "gpt-transcribe";
 // Dec 1, 2026), so their lines are spread evenly instead.
 const TIMED_MODELS = new Set(["whisper-1"]);
 
+// gpt-transcribe gives the best words but no times. A second pass on the
+// diarize model gives when each line was said, and by whom; plain code then
+// lays gpt-transcribe's words onto those times (alignWordsToTimes).
+// Off unless WALKTHROUGH_OPENAI_TIMING_MODEL is "on" (or names a model): on
+// the bench walk (Dec 1, 2026) it put 19-21 of 21 lines at the right Node,
+// against 16-17 for the even spread, but costs about $0.017 a minute (gpt-
+// transcribe alone is $0.0045) and took about 80 s for 3.4 minutes of audio.
+// whisper-1 was tried as a cheaper timing pass and scored 5 of 21.
+// The diarize model shuts down Feb 26, 2027: point the setting at its
+// replacement then.
+export const DEFAULT_OPENAI_TIMING_MODEL = "gpt-4o-transcribe-diarize";
+// Billed by tokens (audio in $6, text out $10 per million); hold $0.02 a minute.
+const TIMING_PER_MINUTE = 0.02;
+const TIMING_TOKEN_PRICES = { audioIn: 6, textIn: 2.5, out: 10 };
+
 // Whisper reads at most 224 tokens of prompt; keep the word list well under.
 const MAX_HINT_PROMPT_CHARS = 700;
 
-export type TimedTranscriptSegment = { startMs: number; endMs: number; text: string };
+export type TimedTranscriptSegment = {
+  startMs: number;
+  endMs: number;
+  text: string;
+  speaker?: string;
+};
 
 export function hasOpenAiTranscriptionKey(
   env: Record<string, string | undefined>,
@@ -58,10 +78,12 @@ export async function transcribeWithOpenAi(
   const seconds = statedSeconds || input.blob.size / 4000;
   const holdSeconds = Math.max(seconds, input.blob.size / 1500);
   const costMicros = microsFor(seconds, perMinute);
+  const timingModel = timingModelFor(input.env, model);
+  const timingPerMinute = timingModel ? TIMING_PER_MINUTE : 0;
 
   const settle = await (input.holdCredit ?? holdAiCredit)({
     provider: "openai",
-    micros: microsFor(holdSeconds, perMinute),
+    micros: microsFor(holdSeconds, perMinute) + microsFor(holdSeconds, timingPerMinute),
   });
   if (!settle) {
     return { ok: false, reason: "This month's AI allowance is used up." };
@@ -92,6 +114,38 @@ export async function transcribeWithOpenAi(
     });
   };
 
+  const sendTiming = (timing: string) => {
+    const form = new FormData();
+    form.append("file", input.blob, fileNameFor(input.blob.type));
+    form.append("model", timing);
+    form.append("response_format", "diarized_json");
+    form.append("chunking_strategy", "auto");
+    return fetchBillableProvider({
+      fetchImpl: input.fetchImpl,
+      url: "https://api.openai.com/v1/audio/transcriptions",
+      timeoutMs: positiveInteger(input.env.WALKTHROUGH_OPENAI_TIMEOUT_MS, 5 * 60 * 1000),
+      init: {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}` },
+        body: form,
+      },
+    });
+  };
+  // Runs beside the words call. Any failure just means no line times.
+  let timingSpent = 0;
+  const timingRun: Promise<TimedTranscriptSegment[]> = timingModel
+    ? (async () => {
+        try {
+          const response = await sendTiming(timingModel);
+          const raw = await billableResponseJsonRecord(response);
+          timingSpent = tokenMicros(raw.usage) ?? microsFor(seconds, timingPerMinute);
+          return response.ok ? timedSegments(raw) : [];
+        } catch {
+          return [];
+        }
+      })()
+    : Promise.resolve([]);
+
   let spent = 0;
   try {
     let response = await send(wantTimes);
@@ -117,7 +171,10 @@ export async function transcribeWithOpenAi(
       : costMicros;
     const text = typeof raw.text === "string" ? raw.text.trim() : "";
     if (!text) return { ok: false, reason: "Cloud transcription returned no text." };
-    const segments = timedSegments(raw);
+    let segments = timedSegments(raw);
+    if (segments.length === 0 && timingModel) {
+      segments = alignWordsToTimes(text, await timingRun);
+    }
     return {
       ok: true,
       text,
@@ -132,11 +189,95 @@ export async function transcribeWithOpenAi(
       reason: error instanceof Error ? error.message : "Cloud transcription failed.",
     };
   } finally {
-    await settle(spent);
+    await timingRun;
+    await settle(spent + timingSpent);
   }
 }
 
-/** Line times from a verbose_json answer, in milliseconds. */
+function timingModelFor(env: Record<string, string | undefined>, model: string): string | null {
+  if (TIMED_MODELS.has(model) || env.WALKTHROUGH_OPENAI_LINE_TIMES === "off") return null;
+  const raw = env.WALKTHROUGH_OPENAI_TIMING_MODEL?.trim();
+  if (!raw || raw === "off") return null;
+  return raw === "on" ? DEFAULT_OPENAI_TIMING_MODEL : raw;
+}
+
+/** Cost of a token-billed answer, in micros; null when it reports no tokens. */
+function tokenMicros(usage: unknown): number | null {
+  const record = usage as Record<string, unknown> | undefined;
+  if (record?.type !== "tokens") return null;
+  const details = record.input_token_details as Record<string, unknown> | undefined;
+  const audioIn = Number(details?.audio_tokens ?? record.input_tokens) || 0;
+  const textIn = Number(details?.text_tokens) || 0;
+  const out = Number(record.output_tokens) || 0;
+  const p = TIMING_TOKEN_PRICES;
+  return Math.ceil(audioIn * p.audioIn + textIn * p.textIn + out * p.out);
+}
+
+const wordKey = (word: string) => word.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/**
+ * Lays one transcript's words onto another's line times. `text` has the
+ * better words (gpt-transcribe); `timed` has the times (the diarize model).
+ * Walks both word lists in order: each word takes the line of the next
+ * matching timed word a short way ahead, else stays on the current line.
+ * Neighbouring lines from the same speaker less than 1.5 s apart become one.
+ */
+export function alignWordsToTimes(text: string, timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {
+  const lines = mergeLines(timed);
+  if (lines.length === 0) return [];
+  const timedWords: Array<{ key: string; line: number }> = [];
+  lines.forEach((line, index) => {
+    for (const word of line.text.split(/\s+/)) {
+      const key = wordKey(word);
+      if (key) timedWords.push({ key, line: index });
+    }
+  });
+  if (timedWords.length === 0) return [];
+
+  const LOOKAHEAD = 25;
+  const groups: Array<{ line: number; words: string[] }> = [];
+  let cursor = 0;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const key = wordKey(word);
+    let line = timedWords[Math.min(cursor, timedWords.length - 1)].line;
+    if (key) {
+      for (let k = cursor; k < Math.min(timedWords.length, cursor + LOOKAHEAD); k++) {
+        if (timedWords[k].key === key) {
+          line = timedWords[k].line;
+          cursor = k + 1;
+          break;
+        }
+      }
+    }
+    // Never step back a line: a stray match behind keeps the current one.
+    const last = groups[groups.length - 1];
+    if (last && line < last.line) line = last.line;
+    if (last && last.line === line) last.words.push(word);
+    else groups.push({ line, words: [word] });
+  }
+  return groups.map((group) => ({
+    startMs: lines[group.line].startMs,
+    endMs: lines[group.line].endMs,
+    text: group.words.join(" "),
+    ...(lines[group.line].speaker ? { speaker: lines[group.line].speaker } : {}),
+  }));
+}
+
+function mergeLines(timed: TimedTranscriptSegment[]): TimedTranscriptSegment[] {
+  const out: TimedTranscriptSegment[] = [];
+  for (const line of [...timed].sort((a, b) => a.startMs - b.startMs)) {
+    const last = out[out.length - 1];
+    if (last && last.speaker === line.speaker && line.startMs - last.endMs < 1500) {
+      last.endMs = Math.max(last.endMs, line.endMs);
+      last.text = `${last.text} ${line.text}`;
+    } else {
+      out.push({ ...line });
+    }
+  }
+  return out;
+}
+
+/** Line times from a verbose_json or diarized_json answer, in milliseconds. */
 export function timedSegments(raw: Record<string, unknown>): TimedTranscriptSegment[] {
   const list = raw.segments;
   if (!Array.isArray(list)) return [];
@@ -147,7 +288,13 @@ export function timedSegments(raw: Record<string, unknown>): TimedTranscriptSegm
     const end = Number(record.end);
     const text = typeof record.text === "string" ? record.text.trim() : "";
     if (!text || !Number.isFinite(start) || !Number.isFinite(end) || end < start) continue;
-    out.push({ startMs: Math.round(start * 1000), endMs: Math.round(end * 1000), text });
+    const speaker = typeof record.speaker === "string" && record.speaker ? record.speaker : undefined;
+    out.push({
+      startMs: Math.round(start * 1000),
+      endMs: Math.round(end * 1000),
+      text,
+      ...(speaker ? { speaker } : {}),
+    });
   }
   return out;
 }

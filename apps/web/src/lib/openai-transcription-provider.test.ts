@@ -4,12 +4,14 @@ vi.mock("server-only", () => ({}));
 
 import { transcribeWithCloudProviders } from "./cloud-transcription-providers";
 import {
+  alignWordsToTimes,
   hintPrompt,
   OPENAI_TRANSCRIPTION_MAX_BYTES,
   transcribeWithOpenAi,
 } from "./openai-transcription-provider";
 
 const env = { WALKTHROUGH_CLOUD_AI_ENABLED: "true", OPENAI_API_KEY: "openai_test" };
+const timingEnv = { ...env, WALKTHROUGH_OPENAI_TIMING_MODEL: "on" };
 
 function okFetch(text = "Camera over the front door.") {
   return vi.fn(async () => ({
@@ -209,6 +211,131 @@ describe("line times and word hints", () => {
   it("sends no prompt when there are no words", () => {
     expect(hintPrompt([])).toBeNull();
     expect(hintPrompt(undefined)).toBeNull();
+  });
+});
+
+describe("line times from a second pass", () => {
+  const diarized = {
+    text: "Camera over the dor. P T Z in the lobby.",
+    segments: [
+      { start: 1, end: 3, speaker: "A", text: "Camera over the dor." },
+      { start: 3.5, end: 4, speaker: "A", text: "Yes." },
+      { start: 60, end: 62, speaker: "B", text: "P T Z in the lobby." },
+    ],
+    usage: { type: "tokens", input_tokens: 1000, input_token_details: { audio_tokens: 1000 }, output_tokens: 100 },
+  };
+
+  function twoCallFetch(words: Record<string, unknown>, timing: Record<string, unknown> | Error, timingOk = true) {
+    return vi.fn(async (_url: string, init: RequestInit) => {
+      const body = init.body as FormData;
+      if (body.get("model") === "gpt-transcribe") return { ok: true, json: async () => words };
+      if (timing instanceof Error) throw timing;
+      return { ok: timingOk, status: timingOk ? 200 : 500, json: async () => timing };
+    }) as unknown as typeof fetch;
+  }
+
+  it("lays gpt-transcribe's words on the diarize model's times and speakers", async () => {
+    const fetchImpl = twoCallFetch({ text: "Camera over the door. Yes. PTZ in the lobby." }, diarized);
+    const holds: number[] = [];
+    const settled: number[] = [];
+    const result = await transcribeWithOpenAi({
+      blob: new Blob(["x"], { type: "audio/mp4" }),
+      env: timingEnv,
+      fetchImpl,
+      durationMs: 60_000,
+      holdCredit: async ({ micros }) => {
+        holds.push(micros);
+        return async (actual) => {
+          settled.push(actual);
+        };
+      },
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      text: "Camera over the door. Yes. PTZ in the lobby.",
+      segments: [
+        { startMs: 1000, endMs: 4000, speaker: "A", text: "Camera over the door. Yes." },
+        { startMs: 60000, endMs: 62000, speaker: "B", text: "PTZ in the lobby." },
+      ],
+    });
+    // Hold: a minute of gpt-transcribe ($0.0045) plus a minute of timing ($0.02).
+    expect(holds).toEqual([4500 + 20000]);
+    // Settle: words by the minute, timing by its tokens (1000 x $6 + 100 x $10 per 1M).
+    expect(settled).toEqual([4500 + 7000]);
+    const timingCall = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls
+      .map(([, init]) => init.body as FormData)
+      .find((body) => body.get("model") === "gpt-4o-transcribe-diarize");
+    expect(timingCall?.get("response_format")).toBe("diarized_json");
+    expect(timingCall?.get("chunking_strategy")).toBe("auto");
+    expect(timingCall?.get("prompt")).toBeNull();
+  });
+
+  it("still returns the words when the timing pass fails", async () => {
+    for (const timing of [new Error("network down"), { error: { message: "busy" } }]) {
+      const result = await transcribeWithOpenAi({
+        blob: new Blob(["x"], { type: "audio/mp4" }),
+        env: timingEnv,
+        fetchImpl: twoCallFetch({ text: "Camera one." }, timing, false),
+        holdCredit: async () => async () => {},
+      });
+      expect(result).toMatchObject({ ok: true, text: "Camera one." });
+      expect(result.ok && "segments" in result).toBe(false);
+    }
+  });
+
+  it("makes no timing call unless it is turned on, or when the model has its own times", async () => {
+    for (const extra of [
+      { WALKTHROUGH_OPENAI_TIMING_MODEL: undefined },
+      { WALKTHROUGH_OPENAI_LINE_TIMES: "off" },
+      { WALKTHROUGH_OPENAI_TIMING_MODEL: "off" },
+      { WALKTHROUGH_OPENAI_TRANSCRIBE_MODEL: "whisper-1" },
+    ]) {
+      const fetchImpl = okFetch();
+      await transcribeWithOpenAi({
+        blob: new Blob(["x"], { type: "audio/mp4" }),
+        env: { ...timingEnv, ...extra },
+        fetchImpl,
+        holdCredit: async () => async () => {},
+      });
+      expect((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
+    }
+  });
+});
+
+describe("alignWordsToTimes", () => {
+  it("follows the timed words in order and never steps back a line", () => {
+    const out = alignWordsToTimes("door camera one. lobby door two.", [
+      { startMs: 0, endMs: 1000, speaker: "A", text: "door camera one" },
+      { startMs: 5000, endMs: 6000, speaker: "B", text: "lobby door two" },
+    ]);
+    expect(out).toEqual([
+      { startMs: 0, endMs: 1000, speaker: "A", text: "door camera one." },
+      { startMs: 5000, endMs: 6000, speaker: "B", text: "lobby door two." },
+    ]);
+  });
+
+  it("keeps words the timing pass missed on the line they fall in", () => {
+    const out = alignWordsToTimes("Camera um over the door. Lobby.", [
+      { startMs: 0, endMs: 1000, text: "Camera over the door." },
+      { startMs: 9000, endMs: 9500, text: "Lobby." },
+    ]);
+    expect(out.map((line) => line.text)).toEqual(["Camera um over the door.", "Lobby."]);
+  });
+
+  it("joins lines from one speaker less than 1.5 s apart, not other speakers", () => {
+    const out = alignWordsToTimes("a b c", [
+      { startMs: 0, endMs: 1000, speaker: "A", text: "a" },
+      { startMs: 2000, endMs: 3000, speaker: "A", text: "b" },
+      { startMs: 3200, endMs: 4000, speaker: "B", text: "c" },
+    ]);
+    expect(out).toEqual([
+      { startMs: 0, endMs: 3000, speaker: "A", text: "a b" },
+      { startMs: 3200, endMs: 4000, speaker: "B", text: "c" },
+    ]);
+  });
+
+  it("gives nothing when there are no times", () => {
+    expect(alignWordsToTimes("Camera one.", [])).toEqual([]);
   });
 });
 

@@ -5,6 +5,7 @@
 //
 //   OPENAI_API_KEY=... npm run bench:ai -- [--out scripts/ai-bench/out]
 //     [--stt gpt-transcribe,gpt-4o-mini-transcribe] [--notes gpt-6-luna,gpt-4.1-mini]
+//     [--timing on,off]
 //     [--efforts none,low] [--judge gpt-6.2-sol] [--skip-stt]
 //
 // A full run costs about 5 cents.
@@ -104,34 +105,43 @@ const spoken = truth.lines.map((l) => l.text).join(" ");
 let bestTranscript = spoken;
 if (!args.includes("--skip-stt")) {
   const rows = [];
+  const timingPrice: Record<string, number> = { on: 1.7, "gpt-4o-transcribe-diarize": 1.7, off: 0 };
   for (const model of list("stt", "gpt-transcribe,gpt-4o-mini-transcribe")) {
+    for (const timingModel of list("timing", "on,off")) {
     for (const withHints of [false, true]) {
       const started = Date.now();
       const out = await transcribeWithOpenAi({
         blob: audio,
-        env: { OPENAI_API_KEY: key, WALKTHROUGH_OPENAI_TRANSCRIBE_MODEL: model },
+        env: {
+          OPENAI_API_KEY: key,
+          WALKTHROUGH_OPENAI_TRANSCRIBE_MODEL: model,
+          WALKTHROUGH_OPENAI_TIMING_MODEL: timingModel,
+        },
         fetchImpl: fetch,
         durationMs: truth.durationMs,
         hints: withHints ? script.hints : undefined,
         holdCredit: noCredit,
       });
       if (!out.ok) {
-        rows.push({ model, hints: withHints, error: out.reason });
+        rows.push({ model, timingModel, hints: withHints, error: out.reason });
         continue;
       }
       const even = buildEvenTranscriptCues({ text: out.text, durationMs: truth.durationMs });
       rows.push({
         model,
+        timingModel,
         hints: withHints,
         seconds: +((Date.now() - started) / 1000).toFixed(1),
         wordErrorRate: +wordErrorRate(spoken, out.text).toFixed(3),
         walkWordsRight: hintHits(out.text),
         realLineTimes: Boolean(out.segments?.length),
+        speakers: [...new Set((out.segments ?? []).map((seg) => seg.speaker).filter(Boolean))].length,
         withRealTimes: out.segments?.length ? timing(out.segments) : null,
         withEvenSpread: timing(even),
-        costCents: +((truth.durationMs / 60000) * (model === "gpt-transcribe" ? 0.45 : 0.3)).toFixed(2),
+        costCents: +((truth.durationMs / 60000) * ((model === "gpt-transcribe" ? 0.45 : 0.3) + (timingPrice[timingModel] ?? 2))).toFixed(2),
       });
       if (model === "gpt-transcribe" && withHints) bestTranscript = out.text;
+    }
     }
   }
   report.speechToWords = rows;

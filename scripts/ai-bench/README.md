@@ -34,6 +34,19 @@ gpt-transcribe answers `json` or `text` only: no line times (`verbose_json`,
 `srt`, `vtt` and `diarized_json` are all refused). Only whisper-1 and the
 diarize model give times, and both shut down Feb 26, 2027.
 
+Line times from a second pass (`WALKTHROUGH_OPENAI_TIMING_MODEL=on`): the
+diarize model gives the times and speakers, gpt-transcribe the words, and
+plain code joins them (`alignWordsToTimes`):
+
+| Timing pass | Hints | Word errors | Lines at the right Node | Start off by | Speakers | Seconds | Cents |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| diarize | no | 2.1% | 21/21 | 0.3 s | 2 | 86 | about 7 |
+| diarize | yes | 1.5% | 19/21 | 1.2 s | 2 | 75 | about 7 |
+| whisper-1 | yes | 1.2% | 5/21 | 25.5 s | 0 | 8 | about 3.5 |
+| off (even spread) | yes | 1.5% | 16/21 | 4.0 s | 0 | 5 | 1.5 |
+
+whisper-1's times drift across the walk's quiet gaps, so it is not offered.
+
 Notes (from the gpt-transcribe transcript with hints, graded by gpt-6.2-sol):
 
 | Model | Effort | Action items | Owners | Decisions | Open question | Node facts | Cents |
