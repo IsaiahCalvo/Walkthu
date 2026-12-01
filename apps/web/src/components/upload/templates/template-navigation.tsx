@@ -201,6 +201,9 @@ function TemplateListItem({
       onClick={onSelect}
       aria-current={!selectMode && active ? "true" : undefined}
       aria-pressed={selectMode ? selected : undefined}
+      // A long name is cut with "…" in the narrow list; hover shows it whole (#467).
+      data-tip={template.name}
+      data-tip-side="right"
       className={`group relative min-w-0 border-b px-3 py-2.5 text-left ${highlighted ? PICK_ON : PICK_OFF}`}
       style={{ borderColor: "var(--rule)" }}
     >
