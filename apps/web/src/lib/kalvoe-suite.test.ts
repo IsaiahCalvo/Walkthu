@@ -33,6 +33,14 @@ describe("suitePlanPatch", () => {
     ).toBe("none");
   });
 
+  it("keeps a plan bought on Walkthru's own Stripe after a suite plan, even with a stale suite mark (#543)", () => {
+    const stale = { plan_source: KALVOE_SUITE_SOURCE };
+    expect(suitePlanPatch({ ...stale, account_plan: "pro", billing_plan_id: "pro_100", stripe_subscription_id: "sub_1" }, none).kind).toBe("none");
+    expect(suitePlanPatch({ ...stale, account_plan: "pro", billing_plan_id: "pro_150" }, none).kind).toBe("none");
+    expect(suitePlanPatch({ ...stale, account_plan: "enterprise", billing_plan_id: "enterprise" }, none).kind).toBe("none");
+    expect(suitePlanPatch({ ...stale, account_plan: "pro", billing_plan_id: "pro_50", stripe_subscription_id: "sub_1" }, none).kind).toBe("none");
+  });
+
   it("does nothing for a free account with no suite plan", () => {
     expect(suitePlanPatch({}, { apps: ["survey"], plans: [] }).kind).toBe("none");
   });
