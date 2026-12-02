@@ -88,6 +88,30 @@ function TranscriptEditInner({
         ...prev,
         text: payload.text,
         storage_path: payload.storagePath,
+        ai: {
+          ...(prev.ai ?? {
+            generationJobId: null,
+            provider: null,
+            model: null,
+            providerProfile: null,
+            source: {
+              table: null,
+              id: null,
+              hash: null,
+              revision: null,
+              updatedAt: null,
+            },
+            isCurrent: true,
+            staleAt: null,
+            supersededAt: null,
+            freshness: "current",
+            editedAt: null,
+            editSource: null,
+          }),
+          revision: payload.revision,
+          editedAt: payload.updatedAt,
+          editSource: "user",
+        },
       }));
       setCues(payload.cues);
     },
@@ -213,7 +237,7 @@ describe("transcript edit offline failure and retry (#572)", () => {
       expect(onSaved).toHaveBeenCalledTimes(1);
     });
     expect(updateTranscriptCuesMock).toHaveBeenCalledTimes(2);
-    expect(updateTranscriptCuesMock).toHaveBeenLastCalledWith({
+    expect(updateTranscriptCuesMock).toHaveBeenNthCalledWith(1, {
       walkthroughId: "walkthrough-1",
       transcriptId: "transcript-1",
       expectedRevision: 1,
@@ -226,9 +250,53 @@ describe("transcript edit offline failure and retry (#572)", () => {
         },
       ],
     });
+    expect(updateTranscriptCuesMock).toHaveBeenNthCalledWith(2, {
+      walkthroughId: "walkthrough-1",
+      transcriptId: "transcript-1",
+      expectedRevision: 1,
+      cues: [
+        {
+          startMs: 0,
+          endMs: 4_200,
+          text: "Door 4.2 remains blocked.",
+          speaker: "Speaker 1",
+        },
+      ],
+      isRetry: true,
+    });
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByText(/Door 4\.2 remains blocked\./)).toBeInTheDocument();
     expect(screen.getByText("Speaker 1")).toBeInTheDocument();
+
+    // A subsequent fresh edit uses the updated revision and omits isRetry.
+    updateTranscriptCuesMock.mockResolvedValueOnce({
+      ok: true,
+      text: "Door 4.2 cleared.",
+      revision: 3,
+      storagePath: "owner/walkthroughs/walkthrough-1/transcripts/r3.txt",
+      updatedAt: "2026-12-01T12:03:00Z",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "Door 4.2 cleared." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(onSaved).toHaveBeenCalledTimes(2);
+    });
+    expect(updateTranscriptCuesMock).toHaveBeenNthCalledWith(3, {
+      walkthroughId: "walkthrough-1",
+      transcriptId: "transcript-1",
+      expectedRevision: 2,
+      cues: [
+        {
+          startMs: 0,
+          endMs: 4_200,
+          text: "Door 4.2 cleared.",
+          speaker: "Speaker 1",
+        },
+      ],
+    });
   });
 
   it("ignores duplicate save/retry clicks while a retry is already in flight", async () => {

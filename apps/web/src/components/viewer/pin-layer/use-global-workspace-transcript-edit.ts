@@ -48,12 +48,14 @@ export function useGlobalWorkspaceTranscriptEdit({
   const savingRef = useRef(false);
   const saveGenerationRef = useRef(0);
   const prevResetKeyRef = useRef(resetKey);
+  const retryingFailedSaveRef = useRef(false);
 
   useEffect(() => {
     if (prevResetKeyRef.current === resetKey) return;
     prevResetKeyRef.current = resetKey;
     saveGenerationRef.current += 1;
     savingRef.current = false;
+    retryingFailedSaveRef.current = false;
     queueMicrotask(() => {
       setEditingTranscriptId(null);
       setEditableCues([]);
@@ -69,6 +71,7 @@ export function useGlobalWorkspaceTranscriptEdit({
     if (!visibleTranscriptRecord || visibleTranscriptCues.length === 0) return;
     saveGenerationRef.current += 1;
     savingRef.current = false;
+    retryingFailedSaveRef.current = false;
     setSavingTranscript(false);
     setTranscriptEditError(null);
     setTranscriptEditCanRetry(false);
@@ -81,6 +84,7 @@ export function useGlobalWorkspaceTranscriptEdit({
   function cancelTranscriptEdit() {
     saveGenerationRef.current += 1;
     savingRef.current = false;
+    retryingFailedSaveRef.current = false;
     setSavingTranscript(false);
     setEditingTranscriptId(null);
     setEditableCues([]);
@@ -105,6 +109,7 @@ export function useGlobalWorkspaceTranscriptEdit({
       return;
     }
     const generation = saveGenerationRef.current;
+    const isRetry = retryingFailedSaveRef.current;
     savingRef.current = true;
     setSavingTranscript(true);
     setTranscriptEditError(null);
@@ -119,12 +124,14 @@ export function useGlobalWorkspaceTranscriptEdit({
           transcriptId: visibleTranscriptRecord.id,
           expectedRevision: visibleTranscriptRecord.ai?.revision ?? 1,
           cues: normalized,
+          ...(isRetry ? { isRetry: true } : {}),
         });
         if (saveGenerationRef.current !== generation) {
           return;
         }
         savingRef.current = false;
         setSavingTranscript(false);
+        retryingFailedSaveRef.current = false;
         if (!result.ok) {
           setTranscriptEditError(result.reason);
           setTranscriptEditCanRetry(true);
@@ -151,6 +158,7 @@ export function useGlobalWorkspaceTranscriptEdit({
         }
         savingRef.current = false;
         setSavingTranscript(false);
+        retryingFailedSaveRef.current = true;
         // Keep the draft open so a network drop does not crash into the viewer error boundary.
         setTranscriptEditError(TRANSCRIPT_SAVE_NETWORK_ERROR);
         setTranscriptEditCanRetry(true);
