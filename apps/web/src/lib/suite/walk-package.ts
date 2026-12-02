@@ -10,6 +10,9 @@
  *   name), Category and spot. A node with no Category stays in Walkthru.
  * - `position` is the node's own x/y: 0 to 1 from the page's top left, the
  *   page as drawn before any page turn (Walkthru's x_pct / y_pct).
+ * - Each photo and video on an item's node goes in `media/<mediaId>.<ext>`,
+ *   listed in `media` and named by the item's `mediaIds` (#585). A plain
+ *   node's media stays in Walkthru with the node.
  *
  * Pure: the route loads the rows and writes the zip (walk-package-zip.ts).
  */
@@ -54,6 +57,16 @@ export type WalkPackagePageLocation = {
   floorLabel: string | null;
 };
 
+/** A saved photo or video on a node, whose file the zip could read. */
+export type WalkPackageMediaInput = {
+  id: string;
+  nodeId: string;
+  kind: "photo" | "video";
+  capturedAtMs: number;
+  /** The file's ending in the package, such as "jpg" or "mp4". */
+  fileExtension: string;
+};
+
 export type WalkPackageInput = {
   walk: { id: string; name: string; address?: string | null };
   /** Pages in display order, deleted pages left out. */
@@ -61,6 +74,8 @@ export type WalkPackageInput = {
   nodes: readonly WalkPackageNodeInput[];
   categories: readonly WalkPackageCategoryInput[];
   pageLocations?: readonly WalkPackagePageLocation[];
+  /** Node photos and videos to carry, oldest first. */
+  media?: readonly WalkPackageMediaInput[];
   /** Plain words about the file, such as a page that is a photo. */
   notes?: readonly string[];
   exportedAt: string;
@@ -103,6 +118,16 @@ export type KvjobItem = {
   readonly source: Source & { readonly version: 1 };
 };
 
+export type KvjobMedia = {
+  readonly mediaId: string;
+  readonly kind: "photo" | "video";
+  readonly file: string;
+  readonly capturedAt: string;
+  /** The item it belongs to. */
+  readonly suiteId: string;
+  readonly source: Source;
+};
+
 export type KvjobLibraryEntry = {
   readonly entryId: string;
   readonly kind: "category" | "categoryType";
@@ -125,7 +150,7 @@ export type KvjobPackage = {
   readonly pages: readonly KvjobPage[];
   readonly items: readonly KvjobItem[];
   readonly annotations: readonly never[];
-  readonly media: readonly never[];
+  readonly media: readonly KvjobMedia[];
   readonly notes?: readonly string[];
 };
 
@@ -221,6 +246,13 @@ export function buildWalkPackage(input: WalkPackageInput): {
     });
   }
   const suiteIdByNodeId = resolveUniqueSuiteIds(eligible);
+  const media = mediaOf(input.media ?? [], suiteIdByNodeId);
+  const mediaIdsByNodeId = new Map<string, string[]>();
+  for (const entry of media) {
+    const list = mediaIdsByNodeId.get(entry.nodeId);
+    if (list) list.push(entry.mediaId);
+    else mediaIdsByNodeId.set(entry.nodeId, [entry.mediaId]);
+  }
   const items: KvjobItem[] = eligible.map((entry) =>
     itemOf(
       entry.node,
@@ -228,6 +260,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
       entry.categoryName,
       entry.categoryEntryId,
       suiteIdByNodeId.get(entry.node.id) ?? entry.node.id,
+      mediaIdsByNodeId.get(entry.node.id) ?? [],
     ),
   );
   const address = text(input.walk.address);
@@ -246,7 +279,7 @@ export function buildWalkPackage(input: WalkPackageInput): {
     pages,
     items,
     annotations: [],
-    media: [],
+    media: media.map(({ nodeId: _nodeId, ...entry }) => entry),
     ...(notes.length ? { notes } : {}),
   };
   return { package: pkg, library: walkPackageLibrary(items), left: { plainNodes, noPage } };
@@ -297,12 +330,38 @@ function resolveUniqueSuiteIds(
   return resolved;
 }
 
+/** The media of nodes that travel as items, each with its file in the package. */
+function mediaOf(
+  media: readonly WalkPackageMediaInput[],
+  suiteIdByNodeId: ReadonlyMap<string, string>,
+): Array<KvjobMedia & { nodeId: string }> {
+  const out: Array<KvjobMedia & { nodeId: string }> = [];
+  const seen = new Set<string>();
+  for (const entry of media) {
+    const suiteId = suiteIdByNodeId.get(entry.nodeId);
+    if (!suiteId || seen.has(entry.id)) continue;
+    seen.add(entry.id);
+    const extension = entry.fileExtension.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+    out.push({
+      nodeId: entry.nodeId,
+      mediaId: entry.id,
+      kind: entry.kind,
+      file: `media/${entry.id}.${extension}`,
+      capturedAt: new Date(Number.isFinite(entry.capturedAtMs) ? entry.capturedAtMs : 0).toISOString(),
+      suiteId,
+      source: { app: "walkthru", nativeId: entry.id },
+    });
+  }
+  return out;
+}
+
 function itemOf(
   node: WalkPackageNodeInput,
   page: KvjobPage,
   categoryName: string,
   categoryEntryId: string | undefined,
   suiteId: string,
+  mediaIds: readonly string[],
 ): KvjobItem {
   // The node's own place wins; its page gives the rest.
   const building = text(node.building) ?? page.building;
@@ -321,7 +380,7 @@ function itemOf(
     ...(wing ? { wing } : {}),
     ...(floor ? { floor } : {}),
     ...(location ? { location } : {}),
-    mediaIds: [],
+    mediaIds,
     source: { app: "walkthru", nativeId: node.id, version: 1 },
   };
 }
