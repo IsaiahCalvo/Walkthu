@@ -1,141 +1,64 @@
 // @vitest-environment jsdom
 
-import { act, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
-import {
-  computeNightlyPillPlacement,
-  NightlyBrand,
-} from "./nightly-brand";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { NightlyBrand, NightlyTabBadge } from "./nightly-brand";
+import { TabStrip } from "@/components/tab-shell/tab-strip";
+import type { TabActions, TabId } from "@/components/tab-shell/tab-state";
 
-function rect(left: number, right: number, height = 32): DOMRect {
-  return {
-    x: left,
-    y: 0,
-    left,
-    right,
-    top: 0,
-    bottom: height,
-    width: Math.max(0, right - left),
-    height,
-    toJSON: () => ({}),
-  } as DOMRect;
+const TEST_USER = {
+  id: "user-1",
+  email: "tester@example.com",
+  displayName: "QA Tester",
+};
+
+const NOOP_ACTIONS: TabActions = {
+  openWalkthrough: vi.fn(),
+  closeTab: vi.fn(),
+  setActive: vi.fn(),
+  reorderTabs: vi.fn(),
+};
+
+function makeTabs(count: number): TabId[] {
+  const names = [
+    "Pass149 South Amboy QA",
+    "Pass151 South Amboy East",
+    "Pass152 South Amboy West",
+    "Pass153 South Amboy North",
+  ];
+  return [
+    { kind: "home" },
+    ...Array.from({ length: count }, (_, i) => ({
+      kind: "walkthrough" as const,
+      walkthroughId: `wt-${i + 1}`,
+      name: names[i] ?? `Walk ${i + 1}`,
+    })),
+  ];
 }
 
-function setRect(el: Element, left: number, right: number) {
-  Object.defineProperty(el, "getBoundingClientRect", {
-    configurable: true,
-    value: () => rect(left, right),
-  });
-}
-
-function buildTabStrip({
-  stripWidth = 1280,
-  avatarLeft = 1244,
-  tabRights,
-  overflowing = false,
+function renderTabStrip({
+  tabCount,
+  isNightly,
 }: {
-  stripWidth?: number;
-  avatarLeft?: number;
-  tabRights: number[];
-  overflowing?: boolean;
+  tabCount: number;
+  isNightly?: boolean;
 }) {
-  const strip = document.createElement("div");
-  strip.setAttribute("data-testid", "tab-strip");
-  setRect(strip, 0, stripWidth);
-
-  const scroller = document.createElement("div");
-  setRect(scroller, 0, avatarLeft);
-  Object.defineProperty(scroller, "clientWidth", {
-    configurable: true,
-    value: avatarLeft,
-  });
-  Object.defineProperty(scroller, "scrollWidth", {
-    configurable: true,
-    value: overflowing ? avatarLeft + 200 : avatarLeft,
-  });
-
-  const home = document.createElement("button");
-  home.setAttribute("data-testid", "tab-pill-home");
-  setRect(home, 0, 168);
-  scroller.appendChild(home);
-
-  let prevRight = 168;
-  for (const right of tabRights) {
-    const tab = document.createElement("div");
-    tab.setAttribute("data-testid", "tab-pill-walkthrough");
-    setRect(tab, prevRight, right);
-    scroller.appendChild(tab);
-    prevRight = right;
-  }
-
-  const avatar = document.createElement("div");
-  avatar.setAttribute("data-testid", "avatar-menu");
-  setRect(avatar, avatarLeft, avatarLeft + 24);
-
-  strip.appendChild(scroller);
-  strip.appendChild(avatar);
-  return { strip, scroller };
+  return render(
+    <TabStrip
+      state={{ tabs: makeTabs(tabCount), activeIndex: tabCount > 0 ? 1 : 0 }}
+      actions={NOOP_ACTIONS}
+      user={TEST_USER}
+      isNightly={isNightly}
+      onActivateHome={vi.fn()}
+      onActivateWalkthrough={vi.fn()}
+    />,
+  );
 }
-
-describe("computeNightlyPillPlacement", () => {
-  it("stays centered when empty tab-bar space covers viewport center", () => {
-    // 1280px with Home + 1 walkthrough tab (ends at 448px).
-    expect(
-      computeNightlyPillPlacement({
-        viewportWidth: 1280,
-        pillWidth: 56,
-        tabsRight: 448,
-        rightBound: 1244,
-      }),
-    ).toEqual({ kind: "center" });
-  });
-
-  it("moves into the empty tab-bar space at 1280px when two tabs reach center (#534)", () => {
-    // 1280px with Home (168) + 2 tabs (280 each) -> tabs end at 728px, crossing center (640px).
-    const result = computeNightlyPillPlacement({
-      viewportWidth: 1280,
-      pillWidth: 56,
-      tabsRight: 728,
-      rightBound: 1244,
-    });
-    expect(result.kind).toBe("offset");
-    if (result.kind === "offset") {
-      expect(result.left).toBeGreaterThanOrEqual(728 + 12);
-      expect(result.left + 56).toBeLessThanOrEqual(1244 - 12);
-    }
-  });
-
-  it("hides when open tabs leave no empty room in the tab bar", () => {
-    expect(
-      computeNightlyPillPlacement({
-        viewportWidth: 1280,
-        pillWidth: 56,
-        tabsRight: 1244,
-        rightBound: 1244,
-      }),
-    ).toEqual({ kind: "hidden" });
-
-    // Narrow desktop (800px) with 2 tabs filling up to 728px and avatar at 764px.
-    expect(
-      computeNightlyPillPlacement({
-        viewportWidth: 800,
-        pillWidth: 56,
-        tabsRight: 728,
-        rightBound: 764,
-      }),
-    ).toEqual({ kind: "hidden" });
-  });
-});
 
 describe("NightlyBrand", () => {
-  const originalInnerWidth = window.innerWidth;
-
   afterEach(() => {
-    Object.defineProperty(window, "innerWidth", {
-      configurable: true,
-      value: originalInnerWidth,
-    });
-    document.body.innerHTML = "";
+    cleanup();
+    vi.unstubAllEnvs();
   });
 
   it("keeps the top stripe visible everywhere and hides the centered pill over tabs on narrow screens (#426)", () => {
@@ -166,78 +89,119 @@ describe("NightlyBrand", () => {
     );
   });
 
-  it("moves the pill off the second tab into empty tab-bar space at 1280px and recenters when closed (#534)", async () => {
-    Object.defineProperty(window, "innerWidth", {
-      configurable: true,
-      value: 1280,
-    });
-    const { strip, scroller } = buildTabStrip({
-      stripWidth: 1280,
-      avatarLeft: 1244,
-      tabRights: [448, 728],
-    });
-    document.body.appendChild(strip);
-
+  it("hides the floating centered pill whenever the signed-in tab strip is present (#534)", () => {
     render(<NightlyBrand />);
-
     const badge = screen.getByRole("note", { name: /nightly/i });
-    expect(badge.className).not.toContain("left-1/2");
+    expect(badge.className).toContain("[html:has([data-testid=tab-strip])_&]:hidden");
+  });
+
+  it("renders NightlyTabBadge as a non-shrinking visible badge that never hides on narrow screens (#534)", () => {
+    render(<NightlyTabBadge />);
+    const badge = screen.getByTestId("nightly-tab-badge");
+    expect(badge.getAttribute("role")).toBe("note");
+    expect(badge.textContent).toBe("Nightly");
+    expect(badge.className).toContain("shrink-0");
+    expect(badge.className).toContain("pointer-events-none");
     expect(badge.classList.contains("hidden")).toBe(false);
-    const shiftedLeft = Number.parseFloat(badge.style.left);
-    expect(shiftedLeft).toBeGreaterThanOrEqual(728 + 12);
-    expect(shiftedLeft + 60).toBeLessThanOrEqual(1244 - 12);
-
-    // Closing the second tab frees the viewport center again.
-    await act(async () => {
-      scroller.lastElementChild?.remove();
-    });
-    expect(badge.className).toContain("left-1/2");
-    expect(badge.style.left).toBe("");
+    expect(badge.className).not.toContain("max-sm:hidden");
+    expect(badge.className).not.toContain("max-md:hidden");
   });
+});
 
-  it("hides the pill when tabs overflow the tab strip at 1280px while keeping the top stripe (#534)", () => {
+describe("TabStrip Nightly badge slot (#534)", () => {
+  const originalInnerWidth = window.innerWidth;
+
+  afterEach(() => {
+    cleanup();
     Object.defineProperty(window, "innerWidth", {
       configurable: true,
-      value: 1280,
+      value: originalInnerWidth,
     });
-    const { strip } = buildTabStrip({
-      stripWidth: 1280,
-      avatarLeft: 1244,
-      tabRights: [448, 728, 1008, 1288],
-      overflowing: true,
-    });
-    document.body.appendChild(strip);
-
-    const { container } = render(<NightlyBrand />);
-
-    const stripe = container.querySelector('[aria-hidden="true"]');
-    expect(stripe).not.toBeNull();
-    expect(stripe?.classList.contains("hidden")).toBe(false);
-
-    const badge = screen.getByRole("note", { name: /nightly/i });
-    expect(badge.classList.contains("hidden")).toBe(true);
+    vi.unstubAllEnvs();
   });
 
-  it("repositions when the tab strip mounts after NightlyBrand", async () => {
-    Object.defineProperty(window, "innerWidth", {
-      configurable: true,
-      value: 1280,
-    });
+  it("places the fixed Nightly slot between the scrollable tab strip and avatar on Nightly", () => {
+    renderTabStrip({ tabCount: 2, isNightly: true });
 
-    render(<NightlyBrand />);
-    const badge = screen.getByRole("note", { name: /nightly/i });
-    expect(badge.className).toContain("left-1/2");
+    const strip = screen.getByTestId("tab-strip");
+    const scroller = strip.children[0] as HTMLElement;
+    const badge = screen.getByTestId("nightly-tab-badge");
+    const avatar = screen.getByTestId("avatar-menu");
 
-    await act(async () => {
-      const { strip } = buildTabStrip({
-        stripWidth: 1280,
-        avatarLeft: 1244,
-        tabRights: [448, 728],
+    expect(Array.from(strip.children)).toEqual([scroller, badge, avatar]);
+    expect(scroller.className).toContain("min-w-0");
+    expect(scroller.className).toContain("flex-1");
+    expect(scroller.className).toContain("overflow-x-auto");
+    expect(badge.className).toContain("shrink-0");
+    expect(badge.textContent).toBe("Nightly");
+  });
+
+  it("renders nothing in the Nightly slot on Stable so the header is unchanged", () => {
+    renderTabStrip({ tabCount: 2, isNightly: false });
+
+    const strip = screen.getByTestId("tab-strip");
+    const scroller = strip.children[0] as HTMLElement;
+    const avatar = screen.getByTestId("avatar-menu");
+
+    expect(screen.queryByTestId("nightly-tab-badge")).toBeNull();
+    expect(Array.from(strip.children)).toEqual([scroller, avatar]);
+  });
+
+  it("defaults the Nightly slot from NEXT_PUBLIC_RELEASE_CHANNEL when isNightly prop is omitted", () => {
+    vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "nightly");
+    const { unmount } = renderTabStrip({ tabCount: 2 });
+    expect(screen.getByTestId("nightly-tab-badge")).not.toBeNull();
+    unmount();
+
+    vi.stubEnv("NEXT_PUBLIC_RELEASE_CHANNEL", "stable");
+    renderTabStrip({ tabCount: 2 });
+    expect(screen.queryByTestId("nightly-tab-badge")).toBeNull();
+  });
+
+  it("keeps the badge visible beside the avatar with 4 tabs at 1280px and 1024px", () => {
+    for (const width of [1280, 1024]) {
+      Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        value: width,
       });
-      document.body.appendChild(strip);
-    });
+      const { unmount } = renderTabStrip({ tabCount: 4, isNightly: true });
+      const strip = screen.getByTestId("tab-strip");
+      const scroller = strip.children[0] as HTMLElement;
+      const badge = screen.getByTestId("nightly-tab-badge");
+      const avatar = screen.getByTestId("avatar-menu");
 
-    expect(badge.className).not.toContain("left-1/2");
-    expect(Number.parseFloat(badge.style.left)).toBeGreaterThanOrEqual(728 + 12);
+      expect(screen.getAllByTestId("tab-pill-walkthrough")).toHaveLength(4);
+      expect(badge.classList.contains("hidden")).toBe(false);
+      expect(scroller.contains(badge)).toBe(false);
+      expect(avatar.contains(badge)).toBe(false);
+      expect(Array.from(strip.children)).toEqual([scroller, badge, avatar]);
+      unmount();
+    }
+  });
+
+  it("keeps the badge visible with no overlap at 390px wide with 4 tabs", () => {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 390,
+    });
+    renderTabStrip({ tabCount: 4, isNightly: true });
+
+    const strip = screen.getByTestId("tab-strip");
+    const scroller = strip.children[0] as HTMLElement;
+    const badge = screen.getByTestId("nightly-tab-badge");
+    const avatar = screen.getByTestId("avatar-menu");
+
+    // All 4 walkthrough tabs stay inside the horizontally scrollable region
+    // while the badge stays visible in its own non-shrinking slot before avatar.
+    expect(screen.getAllByTestId("tab-pill-walkthrough")).toHaveLength(4);
+    expect(scroller.className).toContain("overflow-x-auto");
+    expect(scroller.className).toContain("min-w-0");
+    expect(scroller.className).toContain("flex-1");
+    expect(badge.classList.contains("hidden")).toBe(false);
+    expect(badge.className).not.toContain("max-sm:hidden");
+    expect(badge.className).not.toContain("max-md:hidden");
+    expect(badge.className).toContain("shrink-0");
+    expect(scroller.contains(badge)).toBe(false);
+    expect(Array.from(strip.children)).toEqual([scroller, badge, avatar]);
   });
 });

@@ -27,10 +27,11 @@ type Props = {
     billingPlanId: BillingPlanId;
     preferences: UserPreferences;
   };
+  isNightly?: boolean;
   children: React.ReactNode;
 };
 
-export function TabShell({ user, children }: Props) {
+export function TabShell({ user, isNightly, children }: Props) {
   const tab = useTabState(user.id);
   const router = useRouter();
   const pathname = usePathname();
@@ -124,6 +125,7 @@ export function TabShell({ user, children }: Props) {
           reorderTabs: tab.reorderTabs,
         }}
         user={user}
+        isNightly={isNightly}
         onActivateHome={activateHome}
         onActivateWalkthrough={activateWalkthrough}
       />

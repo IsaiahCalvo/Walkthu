@@ -28,11 +28,14 @@ import {
 } from "@/lib/walkthrough-rename-sync";
 import { AvatarMenu } from "./avatar-menu";
 import { TabPill } from "./tab-pill";
+import { NightlyTabBadge } from "@/components/nightly/nightly-brand";
+import { webReleaseChannel } from "@/lib/release-channel";
 
 type Props = {
   state: TabState;
   actions: TabActions;
   user: { id: string; email: string | null; displayName: string | null };
+  isNightly?: boolean;
   onActivateHome: () => void;
   onActivateWalkthrough: (walkthroughId: string, index: number) => void;
 };
@@ -56,9 +59,11 @@ export function TabStrip({
   state,
   actions,
   user,
+  isNightly,
   onActivateHome,
   onActivateWalkthrough,
 }: Props) {
+  const showNightlyBadge = isNightly ?? webReleaseChannel() === "nightly";
   const scroller = useRef<HTMLDivElement>(null);
   const [compactHome, setCompactHome] = useState(false);
   const [renaming, setRenaming] = useState<{ walkthroughId: string; name: string } | null>(
@@ -186,6 +191,7 @@ export function TabStrip({
           </SortableContext>
         </DndContext>
       </div>
+      {showNightlyBadge ? <NightlyTabBadge /> : null}
       <AvatarMenu
         user={user}
         onOpenSettings={() => {
