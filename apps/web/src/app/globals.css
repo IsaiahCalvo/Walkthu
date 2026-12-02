@@ -940,6 +940,51 @@ html[data-focus-ring="pointer"]
   z-index: 1;
 }
 
+/* Phone side rails (floor-rail.tsx, global-workspace-rail.tsx): the open
+   rail floats over the plan, so it slides in from its own edge and slides
+   back out on the panel time, keeping its open width while it goes. It is
+   hidden (display: none) only once it is off screen. Reduce motion makes
+   both 0ms. */
+@keyframes wt-rail-in-left {
+  from {
+    translate: -100% 0;
+  }
+}
+@keyframes wt-rail-out-left {
+  to {
+    translate: -100% 0;
+  }
+}
+@keyframes wt-rail-in-right {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes wt-rail-out-right {
+  to {
+    translate: 100% 0;
+  }
+}
+@media (width < 40rem) {
+  [data-phone-rail="left"][data-open="true"] {
+    animation: wt-rail-in-left var(--motion-panel) var(--ease-out);
+  }
+  [data-phone-rail="right"][data-open="true"] {
+    animation: wt-rail-in-right var(--motion-panel) var(--ease-out);
+  }
+  [data-phone-rail="left"][data-leaving] {
+    animation: wt-rail-out-left var(--motion-panel) var(--ease-out) forwards;
+  }
+  [data-phone-rail="right"][data-leaving] {
+    animation: wt-rail-out-right var(--motion-panel) var(--ease-out) forwards;
+  }
+  [data-phone-rail][data-leaving] {
+    width: min(368px, 100vw) !important;
+    transition: none !important;
+    pointer-events: none;
+  }
+}
+
 /* The one spinner (components/spinner.tsx), Survey's ring. */
 .app-spinner {
   display: inline-block;

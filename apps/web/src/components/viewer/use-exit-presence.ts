@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 /** --motion-menu-exit: a menu or card leaves a little faster than it came. */
 export const MENU_EXIT_MS = 80;
+/** --motion-panel: a side panel slides out on the time it slid in on. */
+export const PANEL_EXIT_MS = 200;
 
 /**
  * Keeps a closed menu on screen for its exit animation, then drops it.

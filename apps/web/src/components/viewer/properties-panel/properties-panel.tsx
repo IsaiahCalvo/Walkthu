@@ -83,7 +83,7 @@ export function PropertiesPanel({ walkthroughId }: { walkthroughId: string }) {
       role="complementary"
       aria-label="Properties"
       data-testid="properties-panel"
-      className="fixed right-[calc(var(--notes-rail-width,48px)+16px)] top-28 z-[85] hidden w-[260px] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-xs text-[var(--text-secondary)] shadow-[0_12px_30px_rgba(0,0,0,0.45)] md:block"
+      className="fixed right-[calc(var(--notes-rail-width,48px)+16px)] transition-[right] duration-[var(--motion-panel)] ease-[var(--ease-out)] top-28 z-[85] hidden w-[260px] rounded-md border border-[var(--border-2)] bg-[var(--bg-elev-2)] text-xs text-[var(--text-secondary)] shadow-[0_12px_30px_rgba(0,0,0,0.45)] md:block"
     >
       <header className="flex items-start justify-between gap-2 border-b border-[var(--border-2)] px-3 py-2">
         <div>

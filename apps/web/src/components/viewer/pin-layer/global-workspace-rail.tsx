@@ -3,6 +3,7 @@
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { MediaIcon } from "./popup-icon-row";
 import { SidePanelHead } from "../side-panel-head";
+import { PANEL_EXIT_MS, useExitPresence } from "../use-exit-presence";
 import {
   SIDE_OPEN_WIDTH,
   SIDE_STRIP_BUTTON,
@@ -100,9 +101,14 @@ export function GlobalWorkspaceRail({
   children: ReactNode;
 }) {
   const activeLabel = TABS.find((tab) => tab.id === activeTab)?.label ?? "";
+  // The open tab's body stays drawn (and inert) while the panel closes, so
+  // the rail folds shut over it instead of cutting to an empty frame. The
+  // phone toggle stays under the rail while the rail slides in over it.
+  const [bodyShown, leaving] = useExitPresence(open, PANEL_EXIT_MS);
+  const [toggleShown] = useExitPresence(!open, PANEL_EXIT_MS);
   return (
     <>
-      {!open ? (
+      {toggleShown ? (
         <button
           type="button"
           data-testid="phone-right-rail-toggle"
@@ -116,11 +122,15 @@ export function GlobalWorkspaceRail({
       <aside
         data-testid="global-workspace-panel"
         data-open={open}
+        // Phone: the rail slides in from the right and back out (globals.css,
+        // [data-phone-rail]); it hides only once it is off screen.
+        data-phone-rail="right"
+        data-leaving={leaving ? "" : undefined}
         // Survey's right rail: the strip of icons stays on the right edge and
         // the open panel sits to its left. On phone (<640px) the closed strip
         // hides behind the floating toggle so the plan gets full width (#372).
         className={`pointer-events-auto absolute inset-y-0 right-0 z-[80] flex flex-row-reverse overflow-visible bg-[var(--bg-chrome)] text-[var(--text-primary)] shadow-[-8px_0_24px_rgba(0,0,0,0.25)] transition-[width] duration-[var(--motion-panel)] ease-[var(--ease-out)] ${
-          open ? "" : "max-sm:hidden"
+          open || leaving ? "" : "max-sm:hidden"
         }`}
         style={{ width: open ? RAIL_OPEN_WIDTH : RAIL_CLOSED_WIDTH, maxWidth: "100vw" }}
       >
@@ -161,15 +171,23 @@ export function GlobalWorkspaceRail({
         ) : null}
       </div>
 
-      {open ? (
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col border-l border-[var(--rule)] bg-[var(--bg-chrome)]">
-          <SidePanelHead
-            title={activeLabel}
-            onClose={() => onOpenChange(false)}
-            closeLabel={`Close ${activeLabel}`}
-          />
-          <div className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[var(--bg-chrome)]">
-            {children}
+      {bodyShown ? (
+        // The body keeps the full panel width while the rail narrows, so
+        // nothing rewraps mid-glide; the outer box clips it.
+        <div
+          data-testid="global-workspace-body"
+          inert={leaving || undefined}
+          className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-l border-[var(--rule)] bg-[var(--bg-chrome)]"
+        >
+          <div className="flex min-h-0 w-full flex-1 flex-col sm:w-[320px] sm:shrink-0">
+            <SidePanelHead
+              title={activeLabel}
+              onClose={() => onOpenChange(false)}
+              closeLabel={`Close ${activeLabel}`}
+            />
+            <div className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[var(--bg-chrome)]">
+              {children}
+            </div>
           </div>
         </div>
       ) : null}
