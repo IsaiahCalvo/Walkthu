@@ -98,3 +98,31 @@ it("a plain resize still keeps the height the user scrolled to", () => {
   expect(transformRef.current.ty).toBe(-700);
   expect(setTransform).toHaveBeenCalledWith({ tx: 50, ty: -700, scale: 1 });
 });
+
+it("keeps showing the same page when pages take their sizes a frame later", () => {
+  const { size, pagesAt, wrap, transformRef, resize } = setup();
+  wrap.dataset.pageScroll = "across";
+  size.w = 2024;
+  size.h = 600;
+  pagesAt.p1 = { left: 1024, top: -700, width: 1000, height: 600 };
+  resize();
+  // The pages grow; same layout, so only the late sizes changed.
+  size.w = 2224;
+  pagesAt.p1 = { left: 1124, top: -700, width: 1100, height: 600 };
+  resize();
+  expect(transformRef.current).toEqual({ tx: -1224, ty: 20, scale: 1 });
+});
+
+it("stops following the page once the user moves the view", () => {
+  const { size, pagesAt, wrap, transformRef, resize } = setup();
+  wrap.dataset.pageScroll = "across";
+  size.w = 2024;
+  size.h = 600;
+  pagesAt.p1 = { left: 1024, top: -700, width: 1000, height: 600 };
+  resize();
+  transformRef.current = { tx: -300, ty: 20, scale: 1 };
+  size.w = 2224;
+  pagesAt.p1 = { left: 1124, top: -700, width: 1100, height: 600 };
+  resize();
+  expect(transformRef.current).toEqual({ tx: -300, ty: 20, scale: 1 });
+});
