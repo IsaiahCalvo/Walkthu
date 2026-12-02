@@ -214,6 +214,7 @@ export function startWalkthroughRecorder(args: {
   const chunks: Blob[] = [];
   let aborted = false;
   let stopped = false;
+  let stopping = false;
   let recorderError: string | null = null;
   let finishWaiters: Array<() => void> = [];
 
@@ -236,6 +237,7 @@ export function startWalkthroughRecorder(args: {
 
   recorder.onstop = () => {
     stopped = true;
+    stopping = false;
     settleStopWaiters();
   };
 
@@ -245,10 +247,9 @@ export function startWalkthroughRecorder(args: {
       err && typeof err.message === "string" && err.message.trim()
         ? err.message.trim()
         : "The microphone stopped unexpectedly.";
-    if (recorder.state === "inactive") {
-      stopped = true;
-      settleStopWaiters();
-    }
+    // Do not settle stop waiters on error alone: the MediaRecorder spec can
+    // emit a final dataavailable + stop sequence after an error, so finish()
+    // must wait for onstop (still bounded by its 5 s deadline).
   };
 
   // Start with a 1s timeslice so the browser flushes chunks frequently. This
@@ -274,6 +275,7 @@ export function startWalkthroughRecorder(args: {
       }
     }
     stopped = true;
+    stopping = false;
     settleStopWaiters();
   }
 
@@ -281,22 +283,32 @@ export function startWalkthroughRecorder(args: {
     // Track stop/error from Start (#625): if the mic already cut out and the
     // recorder is already inactive, return whatever audio was captured instead
     // of waiting forever for a stop event that already fired. Otherwise wait
-    // with a bounded deadline so Stop can never hang indefinitely.
-    if (!stopped && recorder.state !== "inactive") {
+    // for onstop (including any final dataavailable after an error) with a
+    // bounded deadline so Stop can never hang indefinitely.
+    if (!stopped && (stopping || recorder.state !== "inactive")) {
+      const shouldCallStop = !stopping && recorder.state !== "inactive";
+      stopping = true;
       await new Promise<void>((resolve) => {
         let settled = false;
         const done = () => {
           if (settled) return;
           settled = true;
           clearTimeout(timer);
+          finishWaiters = finishWaiters.filter((waiter) => waiter !== done);
           resolve();
         };
-        const timer = setTimeout(done, 5_000);
-        finishWaiters.push(done);
-        try {
-          recorder.stop();
-        } catch {
+        const timer = setTimeout(() => {
+          stopping = false;
           done();
+        }, 5_000);
+        finishWaiters.push(done);
+        if (shouldCallStop) {
+          try {
+            recorder.stop();
+          } catch {
+            stopping = false;
+            done();
+          }
         }
       });
     }

@@ -81,6 +81,23 @@ export async function fetchBillableProvider(
   }
 }
 
+/**
+ * Clears any active request deadline and cancels an unread response stream.
+ * Call when discarding a fetchBillableProvider() response without reading its body.
+ */
+export function releaseBillableResponse(response: Response): void {
+  const deadline = responseDeadlines.get(response);
+  deadline?.cleanup();
+  const body = response.body;
+  if (body && !response.bodyUsed && !body.locked && typeof body.cancel === "function") {
+    try {
+      void body.cancel().catch(() => {});
+    } catch {
+      // Best-effort cleanup for discarded response bodies.
+    }
+  }
+}
+
 export async function billableResponseJsonRecord(
   response: Response,
   maxBytes = DEFAULT_MAX_RESPONSE_BYTES,

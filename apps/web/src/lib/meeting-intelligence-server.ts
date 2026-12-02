@@ -7,6 +7,7 @@ import {
 import {
   billableResponseJsonRecord,
   fetchBillableProvider,
+  releaseBillableResponse,
 } from "./billable-provider-fetch";
 import {
   holdAiCredit,
@@ -76,8 +77,9 @@ async function tryLocalOllama(input: {
   const model = input.env.WALKTHROUGH_LOCAL_LLM_MODEL ?? "qwen3:8b";
   if (!url) return null;
 
+  let response: Response | null = null;
   try {
-    const response = await input.fetcher(url, {
+    response = await input.fetcher(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -104,6 +106,8 @@ async function tryLocalOllama(input: {
     };
   } catch {
     return null;
+  } finally {
+    if (response) releaseBillableResponse(response);
   }
 }
 
@@ -130,8 +134,9 @@ async function tryCloudGemini(input: {
   );
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
+  let response: Response | null = null;
   try {
-    const response = await fetchBillableProvider({
+    response = await fetchBillableProvider({
       fetchImpl: input.fetcher,
       url,
       timeoutMs,
@@ -168,6 +173,8 @@ async function tryCloudGemini(input: {
     };
   } catch {
     return null;
+  } finally {
+    if (response) releaseBillableResponse(response);
   }
 }
 
@@ -219,8 +226,9 @@ async function tryCloudOpenAi(input: {
   if (!settle) return null;
   let spent = 0;
 
+  let response: Response | null = null;
   try {
-    const response = await fetchBillableProvider({
+    response = await fetchBillableProvider({
       fetchImpl: input.fetcher,
       url: "https://api.openai.com/v1/responses",
       timeoutMs,
@@ -296,6 +304,7 @@ async function tryCloudOpenAi(input: {
   } catch {
     return null;
   } finally {
+    if (response) releaseBillableResponse(response);
     await settle(spent);
   }
 }
