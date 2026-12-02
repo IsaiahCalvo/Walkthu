@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { BUTTON_PRIMARY, FIELD, PAGE_CARD, SELECT_FIELD, buttonClass } from "./home/home-control-classes";
 import {
   CreateTemplateForm,
@@ -12,8 +13,12 @@ import { TemplateCategoryGrid } from "./templates/template-category-grid";
 import { TemplateEditorHeader } from "./templates/template-editor-header";
 import { ICON_UPLOAD_ACCEPT } from "./templates/template-icon-upload";
 import { useTemplateAppearanceEditorState } from "./templates/use-template-appearance-editor-state";
-import { useTemplateEditorActions } from "./templates/use-template-editor-actions";
+import {
+  isTemplateLimitError,
+  useTemplateEditorActions,
+} from "./templates/use-template-editor-actions";
 import { useTemplateIconUpload } from "./templates/use-template-icon-upload";
+import { planConfigFor, type AccountPlan } from "@/lib/account-plan";
 import type { NodeTypeRecord, TemplateRecord } from "@/lib/walkthroughs";
 import { DIALOG_SCRIM } from "@/components/dialog-look";
 import { DialogCloseButton } from "@/components/dialog-close-button";
@@ -21,11 +26,18 @@ import { Skeleton, SkeletonBlock, skeletonWidth } from "@/components/skeleton/sk
 
 type Props = {
   templates: TemplateRecord[];
+  accountPlan?: AccountPlan;
+  onUpgradeClick?: () => void;
 };
 
 export { resolveNodeGlyph } from "./templates/template-node-appearance";
 
-export function TemplatesPanel({ templates: savedTemplates }: Props) {
+export function TemplatesPanel({
+  templates: savedTemplates,
+  accountPlan,
+  onUpgradeClick,
+}: Props) {
+  const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const editorSectionRef = useRef<HTMLElement>(null);
   const scrollEditorIntoViewIfStacked = () => {
@@ -182,6 +194,16 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
     scrollEditorIntoViewIfStacked();
   };
 
+  const templateLimit = accountPlan ? planConfigFor(accountPlan).templateLimit : null;
+  const atTemplateLimit = templateLimit !== null && templates.length >= templateLimit;
+  const handleUpgradeClick = () => {
+    if (onUpgradeClick) {
+      onUpgradeClick();
+      return;
+    }
+    router.push?.("/?section=settings&tab=subscription");
+  };
+
   // Explicit-save model: edits accumulate in component state + optimistic
   // patches and are only committed when the user clicks Save under the
   // preview. (Icon byte uploads still go to storage immediately because
@@ -197,20 +219,37 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
       {editorActions.confirmDialog}
       <TemplatesPanelHeader
         templateCount={templates.length}
-        onCreateClick={() => setCreating(true)}
+        atTemplateLimit={atTemplateLimit}
+        onUpgradeClick={handleUpgradeClick}
+        onCreateClick={() => {
+          if (atTemplateLimit) {
+            handleUpgradeClick();
+            return;
+          }
+          setCreating(true);
+        }}
       />
 
       {error ? (
         <div
           role="alert"
-          className="mx-2 mb-2 rounded-[6px] border px-3 py-2 text-[12px] max-sm:mx-3"
+          className="mx-2 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border px-3 py-2 text-[12px] max-sm:mx-3"
           style={{
             borderColor: "var(--destructive)",
             background: "var(--destructive-bg)",
             color: "var(--ink)",
           }}
         >
-          {error}
+          <span>{error}</span>
+          {isTemplateLimitError(error) ? (
+            <button
+              type="button"
+              onClick={handleUpgradeClick}
+              className={buttonClass("ghost", "sm")}
+            >
+              Upgrade to Pro
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -227,7 +266,7 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
         Node set to icon only
       </div>
 
-      {creating ? (
+      {creating && !atTemplateLimit ? (
         <CreateTemplateForm
           name={newName}
           pending={pending}
@@ -261,6 +300,7 @@ export function TemplatesPanel({ templates: savedTemplates }: Props) {
           onToggleTemplate={toggleTemplateSelection}
           onSelectAll={selectAllTemplates}
           onDuplicateSelected={duplicateSelectedTemplates}
+          duplicateDisabled={atTemplateLimit}
           onShareSelected={openTemplateShareDialog}
           onDeleteSelected={deleteSelectedTemplates}
         />
