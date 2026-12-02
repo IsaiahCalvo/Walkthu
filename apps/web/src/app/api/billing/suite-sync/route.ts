@@ -68,8 +68,13 @@ export async function POST() {
       return NextResponse.json({ ok: true, changed: false, apps: status.apps });
     }
     if (before === "paid") {
-      const result = await reconcileUserPlan(user.id);
-      return NextResponse.json({ ok: true, changed: result.changed, plan: "walkthru", apps: status.apps });
+      try {
+        const result = await reconcileUserPlan(user.id);
+        return NextResponse.json({ ok: true, changed: result.changed, plan: "walkthru", apps: status.apps });
+      } catch (cause) {
+        console.error("suite-sync: could not set the Walkthru plan from Stripe", cause);
+        return NextResponse.json({ ok: true, changed: false, apps: status.apps });
+      }
     }
   }
 
@@ -79,9 +84,45 @@ export async function POST() {
   if (updateError) {
     return NextResponse.json({ ok: false, reason: "Could not update your plan." }, { status: 500 });
   }
-  if ((await standing()) === "paid") {
-    await reconcileUserPlan(user.id);
-    return NextResponse.json({ ok: true, changed: true, plan: "walkthru", apps: status.apps });
+
+  const after = await standing();
+  if (after === "paid") {
+    try {
+      await reconcileUserPlan(user.id);
+      return NextResponse.json({ ok: true, changed: true, plan: "walkthru", apps: status.apps });
+    } catch (cause) {
+      console.error("suite-sync: could not set the Walkthru plan from Stripe", cause);
+    }
+  }
+  if (decision.kind === "revoke" && after !== "none") {
+    // Not sure the account has no Walkthru plan: never leave Free behind on a
+    // doubt. Put the Kal Voe plan back, unless something else has written
+    // since; the next sync tries again.
+    await undoRevoke(admin, user.id, current);
+    return NextResponse.json({ ok: true, changed: false, apps: status.apps });
   }
   return NextResponse.json({ ok: true, changed: true, plan: decision.kind, apps: status.apps });
+}
+
+const PLAN_KEYS = [
+  "account_plan",
+  "billing_plan_id",
+  "plan_source",
+  "cloud_transcription_minutes",
+  "max_transcription_minutes",
+] as const;
+
+async function undoRevoke(
+  admin: ReturnType<typeof createSupabaseAdminClient>,
+  userId: string,
+  before: Record<string, unknown>,
+) {
+  const { data, error } = await admin.auth.admin.getUserById(userId);
+  if (error || !data.user) return;
+  const now = (data.user.app_metadata ?? {}) as Record<string, unknown>;
+  const stillOurRevoke =
+    (now.account_plan ?? "free") === "free" && (now.plan_source ?? null) === null && !now.stripe_subscription_id;
+  if (!stillOurRevoke) return;
+  const restored = Object.fromEntries(PLAN_KEYS.map((key) => [key, before[key] ?? null]));
+  await admin.auth.admin.updateUserById(userId, { app_metadata: { ...now, ...restored } });
 }
