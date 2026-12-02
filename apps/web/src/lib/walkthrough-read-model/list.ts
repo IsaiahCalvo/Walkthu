@@ -8,6 +8,8 @@ import type { FloorAssetRecord, WalkthroughSummary } from "./types";
 
 export const DEFAULT_WALKTHROUGH_PAGE_SIZE = 50;
 export const MAX_WALKTHROUGH_PAGE_SIZE = 100;
+const MAX_SEARCH_SCAN_BATCHES = 100;
+const ALLOWED_STATUS_FILTERS = new Set(["draft", "field-ready"]);
 
 export type WalkthroughListCursor = {
   updatedAt: string;
@@ -27,6 +29,8 @@ export type WalkthroughListPage = {
 export type WalkthroughListPageOptions = {
   limit?: number;
   cursor?: WalkthroughListCursor | null;
+  query?: string;
+  status?: string;
 };
 
 export async function getWalkthroughs(): Promise<WalkthroughSummary[]> {
@@ -41,21 +45,80 @@ export async function getWalkthroughsPage(
   const limit = clampWalkthroughPageSize(options.limit);
   const rpcLimit = limit + 1;
   const cursor = options.cursor ?? null;
-  const { data: summaries, error } = await supabase.rpc(
-    "get_walkthrough_home_summary",
-    {
-      p_limit: rpcLimit,
-      p_before_updated_at: cursor?.updatedAt ?? null,
-      p_before_id: cursor?.id ?? null,
-    },
-  );
+  const trimmedQuery = options.query?.trim().toLowerCase() ?? "";
+  const statusFilter = options.status?.trim() ?? "";
 
-  if (error) {
-    console.error("[getWalkthroughs:summary]", pgrErrorFields(error));
-    return emptyWalkthroughPage();
+  let rows: WalkthroughHomeSummaryRow[];
+  if (!trimmedQuery && !statusFilter) {
+    const { data: summaries, error } = await supabase.rpc(
+      "get_walkthrough_home_summary",
+      {
+        p_limit: rpcLimit,
+        p_before_updated_at: cursor?.updatedAt ?? null,
+        p_before_id: cursor?.id ?? null,
+      },
+    );
+
+    if (error) {
+      console.error("[getWalkthroughs:summary]", pgrErrorFields(error));
+      return emptyWalkthroughPage();
+    }
+
+    rows = (summaries as WalkthroughHomeSummaryRow[] | null) ?? [];
+  } else {
+    const matched: WalkthroughHomeSummaryRow[] = [];
+    let scanCursor: WalkthroughListCursor | null = cursor;
+    const batchLimit = MAX_WALKTHROUGH_PAGE_SIZE;
+
+    for (let batchIndex = 0; batchIndex < MAX_SEARCH_SCAN_BATCHES; batchIndex += 1) {
+      const { data: summaries, error } = await supabase.rpc(
+        "get_walkthrough_home_summary",
+        {
+          p_limit: batchLimit + 1,
+          p_before_updated_at: scanCursor?.updatedAt ?? null,
+          p_before_id: scanCursor?.id ?? null,
+        },
+      );
+
+      if (error) {
+        console.error("[getWalkthroughs:summary]", pgrErrorFields(error));
+        return emptyWalkthroughPage();
+      }
+
+      const batchRows = (summaries as WalkthroughHomeSummaryRow[] | null) ?? [];
+      if (batchRows.length === 0) break;
+
+      const batchHasMore = batchRows.length > batchLimit;
+      const currentBatch = batchRows.slice(0, batchLimit);
+      for (const row of currentBatch) {
+        if (statusFilter && row.status !== statusFilter) continue;
+        if (
+          trimmedQuery &&
+          !row.name.toLowerCase().includes(trimmedQuery) &&
+          !(row.address ?? "").toLowerCase().includes(trimmedQuery)
+        ) {
+          continue;
+        }
+        matched.push(row);
+        if (matched.length > limit) break;
+      }
+
+      if (matched.length > limit || !batchHasMore) break;
+      const batchLast = currentBatch.at(-1);
+      if (
+        !batchLast ||
+        (scanCursor &&
+          batchLast.updated_at === scanCursor.updatedAt &&
+          batchLast.id === scanCursor.id)
+      ) {
+        break;
+      }
+      scanCursor = { updatedAt: batchLast.updated_at, id: batchLast.id };
+    }
+
+    rows = matched;
   }
 
-  const rows = (summaries as WalkthroughHomeSummaryRow[] | null) ?? [];
   if (rows.length === 0) return emptyWalkthroughPage();
 
   const pageRows = rows.slice(0, limit);
@@ -160,6 +223,14 @@ export function parseWalkthroughListSearchParams(
     return { ok: false, status: 400, error: "Invalid beforeId" };
   }
 
+  const rawQuery = searchParams.get("q");
+  const query = rawQuery ? rawQuery.trim() : "";
+  const rawStatus = searchParams.get("status");
+  const status = rawStatus ? rawStatus.trim() : "";
+  if (status && !ALLOWED_STATUS_FILTERS.has(status)) {
+    return { ok: false, status: 400, error: "Invalid status" };
+  }
+
   return {
     ok: true,
     options: {
@@ -168,6 +239,8 @@ export function parseWalkthroughListSearchParams(
         beforeUpdatedAt && beforeId
           ? { updatedAt: beforeUpdatedAt, id: beforeId }
           : null,
+      ...(query ? { query } : {}),
+      ...(status ? { status } : {}),
     },
   };
 }

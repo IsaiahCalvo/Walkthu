@@ -37,6 +37,7 @@ type PinSidebarPanelProps = {
   fields?: ReactNode;
   titleVal: string;
   notesContent: string | null;
+  notesConflictBanner?: ReactNode;
   nodeMedia: MediaRecord[];
   pendingMediaUploads: ReadonlyArray<PendingMediaUpload>;
   nodeAudio: MediaRecord[];
@@ -68,6 +69,7 @@ export function PinSidebarPanel({
   fields = null,
   titleVal,
   notesContent,
+  notesConflictBanner = null,
   nodeMedia,
   pendingMediaUploads,
   nodeAudio,
@@ -206,6 +208,7 @@ export function PinSidebarPanel({
 
             <section className={SIDEBAR_SECTION_CLASS}>
               <h3 className={SIDEBAR_SECTION_EYEBROW_CLASS}>NOTES</h3>
+              {notesConflictBanner}
               <div className={TIPTAP_EDITOR_FULL_MIN_H}>
                 <DeferredTipTapEditor
                   content={notesContent}

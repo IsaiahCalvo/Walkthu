@@ -1,12 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type Dispatch } from "react";
 import { createPortal } from "react-dom";
 import { usePhoneWidth } from "../use-phone-width";
 import { createImageUploadHandler } from "./tiptap-image-upload";
 import { PinSidebarPanel } from "./pin-sidebar-panel";
-import { draftKey, readDraft, writeDraft, clearDraft } from "./pin-draft-persistence";
+import {
+  draftKey,
+  readDraft,
+  readDraftBaseVersion,
+  writeDraft,
+  clearDraft,
+} from "./pin-draft-persistence";
 import { enqueueNoteSave } from "./note-save-queue";
+import {
+  applyNoteSaveResult,
+  getNoteConflict,
+  resolveNoteBaseVersion,
+} from "./note-conflict-store";
+import { NoteConflictBanner } from "./note-conflict-banner";
+import { useNoteConflictResolution } from "./use-note-conflict-resolution";
 import { upsertNodeNotesAction } from "@/app/actions/node-actions";
 import { isUnreachable } from "@/lib/server-reach";
 import { saveNodeChange } from "./node-change-outbox";
@@ -33,6 +46,7 @@ export type PinSidebarProps = {
   open: boolean;
   node: NodeRecord | null;
   notes: NoteRecord | null;
+  notesLoaded?: boolean;
   /** Per-pin photo + video assets — renders MEDIA carousel when non-empty (D-29). */
   nodeMedia: MediaRecord[];
   pendingMediaUploads?: ReadonlyArray<PendingMediaUpload>;
@@ -59,6 +73,7 @@ export function PinSidebar({
   open,
   node,
   notes,
+  notesLoaded,
   nodeMedia,
   pendingMediaUploads = [],
   nodeAudio,
@@ -121,11 +136,88 @@ export function PinSidebar({
   }
   const titleVal = sidebarState.titleVal;
   const notesContent = sidebarState.notesContent;
+  const notesContentRef = useRef(notesContent);
+  notesContentRef.current = notesContent;
+  const noteCountedRef = useRef(sidebarState.noteCounted);
+  noteCountedRef.current = sidebarState.noteCounted;
+  const noteVersionRef = useRef(notes?.version);
+  noteVersionRef.current = notes?.version;
+  const notesLoadedRef = useRef(notesLoaded);
+  notesLoadedRef.current = notesLoaded;
 
   const [, startTitleSave] = useTransition();
 
   // Notes auto-save with 750ms debounce (D-38 / UI-SPEC auto-save debounce).
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelPendingDebounce = useCallback(() => {
+    if (debounceTimer.current) {
+      clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
+  }, []);
+
+  const setSidebarNotesContent = useCallback((next: string | null) => {
+    setSidebarState((current) => ({
+      ...current,
+      notesContent: next,
+      noteCounted: !isNotesEmpty(next),
+    }));
+  }, []);
+
+  const handleNotesOptimistic = useCallback(
+    (text: string) => {
+      if (!node) return;
+      const hasNotesNow = !isNotesEmpty(text);
+      if (hasNotesNow !== noteCountedRef.current) {
+        noteCountedRef.current = hasNotesNow;
+        dispatchWalkthroughEvent("walkthrough.notes.changed", {
+          walkthroughId,
+          scope: "node",
+          id: node.id,
+          delta: hasNotesNow ? 1 : -1,
+        });
+      }
+      dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: node.id, text });
+    },
+    [dispatch, node, walkthroughId],
+  );
+
+  const emitNodeNotesSaved = useCallback(() => {
+    if (!node) return;
+    dispatchWalkthroughEvent("walkthrough.notes.saved", {
+      walkthroughId,
+      scope: "node",
+      id: node.id,
+    });
+  }, [node, walkthroughId]);
+
+  const saveSidebarNodeNote = useCallback(
+    ({ text, expectedVersion }: { text: string; expectedVersion: number }) => {
+      if (!node) {
+        return Promise.resolve({ ok: false as const, reason: "Node not found." });
+      }
+      return upsertNodeNotesAction({ nodeId: node.id, text, expectedVersion });
+    },
+    [node],
+  );
+
+  const {
+    conflict: notesConflict,
+    resolvingConflict: resolvingNotesConflict,
+    conflictActionError: notesConflictError,
+    handleKeepBoth: handleKeepBothNotes,
+    handleSaveMyDraft: handleSaveMyNotesDraft,
+    handleDiscardMyDraft: handleDiscardMyNotesDraft,
+  } = useNoteConflictResolution({
+    draftStorageKey: notesKey,
+    getCurrentContent: () => notesContentRef.current,
+    setContent: setSidebarNotesContent,
+    onOptimistic: handleNotesOptimistic,
+    onSaved: emitNodeNotesSaved,
+    saveNote: saveSidebarNodeNote,
+    cancelPendingDebounce,
+  });
 
   // Hidden file input ref for Add media (D-26).
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -189,12 +281,13 @@ export function PinSidebar({
 
   function handleNotesChange(json: string) {
     if (!node || !notesKey) return;
+    const nodeId = node.id;
     const hasNotesNow = !isNotesEmpty(json);
     if (hasNotesNow !== sidebarState.noteCounted) {
       dispatchWalkthroughEvent("walkthrough.notes.changed", {
         walkthroughId,
         scope: "node",
-        id: node.id,
+        id: nodeId,
         delta: hasNotesNow ? 1 : -1,
       });
     }
@@ -203,18 +296,50 @@ export function PinSidebar({
       notesContent: json,
       noteCounted: hasNotesNow,
     }));
-    writeDraft(notesKey, json);
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    const baseVersion = resolveNoteBaseVersion(
+      notesKey,
+      noteVersionRef.current,
+      notesLoadedRef.current,
+    );
+    writeDraft(
+      notesKey,
+      json,
+      baseVersion !== undefined ? { baseVersion } : undefined,
+    );
+    dispatch({ type: "NODE_NOTES_OPTIMISTIC", pinId: nodeId, text: json });
+    cancelPendingDebounce();
+    if (getNoteConflict(notesKey)) return;
     debounceTimer.current = setTimeout(() => {
       void enqueueNoteSave(notesKey, async () => {
-        const result = await upsertNodeNotesAction({ nodeId: node.id, text: json });
-        if (result.ok && readDraft(notesKey) === json) {
-          clearDraft(notesKey);
-          dispatchWalkthroughEvent("walkthrough.notes.saved", {
-            walkthroughId,
-            scope: "node",
-            id: node.id,
+        if (getNoteConflict(notesKey)) return;
+        const expectedVersion =
+          readDraftBaseVersion(notesKey) ??
+          resolveNoteBaseVersion(
+            notesKey,
+            noteVersionRef.current,
+            notesLoadedRef.current,
+          );
+        try {
+          const result = await upsertNodeNotesAction({
+            nodeId,
+            text: json,
+            ...(expectedVersion !== undefined ? { expectedVersion } : {}),
           });
+          const outcome = applyNoteSaveResult({
+            key: notesKey,
+            sentText: json,
+            sentExpectedVersion: expectedVersion,
+            result,
+          });
+          if (outcome.clearedDraft) {
+            dispatchWalkthroughEvent("walkthrough.notes.saved", {
+              walkthroughId,
+              scope: "node",
+              id: nodeId,
+            });
+          }
+        } catch {
+          // Keep the local draft and base version for reconnect resend.
         }
       });
     }, NOTES_DEBOUNCE_MS);
@@ -311,6 +436,18 @@ export function PinSidebar({
       fields={fields}
       titleVal={titleVal}
       notesContent={notesContent}
+      notesConflictBanner={
+        notesConflict ? (
+          <NoteConflictBanner
+            conflict={notesConflict}
+            busy={resolvingNotesConflict}
+            error={notesConflictError}
+            onKeepBoth={handleKeepBothNotes}
+            onSaveMyDraft={handleSaveMyNotesDraft}
+            onDiscardMyDraft={handleDiscardMyNotesDraft}
+          />
+        ) : null
+      }
       nodeMedia={nodeMedia}
       pendingMediaUploads={pendingMediaUploads}
       nodeAudio={nodeAudio}

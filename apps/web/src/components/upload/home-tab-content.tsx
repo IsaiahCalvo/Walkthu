@@ -2,6 +2,7 @@
 
 import {
   type CSSProperties,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -143,6 +144,23 @@ export function HomeTabContent({
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<HomeStatusFilter>("all");
+  const [searchState, setSearchState] = useState<{
+    query: string;
+    status: HomeStatusFilter;
+    walkthroughs: Walkthrough[];
+    pageInfo: WalkthroughListPageInfo;
+  } | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+
+  function handleSearchQueryChange(nextQuery: string) {
+    setSearchQuery(nextQuery);
+    setSearchError(null);
+  }
+
+  function handleStatusFilterChange(nextFilter: HomeStatusFilter) {
+    setStatusFilter(nextFilter);
+    setSearchError(null);
+  }
 
   const searchParams = useSearchParams();
   const [homeSection, setHomeSection] = useState<HomeSection>(() => {
@@ -183,27 +201,87 @@ export function HomeTabContent({
     router.replace?.(query ? `/?${query}` : "/", { scroll: false });
   }
 
+  const mountedRef = useRef(true);
+  const workspaceFetchSeqRef = useRef(0);
+
   useEffect(() => {
-    let cancelled = false;
-    async function loadWorkspace() {
-      try {
-        const response = await fetch("/api/workspace");
-        if (!response.ok) return;
-        const body = (await response.json()) as
-          | { ok: true; workspace: OrganizationWorkspace | null }
-          | { ok: false; reason?: string };
-        if (!cancelled && body.ok) {
-          setWorkspace(body.workspace);
-        }
-      } catch {
-        // Settings can still render account controls without workspace data.
-      }
-    }
-    void loadWorkspace();
+    mountedRef.current = true;
     return () => {
-      cancelled = true;
+      mountedRef.current = false;
     };
   }, []);
+
+  const refreshWorkspace = useCallback(async () => {
+    const seq = ++workspaceFetchSeqRef.current;
+    try {
+      const response = await fetch("/api/workspace", { cache: "no-store" });
+      if (!response.ok) return;
+      const body = (await response.json()) as
+        | { ok: true; workspace: OrganizationWorkspace | null }
+        | { ok: false; reason?: string };
+      if (mountedRef.current && seq === workspaceFetchSeqRef.current && body.ok) {
+        setWorkspace(body.workspace);
+      }
+    } catch {
+      // Settings can still render account controls without workspace data.
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshWorkspace();
+  }, [refreshWorkspace]);
+
+  const trimmedSearchQuery = searchQuery.trim();
+  const needsServerSearch =
+    trimmedSearchQuery.length > 0 && walkthroughPageInfo.hasNextPage;
+  const activeSearchResults =
+    needsServerSearch &&
+    searchState &&
+    searchState.query === trimmedSearchQuery &&
+    searchState.status === statusFilter
+      ? searchState
+      : null;
+  const isSearchingWalkthroughs =
+    needsServerSearch && !activeSearchResults && !searchError;
+
+  useEffect(() => {
+    if (!needsServerSearch) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ q: trimmedSearchQuery });
+        if (statusFilter !== "all") params.set("status", statusFilter);
+        const response = await fetch(`/api/walkthroughs/home?${params}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error(`Home search failed: ${response.status}`);
+        }
+        const page = (await response.json()) as WalkthroughListPage;
+        if (controller.signal.aborted) return;
+        setSearchError(null);
+        setSearchState({
+          query: trimmedSearchQuery,
+          status: statusFilter,
+          walkthroughs: withoutDeleted(page.walkthroughs),
+          pageInfo: page.pageInfo,
+        });
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error("[home] search:failed", error);
+        setSearchError("Couldn't search all walkthroughs.");
+      }
+    }, 100);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    needsServerSearch,
+    trimmedSearchQuery,
+    statusFilter,
+    initialUpdatedAtReferenceTimeMs,
+  ]);
 
   useEffect(() => {
     return deferStateSync(() => {
@@ -227,7 +305,7 @@ export function HomeTabContent({
       walkthroughId: string,
       updater: (stats: WalkthroughStats) => WalkthroughStats,
     ) {
-      setVisibleWalkthroughs((prev) =>
+      const mapList = (prev: Walkthrough[]) =>
         prev.map((walkthrough) => {
           if (walkthrough.id !== walkthroughId) return walkthrough;
           const current = walkthrough.stats ?? {
@@ -239,7 +317,10 @@ export function HomeTabContent({
             fileFormat: null,
           };
           return { ...walkthrough, stats: updater(current) };
-        }),
+        });
+      setVisibleWalkthroughs(mapList);
+      setSearchState((prev) =>
+        prev ? { ...prev, walkthroughs: mapList(prev.walkthroughs) } : prev,
       );
     }
 
@@ -317,10 +398,13 @@ export function HomeTabContent({
       // A rename from a walkthrough's tab shows on its Home card too.
       addWalkthroughEventListener("walkthrough.renamed", (event) => {
         const { walkthroughId, name } = event.detail;
-        setVisibleWalkthroughs((prev) =>
+        const applyRename = (prev: Walkthrough[]) =>
           prev.some((item) => item.id === walkthroughId && item.name !== name)
             ? prev.map((item) => (item.id === walkthroughId ? { ...item, name } : item))
-            : prev,
+            : prev;
+        setVisibleWalkthroughs(applyRename);
+        setSearchState((prev) =>
+          prev ? { ...prev, walkthroughs: applyRename(prev.walkthroughs) } : prev,
         );
       }),
     [],
@@ -359,11 +443,10 @@ export function HomeTabContent({
   function openWalkthroughTab(id: string, name: string) {
     // Authenticated Home is owned by TabShell. A location fallback remounts
     // the app before the shell listener can paint its immediate loading state.
-    rememberWalkthroughPreviewUrl(
-      id,
-      visibleWalkthroughs.find((walkthrough) => walkthrough.id === id)
-        ?.thumbnail?.signedUrl,
-    );
+    const matched =
+      activeSearchResults?.walkthroughs.find((walkthrough) => walkthrough.id === id) ??
+      visibleWalkthroughs.find((walkthrough) => walkthrough.id === id);
+    rememberWalkthroughPreviewUrl(id, matched?.thumbnail?.signedUrl);
     dispatchQueuedWalkthroughOpen({ walkthroughId: id, name });
   }
 
@@ -491,6 +574,9 @@ export function HomeTabContent({
       dispatchWalkthroughEvent("walkthrough.close", { walkthroughId: id });
     }
     setVisibleWalkthroughs((prev) => withoutDeleted(prev));
+    setSearchState((prev) =>
+      prev ? { ...prev, walkthroughs: withoutDeleted(prev.walkthroughs) } : prev,
+    );
     router.refresh();
     return true;
   }
@@ -553,6 +639,16 @@ export function HomeTabContent({
         setVisibleWalkthroughs((prev) =>
           prev.map((item) => (item.id === walkthrough.id ? { ...item, name: currentName } : item)),
         );
+        setSearchState((prev) =>
+          prev
+            ? {
+                ...prev,
+                walkthroughs: prev.walkthroughs.map((item) =>
+                  item.id === walkthrough.id ? { ...item, name: currentName } : item,
+                ),
+              }
+            : prev,
+        );
         setRenameTarget((prev) =>
           prev && prev.id === walkthrough.id ? { ...prev, name: currentName } : prev,
         );
@@ -564,6 +660,18 @@ export function HomeTabContent({
       prev.map((item) =>
         item.id === walkthrough.id ? { ...item, name, updated_at: result.updatedAt } : item,
       ),
+    );
+    setSearchState((prev) =>
+      prev
+        ? {
+            ...prev,
+            walkthroughs: prev.walkthroughs.map((item) =>
+              item.id === walkthrough.id
+                ? { ...item, name, updated_at: result.updatedAt }
+                : item,
+            ),
+          }
+        : prev,
     );
     // An open tab for this walkthrough, here or in another tab, shows it too.
     announceWalkthroughRename(walkthrough.id, name);
@@ -577,8 +685,11 @@ export function HomeTabContent({
   }
 
   async function handleLoadMoreWalkthroughs() {
-    const cursor = walkthroughPageInfo.nextCursor;
-    if (!walkthroughPageInfo.hasNextPage || !cursor || isLoadingMoreWalkthroughs) {
+    const activePageInfo = activeSearchResults
+      ? activeSearchResults.pageInfo
+      : walkthroughPageInfo;
+    const cursor = activePageInfo.nextCursor;
+    if (!activePageInfo.hasNextPage || !cursor || isLoadingMoreWalkthroughs) {
       return;
     }
 
@@ -590,15 +701,38 @@ export function HomeTabContent({
         beforeUpdatedAt: cursor.updatedAt,
         beforeId: cursor.id,
       });
+      if (activeSearchResults) {
+        params.set("q", activeSearchResults.query);
+        if (activeSearchResults.status !== "all") {
+          params.set("status", activeSearchResults.status);
+        }
+      }
       const response = await fetch(`/api/walkthroughs/home?${params}`);
       if (!response.ok) {
         throw new Error(`Home page request failed: ${response.status}`);
       }
       const page = (await response.json()) as WalkthroughListPage;
-      setVisibleWalkthroughs((prev) =>
-        appendNewWalkthroughs(prev, withoutDeleted(page.walkthroughs)),
-      );
-      setWalkthroughPageInfo(page.pageInfo);
+      if (activeSearchResults) {
+        setSearchState((prev) =>
+          prev &&
+          prev.query === activeSearchResults.query &&
+          prev.status === activeSearchResults.status
+            ? {
+                ...prev,
+                walkthroughs: appendNewWalkthroughs(
+                  prev.walkthroughs,
+                  withoutDeleted(page.walkthroughs),
+                ),
+                pageInfo: page.pageInfo,
+              }
+            : prev,
+        );
+      } else {
+        setVisibleWalkthroughs((prev) =>
+          appendNewWalkthroughs(prev, withoutDeleted(page.walkthroughs)),
+        );
+        setWalkthroughPageInfo(page.pageInfo);
+      }
     } catch (error) {
       console.error("[home] load-more:failed", error);
       setLoadMoreWalkthroughsError("Couldn't load more walkthroughs.");
@@ -607,9 +741,19 @@ export function HomeTabContent({
     }
   }
 
+  const displayedSearchResults = useMemo(
+    () =>
+      activeSearchResults ? withoutDeleted(activeSearchResults.walkthroughs) : null,
+    [activeSearchResults],
+  );
   const filteredWalkthroughs = useMemo(
-    () => filterHomeWalkthroughs(visibleWalkthroughs, searchQuery, statusFilter),
-    [visibleWalkthroughs, searchQuery, statusFilter],
+    () =>
+      filterHomeWalkthroughs(
+        displayedSearchResults ?? visibleWalkthroughs,
+        searchQuery,
+        statusFilter,
+      ),
+    [displayedSearchResults, visibleWalkthroughs, searchQuery, statusFilter],
   );
   const sidebarWalkthroughCount =
     homeSection === "home" ? filteredWalkthroughs.length : visibleWalkthroughs.length;
@@ -652,7 +796,11 @@ export function HomeTabContent({
         aria-hidden={homeSection === "settings" ? undefined : true}
       >
         <main className="min-h-full">
-          <SettingsView user={user} workspace={workspace} />
+          <SettingsView
+            user={user}
+            workspace={workspace}
+            onWorkspaceChanged={refreshWorkspace}
+          />
         </main>
       </div>
       <div
@@ -663,15 +811,19 @@ export function HomeTabContent({
         <HomeIndex
           initialUpdatedAtReferenceTimeMs={initialUpdatedAtReferenceTimeMs}
           walkthroughs={visibleWalkthroughs}
+          searchResults={displayedSearchResults}
+          isSearchingWalkthroughs={isSearchingWalkthroughs}
+          searchWalkthroughsError={searchError}
+          hasMoreTotalWalkthroughs={walkthroughPageInfo.hasNextPage}
           templates={templates}
           selectMode={selectMode}
           selectedIds={selectedIds}
           deleteError={deleteError}
           actionNotice={actionNotice}
           query={searchQuery}
-          onQueryChange={setSearchQuery}
+          onQueryChange={handleSearchQueryChange}
           filter={statusFilter}
-          onFilterChange={setStatusFilter}
+          onFilterChange={handleStatusFilterChange}
           onToggleSelect={toggleSelected}
           onOpenWalkthrough={openWalkthroughTab}
           onEnterSelectMode={() => setSelectMode(true)}
@@ -679,7 +831,13 @@ export function HomeTabContent({
           onDeleteSelected={handleDeleteSelected}
           onShareSelected={handleShareSelected}
           onWalkthroughAction={handleWalkthroughAction}
-          hasMoreWalkthroughs={walkthroughPageInfo.hasNextPage}
+          hasMoreWalkthroughs={
+            activeSearchResults
+              ? activeSearchResults.pageInfo.hasNextPage
+              : needsServerSearch
+                ? false
+                : walkthroughPageInfo.hasNextPage
+          }
           isLoadingMoreWalkthroughs={isLoadingMoreWalkthroughs}
           loadMoreWalkthroughsError={loadMoreWalkthroughsError}
           onLoadMoreWalkthroughs={handleLoadMoreWalkthroughs}

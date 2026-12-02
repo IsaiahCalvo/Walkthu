@@ -270,6 +270,7 @@ export type NoteRecord = {
   walkthrough_id: string;
   input_kind: string;
   text: string | null;
+  version?: number;
   updated_at: string;
   created_during_recording_id?: string | null;
   createdDuringRecordingStartedAt?: string | null;

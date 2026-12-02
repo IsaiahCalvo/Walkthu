@@ -4,7 +4,12 @@ import {
   upsertNodeNotesAction,
   upsertWalkthroughNotesAction,
 } from "@/app/actions/node-actions";
-import { clearDraft, readDraft } from "./pin-draft-persistence";
+import {
+  clearDraft,
+  readDraft,
+  readDraftBaseVersion,
+} from "./pin-draft-persistence";
+import { applyNoteSaveResult } from "./note-conflict-store";
 import { enqueueNoteSave } from "./note-save-queue";
 import { isUnsavedNodeId } from "./smart-delete-behavior";
 
@@ -106,11 +111,29 @@ async function resendOnce(walkthroughId: string, actions: ResendActions): Promis
         outcome = "sent";
         return;
       }
-      let result: { ok: boolean } | null;
+      const baseVersion =
+        target.kind === "node-title" ? undefined : readDraftBaseVersion(key);
+      let result: Awaited<
+        | ReturnType<ResendActions["upsertWalkthroughNotes"]>
+        | ReturnType<ResendActions["upsertNodeNotes"]>
+        | ReturnType<ResendActions["updateNode"]>
+      > | null;
       if (target.kind === "walkthrough-notes") {
-        result = await actions.upsertWalkthroughNotes({ walkthroughId, text: value }).catch(() => null);
+        result = await actions
+          .upsertWalkthroughNotes({
+            walkthroughId,
+            text: value,
+            ...(baseVersion !== undefined ? { expectedVersion: baseVersion } : {}),
+          })
+          .catch(() => null);
       } else if (target.kind === "node-notes") {
-        result = await actions.upsertNodeNotes({ nodeId: target.nodeId, text: value }).catch(() => null);
+        result = await actions
+          .upsertNodeNotes({
+            nodeId: target.nodeId,
+            text: value,
+            ...(baseVersion !== undefined ? { expectedVersion: baseVersion } : {}),
+          })
+          .catch(() => null);
       } else {
         const title = value.trim();
         if (!title) {
@@ -125,9 +148,19 @@ async function resendOnce(walkthroughId: string, actions: ResendActions): Promis
         return;
       }
       outcome = result.ok ? "sent" : "refused";
-      // A refused note stays on this device (never drop typed words); a
-      // refused title is cleared, as the title field has already gone back.
-      if ((result.ok || target.kind === "node-title") && readDraft(key) === value) clearDraft(key);
+      if (target.kind === "node-title") {
+        // A refused title is cleared, as the title field has already gone back.
+        if (readDraft(key) === value) clearDraft(key);
+      } else {
+        // A refused note stays on this device (never drop typed words); a version
+        // conflict records both versions so the open editor can show them to merge.
+        applyNoteSaveResult({
+          key,
+          sentText: value,
+          sentExpectedVersion: baseVersion,
+          result,
+        });
+      }
     };
 
     if (target.kind === "node-title") await save();

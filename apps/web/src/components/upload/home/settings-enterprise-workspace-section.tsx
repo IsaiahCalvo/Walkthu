@@ -17,10 +17,12 @@ export function EnterpriseWorkspaceSection({
   workspace,
   pending,
   onOpenBilling,
+  onWorkspaceChanged,
 }: {
   workspace: OrganizationWorkspace;
   pending: boolean;
   onOpenBilling: () => void;
+  onWorkspaceChanged?: () => Promise<void> | void;
 }) {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<OrganizationRole>("member");
@@ -58,6 +60,7 @@ export function EnterpriseWorkspaceSection({
           ? `Invite emailed to ${result.email}.`
           : `Invite ready for ${result.email}. ${result.emailReason ?? "Email is not configured yet."}`,
       );
+      await onWorkspaceChanged?.();
       router.refresh();
     });
   }
@@ -70,7 +73,10 @@ export function EnterpriseWorkspaceSection({
         role,
       });
       setMessage(result.ok ? "Role updated." : result.reason);
-      if (result.ok) router.refresh();
+      if (result.ok) {
+        await onWorkspaceChanged?.();
+        router.refresh();
+      }
     });
   }
 
@@ -81,7 +87,10 @@ export function EnterpriseWorkspaceSection({
         memberId,
       });
       setMessage(result.ok ? "Member removed." : result.reason);
-      if (result.ok) router.refresh();
+      if (result.ok) {
+        await onWorkspaceChanged?.();
+        router.refresh();
+      }
     });
   }
 

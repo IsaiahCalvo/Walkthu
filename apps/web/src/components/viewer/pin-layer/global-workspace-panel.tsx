@@ -29,6 +29,7 @@ import { GlobalWorkspaceMeetingNotesTab } from "./global-workspace-meeting-notes
 import { GlobalWorkspacePendingRecordings } from "./global-workspace-pending-recordings";
 import { useGlobalWorkspaceAudio } from "./use-global-workspace-audio";
 import { useGlobalWorkspaceNotes } from "./use-global-workspace-notes";
+import { NoteConflictBanner } from "./note-conflict-banner";
 import { AccountNeededNote } from "@/components/device/account-needed-note";
 import { useIsDeviceFile } from "../viewer-mode";
 
@@ -38,6 +39,7 @@ export type GlobalWorkspacePanelProps = {
   walkthroughId: string;
   open: boolean;
   notes: NoteRecord | null;
+  notesLoaded?: boolean;
   globalMedia: MediaRecord[];
   recentText?: string | null;
   dispatch: Dispatch<PinLayerAction>;
@@ -64,6 +66,7 @@ export function GlobalWorkspacePanel({
   walkthroughId,
   open,
   notes,
+  notesLoaded,
   globalMedia,
   recentText,
   dispatch,
@@ -85,10 +88,20 @@ export function GlobalWorkspacePanel({
 }: GlobalWorkspacePanelProps) {
   // A PDF opened with no account has no notes, media or recordings to show.
   const deviceFile = useIsDeviceFile();
-  const { content, handleNotesChange } = useGlobalWorkspaceNotes({
+  const {
+    content,
+    handleNotesChange,
+    conflict,
+    resolvingConflict,
+    conflictActionError,
+    handleKeepBoth,
+    handleSaveMyDraft,
+    handleDiscardMyDraft,
+  } = useGlobalWorkspaceNotes({
     walkthroughId,
     notes,
     recentText,
+    notesLoaded,
     dispatch,
   });
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
@@ -169,18 +182,30 @@ export function GlobalWorkspacePanel({
         <>
         {activeTab === "notes" ? (
           <div
-            className="h-full p-3"
+            className="flex h-full flex-col overflow-y-auto p-3"
             onPointerDown={(event) => event.stopPropagation()}
           >
-            <DeferredTipTapEditor
-              content={content}
-              placeholder="Notes for the whole walkthrough - type anything you want to remember."
-              density="full"
-              onChange={handleNotesChange}
-              toolbarLoadout={toolbarLoadout}
-              toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
-              dispatch={dispatch}
-            />
+            {conflict ? (
+              <NoteConflictBanner
+                conflict={conflict}
+                busy={resolvingConflict}
+                error={conflictActionError}
+                onKeepBoth={handleKeepBoth}
+                onSaveMyDraft={handleSaveMyDraft}
+                onDiscardMyDraft={handleDiscardMyDraft}
+              />
+            ) : null}
+            <div className="min-h-0 flex-1">
+              <DeferredTipTapEditor
+                content={content}
+                placeholder="Notes for the whole walkthrough - type anything you want to remember."
+                density="full"
+                onChange={handleNotesChange}
+                toolbarLoadout={toolbarLoadout}
+                toolbarLoadoutLockedByUser={toolbarLoadoutLockedByUser}
+                dispatch={dispatch}
+              />
+            </div>
           </div>
         ) : null}
 
