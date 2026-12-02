@@ -4,7 +4,7 @@ import type { CurrentUser } from "@/lib/auth";
 
 export function AppHeader({ user }: { user: CurrentUser }) {
   return (
-    <header className="border-b border-[var(--border-1)] bg-[var(--bg-chrome)]">
+    <header className="border-b border-[var(--border-1)] bg-[var(--bg-elev-1)]">
       <div className="mx-auto flex min-h-14 w-full max-w-7xl items-center justify-between gap-4 px-4">
         <Link href="/" className="text-sm font-semibold text-[var(--text-primary)]">
           Walk<span className="text-[var(--accent)]">through</span>

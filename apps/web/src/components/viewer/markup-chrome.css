@@ -942,9 +942,17 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+  --state-fill-hover: transparent;
+  --state-fill-press: transparent;
 }
-.pen-types__tile:hover {
-  background: var(--hover);
+@media (hover: hover) {
+  .pen-types__tile:not(.is-current):not([aria-checked="true"]):not(:active):hover {
+    background: var(--state-hover);
+  }
+}
+.pen-types__tile:active {
+  background: var(--state-pressed);
+  transition-duration: 0s;
 }
 .pen-types__disc {
   display: inline-flex;
