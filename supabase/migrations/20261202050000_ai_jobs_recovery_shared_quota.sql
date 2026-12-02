@@ -1,26 +1,182 @@
--- Walkthru #626, #628, #630:
--- 1) #628: Enforce one active/completed AI job per walkthrough, surface, and
---    idempotency_key (and at most one in-flight job per recording version +
---    output type) across editors, keeping owner_id as the requesting user.
--- 2) #626: Allow claim_ai_job to reclaim due queued/retrying jobs AND
---    expired-lease running jobs while attempts < max_attempts, marking stale
---    attempts failed and failing exhausted stuck jobs.
--- 3) #630: Add per-account cloud transcription minute reservations with
---    atomic reserve/admit, settle, and release functions.
+-- Walkthru #626, #628, #630 (recheck-hardened, schema `walkthru`):
+-- 1) #628: Clean up legacy duplicate active/completed AI jobs safely by
+--    soft-marking duplicates `superseded` (never hard-deleting jobs, attempts,
+--    transcripts, or usage rows), then enforce one active/completed job per
+--    walkthrough + surface + idempotency_key AND per transcription recording
+--    version + output type across editors and modes.
+-- 2) #626: Allow `walkthru.claim_ai_job` (server-role only; never granted to
+--    `authenticated`) to reclaim due queued/retrying jobs and expired-lease
+--    running jobs while attempts < max_attempts, close stale attempts, and
+--    fail exhausted stuck jobs. Add `walkthru.renew_ai_job_lease` to fence
+--    stale reclaimed attempts before storage/publication writes.
+-- 3) #630: Add `walkthru.cloud_transcription_minute_reservations` with
+--    single-lock, single-snapshot `reserve_cloud_transcription_minutes`,
+--    `attach_cloud_transcription_reservation_job`, atomic usage-handoff
+--    `settle_cloud_transcription_minutes`, and `release_cloud_transcription_minutes`.
+--    Expired holds linked to still-running jobs remain counted until settled
+--    or the job leaves active states.
 --
--- NOTE: Walkthru DB changes ship via the Survey repo migrations. Do NOT apply
--- directly from Walkthru.
+-- DEPLOYMENT / SCHEMA NOTE:
+--   Walkthru runs on Survey's shared Supabase database in schema `walkthru`
+--   (`NEXT_PUBLIC_SUPABASE_DB_SCHEMA=walkthru`, matching
+--   `20261115220000_kal_599_duplicate_walkthrough.sql` and
+--   `20261116010000_kal_600_drawing_revisions.sql`).
+--   This SQL ships via the Survey repository migrations — do NOT apply it
+--   directly from Walkthru.
+--   For a standalone local Walkthru database that uses schema `public`, port
+--   this file by replacing `walkthru.` with `public.` and
+--   `set search_path = pg_catalog, walkthru, pg_temp` with
+--   `set search_path = pg_catalog, public, pg_temp`.
+--
+-- Additive and safe to run twice.
 
--- ── #628: Shared-walkthrough deduplication across editors ────────────────────
+begin;
 
-drop index if exists public.ai_jobs_owner_surface_idempotency_active_idx;
+-- ── #628: Safe duplicate cleanup before unique index creation ────────────────
+-- Keep the completed or newest active row; soft-mark duplicates `superseded`
+-- with `superseded_by_job_id` so no job, transcript, or billing usage row is
+-- ever deleted. Close any stale `running` attempts on superseded jobs.
+
+with ranked_transcription as (
+  select
+    id,
+    first_value(id) over (
+      partition by
+        walkthrough_id,
+        surface,
+        source_table,
+        source_id,
+        coalesce(source_hash, ''),
+        coalesce(target_kind, '')
+      order by
+        case status
+          when 'succeeded' then 0
+          when 'running' then 1
+          when 'retrying' then 2
+          else 3
+        end asc,
+        completed_at desc nulls last,
+        created_at desc,
+        id desc
+    ) as winner_id,
+    row_number() over (
+      partition by
+        walkthrough_id,
+        surface,
+        source_table,
+        source_id,
+        coalesce(source_hash, ''),
+        coalesce(target_kind, '')
+      order by
+        case status
+          when 'succeeded' then 0
+          when 'running' then 1
+          when 'retrying' then 2
+          else 3
+        end asc,
+        completed_at desc nulls last,
+        created_at desc,
+        id desc
+    ) as rn
+  from walkthru.ai_jobs
+  where surface = 'transcription'
+    and status in ('queued', 'running', 'retrying', 'succeeded')
+),
+superseded_transcription as (
+  update walkthru.ai_jobs j
+  set
+    status = 'superseded',
+    superseded_by_job_id = coalesce(j.superseded_by_job_id, r.winner_id),
+    completed_at = coalesce(j.completed_at, now()),
+    locked_at = null,
+    locked_by = null
+  from ranked_transcription r
+  where j.id = r.id
+    and r.rn > 1
+  returning j.id
+)
+update walkthru.ai_job_attempts a
+set
+  status = 'failed',
+  completed_at = coalesce(a.completed_at, now()),
+  error_code = coalesce(a.error_code, 'unknown'),
+  error_message = coalesce(
+    a.error_message,
+    'The job failed. Retry or contact support if it continues.'
+  )
+from superseded_transcription s
+where a.job_id = s.id
+  and a.status = 'running';
+
+with ranked_idempotency as (
+  select
+    id,
+    first_value(id) over (
+      partition by walkthrough_id, surface, idempotency_key
+      order by
+        case status
+          when 'succeeded' then 0
+          when 'running' then 1
+          when 'retrying' then 2
+          else 3
+        end asc,
+        completed_at desc nulls last,
+        created_at desc,
+        id desc
+    ) as winner_id,
+    row_number() over (
+      partition by walkthrough_id, surface, idempotency_key
+      order by
+        case status
+          when 'succeeded' then 0
+          when 'running' then 1
+          when 'retrying' then 2
+          else 3
+        end asc,
+        completed_at desc nulls last,
+        created_at desc,
+        id desc
+    ) as rn
+  from walkthru.ai_jobs
+  where status in ('queued', 'running', 'retrying', 'succeeded')
+),
+superseded_idempotency as (
+  update walkthru.ai_jobs j
+  set
+    status = 'superseded',
+    superseded_by_job_id = coalesce(j.superseded_by_job_id, r.winner_id),
+    completed_at = coalesce(j.completed_at, now()),
+    locked_at = null,
+    locked_by = null
+  from ranked_idempotency r
+  where j.id = r.id
+    and r.rn > 1
+  returning j.id
+)
+update walkthru.ai_job_attempts a
+set
+  status = 'failed',
+  completed_at = coalesce(a.completed_at, now()),
+  error_code = coalesce(a.error_code, 'unknown'),
+  error_message = coalesce(
+    a.error_message,
+    'The job failed. Retry or contact support if it continues.'
+  )
+from superseded_idempotency s
+where a.job_id = s.id
+  and a.status = 'running';
+
+-- ── #628: Shared-walkthrough deduplication across editors & modes ───────────
+
+drop index if exists walkthru.ai_jobs_owner_surface_idempotency_active_idx;
+drop index if exists walkthru.ai_jobs_walkthrough_source_target_inflight_idx;
 
 create unique index if not exists ai_jobs_walkthrough_surface_idempotency_active_idx
-  on public.ai_jobs (walkthrough_id, surface, idempotency_key)
+  on walkthru.ai_jobs (walkthrough_id, surface, idempotency_key)
   where status in ('queued', 'running', 'retrying', 'succeeded');
 
-create unique index if not exists ai_jobs_walkthrough_source_target_inflight_idx
-  on public.ai_jobs (
+create unique index if not exists ai_jobs_walkthrough_source_target_active_idx
+  on walkthru.ai_jobs (
     walkthrough_id,
     surface,
     source_table,
@@ -28,11 +184,12 @@ create unique index if not exists ai_jobs_walkthrough_source_target_inflight_idx
     coalesce(source_hash, ''),
     coalesce(target_kind, '')
   )
-  where status in ('queued', 'running', 'retrying');
+  where surface = 'transcription'
+    and status in ('queued', 'running', 'retrying', 'succeeded');
 
 -- ── #626: Recover stuck queued, due retrying, and expired-lease running jobs ─
 
-create or replace function public.claim_ai_job(
+create or replace function walkthru.claim_ai_job(
   p_worker_id text,
   p_job_id uuid default null,
   p_lease_seconds integer default 300
@@ -40,11 +197,11 @@ create or replace function public.claim_ai_job(
 returns table(job jsonb, attempt jsonb)
 language plpgsql
 security invoker
-set search_path = public, pg_temp
+set search_path = pg_catalog, walkthru, pg_temp
 as $$
 declare
-  v_job public.ai_jobs%rowtype;
-  v_attempt public.ai_job_attempts%rowtype;
+  v_job walkthru.ai_jobs%rowtype;
+  v_attempt walkthru.ai_job_attempts%rowtype;
   v_lease_seconds integer := greatest(coalesce(p_lease_seconds, 300), 60);
   v_lease_cutoff timestamptz := now() - make_interval(secs => v_lease_seconds);
 begin
@@ -54,7 +211,7 @@ begin
 
   -- Fail exhausted stuck jobs so callers are never permanently locked out.
   with exhausted as (
-    update public.ai_jobs j
+    update walkthru.ai_jobs j
     set
       status = 'failed',
       locked_at = null,
@@ -69,14 +226,14 @@ begin
       and j.attempts >= j.max_attempts
       and (
         (j.status in ('queued', 'retrying') and j.run_after <= now())
-        or (j.status = 'running' and j.locked_at is not null and j.locked_at < v_lease_cutoff)
+        or (j.status = 'running' and (j.locked_at is null or j.locked_at < v_lease_cutoff))
       )
     returning j.id
   )
-  update public.ai_job_attempts a
+  update walkthru.ai_job_attempts a
   set
     status = 'failed',
-    completed_at = now(),
+    completed_at = coalesce(a.completed_at, now()),
     error_code = coalesce(a.error_code, 'unknown'),
     error_message = coalesce(
       a.error_message,
@@ -88,7 +245,7 @@ begin
 
   with candidate as (
     select id
-    from public.ai_jobs
+    from walkthru.ai_jobs
     where (p_job_id is null or id = p_job_id)
       and attempts < max_attempts
       and (
@@ -99,8 +256,7 @@ begin
         )
         or (
           status = 'running'
-          and locked_at is not null
-          and locked_at < v_lease_cutoff
+          and (locked_at is null or locked_at < v_lease_cutoff)
         )
       )
     order by run_after asc, created_at asc
@@ -108,7 +264,7 @@ begin
     limit 1
   ),
   claimed as (
-    update public.ai_jobs j
+    update walkthru.ai_jobs j
     set
       status = 'running',
       attempts = j.attempts + 1,
@@ -130,16 +286,16 @@ begin
   end if;
 
   -- Close any prior attempt left running after a lease expiry.
-  update public.ai_job_attempts
+  update walkthru.ai_job_attempts
   set
     status = 'failed',
-    completed_at = now(),
+    completed_at = coalesce(completed_at, now()),
     error_code = coalesce(error_code, 'provider_timeout'),
     error_message = coalesce(error_message, 'The provider timed out. Retry in a moment.')
   where job_id = v_job.id
     and status = 'running';
 
-  insert into public.ai_job_attempts (
+  insert into walkthru.ai_job_attempts (
     job_id,
     owner_id,
     organization_id,
@@ -173,15 +329,16 @@ begin
 end;
 $$;
 
-revoke all on function public.claim_ai_job(text, uuid, integer) from public;
-grant execute on function public.claim_ai_job(text, uuid, integer) to authenticated, service_role;
+-- Server-role only: preserve 20260603143000_lock_down_ai_job_client_writes.sql.
+revoke all on function walkthru.claim_ai_job(text, uuid, integer) from public, anon, authenticated;
+grant execute on function walkthru.claim_ai_job(text, uuid, integer) to service_role;
 
 -- ── #630: Per-account cloud transcription minute reservations ────────────────
 
-create table if not exists public.cloud_transcription_minute_reservations (
+create table if not exists walkthru.cloud_transcription_minute_reservations (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id) on delete cascade,
-  ai_job_id uuid references public.ai_jobs(id) on delete set null,
+  ai_job_id uuid references walkthru.ai_jobs(id) on delete set null,
   billing_month date not null,
   reserved_seconds integer not null check (reserved_seconds > 0),
   settled_seconds integer check (settled_seconds is null or settled_seconds >= 0),
@@ -193,33 +350,109 @@ create table if not exists public.cloud_transcription_minute_reservations (
 );
 
 create index if not exists cloud_transcription_minute_reservations_owner_month_idx
-  on public.cloud_transcription_minute_reservations (owner_id, billing_month, status, expires_at);
+  on walkthru.cloud_transcription_minute_reservations (owner_id, billing_month, status, expires_at);
 
 create unique index if not exists cloud_transcription_minute_reservations_job_active_idx
-  on public.cloud_transcription_minute_reservations (ai_job_id)
+  on walkthru.cloud_transcription_minute_reservations (ai_job_id)
   where ai_job_id is not null and status = 'reserved';
 
-drop trigger if exists set_cloud_transcription_minute_reservations_updated_at
-  on public.cloud_transcription_minute_reservations;
-create trigger set_cloud_transcription_minute_reservations_updated_at
-  before update on public.cloud_transcription_minute_reservations
-  for each row execute function app_private.set_updated_at();
+create or replace function walkthru.set_cloud_transcription_minute_reservations_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at := pg_catalog.now();
+  return new;
+end;
+$$;
 
-alter table public.cloud_transcription_minute_reservations enable row level security;
+drop trigger if exists set_cloud_transcription_minute_reservations_updated_at
+  on walkthru.cloud_transcription_minute_reservations;
+create trigger set_cloud_transcription_minute_reservations_updated_at
+  before update on walkthru.cloud_transcription_minute_reservations
+  for each row execute function walkthru.set_cloud_transcription_minute_reservations_updated_at();
+
+alter table walkthru.cloud_transcription_minute_reservations enable row level security;
 
 drop policy if exists cloud_transcription_minute_reservations_owner_select
-  on public.cloud_transcription_minute_reservations;
+  on walkthru.cloud_transcription_minute_reservations;
 create policy cloud_transcription_minute_reservations_owner_select
-  on public.cloud_transcription_minute_reservations
+  on walkthru.cloud_transcription_minute_reservations
   for select
   to authenticated
   using (owner_id = (select auth.uid()));
 
-revoke all on public.cloud_transcription_minute_reservations from anon, authenticated;
-grant select on public.cloud_transcription_minute_reservations to authenticated;
-grant select, insert, update, delete on public.cloud_transcription_minute_reservations to service_role;
+revoke all on walkthru.cloud_transcription_minute_reservations from anon, authenticated;
+grant select on walkthru.cloud_transcription_minute_reservations to authenticated;
+grant select, insert, update, delete on walkthru.cloud_transcription_minute_reservations to service_role;
 
-create or replace function public.reserve_cloud_transcription_minutes(
+-- ── Lease fencing for reclaimed attempts ─────────────────────────────────────
+
+create or replace function walkthru.renew_ai_job_lease(
+  p_job_id uuid,
+  p_attempt_id uuid,
+  p_worker_id text default null
+)
+returns boolean
+language plpgsql
+security invoker
+set search_path = pg_catalog, walkthru, pg_temp
+as $$
+declare
+  v_job walkthru.ai_jobs%rowtype;
+  v_attempt walkthru.ai_job_attempts%rowtype;
+  v_now timestamptz := now();
+begin
+  if p_job_id is null or p_attempt_id is null then
+    return false;
+  end if;
+
+  select * into v_job
+  from walkthru.ai_jobs
+  where id = p_job_id
+  for update;
+
+  if not found or v_job.status <> 'running' then
+    return false;
+  end if;
+
+  if p_worker_id is not null and v_job.locked_by is distinct from p_worker_id then
+    return false;
+  end if;
+
+  select * into v_attempt
+  from walkthru.ai_job_attempts
+  where id = p_attempt_id
+  for update;
+
+  if not found
+     or v_attempt.job_id <> p_job_id
+     or v_attempt.status <> 'running'
+     or v_attempt.attempt_number <> v_job.attempts then
+    return false;
+  end if;
+
+  update walkthru.ai_jobs
+  set locked_at = v_now
+  where id = p_job_id;
+
+  -- Keep any active minute reservation TTL fresh while this job is still working.
+  update walkthru.cloud_transcription_minute_reservations
+  set expires_at = greatest(expires_at, v_now + interval '15 minutes')
+  where ai_job_id = p_job_id
+    and status = 'reserved';
+
+  return true;
+end;
+$$;
+
+revoke all on function walkthru.renew_ai_job_lease(uuid, uuid, text) from public, anon, authenticated;
+grant execute on function walkthru.renew_ai_job_lease(uuid, uuid, text) to service_role;
+
+-- ── #630: Single-lock, single-snapshot reservation & atomic settlement ──────
+
+create or replace function walkthru.reserve_cloud_transcription_minutes(
   p_owner_id uuid,
   p_requested_seconds integer,
   p_monthly_limit_seconds integer,
@@ -230,10 +463,11 @@ create or replace function public.reserve_cloud_transcription_minutes(
 returns table(ok boolean, reservation_id uuid, reason text)
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = pg_catalog, walkthru, pg_temp
 as $$
 declare
-  v_month_start timestamptz := date_trunc('month', now() at time zone 'UTC') at time zone 'UTC';
+  v_now timestamptz := now();
+  v_month_start timestamptz := date_trunc('month', v_now at time zone 'UTC') at time zone 'UTC';
   v_billing_month date := (v_month_start at time zone 'UTC')::date;
   v_requested integer := greatest(1, coalesce(p_requested_seconds, 0));
   v_ttl_seconds integer := greatest(60, coalesce(p_ttl_seconds, 900));
@@ -253,36 +487,81 @@ begin
     return;
   end if;
 
-  -- Serialize reservations per account and billing month in this transaction.
+  -- Serialize reserve, attach, settle, and release per account & billing month.
   perform pg_advisory_xact_lock(
     hashtextextended('cloud_transcription_minutes:' || p_owner_id::text || ':' || v_billing_month::text, 0)
   );
 
-  update public.cloud_transcription_minute_reservations
-  set status = 'released'
-  where owner_id = p_owner_id
-    and billing_month = v_billing_month
-    and status = 'reserved'
-    and expires_at <= now();
+  -- Release expired holds ONLY when they are not linked to an active job.
+  -- A still-running job remains counted even past its initial hold TTL.
+  update walkthru.cloud_transcription_minute_reservations r
+  set
+    status = 'released',
+    settled_seconds = 0,
+    updated_at = v_now
+  where r.owner_id = p_owner_id
+    and r.billing_month = v_billing_month
+    and r.status = 'reserved'
+    and r.expires_at <= v_now
+    and (
+      r.ai_job_id is null
+      or not exists (
+        select 1
+        from walkthru.ai_jobs j
+        where j.id = r.ai_job_id
+          and j.status in ('queued', 'running', 'retrying')
+      )
+    );
 
+  -- Read posted usage and active holds in ONE single statement so both tables
+  -- are evaluated against the same consistent snapshot under Read Committed.
+  -- If reserving for a specific job that already has an active hold, exclude
+  -- that job's own prior hold from the sum (and supersede it only if admitted).
+  with posted as (
+    select
+      coalesce(sum(b.quantity), 0)::bigint as used_seconds,
+      count(*)::integer as used_count
+    from walkthru.billing_usage_events b
+    where b.owner_id = p_owner_id
+      and b.feature = 'cloud_transcription'
+      and b.created_at >= v_month_start
+  ),
+  active_holds as (
+    select
+      coalesce(sum(r.reserved_seconds), 0)::bigint as reserved_seconds,
+      count(*)::integer as reserved_count
+    from walkthru.cloud_transcription_minute_reservations r
+    left join walkthru.ai_jobs j on j.id = r.ai_job_id
+    where r.owner_id = p_owner_id
+      and r.billing_month = v_billing_month
+      and r.status = 'reserved'
+      and (p_ai_job_id is null or r.ai_job_id is distinct from p_ai_job_id)
+      and (
+        r.expires_at > v_now
+        or (j.id is not null and j.status in ('queued', 'running', 'retrying'))
+      )
+      and (
+        r.ai_job_id is null
+        or not exists (
+          select 1
+          from walkthru.billing_usage_events b
+          where b.owner_id = p_owner_id
+            and b.feature = 'cloud_transcription'
+            and b.ai_job_id = r.ai_job_id
+        )
+      )
+  )
   select
-    coalesce(sum(quantity), 0)::bigint,
-    count(*)::integer
-  into v_used_seconds, v_used_count
-  from public.billing_usage_events
-  where owner_id = p_owner_id
-    and feature = 'cloud_transcription'
-    and created_at >= v_month_start;
-
-  select
-    coalesce(sum(reserved_seconds), 0)::bigint,
-    count(*)::integer
-  into v_reserved_seconds, v_reserved_count
-  from public.cloud_transcription_minute_reservations
-  where owner_id = p_owner_id
-    and billing_month = v_billing_month
-    and status = 'reserved'
-    and expires_at > now();
+    posted.used_seconds,
+    posted.used_count,
+    active_holds.reserved_seconds,
+    active_holds.reserved_count
+  into
+    v_used_seconds,
+    v_used_count,
+    v_reserved_seconds,
+    v_reserved_count
+  from posted, active_holds;
 
   if p_count_limit is not null and (v_used_count + v_reserved_count) >= p_count_limit then
     return query select
@@ -301,7 +580,19 @@ begin
     return;
   end if;
 
-  insert into public.cloud_transcription_minute_reservations (
+  -- Supersede any prior active hold for this same job only now that the new
+  -- reservation has been admitted.
+  if p_ai_job_id is not null then
+    update walkthru.cloud_transcription_minute_reservations
+    set
+      status = 'released',
+      settled_seconds = 0,
+      updated_at = v_now
+    where ai_job_id = p_ai_job_id
+      and status = 'reserved';
+  end if;
+
+  insert into walkthru.cloud_transcription_minute_reservations (
     owner_id,
     ai_job_id,
     billing_month,
@@ -315,7 +606,7 @@ begin
     v_billing_month,
     v_requested,
     'reserved',
-    now() + make_interval(secs => v_ttl_seconds)
+    v_now + make_interval(secs => v_ttl_seconds)
   )
   returning id into v_reservation_id;
 
@@ -323,58 +614,218 @@ begin
 end;
 $$;
 
-create or replace function public.settle_cloud_transcription_minutes(
+create or replace function walkthru.attach_cloud_transcription_reservation_job(
   p_reservation_id uuid,
-  p_actual_seconds integer,
-  p_ai_job_id uuid default null
+  p_ai_job_id uuid
 )
-returns void
+returns boolean
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = pg_catalog, walkthru, pg_temp
 as $$
+declare
+  v_owner_id uuid;
+  v_billing_month date;
+  v_now timestamptz := now();
 begin
-  if p_reservation_id is null then
-    return;
+  if p_reservation_id is null or p_ai_job_id is null then
+    return false;
   end if;
 
-  update public.cloud_transcription_minute_reservations
+  select owner_id, billing_month
+  into v_owner_id, v_billing_month
+  from walkthru.cloud_transcription_minute_reservations
+  where id = p_reservation_id;
+
+  if not found then
+    return false;
+  end if;
+
+  perform pg_advisory_xact_lock(
+    hashtextextended('cloud_transcription_minutes:' || v_owner_id::text || ':' || v_billing_month::text, 0)
+  );
+
+  -- Release any prior active hold for the same job so one job never holds twice.
+  update walkthru.cloud_transcription_minute_reservations
   set
-    status = 'settled',
-    settled_seconds = greatest(0, coalesce(p_actual_seconds, 0)),
-    ai_job_id = coalesce(p_ai_job_id, ai_job_id)
+    status = 'released',
+    settled_seconds = 0,
+    updated_at = v_now
+  where ai_job_id = p_ai_job_id
+    and status = 'reserved'
+    and id <> p_reservation_id;
+
+  update walkthru.cloud_transcription_minute_reservations
+  set
+    ai_job_id = p_ai_job_id,
+    updated_at = v_now
   where id = p_reservation_id
     and status = 'reserved';
+
+  return found;
 end;
 $$;
 
-create or replace function public.release_cloud_transcription_minutes(
+-- Replace any 3-arg draft signature cleanly with the atomic handoff signature.
+drop function if exists walkthru.settle_cloud_transcription_minutes(uuid, integer, uuid);
+
+create or replace function walkthru.settle_cloud_transcription_minutes(
+  p_reservation_id uuid,
+  p_actual_seconds integer,
+  p_ai_job_id uuid default null,
+  p_organization_id uuid default null,
+  p_source_id uuid default null,
+  p_source_table text default null,
+  p_provider_name text default null,
+  p_provider_model text default null,
+  p_provider_profile text default null,
+  p_provider_request_id text default null,
+  p_metadata jsonb default null
+)
+returns table(ok boolean, settled boolean, usage_recorded boolean, reason text)
+language plpgsql
+security definer
+set search_path = pg_catalog, walkthru, pg_temp
+as $$
+declare
+  v_res walkthru.cloud_transcription_minute_reservations%rowtype;
+  v_actual_seconds integer := greatest(0, coalesce(p_actual_seconds, 0));
+  v_job_id uuid;
+  v_usage_recorded boolean := false;
+  v_now timestamptz := now();
+begin
+  if p_reservation_id is null then
+    return query select false, false, false, 'Reservation id is required.'::text;
+    return;
+  end if;
+
+  select * into v_res
+  from walkthru.cloud_transcription_minute_reservations
+  where id = p_reservation_id;
+
+  if not found then
+    return query select false, false, false, 'Reservation not found.'::text;
+    return;
+  end if;
+
+  -- Take the EXACT same per-account-per-month advisory lock as reserve so
+  -- posting usage and settling the hold happen atomically with zero gap or overlap.
+  perform pg_advisory_xact_lock(
+    hashtextextended('cloud_transcription_minutes:' || v_res.owner_id::text || ':' || v_res.billing_month::text, 0)
+  );
+
+  select * into v_res
+  from walkthru.cloud_transcription_minute_reservations
+  where id = p_reservation_id
+  for update;
+
+  v_job_id := coalesce(p_ai_job_id, v_res.ai_job_id);
+
+  if p_source_table is not null then
+    insert into walkthru.billing_usage_events (
+      owner_id,
+      organization_id,
+      feature,
+      quantity,
+      unit,
+      source_id,
+      source_table,
+      ai_job_id,
+      provider_name,
+      provider_model,
+      provider_profile,
+      provider_request_id,
+      metadata
+    )
+    values (
+      v_res.owner_id,
+      p_organization_id,
+      'cloud_transcription',
+      v_actual_seconds,
+      'seconds',
+      p_source_id,
+      p_source_table,
+      v_job_id,
+      nullif(left(trim(coalesce(p_provider_name, '')), 160), ''),
+      nullif(left(trim(coalesce(p_provider_model, '')), 160), ''),
+      nullif(left(trim(coalesce(p_provider_profile, '')), 160), ''),
+      nullif(left(trim(coalesce(p_provider_request_id, '')), 160), ''),
+      coalesce(p_metadata, '{}'::jsonb)
+    )
+    on conflict do nothing;
+
+    v_usage_recorded := true;
+  end if;
+
+  if v_res.status = 'settled' then
+    return query select true, true, v_usage_recorded, null::text;
+    return;
+  end if;
+
+  update walkthru.cloud_transcription_minute_reservations
+  set
+    status = 'settled',
+    settled_seconds = v_actual_seconds,
+    ai_job_id = v_job_id,
+    updated_at = v_now
+  where id = p_reservation_id
+    and status in ('reserved', 'released');
+
+  return query select true, true, v_usage_recorded, null::text;
+end;
+$$;
+
+create or replace function walkthru.release_cloud_transcription_minutes(
   p_reservation_id uuid
 )
 returns void
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = pg_catalog, walkthru, pg_temp
 as $$
+declare
+  v_owner_id uuid;
+  v_billing_month date;
 begin
   if p_reservation_id is null then
     return;
   end if;
 
-  update public.cloud_transcription_minute_reservations
+  select owner_id, billing_month
+  into v_owner_id, v_billing_month
+  from walkthru.cloud_transcription_minute_reservations
+  where id = p_reservation_id;
+
+  if not found then
+    return;
+  end if;
+
+  perform pg_advisory_xact_lock(
+    hashtextextended('cloud_transcription_minutes:' || v_owner_id::text || ':' || v_billing_month::text, 0)
+  );
+
+  update walkthru.cloud_transcription_minute_reservations
   set
     status = 'released',
-    settled_seconds = 0
+    settled_seconds = 0,
+    updated_at = now()
   where id = p_reservation_id
     and status = 'reserved';
 end;
 $$;
 
-revoke all on function public.reserve_cloud_transcription_minutes(uuid, integer, integer, integer, uuid, integer) from public, anon, authenticated;
-grant execute on function public.reserve_cloud_transcription_minutes(uuid, integer, integer, integer, uuid, integer) to service_role;
+revoke all on function walkthru.reserve_cloud_transcription_minutes(uuid, integer, integer, integer, uuid, integer) from public, anon, authenticated;
+grant execute on function walkthru.reserve_cloud_transcription_minutes(uuid, integer, integer, integer, uuid, integer) to service_role;
 
-revoke all on function public.settle_cloud_transcription_minutes(uuid, integer, uuid) from public, anon, authenticated;
-grant execute on function public.settle_cloud_transcription_minutes(uuid, integer, uuid) to service_role;
+revoke all on function walkthru.attach_cloud_transcription_reservation_job(uuid, uuid) from public, anon, authenticated;
+grant execute on function walkthru.attach_cloud_transcription_reservation_job(uuid, uuid) to service_role;
 
-revoke all on function public.release_cloud_transcription_minutes(uuid) from public, anon, authenticated;
-grant execute on function public.release_cloud_transcription_minutes(uuid) to service_role;
+revoke all on function walkthru.settle_cloud_transcription_minutes(uuid, integer, uuid, uuid, uuid, text, text, text, text, text, jsonb) from public, anon, authenticated;
+grant execute on function walkthru.settle_cloud_transcription_minutes(uuid, integer, uuid, uuid, uuid, text, text, text, text, text, jsonb) to service_role;
+
+revoke all on function walkthru.release_cloud_transcription_minutes(uuid) from public, anon, authenticated;
+grant execute on function walkthru.release_cloud_transcription_minutes(uuid) to service_role;
+
+notify pgrst, 'reload schema';
+
+commit;

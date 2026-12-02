@@ -7,11 +7,37 @@ import {
   type BillingPlanId,
 } from "./account-plan";
 
+export type CloudTranscriptionUsageSettlementPayload = {
+  organizationId?: string | null;
+  sourceId: string | null;
+  sourceTable: string;
+  providerName?: string | null;
+  providerModel?: string | null;
+  providerProfile?: string | null;
+  providerRequestId?: string | null;
+  metadata?: Record<string, unknown> | null;
+};
+
+export type SettleCloudMinutesResult =
+  | { ok: true; usageRecordedInRpc: boolean }
+  | { ok: false; reason: string };
+
+export type ReleaseCloudMinutesResult =
+  | { ok: true }
+  | { ok: false; reason: string };
+
 export type CloudMinutesReservation = {
+  ownerId: string;
   reservedSeconds: number;
   reservationId: string | null;
-  settle(actualSeconds: number, aiJobId?: string | null): Promise<void>;
-  release(): Promise<void>;
+  isSettled(): boolean;
+  attachJob(aiJobId: string): Promise<{ ok: boolean; reason?: string }>;
+  settle(
+    actualSeconds: number,
+    aiJobId?: string | null,
+    usageEvent?: CloudTranscriptionUsageSettlementPayload,
+  ): Promise<SettleCloudMinutesResult>;
+  release(): Promise<ReleaseCloudMinutesResult>;
 };
 
 export type ReserveCloudMinutesResult =
@@ -36,15 +62,17 @@ type BillingUsageSupabase = {
   };
 };
 
+type RpcResponse = {
+  data: unknown;
+  error: { code?: string; message?: string } | null;
+};
+
 type AdminRpcSupabase = {
   rpc?: (
     fn: string,
     args: Record<string, unknown>,
-  ) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }> & {
-    maybeSingle?: () => PromiseLike<{
-      data: unknown;
-      error: { code?: string; message?: string } | null;
-    }>;
+  ) => PromiseLike<RpcResponse> & {
+    maybeSingle?: () => PromiseLike<RpcResponse>;
   };
 };
 
@@ -96,6 +124,7 @@ export async function reserveCloudTranscriptionMinutes(input: {
   requestedSeconds: number;
   userSupabase: BillingUsageSupabase;
   adminSupabase?: unknown;
+  aiJobId?: string | null;
   now?: Date;
 }): Promise<ReserveCloudMinutesResult> {
   const requestedSeconds = Math.max(1, Math.ceil(input.requestedSeconds));
@@ -133,48 +162,173 @@ export async function reserveCloudTranscriptionMinutes(input: {
 
   // Prefer the transactional Postgres reservation RPC when available.
   if (typeof admin?.rpc === "function") {
-    const rpcResult = await callReserveRpc(admin, {
+    const reserveArgs: Record<string, unknown> = {
       p_owner_id: input.userId,
       p_requested_seconds: requestedSeconds,
       p_monthly_limit_seconds: monthlyLimit,
       p_count_limit: countLimit,
-    });
+      ...(input.aiJobId ? { p_ai_job_id: input.aiJobId } : {}),
+    };
+    const rpcResult = await callReserveRpc(admin, reserveArgs);
     if (rpcResult.handled) {
       if (!rpcResult.ok) return { ok: false, reason: rpcResult.reason };
       const releaseInFlight = addInFlight(key, requestedSeconds);
       const reservationId = rpcResult.reservationId;
-      let finalized = false;
+      let settled = false;
+      let released = false;
       return {
         ok: true,
         reservation: {
+          ownerId: input.userId,
           reservedSeconds: requestedSeconds,
           reservationId,
-          async settle(actualSeconds: number, aiJobId?: string | null) {
-            if (finalized) return;
-            finalized = true;
-            releaseInFlight();
-            if (!reservationId) return;
+          isSettled: () => settled,
+          async attachJob(aiJobId: string) {
+            if (!reservationId || !aiJobId || settled || released) {
+              return { ok: true };
+            }
             try {
-              await admin.rpc?.("settle_cloud_transcription_minutes", {
-                p_reservation_id: reservationId,
-                p_actual_seconds: Math.max(0, Math.ceil(actualSeconds)),
-                p_ai_job_id: aiJobId ?? null,
-              });
-            } catch {
-              // Best-effort settlement; reservation also has an expiry TTL.
+              const response = await invokeRpc(
+                admin,
+                "attach_cloud_transcription_reservation_job",
+                {
+                  p_reservation_id: reservationId,
+                  p_ai_job_id: aiJobId,
+                },
+              );
+              if (response?.error) {
+                if (isMissingRpcError(response.error)) return { ok: true };
+                return {
+                  ok: false,
+                  reason:
+                    response.error.message ??
+                    "Could not link reservation to AI job.",
+                };
+              }
+              return { ok: true };
+            } catch (error) {
+              return {
+                ok: false,
+                reason:
+                  error instanceof Error
+                    ? error.message
+                    : "Could not link reservation to AI job.",
+              };
             }
           },
-          async release() {
-            if (finalized) return;
-            finalized = true;
-            releaseInFlight();
-            if (!reservationId) return;
+          async settle(
+            actualSeconds: number,
+            aiJobId?: string | null,
+            usageEvent?: CloudTranscriptionUsageSettlementPayload,
+          ): Promise<SettleCloudMinutesResult> {
+            if (settled) return { ok: true, usageRecordedInRpc: true };
+            if (!reservationId) {
+              settled = true;
+              releaseInFlight();
+              return { ok: true, usageRecordedInRpc: false };
+            }
+            const settleArgs: Record<string, unknown> = {
+              p_reservation_id: reservationId,
+              p_actual_seconds: Math.max(0, Math.ceil(actualSeconds)),
+              p_ai_job_id: aiJobId ?? null,
+              ...(usageEvent
+                ? {
+                    p_organization_id: usageEvent.organizationId ?? null,
+                    p_source_id: usageEvent.sourceId,
+                    p_source_table: usageEvent.sourceTable,
+                    p_provider_name: usageEvent.providerName ?? null,
+                    p_provider_model: usageEvent.providerModel ?? null,
+                    p_provider_profile: usageEvent.providerProfile ?? null,
+                    p_provider_request_id: usageEvent.providerRequestId ?? null,
+                    p_metadata: usageEvent.metadata ?? {},
+                  }
+                : {}),
+            };
             try {
-              await admin.rpc?.("release_cloud_transcription_minutes", {
-                p_reservation_id: reservationId,
-              });
-            } catch {
-              // Best-effort release; reservation also has an expiry TTL.
+              const response = await invokeRpc(
+                admin,
+                "settle_cloud_transcription_minutes",
+                settleArgs,
+              );
+              if (response?.error) {
+                return {
+                  ok: false,
+                  reason:
+                    response.error.message ??
+                    "Could not settle cloud transcription minutes.",
+                };
+              }
+              const raw = Array.isArray(response?.data)
+                ? response.data[0]
+                : response?.data;
+              if (
+                raw &&
+                typeof raw === "object" &&
+                "ok" in raw &&
+                (raw as { ok?: unknown }).ok === false
+              ) {
+                const reason = (raw as { reason?: unknown }).reason;
+                return {
+                  ok: false,
+                  reason:
+                    typeof reason === "string" && reason
+                      ? reason
+                      : "Could not settle cloud transcription minutes.",
+                };
+              }
+              const usageRecordedInRpc =
+                Boolean(
+                  raw &&
+                    typeof raw === "object" &&
+                    (raw as { usage_recorded?: unknown }).usage_recorded === true,
+                );
+              settled = true;
+              releaseInFlight();
+              return { ok: true, usageRecordedInRpc };
+            } catch (error) {
+              return {
+                ok: false,
+                reason:
+                  error instanceof Error
+                    ? error.message
+                    : "Could not settle cloud transcription minutes.",
+              };
+            }
+          },
+          async release(): Promise<ReleaseCloudMinutesResult> {
+            if (settled || released) return { ok: true };
+            if (!reservationId) {
+              released = true;
+              releaseInFlight();
+              return { ok: true };
+            }
+            try {
+              const response = await invokeRpc(
+                admin,
+                "release_cloud_transcription_minutes",
+                {
+                  p_reservation_id: reservationId,
+                },
+              );
+              if (response?.error) {
+                return {
+                  ok: false,
+                  reason:
+                    response.error.message ??
+                    "Could not release cloud transcription minutes.",
+                };
+              }
+              released = true;
+              releaseInFlight();
+              return { ok: true };
+            } catch (error) {
+              return {
+                ok: false,
+                reason:
+                  error instanceof Error
+                    ? error.message
+                    : "Could not release cloud transcription minutes.",
+              };
             }
           },
         },
@@ -222,24 +376,58 @@ export async function reserveCloudTranscriptionMinutes(input: {
   }
 
   const releaseInFlight = addInFlight(key, requestedSeconds);
-  let finalized = false;
+  let settled = false;
+  let released = false;
   return {
     ok: true,
     reservation: {
+      ownerId: input.userId,
       reservedSeconds: requestedSeconds,
       reservationId: null,
+      isSettled: () => settled,
+      async attachJob() {
+        return { ok: true };
+      },
       async settle() {
-        if (finalized) return;
-        finalized = true;
-        releaseInFlight();
+        if (!settled && !released) {
+          settled = true;
+          releaseInFlight();
+        }
+        return { ok: true, usageRecordedInRpc: false };
       },
       async release() {
-        if (finalized) return;
-        finalized = true;
-        releaseInFlight();
+        if (!settled && !released) {
+          released = true;
+          releaseInFlight();
+        }
+        return { ok: true };
       },
     },
   };
+}
+
+async function invokeRpc(
+  admin: AdminRpcSupabase,
+  fn: string,
+  args: Record<string, unknown>,
+): Promise<RpcResponse | null> {
+  const call = admin.rpc?.(fn, args);
+  if (!call) return null;
+  if (typeof call.maybeSingle === "function") {
+    return call.maybeSingle();
+  }
+  return call;
+}
+
+function isMissingRpcError(error: { code?: string; message?: string }): boolean {
+  const code = error.code ?? "";
+  const message = (error.message ?? "").toLowerCase();
+  return (
+    code === "42883" ||
+    code === "PGRST202" ||
+    message.includes("could not find the function") ||
+    message.includes("does not exist")
+  );
 }
 
 async function callReserveRpc(
@@ -251,26 +439,21 @@ async function callReserveRpc(
   | { handled: true; ok: false; reason: string }
 > {
   try {
-    const call = admin.rpc!("reserve_cloud_transcription_minutes", args);
-    const response =
-      typeof call?.maybeSingle === "function"
-        ? await call.maybeSingle()
-        : await call;
+    const response = await invokeRpc(
+      admin,
+      "reserve_cloud_transcription_minutes",
+      args,
+    );
     if (response?.error) {
-      const code = response.error.code ?? "";
-      const message = (response.error.message ?? "").toLowerCase();
-      if (
-        code === "42883" ||
-        code === "PGRST202" ||
-        message.includes("could not find the function") ||
-        message.includes("does not exist")
-      ) {
+      if (isMissingRpcError(response.error)) {
         return { handled: false };
       }
       return {
         handled: true,
         ok: false,
-        reason: response.error.message ?? "Could not reserve cloud transcription minutes.",
+        reason:
+          response.error.message ??
+          "Could not reserve cloud transcription minutes.",
       };
     }
     const raw = Array.isArray(response?.data) ? response.data[0] : response?.data;
@@ -295,7 +478,8 @@ async function callReserveRpc(
     return {
       handled: true,
       ok: true,
-      reservationId: typeof row.reservation_id === "string" ? row.reservation_id : null,
+      reservationId:
+        typeof row.reservation_id === "string" ? row.reservation_id : null,
     };
   } catch {
     return { handled: false };

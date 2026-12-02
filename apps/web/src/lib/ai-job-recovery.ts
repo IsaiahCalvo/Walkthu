@@ -66,33 +66,32 @@ type UpdateCapableSupabase = {
  */
 export async function markExhaustedAiJobFailed(
   supabase: unknown,
-  job: Pick<AiJobRecord, "id" | "ownerId">,
+  job: Pick<AiJobRecord, "id" | "ownerId"> &
+    Partial<Pick<AiJobRecord, "status" | "attempts">>,
 ): Promise<void> {
   const client = supabase as UpdateCapableSupabase | null | undefined;
   const table = client?.from?.("ai_jobs");
   if (!table || typeof table.update !== "function") return;
   try {
-    const query = table.update({
+    let query: unknown = table.update({
       status: "failed",
       locked_at: null,
       locked_by: null,
       completed_at: new Date().toISOString(),
       error_code: "unknown",
       error_message: "The job failed. Retry or contact support if it continues.",
-    }) as {
-      eq?: (col: string, val: unknown) => unknown;
+    });
+    const applyEq = (col: string, val: unknown) => {
+      if (query && typeof (query as { eq?: unknown }).eq === "function") {
+        query = (query as { eq: (c: string, v: unknown) => unknown }).eq(col, val);
+      }
     };
-    const filtered = query.eq?.("id", job.id) as
-      | PromiseLike<unknown>
-      | { eq?: (col: string, val: unknown) => PromiseLike<unknown> }
-      | undefined;
-    if (filtered && typeof (filtered as { eq?: unknown }).eq === "function") {
-      await (filtered as { eq: (c: string, v: unknown) => PromiseLike<unknown> }).eq(
-        "owner_id",
-        job.ownerId,
-      );
-    } else if (filtered) {
-      await filtered;
+    applyEq("id", job.id);
+    applyEq("owner_id", job.ownerId);
+    if (job.status !== undefined) applyEq("status", job.status);
+    if (job.attempts !== undefined) applyEq("attempts", job.attempts);
+    if (query) {
+      await (query as PromiseLike<unknown>);
     }
   } catch {
     // Best-effort cleanup only.

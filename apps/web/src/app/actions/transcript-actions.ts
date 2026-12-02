@@ -10,7 +10,14 @@ import {
   type TranscriptCue,
 } from "@walkthrough/shared";
 import { requireUser } from "@/lib/auth";
-import { canUseCloudTranscription } from "@/lib/account-plan";
+import {
+  accountPlanFromMetadata,
+  billingPlanIdFromMetadata,
+  canUseCloudTranscription,
+  parseBillingPlanId,
+  type AccountPlan,
+  type BillingPlanId,
+} from "@/lib/account-plan";
 import { createClient } from "@/utils/supabase/server";
 import { claimAiJob, enqueueAiJob } from "@/lib/ai-job-repository";
 import {
@@ -176,7 +183,7 @@ export async function transcribeWalkthroughAudioAction(
     }
   }
 
-  let reservationSettled = false;
+  let keepReservationHeld = false;
   try {
     const paidAiUsage = await assertPaidAiUsageAllowed({
       supabase: supabase as unknown as PaidAiGuardSupabase,
@@ -218,9 +225,12 @@ export async function transcribeWalkthroughAudioAction(
         requestedMode,
         effectiveMode,
         estimatedSeconds,
+        billingPlanId: user.billingPlanId,
       },
     });
     if (!enqueue.ok) return enqueue;
+
+    const billingOwnerId = enqueue.job.ownerId ?? user.id;
 
     if (enqueue.reused) {
       const action = evaluateReusedAiJob(
@@ -242,12 +252,86 @@ export async function transcribeWalkthroughAudioAction(
             "Transcription failed after reaching its retry limit. Try again.",
         };
       }
+
+      // Clear billing rule for shared-job retries (#630 / recheck finding 6):
+      // Cloud quota checks, reservations, and posted usage always apply to the
+      // job owner's account and plan, never the retrying editor's plan.
+      if (billingOwnerId !== user.id) {
+        if (reservation) {
+          await reservation.release();
+          reservation = null;
+        }
+        if (requestedMode === "cloud" || (requestedMode === "auto" && effectiveMode !== "offline")) {
+          const ownerPlan = await resolveBillingPlanForOwner(
+            aiSupabase,
+            billingOwnerId,
+            enqueue.job.metadata,
+          );
+          if (!ownerPlan.ok) {
+            if (requestedMode === "cloud") return ownerPlan;
+            effectiveMode = "offline";
+            autoCloudUnavailable = ownerPlan;
+          } else if (
+            requestedMode === "cloud" &&
+            !canUseCloudTranscription(ownerPlan.accountPlan)
+          ) {
+            return {
+              ok: false,
+              reason: "Cloud transcription is not available on this account.",
+            };
+          } else {
+            const ownerUsageSupabase = (
+              typeof (aiSupabase as { from?: unknown })?.from === "function"
+                ? aiSupabase
+                : supabase
+            ) as unknown as Parameters<
+              typeof reserveCloudTranscriptionMinutes
+            >[0]["userSupabase"];
+            const ownerReserved = await reserveCloudTranscriptionMinutes({
+              userId: billingOwnerId,
+              billingPlanId: ownerPlan.billingPlanId,
+              requestedSeconds: estimatedSeconds,
+              userSupabase: ownerUsageSupabase,
+              adminSupabase: aiSupabase,
+              aiJobId: enqueue.job.id,
+            });
+            if (!ownerReserved.ok) {
+              if (requestedMode === "cloud") return ownerReserved;
+              effectiveMode = "offline";
+              autoCloudUnavailable = ownerReserved;
+            } else {
+              reservation = ownerReserved.reservation;
+              const ownerPaidGuard = await assertPaidAiUsageAllowed({
+                supabase: ownerUsageSupabase as unknown as PaidAiGuardSupabase,
+                ownerId: billingOwnerId,
+                feature: "cloud_transcription",
+                mode: effectiveMode,
+                requestedSeconds: estimatedSeconds,
+                ...(reservation
+                  ? { alreadyReservedSeconds: reservation.reservedSeconds }
+                  : {}),
+              });
+              if (!ownerPaidGuard.ok) {
+                if (requestedMode === "cloud") return ownerPaidGuard;
+                await reservation?.release();
+                reservation = null;
+                effectiveMode = "offline";
+                autoCloudUnavailable = ownerPaidGuard;
+              }
+            }
+          }
+        }
+      }
       // action === "claimable": fall through to claim & run the stuck job (#626).
+    }
+
+    if (reservation?.reservationId) {
+      await reservation.attachJob(enqueue.job.id);
     }
 
     const claimed = await claimAiJob({
       supabase: aiSupabase,
-      workerId: `transcription-action:${user.id}`,
+      workerId: `transcription-action:${user.id}:${randomUUID()}`,
       jobId: enqueue.job.id,
     });
     if (!claimed.ok) {
@@ -261,27 +345,111 @@ export async function transcribeWalkthroughAudioAction(
       supabase: aiSupabase as unknown as TranscriptionJobSupabase,
       job: claimed.job,
       attemptId: claimed.attempt.id,
-      ownerId: claimed.job.ownerId ?? user.id,
+      ownerId: claimed.job.ownerId ?? billingOwnerId,
       walkthroughId: access.walkthroughId,
       recording,
       effectiveMode,
       estimatedSeconds,
       autoCloudUnavailableReason: autoCloudUnavailable?.reason ?? null,
+      cloudMinutesReservation: reservation,
     });
     if (!result.ok) return result;
 
-    if (reservation && result.transcriptionProvider !== "offline") {
-      await reservation.settle(estimatedSeconds, result.aiJobId);
-      reservationSettled = true;
+    if (
+      reservation &&
+      result.transcriptionProvider !== "offline" &&
+      !reservation.isSettled()
+    ) {
+      let settled = await reservation.settle(estimatedSeconds, result.aiJobId);
+      if (!settled.ok) {
+        settled = await reservation.settle(estimatedSeconds, result.aiJobId);
+      }
+      if (!settled.ok) {
+        keepReservationHeld = true;
+        console.warn("[cloud_transcription_quota] settle failed after retries", {
+          jobId: result.aiJobId,
+          ownerId: reservation.ownerId,
+          reason: settled.reason,
+        });
+      }
     }
 
     revalidatePath(`/walkthroughs/${access.walkthroughId}`);
     return result;
   } finally {
-    if (reservation && !reservationSettled) {
+    if (reservation && !reservation.isSettled() && !keepReservationHeld) {
       await reservation.release();
     }
   }
+}
+
+async function resolveBillingPlanForOwner(
+  adminSupabase: unknown,
+  ownerId: string,
+  jobMetadata?: Record<string, unknown> | null,
+): Promise<
+  | { ok: true; accountPlan: AccountPlan; billingPlanId: BillingPlanId }
+  | { ok: false; reason: string }
+> {
+  const getUserById = (
+    adminSupabase as {
+      auth?: {
+        admin?: {
+          getUserById?: (id: string) => Promise<{
+            data?: {
+              user?: {
+                email?: string | null;
+                user_metadata?: Record<string, unknown> | null;
+                app_metadata?: Record<string, unknown> | null;
+              } | null;
+            } | null;
+            error?: { message?: string } | null;
+          }>;
+        };
+      };
+    } | null
+  )?.auth?.admin?.getUserById;
+
+  if (typeof getUserById === "function") {
+    try {
+      const { data, error } = await getUserById(ownerId);
+      if (error || !data?.user) {
+        return {
+          ok: false,
+          reason: "Could not verify the job owner's billing plan.",
+        };
+      }
+      const userMeta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+      const appMeta = (data.user.app_metadata ?? {}) as Record<string, unknown>;
+      const email = data.user.email ?? null;
+      return {
+        ok: true,
+        accountPlan: accountPlanFromMetadata(userMeta, email, process.env, appMeta),
+        billingPlanId: billingPlanIdFromMetadata(
+          userMeta,
+          email,
+          process.env,
+          appMeta,
+        ),
+      };
+    } catch {
+      return {
+        ok: false,
+        reason: "Could not verify the job owner's billing plan.",
+      };
+    }
+  }
+
+  const billingPlanId = parseBillingPlanId(jobMetadata?.billingPlanId);
+  const accountPlan: AccountPlan =
+    billingPlanId === "developer"
+      ? "developer"
+      : billingPlanId === "enterprise"
+        ? "enterprise"
+        : billingPlanId.startsWith("pro_")
+          ? "pro"
+          : "free";
+  return { ok: true, accountPlan, billingPlanId };
 }
 
 export type UpdateTranscriptCuesInput = {

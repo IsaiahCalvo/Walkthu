@@ -210,6 +210,10 @@ export type UpdateAiJobStatusInput = {
   errorMessage?: unknown;
   providerRequestId?: string | null;
   result?: Record<string, unknown> | null;
+  /** Optional lease/attempt fencing filters so reclaimed workers cannot mutate newer attempts. */
+  expectedStatus?: AiJobStatus;
+  expectedAttempts?: number;
+  expectedLockedBy?: string | null;
 };
 
 export type UpdateAiJobStatusResult =
@@ -298,12 +302,30 @@ export async function enqueueAiJob(
 ): Promise<EnqueueAiJobResult> {
   const idempotencyKey =
     input.idempotencyKey ?? buildAiJobIdempotencyKey(input);
+  const matchBySourceTarget =
+    input.surface === "transcription" &&
+    !input.idempotencyKey &&
+    !input.generationNonce;
 
-  const existing = await findReusableAiJob(input.supabase, {
-    walkthroughId: input.walkthroughId,
-    surface: input.surface,
-    idempotencyKey,
-  });
+  const findExisting = async () => {
+    if (matchBySourceTarget) {
+      return findReusableAiJobBySourceTarget(input.supabase, {
+        walkthroughId: input.walkthroughId,
+        surface: input.surface,
+        sourceTable: input.source.table,
+        sourceId: input.source.id,
+        sourceHash: input.source.hash ?? null,
+        targetKind: input.target?.kind ?? null,
+      });
+    }
+    return findReusableAiJob(input.supabase, {
+      walkthroughId: input.walkthroughId,
+      surface: input.surface,
+      idempotencyKey,
+    });
+  };
+
+  const existing = await findExisting();
   if (!existing.ok) return existing;
   if (existing.job) return { ok: true, job: existing.job, reused: true };
 
@@ -314,13 +336,27 @@ export async function enqueueAiJob(
     return { ok: false, reason: getErrorMessage(insert.error) };
   }
 
-  const raced = await findReusableAiJob(input.supabase, {
-    walkthroughId: input.walkthroughId,
-    surface: input.surface,
-    idempotencyKey,
-  });
+  const raced = await findExisting();
   if (!raced.ok) return raced;
   if (raced.job) return { ok: true, job: raced.job, reused: true };
+
+  if (!matchBySourceTarget && input.surface === "transcription") {
+    const racedBySourceTarget = await findReusableAiJobBySourceTarget(
+      input.supabase,
+      {
+        walkthroughId: input.walkthroughId,
+        surface: input.surface,
+        sourceTable: input.source.table,
+        sourceId: input.source.id,
+        sourceHash: input.source.hash ?? null,
+        targetKind: input.target?.kind ?? null,
+      },
+    );
+    if (!racedBySourceTarget.ok) return racedBySourceTarget;
+    if (racedBySourceTarget.job) {
+      return { ok: true, job: racedBySourceTarget.job, reused: true };
+    }
+  }
 
   return { ok: false, reason: getErrorMessage(insert.error) };
 }
@@ -372,12 +408,21 @@ export async function updateAiJobStatus(
     patch.result = input.result;
   }
 
-  const query = input.supabase
-    .from("ai_jobs")
-    .update(patch) as UpdateBuilder;
-  const { data, error } = await query
+  let query = (
+    input.supabase.from("ai_jobs").update(patch) as UpdateBuilder
+  )
     .eq("id", input.jobId)
-    .eq("owner_id", input.ownerId)
+    .eq("owner_id", input.ownerId);
+  if (input.expectedStatus !== undefined) {
+    query = query.eq("status", input.expectedStatus);
+  }
+  if (input.expectedAttempts !== undefined) {
+    query = query.eq("attempts", input.expectedAttempts);
+  }
+  if (input.expectedLockedBy !== undefined && input.expectedLockedBy !== null) {
+    query = query.eq("locked_by", input.expectedLockedBy);
+  }
+  const { data, error } = await query
     .select(AI_JOB_SELECT)
     .maybeSingle();
 
@@ -424,6 +469,7 @@ export async function completeAiJobAttempt(
 ): Promise<FinishAiJobAttemptResult> {
   const attempt = await updateAiJobAttempt(input.supabase, {
     attemptId: input.attemptId,
+    jobId: input.job.id,
     ownerId: input.ownerId,
     status: "succeeded",
     providerRequestId: input.providerRequestId,
@@ -438,6 +484,9 @@ export async function completeAiJobAttempt(
     status: "succeeded",
     providerRequestId: input.providerRequestId,
     result: input.result,
+    expectedStatus: "running",
+    expectedAttempts: input.job.attempts,
+    ...(input.job.lockedBy ? { expectedLockedBy: input.job.lockedBy } : {}),
   });
   if (!job.ok) return job;
 
@@ -452,6 +501,7 @@ export async function failAiJobAttempt(
   // such as `claimedAt` without storing provider payloads or stack details.
   const attempt = await updateAiJobAttempt(input.supabase, {
     attemptId: input.attemptId,
+    jobId: input.job.id,
     ownerId: input.ownerId,
     status: "failed",
     errorCode: failure.errorCode,
@@ -481,7 +531,12 @@ export async function failAiJobAttempt(
     errorCode: failure.errorCode,
     errorMessage: failure.errorMessage,
     providerRequestId: input.providerRequestId,
-    ...(retryable && input.result !== undefined ? { result: input.result } : {}),
+    // Keep cached provider output across both retryable and terminal
+    // post-provider failures so a retry reuses it without re-calling the provider.
+    ...(input.result !== undefined ? { result: input.result } : {}),
+    expectedStatus: "running",
+    expectedAttempts: input.job.attempts,
+    ...(input.job.lockedBy ? { expectedLockedBy: input.job.lockedBy } : {}),
   });
   if (!job.ok) return job;
 
@@ -495,6 +550,45 @@ export function getAiJobRetryRunAfter(
   const attempt = Math.max(1, job.attempts);
   const delayMs = Math.min(15 * 60 * 1000, 30_000 * 2 ** (attempt - 1));
   return new Date(now.getTime() + delayMs).toISOString();
+}
+
+async function findReusableAiJobBySourceTarget(
+  supabase: SupabaseLike,
+  input: {
+    walkthroughId: string;
+    surface: AiJobSurface;
+    sourceTable: string;
+    sourceId: string;
+    sourceHash: string | null;
+    targetKind: string | null;
+  },
+): Promise<{ ok: true; job: AiJobRecord | null } | { ok: false; reason: string }> {
+  let query = (supabase.from("ai_jobs").select(AI_JOB_SELECT) as QueryBuilder)
+    .eq("walkthrough_id", input.walkthroughId)
+    .eq("surface", input.surface)
+    .eq("source_table", input.sourceTable)
+    .eq("source_id", input.sourceId);
+
+  if (input.sourceHash !== null && input.sourceHash !== "") {
+    query = query.eq("source_hash", input.sourceHash);
+  } else if (typeof query.is === "function") {
+    query = query.is("source_hash", null);
+  }
+
+  if (input.targetKind !== null && input.targetKind !== "") {
+    query = query.eq("target_kind", input.targetKind);
+  } else if (typeof query.is === "function") {
+    query = query.is("target_kind", null);
+  }
+
+  const { data, error } = await query
+    .in("status", [...AI_JOB_REUSABLE_STATUSES])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) return { ok: false, reason: getErrorMessage(error) };
+  return { ok: true, job: data ? mapAiJobRow(data) : null };
 }
 
 async function findReusableAiJob(
@@ -611,6 +705,7 @@ async function updateAiJobAttempt(
   supabase: SupabaseLike,
   input: {
     attemptId: string;
+    jobId?: string;
     ownerId: string;
     status: "succeeded" | "failed";
     errorCode?: unknown;
@@ -641,12 +736,16 @@ async function updateAiJobAttempt(
     patch.metadata = input.metadata ?? {};
   }
 
-  const query = supabase
-    .from("ai_job_attempts")
-    .update(patch) as AttemptUpdateBuilder;
-  const { data, error } = await query
+  let query = (
+    supabase.from("ai_job_attempts").update(patch) as AttemptUpdateBuilder
+  )
     .eq("id", input.attemptId)
     .eq("owner_id", input.ownerId)
+    .eq("status", "running");
+  if (input.jobId) {
+    query = query.eq("job_id", input.jobId);
+  }
+  const { data, error } = await query
     .select(AI_JOB_ATTEMPT_SELECT)
     .maybeSingle();
 
@@ -735,6 +834,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 type QueryBuilder = {
   eq: (column: string, value: unknown) => QueryBuilder;
+  is?: (column: string, value: unknown) => QueryBuilder;
   in: (column: string, values: unknown[]) => QueryBuilder;
   order: (
     column: string,
