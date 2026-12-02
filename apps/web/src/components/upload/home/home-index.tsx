@@ -44,6 +44,10 @@ export const PLAN_FILE_ACCEPT =
 export function HomeIndex({
   initialUpdatedAtReferenceTimeMs,
   walkthroughs,
+  searchResults = null,
+  isSearchingWalkthroughs = false,
+  searchWalkthroughsError = null,
+  hasMoreTotalWalkthroughs,
   templates,
   selectMode,
   selectedIds,
@@ -72,6 +76,10 @@ export function HomeIndex({
 }: {
   initialUpdatedAtReferenceTimeMs: number;
   walkthroughs: Walkthrough[];
+  searchResults?: Walkthrough[] | null;
+  isSearchingWalkthroughs?: boolean;
+  searchWalkthroughsError?: string | null;
+  hasMoreTotalWalkthroughs?: boolean;
   templates: TemplateRecord[];
   selectMode: boolean;
   selectedIds: Set<string>;
@@ -147,26 +155,32 @@ export function HomeIndex({
   }, []);
 
   const trimmedQuery = query.trim().toLowerCase();
+  const sourceWalkthroughs = searchResults ?? walkthroughs;
 
   const filtered = useMemo(
-    () => filterHomeWalkthroughs(walkthroughs, query, filter),
-    [walkthroughs, query, filter],
+    () => filterHomeWalkthroughs(sourceWalkthroughs, query, filter),
+    [sourceWalkthroughs, query, filter],
   );
 
   const isEmpty = walkthroughs.length === 0;
   const selectedCount = selectedIds.size;
   // Delete stays greyed out while any picked walkthrough is one this person
   // may not delete, so the confirm box never promises what the server refuses.
-  const selectionHasUndeletable = walkthroughs.some(
+  const selectionHasUndeletable = sourceWalkthroughs.some(
     (item) => selectedIds.has(item.id) && item.can_delete === false,
   );
 
   const isFiltered = trimmedQuery.length > 0 || filter !== "all";
-  const totalSuffix = `${walkthroughs.length}${hasMoreWalkthroughs ? "+" : ""}`;
+  const hasMoreForTotal = hasMoreTotalWalkthroughs ?? hasMoreWalkthroughs;
+  const totalSuffix = `${walkthroughs.length}${hasMoreForTotal ? "+" : ""}`;
+  const filteredSuffix =
+    searchResults !== null && hasMoreWalkthroughs
+      ? `${filtered.length}+`
+      : `${filtered.length}`;
   const countLabel = isEmpty
     ? "No walkthroughs yet"
     : isFiltered
-      ? `${filtered.length} of ${totalSuffix} walkthrough${
+      ? `${filteredSuffix} of ${totalSuffix} walkthrough${
           walkthroughs.length === 1 ? "" : "s"
         }`
       : `${totalSuffix} walkthrough${walkthroughs.length === 1 ? "" : "s"}`;
@@ -412,32 +426,43 @@ export function HomeIndex({
               onJumpToTemplates={onJumpToTemplates}
             />
           ) : filtered.length === 0 ? (
-            // Survey's EmptyState (KAL-851): 10px between pieces, 40px 16px padding.
-            <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
-                style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
+            isSearchingWalkthroughs ? (
+              <div
+                role="status"
+                className="flex flex-col items-center gap-2.5 px-4 py-10 text-center"
               >
-                <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-                  <circle cx="7" cy="7" r="4.5" />
-                  <path d="M10.5 10.5 L14 14" />
-                </svg>
-              </span>
-              <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
-                No walkthroughs match.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery("");
-                  setFilter("all");
-                }}
-                className={buttonClass("word")}
-              >
-                Show all walkthroughs
-              </button>
-            </div>
+                <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
+                  Searching walkthroughs…
+                </p>
+              </div>
+            ) : (
+              // Survey's EmptyState (KAL-851): 10px between pieces, 40px 16px padding.
+              <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-[10px] border"
+                  style={{ background: "var(--bg-elev-3)", borderColor: "var(--border-1)", color: "var(--ink-soft)" }}
+                >
+                  <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                    <circle cx="7" cy="7" r="4.5" />
+                    <path d="M10.5 10.5 L14 14" />
+                  </svg>
+                </span>
+                <p className="text-[13px]" style={{ color: "var(--ink-soft)" }}>
+                  {searchWalkthroughsError ?? "No walkthroughs match."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setFilter("all");
+                  }}
+                  className={buttonClass("word")}
+                >
+                  Show all walkthroughs
+                </button>
+              </div>
+            )
           ) : layout === "grid" ? (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 p-3 max-sm:grid-cols-1">
               {filtered.map((w) => (
@@ -512,12 +537,12 @@ export function HomeIndex({
         <WalkthroughCardMenu
           menu={cardMenu}
           canDelete={
-            walkthroughs.find((item) => item.id === cardMenu.walkthroughId)
+            sourceWalkthroughs.find((item) => item.id === cardMenu.walkthroughId)
               ?.can_delete !== false
           }
           onClose={closeCardMenu}
           onAction={(action, id) => {
-            const walkthrough = walkthroughs.find((item) => item.id === id);
+            const walkthrough = sourceWalkthroughs.find((item) => item.id === id);
             if (walkthrough) onWalkthroughAction(action, walkthrough);
           }}
         />
